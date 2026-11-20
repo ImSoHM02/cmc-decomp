@@ -7878,10 +7878,12 @@ igVec2f* igPointSpriteExt::vfuncA8(int corner, int index) {
     }
 }
 
+/* Sets sprite index's size (one float) in the extension's vertex array, slot 0xCC. */
 extern "C" void func_001A6F80(igPointSpriteExt* ext, int index, float size) {
     ext->_vertexArray->vfuncCC(index, size);
 }
 
+/* Sets sprite index's width and height in the extension's vertex array, slot 0xD4. */
 extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, igVec2f size) {
     ext->_vertexArray->vfuncD4(index, size);
 }
@@ -7899,6 +7901,8 @@ void igVertexArray1_1::vfunc30(bool reset) {
     _memPool = func_00160E30(this);
 }
 
+/* Registers igVertexArray1_1's blend weight field with a memory pool name (D_00435050), so the
+   weights are counted under it. */
 extern "C" void func_001A7470() {
     func_001681D0(D_00470910, D_00435050, 0x10);
     func_0015B730(igVertexArray1_1_k_blendWeights, D_00435050);
@@ -7906,6 +7910,8 @@ extern "C" void func_001A7470() {
 
 extern "C" unsigned int func_0014F670(void* block);
 
+/* Grows the _vdata table to 19 entries (0x4C bytes) when its block is smaller, zeroing the added
+   entries, and gives the array a memory pool when it has none. */
 extern "C" void func_001A74B0(igVertexArray1_1* array) {
     if (array->_vdata) {
         int size = func_0014F670(array->_vdata);
@@ -7920,6 +7926,7 @@ extern "C" void func_001A74B0(igVertexArray1_1* array) {
     }
 }
 
+/* Counts the set bits of bits. */
 int func_001A7590(unsigned int bits) {
     int count = 0;
     while (bits) {
@@ -8269,6 +8276,8 @@ static int func_001A8810(igVertexData* data, IG_VERTEX_COMPONENT_TYPE type, unsi
 }
 }
 
+/* The first vertex data in list of component type type and set index (func_001A87E0 decides), or
+   NULL. */
 extern "C" igVertexData* func_001A8850(igVertexDataList* list, IG_VERTEX_COMPONENT_TYPE type, unsigned int index) {
     igVertexData* found = NULL;
     for (int i = 0; i < list->_count; i++) {
@@ -8281,6 +8290,8 @@ extern "C" igVertexData* func_001A8850(igVertexDataList* list, IG_VERTEX_COMPONE
     return found;
 }
 
+/* The first vertex data in list of component type type, set index and user id userID
+   (func_001A8810 decides), or NULL. */
 extern "C" igVertexData* func_001A88C0(igVertexDataList* list, IG_VERTEX_COMPONENT_TYPE type, int userID, unsigned int index) {
     igVertexData* found = NULL;
     for (int i = 0; i < list->_count; i++) {
