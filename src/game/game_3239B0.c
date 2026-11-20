@@ -1076,6 +1076,13 @@ void board_marker_set_mode(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
 
+/* Moves the board cursor's position (x D_004FE940, z D_004FE948) from the pad, for the cell
+ * editors (script_op_edit_cell_heights/ids).
+ * With the stick (pad 0x130/0x131) or the held d-pad (0x100 bits 0x10-0x80; diagonals at 0.7)
+ * it steps along the camera heading (1.5 times faster while 0x2000 is held), refusing a step
+ * into a cell whose tile fails func_00366360 unless flag 0x42D is set; it clamps to the board,
+ * sets g_cursor_cell_x/y and puts the height D_004FE944 at 0.4 + 1.25 * the cell's height.
+ * Without input it eases the position halfway to the centre of the cursor cell each frame. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00327370);
 
 /* Tests what the board cursor is on: an actor's footprint (returns 1-5, keeping the actor in
