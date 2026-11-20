@@ -130,19 +130,41 @@ public:
 class Track;
 typedef struct IntList IntList;
 
+/* The object at a stage entry's 0xB0, held by reference (game_32E630's entry destructor releases it):
+ * a matrix at 0x20 (game_3A63C0). */
+class UnkEntryXform : public igObject {
+public:
+    /* 0x08 */ char pad08[0x18];
+    /* 0x20 */ igMatrix44f m;
+};
+
 /* A stage entry (a scene object, 0x188 bytes; stage_entry_init constructs its base): flags at
- * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. */
+ * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. The twelve references from 0xA8 to
+ * 0xE8 are the ones game_32E630's entry destructor (func_00335A00) releases one by one; the
+ * other units read 0xB0, 0xB4 and 0xC0 through `operator T *`. game_32E630 (UnkScene) and
+ * game_337FF0 (UnkActor2, UnkOwned33B) still keep their own views (fold8). */
 typedef struct StageEntry StageEntry;
 struct StageEntry {
     /* 0x000 */ UnkPose pose;
-    /* 0x074 */ char pad074[0x3C];
-    /* 0x0B0 */ struct UnkEntryXform *unkB0; /* its matrix at 0x20 (script_op_4243C0_56) */
-    /* 0x0B4 */ UnkObjList *unkB4;
-    /* 0x0B8 */ char pad0B8[8];
-    /* 0x0C0 */ void *unkC0;
-    /* 0x0C4 */ char pad0C4[8];
+    /* 0x074 */ char pad074[0x34];
+    /* 0x0A8 */ igRef<igObject> refA8;
+    /* 0x0AC */ char pad0AC[4];
+    /* 0x0B0 */ igRef<UnkEntryXform> unkB0; /* its matrix at 0x20 (script_op_4243C0_56) */
+    /* 0x0B4 */ igRef<UnkObjList> unkB4;
+    /* 0x0B8 */ igRef<igObject> refB8;
+    /* 0x0BC */ igRef<igObject> refBC;
+    /* 0x0C0 */ igRef<igObject> unkC0;
+    /* 0x0C4 */ igRef<igObject> refC4;
+    /* 0x0C8 */ igRef<igObject> refC8;
     /* 0x0CC */ Track *track;
-    /* 0x0D0 */ char pad0D0[0x20];
+    /* 0x0D0 */ igRef<igObject> refD0;
+    /* 0x0D4 */ s32 unkD4;
+    /* 0x0D8 */ s32 unkD8;
+    /* 0x0DC */ igRef<igObject> refDC;
+    /* 0x0E0 */ igRef<igObject> refE0;
+    /* 0x0E4 */ igRef<igObject> refE4;
+    /* 0x0E8 */ igRef<igObject> refE8;
+    /* 0x0EC */ char pad0EC[4];
     /* 0x0F0 */ u32 flags;
     /* 0x0F4 */ u16 id;
     /* 0x0F6 */ u16 slot;
@@ -162,7 +184,10 @@ struct StageEntry {
         StageEntry *leader; /* a following entry's leader (stage_entry_create_list) */
         s32 actor;             /* a battle actor's number (actor_spawn); provisional */
     };
-    /* 0x130 */ char pad130[0xC];
+    /* 0x130 */ char pad130[4];
+    /* 0x134 */ u8 active; /* the render request scene_queue_build posts to the renderer (vfunc60): this byte, then the owner */
+    /* 0x135 */ char pad135[3];
+    /* 0x138 */ StageEntry *self;
     /* 0x13C */ igRef<UnkEntryNode> node;
     /* 0x140 */ igRef<UnkEntryObj> object;
     /* 0x144 */ Fader *fader;
