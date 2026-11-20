@@ -13133,6 +13133,9 @@ void igDirectory::vfunc2C() {
     igObject::vfunc2C();
 }
 
+/* The directory entry whose referenced object is object, or NULL: a binary search of the sorted
+   _refList when the directory keeps one, else a linear search on igDirEntry's _ref field
+   (func_001620C0). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B210);
 
 /* Returns the directory entry at index (func_0013B450). */
@@ -13149,6 +13152,9 @@ extern "C" void* func_0013B320(igDirectory* directory, int index) {
     return ((igDirEntry**)directory->_data)[index]->_ref;
 }
 
+/* Gives the directory's entry at index its object through the entry's slot 0x54. When the
+   directory keeps both _refList and _uniqueEntryList, the entry's slot 0x58 also takes a
+   reference and object is stored at the same index of _refList. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B360);
 
 /* Returns directory entry index. When the directory keeps its references in a separate list, the
@@ -13758,8 +13764,13 @@ extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, i
     return 1;
 }
 
+/* Loads the driver database text from file: clears _rawDatabase (func_0013DA40), then reads the
+   file line by line into a 4 KB buffer (func_0013DF90), cuts each line at its first ';' and
+   appends it to _rawDatabase (func_0016AD80). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DD90);
 
+/* The same as func_0013DD90 for text already in memory: the lines come from a text cursor
+   (func_0013E070). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DE50);
 
 /* Sets string to the fixed text D_00429AF0; returns 1. */
@@ -23929,6 +23940,9 @@ extern "C" void func_00161BB0(igObjectList* list, int count) {
     }
 }
 
+/* Removes object from the list: finds its index, drops the list's reference (releasing it at
+   zero), removes the slot (func_0013AA20) and clears the freed last slot. Fails (D_0042B278)
+   when the object is not in the list; arg is not used. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161CD0);
 
 /* Removes every occurrence of item at or after start, releasing each; returns the count. */
@@ -25952,6 +25966,10 @@ extern "C" igDirectory* func_00168400(igResource* resource) {
     return resource->_imageDirectory;
 }
 
+/* Stops the resource's asynchronous loading when it is on: clears _asyncLoadState, puts an empty
+   item into _loadQueue (slot 0x60, waiting), has the current thread wait for _loadThread, shuts
+   the queue's service threads down (func_00164CA0) and releases and clears _loadQueue and
+   _loadThread. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168570);
 
 void igResource::vfunc2C() {
@@ -26080,6 +26098,9 @@ extern "C" void func_00168E40(igResource* resource, const char* name) {
         }
     }
 }
+/* Drops one load of the resource's directory called name (func_00168110): when the directory's
+   _loadedRefCount falls to zero it is removed from the resource's directory list (0xC), and the
+   resource's own directory at 0x8 is released and cleared when it is that one. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168E40);
 #endif
@@ -26600,6 +26621,10 @@ extern "C" void func_0016AD40(igStringObj* string) {
     string->_length = 0;
 }
 
+/* Inserts length bytes of text into the string at position (appended when position is at or past
+   the end): builds the new text in a block from the string's pool (func_00160BA0), frees the old
+   buffer and stores the new buffer and length. An empty string just takes the text
+   (func_0016AC40); NULL text or a zero length does nothing. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AD80);
 
 /* Turns the string object's text to lower case. */
