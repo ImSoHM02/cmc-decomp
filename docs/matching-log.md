@@ -9170,3 +9170,10 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - file_load_start_at: 2 more tries on the start read (both keep the shift form); datapump_info_move_tree: a plain `igAttrList *` view changes nothing (the field address is hoisted), the skinned graph now goes through igRef's `operator T*`; actor_markers_update_alpha: a `MarkerColor` with `operator[]` on both sides is optimised away again.
 - ai_pick_enemy (game_3BC880): guarded at 23 (colour) after 3 tries and a declsweep; equiv NOTE, behav OK.
 - Not started: script_op_4171B0_10 (game_378090; g_side_sub_script fields at 0x505384-0x50538E, g_battle_mgr menus at 0x3884, two statics at 0x504100/0x504108).
+
+## cdraft14 (2026-11-20, script_op_4171B0_10 exact)
+
+- script_op_4171B0_10 (game_378090, 616 bytes): exact in the full build on the third build. Levers: the guard byte and the wait as function-local statics written out (`static char initialized; static f32 wait; if (!initialized) { wait = 0.0f; initialized = 1; }`, alch143's ruling; cc.py placed them at 0x504108/0x504100), `if`/`else` for the 190/250 wait (two stores, as the game), and `D_00505384 > 6` (the game's `slti at`; `>= 7` gives `slti v0`, alch260's rule). Proposed name `script_op_side_script_voice_wait` (renames block cdraft14).
+- ai_pick_enemy (game_3BC880): the sum with no `u16` local gives 71 diff and `s32 best` 97; the committed draft (23) stays; left.
+- debugfont_create_texture: not retried. Its callee igImage::vfunc68 masks the `unsigned short` itself (`andi`, `sw` to the int `_px`), so the game's caller passing the full `lw` word is a 2.3 caller-side difference, not a type in our C.
+- file_queue_compact (game_3B8680): one try at 159 diff (118 against 170): ours hoists `q->loadedCount` and leaves the `first..last` loop rolled; row written, stays assembly. Its unit prototype now has the real parameters.
