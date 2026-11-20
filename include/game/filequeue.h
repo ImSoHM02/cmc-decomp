@@ -20,8 +20,8 @@ typedef struct FileReq {
     /* 0x0C */ s32 data; /* address in the queue's buffer */
     /* 0x10 */ s32 size; /* bytes, rounded up to 0x40 */
     /* 0x14 */ s32 handle; /* read handle of file_load_start, polled with file_load_done */
-    /* 0x18 */ s32 owner;
-    /* 0x1C */ s32 callback;
+    /* 0x18 */ struct Anim2DRes *owner; /* the resource the file belongs to */
+    /* 0x1C */ s32 (*callback)(struct FileReq *req); /* anim2d_res_on_loaded and the like */
 } FileReq;
 
 /* The queue (0x30 bytes). Requests 0..loadedCount-1 are read; the rest wait in priority order.

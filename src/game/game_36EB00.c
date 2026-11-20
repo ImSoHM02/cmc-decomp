@@ -3,6 +3,7 @@
 #include "game/layer2d.h"
 #include "game/image2d.h"
 #include "game/keymgr.h"
+#include "game/filequeue.h"
 
 /* The 2D animation player (read17). An animation (an item of g_anim2d, loaded from a file of
  * table 3) owns a list of resources (Anim2DRes): each is a file that becomes a g_layer2d unit
@@ -55,20 +56,6 @@ typedef struct UnkBuffer {
     /* 0x08 */ void *data;
 } UnkBuffer;
 
-/* The file request (game_3B8680's FileReq) anim2d_res_acquire and anim2d_res_request_load pass to the file
- * queue g_file_queue: file table and index, the loaded data at 0x0C. */
-typedef struct UnkSoundReq {
-    /* 0x00 */ char pad00[6];
-    /* 0x06 */ u16 priority;
-    /* 0x08 */ u16 table;
-    /* 0x0A */ u16 index;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ u32 size;
-    /* 0x14 */ char pad14[4];
-    /* 0x18 */ Anim2DRes *owner;
-    /* 0x1C */ s32 (*callback)(struct UnkSoundReq *req);
-} UnkSoundReq;
-
 /* The first loaded request of the file queue, as file_queue_get_waiting copies it (only its priority
  * is read). */
 typedef struct UnkDriverInfo {
@@ -93,7 +80,7 @@ s32 layer2d_unit_free(Layer2D *bank, u16 handle);
 s32 layer2d_unit_create(Layer2D *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 anim2d_texture_bytes(void *item, s32 arg1);
 void anim2d_mgr_free(Anim2DMgr *mgr, u16 handle);
-s32 file_queue_take_loaded(void *driver, UnkSoundReq *req, s32 arg2);
+s32 file_queue_take_loaded(void *driver, FileReq *req, s32 arg2);
 void func_003B9430(u8 *banks, s16 *bases);
 void func_003B9440(u8 *banks, s16 *bases);
 
@@ -115,12 +102,12 @@ s32 image2d_bank_find_free(Image2DBank *bank);
 void image2d_load_or_copy(Image2DBank *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 anim2d_mgr_find_free(Anim2DMgr *mgr);
 void anim2d_mgr_load(Anim2DMgr *mgr, s32 handle, u32 *id, s32 arg3);
-s32 file_queue_add(void *driver, UnkSoundReq *req);
-s32 anim2d_res_on_loaded(UnkSoundReq *req);
-s32 anim2d_res_on_loaded_mark(UnkSoundReq *req);
+s32 file_queue_add(void *driver, FileReq *req);
+s32 anim2d_res_on_loaded(FileReq *req);
+s32 anim2d_res_on_loaded_mark(FileReq *req);
 void file_queue_get_waiting(void *driver, UnkDriverInfo *info, s32 arg2);
 u32 anim2d_mgr_texture_bytes(Anim2DMgr *mgr);
-s32 anim2d_res_on_loaded_anim(UnkSoundReq *req);
+s32 anim2d_res_on_loaded_anim(FileReq *req);
 void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2);
 void func_00371100(Anim2DInst *voice, s32 arg1);
 void func_003711D0(Anim2DInst *voice, s32 value);
@@ -876,7 +863,7 @@ Anim2DRes *anim2d_res_delete(Anim2DRes *sound, s32 flags) {
  * loaded. With arg1 set it only checks (the request stays queued, the count is not raised). */
 #ifdef NON_MATCHING
 s32 anim2d_res_acquire(Anim2DRes *sound, s32 arg1) {
-    UnkSoundReq req;
+    FileReq req;
     u32 id0;
     u32 id1;
     u16 id;
@@ -897,7 +884,7 @@ s32 anim2d_res_acquire(Anim2DRes *sound, s32 arg1) {
                 return 1;
             }
             id0 = (req.table << 16) | req.index;
-            anim2d_res_create_2d(sound, &id0, req.unk0C);
+            anim2d_res_create_2d(sound, &id0, req.data);
             break;
         case 2:
             memset(&req, 0, sizeof(req));
@@ -911,7 +898,7 @@ s32 anim2d_res_acquire(Anim2DRes *sound, s32 arg1) {
                 return 1;
             }
             id1 = (req.table << 16) | req.index;
-            anim2d_res_create_anim(sound, &id1, req.unk0C);
+            anim2d_res_create_anim(sound, &id1, req.data);
             break;
         }
     }
@@ -1056,7 +1043,7 @@ inline s32 anim2d_res_create_anim(Anim2DRes *sound, u32 *id, s32 arg2) {
  * anim2d_res_on_loaded or anim2d_res_on_loaded_anim creates the object once the file is loaded. */
 #ifdef NON_MATCHING
 void anim2d_res_request_load(Anim2DRes *sound, f32 priority) {
-    UnkSoundReq req;
+    FileReq req;
 
     if (sound->count == 0 && sound->handle.index == 0xFFFF && sound->id != 0xFFFF) {
         switch (sound->kind) {
@@ -1819,7 +1806,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_key_run_sub);
  * has no smaller priority value and the animations' texture total stays under 0x200000 bytes.
  * Returns 1 when created, -1 when not yet. */
 #ifdef NON_MATCHING
-s32 anim2d_res_on_loaded(UnkSoundReq *req) {
+s32 anim2d_res_on_loaded(FileReq *req) {
     Anim2DRes *sound = req->owner;
     u32 id = req->index | (req->table << 16);
     UnkDriverInfo info;
@@ -1831,14 +1818,14 @@ s32 anim2d_res_on_loaded(UnkSoundReq *req) {
     if (req->size + anim2d_mgr_texture_bytes(g_anim2d) >= 0x200000) {
         return -1;
     }
-    return anim2d_res_create_2d(sound, &id, req->unk0C) ? 1 : -1;
+    return anim2d_res_create_2d(sound, &id, req->data) ? 1 : -1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_res_on_loaded);
 #endif
 
 /* As anim2d_res_on_loaded, and marks the sound (flags bit 0) once started. */
-s32 anim2d_res_on_loaded_mark(UnkSoundReq *req) {
+s32 anim2d_res_on_loaded_mark(FileReq *req) {
     Anim2DRes *sound = req->owner;
     u32 id = req->index | (req->table << 16);
     UnkDriverInfo info;
@@ -1850,7 +1837,7 @@ s32 anim2d_res_on_loaded_mark(UnkSoundReq *req) {
     } else if (req->size + anim2d_mgr_texture_bytes(g_anim2d) >= 0x200000) {
         result = -1;
     } else {
-        if (!anim2d_res_create_2d(sound, &id, req->unk0C)) {
+        if (!anim2d_res_create_2d(sound, &id, req->data)) {
             result = -1;
         } else {
             result = 1;
@@ -1866,16 +1853,16 @@ s32 anim2d_res_on_loaded_mark(UnkSoundReq *req) {
 #ifdef NON_MATCHING
 /* File queue callback for kind 2 resources: creates the nested animation (the game inlines
  * anim2d_res_create_anim here), then queues every resource of it, with these callbacks. */
-s32 anim2d_res_on_loaded_anim(UnkSoundReq *req) {
+s32 anim2d_res_on_loaded_anim(FileReq *req) {
     u32 id = (req->table << 16) | req->index;
     Anim2DRes *sound = req->owner;
-    UnkSoundReq sub;
+    FileReq sub;
     Anim2D *item;
     s32 started;
     s32 i;
     s32 sid;
 
-    started = anim2d_res_create_anim(sound, &id, req->unk0C);
+    started = anim2d_res_create_anim(sound, &id, req->data);
     item = g_anim2d->items[sound->handle.index];
     for (i = 0; i < item->resCount; i++) {
         if (item->res[i].id == 0xFFFF) {
