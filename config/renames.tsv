@@ -4952,3 +4952,5 @@ vfunc3C0__19igPsx2VisualContextFf	setFogDensity__19igPsx2VisualContextFf	functio
 vfunc3C8__19igPsx2VisualContextFUi	setFogMode__19igPsx2VisualContextFUi	function	aread7	slot 0x3C8 stores _fogMode, which getFogMode (0x3CC) returns, then ig_ps2_fog_set_mode; C++ body
 vfunc3D8__19igPsx2VisualContextFf	setFogNear__19igPsx2VisualContextFf	function	aread7	slot 0x3D8 stores _fogNear, which getFogNear (0x3DC) returns, then ig_ps2_fog_set_mode; C++ body
 vfunc3E0__19igPsx2VisualContextFf	setFogFar__19igPsx2VisualContextFf	function	aread7	slot 0x3E0 stores _fogFar, which getFogFar (0x3E4) returns, then ig_ps2_fog_set_mode; C++ body
+# orchestrator, 2026-11-20 (bigname1 review)
+actor_can_use_effect	actor_can_use_card_effect	function	bigname1	the card effect ability (as ai_add_effect_moves), kept apart from the timed visual effects (actor_effect_*)
