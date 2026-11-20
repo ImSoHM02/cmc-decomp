@@ -2,6 +2,7 @@
 #include "game/battle.h"
 #include "game/board.h"
 #include "game/stage.h"
+#include "game/camera.h"
 
 /* The board's cells and tiles: tile bits and kinds, the per-side cell values and their timers, the
  * highlight and debug-editor geometry built over flagged cells, the board actors' ground objects; then the
@@ -12,26 +13,6 @@
 static inline s32 tileIndex(s32 id) {
     return (id & 0xFF) + g_tile_set_first[(id >> 8) & 0xFF];
 }
-
-/* The animation one camera node plays (g_cam_anims, one per node; the row is g_camera_nodes's current
- * node). `clips` packs a stage clip number (low word) and a frame set (high word); -1 is free. */
-typedef struct UnkCamAnim {
-    /* 0x000 */ u32 flags;
-    /* 0x004 */ s32 index;
-    /* 0x008 */ s64 clips[16];
-    /* 0x088 */ s64 length;
-    /* 0x090 */ s64 pos;
-    /* 0x098 */ s64 start;
-    /* 0x0A0 */ s64 end;
-    /* 0x0A8 */ s64 speed;
-    /* 0x0B0 */ f32 unkB0[3];
-    /* 0x0BC */ char padBC[4];
-    /* 0x0C0 */ f32 unkC0[3];
-    /* 0x0CC */ char padCC[4];
-    /* 0x0D0 */ s32 loadState; /* cam_anim_load_clips's step */
-    /* 0x0D4 */ s32 loadCount; /* clips started so far */
-    /* 0x0D8 */ s32 loadClips[16]; /* stage clip numbers being loaded, -1 unused */
-} UnkCamAnim;
 
 /* A clip's animation view: clips[n]'s word 0, its list at 0x1C and that list's array at 0x10. */
 typedef struct UnkClipAnimList {
@@ -46,7 +27,6 @@ typedef struct UnkClipAnim {
 } UnkClipAnim;
 
 extern "C" {
-extern UnkCamAnim g_cam_anims[6];
 extern void *g_scene;
 
 void ig_object_release(igObject *object);
@@ -784,9 +764,9 @@ void cam_anims_reset(void) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        UnkCamAnim *anim = &g_cam_anims[i];
+        CamAnim *anim = &g_cam_anims[i];
 
-        memset(anim, 0, sizeof(UnkCamAnim));
+        memset(anim, 0, sizeof(CamAnim));
         memset(anim->clips, 0xFF, sizeof(anim->clips));
         anim->index = -1;
     }
@@ -847,7 +827,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_load_clips);
 /* Frees clip slot `index` of the current node's animation, or all 16 when it is negative, and stops the camera
  * state when the slot was playing. Returns 0 for an index above 15, else 1. */
 s32 cam_anim_clear_clips(s32 index) {
-    UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
+    CamAnim *anim = &g_cam_anims[g_camera_nodes->current];
     s32 i;
     s32 last;
 
@@ -884,7 +864,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_clear_clips);
 /* Returns 1 when the current node's animation has reached its end (its start when playing backwards) and is not
  * set to chain on (flag 8), else 0. */
 s32 cam_anim_is_done(void) {
-    UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
+    CamAnim *anim = &g_cam_anims[g_camera_nodes->current];
 
     if (anim->flags & 8) {
         return 0;
@@ -906,7 +886,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_is_done);
 
 /* Sets (`mode` < 0), adds (> 0) or clears (0) flags of the current node's camera animation. */
 void cam_anim_set_flags(u32 value, s32 mode) {
-    UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
+    CamAnim *anim = &g_cam_anims[g_camera_nodes->current];
 
     if (mode < 0) {
         anim->flags = value;
@@ -921,7 +901,7 @@ void cam_anim_set_flags(u32 value, s32 mode) {
 /* Sets the end of the current node's playing animation to `seconds` frames (at 60 per second), within its length. */
 void cam_anim_set_end(f32 seconds) {
     s64 frames = seconds;
-    UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
+    CamAnim *anim = &g_cam_anims[g_camera_nodes->current];
     s64 end = frames * 1000000000LL / 60;
 
     if (anim->index < 0 || anim->index >= 16) {
@@ -951,7 +931,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D0F0);
 /* Advances `node`'s camera animation by the frame time and speed, looping (flag 1) or stopping at the end or the
  * start; with flag 8 it goes on to the next filled slot. */
 void cam_anim_step(UnkCamNode *node) {
-    UnkCamAnim *anim;
+    CamAnim *anim;
     s64 limit;
     u32 flags;
 
@@ -1000,7 +980,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_step);
 /* Plays clip slot `index` of the current node's animation with `speed` and `flags` and makes it the camera's
  * handler (camera_state_anim). Returns 0 when the slot is free, else 1. */
 s32 cam_anim_play(s32 index, s64 speed, u32 flags) {
-    UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
+    CamAnim *anim = &g_cam_anims[g_camera_nodes->current];
     u64 packed = anim->clips[index];
     s32 clip = (s32)(packed & 0xFFFFFFFFLL);
     igObject *meta;
@@ -1034,7 +1014,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_play);
 #ifdef NON_MATCHING
 /* Plays clip slot `index` of the current node's animation at normal speed (1000) with no flags, as cam_anim_play. */
 s32 cam_anim_start(s32 index) {
-    UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
+    CamAnim *anim = &g_cam_anims[g_camera_nodes->current];
     u64 packed = anim->clips[index];
     s32 clip = (s32)(packed & 0xFFFFFFFFLL);
     igObject *meta;
