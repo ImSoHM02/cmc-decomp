@@ -2329,6 +2329,8 @@ void igSkeletonBoneInfo::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* igUserInfo's destructor: releases _propertyList, then runs igGroup's part (the child list
+   reference) and igNode's destructor, and frees the object when asked. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __dt__10igUserInfoFv);
 
 /* Returns igUserInfo's meta object as it is, without registering (for subclasses' arkRegister). */
@@ -21696,6 +21698,9 @@ void igVertexArrayHelper::vfunc74(igGeometryAttr* attr) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFP14igGeometryAttr);
 #endif
 
+/* Merges a geometry's non-indexed triangle attributes that share a vertex format into one
+   through slot 0x6C (the geometry's meta is checked first), removing the merged ones from its
+   attribute list; in assembly (rename42). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayHelperFP10igGeometry);
 
 #ifdef NON_MATCHING
@@ -22400,6 +22405,8 @@ extern "C" void func_00232640(igVec3f* normal, igVertexArray* array, int i0, int
     func_001DC4E0(normal, &edge1, &edge2);
 }
 
+/* Returns a new line attribute drawing attr's normals (length scales them; angle in degrees,
+   compared through its cosine, unused when negative), or NULL; in assembly (rename42). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__19igVertexArrayHelperFP14igGeometryAttrff);
 
 /* Makes a new triangle-list attribute of count triangles in the source's vertex format and fills
@@ -22522,6 +22529,8 @@ extern "C" void func_00233B80(int i0, int i1, int i2, igVertexArrayLock position
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
 #endif
 
+/* Works on the texture coordinates of one unit of attr (compared with the format's coordinate
+   count), rebuilding its vertex and index arrays; in assembly (rename42). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFP14igGeometryAttri);
 
 #ifdef NON_MATCHING
