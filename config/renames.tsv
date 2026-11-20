@@ -4540,3 +4540,19 @@ D_00505380	g_side_sub_script	data	read49	UnkSubScript slot passed to battle_side
 script_op_417480_3	script_op_side1_choice	function	read49	five-way choice on side record 1's cursor (0x10/0x41 move, 0x2000 picks 5, 0x4008 confirms), then jumps by the 16-bit table after the opcode
 # orchestrator, 2026-11-20 (fold9 proposal)
 camera_node_copy	cam_pose_copy	function	fold9	takes and returns CamPose * (fold9): copies a 0x88-byte camera pose, as cam_state_copy does inline
+# read50, 2026-11-20 (game_312140, game_2D2310, game_37E970 second pass)
+script_op_415750_0	script_op_move_range_fade_in	function	read50	board_move_range_show on the current actor, then raises g_board 0xF4 from 0 to 255 by g_frame_time (kind 3: flag 0x493 instead)
+script_op_415750_1	script_op_move_range_fade_out	function	read50	counterpart of 415750_0: lowers g_board 0xF4 to 0, removes the board nodes refC0/refB8, board_set_flags(12, 0)
+script_op_415750_8	script_op_actor_set_bobbing	function	read50	sets actor flag 0x1000 on the current actor, the bobbing bit actors_update_float tests
+script_op_4157B0_5	script_op_actor_code_resolve	function	read50	only actor_resolve_code(op[0], 0), result dropped; steps over two bytes
+func_002D7760	actor_delete	function	read50	deleting destructor of the 0x240-byte UnkActor (__destroy_arr in game_32B1C0, sizeof(UnkActor)): id list dtor at 0x210, free when flags > 0; read2 ruling form, pairs with actor_init
+func_002D9970	vec3_init	function	read50	empty constructor of the 12-byte UnkVec3f passed to __construct_array (g_attack_saved_angles); read2 ruling form
+script_op_4174A0_23	script_op_bit1_load	function	read50	copies bit 7 of D_005051D1 into vars.bits18A bit 1, the bit script_op_jump_on_bit1 tests
+script_op_4594B0_1	script_op_bonus_tile_set	function	read50	stores the operand in vars.unk14E, the tile actor_add_tile_bonus takes; zero also clears g_side_bonus[0..7]
+script_op_4594B0_15	script_op_script_file_call	function	read50	op 0: takes g_script_file_request, keeps its script part in g_script_file_copy, loads the clip part for D_00502FF0; op set: copies the script to buf1 and calls it (pushes the return position)
+script_op_4594B0_24	script_op_move_range_show	function	read50	only board_move_range_show(D_00503230.current)
+script_op_4594B0_27	script_op_actors_remove_by_clip	function	read50	lists the actors' distinct actor_clip_owner values, then per frame actor_remove and flag 0x8000 on every live actor with the next one (m2c draft)
+script_op_4594B0_28	script_op_actors_respawn_removed	function	read50	for each actor with flag 0x8000: two stage_entry_create from its id list at 0x210, then actor_spawn and actor_show (m2c draft); the counterpart of 4594B0_27
+func_003175F0	node_find_by_name	function	read50	strcmp of each node's name (object_get_name, D_004418E8 for none) below a group against the argument; returns the node or NULL
+func_00317890	node_descend_first_of_type	function	read50	follows the first child that ig_object_is_of_type(child, meta) down the groups and returns the last found (m2c draft)
+func_00313AC0	datapump_info_move_tree	function	read50	getDataPumpList of arg2, addDataPump to arg0 and removeDataPump from arg2 for pumps whose _destObj is the node, recursing through attr sets, actors and group children (m2c draft)

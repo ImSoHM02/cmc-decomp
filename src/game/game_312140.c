@@ -679,6 +679,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003132A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003133E0);
 
+/* Moves from igDataPumpInfo source to dest every data pump whose _destObj is node, then does the same for
+ * the nodes below it: an igAttrSet's attributes, an igActor's object through the pointers at 0x2C and 0x0C,
+ * and a group's children (m2c draft; func_00333900 is the caller). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00313AC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00313CF0);
@@ -1181,16 +1184,24 @@ UnkRefObject *objlist_get(UnkList *list, s32 index) {
     return ((UnkRefObject **)list->data)[index];
 }
 
+/* Returns the pointer p holds. node_visit_tree and func_003175F0 call it on a group's child list
+ * reference (0x1C) to get the list; likely an inline reference getter the compiler emitted out of line. */
 void *func_003174A0(void **p) {
     return *p;
 }
 
+/* Returns the pointer p holds; the same two callers use it to test a group's child list reference
+ * (0x1C) for NULL before reading the list. */
 void *func_003174B0(void **p) {
     return *p;
 }
 
+/* Calls visit(child, arg) on each child of group node whose meta is exactly meta, and node_visit_tree(child,
+ * meta, visit, arg) on every child; returns NULL as soon as either gives 0, else node (m2c draft). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003174C0);
 
+/* Returns the first node below group node whose name is name (strcmp), searching each child, its children
+ * and their subtrees in turn; NULL when there is none (m2c draft; cam_anim_get_view is the caller). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003175F0);
 
 extern "C" char D_004418E8[];
@@ -1203,10 +1214,14 @@ extern "C" const char *object_get_name(igNamedObject *object) {
     return D_004418E8;
 }
 
+/* Returns the pointer p holds; func_003175F0 calls it on a node's name (0x08) and uses D_004418E8 when
+ * it is NULL. */
 void *func_00317880(void **p) {
     return *p;
 }
 
+/* From group node, follows the first child of type meta (ig_object_is_of_type) down the tree and returns
+ * the last one found, or node when it has no such child (m2c draft). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317890);
 
 #ifdef NON_MATCHING
