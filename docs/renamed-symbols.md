@@ -1559,7 +1559,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0033C210` | `shaderbuf_set_transparent` | function | game/game_337FF0 | read15 |
 | `func_0033C2C0` | `shaderbuf_restore_transparent` | function | game/game_337FF0 | read15 |
 | `UnkSlot33D` | `Image2DRect` | type | - | read15 |
-| `UnkBitset` | `Bitset` | type | - | read15 |
 | `func_0033D730` | `image2d_rect_init` | function | game/game_33D360 | read15 |
 | `func_00339030` | `actor_show_part` | function | game/game_337FF0 | read15 |
 | `func_003391A0` | `actor_hide_part` | function | game/game_337FF0 | read15 |
@@ -2205,7 +2204,7 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_415250_0` | `script_op_anim2d_load` | function | game/game_2B7750 | read27 |
 | `UnkHeapSlot` | `HeapBlock` | type | - | read27 |
 | `UnkBlockHeap` | `BlockHeap` | type | - | read27 |
-| `UnkBankEntry` | `Image2DEntry` | type | - | read27 |
+| `UnkBank` | `Image2DBank` | type | - | read27 |
 | `sound_queue_command` | `snd_queue_command` | function | game/game_2FC0B0 | read26 |
 | `sound_queue_free` | `snd_queue_free` | function | game/game_2FC0B0 | read26 |
 | `sound_queue_dispatch` | `snd_queue_dispatch` | function | game/game_2FC0B0 | read26 |

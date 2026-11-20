@@ -54,12 +54,11 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkDriverInfo` | 0x2C | The first loaded request of the file queue, as file_queue_get_waiting copies it (only its priority is read). |
 | `UnkVec4f` |  | (no comment yet) |
 | `Anim2DInst` | 0x10 | An instance of a resource on screen, the object keys act on (anim2d_inst_create_2d, anim2d_inst_create_anim create it as a copy of the resource's object): kind and slot as Anim2DRes, byte 0x05 the id keys find it by, byte 0x06 a sort order that key type 10 sets. |
-| `UnkBank1Chan` | 0x9C | The part of a bank 1 entry from 0x0C that the voice functions use. |
-| `UnkBank1Entry` | 0xA8 | An entry of the g_image2d_bank array (bank kind 1). |
 
 Game headers it includes:
 
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnkUnitBlock`, `Layer2DUnit`, `Layer2D`.
+- [`game/image2d.h`](../../include/game/image2d.h): `UnkRec33D`, `UnkLight`, `UnkLightSlot`, `Image2DBank`.
 
 ## Globals
 
@@ -68,7 +67,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
-| `g_image2d_bank` | `0x5032D0` | (no comment yet) |
 | `g_anim2d` | `0x503A40` | (no comment yet) |
 | `g_anim2d_res_tables` | `0x503A50` | (no comment yet) |
 | `g_anim2d_res_bases` | `0x503B50` | (no comment yet) |

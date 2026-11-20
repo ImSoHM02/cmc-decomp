@@ -42,13 +42,10 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `UnkRgba` | 0x4 | A colour with alpha, built on the stack and passed by address. |
-| `SndSong` | 0x4C | A song record (0x4C bytes): its group and song, the volume ramp (level cur in 16.16 with frac, frames left, target, status 0x80 stopped, 0x81 playing, 0x82/0x83 ramping up/down, 0x85 ended) and, for the two voice songs at g_snd_voice_songs, the SPU2 voices and IOP heap blocks it uses. |
-| `UnkSoundCur` | 0x18 | The driver song g_snd_driver_song (0x18 bytes; the same layout as SndSong's first fields). |
-| `SndLoad` | 0x40 | A queued load (0x40 bytes, eight at g_snd). |
-| `SndState` | 0x4B4 | The sound system's state at g_snd (view): the queued loads at 0x000, the sound command queue at 0x207, the songs at 0x31C, and at 0x3DC the eight started sound effects: the bank (a byte, 0xFF when free), the sound id (0xFF when free) and a level that snd_sound_play stores as a byte. game_2F5850 has another view of it. |
 
 Game headers it includes:
 
+- [`game/sound.h`](../../include/game/sound.h): `SndSong`, `SndDriverSong`, `SndLoad`, `SndPositional`, `SndEmitter`, `SndState`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 
@@ -61,15 +58,12 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_snd_cmd_handlers` | `0x416350` | (no comment yet) |
 | `g_effect_list` | `0x486520` | (no comment yet) |
 | `g_settings` | `0x492640` | (no comment yet) |
-| `g_snd` | `0x49BB80` | (no comment yet) |
 | `g_snd_load_count` | `0x49BD80` | (no comment yet) |
 | `g_snd_queue_count` | `0x49BD87` | A ring of 64 queued commands (g_snd_queue to g_snd_queue_current): count and read pointer. (from `src/game/game_2F9AF0.c`) |
 | `g_snd_queue_write` | `0x49BD88` | (no comment yet) |
 | `g_snd_queue_read` | `0x49BD8C` | (no comment yet) |
 | `g_snd_queue` | `0x49BD90` | (no comment yet) |
 | `g_snd_queue_current` | `0x49BE90` | (no comment yet) |
-| `g_snd_voice_songs` | `0x49BE9C` | (no comment yet) |
-| `g_snd_voice_song` | `0x49BF34` | (no comment yet) |
 | `g_snd_driver_song` | `0x49BF38` | (no comment yet) |
 | `g_snd_buffer` | `0x49D6A0` | (no comment yet) |
 | `g_snd_rpc_buffer` | `0x49D6C0` | (no comment yet) |

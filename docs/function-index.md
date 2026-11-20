@@ -10037,7 +10037,7 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6502 with a purpose, 223
 | `0x33FC60` | `image2d_run_script` | guarded 97.4% |  | Runs the object's script (0xA4) while its frame wait (0xA0, counted down by g_frame_time) is out. | 10.3 |
 | `0x33FF40` | `func_0033FF40` | C |  | Constructs the bank base: empty list, no block, count 0. | 10.3 |
 | `0x33FF60` | `__dt__9UnkRec33DFv` | C |  | Its class layout (game69): a 0xC-byte base (`UnkRec33D`, built by `func_0033FF40`, destroyed by `__dt__9UnkRec33DFv` at 0x33FF60), the 24 entries as an array of... | 10.3 |
-| `0x340030` | `bitset_init` | C |  | Sets a bitset up for `count` bits: (count + 7) / 8 bytes allocated and zeroed. |  |
+| `0x340030` | `bitset_init` | C |  | Sets the bank base up for `count` items at `items`: a used bit per item, (count + 7) / 8 bytes allocated and zeroed. |  |
 | `0x340090` | `image2d_load_or_copy` | C |  | Finds a live light whose id is *id: copies it into the light at handle (image2d_copy), else sets that light up from id (image2d_load). | 9.3 |
 | `0x340150` | `func_00340150` | asm |  | Frees the object at slot `index` of the bank (image2d_free). | 7.4, 10.3 |
 | `0x3401E0` | `image2d_bank_find_free` | C |  | Finds a free slot of the bank (anim2d_res_create_2d, anim2d_inst_create_2d), from the last down: one whose object is not live (flag 1) and whose bit in the map... | 18 |
@@ -10045,7 +10045,7 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6502 with a purpose, 223
 | `0x3402E0` | `image2d_bank_update` | guarded 89.0% |  | Per-frame update of the bank: objects at stage 0 (flags bits 13-15) are updated (image2d_update), objects past stage 2 freed (func_00340150). | 7.4, 10.3 |
 | `0x340390` | `image2d_bank_queue_draw` | C |  | Hands every light that is on and shown, at stage 0 and without flags 0x100000 or 0x4000000, to the renderer's list at its level (scene_list_push). | 9.3, 10.3 |
 | `0x340450` | `image2d_bank_step_stages` | guarded 90.1% |  | Moves every entry at stage 1 or 2 (flags bits 13-15) on to the next stage. The game keeps 0xE000 in a register for the stage test (docs/hard-functions.md). | 10.3 |
-| `0x3404D0` | `image2d_bank_draw_quads` | guarded 98.7% |  | Draws the CLUT quads (image2d_rect_draw, as image2d_draw) of every light that is on and shown, at stage 0 and with flag 0x100000, starting the renderer's frame... | 10.3 |
+| `0x3404D0` | `image2d_bank_draw_quads` | guarded 96.1% |  | Draws the CLUT quads (image2d_rect_draw, as image2d_draw) of every light that is on and shown, at stage 0 and with flag 0x100000, starting the renderer's frame... | 10.3 |
 | `0x340610` | `func_00340610` | C |  | Points igBlendFunctionAttr's abstract proxy at this module's factory (D_005032F0) when there is one. |  |
 | `0x340630` | `func_00340630` | guarded 91.8% |  | ssExBlendFunctionAttr's 0x2C slot: igBlendFunctionAttr's own, clearing this unit's cached pointer. |  |
 | `0x340680` | `func_00340680` | C |  | Returns the meta held at _Meta__21ssExBlendFunctionAttr (an ss* class's getMeta slot). |  |

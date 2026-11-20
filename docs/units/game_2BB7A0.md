@@ -26,7 +26,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkBankView` | 0x4 | (no comment yet) |
 | `UnkPlayKey` | 0x4 | A sound id with its group and kind bytes, passed by value (script_op_anim2d_borrow_object). |
 | `UnkClock` | 0x118 | A 64-bit time in rows of 0x118 bytes: one row per camera node (script_op_415300_5). |
 
@@ -38,16 +37,13 @@ Game headers it includes:
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnkUnitBlock`, `Layer2DUnit`, `Layer2D`.
+- [`game/image2d.h`](../../include/game/image2d.h): `UnkRec33D`, `UnkLight`, `UnkLightSlot`, `Image2DBank`.
 - [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2D`, `Anim2DMgr`.
 - [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 
 ## Globals
 
 Declared in the C file (most live in the shared data sections, so other units use them too). A comment that ends in (from FILE) is that file's.
-
-| Global | Address | Comment |
-|---|---|---|
-| `g_image2d_bank` | `0x5032D0` | (no comment yet) |
 
 Not named yet (8): `D_004FE940`, `D_004FE944`, `D_004FE948`, `D_00503440`, `D_00503450`, `jtbl_004152E0`, `jtbl_004152F0`, `jtbl_00415300`.
 
