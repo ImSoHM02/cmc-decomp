@@ -4,9 +4,9 @@
 #include "alchemy/igTypes.h"
 
 /* The direction vector turned by a rotation matrix (bss 0x4FE090, 0x20 bytes reserved):
-   func_00312150 copies it and transforms it by the matrix of three angles, cam_anim_get_view
+   math_angles_to_direction copies it and transforms it by the matrix of three angles, cam_anim_get_view
    transforms it by the camera matrix (both through func_001DD370, whose source is an
-   igVec4f), and func_00312240 reads its x, y and z. */
+   igVec4f), and math_direction_to_angles reads its x, y and z. */
 extern igVec4f D_004FE090;
 
 /* The unit vector the game turns by an actor's or the camera's matrix (rodata 0x437420):
@@ -23,7 +23,7 @@ extern "C" {
    constant angles at D_004373E0. An out parameter, not a returned vector: cam_anim_get_view
    passes the same vector as both arguments with no copy, which an assignment from a
    returned value does not compile to. */
-void func_00312240(igVec4f *out, const igVec4f *direction);
+void math_direction_to_angles(igVec4f *out, const igVec4f *direction);
 
 #ifdef __cplusplus
 }

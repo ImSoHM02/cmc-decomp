@@ -119,8 +119,8 @@ typedef struct Image2DRect {
 
 extern "C" {
 
-extern void *D_00503320;
-extern void *D_00503338;
+extern void *_Meta__21ssExBlendFunctionAttr;
+extern void *_Meta__19ssBlendFunctionAttr;
 extern igMetaObject *(*D_005032F0)();
 extern void *D_005032E8;
 int func_0015D920(igMetaObject *meta, bool recursive);
@@ -1191,9 +1191,9 @@ extern "C" void func_00340630(ssExBlendFunctionAttr *self) {
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340630);
 #endif
 
-/* Returns the meta held at D_00503320 (an ss* class's getMeta slot). */
+/* Returns the meta held at _Meta__21ssExBlendFunctionAttr (an ss* class's getMeta slot). */
 extern "C" void *func_00340680(void) {
-    return D_00503320;
+    return _Meta__21ssExBlendFunctionAttr;
 }
 
 /* Passes slot 0x30 on to igObject's own (reset). */
@@ -1318,7 +1318,7 @@ void func_00340A10(ssBlendFunctionAttr *self, igVisualContext *context) {
     }
 }
 
-/* Returns the meta held at D_00503338 (an ss* class's getMeta slot). */
+/* Returns the meta held at _Meta__19ssBlendFunctionAttr (an ss* class's getMeta slot). */
 extern "C" void *func_00340C10(void) {
-    return D_00503338;
+    return _Meta__19ssBlendFunctionAttr;
 }

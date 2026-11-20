@@ -192,7 +192,7 @@ game/game_2B2C00	func_002B2DF0	type		202
 game/game_39B9F0	func_003A4E30,func_003A4EA0	compiler	3	203
 game/game_337FF0	func_0033BB80	sched		204
 game/game_337FF0, game/game_33D360	func_0033C4A0	slot		205
-game/game_340C20	func_00340E90,func_003411A0,func_00341640	type		206
+game/game_340C20	instantiateVtable__21ssExBlendFunctionAttrFv,instantiateVtable__25ssCustomAnimationCombinerFv,instantiateVtable__19ssBlendFunctionAttrFv	type		206
 game/game_2AB7A0	fader_update	compiler	7	207
 game/game_2AB7A0	special_id_get,special_id_set	type		208
 game/game_2AB7A0	func_002AFB60	type		209
@@ -326,13 +326,13 @@ game/game_30A050	msg_table_init	type		337
 game/game_30A050	msg_buf_put_number,msg_buf_put_number_marked,msg_buf_put_digits,msg_buf_put_digits_marked,func_0030AC60	struct		338
 game/game_30A050	msg_line_compile	struct		339
 game/game_312140	vtxwriter_put_quad	sched		340
-game/game_312140	func_00315820	colour		341
-game/game_312140	attrlist_remove_type,attrlist_find_type,func_00316EE0,func_00317000,func_003132A0,func_00317CB0	struct		342
-game/game_312140	func_00312F30	struct		343
-game/game_312140	func_00316CA0	colour		344
-game/game_312140	func_003130B0	colour		345
+game/game_312140	attrlist_add_blend_function	colour		341
+game/game_312140	attrlist_remove_type,attrlist_find_type,group_wrap_children,group_take_children,func_003132A0,node_get_world_matrix	struct		342
+game/game_312140	node_link_blend_materials	struct		343
+game/game_312140	vtx_write_rect	colour		344
+game/game_312140	datapump_info_get_duration	colour		345
 game/game_2D2310	script_op_4157B0_21	compiler	16	346
-game/game_312140	func_00316710,func_003168A0	sched		347
+game/game_312140	vtx_write_points_2d,vtx_write_points	sched		347
 game/game_30A050	msg_line_length	struct		348
 game/game_2DF9B0	script_op_415E00_1	compiler	7	349
 game/game_2DF9B0	script_op_wait_or_button	colour		350
@@ -785,7 +785,7 @@ game/game_3A63C0	script_op_4243C0_49	colour		797
 game/game_3A63C0	script_op_4243C0_30	type		798
 game/game_3A63C0	script_op_4243C0_9	slot		799
 game/game_385700	script_op_459650_8	slot		800
-game/game_312140	func_00317B10	sched		801
+game/game_312140	node_visit_tree_with_matrix	sched		801
 game/game_373860	anim2d_link_insts	compiler	10	802
 game/game_2E7D50	script_op_415F10_13	compiler	24	803
 game/game_300F70	func_00302C70	colour		804
@@ -799,14 +799,14 @@ game/game_385700	script_op_4594B0_43	stack		811
 game/game_33D360	colornode_list_changed	compiler	17	812
 game/game_33D360	texture_free_clut_handles	compiler	3	813
 game/game_300F70	func_00306490	slot		814
-game/game_312140	func_003161F0	compiler	17	815
+game/game_312140	attrlist_find_type_inherited	compiler	17	815
 game/game_3239B0	func_0032B020	compiler	19	816
 game/game_2AFC10	func_002B1080	colour		817
 game/game_33D360	image2d_update	compiler	3	818
 game/game_33D360	image2d_run_script	compiler	19	819
 game/game_2AFC10	func_002B0DA0	compiler	33	820
 game/game_300F70	func_00303F90	stack		821
-game/game_312140	func_00312240	colour		822
+game/game_312140	math_direction_to_angles	colour		822
 game/game_2B7750	func_002B7FB0	compiler	33	823
 game/game_2A7270	app_on_mouse_move	colour		824
 game/game_3B1960	script_op_424660_29	slot		825

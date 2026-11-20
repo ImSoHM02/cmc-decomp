@@ -60,7 +60,7 @@ extern void *_Meta__8igCamera;
 extern CamAnim g_cam_anims[6];
 
 s32 ig_object_is_of_type(void *object, void *meta);
-void func_003170D0(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
+void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
 
 UnkVec4 *func_002B0730(UnkCamNode *cam);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
@@ -89,7 +89,7 @@ void func_001DA0D0(igMatrix44f *m, UnkVec3 *out);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void func_002AFDA0(void *entry, igMatrix44f *out);
 UnkNode *func_003175F0(s32 list, const char *name);
-igMatrix44f func_00317CB0(UnkNode *node, s32 time);
+igMatrix44f node_get_world_matrix(UnkNode *node, s32 time);
 
 }
 
@@ -322,7 +322,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
         return;
     }
     rec = &g_stage->clips[id];
-    func_003170D0(rec->ref04._ptr, _Meta__8igCamera, camera_search_found, (void **)&found);
+    node_visit_tree(rec->ref04._ptr, _Meta__8igCamera, camera_search_found, (void **)&found);
     if (found == NULL) {
         return;
     }
@@ -346,7 +346,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
     }
     igMatrix44f m;
     index = g_camera->unk2C0.index;
-    m = func_00317CB0(node, (f32)(g_cam_anims[g_camera_nodes->current].time * 3 / 12500) / 4000.0f);
+    m = node_get_world_matrix(node, (f32)(g_cam_anims[g_camera_nodes->current].time * 3 / 12500) / 4000.0f);
     if (index != 0xFF) {
         entry = g_stage->entries[index];
         igMatrix44f rel0;
@@ -357,7 +357,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
     pos->x = v.x;
     pos->y = v.y;
     pos->z = v.z;
-    m = func_00317CB0(found, (f32)(g_cam_anims[g_camera_nodes->current].time * 3 / 12500) / 4000.0f);
+    m = node_get_world_matrix(found, (f32)(g_cam_anims[g_camera_nodes->current].time * 3 / 12500) / 4000.0f);
     if (index != 0xFF) {
         entry = g_stage->entries[index];
         igMatrix44f rel1;
@@ -369,7 +369,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
     target->y = v.y;
     target->z = v.z;
     func_001DD370(angles, &D_004FE090, &m);
-    func_00312240(angles, angles);
+    math_direction_to_angles(angles, angles);
     angles->y += 3.141592f;
     while (angles->y < -3.141592f) {
         angles->y += 6.283184f;
@@ -392,7 +392,7 @@ void *cam_anim_find_camera(s32 index) {
         return NULL;
     }
     rec = &g_stage->clips[id];
-    func_003170D0(rec->ref04._ptr, _Meta__8igCamera, camera_search_found, &found);
+    node_visit_tree(rec->ref04._ptr, _Meta__8igCamera, camera_search_found, &found);
     if (found != NULL && ig_object_is_of_type(found, _Meta__8igCamera)) {
         return found;
     }

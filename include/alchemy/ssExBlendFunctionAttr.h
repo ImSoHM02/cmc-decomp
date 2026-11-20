@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igBlendFunctionAttr.h"
 
-/* ssExBlendFunctionAttr: meta 0x00503320, size 0x28, registered by func_00340FA0.
+/* ssExBlendFunctionAttr: meta 0x00503320, size 0x28, registered by arkRegister__21ssExBlendFunctionAttrFv.
    vtable 0x0046E2F0 (31 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
      0x2C: func_00340630  0x30: func_00340690  0x50: func_00340680  0x58: func_00340760

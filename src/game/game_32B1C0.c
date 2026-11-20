@@ -204,7 +204,7 @@ s32 actor_effect_remove(UnkActor *actor, s32 kind, s32 index) {
 }
 
 /* Turns the vector D_00437420 by the actor's y angle, the camera node `index`'s matrix and
- * its view matrix (func_002B3060), and returns the y look angle of the result (func_00312240,
+ * its view matrix (func_002B3060), and returns the y look angle of the result (math_direction_to_angles,
  * with y and z swapped). */
 f32 func_0032B480(UnkActor *actor, s32 index) {
     igVec4f result;
@@ -226,7 +226,7 @@ f32 func_0032B480(UnkActor *actor, s32 index) {
     v.y = pos.v[2];
     v.z = pos.v[1];
     v.w = 0;
-    func_00312240(&result, &v);
+    math_direction_to_angles(&result, &v);
     return result.y;
 }
 

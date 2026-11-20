@@ -154,7 +154,7 @@ void *operator_new(u32 size);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
 s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void func_002DB680(void);
-s32 func_003170D0(void *list, void *meta, void *(*callback)(void *), s32 arg);
+s32 node_visit_tree(void *list, void *meta, void *(*callback)(void *), s32 arg);
 void *scene_node_clear_bound(void *node);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
@@ -1085,7 +1085,7 @@ s32 script_op_actor_add(void) {
                 UnkClipObj *obj = ((UnkClipView *)&g_stage->clips[entry->clip])->obj;
 
                 if (obj != NULL) {
-                    func_003170D0(obj->unkC, 0, scene_node_clear_bound, 0);
+                    node_visit_tree(obj->unkC, 0, scene_node_clear_bound, 0);
                 }
                 entry->flags |= 0x2000000;
             }

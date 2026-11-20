@@ -309,7 +309,7 @@ s32 scene_set_built(UnkScene *scene);
 s32 scene_poll_build(UnkScene *scene);
 
 UnkLight *light_delete(UnkLight *light, s32 flags);
-void func_00317000(UnkSceneNode *parent, UnkSceneNode *node);
+void group_take_children(UnkSceneNode *parent, UnkSceneNode *node);
 void func_00214590(UnkSceneNode *parent, igObject *object);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00278E10(void);
@@ -334,9 +334,9 @@ UnkSceneList *func_001E8A50(s32 arg0);
 void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
 void scene_lighting_off(UnkScene *scene, UnkSceneList *list);
 s32 attrlist_remove_type(UnkSceneNode *node, void *meta);
-void func_00315FF0(UnkSceneNode *node, s32 mode);
+void attrlist_add_material_mode(UnkSceneNode *node, s32 mode);
 igLightStateAttr *func_00325530(UnkLight *light);
-UnkSceneNode *func_00316EE0(UnkSceneNode *node, igObject *attr);
+UnkSceneNode *group_wrap_children(UnkSceneNode *node, igObject *attr);
 extern UnkLight **g_light_set;
 extern u8 D_00503280;
 igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2);
@@ -1186,7 +1186,7 @@ UnkLightSet *lightset_delete(UnkLightSet *set, s32 flags) {
         for (i = 0; i < 11; i++) {
             if (set->nodes[i] != NULL) {
                 UnkSceneNode *parent = set->nodes[i]->child(0);
-                func_00317000(parent, set->nodes[i]);
+                group_take_children(parent, set->nodes[i]);
                 func_00214590(parent, set->nodes[i]);
                 func_00214590(parent, set->refs[i]);
                 set->nodes[i] = NULL;
@@ -1419,7 +1419,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
 
 #ifdef NON_MATCHING
 /* Turns lighting off on each node of a scene's render list: drops the node's lighting-state
- * attributes, sets mode 3 (func_00315FF0), and hangs a new light state set "lighting off" on the
+ * attributes, sets mode 3 (attrlist_add_material_mode), and hangs a new light state set "lighting off" on the
  * node's first child, holding the global light's state (func_00325530 on the first light of
  * g_light_set) and the scene's first light's state at 0x38, made on first use and pointed at
  * that light (the inline form of func_00325530). */
@@ -1433,7 +1433,7 @@ void scene_lighting_off(UnkScene *scene, UnkSceneList *list) {
         igLightStateAttr *global;
 
         attrlist_remove_type(node, igLightingStateAttr::_Meta);
-        func_00315FF0(node, 3);
+        attrlist_add_material_mode(node, 3);
         set = igLightStateSet::instantiateFromPool(NULL);
         func_0015EC00(set, "lighting off");
         global = func_00325530(*g_light_set);
@@ -1445,7 +1445,7 @@ void scene_lighting_off(UnkScene *scene, UnkSceneList *list) {
             light->ref38->setEnabled(true);
         }
         func_00161B00(set->_lightEnables, light->ref38);
-        func_00316EE0(node->child(0), set);
+        group_wrap_children(node->child(0), set);
         igRef<igLightStateSet>::release(set);
     }
 }

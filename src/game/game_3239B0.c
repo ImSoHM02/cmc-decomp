@@ -31,7 +31,7 @@ typedef struct UnkCellList3239 {
 extern UnkCellList3239 *D_005055B8;
 s32 byte_rect_contains(s32 *item, u16 x, u16 z);
 }
-extern "C" s32 func_003170D0(void *list, void *meta, s32 (*callback)(void), void *arg);
+extern "C" s32 node_visit_tree(void *list, void *meta, s32 (*callback)(void), void *arg);
 
 /* The stage's lights and the effects list (docs/game-engine.md, "Lights"). Compiled as C++, so
  * the func_XXXXXXXX names are declared extern "C" below. */
@@ -372,7 +372,7 @@ extern "C" void func_00324DA0(UnkEffectList *list, s32 entry, s32 value) {
     s32 i;
 
     list->unk00 = entry;
-    func_003170D0(g_stage->entries[entry]->unkC0, NULL, func_00324990, &arg);
+    node_visit_tree(g_stage->entries[entry]->unkC0, NULL, func_00324990, &arg);
     for (i = 0; i < 16; i++) {
         UnkEffect *effect = list->effects[i];
         if (effect == NULL) {

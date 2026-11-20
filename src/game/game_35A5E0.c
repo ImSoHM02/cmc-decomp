@@ -129,7 +129,7 @@ typedef struct UnkCountList {
 } UnkCountList;
 
 /* An Alchemy object with a list at 0x1C (the board's reference at 0xE4). */
-class UnkListOwner : public igObject {
+class AttrSetView : public igObject {
 public:
     /* 0x08 */ char pad08[0x14];
     /* 0x1C */ UnkCountList *list;
@@ -211,7 +211,7 @@ typedef struct Board {
     /* 0x0D8 */ s32 entrySlot; /* the board's own stage entry, -1 when none */
     /* 0x0DC */ s32 idCount;
     /* 0x0E0 */ s32 *entrySlots;
-    /* 0x0E4 */ igRef<UnkListOwner> refE4;
+    /* 0x0E4 */ igRef<AttrSetView> refE4;
     /* 0x0E8 */ UnkObjRef refE8;
     /* 0x0EC */ UnkObjRef refEC;
     /* 0x0F0 */ UnkObjRef refF0;
@@ -235,7 +235,7 @@ extern void *g_scene;
 extern UnkObj3A4780 **D_005055B8;
 
 void func_0014F610(void *p);
-UnkObjRef func_002143F0(UnkListOwner *owner, s32 index);
+UnkObjRef func_002143F0(AttrSetView *owner, s32 index);
 s32 stage_find_id(Stage *stage, const char *name, s32 arg2);
 s32 stage_entry_create_data(Stage *stage, s32 arg1, s32 arg2, u32 flags, void *data, s32 size);
 void stage_entry_stop(Stage *stage, s32 id);

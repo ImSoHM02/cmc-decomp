@@ -430,7 +430,7 @@ extern "C" void func_002B0AE0(UnkObj2B09D0 *obj, UnkVec4 *target, s32 time, s32 
 }
 
 extern "C" {
-void func_00312240(UnkVec4 *out, const UnkVec4 *q);
+void math_direction_to_angles(UnkVec4 *out, const UnkVec4 *q);
 void func_002B0870(UnkObj2B0730 *obj, UnkVec4 *angles, s32 time, s32 mode);
 }
 
@@ -459,7 +459,7 @@ extern "C" void func_002B0BF0(UnkObj2B0730 *obj, UnkVec4 *q, s32 time, s32 flags
     UnkVec4 n;
 
     if (sqrtf(q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w) > 0.0f) {
-        func_00312240(&n, q);
+        math_direction_to_angles(&n, q);
         if (!(mode & 0x1028)) {
             func_002B6000(&obj->vec, obj->pad20);
         }

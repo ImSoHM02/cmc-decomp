@@ -5,10 +5,10 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igAnimationCombiner.h"
 
-/* ssCustomAnimationCombiner: meta 0x00503330, size 0x40, registered by func_00341420.
+/* ssCustomAnimationCombiner: meta 0x00503330, size 0x40, registered by arkRegister__25ssCustomAnimationCombinerFv.
    vtable 0x0046E400 (27 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
-     0x50: func_00341A10
+     0x50: getMeta__25ssCustomAnimationCombinerFv
 */
 class ssCustomAnimationCombiner : public igAnimationCombiner {
 public:

@@ -296,7 +296,7 @@ extern s32 D_00415130[16];
 extern UnkBits8 g_settings;
 extern s64 D_00493380;
 
-void func_00340C20(void);
+void ss_module_register(void);
 void particle_module_register(void);
 
 extern u8 g_app_quit;
@@ -471,10 +471,10 @@ extern "C" void app_on_stick(s32 arg0, UnkStickDevice *device, u16 stick, f32 x,
     }
 }
 
-/* Called first by main: queues the registration of the game's Alchemy classes (func_00340C20)
+/* Called first by main: queues the registration of the game's Alchemy classes (ss_module_register)
  * and the particle module. */
 extern "C" void app_register_modules(void) {
-    func_00340C20();
+    ss_module_register();
     particle_module_register();
 }
 

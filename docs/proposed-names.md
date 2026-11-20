@@ -42,7 +42,7 @@ Rules:
 | `D_00503300`, `D_00503320`, `D_00503330`, `D_00503338` | `_Meta__15ssTimeTransform`, `_Meta__21ssExBlendFunctionAttr`, `_Meta__25ssCustomAnimationCombiner`, `_Meta__19ssBlendFunctionAttr` | data | The classes' meta objects (static members; mangled like `config/alchemy_names.txt`) | game2 |
 | `D_0046E2F0`, `D_0046E380`, `D_0046E400` | `__vt__21ssExBlendFunctionAttr`, `__vt__19ssBlendFunctionAttr`, `__vt__25ssCustomAnimationCombiner` | data | Vtables (getMeta slot 0x50: `func_00340680`, `func_00340C10`, `func_00341A10`) | game2 |
 | `func_00341120`, `func_003415B0` | `igBlendFunctionAttr_getMetaInline`, `igAnimationCombiner_getMetaInline` | function | Out-of-line copies of an inline accessor returning the parent class's `_Meta` (like `func_001DDF70` for `igGroup`) | game2 |
-| `func_00341260` | `__dt__19igAnimationCombinerFv` | function | `igAnimationCombiner`'s destructor, the out-of-line copy this file kept | game2 |
+| `func_00341260` | `__dt__19igAnimationCombinerFv`; applied (rename.py) | function | `igAnimationCombiner`'s destructor, the out-of-line copy this file kept | game2 |
 | `func_002AF500` | `fader_update`; applied (rename.py) | function | Updates the ring of fading entry copies (handbook 3.5) | game2 |
 | `func_002AF9B0`, `func_002AFAA0` | `special_id_get`, `special_id_set` | function | Read and write the eight slots for ids 0xF000-0xF007 | game2 |
 | `func_0015E830`, `func_0015E780` | `igMetaObject_registerClass`, `igArkCore_queueRegistration` | function | The register routine and the registration queue | game2 |

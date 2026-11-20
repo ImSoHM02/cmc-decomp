@@ -7,7 +7,7 @@
 
 class igMaterialAttr;
 
-/* ssBlendFunctionAttr: meta 0x00503338, size 0x30, registered by func_00341790.
+/* ssBlendFunctionAttr: meta 0x00503338, size 0x30, registered by arkRegister__19ssBlendFunctionAttrFv.
    vtable 0x0046E380 (30 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
      0x50: func_00340C10  0x58: func_00340A10  0x60: func_00340950

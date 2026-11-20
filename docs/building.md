@@ -116,7 +116,7 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   has (`config/symbol_addrs.txt` or a `D_XXXXXXXX`), every `.ctor` entry, and everything they
   reference except a weak function the unit does not have; it renames the rest `.dead`, which
   the linker script discards. So an out-of-line copy of an inline function that the original
-  does not have here is dropped (`func_00315B30`'s `__dt__6UnkRefFv`). A function that the
+  does not have here is dropped (`attrlist_add_texture_state`'s `__dt__6UnkRefFv`). A function that the
   original has but under a name the split does not know (an inline copy that survived, a
   function given a new name in C) is reported by the link as "defined in discarded section":
   give it its name in `config/symbol_addrs.txt`.

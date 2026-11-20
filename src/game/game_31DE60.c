@@ -233,7 +233,7 @@ void func_00106D50(void);
 void func_001C3BE0(igObject *context, s32 arg1, s32 arg2);
 void sprite_reset(struct UnkSprite *sprite, s32 arg);
 extern char D_00441A60[];
-void func_00316CA0(void *vertices, u16 start, f32 *rect, UnkRGBA *colors, s32 arg, f32 z);
+void vtx_write_rect(void *vertices, u16 start, f32 *rect, UnkRGBA *colors, s32 arg, f32 z);
 extern s32 D_004419E0[][2];
 extern s32 D_004419E4[][2];
 void func_001B8B80(void *attr, s32 arg);
@@ -1294,7 +1294,7 @@ DrawCommand *scene_add_quad(UnkScene *scene, u32 list, s32 index, UnkRGBA *color
     rect[1] = y;
     rect[2] = x + w;
     rect[3] = x;
-    func_00316CA0(vertices, start, rect, colors, 1, z);
+    vtx_write_rect(vertices, start, rect, colors, 1, z);
     scene_list_push(scene, list, cmd);
     return cmd;
 }
@@ -1338,7 +1338,7 @@ igRef<igVertexArray> scene_new_vertex_array(UnkScene *scene, u32 flags, s32 coun
 }
 
 /* Draws a full-screen quad (640 x 448) in four colours at once. */
-/* `z` goes on to func_00316CA0 unchanged (func_002B3F50 passes 320.0f). */
+/* `z` goes on to vtx_write_rect unchanged (func_002B3F50 passes 320.0f). */
 #ifdef NON_MATCHING
 void scene_draw_fullscreen_quad(UnkScene *scene, UnkRGBA *colors, f32 z) {
     igVisualContext *renderer = scene->renderer;
@@ -1347,7 +1347,7 @@ void scene_draw_fullscreen_quad(UnkScene *scene, UnkRGBA *colors, f32 z) {
     rect[1] = 0.0f;
     rect[2] = 640.0f;
     rect[3] = 0.0f;
-    func_00316CA0(scene->screenVertices, 0, rect, colors, 0, z);
+    vtx_write_rect(scene->screenVertices, 0, rect, colors, 0, z);
     renderer->vfuncE4(scene->screenVertices);
     renderer->vfunc110(4, 2, 0);
 }

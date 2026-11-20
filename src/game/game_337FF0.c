@@ -525,17 +525,17 @@ s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_00161B00(igAttrList *list, igObject *object);
 igResult func_00161CD0(igAttrList *list, igObject *object, s32 arg);
 igObject *attrlist_find_type(igAttrSet *set, igMetaObject *meta);
-void func_00316EE0(void *node, void *set);
-void func_00317000(void *node, igObject *set);
-extern igMetaObject *D_00503338;
+void group_wrap_children(void *node, void *set);
+void group_take_children(void *node, igObject *set);
+extern igMetaObject *_Meta__19ssBlendFunctionAttr;
 extern s32 D_004419E0[];
 extern s32 D_004419E4[];
 void actor_set_blend(UnkActor2 *actor, s32 flags);
 }
 
-/* The game's checked downcast to its blend function (meta D_00503338). */
+/* The game's checked downcast to its blend function (meta _Meta__19ssBlendFunctionAttr). */
 static inline ssBlendFunctionAttr *UnkBlend_cast(igObject *object) {
-    if (object != NULL && ig_object_is_of_type(object, D_00503338)) {
+    if (object != NULL && ig_object_is_of_type(object, _Meta__19ssBlendFunctionAttr)) {
         return (ssBlendFunctionAttr *)object;
     }
     return NULL;
@@ -548,10 +548,10 @@ static inline ssBlendFunctionAttr *UnkBlend_cast(igObject *object) {
 void actor_set_blend(UnkActor2 *actor, s32 flags) {
     if (actor->attrs == NULL) {
         actor->attrs.instantiate(NULL);
-        func_00316EE0(actor->unkC4, actor->attrs._ptr);
+        group_wrap_children(actor->unkC4, actor->attrs._ptr);
     }
     igRef<ssBlendFunctionAttr> blend;
-    igMetaObject *meta = D_00503338;
+    igMetaObject *meta = _Meta__19ssBlendFunctionAttr;
     igObject *found = attrlist_find_type(igDynamicCast<igAttrSet>(actor->attrs), meta);
     if (found == NULL) {
         blend.instantiate(NULL);
@@ -595,7 +595,7 @@ void actor_set_blend(UnkActor2 *actor, s32 flags) {
     } else {
         func_00161CD0(actor->attrs->_attributes, blend, 0);
         if (actor->attrs->_attributes->_count == 0) {
-            func_00317000(actor->unkC4, actor->attrs._ptr);
+            group_take_children(actor->unkC4, actor->attrs._ptr);
         }
         func_00214590(actor->unkC4, actor->attrs._ptr);
     }
@@ -1339,7 +1339,7 @@ extern "C" void func_0033C050(void) {
 extern "C" {
 extern void *_Meta__14igSimpleShader;
 void *func_0014F490(u32 size, s32 arg1);
-s32 func_003170D0(void *list, void *meta, void *callback, void *arg);
+s32 node_visit_tree(void *list, void *meta, void *callback, void *arg);
 void *scene_node_count(void *arg0, s32 *count);
 igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 }
@@ -1352,11 +1352,11 @@ void shaderbuf_collect(ShaderBuffers *buffers, void *list) {
     buffers->count = 0;
     buffers->data0 = NULL;
     buffers->data4 = NULL;
-    func_003170D0(list, _Meta__14igSimpleShader, (void *)scene_node_count, &buffers->count);
+    node_visit_tree(list, _Meta__14igSimpleShader, (void *)scene_node_count, &buffers->count);
     if (buffers->count > 0) {
         buffers->data0 = func_0014F490(buffers->count * 4, 1);
         buffers->data4 = func_0014F490(buffers->count * 4, 1);
-        func_003170D0(list, _Meta__14igSimpleShader, (void *)scene_shader_collect, buffers);
+        node_visit_tree(list, _Meta__14igSimpleShader, (void *)scene_shader_collect, buffers);
     }
 }
 #else

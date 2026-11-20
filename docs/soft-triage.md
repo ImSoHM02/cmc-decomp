@@ -42,7 +42,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_4157B0_19` | loop; mask; compare 4 | fine | The mask is on a 9-bit field; case 4 merges with `default` in ours. All six calls checked. |
 | `removeDataPump__14igDataPumpInfoFP10igDataPump` | leftover `a2`, `a3` | fine | `ig_object_release` is a release: `this` only, its one virtual is the meta getter. |
 | `func_00333900` | leftover `a1` | fine | The same release. |
-| `cam_anim_get_view` | leftover `a4` at `func_003170D0` | fine | `func_003170D0` never reads `t0`; its callback `camera_search_found` takes two arguments. |
+| `cam_anim_get_view` | leftover `a4` at `node_visit_tree` | fine | `node_visit_tree` never reads `t0`; its callback `camera_search_found` takes two arguments. |
 | `entry_place_between` | stack addresses; four stack stores | fine | `dir` at another slot; the four differences and `dir.v[1] = 0` are the game's, operand for operand. |
 | `entry_place_at_camera` | stack; spill of `a0`; lost track | fine | The whole body read: same offsets, `scale`, and the normalise inlined. |
 | `script_op_actor_fade_color`, `script_op_4158D8_1` | stack bytes | fine | `from` and `to` swap slots; saturation the same. |
@@ -119,10 +119,10 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_sound_play` | two calls swapped | fine | `kind >= 0x80` against the game's `kind < 0x80`: the arms are inverted, the values agree. |
 | `script_op_416070_5`, `script_op_msg_load_group`, `script_op_415180_0` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
 | `stage_entry_create_parts` | `?alt` | fine | The same masked id on both sides. |
-| `func_00316EE0`, `func_00317000` | ternary count | fine | Assembly's branch is our `movz`. |
+| `group_wrap_children`, `group_take_children` | ternary count | fine | Assembly's branch is our `movz`. |
 | `layer2d_unit_rebuild` | `?alt` | fine | `dirty`, the two constructors and the row move read in full. |
 | `anim2d_key_apply_unit`, `anim2d_key_apply_anim` | `?alt` compare | fine | The bounds-checked enable byte of `case 15`, read in the game's merge form. `anim2d_key_apply_unit` read in full; `anim2d_key_apply_image`'s cases read against its calls and loads; `anim2d_key_apply_anim` only `case 15`. |
-| `func_00316710`, `func_003168A0`, `func_00316CA0` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments (`func_003168A0` by the finding and its twin). |
+| `vtx_write_points_2d`, `vtx_write_points`, `vtx_write_rect` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments (`vtx_write_points` by the finding and its twin). |
 | `func_003646D0`, `func_00364ED0` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one (`func_00364ED0` by the finding and its twin). |
 | `stage_find_id`, `stage_entry_stop_chain`, `pose_follow`, `next_power_of_two` | a compare on one side | fine | Loop shape only; `stage_entry_stop_chain` read in full (14 calls on both sides). |
 | `script_op_415180_7`, `script_op_415180_8`, `script_op_415180_9`, `script_op_415300_41`, `script_op_4162D0_19`, `script_op_4162D0_20`, `ai_crit11_score`, `ai_crit25_score`, `ai_crit39_score`, `ai_crit40_score` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |

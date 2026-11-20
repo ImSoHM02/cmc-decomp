@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igGroup.h"
 
-/* ssTimeTransform: meta 0x00503300, size 0x2C, abstract, registered by func_00340CA0.
+/* ssTimeTransform: meta 0x00503300, size 0x2C, abstract, registered by arkRegister__15ssTimeTransformFv.
    vtable not found (none).
 */
 class ssTimeTransform : public igGroup {

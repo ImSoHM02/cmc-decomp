@@ -7,12 +7,12 @@
 #include "alchemy/igObjectList.h"
 #include "alchemy/igLongTimer.h"
 #include "game/options.h"
-typedef struct UnkVtxColor {
+typedef struct VtxColor {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
     /* 0x02 */ u8 b;
     /* 0x03 */ u8 a;
-} UnkVtxColor;
+} VtxColor;
 
 typedef struct UnkVtxUv {
     /* 0x00 */ f32 u;
@@ -28,7 +28,7 @@ typedef struct UnkStrip2B3 {
     /* 0x178 */ igRef<igObject> unk178;
     /* 0x17C */ UnkVtxUv *points;
     /* 0x180 */ s32 count;
-    /* 0x184 */ UnkVtxColor color;
+    /* 0x184 */ VtxColor color;
 } UnkStrip2B3;
 
 extern "C" void func_001DA0B0(igMatrix44f *m, igVec3f *in);
@@ -357,7 +357,7 @@ extern "C" void func_002B3760(UnkStrip2B3 *strip) {
 }
 
 extern "C" {
-void func_00316710(void *device, s32 start, UnkVtxUv *points, UnkVtxColor *colors, u32 count,
+void vtx_write_points_2d(void *device, s32 start, UnkVtxUv *points, VtxColor *colors, u32 count,
                    s32 step, f32 z);
 }
 
@@ -374,7 +374,7 @@ extern igVec3f D_004372F8;
 /* Closes the strip (the point after the last is the first) and draws it, in its colour when
  * flag 0x40000 is set, else black. */
 extern "C" void func_002B3840(UnkStrip2B3 *strip) {
-    UnkVtxColor color;
+    VtxColor color;
     UnkVtxUv *points;
     UnkVtxUv *end;
 
@@ -392,7 +392,7 @@ extern "C" void func_002B3840(UnkStrip2B3 *strip) {
         color.b = strip->color.b;
         color.a = strip->color.a;
     }
-    func_00316710(strip->device, 0, strip->points, &color, strip->count + 1, 0, 0.0f);
+    vtx_write_points_2d(strip->device, 0, strip->points, &color, strip->count + 1, 0, 0.0f);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3840);

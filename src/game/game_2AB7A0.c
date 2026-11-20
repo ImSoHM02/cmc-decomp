@@ -234,7 +234,7 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
 igRef<UnkObjList> func_002AE880(RefArray *array);
 s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 void func_00161B00(void *list, UnkEntryNode *node);
-s32 func_003170D0(void *list, void *meta, void *callback, s32 arg);
+s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 void scene_node_set_depth_off(void);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
@@ -1442,10 +1442,10 @@ igRef<UnkObjList> func_002AE880(RefArray *array) {
     return array->owner;
 }
 
-/* Searches the entry's object at 0xC0 for an igAttrSet through func_003170D0 with the callback
+/* Searches the entry's object at 0xC0 for an igAttrSet through node_visit_tree with the callback
  * scene_node_set_depth_off (the meaning of the search is not worked out). */
 s32 func_002AE8B0(StageEntry *entry, s32 arg1) {
-    return func_003170D0(entry->unkC0, _Meta__9igAttrSet, (void *)scene_node_set_depth_off, arg1);
+    return node_visit_tree(entry->unkC0, _Meta__9igAttrSet, (void *)scene_node_set_depth_off, arg1);
 }
 
 /* Puts `entry` in the frame of the entry in `slot`. */

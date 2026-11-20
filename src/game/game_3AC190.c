@@ -22,7 +22,7 @@ typedef struct UnkRayProbe {
     /* 0x4C */ f32 unk4C;
 } UnkRayProbe;
 extern "C" UnkRayProbe *D_00505628;
-extern "C" void func_00317B10(void *node, s32 arg1, s32 arg2, igMatrix44f *matrix, s32 arg4);
+extern "C" void node_visit_tree_with_matrix(void *node, s32 arg1, s32 arg2, igMatrix44f *matrix, s32 arg4);
 extern "C" {
 /* The 32 entries of D_005053B0 (bit 0 used, bit 1 done), followed by the u16 D_005055B0. */
 typedef struct UnkWaitEntry {
@@ -1061,7 +1061,7 @@ extern "C" u8 func_003B0E10(igVec3f *origin, igVec3f *direction, void *node, f32
         unit->z *= inv;
         D_00505628->unk4C = arg4;
         igMatrix44f world(matrix);
-        func_00317B10(node, 0, arg3, &world, 0);
+        node_visit_tree_with_matrix(node, 0, arg3, &world, 0);
         *direction = D_00505628->direction;
     }
     return D_00505628->hit;

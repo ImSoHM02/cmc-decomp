@@ -689,7 +689,7 @@ extern "C" s32 script_op_special_id_assign(void) {
 
 #ifdef NON_MATCHING
 extern "C" s32 actor_resolve_code(s32 code, s32 start);
-extern "C" s32 func_003170D0(void *list, void *meta, void *callback, s32 arg);
+extern "C" s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 extern "C" s32 func_003186D0(void);
 extern "C" s32 entry_copy_node_matrix(StageEntry *entry, s32 pair);
 extern "C" s32 entry_copy_node_position(StageEntry *entry, s32 pair);
@@ -697,7 +697,7 @@ extern "C" s32 entry_copy_node_position_heading(StageEntry *entry, s32 pair);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0]) follows the actor
  * op[1] (its entry number, op[2] in the high half) with the follower op[3] picks, then
- * func_003170D0 runs func_003186D0 over its list (0xB4, else 0xC0). */
+ * node_visit_tree runs func_003186D0 over its list (0xB4, else 0xC0). */
 extern "C" s32 script_op_entry_follow_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot;
@@ -731,7 +731,7 @@ extern "C" s32 script_op_entry_follow_actor(void) {
         } else {
             list = entry->unkC0;
         }
-        func_003170D0(list, NULL, (void *)func_003186D0, 0);
+        node_visit_tree(list, NULL, (void *)func_003186D0, 0);
     }
     g_script_data.pos += 4;
     return 1;
