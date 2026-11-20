@@ -654,6 +654,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FCF60);
  * func_002B1770, func_002B1F30, func_002B2300). Not yet read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD1B0);
 
+/* Copies a voice song's data into its SPU2 stream buffer in 16-byte ADPCM blocks (left half at the
+ * offset, right half 0x10000 above, written through the uncached segment 0x20000000) until the
+ * 0x8000-byte buffer is full or the data runs out, following the blocks' loop flags (byte 1 bits
+ * 0 and 2). Returns the write offset. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD6E0);
 
 /* Per-frame work on the queued loads counted by D_0049BD80, sending driver commands

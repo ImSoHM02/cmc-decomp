@@ -3165,3 +3165,4 @@ D_0049D6A0	g_snd_buffer	data	read26	0x50000-byte IOP heap block, freed around mo
 UnkVolume	SndSong	type	read26	group, song, volume ramp and status of a song (D_0049BE9C, D_0049BF38)
 UnkSoundBank	SndState	type	read26	the type of D_0049BB80 in game_2FC0B0
 UnkLoadSlot	SndLoad	type	read26	0x40-byte queued load slot, eight at D_0049BB80
+func_002FD6E0	snd_voice_song_fill	function	read26	copies 16-byte ADPCM blocks (flag byte 1) into a 0x8000-byte buffer, right half +0x10000, via 0x20000000; called by func_002FD1B0 and func_00300430
