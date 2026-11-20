@@ -133,7 +133,7 @@ void xform_turn_to_angles(void *pose, f32 *angles, s32 time, s32 mode);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
 s32 actor_card_variant_id(UnkActor *actor, s32 id);
 s32 actor_element_variant_id(UnkActor *actor, u16 id);
-void cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
+s32 cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
 void cam_anim_clear_clips(s32 a);
 void camera_set_state(s32 a, s32 b);
 

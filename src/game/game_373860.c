@@ -268,7 +268,7 @@ extern "C" {
 void anim2d_free_insts(Anim2D *anim);
 s32 anim2d_release_battle_obj(Anim2D *anim);
 void anim_stop_in_range(u32 start, u32 end);
-void anim2d_inst_array_free(void ***insts, u32 *count);
+u32 anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
 s32 anim2d_pass_res(Anim2D *item);
 void *anim2d_res_delete(void *sound, s32 flags);
@@ -589,7 +589,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_start);
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_rewind);
 
 extern "C" {
-void anim2d_inst_array_free(void ***insts, u32 *count);
+u32 anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void camera_node_enable(CamNode *node, s32 on);

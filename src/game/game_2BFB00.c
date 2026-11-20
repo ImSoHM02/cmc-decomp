@@ -42,7 +42,7 @@ void cam_move_target(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
 void cam_set_distance(CamNode *cam, f32 value, u16 time, u16 mode);
 void cam_add_distance(CamNode *cam, u16 time, u16 mode, f32 value);
 void camera_node_enable(CamNode *cam, s32 on);
-void camera_node_set_flags(CamNode *cam, u32 bits, s32 mask);
+u32 camera_node_set_flags(CamNode *cam, u32 bits, s32 mask);
 void camera_node_set_fov(CamNode *cam, u16 time, u16 mode, f32 angle);
 void camera_node_set_near(CamNode *cam, f32 value);
 void camera_node_set_far(CamNode *cam, f32 value);

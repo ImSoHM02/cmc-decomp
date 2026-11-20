@@ -72,7 +72,7 @@ typedef struct UnkAngleTable {
 extern const UnkAngleTable g_target_turn_angles;
 
 void *__nw__FUi(u32 size);
-void cam_pose_copy(CamPose *dst, CamPose *src);
+CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void __ct__12UnkActorBaseFv(UnkTempActor *actor);
 void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);

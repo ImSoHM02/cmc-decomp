@@ -46,7 +46,7 @@ void cam_move_target(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_move_target_vec4(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
-void cam_pose_copy(CamPose *dst, CamPose *src);
+CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void camera_nodes_select(UnkCamSlots *slots, s32 index);
 s32 actor_resolve_code(u8 code, s32 start);
 s32 cam_anim_is_done(void);

@@ -66,7 +66,7 @@ void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 on);
 void func_003654B0(s32 arg0);
 void func_003654C0(s32 arg0);
-void cam_anim_set_clip(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 cam_anim_set_clip(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void fogset_set_color(FogSet *view, igVec4f *range, s32 arg2, s32 arg3);
 void fogset_set_range(FogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 
@@ -81,7 +81,7 @@ extern void **g_light_set;
 void *operator_new(u32 size);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
 s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-void battle_fit_target_model(void);
+s32 battle_fit_target_model(void);
 s32 node_visit_tree(void *list, void *meta, void *(*callback)(void *), s32 arg);
 void *scene_node_clear_bound(void *node);
 s32 flag_test(u16 flag);
