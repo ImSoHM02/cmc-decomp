@@ -1305,6 +1305,18 @@ s32 func_003525C0(MsgBuf *pkt) {
     return 1;
 }
 
+/* Message text (entry 83 of the 0x417200 table): the four visible rows of the shop's card list,
+ * D_004933B0 indexes into g_shop_card_list, from the top row D_004934D4 wrapping by the count
+ * D_004934D6, with the cursor D_004934D2.
+ * - "cursor + 1 / count" (msg_buf_put_digits), then scroll arrows 0x8A 0x8B when the count is
+ *   over four (else 0xF0 0xF0).
+ * - Each row: the card's glyph pair (card % 56, card / 56 + 0x14) with the gap 0xF0 0 before it
+ *   on the cursor's row and after it on the others, its number as card / 156 and card % 156, a
+ *   tint (0xF0 0xF0 0xF0 0x70 on the cursor's row, 0x40 0x40 0x40 0x80 elsewhere), the card's
+ *   value at 0x0E of g_card_data (3 digits) and its element glyph (g_element_glyph of byte 1).
+ * - When the item's bit 2 (byte 2) says its mark bit 1 changed, the mark 0x2A 2
+ *   is drawn in (codes 0x260, 0x261) if bit 1 is set or blanked (0xFFF0) if not, and bit 2 is
+ *   cleared. Missing rows are padded up to four. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00352650);
 
 /* script_op_selected_actor_status's status line for a level-1 copy of the selected list card, built in a stack

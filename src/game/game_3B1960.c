@@ -479,6 +479,16 @@ s32 script_op_jump_if_pick_count_below_max(void) {
     return 1;
 }
 
+/* Adds the card parts of the actors marked with bit 1 of byte 0x134 to a part collection, then
+ * clears that mark on all 32 actors. Adding a part takes the first of the card's five part records
+ * without bit 0 (state + 0xF08), sets it present with the level (byte 5) and 7-bit value (byte 6)
+ * of the actor's info at 0x130, and puts it in the first free of the 50 slots (state + 0x2D8:
+ * sub, level, card) with the record's slotted bit 4.
+ * - When the two-bit game flag 0x445 is 2 (the mode with a state copy per side): actor 0's card
+ *   goes into the state copy of side g_battle_player (g_battle_state_copies), and the other side
+ *   loses its pick
+ *   (its slots holding that part are freed and the part record's bit 0 cleared).
+ * - Otherwise: the cards of actors 16-31 go into g_battle_state itself. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_24);
 
 extern "C" {

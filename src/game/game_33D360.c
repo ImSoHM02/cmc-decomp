@@ -393,8 +393,13 @@ extern "C" void image2d_rect_transform(UnkRect33D *rect, igMatrix44f *m, f32 *po
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_transform);
 #endif
 
-/* Per-frame update of one textured rectangle with the object's four colours (image2d_update
- * passes them); the rest of its 1504 bytes is not read yet. */
+/* Sets the four corner colours of one textured rectangle from the object's four corner colours
+ * (image2d_update passes them with the object's halfwords 0x40 and 0x42 as its size).
+ * - Only while the rectangle's flags bit 0 is set. No colours: grey 0xCD with alpha 0x80 on all
+ *   four corners; four equal colours: copied as they are.
+ * - Otherwise each rectangle corner (edges 0x04/0x08 against the second size, 0x0C/0x10 against
+ *   the first) takes the bilinear mix of the object's colours at that point, with 0xCD as 1.0 for
+ *   red, green and blue and 0x80 for alpha, clamped to those values. */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DD40);
 
 #include "alchemy/igClut.h"
