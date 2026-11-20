@@ -862,8 +862,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_find_card_combos);
  * percentage from the player record's 0x04 (handbook, gamefresh12). */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395040);
 
-/* Creates and moves the stage entries of an actor's effect (stage_entry_create, entry chains,
- * xform moves) for func_00396B30; not read yet. */
+/* Shows the mark of an actor's timed effect (info 0x18, the kind actor_effect_apply reads) as a
+ * stage entry beside it; func_00396B30 calls it per actor. Returns 1 when the mark is placed.
+ * - The actor's mark entry is the stage entry with flag 0x800000 whose 0x17E is this actor. When
+ *   bit 1 of the actor's 0x78 is clear the entry loses the flag and is stopped (stage_entry_stop).
+ *   It loses the flag and fades out (func_0033A190 over 0x14) when the effect kind or its counter
+ *   (0x1C) is 0 without info 0x10 bit 6, when g_board flag 1 or 2 is clear or 0x10000 set, in
+ *   camera state 13, or with game flag 0x4AC or 0x4D8.
+ * - Otherwise the kind picks a clip (2, 3, 4, 9, 8 to 1-5; 10 and 11 to 0xA; 16, 0x20 and 0x40 to
+ *   8; info 0x10 bit 6 to 0xB) from g_board's list at 0xCC at 0x12 + that; the actor's entry is
+ *   made once from it (stage_entry_create, flags 0x800000 and 0x40000, owner at 0x17E), takes
+ *   the actor model's alpha (fade over 0x14), sits 4 units from the actor along the unit vector
+ *   g_camera 0x74 - 0x00 (xform_move_to) and is scaled to 1.1 (xform_scale_to). */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395310);
 
 #ifdef NON_MATCHING
