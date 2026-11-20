@@ -82,7 +82,7 @@ extern "C" void card_buffer_alloc(void);
 
 extern "C" {
 
-/* Handlers of func_002E8AE0, one per state. */
+/* Handlers of script_op_actor_create_menu, one per state. */
 extern s32 (*jtbl_00415F00[])(void);
 
 s32 script_jump_switch(s32 n);
@@ -98,7 +98,7 @@ s32 func_002E7D50(void);
 s32 script_op_415ED0_0(void);
 s32 script_op_nop_415ED0_1(void);
 s32 script_op_nop_415ED0_2(void);
-s32 func_002E8AE0(void);
+s32 script_op_actor_create_menu(void);
 s32 script_op_nop_415F70_2(void);
 s32 script_op_card_save_reset(void);
 void card_buffer_free(void);
@@ -153,7 +153,7 @@ s32 file_load_done(s32 handle);
 /* Script opcode 0xF5, a debug sound test: pad 0x10/0x40 picks the kind (D_00504076: 0, 1 or 2),
  * 0x80/0x20 (and 0x8000/0x1000) the number in D_00504078/D_00504080/D_00504088 (limits
  * in D_00415EE0), 0x4000 plays it through game_2FC0B0, 0x2000 stops it and pad 8 leaves by the operand offset (0x81). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7DF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_sound_test);
 
 /* Script opcode (step g_script_data.step, state in regs[0..2]): picks a message file and a script
  * from a window (pad 0x10/0x40 the file in 0..op[1], 0x1000/0x8000 the script in 0..op[2]).
@@ -292,14 +292,14 @@ extern "C" s32 script_op_script_select(void) {
 /* Script opcode 0xF8, a debug card placing menu: calls handler g_script_data.args[0] of
  * jtbl_00415F00 (0 resets the registers, 1 is the pad input, 2 script_op_actor_create places
  * the card) and returns its result. */
-s32 func_002E8AE0(void) {
+s32 script_op_actor_create_menu(void) {
     return jtbl_00415F00[g_script_data.args[0]]();
 }
 
 /* Card placing menu, sub-op 0: keeps the slot (regs[4]) below 32 and the card id (regs[5])
  * below 0x115, sets the level (regs[6]) to 1 and the row (regs[7]) to 0, sets bits 0xA0 of
  * D_00486818->flags; returns 1. */
-extern "C" s32 script_op_415F00_0(void) {
+extern "C" s32 script_op_actor_create_menu_reset(void) {
     if ((u32)g_script_data.regs[4].w >= 0x20) {
         g_script_data.regs[4].w = 0;
     }
@@ -315,7 +315,7 @@ extern "C" s32 script_op_415F00_0(void) {
 /* Card placing menu, sub-op 1: pad 0x10/0x40 picks the row (regs[7]), 0x80/0x20 change the
  * battle slot (regs[4], skipping slots whose actor is live), the card id (regs[5], 0..0x114) or
  * the level (regs[6], 0..9); 0x4000 jumps by op[2..3] (place), 0x2000 or no free slot by op[0..1]. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F00_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_actor_create_menu_input);
 
 /* Puts a new card (id regs[5], level regs[6]) in battle slot regs[4] and makes it the current
  * actor: slots 0 and 16 take the fixed id 0x115. regs[1]: the load result; regs[2]: the side. */
@@ -364,7 +364,7 @@ extern "C" s32 func_002E91D0(void) {
 }
 
 /* Debug editor: pad 0x10/0x40 change a number in 0..99 (by 10 with pad 0x800 held), shown in
- * window 0; 0x4000 stores it in g_board->unk44 (the board number, see script_op_415F10_12)
+ * window 0; 0x4000 stores it in g_board->unk44 (the board number, see script_op_board_load_number)
  * when op[0] is set, clearing the fog first, else in D_0049B938, and jumps by one of three
  * offsets; 0x2000 jumps by the fourth. What D_0049B938 numbers is not known. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_0);
@@ -397,7 +397,7 @@ void board_set_grid(Board *board, s32 size);
 }
 /* Debug editor: pad 0x10/0x40 step through the board's grids that exist (index in regs[0],
  * 0..7), shown in window 0; 0x4000 makes that grid current (board_set_grid), 0x2000 leaves. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_5);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_board_grid);
 
 #ifdef NON_MATCHING
 /* Battle opcode (step g_script_data.step): the board size editor. Step 0 takes the width and height
@@ -508,29 +508,29 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_board_size);
 /* Debug editor of the current grid's light (g_board->gridIndex): its colour bytes (lightColor,
  * copied to D_0049B968) and direction (lightDir, D_0049B980.., shown times 100), changed by
  * pad and written back to the grid; window 0 shows the values. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_7);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_grid_light);
 
 /* Debug editor of the current grid's clear colour (clearColor, copied to D_0049B9B0): pad
  * changes the three bytes, shown in window 0, and writes them back to the grid. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_8);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_grid_clear_color);
 
 /* Debug editor of the current grid's fog: the colour (fogColor, shown times 255 from
  * D_0049B9D0..) and the range (fogNear, fogFar in D_0049B9E0, D_0049B9E8), changed by pad. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_grid_fog);
 
 /* Debug cell editor, apparently for heights: marks a rectangle of cells with the cursor and
  * raises them through board_marked_cells_raise; the overlays are rebuilt as it goes. Not
  * read in full. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_cell_heights);
 
 /* Debug cell editor, apparently for tiles: marks cells with the cursor and gives them a cell
  * id through board_marked_cells_set_id. Not read in full. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_11);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_cell_ids);
 
 /* Loads board op[0] (0xFF: g_board->unk44, the current one) from file 0x20 + n of group 0xB,
  * keeps the number in the battle state (D_0048FF26), sets up its grids, cells and stage entry
  * and the board light; returns 0x80 while it works, then 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_12);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_board_load_number);
 
 extern "C" {
 extern u16 g_cursor_cell_x;
@@ -541,13 +541,13 @@ void battle_obj_clear_texts(BattleObj *obj);
 s32 board_cell_tile_at(void *board, u16 x, u16 y);
 void battle_obj_load_msg(BattleObj *obj);
 void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
-void func_00345060(MsgBuf *a, MsgBuf *b, s32 arg2);
+void script_op_cell_side_values(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
 
 extern "C" {
 extern s32 D_0049BAF8;
 extern u8 g_tile_side_bonus[][8];
-void func_00344CB0(MsgBuf *a, MsgBuf *b, s32 arg2);
+void script_op_tile_side_bonuses(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
 #ifdef NON_MATCHING
 /* Battle opcode (step g_script_data.step): script_op_415F10_14's twin for the tile values. Step 0 shows
@@ -637,7 +637,7 @@ extern "C" s32 script_op_415F10_13(void) {
             obj->flags |= 2;
             msg_buf_delete(text, 1);
             battle_obj_clear_texts(g_battle_mgr->objs[9]);
-            func_00344CB0(g_battle_mgr->texts[9], g_battle_mgr->texts2[9], 0);
+            script_op_tile_side_bonuses(g_battle_mgr->texts[9], g_battle_mgr->texts2[9], 0);
             battle_obj_load_msg(g_battle_mgr->objs[9]);
             g_battle_mgr->objs[9]->flags |= 2;
         }
@@ -726,7 +726,7 @@ extern "C" s32 script_op_415F10_14(void) {
             obj->flags |= 2;
             msg_buf_delete(text, 1);
             battle_obj_clear_texts(g_battle_mgr->objs[8]);
-            func_00345060(g_battle_mgr->texts[8], g_battle_mgr->texts2[8], 0);
+            script_op_cell_side_values(g_battle_mgr->texts[8], g_battle_mgr->texts2[8], 0);
             battle_obj_load_msg(g_battle_mgr->objs[8]);
             g_battle_mgr->objs[8]->flags |= 2;
         }
@@ -738,7 +738,7 @@ extern "C" s32 script_op_415F10_14(void) {
 /* Debug display: copies the attacker and the target, applies the tile bonus (terrain
  * D_0048FF2E, actor_add_tile_bonus) and the cell bonus to the copies and shows their stats
  * next to the live ones in window 0. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_15);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_show_attack_bonus_stats);
 
 IntList::IntList(const IntList &o) : head(o.head), count(o.count) {}
 
@@ -771,7 +771,7 @@ UnkPlaceVec::UnkPlaceVec(const UnkPlaceVec &o) : x(o.x), y(o.y), z(o.z), w(o.w) 
 /* Debug display: copies g_current_actor, applies the tile bonus (terrain D_0048FF2E) and the
  * cell bonus to the copy and shows its maxHp, 0x142 and 0x144 next to the live ones in
  * window 0; returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_16);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_show_actor_bonus_stats);
 
 extern "C" s32 script_op_nop_415F10_17(void) {
     return 1;
@@ -781,7 +781,7 @@ extern "C" s32 script_op_nop_415F10_17(void) {
  * func_00361BA0's list for the board's size record. */
 extern "C" s32 script_op_board_stage_rebuild(void) {
     stage_entry_stop(g_stage, g_board->entrySlot);
-    g_board->entrySlot = stage_entry_create_list(g_stage, -1, g_board->unk44, 0,
+    g_board->entrySlot = stage_entry_create_list(g_stage, -1, g_board->boardNumber, 0,
                                      func_00361BA0(g_board->grids[0]));
     actor_set_clip(g_stage->entries[g_board->entrySlot], 0);
     return 1;
@@ -817,7 +817,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_board_clear_heights);
 /* Debug editor of the current grid's colour (BoardGrid.color at 0x50, the one
  * board_set_grid_color sets; copied to D_0049BB20): pad changes the three bytes, shown in
  * window 0, and writes them back. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_22);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_grid_color);
 
 extern "C" {
 extern u8 D_0048FF78[];
@@ -827,20 +827,20 @@ extern u8 D_00490728[];
 extern u8 D_00490CE8[];
 
 }
-extern "C" s32 func_002F1610(void);
+extern "C" s32 script_op_nop_415F70_0(void);
 extern "C" s32 script_op_nop_415F70_1(void);
 
 /* Script opcode 0xFE (debug range): calls handler g_script_data.args[0] of a copy of D_00415F70,
  * whose handlers do nothing (2 skips a byte); returns 1. */
 extern "C" s32 func_002F15C0(void) {
-    s32 (*handlers[3])(void) = { func_002F1610, script_op_nop_415F70_1, script_op_nop_415F70_2 };
+    s32 (*handlers[3])(void) = { script_op_nop_415F70_0, script_op_nop_415F70_1, script_op_nop_415F70_2 };
 
     return handlers[g_script_data.args[0]]();
 }
 
 /* Empty handler 0 of D_00415F70; script_op_scene_objects_reload calls it too, likely a
  * removed debug hook. Returns 1. */
-extern "C" s32 func_002F1610(void) {
+extern "C" s32 script_op_nop_415F70_0(void) {
     return 1;
 }
 
@@ -1909,7 +1909,7 @@ void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
  * an empty record (0xFF) plays sound 3 (refused) and branches by the offset at op[5..6], a 0xFE
  * record keeps its index in D_0050A260 and branches by op[3..4], any other by op[1..2]. Unlike
  * script_op_card_pick_record it does not take an empty record; what 0xFE marks is not known. */
-extern "C" s32 script_op_415F80_13(void) {
+extern "C" s32 script_op_card_pick_used_record(void) {
     s32 index = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -2097,7 +2097,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_context_restore);
 /* Script opcode: copies the battle state's board number (unk146) to g_board->unk44 and calls
  * script_jump_switch with 0 when the round is 0xFE, else 1 (what round 0xFE means is not known). */
 extern "C" void script_op_415F80_21(void) {
-    g_board->unk44 = g_battle_state.vars.unk146;
+    g_board->boardNumber = g_battle_state.vars.unk146;
     if (g_battle_state.vars.round == 0xFE) {
         script_jump_switch(0);
     } else {
@@ -2234,7 +2234,7 @@ extern "C" s32 script_op_card_var(void) {
 /* Finds the save image record of the live battle id (D_0048FF38) with the highest level, or
  * the first empty one when the id is 0, into D_0050A260 and its file into D_0050A25C; then
  * script_jump_switch(1), or (0) when none was found (handbook, game93). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_28);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_find_record);
 
 extern "C" s32 D_0050A260;
 extern "C" void battle_obj_clear_texts(BattleObj *obj);
@@ -2243,7 +2243,7 @@ extern "C" void battle_obj_set_msg(BattleObj *obj, u16 n);
 /* Puts the cursor of the card file list (side 0x160's base and unk0A) on the picked record's
  * row, D_0050A260 % 3 (4 when the operand byte is 0), and redraws battle objects 6, 5 and 4;
  * returns 1. */
-extern "C" s32 script_op_415F80_29(void) {
+extern "C" s32 script_op_card_list_cursor_to_record(void) {
     UnkBattleSide *side = g_battle_mgr->side160;
     BattleObj *obj;
 

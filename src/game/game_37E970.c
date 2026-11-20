@@ -85,7 +85,7 @@ s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
 s32 bitset_test(u8 *bits, u16 bit);
 s32 actor_resolve_code(s32 code, s32 start);
-void func_00364420(u8 slot);
+void board_move_range_show(u8 slot);
 void cam_anim_play(u8 arg0, s16 arg1, u8 arg2);
 void actors_clear_marks(void);
 
@@ -766,12 +766,12 @@ void battle_obj_show(BattleObj *obj, s32 arg1);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 arg3, s32 arg4);
 void battle_obj_clear_texts(BattleObj *obj);
 void battle_obj_load_msg(BattleObj *obj);
-void func_00349500(MsgBuf *text, MsgBuf *text2, s32 arg2);
+void script_op_points_panel(MsgBuf *text, MsgBuf *text2, s32 arg2);
 }
 
 static inline void UnkPanel_close(BattleObj *obj) {
     battle_obj_clear_texts(obj);
-    func_00349500(g_battle_mgr->texts[1], g_battle_mgr->texts2[1], 0);
+    script_op_points_panel(g_battle_mgr->texts[1], g_battle_mgr->texts2[1], 0);
     battle_obj_load_msg(obj);
     obj->flags |= 2;
 }
@@ -1354,9 +1354,9 @@ extern u16 D_00504090;
  * the actor's card under flag 0x43A) and waits until the scene is built. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_file_actor_model_load);
 
-/* Script opcode: func_00364420 on the current actor (D_00503230.current). */
+/* Script opcode: board_move_range_show on the current actor (D_00503230.current). */
 s32 script_op_4594B0_24(void) {
-    func_00364420(D_00503230.current);
+    board_move_range_show(D_00503230.current);
     return 1;
 }
 

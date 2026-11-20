@@ -21,7 +21,7 @@ The functions that other units call, most callers first (the first 15 of 22). Fu
 | [`battle_mgr_update_turn`](#battle_mgr_update_turn) | 1 (game_300F70) | A per-frame step of the battle manager: with flag 0x4B4 it toggles flag 0x4B6 and plays one of sounds 0x26-0x29 (by the top bits of D_00493372) every other frame, slides battle object 1 in or out by ... |
 | [`battle_side_start_script`](#battle_side_start_script) | 1 (game_378090) | Starts sub-script slot `sub` for `side` when it is idle: battle_pick_side_script picks the script; when it finds none, or flag 0x474 is set, the side's battle object is removed instead. Returns 0. |
 | [`func_0039FF70`](#func_0039ff70) | 1 (game_300F70) | A 9452-byte per-frame step of the battle manager (battle_mgr_update): file loads, sound voices and moves of the 2D layer; not read yet. |
-| [`func_003A3430`](#func_003a3430) | 1 (game_35A5E0) | Stops and restarts board actors' stage entries around func_003A2460 for func_0035B070 (game_35A5E0); not read yet. |
+| [`func_003A3430`](#func_003a3430) | 1 (game_35A5E0) | Stops and restarts board actors' stage entries around func_003A2460 for board_update (game_35A5E0); not read yet. |
 | [`func_003A3C30`](#func_003a3c30) | 1 (game_2BB7A0) | Shows the board highlights and actor alphas for script_op_415300_8 (game_2BB7A0), with func_003A3680's geometry; not read yet. |
 | [`func_003A4260`](#func_003a4260) | 1 (game_2BB7A0) | Clears what func_003A3C30 shows (highlights, alphas) for script_op_415300_8, testing actor_can_pay_cost; not read yet. |
 | [`byte_rect_contains`](#byte_rect_contains) | 1 (game_3239B0) | True when (x, y) lies inside the rectangle, edges included. |
@@ -366,7 +366,7 @@ Called by [`func_003A3430`](#func_003a3430). Calls in other units [`stage_find_i
 
 `0x3A3430`, 592 bytes, asm.
 
-Stops and restarts board actors' stage entries around func_003A2460 for func_0035B070 (game_35A5E0); not read yet.
+Stops and restarts board actors' stage entries around func_003A2460 for board_update (game_35A5E0); not read yet.
 
 Called from 1 function in other units (game_35A5E0). Calls [`func_003A2460`](#func_003a2460); in other units [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`anim_find_in_range`](game_2B2C00.md#anim_find_in_range), [`func_0033A190`](game_337FF0.md#func_0033a190).
 

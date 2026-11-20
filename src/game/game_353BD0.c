@@ -314,10 +314,10 @@ s32 func_003543B0(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, copy->unk14C, 4);
     msg_buf_put_digits(pkt, copy->unk158, 3);
     msg_buf_put_digits(pkt, (u16)copy->cost, 3);
-    pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
-    msg_buf_put_digits(pkt, (u8)D_004215D0[copy->unk152], 2);
-    pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
-    msg_buf_put_digits(pkt, (u8)D_004215F0[copy->unk153], 2);
+    pkt->data[pkt->writePos++] = D_00424280[copy->movePattern];
+    msg_buf_put_digits(pkt, (u8)D_004215D0[copy->movePattern], 2);
+    pkt->data[pkt->writePos++] = D_00424280[copy->attackPattern];
+    msg_buf_put_digits(pkt, (u8)D_004215F0[copy->attackPattern], 2);
     __dt__7IntListFv(tmp.list, -1);
     return 1;
 }
@@ -515,10 +515,10 @@ s32 script_op_battle_item_status(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
-    msg_buf_put_digits(pkt, (u8)D_004215D0[copy->unk152], 2);
-    pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
-    msg_buf_put_digits(pkt, (u8)D_004215F0[copy->unk153], 2);
+    pkt->data[pkt->writePos++] = D_00424280[copy->movePattern];
+    msg_buf_put_digits(pkt, (u8)D_004215D0[copy->movePattern], 2);
+    pkt->data[pkt->writePos++] = D_00424280[copy->attackPattern];
+    msg_buf_put_digits(pkt, (u8)D_004215F0[copy->attackPattern], 2);
     msg_buf_put_digits(pkt, copy->unk13E, 4);
     msg_buf_put_digits(pkt, copy->unk14A, 4);
     msg_buf_put_digits(pkt, copy->unk14C, 4);
@@ -1093,11 +1093,11 @@ s32 func_00358790(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, copy->unk14C, 4);
     pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
     pkt->data[pkt->writePos++] = D_00424270[copy->element];
-    pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
-    n = D_004215D0[copy->unk152];
+    pkt->data[pkt->writePos++] = D_00424280[copy->movePattern];
+    n = D_004215D0[copy->movePattern];
     pkt->data[pkt->writePos++] = n + 1;
-    pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
-    n = D_004215F0[copy->unk153];
+    pkt->data[pkt->writePos++] = D_00424280[copy->attackPattern];
+    n = D_004215F0[copy->attackPattern];
     pkt->data[pkt->writePos++] = n + 1;
     __dt__7IntListFv(tmp.list, -1);
     return 1;

@@ -376,7 +376,7 @@ s32 script_op_4410D0_86(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[D_00503230.current];
 
-    if (actor->unk152 == op[2]) {
+    if (actor->movePattern == op[2]) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }

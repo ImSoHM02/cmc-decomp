@@ -579,6 +579,7 @@ Listed in `D_00416350`. Calls in other units [`func_00302900`](game_300F70.md#fu
 Sections of `docs/game-engine.md` that name the unit:
 
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter)
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience)
 - [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame)
 - [9.2 Screen lights and fades](../game-engine.md#92-screen-lights-and-fades)
 - [12. Sound and movies](../game-engine.md#12-sound-and-movies)

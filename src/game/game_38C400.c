@@ -161,7 +161,7 @@ s32 script_op_nop_459710_31(void) {
 }
 
 /* Returns record `index` of g_player_char_data (31 records of 14 bytes, one per player character: the
- * element at 0x06 that func_00344260 shows, the timer period and limits at 0x09 that
+ * element at 0x06 that script_op_opponent_name shows, the timer period and limits at 0x09 that
  * battle_player_timer_update reads), or NULL when out of range. */
 #ifdef NON_MATCHING
 PlayerCharData *player_char_data_get(s32 index) {

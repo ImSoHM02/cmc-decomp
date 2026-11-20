@@ -230,7 +230,7 @@ Listed in `jtbl_00415540`.
 
 Makes a new reference for the board from an actor's attack, and registers it (kind 9).
 
-Listed in `jtbl_00415540`. Calls in other units `ig_object_release` (Alchemy), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node), [`func_0032C5C0`](game_32B1C0.md#func_0032c5c0), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_003651C0`](game_35A5E0.md#func_003651c0) and 1 more.
+Listed in `jtbl_00415540`. Calls in other units `ig_object_release` (Alchemy), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node), [`func_0032C5C0`](game_32B1C0.md#func_0032c5c0), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`board_attack_range_update`](game_35A5E0.md#board_attack_range_update) and 1 more.
 
 ### `script_op_board_highlight_clear`
 

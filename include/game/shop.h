@@ -13,7 +13,7 @@ typedef struct UnkMenuState {
     /* 0x04 */ u16 unk04;
     /* 0x06 */ union {
         u16 count;
-        u8 countByte; /* func_00344530's read */
+        u8 countByte; /* script_op_menu_box_width's read */
     };
     /* 0x08 */ s64 amount;
     /* 0x10 */ u16 unk10;

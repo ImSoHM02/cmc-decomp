@@ -123,7 +123,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `layer2d_unit_rebuild` | `?alt` | fine | `dirty`, the two constructors and the row move read in full. |
 | `anim2d_key_apply_unit`, `anim2d_key_apply_anim` | `?alt` compare | fine | The bounds-checked enable byte of `case 15`, read in the game's merge form. `anim2d_key_apply_unit` read in full; `anim2d_key_apply_image`'s cases read against its calls and loads; `anim2d_key_apply_anim` only `case 15`. |
 | `vtx_write_points_2d`, `vtx_write_points`, `vtx_write_rect` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments (`vtx_write_points` by the finding and its twin). |
-| `func_003646D0`, `func_00364ED0` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one (`func_00364ED0` by the finding and its twin). |
+| `board_move_range_update`, `board_effect_range_update` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one (`board_effect_range_update` by the finding and its twin). |
 | `stage_find_id`, `stage_entry_stop_chain`, `pose_follow`, `next_power_of_two` | a compare on one side | fine | Loop shape only; `stage_entry_stop_chain` read in full (14 calls on both sides). |
 | `script_op_layer2d_rotate`, `script_op_layer2d_move`, `script_op_layer2d_scale`, `script_op_415300_41`, `script_op_4162D0_19`, `script_op_4162D0_20`, `ai_crit11_score`, `ai_crit25_score`, `ai_crit39_score`, `ai_crit40_score` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
 | `script_op_camera_set_points` | a2 at `operator_new` | fine | A leftover register. |

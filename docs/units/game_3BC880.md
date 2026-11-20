@@ -132,7 +132,7 @@ Called by [`ai_build_moves`](#ai_build_moves). Calls in other units [`board_cell
 
 Adds to `out` one move per target of actor `index`'s card effect (its D_0041AB90 record: the type in the low nibble, the target form in bits 1-3 of byte 1; card 0x115 picks its record by level as func_00349300 does): flags 9 on a live actor func_00396FC0 accepts, 0x49 for forms 1-2, and 0xC9/0x1C9/0x2C9/0x3C9 for form 3, one per direction (bits 8-9), with the direction's cell in D_004934EF/D_004934F0. Returns the number added, 0 for card info bit 3. Flag 8 (an effect move) is known only from here and ai_decide_queued_order's order kind 4.
 
-Called by [`ai_count_conds_met`](#ai_count_conds_met), [`ai_decide_queued_order`](#ai_decide_queued_order). Calls in other units [`func_00364820`](game_35A5E0.md#func_00364820), [`func_00364D60`](game_35A5E0.md#func_00364d60), [`func_00396FC0`](game_38C400.md#func_00396fc0).
+Called by [`ai_count_conds_met`](#ai_count_conds_met), [`ai_decide_queued_order`](#ai_decide_queued_order). Calls in other units [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`func_00364D60`](game_35A5E0.md#func_00364d60), [`func_00396FC0`](game_38C400.md#func_00396fc0).
 
 ### `ai_build_moves`
 
@@ -172,7 +172,7 @@ Called from 4 functions in other units (game_2E2C60). Calls [`ai_build_threat_ma
 
 Counts how many conditions of list `list` (0 or 1) of actor `index`'s AISettings hold, for func_003C45C0 to compare with needA or needB. The enemy the tests look at comes from ai_pick_enemy with modeA or modeB; each condition's test (bits 0-4, jtbl_00459C10; 0 compares g_battle_turn with its argument, 1 counts side 0's live actors; others use ai_build_threat_map, ai_add_effect_moves, actor_cell_rule_met and battle_effect_damage_list) is negated by bit 7; a failed condition with bit 5 returns 0, and when there are bit-6 conditions and all of them hold it returns condCounts instead. Returns 0 for an actor that is not live, is card info bit 4 or has bit 1 of info byte 0x11.
 
-Called by [`func_003C45C0`](#func_003c45c0). Calls [`ai_add_effect_moves`](#ai_add_effect_moves), [`ai_build_threat_map`](#ai_build_threat_map), [`ai_pick_enemy`](#ai_pick_enemy); in other units [`func_00364820`](game_35A5E0.md#func_00364820), [`func_003919D0`](game_38C400.md#func_003919d0), [`actor_cell_rule_met`](game_38C400.md#actor_cell_rule_met), [`func_00393C50`](game_38C400.md#func_00393c50), [`func_00396FC0`](game_38C400.md#func_00396fc0), [`battle_effect_damage_list`](game_38C400.md#battle_effect_damage_list).
+Called by [`func_003C45C0`](#func_003c45c0). Calls [`ai_add_effect_moves`](#ai_add_effect_moves), [`ai_build_threat_map`](#ai_build_threat_map), [`ai_pick_enemy`](#ai_pick_enemy); in other units [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`func_003919D0`](game_38C400.md#func_003919d0), [`actor_cell_rule_met`](game_38C400.md#actor_cell_rule_met), [`func_00393C50`](game_38C400.md#func_00393c50), [`func_00396FC0`](game_38C400.md#func_00396fc0), [`battle_effect_damage_list`](game_38C400.md#battle_effect_damage_list).
 
 ### `ai_pick_enemy`
 
@@ -1258,7 +1258,7 @@ Called from 2 functions in other units (game_2E2C60). Calls [`ai_eval_criterion`
 
 Stage 5 of script_op_ai_turn: scores criteria 48-51 (ai_eval_criterion), then for each actor in ai->actorIds counts the conditions of its two AISettings condition lists that hold (ai_count_conds_met) against needA and needB. A met list 0 returns 0x4000 + actor (the caller then sets up its card effect with ai_choose_effect_targets); a met list 1 is cleared and returns 0x8000 or 0xC000 + actor as modeB's bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it rates each actor's card effect (ai_rate_damage_effect, ai_rate_heal_effect) and returns below 0x4000 when nothing is chosen.
 
-Called from 2 functions in other units (game_2E2C60). Calls [`ai_count_conds_met`](#ai_count_conds_met), [`ai_eval_criterion`](#ai_eval_criterion), [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`func_00364820`](game_35A5E0.md#func_00364820), [`func_00364D60`](game_35A5E0.md#func_00364d60), [`func_003919D0`](game_38C400.md#func_003919d0), [`func_00395040`](game_38C400.md#func_00395040) and 2 more.
+Called from 2 functions in other units (game_2E2C60). Calls [`ai_count_conds_met`](#ai_count_conds_met), [`ai_eval_criterion`](#ai_eval_criterion), [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`func_00364D60`](game_35A5E0.md#func_00364d60), [`func_003919D0`](game_38C400.md#func_003919d0), [`func_00395040`](game_38C400.md#func_00395040) and 2 more.
 
 ### `ai_rate_damage_effect`
 
@@ -1304,9 +1304,9 @@ Called from 2 functions in other units (game_2E2C60). Calls in other units [`fun
 
 `0x3C6040`, 1616 bytes, asm.
 
-The second decision stage of script_op_ai_turn (it runs while `prev` is 0xFFFF or below 0x8000): rates how badly each actor of side `side` with AI level 3 or more and HP under 71 percent of its 0x138 needs healing (the threat on its cell, plus 1000 when that threat would defeat it). Then, for each healer of the side (card effect type 2, AISettings level bit 7, func_003919D0) and each such actor its effect can take (func_00364820, func_00396FC0), it collects that actor's walk moves without an attack onto cells the effect reaches, and picks the move whose cell threat is lowest against that need. Returns 0x8000 + its move index, or `prev`. The cell test sits in a part m2c could not render; it is read here as "in reach".
+The second decision stage of script_op_ai_turn (it runs while `prev` is 0xFFFF or below 0x8000): rates how badly each actor of side `side` with AI level 3 or more and HP under 71 percent of its 0x138 needs healing (the threat on its cell, plus 1000 when that threat would defeat it). Then, for each healer of the side (card effect type 2, AISettings level bit 7, func_003919D0) and each such actor its effect can take (board_effect_range_show, func_00396FC0), it collects that actor's walk moves without an attack onto cells the effect reaches, and picks the move whose cell threat is lowest against that need. Returns 0x8000 + its move index, or `prev`. The cell test sits in a part m2c could not render; it is read here as "in reach".
 
-Called from 1 function in other units (game_2E2C60). Calls [`ai_build_threat_map`](#ai_build_threat_map); in other units [`func_00364820`](game_35A5E0.md#func_00364820), [`func_003919D0`](game_38C400.md#func_003919d0), [`func_00396FC0`](game_38C400.md#func_00396fc0).
+Called from 1 function in other units (game_2E2C60). Calls [`ai_build_threat_map`](#ai_build_threat_map); in other units [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`func_003919D0`](game_38C400.md#func_003919d0), [`func_00396FC0`](game_38C400.md#func_00396fc0).
 
 ### `func_003C6690`
 
@@ -1466,7 +1466,7 @@ Called by [`ai_choose_walk_move`](#ai_choose_walk_move). Calls in other units `f
 
 Sets up actor `index`'s card effect for a decision of kind 0x3000 or 0x4000: fills the target list D_004933B0 (count D_004934D6, cursor D_004934D2) for its effect form and, for the forms with a direction, the cell D_004934EF/D_004934F0, choosing the best target or direction with ai_rate_damage_effect or ai_rate_heal_effect. Returns 1 when the effect is used, else 0.
 
-Called from 1 function in other units (game_2E2C60). Calls [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`func_00364820`](game_35A5E0.md#func_00364820), [`func_00364D60`](game_35A5E0.md#func_00364d60), [`func_00396FC0`](game_38C400.md#func_00396fc0), [`func_00398200`](game_38C400.md#func_00398200).
+Called from 1 function in other units (game_2E2C60). Calls [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`func_00364D60`](game_35A5E0.md#func_00364d60), [`func_00396FC0`](game_38C400.md#func_00396fc0), [`func_00398200`](game_38C400.md#func_00398200).
 
 ### `ai_reach_map`
 

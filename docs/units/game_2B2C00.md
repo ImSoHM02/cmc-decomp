@@ -602,7 +602,7 @@ Other sections that name its functions (most functions first):
 - [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images): 7 functions
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 3 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 3 functions
+- [7.4 The board](../game-engine.md#74-the-board): 2 functions
 - [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 2 functions
 - [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets): 2 functions
 - [10.2 2D animations](../game-engine.md#102-2d-animations): 2 functions
-- [How the game works (handbook)](../game-engine.md#how-the-game-works-handbook): 1 function

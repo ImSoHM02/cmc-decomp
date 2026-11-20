@@ -67,7 +67,7 @@ extern const u8 g_tile_side_value[][8];
 extern const u8 g_tile_side_bonus[][8];
 extern const u8 g_element_glyph[];
 extern const u8 D_00424260[];
-extern const u8 D_004242A0[];
+extern const u8 g_stage_chars[];
 extern const s8 D_00424270[];
 extern u8 D_00490680[];
 /* Members of the 0x54-byte player records at D_004906A8, under the split's names. */
@@ -115,7 +115,7 @@ s32 func_00343EC0(MsgBuf *pkt);
 s32 func_003444D0(MsgBuf *pkt);
 s32 func_003444F0(MsgBuf *pkt);
 s32 func_00344510(MsgBuf *pkt);
-s32 func_00344530(MsgBuf *pkt);
+s32 script_op_menu_box_width(MsgBuf *pkt);
 void func_00342C40(MsgBuf *pkt, u8 *side);
 void func_00342ED0(MsgBuf *pkt, u8 *side);
 void func_00343050(MsgBuf *pkt);
@@ -126,11 +126,11 @@ s32 func_00349300(MsgBuf *pkt, s32 arg1);
 s32 script_op_framed_box(MsgBuf *pkt, s32 arg1, u8 *ops);
 s32 script_op_box(MsgBuf *pkt, s32 arg1, u8 *ops);
 s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text);
-s32 func_00343F60(MsgBuf *pkt, MsgBuf *text);
+s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text);
 s32 func_00344110(MsgBuf *pkt);
-s32 func_00344260(MsgBuf *pkt, MsgBuf *text);
+s32 script_op_opponent_name(MsgBuf *pkt, MsgBuf *text);
 s32 func_00345340(MsgBuf *pkt);
-s32 func_00345390(MsgBuf *pkt);
+s32 script_op_round_number(MsgBuf *pkt);
 void func_003453C0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id);
 void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
@@ -839,7 +839,7 @@ s32 func_00343EC0(MsgBuf *pkt) {
 
 /* Screen op: player 0's element glyphs, then a title centred at x 0x98: the name at
  * D_00490680 in game mode 2 (copied to text), else text 1 of message group 1. */
-s32 func_00343F60(MsgBuf *pkt, MsgBuf *text) {
+s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text) {
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
 
@@ -884,10 +884,10 @@ s32 func_00344110(MsgBuf *pkt) {
 }
 
 /* Screen op: an element glyph pair and a name centred at x 0x98, for the player character
- * D_004242A0 gives for the second cursor's column and stage (five per stage; its name is its
+ * g_stage_chars gives for the second cursor's column and stage (five per stage; its name is its
  * message of group 1), or player 1's own in game mode 2, so most likely the opponent being
  * picked. Returns 1. */
-s32 func_00344260(MsgBuf *pkt, MsgBuf *text) {
+s32 script_op_opponent_name(MsgBuf *pkt, MsgBuf *text) {
     UnkCardData *data;
     UnkBattleCursor *cursor = g_battle_mgr->cursor2;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
@@ -897,7 +897,7 @@ s32 func_00344260(MsgBuf *pkt, MsgBuf *text) {
     if (mem != NULL) {
         font = msg_window_init(mem, 0x280, 0x28);
     }
-    card = D_004242A0[(u8)(cursor->value % 5 + (g_battle_state.vars.stage * 5 - 5))];
+    card = g_stage_chars[(u8)(cursor->value % 5 + (g_battle_state.vars.stage * 5 - 5))];
     if ((u16)flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[1].unk11];
         pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[1].unk11];
@@ -939,7 +939,7 @@ s32 func_00344510(MsgBuf *pkt) {
 }
 
 /* Screen op: a width from the menu count of g_actor_set (count * 56 + 0x5C, 400 from 6 on). */
-s32 func_00344530(MsgBuf *pkt) {
+s32 script_op_menu_box_width(MsgBuf *pkt) {
     s32 n = g_actor_set.menu.countByte;
 
     if (n < 6) {
@@ -960,11 +960,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344590);
 /* Screen op: the side bonuses of the cursor cell's tile (board_tile_side_bonus), one number per
  * side with the edited one marked (msg_buf_put_digits_marked). The board editor opcode
  * script_op_415F10_13 redraws object 9 with it after each change. */
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344CB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_tile_side_bonuses);
 
 /* Screen op: the side values of the cursor cell (board_cell_side_value), one number per side
  * with the edited one marked; script_op_415F10_14 redraws object 8 with it after each change. */
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00345060);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_side_values);
 
 /* Screen op: the number at 0x02 of the side to play, 3 digits from glyph 0x70. */
 s32 func_00345340(MsgBuf *pkt) {
@@ -973,7 +973,7 @@ s32 func_00345340(MsgBuf *pkt) {
 }
 
 /* Screen op: the round number (vars.round) in 2 digits through func_0030AC60. */
-s32 func_00345390(MsgBuf *pkt) {
+s32 script_op_round_number(MsgBuf *pkt) {
     func_0030AC60(pkt, g_battle_state.vars.round, 2);
     return 1;
 }
@@ -1150,7 +1150,7 @@ s32 func_00349300(MsgBuf *pkt, s32 arg1) {
  * and the game mode for another case), element glyphs and the points records at D_004906A8. The
  * points opcodes (script_op_points_add_gain and its two neighbours) redraw object 1 with it
  * while they count. */
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349500);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_points_panel);
 
 #ifdef NON_MATCHING
 /* Script opcode: a framed box of the operands' size (rounded up to 8) centred on the screen,

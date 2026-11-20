@@ -1029,10 +1029,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_54);
 
 #ifdef NON_MATCHING
 extern "C" {
-BoardGrid *func_00360E80(void *mem, u8 *data);
+BoardGrid *board_grid_init(void *mem, u8 *data);
 void board_grid_resize(BoardGrid *grid, s32 w, s32 h);
 }
-/* Script opcode: builds the board's second grid (func_00360E80, board_grid_resize) as large as
+/* Script opcode: builds the board's second grid (board_grid_init, board_grid_resize) as large as
  * the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy
  * reuses the compared id where the game reads it again; see docs/hard-functions.md */
 extern "C" s32 script_op_board_grid1_build(void) {
@@ -1046,7 +1046,7 @@ extern "C" s32 script_op_board_grid1_build(void) {
     s32 x;
 
     if (mem != NULL) {
-        made = func_00360E80(mem, 0);
+        made = board_grid_init(mem, 0);
     }
     g_board->grids[1] = made;
     to = g_board->grids[1];

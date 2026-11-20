@@ -110,7 +110,7 @@ struct IntList {
     /* 0x04 */ s32 count;
 };
 
-/* Eight one-byte ids in a struct of their own: the actor's implicit copy (script_op_415F10_15)
+/* Eight one-byte ids in a struct of their own: the actor's implicit copy (script_op_show_attack_bonus_stats)
  * copies one in four 2-byte steps, where a plain u8[8] member would be copied by __copy. */
 typedef struct UnkIds8 {
     u8 v[8];
@@ -171,8 +171,8 @@ struct UnkActorBase {
     /* 0x14A */ u16 unk14A;
     /* 0x14C */ u16 unk14C;
     /* 0x14E */ char pad14E[4];
-    /* 0x152 */ u8 unk152;
-    /* 0x153 */ u8 unk153;
+    /* 0x152 */ u8 movePattern;
+    /* 0x153 */ u8 attackPattern;
     /* 0x154 */ union {
         char pad154;
         struct {
@@ -234,7 +234,7 @@ struct UnkActorBase {
 };
 
 /* One of the 32 battle actors at g_board_actors. Its list is a member: the game's local actors
- * (script_op_card_list_sort, script_op_item_list_sort) construct it after UnkActorBase, and script_op_415F10_15 copies it
+ * (script_op_card_list_sort, script_op_item_list_sort) construct it after UnkActorBase, and script_op_show_attack_bonus_stats copies it
  * through IntList's copy constructor. */
 struct UnkActor : UnkActorBase {
     /* 0x210 */ IntList list;
@@ -290,7 +290,7 @@ inline u16 Actor_cardRecordId(UnkActor *actor) {
 }
 
 /* The same card record, reading `actor->info` again for the level (actor_level_reached,
- * actor_card_mask_allows and actor_set_acted in game_38C400; func_00364D60 and func_00364ED0 in
+ * actor_card_mask_allows and actor_set_acted in game_38C400; func_00364D60 and board_effect_range_update in
  * game_35A5E0; game_3AC190). */
 static inline u16 Actor_cardId(UnkActor *actor) {
     u16 id = actor->info->id;

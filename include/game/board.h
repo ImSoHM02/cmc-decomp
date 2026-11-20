@@ -19,7 +19,7 @@ typedef struct UnkBoardColor {
     u8 a;
 } UnkBoardColor;
 
-/* The cell's bit byte at 0x0E. Bits 0 and 1 are two marks that func_003646D0 clears one at a
+/* The cell's bit byte at 0x0E. Bits 0 and 1 are two marks that board_move_range_update clears one at a
  * time (the AI's searches: bit 0 reached, bit 1 a cell of the other side's actors); bits 2-3
  * are one 2-bit kind (func_0032D150 returns it); bits 4-5 one 2-bit field that
  * script_op_4243C0_10 sets from a script byte and script_op_board_highlight_fade_in tests as two flags.
@@ -38,7 +38,7 @@ typedef struct BoardCellBits {
 typedef struct BoardCell {
     /* 0x00 */ u16 id;
     /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 threatCount; /* actors of the other side that can attack the cell (ai_build_threat_map) */
+    /* 0x04 */ u8 threatCount; /* actors of the other side that can attack the cell (ai_build_threat_map); the reach walks (board_mark_*_range) reuse it as a step count, 0xFF when unreached */
     /* 0x05 */ u8 threatActor; /* the last of them, so each counts once */
     /* 0x06 */ u16 threatDamage; /* board_add_terrain_bonus's terrain value plus their
                                   * halfwords 0x142 (likely attack), at most 0x7FFF */
@@ -50,7 +50,7 @@ typedef struct BoardCell {
     /* 0x0F: padding, not copied with the cell (board_grid_resize) */
 } BoardCell;
 
-/* A grid of the board (0x58 bytes; func_003613E0 constructs it, board_grid_delete is its deleting
+/* A grid of the board (0x58 bytes; board_grid_init_text constructs it, board_grid_delete is its deleting
  * destructor; game_35A5E0 and game_2CB350 read the light, clear colour and fog fields). */
 typedef struct BoardGrid {
     /* 0x00 */ u8 w;
@@ -105,7 +105,7 @@ typedef struct Board {
     /* 0x038 */ s32 unk38;
     /* 0x03C */ s32 unk3C;
     /* 0x040 */ s32 lightIndex; /* the light of g_light_set the board uses (game_2C3500) */
-    /* 0x044 */ u8 unk44;
+    /* 0x044 */ u8 boardNumber;
     /* 0x045 */ u8 cameraMode; /* the camera state camera_set_state applies (11, 12, 13: game_2BB7A0) */
     /* 0x046 */ u8 nextCameraMode; /* copied to cameraMode by script_op_camera_mode_apply */
     /* 0x047 */ u8 unk47;

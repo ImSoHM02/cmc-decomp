@@ -940,7 +940,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FF70);
  * func_003A3430; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A2460);
 
-/* Stops and restarts board actors' stage entries around func_003A2460 for func_0035B070
+/* Stops and restarts board actors' stage entries around func_003A2460 for board_update
  * (game_35A5E0); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3430);
 

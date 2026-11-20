@@ -60,7 +60,7 @@ s32 actor_effect_remove(UnkActor *actor, u8 kind, u8 index);
 void actor_show(u8 slot, s32 on);
 s32 actor_clip_owner(StageEntry *entry);
 void flag_set(u16 flag);
-void func_00364420(u8 slot);
+void board_move_range_show(u8 slot);
 void func_0014F780(void *p);
 void __dt__7IntListFv(void *list, s32 flags);
 
@@ -353,7 +353,7 @@ s32 func_002D2A80(void) {
     return jtbl_00415750[g_script_data.args[0]]();
 }
 
-/* Unless the current actor's kind is 3 (then it sets flag 0x493), calls func_00364420 for it and raises
+/* Unless the current actor's kind is 3 (then it sets flag 0x493), calls board_move_range_show for it and raises
  * g_board->unkF4 from 0 to 255 at 32 per second. Returns 1 when done, 0x80 while rising. */
 #ifdef NON_MATCHING
 s32 script_op_415750_0(void) {
@@ -365,7 +365,7 @@ s32 script_op_415750_0(void) {
             flag_set(0x493);
             return 1;
         }
-        func_00364420(D_00503230.current);
+        board_move_range_show(D_00503230.current);
         g_board->unkF4 = 0.0f;
         g_script_data.step++;
         break;

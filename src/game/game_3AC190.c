@@ -177,7 +177,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_74);
 /* NonMatching: the cell height index (the game divides z by 10 before x, mult z by the width) and one loop scheduling swap; see docs/hard-functions.md */
 extern "C" {
 extern u8 g_current_actor;
-void func_00364820(u8 index, s32 arg1);
+void board_effect_range_show(u8 index, s32 arg1);
 s32 rand_n(s32 range);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u16 special_id_get(u16 id);
@@ -203,7 +203,7 @@ extern "C" s32 script_op_move_stage_id_random_cell(void) {
     u16 id;
     s32 i;
 
-    func_00364820(g_current_actor, 1);
+    board_effect_range_show(g_current_actor, 1);
     cell = g_board->cells;
     for (y = 0; y < g_board->grids[g_board->gridIndex]->h && count < 50; y++) {
         for (x = 0; x < g_board->grids[g_board->gridIndex]->w && count < 50; x++) {

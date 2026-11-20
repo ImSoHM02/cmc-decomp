@@ -451,9 +451,9 @@ Listed in `jtbl_004243C0`. Calls in other units `ig_object_is_of_type` (Alchemy)
 
 `0x3AAC60`, 384 bytes, guarded (94.5%).
 
-Script opcode: builds the board's second grid (func_00360E80, board_grid_resize) as large as the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy reuses the compared id where the game reads it again; see docs/hard-functions.md
+Script opcode: builds the board's second grid (board_grid_init, board_grid_resize) as large as the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy reuses the compared id where the game reads it again; see docs/hard-functions.md
 
-Listed in `jtbl_004243C0`. Calls in other units `operator_new` (Alchemy), [`func_00360E80`](game_35A5E0.md#func_00360e80), [`board_grid_resize`](game_35A5E0.md#board_grid_resize).
+Listed in `jtbl_004243C0`. Calls in other units `operator_new` (Alchemy), [`board_grid_init`](game_35A5E0.md#board_grid_init), [`board_grid_resize`](game_35A5E0.md#board_grid_resize).
 
 ### `script_op_4243C0_56`
 

@@ -133,7 +133,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`stage_find_id`](game_2AB7A0.md
 
 Script opcode: picks one of the first 50 board cells with flag 0x40 (rand_n) and moves every stage entry with the id special_id_get(op[0..1]) at once (xform_move_to) to its centre, at 1.25 times its height.
 
-Listed in `jtbl_004243C0`. Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`special_id_get`](game_2AB7A0.md#special_id_get), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`rand_n`](game_2B2C00.md#rand_n), [`func_00364820`](game_35A5E0.md#func_00364820).
+Listed in `jtbl_004243C0`. Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`special_id_get`](game_2AB7A0.md#special_id_get), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`rand_n`](game_2B2C00.md#rand_n), [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show).
 
 ### `script_op_4243C0_76`
 

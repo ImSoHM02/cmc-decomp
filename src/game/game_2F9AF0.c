@@ -92,7 +92,7 @@ void scene_light_fade(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
 s32 scene_objects_delete(void);
 void scene_objects_create(void);
-void func_002F1610(void);
+void script_op_nop_415F70_0(void);
 void light_set_color(s32 arg0, UnkColor *color, s32 time, s32 arg3);
 void image2d_bank_create(void);
 void image2d_bank_delete(void);
@@ -1020,7 +1020,7 @@ s32 script_op_4162D0_6(void) {
 }
 
 /* Multi-step: deletes the scene objects (scene_objects_delete until it returns 0), counts steps
- * 1-4, then at step 5 runs func_002F1610, recreates them (scene_objects_create) and calls three
+ * 1-4, then at step 5 runs script_op_nop_415F70_0, recreates them (scene_objects_create) and calls three
  * virtuals of g_scene->context 16 times. Returns 0x80 while working and 0x81 when done. */
 s32 script_op_scene_objects_reload(void) {
     u16 step = g_script_data.step;
@@ -1034,7 +1034,7 @@ s32 script_op_scene_objects_reload(void) {
         break;
     case 5:
         g_script_data.step = 5;
-        func_002F1610();
+        script_op_nop_415F70_0();
         g_script_data.step = step;
         scene_objects_create();
         for (i = 0; i < 16; i++) {

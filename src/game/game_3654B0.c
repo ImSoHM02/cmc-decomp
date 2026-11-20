@@ -144,7 +144,7 @@ s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y) {
 
 /* Removes the board's kind 8 scene references (0x58, 0xB8, 0x60, 0x68, 0x64); unless `arg1` is negative, rebuilds
  * 0x60, 0x68 and 0x58 from the cells flagged 0x1000, 0x2000 and 0x8000 (board_flagged_cells_build) and 0x64 from
- * func_00369FD0, and adds them to g_scene. Used by the debug board editor (script_op_415F10_10). Returns 0. */
+ * func_00369FD0, and adds them to g_scene. Used by the debug board editor (script_op_edit_cell_heights). Returns 0. */
 s32 board_edit_overlays_rebuild(Board *board, s32 arg1) {
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 8, board->ref58);

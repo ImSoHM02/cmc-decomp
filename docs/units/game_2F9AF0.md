@@ -527,9 +527,9 @@ Listed in `jtbl_004162D0`. Calls in other units [`image2d_bank_create`](game_337
 
 `0x2FBFB0`, 256 bytes, C.
 
-Multi-step: deletes the scene objects (scene_objects_delete until it returns 0), counts steps 1-4, then at step 5 runs func_002F1610, recreates them (scene_objects_create) and calls three virtuals of g_scene->context 16 times. Returns 0x80 while working and 0x81 when done.
+Multi-step: deletes the scene objects (scene_objects_delete until it returns 0), counts steps 1-4, then at step 5 runs script_op_nop_415F70_0, recreates them (scene_objects_create) and calls three virtuals of g_scene->context 16 times. Returns 0x80 while working and 0x81 when done.
 
-Listed in `jtbl_004162D0`. Calls in other units [`scene_objects_delete`](game_2A7270.md#scene_objects_delete), [`scene_objects_create`](game_2A7270.md#scene_objects_create), [`func_002F1610`](game_2E7D50.md#func_002f1610).
+Listed in `jtbl_004162D0`. Calls in other units [`scene_objects_delete`](game_2A7270.md#scene_objects_delete), [`scene_objects_create`](game_2A7270.md#scene_objects_create), [`script_op_nop_415F70_0`](game_2E7D50.md#script_op_nop_415f70_0).
 
 ## In the handbook
 

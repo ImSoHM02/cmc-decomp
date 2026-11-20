@@ -418,7 +418,7 @@ extern "C" s32 ai_crit00_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 valu
 
 /* Criterion 1's value handler (g_ai_value_funcs[1]): D_00423AF0 at the actor's byte 0x153. */
 extern "C" s32 ai_crit01_value(BattleAI *ai, UnkActor *actor) {
-    return D_00423AF0[actor->unk153];
+    return D_00423AF0[actor->attackPattern];
 }
 
 /* Criterion 1's score handler (g_ai_score_funcs[1]): 7 below AI level 2, otherwise 11 - rank
@@ -432,7 +432,7 @@ s32 ai_crit01_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
 
 /* Criterion 2's value handler (g_ai_value_funcs[2]): D_00423AF0 at the actor's byte 0x152. */
 s32 ai_crit02_value(BattleAI *ai, UnkActor *actor) {
-    return D_00423AF0[actor->unk152];
+    return D_00423AF0[actor->movePattern];
 }
 
 /* Criterion 2's score handler (g_ai_score_funcs[2]): 7 below AI level 2, otherwise 11 - rank
@@ -1140,7 +1140,7 @@ s32 ai_crit33_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
 
 /* Criterion 34's value handler (g_ai_value_funcs[34]): D_00423AF0 at the actor's byte 0x153. */
 s32 ai_crit34_value(BattleAI *ai, UnkActor *actor) {
-    return D_00423AF0[actor->unk153];
+    return D_00423AF0[actor->attackPattern];
 }
 
 /* Criterion 34's score handler (g_ai_score_funcs[34]): 7 below AI level 2, otherwise 11 - rank
@@ -1154,7 +1154,7 @@ s32 ai_crit34_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
 
 /* Criterion 35's value handler (g_ai_value_funcs[35]): D_00423AF0 at the actor's byte 0x152. */
 s32 ai_crit35_value(BattleAI *ai, UnkActor *actor) {
-    return D_00423AF0[actor->unk152];
+    return D_00423AF0[actor->movePattern];
 }
 
 /* Criterion 35's score handler (g_ai_score_funcs[35]): 7 below AI level 2, otherwise 11 - rank
@@ -1820,7 +1820,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_update_setting_kinds);
  * 0x8000): rates how badly each actor of side `side` with AI level 3 or more and HP under 71
  * percent of its 0x138 needs healing (the threat on its cell, plus 1000 when that threat would
  * defeat it). Then, for each healer of the side (card effect type 2, AISettings level bit 7,
- * func_003919D0) and each such actor its effect can take (func_00364820, func_00396FC0), it
+ * func_003919D0) and each such actor its effect can take (board_effect_range_show, func_00396FC0), it
  * collects that actor's walk moves without an attack onto cells the effect reaches, and picks
  * the move whose cell threat is lowest against that need. Returns 0x8000 + its move index, or
  * `prev`. The cell test sits in a part m2c could not render; it is read here as "in reach". */

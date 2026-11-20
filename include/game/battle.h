@@ -187,7 +187,7 @@ typedef struct UnkBattleVars {
     /* 0x0150 */ u8 side; /* the player whose turn it is (g_battle_player) */
     /* 0x0151 */ u8 unk151; /* counted up to 0xFF by each save (script_op_card_save_battle) */
     /* 0x0152 */ char pad0152[6];
-    /* 0x0158 */ s64 unk158; /* split name D_0048FF38; compared with a saved copy's (script_op_415F80_29) */
+    /* 0x0158 */ s64 unk158; /* split name D_0048FF38; compared with a saved copy's (script_op_card_list_cursor_to_record) */
     /* 0x0160 */ s16 unk160;
     /* 0x0162 */ char pad0162[0x20];
     /* 0x0182 */ u8 playTimeState;
@@ -352,7 +352,7 @@ typedef struct BattleMgr {
     /* 0x0000 */ BattleObj *objs[84];
     /* 0x0150 */ UnkBattleSide *sides[3];
     /* 0x015C */ UnkBattleCursor *cursor;
-    /* 0x0160 */ UnkBattleSide *side160; /* script_op_415F80_29 sets unk0A and base */
+    /* 0x0160 */ UnkBattleSide *side160; /* script_op_card_list_cursor_to_record sets unk0A and base */
     /* 0x0164 */ char pad0164[8];
     /* 0x016C */ UnkBattleCursor *cursor2;
     /* 0x0170 */ char pad0170[0x14];
