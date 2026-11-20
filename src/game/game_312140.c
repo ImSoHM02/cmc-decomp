@@ -243,20 +243,11 @@ public:
     /* 0x2C */ igRef<UnkRefObject> material;
 };
 
-/* An Alchemy data list: the count at 0x08, the untyped element array at 0x10 (a typed list
- * casts it to its element type). */
-typedef struct UnkList {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ s32 count;
-    /* 0x0C */ s32 capacity;
-    /* 0x10 */ void *data;
-} UnkList;
-
 /* A node with children (an igGroup: the child list at 0x1C), a view. */
 class UnkGroupView : public UnkRefObject {
 public:
     /* 0x08 */ char pad08[0x14];
-    /* 0x1C */ struct UnkList *children;
+    /* 0x1C */ igDataList *children;
 };
 /* A transform's source, an igTransformSequence (slot 0xFC is its getAnimationDuration), a view. */
 /* A transform's source (slot 0xFC returns a count node_tree_anim_duration takes the maximum of), a view. */
@@ -337,8 +328,8 @@ public:
 
 typedef struct AttrSetView {
     /* 0x00 */ char pad00[0x1C];
-    /* 0x1C */ UnkList *children;
-    /* 0x20 */ UnkList *attributes;
+    /* 0x1C */ igDataList *children;
+    /* 0x20 */ igDataList *attributes;
 } AttrSetView;
 
 extern "C" {
@@ -356,7 +347,7 @@ UnkRefObject *attrlist_get(AttrSetView *owner, s32 index);
 UnkRefObject *group_get_child(AttrSetView *owner, s32 index);
 s32 group_child_count(AttrSetView *owner);
 UnkRefObject *group_cast(UnkRefObject *object);
-UnkRefObject *objlist_get(UnkList *list, s32 index);
+UnkRefObject *objlist_get(igDataList *list, s32 index);
 void func_00161B00(void *arg0, UnkRefObject *object);
 void vtxwriter_lock(VtxWriter *holder, UnkDevice *device, u32 flags, s32 first, s32 count);
 void vtxwriter_unlock(VtxWriter *holder);
@@ -415,7 +406,7 @@ static inline s32 UnkGroup_count(UnkGroupView *group) {
     s32 count = 0;
 
     if (group->children != NULL) {
-        count = group->children->count;
+        count = group->children->_count;
     }
     return count;
 }
@@ -560,7 +551,7 @@ void node_link_blend_materials(UnkRefObject *node) {
     group = (UnkGroupView *)UnkGroup_cast(node);
     if (group != NULL) {
         for (i = 0; i < UnkGroup_count(group); i++) {
-            node_link_blend_materials(((UnkRefObject **)group->children->data)[i]);
+            node_link_blend_materials(((UnkRefObject **)group->children->_data)[i]);
         }
     }
 }
@@ -670,7 +661,7 @@ s32 node_tree_anim_duration(UnkRefObject *node, s32 depth) {
     group = (UnkGroupView *)UnkGroup_cast(node);
     if (group != NULL) {
         for (i = 0; i < UnkGroup_count(group); i++) {
-            depth = node_tree_anim_duration(((UnkRefObject **)group->children->data)[i], depth);
+            depth = node_tree_anim_duration(((UnkRefObject **)group->children->_data)[i], depth);
         }
     }
     return depth;
@@ -721,7 +712,7 @@ extern "C" void datapump_info_move_tree(igDataPumpInfo *dest, UnkRefObject *node
     }
     if (ig_object_is_of_type(node, _Meta__7igGroup)) {
         for (i = 0; i < UnkGroup_count((UnkGroupView *)node); i++) {
-            datapump_info_move_tree(dest, ((UnkRefObject **)((UnkGroupView *)node)->children->data)[i], src);
+            datapump_info_move_tree(dest, ((UnkRefObject **)((UnkGroupView *)node)->children->_data)[i], src);
         }
     }
 }
@@ -979,8 +970,8 @@ void attrlist_add_material_mode(igAttrSet *owner, s32 mode) {
 s32 attrlist_remove_type(AttrSetView *owner, void *meta) {
     s32 i;
 
-    for (i = 0; i < owner->attributes->count; i++) {
-        UnkRefObject *item = ((UnkRefObject **)owner->attributes->data)[i];
+    for (i = 0; i < owner->attributes->_count; i++) {
+        UnkRefObject *item = ((UnkRefObject **)owner->attributes->_data)[i];
 
         if (item->getMeta() == meta) {
             func_00161CD0(owner->attributes, item, 0);
@@ -998,8 +989,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_remove_type);
 UnkRefObject *attrlist_find_type(AttrSetView *owner, void *meta) {
     s32 i;
 
-    for (i = 0; i < owner->attributes->count; i++) {
-        UnkRefObject *item = ((UnkRefObject **)owner->attributes->data)[i];
+    for (i = 0; i < owner->attributes->_count; i++) {
+        UnkRefObject *item = ((UnkRefObject **)owner->attributes->_data)[i];
 
         if (item->getMeta() == meta) {
             return item;
@@ -1016,7 +1007,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_find_type_inherited);
 
 /* Returns entry index of owner's attribute list. */
 UnkRefObject *attrlist_get(AttrSetView *owner, s32 index) {
-    return ((UnkRefObject **)owner->attributes->data)[index];
+    return ((UnkRefObject **)owner->attributes->_data)[index];
 }
 
 /* Returns whether the two pointers are equal (attrlist_find_type_inherited's compare). */
@@ -1192,11 +1183,11 @@ UnkRefObject *group_wrap_children(UnkRefObject *node, UnkRefObject *target) {
     UnkRefObject *dest = UnkGroup_cast(target);
 
     if (group->unk5C()) {
-        s32 count = group->children != NULL ? group->children->count : 0;
+        s32 count = group->children != NULL ? group->children->_count : 0;
         s32 i;
 
         for (i = 0; i < count; i++) {
-            UnkRefObject *child = ((UnkRefObject **)group->children->data)[0];
+            UnkRefObject *child = ((UnkRefObject **)group->children->_data)[0];
 
             func_00214250(dest, child);
             func_00214590(group, child);
@@ -1212,11 +1203,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", group_wrap_children);
 #ifdef NON_MATCHING
 /* Moves every child of source under group; returns group. */
 UnkGroupView *group_take_children(UnkGroupView *group, UnkGroupView *source) {
-    s32 count = source->children != NULL ? source->children->count : 0;
+    s32 count = source->children != NULL ? source->children->_count : 0;
     s32 i;
 
     for (i = 0; i < count; i++) {
-        func_00214250(group, ((UnkRefObject **)source->children->data)[0]);
+        func_00214250(group, ((UnkRefObject **)source->children->_data)[0]);
         {
             func_002143F0(source, 0);
         }
@@ -1232,12 +1223,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_visit_tree);
 
 /* Returns child index of a group (the list at 0x1C). */
 UnkRefObject *group_get_child(AttrSetView *owner, s32 index) {
-    return ((UnkRefObject **)owner->children->data)[index];
+    return ((UnkRefObject **)owner->children->_data)[index];
 }
 
 /* Returns the number of children of a group, 0 without a list. */
 s32 group_child_count(AttrSetView *owner) {
-    return owner->children != NULL ? owner->children->count : 0;
+    return owner->children != NULL ? owner->children->_count : 0;
 }
 
 /* Returns `object` if it is of the type described by _Meta__7igGroup, else NULL. */
@@ -1249,8 +1240,8 @@ UnkRefObject *group_cast(UnkRefObject *object) {
 }
 
 /* Returns element index of an object list. */
-UnkRefObject *objlist_get(UnkList *list, s32 index) {
-    return ((UnkRefObject **)list->data)[index];
+UnkRefObject *objlist_get(igDataList *list, s32 index) {
+    return ((UnkRefObject **)list->_data)[index];
 }
 
 /* Returns the pointer p holds. node_visit_tree and node_find_by_name call it on a group's child list
@@ -1312,7 +1303,7 @@ extern "C" UnkRefObject *node_visit_tree_with_matrix(UnkRefObject *node, void *m
         }
         count = UnkGroup_count(group);
         for (i = 0; i < count; i++) {
-            UnkRefObject *child = ((UnkRefObject **)group->children->data)[i];
+            UnkRefObject *child = ((UnkRefObject **)group->children->_data)[i];
 
             if (meta == NULL || ig_object_is_of_type(child, meta)) {
                 if (visit(child, matrix, arg) == 0) {
