@@ -355,12 +355,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_77);
 
 extern "C" {
 extern s8 g_cell_bonus[][8];
-extern s8 D_00492458[];
+extern s8 g_side_bonus[];
 extern s32 D_00505620;
-void func_0036AAD0(BoardView *board, UnkBoardTimer *timer);
+void board_timer_step(BoardView *board, UnkBoardTimer *timer);
 }
-/* Script opcode on the board's timers: with op[0] clear, clears g_cell_bonus and D_00492458 and
- * counts every used timer down by one (calling func_0036AAD0 while it is above 1), then starts the
+/* Script opcode on the board's timers: with op[0] clear, clears g_cell_bonus and g_side_bonus and
+ * counts every used timer down by one (calling board_timer_step while it is above 1), then starts the
  * scan at -1; else steps the scan: a used timer at zero hands its value to register 0 and is freed
  * (pos += 3), any other one waits (0), and past the last the script jumps to op[1..2] + 3. */
 extern "C" s32 script_op_4243C0_78(void) {
@@ -369,11 +369,11 @@ extern "C" s32 script_op_4243C0_78(void) {
 
     if (op[0] == 0) {
         memset(g_cell_bonus, 0, 0xC80);
-        memset(D_00492458, 0, 8);
+        memset(g_side_bonus, 0, 8);
         for (i = 0; i < 0x80; i++) {
             if (g_board->timers[i].used && g_board->timers[i].count > 0) {
                 if (g_board->timers[i].count > 1) {
-                    func_0036AAD0(g_board, &g_board->timers[i]);
+                    board_timer_step(g_board, &g_board->timers[i]);
                 }
                 g_board->timers[i].count--;
             }

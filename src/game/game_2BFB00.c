@@ -149,7 +149,7 @@ void func_002B31D0(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
 UnkCamVec *func_002B0730(void *pose);
 void func_002B0870(void *pose, UnkCamVec *rot, u16 time, u16 mode);
 void func_002B2850(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
-void func_0036CFD0(f32 value);
+void cam_anim_set_end(f32 value);
 CamPreset *cam_anim_find_camera(s32 slot);
 void *operator_new(u32 size);
 void func_0014F610(void *p);
@@ -336,8 +336,8 @@ void func_002B03F0(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
 UnkCamVec *func_002B09D0(UnkCam *cam);
 void func_002B0AE0(UnkCam *cam, UnkCamVec *scale, u16 time, u16 mode);
 void func_002B0DA0(UnkCam *cam, UnkCamVec *rot, u16 time, u16 mode);
-void func_0036D8E0(u8 index);
-void func_0036DA40(UnkCam *cam);
+void cam_anim_start(u8 index);
+void camera_state_anim(UnkCam *cam);
 void cam_anim_get_view(u8 index, UnkCamVec *target, UnkCamVec *pos, UnkCamVec *rot);
 double sqrt(double x);
 }
@@ -399,9 +399,9 @@ s32 script_op_camera_move_to_state(void) {
     }
     cam_set_focus_actors(code);
     cam = index;
-    func_0036D8E0(cam);
+    cam_anim_start(cam);
     cam_anim_set_flags(0x10004, 1);
-    func_0036DA40(g_camera);
+    camera_state_anim(g_camera);
     cam_anim_set_flags(0x10004, 0);
     cam_anim_get_view(cam, &target, &diff, &rot);
     diff.set(target.x - diff.x, target.y - diff.y, target.z - diff.z, target.w - diff.w);
@@ -642,7 +642,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_41);
 #endif
 
 /* Script opcode: op[0] 0 sets the current camera animation's position to op[1..2] frames (in
- * nanoseconds), 1 sets its end there (func_0036CFD0); returns 1. */
+ * nanoseconds), 1 sets its end there (cam_anim_set_end); returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_camera_anim_time(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -653,7 +653,7 @@ s32 script_op_camera_anim_time(void) {
         g_cam_anims[g_camera_nodes->current].pos = (s64)f * 1000000000 / 60;
         break;
     case 1:
-        func_0036CFD0(f);
+        cam_anim_set_end(f);
         break;
     }
     g_script_data.pos += 3;

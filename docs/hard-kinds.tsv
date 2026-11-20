@@ -147,24 +147,24 @@ game/game_2D2310	script_op_4157B0_17	struct		157
 game/game_2D2310	script_op_4157B0_19	struct		158
 game/game_2D2310	script_op_4157B0_24	struct		159
 game/game_2D2310	script_op_4157B0_25	struct		160
-game/game_3654B0	func_00366960	compiler	3	161
-game/game_3654B0	func_00366A90	struct		162
-game/game_3654B0	func_00366EC0	compiler	3	163
-game/game_3654B0	func_00366F30	compiler	3	164
-game/game_3654B0	func_0036A6A0	sched		165
-game/game_3654B0	func_0036A710	struct		166
-game/game_3654B0	func_0036A820	unknown		167
-game/game_3654B0	func_0036A8B0	unknown		168
-game/game_3654B0	func_0036C6F0	compiler	3	169
-game/game_3654B0	func_0036CED0	compiler	9	170
-game/game_3654B0	func_003671A0	compiler	7	171
-game/game_3654B0	func_00367350	compiler	9	172
-game/game_3654B0	func_0036C770	compiler	20	173
-game/game_3654B0	func_0036CD80	compiler	20	174
-game/game_3654B0	func_0036CFD0	compiler	7	175
-game/game_3654B0	func_0036D560	compiler	20	176
-game/game_3654B0	func_0036D760	compiler	20	177
-game/game_3654B0	func_0036D8E0	compiler	20	178
+game/game_3654B0	board_cells_rect_set_flags	compiler	3	161
+game/game_3654B0	board_marked_cells_raise	struct		162
+game/game_3654B0	board_marked_cells_set_id	compiler	3	163
+game/game_3654B0	board_sort_cells_by_height	compiler	3	164
+game/game_3654B0	board_cell_side_value	sched		165
+game/game_3654B0	board_cell_side_value_add	struct		166
+game/game_3654B0	board_cell_side_value_at	unknown		167
+game/game_3654B0	board_cell_side_value_add_at	unknown		168
+game/game_3654B0	cam_anims_reset	compiler	3	169
+game/game_3654B0	cam_anim_is_done	compiler	9	170
+game/game_3654B0	board_digit_uv	compiler	7	171
+game/game_3654B0	board_hex_digit_uv	compiler	9	172
+game/game_3654B0	cam_anim_set_clip	compiler	20	173
+game/game_3654B0	cam_anim_clear_clips	compiler	20	174
+game/game_3654B0	cam_anim_set_end	compiler	7	175
+game/game_3654B0	cam_anim_step	compiler	20	176
+game/game_3654B0	cam_anim_play	compiler	20	177
+game/game_3654B0	cam_anim_start	compiler	20	178
 game/game_378090	func_00378090	sched		179
 game/game_378090	func_003782D0	colour		180
 game/game_378090	script_op_4171B0_5	compiler	24	181
@@ -415,16 +415,16 @@ alchemy/alchemy_1DDC30	findBinding__11igAnimationFP20igAnimationHierarchyPP18igA
 alchemy/alchemy_1DDC30	func_00231080	colour		427
 alchemy/alchemy_1DDC30	func_001FE720	type		428
 alchemy/alchemy_1DDC30	func_00204FC0	type		429
-game/game_2F5850	script_op_416000_5	colour		430
+game/game_2F5850	script_op_var_add_range	colour		430
 game/game_2F5850	script_op_var_compare	sched		431
-game/game_2F5850	script_op_416000_10	struct		432
-game/game_2F5850	script_op_416000_11	sched		433
+game/game_2F5850	script_op_jump_on_var_mask	struct		432
+game/game_2F5850	script_op_var_scroll_to	sched		433
 game/game_2F5850	func_002F6D40	struct		434
-game/game_2F5850	script_op_416070_0,script_op_416070_31	colour		435
-game/game_2F5850	script_op_416070_4	colour		436
-game/game_2F5850	script_op_416070_5,script_op_416070_6	compiler	3	437
-game/game_2F5850	script_op_416070_18,script_op_416070_19	compiler	21	438
-game/game_2F5850	script_op_416070_21	colour		439
+game/game_2F5850	script_op_song_start,script_op_416070_31	colour		435
+game/game_2F5850	script_op_sound_play	colour		436
+game/game_2F5850	script_op_416070_5,script_op_sound_stop	compiler	3	437
+game/game_2F5850	script_op_sound_play_at,script_op_416070_19	compiler	21	438
+game/game_2F5850	script_op_channel_play	colour		439
 game/game_2F5850	script_op_416070_23,script_op_416070_24	compiler	3	440
 game/game_2F5850	script_op_416070_26	struct		441
 game/game_2F5850	script_op_416070_13	struct		442

@@ -23,7 +23,7 @@ typedef struct ScriptThread {
     /* 0x094 */ s32 value; /* set by another script (script_thread_set_value) and waited on until
                             * it reaches a number (script_thread_value_reached); what the thread
                             * itself does with it is not known yet */
-    /* 0x098 */ u8 owner; /* an actor index (script_op_416040_4 stores actor_resolve_code's
+    /* 0x098 */ u8 owner; /* an actor index (script_op_thread_set_owner stores actor_resolve_code's
                            * result), 0xFF for none */
     /* 0x099 */ char pad099[3];
     /* 0x09C */ u8 *start; /* the code the thread started with (script_thread_find_same) */

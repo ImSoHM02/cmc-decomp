@@ -87,7 +87,7 @@ s32 flag_get_number(u16 first, u16 count);
 s32 bitset_test(u8 *bits, u16 bit);
 s32 actor_resolve_code(s32 code, s32 start);
 void func_00364420(u8 slot);
-void func_0036D760(u8 arg0, s16 arg1, u8 arg2);
+void cam_anim_play(u8 arg0, s16 arg1, u8 arg2);
 void actors_clear_marks(void);
 
 
@@ -226,15 +226,15 @@ s32 script_op_4174A0_24(void) {
 s32 script_op_4174A0_25(void) {
     if (flag_test(0x35F) != 0) {
         if (D_00417590[D_00504128][D_00504130] < D_004175E0[D_00504128][D_00504130]) {
-            func_0036D760(D_00417560[D_00504128][D_00504130], 0x3E8, 0);
+            cam_anim_play(D_00417560[D_00504128][D_00504130], 0x3E8, 0);
         } else {
-            func_0036D760(D_00417560[D_00504128][D_00504130], -0x3E8, 0);
+            cam_anim_play(D_00417560[D_00504128][D_00504130], -0x3E8, 0);
         }
     } else {
         if (D_00417590[D_00504128][D_00504130] < D_004175E0[D_00504128][D_00504130]) {
-            func_0036D760(D_00417560[D_00504128][D_00504130], 0x3E8, 0);
+            cam_anim_play(D_00417560[D_00504128][D_00504130], 0x3E8, 0);
         } else {
-            func_0036D760(D_00417560[D_00504128][D_00504130], -0x3E8, 0);
+            cam_anim_play(D_00417560[D_00504128][D_00504130], -0x3E8, 0);
         }
     }
     return 1;
@@ -626,14 +626,14 @@ s32 script_op_4594B0_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     g_battle_state.vars.unk14E = *op;
     if (*op == 0) {
-        D_00492458[0] = 0;
-        D_00492458[1] = 0;
-        D_00492458[2] = 0;
-        D_00492458[3] = 0;
-        D_00492458[4] = 0;
-        D_00492458[5] = 0;
-        D_00492458[6] = 0;
-        D_00492458[7] = 0;
+        g_side_bonus[0] = 0;
+        g_side_bonus[1] = 0;
+        g_side_bonus[2] = 0;
+        g_side_bonus[3] = 0;
+        g_side_bonus[4] = 0;
+        g_side_bonus[5] = 0;
+        g_side_bonus[6] = 0;
+        g_side_bonus[7] = 0;
     }
     g_script_data.pos += 1;
     return 1;

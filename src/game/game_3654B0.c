@@ -28,7 +28,7 @@ typedef struct UnkCamAnim {
     /* 0x0BC */ char padBC[4];
     /* 0x0C0 */ f32 unkC0[3];
     /* 0x0CC */ char padCC[4];
-    /* 0x0D0 */ s32 loadState; /* func_0036C930's step */
+    /* 0x0D0 */ s32 loadState; /* cam_anim_load_clips's step */
     /* 0x0D4 */ s32 loadCount; /* clips started so far */
     /* 0x0D8 */ s32 loadClips[16]; /* stage clip numbers being loaded, -1 unused */
 } UnkCamAnim;
@@ -58,67 +58,67 @@ void func_003654C0(void);
 igRef<igObject> func_003654D0(void);
 s32 func_00366360(BoardCell cell);
 s32 func_003663B0(BoardCell cell);
-s32 func_00366400(BoardCell *cells, s32 x, s32 y);
-s32 func_00366460(BoardView *board, s32 arg1);
+s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y);
+s32 board_edit_overlays_rebuild(BoardView *board, s32 arg1);
 igRef<igObject> func_00369FD0(BoardView *board, s32 a, s32 b, f32 c);
-s32 func_00366960(BoardView *board, s32 from, s32 to, s32 bits, s32 set);
-s32 func_00366A90(BoardView *board, s32 amount);
+s32 board_cells_rect_set_flags(BoardView *board, s32 from, s32 to, s32 bits, s32 set);
+s32 board_marked_cells_raise(BoardView *board, s32 amount);
 s32 func_00366B80(BoardView *board, s32 arg1);
 void func_00366D30(BoardView *board);
 void func_00366E50(BoardView *board);
-s32 func_00366EC0(void *self, s16 id);
-void func_00366F30(BoardView *board, u16 *list, s32 count);
-void func_00366FC0(UnkBoardColor *c);
-void func_00367010(UnkBoardColor *c);
-void func_00367060(UnkBoardColor *c);
-void func_003670B0(UnkBoardColor *c);
-void func_00367100(UnkBoardColor *c);
-void func_00367150(UnkBoardColor *c);
-igRef<igObject> func_003690F0(BoardView *board, s32 a, s32 b, s32 c, s32 d, f32 e);
-s32 func_0036A5B0(BoardView *board, s32 x, s32 y);
-s32 func_0036A610(BoardView *board, s32 x, s32 y);
+s32 board_marked_cells_set_id(void *self, s16 id);
+void board_sort_cells_by_height(BoardView *board, u16 *list, s32 count);
+void board_quad_color_none(UnkBoardColor *c);
+void board_quad_color_green(UnkBoardColor *c);
+void board_quad_color_green2(UnkBoardColor *c);
+void board_quad_color_blue(UnkBoardColor *c);
+void board_quad_color_dark_green(UnkBoardColor *c);
+void board_quad_color_grey(UnkBoardColor *c);
+igRef<igObject> board_flagged_cells_build(BoardView *board, s32 a, s32 b, s32 c, s32 d, f32 e);
+s32 board_cell_tile_at(BoardView *board, s32 x, s32 y);
+s32 board_cell_solid_at(BoardView *board, s32 x, s32 y);
 s32 func_0036A640(BoardView *board, s32 x, s32 y);
 s32 func_0036A670(BoardView *board, s32 x, s32 y);
-s32 func_0036A6A0(BoardView *board, s32 index, s32 side);
-void func_0036A710(BoardView *board, s32 index, s32 side, s8 amount);
-s32 func_0036A820(BoardView *board, s32 x, s32 y, s32 side);
-void func_0036A8B0(BoardView *board, s32 x, s32 y, s32 side, s8 amount);
+s32 board_cell_side_value(BoardView *board, s32 index, s32 side);
+void board_cell_side_value_add(BoardView *board, s32 index, s32 side, s8 amount);
+s32 board_cell_side_value_at(BoardView *board, s32 x, s32 y, s32 side);
+void board_cell_side_value_add_at(BoardView *board, s32 x, s32 y, s32 side, s8 amount);
 s32 func_0036AA70(void *self, s32 side);
-s32 func_0036BE80(void *self, s32 id);
+s32 board_tile_solid(void *self, s32 id);
 s32 func_0036BEC0(void *self, s32 id);
 s32 func_0036BF10(void *self, s32 id);
 s32 func_0036BF60(void *self, s32 id);
 s32 func_0036BFB0(void *self, s32 id);
-s32 func_0036C000(void *self, s32 id);
-s32 func_0036C050(void *self, s32 index);
-s32 func_0036C0B0(void *self, s32 x, s32 y);
+s32 board_tile_kind(void *self, s32 id);
+s32 board_cell_kind(void *self, s32 index);
+s32 board_cell_kind_at(void *self, s32 x, s32 y);
 s32 func_0036C130(void *self, s32 id);
 s32 func_0036C180(void *self, s32 id);
-void func_0036C6F0(void);
-s32 func_0036CED0(void);
+void cam_anims_reset(void);
+s32 cam_anim_is_done(void);
 void cam_anim_set_flags(u32 value, s32 mode);
 void func_0036D0E0(void);
 
 
-s32 func_00365C60(void);
-s32 func_003674E0(void); s32 func_00367E90(void); s32 func_003687C0(void); s32 func_00369D30(void);
-s32 func_0036AAD0(void); s32 func_0036C1C0(void);
-s32 func_0036C930(void); s32 func_0036D0F0(void);
-s32 func_0036DA40(UnkCamNode *node);
+s32 board_actors_update_shadows(void);
+s32 board_highlight_build(void); s32 func_00367E90(void); s32 func_003687C0(void); s32 board_cell_geometry_update(void);
+s32 board_timer_step(void); s32 board_cell_effect_start(void);
+s32 cam_anim_load_clips(void); s32 func_0036D0F0(void);
+s32 camera_state_anim(UnkCamNode *node);
 
 extern s64 D_004933A8;
 extern u8 D_00416570[];
 extern u8 D_00416579[];
 extern u8 D_0041658A[];
 extern igObject *_Meta__11igTransform;
-void func_003671A0(f32 *uv, s32 value, s32 tens);
-void func_00367350(f32 *uv, s32 value, s32 which);
-s32 func_0036C770(s32 index, s32 clipIndex, s32 set, s32 unused);
-s32 func_0036CD80(s32 index);
-void func_0036CFD0(f32 seconds);
-void func_0036D560(UnkCamNode *node);
-s32 func_0036D760(s32 index, s64 speed, u32 flags);
-s32 func_0036D8E0(s32 index);
+void board_digit_uv(f32 *uv, s32 value, s32 tens);
+void board_hex_digit_uv(f32 *uv, s32 value, s32 which);
+s32 cam_anim_set_clip(s32 index, s32 clipIndex, s32 set, s32 unused);
+s32 cam_anim_clear_clips(s32 index);
+void cam_anim_set_end(f32 seconds);
+void cam_anim_step(UnkCamNode *node);
+s32 cam_anim_play(s32 index, s64 speed, u32 flags);
+s32 cam_anim_start(s32 index);
 void clip_tick(Clip *clip, s32 arg1);
 s32 camera_set_state(s32 a, s32 b);
 s32 camera_nodes_find(UnkCamSlots *slots, UnkCamNode *node);
@@ -145,27 +145,27 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003654D0);
  * at the actor, 0.2 above the cell under it (1.25 per height step); hides it on the board marker's cell and over
  * cells whose tile kind is set, and passes func_0033A190 a value that falls as the actor rises above the cell.
  * Most likely the actors' drop shadows; the entry's role is not confirmed in game. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00365C60);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_actors_update_shadows);
 
 /* Returns 1 when the tile of `cell` has TileDef bit 3 (func_0036BF60). */
 s32 func_00366360(BoardCell cell) {
     return func_0036BF60(g_board, cell.id) != 0;
 }
 
-/* Returns 1 when the tile of `cell` is solid (func_0036BE80 above 0). */
+/* Returns 1 when the tile of `cell` is solid (board_tile_solid above 0). */
 s32 func_003663B0(BoardCell cell) {
-    return func_0036BE80(g_board, cell.id) > 0;
+    return board_tile_solid(g_board, cell.id) > 0;
 }
 
 /* Returns the world height of cell (x, y) of `cells`: 1.25 per height step, as an integer. */
-s32 func_00366400(BoardCell *cells, s32 x, s32 y) {
+s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y) {
     return (s32)(1.25f * (f32)cells[x + y * g_board->grids[g_board->gridIndex]->w].height);
 }
 
 /* Removes the board's kind 8 scene references (0x58, 0xB8, 0x60, 0x68, 0x64); unless `arg1` is negative, rebuilds
- * 0x60, 0x68 and 0x58 from the cells flagged 0x1000, 0x2000 and 0x8000 (func_003690F0) and 0x64 from
+ * 0x60, 0x68 and 0x58 from the cells flagged 0x1000, 0x2000 and 0x8000 (board_flagged_cells_build) and 0x64 from
  * func_00369FD0, and adds them to g_scene. Used by the debug board editor (script_op_415F10_10). Returns 0. */
-s32 func_00366460(BoardView *board, s32 arg1) {
+s32 board_edit_overlays_rebuild(BoardView *board, s32 arg1) {
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 8, board->ref58);
         board->ref58 = NULL;
@@ -189,10 +189,10 @@ s32 func_00366460(BoardView *board, s32 arg1) {
     if (arg1 < 0) {
         return 0;
     }
-    board->ref60 = func_003690F0(g_board, 0x1000, 0, -1, 0x20000000, 0.1f);
-    board->ref68 = func_003690F0(g_board, 0x2000, 0, -1, 0x20000000, 0.1f);
+    board->ref60 = board_flagged_cells_build(g_board, 0x1000, 0, -1, 0x20000000, 0.1f);
+    board->ref68 = board_flagged_cells_build(g_board, 0x2000, 0, -1, 0x20000000, 0.1f);
     board->ref64 = func_00369FD0(g_board, 0, 0x40000000, 0.1f);
-    board->ref58 = func_003690F0(g_board, 0x8000, 0, arg1, 0x40000000, 0.1f);
+    board->ref58 = board_flagged_cells_build(g_board, 0x8000, 0, arg1, 0x40000000, 0.1f);
     scene_attrset_add_node(g_scene, 8, board->ref60);
     scene_attrset_add_node(g_scene, 8, board->ref68);
     scene_attrset_add_node(g_scene, 8, board->ref64);
@@ -203,7 +203,7 @@ s32 func_00366460(BoardView *board, s32 arg1) {
 #ifdef NON_MATCHING
 /* Sets `bits` in the flags of every cell of the rectangle between cell indices `from` and `to`, or with `set` 0
  * ANDs the flags with `bits` (the caller passes the mask to keep). Returns 0. */
-s32 func_00366960(BoardView *board, s32 from, s32 to, s32 bits, s32 set) {
+s32 board_cells_rect_set_flags(BoardView *board, s32 from, s32 to, s32 bits, s32 set) {
     s32 w = board->grids[board->gridIndex]->w;
     s32 col0 = from % w;
     s32 col1 = to % w;
@@ -240,12 +240,12 @@ s32 func_00366960(BoardView *board, s32 from, s32 to, s32 bits, s32 set) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366960);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cells_rect_set_flags);
 #endif
 
 #ifdef NON_MATCHING
 /* Raises every cell flagged 0x2000 by `amount`, kept within -99..99, and copies it to the shown grid. Returns 0. */
-s32 func_00366A90(BoardView *board, s32 amount) {
+s32 board_marked_cells_raise(BoardView *board, s32 amount) {
     BoardCell *cell = board->cells;
     BoardGrid *grid = board->grids[board->gridIndex];
     s32 count = grid->w * grid->h;
@@ -277,10 +277,10 @@ s32 func_00366A90(BoardView *board, s32 amount) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366A90);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_marked_cells_raise);
 #endif
 
-/* Swaps the board's kind 9 reference at 0x58 for a new one from the cells flagged 0x4000 (func_003690F0), or only
+/* Swaps the board's kind 9 reference at 0x58 for a new one from the cells flagged 0x4000 (board_flagged_cells_build), or only
  * removes it (and 0xB8) when `arg1` is -1. Returns 0. */
 s32 func_00366B80(BoardView *board, s32 arg1) {
     if (board->ref58 != NULL) {
@@ -294,7 +294,7 @@ s32 func_00366B80(BoardView *board, s32 arg1) {
     if (arg1 == -1) {
         return 0;
     }
-    board->ref58 = func_003690F0(g_board, 0x4000, 0, arg1, 0x40000000, 0.2f);
+    board->ref58 = board_flagged_cells_build(g_board, 0x4000, 0, arg1, 0x40000000, 0.2f);
     scene_attrset_add_node(g_scene, 9, board->ref58);
     return 0;
 }
@@ -319,7 +319,7 @@ void func_00366E50(BoardView *board) {
 
 #ifdef NON_MATCHING
 /* Gives every cell flagged 0x2000 the id `id`, in the board and in the shown grid. Returns 0. */
-s32 func_00366EC0(void *self, s16 id) {
+s32 board_marked_cells_set_id(void *self, s16 id) {
     BoardCell *cell = g_board->cells;
     BoardGrid *grid = g_board->grids[g_board->gridIndex];
     s32 count = grid->w * grid->h;
@@ -337,12 +337,12 @@ s32 func_00366EC0(void *self, s16 id) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366EC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_marked_cells_set_id);
 #endif
 
 #ifdef NON_MATCHING
 /* Bubble sort of a list of cell indices by the cells' heights, lowest first. */
-void func_00366F30(BoardView *board, u16 *list, s32 count) {
+void board_sort_cells_by_height(BoardView *board, u16 *list, s32 count) {
     s32 pass, i, last;
 
     last = count - 1;
@@ -364,11 +364,11 @@ void func_00366F30(BoardView *board, u16 *list, s32 count) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366F30);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_sort_cells_by_height);
 #endif
 
 /* Fills four vertex colours with 0 (no colour). */
-void func_00366FC0(UnkBoardColor *c) {
+void board_quad_color_none(UnkBoardColor *c) {
     c[0].r = 0;
     c[0].g = 0;
     c[0].b = 0;
@@ -388,7 +388,7 @@ void func_00366FC0(UnkBoardColor *c) {
 }
 
 /* Fills four vertex colours with green (0, 0xF0, 0x40, alpha 0x80). */
-void func_00367010(UnkBoardColor *c) {
+void board_quad_color_green(UnkBoardColor *c) {
     c[0].r = 0;
     c[0].g = 0xF0;
     c[0].b = 0x40;
@@ -407,8 +407,8 @@ void func_00367010(UnkBoardColor *c) {
     c[3].a = 0x80;
 }
 
-/* Fills four vertex colours with green (0, 0xF0, 0x40, alpha 0x80), the same as func_00367010. */
-void func_00367060(UnkBoardColor *c) {
+/* Fills four vertex colours with green (0, 0xF0, 0x40, alpha 0x80), the same as board_quad_color_green. */
+void board_quad_color_green2(UnkBoardColor *c) {
     c[0].r = 0;
     c[0].g = 0xF0;
     c[0].b = 0x40;
@@ -428,7 +428,7 @@ void func_00367060(UnkBoardColor *c) {
 }
 
 /* Fills four vertex colours with blue (0, 0x40, 0xF0, alpha 0x40). */
-void func_003670B0(UnkBoardColor *c) {
+void board_quad_color_blue(UnkBoardColor *c) {
     c[0].r = 0;
     c[0].g = 0x40;
     c[0].b = 0xF0;
@@ -448,7 +448,7 @@ void func_003670B0(UnkBoardColor *c) {
 }
 
 /* Fills four vertex colours with dark green (0, 0x60, 0, alpha 0x40). */
-void func_00367100(UnkBoardColor *c) {
+void board_quad_color_dark_green(UnkBoardColor *c) {
     c[0].r = 0;
     c[0].g = 0x60;
     c[0].b = 0;
@@ -468,7 +468,7 @@ void func_00367100(UnkBoardColor *c) {
 }
 
 /* Fills four vertex colours with grey (0x60, 0x60, 0x60, alpha 0x20). */
-void func_00367150(UnkBoardColor *c) {
+void board_quad_color_grey(UnkBoardColor *c) {
     c[0].r = 0x60;
     c[0].g = 0x60;
     c[0].b = 0x60;
@@ -490,7 +490,7 @@ void func_00367150(UnkBoardColor *c) {
 #ifdef NON_MATCHING
 /* Writes the four texture coordinates of one decimal digit of `value` (the tens with `tens` set, else the units)
  * in a 128-pixel-wide digit texture: 13-pixel cells, 0-8 on the first row and 9 on the second, widths from D_00416570. */
-void func_003671A0(f32 *uv, s32 value, s32 tens) {
+void board_digit_uv(f32 *uv, s32 value, s32 tens) {
     f32 digit;
 
     if (value < 0) {
@@ -533,13 +533,13 @@ void func_003671A0(f32 *uv, s32 value, s32 tens) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003671A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_digit_uv);
 #endif
 
 #ifdef NON_MATCHING
 /* Writes the four texture coordinates of hex digit `which` (0 the highest of four) of `value` in the same digit
- * texture as func_003671A0: 0-8 on the first row, 9-F on the second. */
-void func_00367350(f32 *uv, s32 value, s32 which) {
+ * texture as board_digit_uv: 0-8 on the first row, 9-F on the second. */
+void board_hex_digit_uv(f32 *uv, s32 value, s32 which) {
     which &= 0xFF;
     if (which == 0) {
         value = (value >> 12) & 0xF;
@@ -585,38 +585,38 @@ void func_00367350(f32 *uv, s32 value, s32 which) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00367350);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_hex_digit_uv);
 #endif
 
-/* Builds a board highlight from the cells whose flags match (vertex colours from func_00366FC0-func_00367100)
+/* Builds a board highlight from the cells whose flags match (vertex colours from board_quad_color_none-board_quad_color_dark_green)
  * and returns it; board_highlight_rebuild and board_highlight_show hand it to g_scene. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003674E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_highlight_build);
 
-/* Builds a board highlight like func_003674E0, with func_00367150's grey as one more colour; how the two differ is not known yet. */
+/* Builds a board highlight like board_highlight_build, with board_quad_color_grey's grey as one more colour; how the two differ is not known yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00367E90);
 
 /* Builds a board highlight like func_00367E90 (same size and callees); how they differ is not known yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003687C0);
 
-/* Builds a geometry of quads over the cells whose flags have `a`, sorted by height (func_00366F30), with digit
- * texture coordinates from func_003671A0/func_00367350, and returns it (the debug editor's overlays). */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003690F0);
+/* Builds a geometry of quads over the cells whose flags have `a`, sorted by height (board_sort_cells_by_height), with digit
+ * texture coordinates from board_digit_uv/board_hex_digit_uv, and returns it (the debug editor's overlays). */
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_flagged_cells_build);
 
 /* Updates the board's per-cell geometry (group84): each vertex at 1.25 times the cell height, coloured white with
  * alpha 0x80 where func_00366360 holds for the cell or game flag 0x42D is set. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00369D30);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_geometry_update);
 
 /* Builds a geometry over the cells whose tile has TileDef bit 3 (func_0036BF60) and returns it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00369FD0);
 
 /* Returns the tile number of cell (x, y). */
-s32 func_0036A5B0(BoardView *board, s32 x, s32 y) {
+s32 board_cell_tile_at(BoardView *board, s32 x, s32 y) {
     return tileIndex(board->cells[x + y * board->grids[board->gridIndex]->w].id);
 }
 
-/* Returns func_0036BE80 (the tile's solid bit) for cell (x, y). */
-s32 func_0036A610(BoardView *board, s32 x, s32 y) {
-    return func_0036BE80(board, board->cells[x + y * board->grids[board->gridIndex]->w].id);
+/* Returns board_tile_solid (the tile's solid bit) for cell (x, y). */
+s32 board_cell_solid_at(BoardView *board, s32 x, s32 y) {
+    return board_tile_solid(board, board->cells[x + y * board->grids[board->gridIndex]->w].id);
 }
 
 /* Returns func_0036BFB0 (TileDef bit 4) for cell (x, y). */
@@ -630,90 +630,90 @@ s32 func_0036A670(BoardView *board, s32 x, s32 y) {
 }
 
 #ifdef NON_MATCHING
-/* Returns the value of cell `index` for side `side`: the tile's D_0041BE60 entry plus the cell's g_cell_bonus. */
-s32 func_0036A6A0(BoardView *board, s32 index, s32 side) {
+/* Returns the value of cell `index` for side `side`: the tile's g_tile_side_value entry plus the cell's g_cell_bonus. */
+s32 board_cell_side_value(BoardView *board, s32 index, s32 side) {
     s32 id = board->cells[index].id;
     s32 bonus = g_cell_bonus[index][side];
 
-    return bonus + D_0041BE60[tileIndex(id)][side];
+    return bonus + g_tile_side_value[tileIndex(id)][side];
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A6A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value);
 #endif
 
 #ifdef NON_MATCHING
-/* Adds `amount` to cell `index`'s g_cell_bonus for `side`, keeping the cell's value (func_0036A6A0) within 0..100. */
-void func_0036A710(BoardView *board, s32 index, s32 side, s8 amount) {
+/* Adds `amount` to cell `index`'s g_cell_bonus for `side`, keeping the cell's value (board_cell_side_value) within 0..100. */
+void board_cell_side_value_add(BoardView *board, s32 index, s32 side, s8 amount) {
     s8 *bonus = &g_cell_bonus[index][side];
     s32 id = board->cells[index].id;
-    s32 sum = *bonus + D_0041BE60[tileIndex(id)][side] + amount;
+    s32 sum = *bonus + g_tile_side_value[tileIndex(id)][side] + amount;
 
     if (sum > 100) {
-        *bonus = 100 - D_0041BE60[tileIndex(id)][side];
+        *bonus = 100 - g_tile_side_value[tileIndex(id)][side];
     } else if (sum >= 0) {
         *bonus += amount;
     } else {
-        *bonus = -D_0041BE60[tileIndex(id)][side];
+        *bonus = -g_tile_side_value[tileIndex(id)][side];
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A710);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value_add);
 #endif
 
 #ifdef NON_MATCHING
-/* Returns the value of cell (x, y) for `side`, as func_0036A6A0. */
-s32 func_0036A820(BoardView *board, s32 x, s32 y, s32 side) {
+/* Returns the value of cell (x, y) for `side`, as board_cell_side_value. */
+s32 board_cell_side_value_at(BoardView *board, s32 x, s32 y, s32 side) {
     s32 index = x + y * board->grids[board->gridIndex]->w;
 
-    return g_cell_bonus[index][side] + D_0041BE60[tileIndex(board->cells[index].id)][side];
+    return g_cell_bonus[index][side] + g_tile_side_value[tileIndex(board->cells[index].id)][side];
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A820);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value_at);
 #endif
 
 #ifdef NON_MATCHING
-/* Adds `amount` to the g_cell_bonus of cell (x, y) for `side`, as func_0036A710. */
-void func_0036A8B0(BoardView *board, s32 x, s32 y, s32 side, s8 amount) {
+/* Adds `amount` to the g_cell_bonus of cell (x, y) for `side`, as board_cell_side_value_add. */
+void board_cell_side_value_add_at(BoardView *board, s32 x, s32 y, s32 side, s8 amount) {
     s32 index = x + y * board->grids[board->gridIndex]->w;
     s8 *bonus = &g_cell_bonus[index][side];
-    s32 sum = *bonus + D_0041BE60[tileIndex(board->cells[index].id)][side] + amount;
+    s32 sum = *bonus + g_tile_side_value[tileIndex(board->cells[index].id)][side] + amount;
 
     if (sum > 100) {
-        *bonus = 100 - D_0041BE60[tileIndex(board->cells[index].id)][side];
+        *bonus = 100 - g_tile_side_value[tileIndex(board->cells[index].id)][side];
     } else if (sum >= 0) {
         *bonus += amount;
     } else {
-        *bonus = -D_0041BE60[tileIndex(board->cells[index].id)][side];
+        *bonus = -g_tile_side_value[tileIndex(board->cells[index].id)][side];
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A8B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value_add_at);
 #endif
 
-s32 func_0036AA20(BoardView *board, s32 tile, s32 side) {
-    s32 base = D_004206D0[tile][side];
+s32 board_tile_side_bonus(BoardView *board, s32 tile, s32 side) {
+    s32 base = g_tile_side_bonus[tile][side];
     s32 value;
 
     if (base == 0) {
         return 0;
     }
-    value = D_00492458[side] + base;
+    value = g_side_bonus[side] + base;
     if (value < 0) {
         return 0;
     }
     return value;
 }
 
-/* Returns the bonus of the tile number kept at g_battle_state +0x14E for `side`, as func_0036AA20 (0 for none,
+/* Returns the bonus of the tile number kept at g_battle_state +0x14E for `side`, as board_tile_side_bonus (0 for none,
  * kept at 0 or above). */
 s32 func_0036AA70(void *self, s32 side) {
-    s32 base = D_004206D0[g_battle_state.vars.unk14E][side];
+    s32 base = g_tile_side_bonus[g_battle_state.vars.unk14E][side];
     s32 value;
 
     if (base == 0) {
         return 0;
     }
-    value = D_00492458[side] + base;
+    value = g_side_bonus[side] + base;
     if (value < 0) {
         value = 0;
     }
@@ -721,11 +721,11 @@ s32 func_0036AA70(void *self, s32 side) {
 }
 
 /* Applies one step of a board timer (script_op_4243C0_78 calls it while the timer's count is above 1): it changes
- * cell values through func_0036A710/func_0036A8B0 and can set an actor's card (actor_set_card). Details not read yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036AAD0);
+ * cell values through board_cell_side_value_add/board_cell_side_value_add_at and can set an actor's card (actor_set_card). Details not read yet. */
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_timer_step);
 
 /* Returns the solid bit of the tile of cell id `id`. */
-s32 func_0036BE80(void *self, s32 id) {
+s32 board_tile_solid(void *self, s32 id) {
     return g_tile_defs[tileIndex(id)].solid;
 }
 
@@ -750,17 +750,17 @@ s32 func_0036BFB0(void *self, s32 id) {
 }
 
 /* Returns the 4-bit kind of the tile of `id`. */
-s32 func_0036C000(void *self, s32 id) {
+s32 board_tile_kind(void *self, s32 id) {
     return g_tile_defs[tileIndex(id)].kind;
 }
 
 /* Returns the tile kind of g_board's cell `index`. */
-s32 func_0036C050(void *self, s32 index) {
+s32 board_cell_kind(void *self, s32 index) {
     return g_tile_defs[tileIndex(g_board->cells[index].id)].kind;
 }
 
 /* Returns the tile kind of g_board's cell (x, y). */
-s32 func_0036C0B0(void *self, s32 x, s32 y) {
+s32 board_cell_kind_at(void *self, s32 x, s32 y) {
     return g_tile_defs[tileIndex(g_board->cells[x + y * g_board->grids[g_board->gridIndex]->w].id)].kind;
 }
 
@@ -776,11 +776,11 @@ s32 func_0036C180(void *self, s32 id) {
 
 /* Starts the effect script_op_board_cell_effect shows at a board cell (`arg1`), with g_camera; returns its state.
  * Not read in detail yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C1C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_effect_start);
 
 #ifdef NON_MATCHING
 /* Resets all six camera animations: zeroed, every clip slot free (-1), nothing playing. */
-void func_0036C6F0(void) {
+void cam_anims_reset(void) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -792,13 +792,13 @@ void func_0036C6F0(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C6F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anims_reset);
 #endif
 
 #ifdef NON_MATCHING
 /* Puts stage clip `clipIndex` with its animation `set` in clip slot `index` of the current node's animation,
  * releasing the clip that held the slot. Returns 0 when the clip is not loaded or the numbers are out of range, else 1. */
-s32 func_0036C770(s32 index, s32 clipIndex, s32 set, s32 unused) {
+s32 cam_anim_set_clip(s32 index, s32 clipIndex, s32 set, s32 unused) {
     Clip *clip = &g_stage->clips[clipIndex];
     u32 flags;
     s32 ready;
@@ -834,19 +834,19 @@ s32 func_0036C770(s32 index, s32 clipIndex, s32 set, s32 unused) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C770);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_set_clip);
 #endif
 
 /* Multi-step (loadState): starts the stage clips of a list (stage_start_clip_data) and returns -1 while one is
  * loading (entry `arg3` of the list, or entries 0-15 when it is negative); then puts each clip's animations in the
  * free clip slots of the current node's animation from slot `arg0` on and returns how many slots it filled (0 for a
  * slot out of 0..15). Read from the m2c draft only (caller script_op_415300_6). */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C930);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_load_clips);
 
 #ifdef NON_MATCHING
 /* Frees clip slot `index` of the current node's animation, or all 16 when it is negative, and stops the camera
  * state when the slot was playing. Returns 0 for an index above 15, else 1. */
-s32 func_0036CD80(s32 index) {
+s32 cam_anim_clear_clips(s32 index) {
     UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
     s32 i;
     s32 last;
@@ -877,13 +877,13 @@ s32 func_0036CD80(s32 index) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036CD80);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_clear_clips);
 #endif
 
 #ifdef NON_MATCHING
 /* Returns 1 when the current node's animation has reached its end (its start when playing backwards) and is not
  * set to chain on (flag 8), else 0. */
-s32 func_0036CED0(void) {
+s32 cam_anim_is_done(void) {
     UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
 
     if (anim->flags & 8) {
@@ -901,7 +901,7 @@ s32 func_0036CED0(void) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036CED0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_is_done);
 #endif
 
 /* Sets (`mode` < 0), adds (> 0) or clears (0) flags of the current node's camera animation. */
@@ -919,7 +919,7 @@ void cam_anim_set_flags(u32 value, s32 mode) {
 
 #ifdef NON_MATCHING
 /* Sets the end of the current node's playing animation to `seconds` frames (at 60 per second), within its length. */
-void func_0036CFD0(f32 seconds) {
+void cam_anim_set_end(f32 seconds) {
     s64 frames = seconds;
     UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
     s64 end = frames * 1000000000LL / 60;
@@ -937,20 +937,20 @@ void func_0036CFD0(f32 seconds) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036CFD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_set_end);
 #endif
 
 /* Empty. */
 void func_0036D0E0(void) {
 }
 
-/* Applies the camera animation at the node's position to the camera (part of func_0036DA40); not read in detail yet. */
+/* Applies the camera animation at the node's position to the camera (part of camera_state_anim); not read in detail yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D0F0);
 
 #ifdef NON_MATCHING
 /* Advances `node`'s camera animation by the frame time and speed, looping (flag 1) or stopping at the end or the
  * start; with flag 8 it goes on to the next filled slot. */
-void func_0036D560(UnkCamNode *node) {
+void cam_anim_step(UnkCamNode *node) {
     UnkCamAnim *anim;
     s64 limit;
     u32 flags;
@@ -985,7 +985,7 @@ void func_0036D560(UnkCamNode *node) {
     flags = anim->flags;
     if ((flags & 8) && !(flags & 1) && anim->pos == limit) {
         if (anim->index < 15 && (s32)(anim->clips[anim->index + 1] & 0xFFFFFFFFLL) != -1) {
-            func_0036D8E0(anim->index + 1);
+            cam_anim_start(anim->index + 1);
             anim->flags |= 8;
         } else {
             anim->flags &= 8;
@@ -993,13 +993,13 @@ void func_0036D560(UnkCamNode *node) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D560);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_step);
 #endif
 
 #ifdef NON_MATCHING
 /* Plays clip slot `index` of the current node's animation with `speed` and `flags` and makes it the camera's
- * handler (func_0036DA40). Returns 0 when the slot is free, else 1. */
-s32 func_0036D760(s32 index, s64 speed, u32 flags) {
+ * handler (camera_state_anim). Returns 0 when the slot is free, else 1. */
+s32 cam_anim_play(s32 index, s64 speed, u32 flags) {
     UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
     u64 packed = anim->clips[index];
     s32 clip = (s32)(packed & 0xFFFFFFFFLL);
@@ -1024,16 +1024,16 @@ s32 func_0036D760(s32 index, s64 speed, u32 flags) {
     anim->speed = speed;
     memset(anim->unkB0, 0, sizeof(anim->unkB0));
     memset(anim->unkC0, 0, sizeof(anim->unkC0));
-    g_camera->handler = func_0036DA40;
+    g_camera->handler = camera_state_anim;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D760);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_play);
 #endif
 
 #ifdef NON_MATCHING
-/* Plays clip slot `index` of the current node's animation at normal speed (1000) with no flags, as func_0036D760. */
-s32 func_0036D8E0(s32 index) {
+/* Plays clip slot `index` of the current node's animation at normal speed (1000) with no flags, as cam_anim_play. */
+s32 cam_anim_start(s32 index) {
     UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
     u64 packed = anim->clips[index];
     s32 clip = (s32)(packed & 0xFFFFFFFFLL);
@@ -1054,13 +1054,13 @@ s32 func_0036D8E0(s32 index) {
     anim->speed = 1000;
     memset(anim->unkB0, 0, sizeof(anim->unkB0));
     memset(anim->unkC0, 0, sizeof(anim->unkC0));
-    g_camera->handler = func_0036DA40;
+    g_camera->handler = camera_state_anim;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D8E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_start);
 #endif
 
-/* The camera state handler that plays a node's animation: steps it (func_0036D560) and applies it (func_0036D0F0). */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036DA40);
+/* The camera state handler that plays a node's animation: steps it (cam_anim_step) and applies it (func_0036D0F0). */
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", camera_state_anim);
 

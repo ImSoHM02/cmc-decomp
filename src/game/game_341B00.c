@@ -63,8 +63,8 @@ void msg_buf_put_u16(MsgBuf *buf, u16 value);
 /* The text window of an object of the manager. */
 MsgWindow *battle_mgr_get_panel(UnkBattleMgr *mgr, UnkBattleObj *obj);
 
-extern const u8 D_0041BE60[][8];
-extern const u8 D_004206D0[][8];
+extern const u8 g_tile_side_value[][8];
+extern const u8 g_tile_side_bonus[][8];
 extern const u8 g_element_glyph[];
 extern const u8 D_00424260[];
 extern const u8 D_004242A0[];
@@ -81,7 +81,7 @@ s32 flag_test(u16 flag);
 s32 flag_get_number(u16 start, u16 count);
 s32 actor_resolve_code(s32 arg0, s32 arg1);
 UnkCardData *func_0038C420(u8 card);
-s32 func_0036A5B0(void *board, s32 x, s32 y);
+s32 board_cell_tile_at(void *board, s32 x, s32 y);
 
 IntNode *__dt__7IntNodeFv(IntNode *node, s32 flags);
 void intnode_delete_tail(IntNode *node);
@@ -446,24 +446,24 @@ void msg_field_attacker_gauge(MsgBuf *pkt) {
 }
 
 /* Field: the eight element glyphs, each with its 3-digit value from row vars.unk14E of
- * D_004206D0. */
+ * g_tile_side_bonus. */
 void msg_field_element_table(MsgBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
         pkt->data[pkt->writePos++] = g_element_glyph[i];
-        msg_buf_put_digits(pkt, D_004206D0[g_battle_state.vars.unk14E][i], 3);
+        msg_buf_put_digits(pkt, g_tile_side_bonus[g_battle_state.vars.unk14E][i], 3);
     }
 }
 
-/* Field: the eight element glyphs, each with its 3-digit value from the D_0041BE60 row that
- * func_0036A5B0 gives for the cell at (D_004FE920, D_004FE922). */
+/* Field: the eight element glyphs, each with its 3-digit value from the g_tile_side_value row that
+ * board_cell_tile_at gives for the cell at (D_004FE920, D_004FE922). */
 void msg_field_cell_elements(MsgBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
         pkt->data[pkt->writePos++] = g_element_glyph[i];
-        msg_buf_put_digits(pkt, D_0041BE60[func_0036A5B0(g_board, D_004FE920, D_004FE922)][i], 3);
+        msg_buf_put_digits(pkt, g_tile_side_value[board_cell_tile_at(g_board, D_004FE920, D_004FE922)][i], 3);
     }
 }
 

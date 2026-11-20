@@ -520,9 +520,9 @@ extern "C" {
 extern u16 D_004FE920;
 extern u16 D_004FE922;
 extern u16 D_00486652;
-extern u8 D_0041BE60[][8];
+extern u8 g_tile_side_value[][8];
 void func_00306210(UnkBattleObj *obj);
-s32 func_0036A5B0(void *board, u16 x, u16 y);
+s32 board_cell_tile_at(void *board, u16 x, u16 y);
 void func_00306350(UnkBattleObj *obj);
 void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
 void func_00345060(MsgBuf *a, MsgBuf *b, s32 arg2);
@@ -530,7 +530,7 @@ void func_00345060(MsgBuf *a, MsgBuf *b, s32 arg2);
 
 extern "C" {
 extern s32 D_0049BAF8;
-extern u8 D_004206D0[][8];
+extern u8 g_tile_side_bonus[][8];
 void func_00344CB0(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
 #ifdef NON_MATCHING
@@ -594,14 +594,14 @@ extern "C" s32 script_op_415F10_13(void) {
             changed = true;
         }
         if (D_00486652 & 0x10) {
-            D_004206D0[g_battle_state.vars.unk14E][side->base]++;
-            if (D_004206D0[g_battle_state.vars.unk14E][side->base] > 100) {
-                D_004206D0[g_battle_state.vars.unk14E][side->base] = 100;
+            g_tile_side_bonus[g_battle_state.vars.unk14E][side->base]++;
+            if (g_tile_side_bonus[g_battle_state.vars.unk14E][side->base] > 100) {
+                g_tile_side_bonus[g_battle_state.vars.unk14E][side->base] = 100;
             }
             changed = true;
         } else if (D_00486652 & 0x40) {
-            if (D_004206D0[g_battle_state.vars.unk14E][side->base] > 0) {
-                D_004206D0[g_battle_state.vars.unk14E][side->base]--;
+            if (g_tile_side_bonus[g_battle_state.vars.unk14E][side->base] > 0) {
+                g_tile_side_bonus[g_battle_state.vars.unk14E][side->base]--;
             }
             changed = true;
         }
@@ -645,7 +645,7 @@ extern "C" s32 script_op_415F10_14(void) {
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
     u16 x = D_004FE920;
     u16 y = D_004FE922;
-    s32 row = func_0036A5B0(g_board, x, y);
+    s32 row = board_cell_tile_at(g_board, x, y);
     bool changed = false;
     MsgBuf *text;
 
@@ -684,14 +684,14 @@ extern "C" s32 script_op_415F10_14(void) {
             changed = true;
         }
         if (D_00486652 & 0x10) {
-            D_0041BE60[row][side->base]++;
-            if (D_0041BE60[row][side->base] > 100) {
-                D_0041BE60[row][side->base] = 100;
+            g_tile_side_value[row][side->base]++;
+            if (g_tile_side_value[row][side->base] > 100) {
+                g_tile_side_value[row][side->base] = 100;
             }
             changed = true;
         } else if (D_00486652 & 0x40) {
-            if (D_0041BE60[row][side->base] > 0) {
-                D_0041BE60[row][side->base]--;
+            if (g_tile_side_value[row][side->base] > 0) {
+                g_tile_side_value[row][side->base]--;
             }
             changed = true;
         }
@@ -801,7 +801,7 @@ extern u8 D_00490180[];
 extern u8 D_00490728[];
 extern u8 D_00490CE8[];
 extern u8 g_cell_bonus[];
-extern u8 D_00492458[];
+extern u8 g_side_bonus[];
 
 }
 extern "C" s32 func_002F1610(void);
@@ -948,7 +948,7 @@ extern "C" s32 script_op_battle_init(void) {
         memset(D_00490728, 0, 0x5C0);
         memset(D_00490CE8, 0, 0xAF0);
         memset(g_cell_bonus, 0, 0xC80);
-        memset(D_00492458, 0, 8);
+        memset(g_side_bonus, 0, 8);
         memset(&g_script_saved, 0, 0x1E0);
         g_battle_state.vars.unk186 = 0;
         g_battle_state.vars.unk187 = 0x80;
@@ -1048,7 +1048,7 @@ extern "C" s32 script_op_battle_init(void) {
         memset(D_00490728, 0, 0x5C0);
         memset(D_00490CE8, 0, 0xAF0);
         memset(g_cell_bonus, 0, 0xC80);
-        memset(D_00492458, 0, 8);
+        memset(g_side_bonus, 0, 8);
         memset(&g_script_saved, 0, 0x1E0);
         g_battle_state.vars.unk158 = 0;
     }

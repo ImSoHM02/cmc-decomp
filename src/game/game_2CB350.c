@@ -55,7 +55,7 @@ extern "C" s8 board_cell_height_at(Board *board, UnkWorldPos pos);
 /* The board at g_board (view; game_35A5E0 has the full one). */
 typedef struct Board {
     /* World height of the cell under pos: every caller of board_cell_height_at scales its step count
-     * by 1.25 (script_op_camera_target_actor_cell, func_00328AE0, func_00365C60, script_op_4594B0_68, actor_cell_marker_update,
+     * by 1.25 (script_op_camera_target_actor_cell, func_00328AE0, board_actors_update_shadows, script_op_4594B0_68, actor_cell_marker_update,
      * board_marker_step). */
     f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
 
@@ -134,7 +134,7 @@ void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 on);
 void func_003654B0(s32 arg0);
 void func_003654C0(s32 arg0);
-void func_0036C770(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void cam_anim_set_clip(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_00379360(FogSet *view, igVec4f *range, s32 arg2, s32 arg3);
 void func_00379400(FogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 
@@ -191,7 +191,7 @@ s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *
 void func_0014F610(void *p);
 s32 func_00366360(BoardCell *cell);
 s32 func_003663B0(BoardCell *cell);
-void func_0036C1C0(f32 *pos, u8 arg);
+void board_cell_effect_start(f32 *pos, u8 arg);
 void actor_set_flags(UnkActor *actor, s32 value, s8 arg);
 void actor_set_alpha(UnkActor *actor, u8 arg1, s32 arg2, s32 arg3);
 
@@ -689,7 +689,7 @@ s32 script_op_board_cell_effect(void) {
         pos[0] = x;
         pos[1] = y;
         pos[2] = z;
-        func_0036C1C0(pos, arg);
+        board_cell_effect_start(pos, arg);
         g_script_data.step += 1;
         break;
     case 1:
@@ -972,11 +972,11 @@ s32 script_op_board_set_grid(void) {
     return 1;
 }
 
-/* Passes op[1], the clip of the board's stage entry (unkD8) and op[0] to func_0036C770. */
+/* Passes op[1], the clip of the board's stage entry (unkD8) and op[0] to cam_anim_set_clip. */
 s32 script_op_415540_41(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
-    func_0036C770(op[1], g_stage->entries[g_board->entrySlot]->clip, op[0], 0);
+    cam_anim_set_clip(op[1], g_stage->entries[g_board->entrySlot]->clip, op[0], 0);
     g_script_data.pos += 2;
     return 1;
 }

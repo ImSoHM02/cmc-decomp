@@ -68,7 +68,7 @@ void __dl__FPv(void *p);
 BattleAI *battle_ai_init(BattleAI *ai);
 BattleAI *battle_ai_delete(BattleAI *ai, s32 flags);
 extern const u8 D_00423AF0[];
-extern const u8 D_0041BE60[][8];
+extern const u8 g_tile_side_value[][8];
 extern const u16 g_tile_set_first[];
 /* g_board_actors[16], the first actor of the second side. */
 extern UnkActor D_00500E30;
@@ -139,7 +139,7 @@ s32 ai_crit31_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 ai_crit32_value(BattleAI *ai, UnkActor *actor);
 s32 ai_crit32_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 ai_crit33_value(BattleAI *ai, UnkActor *actor);
-extern const u8 D_004206D0[][8];
+extern const u8 g_tile_side_bonus[][8];
 /* g_board_actors[16].unk136. */
 extern u8 D_00500F66;
 s16 ai_dist_own_master(BattleAI *ai, UnkActor *actor);
@@ -246,11 +246,11 @@ static inline u16 Bonus_best(const u8 *bonus) {
     return index;
 }
 
-/* The eight element bonuses of a board cell's terrain (D_0041BE60, the terrain index from the
+/* The eight element bonuses of a board cell's terrain (g_tile_side_value, the terrain index from the
  * cell id through g_tile_set_first). */
 static inline const u8 *Terrain_bonuses(Board *board, s8 x, s8 z) {
     BoardCell *cell = &board->cells[x + z * board->grids[board->gridIndex]->w];
-    return D_0041BE60[(u8)((cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF])];
+    return g_tile_side_value[(u8)((cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF])];
 }
 
 /* The level nibble of an actor's record in g_battle_state (the same block opens many handlers). */
@@ -318,7 +318,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_select_actors);
 
 /* Adds a move (flags 3: live, moves) to `out` for each cell the actor can walk to this turn: the
  * steps of its move pattern g_range_patterns[byte 0x152] (dx, dz, flags, the step it continues or 0xFF;
- * g_range_pattern_counts the counts; dz turned for side 1) through cells func_0036BE80 accepts and without an
+ * g_range_pattern_counts the counts; dz turned for side 1) through cells board_tile_solid accepts and without an
  * actor of the other side (func_0036BEC0, and func_0036BF10 for steps with flag 0x80, also let a
  * step pass); a step with flag 0x40 is a stop when its cell is empty. Returns the number added. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_add_walk_moves);
@@ -360,7 +360,7 @@ u16 ai_terrain_element(BattleAI *ai) {
     board = g_board;
     cell = board->cells;
     for (i = 0; i < board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h; i++, cell++) {
-        bonus = D_0041BE60[(cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF]];
+        bonus = g_tile_side_value[(cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF]];
         sums[0] += bonus[0];
         sums[1] += bonus[1];
         sums[2] += bonus[2];
@@ -1616,7 +1616,7 @@ void ai_reset(BattleAI *ai) {
     }
     ai->masterElement = D_00500F66;
     ai->terrainElement = ai_terrain_element(ai);
-    ai->fieldElement = Bonus_best(D_004206D0[g_battle_state.vars.unk14E]);
+    ai->fieldElement = Bonus_best(g_tile_side_bonus[g_battle_state.vars.unk14E]);
     count = 0;
     for (i = 16; i < 32; i++) {
         if ((g_board_actors[i].flags & 1) && !g_board_actors[i].info->bits10.bit4 &&

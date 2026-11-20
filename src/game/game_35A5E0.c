@@ -281,11 +281,11 @@ void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4);
 void board_cells_set_flags(Board *board, u16 mask);
 void board_cells_keep_flags(Board *board, u16 mask);
 UnkObjRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4);
-UnkObjRef func_003674E0(Board *board, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5);
+UnkObjRef board_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5);
 void scene_attrset_add_node(void *arg0, s32 kind, igObject *object);
 void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 show);
-UnkObjRef func_00369D30(Board *board, s32 arg1, s32 arg2, f32 arg3);
+UnkObjRef board_cell_geometry_update(Board *board, s32 arg1, s32 arg2, f32 arg3);
 void board_save_colors(Board *board);
 void board_restore_colors(Board *board);
 void board_grid_set_light(BoardGrid *size, s32 slot);
@@ -305,7 +305,7 @@ s32 func_003A4EF0(UnkObj3A4780 **table);
 void func_00362380(UnkActor *actor);
 void func_00363BD0(UnkActor *actor, s32 arg1);
 extern UnkCardDef D_0041AB90[];
-s32 func_0036BE80(Board *board, u16 id);
+s32 board_tile_solid(Board *board, u16 id);
 BoardGrid *func_003613E0(void *mem, void *data, s32 arg2, s32 arg3);
 BoardGrid *func_00360E80(void *mem, u8 *data);
 void board_grid_resize(BoardGrid *size, s32 w, s32 h);
@@ -984,7 +984,7 @@ void board_cells_keep_flags(Board *board, u16 mask) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_cells_keep_flags);
 #endif
 
-/* Recreates the board's highlight objects (g_board's func_003674E0): the one at 0x60 when
+/* Recreates the board's highlight objects (g_board's board_highlight_build): the one at 0x60 when
  * `flags` has bit 14 or 15, then the one at 0x58, each released and re-added through
  * g_scene. */
 #ifdef NON_MATCHING
@@ -994,14 +994,14 @@ UnkObjRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4) {
             scene_attrset_remove_node(g_scene, 8, board->ref60);
             board->ref60 = NULL;
         }
-        board->ref60 = func_003674E0(g_board, 0x1000, 0, -1, arg4, 0.1f);
+        board->ref60 = board_highlight_build(g_board, 0x1000, 0, -1, arg4, 0.1f);
         scene_attrset_add_node(g_scene, 8, board->ref60);
     }
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
-    board->ref58 = func_003674E0(g_board, flags, 0, arg3, arg4, 0.1f);
+    board->ref58 = board_highlight_build(g_board, flags, 0, arg3, arg4, 0.1f);
     scene_attrset_add_node(g_scene, 9, board->ref58);
     return UnkObjRef();
 }
@@ -1024,7 +1024,7 @@ void board_highlight_clear(Board *board) {
         scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
         if (g_settings.bit4 & g_settings.bit5) {
-            board->ref58 = func_003674E0(g_board, 0x20, 0, -1, 0x20000000, 0.1f);
+            board->ref58 = board_highlight_build(g_board, 0x20, 0, -1, 0x20000000, 0.1f);
             scene_attrset_add_node(g_scene, 9, board->ref58);
         }
     }
@@ -1076,8 +1076,8 @@ void board_highlight_show(Board *board, s32 show) {
         if (flags & 0x100) {
             mode |= 0x80;
         }
-        board->ref58 = func_003674E0(g_board, mode, 0, -1, 0x20000000, 0.1f);
-        board->ref64 = func_00369D30(g_board, 0, 0x40000000, 0.2f);
+        board->ref58 = board_highlight_build(g_board, mode, 0, -1, 0x20000000, 0.1f);
+        board->ref64 = board_cell_geometry_update(g_board, 0, 0x40000000, 0.2f);
         scene_attrset_add_node(g_scene, 1, board->ref64);
         scene_attrset_add_node(g_scene, kind, board->ref58);
         return;
@@ -1087,10 +1087,10 @@ void board_highlight_show(Board *board, s32 show) {
         board->ref58 = NULL;
         flags = g_board->flags;
         if (flags & 0x40) {
-            board->ref58 = func_003674E0(g_board, 0x600, 0, -1, 0x20000000, 0.1f);
+            board->ref58 = board_highlight_build(g_board, 0x600, 0, -1, 0x20000000, 0.1f);
             scene_attrset_add_node(g_scene, kind, board->ref58);
         } else if (flags & 0x80) {
-            board->ref58 = func_003674E0(g_board, 0xC0, 0, -1, 0x20000000, 0.1f);
+            board->ref58 = board_highlight_build(g_board, 0xC0, 0, -1, 0x20000000, 0.1f);
             scene_attrset_add_node(g_scene, kind, board->ref58);
         }
     }
@@ -1268,7 +1268,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00362BF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_003631A0);
 
-/* Sets cell flag 0x40 on every cell of the current grid whose id func_0036BE80 counts. */
+/* Sets cell flag 0x40 on every cell of the current grid whose id board_tile_solid counts. */
 #ifdef NON_MATCHING
 void func_00363B20(UnkActor *actor, s32 arg1) {
     BoardCell *cell = g_board->cells;
@@ -1276,7 +1276,7 @@ void func_00363B20(UnkActor *actor, s32 arg1) {
 
     for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
          i++) {
-        if (func_0036BE80(g_board, cell->id) > 0) {
+        if (board_tile_solid(g_board, cell->id) > 0) {
             cell->flags |= 0x40;
         }
         cell++;

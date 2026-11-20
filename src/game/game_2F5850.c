@@ -73,41 +73,41 @@ void func_002FFAC0(void);
 void func_00303B00(u32 sound, f32 *pos, u8 a, u8 b, f32 near, f32 far);
 void func_00303C40(u32 sound);
 void func_00303D40(u32 sound, f32 *pos, s32 a, f32 volume);
-s32 script_op_416000_0(void); s32 script_op_416000_1(void); s32 script_op_416000_2(void); s32 script_op_416000_3(void);
-s32 script_op_var_arith(void); s32 script_op_416000_5(void); s32 script_op_var_compare(void); s32 script_op_416000_7(void);
-s32 script_op_var_random(void); s32 script_op_416000_9(void); s32 script_op_416000_10(void); s32 script_op_416000_11(void);
-s32 script_op_416000_12(void); s32 func_002F6620(void); s32 script_op_thread(void); s32 script_op_416040_0(void);
-s32 script_op_416040_1(void); s32 script_op_416040_2(void); s32 script_op_416040_3(void); s32 script_op_416040_4(void);
-s32 script_op_416040_5(void); s32 script_op_416040_6(void); s32 script_op_416040_7(void); s32 script_op_416040_8(void);
-s32 script_op_416040_9(void); s32 script_op_416040_10(void); s32 script_op_416040_11(void); s32 func_002F6D40(void);
-s32 script_op_audio(void); s32 script_op_416070_0(void); s32 script_op_416070_1(void); s32 script_op_416070_2(void);
-s32 script_op_416070_3(void); s32 script_op_416070_4(void); s32 script_op_416070_5(void); s32 script_op_416070_6(void);
-s32 script_op_416070_7(void); s32 script_op_416070_8(void); s32 script_op_416070_9(void); s32 script_op_416070_10(void);
+s32 script_op_vars_reset(void); s32 script_op_vars_next(void); s32 script_op_vars_prev(void); s32 script_op_var_set(void);
+s32 script_op_var_arith(void); s32 script_op_var_add_range(void); s32 script_op_var_compare(void); s32 script_op_jump_on_var(void);
+s32 script_op_var_random(void); s32 script_op_var_count_bits(void); s32 script_op_jump_on_var_mask(void); s32 script_op_var_scroll_to(void);
+s32 script_op_var_read_mem(void); s32 script_op_mem_print_pools(void); s32 script_op_thread(void); s32 script_op_thread_start(void);
+s32 script_op_thread_end(void); s32 script_op_thread_set_value(void); s32 script_op_thread_wait_value(void); s32 script_op_thread_set_owner(void);
+s32 script_op_thread_wait_owner(void); s32 script_op_thread_end_owner(void); s32 script_op_thread_start_5D(void); s32 script_op_thread_start_5E(void);
+s32 script_op_jump_on_thread_same(void); s32 script_op_416040_10(void); s32 script_op_jump_on_thread(void); s32 func_002F6D40(void);
+s32 script_op_audio(void); s32 script_op_song_start(void); s32 script_op_song_set_tempo(void); s32 script_op_416070_2(void);
+s32 script_op_416070_3(void); s32 script_op_sound_play(void); s32 script_op_416070_5(void); s32 script_op_sound_stop(void);
+s32 script_op_416070_7(void); s32 script_op_416070_8(void); s32 script_op_416070_9(void); s32 script_op_voice_play(void);
 s32 script_op_416070_11(void); s32 script_op_416070_12(void); s32 script_op_416070_13(void); s32 script_op_416070_14(void);
-s32 script_op_416070_15(void); s32 script_op_416070_16(void); s32 script_op_416070_17(void); s32 script_op_416070_18(void);
-s32 script_op_416070_19(void); s32 script_op_416070_20(void); s32 script_op_416070_21(void); s32 script_op_416070_22(void);
+s32 script_op_416070_15(void); s32 script_op_416070_16(void); s32 script_op_416070_17(void); s32 script_op_sound_play_at(void);
+s32 script_op_416070_19(void); s32 script_op_416070_20(void); s32 script_op_channel_play(void); s32 script_op_channel_stop(void);
 s32 script_op_416070_23(void); s32 script_op_416070_24(void); s32 script_op_416070_25(void); s32 script_op_416070_26(void);
 s32 script_op_416070_27(void); s32 script_op_416070_28(void); s32 script_op_416070_29(void); s32 script_op_416070_30(void);
-s32 script_op_416070_31(void); s32 func_002F8440(void); s32 script_op_4160F0_0(void); s32 func_002F8620(void);
+s32 script_op_416070_31(void); s32 func_002F8440(void); s32 script_op_4160F0_0(void); s32 script_op_battle_obj(void);
 
 }
 
 /* Resets the variable blocks in mode op[0] (script_vars_reset). */
-s32 script_op_416000_0(void) {
+s32 script_op_vars_reset(void) {
     script_vars_reset(g_script_data.args[1]);
     g_script_data.pos = 3;
     return 1;
 }
 
 /* Moves to the next variable block (script_vars_switch(1), wrapping, word 8 carried along). */
-s32 script_op_416000_1(void) {
+s32 script_op_vars_next(void) {
     script_vars_switch(1);
     g_script_data.pos = 2;
     return 1;
 }
 
 /* Moves to the previous variable block (script_vars_switch(-1)). */
-s32 script_op_416000_2(void) {
+s32 script_op_vars_prev(void) {
     script_vars_switch(-1);
     g_script_data.pos = 2;
     return 1;
@@ -115,7 +115,7 @@ s32 script_op_416000_2(void) {
 
 /* Sets variable DA2 to a 16-bit operand, read as game flags (DA3 bits 3-7 the count) or as a
  * variable number (DA3 bit 2) when asked. */
-s32 script_op_416000_3(void) {
+s32 script_op_var_set(void) {
     s32 *var = &g_script_vars[g_script_data.args[1]];
     s32 count = (u8)((g_script_data.args[2] & 0xF8) >> 3);
     s32 indirect = (u8)((g_script_data.args[2] & 4) >> 2);
@@ -189,7 +189,7 @@ s32 script_op_var_arith(void) {
 
 /* Adds a signed operand to variable DA2, then clamps (DA9 bit 0) or wraps (bit 1) it to a range;
  * DA9 bits 5-7 read the operands from variables. */
-s32 script_op_416000_5(void) {
+s32 script_op_var_add_range(void) {
     s32 *var = &g_script_vars[g_script_data.args[1]];
     s32 add = (s16)(g_script_data.args[2] | (g_script_data.args[3] << 8));
     s32 lo = (s16)(g_script_data.args[4] | (g_script_data.args[5] << 8));
@@ -310,7 +310,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_var_compare);
 #endif
 
 /* A jump table on variable DA2 over the range DA3-DA4 to DA5-DA6 (2-byte entries). */
-s32 script_op_416000_7(void) {
+s32 script_op_jump_on_var(void) {
     u32 cur = g_script_vars[g_script_data.args[1]];
     u16 hi = (g_script_data.args[5] << 8) | g_script_data.args[4];
     u32 lo = (u16)((g_script_data.args[3] << 8) | g_script_data.args[2]);
@@ -339,7 +339,7 @@ s32 script_op_var_random(void) {
 }
 
 /* Sets variable DA2 to the number of bits set in an operand. */
-s32 script_op_416000_9(void) {
+s32 script_op_var_count_bits(void) {
     s32 n = 0;
     s32 *var = &g_script_vars[g_script_data.args[1]];
     s32 count = (u8)((g_script_data.args[2] & 0xF8) >> 3);
@@ -364,7 +364,7 @@ s32 script_op_416000_9(void) {
 #ifdef NON_MATCHING
 /* A jump table on variable DA2 over a range, counting only the entries whose bit is set in a
  * 32-bit mask (DAB bit 0) or all of them. */
-s32 script_op_416000_10(void) {
+s32 script_op_jump_on_var_mask(void) {
     u32 cur = g_script_vars[g_script_data.args[1]];
     u32 bits = (g_script_data.args[9] << 24) | (g_script_data.args[8] << 16) | (g_script_data.args[6] | (g_script_data.args[7] << 8));
     u16 hi = g_script_data.args[4] | (g_script_data.args[5] << 8);
@@ -392,12 +392,12 @@ s32 script_op_416000_10(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416000_10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_jump_on_var_mask);
 #endif
 
 #ifdef NON_MATCHING
 /* Moves the window [variable DA2, + DA9) so that it holds a value, within a range. */
-s32 script_op_416000_11(void) {
+s32 script_op_var_scroll_to(void) {
     s32 *var = &g_script_vars[g_script_data.args[1]];
     s32 value = (s16)(g_script_data.args[2] | (g_script_data.args[3] << 8));
     s32 lo = (s16)(g_script_data.args[4] | (g_script_data.args[5] << 8));
@@ -435,12 +435,12 @@ s32 script_op_416000_11(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416000_11);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_var_scroll_to);
 #endif
 
 /* Reads a byte, halfword or word (DA5: size, bit 4 signed) at index DA4 of the address in
  * variable DA3 into variable DA2. */
-s32 script_op_416000_12(void) {
+s32 script_op_var_read_mem(void) {
     s32 *var = &g_script_vars[g_script_data.args[1]];
     u32 base = g_script_vars[g_script_data.args[2]];
     u32 index = g_script_data.args[3];
@@ -476,8 +476,8 @@ s32 script_op_416000_12(void) {
     return 1;
 }
 
-/* Main-table opcode 0x1F (D_004158F0): prints the memory pools (mem_print_pools), a debug aid. */
-s32 func_002F6620(void) {
+/* Main-table opcode 0x1F (g_script_ops): prints the memory pools (mem_print_pools), a debug aid. */
+s32 script_op_mem_print_pools(void) {
     mem_print_pools();
     return 1;
 }
@@ -486,9 +486,9 @@ s32 func_002F6620(void) {
  * D_00416040, which is in the data the image keeps as assembly. */
 s32 script_op_thread(void) {
     s32 (*handlers[12])(void) = {
-        script_op_416040_0, script_op_416040_1, script_op_416040_2, script_op_416040_3,
-        script_op_416040_4, script_op_416040_5, script_op_416040_6, script_op_416040_7,
-        script_op_416040_8, script_op_416040_9, script_op_416040_10, script_op_416040_11,
+        script_op_thread_start, script_op_thread_end, script_op_thread_set_value, script_op_thread_wait_value,
+        script_op_thread_set_owner, script_op_thread_wait_owner, script_op_thread_end_owner, script_op_thread_start_5D,
+        script_op_thread_start_5E, script_op_jump_on_thread_same, script_op_416040_10, script_op_jump_on_thread,
     };
 
     return handlers[g_script_data.args[0]]();
@@ -496,7 +496,7 @@ s32 script_op_thread(void) {
 
 /* Starts script thread op[0] (0xFF: the first free one from 0x80) running the code at the signed
  * offset op[1..2] from op + 1. */
-s32 script_op_416040_0(void) {
+s32 script_op_thread_start(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 id = op[0];
     u8 *text = op + (s16)((op[2] << 8) | op[1]) + 1;
@@ -511,14 +511,14 @@ s32 script_op_416040_0(void) {
 
 /* Ends thread op[0] (0xFE: the last created, 0xFF: this one) and returns 0x81, so the
  * interpreter moves on and stops for this frame. */
-s32 script_op_416040_1(void) {
+s32 script_op_thread_end(void) {
     script_thread_end(g_script_threads, g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 0x81;
 }
 
 /* Sets the value word of thread op[0] to op[1] (script_thread_set_value). */
-s32 script_op_416040_2(void) {
+s32 script_op_thread_set_value(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 b = op[1];
     u8 a = op[0];
@@ -529,7 +529,7 @@ s32 script_op_416040_2(void) {
 }
 
 /* Waits (0x80) until the value word of thread op[0] reaches op[1] or the thread is gone. */
-s32 script_op_416040_3(void) {
+s32 script_op_thread_wait_value(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 b = op[1];
     u8 a = op[0];
@@ -542,7 +542,7 @@ s32 script_op_416040_3(void) {
 }
 
 /* Makes the actor that code op[1] names (actor_resolve_code) the owner of thread op[0]. */
-s32 script_op_416040_4(void) {
+s32 script_op_thread_set_owner(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     script_thread_set_owner(g_script_threads, op[0], actor_resolve_code(op[1], 0));
@@ -551,7 +551,7 @@ s32 script_op_416040_4(void) {
 }
 
 /* Waits (0x80) while another live thread has the same owner as thread op[0]. */
-s32 script_op_416040_5(void) {
+s32 script_op_thread_wait_owner(void) {
     if (script_thread_find_owner(g_script_threads, script_thread_get_owner(g_script_threads, g_script_data.code[g_script_data.pos])) >= 0) {
         return 0x80;
     }
@@ -560,8 +560,8 @@ s32 script_op_416040_5(void) {
 }
 
 /* Ends the first live thread (other than this one) owned by the actor that code op[0] names,
- * then returns 0x81 like script_op_416040_1. */
-s32 script_op_416040_6(void) {
+ * then returns 0x81 like script_op_thread_end. */
+s32 script_op_thread_end_owner(void) {
     s32 thread = script_thread_find_owner(g_script_threads, actor_resolve_code(g_script_data.code[g_script_data.pos], 0));
 
     if (thread >= 0) {
@@ -573,7 +573,7 @@ s32 script_op_416040_6(void) {
 
 /* Starts thread 0x5D on the code at op[1..2], owned by 0x1F, unless it already exists or bit 0 of
  * D_00503068 is set. The actor code op[0] is resolved and the result dropped. */
-s32 script_op_416040_7(void) {
+s32 script_op_thread_start_5D(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 *text;
 
@@ -587,8 +587,8 @@ s32 script_op_416040_7(void) {
     return 1;
 }
 
-/* As script_op_416040_7 for thread 0x5E, without the D_00503068 test. */
-s32 script_op_416040_8(void) {
+/* As script_op_thread_start_5D for thread 0x5E, without the D_00503068 test. */
+s32 script_op_thread_start_5E(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 *text;
 
@@ -605,7 +605,7 @@ s32 script_op_416040_8(void) {
 /* Jumps to op[1..2] (absolute, then plus 3) when another thread runs the same code as thread
  * op[0] and script_thread_find_owner on thread op[0]'s owner is not 0 (so -1, none, also
  * jumps; the purpose of that test is open). */
-s32 script_op_416040_9(void) {
+s32 script_op_jump_on_thread_same(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     if (script_thread_find_same(g_script_threads, *op) >= 0) {
@@ -639,7 +639,7 @@ s32 script_op_416040_10(void) {
 
 /* Moves the code pointer to the signed offset op[2..3] from op + 2 (offset 0 there) when slot
  * op[1] holds a thread (op[0] != 0) or is empty (op[0] == 0). */
-s32 script_op_416040_11(void) {
+s32 script_op_jump_on_thread(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 jump = 0;
 
@@ -690,7 +690,7 @@ s32 script_op_audio(void) {
 #ifdef NON_MATCHING
 /* Starts a song: op[0] the group (0xFF with op[1] 0xFF: the battle's own, D_0049D6A8.songGroup/song), op[1]
  * the song, op[2] the volume; sets its heard flag 0x980 + group. */
-s32 script_op_416070_0(void) {
+s32 script_op_song_start(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 song = op[1];
     u8 volume = op[2];
@@ -729,11 +729,11 @@ s32 script_op_416070_0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_song_start);
 #endif
 
 /* Sets the tempo (op[0..1], 15 to 0xEF1) and op[2]. */
-s32 script_op_416070_1(void) {
+s32 script_op_song_set_tempo(void) {
     u16 tempo = (g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos];
     u8 b = g_script_data.code[g_script_data.pos + 2];
 
@@ -781,7 +781,7 @@ s32 script_op_416070_3(void) {
 }
 
 /* Plays sound op[1..2] of bank op[0] (0xFF: the script's, 0xFE: the battle's). */
-s32 script_op_416070_4(void) {
+s32 script_op_sound_play(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 bank = op[0];
     u16 sound = (op[2] << 8) | op[1];
@@ -849,7 +849,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_5);
 
 #ifdef NON_MATCHING
 /* Stops sound op[0..1] of bank op[2] (op[3]: the fade time, 0 none). */
-s32 script_op_416070_6(void) {
+s32 script_op_sound_stop(void) {
     u8 *op = g_script_data.pos + g_script_data.code;
     u8 bank = op[2];
     u16 sound = (op[1] << 8) | op[0];
@@ -877,7 +877,7 @@ s32 script_op_416070_6(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_6);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_sound_stop);
 #endif
 
 s32 script_op_416070_7(void) {
@@ -898,7 +898,7 @@ s32 script_op_416070_9(void) {
 
 /* Queues voice op[0..1] (command 0x0C; 0xFFFF none) when bit 1 of g_settings is set, waiting
  * (0x80) for a free queue slot, and clears the two voice words of D_0049D6A8. */
-s32 script_op_416070_10(void) {
+s32 script_op_voice_play(void) {
     s32 id = (u16)((g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos]);
 
     if (id != 0xFFFF && g_settings.bit1 == 1) {
@@ -977,7 +977,7 @@ s32 script_op_416070_17(void) {
 
 #ifdef NON_MATCHING
 /* Plays sound op[2..3] of bank op[4] at the position op[5..10] (signed), volume op[11]. */
-s32 script_op_416070_18(void) {
+s32 script_op_sound_play_at(void) {
     f32 pos[4];
     u32 sound = g_script_data.code[2] | (g_script_data.code[3] << 8);
     s32 x = (s16)(g_script_data.code[5] | (g_script_data.code[6] << 8));
@@ -994,7 +994,7 @@ s32 script_op_416070_18(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_18);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_sound_play_at);
 #endif
 
 #ifdef NON_MATCHING
@@ -1032,7 +1032,7 @@ s32 script_op_416070_20(void) {
 
 #ifdef NON_MATCHING
 /* Plays the sound on channel op[1] (bank op[0]) at volume op[2]. */
-s32 script_op_416070_21(void) {
+s32 script_op_channel_play(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 bank = op[0];
     u8 volume = op[2];
@@ -1049,11 +1049,11 @@ s32 script_op_416070_21(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_21);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_channel_play);
 #endif
 
 /* Stops the sound on channel op[1] (bank op[0]; op[2]: the fade time, 0 none). */
-s32 script_op_416070_22(void) {
+s32 script_op_channel_stop(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 bank = op[0];
     u8 fade = op[2];
@@ -1185,7 +1185,7 @@ s32 script_op_416070_30(void) {
 }
 
 #ifdef NON_MATCHING
-/* As script_op_416070_0 without the check that the song already plays, with a shorter fade. */
+/* As script_op_song_start without the check that the song already plays, with a shorter fade. */
 s32 script_op_416070_31(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 song = op[1];
@@ -1282,6 +1282,6 @@ s32 script_op_4160F0_0(void) {
 
 /* Calls the handler for the current sub-opcode from jtbl_00416100: the battle screen's object
  * opcodes of game_2F8650. */
-s32 func_002F8620(void) {
+s32 script_op_battle_obj(void) {
     return jtbl_00416100[g_script_data.args[0]]();
 }

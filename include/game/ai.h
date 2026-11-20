@@ -30,7 +30,7 @@ typedef struct BattleAI {
     /* 0x2FC2 */ u16 moveCount2; /* the second list, from moves[512] (ai_build_moves) */
     /* 0x2FC4 */ s16 masterElement; /* element of actor 16, side 1's master (D_00500F66) */
     /* 0x2FC6 */ s16 terrainElement; /* the board's strongest terrain element (ai_terrain_element) */
-    /* 0x2FC8 */ s16 fieldElement; /* the best of D_004206D0[vars.unk14E], the field's element row */
+    /* 0x2FC8 */ s16 fieldElement; /* the best of g_tile_side_bonus[vars.unk14E], the field's element row */
     /* 0x2FCA */ s16 liveCount1; /* side 1's live actors with info bit 3 and not bit 4 */
     /* 0x2FCC */ s16 liveCount0; /* the same count for side 0 */
     /* 0x2FCE */ char pad2FCE[6]; /* ai_create allocates 0x2FD4 bytes */

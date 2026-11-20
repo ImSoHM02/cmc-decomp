@@ -5,7 +5,7 @@
 #include "game/script.h"
 #include "game/stage.h"
 extern "C" {
-s32 func_0036BE80(void *self, s32 id);
+s32 board_tile_solid(void *self, s32 id);
 }
 
 /* Script opcodes on the battle's cards and actors (docs/game-engine.md, "Event scripts"): the
@@ -254,14 +254,14 @@ s32 script_op_424320_0(void) {
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: sets every cell's byte 0x04 to 3 where func_0036BE80 finds its id, else 0. */
+/* Script opcode: sets every cell's byte 0x04 to 3 where board_tile_solid finds its id, else 0. */
 extern "C" s32 script_op_424320_1(void) {
     s32 i = 0;
     BoardCell *cell = g_board->cells;
 
     if (0 < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h) {
         do {
-            if (func_0036BE80(g_board, cell->id) > 0) {
+            if (board_tile_solid(g_board, cell->id) > 0) {
                 cell->unk04 = 3;
             } else {
                 cell->unk04 = 0;

@@ -66,7 +66,7 @@ igMatrix44f *func_002B3060(UnkCamNode *cam);
 void func_002B3100(UnkPose *saved, UnkCamNode *cam);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
 s32 actor_resolve_code(u8 code, s32 start);
-s32 func_0036CED0(void);
+s32 cam_anim_is_done(void);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 s32 func_00340270(UnkBankView *bank, s32 key);
 void func_00373860(Anim2D *item, s32 on);
@@ -78,9 +78,9 @@ s32 func_00377660(Anim2DMgr *mgr);
 s32 func_00377690(Anim2DMgr *mgr);
 void anim2d_start(Anim2D *item, s32 flag);
 void cam_set_focus_actors(u8 arg);
-void func_0036CD80(s8 arg);
-void func_0036D760(u8 arg0, s16 arg1, u8 arg2);
-void func_0036D8E0(u8 arg);
+void cam_anim_clear_clips(s8 arg);
+void cam_anim_play(u8 arg0, s16 arg1, u8 arg2);
+void cam_anim_start(u8 arg);
 void camera_set_state(u8 mode, s32 arg);
 s32 script_op_anim2d_start(void); s32 script_op_415250_3(void); s32 script_op_anim2d_enable(void); s32 script_op_415250_5(void);
 s32 script_op_415250_6(void); s32 script_op_415250_7(void); s32 script_op_415250_8(void); s32 script_op_anim2d_move(void);
@@ -773,7 +773,7 @@ s32 script_op_415300_4(void) {
         s32 index = g_script_data.regs[0].w;
         func_002B4B90(g_camera_nodes, index);
     }
-    if (func_0036CED0() != 0) {
+    if (cam_anim_is_done() != 0) {
         return 1;
     }
     return 0x80;
@@ -809,7 +809,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_6);
 s32 script_op_415300_7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     cam_set_focus_actors(op[1]);
-    func_0036D8E0(op[0]);
+    cam_anim_start(op[0]);
     g_script_data.pos += 2;
     return 1;
 }
@@ -824,7 +824,7 @@ s32 script_op_415300_9(void) {
 }
 
 s32 script_op_415300_10(void) {
-    func_0036CD80((s8)g_script_data.code[g_script_data.pos]);
+    cam_anim_clear_clips((s8)g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
 }
@@ -921,7 +921,7 @@ s32 script_op_415300_16(void) {
 
 s32 script_op_415300_17(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_0036D760(op[0], (s16)((op[2] << 8) | op[1]), op[3]);
+    cam_anim_play(op[0], (s16)((op[2] << 8) | op[1]), op[3]);
     g_script_data.pos += 4;
     return 1;
 }

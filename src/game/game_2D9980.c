@@ -744,7 +744,7 @@ s32 script_op_4157B0_42(void) {
     return 1;
 }
 
-/* Called by script_op_4157B0_43 with a cell (x, z) to update in place; it calls func_0036A610 and
+/* Called by script_op_4157B0_43 with a cell (x, z) to update in place; it calls board_cell_solid_at and
  * reads g_board and the turn player's actors. What cell it picks is open. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DBD90);
 

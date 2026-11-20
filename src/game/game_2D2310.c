@@ -132,8 +132,8 @@ void func_002B0870(void *pose, f32 *angles, s32 time, s32 mode);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
 s32 func_003937C0(UnkActor *actor, s32 id);
 s32 func_00393950(UnkActor *actor, u16 id);
-void func_0036C770(s32 a, s32 b, s32 c, s32 d);
-void func_0036CD80(s32 a);
+void cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
+void cam_anim_clear_clips(s32 a);
 void camera_set_state(s32 a, s32 b);
 
 s32 script_op_4155F0_78(void);
@@ -1030,10 +1030,10 @@ s32 script_op_4157B0_2(void) {
             }
         }
         if (clip != NULL) {
-            func_0036C770(target, stage_find_clip(g_stage, clip->owner), index, 1);
+            cam_anim_set_clip(target, stage_find_clip(g_stage, clip->owner), index, 1);
         }
     } else {
-        func_0036CD80(target);
+        cam_anim_clear_clips(target);
         camera_set_state(0, 0);
     }
     g_script_data.pos += 5;

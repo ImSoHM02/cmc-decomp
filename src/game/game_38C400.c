@@ -107,7 +107,7 @@ extern UnkBattleState *D_00493350[2];
 s32 flag_get_number(u16 first, u16 count);
 s32 flag_test(u16 flag);
 void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
-s32 func_0036A6A0(BoardView *board, s32 index, s32 side);
+s32 board_cell_side_value(BoardView *board, s32 index, s32 side);
 s32 func_0036AA70(BoardView *board, s32 side);
 
 s32 script_op_459710_30(void);
@@ -337,7 +337,7 @@ void func_0038D4B0(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D4C0);
 
 /* Returns `scale` times the element bonus of table entry `id` for `side` (through the board view
- * when there is one, else D_004206D0); 0 when the actor's effect flags have 0x40 and its effect
+ * when there is one, else g_tile_side_bonus); 0 when the actor's effect flags have 0x40 and its effect
  * element is `side` or 0xF. */
 s32 actor_element_bonus(UnkActor *actor, s32 id, s32 side, s32 scale) {
     u16 flags = actor->info->effectFlags;
@@ -349,9 +349,9 @@ s32 actor_element_bonus(UnkActor *actor, s32 id, s32 side, s32 scale) {
         }
     }
     if (g_board != NULL) {
-        return scale * func_0036AA20(g_board, (u8)id, side);
+        return scale * board_tile_side_bonus(g_board, (u8)id, side);
     }
-    return scale * D_004206D0[(u8)id][side];
+    return scale * g_tile_side_bonus[(u8)id][side];
 }
 
 void func_0038DF20(UnkActor *actor, s32 arg1, s32 arg2) {
@@ -629,7 +629,7 @@ s32 actor_cell_rule_result(UnkActor *actor) {
             if (actor->info->level >= g_card_cell_rules[i].level || flag_test(0x4A6)) {
                 ok = 1;
                 for (j = 0; j < 8; j++) {
-                    s32 count = func_0036A6A0(g_board, index, j) + func_0036AA70(g_board, j);
+                    s32 count = board_cell_side_value(g_board, index, j) + func_0036AA70(g_board, j);
                     if (count < g_card_cell_rules[i].needA[j] || count < g_card_cell_rules[i].needB[j]) {
                         ok = 0;
                         break;
@@ -666,7 +666,7 @@ s32 actor_cell_rule_met(UnkActor *actor) {
                 if (battle_card_parts_missing(g_card_cell_rules[i].result, actor->info->owner)) {
                     ok = 1;
                     for (j = 0; j < 8; j++) {
-                        s32 count = func_0036A6A0(g_board, index, j) + func_0036AA70(g_board, j);
+                        s32 count = board_cell_side_value(g_board, index, j) + func_0036AA70(g_board, j);
                         if (count < g_card_cell_rules[i].needA[j] || count < g_card_cell_rules[i].needB[j]) {
                             ok = 0;
                             break;

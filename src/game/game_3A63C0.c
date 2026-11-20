@@ -921,14 +921,14 @@ extern "C" s32 script_op_4243C0_49(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_49);
 #endif
 
-extern "C" s32 func_0036A610(BoardView *board, s32 x, s32 y);
+extern "C" s32 board_cell_solid_at(BoardView *board, s32 x, s32 y);
 
-/* Script branch: skips the 2-byte offset when func_0036A610 holds for the cell (D_004FE920,
+/* Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (D_004FE920,
  * D_004FE922), else jumps by it. */
 extern "C" s32 script_op_4243C0_50(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if (func_0036A610(g_board, D_004FE920, D_004FE922)) {
+    if (board_cell_solid_at(g_board, D_004FE920, D_004FE922)) {
         g_script_data.pos += 2;
         return 1;
     } else {

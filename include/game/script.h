@@ -43,7 +43,7 @@ typedef struct ScriptState {
     /* 0x71 */ u8 unk71;
     /* 0x72 */ char pad72[2];
     /* 0x74 */ ScriptReg regs[8];
-    /* 0x94 */ s32 unk94;
+    /* 0x94 */ s32 value;
     /* 0x98 */ u8 owner;
 } ScriptState;
 
@@ -56,7 +56,7 @@ extern ScriptState g_script_data;
  * a variable can stand for an operand when the opcode's indirect bit is set). */
 extern s32 *g_script_vars;
 /* One object in the game (its stores keep source order, which separate globals do not). Words 0
- * and 4 are set together by the voice opcodes (script_op_416070_10, script_op_416070_11, script_op_416070_12,
+ * and 4 are set together by the voice opcodes (script_op_voice_play, script_op_416070_11, script_op_416070_12,
  * script_op_msg_wait) and read by func_00301DB0; the floats are written there and read by
  * func_00304A20. The two bytes are the battle's own song, which song 0xFF/0xFF plays. */
 typedef struct UnkSceneAudio {

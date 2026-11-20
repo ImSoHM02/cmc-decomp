@@ -36,9 +36,9 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_side_copy` | struct copy | real, fixed | `char pad66[2]` made our copy write two padding bytes the game's skips. Header padding removed. |
 | `script_op_camera_turn_corner` | across a call; stack stores | fine | Exclusive paths; the y load is overwritten, and the corner constants are stored once the branch is taken. Same bits. |
 | `script_op_camera_store_var` | across a call; `?loop`; `f0` | fine | `unk84` is read in the other case of the switch. |
-| `script_op_416070_6` | across a call | fine | `op[3]` is read only on the other path; the call breaks out of the loop. |
+| `script_op_sound_stop` | across a call | fine | `op[3]` is read only on the other path; the call breaks out of the loop. |
 | `script_op_board_slot_wait` | leftover `a1` | fine | `track_check_end` takes one argument and its callers leave `a1` unset (`script_op_entry_track_wait`, `func_00378090`). |
-| `func_0036D560` | one more read of `flags` | fine | Ours duplicates `lw v1,0(s0)` into both arms of the merge; each path reads it once. |
+| `cam_anim_step` | one more read of `flags` | fine | Ours duplicates `lw v1,0(s0)` into both arms of the merge; each path reads it once. |
 | `script_op_4157B0_19` | loop; mask; compare 4 | fine | The mask is on a 9-bit field; case 4 merges with `default` in ours. All six calls checked. |
 | `removeDataPump__14igDataPumpInfoFP10igDataPump` | leftover `a2`, `a3` | fine | `ig_object_release` is a release: `this` only, its one virtual is the meta getter. |
 | `func_00333900` | leftover `a1` | fine | The same release. |
@@ -101,7 +101,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `layer2d_unit_create` | `*slot` lost track | fine | The game keeps the allocation and ours stores the constructor's return, but `layer2d_unit_init` returns `this`. |
 | `card_sum_write`, `card_sum_check` | `?loop`, `?alt` | fine | Sum loop unrolled by 8; the sign-extended `xor` and the 0/1 return read. |
 | `script_op_jump_on_turn` | walk one side | fine | Assembly read: `op` is re-read per pass in both. |
-| `script_op_416070_1`, `script_op_416070_27` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
+| `script_op_song_set_tempo`, `script_op_416070_27` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
 | `script_op_side_var_copy` | range test against two compares | fine | `which == 3 \|\| which == 2`, folded by ours. |
 | `light_set_alpha`, `anim_track_create_anim`, `anim2d_key_apply_image` | stack addresses | fine | Two locals in swapped slots. |
 | `sprite_animate_corner_color` | `?alt` | fine | The clamps read in full; `first` and `last` agree. |
@@ -115,8 +115,8 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_415750_5` | lost track | fine | Both switches and the loop tail read. |
 | `script_op_415750_15` | a mask's place | fine | `u16` compares of `fptoui`. |
 | `func_002D5220` | `f0 at return` | fine | Comparator's three-way chain read; not a float return. |
-| `script_op_416070_0`, `script_op_416070_31` | `?alt` | fine | All five `sound_queue_command` calls read; ours has the same values in the same order. |
-| `script_op_416070_4` | two calls swapped | fine | `kind >= 0x80` against the game's `kind < 0x80`: the arms are inverted, the values agree. |
+| `script_op_song_start`, `script_op_416070_31` | `?alt` | fine | All five `sound_queue_command` calls read; ours has the same values in the same order. |
+| `script_op_sound_play` | two calls swapped | fine | `kind >= 0x80` against the game's `kind < 0x80`: the arms are inverted, the values agree. |
 | `script_op_416070_5`, `script_op_msg_load_group`, `script_op_415180_0` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
 | `stage_entry_create_parts` | `?alt` | fine | The same masked id on both sides. |
 | `func_00316EE0`, `func_00317000` | ternary count | fine | Assembly's branch is our `movz`. |

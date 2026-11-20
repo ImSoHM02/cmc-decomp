@@ -55,7 +55,7 @@ typedef struct BoardView {
     /* 0x064 */ igRef<igObject> ref64;
     /* 0x068 */ igRef<igObject> ref68;
     /* 0x06C */ char pad6C[0x18];
-    /* 0x084 */ igRef<igGroup> group84; /* the board's geometry group, one geometry per cell (func_00369D30) */
+    /* 0x084 */ igRef<igGroup> group84; /* the board's geometry group, one geometry per cell (board_cell_geometry_update) */
     /* 0x088 */ char pad88[0x30];
     /* 0x0B8 */ igRef<igObject> refB8;
     /* 0x0BC */ igRef<igObject> refBC;
@@ -91,13 +91,13 @@ extern "C" {
 extern BoardView *g_board;
 extern u16 g_tile_set_first[];
 extern TileDef g_tile_defs[];
-extern u8 D_0041BE60[][8];
+extern u8 g_tile_side_value[][8];
 extern s8 g_cell_bonus[][8];
-extern u8 D_004206D0[][8];
-extern s8 D_00492458[];
-/* The bonus of tile type `tile` (D_004206D0) for side `side` plus D_00492458[side],
+extern u8 g_tile_side_bonus[][8];
+extern s8 g_side_bonus[];
+/* The bonus of tile type `tile` (g_tile_side_bonus) for side `side` plus g_side_bonus[side],
  * kept at 0 or above; 0 when the tile gives none. The board is unused (game_3654B0). */
-s32 func_0036AA20(BoardView *board, s32 tile, s32 side);
+s32 board_tile_side_bonus(BoardView *board, s32 tile, s32 side);
 /* The index of the board cell under pos (game_2BFB00). */
 s32 board_cell_index_at(BoardView *board, UnkWorldPos pos);
 /* The height step of the board cell under pos (game_2BFB00). */
