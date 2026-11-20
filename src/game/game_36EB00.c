@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/layer2d.h"
 #include "game/image2d.h"
+#include "game/keymgr.h"
 
 /* The 2D animation player (read17). An animation (an item of g_anim2d, loaded from a file of
  * table 3) owns a list of resources (Anim2DRes): each is a file that becomes a g_layer2d unit
@@ -14,44 +15,6 @@
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* The 0xC4-byte animation manager at g_anim2d, created by anim2d_mgr_create: 32 animation slots
- * and 8 variables (data, values) that keys write and event scripts test. */
-typedef struct Anim2DMgr {
-    /* 0x00 */ struct Anim2D *items[32];
-    /* 0x80 */ s32 unk80;
-    /* 0x84 */ s32 data[8];
-    /* 0xA4 */ f32 values[8];
-} Anim2DMgr;
-
-/* A 2D animation: an item of g_anim2d (resource kind 2), and the target keys are applied to
- * (key_store_slot, anim2d_key_step, anim2d_key_run_res, anim2d_key_run_sub). */
-typedef struct Anim2D {
-    /* 0x000 */ char pad00[0x38];
-    /* 0x038 */ u32 flags;
-    /* 0x03C */ char pad3C[0x10];
-    /* 0x04C */ f32 time; /* play position, advanced by speed each update (anim2d_step_keys) */
-    /* 0x050 */ char pad50[0x10];
-    /* 0x060 */ char anim60[0x40];
-    /* 0x0A0 */ f32 speed; /* script_op_anim2d_set_speed sets 100 / rate */
-    /* 0x0A4 */ char padA4[8];
-    /* 0x0AC */ s32 unkAC;
-    /* 0x0B0 */ char padB0[0x20];
-    /* 0x0D0 */ s32 *data;
-    /* 0x0D4 */ char padD4[8];
-    /* 0x0DC */ u32 unkDC;
-    /* 0x0E0 */ char padE0[4];
-    /* 0x0E4 */ u8 rate;
-    /* 0x0E5 */ u8 enableCount;
-    /* 0x0E6 */ char padE6[0x12];
-    /* 0x0F8 */ u8 *enabled;
-    /* 0x0FC */ s32 soundCount;
-    /* 0x100 */ struct Anim2DRes *sounds;
-    /* 0x104 */ s32 subCount;
-    /* 0x108 */ struct Anim2DRes *subs;
-    /* 0x10C */ char pad10C[4];
-    /* 0x110 */ struct Anim2DResGroup *groups;
-} Anim2D;
-
 /* The part of an item a key's target is read as (key_store_slot, anim2d_key_step). */
 typedef struct UnkKeyTarget {
     /* 0x000 */ char pad00[0x38];
@@ -59,21 +22,6 @@ typedef struct UnkKeyTarget {
     /* 0x03C */ char pad3C[0x94];
     /* 0x0D0 */ s32 *data;
 } UnkKeyTarget;
-
-/* A member of a sound group: the index of a sound in the item's array, and a byte the first
- * member passes to the bank entry at 0xBE. */
-typedef struct Anim2DResGroupMember {
-    /* 0x00 */ u8 index;
-    /* 0x01 */ u8 unk01;
-    /* 0x02 */ char pad02[6];
-} Anim2DResGroupMember;
-
-/* A group of the item's sounds that one voice plays together (anim2d_key_run_group). */
-typedef struct Anim2DResGroup {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 count;
-    /* 0x08 */ Anim2DResGroupMember *members;
-} Anim2DResGroup;
 
 /* A key's header byte: its value type (0-3) and the byte count of its data. */
 typedef struct UnkKeyHeader {
@@ -107,25 +55,6 @@ typedef struct UnkKey {
     /* 0x08 */ f32 value;
     /* 0x0C */ UnkKeyArg arg;
 } UnkKey;
-
-/* A resource's object slot word, read whole or by its low half. */
-typedef union Anim2DResSlot {
-    s32 all;
-    u16 index;
-} Anim2DResSlot;
-
-/* A resource of an animation (0x10 bytes): a file id, the kind of object it was created as (0
- * g_layer2d unit, 1 image object of g_image2d_bank, 2 animation of g_anim2d; 0xFF none), the
- * object's slot (0xFFFF in the low half when none) and a use count. flags bit 1: the object is
- * borrowed (script_op_anim2d_borrow_object) and is not freed with the resource. */
-typedef struct Anim2DRes {
-    /* 0x00 */ u32 mode;
-    /* 0x04 */ u16 id;
-    /* 0x06 */ u8 kind;
-    /* 0x07 */ u8 flags;
-    /* 0x08 */ Anim2DResSlot handle;
-    /* 0x0C */ s32 count;
-} Anim2DRes;
 
 /* A 0xC-byte object that owns an allocation at 0x08 (func_00370EC0 to func_00370F60). */
 typedef struct UnkBuffer {
@@ -757,7 +686,7 @@ void anim2d_key_apply_unit(Anim2D *owner, Anim2DInst *voice, Layer2DUnit *entry,
         break;
     case 15:
         index = arg->b[0];
-        if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
+        if (index >= 0 && index < owner->camCount && owner->camUsed[index]) {
             store_s32(&entry->key, index);
         }
         break;
@@ -850,7 +779,7 @@ void anim2d_key_apply_image(Anim2D *owner, Anim2DInst *voice, Image2D *chan, u8 
         break;
     case 15:
         index = arg->b[0];
-        if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
+        if (index >= 0 && index < owner->camCount && owner->camUsed[index]) {
             store_s32(&chan->key, index);
         }
         break;
@@ -915,15 +844,15 @@ void anim2d_key_apply_anim(Anim2D *owner, Anim2DInst *voice, Anim2D *item, u8 ty
         break;
     case 15:
         index = arg->b[0];
-        if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
+        if (index >= 0 && index < owner->camCount && owner->camUsed[index]) {
             anim2d_set_sort_key(item, index);
         }
         break;
     case 30:
-        xform_move_x_to(item->anim60, 0, 0, -(f32)(s16)arg->h);
+        xform_move_x_to(&item->inner, 0, 0, -(f32)(s16)arg->h);
         break;
     case 31:
-        xform_move_y_to(item->anim60, 0, 0, -(f32)(s16)arg->h);
+        xform_move_y_to(&item->inner, 0, 0, -(f32)(s16)arg->h);
         break;
     }
 }
@@ -1290,7 +1219,7 @@ void func_003711D0(Anim2DInst *voice, s32 value) {
             g_image2d_bank->entries[voice->handle].channels[3].parent = (ColorChannel *)value;
             break;
         case 2:
-            g_anim2d->items[handle]->unkAC = value;
+            g_anim2d->items[handle]->channel.parent = (ColorChannel *)value;
             break;
         }
     }
@@ -1358,7 +1287,7 @@ s32 anim2d_inst_create_anim(Anim2DInst *voice, Anim2DRes *sound) {
     }
     switch (sound->kind) {
     case 2:
-        data = g_anim2d->items[sound->handle.index]->unkDC;
+        data = g_anim2d->items[sound->handle.index]->dataId;
         handle = anim2d_mgr_find_free(g_anim2d);
         if (handle < 0) {
             return 0;
@@ -1690,7 +1619,7 @@ Anim2DInst *anim2d_key_run_res(UnkKey *key, void *target, Anim2DInst *voice) {
         if (item->flags & 0x20000000) {
             break;
         }
-        sound = &item->sounds[voice->unk08];
+        sound = &item->res[voice->unk08];
         if (sound->count != 0) {
             sound->count--;
         }
@@ -1705,7 +1634,7 @@ Anim2DInst *anim2d_key_run_res(UnkKey *key, void *target, Anim2DInst *voice) {
             return anim2d_key_run_group(key, item, voice);
         }
         if (!(item->flags & 0x20000000) || !anim2d_find_inst_id(item, key->unk05)) {
-            sound = &item->sounds[key->arg.b[0]];
+            sound = &item->res[key->arg.b[0]];
             if (!(item->flags & 0x8000)) {
                 if (!anim2d_res_acquire(sound, 0)) {
                     return (Anim2DInst *)-1;
@@ -1752,7 +1681,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_key_run_res);
 Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice) {
     Anim2DInst *result;
     Anim2D *item;
-    Anim2DResGroup *group;
+    Anim2DGroup *group;
     Anim2DRes *sound;
     s32 i;
     u8 ok;
@@ -1769,7 +1698,7 @@ Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice) {
         }
         group = &item->groups[voice->unk08];
         for (i = 0; i < group->count; i++) {
-            sound = &item->sounds[group->members[i].index];
+            sound = &item->res[group->frames[i].res];
             if (sound->count != 0) {
                 sound->count--;
             }
@@ -1785,13 +1714,13 @@ Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice) {
             group = &item->groups[key->arg.b[1]];
             if (!(item->flags & 0x8000)) {
                 for (i = 0; i < group->count; i++) {
-                    sound = &item->sounds[group->members[i].index];
+                    sound = &item->res[group->frames[i].res];
                     if (!anim2d_res_acquire(sound, 1)) {
                         return (Anim2DInst *)-1;
                     }
                 }
                 for (i = group->count - 1; i >= 0; i--) {
-                    sound = &item->sounds[group->members[i].index];
+                    sound = &item->res[group->frames[i].res];
                     anim2d_res_acquire(sound, 0);
                     if (item->flags & 0x10000) {
                         sound->flags |= 1;
@@ -1813,13 +1742,13 @@ Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice) {
                 }
             } else {
                 for (i = 0; i < group->count; i++) {
-                    anim2d_res_request_load(&item->sounds[group->members[i].index], item->time);
+                    anim2d_res_request_load(&item->res[group->frames[i].res], item->time);
                 }
                 voice->mode |= 1;
             }
             voice->unk05 = key->unk05;
             voice->unk08 = key->arg.b[1];
-            UnkVoice_SetUnkBE(voice, group->members[0].unk01);
+            UnkVoice_SetUnkBE(voice, group->frames[0].record);
             result = voice;
         }
         /* fall through */
@@ -1975,17 +1904,17 @@ s32 anim2d_res_on_loaded_anim(UnkSoundReq *req) {
 
     started = anim2d_res_create_anim(sound, &id, req->unk0C);
     item = g_anim2d->items[sound->handle.index];
-    for (i = 0; i < item->soundCount; i++) {
-        if (item->sounds[i].id == 0xFFFF) {
+    for (i = 0; i < item->resCount; i++) {
+        if (item->res[i].id == 0xFFFF) {
             continue;
         }
         memset(&sub, 0, sizeof(sub));
         sub.priority = req->priority;
-        sid = item->sounds[i].id;
+        sid = item->res[i].id;
         sub.table = g_anim2d_res_tables[(sid >> 8) & 0xFF];
         sub.index = (sid & 0xFF) + g_anim2d_res_bases[(sid >> 8) & 0xFF];
         if (started) {
-            sub.owner = &item->sounds[i];
+            sub.owner = &item->res[i];
             sub.callback = anim2d_res_on_loaded_mark;
         }
         file_queue_add(g_file_queue, &sub);
@@ -2074,11 +2003,11 @@ s32 anim2d_can_acquire_all(Anim2D *item) {
     s32 i;
     s32 j;
 
-    for (i = 0; i < item->soundCount; i++) {
-        if (item->sounds[i].id == 0xFFFF) {
+    for (i = 0; i < item->resCount; i++) {
+        if (item->res[i].id == 0xFFFF) {
             continue;
         }
-        if (!anim2d_res_acquire(&item->sounds[i], 1)) {
+        if (!anim2d_res_acquire(&item->res[i], 1)) {
             return 0;
         }
     }

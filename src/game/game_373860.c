@@ -9,6 +9,7 @@
 #include "string.h"
 #include "game/layer2d.h"
 #include "game/image2d.h"
+#include "game/keymgr.h"
 #include "game/board.h"
 #include "game/battle.h"
 extern "C" {
@@ -33,26 +34,6 @@ typedef struct UnkParented {
     /* 0x34 */ void *parent;
 } UnkParented;
 extern "C" u32 anim2d_inst_array_grow(void ***insts, u32 *count, u32 newCount);
-typedef struct Anim2DRes {
-    /* 0x0 */ char padRec[7];
-    /* 0x7 */ u8 flags7;
-    /* 0x8 */ u16 unit; /* its g_layer2d unit */
-    /* 0xA */ char padRecA[6];
-} Anim2DRes;
-/* A frame of a resource group: the resource shown (Anim2D 0x100), the record its unit gets
- * (Layer2DUnit 0xBE) and how long it shows. */
-typedef struct Anim2DGroupFrame {
-    /* 0x0 */ u8 res;
-    /* 0x1 */ u8 record;
-    /* 0x2 */ char pad2[2];
-    /* 0x4 */ f32 length;
-} Anim2DGroupFrame;
-/* A resource group (Anim2D 0x110, 12 bytes): its frames played in a loop of `length`. */
-typedef struct Anim2DGroup {
-    /* 0x0 */ f32 length;
-    /* 0x4 */ s32 count;
-    /* 0x8 */ Anim2DGroupFrame *frames;
-} Anim2DGroup;
 typedef struct UnkVec4f373 {
     f32 x, y, z, w;
 } UnkVec4f373;
@@ -67,31 +48,9 @@ typedef struct UnkRefSlots {
     /* 0x108 */ UnkRefObj *slots[1];
 } UnkRefSlots;
 extern "C" void actor_clip_slot_clear(UnkRefSlots *owner, s32 i);
-/* An animation of g_anim2d seen through its instance and key arrays, data and camera bytes. */
-typedef struct Anim2DLists {
-    /* 0x00 */ char padBank[0x38];
-    /* 0x38 */ u32 flags; /* 0x20000000: holds a manager object */
-    /* 0x3C */ void **insts; /* anim2d_inst_find_id's array */
-    /* 0x40 */ u32 **keys; /* bit 0 of each first word */
-    /* 0x44 */ u32 instCount;
-    /* 0x48 */ u32 keyCount;
-    /* 0x4C */ char padBank4C[0x80];
-    /* 0xCC */ s32 obj; /* an object of g_battle_mgr, -1 when none */
-    /* 0xD0 */ void *unkD0; /* freed with func_0014F610 */
-    /* 0xD4 */ char padBankD4[0x11];
-    /* 0xE5 */ u8 camCount; /* camera nodes of g_camera_nodes */
-    /* 0xE6 */ char padBankE6[0xA];
-    /* 0xF0 */ s32 data; /* the animation data (Anim2D.data); 0 when none is loaded */
-    /* 0xF4 */ s32 dataPos;
-    /* 0xF8 */ u8 *camUsed; /* one byte per camera node */
-} Anim2DLists;
 extern "C" void *anim2d_inst_find_id(void **insts, u32 count, u8 id);
 extern "C" void *anim2d_inst_find_order(void **insts, u32 count, u8 id);
 extern "C" void anim2d_update(struct Anim2D *item);
-typedef struct Anim2DMgr {
-    /* 0x00 */ struct Anim2D *items[32];
-    /* 0x80 */ u16 count;
-} Anim2DMgr;
 extern "C" void func_0014F780(void *p);
 extern "C" void store_s32(s32 *slot, s32 value);
 extern "C" s32 file_queue_free(s32 handle);
@@ -99,75 +58,7 @@ extern "C" s32 file_queue_free(s32 handle);
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-extern "C" void anim2d_release(struct Anim2D *item);
-
-/* A transform at the start of an animation and at 0x60 (view): change bits at 0x30, parent at
- * 0x34. xform_reset resets it and anim2d_init then sets z to 318 and clears the parent. */
-typedef struct Anim2DXform {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ f32 z;
-    /* 0x0C */ char pad0C[0x24];
-    /* 0x30 */ u32 flags;
-    /* 0x34 */ void *link;
-} Anim2DXform;
-
 extern "C" void xform_reset(Anim2DXform *xform);
-
-/* An animation of g_anim2d (view, as game_36EB00's Anim2D): flags at 0x38. Deleted with
- * anim2d_release as its destructor and func_0014F780 as its operator delete. */
-typedef struct Anim2D {
-    ~Anim2D() { anim2d_release(this); }
-    static void operator delete(void *p) { func_0014F780(p); }
-
-    /* 0x00 */ Anim2DXform xform;
-    /* 0x38 */ u32 flags;
-    /* 0x3C */ void **insts; /* sorted with anim2d_inst_compare_id while flags bit 11 is set */
-    /* 0x40 */ void **keys; /* Anim2DLists.keys */
-    /* 0x44 */ u32 instCount;
-    /* 0x48 */ u32 keyCount;
-    /* 0x4C */ s32 time;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ f32 unk54;
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ s32 unk5C;
-    /* 0x60 */ Anim2DXform xform60;
-    /* 0x98 */ s32 layer; /* set by anim2d_set_layer only while flags bit 0 is set */
-    /* 0x9C */ s32 sortKey;
-    /* 0xA0 */ f32 speed;
-    /* 0xA4 */ u8 color[4]; /* 0xCD, 0xCD, 0xCD, 0x80 from anim2d_mgr_alloc */
-    /* 0xA8 */ s32 unkA8;
-    /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ s32 listNode; /* set with store_s32 */
-    /* 0xB4 */ char padB4[4];
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ struct Anim2D *ownerBC;
-    /* 0xC0 */ f32 unkC0;
-    /* 0xC4 */ f32 unkC4;
-    /* 0xC8 */ f32 unkC8;
-    /* 0xCC */ s32 unkCC;
-    /* 0xD0 */ s32 unkD0;
-    /* 0xD4 */ s32 unkD4;
-    /* 0xD8 */ s32 unkD8;
-    /* 0xDC */ s32 dataId;
-    /* 0xE0 */ char padE0[4];
-    /* 0xE4 */ u8 rate;
-    /* 0xE5 */ u8 camCount;
-    /* 0xE6 */ u16 unkE6;
-    /* 0xE8 */ u16 unkE8;
-    /* 0xEA */ char padEA[2];
-    /* 0xEC */ u32 dataSize;
-    /* 0xF0 */ void *data;
-    /* 0xF4 */ s32 dataPos;
-    /* 0xF8 */ u8 *camUsed; /* one byte per camera node of g_camera_nodes */
-    /* 0xFC */ s32 resCount;
-    /* 0x100 */ struct Anim2DRes *res;
-    /* 0x104 */ s32 subCount;
-    /* 0x108 */ void *subs;
-    /* 0x10C */ s32 groupCount;
-    /* 0x110 */ struct Anim2DGroup *groups;
-    /* 0x114 */ char unk114[2];
-    /* 0x116 */ char pad116[2];
-} Anim2D;
 
 typedef struct UnkShort3 {
     s16 x, y, z;
@@ -312,16 +203,16 @@ extern "C" void anim2d_init(Anim2D *item) {
         item->unk54 = 0.0f;
         item->unk58 = 0;
         item->unk5C = 0;
-        UnkKeyXform_reset(&item->xform60);
-        item->xform60.link = item;
+        UnkKeyXform_reset(&item->inner);
+        item->inner.link = item;
         item->layer = 0;
         item->sortKey = -1;
         item->speed = 1.0f;
         item->unkC0 = -1.0f;
         item->unkC4 = -1.0f;
         item->unkC8 = -1.0f;
-        item->unkCC = -1;
-        item->unkD0 = 0;
+        item->obj = -1;
+        item->vars = NULL;
         item->unkD4 = 0;
         item->unkD8 = 0;
         item->dataId = 0;
@@ -339,12 +230,12 @@ extern "C" void anim2d_init(Anim2D *item) {
         item->subs = 0;
         item->groupCount = 0;
         item->groups = 0;
-        item->color[0] = 0xCD;
-        item->color[1] = 0xCD;
-        item->color[2] = 0xCD;
-        item->color[3] = 0x80;
-        item->unkA8 = 0;
-        item->unkAC = 0;
+        item->channel.color.r = 0xCD;
+        item->channel.color.g = 0xCD;
+        item->channel.color.b = 0xCD;
+        item->channel.color.a = 0x80;
+        item->channel.bits = 0;
+        item->channel.parent = NULL;
         item->unkB8 = 5;
         item->ownerBC = item;
         item->listNode = -1;
@@ -391,8 +282,8 @@ extern "C" void anim2d_copy(Anim2D *item, Anim2D *src) {
 }
 
 extern "C" {
-void anim2d_free_insts(struct Anim2DLists *anim);
-s32 anim2d_release_battle_obj(struct Anim2DLists *anim);
+void anim2d_free_insts(Anim2D *anim);
+s32 anim2d_release_battle_obj(Anim2D *anim);
 void anim_stop_in_range(u32 start, u32 end);
 void anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
@@ -412,8 +303,8 @@ extern "C" void anim2d_release(Anim2D *item) {
     u32 i;
 
     if (item->flags & 1) {
-        anim2d_free_insts((Anim2DLists *)item);
-        anim2d_release_battle_obj((Anim2DLists *)item);
+        anim2d_free_insts(item);
+        anim2d_release_battle_obj(item);
         anim_stop_in_range((u32)item, (u32)(item + 1));
         if (!(item->flags & 0x4000) && !anim2d_pass_res(item)) {
             if (item->res) {
@@ -470,7 +361,7 @@ extern "C" s32 anim2d_res_create_marked(Anim2D *item, s32 i, s32 a, s32 b) {
         return 0;
     }
     rec = &item->res[i];
-    rec->flags7 |= 1;
+    rec->flags |= 1;
     return 1;
 }
 
@@ -494,7 +385,7 @@ extern "C" s32 anim2d_pass_res(Anim2D *item) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void *anim2d_find_inst_id(Anim2DLists *anim, s32 id);
+extern "C" void *anim2d_find_inst_id(Anim2D *anim, s32 id);
 static inline void *inst_object(Anim2DInst *inst) {
     if (!(inst->flags & 1)) {
         return NULL;
@@ -546,7 +437,7 @@ void anim2d_link_insts(Anim2D *item) {
 
         if ((inst->flags & 1) && (inst->flags & 2)) {
             Anim2DInst *lead =
-                (Anim2DInst *)anim2d_find_inst_id((Anim2DLists *)item, inst->parentId);
+                (Anim2DInst *)anim2d_find_inst_id(item, inst->parentId);
 
             if (lead != NULL) {
                 void *object = inst_object(lead);
@@ -617,7 +508,7 @@ extern "C" void anim2d_step_groups(Anim2D *item) {
                     time -= group->frames[frame].length;
                 }
             }
-            unit->model = g_layer2d->units[item->res[frames[frame].res].unit]->model;
+            unit->model = g_layer2d->units[item->res[frames[frame].res].handle.index]->model;
             unit->record = group->frames[frame].record;
         }
     }
@@ -725,7 +616,7 @@ void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 
 /* Frees the animation's instances (anim2d_inst_array_free), each key and the key array, sets the
  * data position to 0, then switches the camera nodes it marked back on (node 0 with its flag
  * set) unless flag 0x80000000 is set. Does nothing unless the animation is in use. */
-extern "C" void anim2d_free_insts(Anim2DLists *anim) {
+extern "C" void anim2d_free_insts(Anim2D *anim) {
     u32 i;
     s32 n;
 
@@ -756,7 +647,7 @@ extern "C" void anim2d_free_insts(Anim2DLists *anim) {
 }
 
 /* The active instance with id `id` (anim2d_inst_find_id), or 0 when no data is loaded. */
-extern "C" void *anim2d_find_inst_id(Anim2DLists *anim, s32 id) {
+extern "C" void *anim2d_find_inst_id(Anim2D *anim, s32 id) {
     if (!anim->data) {
         return 0;
     }
@@ -767,7 +658,7 @@ extern "C" void *anim2d_find_inst_id(Anim2DLists *anim, s32 id) {
 }
 
 /* The instance with order byte `id` (anim2d_inst_find_order), or 0 when no data is loaded. */
-extern "C" void *anim2d_find_inst_order(Anim2DLists *anim, s32 id) {
+extern "C" void *anim2d_find_inst_order(Anim2D *anim, s32 id) {
     if (!anim->data) {
         return 0;
     }
@@ -781,7 +672,7 @@ extern "C" void battle_obj_remove(BattleMgr *mgr, s32 n);
 extern "C" void func_0014F610(void *p);
 /* Releases the animation's g_battle_mgr object (0xCC, battle_obj_remove) and frees 0xD0: -1 if no
  * data is loaded or slot mode (0x20000000) is off, else 1. */
-extern "C" s32 anim2d_release_battle_obj(Anim2DLists *anim) {
+extern "C" s32 anim2d_release_battle_obj(Anim2D *anim) {
     if (!anim->data) {
         return -1;
     }
@@ -793,15 +684,15 @@ extern "C" s32 anim2d_release_battle_obj(Anim2DLists *anim) {
     }
     anim->flags &= ~0x20040000;
     anim->obj = -1;
-    if (anim->unkD0 != NULL) {
-        func_0014F610(anim->unkD0);
+    if (anim->vars != NULL) {
+        func_0014F610(anim->vars);
     }
     return 1;
 }
 
 /* Returns the first free instance (bit 0 clear), growing the array by 0x40 instances while none
  * is free; 0 if no data is loaded. */
-extern "C" void *anim2d_alloc_inst(Anim2DLists *anim) {
+extern "C" void *anim2d_alloc_inst(Anim2D *anim) {
     u32 i;
 
     if (!anim->data) {
@@ -821,7 +712,7 @@ extern "C" void *anim2d_alloc_inst(Anim2DLists *anim) {
 
 /* Returns the first free key (bit 0 clear) from index `start` on, growing the array by 0x100
  * keys while none is free; 0 if no data is loaded. */
-extern "C" u32 *anim2d_alloc_key(Anim2DLists *anim, u32 start) {
+extern "C" u32 *anim2d_alloc_key(Anim2D *anim, u32 start) {
     u32 i;
 
     if (!anim->data) {
@@ -840,7 +731,7 @@ extern "C" u32 *anim2d_alloc_key(Anim2DLists *anim, u32 start) {
 }
 
 /* The index of the first free key (bit 0 clear), keyCount when all are used; 0 without data. */
-extern "C" u32 anim2d_first_free_key(Anim2DLists *anim) {
+extern "C" u32 anim2d_first_free_key(Anim2D *anim) {
     u32 i;
 
     if (!anim->data) {
@@ -924,12 +815,12 @@ extern "C" void anim2d_mgr_alloc(Anim2DMgr *mgr, s32 i) {
     if (mgr->items[i] == NULL) {
         Anim2D *item = (Anim2D *)operator_new(sizeof(Anim2D));
         if (item != NULL) {
-            item->color[0] = 0xCD;
-            item->color[1] = 0xCD;
-            item->color[2] = 0xCD;
-            item->color[3] = 0x80;
-            item->unkA8 = 0;
-            item->unkAC = 0;
+            item->channel.color.r = 0xCD;
+            item->channel.color.g = 0xCD;
+            item->channel.color.b = 0xCD;
+            item->channel.color.a = 0x80;
+            item->channel.bits = 0;
+            item->channel.parent = NULL;
             item->flags = 0;
             anim2d_init(item);
         }

@@ -575,7 +575,7 @@ s32 anim2d_key_msg_color(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t) {
         color.g = g;
         color.b = b;
         color.a = a;
-        colornode_set_color((ColorChannel *)owner->channelA4, &color, (s32)t, 0);
+        colornode_set_color(&owner->channel, &color, (s32)t, 0);
     }
     return 1;
 }
