@@ -12798,65 +12798,87 @@ extern "C" int func_0013AE30(igIntList* list, const int* value, int start) {
     return list->find(*value, start);
 }
 
+/* Base body of slot 0x64 (given the entry's _ref): does nothing. */
 void igDirEntry::vfunc64(void* ref) {
 }
 
+/* Base body of slot 0x68 (igObjectDirEntry releases the object): does nothing. */
 void igDirEntry::vfunc68(igObject* object) {
 }
 
+/* Base body of slot 0x60: returns the entry itself. */
 igDirEntry* igDirEntry::vfunc60(igIGBFile* file) {
     return this;
 }
 
+/* Base body of slot 0x98: false (igMemoryDirEntry answers whether its memory holds references). */
 bool igDirEntry::vfunc98() {
     return false;
 }
 
+/* Base body of slot 0x94 (igMemoryDirEntry copies its memory into the file's chunks): does
+   nothing. */
 void igDirEntry::vfunc94(igIGBFile* file) {
 }
 
+/* Base body of slot 0x90 (igObjectDirEntry writes its object at the file's place): does nothing. */
 void igDirEntry::vfunc90(igIGBFile* file) {
 }
 
+/* Base body of slot 0x88 (igObjectDirEntry applies its object's write proxy): does nothing. */
 void igDirEntry::vfunc88(igIGBFile* file) {
 }
 
+/* Base body of slot 0x8C (the entry adds its size to the file's write totals): does nothing. */
 void igDirEntry::vfunc8C(igIGBFile* file) {
 }
 
+/* Base body of slot 0x7C (igMemoryDirEntry reads its memory from the file's chunks): does
+   nothing. */
 void igDirEntry::vfunc7C(igIGBFile* file) {
 }
 
+/* Base body of slot 0x80 (igObjectDirEntry finishes its read object): does nothing. */
 void igDirEntry::vfunc80(bool useTypeMeta) {
 }
 
+/* Base body of slot 0x84 (igObjectDirEntry runs its object's slot 0x40): does nothing. */
 void igDirEntry::vfunc84(igIGBFile* file) {
 }
 
+/* Base body of slot 0x74 (read the entry's object): does nothing. */
 void igDirEntry::vfunc74(igIGBFile* file) {
 }
 
+/* Base body of slot 0x78 (read the entry): does nothing. */
 void igDirEntry::vfunc78(igIGBFile* file) {
 }
 
+/* Base body of slot 0x70 (link the entry to its external directory's object): does nothing. */
 void igDirEntry::vfunc70(igIGBFile* file) {
 }
 
+/* Base body of slot 0x6C (igObjectDirEntry creates its object for the read): does nothing. */
 void igDirEntry::vfunc6C(igIGBFile* file) {
 }
 
+/* Runs igObject's slot 0x28, then clears the entry's name. */
 void igDirEntry::vfunc28() {
     igObject::vfunc28();
     ig_named_object_set_name(this, NULL);
 }
 
+/* Sets the entry's _ref as a plain pointer. */
 void igDirEntry::setRef(void* arg) {
     _ref = arg;
 }
 
+/* Base body of slot 0x58 (igObjectDirEntry adds a reference to an object argument the
+   declaration lacks): does nothing. */
 void igDirEntry::vfunc58() {
 }
 
+/* Base body of slot 0x5C (igObjectDirEntry releases the object): does nothing. */
 void igDirEntry::vfunc5C(igObject* object) {
 }
 
@@ -18398,12 +18420,17 @@ extern "C" void func_00150E90(igMemoryDirEntry* entry, igMetaField* type) {
     }
 }
 
+/* True when the memory block's element type is a reference field (igRefMetaField or a subclass). */
 bool igMemoryDirEntry::vfunc98() {
     return ig_object_is_of_type(_memType, igRefMetaField::_Meta);
 }
 
+/* Sets up the entry's memory for the read and stores it in the file's directory at the entry's
+   index (func_0013B360), building and comparing a name on the way (sprintf, strcmp). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igMemoryDirEntryFP9igIGBFile);
 
+/* Writes the entry's memory block into the file's chunks, element by element of its type, moving
+   the file's memory place on. */
 void igMemoryDirEntry::vfunc94(igIGBFile* file) {
     int chunkSize = file->_chunkSize;
     int place = file->_memoryBufferPlace;
@@ -18470,6 +18497,8 @@ void igMemoryDirEntry::vfunc94(igIGBFile* file) {
     }
 }
 
+/* Adds the entry's memory block to the file's write totals: one more memory reference and its
+   size rounded up to 4. */
 void igMemoryDirEntry::vfunc8C(igIGBFile* file) {
     file->_memoryRefCount++;
     file->_memoryRefBufferSize += (_memSize + 3) & ~3;
@@ -18512,6 +18541,8 @@ igMetaObject* igMemoryDirEntry::getMeta() {
     return _Meta;
 }
 
+/* Reads the entry's memory block from the file's chunks into _ref, loading a new chunk when the
+   current one runs out. */
 void igMemoryDirEntry::vfunc7C(igIGBFile* file) {
     int done = 0;
     int size = _memSize;
@@ -18553,9 +18584,11 @@ void igMemoryDirEntry::vfunc7C(igIGBFile* file) {
     file->_bytesRemainingInChunk = remaining;
 }
 
+/* A memory block needs no finishing: does nothing. */
 void igMemoryDirEntry::vfunc80(bool useTypeMeta) {
 }
 
+/* Reads the entry straight through slot 0x78. */
 void igMemoryDirEntry::vfunc74(igIGBFile* file) {
     vfunc78(file);
 }
@@ -22924,6 +22957,7 @@ extern "C" igObjectRef func_00160E40(igObject* object, int mode) {
     return clone;
 }
 
+/* Drops the entry's object (setRef(NULL)), then runs igObject's slot 0x2C. */
 void igObjectDirEntry::vfunc2C() {
     setRef(NULL);
     igObject::vfunc2C();
@@ -22966,8 +23000,11 @@ igMetaObject* igObjectDirEntry::getMeta() {
     return _Meta;
 }
 
+/* Adds a reference to the object it is given (the entry's _ref), when non-NULL; slot 0x68 drops
+   it again. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igObjectDirEntryFPv);
 
+/* Releases the object it is given. */
 void igObjectDirEntry::vfunc68(igObject* object) {
     if (object) {
         igObjectRef::release(object);
@@ -22984,6 +23021,8 @@ extern "C" void func_001613B0(igObjectDirEntry* entry, igMetaObject* meta) {
     }
 }
 
+/* Sets the entry's object as a counted reference: the new one gains a reference, the old one is
+   released. */
 void igObjectDirEntry::setRef(void* arg) {
     igObject* object = (igObject*)arg;
     if (object) {
@@ -22996,12 +23035,15 @@ void igObjectDirEntry::setRef(void* arg) {
 }
 
 extern "C" int func_0015FBB0(igObject* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap);
+/* Writes the entry's object at the file's place (func_0015FBB0) and moves the place past it. */
 void igObjectDirEntry::vfunc90(igIGBFile* file) {
     char* place = file->vfunc64();
     int size = func_0015FBB0((igObject*)_ref, place, file, file->_metaObjectListInFile, file->_endianSwap);
     file->vfunc60(place + size);
 }
 
+/* Hands the entry the meta object of its object's write proxy (func_001613B0), when the object's
+   class has one. */
 void igObjectDirEntry::vfunc88(igIGBFile* file) {
     igObject* object = (igObject*)_ref;
     if (object != NULL) {
@@ -23012,6 +23054,8 @@ void igObjectDirEntry::vfunc88(igIGBFile* file) {
     }
 }
 
+/* Adds the entry's object to the file's write totals: its type index in the file's meta object
+   list (the write proxy's meta when there is one), the bytes it needs and one more object. */
 void igObjectDirEntry::vfunc8C(igIGBFile* file) {
     igObject* object = (igObject*)_ref;
     igMetaObject* meta = object->getMeta();
@@ -23025,6 +23069,8 @@ void igObjectDirEntry::vfunc8C(igIGBFile* file) {
 }
 
 extern "C" void func_0015F110(void* ref, igMetaObject* meta);
+/* Finishes the read object (func_0015F110), handing it the entry's type meta when useTypeMeta is
+   set. */
 void igObjectDirEntry::vfunc80(bool useTypeMeta) {
     if (_ref != NULL) {
         if (useTypeMeta) {
@@ -23035,6 +23081,7 @@ void igObjectDirEntry::vfunc80(bool useTypeMeta) {
     }
 }
 
+/* Runs the entry object's slot 0x40. */
 void igObjectDirEntry::vfunc84(igIGBFile* file) {
     ((igObject*)_ref)->vfunc40();
 }
@@ -23057,6 +23104,9 @@ void igObjectDirEntry::vfunc78(igIGBFile* file) {
     file->vfunc60(file->vfunc64() + size);
 }
 
+/* Creates the entry's object before its fields are read: finds the type meta (by name when the
+   index is -1, else from the file's meta object list) and makes an instance in the file's object
+   pool as directory entry _index; a failed instance marks the file's critical failure. */
 void igObjectDirEntry::vfunc6C(igIGBFile* file) {
     if (_typeMetaIndex == -1) {
         _typeMeta = func_0015E060(_typeMetaName._string);
@@ -23077,8 +23127,11 @@ void igObjectDirEntry::vfunc6C(igIGBFile* file) {
     }
 }
 
+/* Adds a reference to the object in its first argument, when non-NULL (the declaration takes
+   none; slot 0x5C releases). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__16igObjectDirEntryFv);
 
+/* Releases the object it is given. */
 void igObjectDirEntry::vfunc5C(igObject* object) {
     if (object) {
         igObjectRef::release(object);
