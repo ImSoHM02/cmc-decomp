@@ -284,7 +284,7 @@ void func_001DA430(f32 radians);
 void func_001DA850(f32 radians);
 void func_001DAA00(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far);
 void func_001DBAC0(s32 arg0, s32 arg1);
-void sprite_delete(void *object, s32 flags);
+void *sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
 UnkRefSlot *ref_assign(UnkRefSlot *slot, UnkRefObject *object);
 void func_002AA750(Scene *big, s32 which);

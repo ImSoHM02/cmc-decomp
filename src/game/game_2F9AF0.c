@@ -78,7 +78,7 @@ s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
 void *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);
 s32 snd_voice_is_playing(void);
-void snd_voice_stop(void);
+s32 snd_voice_stop(void);
 s32 flag_test(u16 flag);
 void flag_clear(u16 flag);
 void window_menu_setup(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);

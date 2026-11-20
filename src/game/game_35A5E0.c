@@ -106,13 +106,13 @@ void func_0014F610(void *p);
 UnkObjRef func_002143F0(AttrSetView *owner, s32 index);
 s32 stage_find_id(Stage *stage, const char *name, s32 arg2);
 s32 stage_entry_create_data(Stage *stage, s32 arg1, s32 arg2, u32 flags, void *data, s32 size);
-void stage_entry_stop(Stage *stage, s32 id);
+s32 stage_entry_stop(Stage *stage, s32 id);
 void entry_chain_track_setup(UnkEntryLink *link, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 s32 entry_link_flags(void *arg0);
 UnkEntryLink *entry_link_next(void *arg0);
 void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
 void stage_lights_remove(void *arg0, s32 arg1);
-void intlist_append(IntList *list, s32 value);
+s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 index);
 void hit_area_delete(HitArea *item, s32 flags);
 

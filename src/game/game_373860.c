@@ -754,7 +754,7 @@ extern "C" Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s16 flags) {
 
 extern "C" s32 anim2d_texture_bytes(struct Anim2D *item, s32 arg1);
 extern "C" void scene_list_push(void *renderer, s32 layer, void *node);
-extern "C" void clip_tick(Clip *clip, s32 arg1);
+extern "C" s32 clip_tick(Clip *clip, s32 arg1);
 extern "C" void *g_scene;
 
 /* The texture bytes of all 32 animations (anim2d_texture_bytes); anim2d_res_on_loaded keeps it under

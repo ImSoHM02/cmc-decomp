@@ -671,7 +671,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_sound);
 
 #ifdef NON_MATCHING
 extern "C" {
-void snd_queue_command(u32 command);
+s32 snd_queue_command(u32 command);
 s32 snd_song_is_playing(u8 group, u8 song);
 void flag_set(u16 flag);
 }
@@ -748,10 +748,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_music);
 #endif
 
 extern "C" {
-void snd_queue_command(u32 command);
+s32 snd_queue_command(u32 command);
 void snd_voice_cancel_queued(void);
 s32 snd_voice_is_playing(void);
-void snd_voice_stop(void);
+s32 snd_voice_stop(void);
 }
 
 #ifdef NON_MATCHING

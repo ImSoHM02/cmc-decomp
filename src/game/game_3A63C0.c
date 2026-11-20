@@ -68,7 +68,7 @@ extern u8 g_snd_queue_count;
 extern u16 D_0049C030;
 void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
-void snd_queue_command(s32 command);
+s32 snd_queue_command(s32 command);
 void snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
 s32 board_cursor_hit_test(void);
