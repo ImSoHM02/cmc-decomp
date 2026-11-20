@@ -34,11 +34,27 @@ typedef struct HitAreaList {
     /* 0x104 */ s32 current; /* the area the cursor is on (board_cursor_hit_test) or the script picked */
 } HitAreaList;
 
+/* The 0x32-byte hit grid at D_005055C0 (script_op_hit_area_set in game_3A63C0 allocates it and
+ * builds it with hit_area_init; it is not an item of g_hit_areas): a rectangle, two halfwords, a
+ * six-by-six grid of cell flags (hit_grid_cell_highlight toggles them; the cells' ids are the table
+ * D_00424390) and the result of the last hit_grid_test_point. script_op_hit_area_set_value stores
+ * values[n] for a script byte n, so n from 2 on would land in the cells. */
+typedef struct HitGrid {
+    /* 0x00 */ s16 left;
+    /* 0x02 */ s16 right;
+    /* 0x04 */ s16 top;
+    /* 0x06 */ s16 bottom;
+    /* 0x08 */ u16 values[2]; /* both set to hit_area_init's count */
+    /* 0x0C */ u8 cells[0x24];
+    /* 0x30 */ u8 hit; /* set when the last tested point was strictly inside the rectangle */
+} HitGrid;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 extern HitAreaList *g_hit_areas;
+extern HitGrid *D_005055C0;
 
 #ifdef __cplusplus
 }

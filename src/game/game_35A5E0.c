@@ -7,6 +7,7 @@
 #include "game/stage.h"
 #include "game/card.h"
 #include "game/board.h"
+#include "game/hitarea.h"
 
 /* The battle board at g_board (0x500 bytes, board_init constructs it, board_delete is its
  * deleting destructor; board_recreate recreates it): loading a board file into grids of 16-byte
@@ -93,17 +94,13 @@ typedef struct UnkBoardData {
 typedef void (*UnkActorStep1)(UnkActor *actor);
 typedef void (*UnkActorStep)(UnkActor *actor, s32 arg1);
 
-/* The objects of the table g_hit_areas (hit_area_delete is their deleting destructor). */
-typedef struct UnkObj3A4780 UnkObj3A4780;
 
 extern "C" {
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
-extern void *D_005055C0;
 extern void *g_light_set;
 extern void *g_scene;
-extern UnkObj3A4780 **g_hit_areas;
 
 void func_0014F610(void *p);
 UnkObjRef func_002143F0(AttrSetView *owner, s32 index);
@@ -117,7 +114,7 @@ void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
 void stage_lights_remove(void *arg0, s32 arg1);
 void intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 index);
-void hit_area_delete(UnkObj3A4780 *obj, s32 flags);
+void hit_area_delete(HitArea *item, s32 flags);
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
@@ -174,7 +171,7 @@ void board_move_range_update(u8 index);
 void func_00364D60(u8 index);
 void board_attack_range_update(u8 index, u8 mode);
 void board_mark_attack_range(UnkActor *actor);
-s32 hit_area_list_find_flagged(UnkObj3A4780 **table);
+s32 hit_area_list_find_flagged(HitAreaList *list);
 void board_mark_move_range(UnkActor *actor);
 void func_00363BD0(UnkActor *actor, s32 arg1);
 s32 board_tile_solid(Board *board, u16 id);
@@ -242,7 +239,7 @@ void board_recreate(void) {
     g_board = board;
 }
 
-/* Deletes the board and the object at D_005055C0. */
+/* Deletes the board and the hit grid at D_005055C0. */
 void board_destroy(void) {
     if (D_005055C0 != NULL) {
         func_003A5010(D_005055C0, 1);
@@ -440,12 +437,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_load);
 void board_clear(Board *board, s32 flags) {
     s32 i;
     s32 j;
-    UnkObj3A4780 **slot;
+    HitArea **slot;
     StageEntry *entry;
 
     if (g_hit_areas != NULL) {
         for (i = 0; i < 64; i++) {
-            slot = &g_hit_areas[i];
+            slot = &g_hit_areas->items[i];
             if (*slot != NULL) {
                 if (*slot != NULL) {
                     hit_area_delete(*slot, 1);
