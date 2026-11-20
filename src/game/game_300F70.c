@@ -360,6 +360,18 @@ extern "C" s32 snd_cmd_voice_set_volume(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_set_volume);
 #endif
 
+/* Sound command kind 0x15: snd_cmd_song's counterpart for the current voice song g_snd_voice_song,
+ * by byte 1 of the command word.
+ * - 0: stereo bit off (RPC 0x011E0000 with 0) and the four SPU2 voice volumes of its left
+ *   and right voices at half its volume (sceSdRemote);
+ * - 1: stereo bit on (0x011E0000 with 1), the left voice's left volume and the right voice's right
+ *   volume at its volume, the other two at 0;
+ * - 2: toggles its status between 0x81 and 0x84 with RPC 0x04200000 (its index in the voice song
+ *   records sent in D_004FDB70);
+ * - 4: stops it as snd_voice_song_stop does (RPC 0x040F0000, the four IOP blocks at 0x28 freed,
+ *   status 0x80) and sets the status to 0x85.
+ * Any other value does nothing. In every case it then clears the step D_0049BE94 and drops the
+ * command from the ring. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302FC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);
