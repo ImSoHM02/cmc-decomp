@@ -31541,8 +31541,11 @@ unsigned int* igPsx2CallStackTracer::vfunc74() {
     return (unsigned int*)_data;
 }
 
+/* Opens the file through the PS2 file I/O (fio) in a mode; a text file is read whole into the
+   text buffer. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__10igPsx2FileFQ26igFile8OpenMode);
 
+/* Closes an open file: flushes it (slot 0x78), closes the fio handle and frees the text buffer. */
 void igPsx2File::vfunc58() {
     if ((int)_fileHandle >= 0) {
         vfunc78();
@@ -31558,6 +31561,9 @@ void igPsx2File::vfunc58() {
     }
 }
 
+/* fopen-style open: names the file and maps the mode string (read, write, read-write and append,
+   each text or binary) to an open mode for slot 0x54; returns the file, or NULL for an unknown
+   mode or a failed open. */
 igFile* igPsx2File::vfunc5C(const char* name, const char* mode) {
     igResult result;
     ig_file_set_file_name(this, name);
@@ -31583,6 +31589,7 @@ igFile* igPsx2File::vfunc5C(const char* name, const char* mode) {
     return result == D_0042B278 ? NULL : this;
 }
 
+/* fclose-style close through slot 0x58. */
 void igPsx2File::vfunc60() {
     vfunc58();
 }
@@ -31660,6 +31667,8 @@ int igPsx2File::vfunc6C(const void* buffer, int size, int count) {
 }
 
 extern "C" int fioWrite(int fd, const void* buffer, int size);
+/* fflush: writes a text file's whole buffer back from offset 0 (fioLseek, fioWrite); always
+   returns 0. */
 int igPsx2File::vfunc78() {
     if (_isBinary) {
         return 0;
@@ -31757,6 +31766,8 @@ int igPsx2File::vfunc74(const char* format, ...) {
 }
 
 extern "C" int fioRead(int fd, void* buffer, int size);
+/* getc: a binary file reads one byte with fioRead, a text file takes the byte at the buffer
+   place and moves on; -1 at the end of the text. */
 int igPsx2File::vfunc7C() {
     if (_isBinary) {
         int c;
@@ -31770,6 +31781,8 @@ int igPsx2File::vfunc7C() {
     return _fBuf[_bufPos - 1];
 }
 
+/* ungetc: steps the text buffer's place back when the byte there is c and returns c; -1 for a
+   binary file, at position 0 or when the byte differs. */
 int igPsx2File::vfunc80(int c) {
     if (_isBinary) {
         return -1;
@@ -31784,6 +31797,7 @@ int igPsx2File::vfunc80(int c) {
     return c;
 }
 
+/* putc into the text buffer at the current place, growing it as needed; -1 for a binary file. */
 int igPsx2File::putc(int c) {
     if (_isBinary) {
         return -1;
@@ -31824,6 +31838,8 @@ char* igPsx2File::gets(char* buffer, int size) {
     return buffer;
 }
 
+/* Writes a string into the text buffer at the current place, growing it as needed; returns the
+   length, or -1 for NULL or a binary file. */
 int igPsx2File::puts(const char* s) {
     if (s == NULL) {
         return -1;
@@ -31892,6 +31908,8 @@ int igPsx2File::vfunc94() {
 extern "C" char D_0042EF48[];
 extern "C" char D_0042EF50[];
 extern "C" char* D_00470C78;
+/* Picks the global device prefix D_00470C78: D_0042EF50 when D_00470C80 is set, else D_0042EF48
+   unless a prefix is already set. */
 extern "C" void func_00187EB0() {
     if (D_00470C80 == 0) {
         if (D_00470C78 == NULL) {
@@ -31903,12 +31921,15 @@ extern "C" void func_00187EB0() {
 }
 
 extern "C" igStringRef func_00188020(const char* prefix, const char* name);
+/* Returns a copy (func_0014F730) of name joined to the global device prefix. */
 extern "C" char* func_00187F00(const char* name) {
     igStringRef path = func_00188020(D_00470C78, name);
     return func_0014F730(path._string);
 }
 
 extern "C" igStringRef func_00188020(const char* prefix, const char* name);
+/* Sets the complete file name to the device prefix joined with name (func_00188020) and returns
+   it. */
 const char* igPsx2File::vfunc9C(const char* name) {
     igStringRef path = func_00188020(_prefix._string, name);
     _completeFilename = path;
@@ -33542,6 +33563,7 @@ igMetaObject* igPsx2File::getMeta() {
     return _Meta;
 }
 
+/* Starts the file with the global device prefix D_00470C78. */
 void igPsx2File::vfunc28() {
     _prefix = D_00470C78;
 }
