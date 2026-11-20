@@ -94,7 +94,7 @@ void flag_clear(u16 flag);
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
-void func_0039FE10(void *self, u8 a, u8 b);
+void battle_side_start_script(void *self, u8 a, u8 b);
 void battle_obj_set_msg(BattleObj *obj, s32 arg);
 void battle_obj_clear_texts(BattleObj *obj);
 void battle_obj_load_msg(BattleObj *obj);
@@ -355,7 +355,7 @@ s32 script_op_nop_4171B0_0(void) {
     return 0x81;
 }
 
-/* Unless flag 0x42D is set or game flags 0x445.. read 2, calls func_0039FE10 on D_00505380
+/* Unless flag 0x42D is set or game flags 0x445.. read 2, calls battle_side_start_script on D_00505380
  * with the two operand bytes. Returns 0x81. */
 s32 script_op_4171B0_1(void) {
     if (flag_test(0x42D) != 0 || (flag_get_number(0x445, 2) & 0xFFFF) == 2) {
@@ -363,7 +363,7 @@ s32 script_op_4171B0_1(void) {
         return 0x81;
     } else {
         u8 *op = g_script_data.code + g_script_data.pos;
-        func_0039FE10(D_00505380, op[0], op[1]);
+        battle_side_start_script(D_00505380, op[0], op[1]);
         g_script_data.pos += 2;
         return 0x81;
     }

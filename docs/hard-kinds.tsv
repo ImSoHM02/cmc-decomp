@@ -189,7 +189,7 @@ game/game_33D360	func_00340630	sched		199
 game/game_373860	actor_cell_index	compiler	7	200
 game/game_2B2C00	prev_power_of_two	struct		201
 game/game_2B2C00	camera_node_apply_screen_offset	type		202
-game/game_39B9F0	hit_area_list_find_next,func_003A4EA0	compiler	3	203
+game/game_39B9F0	hit_area_list_find_next,hit_area_list_find_key	compiler	3	203
 game/game_337FF0	func_0033BB80	sched		204
 game/game_337FF0, game/game_33D360	func_0033C4A0	slot		205
 game/game_340C20	instantiateVtable__21ssExBlendFunctionAttrFv,instantiateVtable__25ssCustomAnimationCombinerFv,instantiateVtable__19ssBlendFunctionAttrFv	type		206
@@ -540,14 +540,14 @@ game/game_3239B0	stage_light_init_shared,cell_pos_set	sched		551
 game/game_3239B0	stage_light_set_color_rgb,scene_set_clear_color,stage_lights_set	compiler	21	552
 game/game_3239B0	battle_attack_face_actors	struct		553
 game/game_3239B0	board_marker_move_to_cell	sched		554
-game_38C400/game_39B9F0 (game26)	func_0038C420,card_data_get,func_0038C4C0	compiler	9	555
-game_38C400/game_39B9F0 (game26)	func_0038C510	compiler	8	556
+game_38C400/game_39B9F0 (game26)	player_char_data_get,card_data_get,card_model_fit_get	compiler	9	555
+game_38C400/game_39B9F0 (game26)	battle_exp_level_scale	compiler	8	556
 game_38C400/game_39B9F0 (game26)	actor_set_card	type		557
 game_38C400/game_39B9F0 (game26)	actor_element_bonus	type		558
 game_38C400/game_39B9F0 (game26)	actor_can_pay_cost	compiler	20	559
 game_38C400/game_39B9F0 (game26)	actor_effect_start	type		560
-game_38C400/game_39B9F0 (game26)	func_003938E0,func_00393950,func_003937C0	slot		561
-game_38C400/game_39B9F0 (game26)	actor_dim_if_cannot_act,func_00396940	colour		562
+game_38C400/game_39B9F0 (game26)	actor_element_variant_id_pct,actor_element_variant_id,actor_card_variant_id	slot		561
+game_38C400/game_39B9F0 (game26)	actor_dim_if_cannot_act,actor_refresh_dim	colour		562
 game_38C400/game_39B9F0 (game26)	battle_item_free,battle_part_free	compiler	20	563
 game_38C400/game_39B9F0 (game26)	actor_add_exp	compiler	1	564
 game_38C400/game_39B9F0 (game26)	script_op_set_attacker_card,script_op_set_target_card	sched		565
@@ -630,7 +630,7 @@ alchemy/alchemy_1169E0	func_0016E4E0	struct		641
 game/game_3239B0	board_cell_under	sched		642
 game/game_373860	cell_snap	sched		643
 game/game_38B320	script_op_459650_18	type		644
-game/game_38C400	func_0039A3E0	colour		645
+game/game_38C400	actor_list_foes_on_cells	colour		645
 game/game_32E630	func_003323E0	sched		646
 game/game_32E630	func_00331780	struct		647
 game/game_3A63C0	script_op_hit_area_test_current	sched		648
@@ -647,7 +647,7 @@ game/game_2FC0B0	snd_voice_count_queued	slot		658
 game/game_300F70	snd_cmd_wait_song_ramp	slot		659
 game/game_300F70	snd_cmd_wait_voice_set_ramp	slot		660
 game/game_3B8680	file_queue_drop_all	compiler	33	661
-game/game_39B9F0	script_op_424320_14	struct		662
+game/game_39B9F0	script_op_cells_mark_all	struct		662
 game/game_39B9F0	hit_area_list_delete	compiler	33	663
 game/game_2AFC10	xform_scale_from_to	sched		664
 game/game_2E7D50	script_op_card_error_jump	slot		665
@@ -676,7 +676,7 @@ game/game_2AFC10	color_fade_to	compiler	20	687
 game/game_2AFC10	xform_build_matrix	struct		688
 game/game_337FF0	actor_scene_add_light_enables	struct		689
 game/game_3B1960	script_op_money_reward_compute	struct		690
-game/game_39B9F0	script_op_424320_8	compiler	16	691
+game/game_39B9F0	script_op_items_clear_bit1	compiler	16	691
 game/game_2B2C00	camera_node_move_point_x,camera_node_move_point_y	compiler	19	692
 game/game_2C3500	script_op_entry_stop	compiler	19	693
 game/game_300F70	func_00303C40	type		694
@@ -702,7 +702,7 @@ game/game_3B1960	file_queue_alloc_buffer	sched		713
 game/game_2B2C00	anim_bit_alloc	compiler	33	714
 game/game_2B7750	heap_insert_slot	compiler	4	715
 game/game_2A7270	func_002AA630	struct		716
-game/game_38C400	func_00393A40	stack		717
+game/game_38C400	battle_side_items_value	stack		717
 game/game_2E7D50	script_op_415F80_28	compiler	3	718
 game/game_300F70	battle_obj_show	colour		719
 game/game_300F70	battle_obj_clear_texts	slot		720
@@ -984,7 +984,7 @@ game/game_3B1960	script_op_424660_32	struct		1006
 game/game_3B1960	script_op_424660_25	struct		1007
 game/game_2CB350	script_op_board_parts_load	struct		1008
 game/game_2FC0B0	snd_voice_song_apply_volume	struct		1009
-game/game_39B9F0	script_op_4243C0_4	struct		1010
+game/game_39B9F0	script_op_marker_clip_show	struct		1010
 game/game_37E970	script_op_4594B0_15	struct		1011
 game/game_353BD0	func_00358790	struct		1012
 game/game_2D9980	script_op_4157B0_57	struct		1013
@@ -1010,7 +1010,7 @@ game/game_32E630	refarray_copy	struct		1032
 game/game_353BD0	func_00357A50	struct		1033
 game/game_337FF0	actor_fade_color	struct		1034
 game/game_337FF0	shaderbuf_set_transparent	struct		1035
-game/game_38C400	func_00396770	struct		1036
+game/game_38C400	node_cluts_mark_dirty	struct		1036
 game/game_3D6B00	sort_run	struct		1037
 game/game_3BC880	ai_build_moves	struct		1038
 game/game_37E970	script_op_menu_parts_take	struct		1039

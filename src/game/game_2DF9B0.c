@@ -53,7 +53,7 @@ s32 func_002A9B80(void);
 s32 script_jump_switch(s32 arg0);
 void flag_clear(u16 flag);
 s32 flag_test(u16 flag);
-s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
+s32 actor_set_acted(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 void actor_dim_if_cannot_act(UnkActor *actor, s32 arg1);
 void actor_restore_pose(UnkActor *actor);
 void actors_end_turn(void);
@@ -419,7 +419,7 @@ s32 script_op_current_from_selected(void) {
     return 1;
 }
 
-/* Ends the current actor's action (0xFE: the selected actor's) through func_003916E0, clearing bit
+/* Ends the current actor's action (0xFE: the selected actor's) through actor_set_acted, clearing bit
  * 1 of its card byte 0x11 when flag 0x404 or 0x84 is set; otherwise also resets the player's 0x18
  * and calls actor_dim_if_cannot_act on the player's live actors when bit 0 of the card byte is set. The
  * exact meaning is open. */
@@ -432,21 +432,21 @@ s32 script_op_4410D0_8(void) {
         actor = &g_board_actors[D_00503230.current];
     }
     if (flag_test(0x404)) {
-        func_003916E0(actor, 0);
+        actor_set_acted(actor, 0);
         actor->info->bits11.bit1 = 0;
         g_script_data.pos += 1;
         return 1;
     }
     if (flag_test(0x84)) {
         flag_clear(0x84);
-        func_003916E0(actor, 0);
+        actor_set_acted(actor, 0);
         actor->info->bits11.bit1 = 0;
         g_script_data.pos += 1;
         return 1;
     }
     g_battle_state.players[g_battle_state.vars.side].unk18 = 0;
     g_battle_state.players[g_battle_state.vars.side].bits1C.bit1 = 0;
-    func_003916E0(actor, 1);
+    actor_set_acted(actor, 1);
     if (actor->info->bits11.bit0) {
         s32 end;
         s32 i;

@@ -125,7 +125,7 @@ Every patch is made by `tools/download_tools.py` from public bases (2.3-991202, 
 | `bh` | `load_hoist` | cpatch9 | 3.0-011126's rule, reduced | a load through a pointer is invariant when the loop has no store and no call | 32 | 6 closer, 0 exact |
 | `al` | `alignlabel` | cpatch12 | 2.3.3's rule, written | a label whose falling block has loop weight >= 8 gets a `nop` at the end of that block when it would sit at 4 mod 8 | 33 | 27 drafts exact |
 | `al2` | `alignlabel_empty` | cpatch13 | written | the `nop` goes into the empty block 2.3 starts after a call, which survives when a branch-likely copied the label's head | 33 | 22 drafts at 100% |
-| `al3` | `alignlabel_fill`, `alignlabel_slot` | cpatch13 | written | no pad after the nop fill's block-end `nop` (it already aligns); the slot filler takes nothing from a marked fall-through head | 33 | `func_00396770` |
+| `al3` | `alignlabel_fill`, `alignlabel_slot` | cpatch13 | written | no pad after the nop fill's block-end `nop` (it already aligns); the slot filler takes nothing from a marked fall-through head | 33 | `node_cluts_mark_dirty` |
 
 Tried and not adopted: `move_qmove` on 3.0-011126 (compid2), the value-1 variant of `ra_reserved` (same bytes), `promote_cmp`, `_ns`, `_nss` (cpatch7), `loop_limit200` (cpatch9: one function worse), `sr_callskip` and `sr_callshl` (cpatch10: 14 and 12 exact lost; the game does strength-reduce in some call loops), `alignlabel_bslot` (cpatch13: over-applies), the kdsched1 "true arm first" conditional move (moves 34 matched functions), kd1study's first `promote_cmp` site (became cpatch6). Many.
 

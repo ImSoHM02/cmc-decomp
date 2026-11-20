@@ -62,7 +62,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_ai_lists_clear` | loop unrolled | fine | Eight bytes each of four arrays, row stride 0x2E. |
 | `script_op_ai_find_near_actor` | lost track | fine | Clamps and bounds in the game's order. |
 | `script_op_actor_show` | boolean | fine | `movz` against a compare. |
-| `func_00393950` | `v0` one side | fine | `u16` return, both paths equal. |
+| `actor_element_variant_id` | `v0` one side | fine | `u16` return, both paths equal. |
 | `script_op_4157B0_32`, `script_op_4157B0_53` | `?alt`; `v0` | fine | `moving` and the return values read. |
 | `actor_element_bonus` | `v0` | fine | Both returns multiply by `scale`. |
 | `actor_resolve_code` | `v0` | fine | The game inlines `actor_find_by_owner`; its asm is the same loop. |

@@ -141,7 +141,7 @@ Listed in `jtbl_00415F00`.
 
 Puts a new card (id regs[5], level regs[6]) in battle slot regs[4] and makes it the current actor: slots 0 and 16 take the fixed id 0x115. regs[1]: the load result; regs[2]: the side.
 
-Listed in `D_0040B870`, `jtbl_00415F00`. Calls in other units [`actor_set_card`](game_38C400.md#actor_set_card), [`func_003937C0`](game_38C400.md#func_003937c0), [`func_00393950`](game_38C400.md#func_00393950).
+Listed in `D_0040B870`, `jtbl_00415F00`. Calls in other units [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_card_variant_id`](game_38C400.md#actor_card_variant_id), [`actor_element_variant_id`](game_38C400.md#actor_element_variant_id).
 
 ### `script_op_nop_4158F0_249`
 

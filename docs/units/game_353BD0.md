@@ -438,13 +438,13 @@ Listed in `g_battle_screen_ops`.
 
 `0x359940`, 528 bytes, guarded (99.1%); no comment yet.
 
-Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_clamp_stats`](game_38C400.md#actor_clamp_stats), [`func_0038DF20`](game_38C400.md#func_0038df20), [`func_0038FBE0`](game_38C400.md#func_0038fbe0) and 1 more.
+Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_clamp_stats`](game_38C400.md#actor_clamp_stats), [`actor_add_tile_bonus`](game_38C400.md#actor_add_tile_bonus), [`actor_add_cell_bonus`](game_38C400.md#actor_add_cell_bonus) and 1 more.
 
 ### `func_00359B50`
 
 `0x359B50`, 736 bytes, guarded (90.3%); no comment yet.
 
-Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_clamp_stats`](game_38C400.md#actor_clamp_stats), [`func_0038DF20`](game_38C400.md#func_0038df20), [`func_0038FBE0`](game_38C400.md#func_0038fbe0) and 1 more.
+Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_clamp_stats`](game_38C400.md#actor_clamp_stats), [`actor_add_tile_bonus`](game_38C400.md#actor_add_tile_bonus), [`actor_add_cell_bonus`](game_38C400.md#actor_add_cell_bonus) and 1 more.
 
 ### `script_op_element_relation`
 

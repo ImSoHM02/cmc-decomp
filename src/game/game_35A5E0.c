@@ -172,7 +172,7 @@ void func_003646D0(u8 index);
 void func_00364D60(u8 index);
 void func_003651C0(u8 index, u8 mode);
 void func_00362BF0(UnkActor *actor);
-s32 func_003A4EF0(UnkObj3A4780 **table);
+s32 hit_area_list_find_flagged(UnkObj3A4780 **table);
 void func_00362380(UnkActor *actor);
 void func_00363BD0(UnkActor *actor, s32 arg1);
 s32 board_tile_solid(Board *board, u16 id);
@@ -1310,7 +1310,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00364ED0);
 /* Clears cell flag 0x10 and, unless the actor's card has bit 3 of 0x10 set (mode 2 ignores
  * it) or byte 0x135 is 0, resets every cell's byte 0x05 to 0xFF and bits 0-1, runs
  * func_00362BF0 on the actor and sets bit 0 of 0x155 when an active actor of another side (or
- * any side with game flag 0x43D) stands on a cell with flag 0x10, or func_003A4EF0 reports
+ * any side with game flag 0x43D) stands on a cell with flag 0x10, or hit_area_list_find_flagged reports
  * one. */
 #ifdef NON_MATCHING
 void func_003651C0(u8 index, u8 mode) {
@@ -1362,7 +1362,7 @@ void func_003651C0(u8 index, u8 mode) {
             }
         }
     }
-    if (!actor->bits155.bit0 && g_hit_areas != NULL && func_003A4EF0(g_hit_areas) > 0) {
+    if (!actor->bits155.bit0 && g_hit_areas != NULL && hit_area_list_find_flagged(g_hit_areas) > 0) {
         actor->bits155.bit0 = 1;
     }
 }

@@ -48,7 +48,7 @@ struct IntNode {
 
 /* The int list (IntList) is in game/actor.h. */
 
-/* What func_0038C420 returns for a card number. */
+/* What player_char_data_get returns for a card number. */
 typedef struct UnkCardData {
     /* 0x00 */ char pad00[6];
     /* 0x06 */ u8 unk06;
@@ -80,7 +80,7 @@ void func_0014F780(void *p);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 start, u16 count);
 s32 actor_resolve_code(s32 arg0, s32 arg1);
-UnkCardData *func_0038C420(u8 card);
+UnkCardData *player_char_data_get(u8 card);
 s32 board_cell_tile_at(void *board, s32 x, s32 y);
 
 IntNode *__dt__7IntNodeFv(IntNode *node, s32 flags);
@@ -899,7 +899,7 @@ s32 func_00344260(MsgBuf *pkt, MsgBuf *text) {
         u8 id;
         s32 width;
 
-        data = func_0038C420(card);
+        data = player_char_data_get(card);
         id = card;
         width = (u16)msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, id, 0), 0);
 

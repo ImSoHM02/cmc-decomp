@@ -91,8 +91,8 @@ void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void *__ct__7IntListFv(void *list);
-void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
-void func_0038FC80(UnkActor *actor, s32 arg1, u8 x, u8 z, s32 arg4);
+void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
+void actor_add_cell_bonus_at(UnkActor *actor, s32 arg1, u8 x, u8 z, s32 arg4);
 void sort_alloc(u16 count);
 void sort_add(u8 slot, u16 a, u16 b, u8 c);
 void sort_run(s32 a, s32 b, s32 c);
@@ -137,8 +137,8 @@ void xform_move_to(void *a, void *b, s32 c, s32 d);
 igVec4f *xform_get_angles(void *pose);
 void xform_turn_to_angles(void *pose, f32 *angles, s32 time, s32 mode);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
-s32 func_003937C0(UnkActor *actor, s32 id);
-s32 func_00393950(UnkActor *actor, u16 id);
+s32 actor_card_variant_id(UnkActor *actor, s32 id);
+s32 actor_element_variant_id(UnkActor *actor, u16 id);
 void cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
 void cam_anim_clear_clips(s32 a);
 void camera_set_state(s32 a, s32 b);
@@ -1354,8 +1354,8 @@ s32 script_op_card_list_sort(void) {
         actor->info->owner = g_battle_state.vars.side;
         actor->info->bits10.bit3 = 0;
         actor_set_card(actor, g_battle_state.cards[slot].id, 0);
-        func_0038DF20(actor, g_battle_state.vars.unk14E, 0);
-        func_0038FC80(actor, 0, g_cursor_cell_x, g_cursor_cell_y, 0);
+        actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
+        actor_add_cell_bonus_at(actor, 0, g_cursor_cell_x, g_cursor_cell_y, 0);
         switch (D_004934ED.value) {
         case 0:
             sort_add(slot, actor->unk158, actor->info->id, actor->info->level);
@@ -1453,10 +1453,10 @@ s32 script_op_card_list_pick(void) {
     if (slot == 0 || slot == 16) {
         actor->info->owner = owner;
         actor_set_card(actor, 0x115, 1);
-        g_script_data.regs[1].w = func_003937C0(actor, 0x115);
+        g_script_data.regs[1].w = actor_card_variant_id(actor, 0x115);
     } else {
         actor_set_card(actor, g_battle_state.cards[(u8)slot].id, 1);
-        g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
+        g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
     }
     D_00503230.current = slot;
     g_script_data.regs[3].w = (u8)slot;
@@ -1661,7 +1661,7 @@ s32 script_op_item_list_sort(void) {
         actor->info->owner = g_battle_state.vars.side;
         actor->info->bits10.bit3 = 0;
         actor_set_card(actor, g_battle_state.items[slot].id, 0);
-        func_0038DF20(actor, g_battle_state.vars.unk14E, 0);
+        actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
         switch (D_004934ED.value) {
         case 0:
             sort_add(slot, actor->unk158, actor->info->id, actor->info->level);
@@ -1708,7 +1708,7 @@ s32 script_op_item_list_sort(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_item_list_sort);
 #endif
 
-extern "C" s32 func_00393A40(u8 side);
+extern "C" s32 battle_side_items_value(u8 side);
 /* Selects or unselects (flag1) the item under the list cursor, checking flag 0x476 and the player's
  * count and cost limits, and jumps by one of the operand offsets for each outcome. */
 #ifdef NON_MATCHING
@@ -1742,7 +1742,7 @@ s32 script_op_item_list_toggle(void) {
         return 1;
     }
     count = 0;
-    total = func_00393A40(side);
+    total = battle_side_items_value(side);
     actor->info->level = item->level;
     actor->info->owner = side;
     actor_set_card(actor, item->id, 1);

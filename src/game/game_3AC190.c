@@ -117,7 +117,7 @@ void hit_area_list_delete(UnkPanelList *list, s32 arg);
 void hit_area_list_add(UnkPanelList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u8 g, s32 h, s32 i);
 void hit_area_list_assign(UnkPanelList *list, u8 a, u8 b, u8 *script);
 s32 hit_area_list_find_next(UnkPanelList *list, u8 a, s32 *out);
-s32 func_003A4EA0(UnkPanelList *list, u8 a, s32 *out);
+s32 hit_area_list_find_key(UnkPanelList *list, u8 a, s32 *out);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_attack_test_setup(void);
 s32 script_op_nop_4243C0_69(void); s32 script_op_nop_4243C0_70(void); s32 script_op_nop_4243C0_71(void); s32 script_op_4243C0_72(void);
@@ -840,7 +840,7 @@ s32 script_op_hit_area_delete(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_hit_area_delete);
 #endif
 
-/* Script opcode: sets the list's current area from hit_area_list_find_next (op[0] 0) or func_003A4EA0 (1) for
+/* Script opcode: sets the list's current area from hit_area_list_find_next (op[0] 0) or hit_area_list_find_key (1) for
  * op[1], or to op[1] itself (2). Does not advance g_script_pos. */
 s32 script_op_hit_area_select(void) {
     s32 out;
@@ -853,7 +853,7 @@ s32 script_op_hit_area_select(void) {
         }
         break;
     case 1:
-        if (func_003A4EA0(g_hit_areas, arg, &out)) {
+        if (hit_area_list_find_key(g_hit_areas, arg, &out)) {
             g_hit_areas->current = out;
         }
         break;
@@ -1111,7 +1111,7 @@ s32 script_op_attack_test_setup(void) {
     return 1;
 }
 
-extern "C" s32 func_0038C510(s8 diff, u16 value);
+extern "C" s32 battle_exp_level_scale(s8 diff, u16 value);
 extern "C" void actor_add_exp(UnkActor *actor, u16 amount);
 
 /* Script opcode: the experience award after an attack (op[0] 0 attacker, 1 target, 2 clears the
@@ -1150,9 +1150,9 @@ s32 script_op_exp_award(void) {
         card = &g_card_data[otherInfo->id];
         if (state->damage != 0 && state->hit) {
             if (state->knockedOut != 0) {
-                actor_add_exp(actor, func_0038C510(otherInfo->level - info->level, card->exp));
+                actor_add_exp(actor, battle_exp_level_scale(otherInfo->level - info->level, card->exp));
             } else {
-                actor_add_exp(actor, func_0038C510(otherInfo->level - info->level, card->exp / 10));
+                actor_add_exp(actor, battle_exp_level_scale(otherInfo->level - info->level, card->exp / 10));
             }
         }
         g_selected_actor = actor - g_board_actors;
@@ -1176,9 +1176,9 @@ s32 script_op_exp_award(void) {
         card = &g_card_data[other->info->id];
         if (state->damage != 0 && state->unk0A != 0 && state->hit) {
             if (state->bit14_3) {
-                actor_add_exp(actor, func_0038C510(other->info->level - actor->info->level, card->exp));
+                actor_add_exp(actor, battle_exp_level_scale(other->info->level - actor->info->level, card->exp));
             } else {
-                actor_add_exp(actor, func_0038C510(other->info->level - actor->info->level, card->exp / 10));
+                actor_add_exp(actor, battle_exp_level_scale(other->info->level - actor->info->level, card->exp / 10));
             }
         }
         g_selected_actor = actor - g_board_actors;

@@ -234,9 +234,9 @@ Listed in `jtbl_004410D0`.
 
 `0x2E06D0`, 608 bytes, C.
 
-Ends the current actor's action (0xFE: the selected actor's) through func_003916E0, clearing bit 1 of its card byte 0x11 when flag 0x404 or 0x84 is set; otherwise also resets the player's 0x18 and calls actor_dim_if_cannot_act on the player's live actors when bit 0 of the card byte is set. The exact meaning is open.
+Ends the current actor's action (0xFE: the selected actor's) through actor_set_acted, clearing bit 1 of its card byte 0x11 when flag 0x404 or 0x84 is set; otherwise also resets the player's 0x18 and calls actor_dim_if_cannot_act on the player's live actors when bit 0 of the card byte is set. The exact meaning is open.
 
-Listed in `jtbl_004410D0`. Calls in other units [`flag_clear`](game_317E20.md#flag_clear), [`flag_test`](game_317E20.md#flag_test), [`func_003916E0`](game_38C400.md#func_003916e0), [`actor_dim_if_cannot_act`](game_38C400.md#actor_dim_if_cannot_act).
+Listed in `jtbl_004410D0`. Calls in other units [`flag_clear`](game_317E20.md#flag_clear), [`flag_test`](game_317E20.md#flag_test), [`actor_set_acted`](game_38C400.md#actor_set_acted), [`actor_dim_if_cannot_act`](game_38C400.md#actor_dim_if_cannot_act).
 
 ### `script_op_4410D0_9`
 

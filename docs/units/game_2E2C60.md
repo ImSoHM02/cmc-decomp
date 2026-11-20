@@ -439,7 +439,7 @@ Listed in `jtbl_00415E80`.
 
 `0x2E6610`, 1056 bytes, asm.
 
-Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80): step 7 asks four choosers in turn (func_003CB3E0, func_003C7610, func_003C7A90, func_003C8560); with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the percentages D_00509844-D_0050984A, then moves on (0x81).
+Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80): step 7 asks four choosers in turn (func_003CB3E0, ai_decide_queued_order, ai_decide_target_attack, func_003C8560); with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the percentages D_00509844-D_0050984A, then moves on (0x81).
 
 Listed in `jtbl_00415E80`. Calls in other units [`ai_create`](game_3BC880.md#ai_create), [`ai_destroy`](game_3BC880.md#ai_destroy), [`ai_build_threat_map`](game_3BC880.md#ai_build_threat_map), [`ai_reset`](game_3BC880.md#ai_reset), [`ai_build_side1_moves`](game_3BC880.md#ai_build_side1_moves), [`ai_weigh_criteria`](game_3BC880.md#ai_weigh_criteria) and 9 more.
 
@@ -471,9 +471,9 @@ Listed in `jtbl_00415E80`.
 
 `0x2E71B0`, 208 bytes, C.
 
-Goes to op[2..3] (op[2] is also the third search argument) when func_003BEF40 finds something for op[0..2] on the whole board, else skips the 5 operand bytes. What it looks for is not known yet.
+Goes to op[2..3] (op[2] is also the third search argument) when ai_test_area_condition finds something for op[0..2] on the whole board, else skips the 5 operand bytes. What it looks for is not known yet.
 
-Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md#func_003bef40).
+Listed in `jtbl_00415E80`. Calls in other units [`ai_test_area_condition`](game_3BC880.md#ai_test_area_condition).
 
 ### `script_op_ai_find_in_cell`
 
@@ -481,7 +481,7 @@ Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md
 
 The same on the one cell (op[5], op[6]), clamped to the board.
 
-Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md#func_003bef40).
+Listed in `jtbl_00415E80`. Calls in other units [`ai_test_area_condition`](game_3BC880.md#ai_test_area_condition).
 
 ### `script_op_ai_find_in_rect`
 
@@ -489,7 +489,7 @@ Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md
 
 The same on the rectangle op[5..8] clamped to the board.
 
-Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md#func_003bef40).
+Listed in `jtbl_00415E80`. Calls in other units [`ai_test_area_condition`](game_3BC880.md#ai_test_area_condition).
 
 ### `script_op_ai_find_near_actor`
 
@@ -497,7 +497,7 @@ Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md
 
 The same around actor op[5] within op[6] cells; the actor must be live and not bit 4.
 
-Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md#func_003bef40).
+Listed in `jtbl_00415E80`. Calls in other units [`ai_test_area_condition`](game_3BC880.md#ai_test_area_condition).
 
 ### `script_op_ai_lists_clear`
 

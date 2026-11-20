@@ -41,8 +41,8 @@ extern u16 D_00509846;
 extern u16 D_00509848;
 extern u16 D_0050984A;
 void actor_set_card(UnkActor *actor, s32 id, s32 arg2);
-void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
-void func_0038FBE0(UnkActor *actor, s32 arg1);
+void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
+void actor_add_cell_bonus(UnkActor *actor, s32 arg1);
 void actor_effect_apply(UnkActor *actor);
 void actor_clamp_stats(UnkActor *actor);
 s32 func_00359940(MsgBuf *pkt);
@@ -1249,8 +1249,8 @@ s32 func_00359940(MsgBuf *pkt) {
     s32 owner;
     if (info->bits10.bit3 == 0) {
         actor_set_card(actor, (u16)id, 0);
-        func_0038DF20(actor, g_battle_state.vars.unk14E, 1);
-        func_0038FBE0(actor, 1);
+        actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 1);
+        actor_add_cell_bonus(actor, 1);
         actor_effect_apply(actor);
         actor_clamp_stats(actor);
         owner = (s8)actor->info->owner;
@@ -1295,8 +1295,8 @@ s32 func_00359B50(MsgBuf *pkt) {
     s32 owner;
     if (info->bits10.bit3 == 0) {
         actor_set_card(actor, id, 0);
-        func_0038DF20(actor, g_battle_state.vars.unk14E, 1);
-        func_0038FBE0(actor, 1);
+        actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 1);
+        actor_add_cell_bonus(actor, 1);
         actor_effect_apply(actor);
         actor_clamp_stats(actor);
         owner = (s8)actor->info->owner;
@@ -1308,8 +1308,8 @@ s32 func_00359B50(MsgBuf *pkt) {
     } else {
         CardData *card = &g_card_data[g_card_data[id].unk11 + 0x116];
         actor_set_card(actor, id, 0);
-        func_0038DF20(actor, g_battle_state.vars.unk14E, 1);
-        func_0038FBE0(actor, 1);
+        actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 1);
+        actor_add_cell_bonus(actor, 1);
         actor_effect_apply(actor);
         actor_clamp_stats(actor);
         owner = (s8)actor->info->owner;

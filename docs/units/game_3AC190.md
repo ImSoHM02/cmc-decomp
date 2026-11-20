@@ -391,9 +391,9 @@ Listed in `jtbl_00424610`. Calls in other units [`func_00338EA0`](game_337FF0.md
 
 `0x3AE610`, 176 bytes, C.
 
-Script opcode: sets the list's current area from hit_area_list_find_next (op[0] 0) or func_003A4EA0 (1) for op[1], or to op[1] itself (2). Does not advance g_script_pos.
+Script opcode: sets the list's current area from hit_area_list_find_next (op[0] 0) or hit_area_list_find_key (1) for op[1], or to op[1] itself (2). Does not advance g_script_pos.
 
-Listed in `jtbl_00424610`. Calls in other units [`hit_area_list_find_next`](game_39B9F0.md#hit_area_list_find_next), [`func_003A4EA0`](game_39B9F0.md#func_003a4ea0).
+Listed in `jtbl_00424610`. Calls in other units [`hit_area_list_find_next`](game_39B9F0.md#hit_area_list_find_next), [`hit_area_list_find_key`](game_39B9F0.md#hit_area_list_find_key).
 
 ### `script_op_424610_9`
 
@@ -537,7 +537,7 @@ Listed in `jtbl_00424660`.
 
 Script opcode: the experience award after an attack (op[0] 0 attacker, 1 target, 2 clears the attacker's pending experience); skipped while flag_get_number(0x445, 2) is non-zero. See docs/game-engine.md 3.1.
 
-Listed in `jtbl_00424660`. Calls in other units [`flag_get_number`](game_317E20.md#flag_get_number), [`func_0038C510`](game_38C400.md#func_0038c510), [`actor_add_exp`](game_38C400.md#actor_add_exp).
+Listed in `jtbl_00424660`. Calls in other units [`flag_get_number`](game_317E20.md#flag_get_number), [`battle_exp_level_scale`](game_38C400.md#battle_exp_level_scale), [`actor_add_exp`](game_38C400.md#actor_add_exp).
 
 ### `script_op_exp_jump_if_none`
 

@@ -25,7 +25,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 |---|---|---|
 | `CellIdChoices` | 0x10 | Eight cell ids picked by a script operand's low nibble (g_cell_id_choices, script_op_board_cells_from_grid1). |
 | `UnkValueTable` | 0x208 | The object at D_005055C0: 16-bit values indexed by a script byte from 0x08. |
-| `UnkHitAreaView` | 0x31 | The hit area at D_005055C0 as func_003A5060 sees it (game_39B9F0's UnkHitArea): 0x30 is set when the last tested point was inside. |
+| `UnkHitAreaView` | 0x31 | The hit area at D_005055C0 as hit_grid_test_point sees it (game_39B9F0's UnkHitArea): 0x30 is set when the last tested point was inside. |
 | `EntryScale` | 0x10 | The scale script_op_entry_scale_xz passes to xform_scale_from_to: x and z, y fixed at 1. |
 | `UnkCardRange` | 0x4 | A card's 4-byte entry at D_00423AC2, picked by the card record's byte 7. |
 | `UnkEntryXform` |  | The object at a stage entry's 0xB0: a matrix at 0x20. |
@@ -389,9 +389,9 @@ Listed in `jtbl_004243C0`. Calls in other units [`board_cursor_hit_test`](game_3
 
 `0x3AA0C0`, 272 bytes, C.
 
-Script opcode: while g_actor_set.menu.unk12 is below 2, func_0039A3E0 fills the list for the actor 0xFE; an empty list (or unk12 2 or more) takes the signed 16-bit relative jump.
+Script opcode: while g_actor_set.menu.unk12 is below 2, actor_list_foes_on_cells fills the list for the actor 0xFE; an empty list (or unk12 2 or more) takes the signed 16-bit relative jump.
 
-Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_0039A3E0`](game_38C400.md#func_0039a3e0).
+Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`actor_list_foes_on_cells`](game_38C400.md#actor_list_foes_on_cells).
 
 ### `script_op_save_attacker_side`
 
@@ -429,9 +429,9 @@ Listed in `jtbl_004243C0`. Calls in other units [`__nw__FUi`](runtime.md#__nw__f
 
 `0x3AA6C0`, 320 bytes, guarded (89.3%).
 
-Script step: queues sound command 0x9030085 when the hit area D_005055C0 exists, then waits (0x80) for the sound queue to empty; tests the current actor's snapped cell against the hit area (func_003A5060) and plays sound D_0049C030 when it is inside. Returns 1 when done.
+Script step: queues sound command 0x9030085 when the hit area D_005055C0 exists, then waits (0x80) for the sound queue to empty; tests the current actor's snapped cell against the hit area (hit_grid_test_point) and plays sound D_0049C030 when it is inside. Returns 1 when done.
 
-Listed in `jtbl_004243C0`. Calls in other units [`snd_queue_command`](game_2FC0B0.md#snd_queue_command), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`cell_snap`](game_373860.md#cell_snap), [`func_003A5060`](game_39B9F0.md#func_003a5060).
+Listed in `jtbl_004243C0`. Calls in other units [`snd_queue_command`](game_2FC0B0.md#snd_queue_command), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`cell_snap`](game_373860.md#cell_snap), [`hit_grid_test_point`](game_39B9F0.md#hit_grid_test_point).
 
 ### `script_op_hit_area_set_value`
 

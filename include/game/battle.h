@@ -70,7 +70,7 @@ typedef struct UnkPlayer {
     /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
     /* 0x14 */ u8 unk14;
-    /* 0x15 */ u8 unk15; /* a count battle_player_timer_update raises up to a limit of D_00417640 */
+    /* 0x15 */ u8 unk15; /* a count battle_player_timer_update raises up to a limit of g_player_char_data */
     /* 0x16 */ char pad16[2];
     /* 0x18 */ f32 unk18; /* a timer: battle_player_timer_update adds the frame time g_frame_time */
     /* 0x1C */ UnkPlayerBits bits1C;
@@ -111,7 +111,7 @@ typedef struct UnkBattleCard {
     /* 0x8 */ u16 unk8;
 } UnkBattleCard;
 
-/* A 4-byte record of the battle state (0x2D8, 50 of them; battle_item_free, func_00393A40). */
+/* A 4-byte record of the battle state (0x2D8, 50 of them; battle_item_free, battle_side_items_value). */
 typedef struct UnkBattleItem {
     /* 0x0 */ u16 present : 1;
     /* 0x0 */ u16 flag1 : 1;

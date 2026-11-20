@@ -40,7 +40,7 @@ void actor_part_detach(StageEntry *entry, igObject *effect);
 s32 flag_test(u16 flag);
 u16 flag_get_number(u16 flag, s32 arg1);
 void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
-s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
+s32 actor_set_acted(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 int rand(void);
 void *memset(void *dst, int c, u32 n);
 float sinf(float x);
@@ -371,7 +371,7 @@ s32 func_0032C5C0(void) {
 }
 
 /* End-of-turn reset of all 32 actors: an active actor with info bit 0 of 0x11 gets its colour
- * back to white (alpha 0x80), and every actor's evolve mark (func_003916E0) and info bit 1 of
+ * back to white (alpha 0x80), and every actor's evolve mark (actor_set_acted) and info bit 1 of
  * 0x11 are cleared. */
 void actors_end_turn(void) {
     u8 color[4];
@@ -386,7 +386,7 @@ void actors_end_turn(void) {
         if (actor->info->bits11.bit0 && (actor->flags & 1)) {
             func_00339E10(g_stage->entries[actor->entry], color, 0, 0);
         }
-        func_003916E0(actor, 0);
+        actor_set_acted(actor, 0);
         actor->info->bits11.bit1 = 0;
         actor++;
     }

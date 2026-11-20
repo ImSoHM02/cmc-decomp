@@ -62,7 +62,7 @@ void *__ct__12UnkActorBaseFv(void *object);
 void *__ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
-u16 func_0039B000(UnkActor *actor);
+u16 actor_card_price(UnkActor *actor);
 extern u16 g_selected_actor;
 void func_002AB330(UnkFlagsObj *obj, u8 value);
 void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
@@ -307,7 +307,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_parts_list_free);
 #endif
 
 /* Toggles the sale mark (bit 1 of g_part_marks[part]) of the listed part g_part_list[menu.index],
- * adding its price (func_0039B000 on a temporary actor) to menu.amount or taking it off. Marking is
+ * adding its price (actor_card_price on a temporary actor) to menu.amount or taking it off. Marking is
  * refused with sound 3 and a jump when fewer than 11 parts would stay. */
 #ifdef NON_MATCHING
 s32 script_op_shop_toggle_sell(void) {
@@ -326,7 +326,7 @@ s32 script_op_shop_toggle_sell(void) {
     temp.info = &temp.infoData;
     temp.info->level = g_battle_state.parts[id].unk0_8;
     actor_set_card((UnkActor *)&temp, id / 5, 1);
-    price = func_0039B000((UnkActor *)&temp);
+    price = actor_card_price((UnkActor *)&temp);
     entry = &g_part_marks[id];
     if (!entry->flags.bit1) {
         if (g_part_counts->unk1A + g_part_counts->unk18 - g_part_counts->unk1C < 11) {

@@ -26,7 +26,7 @@ The functions that other units call, most callers first (the first 15 of 32). Fu
 | [`actor_is_idle`](#actor_is_idle) | 5 (game_2CF6A0, game_2DF9B0, game_2E2C60, game_38C400) | True when no animation runs on the actor's transform (xform_is_animating) or on its stage entry. |
 | [`actor_effect_remove`](#actor_effect_remove) | 2 (game_2D2310, game_3239B0) | Stops the effect whose id is entry `index` of the actor's id table `kind` (actor_part_detach) and frees its slot; returns the slot, or -1. |
 | [`func_0032C5C0`](#func_0032c5c0) | 2 (game_2CB350, game_2E2C60) | Stub: returns 0. |
-| [`actors_end_turn`](#actors_end_turn) | 2 (game_2DF9B0, game_2E1850) | End-of-turn reset of all 32 actors: an active actor with info bit 0 of 0x11 gets its colour back to white (alpha 0x80), and every actor's evolve mark (func_003916E0) and info bit 1 of 0x11 are ... |
+| [`actors_end_turn`](#actors_end_turn) | 2 (game_2DF9B0, game_2E1850) | End-of-turn reset of all 32 actors: an active actor with info bit 0 of 0x11 gets its colour back to white (alpha 0x80), and every actor's evolve mark (actor_set_acted) and info bit 1 of 0x11 are ... |
 | [`func_0032D150`](#func_0032d150) | 2 (game_2E2C60) | Runs func_0032C6C0 with `arg1` and returns the kind bits of the actor's board cell. |
 | [`actor_facing_snap`](#actor_facing_snap) | 2 (game_2CF6A0, game_3239B0) | Snaps actor `slot`'s y angle to the nearest quarter turn: returns 0, pi/2, -pi/2 or pi. |
 
@@ -110,7 +110,7 @@ Called from 1 function in other units (game_2D2310).
 
 Works out an attack of `actor` on `target` into the state block as if the attacker stood on board cell (x, z): damage at 0x06 and the rest of the result (2512 bytes, asm only; the battle AI calls it too).
 
-Called by [`battle_attack_calc`](#battle_attack_calc). Called from 9 functions in other units (game_3BC880). Calls in other units [`card_data_get`](game_38C400.md#card_data_get), [`func_0038C590`](game_38C400.md#func_0038c590), [`actor_clamp_stats`](game_38C400.md#actor_clamp_stats), [`func_0038D4B0`](game_38C400.md#func_0038d4b0), [`func_0038DF20`](game_38C400.md#func_0038df20), [`func_0038FBE0`](game_38C400.md#func_0038fbe0) and 4 more.
+Called by [`battle_attack_calc`](#battle_attack_calc). Called from 9 functions in other units (game_3BC880). Calls in other units [`card_data_get`](game_38C400.md#card_data_get), [`actor_calc_base_stats`](game_38C400.md#actor_calc_base_stats), [`actor_clamp_stats`](game_38C400.md#actor_clamp_stats), [`actor_recalc_stats`](game_38C400.md#actor_recalc_stats), [`actor_add_tile_bonus`](game_38C400.md#actor_add_tile_bonus), [`actor_add_cell_bonus`](game_38C400.md#actor_add_cell_bonus) and 4 more.
 
 ### `battle_attack_settle`
 
@@ -156,9 +156,9 @@ Called from 2 functions in other units (game_2CB350, game_2E2C60).
 
 `0x32C5D0`, 240 bytes, C.
 
-End-of-turn reset of all 32 actors: an active actor with info bit 0 of 0x11 gets its colour back to white (alpha 0x80), and every actor's evolve mark (func_003916E0) and info bit 1 of 0x11 are cleared.
+End-of-turn reset of all 32 actors: an active actor with info bit 0 of 0x11 gets its colour back to white (alpha 0x80), and every actor's evolve mark (actor_set_acted) and info bit 1 of 0x11 are cleared.
 
-Called from 2 functions in other units (game_2DF9B0, game_2E1850). Calls in other units [`func_00339E10`](game_337FF0.md#func_00339e10), [`func_003916E0`](game_38C400.md#func_003916e0).
+Called from 2 functions in other units (game_2DF9B0, game_2E1850). Calls in other units [`func_00339E10`](game_337FF0.md#func_00339e10), [`actor_set_acted`](game_38C400.md#actor_set_acted).
 
 ### `func_0032C6C0`
 
@@ -389,4 +389,5 @@ Other sections that name its functions (most functions first):
 - [5.2 The battle AI](../game-engine.md#52-the-battle-ai): 2 functions
 - [4.2 Script threads](../game-engine.md#42-script-threads): 1 function
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 1 function
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 1 function
 - [8. Cameras](../game-engine.md#8-cameras): 1 function

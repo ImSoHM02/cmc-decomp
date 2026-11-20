@@ -24,8 +24,8 @@ extern u8 D_00424280[];
 extern s8 D_004215D0[];
 extern s8 D_004215F0[];
 void actor_set_card(UnkActor *actor, u16 id, s32 arg2);
-void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
-void func_0038FBE0(UnkActor *actor, s32 arg1);
+void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
+void actor_add_cell_bonus(UnkActor *actor, s32 arg1);
 void actor_effect_apply(UnkActor *actor);
 void actor_clamp_stats(UnkActor *actor);
 }
@@ -275,7 +275,7 @@ s32 func_0034A6D0(MsgBuf *pkt) {
 
 /* The part list window: like script_op_card_list_window over the list D_004933B0 with the same cursor, top row, count
  * and sort key, but each row is a stack actor built from part slot n of player g_battle_player's record
- * (actor_set_card, func_0038DF20), with a mark from the slot's bit at g_battle_state + 0x2D8 + 4n. Which
+ * (actor_set_card, actor_add_tile_bonus), with a mark from the slot's bit at g_battle_state + 0x2D8 + 4n. Which
  * screen shows it is not confirmed. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_item_list_window);
 
@@ -370,7 +370,7 @@ s32 func_0034BA70(MsgBuf *pkt) {
 }
 
 /* script_op_item_list_window's part list window with each row's stack actor also placed at the board cursor cell
- * (g_cursor_cell_x, g_cursor_cell_y) through func_0038FC80 before its stats are written. Returns 1. */
+ * (g_cursor_cell_x, g_cursor_cell_y) through actor_add_cell_bonus_at before its stats are written. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_item_list_window_at_cursor);
 
 /* The name-entry field: the pixel width of player 0's name D_00490680 (+0x28), led by the caret
@@ -651,7 +651,7 @@ extern "C" {
 void *__ct__12UnkActorBaseFv(u8 *object);
 void __ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
-void func_0038C590(UnkActor *actor, s32 arg1);
+void actor_calc_base_stats(UnkActor *actor, s32 arg1);
 s32 actor_level_reached(UnkActor *actor);
 }
 /* Writes 0 and the card record when actor g_selected_actor crosses a level threshold at the next level
@@ -695,7 +695,7 @@ s32 script_op_selected_next_level_change(MsgBuf *pkt) {
     memcpy(copy->info, actor->info, 0x24);
     oldLevel = actor->info->level;
     copy->info->level = oldLevel + 1;
-    func_0038C590(copy, 0);
+    actor_calc_base_stats(copy, 0);
     if (type != 0 && actor_level_reached(actor) == 0 && actor_level_reached(copy) != 0) {
         pkt->data[pkt->writePos++] = 0;
         msg_buf_put_u16(pkt, record);
@@ -734,7 +734,7 @@ static inline void func_0034DFD0_line(MsgBuf *pkt, s32 now, s32 next, u16 digits
 }
 
 /* The level-up screen of actor g_selected_actor: two stack copies of it recomputed at its level and
- * the next (func_0038C590), then each stat of the two side by side. */
+ * the next (actor_calc_base_stats), then each stat of the two side by side. */
 s32 script_op_level_up_stats(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
     UnkActorTemp34A tmpNext;
@@ -753,13 +753,13 @@ s32 script_op_level_up_stats(MsgBuf *pkt) {
     memcpy(tmp.state, &actor->bits134, 0x3C);
     memcpy(tmp.info, actor->info, 0x24);
     tmp.info->level = actor->info->level;
-    func_0038C590(copy, 0);
+    actor_calc_base_stats(copy, 0);
     tmpNext.info = &tmpNext.infoData;
     memcpy(tmpNext.state, &actor->bits134, 0x3C);
     memcpy(tmpNext.info, actor->info, 0x24);
     n = actor->info->level;
     tmpNext.info->level = n + 1;
-    func_0038C590(next, 0);
+    actor_calc_base_stats(next, 0);
     n = actor->info->owner;
     pkt->data[pkt->writePos++] = n + 10;
     {
@@ -916,8 +916,8 @@ s32 script_op_selected_actor_status(MsgBuf *pkt) {
     s32 n;
 
     actor_set_card(actor, actor->info->id, 0);
-    func_0038DF20(actor, D_0048FF2E, 0);
-    func_0038FBE0(actor, 1);
+    actor_add_tile_bonus(actor, D_0048FF2E, 0);
+    actor_add_cell_bonus(actor, 1);
     actor_effect_apply(actor);
     actor_clamp_stats(actor);
     pkt->data[pkt->writePos++] = 0xA;
@@ -970,8 +970,8 @@ s32 script_op_status_preview_cell(MsgBuf *pkt) {
     tmp.info->owner = actor->info->owner;
     tmp.info->bits10.bit3 = 0;
     actor_set_card(copy, id, 1);
-    func_0038DF20(copy, D_0048FF2E, 0);
-    func_0038FBE0(copy, 1);
+    actor_add_tile_bonus(copy, D_0048FF2E, 0);
+    actor_add_cell_bonus(copy, 1);
     actor_clamp_stats(copy);
     pkt->data[pkt->writePos++] = 0xB;
     n = (s8)tmp.info->level;
@@ -1020,9 +1020,9 @@ s32 script_op_status_preview_card(MsgBuf *pkt) {
     tmp.info->level = 1;
     tmp.info->exp = 0;
     actor_set_card(copy, id, 0);
-    func_0038DF20(copy, D_0048FF2E, 0);
+    actor_add_tile_bonus(copy, D_0048FF2E, 0);
     xform_move_to(copy, &g_board_actors[D_00503230.current], 0, 0);
-    func_0038FBE0(copy, 1);
+    actor_add_cell_bonus(copy, 1);
     actor_effect_apply(copy);
     actor_clamp_stats(copy);
     pkt->data[pkt->writePos++] = 0xB;

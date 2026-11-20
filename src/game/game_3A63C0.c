@@ -24,7 +24,7 @@ s32 script_op_switch_card_kind(void);
 
 extern "C" {
 extern u8 D_004933B0[];
-void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count);
+void actor_list_foes_on_cells(UnkActor *actor, u8 *list, u16 *count);
 s32 battle_effect_defeats_any(UnkActor *actor, u8 *list, u16 count);
 s32 script_op_jump_unless_list_player(void);
 s32 script_op_call_if_defeats_any(void);
@@ -70,7 +70,7 @@ s32 script_op_list_effect_tick_next(void);
 
 }
 
-/* The hit area at D_005055C0 as func_003A5060 sees it (game_39B9F0's UnkHitArea): 0x30 is set
+/* The hit area at D_005055C0 as hit_grid_test_point sees it (game_39B9F0's UnkHitArea): 0x30 is set
  * when the last tested point was inside. */
 typedef struct UnkHitAreaView {
     /* 0x00 */ char pad00[0x30];
@@ -81,7 +81,7 @@ extern "C" {
 extern u8 g_snd_queue_count;
 extern u16 D_0049C030;
 void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
-void func_003A5060(UnkHitAreaView *area, s32 x, s32 y);
+void hit_grid_test_point(UnkHitAreaView *area, s32 x, s32 y);
 void snd_queue_command(s32 command);
 void snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
@@ -835,7 +835,7 @@ extern "C" s32 script_op_jump_if_target_enemy_cell(void) {
     return 1;
 }
 
-/* Script opcode: while g_actor_set.menu.unk12 is below 2, func_0039A3E0 fills the list for the actor
+/* Script opcode: while g_actor_set.menu.unk12 is below 2, actor_list_foes_on_cells fills the list for the actor
  * 0xFE; an empty list (or unk12 2 or more) takes the signed 16-bit relative jump. */
 s32 script_op_jump_unless_list_player(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -846,7 +846,7 @@ s32 script_op_jump_unless_list_player(void) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    func_0039A3E0(actor, D_004933B0, &g_actor_set.menu.count);
+    actor_list_foes_on_cells(actor, D_004933B0, &g_actor_set.menu.count);
     if (g_actor_set.menu.count == 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
@@ -983,7 +983,7 @@ extern "C" s32 script_op_hit_area_set(void) {
 #ifdef NON_MATCHING
 /* Script step: queues sound command 0x9030085 when the hit area D_005055C0 exists, then waits
  * (0x80) for the sound queue to empty; tests the current actor's snapped cell against the hit
- * area (func_003A5060) and plays sound D_0049C030 when it is inside. Returns 1 when done. */
+ * area (hit_grid_test_point) and plays sound D_0049C030 when it is inside. Returns 1 when done. */
 extern "C" s32 script_op_hit_area_test_current(void) {
     UnkActorVec4 cell;
     f32 x;
@@ -1001,7 +1001,7 @@ extern "C" s32 script_op_hit_area_test_current(void) {
         if (g_snd_queue_count != 0) {
             return 0x80;
         }
-        func_003A5060((UnkHitAreaView *)D_005055C0, (s16)x / 10, (s16)z / 10);
+        hit_grid_test_point((UnkHitAreaView *)D_005055C0, (s16)x / 10, (s16)z / 10);
         if (((UnkHitAreaView *)D_005055C0)->hit != 0) {
             snd_channel_play_scaled(D_0049C030 << 8, 120.0f, 0x40, 0);
         }

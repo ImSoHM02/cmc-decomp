@@ -1,8 +1,8 @@
 /* Script opcodes on the battle's cards and actors (docs/game-engine.md, "Event scripts"): the
  * step tables jtbl_00424320 and jtbl_004243C0 and their steps, with the pad-driven editors of
  * points, items and player values. The unit also holds the battle manager's per-frame step
- * (func_0039FAE0, the turn timer battle_player_timer_update) and the sub-script starter
- * func_0039FE10, and ends with the hit areas: the list g_hit_areas of board rectangles with
+ * (battle_mgr_update_turn, the turn timer battle_player_timer_update) and the sub-script starter
+ * battle_side_start_script, and ends with the hit areas: the list g_hit_areas of board rectangles with
  * hit points (hit_area_list_add adds one), and the six-by-six cell grid hit_area_init sets up.
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 #include "common.h"
@@ -33,7 +33,7 @@ typedef struct UnkBattleCardBits {
 } UnkBattleCardBits;
 
 /* The object hit_area_init builds: a rectangle, two more halfwords and a six-by-six grid of cell
- * ids (func_003A5060 tests a point against it). Despite the name it is not an item of g_hit_areas;
+ * ids (hit_grid_test_point tests a point against it). Despite the name it is not an item of g_hit_areas;
  * hit_area_list_clear takes this type but clears 0x108 bytes, the size of the list g_hit_areas. */
 typedef struct UnkHitArea {
     /* 0x00 */ s16 left;
@@ -119,7 +119,7 @@ typedef struct HitAreaList {
     /* 0x104 */ s32 current;
 } HitAreaList;
 
-/* A sub-script slot: func_0039FE10 starts one (func_0039DE40 finds the script). */
+/* A sub-script slot: battle_side_start_script starts one (battle_pick_side_script finds the script). */
 typedef struct UnkSubScript {
     /* 0x00 */ s32 unk00;
     /* 0x04 */ u16 unk04;
@@ -160,7 +160,7 @@ extern u16 g_cursor_cell_y;
 
 extern UnkActorInfo *D_00502EE0;
 extern UnkActor D_00502DB0;
-/* D_00505221 and D_00505222 are one object (a load after a store into it is repeated: func_0039FAE0);
+/* D_00505221 and D_00505222 are one object (a load after a store into it is repeated: battle_mgr_update_turn);
  * D_00505220 before them may belong to it too. */
 typedef struct UnkFlags21 {
     UnkBits05221 b21;
@@ -179,15 +179,15 @@ void __dl__FPv(void *p);
 void actor_reset(UnkActor *actor);
 s32 actor_resolve_code(u8 code, s32 arg1);
 void actor_set_card(UnkActor *actor, u16 id, s32 mode);
-s32 func_00393950(UnkActor *actor, u16 id);
+s32 actor_element_variant_id(UnkActor *actor, u16 id);
 s32 script_op_set_attacker_card(void);
 s32 script_op_set_target_card(void);
-s32 func_0039DE40(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
+s32 battle_pick_side_script(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
 void *memset(void *p, s32 value, u32 size);
 
 s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3);
-s32 func_0039BA60(s32 index);
+s32 file_entry_check_small(s32 index);
 s32 func_0039BAB0(void);
 s32 script_op_nop_424320_0(void);
 s32 script_op_nop_424320_3(void);
@@ -210,23 +210,23 @@ void hit_area_store_actor(UnkActorSave *save);
 UnkHitArea *hit_area_list_clear(UnkHitArea *area);
 UnkHitArea *hit_area_init(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
 void func_003A50D0(UnkHitArea *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
-void func_003A5060(UnkHitArea *area, s32 x, s32 y);
+void hit_grid_test_point(UnkHitArea *area, s32 x, s32 y);
 s32 func_003A55B0(void);
 s32 script_op_markers_to_actor(void);
-s32 script_op_4243C0_3(void);
-s32 script_op_424320_1(void); s32 script_op_pad_edit_points(void); s32 script_op_item_pick(void); s32 script_op_424320_8(void);
-s32 script_op_424320_9(void); s32 script_op_424320_14(void); s32 script_op_424320_15(void); s32 script_op_424320_17(void);
+s32 script_op_board_entry_to_actor(void);
+s32 script_op_cells_mark_solid(void); s32 script_op_pad_edit_points(void); s32 script_op_item_pick(void); s32 script_op_items_clear_bit1(void);
+s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 script_op_option_marks_text(void); s32 script_op_424320_17(void);
 s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);  
-s32 script_op_424320_26(void); void battle_player_timer_update(void); void func_0039FAE0(void);
-s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
+s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
+s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9);
 void *__nw__FUi(u32 size);
 void hit_area_delete(HitArea *item, s32 flags); HitAreaList *hit_area_list_delete(HitAreaList *list, s16 flags);
 void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, s32 arg3); s32 rand_n(s32 range); extern u8 D_00493378;
-s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out); s32 func_003A4EA0(HitAreaList *list, u8 id, s32 *out); s32 func_003A4EF0(HitAreaList *list); void *func_003A5010(void *obj, s32 flags);
-s32 script_op_4243C0_0(void); s32 script_op_4243C0_1(void); s32 script_op_4243C0_4(void);
+s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out); s32 hit_area_list_find_key(HitAreaList *list, u8 id, s32 *out); s32 hit_area_list_find_flagged(HitAreaList *list); void *func_003A5010(void *obj, s32 flags);
+s32 script_op_4243C0_0(void); s32 script_op_4243C0_1(void); s32 script_op_marker_clip_show(void);
 
 }
 
@@ -241,7 +241,7 @@ s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3) {
 
 /* Sets flag 0x478 and returns 1 when entry `index` of file table 0x16 is at most 0x2800 bytes
  * (file_entry_size rounds to 2 KB); returns `index` otherwise. */
-s32 func_0039BA60(s32 index) {
+s32 file_entry_check_small(s32 index) {
     s32 result;
     if (file_entry_size(0x16, index) < 0x2801) {
         result = 1;
@@ -263,7 +263,7 @@ s32 script_op_nop_424320_0(void) {
 
 #ifdef NON_MATCHING
 /* Script opcode: sets every cell's byte 0x04 to 3 where board_tile_solid finds its id, else 0. */
-extern "C" s32 script_op_424320_1(void) {
+extern "C" s32 script_op_cells_mark_solid(void) {
     s32 i = 0;
     BoardCell *cell = g_board->cells;
 
@@ -281,7 +281,7 @@ extern "C" s32 script_op_424320_1(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_cells_mark_solid);
 #endif
 
 extern "C" {
@@ -450,14 +450,14 @@ s32 script_op_nop_424320_7(void) {
 
 /* Script opcode: clears bit 1 of the first byte of all 50 battle item records (g_battle_state
  * 0x2D8, four bytes each). Returns 0x81. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_8);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_items_clear_bit1);
 
 /* Script opcode, pad-driven: 0x10 and 0x40 raise and lower the first byte of the current actor's
  * player record (D_004906BC, 0..100) and refresh battle object 0; 0x20 and 0x80 step the actor's
  * element (0x136, 0..7), copy it to the player's D_004906B9 and reload every live actor's card
  * (actor_set_card mode 2), then jump by the first operand; 0x2000 jumps by the second. Read from
  * m2c only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_pad_edit_element);
 
 s32 script_op_nop_424320_10(void) {
     return 1;
@@ -477,7 +477,7 @@ s32 script_op_nop_424320_13(void) {
 
 #ifdef NON_MATCHING
 /* Sets every board cell's byte 4 to 3 and its flag bit 0. */
-s32 script_op_424320_14(void) {
+s32 script_op_cells_mark_all(void) {
     BoardCell *cell = g_board->cells;
     s32 i;
 
@@ -489,7 +489,7 @@ s32 script_op_424320_14(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_14);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_cells_mark_all);
 #endif
 
 extern "C" {
@@ -500,7 +500,7 @@ u16 flag_get_number(u16 first, u16 count);
 /* Script opcode: rebuilds g_battle_mgr->texts[0] as a row of codes, 0x40 for the chosen value
  * and 8 for the others, for two on/off flags (0x404, 0x402) and two three-way numbers
  * (flag_get_number at 0x427 and 0x429). Returns 1. */
-s32 script_op_424320_15(void) {
+s32 script_op_option_marks_text(void) {
     MsgBuf *text;
 
     if (g_battle_mgr->texts[0] != NULL) {
@@ -680,7 +680,7 @@ s32 script_op_424320_21(void) {
 }
 
 /* Script opcode: makes D_005002F0 (g_board_actors[11]) the attacker with card D_0050409A at level 1
- * (the card script_op_424320_17 picks), its value from func_00393950 in register 1. Returns 1. */
+ * (the card script_op_424320_17 picks), its value from actor_element_variant_id in register 1. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_set_attacker_card(void) {
     UnkActor *actor = &D_005002F0;
@@ -694,7 +694,7 @@ s32 script_op_set_attacker_card(void) {
     actor->info->exp = 0;
     actor->info->owner = 0;
     actor_set_card(actor, D_0050409A, 1);
-    g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
+    g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
     g_attack.attacker = actor;
     g_script_data.regs[2].w = 0;
     D_00503230.current = 0xB;
@@ -721,7 +721,7 @@ s32 script_op_set_target_card(void) {
     actor->info->exp = 0;
     actor->info->owner = 0;
     actor_set_card(actor, D_0050409E, 1);
-    g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
+    g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
     g_attack.target = actor;
     g_script_data.regs[2].w = 0;
     D_00503230.current = 0xC;
@@ -753,12 +753,12 @@ s32 script_op_return(void) {
 /* Script opcode: the pad steps the card id D_00505218 down (0x10) or up (0x40) through 0..0x118
  * on the actor D_004FEC70 (actor_set_card, mode 1), skipping cards whose D_0041AB90 record has a
  * zero low nibble; the leader card 0x115 takes a record by level. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_26);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_pad_pick_card);
 
-/* Picks the sub-script func_0039FE10 starts for a side, from the attack state, the turn, game
+/* Picks the sub-script battle_side_start_script starts for a side, from the attack state, the turn, game
  * flags, func_00395040's strength share and rand_n; returns through its pointer arguments. The
  * rules are not read yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039DE40);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", battle_pick_side_script);
 
 /* The player record's byte at 0x1C as battle_player_timer_update reads it: two flags and a 6-bit level. */
 typedef struct UnkPlayerLevel {
@@ -767,29 +767,29 @@ typedef struct UnkPlayerLevel {
     u8 level : 6;
 } UnkPlayerLevel;
 
-/* A 14-byte record of D_00417640 (game_38C400's UnkCardRec31): a time at 0x9 and three
+/* A 14-byte record of g_player_char_data (game_38C400's PlayerCharData): a time at 0x9 and three
  * limits from 0xA. */
-typedef struct UnkLevelRec {
+typedef struct PlayerCharData {
     /* 0x0 */ char pad0[9];
     /* 0x9 */ u8 time;
     /* 0xA */ u8 limits[3];
     /* 0xD */ char padD;
-} UnkLevelRec;
+} PlayerCharData;
 
 extern "C" {
 u16 flag_get_number(u16 first, u16 count);
 extern f32 g_frame_time;
-extern UnkLevelRec D_00417640[];
+extern PlayerCharData g_player_char_data[];
 }
 /* Runs the turn timer of the player whose turn it is (docs/game-engine.md, the player record):
- * counts the float at 0x18 up by the frame time and, at each period from D_00417640, raises the
+ * counts the float at 0x18 up by the frame time and, at each period from g_player_char_data, raises the
  * count at 0x15 up to its limit, then sets bit 1 of 0x1C. */
 #ifdef NON_MATCHING
 void battle_player_timer_update(void) {
     u8 side = g_battle_state.vars.side;
     s32 i;
     UnkPlayerLevel *bits;
-    UnkLevelRec *rec;
+    PlayerCharData *rec;
 
     if (flag_test(0x42D) == 0) {
         if (flag_get_number(0x445, 2) == 2) {
@@ -799,7 +799,7 @@ void battle_player_timer_update(void) {
         if (i < 2) {
             bits = (UnkPlayerLevel *)&g_battle_state.players[i].bits1C;
             if (bits->on) {
-                rec = &D_00417640[g_battle_state.players[1 - i].unk10];
+                rec = &g_player_char_data[g_battle_state.players[1 - i].unk10];
                 g_battle_state.players[i].unk18 += g_frame_time;
                 if (g_battle_state.players[i].unk18 > (f32)(rec->time * 60)) {
                     g_battle_state.players[i].unk18 = 0.0f;
@@ -825,7 +825,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", battle_player_timer_update);
 /* A per-frame step of the battle manager: with flag 0x4B4 it toggles flag 0x4B6 and plays one of
  * sounds 0x26-0x29 (by the top bits of D_00493372) every other frame, slides battle object 1 in
  * or out by bit 4 of D_00505222, then runs func_0039FDD0 and the turn timer. */
-void func_0039FAE0(void) {
+void battle_mgr_update_turn(void) {
     BattleObj *obj = g_battle_mgr->objs[1];
 
     if (g_settings.bit1 == 0 && flag_test(0x4B4) != 0) {
@@ -894,9 +894,9 @@ void func_0039FDD0(void) {
     D_00505221.b21.low = 0;
 }
 
-/* Starts sub-script slot `sub` for `side` when it is idle: func_0039DE40 picks the script; when it
+/* Starts sub-script slot `sub` for `side` when it is idle: battle_pick_side_script picks the script; when it
  * finds none, or flag 0x474 is set, the side's battle object is removed instead. Returns 0. */
-s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2) {
+s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2) {
     if (sub->active != 0) {
         return 0;
     }
@@ -908,7 +908,7 @@ s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2) {
     sub->unk09 = 0xFF;
     sub->unk11 = 0xFF;
     sub->unk0C = 0xFFFF;
-    if (func_0039DE40(sub->unk07, sub, &sub->unk08, &sub->unk0A, &sub->unk0C)) {
+    if (battle_pick_side_script(sub->unk07, sub, &sub->unk08, &sub->unk0A, &sub->unk0C)) {
         if (flag_test(0x474)) {
             D_00505221.b21.bit3 = 0;
             D_00505221.b22.bit4 = 0;
@@ -1138,11 +1138,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_list_find_next);
 /* Finds the first hit area of `list` (64 pointers) whose byte 0x01 (not the id at 0x00 that
  * hit_area_list_find_next compares) is `id`: stores its index in *out and returns 1, or returns 0.
  * Unlike hit_area_list_find_next it reads every slot without a NULL test. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_list_find_key);
 
 /* Returns the index of the first hit area of `list` (64 pointers) whose rectangle (bytes
  * 0x10-0x13) holds a board cell with flag 0x10, else -1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_list_find_flagged);
 
 /* Sets up a hit area: the rectangle, the count in unk08 and unk0A, the list and unk30 cleared.
  * Returns the area. */
@@ -1170,20 +1170,20 @@ extern "C" void *func_003A5010(void *obj, s32 flags) {
 
 /* Clears the grid's unk30 and, when (x, y) lies strictly inside its rectangle, passes the point on
  * to func_003A50D0 with the board's cells. */
-void func_003A5060(UnkHitArea *area, s32 x, s32 y) {
+void hit_grid_test_point(UnkHitArea *area, s32 x, s32 y) {
     area->unk30 = 0;
     if (area->left < x && x < area->right && area->top < y && y < area->bottom) {
         func_003A50D0(area, x, y, 1, g_board->cells);
     }
 }
 
-/* Highlights the hit grid's cells around a point through func_003A5350 (from func_003A5060);
+/* Highlights the hit grid's cells around a point through hit_grid_cell_highlight (from hit_grid_test_point);
  * not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A50D0);
 
 
 #ifdef NON_MATCHING
-/* The six-by-six grid cell ids of the hit area's list (func_003A5350 copies it to the stack). */
+/* The six-by-six grid cell ids of the hit area's list (hit_grid_cell_highlight copies it to the stack). */
 typedef struct UnkHitCellIds {
     u8 ids[0x24];
 } UnkHitCellIds;
@@ -1206,7 +1206,7 @@ static inline void func_003A5350_tint(StageEntry *entry, f32 r, f32 g) {
 /* Toggles the hit area's cell at column x, row y (from 3, six to a row, from 2): the stage entry
  * of the cell's id is highlighted (on) or dimmed (off), with its link and track, and both
  * play at speed 1. */
-extern "C" void func_003A5350(UnkHitArea *area, s32 x, s32 y) {
+extern "C" void hit_grid_cell_highlight(UnkHitArea *area, s32 x, s32 y) {
     s32 i = x + (y - 3) * 6 - 2;
     UnkHitCellIds cells = D_00424390;
 
@@ -1225,7 +1225,7 @@ extern "C" void func_003A5350(UnkHitArea *area, s32 x, s32 y) {
     area->list[i] ^= 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A5350);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_grid_cell_highlight);
 #endif
 
 /* Calls the step of jtbl_004243C0 picked by g_script_subop and returns its result. */
@@ -1259,7 +1259,7 @@ s32 script_op_markers_to_actor(void) {
 
 /* Script opcode: puts the stage entry g_board->unkC8 names on actor op[1] (an actor code) at once.
  * Returns 1. */
-s32 script_op_4243C0_3(void) {
+s32 script_op_board_entry_to_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[1], 0);
     xform_move_to(g_stage->entries[g_board->unkC8], &g_board_actors[index], 0, 0);
@@ -1283,7 +1283,7 @@ s32 stage_entry_stop(Stage *stage, s32 slot);
 /* Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_markers into
  * slot D_004FE970[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track
  * reset; with op[0] clear, hides and frees that entry and clears the slot. */
-s32 script_op_4243C0_4(void) {
+s32 script_op_marker_clip_show(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Clip *clip = &g_stage->clips[((StageEntry *)g_board_markers)->clip];
     StageEntry *entry;
@@ -1318,6 +1318,6 @@ s32 script_op_4243C0_4(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_4);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_marker_clip_show);
 #endif
 

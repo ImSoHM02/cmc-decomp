@@ -60,7 +60,7 @@ s32 func_0032D150(UnkActor *actor, UnkActor *target);
 s32 func_0032DE20(s32 arg0);
 void actor_remove(s32 arg0);
 s32 actor_resolve_code(s32 code, s32 start);
-s32 func_003BEF40(BattleAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
+s32 ai_test_area_condition(BattleAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
 void snd_sound_play(s32 arg0, s32 arg1);
 
 s32 script_op_nop_4410D0_114(void); s32 script_op_nop_4410D0_115(void); s32 script_op_nop_4410D0_116(void); s32 script_op_battle_sound_from_attacker(void);
@@ -764,7 +764,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_7);
 #endif
 
 /* Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80):
- * step 7 asks four choosers in turn (func_003CB3E0, func_003C7610, func_003C7A90, func_003C8560);
+ * step 7 asks four choosers in turn (func_003CB3E0, ai_decide_queued_order, ai_decide_target_attack, func_003C8560);
  * with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor
  * and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the
  * percentages D_00509844-D_0050984A, then moves on (0x81). */
@@ -847,7 +847,7 @@ s32 script_op_ai_add_order(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_add_order);
 #endif
 
-/* Goes to op[2..3] (op[2] is also the third search argument) when func_003BEF40 finds something
+/* Goes to op[2..3] (op[2] is also the third search argument) when ai_test_area_condition finds something
  * for op[0..2] on the whole board, else skips the 5 operand bytes. What it looks for is not known
  * yet. */
 s32 script_op_ai_find_on_board(void) {
@@ -855,7 +855,7 @@ s32 script_op_ai_find_on_board(void) {
     Board *board = g_board;
     BoardGrid *size = board->grids[board->gridIndex];
 
-    if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], 0, 0, size->w, size->h)) {
+    if (ai_test_area_condition(g_battle_ai, op[0], op[1], op[2], 0, 0, size->w, size->h)) {
         g_script_data.pos = (s16)((op[3] << 8) | op[2]);
         g_script_data.pos += 4;
         return 1;
@@ -900,7 +900,7 @@ s32 script_op_ai_find_in_cell(void) {
     if (z2 > h) {
         z2 = h;
     }
-    if (func_003BEF40(g_battle_ai, a, b, c, x, z, x2, z2)) {
+    if (ai_test_area_condition(g_battle_ai, a, b, c, x, z, x2, z2)) {
         g_script_data.pos = (s16)((op[4] << 8) | op[3]);
         g_script_data.pos += 5;
         return 1;
@@ -943,7 +943,7 @@ s32 script_op_ai_find_in_rect(void) {
     if (z2 > h) {
         z2 = h;
     }
-    if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], x, z, x2, z2)) {
+    if (ai_test_area_condition(g_battle_ai, op[0], op[1], op[2], x, z, x2, z2)) {
         g_script_data.pos = (s16)((op[4] << 8) | op[3]);
         g_script_data.pos += 5;
         return 1;
@@ -996,7 +996,7 @@ s32 script_op_ai_find_near_actor(void) {
             if (z2 > h) {
                 z2 = h;
             }
-            if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], x, z, x2, z2)) {
+            if (ai_test_area_condition(g_battle_ai, op[0], op[1], op[2], x, z, x2, z2)) {
                 g_script_data.pos = (s16)((op[4] << 8) | op[3]);
                 g_script_data.pos += 5;
                 return 1;

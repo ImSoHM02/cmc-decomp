@@ -96,23 +96,23 @@ void xform_scale_to(void *a, void *b, s32 c, s32 d);
 void actor_spawn(s32 a, s32 b, s32 c);
 void actor_clip_slot_clear(UnkActor *actor, s32 i);
 void actor_remove(s32 i);
-u16 func_0039BA60(u16 id);
+u16 file_entry_check_small(u16 id);
 void *memset(void *p, s32 value, u32 size);
 s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_find_by_owner(s32 code, s32 start);
 s32 track_check_end(Track *track);
 void func_0033AFB0(StageEntry *entry);
-void func_00396940(UnkActor *actor);
+void actor_refresh_dim(UnkActor *actor);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
 s32 flag_test(u16 flag);
 void actor_set_card(UnkActor *actor, s32 id, s32 c);
-s32 func_00393950(UnkActor *actor, s32 id);
+s32 actor_element_variant_id(UnkActor *actor, s32 id);
 void script_start(s32 which);
 void script_vars_free(void);
 s32 script_thread_find_owner(ScriptThreads *threads, s32 owner);
 s32 script_thread_find_same(ScriptThreads *threads, s32 i);
-s32 func_003937C0(UnkActor *actor, s32 id);
+s32 actor_card_variant_id(UnkActor *actor, s32 id);
 void actor_clip_slot_set(UnkActor *actor, s32 slot, void *clip);
 s32 script_jump_switch(s32 n);
 s32 script_vars_alloc(u8 slot, s32 size);
@@ -122,7 +122,7 @@ void script_thread_set_owner(ScriptThreads *threads, s32 i, u8 owner);
 s32 script_thread_find_free(ScriptThreads *threads, s32 i, s32 end);
 s32 script_op_actor_ring_place(void); s32 script_op_actor_ring_turn(void); s32 script_op_cursor_save(void); s32 script_op_cursor_restore(void);
 s32 script_op_4157B0_30(void); s32 script_op_4157B0_31(void); s32 script_op_4157B0_32(void); s32 script_op_4157B0_33(void);
-/* A 16-byte record of the table at D_00419A40, one per monster id below 0x115: a scale in
+/* A 16-byte record of the table at g_card_model_fit, one per monster id below 0x115: a scale in
  * hundredths at 0x8 and an offset in tenths at 0xA-0xE (func_002DB680). */
 typedef struct UnkModelFit {
     /* 0x0 */ char pad0[8];
@@ -137,7 +137,7 @@ typedef struct UnkTime2D9 {
 } UnkTime2D9;
 
 extern "C" {
-extern UnkModelFit D_00419A40[];
+extern UnkModelFit g_card_model_fit[];
 extern const UnkTime2D9 D_004158B8;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *m, igVec3f *scale);
@@ -433,7 +433,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_32);
 
 /* Fills registers 0-2 for actor op[1]: op[0], an id for its card (bit 3 cards 0x120 + 5 * the
  * record's low nibble + byte 0x11, card 0x115 0x180 + the nibble, else the card id; for the attacker
- * under flag 0x43A or with op[0] == 10 the id from D_00504090/func_0039BA60) and its owner. */
+ * under flag 0x43A or with op[0] == 10 the id from D_00504090/file_entry_check_small) and its owner. */
 s32 script_op_4157B0_33(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i = actor_resolve_code(op[1], 0);
@@ -480,9 +480,9 @@ s32 script_op_4157B0_33(void) {
             } else if (g_script_data.regs[0].w == 10) {
                 if (actor == g_attack.attacker) {
                     if (flag_test(0x481) != 0) {
-                        D_00504090.unk2 = func_0039BA60(actor->info->id);
+                        D_00504090.unk2 = file_entry_check_small(actor->info->id);
                     } else {
-                        D_00504090.unk2 = func_0039BA60(actor->info->id);
+                        D_00504090.unk2 = file_entry_check_small(actor->info->id);
                     }
                     D_00504090.unk0 = D_00504090.unk2;
                     g_script_data.regs[1].w = D_00504090.unk2;
@@ -501,7 +501,7 @@ s32 script_op_4157B0_33(void) {
 }
 
 /* Gives actor op[0] the card op[2..3] (owner = actor / 16; leaders 0 and 0x10 through
- * func_003937C0 and card 0x115) and marks its battle card slot present; registers 0-3 get op[1],
+ * actor_card_variant_id and card 0x115) and marks its battle card slot present; registers 0-3 get op[1],
  * the call's result, the turn side and the actor. */
 s32 script_op_4157B0_34(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -513,11 +513,11 @@ s32 script_op_4157B0_34(void) {
     actor->info->owner = i / 16;
     g_script_data.regs[0].w = op[1];
     if (i == 0 || i == 0x10) {
-        g_script_data.regs[1].w = func_003937C0(actor, id);
+        g_script_data.regs[1].w = actor_card_variant_id(actor, id);
         g_battle_state.cards[(u8)i].flags = 1;
         g_battle_state.cards[(u8)i].id = 0x115;
     } else {
-        g_script_data.regs[1].w = func_00393950(actor, id);
+        g_script_data.regs[1].w = actor_element_variant_id(actor, id);
         g_battle_state.cards[(u8)i].flags = 1;
         g_battle_state.cards[(u8)i].id = id;
     }
@@ -585,7 +585,7 @@ s32 func_002DB680(void) {
         return 1;
     }
     if (info->id < 0x115) {
-        UnkModelFit *fit = &D_00419A40[info->id];
+        UnkModelFit *fit = &g_card_model_fit[info->id];
         f32 scale = (u32)fit->scale / 100.0f;
         f32 x = -(f32)fit->x / 10.0f;
         f32 y = fit->y / 10.0f;
@@ -829,7 +829,7 @@ s32 script_op_4157B0_45(void) {
 }
 
 #ifdef NON_MATCHING
-/* Calls func_00396940 on each present actor (flags bit 0, not 0x8000) that op[0] names: all 32 for
+/* Calls actor_refresh_dim on each present actor (flags bit 0, not 0x8000) that op[0] names: all 32 for
  * 0xFF, every actor of an owner for 0x40-0x7F, else the one actor_resolve_code gives. */
 s32 script_op_4157B0_46(void) {
     u8 code = g_script_data.code[g_script_data.pos];
@@ -839,7 +839,7 @@ s32 script_op_4157B0_46(void) {
         UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
-            func_00396940(actor);
+            actor_refresh_dim(actor);
         }
         i++;
         if (code == 0xFF) {
@@ -919,8 +919,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_48);
 #endif
 
 #ifdef NON_MATCHING
-/* Fills registers 0-3 for actor op[0] as script_op_4157B0_56 does (card restored, func_003937C0
- * or func_00393950 by the D_0041AB90 record's bit), with a stat-based value for the leaders 0 and
+/* Fills registers 0-3 for actor op[0] as script_op_4157B0_56 does (card restored, actor_card_variant_id
+ * or actor_element_variant_id by the D_0041AB90 record's bit), with a stat-based value for the leaders 0 and
  * 0x10 instead. */
 s32 script_op_4157B0_49(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -952,12 +952,12 @@ s32 script_op_4157B0_49(void) {
         }
         if (D_0041AB90[card].sub == 0) {
             actor_set_card(actor, g_battle_state.cards[id].id, 1);
-            g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
+            g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
             g_script_data.regs[2].w = actor->info->owner;
             g_script_data.regs[2].w |= 0x80;
         } else {
             actor_set_card(actor, g_battle_state.cards[id].id, 1);
-            g_script_data.regs[1].w = func_003937C0(actor, actor->info->id);
+            g_script_data.regs[1].w = actor_card_variant_id(actor, actor->info->id);
             g_script_data.regs[2].w = actor->info->owner;
             g_script_data.regs[2].w |= 0x80;
         }
@@ -1113,7 +1113,7 @@ s32 script_op_4157B0_55(void) {
 }
 
 /* Gives actor op[0] its battle card slot's card again (actor_set_card), sets info bit 3 and fills
- * registers 0-3 with 1, func_00393950's result, the owner | 0x80 and the actor. */
+ * registers 0-3 with 1, actor_element_variant_id's result, the owner | 0x80 and the actor. */
 s32 script_op_4157B0_56(void) {
     UnkActor *actor;
     s32 i = (u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
@@ -1123,7 +1123,7 @@ s32 script_op_4157B0_56(void) {
     g_script_data.regs[0].w = 1;
     actor_set_card(actor, g_battle_state.cards[i].id, 1);
     actor->info->bits10.bit3 = 1;
-    g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
+    g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
     g_script_data.regs[2].w = actor->info->owner;
     g_script_data.regs[2].w |= 0x80;
     g_script_data.regs[3].w = i;

@@ -15,8 +15,8 @@
 #include "game/placement.h"
 extern "C" u8 D_004933B0[];
 extern "C" void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
-extern "C" s32 func_003937C0(UnkActor *actor, s32 id);
-extern "C" s32 func_00393950(UnkActor *actor, u16 id);
+extern "C" s32 actor_card_variant_id(UnkActor *actor, s32 id);
+extern "C" s32 actor_element_variant_id(UnkActor *actor, u16 id);
 extern "C" UnkBattleState *g_battle_state_copies[2];
 #include "game/card.h"
 #include "game/board.h"
@@ -326,10 +326,10 @@ extern "C" s32 script_op_actor_create(void) {
     actor = &g_board_actors[slot];
     if (slot == 0 || slot == 16) {
         card->id = 0x115;
-        g_script_data.regs[1].w = func_003937C0(actor, 0x115);
+        g_script_data.regs[1].w = actor_card_variant_id(actor, 0x115);
     } else {
         actor_set_card(actor, g_battle_state.cards[slot].id, 1);
-        g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
+        g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
     }
     g_script_data.regs[2].w = slot / 16;
     g_script_data.regs[3].w = slot;

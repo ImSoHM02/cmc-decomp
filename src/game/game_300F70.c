@@ -162,7 +162,7 @@ void __dt__7IntListFv(void *p, s32 flags);
 void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_set_text(UnkObj306310 *obj, const void *src, u32 size);
 void battle_obj_update(BattleObj *obj);
-void func_0039FAE0(void);
+void battle_mgr_update_turn(void);
 void func_0039FF70(void *arg);
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 void battle_obj_on_anim_end(void *value, void *obj);
@@ -719,7 +719,7 @@ extern "C" void battle_obj_remove(BattleMgr *mgr, s32 n) {
 
 /* The manager's per-frame update (game_systems_update): unless flags bit 0 is set, calls
  * func_0039FF70(D_00505380) when D_00505386 is set, updates the 64 objects, the message windows
- * and func_0039FAE0. */
+ * and battle_mgr_update_turn. */
 extern "C" void battle_mgr_update(BattleMgr *mgr) {
     extern u8 D_00505380[];
     extern u8 D_00505386;
@@ -735,7 +735,7 @@ extern "C" void battle_mgr_update(BattleMgr *mgr) {
             }
         }
         msg_windows_update(mgr->msgs);
-        func_0039FAE0();
+        battle_mgr_update_turn();
     }
 }
 

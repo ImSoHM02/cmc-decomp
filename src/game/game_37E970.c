@@ -15,7 +15,7 @@
  * (docs/game-engine.md 9.1). Compiled as C++ (configure.py), so
  * functions that keep their func_XXXXXXXX names are declared extern "C" here. */
 
-/* A 0x10-byte record of D_00419A40, one per card: a position (x, y, z in tenths) that
+/* A 0x10-byte record of g_card_model_fit, one per card: a position (x, y, z in tenths) that
  * script_op_actor_move_card_pos moves the card's actor to. */
 typedef struct CardPosition {
     /* 0x0 */ char pad0[2];
@@ -38,7 +38,7 @@ typedef struct BattleStateCopies {
 
 extern "C" {
 
-extern CardPosition D_00419A40[];
+extern CardPosition g_card_model_fit[];
 extern u16 D_00417590[][6];
 extern u16 D_004175E0[][6];
 extern u8 D_00417560[][6];
@@ -1233,12 +1233,12 @@ s32 script_op_scale_matrix_set(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_scale_matrix_set);
 #endif
 
-/* Script opcode: moves the actor of code op[0] to its card's D_00419A40 position (tenths) through
+/* Script opcode: moves the actor of code op[0] to its card's g_card_model_fit position (tenths) through
  * xform_move_to. */
 #ifdef NON_MATCHING
 s32 script_op_actor_move_card_pos(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
-    CardPosition *scale = &D_00419A40[actor->info->id];
+    CardPosition *scale = &g_card_model_fit[actor->info->id];
     f32 pos[4];
     pos[0] = scale->x / 10.0f;
     pos[1] = scale->y / 10.0f;
