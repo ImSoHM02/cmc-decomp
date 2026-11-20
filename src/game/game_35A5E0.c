@@ -292,7 +292,7 @@ void func_00364D50(u8 index);
 void func_00364420(u8 index);
 void func_003646D0(u8 index);
 void func_00364D60(u8 index);
-void func_003651C0(u8 index, s32 mode);
+void func_003651C0(u8 index, u8 mode);
 void func_00362BF0(UnkActor *actor);
 s32 func_003A4EF0(UnkObj3A4780 **table);
 void func_00362380(UnkActor *actor);
@@ -306,6 +306,7 @@ void scene_set_clear_color(void *arg0, UnkColor color);
 void func_00379360(DebugFont *view, UnkVec4 *range, s32 arg2, s32 arg3);
 void func_00379400(DebugFont *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 s32 flag_test(u16 flag);
+s32 board_cell_index_at(Board *board, UnkWorldPos pos);
 extern DebugFont *g_fog_set;
 extern UnkTerrain D_004198EC;
 extern UnkTerrain D_00419908;
@@ -1280,9 +1281,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00363B20);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00363BD0);
 
-#ifdef NON_MATCHING
 /* Clears cell flag 1 and every cell's mark, runs func_00362380 on actor `index`, sets board
  * flag 4 and rebuilds the board's highlight object at 0xC0 (handed to g_scene as kind 9). */
+#ifdef NON_MATCHING
 void func_00364420(u8 index) {
     UnkActor *actor = &g_board_actors[index];
     UnkActorStep1 steps[1] = { func_00362380 };
@@ -1432,4 +1433,60 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00364ED0);
  * func_00362BF0 on the actor and sets bit 0 of 0x155 when an active actor of another side (or
  * any side with game flag 0x43D) stands on a cell with flag 0x10, or func_003A4EF0 reports
  * one. */
+#ifdef NON_MATCHING
+void func_003651C0(u8 index, u8 mode) {
+    UnkActor *actor = &g_board_actors[index];
+    UnkActorStep1 steps[1] = { func_00362BF0 };
+    Board *board = g_board;
+    BoardCell *cell = board->cells;
+    UnkActor *other;
+    s32 i = 0;
+
+    if (0 < board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h) {
+        do {
+            cell->flags &= ~0x10;
+            i++;
+            cell++;
+        } while (i < board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h);
+    }
+    if (mode != 2 && actor->info->bits10.bit3) {
+        return;
+    }
+    if (actor->unk135 == 0) {
+        return;
+    }
+    cell = g_board->cells;
+    i = 0;
+    if (0 < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h) {
+        do {
+            cell->unk05 = 0xFF;
+            cell->bits.bit0 = 0;
+            cell->bits.bit1 = 0;
+            i++;
+            cell++;
+        } while (i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h);
+    }
+    steps[0](actor);
+    actor->bits155.bit0 = 0;
+    for (i = 0; i < 32; i++) {
+        other = &g_board_actors[i];
+        if (!(other->flags & 1)) {
+            continue;
+        }
+        if (actor->info->owner != other->info->owner || flag_test(0x43D)) {
+            UnkWorldPos pos(other->cur.pos);
+
+            board = g_board;
+            if (board->cells[board_cell_index_at(board, pos)].flags & 0x10) {
+                actor->bits155.bit0 = 1;
+                break;
+            }
+        }
+    }
+    if (!actor->bits155.bit0 && D_005055B8 != NULL && func_003A4EF0(D_005055B8) > 0) {
+        actor->bits155.bit0 = 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_003651C0);
+#endif
