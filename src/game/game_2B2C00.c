@@ -497,7 +497,7 @@ void func_001DA0B0(igMatrix44f *m, igVec3f *in);
 void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 }
 
-/* Second half of camera_node_draw_points (also called by func_002A9E20): works on the node's points with
+/* Second half of camera_node_draw_points (also called by game_draw_frame): works on the node's points with
  * line2d_intersect and vtx_write_points_2d; its purpose is not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B41A0);
 
@@ -1290,7 +1290,7 @@ extern "C" void game_init(void) {
     g_script_options.unk18 = 0x100;
 }
 
-/* One game frame, called by main before the draw func_002A9E20: pads, scripts and script
+/* One game frame, called by main before the draw game_draw_frame: pads, scripts and script
  * threads, animations (anim_update_in_range), sound, actors and the play-time clock. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", game_frame);
 

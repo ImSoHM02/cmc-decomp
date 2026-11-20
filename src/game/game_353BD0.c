@@ -88,7 +88,7 @@ s32 func_00358AD0(MsgBuf *pkt);
 s32 func_003597E0(MsgBuf *pkt);
 s32 script_op_element_relation(MsgBuf *pkt);
 s32 script_op_element_relation_reverse(MsgBuf *pkt);
- s32 func_00353ED0(void);  s32 func_003543B0(MsgBuf *pkt);
+ s32 func_00353ED0(void);  s32 script_op_part_list_status(MsgBuf *pkt);
 s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *pkt); s32 func_003555E0(void); s32 func_00355970(void);
  s32 script_op_ring_text_ids(MsgBuf *pkt); s32 func_003563C0(void); s32 script_op_nop_417200_108(void);
 s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
@@ -222,7 +222,7 @@ typedef struct UnkActorTemp353 {
  * four stats, cost, and for its move and attack patterns a D_00424280 letter and a two-digit
  * number (D_004215D0, D_004215F0); a 0xFF0 text and a
  * row of blanks when the entry is 0xFFFF. */
-s32 func_003543B0(MsgBuf *pkt) {
+s32 script_op_part_list_status(MsgBuf *pkt) {
     UnkActor *copy;
     UnkActorTemp353 tmp;
     UnkBattlePart *part;
@@ -325,7 +325,7 @@ s32 func_003543B0(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003543B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_part_list_status);
 #endif
 
 /* Message text: a ring of five entries (six once flag 0x4DC is set) from five letter tables,

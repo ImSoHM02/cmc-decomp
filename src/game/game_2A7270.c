@@ -623,7 +623,7 @@ extern "C" void *func_002A8B20(void *p) {
     return p;
 }
 
-/* Per-frame view step called by func_002A9E20: builds a view matrix from the trackball rotation
+/* Per-frame view step called by game_draw_frame: builds a view matrix from the trackball rotation
  * (trackball_update), the stick values of g_view_input and the frame time. The exact roles of its
  * matrices are not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8B30);
@@ -1179,7 +1179,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9CD0);
  *   points and screen offsets) with the stage's other passes (func_002ADDE0, func_002ADE70,
  *   func_002A9CD0), stage_lights_enable_layer, scene_load_matrices and effect_list_update. The
  *   order inside the camera-node part is not read in detail. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9E20);
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_draw_frame);
 
 extern "C" {
 void scene_apply_frame_state(Scene *scene);

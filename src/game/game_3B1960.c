@@ -811,7 +811,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_group_combo_anim);
  * - Byte 0 zero: the 19-row table D_004249E0 (offset x and z the other way); puts the actor 20
  *   below the spot, raises it to 2 below over the time in operands 2-3 (flags 0x800004) and then
  *   onto it over the time in operands 4-5 (flag 0x2000). Six operand bytes. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_37);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_actor_place_card_model);
 
 s32 script_op_nop_424660_38(void) {
     return 1;

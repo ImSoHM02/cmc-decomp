@@ -416,7 +416,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_jump_if_list_at_curso
  *   new value over 40 (anim_start, anim_find_value) and redraws while it runs;
  * - a pad press in 0x6800 or the end of the animation stores the new HP into the info, redraws
  *   the text and steps over the operand. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_25);
+INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_actor_hp_drop);
 
 extern "C" s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 

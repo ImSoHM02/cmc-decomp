@@ -116,10 +116,10 @@ s32 script_op_money_after_receive(MsgBuf *pkt);
 s32 script_op_item_list_window(void); s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text); s32 script_op_card_list_window(void); s32 script_op_item_list_window_at_cursor(void);
 s32 script_op_target_status(void); s32 script_op_nop_417200_42(void); s32 script_op_nop_417200_43(void); s32 script_op_player_first_actor_level(MsgBuf *pkt);
 s32 script_op_player_field_actor_list(MsgBuf *pkt); s32 script_op_nop_417200_50(void); s32 script_op_level_up_stats(MsgBuf *pkt);
-s32 battle_screen_points_setup_panel(void); s32 script_op_nop_417200_55(void); s32 func_0034F160(void); s32 script_op_nop_417200_59(void);
-s32 script_op_nop_417200_63(void); s32 func_0034F8D0(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
+s32 battle_screen_points_setup_panel(void); s32 script_op_nop_417200_55(void); s32 script_op_points_edit_status(void); s32 script_op_nop_417200_59(void);
+s32 script_op_nop_417200_63(void); s32 script_op_card_list_rows(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
 s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 func_00351EA0(void);
-s32 func_00352650(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 func_00353190(void); s32 script_op_status_preview_part(MsgBuf *pkt);
+s32 func_00352650(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
 
 }
 
@@ -864,7 +864,7 @@ s32 func_0034F110(MsgBuf *pkt) {
  * by the low nibble of 0x24. Each row shows the value now and with the row's new points
  * (g_point_alloc +2, +0 and +0xC), text 0x21C when it rises or 0x21D when it stays, and a bar
  * of ten: 0x32 per nibble step, 0x33 per new point, blanks after. */
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F160);
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_points_edit_status);
 
 /* The byte D_00504180 + 1. Returns 1. */
 s32 func_0034F770(MsgBuf *pkt) {
@@ -919,7 +919,7 @@ s32 script_op_list_sort_key(MsgBuf *pkt) {
  * the values at 0x158, 0x13E and 0x140, and the one-time text 0x216 (picked) or 0x217 when 0x156 is 1, which it then
  * sets to 2. Empty rows are padded; it ends with g_menu_pick_count and g_menu_pick_max at row
  * positions from the number of rows, and an arrow pair when the list has more than four cards. */
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F8D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_card_list_rows);
 
 /* A height for the list window by the list's count (g_actor_set.menu.count, D_004934D6): 0x1A0 for four
  * rows or more, 0x38 less for each missing row. Returns 1. */
@@ -1412,7 +1412,7 @@ s32 func_00353100(MsgBuf *pkt) {
  * (actor_card_price) and the element letter, then the part's g_part_marks entry: bit 1 (marked by
  * script_op_shop_toggle_sell) shows a mark, and bit 2 shows the text 0x260 or 0x261 (by bit 1) once
  * and is cleared. Empty rows are padded. */
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353190);
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_part_list_rows);
 
 /* script_op_selected_actor_status's status line for a stack actor made from the listed part g_part_list[menu.index]: card
  * part / 5, level and exp from the part record in g_battle_state.parts, owner 0. Returns 1. */

@@ -263,7 +263,7 @@ Called from 1 function in other units (game_2A7270). Calls [`func_002B41A0`](#fu
 
 `0x2B41A0`, 1392 bytes, asm.
 
-Second half of camera_node_draw_points (also called by func_002A9E20): works on the node's points with line2d_intersect and vtx_write_points_2d; its purpose is not worked out yet.
+Second half of camera_node_draw_points (also called by game_draw_frame): works on the node's points with line2d_intersect and vtx_write_points_2d; its purpose is not worked out yet.
 
 Called by [`camera_node_draw_points`](#camera_node_draw_points). Called from 1 function in other units (game_2A7270). Calls [`func_002B7700`](#func_002b7700); in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_001B5B10` (Alchemy), [`line2d_intersect`](game_2B7750.md#line2d_intersect) and 3 more.
 
@@ -519,7 +519,7 @@ Called by [`main`](#main). Calls [`anim_init`](#anim_init); in other units `inst
 
 `0x2B6C80`, 1136 bytes, asm.
 
-One game frame, called by main before the draw func_002A9E20: pads, scripts and script threads, animations (anim_update_in_range), sound, actors and the play-time clock.
+One game frame, called by main before the draw game_draw_frame: pads, scripts and script threads, animations (anim_update_in_range), sound, actors and the play-time clock.
 
 Called by [`main`](#main). Calls [`anim_update_in_range`](#anim_update_in_range); in other units [`game_systems_update`](game_2A7270.md#game_systems_update), [`func_002AA810`](game_2A7270.md#func_002aa810), [`pads_update`](game_2A7270.md#pads_update), [`file_loads_update`](game_2AFC10.md#file_loads_update), [`script_run`](game_2D9980.md#script_run), [`script_threads_run`](game_2D9980.md#script_threads_run) and 7 more.
 

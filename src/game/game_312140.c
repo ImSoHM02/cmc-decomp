@@ -694,7 +694,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_tree_anim_duration);
  * (arg2, setDestination) and adds it to the pump info dest (arg3, addDataPump). Its interface ("_dpi")
  * is a new object of the old one's kind (Vec4f linear, Float linear, Vec3f linear or Vec4f bezier)
  * sharing the old "_source"; a pump with another interface kind is copied without one. */
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003133E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_copy_node_pumps);
 
 #ifdef NON_MATCHING
 /* NonMatching: the igAttrSet loop keeps &_attributes in a register; see docs/hard-functions.md */
@@ -746,7 +746,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_move_tree);
  * 0x0C value, each igColorAttr a new one with the same colour (the second list takes the copies
  * made for the first), and any other attribute is shared. Then the new shader takes the data
  * (slot 0xA8), the old "_isTransparent" (by meta field name) and the old slot 0xA4 value. */
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00313CF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_clone_simple_shader);
 
 /* Fills dest, the copy node_tree_clone made of the igActor src: a new igAnimationCombiner,
  * igAppearance and igSkin, the skin's graph (src 0x2C) copied with node_tree_clone (same pump infos),
@@ -760,9 +760,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_clone_actor);
  * igAttrSet: each attribute goes into the new set's list: an igColorAttr and an igMaterialAttr
  * (ambient, diffuse, emission, specular) as new objects, an ssBlendFunctionAttr with 0x28 set as a new
  * one with the same pair, any other attribute shared; with a destination pump info (arg3) the pumps of
- * the source pump info (arg2) that drive the old colour or material are made again for the new one (func_003133E0).
+ * the source pump info (arg2) that drive the old colour or material are made again for the new one (datapump_info_copy_node_pumps).
  * igTransform (slot 0x8C with the matrix at 0x20, the reference at 0x68, slot 0x90 with 0x60),
- * igBillboard (0x20-0x38), igActor (node_clone_actor), igSimpleShader (func_00313CF0),
+ * igBillboard (0x20-0x38), igActor (node_clone_actor), igSimpleShader (node_clone_simple_shader),
  * igModelViewMatrixBoneSelect (0x20), igBlendMatrixSelect (its index list at 0x28) and the bit-mask
  * switch D_00472980 (each bit appended with func_00202A00) copy their fields. A group's children are
  * copied by recursion and added with func_00214250; the D_00472958 group adds each copy with its

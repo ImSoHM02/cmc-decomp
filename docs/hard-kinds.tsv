@@ -995,7 +995,7 @@ game/game_353BD0 (gamebig3)	func_00359380	struct		1017
 game/game_2E7D50	script_op_edit_board_size	struct		1018
 game/game_2E2C60	script_op_attack_each	struct		1019
 game/game_2D2310	script_op_actor_card_reload	struct		1020
-game/game_353BD0 (gamebig6)	func_003543B0	struct		1021
+game/game_353BD0 (gamebig6)	script_op_part_list_status	struct		1021
 game/game_2A7270	debugfont_create_quads	struct		1022
 game/game_38C400 (gamebig7)	actor_effect_apply	struct		1023
 game/game_3B1960	script_op_points_edit	struct		1024

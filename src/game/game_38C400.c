@@ -116,7 +116,7 @@ s32 battle_side_items_value(u8 side); s32 battle_card_parts_missing(u16 id, u8 s
 s32 actor_effect_mark_update(void); s32 actor_cell_marker_update(UnkActor *actor); void *actor_node_pulse_color(void *node, UnkActor *actor); UnkNodeColor *node_cluts_mark_dirty(void *node);
 void actor_refresh_dim(UnkActor *actor); s32 func_00396B30(void); void actors_clear_marks(void); s32 actor_card_effect_can_target(void);
 s32 actor_card_effect_target_mask(void); s32 actor_card_effect_list_targets(void); s32 actor_card_effect_list_targets_at(void); s32 battle_effect_damage_list(void);
-s32 battle_effect_heal_list(void); void actor_list_foes_on_cells(UnkActor *actor, u8 *list, u16 *count); s32 battle_effect_defeats_any(UnkActor *actor, u8 *list, u16 count); s32 func_0039A810(void);
+s32 battle_effect_heal_list(void); void actor_list_foes_on_cells(UnkActor *actor, u8 *list, u16 *count); s32 battle_effect_defeats_any(UnkActor *actor, u8 *list, u16 count); s32 actor_attached_node_update(void);
 s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag);
 
 bool actor_is_idle(UnkActor *actor);
@@ -570,7 +570,7 @@ s32 actor_set_acted(UnkActor *actor, s32 on) {
 }
 
 /* Returns 1 when the actor can use its card's effect now (the command menu, the AI and
- * script_op_4171B0_8 ask), else 0. The effect is the 14-byte D_0041AB90 record of its card (card
+ * script_op_actor_command_menu ask), else 0. The effect is the 14-byte D_0041AB90 record of its card (card
  * 0x115 by element 0x136 and level band).
  * Gates: the actor's level reaches the record's (top nibble of byte 0x0B) unless flag 0x464,
  *   the owner's points (players[].points) reach its cost at 0x08, and a counted effect (0x0A) has uses
@@ -1166,7 +1166,7 @@ s32 actor_can_act(UnkActor *actor) {
 }
 
 /* The per-actor visual step of actors_update: scale and position moves, actor_effect_mark_update,
- * actor_cell_marker_update, the colour pulse of actor_node_pulse_color and func_0039A810. Not read in
+ * actor_cell_marker_update, the colour pulse of actor_node_pulse_color and actor_attached_node_update. Not read in
  * detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396B30);
 
@@ -1342,7 +1342,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_effect_defeats_any);
  *   from it and the current grid's colour bytes 0x1C-0x1F (actor_fade_to).
  * - Sets the entry at unk1BC (actor_spawn makes it from the board's first stage clip) the same way,
  *   0.2 higher. */
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A810);
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_attached_node_update);
 
 /* Sets the counter at info 0x11 (fields11b.kind) to `mode` when positive, adds one when
  * negative and clears it at 0; returns the new value. script_op_side_tile_effects steps it

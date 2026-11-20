@@ -133,7 +133,7 @@ extern "C" s32 snd_cmd_nop_416350_11(void) {
  * - 2: when the upload queue is empty and the driver's reply has bit 1 clear, frees the buffer and
  *   with D_0049D6A8 set sends RPC 0x041A0000 (0x3264, 0xC99), then drops the command.
  * A cancel at step 1 frees the buffer and drops the command. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301DB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_play);
 
 /* An empty entry of the sound command table g_snd_cmd_handlers: returns 1 (snd_queue_dispatch ignores it)
  * and leaves the command at the ring's read pointer, so a command of this kind would hold the queue. */
@@ -188,7 +188,7 @@ extern "C" s32 snd_cmd_wait(void) {
     return 1;
 }
 
-extern "C" s32 func_00302FC0(void);
+extern "C" s32 snd_cmd_voice_song(void);
 extern "C" s32 snd_channel_free(s32 arg0);
 
 /* Sets the volume level D_004FDAD4 from g_snd_queue_current (at most 0x7F), sends it and the stereo flag
@@ -234,7 +234,7 @@ extern "C" s32 snd_cmd_song_volume(void) {
 }
 
 /* Runs the queued song command in byte 1 of the command word g_snd_queue_current: 0 and 1 hand it to
- * func_00302FC0; 2 toggles the song state g_snd_driver_song_status between 0x81 and 0x84 (driver commands
+ * snd_cmd_voice_song; 2 toggles the song state g_snd_driver_song_status between 0x81 and 0x84 (driver commands
  * 0x0106 and 0x0105); 4 sends 0x0107, calls snd_channel_free(0x80) and sets the state to 0x85. All
  * but 0 and 1 then drop the command. */
 extern "C" s32 snd_cmd_song(void) {
@@ -249,9 +249,9 @@ extern "C" s32 snd_cmd_song(void) {
 
     switch ((u8)(g_snd_queue_current >> 8)) {
     case 0:
-        return func_00302FC0();
+        return snd_cmd_voice_song();
     case 1:
-        return func_00302FC0();
+        return snd_cmd_voice_song();
     case 2:
         if (g_snd_driver_song_status == 0x81) {
             g_snd_driver_song_status = 0x84;
@@ -382,7 +382,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_set_volume);
  *   status 0x80) and sets the status to 0x85.
  * Any other value does nothing. In every case it then clears the step D_0049BE94 and drops the
  * command from the ring. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302FC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_song);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);
 

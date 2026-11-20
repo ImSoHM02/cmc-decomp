@@ -324,15 +324,15 @@ Called by [`stage_entry_stop_chain`](#stage_entry_stop_chain). Called from 11 fu
 
 `0x2ADD50`, 144 bytes, C.
 
-A draw pass over the shown entries (flag 2, not 0x10000000) that have a track: func_00337FF0 on each (func_002A9E20).
+A draw pass over the shown entries (flag 2, not 0x10000000) that have a track: entry_apply_tint on each (game_draw_frame).
 
-Called from 1 function in other units (game_2A7270). Calls in other units [`func_00337FF0`](game_337FF0.md#func_00337ff0).
+Called from 1 function in other units (game_2A7270). Calls in other units [`entry_apply_tint`](game_337FF0.md#entry_apply_tint).
 
 ### `func_002ADDE0`
 
 `0x2ADDE0`, 144 bytes, C.
 
-A draw pass over the entries scene_is_built accepts (not 0x10000000) that have a track: func_00338600 on each (func_002A9E20).
+A draw pass over the entries scene_is_built accepts (not 0x10000000) that have a track: func_00338600 on each (game_draw_frame).
 
 Called from 1 function in other units (game_2A7270). Calls in other units [`scene_is_built`](game_32E630.md#scene_is_built), [`func_00338600`](game_337FF0.md#func_00338600).
 
@@ -340,7 +340,7 @@ Called from 1 function in other units (game_2A7270). Calls in other units [`scen
 
 `0x2ADE70`, 144 bytes, C.
 
-A draw pass over the entries scene_is_built accepts that have a track: actor_request_anim(entry, arg1) on each (func_002A9E20).
+A draw pass over the entries scene_is_built accepts that have a track: actor_request_anim(entry, arg1) on each (game_draw_frame).
 
 Called from 1 function in other units (game_2A7270). Calls in other units [`scene_is_built`](game_32E630.md#scene_is_built), [`actor_request_anim`](game_337FF0.md#actor_request_anim).
 

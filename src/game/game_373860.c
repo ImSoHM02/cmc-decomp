@@ -905,7 +905,7 @@ extern "C" void anim2d_mgr_queue_draw(Anim2DMgr *mgr) {
     }
 }
 
-/* Empty; func_002A9E20 calls it. */
+/* Empty; game_draw_frame calls it. */
 extern "C" void func_003777A0(void) {
 }
 

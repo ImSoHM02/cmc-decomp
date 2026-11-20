@@ -573,9 +573,9 @@ Listed in `g_snd_cmd_handlers`. Calls in other units [`snd_cmd_song_volume`](gam
 
 `0x300EF0`, 64 bytes, C.
 
-As func_00300EB0 for another command: func_00302FC0 for voice songs, snd_cmd_song for the driver song.
+As func_00300EB0 for another command: snd_cmd_voice_song for voice songs, snd_cmd_song for the driver song.
 
-Listed in `g_snd_cmd_handlers`. Calls in other units [`snd_cmd_song`](game_300F70.md#snd_cmd_song), [`func_00302FC0`](game_300F70.md#func_00302fc0).
+Listed in `g_snd_cmd_handlers`. Calls in other units [`snd_cmd_song`](game_300F70.md#snd_cmd_song), [`snd_cmd_voice_song`](game_300F70.md#snd_cmd_voice_song).
 
 ### `func_00300F30`
 

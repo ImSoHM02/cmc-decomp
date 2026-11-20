@@ -633,10 +633,8 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00379990` | `script_op_4171B0_5` | function | game/game_378090 | namefill1 |
 | `func_00379A70` | `script_op_4171B0_6` | function | game/game_378090 | namefill1 |
 | `func_00379AD0` | `script_op_4171B0_7` | function | game/game_378090 | namefill1 |
-| `func_0037A230` | `script_op_4171B0_8` | function | game/game_378090 | namefill1 |
 | `func_0037AE80` | `script_op_4171B0_14` | function | game/game_378090 | namefill1 |
 | `func_0037AEF0` | `script_op_4171B0_15` | function | game/game_378090 | namefill1 |
-| `func_0037BFB0` | `script_op_417480_5` | function | game/game_378090 | namefill1 |
 | `func_0037D170` | `script_op_4174A0_8` | function | game/game_378090 | namefill1 |
 | `func_0037F3A0` | `script_op_4174A0_29` | function | game/game_37E970 | namefill1 |
 | `func_00381AC0` | `script_op_4594B0_2` | function | game/game_37E970 | namefill1 |
@@ -724,7 +722,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003A7310` | `script_op_4243C0_18` | function | game/game_3A63C0 | namefill1 |
 | `func_003A7360` | `script_op_4243C0_20` | function | game/game_3A63C0 | namefill1 |
 | `func_003A7460` | `script_op_4243C0_22` | function | game/game_3A63C0 | namefill1 |
-| `func_003A7730` | `script_op_4243C0_25` | function | game/game_3A63C0 | namefill1 |
 | `func_003A9250` | `script_op_4243C0_35` | function | game/game_3A63C0 | namefill1 |
 | `func_003A9260` | `script_op_4243C0_36` | function | game/game_3A63C0 | namefill1 |
 | `func_003A96E0` | `script_op_4243C0_42` | function | game/game_3A63C0 | namefill1 |
@@ -755,7 +752,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003B4550` | `script_op_424660_28` | function | game/game_3B1960 | namefill1 |
 | `func_003B48D0` | `script_op_424660_32` | function | game/game_3B1960 | namefill1 |
 | `func_003B4BE0` | `script_op_424660_35` | function | game/game_3B1960 | namefill1 |
-| `func_003B5C10` | `script_op_424660_37` | function | game/game_3B1960 | namefill1 |
 | `func_003B6E90` | `script_op_424660_44` | function | game/game_3B1960 | namefill1 |
 | `func_003B7C30` | `script_op_424B70_5` | function | game/game_3B1960 | namefill1 |
 | `D_00415CF0` | `g_script_op_sizes` | data | data_3FE1E4 | read6 |
@@ -2623,7 +2619,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `D_00492650` | `g_card_records_backup` | data | data_46E620 | read38 |
 | `D_00492790` | `g_item_records_backup` | data | data_46E620 | read38 |
 | `D_00492858` | `g_part_records_backup` | data | data_46E620 | read38 |
-| `UnkSavedState` | `BattleStateCopies` | type | - | read38 |
 | `UnkStageLimits` | `StageValues` | type | - | read38 |
 | `script_op_4174A0_26` | `script_op_card_marks_clear` | function | game/game_37E970 | read38 |
 | `script_op_4174A0_28` | `script_op_item_marks_rebuild` | function | game/game_37E970 | read38 |
@@ -3964,3 +3959,20 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkPlayer.unk11` | `element` | field | - | orchestrator |
 | `D_004906B9` | `g_player_element` | data | data_46E620 | orchestrator |
 | `func_003C6C40` | `ai_plan_hit_area_walk` | function | game/game_3BC880 | cdraft15 |
+| `func_003133E0` | `datapump_info_copy_node_pumps` | function | game/game_312140 | bigname7 |
+| `func_0039A810` | `actor_attached_node_update` | function | game/game_38C400 | bigname7 |
+| `script_op_424660_37` | `script_op_actor_place_card_model` | function | game/game_3B1960 | bigname7 |
+| `script_op_4171B0_8` | `script_op_actor_command_menu` | function | game/game_378090 | bigname7 |
+| `script_op_417480_5` | `script_op_song_select_menu` | function | game/game_378090 | bigname7 |
+| `func_003543B0` | `script_op_part_list_status` | function | game/game_353BD0 | bigname7 |
+| `func_0034F8D0` | `script_op_card_list_rows` | function | game/game_34A070 | bigname7 |
+| `D_005040F8` | `g_actor_menu_options` | data | data_46E620 | bigname7 |
+| `D_005040F0` | `g_actor_menu_option_count` | data | data_46E620 | bigname7 |
+| `func_002A9E20` | `game_draw_frame` | function | game/game_2A7270 | bigname7 |
+| `func_00353190` | `script_op_part_list_rows` | function | game/game_34A070 | bigname7 |
+| `script_op_4243C0_25` | `script_op_actor_hp_drop` | function | game/game_3A63C0 | bigname7 |
+| `func_00313CF0` | `node_clone_simple_shader` | function | game/game_312140 | bigname7 |
+| `func_00302FC0` | `snd_cmd_voice_song` | function | game/game_300F70 | bigname7 |
+| `func_00301DB0` | `snd_cmd_voice_play` | function | game/game_300F70 | bigname7 |
+| `func_0034F160` | `script_op_points_edit_status` | function | game/game_34A070 | bigname7 |
+| `func_00337FF0` | `entry_apply_tint` | function | game/game_337FF0 | bigname7 |

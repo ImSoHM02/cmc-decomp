@@ -63,7 +63,7 @@ void snd_positional_update(void);
 void snd_voice_song_apply_volume(SndSong *volume);
 void snd_cmd_voice_set_volume(void);
 void snd_cmd_song_volume(void);
-void func_00302FC0(void);
+void snd_cmd_voice_song(void);
 void snd_cmd_song(void);
 void func_00303620(void);
 void func_00302900(void);
@@ -1274,11 +1274,11 @@ void func_00300EB0(void) {
     }
 }
 
-/* As func_00300EB0 for another command: func_00302FC0 for voice songs, snd_cmd_song for the
+/* As func_00300EB0 for another command: snd_cmd_voice_song for voice songs, snd_cmd_song for the
  * driver song. */
 void func_00300EF0(void) {
     if (D_0049D6A8.songGroup < 0x80) {
-        func_00302FC0();
+        snd_cmd_voice_song();
     } else {
         snd_cmd_song();
     }

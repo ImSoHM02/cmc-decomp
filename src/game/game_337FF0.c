@@ -175,7 +175,7 @@ void *image2d_slot_init(void *obj);
  *   node at 0x10C->0x58 to the tint (rgb / 255, alpha / 128) less the g_scene colour at 0x80;
  * - with a material attribute at 0xE0, sets its diffuse to the tint (and the same colour into
  *   the attribute at 0xE4). */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00337FF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_apply_tint);
 
 /* Passes the object at the actor's 0xCC to track_apply_colors. */
 extern "C" void func_00338600(UnkActor2 *actor) {

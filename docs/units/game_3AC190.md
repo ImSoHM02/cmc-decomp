@@ -47,7 +47,7 @@ Game headers it includes:
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
@@ -118,7 +118,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`msg_get`](game_30A050.md#msg_g
 
 `0x3AC280`, 1520 bytes, asm.
 
-Script opcode (asm only): moves the stage entries with the id special_id_get(op[0..1]) (xform_move_to) using the current actor and the board cells; not worked out further.
+Script opcode (asm only): moves the stage entries with the id special_id_get(op[0..1]) (xform_move_to) to a point on the line through g_current_actor's cell. It looks along the actor's row (left, then right) and column (one way, then the other) for cells with cell flag 0x80 (the line of a direction-form effect, see board_mark_effect_direction), takes the ends of the line it finds, and puts the entries op[2] / op[3] of the way from one end to the other, at 1.25 times the height of the cell there. Four operand bytes. Which ends it takes is read only from a damaged m2c draft (unset float registers), so it keeps its placeholder.
 
 Listed in `jtbl_004243C0`. Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`special_id_get`](game_2AB7A0.md#special_id_get), [`xform_move_to`](game_2AFC10.md#xform_move_to).
 

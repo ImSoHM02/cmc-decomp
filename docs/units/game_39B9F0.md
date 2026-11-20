@@ -22,7 +22,7 @@ The functions that other units call, most callers first (the first 15 of 22). Fu
 | [`battle_side_start_script`](#battle_side_start_script) | 1 (game_378090) | Starts sub-script slot `sub` for `side` when it is idle: battle_pick_side_script picks the script; when it finds none, or flag 0x474 is set, the side's battle object is removed instead. Returns 0. |
 | [`battle_side_script_update`](#battle_side_script_update) | 1 (game_300F70) | Runs one frame of the side's sub-script slot g_side_sub_script (battle_mgr_update calls it while its active byte 0x06 is set): 2D units from a loaded file, a message line and a voice for the side, ... |
 | [`actor_markers_update_alpha`](#actor_markers_update_alpha) | 1 (game_35A5E0) | For board_update (game_35A5E0), after hit_waits_update: fades each actor marker entry (flag 0x200000, its actor at 0x17C) out over 30 frames once no animation runs on its track colour, or stops it ... |
-| [`func_003A3C30`](#func_003a3c30) | 1 (game_2BB7A0) | Shows the board highlights and actor alphas for script_op_board_cam_next_view (game_2BB7A0), with func_003A3680's geometry; not read yet. |
+| [`func_003A3C30`](#func_003a3c30) | 1 (game_2BB7A0) | A board view switch for script_op_board_cam_next_view (game_2BB7A0), read from the m2c draft: |
 | [`func_003A4260`](#func_003a4260) | 1 (game_2BB7A0) | Clears what func_003A3C30 shows (highlights, alphas) for script_op_board_cam_next_view, testing actor_can_pay_cost; not read yet. |
 | [`byte_rect_contains`](#byte_rect_contains) | 1 (game_3239B0) | True when (x, y) lies inside the rectangle, edges included. |
 | [`hit_area_load_actor`](#hit_area_load_actor) | 1 (game_3AC190) | Loads hit area `area` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives it the area's value as hit points and keeps maxValue (at least 0) in its 0x13E. |
@@ -58,7 +58,7 @@ Game headers it includes:
 
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
@@ -379,7 +379,17 @@ Called by [`func_003A3C30`](#func_003a3c30). Calls in other units `ig_object_rel
 
 `0x3A3C30`, 1584 bytes, asm.
 
-Shows the board highlights and actor alphas for script_op_board_cam_next_view (game_2BB7A0), with func_003A3680's geometry; not read yet.
+A board view switch for script_op_board_cam_next_view (game_2BB7A0), read from the m2c draft:
+
+- sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000 (func_0033A190, by their colour's alpha byte);
+
+- with flag 0x43E set, recolours the stage entries of id 3 (and of id 4 when battle var 0x146 is 6) through func_00339E10, white then white with alpha 0 over 30;
+
+- with battle var 0x146 at 0x31, board_entry_set_alpha on board groups 3, 4 and 8 over 30;
+
+- for each live actor, sets 0x155 bits 1-3 to 3 when actor_can_pay_cost and they read 1, and calls actor_set_alpha(actor, 0, 10, 0);
+
+- builds func_003A3680's two geometry nodes into g_board 0xEC and 0xF0 when missing (scene lists 0xA and 9 of g_scene), sets g_board 0xFD, clears bit 3 of D_00505221 and calls board_highlight_show with g_settings bits 4 and 5. Which view this is (the one with the 2D geometry overlay) is not checked in game: no name yet.
 
 Called from 1 function in other units (game_2BB7A0). Calls [`func_003A3680`](#func_003a3680); in other units `ig_object_release` (Alchemy), [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`flag_set`](game_317E20.md#flag_set), [`flag_test`](game_317E20.md#flag_test), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node), [`func_00339E10`](game_337FF0.md#func_00339e10) and 5 more.
 

@@ -210,7 +210,7 @@ void effect_list_remove_id(void *p, s32 slot);
 void lightset_clear_anims(void *p);
 void stage_entry_init(StageEntry *entry);
 void scene_unlink(StageEntry *entry);
-void func_00337FF0(StageEntry *entry);
+void entry_apply_tint(StageEntry *entry);
 void func_00338600(StageEntry *entry);
 void func_00338610(StageEntry *entry, u32 mask, s32 arg2);
 s32 actor_request_cancel(StageEntry *entry);
@@ -1120,21 +1120,21 @@ s32 stage_entry_stop(Stage *stage, s32 slot) {
     return 0;
 }
 
-/* A draw pass over the shown entries (flag 2, not 0x10000000) that have a track: func_00337FF0
- * on each (func_002A9E20). */
+/* A draw pass over the shown entries (flag 2, not 0x10000000) that have a track: entry_apply_tint
+ * on each (game_draw_frame). */
 void func_002ADD50(Stage *stage) {
     s32 i;
 
     for (i = 0; i < 256; i++) {
         StageEntry *entry = stage->entryAt(i);
         if (entry && (entry->flags & 2) && !(entry->flags & 0x10000000) && entry->track) {
-            func_00337FF0(entry);
+            entry_apply_tint(entry);
         }
     }
 }
 
 /* A draw pass over the entries scene_is_built accepts (not 0x10000000) that have a track:
- * func_00338600 on each (func_002A9E20). */
+ * func_00338600 on each (game_draw_frame). */
 void func_002ADDE0(Stage *stage) {
     s32 i;
 
@@ -1147,7 +1147,7 @@ void func_002ADDE0(Stage *stage) {
 }
 
 /* A draw pass over the entries scene_is_built accepts that have a track: actor_request_anim(entry,
- * arg1) on each (func_002A9E20). */
+ * arg1) on each (game_draw_frame). */
 void func_002ADE70(Stage *stage, s32 arg1) {
     s32 i;
 
