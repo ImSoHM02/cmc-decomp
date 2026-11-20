@@ -25,7 +25,7 @@ extern u8 D_0049D6BA;
 extern u8 D_0049D6BB;
 }
 extern "C" {
-u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
+u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 }
 /* The record g_part_counts points to (game_34A070's PartCounts). */
 typedef struct UnkFlagsObj UnkFlagsObj;

@@ -551,7 +551,7 @@ s32 script_op_jump_if_can_evolve(void) {
     return 1;
 }
 
-extern "C" u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
+extern "C" u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 extern "C" s32 script_op_player_card_flags(void);
 #ifdef NON_MATCHING
 /* Script opcode: sets the flags of the player's card (actor 0xFE) from byte 2 * id of message

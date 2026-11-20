@@ -82,7 +82,7 @@ void actor_set_card(UnkTempActor *actor, s32 id, s32 arg);
 void *xform_get_angles(Pose *pose);
 void xform_turn_to_angles(CamNode *cam, void *angles, s32 time, s32 mode);
 f32 cam_set_distance(CamNode *cam, s32 time, s32 mode, f32 value);
-u8 *msg_get(MsgTable *table, s32 group, s32 kind, s32 arg);
+u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 void camera_set_state(u8 mode, s32 arg);
 void hit_area_delete(HitArea *item, s32 arg);
