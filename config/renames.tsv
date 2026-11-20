@@ -3801,3 +3801,66 @@ script_op_4155F0_75	script_op_actor_face_actor	function	read39	func_002B0870 tur
 script_op_4155F0_76	script_op_actors_set_owner	function	read39	op[0] 0: owner 0xFFFF, 1: owner op[2] on each actor of code op[1]; 2: actor_change_owner op[1] -> op[2] on all 32, 3: swaps them
 D_00493670	g_script_saved_quarter	data	read39	the actor_facing_quarter script_op_4155F0_43 saves and compares
 UnkMotionArgs	ScriptColorArgs	type	read39	the four colour bytes script_op_4155F0_13 and _15 pass to func_00377CB0 (func_00339E10, as board_set_color) and func_00339770
+# read41, 2026-11-20
+func_002AFC10	color_fade_to	function	read41	sets four colour bytes at once (time 0) or animates them (type 2) in (flags & 0xFF) + 1 steps; sprite_animate_corner_color
+func_002AFD20	xform_reset	function	read41	UnkTransform to the default position D_004373E0, identity quaternion, scale D_004373F0, flags 0
+func_002B07B0	math_angles_to_quat	function	read41	returns the quaternion of x, y, z angles (z, x, y rotations multiplied); twin of func_002B0A10 by value
+func_002AFDA0	xform_build_matrix	function	read41	scale, then rotation (func_001DBE00 from the quaternion), then translation into a matrix copied to arg 1
+func_002AFEB0	xform_get_rotation_matrix	function	read41	the rotation alone as a matrix (func_001DBE00), from the angles when flags bit 2 is set
+func_002B0150	xform_mark_dirty	function	read41	animation callback: flags |= 3 on the transform it was registered with
+func_002AFF50	xform_scale_to	function	read41	sets or animates the scale to target's sizes keeping each axis' current sign (mirroring)
+func_002B0160	xform_scale_x_to	function	read41	animates scale x to |x| with the current sign (type 7)
+func_002B0210	xform_scale_y_to	function	read41	animates scale y to |y| with the current sign (type 7)
+func_002B02D0	xform_mirror_x	function	read41	scale x keeps its size, negative when flip is set; flags |= 3
+func_002B0360	xform_mirror_y	function	read41	scale y keeps its size, negative when flip is set; flags |= 3
+func_002B03F0	xform_move_to	function	read41	position set at once or moved to target over time (type 10); returns the animation
+func_002B04E0	xform_move_x_to	function	read41	animates position x to a float (type 7) and marks the transform dirty
+func_002B0540	xform_move_y_to	function	read41	animates position y to a float (type 7) and marks the transform dirty
+func_002B05A0	xform_move_z_to	function	read41	animates position z to a float (type 7) and marks the transform dirty
+func_002B0600	xform_move_by	function	read41	position moved by a vector at once or over time (type 10, target pos + by)
+func_002B0730	xform_get_angles	function	read41	returns rot as Euler angles, converting the quaternion (func_001DBF80) and setting flags bit 2 when needed
+func_002B0870	xform_turn_to_angles	function	read41	rotation set to Euler angles at once or turned there over time (type 13), angles form first
+func_002B0A10	xform_angles_to_quat	function	read41	rebuilds rot as the quaternion of the given angles and clears flags bit 2 (handbook 3.4)
+func_002B09D0	xform_get_quat	function	read41	returns rot as a quaternion, rebuilding it from the angles when flags bit 2 is set
+func_002B0AE0	xform_turn_to_quat	function	read41	rotation set to a quaternion at once or turned there over time (type 12)
+func_002B0BF0	xform_face_direction	function	read41	math_direction_to_angles of a non-zero vector, then set or turned to those angles (type 13)
+func_002B1080	xform_wrap_angles_step	function	read41	animation callback of func_002B0DA0: wraps the three angles into -pi..pi, flags |= 3
+func_002B0DA0	xform_turn_to_angles_wrapped	function	read41	as func_002B0870 with a plain vector move (type 10) whose steps and end wrap the angles into -pi..pi
+func_002B1220	xform_move_from_to	function	read41	func_002B03F0 to from at once, then to to over time (w 1)
+func_002B12F0	xform_scale_from_to	function	read41	func_002AFF50 to from at once, then to to over time (w 1)
+func_002B13A0	anim_set_elapsed_at	function	read41	anim_set_elapsed_in_range on the one byte at arg 0
+func_002B13B0	xform_is_animating	function	read41	anim_find_in_range over the whole 0x34-byte transform
+func_002B13C0	xform_rot_is_animating	function	read41	anim_find_in_range over rot (0x10-0x20)
+func_002B13D0	file_init	function	read41	main: IOP reset with IOPRP271.IMG, CD init, finds each name of D_00414FB0 as \NAME;1, clears the 64 load slots
+func_002B16C0	file_entry_size	function	read41	next offset minus this one in archive table D_00415030[table], rounded up to 2 KB sectors
+func_002B17D0	file_load_start	function	read41	takes a free one of the 64 load slots for file index of archive table; returns the handle or -1 (handbook 13.1)
+func_002B1B10	file_loads_update	function	read41	game_frame: steps the load slots (sceCdRead, "error sceCdRead"), unpacking through func_002B2500
+func_002B1EA0	file_load_take	function	read41	returns a load's data, freeing the slot once done (state 7 to 0)
+func_002B1EF0	file_load_size	function	read41	a load's size (slot 0x10), 0 for a negative handle
+func_002B1F30	file_load_done	function	read41	true when the slot's state is 7 (loaded) or 0 (free)
+func_002B1FE0	file_record_exists	function	read41	id's high byte below the record table's group count and low byte below that group's record count
+func_002B2130	file_record_load	function	read41	file_load_start for a record id, through the record tables at 0x40C810 and 0x40C850
+func_002B2500	file_decompress	function	read41	unpacker driven by flag bytes (an 0xFF flag byte copies 8 literal bytes); file_req_unpack and func_002B1B10
+func_002B27F0	alchemy_set_ini_path	function	read41	stores "cdrom0:\ALCHEMY.INI;1" and 2 for func_00188EC0
+func_002B2850	cam_move_target_vec4	function	read41	cam_move_target's vec4 form: anim_value_start on the look-at point at 0x74 (type 10)
+func_002B28F0	camera_node_init	function	read41	camera_nodes_create's 0x2D0-byte node set up: matrices to identity, xform_reset, cam_anims_reset
+func_002B2A60	camera_node_delete	function	read41	read2's <type>_delete: frees the points and the two references, the block when flags > 0
+func_002B2B40	camera_node_enable	function	read41	sets or clears flags bit 0 at 0x14C; script_op_camera_enable
+func_002B2B70	camera_node_set_flags	function	read41	replaces, adds or clears the high half of the flags at 0x14C; returns the old flags
+D_00486FD0	g_file_loader	data	read41	archive positions found by func_002B13D0 and 64 load slots of 0x1C bytes from 0x108
+D_00414FB0	g_archive_names	data	read41	the 32 archive file names func_002B13D0 looks up on the disc
+D_00415030	g_archive_tables	data	read41	per-archive offset tables (31-bit offsets) func_002B16C0 and func_002B17D0 read
+UnkObj2AFD20	XformVecs	type	read41	the transform as three vectors (position, rotation, scale) and flags; func_002AFD20
+UnkAnimObj	XformFloats	type	read41	the transform's position and scale as single floats (func_002B04E0, func_002B0160)
+UnkObj2B09D0	XformQuat	type	read41	the transform with rot read as a quaternion (func_002B09D0)
+UnkObj2B0730	XformAngles	type	read41	the transform with rot read as Euler angles (func_002B0730)
+UnkObj2B13C0	XformRotView	type	read41	the transform's rot alone (func_002B13C0)
+UnkFlagObj2B1	XformFlagsView	type	read41	the transform's flags alone (func_002B1080)
+UnkSlot	FileLoad	type	read41	one of g_file_loader's 64 load slots (state 7 loaded, data 0x04, size 0x10)
+UnkSlotSys	FileLoader	type	read41	g_file_loader's view: the load slots from 0x108
+UnkOffsetEntry	FileTableEntry	type	read41	an archive table entry: 31-bit offset and a flag bit
+UnkObj2B2860	CamTargetView	type	read41	a camera pose's look-at point (0x74) and distance (0x84)
+UnkObj2B2B40	CamNodeFlagsView	type	read41	a camera node's flags (0x14C) and the points at 0x180
+UnkCamStrip	CamNodeRefs	type	read41	a camera node's two references at 0x174 and 0x178 (camera_node_delete)
+func_002B1720	file_unpacked_size	function	read41	entry of D_004150B0[table]; func_002B17D0 allocates it plus 0x180 for a packed load; file_req_unpack
+D_004150B0	g_archive_unpacked_sizes	data	read41	per-archive tables of unpacked file sizes (-1: none); func_002B1720, func_002B17D0
