@@ -851,13 +851,72 @@ extern "C" f32 *trackball_update(Trackball *cursor, f32 *out) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_update);
 #endif
 
-/* Creates the game's systems at start-up (game_init): the scene g_scene, the 2D layer, the
- * battle manager, game_objects_create's objects, the fog set g_fog_set and g_effect_list. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_systems_create);
-
 extern "C" {
+void *operator_new(u32 size);
+void __ct__5SceneFv(Scene *scene);
+void *__ct__6FogSetFv(void *fog);
+void scene_lights_reset(void);
+void layer2d_create(void);
+void image2d_bank_create(void);
+void battle_mgr_create(void);
+s32 game_objects_create(void);
+void anim2d_mgr_create(void);
+void effect_list_clear(void *list);
+extern s32 D_004933A0;
 extern void *g_fog_set;
 extern void *g_effect_list;
+}
+
+/* Creates the game's systems at start-up (game_init): the scene g_scene, the 2D layer, the
+ * battle manager, game_objects_create's objects, the fog set g_fog_set and g_effect_list.
+ * The scene's `new` is written out: Scene's constructor, then the loops over its eight lights'
+ * four colours (whose constructor is empty) and the two sprite pointers cleared. Returns 0. */
+extern "C" s32 game_systems_create(void) {
+    Scene *scene;
+    SceneLight *light;
+    UnkRGBA *end;
+    UnkRGBA *color;
+    void *fog;
+    void *list;
+
+    scene = (Scene *)operator_new(sizeof(Scene));
+    if (scene != NULL) {
+        __ct__5SceneFv(scene);
+        light = scene->lights.lights;
+        do {
+            color = light->colors;
+            end = light->colors + 4;
+            do {
+                /* compiled out: the colours' empty constructor (the loops are kept) */
+                color++;
+            } while (color != end);
+            light++;
+        } while (light != scene->lights.lights + 8);
+        scene->sprite185E0 = NULL;
+        scene->cursor = NULL;
+    }
+    g_scene = scene;
+    D_004933A0 = 0;
+    scene_lights_reset();
+    layer2d_create();
+    image2d_bank_create();
+    battle_mgr_create();
+    game_objects_create();
+    anim2d_mgr_create();
+    fog = operator_new(0x28);
+    if (fog != NULL) {
+        fog = __ct__6FogSetFv(fog);
+    }
+    g_fog_set = fog;
+    list = operator_new(0x44);
+    if (list != NULL) {
+        effect_list_clear(list);
+    }
+    g_effect_list = list;
+    return 0;
+}
+
+extern "C" {
 void __dt__6FogSetFv(void *fog, s32 flags);
 void __dt__5SceneFv(void *scene, s32 flags);
 s32 layer2d_model_release_pending(void *layer);
@@ -905,7 +964,44 @@ void light_set_color(s32 index, UnkColor *color, s32 time, s32 arg3);
 }
 
 /* Makes the scene, the stage objects, the fog set and g_effect_list again after scene_objects_delete. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_objects_create);
+extern "C" void scene_objects_create(void) {
+    Scene *scene;
+    SceneLight *light;
+    UnkRGBA *end;
+    UnkRGBA *color;
+    void *fog;
+    void *list;
+
+    scene = (Scene *)operator_new(sizeof(Scene));
+    if (scene != NULL) {
+        __ct__5SceneFv(scene);
+        light = scene->lights.lights;
+        do {
+            color = light->colors;
+            end = light->colors + 4;
+            do {
+                /* compiled out: the colours' empty constructor (the loops are kept) */
+                color++;
+            } while (color != end);
+            light++;
+        } while (light != scene->lights.lights + 8);
+        scene->sprite185E0 = NULL;
+        scene->cursor = NULL;
+    }
+    g_scene = scene;
+    scene_lights_reset();
+    game_objects_create();
+    fog = operator_new(0x28);
+    if (fog != NULL) {
+        fog = __ct__6FogSetFv(fog);
+    }
+    g_fog_set = fog;
+    list = operator_new(0x44);
+    if (list != NULL) {
+        effect_list_clear(list);
+    }
+    g_effect_list = list;
+}
 
 /* Misses: the game keeps the flag word's address in a register for the first update
  * (docs/hard-functions.md). */
