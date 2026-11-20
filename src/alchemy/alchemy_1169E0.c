@@ -14468,6 +14468,9 @@ void igEventTracker::vfunc58() {
 
 extern "C" void func_0016C5F0(igStringTable* table);
 
+/* igEventTracker slot 0x5C: empties the tracker under its lock: the record count, the string
+   tables (groups, class names, source file names, annotations), the call stacks (func_00137770)
+   and the record buffer, then rebuilds the hash index at its capacity (slot 0xC0). */
 void igEventTracker::vfunc5C() {
     igSemaphoreLock lock(_lock);
     _count = 0;
@@ -15383,6 +15386,9 @@ igResult igEventTracker::vfuncA8(const char* name) {
     return result;
 }
 
+/* igEventTracker slot 0xAC: looks up the symbol and source line of every address in the recorded
+   call stacks (slot 0x98) and sets flag 4 to say it was done; flag 2 is held for the run and put
+   back after. */
 void igEventTracker::vfuncAC() {
     int line;
     int x;
@@ -17494,6 +17500,8 @@ __internalObjectList::__internalObjectList(igMetaObject* meta, int flag) : igObj
     _count = 0;
 }
 
+/* __internalObjectList slot 0x24: frees the pointer block back to the list's pool (slot 0xF4)
+   and clears _data; does nothing while the class's meta object is registered. */
 void __internalObjectList::vfunc24() {
     if (_Meta != NULL && _Meta->isRegistered()) {
         return;
@@ -17577,6 +17585,8 @@ extern "C" void func_0014CEC0(__internalObjectList* list, int count) {
     }
 }
 
+/* __internalObjectList slot 0x44: clears the unused slots of the pointer block, from _count up
+   to its capacity. */
 void __internalObjectList::vfunc44() {
     for (int i = _count; i < (_data ? (int)(func_0014F670(_data) / sizeof(igObject*)) : 0); i++) {
         _data[i] = NULL;
@@ -22837,6 +22847,9 @@ extern "C" void func_0015E090(void (*function)(igMetaObject*)) {
     func_00136FE0(D_00470908, function);
 }
 
+/* igMetaObject slot 0x2C: releases the fields the class owns (those past the parent's field
+   count, func_0014CEC0, and the inherited slots it replaced), empties the field list and
+   releases the children list. */
 void igMetaObject::vfunc2C() {
     if (_parent) {
         func_0014CEC0(_metaFields, func_0015E070(_parent));
@@ -22890,6 +22903,8 @@ extern "C" void func_0015E2E0(igMetaObject* meta) {
     }
 }
 
+/* igMetaObject slot 0x40: adds a reference to the children list, the field list and every field
+   the class declares itself (_parentMetaObject is this). */
 void igMetaObject::vfunc40() {
     if (_children) {
         _children->_refCount++;
@@ -31574,6 +31589,7 @@ unsigned int igStackMemoryPool::vfunc13C(void* block) {
     return size - ((unsigned int)block - start);
 }
 
+/* True when block lies inside the pool's raw memory (_rawMemory, _totalSize bytes). */
 bool igStackMemoryPool::vfunc140(void* block) {
     return block >= _rawMemory && (unsigned long)block < (unsigned long)_rawMemory + _totalSize;
 }
@@ -32403,6 +32419,8 @@ extern "C" void func_00186C90() {
     }
 }
 
+/* igPsx2CallStackTracer slot 0x58: appends the one word D_003F06A8 to the tracer's list and
+   returns the list's data; the arguments are not used. */
 unsigned int* igPsx2CallStackTracer::vfunc58(int x, int depth) {
     int index = getCount();
     if (index < getCapacity()) {
@@ -32414,10 +32432,13 @@ unsigned int* igPsx2CallStackTracer::vfunc58(int x, int depth) {
     return (unsigned int*)_data;
 }
 
+/* igPsx2CallStackTracer slot 0x5C: igCallStackTracer's own answer. */
 bool igPsx2CallStackTracer::vfunc5C() {
     return igCallStackTracer::vfunc5C();
 }
 
+/* igPsx2CallStackTracer slot 0x74: appends the one word D_003F06B0 to the tracer's list and
+   returns the list's data. */
 unsigned int* igPsx2CallStackTracer::vfunc74() {
     int index = getCount();
     if (index < getCapacity()) {
@@ -32873,6 +32894,8 @@ extern "C" igStringRef func_00188020(const char* prefix, const char* name) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188020);
 #endif
 
+/* igPsx2Folder slot 0x58: lists the names of the folder's entries that are not directories
+   (fioDopen/fioDread, fioGetstat on folder plus name); NULL when the folder does not open. */
 #ifdef NON_MATCHING
 igRef<igStringRefList> igPsx2Folder::vfunc58() {
     int fd = fioDopen(_folderName._string);
@@ -32901,6 +32924,8 @@ igRef<igStringRefList> igPsx2Folder::vfunc58() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__12igPsx2FolderFv);
 #endif
 
+/* igPsx2Folder slot 0x5C: lists the names of the folder's subdirectories (mode 0x1000 in
+   fioGetstat); NULL when the folder does not open. */
 #ifdef NON_MATCHING
 igRef<igStringRefList> igPsx2Folder::vfunc5C() {
     int fd = fioDopen(_folderName._string);
@@ -32929,6 +32954,8 @@ igRef<igStringRefList> igPsx2Folder::vfunc5C() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__12igPsx2FolderFv);
 #endif
 
+/* igPsx2Folder slot 0x60: lists the names of all the folder's entries, files and directories
+   alike; NULL when the folder does not open. */
 igRef<igStringRefList> igPsx2Folder::vfunc60() {
     int fd = fioDopen(_folderName._string);
     if (fd < 0) {
@@ -34212,6 +34239,8 @@ extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result) {
     func_0018BB50(D_00470B30, thread);
 }
 
+/* igPsx2ThreadManager slot 0x54: the calling thread's igThread, found in _threadList by the
+   kernel thread id; the thread runs at priority 1 during the search. */
 igThread* igPsx2ThreadManager::vfunc54() {
     int priority;
     igThread* thread;
@@ -34225,6 +34254,8 @@ igThread* igPsx2ThreadManager::vfunc54() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BB50);
 
+/* igPsx2ThreadManager slot 0x58: adds thread to _threadList with a reference, the calling thread
+   running at priority 1 while it does. */
 #ifdef NON_MATCHING
 /* 10 diffs: registers (id s1 and index s0; the target has id s0 and index s1). See
    docs/hard-functions.md (alch136). */
