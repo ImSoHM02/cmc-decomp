@@ -126,7 +126,7 @@ s16 ai_dist_own_master(BattleAI *ai, UnkActor *actor);
 u16 ai_terrain_element(BattleAI *ai);
 void ai_select_actors(BattleAI *ai, u16 mask);
 void ai_build_moves(BattleAI *ai, s32 second);
-void ai_eval_criterion(BattleAI *ai, s32 criterion, s32 weight);
+void ai_eval_criterion(BattleAI *ai, u16 criterion, u16 flags);
 s32 ai_crit33_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 ai_crit34_value(BattleAI *ai, UnkActor *actor);
 s32 ai_crit34_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value);
@@ -1967,7 +1967,61 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6A80);
  * walk move (flags 1 and 2) whose four neighbouring cells score highest by func_003C6A80 (plus 2
  * for an attack), skipping cells where the threat map says the actor would not survive, and
  * queues it as the one order. Returns g_ai_order_count. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6C40);
+extern "C" {
+extern u16 g_ai_order_count;
+extern u16 D_00509840;
+s16 func_003C6A80(BattleAI *ai, u8 index, u8 x, u8 z);
+u16 func_003C6C40(BattleAI *ai, u8 index);
+}
+
+/* ai_decide_queued_order's planner for battle vars.unk149 == 4: when the order queue is empty, picks the
+ * walk move (flags 1 and 2) whose four neighbouring cells score highest by func_003C6A80 (plus 2
+ * for an attack), skipping cells where the threat map says the actor would not survive, and
+ * queues it as the one order. Returns g_ai_order_count. */
+u16 func_003C6C40(BattleAI *ai, u8 index) {
+    s32 i;
+    AIMove *move;
+    UnkActor *actor;
+    s16 best;
+    s16 score;
+    u16 bestMove;
+
+    if (g_ai_order_count == 0) {
+        best = 0;
+        bestMove = 0xFFFF;
+        move = ai->moves;
+        for (i = 0; i < ai->moveCount; i++, move++) {
+            if ((move->flags & 1) && (move->flags & 2)) {
+                Board *board;
+                BoardCell *cell;
+
+                actor = &g_board_actors[move->actor];
+                score = func_003C6A80(ai, index, move->x + 1, move->z);
+                score += func_003C6A80(ai, index, move->x - 1, move->z);
+                score += func_003C6A80(ai, index, move->x, move->z + 1);
+                score += func_003C6A80(ai, index, move->x, move->z - 1);
+                if ((move->flags & 4) && score > 0) {
+                    score += 2;
+                }
+                board = g_board;
+                cell = &board->cells[move->x + move->z * board->grids[board->gridIndex]->w];
+                if (actor->info->hp <= (s16)(cell->threatDamage - cell->threatCount * actor->unk144)) {
+                    score = 0;
+                }
+                if (best < score) {
+                    best = score;
+                    bestMove = i;
+                }
+            }
+        }
+        if (bestMove != 0xFFFF) {
+            memcpy(&D_005097C0, &ai->moves[bestMove], 8);
+            D_00509840 = 0;
+            g_ai_order_count = 1;
+        }
+    }
+    return g_ai_order_count;
+}
 
 /* The colour of board square (x, y), x 1-9 and y 4-13, as 1 or -1 in a checkerboard; 0 off the
  * board. */
