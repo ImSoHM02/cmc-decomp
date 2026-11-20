@@ -15242,6 +15242,8 @@ int igPsx2VisualContext::vfunc29C() {
     return -1;
 }
 
+/* Sets the render mode (0, 1 or 2) and passes the PS2 layer's matching value (2, 1 or 0) to
+   func_0024D150. */
 void igPsx2VisualContext::vfunc3B0(int mode) {
     if (_renderMode == mode) {
         D_00472034++;
@@ -15256,6 +15258,7 @@ void igPsx2VisualContext::vfunc3B0(int mode) {
     }
 }
 
+/* Returns the render mode. */
 int igPsx2VisualContext::getRenderMode() {
     return _renderMode;
 }
@@ -15267,6 +15270,7 @@ extern "C" void func_001BDB80(igPsx2VisualContext* context, int sides) {
     context->_renderSides = sides;
 }
 
+/* Turns fog on or off; always off while the debug override D_0046EA3C is set. */
 void igPsx2VisualContext::vfunc3B8(bool enabled) {
     if (D_0046EA3C) {
         enabled = false;
@@ -15282,10 +15286,12 @@ void igPsx2VisualContext::vfunc3B8(bool enabled) {
     }
 }
 
+/* Returns whether fog is on. */
 bool igPsx2VisualContext::getFogEnable() {
     return _fogEnable;
 }
 
+/* Sets the fog density and sends the fog mode, near, far and density to the PS2 layer. */
 void igPsx2VisualContext::vfunc3C0(float density) {
     if (_fogDensity == density) {
         D_00472040++;
@@ -15294,10 +15300,13 @@ void igPsx2VisualContext::vfunc3C0(float density) {
     ig_ps2_fog_set_mode(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
+/* Returns the fog density. */
 float igPsx2VisualContext::getFogDensity() {
     return _fogDensity;
 }
 
+/* Sets the fog mode (IG_GFX_FOG_MODE, mapped through D_003F3220) and sends the fog settings to
+   the PS2 layer. */
 void igPsx2VisualContext::vfunc3C8(unsigned int mode) {
     if (_fogMode == mode) {
         D_00472044++;
@@ -15306,10 +15315,12 @@ void igPsx2VisualContext::vfunc3C8(unsigned int mode) {
     ig_ps2_fog_set_mode(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
+/* Returns the fog mode. */
 IG_GFX_FOG_MODE igPsx2VisualContext::getFogMode() {
     return _fogMode;
 }
 
+/* Sets the fog colour. */
 void igPsx2VisualContext::vfunc3D0(const igVec4f& color) {
     if (_fogColor == color) {
         D_00472048++;
@@ -15321,6 +15332,7 @@ void igPsx2VisualContext::vfunc3D0(const igVec4f& color) {
     ig_ps2_gs_set_fog_color(color.x, color.y, color.z);
 }
 
+/* Returns the fog colour. */
 void igPsx2VisualContext::vfunc3D4(igVec4f& color) {
     color.x = _fogColor.x;
     color.y = _fogColor.y;
@@ -15328,6 +15340,7 @@ void igPsx2VisualContext::vfunc3D4(igVec4f& color) {
     color.w = _fogColor.w;
 }
 
+/* Sets the fog start distance and sends the fog settings to the PS2 layer. */
 void igPsx2VisualContext::vfunc3D8(float nearVal) {
     if (_fogNear == nearVal) {
         D_0047204C++;
@@ -15336,10 +15349,12 @@ void igPsx2VisualContext::vfunc3D8(float nearVal) {
     ig_ps2_fog_set_mode(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
+/* Returns the fog start distance. */
 float igPsx2VisualContext::getFogNear() {
     return _fogNear;
 }
 
+/* Sets the fog end distance and sends the fog settings to the PS2 layer. */
 void igPsx2VisualContext::vfunc3E0(float farVal) {
     if (_fogFar == farVal) {
         D_00472050++;
@@ -15348,10 +15363,13 @@ void igPsx2VisualContext::vfunc3E0(float farVal) {
     ig_ps2_fog_set_mode(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
+/* Returns the fog end distance. */
 float igPsx2VisualContext::getFogFar() {
     return _fogFar;
 }
 
+/* Sets the video mode to open the display with. Fails (D_0042B278) once the context is open or
+   for a NULL mode. */
 igResult igPsx2VisualContext::vfunc3E8(const igPsx2VideoMode* mode) {
     if (_iContextOpen == true) {
         return D_0042B278;
@@ -15370,6 +15388,7 @@ igResult igPsx2VisualContext::vfunc3E8(const igPsx2VideoMode* mode) {
     return D_0042B270;
 }
 
+/* Copies the video mode out. */
 void igPsx2VisualContext::vfunc3EC(igPsx2VideoMode* out) {
     igPsx2VideoMode* mode = &_videoMode;
     out->_00 = mode->_00;
@@ -15428,6 +15447,8 @@ extern "C" void func_001BE160(igPsx2VisualContext* context, bool on) {
     ig_ps2_gs_set_fba(on);
 }
 
+/* Sets the pixel pipeline mode; mode 3 with more than one pass turns PS2 state 0x17 on, any
+   other turns it off. */
 void igPsx2VisualContext::vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode) {
     if (_pixelPipelineMode == mode) {
         D_00472068++;
@@ -15444,6 +15465,7 @@ void igPsx2VisualContext::vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode) {
     }
 }
 
+/* Turns dithering on or off (PS2 state 0xB). */
 void igPsx2VisualContext::setDitherState(bool on) {
     if (_ditherState == on) {
         D_0047206C++;
@@ -15911,6 +15933,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BF7D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BFC20);
 
+/* Returns slot 0x3F8's answer for format. */
 bool igPsx2VisualContext::vfunc3F4(int format) {
     return vfunc3F8(format);
 }
@@ -15949,6 +15972,9 @@ bool igPsx2VisualContext::vfunc3F8(int format) {
 extern bool D_0046EA4C; /* state 0x1F enabled */
 extern bool D_0046EA50; /* state 0x22 enabled */
 
+/* Turns a PS2 extension state on or off when slot 0x3F8 supports it: 0x1F and 0x22 share PS2
+   state 0x15 (off only when both are off), 0x39 restarts every context node. Returns whether the
+   state is supported. */
 bool igPsx2VisualContext::vfunc3F0(int state, bool enable) {
     bool supported = vfunc3F8(state);
     if (supported) {
@@ -15983,6 +16009,7 @@ extern "C" UnkPsx2Counters D_00472380;
 extern "C" long long D_00472548;
 extern "C" long long D_00472550;
 
+/* Resets the statistics counters when a reset is pending (D_003F38F0). */
 void igPsx2VisualContext::vfunc3FC() {
     if (D_003F38F0) {
         memset(&D_00472380, 0, sizeof(UnkPsx2Counters));
@@ -16061,6 +16088,8 @@ static inline float toMilliseconds(float ticks) {
     return 1000.0f * (ticks / 9216000);
 }
 
+/* Statistics read-out: statistic which over the counting period, mostly a counter difference per
+   frame (4 is the frame count, 6-8 times in milliseconds); -1 when no frames were counted. */
 float igPsx2VisualContext::vfunc400(int which) {
     float result = -1.0f;
     float frames = counterDelta(5);
@@ -16455,10 +16484,12 @@ extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep) {
     }
 }
 
+/* Returns 0. */
 int igPsx2VisualContext::vfunc22C() {
     return 0;
 }
 
+/* Turns texturing on or off for texture unit unitID (clamped to 15; only units 0-7 are stored). */
 void igPsx2VisualContext::vfunc1C8(int unitID, bool enabled) {
     unitID = unitID < 15 ? unitID : 15;
     if (unitID < 8) {
@@ -16479,21 +16510,26 @@ void igPsx2VisualContext::vfunc1C8(int unitID, bool enabled) {
     D_0047C420 = D_0047A9E0;
 }
 
+/* Returns whether texturing is on for texture unit unitID. */
 bool igPsx2VisualContext::vfunc1CC(int unitID) {
     unitID = unitID < 15 ? unitID : 15;
     return _texEnable[unitID];
 }
 
+/* Creates a texture slot of the size and format through func_001C3100 (last argument 1) and
+   returns its handle. */
 int igPsx2VisualContext::createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4) {
     return func_001C3100(this, width, height, format, arg3, arg4, 1);
 }
 
+/* Like createTexture with the last func_001C3100 argument given; returns the handle. */
 int igPsx2VisualContext::vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5) {
     return func_001C3100(this, width, height, format, arg3, arg4, arg5);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3100);
 
+/* Returns 0. */
 int igPsx2VisualContext::vfunc1E4() {
     return 0;
 }
@@ -16587,9 +16623,11 @@ bool igPsx2VisualContext::vfunc1E0(int texture, int red, int green, int blue, in
     return true;
 }
 
+/* Empty on the PS2. */
 void igPsx2VisualContext::vfunc1EC() {
 }
 
+/* Returns words 0x74-0x80 of texture's entry and one flag. */
 void igPsx2VisualContext::vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e) {
     igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
     *a = entry->_74;
@@ -16599,6 +16637,7 @@ void igPsx2VisualContext::vfunc1E8(int texture, int* a, int* b, int* c, int* d, 
     *e = false;
 }
 
+/* Binds texture through slot 0x1F0 with second argument 0. */
 void igPsx2VisualContext::vfunc1F4(int texture) {
     vfunc1F0(texture, 0);
 }
@@ -16773,10 +16812,13 @@ extern "C" void func_001C3E40(igPsx2VisualContext* context, igPsx2TexEntry* entr
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3E40);
 #endif
 
+/* Returns the bound texture's handle. */
 int igPsx2VisualContext::getCurrentTex() {
     return _currentTex;
 }
 
+/* Unloads texture texId from VRAM: unbinds it, frees its CLUT block and its VRAM blocks (all mip
+   levels). */
 void igPsx2VisualContext::vfunc1FC(int texId) {
     igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texId);
     _currentTex = -1;
@@ -16850,10 +16892,13 @@ void igPsx2VisualContext::freeTexture(int texture) {
     }
 }
 
+/* Loads image into texture as its base level (slot 0x208, level 0). */
 void igPsx2VisualContext::loadTexture(int texture, igImage* image) {
     vfunc208(texture, image, 0);
 }
 
+/* Points a type 2 texture's image at caller pixels and marks it for upload. Returns 1, or 0 for
+   another type or a texture with no VRAM. */
 int igPsx2VisualContext::vfunc404(int texture, unsigned char* image) {
     igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
     if (entry->_14 != 2 || entry->_48 == 0) {
@@ -16958,14 +17003,17 @@ bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
     return true;
 }
 
+/* Returns texture's image (entry 0x30). */
 igImage* igPsx2VisualContext::vfunc210(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_30;
 }
 
+/* Returns 0. */
 int igPsx2VisualContext::vfunc20C() {
     return 0;
 }
 
+/* Sets texture entry word 0x04 (read back by slot 0x220) and marks the entry's state changed. */
 void igPsx2VisualContext::vfunc21C(int texture, int on) {
     if (((igPsx2TexList*)_pTexList)->at(texture)->_04 == on) {
         D_00472098++;
@@ -16974,6 +17022,7 @@ void igPsx2VisualContext::vfunc21C(int texture, int on) {
     ((igPsx2TexList*)_pTexList)->at(texture)->_50 = true;
 }
 
+/* Sets texture entry word 0x08 (read back by slot 0x228) and marks the entry's state changed. */
 void igPsx2VisualContext::vfunc224(int texture, int on) {
     if (((igPsx2TexList*)_pTexList)->at(texture)->_08 == on) {
         D_0047209C++;
@@ -16982,14 +17031,18 @@ void igPsx2VisualContext::vfunc224(int texture, int on) {
     ((igPsx2TexList*)_pTexList)->at(texture)->_50 = true;
 }
 
+/* Returns texture entry word 0x04 (set by slot 0x21C). */
 int igPsx2VisualContext::vfunc220(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_04;
 }
 
+/* Returns texture entry word 0x08 (set by slot 0x224). */
 int igPsx2VisualContext::vfunc228(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_08;
 }
 
+/* Sets texture entry words 0x0C and 0x10 (read back by slot 0x218) and marks the entry's state
+   changed. */
 void igPsx2VisualContext::vfunc214(int texture, int arg1, int arg2) {
     if (((igPsx2TexList*)_pTexList)->at(texture)->_0C == arg1) {
         D_004720A4++;
@@ -17002,6 +17055,7 @@ void igPsx2VisualContext::vfunc214(int texture, int arg1, int arg2) {
     ((igPsx2TexList*)_pTexList)->at(texture)->_50 = true;
 }
 
+/* Returns texture entry words 0x0C and 0x10 (set by slot 0x214). */
 void igPsx2VisualContext::vfunc218(int texture, int* a, int* b) {
     *a = ((igPsx2TexList*)_pTexList)->at(texture)->_0C;
     *b = ((igPsx2TexList*)_pTexList)->at(texture)->_10;
@@ -17037,6 +17091,7 @@ extern "C" bool ig_psx2_visual_context_get_current_texture_projective_state(igVi
     return context->_currentTextureProjectiveState[unitID];
 }
 
+/* Sets the texture function of texture unit unitID. */
 void igPsx2VisualContext::vfunc244(int unitID, int function) {
     unitID = unitID < 15 ? unitID : 15;
     if (unitID < 8) {
@@ -17075,11 +17130,13 @@ extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int func
     D_0047C420 = D_0047A9E0;
 }
 
+/* Returns the texture function of texture unit unitID. */
 int igPsx2VisualContext::vfunc248(int unitID) {
     unitID = unitID < 15 ? unitID : 15;
     return _texStageFunc[unitID];
 }
 
+/* Sets texture unit unitID's texture coordinate source and coordinate set. */
 void igPsx2VisualContext::vfunc24C(int unitID, unsigned int mode, int texCoordIndex) {
     unitID = unitID < 15 ? unitID : 15;
     if (unitID < 8) {
@@ -17120,6 +17177,7 @@ void igPsx2VisualContext::vfunc24C(int unitID, unsigned int mode, int texCoordIn
     D_0047C420 = D_0047A9E0;
 }
 
+/* Returns texture unit unitID's texture coordinate source and coordinate set. */
 void igPsx2VisualContext::vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex) {
     unitID = unitID < 15 ? unitID : 15;
     *mode = (IG_GFX_TEXTURE_COORD_SOURCE)_texCoordSource[unitID];
@@ -17170,6 +17228,7 @@ extern "C" int func_001C5390(igPsx2VisualContext* context, int format, unsigned 
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C54C0);
 
+/* Empty on the PS2. */
 void igPsx2VisualContext::vfunc1DC() {
 }
 
@@ -17390,6 +17449,7 @@ void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
     }
 }
 
+/* Binds vertex array 2 array to stream index, unbinding the plain vertex array. */
 void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
     _vertexArray2[index] = array;
     if (array) {
@@ -17776,6 +17836,7 @@ void igPsx2VertexStream::vfunc40() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7DE0);
 
+/* Returns the pixel pipeline mode. */
 IG_GFX_PIXEL_PIPELINE_MODE igPsx2VisualContext::vfunc240() {
     return _pixelPipelineMode;
 }
@@ -17848,6 +17909,8 @@ extern "C" void func_001C86C0(igPsx2VertexStream* stream) {
     ig_ps2_packet_wait_sequence(1, stream->_syncSequence);
 }
 
+/* Sets the blend matrices, marks their inverse transposes for rebuilding, and loads the matrices
+   into the PS2 layer. */
 void igPsx2VisualContext::vfunc308(unsigned int count, igMatrix44f* matrices) {
     _blendMatricesCount = count;
     _blendMatrices = matrices;
@@ -18127,41 +18190,52 @@ igMetaObject* igPsx2DisableExt::getMeta() {
     return _Meta;
 }
 
+/* Empty on the PS2. */
 void igPsx2VisualContext::vfunc90() {
 }
 
+/* Returns 0. */
 int igPsx2VisualContext::vfunc94() {
     return 0;
 }
 
+/* Empty on the PS2. */
 void igPsx2VisualContext::vfunc98() {
 }
 
+/* Returns 0. */
 int igPsx2VisualContext::vfunc9C() {
     return 0;
 }
 
+/* Empty on the PS2. */
 void igPsx2VisualContext::vfuncA0() {
 }
 
+/* Returns 0. */
 int igPsx2VisualContext::vfuncA4() {
     return 0;
 }
 
+/* Empty on the PS2. */
 void igPsx2VisualContext::vfuncA8() {
 }
 
+/* Returns 0. */
 int igPsx2VisualContext::vfuncAC() {
     return 0;
 }
 
+/* Returns whether material specular is on. */
 bool igPsx2VisualContext::getMaterialSpecularState() {
     return _materialSpecularState;
 }
 
+/* Empty on the PS2. */
 void igPsx2VisualContext::vfunc1D8() {
 }
 
+/* Returns whether the texture matrix is on (one state for all units). */
 bool igPsx2VisualContext::vfunc33C(int unitID) {
     return _textureMatrixState != 0;
 }
