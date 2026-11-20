@@ -4521,3 +4521,4 @@ script_op_4171B0_9	script_op_turn_timer_reset	function	read49	clears players[].u
 script_op_4174A0_14	script_op_shuffle_page_next	function	read49	D_005051C4 += 1; D_005051C4 is the page script_op_menu_cursor_frames draws
 script_op_4174A0_15	script_op_shuffle_page_set	function	read49	D_005051C4 = op[0]
 D_00505380	g_side_sub_script	data	read49	UnkSubScript slot passed to battle_side_start_script by script_op_4171B0_1; its active byte D_00505386 is polled by script_op_4171B0_2
+script_op_417480_3	script_op_side1_choice	function	read49	five-way choice on side record 1's cursor (0x10/0x41 move, 0x2000 picks 5, 0x4008 confirms), then jumps by the 16-bit table after the opcode
