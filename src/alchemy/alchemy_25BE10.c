@@ -71,7 +71,7 @@ extern int D_0047D660;
 extern Ps2VramBlock* D_0047D6B8;
 extern int D_0047A9D0;
 extern int D_0047C6C8;
-extern "C" void func_00244ED0(int a);
+extern "C" void ig_ps2_packet_flush(int a);
 
 extern int D_0047D890;
 extern "C" void func_00260900();
@@ -83,7 +83,7 @@ extern u64 D_0047D778;
 extern int D_0047D8A0;
 extern int D_0047DC10;
 extern int D_0047DC18;
-extern "C" void func_00260F10(int usec);
+extern "C" void ig_ps2_sleep_usec(int usec);
 extern "C" int SignalSema(int sema);
 
 /* Interrupt-time work for the GS interrupt handler 0x24D270: counts the interrupt in D_0047D5F0,
@@ -105,7 +105,7 @@ extern "C" void func_0025BE80()
 {
     Ps2Sched* s = D_0047A5A4;
     if (s->_20 != s->_30 || s->_40b1) {
-        func_00244ED0(1);
+        ig_ps2_packet_flush(1);
     }
 }
 
@@ -134,7 +134,7 @@ extern "C" int func_0025BF60(unsigned short* p)
 
 /* Takes a GS memory block record from the free list D_0047D6B8 (pool 10), counts it in
    D_0047D660 and clears its state, links and flags. */
-extern "C" Ps2VramBlock* func_0025BF70(void)
+extern "C" Ps2VramBlock* ig_ps2_vram_block_alloc(void)
 {
     Ps2VramBlock* t;
     if (!D_0047D6B8) {
@@ -156,7 +156,7 @@ extern "C" Ps2VramBlock* func_0025BF70(void)
 }
 
 /* Returns a GS memory block record to the free list. */
-extern "C" void func_0025C020(Ps2VramBlock* t)
+extern "C" void ig_ps2_vram_block_release(Ps2VramBlock* t)
 {
     D_0047D660--;
     t->_state = 0;
@@ -184,7 +184,7 @@ extern "C" int printf(const char* fmt, ...);
 extern "C" void func_00243C10(int* out);
 extern "C" int func_00246460(s64 value);
 extern "C" int func_00246480(s64 value);
-extern "C" void func_0025D510(unsigned char a, unsigned char b, int c);
+extern "C" void ig_ps2_gs_set_texa(unsigned char a, unsigned char b, int c);
 
 extern "C" void func_0025C070()
 {
@@ -199,7 +199,7 @@ extern "C" void func_0025C070()
     } while (i < 17);
     D_0047D718 = 0;
     func_00258E80(10, &D_0047D6B8);
-    t = func_0025BF70();
+    t = ig_ps2_vram_block_alloc();
     D_0047D6C0 = t;
     t->_18 = NULL;
     D_0047D6C0->_1C = 0;
@@ -217,7 +217,7 @@ extern "C" void func_0025C070()
         D_0047D670[i] = 0;
         i++;
     } while (i < 16);
-    func_0025D510(0, 0x80, 0);
+    ig_ps2_gs_set_texa(0, 0x80, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C070);
@@ -243,7 +243,7 @@ extern "C" void func_0025C230(Ps2VramBlock* block)
 /* Binds a GS memory block as the current texture: sets TEX0_1 or TEX0_2 from the block (base
    from a frame buffer for kinds 1-3); a block with a CLUT list node goes to 0x240A10 instead
    (handbook ps2l11). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025C270);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_vram_block_bind);
 
 /* Called by 0x25F770 after binding a block; it makes no calls (register setup for the bound
    texture, not read yet). */
@@ -259,7 +259,7 @@ extern "C" void func_0025CCB0(int v)
 
 /* Sets the texture function TFX of TEX0 (modulate, decal, highlight, highlight2) for the current
    context. igPsx2VisualContext's slot 0x244 calls it. */
-extern "C" void func_0025CD00(int mode)
+extern "C" void ig_ps2_gs_set_tfx(int mode)
 {
     func_0025CCB0(mode);
     if (D_0047A9D0 == 0) {
@@ -280,7 +280,7 @@ extern "C" void func_0025CD00(int mode)
 }
 
 /* Sets TFX and TCC (use the texture's alpha) of TEX0 for the current context. */
-extern "C" void func_0025CE20(int mode, int flag)
+extern "C" void ig_ps2_gs_set_tfx_tcc(int mode, int flag)
 {
     func_0025CCB0(mode);
     if (D_0047A9D0 == 0) {
@@ -305,7 +305,7 @@ extern "C" void func_0025CE20(int mode, int flag)
 /* Sets the texture wrap modes and clamp region in CLAMP_1/CLAMP_2 (WMS, WMT, MINU, MAXU, MINV,
    MAXV). */
 #ifdef NON_MATCHING
-extern "C" void func_0025CFA0(int wms, int wmt, int minu, int maxu, int minv, int maxv, int flag)
+extern "C" void ig_ps2_gs_set_clamp(int wms, int wmt, int minu, int maxu, int minv, int maxv, int flag)
 {
     if (D_0047A9D0 == 0) {
         D_0047C420->_30.TCC = flag;
@@ -333,7 +333,7 @@ extern "C" void func_0025CFA0(int wms, int wmt, int minu, int maxu, int minv, in
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025CFA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_gs_set_clamp);
 #endif
 
 /* Sets an enable bit and a function field in the context's register copy at 0x68 (0x70 for
@@ -379,7 +379,7 @@ extern "C" void func_0025D3E0(int enable, int method, int ref)
 }
 
 /* Sets TEXA (copy 0xD8): TA0 = `a`, TA1 = `b` (the alpha given to 16-bit texels) and AEM = `c`. */
-extern "C" void func_0025D510(unsigned char a, unsigned char b, int c)
+extern "C" void ig_ps2_gs_set_texa(unsigned char a, unsigned char b, int c)
 {
     D_0047C420->_D8 = a;
     D_0047C420->_DC = b;
@@ -513,7 +513,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F460);
 
 extern "C" int DIntr(void);
 extern "C" int EIntr(void);
-extern "C" void func_00245F70(int list, void (*fn)(Ps2VramBlock*), Ps2VramBlock* arg);
+extern "C" void ig_ps2_packet_add_job(int list, void (*fn)(Ps2VramBlock*), Ps2VramBlock* arg);
 
 /* Queues a block's upload: with interrupts off it sets state 4, stamps it with the current VIF1
    packet (word 0x08) and queues 0x25C1C0 on that packet. */
@@ -524,17 +524,17 @@ extern "C" void func_0025F640(Ps2VramBlock* block)
         DIntr();
         block->_state = 4;
         block->_08 = D_0047A5A4->_00;
-        func_00245F70(1, func_0025C1C0, block);
+        ig_ps2_packet_add_job(1, func_0025C1C0, block);
         if (block->_24 != NULL) {
             block->_24->_state = 4;
             block->_24->_08 = D_0047A5A4->_00;
-            func_00245F70(1, func_0025C1C0, block->_24);
+            ig_ps2_packet_add_job(1, func_0025C1C0, block->_24);
         }
         while (p != NULL) {
             if (p->_state != 1) {
                 p->_state = 4;
                 p->_08 = D_0047A5A4->_00;
-                func_00245F70(1, func_0025C1C0, p);
+                ig_ps2_packet_add_job(1, func_0025C1C0, p);
             }
             p = p->_next;
         }
@@ -555,13 +555,13 @@ extern "C" int printf(const char* fmt, ...);
 
 /* p2LoadTexture (its own error string): makes a GS memory block record for a w x h image of
    format `z`, with its TEX0 fields and page count (handbook alch268); -1 for an unknown format. */
-extern "C" Ps2VramBlock* func_0025FE20(int arg0, int w, int h, int z, int kind)
+extern "C" Ps2VramBlock* p2LoadTexture(int arg0, int w, int h, int z, int kind)
 {
     Ps2VramBlock* t;
     int i;
     int j;
 
-    t = func_0025BF70();
+    t = ig_ps2_vram_block_alloc();
     if (!t) {
         D_0047D6B0++;
         return 0;
@@ -727,10 +727,10 @@ extern "C" void func_00260580(int value)
 
 /* Frees a block: unlinks it, merges its area with free neighbours and returns the record; it
    also schedules 0x246460 at the block's release time (handbook ps2l6, sig28). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260590);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_vram_block_free);
 
 /* Starts the layer's timers on the first of nested calls (count D_0047D890): 0x260900. */
-extern "C" void func_00260800()
+extern "C" void ig_ps2_timer_start()
 {
     if (D_0047D890++ == 0) {
         func_00260900();
@@ -753,7 +753,7 @@ extern "C" void func_00260840()
 }
 
 /* Stops the timers (0x260840) when the last nested user leaves. Called by the display close. */
-extern "C" void func_002608C0()
+extern "C" void ig_ps2_timer_stop()
 {
     if (--D_0047D890 == 0) {
         func_00260840();
@@ -803,24 +803,24 @@ extern "C" void func_00260E70(long* out)
 }
 
 /* Sleeps `msec` milliseconds (0x260F10). */
-extern "C" void func_00260EF0(int msec)
+extern "C" void ig_ps2_sleep_msec(int msec)
 {
-    func_00260F10(msec * 1000);
+    ig_ps2_sleep_usec(msec * 1000);
 }
 
 extern const Ps2SemaParam D_003F98D0;
 extern int D_0047D75C;
 extern "C" int CreateSema(Ps2SemaParam* param);
-extern "C" void func_002611A0(int sema, int usec);
+extern "C" void ig_ps2_alarm_set(int sema, int usec);
 /* Sleeps `usec` microseconds: arms an alarm (0x2611A0) on a new semaphore and waits on it,
    adding the clock ticks slept to D_0047D75C. igPsx2Thread's sleep slots call it. */
-extern "C" void func_00260F10(int usec)
+extern "C" void ig_ps2_sleep_usec(int usec)
 {
     unsigned int end;
     unsigned int start;
     Ps2SemaParam param = D_003F98D0;
     int sema = CreateSema(&param);
-    func_002611A0(sema, usec);
+    ig_ps2_alarm_set(sema, usec);
     func_00260E50(&start);
     WaitSema(sema);
     func_00260E50(&end);
@@ -900,7 +900,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261070);
 /* Arms an alarm that signals semaphore `sema` after `usec` microseconds: takes an alarm node
    (printing "TimerCallback resource exhausted." when none is left), inserts it with 0x260FB0
    and re-arms Timer 0 with 0x261070. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002611A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_alarm_set);
 
 /* Opens the symbol table string D_003F98F0 ("name;value;..." pairs) with base address `b`: the
    first call splits it at the semicolons and keeps its length. Returns 1. */
@@ -936,7 +936,7 @@ extern "C" int atoi(const char* s);
 
 /* Looks up symbol `name` in the table: returns the base plus the value after it (atoi), or -1.
    The microcode table reader uses it for the "vu1_entry_" names. */
-extern "C" int func_002613E0(const char* name)
+extern "C" int ig_ps2_symbol_find(const char* name)
 {
     int pos = 0;
     int result = -1;
@@ -962,7 +962,7 @@ extern float D_0047D8B8;
 extern float D_0047D8BC;
 extern float D_0047D8C0;
 extern float D_0047D8C4;
-extern "C" void func_00261710(int x, int y, int w, int h, float zmin, float zmax);
+extern "C" void ig_ps2_viewport_set(int x, int y, int w, int h, float zmin, float zmax);
 
 /* Sets the depth offset D_0047D8C8 (added twice to the viewport's depth centre) and rebuilds the
    viewport from its stored values. igPsx2DecalExt's slot 0x70 calls it. */
@@ -973,7 +973,7 @@ extern "C" void func_002614B0(int value)
         D_0047D8B4 *= 2.0f;
         D_0047D8BC *= 2.0f;
     }
-    func_00261710((int)D_0047D8B0, (int)D_0047D8B4, (int)D_0047D8B8, (int)D_0047D8BC, D_0047D8C0, D_0047D8C4);
+    ig_ps2_viewport_set((int)D_0047D8B0, (int)D_0047D8B4, (int)D_0047D8B8, (int)D_0047D8BC, D_0047D8C0, D_0047D8C4);
 }
 
 struct Ps2Half { unsigned int _0 : 16; unsigned int _2 : 16; };
@@ -1026,7 +1026,7 @@ extern "C" void func_00261580()
         if (D_0047A4D0) {
             func_00244560();
         } else {
-            func_00244ED0(1);
+            ig_ps2_packet_flush(1);
         }
     }
 }
@@ -1037,7 +1037,7 @@ extern int D_0047D8F8;
    from the screen origin, the depth buffer's range and the depth offset, and sends them with
    0x261580 (handbook 2.10, ps2l16). */
 #ifdef NON_MATCHING
-extern "C" void func_00261710(int x, int y, int w, int h, float zmin, float zmax)
+extern "C" void ig_ps2_viewport_set(int x, int y, int w, int h, float zmin, float zmax)
 {
     int bits;
     float scale;
@@ -1095,7 +1095,7 @@ extern "C" void func_00261710(int x, int y, int w, int h, float zmin, float zmax
     func_00261580();
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261710);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_viewport_set);
 #endif
 
 /* Returns D_0047D8F8. */

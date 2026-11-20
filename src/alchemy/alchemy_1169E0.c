@@ -31652,11 +31652,11 @@ long igPsx2LongTimer::vfunc58() {
 }
 
 extern "C" unsigned char D_0046E9C8;
-extern "C" void func_00260800();
+extern "C" void ig_ps2_timer_start();
 
 extern "C" void func_00189590() {
     D_0046E9C8 = 1;
-    func_00260800();
+    ig_ps2_timer_start();
 }
 
 extern "C" void func_001895A0() {
@@ -32301,7 +32301,7 @@ void igPsx2Thread::vfuncD4() {
     _stack = 0;
 }
 
-extern "C" void func_00260F10(int usec);
+extern "C" void ig_ps2_sleep_usec(int usec);
 /* Joins other: takes and gives back its done semaphore, then waits (1 us steps) until its
    kernel thread is dormant (status 0x10). */
 igResult igPsx2Thread::vfunc58(igThread* other) {
@@ -32310,18 +32310,18 @@ igResult igPsx2Thread::vfunc58(igThread* other) {
     thread->_threadDoneSema->vfunc74();
     if (thread->_threadID != -1) {
         while (ReferThreadStatus(thread->_threadID, NULL) != 0x10) {
-            func_00260F10(1);
+            ig_ps2_sleep_usec(1);
         }
     }
     return D_0042B270;
 }
 
 extern "C" unsigned char D_0046E9C8; /* set once the kernel thread layer is up (hand: alch68) */
-extern "C" void func_00260F10(int usec);
+extern "C" void ig_ps2_sleep_usec(int usec);
 
 igResult igPsx2Thread::vfunc5C(unsigned long long usec) {
     if (D_0046E9C8) {
-        func_00260F10((int)(usec / 1000000));
+        ig_ps2_sleep_usec((int)(usec / 1000000));
         return D_0042B270;
     }
     return D_0042B278;

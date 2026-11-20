@@ -65,9 +65,9 @@ extern "C" {
 /* Sets the device fog mode and range: mode 0 (linear) scales 255 down from fogNear to fogFar,
    modes 1 and 2 use density. Every caller (igPsx2VisualContext's fog setters) passes
    1.0f, 0.0f, 0.0f in a, b and c, which the body does not read (sig25). */
-void func_0023F1C0(int mode, float fogNear, float fogFar, float density, float a, float b, float c);
+void ig_ps2_fog_set_mode(int mode, float fogNear, float fogFar, float density, float a, float b, float c);
 /* Stores a 64-bit GS register value in the current context (0x120) and marks it dirty. */
-void func_0023F270(s64 value);
+void ig_ps2_gs_set_dimx(s64 value);
 /* Registers a named wait condition in a 10-slot table (D_0047A870); the callback gets the
    64-bit count it waits for and returns nonzero once it is reached (sig27). */
 void func_00246400(int (*condition)(s64), const char* name);
@@ -113,23 +113,23 @@ void func_0024E780(int index, void* record);
 void func_00258E80(int id, void* arg);
 void func_002614B0(int value);
 /* GS memory blocks (0x48-byte records from the free list D_0047D6B8, 25BE10): the texture
-   and frame-buffer areas. func_0025FE20 takes one and records the size and format;
-   func_00260590 frees it and merges its area back into the free list (sig28). */
-Ps2VramBlock* func_0025FE20(int arg0, int w, int h, int z, int kind);
+   and frame-buffer areas. p2LoadTexture takes one and records the size and format;
+   ig_ps2_vram_block_free frees it and merges its area back into the free list (sig28). */
+Ps2VramBlock* p2LoadTexture(int arg0, int w, int h, int z, int kind);
 /* Stores clut as the block's CLUT block (word 0x24) (rename26). */ /* hand: rename26 */
 void func_00260390(Ps2VramBlock* block, Ps2VramBlock* clut);
 /* Ends a render list: the handle is igPsx2VertexStream's int field (the 241750 node it
    casts back); waits for it, then frees the node chain (rename26). */ /* hand: rename26 */
 void func_00244D00(int handle);
-void func_00260590(Ps2VramBlock* block);
+void ig_ps2_vram_block_free(Ps2VramBlock* block);
 /* Returns the block's 64-bit word 0x00: the draw sequence that last used it, which
    igPsx2VisualContext waits for (func_00246550(2, ...)) before freeing it (sig27, sig28). */
 s64 func_0025EEE0(Ps2VramBlock* block);
 /* Called by 1911B0 on a type-3 texture entry's blocks (sig27). */
 void func_00260450(Ps2VramBlock* block);
 /* GS memory list nodes (23DC20): word 0xC holds the block (sig28). */
-Ps2VramBlock* func_00240860(Ps2ListNode* node);
-void func_00240CE0(Ps2ListNode* node);
+Ps2VramBlock* ig_ps2_clut_get_block(Ps2ListNode* node);
+void ig_ps2_clut_free(Ps2ListNode* node);
 /* Resets the GS frame setup; igPsx2VisualContext::vfuncB8 calls it when leaving a kind-2
    render buffer (rename16). */
 void func_0025EDC0();
@@ -137,7 +137,7 @@ void func_0025EDC0();
    (rename16). */
 void func_0025EA10(Ps2VramBlock* block, int arg1);
 /* Takes a GS memory list node of a kind for data (1911B0's CLUT upload, alch282). */
-Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data);
+Ps2ListNode* ig_ps2_clut_create(int kind, int arg1, int arg2, void* data);
 /* Called on a CLUT block before func_001B3F80 refills it (alch282). */
 void func_002603A0(Ps2VramBlock* block);
 /* Binds the block for drawing; func_001B3F80 tests the result for nonzero (alch282). */

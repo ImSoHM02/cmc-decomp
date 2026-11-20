@@ -155,7 +155,7 @@ extern int D_0047202C;
 extern "C" void func_001BD130(igPsx2VisualContext* context, int arg);
 extern "C" void func_001BD2E0(igPsx2VisualContext* context);
 extern "C" void func_001BD8A0(igPsx2VisualContext* context);
-extern "C" void func_0023EE60(int value);
+extern "C" void ig_ps2_gs_set_datm(int value);
 extern "C" void func_0024E440(int on);
 extern "C" void func_00243C20(int red, int green, int blue, int alpha);
 extern "C" void func_001DCC60(igVec4f* out, int count, unsigned int value);
@@ -170,8 +170,8 @@ extern "C" bool func_0019E3E0(igClut* clut);
 extern "C" bool func_0019E6A0(igClut* clut);
 extern "C" bool func_0019E450(igClut* clut);
 extern "C" void func_001BAE20(igPsx2VisualContext* context, void* material);
-extern "C" void func_0023DC20(int state);
-extern "C" void func_0023DC70(int state);
+extern "C" void ig_ps2_state_enable(int state);
+extern "C" void ig_ps2_state_disable(int state);
 extern "C" void func_0024D150(int mode);
 extern "C" int func_001B2DE0(igPsx2VisualContext* context, int index, igImage* image, int c, int d, int width, int height, int g);
 extern "C" void func_0024D050(float size);
@@ -202,7 +202,7 @@ extern int D_00472054;
 extern int D_0047205C;
 extern int D_003F31E0[];
 extern int D_003F31C0[];
-extern "C" void func_0023EC80(int func, int ref, int arg);
+extern "C" void ig_ps2_gs_set_alpha_test(int func, int ref, int arg);
 extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int function, bool colorComponent); /* alch65; bool from the body (alch167) */
 extern int D_004356C0[]; /* alch65: stage type to texture function */
 extern unsigned int D_00471F30[]; /* alch65: 126 redundant-set counters; unsigned (vfunc400 converts them, alch369) */
@@ -219,13 +219,13 @@ extern "C" bool ig_object_is_of_type(igObject* object, igMetaObject* meta); /* a
 extern int D_00472070;
 extern int D_00471F7C;
 extern "C" void* func_00160C80(void* owner, void* data, unsigned int size);
-extern "C" void func_0023F2B0(int on);
+extern "C" void ig_ps2_gs_set_colclamp(int on);
 extern "C" void func_00240080(int value);
 extern "C" void func_0025B2B0(int value);
 extern "C" void func_00243B20(short a, short b);
 extern "C" void func_00244350();
-extern "C" void func_0023EC20(int on);
-extern "C" void func_0023EB10(int on);
+extern "C" void ig_ps2_gs_set_pabe(int on);
+extern "C" void ig_ps2_gs_set_fba(int on);
 extern "C" void func_001B8BD0(igPsx2MultiTextureExt* ext, int unitID);
 extern int D_00472098;
 extern int D_0047209C;
@@ -364,7 +364,7 @@ extern int D_00471F44;
 extern "C" igMemoryPool* func_0014F6B0(void* owner);
 extern int D_00471F84; /* counts redundant material modes */
 extern "C" void func_00250B00(int mode);
-extern "C" void func_00261710(int x, int y, int w, int h, float nearZ, float farZ);
+extern "C" void ig_ps2_viewport_set(int x, int y, int w, int h, float nearZ, float farZ);
 /* hand: alch118. The PS2 driver's per-texture-unit draw state (0x1C0 bytes each), its current
    unit index and the pointer to the current unit's state (alchemy_23DC20.c). */
 struct Ps2UnitState { char _000[0x1C0]; };
@@ -374,7 +374,7 @@ extern Ps2UnitState* D_0047C420;
 extern int D_00472078[]; /* counts redundant texture enables, per unit */
 extern int D_004720CC[]; /* counts redundant texture stage functions, per unit */
 extern int D_003F39B0[];
-extern "C" void func_0025CD00(int function);
+extern "C" void ig_ps2_gs_set_tfx(int function);
 extern int D_00471F4C;
 extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix);
 extern int D_00471F54;
@@ -386,8 +386,8 @@ extern "C" void func_0024CF30(unsigned int color);
 extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
 extern int D_00472048;
 extern int D_00472068;
-extern "C" void func_0023EF80(float red, float green, float blue);
-extern "C" int func_0023DCD0(int state);
+extern "C" void ig_ps2_gs_set_fog_color(float red, float green, float blue);
+extern "C" int ig_ps2_state_is_enabled(int state);
 extern "C" bool D_0046EA34; /* forces face culling off when set (alch108) */
 extern int D_00472014;
 extern int D_00472018;
@@ -446,7 +446,7 @@ extern "C" void func_001B3950(igPsx2VisualContext* context, int arg);
 extern "C" void func_001B9200(igPsx2VisualContext* context, int arg);
 extern "C" void func_001B53F0(igPsx2VisualContext* context, int arg);
 extern "C" void func_001C1090(igPsx2VisualContext* context, int arg);
-extern "C" void func_00243E80();
+extern "C" void ig_ps2_display_close();
 extern "C" igMemoryPool* func_00160E30(igObject* object);
 
 class igMetaEnum;
@@ -10916,10 +10916,10 @@ void igPsx2VisualContext::vfuncB8(int id) {
     igPsx2BufEntry* cur = &buffers[_currentBuf];
     if (next->_1C != 2 && cur->_1C == 2) {
         func_0025EDC0();
-        func_00261710(_iViewportX, _iViewportY, _iViewportW, _iViewportH, 1.0f - _viewportNear, 1.0f - _viewportFar);
+        ig_ps2_viewport_set(_iViewportX, _iViewportY, _iViewportW, _iViewportH, 1.0f - _viewportNear, 1.0f - _viewportFar);
     } else if (next->_1C == 2) {
         func_0025EA10(next->_28, next->_2C);
-        func_00261710(0, 0, next->_00, next->_04, 1.0f - _viewportNear, 1.0f - _viewportFar);
+        ig_ps2_viewport_set(0, 0, next->_00, next->_04, 1.0f - _viewportNear, 1.0f - _viewportFar);
     }
     _currentBuf = id;
     func_001B34C0(this);
@@ -10990,9 +10990,9 @@ void igPsx2VisualContext::vfuncBC(int index, int* handle) {
                 depthFormat = 9;
                 break;
             }
-            buffer->_2C = (int)func_0025FE20(0, buffer->_00, buffer->_04, depthFormat, 0);
+            buffer->_2C = (int)p2LoadTexture(0, buffer->_00, buffer->_04, depthFormat, 0);
         }
-        buffer->_28 = func_0025FE20(0, buffer->_00, buffer->_04, psm, 0);
+        buffer->_28 = p2LoadTexture(0, buffer->_00, buffer->_04, psm, 0);
         if (buffer->_28) {
             entry->_48[0] = buffer->_28;
             entry->_4C = (Ps2VramBlock*)buffer->_2C;
@@ -11005,7 +11005,7 @@ void igPsx2VisualContext::vfuncBC(int index, int* handle) {
     }
     func_0025EA10(buffer->_28, buffer->_2C);
     _currentBuf = index;
-    func_00261710(0, 0, buffer->_00, buffer->_04, 1.0f - _viewportNear, 1.0f - _viewportFar);
+    ig_ps2_viewport_set(0, 0, buffer->_00, buffer->_04, 1.0f - _viewportNear, 1.0f - _viewportFar);
     func_001B34C0(this);
     if (buffer->_0C <= 0) {
         vfunc398(false);
@@ -11066,7 +11066,7 @@ int igPsx2VisualContext::vfunc2A0(int arg1, int arg2, int arg3, int arg4, int ar
     igPsx2BufEntry* buffer = ((igPsx2BufList*)_pBufList)->at(arg1);
     igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(arg2);
     if (!entry->_48[0]) {
-        entry->_48[0] = func_0025FE20(0, entry->_20, entry->_24, func_001C2A60(entry->_00), 0);
+        entry->_48[0] = p2LoadTexture(0, entry->_20, entry->_24, func_001C2A60(entry->_00), 0);
     }
     if (arg7 == -1 || arg8 == -1) {
         if (_textureStateFilter) {
@@ -11102,7 +11102,7 @@ void igPsx2VisualContext::vfunc2D8(int x, int y, int w, int h, float nearZ, floa
     if (_scissorType == IG_GFX_SCISSOR_TYPE_EQUALS_VIEWPORT) {
         func_001B34C0(this);
     }
-    func_00261710(x, y, w, h, 1.0f - _viewportNear, 1.0f - _viewportFar);
+    ig_ps2_viewport_set(x, y, w, h, 1.0f - _viewportNear, 1.0f - _viewportFar);
 }
 
 void igPsx2VisualContext::vfunc2DC(int* x, int* y, int* w, int* h) {
@@ -11362,7 +11362,7 @@ extern "C" void func_001B3E20(igPsx2VisualContext* context, int handle, igClut* 
         count = 16;
     }
     if (slot->_10 && slot->_node) {
-        Ps2VramBlock* texture = func_00240860(slot->_node);
+        Ps2VramBlock* texture = ig_ps2_clut_get_block(slot->_node);
         func_00246550(2, func_0025EEE0(texture));
     } else if (!slot->_10) {
         slot->_10 = ig_visual_context_get_image_memory_pool(context)->alloc(count * 4, 0x80);
@@ -11379,19 +11379,19 @@ extern "C" bool func_001B3F80(igPsx2VisualContext* context, int handle) {
     igPsx2ClutSlot* slot = &((igPsx2ClutList*)context->_pClutList)->_data[handle];
     if (slot->_node == NULL || slot->_04->_clutDirty) {
         if (slot->_node != NULL) {
-            Ps2VramBlock* texture = func_00240860(slot->_node);
+            Ps2VramBlock* texture = ig_ps2_clut_get_block(slot->_node);
             func_002603A0(texture);
             func_00246550(2, func_0025EEE0(texture));
             igClut* clut = slot->_04;
             clut->_clutDirty = true;
             func_001B3D90(context, slot->_0C, (unsigned int*)slot->_10, (unsigned int*)clut->_pData);
         } else {
-            slot->_node = func_00240870(D_003F31A0[slot->_0C], 0, D_003F31AC, slot->_10);
+            slot->_node = ig_ps2_clut_create(D_003F31A0[slot->_0C], 0, D_003F31AC, slot->_10);
         }
         slot->_04->_clutDirty = false;
     }
     if (slot->_14 != 5) {
-        Ps2VramBlock* texture = func_00240860(slot->_node);
+        Ps2VramBlock* texture = ig_ps2_clut_get_block(slot->_node);
         result = func_0025F770(&texture, 0, 0) != 0;
     }
     slot->_14 = 4;
@@ -11404,10 +11404,10 @@ extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
     if (list->isUsed(handle)) {
         igPsx2ClutSlot* slot = list->at(handle);
         if (slot->_node != NULL) {
-            Ps2VramBlock* texture = func_00240860(slot->_node);
+            Ps2VramBlock* texture = ig_ps2_clut_get_block(slot->_node);
             func_00246550(2, func_0025EEE0(texture));
-            func_00260590(texture);
-            func_00240CE0(slot->_node);
+            ig_ps2_vram_block_free(texture);
+            ig_ps2_clut_free(slot->_node);
         }
         slot->_node = NULL;
         context->_currentCLUT = -1;
@@ -11519,7 +11519,7 @@ void igPsx2VisualContext::vfunc24() {
     func_001B53F0(this, 0);
     func_001C1090(this, 0);
     if (_iContextOpen) {
-        func_00243E80();
+        ig_ps2_display_close();
     }
     igVisualContext::vfunc24();
 }
@@ -11553,7 +11553,7 @@ extern "C" bool func_0023DA20(igRegistry* registry, int section, const char* nam
 extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a);
 extern "C" void func_00258D90(int buffer, int size);
 extern "C" void func_00241FE0(int mode);
-extern "C" void func_00242000(int mode);
+extern "C" void p2SetDisplayFrameCount(int mode);
 extern "C" void func_0025B2C0(int enable);
 extern "C" void func_00260580(int mode);
 extern "C" void func_00243E70(bool enable);
@@ -11608,10 +11608,10 @@ igResult igPsx2VisualContext::vfunc78() {
         } else if (_videoMode._08 == 1) {
             func_00241FE0(1);
         }
-        func_00242000(_videoMode._04);
+        p2SetDisplayFrameCount(_videoMode._04);
     } else {
         func_00241FE0(0);
-        func_00242000(2);
+        p2SetDisplayFrameCount(2);
     }
     if (_videoMode._0C < 40.0f) {
         func_0025B2C0(1);
@@ -11769,15 +11769,15 @@ igResult igPsx2VisualContext::vfunc78() {
     _iDisplayHeight = height;
     bool found = func_0023DA30(registry, 4, D_00435500, &slowSpotLight, false, 0);
     if (found && slowSpotLight) {
-        func_0023DC70(0x18);
+        ig_ps2_state_disable(0x18);
     } else {
-        func_0023DC20(0x18);
+        ig_ps2_state_enable(0x18);
     }
     func_0023DA30(registry, 4, D_00435520, &eyeLocalLight, false, 0);
     if (eyeLocalLight) {
-        func_0023DC20(0x14);
+        ig_ps2_state_enable(0x14);
     } else {
-        func_0023DC70(0x14);
+        ig_ps2_state_disable(0x14);
     }
     func_0023DA30(registry, 4, D_00435538, &lockDma, false, 0);
     if (lockDma) {
@@ -12363,19 +12363,19 @@ void igPsx2BlendEquationExt::vfunc6C(igContext* context) {
     }
 }
 
-extern "C" void func_0023E920(int a, int b, int c, int d, int fix);
+extern "C" void ig_ps2_gs_set_alpha(int a, int b, int c, int d, int fix);
 
 void igPsx2BlendEquationExt::vfunc70() {
     if (_equation == 2) {
         IG_GFX_BLENDING_FUNCTION src = _context->vfunc260();
         IG_GFX_BLENDING_FUNCTION dst = _context->vfunc268();
         if (src == IG_GFX_BLENDING_FUNCTION_DESTINATION_ALPHA && dst == IG_GFX_BLENDING_FUNCTION_ONE) {
-            func_0023E920(2, 0, 1, 1, 0);
+            ig_ps2_gs_set_alpha(2, 0, 1, 1, 0);
         } else {
-            func_0023E920(1, 0, 2, 2, 0x80);
+            ig_ps2_gs_set_alpha(1, 0, 2, 2, 0x80);
         }
     } else if (_equation == 1) {
-        func_0023E920(0, 1, 2, 2, 0x80);
+        ig_ps2_gs_set_alpha(0, 1, 2, 2, 0x80);
     }
 }
 
@@ -13154,44 +13154,44 @@ extern "C" void func_001B8BD0(igPsx2MultiTextureExt* ext, int unitID) {
     D_0047A9D0 = unitID;
     D_0047C420 = &D_0047A9E0[stage];
     if (ext->_blendingState) {
-        func_0023E920(ext->_blendA, ext->_blendB, ext->_blendC, ext->_blendD, ext->_blendFIX);
+        ig_ps2_gs_set_alpha(ext->_blendA, ext->_blendB, ext->_blendC, ext->_blendD, ext->_blendFIX);
     } else {
         switch (ext->_blendFunction) {
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_REPLACE:
-            func_0023E920(0, 2, 2, 2, 0x80);
+            ig_ps2_gs_set_alpha(0, 2, 2, 2, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_ADD:
-            func_0023E920(0, 2, 2, 1, 0x80);
+            ig_ps2_gs_set_alpha(0, 2, 2, 1, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_SUBTRACT:
-            func_0023E920(0, 1, 2, 2, 0x80);
+            ig_ps2_gs_set_alpha(0, 1, 2, 2, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_DESTINATION_MINUS_SOURCE:
-            func_0023E920(1, 0, 2, 2, 0x80);
+            ig_ps2_gs_set_alpha(1, 0, 2, 2, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_ALPHA:
-            func_0023E920(0, 2, 0, 2, 0x80);
+            ig_ps2_gs_set_alpha(0, 2, 0, 2, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_ALPHA_ADD_COLOR:
-            func_0023E920(0, 2, 0, 1, 0x80);
+            ig_ps2_gs_set_alpha(0, 2, 0, 1, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_ALPHA_SUBTRACT:
-            func_0023E920(0, 1, 0, 2, 0x80);
+            ig_ps2_gs_set_alpha(0, 1, 0, 2, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_ALPHA_DESTINATION_MINUS_SOURCE:
-            func_0023E920(1, 0, 0, 2, 0x80);
+            ig_ps2_gs_set_alpha(1, 0, 0, 2, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA:
-            func_0023E920(0, 2, 1, 2, 0x80);
+            ig_ps2_gs_set_alpha(0, 2, 1, 2, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA_ADD_COLOR:
-            func_0023E920(0, 2, 1, 1, 0x80);
+            ig_ps2_gs_set_alpha(0, 2, 1, 1, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA_SUBTRACT:
-            func_0023E920(0, 1, 1, 2, 0x80);
+            ig_ps2_gs_set_alpha(0, 1, 1, 2, 0x80);
             break;
         case igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA_DESTINATION_MINUS_SOURCE:
-            func_0023E920(1, 0, 1, 2, 0x80);
+            ig_ps2_gs_set_alpha(1, 0, 1, 2, 0x80);
             break;
         }
     }
@@ -13331,9 +13331,9 @@ void igPsx2VisualContext::vfunc120(bool enabled) {
     }
     _bLightingEnabled = enabled;
     if (_bLightingEnabled == true) {
-        func_0023DC20(8);
+        ig_ps2_state_enable(8);
     } else {
-        func_0023DC70(8);
+        ig_ps2_state_disable(8);
     }
 }
 
@@ -13872,27 +13872,27 @@ void igPsx2VisualContext::vfunc184(unsigned int mode) {
     ((igPsx2Material*)_currentMaterial)->_4C = (IG_GFX_MATERIAL_COMPONENT)mode;
     switch (mode) {
     case 0:
-        func_0023DC70(0xC);
+        ig_ps2_state_disable(0xC);
         func_00250B00(0);
         break;
     case 1:
-        func_0023DC20(0xC);
+        ig_ps2_state_enable(0xC);
         func_00250B00(1);
         break;
     case 2:
-        func_0023DC20(0xC);
+        ig_ps2_state_enable(0xC);
         func_00250B00(4);
         break;
     case 3:
-        func_0023DC20(0xC);
+        ig_ps2_state_enable(0xC);
         func_00250B00(5);
         break;
     case 4:
-        func_0023DC20(0xC);
+        ig_ps2_state_enable(0xC);
         func_00250B00(3);
         break;
     case 5:
-        func_0023DC20(0xC);
+        ig_ps2_state_enable(0xC);
         func_00250B00(2);
         break;
     }
@@ -14439,9 +14439,9 @@ void igPsx2VisualContext::vfunc338(int unitID, bool enabled) {
     }
     _textureMatrixState = enabled;
     if (enabled) {
-        func_0023DC20(0xD);
+        ig_ps2_state_enable(0xD);
     } else {
-        func_0023DC70(0xD);
+        ig_ps2_state_disable(0xD);
     }
 }
 
@@ -14494,7 +14494,7 @@ void igPsx2VisualContext::vfunc354(int mask) {
     func_001BDFA0(this, 1);
     func_001BE0D0(this, true);
     func_001BE2B0(this, 0);
-    func_0023DC70(0x17);
+    ig_ps2_state_disable(0x17);
     func_001BE130(this, false);
     func_001BE160(this, false);
     func_001C4F20(this, 0, false);
@@ -14510,9 +14510,9 @@ void igPsx2VisualContext::vfunc1B8(bool enabled) {
     }
     _bNormalizeNormalsState = enabled;
     if (enabled == true) {
-        func_0023DC20(0x12);
+        ig_ps2_state_enable(0x12);
     } else {
-        func_0023DC70(0x12);
+        ig_ps2_state_disable(0x12);
     }
 }
 
@@ -14543,9 +14543,9 @@ void igPsx2VisualContext::vfunc254(bool enabled) {
     }
     _bBlendingEnabled = enabled;
     if (_bBlendingEnabled) {
-        func_0023DC20(2);
+        ig_ps2_state_enable(2);
     } else {
-        func_0023DC70(2);
+        ig_ps2_state_disable(2);
     }
 }
 
@@ -14640,7 +14640,7 @@ extern "C" void func_001BD130(igPsx2VisualContext* context, int unit) {
         d = 0;
         fix = 0x80;
     }
-    func_0023E920(a, b, c, d, fix);
+    ig_ps2_gs_set_alpha(a, b, c, d, fix);
 }
 
 void igPsx2VisualContext::vfunc358(bool enabled) {
@@ -14652,10 +14652,10 @@ void igPsx2VisualContext::vfunc358(bool enabled) {
     }
     _alphaEnable = enabled;
     if (enabled) {
-        func_0023DC20(3);
+        ig_ps2_state_enable(3);
         func_001BD2E0(this);
     } else {
-        func_0023DC70(3);
+        ig_ps2_state_disable(3);
     }
 }
 
@@ -14699,9 +14699,9 @@ extern "C" void func_001BD340(igVisualContext* visualContext, bool enabled) {
     }
     context->_matrixOptimizationEnable = enabled;
     if (enabled == true) {
-        func_0023DC70(0x13);
+        ig_ps2_state_disable(0x13);
     } else {
-        func_0023DC20(0x13);
+        ig_ps2_state_enable(0x13);
     }
 }
 
@@ -14719,9 +14719,9 @@ void igPsx2VisualContext::vfunc370(bool enabled) {
     }
     _clippingEnable = enabled;
     if (enabled == true) {
-        func_0023DC20(6);
+        ig_ps2_state_enable(6);
     } else {
-        func_0023DC70(6);
+        ig_ps2_state_disable(6);
     }
 }
 
@@ -14731,9 +14731,9 @@ bool igPsx2VisualContext::getClippingEnable() {
 
 extern "C" void func_001BD440(igPsx2VisualContext* context, int on) {
     if (on == 1) {
-        func_0023DC20(0x19);
+        ig_ps2_state_enable(0x19);
     } else {
-        func_0023DC70(0x19);
+        ig_ps2_state_disable(0x19);
     }
 }
 
@@ -14758,9 +14758,9 @@ void igPsx2VisualContext::vfunc380(unsigned int mode) {
     }
     _shadingMode = (IG_GFX_SHADING_MODE)mode;
     if (D_003F31F0[mode] == 1) {
-        func_0023DC70(0x11);
+        ig_ps2_state_disable(0x11);
     } else {
-        func_0023DC20(0x11);
+        ig_ps2_state_enable(0x11);
     }
 }
 
@@ -14777,9 +14777,9 @@ void igPsx2VisualContext::vfunc388(bool enabled) {
     }
     _cullFaceEnable = enabled;
     if (enabled) {
-        func_0023DC20(D_003F31F8[_cullFaceMode]);
+        ig_ps2_state_enable(D_003F31F8[_cullFaceMode]);
     } else {
-        func_0023DC70(D_003F31F8[_cullFaceMode]);
+        ig_ps2_state_disable(D_003F31F8[_cullFaceMode]);
     }
 }
 
@@ -14789,8 +14789,8 @@ bool igPsx2VisualContext::getCullFaceEnable() {
 
 void igPsx2VisualContext::vfunc390(IG_GFX_CULL_FACE_MODE mode) {
     if (_cullFaceMode != mode && _cullFaceEnable) {
-        func_0023DC70(D_003F31F8[_cullFaceMode]);
-        func_0023DC20(D_003F31F8[mode]);
+        ig_ps2_state_disable(D_003F31F8[_cullFaceMode]);
+        ig_ps2_state_enable(D_003F31F8[mode]);
     }
     if (_cullFaceMode == mode) {
         D_00472018++;
@@ -14812,10 +14812,10 @@ void igPsx2VisualContext::vfunc398(bool enabled) {
     if (_depthTestEnable != enabled) {
         _depthTestEnable = enabled;
         if (enabled) {
-            func_0023DC20(0);
+            ig_ps2_state_enable(0);
             func_001BD8A0(this);
         } else {
-            func_0023DC70(0);
+            ig_ps2_state_disable(0);
         }
     }
 }
@@ -14872,9 +14872,9 @@ void igPsx2VisualContext::vfunc270(bool enabled) {
     }
     _stencilState = enabled;
     if (enabled && _stencilFunc != 7) {
-        func_0023DC20(4);
+        ig_ps2_state_enable(4);
     } else {
-        func_0023DC70(4);
+        ig_ps2_state_disable(4);
     }
 }
 
@@ -14887,7 +14887,7 @@ void igPsx2VisualContext::vfunc278(int value) {
         D_0047202C++;
     }
     _stencilRefVal = value;
-    func_0023EE60(_stencilRefVal & 1);
+    ig_ps2_gs_set_datm(_stencilRefVal & 1);
 }
 
 unsigned int igPsx2VisualContext::getStencilRefVal() {
@@ -14903,12 +14903,12 @@ void igPsx2VisualContext::vfunc280(IG_GFX_STENCIL_FUNCTION func) {
     case IG_GFX_STENCIL_FUNCTION_GREATER:
     case IG_GFX_STENCIL_FUNCTION_NOTEQUAL:
     case IG_GFX_STENCIL_FUNCTION_GEQUAL:
-        if (_stencilState && !func_0023DCD0(4)) {
-            func_0023DC20(4);
+        if (_stencilState && !ig_ps2_state_is_enabled(4)) {
+            ig_ps2_state_enable(4);
         }
         break;
     case IG_GFX_STENCIL_FUNCTION_ALWAYS:
-        func_0023DC70(4);
+        ig_ps2_state_disable(4);
         break;
     }
     if (_stencilFunc == func) {
@@ -14975,9 +14975,9 @@ void igPsx2VisualContext::vfunc3B8(bool enabled) {
     }
     _fogEnable = enabled;
     if (enabled) {
-        func_0023DC20(7);
+        ig_ps2_state_enable(7);
     } else {
-        func_0023DC70(7);
+        ig_ps2_state_disable(7);
     }
 }
 
@@ -14990,7 +14990,7 @@ void igPsx2VisualContext::vfunc3C0(float density) {
         D_00472040++;
     }
     _fogDensity = density;
-    func_0023F1C0(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
+    ig_ps2_fog_set_mode(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
 float igPsx2VisualContext::getFogDensity() {
@@ -15002,7 +15002,7 @@ void igPsx2VisualContext::vfunc3C8(unsigned int mode) {
         D_00472044++;
     }
     _fogMode = (IG_GFX_FOG_MODE)mode;
-    func_0023F1C0(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
+    ig_ps2_fog_set_mode(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
 IG_GFX_FOG_MODE igPsx2VisualContext::getFogMode() {
@@ -15017,7 +15017,7 @@ void igPsx2VisualContext::vfunc3D0(const igVec4f& color) {
     _fogColor.y = color.y;
     _fogColor.z = color.z;
     _fogColor.w = color.w;
-    func_0023EF80(color.x, color.y, color.z);
+    ig_ps2_gs_set_fog_color(color.x, color.y, color.z);
 }
 
 void igPsx2VisualContext::vfunc3D4(igVec4f& color) {
@@ -15032,7 +15032,7 @@ void igPsx2VisualContext::vfunc3D8(float nearVal) {
         D_0047204C++;
     }
     _fogNear = nearVal;
-    func_0023F1C0(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
+    ig_ps2_fog_set_mode(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
 float igPsx2VisualContext::getFogNear() {
@@ -15044,7 +15044,7 @@ void igPsx2VisualContext::vfunc3E0(float farVal) {
         D_00472050++;
     }
     _fogFar = farVal;
-    func_0023F1C0(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
+    ig_ps2_fog_set_mode(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
 float igPsx2VisualContext::getFogFar() {
@@ -15105,9 +15105,9 @@ extern "C" void func_001BE0D0(igPsx2VisualContext* context, bool on) {
     }
     context->_colorClampState = on;
     if (on) {
-        func_0023F2B0(1);
+        ig_ps2_gs_set_colclamp(1);
     } else {
-        func_0023F2B0(0);
+        ig_ps2_gs_set_colclamp(0);
     }
 }
 
@@ -15116,7 +15116,7 @@ extern "C" void func_001BE130(igPsx2VisualContext* context, bool on) {
         D_00472060++;
     }
     context->_alphaBlendingControl = on;
-    func_0023EC20(on);
+    ig_ps2_gs_set_pabe(on);
 }
 
 extern "C" void func_001BE160(igPsx2VisualContext* context, bool on) {
@@ -15124,7 +15124,7 @@ extern "C" void func_001BE160(igPsx2VisualContext* context, bool on) {
         D_00472064++;
     }
     context->_alphaBlendingCorrection = on;
-    func_0023EB10(on);
+    ig_ps2_gs_set_fba(on);
 }
 
 void igPsx2VisualContext::vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode) {
@@ -15133,12 +15133,12 @@ void igPsx2VisualContext::vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode) {
     }
     _pixelPipelineMode = mode;
     if (_bMultiPassNum > 1 && _pixelPipelineMode == 3) {
-        if (!func_0023DCD0(0x17)) {
-            func_0023DC20(0x17);
+        if (!ig_ps2_state_is_enabled(0x17)) {
+            ig_ps2_state_enable(0x17);
         }
     } else {
-        if (func_0023DCD0(0x17)) {
-            func_0023DC70(0x17);
+        if (ig_ps2_state_is_enabled(0x17)) {
+            ig_ps2_state_disable(0x17);
         }
     }
 }
@@ -15149,9 +15149,9 @@ void igPsx2VisualContext::setDitherState(bool on) {
     }
     _ditherState = on;
     if (on) {
-        func_0023DC20(0xB);
+        ig_ps2_state_enable(0xB);
     } else {
-        func_0023DC70(0xB);
+        ig_ps2_state_disable(0xB);
     }
 }
 
@@ -15160,7 +15160,7 @@ extern "C" void func_001BE280(igPsx2VisualContext* context, unsigned long matrix
         D_00472070++;
     }
     context->_ditherMatrix = matrix;
-    func_0023F270(matrix);
+    ig_ps2_gs_set_dimx(matrix);
 }
 
 extern "C" void func_001BE2B0(igVisualContext* visualContext, int numPasses) {
@@ -15171,12 +15171,12 @@ extern "C" void func_001BE2B0(igVisualContext* visualContext, int numPasses) {
     context->_bMultiPassNum = numPasses;
     func_00251DD0(context->_bMultiPassNum);
     if (context->_bMultiPassNum > 1 && context->_pixelPipelineMode == IG_GFX_PIXEL_PIPELINE_MODE_PSX2_MULTISTAGE) {
-        if (!func_0023DCD0(0x17)) {
-            func_0023DC20(0x17);
+        if (!ig_ps2_state_is_enabled(0x17)) {
+            ig_ps2_state_enable(0x17);
         }
     } else {
-        if (func_0023DCD0(0x17)) {
-            func_0023DC70(0x17);
+        if (ig_ps2_state_is_enabled(0x17)) {
+            ig_ps2_state_disable(0x17);
         }
     }
 }
@@ -15255,8 +15255,8 @@ void igPsx2ParticleArray::vfunc6C() {
         return;
     }
     D_00471CD0 += _particleNum;
-    if (func_0023DCD0(0x17)) {
-        func_0023DC70(0x17);
+    if (ig_ps2_state_is_enabled(0x17)) {
+        ig_ps2_state_disable(0x17);
     }
     func_00253710(_ps2ParticleFormat, _particleNum, _particleOffset, _currentTime);
     if (_bSynchronize) {
@@ -15659,9 +15659,9 @@ bool igPsx2VisualContext::vfunc3F0(int state, bool enable) {
         }
         if (state == 0x1F || state == 0x22) {
             if (enable) {
-                func_0023DC20(0x15);
+                ig_ps2_state_enable(0x15);
             } else if (!D_0046EA4C && !D_0046EA50) {
-                func_0023DC70(0x15);
+                ig_ps2_state_disable(0x15);
             }
         } else if (state == 0x39) {
             for (igPsx2ContextNode* node = _unknown610; node != NULL; node = node->_next) {
@@ -16132,23 +16132,23 @@ extern "C" void func_001C2EC0(igPsx2VisualContext* context) {
     int y;
     func_001C2F50(context, 0);
     func_00243B90(&w, &h, &x, &y);
-    context->_frameBufferTexture[0] = func_0025FE20(0, w, h, x, 1);
-    context->_frameBufferTexture[1] = func_0025FE20(0, w, h, x, 2);
-    context->_frameBufferTexture[2] = func_0025FE20(0, w, h, y, 3);
+    context->_frameBufferTexture[0] = p2LoadTexture(0, w, h, x, 1);
+    context->_frameBufferTexture[1] = p2LoadTexture(0, w, h, x, 2);
+    context->_frameBufferTexture[2] = p2LoadTexture(0, w, h, y, 3);
 }
 
 extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep) {
     if (!keep) {
         if (context->_frameBufferTexture[0]) {
-            func_00260590(context->_frameBufferTexture[0]);
+            ig_ps2_vram_block_free(context->_frameBufferTexture[0]);
             context->_frameBufferTexture[0] = 0;
         }
         if (context->_frameBufferTexture[1]) {
-            func_00260590(context->_frameBufferTexture[1]);
+            ig_ps2_vram_block_free(context->_frameBufferTexture[1]);
             context->_frameBufferTexture[1] = 0;
         }
         if (context->_frameBufferTexture[2]) {
-            func_00260590(context->_frameBufferTexture[2]);
+            ig_ps2_vram_block_free(context->_frameBufferTexture[2]);
             context->_frameBufferTexture[2] = 0;
         }
     }
@@ -16170,9 +16170,9 @@ void igPsx2VisualContext::vfunc1C8(int unitID, bool enabled) {
     D_0047A9D0 = unitID;
     D_0047C420 = &D_0047A9E0[stage];
     if (enabled) {
-        func_0023DC20(1);
+        ig_ps2_state_enable(1);
     } else {
-        func_0023DC70(1);
+        ig_ps2_state_disable(1);
     }
     D_0047A9D0 = 0;
     D_0047C420 = D_0047A9E0;
@@ -16374,7 +16374,7 @@ extern "C" bool func_001C3BE0(igPsx2VisualContext* context, int index, int unit)
 
 extern int D_003F3980[];
 extern int D_003F3990[];
-extern "C" void func_0025CFA0(int wrapS, int wrapT, int minU, int minV, int maxU, int maxV, int colorComponent);
+extern "C" void ig_ps2_gs_set_clamp(int wrapS, int wrapT, int minU, int minV, int maxU, int maxV, int colorComponent);
 extern "C" void func_0025D250(int minFilter, int magFilter);
 
 /* Binds texture entry state to unit unitID: clamp modes and filters when they changed, then the
@@ -16392,7 +16392,7 @@ extern "C" bool func_001C3C50(igPsx2VisualContext* context, void* texture, int u
         context->_currentTextureClampU[unitID] = entry->_0C;
         context->_currentTextureClampV[unitID] = entry->_10;
         if (!context->_globalWrapState) {
-            func_0025CFA0(D_003F3980[entry->_0C], D_003F3980[entry->_10], entry->_54, entry->_58, entry->_5C, entry->_60, context->_bTextureColorComponent);
+            ig_ps2_gs_set_clamp(D_003F3980[entry->_0C], D_003F3980[entry->_10], entry->_54, entry->_58, entry->_5C, entry->_60, context->_bTextureColorComponent);
         }
     }
     if (!context->_textureStateFilter) {
@@ -16406,7 +16406,7 @@ extern "C" bool func_001C3C50(igPsx2VisualContext* context, void* texture, int u
         slot->_14 = 5;
         result = func_001B3F80(context, handle);
         if (result) {
-            entry->_48[entry->_6C] = func_00240860(slot->_node);
+            entry->_48[entry->_6C] = ig_ps2_clut_get_block(slot->_node);
             func_00260390(entry->_48[0], entry->_48[entry->_6C]);
         }
     }
@@ -16428,7 +16428,7 @@ static inline int texturePsm(igPsx2TexEntry* entry) {
 extern "C" void func_001C3E40(igPsx2VisualContext* context, igPsx2TexEntry* entry) {
     int level = 0;
     int psm = texturePsm(entry);
-    entry->_48[level] = func_0025FE20(entry->_34 ? (int)entry->_34->_pImage : 0, entry->_20, entry->_24, psm, 0);
+    entry->_48[level] = p2LoadTexture(entry->_34 ? (int)entry->_34->_pImage : 0, entry->_20, entry->_24, psm, 0);
     level++;
     int count = entry->_3C;
     if (count) {
@@ -16441,7 +16441,7 @@ extern "C" void func_001C3E40(igPsx2VisualContext* context, igPsx2TexEntry* entr
                 image->vfunc60(source);
                 entry->_38[i] = image;
                 psm = texturePsm(entry);
-                entry->_48[level] = func_0025FE20((int)image->_pImage, image->_px, image->_py, psm, 0);
+                entry->_48[level] = p2LoadTexture((int)image->_pImage, image->_px, image->_py, psm, 0);
                 func_00260350(entry->_48[0], entry->_48[level]);
                 level++;
                 width >>= 1;
@@ -16458,7 +16458,7 @@ extern "C" void func_001C3E40(igPsx2VisualContext* context, igPsx2TexEntry* entr
         } else {
             for (unsigned int i = 0; i < entry->_3C; i++) {
                 psm = texturePsm(entry);
-                entry->_48[level] = func_0025FE20((int)entry->_38[i]->_pImage, entry->_38[i]->_px, entry->_38[i]->_py, psm, 0);
+                entry->_48[level] = p2LoadTexture((int)entry->_38[i]->_pImage, entry->_38[i]->_px, entry->_38[i]->_py, psm, 0);
                 func_00260350(entry->_48[0], entry->_48[level]);
                 level++;
             }
@@ -16499,7 +16499,7 @@ void igPsx2VisualContext::vfunc1FC(int texId) {
         for (int i = 0; i < 8; i++) {
             if (entry->_48[i]) {
                 func_00246550(2, func_0025EEE0(entry->_48[i]));
-                func_00260590(entry->_48[i]);
+                ig_ps2_vram_block_free(entry->_48[i]);
                 entry->_48[i] = 0;
             }
         }
@@ -16523,9 +16523,9 @@ void igPsx2VisualContext::freeTexture(int texture) {
         }
     }
     if (entry->_14 == 3 && entry->_48[0] != NULL) {
-        func_00260590(entry->_48[0]);
+        ig_ps2_vram_block_free(entry->_48[0]);
         if (entry->_4C != NULL) {
-            func_00260590(entry->_4C);
+            ig_ps2_vram_block_free(entry->_4C);
         }
     }
     if (entry->_00 < 0x10000) {
@@ -16724,9 +16724,9 @@ extern "C" void func_001C4F20(igVisualContext* visualContext, int unitID, bool p
     context->_currentTextureProjectiveState[unitID] = projective;
     if (unitID == 0) {
         if (projective) {
-            func_0023DC20(0x1A);
+            ig_ps2_state_enable(0x1A);
         } else {
-            func_0023DC70(0x1A);
+            ig_ps2_state_disable(0x1A);
         }
     }
 }
@@ -16747,7 +16747,7 @@ void igPsx2VisualContext::vfunc244(int unitID, int function) {
     int stage = unitID > 1 ? unitID - 1 : 0;
     D_0047A9D0 = unitID;
     D_0047C420 = &D_0047A9E0[stage];
-    func_0025CD00(D_003F39B0[function]);
+    ig_ps2_gs_set_tfx(D_003F39B0[function]);
     D_0047A9D0 = 0;
     D_0047C420 = D_0047A9E0;
 }
@@ -16756,7 +16756,7 @@ extern "C" void func_001C5090(igPsx2VisualContext* context, int a, bool b) {
     func_001C50B0(context, 0, a, b);
 }
 
-extern "C" void func_0025CE20(int mode, int flag);
+extern "C" void ig_ps2_gs_set_tfx_tcc(int mode, int flag);
 extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int function, bool colorComponent) {
     unitID = unitID < 15 ? unitID : 15;
     if (unitID < 8) {
@@ -16769,7 +16769,7 @@ extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int func
     D_0047A9D0 = unitID;
     D_0047C420 = &D_0047A9E0[stage];
     context->_bTextureColorComponent = colorComponent;
-    func_0025CE20(D_003F39B0[function], colorComponent);
+    ig_ps2_gs_set_tfx_tcc(D_003F39B0[function], colorComponent);
     D_0047A9D0 = 0;
     D_0047C420 = D_0047A9E0;
 }
@@ -16796,22 +16796,22 @@ void igPsx2VisualContext::vfunc24C(int unitID, unsigned int mode, int texCoordIn
     D_0047C420 = &D_0047A9E0[stage];
     switch (mode) {
     case 0:
-        func_0023DC70(10);
+        ig_ps2_state_disable(10);
         break;
     case 2:
-        func_0023DC20(10);
+        ig_ps2_state_enable(10);
         func_0025BED0(1);
         break;
     case 1:
-        func_0023DC20(10);
+        ig_ps2_state_enable(10);
         func_0025BED0(0);
         break;
     case 3:
-        func_0023DC20(10);
+        ig_ps2_state_enable(10);
         func_0025BED0(3);
         break;
     case 5:
-        func_0023DC20(10);
+        ig_ps2_state_enable(10);
         func_0025BED0(2);
         break;
     }

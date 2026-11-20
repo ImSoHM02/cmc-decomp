@@ -734,7 +734,7 @@ extern unsigned int D_0047CA68;
 extern __int128 D_0047CD30;
 extern __int128 D_0047CD40;
 extern "C" void func_00244560();
-extern "C" void func_00244ED0(int a);
+extern "C" void ig_ps2_packet_flush(int a);
 
 extern "C" void func_00254CC0()
 {
@@ -800,7 +800,7 @@ extern "C" void func_00254CC0()
         if (D_0047A4D0) {
             func_00244560();
         } else {
-            func_00244ED0(1);
+            ig_ps2_packet_flush(1);
         }
     }
 }
@@ -831,7 +831,7 @@ extern int D_0047CAC8;
 extern int D_0047CB00;
 extern int D_0047CB20;
 extern int D_0047CB38;
-extern "C" int func_00241230(int i);
+extern "C" int ig_ps2_microcode_get_address(int i);
 
 extern "C" int func_00257BB0(int i)
 {
@@ -843,13 +843,13 @@ extern "C" int func_00257BB0(int i)
     int a = (flags >> 6) & 1;
     int b = (flags >> 15) & 3;
     if (i == 1 && (D_0047CA58 & 0x400)) {
-        result = func_00241230(D_0047C780[D_0047CAC8]);
+        result = ig_ps2_microcode_get_address(D_0047C780[D_0047CAC8]);
     } else if (i == 1 && (D_0047CA58 & 0x10000)) {
-        result = func_00241230(D_0047C878[D_0047CB00]);
+        result = ig_ps2_microcode_get_address(D_0047C878[D_0047CB00]);
     } else if (a || b) {
-        result = func_00241230(D_0047C8C0[D_0047CB20]);
+        result = ig_ps2_microcode_get_address(D_0047C8C0[D_0047CB20]);
     } else if (D_0047CA58 & 0x210400) {
-        result = func_00241230(D_0047C920[D_0047CB38]);
+        result = ig_ps2_microcode_get_address(D_0047C920[D_0047CB38]);
     }
     return result;
 }
@@ -1651,7 +1651,7 @@ extern short D_0047A4A8;
 extern Ps2Fbp D_0047C448;
 extern Ps2Fbp D_0047C450;
 extern int D_0047D750;
-extern "C" void func_00245DA0(int a, int (*fn)(s64), s64 c);
+extern "C" void ig_ps2_packet_add_predicate(int a, int (*fn)(s64), s64 c);
 extern "C" void func_00260E50(unsigned int* out);
 extern "C" void func_0024DE90(int reg);
 extern "C" void func_00261580();
@@ -1678,7 +1678,7 @@ extern "C" void func_0025B2E0()
         D_0047EC40 &= ~4;
         D_0047EC48 &= ~4;
         EIntr();
-        func_00245DA0(1, func_0025B260, D_0047D548);
+        ig_ps2_packet_add_predicate(1, func_0025B260, D_0047D548);
     } else {
         D_0047D530 = 0;
         D_0047A4A0 ^= 1;
@@ -1690,7 +1690,7 @@ extern "C" void func_0025B2E0()
     if (D_0047A4A2 == 0) {
         D_0047A49E = !D_0047A49E;
         if (D_0047A498 && (D_0047A49C == 1 || D_0047A49A == 0)) {
-            func_00245DA0(1, (int (*)(s64))func_0025B280, D_0047A49E);
+            ig_ps2_packet_add_predicate(1, (int (*)(s64))func_0025B280, D_0047A49E);
         }
         if (D_0047A49A && D_0047A49C == 1) {
             if (D_0047A49E == 0) {

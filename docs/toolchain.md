@@ -273,7 +273,7 @@ Score like their neighbours; no function separates them for this game (compid1).
 
 Used for the PS2 layer: on 116 bodies it matched 100 against 90 for 3.0b52, every gain a scheduling `nop` or a filled slot (alch27, alch28). Quirks:
 - Its nop-fill pass (`0x4b0f00`) pads every block that ends in a load with one `nop`; the game's PS2 layer has 89 block-end loads and none padded, so `blockend_nop` (hazard2) skips it when the interlock flag `0x57db4f` is set. Inside a block a load gets a `nop` only when the next instruction reads its register and the processor lacks interlocks (hazard1, hazard2). Many.
-- Narrows an `int` load that feeds a `short` store to `lh` (`func_00242000`). Few.
+- Narrows an `int` load that feeds a `short` store to `lh` (`p2SetDisplayFrameCount`). Few.
 - Holds back a function that assigns a struct by value (a `Ps2GifTag` or bit-field copy) until the next file-scope declaration or `INCLUDE_ASM` stub, and held functions come out in reverse (alch249). Many.
 - Allocator matches 3.0b52 (`k` = 25, `$ra` reserved); `slti at; bnez at` is `x <= K - 1` (colour9); a mixed-type compound assignment (`start += n`, `int` and `unsigned`) makes a low-numbered conversion temp that declaration order can't move (colour9); front-end shared values are numbered below every ternary result (colour14); block-scoped locals number every site like the first (colour13); a global's signedness can move a shared conversion temp (colour11) (dump303; MN 4). Many.
 - Takes GCC-style inline `asm("mfc0 %0, $12" : "=r"(x))` with the same code as `asm { }` (alch250). Its assembler can't spell a PC16 relocation to the function's own symbol (alch261). Few.

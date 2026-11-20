@@ -453,7 +453,7 @@ public:
     IG_GFX_PIXEL_PIPELINE_MODE _pixelPipelineMode; /* 0x5E8 igEnumMetaField enum IG_GFX_PIXEL_PIPELINE_MODE */
     IG_GFX_CLIPPING_TYPE_PSX2 _clippingType; /* 0x5EC igEnumMetaField enum IG_GFX_CLIPPING_TYPE_PSX2 */
     IG_GFX_CLEARRENDERDESTINATION_TYPE_PSX2 _clearType; /* 0x5F0 igEnumMetaField enum IG_GFX_CLEARRENDERDESTINATION_TYPE_PSX2 */
-    Ps2VramBlock* _frameBufferTexture[3]; /* 0x5F4 igUnsignedIntArrayMetaField */ /* hand: sig28 (GS memory blocks from func_0025FE20) */
+    Ps2VramBlock* _frameBufferTexture[3]; /* 0x5F4 igUnsignedIntArrayMetaField */ /* hand: sig28 (GS memory blocks from p2LoadTexture) */
     bool _alphaBlendingControl; /* 0x600 igBoolMetaField */
     bool _alphaBlendingCorrection; /* 0x601 igBoolMetaField */
     unsigned long _ditherMatrix; /* 0x608 igUnsignedLongMetaField */

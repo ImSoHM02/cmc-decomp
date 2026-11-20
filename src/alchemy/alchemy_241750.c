@@ -24,13 +24,13 @@ extern Ps2VifCmd D_003F8C7B[];
 extern int D_0047A448;
 extern int D_0047A4D0;
 extern "C" void func_00244560();
-extern "C" void func_00244ED0(int a);
-extern "C" unsigned short* func_00241EB0(unsigned short* p);
+extern "C" void ig_ps2_packet_flush(int a);
+extern "C" unsigned short* ig_ps2_dma_chain_next(unsigned short* p);
 
 extern char D_0047A760[];
 extern char D_0046EA90;
 extern int D_0047A560;
-extern "C" int func_00245ED0(int ch);
+extern "C" int ig_ps2_packet_predicates_pass(int ch);
 extern "C" void func_00246090(int ch);
 
 extern int D_0047A420;
@@ -54,7 +54,7 @@ extern char D_0043B030[];
 extern "C" int printf(const char* fmt, ...);
 extern "C" unsigned int strlen(const char* s);
 extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void func_00245DA0(int a, int (*fn)(s64), s64 c);
+extern "C" void ig_ps2_packet_add_predicate(int a, int (*fn)(s64), s64 c);
 struct Ps2Node18 { s64 _00; int _08; int _0C; int _10; Ps2Node18* _next; int _18; unsigned char _1Cb0 : 1; unsigned char _1Cb1 : 1; unsigned char _1Cb2 : 1; char _1D[0x1B]; };
 
 struct Ps2Frac { unsigned short lo : 1; unsigned short exp : 15; unsigned short mant : 15; unsigned short hi : 1; };
@@ -70,8 +70,8 @@ extern "C" int EIntr(void);
 extern Ps2Item* D_0047A858;
 extern int D_003F8C80;
 extern char D_0043B290[];
-extern "C" void func_00244CB0(Ps2Node18* node);
-extern "C" int func_00246380(s64 value);
+extern "C" void ig_ps2_render_list_free_chain(Ps2Node18* node);
+extern "C" int p2PreviousFinishFuncDonePredicate(s64 value);
 extern "C" void* memcpy(void* dst, const void* src, unsigned int n);
 
 struct Ps2Slot64q { s64 _00; int _pad[9]; char* _2C; int _30[4]; };
@@ -105,7 +105,7 @@ extern "C" void func_00241750(int i, const char* name)
 }
 
 /* Returns the name of microcode block `i`. */
-extern "C" char* func_002417C0(int i)
+extern "C" char* ig_ps2_microcode_get_name(int i)
 {
     return D_0047444C[i]._00;
 }
@@ -120,13 +120,13 @@ extern "C" void func_002417E0(int i, s64 a, int b, int c)
 }
 
 /* Returns 1 when microcode block `i` is loaded in micro memory (bit 0 of word 0x0C). */
-extern "C" int func_00241820(int i)
+extern "C" int ig_ps2_microcode_is_loaded(int i)
 {
     return D_0047442C[i]._00 & 1;
 }
 
 /* Returns the number of the microcode block called `name`, or -1. */
-extern "C" int func_00241840(const char* name)
+extern "C" int ig_ps2_microcode_find(const char* name)
 {
     int found = -1;
     int i;
@@ -310,7 +310,7 @@ extern "C" void func_00241C40()
         if (D_0047A4D0) {
             func_00244560();
         } else {
-            func_00244ED0(1);
+            ig_ps2_packet_flush(1);
         }
     }
 }
@@ -320,14 +320,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241C40);
 
 /* Pushes a DMA call's return address `value` on the two-entry stack D_0047A450/D_0047A458, like
    the DMA controller's address stack. */
-extern "C" void func_00241E60(int value)
+extern "C" void ig_ps2_dma_call_push(int value)
 {
     D_0047A458 = D_0047A450;
     D_0047A450 = value;
 }
 
 /* Pops and returns the newest return address of that stack. */
-extern "C" int func_00241E80()
+extern "C" int ig_ps2_dma_call_pop()
 {
     int old = D_0047A450;
     D_0047A450 = D_0047A458;
@@ -338,18 +338,18 @@ extern "C" int func_00241E80()
 /* Returns the DMA tag that follows tag `p` in a source chain, by the tag's ID (cnt, next, ref,
    call, ret, end), or NULL at the end; call pushes its return address with 0x241E60 and ret pops
    it with 0x241E80. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241EB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", ig_ps2_dma_chain_next);
 
 /* Returns the number of qwords in the DMA chain starting at `p` (each tag's QWC + 1), with the
    watchdog paused (D_003FCC40) meanwhile. Called by the packet flush 0x244ED0. */
-extern "C" int func_00241F60(unsigned short* p)
+extern "C" int ig_ps2_dma_chain_qword_count(unsigned short* p)
 {
     int saved = D_003FCC40;
     int n = 0;
     D_003FCC40 = 1;
     while (p != NULL) {
         n += *p + 1;
-        p = func_00241EB0(p);
+        p = ig_ps2_dma_chain_next(p);
     }
     D_003FCC40 = saved;
     return n;
@@ -372,7 +372,7 @@ extern "C" void func_00241FE0(int on)
 /* p2SetDisplayFrameCount: sets the display frame count to 1 or 2 (D_003F8C90, copied to
    D_0047A49C); another value prints an error and keeps the old one. */
 #ifdef NON_MATCHING
-extern "C" void func_00242000(int mode)
+extern "C" void p2SetDisplayFrameCount(int mode)
 {
     switch (mode) {
     case 1:
@@ -386,7 +386,7 @@ extern "C" void func_00242000(int mode)
     D_0047A49C = D_003F8C90;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00242000);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", p2SetDisplayFrameCount);
 #endif
 
 /* setDisplayMode (proposed name): opens the display for a mode (NTSC, VESA or HD), colour and
@@ -529,10 +529,10 @@ extern "C" void func_00243E70(int value)
 /* Closes the display ("Alchemy display closed"): empties the micro memory, frees the microcode
    names, disables the VIF1, VIF0 and GIF DMA channels and removes their handlers. Called by
    igPsx2VisualContext's slot 0x24. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00243E80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", ig_ps2_display_close);
 
 /* Returns a render-list node (0x38 bytes) to the free list D_0047A4D8. */
-extern "C" void func_00244100(Ps2Node18* node)
+extern "C" void ig_ps2_render_list_node_free(Ps2Node18* node)
 {
     node->_next = D_0047A4D8;
     node->_18 = 0;
@@ -541,7 +541,7 @@ extern "C" void func_00244100(Ps2Node18* node)
 
 /* Takes a render-list node from the free list D_0047A4D8 (refilled through 0x258E80, pool 13)
    and resets its fields. */
-extern "C" Ps2Node18* func_00244120()
+extern "C" Ps2Node18* ig_ps2_render_list_node_alloc()
 {
     Ps2Node18* node;
     if (!D_0047A4D8) {
@@ -595,7 +595,7 @@ extern "C" void* memset(void* dst, int c, unsigned int n);
 extern "C" void func_00244560()
 {
     Ps2Node18* prev = D_0047A538;
-    D_0047A538 = func_00244120();
+    D_0047A538 = ig_ps2_render_list_node_alloc();
     Ps2Node18* node = D_0047A538;
     unsigned int* pkt;
     node->_next = NULL;
@@ -675,13 +675,13 @@ extern "C" int func_00244BE0(Ps2Node18* node)
 
 /* Frees a render-list chain from `node` on: the later nodes first, then this node's buffer and
    the node itself. */
-extern "C" void func_00244CB0(Ps2Node18* node)
+extern "C" void ig_ps2_render_list_free_chain(Ps2Node18* node)
 {
     if (node->_next) {
-        func_00244CB0(node->_next);
+        ig_ps2_render_list_free_chain(node->_next);
     }
     func_0018BDD0((void*)node->_0C, 9);
-    func_00244100(node);
+    ig_ps2_render_list_node_free(node);
 }
 
 /* Releases a render-list handle (the int igPsx2VertexStream keeps, alch165): passes word 0 to
@@ -691,7 +691,7 @@ extern "C" void func_00244D00(int handle)
     Ps2Node18* node = (Ps2Node18*)handle;
     func_00246550(1, node->_00);
     if (node->_1Cb1) {
-        func_00244CB0(node);
+        ig_ps2_render_list_free_chain(node);
     }
 }
 
@@ -763,7 +763,7 @@ extern "C" int func_00244E80(unsigned char* buffer, unsigned char* header)
 /* Flushes packet buffer `n` (0 VIF0, 1 VIF1, 2 GIF): closes the packet, sizes the chain with
    0x241F60, queues or starts its DMA transfer and moves on to the next buffer of the ring; it
    also zeroes the watchdog's round count. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244ED0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", ig_ps2_packet_flush);
 
 /* Common end-of-transfer work of the DMA handlers for channel `ch`'s record `c`: finishes the
    packet that was sent, runs its queued jobs and starts the next one when it is ready. */
@@ -773,7 +773,7 @@ extern "C" void func_002452B0(int ch, Ps2Chan* c);
 
 /* DMA end handler for channel 0 (VIF0): clears its bit 0x20 in the pending masks the watchdog
    checks and runs 0x2452B0. */
-extern "C" int func_002454F0(int ch)
+extern "C" int ig_ps2_dma_vif0_handler(int ch)
 {
     Ps2Chan* c = D_0047A600[0];
     if (c) {
@@ -788,10 +788,10 @@ extern "C" int func_002454F0(int ch)
 
 /* DMA end handler for channel 1 (VIF1): clears bit 0x40 of the pending masks, adds the transfer
    time to its totals, runs 0x2452B0 and tries the next packet (0x2462E0). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245550);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", ig_ps2_dma_vif1_handler);
 
 /* DMA end handler for channel 2 (GIF), the same with bit 0x80. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002456F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", ig_ps2_dma_gif_handler);
 
 /* Gives packet record `c` an uncached, 128-byte aligned buffer of `size` qwords, sets its cursor
    and limits (end - `b`, start + `d`), clears its flags and writes an end tag at the start. */
@@ -828,11 +828,11 @@ extern s64 D_0047A6E0[];
 extern int D_0047A830[];
 extern "C" int AddDmacHandler(int ch, int (*handler)(int), int next);
 extern "C" int EnableDmac(int ch);
-extern "C" int func_00245550(int ch);
-extern "C" int func_002456F0(int ch);
+extern "C" int ig_ps2_dma_vif1_handler(int ch);
+extern "C" int ig_ps2_dma_gif_handler(int ch);
 /* Sets up DMA channel `ch` (0 VIF0, 1 VIF1, 2 GIF): its ring of packet records (20 by default,
    from pool `ch`), its counters, and its end handler, then enables the channel. */
-extern "C" void func_00245A20(int ch)
+extern "C" void ig_ps2_dma_channel_init(int ch)
 {
     if (D_003F8DF0[ch] == -1) {
         D_003F8DF0[ch] = 20;
@@ -847,11 +847,11 @@ extern "C" void func_00245A20(int ch)
     D_0047A600[ch] = D_0047A5A0[ch];
     D_0047A760[ch] = 1;
     if (ch == 1) {
-        D_0047A830[ch] = AddDmacHandler(ch, func_00245550, 0);
+        D_0047A830[ch] = AddDmacHandler(ch, ig_ps2_dma_vif1_handler, 0);
     } else if (ch == 2) {
-        D_0047A830[ch] = AddDmacHandler(ch, func_002456F0, 0);
+        D_0047A830[ch] = AddDmacHandler(ch, ig_ps2_dma_gif_handler, 0);
     } else if (ch == 0) {
-        D_0047A830[ch] = AddDmacHandler(ch, func_002454F0, 0);
+        D_0047A830[ch] = AddDmacHandler(ch, ig_ps2_dma_vif0_handler, 0);
     }
     EnableDmac(ch);
 }
@@ -867,7 +867,7 @@ extern "C" void func_00245D50()
     D_0047A858 = 0;
     func_00258E80(7, &D_0047A858);
     if (D_003F8C80) {
-        func_00246400(func_00246380, D_0043B290);
+        func_00246400(p2PreviousFinishFuncDonePredicate, D_0043B290);
     }
 }
 
@@ -875,7 +875,7 @@ extern "C" void func_00245D50()
    is only sent when all its predicates return non-zero (0x245ED0). Interrupts are held off
    around the pool pop when they are on. */
 #ifdef NON_MATCHING
-extern "C" void func_00245DA0(int a, int (*fn)(s64), s64 c)
+extern "C" void ig_ps2_packet_add_predicate(int a, int (*fn)(s64), s64 c)
 {
     Ps2Chan* ch = D_0047A5A0[a];
     Ps2Item* it;
@@ -902,7 +902,7 @@ extern "C" void func_00245DA0(int a, int (*fn)(s64), s64 c)
     ch->_10 = it;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245DA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", ig_ps2_packet_add_predicate);
 #endif
 
 /* Returns all predicates of channel `i`'s next packet to the pool. */
@@ -918,7 +918,7 @@ extern "C" void func_00245E80(int i)
 
 /* Returns 1 when every predicate of channel `ch`'s next packet returns non-zero (it stops at the
    first that fails), else 0. */
-extern "C" int func_00245ED0(int ch)
+extern "C" int ig_ps2_packet_predicates_pass(int ch)
 {
     int ok = 1;
     Ps2Item* it;
@@ -940,7 +940,7 @@ extern "C" void func_00245F50()
 
 /* Queues job `fn(c)` on the current packet record of channel `a`, to run when that packet's
    transfer ends (GS memory uploads and read-backs use it). */
-extern "C" void func_00245F70(int a, int (*fn)(int), int c)
+extern "C" void ig_ps2_packet_add_job(int a, int (*fn)(int), int c)
 {
     Ps2Chan* ch = D_0047A5A0[a];
     Ps2Link* l;
@@ -989,7 +989,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00246090);
 extern "C" void func_002462E0(int ch)
 {
     Ps2Chan* c = D_0047A600[ch];
-    if (D_0047A760[ch] && c->_40b0 && func_00245ED0(ch) && !D_0046EA90) {
+    if (D_0047A760[ch] && c->_40b0 && ig_ps2_packet_predicates_pass(ch) && !D_0046EA90) {
         func_00246090(ch);
         if (ch == 1) {
             D_0047A560++;
@@ -998,7 +998,7 @@ extern "C" void func_002462E0(int ch)
 }
 
 /* "p2PreviousFinishFuncDonePredicate": returns D_0047D508, ignoring its argument. */
-extern "C" int func_00246380(s64 value)
+extern "C" int p2PreviousFinishFuncDonePredicate(s64 value)
 {
     return D_0047D508;
 }
@@ -1011,7 +1011,7 @@ extern "C" s64 func_00246390()
     Ps2Sched* s = D_0047A5A4;
     if (s->_40b1 != 1) {
         s->_40b1 = 1;
-        func_00245DA0(1, func_00246380, 0);
+        ig_ps2_packet_add_predicate(1, p2PreviousFinishFuncDonePredicate, 0);
     }
     return s->_00;
 }

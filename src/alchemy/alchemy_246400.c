@@ -22,7 +22,7 @@ struct Ps2Res2;
 extern Ps2Res2* D_0047C604;
 extern int D_0047C608;
 extern int D_0047C610;
-extern "C" void func_0023DC70(int n);
+extern "C" void ig_ps2_state_disable(int n);
 extern "C" void func_0024E660(void);
 
 struct Ps2Res { char _00[0x7C]; int _7C; int _80; };
@@ -772,7 +772,7 @@ extern Ps2GifTag D_003F8F70;
 extern int D_003F8E70;
 extern Ps2GifTag D_0047A9B0;
 extern "C" void func_00244560();
-extern "C" void func_00244ED0(int a);
+extern "C" void ig_ps2_packet_flush(int a);
 
 static inline void checkSpace()
 {
@@ -780,7 +780,7 @@ static inline void checkSpace()
         if (D_0047A4D0) {
             func_00244560();
         } else {
-            func_00244ED0(1);
+            ig_ps2_packet_flush(1);
         }
     }
 }
@@ -1463,7 +1463,7 @@ extern Ps2GifTag D_003F9180;
 extern Ps2Sched* D_0047A5A8;
 extern unsigned char D_0047C4F0[];
 extern "C" void func_00244560();
-extern "C" void func_00244ED0(int a);
+extern "C" void ig_ps2_packet_flush(int a);
 
 extern "C" void func_0024DB90(int count, int* regs, int flush)
 {
@@ -1496,7 +1496,7 @@ extern "C" void func_0024DB90(int count, int* regs, int flush)
                 if (D_0047A4D0) {
                     func_00244560();
                 } else {
-                    func_00244ED0(2);
+                    ig_ps2_packet_flush(2);
                 }
             }
         }
@@ -1600,7 +1600,7 @@ extern "C" void func_0024E480(void)
     D_0047C600[0] = 0;
     D_0047C604 = 0;
     D_003F94D8 |= 4;
-    func_0023DC70(12);
+    ig_ps2_state_disable(12);
     D_003F92E0 = 1;
     D_0046EA98 = 0;
     D_0047C608 = 0;

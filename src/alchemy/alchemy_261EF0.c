@@ -13,8 +13,8 @@ extern volatile int D_0047EC50;
 extern "C" int printf(const char* format, ...);
 extern "C" void abort(void);
 extern "C" void exit(int status);
-extern "C" void func_00260EF0(int ticks);
-extern "C" void func_00261FD0();
+extern "C" void ig_ps2_sleep_msec(int ticks);
+extern "C" void ig_ps2_watchdog_dump();
 
 struct Ps2ThreadParam { int status; void* entry; void* stack; int stackSize; void* gpReg; int initPriority; int currentPriority; unsigned int attr; unsigned int option; int waitType; int waitId; int wakeupCount; };
 extern Ps2ThreadParam D_003FCC50;
@@ -56,7 +56,7 @@ extern "C" int func_00261F20()
 /* Starts the watchdog thread (entry 0x2621D0, from the thread parameter block at D_003FCC50)
    and keeps its id in D_003FCC38. The calling thread runs at priority 2 while it creates it and
    gets its old priority back when that was a larger number. Called by setDisplayMode (0x242060). */
-extern "C" void func_00261F30(void)
+extern "C" void ig_ps2_watchdog_start(void)
 {
     Ps2ThreadParam param = D_003FCC50;
     int id = GetThreadId();
@@ -80,14 +80,14 @@ extern int D_0047CFE8;
 extern int D_0047CFEC;
 extern int D_0047CFF0;
 extern char* D_003FCC80[];
-extern "C" char* func_002417C0(int i);
-extern "C" int func_00241820(int i);
+extern "C" char* ig_ps2_microcode_get_name(int i);
+extern "C" int ig_ps2_microcode_is_loaded(int i);
 
 /* The watchdog's dump before it aborts: prints the three function tables (counts
    D_0047CFE8/EC/F0, microcode block numbers in D_0047CEB0), each block with its name (0x2417C0)
    and loaded flag (0x241820), then the names (D_003FCC80) of the bits 0-9 still set in
    D_0047EC48. */
-extern "C" void func_00261FD0()
+extern "C" void ig_ps2_watchdog_dump()
 {
     int handle = 0;
     int i;
@@ -98,16 +98,16 @@ extern "C" void func_00261FD0()
 
     printf(D_0043B800, D_0047CFE8);
     for (i = 0; i < D_0047CFE8; i++, handle++) {
-        name = func_002417C0(D_0047CEB0[handle]);
-        printf(D_0043B820, handle, D_0047CEB0[handle], name, func_00241820(D_0047CEB0[handle]));
+        name = ig_ps2_microcode_get_name(D_0047CEB0[handle]);
+        printf(D_0043B820, handle, D_0047CEB0[handle], name, ig_ps2_microcode_is_loaded(D_0047CEB0[handle]));
     }
     printf(D_0043B840, D_0047CFEC);
     for (j = 0; j < D_0047CFEC; j++, handle++) {
-        printf(D_0043B820, handle, D_0047CEB0[handle], func_002417C0(D_0047CEB0[handle]), func_00241820(D_0047CEB0[handle]));
+        printf(D_0043B820, handle, D_0047CEB0[handle], ig_ps2_microcode_get_name(D_0047CEB0[handle]), ig_ps2_microcode_is_loaded(D_0047CEB0[handle]));
     }
     printf(D_0043B860, D_0047CFF0);
     for (k = 0; k < D_0047CFF0; k++, handle++) {
-        printf(D_0043B820, handle, D_0047CEB0[handle], func_002417C0(D_0047CEB0[handle]), func_00241820(D_0047CEB0[handle]));
+        printf(D_0043B820, handle, D_0047CEB0[handle], ig_ps2_microcode_get_name(D_0047CEB0[handle]), ig_ps2_microcode_is_loaded(D_0047CEB0[handle]));
     }
     printf(D_0043B878);
     t = 0;
@@ -124,17 +124,17 @@ extern "C" void func_00261FD0()
    dump when a bit of D_0047EC48 is still set (an operation pending since the last round has not
    finished; the DMA handlers clear their bits), copies the pending mask D_0047EC40 into it, and
    aborts after 60 rounds without a packet flush (0x244ED0 zeroes the count D_0047EC50). */
-extern "C" void func_002621D0(void)
+extern "C" void ig_ps2_watchdog_thread(void)
 {
     printf(D_0043B890);
     for (;;) {
-        func_00260EF0(4);
+        ig_ps2_sleep_msec(4);
         if (D_003FCC40) {
             continue;
         }
         if (D_0047EC48) {
             printf(D_0043B8B0, D_0047EC48);
-            func_00261FD0();
+            ig_ps2_watchdog_dump();
             abort();
         }
         D_0047EC48 = D_0047EC40;
