@@ -18,7 +18,7 @@ extern "C" u16 D_00486652;
 extern "C" void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 /* g_point_alloc (view): points the player spreads over three rows of a menu (script_op_points_edit).
  * After a level-up (script_op_points_reset: 3 points) the rows add to the player's nibbles at 0x24
- * and 0x25 (script_op_points_apply); script_op_424660_40/_42 use the same state with 200 points,
+ * and 0x25 (script_op_points_apply); script_op_points_init/_42 use the same state with 200 points,
  * row bases 0x32 and 0xA0 and the count at 0x04 for the money. */
 typedef struct PointAlloc {
     /* 0x00 */ u16 row1Points;
@@ -59,8 +59,8 @@ extern u16 g_selected_actor;
 extern u8 D_004933B0[];
 extern PointAlloc g_point_alloc;
 extern u16 g_money_reward;
-extern u8 D_00504192;
-extern u8 D_00504193;
+extern u8 g_menu_pick_count;
+extern u8 g_menu_pick_max;
 extern UnkScreenEntry D_00486672[2];
 extern u8 D_00490680;
 extern FileQueue *g_file_queue;
@@ -90,32 +90,32 @@ s32 script_op_424660_20(void);
 s32 script_op_card_set_level(void);
 s32 script_op_actor_clear_effects(void);
 s32 script_op_424660_35(void);
-s32 script_op_424660_23(void);
+s32 script_op_jump_if_pick_count_below_max(void);
 s32 script_op_card_store_level(void);
 s32 script_op_424660_28(void);
-s32 script_op_424660_30(void);
-s32 script_op_424660_31(void);
-s32 script_op_424660_33(void);
-s32 script_op_424660_34(void);
-s32 script_op_424660_38(void);
-s32 script_op_424660_39(void);
-s32 script_op_424660_40(void);
-s32 script_op_424660_42(void);
+s32 script_op_group_cycle_selected(void);
+s32 script_op_jump_by_group_size(void);
+s32 script_op_nop_424660_33(void);
+s32 script_op_nop_424660_34(void);
+s32 script_op_nop_424660_38(void);
+s32 script_op_nop_424660_39(void);
+s32 script_op_points_init(void);
+s32 script_op_points_store_player(void);
 s32 script_op_menu_actor_jump_if_live(void);
 s32 script_op_424660_44(void);
 s32 script_op_jump_if_leader_live(void);
-s32 script_op_424660_47(void);
+s32 script_op_jump_if_actor_owned(void);
 s32 script_op_actor_info(void);
-s32 script_op_424B70_0(void);
-s32 script_op_424B70_2(void);
+s32 script_op_nop_424B70_0(void);
+s32 script_op_actor_set_info_bit5(void);
 s32 script_op_actor_heal(void);
-s32 script_op_424B70_9(void);
-s32 script_op_424B70_10(void);
-s32 script_op_424B70_11(void);
-s32 script_op_424B70_12(void);
-s32 script_op_424B70_13(void);
-s32 script_op_424B70_14(void);
-s32 script_op_424B70_15(void);
+s32 script_op_nop_424B70_9(void);
+s32 script_op_nop_424B70_10(void);
+s32 script_op_nop_424B70_11(void);
+s32 script_op_nop_424B70_12(void);
+s32 script_op_nop_424B70_13(void);
+s32 script_op_nop_424B70_14(void);
+s32 script_op_flag_clear_470(void);
 void file_queue_create(void);
 void file_queue_frame(void);
 FileQueue *file_queue_init(FileQueue *queue);
@@ -389,7 +389,7 @@ s32 script_op_exp_clear(void) {
 
 /* Script opcode: jumps by the s16 operand when the chosen menu entry is 0 with flag 0x15C set,
  * or 0x10 with flag 0x15D set. */
-extern "C" s32 script_op_424660_15(void) {
+extern "C" s32 script_op_jump_if_menu_leader_flagged(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 id = D_004933B0[g_actor_set.menu.index];
     if ((id == 0 && flag_test(0x15C)) || (id == 0x10 && flag_test(0x15D))) {
@@ -454,16 +454,16 @@ s32 script_op_424660_20(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_21);
 
 /* Script opcode: toggles the pick of the actor chosen in the menu (bit 1 at 0x134 of its record):
- * a picked actor is unpicked and D_00504192 counted down; otherwise it is picked and counted up
- * while D_00504192 is below the limit D_00504193 (script_op_424660_21 sets both), with jumps by the
+ * a picked actor is unpicked and g_menu_pick_count counted down; otherwise it is picked and counted up
+ * while g_menu_pick_count is below the limit g_menu_pick_max (script_op_424660_21 sets both), with jumps by the
  * operands when a group already has five or the limit is reached (asm; the group test is open). */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_22);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_menu_actor_toggle_pick);
 
-/* Script opcode: jumps by the s16 operand while fewer actors are picked (D_00504192) than the limit
- * D_00504193 allows (script_op_424660_22). */
-s32 script_op_424660_23(void) {
+/* Script opcode: jumps by the s16 operand while fewer actors are picked (g_menu_pick_count) than the limit
+ * g_menu_pick_max allows (script_op_menu_actor_toggle_pick). */
+s32 script_op_jump_if_pick_count_below_max(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if (D_00504192 < D_00504193) {
+    if (g_menu_pick_count < g_menu_pick_max) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
     }
     g_script_data.pos += 2;
@@ -594,19 +594,19 @@ s32 script_op_424660_28(void) {
     return 1;
 }
 
-/* A group of actors, one 0x10-byte entry of D_005041A0 (script_op_424660_29): a 64-bit mask of
+/* A group of actors, one 0x10-byte entry of g_actor_groups (script_op_group_find_selected): a 64-bit mask of
  * actors and two halfwords. Which code fills the groups is still open. */
-typedef struct UnkActorSet {
+typedef struct ActorGroup {
     /* 0x00 */ u64 mask;
     /* 0x08 */ u16 unk08;
     /* 0x0A */ u16 unk0A;
     /* 0x0C */ char pad0C[4];
-} UnkActorSet;
+} ActorGroup;
 
-/* D_005041A0: the actor groups and the group found from them (script_op_424660_29); D_005051AA,
+/* g_actor_groups: the actor groups and the group found from them (script_op_group_find_selected); D_005051AA,
  * D_005051AB and D_005051A3 are its actorCount, current and actors fields under their own symbols. */
-typedef struct UnkActorSets {
-    /* 0x0000 */ UnkActorSet sets[0x100];
+typedef struct ActorGroups {
+    /* 0x0000 */ ActorGroup sets[0x100];
     /* 0x1000 */ u8 count;
     /* 0x1001 */ u8 chosen;
     /* 0x1002 */ u8 hits;
@@ -615,49 +615,49 @@ typedef struct UnkActorSets {
     /* 0x100A */ u8 actorCount;
     /* 0x100B */ u8 current;
     /* 0x100C */ u16 unk100C;
-} UnkActorSets;
+} ActorGroups;
 
-extern "C" UnkActorSets D_005041A0;
+extern "C" ActorGroups g_actor_groups;
 
 #ifdef NON_MATCHING
-extern "C" s32 script_op_424660_29(void);
-/* Finds the first set of D_005041A0 holding the current actor (g_selected_actor): lists the set's
+extern "C" s32 script_op_group_find_selected(void);
+/* Finds the first set of g_actor_groups holding the current actor (g_selected_actor): lists the set's
  * actors (actorCount of them, the current one at index current) and counts in hits the sets
  * from there on that hold the current actor. */
-s32 script_op_424660_29(void) {
+s32 script_op_group_find_selected(void) {
     s32 i;
     s32 j;
     s32 n;
     u64 bit;
 
-    D_005041A0.actorCount = 0;
-    D_005041A0.hits = 0;
+    g_actor_groups.actorCount = 0;
+    g_actor_groups.hits = 0;
     bit = 1 << g_selected_actor;
-    for (i = 0; i < D_005041A0.count; i++) {
-        if (bit & D_005041A0.sets[i].mask) {
+    for (i = 0; i < g_actor_groups.count; i++) {
+        if (bit & g_actor_groups.sets[i].mask) {
             n = 0;
             for (j = 0; j < 32; j++) {
-                if ((1 << j) & D_005041A0.sets[i].mask) {
+                if ((1 << j) & g_actor_groups.sets[i].mask) {
                     if (g_selected_actor == j) {
-                        D_005041A0.current = n;
+                        g_actor_groups.current = n;
                     }
-                    D_005041A0.actors[n] = j;
+                    g_actor_groups.actors[n] = j;
                     n++;
                 }
             }
-            D_005041A0.unk100C = D_005041A0.sets[i].unk0A;
-            D_005041A0.chosen = i;
-            D_005041A0.hits++;
-            D_005041A0.unk1008 = D_005041A0.sets[i].unk08;
-            D_005041A0.actorCount = n;
+            g_actor_groups.unk100C = g_actor_groups.sets[i].unk0A;
+            g_actor_groups.chosen = i;
+            g_actor_groups.hits++;
+            g_actor_groups.unk1008 = g_actor_groups.sets[i].unk08;
+            g_actor_groups.actorCount = n;
             break;
         }
     }
-    for (; i < D_005041A0.count; i++) {
-        if (bit & D_005041A0.sets[i].mask) {
+    for (; i < g_actor_groups.count; i++) {
+        if (bit & g_actor_groups.sets[i].mask) {
             for (j = 0; j < 32; j++) {
-                if ((1 << j) & D_005041A0.sets[i].mask) {
-                    D_005041A0.hits++;
+                if ((1 << j) & g_actor_groups.sets[i].mask) {
+                    g_actor_groups.hits++;
                     break;
                 }
             }
@@ -666,14 +666,14 @@ s32 script_op_424660_29(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_29);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_group_find_selected);
 #endif
 
 #ifdef NON_MATCHING
-/* Script opcode: steps through the actors of the group script_op_424660_29 found: index D_005051AB
+/* Script opcode: steps through the actors of the group script_op_group_find_selected found: index D_005051AB
  * goes back (op[0] 0) or forward, wrapping at the group's actor count D_005051AA, and that actor
  * becomes g_selected_actor. */
-s32 script_op_424660_30(void) {
+s32 script_op_group_cycle_selected(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         if (D_005051AB > 0) {
             D_005051AB -= 1;
@@ -692,12 +692,12 @@ s32 script_op_424660_30(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_30);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_group_cycle_selected);
 #endif
 
 /* Script opcode: picks one of three s16 jumps by the found group's actor count D_005051AA (2: the
  * first, 3: the second, 5: the third); any other count skips all three. */
-s32 script_op_424660_31(void) {
+s32 script_op_jump_by_group_size(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     switch (D_005051AA) {
     case 2:
@@ -743,15 +743,15 @@ s32 script_op_424660_32(void) {
     actor->info->effectFlags = 0;
     actor->info->effectAmount = 0;
     actor->info->effectCounter = 0;
-    for (i = 0; i < D_005041A0.actorCount; i++) {
+    for (i = 0; i < g_actor_groups.actorCount; i++) {
         if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
             UnkBattleState *state = g_battle_state_copies[side];
-            s32 k = g_battle_state.cards[D_005041A0.actors[i]].unk4;
+            s32 k = g_battle_state.cards[g_actor_groups.actors[i]].unk4;
             if (state->items[k].present && state->parts[state->items[k].sub + state->items[k].id * 5].flag13) {
                 found = true;
             }
         }
-        battle_card_remove(D_005041A0.actors[i]);
+        battle_card_remove(g_actor_groups.actors[i]);
     }
     battle_card_add(g_current_actor, id, 1, 0);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2 && found) {
@@ -771,11 +771,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_32);
 #endif
 
 /* Script opcodes 33, 34, 38 and 39 do nothing and go on (they read no operand). */
-s32 script_op_424660_33(void) {
+s32 script_op_nop_424660_33(void) {
     return 1;
 }
 
-s32 script_op_424660_34(void) {
+s32 script_op_nop_424660_34(void) {
     return 1;
 }
 
@@ -800,17 +800,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_36);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_37);
 
-s32 script_op_424660_38(void) {
+s32 script_op_nop_424660_38(void) {
     return 1;
 }
 
-s32 script_op_424660_39(void) {
+s32 script_op_nop_424660_39(void) {
     return 1;
 }
 
 /* Script opcode: sets up g_point_alloc for a starting setup (200 points to spend, row bases 0x32 and
  * 0xA0, counts 0), the first player's money to 400 and both D_00486672 entries to 0xCF0, 10, 3. */
-s32 script_op_424660_40(void) {
+s32 script_op_points_init(void) {
     g_point_alloc.row1Base = 0xA0;
     g_point_alloc.row0Base = 0x32;
     g_point_alloc.unk04 = 0;
@@ -834,7 +834,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_41);
 
 /* Script opcode: stores g_point_alloc's two sums in the first player's 0x1E and 0x20 and sets its
  * money to 400 plus the count at 0x04, at most 999. */
-s32 script_op_424660_42(void) {
+s32 script_op_points_store_player(void) {
     s32 v;
     g_battle_state.players[0].unk1E = g_point_alloc.row0Base + g_point_alloc.row0Points;
     g_battle_state.players[0].unk20 = g_point_alloc.row1Base + g_point_alloc.row1Points;
@@ -900,7 +900,7 @@ s32 script_op_jump_if_leader_live(void) {
 
 /* Script opcode: jumps by the s16 operand after the actor byte when that actor has an owner,
  * unless flag number 0x445 is 2. */
-s32 script_op_424660_47(void) {
+s32 script_op_jump_if_actor_owned(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
@@ -923,7 +923,7 @@ s32 script_op_actor_info(void) {
 }
 
 /* Script opcode: skips its 2-byte operand. */
-s32 script_op_424B70_0(void) {
+s32 script_op_nop_424B70_0(void) {
     g_script_data.pos += 2;
     return 1;
 }
@@ -948,7 +948,7 @@ s32 script_op_card_set_level(void) {
 }
 
 /* Script opcode: sets info bit 5 of the operand actor to op[1]. */
-s32 script_op_424B70_2(void) {
+s32 script_op_actor_set_info_bit5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[0], 0);
     u8 flag = op[1];
@@ -962,7 +962,7 @@ s32 script_op_424B70_2(void) {
 /* Script opcode: on every live actor op[1] selects (0xFF: all 32; 0x40..0x7F: the matches of
  * actor_find_by_owner; else the one actor_resolve_code finds), clears (op[0] 0), raises (1, up to 0xFF) or
  * lowers (2, down to 0) its info byte 7. */
-extern "C" s32 script_op_424B70_3(void) {
+extern "C" s32 script_op_actor_counter_change(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i;
 
@@ -977,10 +977,10 @@ extern "C" s32 script_op_424B70_3(void) {
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             switch (op[0]) {
             case 0:
-                actor->info->unk07 = 0;
+                actor->info->scriptCounter = 0;
                 break;
             case 1: {
-                u8 *count = &actor->info->unk07;
+                u8 *count = &actor->info->scriptCounter;
                 s32 n = *count;
 
                 if (n < 0xFF) {
@@ -989,7 +989,7 @@ extern "C" s32 script_op_424B70_3(void) {
                 break;
             }
             case 2: {
-                u8 *count = &actor->info->unk07;
+                u8 *count = &actor->info->scriptCounter;
                 s32 n = *count;
 
                 if (n > 0) {
@@ -1022,7 +1022,7 @@ extern "C" s32 script_op_424B70_3(void) {
 /* Script opcode: selects the live actor with the highest info byte 7 (none: 0xFF). When one was
  * found the operand is taken as an absolute script position (pos = operand + 2, as the game's
  * asm stores it), where the other jumps add it to pos. */
-extern "C" s32 script_op_424B70_4(void) {
+extern "C" s32 script_op_select_highest_counter(void) {
     s32 i;
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 best = 0;
@@ -1030,8 +1030,8 @@ extern "C" s32 script_op_424B70_4(void) {
     D_00503230.selected = 0xFF;
     for (i = 0; i < 32; i++) {
         if (g_board_actors[i].flags & 1) {
-            if (best < g_board_actors[i].info->unk07) {
-                best = g_board_actors[i].info->unk07;
+            if (best < g_board_actors[i].info->scriptCounter) {
+                best = g_board_actors[i].info->scriptCounter;
                 D_00503230.selected = i;
             }
         }
@@ -1045,14 +1045,14 @@ extern "C" s32 script_op_424B70_4(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424B70_4);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_select_highest_counter);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424B70_5);
 
 /* Script opcode: sets (op[1] != 0) or clears info bit 7 of an actor: the selected one (op[0]
  * 0xFD), the current one (0xFE) or actor op[0]. */
-extern "C" s32 script_op_424B70_6(void) {
+extern "C" s32 script_op_actor_set_info_bit7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 which = op[0];
     UnkActor *actor;
@@ -1076,7 +1076,7 @@ extern "C" s32 script_op_424B70_6(void) {
 /* Script opcode: picks the actor in slots 1-15 (flag bit 0 set, info bit 4 clear) with the
  * lowest byte at D_005097C0.ranks[slot], then skips the 2-byte operand when its info word 8
  * is above 0, else jumps by it. */
-extern "C" s32 script_op_424B70_7(void) {
+extern "C" s32 script_op_jump_if_top_ranked_down(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 found;
     UnkActor *actor;
@@ -1112,32 +1112,32 @@ s32 script_op_actor_heal(void) {
 }
 
 /* Script opcodes 9-14 do nothing and go on. */
-s32 script_op_424B70_9(void) {
+s32 script_op_nop_424B70_9(void) {
     return 1;
 }
 
-s32 script_op_424B70_10(void) {
+s32 script_op_nop_424B70_10(void) {
     return 1;
 }
 
-s32 script_op_424B70_11(void) {
+s32 script_op_nop_424B70_11(void) {
     return 1;
 }
 
-s32 script_op_424B70_12(void) {
+s32 script_op_nop_424B70_12(void) {
     return 1;
 }
 
-s32 script_op_424B70_13(void) {
+s32 script_op_nop_424B70_13(void) {
     return 1;
 }
 
-s32 script_op_424B70_14(void) {
+s32 script_op_nop_424B70_14(void) {
     return 1;
 }
 
 /* Script opcode: clears flag 0x470. */
-s32 script_op_424B70_15(void) {
+s32 script_op_flag_clear_470(void) {
     flag_clear(0x470);
     return 1;
 }

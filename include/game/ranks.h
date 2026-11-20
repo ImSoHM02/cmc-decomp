@@ -6,7 +6,7 @@
 /* D_005097C0: the AI order list (8-byte orders from 0, appended by script_op_ai_add_order; the order's
  * other bytes are the symbols D_005097C1-D_005097C3), three bytes per actor at 0x8C, 0xAC and
  * 0xCC (reset by game_2E2C60) and a byte per actor at 0x10E, the lowest wins.
- * actor_resolve_special (code 0xDF) and script_op_424B70_7 search the actors for it. */
+ * actor_resolve_special (code 0xDF) and script_op_jump_if_top_ranked_down search the actors for it. */
 typedef struct UnkRanks {
     /* 0x000 */ u8 orders[16][8];
     /* 0x080 */ char pad080[0xC];

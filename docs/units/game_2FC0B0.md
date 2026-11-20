@@ -33,7 +33,7 @@ The functions that other units call, most callers first (the first 15 of 28). Fu
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
 - `jtbl_004162D0`: 16 functions, [`script_op_screen_light_set_rect`](#script_op_screen_light_set_rect) to [`script_op_4162D0_23`](#script_op_4162d0_23)
-- `D_00416350`: 7 functions, [`func_002FFC60`](#func_002ffc60) to [`func_00300F30`](#func_00300f30)
+- `g_snd_cmd_handlers`: 7 functions, [`func_002FFC60`](#func_002ffc60) to [`func_00300F30`](#func_00300f30)
 
 ## Types
 
@@ -58,6 +58,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 
 | Global | Address | Comment |
 |---|---|---|
+| `g_snd_cmd_handlers` | `0x416350` | (no comment yet) |
 | `g_effect_list` | `0x486520` | (no comment yet) |
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_snd` | `0x49BB80` | (no comment yet) |
@@ -74,7 +75,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_snd_rpc_buffer` | `0x49D6C0` | (no comment yet) |
 | `g_snd_rpc_client` | `0x49D700` | (no comment yet) |
 
-Not named yet (12): `D_00416350`, `D_00441470`, `D_00493398`, `D_0049BF50`, `D_0049C034`, `D_0049D6B8`, `D_004FD740`, `D_004FD780`, `D_004FD850`, `D_004FD8D0`, `D_004FD950`, `D_004FDA10`.
+Not named yet (11): `D_00441470`, `D_00493398`, `D_0049BF50`, `D_0049C034`, `D_0049D6B8`, `D_004FD740`, `D_004FD780`, `D_004FD850`, `D_004FD8D0`, `D_004FD950`, `D_004FDA10`.
 
 ## Functions
 
@@ -310,9 +311,9 @@ Called from 1 function in other units (game_2B2C00). Calls in other units [`iop_
 
 `0x2FE4D0`, 192 bytes, guarded (98.7%).
 
-The sound system's per-frame update: func_003041B0, the volume ramps (snd_volume_ramps_update), the load work (func_002FD1B0, func_002FD830), one queued command (snd_queue_dispatch), and counts D_0049D6A8's float timer down by the frame step. Returns 1.
+The sound system's per-frame update: snd_positional_update, the volume ramps (snd_volume_ramps_update), the load work (func_002FD1B0, func_002FD830), one queued command (snd_queue_dispatch), and counts D_0049D6A8's float timer down by the frame step. Returns 1.
 
-Called from 1 function in other units (game_2B2C00). Calls [`snd_volume_ramps_update`](#snd_volume_ramps_update), [`func_002FD1B0`](#func_002fd1b0), [`func_002FD830`](#func_002fd830), [`snd_queue_dispatch`](#snd_queue_dispatch); in other units [`func_003041B0`](game_300F70.md#func_003041b0).
+Called from 1 function in other units (game_2B2C00). Calls [`snd_volume_ramps_update`](#snd_volume_ramps_update), [`func_002FD1B0`](#func_002fd1b0), [`func_002FD830`](#func_002fd830), [`snd_queue_dispatch`](#snd_queue_dispatch); in other units [`snd_positional_update`](game_300F70.md#snd_positional_update).
 
 ### `snd_queue_command`
 
@@ -330,7 +331,7 @@ Called from 9 functions in other units (game_2E7D50, game_2F5850, game_30A050, g
 
 `0x2FE630`, 128 bytes, C.
 
-Runs the command at the read pointer of the sound command queue: copies it to g_snd_queue_current and calls entry (top byte) of the 26-entry table D_00416350. Returns the handler's result, or 0 when the queue is empty or the kind is out of range.
+Runs the command at the read pointer of the sound command queue: copies it to g_snd_queue_current and calls entry (top byte) of the 26-entry table g_snd_cmd_handlers. Returns the handler's result, or 0 when the queue is empty or the kind is out of range.
 
 Called by [`snd_update`](#snd_update).
 
@@ -522,9 +523,9 @@ Called from 2 functions in other units (game_300F70, game_39B9F0).
 
 `0x2FFC60`, 1712 bytes, asm.
 
-A sound command handler of D_00416350 (switch on the command, jtbl_00441650) for the driver song g_snd_driver_song: it stops the old one (0x01070000), loads data into IOP heap blocks through file reads and queued loads (snd_load_queue_add) and sends 0x01090000. Not yet read in detail.
+A sound command handler of g_snd_cmd_handlers (switch on the command, jtbl_00441650) for the driver song g_snd_driver_song: it stops the old one (0x01070000), loads data into IOP heap blocks through file reads and queued loads (snd_load_queue_add) and sends 0x01090000. Not yet read in detail.
 
-Listed in `D_00416350`. Calls [`snd_load_queue_add`](#snd_load_queue_add), [`snd_channel_free`](#snd_channel_free); in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done).
+Listed in `g_snd_cmd_handlers`. Calls [`snd_load_queue_add`](#snd_load_queue_add), [`snd_channel_free`](#snd_channel_free); in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done).
 
 ### `snd_driver_song_play`
 
@@ -532,15 +533,15 @@ Listed in `D_00416350`. Calls [`snd_load_queue_add`](#snd_load_queue_add), [`snd
 
 Command handler: plays driver song (low byte of the command) from its IOP block D_0049BF50[song] with RPC 0x01050000, sets the driver song's status to 0x81 and drops the command from the queue. Returns 1.
 
-Listed in `D_00416350`.
+Listed in `g_snd_cmd_handlers`.
 
 ### `func_00300430`
 
 `0x300430`, 1840 bytes, asm.
 
-A sound command handler of D_00416350 (switch, jtbl_00441670) for the voice songs g_snd_voice_songs: file reads into IOP heap blocks and the commands 0x040B0000 and 0x040F0000. Not yet read in detail.
+A sound command handler of g_snd_cmd_handlers (switch, jtbl_00441670) for the voice songs g_snd_voice_songs: file reads into IOP heap blocks and the commands 0x040B0000 and 0x040F0000. Not yet read in detail.
 
-Listed in `D_00416350`. Calls [`snd_voice_song_fill`](#snd_voice_song_fill); in other units [`func_002B1770`](game_2AFC10.md#func_002b1770), [`file_load_done`](game_2AFC10.md#file_load_done), [`func_002B2300`](game_2AFC10.md#func_002b2300).
+Listed in `g_snd_cmd_handlers`. Calls [`snd_voice_song_fill`](#snd_voice_song_fill); in other units [`func_002B1770`](game_2AFC10.md#func_002b1770), [`file_load_done`](game_2AFC10.md#file_load_done), [`func_002B2300`](game_2AFC10.md#func_002b2300).
 
 ### `func_00300B60`
 
@@ -548,7 +549,7 @@ Listed in `D_00416350`. Calls [`snd_voice_song_fill`](#snd_voice_song_fill); in 
 
 Sound command: sets channel g_snd_voice_song to level 0x46 (status 0x81), both voices' 0x200 parameter to 0xEB3, applies the level as snd_voice_song_apply_volume does, and drops the command at the queue head.
 
-Listed in `D_00416350`.
+Listed in `g_snd_cmd_handlers`.
 
 ### `func_00300EB0`
 
@@ -556,7 +557,7 @@ Listed in `D_00416350`.
 
 Picks by the song group of D_0049D6A8: snd_cmd_voice_set_volume for a voice song (group below 0x80), snd_cmd_song_volume (the driver song volume) otherwise.
 
-Listed in `D_00416350`. Calls in other units [`snd_cmd_song_volume`](game_300F70.md#snd_cmd_song_volume), [`snd_cmd_voice_set_volume`](game_300F70.md#snd_cmd_voice_set_volume).
+Listed in `g_snd_cmd_handlers`. Calls in other units [`snd_cmd_song_volume`](game_300F70.md#snd_cmd_song_volume), [`snd_cmd_voice_set_volume`](game_300F70.md#snd_cmd_voice_set_volume).
 
 ### `func_00300EF0`
 
@@ -564,7 +565,7 @@ Listed in `D_00416350`. Calls in other units [`snd_cmd_song_volume`](game_300F70
 
 As func_00300EB0 for another command: func_00302FC0 for voice songs, snd_cmd_song for the driver song.
 
-Listed in `D_00416350`. Calls in other units [`snd_cmd_song`](game_300F70.md#snd_cmd_song), [`func_00302FC0`](game_300F70.md#func_00302fc0).
+Listed in `g_snd_cmd_handlers`. Calls in other units [`snd_cmd_song`](game_300F70.md#snd_cmd_song), [`func_00302FC0`](game_300F70.md#func_00302fc0).
 
 ### `func_00300F30`
 
@@ -572,7 +573,7 @@ Listed in `D_00416350`. Calls in other units [`snd_cmd_song`](game_300F70.md#snd
 
 As func_00300EB0 for another command: func_00303620 for voice songs, func_00302900 for the driver song.
 
-Listed in `D_00416350`. Calls in other units [`func_00302900`](game_300F70.md#func_00302900), [`func_00303620`](game_300F70.md#func_00303620).
+Listed in `g_snd_cmd_handlers`. Calls in other units [`func_00302900`](game_300F70.md#func_00302900), [`func_00303620`](game_300F70.md#func_00303620).
 
 ## In the handbook
 

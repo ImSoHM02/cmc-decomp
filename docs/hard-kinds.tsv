@@ -177,7 +177,7 @@ game/game_378090	script_op_roll_chances	colour		187
 game/game_378090	script_op_shuffle_init	struct		188
 game/game_3B1960	script_op_exp_level_up	compiler	1	189
 game/game_3B1960	script_op_money_add_reward	colour		190
-game/game_3B1960	script_op_424660_30	compiler	1	191
+game/game_3B1960	script_op_group_cycle_selected	compiler	1	191
 game/game_2AB7A0	entry_find_free_id	struct		192
 game/game_2B2C00	camera_nodes_find	struct		193
 game/game_2B2C00	next_power_of_two	struct		194
@@ -679,7 +679,7 @@ game/game_3B1960	script_op_money_reward_compute	struct		690
 game/game_39B9F0	script_op_items_clear_bit1	compiler	16	691
 game/game_2B2C00	camera_node_move_point_x,camera_node_move_point_y	compiler	19	692
 game/game_2C3500	script_op_entry_stop	compiler	19	693
-game/game_300F70	func_00303C40	type		694
+game/game_300F70	snd_emitter_remove	type		694
 game/game_2A7270	debugfont_set_glyph_uvs	slot		695
 alchemy/alchemy_1DDC30	func_001FCA40	sched		696
 alchemy/alchemy_1911B0	vfunc10C__19igPsx2VisualContextFv	struct		697
@@ -692,7 +692,7 @@ game/game_2C3500	script_op_entry_track_wait	slot		703
 game/game_3239B0	effect_list_show	compiler	19	704
 game/game_37E970	script_op_side_pick_part	colour		705
 game/game_38C400	actors_clear_marks	slot		706
-game/game_3B1960	script_op_424B70_4	compiler	19	707
+game/game_3B1960	script_op_select_highest_counter	compiler	19	707
 game/game_3B1960	script_op_424660_13	colour		708
 game/game_2E7D50	script_op_weighted_random_jump	colour		709
 game/game_3B8680	anim2d_key_msg_voice	colour		710
@@ -809,7 +809,7 @@ game/game_300F70	func_00303F90	stack		821
 game/game_312140	math_direction_to_angles	colour		822
 game/game_2B7750	heap_move_down	compiler	33	823
 game/game_2A7270	app_on_mouse_move	colour		824
-game/game_3B1960	script_op_424660_29	slot		825
+game/game_3B1960	script_op_group_find_selected	slot		825
 game/game_3D6B00	snd_stream_update	compiler	19	826
 game/game_3B8680	anim2d_key_msg_music	compiler	15	827
 game/game_30A050	msg_glyph_place	slot		828

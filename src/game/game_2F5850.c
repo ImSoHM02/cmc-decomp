@@ -70,9 +70,9 @@ void func_002FF8B0(void);
 void func_002FF910(void);
 s32 snd_voice_is_playing(void);
 void snd_voice_stop(void);
-void func_00303B00(u32 sound, f32 *pos, u8 a, u8 b, f32 near, f32 far);
-void func_00303C40(u32 sound);
-void func_00303D40(u32 sound, f32 *pos, s32 a, f32 volume);
+void snd_emitter_add(u32 sound, f32 *pos, u8 a, u8 b, f32 near, f32 far);
+void snd_emitter_remove(u32 sound);
+void snd_positional_add(u32 sound, f32 *pos, s32 a, f32 volume);
 s32 script_op_vars_reset(void); s32 script_op_vars_next(void); s32 script_op_vars_prev(void); s32 script_op_var_set(void);
 s32 script_op_var_arith(void); s32 script_op_var_add_range(void); s32 script_op_var_compare(void); s32 script_op_jump_on_var(void);
 s32 script_op_var_random(void); s32 script_op_var_count_bits(void); s32 script_op_jump_on_var_mask(void); s32 script_op_var_scroll_to(void);
@@ -990,7 +990,7 @@ s32 script_op_sound_play_at(void) {
     pos[2] = z;
     pos[3] = 1.0f;
     g_script_data.pos = 12;
-    func_00303D40((sound << 8) | g_script_data.code[4], pos, 0, volume / 128.0f);
+    snd_positional_add((sound << 8) | g_script_data.code[4], pos, 0, volume / 128.0f);
     return 1;
 }
 #else
@@ -1012,7 +1012,7 @@ s32 script_op_416070_19(void) {
     pos[2] = z;
     g_script_data.pos = 17;
     pos[3] = 1.0f;
-    func_00303B00((sound << 8) | g_script_data.code[4], pos, g_script_data.code[11], g_script_data.code[12], (s32)near,
+    snd_emitter_add((sound << 8) | g_script_data.code[4], pos, g_script_data.code[11], g_script_data.code[12], (s32)near,
                   (s32)far);
     return 1;
 }
@@ -1026,7 +1026,7 @@ s32 script_op_416070_20(void) {
     sound = (sound << 8) | g_script_data.code[4];
 
     g_script_data.pos = 5;
-    func_00303C40(sound);
+    snd_emitter_remove(sound);
     return 1;
 }
 

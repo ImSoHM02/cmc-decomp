@@ -116,7 +116,7 @@ extern s32 *g_snd_queue_write;
 extern s32 *g_snd_queue_read;
 extern s32 g_snd_queue[];
 extern s32 g_snd_queue_current[];
-extern s32 (*D_00416350[])(void);
+extern s32 (*g_snd_cmd_handlers[])(void);
 
 void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
 void light_set_color(s32 index, UnkRgba *color, s32 frames, s32 packed);
@@ -130,7 +130,7 @@ void func_002AA750(void *scene, s32 which);
 void xform_scale_to(void *pose, igVec4f *scale, s32 time, s32 mode);
 void xform_turn_to_angles(void *pose, igVec4f *angles, s32 time, s32 mode);
 void effect_list_remove_slot(void *list, s32 index);
-void func_003041B0(void);
+void snd_positional_update(void);
 void snd_voice_song_apply_volume(SndSong *volume);
 void snd_cmd_voice_set_volume(void);
 void snd_cmd_song_volume(void);
@@ -732,14 +732,14 @@ s32 snd_song_is_playing(s32 group, s32 song) {
  * songs and the channels. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_init);
 
-/* The sound system's per-frame update: func_003041B0, the volume ramps (snd_volume_ramps_update), the load
+/* The sound system's per-frame update: snd_positional_update, the volume ramps (snd_volume_ramps_update), the load
  * work (func_002FD1B0, func_002FD830), one queued command (snd_queue_dispatch), and counts D_0049D6A8's
  * float timer down by the frame step. Returns 1. */
 #ifdef NON_MATCHING
 s32 snd_update(void) {
     f32 step;
     f32 left;
-    func_003041B0();
+    snd_positional_update();
     snd_volume_ramps_update();
     func_002FD1B0();
     func_002FD830();
@@ -783,7 +783,7 @@ s32 snd_queue_free(void) {
 }
 
 /* Runs the command at the read pointer of the sound command queue: copies it to g_snd_queue_current and
- * calls entry (top byte) of the 26-entry table D_00416350. Returns the handler's result, or 0 when
+ * calls entry (top byte) of the 26-entry table g_snd_cmd_handlers. Returns the handler's result, or 0 when
  * the queue is empty or the kind is out of range. */
 s32 snd_queue_dispatch(void) {
     if (g_snd_queue_count != 0) {
@@ -791,7 +791,7 @@ s32 snd_queue_dispatch(void) {
         g_snd_queue_current[0] = *g_snd_queue_read;
         kind = (u32)g_snd_queue_current[0] >> 24;
         if (kind < 0x1A) {
-            return D_00416350[kind]();
+            return g_snd_cmd_handlers[kind]();
         }
     }
     return 0;
@@ -1158,7 +1158,7 @@ s32 snd_voice_count_queued(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_count_queued);
 #endif
 
-/* A sound command handler of D_00416350 (switch on the command, jtbl_00441650) for the driver song
+/* A sound command handler of g_snd_cmd_handlers (switch on the command, jtbl_00441650) for the driver song
  * g_snd_driver_song: it stops the old one (0x01070000), loads data into IOP heap blocks through file
  * reads and queued loads (snd_load_queue_add) and sends 0x01090000. Not yet read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFC60);
@@ -1185,7 +1185,7 @@ s32 snd_driver_song_play(void) {
     return 1;
 }
 
-/* A sound command handler of D_00416350 (switch, jtbl_00441670) for the voice songs g_snd_voice_songs:
+/* A sound command handler of g_snd_cmd_handlers (switch, jtbl_00441670) for the voice songs g_snd_voice_songs:
  * file reads into IOP heap blocks and the commands 0x040B0000 and 0x040F0000. Not yet read in
  * detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300430);
