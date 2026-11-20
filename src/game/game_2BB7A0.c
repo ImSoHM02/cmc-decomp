@@ -305,7 +305,8 @@ s32 script_op_anim2d_set_parent(void) {
     return 1;
 }
 
-/* Clears the parent of animation op[0]. */
+/* Detaches 2D animation item op[0] from its parent: clears the link that
+ * script_op_anim2d_set_parent sets. */
 s32 script_op_anim2d_clear_parent(void) {
     g_anim2d->items[g_script_data.code[g_script_data.pos]]->link = NULL;
     g_script_data.pos += 1;

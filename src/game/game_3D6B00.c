@@ -854,13 +854,15 @@ s32 gfx_build_block_upload(void *buffer, u32 src, s32 stride, s32 x, s32 y, s32 
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", gfx_build_block_upload);
 #endif
 
-/* Writes a DMA tag. */
+/* Packs a DMA chain tag into q: qwc in bits 0-15, pce at 26, id at 28, irq at 31, the
+ * 16-byte-aligned address at 32 and spr at 63. */
 void gfx_write_dma_tag(Qword *q, u32 spr, u32 addr, u32 irq, u32 id, u32 pce, u32 qwc) {
     q->dmaTag = ((u64)spr << 63) | ((u64)(addr & ~0xF) << 32) | ((u64)irq << 31) | ((u64)id << 28) |
                 ((u64)pce << 26) | (u64)qwc;
 }
 
-/* Writes a GIF tag. */
+/* Packs a GIF tag into q: nloop and eop (bit 15) in the first word, pre (bit 46), prim (47),
+ * flg (58) and nreg (60) in the second, and the register list in the upper 64 bits. */
 void gfx_write_gif_tag(Qword *q, u64 regs, u32 nreg, u32 flg, u32 prim, u32 pre, u32 eop,
                    u32 nloop) {
     q->gifTag.lo0 = (eop << 15) | nloop;

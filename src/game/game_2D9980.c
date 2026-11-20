@@ -1620,7 +1620,8 @@ s32 script_op_call(void) {
     return 1;
 }
 
-/* Return. */
+/* Returns from a script call: pops the code pointer saved on the call stack and resumes it at
+ * position 0. With an empty stack it starts script 2 of the file instead. */
 s32 script_op_call_return(void) {
     if (g_script_data.depth == 0) {
         script_start(2);

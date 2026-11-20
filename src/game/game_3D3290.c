@@ -112,7 +112,7 @@ void card_buffer_alloc(void) {
     }
 }
 
-/* Frees the card buffer. */
+/* Frees the 0x7940-byte buffer at g_card_buffer (card_buffer_alloc's) and clears the pointer. */
 void card_buffer_free(void) {
     if (g_card_buffer != NULL) {
         if (g_card_buffer != NULL) {
