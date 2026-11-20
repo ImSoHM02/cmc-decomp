@@ -185,7 +185,7 @@ typedef struct CellPos {
     inline void set(u16 newX, u16 newZ);
 } CellPos;
 
-/* The board markers and cursor at g_board_markers (0x80 bytes: board_marker_reset's memset): the
+/* The board markers and cursor at g_board_marker (0x80 bytes: board_marker_reset's memset): the
  * marker stage entries, the cursor cell, its world position (board_marker_set_mode,
  * func_00328AE0) and that position through the camera matrix (board_markers_update), the actor
  * ids board_cursor_hit_test finds and the stage entry slots of script_op_marker_clip_show.
@@ -218,7 +218,7 @@ typedef struct BoardMarker {
 } BoardMarker;
 
 extern "C" {
-extern BoardMarker g_board_markers;
+extern BoardMarker g_board_marker;
 extern Board *g_board;
 extern u16 g_tile_set_first[];
 extern TileDef g_tile_defs[];

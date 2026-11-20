@@ -91,7 +91,7 @@ extern u16 D_004934E2;
 extern u16 D_0048FF26;
 }
 
-/* Script opcode: attaches stage entry op[0] (0xFF: the first of g_board_markers) to actor op[1] and
+/* Script opcode: attaches stage entry op[0] (0xFF: the first of g_board_marker) to actor op[1] and
  * moves it to 2 below the actor's height. */
 s32 script_op_entry_to_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -101,9 +101,9 @@ s32 script_op_entry_to_actor(void) {
     StageEntry *entry;
 
     if (slot == 0xFF) {
-        entry = g_board_markers.entries[0];
+        entry = g_board_marker.entries[0];
     } else {
-        entry = g_stage->entries[g_board_markers.slots[slot]];
+        entry = g_stage->entries[g_board_marker.slots[slot]];
     }
     xform_move_to(entry, actor, 0, 0);
     xform_move_y_to(entry, 0, 0, actor->cur.pos.y - 2.0f);
@@ -120,7 +120,7 @@ typedef struct EntryScale {
 } EntryScale;
 extern "C" void xform_scale_from_to(void *obj, EntryScale *from, EntryScale *to, s32 time, s32 mode);
 
-/* Script opcode: scales stage entry op[0] (0xFF: the first of g_board_markers) from op[1..2] / 100 to
+/* Script opcode: scales stage entry op[0] (0xFF: the first of g_board_marker) from op[1..2] / 100 to
  * op[3..4] / 100 in x and z over op[5..6] frames, mode op[7..10] (xform_scale_from_to). */
 extern "C" s32 script_op_entry_scale_xz(void) {
     EntryScale from;
@@ -130,9 +130,9 @@ extern "C" s32 script_op_entry_scale_xz(void) {
     StageEntry *entry;
 
     if (slot == 0xFF) {
-        entry = g_board_markers.entries[0];
+        entry = g_board_marker.entries[0];
     } else {
-        entry = g_stage->entries[g_board_markers.slots[slot]];
+        entry = g_stage->entries[g_board_marker.slots[slot]];
     }
     from.x = (s16)(op[2] << 8 | op[1]) / 100.0f;
     from.y = 1.0f;
@@ -147,7 +147,7 @@ extern "C" s32 script_op_entry_scale_xz(void) {
 }
 
 /* Script opcode: two func_0033A190 calls (the alpha setter board_set_alpha uses) on stage entry
- * op[0] (0xFF: the first of g_board_markers), the first with op[1], the second with op[2] and the
+ * op[0] (0xFF: the first of g_board_marker), the first with op[1], the second with op[2] and the
  * 16-bit op[3..4] and op[5..6] (likely a fade's time and mode); 7 operand bytes. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_slot_entry_alpha);
 
@@ -344,7 +344,7 @@ extern "C" void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 extern "C" void board_marker_move_entries(s32 index, void *pos, s32 arg2, s32 arg3);
 extern "C" s32 func_003270B0(void);
 
-/* Script opcode: moves the marker g_board_markers to the cell of the player in bit 1 of the battle
+/* Script opcode: moves the marker g_board_marker to the cell of the player in bit 1 of the battle
  * flags (operand 0) or of the other player. */
 extern "C" s32 script_op_marker_to_player_cell(void) {
     u8 side;
@@ -362,8 +362,8 @@ extern "C" s32 script_op_marker_to_player_cell(void) {
             side = 0;
         }
     }
-    board_marker_move_to_cell(&g_board_markers, g_battle_state.vars.unk18B[side], g_battle_state.vars.unk18D[side]);
-    board_marker_move_entries(-1, &g_board_markers.pos, 0, 0);
+    board_marker_move_to_cell(&g_board_marker, g_battle_state.vars.unk18B[side], g_battle_state.vars.unk18D[side]);
+    board_marker_move_entries(-1, &g_board_marker.pos, 0, 0);
     func_003270B0();
     g_script_data.pos++;
     return 1;
@@ -430,7 +430,7 @@ extern "C" s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 /* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand, which
  * through scene_node_set_depth_off (flag 0) removes the igDepthStateAttrs of its attribute sets. */
 extern "C" s32 script_op_slot_entry_depth_reset(void) {
-    func_002AE8B0(g_stage->entries[g_board_markers.slots[g_script_data.code[g_script_data.pos]]], 0);
+    func_002AE8B0(g_stage->entries[g_board_marker.slots[g_script_data.code[g_script_data.pos]]], 0);
     g_script_data.pos++;
     return 1;
 }

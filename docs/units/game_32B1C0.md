@@ -46,7 +46,7 @@ Game headers it includes:
 - [`game/orient.h`](../../include/game/orient.h): no types.
 - [`game/ranks.h`](../../include/game/ranks.h): `UnkRanks`.
 - [`game/scriptthreads.h`](../../include/game/scriptthreads.h): `ScriptThread`, `ScriptThreads`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
 

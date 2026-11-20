@@ -750,17 +750,17 @@ s32 script_op_4157B0_43(void) {
             g_actor_set.menu.unk04 = 0;
             g_actor_set.menu.count = 1;
             func_002DBD90(&x, &z);
-            board_marker_move_to_cell(&g_board_markers, x, z);
-            pos.x = g_board_markers.pos.x;
-            pos.y = g_board_markers.pos.y;
-            pos.z = g_board_markers.pos.z;
+            board_marker_move_to_cell(&g_board_marker, x, z);
+            pos.x = g_board_marker.pos.x;
+            pos.y = g_board_marker.pos.y;
+            pos.z = g_board_marker.pos.z;
             pos.w = 1.0f;
-            xform_move_to(g_board_markers.entries[0], &pos, 0, 0);
-            pos2.x = g_board_markers.pos.x;
-            pos2.y = g_board_markers.pos.y;
-            pos2.z = g_board_markers.pos.z;
+            xform_move_to(g_board_marker.entries[0], &pos, 0, 0);
+            pos2.x = g_board_marker.pos.x;
+            pos2.y = g_board_marker.pos.y;
+            pos2.z = g_board_marker.pos.z;
             pos2.w = 1.0f;
-            xform_move_to(g_board_markers.entries[1], &pos2, 0, 0);
+            xform_move_to(g_board_marker.entries[1], &pos2, 0, 0);
             g_script_data.pos += 4;
             return 0x81;
         }

@@ -402,7 +402,7 @@ an object with no label of its own (one the code never names) stays a number. Th
   label, no `%hi/%lo` symbol; a banned `lui/addiu` pair prints as `(0x20000001 & 0xFFFF)`.
 - A `reloc:MIPS_NONE` line in `config/reloc_addrs.txt` keeps one word's raw value.
 - A label line (`D_X = 0xX;`) for a pointer's target makes the pointer a symbol word.
-- A `size:N` on an object's line folds the references inside it into `symbol + offset` only up to the next symbol `config/symbol_addrs.txt` names inside the extent: a named field label (`g_cursor_cell_x` at `g_board_markers + 0x10`) keeps its own references and ends the fold, so the split labels after it stay. Fold those with `MIPS_HI16`/`MIPS_LO16` lines in `config/reloc_addrs.txt` per reference (fold14; `build/fold14/relocgen.py` in that lane writes them from the asm).
+- A `size:N` on an object's line folds the references inside it into `symbol + offset` only up to the next symbol `config/symbol_addrs.txt` names inside the extent: a named field label (`g_cursor_cell_x` at `g_board_marker + 0x10`) keeps its own references and ends the fold, so the split labels after it stay. Fold those with `MIPS_HI16`/`MIPS_LO16` lines in `config/reloc_addrs.txt` per reference (fold14; `build/fold14/relocgen.py` in that lane writes them from the asm).
 `tools/reloc_scan.py` lists candidates in each direction and the split's out-of-section symbols.
 
 ## 13. From the GameCube project *(GC)*

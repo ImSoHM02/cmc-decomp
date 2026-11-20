@@ -61,7 +61,7 @@ Game headers it includes:
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`.
@@ -76,11 +76,10 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_pad_held` | `0x486650` | (no comment yet) |
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
-| `g_board_markers` | `0x4FE910` | (no comment yet) |
 | `g_cursor_cell_y` | `0x4FE922` | (no comment yet) |
 | `g_item_pick_id` | `0x504054` | (no comment yet) |
 
-Not named yet (22): `D_00424390`, `D_00486652`, `D_0048FF78`, `D_0048FF7B`, `D_0048FFE9`, `D_0048FFEC`, `D_0048FFF3`, `D_0048FFF6`, `D_00493372`, `D_004FE914`, `D_004FE944`, `D_004FE970`, `D_005002F0`, `D_00500530`, `D_00502DB0`, `D_00502EE0`, `D_0050409A`, `D_0050409E`, `D_00505200`, `D_00505221`, `jtbl_00424320`, `jtbl_004243C0`.
+Not named yet (19): `D_00424390`, `D_00486652`, `D_0048FF78`, `D_0048FF7B`, `D_0048FFE9`, `D_0048FFEC`, `D_0048FFF3`, `D_0048FFF6`, `D_00493372`, `D_005002F0`, `D_00500530`, `D_00502DB0`, `D_00502EE0`, `D_0050409A`, `D_0050409E`, `D_00505200`, `D_00505221`, `jtbl_00424320`, `jtbl_004243C0`.
 
 ## Functions
 
@@ -556,7 +555,7 @@ Listed in `jtbl_004243C0`. Calls in other units `func_0014F490` (Alchemy), `func
 
 `0x3A6010`, 176 bytes, C.
 
-Script opcode: puts the board marker g_board_markers and D_004FE914 on actor op[0] (an actor code) at once. Returns 1.
+Script opcode: puts the board marker entries[0] and [1] on actor op[0] (an actor code) at once. Returns 1.
 
 Listed in `jtbl_004243C0`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
@@ -570,9 +569,9 @@ Listed in `jtbl_004243C0`. Calls in other units [`xform_move_to`](game_2AFC10.md
 
 ### `script_op_marker_clip_show`
 
-`0x3A6150`, 624 bytes, guarded (98.4%).
+`0x3A6150`, 624 bytes, guarded (99.9%).
 
-Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_markers into slot D_004FE970[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track reset; with op[0] clear, hides and frees that entry and clears the slot.
+Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_marker into slot g_board_marker.slots[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track reset; with op[0] clear, hides and frees that entry and clears the slot.
 
 Listed in `jtbl_004243C0`. Calls in other units [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`func_002AE8B0`](game_2AB7A0.md#func_002ae8b0), [`entry_chain_track_setup`](game_2C3500.md#entry_chain_track_setup), [`entry_link_flags`](game_2C3500.md#entry_link_flags), [`entry_link_next`](game_2C3500.md#entry_link_next) and 3 more.
 

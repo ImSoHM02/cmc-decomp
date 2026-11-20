@@ -34,7 +34,7 @@ Game headers it includes:
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
@@ -48,12 +48,11 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_cell_id_choices` | `0x424580` | (no comment yet) |
 | `g_scene` | `0x486518` | (no comment yet) |
 | `g_snd_queue_count` | `0x49BD87` | A ring of 64 queued commands (g_snd_queue to g_snd_queue_current): count and read pointer. (from `src/game/game_2F9AF0.c`) |
-| `g_board_markers` | `0x4FE910` | (no comment yet) |
 | `g_cursor_cell_x` | `0x4FE920` | The board cell the script works on (x, y). (from `src/game/game_2C3500.c`) |
 | `g_cursor_cell_y` | `0x4FE922` | (no comment yet) |
 | `g_selected_actor` | `0x4FE966` | (no comment yet) |
 
-Not named yet (13): `D_00423AC2`, `D_0048FF26`, `D_004933B0`, `D_004934C0`, `D_004934E2`, `D_0049C030`, `D_004FE112`, `D_004FE116`, `D_004FE120`, `D_004FE940`, `D_004FE970`, `D_00500E30`, `D_005055C0`.
+Not named yet (11): `D_00423AC2`, `D_0048FF26`, `D_004933B0`, `D_004934C0`, `D_004934E2`, `D_0049C030`, `D_004FE112`, `D_004FE116`, `D_004FE120`, `D_00500E30`, `D_005055C0`.
 
 ## Functions
 
@@ -63,7 +62,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 `0x3A63C0`, 240 bytes, C.
 
-Script opcode: attaches stage entry op[0] (0xFF: the first of g_board_markers) to actor op[1] and moves it to 2 below the actor's height.
+Script opcode: attaches stage entry op[0] (0xFF: the first of g_board_marker) to actor op[1] and moves it to 2 below the actor's height.
 
 Listed in `jtbl_004243C0`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`xform_move_y_to`](game_2AFC10.md#xform_move_y_to), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
@@ -71,7 +70,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`xform_move_to`](game_2AFC10.md
 
 `0x3A64B0`, 336 bytes, C.
 
-Script opcode: scales stage entry op[0] (0xFF: the first of g_board_markers) from op[1..2] / 100 to op[3..4] / 100 in x and z over op[5..6] frames, mode op[7..10] (xform_scale_from_to).
+Script opcode: scales stage entry op[0] (0xFF: the first of g_board_marker) from op[1..2] / 100 to op[3..4] / 100 in x and z over op[5..6] frames, mode op[7..10] (xform_scale_from_to).
 
 Listed in `jtbl_004243C0`. Calls in other units [`xform_scale_from_to`](game_2AFC10.md#xform_scale_from_to).
 
@@ -79,7 +78,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`xform_scale_from_to`](game_2AF
 
 `0x3A6600`, 288 bytes, asm.
 
-Script opcode: two func_0033A190 calls (the alpha setter board_set_alpha uses) on stage entry op[0] (0xFF: the first of g_board_markers), the first with op[1], the second with op[2] and the 16-bit op[3..4] and op[5..6] (likely a fade's time and mode); 7 operand bytes.
+Script opcode: two func_0033A190 calls (the alpha setter board_set_alpha uses) on stage entry op[0] (0xFF: the first of g_board_marker), the first with op[1], the second with op[2] and the 16-bit op[3..4] and op[5..6] (likely a fade's time and mode); 7 operand bytes.
 
 Listed in `jtbl_004243C0`. Calls in other units [`func_0033A190`](game_337FF0.md#func_0033a190).
 
@@ -187,7 +186,7 @@ Listed in `jtbl_004243C0`.
 
 `0x3A7380`, 224 bytes, C.
 
-Script opcode: moves the marker g_board_markers to the cell of the player in bit 1 of the battle flags (operand 0) or of the other player.
+Script opcode: moves the marker g_board_marker to the cell of the player in bit 1 of the battle flags (operand 0) or of the other player.
 
 Listed in `jtbl_004243C0`. Calls in other units [`board_marker_move_to_cell`](game_3239B0.md#board_marker_move_to_cell), [`func_003270B0`](game_3239B0.md#func_003270b0), [`board_marker_move_entries`](game_3239B0.md#board_marker_move_entries).
 

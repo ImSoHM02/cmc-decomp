@@ -27,10 +27,10 @@ Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/ai.h`](../../include/game/ai.h): `AIMove`, `BattleAI`, `AISettings`.
+- [`game/ai.h`](../../include/game/ai.h): `AIMove`, `AIActionScores`, `BattleAI`, `AISettings`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/ranks.h`](../../include/game/ranks.h): `UnkRanks`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
 
@@ -43,7 +43,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_battle_ai` | `0x5097B0` | (no comment yet) |
 | `g_ai_order_count` | `0x509842` | (no comment yet) |
 
-Not named yet (30): `D_00490731`, `D_00490732`, `D_0049073A`, `D_00490742`, `D_0049074A`, `D_00490752`, `D_00490753`, `D_00490754`, `D_00490755`, `D_004FE968`, `D_004FEAA8`, `D_00502DB0`, `D_00504090`, `D_005097C1`, `D_005097C2`, `D_005097C3`, `D_005097C4`, `D_005097C6`, `D_00509840`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`, `D_005098AC`, `D_005098AD`, `D_005098EE`, `D_005098EF`, `D_005098F0`, `jtbl_00415E10`, `jtbl_00415E80`.
+Not named yet (29): `D_00490731`, `D_00490732`, `D_0049073A`, `D_00490742`, `D_0049074A`, `D_00490752`, `D_00490753`, `D_00490754`, `D_00490755`, `D_004FEAA8`, `D_00502DB0`, `D_00504090`, `D_005097C1`, `D_005097C2`, `D_005097C3`, `D_005097C4`, `D_005097C6`, `D_00509840`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`, `D_005098AC`, `D_005098AD`, `D_005098EE`, `D_005098EF`, `D_005098F0`, `jtbl_00415E10`, `jtbl_00415E80`.
 
 ## Functions
 
@@ -207,7 +207,7 @@ Listed in `jtbl_00415E10`.
 
 `0x2E31B0`, 336 bytes, C.
 
-Sets the attack's actors by op[0]: 0 target = the selected actor (D_00502DB0 when D_004FE968 is 0xFFFF), 1 attacker = the current actor, 2 swaps attacker and target (both pairs), 4 target = the selected actor.
+Sets the attack's actors by op[0]: 0 target = the selected actor (D_00502DB0 when g_board_marker.id2 is 0xFFFF), 1 attacker = the current actor, 2 swaps attacker and target (both pairs), 4 target = the selected actor.
 
 Listed in `jtbl_00415E10`.
 

@@ -10,7 +10,7 @@
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below.
  * The unit holds the last four entries of jtbl_00415500 (cursor jumps, the selected actor
- * g_selected_actor, the board markers g_board_markers) and two opcodes that pick a handler by their
+ * g_selected_actor, the board markers g_board_marker) and two opcodes that pick a handler by their
  * sub-opcode g_script_subop: the board opcode script_op_board (jtbl_00415540: loading, showing,
  * colouring and filling the board and the stage entries of its slots) and the actor opcode
  * script_op_actor (jtbl_004155F0: adding, placing, showing and removing actors). Handlers read
@@ -219,9 +219,9 @@ s32 script_op_markers_release(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (g_board_markers.entries[i]) {
-            stage_entry_stop(g_stage, stage_find_entry(g_stage, g_board_markers.entries[i]));
-            g_board_markers.entries[i] = 0;
+        if (g_board_marker.entries[i]) {
+            stage_entry_stop(g_stage, stage_find_entry(g_stage, g_board_marker.entries[i]));
+            g_board_marker.entries[i] = 0;
         }
     }
     g_board_marker_flags = 0;
@@ -281,7 +281,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_entry_load);
 
 /* Multi-step: asks the archive for a file (file_load_start), waits for it, builds the board from it
  * (board_load), waits for the board's entry and shows the board; the marker position
- * g_board_markers.pos is reset at the start. */
+ * g_board_marker.pos is reset at the start. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_load);
 
 #ifdef NON_MATCHING
@@ -621,10 +621,10 @@ s32 script_op_board_cell_effect(void) {
             arg = op[3];
             g_script_data.pos += 4;
         } else {
-            x = g_board_markers.pos.x;
+            x = g_board_marker.pos.x;
             arg = op[1];
-            y = g_board_markers.pos.y;
-            z = g_board_markers.pos.z;
+            y = g_board_marker.pos.y;
+            z = g_board_marker.pos.z;
             g_script_data.pos += 2;
         }
         pos[0] = x;

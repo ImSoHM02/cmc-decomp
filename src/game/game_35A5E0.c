@@ -384,7 +384,7 @@ Board *board_delete(Board *board, s32 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_update);
 
 /* Called by board_update: casts an igRay through g_ray_probe from the camera (g_camera's
- * angles in quarter turns) towards the marker position g_board_markers.pos and sets the alpha of board
+ * angles in quarter turns) towards the marker position g_board_marker.pos and sets the alpha of board
  * entries (func_0033A190, func_00338610) from the cell lists and the cursor cell; most likely
  * fades what hides the cursor, which is not confirmed. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035C240);

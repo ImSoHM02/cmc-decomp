@@ -35,6 +35,7 @@ Game headers it includes:
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/orient.h`](../../include/game/orient.h): no types.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
 
@@ -46,7 +47,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_pad_held` | `0x486650` | (no comment yet) |
 | `g_board_marker_flags` | `0x4FE96A` | (no comment yet) |
 
-Not named yet (2): `D_004FE940`, `D_004FE9C0`.
+Not named yet (1): `D_004FE9C0`.
 
 ## Functions
 
@@ -96,7 +97,7 @@ Called by [`camera_set_state`](#camera_set_state).
 
 `0x36DF60`, 176 bytes, guarded (92.8%).
 
-Camera states 11 and 12: eases the position towards D_004FE940, the board marker's world position (marker g_board_markers + 0x30), while bit 0 or 2 of the marker's g_board_marker_flags is set; returns 5.
+Camera states 11 and 12: eases the position towards g_board_marker.pos, the board marker's world position (marker g_board_marker + 0x30), while bit 0 or 2 of the marker's g_board_marker_flags is set; returns 5.
 
 Called by [`camera_set_state`](#camera_set_state).
 

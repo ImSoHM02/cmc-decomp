@@ -874,7 +874,7 @@ void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g
 }
 #ifdef NON_MATCHING
 /* NonMatching (docs/hard-functions.md): a paddub scheduled before two mov.s (6 words); with
- * script_op_entry_load as asm the full build also puts the first entry_chain_track_setup call's 0.0f in f13. Script opcode: loads the four parts of archive group 0xB, file op[0] into g_board_markers over
+ * script_op_entry_load as asm the full build also puts the first entry_chain_track_setup call's 0.0f in f13. Script opcode: loads the four parts of archive group 0xB, file op[0] into g_board_marker over
  * several frames (step 0-4), each part's data a sub-file of the loaded table. Returns 0x80 while
  * waiting, 1 when done. */
 extern "C" s32 script_op_markers_load(void) {
@@ -882,10 +882,10 @@ extern "C" s32 script_op_markers_load(void) {
 
     switch (g_script_data.step) {
     case 0:
-        g_board_markers.entries[0] = NULL;
-        g_board_markers.entries[1] = NULL;
-        g_board_markers.entries[2] = NULL;
-        g_board_markers.entries[3] = NULL;
+        g_board_marker.entries[0] = NULL;
+        g_board_marker.entries[1] = NULL;
+        g_board_marker.entries[2] = NULL;
+        g_board_marker.entries[3] = NULL;
         g_script_data.regs[0].w = file_load_start(0, 0xB, op[0]);
         g_script_data.regs[1].w = 0;
         g_script_data.step++;
@@ -909,21 +909,21 @@ extern "C" s32 script_op_markers_load(void) {
         } else {
             g_script_data.regs[2].w = stage_entry_create_data(g_stage, -1, ((g_script_data.regs[1].w << 24) | (0xB << 16) | op[0]) & 0x7FFFFFFF,
                                                  0, start, end - start);
-            g_board_markers.entries[g_script_data.regs[1].w] = g_stage->entries[g_script_data.regs[2].w];
+            g_board_marker.entries[g_script_data.regs[1].w] = g_stage->entries[g_script_data.regs[2].w];
             g_script_data.step++;
         }
     } break;
     case 3:
-        if (scene_is_built(g_board_markers.entries[g_script_data.regs[1].w])) {
+        if (scene_is_built(g_board_marker.entries[g_script_data.regs[1].w])) {
             StageEntry *entry;
 
             if (g_script_data.regs[1].w == 1) {
-                func_00338EA0(g_board_markers.entries[g_script_data.regs[1].w], 1);
-                func_0033A190(g_board_markers.entries[g_script_data.regs[1].w], 1, 0, 0);
+                func_00338EA0(g_board_marker.entries[g_script_data.regs[1].w], 1);
+                func_0033A190(g_board_marker.entries[g_script_data.regs[1].w], 1, 0, 0);
             } else {
-                actor_set_clip(g_board_markers.entries[g_script_data.regs[1].w], 9);
+                actor_set_clip(g_board_marker.entries[g_script_data.regs[1].w], 9);
             }
-            entry = g_board_markers.entries[g_script_data.regs[1].w];
+            entry = g_board_marker.entries[g_script_data.regs[1].w];
             if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
                 (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
                 entry_chain_track_setup(entry_link_next((EntryLink *)entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
@@ -962,7 +962,7 @@ extern "C" s32 script_op_415500_1(void) {
     s32 a = (s8)g_script_data.code[2];
     s32 b = (s8)g_script_data.code[3];
     func_00328FD0(a, b);
-    g_board_markers.unk5B = 0;
+    g_board_marker.unk5B = 0;
     if (a != 2 || b != 0) {
         func_003270B0();
     }
@@ -973,11 +973,11 @@ extern "C" s32 script_op_415500_1(void) {
 extern "C" void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 extern "C" void board_marker_move_entries(s32 index, void *pos, s32 arg2, s32 arg3);
 
-/* Script opcode: moves the marker g_board_markers to the middle of the board. */
+/* Script opcode: moves the marker g_board_marker to the middle of the board. */
 extern "C" s32 script_op_marker_to_center(void) {
     BoardGrid *dims = g_board->grids[g_board->gridIndex];
-    board_marker_move_to_cell(&g_board_markers, dims->w / 2, dims->h / 2);
-    board_marker_move_entries(-1, &g_board_markers.pos, 0, 0);
+    board_marker_move_to_cell(&g_board_marker, dims->w / 2, dims->h / 2);
+    board_marker_move_entries(-1, &g_board_marker.pos, 0, 0);
     func_003270B0();
     return 1;
 }
@@ -1071,11 +1071,11 @@ extern "C" s32 script_op_jump_on_cell_flags(void) {
     return script_jump_table(1, 4);
 }
 
-/* Script opcode: moves the marker g_board_markers to the two operand bytes. */
+/* Script opcode: moves the marker g_board_marker to the two operand bytes. */
 extern "C" s32 script_op_marker_to_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    board_marker_move_to_cell(&g_board_markers, op[0], op[1]);
-    board_marker_move_entries(-1, &g_board_markers.pos, 0, 0);
+    board_marker_move_to_cell(&g_board_marker, op[0], op[1]);
+    board_marker_move_entries(-1, &g_board_marker.pos, 0, 0);
     func_003270B0();
     g_script_data.pos += 2;
     return 1;

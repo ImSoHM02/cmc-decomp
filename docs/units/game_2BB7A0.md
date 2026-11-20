@@ -39,13 +39,13 @@ Game headers it includes:
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnkUnitBlock`, `Layer2DUnit`, `Layer2D`.
 - [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
 - [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2DInst`, `Anim2DGroupFrame`, `Anim2DGroup`, `Anim2DXform`, `Anim2D`, `Anim2DMgr`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
 
 Declared in the C file (most live in the shared data sections, so other units use them too). A comment that ends in (from FILE) is that file's.
 
-Not named yet (8): `D_004FE940`, `D_004FE944`, `D_004FE948`, `D_00503440`, `D_00503450`, `jtbl_004152E0`, `jtbl_004152F0`, `jtbl_00415300`.
+Not named yet (5): `D_00503440`, `D_00503450`, `jtbl_004152E0`, `jtbl_004152F0`, `jtbl_00415300`.
 
 ## Functions
 
@@ -389,7 +389,7 @@ Listed in `jtbl_00415300`.
 
 `0x2BE2F0`, 528 bytes, guarded (97.0%).
 
-Turns the camera to the board view over op[0..1] frames: target D_004FE940 (height 0 unless board flag 0 is set), pitch 40 degrees at distance 90 (state 11) when the board's next mode is 11, else 50 degrees at distance 150 (state 12).
+Turns the camera to the board view over op[0..1] frames: target g_board_marker.pos (height 0 unless board flag 0 is set), pitch 40 degrees at distance 90 (state 11) when the board's next mode is 11, else 50 degrees at distance 150 (state 12).
 
 Listed in `jtbl_00415300`. Calls in other units [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_move_target`](game_2AFC10.md#cam_move_target), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`camera_set_state`](game_36DCC0.md#camera_set_state).
 

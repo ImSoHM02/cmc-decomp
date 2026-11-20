@@ -671,7 +671,7 @@ s32 script_op_set_attacker_card(void) {
     g_attack.attacker = actor;
     g_script_data.regs[2].w = 0;
     D_00503230.current = 0xB;
-    g_board_markers.pos.y += 10.0f;
+    g_board_marker.pos.y += 10.0f;
     g_cursor_cell_y++;
     return 1;
 }
@@ -1303,11 +1303,11 @@ s32 script_op_markers_to_actor(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor = &g_board_actors[index];
 
-    if (g_board_markers.entries[0] != NULL) {
-        xform_move_to(g_board_markers.entries[0], actor, 0, 0);
+    if (g_board_marker.entries[0] != NULL) {
+        xform_move_to(g_board_marker.entries[0], actor, 0, 0);
     }
-    if (g_board_markers.entries[1] != NULL) {
-        xform_move_to(g_board_markers.entries[1], actor, 0, 0);
+    if (g_board_marker.entries[1] != NULL) {
+        xform_move_to(g_board_marker.entries[1], actor, 0, 0);
     }
     g_script_data.pos++;
     return 1;
@@ -1335,21 +1335,21 @@ s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 s32 stage_entry_stop(Stage *stage, s32 slot);
 }
 #ifdef NON_MATCHING
-/* Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_markers into
- * slot g_board_markers.slots[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track
+/* Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_marker into
+ * slot g_board_marker.slots[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track
  * reset; with op[0] clear, hides and frees that entry and clears the slot. */
 s32 script_op_marker_clip_show(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Clip *clip = &g_stage->clips[g_board_markers.entries[0]->clip];
+    Clip *clip = &g_stage->clips[g_board_marker.entries[0]->clip];
     StageEntry *entry;
 
     if (op[0]) {
         switch (g_script_data.step) {
         case 0:
-            g_board_markers.slots[op[1]] = stage_entry_create(g_stage, -1, clip->owner, -2, 0, 0, 0);
+            g_board_marker.slots[op[1]] = stage_entry_create(g_stage, -1, clip->owner, -2, 0, 0, 0);
             g_script_data.step++;
         case 1:
-            entry = g_stage->entries[g_board_markers.slots[op[1]]];
+            entry = g_stage->entries[g_board_marker.slots[op[1]]];
             if (scene_is_built(entry)) {
                 actor_set_clip(entry, 2);
                 func_00338EA0(entry, 1);
@@ -1366,9 +1366,9 @@ s32 script_op_marker_clip_show(void) {
         }
         return 0x80;
     }
-    func_002AE8B0(g_stage->entries[g_board_markers.slots[op[1]]], 0);
-    stage_entry_stop(g_stage, g_board_markers.slots[op[1]]);
-    g_board_markers.slots[op[1]] = -1;
+    func_002AE8B0(g_stage->entries[g_board_marker.slots[op[1]]], 0);
+    stage_entry_stop(g_stage, g_board_marker.slots[op[1]]);
+    g_board_marker.slots[op[1]] = -1;
     g_script_data.pos += 2;
     return 1;
 }

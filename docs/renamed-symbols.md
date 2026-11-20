@@ -776,7 +776,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0032D660` | `actor_show` | function | game/game_32B1C0 | read6 |
 | `g_script_step` | `g_script_subop` | data | data_46E620 | read6 |
 | `D_004FE966` | `g_selected_actor` | data | data_46E620 | read6 |
-| `D_004FE910` | `g_board_markers` | data | data_46E620 | read6 |
 | `D_004FE96A` | `g_board_marker_flags` | data | data_46E620 | read6 |
 | `UnkScriptState` | `ScriptState` | type | - | read6 |
 | `UnkScriptReg` | `ScriptReg` | type | - | read6 |
@@ -3883,3 +3882,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc58__6igNodeFi` | `getParent__6igNodeFi` | function | alchemy/alchemy_1DDC30 | aread9 |
 | `vfunc7C__6igNodeFP6igNode` | `addParent__6igNodeFP6igNode` | function | alchemy/alchemy_1DDC30 | aread9 |
 | `vfunc80__6igNodeFP6igNode` | `removeParent__6igNodeFP6igNode` | function | alchemy/alchemy_1DDC30 | aread9 |
+| `g_board_markers` | `g_board_marker` | data | data_46E620 | fold14 |

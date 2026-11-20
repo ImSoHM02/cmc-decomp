@@ -311,7 +311,7 @@ Called by [`actor_show_entry`](#actor_show_entry). Called from 2 functions in ot
 
 `0x33AC60`, 320 bytes, C.
 
-Copies the current reference of entry `index`'s track into the actor's reference 0, sets the actor's track to that track's time (unk20), runs entry_chain_pause on the linked entry when its link has flag 2, and pauses the actor's track.
+Copies the current reference of entry `index`'s track into the actor's reference 0, sets the actor's track to that track's time (setFrameRange), runs entry_chain_pause on the linked entry when its link has flag 2, and pauses the actor's track.
 
 Called from 1 function in other units (game_2AB7A0). Calls [`actor_set_ref`](#actor_set_ref); in other units `ig_object_release` (Alchemy), [`entry_link_flags`](game_2C3500.md#entry_link_flags), [`entry_link_next`](game_2C3500.md#entry_link_next), [`entry_chain_pause`](game_2C3500.md#entry_chain_pause).
 

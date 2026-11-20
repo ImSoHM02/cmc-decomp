@@ -57,7 +57,7 @@ Game headers it includes:
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
 
@@ -121,7 +121,7 @@ Called from 1 function in other units (game_2B2C00). Calls [`func_0035C240`](#fu
 
 `0x35C240`, 2384 bytes, asm.
 
-Called by board_update: casts an igRay through g_ray_probe from the camera (g_camera's angles in quarter turns) towards the marker position D_004FE940 and sets the alpha of board entries (func_0033A190, func_00338610) from the cell lists and the cursor cell; most likely fades what hides the cursor, which is not confirmed.
+Called by board_update: casts an igRay through g_ray_probe from the camera (g_camera's angles in quarter turns) towards the marker position g_board_marker.pos and sets the alpha of board entries (func_0033A190, func_00338610) from the cell lists and the cursor cell; most likely fades what hides the cursor, which is not confirmed.
 
 Called by [`board_update`](#board_update). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__5igRayFP12igMemoryPool` (Alchemy), `func_001D6A40` (Alchemy), `func_001D9780` (Alchemy), `func_001D9A20` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles) and 4 more.
 
