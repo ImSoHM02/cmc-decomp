@@ -34,15 +34,11 @@ import clangast  # noqa: E402
 
 ROOT = clangast.ROOT
 CACHE = ROOT / "build" / "protocheck"
-VERSION = 3
+VERSION = 4
 SCALAR = {"char": (1, 0), "signed char": (1, 1), "unsigned char": (1, 2), "bool": (1, 2), "_Bool": (1, 2),
           "short": (2, 1), "unsigned short": (2, 2), "int": (4, 1), "unsigned int": (4, 2),
           "long": (4, 1), "unsigned long": (4, 2), "long long": (8, 1), "unsigned long long": (8, 2),
           "float": (4, 3), "double": (8, 3), "__int128": (16, 1), "unsigned __int128": (16, 2)}
-SPELL = {"unsigned": "unsigned int", "signed": "int", "signed int": "int", "short int": "short",
-         "unsigned short int": "unsigned short", "long int": "long", "long long int": "long long",
-         "unsigned long int": "unsigned long", "unsigned long long int": "unsigned long long",
-         "signed short": "short", "signed long": "long"}
 
 
 # ---------------------------------------------------------------- clang side
@@ -75,7 +71,7 @@ def collect(ast):
             last["line"] = l["line"]
         return (last["file"], last["line"])
 
-    def walk(n, infunc):
+    def walk(n, infunc, nobrace=False):
         here = None
         for k, v in n.items():
             if k == "loc":
@@ -106,14 +102,14 @@ def collect(ast):
                     d["variadic"] = bool(n.get("variadic"))
                     d["def"] = body
                 else:
-                    d["def"] = not infunc and sc != "extern"
+                    d["def"] = not infunc and sc != "extern" and (not nobrace or "init" in n)
                 decls.append(d)
         if kind in ("ClassTemplateDecl", "FunctionTemplateDecl", "CXXRecordDecl", "ClassTemplateSpecializationDecl", "ClassTemplatePartialSpecializationDecl"):
             infunc = "skip"
         elif kind in clangast.FUNC_KINDS and infunc != "skip":
             infunc = "func"
         for c in inner:
-            walk(c, infunc)
+            walk(c, infunc, kind == "LinkageSpecDecl" and not n.get("hasBraces"))
 
     walk(ast, False)
     return decls, typedefs, records

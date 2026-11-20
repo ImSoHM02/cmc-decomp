@@ -763,6 +763,41 @@ takes about 30 s; `python tools/clangast.py` prints each unit's remaining clang 
   `(0xNN bytes ...)` comment against its size. Bit-fields are left out (clang gives the byte of
   the first bit), and polymorphic classes are listed last: clang puts the vtable pointer first.
 
+## Declarations that disagree
+
+Most game units declare the functions and globals they use in their own `extern "C"` blocks,
+and C linkage keeps the types out of the symbol name, so a unit can declare a function `void`
+where it returns `s32`, or a global `u8` where it is `s8[]`, and the build still links.
+`tools/protocheck.py` collects every C-linkage declaration (prototypes, `extern` declarations at
+file and block scope, definitions) in the game and CW units and the headers they include,
+through clang's AST with `tools/clangast.py`'s command line (cache in `build/protocheck/`; a
+first run takes 0.5 to 2.5 minutes, later ones a few seconds), resolves each unit's typedefs and
+reports:
+
+    python tools/protocheck.py --out build/protocheck.txt       # every unit
+    python tools/protocheck.py --sym cam_pose_copy g_pads        # only these symbols
+
+- `MISMATCHES`: a symbol whose declarations differ, each spelling with its locations, ranked
+  `[0]` object size, float against int, or array against scalar; `[1]` `void` against a value
+  return, or a float against an int parameter; `[2]` parameter count; `[3]` scalar width or
+  sign; `[4]` other return types; `[5]` pointer targets and object types; `[6]` spellings of
+  one type (`long` and `int`). `=def` marks the declarations that agree with a C definition (a
+  guarded draft's too, so read it). For a function with no C definition, `ret: used N/M`
+  counts the `jal`s in `asm/` after which the caller reads `$v0` or `$f0` before writing it (a
+  `jr $ra` that passes it on counts): 0 of many is a `void` function, most of many returns a
+  value.
+- `REPEATS`: symbols declared in three or more units and in no header, with the header that
+  already declares the most symbols of the defining unit (or defines a type in the signature).
+  These are the candidates for shared headers.
+- `extern "C" T x;` without braces is a declaration, not a definition (C++ rule); clang marks
+  no storage class on it, so the tool reads the linkage block's braces.
+
+A wrong return type is byte-identical to fix when every caller in that unit ignores the value.
+A parameter whose type changes width or sign can change the caller's code, so it needs a build.
+The EE ABI passes float arguments in `$f12`.. whatever their position among the integer ones, so
+a prototype with the float in the wrong place links and runs (game_2BB7A0's `cam_set_distance`);
+fixing it reorders the arguments at every call.
+
 ## Troubleshooting
 
 - `orig/SLUS_209.40 is missing`: run `tools/extract.py` on your disc image.
