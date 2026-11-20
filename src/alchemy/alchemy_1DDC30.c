@@ -14766,6 +14766,8 @@ void igCompiledGraph::vfunc24() {
     igGroup::vfunc24();
 }
 
+/* Appends the attributes of a display list attribute to the object's list at 0x20, opening
+   nested display list attributes in place. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DF70);
 
 extern "C" bool func_00160750(igObject* object1, igObject* object2);
@@ -15985,8 +15987,13 @@ extern "C" void func_00212E70(igFrustCullTraversal* traversal, igMatrix44f* mode
     traversal->_curProjectionMat = projection;
 }
 
+/* VU0 test of a box (min, max) against the clip planes of a combined matrix (the traversal's
+   _compMat); returns a code from the eight corners' vclipw flags (for example 3, 4 or 5). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212EC0);
 
+/* Frustum test for a bounding box: refreshes _compMat (func_00212E70) when the model-view or
+   projection matrix on top of the attribute stacks is not the one kept, then runs the VU0 box
+   test func_00212EC0 on the box's min and max. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213190);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
@@ -16583,8 +16590,24 @@ extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igM
 }
 
 
+/* Sets one field of an object built from an implementation section (factory, section, field
+   name, object, meta field, bool* user). Reads the field's keys in that section:
+   "<field>.userValue" names an entry of the shader data's _objectMappings, stored through
+   func_00215A90 (a "<name>_dataPump" entry, when it is an igDataPumpInterface, drives the field)
+   and sets *user; "<field>.value" is parsed by the field's kind: an igDataList fills the list's
+   _data, _count and _capacity from a comma list, an object reference is built from the named
+   section (func_00218DD0), an enum takes its value by name, a string is stored as is, any other
+   field parses the text through slot 0xD0. "<field>.file" stores a resolved file name and
+   "<field>.function" builds a data pump interface from the named section. Ends by running the
+   field's invariance function (func_00214CC0); returns false when a key names something missing
+   or of the wrong class. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215EA0);
 
+/* The list form of func_00215EA0 for one key of a pass section (factory, section, key, list
+   class, names): empties the names list, then builds a list of the given class (igAttrList or
+   igNodeList) from the key's ".userValue", ".value", ".file" and ".function" entries, appending
+   the name each element came from to names. Returns the list as a counted reference, NULL on a
+   failed entry. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00217420);
 
 /* Returns the factory's cached object map; the name is not used. */
@@ -16592,6 +16615,12 @@ extern "C" igObjectStringMap* func_00218DC0(igIniShaderFactory* factory, const c
     return factory->_cachedObjects;
 }
 
+/* Builds the object an implementation section describes (factory, section name, user flag): the
+   class named by "type" is instanced from the factory's pool and each name in "fields" is set
+   through func_00215EA0. When "const" is true (default: no field took a user value), an equal
+   object already in the factory's cache under the section name is returned in place of the new
+   one, else the new one is cached. Returns NULL when the section, the class or a field is
+   missing. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00218DD0);
 
 #ifdef NON_MATCHING
@@ -16696,6 +16725,16 @@ extern "C" void func_00219A10(igIniShaderFactory* factory, igObjectStringMap* ma
     func_001638B0(map, name, shader->_childList);
 }
 
+/* Builds a simple shader from the implementation registry (factory, shader, arg). Resets the
+   shader data (slot 0x5C) and the shader (slot 0x74); merges the "configuration" file's
+   capability values into the registry (func_00219930); puts the shader's child list in
+   _objectMappings as "shader_childList"; then, in the section named by "configuration"'s
+   "implementation" key, makes the processor from the "processor" section (an igShaderProcessor
+   when none), sets "useRenderPackage" (shader slot 0xA0) and the processor (slot 0xAC), sizes
+   the data for the "passes" list, and for each pass enables its bit (func_002277B0) and fills
+   its "pushAttrs", "popAttrs", "attrs" and "childNodes" lists (func_00217420), wiring the
+   processor's reference fields to the lists' elements (func_002194F0). Returns false when a
+   section or list is missing. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219A80);
 
 /* The first string of a string list, counted. */
@@ -17954,6 +17993,8 @@ extern "C" void func_002211F0(UnkFadeGeometry* geometry, float alpha) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002211F0);
 #endif
 
+/* igRef<igTextureStateAttr>'s destructor (the asm label's name): releases the held attribute and
+   frees the reference when asked. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00221600);
 
 /* hand: alch439. igMultiTextureShader's combine-mode test for one texture unit: copies the
@@ -19849,6 +19890,8 @@ void igSimpleShader::vfuncAC(igShaderProcessor* processor) {
     _processor = processor;
 }
 
+/* Sets (enable) or clears pass's bit in the shader's pass mask, first growing the mask to cover
+   the pass with the added bits set. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002277B0);
 
 extern "C" void func_001D9B10(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
