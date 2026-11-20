@@ -355,7 +355,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_add_attack_moves);
 
 /* Adds to `out` one move per target of actor `index`'s card effect (its D_0041AB90 record: the
  * type in the low nibble, the target form in bits 1-3 of byte 1; card 0x115 picks its record by
- * level as func_00349300 does): flags 9 on a live actor func_00396FC0 accepts, 0x49 for forms
+ * level as func_00349300 does): flags 9 on a live actor actor_card_effect_can_target accepts, 0x49 for forms
  * 1-2, and 0xC9/0x1C9/0x2C9/0x3C9 for form 3, one per direction (bits 8-9), with the
  * direction's cell in D_004934EF/D_004934F0. Returns the number added, 0 for card info bit 3.
  * Flag 8 (an effect move) is known only from here and ai_decide_queued_order's order kind 4. */
@@ -1868,7 +1868,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_update_setting_kinds);
  * 0x8000): rates how badly each actor of side `side` with AI level 3 or more and HP under 71
  * percent of its 0x138 needs healing (the threat on its cell, plus 1000 when that threat would
  * defeat it). Then, for each healer of the side (card effect type 2, AISettings level bit 7,
- * actor_can_use_card_effect) and each such actor its effect can take (board_effect_range_show, func_00396FC0), it
+ * actor_can_use_card_effect) and each such actor its effect can take (board_effect_range_show, actor_card_effect_can_target), it
  * collects that actor's walk moves without an attack onto cells the effect reaches, and picks
  * the move whose cell threat is lowest against that need. Returns 0x8000 + its move index, or
  * `prev`. The cell test sits in a part m2c could not render; it is read here as "in reach". */

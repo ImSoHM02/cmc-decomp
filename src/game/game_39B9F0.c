@@ -193,7 +193,7 @@ s32 script_op_cells_mark_solid(void); s32 script_op_pad_edit_points(void); s32 s
 s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 script_op_option_marks_text(void); s32 script_op_424320_17(void);
 s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);  
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
-s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 func_003A2460(void); void actor_markers_update_alpha(void);
+s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
@@ -942,10 +942,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", battle_side_script_update);
  * Jumps (s16 offsets): 0xA picks one of a 0xFFFF-ended list with rand_n, 0x80 when no live actor
  *   stands on the cell (else sets bit 2 and goes on), 0x81 always, 0x82 k when board_cell_kind_at
  *   of the cell is k. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A2460);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_waits_update);
 
 #ifdef NON_MATCHING
-/* For board_update (game_35A5E0), after func_003A2460: fades each actor marker entry (flag 0x200000,
+/* For board_update (game_35A5E0), after hit_waits_update: fades each actor marker entry (flag 0x200000,
  * its actor at 0x17C) out over 30 frames once no animation runs on its track colour, or stops it when
  * already transparent; a marker whose actor has flag 1 (and none of 0x5800) keeps its actor's entry
  * alpha while board flags 1 and 2 are set and 0x10000 is clear. Actors with flag 0x8000 are skipped. */
@@ -954,7 +954,7 @@ void actor_markers_update_alpha(void) {
     s32 slot;
 
     if (g_stage != NULL) {
-        func_003A2460();
+        hit_waits_update();
         if (!(g_board->flags & 1)) {
             mode = 1;
         }

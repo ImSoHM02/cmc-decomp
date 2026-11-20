@@ -808,7 +808,7 @@ s32 script_op_424660_35(void) {
  * Steps 6-8: turns the entries along those circles each frame (g_frame_time), moves the camera
  *   to the centre (cam_move_target, 90) and fades the scene light (scene_light_fade(2, 60)); at
  *   the end it stops the entries (stage_entry_stop) and empties the list. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_36);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_group_combo_anim);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_37);
 

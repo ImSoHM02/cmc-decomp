@@ -87,7 +87,7 @@ s32 script_op_cursor_cell_side_toggle(void); s32 script_op_jump_if_player0_first
 s32 script_op_player_vars_set(void); s32 script_op_jump_cursor_cell_side(void); s32 script_op_bit1_load(void); s32 script_op_menu_values_reset(void);
 s32 script_op_cam_anim_play_table(void); s32 script_op_card_marks_clear(void); s32 script_op_stage_flags_clear(void); s32 script_op_item_marks_rebuild(void);
 s32 script_op_4174A0_29(void); s32 script_op_menu_parts_take(void); s32 script_op_stage_flag_count(void); s32 script_op_stage_values_load(void);
-s32 script_op_4174A0_33(void); s32 script_op_state_copies_alloc(void); s32 script_op_state_copies_free(void); s32 script_op_part_list_build(void);
+s32 script_op_two_player_setup_menu(void); s32 script_op_state_copies_alloc(void); s32 script_op_state_copies_free(void); s32 script_op_part_list_build(void);
 s32 script_op_part_lists_free(void); s32 script_op_side_pick_part(void); s32 script_op_state_restore(void); s32 script_op_state_save(void);
 s32 script_op_jump_if_stage_entry(void); s32 script_op_flags_merge_saved(void); s32 script_op_side_pick_clear(void); s32 script_op_nop_4174A0_44(void);
 s32 script_op_nop_4174A0_45(void); s32 script_op_nop_4174A0_46(void); s32 script_op_nop_4174A0_47(void); s32 func_00381930(void);
@@ -439,7 +439,7 @@ s32 script_op_stage_values_load(void) {
  *   one at 0x02 (100 to 999), row 2 the byte at 0x0E (1 to D_0042416A[D_0048FF29 * 6]).
  * Both ready: the three values go to player 1's record and the script goes to offset 0;
  *   otherwise it goes on after the operands (sound 0 when a value changed). */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_33);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_two_player_setup_menu);
 
 /* Script opcode: allocates two 0x2868-byte copies of g_battle_state per side in g_battle_state_copies, fills
  * the first with the current state and clears the side's pick (0xFFFF). */

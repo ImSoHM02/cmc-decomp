@@ -195,9 +195,9 @@ Listed in `jtbl_004243C0`. Calls in other units [`board_marker_move_to_cell`](ga
 
 `0x3A7460`, 96 bytes, C.
 
-Script opcode: func_00364D50 with the current actor's index (D_00503230.current), then func_00397640 on that actor with D_004934C0; what the two do is not known yet.
+Script opcode: func_00364D50 with the current actor's index (D_00503230.current), then actor_card_effect_target_mask on that actor with D_004934C0; what the two do is not known yet.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_00364D50`](game_35A5E0.md#func_00364d50), [`func_00397640`](game_38C400.md#func_00397640).
+Listed in `jtbl_004243C0`. Calls in other units [`func_00364D50`](game_35A5E0.md#func_00364d50), [`actor_card_effect_target_mask`](game_38C400.md#actor_card_effect_target_mask).
 
 ### `script_op_board_highlight_reset`
 
@@ -211,9 +211,9 @@ Listed in `jtbl_004243C0`. Calls in other units [`board_set_flags`](game_35A5E0.
 
 `0x3A7500`, 560 bytes, guarded (87.5%).
 
-Script opcode: fills the list D_004933B0 for the current actor (func_00398D90) and jumps by op[0..1] when it is not empty and, for a card record of attribute 1, some listed actor has another owner; otherwise by op[2..3] after the operands.
+Script opcode: fills the list D_004933B0 for the current actor (actor_card_effect_list_targets_at) and jumps by op[0..1] when it is not empty and, for a card record of attribute 1, some listed actor has another owner; otherwise by op[2..3] after the operands.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_00398D90`](game_38C400.md#func_00398d90).
+Listed in `jtbl_004243C0`. Calls in other units [`actor_card_effect_list_targets_at`](game_38C400.md#actor_card_effect_list_targets_at).
 
 ### `script_op_4243C0_25`
 
@@ -255,9 +255,9 @@ Listed in `jtbl_004243C0`. Calls in other units [`battle_attack_calc`](game_32B1
 
 `0x3A8B30`, 480 bytes, guarded (99.2%).
 
-Script opcode: for the current actor, flag 0x456 is set or cleared at random (rand_n(2)), and so is 0x45C when its card record has attribute 1 and value 5; then func_00398200 fills the list D_004933B0 for it from an empty one.
+Script opcode: for the current actor, flag 0x456 is set or cleared at random (rand_n(2)), and so is 0x45C when its card record has attribute 1 and value 5; then actor_card_effect_list_targets fills the list D_004933B0 for it from an empty one.
 
-Listed in `jtbl_004243C0`. Calls in other units [`rand_n`](game_2B2C00.md#rand_n), [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`func_00398200`](game_38C400.md#func_00398200).
+Listed in `jtbl_004243C0`. Calls in other units [`rand_n`](game_2B2C00.md#rand_n), [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`actor_card_effect_list_targets`](game_38C400.md#actor_card_effect_list_targets).
 
 ### `script_op_list_next`
 

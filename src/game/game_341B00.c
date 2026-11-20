@@ -1071,14 +1071,14 @@ void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos) {
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_card_stats);
 
 /* Writes the text ids of the actor's card effect into the packet `buf` and the numbers the text
- * shows into `nums`; the last step of func_00347F70.
+ * shows into `nums`; the last step of battle_screen_card_ranges.
  * Without a usable effect (record type 0 or actor_level_reached false) it writes 0x1FF twice.
  * Otherwise it writes the D_0041AB90 record index (card 0x115 mapped by element and level) and
  *   0x200 + the record's halfword 0x0C, then by that text number (a switch over about a hundred
  *   values, 0xC9 among them) the power (actor 0x168), the record's low nibble of byte 0x0B, both,
  *   or nothing to `nums` (func_0030B290 with 0x4284 or 0x4285).
  * Pads the packet with 0x17F up to three entries. */
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_003471F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_put_card_effect_text);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);
 
@@ -1092,8 +1092,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);
  * Effect: when the card has a usable effect (record type set, actor_level_reached), 0 and the
  *   grid of the record's pattern (byte 6), its centre 0x2A unless byte 2 bit 0x10 (not the user)
  *   is set; uses left (info 0x15) over the record's uses (0x0A) and the cost (0x08), each shown
- *   as 0x9B with 0xF0 padding when 0; then the effect text (func_003471F0). */
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347F70);
+ *   as 0x9B with 0xF0 padding when 0; then the effect text (battle_screen_put_card_effect_text). */
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_card_ranges);
 
 /* A box around text 2 of the message table, centred on the 640-pixel screen. */
 s32 func_00349090(MsgBuf *pkt) {

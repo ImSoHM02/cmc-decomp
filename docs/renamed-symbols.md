@@ -646,7 +646,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0037D990` | `script_op_4174A0_13` | function | game/game_378090 | namefill1 |
 | `func_0037E430` | `script_op_4174A0_16` | function | game/game_378090 | namefill1 |
 | `func_0037F3A0` | `script_op_4174A0_29` | function | game/game_37E970 | namefill1 |
-| `func_0037FD70` | `script_op_4174A0_33` | function | game/game_37E970 | namefill1 |
 | `func_00381AC0` | `script_op_4594B0_2` | function | game/game_37E970 | namefill1 |
 | `func_00381EE0` | `script_op_4594B0_3` | function | game/game_37E970 | namefill1 |
 | `func_00382760` | `script_op_4594B0_7` | function | game/game_37E970 | namefill1 |
@@ -767,7 +766,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003B4550` | `script_op_424660_28` | function | game/game_3B1960 | namefill1 |
 | `func_003B48D0` | `script_op_424660_32` | function | game/game_3B1960 | namefill1 |
 | `func_003B4BE0` | `script_op_424660_35` | function | game/game_3B1960 | namefill1 |
-| `func_003B4D10` | `script_op_424660_36` | function | game/game_3B1960 | namefill1 |
 | `func_003B5C10` | `script_op_424660_37` | function | game/game_3B1960 | namefill1 |
 | `func_003B63A0` | `script_op_424660_41` | function | game/game_3B1960 | namefill1 |
 | `func_003B6E90` | `script_op_424660_44` | function | game/game_3B1960 | namefill1 |
@@ -3869,3 +3867,13 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc150__17igStackMemoryPoolFP14igEventTracker` | `setEventTracker__17igStackMemoryPoolFP14igEventTracker` | function | alchemy/alchemy_1169E0 | aread8 |
 | `vfunc154__17igStackMemoryPoolFv` | `getPoolIndex__17igStackMemoryPoolFv` | function | alchemy/alchemy_1169E0 | aread8 |
 | `vfunc158__17igStackMemoryPoolFi` | `setPoolIndex__17igStackMemoryPoolFi` | function | alchemy/alchemy_1169E0 | aread8 |
+| `func_00396FC0` | `actor_card_effect_can_target` | function | game/game_38C400 | bigname2 |
+| `func_00397640` | `actor_card_effect_target_mask` | function | game/game_38C400 | bigname2 |
+| `func_00398200` | `actor_card_effect_list_targets` | function | game/game_38C400 | bigname2 |
+| `func_00398D90` | `actor_card_effect_list_targets_at` | function | game/game_38C400 | bigname2 |
+| `func_00347F70` | `battle_screen_card_ranges` | function | game/game_341B00 | bigname2 |
+| `func_003471F0` | `battle_screen_put_card_effect_text` | function | game/game_341B00 | bigname2 |
+| `func_0034C640` | `script_op_target_status` | function | game/game_34A070 | bigname2 |
+| `script_op_4174A0_33` | `script_op_two_player_setup_menu` | function | game/game_37E970 | bigname2 |
+| `func_003A2460` | `hit_waits_update` | function | game/game_39B9F0 | bigname2 |
+| `script_op_424660_36` | `script_op_group_combo_anim` | function | game/game_3B1960 | bigname2 |

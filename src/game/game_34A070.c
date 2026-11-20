@@ -118,7 +118,7 @@ s32 script_op_money_after_pay(MsgBuf *pkt);
 s32 func_00353100(MsgBuf *pkt);
 s32 script_op_money_after_receive(MsgBuf *pkt);
 s32 script_op_item_list_window(void); s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text); s32 script_op_card_list_window(void); s32 script_op_item_list_window_at_cursor(void);
-s32 func_0034C640(void); s32 script_op_nop_417200_42(void); s32 script_op_nop_417200_43(void); s32 script_op_player_first_actor_level(MsgBuf *pkt);
+s32 script_op_target_status(void); s32 script_op_nop_417200_42(void); s32 script_op_nop_417200_43(void); s32 script_op_player_first_actor_level(MsgBuf *pkt);
 s32 script_op_player_field_actor_list(MsgBuf *pkt); s32 script_op_nop_417200_50(void); s32 script_op_level_up_stats(MsgBuf *pkt);
 s32 func_0034E800(void); s32 script_op_nop_417200_55(void); s32 func_0034F160(void); s32 script_op_nop_417200_59(void);
 s32 script_op_nop_417200_63(void); s32 func_0034F8D0(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
@@ -451,7 +451,7 @@ s32 func_0034C5D0(MsgBuf *pkt) {
  *   for the attack).
  * Ends by mode: 0xF0 (modes 0 and 4, or 1 when the target is not owned by g_battle_player) or
  *   0x2E, and the codes 0xF0 0x54 (mode 1), 0xA4 0x6C (2), 0xF0 0x6C (3) or 0 0. */
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034C640);
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_target_status);
 
 /* The side mark of actor D_00505220 (0x9D twice for owner 0, 0x9E for the other side), then the glyphs
  * of its element through the tables D_00416CB0 and D_00416CC0. Returns 1. */

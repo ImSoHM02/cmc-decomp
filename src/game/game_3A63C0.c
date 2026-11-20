@@ -53,7 +53,7 @@ extern "C" {
 extern UnkValueTable *D_005055C0;
 extern char D_004934C0[];
 void func_00364D50(u8 index);
-void func_00397640(UnkActor *actor, char *arg1);
+void actor_card_effect_target_mask(UnkActor *actor, char *arg1);
 
 void board_set_flags(Board *board, s32 arg1, s32 arg2);
 void board_highlight_clear(Board *board);
@@ -373,12 +373,12 @@ extern "C" s32 script_op_marker_to_player_cell(void) {
 }
 
 /* Script opcode: func_00364D50 with the current actor's index (D_00503230.current), then
- * func_00397640 on that actor with D_004934C0; what the two do is not known yet. */
+ * actor_card_effect_target_mask on that actor with D_004934C0; what the two do is not known yet. */
 extern "C" s32 script_op_4243C0_22(void) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
 
     func_00364D50(D_00503230.current);
-    func_00397640(actor, D_004934C0);
+    actor_card_effect_target_mask(actor, D_004934C0);
     return 1;
 }
 
@@ -390,9 +390,9 @@ s32 script_op_board_highlight_reset(void) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void func_00398D90(UnkActor *actor, u8 *list, u16 *count, u8 a, u8 b);
+extern "C" void actor_card_effect_list_targets_at(UnkActor *actor, u8 *list, u16 *count, u8 a, u8 b);
 
-/* Script opcode: fills the list D_004933B0 for the current actor (func_00398D90) and jumps by
+/* Script opcode: fills the list D_004933B0 for the current actor (actor_card_effect_list_targets_at) and jumps by
  * op[0..1] when it is not empty and, for a card record of attribute 1, some listed actor has
  * another owner; otherwise by op[2..3] after the operands. */
 extern "C" s32 script_op_jump_if_list_at_cursor(void) {
@@ -404,7 +404,7 @@ extern "C" s32 script_op_jump_if_list_at_cursor(void) {
 
     g_actor_set.menu.index = 0;
     g_actor_set.menu.count = 0;
-    func_00398D90(actor, D_004933B0, &g_actor_set.menu.count, g_cursor_cell_x, g_cursor_cell_y);
+    actor_card_effect_list_targets_at(actor, D_004933B0, &g_actor_set.menu.count, g_cursor_cell_x, g_cursor_cell_y);
     if (attr == 1) {
         s32 i;
         other = 0;
@@ -474,12 +474,12 @@ extern "C" {
 s32 rand_n(s32 range);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
-void func_00398200(UnkActor *actor, u8 *list, u16 *count);
+void actor_card_effect_list_targets(UnkActor *actor, u8 *list, u16 *count);
 }
 
 #ifdef NON_MATCHING
 /* Script opcode: for the current actor, flag 0x456 is set or cleared at random (rand_n(2)),
- * and so is 0x45C when its card record has attribute 1 and value 5; then func_00398200 fills
+ * and so is 0x45C when its card record has attribute 1 and value 5; then actor_card_effect_list_targets fills
  * the list D_004933B0 for it from an empty one. */
 extern "C" s32 script_op_list_fill_roll(void) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
@@ -500,7 +500,7 @@ extern "C" s32 script_op_list_fill_roll(void) {
     }
     g_actor_set.menu.index = 0;
     g_actor_set.menu.count = 0;
-    func_00398200(actor, D_004933B0, &g_actor_set.menu.count);
+    actor_card_effect_list_targets(actor, D_004933B0, &g_actor_set.menu.count);
     return 1;
 }
 #else
