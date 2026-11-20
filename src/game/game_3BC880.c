@@ -2171,8 +2171,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_target_attack);
  *   of the reach values) is not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C8560);
 
-/* Scores actor `index`'s attack moves for ai_choose_attack_move with battle_attack_calc_at and returns
- * a byte; what it returns exactly is not read yet. */
+/* Plans the attacks of actor `index`'s whole side and returns the target (AIMove.target) of the
+ * move it plans for `index`, 0xFF when none (for ai_choose_attack_move).
+ * - For each of the side's 16 actors and each of the other side's 16, keeps the highest damage
+ *   (battle_attack_calc_at, AttackSideState 0x06) of the live attack moves (flags 1 and 4) in
+ *   ai->moves and that move's index, then lists per attacker the targets it can damage.
+ * - Tries every combination of one listed target per attacker (an odometer over the lists),
+ *   taking the damage from the live targets' info hp: a target at 0 counts as a kill.
+ * - Keeps the combination with fewer kills than the best so far, or as many and less total hp
+ *   left. The best starts at 0 kills, so as the code reads only combinations without a kill are
+ *   ever kept (the one leaving the least hp); a game bug or a misreading, to check in game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CA640);
 
 /* Picks which of the `count` effect moves at `moves` (ai_add_effect_moves) actor `index` uses, by
