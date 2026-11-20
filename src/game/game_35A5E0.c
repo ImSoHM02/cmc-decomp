@@ -582,6 +582,20 @@ s32 board_name_number(const char *name) {
     return n;
 }
 
+/* Splits the stage entry `slot` (the board's own entry at 0xD8 from script_op_board_load) into the
+ * board's entries by the names of its scene's top nodes, and returns how many it made (-1 when
+ * the slot is empty or its scene is not built, or when the board already has entries and `keep`
+ * is 0).
+ * Names start with '_' and board_name_number reads their number n: "_E<k><n>" makes entry n with
+ * clip k (actor_set_clip_by_index, 0 read as 1); "_O<n>" makes entry n as a held object of the
+ * board's group at 0xE4 (scene node 6), its bounding box at 0x14C grown over the node tree
+ * (node_visit_tree_with_matrix with scene_node_grow_box); "_A1" moves the node into the group at
+ * 0x6C and other "_A" names into the group at 0x70 (none for board number 6), which is merged into
+ * 0x6C afterwards; "_S" keeps an igGroup node at 0x74. Each entry n is made once with
+ * stage_entry_create_clip_list (flags 0x20000020), takes the source entry's transform and goes in
+ * the id table at 0xE0 (count 0xDC: the highest n + 1, old ids kept when `keep` is set); the split
+ * nodes leave the source scene. With `keep` 0 two calls on the source entry's animation objects (0x120 and 0xCC) pass mode
+ * 0xC0000000 (not read); the saved colours at 0x54 are reallocated for the new count. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035D610);
 
 /* Links stage entry `index` after the board's entry and stores `id` in it; first resets the
