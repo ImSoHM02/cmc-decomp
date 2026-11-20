@@ -383,10 +383,19 @@ Board *board_delete(Board *board, s32 flags) {
  * (func_0035C240), and moves the marker parts; the order and the conditions are not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_update);
 
-/* Called by board_update: casts an igRay through g_ray_probe from the camera (g_camera's
- * angles in quarter turns) towards the marker position g_board_marker.pos and sets the alpha of board
- * entries (func_0033A190, func_00338610) from the cell lists and the cursor cell; most likely
- * fades what hides the cursor, which is not confirmed. */
+/* Fades out the board entries that stand between the camera and the cursor cell and fades the
+ * others back in; board_update calls it each frame.
+ * - Clears entry flag 0x100000 (func_00338610) on every board entry, then, when the board has the
+ *   "_O" group at 0xE4 (board_make_entries_from_nodes), marks the entries in the way with it:
+ *   by the entry's list at 0x170 (packed cell x, cell y and a bit per camera quarter turn, the
+ *   quarter from g_camera's yaw), by the board's per-cell lists (layer quarter + 4, + 8 more in
+ *   camera state 0xC) when board flag 0x20000 is set, or else by an igRay in g_ray_probe 0x50 from
+ *   beyond the camera to the cursor cell's point (2.0 above the cell) tested against the entry's
+ *   box at 0x14C (func_001D9780). A marked entry also marks the entries of its list at 0x16C.
+ *   Game flag 0x442 turns the marking off.
+ * - Every "_O" entry (flag 0x80000, byte 0xFE set) then fades by func_0033A190: marked (or all
+ *   with game flag 0x4A5) to alpha 0, the rest back to 0x80, over its distance * 15 / 128 (0 when
+ *   board flag 0x40000 asks for at once). Board flag 0x40000 is cleared at the end. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035C240);
 
 /* Loads a board: creates its stage entry from the data's first block, builds the grid from the

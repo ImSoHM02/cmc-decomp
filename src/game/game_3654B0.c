@@ -572,10 +572,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_hex_digit_uv);
  * and returns it; board_highlight_rebuild and board_highlight_show hand it to g_scene. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_highlight_build);
 
-/* Builds a board highlight like board_highlight_build, with board_quad_color_grey's grey as one more colour; how the two differ is not known yet. */
+/* Builds the move-range highlight and returns it: quads (vertex colours from board_quad_color_none
+ * to board_quad_color_grey) over the cells whose flags match the mask, raised by the float, written
+ * into the igAttrSet the board keeps at 0xC4 (its igGeometry children; blend function by flags
+ * 0x60000000 from D_004419E0). Every caller (board_update, board_move_range_show,
+ * script_op_list_actor_load_card) passes mask 1, the move-range cell flag, and 0.1, and stores the
+ * result at board refC0. func_003687C0 is the same code on the attrset at 0xBC. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00367E90);
 
-/* Builds a board highlight like func_00367E90 (same size and callees); how they differ is not known yet. */
+/* Builds the attack-range highlight: func_00367E90's code with one difference: it fills the
+ * igAttrSet the board keeps at 0xBC. Every caller (board_update, script_op_board_new_ref,
+ * script_op_list_actor_load_card) passes mask 0x10, the attack-range cell flag, and 0.1 or 0.15, and
+ * stores the result at board refB8. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003687C0);
 
 /* Builds a geometry of quads over the cells whose flags have `a`, sorted by height (board_sort_cells_by_height), with digit
