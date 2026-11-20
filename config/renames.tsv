@@ -3357,3 +3357,59 @@ func_00309DE0	battle_obj_top	function	read28	y less half its message window's he
 func_00309E70	battle_obj_right	function	read28	window width plus battle_obj_left
 func_00309F50	battle_obj_bottom	function	read28	window height plus battle_obj_top
 func_0030A030	battle_obj_on_anim_end	function	read28	animation-end callback: sets flag 4 and the changed bits 1 and 2
+# read29, 2026-11-20
+func_002B4C50	anim_init	function	read29	clears the bit map (memset D_0048F840) and sets up D_0048F810 with heap_init over D_00487810; called by func_002B6B30
+func_002B4CC0	anim_bit_alloc	function	read29	takes the next free bit of the 0x200-bit map from its cursor, -1 when full
+func_002B4E30	anim_start	function	read29	core of anim_value_start: allocates a tracked node (anim_bit_alloc, heap_alloc) for a value, target, type, steps, mode and time
+func_002B52D0	anim_node_update	function	read29	steps one node: adds the frame time to the elapsed time (0x18) against the duration (0x14), interpolates by type (color_lerp), calls the callback at 0x1C, frees the node at the end
+func_002B5E80	anim_find_value	function	read29	the tracked node whose value address equals the argument, or NULL
+func_002B5F50	anim_stop_value	function	read29	frees the node of one value address (bit and heap block); 1 if found
+func_002B6000	anim_stop_in_range	function	read29	frees every node whose value address lies in [start, end) with interrupts off; returns the count
+func_002B6100	anim_update_in_range	function	read29	anim_node_update on every node whose value lies in [start, end); the main loop func_002B6C80 calls it
+func_002B62B0	anim_node_overlaps	function	read29	whether another node animates an address inside this node's value
+func_002B6340	anim_node_set_callback	function	read29	sets the node's callback (0x1C) and its argument (0x20) when the node is not NULL
+func_002B6360	anim_set_callback	function	read29	anim_node_set_callback on every node of a value address
+func_002B63C0	anim_node_wrap_angle	function	read29	reads from (0x30) and to (0x34) with value_read type 8 and moves to within pi of from
+func_002B6480	anim_node_wrap_angles	function	read29	the same for three angles at 0x30/0x40
+func_002B6520	anim_set_elapsed_in_range	function	read29	sets the elapsed time (0x18, anim_node_update) of every node in [start, end)
+D_0048F810	g_anim_heap	data	read29	block heap of the tracked nodes (anim_init; every anim_* walks its slots)
+D_00487810	g_anim_heap_buffer	data	read29	0x8000 bytes given to heap_init by anim_init (slot table, then nodes from 0x1000)
+UnkTrackNode	AnimNode	type	read29	the tracked node of one animated value (anim_start, anim_node_update)
+UnkTrackSlot	AnimSlot	type	read29	8-byte slot of g_anim_heap pointing to a node
+UnkTrackHeap	AnimHeap	type	read29	view of g_anim_heap (slots, last index)
+UnkBitMap	AnimBitMap	type	read29	the 0x200-bit node map and its cursor at D_0048F840 (anim_bit_alloc)
+func_002B2C00	camera_node_set_fov	function	read29	animates 0x150, the fov argument of the perspective func_001DAB70 in func_002B3060; script_op_camera_set_fov calls it
+func_002B2C70	camera_node_set_near	function	read29	sets 0x154, the nearZ argument of func_001DAB70, and marks the projection dirty (flag 8)
+func_002B2C90	camera_node_set_far	function	read29	sets 0x158, the farZ argument of func_001DAB70, and marks the projection dirty
+func_002B3060	camera_node_get_projection	function	read29	rebuilds the projection (0x88) with func_001DAB70 when flag 8 is set and returns it
+func_002B2CB0	camera_node_move_offset	function	read29	sets or animates the 2D screen offset pair at 0x160 (script_op_4153F0_6)
+func_002B2D90	camera_node_set_offset_x	function	read29	animates 0x160, the x that func_002B2DF0 turns into the GS screen offset
+func_002B2DC0	camera_node_set_offset_y	function	read29	animates 0x164, the y of the same offset
+func_002B2DF0	camera_node_apply_screen_offset	function	read29	sets the GS screen offset from 0x160/0x164 (or the shake, flag 0x200)
+func_002B2F40	camera_reset_screen_offset	function	read29	sets the GS screen offset back to the centre (0x6C00, 0x7200)
+func_002B3000	camera_node_set_points_offset_x	function	read29	animates 0x168, the screen x offset func_002B3F50 uses while drawing the points
+func_002B3030	camera_node_set_points_offset_y	function	read29	animates 0x16C, the y of the same offset
+func_002B3100	camera_node_copy	function	read29	copies another node's pose, position and 0x80/0x84; returns the node
+func_002B30C0	camera_node_copy_slot	function	read29	camera_node_copy from node index of g_camera_nodes
+func_002B31D0	camera_node_set_points	function	read29	callee of script_op_camera_set_points: gives the node its 2D points (count, time, mode); NULL and 0 free them
+func_002B3540	camera_node_move_point_x	function	read29	sets or animates the x of point index (points 0x17C, count 0x180), flag 0x20
+func_002B3650	camera_node_move_point_y	function	read29	the same for the y
+func_002B3760	camera_node_free_points	function	read29	stops and frees the points, drops 0x174/0x178, clears flags 4 and 0x20
+func_002B3840	camera_node_write_points	function	read29	writes the closed point loop into the vertex array at 0x174 (vtx_write_points_2d)
+func_002B38F0	camera_node_update	function	read29	per-frame node work (handbook 13, gamemid3); camera_nodes_update calls it for each node
+func_002B3AD0	camera_node_aim	function	read29	view matrix from the position along the rotated forward axis (func_001DAFD0); mode 3
+func_002B3E70	camera_node_set_color	function	read29	sets or fades the colour at 0x184 (script_op_4153F0_4), flag 0x20
+func_002B3F50	camera_node_draw_points	function	read29	flag 4: draws the node's point strip from its vertex array with the 0x168 offset
+func_002B4710	camera_node_get_shake	function	read29	the screen-shake offset swinging between 0x190 and 0x19C (handbook 3.6, game53)
+func_002B4890	camera_node_apply_shake	function	read29	moves the node matrix by camera_node_get_shake (flag 0x100)
+func_002B49A0	camera_nodes_delete	function	read29	destroys the six nodes and frees the slots when flag > 0 (ruling read2)
+func_002B4A40	camera_nodes_update	function	read29	camera_node_update on each node unless hidden; game_systems_update calls it
+func_002B4AE0	camera_nodes_create	function	read29	replaces slot index with a new 0x2D0-byte node and returns it
+func_002B4B90	camera_nodes_select	function	read29	makes node n (created if missing) g_camera and the current number; returns it
+func_002B6590	app_register_classes	function	read29	main calls it first: registerClass of 177 Alchemy classes
+func_002B6B30	game_init	function	read29	main calls it once: clock, game_systems_create, anim_init, script, sound, actors, board
+func_002B6C80	game_frame	function	read29	main calls it every frame before func_002A9E20: pads, scripts, anim_update_in_range, sound, actors, play time
+func_002B7580	rand_init	function	read29	fills the 97-entry table rand_n draws from
+D_0048FC60	g_rand_table	data	read29	97 15-bit values from rand_init, drawn by rand_n
+D_0048FD28	g_rand_index	data	read29	index of rand_n into g_rand_table (96 after rand_init)
+func_002B76D0	prev_power_of_two	function	read29	largest power of two not above n; the mirror of next_power_of_two
