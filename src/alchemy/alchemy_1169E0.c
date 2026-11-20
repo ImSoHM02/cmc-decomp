@@ -4413,6 +4413,7 @@ void igMemoryPool::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Creates and returns igMemoryPool's meta object (base igObject, instance size 0x8). */
 igObjectRef igMemoryPool::arkRegister() {
     igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igMemoryPool", 0x8, NULL, NULL, arkRegisterFields, NULL,
@@ -9242,6 +9243,8 @@ igArenaMemoryPool* igArenaMemoryPool::instantiateFromPool(igMemoryPool* pool) {
     return (igArenaMemoryPool*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igArenaMemoryPool on the system heap to read its vtable pointer, deletes it
+   and returns the vtable. */
 void* igArenaMemoryPool::instantiateVtable() {
     igArenaMemoryPool* object = new (0, g_default_mem_pool) igArenaMemoryPool;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -18675,6 +18678,8 @@ void igMemoryPool::operator delete(void* object) {
     free(object);
 }
 
+/* Out-of-memory callback: asks the global hook D_00470A90 whether to retry an allocation of size
+   bytes that failed for reason; without a hook it retries only for reason 4. */
 bool igMemoryPool::vfunc54(unsigned int size, int reason) {
     if (D_00470A90) {
         return D_00470A90(this, size, reason);
@@ -18682,10 +18687,13 @@ bool igMemoryPool::vfunc54(unsigned int size, int reason) {
     return reason == 4;
 }
 
+/* Registers the pool in the global pool arrays (func_00152400), which hands it its pool handle
+   through slot 0x158. */
 void igMemoryPool::vfunc28() {
     func_00152400(this);
 }
 
+/* Clears the pool's entry in the global pool arrays (func_001524F0). */
 void igMemoryPool::vfunc2C() {
     func_001524F0(this);
 }
@@ -18702,6 +18710,8 @@ extern "C" void func_00152180(igMemoryPool* pool) {
     D_00470AA8 = pool;
 }
 
+/* Sets the global memory dictionary D_00470AC0 (the block-to-pool map): the old one, when
+   different, gets a call to its slot 0x60 and is released first. */
 extern "C" void func_001521F0(igMemoryDictionary* dictionary) {
     igMemoryDictionary* current = D_00470AC0;
     if (current != dictionary) {
@@ -18714,6 +18724,8 @@ extern "C" void func_001521F0(igMemoryDictionary* dictionary) {
     }
 }
 
+/* Looks a block up in the global memory dictionary and stores the pool that owns it; succeeds
+   when found, else stores NULL and fails. */
 extern "C" igResult func_00152280(void* block, igMemoryPool** pool) {
     if (D_00470AC0) {
         unsigned int index;
@@ -18728,6 +18740,8 @@ extern "C" igResult func_00152280(void* block, igMemoryPool** pool) {
     return D_0042B278;
 }
 
+/* Records in the global memory dictionary that a block belongs to a pool (by its handle); fails
+   without a dictionary. */
 extern "C" igResult func_00152320(void* block, igMemoryPool* pool) {
     if (D_00470AC0) {
         return D_00470AC0->vfunc74((unsigned int)block, pool->vfunc154());
@@ -18735,6 +18749,7 @@ extern "C" igResult func_00152320(void* block, igMemoryPool* pool) {
     return D_0042B278;
 }
 
+/* Removes a block from the global memory dictionary; fails without a dictionary. */
 extern "C" igResult func_001523A0(void* block, igMemoryPool* pool) {
     if (D_00470AC0) {
         return D_00470AC0->vfunc78((unsigned int)block);
@@ -18742,6 +18757,7 @@ extern "C" igResult func_001523A0(void* block, igMemoryPool* pool) {
     return D_0042B278;
 }
 
+/* Returns pool 3 of the named pool table (func_00159600(3)). */
 extern "C" igMemoryPool* func_001523F0() {
     return func_00159600(3);
 }
@@ -18784,6 +18800,8 @@ extern "C" void func_00152400(igMemoryPool* pool) {
 
 extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool);
 
+/* Clears a pool's entry (sets it to NULL) in the pool array it belongs to, chosen by slot 0x6C,
+   when it is there. */
 extern "C" void func_001524F0(igMemoryPool* pool) {
     if (!pool->vfunc6C()) {
         int index = func_0015AA70(D_00470AB0, pool);
@@ -18822,25 +18840,33 @@ extern "C" igMemoryPool* func_00152580(void* block) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00152580);
 #endif
 
+/* Base body of slot 0x15C: fails without doing anything. */
 igResult igMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
     return D_0042B278;
 }
 
+/* Base body of slot 0x160 (compare pool indexes with 64): always false. */
 bool igMemoryPool::vfunc160(igMemoryPool* other) {
     return false;
 }
 
+/* Base body of slot 0x164: no block belongs to a sub-pool here, so it returns -1. */
 int igMemoryPool::vfunc164(void* block) {
     return -1;
 }
 
+/* Returns the pool's handle, the index in its pool array times two plus the array bit
+   (func_00152700). */
 int igMemoryPool::vfunc154() {
     return func_00152700(this);
 }
 
+/* Base body of slot 0x158 (receives the pool handle at registration): ignores it. */
 void igMemoryPool::vfunc158(int arg) {
 }
 
+/* Returns a pool's handle: twice its index in D_00470AB0, or twice its index in D_00470AB8 plus
+   1 for pools whose slot 0x6C is true; 0 before the pools are ready. */
 extern "C" int func_00152700(igMemoryPool* pool) {
     if (D_00470908->_poolsReady && !pool->vfunc6C()) {
         return func_0015AA70(D_00470AB0, pool) << 1;
@@ -18851,6 +18877,8 @@ extern "C" int func_00152700(igMemoryPool* pool) {
     return 0;
 }
 
+/* Returns the pool with a given handle (func_00152700's inverse): the low bit picks D_00470AB8
+   or D_00470AB0, the rest is the index. */
 extern "C" igMemoryPool* func_00152790(int index) {
     if (index & 1) {
         return D_00470AB8->_data[index >> 1];
@@ -18858,14 +18886,18 @@ extern "C" igMemoryPool* func_00152790(int index) {
     return D_00470AB0->_data[index >> 1];
 }
 
+/* Base body of slot 0xA4: fails without doing anything. */
 igResult igMemoryPool::vfuncA4(unsigned int size) {
     return D_0042B278;
 }
 
+/* Base body of slot 0xA8: returns 0. */
 unsigned int igMemoryPool::vfuncA8() {
     return 0;
 }
 
+/* Configures the pool from its igMemoryPoolInfo: sets the maximum size (slot 0x9C) when the
+   info's _maxSize is non-zero, and succeeds. */
 igResult igMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     if (info->_maxSize) {
         vfunc9C(info->_maxSize);
@@ -18873,6 +18905,8 @@ igResult igMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     return D_0042B270;
 }
 
+/* Prints the pool's statistics: the title line when the title is non-empty, then the values of
+   slots 0xB4, 0xB8 and 0xA0 on one line. */
 void igMemoryPool::vfunc148(const char* title) {
     if (title && *title) {
         func_00164010(D_004294F0, title);
@@ -18882,10 +18916,13 @@ void igMemoryPool::vfunc148(const char* title) {
     func_00164260();
 }
 
+/* Base trim: frees nothing and returns false. */
 bool igMemoryPool::trim() {
     return 0;
 }
 
+/* Trims every active pool of both global pool arrays, from the last entry down, and returns true
+   when any of them freed something; this pool itself plays no part. */
 bool igMemoryPool::vfunc68() {
     bool result = false;
     int i;
@@ -18904,26 +18941,31 @@ bool igMemoryPool::vfunc68() {
     return result;
 }
 
+/* Allocates size bytes through slot 0xC4. */
 void* igMemoryPool::vfuncF0(unsigned int size) {
     return vfuncC4(size);
 }
 
+/* Duplicates a string into the pool (strlen + 1 bytes through slot 0xC4) and returns the copy. */
 char* igMemoryPool::vfuncDC(const char* string) {
     char* copy = (char*)vfuncC4(strlen(string) + 1);
     strcpy(copy, string);
     return copy;
 }
 
+/* Duplicates a string into an aligned block of the pool and returns the copy. */
 char* igMemoryPool::vfuncE0(const char* string, unsigned short alignment) {
     char* copy = (char*)alloc(strlen(string) + 1, alignment);
     strcpy(copy, string);
     return copy;
 }
 
+/* Base event tracker getter: a pool without a tracker returns NULL. */
 igEventTracker* igMemoryPool::vfunc14C() {
     return NULL;
 }
 
+/* Base event tracker setter: keeps nothing and only releases the counted reference it is handed. */
 void igMemoryPool::vfunc150(igEventTracker* tracker) {
     if (tracker) {
         igRef<igEventTracker>::release(tracker);
@@ -18932,10 +18974,13 @@ void igMemoryPool::vfunc150(igEventTracker* tracker) {
 
 extern "C" int D_003F02B8;
 
+/* Sets the global event mask D_003F02B8 that slot 0xF8 tests before reporting an event record. */
 extern "C" void func_00152B70(int mask) {
     D_003F02B8 = mask;
 }
 
+/* Hands an allocation event record to the pool's event tracker (slot 0x14C, then the tracker's
+   0x60 at depth + 1) when mask is 0 or shares a bit with the global event mask D_003F02B8. */
 void igMemoryPool::vfuncF8(igEventRecord* record, unsigned int mask, int depth) {
     if (mask == 0 || (mask & D_003F02B8) != 0) {
         igEventTracker* tracker = vfunc14C();
@@ -18945,6 +18990,9 @@ void igMemoryPool::vfuncF8(igEventRecord* record, unsigned int mask, int depth) 
     }
 }
 
+/* Tracked form of slot 0xC0: allocates a block and, when it succeeds, reports a type 1
+   (allocation) event record with the block's size and the pool's alignment through slot 0xF8;
+   returns the block. */
 void* igMemoryPool::vfuncFC(unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth) {
     void* block = vfuncC0();
     if (block != NULL) {
@@ -19139,9 +19187,11 @@ extern "C" void func_00153D40(igMemoryPool* pool) {
     pool->vfunc16C();
 }
 
+/* Base body of slot 0x168: does nothing. */
 void igMemoryPool::vfunc168() {
 }
 
+/* Base body of slot 0x16C: does nothing. */
 void igMemoryPool::vfunc16C() {
 }
 
@@ -19167,6 +19217,8 @@ extern "C" unsigned long func_00153DC0() {
     return total;
 }
 
+/* Base body of slot 0x80 (an option switch the arena pool keeps in _poolOptionFlags): fails
+   without doing anything. */
 igResult igMemoryPool::vfunc80(bool enable) {
     return D_0042B278;
 }
@@ -27225,6 +27277,8 @@ void igArenaMemoryPool::vfunc148(const char* title) {
 
 extern "C" void func_0017C3A0(igArenaMemoryPool* pool);
 extern "C" void func_0017C3E0(igArenaMemoryPool* pool);
+/* Checks the heap under the allocation lock: slot 0x180 between func_0017C3A0 and func_0017C3E0;
+   returns its result. */
 igResult igArenaMemoryPool::vfunc17C() {
     func_0017C3A0(this);
     igResult result = vfunc180();
@@ -27234,6 +27288,8 @@ igResult igArenaMemoryPool::vfunc17C() {
 
 extern "C" igResult ig_arena_memory_pool_check_heap(igArenaMemoryPool* pool);
 extern "C" void func_0016FEC0(igArenaMemoryPool* pool);
+/* Checks the heap (ig_arena_memory_pool_check_heap), then runs func_0016FEC0 on the pool;
+   returns the check's result. */
 igResult igArenaMemoryPool::vfunc180() {
     igResult result = ig_arena_memory_pool_check_heap(this);
     func_0016FEC0(this);
@@ -27318,6 +27374,10 @@ extern "C" int func_00173680(igArenaMemoryPool* pool, int pad) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00173680);
 #endif
 
+/* Gives free memory of a growable arena (one without a fixed _size) back to the system: after
+   func_00177EE0 it walks the range pairs of the arena state from the last one down and drops
+   each pair that ig_arena_memory_pool_trim_arena_block releases. Returns true when any range
+   went back; a fixed arena returns false, and a broken range count warns and returns false. */
 bool igArenaMemoryPool::trim() {
     igArenaState* state = _arenaState;
     int i;
@@ -27386,6 +27446,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017A600);
 
 extern "C" void func_00177EE0(igArenaMemoryPool* pool);
 extern "C" int func_00173680(igArenaMemoryPool* pool, int pad);
+/* Runs func_00177EE0 on the arena, then func_00173680 with arg. */
 extern "C" void func_0017BA70(igArenaMemoryPool* pool, int arg) {
     func_00177EE0(pool);
     func_00173680(pool, arg);
@@ -27393,6 +27454,9 @@ extern "C" void func_0017BA70(igArenaMemoryPool* pool, int arg) {
 
 extern "C" void ig_arena_memory_pool_set_pool_option_flags(igArenaMemoryPool* pool, int flags);
 
+/* Configures the pool from its igMemoryPoolInfo: the base sets the maximum size, then the
+   release option, checking and message strings are searched for their known words to set
+   _poolOptionFlags, the heap check level and the message level. */
 igResult igArenaMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     igResult result;
     int flags;
@@ -27464,6 +27528,9 @@ igResult igArenaMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     return result;
 }
 
+/* Activates the pool: clears the statistics, sets _isActive, turns the allocation lock on when
+   option 8 is set, and pre-sizes the arena (allocates and frees 16 bytes) when a pre-size is
+   set. Does nothing when already active. */
 void igArenaMemoryPool::vfunc70() {
     if (!_isActive) {
         _allocedBytes = 0;
@@ -27484,6 +27551,8 @@ void igArenaMemoryPool::vfunc70() {
     }
 }
 
+/* Resets the pool: a fixed arena clears its statistics and zeroes its 0x814-byte arena state; a
+   growable one runs func_0017BA70 instead. */
 void igArenaMemoryPool::vfunc74() {
     if (_size != 0) {
         _allocedBytes = 0;
@@ -27502,6 +27571,7 @@ void igArenaMemoryPool::vfunc74() {
     }
 }
 
+/* Deactivates the pool: clears _isActive and resets it through slot 0x74, when it was active. */
 void igArenaMemoryPool::vfunc78() {
     if (_isActive) {
         _isActive = false;
@@ -27509,14 +27579,19 @@ void igArenaMemoryPool::vfunc78() {
     }
 }
 
+/* Returns _isActive. */
 bool igArenaMemoryPool::getIsActive() {
     return _isActive;
 }
 
+/* Returns the raw memory block the arena was given at init (NULL for a growable arena). */
 void* igArenaMemoryPool::vfunc60() {
     return _rawMemory;
 }
 
+/* Gives an inactive pool its memory: block becomes the arena, of size rounded down to 4 bytes,
+   arg is kept as _isAlchemyMemory, and the statistics start at zero. Fails when the pool is
+   active. */
 igResult igArenaMemoryPool::init(void* block, unsigned long size, bool arg) {
     if (!_isActive) {
         _rawMemory = block;
@@ -27540,10 +27615,12 @@ igResult igArenaMemoryPool::init(void* block, unsigned long size, bool arg) {
     return D_0042B278;
 }
 
+/* Returns _isAlchemyMemory, the flag init was given. */
 bool igArenaMemoryPool::vfunc5C() {
     return _isAlchemyMemory;
 }
 
+/* Always 0: arena pools live in the first global pool array (D_00470AB0). */
 int igArenaMemoryPool::vfunc6C() {
     return 0;
 }
@@ -27572,14 +27649,17 @@ igResult igArenaMemoryPool::vfunc80(bool enable) {
     return D_0042B270;
 }
 
+/* Not supported by arena pools: fails. */
 igResult igArenaMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
 }
 
+/* Returns the arena state's size word at 0x808 (set to the arena size by init). */
 unsigned long igArenaMemoryPool::vfunc88() {
     return _arenaState->_size808;
 }
 
+/* Sets the maximum size; a fixed arena refuses a maximum above its size. */
 igResult igArenaMemoryPool::vfunc9C(unsigned long size) {
     if (_size == 0 || size <= _size) {
         _maxSize = size;
@@ -27588,10 +27668,13 @@ igResult igArenaMemoryPool::vfunc9C(unsigned long size) {
     return D_0042B278;
 }
 
+/* Returns the maximum size. */
 unsigned long igArenaMemoryPool::vfuncA0() {
     return _maxSize;
 }
 
+/* Sets the pre-size and clears the pre-sized flag; an active pool pre-sizes at once by
+   allocating and freeing 16 bytes. Succeeds. */
 igResult igArenaMemoryPool::vfuncA4(unsigned int size) {
     _preSize = size;
     _poolPreSized = 0;
@@ -27601,44 +27684,54 @@ igResult igArenaMemoryPool::vfuncA4(unsigned int size) {
     return D_0042B270;
 }
 
+/* Returns the pre-size. */
 unsigned int igArenaMemoryPool::vfuncA8() {
     return _preSize;
 }
 
+/* Sets the default alignment and succeeds. */
 igResult igArenaMemoryPool::vfunc8C(unsigned short alignment) {
     _alignment = alignment;
     return D_0042B270;
 }
 
+/* Returns the default alignment. */
 unsigned short igArenaMemoryPool::getAlignment() {
     return _alignment;
 }
 
+/* Sets the element size that slot 0xC0 allocates, and succeeds. */
 igResult igArenaMemoryPool::vfunc94(unsigned int elementSize) {
     _elementSize = elementSize;
     return D_0042B270;
 }
 
+/* Returns the element size. */
 unsigned int igArenaMemoryPool::getElementSize() {
     return _elementSize;
 }
 
+/* Returns the bytes left below the maximum size, counting block overhead. */
 unsigned long igArenaMemoryPool::vfuncB0() {
     return _maxSize - _allocedBytesWithOverhead;
 }
 
+/* Returns the bytes allocated, without block overhead. */
 unsigned long igArenaMemoryPool::vfuncB4() {
     return _allocedBytes;
 }
 
+/* Returns the bytes allocated, with block overhead. */
 unsigned long igArenaMemoryPool::vfuncB8() {
     return _allocedBytesWithOverhead;
 }
 
+/* Returns the high-water mark of the allocated bytes. */
 unsigned long igArenaMemoryPool::getAllocedBytesHigh() {
     return _allocedBytesHigh;
 }
 
+/* Returns the high-water mark of the allocated bytes with overhead. */
 unsigned long igArenaMemoryPool::getAllocedBytesHighWithOverhead() {
     return _allocedBytesHighWithOverhead;
 }
@@ -27651,6 +27744,7 @@ extern "C" int func_0017C340(igArenaMemoryPool* pool) {
     return pool->_arenaState->_value7F0;
 }
 
+/* Returns the arena's total size: the fixed size, else the bytes taken from the system so far. */
 unsigned long igArenaMemoryPool::vfunc178() {
     unsigned long size = _size;
     if (size) {
@@ -27659,26 +27753,31 @@ unsigned long igArenaMemoryPool::vfunc178() {
     return _systemAllocated;
 }
 
+/* Same as slot 0xB0: the bytes left below the maximum size, counting block overhead. */
 unsigned long igArenaMemoryPool::vfuncBC() {
     return _maxSize - _allocedBytesWithOverhead;
 }
 
+/* Allocates one element (the pool's element size). */
 void* igArenaMemoryPool::vfuncC0() {
     return vfuncC4(_elementSize);
 }
 
+/* Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. */
 extern "C" void func_0017C3A0(igArenaMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc7C(true);
     }
 }
 
+/* Releases the pool's allocation lock (semaphore slot 0x74) when it has one. */
 extern "C" void func_0017C3E0(igArenaMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
     }
 }
 
+/* Releases the pool's allocation lock when it has one and passes result through. */
 extern "C" void* func_0017C410(igArenaMemoryPool* pool, void* result) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
@@ -27686,14 +27785,18 @@ extern "C" void* func_0017C410(igArenaMemoryPool* pool, void* result) {
     return result;
 }
 
+/* Allocates size bytes at the default alignment through slot 0x184. */
 void* igArenaMemoryPool::vfuncC4(unsigned int size) {
     return vfunc184(0, size, _alignment);
 }
 
+/* Allocates size bytes at the given alignment through slot 0x184. */
 void* igArenaMemoryPool::alloc(unsigned int size, unsigned short align) {
     return vfunc184(0, size, align);
 }
 
+/* Allocates an array of count elements at the default alignment, zeroed when pool option 2 is
+   set or option 4 is clear. */
 void* igArenaMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     unsigned int total = count * size;
     void* block = vfunc184(NULL, total, _alignment);
@@ -27705,6 +27808,8 @@ void* igArenaMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     return block;
 }
 
+/* Allocates an aligned array of count elements, zeroed when pool option 2 is set or option 4 is
+   clear. */
 void* igArenaMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) {
     unsigned int total = count * size;
     void* block = vfunc184(NULL, total, alignment);
@@ -27716,10 +27821,12 @@ void* igArenaMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned
     return block;
 }
 
+/* Reallocates a block to size bytes at the default alignment through slot 0x184. */
 void* igArenaMemoryPool::vfuncD4(void* block, unsigned int size) {
     return vfunc184(block, size, _alignment);
 }
 
+/* Reallocates a block to size bytes at the given alignment through slot 0x184. */
 void* igArenaMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
     return vfunc184(block, size, alignment);
 }
@@ -27846,6 +27953,7 @@ igResult igArenaMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, v
     }
     return D_0042B270;
 }
+/* Allocates count blocks of the given sizes in one piece and stores their addresses in blocks. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igArenaMemoryPoolFUsPUiPPv);
 #endif
@@ -27855,6 +27963,8 @@ igResult igArenaMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, v
     return D_0042B278;
 }
 
+/* Frees a block list that slot 0xE4 allocated in one piece: finds the shared record before the
+   first block, adds its block count to _nFrees and frees the whole allocation. */
 void igArenaMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     void* block = blocks[0];
     igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
@@ -27933,6 +28043,10 @@ extern "C" int D_00470B48;
 extern "C" unsigned int D_00470B50;
 extern "C" unsigned int D_00470B58;
 extern "C" void func_00170EE0(igArenaMemoryPool* pool);
+/* Shuts the pool down: runs func_00177EE0 on a growable arena, warns about bytes still allocated
+   (with the report of outstanding allocations) or about unequal allocation and free counts,
+   trims a growable arena, gives the arena state and its range table back to the system allocator
+   and takes one off the live arena count D_00470B48. */
 void igArenaMemoryPool::vfunc16C() {
     if (_size == 0) {
         func_00177EE0(this);
@@ -27967,12 +28081,15 @@ void igArenaMemoryPool::vfunc16C() {
     D_00470B48--;
 }
 
+/* Frees a block through slot 0x184 (size -1). */
 void igArenaMemoryPool::vfuncF4(void* block) {
     vfunc184(block, -1, _alignment);
 }
 
+/* Returns true when the block lies in this arena. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc140__17igArenaMemoryPoolFPv);
 
+/* Returns a block's size, read from its header. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc13C__17igArenaMemoryPoolFPv);
 
 extern "C" void ig_arena_memory_pool_set_pool_option_flags(igArenaMemoryPool* pool, int flags) {
@@ -27986,10 +28103,13 @@ extern "C" void ig_arena_memory_pool_set_pool_option_flags(igArenaMemoryPool* po
     pool->_poolOptionFlags = flags;
 }
 
+/* Returns the event tracker, without counting a reference. */
 igEventTracker* igArenaMemoryPool::vfunc14C() {
     return _eventTracker;
 }
 
+/* Sets the event tracker as a counted reference, ignoring a tracker that was allocated from this
+   pool itself. */
 void igArenaMemoryPool::vfunc150(igEventTracker* tracker) {
     if (tracker && func_00160E30(tracker) == this) {
         return;
@@ -27997,6 +28117,8 @@ void igArenaMemoryPool::vfunc150(igEventTracker* tracker) {
     _eventTracker = tracker;
 }
 
+/* Under the allocation lock, writes the dump text to the named file (opened through an igFile;
+   warns and gives up when it does not open) or prints it when no file name is given. */
 void igArenaMemoryPool::dump(unsigned int a, int b, int c, const char* fileName) {
     func_0017C3A0(this);
     const char* text = D_0042D590;
@@ -28017,10 +28139,13 @@ void igArenaMemoryPool::dump(unsigned int a, int b, int c, const char* fileName)
     func_0017C3E0(this);
 }
 
+/* Returns the pool handle stored by slot 0x158. */
 int igArenaMemoryPool::vfunc154() {
     return _poolIndex;
 }
 
+/* Stores the pool handle; pools with a handle of 64 or more get 0x18-byte smallest chunks, the
+   rest 0x10. */
 void igArenaMemoryPool::vfunc158(int arg) {
     _poolIndex = arg;
     if (_poolIndex >= 0x40) {
@@ -28127,18 +28252,24 @@ void igArenaMemoryPool::vfunc08(int arg) {
     igMemoryPool::vfunc08(arg);
 }
 
+/* Shuts the pool down through slot 0x16C, then runs igObject's slot 0x0C. */
 void igArenaMemoryPool::vfunc0C() {
     vfunc16C();
     igObject::vfunc0C();
 }
 
+/* Runs igObject's slot 0x30, then sets the pool options to the default flags D_003F0428. */
 void igArenaMemoryPool::vfunc30(bool reset) {
     igObject::vfunc30(reset);
     _poolOptionFlags = D_003F0428;
 }
 
+/* The arena's one allocation routine: allocates (block NULL), reallocates, or frees (size -1) a
+   block at the given alignment. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc184__17igArenaMemoryPoolFPvUiUs);
 
+/* Takes size bytes from the system (OS services slot 0x28) for a growable arena, counts them in
+   _systemAllocated and widens the arena's start and end; a fixed arena returns -1. */
 void* igArenaMemoryPool::vfunc188(void* address, int size) {
     void* result;
     if (_size != 0) {
@@ -28157,6 +28288,8 @@ void* igArenaMemoryPool::vfunc188(void* address, int size) {
     return result;
 }
 
+/* Gives size bytes back to the system (OS services slot 0x2C) for a growable arena and lowers
+   _systemAllocated (not below 0); a fixed arena fails. */
 igResult igArenaMemoryPool::vfunc18C(void* address, int size) {
     if (_size != 0) {
         return D_0042B278;
@@ -28169,13 +28302,17 @@ igResult igArenaMemoryPool::vfunc18C(void* address, int size) {
     return D_00470B60->vfunc2C(address, size);
 }
 
+/* Calls OS services slot 0x30. */
 void igArenaMemoryPool::vfunc190() {
     D_00470B60->vfunc30();
 }
 
+/* Does nothing. */
 void igArenaMemoryPool::vfunc194() {
 }
 
+/* Returns the start of the arena's memory: the raw block, else the lowest address taken from the
+   system. */
 void* igArenaMemoryPool::vfunc198() {
     if (_rawMemory) {
         return _rawMemory;
@@ -28183,6 +28320,8 @@ void* igArenaMemoryPool::vfunc198() {
     return _arenaState->_start80C;
 }
 
+/* Returns the end of the arena's memory: the raw block plus its size, else the highest address
+   taken from the system. */
 void* igArenaMemoryPool::vfunc19C() {
     if (_rawMemory) {
         return (char*)_rawMemory + _size;
@@ -32854,6 +32993,7 @@ igMetaObject* igArenaMemoryPool::getMeta() {
     return _Meta;
 }
 
+/* Always 1. */
 int igArenaMemoryPool::vfunc138() {
     return 1;
 }
