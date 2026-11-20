@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/board.h"
+#include "game/ranks.h"
 
 /* The battle AI (docs/game-engine.md, "Battle AI"), 0x3BC880-0x3D3290 (docs/units.md): the
  * entry points that the AI script handlers call (ai_create to ai_choose_effect_targets) and their
@@ -442,10 +443,85 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_test_area_condition);
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_count_conds_met);
 
 /* Picks a live actor of the other side for actor `index` by `mode` (low nibble): 0 the side's
- * first slot (its master), 1 the nearest by board distance, 2 the one with the lowest byte at
- * D_005097C0 + 0x10E + its index. Writes it to `*out` and returns 1, or returns 0 when there is
- * none or the mode is unknown. */
+ * first slot (its master), 1 the nearest by board distance (cell steps), 2 the one with the lowest
+ * rank byte (D_005097C0.ranks, indexed by actor). Actors with info bit 4 are skipped. Writes it to
+ * `*out` and returns 1, or returns 0 when there is none or the mode is unknown. */
+#ifdef NON_MATCHING
+extern "C" s32 ai_pick_enemy(BattleAI *ai, u8 index, u8 mode, s8 *out) {
+    s32 found;
+    s8 oz;
+
+    found = 0;
+
+    if (index < 32) {
+        UnkActor *actor;
+        s32 i;
+        s32 end;
+        UnkActor *other;
+        u16 best;
+        u16 pick;
+
+        actor = &g_board_actors[index];
+
+        if (actor->info->owner == 0) {
+            i = 16;
+            end = 32;
+        } else {
+            i = 0;
+            end = 16;
+        }
+        s8 x = actor->cur.pos.x / 10.0f;
+        s8 z = actor->cur.pos.z / 10.0f;
+        other = &g_board_actors[i];
+        switch (mode & 0xF) {
+        case 0:
+            *out = i;
+            found++;
+            break;
+        case 1:
+            best = 0xFFFF;
+            for (; i < end; i++, other++) {
+                if ((other->flags & 1) && !other->info->bits10.bit4) {
+                    s8 ox;
+                    u16 distance;
+
+                    ox = other->cur.pos.x / 10.0f;
+                    oz = other->cur.pos.z / 10.0f;
+                    distance = abs(ox - x) + abs(oz - z);
+
+                    if (distance < best) {
+                        best = distance;
+                        pick = i;
+                    }
+                }
+            }
+            if (best != 0xFFFF) {
+                *out = pick;
+                found++;
+            }
+            break;
+        case 2:
+            best = 0xFFFF;
+            for (; i < end; i++, other++) {
+                if ((other->flags & 1) && !other->info->bits10.bit4) {
+                    if (D_005097C0.ranks[i] < best) {
+                        best = D_005097C0.ranks[i];
+                        pick = i;
+                    }
+                }
+            }
+            if (best != 0xFFFF) {
+                *out = pick;
+                found++;
+            }
+            break;
+        }
+    }
+    return found;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_pick_enemy);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_eval_criterion);
 
