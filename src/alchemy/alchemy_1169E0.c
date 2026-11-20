@@ -23480,6 +23480,7 @@ extern "C" void func_00162210(igObjectList* list, igMetaField* field) {
     }
 }
 
+/* Byte-swaps count arrays of _num object references, as that many single references. */
 void igObjectRefArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046F798) {
@@ -23490,6 +23491,8 @@ void igObjectRefArrayMetaField::vfuncC8(void* data, int count) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162460);
 
+/* Reads the _num references of the array one by one as igObjectRefMetaField does; returns the
+   bytes used. */
 int igObjectRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
@@ -23501,8 +23504,11 @@ int igObjectRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* di
     return cur - start;
 }
 
+/* Constructs the array's referenced objects when the field is marked _construct (the array form
+   of igObjectRefMetaField's slot 0x74). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__25igObjectRefArrayMetaFieldFP8igObject);
 
+/* Releases each referenced object of the array when the field is marked _destruct. */
 void igObjectRefArrayMetaField::vfunc78(igObject* object) {
     if (_destruct) {
         for (int i = 0; i < _num; i++) {
@@ -23514,6 +23520,8 @@ void igObjectRefArrayMetaField::vfunc78(igObject* object) {
     }
 }
 
+/* For a persistent field: releases each referenced object when the field is ref-counted, then
+   runs igRefMetaField's slot 0x80. */
 void igObjectRefArrayMetaField::vfunc80(igObject* object) {
     if (_persistent) {
         if (_refCounted) {
@@ -23528,6 +23536,8 @@ void igObjectRefArrayMetaField::vfunc80(igObject* object) {
     }
 }
 
+/* Reset method 0: resets the fields of each referenced object (func_0015F840), keeping the
+   references. */
 void igObjectRefArrayMetaField::vfunc68(igObject* object) {
     for (int i = 0; i < _num; i++) {
         igObject* ref = ((igObject**)((char*)object + _offset))[i];
@@ -23537,12 +23547,14 @@ void igObjectRefArrayMetaField::vfunc68(igObject* object) {
     }
 }
 
+/* Reset method 2: stores the default objects into the array, element by element (func_00162460). */
 void igObjectRefArrayMetaField::vfunc70(igObject* object) {
     for (int i = 0; i < _num; i++) {
         func_00162460(this, object, i, ((igObject**)_default)[i]);
     }
 }
 
+/* Copy method 1: each element refers to the same object as the source's element. */
 void igObjectRefArrayMetaField::vfunc8C(igObject* object, void* source) {
     for (int i = 0; i < _num; i++) {
         func_00162460(this, object, i, ((igObject**)((char*)source + _offset))[i]);
@@ -23589,6 +23601,7 @@ void igObjectRefArrayMetaField::vfunc90(igObject* object, void* source) {
     }
 }
 
+/* Copy method 3: resets the fields of each referenced object (func_0015F840) instead of copying. */
 void igObjectRefArrayMetaField::vfunc94(igObject* object, void* source) {
     for (int i = 0; i < _num; i++) {
         igObject* ref = ((igObject**)((char*)object + _offset))[i];
@@ -23598,6 +23611,8 @@ void igObjectRefArrayMetaField::vfunc94(igObject* object, void* source) {
     }
 }
 
+/* Writes the _num references of the array one by one as igObjectRefMetaField does; returns the
+   bytes written, rounded up to 4. */
 int igObjectRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
@@ -23609,10 +23624,12 @@ int igObjectRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* di
     return (cur - start + 3) & ~3;
 }
 
+/* The array's size: _num pointers of 4 bytes. */
 unsigned short igObjectRefArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+/* Visits each referenced object of the array with the function (func_00160930). */
 void igObjectRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
     for (int i = 0; i < _num; i++) {
         igObject* ref = ((igObject**)((char*)object + _offset))[i];
@@ -23622,6 +23639,8 @@ void igObjectRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFuncti
     }
 }
 
+/* Compare method 0: true when each pair of elements is the same object or alike by the objects'
+   exact compare (func_00160850). */
 bool igObjectRefArrayMetaField::vfuncAC(igObject* object1, igObject* object2) {
     for (int i = 0; i < _num; i++) {
         igObject* field1 = ((igObject**)((char*)object1 + _offset))[i];
@@ -23638,6 +23657,8 @@ bool igObjectRefArrayMetaField::vfuncAC(igObject* object1, igObject* object2) {
     return true;
 }
 
+/* Compare method 1: true when each pair of elements is the same object or alike by the deep
+   compare (func_00160650). */
 bool igObjectRefArrayMetaField::vfuncB0(igObject* object1, igObject* object2) {
     for (int i = 0; i < _num; i++) {
         igObject* field1 = ((igObject**)((char*)object1 + _offset))[i];
@@ -23654,6 +23675,8 @@ bool igObjectRefArrayMetaField::vfuncB0(igObject* object1, igObject* object2) {
     return true;
 }
 
+/* Compare method 2: true when each pair of elements is the same object or alike by the shallow
+   compare (func_00160750). */
 bool igObjectRefArrayMetaField::vfuncB4(igObject* object1, igObject* object2) {
     for (int i = 0; i < _num; i++) {
         igObject* field1 = ((igObject**)((char*)object1 + _offset))[i];
@@ -33928,6 +33951,7 @@ igMetaObject* igObjectRefArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the object reference array field's type entry D_0046F7C0. */
 igMetaField* igObjectRefArrayMetaField::vfunc54() {
     return D_0046F7C0;
 }
