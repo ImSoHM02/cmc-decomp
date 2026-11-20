@@ -29660,6 +29660,8 @@ igResult igElfFile::vfunc5C() {
     return igProgramFile::vfunc5C();
 }
 
+/* Returns the ELF section header at index (e_shentsize bytes apart), or NULL without headers or
+   for an index out of range. */
 extern "C" unsigned char* func_0017FB50(igElfFile* file, int index) {
     if (file->_sectionHeaders != NULL && index >= 0 && index <= file->_sectionHeaderCount) {
         return file->_sectionHeaders + index * file->_header.e_shentsize;
@@ -29680,6 +29682,8 @@ extern "C" int func_0017FB90(igElfFile* file, unsigned int type, int n) {
     return -1;
 }
 
+/* Returns the ELF symbol at index (16 bytes apart), or NULL without symbols or for an index out
+   of range. */
 extern "C" unsigned char* func_0017FC20(igElfFile* file, int index) {
     unsigned char* symbol;
     if (file->_symbols != NULL && index >= 0 && index <= file->_symbolCount) {
@@ -30044,6 +30048,7 @@ struct igElfName {
     int value;
     const char* name;
 };
+/* Returns the name that a NULL-ended value/name table gives value, or an empty string. */
 extern "C" const char* func_001808C0(int value, igElfName* names) {
     for (; names->name; names++) {
         if (names->value == value) {
@@ -31670,6 +31675,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185920);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185940);
 
 extern "C" void* D_00470B70[];
+/* Frees each of the 64 blocks kept in D_00470B70 (slot 0x84) and clears the slots. */
 extern "C" void func_00185990(igOsServices* self) {
     for (unsigned int i = 0; i < 64; i++) {
         if (D_00470B70[i]) {
@@ -31679,14 +31685,17 @@ extern "C" void func_00185990(igOsServices* self) {
     }
 }
 
+/* The OS services' allocation through the C library: malloc. */
 extern "C" void* func_00185A10(void* self, size_t size) {
     return malloc(size);
 }
 
+/* The OS services' cleared allocation through the C library: calloc. */
 extern "C" void* func_00185A20(void* self, size_t count, size_t size) {
     return calloc(count, size);
 }
 
+/* The OS services' reallocation through the C library: realloc. */
 extern "C" void* func_00185A30(void* self, void* block, size_t size) {
     return realloc(block, size);
 }
@@ -31703,6 +31712,7 @@ extern "C" char* func_00185A40(igOsServices* self, const char* string) {
     return copy;
 }
 
+/* The OS services' free through the C library: free. */
 extern "C" void func_00185AB0(void* self, void* block) {
     free(block);
 }
@@ -31752,6 +31762,7 @@ int igOsServices::vfunc30() {
 
 extern "C" int D_003F06A0;
 
+/* Returns the low memory bound D_003F06A0, or 0 when it is unset (-1). */
 extern "C" int func_00185E70() {
     int value = D_003F06A0;
     if (value == -1) {
@@ -31760,20 +31771,24 @@ extern "C" int func_00185E70() {
     return value;
 }
 
+/* Returns 0x1000 (4 KB). */
 extern "C" int func_00185E90() {
     return 0x1000;
 }
 
+/* Returns 0x10000 (64 KB). */
 extern "C" int func_00185EA0() {
     return 0x10000;
 }
 
+/* Returns the low memory bound D_003F06A0. */
 extern "C" int func_00185EB0() {
     return D_003F06A0;
 }
 
 extern "C" unsigned int D_00470C70;
 
+/* Returns the high memory bound D_00470C70. */
 extern "C" unsigned int func_00185EC0() {
     return D_00470C70;
 }
@@ -31805,6 +31820,7 @@ extern "C" void func_00185ED0(igOsServices* self, int* info) {
     info[5] = -1;
 }
 
+/* Returns 0. */
 extern "C" int func_00185FD0() {
     return 0;
 }
@@ -31952,14 +31968,17 @@ extern "C" unsigned int func_00186280(igOsServices* self, unsigned int size) {
     return -1;
 }
 
+/* Returns -1. */
 extern "C" int func_00186400() {
     return -1;
 }
 
+/* Returns -1. */
 extern "C" int func_00186410() {
     return -1;
 }
 
+/* Sets all three outputs to -1. */
 extern "C" void func_00186420(void* self, int* a, int* b, int* c) {
     *a = -1;
     *b = -1;
@@ -32139,6 +32158,7 @@ extern "C" void func_00186770(igOsServices* self) {
     func_00164260();
 }
 
+/* Returns -1. */
 extern "C" int func_001869E0() {
     return -1;
 }
@@ -32158,6 +32178,7 @@ void igOsServices::vfunc84(void* block) {
     vfunc20(block);
 }
 
+/* Returns the two-bit entry index of a packed array (16 entries per word). */
 extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index) {
     return (bits[index >> 4] >> ((index & 0xF) * 2)) & 3;
 }
@@ -32297,6 +32318,8 @@ void igPsx2File::vfunc60() {
     vfunc58();
 }
 
+/* Grows the PS2 file's buffer to hold at least size bytes: twice size, or size plus 1 MB above 1
+   MB; also records size as the file size. */
 extern "C" void func_001873A0(igPsx2File* file, int size) {
     if (file->_bufSize < size) {
         int bufSize;
@@ -32757,6 +32780,7 @@ igRef<igStringRefList> igPsx2Folder::vfunc60() {
     return list;
 }
 
+/* Cuts trailing spaces and tabs off a path string. */
 extern "C" void func_001888A0(igStringObj* path) {
     char* string = path->_buffer;
     if (!string) {
@@ -32935,6 +32959,7 @@ extern "C" void func_00188D50() {
 extern "C" void alchemy_set_ini_path();
 extern "C" void func_00188D50();
 
+/* Sets the ini path (alchemy_set_ini_path), then runs func_00188D50; ig_ark_init calls it first. */
 extern "C" void func_00188EC0() {
     alchemy_set_ini_path();
     func_00188D50();
@@ -33007,6 +33032,8 @@ struct sceSifClientData {
 };
 extern "C" int sceSifBindRpc(sceSifClientData* client, unsigned int rpcId, unsigned int mode);
 
+/* Binds the connection to IOP RPC server rpcId, retrying until the server answers, and allocates
+   its 32-byte aligned data block; fails when the bind fails. */
 extern "C" igResult func_001891E0(igPsx2IopRpcConnection* connection, int rpcId) {
     do {
         if (sceSifBindRpc((sceSifClientData*)connection->_sifData, rpcId, 0) < 0) {
@@ -33077,6 +33104,7 @@ extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int comman
     return result >= 0 ? D_0042B270 : D_0042B278;
 }
 
+/* Signals a semaphore from an interrupt handler (iSignalSema). */
 extern "C" void func_00189550(int semaId) {
     iSignalSema(semaId);
 }
@@ -33096,11 +33124,13 @@ long igPsx2LongTimer::vfunc58() {
 extern "C" unsigned char D_0046E9C8;
 extern "C" void ig_ps2_timer_start();
 
+/* Marks the PS2 timer as started (D_0046E9C8) and starts it. */
 extern "C" void func_00189590() {
     D_0046E9C8 = 1;
     ig_ps2_timer_start();
 }
 
+/* Starts the PS2 timer (func_00189590). */
 extern "C" void func_001895A0() {
     func_00189590();
 }
@@ -33493,6 +33523,9 @@ int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
 }
 
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
+/* Sends a file command to the IOP (RPC call 6): the handle's file descriptor, buffer, size,
+   command, callback, data and result address, after writing the buffer back from the data cache.
+   Returns the first word of the answer. */
 extern "C" int func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int size, void* callback, int command, int data, int* result) {
     unsigned int* send = (unsigned int*)media->_commandBuffer;
     int* receive = (int*)(media->_commandBuffer + 32);
@@ -33712,6 +33745,7 @@ extern "C" void func_0018ACD0() {
     }
 }
 
+/* Returns 6. */
 extern "C" int func_0018AD10() {
     return 6;
 }
@@ -33993,6 +34027,8 @@ void igPsx2Thread::vfuncDC() {
     }
 }
 
+/* A PS2 thread's stopping point: when a stop was requested it hands the thread over with a NULL
+   result (func_0018BAB0); then marks it as at a stopping point. */
 extern "C" void func_0018BA60(igPsx2Thread* thread) {
     if (thread->_stopRequested) {
         func_0018BAB0(thread, NULL);
@@ -34000,10 +34036,13 @@ extern "C" void func_0018BA60(igPsx2Thread* thread) {
     thread->_atStoppingPoint = true;
 }
 
+/* Clears the thread's at-stopping-point mark. */
 extern "C" void func_0018BAA0(igPsx2Thread* thread) {
     thread->_atStoppingPoint = false;
 }
 
+/* Stores the PS2 thread's result and hands the thread to the thread manager's func_0018BB50 (the
+   stop path of func_0018BA60). */
 extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result) {
     thread->_result = result;
     func_0018BB50(D_00470B30, thread);
@@ -34061,6 +34100,7 @@ void igPsx2ThreadManager::vfunc5C(igThread* thread) {
     ChangeThreadPriority(id, priority);
 }
 
+/* Returns the pool the current named pool table has at index tag, or the default pool. */
 extern "C" igMemoryPool* func_0018BD60(int tag) {
     igMemoryPool* pool = func_00159600(tag);
     if (pool) {
@@ -34069,10 +34109,12 @@ extern "C" igMemoryPool* func_0018BD60(int tag) {
     return g_default_mem_pool;
 }
 
+/* Allocates size bytes at 16-byte alignment from the pool for tag. */
 extern "C" void* func_0018BD90(int size, int tag) {
     return func_0018BD60(tag)->alloc(size, 0x10);
 }
 
+/* Frees a block to the pool for tag. */
 extern "C" void func_0018BDD0(void* block, int tag) {
     func_0018BD60(tag)->vfuncF4(block);
 }
