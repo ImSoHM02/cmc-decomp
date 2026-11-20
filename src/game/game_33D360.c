@@ -160,7 +160,10 @@ typedef struct UnkDrawState33D {
     /* 0x2D */ char pad2D[3];
 } UnkDrawState33D;
 
-/* The game's renderer (g_scene; game_31DE60's UnkScene, the fields used here). */
+/* A view of scene.h's Scene (g_scene), the fields used here. Not folded yet: scene.h includes
+ * game/layer2d.h, whose ColorChannel prototypes (colornode_set_color, colornode_get_color) clash
+ * with this unit's UnkLightColor view of the same channel; fold both together. UnkDrawState33D is
+ * scene.h's DrawCommand (0x14 firstVertex, 0x16 primCount) and 0x18458 is buffers.vertices. */
 typedef struct UnkRenderer33D {
     /* 0x00000 */ char pad00[0x94];
     /* 0x00094 */ igVisualContext *context;

@@ -3,6 +3,7 @@
  * render-state attributes to an igAttrSet (attrlist_*), igGeometryAttr creation and the vertex
  * writers that fill a vertex array's positions, colours and uvs. */
 #include "common.h"
+#include "game/scene.h"
 #include "alchemy/igBlendStateAttr.h"
 #include "alchemy/ssBlendFunctionAttr.h"
 #include "alchemy/igDepthWriteStateAttr.h"
@@ -226,12 +227,6 @@ public:
     virtual void setPrimitives(s32 primitive, s32 count, s32 first); /* 0x94 */
 };
 
-/* The scene object g_scene (game_31DE60's UnkScene): the visual context at 0x94. */
-typedef struct UnkSceneView {
-    /* 0x00 */ char pad00[0x94];
-    /* 0x94 */ void *context;
-} UnkSceneView;
-
 /* The attribute attrlist_add_material_mode sets the mode of (a view). */
 class UnkMaterialModeAttr : public UnkRefObject {
 public:
@@ -357,7 +352,6 @@ extern void *_Meta__7igGroup;
 extern void *_Meta__9igAttrSet;
 extern void *_Meta__19ssBlendFunctionAttr;
 extern void *_Meta__14igMaterialAttr;
-extern UnkSceneView *g_scene;
 extern s32 D_004419E0[];
 extern s32 D_004419E4[];
 

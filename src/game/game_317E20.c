@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scene.h"
 #include <string.h>
 #include "game/anim.h"
 #include "game/track.h"
@@ -32,12 +33,6 @@
  * loaders ("q_" and BMP), and the 2D layer g_layer2d with its models (an image file's
  * textures and sprite records) and units (a sprite of a model placed, coloured and
  * animated on screen). */
-
-/* The game's renderer (g_scene); only its visual context is known. */
-typedef struct UnkRenderer {
-    /* 0x00 */ char pad00[0x94];
-    /* 0x94 */ igVisualContext *context;
-} UnkRenderer;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -110,7 +105,6 @@ extern igObject *g_current_mem_pool;
 extern igRef<igGeometryList> g_scene_geometry_list;
 
 extern igMetaObject *_Meta__9igAttrSet; /* igAttrSet::_Meta */
-extern UnkRenderer *g_scene;
 int printf(const char *fmt, ...);
 /* Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. */
 extern u8 D_0048FE7E[];
@@ -150,7 +144,7 @@ void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, 
 void *operator_new(u32 size);
 Layer2DModel *layer2d_model_init(Layer2DModel *model, u8 *data, s32 *key, u32 flags);
 Layer2DUnit *layer2d_unit_init(Layer2DUnit *unit, s32 model, u32 flags);
-void scene_list_push(UnkRenderer *renderer, u16 layer, s32 *node);
+void scene_list_push(Scene *renderer, u16 layer, s32 *node);
 void layer2d_update(Layer2D *set);
 void layer2d_draw(Layer2D *set);
 void xform_reset(Layer2DUnit *unit);
