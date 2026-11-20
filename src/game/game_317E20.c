@@ -680,7 +680,7 @@ void mem_pools_init(void) {
     void *block2;
     void *block3;
 
-    root->vfunc9C(0x1A8CD00);
+    root->setMaxSize(0x1A8CD00);
     set = (PoolSet *)operator_new(0x60);
     if (set) {
         set = pool_set_init(set);
@@ -698,9 +698,9 @@ void mem_pools_init(void) {
     block1 = root->alloc(0x133333, 0x80);
     UnkAllocator_create(&g_pool_set->arena48);
     g_pool_set->arena48->init(block1, 0x133333, 1);
-    g_pool_set->arena48->vfunc9C(0x133333);
+    g_pool_set->arena48->setMaxSize(0x133333);
     g_pool_set->arena48->vfunc84(0x133333);
-    g_pool_set->arena48->vfuncA4(0x133333);
+    g_pool_set->arena48->setPreSize(0x133333);
     g_pool_set->arena48->vfunc70();
     pool = g_pool_set->arena48;
     manager->setPool(0, pool);
@@ -727,18 +727,18 @@ void mem_pools_init(void) {
     block2 = root->alloc(0x40000, 0x80);
     UnkAllocator_create(&g_pool_set->arena4C);
     g_pool_set->arena4C->init(block2, 0x40000, 1);
-    g_pool_set->arena4C->vfunc9C(0x40000);
+    g_pool_set->arena4C->setMaxSize(0x40000);
     g_pool_set->arena4C->vfunc84(0x40000);
-    g_pool_set->arena4C->vfuncA4(0x40000);
+    g_pool_set->arena4C->setPreSize(0x40000);
     g_pool_set->arena4C->vfunc70();
     manager->setPool(3, g_pool_set->arena4C);
 
     block3 = root->alloc(0x80000, 0x80);
     UnkAllocator_create(&g_pool_set->slots[1]);
     g_pool_set->slots[1]->init(block3, 0x80000, 1);
-    g_pool_set->slots[1]->vfunc9C(0x80000);
+    g_pool_set->slots[1]->setMaxSize(0x80000);
     g_pool_set->slots[1]->vfunc84(0x80000);
-    g_pool_set->slots[1]->vfuncA4(0x80000);
+    g_pool_set->slots[1]->setPreSize(0x80000);
     g_pool_set->slots[1]->vfunc70();
     D_00470910->setTemporaryMemoryPool(g_pool_set->slots[1]);
     pool_set_make_current(g_pool_set, -1);

@@ -10347,7 +10347,7 @@ igMemoryPool* igAliasMemoryPool::getAliasedMemoryPool() {
 
 /* Sets the pool this one allocates from, and keeps in _isReassignable what that pool's slot
    0x160 answers for this one (false for NULL). */
-void igAliasMemoryPool::vfunc174(igMemoryPool* pool) {
+void igAliasMemoryPool::setAliasedMemoryPool(igMemoryPool* pool) {
     _aliasedMemoryPool = pool;
     if (pool) {
         _isReassignable = pool->vfunc160(this);
@@ -10387,7 +10387,7 @@ bool igAliasMemoryPool::getIsActive() {
 }
 
 /* No raw memory block: returns NULL. */
-void* igAliasMemoryPool::vfunc60() {
+void* igAliasMemoryPool::getRawMemory() {
     return 0;
 }
 
@@ -10397,7 +10397,7 @@ igResult igAliasMemoryPool::init(void* block, unsigned long size, bool arg) {
 }
 
 /* Always false. */
-bool igAliasMemoryPool::vfunc5C() {
+bool igAliasMemoryPool::getIsAlchemyMemory() {
     return false;
 }
 
@@ -10439,18 +10439,18 @@ unsigned long igAliasMemoryPool::vfunc88() {
 }
 
 /* Sets the maximum size and succeeds. */
-igResult igAliasMemoryPool::vfunc9C(unsigned long size) {
+igResult igAliasMemoryPool::setMaxSize(unsigned long size) {
     _maxSize = size;
     return D_0042B270;
 }
 
 /* Returns the maximum size. */
-unsigned long igAliasMemoryPool::vfuncA0() {
+unsigned long igAliasMemoryPool::getMaxSize() {
     return _maxSize;
 }
 
 /* Sets the default (and smallest) alignment and succeeds. */
-igResult igAliasMemoryPool::vfunc8C(unsigned short alignment) {
+igResult igAliasMemoryPool::setAlignment(unsigned short alignment) {
     _alignment = alignment;
     return D_0042B270;
 }
@@ -10461,7 +10461,7 @@ unsigned short igAliasMemoryPool::getAlignment() {
 }
 
 /* Sets the element size that slot 0xC0 allocates, and succeeds. */
-igResult igAliasMemoryPool::vfunc94(unsigned int elementSize) {
+igResult igAliasMemoryPool::setElementSize(unsigned int elementSize) {
     _elementSize = elementSize;
     return D_0042B270;
 }
@@ -10484,12 +10484,12 @@ unsigned long igAliasMemoryPool::vfuncB0() {
 }
 
 /* Returns the bytes allocated through this pool. */
-unsigned long igAliasMemoryPool::vfuncB4() {
+unsigned long igAliasMemoryPool::getAllocedBytes() {
     return _allocedBytes;
 }
 
 /* Returns the bytes allocated through this pool (an alias pool counts no overhead). */
-unsigned long igAliasMemoryPool::vfuncB8() {
+unsigned long igAliasMemoryPool::getAllocedBytesWithOverhead() {
     return _allocedBytes;
 }
 
@@ -10638,18 +10638,18 @@ void igAliasMemoryPool::vfunc148(const char* title) {
     long nFrees = _nFrees;
     long nAllocs = _nAllocs;
     func_00164010(D_00429500, getAliasedMemoryPool() ? func_00159680(getAliasedMemoryPool()) : D_004294F8,
-                  (int)vfuncB4(), (int)vfuncB8(), (int)vfunc178(), (int)vfunc17C(),
-                  (int)nAllocs, (int)nFrees, (int)netAllocs, (int)netAllocsHigh, (int)vfuncA0());
+                  (int)getAllocedBytes(), (int)getAllocedBytesWithOverhead(), (int)vfunc178(), (int)vfunc17C(),
+                  (int)nAllocs, (int)nFrees, (int)netAllocs, (int)netAllocsHigh, (int)getMaxSize());
     func_00164260();
 }
 
 /* Returns the event tracker, without counting a reference. */
-igEventTracker* igAliasMemoryPool::vfunc14C() {
+igEventTracker* igAliasMemoryPool::getEventTracker() {
     return _eventTracker;
 }
 
 /* Sets the event tracker as a counted reference. */
-void igAliasMemoryPool::vfunc150(igEventTracker* tracker) {
+void igAliasMemoryPool::setEventTracker(igEventTracker* tracker) {
     _eventTracker = tracker;
 }
 
@@ -10676,12 +10676,12 @@ void igAliasMemoryPool::dump(unsigned int a, int b, int c, const char* fileName)
 }
 
 /* Returns the pool handle stored by slot 0x158. */
-int igAliasMemoryPool::vfunc154() {
+int igAliasMemoryPool::getPoolIndex() {
     return _poolIndex;
 }
 
 /* Stores the pool handle. */
-void igAliasMemoryPool::vfunc158(int arg) {
+void igAliasMemoryPool::setPoolIndex(int arg) {
     _poolIndex = arg;
 }
 
@@ -11231,12 +11231,12 @@ extern "C" void func_00135790(igArkCore* core) {
         void* block = operator_new(core->_unknown48);
         memset(block, 0, core->_unknown48);
         core->_unknown44->init(block, core->_unknown48, true);
-        core->_unknown44->vfunc84(core->_unknown44->vfuncA0());
+        core->_unknown44->vfunc84(core->_unknown44->getMaxSize());
         if (core->_unknown70 && core->_unknown71) {
             igEventTracker* tracker = igEventTracker::instantiateFromPool(func_00152170());
             ig_event_tracker_set_capacity(tracker, 0x4000);
             tracker->vfunc54();
-            core->_unknown44->vfunc150(tracker);
+            core->_unknown44->setEventTracker(tracker);
         }
         core->_unknown44->vfunc70();
         core->_unknown40->setTemporaryMemoryPool(core->_unknown44);
@@ -11322,7 +11322,7 @@ extern "C" void func_00135FF0(igArkCore* core) {
         pool = D_00470AB8->_data[i];
         if (pool) {
             pool->vfunc80(false);
-            igEventTracker* tracker = pool->vfunc14C();
+            igEventTracker* tracker = pool->getEventTracker();
             if (tracker) {
                 func_0013FC50(tracker, 0);
             }
@@ -11333,7 +11333,7 @@ extern "C" void func_00135FF0(igArkCore* core) {
         pool = D_00470AB0->_data[i];
         if (pool) {
             pool->vfunc80(false);
-            igEventTracker* tracker = pool->vfunc14C();
+            igEventTracker* tracker = pool->getEventTracker();
             if (tracker) {
                 func_0013FC50(tracker, 0);
             }
@@ -11363,7 +11363,7 @@ extern "C" void func_00135FF0(igArkCore* core) {
     core->_unknown4C = NULL;
     if (core->_unknown44) {
         core->_unknown44->vfunc78();
-        void* block = core->_unknown44->vfunc60();
+        void* block = core->_unknown44->getRawMemory();
         if (block) {
             core->_unknown44->init(NULL, 0, false);
             func_0014F610(block);
@@ -11415,7 +11415,7 @@ extern "C" void func_00136720(igArkCore* core) {
         igRegistry* registry = D_00470908->_registry;
         igMemoryPool* pool = registry ? func_00160E30(registry) : NULL;
         if (pool) {
-            igEventTracker* tracker = pool->vfunc14C();
+            igEventTracker* tracker = pool->getEventTracker();
             if (tracker) {
                 tracker->vfuncA8(D_004299B0);
             }
@@ -19061,7 +19061,7 @@ extern "C" igResult func_00152280(void* block, igMemoryPool** pool) {
    without a dictionary. */
 extern "C" igResult func_00152320(void* block, igMemoryPool* pool) {
     if (D_00470AC0) {
-        return D_00470AC0->vfunc74((unsigned int)block, pool->vfunc154());
+        return D_00470AC0->vfunc74((unsigned int)block, pool->getPoolIndex());
     }
     return D_0042B278;
 }
@@ -19112,7 +19112,7 @@ extern "C" void func_00152400(igMemoryPool* pool) {
         }
     }
     type += index * 2;
-    pool->vfunc158(type);
+    pool->setPoolIndex(type);
 }
 
 extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool);
@@ -19174,12 +19174,12 @@ int igMemoryPool::vfunc164(void* block) {
 
 /* Returns the pool's handle, the index in its pool array times two plus the array bit
    (func_00152700). */
-int igMemoryPool::vfunc154() {
+int igMemoryPool::getPoolIndex() {
     return func_00152700(this);
 }
 
 /* Base body of slot 0x158 (receives the pool handle at registration): ignores it. */
-void igMemoryPool::vfunc158(int arg) {
+void igMemoryPool::setPoolIndex(int arg) {
 }
 
 /* Returns a pool's handle: twice its index in D_00470AB0, or twice its index in D_00470AB8 plus
@@ -19204,12 +19204,12 @@ extern "C" igMemoryPool* func_00152790(int index) {
 }
 
 /* Base body of slot 0xA4: fails without doing anything. */
-igResult igMemoryPool::vfuncA4(unsigned int size) {
+igResult igMemoryPool::setPreSize(unsigned int size) {
     return D_0042B278;
 }
 
 /* Base body of slot 0xA8: returns 0. */
-unsigned int igMemoryPool::vfuncA8() {
+unsigned int igMemoryPool::getPreSize() {
     return 0;
 }
 
@@ -19217,7 +19217,7 @@ unsigned int igMemoryPool::vfuncA8() {
    info's _maxSize is non-zero, and succeeds. */
 igResult igMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     if (info->_maxSize) {
-        vfunc9C(info->_maxSize);
+        setMaxSize(info->_maxSize);
     }
     return D_0042B270;
 }
@@ -19229,7 +19229,7 @@ void igMemoryPool::vfunc148(const char* title) {
         func_00164010(D_004294F0, title);
         func_00164260();
     }
-    func_00164010(D_0042A150, (int)vfuncB4(), (int)vfuncB8(), (int)vfuncA0());
+    func_00164010(D_0042A150, (int)getAllocedBytes(), (int)getAllocedBytesWithOverhead(), (int)getMaxSize());
     func_00164260();
 }
 
@@ -19278,12 +19278,12 @@ char* igMemoryPool::vfuncE0(const char* string, unsigned short alignment) {
 }
 
 /* Base event tracker getter: a pool without a tracker returns NULL. */
-igEventTracker* igMemoryPool::vfunc14C() {
+igEventTracker* igMemoryPool::getEventTracker() {
     return NULL;
 }
 
 /* Base event tracker setter: keeps nothing and only releases the counted reference it is handed. */
-void igMemoryPool::vfunc150(igEventTracker* tracker) {
+void igMemoryPool::setEventTracker(igEventTracker* tracker) {
     if (tracker) {
         igRef<igEventTracker>::release(tracker);
     }
@@ -19300,7 +19300,7 @@ extern "C" void func_00152B70(int mask) {
    0x60 at depth + 1) when mask is 0 or shares a bit with the global event mask D_003F02B8. */
 void igMemoryPool::vfuncF8(igEventRecord* record, unsigned int mask, int depth) {
     if (mask == 0 || (mask & D_003F02B8) != 0) {
-        igEventTracker* tracker = vfunc14C();
+        igEventTracker* tracker = getEventTracker();
         if (tracker != NULL) {
             tracker->vfunc60(record, depth + 1);
         }
@@ -19520,15 +19520,15 @@ extern "C" unsigned long func_00153DC0() {
     int count = D_00470AB0->_count;
     for (i = 0; i < count; i++) {
         igMemoryPool* pool = D_00470AB0->_data[i];
-        if (pool && !pool->vfunc5C()) {
-            total += pool->vfuncB4();
+        if (pool && !pool->getIsAlchemyMemory()) {
+            total += pool->getAllocedBytes();
         }
     }
     int count2 = D_00470AB8->_count;
     for (int j = 0; j < count2; j++) {
         igMemoryPool* pool = D_00470AB8->_data[j];
-        if (pool && !pool->vfunc5C()) {
-            total += pool->vfuncB4();
+        if (pool && !pool->getIsAlchemyMemory()) {
+            total += pool->getAllocedBytes();
         }
     }
     return total;
@@ -19793,8 +19793,8 @@ igResult igNamedPoolTable::vfunc88(int index, igMemoryPoolInfo* info) {
             info->_aliasedTo = record->_object84->_aliasedTo._string;
             igMemoryPool* pool = _records[index]._key;
             if (pool != NULL) {
-                if (ig_object_is_of_type(pool, igArenaMemoryPool::_Meta) && pool->vfuncA8()) {
-                    if (((igArenaMemoryPool*)pool)->getAllocedBytesHighWithOverhead() > pool->vfuncA8()) {
+                if (ig_object_is_of_type(pool, igArenaMemoryPool::_Meta) && pool->getPreSize()) {
+                    if (((igArenaMemoryPool*)pool)->getAllocedBytesHighWithOverhead() > pool->getPreSize()) {
                         record->_object84->_size = ((igArenaMemoryPool*)pool)->getAllocedBytesHighWithOverhead();
                     }
                 }
@@ -19910,7 +19910,7 @@ void igNamedPoolTable::vfunc98() {
     record = this->_records;
     for (i = 0; i < 40; i++, record++) {
         if (record->_key != NULL && (record->_key->_refCount & 0x7FFFFF) == 1) {
-            if (record->_key->vfuncB4()) {
+            if (record->_key->getAllocedBytes()) {
                 record->_key->vfunc148(NULL);
                 if (ig_object_is_of_type(record->_key, igArenaMemoryPool::_Meta)) {
                     func_00170EE0((igArenaMemoryPool*)record->_key);
@@ -20134,13 +20134,13 @@ void igNamedPoolTable::vfuncC8(int index) {
         if (pool != NULL) {
             record->_key = NULL;
             if ((pool->_refCount & 0x7FFFFF) == 1) {
-                if (pool->vfuncB4()) {
+                if (pool->getAllocedBytes()) {
                     pool->vfunc148(NULL);
                 }
                 pool->vfunc78();
                 if (record->_flags88 & 1) {
                     record->_flags88 &= ~1;
-                    block = pool->vfunc60();
+                    block = pool->getRawMemory();
                     if (block != NULL) {
                         pool->init(NULL, 0, false);
                         owner = func_00152580(block);
@@ -20151,7 +20151,7 @@ void igNamedPoolTable::vfuncC8(int index) {
                     }
                 } else if (record->_flags88 & 2) {
                     record->_flags88 &= ~2;
-                    address = pool->vfunc60();
+                    address = pool->getRawMemory();
                     if (address != NULL) {
                         size = pool->vfunc88();
                         pool->init(NULL, 0, false);
@@ -20272,12 +20272,12 @@ void igNamedPoolTable::vfuncD0() {
     }
     for (index = 0; index < 40; index++) {
         if (this->_records[index]._key != NULL) {
-            poolTracker = this->_records[index]._key->vfunc14C();
+            poolTracker = this->_records[index]._key->getEventTracker();
             found = 0;
             if (poolTracker != NULL) {
                 for (j = 0; j < index; j++) {
                     pool = this->_records[j]._key;
-                    if (pool != NULL && pool->vfunc14C() == poolTracker) {
+                    if (pool != NULL && pool->getEventTracker() == poolTracker) {
                         found = 1;
                         break;
                     }
@@ -20295,8 +20295,8 @@ void igNamedPoolTable::vfuncD0() {
     }
     for (i = 0; i < 40; i++) {
         pool = this->_records[i]._key;
-        if (pool != NULL && pool->vfunc14C() != NULL) {
-            pool->vfunc150(NULL);
+        if (pool != NULL && pool->getEventTracker() != NULL) {
+            pool->setEventTracker(NULL);
         }
     }
     D_00470908->_eventTracker = NULL;
@@ -20315,12 +20315,12 @@ void igNamedPoolTable::vfuncD4() {
             int j;
             int seen;
             igEventTracker* tracker;
-            tracker = pool->vfunc14C();
+            tracker = pool->getEventTracker();
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
                     igMemoryPool* other = this->_records[j]._key;
-                    if (other && other->vfunc14C() == tracker) {
+                    if (other && other->getEventTracker() == tracker) {
                         seen = 1;
                         break;
                     }
@@ -20385,12 +20385,12 @@ void igNamedPoolTable::vfuncDC(const char* name) {
             int j;
             int seen;
             igEventTracker* tracker;
-            tracker = pool->vfunc14C();
+            tracker = pool->getEventTracker();
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
                     igMemoryPool* other = this->_records[j]._key;
-                    if (other && other->vfunc14C() == tracker) {
+                    if (other && other->getEventTracker() == tracker) {
                         seen = 1;
                         break;
                     }
@@ -20411,12 +20411,12 @@ void igNamedPoolTable::vfuncE0(const char* name, const char** previous, int coun
             int j;
             int seen;
             igEventTracker* tracker;
-            tracker = pool->vfunc14C();
+            tracker = pool->getEventTracker();
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
                     igMemoryPool* other = this->_records[j]._key;
-                    if (other && other->vfunc14C() == tracker) {
+                    if (other && other->getEventTracker() == tracker) {
                         seen = 1;
                         break;
                     }
@@ -20442,12 +20442,12 @@ void igNamedPoolTable::vfuncE4(const char** names, int count) {
             int j;
             int seen;
             igEventTracker* tracker;
-            tracker = pool->vfunc14C();
+            tracker = pool->getEventTracker();
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
                     igMemoryPool* other = this->_records[j]._key;
-                    if (other && other->vfunc14C() == tracker) {
+                    if (other && other->getEventTracker() == tracker) {
                         seen = 1;
                         break;
                     }
@@ -20474,12 +20474,12 @@ void igNamedPoolTable::vfuncE8(const char* name) {
             int j;
             int seen;
             igEventTracker* tracker;
-            tracker = pool->vfunc14C();
+            tracker = pool->getEventTracker();
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
                     igMemoryPool* other = this->_records[j]._key;
-                    if (other && other->vfunc14C() == tracker) {
+                    if (other && other->getEventTracker() == tracker) {
                         seen = 1;
                         break;
                     }
@@ -20500,12 +20500,12 @@ void igNamedPoolTable::vfuncEC(const char* name, const char** previous, int coun
             int j;
             int seen;
             igEventTracker* tracker;
-            tracker = pool->vfunc14C();
+            tracker = pool->getEventTracker();
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
                     igMemoryPool* other = this->_records[j]._key;
-                    if (other && other->vfunc14C() == tracker) {
+                    if (other && other->getEventTracker() == tracker) {
                         seen = 1;
                         break;
                     }
@@ -20531,12 +20531,12 @@ void igNamedPoolTable::vfuncF0(const char** names, int count) {
             int j;
             int seen;
             igEventTracker* tracker;
-            tracker = pool->vfunc14C();
+            tracker = pool->getEventTracker();
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
                     igMemoryPool* other = this->_records[j]._key;
-                    if (other && other->vfunc14C() == tracker) {
+                    if (other && other->getEventTracker() == tracker) {
                         seen = 1;
                         break;
                     }
@@ -20563,12 +20563,12 @@ void igNamedPoolTable::vfuncF4(int id, int x18, const char* x1C) {
             int j;
             int seen;
             igEventTracker* tracker;
-            tracker = pool->vfunc14C();
+            tracker = pool->getEventTracker();
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
                     igMemoryPool* other = this->_records[j]._key;
-                    if (other && other->vfunc14C() == tracker) {
+                    if (other && other->getEventTracker() == tracker) {
                         seen = 1;
                         break;
                     }
@@ -22475,7 +22475,7 @@ igObject::igObject(igMetaObject* meta, int flag) {
     if (D_00470908->_poolsReady) {
         igMemoryPool* pool = func_00152580(func_00160B60(this));
         if (pool) {
-            _countBytes._poolIndex = pool->vfunc154();
+            _countBytes._poolIndex = pool->getPoolIndex();
         } else {
             _countBytes._poolIndex = 0;
         }
@@ -22577,7 +22577,7 @@ extern "C" void func_0015EF40(igObject* object, igMetaObject* meta) {
     object->_countBits._flag = false;
     igMemoryPool* pool = func_00152580(func_00160B60(object));
     if (pool) {
-        object->_countBytes._poolIndex = pool->vfunc154();
+        object->_countBytes._poolIndex = pool->getPoolIndex();
     } else {
         object->_countBytes._poolIndex = 0;
     }
@@ -22603,7 +22603,7 @@ extern "C" void func_0015F060(igObject* object, igMetaObject* meta) {
     object->_countBits._flag = false;
     igMemoryPool* pool = func_00152580(func_00160B60(object));
     if (pool) {
-        object->_countBytes._poolIndex = pool->vfunc154();
+        object->_countBytes._poolIndex = pool->getPoolIndex();
     } else {
         object->_countBytes._poolIndex = 0;
     }
@@ -27395,7 +27395,7 @@ extern "C" void func_0016E4E0(igArenaMemoryPool* pool) {
     smallest = pool->_smallestChunkSize > 0x4B ? pool->_smallestChunkSize : 0x48;
     state->_word000 = (state->_word000 & 3) | smallest;
     if (pool->_size != 0) {
-        unsigned int raw = (unsigned int)pool->vfunc60();
+        unsigned int raw = (unsigned int)pool->getRawMemory();
         if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && raw == 0) {
             if (pool->_messageLevel > 0) {
                 func_00159590(0, pool);
@@ -27857,10 +27857,10 @@ void igArenaMemoryPool::vfunc148(const char* title) {
     int netAllocsHigh = _netAllocsHigh;
     int nFrees = _nFrees;
     int nAllocs = _nAllocs;
-    func_00164010(D_0042BFD0, (int)vfuncB4(), (int)vfuncB8(), (int)getAllocedBytesHigh(), (int)getAllocedBytesHighWithOverhead(),
-                  (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)vfuncA0(),
-                  vfuncA8(), (int)vfunc88(), vfunc60(), vfunc198(), vfunc19C(),
-                  func_0017C320(this), func_0017C340(this), vfunc154(),
+    func_00164010(D_0042BFD0, (int)getAllocedBytes(), (int)getAllocedBytesWithOverhead(), (int)getAllocedBytesHigh(), (int)getAllocedBytesHighWithOverhead(),
+                  (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)getMaxSize(),
+                  getPreSize(), (int)vfunc88(), getRawMemory(), vfunc198(), vfunc19C(),
+                  func_0017C320(this), func_0017C340(this), getPoolIndex(),
                   func_001712D0(flags, sizeof(flags), _poolOptionFlags, func_00130A90()),
                   func_001713F0(checkLevel, sizeof(checkLevel), _heapIntegrityCheckLevel, func_00130B50()),
                   func_001713F0(messageLevel, sizeof(messageLevel), _messageLevel, func_00130AF0()));
@@ -28177,7 +28177,7 @@ bool igArenaMemoryPool::getIsActive() {
 }
 
 /* Returns the raw memory block the arena was given at init (NULL for a growable arena). */
-void* igArenaMemoryPool::vfunc60() {
+void* igArenaMemoryPool::getRawMemory() {
     return _rawMemory;
 }
 
@@ -28208,7 +28208,7 @@ igResult igArenaMemoryPool::init(void* block, unsigned long size, bool arg) {
 }
 
 /* Returns _isAlchemyMemory, the flag init was given. */
-bool igArenaMemoryPool::vfunc5C() {
+bool igArenaMemoryPool::getIsAlchemyMemory() {
     return _isAlchemyMemory;
 }
 
@@ -28252,7 +28252,7 @@ unsigned long igArenaMemoryPool::vfunc88() {
 }
 
 /* Sets the maximum size; a fixed arena refuses a maximum above its size. */
-igResult igArenaMemoryPool::vfunc9C(unsigned long size) {
+igResult igArenaMemoryPool::setMaxSize(unsigned long size) {
     if (_size == 0 || size <= _size) {
         _maxSize = size;
         return D_0042B270;
@@ -28261,13 +28261,13 @@ igResult igArenaMemoryPool::vfunc9C(unsigned long size) {
 }
 
 /* Returns the maximum size. */
-unsigned long igArenaMemoryPool::vfuncA0() {
+unsigned long igArenaMemoryPool::getMaxSize() {
     return _maxSize;
 }
 
 /* Sets the pre-size and clears the pre-sized flag; an active pool pre-sizes at once by
    allocating and freeing 16 bytes. Succeeds. */
-igResult igArenaMemoryPool::vfuncA4(unsigned int size) {
+igResult igArenaMemoryPool::setPreSize(unsigned int size) {
     _preSize = size;
     _poolPreSized = 0;
     if (getIsActive()) {
@@ -28277,12 +28277,12 @@ igResult igArenaMemoryPool::vfuncA4(unsigned int size) {
 }
 
 /* Returns the pre-size. */
-unsigned int igArenaMemoryPool::vfuncA8() {
+unsigned int igArenaMemoryPool::getPreSize() {
     return _preSize;
 }
 
 /* Sets the default alignment and succeeds. */
-igResult igArenaMemoryPool::vfunc8C(unsigned short alignment) {
+igResult igArenaMemoryPool::setAlignment(unsigned short alignment) {
     _alignment = alignment;
     return D_0042B270;
 }
@@ -28293,7 +28293,7 @@ unsigned short igArenaMemoryPool::getAlignment() {
 }
 
 /* Sets the element size that slot 0xC0 allocates, and succeeds. */
-igResult igArenaMemoryPool::vfunc94(unsigned int elementSize) {
+igResult igArenaMemoryPool::setElementSize(unsigned int elementSize) {
     _elementSize = elementSize;
     return D_0042B270;
 }
@@ -28309,12 +28309,12 @@ unsigned long igArenaMemoryPool::vfuncB0() {
 }
 
 /* Returns the bytes allocated, without block overhead. */
-unsigned long igArenaMemoryPool::vfuncB4() {
+unsigned long igArenaMemoryPool::getAllocedBytes() {
     return _allocedBytes;
 }
 
 /* Returns the bytes allocated, with block overhead. */
-unsigned long igArenaMemoryPool::vfuncB8() {
+unsigned long igArenaMemoryPool::getAllocedBytesWithOverhead() {
     return _allocedBytesWithOverhead;
 }
 
@@ -28489,7 +28489,7 @@ igResult igArenaMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, v
                 first->_offset = 0;
                 first->_count = count;
                 unsigned int size = sizes[0] + guard;
-                header->initBlock(size, vfunc154() >> 1, 0);
+                header->initBlock(size, getPoolIndex() >> 1, 0);
                 blocks[0] = header->data();
                 p += header->total();
                 if (guard != 0) {
@@ -28509,7 +28509,7 @@ igResult igArenaMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, v
                     size = guard + sizes[i];
                     p += 8;
                     header = (igArenaChunk*)p;
-                    header->initBlock(size, vfunc154() >> 1, 0);
+                    header->initBlock(size, getPoolIndex() >> 1, 0);
                     blocks[i] = header->data();
                     p += header->total();
                     if (guard != 0) {
@@ -28696,13 +28696,13 @@ extern "C" void ig_arena_memory_pool_set_pool_option_flags(igArenaMemoryPool* po
 }
 
 /* Returns the event tracker, without counting a reference. */
-igEventTracker* igArenaMemoryPool::vfunc14C() {
+igEventTracker* igArenaMemoryPool::getEventTracker() {
     return _eventTracker;
 }
 
 /* Sets the event tracker as a counted reference, ignoring a tracker that was allocated from this
    pool itself. */
-void igArenaMemoryPool::vfunc150(igEventTracker* tracker) {
+void igArenaMemoryPool::setEventTracker(igEventTracker* tracker) {
     if (tracker && func_00160E30(tracker) == this) {
         return;
     }
@@ -28732,13 +28732,13 @@ void igArenaMemoryPool::dump(unsigned int a, int b, int c, const char* fileName)
 }
 
 /* Returns the pool handle stored by slot 0x158. */
-int igArenaMemoryPool::vfunc154() {
+int igArenaMemoryPool::getPoolIndex() {
     return _poolIndex;
 }
 
 /* Stores the pool handle; pools with a handle of 64 or more get 0x18-byte smallest chunks, the
    rest 0x10. */
-void igArenaMemoryPool::vfunc158(int arg) {
+void igArenaMemoryPool::setPoolIndex(int arg) {
     _poolIndex = arg;
     if (_poolIndex >= 0x40) {
         _smallestChunkSize = 0x18;
@@ -28752,7 +28752,7 @@ void igArenaMemoryPool::vfunc158(int arg) {
    call vfunc154 before reading _poolIndex and turn the test into a 0/1 word (li 1, not daddiu)
    before branching on it (alch449, ruling pending). */
 static inline int UnkArenaCanShare(igArenaMemoryPool* pool, igMemoryPool* other) {
-    int index = other->vfunc154();
+    int index = other->getPoolIndex();
     if (pool->_poolIndex < 0x40 && index >= 0x40) {
         return 0;
     }
@@ -28777,7 +28777,7 @@ igResult igArenaMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
         if (chunk->_isLarge == 1) {
             chunk = (igArenaChunk*)((char*)block - 12);
         }
-        int half = pool->vfunc154() >> 1;
+        int half = pool->getPoolIndex() >> 1;
         chunk->_poolIndex = half;
         if (chunk->_isLarge == 1) {
             chunk->_poolIndexHigh = half >> 5;
@@ -29771,18 +29771,18 @@ unsigned long igMallocMemoryPool::vfunc88() {
 }
 
 /* Sets the maximum size and succeeds. */
-igResult igMallocMemoryPool::vfunc9C(unsigned long size) {
+igResult igMallocMemoryPool::setMaxSize(unsigned long size) {
     _maxSize = size;
     return D_0042B270;
 }
 
 /* Returns the maximum size. */
-unsigned long igMallocMemoryPool::vfuncA0() {
+unsigned long igMallocMemoryPool::getMaxSize() {
     return _maxSize;
 }
 
 /* Sets the default alignment and succeeds. */
-igResult igMallocMemoryPool::vfunc8C(unsigned short alignment) {
+igResult igMallocMemoryPool::setAlignment(unsigned short alignment) {
     _alignment = alignment;
     return D_0042B270;
 }
@@ -29793,7 +29793,7 @@ unsigned short igMallocMemoryPool::getAlignment() {
 }
 
 /* Sets the element size that slot 0xC0 allocates, and succeeds. */
-igResult igMallocMemoryPool::vfunc94(unsigned int elementSize) {
+igResult igMallocMemoryPool::setElementSize(unsigned int elementSize) {
     _elementSize = elementSize;
     return D_0042B270;
 }
@@ -29809,12 +29809,12 @@ unsigned long igMallocMemoryPool::vfuncB0() {
 }
 
 /* Returns the bytes allocated, without block overhead. */
-unsigned long igMallocMemoryPool::vfuncB4() {
+unsigned long igMallocMemoryPool::getAllocedBytes() {
     return _allocedBytes;
 }
 
 /* Returns the bytes allocated, with block overhead. */
-unsigned long igMallocMemoryPool::vfuncB8() {
+unsigned long igMallocMemoryPool::getAllocedBytesWithOverhead() {
     return _allocedBytesWithOverhead;
 }
 
@@ -29979,7 +29979,7 @@ igResult igMallocMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, 
             first->_count = count;
             unsigned int size = sizes[0];
             igMallocBlockHeader* header = (igMallocBlockHeader*)(raw + 12);
-            header->init(size, vfunc154() >> 1, 0);
+            header->init(size, getPoolIndex() >> 1, 0);
             blocks[0] = header->block();
             char* p = (char*)header + header->span();
             for (i = 1; i < count; i++) {
@@ -29989,7 +29989,7 @@ igResult igMallocMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, 
                 size = sizes[i];
                 p += 8;
                 header = (igMallocBlockHeader*)p;
-                header->init(size, vfunc154() >> 1, 0);
+                header->init(size, getPoolIndex() >> 1, 0);
                 blocks[i] = header->block();
                 p += header->span();
             }
@@ -30208,20 +30208,20 @@ void igMallocMemoryPool::vfunc148(const char* title) {
     int netAllocsHigh = _netAllocsHigh;
     int nFrees = _nFrees;
     int nAllocs = _nAllocs;
-    func_00164010(D_0042E820, (int)vfuncB4(), (int)vfuncB8(), (int)getAllocedBytesHigh(), (int)getAllocedBytesHighWithOverhead(),
-                  (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)vfuncA0(),
+    func_00164010(D_0042E820, (int)getAllocedBytes(), (int)getAllocedBytesWithOverhead(), (int)getAllocedBytesHigh(), (int)getAllocedBytesHighWithOverhead(),
+                  (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)getMaxSize(),
                   func_001713F0(buffer, sizeof(buffer), _messageLevel, func_00131A60()));
     func_00164260();
 }
 
 /* Returns the event tracker, without counting a reference. */
-igEventTracker* igMallocMemoryPool::vfunc14C() {
+igEventTracker* igMallocMemoryPool::getEventTracker() {
     return _eventTracker;
 }
 
 /* Sets the event tracker as a counted reference, ignoring a tracker that was allocated from this
    pool itself. */
-void igMallocMemoryPool::vfunc150(igEventTracker* tracker) {
+void igMallocMemoryPool::setEventTracker(igEventTracker* tracker) {
     if (tracker && func_00160E30(tracker) == this) {
         return;
     }
@@ -30253,19 +30253,19 @@ void igMallocMemoryPool::dump(unsigned int a, int b, int c, const char* fileName
 }
 
 /* Returns the pool handle stored by slot 0x158. */
-int igMallocMemoryPool::vfunc154() {
+int igMallocMemoryPool::getPoolIndex() {
     return _poolIndex;
 }
 
 /* Stores the pool handle. */
-void igMallocMemoryPool::vfunc158(int arg) {
+void igMallocMemoryPool::setPoolIndex(int arg) {
     _poolIndex = arg;
 }
 
 /* Whether pool may take blocks from pool other: unless pool's own index is 0x40 or more,
    other's must be below 0x40 (igArenaMemoryPool's UnkArenaCanShare for the malloc pool). */
 static inline int UnkMallocCanShare(igMallocMemoryPool* pool, igMemoryPool* other) {
-    int index = other->vfunc154();
+    int index = other->getPoolIndex();
     if (pool->_poolIndex < 0x40 && index >= 0x40) {
         return 0;
     }
@@ -30280,7 +30280,7 @@ igResult igMallocMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
         if (header->_isLarge == 1) {
             header = (igMallocBlockHeader*)((char*)block - 12);
         }
-        int half = pool->vfunc154() >> 1;
+        int half = pool->getPoolIndex() >> 1;
         header->_poolIndex = half;
         if (header->_isLarge == 1) {
             header->_poolIndexHigh = half >> 5;
@@ -30445,7 +30445,7 @@ unsigned long igStackMemoryPool::vfunc88() {
 }
 
 /* Sets the default alignment and succeeds. */
-igResult igStackMemoryPool::vfunc8C(unsigned short alignment) {
+igResult igStackMemoryPool::setAlignment(unsigned short alignment) {
     _alignment = alignment;
     return D_0042B270;
 }
@@ -30456,7 +30456,7 @@ unsigned short igStackMemoryPool::getAlignment() {
 }
 
 /* Sets the element size that slot 0xC0 pushes, and succeeds. */
-igResult igStackMemoryPool::vfunc94(unsigned int elementSize) {
+igResult igStackMemoryPool::setElementSize(unsigned int elementSize) {
     _elementSize = elementSize;
     return D_0042B270;
 }
@@ -30479,12 +30479,12 @@ igResult igStackMemoryPool::init(void* block, unsigned long size, bool arg) {
 }
 
 /* Returns the pool's memory block. */
-void* igStackMemoryPool::vfunc60() {
+void* igStackMemoryPool::getRawMemory() {
     return _rawMemory;
 }
 
 /* Returns the size of the pool's memory block, which is also its maximum size. */
-unsigned long igStackMemoryPool::vfuncA0() {
+unsigned long igStackMemoryPool::getMaxSize() {
     return _totalSize;
 }
 
@@ -30499,7 +30499,7 @@ unsigned long igStackMemoryPool::vfuncB0() {
 
 /* Returns the bytes taken by the blocks on the stack (padding included), summed from the size-
    word table; 0 for an inactive pool. */
-unsigned long igStackMemoryPool::vfuncB4() {
+unsigned long igStackMemoryPool::getAllocedBytes() {
     unsigned long total = 0;
     if (!_isActive) {
         return total;
@@ -30516,7 +30516,7 @@ unsigned long igStackMemoryPool::vfuncB4() {
 }
 
 /* Returns the bytes in use: the block size less the free bytes of slot 0xBC. */
-unsigned long igStackMemoryPool::vfuncB8() {
+unsigned long igStackMemoryPool::getAllocedBytesWithOverhead() {
     return _totalSize - vfuncBC();
 }
 
@@ -30894,13 +30894,13 @@ void igStackMemoryPool::vfuncF4(void* block) {
 }
 
 /* Returns the event tracker, without counting a reference. */
-igEventTracker* igStackMemoryPool::vfunc14C() {
+igEventTracker* igStackMemoryPool::getEventTracker() {
     return _eventTracker;
 }
 
 /* Sets the event tracker as a counted reference, ignoring a tracker that was allocated from this
    pool itself. */
-void igStackMemoryPool::vfunc150(igEventTracker* tracker) {
+void igStackMemoryPool::setEventTracker(igEventTracker* tracker) {
     if (tracker && func_00160E30(tracker) == this) {
         return;
     }
@@ -30917,12 +30917,12 @@ void igStackMemoryPool::dump(unsigned int a, int b, int c, const char* fileName)
 }
 
 /* Returns the pool handle stored by slot 0x158. */
-int igStackMemoryPool::vfunc154() {
+int igStackMemoryPool::getPoolIndex() {
     return _poolIndex;
 }
 
 /* Stores the pool handle. */
-void igStackMemoryPool::vfunc158(int arg) {
+void igStackMemoryPool::setPoolIndex(int arg) {
     _poolIndex = arg;
 }
 
@@ -30931,8 +30931,8 @@ void igStackMemoryPool::vfunc158(int arg) {
 void igStandardQueue::vfunc28() {
     _insertLock->vfunc54();
     _removeLock->vfunc54();
-    _queueSema->vfunc60(0);
-    _queueSema->vfunc68(0x7FFFFFFF);
+    _queueSema->setInitCount(0);
+    _queueSema->setMaxCount(0x7FFFFFFF);
     _queueSema->vfunc54();
 }
 
@@ -31045,7 +31045,7 @@ extern "C" void func_001855F0(igStandardQueue* queue, unsigned int capacity) {
 
 /* Sets the capacity: fails above the maximum or below the queued count; with a buffer, both
    locks are held while func_001855F0 resizes it. */
-igResult igStandardQueue::vfunc70(unsigned int capacity) {
+igResult igStandardQueue::setCapacity(unsigned int capacity) {
     if (capacity > _maxCapacity || capacity < vfunc68()) {
         return D_0042B278;
     }
@@ -31068,7 +31068,7 @@ unsigned int igStandardQueue::getCapacity() {
 
 /* Sets the maximum capacity; below the current capacity with a buffer, the buffer shrinks to it
    (failure when more items are queued). */
-igResult igStandardQueue::vfunc78(unsigned int maxCapacity) {
+igResult igStandardQueue::setMaxCapacity(unsigned int maxCapacity) {
     if (maxCapacity >= _capacity || !_data) {
         _maxCapacity = maxCapacity;
         return D_0042B270;
@@ -32993,7 +32993,7 @@ int igPsx2Media::vfunc78(const char* name, int length) {
 }
 
 /* Sets the initial count before the kernel semaphore exists; fails once it does. */
-igResult igPsx2Semaphore::vfunc60(unsigned int initCount) {
+igResult igPsx2Semaphore::setInitCount(unsigned int initCount) {
     if (_semaID == -1) {
         _initCount = initCount;
         return D_0042B270;
@@ -33007,7 +33007,7 @@ unsigned int igPsx2Semaphore::getInitCount() {
 }
 
 /* Sets the maximum count before the kernel semaphore exists; fails once it does. */
-igResult igPsx2Semaphore::vfunc68(unsigned int maxCount) {
+igResult igPsx2Semaphore::setMaxCount(unsigned int maxCount) {
     if (_semaID == -1) {
         _maxCount = maxCount;
         return D_0042B270;
@@ -33202,7 +33202,7 @@ bool igPsx2Thread::vfunc54(igThread* other) {
 void igPsx2Thread::vfunc28() {
     unsigned short align = vfuncA0();
     _stack = func_00160BE0(this, _stackSize, align);
-    _threadDoneSema->vfunc60(0);
+    _threadDoneSema->setInitCount(0);
 }
 
 /* Takes the calling kernel thread's id (GetThreadId) and frees the stack (the thread then runs
@@ -33740,7 +33740,7 @@ igMetaObject* igStackMemoryPool::getMeta() {
 }
 
 /* Returns _isAlchemyMemory, the flag init was given. */
-bool igStackMemoryPool::vfunc5C() {
+bool igStackMemoryPool::getIsAlchemyMemory() {
     return _isAlchemyMemory;
 }
 
@@ -33750,7 +33750,7 @@ int igStackMemoryPool::vfunc6C() {
 }
 
 /* A stack pool's maximum size is its block size: setting it fails. */
-igResult igStackMemoryPool::vfunc9C(unsigned long size) {
+igResult igStackMemoryPool::setMaxSize(unsigned long size) {
     return D_0042B278;
 }
 
@@ -33802,12 +33802,12 @@ igResult igMallocMemoryPool::init(void* block, unsigned long size, bool arg) {
 }
 
 /* Always false. */
-bool igMallocMemoryPool::vfunc5C() {
+bool igMallocMemoryPool::getIsAlchemyMemory() {
     return false;
 }
 
 /* No raw memory block: returns NULL. */
-void* igMallocMemoryPool::vfunc60() {
+void* igMallocMemoryPool::getRawMemory() {
     return 0;
 }
 

@@ -485,7 +485,7 @@ Called by [`board_update`](#board_update).
 
 `0x364820`, 1328 bytes, asm.
 
-The effect-reach counterpart of board_move_range_show: clears cell flags 0x40 and 0x80, runs the effect steps of D_00417158 (board_mark_effect_range, or board_mark_effect_range_all for a whole-board card) on actor `index` and rebuilds the board's highlight through board_highlight_build for g_scene. The command menu (func_003919D0) and the AI's effect choices call it.
+The effect-reach counterpart of board_move_range_show: clears cell flags 0x40 and 0x80, runs the effect steps of D_00417158 (board_mark_effect_range, or board_mark_effect_range_all for a whole-board card) on actor `index` and rebuilds the board's highlight through board_highlight_build for g_scene. The command menu (actor_can_use_card_effect) and the AI's effect choices call it.
 
 Called by [`func_00364D50`](#func_00364d50). Called from 7 functions in other units (game_38C400, game_3AC190, game_3BC880). Calls in other units `ig_object_release` (Alchemy), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node), [`board_highlight_build`](game_3654B0.md#board_highlight_build).
 
