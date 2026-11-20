@@ -6351,11 +6351,15 @@ void igCompileTraversal::arkRegisterFields() {
     func_0015E080(func_001F2080);
 }
 
+/* Module start for igCompileTraversal: makes its function list (func_0020BCD0) and hands
+   func_0020BCC0, which gives each class a slot in that list, to the class-registration hook
+   (func_0015E090). */
 void func_001F2050() {
     func_0020BCD0();
     func_0015E090(func_0020BCC0);
 }
 
+/* Module end for igCompileTraversal: releases its function list (func_0020BD00). */
 void func_001F2080() {
     func_0020BD00();
 }
@@ -6485,6 +6489,8 @@ void igCompiledTransform::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igCommonTraversal when needed and returns a new instance made in the given memory
+   pool. */
 igCommonTraversal* ig_common_traversal_instantiate_from_pool(igMemoryPool* pool) {
     igCommonTraversal::registerClass();
     return (igCommonTraversal*)func_0015D620(igCommonTraversal::_Meta, pool);
@@ -7411,10 +7417,13 @@ void igAttrStackManager::arkRegisterFields() {
     func_0015E080(func_001F5090);
 }
 
+/* Module start for the attribute stacks: hands func_00200570, which collects every attribute
+   class and gives the managers its stacks, to the class-registration hook (func_0015E090). */
 extern "C" void func_001F5080() {
     func_0015E090(func_00200570);
 }
 
+/* Module end for the attribute stacks: releases the attribute class list (func_00200510). */
 void func_001F5090() {
     func_00200510();
 }
@@ -8158,6 +8167,8 @@ extern "C" igMetaEnum* func_001F7210() {
     return sModifiertypeMetaEnum;
 }
 
+/* Registers igAnimationModifier when needed and returns a new instance made in the given memory
+   pool. */
 igAnimationModifier* ig_animation_modifier_instantiate_from_pool(igMemoryPool* pool) {
     igAnimationModifier::registerClass();
     return (igAnimationModifier*)func_0015D620(igAnimationModifier::_Meta, pool);
@@ -8685,10 +8696,12 @@ void igAnimationCombiner::arkRegisterFields() {
     func_0015E080(func_001F8EE0);
 }
 
+/* Module start for animation: makes the bone-info and animation-state pools (func_001FCAC0). */
 void func_001F8ED0() {
     func_001FCAC0();
 }
 
+/* Module end for animation: drops the bone-info and animation-state pools (func_001FCB80). */
 void func_001F8EE0() {
     func_001FCB80();
 }
@@ -8848,6 +8861,7 @@ igMetaObject* igAnimationList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igAnimation when needed and returns a new instance made in the given memory pool. */
 igAnimation* ig_animation_instantiate_from_pool(igMemoryPool* pool) {
     igAnimation::registerClass();
     return (igAnimation*)func_0015D620(igAnimation::_Meta, pool);
@@ -9800,6 +9814,7 @@ extern "C" void func_001FCAC0() {
     D_00473BD8.instantiate(pool);
 }
 
+/* Drops the bone-info pool D_00473BC0 and the animation-state pool D_00473BD8. */
 extern "C" void func_001FCB80() {
     D_00473BC0 = NULL;
     D_00473BD8 = NULL;
@@ -10276,6 +10291,11 @@ extern "C" bool func_001FE5F0(igAnimationCombiner* combiner, igAnimationState* s
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE5F0);
 #endif
 
+/* Adds an animation to the combiner through its binding: an animation state from the pool is
+   appended to the state list (combine mode 0 when it is the first), and every bound bone gets a
+   bone info from the pool with its track's source or constant pose, priority (the next entry of
+   priorities when nextPriority is set) and reflection, sorted into the bone's list
+   (func_001FE350). Always true. */
 #ifdef NON_MATCHING
 extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, igAnimationBinding* binding) {
     int priorityIndex = 0;
@@ -10393,6 +10413,8 @@ extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animat
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE720);
 #endif
 
+/* Adds an animation to the combiner (func_001FE720) with the animation's binding for the
+   combiner's hierarchy; false when the animation has no bone of that hierarchy. */
 extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority) {
     igAnimationBinding* binding;
     animation->getBinding(combiner->_animHierarchy, &binding);
@@ -10452,6 +10474,7 @@ extern "C" void func_001FEF00(igVec3f* v, float x, float y, float z) {
     v->z = z;
 }
 
+/* Sets a quaternion's four components. */
 extern "C" void func_001FEF10(igQuaternionf* q, float x, float y, float z, float w) {
     q->x = x;
     q->y = y;
@@ -10541,6 +10564,8 @@ extern "C" bool func_001FF030(igAnimationCombiner* combiner, igAnimationState* s
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF030);
 #endif
 
+/* Adds an animation (func_001FEC30) and gives its new state a start time and a blend from
+   startRatio to endRatio over blendDuration; returns the add's result. */
 extern "C" bool func_001FF3B0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, long blendDuration, float startRatio, float endRatio, long startTime) {
     bool result = func_001FEC30(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority);
     igAnimationStateList* list = combiner->_animationStateList;
@@ -10567,6 +10592,7 @@ bool igAnimationCombiner::vfunc54() {
     return _animationCacheMatrixArray != NULL;
 }
 
+/* Adds an animation (func_001FEC30) at the animation's own priority for every bone. */
 extern "C" bool func_001FF4A0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status) {
     int priority = animation->_priority;
     return func_001FEC30(combiner, animation, combineMode, transitionMode, status, &priority, false);
@@ -10738,6 +10764,7 @@ extern "C" void func_002001D0(igAnimationDatabase* database, igSkeleton* skeleto
     func_00161B00(database->_skeletonList, skeleton);
 }
 
+/* True when the database's skeleton list holds the skeleton. */
 extern "C" bool func_002001E0(igAnimationDatabase* database, igSkeleton* skeleton) {
     return func_00161DD0(database->_skeletonList, skeleton, 0) > 0;
 }
@@ -10751,6 +10778,8 @@ void igAttrSet::vfunc74() {
     }
 }
 
+/* Empties an attribute stack: no override, the default as the last flushed attribute, and both
+   change flags cleared. */
 extern "C" void func_00200290(igAttrStack* stack) {
     stack->_count = 0;
     stack->_cachedOverride = -1;
@@ -10813,6 +10842,7 @@ void igAttrStackManager::vfunc24() {
     igObject::vfunc24();
 }
 
+/* Releases the list of attribute classes D_00473BF8. */
 extern "C" void func_00200510() {
     if (D_00473BF8) {
         igObjectRef::release(D_00473BF8);
@@ -10987,6 +11017,7 @@ void func_00200C80(igAttrStackManager* manager, igNonRefCountedAttrList* list) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200C80);
 #endif
 
+/* Empties list, then fills it from the manager's stacks (func_00200C80). */
 extern "C" void func_00200E70(igAttrStackManager* manager, igNonRefCountedAttrList* list) {
     list->_count = 0;
     func_00200C80(manager, list);
@@ -11196,6 +11227,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002018D0);
 
 #ifdef NON_MATCHING
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
+/* Pushes attr on the stack for its class and unit and refreshes that stack (func_00201EF0). */
 extern "C" void func_00201A90(igAttrStackManager* manager, igAttr* attr) {
     int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
     igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
@@ -11209,6 +11241,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201A90);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201B60);
 
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
+/* Pops the top of the unit-0 stack of class meta, running the stack's pop callback on it first,
+   and refreshes the stack. */
 extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta) {
     int index = manager->_attrStackIndexTable[meta->_id];
     igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
@@ -11221,6 +11255,8 @@ extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta) {
     func_00201EF0(manager, stack, index);
 }
 
+/* Pops the top of class meta's stack for unit, running the stack's pop callback on it first, and
+   refreshes the stack. */
 extern "C" void func_00201CB0(igAttrStackManager* manager, igMetaObject* meta, int unit) {
     int index = unit + manager->_attrStackIndexTable[meta->_id];
     igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
@@ -11706,6 +11742,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203400);
 
 extern "C" void func_002039C0(igBoundingBoxesMaker* maker, igObject* b, igAABox* box);
 
+/* Returns a new bounding box (no pool) filled by the maker for b (func_002039C0). */
 extern "C" igAABox* func_00203960(igBoundingBoxesMaker* maker, igObject* b) {
     igAABox* box = igAABox::instantiateFromPool(NULL);
     func_002039C0(maker, b, box);
