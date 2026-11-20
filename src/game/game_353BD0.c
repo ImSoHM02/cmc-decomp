@@ -1063,6 +1063,15 @@ s32 func_00358160(MsgBuf *pkt) {
     return 1;
 }
 
+/* Message text (entry 130 of the 0x417200 table): a window of up to six rows of g_part_list for the
+ * side g_battle_player, from the top row D_004934D4, wrapping by the count D_004934D6.
+ * - Each row: a stack actor of the part (card part / 5, level and exp from the part record of the
+ *   side's copy in g_battle_state_copies, actor_set_card), then 0, the side mark 0x9D or 0x9E, the
+ *   card's glyph pair (card % 56, card / 56 + 0x14; card 0x115 shows (the player's element, 0x19)
+ *   instead), its number as card / 156 and card % 156, and the actor's g_element_glyph; the gap
+ *   0xF0 0x14 goes before the cursor's row (D_004934D2) and after the others.
+ * - Missing rows as 1; scroll arrows 0x8A 0x8B when the count is over six.
+ * - "cursor + 1 / count" with msg_buf_put_number_marked (style 6 for side 0, 0x11 for side 1). */
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003581B0);
 
 #ifdef NON_MATCHING
@@ -1130,6 +1139,15 @@ s32 func_00358AD0(MsgBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358AF0);
 
+/* Message text (entry 133 of the 0x417200 table) of the whole list g_part_list, up to 28 entries.
+ * - A frame of glyphs in the two colours D_004934E5 + 0x28 and + 0x30, placed with
+ *   msg_buf_put_u16 at offsets that grow with the list count D_004934D6 less 21.
+ * - The colour's two letters (g_element_glyph, D_00424260 at D_004934E5).
+ * - The number of the entry at the cursor D_004934D2 plus 0x1E, in one of three pages (prefix 0xF2
+ *   above 0x100, 0xF1 above 0x80, else 0), or 0xF0 0x0F when the cursor is past the list or the
+ *   entry is 0xFFFF.
+ * - Each entry below the count as its card glyph pair (value % 56, value / 56 + 0x14), 0x1B 3 for 0xFFFF, with
+ *   the gap 0xF0 3 after it, or before it for the cursor's entry; the rest of the 28 as two gaps. */
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358D70);
 
 #ifdef NON_MATCHING
