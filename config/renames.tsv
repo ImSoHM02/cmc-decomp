@@ -4822,3 +4822,4 @@ func_0024E510	ig_ps2_light_enable	function	aread6	(i): sets the in-use flag of l
 func_0024E590	ig_ps2_light_disable	function	aread6	(i): clears the flag and the slot
 func_0024E6D0	ig_ps2_light_set	function	aread6	(index, light): stores the light in slot index of D_0047C5E0
 func_0024E480	ig_ps2_lights_reset	function	aread6	clears the 8 light slots and turns render state 12 off
+func_00258D90	ig_ps2_internal_buffer_set_size	function	aread6	(id, size): switch over ids 0..13 storing pool growth counts D_003F9688.. and channel slot counts; igPsx2VisualContext vfunc78 passes the IG_GFX_INTERNAL_STRUCT_*_PSX2 registry sizes (proposed-names alch408)

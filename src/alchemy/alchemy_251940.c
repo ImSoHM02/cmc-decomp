@@ -1148,8 +1148,10 @@ extern "C" void func_00258D40(int which)
     }
 }
 
-/* Sets the record count by which pool `id` grows (D_003F9688..) and for the packet channels their
-   slot counts D_003F8DF0 and D_0047D060; igPsx2VisualContext's open (slot 0x78) calls it. */
+/* Sets the size of internal buffer `id` (0..13): the record count by which a pool grows
+   (D_003F9688..) or, for the packet channels, their slot counts D_003F8DF0 and D_0047D060.
+   igPsx2VisualContext's open (slot 0x78) passes each positive IG_GFX_INTERNAL_STRUCT_*_PSX2
+   registry size. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258D90);
 
 struct Ps2PoolLink { void* _00; Ps2PoolLink* _04; };
