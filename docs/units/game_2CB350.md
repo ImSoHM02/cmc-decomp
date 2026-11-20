@@ -14,7 +14,7 @@ The functions that other units call, most callers first. Functions reached only 
 
 | Function | Callers outside | Comment |
 |---|---|---|
-| [`actor_stage_entry`](#actor_stage_entry) | 1 (game_2CF6A0) | The stage entry of an actor. |
+| [`actor_stage_entry`](#actor_stage_entry) | 1 (game_2CF6A0) | Returns the actor's entry in the stage's entry table (g_stage->entries[actor->entry]). |
 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
@@ -510,7 +510,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`actor_find_by_owner`](game_32B
 
 `0x2CF300`, 96 bytes, C.
 
-Removes actor op[0].
+Removes the actor that script code op[0] names (actor_resolve_code, searched from 0) and steps past the operand.
 
 Listed in `jtbl_004155F0`. Calls in other units [`actor_remove`](game_32B1C0.md#actor_remove), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
@@ -526,7 +526,7 @@ Listed in `jtbl_004155F0`. Calls [`actor_stage_entry`](#actor_stage_entry); in o
 
 `0x2CF4B0`, 32 bytes, C.
 
-The stage entry of an actor.
+Returns the actor's entry in the stage's entry table (g_stage->entries[actor->entry]).
 
 Called by [`script_op_actor_track_run`](#script_op_actor_track_run). Called from 1 function in other units (game_2CF6A0).
 

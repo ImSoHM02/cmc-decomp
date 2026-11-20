@@ -28,7 +28,7 @@ The functions that other units call, most callers first (the first 15 of 44). Fu
 | [`board_save_colors`](#board_save_colors) | 3 (game_2E7D50, game_39B9F0) | Saves the colour of every entry the board made (their tracks' colour at 0x40). |
 | [`board_restore_colors`](#board_restore_colors) | 3 (game_2E7D50, game_39B9F0) | Restores the colours board_save_colors saved. |
 | [`func_00364D60`](#func_00364d60) | 3 (game_3BC880) | Clears cell flag 0x80 and, for a card whose kind (bits 12-14 of its record in D_0041AB90) is 3, runs func_00363BD0 on actor `index` twice (0, then 1). |
-| [`board_recreate`](#board_recreate) | 2 (game_2B2C00, game_2E7D50) | Recreates the board. |
+| [`board_recreate`](#board_recreate) | 2 (game_2B2C00, game_2E7D50) | Deletes the board at g_board (board_delete) and constructs a new 0x500-byte one there (board_init; NULL if the allocation fails). |
 | [`func_0035D610`](#func_0035d610) | 2 (game_2CB350) | (no comment yet) |
 | [`board_cell_pos`](#board_cell_pos) | 2 (game_373860) | The position of cell (x, y) of the current grid: x * 10 + 5, its height * 1.25, y * 10 + 5. |
 
@@ -81,7 +81,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 `0x35A5E0`, 96 bytes, C.
 
-Recreates the board.
+Deletes the board at g_board (board_delete) and constructs a new 0x500-byte one there (board_init; NULL if the allocation fails).
 
 Called from 2 functions in other units (game_2B2C00, game_2E7D50). Calls [`board_init`](#board_init), [`board_delete`](#board_delete); in other units `operator_new` (Alchemy).
 

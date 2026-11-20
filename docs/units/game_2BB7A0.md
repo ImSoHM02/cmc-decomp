@@ -163,7 +163,7 @@ Listed in `D_00415250`.
 
 `0x2BC200`, 80 bytes, C.
 
-Clears the parent of animation op[0].
+Detaches 2D animation item op[0] from its parent: clears the link that script_op_anim2d_set_parent sets.
 
 Listed in `D_00415250`.
 

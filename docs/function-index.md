@@ -8332,7 +8332,7 @@ Totals: 11089 functions (9276 C, 949 guarded, 864 asm); 4287 with a purpose, 223
 | `0x2BBE50` | `script_op_415250_14` | C |  |  |  |
 | `0x2BBEB0` | `script_op_anim2d_move_to_actor` | guarded 57.8% |  | Moves animation op[0] to the screen position of an actor (projected to 640x448) plus an offset, over op[6..7] frames. |  |
 | `0x2BC100` | `script_op_anim2d_set_parent` | C |  | Sets the parent (0x34) of animation op[0]: g_layer2d unit (op[1] 0), image object of g_image2d_bank (1) or another animation (2), number op[2..3]. | 10.2 |
-| `0x2BC200` | `script_op_anim2d_clear_parent` | C |  | Clears the parent of animation op[0]. |  |
+| `0x2BC200` | `script_op_anim2d_clear_parent` | C |  | Detaches 2D animation item op[0] from its parent: clears the link that script_op_anim2d_set_parent sets. |  |
 | `0x2BC250` | `script_op_415250_18` | C |  |  |  |
 | `0x2BC270` | `script_op_415250_19` | asm |  | `anim2d_set_flags(item, bits, mode)` (game88), called by script opcode handlers in game_2BB7A0 (`script_op_415250_8`, `script_op_415250_19`; checked game89) and... | 10.2 |
 | `0x2BC8F0` | `script_op_anim2d_set_speed` | guarded 93.5% |  | Sets the play speed of animation op[0] (0xA0) to 100 / op[1..2]. |  |
@@ -8581,9 +8581,9 @@ Totals: 11089 functions (9276 C, 949 guarded, 864 asm); 4287 with a purpose, 223
 | `0x2CECB0` | `script_op_actor_state` | guarded 96.3% |  | Changes an actor's state and pose from an operand mask; the fades depend on the state and flag 0x445. | 7.1 |
 | `0x2CF120` | `script_op_actor_wait` | C |  | Waits (0x80) until the track of actor op[0]'s stage entry is done. |  |
 | `0x2CF1B0` | `script_op_actor_set_flags` | C |  | Applies the 32-bit mask op[1..4] in mode op[5] (actor_set_flags: set, OR or clear) to the flags of the actors of code op[0]. |  |
-| `0x2CF300` | `script_op_actor_remove` | C |  | Removes actor op[0]. |  |
+| `0x2CF300` | `script_op_actor_remove` | C |  | Removes the actor that script code op[0] names (actor_resolve_code, searched from 0) and steps past the operand. |  |
 | `0x2CF360` | `script_op_actor_track_run` | C |  | Resumes (op[1] != 0, entry_chain_resume) or pauses (entry_chain_pause) the tracks of the actors of code op[0]. | 5.1 |
-| `0x2CF4B0` | `actor_stage_entry` | C | `Actor_stageEntry` | The stage entry of an actor. |  |
+| `0x2CF4B0` | `actor_stage_entry` | C | `Actor_stageEntry` | Returns the actor's entry in the stage's entry table (g_stage->entries[actor->entry]). |  |
 | `0x2CF4D0` | `script_op_4155F0_9` | C |  | Passes op[0..2] to func_0032E630. |  |
 | `0x2CF520` | `script_op_4155F0_10` | C |  |  |  |
 | `0x2CF530` | `script_op_4155F0_11` | C |  |  |  |
@@ -8791,7 +8791,7 @@ Totals: 11089 functions (9276 C, 949 guarded, 864 asm); 4287 with a purpose, 223
 | `0x2DF490` | `script_op_goto` | C |  | Jump to a 16-bit offset. | 4.1 |
 | `0x2DF4E0` | `script_op_goto_far` | C |  | Jump to a 32-bit offset. | 4.1 |
 | `0x2DF540` | `script_op_call` | C |  | Call: pushes the position. An overflow restarts with script 2. | 4.1 |
-| `0x2DF600` | `script_op_call_return` | C |  | Return. | 4.1 |
+| `0x2DF600` | `script_op_call_return` | C |  | Returns from a script call: pops the code pointer saved on the call stack and resumes it at position 0. | 4.1 |
 | `0x2DF670` | `script_op_call_drop` | C |  | Drops the top of the call stack. | 4.1 |
 | `0x2DF6A0` | `script_op_run_file_script` | guarded 99.2% |  | Runs script n & 0x7F of the loaded script file (n = 0xFF: none) after loading file id of group 4 (0xFFFF or the loaded one: no load; bit 15: relative to the loa... | 4.1 |
 | `0x2DF8E0` | `script_op_run_script` | C |  | Runs script op[0] & 0x7F; with the top bit clear as a call, set as a jump that empties the stack. | 4.1 |
@@ -9706,7 +9706,7 @@ Totals: 11089 functions (9276 C, 949 guarded, 864 asm); 4287 with a purpose, 223
 | `0x321F00` | `scene_fade_clear_color` | C |  | Animates the clear colour towards `target`. | 9.1 |
 | `0x321F60` | `scene_set_blend_mode` | C |  | Applies blend mode `bits` (draw flag bits 29-30; 0 turns blending off) to the visual context. | 9.1 |
 | `0x322090` | `scene_draw_light_lists` | guarded 91.3% |  | Draws the queued quads of light pass `light`; with -1 it draws all, empties the lists and swaps the vertex buffers. Returns the new buffer index. | 9.1 |
-| `0x322340` | `scene_draw_object_lists` | C |  | @scene_draw_object_lists | 9.1 |
+| `0x322340` | `scene_draw_object_lists` | C |  | Draws the 64 object lists in order (units batched through layer2d_draw_units) and empties them. | 9.1 |
 | `0x3224B0` | `scene_load_matrices` | C |  | Loads the scene's projection (0x00) and view (0x40) matrices into the visual context. | 9.1 |
 | `0x322500` | `scene_list_append` | C | `scene_list_append` | Appends a draw command to light list `list` and marks its light in the light mask. | 9.1, 10.3 |
 | `0x322590` | `scene_list_push` | C | `scene_list_append` | Pushes a draw command in front of list `list`: quads (type 3) to the light lists, others to the object lists. | 9.1, 9.3, 10.1 |
@@ -10312,7 +10312,7 @@ Totals: 11089 functions (9276 C, 949 guarded, 864 asm); 4287 with a purpose, 223
 
 | Address | Name | State | Proposed | Purpose | Handbook |
 |---|---|---|---|---|---|
-| `0x35A5E0` | `board_recreate` | C |  | Recreates the board. | 5.3, 7.4 |
+| `0x35A5E0` | `board_recreate` | C |  | Deletes the board at g_board (board_delete) and constructs a new 0x500-byte one there (board_init; NULL if the allocation fails). | 5.3, 7.4 |
 | `0x35A640` | `board_destroy` | C |  | Deletes the board and the object at D_005055C0. | 7.4 |
 | `0x35A690` | `board_init` | guarded 52.2% | `Board_ctor` | The board's inline constructor: clears every member and the entry table. | 7.4 |
 | `0x35AB40` | `board_delete` | C | `Board_dtor` | The board's deleting destructor: the body clears it, then the members' destructors run. | 7.4 |
@@ -10699,7 +10699,7 @@ Totals: 11089 functions (9276 C, 949 guarded, 864 asm); 4287 with a purpose, 223
 | `0x382F00` | `script_op_jump_on_slot_count` | asm |  | Script opcode: counts the used slots of D_00502FF0's ids3 (0xFF is free); with fewer than five, goes to the signed offset op[0..1] plus 2, else to op[2..3] plus... | 5.1 |
 | `0x382FD0` | `script_op_points_add_gain` | C |  | Script command: adds player (arg & 1)'s gain to its points, up to their bound. With arg 2 or more at once; otherwise counted up on screen with the icon and a so... | 5.1 |
 | `0x383440` | `script_op_jump_on_cost` | C |  | Script opcode: tests whether the current actor is live, belongs to the player whose turn it is, has info bit 0 of 0x11 clear and costs more than that player's p... | 12 |
-| `0x3835B0` | `script_op_points_pay_cost` | guarded 94.0% |  | Script command: takes a cost from the current actor's owner's points (arg 3: D_005051AC, arg 2: the card record's cost, which also uses up one of the card's cha... |  |
+| `0x3835B0` | `script_op_points_pay_cost` | guarded 95.3% |  | Script command: takes a cost from the current actor's owner's points (arg 3: D_005051AC, arg 2: the card record's cost, which also uses up one of the card's cha... |  |
 | `0x383A90` | `script_op_jump_if_none_affordable` | guarded 93.3% |  | Script opcode: skips the 2-byte operand when the side to play (0 or 1) has an actor on the field (flag bit 0, info bit 0 of 0x11 clear) whose cost at 0x140 is w... | 7.3 |
 | `0x383BA0` | `script_op_script_file_load` | C |  | Script opcode: requests file D_00504092 of table 0x16 (300 further under flag 0x481) and keeps the handle in g_script_file_request. | 5.1 |
 | `0x383C10` | `script_op_4594B0_15` | guarded 99.8% |  | Script opcode: with op[0] clear, loads the file g_script_file_request (step 0-1), copies its first part into g_script_file_copy and runs the rest through func_0... |  |
@@ -11442,13 +11442,13 @@ Totals: 11089 functions (9276 C, 949 guarded, 864 asm); 4287 with a purpose, 223
 |---|---|---|---|---|---|
 | `0x3D3290` | `card_init` | C | `memcard_init` | Loads the card modules (iop_load_module retries SifLoadModule), starts libmc and resets the manager. | 13.2 |
 | `0x3D3340` | `card_buffer_alloc` | C |  | Allocates the 0x7940-byte card buffer once. |  |
-| `0x3D3380` | `card_buffer_free` | C |  | Frees the card buffer. |  |
+| `0x3D3380` | `card_buffer_free` | C |  | Frees the 0x7940-byte buffer at g_card_buffer (card_buffer_alloc's) and clears the pointer. |  |
 | `0x3D33C0` | `card_poll_sync` | guarded 98.1% | `memcard_init` | Polls the running libmc call: 0 while it runs, 1 when none was started; when it has finished, turns its result into an error code in g_card_manager.error (or ke... | 13.2 |
 | `0x3D37F0` | `card_update` | C | `memcard_init` | Runs one step of the command at the head of the queue (g_card_commands holds the handlers): 2 pops it, 1 advances its step, -2 retries up to 60 times (then erro... | 13, 13.2 |
 | `0x3D3A30` | `card_cmd_select_port` | C |  | Command 0: select the port given as the command's argument. | 13.2 |
 | `0x3D3A70` | `card_cmd_clear_port` | C |  | Command 1: no port. | 13.2 |
 | `0x3D3A90` | `card_cmd_get_info` | guarded 85.6% |  | Command 2: read the card's type, free space and format. | 13.2 |
-| `0x3D3B40` | `card_cmd_format` | guarded 82.8% |  | Formats the card. |  |
+| `0x3D3B40` | `card_cmd_format` | guarded 82.8% |  | Formats the card in the selected port and slot (mcFormat), then waits for it through card_poll_sync. Returns 2 at once when no port is selected, -2 when mcForma... |  |
 | `0x3D3BD0` | `card_cmd_unformat` | guarded 84.9% |  | Unformats the card, waiting for the result. |  |
 | `0x3D3C80` | `card_cmd_write_save` | guarded 95.8% |  | Command 5: writes the save image to /BASLUS-20940/BASLUS-20940. | 13.2 |
 | `0x3D3E00` | `card_cmd_read_save` | guarded 94.6% |  | Command 6: reads the save image back and checks its sum (error 2 when it is wrong). | 13.2 |
@@ -11540,7 +11540,7 @@ Totals: 11089 functions (9276 C, 949 guarded, 864 asm); 4287 with a purpose, 223
 | `0x3D8200` | `stream_file_read` | guarded 94.7% | `sound_stream_open` | Reads `size` bytes from the stream source; a file read completes asynchronously and returns 0 until it is done. | 12 |
 | `0x3D82B0` | `gfx_build_macroblock_upload` | C |  | gfx_build_block_upload with 0x400-byte blocks (16 x 16 32-bit pixels packed one after another, probably the IPU's decoded macroblocks: the movie player movie_pl... | 12 |
 | `0x3D82D0` | `gfx_build_block_upload` | guarded 79.1% | `dma_set_tag` | Builds the DMA chain that uploads a width x height image to the GS at x, y (32-bit pixels, buffer width 640) in 16 x 16 blocks, column by column, each block st... | 9.1, 12 |
-| `0x3D8530` | `gfx_write_dma_tag` | C | `dma_set_tag` | Writes a DMA tag. | 9.1 |
+| `0x3D8530` | `gfx_write_dma_tag` | C | `dma_set_tag` | Packs a DMA chain tag into q: qwc in bits 0-15, pce at 26, id at 28, irq at 31, the 16-byte-aligned address at 32 and spr at 63. | 9.1 |
 | `0x3D85A0` | `gfx_write_gif_tag` | C | `dma_set_tag` | Handbook 3.6 | 9.1 |
 | `0x3D85F0` | `gfx_write_bitbltbuf` | C |  | BITBLTBUF (0x50) with the destination fields. | 9.1 |
 | `0x3D8650` | `gfx_write_trxpos` | C |  | TRXPOS (0x51) with the destination fields. |  |

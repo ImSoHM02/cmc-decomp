@@ -289,7 +289,7 @@ Called by [`gfx_build_macroblock_upload`](#gfx_build_macroblock_upload). Calls [
 
 `0x3D8530`, 112 bytes, C.
 
-Writes a DMA tag.
+Packs a DMA chain tag into q: qwc in bits 0-15, pce at 26, id at 28, irq at 31, the 16-byte-aligned address at 32 and spr at 63.
 
 Called by [`gfx_build_block_upload`](#gfx_build_block_upload).
 

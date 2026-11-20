@@ -50,7 +50,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `Anim2DResSlot` | 0x4 | A resource of an animation (0x10 bytes): a file id, the kind of object it was created as (0 g_layer2d unit, 1 image object of g_image2d_bank, 2 animation of g_anim2d; 0xFF none), the object's slot (0xFFFF in the low half when none) and a use count. flags bit 1: the object is borrowed (script_op_anim2d_borrow_object) and is not freed with the resource. |
 | `Anim2DRes` | 0x10 | (no comment yet) |
 | `UnkBuffer` | 0xC | A 0xC-byte object that owns an allocation at 0x08 (func_00370EC0 to func_00370F60). |
-| `UnkSoundReq` | 0x1C | The file request (game_3B8680's UnkFileReq) anim2d_res_acquire and anim2d_res_request_load pass to the file queue g_file_queue: file table and index, the loaded data at 0x0C. |
+| `UnkSoundReq` | 0x1C | The file request (game_3B8680's FileReq) anim2d_res_acquire and anim2d_res_request_load pass to the file queue g_file_queue: file table and index, the loaded data at 0x0C. |
 | `UnkDriverInfo` | 0x2C | The first loaded request of the file queue, as file_queue_get_waiting copies it (only its priority is read). |
 | `UnkVec4f` |  | (no comment yet) |
 | `Anim2DInst` | 0x10 | An instance of a resource on screen, the object keys act on (anim2d_inst_create_2d, anim2d_inst_create_anim create it as a copy of the resource's object): kind and slot as Anim2DRes, byte 0x05 the id keys find it by, byte 0x06 a sort order that key type 10 sets. |

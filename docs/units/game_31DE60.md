@@ -503,7 +503,7 @@ Called by [`__ct__8UnkSceneFv`](#__ct__8unkscenefv). Called from 2 functions in 
 
 `0x322340`, 368 bytes, C.
 
-@scene_draw_object_lists
+Draws the 64 object lists in order (units batched through layer2d_draw_units) and empties them.
 
 Called from 1 function in other units (game_2A7270). Calls [`layer2d_draw_units`](#layer2d_draw_units), [`layer2d_draw_wave_unit`](#layer2d_draw_wave_unit); in other units `func_0014F610` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed), [`image2d_draw`](game_33D360.md#image2d_draw), [`anim2d_draw`](game_373860.md#anim2d_draw).
 
