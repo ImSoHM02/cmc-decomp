@@ -37,7 +37,7 @@ Game headers it includes:
 
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 
 ## Globals
@@ -207,7 +207,7 @@ Listed in `g_script_ops`.
 
 Sets up side op[0]'s display from op[1..11] and resets its five channels.
 
-Listed in `D_00416240`. Calls in other units [`battle_side_setup_list`](game_378090.md#battle_side_setup_list), [`battle_side_set_sound`](game_378090.md#battle_side_set_sound).
+Listed in `D_00416240`. Calls in other units [`window_menu_setup`](game_378090.md#window_menu_setup), [`battle_side_set_sound`](game_378090.md#battle_side_set_sound).
 
 ### `script_op_416240_1`
 
@@ -255,7 +255,7 @@ Listed in `D_00416240`. Calls in other units [`battle_side_set_sound`](game_3780
 
 Copies a 16-bit field of side op[1] & 0x7F (picked by op[2]) to the script variable op[0], or back to the side when bit 7 of op[1] is set (then redraws the side for fields 2 and 3).
 
-Listed in `D_00416240`. Calls in other units [`battle_side_setup_list`](game_378090.md#battle_side_setup_list).
+Listed in `D_00416240`. Calls in other units [`window_menu_setup`](game_378090.md#window_menu_setup).
 
 ### `script_op_416240_7`
 
@@ -545,3 +545,4 @@ Other sections that name its functions (most functions first):
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 3 functions
 - [12. Sound and movies](../game-engine.md#12-sound-and-movies): 1 function
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 1 function
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function

@@ -20,7 +20,7 @@ The functions that other units call, most callers first. Functions reached only 
 | [`script_op_settings_marks`](#script_op_settings_marks) | 1 (game_378090) | The settings screen's three two-way choices: for bits 0-2 of g_settings (bit 0 the stereo bit, bit 1 the voice switch) the marker 0x16 goes in the first slot when the bit is set, else in the second. ... |
 | [`script_op_ring_text_ids`](#script_op_ring_text_ids) | 1 (game_378090) | Message text: script_op_ring_text's ring with two entries after the base, each letter followed by its own text id (0x328-0x32F, 0x331 for the base's middle letter). |
 | [`func_003563C0`](#func_003563c0) | 1 (game_378090) | (no comment yet) |
-| [`func_00358010`](#func_00358010) | 1 (game_378090) | Text code: writes the four 2-byte names of the current page (side 2's unk0A / 4) from message group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number and a 0xD. |
+| [`func_00358010`](#func_00358010) | 1 (game_378090) | Text code: writes the four 2-byte names of the current page (menu 2's cursor / 4) from message group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number and a 0xD. |
 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
@@ -38,7 +38,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
@@ -347,7 +347,7 @@ Listed in `g_battle_screen_ops`.
 
 `0x358010`, 336 bytes, guarded (96.9%).
 
-Text code: writes the four 2-byte names of the current page (side 2's unk0A / 4) from message group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number and a 0xD.
+Text code: writes the four 2-byte names of the current page (menu 2's cursor / 4) from message group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number and a 0xD.
 
 Called from 1 function in other units (game_378090). Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_number`](game_30A050.md#msg_buf_put_number), [`msg_get`](game_30A050.md#msg_get).
 

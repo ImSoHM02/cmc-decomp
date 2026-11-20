@@ -359,7 +359,7 @@ s32 script_op_ring_text(MsgBuf *pkt) {
         count = 5;
     }
     if (side != NULL) {
-        s32 pos = side->base;
+        s32 pos = side->chosen;
 
         if (pos == 0) {
             u16 offset = -0x10;
@@ -597,7 +597,7 @@ s32 script_op_ring_text_ids(MsgBuf *pkt) {
         count = 5;
     }
     if (side != NULL) {
-        s32 pos = side->base;
+        s32 pos = side->chosen;
 
         if (pos == 0) {
             pkt->data[pkt->writePos++] = prevA[count - 1];

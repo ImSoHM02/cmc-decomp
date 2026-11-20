@@ -103,7 +103,7 @@ s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
 
 void func_00378090(UnkActor *actor);
-void battle_side_setup_list(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear);
+void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear);
 s32 script_op_side_sync_menu(void);
 s32 script_op_turn_timer_reset(void);
 s32 script_op_actor_menu_skip_flagged(void);
@@ -172,7 +172,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378090);
 /* Sets up the list on side record `side` (optionally cleared first): entry count, rows and
  * columns, with the page count (0x00) and the rows per column (0x07) rounded up, two bytes at
  * 0x08/0x09 and the list position at 0x18/0x1A; marks the side's object shown (0x1464-0x1466). */
-void battle_side_setup_list(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear) {
+void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear) {
     BattleObj *obj = g_battle_mgr->objs[side];
     WindowMenu *rec = g_battle_mgr->menus[side];
     if (clear != 0) {
@@ -200,7 +200,7 @@ void battle_side_setup_list(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u
 }
 
 /* Clears side record `side` (0x78 bytes) and the byte 0x1464 of its object that
- * battle_side_setup_list sets. */
+ * window_menu_setup sets. */
 void battle_side_clear(u8 side) {
     BattleObj *obj = g_battle_mgr->objs[side];
     memset(g_battle_mgr->menus[side], 0, 0x78);
@@ -404,9 +404,9 @@ s32 script_op_side_sync_menu(void) {
         s->count = g_actor_set.menu.count;
         s->scroll = g_actor_set.menu.unk04;
         if (s->cursor < s->scroll) {
-            s->base = s->cursor + ((s->count + s->columns - 1) / s->columns) * s->columns - s->scroll;
+            s->chosen = s->cursor + ((s->count + s->columns - 1) / s->columns) * s->columns - s->scroll;
         } else {
-            s->base = s->cursor - s->scroll;
+            s->chosen = s->cursor - s->scroll;
         }
     } else if (mode == 1) {
         g_actor_set.menu.index = s->cursor;
@@ -420,9 +420,9 @@ s32 script_op_side_sync_menu(void) {
         s->scroll = g_actor_set.menu.unk04;
         obj->unk1466 = 0;
         if (s->cursor < s->scroll) {
-            s->base = s->cursor + ((s->count + s->columns - 1) / s->columns) * s->columns - s->scroll;
+            s->chosen = s->cursor + ((s->count + s->columns - 1) / s->columns) * s->columns - s->scroll;
         } else {
-            s->base = s->cursor - s->scroll;
+            s->chosen = s->cursor - s->scroll;
         }
     } else if (mode == 3) {
         /* nothing here: the game keeps the compare with 3 and branches to the end */
@@ -430,13 +430,13 @@ s32 script_op_side_sync_menu(void) {
         g_actor_set.menu.values[2] = s->cursor;
     } else if (mode == 5) {
         s->cursor = g_actor_set.menu.values[2];
-        s->base = g_actor_set.menu.values[2];
+        s->chosen = g_actor_set.menu.values[2];
     } else if (mode == 6) {
         D_00503230.current = D_004933B0[g_actor_set.menu.index];
     } else if (mode == 7) {
         s16 top = s->cursor;
         s16 first = s->scroll;
-        s->base = top - first;
+        s->chosen = top - first;
     }
     g_script_data.pos += 2;
     return 1;
@@ -518,7 +518,7 @@ s32 script_op_side_cursor_from_value(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     WindowMenu *s = g_battle_mgr->menus[op[0]];
     s->cursor = g_actor_set.menu.values[op[1]];
-    s->base = g_actor_set.menu.values[op[1]];
+    s->chosen = g_actor_set.menu.values[op[1]];
     g_script_data.pos += 2;
     return 1;
 }
@@ -654,7 +654,7 @@ s32 script_op_ring_set_cursor(void) {
     g_script_data.regs[7].w = g_script_data.code[g_script_data.pos];
     id = g_script_data.regs[7].w;
     g_battle_mgr->menus[0]->cursor = id;
-    g_battle_mgr->menus[0]->base = id;
+    g_battle_mgr->menus[0]->chosen = id;
     battle_obj_set_msg(g_battle_mgr->objs[0], 0x31F);
     battle_obj_clear_texts(g_battle_mgr->objs[0]);
     script_op_ring_text(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
@@ -771,11 +771,11 @@ s32 script_op_ring_choice(void) {
         rand_n(3);
         if (--D_00504120 == 0) {
             g_battle_mgr->menus[0]->cursor = 6;
-            g_battle_mgr->menus[0]->base = 6;
+            g_battle_mgr->menus[0]->chosen = 6;
             g_script_data.step++;
         } else if (D_00486652 & 0x4008) {
             g_battle_mgr->menus[0]->cursor = index;
-            g_battle_mgr->menus[0]->base = index;
+            g_battle_mgr->menus[0]->chosen = index;
             battle_obj_set_msg(g_battle_mgr->objs[0], 0x31F);
             battle_obj_clear_texts(g_battle_mgr->objs[0]);
             script_op_ring_text(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
@@ -790,7 +790,7 @@ s32 script_op_ring_choice(void) {
                 index = count - 1;
             }
             g_battle_mgr->menus[0]->cursor = index;
-            g_battle_mgr->menus[0]->base = index;
+            g_battle_mgr->menus[0]->chosen = index;
             battle_obj_set_msg(g_battle_mgr->objs[0], 0x31E);
             battle_obj_clear_texts(g_battle_mgr->objs[0]);
             script_op_ring_text_ids(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
@@ -805,7 +805,7 @@ s32 script_op_ring_choice(void) {
                 index = 0;
             }
             g_battle_mgr->menus[0]->cursor = index;
-            g_battle_mgr->menus[0]->base = index;
+            g_battle_mgr->menus[0]->chosen = index;
             battle_obj_set_msg(g_battle_mgr->objs[0], 0x31F);
             battle_obj_clear_texts(g_battle_mgr->objs[0]);
             func_003563C0(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
@@ -852,7 +852,7 @@ s32 script_op_side1_choice(void) {
         rand_n(3);
         if (D_00486652 & 0x2000) {
             g_battle_mgr->menus[1]->cursor = 5;
-            g_battle_mgr->menus[1]->base = 5;
+            g_battle_mgr->menus[1]->chosen = 5;
             g_script_data.step++;
         } else if (D_00486652 & 0x4008) {
             g_script_data.step++;
@@ -864,7 +864,7 @@ s32 script_op_side1_choice(void) {
                 index = 4;
             }
             g_battle_mgr->menus[1]->cursor = index;
-            g_battle_mgr->menus[1]->base = index;
+            g_battle_mgr->menus[1]->chosen = index;
             battle_obj_set_msg(g_battle_mgr->objs[1], 0x290);
             g_script_data.step = 1;
         } else if (D_00486652 & 0x41) {
@@ -875,7 +875,7 @@ s32 script_op_side1_choice(void) {
                 index = 0;
             }
             g_battle_mgr->menus[1]->cursor = index;
-            g_battle_mgr->menus[1]->base = index;
+            g_battle_mgr->menus[1]->chosen = index;
             battle_obj_set_msg(g_battle_mgr->objs[1], 0x290);
             g_script_data.step = 1;
         }
@@ -953,7 +953,7 @@ s32 script_op_settings_menu(void) {
                 index = 2;
             }
             g_battle_mgr->menus[13]->cursor = index;
-            g_battle_mgr->menus[13]->base = index;
+            g_battle_mgr->menus[13]->chosen = index;
             battle_obj_clear_texts(g_battle_mgr->objs[13]);
             script_op_settings_marks(g_battle_mgr->texts[13], g_battle_mgr->texts2[13], 0);
             battle_obj_load_msg(g_battle_mgr->objs[13]);
@@ -967,7 +967,7 @@ s32 script_op_settings_menu(void) {
                 index = 0;
             }
             g_battle_mgr->menus[13]->cursor = index;
-            g_battle_mgr->menus[13]->base = index;
+            g_battle_mgr->menus[13]->chosen = index;
             battle_obj_clear_texts(g_battle_mgr->objs[13]);
             script_op_settings_marks(g_battle_mgr->texts[13], g_battle_mgr->texts2[13], 0);
             battle_obj_load_msg(g_battle_mgr->objs[13]);
@@ -999,7 +999,7 @@ s32 func_0037C950(void) {
 s32 script_op_stage_page_to_side(void) {
     WindowMenu *s = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]];
     s->cursor = g_battle_state.vars.stage;
-    s->base = g_battle_state.vars.stage;
+    s->chosen = g_battle_state.vars.stage;
     s->count = 5;
     s->unk04 = 5;
     g_script_data.pos += 1;
@@ -1058,7 +1058,7 @@ s32 script_op_stage_page_select(void) {
             side->cursor %= 6;
         }
         dir = 3;
-        side->base = side->cursor;
+        side->chosen = side->cursor;
     }
     if (g_pad->pressed & 0x10) {
         side->cursor += 1;
@@ -1071,7 +1071,7 @@ s32 script_op_stage_page_select(void) {
             side->cursor %= 6;
         }
         dir = 2;
-        side->base = side->cursor;
+        side->chosen = side->cursor;
     }
     if (side->cursor != old) {
         D_00504128 = old;
@@ -1118,7 +1118,7 @@ s32 script_op_stage_entry_to_side(void) {
             if (flag_test(flag + 0x340) != 0 && cur == flag - 1) {
                 g_battle_state.vars.unk149 = flag - 1;
                 side->cursor = g_battle_state.vars.unk149 % 5;
-                side->base = g_battle_state.vars.unk149 % 5;
+                side->chosen = g_battle_state.vars.unk149 % 5;
                 side->count = 5;
                 side->unk04 = 5;
                 g_script_data.pos += 1;
@@ -1128,7 +1128,7 @@ s32 script_op_stage_entry_to_side(void) {
             if (((u16)flag_test(flag + 0x320) | (u16)flag_test(0x500)) != 0 && cur == flag - 1) {
                 g_battle_state.vars.unk149 = flag - 1;
                 side->cursor = g_battle_state.vars.unk149 % 5;
-                side->base = g_battle_state.vars.unk149 % 5;
+                side->chosen = g_battle_state.vars.unk149 % 5;
                 side->count = 5;
                 side->unk04 = 5;
                 g_script_data.pos += 1;
@@ -1139,7 +1139,7 @@ s32 script_op_stage_entry_to_side(void) {
     page = g_battle_state.vars.stage;
     g_battle_state.vars.unk149 = page * 5 - 5;
     side->cursor = g_battle_state.vars.unk149 % 5;
-    side->base = g_battle_state.vars.unk149 % 5;
+    side->chosen = g_battle_state.vars.unk149 % 5;
     side->count = 5;
     side->unk04 = 5;
     g_script_data.pos += 1;

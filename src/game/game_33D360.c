@@ -15,7 +15,7 @@ extern "C" void func_0014F610(void *p);
 /* A list of `count` items at unk0 (func_00340150 releases one) and a bit map of used slots at unk4. */
 typedef struct UnkRec33D {
     /* 0x0 */ void **unk0;
-    /* 0x4 */ u8 *unk4; /* a bit per slot (func_003401E0) */
+    /* 0x4 */ u8 *unk4; /* a bit per slot (image2d_bank_find_free) */
     /* 0x8 */ u16 count;
     /* 0xA */ s16 unkA;
 
@@ -1013,7 +1013,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340150);
 
 /* Finds a free slot of the bank (anim2d_res_create_2d, anim2d_inst_create_2d), from the last down:
  * one whose object is not live (flag 1) and whose bit in the map is clear; -1 when none is free. */
-extern "C" s32 func_003401E0(UnkRec33D *rec) {
+extern "C" s32 image2d_bank_find_free(UnkRec33D *rec) {
     s32 i;
     s32 used;
 

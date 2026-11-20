@@ -577,7 +577,7 @@ s32 script_op_pad_edit_player(void) {
         } else {
             side->cursor = 0;
         }
-        side->base = side->cursor;
+        side->chosen = side->cursor;
         obj->flags |= 4;
     } else if (D_00486652 & 0x10) {
         if (side->cursor > 0) {
@@ -585,7 +585,7 @@ s32 script_op_pad_edit_player(void) {
         } else {
             side->cursor = 2;
         }
-        side->base = side->cursor;
+        side->chosen = side->cursor;
         obj->flags |= 4;
     } else if (D_00486652 & 0x20) {
         switch (side->cursor) {

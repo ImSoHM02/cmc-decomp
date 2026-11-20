@@ -439,7 +439,7 @@ extern "C" s32 script_op_edit_board_size(void) {
         }
         if (D_00486652 & 0xA0) {
             obj->flags |= 4;
-            side->base ^= 1;
+            side->chosen ^= 1;
         }
         step = 0;
         if (D_00486652 & 0x10) {
@@ -452,7 +452,7 @@ extern "C" s32 script_op_edit_board_size(void) {
         }
         if (step != 0 || changed) {
             if (step != 0) {
-                if (side->base != 0) {
+                if (side->chosen != 0) {
                     D_0049B950 += step;
                     if (D_0049B950 <= 0) {
                         D_0049B950 = 1;
@@ -597,28 +597,28 @@ extern "C" s32 script_op_415F10_13(void) {
             D_0049BAF8 -= 64;
         }
         if (D_00486652 & 0x20) {
-            side->base++;
-            if (side->base >= side->columns) {
-                side->base -= side->columns;
+            side->chosen++;
+            if (side->chosen >= side->columns) {
+                side->chosen -= side->columns;
             }
             changed = true;
         } else if (D_00486652 & 0x80) {
-            if (side->base == 0) {
-                side->base = side->columns - 1;
+            if (side->chosen == 0) {
+                side->chosen = side->columns - 1;
             } else {
-                side->base--;
+                side->chosen--;
             }
             changed = true;
         }
         if (D_00486652 & 0x10) {
-            g_tile_side_bonus[g_battle_state.vars.unk14E][side->base]++;
-            if (g_tile_side_bonus[g_battle_state.vars.unk14E][side->base] > 100) {
-                g_tile_side_bonus[g_battle_state.vars.unk14E][side->base] = 100;
+            g_tile_side_bonus[g_battle_state.vars.unk14E][side->chosen]++;
+            if (g_tile_side_bonus[g_battle_state.vars.unk14E][side->chosen] > 100) {
+                g_tile_side_bonus[g_battle_state.vars.unk14E][side->chosen] = 100;
             }
             changed = true;
         } else if (D_00486652 & 0x40) {
-            if (g_tile_side_bonus[g_battle_state.vars.unk14E][side->base] > 0) {
-                g_tile_side_bonus[g_battle_state.vars.unk14E][side->base]--;
+            if (g_tile_side_bonus[g_battle_state.vars.unk14E][side->chosen] > 0) {
+                g_tile_side_bonus[g_battle_state.vars.unk14E][side->chosen]--;
             }
             changed = true;
         }
@@ -687,28 +687,28 @@ extern "C" s32 script_op_415F10_14(void) {
             return 1;
         }
         if (D_00486652 & 0x20) {
-            side->base++;
-            if (side->base >= side->columns) {
-                side->base -= side->columns;
+            side->chosen++;
+            if (side->chosen >= side->columns) {
+                side->chosen -= side->columns;
             }
             changed = true;
         } else if (D_00486652 & 0x80) {
-            if (side->base == 0) {
-                side->base = side->columns - 1;
+            if (side->chosen == 0) {
+                side->chosen = side->columns - 1;
             } else {
-                side->base--;
+                side->chosen--;
             }
             changed = true;
         }
         if (D_00486652 & 0x10) {
-            g_tile_side_value[row][side->base]++;
-            if (g_tile_side_value[row][side->base] > 100) {
-                g_tile_side_value[row][side->base] = 100;
+            g_tile_side_value[row][side->chosen]++;
+            if (g_tile_side_value[row][side->chosen] > 100) {
+                g_tile_side_value[row][side->chosen] = 100;
             }
             changed = true;
         } else if (D_00486652 & 0x40) {
-            if (g_tile_side_value[row][side->base] > 0) {
-                g_tile_side_value[row][side->base]--;
+            if (g_tile_side_value[row][side->chosen] > 0) {
+                g_tile_side_value[row][side->chosen]--;
             }
             changed = true;
         }
@@ -1748,7 +1748,7 @@ extern "C" s32 script_op_card_select_port(void) {
     s32 indirect = (code & 0x80) ? 1 : 0;
 
     if (indirect) {
-        value = g_battle_mgr->menus[(u8)value]->base;
+        value = g_battle_mgr->menus[(u8)value]->chosen;
     }
     card_reset();
     card_queue(0, value);
@@ -1799,12 +1799,12 @@ extern "C" s32 script_op_card_list_input(void) {
         return 0x81;
     }
     if (pad & 0x10) {
-        if (side->base < side->columns) {
+        if (side->chosen < side->columns) {
             if (obj->unk1466) {
-                side->base += (u16)(side->unk04 / side->columns - 1);
+                side->chosen += (u16)(side->unk04 / side->columns - 1);
             }
         } else {
-            side->base -= side->columns;
+            side->chosen -= side->columns;
         }
         obj = g_battle_mgr->objs[(u8)(n + 2)];
         battle_obj_clear_texts(obj);
@@ -1817,12 +1817,12 @@ extern "C" s32 script_op_card_list_input(void) {
         battle_obj_set_msg(obj, obj->msg);
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (pad & 0x40) {
-        if (side->unk04 - side->base <= side->columns) {
+        if (side->unk04 - side->chosen <= side->columns) {
             if (obj->unk1466) {
-                side->base = side->unk04 % side->columns;
+                side->chosen = side->unk04 % side->columns;
             }
         } else {
-            side->base += side->columns;
+            side->chosen += side->columns;
         }
         obj = g_battle_mgr->objs[(u8)(n + 2)];
         battle_obj_clear_texts(obj);
@@ -1911,7 +1911,7 @@ void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
  * record keeps its index in D_0050A260 and branches by op[3..4], any other by op[1..2]. Unlike
  * script_op_card_pick_record it does not take an empty record; what 0xFE marks is not known. */
 extern "C" s32 script_op_card_pick_used_record(void) {
-    s32 index = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
+    s32 index = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->chosen + D_0050A25C * 3;
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     switch (D_005099D0[index].kind) {
@@ -1936,7 +1936,7 @@ extern "C" s32 script_op_card_pick_used_record(void) {
  * into D_0050A260 and branches by the offset at op[3..4] when the record is empty (0xFF), by
  * the one at op[1..2] otherwise; plays sound 1. */
 extern "C" s32 script_op_card_pick_record(void) {
-    s32 index = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
+    s32 index = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->chosen + D_0050A25C * 3;
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     switch (D_005099D0[index].kind) {
@@ -2133,7 +2133,7 @@ extern "C" s32 script_op_side_set_cursor(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     WindowMenu *side = g_battle_mgr->menus[op[0]];
 
-    side->base = op[1];
+    side->chosen = op[1];
     side->cursor = g_script_data.code[g_script_data.pos + 1];
     g_script_data.pos += 2;
     return 1;
@@ -2249,10 +2249,10 @@ extern "C" s32 script_op_card_list_cursor_to_record(void) {
     BattleObj *obj;
 
     if (g_script_data.code[g_script_data.pos]) {
-        side->base = D_0050A260 % 3;
+        side->chosen = D_0050A260 % 3;
         side->cursor = D_0050A260 % 3;
     } else {
-        side->base = 4;
+        side->chosen = 4;
         side->cursor = 4;
     }
     obj = g_battle_mgr->objs[6];

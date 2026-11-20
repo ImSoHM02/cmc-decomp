@@ -247,7 +247,7 @@ void msg_field_save_entries(MsgBuf *pkt) {
     s32 value;
 
     battle_mgr_get_panel(g_battle_mgr, g_battle_mgr->objs[side]);
-    base = g_battle_mgr->menus[side]->base + g_card_manager.saveSlot * 3;
+    base = g_battle_mgr->menus[side]->chosen + g_card_manager.saveSlot * 3;
     for (i = 0; i < 4; i++) {
         msg_buf_put_u32(pkt, base + 1 + i);
         state = g_save_image.entries[base + i].round;
@@ -515,7 +515,7 @@ void func_00342C40(MsgBuf *pkt, u8 *side) {
     u8 next;
 
     if (s != NULL) {
-        i = s->base;
+        i = s->chosen;
         if (i == 0) {
             pkt->data[pkt->writePos++] = c[5];
             pkt->data[pkt->writePos++] = d[5];
@@ -556,7 +556,7 @@ void func_00342ED0(MsgBuf *pkt, u8 *side) {
     if (s != NULL) {
         for (i = 0; i < 5; i++) {
             pkt->data[pkt->writePos++] = i + 2;
-            if (i == s->base) {
+            if (i == s->chosen) {
                 pkt->data[pkt->writePos++] = i + 9;
             } else {
                 pkt->data[pkt->writePos++] = 0xF0;

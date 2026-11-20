@@ -214,7 +214,7 @@ Called by [`anim2d_res_delete`](#anim2d_res_delete). Calls in other units [`laye
 
 Creates the resource's object from the loaded file `id` (data `arg2`): an image object of g_image2d_bank (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and 16 become create flags 2 and 4. Returns 1, or 0 when there is no free slot.
 
-Called by [`anim2d_res_acquire`](#anim2d_res_acquire), [`anim2d_res_on_loaded`](#anim2d_res_on_loaded), [`anim2d_res_on_loaded_mark`](#anim2d_res_on_loaded_mark). Called from 1 function in other units (game_373860). Calls in other units [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_free_slot`](game_31DE60.md#layer2d_free_slot), [`image2d_load_or_copy`](game_33D360.md#image2d_load_or_copy), [`func_003401E0`](game_33D360.md#func_003401e0).
+Called by [`anim2d_res_acquire`](#anim2d_res_acquire), [`anim2d_res_on_loaded`](#anim2d_res_on_loaded), [`anim2d_res_on_loaded_mark`](#anim2d_res_on_loaded_mark). Called from 1 function in other units (game_373860). Calls in other units [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_free_slot`](game_31DE60.md#layer2d_free_slot), [`image2d_load_or_copy`](game_33D360.md#image2d_load_or_copy), [`image2d_bank_find_free`](game_33D360.md#image2d_bank_find_free).
 
 ### `anim2d_res_create_anim`
 
@@ -446,4 +446,5 @@ Sections of `docs/game-engine.md` that name the unit:
 
 Other sections that name its functions (most functions first):
 
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions
 - [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 1 function

@@ -81,7 +81,7 @@ s32 snd_voice_is_playing(void);
 void snd_voice_stop(void);
 s32 flag_test(u16 flag);
 void flag_clear(u16 flag);
-void battle_side_setup_list(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
+void window_menu_setup(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
 void battle_side_set_color(u8 side, u16 x, u16 y, UnkColor *color);
 void battle_side_set_sound(u8 side, s32 channel, u16 value);
 void battle_side_clear(u8 side);
@@ -443,7 +443,7 @@ s32 script_op_side_setup(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 side = op[0];
 
-    battle_side_setup_list(side, op[1], op[2], op[3], (op[5] << 8) | op[4], (op[7] << 8) | op[6],
+    window_menu_setup(side, op[1], op[2], op[3], (op[5] << 8) | op[4], (op[7] << 8) | op[6],
                   (op[9] << 8) | op[8], (op[11] << 8) | op[10], 1);
     D_00486672 = 0xF0;
     D_00486676 = 0x1E;
@@ -584,7 +584,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416240_2);
  * the low byte of side op[0]'s u16 at 0x0C (the game loads it with lbu; game_341B00 reads the
  * whole halfword), then jumps to that offset. */
 s32 script_op_side_jump_table(void) {
-    g_script_data.code += (u8)g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->base * 2 + 3;
+    g_script_data.code += (u8)g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->chosen * 2 + 3;
     g_script_data.pos = (s16)((g_script_data.code[1] << 8) | g_script_data.code[0]);
     return 1;
 }
@@ -635,7 +635,7 @@ s32 script_op_side_var_copy(void) {
         break;
     case 1:
         size = 2;
-        field = &rec->base;
+        field = &rec->chosen;
         break;
     case 2:
         size = 2;
@@ -661,7 +661,7 @@ s32 script_op_side_var_copy(void) {
         *var = 0;
     }
     if (store && (which == 3 || which == 2)) {
-        battle_side_setup_list(side, rec->count, rec->unk00, rec->columns, rec->unk18, rec->unk1A, rec->unk08,
+        window_menu_setup(side, rec->count, rec->unk00, rec->columns, rec->unk18, rec->unk1A, rec->unk08,
                       rec->unk09, 0);
     }
     g_script_data.pos += 3;

@@ -315,7 +315,7 @@ typedef struct WindowMenu {
         u8 index;  /* its low byte, as game_341B00 reads it */
         s8 sindex;
     };
-    /* 0x0C */ u16 base;
+    /* 0x0C */ u16 chosen;
     /* 0x0E */ u16 scroll;
     /* 0x10 */ s32 unk10;
     /* 0x14 */ u16 unk14;

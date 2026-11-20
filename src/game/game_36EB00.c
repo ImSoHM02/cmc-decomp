@@ -232,7 +232,7 @@ UnkBuffer *func_00370EF0(UnkBuffer *buf, s32 flags);
 void func_00370F50(UnkBuffer *buf);
 void func_00370F60(UnkBuffer *buf);
 void func_0014F610(void *p);
-s32 func_003401E0(UnkBank1Entry *bank);
+s32 image2d_bank_find_free(UnkBank1Entry *bank);
 void image2d_load_or_copy(UnkBank1Entry *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 anim2d_mgr_find_free(Anim2DMgr *mgr);
 void anim2d_mgr_load(Anim2DMgr *mgr, s32 handle, u32 *id, s32 arg3);
@@ -1129,7 +1129,7 @@ s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 arg2) {
         if (sound->mode & 0x10000) {
             flags |= 4;
         }
-        handle = func_003401E0(g_image2d_bank);
+        handle = image2d_bank_find_free(g_image2d_bank);
         if (handle < 0) {
             return 0;
         }
@@ -1349,7 +1349,7 @@ s32 anim2d_inst_create_2d(Anim2DInst *voice, Anim2DRes *sound) {
         break;
     case 1:
         data = g_image2d_bank[sound->handle.index].chan.unk88;
-        handle = func_003401E0(g_image2d_bank);
+        handle = image2d_bank_find_free(g_image2d_bank);
         if (handle < 0) {
             return 0;
         }

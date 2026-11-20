@@ -2441,7 +2441,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00353B10` | `script_op_money_after_receive` | function | game/game_34A070 | read32 |
 | `func_00351B60` | `script_op_menu_cursor_pos` | function | game/game_34A070 | read32 |
 | `func_00351BF0` | `script_op_menu_column_pos` | function | game/game_34A070 | read32 |
-| `func_00378140` | `battle_side_setup_list` | function | game/game_378090 | read33 |
 | `func_00378280` | `battle_side_clear` | function | game/game_378090 | read33 |
 | `func_003782D0` | `battle_side_set_color` | function | game/game_378090 | read33 |
 | `func_00378300` | `battle_side_set_sound` | function | game/game_378090 | read33 |
@@ -3554,3 +3553,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00313AC0` | `datapump_info_move_tree` | function | game/game_312140 | read50 |
 | `script_op_4594B0_26` | `script_op_actors_move_to_solid_cells` | function | game/game_37E970 | read50 |
 | `func_003132A0` | `node_tree_anim_duration` | function | game/game_312140 | read50 |
+| `battle_side_setup_list` | `window_menu_setup` | function | game/game_378090 | fold10 |
+| `WindowMenu.base` | `chosen` | field | - | fold10 |
+| `func_003401E0` | `image2d_bank_find_free` | function | game/game_33D360 | cdraft10 |

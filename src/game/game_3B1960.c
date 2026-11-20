@@ -185,7 +185,7 @@ extern "C" s32 script_op_points_edit(void) {
         } else {
             cursor->cursor = 2;
         }
-        cursor->base = cursor->cursor;
+        cursor->chosen = cursor->cursor;
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (D_00486652 & 0x40) {
         changed = 1;
@@ -194,7 +194,7 @@ extern "C" s32 script_op_points_edit(void) {
         } else {
             cursor->cursor = 0;
         }
-        cursor->base = cursor->cursor;
+        cursor->chosen = cursor->cursor;
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (D_00486652 & 0x20) {
         if (g_point_alloc.pointsLeft > 0) {
