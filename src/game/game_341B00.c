@@ -875,8 +875,10 @@ s32 func_00344110(MsgBuf *pkt) {
     return 1;
 }
 
-/* Screen op: an element glyph pair and a title centred at x 0x98, for the card D_004242A0
- * gives for the second cursor's column and stage (player 1's in game mode 2). */
+/* Screen op: an element glyph pair and a name centred at x 0x98, for the player character
+ * D_004242A0 gives for the second cursor's column and stage (five per stage; its name is its
+ * message of group 1), or player 1's own in game mode 2, so most likely the opponent being
+ * picked. Returns 1. */
 s32 func_00344260(MsgBuf *pkt, MsgBuf *text) {
     UnkCardData *data;
     UnkBattleCursor *cursor = g_battle_mgr->cursor2;
