@@ -3223,6 +3223,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E50);
 
+/* igGroup's constructor: runs igObject's, then sets the vtables of igNamedObject, igNode and
+   igGroup in turn, clearing the name (0x08), _bound, _parentList and _childList. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __ct__7igGroupFv);
 
 /* Builds a throwaway igSceneInfo (no pool), reads its vtable pointer at the core's vtable-pointer
@@ -3937,6 +3939,8 @@ void igMultiTextureShader::arkRegisterFields() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E9530);
 
+/* igGeometry's destructor: drops the counted _renderList (0x28) and the igAttrSet part's
+   _attributes, runs igGroup's destructor and frees the object when asked. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __dt__10igGeometryFv);
 
 /* igGeometry's getStaticMeta written out of line: returns its meta object as it is (an
@@ -10667,6 +10671,7 @@ extern "C" bool func_002001E0(igAnimationDatabase* database, igSkeleton* skeleto
     return func_00161DD0(database->_skeletonList, skeleton, 0) > 0;
 }
 
+/* Frees what each attribute of the set keeps in the visual context (attribute slot 0x68). */
 void igAttrSet::vfunc74() {
     unsigned int count = _attributes->_count;
     unsigned int i;
@@ -15750,6 +15755,8 @@ extern "C" void func_002138D0() {
     }
 }
 
+/* After igGroup's hook, maps _flags to the geometry set attribute's _renderListState: bit 8
+   deletes the original after making a render list, bit 4 uses a render list, else immediate. */
 void igGeometry::vfunc40() {
     igGroup::vfunc40();
     igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
@@ -15762,6 +15769,8 @@ void igGeometry::vfunc40() {
     }
 }
 
+/* Replaces _flags with arg and maps them to the geometry set attribute's _renderListState as
+   slot 0x40 does. */
 void igGeometry::setFlags(int arg) {
     _flags = arg;
     igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
@@ -15774,6 +15783,8 @@ void igGeometry::setFlags(int arg) {
     }
 }
 
+/* Sets or clears the given _flags bits, then maps the flags to the geometry set attribute's
+   _renderListState as slot 0x40 does. */
 void igGeometry::vfunc68(int flags, bool on) {
     if (on) {
         _flags |= flags;
@@ -15790,6 +15801,8 @@ void igGeometry::vfunc68(int flags, bool on) {
     }
 }
 
+/* Bakes the matrix into the vertices of each geometry attribute whose vertex array has data kind
+   0 (format bits 4-7 clear), through the attribute's slot 0x7C. */
 void igGeometry::vfunc64(const igMatrix44f* m) {
     igAttrList* list = _attributes;
     unsigned int count = list->_count;
@@ -15805,8 +15818,12 @@ void igGeometry::vfunc64(const igMatrix44f* m) {
     }
 }
 
+/* Counts the triangles of the geometry's attributes: triangle lists by _numPrims, strips by
+   _numVerts - 2 * _numPrims (alch121). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
 
+/* Frees what each attribute and the geometry set attribute keep in the visual context (attribute
+   slot 0x68). */
 void igGeometry::vfunc74() {
     unsigned int count = _attributes->_count;
     for (unsigned int i = 0; i < count; i++) {
@@ -15930,6 +15947,8 @@ void igGroup::vfunc40() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__7igGroupFv);
 #endif
 
+/* Appends child at the end of group's children through slot 0x84; returns the new child count,
+   or -1 when the group refused it. */
 extern "C" int func_00214250(igGroup* group, igNode* child) {
     int count = group->_childList ? group->_childList->_count : 0;
     if (group->vfunc84(count, child)) {
@@ -15950,6 +15969,8 @@ bool igGroup::vfunc84(int index, igNode* child) {
     return false;
 }
 
+/* Shutdown hook: removes the group from the parent list of each of its children, then runs
+   igNode's hook. */
 void igGroup::vfunc24() {
     unsigned int count = _childList ? _childList->_count : 0;
     for (unsigned int i = 0; i < count; i++) {
@@ -15995,6 +16016,7 @@ extern "C" int func_00214590(igGroup* group, igNode* child) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214650);
 
+/* Sets the given bits of the node's _flags when on is true and clears them otherwise. */
 void igNode::vfunc68(int flags, bool on) {
     if (on) {
         _flags |= flags;
@@ -16003,6 +16025,8 @@ void igNode::vfunc68(int flags, bool on) {
     }
 }
 
+/* True when the group has at most one parent and every child answers slot 0x60 the same way, so
+   the whole subtree is unshared. */
 bool igGroup::vfunc60() {
     if (vfunc54() > 1) {
         return false;
@@ -16019,10 +16043,13 @@ bool igGroup::vfunc60() {
     return true;
 }
 
+/* True when the node has at most one parent, so it is not shared in the graph (groups also ask
+   their children). */
 bool igNode::vfunc60() {
     return vfunc54() < 2;
 }
 
+/* Passes the matrix on to each child's slot 0x64. */
 void igGroup::vfunc64(const igMatrix44f* m) {
     unsigned int count = _childList ? _childList->_count : 0;
     for (unsigned int i = 0; i < count; i++) {
@@ -16030,6 +16057,8 @@ void igGroup::vfunc64(const igMatrix44f* m) {
     }
 }
 
+/* Base body of slot 0x64 (bake a matrix into the subtree): a plain node holds nothing to
+   transform. */
 void igNode::vfunc64(const igMatrix44f* m) {
 }
 
@@ -17127,10 +17156,12 @@ extern "C" void func_0021E930(UnkWorldTransform* node, igCommonTraversal* traver
     }
 }
 
+/* Returns the default flag bits of a new light set: 1. */
 int igLightSet::vfunc70() {
     return 1;
 }
 
+/* After igNode's set-up hook, a new light set (arg 0) turns on flag bit 1. */
 void igLightSet::vfunc20(int arg) {
     igNode::vfunc20(arg);
     if (!arg) {
@@ -17138,6 +17169,8 @@ void igLightSet::vfunc20(int arg) {
     }
 }
 
+/* Frees what each light of the set keeps in the visual context (light slot 0x68 gives the light
+   id back). */
 void igLightSet::vfunc74() {
     unsigned int count = _lights->_count;
     unsigned int i;
@@ -17146,6 +17179,8 @@ void igLightSet::vfunc74() {
     }
 }
 
+/* Moves every light of the set by the matrix: the position as a point and the direction as a
+   vector, through the light attribute's meta-field offsets. */
 void igLightSet::vfunc64(const igMatrix44f* m) {
     unsigned int count = _lights->getCount();
     for (unsigned int i = 0; i < count; i++) {
@@ -17842,6 +17877,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002225D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00222650);
 
+/* Returns the number of parents in _parentList, 0 when the node has no parent list. */
 int igNode::vfunc54() {
     if (_parentList) {
         return _parentList->_count;
@@ -17849,10 +17885,13 @@ int igNode::vfunc54() {
     return 0;
 }
 
+/* Returns parent number index from _parentList, without a range check. */
 igNode* igNode::vfunc58(int index) {
     return ((igNode**)_parentList->_data)[index];
 }
 
+/* Appends parent to the node's _parentList (uncounted, growing the list when full); always true,
+   and a node without a parent list ignores it. */
 bool igNode::vfunc7C(igNode* parent) {
     if (_parentList) {
         int index = _parentList->getCount();
@@ -17867,6 +17906,8 @@ bool igNode::vfunc7C(igNode* parent) {
     return true;
 }
 
+/* Removes the first occurrence of parent from _parentList; true when it was there, false when
+   absent or when the node has no parent list. */
 bool igNode::vfunc80(igNode* parent) {
     if (_parentList) {
         igResult result;
@@ -17893,10 +17934,13 @@ void func_00222830(igNode* node, int flags) {
     }
 }
 
+/* Passes slot 0x24 (the shutdown hook) on to igNamedObject. */
 void igNode::vfunc24() {
     igNamedObject::vfunc24();
 }
 
+/* After igObject's set-up hook, a new node (arg 0) turns on the default flag bits its class
+   gives through slot 0x70. */
 void igNode::vfunc20(int arg) {
     igObject::vfunc20(arg);
     if (!arg) {
@@ -17904,6 +17948,8 @@ void igNode::vfunc20(int arg) {
     }
 }
 
+/* Returns the default flag bits a new node of this class turns on (slot 0x20): none for a plain
+   node. */
 int igNode::vfunc70() {
     return 0;
 }
@@ -17922,11 +17968,14 @@ void igNode::vfunc78(igGroup* group) {
     func_00214250(group, this);
 }
 
+/* After igObject's hook (fields reset or read), stores the class's meta id in _handle, the index
+   the traversals use to find the node's function. */
 void igNode::vfunc30(bool reset) {
     igObject::vfunc30(reset);
     _handle = getMeta()->_id;
 }
 
+/* After igObject's hook, stores the class's meta id in _handle, as slot 0x30 does. */
 void igNode::vfunc40() {
     igObject::vfunc40();
     _handle = getMeta()->_id;
@@ -19545,6 +19594,7 @@ extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227E90);
 
+/* Replaces the set's attribute list (a counted reference). */
 void igAttrSet::vfunc8C(igAttrList* attributes) {
     _attributes = attributes;
 }
@@ -20086,6 +20136,7 @@ long igTimeTransform1_5::vfunc9C(long time) {
     return ((long)scaled << 18) + _biasLong;
 }
 
+/* After igGroup's set-up hook, a new transform (arg 0) turns on flag bit 2. */
 void igTransform::vfunc20(int arg) {
     igGroup::vfunc20(arg);
     if (!arg) {
@@ -20093,6 +20144,8 @@ void igTransform::vfunc20(int arg) {
     }
 }
 
+/* True when the transform has at most one parent and, when a transform source drives it, the
+   source says the same through its slot 0x6C. */
 bool igTransform::vfunc60() {
     if (vfunc54() > 1) {
         return false;
@@ -20108,6 +20161,8 @@ bool igTransformSource::vfunc6C() {
     return false;
 }
 
+/* Post-multiplies the matrix into _m (func_001D9B90), or hands it to the transform source's slot
+   0x70 when one drives the transform. */
 void igTransform::vfunc64(const igMatrix44f* m) {
     if (!_transformInput) {
         func_001D9B90(&_m, &_m, m);
@@ -20116,13 +20171,17 @@ void igTransform::vfunc64(const igMatrix44f* m) {
     }
 }
 
+/* Base body of slot 0x70 (take a matrix from the transform it drives): ignores it. */
 void igTransformSource::vfunc70(const igMatrix44f* m) {
 }
 
+/* Returns the default flag bits of a new transform: 2. */
 int igTransform::vfunc70() {
     return 2;
 }
 
+/* When a transform source drives the transform, lets the source release its state (slot 0x7C)
+   and sets _m back to identity. */
 void igTransform::vfunc74() {
     if (_transformInput) {
         _transformInput->vfunc7C();
@@ -22459,15 +22518,18 @@ bool igEnvironmentMapShader2::vfunc60() {
     return false;
 }
 
+/* True when the group has at least one child. */
 bool igGroup::vfunc5C() {
     int count = _childList ? _childList->_count : 0;
     return count > 0;
 }
 
+/* Kind number of slot 0x88: 0 for a plain group (igGeometry gives 1). */
 int igGroup::vfunc88() {
     return 0;
 }
 
+/* Replaces the node's _flags with arg. */
 void igNode::setFlags(int arg) {
     _flags = arg;
 }
@@ -22621,10 +22683,13 @@ bool igTransformSequence::vfuncD0(igQuaternionf* q, igVec3f* t, long time) {
     return vfunc64(q, t, time);
 }
 
+/* Copies m into the transform's matrix _m. */
 void igTransform::setM(const igMatrix44f& m) {
     _m = m;
 }
 
+/* Sets _target; a transform with a target is skipped when bounding boxes are transformed
+   (func_00203180). */
 void igTransform::setTarget(int target) {
     _target = target;
 }
@@ -22650,6 +22715,8 @@ float igTimeTransform1_5::getScaleFloat() {
     return _scaleFloat;
 }
 
+/* Base body of slot 0x74 (release what the node keeps in the visual context): nothing to
+   release. */
 void igNode::vfunc74() {
 }
 
@@ -22780,10 +22847,12 @@ void igPlanarShadowShader::vfunc74() {
     _unused = NULL;
 }
 
+/* Sets the set's _trigger flag. */
 void igAttrSet::setTrigger(bool trigger) {
     _trigger = trigger;
 }
 
+/* Base body of slot 0x5C (whether the node has children): a plain node has none. */
 bool igNode::vfunc5C() {
     return false;
 }
@@ -22798,6 +22867,7 @@ igMetaObject* igMorphInstance::getMeta() {
     return _Meta;
 }
 
+/* Kind number of slot 0x88: 1 for geometry (a plain group gives 0). */
 int igGeometry::vfunc88() {
     return 1;
 }
