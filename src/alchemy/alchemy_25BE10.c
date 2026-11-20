@@ -657,6 +657,7 @@ extern "C" void func_00260580(int value)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260590);
 
+/* Starts the layer's timers on the first of nested calls (count D_0047D890): 0x260900. */
 extern "C" void func_00260800()
 {
     if (D_0047D890++ == 0) {
@@ -664,6 +665,8 @@ extern "C" void func_00260800()
     }
 }
 
+/* Timer shutdown: disables and removes the Timer 0 and Timer 1 interrupt handlers (INTC 9 and
+   10), wakes every pending alarm by signalling its semaphore, and deletes semaphore D_0047D888. */
 extern "C" void func_00260840()
 {
     DisableIntc(9);
@@ -677,6 +680,7 @@ extern "C" void func_00260840()
     DeleteSema(D_0047D888);
 }
 
+/* Stops the timers (0x260840) when the last nested user leaves. Called by the display close. */
 extern "C" void func_002608C0()
 {
     if (--D_0047D890 == 0) {
@@ -699,22 +703,34 @@ struct Ps2TMode {
 };
 struct Ps2TCount { unsigned int COUNT : 16; unsigned int p0 : 16; };
 
+/* Sets up the EE timers: Timer 0 for the alarms (INTC 9, handler 0x260C20; T0_MODE shadow
+   D_0047D780, bus clock / 16), Timer 1 as a free-running clock (INTC 10, handler 0x260B90), the
+   pool of 20 alarm nodes at D_0047D790 and the semaphore D_0047D888. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260900);
 
+/* Timer 1 overflow interrupt handler: counts overflows into D_0047D778, the high part of the
+   layer's clock. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260B90);
 
+/* Timer 0 interrupt handler: takes the due alarms off the delta list D_0047D880, signals their
+   semaphores and re-arms the timer for the next one (0x261070). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260C20);
 
+/* Returns in `out` the 32-bit clock: Timer 1's count in the low half and its overflow count in
+   the high half (bus clock / 16 ticks). */
 extern "C" void func_00260E50(unsigned int* out)
 {
     *out = *(volatile int*)0x10000800 | ((int)D_0047D778 << 16);
 }
 
+/* Returns in `out` the same clock in nanoseconds (ticks * 10^9 / 9216000). igPsx2LongTimer's
+   slot 0x8C reads it. */
 extern "C" void func_00260E70(long* out)
 {
     *out = ((*(volatile unsigned int*)0x10000800 | (D_0047D778 << 16)) * 1000000000) / 9216000;
 }
 
+/* Sleeps `msec` milliseconds (0x260F10). */
 extern "C" void func_00260EF0(int msec)
 {
     func_00260F10(msec * 1000);
@@ -724,6 +740,8 @@ extern const Ps2SemaParam D_003F98D0;
 extern int D_0047D75C;
 extern "C" int CreateSema(Ps2SemaParam* param);
 extern "C" void func_002611A0(int sema, int usec);
+/* Sleeps `usec` microseconds: arms an alarm (0x2611A0) on a new semaphore and waits on it,
+   adding the clock ticks slept to D_0047D75C. igPsx2Thread's sleep slots call it. */
 extern "C" void func_00260F10(int usec)
 {
     unsigned int end;
@@ -738,6 +756,8 @@ extern "C" void func_00260F10(int usec)
     DeleteSema(sema);
 }
 
+/* Inserts alarm node `n` due in `t` ticks into the delta list D_0047D880, where each node's
+   word 4 holds its delay after the node before it. */
 #ifdef NON_MATCHING
 extern "C" void func_00260FB0(Ps2Delta* n, int t)
 {
@@ -777,6 +797,9 @@ extern "C" void func_00260FB0(Ps2Delta* n, int t)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260FB0);
 #endif
 
+/* Arms Timer 0 for the first alarm of the delta list: its delay times 576 is split into full
+   0xFFFF rounds (D_0047D768) and a remainder written to T0_COMP, T0_COUNT is zeroed and the mode
+   shadow D_0047D770 set to bus clock / 256 with compare interrupts. */
 #ifdef NON_MATCHING
 extern Ps2TMode D_0047D770;
 extern int D_0047D768;
@@ -802,8 +825,13 @@ extern "C" void func_00261070()
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261070);
 #endif
 
+/* Arms an alarm that signals semaphore `sema` after `usec` microseconds: takes an alarm node
+   (printing "TimerCallback resource exhausted." when none is left), inserts it with 0x260FB0
+   and re-arms Timer 0 with 0x261070. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_002611A0);
 
+/* Opens the symbol table string D_003F98F0 ("name;value;..." pairs) with base address `b`: the
+   first call splits it at the semicolons and keeps its length. Returns 1. */
 #ifdef NON_MATCHING
 extern "C" int func_00261340(int a, int b)
 {
@@ -825,6 +853,7 @@ extern "C" int func_00261340(int a, int b)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261340);
 #endif
 
+/* Clears the symbol table's base address. */
 extern "C" void func_002613D0()
 {
     D_0047D8A0 = 0;
@@ -833,6 +862,8 @@ extern "C" void func_002613D0()
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 
+/* Looks up symbol `name` in the table: returns the base plus the value after it (atoi), or -1.
+   The microcode table reader uses it for the "vu1_entry_" names. */
 extern "C" int func_002613E0(const char* name)
 {
     int pos = 0;
@@ -861,6 +892,8 @@ extern float D_0047D8C0;
 extern float D_0047D8C4;
 extern "C" void func_00261710(int x, int y, int w, int h, float zmin, float zmax);
 
+/* Sets the depth offset D_0047D8C8 (added twice to the viewport's depth centre) and rebuilds the
+   viewport from its stored values. igPsx2DecalExt's slot 0x70 calls it. */
 extern "C" void func_002614B0(int value)
 {
     D_0047D8C8 = value;
@@ -893,6 +926,9 @@ extern float D_0047D8F0;
 extern float D_0047D8F4;
 extern "C" void func_00244560();
 
+/* Sends the viewport transform to VU memory: a 0x30-byte packet with the scale vector
+   (D_0047D8D0-D8) and the offset vector (D_0047D8E0-E8 plus D_0047D8F0/F4, and half a pixel on
+   the odd field in field mode). */
 extern "C" void func_00261580()
 {
     Ps2Pk2C* p = (Ps2Pk2C*)D_0047A5A4->_30;
@@ -925,6 +961,9 @@ extern "C" void func_00261580()
 
 extern int D_0047D8F8;
 
+/* Sets the viewport: stores the rectangle and depth range, computes the scale and offset vectors
+   from the screen origin, the depth buffer's range and the depth offset, and sends them with
+   0x261580 (handbook 2.10, ps2l16). */
 #ifdef NON_MATCHING
 extern "C" void func_00261710(int x, int y, int w, int h, float zmin, float zmax)
 {
@@ -987,13 +1026,19 @@ extern "C" void func_00261710(int x, int y, int w, int h, float zmin, float zmax
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261710);
 #endif
 
+/* Returns D_0047D8F8. */
 extern "C" int func_00261A40()
 {
     return D_0047D8F8;
 }
 
+/* Creates the two semaphores D_0047DC08/D_0047DC10 from the parameter blocks at D_003FCB80 and
+   D_003FCBA0, and links the 64 12-byte nodes at D_0047D900 into the free list D_0047DC00.
+   Called by setDisplayMode. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261A50);
 
+/* Waits on semaphore D_0047DC10 (kept in D_0047A550 while waiting), adds the time waited to
+   D_0047D764 and stores `x` in D_0047DC18. */
 #ifdef NON_MATCHING
 extern "C" void func_00261B10(int x)
 {
@@ -1011,10 +1056,14 @@ extern "C" void func_00261B10(int x)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261B10);
 #endif
 
+/* Clears D_0047DC18 and signals semaphore D_0047DC10, releasing a 0x261B10 waiter. */
 extern "C" void func_00261B90()
 {
     D_0047DC18 = 0;
     SignalSema(D_0047DC10);
 }
 
+/* Builds the layer's fixed packet templates (16-byte DMA tags from D_003FCBC0 with an end tag),
+   resets the vertex writers' cached values (0x261EF0, 0x261F10), writes 2 to 0x10003C20 and
+   flushes. Called by setDisplayMode. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261BB0);
