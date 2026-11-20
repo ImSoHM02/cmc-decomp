@@ -4786,3 +4786,4 @@ func_0032FEF0	gfx_attrs_make_transparent	function	read51	adds blend function, bl
 func_00330240	gfx_attrs_undo_transparent	function	read51	removes the igBlendStateAttr entries (attrlist_remove_type) and calls shaderbuf_restore_transparent; func_0032FEF0 undone, caller func_00330480
 # cdraft11, 2026-11-20
 func_003A3430	actor_markers_update_alpha	function	cdraft11	after func_003A2460: fades each marker entry (flag 0x200000, actor at 0x17C) to alpha 0 over 30 frames through func_0033A190 or stops it with stage_entry_stop; a flag-1 actor keeps its entry alpha
+script_op_4594B0_61	script_op_jump_on_element_part_count	function	cdraft11	counts the present parts of every card of element op[2] and jumps by op[0..1] on the op[3] test against op[4..5], as script_op_jump_on_part_count
