@@ -185,8 +185,15 @@ extern "C" void func_00338600(UnkActor2 *actor) {
 /* Called whenever a stage entry stops or a fader updates (entry_link_next); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
 
-/* Loads a clip for the actor (actor_switch_clip with -1): makes an igGroup and fills the two
- * 11-object tables; not read in detail. */
+/* Splits the actor's model into the scene's 11 attribute-set slots (actor_switch_clip with -1):
+ * returns how many children it moved, 0 telling actor_switch_clip it cannot.
+ * - Empties both 11-entry tables (unkD4, unkD8), or allocates them (0x2C bytes each) the first time.
+ * - For each child of the igGroup at unkBC named "group<N>" (first letter in either case, no
+ *   number counting as 1, N below 10), slot D_00441A30[N]: makes an igAttrSet there in unkD4 once,
+ *   with the attributes of the list at unkC4 + 0x20; the child goes under it, directly, or with
+ *   unkB0 set under an igTransform with that object's matrix (unkB0 + 0x20, slot 0x8C) inside an
+ *   igTimeTransform; it is removed from unkBC (func_00214590) and kept in unkD8[slot].
+ * The sets later go to the scene's slots with scene_attrset_add_node (index = slot). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
 
 extern "C" {
