@@ -79,8 +79,8 @@ extern UnkBattleState *D_00493350[2];
 s32 flag_get_number(u16 first, u16 count);
 s32 flag_test(u16 flag);
 void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
-s32 board_cell_side_value(BoardView *board, s32 index, s32 side);
-s32 func_0036AA70(BoardView *board, s32 side);
+s32 board_cell_side_value(Board *board, s32 index, s32 side);
+s32 func_0036AA70(Board *board, s32 side);
 
 s32 script_op_459710_30(void);
 s32 script_op_459710_31(void);
@@ -127,7 +127,7 @@ s32 battle_effect_heal_list(void); void func_0039A3E0(UnkActor *actor, u8 *list,
 s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag);
 
 bool actor_is_idle(UnkActor *actor);
-s32 func_0036C130(BoardView *board, s32 id);
+s32 func_0036C130(Board *board, s32 id);
 s32 intlist_get(IntList *list, s32 index);
 s32 rand_n(s32 range);
 void func_002B03F0(void *pose, void *target, s32 time, s32 flags);
@@ -1177,7 +1177,7 @@ void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count) {
         if (other->flags & 1) {
             if (actor->info->owner != other->info->owner) {
                 if (other->info->id != 0x115) {
-                    BoardView *board = g_board;
+                    Board *board = g_board;
                     if (board->cells[(s32)(other->cur.pos.x / 10.0f) + (s32)(other->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w].flags & 0x40) {
                         list[(*count)++] = i;
                     }

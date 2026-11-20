@@ -4,6 +4,7 @@
 #include "game/stage.h"
 #include "game/fogset.h"
 #include "game/worldpos.h"
+#include "game/board.h"
 
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below.
@@ -21,62 +22,7 @@ typedef union ColorWord {
     u32 word;
 } ColorWord;
 
-/* A grid of the board (view; game_35A5E0's BoardGrid). */
-typedef struct BoardGrid {
-    /* 0x00 */ u8 w;
-    /* 0x01 */ u8 h;
-    /* 0x02 */ char pad02[6];
-    /* 0x08 */ UnkColor unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ char pad18[4];
-    /* 0x1C */ UnkColor unk1C;
-} BoardGrid;
-
-/* A 16-byte cell of the board grid (view; game_35A5E0's BoardCell). */
-typedef struct BoardCell {
-    /* 0x00 */ u16 id;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ char pad04[8];
-    /* 0x0C */ s8 height;
-    /* 0x0D */ char pad0D[3];
-} BoardCell;
-
-/* The id list at StageEntry 0x16C (game_341B00's IntList). */
-typedef struct UnkIdList {
-    /* 0x00 */ void *head;
-    /* 0x04 */ s32 count;
-} UnkIdList;
-
-struct Board;
 extern "C" s8 board_cell_height_at(Board *board, UnkWorldPos pos);
-
-/* The board at g_board (view; game_35A5E0 has the full one). */
-typedef struct Board {
-    /* World height of the cell under pos: every caller of board_cell_height_at scales its step count
-     * by 1.25 (script_op_camera_target_actor_cell, func_00328AE0, board_actors_update_shadows, script_op_actors_restore_layout, actor_cell_marker_update,
-     * board_marker_step). */
-    f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
-
-    /* 0x000 */ u32 flags;
-    /* 0x004 */ BoardGrid *grids[8];
-    /* 0x024 */ s32 gridIndex;
-    /* 0x028 */ char pad028[8];
-    /* 0x030 */ BoardCell *cells;
-    /* 0x034 */ char pad034[0xC];
-    /* 0x040 */ s32 unk40;
-    /* 0x044 */ char pad044[2];
-    /* 0x046 */ u8 nextCameraMode;
-    /* 0x047 */ char pad047[0x71];
-    /* 0x0B8 */ igRef<igObject> refB8;
-    /* 0x0BC */ char pad0BC[0x10];
-    /* 0x0CC */ UnkIdList listCC; /* the entries script_op_board_parts_load loads, dropped together */
-    /* 0x0D4 */ char pad0D4[4];
-    /* 0x0D8 */ s32 entrySlot;
-    /* 0x0DC */ s32 idCount;
-    /* 0x0E0 */ s32 *entrySlots;
-} Board;
 
 /* What a clip holds at 0x1C (views of Clip). */
 typedef struct UnkClipObj {
@@ -105,7 +51,6 @@ extern igVec4f D_00493650;
 extern StageEntry *g_board_markers[4];
 extern u16 g_selected_actor;
 extern u8 g_board_marker_flags;
-extern Board *g_board;
 extern FogSet *g_fog_set;
 
 s32 stage_find_entry(Stage *stage, StageEntry *entry);
@@ -180,10 +125,10 @@ void actor_show_part(StageEntry *entry, u8 part);
 void actor_hide_part(StageEntry *entry, u8 part);
 void func_0033A190(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
 void __dt__7IntNodeFv(void *node, s32 flags);
-UnkIdList *__ct__7IntListFv(UnkIdList *list);
-void __dt__7IntListFv(UnkIdList *list, s32 flags);
-s32 intlist_append(UnkIdList *list, s32 value);
-s32 intlist_get(UnkIdList *list, s32 i);
+IntList *__ct__7IntListFv(IntList *list);
+void __dt__7IntListFv(IntList *list, s32 flags);
+s32 intlist_append(IntList *list, s32 value);
+s32 intlist_get(IntList *list, s32 i);
 s32 func_002B17D0(s32 arg0, u16 arg1, u16 arg2);
 s32 func_002B1F30(s32 handle);
 s32 func_002B1EA0(s32 handle);
@@ -387,7 +332,7 @@ s32 script_op_board_parts_load(void) {
         case 3:
             if (scene_is_built(g_stage->entries[g_script_data.regs[2].w])) {
                 actor_set_clip(g_stage->entries[g_script_data.regs[2].w], 9);
-                intlist_append(&g_board->listCC, g_script_data.regs[2].w);
+                intlist_append(&g_board->stageEntries, g_script_data.regs[2].w);
                 g_script_data.regs[1].w++;
                 g_script_data.step = 2;
             }
@@ -400,16 +345,16 @@ s32 script_op_board_parts_load(void) {
             return 0x81;
         }
     } else {
-        UnkIdList *list;
+        IntList *list;
 
         i = 0;
-        if (0 < g_board->listCC.count) {
+        if (0 < g_board->stageEntries.count) {
             do {
-                stage_entry_stop(g_stage, intlist_get(&g_board->listCC, i));
+                stage_entry_stop(g_stage, intlist_get(&g_board->stageEntries, i));
                 i++;
-            } while (i < g_board->listCC.count);
+            } while (i < g_board->stageEntries.count);
         }
-        list = &g_board->listCC;
+        list = &g_board->stageEntries;
         __dt__7IntNodeFv(list->head, 1);
         list->head = NULL;
         list->count = 0;
@@ -445,7 +390,7 @@ s32 script_op_board_slots_link(void) {
             StageEntry *entry = g_stage->entries[id];
 
             if (entry != NULL) {
-                UnkIdList *list = (UnkIdList *)entry->unk16C;
+                IntList *list = (IntList *)entry->unk16C;
                 s32 j;
 
                 if (list != NULL) {
@@ -453,7 +398,7 @@ s32 script_op_board_slots_link(void) {
                     list->head = NULL;
                     list->count = 0;
                 } else {
-                    list = (UnkIdList *)operator_new(8);
+                    list = (IntList *)operator_new(8);
                     if (list != NULL) {
                         list = __ct__7IntListFv(list);
                     }
@@ -461,7 +406,7 @@ s32 script_op_board_slots_link(void) {
                 }
                 for (j = 0; j < count; j++) {
                     if (i != j) {
-                        intlist_append((UnkIdList *)entry->unk16C, g_board->entrySlots[slots[j]]);
+                        intlist_append((IntList *)entry->unk16C, g_board->entrySlots[slots[j]]);
                     }
                 }
             }
@@ -916,23 +861,23 @@ s32 script_op_415540_36(void) {
 s32 script_op_board_apply_size(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         Board *board = g_board;
-        void *obj = g_light_set[board->unk40];
+        void *obj = g_light_set[board->lightIndex];
         BoardGrid *size = board->grids[board->gridIndex];
         UnkColor color;
         ColorWord color2;
 
-        color.r = size->unk08.r;
-        color.g = size->unk08.g;
-        color.b = size->unk08.b;
-        color.a = size->unk08.a;
+        color.r = size->lightColor.r;
+        color.g = size->lightColor.g;
+        color.b = size->lightColor.b;
+        color.a = size->lightColor.a;
         func_003255E0(obj, &color, 0, 0);
         size = g_board->grids[g_board->gridIndex];
-        func_003257C0(obj, size->unk0C, size->unk10, size->unk14);
+        func_003257C0(obj, size->lightDir[0], size->lightDir[1], size->lightDir[2]);
         size = g_board->grids[g_board->gridIndex];
-        color2.color.r = size->unk1C.r;
-        color2.color.g = size->unk1C.g;
-        color2.color.b = size->unk1C.b;
-        color2.color.a = size->unk1C.a;
+        color2.color.r = size->clearColor.r;
+        color2.color.g = size->clearColor.g;
+        color2.color.b = size->clearColor.b;
+        color2.color.a = size->clearColor.a;
         scene_set_clear_color(g_light_set, color2.word);
     }
     g_script_data.pos += 1;
@@ -1009,13 +954,13 @@ s32 script_op_board_slot_add_cells(void) {
     StageEntry *entry = g_stage->entries[g_board->entrySlots[head & 0x7F]];
 
     if (head & 0x80) {
-        UnkIdList *list = (UnkIdList *)entry->unk170;
+        IntList *list = (IntList *)entry->unk170;
 
         if (list != NULL) {
             __dt__7IntListFv(list, 1);
             entry->unk170 = NULL;
         }
-        list = (UnkIdList *)operator_new(8);
+        list = (IntList *)operator_new(8);
         if (list != NULL) {
             list = __ct__7IntListFv(list);
         }
@@ -1032,7 +977,7 @@ s32 script_op_board_slot_add_cells(void) {
 
         for (; y <= (u8)y1; y++) {
             for (x = (u8)x0; x <= (u8)x1; x++) {
-                intlist_append((UnkIdList *)entry->unk170, (u8)low | ((x << 24) | (y << 16)));
+                intlist_append((IntList *)entry->unk170, (u8)low | ((x << 24) | (y << 16)));
             }
         }
         g_script_data.pos += 6;

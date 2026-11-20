@@ -3,38 +3,17 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/card.h"
+#include "game/board.h"
 
 /* Handlers 50-113 of the battle opcode script_op_battle (jtbl_004410D0; docs/game-engine.md, "Event
  * scripts"): actors settling onto the board, actor searches, HP tests after damage, player tests and
  * the attack in progress at g_attack (its side states and flags). Many handlers only return 1 or
  * skip their operands. Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
-/* A grid of the board (view; game_35A270 has the full one): its width in the first byte. */
-typedef struct BoardGrid {
-    /* 0x0 */ u8 width;
-} BoardGrid;
-
-/* A cell of the board's current grid (16 bytes; view). */
-typedef struct BoardCell {
-    /* 0x0 */ char pad0[0xC];
-    /* 0xC */ s8 height;
-    /* 0xD */ char padD[3];
-} BoardCell;
-
-/* The board at g_board (view). */
-typedef struct Board {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ BoardGrid *grids[8];
-    /* 0x24 */ s32 gridIndex;
-    /* 0x28 */ char pad28[8];
-    /* 0x30 */ BoardCell *cells;
-} Board;
-
 extern "C" {
 
 extern u8 g_actor_iter;
 extern u16 g_selected_actor;
-extern Board *g_board;
 
 void actors_end_turn(void);
 s32 actor_resolve_code(s32 code, s32 start);
@@ -84,7 +63,7 @@ s32 script_op_actors_settle(void) {
             p->y = actor->cur.pos.y;
             p->z = actor->cur.pos.z;
             height = 1.25f * g_board->cells[(s16)(pos.x / 10.0f) +
-                                               (s16)(pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->width]
+                                               (s16)(pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->w]
                                  .height;
             if (pos.y - 1.0 > height) {
                 p->y -= 1.0f;

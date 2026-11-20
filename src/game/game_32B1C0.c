@@ -9,6 +9,7 @@
 #include "game/orient.h"
 #include "game/ranks.h"
 #include "game/scriptthreads.h"
+#include "game/board.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -17,38 +18,10 @@ typedef struct UnkVec4 {
     f32 v[4];
 } UnkVec4;
 
-/* A 16-byte cell of the board grid at g_board->cells. */
-typedef struct BoardCell {
-    /* 0x00 */ char pad00[2];
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ char pad04[0xA];
-    /* 0x0E */ u8 bit0E_0 : 2;
-    /* 0x0E */ u8 kind : 2;
-    /* 0x0F */ char pad0F;
-} BoardCell;
-
-typedef struct BoardGrid {
-    u8 w;
-    u8 h;
-} BoardGrid;
-
-/* The board at g_board: grid sizes at 0x04 (current at 0x24), cells at 0x30. */
-typedef struct Board {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ BoardGrid *grids[8];
-    /* 0x24 */ s32 gridIndex;
-    /* 0x28 */ char pad28[8];
-    /* 0x30 */ BoardCell *cells;
-    /* 0x34 */ char pad34[0x98];
-    /* 0xCC */ char unkCC[4];
-    /* 0xD0 */ s32 unkD0;
-} Board;
-
 extern "C" {
 
 extern UnkVec4 D_004372F8;
 extern s16 g_attack_streak[];
-extern Board *g_board;
 extern u32 D_00493378;
 extern u32 D_0049337C;
 extern f32 g_frame_time;
@@ -546,10 +519,10 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
     actor->ids0 = 0xFF;
     actor->unk1FA = 0xFFFF;
     actor->unk204 = -1;
-    if (g_board->unkD0 > 0) {
+    if (g_board->stageEntries.count > 0) {
         actor->unk204 = stage_entry_create(
             g_stage, -1,
-            actor_clip_owner(g_stage->entries[intlist_get(g_board->unkCC, 0)]), -2, 0, 0, 0);
+            actor_clip_owner(g_stage->entries[intlist_get(&g_board->stageEntries, 0)]), -2, 0, 0, 0);
         actor->unk1BC = actor->unk204;
     }
     return slot;

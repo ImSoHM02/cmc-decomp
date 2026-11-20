@@ -51,8 +51,8 @@ extern char D_004934C0[];
 void func_00364D50(u8 index);
 void func_00397640(UnkActor *actor, char *arg1);
 
-void board_set_flags(BoardView *board, s32 arg1, s32 arg2);
-void board_highlight_clear(BoardView *board);
+void board_set_flags(Board *board, s32 arg1, s32 arg2);
+void board_highlight_clear(Board *board);
 extern void *g_scene;
 void actor_effect_tick(UnkActor *record);
 s32 script_op_4243C0_13(void);
@@ -910,7 +910,7 @@ extern "C" s32 script_op_4243C0_49(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_49);
 #endif
 
-extern "C" s32 board_cell_solid_at(BoardView *board, s32 x, s32 y);
+extern "C" s32 board_cell_solid_at(Board *board, s32 x, s32 y);
 
 /* Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (D_004FE920,
  * D_004FE922), else jumps by it. */
@@ -1109,7 +1109,7 @@ extern "C" s32 script_op_4243C0_57(void) {
 
     for (i = 0; i < 32; i++) {
         if (g_board_actors[i].flags & 1) {
-            BoardView *board = g_board;
+            Board *board = g_board;
             UnkWorldPos pos;
 
             pos.x = g_board_actors[i].cur.pos.x;
@@ -1139,7 +1139,7 @@ extern "C" s32 script_op_4243C0_58(void) {
     }
     for (i = first, actor = &g_board_actors[i]; i < last; i++, actor++) {
         if (actor->flags & 1) {
-            BoardView *board = g_board;
+            Board *board = g_board;
             s32 id = board->cells[(s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w].id;
             if (id == 0x820 || id == 0x826 || id == 0x82D) {
                 if (actor->info->fields11b.kind != 3) {
@@ -1267,10 +1267,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_63);
 
 extern "C" {
 void actor_set_card(UnkActor *actor, u16 id, s32 mode);
-void board_cells_keep_flags(BoardView *board, s32 arg1);
+void board_cells_keep_flags(Board *board, s32 arg1);
 void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
-igRef<igObject> func_00367E90(BoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
-igRef<igObject> func_003687C0(BoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igRef<igObject> func_00367E90(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igRef<igObject> func_003687C0(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 }
 extern "C" s32 script_op_4243C0_64(void) {
     s32 slot = D_004933B0[g_actor_set.menu.index];
@@ -1301,7 +1301,7 @@ void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
 /* Script opcode: resets the board view (board_set_flags mode 0x100000), then hands the board's
  * two counted objects at 0xC0 and 0xB8 to scene_attrset_remove_node (kind 9) and drops them. */
 extern "C" s32 script_op_4243C0_65(void) {
-    BoardView *board;
+    Board *board;
 
     board_set_flags(g_board, 0x100000, 0);
     if (g_board->refC0 != NULL) {

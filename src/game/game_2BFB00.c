@@ -5,6 +5,7 @@
 #include "game/color.h"
 #include "game/worldpos.h"
 #include "game/camera.h"
+#include "game/board.h"
 
 /* Event-script opcode handlers for the camera: the second half of the jtbl_00415300 table
  * (entries 20-54: restoring, moving, turning and zooming g_camera, its look-at target and
@@ -61,33 +62,6 @@ typedef struct UnkCam {
 } UnkCam;
 
 
-/* A board size (view): its width in cells. */
-typedef struct BoardGrid {
-    /* 0x0 */ u8 width;
-} BoardGrid;
-
-/* A board cell (view of board.h's BoardCell, 16 bytes): its height at 0x0C. */
-typedef struct UnkCamCell {
-    /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ s8 height;
-    /* 0x0D */ char pad0D[3];
-} UnkCamCell;
-
-/* The board g_board (view, as game_2E1850's Board): the cells at 0x30, the current cell at 0x40, two
- * camera modes at 0x45/0x46. */
-typedef struct Board {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ BoardGrid *grids[8];
-    /* 0x24 */ s32 gridIndex;
-    /* 0x28 */ char pad28[8];
-    /* 0x30 */ UnkCamCell *cells;
-    /* 0x34 */ char pad34[0xC];
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ char pad44[1];
-    /* 0x45 */ u8 cameraMode;
-    /* 0x46 */ u8 nextCameraMode;
-} Board;
-
 /* A camera preset (cam_anim_find_camera, handbook 3.6): an angle in degrees and the two projection values for 0x154 and 0x158. */
 typedef struct CamPreset {
     /* 0x00 */ char pad00[0x2C];
@@ -101,7 +75,6 @@ extern "C" {
 extern UnkCamSlots *g_camera_nodes;
 extern UnkCam *g_camera;
 extern void **g_light_set;
-extern Board *g_board;
 
 extern s32 (*jtbl_004153F0[])(void);
 extern s32 (*jtbl_00415410[])(void);
@@ -906,7 +879,7 @@ s8 board_cell_height_at(Board *board, UnkWorldPos pos) {
     copy.y = pos.y;
     copy.z = pos.z;
     copy.w = pos.w;
-    UnkCamCell *cell = &board->cells[board_cell_index_at(board, copy)];
+    BoardCell *cell = &board->cells[board_cell_index_at(board, copy)];
     return cell->height;
 }
 
@@ -916,7 +889,7 @@ s8 board_cell_height_at(Board *board, UnkWorldPos pos) {
 s32 board_cell_index_at(Board *board, UnkWorldPos pos) {
     s32 x = pos.x;
     s32 z = pos.z;
-    return x / 10 + z / 10 * board->grids[board->gridIndex]->width;
+    return x / 10 + z / 10 * board->grids[board->gridIndex]->w;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", board_cell_index_at);
@@ -1107,7 +1080,7 @@ s32 script_op_light_remove(void) {
         func_00326140(g_light_set, index);
     } else {
         do {
-            if (i != g_board->unk40) {
+            if (i != g_board->lightIndex) {
                 func_00326140(g_light_set, i);
             }
             i++;
@@ -1133,7 +1106,7 @@ s32 script_op_set_clear_color(void) {
 /* Script opcode: fades light g_board 0x40 of g_light_set to RGB op[0..2] (func_003255E0), when
  * that light exists; returns 1. */
 s32 script_op_light_set_color(void) {
-    void *obj = g_light_set[g_board->unk40];
+    void *obj = g_light_set[g_board->lightIndex];
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 color[4];
     color[0] = op[0];

@@ -6,6 +6,7 @@
 #include "game/options.h"
 #include "game/stage.h"
 #include "game/card.h"
+#include "game/board.h"
 
 /* The battle board at g_board (0x500 bytes, board_init constructs it, board_delete is its
  * deleting destructor; board_recreate recreates it): loading a board file into grids of 16-byte
@@ -76,67 +77,6 @@ typedef struct DebugFont {
 /* The int list of game_341B00 (IntList, game/actor.h). */
 typedef struct IntNode IntNode;
 
-/* A grid (0x58 bytes; func_003613E0 constructs it, board_grid_delete is its deleting destructor):
- * width, height, the cell data at 0x04 and a colour at 0x50. */
-typedef struct BoardGrid {
-    /* 0x00 */ u8 w;
-    /* 0x01 */ u8 h;
-    /* 0x02 */ char pad02[2];
-    /* 0x04 */ void *data;
-    /* 0x08 */ char lightColor[4]; /* the light board_grid_set_light sets */
-    /* 0x0C */ char lightDir[0x10];
-    /* 0x1C */ UnkColor unk1C;
-    /* 0x20 */ UnkVec4 unk20;
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ char pad38[0x18];
-    /* 0x50 */ UnkColor color;
-    /* 0x54 */ char pad54[4];
-} BoardGrid;
-
-/* The cell's bit byte at 0x0E (func_003646D0 sets bit 0 and bit 1; game_32B1C0 reads a 2-bit
- * kind at bits 2-3). Copied as one byte. */
-typedef struct BoardCellBits {
-    u8 bit0 : 1;
-    u8 bit1 : 1;
-    u8 kind : 2;
-} BoardCellBits;
-
-/* A 16-byte cell of the board grid. */
-typedef struct BoardCell {
-    /* 0x00 */ u16 id;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 unk05;
-    /* 0x06 */ u16 unk06;
-    /* 0x08 */ u16 unk08;
-    /* 0x0A */ u16 unk0A;
-    /* 0x0C */ s8 height;
-    /* 0x0D */ u8 unk0D;
-    /* 0x0E */ BoardCellBits bits;
-    /* 0x0F: padding, not copied with the cell (board_grid_resize) */
-} BoardCell;
-
-/* The board's 8-byte timers at 0xFE (script opcode script_op_board_timers_step counts them down). */
-typedef struct BoardTimer {
-    /* 0x00 */ u8 used : 1;
-    /* 0x01 */ char pad01[7];
-} BoardTimer;
-
-/* A counted list of an Alchemy object (count at 0x08). */
-typedef struct UnkCountList {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ s32 count;
-} UnkCountList;
-
-/* An Alchemy object with a list at 0x1C (the board's reference at 0xE4). */
-class AttrSetView : public igObject {
-public:
-    /* 0x08 */ char pad08[0x14];
-    /* 0x1C */ UnkCountList *list;
-};
-
-
 /* The object entry_link_next returns for a stage entry's member at 0x120. */
 typedef struct UnkEntryLink {
     /* 0x000 */ char pad000[0x120];
@@ -153,67 +93,6 @@ typedef void (*UnkActorStep)(UnkActor *actor, s32 arg1);
 
 /* The objects of the table g_hit_areas (func_003A4780 is their deleting destructor). */
 typedef struct UnkObj3A4780 UnkObj3A4780;
-
-/* The board at g_board (0x500 bytes). */
-typedef struct Board {
-    /* 0x000 */ u32 flags;
-    /* 0x004 */ BoardGrid *grids[8];
-    /* 0x024 */ s32 gridIndex;
-    /* 0x028 */ u8 unk28[8];
-    /* 0x030 */ BoardCell *cells;
-    /* 0x034 */ s32 unk34;
-    /* 0x038 */ s32 unk38;
-    /* 0x03C */ s32 unk3C;
-    /* 0x040 */ s32 unk40;
-    /* 0x044 */ u8 unk44;
-    /* 0x045 */ u8 cameraMode; /* the camera state camera_set_state applies (game_2BFB00) */
-    /* 0x046 */ u8 nextCameraMode; /* copied to cameraMode by script_op_camera_mode_apply */
-    /* 0x047 */ u8 unk47;
-    /* 0x048 */ u8 unk48;
-    /* 0x049 */ char pad49[3];
-    /* 0x04C */ s32 unk4C;
-    /* 0x050 */ u8 unk50[4];
-    /* 0x054 */ UnkColor *savedColors; /* one per entry in ids (board_save_colors) */
-    /* 0x058 */ UnkObjRef ref58;
-    /* 0x05C */ UnkObjRef ref5C;
-    /* 0x060 */ UnkObjRef ref60;
-    /* 0x064 */ UnkObjRef ref64;
-    /* 0x068 */ UnkObjRef ref68;
-    /* 0x06C */ UnkObjRef ref6C;
-    /* 0x070 */ UnkObjRef ref70;
-    /* 0x074 */ UnkObjRef ref74;
-    /* 0x078 */ UnkObjRef ref78;
-    /* 0x07C */ s32 unk7C;
-    /* 0x080 */ UnkObjRef ref80;
-    /* 0x084 */ UnkObjRef ref84;
-    /* 0x088 */ s32 unk88;
-    /* 0x08C */ char pad8C[0x20];
-    /* 0x0AC */ IntList listAC;
-    /* 0x0B4 */ IntList **cellLists; /* 16 per cell, one per layer (board_load) */
-    /* 0x0B8 */ UnkObjRef refB8;
-    /* 0x0BC */ UnkObjRef refBC;
-    /* 0x0C0 */ UnkObjRef refC0;
-    /* 0x0C4 */ UnkObjRef refC4;
-    /* 0x0C8 */ s32 unkC8;
-    /* 0x0CC */ IntList stageEntries; /* stage entries the script opcode script_op_board_parts_load adds */
-    /* 0x0D4 */ u8 unkD4;
-    /* 0x0D5 */ u8 unkD5;
-    /* 0x0D6 */ char padD6[2];
-    /* 0x0D8 */ s32 entrySlot; /* the board's own stage entry, -1 when none */
-    /* 0x0DC */ s32 idCount;
-    /* 0x0E0 */ s32 *entrySlots;
-    /* 0x0E4 */ igRef<AttrSetView> refE4;
-    /* 0x0E8 */ UnkObjRef refE8;
-    /* 0x0EC */ UnkObjRef refEC;
-    /* 0x0F0 */ UnkObjRef refF0;
-    /* 0x0F4 */ s32 unkF4;
-    /* 0x0F8 */ s32 unkF8;
-    /* 0x0FC */ u8 unkFC;
-    /* 0x0FD */ u8 unkFD;
-    /* 0x0FE */ BoardTimer timers[128];
-    /* 0x4FE */ char pad4FE[2];
-    Board();
-} Board;
 
 extern "C" {
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
@@ -386,7 +265,7 @@ Board *board_init(Board *board) {
     board->ref74._ptr = NULL;
     board->ref78._ptr = NULL;
     board->ref80._ptr = NULL;
-    board->ref84._ptr = NULL;
+    board->group84._ptr = NULL;
     __ct__7IntListFv(&board->listAC);
     board->refB8._ptr = NULL;
     board->refBC._ptr = NULL;
@@ -409,7 +288,7 @@ Board *board_init(Board *board) {
     board->unk34 = 0;
     board->unk38 = 0;
     board->unk3C = 0;
-    board->unk40 = 0;
+    board->lightIndex = 0;
     board->unk44 = 0;
     board->cameraMode = 0;
     board->nextCameraMode = 0xB;
@@ -478,7 +357,7 @@ Board *board_delete(Board *board, s32 flags) {
         board->refBC.~igRef();
         board->refB8.~igRef();
         __dt__7IntListFv(&board->listAC, -1);
-        board->ref84.~igRef();
+        board->group84.~igRef();
         board->ref80.~igRef();
         board->ref78.~igRef();
         board->ref74.~igRef();
@@ -582,7 +461,7 @@ void board_clear(Board *board, s32 flags) {
         board->stageEntries.head = NULL;
         board->stageEntries.count = 0;
     }
-    func_00326140(g_light_set, board->unk40);
+    func_00326140(g_light_set, board->lightIndex);
     if (board->refE4 != NULL) {
         scene_attrset_remove_node(g_scene, 6, board->refE4);
         for (i = 0; i < (board->refE4->list != NULL ? board->refE4->list->count : 0); i++) {
@@ -661,9 +540,9 @@ void board_clear(Board *board, s32 flags) {
         scene_attrset_remove_node(g_scene, 9, board->refBC);
         board->refBC = NULL;
     }
-    if (board->ref84 != NULL) {
-        scene_attrset_remove_node(g_scene, 1, board->ref84);
-        board->ref84 = NULL;
+    if (board->group84 != NULL) {
+        scene_attrset_remove_node(g_scene, 1, board->group84);
+        board->group84 = NULL;
     }
     board->flags = 0;
 }
@@ -781,21 +660,21 @@ void board_build_grids(Board *board, u8 *data) {
     board->gridIndex = 0;
     board->cells = (BoardCell *)operator_new(
         board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h * 16);
-    memcpy(board->cells, board->grids[0]->data,
+    memcpy(board->cells, board->grids[0]->cells,
            board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h * 16);
-    color.r = board->grids[0]->unk1C.r;
-    color.g = board->grids[0]->unk1C.g;
-    color.b = board->grids[0]->unk1C.b;
-    color.a = board->grids[0]->unk1C.a;
+    color.r = board->grids[0]->clearColor.r;
+    color.g = board->grids[0]->clearColor.g;
+    color.b = board->grids[0]->clearColor.b;
+    color.a = board->grids[0]->clearColor.a;
     scene_set_clear_color(g_light_set, color);
-    board->unk40 = 0;
-    board_grid_set_light(board->grids[0], board->unk40);
+    board->lightIndex = 0;
+    board_grid_set_light(board->grids[0], board->lightIndex);
     size = board->grids[board->gridIndex];
-    if (size->unk30 > 0.0f) {
-        range = size->unk20;
+    if (size->fogNear > 0.0f) {
+        range = size->fogColor;
         fogset_set_color(g_fog_set, &range, 0, 0);
-        fogset_set_range(g_fog_set, 0, 0, board->grids[board->gridIndex]->unk30,
-                      board->grids[board->gridIndex]->unk34);
+        fogset_set_range(g_fog_set, 0, 0, board->grids[board->gridIndex]->fogNear,
+                      board->grids[board->gridIndex]->fogFar);
         g_fog_set->camera->update(1);
     }
 }
@@ -814,7 +693,7 @@ void board_set_grid(Board *board, s32 index) {
     size = board->grids[index];
     board->cells = (BoardCell *)mem_alloc_zeroed(g_pool_set, -2, size->w * size->h * 16, 0x10);
     size = board->grids[index];
-    memcpy(board->cells, size->data, size->w * size->h * 16);
+    memcpy(board->cells, size->cells, size->w * size->h * 16);
     board->gridIndex = index;
 }
 #else
@@ -1114,21 +993,21 @@ void board_add_terrain_bonus(Board *board) {
                 cell = &board->cells[x + y * board->grids[board->gridIndex]->w];
                 switch (cell->id) {
                 case 0xA12:
-                    cell->unk06 += D_0041995C.unk06;
+                    cell->threatDamage += D_0041995C.unk06;
                     break;
                 case 0xB02:
-                    cell->unk06 += D_00419978.unk06;
+                    cell->threatDamage += D_00419978.unk06;
                     break;
                 case 0x325:
-                    cell->unk06 += D_004199B0.unk06;
+                    cell->threatDamage += D_004199B0.unk06;
                     break;
                 case 0x600:
                 case 0x601:
                 case 0x602:
                     if (flag_test(0x43E)) {
-                        cell->unk06 += D_00419908.unk06;
+                        cell->threatDamage += D_00419908.unk06;
                     } else {
-                        cell->unk06 += D_004198EC.unk06;
+                        cell->threatDamage += D_004198EC.unk06;
                     }
                     break;
                 }
@@ -1183,7 +1062,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_003613E0);
 /* The grid's deleting destructor. */
 BoardGrid *board_grid_delete(BoardGrid *size, s32 flags) {
     if (size != NULL) {
-        Board_free(size->data);
+        Board_free(size->cells);
         if ((s16)flags > 0) {
             func_0014F780(size);
         }
@@ -1193,7 +1072,7 @@ BoardGrid *board_grid_delete(BoardGrid *size, s32 flags) {
 
 /* Sets light `slot` of the stage light set g_light_set to the grid's light direction and colour. */
 void board_grid_set_light(BoardGrid *size, s32 slot) {
-    func_00325D30(g_light_set, slot, &size->lightDir, &size->lightColor);
+    func_00325D30(g_light_set, slot, size->lightDir, &size->lightColor);
 }
 
 /* Resizes a grid to w x h, keeping the cells that still fit. */
@@ -1207,13 +1086,13 @@ void board_grid_resize(BoardGrid *size, s32 w, s32 h) {
         for (x = 0; x < size->w; x++) {
             if (x < w && y < h) {
                 BoardCell *dst = &cells[x + y * w];
-                BoardCell *src = &((BoardCell *)size->data)[x + y * size->w];
+                BoardCell *src = &size->cells[x + y * size->w];
 
                 dst->id = src->id;
                 dst->flags = src->flags;
-                dst->unk04 = src->unk04;
-                dst->unk05 = src->unk05;
-                dst->unk06 = src->unk06;
+                dst->threatCount = src->threatCount;
+                dst->threatActor = src->threatActor;
+                dst->threatDamage = src->threatDamage;
                 dst->unk08 = src->unk08;
                 dst->unk0A = src->unk0A;
                 dst->height = src->height;
@@ -1222,8 +1101,8 @@ void board_grid_resize(BoardGrid *size, s32 w, s32 h) {
             }
         }
     }
-    Board_free(size->data);
-    size->data = cells;
+    Board_free(size->cells);
+    size->cells = cells;
     size->w = w;
     size->h = h;
 }
@@ -1301,7 +1180,7 @@ void func_00364420(u8 index) {
     cell = g_board->cells;
     for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
          i++) {
-        cell->unk04 = 0xFF;
+        cell->threatCount = 0xFF;
         cell->bits.bit0 = 0;
         cell->bits.bit1 = 0;
         cell++;
@@ -1344,7 +1223,7 @@ void func_003646D0(u8 index) {
     cell = g_board->cells;
     for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
          i++) {
-        cell->unk04 = 0xFF;
+        cell->threatCount = 0xFF;
         cell->bits.bit0 = 0;
         cell->bits.bit1 = 0;
         cell++;
@@ -1407,7 +1286,7 @@ void func_00364ED0(UnkActor *actor) {
     cell = g_board->cells;
     for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
          i++) {
-        cell->unk04 = 0xFF;
+        cell->threatCount = 0xFF;
         cell->bits.bit0 = 0;
         cell->bits.bit1 = 0;
         cell++;
@@ -1459,7 +1338,7 @@ void func_003651C0(u8 index, u8 mode) {
     i = 0;
     if (0 < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h) {
         do {
-            cell->unk05 = 0xFF;
+            cell->threatActor = 0xFF;
             cell->bits.bit0 = 0;
             cell->bits.bit1 = 0;
             i++;
