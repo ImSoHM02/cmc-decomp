@@ -1076,6 +1076,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00327370);
 
+/* Tests what the board cursor is on: an actor's footprint (returns 1-5, keeping the actor in
+ * D_004FE968) or else an item of g_hit_areas (returns 6); 0 for nothing (handbook 7.4). */
 #ifdef NON_MATCHING
 s32 func_00328830(void) {
     s32 result = 0;
@@ -1208,6 +1210,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328E70);
 #endif
 
 #ifdef NON_MATCHING
+/* Moves the board marker's stage entry index, or all four when index is negative, to pos
+ * through xform_move_to (arg2 and arg3 passed on). */
 void func_00328EF0(s32 index, igVec3f *pos, s32 arg2, s32 arg3) {
     s32 i;
     s32 last;
@@ -1326,6 +1330,9 @@ void actor_clip_slot_clear(UnkActor *actor, s32 slot);
 void actor_effect_remove(UnkActor *actor, s32 slot, s32 index);
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 }
+/* Releases clip slot slot of the actor: when it is the current slot (0x11C) calls func_00377E30
+ * with the cell at 0x124 (or 0, 0), then stops the slot's effects (actor_effect_remove), clears the clip slot and stops the stage
+ * entry chains of id table slot, setting the ids to 0xFF. Slot 0 has one entry, the others 8. */
 #ifdef NON_MATCHING
 void func_0032B020(UnkActor *actor, s32 slot) {
     s32 i;

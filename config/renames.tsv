@@ -3914,3 +3914,6 @@ D_00486520	g_effect_list	data	read42	the effects list (EffectList: a value, 16 U
 UnkEffectList	EffectList	type	read42	D_00486520: a value at 0 and 16 UnkEffect slots
 UnkMarker	BoardMarker	type	read42	g_board_markers (0x80 bytes): four stage entries, cell at 0x10, world position at 0x30
 UnkCellPos	CellPos	type	read42	cell x, z and its height (cell_pos_set)
+func_00328830	board_cursor_hit_test	function	read42	actor footprint under g_cursor_cell_x/y (1-5) or a g_hit_areas item (6), else 0; handbook 7.4
+func_00328EF0	board_marker_move_entries	function	read42	xform_move_to on marker entry index, or all four when index < 0
+func_0032B020	actor_clip_release	function	read42	actor_effect_remove, actor_clip_slot_clear and stage_entry_stop_chain on the slot's ids; script_op_actor_clip_release
