@@ -22,15 +22,20 @@ class igMetaEnum;
 class igObject {
 public:
     virtual void vfunc08(int arg); /* 0x08 empty; func_0015F790 calls it with 1, igArenaMemoryPool's override passes its argument on (not a destructor: no null test) */ /* hand: rename11 */
-    virtual void vfunc0C(); /* 0x0C placeholder, signature unknown */
+    virtual void vfunc0C(); /* 0x0C run first by func_0015F9B0 when an object is released, mirroring 0x08: igArenaMemoryPool shuts its arena down, igPsx2Media frees the handle pool its 0x08 made; 0x08's arg is 1 for a new object and 0 for a read one (func_0015F110), open: a name for the pair */
     virtual void vfunc10(igObject* source); /* 0x10 empty; func_001604D0 (deep copy) calls it with the source after the fields */ /* hand: rename12 */
     virtual void vfunc14(igObject* source); /* 0x14 empty; func_001605A0 (shallow copy) calls it with the source after the fields */ /* hand: rename12 */
     virtual bool vfunc18(igObject* other); /* 0x18 returns true; func_00160650 ends with it after comparing the fields (hand: alchfix1, rename45) */
     virtual bool vfunc1C(igObject* other); /* 0x1C returns true; func_00160750 ends with it after comparing the fields (hand: alchfix1, rename45) */
-    virtual void vfunc20(int arg); /* 0x20 last step of an object's set-up: arg 0 for a new object (func_0015EF40, after 0x28), 1 for one just read (func_0015F110); igVisualContext joins the global context list here */ /* hand: alch23, igNode's override passes a1 on and tests it */
-    virtual void vfunc24(); /* 0x24 run by ig_object_release after 0x44 and before 0x2C; igVisualContext leaves the global context list here (the counterpart of 0x20?) */
-    virtual void vfunc28(); /* 0x28 run only on a new object (func_0015EF40, after the field defaults, before 0x20(0)); overrides set defaults or derived fields, igMemoryPool registers itself */
-    virtual void vfunc2C(); /* 0x2C run by ig_object_release after 0x24, before the fields are freed; overrides drop owned references and context data, igMemoryPool unregisters itself (the counterpart of 0x28?) */
+    /* Life-cycle hooks (avname2): func_0015EF40 builds a new object in the order 0x08(1), 0x28,
+       0x20(0); ig_object_release undoes it in the mirror order 0x24, 0x2C, 0x0C, and the
+       overrides pair up the same way (igVisualContext joins its list in 0x20 and leaves it in
+       0x24, igMemoryPool registers in 0x28 and unregisters in 0x2C, igThread allocates its
+       stack in 0x28 and frees it in 0x2C). Our names, not Alchemy's (no strings). */
+    virtual void vfunc20(int arg); /* 0x20 setUp: last step of an object's set-up: arg 0 for a new object (func_0015EF40, after 0x28), 1 for one just read (func_0015F110); igVisualContext and igAttrStackManager join their global lists, traversals take their function tables */ /* hand: alch23, igNode's override passes a1 on and tests it */
+    virtual void vfunc24(); /* 0x24 tearDown: the first hook ig_object_release runs (after 0x44, before 0x2C); igVisualContext and igAttrStackManager leave the lists 0x20 joined */
+    virtual void vfunc28(); /* 0x28 construct: run only on a new object (func_0015EF40, after the field defaults, before 0x20(0)); overrides set defaults or derived fields, igMemoryPool registers itself, igThread allocates its stack */
+    virtual void vfunc2C(); /* 0x2C destruct: run by ig_object_release after 0x24, before the fields are freed, on read objects too; overrides drop owned references and context data, igMemoryPool unregisters itself, igThread frees its stack */
     /* 0x30 placeholder: ParticleInfo's override clears its curves when `reset` is set and calls
        this one first (hand: alchfix1) */
     virtual void vfunc30(bool reset);
