@@ -11,6 +11,7 @@
 #include "game/script.h"
 #include "game/stage.h"
 #include "game/card.h"
+#include "game/pad.h"
 
 /* Script opcodes of the battle flow, entries 17-47 of jtbl_004174A0 and 0-31 of the sub-opcode
  * table jtbl_004594B0: whose turn it is and the round, jumps on the cursor cell and the menu,
@@ -733,13 +734,8 @@ s32 script_op_player_values_set(void) {
     return 1;
 }
 
-/* The pad state D_00486820 points to: the buttons pressed this frame at 0x102. */
-typedef struct UnkPadState {
-    char pad000[0x102];
-    u16 pressed;
-} UnkPadState;
 extern "C" {
-extern UnkPadState *D_00486820;
+extern Pad *D_00486820;
 extern u8 g_current_actor;
 extern u16 D_00504138;
 void anim_stop_in_range(void *start, void *end);

@@ -4,6 +4,7 @@
 #include "game/battle.h"
 #include "game/options.h"
 #include "game/board.h"
+#include "game/pad.h"
 
 /* Event-script opcodes for the pads and the battle (docs/game-engine.md, "Event scripts"): the pad
  * opcode (script_op_pads, on g_pads), the vibration opcode (script_op_vibrate), the button jumps and
@@ -12,33 +13,23 @@
  * g_attack); game_2E1850 holds the rest. Compiled as C++, so the func_XXXXXXXX names are
  * declared extern "C" below. */
 
-/* The object at g_pads (view; game_2A7270's UnkFlagsObj). */
-typedef struct UnkFlagsObj UnkFlagsObj;
-
-/* The pad state g_pad points to (view): buttons held at 0x100, pressed at 0x102. */
-typedef struct UnkPadState {
-    /* 0x000 */ char pad000[0x100];
-    /* 0x100 */ u16 held;
-    /* 0x102 */ u16 pressed;
-} UnkPadState;
-
 extern "C" {
 
 extern s32 (*jtbl_00415DF0[])(void);
 extern s32 (*jtbl_00415E00[])(void);
 extern s32 (*jtbl_004410D0[])(void);
 
-extern UnkFlagsObj g_pads;
-extern UnkPadState *g_pad;
+extern Pads g_pads;
+extern Pad *g_pad;
 extern f32 g_frame_time;
 extern s32 g_script_file_copy;
 extern u32 D_004FEAA8[][0x90];
 
-u16 func_002AB2D0(UnkFlagsObj *obj, u16 value);
-s32 func_002AB2E0(UnkFlagsObj *obj, u8 a, u8 b);
-u32 pads_set_flags(UnkFlagsObj *obj, u32 mask, s32 mode);
-void func_002AB330(UnkFlagsObj *obj, u8 value);
-void pad_vibrate(UnkFlagsObj *obj, u8 slot, s64 time, u8 b);
+u16 func_002AB2D0(Pads *obj, u16 value);
+s32 func_002AB2E0(Pads *obj, u8 a, u8 b);
+u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
+void func_002AB330(Pads *obj, u8 value);
+void pad_vibrate(Pads *obj, u8 slot, s64 time, u8 b);
 void app_request_quit(void);
 void scene_light_fade(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
@@ -120,7 +111,7 @@ inline s64 Script_frameTime(u8 frames) {
  * nanoseconds; returns 1. */
 s32 script_op_vibrate_start(void) {
     u8 slot = g_script_data.args[2];
-    UnkFlagsObj *obj = &g_pads;
+    Pads *obj = &g_pads;
 
     pad_vibrate(obj, slot, Script_frameTime(g_script_data.args[1]), g_script_data.args[3]);
     return 1;

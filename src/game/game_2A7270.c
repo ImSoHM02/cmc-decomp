@@ -2,6 +2,7 @@
 #include "game/scene.h"
 #include "game/actor.h"
 #include "game/color.h"
+#include "game/pad.h"
 #include "string.h"
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igVertexArray.h"
@@ -77,14 +78,6 @@ typedef struct UnkRectObj {
     /* 0x10 */ f32 right;
     /* 0x14 */ f32 bottom;
 } UnkRectObj;
-
-typedef struct UnkFlagsObj {
-    /* 0x000 */ char pad000[0x2B0];
-    /* 0x2B0 */ u16 unk2B0;
-    /* 0x2B2 */ char pad2B2[2];
-    /* 0x2B4 */ u32 flags;
-    /* 0x2B8 */ igRef<igObject> ref; /* released by func_002AB710 */
-} UnkFlagsObj;
 
 extern "C" void func_0014F780(void *block);
 
@@ -222,32 +215,14 @@ public:
     virtual u16 unk78();
 };
 
-/* A timed value slot (pad_vibrate sets it to the clock D_00493380 plus a delay). */
-typedef struct UnkTimedSlot {
-    /* 0x00 */ s64 time;
-    /* 0x08 */ s32 value;
-    /* 0x0C */ char pad0C[4];
-} UnkTimedSlot;
-
-/* g_pads and D_004866A8 (0x158 bytes apart): two timed slots at 0x138 each. */
-typedef struct UnkTimedObj {
-    /* 0x000 */ char pad000[0x110];
-    /* 0x110 */ u16 unk110;
-    /* 0x112 */ char pad112[4];
-    /* 0x116 */ u16 unk116;
-    /* 0x118 */ u16 unk118;
-    /* 0x11A */ char pad11A[0x1E];
-    /* 0x138 */ UnkTimedSlot slots[2];
-} UnkTimedObj;
-
 extern "C" {
 
 void trackball_rotation(Trackball *cursor, f32 *q, f32 p1x, f32 p1y, f32 p2x, f32 p2y);
 f32 trackball_project_to_sphere(Trackball *cursor, f32 r, f32 x, f32 y);
 void trackball_axis_to_quat(Trackball *cursor, f32 phi, f32 *axis, f32 *q);
 
-extern UnkTimedObj g_pads;
-extern UnkTimedObj D_004866A8;
+extern Pad g_pads;
+extern Pad D_004866A8;
 /* The 16 keys whose bits pad_key_down and pad_key_up set and clear. */
 extern s32 D_00415130[16];
 extern UnkBits8 g_settings;
@@ -289,8 +264,8 @@ void trackball_release(Trackball *cursor, s32 x, s32 y);
 void func_002A9540(UnkRectObj *obj, f32 left, f32 top, f32 right, f32 bottom);
 void pad_key_down(s32 arg0, s32 key);
 void pad_key_up(s32 arg0, s32 key);
-u16 func_002AB2D0(UnkFlagsObj *obj, u16 value);
-u32 pads_set_flags(UnkFlagsObj *obj, u32 mask, s32 mode);
+u16 func_002AB2D0(Pads *obj, u16 value);
+u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
 
 /* Window reshape callback (app_init installs it): keeps the new width and height in g_view_input
  * and gives them to the trackball (trackball_set_size). */
@@ -1226,7 +1201,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA750);
 
 /* Asks for vibration: motor `index` of a pad record runs at strength `value` until the clock
  * D_00493380 plus `delay`, when the vibration setting (g_settings bit 2) is on. */
-extern "C" void pad_vibrate(UnkTimedObj *obj, s32 index, s64 delay, s32 value) {
+extern "C" void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value) {
     if (g_settings.bit2) {
         obj->slots[index].time = D_00493380 + delay;
         obj->slots[index].value = value;
@@ -1254,12 +1229,12 @@ extern "C" void pads_hold_controllers(void) {
         }
     }
     D_00486808 = object;
-    pads_set_flags((UnkFlagsObj *)&g_pads, 6, 1);
+    pads_set_flags((Pads *)&g_pads, 6, 1);
 }
 
 /* Sets the bit of every entry of D_00415130 equal to key in both masks of g_pads. */
 void pad_key_down(s32 bit, s32 key) {
-    UnkTimedObj *obj = &g_pads;
+    Pad *obj = &g_pads;
     s32 i;
     for (i = 0; i < 16; i++) {
         if (key == D_00415130[i]) {
@@ -1272,7 +1247,7 @@ void pad_key_down(s32 bit, s32 key) {
 
 /* Clears the bit of every entry of D_00415130 equal to key in both masks of g_pads. */
 void pad_key_up(s32 mask, s32 key) {
-    UnkTimedObj *obj = &g_pads;
+    Pad *obj = &g_pads;
     s32 i;
     for (i = 0; i < 16; i++) {
         if (key == D_00415130[i]) {
@@ -1291,7 +1266,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA9C0);
 /* Sets bit (below 16) in the unk110 mask of obj's g_pads entry. */
 extern "C" void pad_on_button_down(void *ctx, UnkSlotOwner *obj, s32 bit) {
     if (bit < 16) {
-        UnkTimedObj *entry = &g_pads + obj->unk78();
+        Pad *entry = &g_pads + obj->unk78();
         entry->unk110 |= (1 << bit) & 0xFFFF;
     }
 }
@@ -1303,7 +1278,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pad_on_button_down);
 /* Clears bit (below 16) in the unk110 mask of obj's g_pads entry. */
 extern "C" void pad_on_button_up(void *ctx, UnkSlotOwner *obj, s32 bit) {
     if (bit < 16) {
-        UnkTimedObj *entry = &g_pads + obj->unk78();
+        Pad *entry = &g_pads + obj->unk78();
         entry->unk110 &= ~(1 << bit) & 0xFFFF;
     }
 }
@@ -1316,7 +1291,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pad_on_button_up);
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pads_update);
 
 /* Stores the halfword at 0x2B0 of the pads object and returns the old value. */
-u16 func_002AB2D0(UnkFlagsObj *obj, u16 value) {
+u16 func_002AB2D0(Pads *obj, u16 value) {
     u16 old = obj->unk2B0;
 
     obj->unk2B0 = value;
@@ -1330,7 +1305,7 @@ extern "C" s32 func_002AB2E0(void) {
 
 /* Sets the flags to `mask` (mode < 0), sets the bits of `mask` (mode > 0) or clears them
  * (mode 0); returns the old flags. */
-u32 pads_set_flags(UnkFlagsObj *obj, u32 mask, s32 mode) {
+u32 pads_set_flags(Pads *obj, u32 mask, s32 mode) {
     u32 old = obj->flags;
 
     if (mode < 0) {
@@ -1348,7 +1323,7 @@ u32 pads_set_flags(UnkFlagsObj *obj, u32 mask, s32 mode) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AB330);
 
 /* The deleting destructor: the reference at 0x2B8's inline destructor, then the block. */
-extern "C" UnkFlagsObj *func_002AB710(UnkFlagsObj *obj, s32 flags) {
+extern "C" Pads *func_002AB710(Pads *obj, s32 flags) {
     if (obj != NULL) {
         obj->ref.~igRef();
         if ((s16)flags > 0) {
