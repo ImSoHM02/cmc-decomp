@@ -1204,15 +1204,43 @@ s32 actor_card_mask_allows(UnkActor *actor, UnkActor *other) {
     return 1;
 }
 
-/* A test of an actor against another (their owners and the first actor's D_0041AB90 record,
- * card 0x115 mapped by element and level) that func_003919D0, func_00397640, func_00398200,
- * func_00398D90 and the enemy AI run; not read past its start. */
+/* Returns 1 when `target` may receive the card effect of `actor` (its D_0041AB90 record, card
+ * 0x115 mapped by element and level), else 0; func_003919D0, the three target finders below and
+ * the enemy AI ask it.
+ * Refusals first: a target whose own record is type 0xA, sub 4 with the actor's element bit in
+ *   its mask; for a type-7 record (sub 1 or 2: no info bit 3, not card 0x115) a target with an
+ *   effect counter or info bit 6, and with sub bit 0x40 no positive entry in
+ *   g_tile_side_bonus's row D_0048FF2E; for type 8 a target with an effect counter or info bit 6.
+ * Byte 2 bits: 0x80 not card 0x115, 0x40 info bit 3 clear, 0x20 bit 3 set or card 0x115, 0x10
+ *   not the actor itself; byte 3, when set, must equal 1 << the target's element (0x136).
+ * Byte 2's low nibble picks the side: 0 the other owner, 1 the same owner, 3 the actor itself,
+ *   4 the other owner while game flag 0x456 is set and the same owner while it is clear, 2 none. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396FC0);
 
+/* Sets bit i of `*mask` for each of the 32 board actors that `actor`'s card effect can reach
+ * now: live (0x78 bit 0), accepted by func_00396FC0 and standing on a cell of the effect range
+ * (cell flag 0x40, board_mark_effect_range). script_op_4243C0_22 calls it.
+ * Record type 1 takes any such actor, type 2 one below its maximum HP (info 0x08 < 0x138),
+ *   types 7 and 8 one without an effect counter (info 0x1C).
+ * Type 6 (cell values) sets all 32 bits when a range cell's value for the record's sub-kind
+ *   qualifies (board_cell_side_value, func_0036AA70; above 0 and below 100 for a positive
+ *   D_00423A70 entry, above 0 for a negative one). */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00397640);
 
+/* Lists the board actors `actor`'s card effect can reach now (the same tests per record type as
+ * func_00397640): their indices go to `list` and their number to `*count`; for a type-6 record
+ * `*count` becomes 1 on the first qualifying range cell, with nothing listed.
+ * script_op_list_fill_roll, func_003C45C0 and ai_choose_effect_targets call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00398200);
 
+/* func_00398200 for one cell: when cell (x, z) is in the effect range (flag 0x40) it lists the
+ * actors accepted by func_00396FC0 that stand on that cell (`list`, `*count`).
+ * Types 1, 2, 7 and 8 test as in func_00397640, except that a type-1 record of kind 3 lists
+ *   every such actor whose own cell has the second effect mark (flag 0x80); type 9 asks info bit 3 clear when its sub is 6,
+ *   else no effect counter; type 0xC also needs actor_cell_rule_met.
+ * Type 6 counts the cell when its value qualifies (board_cell_side_value_at, func_0036AA70);
+ *   type 0xD lists g_current_actor when the cell's byte 0x0E bit 0 is clear.
+ * script_op_jump_if_list_at_cursor calls it with the cursor cell. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00398D90);
 
 /* Fills out[i] with the damage the actor's card effect would deal to each of the `count` actors
