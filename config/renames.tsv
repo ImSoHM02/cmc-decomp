@@ -4550,3 +4550,6 @@ func_001E8A50	ig_node_list_instantiate_from_pool	function	anames1	whole body: re
 func_001F2690	ig_common_traversal_instantiate_from_pool	function	anames1	whole body: registerClass__17igCommonTraversalFv (register igCommonTraversal), then 0x15D620(_Meta__17igCommonTraversal, pool) (make an instance in the pool)
 func_001F7270	ig_animation_modifier_instantiate_from_pool	function	anames1	whole body: registerClass__19igAnimationModifierFv (register igAnimationModifier), then 0x15D620(_Meta__19igAnimationModifier, pool) (make an instance in the pool)
 func_001F9710	ig_animation_instantiate_from_pool	function	anames1	whole body: registerClass__11igAnimationFv (register igAnimation), then 0x15D620(_Meta__11igAnimation, pool) (make an instance in the pool)
+func_0011F6F0	ig_object_list_ark_register	function	anames1	registerClass__12igObjectListFv hands it to 0x15E780; its body calls 0x15E830 (create the meta object) on &_Meta__12igObjectList
+func_00194E30	ig_particle_array_ark_register	function	anames1	registerClass__15igParticleArrayFv hands it to 0x15E780; its body calls 0x15E830 (create the meta object) on &_Meta__15igParticleArray
+func_001EE610	ig_geometry_ark_register	function	anames1	registerClass__10igGeometryFv hands it to 0x15E780; its body calls 0x15E830 (create the meta object) on &_Meta__10igGeometry

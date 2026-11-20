@@ -235,6 +235,27 @@ def meta_names(asm):
                                  "whole body: j 0x15E780 (register a class) with $a0 = %s" % m1.group(1)))
                 else:
                     skipped.append((n, "", "registerClass shape, arkRegister not named: " + m1.group(1)))
+    # arkRegister: a func_X that a named `registerClass__<n>XFv` hands to 0x15E780, whose own body
+    # calls 0x15E830 (create the meta object) on &_Meta__X
+    for r, v in fns.items():
+        c = mangled_class(r, "registerClass")
+        if not c:
+            continue
+        b = [x for x in namefill.asm_body(v[1]) if x[0] != "nop"]
+        if [x[0] for x in b] != ["lui", "j", "addiu"] or b[1][1] != "func_0015E780":
+            continue
+        m1 = re.match(r"^\$a0,%hi\((func_[0-9A-F]{8})\)$", b[0][1])
+        if not m1 or m1.group(1) not in bodies:
+            continue
+        f = m1.group(1)
+        fb = bodies[f]
+        metas = set(re.findall(r"%(?:hi|lo)\((_Meta__\w+)\)", " ".join(x[1] for x in fb)))
+        if ("jal", "func_0015E830") in fb and "_Meta__%d%s" % (len(c), c) in metas:
+            rows.append((f, "%s_ark_register" % namefill.snake(c), "function",
+                         "%s hands it to 0x15E780; its body calls 0x15E830 (create the meta object) on "
+                         "&_Meta__%d%s" % (r, len(c), c)))
+        else:
+            skipped.append((f, "", "registered by %s but no 0x15E830 call on _Meta__%d%s" % (r, len(c), c)))
     for n, b in bodies.items():
         b = [x for x in b if x[0] != "nop"]
         jals = [x[1] for x in b if x[0] == "jal"]
@@ -292,6 +313,17 @@ def _plain(text):
     return re.sub(r"\s+", " ", text)
 
 
+_PARENTS = {}
+
+
+def model_parent(cls):
+    """The parent class of tools/alchemy_meta.py's model (read from the image's type data)."""
+    if not _PARENTS:
+        for c in namefill.alchemy_model()["classes"]:
+            _PARENTS[c["name"]] = c.get("parent") or ""
+    return _PARENTS.get(cls) or None
+
+
 def meta_comment(cls, method, body):
     """aread2's addcomments.py wording, unchanged."""
     b = _plain(body)
@@ -315,13 +347,19 @@ def meta_comment(cls, method, body):
             return None
         base, size, vt, pool, fields = m.groups()
         base = {"func_0011F6F0": "igObjectList", "func_0015F280": "igObject"}.get(base, base)
+        if not base.startswith("ig"):
+            # the base's arkRegister has no member name yet: the class model's parent instead
+            base = model_parent(cls) or "registered by " + base
         text = "Runs the file's module init, then creates and returns %s's meta object (base %s, instance size %s" % (
             cls, base, size)
         if vt == "NULL":
             text += ", abstract"
         deps = re.search(r"dependencies\[\] = \{(.*?)\}", b)
         if deps:
-            names = [d.strip().split("::")[0] for d in deps.group(1).split(",") if "::" in d]
+            # aread2 listed only `X::registerClass` entries; a C-linkage registerClass copy
+            # (`func_X`) is listed by its symbol, so that no dependency is left out
+            names = [d.strip().split("::")[0] for d in deps.group(1).split(",")
+                     if "::" in d or re.match(r"^\s*(func_[0-9A-F]{8}|ig_\w+)\s*$", d)]
             if names:
                 text += "; depends on " + " and ".join(names)
         return text + ")."
