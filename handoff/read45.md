@@ -11,7 +11,6 @@ Still unnamed, in the order worth doing:
 
 Field proposals for shared headers (rows, not hand edits):
 - `Board.unk44` -> `boardNumber` (board.h): script_op_415F10_12 loads board unk44 when op[0] is 0xFF; script_op_415F80_21 sets it from the battle state.
-- `Board.unk24` -> `gridIndex`? the current grid (`grids[unk24]` in every grid editor; board_set_grid likely sets it, check).
 - battle state `vars.unk146` -> `boardNumber` (D_0048FF26, written by script_op_415F10_12).
 
 Scripts: `build/read45/addcomments*.py` (insert comments at INCLUDE_ASM anchors), `build/read45/handbook.py`.

@@ -504,7 +504,7 @@ extern "C" s32 script_op_edit_board_size(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_board_size);
 #endif
 
-/* Debug editor of the current grid's light (g_board grid unk24): its colour bytes (lightColor,
+/* Debug editor of the current grid's light (g_board->gridIndex): its colour bytes (lightColor,
  * copied to D_0049B968) and direction (lightDir, D_0049B980.., shown times 100), changed by
  * pad and written back to the grid; window 0 shows the values. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_7);
