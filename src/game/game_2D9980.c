@@ -371,6 +371,10 @@ s32 script_op_4157B0_31(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_31);
 #endif
 
+/* Moves actors 20-29 (the ring row whose cursor is the turn player's stat unk12, then actors 28
+ * and 29) to x = 90: step 0 starts each one's 40-frame animation there and fades the row's
+ * actors other than the cursor's to 0x63 and actor 28 to 0x64; step 1 waits for the animations
+ * and returns 0x81. What the move shows on screen is open. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_32(void) {
     u8 side = (s8)g_battle_state.vars.side & 1;
@@ -1073,6 +1077,7 @@ s32 script_op_cards_store_actor_levels(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_cards_store_actor_levels);
 #endif
 
+/* Byte for byte the same code as script_op_4157B0_32 (see there). */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_53(void) {
     u8 side = (s8)g_battle_state.vars.side & 1;

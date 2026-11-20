@@ -3,7 +3,7 @@
 Rows: `config/renames.tsv` block `# read51, 2026-11-20` (17 functions). Handbook line after the linked-entry opcodes (7.3).
 
 Functions left under placeholders, in the order I would take them:
-- game_2D9980: `script_op_4157B0_32` and `_53` (turn actors 20-29 to 90 degrees with anim_start and fade some of them by the player's stat unk12; purpose of the row open), `_35` (cost-payable actors' mode at 0x155), `_36` (1424 bytes, spawns and links entries), `_42` (jump on info bit 3 or leader; bit 3's meaning open), `_30`/`_33`/`_40`/`_49` (fill registers 0-3; the values' use is open), `_39` (stores at Track 0x9C, field role open), `_43` with `func_002DBD90` (cell pick open).
+- game_2D9980: `script_op_4157B0_32` and its identical copy `_53` (now commented: move actors 20-29 to x = 90 and fade all but the row cursor's; what it shows is open), `_35` (cost-payable actors' mode at 0x155), `_36` (1424 bytes, spawns and links entries), `_42` (jump on info bit 3 or leader; bit 3's meaning open), `_30`/`_33`/`_40`/`_49` (fill registers 0-3; the values' use is open), `_39` (stores at Track 0x9C, field role open), `_43` with `func_002DBD90` (cell pick open).
 - game_32E630: `func_00333260` (collects and sorts camera paths with camera_path_compare; igActorInfo meta), `func_00330480` (2544 bytes, caller func_00337FF0, uses gfx_attrs_make_transparent/undo), `func_0032F580`, `func_00337F00`/`func_00337A60` (node list for scene_lighting_off), the ref getters `func_00331110`/`func_003314F0`/`func_00332D20`/`func_00333FB0`/`func_003370F0` (wait on the role of the object at 0x10/0x18/0xA8), the stubs `func_0032E630`/`func_0032E6B0`/`func_0032E6C0` (no evidence for a role).
 
 Proposals for other headers and types (not applied):
