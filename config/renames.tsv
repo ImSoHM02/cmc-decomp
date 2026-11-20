@@ -3864,3 +3864,51 @@ UnkObj2B2B40	CamNodeFlagsView	type	read41	a camera node's flags (0x14C) and the 
 UnkCamStrip	CamNodeRefs	type	read41	a camera node's two references at 0x174 and 0x178 (camera_node_delete)
 func_002B1720	file_unpacked_size	function	read41	entry of D_004150B0[table]; func_002B17D0 allocates it plus 0x180 for a packed load; file_req_unpack
 D_004150B0	g_archive_unpacked_sizes	data	read41	per-archive tables of unpacked file sizes (-1: none); func_002B1720, func_002B17D0
+# read40, 2026-11-20 (game_3A63C0: entries 5-68 of the battle step table jtbl_004243C0, on board cells, the actor list and card records)
+script_op_4243C0_5	script_op_entry_to_actor	function	read40	func_002B03F0 puts stage entry op[0] (0xFF: g_board_markers) on actor op[1], then func_002B0540 to the actor's height - 2
+script_op_4243C0_6	script_op_entry_scale_xz	function	read40	func_002B12F0 scales stage entry op[0] in x and z from op[1..2]/100 to op[3..4]/100 over op[5..6] frames
+script_op_4243C0_8	script_op_board_rect_from_grid	function	read40	copies height (+ op[4]) and id of the active grid's cells in the rectangle op[0..3] into g_board->cells
+script_op_4243C0_9	script_op_board_rect_raise	function	read40	cells of the rectangle op[0..3] lower than op[4] get that height and id op[5..6]; flag 0x20 recomputed
+script_op_4243C0_15	script_op_board_flag15_set	function	read40	sets (operand non-zero) or clears bit 0x8000 of g_board->flags
+script_op_4243C0_17	script_op_board_flag19_set	function	read40	sets (operand non-zero) or clears bit 0x80000 of g_board->flags
+script_op_4243C0_21	script_op_marker_to_player_cell	function	read40	func_00326D20 moves g_board_markers to the cell unk18B/unk18D of the player picked by op[0] and bits18A bit 1 (handbook 812)
+script_op_4243C0_23	script_op_board_highlight_reset	function	read40	whole body board_highlight_clear(g_board) and board_set_flags(g_board, 0x18C, 0)
+script_op_4243C0_24	script_op_jump_if_list_at_cursor	function	read40	func_00398D90 fills D_004933B0 for the current actor and the cursor cell; jumps by op[0..1] when not empty, else by op[2..3]
+script_op_4243C0_27	script_op_list_next_target	function	read40	while D_004933B0 has entries: current actor is g_attack.attacker, the next entry g_selected_actor and the target; at the end jumps
+script_op_4243C0_28	script_op_switch_card_kind	function	read40	jumps by the 16-bit table entry indexed by the kind field of actor 0xFE's card record (handbook 714)
+script_op_4243C0_30	script_op_list_fill_roll	function	read40	sets or clears flags 0x456 (and 0x45C for type 1 value 5 cards) by rand_n(2), then func_00398200 fills D_004933B0
+script_op_4243C0_31	script_op_list_next	function	read40	whole body g_actor_set.menu.index++ (the list cursor D_004934D2)
+script_op_4243C0_32	script_op_call_switch_card_type	function	read40	pushes the address after a 0xFFFF-ended table and jumps by the entry the card record's type or value picks (handbook 632)
+script_op_4243C0_33	script_op_jump_if_can_evolve	function	read40	jumps by op[1..2] when actor_can_evolve holds for actor op[0], else skips 3 bytes
+script_op_4243C0_34	script_op_player_card_flags	function	read40	sets flags 0x49E, 0x49F, 0x4A2, 0x4A3, 0x4CA and the target from actor 0xFE's card (message 2 of group 11, card record kind)
+script_op_4243C0_37	script_op_list_effects_tick	function	read40	walks the actors from the list cursor, actor_effect_tick on each live one until one with effectFlags 0x10 or effectCounter 1
+script_op_4243C0_38	script_op_list_effect_tick_next	function	read40	actor_effect_tick on the actor at the list cursor, then the cursor advances
+script_op_4243C0_39	script_op_branch_if_effect_flags	function	read40	jumps (and calls when op[4] is set) when the cursor actor's info effectFlags equals op[2..3]
+script_op_4243C0_40	script_op_call_if_effect_counter	function	read40	calls by op[0..1] when the cursor actor's info effectCounter equals op[2] (handbook 631)
+script_op_4243C0_41	script_op_effect_damage	function	read40	sets bit 0 of D_004FE120 and D_004FE112 to the cursor actor's effectAmount capped at its hp
+script_op_4243C0_43	script_op_jump_if_cursor_cell_free	function	read40	jumps by op[0..1] when the cursor cell has flag 0x40 and no live actor stands on it, else by op[2..3]
+script_op_4243C0_44	script_op_call_if_defeats_any	function	read40	calls by op[0..1] when battle_effect_defeats_any holds for actor 0xFE and D_004933B0 (handbook 661)
+script_op_4243C0_45	script_op_jump_if_card_type	function	read40	jumps when the type (op[0] 0) or value of actor op[1]'s card record equals op[2]
+script_op_4243C0_46	script_op_jump_if_target_enemy_cell	function	read40	jumps by op[0..1] when func_00328830 holds and g_selected_actor is another owner's, not card 0x115, on a flag-0x40 cell (handbook 819)
+script_op_4243C0_47	script_op_jump_unless_list_player	function	read40	func_0039A3E0 fills D_004933B0 for actor 0xFE while menu.unk12 is below 2; jumps when that is not done or the list is empty
+script_op_4243C0_48	script_op_save_attacker_side	function	read40	D_00503230.savedAttacker = actor op[0], savedTarget = the first actor of the side its owner and card value pick
+script_op_4243C0_49	script_op_set_attacker_card_value	function	read40	g_attack.attacker = actor op[0]; card value 6 also sets the target and the damage D_004FE112 (handbook 712)
+script_op_4243C0_50	script_op_jump_unless_cursor_solid	function	read40	skips op[0..1] when board_cell_solid_at holds for the cursor cell, else jumps by it
+script_op_4243C0_51	script_op_hit_area_set	function	read40	operand non-zero: replaces D_005055C0 with a new hit_area_init(1, 2, 8, 9) object; zero: deletes it (func_003A5010)
+script_op_4243C0_52	script_op_hit_area_test_current	function	read40	func_003A5060 tests the current actor's cell against D_005055C0 after sound 0x9030085, a sound when it hits
+func_003AA800	script_op_hit_area_set_value	function	read40	entry 53 of jtbl_004243C0; stores op[1..2] in the u16 op[0] at 0x08 of D_005055C0
+script_op_4243C0_55	script_op_board_grid1_build	function	read40	creates g_board->grids[1] (func_00360E80, board_grid_resize) the size of grid 0 with its 0x604 cells as 0xA14
+script_op_4243C0_57	script_op_actors_mask_bad_cell	function	read40	sets bit i of g_actor_set.mask for each live actor whose cell func_00366360 rejects
+script_op_4243C0_58	script_op_side_tile_effects	function	read40	func_0039AEE0(actor, -1) for a side's live actors on tiles 0x820/0x826/0x82D, then sound 0xA601 (handbook 637)
+script_op_4243C0_62	script_op_board_cells_from_grid1	function	read40	cells of grid 1 with the D_00424580 id picked by op[0]'s low nibble set the board cell's id (0x303 with the high nibble)
+script_op_4243C0_63	script_op_board_tiles_32B_set	function	read40	grid 0's 0x32B (op[0] set) or 0x32C cells set the board cell's id to that id or to op[1..2]
+script_op_4243C0_64	script_op_list_actor_load_card	function	read40	the list actor gets owner, level and card from g_battle_state.cards[slot]; adds the board objects refC0/refB8 to g_scene
+script_op_4243C0_65	script_op_board_overlays_remove	function	read40	board_set_flags 0x100000 off, removes refC0/refB8 from g_scene (scene_attrset_remove_node kind 9) and clears them
+script_op_4243C0_66	script_op_board_rect_block	function	read40	sets or clears bits.blocked of every board cell in the rectangle op[0..3] by op[4]
+D_00424580	g_cell_id_choices	data	read40	the 8 cell ids script_op_4243C0_62 picks by an operand nibble
+UnkCellIds	CellIdChoices	type	read40	type of D_00424580, eight u16 cell ids
+UnkScale3A6	EntryScale	type	read40	the x/y/z/w scale script_op_4243C0_6 passes to func_002B12F0
+script_op_4243C0_7	script_op_slot_entry_alpha	function	read40	two func_0033A190 calls (the alpha setter of board_set_alpha) on stage entry op[0] (0xFF: g_board_markers), values from op[1..6]
+script_op_4243C0_12	script_op_board_highlight_fade_out	function	read40	step 0 lowers g_board 0xF4 by 32 * g_frame_time to 0; step 1 board_set_flags(0x4C, 0) and board_highlight_clear
+script_op_4243C0_11	script_op_board_highlight_fade_in	function	read40	step 0 board_set_flags 0x40, board_cells_keep_flags 0xF9FF, rebuilds and shows the highlight; step 1 raises g_board 0xF4 to 255 by 32 * g_frame_time
+script_op_4243C0_26	script_op_slot_entry_depth_reset	function	read40	func_002AE8B0(entry, 0) on stage entry slot op[0]: scene_node_set_depth_off with 0 removes every igDepthStateAttr

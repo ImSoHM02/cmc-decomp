@@ -1,3 +1,7 @@
+/* Battle script steps 5-68 of jtbl_004243C0 (dispatched by func_003A55B0 in game_39B9F0): steps
+ * that edit the board's cells and grids (heights, ids, flag bits, tile swaps), move or fade stage
+ * entries by script slot, walk the actor list D_004933B0 with its cursor g_actor_set.menu.index,
+ * branch on card records (D_0041AB90) and actor effects, and set up the attacker and target. */
 #include "common.h"
 #include "game/shop.h"
 #include "game/script.h"
@@ -144,6 +148,9 @@ extern "C" s32 script_op_4243C0_6(void) {
     return 1;
 }
 
+/* Script opcode: two func_0033A190 calls (the alpha setter board_set_alpha uses) on stage entry
+ * op[0] (0xFF: the first of g_board_markers), the first with op[1], the second with op[2] and the
+ * 16-bit op[3..4] and op[5..6] (likely a fade's time and mode); 7 operand bytes. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_7);
 
 #ifdef NON_MATCHING
@@ -156,20 +163,20 @@ extern "C" s32 script_op_4243C0_8(void) {
     s32 x1 = (s8)op[2];
     s32 z1 = (s8)op[3];
     s8 delta = op[4];
-    BoardGrid *size;
+    BoardGrid *active;
 
     if (x0 < 0) {
         x0 = 0;
     }
-    size = g_board->grids[g_board->gridIndex];
-    if (x1 > size->w || x1 < 0) {
-        x1 = size->w;
+    active = g_board->grids[g_board->gridIndex];
+    if (x1 > active->w || x1 < 0) {
+        x1 = active->w;
     }
     if (z < 0) {
         z = 0;
     }
-    if (z1 > size->h || z1 < 0) {
-        z1 = size->h;
+    if (z1 > active->h || z1 < 0) {
+        z1 = active->h;
     }
     for (; z < z1; z++) {
         s32 x = x0;
@@ -203,20 +210,20 @@ extern "C" s32 script_op_4243C0_9(void) {
     s32 z1 = (s8)op[3];
     s8 height = op[4];
     u16 id = op[6] << 8 | op[5];
-    BoardGrid *size;
+    BoardGrid *active;
 
     if (x0 < 0) {
         x0 = 0;
     }
-    size = g_board->grids[g_board->gridIndex];
-    if (x1 > size->w || x1 < 0) {
-        x1 = size->w;
+    active = g_board->grids[g_board->gridIndex];
+    if (x1 > active->w || x1 < 0) {
+        x1 = active->w;
     }
     if (z < 0) {
         z = 0;
     }
-    if (z1 > size->h || z1 < 0) {
-        z1 = size->h;
+    if (z1 > active->h || z1 < 0) {
+        z1 = active->h;
     }
     for (; z < z1; z++) {
         s32 x = x0;
@@ -270,10 +277,17 @@ extern "C" s32 script_op_4243C0_10(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_10);
 #endif
 
+/* Script step: on step 0 sets the board's flag 0x40, keeps its cell flags 0xF9FF and rebuilds and
+ * shows the highlight (variants picked by the operands and bit 1 of D_0048FF6A); step 1 raises
+ * g_board's value at 0xF4 by 32 per second to 255 and waits (0x80); step 2 skips 2 operand bytes.
+ * script_op_4243C0_12 fades the same value back to 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_11);
 
+/* Script step: lowers g_board's value at 0xF4 by 32 per second (g_frame_time) and waits (0x80)
+ * until it reaches 0; on the next step clears the board's flags 0x4C and its highlight. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_12);
 
+/* Script opcodes 13 and 14: they only skip a one-byte operand. */
 s32 script_op_4243C0_13(void) {
     g_script_data.pos++;
     return 1;
@@ -295,6 +309,7 @@ s32 script_op_4243C0_15(void) {
     return 1;
 }
 
+/* Script opcodes 16, 18, 35, 67 and 68 do nothing and return 1. */
 extern "C" s32 script_op_4243C0_16(void) {
     return 1;
 }
@@ -322,6 +337,7 @@ s32 script_op_jump(void) {
     return 1;
 }
 
+/* Script opcode: only skips four operand bytes. */
 s32 script_op_4243C0_20(void) {
     g_script_data.pos += 4;
     return 1;
@@ -357,6 +373,8 @@ extern "C" s32 script_op_4243C0_21(void) {
     return 1;
 }
 
+/* Script opcode: func_00364D50 with the current actor's index (D_00503230.current), then
+ * func_00397640 on that actor with D_004934C0; what the two do is not known yet. */
 extern "C" s32 script_op_4243C0_22(void) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
 
@@ -365,6 +383,7 @@ extern "C" s32 script_op_4243C0_22(void) {
     return 1;
 }
 
+/* Script opcode: clears the board's highlight and its flags 0x18C. */
 s32 script_op_4243C0_23(void) {
     board_highlight_clear(g_board);
     board_set_flags(g_board, 0x18C, 0);
@@ -412,7 +431,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_25);
 
 extern "C" s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 
-/* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand. */
+/* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand, which
+ * through scene_node_set_depth_off (flag 0) removes the igDepthStateAttrs of its attribute sets. */
 extern "C" s32 script_op_4243C0_26(void) {
     func_002AE8B0(g_stage->entries[D_004FE970[g_script_data.code[g_script_data.pos]]], 0);
     g_script_data.pos++;
@@ -488,6 +508,7 @@ extern "C" s32 script_op_4243C0_30(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_30);
 #endif
 
+/* Script opcode: moves the cursor of the actor list D_004933B0 (g_actor_set.menu.index) on. */
 s32 script_op_4243C0_31(void) {
     g_actor_set.menu.index++;
     return 1;
@@ -644,6 +665,7 @@ extern "C" s32 script_op_4243C0_37(void) {
     return 1;
 }
 
+/* Script opcode: actor_effect_tick on the actor at the list cursor, then the cursor moves on. */
 s32 script_op_4243C0_38(void) {
     actor_effect_tick(&g_board_actors[g_actor_set.menu.index]);
     g_actor_set.menu.index++;
@@ -707,6 +729,8 @@ extern "C" s32 script_op_4243C0_41(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_42);
 
 #ifdef NON_MATCHING
+/* Script opcode: jumps by op[0..1] when the cursor cell (g_cursor_cell_x, g_cursor_cell_y) has
+ * flag 0x40 and no live actor stands on it; otherwise jumps by op[2..3] past the first offset. */
 extern "C" s32 script_op_4243C0_43(void) {
     u8 *operand = &g_script_data.code[g_script_data.pos];
     s32 x = g_cursor_cell_x;
@@ -958,6 +982,9 @@ extern "C" s32 script_op_4243C0_51(void) {
 }
 
 #ifdef NON_MATCHING
+/* Script step: queues sound command 0x9030085 when the hit area D_005055C0 exists, then waits
+ * (0x80) for the sound queue to empty; tests the current actor's snapped cell against the hit
+ * area (func_003A5060) and plays sound D_0049C030 when it is inside. Returns 1 when done. */
 extern "C" s32 script_op_4243C0_52(void) {
     UnkActorVec4 cell;
     f32 x;
@@ -987,6 +1014,8 @@ extern "C" s32 script_op_4243C0_52(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_52);
 #endif
 
+/* Script opcode 53: stores the 16-bit op[1..2] as value op[0] of the hit area D_005055C0, when
+ * there is one. */
 extern "C" s32 func_003AA800(void) {
     u8 *operand = &g_script_data.code[g_script_data.pos];
 
@@ -1002,9 +1031,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_54);
 #ifdef NON_MATCHING
 extern "C" {
 BoardGrid *func_00360E80(void *mem, u8 *data);
-void board_grid_resize(BoardGrid *size, s32 w, s32 h);
+void board_grid_resize(BoardGrid *grid, s32 w, s32 h);
 }
-/* Script opcode: builds the board's second grid size (func_00360E80, board_grid_resize) as large as
+/* Script opcode: builds the board's second grid (func_00360E80, board_grid_resize) as large as
  * the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy
  * reuses the compared id where the game reads it again; see docs/hard-functions.md */
 extern "C" s32 script_op_4243C0_55(void) {
@@ -1012,15 +1041,15 @@ extern "C" s32 script_op_4243C0_55(void) {
     s32 w = from->w;
     s32 h = from->h;
     void *mem = operator_new(0x58);
-    BoardGrid *size = (BoardGrid *)mem;
+    BoardGrid *made = (BoardGrid *)mem;
     BoardGrid *to;
     s32 z;
     s32 x;
 
     if (mem != NULL) {
-        size = func_00360E80(mem, 0);
+        made = func_00360E80(mem, 0);
     }
-    g_board->grids[1] = size;
+    g_board->grids[1] = made;
     to = g_board->grids[1];
     board_grid_resize(to, w, h);
     for (z = 0; z < h; z++) {
@@ -1126,6 +1155,9 @@ extern "C" s32 script_op_4243C0_57(void) {
 }
 
 #ifdef NON_MATCHING
+/* Script opcode: func_0039AEE0(actor, -1) for each live actor of one side (16-31 when the operand
+ * is 1, else 0-15) on a cell of id 0x820, 0x826 or 0x82D, then sound 0xA601 when any ran; see the
+ * handbook for the kind-3 result quirk. */
 extern "C" s32 script_op_4243C0_58(void) {
     u8 first = 0;
     u8 last = 16;
@@ -1175,6 +1207,9 @@ extern "C" s32 script_op_4243C0_59(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_60);
 
+/* Script opcode: walks the board's 125 entries and calls func_00339E10 (the colour setter of
+ * board_set_color) on those over 0x303 cells whose other grid's cell is not 0x325; 10 operand
+ * bytes. The exact cell test is not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_61);
 
 /* NonMatching: count and the source cells swap registers, and the game's loop-end nop
@@ -1184,11 +1219,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_61);
  * operand's low nibble into the board's cells, as 0x303 when the high nibble is set. */
 extern "C" s32 script_op_4243C0_62(void) {
     UnkCellIds table = D_00424580;
-    BoardGrid *size = g_board->grids[1];
+    BoardGrid *grid = g_board->grids[1];
     BoardCell *dst = g_board->cells;
-    s32 count = size->w * size->h;
+    s32 count = grid->w * grid->h;
     u32 op = g_script_data.code[g_script_data.pos];
-    BoardCell *src = size->cells;
+    BoardCell *src = grid->cells;
     s32 i;
 
     if (op & 0xF0) {
@@ -1223,16 +1258,16 @@ extern "C" s32 script_op_4243C0_63(void) {
     u8 flag;
     s32 count;
     s32 id;
-    BoardGrid *size;
+    BoardGrid *grid;
     u8 *op;
 
     op = g_script_data.code + g_script_data.pos;
     flag = op[0];
     id = (u16)((op[2] << 8) | op[1]);
-    size = g_board->grids[0];
+    grid = g_board->grids[0];
     dst = g_board->cells;
-    count = size->w * size->h;
-    src = size->cells;
+    count = grid->w * grid->h;
+    src = grid->cells;
 
     if (id == 0x32B || id == 0x32C) {
         for (i = 0; i < count; i++, src++, dst++) {
@@ -1273,6 +1308,9 @@ void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
 igRef<igObject> func_00367E90(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 igRef<igObject> func_003687C0(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 }
+/* Script opcode: the actor in the list slot at the cursor takes owner slot / 16 and the level and
+ * card of g_battle_state.cards[slot]; then the board view is switched on (flag 0x100000) and
+ * the two board objects refC0 and refB8 are built and added to g_scene (kind 9). */
 extern "C" s32 script_op_4243C0_64(void) {
     s32 slot = D_004933B0[g_actor_set.menu.index];
     UnkActor *actor = &g_board_actors[slot];
