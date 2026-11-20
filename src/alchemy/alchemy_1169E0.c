@@ -22987,6 +22987,8 @@ extern "C" void func_0015E580(igMetaObject* meta) {
    the copy. Fails without a vtable, for an abstract class or when the allocation fails. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E660);
 
+/* Registers a class through its arkRegister: runs it, calls each function in the list it returns
+   (the list func_0015E830 returned), then drops the list's reference. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E780);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E830);
