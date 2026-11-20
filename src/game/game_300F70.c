@@ -6,6 +6,8 @@
 #include <string.h>
 #include "game/layer2d.h"
 #include "game/message.h"
+#include "game/battle.h"
+#include "game/stage.h"
 extern "C" void anim_stop_in_range(void *value, void *anim);
 extern "C" void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 typedef struct UnkVec3f300 {
@@ -33,71 +35,6 @@ typedef struct Layer2DText {
     /* 0x4 */ char pad4[8];
     /* 0xC */ u8 *text; /* set by layer2d_text_attach (a script string, line2d_intersect unit) */
 } Layer2DText;
-
-/* A list node of unit keys (battle_obj_set_layer, battle_obj_free_units). */
-typedef struct UnkKeyNode {
-    /* 0x0 */ s32 key; /* a slot of g_layer2d */
-    /* 0x4 */ char pad4[4];
-    /* 0x8 */ struct UnkKeyNode *next;
-} UnkKeyNode;
-
-/* An object's 0xC8-byte list of unit keys (destroyed by __dt__7IntListFv). */
-typedef struct UnkKeyList {
-    /* 0x00 */ UnkKeyNode *head;
-    /* 0x04 */ char pad04[0xC4];
-} UnkKeyList;
-
-/* This unit's view of game/battle.h's BattleObj (an object the manager keeps): its position and
- * flags (0x10000/0x20000: x/y centred). */
-typedef struct BattleObj {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 y;
-    /* 0x08 */ char pad08[0x30];
-    /* 0x38 */ s32 flags;
-    /* 0x3C */ char pad3C[3];
-    /* 0x3F */ u8 layer; /* the units' layer base (battle_obj_set_layer) */
-    /* 0x40 */ char pad40[0x154];
-    /* 0x194 */ MsgBuf list; /* destroyed by battle_obj_delete */
-    /* 0x13A4 */ char pad13A4[4];
-    /* 0x13A8 */ UnkKeyList keys; /* destroyed by __dt__7IntListFv */
-    /* 0x1470 */ char anim[4]; /* the tracked value's animation (anim_stop_in_range) */
-} BattleObj;
-
-/* A side's 0x78-byte record (game/battle.h's UnkBattleSide). */
-typedef struct UnkSide300 {
-    /* 0x00 */ char pad00[0x78];
-    ~UnkSide300() {}
-} UnkSide300;
-
-/* The 0x3A88-byte manager at g_battle_mgr, built by battle_mgr_init: this unit's view of
- * game/battle.h's BattleMgr. Kept because this unit deletes and recreates all 64 side records as
- * one array, while battle.h names records 3, 4, 7 and 13 (cursor, side160, cursor2, side184) for
- * their users; an anonymous struct in a union does not compile under 2.3 (fold3, fold5). */
-typedef struct BattleMgr {
-    /* 0x0000 */ BattleObj *objs[84]; /* the n-th has the message table's window n */
-    /* 0x0150 */ UnkSide300 *sides[64];
-    /* 0x0250 */ MsgBuf lists[3]; /* built by msg_buf_init, destroyed by msg_buf_delete */
-    /* 0x3880 */ u8 flags; /* bit 0: battle_mgr_update does nothing */
-    /* 0x3881 */ char pad3881[3];
-    /* 0x3884 */ MsgTable *msgs; /* the message table (game/message.h) */
-    /* 0x3888 */ MsgBuf *texts[64]; /* battle_obj_clear_texts */
-    /* 0x3988 */ MsgBuf *texts2[64];
-} BattleMgr;
-
-/* Another view of game/battle.h's BattleObj, for the redraw, message and fade fields. */
-typedef struct UnkObj306310 {
-    /* 0x000 */ char pad000[0x30];
-    /* 0x030 */ u32 changed; /* redraw bits, set by battle_obj_on_anim_end */
-    /* 0x034 */ char pad034[4];
-    /* 0x038 */ s32 flags;
-    /* 0x03C */ u16 msgNum; /* message number in group 0xF (battle_obj_set_msg) */
-    /* 0x03E */ char pad03E[0x3A];
-    /* 0x078 */ char scale[0x20]; /* animated scale, set by xform_scale_to */
-    /* 0x098 */ char anim098[0x25];
-    /* 0x0BD */ u8 alpha; /* faded by battle_obj_fade_to */
-    /* 0x0BE */ char animBE[0xE6];
-    /* 0x1A4 */ u8 data[1];
-} UnkObj306310;
 
 /* A sound volume (game_2FC0B0's SndSong): its status at 0x0E. */
 typedef struct UnkVolume300 {
@@ -160,7 +97,7 @@ void battle_obj_set_layer(BattleObj *owner, s32 layer);
 void battle_obj_free_units(BattleObj *obj);
 void __dt__7IntListFv(void *p, s32 flags);
 void battle_obj_show(BattleObj *obj, u8 a);
-void battle_obj_set_text(UnkObj306310 *obj, const void *src, u32 size);
+void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void battle_obj_update(BattleObj *obj);
 void battle_mgr_update_turn(void);
 void func_0039FF70(void *arg);
@@ -712,7 +649,7 @@ extern "C" BattleObj *battle_obj_create(BattleMgr *mgr, s32 n, s32 x, s32 y, s32
     if (n <= 48) {
         msg_window_create(mgr->msgs, n, x, y);
         delete mgr->sides[n];
-        mgr->sides[n] = new UnkSide300;
+        mgr->sides[n] = new UnkBattleSide;
     }
     return mgr->objs[n];
 }
@@ -790,11 +727,11 @@ BattleObj *battle_obj_delete(BattleObj *obj, s16 flags) {
         while (g_battle_mgr->objs[i] != obj) {
             i++;
         }
-        anim_stop_in_range(obj, obj->anim);
+        anim_stop_in_range(obj, obj + 1);
         msg_window_remove(g_battle_mgr->msgs, i);
         battle_obj_free_units(obj);
         __dt__7IntListFv(&obj->keys, -1);
-        msg_buf_delete(&obj->list, -1);
+        msg_buf_delete(&obj->text, -1);
         if (flags > 0) {
             func_0014F780(obj);
         }
@@ -886,25 +823,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_clear_texts);
 #endif
 
 /* Copies size bytes of message text into the object's buffer at 0x1A4 and sets flag 4. */
-void battle_obj_set_text(UnkObj306310 *obj, const void *src, u32 size) {
-    memcpy(obj->data, src, size);
+void battle_obj_set_text(BattleObj *obj, const void *src, u32 size) {
+    memcpy(obj->text.data, src, size);
     obj->flags |= 4;
 }
 
 /* Loads the object's message (group 0xF, number msgNum) into its data and sets flag 4. */
-extern "C" void battle_obj_load_msg(UnkObj306310 *obj) {
+extern "C" void battle_obj_load_msg(BattleObj *obj) {
     s32 size;
-    u8 *msg = msg_get(g_battle_mgr->msgs, 0xF, obj->msgNum, &size);
+    u8 *msg = msg_get(g_battle_mgr->msgs, 0xF, obj->msg, &size);
     battle_obj_set_text(obj, msg, size);
     obj->flags |= 4;
 }
 
 /* Sets the object's message number, loads it and sets flag 2. */
-extern "C" void battle_obj_set_msg(UnkObj306310 *obj, u16 n) {
+extern "C" void battle_obj_set_msg(BattleObj *obj, u16 n) {
     s32 size;
     u8 *msg;
-    obj->msgNum = n;
-    msg = msg_get(g_battle_mgr->msgs, 0xF, obj->msgNum, &size);
+    obj->msg = n;
+    msg = msg_get(g_battle_mgr->msgs, 0xF, obj->msg, &size);
     battle_obj_set_text(obj, msg, size);
     obj->flags |= 2;
 }
@@ -914,39 +851,9 @@ extern "C" void battle_obj_set_msg(UnkObj306310 *obj, u16 n) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_free_units);
 
 #ifdef NON_MATCHING
-/* A message object as battle_obj_update sees it (view of BattleObj): its message number, data, the
- * actor it follows and the screen offset from that actor. */
-typedef struct UnkObj306490 {
-    /* 0x0000 */ char pad0000[0x38];
-    /* 0x0038 */ s32 flags;
-    /* 0x003C */ u16 msg; /* message number in group 0xF */
-    /* 0x003E */ char pad003E[0x166];
-    /* 0x01A4 */ u8 data[0x120C];
-    /* 0x13B0 */ u8 actor; /* index into g_board_actors */
-    /* 0x13B1 */ char pad13B1[3];
-    /* 0x13B4 */ f32 dx;
-    /* 0x13B8 */ f32 dy;
-} UnkObj306490;
-
-/* An actor record of g_board_actors (0x240 bytes): its position first. */
-typedef struct UnkActor300 {
-    /* 0x000 */ UnkVec4f300 pos;
-    /* 0x010 */ char pad010[0x230];
-} UnkActor300;
-
-/* The camera at g_camera: its view matrix at 0x108 (a view of stage.h's CamNode; stage.h is not
- * included because its actor.h declares g_board_actors as UnkActor[32], which this unit's guarded
- * code reads as UnkActor300: fold the two together). */
-typedef struct UnkCam300 {
-    /* 0x000 */ char pad000[0x108];
-    /* 0x108 */ char view[0x40];
-} UnkCam300;
-
 extern "C" {
-extern UnkActor300 g_board_actors[];
-extern UnkCam300 *g_camera;
-void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, void *matrix);
-void *camera_node_get_projection(UnkCam300 *cam);
+void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, igMatrix44f *m);
+igMatrix44f *camera_node_get_projection(CamNode *cam);
 void func_003066B0(BattleObj *obj);
 void func_00306850(BattleObj *obj);
 }
@@ -955,18 +862,16 @@ void func_00306850(BattleObj *obj);
  * moves it to the screen position of its actor (projected with the camera, plus its offset),
  * then flag 1 or 2 runs func_003066B0 and, with flag 4 or 2 after it, func_00306850. */
 extern "C" void battle_obj_update(BattleObj *obj) {
-    UnkObj306490 *o = (UnkObj306490 *)obj;
-
-    if (o->flags & 8) {
+    if (obj->flags & 8) {
         s32 size;
-        u8 *msg = msg_get(g_battle_mgr->msgs, 0xF, o->msg, &size);
+        u8 *msg = msg_get(g_battle_mgr->msgs, 0xF, obj->msg, &size);
 
-        memcpy(o->data, msg, size);
-        o->flags |= 4;
-        o->flags |= 2;
+        memcpy(obj->text.data, msg, size);
+        obj->flags |= 4;
+        obj->flags |= 2;
     }
-    if (o->flags & 0x10) {
-        UnkVec4f300 *src = &g_board_actors[o->actor].pos;
+    if (obj->flags & 0x10) {
+        UnkActorVec4 *src = &g_board_actors[obj->actor].cur.pos;
         UnkVec4f300 pos;
         UnkVec4f300 target;
 
@@ -975,19 +880,19 @@ extern "C" void battle_obj_update(BattleObj *obj) {
         pos.z = src->z;
         pos.w = src->w;
         pos.w = 1.0f;
-        func_001DD3F0(&pos, &pos, g_camera->view);
+        func_001DD3F0(&pos, &pos, &g_camera->view);
         func_001DD3F0(&pos, &pos, camera_node_get_projection(g_camera));
-        pos.x = 640.0f * (1.0f + 1.2f * pos.x / pos.z) / 2.0f + o->dx;
-        pos.y = 448.0f * (1.0f + 1.1f * pos.y / pos.z) / 2.0f + o->dy;
+        pos.x = 640.0f * (1.0f + 1.2f * pos.x / pos.z) / 2.0f + obj->dx;
+        pos.y = 448.0f * (1.0f + 1.1f * pos.y / pos.z) / 2.0f + obj->dy;
         target.x = pos.x;
         target.y = pos.y;
         target.z = 318.0f;
         target.w = 1.0f;
         xform_move_to(obj, &target, 0, 0);
     }
-    if (o->flags & 1 || o->flags & 2) {
+    if (obj->flags & 1 || obj->flags & 2) {
         func_003066B0(obj);
-        if (o->flags & 4 || o->flags & 2) {
+        if (obj->flags & 4 || obj->flags & 2) {
             func_00306850(obj);
         }
     }
@@ -1055,7 +960,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_set_layer);
 #endif
 
 /* Animates the object's scale to (x, y, 1) over time; battle_obj_on_anim_end runs when it ends. */
-extern "C" void battle_obj_scale_to(UnkObj306310 *obj, s32 time, s32 mode, f32 x, f32 y) {
+extern "C" void battle_obj_scale_to(BattleObj *obj, s32 time, s32 mode, f32 x, f32 y) {
     UnkVec4f300 scale;
 
     scale.x = x;
@@ -1067,7 +972,7 @@ extern "C" void battle_obj_scale_to(UnkObj306310 *obj, s32 time, s32 mode, f32 x
 }
 
 /* Changes the object's flags: mode < 0 assigns bits, mode > 0 sets them, 0 clears them. */
-extern "C" void battle_obj_set_flags(UnkObj306310 *obj, s32 bits, s32 mode) {
+extern "C" void battle_obj_set_flags(BattleObj *obj, s32 bits, s32 mode) {
     if (mode < 0) {
         obj->flags = bits;
     } else if (mode) {
@@ -1078,7 +983,7 @@ extern "C" void battle_obj_set_flags(UnkObj306310 *obj, s32 bits, s32 mode) {
 }
 
 /* Fades obj's alpha (0xBD) to value over time (immediately when time is 0). */
-extern "C" void battle_obj_fade_to(UnkObj306310 *obj, u8 value, s32 time, u32 flags) {
+extern "C" void battle_obj_fade_to(BattleObj *obj, u8 value, s32 time, u32 flags) {
     s32 steps = (u16)((u8)flags + 1);
     s32 mode = (u16)(flags >> 8);
 
@@ -1146,7 +1051,7 @@ extern "C" f32 battle_obj_bottom(BattleObj *obj) {
 
 /* Animation-end callback (anim_node_set_callback/anim_set_callback): marks the object changed. */
 extern "C" void battle_obj_on_anim_end(void *value, void *arg) {
-    UnkObj306310 *obj = (UnkObj306310 *)arg;
+    BattleObj *obj = (BattleObj *)arg;
     obj->flags |= 4;
     obj->changed |= 3;
 }

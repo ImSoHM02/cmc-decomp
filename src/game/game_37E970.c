@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/modelfit.h"
 #include <string.h>
 #include "game/shop.h"
 #include "game/actor.h"
@@ -15,16 +16,6 @@
  * (docs/game-engine.md 9.1). Compiled as C++ (configure.py), so
  * functions that keep their func_XXXXXXXX names are declared extern "C" here. */
 
-/* A 0x10-byte record of g_card_model_fit, one per card: a position (x, y, z in tenths) that
- * script_op_actor_move_card_pos moves the card's actor to. */
-typedef struct CardPosition {
-    /* 0x0 */ char pad0[2];
-    /* 0x2 */ s16 x;
-    /* 0x4 */ s16 y;
-    /* 0x6 */ s16 z;
-    /* 0x8 */ char pad8[8];
-} CardPosition;
-
 /* Two copies of g_battle_state per side (script_op_state_copies_alloc allocates them): cur is saved and
  * restored piecewise by script_op_state_save/_39, saved takes the whole state. */
 typedef struct BattleStateCopies {
@@ -38,7 +29,6 @@ typedef struct BattleStateCopies {
 
 extern "C" {
 
-extern CardPosition g_card_model_fit[];
 extern u16 D_00417590[][6];
 extern u16 D_004175E0[][6];
 extern u8 D_00417560[][6];
@@ -1238,11 +1228,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_scale_matrix_set);
 #ifdef NON_MATCHING
 s32 script_op_actor_move_card_pos(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
-    CardPosition *scale = &g_card_model_fit[actor->info->id];
+    CardModelFit *fit = &g_card_model_fit[actor->info->id];
     f32 pos[4];
-    pos[0] = scale->x / 10.0f;
-    pos[1] = scale->y / 10.0f;
-    pos[2] = scale->z / 10.0f;
+    pos[0] = fit->x / 10.0f;
+    pos[1] = fit->y / 10.0f;
+    pos[2] = fit->z / 10.0f;
     pos[3] = 1.0f;
     xform_move_to(actor, pos, 0, 0);
     g_script_data.pos += 1;

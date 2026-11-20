@@ -1079,11 +1079,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_grid1_build);
 #endif
 
 #ifdef NON_MATCHING
-/* The object at a stage entry's 0xB0: a matrix at 0x20. */
-struct UnkEntryXform {
-    /* 0x00 */ char pad00[0x20];
-    /* 0x20 */ igMatrix44f m;
-};
 extern "C" s32 pose_follow(UnkPose *pose, StageEntry *src);
 
 /* Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops

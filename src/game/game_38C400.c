@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/modelfit.h"
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/board.h"
@@ -14,12 +15,6 @@
 typedef struct PlayerCharData {
     /* 0x0 */ char pad0[0xE];
 } PlayerCharData;
-
-/* A 16-byte record of g_card_model_fit, one per card (277; card_model_fit_get returns one): the card
- * model's position at 0x02, scale at 0x08 and offset at 0x0A (game_37E970, game_2D9980). */
-typedef struct CardModelFit {
-    /* 0x0 */ char pad0[0x10];
-} CardModelFit;
 
 /* The object node_cluts_mark_dirty finds under a node: an RGBA word at 0x3C (actor_node_pulse_color). */
 typedef struct UnkNodeColor {
@@ -58,7 +53,6 @@ typedef struct UnkBattleCardBits {
 
 extern "C" {
 extern PlayerCharData g_player_char_data[31];
-extern CardModelFit g_card_model_fit[277];
 extern u32 D_00493374; /* a frame counter (actor_node_pulse_color) */
 
 /* 19 rules for a card on a board cell: the card id, the result id and the level it needs,

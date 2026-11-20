@@ -14,6 +14,7 @@
 #include "alchemy/igAABox.h"
 #include "game/card.h"
 #include "game/board.h"
+#include "game/hitarea.h"
 
 /* The ray probe state at g_ray_probe. */
 typedef struct RayProbe {
@@ -54,28 +55,6 @@ typedef struct UnkPanelFlags {
     u8 bit1 : 1;
 } UnkPanelFlags;
 
-/* A board area of g_hit_areas (view): a rectangle of cells, a value and its maximum, and a script
- * script_op_panel_call runs. */
-typedef struct UnkPanelItem {
-    /* 0x00 */ char pad00;
-    /* 0x01 */ u8 entrySlot; /* index into g_board's entrySlots: the area's stage entry */
-    /* 0x02 */ char pad02[2];
-    /* 0x04 */ u16 value;
-    /* 0x06 */ u16 maxValue; /* script_op_hit_area_jump_value compares value * 100 / maxValue */
-    /* 0x08 */ char pad08[4];
-    /* 0x0C */ u8 *script;
-    /* 0x10 */ u8 left;   /* cells, inclusive (byte_rect_contains in game_39B9F0) */
-    /* 0x11 */ u8 top;
-    /* 0x12 */ u8 right;
-    /* 0x13 */ u8 bottom;
-} UnkPanelItem;
-
-/* The 0x108-byte list of board areas at g_hit_areas, created by script_op_hit_areas_init. */
-typedef struct UnkPanelList {
-    /* 0x000 */ UnkPanelItem *items[65];
-    /* 0x104 */ s32 current; /* the area the cursor is on (board_cursor_hit_test) or the script picked */
-} UnkPanelList;
-
 extern "C" {
 
 extern s32 (*jtbl_00424590[])(void);
@@ -85,7 +64,6 @@ extern s32 (*jtbl_00424640[])(void);
 extern u16 g_selected_actor;
 extern u8 g_board_marker_flags;
 extern UnkPanelFlags g_hit_sides;
-extern UnkPanelList *g_hit_areas;
 
 
 /* The six angles script_op_target_turn walks through, in degrees. */
@@ -109,15 +87,15 @@ void cam_set_distance(CamNode *cam, s32 time, s32 mode, f32 value);
 u8 *msg_get(MsgTable *table, s32 group, s32 kind, s32 arg);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 void camera_set_state(u8 mode, s32 arg);
-void hit_area_delete(UnkPanelItem *item, s32 arg);
-void hit_area_load_actor(UnkPanelItem *item);
-void hit_area_store_actor(UnkPanelItem *item);
-UnkPanelList *hit_area_list_clear(UnkPanelList *list);
-void hit_area_list_delete(UnkPanelList *list, s32 arg);
-void hit_area_list_add(UnkPanelList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u8 g, s32 h, s32 i);
-void hit_area_list_assign(UnkPanelList *list, u8 a, u8 b, u8 *script);
-s32 hit_area_list_find_next(UnkPanelList *list, u8 a, s32 *out);
-s32 hit_area_list_find_key(UnkPanelList *list, u8 a, s32 *out);
+void hit_area_delete(HitArea *item, s32 arg);
+void hit_area_load_actor(HitArea *item);
+void hit_area_store_actor(HitArea *item);
+HitAreaList *hit_area_list_clear(HitAreaList *list);
+void hit_area_list_delete(HitAreaList *list, s32 arg);
+void hit_area_list_add(HitAreaList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u8 g, s32 h, s32 i);
+void hit_area_list_assign(HitAreaList *list, u8 a, u8 b, u8 *script);
+s32 hit_area_list_find_next(HitAreaList *list, u8 a, s32 *out);
+s32 hit_area_list_find_key(HitAreaList *list, u8 a, s32 *out);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_attack_test_setup(void);
 s32 script_op_nop_4243C0_69(void); s32 script_op_nop_4243C0_70(void); s32 script_op_nop_4243C0_71(void); s32 script_op_4243C0_72(void);
@@ -673,7 +651,7 @@ s32 script_op_hit_area(void) {
  * clear calls hit_area_list_delete(list, 1) on it instead. */
 s32 script_op_hit_areas_init(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
-        UnkPanelList *list = (UnkPanelList *)__nw__FUi(0x108);
+        HitAreaList *list = (HitAreaList *)__nw__FUi(0x108);
         if (list != NULL) {
             list = hit_area_list_clear(list);
         }
@@ -704,7 +682,7 @@ static inline StageEntry *UnkPanelList_entry(s32 index) {
 s32 script_op_424610_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (g_hit_areas != NULL) {
-        UnkPanelItem *item = g_hit_areas->items[g_hit_areas->current];
+        HitArea *item = g_hit_areas->items[g_hit_areas->current];
         if (item != NULL) {
             if (*op != 0) {
                 hit_area_load_actor(item);
@@ -723,7 +701,7 @@ s32 script_op_424610_2(void) {
 s32 script_op_hit_area_jump_value(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkPanelItem *item = g_hit_areas->items[g_hit_areas->current];
+    HitArea *item = g_hit_areas->items[g_hit_areas->current];
     u16 value = (op[2] << 8) | op[1];
     if (item != NULL) {
         switch (op[0]) {
@@ -760,7 +738,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_hit_area_jump_value);
 /* Script opcode: marks the current area grown by op[0] cells, clamped to the board, in
  * g_actor_set.mask (actor_mask_rect). */
 s32 script_op_hit_area_mask_actors(void) {
-    UnkPanelItem *item = g_hit_areas->items[g_hit_areas->current];
+    HitArea *item = g_hit_areas->items[g_hit_areas->current];
     s32 grow = g_script_data.code[g_script_data.pos];
     BoardGrid *size;
     s32 x0 = item->left - grow;
@@ -803,7 +781,7 @@ s32 script_op_424610_5(void) {
 /* Script opcode: runs the current area's script as a subroutine (pushes the position on
  * g_script_data.stack). */
 s32 script_op_panel_call(void) {
-    UnkPanelItem *item = g_hit_areas->items[g_hit_areas->current];
+    HitArea *item = g_hit_areas->items[g_hit_areas->current];
     if (item != NULL) {
         if (item->script != NULL) {
             g_script_data.stack[g_script_data.depth++] = g_script_data.code + g_script_data.pos;
@@ -818,7 +796,7 @@ s32 script_op_panel_call(void) {
 /* Script opcode: deletes the current area (hit_area_delete) and clears its slot; with op[0] set it
  * first calls func_00338EA0(entry, 0) on the area's stage entry. */
 s32 script_op_hit_area_delete(void) {
-    UnkPanelItem **slot;
+    HitArea **slot;
     if (g_script_data.code[g_script_data.pos] != 0) {
         func_00338EA0(UnkPanelList_entry(g_hit_areas->items[g_hit_areas->current]->entrySlot), 0);
         slot = &g_hit_areas->items[g_hit_areas->current];
@@ -868,7 +846,7 @@ s32 script_op_hit_area_select(void) {
 /* Script opcode: calls func_00338EA0 on the current area's stage entry with 1 when op[0] is set,
  * else 0. */
 s32 script_op_424610_9(void) {
-    UnkPanelItem *item = g_hit_areas->items[g_hit_areas->current];
+    HitArea *item = g_hit_areas->items[g_hit_areas->current];
     if (g_script_data.code[g_script_data.pos] != 0) {
         func_00338EA0(UnkPanelList_entry(item->entrySlot), 1);
     } else {
@@ -892,7 +870,7 @@ extern "C" s32 script_op_hit_area_move_stage_id(void) {
     s32 i;
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
-    UnkPanelItem *item = g_hit_areas->items[g_hit_areas->current];
+    HitArea *item = g_hit_areas->items[g_hit_areas->current];
     f32 x = (item->left + item->right) * 10 / 2;
     f32 z = (item->top + item->bottom) * 10 / 2;
     u16 id = special_id_get(raw);

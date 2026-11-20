@@ -9,6 +9,7 @@
 #include "string.h"
 #include "game/layer2d.h"
 #include "game/board.h"
+#include "game/battle.h"
 extern "C" {
 void anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
 }
@@ -727,12 +728,7 @@ extern "C" void *anim2d_find_inst_order(Anim2DLists *anim, s32 id) {
     return anim2d_inst_find_order(anim->insts, anim->instCount, id);
 }
 
-/* The object manager at g_battle_mgr (view): its objects at 0x000. */
-typedef struct UnkObjMgr373 {
-    /* 0x000 */ void *objs[84];
-} UnkObjMgr373;
-extern "C" UnkObjMgr373 *g_battle_mgr;
-extern "C" void battle_obj_remove(UnkObjMgr373 *mgr, s32 n);
+extern "C" void battle_obj_remove(BattleMgr *mgr, s32 n);
 extern "C" void func_0014F610(void *p);
 /* Releases the animation's g_battle_mgr object (0xCC, battle_obj_remove) and frees 0xD0: -1 if no
  * data is loaded or slot mode (0x20000000) is off, else 1. */

@@ -11,6 +11,7 @@
 #include "game/board.h"
 #include "game/script.h"
 #include "game/stage.h"
+#include "game/hitarea.h"
 extern "C" {
 s32 board_tile_solid(void *self, s32 id);
 }
@@ -91,33 +92,6 @@ void flag_clear(u16 flag);
 void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 w, s32 h);
 }
-
-/* A hit area, an item of the list g_hit_areas (view; game_3AC190 has more): a board rectangle
- * with hit points (hp of maxHp; script_op_hit_area_jump_value compares hp * 100 / maxHp). */
-typedef struct HitArea {
-    /* 0x00 */ u8 id;
-    /* 0x01 */ u8 unk01;
-    /* 0x02 */ u8 unk02;
-    /* 0x03 */ char pad03;
-    /* 0x04 */ s16 hp;
-    /* 0x06 */ s16 maxHp;
-    /* 0x08 */ char pad08[4];
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ u8 left; /* the cell rectangle, inclusive */
-    /* 0x11 */ u8 top;
-    /* 0x12 */ u8 right;
-    /* 0x13 */ u8 bottom;
-    /* 0x14 */ u16 cellId; /* given to the rectangle's cells when the area is deleted */
-    /* 0x16 */ u8 cellHeight; /* their height then, unless negative */
-    /* 0x17 */ char pad17;
-} HitArea;
-
-/* The hit area list g_hit_areas (view): 64 slots, the count and the current area. */
-typedef struct HitAreaList {
-    /* 0x000 */ HitArea *items[64];
-    /* 0x100 */ s32 count;
-    /* 0x104 */ s32 current;
-} HitAreaList;
 
 /* A sub-script slot: battle_side_start_script starts one (battle_pick_side_script finds the script). */
 typedef struct UnkSubScript {
@@ -224,7 +198,7 @@ HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 a
                               u8 arg7, u16 arg8, u8 arg9);
 void *__nw__FUi(u32 size);
 void hit_area_delete(HitArea *item, s32 flags); HitAreaList *hit_area_list_delete(HitAreaList *list, s16 flags);
-void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, s32 arg3); s32 rand_n(s32 range); extern u8 D_00493378;
+void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, u8 *script); s32 rand_n(s32 range); extern u8 D_00493378;
 s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out); s32 hit_area_list_find_key(HitAreaList *list, u8 id, s32 *out); s32 hit_area_list_find_flagged(HitAreaList *list); void *func_003A5010(void *obj, s32 flags);
 s32 script_op_4243C0_0(void); s32 script_op_4243C0_1(void); s32 script_op_marker_clip_show(void);
 
@@ -957,7 +931,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3C30);
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4260);
 
 #ifdef NON_MATCHING
-/* Builds a hit area: clears it, stores the arguments (hp and maxHp both arg3) and sets flag 0x100
+/* Builds a hit area: clears it, stores the arguments (value and maxValue both arg3) and sets flag 0x100
  * on every board cell of its rectangle. Returns the area. */
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9) {
@@ -966,9 +940,9 @@ HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 a
 
     memset(item, 0, 0x18);
     item->id = arg1;
-    item->unk01 = arg2;
-    item->hp = arg3;
-    item->maxHp = arg3;
+    item->entrySlot = arg2;
+    item->value = arg3;
+    item->maxValue = arg3;
     item->left = arg4;
     item->top = arg5;
     item->right = arg6;
@@ -1077,9 +1051,9 @@ extern "C" void hit_area_list_add(HitAreaList *list, u8 arg1, u8 arg2, s16 arg3,
     }
 }
 
-/* Gives a free hit area with this id (unk0C 0) the values arg2 and arg3: the only one,
+/* Gives a free hit area with this id (no script yet) the value arg2 and the script: the only one,
  * or a random one when there are several (the generator first stepped D_00493378 times). */
-void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, s32 arg3) {
+void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, u8 *script) {
     HitArea *item;
     HitArea *p;
     s32 sel;
@@ -1091,14 +1065,14 @@ void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, s32 arg3) {
     count = 0;
     for (i = 0; i < 64; i++) {
         p = list->items[i];
-        if (p != NULL && (u8)id == p->id && p->unk0C == 0) {
+        if (p != NULL && (u8)id == p->id && p->script == NULL) {
             item = p;
             count++;
         }
     }
     if (count == 1) {
         item->unk02 = arg2;
-        item->unk0C = arg3;
+        item->script = script;
     } else if (count > 1) {
         n = D_00493378;
         while (n-- != 0) {
@@ -1107,13 +1081,13 @@ void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, s32 arg3) {
         count = rand_n(count);
         for (i = 0; i < count; i++) {
             hit_area_list_find_next(list, id, &sel);
-            if (list->items[sel]->unk0C != 0) {
+            if (list->items[sel]->script != NULL) {
                 i--;
             }
         }
         item = list->items[sel];
         item->unk02 = arg2;
-        item->unk0C = arg3;
+        item->script = script;
     }
 }
 

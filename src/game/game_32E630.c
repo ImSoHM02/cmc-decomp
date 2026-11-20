@@ -218,7 +218,10 @@ typedef struct Stage {
 } Stage;
 
 /* A scene object kept in a list (prev 0x124, next 0x128): flags at 0xF0 (2 done, 8 queued,
- * 0x20 immediate), a render request at 0x134 (active byte, then the owner). */
+ * 0x20 immediate), a render request at 0x134 (active byte, then the owner). This unit's view
+ * of stage.h's StageEntry (refB0/refB4/refC0 are its unkB0/unkB4/unkC0). Kept because stage.h
+ * brings its Stage, whose renderer is igRef<StageRenderer> with vfunc60 returning igResult:
+ * with it the matched clip_load_data compiles a 0x50-byte frame for the game's 0x60 (fold8). */
 typedef struct UnkScene {
     /* 0x000 */ char pad000[0xA8];
     /* 0x0A8 */ UnkObjRef refA8;
