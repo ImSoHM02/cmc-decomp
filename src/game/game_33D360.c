@@ -18,13 +18,6 @@ extern "C" void func_0014F610(void *p);
 
 extern "C" void func_0014F780(void *p);
 
-/* A bitset with its own storage. */
-typedef struct Bitset {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ u8 *bits;
-    /* 0x08 */ u16 count;
-} Bitset;
-
 /* A rectangle of floats (game_337FF0's UnkRectF). */
 typedef struct UnkRectF33D {
     /* 0x0 */ f32 unk0;
@@ -70,7 +63,7 @@ void image2d_free(UnkLight *light);
 void image2d_rects_dealloc(void *p);
 void image2d_set_visible(UnkLight *light, s32 on);
 void image2d_set_level(UnkLight *light, s32 level);
-void bitset_init(Bitset *set, s32 arg1, u16 count);
+void bitset_init(UnkRec33D *set, void **items, u16 count);
 
 }
 
@@ -916,15 +909,16 @@ UnkRec33D::~UnkRec33D() {
     }
 }
 
-/* Sets a bitset up for `count` bits: (count + 7) / 8 bytes allocated and zeroed. */
-void bitset_init(Bitset *set, s32 arg1, u16 count) {
+/* Sets the bank base up for `count` items at `items`: a used bit per item, (count + 7) / 8 bytes
+ * allocated and zeroed. */
+void bitset_init(UnkRec33D *set, void **items, u16 count) {
     s32 size;
 
-    set->unk0 = arg1;
+    set->items = items;
     set->count = count;
     size = (count + 7) >> 3;
-    set->bits = (u8 *)operator_new(size);
-    memset(set->bits, 0, size);
+    set->usedBits = (u8 *)operator_new(size);
+    memset(set->usedBits, 0, size);
 }
 
 extern "C" void image2d_copy(UnkLight *light, UnkLight *from);
