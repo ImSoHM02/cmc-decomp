@@ -469,8 +469,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_check_end);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F580);
 
+/* Makes an object's attributes transparent (its caller is func_00330480): with an object at 0x14,
+ * adds a blend function, a blend state, a depth-write state (when asked) and a cull face to the
+ * attribute list at 0xC and calls shaderbuf_set_transparent. Which type owns 0xC and 0x14 is
+ * open. Asm only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032FEF0);
 
+/* Undoes func_0032FEF0: removes the igBlendStateAttr entries from the attribute list
+ * (attrlist_remove_type) and calls shaderbuf_restore_transparent. Asm only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330240);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330480);
@@ -1102,6 +1108,11 @@ EntryLight *light_delete(EntryLight *light, s32 flags) {
     return light;
 }
 
+/* The light set's constructor (0x60 bytes; operator_new callers actor_fade_color, actor_fade_to
+ * and func_00337180, destructor lightset_delete): constructs the eleven references and nodes
+ * (__construct_array), then fills them with igLightSet and igLightStateSet objects and
+ * group_take_children; returns the set. The roles of its second and third arguments are open.
+ * Asm only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334EB0);
 
 /* Inline reference constructors. */
