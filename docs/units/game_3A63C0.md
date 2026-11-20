@@ -37,7 +37,7 @@ Game headers it includes:
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCell`, `BoardGrid`, `BoardView`, `TileDef`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 
@@ -82,7 +82,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`func_0033A190`](game_337FF0.md
 
 ### `script_op_4243C0_8`
 
-`0x3A6720`, 336 bytes, guarded.
+`0x3A6720`, 336 bytes, guarded (86.2%).
 
 Script opcode: copies the grid's stored cells of the rectangle x op[0]..op[2], z op[1]..op[3] (clamped to the grid) into the board, each height raised by op[4].
 
@@ -90,7 +90,7 @@ Listed in `jtbl_004243C0`.
 
 ### `script_op_4243C0_9`
 
-`0x3A6870`, 480 bytes, guarded.
+`0x3A6870`, 480 bytes, guarded (98.6%).
 
 Script opcode: raises the board cells of the rectangle x op[0]..op[2], z op[1]..op[3] (clamped to the grid) that are lower than op[4] to that height and id op[5..6], setting flag 0x20 when func_00366360 holds for the cell and func_003663B0 does not.
 
@@ -98,7 +98,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`func_00366360`](game_3654B0.md
 
 ### `script_op_4243C0_10`
 
-`0x3A6A50`, 256 bytes, guarded.
+`0x3A6A50`, 256 bytes, guarded (90.9%).
 
 Sets bits 4-5 of each shown cell's byte 0xE from a script byte list (0xFF ends it); NonMatching: loop nops (difference 33), see docs/hard-functions.md
 
@@ -192,7 +192,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`board_set_flags`](game_35A5E0.
 
 ### `script_op_4243C0_24`
 
-`0x3A7500`, 560 bytes, guarded.
+`0x3A7500`, 560 bytes, guarded (87.5%).
 
 Script opcode: fills the list D_004933B0 for the current actor (func_00398D90) and jumps by op[0..1] when it is not empty and, for a card record of attribute 1, some listed actor has another owner; otherwise by op[2..3] after the operands.
 
@@ -236,7 +236,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`battle_attack_calc`](game_32B1
 
 ### `script_op_4243C0_30`
 
-`0x3A8B30`, 480 bytes, guarded.
+`0x3A8B30`, 480 bytes, guarded (99.2%).
 
 Script opcode: for the current actor, flag 0x456 is set or cleared at random (rand_n(2)), and so is 0x45C when its card record has attribute 1 and value 5; then func_00398200 fills the list D_004933B0 for it from an empty one.
 
@@ -266,7 +266,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 ### `script_op_4243C0_34`
 
-`0x3A9030`, 544 bytes, guarded.
+`0x3A9030`, 544 bytes, guarded (92.0%).
 
 Script opcode: sets the flags of the player's card (actor 0xFE) from byte 2 * id of message 2 of group 11: 0x49E from bit 7, 0x4A2 unless the low 3 bits are 1, 3 or 4, and the low bits into 0x49F; then the target and flags 0x4A3 and 0x4CA from the card record's kind.
 
@@ -280,7 +280,7 @@ Listed in `jtbl_004243C0`.
 
 ### `script_op_4243C0_36`
 
-`0x3A9260`, 160 bytes, guarded.
+`0x3A9260`, 160 bytes, guarded (94.6%).
 
 Script opcode: counts down bit 6 of actor op[0]'s card flags (clears it).
 
@@ -332,7 +332,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 ### `script_op_4243C0_43`
 
-`0x3A9A30`, 400 bytes, guarded; no comment yet.
+`0x3A9A30`, 400 bytes, guarded (93.9%); no comment yet.
 
 Listed in `jtbl_004243C0`.
 
@@ -378,7 +378,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 ### `script_op_4243C0_49`
 
-`0x3AA330`, 544 bytes, guarded.
+`0x3AA330`, 544 bytes, guarded (96.7%).
 
 Script opcode: makes the actor of operand op[0] the attacker; when its card record's value is 6, the target is the first actor of the other side (D_00500E30 for owner 1, else g_board_actors), bit 0 of D_004FE120 is set and D_004FE112 gets the record's D_00423AC2 entry, negated, or the target's info 0x08 less its 0x138 when the sum reaches it.
 
@@ -402,7 +402,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`__nw__FUi`](runtime.md#__nw__f
 
 ### `script_op_4243C0_52`
 
-`0x3AA6C0`, 320 bytes, guarded; no comment yet.
+`0x3AA6C0`, 320 bytes, guarded (89.3%); no comment yet.
 
 Listed in `jtbl_004243C0`. Calls in other units [`snd_queue_command`](game_2FC0B0.md#snd_queue_command), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`cell_snap`](game_373860.md#cell_snap), [`func_003A5060`](game_39B9F0.md#func_003a5060).
 
@@ -420,7 +420,7 @@ Listed in `jtbl_004243C0`. Calls in other units `ig_object_is_of_type` (Alchemy)
 
 ### `script_op_4243C0_55`
 
-`0x3AAC60`, 384 bytes, guarded.
+`0x3AAC60`, 384 bytes, guarded (94.5%).
 
 Script opcode: builds the board's second grid size (func_00360E80, board_grid_resize) as large as the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy reuses the compared id where the game reads it again; see docs/hard-functions.md
 
@@ -428,7 +428,7 @@ Listed in `jtbl_004243C0`. Calls in other units `operator_new` (Alchemy), [`func
 
 ### `script_op_4243C0_56`
 
-`0x3AADE0`, 352 bytes, guarded.
+`0x3AADE0`, 352 bytes, guarded (93.5%).
 
 Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops flag 0x400, moves the actor to the position of its entry's next entry and makes that chain follow the entry again (pose_follow).
 
@@ -444,7 +444,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`board_cell_index_at`](game_2BF
 
 ### `script_op_4243C0_58`
 
-`0x3AB020`, 480 bytes, guarded; no comment yet.
+`0x3AB020`, 480 bytes, guarded (93.7%); no comment yet.
 
 Listed in `jtbl_004243C0`. Calls in other units [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`func_0039AEE0`](game_38C400.md#func_0039aee0).
 
@@ -470,7 +470,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`func_00339E10`](game_337FF0.md
 
 ### `script_op_4243C0_62`
 
-`0x3ABA70`, 272 bytes, guarded.
+`0x3ABA70`, 272 bytes, guarded (89.5%).
 
 Script opcode: copies over every cell of grid 1 whose id is D_00424580's entry for the operand's low nibble into the board's cells, as 0x303 when the high nibble is set.
 
@@ -478,7 +478,7 @@ Listed in `jtbl_004243C0`.
 
 ### `script_op_4243C0_63`
 
-`0x3ABB80`, 304 bytes, guarded.
+`0x3ABB80`, 304 bytes, guarded (94.8%).
 
 Script opcode: swaps the 0x32B/0x32C cells of grid 0 on the board (0x32B when the first operand is set, else 0x32C); with another id in the 16-bit operand, those cells become it.
 
@@ -492,7 +492,7 @@ Listed in `jtbl_004243C0`. Calls in other units `ig_object_release` (Alchemy), [
 
 ### `script_op_4243C0_65`
 
-`0x3ABFA0`, 256 bytes, guarded.
+`0x3ABFA0`, 256 bytes, guarded (97.7%).
 
 Script opcode: resets the board view (board_set_flags mode 0x100000), then hands the board's two counted objects at 0xC0 and 0xB8 to scene_attrset_remove_node (kind 9) and drops them.
 
@@ -500,7 +500,7 @@ Listed in `jtbl_004243C0`. Calls in other units `ig_object_release` (Alchemy), [
 
 ### `script_op_4243C0_66`
 
-`0x3AC0A0`, 208 bytes, guarded.
+`0x3AC0A0`, 208 bytes, guarded (63.8%).
 
 Script opcode: sets or clears bit 6 of unk0E in every board cell of the rectangle (op[0], op[1])-(op[2], op[3]) by op[4] (hard-functions.md: 2.3 hoists the mask and the shifted bit out of the loop, the game does not).
 

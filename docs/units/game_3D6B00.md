@@ -69,7 +69,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 ### `actor_mask_cells`
 
-`0x3D6B00`, 656 bytes, guarded.
+`0x3D6B00`, 656 bytes, guarded (68.8%).
 
 Sets (`on`) or clears in `*mask` the bit of each actor standing on one of the cells listed in `cells` (x, y byte pairs ended by 0xFF 0xFF), using a scratch grid of the board's size; setting takes only the actors with flag bit 0.
 
@@ -93,7 +93,7 @@ Called from 2 functions in other units (game_38B320).
 
 ### `sort_alloc`
 
-`0x3D7090`, 96 bytes, guarded.
+`0x3D7090`, 96 bytes, guarded (82.6%).
 
 Allocates the entry table and its order table for `count` entries.
 
@@ -109,7 +109,7 @@ Called from 8 functions in other units (game_2D2310, game_37E970, game_385700, g
 
 ### `sort_run`
 
-`0x3D71A0`, 368 bytes, guarded.
+`0x3D71A0`, 368 bytes, guarded (87.0%).
 
 Sorts the order table by the entries' three keys, each descending when its flag is set (an exchange sort: every later slot is compared with slot i and swapped into it).
 
@@ -149,7 +149,7 @@ Called from 1 function in other units (game_3AC190).
 
 ### `func_003D7470`
 
-`0x3D7470`, 496 bytes, guarded.
+`0x3D7470`, 496 bytes, guarded (80.6%).
 
 Solves the quadratic a^2 t^2 + 2 a c t + c^2 - radius^2 = 0, i.e. (a t + c)^2 = radius^2, with a = dir . (from - to) and c = dir . to - pos . dir (xyz only), and returns the root of smaller magnitude, or 1e8 when a is 0. Its caller is func_003AFC80; what the vectors are is not worked out yet.
 
@@ -179,7 +179,7 @@ Called from 1 function in other units (game_3B8680). Calls [`snd_set_input_volum
 
 ### `snd_stream_get_space`
 
-`0x3D7810`, 192 bytes, guarded.
+`0x3D7810`, 192 bytes, guarded (94.5%).
 
 The free space to write next: up to two pieces (the ring wraps).
 
@@ -203,7 +203,7 @@ Called from 1 function in other units (game_3B8680).
 
 ### `snd_stream_update`
 
-`0x3D7980`, 448 bytes, guarded.
+`0x3D7980`, 448 bytes, guarded (98.2%).
 
 Sends what the ring holds to the IOP ring buffer, in 1 KB blocks: from the start while filling it (state 1), behind the play position while playing (state 2). Returns the bytes sent.
 
@@ -211,7 +211,7 @@ Called from 1 function in other units (game_3B8680). Calls [`snd_stream_free_blo
 
 ### `snd_stream_free_blocks`
 
-`0x3D7B40`, 224 bytes, guarded.
+`0x3D7B40`, 224 bytes, guarded (89.4%).
 
 The free space in the IOP ring buffer behind the play position `pos`, in whole 1 KB blocks and up to two pieces; none while the play position is less than 1 KB ahead.
 
@@ -235,19 +235,19 @@ Called by [`snd_stream_init`](#snd_stream_init), [`snd_stream_copy`](#snd_stream
 
 ### `snd_set_master_volume`
 
-`0x3D7DF0`, 112 bytes, guarded; no comment yet.
+`0x3D7DF0`, 112 bytes, guarded (90.7%); no comment yet.
 
 Called by [`snd_stream_init`](#snd_stream_init).
 
 ### `snd_set_input_volume`
 
-`0x3D7E60`, 80 bytes, guarded; no comment yet.
+`0x3D7E60`, 80 bytes, guarded (88.9%); no comment yet.
 
 Called by [`snd_stream_play`](#snd_stream_play), [`snd_stream_stop`](#snd_stream_stop).
 
 ### `stream_file_open`
 
-`0x3D7EB0`, 768 bytes, guarded.
+`0x3D7EB0`, 768 bytes, guarded (99.8%).
 
 Opens a sound stream: "cdrom0:" paths go through the disc stream (upper case, '\\' separators, ";1" added when missing), others through a file opened without waiting ("host0:" when the path names no device). Returns 1 when open.
 
@@ -263,7 +263,7 @@ Called from 1 function in other units (game_2B7750).
 
 ### `stream_file_read`
 
-`0x3D8200`, 176 bytes, guarded.
+`0x3D8200`, 176 bytes, guarded (94.7%).
 
 Reads `size` bytes from the stream source; a file read completes asynchronously and returns 0 until it is done.
 
@@ -279,7 +279,7 @@ Called from 1 function in other units (game_3B8680). Calls [`gfx_build_block_upl
 
 ### `gfx_build_block_upload`
 
-`0x3D82D0`, 608 bytes, guarded.
+`0x3D82D0`, 608 bytes, guarded (79.1%).
 
 Builds the DMA chain that uploads a width x height image to the GS at x, y (32-bit pixels, buffer width 640) in 16 x 16 blocks, column by column, each block `stride` bytes after the previous one in `src`; returns its size in bytes.
 

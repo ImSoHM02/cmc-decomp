@@ -27,8 +27,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `UnkVec4` |  | (no comment yet) |
-| `CamAnimSlot` | 0x8 | (no comment yet) |
-| `CamAnim` | 0x118 | An entry of the static array g_cam_anims (6 entries of 0x118 bytes; the static initialiser builds them through cam_anim_init). |
 | `UnkNodeVtbl` | 0x58 | The vtable of the Alchemy node cam_anim_get_view looks up (MWCC's 8-byte header, then the virtual functions). |
 | `UnkNode` | 0xC | An Alchemy node with a name at 0x08. |
 
@@ -36,6 +34,7 @@ Game headers it includes:
 
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/orient.h`](../../include/game/orient.h): no types.
+- [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
 
 ## Globals
 
@@ -46,7 +45,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `_Meta__8igCamera` | `0x473568` | (no comment yet) |
 | `g_pad_held` | `0x486650` | (no comment yet) |
 | `g_board_marker_flags` | `0x4FE96A` | (no comment yet) |
-| `g_cam_anims` | `0x5033B0` | (no comment yet) |
 
 Not named yet (2): `D_004FE940`, `D_004FE9C0`.
 
@@ -96,7 +94,7 @@ Called by [`camera_set_state`](#camera_set_state).
 
 ### `camera_state_follow_marker`
 
-`0x36DF60`, 176 bytes, guarded.
+`0x36DF60`, 176 bytes, guarded (92.8%).
 
 Camera states 11 and 12: eases the position towards D_004FE940, the board marker's world position (marker g_board_markers + 0x30), while bit 0 or 2 of the marker's g_board_marker_flags is set; returns 5.
 
@@ -104,7 +102,7 @@ Called by [`camera_set_state`](#camera_set_state).
 
 ### `func_0036E010`
 
-`0x36E010`, 160 bytes, guarded.
+`0x36E010`, 160 bytes, guarded (96.5%).
 
 Camera states 23 and 24: eases the position towards D_004FE9C0 (y eight times slower); returns 5.
 
@@ -144,7 +142,7 @@ Called by [`camera_set_state`](#camera_set_state).
 
 ### `camera_debug_update`
 
-`0x36E150`, 944 bytes, guarded.
+`0x36E150`, 944 bytes, guarded (99.8%).
 
 Debug camera: R1/R2 change the value at 0x84, triangle/circle, cross/square and L1/L2 move the position, the d-pad turns the camera; both angles are kept in [-pi, pi].
 
@@ -160,7 +158,7 @@ Called by [`cam_anim_get_view`](#cam_anim_get_view), [`cam_anim_find_camera`](#c
 
 ### `cam_anim_get_view`
 
-`0x36E510`, 1264 bytes, guarded.
+`0x36E510`, 1264 bytes, guarded (92.4%).
 
 Finds the record of camera slot `slot`, its "<name>.Target" node (or its first child's "<name>_aim" node), and writes the target's and the record's positions at the entry's time (relative to the stage entry in camera byte 0x2C0 unless it is 0xFF) to `pos` and `target`; `angles` gets the look angles, y turned by pi and kept in [-pi, pi].
 
@@ -168,7 +166,7 @@ Called from 1 function in other units (game_2BFB00). Calls [`camera_search_found
 
 ### `cam_anim_find_camera`
 
-`0x36EA00`, 240 bytes, guarded; no comment yet.
+`0x36EA00`, 240 bytes, guarded (72.6%); no comment yet.
 
 Called from 1 function in other units (game_2BFB00). Calls [`camera_search_found`](#camera_search_found); in other units `ig_object_is_of_type` (Alchemy), [`node_visit_tree`](game_312140.md#node_visit_tree).
 

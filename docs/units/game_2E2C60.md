@@ -33,7 +33,7 @@ Game headers it includes:
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/ai.h`](../../include/game/ai.h): `AIMove`, `BattleAI`, `AISettings`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/ranks.h`](../../include/game/ranks.h): `UnkRanks`.
 
 ## Globals
@@ -146,7 +146,7 @@ Listed in `jtbl_004410D0`.
 
 ### `script_op_count_live_actors`
 
-`0x2E2F10`, 160 bytes, guarded.
+`0x2E2F10`, 160 bytes, guarded (88.7%).
 
 Counts the live actors (flags bit 0) of each side, slots 0-15 and 16-31, into the two player records (byte 0x0F).
 
@@ -218,7 +218,7 @@ Listed in `jtbl_00415E10`.
 
 ### `script_op_attack_call_by_actor`
 
-`0x2E3300`, 384 bytes, guarded.
+`0x2E3300`, 384 bytes, guarded (89.2%).
 
 Calls into a table of 16-bit offsets (ended by 0xFFFF) by the index of the attacker (op[0] set) or the target, pushing the address after the table, when the attacker state's damage (D_004FE112) is below the attacker's hp; otherwise skips the table.
 
@@ -330,7 +330,7 @@ Listed in `jtbl_00415E10`.
 
 ### `script_op_attack_each`
 
-`0x2E4680`, 1216 bytes, guarded.
+`0x2E4680`, 1216 bytes, guarded (99.4%).
 
 Script opcode: runs the attack on each actor of g_attack.order in turn, by sub-op op[0]: 0 starts at the first; 1 takes the next one as the target (op[2..1] jumps when none is left, skips 2 more bytes when actor_is_idle accepts it, returns 0 to stop otherwise); 2 computes the attack of the attacker on it (mode 1 or 2 by which of the two works better); 3 saves the two states for the entry, 4 restores them.
 
@@ -346,7 +346,7 @@ Listed in `jtbl_00415E10`. Calls in other units [`func_0032C5C0`](game_32B1C0.md
 
 ### `script_op_jump_unless_attack_hit`
 
-`0x2E4C00`, 128 bytes, guarded.
+`0x2E4C00`, 128 bytes, guarded (83.7%).
 
 Jumps by op[0..1] when the attacker's attack missed (state word 0x0A zero or the hit bit clear), else skips the two bytes.
 
@@ -386,7 +386,7 @@ Listed in `jtbl_00415E80`. Calls in other units [`ai_create`](game_3BC880.md#ai_
 
 ### `script_op_ai_set_kind`
 
-`0x2E6000`, 416 bytes, guarded.
+`0x2E6000`, 416 bytes, guarded (97.9%).
 
 Sets the AI kind op[1] of actor op[0] (live, card without bit 4 of bits10).
 
@@ -426,7 +426,7 @@ Listed in `jtbl_00415E80`.
 
 ### `script_op_ai_reset`
 
-`0x2E6470`, 240 bytes, guarded.
+`0x2E6470`, 240 bytes, guarded (69.8%).
 
 Resets every actor's AI settings (level 6, no orders) and the AI order list.
 
@@ -434,7 +434,7 @@ Listed in `jtbl_00415E80`.
 
 ### `script_op_415E80_7`
 
-`0x2E6560`, 176 bytes, guarded.
+`0x2E6560`, 176 bytes, guarded (47.1%).
 
 Shifts each actor's AI byte 8 left by 4, which keeps the action bits script_op_ai_turn set this turn (low nibble) as the last turn's (high nibble), and moves D_005098AC to D_005098AD.
 
@@ -466,7 +466,7 @@ Listed in `jtbl_00415E80`.
 
 ### `script_op_ai_add_order`
 
-`0x2E6FD0`, 480 bytes, guarded.
+`0x2E6FD0`, 480 bytes, guarded (80.9%).
 
 Appends an order to the AI's list: actor op[0], kind op[1], arguments op[2..4].
 
@@ -482,7 +482,7 @@ Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md
 
 ### `script_op_ai_find_in_cell`
 
-`0x2E7280`, 384 bytes, guarded.
+`0x2E7280`, 384 bytes, guarded (82.7%).
 
 The same on the one cell (op[5], op[6]), clamped to the board.
 
@@ -490,7 +490,7 @@ Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md
 
 ### `script_op_ai_find_in_rect`
 
-`0x2E7400`, 384 bytes, guarded.
+`0x2E7400`, 384 bytes, guarded (85.2%).
 
 The same on the rectangle op[5..8] clamped to the board.
 
@@ -498,7 +498,7 @@ Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md
 
 ### `script_op_ai_find_near_actor`
 
-`0x2E7580`, 544 bytes, guarded.
+`0x2E7580`, 544 bytes, guarded (83.7%).
 
 The same around actor op[5] within op[6] cells; the actor must be live and not bit 4.
 
@@ -506,7 +506,7 @@ Listed in `jtbl_00415E80`. Calls in other units [`func_003BEF40`](game_3BC880.md
 
 ### `script_op_ai_lists_clear`
 
-`0x2E77A0`, 432 bytes, guarded.
+`0x2E77A0`, 432 bytes, guarded (64.1%).
 
 Clears an actor's two order lists and their end values.
 
@@ -546,7 +546,7 @@ Listed in `g_script_ops`. Calls in other units [`flag_test`](game_317E20.md#flag
 
 ### `script_op_goto_if_flag_and_pad_held`
 
-`0x2E7CA0`, 176 bytes, guarded.
+`0x2E7CA0`, 176 bytes, guarded (94.0%).
 
 Main-table opcode: goes to args[0..1] when flag args[2..3] is set and every button of the mask args[4..5] is held.
 

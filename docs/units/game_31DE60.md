@@ -77,7 +77,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 ### `layer2d_step_model_phases`
 
-`0x31DE60`, 112 bytes, guarded.
+`0x31DE60`, 112 bytes, guarded (90.4%).
 
 Steps each model's phase (flag bits 13-15) from 1 to 2 or from 2 to 3; other phases stay.
 
@@ -85,7 +85,7 @@ Called from 2 functions in other units (game_2A7270).
 
 ### `layer2d_draw_units`
 
-`0x31DED0`, 528 bytes, guarded.
+`0x31DED0`, 528 bytes, guarded (88.4%).
 
 Draws `count` units (sorted first when `sort` is set) in batches: a new batch starts when UnkUnit_newBatch says two neighbours differ, and each batch goes to layer2d_draw_unit_batch.
 
@@ -101,7 +101,7 @@ Called by [`layer2d_draw_units`](#layer2d_draw_units). Calls [`colornode_get_col
 
 ### `layer2d_find_unit_by_model_id`
 
-`0x31E9E0`, 128 bytes, guarded.
+`0x31E9E0`, 128 bytes, guarded (73.4%).
 
 Returns the first unit whose model has the id `id`, or NULL.
 
@@ -125,7 +125,7 @@ Called from 6 functions in other units (game_2E2C60, game_300F70, game_30A050, g
 
 ### `layer2d_find_slot_by_model_id`
 
-`0x31EAF0`, 128 bytes, guarded.
+`0x31EAF0`, 128 bytes, guarded (70.7%).
 
 Returns the slot of the first unit whose model has the id `id`, or -1.
 
@@ -205,7 +205,7 @@ Called from 1 function in other units (game_2E2C60). Calls in other units [`func
 
 ### `colornode_set_color`
 
-`0x31F700`, 288 bytes, guarded.
+`0x31F700`, 288 bytes, guarded (83.4%).
 
 Sets one colour node's colour, or animates it over `frames` (packed: count and mode, see the handbook), and marks the node dirty.
 
@@ -221,7 +221,7 @@ Called by [`colornode_set_color`](#colornode_set_color).
 
 ### `colornode_get_color`
 
-`0x31F830`, 480 bytes, guarded.
+`0x31F830`, 480 bytes, guarded (82.8%).
 
 The game inlines the recursive call once (its out-of-line constructor call is in the inner copy only); this is that form written out.
 
@@ -237,7 +237,7 @@ Called by [`colornode_get_color`](#colornode_get_color).
 
 ### `colornode4_set_color`
 
-`0x31FA20`, 512 bytes, guarded.
+`0x31FA20`, 512 bytes, guarded (57.7%).
 
 Sets or animates four colour nodes to one colour.
 
@@ -245,7 +245,7 @@ Called from 1 function in other units (game_317E20). Calls [`colornode4_mark_dir
 
 ### `colornode4_set_colors`
 
-`0x31FC20`, 336 bytes, guarded.
+`0x31FC20`, 336 bytes, guarded (90.3%).
 
 Sets or animates four colour nodes to four colours.
 
@@ -277,7 +277,7 @@ Called by [`scene_draw_light_lists`](#scene_draw_light_lists). Calls [`scene_set
 
 ### `light_set_rect`
 
-`0x31FF90`, 272 bytes, guarded.
+`0x31FF90`, 272 bytes, guarded (99.1%).
 
 Sets or animates light `index`'s rectangle (bottom, top, right, left).
 
@@ -285,7 +285,7 @@ Called from 4 functions in other units (game_2FC0B0, game_3B8680). Calls in othe
 
 ### `light_set_color`
 
-`0x3200A0`, 432 bytes, guarded.
+`0x3200A0`, 432 bytes, guarded (99.6%).
 
 Sets or animates light `index`'s colour; alpha 0 turns the light off.
 
@@ -293,7 +293,7 @@ Called by [`light_set_alpha`](#light_set_alpha). Called from 7 functions in othe
 
 ### `light_set_colors`
 
-`0x320250`, 480 bytes, guarded.
+`0x320250`, 480 bytes, guarded (99.5%).
 
 Sets or animates light `index`'s four corner colours; colour 0's alpha 0 turns it off.
 
@@ -301,7 +301,7 @@ Called from 1 function in other units (game_2FC0B0). Calls in other units [`anim
 
 ### `light_set_alpha`
 
-`0x320430`, 176 bytes, guarded.
+`0x320430`, 176 bytes, guarded (71.0%).
 
 Sets or animates light `index`'s alpha, keeping its colour.
 
@@ -309,7 +309,7 @@ Called from 1 function in other units (game_2FC0B0). Calls [`light_set_color`](#
 
 ### `light_set_blend`
 
-`0x3204E0`, 80 bytes, guarded.
+`0x3204E0`, 80 bytes, guarded (54.1%).
 
 Sets light `index`'s blend bits (29-30).
 
@@ -317,7 +317,7 @@ Called from 3 functions in other units (game_2FC0B0, game_3B8680).
 
 ### `light_set_list`
 
-`0x320530`, 224 bytes, guarded.
+`0x320530`, 224 bytes, guarded (99.2%).
 
 Sets or animates the draw list of light `index`'s quad (clamped to 63).
 
@@ -333,7 +333,7 @@ Called from 2 functions in other units (game_2FC0B0, game_3B8680).
 
 ### `scene_lights_reset`
 
-`0x320640`, 464 bytes, guarded.
+`0x320640`, 464 bytes, guarded (91.6%).
 
 Clears the light set and makes light 7 the full-screen light (448 x 640, list 63, blend 1).
 
@@ -341,7 +341,7 @@ Called from 2 functions in other units (game_2A7270). Calls in other units [`ani
 
 ### `scene_lights_update`
 
-`0x320810`, 288 bytes, guarded.
+`0x320810`, 288 bytes, guarded (98.2%).
 
 Per-frame light update: copies colour 0 to colours 1-3 of each light that is on and clears the animating bit once no animation is left.
 
@@ -349,7 +349,7 @@ Called from 1 function in other units (game_2A7270). Calls in other units [`anim
 
 ### `scene_lights_draw`
 
-`0x320930`, 224 bytes, guarded.
+`0x320930`, 224 bytes, guarded (99.5%).
 
 Queues a quad (z 318) for each light that is on.
 
@@ -405,7 +405,7 @@ Called from 1 function in other units (game_2A7270). Calls [`scene_create_traver
 
 ### `scene_create_traversals`
 
-`0x3219C0`, 480 bytes, guarded.
+`0x3219C0`, 480 bytes, guarded (99.6%).
 
 Creates the attribute sets and cull traversals that are missing and sets each traversal's mask from g_traversal_masks.
 
@@ -437,7 +437,7 @@ Called from 1 function in other units (game_39B9F0).
 
 ### `scene_traversals_reset`
 
-`0x321CF0`, 112 bytes, guarded.
+`0x321CF0`, 112 bytes, guarded (64.4%).
 
 Applies g_traversal_masks's masks to all 11 traversals with mode 1.
 
@@ -445,7 +445,7 @@ Called by [`scene_create_traversals`](#scene_create_traversals).
 
 ### `scene_traversal_set_mode0`
 
-`0x321D60`, 80 bytes, guarded.
+`0x321D60`, 80 bytes, guarded (97.9%).
 
 Applies g_traversal_masks's mask to traversal `index` with mode 0.
 
@@ -453,7 +453,7 @@ Called from 1 function in other units (game_39B9F0).
 
 ### `scene_apply_frame_state`
 
-`0x321DB0`, 272 bytes, guarded.
+`0x321DB0`, 272 bytes, guarded (86.2%).
 
 Sends the clear colour (stepping its animation) and the alpha test and colour state to the visual context at the start of a frame.
 
@@ -493,7 +493,7 @@ Called by [`scene_draw_command`](#scene_draw_command), [`sprite_draw`](#sprite_d
 
 ### `scene_draw_light_lists`
 
-`0x322090`, 688 bytes, guarded.
+`0x322090`, 688 bytes, guarded (91.3%).
 
 Draws the queued quads of light pass `light`; with -1 it draws all, empties the lists and swaps the vertex buffers. Returns the new buffer index.
 
@@ -533,7 +533,7 @@ Called by [`scene_add_quad`](#scene_add_quad), [`sprite_draw`](#sprite_draw). Ca
 
 ### `scene_add_quad`
 
-`0x322640`, 288 bytes, guarded.
+`0x322640`, 288 bytes, guarded (60.0%).
 
 Makes a quad draw command from a rectangle and four colours and pushes it on list `list`.
 
@@ -547,7 +547,7 @@ Called by [`__ct__8UnkSceneFv`](#__ct__8unkscenefv), [`sprite_reset`](#sprite_re
 
 ### `scene_draw_fullscreen_quad`
 
-`0x322940`, 160 bytes, guarded.
+`0x322940`, 160 bytes, guarded (84.5%).
 
 `z` goes on to vtx_write_rect unchanged (camera_node_draw_points passes 320.0f).
 
@@ -555,7 +555,7 @@ Called from 1 function in other units (game_2B2C00). Calls in other units [`vtx_
 
 ### `sprite_init`
 
-`0x3229E0`, 160 bytes, guarded.
+`0x3229E0`, 160 bytes, guarded (37.7%).
 
 Constructs a screen sprite.
 
@@ -571,7 +571,7 @@ Called from 1 function in other units (game_2A7270). Calls [`sprite_stop_and_res
 
 ### `sprite_animate_corner_color`
 
-`0x322AF0`, 208 bytes, guarded.
+`0x322AF0`, 208 bytes, guarded (78.6%).
 
 Animates one corner colour of a sprite, or all four when `corner` is out of range.
 
@@ -579,13 +579,13 @@ Called from 2 functions in other units (game_2E2C60, game_2FC0B0). Calls in othe
 
 ### `sprite_set_size`
 
-`0x322BC0`, 480 bytes, guarded; no comment yet.
+`0x322BC0`, 480 bytes, guarded (96.2%); no comment yet.
 
 Called from 1 function in other units (game_2A7270). Calls in other units [`next_power_of_two`](game_2B2C00.md#next_power_of_two).
 
 ### `sprite_reset`
 
-`0x322DA0`, 480 bytes, guarded.
+`0x322DA0`, 480 bytes, guarded (99.6%).
 
 Resets a sprite (zero size, white transparent corners) and creates its two vertex arrays.
 

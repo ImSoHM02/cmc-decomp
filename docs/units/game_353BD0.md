@@ -39,7 +39,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `UnkShopStats`, `UnkShopFlags`, `UnkShopEntry`, `ScriptMarks`, `UnkBoardMode`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
@@ -78,7 +78,7 @@ Listed in `g_battle_screen_ops`.
 
 ### `func_00353C80`
 
-`0x353C80`, 320 bytes, guarded; no comment yet.
+`0x353C80`, 320 bytes, guarded (99.2%); no comment yet.
 
 Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits).
 
@@ -106,13 +106,13 @@ Listed in `g_battle_screen_ops`.
 
 ### `func_003542F0`
 
-`0x3542F0`, 192 bytes, guarded; no comment yet.
+`0x3542F0`, 192 bytes, guarded (87.6%); no comment yet.
 
 Listed in `g_battle_screen_ops`.
 
 ### `func_003543B0`
 
-`0x3543B0`, 1712 bytes, guarded.
+`0x3543B0`, 1712 bytes, guarded (97.0%).
 
 Message text: the side mark (0x9D/0x9E by g_battle_player), then a stack actor made from the shop's part D_004934B8[menu.index] (its level and exp, owner g_battle_player): its number (id / 5 + 30, escaped with 0xF1/0xF2 above 0x80/0x100), table letters, level, exp, four stats and its two elements; a 0xFF0 text and a row of blanks when the slot is 0xFFFF.
 
@@ -220,7 +220,7 @@ Called by [`func_003575E0`](#func_003575e0), [`func_00357730`](#func_00357730), 
 
 ### `shop_put_arrows`
 
-`0x3572C0`, 800 bytes, guarded; no comment yet.
+`0x3572C0`, 800 bytes, guarded (99.0%); no comment yet.
 
 Called by [`func_003575E0`](#func_003575e0), [`func_00357730`](#func_00357730), [`func_00357840`](#func_00357840). Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16).
 
@@ -264,7 +264,7 @@ Listed in `g_battle_screen_ops`.
 
 ### `func_00357A50`
 
-`0x357A50`, 416 bytes, guarded.
+`0x357A50`, 416 bytes, guarded (95.5%).
 
 Packet writer: each side's id (0xF0 when unset, else id / 5 as hundred-fifty-sixes and the rest), then 0 or 1 as func_00357950 writes it for option 3.
 
@@ -326,7 +326,7 @@ Listed in `D_00409800`, `g_battle_screen_ops`.
 
 ### `func_00358010`
 
-`0x358010`, 336 bytes, guarded.
+`0x358010`, 336 bytes, guarded (96.9%).
 
 Text code: writes the four 2-byte names of the current page (side 2's unk0A / 4) from message group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number and a 0xD.
 
@@ -346,7 +346,7 @@ Listed in `g_battle_screen_ops`. Calls in other units [`__ct__12UnkActorBaseFv`]
 
 ### `func_00358790`
 
-`0x358790`, 832 bytes, guarded.
+`0x358790`, 832 bytes, guarded (97.0%).
 
 Message text: a stack actor made from the current player's card part D_004934B8[menu.index] (level, exp, id / 5), then its side mark, level, exp and four stats, and its table letters.
 
@@ -372,7 +372,7 @@ Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_3
 
 ### `func_00359380`
 
-`0x359380`, 1120 bytes, guarded.
+`0x359380`, 1120 bytes, guarded (97.8%).
 
 Message text: a row of glyphs in the colour of the menu's first value, its two table letters, the current card part's number (D_004934B8[menu.index] + 0x1E in one of three pages, or none past the list), then one of two endings by *flag.
 
@@ -380,7 +380,7 @@ Listed in `g_battle_screen_ops`.
 
 ### `func_003597E0`
 
-`0x3597E0`, 224 bytes, guarded; no comment yet.
+`0x3597E0`, 224 bytes, guarded (93.7%); no comment yet.
 
 Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`msg_get`](game_30A050.md#msg_get).
 
@@ -434,19 +434,19 @@ Listed in `g_battle_screen_ops`.
 
 ### `func_00359940`
 
-`0x359940`, 528 bytes, guarded; no comment yet.
+`0x359940`, 528 bytes, guarded (99.1%); no comment yet.
 
 Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_clamp_stats`](game_38C400.md#actor_clamp_stats), [`func_0038DF20`](game_38C400.md#func_0038df20), [`func_0038FBE0`](game_38C400.md#func_0038fbe0) and 1 more.
 
 ### `func_00359B50`
 
-`0x359B50`, 736 bytes, guarded; no comment yet.
+`0x359B50`, 736 bytes, guarded (90.3%); no comment yet.
 
 Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_clamp_stats`](game_38C400.md#actor_clamp_stats), [`func_0038DF20`](game_38C400.md#func_0038df20), [`func_0038FBE0`](game_38C400.md#func_0038fbe0) and 1 more.
 
 ### `script_op_element_relation`
 
-`0x359E30`, 272 bytes, guarded.
+`0x359E30`, 272 bytes, guarded (89.6%).
 
 The element relation of the current actor (D_00503230.current) to actor D_00505220 through the table D_00416CB0: 0 0 when the table maps the current actor's element to the other's, 0 1 for the other way round, 1 0 for neither. Returns 1.
 
@@ -454,7 +454,7 @@ Listed in `g_battle_screen_ops`.
 
 ### `script_op_element_relation_reverse`
 
-`0x359F40`, 272 bytes, guarded.
+`0x359F40`, 272 bytes, guarded (89.6%).
 
 script_op_element_relation with the two actors swapped (actor D_00505220 against the current one). Returns 1.
 
@@ -462,7 +462,7 @@ Listed in `g_battle_screen_ops`.
 
 ### `script_op_attack_preview`
 
-`0x35A050`, 496 bytes, guarded.
+`0x35A050`, 496 bytes, guarded (99.2%).
 
 The attack preview of the current actor (D_00503230.current) on actor D_00505220: the attacker's side, both element glyphs, the values battle_attack_calc and battle_attack_roll give (hit.unk04 twice and the damage, the field layout by the attacker's side), then the target's HP and maximum HP. Returns 1.
 

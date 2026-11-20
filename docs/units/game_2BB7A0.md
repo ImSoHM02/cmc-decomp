@@ -36,7 +36,7 @@ Game headers it includes:
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnkUnitBlock`, `Layer2DUnit`, `Layer2D`.
 - [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2D`, `Anim2DMgr`.
@@ -58,7 +58,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 ### `script_op_anim2d_start`
 
-`0x2BB7A0`, 192 bytes, guarded.
+`0x2BB7A0`, 192 bytes, guarded (90.9%).
 
 Starts animation op[0] unless text is skipped: anim2d_start with 0x8000, then func_00373860 sets its flag 2 (what 0x8000 does there is not known yet).
 
@@ -66,13 +66,13 @@ Listed in `D_00415250`. Calls in other units [`func_00373860`](game_373860.md#fu
 
 ### `script_op_415250_3`
 
-`0x2BB860`, 144 bytes, guarded; no comment yet.
+`0x2BB860`, 144 bytes, guarded (91.5%); no comment yet.
 
 Listed in `D_00415250`.
 
 ### `script_op_anim2d_enable`
 
-`0x2BB8F0`, 128 bytes, guarded.
+`0x2BB8F0`, 128 bytes, guarded (92.4%).
 
 Sets (op[1] != 0) or clears flag 2 of animation op[0] through func_00373860.
 
@@ -146,7 +146,7 @@ Listed in `D_00415250`. Calls in other units [`anim2d_set_layer`](game_373860.md
 
 ### `script_op_anim2d_move_to_actor`
 
-`0x2BBEB0`, 592 bytes, guarded.
+`0x2BBEB0`, 592 bytes, guarded (57.8%).
 
 Moves animation op[0] to the screen position of an actor (projected to 640x448) plus an offset, over op[6..7] frames.
 
@@ -182,7 +182,7 @@ Listed in `D_00415250`. Calls in other units [`anim2d_set_flags`](game_373860.md
 
 ### `script_op_anim2d_set_speed`
 
-`0x2BC8F0`, 176 bytes, guarded.
+`0x2BC8F0`, 176 bytes, guarded (93.5%).
 
 Sets the play speed of animation op[0] (0xA0) to 100 / op[1..2].
 
@@ -190,7 +190,7 @@ Listed in `D_00415250`.
 
 ### `script_op_anim2d_fade_color`
 
-`0x2BC9A0`, 256 bytes, guarded.
+`0x2BC9A0`, 256 bytes, guarded (38.3%).
 
 Fades the colour of animation op[0] to (r, g, b) * 205 / 255 and alpha op[4].
 
@@ -246,7 +246,7 @@ Listed in `D_00415250`. Calls in other units [`func_00377690`](game_373860.md#fu
 
 ### `script_op_anim2d_borrow_object`
 
-`0x2BCF00`, 288 bytes, guarded.
+`0x2BCF00`, 288 bytes, guarded (100.0%).
 
 Gives resource op[1] of animation op[0] an existing g_layer2d unit or image object, found by model id, and marks it borrowed (flags bit 1) so freeing the resource leaves it alone.
 
@@ -296,7 +296,7 @@ Listed in `g_script_ops`.
 
 ### `script_op_4152E0_0`
 
-`0x2BD3E0`, 112 bytes, guarded; no comment yet.
+`0x2BD3E0`, 112 bytes, guarded (97.0%); no comment yet.
 
 Listed in `jtbl_004152E0`.
 
@@ -368,7 +368,7 @@ Listed in `jtbl_00415300`.
 
 ### `script_op_415300_2`
 
-`0x2BE2F0`, 528 bytes, guarded; no comment yet.
+`0x2BE2F0`, 528 bytes, guarded (97.0%); no comment yet.
 
 Listed in `jtbl_00415300`. Calls in other units [`func_002B0870`](game_2AFC10.md#func_002b0870), [`cam_move_target`](game_2AFC10.md#cam_move_target), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`camera_set_state`](game_36DCC0.md#camera_set_state).
 
@@ -386,7 +386,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2
 
 ### `script_op_415300_5`
 
-`0x2BE5A0`, 416 bytes, guarded; no comment yet.
+`0x2BE5A0`, 416 bytes, guarded (94.9%); no comment yet.
 
 Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select).
 
@@ -446,7 +446,7 @@ Listed in `jtbl_00415300`.
 
 ### `script_op_415300_15`
 
-`0x2BF760`, 416 bytes, guarded; no comment yet.
+`0x2BF760`, 416 bytes, guarded (94.4%); no comment yet.
 
 Listed in `jtbl_00415300`. Calls in other units [`func_002B2850`](game_2AFC10.md#func_002b2850), [`cam_set_focus_actors`](game_2BFB00.md#cam_set_focus_actors).
 

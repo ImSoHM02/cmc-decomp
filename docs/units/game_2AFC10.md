@@ -88,7 +88,7 @@ Called from 13 functions in other units (game_2AB7A0, game_300F70, game_317E20, 
 
 ### `func_002AFEB0`
 
-`0x2AFEB0`, 160 bytes, guarded.
+`0x2AFEB0`, 160 bytes, guarded (80.9%).
 
 The object's rotation as a matrix (hard-functions.md: the copy of the returned quaternion; the two unused matrices are the game's, their constructors run).
 
@@ -108,13 +108,13 @@ Called by [`func_002AFF50`](#func_002aff50), [`func_002B0160`](#func_002b0160), 
 
 ### `func_002B0160`
 
-`0x2B0160`, 176 bytes, guarded; no comment yet.
+`0x2B0160`, 176 bytes, guarded (99.5%); no comment yet.
 
 Called from 3 functions in other units (game_36EB00). Calls [`func_002B0150`](#func_002b0150); in other units [`anim_value_start`](game_2B2C00.md#anim_value_start), [`anim_set_callback`](game_2B2C00.md#anim_set_callback).
 
 ### `func_002B0210`
 
-`0x2B0210`, 192 bytes, guarded; no comment yet.
+`0x2B0210`, 192 bytes, guarded (95.1%); no comment yet.
 
 Called from 3 functions in other units (game_36EB00). Calls [`func_002B0150`](#func_002b0150); in other units [`anim_value_start`](game_2B2C00.md#anim_value_start), [`anim_set_callback`](game_2B2C00.md#anim_set_callback).
 
@@ -194,7 +194,7 @@ Called from 2 functions in other units (game_2BFB00, game_3654B0). Calls [`func_
 
 ### `func_002B0A10`
 
-`0x2B0A10`, 208 bytes, guarded.
+`0x2B0A10`, 208 bytes, guarded (92.2%).
 
 Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order (func_001DBCE0, func_001DC3C0), then clears flags bit 2.
 
@@ -224,7 +224,7 @@ Called from 7 functions in other units (game_2BFB00, game_36EB00, game_3A63C0). 
 
 ### `func_002B1080`
 
-`0x2B1080`, 416 bytes, guarded.
+`0x2B1080`, 416 bytes, guarded (98.9%).
 
 Wraps the three angles into -pi..pi and marks the object (flags bits 0 and 1).
 
@@ -246,7 +246,7 @@ Called by [`func_002B1220`](#func_002b1220). Called from 1 function in other uni
 
 ### `func_002B12F0`
 
-`0x2B12F0`, 176 bytes, guarded.
+`0x2B12F0`, 176 bytes, guarded (70.7%).
 
 func_002B1220 for func_002AFF50 (the scale), the vectors filled in place.
 

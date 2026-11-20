@@ -60,7 +60,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkAnim337` | 0x34 | (no comment yet) |
 | `UnkVec4f337b` |  | (no comment yet) |
 | `UnkLists337` | 0x8 | Two int lists (game_3239B0's func_00324FF0 makes them); unk4 is the first one's count. |
-| `UnkLight337` | 0x48 | A light of the game's light set at g_light_set (game_3239B0's UnkLight, view). |
 | `UnkLightSet337` | 0x100 | (no comment yet) |
 | `UnkOwned33B` |  | An object a request may own (view): two references, then two parts with their own deleting destructors; its base part is destroyed by func_00335A00. |
 | `UnkOwnerReq` | 0x18 | A request that owns an object (flag 0x800). |
@@ -75,6 +74,7 @@ Game headers it includes:
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/actorlists.h`](../../include/game/actorlists.h): no types.
 - [`game/texture.h`](../../include/game/texture.h): `UnkTexture`.
+- [`game/light.h`](../../include/game/light.h): `Light`.
 
 ## Globals
 
@@ -140,7 +140,7 @@ Called by [`actor_request_anim`](#actor_request_anim), [`func_00338EA0`](#func_0
 
 ### `actor_request_anim`
 
-`0x338D70`, 304 bytes, guarded.
+`0x338D70`, 304 bytes, guarded (99.6%).
 
 Puts in a flag-4 request for animation `index` (any running one when negative) if it runs: the object at heldObject under the group at unkC0, else attribute slot clipSlot, else each of the 11 objects at unkD4; otherwise, or when the clip's byte 0x43 is clear, takes it back.
 
@@ -188,7 +188,7 @@ Called by [`actor_reapply_state`](#actor_reapply_state). Called from 5 functions
 
 ### `actor_switch_clip`
 
-`0x3392E0`, 384 bytes, guarded.
+`0x3392E0`, 384 bytes, guarded (99.4%).
 
 Switches the actor's clip to `value`: -1 asks func_003387F0 to load one (1 when it cannot); any other value releases the 11 objects of each set at unkD4 and unkD8 and frees both tables. A running animation is stopped and restarted round the change.
 
@@ -220,7 +220,7 @@ Called from 1 function in other units (game_35A5E0). Calls [`func_00338EA0`](#fu
 
 ### `actor_reapply_state`
 
-`0x3396E0`, 144 bytes, guarded.
+`0x3396E0`, 144 bytes, guarded (88.4%).
 
 Applies the actor's state again: its flags (func_00338610), its clip (actor_set_clip) and each of its six parts, shown (actor_show_part) or hidden (actor_hide_part) by unkFE's bits.
 
@@ -276,7 +276,7 @@ Called from 18 functions in other units (game_2AB7A0, game_2C3500, game_2CB350, 
 
 ### `actor_build_remap`
 
-`0x33A790`, 352 bytes, guarded.
+`0x33A790`, 352 bytes, guarded (91.9%).
 
 Makes the actor's remap table: for each of the `count` ids, the index the actor's clip object gives for it (0xFFFF: none). Returns how many ids were found.
 
@@ -300,7 +300,7 @@ Called from 4 functions in other units (game_2AB7A0, game_2C3500). Calls in othe
 
 ### `camera_node_project`
 
-`0x33AA10`, 368 bytes, guarded.
+`0x33AA10`, 368 bytes, guarded (99.7%).
 
 Projects the point `pos` + `offset` through camera node `index` (0 when negative) onto the 640x448 screen: out[0] and out[1] are its x and y.
 
@@ -356,7 +356,7 @@ Called from 1 function in other units (game_2D9980). Calls in other units `opera
 
 ### `actor_fade_color`
 
-`0x33B490`, 608 bytes, guarded.
+`0x33B490`, 608 bytes, guarded (99.7%).
 
 actor_fade_to's colour twin: starts the actor's counter (made on first use) towards the colour `rgba` (red, green and blue over 255, alpha over 128) over `time`.
 
@@ -372,7 +372,7 @@ Called from 1 function in other units (game_38C400). Calls in other units `opera
 
 ### `actor_make_lists`
 
-`0x33B840`, 160 bytes, guarded.
+`0x33B840`, 160 bytes, guarded (99.3%).
 
 Makes the actor's lists from its scene (or unkC0 without one); if they hold anything the actor gets flag 0x40000000 (actor_set_blend), else they are freed again.
 
@@ -380,7 +380,7 @@ Called from 2 functions in other units (game_2C3500). Calls [`actor_set_blend`](
 
 ### `actor_scene_add_light_enables`
 
-`0x33B8E0`, 240 bytes, guarded.
+`0x33B8E0`, 240 bytes, guarded (78.8%).
 
 Scene walk callback: for an igLightStateSet, adds each of its light enables to the game's light set and tags the new light with `arg`.
 
@@ -388,7 +388,7 @@ Called by [`func_0033BB80`](#func_0033bb80). Calls in other units [`func_00325CF
 
 ### `actor_scene_hang_light_transforms`
 
-`0x33B9D0`, 432 bytes, guarded.
+`0x33B9D0`, 432 bytes, guarded (94.8%).
 
 Scene walk callback: for an igLightSet whose first child is a transform, hangs that transform under a new group and time transform (igTimeTransform, started at the clock D_00493380) on every game light (g_light_set) of the set.
 
@@ -396,7 +396,7 @@ Called by [`func_0033BB80`](#func_0033bb80). Calls in other units `func_001E0130
 
 ### `func_0033BB80`
 
-`0x33BB80`, 112 bytes, guarded.
+`0x33BB80`, 112 bytes, guarded (92.0%).
 
 Misses on the order of the argument loads (docs/hard-functions.md).
 
@@ -460,7 +460,7 @@ Called by [`stage_loader_job_run`](#stage_loader_job_run).
 
 ### `shaderbuf_collect`
 
-`0x33C090`, 160 bytes, guarded.
+`0x33C090`, 160 bytes, guarded (99.3%).
 
 Fills the shader buffers from the igSimpleShaders under `list`: counts them (scene_node_count), then allocates the two tables and collects them (scene_shader_collect).
 
@@ -484,7 +484,7 @@ Called from 1 function in other units (game_317E20). Calls in other units `func_
 
 ### `shaderbuf_set_transparent`
 
-`0x33C210`, 176 bytes, guarded.
+`0x33C210`, 176 bytes, guarded (98.4%).
 
 Sets each collected shader's _isTransparent byte to whether `transparent` is set.
 
@@ -492,7 +492,7 @@ Called from 1 function in other units (game_32E630). Calls in other units `func_
 
 ### `shaderbuf_restore_transparent`
 
-`0x33C2C0`, 176 bytes, guarded.
+`0x33C2C0`, 176 bytes, guarded (98.3%).
 
 Puts back each collected shader's _isTransparent byte from the saved table.
 
@@ -546,7 +546,7 @@ Called by [`func_0033C4A0`](#func_0033c4a0). Calls in other units [`image2d_init
 
 ### `image_rect_is_empty`
 
-`0x33C5F0`, 160 bytes, guarded.
+`0x33C5F0`, 160 bytes, guarded (94.8%).
 
 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a row) is zero, or the rectangle is empty; 0 at the first set byte.
 
@@ -598,7 +598,7 @@ Called by [`__dt__10UnkTextureFv`](#__dt__10unktexturefv). Called from 1 functio
 
 ### `texture_set_cluts`
 
-`0x33D0B0`, 688 bytes, guarded.
+`0x33D0B0`, 688 bytes, guarded (92.4%).
 
 Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it (bit 1), holds the list and takes its first CLUT as current, then makes a context handle for each CLUT (16 or 256 entries by the bit depth) and loads the CLUT into it.
 
@@ -614,8 +614,8 @@ Sections of `docs/game-engine.md` that name the unit:
 Other sections that name its functions (most functions first):
 
 - [3.1 Event scripts](../game-engine.md#31-event-scripts): 11 functions
+- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 9 functions
 - [3.12 The stage: clips, entries and links (`game_2AB7A0`; game8)](../game-engine.md#312-the-stage-clips-entries-and-links-game_2ab7a0-game8): 8 functions
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 7 functions
 - [3.4 Input, objects and helpers (addresses for later lanes)](../game-engine.md#34-input-objects-and-helpers-addresses-for-later-lanes): 5 functions
 - [2.9 Scene graph and traversal slots (`alchemy_1DDC30`, lane alch9)](../game-engine.md#29-scene-graph-and-traversal-slots-alchemy_1ddc30-lane-alch9): 2 functions
 - [3.18 Vertex writers, attributes and node helpers (lane game14; `src/game/game_312140.c`)](../game-engine.md#318-vertex-writers-attributes-and-node-helpers-lane-game14-srcgamegame_312140c): 2 functions

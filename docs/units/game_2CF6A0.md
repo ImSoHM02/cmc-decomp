@@ -29,7 +29,7 @@ Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 
 ## Globals
@@ -44,7 +44,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 ### `script_op_4155F0_13`
 
-`0x2CF6A0`, 368 bytes, guarded.
+`0x2CF6A0`, 368 bytes, guarded (79.0%).
 
 Starts a motion (op[1..4]: four bytes passed by address, op[5..6] the time, op[7..8] a mode) on each actor op[0] names.
 
@@ -58,7 +58,7 @@ Listed in `jtbl_004155F0`.
 
 ### `script_op_4155F0_15`
 
-`0x2CF820`, 336 bytes, guarded.
+`0x2CF820`, 336 bytes, guarded (87.2%).
 
 Passes four bytes (op[1..4]) to the stage entry of each actor op[0] names.
 
@@ -66,7 +66,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`actor_find_by_owner`](game_32B
 
 ### `script_op_4155F0_16`
 
-`0x2CF970`, 336 bytes, guarded.
+`0x2CF970`, 336 bytes, guarded (35.4%).
 
 Moves actor op[1] to the position op[2..7] (signed; tenths when op[0] is set) over the time op[8..9] with the mode op[10..13].
 
@@ -96,7 +96,7 @@ Listed in `jtbl_004155F0`.
 
 ### `script_op_4155F0_20`
 
-`0x2CFC50`, 544 bytes, guarded.
+`0x2CFC50`, 544 bytes, guarded (86.7%).
 
 As script_op_4155F0_16 through func_002B0600 on each actor op[1] names.
 
@@ -104,7 +104,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`func_002B0600`](game_2AFC10.md
 
 ### `script_op_count_actors`
 
-`0x2CFE70`, 368 bytes, guarded.
+`0x2CFE70`, 368 bytes, guarded (85.3%).
 
 Counts the live actors of owners 0, 1 and 2 and jumps (absolute offset op[2..3], plus 4) when owner op[0] has at most op[1].
 
@@ -130,7 +130,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`actor_set_current`](game_32B1C
 
 ### `script_op_4155F0_25`
 
-`0x2D02F0`, 224 bytes, guarded.
+`0x2D02F0`, 224 bytes, guarded (72.9%).
 
 A table of 3-byte entries (an actor index, a 16-bit offset) ended by 0xFF 0xFF: jumps to the entry of the current actor g_current_actor.
 
@@ -196,7 +196,7 @@ Listed in `jtbl_004155F0`. Calls in other units `ig_object_release` (Alchemy), `
 
 ### `script_op_4155F0_35`
 
-`0x2D0D00`, 160 bytes, guarded.
+`0x2D0D00`, 160 bytes, guarded (89.5%).
 
 Three 2-byte jump offsets after the actor byte op[0]: takes the one actor op[0]'s 0x1F6 picks (0-2; the first when op[0] is 0).
 
@@ -230,7 +230,7 @@ Listed in `jtbl_004155F0`.
 
 ### `script_op_4155F0_40`
 
-`0x2D0F90`, 384 bytes, guarded.
+`0x2D0F90`, 384 bytes, guarded (85.9%).
 
 Scales actor op[0]'s func_00377B90 vector by op[1..2] and moves it there over the time op[3..4] with the mode op[5..8]; the offset advances by 4 only (the opcode reads 9 bytes).
 
@@ -266,7 +266,7 @@ Listed in `jtbl_004155F0`.
 
 ### `script_op_4155F0_45`
 
-`0x2D1300`, 304 bytes, guarded.
+`0x2D1300`, 304 bytes, guarded (70.2%).
 
 Turns actor op[0] to the heading op[1..2] (degrees) over the time op[3..4] with the mode op[5..8], keeping the other two angles of func_002B0730.
 
@@ -324,7 +324,7 @@ Listed in `jtbl_004155F0`.
 
 ### `script_op_4155F0_54`
 
-`0x2D1620`, 240 bytes, guarded.
+`0x2D1620`, 240 bytes, guarded (78.8%).
 
 Fades actor op[0] (0xFF: the current one, g_current_actor) to op[1..2] percent.
 
@@ -468,7 +468,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`func_002B0730`](game_2AFC10.md
 
 ### `script_op_4155F0_76`
 
-`0x2D2170`, 416 bytes, guarded; no comment yet.
+`0x2D2170`, 416 bytes, guarded (97.5%); no comment yet.
 
 Listed in `jtbl_004155F0`. Calls in other units [`actor_change_owner`](game_32B1C0.md#actor_change_owner), [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 

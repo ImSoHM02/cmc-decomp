@@ -124,7 +124,7 @@ Listed in `jtbl_00415540`. Calls in other units [`board_show`](game_35A5E0.md#bo
 
 ### `script_op_board_slot_show`
 
-`0x2CB6B0`, 208 bytes, guarded.
+`0x2CB6B0`, 208 bytes, guarded (77.8%).
 
 Shows or hides the stage entry of board slot op[0].
 
@@ -148,7 +148,7 @@ Listed in `jtbl_00415540`. Calls in other units `func_0014F610` (Alchemy), `ig_o
 
 ### `script_op_board_parts_load`
 
-`0x2CC570`, 768 bytes, guarded.
+`0x2CC570`, 768 bytes, guarded (93.5%).
 
 Loads a stage entry for each piece of a packed table (or, with op[0] zero, drops the board's list of them).
 
@@ -164,7 +164,7 @@ Listed in `jtbl_00415540`. Calls in other units [`entry_chain_track_setup`](game
 
 ### `script_op_board_slots_link`
 
-`0x2CCC60`, 400 bytes, guarded.
+`0x2CCC60`, 400 bytes, guarded (96.4%).
 
 Reads a list of board slots ended by 0xFF and gives the entry of each slot the list of the others.
 
@@ -172,7 +172,7 @@ Listed in `jtbl_00415540`. Calls in other units `operator_new` (Alchemy), [`__dt
 
 ### `script_op_415540_8`
 
-`0x2CCDF0`, 240 bytes, guarded.
+`0x2CCDF0`, 240 bytes, guarded (91.2%).
 
 Calls func_00338610 on the stage entries of board slots op[0]..op[1].
 
@@ -204,7 +204,7 @@ Listed in `jtbl_00415540`. Calls in other units [`func_003654C0`](game_3654B0.md
 
 ### `script_op_board_fill_cells`
 
-`0x2CCFC0`, 416 bytes, guarded.
+`0x2CCFC0`, 416 bytes, guarded (97.4%).
 
 Fills a rectangle of board cells with one cell id, and sets flag 0x20 where the two tests say so.
 
@@ -252,7 +252,7 @@ Listed in `jtbl_00415540`.
 
 ### `script_op_board_slot_wait`
 
-`0x2CD400`, 224 bytes, guarded.
+`0x2CD400`, 224 bytes, guarded (93.7%).
 
 Waits for the track of the stage entry of board slot op[0].
 
@@ -282,11 +282,11 @@ Listed in `jtbl_00415540`.
 
 ### `script_op_fog_off`
 
-`0x2CD540`, 160 bytes, guarded.
+`0x2CD540`, 160 bytes, guarded (65.3%).
 
 Turns the fog off: range D_00493650, distances 10000, flag 1 of g_fog_set cleared and its state disabled.
 
-Listed in `jtbl_00415540`. Calls in other units [`func_00379360`](game_378090.md#func_00379360), [`func_00379400`](game_378090.md#func_00379400).
+Listed in `jtbl_00415540`. Calls in other units [`fogset_set_color`](game_378090.md#fogset_set_color), [`fogset_set_range`](game_378090.md#fogset_set_range).
 
 ### `script_op_415540_24`
 
@@ -296,7 +296,7 @@ Listed in `jtbl_00415540`.
 
 ### `script_op_board_cell_effect`
 
-`0x2CD5F0`, 352 bytes, guarded.
+`0x2CD5F0`, 352 bytes, guarded (72.7%).
 
 Starts an effect at a board cell (op[0] != 0) or at the saved position, then waits for the camera node.
 
@@ -304,7 +304,7 @@ Listed in `jtbl_00415540`. Calls in other units [`func_002B13B0`](game_2AFC10.md
 
 ### `script_op_board_set_color`
 
-`0x2CD750`, 160 bytes, guarded.
+`0x2CD750`, 160 bytes, guarded (84.4%).
 
 Sets the board's colour (op[0..3] as r, g, b, a) with two 16-bit operands, probably a time and a mode.
 
@@ -312,7 +312,7 @@ Listed in `jtbl_00415540`. Calls in other units [`board_set_color`](game_35A5E0.
 
 ### `script_op_board_set_alpha`
 
-`0x2CD7F0`, 144 bytes, guarded.
+`0x2CD7F0`, 144 bytes, guarded (88.7%).
 
 Sets the board's alpha op[0] with two 16-bit operands, probably a time and a mode.
 
@@ -328,7 +328,7 @@ Listed in `jtbl_00415540`. Calls in other units [`func_0035EA20`](game_35A5E0.md
 
 ### `script_op_board_flagged_alpha`
 
-`0x2CD920`, 336 bytes, guarded.
+`0x2CD920`, 336 bytes, guarded (83.5%).
 
 Sets the alpha of every stage entry of the board that has flag 0x80000.
 
@@ -344,7 +344,7 @@ Listed in `jtbl_00415540`. Calls in other units [`board_show_part`](game_35A5E0.
 
 ### `script_op_board_slots_show_part`
 
-`0x2CDAF0`, 272 bytes, guarded.
+`0x2CDAF0`, 272 bytes, guarded (86.8%).
 
 Shows (op[3] != 0) or hides part op[2] of the board entries op[0]..op[1].
 
@@ -352,7 +352,7 @@ Listed in `jtbl_00415540`. Calls in other units [`actor_show_part`](game_337FF0.
 
 ### `script_op_board_slots_move`
 
-`0x2CDC00`, 512 bytes, guarded.
+`0x2CDC00`, 512 bytes, guarded (95.3%).
 
 Moves the board entries op[0]..op[1] to a position in hundredths.
 
@@ -360,7 +360,7 @@ Listed in `jtbl_00415540`. Calls in other units [`func_002B03F0`](game_2AFC10.md
 
 ### `script_op_board_slots_set_color`
 
-`0x2CDE00`, 240 bytes, guarded.
+`0x2CDE00`, 240 bytes, guarded (76.1%).
 
 Calls board_entry_set_color with a colour on board slots op[0]..op[1].
 
@@ -368,7 +368,7 @@ Listed in `jtbl_00415540`. Calls in other units [`board_entry_set_color`](game_3
 
 ### `script_op_board_slots_set_alpha`
 
-`0x2CDEF0`, 224 bytes, guarded.
+`0x2CDEF0`, 224 bytes, guarded (81.3%).
 
 Calls board_entry_set_alpha on board slots op[0]..op[1].
 
@@ -432,7 +432,7 @@ Listed in `jtbl_00415540`. Calls in other units [`cam_anim_set_clip`](game_3654B
 
 ### `script_op_board_slot_clip`
 
-`0x2CE320`, 208 bytes, guarded.
+`0x2CE320`, 208 bytes, guarded (93.3%).
 
 Sets the clip of board slot op[0]'s stage entry to op[1] (actor_set_clip), when the slot holds an entry.
 
@@ -440,7 +440,7 @@ Listed in `jtbl_00415540`. Calls in other units [`actor_set_clip`](game_337FF0.m
 
 ### `script_op_board_slot_add_cells`
 
-`0x2CE3F0`, 400 bytes, guarded.
+`0x2CE3F0`, 400 bytes, guarded (99.1%).
 
 Gives the slot's entry a new id list (op[0] bit 7), or adds the id of each cell of a rectangle to the list.
 
@@ -456,7 +456,7 @@ Listed in `g_script_ops`.
 
 ### `script_op_actor_add`
 
-`0x2CE5B0`, 688 bytes, guarded.
+`0x2CE5B0`, 688 bytes, guarded (94.9%).
 
 Adds an actor at a new stage entry, then waits for the entry to load.
 
@@ -464,7 +464,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`stage_entry_create`](game_2AB7
 
 ### `script_op_actor_place`
 
-`0x2CE860`, 288 bytes, guarded.
+`0x2CE860`, 288 bytes, guarded (92.4%).
 
 Places the actor op[2] at a position with an angle in degrees, read from the script start.
 
@@ -472,7 +472,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`func_0032D640`](game_32B1C0.md
 
 ### `script_op_actor_show`
 
-`0x2CE980`, 288 bytes, guarded.
+`0x2CE980`, 288 bytes, guarded (99.2%).
 
 Shows (op[1] != 0) or hides the actors of code op[0] (0xFF all 32, 0x40-0x7F all of an owner) that are present and not flagged 0x8000 (actor_show).
 
@@ -488,7 +488,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`func_002B03F0`](game_2AFC10.md
 
 ### `script_op_actor_state`
 
-`0x2CECB0`, 1136 bytes, guarded.
+`0x2CECB0`, 1136 bytes, guarded (96.3%).
 
 Changes an actor's state and pose from an operand mask; the fades depend on the state and flag 0x445.
 
@@ -556,7 +556,7 @@ Listed in `jtbl_004155F0`.
 
 ### `script_op_actor_set_alpha`
 
-`0x2CF540`, 352 bytes, guarded.
+`0x2CF540`, 352 bytes, guarded (93.7%).
 
 Calls actor_set_alpha (alpha op[1], two 16-bit operands) on the actors of code op[0].
 

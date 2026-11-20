@@ -48,7 +48,7 @@ Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/color.h`](../../include/game/color.h): `UnkColor`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
@@ -120,7 +120,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2
 
 ### `script_op_camera_turn_corner`
 
-`0x2BFEA0`, 416 bytes, guarded.
+`0x2BFEA0`, 416 bytes, guarded (38.0%).
 
 Script opcode over several steps: turns g_camera to one of four diagonal y angles by op[0] (0x10, 0x20, 0x40, other) over 60 frames in camera mode 5, then sets mode 11 (0 skips the turn).
 
@@ -160,7 +160,7 @@ Listed in `jtbl_00415300`.
 
 ### `script_op_camera_move_to_state`
 
-`0x2C0080`, 1824 bytes, guarded; no comment yet.
+`0x2C0080`, 1824 bytes, guarded (99.7%); no comment yet.
 
 Listed in `jtbl_00415300`. Calls [`cam_set_focus_actors`](#cam_set_focus_actors); in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`func_002B09D0`](game_2AFC10.md#func_002b09d0), [`func_002B0AE0`](game_2AFC10.md#func_002b0ae0), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0) and 7 more.
 
@@ -254,7 +254,7 @@ Listed in `jtbl_00415300`.
 
 ### `script_op_415300_40`
 
-`0x2C1340`, 208 bytes, guarded.
+`0x2C1340`, 208 bytes, guarded (36.3%).
 
 Script opcode: sets the vector at 0xB0 of the current node's g_cam_anims entry from three s16 operands; returns 1. Its use is unknown.
 
@@ -262,7 +262,7 @@ Listed in `jtbl_00415300`.
 
 ### `script_op_415300_41`
 
-`0x2C1410`, 240 bytes, guarded.
+`0x2C1410`, 240 bytes, guarded (57.8%).
 
 Script opcode: sets the vector at 0xC0 of the current node's g_cam_anims entry from three s16 operands in thousandths; returns 1. Its use is unknown.
 
@@ -270,7 +270,7 @@ Listed in `jtbl_00415300`.
 
 ### `script_op_camera_anim_time`
 
-`0x2C1500`, 256 bytes, guarded.
+`0x2C1500`, 256 bytes, guarded (100.0%).
 
 Script opcode: op[0] 0 sets the current camera animation's position to op[1..2] frames (in nanoseconds), 1 sets its end there (cam_anim_set_end); returns 1.
 
@@ -302,7 +302,7 @@ Called by [`script_op_camera_move_to_state`](#script_op_camera_move_to_state). C
 
 ### `script_op_camera_shift_target`
 
-`0x2C1840`, 320 bytes, guarded.
+`0x2C1840`, 320 bytes, guarded (99.7%).
 
 Script opcode: moves g_camera's look-at target by an s16 offset in tenths over a time (cam_move_target); returns 1.
 
@@ -326,7 +326,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_set_state`](game_36DCC0
 
 ### `script_op_camera_store_var`
 
-`0x2C1A30`, 288 bytes, guarded.
+`0x2C1A30`, 288 bytes, guarded (65.4%).
 
 Script opcode: stores a value of camera node op[2] in script variable op[0]: op[1] 1 its y angle in thousandths of a radian (made positive), 0 its distance; returns 1.
 
@@ -358,7 +358,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_node_set_fov`](game_2B2
 
 ### `script_op_camera_turn_side`
 
-`0x2C22E0`, 320 bytes, guarded.
+`0x2C22E0`, 320 bytes, guarded (84.8%).
 
 Script opcode: turns g_camera's y angle to one of four diagonals (op[0] 0-3) over a time; returns 1.
 
@@ -366,7 +366,7 @@ Listed in `jtbl_00415300`. Calls in other units [`func_002B0730`](game_2AFC10.md
 
 ### `script_op_camera_add_distance`
 
-`0x2C2420`, 144 bytes, guarded.
+`0x2C2420`, 144 bytes, guarded (99.4%).
 
 Script opcode: changes g_camera's distance by the s16 op[0..1] over a time (cam_add_distance). It sets g_script_pos to 8 rather than adding 8, as the game does; returns 1.
 
@@ -374,7 +374,7 @@ Listed in `jtbl_00415300`. Calls in other units [`cam_add_distance`](game_2AFC10
 
 ### `script_op_camera_target_actor_cell`
 
-`0x2C24B0`, 272 bytes, guarded.
+`0x2C24B0`, 272 bytes, guarded (99.9%).
 
 Script opcode: moves the camera over actor op[0], 0.4 above 1.25 times its board cell's height.
 
@@ -390,7 +390,7 @@ Called by [`script_op_camera_target_actor_cell`](#script_op_camera_target_actor_
 
 ### `board_cell_index_at`
 
-`0x2C2630`, 128 bytes, guarded.
+`0x2C2630`, 128 bytes, guarded (89.7%).
 
 Returns the index of g_board's cell under a world position: x / 10 + z / 10 times the width of the current grid.
 
@@ -428,7 +428,7 @@ Listed in `jtbl_004153F0`. Calls in other units [`func_002B2B40`](game_2AFC10.md
 
 ### `script_op_camera_set_points`
 
-`0x2C2840`, 336 bytes, guarded.
+`0x2C2840`, 336 bytes, guarded (87.7%).
 
 Script opcode: gives g_camera op[0] 2D points (s16 pairs after a time and a mode) through camera_node_set_points, in a temporary buffer; returns 1. The points may be the node's screen region.
 
@@ -436,7 +436,7 @@ Listed in `jtbl_004153F0`. Calls in other units `operator_new` (Alchemy), `func_
 
 ### `script_op_camera_set_flags`
 
-`0x2C2990`, 160 bytes, guarded.
+`0x2C2990`, 160 bytes, guarded (96.8%).
 
 Script opcode: sets (op[2] != 0) or clears the 16 bits op[0..1] in the high half of g_camera's flags (func_002B2B70); returns 1.
 

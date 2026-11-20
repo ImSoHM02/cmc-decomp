@@ -53,7 +53,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/ai.h`](../../include/game/ai.h): `AIMove`, `BattleAI`, `AISettings`.
 
 ## Globals
@@ -146,7 +146,7 @@ Called by [`ai_build_side1_moves`](#ai_build_side1_moves), [`func_003C8560`](#fu
 
 ### `ai_terrain_element`
 
-`0x3BE560`, 448 bytes, guarded.
+`0x3BE560`, 448 bytes, guarded (72.0%).
 
 The element whose terrain bonuses add up highest over the whole board (the first on a tie).
 
@@ -356,7 +356,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit10_score`
 
-`0x3C1750`, 144 bytes, guarded.
+`0x3C1750`, 144 bytes, guarded (92.1%).
 
 Criterion 10's score handler (g_ai_score_funcs[10]): 15 unless the actor's cell halfword 6 is below the card info's 0x0E plus the cell byte 4 times the actor's 0x144, then 0.
 
@@ -372,7 +372,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit11_score`
 
-`0x3C17F0`, 208 bytes, guarded.
+`0x3C17F0`, 208 bytes, guarded (99.6%).
 
 Criterion 11's score handler (g_ai_score_funcs[11]): from AI level 5, 10 when the actor's cell byte 4 is not 0.
 
@@ -444,7 +444,7 @@ Listed in `g_ai_score_funcs`.
 
 ### `ai_crit16_value`
 
-`0x3C1980`, 480 bytes, guarded.
+`0x3C1980`, 480 bytes, guarded (85.5%).
 
 Criterion 16's value handler (g_ai_value_funcs[16]): scores each of the actor's live attack moves with battle_attack_calc_at (the damage, or for a kill a score set by the AI level) into the move, and returns the best move score.
 
@@ -516,7 +516,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit20_score`
 
-`0x3C1CE0`, 416 bytes, guarded.
+`0x3C1CE0`, 416 bytes, guarded (59.8%).
 
 Criterion 20's score handler (g_ai_score_funcs[20]): from AI level 4, 5 when one of the actor's attack moves targets an actor whose element it beats (Element_affinity).
 
@@ -532,7 +532,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit21_score`
 
-`0x3C1E90`, 432 bytes, guarded.
+`0x3C1E90`, 432 bytes, guarded (99.8%).
 
 Criterion 21's score handler (g_ai_score_funcs[21]): from AI level 4, 20 when an attack move targets card 0x115 or the other side has exactly two live actors.
 
@@ -548,7 +548,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit22_score`
 
-`0x3C2050`, 592 bytes, guarded.
+`0x3C2050`, 592 bytes, guarded (79.5%).
 
 Criterion 22's score handler (g_ai_score_funcs[22]): from AI level 6, 10 when an attack target stands between the actor and the opposing master (see the comment in the body on card 0x115).
 
@@ -556,7 +556,7 @@ Listed in `g_ai_score_funcs`.
 
 ### `ai_crit23_value`
 
-`0x3C22A0`, 400 bytes, guarded.
+`0x3C22A0`, 400 bytes, guarded (73.2%).
 
 Criterion 23's value handler (g_ai_value_funcs[23]): for each of the actor's attack moves, counts the other actors with a move on the same target; returns 1 plus the smallest count, a minimum that starts at 0 as written.
 
@@ -580,7 +580,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit24_score`
 
-`0x3C24C0`, 448 bytes, guarded.
+`0x3C24C0`, 448 bytes, guarded (90.1%).
 
 Criterion 24's score handler (g_ai_score_funcs[24]): from AI level 3, 10 when an attack move's cell has the actor's element as its best terrain element.
 
@@ -596,7 +596,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit25_score`
 
-`0x3C2690`, 240 bytes, guarded.
+`0x3C2690`, 240 bytes, guarded (99.8%).
 
 Criterion 25's score handler (g_ai_score_funcs[25]): from AI level 3, -2 times the actor's cell byte 4.
 
@@ -612,7 +612,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit26_score`
 
-`0x3C2790`, 256 bytes, guarded.
+`0x3C2790`, 256 bytes, guarded (93.0%).
 
 Criterion 26's score handler (g_ai_score_funcs[26]): from AI level 3, -10 under the cell test of criterion 10, else 0.
 
@@ -628,7 +628,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit27_score`
 
-`0x3C28A0`, 544 bytes, guarded.
+`0x3C28A0`, 544 bytes, guarded (85.9%).
 
 Criterion 27's score handler (g_ai_score_funcs[27]): from AI level 3, 10 when the actor has an attack move on an opposing actor that is no farther from it than that actor's distance to its opposing master (ai_dist_enemy_master).
 
@@ -804,7 +804,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit38_score`
 
-`0x3C2F20`, 256 bytes, guarded.
+`0x3C2F20`, 256 bytes, guarded (93.0%).
 
 Criterion 38's score handler (g_ai_score_funcs[38]): from AI level 4, 5 under the cell test of criterion 10, else 0.
 
@@ -820,7 +820,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit39_score`
 
-`0x3C3030`, 240 bytes, guarded.
+`0x3C3030`, 240 bytes, guarded (99.8%).
 
 Criterion 39's score handler (g_ai_score_funcs[39]): from AI level 4, twice the actor's cell byte 4 for any card but 0x115.
 
@@ -836,7 +836,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit40_score`
 
-`0x3C3130`, 160 bytes, guarded.
+`0x3C3130`, 160 bytes, guarded (82.4%).
 
 Criterion 40's score handler (g_ai_score_funcs[40]): 5 times the actor's cell byte 4 for card 0x115 only.
 
@@ -852,7 +852,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit41_score`
 
-`0x3C31E0`, 496 bytes, guarded.
+`0x3C31E0`, 496 bytes, guarded (82.5%).
 
 Criterion 41's score handler (g_ai_score_funcs[41]): from AI level 4, 4 when the actor's element loses to its cell's best terrain element (Element_affinity -1).
 
@@ -964,7 +964,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit48_score`
 
-`0x3C35D0`, 336 bytes, guarded.
+`0x3C35D0`, 336 bytes, guarded (99.7%).
 
 Criterion 48's score handler (g_ai_score_funcs[48]): 30 when an attack move targets card 0x115 or the other side has exactly two live actors (criterion 21 without the level test).
 
@@ -980,7 +980,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit49_score`
 
-`0x3C3730`, 144 bytes, guarded.
+`0x3C3730`, 144 bytes, guarded (91.3%).
 
 Criterion 49's score handler (g_ai_score_funcs[49]): 30 unless the actor's cell halfword 6 is below the card info's 0x0E plus the actor's 0x144, then 0.
 
@@ -1212,7 +1212,7 @@ Listed in `g_ai_score_funcs`.
 
 ### `ai_reset`
 
-`0x3C39D0`, 512 bytes, guarded.
+`0x3C39D0`, 512 bytes, guarded (70.3%).
 
 Clears every actor's values and criterion scores, then fills the summary fields: the element of side 1's master, the board's and the field's elements, and each side's count of live actors with card info bit 3 and not bit 4.
 
@@ -1228,7 +1228,7 @@ Called from 2 functions in other units (game_2E2C60). Calls [`ai_select_actors`]
 
 ### `ai_weigh_criteria`
 
-`0x3C3C10`, 1136 bytes, guarded.
+`0x3C3C10`, 1136 bytes, guarded (73.4%).
 
 Scores criteria 0-15 (weights 1 for 0-5, 2 for 6, 0 for 7-15) after ai_select_actors(ai, 0x12), then clears those scores for each actor whose AI setting kind (0x10-0x13) rules it out this turn; returns 0.
 
@@ -1236,7 +1236,7 @@ Called from 2 functions in other units (game_2E2C60). Calls [`ai_select_actors`]
 
 ### `ai_weigh_attack_criteria`
 
-`0x3C4080`, 432 bytes, guarded.
+`0x3C4080`, 432 bytes, guarded (77.1%).
 
 Scores the attack criteria 0x10, 0x12, 0x15-0x17 and 0x19-0x1D (weights 5, 6, then 4), then clears scores 0x10-0x1D of every actor that has no live attack move (flags 1 and 4, not 0x10) left; returns 0.
 
@@ -1388,7 +1388,7 @@ Called by [`func_003CC6A0`](#func_003cc6a0). Calls [`ai_reach_map`](#ai_reach_ma
 
 ### `ai_enemy_attack_moves`
 
-`0x3CC4C0`, 480 bytes, guarded.
+`0x3CC4C0`, 480 bytes, guarded (87.4%).
 
 The fewest moves after which some live actor of the other side can attack actor `index`'s cell (a ai_reach_map map of 8 rounds from each, other actors not blocking), or 0xFFFF when none can.
 

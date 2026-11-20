@@ -116,13 +116,13 @@ Called by [`anim2d_key_read`](#anim2d_key_read).
 
 ### `anim2d_key_read_format4`
 
-`0x36EFB0`, 960 bytes, guarded; no comment yet.
+`0x36EFB0`, 960 bytes, guarded (94.3%); no comment yet.
 
 Called by [`anim2d_key_read`](#anim2d_key_read).
 
 ### `anim2d_key_read_format6`
 
-`0x36F370`, 752 bytes, guarded; no comment yet.
+`0x36F370`, 752 bytes, guarded (98.4%); no comment yet.
 
 Called by [`anim2d_key_read`](#anim2d_key_read).
 
@@ -136,25 +136,25 @@ Called by [`anim2d_key_step`](#anim2d_key_step). Calls in other units [`anim2d_k
 
 ### `anim2d_key_apply_unit`
 
-`0x36F750`, 1536 bytes, guarded; no comment yet.
+`0x36F750`, 1536 bytes, guarded (76.3%); no comment yet.
 
 Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`func_002B0160`](game_2AFC10.md#func_002b0160), [`func_002B0210`](game_2AFC10.md#func_002b0210), [`func_002B04E0`](game_2AFC10.md#func_002b04e0), [`func_002B0540`](game_2AFC10.md#func_002b0540), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0), [`layer2d_model_prefix_textures`](game_317E20.md#layer2d_model_prefix_textures) and 8 more.
 
 ### `anim2d_key_apply_image`
 
-`0x36FD50`, 1152 bytes, guarded; no comment yet.
+`0x36FD50`, 1152 bytes, guarded (67.2%); no comment yet.
 
 Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`func_002B0160`](game_2AFC10.md#func_002b0160), [`func_002B0210`](game_2AFC10.md#func_002b0210), [`func_002B04E0`](game_2AFC10.md#func_002b04e0), [`func_002B0540`](game_2AFC10.md#func_002b0540), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0), [`store_s32`](game_31DE60.md#store_s32) and 3 more.
 
 ### `anim2d_key_apply_anim`
 
-`0x3701D0`, 880 bytes, guarded; no comment yet.
+`0x3701D0`, 880 bytes, guarded (77.7%); no comment yet.
 
 Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`func_002B0160`](game_2AFC10.md#func_002b0160), [`func_002B0210`](game_2AFC10.md#func_002b0210), [`func_002B04E0`](game_2AFC10.md#func_002b04e0), [`func_002B0540`](game_2AFC10.md#func_002b0540), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0), [`anim2d_set_sort_key`](game_373860.md#anim2d_set_sort_key) and 2 more.
 
 ### `anim2d_file_tables_init`
 
-`0x370540`, 336 bytes, guarded.
+`0x370540`, 336 bytes, guarded (45.3%).
 
 Fills the two file id tables (resources, nested animations): table 3 and base id << 8 for each high byte of an id, and hands them to the empty stubs func_003B9430/func_003B9440.
 
@@ -178,7 +178,7 @@ Called from 2 functions in other units (game_373860). Calls [`anim2d_res_release
 
 ### `anim2d_res_acquire`
 
-`0x370720`, 592 bytes, guarded.
+`0x370720`, 592 bytes, guarded (94.2%).
 
 Takes a use of the resource: when it has no object yet, finds its loaded file in the queue g_file_queue (kinds 0 and 1 map the id through g_anim2d_res_tables/g_anim2d_res_bases, kind 2 through g_anim2d_sub_tables/g_anim2d_sub_bases) and creates the object from it. Returns 0 while the file is not loaded. With arg1 set it only checks (the request stays queued, the count is not raised).
 
@@ -202,7 +202,7 @@ Called by [`anim2d_res_construct`](#anim2d_res_construct).
 
 ### `anim2d_res_release`
 
-`0x370A90`, 192 bytes, guarded.
+`0x370A90`, 192 bytes, guarded (89.9%).
 
 Frees the resource's object (a g_layer2d unit, an image object or an animation) unless it is borrowed (flags bit 1), then clears the slot and the count.
 
@@ -226,7 +226,7 @@ Called by [`anim2d_res_acquire`](#anim2d_res_acquire). Calls in other units [`an
 
 ### `anim2d_res_request_load`
 
-`0x370D30`, 400 bytes, guarded.
+`0x370D30`, 400 bytes, guarded (66.5%).
 
 Queues the resource's file in g_file_queue at `priority` (the animation's play time); anim2d_res_on_loaded or anim2d_res_on_loaded_anim creates the object once the file is loaded.
 
@@ -258,7 +258,7 @@ Called by [`func_00370EF0`](#func_00370ef0). Calls in other units `func_0014F610
 
 ### `anim2d_inst_get_corners`
 
-`0x370FA0`, 352 bytes, guarded.
+`0x370FA0`, 352 bytes, guarded (82.2%).
 
 Reads the voice's four channel values (rounded) into out[3], out[1], out[2], out[0].
 
@@ -266,19 +266,19 @@ Called from 1 function in other units (game_373860). Calls in other units [`laye
 
 ### `func_00371100`
 
-`0x371100`, 208 bytes, guarded; no comment yet.
+`0x371100`, 208 bytes, guarded (83.7%); no comment yet.
 
 Called from 1 function in other units (game_373860). Calls in other units [`store_s32`](game_31DE60.md#store_s32), [`anim2d_set_sort_key`](game_373860.md#anim2d_set_sort_key).
 
 ### `func_003711D0`
 
-`0x3711D0`, 384 bytes, guarded; no comment yet.
+`0x3711D0`, 384 bytes, guarded (92.0%); no comment yet.
 
 Called from 1 function in other units (game_373860).
 
 ### `anim2d_inst_create_2d`
 
-`0x371350`, 560 bytes, guarded.
+`0x371350`, 560 bytes, guarded (95.4%).
 
 Starts a voice on a copy of a playing kind 0 or kind 1 sound.
 
@@ -286,7 +286,7 @@ Called by [`anim2d_key_run_res`](#anim2d_key_run_res), [`anim2d_key_run_group`](
 
 ### `anim2d_inst_create_anim`
 
-`0x371580`, 304 bytes, guarded.
+`0x371580`, 304 bytes, guarded (94.4%).
 
 Starts a voice on a copy of a playing kind 2 sound.
 
@@ -294,7 +294,7 @@ Called by [`anim2d_key_run_sub`](#anim2d_key_run_sub). Calls in other units [`fu
 
 ### `anim2d_inst_apply_key`
 
-`0x3716B0`, 400 bytes, guarded.
+`0x3716B0`, 400 bytes, guarded (92.1%).
 
 Applies a key to the voice's sound; mode bits 0x4000 and 0x8000 lock some key types out.
 
@@ -310,7 +310,7 @@ Called from 1 function in other units (game_373860). Calls in other units `opera
 
 ### `anim2d_inst_array_free`
 
-`0x371980`, 416 bytes, guarded.
+`0x371980`, 416 bytes, guarded (92.5%).
 
 Deletes every voice of the array and the array; returns 0 (the old count if there was no array).
 
@@ -318,7 +318,7 @@ Called from 3 functions in other units (game_373860). Calls in other units `func
 
 ### `anim2d_inst_find_id`
 
-`0x371B20`, 384 bytes, guarded.
+`0x371B20`, 384 bytes, guarded (97.2%).
 
 Finds the active voice with byte 0x05 equal to `priority` in an array sorted by anim2d_inst_compare_id; the key is a local voice.
 
@@ -326,7 +326,7 @@ Called from 1 function in other units (game_373860). Calls [`anim2d_inst_compare
 
 ### `anim2d_inst_find_order`
 
-`0x371CA0`, 384 bytes, guarded.
+`0x371CA0`, 384 bytes, guarded (97.2%).
 
 As anim2d_inst_find_id on byte 0x06, in an array sorted by anim2d_inst_compare_order.
 
@@ -358,7 +358,7 @@ Called from 1 function in other units (game_373860). Calls [`anim2d_key_read_for
 
 ### `anim2d_key_step`
 
-`0x372060`, 576 bytes, guarded.
+`0x372060`, 576 bytes, guarded (99.9%).
 
 Applies a read key to `target` once (state 1 when applied, -1 when refused), then counts its value down by the frame time; resets the key when it runs out.
 
@@ -366,7 +366,7 @@ Called from 1 function in other units (game_373860). Calls [`key_store_slot`](#k
 
 ### `anim2d_key_run_res`
 
-`0x3722A0`, 1200 bytes, guarded.
+`0x3722A0`, 1200 bytes, guarded (100.0%).
 
 Runs a key on a voice of the item's own sounds: type 0 stops the voice and its sound, type 1 starts sound arg.b[0] on it, every type except 0 then goes to anim2d_inst_apply_key. Voices with mode bit 2, and type 1 with sound 0xFF, go to anim2d_key_run_group. Returns the voice, 0, or -1 when the sound can't start. The game inlines anim2d_res_release here. The item comes in untyped: the game copies it to its saved register only after the first test, as a cast into a local does (a typed parameter is copied at entry); the same in anim2d_key_run_group and anim2d_key_run_sub.
 
@@ -374,7 +374,7 @@ Called from 1 function in other units (game_373860). Calls [`anim2d_res_acquire`
 
 ### `anim2d_key_run_group`
 
-`0x372750`, 1504 bytes, guarded.
+`0x372750`, 1504 bytes, guarded (95.8%).
 
 anim2d_key_run_res for sound groups: type 0 releases every sound of the voice's group, type 1 checks that the whole group arg.b[1] can start, starts it last member first and puts the voice on the first member (mode bit 2); every type except 0 then goes to anim2d_inst_apply_key.
 
@@ -382,7 +382,7 @@ Called by [`anim2d_key_run_res`](#anim2d_key_run_res). Calls [`anim2d_res_acquir
 
 ### `anim2d_key_run_sub`
 
-`0x372D30`, 1024 bytes, guarded.
+`0x372D30`, 1024 bytes, guarded (100.0%).
 
 anim2d_key_run_res for the item's sub-items (kind 2 sounds at 0x108): type 0 stops the voice and its sound, type 1 starts sub-item arg.b[0], other types go to anim2d_inst_apply_key.
 
@@ -390,7 +390,7 @@ Called from 1 function in other units (game_373860). Calls [`anim2d_res_acquire`
 
 ### `anim2d_res_on_loaded`
 
-`0x373130`, 192 bytes, guarded.
+`0x373130`, 192 bytes, guarded (99.3%).
 
 File queue callback for kind 0/1 resources: creates the object once the first loaded request has no smaller priority value and the animations' texture total stays under 0x200000 bytes. Returns 1 when created, -1 when not yet.
 
@@ -406,7 +406,7 @@ Called by [`anim2d_res_on_loaded_anim`](#anim2d_res_on_loaded_anim). Calls [`ani
 
 ### `anim2d_res_on_loaded_anim`
 
-`0x3732D0`, 608 bytes, guarded.
+`0x3732D0`, 608 bytes, guarded (85.9%).
 
 File queue callback for kind 2 resources: creates the nested animation (the game inlines anim2d_res_create_anim here), then queues every resource of it, with these callbacks.
 

@@ -89,7 +89,7 @@ Called by [`memfile_add`](#memfile_add). Called from 1 function in other units (
 
 ### `__ct__5StageFv`
 
-`Stage::Stage`: `0x2AB8F0`, 880 bytes, guarded; no comment yet.
+`Stage::Stage`: `0x2AB8F0`, 880 bytes, guarded (80.2%); no comment yet.
 
 Called by [`game_objects_create`](#game_objects_create). Calls [`func_002ABC60`](#func_002abc60); in other units [`__construct_array`](runtime.md#__construct_array), `instantiateFromPool__18igTextureStateAttrFP12igMemoryPool` (Alchemy), `instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool` (Alchemy), `instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool` (Alchemy), `instantiateFromPool__19igLightingStateAttrFP12igMemoryPool` (Alchemy), `func_0011DC00` (Alchemy) and 6 more.
 
@@ -117,7 +117,7 @@ Called by [`stage_entry_stop_chain`](#stage_entry_stop_chain). Called from 1 fun
 
 ### `stage_find_id`
 
-`0x2AC000`, 112 bytes, guarded.
+`0x2AC000`, 112 bytes, guarded (58.1%).
 
 The first slot from `start` whose entry has the id, or -1.
 
@@ -125,7 +125,7 @@ Called from 33 functions in other units (game_2B7750, game_2C3500, game_2D2310, 
 
 ### `memfile_add`
 
-`0x2AC070`, 400 bytes, guarded.
+`0x2AC070`, 400 bytes, guarded (96.8%).
 
 Registers a memory file: its name, data and size; returns its slot, or -1.
 
@@ -149,7 +149,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 ### `stage_update`
 
-`0x2AC3B0`, 800 bytes, guarded.
+`0x2AC3B0`, 800 bytes, guarded (90.8%).
 
 The stage's update: clips, entries (faders, scene updates), links that finished, then the entries waiting to be shown.
 
@@ -165,7 +165,7 @@ Called from 1 function in other units (game_2D2310).
 
 ### `func_002AC750`
 
-`0x2AC750`, 80 bytes, guarded.
+`0x2AC750`, 80 bytes, guarded (85.0%).
 
 The first clip in use whose word at 0x04 is `value`, or 320.
 
@@ -213,7 +213,7 @@ Called by [`stage_update`](#stage_update). Calls [`stage_clips_loading`](#stage_
 
 ### `stage_entry_create`
 
-`0x2ACDF0`, 576 bytes, guarded.
+`0x2ACDF0`, 576 bytes, guarded (83.6%).
 
 Creates a stage entry in `slot` (or the first free slot from 16 when negative) with a clip for `owner`; returns the slot, or -1.
 
@@ -259,7 +259,7 @@ Called by [`stage_entry_create`](#stage_entry_create), [`stage_entry_create_shor
 
 ### `stage_entry_create_short`
 
-`0x2AD190`, 576 bytes, guarded.
+`0x2AD190`, 576 bytes, guarded (83.6%).
 
 The same body as stage_entry_create without its three unused arguments: creates an entry in `slot` (or the first free slot from 16) with a clip for `owner`; returns the slot, or -1.
 
@@ -267,7 +267,7 @@ Called from 3 functions in other units (game_2C3500, game_2D2310, game_2D9980). 
 
 ### `stage_entry_create_data`
 
-`0x2AD3D0`, 608 bytes, guarded.
+`0x2AD3D0`, 608 bytes, guarded (83.5%).
 
 Creates an entry in `slot` (or the first free slot from 16) whose clip is loaded from data and size (stage_start_clip_data); returns the slot, or -1.
 
@@ -275,7 +275,7 @@ Called by [`stage_entry_create_parts`](#stage_entry_create_parts), [`stage_entry
 
 ### `stage_entry_create_clip_list`
 
-`0x2AD630`, 688 bytes, guarded.
+`0x2AD630`, 688 bytes, guarded (86.4%).
 
 As stage_entry_create_list, with the owner reference of clip `source`'s array.
 
@@ -299,7 +299,7 @@ Called by [`func_002AD8E0`](#func_002ad8e0). Called from 1 function in other uni
 
 ### `stage_entry_create_list`
 
-`0x2AD940`, 592 bytes, guarded.
+`0x2AD940`, 592 bytes, guarded (84.1%).
 
 Creates an entry in `slot` (or the first free slot from 16) whose clip is built from an object list (stage_start_clip_list); returns the slot, or -1.
 
@@ -345,7 +345,7 @@ Called from 1 function in other units (game_2A7270). Calls in other units [`scen
 
 ### `stage_entry_create_parts`
 
-`0x2ADF00`, 640 bytes, guarded.
+`0x2ADF00`, 640 bytes, guarded (78.6%).
 
 Creates one entry per part of a packed clip set: `data` holds pairs of little-endian offsets (start and end of each part, relative to the pair), ended by a zero end; without data, one entry per existing clip of the owner `id` (its top byte counts the parts). The entries after the first are chained to it (0x124/0x128) and follow it (pose_follow). Returns the first entry's slot, or -1.
 
@@ -353,7 +353,7 @@ Called from 4 functions in other units (game_2C3500, game_3239B0, game_37E970). 
 
 ### `stage_entry_create_part`
 
-`0x2AE180`, 448 bytes, guarded.
+`0x2AE180`, 448 bytes, guarded (87.2%).
 
 Creates the entry for part `*index` of a packed clip set (see stage_entry_create_parts) and advances `*index`; returns its slot, or -1.
 
@@ -361,7 +361,7 @@ Called from 1 function in other units (game_2C3500). Calls [`stage_entry_create_
 
 ### `stage_entry_stop_chain`
 
-`0x2AE340`, 496 bytes, guarded.
+`0x2AE340`, 496 bytes, guarded (92.1%).
 
 Stops the entry in `slot` and the chain of entries linked after it (0x128): their clips finish at their next wait.
 
@@ -417,7 +417,7 @@ Called by [`stage_entry_stop_chain`](#stage_entry_stop_chain).
 
 ### `pose_follow`
 
-`0x2AE5A0`, 288 bytes, guarded.
+`0x2AE5A0`, 288 bytes, guarded (82.3%).
 
 Copies the pose of `src` (a stage entry) to `pose` when `src` has one; 1 if copied, -1 when `src` has none, 0 when `src` is not on the stage.
 
@@ -433,7 +433,7 @@ Called by [`stage_load_queued_clip`](#stage_load_queued_clip). Called from 7 fun
 
 ### `entry_set_object_matrix`
 
-`0x2AE720`, 352 bytes, guarded.
+`0x2AE720`, 352 bytes, guarded (97.6%).
 
 Gives the entry its node and object (made on first use) and passes `arg2` to the object (virtual 0x8C).
 
@@ -465,7 +465,7 @@ Called from 2 functions in other units (game_2C3500, game_2E2C60). Calls in othe
 
 ### `entry_place_between`
 
-`0x2AEA30`, 368 bytes, guarded.
+`0x2AEA30`, 368 bytes, guarded (74.3%).
 
 Puts `entry` between two stage entries (slots in the low and high halves of `pair`), facing from the first to the second.
 
@@ -473,7 +473,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 ### `entry_place_at_camera`
 
-`0x2AEBA0`, 912 bytes, guarded.
+`0x2AEBA0`, 912 bytes, guarded (66.5%).
 
 Places `entry` in front of the camera: `packed` holds four signed bytes, the x, y and z offsets in the camera's frame and a scale change in percent; the entry gets the camera's matrix turned by pi, moved by the offset, with its axes scaled.
 
@@ -497,7 +497,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units [`func
 
 ### `entry_copy_node_matrix`
 
-`0x2AF070`, 128 bytes, guarded.
+`0x2AF070`, 128 bytes, guarded (82.1%).
 
 Copies node `pair >> 16` of the entry in slot `pair & 0xFFFF` into `entry`'s matrix.
 
@@ -505,7 +505,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 ### `entry_copy_node_position`
 
-`0x2AF0F0`, 160 bytes, guarded.
+`0x2AF0F0`, 160 bytes, guarded (79.5%).
 
 As entry_copy_node_matrix, the position only.
 
@@ -513,7 +513,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 ### `entry_copy_node_position_heading`
 
-`0x2AF190`, 224 bytes, guarded.
+`0x2AF190`, 224 bytes, guarded (84.3%).
 
 As entry_copy_node_matrix, the position, with the source entry's heading.
 
@@ -561,7 +561,7 @@ Called by [`fader_update`](#fader_update). Calls [`stage_entry_create_list`](#st
 
 ### `fader_update`
 
-`0x2AF500`, 928 bytes, guarded; no comment yet.
+`0x2AF500`, 928 bytes, guarded (77.7%); no comment yet.
 
 Called by [`stage_update`](#stage_update). Calls [`fader_spawn`](#fader_spawn); in other units [`func_002AFF50`](game_2AFC10.md#func_002aff50), [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`func_00338610`](game_337FF0.md#func_00338610), [`func_00338EA0`](game_337FF0.md#func_00338ea0) and 4 more.
 
@@ -575,7 +575,7 @@ Called by [`stage_update`](#stage_update). Calls in other units [`flag_test`](ga
 
 ### `entry_find_free_id`
 
-`0x2AF930`, 128 bytes, guarded.
+`0x2AF930`, 128 bytes, guarded (74.7%).
 
 Returns the first id in 0xE000..0xEFFF that no entry uses, or 0xFFFF.
 
@@ -583,7 +583,7 @@ Called from 1 function in other units (game_2C3500).
 
 ### `special_id_get`
 
-`0x2AF9B0`, 240 bytes, guarded.
+`0x2AF9B0`, 240 bytes, guarded (78.0%).
 
 The id of one of eight slots (0xF000-0xF007); other ids below 0xE000 pass through and 0xE000-0xEFFF give 0xFFFF.
 
@@ -591,7 +591,7 @@ Called from 29 functions in other units (game_2C3500, game_3AC190).
 
 ### `special_id_set`
 
-`0x2AFAA0`, 192 bytes, guarded.
+`0x2AFAA0`, 192 bytes, guarded (94.9%).
 
 Stores an id of 0xE000-0xEFFF in one of the eight slots.
 

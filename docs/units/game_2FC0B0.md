@@ -82,7 +82,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 ### `script_op_screen_light_set_rect`
 
-`0x2FC0B0`, 208 bytes, guarded.
+`0x2FC0B0`, 208 bytes, guarded (64.3%).
 
 Screen light opcode: sets light op[2]'s rectangle from x, y, w, h (16-bit operands), animated over a 16-bit frame count (light_set_rect).
 
@@ -90,7 +90,7 @@ Listed in `jtbl_004162D0`. Calls in other units [`light_set_rect`](game_31DE60.m
 
 ### `script_op_screen_light_set_color`
 
-`0x2FC180`, 128 bytes, guarded.
+`0x2FC180`, 128 bytes, guarded (68.7%).
 
 Screen light opcode: sets light op[2]'s colour from the RGBA operands over a frame count (light_set_color).
 
@@ -106,7 +106,7 @@ Listed in `jtbl_004162D0`. Calls in other units [`light_set_colors`](game_31DE60
 
 ### `script_op_screen_light_set_alpha`
 
-`0x2FC300`, 112 bytes, guarded.
+`0x2FC300`, 112 bytes, guarded (88.2%).
 
 Screen light opcode: sets light op[2]'s alpha over a frame count (light_set_alpha).
 
@@ -130,7 +130,7 @@ Listed in `jtbl_004162D0`.
 
 ### `script_op_screen_light_setup`
 
-`0x2FC3D0`, 384 bytes, guarded.
+`0x2FC3D0`, 384 bytes, guarded (60.6%).
 
 Screen light opcode: sets up light op[2] at once: rectangle, colour, blend bits and list (light_set_rect, light_set_color, light_set_blend, light_set_list), with no animation.
 
@@ -152,7 +152,7 @@ Listed in `jtbl_004162D0`. Calls in other units [`func_002AA630`](game_2A7270.md
 
 ### `script_op_4162D0_17`
 
-`0x2FC610`, 304 bytes, guarded; no comment yet.
+`0x2FC610`, 304 bytes, guarded (63.6%); no comment yet.
 
 Listed in `jtbl_004162D0`. Calls in other units [`sprite_animate_corner_color`](game_31DE60.md#sprite_animate_corner_color).
 
@@ -164,13 +164,13 @@ Listed in `jtbl_004162D0`.
 
 ### `script_op_4162D0_19`
 
-`0x2FC750`, 272 bytes, guarded; no comment yet.
+`0x2FC750`, 272 bytes, guarded (9.7%); no comment yet.
 
 Listed in `jtbl_004162D0`. Calls in other units [`func_002AFF50`](game_2AFC10.md#func_002aff50).
 
 ### `script_op_4162D0_20`
 
-`0x2FC860`, 208 bytes, guarded; no comment yet.
+`0x2FC860`, 208 bytes, guarded (26.0%); no comment yet.
 
 Listed in `jtbl_004162D0`. Calls in other units [`func_002B0870`](game_2AFC10.md#func_002b0870).
 
@@ -196,7 +196,7 @@ Listed in `jtbl_004162D0`. Calls in other units [`light_set_rect`](game_31DE60.m
 
 ### `snd_volume_ramps_update`
 
-`0x2FCA90`, 208 bytes, guarded.
+`0x2FCA90`, 208 bytes, guarded (82.5%).
 
 Runs one frame of the volume ramps: for each of the two voice songs g_snd_voice_songs and for the driver song g_snd_driver_song, status 0x82 ramps up and 0x83 ramps down. Returns 1.
 
@@ -204,7 +204,7 @@ Called by [`snd_update`](#snd_update). Calls [`snd_driver_song_ramp_up`](#snd_dr
 
 ### `snd_driver_song_ramp_up`
 
-`0x2FCB60`, 288 bytes, guarded.
+`0x2FCB60`, 288 bytes, guarded (94.0%).
 
 One frame of the driver song's ramp up: moves the level (16.16) towards the target over the frames left, then sends it as the song volume (RPC 0x04080000) with the stereo bit (0x011E0000); at the target, status 0x81. Returns 1.
 
@@ -212,7 +212,7 @@ Called by [`snd_volume_ramps_update`](#snd_volume_ramps_update). Calls [`snd_rpc
 
 ### `snd_driver_song_ramp_down`
 
-`0x2FCC80`, 336 bytes, guarded.
+`0x2FCC80`, 336 bytes, guarded (95.0%).
 
 One frame of the driver song's ramp down, as snd_driver_song_ramp_up; when it ends at level 0 with 0x0C clear, status 0x85 and the song stops (snd_driver_song_stop). Returns 1.
 
@@ -220,7 +220,7 @@ Called by [`snd_volume_ramps_update`](#snd_volume_ramps_update). Calls [`snd_rpc
 
 ### `snd_voice_song_ramp_up`
 
-`0x2FCDD0`, 176 bytes, guarded.
+`0x2FCDD0`, 176 bytes, guarded (95.3%).
 
 One frame of a voice song's ramp up: moves the level (16.16) towards the target over the frames left and writes it to the voices (snd_voice_song_apply_volume); at the target, status 0x81. Returns 1.
 
@@ -228,7 +228,7 @@ Called by [`snd_volume_ramps_update`](#snd_volume_ramps_update). Calls [`snd_voi
 
 ### `snd_voice_song_ramp_down`
 
-`0x2FCE80`, 224 bytes, guarded.
+`0x2FCE80`, 224 bytes, guarded (96.3%).
 
 One frame of a voice song's ramp down, as snd_voice_song_ramp_up; when it ends at level 0 with 0x0C clear, status 0x85 and the song stops (snd_voice_song_stop). Returns 1.
 
@@ -236,7 +236,7 @@ Called by [`snd_volume_ramps_update`](#snd_volume_ramps_update). Calls [`snd_voi
 
 ### `snd_voice_song_apply_volume`
 
-`0x2FCF60`, 592 bytes, guarded.
+`0x2FCF60`, 592 bytes, guarded (98.4%).
 
 Writes a voice song's level (0-127 scaled to 0x3FFF) to its two SPU2 voices (VOLL/VOLR, sceSdRemote params 0x000/0x100): voiceL fully left and voiceR fully right in stereo (g_settings bit 0), else half on both sides of each voice.
 
@@ -284,7 +284,7 @@ Called by [`snd_driver_song_ramp_up`](#snd_driver_song_ramp_up), [`snd_driver_so
 
 ### `func_002FDCB0`
 
-`0x2FDCB0`, 112 bytes, guarded.
+`0x2FDCB0`, 112 bytes, guarded (92.9%).
 
 Sets the master volume (sceSdRemote 0x0980/0x0A80, MVOLL/MVOLR) of both SPU2 cores to the low 16 bits of value, as snd_set_master_volume does.
 
@@ -308,7 +308,7 @@ Called from 1 function in other units (game_2B2C00). Calls in other units [`iop_
 
 ### `snd_update`
 
-`0x2FE4D0`, 192 bytes, guarded.
+`0x2FE4D0`, 192 bytes, guarded (98.7%).
 
 The sound system's per-frame update: func_003041B0, the volume ramps (snd_volume_ramps_update), the load work (func_002FD1B0, func_002FD830), one queued command (snd_queue_dispatch), and counts D_0049D6A8's float timer down by the frame step. Returns 1.
 
@@ -336,7 +336,7 @@ Called by [`snd_update`](#snd_update).
 
 ### `snd_effect_on`
 
-`0x2FE6B0`, 192 bytes, guarded.
+`0x2FE6B0`, 192 bytes, guarded (79.8%).
 
 Turns the SPU2 effect (reverb) on for both cores: effect volume EVOLL/EVOLR to 0x1428 (core 0) and 0x2850 (core 1), voices 0-18 sent to the effect (VMIXEL/VMIXER) and voices 19-23 dry (VMIXL/VMIXR).
 
@@ -344,7 +344,7 @@ Called from 1 function in other units (game_2B7750).
 
 ### `snd_effect_off`
 
-`0x2FE770`, 192 bytes, guarded.
+`0x2FE770`, 192 bytes, guarded (74.1%).
 
 Turns the SPU2 effect off for both cores: effect volume and effect sends 0, every voice dry.
 
@@ -376,7 +376,7 @@ Called by [`snd_voice_song_ramp_down`](#snd_voice_song_ramp_down).
 
 ### `snd_voice_songs_stop`
 
-`0x2FEC40`, 336 bytes, guarded.
+`0x2FEC40`, 336 bytes, guarded (99.0%).
 
 Stops the current voice song g_snd_voice_song and the record after it (snd_voice_song_stop on each).
 
@@ -392,7 +392,7 @@ Called from 6 functions in other units (game_2E2C60, game_2E7D50, game_2F5850, g
 
 ### `snd_sound_stop`
 
-`0x2FF0F0`, 304 bytes, guarded.
+`0x2FF0F0`, 304 bytes, guarded (93.9%).
 
 Stops every started sound that matches sound (id << 8 \| bank) through RPC 0x01140000 with its entry + 1, and frees the entry. Returns 1.
 
@@ -416,7 +416,7 @@ Called from 45 functions in other units (game_2BB7A0, game_2C3500, game_2D2310, 
 
 ### `snd_channel_play`
 
-`0x2FF370`, 400 bytes, guarded.
+`0x2FF370`, 400 bytes, guarded (97.9%).
 
 Plays sound (id << 8 \| low byte) on the channel whose id is id \| 0x8000: RPC 0x04180000 with word 0 = 0, the channel + 6, volume scaled by D_0049D6B8 (at most 0x7F), pan (0x40 in mono), time and delay. Returns the volume.
 
@@ -472,7 +472,7 @@ Called from 9 functions in other units (game_2E7D50, game_2F5850, game_2F9AF0, g
 
 ### `func_002FF9E0`
 
-`0x2FF9E0`, 48 bytes, guarded.
+`0x2FF9E0`, 48 bytes, guarded (75.5%).
 
 Returns 1 while D_0049D6A8's float timer at 0x08 is non-zero.
 
@@ -480,7 +480,7 @@ Called from 1 function in other units (game_300F70).
 
 ### `snd_voice_cancel_queued`
 
-`0x2FFA10`, 176 bytes, guarded.
+`0x2FFA10`, 176 bytes, guarded (94.9%).
 
 Cancels the queued voices: sets D_0049D6A8's words to 0 and 1 and turns every queued 0x0C command after the one at the read pointer into 0x0F.
 
@@ -512,7 +512,7 @@ Called from 1 function in other units (game_2B7750).
 
 ### `snd_voice_count_queued`
 
-`0x2FFBC0`, 160 bytes, guarded.
+`0x2FFBC0`, 160 bytes, guarded (96.8%).
 
 Counts the queued commands (the ring g_snd_queue-g_snd_queue_current from its read pointer) whose top byte is 0x0C.
 
@@ -544,7 +544,7 @@ Listed in `D_00416350`. Calls [`snd_voice_song_fill`](#snd_voice_song_fill); in 
 
 ### `func_00300B60`
 
-`0x300B60`, 848 bytes, guarded.
+`0x300B60`, 848 bytes, guarded (99.1%).
 
 Sound command: sets channel g_snd_voice_song to level 0x46 (status 0x81), both voices' 0x200 parameter to 0xEB3, applies the level as snd_voice_song_apply_volume does, and drops the command at the queue head.
 

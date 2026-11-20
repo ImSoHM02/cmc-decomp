@@ -44,7 +44,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/orient.h`](../../include/game/orient.h): no types.
 - [`game/ranks.h`](../../include/game/ranks.h): `UnkRanks`.
@@ -69,7 +69,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 ### `actor_effect_add`
 
-`0x32B1C0`, 400 bytes, guarded.
+`0x32B1C0`, 400 bytes, guarded (99.6%).
 
 Starts the effect `id` of the actor's id table `kind` at `index` in a free effect slot (an object from actor_bone_select_add on the actor's stage entry); returns the slot, or -1 when the id is empty or all eight slots are taken.
 
@@ -117,7 +117,7 @@ Called by [`battle_attack_calc`](#battle_attack_calc). Called from 9 functions i
 
 ### `battle_attack_settle`
 
-`0x32BFF0`, 608 bytes, guarded.
+`0x32BFF0`, 608 bytes, guarded (98.6%).
 
 Settles the damage of an attack on `actor` (the target): game flags 0x427/0x429 force a hit on or off per side, a hit does at least 10 unless info bit 6 of 0x10 is set, and damage that reaches the target's HP (info 0x08) is cut to it and marks a knock-out (0x15; bit 0 of 0x16 when the excess is at least 30% of 0x138).
 
@@ -173,7 +173,7 @@ Called by [`func_0032D150`](#func_0032d150). Calls in other units [`func_002B073
 
 ### `func_0032D150`
 
-`0x32D150`, 80 bytes, guarded.
+`0x32D150`, 80 bytes, guarded (80.0%).
 
 Runs func_0032C6C0 with `arg1` and returns the kind bits of the actor's board cell.
 
@@ -181,7 +181,7 @@ Called from 2 functions in other units (game_2E2C60). Calls [`func_0032C6C0`](#f
 
 ### `actors_init`
 
-`0x32D1A0`, 336 bytes, guarded.
+`0x32D1A0`, 336 bytes, guarded (44.9%).
 
 Clears the actor block (the 32 actors and the globals after them) and resets every actor: no stage entry, empty id tables and effect slots, its index, then actor_reset.
 
@@ -189,7 +189,7 @@ Called from 1 function in other units (game_2B2C00). Calls [`actor_reset`](#acto
 
 ### `actor_reset`
 
-`0x32D2F0`, 304 bytes, guarded.
+`0x32D2F0`, 304 bytes, guarded (50.9%).
 
 Clears one actor (no entry, empty id tables) and points it at its info record, entry `index` of the 0x28-byte table at g_battle_state + 0x3A0, which it clears too.
 
@@ -197,7 +197,7 @@ Called by [`actors_init`](#actors_init), [`actor_spawn`](#actor_spawn). Called f
 
 ### `actor_spawn`
 
-`0x32D420`, 544 bytes, guarded.
+`0x32D420`, 544 bytes, guarded (93.4%).
 
 Puts an actor on stage entry `entryIndex` in `slot` (0xFF: the first free one) and returns the slot; the low 7 bits of `flags` are the side, 0x80 keeps the old state. When g_board's 0xD0 is positive it also creates a second entry (0x204, copied to 0x1BC) from the clip of the board's first listed entry.
 
@@ -229,7 +229,7 @@ Called from 1 function in other units (game_2D2310).
 
 ### `actor_step_to_free_cell`
 
-`0x32D6F0`, 944 bytes, guarded.
+`0x32D6F0`, 944 bytes, guarded (70.5%).
 
 Steps the actor towards a neighbouring free board cell when its own cell is taken: the left, right, back and front cells (10 units away) are tried in turn, the last one that qualifies wins; returns whether the remaining distance is within `range`.
 
@@ -245,7 +245,7 @@ Called from 2 functions in other units (game_2CF6A0, game_3239B0). Calls in othe
 
 ### `actors_update_float`
 
-`0x32DBD0`, 576 bytes, guarded.
+`0x32DBD0`, 576 bytes, guarded (95.7%).
 
 Per-frame float of all actors: a rising actor (0x800) counts 0x200 up to 20 by the frame time and then bobs (0x1000); a bobbing actor's y is its base y plus 0.2 sin of a frame counter (D_00493378 under game flag 0x43F, else D_0049337C) less 0.1.
 
@@ -349,7 +349,7 @@ Called from 1 function in other units (game_2CF6A0).
 
 ### `actors_update`
 
-`0x32E440`, 272 bytes, guarded.
+`0x32E440`, 272 bytes, guarded (53.6%).
 
 Per-frame update of the actors: the float (actors_update_float), then for each active actor that is not frozen (0x8000) func_00378090, the copy of the transform to 0x80 and actor_sync_entry; then func_00396B30 when there is a board.
 

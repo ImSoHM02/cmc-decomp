@@ -45,7 +45,7 @@ Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/cardman.h`](../../include/game/cardman.h): `CardManager`, `SaveChecksum`, `UnkCardRecord`, `CardFile`, `SaveEntry`, `SaveImage`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `UnkShopStats`, `UnkShopFlags`, `UnkShopEntry`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
@@ -202,7 +202,7 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`msg_
 
 ### `script_op_edit_board_size`
 
-`0x2E9A90`, 1200 bytes, guarded.
+`0x2E9A90`, 1200 bytes, guarded (96.9%).
 
 Battle opcode (step g_script_data.step): the board size editor. Step 0 takes the width and height of the board's current size into D_0049B948/D_0049B950; step 1 toggles which one the pad changes (0xA0), changes it by one (0x10 up, 0x40 down; ten with 0x800 held, kept in 1..99) and redraws window 0 with both, sets the size on 0x4000 and leaves on 0x2000.
 
@@ -246,7 +246,7 @@ Listed in `jtbl_00415F10`. Calls in other units `ig_object_release` (Alchemy), [
 
 ### `script_op_415F10_13`
 
-`0x2EEC30`, 960 bytes, guarded.
+`0x2EEC30`, 960 bytes, guarded (97.7%).
 
 Battle opcode (step g_script_data.step): script_op_415F10_14's twin for the tile values. Step 0 shows tile g_battle_state.vars.unk14E in window 0; step 1 steps the tile (pad 0x800/0x400, wrapping at 64), moves side 0's cursor (0x20/0x80), changes the tile's value under it by one (0x10 up to 100, 0x40 down to 0) and redraws, and leaves on 0x2000.
 
@@ -330,7 +330,7 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`entr
 
 ### `script_op_board_clear_heights`
 
-`0x2F0D70`, 144 bytes, guarded.
+`0x2F0D70`, 144 bytes, guarded (40.0%).
 
 Script opcode: clears the height of every board cell (hard-functions.md: the game copies the loop test above the loop and leaves a nop after it).
 
@@ -370,7 +370,7 @@ Listed in `D_00415F70`.
 
 ### `script_op_battle_init`
 
-`0x2F1650`, 3248 bytes, guarded.
+`0x2F1650`, 3248 bytes, guarded (98.0%).
 
 Battle opcode (sub-opcode g_script_data.args[0]): sets up the debug duel. 0 sets the duel defaults (two duelists named "MILLENARY SYMBOL", 500 points each) and the settings bits, 1 clears the battle state block first, 2 only clears it; then sets flag 0x4DC and clears 0x4A7.
 
@@ -434,7 +434,7 @@ Listed in `g_script_ops`. Calls in other units [`scene_objects_delete`](game_2A7
 
 ### `script_op_weighted_random_jump`
 
-`0x2F28F0`, 224 bytes, guarded.
+`0x2F28F0`, 224 bytes, guarded (97.2%).
 
 Script opcode: a weighted random jump. The operands are 4-byte entries (u16 weight first) up to a weight of 0xFFFF; one is picked by rand_n over the total and branched to through script_jump_table (operand size 3). The second loop stops on the running sum reaching 0xFFFF, not on the end marker, as the game does (hard-functions.md: registers only).
 
@@ -466,7 +466,7 @@ Listed in `jtbl_00415F80`. Calls in other units [`card_queue`](game_3D3290.md#ca
 
 ### `script_op_card_error_jump`
 
-`0x2F2DF0`, 144 bytes, guarded.
+`0x2F2DF0`, 144 bytes, guarded (71.8%).
 
 Script opcode: walks the 3-byte entries (a u16 offset, a key) to the one whose key is the card manager's error or 0xFF, and jumps by its offset (hard-functions.md: block layout and the nop after a call block).
 
@@ -490,7 +490,7 @@ Listed in `jtbl_00415F80`. Calls in other units [`card_queue`](game_3D3290.md#ca
 
 ### `script_op_card_load_battle`
 
-`0x2F3010`, 368 bytes, guarded.
+`0x2F3010`, 368 bytes, guarded (97.2%).
 
 Battle opcode: step 0 runs card command 2, step 1 command 8 for record unk010 once it is done, step 2 copies that record (record unk010 % 3 of the card buffer, past its first word) over the battle state, error 5 when its round byte is 0xFF. Any card error ends the opcode.
 
@@ -506,7 +506,7 @@ Listed in `jtbl_00415F80`. Calls in other units [`flag_test`](game_317E20.md#fla
 
 ### `script_op_card_scan_files`
 
-`0x2F3DA0`, 976 bytes, guarded.
+`0x2F3DA0`, 976 bytes, guarded (97.9%).
 
 NonMatching (docs/hard-functions.md): step 5's register choice. Battle opcode: loads the card pack, runs card commands 2 and 6, formats an unformatted card file (error 6), then reads the 27 card files three records at a time into the save image's 0x50-byte entries.
 
@@ -596,7 +596,7 @@ Listed in `jtbl_00415F80`. Calls in other units [`card_play_time_stop`](game_3D3
 
 ### `script_op_msg_load_files`
 
-`0x2F4CF0`, 736 bytes, guarded.
+`0x2F4CF0`, 736 bytes, guarded (99.9%).
 
 Multi-step opcode (g_script_data.step): loads message file g_script_file_id of group 4 from the script's buffer, then file g_script_file_id + 0x10 of group 0xE as message page 0x10, then the files D_0048FF4E[page] of group 0xE (0xFFFF skipped) while the page D_0049BB48 is below 10.
 
@@ -612,7 +612,7 @@ Listed in `jtbl_00415F80`.
 
 ### `script_op_context_restore`
 
-`0x2F5050`, 320 bytes, guarded.
+`0x2F5050`, 320 bytes, guarded (85.8%).
 
 Script opcode: with a nonzero operand, goes back to the script context script_op_context_save saved; otherwise puts the saved battle state back over the live one, keeping the live flags from 0xB4, the first word and bytes 0x183-0x185 (round 0), plays sound 0x403 and goes on. Misses on the byte copies' order (docs/hard-functions.md).
 

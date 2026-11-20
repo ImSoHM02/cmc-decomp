@@ -72,8 +72,9 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_rand_table` | `0x48FC60` | (no comment yet) |
 | `g_rand_index` | `0x48FD28` | (no comment yet) |
 | `g_frame_time` | `0x49339C` | (no comment yet) |
+| `g_ray_probe` | `0x505628` | (no comment yet) |
 
-Not named yet (11): `D_004372F8`, `D_00487800`, `D_0048F840`, `D_0048F844`, `D_0048F848`, `D_0048F84C`, `D_0048FC50`, `D_00493380`, `D_004933A0`, `D_004933A8`, `D_00505628`.
+Not named yet (10): `D_004372F8`, `D_00487800`, `D_0048F840`, `D_0048F844`, `D_0048F848`, `D_0048F84C`, `D_0048FC50`, `D_00493380`, `D_004933A0`, `D_004933A8`.
 
 ## Functions
 
@@ -193,7 +194,7 @@ Called from 5 functions in other units (game_2BFB00, game_373860). Calls [`camer
 
 ### `camera_node_move_point_x`
 
-`0x2B3540`, 272 bytes, guarded.
+`0x2B3540`, 272 bytes, guarded (98.2%).
 
 Sets point `index`'s x at once (time 0) or moves it there over `time` in (flags & 0xFF) + 1 steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Marks the strip changed (flag 0x20).
 
@@ -201,7 +202,7 @@ Called from 1 function in other units (game_373860). Calls [`anim_start`](#anim_
 
 ### `camera_node_move_point_y`
 
-`0x2B3650`, 272 bytes, guarded.
+`0x2B3650`, 272 bytes, guarded (98.3%).
 
 Sets point `index`'s y at once (time 0) or moves it there over `time` in (flags & 0xFF) + 1 steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Marks the strip changed (flag 0x20).
 
@@ -217,7 +218,7 @@ Called by [`camera_node_set_points`](#camera_node_set_points). Called from 1 fun
 
 ### `camera_node_write_points`
 
-`0x2B3840`, 176 bytes, guarded.
+`0x2B3840`, 176 bytes, guarded (95.1%).
 
 Closes the strip (the point after the last is the first) and writes it into the vertex array at 0x174, in its colour when flag 0x40000 is set, else black.
 
@@ -377,7 +378,7 @@ Called by [`game_init`](#game_init). Calls in other units [`heap_init`](game_2B7
 
 ### `anim_bit_alloc`
 
-`0x2B4CC0`, 224 bytes, guarded.
+`0x2B4CC0`, 224 bytes, guarded (65.8%).
 
 Finds the next free bit from the cursor on, wrapping at 0x200 and skipping full halfwords, marks it used and returns it; -1 when every bit is taken.
 
@@ -457,7 +458,7 @@ Called by [`camera_node_set_fov`](#camera_node_set_fov), [`camera_node_set_offse
 
 ### `anim_node_overlaps`
 
-`0x2B62B0`, 144 bytes, guarded.
+`0x2B62B0`, 144 bytes, guarded (99.0%).
 
 Whether another tracked node's value address lies inside this node's value (hard-functions.md: the game's loop-padding nop, and slot/start colouring).
 
@@ -489,7 +490,7 @@ Called by [`anim_start`](#anim_start), [`anim_node_update`](#anim_node_update). 
 
 ### `anim_node_wrap_angles`
 
-`0x2B6480`, 160 bytes, guarded.
+`0x2B6480`, 160 bytes, guarded (29.9%).
 
 Brings each target angle within half a turn of its start angle (hard-functions.md: the game reloads the constants on every pass).
 
@@ -577,7 +578,7 @@ Called from 5 functions in other units (game_30A050, game_317E20, game_31DE60, g
 
 ### `prev_power_of_two`
 
-`0x2B76D0`, 48 bytes, guarded.
+`0x2B76D0`, 48 bytes, guarded (74.0%).
 
 The largest power of two not above n (0 for n < 1).
 

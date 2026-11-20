@@ -32,7 +32,7 @@ Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 
 ## Globals
@@ -103,7 +103,7 @@ Listed in `jtbl_00415E00`. Calls in other units [`pad_vibrate`](game_2A7270.md#p
 
 ### `script_op_415E00_1`
 
-`0x2DFBE0`, 288 bytes, guarded.
+`0x2DFBE0`, 288 bytes, guarded (98.2%).
 
 Starts a vibration like script_op_vibrate_start with its time also in g_script_wait (when that is 0), counts the timer down once and returns 0x81 (timer cleared) while time is left, else 0x80: it does not wait the time out.
 
@@ -143,7 +143,7 @@ Listed in `g_script_ops`. Calls in other units [`func_002AB330`](game_2A7270.md#
 
 ### `script_op_wait_or_button`
 
-`0x2DFF50`, 368 bytes, guarded.
+`0x2DFF50`, 368 bytes, guarded (99.3%).
 
 Waits a 16-bit time that a press of the mask ends early (0x81); returns 1 when the time runs out or the skipWait option is set, 0x80 while waiting.
 
@@ -191,7 +191,7 @@ Listed in `jtbl_004410D0`.
 
 ### `script_op_jump_on_turn`
 
-`0x2E0310`, 128 bytes, guarded.
+`0x2E0310`, 128 bytes, guarded (70.0%).
 
 A jump table on the turn: walks 3-byte entries (offset, turn) and takes the first whose turn matches or is 0xFF.
 
@@ -207,7 +207,7 @@ Listed in `jtbl_004410D0`.
 
 ### `script_op_jump_if_attack_pair`
 
-`0x2E0470`, 208 bytes, guarded.
+`0x2E0470`, 208 bytes, guarded (69.7%).
 
 Jumps when the attacker and the target are the two actors the operands name.
 
@@ -215,7 +215,7 @@ Listed in `jtbl_004410D0`.
 
 ### `script_op_jump_on_turn_compare`
 
-`0x2E0540`, 240 bytes, guarded.
+`0x2E0540`, 240 bytes, guarded (89.7%).
 
 Compares the turn with an operand (mode 0 ==, 1 <=, 2 >=) and jumps on a match.
 
@@ -247,7 +247,7 @@ Listed in `jtbl_004410D0`.
 
 ### `script_op_4410D0_10`
 
-`0x2E09D0`, 80 bytes, guarded.
+`0x2E09D0`, 80 bytes, guarded (99.4%).
 
 Sets bit 1 of the current actor's card byte 0x11; returns 1.
 
@@ -269,7 +269,7 @@ Listed in `jtbl_004410D0`.
 
 ### `script_op_jump_on_target_hp`
 
-`0x2E0A80`, 240 bytes, guarded.
+`0x2E0A80`, 240 bytes, guarded (99.8%).
 
 Jumps on the target's HP against a percentage of its full HP (op[0] picks above or at-or-below).
 
@@ -327,7 +327,7 @@ Listed in `jtbl_004410D0`. Calls in other units [`script_jump_switch`](game_2D99
 
 ### `script_op_jump_on_actor_hp`
 
-`0x2E0DA0`, 336 bytes, guarded.
+`0x2E0DA0`, 336 bytes, guarded (93.7%).
 
 Jumps on an actor's HP against a percentage of its full HP, for a live actor named by an actor code (op[0] 0: at or below, else at or above).
 
@@ -367,7 +367,7 @@ Listed in `jtbl_004410D0`.
 
 ### `battle_script_attack`
 
-`0x2E1080`, 512 bytes, guarded.
+`0x2E1080`, 512 bytes, guarded (93.7%).
 
 Starts an attack: the attacker and target from two actor codes, the attacker's attack record matching the 16-bit attack id, the flags, then battle_attack_calc and battle_attack_roll into attackerState; returns 1.
 
@@ -459,7 +459,7 @@ Listed in `jtbl_004410D0`.
 
 ### `script_op_jump_if_current_actor`
 
-`0x2E1590`, 208 bytes, guarded.
+`0x2E1590`, 208 bytes, guarded (91.5%).
 
 Jumps when op[3] (0xFF: the current actor) is the current actor D_00503230.current.
 
@@ -479,7 +479,7 @@ Listed in `jtbl_004410D0`.
 
 ### `script_op_jump_if_actor_hit`
 
-`0x2E1680`, 336 bytes, guarded.
+`0x2E1680`, 336 bytes, guarded (97.6%).
 
 Jumps when the actor an actor code names was hit: it is the target and the attacker's attack hits, or it is the attacker and the target's attack hits.
 

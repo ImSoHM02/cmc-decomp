@@ -114,7 +114,7 @@ Called from 1 function in other units (alchemy_1DDC30).
 
 ### `func_00100110`
 
-`0x100110`, 240 bytes, guarded.
+`0x100110`, 240 bytes, guarded (85.1%).
 
 docs/hard-functions.md (cw/runtime): the nop after the loop and register order.
 
@@ -122,7 +122,7 @@ Called from 2 functions in other units (game_33D360, game_373860).
 
 ### `__destroy_arr`
 
-`0x100200`, 112 bytes, guarded.
+`0x100200`, 112 bytes, guarded (92.6%).
 
 docs/hard-functions.md (cw/runtime): the nop after the loop.
 
@@ -130,7 +130,7 @@ Called from 10 functions in other units (alchemy_1027D0, alchemy_1911B0, game_2A
 
 ### `__construct_array`
 
-`0x100270`, 304 bytes, guarded.
+`0x100270`, 304 bytes, guarded (99.6%).
 
 docs/hard-functions.md (cw/runtime): base/size registers and the loop nops.
 
@@ -144,7 +144,7 @@ Called from 3 functions in other units (game_33D360, game_373860).
 
 ### `__dl__FPv`
 
-`0x1004F0`, 64 bytes, guarded; no comment yet.
+`0x1004F0`, 64 bytes, guarded (37.5%); no comment yet.
 
 Called by [`func_00100530`](#func_00100530), [`func_001005F0`](#func_001005f0), [`func_00101370`](#func_00101370). Called from 180 functions in other units (alchemy_1027D0, alchemy_1169E0, alchemy_1911B0, alchemy_1C9820 and 9 more). Calls [`__unexpected`](#__unexpected).
 
@@ -162,7 +162,7 @@ Listed in `D_0045BC20`.
 
 ### `func_00100590`
 
-`0x100590`, 96 bytes, guarded.
+`0x100590`, 96 bytes, guarded (56.4%).
 
 docs/hard-functions.md (cw/runtime): landing-pad layout; throws std::bad_alloc.
 
@@ -170,7 +170,7 @@ Listed in `D_003EC700`. Calls [`func_001005F0`](#func_001005f0), [`__unexpected`
 
 ### `func_001005F0`
 
-`0x1005F0`, 96 bytes, guarded; no comment yet.
+`0x1005F0`, 96 bytes, guarded (100.0%); no comment yet.
 
 Called by [`func_00100590`](#func_00100590), [`__nw__FUi`](#__nw__fui). Listed in `D_0045BC30`. Calls [`__dl__FPv`](#__dl__fpv).
 
@@ -182,7 +182,7 @@ Listed in `D_0045BC30`.
 
 ### `__nw__FUi`
 
-`0x100660`, 192 bytes, guarded.
+`0x100660`, 192 bytes, guarded (60.3%).
 
 docs/hard-functions.md (cw/runtime): operator new; loop entry jump and the $fp frame.
 
@@ -256,7 +256,7 @@ Called by [`__unexpected`](#__unexpected).
 
 ### `func_00100CA0`
 
-`0x100CA0`, 400 bytes, guarded.
+`0x100CA0`, 400 bytes, guarded (78.3%).
 
 docs/hard-functions.md (cw/runtime): the handler record's stores and the 8-byte adjustment. Called by __throw with the thrown object's context: finds the handler, fills its catch record and jumps to it.
 
@@ -276,7 +276,7 @@ Called by [`__dl__FPv`](#__dl__fpv), [`func_00100590`](#func_00100590). Calls [`
 
 ### `func_00101370`
 
-`0x101370`, 96 bytes, guarded; no comment yet.
+`0x101370`, 96 bytes, guarded (100.0%); no comment yet.
 
 Called by [`__unexpected`](#__unexpected). Listed in `D_0045BC40`. Calls [`__dl__FPv`](#__dl__fpv).
 

@@ -37,7 +37,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 
 ## Globals
@@ -78,7 +78,7 @@ Listed in `g_script_ops`.
 
 ### `script_op_msg_load_group`
 
-`0x2F9B30`, 496 bytes, guarded.
+`0x2F9B30`, 496 bytes, guarded (96.8%).
 
 Two-step opcode (step D_0048FD90): loads message file op[3..2] of group op[1] and gives it to the message table as page op[0] & 0x7F. A file number with bit 15 set is relative to g_script_file_id. Skipped when bit 5 of D_00493371 is set.
 
@@ -86,7 +86,7 @@ Listed in `jtbl_00416200`. Calls in other units `func_0014F610` (Alchemy), [`fun
 
 ### `script_op_msg_show`
 
-`0x2F9D20`, 336 bytes, guarded.
+`0x2F9D20`, 336 bytes, guarded (65.0%).
 
 Shows message op[2..1] >> 6 of group op[1] & 0x3F in panel op[0] at (x, y).
 
@@ -110,7 +110,7 @@ Listed in `jtbl_00416200`. Calls in other units [`msg_buf_put_u16`](game_30A050.
 
 ### `script_op_msg_wait`
 
-`0x2FA000`, 688 bytes, guarded.
+`0x2FA000`, 688 bytes, guarded (86.9%).
 
 Two-step opcode (step D_0048FD90): waits for panel op[0] to finish its text. Step 0 also turns the queued 0x0C commands after the first into 0x0F ones once the panel's text is out, and sets bit 0 of the panel's byte 0x1A54 when flag 0x48C is set, snd_voice_is_playing returns 0 and the panel's 0x1A3C is above 190. Step 1 waits until no 0x0C command is queued. Returns 0x81 when done.
 
@@ -180,7 +180,7 @@ Listed in `jtbl_00416200`.
 
 ### `script_op_msg_wait_page_end`
 
-`0x2FA4E0`, 464 bytes, guarded.
+`0x2FA4E0`, 464 bytes, guarded (97.4%).
 
 Multi-step opcode (step D_0048FD90): waits until panel op[0]'s current character is 0x1E or 0x1F, then counts down op[2..1] (g_msg_page_wait, by g_frame_time per frame), then hides the panel's cursor and sets bit 2 of object op[0]'s flags. Skipped when bit 2 of g_script_options is set.
 
@@ -204,27 +204,27 @@ Listed in `g_script_ops`.
 
 ### `script_op_side_setup`
 
-`0x2FA720`, 336 bytes, guarded.
+`0x2FA720`, 336 bytes, guarded (92.4%).
 
 Sets up side op[0]'s display from op[1..11] and resets its five channels.
 
-Listed in `D_00416240`. Calls in other units [`func_00378140`](game_378090.md#func_00378140), [`func_00378300`](game_378090.md#func_00378300).
+Listed in `D_00416240`. Calls in other units [`battle_side_setup_list`](game_378090.md#battle_side_setup_list), [`battle_side_set_sound`](game_378090.md#battle_side_set_sound).
 
 ### `script_op_416240_1`
 
 `0x2FA870`, 160 bytes, C.
 
-Calls func_003782D0 for side op[0] with the 16-bit op[1..2], op[3..4] and the colour op[5..8]. Returns 1.
+Calls battle_side_set_color for side op[0] with the 16-bit op[1..2], op[3..4] and the colour op[5..8]. Returns 1.
 
-Listed in `D_00416240`. Calls in other units [`func_003782D0`](game_378090.md#func_003782d0).
+Listed in `D_00416240`. Calls in other units [`battle_side_set_color`](game_378090.md#battle_side_set_color).
 
 ### `script_op_416240_2`
 
-`0x2FA910`, 944 bytes, guarded.
+`0x2FA910`, 944 bytes, guarded (97.3%).
 
 Multi-step opcode: marks object op[0] (bit 2 of its flags) on the first step, then follows the pad: op[2..1] says which buttons count. Returns 1 past the operands when the side's value changed or a counted button is held, 0x81 after a jump by op[4..3] or op[6..5].
 
-Listed in `D_00416240`. Calls in other units [`func_002AB330`](game_2A7270.md#func_002ab330), [`func_00378330`](game_378090.md#func_00378330), [`func_00378390`](game_378090.md#func_00378390), [`func_00378830`](game_378090.md#func_00378830), [`func_00378C20`](game_378090.md#func_00378c20).
+Listed in `D_00416240`. Calls in other units [`func_002AB330`](game_2A7270.md#func_002ab330), [`battle_side_play_sound`](game_378090.md#battle_side_play_sound), [`battle_side_move_cursor`](game_378090.md#battle_side_move_cursor), [`func_00378830`](game_378090.md#func_00378830), [`func_00378C20`](game_378090.md#func_00378c20).
 
 ### `script_op_side_jump_table`
 
@@ -238,9 +238,9 @@ Listed in `D_00416240`.
 
 `0x2FAD40`, 80 bytes, C.
 
-Clears side op[0]'s display (func_00378280). Returns 1.
+Clears side op[0]'s display (battle_side_clear). Returns 1.
 
-Listed in `D_00416240`. Calls in other units [`func_00378280`](game_378090.md#func_00378280).
+Listed in `D_00416240`. Calls in other units [`battle_side_clear`](game_378090.md#battle_side_clear).
 
 ### `script_op_side_set_channels`
 
@@ -248,15 +248,15 @@ Listed in `D_00416240`. Calls in other units [`func_00378280`](game_378090.md#fu
 
 Sets side op[0]'s channels whose bit is set in op[1], each from the next three bytes.
 
-Listed in `D_00416240`. Calls in other units [`func_00378300`](game_378090.md#func_00378300).
+Listed in `D_00416240`. Calls in other units [`battle_side_set_sound`](game_378090.md#battle_side_set_sound).
 
 ### `script_op_side_var_copy`
 
-`0x2FAE70`, 400 bytes, guarded.
+`0x2FAE70`, 400 bytes, guarded (92.1%).
 
 Copies a 16-bit field of side op[1] & 0x7F (picked by op[2]) to the script variable op[0], or back to the side when bit 7 of op[1] is set (then redraws the side for fields 2 and 3).
 
-Listed in `D_00416240`. Calls in other units [`func_00378140`](game_378090.md#func_00378140).
+Listed in `D_00416240`. Calls in other units [`battle_side_setup_list`](game_378090.md#battle_side_setup_list).
 
 ### `script_op_416240_7`
 
@@ -316,7 +316,7 @@ Listed in `D_00416260`. Calls in other units [`script_jump_table`](game_2D9980.m
 
 ### `script_op_timer_set_random`
 
-`0x2FB520`, 208 bytes, guarded.
+`0x2FB520`, 208 bytes, guarded (98.8%).
 
 Sets the timer to a random value between the two signed 16-bit operands.
 
@@ -332,7 +332,7 @@ Listed in `g_script_ops`.
 
 ### `script_op_textbuf_clear`
 
-`0x2FB620`, 240 bytes, guarded.
+`0x2FB620`, 240 bytes, guarded (65.1%).
 
 Clears side op[0]'s two text buffers, creating them when missing.
 
@@ -388,7 +388,7 @@ Listed in `jtbl_00416280`.
 
 ### `script_op_textbuf_put_byte`
 
-`0x2FB870`, 192 bytes, guarded.
+`0x2FB870`, 192 bytes, guarded (96.6%).
 
 Adds the byte op[1] to side op[0]'s text.
 
@@ -396,13 +396,13 @@ Listed in `jtbl_00416280`. Calls in other units `operator_new` (Alchemy), [`msg_
 
 ### `script_op_textbuf_put_u16`
 
-`0x2FB930`, 192 bytes, guarded; no comment yet.
+`0x2FB930`, 192 bytes, guarded (96.7%); no comment yet.
 
 Listed in `jtbl_00416280`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16).
 
 ### `script_op_textbuf_put_u32`
 
-`0x2FB9F0`, 224 bytes, guarded; no comment yet.
+`0x2FB9F0`, 224 bytes, guarded (97.1%); no comment yet.
 
 Listed in `jtbl_00416280`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_put_u32`](game_30A050.md#msg_buf_put_u32).
 
@@ -444,7 +444,7 @@ Listed in `g_script_ops`.
 
 ### `script_op_4162C0_0`
 
-`0x2FBB50`, 176 bytes, guarded; no comment yet.
+`0x2FBB50`, 176 bytes, guarded (98.8%); no comment yet.
 
 Listed in `jtbl_004162C0`.
 
@@ -488,7 +488,7 @@ Listed in `jtbl_004162D0`. Calls in other units [`func_002A9B80`](game_2A7270.md
 
 ### `script_op_scene_light_color`
 
-`0x2FBDC0`, 288 bytes, guarded.
+`0x2FBDC0`, 288 bytes, guarded (97.1%).
 
 Sets the scene's light 7 colour to op[1..4] over op[5..6] frames; op[0] picks the mode byte 0x18474 (0x80, with an immediate colour when the time is non-zero, or 0x40). Returns 1.
 

@@ -50,8 +50,8 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkBits05221` | 0x1 | (no comment yet) |
 | `UnkMenuFlags` | 0x1 | A flag byte with a three-bit step (view of D_00505222, as game_378090's). |
 | `UnkBits5Top` | 0x1 | A byte whose top three bits pick a sound (D_00493372). |
-| `UnkPanelItem39` | 0x18 | An item of the panel list D_005055B8 (view; game_3AC190 has more). |
-| `UnkPanelList39` | 0x108 | The panel list D_005055B8 (view). |
+| `UnkPanelItem39` | 0x18 | An item of the panel list g_hit_areas (view; game_3AC190 has more). |
+| `UnkPanelList39` | 0x108 | The panel list g_hit_areas (view). |
 | `UnkSubScript` | 0x1C | A sub-script slot: func_0039FE10 starts one (func_0039DE40 finds the script). |
 | `UnkFlags21` | 0x2 | D_00505221 and D_00505222 are one object (a load after a store into it is repeated: func_0039FAE0); D_00505220 before them may belong to it too. |
 | `UnkPlayerLevel` | 0x1 | The player record's byte at 0x1C as battle_player_timer_update reads it: two flags and a 6-bit level. |
@@ -61,7 +61,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkBattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `UnkBattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCell`, `BoardGrid`, `BoardView`, `TileDef`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
@@ -111,7 +111,7 @@ Listed in `jtbl_00424320`.
 
 ### `script_op_424320_1`
 
-`0x39BAF0`, 192 bytes, guarded.
+`0x39BAF0`, 192 bytes, guarded (99.8%).
 
 Script opcode: sets every cell's byte 0x04 to 3 where board_tile_solid finds its id, else 0.
 
@@ -145,7 +145,7 @@ Listed in `jtbl_00424320`.
 
 ### `script_op_item_pick`
 
-`0x39BF80`, 480 bytes, guarded.
+`0x39BF80`, 480 bytes, guarded (98.9%).
 
 Script opcode (debug item picker): with the 0x4000 button, puts the picked item id D_00504054 in the first free item record and jumps by the signed halfword op[0..1]; with 0x2000 just jumps; otherwise the pad steps the id through 0..0x114 (wrapping) and waits.
 
@@ -195,7 +195,7 @@ Listed in `jtbl_00424320`.
 
 ### `script_op_424320_14`
 
-`0x39C610`, 144 bytes, guarded.
+`0x39C610`, 144 bytes, guarded (45.6%).
 
 Sets every board cell's byte 4 to 3 and its flag bit 0.
 
@@ -245,13 +245,13 @@ Listed in `jtbl_00424320`.
 
 ### `script_op_424320_22`
 
-`0x39D8E0`, 272 bytes, guarded; no comment yet.
+`0x39D8E0`, 272 bytes, guarded (49.3%); no comment yet.
 
 Listed in `jtbl_00424320`. Calls in other units [`actor_set_card`](game_38C400.md#actor_set_card), [`func_00393950`](game_38C400.md#func_00393950).
 
 ### `script_op_424320_23`
 
-`0x39D9F0`, 224 bytes, guarded; no comment yet.
+`0x39D9F0`, 224 bytes, guarded (56.5%); no comment yet.
 
 Listed in `jtbl_00424320`. Calls in other units [`actor_set_card`](game_38C400.md#actor_set_card), [`func_00393950`](game_38C400.md#func_00393950).
 
@@ -283,7 +283,7 @@ Called by [`func_0039FE10`](#func_0039fe10), [`func_0039FF70`](#func_0039ff70). 
 
 ### `battle_player_timer_update`
 
-`0x39F910`, 464 bytes, guarded.
+`0x39F910`, 464 bytes, guarded (87.8%).
 
 Runs the turn timer of the player whose turn it is (docs/game-engine.md, the player record): counts the float at 0x18 up by the frame time and, at each period from D_00417640, raises the count at 0x15 up to its limit, then sets bit 1 of 0x1C.
 
@@ -345,7 +345,7 @@ Called from 1 function in other units (game_2BB7A0). Calls in other units [`stag
 
 ### `func_003A4640`
 
-`0x3A4640`, 320 bytes, guarded; no comment yet.
+`0x3A4640`, 320 bytes, guarded (96.6%); no comment yet.
 
 Called by [`func_003A4BC0`](#func_003a4bc0).
 
@@ -357,7 +357,7 @@ Called by [`func_003A4B30`](#func_003a4b30). Called from 2 functions in other un
 
 ### `byte_rect_contains`
 
-`0x3A4A20`, 96 bytes, guarded.
+`0x3A4A20`, 96 bytes, guarded (71.4%).
 
 True when (x, y) lies inside the rectangle, edges included.
 
@@ -365,7 +365,7 @@ Called from 1 function in other units (game_3239B0).
 
 ### `func_003A4A80`
 
-`0x3A4A80`, 96 bytes, guarded; no comment yet.
+`0x3A4A80`, 96 bytes, guarded (95.4%); no comment yet.
 
 Called from 1 function in other units (game_3AC190). Calls in other units [`actor_reset`](game_32B1C0.md#actor_reset).
 
@@ -407,7 +407,7 @@ Called from 1 function in other units (game_3AC190). Calls [`func_003A4E30`](#fu
 
 ### `func_003A4E30`
 
-`0x3A4E30`, 112 bytes, guarded.
+`0x3A4E30`, 112 bytes, guarded (97.4%).
 
 Finds the next panel item after *out whose byte 0 is id: stores its index in *out and returns 1, else 0.
 
@@ -453,7 +453,7 @@ Called by [`func_003A5060`](#func_003a5060). Calls [`func_003A5350`](#func_003a5
 
 ### `func_003A5350`
 
-`0x3A5350`, 608 bytes, guarded.
+`0x3A5350`, 608 bytes, guarded (97.7%).
 
 Toggles the hit area's cell at column x, row y (from 3, six to a row, from 2): the stage entry of the cell's id is highlighted (on) or dimmed (off), with its link and track, and both play at speed 1.
 
@@ -491,7 +491,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`func_002B03F0`](game_2AFC10.md
 
 ### `script_op_4243C0_4`
 
-`0x3A6150`, 624 bytes, guarded.
+`0x3A6150`, 624 bytes, guarded (98.4%).
 
 Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_markers into slot D_004FE970[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track reset; with op[0] clear, hides and frees that entry and clears the slot.
 
