@@ -13009,23 +13009,29 @@ igMetaObject* igObject::getMeta() {
     return _Meta;
 }
 
+/* Finds the directory's info of that name and hands it to func_0013B800. */
 extern "C" void func_0013B7C0(igDirectory* directory, const char* name) {
     func_0013B800(directory, func_00161F90(directory->_infoList, igNamedObject_k_name, name));
 }
 
+/* Removes one info from the directory's info list (func_0013AA20 on its index); func_0013B7C0
+   passes the one found by name. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B800);
 
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 
+/* Appends an info object to the directory's info list and points it back at the directory. */
 extern "C" void func_0013B8E0(igDirectory* directory, igInfo* info) {
     func_00161B00(directory->_infoList, info);
     info->_directory = directory;
 }
 
+/* Returns the directory's info of that name, or NULL. */
 extern "C" igObject* func_0013B920(igDirectory* directory, const char* name) {
     return func_00161F90(directory->_infoList, igNamedObject_k_name, name);
 }
 
+/* Returns the directory's info at index, or NULL out of range. */
 extern "C" igInfo* func_0013B940(igDirectory* directory, int index) {
     if (index > -1 && index < directory->_infoList->_count) {
         return ((igInfo**)directory->_infoList->_data)[index];
@@ -13033,6 +13039,8 @@ extern "C" igInfo* func_0013B940(igDirectory* directory, int index) {
     return NULL;
 }
 
+/* Asks each info of the directory that takes part in resolving (_resolveState) whether it covers
+   the object for the file (info slot 0x54); true at the first that does. */
 extern "C" bool func_0013B980(igDirectory* directory, igIGBFile* file, igObject* object) {
     for (int i = 0; i < directory->_infoList->_count; i++) {
         igInfo* info = ((igInfo**)directory->_infoList->_data)[i];
@@ -13043,6 +13051,8 @@ extern "C" bool func_0013B980(igDirectory* directory, igIGBFile* file, igObject*
     return false;
 }
 
+/* True when the directory already holds an entry for the object (func_0013B210 finds one);
+   func_0013BAF0 tests it before the external directories. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BA30);
 
 extern "C" bool func_0013BA30(igDirectory* directory, igObject* object);
@@ -13075,6 +13085,8 @@ extern "C" int func_0013BAF0(igObject* object, igMetaField* field, void* userDat
 extern "C" int func_0013BAF0(igObject* object, igMetaField* field, void* userData);
 extern "C" int func_0013BC80(igDirectory* dir, igMetaField* field, igObject* object);
 
+/* Adds an object and everything it references to the directory (a visit with func_0013BAF0),
+   then names the object's own entry; returns that entry's index, or -1 for NULL. */
 extern "C" int func_0013BBF0(igDirectory* dir, igObject* object, const char* name, int flags) {
     if (object) {
         func_00160930(object, func_0013BAF0, dir);
@@ -13117,6 +13129,10 @@ extern "C" int func_0013BC80(igDirectory* dir, igMetaField* field, igObject* obj
     return low;
 }
 
+/* Adds an object entry for the object at its sorted place in the directory, with a name and a
+   resolve method; returns its index, or -1 for NULL or an object already entered. Before that
+   the object gets slot 0x44, and for an IGB file slot 0x38 (auto pre-process) and its write
+   proxy's meta through slot 0x48. */
 extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* name, igDirEntry::ResolveMethod method) {
     int index = 0;
     if (!object) {
@@ -13157,6 +13173,8 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
     return index;
 }
 
+/* Adds a memory entry for a memory block to the directory, with its element type and alignment
+   (igMemoryRefMetaField's write path); returns its index. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BF90);
 
 /* Adds a raw-memory entry for memory to the directory (igRawRefMetaField's write path): -1 for
@@ -13185,6 +13203,7 @@ igMetaObject* igDirEntry::getMeta() {
     return _Meta;
 }
 
+/* Returns the _ref of the entry of that name, or NULL. */
 extern "C" void* func_0013C2E0(igObjectList* list, const char* name) {
     igDirEntry* entry = (igDirEntry*)func_00161F90(list, igNamedObject_k_name, name);
     if (entry == NULL) {
@@ -13193,6 +13212,7 @@ extern "C" void* func_0013C2E0(igObjectList* list, const char* name) {
     return entry->_ref;
 }
 
+/* Returns the object of the entry of that name when it is an object entry, else NULL. */
 extern "C" void* func_0013C320(igObjectList* list, const char* name) {
     igDirEntry* entry = (igDirEntry*)func_00161F90(list, igNamedObject_k_name, name);
     if (entry == NULL) {
@@ -13204,6 +13224,7 @@ extern "C" void* func_0013C320(igObjectList* list, const char* name) {
     return NULL;
 }
 
+/* Returns the entry of that name, or NULL. */
 extern "C" igObject* func_0013C380(igObjectList* list, const char* name) {
     return func_00161F90(list, igNamedObject_k_name, name);
 }
@@ -13227,10 +13248,13 @@ extern "C" void func_0013C390(igDirectory* dir) {
     dir->_concreteState = 1;
 }
 
+/* Sets the directory's name (a counted string). */
 extern "C" void ig_directory_set_name(igDirectory* directory, const char* name) {
     directory->_name = name;
 }
 
+/* Resolves an external entry against this directory: by its entry name when it has one, else by
+   its entry index; the entry takes the found entry's _ref. Returns true when found. */
 bool igDirectory::vfunc5C(igExternalDirEntry* entry) {
     if (entry->_entryName._string) {
         igDirEntry* found = (igDirEntry*)func_0013C380(this, entry->_entryName._string);
@@ -13249,6 +13273,7 @@ bool igDirectory::vfunc5C(igExternalDirEntry* entry) {
     return false;
 }
 
+/* Returns the number of infos in the directory. */
 extern "C" int func_0013C590(igDirectory* directory) {
     return directory->_infoList->_count;
 }
