@@ -623,6 +623,24 @@ Rerun it after a merge that changes names or comments, as with `tools/fnindex.py
 are gone are deleted. `--alchemy` adds the Alchemy units (about 3 MB more, mostly uncommented
 library functions; not committed by default), and `--out DIR` writes somewhere else.
 
+## Open work from the hand-offs
+
+`docs/open-work.md` lists what the hand-offs (`handoff/*.md`) and the rulings that say "waits for"
+or "a later lane" proposed or left open and the tree has not taken up: symbol renames, field
+names, then the open targets by unit, most bytes first, and a count of what is closed. A proposal
+is closed when its old name is gone from `src/`, `include/` and `config/symbol_addrs.txt` (the page
+says what it became) or when the type declares the field; a target is closed when it is renamed or
+matched (objdiff 100% with no `INCLUDE_ASM` line left). Proposal lines the tool cannot read are
+quoted with their source. After a merge that adds hand-offs or renames, regenerate it and commit it
+with the merge:
+
+```
+python tools/openwork.py         # reads build/report.json, else the newest build/*/report.json
+```
+
+It takes a few seconds. `--report FILE` names the objdiff report and `--tsv FILE` writes every
+extracted entry with its state, closed ones included, for checking the extraction by hand.
+
 ## Prose check
 
 `tools/proselint.py` reads the comments of `src/` and `include/` and the Markdown of `docs/` and
