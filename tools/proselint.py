@@ -38,7 +38,7 @@ SKIP_FILES = {"zlib.h", "zconf.h", "png.h", "pngconf.h"}
 CHECKS = {
     "restates-name": ("a function comment that only restates the function's name "
                       "(`/* Card init. */` above card_init)",
-                      "7 of 7 sampled restated the name (8 in the tree, all rewritten)"),
+                      "7 of 7 sampled restated the name; 10 in the tree once comments above #ifdef and @name markers were read, all rewritten"),
     "stale-name": ("a function, data or project-wide type name that docs/renamed-symbols.md "
                    "says was renamed", "5 of 6 sampled were stale (7 in the tree, 6 fixed); the "
                    "miss is a note quoting what a lane tried. Unit-scoped type rows, types a "
