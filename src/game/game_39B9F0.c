@@ -1226,9 +1226,52 @@ void hit_grid_test_point(HitGrid *area, s32 x, s32 y) {
     }
 }
 
-/* Highlights the hit grid's cells around a point through hit_grid_cell_highlight (from hit_grid_test_point);
- * not read in detail. */
+/* Walks the hit grid from (x, y) to its four neighbours while depth >= 0, inside the grid's rectangle
+ * only. At every depth but 1 a cell with a board actor on it (pos / 10) ends that branch; otherwise
+ * the cell is toggled through hit_grid_cell_highlight, its board cell in cells is copied from the
+ * grid its cell id names, and the grid's hit flag is set (from hit_grid_test_point, depth 1). */
+#ifdef NON_MATCHING
+extern "C" void hit_grid_cell_highlight(HitGrid *area, s32 x, s32 y);
+void func_003A50D0(HitGrid *area, s32 x, s32 y, s32 depth, BoardCell *cells) {
+    if (depth >= 0 && x >= area->left + 1 && x <= area->right - 1 && y >= area->top + 1 && y <= area->bottom - 1) {
+        if (depth != 1) {
+            s32 i;
+            s32 w = g_board->grids[0]->w;
+
+            for (i = 0; i < 32; i++) {
+                if ((g_board_actors[i].flags & 1) && x == (s32)(g_board_actors[i].cur.pos.x / 10.0f) &&
+                    y == (s32)(g_board_actors[i].cur.pos.z / 10.0f)) {
+                    return;
+                }
+            }
+            hit_grid_cell_highlight(area, x, y);
+            {
+                BoardCell *dst = &cells[x + y * w];
+                BoardGrid *grid = g_board->grids[area->cells[x + (y - 3) * 6 - 2]];
+                BoardCell *src = &grid->cells[x + y * grid->w];
+
+                dst->id = src->id;
+                dst->flags = src->flags;
+                dst->threatCount = src->threatCount;
+                dst->threatActor = src->threatActor;
+                dst->threatDamage = src->threatDamage;
+                dst->unk08 = src->unk08;
+                dst->unk0A = src->unk0A;
+                dst->height = src->height;
+                dst->unk0D = src->unk0D;
+                dst->bits = src->bits;
+            }
+            area->hit = 1;
+        }
+        func_003A50D0(area, x + 1, y, depth - 1, cells);
+        func_003A50D0(area, x - 1, y, depth - 1, cells);
+        func_003A50D0(area, x, y + 1, depth - 1, cells);
+        func_003A50D0(area, x, y - 1, depth - 1, cells);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A50D0);
+#endif
 
 
 #ifdef NON_MATCHING
