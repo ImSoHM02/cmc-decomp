@@ -271,14 +271,14 @@ s32 script_op_4157B0_30(void) {
 }
 
 #ifdef NON_MATCHING
-/* Calls unk24(0, 0, 0, 0, b, 0) on an entry's track, and entry_chain_track_setup the same way on its
+/* Calls setup(0, 0, 0, 0, b, 0) on an entry's track, and entry_chain_track_setup the same way on its
  * linked entry when the link flags have bit 1. */
 inline void UnkStageEntry_fade(StageEntry *entry, f32 b) {
     if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
         entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, b, 0.0f);
     }
     if (entry->track != NULL) {
-        entry->track->unk24(0, 0, 0.0f, 0.0f, b, 0.0f);
+        entry->track->setup(0, 0, 0.0f, 0.0f, b, 0.0f);
     }
 }
 
@@ -1180,7 +1180,7 @@ s32 script_op_actor_card_restore(void) {
 /* NonMatching (docs/hard-functions.md): known difference 15 (ori/and mask), case 0's slot
  * index and two mov.s. Opcode: creates two stage entries from op[1]'s actor's id list (items 0
  * and 1; the first becomes op[0]'s actor's entry, the second is kept in regs[1]), then links
- * the second after the first, makes it follow it, fades both (track unk24) and gives the
+ * the second after the first, makes it follow it, fades both (track setup) and gives the
  * second animation 9 when its owner id is 0x1A0-0x1A7. Returns 0x80 while waiting, 1 when
  * done (pos += 3). */
 s32 script_op_actor_create_linked_pair(void) {
@@ -1233,13 +1233,13 @@ s32 script_op_actor_create_linked_pair(void) {
                 entry_chain_track_setup(entry_link_next(lead->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
             if (lead->track != NULL) {
-                lead->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+                lead->track->setup(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
             if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
                 entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
             if (entry->track != NULL) {
-                entry->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+                entry->track->setup(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
             if ((actor_clip_owner(entry) & 0xFFFF) >= 0x1A0 && (actor_clip_owner(entry) & 0xFFFF) < 0x1A8) {
                 actor_set_clip(entry, 9);

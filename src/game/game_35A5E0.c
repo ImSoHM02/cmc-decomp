@@ -596,7 +596,7 @@ void board_entry_link(Board *board, u16 id, s32 index) {
         entry_chain_track_setup(entry_link_next(&entry->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
     }
     if (entry->track != NULL) {
-        entry->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+        entry->track->setup(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
     }
     if (parent->next != NULL) {
         parent->next->prev = entry;

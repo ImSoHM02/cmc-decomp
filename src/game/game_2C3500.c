@@ -930,7 +930,7 @@ extern "C" s32 script_op_markers_load(void) {
                 entry_chain_track_setup(entry_link_next((EntryLink *)entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
             }
             if (entry->track != NULL) {
-                entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+                entry->track->setup(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
             }
             g_script_data.regs[1].w++;
             if ((u32)g_script_data.regs[1].w >= 4) {

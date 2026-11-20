@@ -734,13 +734,13 @@ void entry_chain_pause(StageEntry *entry);
 }
 
 /* Copies the current reference of entry `index`'s track into the actor's reference 0, sets the
- * actor's track to that track's time (unk20), runs entry_chain_pause on the linked entry when its
+ * actor's track to that track's time (setFrameRange), runs entry_chain_pause on the linked entry when its
  * link has flag 2, and pauses the actor's track. */
 extern "C" void actor_show_entry(UnkActor2 *actor, s32 index) {
     UnkActor2 *src = (UnkActor2 *)g_stage->entries[index];
 
     actor_set_ref(actor, 0, src->track->data[src->track->unk28]);
-    actor->track->unk20(0, src->track->getTime(), 0.0f);
+    actor->track->setFrameRange(0, src->track->getTime(), 0.0f);
     if (entry_link_next(actor->pad120) && (entry_link_flags(entry_link_next(actor->pad120)->unk120) & 2)) {
         entry_chain_pause(entry_link_next(actor->pad120));
     }

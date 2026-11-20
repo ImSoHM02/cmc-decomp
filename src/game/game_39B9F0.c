@@ -1244,7 +1244,7 @@ static inline void func_003A5350_tint(StageEntry *entry, f32 r, f32 g) {
         entry_chain_track_setup(entry_link_next(entry->unk120), 0, 1, r, g, g, 0.0f);
     }
     if (entry->track != NULL) {
-        entry->track->unk24(0, 1, r, g, g, 0.0f);
+        entry->track->setup(0, 1, r, g, g, 0.0f);
     }
 }
 /* Toggles the hit area's cell at column x, row y (from 3, six to a row, from 2): the stage entry
@@ -1346,7 +1346,7 @@ s32 script_op_marker_clip_show(void) {
                     entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
                 }
                 if (entry->track != NULL) {
-                    entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+                    entry->track->setup(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
                 }
                 func_002AE8B0(entry, 1);
                 g_script_data.pos += 2;

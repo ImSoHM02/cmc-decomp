@@ -127,9 +127,9 @@ public:
     virtual s32 setMode(u32 mode);
     virtual f32 setSpeed(f32 speed);
     virtual void unk1C();
-    virtual s32 unk20(s32 arg, f32 a, f32 b); /* the range from frame a to frame b (anim_track_set_frame_range,
+    virtual s32 setFrameRange(s32 arg, f32 a, f32 b); /* the range from frame a to frame b (anim_track_set_frame_range,
                                                  timed_track_set_frame_range: from a to the target's length) */
-    virtual s32 unk24(s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d); /* set-up: unk20(arg, a, d), setMode(mode),
+    virtual s32 setup(s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d); /* set-up: setFrameRange(arg, a, d), setMode(mode),
                                                  0x90 = b and the end time (anim_track_setup, timed_track_setup) */
     virtual void pause();
     virtual void resume();
