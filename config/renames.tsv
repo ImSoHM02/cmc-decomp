@@ -5196,3 +5196,5 @@ UnkSprite	Sprite	type	typename1	the 0xB0-byte sprite of game_31DE60: corners, si
 UnkOptions	ScriptOptions	type	typename1	the type of g_script_options: the event scripts' skip-wait and skip-text bits (script_op_msg_wait_page_end, script_op_msg_load_group)
 UnkSettings	Settings	type	typename1	the type of g_settings, the settings byte the settings menu toggles (game_378090: window menu 13 toggles bits 0-2): stereo, voice switch
 UnkMenuState	MenuState	type	typename1	the shop and menu list state at g_actor_set.menu (D_004934D0): list index, count, a 64-bit amount, small values
+UnkPlayer.unk18	turnTimer	field	typename1	the turn timer: battle_player_timer_update adds g_frame_time to it each frame and resets it at the character's time limit (game_39B9F0); game_378090 resets the turn timers
+UnkPlayer.unk10	character	field	typename1	indexes g_player_char_data (battle_player_timer_update reads the other player's character record for its time and limits)
