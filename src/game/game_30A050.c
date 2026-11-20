@@ -11,6 +11,7 @@
 #include "game/battle.h"
 #include "game/script.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -49,7 +50,6 @@ extern void *g_pool_set;
 
 void *operator_new(u32 size);
 void *func_0014F460(u32 size, s32 align);
-void func_0014F610(void *p);
 void func_0014F780(void *p);
 s32 file_load_start(void *arg0, s32 arg1, s32 arg2);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);

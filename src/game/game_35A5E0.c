@@ -9,6 +9,7 @@
 #include "game/board.h"
 #include "game/hitarea.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
 
 /* The battle board at g_board (0x500 bytes, board_init constructs it, board_delete is its
  * deleting destructor; board_recreate recreates it): loading a board file into grids of 16-byte
@@ -104,7 +105,6 @@ void msg_buf_put_u16(MsgBuf *buf, u16 value);
 extern void *g_light_set;
 extern void *g_scene;
 
-void func_0014F610(void *p);
 UnkObjRef func_002143F0(AttrSetView *owner, s32 index);
 s32 stage_find_id(Stage *stage, const char *name, s32 arg2);
 s32 stage_entry_create_data(Stage *stage, s32 arg1, s32 arg2, u32 flags, void *data, s32 size);

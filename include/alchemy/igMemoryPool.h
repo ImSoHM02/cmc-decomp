@@ -114,4 +114,7 @@ extern "C" void func_0018BDD0(void* block, int tag);
    (slot 0xC4/0xC8/0xCC/0xD0 wrappers in alchemy_1169E0). */
 extern "C" igMemoryPool* g_default_mem_pool;
 
+/* Frees a block to the pool that owns it (alchemy_1169E0); NULL and blocks no pool owns are ignored. */
+extern "C" void func_0014F610(void* block);
+
 #endif

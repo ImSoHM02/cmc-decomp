@@ -8,6 +8,7 @@
 #include "game/board.h"
 #include "game/scene.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
 
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below.
@@ -108,7 +109,6 @@ s32 file_load_start(s32 arg0, u16 arg1, u16 arg2);
 s32 file_load_done(s32 handle);
 s32 file_load_take(s32 handle);
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
-void func_0014F610(void *p);
 s32 func_00366360(BoardCell *cell);
 s32 func_003663B0(BoardCell *cell);
 void board_cell_effect_start(f32 *pos, u8 arg);

@@ -20,6 +20,7 @@ extern "C" s32 actor_element_variant_id(UnkActor *actor, u16 id);
 #include "game/card.h"
 #include "game/board.h"
 #include "game/scene.h"
+#include "alchemy/igMemoryPool.h"
 extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
@@ -1557,7 +1558,6 @@ extern s32 D_0049BB38;
 s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
 s32 file_load_done(s32 handle);
 void *file_load_take(s32 handle);
-void func_0014F610(void *p);
 void card_sum_write(void *dst, void *src, u32 size);
 }
 #ifdef NON_MATCHING

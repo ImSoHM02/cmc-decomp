@@ -12,6 +12,7 @@
 #include "game/stage.h"
 #include "game/card.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
 
 /* Script opcodes of the battle flow, entries 17-47 of jtbl_004174A0 and 0-31 of the sub-opcode
  * table jtbl_004594B0: whose turn it is and the round, jumps on the cursor cell and the menu,
@@ -55,7 +56,6 @@ extern UnkBits8 D_005051D1;
 extern s32 (*jtbl_004594B0[])(void);
 
 void *operator_new(u32 size);
-void func_0014F610(void *p);
 s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
 void *xform_move_to(void *pose, f32 *pos, s32 arg2, s32 arg3);
 s32 bitset_test(u8 *bits, u16 bit);

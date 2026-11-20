@@ -7,6 +7,7 @@
 #include "game/camera.h"
 #include "game/board.h"
 #include "game/stage.h"
+#include "alchemy/igMemoryPool.h"
 
 /* Event-script opcode handlers for the camera: the second half of the jtbl_00415300 table
  * (entries 20-54: restoring, moving, turning and zooming g_camera, its look-at target and
@@ -70,7 +71,6 @@ void cam_move_target_vec4(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
 void cam_anim_set_end(f32 value);
 CamPreset *cam_anim_find_camera(s32 slot);
 void *operator_new(u32 size);
-void func_0014F610(void *p);
 void cam_state_copy(CamPose *dst, CamPose *src);
 igVec4f *vec4_copy(igVec4f *dst, igVec4f *src);
 CamPose *pose_copy(CamPose *dst, CamPose *src);

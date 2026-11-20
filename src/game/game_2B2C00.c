@@ -14,6 +14,7 @@
 #include "alchemy/igObjectList.h"
 #include "alchemy/igLongTimer.h"
 #include "game/options.h"
+#include "alchemy/igMemoryPool.h"
 typedef struct VtxColor {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -91,7 +92,6 @@ extern s32 D_0048F844;
 void heap_init(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg5, s32 arg6);
 
 void *operator_new(u32 size);
-void func_0014F610(void *p);
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void xform_reset(CamNode *node);
 CamNode *camera_node_init(CamNode *node);

@@ -15,6 +15,7 @@
 #include "game/worldpos.h"
 #include "game/board.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
 extern "C" {
 void *xform_move_to(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
 void xform_turn_to_angles(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
@@ -46,7 +47,6 @@ extern char g_item_records_backup[];
 extern char g_part_records_backup[];
 
 void *operator_new(u32 size);
-void func_0014F610(void *p);
 inline void release(void *p) {
     if (p != NULL) {
         func_0014F610(p);

@@ -152,7 +152,6 @@ extern f32 g_frame_time;
 
 void *memset(void *dst, int c, u32 n);
 s64 __divdi3(s64 a, s64 b);
-void func_0014F610(void *p);
 void func_0014F780(void *p);
 void *func_0014F490(u32 size, s32 arg1);
 void *func_0014F4F0(void *p, u32 size);

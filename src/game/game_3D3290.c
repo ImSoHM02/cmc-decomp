@@ -2,6 +2,7 @@
 #include "string.h"
 #include "game/cardman.h"
 #include "game/battle.h"
+#include "alchemy/igMemoryPool.h"
 
 /* The memory card manager (0x3D3290-0x3D4F40, docs/units.md): a queue of up to 32 card commands
  * (card_queue), run one step per call by card_update. Each command handler is a small
@@ -26,7 +27,6 @@ s32 mcUnformat(s32 port, s32 slot);
 int sprintf(char *buf, const char *fmt, ...);
 
 void *func_0014F4C0(u32 size, s32 arg1, s32 align);
-void func_0014F610(void *p);
 void iop_load_module(const char *path, const char *args);
 u8 *file_load_take(s32 index);
 

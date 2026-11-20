@@ -3,6 +3,7 @@
 #include "game/layer2d.h"
 #include "game/image2d.h"
 #include "game/keymgr.h"
+#include "alchemy/igMemoryPool.h"
 
 /* A 2D line intersection, a packed colour blend, a block heap (heap_init-heap_get_stats),
  * and four groups of event-script opcodes: script_op_layer2d on the units of the 2D layer
@@ -23,7 +24,6 @@ extern s32 (*jtbl_00415240[])(void);
 
 void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
-void func_0014F610(void *p);
 s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
 void *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);

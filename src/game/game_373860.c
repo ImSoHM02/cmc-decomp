@@ -12,6 +12,7 @@
 #include "game/keymgr.h"
 #include "game/board.h"
 #include "game/battle.h"
+#include "alchemy/igMemoryPool.h"
 extern "C" {
 u32 anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
 }
@@ -269,7 +270,6 @@ void anim2d_free_insts(Anim2D *anim);
 s32 anim2d_release_battle_obj(Anim2D *anim);
 void anim_stop_in_range(u32 start, u32 end);
 u32 anim2d_inst_array_free(void ***insts, u32 *count);
-void func_0014F610(void *p);
 s32 anim2d_pass_res(Anim2D *item);
 void *anim2d_res_delete(void *sound, s32 flags);
 void *func_00370EF0(void *buf, s32 flags);
@@ -590,7 +590,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_rewind);
 
 extern "C" {
 u32 anim2d_inst_array_free(void ***insts, u32 *count);
-void func_0014F610(void *p);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void camera_node_enable(CamNode *node, s32 on);
 void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
@@ -652,7 +651,6 @@ extern "C" void *anim2d_find_inst_order(Anim2D *anim, s32 id) {
 }
 
 extern "C" void battle_obj_remove(BattleMgr *mgr, s32 n);
-extern "C" void func_0014F610(void *p);
 /* Releases the animation's g_battle_mgr object (0xCC, battle_obj_remove) and frees 0xD0: -1 if no
  * data is loaded or slot mode (0x20000000) is off, else 1. */
 extern "C" s32 anim2d_release_battle_obj(Anim2D *anim) {
