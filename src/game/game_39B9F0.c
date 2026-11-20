@@ -1299,8 +1299,17 @@ s32 func_003A55B0(void) {
  *   and fades them to alpha 0 over 20 frames (func_0033A190). */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_0);
 
-/* Script opcode: moves the camera and scene traversal modes around g_current_actor
- * (camera_node_set_near, scene_traversal_set_mode1/2, entry chains); not read in detail. */
+/* Step 1 of func_003A55B0's table: switches between the board and the board's stage entry
+ * (g_board 0xC8, made by script_op_board_stage_entry_set) by op[0], fading over op[2] frames;
+ * 3 bytes, returns 1.
+ * - 1: saves the board's colours (board_save_colors), puts the entry at g_current_actor
+ *   (xform_move_to), shows it and starts its tracks (entry_chain_track_setup), fades it in and
+ *   the board out (func_0033A190, board_set_alpha), sets the camera's near plane to 1.0
+ *   (camera_node_set_near), scene_traversal_set_mode2, clips the entry and sets g_board bit 0x10000;
+ * - 2: scene traversal modes 1 and 0, hides the board entry 0xD8 and the 0xDC entries listed at
+ *   0xE0, keeping in D_005055C8 which were shown (entry byte 0xFE);
+ * - 0: shows those entries again, fades the stage entry out and the board in, near plane 6.0,
+ *   board_restore_colors and clears bit 0x10000. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_1);
 
 /* Script opcode: puts the board marker entries[0] and [1] on actor op[0] (an actor code)
