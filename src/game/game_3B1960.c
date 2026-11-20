@@ -346,6 +346,16 @@ extern "C" s32 script_op_side_level_sum(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum);
 #endif
 
+/* Counts g_side_level_sum (script_op_side_level_sum) over to the active side's actors (slots 0-15,
+ * or 16-31 when g_battle_player is set), in steps on g_script_subop:
+ * - 0: animates g_side_level_sum down to 0 over 60 frames (anim_start) and, for each live actor
+ *   whose level (info 0x05) is below 9, its byte 0x15C up to the sum (for level 8 at most
+ *   100 - its exp byte 0x06) over a share of those frames;
+ * - 1: runs those animations (anim_update_in_range); while the sum moves, plays sound 0x1001 and
+ *   refreshes the battle manager's three panels at 0x1C-0x24 (func_0034D600,
+ *   script_op_player_first_actor_level, script_op_player_field_actor_list, battle_obj_load_msg),
+ *   returning 0x80; when it has ended, sets each such actor's 0x15C to its share, clears the sum,
+ *   refreshes the panels and returns 0x81. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_11);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_12);
