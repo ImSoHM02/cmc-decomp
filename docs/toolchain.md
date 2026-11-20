@@ -246,6 +246,13 @@ Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler
 - A local aggregate with an initialiser (`s8 heights[8] = {0};`, `UnkActorStep steps[2] = { f, g };`, `u8 digits[10] = {0};`) is filled by copying an anonymous template `@NNN` (`ld`/`sd` for 8 bytes, `lq`/`sq` for 16, words otherwise), whether its elements are constant or not; a 64-byte `char path[64] = {0}` (game_3D3290) copies one too. The template is its own section, aligned by size (8 for the 8- and 10-byte ones, 16 for 64 bytes), in the function's place in the file's data order (tmpl1 probe `build/tmpl1/probe.c`). Many.
 - Our 2.3 build puts every template in `.data`, zeros included; `#pragma explicit_zero_data off` changes nothing (2.3 takes it silently). The game's put the all-zero ones in `.bss`: `D_005033A8` (game_35A5E0 `func_00362940`, between `g_board` and `g_cam_anims`), `D_004FDFD8`-`D_004FE028` (game_30A050's six number writers, 16 apart), and game_3D3290's 64-byte `path` templates (six `card_cmd_*` functions score higher with the change). Templates with function pointers are in `.data` (`D_00417150`, `D_004154F0`, `D_00415ED0`). So the original's `.data`/`.bss` choice for a template follows the same rule as for a zero-initialised static (zeros to `.bss` at 2.3's default), and ours doesn't apply it to templates. `tools/cc.py` closes it after the compile: an anonymous all-zero `.data` object with no relocations is accepted at a `.bss` address the original's operand gives (`name_data_refs`, `zero_template`), and `place_data` turns it into a `.bss` section placed there (tmpl1; BU "Data placement").
 
+### 5.13 Small observations (cdraft12)
+
+- A constant 4-pass `for` (`v[i] = src[i]`, `v[i] *= scale` on an igVec4f) is not unrolled; `v[i] *= scale` inside it multiplies `v * scale` (operand order of the source).
+- `memcpy(&local, &src, 4)` stays a call to `memcpy`; no builtin copy.
+- `void *meta = _Meta__X; if (node->getMeta() == meta)` reads the meta before the virtual call into a saved register and compares `bne v0,s3`; `_Meta__X == node->getMeta()` also reads it first but compares `bne s3,v0`; `node->getMeta() == _Meta__X` reads it after the call (datapump_info_move_tree).
+- A u32:31 bitfield used in arithmetic (`entry->offset + offset`, the size difference) is read as `dsll32 1`/`dsrl32 1`; the game also has `and 0x7FFFFFFF` (lui/ori) for a lone read of the same field (file_load_start, func_002B2300); which C gives the mask form is open.
+
 ## 6. The CodeWarrior runtime
 
 - Built by a compiler between 2.3-991202 and 2.3.3: `paddub` moves, branch-likely, `sd $ra`, and 2.3.3's handling of points 29 and 30 (cwrt2, cwrt3; CI "Remaining differences"). Few (9 sampled, 8 exact with the reconstruction).

@@ -17,6 +17,11 @@
 #include "alchemy/igMatrixStack.h"
 #include "alchemy/igDataPumpInfo.h"
 #include "alchemy/igDataPumpList.h"
+#include "alchemy/igActor.h"
+#include "alchemy/igAttrSet.h"
+#include "alchemy/igAttrList.h"
+#include "alchemy/igAppearance.h"
+#include "alchemy/igSkin.h"
 #include "game/orient.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -680,10 +685,48 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_tree_anim_duration);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003133E0);
 
-/* Moves from igDataPumpInfo source to dest every data pump whose _destObj is node, then does the same for
- * the nodes below it: an igAttrSet's attributes, an igActor's object through the pointers at 0x2C and 0x0C,
- * and a group's children (m2c draft; func_00333900 is the caller). */
+#ifdef NON_MATCHING
+/* NonMatching: the igAttrSet loop keeps &_attributes in a register; see docs/hard-functions.md */
+/* Moves from igDataPumpInfo src to dest every data pump whose _destObj is node, then does the same for
+ * the nodes below it: an igAttrSet's attributes, an igActor's skinned graph (its appearance's skin) and
+ * a group's children (func_00333900 is the caller). */
+extern "C" void datapump_info_move_tree(igDataPumpInfo *dest, UnkRefObject *node, igDataPumpInfo *src) {
+    s32 i;
+    igDataPumpList *list = src->getDataPumpList();
+    void *meta;
+
+    for (i = 0; i < list->getCount(); i++) {
+        igRef<igDataPump> pump = list->get(i);
+
+        if (pump->_destObj._ptr == node) {
+            dest->addDataPump(pump);
+            src->removeDataPump(pump);
+        }
+    }
+    meta = _Meta__9igAttrSet;
+    if (node->getMeta() == meta) {
+        for (i = 0; i < ((igAttrSet *)node)->_attributes->getCount(); i++) {
+            datapump_info_move_tree(dest, (UnkRefObject *)((igAttrSet *)node)->_attributes->get(i), src);
+        }
+    } else {
+        meta = igActor::_Meta;
+        if (node->getMeta() == meta) {
+            igAppearance *appearance = ((igActor *)node)->_appearance;
+
+            if (appearance != NULL && appearance->_skin != NULL) {
+                datapump_info_move_tree(dest, (UnkRefObject *)appearance->_skin->_skinnedGraph._ptr, src);
+            }
+        }
+    }
+    if (ig_object_is_of_type(node, _Meta__7igGroup)) {
+        for (i = 0; i < UnkGroup_count((UnkGroupView *)node); i++) {
+            datapump_info_move_tree(dest, ((UnkRefObject **)((UnkGroupView *)node)->children->data)[i], src);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_move_tree);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00313CF0);
 
