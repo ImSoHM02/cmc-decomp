@@ -9458,6 +9458,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADB10);
 
+/* The list classes vertex data kind 1 (positions) may use, NULL-terminated, filled on first use
+   (checked by func_001ADF00). */
 extern "C" igMetaObject** func_001ADB90() {
     static char initialized;
     static igMetaObject* table[5];
@@ -9472,6 +9474,8 @@ extern "C" igMetaObject** func_001ADB90() {
     return table;
 }
 
+/* The list classes vertex data kind 2 (colours) may use: igUnsignedIntList or igVec4ucList,
+   NULL-terminated. */
 extern "C" igMetaObject** func_001ADC00() {
     static char initialized;
     static igMetaObject* table[2];
@@ -9483,6 +9487,7 @@ extern "C" igMetaObject** func_001ADC00() {
     return table;
 }
 
+/* The list classes vertex data kind 3 (normals) may use, NULL-terminated, filled on first use. */
 extern "C" igMetaObject** func_001ADC40() {
     static char initialized;
     static igMetaObject* table[5];
@@ -9497,6 +9502,8 @@ extern "C" igMetaObject** func_001ADC40() {
     return table;
 }
 
+/* The list classes vertex data kind 4 (texture coordinates) may use, NULL-terminated, filled on
+   first use. */
 extern "C" igMetaObject** func_001ADCB0() {
     static char initialized;
     static igMetaObject* table[5];
@@ -9511,6 +9518,8 @@ extern "C" igMetaObject** func_001ADCB0() {
     return table;
 }
 
+/* The list classes vertex data kind 5 (blend weights) may use, NULL-terminated, filled on first
+   use. */
 extern "C" igMetaObject** func_001ADD20() {
     static char initialized;
     static igMetaObject* table[8];
@@ -9528,6 +9537,8 @@ extern "C" igMetaObject** func_001ADD20() {
     return table;
 }
 
+/* The list classes vertex data kind 6 (blend indices) may use, NULL-terminated, filled on first
+   use. */
 extern "C" igMetaObject** func_001ADDC0() {
     static char initialized;
     static igMetaObject* table[3];
@@ -9540,6 +9551,7 @@ extern "C" igMetaObject** func_001ADDC0() {
     return table;
 }
 
+/* The list classes vertex data kind 7 may use (igVec3fList only), NULL-terminated. */
 extern "C" igMetaObject** func_001ADE10() {
     static char initialized;
     static igMetaObject* table[1];
@@ -9550,6 +9562,7 @@ extern "C" igMetaObject** func_001ADE10() {
     return table;
 }
 
+/* The list classes vertex data kind 8 may use (igVec3fList only), NULL-terminated. */
 extern "C" igMetaObject** func_001ADE40() {
     static char initialized;
     static igMetaObject* table[1];
@@ -9560,6 +9573,7 @@ extern "C" igMetaObject** func_001ADE40() {
     return table;
 }
 
+/* The list classes vertex data kind 9 may use, NULL-terminated, filled on first use. */
 extern "C" igMetaObject** func_001ADE70() {
     static char initialized;
     static igMetaObject* table[6];
@@ -9575,6 +9589,7 @@ extern "C" igMetaObject** func_001ADE70() {
     return table;
 }
 
+/* The list classes vertex data kind 10 may use (the table D_00471DC0). */
 extern "C" igMetaObject** func_001ADEF0() {
     return D_00471DC0;
 }
