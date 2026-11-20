@@ -2764,6 +2764,7 @@ void igRefMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Creates and returns igRefMetaField's meta object (base igMetaField, instance size 0x38). */
 igObjectRef igRefMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_0011D470, NULL};
     igObjectRef list = func_0015E830(true, &_Meta, igMetaField::arkRegister,
@@ -18266,20 +18267,25 @@ extern "C" void func_00150630(void* block) {
     }
 }
 
+/* Returns the dictionary's capacity in key-value pairs. */
 int igMemoryDictionary::getCapacity() {
     return _capacity;
 }
 
+/* Sets the capacity in pairs (used by slot 0x5C). */
 void igMemoryDictionary::setCapacity(int capacity) {
     _capacity = capacity;
 }
 
+/* Allocates the pair table for the capacity (two words per pair) and empties it through slot
+   0x64. */
 void igMemoryDictionary::vfunc5C() {
     _memoryEntries->setCapacity(_capacity * 2, sizeof(unsigned int));
     _memoryEntries->setCount(_capacity * 2, sizeof(unsigned int));
     vfunc64();
 }
 
+/* Frees the pair table and clears the count and the cached index. */
 void igMemoryDictionary::vfunc60() {
     _memoryEntries->setCount(0, sizeof(unsigned int));
     _memoryEntries->setCapacity(0, sizeof(unsigned int));
@@ -18287,10 +18293,12 @@ void igMemoryDictionary::vfunc60() {
     _cachedIndex = 0;
 }
 
+/* True when the dictionary has a capacity. */
 bool igMemoryDictionary::vfunc68() {
     return _capacity != 0;
 }
 
+/* Empties the pair table: every word set to the empty mark D_003F02A8. */
 void igMemoryDictionary::vfunc64() {
     int pairs = _memoryEntries->_count / 2;
     igUnsignedIntListNoClean* entries = _memoryEntries;
@@ -18307,10 +18315,13 @@ void igMemoryDictionary::vfunc64() {
     }
 }
 
+/* Returns the number of pairs stored. */
 int igMemoryDictionary::getCount() {
     return _count;
 }
 
+/* Looks a key (a block address) up and stores its value (a pool handle): the last hit is tried
+   first, then the table is probed linearly from the key's bucket. Fails when the key is absent. */
 igResult igMemoryDictionary::vfunc70(unsigned int key, unsigned int* value) {
     unsigned int* entry = (unsigned int*)_memoryEntries->_data + _cachedIndex * 2;
     if (entry[0] == key) {
@@ -18342,6 +18353,9 @@ igResult igMemoryDictionary::vfunc70(unsigned int key, unsigned int* value) {
     return result;
 }
 
+/* Stores a key-value pair: updates the key's entry, or fills the first empty one (key 0) from
+   the key's bucket on; when that took half the table's probes or more, the table is rebuilt at
+   twice the capacity. Fails when the table is full or has no capacity. */
 igResult igMemoryDictionary::vfunc74(unsigned int key, unsigned int value) {
     int i = 0;
     int capacity = _memoryEntries->_count / 2;
@@ -18375,6 +18389,8 @@ igResult igMemoryDictionary::vfunc74(unsigned int key, unsigned int value) {
     return D_0042B278;
 }
 
+/* Removes a key: clears its entry and marks the value -1 (end of the probe run) when the next
+   entry ends a run too, else -2 (deleted, keep probing). Fails when the key is absent. */
 igResult igMemoryDictionary::vfunc78(unsigned int key) {
     int i = 0;
     int capacity = _memoryEntries->_count / 2;
@@ -18411,6 +18427,7 @@ igResult igMemoryDictionary::vfunc78(unsigned int key) {
     return D_0042B270;
 }
 
+/* Returns a key's bucket: the key modulo the capacity (0 without one). */
 unsigned int igMemoryDictionary::vfunc7C(unsigned int key) {
     if (_capacity != 0) {
         return key % _capacity;
@@ -18418,6 +18435,8 @@ unsigned int igMemoryDictionary::vfunc7C(unsigned int key) {
     return 0;
 }
 
+/* Rebuilds the pair table at a new capacity (every word set to D_003F02B0) and enters the old
+   pairs again through slot 0x74; fails when the new table cannot be allocated. */
 igResult igMemoryDictionary::vfunc80(int capacity) {
     igRef<igUnsignedIntListNoClean> old = _memoryEntries;
     int oldCount = old->_count;
@@ -24290,28 +24309,35 @@ igRawRefMetaField::igRawRefMetaField(igMetaObject* meta, int flag) : igRefMetaFi
     _size = 4;
 }
 
+/* References are not parsed from text: reads nothing and returns 0. */
 int igRefMetaField::vfuncD8(void* value, const char* string, int arg) {
     return 0;
 }
 
+/* References have no text form: returns a NULL string. */
 igStringRef igRefMetaField::vfuncDC(void* value, int arg) {
     return igStringRef();
 }
 
+/* A reference holds one pointer: 4 bytes. */
 unsigned short igRefMetaField::vfunc5C() {
     return 4;
 }
 
+/* Zeroes the object's reference without releasing it. */
 void igRefMetaField::vfunc7C(igObject* object) {
     void* field = (char*)object + _offset;
     memset(field, 0, vfunc5C());
 }
 
+/* Zeroes the object's reference without releasing it. */
 void igRefMetaField::vfunc80(igObject* object) {
     void* field = (char*)object + _offset;
     memset(field, 0, vfunc5C());
 }
 
+/* Reads a reference written as a directory index (byte-swapped when swap is set): the entry's
+   _ref, or NULL for index -1, a missing entry or no directory. Returns 4. */
 int igRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     void** slot = (void**)data;
     if (directory != NULL && *(int*)memory != -1) {
@@ -24334,6 +24360,8 @@ int igRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bo
     return 4;
 }
 
+/* Writes a reference as its index in the directory (-1 for NULL), byte-swapped when swap is set;
+   returns 4. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__14igRefMetaFieldFPvPvP11igDirectoryb);
 
 /* Slot 0x50: returns igRefMetaField's meta object. */
@@ -24434,6 +24462,7 @@ int igRefMetaField::vfuncE4(const char* string, void* value, int count, int arg)
     return place - string;
 }
 
+/* Returns the difference of the two reference pointers (0 when both refer to the same thing). */
 int igRefMetaField::vfuncA8(igObject* object1, igObject* object2) {
     return *(int*)((char*)object1 + _offset) - *(int*)((char*)object2 + _offset);
 }
@@ -24443,6 +24472,7 @@ igRefMetaField::igRefMetaField(igMetaObject* meta, int flag) : igMetaField(meta,
     _destruct = false;
 }
 
+/* A reference is 4-aligned. */
 int igRefMetaField::vfunc64() {
     return 4;
 }
@@ -33756,6 +33786,7 @@ igMetaObject* igRegistry::getMeta() {
     return _Meta;
 }
 
+/* Returns the reference field's type entry D_0046F6D8. */
 igMetaField* igRefMetaField::vfunc54() {
     return D_0046F6D8;
 }
