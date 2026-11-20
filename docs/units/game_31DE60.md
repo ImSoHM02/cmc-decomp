@@ -30,10 +30,6 @@ The functions that other units call, most callers first (the first 15 of 53). Fu
 | [`layer2d_step_model_phases`](#layer2d_step_model_phases) | 2 (game_2A7270) | Steps each model's phase (flag bits 13-15) from 1 to 2 or from 2 to 3; other phases stay. |
 | [`layer2d_create`](#layer2d_create) | 2 (game_2A7270, game_2E7D50) | Allocates and constructs g_layer2d. |
 
-Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
-
-- `D_0041A000`: [`light_set_color`](#light_set_color)
-
 ## Types
 
 Defined in the C file. Size is the end of the last field, from the offset comments (blank when a field's type is not a plain one).
@@ -282,7 +278,7 @@ Called from 4 functions in other units (game_2FC0B0, game_3B8680). Calls in othe
 
 Sets or animates light `index`'s colour; alpha 0 turns the light off.
 
-Called by [`light_set_alpha`](#light_set_alpha). Called from 7 functions in other units (game_2A7270, game_2F9AF0, game_2FC0B0, game_3B8680). Listed in `D_0041A000`. Calls in other units [`anim_start`](game_2B2C00.md#anim_start), [`anim_stop_in_range`](game_2B2C00.md#anim_stop_in_range).
+Called by [`light_set_alpha`](#light_set_alpha). Called from 7 functions in other units (game_2A7270, game_2F9AF0, game_2FC0B0, game_3B8680). Calls in other units [`anim_start`](game_2B2C00.md#anim_start), [`anim_stop_in_range`](game_2B2C00.md#anim_stop_in_range).
 
 ### `light_set_colors`
 

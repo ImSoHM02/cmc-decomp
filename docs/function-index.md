@@ -8684,7 +8684,7 @@ Totals: 11089 functions (9279 C, 952 guarded, 858 asm); 4666 with a purpose, 223
 | `0x2D4CF0` | `script_op_nop_415750_12` | C |  | Empty handler: returns 0x81. |  |
 | `0x2D4D00` | `script_op_nop_415750_13` | C |  | Empty handler: returns 0x81. |  |
 | `0x2D4D10` | `script_op_actor_save_transform` | C |  | Copies g_selected_actor's current transform into its saved one and clears unk1F8. |  |
-| `0x2D4DB0` | `script_op_415750_15` | guarded 91.6% |  | Pad step for the selected actor: on func_0032D6E0 > 0, or buttons 0x4000, 0x2000 or 0x300 just pressed, it picks a branch 13, 10/11, 11 or 12 and jumps through... | 4.3 |
+| `0x2D4DB0` | `script_op_415750_15` | guarded 91.8% |  | Pad step for the selected actor: on func_0032D6E0 > 0, or buttons 0x4000, 0x2000 or 0x300 just pressed, it picks a branch 13, 10/11, 11 or 12 and jumps through... | 4.3 |
 | `0x2D5080` | `script_op_actor_list_sort` | guarded 99.6% |  | Lists the present actors (op[0] bit 0 drops those in an attack, bit 1 keeps visible ones) in a 32-byte script-vars buffer (0xFF empty) and sorts it with the com... | 5.1 |
 | `0x2D51F0` | `actor_list_cmp_slot` | guarded 90.9% |  | qsort comparator (g_actor_list_compare[0]): actor slot bytes in ascending order. |  |
 | `0x2D5220` | `actor_list_cmp_camera_distance` | guarded 83.8% |  | qsort comparator (g_actor_list_compare[1]): empty slots (0xFF) last, then actors by squared x/z distance to the current camera node. |  |

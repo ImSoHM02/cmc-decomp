@@ -35,14 +35,8 @@ Data tables (jump tables, handler tables, vtables) that list its functions, larg
 - `D_0045BC20`: [`func_00100530`](#func_00100530) and [`func_00100580`](#func_00100580)
 - `D_0045BC30`: [`func_001005F0`](#func_001005f0) and [`func_00100650`](#func_00100650)
 - `D_0045BC40`: [`func_00101370`](#func_00101370) and [`func_00102300`](#func_00102300)
-- `D_003FEA38`: [`_d_utod`](#_d_utod)
-- `D_00408DF0`: [`_d_utod`](#_d_utod)
 - `D_00441770`: [`_d_utod`](#_d_utod)
-- `D_0044D070`: [`_d_utod`](#_d_utod)
-- `D_0045843C`: [`_d_utod`](#_d_utod)
 - `D_0046E620`: [`_d_utod`](#_d_utod)
-- `D_00451000`: [`__destroy_arr`](#__destroy_arr)
-- `D_00452000`: [`__destroy_arr`](#__destroy_arr)
 - `D_003EC700`: [`func_00100590`](#func_00100590)
 - `D_003EC718`: [`func_001009F0`](#func_001009f0)
 - `D_003EC710`: [`func_00100A20`](#func_00100a20)
@@ -80,7 +74,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 `0x100000`, 80 bytes, C; no comment yet.
 
-Called from 4 functions in other units (game_2D9980, pngrtran). Listed in `D_003FEA38`, `D_00408DF0`, `D_00441770`, `D_0044D070` and 2 more tables.
+Called from 4 functions in other units (game_2D9980, pngrtran). Listed in `D_00441770`, `D_0046E620`.
 
 ### `_dpfne`
 
@@ -126,7 +120,7 @@ Called from 2 functions in other units (game_33D360, game_373860).
 
 docs/hard-functions.md (cw/runtime): the nop after the loop.
 
-Called from 10 functions in other units (alchemy_1027D0, alchemy_1911B0, game_2AB7A0, game_317E20 and 4 more). Listed in `D_00451000`, `D_00452000`.
+Called from 10 functions in other units (alchemy_1027D0, alchemy_1911B0, game_2AB7A0, game_317E20 and 4 more).
 
 ### `__construct_array`
 

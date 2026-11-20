@@ -251,7 +251,7 @@ false: the build would break once code moves, and `tools/rename.py` would rename
   16 MB or below the load address is a constant: `config/ignored_addrs.txt` bans that range.
 
 Re-split and check the OK line after each batch. Lane relocscan1 marked 45 number tables
-(data_3FE1E4, data_416C18, data_43DB24; `D_00409800` held 0x358000 as `func_00358000`), labelled
+(data_3FE1E4, data_416C18, data_43DB24; `D_00409800` held 0x358000 as `script_op_nop_417200_126`), labelled
 the 13 static initialisers the game's `.ctor` entries point at and three runtime type records,
 and banned 0x00FFFFFF and 0x10000000 upwards.
 

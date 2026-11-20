@@ -15,7 +15,6 @@ No function of this unit is called directly from another unit.
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
 - `jtbl_004243C0`: 64 functions, [`script_op_entry_to_actor`](#script_op_entry_to_actor) to [`script_op_4243C0_68`](#script_op_4243c0_68)
-- `D_00409800`: [`script_op_hit_area_set_value`](#script_op_hit_area_set_value)
 
 ## Types
 
@@ -439,7 +438,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`snd_queue_command`](game_2FC0B
 
 Script opcode 53: stores the 16-bit op[1..2] as value op[0] of the hit area D_005055C0, when there is one.
 
-Listed in `D_00409800`, `jtbl_004243C0`.
+Listed in `jtbl_004243C0`.
 
 ### `script_op_4243C0_54`
 

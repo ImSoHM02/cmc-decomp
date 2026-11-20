@@ -15,7 +15,6 @@ No function of this unit is called directly from another unit.
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
 - `jtbl_004155F0`: 64 functions, [`script_op_actor_set_color`](#script_op_actor_set_color) to [`script_op_actors_set_owner`](#script_op_actors_set_owner)
-- `D_00407000`: [`script_op_actor_set_speed`](#script_op_actor_set_speed)
 
 ## Types
 
@@ -418,7 +417,7 @@ Listed in `jtbl_004155F0`.
 
 Sets the speed of actor op[0]'s stage entry and the entries chained to it to op[1..2] / 100 (entry_chain_set_speed).
 
-Listed in `D_00407000`, `jtbl_004155F0`. Calls in other units [`entry_chain_set_speed`](game_2C3500.md#entry_chain_set_speed), [`actor_stage_entry`](game_2CB350.md#actor_stage_entry), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004155F0`. Calls in other units [`entry_chain_set_speed`](game_2C3500.md#entry_chain_set_speed), [`actor_stage_entry`](game_2CB350.md#actor_stage_entry), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_nop_4155F0_60`
 

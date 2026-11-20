@@ -24,7 +24,6 @@ Data tables (jump tables, handler tables, vtables) that list its functions, larg
 - `D_00415ED0`: 3 functions, [`script_op_415ED0_0`](#script_op_415ed0_0) to [`script_op_nop_415ED0_2`](#script_op_nop_415ed0_2)
 - `jtbl_00415F00`: 3 functions, [`script_op_actor_create_menu_reset`](#script_op_actor_create_menu_reset) to [`script_op_actor_create`](#script_op_actor_create)
 - `D_00415F70`: 3 functions, [`script_op_nop_415F70_0`](#script_op_nop_415f70_0) to [`script_op_nop_415F70_2`](#script_op_nop_415f70_2)
-- `D_0040B870`: [`script_op_actor_create`](#script_op_actor_create)
 
 ## Types
 
@@ -147,7 +146,7 @@ Listed in `jtbl_00415F00`.
 
 Puts a new card (id regs[5], level regs[6]) in battle slot regs[4] and makes it the current actor: slots 0 and 16 take the fixed id 0x115. regs[1]: the load result; regs[2]: the side.
 
-Listed in `D_0040B870`, `jtbl_00415F00`. Calls in other units [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_card_variant_id`](game_38C400.md#actor_card_variant_id), [`actor_element_variant_id`](game_38C400.md#actor_element_variant_id).
+Listed in `jtbl_00415F00`. Calls in other units [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_card_variant_id`](game_38C400.md#actor_card_variant_id), [`actor_element_variant_id`](game_38C400.md#actor_element_variant_id).
 
 ### `script_op_nop_4158F0_249`
 

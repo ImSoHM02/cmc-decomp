@@ -25,7 +25,6 @@ The functions that other units call, most callers first. Functions reached only 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
 - `g_battle_screen_ops`: 62 functions, [`func_00353BD0`](#func_00353bd0) to [`script_op_nop_417200_151`](#script_op_nop_417200_151)
-- `D_00409800`: [`script_op_nop_417200_126`](#script_op_nop_417200_126)
 
 ## Types
 
@@ -342,7 +341,7 @@ Listed in `g_battle_screen_ops`.
 
 Entry 126 of g_battle_screen_ops: only returns 1.
 
-Listed in `D_00409800`, `g_battle_screen_ops`.
+Listed in `g_battle_screen_ops`.
 
 ### `func_00358010`
 

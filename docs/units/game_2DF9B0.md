@@ -18,7 +18,6 @@ Data tables (jump tables, handler tables, vtables) that list its functions, larg
 - `g_script_ops`: 9 functions, [`script_op_pads`](#script_op_pads) to [`script_op_battle`](#script_op_battle)
 - `jtbl_00415DF0`: 3 functions, [`script_op_415DF0_0`](#script_op_415df0_0) to [`script_op_pads_set_flags`](#script_op_pads_set_flags)
 - `jtbl_00415E00`: [`script_op_vibrate_start`](#script_op_vibrate_start) and [`script_op_415E00_1`](#script_op_415e00_1)
-- `D_004027B0`: [`func_002E1800`](#func_002e1800)
 
 ## Types
 
@@ -508,7 +507,7 @@ Listed in `jtbl_004410D0`.
 
 `0x2E1800`, 16 bytes, C; no comment yet.
 
-Listed in `D_004027B0`, `jtbl_004410D0`.
+Listed in `jtbl_004410D0`.
 
 ### `script_op_nop_4410D0_47`
 
