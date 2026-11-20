@@ -16,8 +16,9 @@ writes both objects into a temporary folder and only the unit's object is kept; 
 two compiles each get the warm-up (compile_copy). Every later step is the same.
 mwccgap's temporary copies go under build/cctmp/ (CCTMP), and file steps that a virus scan
 can block retry for RETRY_SECONDS (retry, retry_tool).
-mwccps2 is not quite repeatable: a unit listed in config/stable_units.txt (every unit with
-CC_STABLE=all in the environment) has each compile run until two runs give the same object
+mwccps2 2.3 is not quite repeatable: each compile by a 2.3 build, or of a unit listed in
+config/stable_units.txt (every unit with CC_STABLE=all in the environment, none with
+CC_STABLE=off), runs until one object has been written STABLE_LEAD times more than any other
 (stable_compile).
 """
 import copy
@@ -161,41 +162,55 @@ def warm_compile(cmd_head, c_file, o_file, **run_kw):
 # mwccps2 2.3 is not repeatable: about one compile in a hundred of game_37E970 gives
 # func_003823D0 a second schedule (two ready nodes swapped, 18 bytes at 0x382508), from the
 # same input, folder, flags and environment (lane pathdep1; det1 saw the same kind of drift in
-# game_2CB350). So a unit listed in STABLE_UNITS (every unit when the environment has
-# CC_STABLE=all) has each compile run at least twice, and an object is kept only once two runs
-# have written the same bytes (stable_compile).
-STABLE_RUNS = 9  # most runs before giving up
+# game_2CB350). Lane flake1 measured it on unchanged sources, one compile at a time: game_2D2310
+# gives a second object in about 1 run in 20 (script_op_415750_15's float registers),
+# game_378090 1 in 50, game_2B7750 and game_2D9980 about 1 in 30; the same under a debugger's
+# heap and with two compiles at once, so it is per process, not the parallel build. So every
+# compile by the 2.3 build, and every unit listed in STABLE_UNITS (every unit when the
+# environment has CC_STABLE=all; none with CC_STABLE=off), is run until one object has been
+# written STABLE_LEAD times more than any other (stable_compile): at least STABLE_LEAD runs,
+# and a 1-in-20 object is kept about once in 7000 compiles.
+STABLE_LEAD = 3
+STABLE_RUNS = 15  # most runs before giving up
 STABLE_UNITS = ROOT / "config" / "stable_units.txt"
+STABLE_COMPILER = "2.3-991202"  # compiler folders whose name starts with this
 
 
-def stable_wanted(src):
-    """Whether `src`'s compiles go through stable_compile: CC_STABLE=all, or listed in
-    STABLE_UNITS."""
-    if os.environ.get("CC_STABLE") == "all":
+def stable_wanted(src, mwcc):
+    """Whether `src`'s compiles with the compiler `mwcc` go through stable_compile:
+    CC_STABLE=all, a 2.3 build (STABLE_COMPILER) or listed in STABLE_UNITS; never with
+    CC_STABLE=off."""
+    mode = os.environ.get("CC_STABLE")
+    if mode in ("all", "off"):
+        return mode == "all"
+    if Path(mwcc).parent.name.startswith(STABLE_COMPILER):
         return True
     return STABLE_UNITS.is_file() and listed_in(STABLE_UNITS, src)
 
 
 def stable_compile(run, o_file, what):
-    """run() compiles into o_file and returns its result; run it until two runs have written
-    the same object, keep that object and return the last result. A failed run (no o_file)
-    is returned at once. Disagreeing runs are reported on stderr; with no two alike after
-    STABLE_RUNS runs the build stops."""
+    """run() compiles into o_file and returns its result; run it until one object has been
+    written STABLE_LEAD times more than any other, keep that object and return the last
+    result. A failed run (no o_file) is returned at once. Disagreeing runs are reported on
+    stderr; with no such object after STABLE_RUNS runs the build stops."""
     o_file = Path(o_file)
-    seen = []
-    for _ in range(STABLE_RUNS):
+    counts = {}
+    for runs in range(1, STABLE_RUNS + 1):
         result = run()
         if not o_file.is_file():
             return result
         data = retry(o_file.read_bytes)
-        if data in seen:
-            if len(seen) > 1:
-                print(f"cc.py: {what}: mwccps2 gave {len(seen)} different objects in "
-                      f"{len(seen) + 1} runs; kept the one written twice", file=sys.stderr)
-            retry(o_file.write_bytes, data)
+        counts[data] = counts.get(data, 0) + 1
+        ranked = sorted(counts.values(), reverse=True) + [0]
+        if ranked[0] - ranked[1] >= STABLE_LEAD:
+            best = max(counts, key=counts.get)
+            if len(counts) > 1:
+                print(f"cc.py: {what}: mwccps2 gave {len(counts)} different objects in {runs} "
+                      f"runs; kept the one written {counts[best]} times", file=sys.stderr)
+            retry(o_file.write_bytes, best)
             return result
-        seen.append(data)
-    sys.exit(f"cc.py: {what}: mwccps2 gave {len(seen)} different objects in {STABLE_RUNS} runs")
+    sys.exit(f"cc.py: {what}: mwccps2 gave {len(counts)} different objects in {STABLE_RUNS} "
+             f"runs, none {STABLE_LEAD} more often than the others")
 
 
 def retry_tool(run):
@@ -267,7 +282,7 @@ def main():
     env = dict(os.environ, MWCIncludes=str(ROOT / "include"))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     warm = warm_listed(src)
-    stable = stable_wanted(src)
+    stable = stable_wanted(src, mwcc)
     if base:
         def compile_base():
             Path(out).unlink(missing_ok=True)
@@ -338,7 +353,7 @@ def main():
             return r.stdout, r.stderr
         gap.Compiler._compile_file = warm_compile_file
     if stable:
-        # Each of mwccgap's compiles is repeated until two runs agree (stable_compile).
+        # Each of mwccgap's compiles is repeated until one object leads (stable_compile).
         one_compile = gap.Compiler._compile_file
         gap.Compiler._compile_file = lambda self, c_file, o_file: stable_compile(
             lambda: one_compile(self, c_file, o_file), o_file, src)
