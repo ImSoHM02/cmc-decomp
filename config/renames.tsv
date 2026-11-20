@@ -3462,3 +3462,36 @@ D_00493830	g_attack_saved_angles	data	read30	attacker and target angles saved by
 UnkAngles@game_2D2310	ShakeAngles	type	read30	the six shake angles of g_actor_shake_angles
 UnkPair@game_2D2310	ActorListCompare	type	read30	the two comparators of g_actor_list_compare
 UnkShort3@game_2D2310	CellCoords	type	read30	board_cell_from_pos's output, a cell's x, z, y
+# read31, 2026-11-20
+func_002E2FB0	script_op_attack	function	read31	main-table dispatcher of the attack sub-table jtbl_00415E10 (args[0]), like script_op_ai for jtbl_00415E80
+script_op_4410D0_117	script_op_battle_sound_from_attacker	function	read31	sets g_battle_sound (bank 0xFE of script_op_sound_play) to bank 0x83, sound 0x100 + attacker's card id; variant 0
+script_op_4410D0_119	script_op_battle_sound_from_attacker_alt	function	read31	as script_op_4410D0_117 with the second byte (alt) 1
+script_op_4410D0_118	script_op_goto_if_actor_card	function	read31	sets the position to op[3..4] when actor code op[0]'s info->id is op[1..2]
+script_op_4410D0_127	script_op_count_live_actors	function	read31	counts actors with flags bit 0 in slots 0-15 and 16-31 into players[0/1] byte 0x0F
+script_op_415E10_7	script_op_attack_call_by_actor	function	read31	pushes the address after a 0xFFFF-ended offset table and jumps by the attacker's or target's slot entry (handbook game19)
+script_op_415E10_11	script_op_attack_timer_wait	function	read31	op[0] set: returns 0x80 until g_attack.timer reaches op[1..2]; clear: resets the timer
+script_op_415E10_12	script_op_jump_if_attack_flag0	function	read31	relative jump by op[0..1] when g_attack_flags bit 0 is set
+script_op_415E10_19	script_op_attack_remove_actor	function	read31	actor_remove of op[0] (0xFF the target), at once for owner 3, else at step 0 with sound 0x201
+script_op_415E10_21	script_op_attack_each	function	read31	walks g_attack.order: target each listed actor in turn, compute and roll the attack, save or restore the side states
+script_op_415E10_22	script_op_attack_switch_attr	function	read31	jumps through the offset table after the opcode by func_0032C5C0(current actor's attack id, 0x11)
+script_op_415E10_23	script_op_jump_unless_attack_hit	function	read31	relative jump by op[0..1] when attackerState word 0x0A is 0 or its hit bit is clear
+script_op_415E80_1	script_op_ai_set_kind	function	read31	writes AISettings.kind (or byte1 for kinds 0x15+) of actor op[0]; kind 3 takes the actor's cell as anchor
+script_op_415E80_2	script_op_ai_set_kind_anchor	function	read31	writes AISettings.kind, x and z of actor op[0] from op[1..3]
+script_op_415E80_3	script_op_ai_set_kind_arg	function	read31	writes AISettings.kind and arg of actor op[0] from op[1..2]
+script_op_415E80_5	script_op_jump_if_ai_kind	function	read31	relative jump by op[0..1] when actor op[2]'s AISettings.kind is op[3]
+script_op_415E80_10	script_op_ai_set_level	function	read31	writes AISettings.level (6 after script_op_ai_reset) of actor op[0]
+script_op_415E80_12	script_op_ai_find_on_board	function	read31	goto when func_003BEF40(g_battle_ai, op[0..2]) succeeds over the whole board
+script_op_415E80_13	script_op_ai_find_in_cell	function	read31	as script_op_415E80_12 on the one cell op[5..6], clamped to the board
+script_op_415E80_14	script_op_ai_find_in_rect	function	read31	as script_op_415E80_12 on the rectangle op[5..8], clamped to the board
+script_op_415E80_15	script_op_ai_find_near_actor	function	read31	as script_op_415E80_12 within op[6] cells of actor op[5]
+script_op_415E80_16	script_op_ai_lists_clear	function	read31	empties actor op[0]'s two order lists (0xFF) and clears their counts and end values
+script_op_415E80_18	script_op_ai_list_set_end	function	read31	writes orderA/valueA (or orderB/valueB with bit 7 of op[1]) when that list is not empty
+func_002E7CA0	script_op_goto_if_flag_and_pad_held	function	read31	g_script_ops entry: goto args[0..1] when flag args[2..3] is set and every button of mask args[4..5] is in g_pad_held
+func_002E7C10	script_op_goto_if_flag_and_pad_bit0	function	read31	g_script_ops entry: goto args[0..1] when g_pad_held bit 0 is set and flag args[2..3] is set
+D_0049BF58	g_battle_sound	data	read31	bank and sound of script_op_sound_play's bank 0xFE, set by script_op_4410D0_117/119
+D_00509842	g_ai_order_count	data	read31	count of 8-byte orders at D_005097C0; script_op_ai_add_order appends, script_op_ai_reset clears
+UnkBattleSound	BattleSound	type	read31	the type of g_battle_sound (bank, alt, sound)
+script_op_415E10_8	script_op_attack_face_actors	function	read31	only calls func_00326A50, which turns g_attack.attacker and .target towards each other (func_002B0870)
+script_op_415E80_8	script_op_ai_pick_actor	function	read31	steps the AI stages, sets g_current_actor from the first of four choosers that answers, goto op[0..1] when none
+script_op_415E80_9	script_op_ai_tuning_menu	function	read31	pad rows: pick a live actor, move four percentages 0-200 (D_00509844-D_0050984A) that scale its AI scores
+script_op_415E80_0	script_op_ai_turn	function	read31	steps the AI stages, picks side 1 actor and action, sets g_current_actor/g_attack, jumps by the action kind (bits 12-15)
