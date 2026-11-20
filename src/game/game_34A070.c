@@ -89,7 +89,7 @@ s32 func_0034BA70(MsgBuf *pkt);
 s32 script_op_name_entry_text(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_name_entry_cursor(MsgBuf *pkt);
 s32 func_0034C5D0(MsgBuf *pkt);
-s32 func_0034D4D0(MsgBuf *pkt);
+s32 script_op_target_side_elements(MsgBuf *pkt);
 s32 func_0034D600(MsgBuf *pkt);
 s32 script_op_selected_actor_exp(MsgBuf *pkt);
 s32 script_op_selected_next_level_change(MsgBuf *pkt);
@@ -98,20 +98,20 @@ s32 script_op_selected_actor_card(MsgBuf *pkt);
 s32 func_0034DF70(MsgBuf *pkt);
 s32 func_0034F110(MsgBuf *pkt);
 s32 func_0034F770(MsgBuf *pkt);
-s32 func_0034F7B0(MsgBuf *pkt);
-s32 func_0034F7E0(MsgBuf *pkt);
-s32 func_0034F810(MsgBuf *pkt);
-s32 func_0034F850(MsgBuf *pkt);
-s32 func_0034FF70(MsgBuf *pkt);
+s32 script_op_money_reward_base(MsgBuf *pkt);
+s32 script_op_money_reward_bonus(MsgBuf *pkt);
+s32 script_op_money_reward_total(MsgBuf *pkt);
+s32 script_op_list_sort_key(MsgBuf *pkt);
+s32 script_op_list_window_height(MsgBuf *pkt);
 s32 func_0034FFD0(MsgBuf *pkt);
 s32 func_00350A70(MsgBuf *pkt);
 s32 script_op_menu_cursor_pos(MsgBuf *pkt);
 s32 script_op_menu_column_pos(MsgBuf *pkt);
-s32 func_00351C50(MsgBuf *pkt);
-s32 func_00351D60(MsgBuf *pkt);
+s32 script_op_player_points_bar(MsgBuf *pkt);
+s32 script_op_player_points_gain(MsgBuf *pkt);
 s32 func_00351DC0(MsgBuf *pkt);
 s32 script_op_player_name(MsgBuf *pkt, MsgBuf *text);
-s32 func_003524A0(MsgBuf *pkt);
+s32 script_op_part_counts_money(MsgBuf *pkt);
 s32 func_003525C0(MsgBuf *pkt);
 void textbuf_put_digits5(MsgBuf *pkt, s32 value);
 s32 script_op_money_after_pay(MsgBuf *pkt);
@@ -441,7 +441,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034C640);
 
 /* The side mark of actor D_00505220 (0x9D twice for owner 0, 0x9E for the other side), then the glyphs
  * of its element through the tables D_00416CB0 and D_00416CC0. Returns 1. */
-s32 func_0034D4D0(MsgBuf *pkt) {
+s32 script_op_target_side_elements(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[D_00505220];
     if (actor->info->owner == 0) {
         pkt->data[pkt->writePos++] = 0x9D;
@@ -854,20 +854,20 @@ s32 script_op_nop_417200_59(void) {
 }
 
 /* The battle reward screen's base money (g_money_reward_base) in three digits from glyph 0xF. Returns 1. */
-s32 func_0034F7B0(MsgBuf *pkt) {
+s32 script_op_money_reward_base(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0xF, g_money_reward_base, 3);
     return 1;
 }
 
 /* The reward's bonus (g_money_reward_bonus) in three digits from glyph 0xF. Returns 1. */
-s32 func_0034F7E0(MsgBuf *pkt) {
+s32 script_op_money_reward_bonus(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0xF, g_money_reward_bonus, 3);
     return 1;
 }
 
 /* The reward's total (g_money_reward, the amount added to the money) in four digits from glyph 0xF.
  * Returns 1. */
-s32 func_0034F810(MsgBuf *pkt) {
+s32 script_op_money_reward_total(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0xF, g_money_reward, 4);
     return 1;
 }
@@ -877,7 +877,7 @@ s32 script_op_nop_417200_63(void) {
 }
 
 /* The list's sort key D_004934ED as a byte, or 5 when switch 0x445 is 2. Returns 1. */
-s32 func_0034F850(MsgBuf *pkt) {
+s32 script_op_list_sort_key(MsgBuf *pkt) {
     if ((u16)flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = 5;
         return 1;
@@ -891,7 +891,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F8D0);
 
 /* A height for the list window by the list's count (g_actor_set.menu.count, D_004934D6): 0x1A0 for four
  * rows or more, 0x38 less for each missing row. Returns 1. */
-s32 func_0034FF70(MsgBuf *pkt) {
+s32 script_op_list_window_height(MsgBuf *pkt) {
     s32 count = g_actor_set.menu.count;
     if (count > 3) {
         msg_buf_put_u16(pkt, 0x1A0);
@@ -1178,7 +1178,7 @@ s32 script_op_menu_column_pos(MsgBuf *pkt) {
 
 /* Three times the same pair: player 0's points (players[0].unk00, D_004906A8) in three digits and a bar
  * length of points * 0x1400 / their bound (unk02). Returns 1. */
-s32 func_00351C50(MsgBuf *pkt) {
+s32 script_op_player_points_bar(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_battle_state.players[0].unk00, 3);
     msg_buf_put_u16(pkt, g_battle_state.players[0].unk00 * 0x1400 / g_battle_state.players[0].unk02);
     msg_buf_put_digits(pkt, g_battle_state.players[0].unk00, 3);
@@ -1190,7 +1190,7 @@ s32 func_00351C50(MsgBuf *pkt) {
 
 /* Player 0's points gain (players[0].unk04, D_004906AC, which script_op_points_add_gain adds to the points)
  * in three digits, three times. Returns 1. */
-s32 func_00351D60(MsgBuf *pkt) {
+s32 script_op_player_points_gain(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_battle_state.players[0].unk04, 3);
     msg_buf_put_digits(pkt, g_battle_state.players[0].unk04, 3);
     msg_buf_put_digits(pkt, g_battle_state.players[0].unk04, 3);
@@ -1235,10 +1235,10 @@ s32 script_op_player_name(MsgBuf *pkt, MsgBuf *text) {
 }
 
 /* The part counts (g_part_counts: slotted and free totals, then each element's slotted and free count),
- * player 0's two colour glyphs and its money in five digits. func_00353C80 writes the counts for player
+ * player 0's two colour glyphs and its money in five digits. script_op_side_part_counts writes the counts for player
  * vars.side without the money. Returns 1. */
 #ifdef NON_MATCHING
-s32 func_003524A0(MsgBuf *pkt) {
+s32 script_op_part_counts_money(MsgBuf *pkt) {
     s32 i;
     msg_buf_put_digits(pkt, g_part_counts->unk18, 3);
     msg_buf_put_digits(pkt, g_part_counts->unk1A, 4);
@@ -1252,7 +1252,7 @@ s32 func_003524A0(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_003524A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_part_counts_money);
 #endif
 
 /* The shop's part counts (g_part_counts): the slotted and the free totals, the byte 0x29, then the count

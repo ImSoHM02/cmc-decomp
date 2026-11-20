@@ -47,8 +47,8 @@ void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
 void actor_add_cell_bonus(UnkActor *actor, s32 arg1);
 void actor_effect_apply(UnkActor *actor);
 void actor_clamp_stats(UnkActor *actor);
-s32 func_00359940(MsgBuf *pkt);
-s32 func_00359B50(MsgBuf *pkt);
+s32 script_op_current_actor_stat_diff(MsgBuf *pkt);
+s32 script_op_target_stat_diff(MsgBuf *pkt);
 s32 script_op_attack_preview(MsgBuf *pkt);
 extern u8 D_00424268[];
 extern u8 g_element_glyph[];
@@ -62,8 +62,8 @@ extern u16 D_00504088;
 extern u8 D_004906B9[];
 
 s32 func_00353BD0(MsgBuf *pkt);
-s32 func_00353C80(MsgBuf *pkt);
-s32 func_003542F0(MsgBuf *pkt);
+s32 script_op_side_part_counts(MsgBuf *pkt);
+s32 script_op_element_glyph_ring(MsgBuf *pkt);
 s32 script_op_settings_marks(MsgBuf *pkt);
 s32 func_003575E0(MsgBuf *pkt);
 s32 func_00357D80(MsgBuf *pkt, MsgBuf *text);
@@ -92,8 +92,8 @@ s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *p
  s32 script_op_ring_text_ids(MsgBuf *pkt); s32 func_003563C0(void); s32 script_op_nop_417200_108(void);
 s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
 s32 func_00357A50(MsgBuf *pkt);  s32 script_op_nop_417200_122(void); s32 script_op_nop_417200_123(void);
-s32 script_op_nop_417200_124(void); s32 script_op_nop_417200_125(void); s32 func_00358000(void); s32 func_00358010(MsgBuf *pkt);
-s32 func_003581B0(void); s32 func_00358790(MsgBuf *pkt); s32 func_00358AF0(void); s32 func_00358D70(void);
+s32 script_op_nop_417200_124(void); s32 script_op_nop_417200_125(void); s32 script_op_nop_417200_126(void); s32 func_00358010(MsgBuf *pkt);
+s32 func_003581B0(void); s32 script_op_status_preview_side_part(MsgBuf *pkt); s32 func_00358AF0(void); s32 func_00358D70(void);
 s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag); s32 script_op_nop_417200_136(void); s32 script_op_nop_417200_137(void); s32 script_op_nop_417200_138(void);
 s32 script_op_nop_417200_139(void); s32 script_op_nop_417200_140(void); s32 script_op_nop_417200_141(void); s32 script_op_nop_417200_142(void);
 s32 script_op_nop_417200_143(void);   
@@ -123,7 +123,7 @@ s32 func_00353C30(MsgBuf *pkt) {
  * the eight elements its slotted and free count, then the player's two colour glyphs (g_element_glyph
  * and D_00424268 of players[side].unk11, D_004906B9). Returns 1. */
 #ifdef NON_MATCHING
-s32 func_00353C80(MsgBuf *pkt) {
+s32 script_op_side_part_counts(MsgBuf *pkt) {
     s32 i;
     u8 who;
 
@@ -144,7 +144,7 @@ s32 func_00353C80(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00353C80);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_side_part_counts);
 #endif
 
 /* The name of player vars.side (g_battle_state + 0x8A0 + 0x54 * side) as text after command 0x3F when
@@ -176,7 +176,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00353ED0);
 /* Five element glyphs centred on the element in menu value 0 (from two before to two after, wrapping over
  * the eight elements), then 0x1E for side 0 (vars.side) or 0x1F. Returns 1. */
 #ifdef NON_MATCHING
-s32 func_003542F0(MsgBuf *pkt) {
+s32 script_op_element_glyph_ring(MsgBuf *pkt) {
     s32 i;
     u8 pos = (g_actor_set.menu.values[0] + 6) % 8;
     for (i = 0; i < 5; i++) {
@@ -192,7 +192,7 @@ s32 func_003542F0(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003542F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_element_glyph_ring);
 #endif
 
 /* The two sides' battle states (game_37E970's BattleStateCopies): current and saved, and an id each. */
@@ -1020,7 +1020,7 @@ s32 script_op_nop_417200_125(void) {
 }
 
 /* Entry 126 of g_battle_screen_ops: only returns 1. */
-s32 func_00358000(void) {
+s32 script_op_nop_417200_126(void) {
     return 1;
 }
 
@@ -1072,7 +1072,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003581B0);
 #ifdef NON_MATCHING
 /* Message text: a stack actor made from the current player's card part g_part_list[menu.index]
  * (level, exp, id / 5), then its side mark, level, exp and four stats, and its table letters. */
-s32 func_00358790(MsgBuf *pkt) {
+s32 script_op_status_preview_side_part(MsgBuf *pkt) {
     UnkActorTemp353 tmp;
     UnkActor *copy;
     s32 side;
@@ -1123,7 +1123,7 @@ s32 func_00358790(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358790);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_status_preview_side_part);
 #endif
 
 /* Writes the byte 0xA. Returns 1. */
@@ -1264,7 +1264,7 @@ s32 script_op_nop_417200_143(void) {
  * the stats at 0x14A and 0x162, then the sign (0x9B below, 0xF0 equal, 0x7F above) and size of the
  * difference, placed right-aligned from x = 0xE0 (owner 0) or 0x48. Returns 1. */
 #ifdef NON_MATCHING
-s32 func_00359940(MsgBuf *pkt) {
+s32 script_op_current_actor_stat_diff(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
     UnkActorInfo *info = actor->info;
     s32 id = info->id;
@@ -1306,14 +1306,14 @@ s32 func_00359940(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359940);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_current_actor_stat_diff);
 #endif
 
-/* func_00359940's line for actor D_00505220 (the target of script_op_attack_preview) with the code 0x5A and
+/* script_op_current_actor_stat_diff's line for actor D_00505220 (the target of script_op_attack_preview) with the code 0x5A and
  * the stats at 0x14C and 0x164, or, for a card with info bit 3 of 0x10, 0x148 against word 8 of card
  * record g_card_data[0x116 + byte 0x11 of its own record]. Returns 1. */
 #ifdef NON_MATCHING
-s32 func_00359B50(MsgBuf *pkt) {
+s32 script_op_target_stat_diff(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[D_00505220];
     UnkActorInfo *info = actor->info;
     u16 id = info->id;
@@ -1368,7 +1368,7 @@ s32 func_00359B50(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359B50);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_target_stat_diff);
 #endif
 
 /* The element relation of the current actor (D_00503230.current) to actor D_00505220 through the table

@@ -84,7 +84,7 @@ behav  game/game_3B1960:script_op_money_add_reward  feb417f35c55  2026-11-08  x 
 equiv  game/game_2BB7A0:script_op_415300_15  0167b032dfed  2026-11-08  same value: the game reads 0.5f from the pool word D_004153E0 into f1, ours lui/mtc1; literal by ruling (game20), 2.3 has no pool for it (game20b)
 equiv  game/game_34A070:textbuf_put_digits5  84ac646b40e2 2026-11-08 clamp written 0x1869F < value in the game, value < 0x186A0 with the arms swapped in ours; digit buffer at another stack offset; same stores (game22) (cpatch8b)
 behav  game/game_34A070:textbuf_put_digits5  47a114714d8b 2026-11-08 same clamp as the equiv line: a1 lt 0x186A0 with swapped arms against 0x1869F lt a1 (game22) (cpatch8b)
-equiv  game/game_353BD0:func_00359B50  1b821fa518db 2026-11-08 g_card_data[id].unk11: our address folds +0x11 into the symbol, the game adds it in the load; the same byte (game22)
+equiv  game/game_353BD0:script_op_target_stat_diff  1b821fa518db 2026-11-08 g_card_data[id].unk11: our address folds +0x11 into the symbol, the game adds it in the load; the same byte (game22)
 equiv  game/game_2D2310:script_op_415750_1  86f6cdd1c2b5  2026-11-08  known difference 25: 0.0f stored from the compare's register through a pointer in a slot, ours sw zero at the same address (game23)
 equiv  game/game_2FC0B0:script_op_screen_light_set_color  d5e10e049425  2026-11-08  known difference 20: the game zero-extends the alpha byte to 64 bits before storing it; same byte (game24)
 equiv  game/game_2FC0B0:script_op_screen_light_set_colors  79e14039830a  2026-11-08  known difference 20: the game zero-extends the alpha byte to 64 bits before storing it; same byte (game24); original stores (op+0x16)-op, ours 0x16

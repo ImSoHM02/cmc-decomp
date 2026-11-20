@@ -519,12 +519,12 @@ game/game_3AC190	script_op_hit_area_jump_value,script_op_hit_area_mask_actors,sc
 game/game_3AC190	script_op_panel_call,script_op_hit_area_delete,script_op_424610_9,script_op_selected_hit	sched		531
 game/game_34A070	func_00351DC0	sched		532
 game/game_3AC190	ray_probe_create	stack		533
-game/game_34A070, game/game_353BD0	func_003524A0,func_00353C80	compiler	3	534
+game/game_34A070, game/game_353BD0	script_op_part_counts_money,script_op_side_part_counts	compiler	3	534
 game/game_34A070	textbuf_put_digits5	struct		535
-game/game_353BD0	func_003542F0	struct		536
+game/game_353BD0	script_op_element_glyph_ring	struct		536
 game/game_353BD0	shop_put_arrows	compiler	9	537
 game/game_353BD0	func_003597E0	struct		538
-game/game_353BD0	func_00359940,func_00359B50	sched		539
+game/game_353BD0	script_op_current_actor_stat_diff,script_op_target_stat_diff	sched		539
 game/game_353BD0	script_op_element_relation,script_op_element_relation_reverse	colour		540
 game/game_353BD0	script_op_attack_preview	colour		541
 game/game_2FC0B0	script_op_screen_light_set_color,script_op_screen_light_set_colors,script_op_screen_light_set_alpha,script_op_screen_light_setup,script_op_4162D0_17	compiler	20	542
@@ -986,7 +986,7 @@ game/game_2CB350	script_op_board_parts_load	struct		1008
 game/game_2FC0B0	snd_voice_song_apply_volume	struct		1009
 game/game_39B9F0	script_op_marker_clip_show	struct		1010
 game/game_37E970	script_op_4594B0_15	struct		1011
-game/game_353BD0	func_00358790	struct		1012
+game/game_353BD0	script_op_status_preview_side_part	struct		1012
 game/game_2D9980	script_op_4157B0_57	struct		1013
 game/game_2D9980	script_op_4157B0_31	struct		1014
 game/game_2FC0B0	func_00300B60	struct		1015

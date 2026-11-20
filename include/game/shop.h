@@ -71,7 +71,7 @@ extern ScriptMarks g_actor_set;
  * the registers of its guarded script_op_actor_clone (98.16% -> 97.97%; sig32). */
 extern UnkMenuState D_004934D0;
 
-/* A flag byte with a four-bit field from bit 1 (D_004934ED; func_0034F850 sends it). */
+/* A flag byte with a four-bit field from bit 1 (D_004934ED; script_op_list_sort_key sends it). */
 typedef struct UnkBoardMode {
     /* 0x0 */ u8 bit0 : 1;
     /* 0x0 */ u8 value : 4;
