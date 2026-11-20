@@ -1,3 +1,6 @@
+/* The PS2 layer's last unit (handbook 2.10): two cached values the vertex packet writers of
+   alchemy_246400 compare against before they send a state again, and the watchdog thread that
+   aborts the game when a DMA transfer or the packet flushes hang, with the dump it prints. */
 #include "common.h"
 #include "alchemy/ps2layer.h"
 
@@ -24,26 +27,35 @@ extern "C" int StartThread(int id, void* arg);
 extern float D_0047DC20;
 extern int D_0047DC28;
 
+/* Stores the float that 0x24A260 last wrote into a vertex packet (D_0047DC20); 0x261BB0 also
+   sets it when it rebuilds the packet templates. */
 extern "C" void func_00261EF0(float value)
 {
     D_0047DC20 = value;
 }
 
+/* Returns that cached float, so 0x24A260 can skip writing the same value again. */
 extern "C" float func_00261F00()
 {
     return D_0047DC20;
 }
 
+/* Stores the flag (0 or 1) that the vertex packet writers 0x24A340 and 0x24C220 last put in
+   their UNPACK headers (D_0047DC28); 0x261BB0 sets it too. */
 extern "C" void func_00261F10(int value)
 {
     D_0047DC28 = value;
 }
 
+/* Returns that cached flag; 0x24A720 tests it before it writes the header again. */
 extern "C" int func_00261F20()
 {
     return D_0047DC28;
 }
 
+/* Starts the watchdog thread (entry 0x2621D0, from the thread parameter block at D_003FCC50)
+   and keeps its id in D_003FCC38. The calling thread runs at priority 2 while it creates it and
+   gets its old priority back when that was a larger number. Called by setDisplayMode (0x242060). */
 extern "C" void func_00261F30(void)
 {
     Ps2ThreadParam param = D_003FCC50;
@@ -71,6 +83,10 @@ extern char* D_003FCC80[];
 extern "C" char* func_002417C0(int i);
 extern "C" int func_00241820(int i);
 
+/* The watchdog's dump before it aborts: prints the three function tables (counts
+   D_0047CFE8/EC/F0, microcode block numbers in D_0047CEB0), each block with its name (0x2417C0)
+   and loaded flag (0x241820), then the names (D_003FCC80) of the bits 0-9 still set in
+   D_0047EC48. */
 extern "C" void func_00261FD0()
 {
     int handle = 0;
@@ -104,6 +120,10 @@ extern "C" void func_00261FD0()
     printf(D_0043B020);
 }
 
+/* The watchdog thread: every 4 ms (0x260EF0(4)), unless D_003FCC40 pauses it, it aborts with a
+   dump when a bit of D_0047EC48 is still set (an operation pending since the last round has not
+   finished; the DMA handlers clear their bits), copies the pending mask D_0047EC40 into it, and
+   aborts after 60 rounds without a packet flush (0x244ED0 zeroes the count D_0047EC50). */
 extern "C" void func_002621D0(void)
 {
     printf(D_0043B890);

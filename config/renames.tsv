@@ -4701,3 +4701,68 @@ func_00148A90	ig_igb_file_open_for_read	function	anames2	only caller readFile__9
 func_00148BB0	ig_igb_file_read_header	function	anames2	only caller readFile__9igIGBFileFPCc; reads the IGB header: checks its _magicCookie (swapping when only the swapped cookie matches), fails on a _version above 6, then takes the flags and section sizes
 func_0014B0F0	ig_igb_file_read_object_buffer	function	anames2	only caller readFile__9igIGBFileFPCc; points the chunk at _objBuf with _objectBufferSize, refills it, then runs each igObjectDirEntry's read slots with the file
 func_00164AE0	ig_queue_start_service_thread	function	anames2	makes an igThread in the queue's pool that runs func_00164A40 (the handler on each queue item) with the given stack size, starts it (slot 0x70) and adds it to the queue's _serviceThreads
+# aread5, 2026-11-20
+func_002621D0	ig_ps2_watchdog_thread	function	aread5	thread entry at D_003FCC50+4 (CreateThread in 0x261F30); prints "watchdog started", loops on 0x260EF0(4) and aborts on a timeout
+func_00261F30	ig_ps2_watchdog_start	function	aread5	CreateThread/StartThread on the parameter block whose entry is 0x2621D0; id kept in D_003FCC38
+func_00261FD0	ig_ps2_watchdog_dump	function	aread5	only caller 0x2621D0 before abort(); prints the function tables and the "Timeouts:" bits of D_0047EC48
+func_0023DC20	ig_ps2_state_enable	function	aread5	sets bit `state` of the context's state word D_004742F0[D_0047A9D0], calls the applier 0x23E060(state, 1) only on a change
+func_0023DC70	ig_ps2_state_disable	function	aread5	clears bit `state` of the same word, calls 0x23E060(state, 0) only on a change
+func_0023DCD0	ig_ps2_state_is_enabled	function	aread5	returns (1 << state) & D_004742F0[D_0047A9D0] != 0
+func_0023E060	ig_ps2_state_apply	function	aread5	callers 0x23DC20/0x23DC70 (state, on) and 0x23DFE0 (all 28 off); jump table over the states
+func_0023E920	ig_ps2_gs_set_alpha	function	aread5	writes A/B/C/D/FIX of copy 0x110/0x118 (GS ALPHA_1/2, slot 0x22/0x23 = dirty bits 34/35 of D_0047C4E8)
+func_0023EB10	ig_ps2_gs_set_fba	function	aread5	bit 0 of copy 0x150/0x158 = GS FBA_1/2 (copies 0x100.. are GS regs 0x40.. in order: SCISSOR 0x100, ALPHA 0x110, FRAME 0x160, ZBUF 0x170)
+func_0023EC20	ig_ps2_gs_set_pabe	function	aread5	bit 0 of copy 0x148 = GS PABE (0x49), dirty bit 41
+func_0023EC80	ig_ps2_gs_set_alpha_test	function	aread5	ATST bits 1-3, AREF 4-11, AFAIL 12-13 of copy 0x138/0x140 (GS TEST_1/2)
+func_0023EE60	ig_ps2_gs_set_datm	function	aread5	bit 15 of TEST_1/2 (DATM)
+func_0023EF80	ig_ps2_gs_set_fog_color	function	aread5	r/g/b * 255 into bytes 0xE0-0xE2 (FOGCOL FCR/FCG/FCB); igPsx2VisualContext slot 0x3D0 passes an igVec4f
+func_0023F270	ig_ps2_gs_set_dimx	function	aread5	whole 64-bit copy 0x120 = GS DIMX (0x44), dirty bit 36
+func_0023F2B0	ig_ps2_gs_set_colclamp	function	aread5	bit 0 of copy 0x130 = GS COLCLAMP (0x46), dirty bit 38
+func_0023F0C0	ig_ps2_fog_send	function	aread5	appends the 0x30-byte packet with the fog scale/offset floats D_003F6C88-90; called by 0x23F1C0 and the state applier
+func_0023F1C0	ig_ps2_fog_set_mode	function	aread5	stores the fog mode D_00474338 and the linear (near/far) or density parameters, then 0x23F0C0
+func_00240350	ig_ps2_clear_screen	function	aread5	one full-screen sprite (PRIM 6, scissor = screen size) with RGBAQ = rgba and z, saved and restored registers; called by setDisplayMode
+func_00240830	ig_ps2_clut_init_pool	function	aread5	clears D_00474408 and fills it with 0x258E80(3, &D_00474408) (the CLUT list nodes popped by 0x240870)
+func_00240870	ig_ps2_clut_create	function	aread5	pops a list node, gives it a GS memory block of 8x2 PSM 13 or 16x16 PSM 14 (CLUT sizes) that points back at it (handbook ps2l2)
+func_00240CE0	ig_ps2_clut_free	function	aread5	pushes the node back on D_00474408, clears block and data
+func_00240860	ig_ps2_clut_get_block	function	aread5	returns node->_0C, the block 0x240870 stored
+func_00240FA0	ig_ps2_microcode_upload	function	aread5	MPG chunks of <= 256 instructions (addr += cnt * 8) into VU0/VU1 micro memory, capacities 0x200/0x800 (4 KB/16 KB of 8-byte instructions); sets the loaded bit 0 of word 0x0C
+func_00240E00	ig_ps2_microcode_reset_memory	function	aread5	zeroes the use count of unit `which`, keeps resident blocks (bit 2 of 0x28) counted, clears the loaded bit of the others
+func_00240E90	ig_ps2_microcode_upload_list	function	aread5	0x240FA0 over a list; on a miss 0x240E00(1) and upload again; returns 1/0/-1
+func_00241230	ig_ps2_microcode_get_address	function	aread5	returns word 0x20 of block i, the micro memory address 0x240FA0 stored; read for the MSCAL templates
+func_00241250	ig_ps2_microcode_set_parent	function	aread5	block a: parent pointer 0x18 = &block b, bit 1 of 0x28 (load after the parent in 0x240FA0)
+func_002417C0	ig_ps2_microcode_get_name	function	aread5	returns the heap name at 0x2C of block i; printed by the watchdog dump
+func_00241820	ig_ps2_microcode_is_loaded	function	aread5	returns bit 0 of word 0x0C of block i (set by 0x240FA0, cleared by 0x240E00)
+func_00241840	ig_ps2_microcode_find	function	aread5	strcmp over the names of blocks 0..D_0047A420, returns the index or -1
+func_00242000	p2SetDisplayFrameCount	function	aread5	its own error string "p2SetDisplayFrameCount: invalid frame count, %d" (the layer's real C name; accepts 1 or 2)
+func_00246380	p2PreviousFinishFuncDonePredicate	function	aread5	0x245D50 registers it with 0x246400 under the string "p2PreviousFinishFuncDonePredicate"; 0x246390 adds it as a packet predicate
+func_00243E80	ig_ps2_display_close	function	aread5	prints "Alchemy display closed", removes the VIF1/VIF0/GIF DMA handlers; igPsx2VisualContext slot 0x24
+func_002454F0	ig_ps2_dma_vif0_handler	function	aread5	AddDmacHandler(0, ...) in 0x245A20; clears bit 0x20 of D_0047EC40/48, calls 0x2452B0, sync; ei
+func_00245550	ig_ps2_dma_vif1_handler	function	aread5	AddDmacHandler(1, ...) in 0x245A20
+func_002456F0	ig_ps2_dma_gif_handler	function	aread5	AddDmacHandler(2, ...) in 0x245A20
+func_00245A20	ig_ps2_dma_channel_init	function	aread5	per channel: packet ring from pool ch, handler with AddDmacHandler, EnableDmac
+func_00244ED0	ig_ps2_packet_flush	function	aread5	flushes packet buffer n (handbook alch151/alch168); every full packet writer calls it
+func_00245DA0	ig_ps2_packet_add_predicate	function	aread5	pushes {fn, arg} on D_0047A5A0[ch]->_10; 0x245ED0 calls them before a send
+func_00245ED0	ig_ps2_packet_predicates_pass	function	aread5	ANDs the predicate results of D_0047A600[ch]->_10, stops at the first 0
+func_00245F70	ig_ps2_packet_add_job	function	aread5	pushes {fn, arg} on D_0047A5A0[ch]->_18 (jobs run at the transfer's end; 0x246040 frees them)
+func_00241EB0	ig_ps2_dma_chain_next	function	aread5	switch on the DMA tag ID (bits 28-30): cnt/next/ref/call/ret/end, call pushes 0x241E60, ret pops 0x241E80
+func_00241E60	ig_ps2_dma_call_push	function	aread5	two-entry return-address stack D_0047A450/D_0047A458, push
+func_00241E80	ig_ps2_dma_call_pop	function	aread5	same stack, pop
+func_00241F60	ig_ps2_dma_chain_qword_count	function	aread5	sums tag QWC + 1 over the chain walked by 0x241EB0
+func_00244120	ig_ps2_render_list_node_alloc	function	aread5	pops a 0x38-byte node from D_0047A4D8 (pool 13), resets it
+func_00244100	ig_ps2_render_list_node_free	function	aread5	pushes the node back on D_0047A4D8
+func_00244CB0	ig_ps2_render_list_free_chain	function	aread5	recursive: frees the later nodes, the node's buffer (tag 9) and the node
+func_0025FE20	p2LoadTexture	function	aread5	its own error string "Unsupported texture format in p2LoadTexture: %d" (the layer's real C name)
+func_0025BF70	ig_ps2_vram_block_alloc	function	aread5	pops a GS memory block record from D_0047D6B8 (pool 10), counts it in D_0047D660
+func_0025C020	ig_ps2_vram_block_release	function	aread5	pushes the record back on D_0047D6B8, D_0047D660--
+func_00260590	ig_ps2_vram_block_free	function	aread5	unlinks the block, merges its area with free neighbours, 0x25C020 (handbook ps2l6, sig28)
+func_0025C270	ig_ps2_vram_block_bind	function	aread5	sets TEX0_1/2 from the block (handbook ps2l11)
+func_0025CD00	ig_ps2_gs_set_tfx	function	aread5	writes TEX0.TFX of the context's copy (bitfield name in the struct), D_0047D670[context]
+func_0025CE20	ig_ps2_gs_set_tfx_tcc	function	aread5	TEX0.TFX and TEX0.TCC
+func_0025CFA0	ig_ps2_gs_set_clamp	function	aread5	CLAMP_1/2 fields WMS, WMT, MINU, MAXU, MINV, MAXV (handbook ps2l6)
+func_0025D510	ig_ps2_gs_set_texa	function	aread5	copy 0xD8 = slot 27 = GS TEXA (0x3B): TA0 byte 0, AEM bit 15, TA1 byte 4; dirty bit 27
+func_00260800	ig_ps2_timer_start	function	aread5	nested count D_0047D890, first call runs the timer setup 0x260900
+func_002608C0	ig_ps2_timer_stop	function	aread5	last nested call runs the shutdown 0x260840 (DisableIntc 9/10, DeleteSema)
+func_00260EF0	ig_ps2_sleep_msec	function	aread5	0x260F10(msec * 1000)
+func_00260F10	ig_ps2_sleep_usec	function	aread5	CreateSema, alarm 0x2611A0(sema, usec), WaitSema, DeleteSema
+func_002611A0	ig_ps2_alarm_set	function	aread5	"TimerCallback resource exhausted."; inserts with 0x260FB0, re-arms Timer 0 with 0x261070
+func_002613E0	ig_ps2_symbol_find	function	aread5	strcmp over the name;value table D_003F98F0, returns base + atoi(value) or -1
+func_00261710	ig_ps2_viewport_set	function	aread5	stores x/y/w/h/zmin/zmax and the scale/offset vectors, sends them with 0x261580 (handbook ps2l16)

@@ -1,3 +1,8 @@
+/* The PS2 layer's render-state cache (handbook 2.10). Each draw context keeps a word of on/off
+   states and a copy of the GS registers (D_0047C420, one 64-bit slot per register, SCISSOR_1 at
+   0x100 through ZBUF_1 at 0x170); the setters here change a copy and mark it dirty in
+   D_0047C4E8 and D_003F94D8 for the next send. The file also holds the fog and skinning
+   parameters, the screen clear, the CLUT list nodes and the table of uploaded microcode blocks. */
 #include "common.h"
 #include "alchemy/ps2layer.h"
 #include "alchemy/igTypes.h"
@@ -90,6 +95,8 @@ extern Ps2ListNode* D_00474408;
 extern Ps2Slot64 D_00474440[];
 extern "C" void func_0023E060(int state, int on);
 
+/* Turns render state `state` on in the current context's state word (D_004742F0) and applies it
+   with 0x23E060 only when it was off. */
 extern "C" void func_0023DC20(int state)
 {
     unsigned int* flags = &D_004742F0[D_0047A9D0];
@@ -100,6 +107,8 @@ extern "C" void func_0023DC20(int state)
     }
 }
 
+/* Turns render state `state` off in the current context and applies it with 0x23E060 only when
+   it was on. */
 #ifdef NON_MATCHING
 extern "C" void func_0023DC70(int state)
 {
@@ -114,13 +123,19 @@ extern "C" void func_0023DC70(int state)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023DC70);
 #endif
 
+/* Returns 1 when render state `state` is on in the current context, else 0. */
 extern "C" int func_0023DCD0(int state)
 {
     return ((1 << state) & D_004742F0[D_0047A9D0]) != 0;
 }
 
+/* Copies the current context's depth settings into its TEST and ZBUF copies: ZTE from
+   D_00474350, ZTST from D_00474360 and ZMSK from D_00474370 (context 0 also writes context 1's
+   copies when there is a second context), and marks both registers dirty. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023DD00);
 
+/* Resets every context: it selects each of the 16 in turn (0x24D190), turns all 28 render states
+   off through 0x23E060 and clears the state word, then calls 0x24D170. Called by setDisplayMode. */
 extern "C" void func_0023DFE0()
 {
     int i = 0;
@@ -138,8 +153,13 @@ extern "C" void func_0023DFE0()
     func_0024D170();
 }
 
+/* Applies render state `state` turned on or off: a jump table over the states that changes the
+   matching register copies and layer flags (the depth state through 0x23DD00, fog through
+   0x23F0C0, others through 0x24D400, 0x24E610, 0x24E660 and 0x251E10). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E060);
 
+/* Sets the current context's depth test function (ZTST) and depth write mask (ZMSK) and copies
+   them into the TEST and ZBUF registers with 0x23DD00. */
 #ifdef NON_MATCHING
 extern "C" void func_0023E8F0(int a, int b)
 {
@@ -151,6 +171,8 @@ extern "C" void func_0023E8F0(int a, int b)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E8F0);
 #endif
 
+/* Sets the blend equation of the current context's ALPHA register (ALPHA_1 or ALPHA_2: the
+   A, B, C, D selectors and FIX) and keeps the packed value in D_0047C6D0[context]. */
 #ifdef NON_MATCHING
 extern "C" void func_0023E920(int a, int b, int c, int d, int fix)
 {
@@ -177,6 +199,8 @@ extern "C" void func_0023E920(int a, int b, int c, int d, int fix)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E920);
 #endif
 
+/* Sets FBA (alpha correction: forces the alpha MSB when pixels are written) in FBA_1, or FBA_2
+   for context 1; context 0 also sets FBA_2 when there is a second context. */
 extern "C" void func_0023EB10(int on)
 {
     if (D_0047A9D0 == 0) {
@@ -195,6 +219,7 @@ extern "C" void func_0023EB10(int on)
     }
 }
 
+/* Sets PABE (alpha blending per pixel, only where the source alpha MSB is set). */
 extern "C" void func_0023EC20(int on)
 {
     D_0047C420->_148b0 = on;
@@ -202,6 +227,8 @@ extern "C" void func_0023EC20(int on)
     D_0047C4E8 |= 0x20000000000LL;
 }
 
+/* Sets the alpha test in TEST_1 (TEST_2 for context 1): ATST method, AREF reference value and
+   AFAIL action; context 0 also writes TEST_2 when there is a second context. */
 extern "C" void func_0023EC80(int method, int ref, int fail)
 {
     if (D_0047A9D0 == 0) {
@@ -226,6 +253,8 @@ extern "C" void func_0023EC80(int method, int ref, int fail)
     }
 }
 
+/* Sets DATM (bit 15 of TEST_1, or TEST_2 for context 1): which destination alpha MSB value
+   passes the destination alpha test. igPsx2VisualContext's slot 0x278 calls it. */
 extern "C" void func_0023EE60(int on)
 {
     if (D_0047A9D0 == 0) {
@@ -244,6 +273,8 @@ extern "C" void func_0023EE60(int on)
     }
 }
 
+/* Sets the fog colour (FOGCOL's FCR, FCG, FCB bytes) from three floats 0..1 times 255.
+   igPsx2VisualContext's slot 0x3D0 passes an igVec4f colour. */
 #ifdef NON_MATCHING
 extern "C" void func_0023EF80(float r, float g, float b)
 {
@@ -257,6 +288,9 @@ extern "C" void func_0023EF80(float r, float g, float b)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023EF80);
 #endif
 
+/* Appends the 0x30-byte fog packet (template words at D_003F6CA0.., D_00474380 three times, then
+   the fog scale, offset and third float at D_003F6C88-90) to the current packet buffer and
+   flushes it when it is full. */
 extern "C" void func_0023F0C0()
 {
     int* p = (int*)D_0047A5A4->_30;
@@ -285,6 +319,9 @@ extern "C" void func_0023F0C0()
 extern int D_00474338;
 extern "C" void func_0023F0C0();
 
+/* Sets the fog mode (D_00474338, dirty bit 0 on a change) and its parameters: mode 0 is linear
+   from fogNear to fogFar, modes 1 and 2 use the density, mode 3 keeps the old values; then sends
+   them with 0x23F0C0. The last three arguments are not read. */
 extern "C" void func_0023F1C0(int mode, float fogNear, float fogFar, float density, float a, float b, float c)
 {
     float scale;
@@ -309,6 +346,7 @@ extern "C" void func_0023F1C0(int mode, float fogNear, float fogFar, float densi
     func_0023F0C0();
 }
 
+/* Sets the dither matrix register DIMX (the whole 64-bit value). */
 extern "C" void func_0023F270(s64 value)
 {
     D_0047C420->_120 = value;
@@ -316,6 +354,7 @@ extern "C" void func_0023F270(s64 value)
     D_0047C4E8 |= 0x1000000000LL;
 }
 
+/* Sets COLCLAMP: 1 clamps colour values to 0..255 after blending, 0 wraps them (mask). */
 extern "C" void func_0023F2B0(int on)
 {
     D_0047C420->_130b0 = on;
@@ -323,6 +362,9 @@ extern "C" void func_0023F2B0(int on)
     D_0047C4E8 |= 0x4000000000LL;
 }
 
+/* When `on`, appends a 0x30-byte packet with the four floats of `color` (template words at
+   D_003F6CC0.., D_00474388 twice); in both cases it keeps `on` in D_00474330, marks dirty bits
+   0x11 and returns 1. */
 extern "C" int func_0023F310(int on, const igVec4f* color)
 {
     if (on) {
@@ -353,8 +395,13 @@ extern "C" int func_0023F310(int on, const igVec4f* color)
     return 1;
 }
 
+/* Sets the scissor rectangle in SCISSOR_1 and SCISSOR_2 (0x100/0x108 of the register copies)
+   and marks them dirty. Called by igPsx2VisualContext's constructor, igPsx2ScissorExt and
+   setDisplayMode. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F440);
 
+/* Stores the skinning inputs the blend loops below read: source vertices, matrices, weights,
+   matrix indices and the number of weights per vertex. */
 extern "C" void func_0023F750(void* source, void* matrices, float* weights, unsigned char* indices, int weightCount)
 {
     D_00474390 = source;
@@ -364,14 +411,20 @@ extern "C" void func_0023F750(void* source, void* matrices, float* weights, unsi
     D_004743B0 = weightCount;
 }
 
+/* Skinning blend loop for the cases 0x23FCC0 sends to its default (no weight count of 1-4),
+   over `count` vertices with the inputs from 0x23F750. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F780);
 
+/* Skinning blend loop for four weights per vertex: writes `count` blended vertices to `dest`. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F880);
 
+/* Skinning blend loop for three weights per vertex. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F9E0);
 
+/* Skinning blend loop for two weights per vertex. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FB10);
 
+/* Skinning blend loop for one weight per vertex. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FC10);
 
 extern s64 D_004743B8;
@@ -381,6 +434,8 @@ extern "C" void func_0023F9E0(int count, void* dest);
 extern "C" void func_0023FB10(int count, void* dest);
 extern "C" void func_0023FC10(int count, void* dest);
 
+/* Blends `count` skinned vertices into `dest` with the loop for `weightCount` (1-4, else the
+   general one), adds the count to D_004743B8 for four weights, and returns `count`. */
 extern "C" int func_0023FCC0(int count, int weightCount, void* dest, int matrixCount)
 {
     if (weightCount == 4) {
@@ -406,6 +461,8 @@ extern "C" int func_0023FCC0(int count, int weightCount, void* dest, int matrixC
     return count;
 }
 
+/* Stores two vertex format values in D_003F6CE0 (the element count 0x241B60 uses for format 3)
+   and D_003F6CE8, marking dirty bits 0x81 when either changes. */
 extern "C" void func_0023FD90(int a, int b)
 {
     if (D_003F6CE0 != a || D_003F6CE8 != b) {
@@ -415,16 +472,20 @@ extern "C" void func_0023FD90(int a, int b)
     D_003F6CE8 = b;
 }
 
+/* Stores `value` in D_004743D8 (set by igPsx2VisualContext with the next one). */
 extern "C" void func_0023FDE0(int value)
 {
     D_004743D8 = value;
 }
 
+/* Stores `value` in D_004743D0. */
 extern "C" void func_0023FDF0(int value)
 {
     D_004743D0 = value;
 }
 
+/* Sets the block of `count` 64-byte entries that 0x23FE30 uploads to VU memory and marks it
+   dirty (0xA0). igPsx2VisualContext's matrix slots 0x2FC-0x308 call it. */
 extern "C" void func_0023FE00(void* data, int count)
 {
     D_004743C0 = data;
@@ -432,6 +493,10 @@ extern "C" void func_0023FE00(void* data, int count)
     D_003F94D8 |= 0xA0;
 }
 
+/* Uploads the block set by 0x23FE00 when state 9 is on, state 22 off and dirty bit 0x20 set:
+   a header, then chunks of at most 64 entries (4 qwords each) behind VIF UNPACK codes whose
+   address advances from D_003F9500. It first makes room with 0x25BE80 when the packet would
+   pass the buffer's second limit, and flushes when the buffer is full. */
 #ifdef NON_MATCHING
 extern "C" void func_0023FE30()
 {
@@ -501,19 +566,29 @@ extern "C" void func_0023FE30()
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023FE30);
 #endif
 
+/* Stores `value` in D_004743E8, which 0x2400B0 reads. */
 extern "C" void func_00240080(int value)
 {
     D_004743E8 = value;
 }
 
+/* Turns the fixed-rectangle mode D_004743F0 on (2) or off (0); with it on, the viewport code
+   and 0x2405C0 use one of the fixed rectangles picked by D_004743F8. */
 extern "C" void func_00240090(int on)
 {
     D_004743F0 = on ? 2 : 0;
 }
 
+/* igPsx2VisualContext's slot 0x2B4 (probably its clear): sets up the register copies with the
+   register list at D_003F6D10 (sent by 0x24D4D0) and draws the viewport rectangle with 0x2405C0
+   (two calls), reading D_004743E8, D_004743F0 and D_004743F8. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_002400B0);
 
-extern "C" void func_00240350(int addr, int width)
+/* Clears the whole screen to colour `rgba` and depth `z` with one sprite: saves the 0xA0, TEST,
+   ZBUF, FRAME and SCISSOR copies, sets them for the clear (full-screen scissor, no write masks,
+   depth test always), sends the 9 registers listed at D_003F6D30, flushes buffer 2 and restores
+   them. Called by setDisplayMode. */
+extern "C" void func_00240350(int rgba, int z)
 {
     s64 r100;
     s64 r160;
@@ -542,16 +617,16 @@ extern "C" void func_00240350(int addr, int width)
         c->_138s._13Ab0 = 1;
     }
     D_0047C420->_138s._13Ab1 = 1;
-    D_0047C420->_008 = addr;
-    D_0047C420->_009 = addr >> 8;
-    D_0047C420->_00A = addr >> 16;
-    D_0047C420->_00B = addr >> 24;
+    D_0047C420->_008 = rgba;
+    D_0047C420->_009 = rgba >> 8;
+    D_0047C420->_00A = rgba >> 16;
+    D_0047C420->_00B = rgba >> 24;
     D_0047C420->_060 = D_0047C420->_088;
     D_0047C420->_062 = (D_0047A492 << 4) + D_0047C420->_08C;
-    D_0047C420->_064 = width;
+    D_0047C420->_064 = z;
     D_0047C420->_028 = (D_0047A490 << 4) + D_0047C420->_088;
     D_0047C420->_02A = D_0047C420->_08C;
-    D_0047C420->_02C = width;
+    D_0047C420->_02C = z;
     func_0024DB90(9, D_003F6D30, 0);
     func_00244ED0(2);
     {
@@ -564,7 +639,10 @@ extern "C" void func_00240350(int addr, int width)
     }
 }
 
-extern "C" void func_002405C0(int w, int y, int width)
+/* Draws the viewport rectangle (D_0047D8B0-BC, or a fixed one of D_004743F8 in the fixed mode)
+   as sprites at depth `z` from row `y`, in strips `w` pixels wide when it starts at 0,0 and `w`
+   divides its width; the two corners go to XYZ copies 0x60 and 0x28, sent by 0x24D4D0. */
+extern "C" void func_002405C0(int w, int y, int z)
 {
     int y0;
     int wd;
@@ -603,23 +681,25 @@ extern "C" void func_002405C0(int w, int y, int width)
         for (i = 0; i < n; i++) {
             D_0047C420->_060 = D_0047C420->_088 + ((w * i) << 4);
             D_0047C420->_062 = D_0047C420->_08C + top;
-            D_0047C420->_064 = width;
+            D_0047C420->_064 = z;
             D_0047C420->_028 = D_0047C420->_088 + ((w + w * i) << 4);
             D_0047C420->_02A = D_0047C420->_08C + bot;
-            D_0047C420->_02C = width;
+            D_0047C420->_02C = z;
             func_0024D4D0(2, D_003F6D58);
         }
     } else {
         D_0047C420->_060 = (x0 << 4) + D_0047C420->_088;
         D_0047C420->_062 = D_0047C420->_08C + ((y - y0) << 4);
-        D_0047C420->_064 = width;
+        D_0047C420->_064 = z;
         D_0047C420->_028 = D_0047C420->_088 + ((x0 + wd) << 4);
         D_0047C420->_02A = D_0047C420->_08C + ((y - y0 - h) << 4);
-        D_0047C420->_02C = width;
+        D_0047C420->_02C = z;
         func_0024D4D0(2, D_003F6D58);
     }
 }
 
+/* Sets up the CLUT list node pool: empties the free list D_00474408, fills it through 0x258E80
+   (pool 3) and sets D_00474400 to 0x400000. Called by setDisplayMode. */
 extern "C" void func_00240830()
 {
     D_00474408 = 0;
@@ -627,11 +707,13 @@ extern "C" void func_00240830()
     func_00258E80(3, &D_00474408);
 }
 
+/* Returns the GS memory block of a CLUT list node. */
 extern "C" Ps2VramBlock* func_00240860(Ps2ListNode* node)
 {
     return node->_0C;
 }
 
+/* Pops a node from the free list D_00474408, refilling it first when it is empty. */
 static inline Ps2ListNode* Ps2ListPop()
 {
     Ps2ListNode* node;
@@ -644,6 +726,9 @@ static inline Ps2ListNode* Ps2ListPop()
     return node;
 }
 
+/* Makes a CLUT: takes a list node, keeps `data`, kind, format and mode in it and gives it a GS
+   memory block (8x2 of format 13 for kind 0, 16x16 of format 14 for kind 1) that points back at
+   it. Returns the node, or NULL for another kind or a mode other than 0, 2 or 10. */
 extern "C" Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data)
 {
     int h;
@@ -683,8 +768,11 @@ extern "C" Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data)
     return node;
 }
 
+/* Binds a CLUT list node's GS memory block for drawing; 0x25C270 sends blocks that have a node
+   here instead of binding them as textures. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240A10);
 
+/* Returns a CLUT list node to the free list D_00474408, clearing its block and data. */
 extern "C" void func_00240CE0(Ps2ListNode* node)
 {
     node->_next = D_00474408;
@@ -703,6 +791,10 @@ extern "C" int func_00261340(int a, int b);
 extern "C" void func_002413E0(int a);
 extern "C" void func_002613D0();
 extern "C" void func_002570B0();
+/* Resets the microcode table: VU0 and VU1 micro memory empty (capacities 0x200 and 0x800
+   instructions in D_00474418/D_0047441C), all 0x180 block records free and none in use, the dots
+   of the string D_003F6D60 turned into newlines; with `a` set and the block list found by
+   0x261340, it reads the blocks (0x2413E0) and then runs 0x2613D0 and 0x2570B0. */
 extern "C" void func_00240D00(int a, int b)
 {
     int i;
@@ -731,11 +823,18 @@ extern "C" void func_00240D00(int a, int b)
     }
 }
 
+/* Empties micro memory `which` (0 VU0, 1 VU1): its use count drops to the sizes of the blocks
+   marked resident (bit 2 of word 0x28), and every other block of that unit loses its loaded
+   flag, so it is uploaded again when next needed. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240E00);
 
 extern "C" int func_00240FA0(int a);
 extern "C" void func_00240E00(int which);
 extern "C" void func_0025AF30();
+/* Makes sure the `na` microcode blocks in `a` are loaded. If one does not fit, it
+   empties VU1's memory (0x240E00(1)), calls 0x25AF30 and uploads `a` and then the `nb` blocks in
+   `b` again. Returns 1 when nothing had to be reloaded, 0 after a reload, -1 when they still do
+   not fit. */
 extern "C" int func_00240E90(int* a, int* b, int na, int nb)
 {
     int i;
@@ -763,6 +862,10 @@ extern "C" int func_00240E90(int* a, int* b, int na, int nb)
     return result;
 }
 
+/* Uploads microcode block `index` into VU0 or VU1 micro memory (bit 0 of word 0x28) with MPG
+   packets of at most 256 instructions, at the next free address, which it keeps at 0x20; a block
+   with bit 1 goes right after its parent (0x18), loading the parent first. Returns 1 when the
+   block is loaded (or already was), 0 when the micro memory is full. */
 #ifdef NON_MATCHING
 union Ps2DmaAddr { int _w; struct { unsigned int addr : 31; unsigned int spr : 1; } _b; };
 extern Ps2Sched* D_0047A5A0[];
@@ -851,11 +954,15 @@ extern "C" int func_00240FA0(int index)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240FA0);
 #endif
 
+/* Returns the micro memory address microcode block `i` was loaded at, for the MSCAL codes of the
+   packet writers. */
 extern "C" int func_00241230(int i)
 {
     return D_00474440[i]._00;
 }
 
+/* Makes microcode block `a` a continuation of block `b`: parent `b` at 0x18, 0x1C cleared and
+   bit 1 of word 0x28 set, so 0x240FA0 loads it right after `b`. */
 #ifdef NON_MATCHING
 extern "C" void func_00241250(int a, int b)
 {
@@ -867,6 +974,11 @@ extern "C" void func_00241250(int a, int b)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00241250);
 #endif
 
+/* Adds a record to the microcode block table (D_0047A420 is the last index) and fills its words
+   from the arguments; 0x2413E0 calls it for each block it reads. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_002412A0);
 
+/* Builds the microcode block table for setDisplayMode's microcode configuration: it formats
+   names with the "vu1_entry_"/"vu1_end_" and "vu0_entry_"/"vu0_end_" prefixes, reads the
+   "EXECUTE_PATH" setting, and adds each block with 0x2412A0. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_002413E0);
