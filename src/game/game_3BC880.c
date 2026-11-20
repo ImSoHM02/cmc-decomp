@@ -1950,7 +1950,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_update_setting_kinds);
  * `prev`. The cell test sits in a part m2c could not render; it is read here as "in reach". */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_retreat_move);
 
-/* ai_decide_queued_order's planner for battle D_0048FF29 == 0, run when the order queue is empty: for
+/* ai_decide_queued_order's planner for battle vars.unk149 == 0, run when the order queue is empty: for
  * each target of the other side it tries every attack move on it in the scratch actor
  * D_00502FF0 (a copy of the attacker; actor_set_card and actor_recalc_stats_mode-actor_add_cell_bonus_at give a
  * value), then queues the two attacks by two actors of the same card on that target from
@@ -1963,7 +1963,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6690);
  * of the walk moves onto it; -1 marks a cell outside the area. The exact scoring is not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6A80);
 
-/* ai_decide_queued_order's planner for battle D_0048FF29 == 4: when the order queue is empty, picks the
+/* ai_decide_queued_order's planner for battle vars.unk149 == 4: when the order queue is empty, picks the
  * walk move (flags 1 and 2) whose four neighbouring cells score highest by func_003C6A80 (plus 2
  * for an attack), skipping cells where the threat map says the actor would not survive, and
  * queues it as the one order. Returns g_ai_order_count. */
@@ -1981,14 +1981,14 @@ s32 board_square_colour(BattleAI *ai, s32 x, s32 y) {
     return ((u8)(y - 4) & 1) ? -1 : 1;
 }
 
-/* ai_decide_queued_order's planner for battle D_0048FF29 == 20: scores moves with board_square_colour's
+/* ai_decide_queued_order's planner for battle vars.unk149 == 20: scores moves with board_square_colour's
  * checkerboard and the element tables D_00424DD0-D_00424DF0, D_00424BB8 and D_00424BC0, and
  * queues orders at D_005097C0. Returns g_ai_order_count. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6F30);
 
 /* The decision stage for the orders a battle script queued (8 bytes each at D_005097C0, the next
  * at D_00509840, g_ai_order_count left; script_op_ai_add_order): first a battle-specific planner
- * may queue one (D_0048FF29 0: func_003C6690, 4: func_003C6C40, 20: func_003C6F30), then the
+ * may queue one (vars.unk149 0: func_003C6690, 4: func_003C6C40, 20: func_003C6F30), then the
  * next order of a live actor that may act becomes a decision: 0x8000 + the index of the move
  * that equals it for an order without flag 0x20, else by its kind (byte 6) 0x9000 + actor
  * (kind 1, card info bit 3), 0xA000 + the actor's attack move from the order's cell, 0xB000 +
@@ -2054,8 +2054,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_pick_effect_move);
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rank_attackers);
 
 /* The third decision stage of script_op_ai_turn, only for an actor `index` of AI level 7 or more
- * (the level nibble at D_0049072B): keeps an actor of its side in D_005098EE (0xFF none) across
- * calls while it is live and may act within the player's cost limit (D_004906A8), else picks
+ * (the level nibble at ai.params[].level): keeps an actor of its side in D_005098EE (0xFF none) across
+ * calls while it is live and may act within the player's cost limit (players[].points), else picks
  * the side's actor with the highest ai_rank_attackers number (not card 0x115, up to three
  * tries), and lets func_003CB8F0 choose its move. Returns 0x8000 + that move, or `prev`. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB3E0);

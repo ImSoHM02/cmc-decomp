@@ -836,7 +836,7 @@ s32 script_op_cam_anim_start(void) {
  * 30 frames (xform_turn_to_angles, cam_set_distance), applies the state (camera_set_state) and
  * plays sound 0x0A.
  * - Step 0, state 11 -> 12: pitch 10 degrees higher (a fixed pitch and yaw when game flag 0x491 is
- *   set and D_0048FF29 is 11), distance 150.
+ *   set and vars.unk149 is 11), distance 150.
  * - 12 -> 13, the view from above: pitch 90 degrees over the grid's centre at 2.1 times its
  *   longer side, the yaw quarter kept in game flag 0x42E; the marker mode 0 and func_003A3C30.
  * - 13 -> 14 (then 11): pitch 40 degrees, the yaw from flag 0x42E, the cursor cell as target,

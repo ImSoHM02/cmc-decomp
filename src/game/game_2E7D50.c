@@ -527,7 +527,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_cell_heights);
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_cell_ids);
 
 /* Loads board op[0] (0xFF: g_board->unk44, the current one) from file 0x20 + n of group 0xB,
- * keeps the number in the battle state (D_0048FF26), sets up its grids, cells and stage entry
+ * keeps the number in the battle state (vars.unk146), sets up its grids, cells and stage entry
  * and the board light; returns 0x80 while it works, then 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_board_load_number);
 
@@ -733,7 +733,7 @@ extern "C" s32 script_op_415F10_14(void) {
 }
 
 /* Debug display: copies the attacker and the target, applies the tile bonus (terrain
- * D_0048FF2E, actor_add_tile_bonus) and the cell bonus to the copies and shows their stats
+ * vars.unk14E, actor_add_tile_bonus) and the cell bonus to the copies and shows their stats
  * next to the live ones in window 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_show_attack_bonus_stats);
 
@@ -765,7 +765,7 @@ UnkPlacement::UnkPlacement(const UnkPlacement &o) : a(o.a), b(o.b), c(o.c), flag
 
 UnkPlaceVec::UnkPlaceVec(const UnkPlaceVec &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
 
-/* Debug display: copies g_current_actor, applies the tile bonus (terrain D_0048FF2E) and the
+/* Debug display: copies g_current_actor, applies the tile bonus (terrain vars.unk14E) and the
  * cell bonus to the copy and shows its maxHp, 0x142 and 0x144 next to the live ones in
  * window 0; returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_show_actor_bonus_stats);

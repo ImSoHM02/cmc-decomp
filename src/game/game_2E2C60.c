@@ -14,15 +14,6 @@
  * gotos of the main table g_script_ops (docs/game-engine.md, "Event scripts"). Compiled as C++,
  * so the func_XXXXXXXX names are declared extern "C" below. */
 
-extern u8 D_00490731[][0x2E];
-extern u8 D_00490732[][0x2E];
-extern u8 D_0049073A[][0x2E];
-extern u8 D_00490742[][0x2E];
-extern u8 D_0049074A[][0x2E];
-extern u8 D_00490752[][0x2E];
-extern u8 D_00490753[][0x2E];
-extern u8 D_00490754[][0x2E];
-extern u8 D_00490755[][0x2E];
 extern "C" {
 
 extern s32 (*jtbl_00415E10[])(void);
@@ -1029,16 +1020,16 @@ s32 script_op_ai_lists_clear(void) {
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             s32 j;
 
-            D_00490731[i][0] = 0;
-            D_00490752[i][0] = 0xFF;
-            D_00490753[i][0] = 0xFF;
-            D_00490754[i][0] = 0;
-            D_00490755[i][0] = 0;
+            g_battle_state.ai.params[i].condCounts = 0;
+            g_battle_state.ai.params[i].needA = 0xFF;
+            g_battle_state.ai.params[i].needB = 0xFF;
+            g_battle_state.ai.params[i].modeA = 0;
+            g_battle_state.ai.params[i].modeB = 0;
             for (j = 0; j < 8; j++) {
-                D_00490732[i][j] = 0xFF;
-                D_0049073A[i][j] = 0xFF;
-                D_00490742[i][j] = 0;
-                D_0049074A[i][j] = 0;
+                g_battle_state.ai.params[i].conds[0][j] = 0xFF;
+                g_battle_state.ai.params[i].conds[1][j] = 0xFF;
+                g_battle_state.ai.params[i].condArgs[0][j] = 0;
+                g_battle_state.ai.params[i].condArgs[1][j] = 0;
             }
         }
     }

@@ -40,8 +40,6 @@ extern "C" {
 extern s32 (*jtbl_00459650[])(void);
 extern s32 g_script_file_request;
 extern void *g_shop_card_list;
-extern char D_004900B8[];
-extern char D_00490CE8[];
 extern char g_card_records_backup[];
 extern char g_item_records_backup[];
 extern char g_part_records_backup[];
@@ -261,7 +259,7 @@ s32 script_op_shop_close(void) {
  * Game flag 0x471 (a debug shop): g_money = 99999 and every card of message 8 once.
  * Flag 0x492: every card of message 15 once.
  * Otherwise it restocks first, adding one (flag_inc_number, below 5) to each card of a list:
- * message D_004906B9 once (flag 0x370); message 0x10 + i once flag 0x361 + i is set (i < 4,
+ * message players[0].unk11 once (flag 0x370); message 0x10 + i once flag 0x361 + i is set (i < 4,
  * done flag 0x371 + i); message 0x17 + i while flag 0x36A + i is set (i < 5, done flag 0x37A + i),
  * taking that one back (flag_dec_number) and clearing the done flag when 0x36A + i is clear
  * again; card n of message 10 once flag 0x3A0 + n is set (done flag 0x3B0 + n). Then each card
@@ -977,7 +975,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_62);
 #endif
 
 /* Not read yet (asm): reads message tables and the card list g_shop_card_list and writes g_money and the
- * player bytes D_004906B9..D_004906C8, through the table jtbl_00459620. */
+ * player bytes players[0].unk11..unk20, through the table jtbl_00459620. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_63);
 
 /* Lists the card ids of message table 9/8 whose element is menu.values[0] into g_part_list (0xFFFF
@@ -1372,8 +1370,8 @@ s32 script_op_4594B0_76(void) {
  * aside in g_card_records_backup, g_item_records_backup and g_part_records_backup. */
 s32 script_op_card_records_restore(void) {
     memcpy(g_battle_state.cards, g_card_records_backup, 0x140);
-    memcpy(D_004900B8, g_item_records_backup, 0xC8);
-    memcpy(D_00490CE8, g_part_records_backup, 0xAF0);
+    memcpy(g_battle_state.items, g_item_records_backup, 0xC8);
+    memcpy(g_battle_state.parts, g_part_records_backup, 0xAF0);
     return 1;
 }
 

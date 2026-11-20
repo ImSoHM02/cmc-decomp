@@ -59,6 +59,8 @@ extern u16 D_00504076;
 extern u16 D_00504078;
 extern s32 D_00504080;
 extern u16 D_00504088;
+/* g_battle_state.players[0].unk11 under its split name: script_op_side_colour_name adds a
+ * premultiplied side to it, and the field spelling folds 0x8D9 into the load instead (fold18). */
 extern u8 D_004906B9[];
 
 s32 func_00353BD0(MsgBuf *pkt);
@@ -121,7 +123,7 @@ s32 func_00353C30(MsgBuf *pkt) {
 
 /* The part counts of player vars.side (g_part_counts): the slotted and the free totals, then for each of
  * the eight elements its slotted and free count, then the player's two colour glyphs (g_element_glyph
- * and D_00424268 of players[side].unk11, D_004906B9). Returns 1. */
+ * and D_00424268 of g_battle_state.players[side].unk11). Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_side_part_counts(MsgBuf *pkt) {
     s32 i;

@@ -311,7 +311,7 @@ void actor_recalc_stats(UnkActor *actor) {
 }
 
 /* Recomputes the actor's stats: base stats from actor_calc_base_stats first, then bonuses from the table
- * D_00421140 and the player records (D_004906BC) on 0x138-0x168. What the mode argument selects
+ * D_00421140 and the player records (players[].unk14) on 0x138-0x168. What the mode argument selects
  * is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_recalc_stats_mode);
 
@@ -526,7 +526,7 @@ void actor_effect_tick(UnkActor *actor) {
     }
 }
 
-/* True when the actor's info bit 3 of 0x10 is set and its player's points (D_004906A8) cover the
+/* True when the actor's info bit 3 of 0x10 is set and its player's points (g_battle_state.players[].points) cover the
  * card's cost in g_card_data. What bit 3 marks is not clear yet. */
 #ifdef NON_MATCHING
 s32 actor_can_pay_cost(UnkActor *actor) {
@@ -574,7 +574,7 @@ s32 actor_set_acted(UnkActor *actor, s32 on) {
  * script_op_4171B0_8 ask), else 0. The effect is the 14-byte D_0041AB90 record of its card (card
  * 0x115 by element 0x136 and level band).
  * Gates: the actor's level reaches the record's (top nibble of byte 0x0B) unless flag 0x464,
- *   the owner's points (D_004906A8) reach its cost at 0x08, and a counted effect (0x0A) has uses
+ *   the owner's points (players[].points) reach its cost at 0x08, and a counted effect (0x0A) has uses
  *   left (info 0x15).
  * Targets, by the record's kind (low nibble of byte 0): kinds 1, 2, 7, 8 and 9 need an actor in
  *   range (board_effect_range_show) that passes actor_card_effect_can_target with kind-specific conditions;
@@ -1141,7 +1141,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_refresh_dim);
 #endif
 
 /* True when the actor is live, bit 0 of its info byte 0x11 is clear and its player's points
- * (D_004906A8) reach the actor's value at 0x140; that bit 0 marks a spent actor and 0x140 a cost
+ * (players[].points) reach the actor's value at 0x140; that bit 0 marks a spent actor and 0x140 a cost
  * is a guess. */
 s32 actor_can_act(UnkActor *actor) {
     UnkActorInfo *info = actor->info;
@@ -1208,7 +1208,7 @@ s32 actor_card_mask_allows(UnkActor *actor, UnkActor *other) {
  * Refusals first: a target whose own record is type 0xA, sub 4 with the actor's element bit in
  *   its mask; for a type-7 record (sub 1 or 2: no info bit 3, not card 0x115) a target with an
  *   effect counter or info bit 6, and with sub bit 0x40 no positive entry in
- *   g_tile_side_bonus's row D_0048FF2E; for type 8 a target with an effect counter or info bit 6.
+ *   g_tile_side_bonus's row vars.unk14E; for type 8 a target with an effect counter or info bit 6.
  * Byte 2 bits: 0x80 not card 0x115, 0x40 info bit 3 clear, 0x20 bit 3 set or card 0x115, 0x10
  *   not the actor itself; byte 3, when set, must equal 1 << the target's element (0x136).
  * Byte 2's low nibble picks the side: 0 the other owner, 1 the same owner, 3 the actor itself,

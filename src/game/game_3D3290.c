@@ -723,7 +723,7 @@ void card_save_reset(void) {
 }
 
 /* Returns the game clock D_00493380; script_op_card_save_battle stores it in the battle state's 0x158 word
- * (D_0048FF38) as the save's time stamp. */
+ * (vars.unk158) as the save's time stamp. */
 s64 card_save_time(void) {
     return D_00493380;
 }

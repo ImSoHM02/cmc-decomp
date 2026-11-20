@@ -430,7 +430,7 @@ s32 script_op_stage_values_load(void) {
  *   and goes to offset 3, else the pad is ready.
  * Editing: bits 0x80/0x20 lower or raise the row's value by 1, by 10 from the tenth step in a
  *   row and by 100 from the twentieth (counters D_004934E9-D_004934EC; row 2 always by 1): row 0 the halfword at 0x0C (D_00493364 to 1000), row 1 the
- *   one at 0x02 (100 to 999), row 2 the byte at 0x0E (1 to D_0042416A[D_0048FF29 * 6]).
+ *   one at 0x02 (100 to 999), row 2 the byte at 0x0E (1 to D_0042416A[vars.unk149 * 6]).
  * Both ready: the three values go to player 1's record and the script goes to offset 0;
  *   otherwise it goes on after the operands (sound 0 when a value changed). */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_two_player_setup_menu);
@@ -780,10 +780,10 @@ s32 script_op_points_add_actor_gain(void) {
 
     switch (g_script_data.step) {
     case 0:
-        if (g_battle_state.players[owner].unk04 + (u16)actor->unk15A < g_battle_state.players[owner].unk06) {
-            D_00504138 = g_battle_state.players[owner].unk04 + (u16)actor->unk15A;
+        if (g_battle_state.players[owner].gain + (u16)actor->unk15A < g_battle_state.players[owner].gainBound) {
+            D_00504138 = g_battle_state.players[owner].gain + (u16)actor->unk15A;
         } else {
-            D_00504138 = g_battle_state.players[owner].unk06;
+            D_00504138 = g_battle_state.players[owner].gainBound;
         }
         if (icon != NULL) {
             if (owner) {
@@ -795,7 +795,7 @@ s32 script_op_points_add_actor_gain(void) {
         }
         snd_channel_play_scaled(5, 0x40, 0, 120.0f);
         {
-            u32 points = (u32)&g_battle_state.players[owner].unk04;
+            u32 points = (u32)&g_battle_state.players[owner].gain;
             f32 time = 40.0f;
             anim_start(points, 0, points, (u32)&D_00504138, 4, 5, 0, time);
         }
@@ -803,28 +803,28 @@ s32 script_op_points_add_actor_gain(void) {
         break;
     default:
         if (D_00486820->pressed & 0x6800) {
-            anim_stop_in_range(&g_battle_state.players[owner].unk04, &g_battle_state.players[owner].unk06);
-            diff = D_00504138 - g_battle_state.players[owner].unk04;
+            anim_stop_in_range(&g_battle_state.players[owner].gain, &g_battle_state.players[owner].gainBound);
+            diff = D_00504138 - g_battle_state.players[owner].gain;
             if (diff > 20) {
-                anim_start((u32)&g_battle_state.players[owner].unk04, 0, (u32)&g_battle_state.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, 10.0f);
+                anim_start((u32)&g_battle_state.players[owner].gain, 0, (u32)&g_battle_state.players[owner].gain, (u32)&D_00504138, 4, 5, 0, 10.0f);
             } else if (diff > 4) {
                 f32 time = 2.0f;
-                anim_start((u32)&g_battle_state.players[owner].unk04, 0, (u32)&g_battle_state.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, time);
+                anim_start((u32)&g_battle_state.players[owner].gain, 0, (u32)&g_battle_state.players[owner].gain, (u32)&D_00504138, 4, 5, 0, time);
             } else {
-                g_battle_state.players[owner].unk04 = D_00504138;
+                g_battle_state.players[owner].gain = D_00504138;
                 if (panel != NULL) {
                     UnkPanel_close(panel);
                 }
                 return 0x81;
             }
         }
-        if (anim_update_in_range(&g_battle_state.players[owner].unk04, &g_battle_state.players[owner].unk06, 0, 0.0f) != 0) {
+        if (anim_update_in_range(&g_battle_state.players[owner].gain, &g_battle_state.players[owner].gainBound, 0, 0.0f) != 0) {
             if (panel != NULL) {
                 UnkPanel_close(panel);
             }
             break;
         }
-        g_battle_state.players[owner].unk04 = D_00504138;
+        g_battle_state.players[owner].gain = D_00504138;
         if (panel != NULL) {
             UnkPanel_close(panel);
         }
@@ -841,17 +841,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_7);
  * not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_8);
 
-/* g_battle_state's player records under the split names of their fields at 0x4, 0x6 and 0x8: the
- * points, their upper bound and a signed gain (script_op_points_add_gain). */
-typedef struct UnkPlayerGain {
-    /* 0x00 */ s16 gain;
-    /* 0x02 */ char pad02[0x52];
-} UnkPlayerGain;
-
 extern "C" {
-extern UnkPlayer D_004906A8[];
-extern UnkPlayer D_004906AA[];
-extern UnkPlayerGain D_004906AC[];
 extern u16 D_00504140;
 extern UnkActor D_00502FF0;
 }
@@ -871,18 +861,18 @@ s32 script_op_points_add_gain(void) {
     switch (g_script_data.step) {
     case 0: {
 
-        if (D_004906A8[side].points >= D_004906AA[side].points) {
+        if (g_battle_state.players[side].points >= g_battle_state.players[side].pointsBound) {
             g_script_data.pos++;
             return 0x81;
         }
         if (arg >= 2) {
-            s32 sum = D_004906A8[side].points + D_004906AC[side].gain;
+            s32 sum = g_battle_state.players[side].points + (s16)g_battle_state.players[side].gain;
 
             D_00504140 = sum;
-            if (D_004906AA[side].points < D_00504140) {
-                D_00504140 = D_004906AA[side].points;
+            if (g_battle_state.players[side].pointsBound < D_00504140) {
+                D_00504140 = g_battle_state.players[side].pointsBound;
             }
-            D_004906A8[side].points = D_00504140;
+            g_battle_state.players[side].points = D_00504140;
             g_script_data.pos++;
             return 0x81;
         }
@@ -895,11 +885,11 @@ s32 script_op_points_add_gain(void) {
             battle_obj_show(icon, 1);
         }
         snd_channel_play_scaled(5, 0x40, 0, 120.0f);
-        s16 sum = D_004906A8[side].points + D_004906AC[side].gain;
+        s16 sum = g_battle_state.players[side].points + (s16)g_battle_state.players[side].gain;
 
         D_00504140 = sum;
-        if (D_00504140 > D_004906AA[side].points) {
-            D_00504140 = D_004906AA[side].points;
+        if (D_00504140 > g_battle_state.players[side].pointsBound) {
+            D_00504140 = g_battle_state.players[side].pointsBound;
         }
         {
             u32 points = (u32)&g_battle_state.players[side].points;
@@ -911,14 +901,14 @@ s32 script_op_points_add_gain(void) {
     case 1:
         if (D_00486820->pressed & 0x6800) {
             anim_stop_in_range(&g_battle_state.players[side].points, &g_battle_state.players[side].pointsBound);
-            diff = D_00504140 - D_004906A8[side].points;
+            diff = D_00504140 - g_battle_state.players[side].points;
             if (diff > 20) {
                 anim_start((u32)&g_battle_state.players[side].points, 0, (u32)&g_battle_state.players[side].points, (u32)&D_00504140, 4, 5, 0, 10.0f);
             } else if (diff > 4) {
                 f32 time = 2.0f;
                 anim_start((u32)&g_battle_state.players[side].points, 0, (u32)&g_battle_state.players[side].points, (u32)&D_00504140, 4, 5, 0, time);
             } else {
-                D_004906A8[side].points = D_00504140;
+                g_battle_state.players[side].points = D_00504140;
                 if (panel != NULL) {
                     UnkPanel_close(panel);
                 }
@@ -932,7 +922,7 @@ s32 script_op_points_add_gain(void) {
             }
             break;
         }
-        D_004906A8[side].points = D_00504140;
+        g_battle_state.players[side].points = D_00504140;
         if (panel != NULL) {
             UnkPanel_close(panel);
         }
@@ -945,11 +935,9 @@ s32 script_op_points_add_gain(void) {
     return 0x80;
 }
 
-/* The player whose turn it is and the player records, under the split's names (g_battle_state's
- * side and players, include/game/battle.h). */
+/* The player whose turn it is under its split name (g_battle_state.vars.side). */
 extern "C" {
 extern u8 g_battle_player;
-extern UnkPlayer D_004906A8[];
 }
 
 extern "C" {
@@ -973,7 +961,7 @@ s32 script_op_jump_on_cost(void) {
     s32 owner = info->owner;
 
     if ((actor->flags & 1) && (u8)owner == g_battle_player && !info->bits11.bit0 &&
-        D_004906A8[(u8)owner].points < (u16)actor->cost) {
+        g_battle_state.players[(u8)owner].points < (u16)actor->cost) {
         if (op[0] == 0) {
             g_script_data.pos += 1;
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
@@ -1016,17 +1004,17 @@ s32 script_op_points_pay_cost(void) {
     switch (g_script_data.step) {
     case 0:
         if (op[0] == 3) {
-            s16 left = D_004906A8[owner].points - D_005051AC;
+            s16 left = g_battle_state.players[owner].points - D_005051AC;
 
             D_00504148 = left;
         } else if (op[0] == 2) {
             s16 cost = Card_row(Actor_cardRecordId(actor))->cost;
-            s16 left = D_004906A8[owner].points - cost;
+            s16 left = g_battle_state.players[owner].points - cost;
 
             D_00504148 = left;
             actor->info->unk15--;
         } else {
-            s16 left = D_004906A8[owner].points - actor->cost;
+            s16 left = g_battle_state.players[owner].points - actor->cost;
 
             D_00504148 = left;
         }
@@ -1036,13 +1024,13 @@ s32 script_op_points_pay_cost(void) {
     default:
         if (D_00486820->pressed & 0x6800) {
             anim_stop_in_range(&g_battle_state.players[owner].points, &g_battle_state.players[owner].pointsBound);
-            diff = D_004906A8[owner].points - D_00504148;
+            diff = g_battle_state.players[owner].points - D_00504148;
             if (diff > 20) {
                 anim_start((u32)&g_battle_state.players[owner].points, 0, (u32)&g_battle_state.players[owner].points, (u32)&D_00504148, 4, 5, 0, 4.0f);
             } else if (diff > 4) {
                 anim_start((u32)&g_battle_state.players[owner].points, 0, (u32)&g_battle_state.players[owner].points, (u32)&D_00504148, 4, 5, 0, 2.0f);
             } else {
-                D_004906A8[owner].points = D_00504148;
+                g_battle_state.players[owner].points = D_00504148;
                 if (panel != NULL) {
                     UnkPanel_close(panel);
                 }
@@ -1054,7 +1042,7 @@ s32 script_op_points_pay_cost(void) {
             UnkPanel_close(panel);
             break;
         }
-        D_004906A8[owner].points = D_00504148;
+        g_battle_state.players[owner].points = D_00504148;
         UnkPanel_close(panel);
         g_script_data.pos++;
         return 0x81;

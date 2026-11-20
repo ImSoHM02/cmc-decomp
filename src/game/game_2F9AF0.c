@@ -38,7 +38,6 @@ extern s32 (*jtbl_00416280[])(void);
 extern s32 (*jtbl_004162C0[])(void);
 extern s32 (*jtbl_004162D0[])(void);
 
-extern u16 D_0048FF2E[];
 extern s32 g_msg_load_handle;
 /* A ring of 64 queued commands (g_snd_queue to g_snd_queue_current): count and read pointer. */
 extern u8 g_snd_queue_count;
@@ -149,7 +148,7 @@ s32 script_op_msg_load_group(void) {
         }
         g_msg_load_handle = file_load_start(0, group, file);
         if ((u8)page >= 0x10 && (u8)page < 0x1A) {
-            D_0048FF2E[(u8)page] = file;
+            g_battle_state.vars.unk16E[(u8)page - 0x10] = file;
         }
         g_script_data.step++;
         break;

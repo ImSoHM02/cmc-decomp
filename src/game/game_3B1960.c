@@ -36,7 +36,7 @@ typedef struct PointAlloc {
     /* 0x13 */ u8 unk13;
 } PointAlloc;
 
-/* A 0x54-byte record of the battle state (D_004906C0; view). */
+/* A 0x54-byte record of the battle state (from players[0].unk18 at 0x8E0; view). */
 typedef struct UnkScriptRecord {
     /* 0x00 */ char pad00[6];
     /* 0x06 */ s16 unk06;
@@ -62,7 +62,6 @@ extern u16 g_money_reward;
 extern u8 g_menu_pick_count;
 extern u8 g_menu_pick_max;
 extern UnkScreenEntry D_00486672[2];
-extern u8 D_00490680;
 extern FileQueue *g_file_queue;
 extern u8 D_005051AA;
 extern u8 D_005051AB;
@@ -401,8 +400,8 @@ extern "C" s32 script_op_jump_if_menu_leader_flagged(void) {
 }
 
 /* Script opcode: works out the money reward g_money_reward (paid by script_op_money_add_reward): the base
- * g_money_reward_base from the u16 table g_money_reward_bases at D_0048FF28, plus g_money_reward_bonus = the second side's
- * live actors (16-31, flags bit 0) times 5% of the base, plus D_004906B0, at most 999. */
+ * g_money_reward_base from the u16 table g_money_reward_bases by vars.stage, plus g_money_reward_bonus = the second side's
+ * live actors (16-31, flags bit 0) times 5% of the base, plus players[].unk08, at most 999. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_money_reward_compute);
 
 /* Script opcode: adds g_money_reward (set by script_op_money_reward_compute) to the first player's money,
@@ -482,7 +481,6 @@ s32 script_op_424660_25(void);
 extern "C" {
 extern u8 g_current_actor;
 extern u8 g_battle_player;
-extern u8 D_0048FF2E;
 extern u16 D_005051A8;
 extern s32 D_0048FDB4;
 extern s32 D_0048FDB8;
@@ -511,7 +509,7 @@ s32 script_op_424660_25(void) {
     actor->info->level = 1;
     actor->info->exp = 0;
     actor_set_card(actor, id, 1);
-    actor_add_tile_bonus(actor, D_0048FF2E, 0);
+    actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
     actor_add_cell_bonus(actor, 1);
     actor->info->unk0C = actor->unk13C;
     actor->info->unk0E = actor->unk13E;
@@ -728,7 +726,7 @@ s32 script_op_424660_32(void) {
     actor->info->level = 1;
     actor->info->exp = 0;
     actor_set_card(actor, id, 1);
-    actor_add_tile_bonus(actor, D_0048FF2E, 0);
+    actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
     actor_add_cell_bonus(actor, 1);
     actor->info->hp = actor->maxHp;
     actor->info->unk0E = actor->unk13E;
@@ -878,7 +876,7 @@ s32 script_op_menu_actor_jump_if_live(void) {
     }
 }
 
-/* Script opcode: clears the six menu values, sets D_00490680 to 0x1F and the first D_00486672
+/* Script opcode: clears the six menu values, sets g_battle_state.unk8A0[0] to 0x1F and the first D_00486672
  * entry to 0xF0, 0x1E, 4. */
 s32 script_op_424660_44(void) {
     g_actor_set.menu.values[0] = 0;
@@ -887,7 +885,7 @@ s32 script_op_424660_44(void) {
     g_actor_set.menu.values[3] = 0;
     g_actor_set.menu.values[4] = 0;
     g_actor_set.menu.values[5] = 0;
-    D_00490680 = 0x1F;
+    g_battle_state.unk8A0[0] = 0x1F;
     D_00486672[0].unk00 = 0xF0;
     D_00486672[0].unk04 = 0x1E;
     D_00486672[0].unk06 = 4;
