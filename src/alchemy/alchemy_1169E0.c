@@ -8684,14 +8684,18 @@ extern "C" void func_0012F170() {
     }
 }
 
+/* Placeholder type size of a compound (struct) field: 1; the real size comes from its member
+   fields. */
 unsigned short igCompoundMetaField::vfunc5C() {
     return 1;
 }
 
+/* Runs the empty func_0012F220 on the member field list. */
 void igCompoundMetaField::vfunc28() {
     func_0012F220(_fieldList);
 }
 
+/* Does nothing with the member field list it is given. */
 extern "C" void func_0012F220(igMetaFieldList* list) {
 }
 
@@ -12223,10 +12227,13 @@ int igCharMetaField::vfunc64() {
     return 1;
 }
 
+/* Returns the size of one value of the compound field (_size). */
 int igCompoundMetaField::vfunc60() {
     return _size;
 }
 
+/* Returns the compound field's alignment: the largest alignment among its member fields (0 with
+   none). */
 int igCompoundMetaField::vfunc64() {
     int alignment = 0;
     for (int i = 0; i < _fieldList->_count; i++) {
@@ -12238,66 +12245,77 @@ int igCompoundMetaField::vfunc64() {
     return alignment;
 }
 
+/* Reset method 0 on each member field of the object. */
 void igCompoundMetaField::vfunc68(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfunc68(object);
     }
 }
 
+/* Reset method 2 on each member field of the object. */
 void igCompoundMetaField::vfunc70(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfunc70(object);
     }
 }
 
+/* Slot 0x74 on each member field of the object. */
 void igCompoundMetaField::vfunc74(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfunc74(object);
     }
 }
 
+/* Clears each member field of the object (slot 0x78). */
 void igCompoundMetaField::vfunc78(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfunc78(object);
     }
 }
 
+/* Slot 0x7C on each member field of the object. */
 void igCompoundMetaField::vfunc7C(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfunc7C(object);
     }
 }
 
+/* Slot 0x80 on each member field of the object. */
 void igCompoundMetaField::vfunc80(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfunc80(object);
     }
 }
 
+/* Copy method 0 on each member field, from source into object. */
 void igCompoundMetaField::vfunc88(igObject* object, void* source) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfunc88(object, source);
     }
 }
 
+/* Copy method 1 on each member field, from source into object. */
 void igCompoundMetaField::vfunc8C(igObject* object, void* source) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfunc8C(object, source);
     }
 }
 
+/* Copy method 3 (reset) on each member field of the object. */
 void igCompoundMetaField::vfunc94(igObject* object, void* source) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfunc94(object, source);
     }
 }
 
+/* Copy method 4 on each member field (each leaves its field alone unless overridden). */
 void igCompoundMetaField::vfunc98(igObject* object, void* source) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfunc98(object, source);
     }
 }
 
+/* Prints each member field of the object (slot 0x9C). */
 void igCompoundMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
     unsigned int count = _fieldList->_count;
     for (unsigned int i = 0; i < count; i++) {
@@ -12305,12 +12323,14 @@ void igCompoundMetaField::vfunc9C(igObject* object, int recurse, const char* ind
     }
 }
 
+/* Visits the objects held by each member field (slot 0xA0). */
 void igCompoundMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfuncA0(object, function, userData);
     }
 }
 
+/* Adds each member field's data to a directory (slot 0xA4) and returns the sum of their results. */
 int igCompoundMetaField::vfuncA4(igObject* object, igDirectory* directory) {
     int sum = 0;
     for (int i = 0; i < _fieldList->_count; i++) {
@@ -12319,6 +12339,7 @@ int igCompoundMetaField::vfuncA4(igObject* object, igDirectory* directory) {
     return sum;
 }
 
+/* Returns -1 when any member field differs between the two objects (slot 0xA8), else 0. */
 int igCompoundMetaField::vfuncA8(igObject* object1, igObject* object2) {
     for (int i = 0; i < _fieldList->_count; i++) {
         if (((igMetaField**)_fieldList->_data)[i]->vfuncA8(object1, object2)) {
@@ -12328,6 +12349,7 @@ int igCompoundMetaField::vfuncA8(igObject* object1, igObject* object2) {
     return 0;
 }
 
+/* Compare method 0: true when every member field is alike in both objects. */
 bool igCompoundMetaField::vfuncAC(igObject* object1, igObject* object2) {
     for (int i = 0; i < _fieldList->_count; i++) {
         if (!((igMetaField**)_fieldList->_data)[i]->vfuncAC(object1, object2)) {
@@ -12337,6 +12359,7 @@ bool igCompoundMetaField::vfuncAC(igObject* object1, igObject* object2) {
     return 1;
 }
 
+/* Compare method 1: true when every member field is alike in both objects. */
 bool igCompoundMetaField::vfuncB0(igObject* object1, igObject* object2) {
     for (int i = 0; i < _fieldList->_count; i++) {
         if (!((igMetaField**)_fieldList->_data)[i]->vfuncB0(object1, object2)) {
@@ -12346,6 +12369,7 @@ bool igCompoundMetaField::vfuncB0(igObject* object1, igObject* object2) {
     return 1;
 }
 
+/* Compare method 2: true when every member field is alike in both objects. */
 bool igCompoundMetaField::vfuncB4(igObject* object1, igObject* object2) {
     for (int i = 0; i < _fieldList->_count; i++) {
         if (!((igMetaField**)_fieldList->_data)[i]->vfuncB4(object1, object2)) {
@@ -12355,6 +12379,7 @@ bool igCompoundMetaField::vfuncB4(igObject* object1, igObject* object2) {
     return 1;
 }
 
+/* Compare method 3: true when every member field is alike in both objects. */
 bool igCompoundMetaField::vfuncB8(igObject* object1, igObject* object2) {
     for (int i = 0; i < _fieldList->_count; i++) {
         if (!((igMetaField**)_fieldList->_data)[i]->vfuncB8(object1, object2)) {
@@ -12364,8 +12389,11 @@ bool igCompoundMetaField::vfuncB8(igObject* object1, igObject* object2) {
     return 1;
 }
 
+/* Returns the bytes the compound value's extra data takes in a file, from its member fields. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__19igCompoundMetaFieldFP8igObject);
 
+/* Writes each member field's value to memory at the member's place in the compound; returns the
+   total size written. */
 int igCompoundMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
     int size = 0;
     int count = _fieldList->_count;
@@ -12377,6 +12405,8 @@ int igCompoundMetaField::vfuncC0(void* data, void* memory, igDirectory* director
     return size;
 }
 
+/* Reads each member field's value from memory at the member's place in the compound; returns the
+   total size read. */
 int igCompoundMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     int size = 0;
     int count = _fieldList->_count;
@@ -12388,6 +12418,8 @@ int igCompoundMetaField::vfuncC4(void* data, void* memory, igDirectory* director
     return size;
 }
 
+/* Byte-swaps count compound values in place, member field by member field of the type entry
+   (slot 0x54). */
 void igCompoundMetaField::vfuncC8(void* data, int count) {
     char* element = (char*)data;
     igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
@@ -12400,10 +12432,13 @@ void igCompoundMetaField::vfuncC8(void* data, int count) {
     }
 }
 
+/* Returns the compound field's type entry D_00470438, whose member field list the parsing,
+   printing and swapping slots walk. */
 igMetaField* igCompoundMetaField::vfunc54() {
     return D_00470438;
 }
 
+/* Byte-swaps each member field of the object in place. */
 void igCompoundMetaField::vfuncCC(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
         ((igMetaField**)_fieldList->_data)[i]->vfuncCC(object);
@@ -12413,6 +12448,9 @@ void igCompoundMetaField::vfuncCC(igObject* object) {
 extern "C" char D_00429A30[]; /* scan format; its %n count is where the member values start (hand: alch296) */
 extern "C" char D_00429A38[]; /* scan format; its %n count is added to the result (hand: alch296) */
 
+/* Parses a compound value from a string: finds where the values start (scan format D_00429A30),
+   lets each member field of the type entry parse from that same place (the place is not advanced
+   between members), then scans the closing part; returns the two scan counts added. */
 int igCompoundMetaField::vfuncD8(void* value, const char* string, int arg) {
     int end;
     int start = 0;
