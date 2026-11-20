@@ -5180,3 +5180,19 @@ func_00302FC0	snd_cmd_voice_song	function	bigname7	sound command kind 0x15 (g_sn
 func_00301DB0	snd_cmd_voice_play	function	bigname7	sound command kind 0x0C (g_snd_cmd_handlers entry 12, the voice command script ops queue): waits for the playing voice (RPC 0x011B0000), reads the voice's file record into a 0x50000 buffer and hands it to the IOP with snd_load_queue_add(0x041C0001), then frees the buffer
 func_0034F160	script_op_points_edit_status	function	bigname7	message text of the points editor: for three player stats (0x1E cap 400, 0x20 cap 999, 0x1D cap 100) the value now and with the new points of g_point_alloc (+2, +0, +0xC), a rise mark and a ten-step bar
 func_00337FF0	entry_apply_tint	function	bigname7	track_apply_tint on the entry's track 0xCC, then animates its colour node (0x10C->0x58) to the track's RGBA bytes at 0x40 less the g_scene colour and sets the diffuse of its material attribute at 0xE0 to them
+# typename1, 2026-11-21
+UnkActor	Actor	type	typename1	one of the 32 battle actors at g_board_actors (0x240 bytes): transform, matrix, entry, owner, card info at 0x130; every actor_ function takes one
+UnkActorBase	ActorBase	type	typename1	the first 0x210 bytes of an actor, the base class with the out-of-line constructor at 0x2D77C0 that the game's stack actors also call
+UnkActorInfo	ActorInfo	type	typename1	the 0x28-byte record an actor points to at 0x130 (its `info`): card id, owner, level, exp, hp, board x/z; 32 of them at g_battle_state + 0x3A0 (actor_reset)
+UnkPlayer	BattlePlayer	type	typename1	a player record of the battle state (0x54 from 0x8C8, indexed by g_battle_player): points, gain, element, money
+UnkPlayerBits	BattlePlayerBits	type	typename1	the flag byte at BattlePlayer + 0x1C (script_op_battle_init clears bits 2-7)
+UnkDuelist	Duelist	type	typename1	the full 0x54-byte duelist record from g_battle_state + 0x8A0: the name, then the BattlePlayer fields 0x28 on (script_op_battle_init writes both)
+UnkBattleVars	BattleVars	type	typename1	the first 0x198 bytes of the battle state (its `vars` member) that script_op_context_save saves: game flags, stage, round, side, play time
+UnkBattleCard	BattleCard	type	typename1	a 10-byte card record of the battle state (32 at 0x198): present bit, exp, level, 9-bit card id; battle_card_add and battle_card_remove
+UnkBattleItem	BattleItem	type	typename1	a 4-byte item record of the battle state (50 at 0x2D8): present bit, 9-bit id, level; battle_item_take, battle_item_free
+UnkBattlePart	BattlePart	type	typename1	a 2-byte card part record of the battle state (0x578 at 0xF08, five per card): present bit; battle_part_free, script_op_slot_put_part
+UnkTexture	Texture	type	typename1	a texture cut from an image with its CLUTs (0x28): texture_cut_image, texture_set_cluts, texture_release; constructor 0x33CB00, destructor 0x33CB50
+UnkSprite	Sprite	type	typename1	the 0xB0-byte sprite of game_31DE60: corners, size, texture size, colours, two vertex arrays; sprite_init, sprite_reset, sprite_set_size, sprite_delete
+UnkOptions	ScriptOptions	type	typename1	the type of g_script_options: the event scripts' skip-wait and skip-text bits (script_op_msg_wait_page_end, script_op_msg_load_group)
+UnkSettings	Settings	type	typename1	the type of g_settings, the settings byte the settings menu toggles (game_378090: window menu 13 toggles bits 0-2): stereo, voice switch
+UnkMenuState	MenuState	type	typename1	the shop and menu list state at g_actor_set.menu (D_004934D0): list index, count, a 64-bit amount, small values
