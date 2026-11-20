@@ -1087,6 +1087,14 @@ s32 func_00350A70(MsgBuf *pkt) {
     return 1;
 }
 
+/* Draws the turn-order game of script_op_4174A0_13: the eight tiles (four columns, 0x78 apart) and
+ * the two sides' cursors D_005051C0/D_005051C1, by its page D_005051C4. Returns 1.
+ * Tiles: page 0 frames 0x244 + i, page 1 none (0xFFF0), page 2 the two picked tiles turned over
+ * (0x24F, number 0x250 + D_005051B0[2 * i]), page 3 every tile (0x25C top row, 0x25D bottom row,
+ * the picked ones with byte number + 4).
+ * Cursors: page 1 shows a side's cursor (0x25E/0x258, 0x25F/0x259 or 0x25A by switch 0x445) until
+ * it has picked (D_005051C2/C3), then a frame on its tile; pages 2 and 3 frames on both picks;
+ * the winner's mark (0x24E on side D_005051CC's tile) on page 2. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00350A90);
 
 /* The cursor frames of the menu at D_005051C0 by its page D_005051C4 (0, 1 or other) and side

@@ -842,6 +842,15 @@ s32 script_op_points_init(void) {
     return 1;
 }
 
+/* The pad step of the 200-point setup that script_op_points_init starts and
+ * script_op_points_store_player stores: up/down (0x10/0x40) move the row of the menu at
+ * g_battle_mgr 0x174 (0-2, copied to unk0E), right (0x20) spends a point on the row and left (0x80)
+ * takes one back; after ten presses of the same direction a press moves up to ten points at once.
+ * Row 0 adds 3 to unk04 (the money, kept below 400 + unk04 = 1000), row 1 adds 1 to row0Points
+ * (row0Base + row0Points stays below 400), row 2 adds 4 to row1Points (row1Base + row1Points below
+ * 999); pointsLeft counts them. Cross (0x4000) jumps by the first offset when no points are left,
+ * else by the second; circle (0x2000) by the third. A move or change steps over the offsets and
+ * returns 1, else 0x80. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_41);
 
 /* Script opcode: stores g_point_alloc's two sums in the first player's 0x1E and 0x20 and sets its

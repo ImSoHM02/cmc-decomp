@@ -392,11 +392,16 @@ void actors_end_turn(void) {
     }
 }
 
-/* Reads the board (g_board) and actor angles (xform_get_angles) for `arg0`; 2704 bytes, asm
- * only, its role not worked out yet. */
+/* Marks every board cell's kind (bits 2-3 of 0x0E) by where it lies from the actor `arg0` (its cell
+ * is position x / 10, z / 10): 1 everywhere first, then by the actor's yaw (xform_get_angles y, in
+ * quarter turns split at +-pi/4 and +-3pi/4) 0 in the widening wedge of rows or columns on one side
+ * (widths 3, 5, 7, ... from the next row) and 2 in the wedge on the other side (widths 1, 3, 5, ...
+ * from the row before the actor's). With yaw 0 facing +z, 0 is the wedge in front of the actor and
+ * 2 the one behind it (the direction of yaw 0 is not checked here). */
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C6C0);
 
-/* Runs func_0032C6C0 with `arg1` and returns the kind bits of the actor's board cell. */
+/* Marks the cell kinds round the target (func_0032C6C0) and returns the kind of the attacker's cell,
+ * which the attack setup stores as g_attack.flags.side (0, 1 or 2, the scripts jump on it). */
 #ifdef NON_MATCHING
 s32 func_0032D150(UnkActor *actor, s32 arg1) {
     s32 cell;
