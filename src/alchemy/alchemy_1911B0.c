@@ -3034,11 +3034,13 @@ extern "C" void func_00196B20() {
     }
 }
 
+/* The field takes 12 bytes (an enum and two ints). */
 unsigned short igTrackedElementMetaField::vfunc5C() {
     return 12;
 }
 
 extern "C" void func_00196BD0(igMetaFieldList* list);
+/* Builds the field list of the struct's three fields (func_00196BD0). */
 void igTrackedElementMetaField::vfunc28() {
     func_00196BD0(_fieldList);
 }
@@ -5083,6 +5085,8 @@ extern "C" bool func_0019E840(igClut* clut, const char* name) {
 
 extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image);
 
+/* Loads the entry's image: makes an igImage in the entry's pool, reads the file into it
+   (func_0019EAE0) and keeps it as the entry's object; false when the file cannot be read. */
 bool igExternalImageEntry::vfuncA0(void* load) {
     igImage* image = igImage::instantiateFromPool(func_00160E30(this));
     if (!func_0019EAE0(this, image)) {
@@ -5114,11 +5118,13 @@ extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image) {
     return true;
 }
 
+/* Runs igExternalDirEntry's slot 0x28, then sets the directory name to D_0042B1F0. */
 void igExternalImageEntry::vfunc28() {
     igExternalDirEntry::vfunc28();
     ig_external_dir_entry_set_directory_name(this, D_0042B1F0);
 }
 
+/* Reports every capability as 1. */
 int igGenericCapabilityManager::vfunc54(int capability) {
     return 1;
 }
@@ -7093,6 +7099,10 @@ extern "C" void func_00160A30(igObject* dst, igObject* src, int deep);
 extern "C" void* operator_new(size_t size);
 extern "C" void func_001A5B90(igParticleArray* array, unsigned int* format);
 
+/* Sets the particle array up: life span, context and maximum count, a copy of the particle
+   format, the particle data (0x7C bytes each unless set) and, with a context, the internal
+   vertex array the particles are drawn from, in a format from the particle format. Returns the
+   bytes allocated. */
 int igParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end) {
     int size = 0;
     _particleLifeStart = start;
@@ -7898,6 +7908,7 @@ extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, igVec2f size) {
     ext->_vertexArray->vfuncD4(index, size);
 }
 
+/* Nothing to convert from older versions. */
 void igPrimLengthArray1_1::vfunc4C(igMetaObject* meta) {
 }
 
@@ -8261,6 +8272,8 @@ void igVertexArray1_1::vfuncEC() {
     }
 }
 
+/* Allocates the two extra igVec3f buffers the format asks for, _vdata[17] (bit 0x400000) and
+   _vdata[18] (bit 0x800000); returns their bytes. */
 #ifdef NON_MATCHING
 int igVertexArray1_1::vfuncF4() {
     unsigned int format = *vfunc5C();
@@ -8862,6 +8875,8 @@ void igVertexArray2Helper::vfuncA8(int component, int index, float value) {
     }
 }
 
+/* Returns component of vertex index's blend weight (the first weight data set, a float, igVec2f,
+   igVec3f or igVec4f list); 0 for other list types. */
 #ifdef NON_MATCHING
 float igVertexArray2Helper::vfuncAC(int component, int index) {
     igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, 5, 0);
@@ -10275,6 +10290,7 @@ void igVisualContext::vfunc350(igMatrix44f& m) {
     m = _viewMatrixInverse;
 }
 
+/* Returns the visual context's value for a capability (slot 0x8C), 0 without a context. */
 int igVisualContextCapabilityManager::vfunc54(int capability) {
     if (_visualContext) {
         return _visualContext->vfunc8C(capability);
@@ -12419,6 +12435,10 @@ void igPsx2DisableExt::vfunc6C(igContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
+/* Returns disable switch which, one of the debug-override flags: 0 texturing (D_0046EA54), 1
+   lighting, 2 blending, 4 fog, 5 depth test, 6 vertex blending, 7 alpha test, 8 clipping, 9
+   culling, 10 D_0046EA48, 11 matrix optimisation (D_0046EA40), 12 particle updates (D_0046EA44);
+   -1 for any other value. */
 int igPsx2DisableExt::vfunc70(int which) {
     int result = -1;
     switch (which) {
@@ -12462,6 +12482,7 @@ int igPsx2DisableExt::vfunc70(int which) {
     return result;
 }
 
+/* Sets disable switch which (the numbering of slot 0x70); other values do nothing. */
 void igPsx2DisableExt::vfunc74(int which, bool value) {
     switch (which) {
     case 0:
@@ -13378,6 +13399,9 @@ igImageConvertFunc igPsx2ImageConvert::vfunc58(unsigned int order, IG_GFX_TEXTUR
     return NULL;
 }
 
+/* Returns the PS2 row converter for the packed formats LA_44_8, RGBA_5551_16, RGB_565_16,
+   RGBA_4444_16 and X_4: with reverse the one that widens format to 32-bit pixels, otherwise the
+   one that packs 32-bit pixels into format; NULL for other formats. */
 igImageConvertFunc igPsx2ImageConvert::vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) {
     igImageConvertFunc result;
     switch (format) {
@@ -13751,6 +13775,7 @@ void igPsx2ScissorExt::vfunc70(bool enable) {
     }
 }
 
+/* Returns whether the scissor is on. */
 bool igPsx2ScissorExt::getScissorEnable() {
     return _scissorEnable;
 }
@@ -16671,6 +16696,9 @@ extern "C" void func_001C1050(igPsx2VisualContext* context) {
     }
 }
 
+/* Frees the node chain at 0x610: releases each node's object and frees the node from the
+   statistics memory pool. The loop never moves on to the next node, so a chain of more than one
+   node frees its first node again. */
 extern "C" void func_001C1090(igPsx2VisualContext* context, int arg) {
     igPsx2ContextNode* node = context->_unknown610;
     if (node != NULL) {
@@ -16732,6 +16760,8 @@ extern "C" void func_001C25B0(igPsx2VisualContext* context) {
     }
 }
 
+/* Fills a texture entry with its defaults: no image, mipmaps or texture blocks, width and height
+   -1, both dirty flags (_50, _51) set. */
 extern "C" void func_001C2820(igPsx2TexEntry* entry) {
     entry->_00 = 7;
     entry->_04 = 1;
@@ -16761,6 +16791,9 @@ extern "C" void func_001C2820(igPsx2TexEntry* entry) {
     entry->_1C = -1;
 }
 
+/* Drops a texture entry's images: clears the image (_34) and _30, clears and frees the mipmap
+   image table (_38), frees the per-level texture block table (_48, left dangling) and zeroes the
+   mipmap count. */
 extern "C" void func_001C2930(igPsx2TexEntry* entry) {
     entry->_34 = NULL;
     entry->_30 = NULL;
@@ -18784,6 +18817,7 @@ igMetaObject* igVertexArray2Helper::getMeta() {
     return _Meta;
 }
 
+/* Forgets the vertex array (no release). */
 void igVertexArray2Helper::vfuncD4() {
     _vertexArray = NULL;
 }
@@ -18878,6 +18912,7 @@ igMetaObject* igDisableExt::getMeta() {
     return _Meta;
 }
 
+/* The base class has no disable switches: returns -1. */
 int igDisableExt::vfunc70(int which) {
     return -1;
 }
@@ -18962,6 +18997,8 @@ igMetaObject* igTrackedElementMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the field's type entry D_004714D8 (the file's igTrackedElementMetaField instance,
+   func_00196B20). */
 igMetaField* igTrackedElementMetaField::vfunc54() {
     return D_004714D8;
 }
