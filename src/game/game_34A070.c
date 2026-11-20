@@ -1398,6 +1398,13 @@ s32 func_00353100(MsgBuf *pkt) {
     return 1;
 }
 
+/* Message text: the shop's part list g_part_list in rows like script_op_card_list_rows. First the
+ * cursor row + 1 (D_004934D2) and the count D_004934D6, with an arrow pair when there are more
+ * than four; then up to four rows from D_004934D4 (wrapping round), each from a stack actor made of
+ * the part's card at its level (actor_set_card): card number, a cursor mark, the price
+ * (actor_card_price) and the element letter, then the part's g_part_marks entry: bit 1 (marked by
+ * script_op_shop_toggle_sell) shows a mark, and bit 2 shows the text 0x260 or 0x261 (by bit 1) once
+ * and is cleared. Empty rows are padded. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353190);
 
 /* script_op_selected_actor_status's status line for a stack actor made from the listed part g_part_list[menu.index]: card

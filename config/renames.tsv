@@ -5170,3 +5170,5 @@ func_003543B0	script_op_part_list_status	function	bigname7	message text of the p
 func_0034F8D0	script_op_card_list_rows	function	bigname7	message text of the four visible rows of the card list D_004933B0 (window D_004934D4, cursor D_004934D2) with each actor's card, level and values, then g_menu_pick_count and g_menu_pick_max
 D_005040F8	g_actor_menu_options	data	bigname7	option bits script_op_actor_command_menu builds for g_current_actor; the chosen row's bit number is the script_jump_switch case
 D_005040F0	g_actor_menu_option_count	data	bigname7	the number of bits set in g_actor_menu_options, given to the menu as its row count
+func_002A9E20	game_draw_frame	function	bigname7	main calls it each loop right after game_frame; its body is the frame's draw calls (scene_rebuild_traversals, scene_apply_frame_state, the stage draw passes, image2d/anim2d/layer2d draws, scene_draw_object_lists, the camera nodes)
+func_00353190	script_op_part_list_rows	function	bigname7	message text of up to four rows of g_part_list from D_004934D4 with cursor and count: card number, price (actor_card_price), element and the g_part_marks bits
