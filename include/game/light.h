@@ -29,8 +29,9 @@ typedef struct Light {
 
 /* A light of a stage entry's light set (constructor light_init; not the 0x48-byte Light of
  * g_light_set): position, two colour vectors, and three Alchemy objects at 0x30-0x38
- * (func_001096F0 and func_00109100 make the first two). Colour 1 is the one actor_fade_color
- * animates (anim_value_start), handing it to the attribute at 0x30 through its slot 0x7C. */
+ * (func_001096F0 and func_00109100 make the first two). Colour 1 is the one actor_fade_to and
+ * actor_fade_color animate (anim_value_start), handing it to the light attribute at 0x30
+ * through its slot 0x7C (setAmbient) when the fade has no time. */
 typedef struct EntryLight {
     /* 0x00 */ f32 pos[4];
     /* 0x10 */ igVec4f color0;

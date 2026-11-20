@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/layer2d.h"
 #include "game/image2d.h"
+#include "game/keymgr.h"
 
 /* The 2D animation player (read17). An animation (an item of g_anim2d, loaded from a file of
  * table 3) owns a list of resources (Anim2DRes): each is a file that becomes a g_layer2d unit
@@ -13,67 +14,6 @@
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
-
-/* The 0xC4-byte animation manager at g_anim2d, created by anim2d_mgr_create: 32 animation slots
- * and 8 variables (data, values) that keys write and event scripts test. */
-typedef struct Anim2DMgr {
-    /* 0x00 */ struct Anim2D *items[32];
-    /* 0x80 */ s32 unk80;
-    /* 0x84 */ s32 data[8];
-    /* 0xA4 */ f32 values[8];
-} Anim2DMgr;
-
-/* A 2D animation: an item of g_anim2d (resource kind 2), and the target keys are applied to
- * (key_store_slot, anim2d_key_step, anim2d_key_run_res, anim2d_key_run_sub). */
-typedef struct Anim2D {
-    /* 0x000 */ char pad00[0x38];
-    /* 0x038 */ u32 flags;
-    /* 0x03C */ char pad3C[0x10];
-    /* 0x04C */ f32 time; /* play position, advanced by speed each update (anim2d_step_keys) */
-    /* 0x050 */ char pad50[0x10];
-    /* 0x060 */ char anim60[0x40];
-    /* 0x0A0 */ f32 speed; /* script_op_anim2d_set_speed sets 100 / rate */
-    /* 0x0A4 */ char padA4[8];
-    /* 0x0AC */ s32 unkAC;
-    /* 0x0B0 */ char padB0[0x20];
-    /* 0x0D0 */ s32 *data;
-    /* 0x0D4 */ char padD4[8];
-    /* 0x0DC */ u32 unkDC;
-    /* 0x0E0 */ char padE0[4];
-    /* 0x0E4 */ u8 rate;
-    /* 0x0E5 */ u8 enableCount;
-    /* 0x0E6 */ char padE6[0x12];
-    /* 0x0F8 */ u8 *enabled;
-    /* 0x0FC */ s32 soundCount;
-    /* 0x100 */ struct Anim2DRes *sounds;
-    /* 0x104 */ s32 subCount;
-    /* 0x108 */ struct Anim2DRes *subs;
-    /* 0x10C */ char pad10C[4];
-    /* 0x110 */ struct Anim2DResGroup *groups;
-} Anim2D;
-
-/* The part of an item a key's target is read as (key_store_slot, anim2d_key_step). */
-typedef struct UnkKeyTarget {
-    /* 0x000 */ char pad00[0x38];
-    /* 0x038 */ u32 flags;
-    /* 0x03C */ char pad3C[0x94];
-    /* 0x0D0 */ s32 *data;
-} UnkKeyTarget;
-
-/* A member of a sound group: the index of a sound in the item's array, and a byte the first
- * member passes to the bank entry at 0xBE. */
-typedef struct Anim2DResGroupMember {
-    /* 0x00 */ u8 index;
-    /* 0x01 */ u8 unk01;
-    /* 0x02 */ char pad02[6];
-} Anim2DResGroupMember;
-
-/* A group of the item's sounds that one voice plays together (anim2d_key_run_group). */
-typedef struct Anim2DResGroup {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 count;
-    /* 0x08 */ Anim2DResGroupMember *members;
-} Anim2DResGroup;
 
 /* A key's header byte: its value type (0-3) and the byte count of its data. */
 typedef struct UnkKeyHeader {
@@ -108,25 +48,6 @@ typedef struct UnkKey {
     /* 0x0C */ UnkKeyArg arg;
 } UnkKey;
 
-/* A resource's object slot word, read whole or by its low half. */
-typedef union Anim2DResSlot {
-    s32 all;
-    u16 index;
-} Anim2DResSlot;
-
-/* A resource of an animation (0x10 bytes): a file id, the kind of object it was created as (0
- * g_layer2d unit, 1 image object of g_image2d_bank, 2 animation of g_anim2d; 0xFF none), the
- * object's slot (0xFFFF in the low half when none) and a use count. flags bit 1: the object is
- * borrowed (script_op_anim2d_borrow_object) and is not freed with the resource. */
-typedef struct Anim2DRes {
-    /* 0x00 */ u32 mode;
-    /* 0x04 */ u16 id;
-    /* 0x06 */ u8 kind;
-    /* 0x07 */ u8 flags;
-    /* 0x08 */ Anim2DResSlot handle;
-    /* 0x0C */ s32 count;
-} Anim2DRes;
-
 /* A 0xC-byte object that owns an allocation at 0x08 (func_00370EC0 to func_00370F60). */
 typedef struct UnkBuffer {
     /* 0x00 */ s32 unk00;
@@ -159,21 +80,6 @@ typedef struct UnkDriverInfo {
 typedef struct UnkVec4f {
     f32 x, y, z, w;
 } UnkVec4f;
-
-/* An instance of a resource on screen, the object keys act on (anim2d_inst_create_2d, anim2d_inst_create_anim
- * create it as a copy of the resource's object): kind and slot as Anim2DRes, byte 0x05 the id
- * keys find it by, byte 0x06 a sort order that key type 10 sets. */
-typedef struct Anim2DInst {
-    /* 0x00 */ u32 mode;
-    /* 0x04 */ u8 kind;
-    /* 0x05 */ u8 unk05;
-    /* 0x06 */ u8 unk06;
-    /* 0x07 */ u8 unk07;
-    /* 0x08 */ u8 unk08;
-    /* 0x09 */ u8 unk09;
-    /* 0x0A */ u16 handle;
-    /* 0x0C */ s32 count;
-} Anim2DInst;
 
 extern "C" {
 
@@ -246,7 +152,7 @@ Anim2DInst *anim2d_inst_find_id(Anim2DInst **voices, u32 count, u8 priority);
 Anim2DInst *anim2d_inst_find_order(Anim2DInst **voices, u32 count, u8 order);
 u8 *anim2d_key_read(UnkKey *key, u8 *src, u8 *def);
 s32 anim2d_key_compare(UnkKey **pa, UnkKey **pb);
-u8 anim2d_key_step(UnkKey *key, UnkKeyTarget *target);
+u8 anim2d_key_step(UnkKey *key, Anim2D *target);
 u32 anim2d_inst_array_grow(Anim2DInst ***voices, u32 *count, u32 newCount);
 u32 anim2d_inst_array_free(Anim2DInst ***voices, u32 *count);
 u32 anim2d_key_array_grow(UnkKey ***keys, u32 *count, u32 newCount);
@@ -277,8 +183,8 @@ u8 *anim2d_key_read_format3(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo 
 u8 *anim2d_key_read_format7(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo *info);
 u8 *anim2d_key_read_format4(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
 u8 *anim2d_key_read_format6(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
-s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value);
-s32 anim2d_key_message(UnkKeyTarget *target, u32 type, s32 data, s8 state, f32 value);
+s32 key_store_slot(Anim2D *target, u8 type, UnkKeyArg *arg, s8 state, f32 value);
+s32 anim2d_key_message(Anim2D *target, u32 type, s32 data, s8 state, f32 value);
 
 }
 
@@ -303,50 +209,50 @@ static inline void UnkKey_Clear(UnkKey *key) {
 }
 
 static inline void UnkVoice_Clear(Anim2DInst *voice) {
-    if (!(voice->mode & 1)) {
-        voice->mode &= 0x80000000;
+    if (!(voice->flags & 1)) {
+        voice->flags &= 0x80000000;
         voice->kind = 0xFF;
-        voice->unk05 = 0;
-        voice->unk06 = 0;
-        voice->unk07 = 0;
-        voice->unk08 = 0;
+        voice->id = 0;
+        voice->order = 0;
+        voice->parentId = 0;
+        voice->group = 0;
         voice->unk09 = 0;
-        voice->handle = 0xFFFF;
-        voice->count = 0;
+        voice->index = 0xFFFF;
+        voice->time = 0.0f;
     }
 }
 
 /* The voice's destructor body: stops its sound (an unknown kind leaves it as it is), then
  * clears it. */
 static inline void UnkVoice_Destroy(Anim2DInst *voice) {
-    if (voice->mode & 1) {
-        if (voice->handle != 0xFFFF) {
+    if (voice->flags & 1) {
+        if (voice->index != 0xFFFF) {
             switch (voice->kind) {
             case 0:
-                layer2d_unit_free(g_layer2d, voice->handle);
+                layer2d_unit_free(g_layer2d, voice->index);
                 break;
             case 1:
-                func_00340150(g_image2d_bank, voice->handle);
+                func_00340150(g_image2d_bank, voice->index);
                 break;
             case 2:
-                anim2d_mgr_free(g_anim2d, voice->handle);
+                anim2d_mgr_free(g_anim2d, voice->index);
                 break;
             default:
                 return;
             }
         }
-        voice->mode &= ~1;
+        voice->flags &= ~1;
     }
-    if (!(voice->mode & 1)) {
-        voice->mode &= 0x80000000;
+    if (!(voice->flags & 1)) {
+        voice->flags &= 0x80000000;
         voice->kind = 0xFF;
-        voice->unk05 = 0;
-        voice->unk06 = 0;
-        voice->unk07 = 0;
-        voice->unk08 = 0;
+        voice->id = 0;
+        voice->order = 0;
+        voice->parentId = 0;
+        voice->group = 0;
         voice->unk09 = 0;
-        voice->handle = 0xFFFF;
-        voice->count = 0;
+        voice->index = 0xFFFF;
+        voice->time = 0.0f;
     }
 }
 
@@ -355,14 +261,14 @@ static inline void UnkVoice_Destroy(Anim2DInst *voice) {
 static inline void UnkVoice_SetUnkBE(Anim2DInst *voice, u16 value) {
     u32 handle;
 
-    if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
+    if ((voice->flags & 1) && (handle = voice->index) != 0xFFFF) {
         switch (voice->kind) {
         case 0: {
             Layer2DUnit *entry = g_layer2d->units[handle];
 
             entry->record = value;
             entry->dirty |= 3;
-            layer2d_unit_set_sprite_id(g_layer2d->units[voice->handle], -1);
+            layer2d_unit_set_sprite_id(g_layer2d->units[voice->index], -1);
             break;
         }
         case 1:
@@ -637,7 +543,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_key_read_format6);
 /* Stores a key's data in slot `index` (0-7): in the target's own table when flag 0x20000000
  * is set, else in g_anim2d with its value. Other slots, and negative values, go to
  * anim2d_key_message. */
-s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value) {
+s32 key_store_slot(Anim2D *target, u8 type, UnkKeyArg *arg, s8 state, f32 value) {
     u32 index;
     s32 data;
 
@@ -655,7 +561,7 @@ s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 
     }
     if (target->flags & 0x20000000) {
         if (index < 8 && !(value < 0.0f)) {
-            target->data[index] = data;
+            target->vars[index] = data;
             return 1;
         }
     } else if (index < 8 && !(value < 0.0f)) {
@@ -731,7 +637,7 @@ void anim2d_key_apply_unit(Anim2D *owner, Anim2DInst *voice, Layer2DUnit *entry,
         }
         break;
     case 10:
-        voice->unk06 = arg->b[0];
+        voice->order = arg->b[0];
         break;
     case 11:
         colour.r = arg->b[1] * 0xCD / 255;
@@ -751,13 +657,13 @@ void anim2d_key_apply_unit(Anim2D *owner, Anim2DInst *voice, Layer2DUnit *entry,
                       entry->scrollV + (f32)arg->w / g_layer2d->models[entry->model]->heights[0]);
         break;
     case 14:
-        voice->mode |= 2;
-        voice->unk07 = arg->b[0];
+        voice->flags |= 2;
+        voice->parentId = arg->b[0];
         anim2d_link_insts(owner);
         break;
     case 15:
         index = arg->b[0];
-        if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
+        if (index >= 0 && index < owner->camCount && owner->camUsed[index]) {
             store_s32(&entry->key, index);
         }
         break;
@@ -834,7 +740,7 @@ void anim2d_key_apply_image(Anim2D *owner, Anim2DInst *voice, Image2D *chan, u8 
         }
         break;
     case 10:
-        voice->unk06 = arg->b[0];
+        voice->order = arg->b[0];
         break;
     case 11:
         colour[0] = arg->b[1] * 0xCD / 255;
@@ -844,13 +750,13 @@ void anim2d_key_apply_image(Anim2D *owner, Anim2DInst *voice, Image2D *chan, u8 
         image2d_set_color(chan, arg->b[0], colour, (s32)time, 0x200400);
         break;
     case 14:
-        voice->mode |= 2;
-        voice->unk07 = arg->b[0];
+        voice->flags |= 2;
+        voice->parentId = arg->b[0];
         anim2d_link_insts(owner);
         break;
     case 15:
         index = arg->b[0];
-        if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
+        if (index >= 0 && index < owner->camCount && owner->camUsed[index]) {
             store_s32(&chan->key, index);
         }
         break;
@@ -906,24 +812,24 @@ void anim2d_key_apply_anim(Anim2D *owner, Anim2DInst *voice, Anim2D *item, u8 ty
     case 9:
         break;
     case 10:
-        voice->unk06 = arg->b[0];
+        voice->order = arg->b[0];
         break;
     case 14:
-        voice->mode |= 2;
-        voice->unk07 = arg->b[0];
+        voice->flags |= 2;
+        voice->parentId = arg->b[0];
         anim2d_link_insts(owner);
         break;
     case 15:
         index = arg->b[0];
-        if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
+        if (index >= 0 && index < owner->camCount && owner->camUsed[index]) {
             anim2d_set_sort_key(item, index);
         }
         break;
     case 30:
-        xform_move_x_to(item->anim60, 0, 0, -(f32)(s16)arg->h);
+        xform_move_x_to(&item->inner, 0, 0, -(f32)(s16)arg->h);
         break;
     case 31:
-        xform_move_y_to(item->anim60, 0, 0, -(f32)(s16)arg->h);
+        xform_move_y_to(&item->inner, 0, 0, -(f32)(s16)arg->h);
         break;
     }
 }
@@ -1221,7 +1127,7 @@ void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2) {
     f32 values[14];
     u32 handle;
 
-    if (!(voice->mode & 1) || (handle = voice->handle) == 0xFFFF) {
+    if (!(voice->flags & 1) || (handle = voice->index) == 0xFFFF) {
         return;
     }
     switch (voice->kind) {
@@ -1253,7 +1159,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_inst_get_corners);
 void func_00371100(Anim2DInst *voice, s32 arg1) {
     u32 handle;
 
-    if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
+    if ((voice->flags & 1) && (handle = voice->index) != 0xFFFF) {
         switch (voice->kind) {
         case 0:
             store_s32(&g_layer2d->units[handle]->key, arg1);
@@ -1275,22 +1181,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371100);
 void func_003711D0(Anim2DInst *voice, s32 value) {
     u32 handle;
 
-    if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
+    if ((voice->flags & 1) && (handle = voice->index) != 0xFFFF) {
         switch (voice->kind) {
         case 0:
             g_layer2d->units[handle]->channels[0].parent = (ColorChannel *)value;
-            g_layer2d->units[voice->handle]->channels[1].parent = (ColorChannel *)value;
-            g_layer2d->units[voice->handle]->channels[2].parent = (ColorChannel *)value;
-            g_layer2d->units[voice->handle]->channels[3].parent = (ColorChannel *)value;
+            g_layer2d->units[voice->index]->channels[1].parent = (ColorChannel *)value;
+            g_layer2d->units[voice->index]->channels[2].parent = (ColorChannel *)value;
+            g_layer2d->units[voice->index]->channels[3].parent = (ColorChannel *)value;
             break;
         case 1:
             g_image2d_bank->entries[handle].channels[0].parent = (ColorChannel *)value;
-            g_image2d_bank->entries[voice->handle].channels[1].parent = (ColorChannel *)value;
-            g_image2d_bank->entries[voice->handle].channels[2].parent = (ColorChannel *)value;
-            g_image2d_bank->entries[voice->handle].channels[3].parent = (ColorChannel *)value;
+            g_image2d_bank->entries[voice->index].channels[1].parent = (ColorChannel *)value;
+            g_image2d_bank->entries[voice->index].channels[2].parent = (ColorChannel *)value;
+            g_image2d_bank->entries[voice->index].channels[3].parent = (ColorChannel *)value;
             break;
         case 2:
-            g_anim2d->items[handle]->unkAC = value;
+            g_anim2d->items[handle]->channel.parent = (ColorChannel *)value;
             break;
         }
     }
@@ -1305,7 +1211,7 @@ s32 anim2d_inst_create_2d(Anim2DInst *voice, Anim2DRes *sound) {
     u32 data;
     s32 handle;
 
-    if (voice->mode & 1) {
+    if (voice->flags & 1) {
         return 1;
     }
     switch (sound->kind) {
@@ -1337,10 +1243,10 @@ s32 anim2d_inst_create_2d(Anim2DInst *voice, Anim2DRes *sound) {
     default:
         return 1;
     }
-    voice->mode |= 1;
+    voice->flags |= 1;
     voice->kind = sound->kind;
-    voice->handle = handle;
-    voice->count = 0;
+    voice->index = handle;
+    voice->time = 0.0f;
     return 1;
 }
 #else
@@ -1353,12 +1259,12 @@ s32 anim2d_inst_create_anim(Anim2DInst *voice, Anim2DRes *sound) {
     u32 data;
     s32 handle;
 
-    if (voice->mode & 1) {
+    if (voice->flags & 1) {
         return 1;
     }
     switch (sound->kind) {
     case 2:
-        data = g_anim2d->items[sound->handle.index]->unkDC;
+        data = g_anim2d->items[sound->handle.index]->dataId;
         handle = anim2d_mgr_find_free(g_anim2d);
         if (handle < 0) {
             return 0;
@@ -1371,10 +1277,10 @@ s32 anim2d_inst_create_anim(Anim2DInst *voice, Anim2DRes *sound) {
     default:
         return 1;
     }
-    voice->mode |= 1;
+    voice->flags |= 1;
     voice->kind = sound->kind;
-    voice->handle = handle;
-    voice->count = 0;
+    voice->index = handle;
+    voice->time = 0.0f;
     return 1;
 }
 #else
@@ -1384,7 +1290,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_inst_create_anim);
 /* Applies a key to the voice's sound; mode bits 0x4000 and 0x8000 lock some key types out. */
 #ifdef NON_MATCHING
 void anim2d_inst_apply_key(Anim2DInst *voice, Anim2D *obj, u8 type, UnkKeyArg *arg, f32 value) {
-    if (!(voice->mode & 1)) {
+    if (!(voice->flags & 1)) {
         return;
     }
     switch (voice->kind) {
@@ -1392,19 +1298,19 @@ void anim2d_inst_apply_key(Anim2DInst *voice, Anim2D *obj, u8 type, UnkKeyArg *a
     case 1:
         switch (type) {
         case 1:
-            if (voice->mode & 0xC000) {
+            if (voice->flags & 0xC000) {
                 return;
             }
             break;
         case 7:
         case 11:
-            if (voice->mode & 0x4000) {
+            if (voice->flags & 0x4000) {
                 return;
             }
             break;
         case 12:
         case 13:
-            if (voice->mode & 0x8000) {
+            if (voice->flags & 0x8000) {
                 return;
             }
             break;
@@ -1413,13 +1319,13 @@ void anim2d_inst_apply_key(Anim2DInst *voice, Anim2D *obj, u8 type, UnkKeyArg *a
     }
     switch (voice->kind) {
     case 0:
-        anim2d_key_apply_unit(obj, voice, g_layer2d->units[voice->handle], type, arg, value);
+        anim2d_key_apply_unit(obj, voice, g_layer2d->units[voice->index], type, arg, value);
         break;
     case 1:
-        anim2d_key_apply_image(obj, voice, &g_image2d_bank->entries[voice->handle], type, arg, value);
+        anim2d_key_apply_image(obj, voice, &g_image2d_bank->entries[voice->index], type, arg, value);
         break;
     case 2:
-        anim2d_key_apply_anim(obj, voice, g_anim2d->items[voice->handle], type, arg, value);
+        anim2d_key_apply_anim(obj, voice, g_anim2d->items[voice->index], type, arg, value);
         break;
     }
 }
@@ -1448,7 +1354,7 @@ u32 anim2d_inst_array_grow(Anim2DInst ***voices, u32 *count, u32 newCount) {
     for (i = 0; i < added; i++) {
         voice = (Anim2DInst *)operator_new(sizeof(Anim2DInst));
         if (voice != NULL) {
-            voice->mode = 0;
+            voice->flags = 0;
             UnkVoice_Clear(voice);
         }
         array[*count + i] = voice;
@@ -1498,10 +1404,10 @@ Anim2DInst *anim2d_inst_find_id(Anim2DInst **voices, u32 count, u8 priority) {
     Anim2DInst **found;
     Anim2DInst *result;
 
-    key.mode = 0;
+    key.flags = 0;
     UnkVoice_Clear(&key);
-    key.mode |= 1;
-    key.unk05 = priority;
+    key.flags |= 1;
+    key.id = priority;
     pkey = &key;
     found = (Anim2DInst **)bsearch(&pkey, voices, count, sizeof(Anim2DInst *), anim2d_inst_compare_id);
     result = NULL;
@@ -1523,10 +1429,10 @@ Anim2DInst *anim2d_inst_find_order(Anim2DInst **voices, u32 count, u8 order) {
     Anim2DInst **found;
     Anim2DInst *result;
 
-    key.mode = 0;
+    key.flags = 0;
     UnkVoice_Clear(&key);
-    key.mode |= 1;
-    key.unk06 = order;
+    key.flags |= 1;
+    key.order = order;
     pkey = &key;
     found = (Anim2DInst **)bsearch(&pkey, voices, count, sizeof(Anim2DInst *), anim2d_inst_compare_order);
     result = NULL;
@@ -1544,42 +1450,42 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_inst_find_order);
 s32 anim2d_inst_compare_id(const void *pa, const void *pb) {
     Anim2DInst *a = *(Anim2DInst **)pa;
     Anim2DInst *b = *(Anim2DInst **)pb;
-    u32 on = a->mode & 1;
+    u32 on = a->flags & 1;
 
-    if (on && !(b->mode & 1)) {
+    if (on && !(b->flags & 1)) {
         return -1;
     }
-    if (!on && !(b->mode & 1)) {
+    if (!on && !(b->flags & 1)) {
         return 0;
     }
-    if (!on && (b->mode & 1)) {
+    if (!on && (b->flags & 1)) {
         return 1;
     }
-    if (a->unk05 < b->unk05) {
+    if (a->id < b->id) {
         return -1;
     }
-    return b->unk05 < a->unk05;
+    return b->id < a->id;
 }
 
 /* Sort order: active voices (mode bit 0) first, then by the byte at 0x06, descending. */
 s32 anim2d_inst_compare_order(const void *pa, const void *pb) {
     Anim2DInst *a = *(Anim2DInst **)pa;
     Anim2DInst *b = *(Anim2DInst **)pb;
-    u32 on = a->mode & 1;
+    u32 on = a->flags & 1;
 
-    if (on && !(b->mode & 1)) {
+    if (on && !(b->flags & 1)) {
         return -1;
     }
-    if (!on && !(b->mode & 1)) {
+    if (!on && !(b->flags & 1)) {
         return 0;
     }
-    if (!on && (b->mode & 1)) {
+    if (!on && (b->flags & 1)) {
         return 1;
     }
-    if (a->unk06 > b->unk06) {
+    if (a->order > b->order) {
         return -1;
     }
-    return a->unk06 < b->unk06;
+    return a->order < b->order;
 }
 
 /* Reads a key from `src` (its format and the byte at 0x05 come from `def`) once; returns the
@@ -1622,7 +1528,7 @@ u8 *anim2d_key_read(UnkKey *key, u8 *src, u8 *def) {
 /* Applies a read key to `target` once (state 1 when applied, -1 when refused), then counts its
  * value down by the frame time; resets the key when it runs out. */
 #ifdef NON_MATCHING
-u8 anim2d_key_step(UnkKey *key, UnkKeyTarget *target) {
+u8 anim2d_key_step(UnkKey *key, Anim2D *target) {
     f32 value;
     Anim2D *item;
     u8 ok;
@@ -1680,7 +1586,7 @@ Anim2DInst *anim2d_key_run_res(UnkKey *key, void *target, Anim2DInst *voice) {
     if (!(key->mode & 1)) {
         return NULL;
     }
-    if (voice->mode & 4) {
+    if (voice->flags & 4) {
         return anim2d_key_run_group(key, target, voice);
     }
     result = NULL;
@@ -1690,7 +1596,7 @@ Anim2DInst *anim2d_key_run_res(UnkKey *key, void *target, Anim2DInst *voice) {
         if (item->flags & 0x20000000) {
             break;
         }
-        sound = &item->sounds[voice->unk08];
+        sound = &item->res[voice->group];
         if (sound->count != 0) {
             sound->count--;
         }
@@ -1705,7 +1611,7 @@ Anim2DInst *anim2d_key_run_res(UnkKey *key, void *target, Anim2DInst *voice) {
             return anim2d_key_run_group(key, item, voice);
         }
         if (!(item->flags & 0x20000000) || !anim2d_find_inst_id(item, key->unk05)) {
-            sound = &item->sounds[key->arg.b[0]];
+            sound = &item->res[key->arg.b[0]];
             if (!(item->flags & 0x8000)) {
                 if (!anim2d_res_acquire(sound, 0)) {
                     return (Anim2DInst *)-1;
@@ -1718,10 +1624,10 @@ Anim2DInst *anim2d_key_run_res(UnkKey *key, void *target, Anim2DInst *voice) {
                 }
             } else {
                 anim2d_res_request_load(sound, item->time);
-                voice->mode |= 1;
+                voice->flags |= 1;
             }
-            voice->unk05 = key->unk05;
-            voice->unk08 = key->arg.b[0];
+            voice->id = key->unk05;
+            voice->group = key->arg.b[0];
             voice->unk09 = key->arg.b[2];
             UnkVoice_SetUnkBE(voice, key->arg.info.value16);
             result = voice;
@@ -1752,7 +1658,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_key_run_res);
 Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice) {
     Anim2DInst *result;
     Anim2D *item;
-    Anim2DResGroup *group;
+    Anim2DGroup *group;
     Anim2DRes *sound;
     s32 i;
     u8 ok;
@@ -1767,9 +1673,9 @@ Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice) {
         if (item->flags & 0x20000000) {
             break;
         }
-        group = &item->groups[voice->unk08];
+        group = &item->groups[voice->group];
         for (i = 0; i < group->count; i++) {
-            sound = &item->sounds[group->members[i].index];
+            sound = &item->res[group->frames[i].res];
             if (sound->count != 0) {
                 sound->count--;
             }
@@ -1785,26 +1691,26 @@ Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice) {
             group = &item->groups[key->arg.b[1]];
             if (!(item->flags & 0x8000)) {
                 for (i = 0; i < group->count; i++) {
-                    sound = &item->sounds[group->members[i].index];
+                    sound = &item->res[group->frames[i].res];
                     if (!anim2d_res_acquire(sound, 1)) {
                         return (Anim2DInst *)-1;
                     }
                 }
                 for (i = group->count - 1; i >= 0; i--) {
-                    sound = &item->sounds[group->members[i].index];
+                    sound = &item->res[group->frames[i].res];
                     anim2d_res_acquire(sound, 0);
                     if (item->flags & 0x10000) {
                         sound->flags |= 1;
                     }
                 }
                 ok = 1;
-                if (!(voice->mode & 1)) {
+                if (!(voice->flags & 1)) {
                     if (sound->kind != 0) {
                         ok = 1;
                     } else if (!anim2d_inst_create_2d(voice, sound)) {
                         ok = 0;
                     } else {
-                        voice->mode |= 4;
+                        voice->flags |= 4;
                         ok = 1;
                     }
                 }
@@ -1813,13 +1719,13 @@ Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice) {
                 }
             } else {
                 for (i = 0; i < group->count; i++) {
-                    anim2d_res_request_load(&item->sounds[group->members[i].index], item->time);
+                    anim2d_res_request_load(&item->res[group->frames[i].res], item->time);
                 }
-                voice->mode |= 1;
+                voice->flags |= 1;
             }
-            voice->unk05 = key->unk05;
-            voice->unk08 = key->arg.b[1];
-            UnkVoice_SetUnkBE(voice, group->members[0].unk01);
+            voice->id = key->unk05;
+            voice->group = key->arg.b[1];
+            UnkVoice_SetUnkBE(voice, group->frames[0].record);
             result = voice;
         }
         /* fall through */
@@ -1859,7 +1765,7 @@ Anim2DInst *anim2d_key_run_sub(UnkKey *key, void *target, Anim2DInst *voice) {
         if (item->flags & 0x20000000) {
             break;
         }
-        sound = &item->subs[voice->unk08];
+        sound = &item->subs[voice->group];
         if (sound->count != 0) {
             sound->count--;
         }
@@ -1889,11 +1795,11 @@ Anim2DInst *anim2d_key_run_sub(UnkKey *key, void *target, Anim2DInst *voice) {
             }
         } else {
             anim2d_res_request_load(sound, item->time);
-            voice->mode |= 1;
+            voice->flags |= 1;
         }
-        voice->unk05 = key->unk05;
+        voice->id = key->unk05;
         result = voice;
-        voice->unk08 = key->arg.b[0];
+        voice->group = key->arg.b[0];
         break;
     default:
         if (item->flags & 0x8000) {
@@ -1975,17 +1881,17 @@ s32 anim2d_res_on_loaded_anim(UnkSoundReq *req) {
 
     started = anim2d_res_create_anim(sound, &id, req->unk0C);
     item = g_anim2d->items[sound->handle.index];
-    for (i = 0; i < item->soundCount; i++) {
-        if (item->sounds[i].id == 0xFFFF) {
+    for (i = 0; i < item->resCount; i++) {
+        if (item->res[i].id == 0xFFFF) {
             continue;
         }
         memset(&sub, 0, sizeof(sub));
         sub.priority = req->priority;
-        sid = item->sounds[i].id;
+        sid = item->res[i].id;
         sub.table = g_anim2d_res_tables[(sid >> 8) & 0xFF];
         sub.index = (sid & 0xFF) + g_anim2d_res_bases[(sid >> 8) & 0xFF];
         if (started) {
-            sub.owner = &item->sounds[i];
+            sub.owner = &item->res[i];
             sub.callback = anim2d_res_on_loaded_mark;
         }
         file_queue_add(g_file_queue, &sub);
@@ -2074,11 +1980,11 @@ s32 anim2d_can_acquire_all(Anim2D *item) {
     s32 i;
     s32 j;
 
-    for (i = 0; i < item->soundCount; i++) {
-        if (item->sounds[i].id == 0xFFFF) {
+    for (i = 0; i < item->resCount; i++) {
+        if (item->res[i].id == 0xFFFF) {
             continue;
         }
-        if (!anim2d_res_acquire(&item->sounds[i], 1)) {
+        if (!anim2d_res_acquire(&item->res[i], 1)) {
             return 0;
         }
     }

@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/layer2d.h"
 #include "game/image2d.h"
+#include "game/keymgr.h"
 
 /* A 2D line intersection, a packed colour blend, a block heap (heap_init-heap_get_stats),
  * and four groups of event-script opcodes: script_op_layer2d on the units of the 2D layer
@@ -80,20 +81,9 @@ extern void *g_stage;
 
 }
 
-/* A 2D animation, an item of g_anim2d (view; game_373860's Anim2D). */
-typedef struct Anim2D {
-    /* 0x00 */ char pad00[0xE0];
-    /* 0xE0 */ s32 handle; /* a load handle (script_op_anim2d_load) */
-} Anim2D;
-
-/* The 0xC4-byte 2D animation manager at g_anim2d (view, as game_36EB00's Anim2DMgr). */
-typedef struct Anim2DMgr {
-    /* 0x00 */ Anim2D *items[32];
-} Anim2DMgr;
 
 extern "C" {
 
-extern Anim2DMgr *g_anim2d;
 void anim2d_mgr_free(Anim2DMgr *mgr, s32 index);
 
 void image2d_set_visible(Image2D *entry, s32 value);

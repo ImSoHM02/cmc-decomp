@@ -114,7 +114,7 @@ s32 script_op_anim2d_wait_end(void) {
     u8 index = g_script_data.code[g_script_data.pos];
     Anim2D *item = g_anim2d->items[index];
     if (g_anim2d->items[index] != NULL ? true : false) {
-        if ((item->flags & 1) && item->unkF4) {
+        if ((item->flags & 1) && item->dataPos) {
             return 0x80;
         }
     }
@@ -224,8 +224,8 @@ s32 script_op_anim2d_set_origin(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 b = (s16)(u16)(op[3] | (op[4] << 8));
     Anim2D *item = g_anim2d->items[op[0]];
-    xform_move_x_to(item->anim60, 0, 0, -(f32)(s16)(u16)(op[1] | (op[2] << 8)));
-    xform_move_y_to(item->anim60, 0, 0, -b);
+    xform_move_x_to(&item->inner, 0, 0, -(f32)(s16)(u16)(op[1] | (op[2] << 8)));
+    xform_move_y_to(&item->inner, 0, 0, -b);
     g_script_data.pos += 5;
     return 1;
 }
@@ -286,13 +286,13 @@ s32 script_op_anim2d_set_parent(void) {
     s32 value = (u16)(op[2] | (op[3] << 8));
     switch (op[1]) {
     case 0:
-        g_anim2d->items[index]->link = g_layer2d->units[value];
+        g_anim2d->items[index]->xform.link = g_layer2d->units[value];
         break;
     case 1:
-        g_anim2d->items[index]->link = g_image2d_bank->items[value];
+        g_anim2d->items[index]->xform.link = g_image2d_bank->items[value];
         break;
     case 2:
-        g_anim2d->items[index]->link = g_anim2d->items[value];
+        g_anim2d->items[index]->xform.link = g_anim2d->items[value];
         break;
     }
     g_script_data.pos += 4;
@@ -302,7 +302,7 @@ s32 script_op_anim2d_set_parent(void) {
 /* Detaches 2D animation item op[0] from its parent: clears the link that
  * script_op_anim2d_set_parent sets. */
 s32 script_op_anim2d_clear_parent(void) {
-    g_anim2d->items[g_script_data.code[g_script_data.pos]]->link = NULL;
+    g_anim2d->items[g_script_data.code[g_script_data.pos]]->xform.link = NULL;
     g_script_data.pos += 1;
     return 1;
 }
@@ -322,7 +322,7 @@ s32 script_op_anim2d_set_speed(void) {
     f32 value = 100.0f / rate;
     Anim2D *item = g_anim2d->items[op[0]];
     if (item != NULL ? true : false) {
-        item->unkA0 = value;
+        item->speed = value;
     }
     g_script_data.pos += 3;
     return 1;
@@ -341,7 +341,7 @@ s32 script_op_anim2d_fade_color(void) {
     color.g = (u32)(op[2] * 0xCD) / 255;
     color.b = (u32)(op[3] * 0xCD) / 255;
     color.a = op[4];
-    colornode_set_color((ColorChannel *)item->channelA4, &color, (u16)(op[5] | (op[6] << 8)), (u16)(op[7] | (op[8] << 8)));
+    colornode_set_color(&item->channel, &color, (u16)(op[5] | (op[6] << 8)), (u16)(op[7] | (op[8] << 8)));
     g_script_data.pos += 9;
     return 1;
 }
@@ -506,7 +506,7 @@ s32 script_op_anim2d_borrow_object(void) {
     s32 group = op[2];
     s32 id = (u16)(op[3] | (op[4] << 8));
     s32 kind = op[5];
-    Anim2DRes *sound = &item->sounds[op[1]];
+    Anim2DRes *sound = &item->res[op[1]];
     if (sound->handle.index == 0xFFFF) {
         switch (sound->kind) {
         case 0: {
@@ -558,7 +558,7 @@ s32 script_op_anim2d_test_time_jump(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 value = (u32)(u16)(op[2] | (op[3] << 8));
-    f32 cur = g_anim2d->items[op[0]]->volume;
+    f32 cur = g_anim2d->items[op[0]]->time;
     switch (op[1]) {
     case 0x00:
         if (cur == value) {
@@ -603,7 +603,7 @@ s32 script_op_anim2d_wait_time(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 value = (u32)(u16)(op[2] | (op[3] << 8));
-    f32 cur = g_anim2d->items[op[0]]->volume;
+    f32 cur = g_anim2d->items[op[0]]->time;
     switch (op[1]) {
     case 0x00:
         if (cur == value) {
