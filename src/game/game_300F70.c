@@ -6,6 +6,7 @@
 #include <string.h>
 #include "game/layer2d.h"
 #include "game/message.h"
+#include "game/stage.h"
 extern "C" void anim_stop_in_range(void *value, void *anim);
 extern "C" void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 typedef struct UnkVec3f300 {
@@ -928,25 +929,9 @@ typedef struct UnkObj306490 {
     /* 0x13B8 */ f32 dy;
 } UnkObj306490;
 
-/* An actor record of g_board_actors (0x240 bytes): its position first. */
-typedef struct UnkActor300 {
-    /* 0x000 */ UnkVec4f300 pos;
-    /* 0x010 */ char pad010[0x230];
-} UnkActor300;
-
-/* The camera at g_camera: its view matrix at 0x108 (a view of stage.h's CamNode; stage.h is not
- * included because its actor.h declares g_board_actors as UnkActor[32], which this unit's guarded
- * code reads as UnkActor300: fold the two together). */
-typedef struct UnkCam300 {
-    /* 0x000 */ char pad000[0x108];
-    /* 0x108 */ char view[0x40];
-} UnkCam300;
-
 extern "C" {
-extern UnkActor300 g_board_actors[];
-extern UnkCam300 *g_camera;
-void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, void *matrix);
-void *camera_node_get_projection(UnkCam300 *cam);
+void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, igMatrix44f *m);
+igMatrix44f *camera_node_get_projection(CamNode *cam);
 void func_003066B0(BattleObj *obj);
 void func_00306850(BattleObj *obj);
 }
@@ -966,7 +951,7 @@ extern "C" void battle_obj_update(BattleObj *obj) {
         o->flags |= 2;
     }
     if (o->flags & 0x10) {
-        UnkVec4f300 *src = &g_board_actors[o->actor].pos;
+        UnkActorVec4 *src = &g_board_actors[o->actor].cur.pos;
         UnkVec4f300 pos;
         UnkVec4f300 target;
 
@@ -975,7 +960,7 @@ extern "C" void battle_obj_update(BattleObj *obj) {
         pos.z = src->z;
         pos.w = src->w;
         pos.w = 1.0f;
-        func_001DD3F0(&pos, &pos, g_camera->view);
+        func_001DD3F0(&pos, &pos, &g_camera->view);
         func_001DD3F0(&pos, &pos, camera_node_get_projection(g_camera));
         pos.x = 640.0f * (1.0f + 1.2f * pos.x / pos.z) / 2.0f + o->dx;
         pos.y = 448.0f * (1.0f + 1.1f * pos.y / pos.z) / 2.0f + o->dy;
