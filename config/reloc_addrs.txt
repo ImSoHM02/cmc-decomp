@@ -1220,3 +1220,33 @@ rom:0x2B4844 reloc:MIPS_HI16 symbol:g_board_marker addend:0x56
 rom:0x2B484C reloc:MIPS_LO16 symbol:g_board_marker addend:0x56
 rom:0x2C7A04 reloc:MIPS_HI16 symbol:g_board_marker addend:0x56
 rom:0x2C7A08 reloc:MIPS_LO16 symbol:g_board_marker addend:0x56
+// g_side_bonus (s8[8], one bonus per board side): the split labelled its bytes D_00492459-D_0049245F;
+// every reference to them is written against the array (fold16; build/fold16/relocgen.py in the lane).
+rom:0x1E0258 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x1
+rom:0x1E025C reloc:MIPS_LO16 symbol:g_side_bonus addend:0x1
+rom:0x1E0260 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x2
+rom:0x1E0264 reloc:MIPS_LO16 symbol:g_side_bonus addend:0x2
+rom:0x1E0268 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x3
+rom:0x1E026C reloc:MIPS_LO16 symbol:g_side_bonus addend:0x3
+rom:0x1E0270 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x4
+rom:0x1E0274 reloc:MIPS_LO16 symbol:g_side_bonus addend:0x4
+rom:0x1E0278 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x5
+rom:0x1E027C reloc:MIPS_LO16 symbol:g_side_bonus addend:0x5
+rom:0x1E0280 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x6
+rom:0x1E0284 reloc:MIPS_LO16 symbol:g_side_bonus addend:0x6
+rom:0x1E0288 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x7
+rom:0x1E028C reloc:MIPS_LO16 symbol:g_side_bonus addend:0x7
+rom:0x281AE4 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x1
+rom:0x281AE8 reloc:MIPS_LO16 symbol:g_side_bonus addend:0x1
+rom:0x281AEC reloc:MIPS_HI16 symbol:g_side_bonus addend:0x2
+rom:0x281AF0 reloc:MIPS_LO16 symbol:g_side_bonus addend:0x2
+rom:0x281AF4 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x3
+rom:0x281AF8 reloc:MIPS_LO16 symbol:g_side_bonus addend:0x3
+rom:0x281AFC reloc:MIPS_HI16 symbol:g_side_bonus addend:0x4
+rom:0x281B00 reloc:MIPS_LO16 symbol:g_side_bonus addend:0x4
+rom:0x281B04 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x5
+rom:0x281B08 reloc:MIPS_LO16 symbol:g_side_bonus addend:0x5
+rom:0x281B0C reloc:MIPS_HI16 symbol:g_side_bonus addend:0x6
+rom:0x281B10 reloc:MIPS_LO16 symbol:g_side_bonus addend:0x6
+rom:0x281B14 reloc:MIPS_HI16 symbol:g_side_bonus addend:0x7
+rom:0x281B18 reloc:MIPS_LO16 symbol:g_side_bonus addend:0x7

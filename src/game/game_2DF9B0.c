@@ -31,13 +31,6 @@ extern s32 (*jtbl_004410D0[])(void);
 extern UnkFlagsObj g_pads;
 extern UnkPadState *g_pad;
 extern f32 g_frame_time;
-extern u8 D_00492459;
-extern u8 D_0049245A;
-extern u8 D_0049245B;
-extern u8 D_0049245C;
-extern u8 D_0049245D;
-extern u8 D_0049245E;
-extern u8 D_0049245F;
 extern s32 g_script_file_copy;
 extern u32 D_004FEAA8[][0x90];
 
@@ -248,7 +241,7 @@ s32 script_op_battle(void) {
 }
 
 /* Starts a battle: clears the turn, the current player, game flags 0x452, 0x180-0x1FF and 0x43E,
- * the 400 records at the end of g_battle_state and the bytes g_side_bonus-D_0049245F; returns 1. */
+ * the 400 records at the end of g_battle_state and the eight bytes of g_side_bonus; returns 1. */
 s32 battle_script_begin(void) {
     u16 i;
 
@@ -273,13 +266,13 @@ s32 battle_script_begin(void) {
         g_battle_state.records[i][7] = 0;
     }
     g_side_bonus[0] = 0;
-    D_00492459 = 0;
-    D_0049245A = 0;
-    D_0049245B = 0;
-    D_0049245C = 0;
-    D_0049245D = 0;
-    D_0049245E = 0;
-    D_0049245F = 0;
+    g_side_bonus[1] = 0;
+    g_side_bonus[2] = 0;
+    g_side_bonus[3] = 0;
+    g_side_bonus[4] = 0;
+    g_side_bonus[5] = 0;
+    g_side_bonus[6] = 0;
+    g_side_bonus[7] = 0;
     return 1;
 }
 
