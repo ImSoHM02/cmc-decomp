@@ -3669,3 +3669,15 @@ D_004934B8	g_part_list	data	read35	u16 list of part numbers (script_op_4594B0_42
 D_004934BC	g_part_marks	data	read35	one 6-byte entry per part (0x578); bit 1 marks the part for sale (script_op_4594B0_43, _44)
 UnkShopStats	PartCounts	type	read35	D_004934B4: part counts per element, slotted and free totals, marked count
 UnkShopEntry	PartMark	type	read35	entry of D_004934BC, one per part; flag bit 1 marks it for sale
+# read37, 2026-11-20
+func_003A4640	hit_area_build	function	read37	clears a 0x18-byte area, stores id, hp = maxHp = arg3 and its cell rectangle, sets flag 0x100 on those board cells; returns it
+func_003A4780	hit_area_delete	function	read37	deleting destructor of a g_hit_areas item: restores its cells (flags 0x120 cleared, id and height from 0x14/0x16), rebuilds the highlight, frees with flags > 0 (read34: script_op_hit_area_delete)
+func_003A4BC0	hit_area_list_add	function	read37	new 0x18 bytes, hit_area_build, stored in the first empty of the 64 slots, count + 1
+func_003A4B30	hit_area_list_delete	function	read37	deletes the 64 areas with hit_area_delete, then the list when flags > 0 (script_op_hit_areas_init, op[0] clear)
+hit_area_clear	hit_area_list_clear	function	read37	memset of 0x108 bytes, the size of g_hit_areas (64 pointers, count, current); script_op_hit_areas_init calls it on the new list; replaces read16's name
+func_003A4E30	hit_area_list_find_next	function	read37	next slot after *out whose area has this id: index to *out, returns 1, else 0
+func_003A4CC0	hit_area_list_assign	function	read37	gives the only free area with this id (unk0C 0), or a random one (rand_n) of several, the values arg2 (0x02) and arg3 (0x0C)
+func_003A4A80	hit_area_load_actor	function	read37	actor_reset on g_board_actors[30] (D_00502DB0), then its hp from the area's 0x04 and its 0x13E from 0x06 (script_op_424610_2, op[0] set)
+func_003A4AE0	hit_area_store_actor	function	read37	area's 0x04 = hp of g_board_actors[30]'s info (D_00502EE0) (script_op_424610_2, op[0] clear)
+UnkPanelItem39	HitArea	type	read37	items of g_hit_areas (0x18 bytes): id, hp/maxHp, cell rectangle at 0x10
+UnkPanelList39	HitAreaList	type	read37	g_hit_areas: 64 HitArea pointers, count at 0x100, current at 0x104

@@ -1,3 +1,10 @@
+/* Script opcodes on the battle's cards and actors (docs/game-engine.md, "Event scripts"): the
+ * step tables jtbl_00424320 and jtbl_004243C0 and their steps, with the pad-driven editors of
+ * points, items and player values. The unit also holds the battle manager's per-frame step
+ * (func_0039FAE0, the turn timer battle_player_timer_update) and the sub-script starter
+ * func_0039FE10, and ends with the hit areas: the list g_hit_areas of board rectangles with
+ * hit points (func_003A4BC0 adds one), and the six-by-six cell grid hit_area_init sets up.
+ * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 #include "common.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -7,10 +14,6 @@
 extern "C" {
 s32 board_tile_solid(void *self, s32 id);
 }
-
-/* Script opcodes on the battle's cards and actors (docs/game-engine.md, "Event scripts"): the
- * step tables jtbl_00424320 and jtbl_004243C0 and their steps. Compiled as C++, so the
- * func_XXXXXXXX names are declared extern "C" below. */
 
 /* The word at 0x6 of a card record of the battle state (UnkBattleCard), with its low bits split. */
 typedef struct UnkCardWord {
@@ -29,8 +32,9 @@ typedef struct UnkBattleCardBits {
     /* 0x8 */ u16 unk8;
 } UnkBattleCardBits;
 
-/* The object hit_area_init builds: a rectangle, two more halfwords and a list (func_003A5060 tests
- * a point against it). */
+/* The object hit_area_init builds: a rectangle, two more halfwords and a six-by-six grid of cell
+ * ids (func_003A5060 tests a point against it). Despite the name it is not an item of g_hit_areas;
+ * hit_area_clear takes this type but clears 0x108 bytes, the size of the list g_hit_areas. */
 typedef struct UnkHitArea {
     /* 0x00 */ s16 left;
     /* 0x02 */ s16 right;
@@ -51,11 +55,11 @@ typedef struct UnkByteRect {
     /* 0x13 */ u8 bottom;
 } UnkByteRect;
 
-/* Halfwords a saved actor keeps (func_003A4A80, func_003A4AE0). */
+/* A hit area of g_hit_areas as func_003A4A80 and func_003A4AE0 see it: its hit points. */
 typedef struct UnkActorSave {
     /* 0x0 */ char pad0[4];
     /* 0x4 */ u16 hp;
-    /* 0x6 */ u16 unk6;
+    /* 0x6 */ u16 maxHp;
 } UnkActorSave;
 
 typedef struct UnkBits05221 {
@@ -88,26 +92,27 @@ void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 w, s32 h);
 }
 
-/* An item of the panel list g_hit_areas (view; game_3AC190 has more). */
+/* A hit area, an item of the list g_hit_areas (view; game_3AC190 has more): a board rectangle
+ * with hit points (hp of maxHp; script_op_hit_area_jump_value compares hp * 100 / maxHp). */
 typedef struct UnkPanelItem39 {
-    /* 0x00 */ u8 unk00;
+    /* 0x00 */ u8 id;
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u8 unk02;
     /* 0x03 */ char pad03;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 unk06;
+    /* 0x04 */ s16 hp;
+    /* 0x06 */ s16 maxHp;
     /* 0x08 */ char pad08[4];
     /* 0x0C */ s32 unk0C;
     /* 0x10 */ u8 left; /* the cell rectangle, inclusive */
     /* 0x11 */ u8 top;
     /* 0x12 */ u8 right;
     /* 0x13 */ u8 bottom;
-    /* 0x14 */ u16 unk14;
-    /* 0x16 */ u8 unk16;
+    /* 0x14 */ u16 cellId; /* given to the rectangle's cells when the area is deleted */
+    /* 0x16 */ u8 cellHeight; /* their height then, unless negative */
     /* 0x17 */ char pad17;
 } UnkPanelItem39;
 
-/* The panel list g_hit_areas (view). */
+/* The hit area list g_hit_areas (view): 64 slots, the count and the current area. */
 typedef struct UnkPanelList39 {
     /* 0x000 */ UnkPanelItem39 *items[64];
     /* 0x100 */ s32 count;
@@ -234,6 +239,8 @@ s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3) {
     return index;
 }
 
+/* Sets flag 0x478 and returns 1 when entry `index` of file table 0x16 is at most 0x2800 bytes
+ * (func_002B16C0 rounds to 2 KB); returns `index` otherwise. */
 s32 func_0039BA60(s32 index) {
     s32 result;
     if (func_002B16C0(0x16, index) < 0x2801) {
@@ -245,6 +252,7 @@ s32 func_0039BA60(s32 index) {
     return result;
 }
 
+/* Calls the step of jtbl_00424320 picked by g_script_subop and returns its result. */
 s32 func_0039BAB0(void) {
     return jtbl_00424320[g_script_data.args[0]]();
 }
@@ -783,6 +791,9 @@ void battle_player_timer_update(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", battle_player_timer_update);
 #endif
 
+/* A per-frame step of the battle manager: with flag 0x4B4 it toggles flag 0x4B6 and plays one of
+ * sounds 0x26-0x29 (by the top bits of D_00493372) every other frame, slides battle object 1 in
+ * or out by bit 4 of D_00505222, then runs func_0039FDD0 and the turn timer. */
 void func_0039FAE0(void) {
     BattleObj *obj = g_battle_mgr->objs[1];
 
@@ -846,11 +857,14 @@ void func_0039FAE0(void) {
     battle_player_timer_update();
 }
 
+/* Clears the low three bits of D_00505221 (the flag 0x457 test is unused). */
 void func_0039FDD0(void) {
     flag_test(0x457);
     D_00505221.b21.low = 0;
 }
 
+/* Starts sub-script slot `sub` for `side` when it is idle: func_0039DE40 picks the script; when it
+ * finds none, or flag 0x474 is set, the side's battle object is removed instead. Returns 0. */
 s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2) {
     if (sub->active != 0) {
         return 0;
@@ -900,25 +914,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3C30);
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4260);
 
 #ifdef NON_MATCHING
-/* Builds a panel item: clears it, stores the arguments and sets flag 0x100 on every board cell
- * of its rectangle. */
+/* Builds a hit area: clears it, stores the arguments (hp and maxHp both arg3) and sets flag 0x100
+ * on every board cell of its rectangle. Returns the area. */
 UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9) {
     s32 x;
     s32 y;
 
     memset(item, 0, 0x18);
-    item->unk00 = arg1;
+    item->id = arg1;
     item->unk01 = arg2;
-    item->unk04 = arg3;
-    item->unk06 = arg3;
+    item->hp = arg3;
+    item->maxHp = arg3;
     item->left = arg4;
     item->top = arg5;
     item->right = arg6;
     item->bottom = arg7;
     item->unk02 = 0xFF;
-    item->unk14 = arg8;
-    item->unk16 = arg9;
+    item->cellId = arg8;
+    item->cellHeight = arg9;
     for (y = item->top; y <= item->bottom; y++) {
         for (x = item->left; x <= item->right; x++) {
             g_board->cells[x + y * g_board->grids[g_board->gridIndex]->w].flags |= 0x100;
@@ -930,6 +944,9 @@ UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4640);
 #endif
 
+/* The hit area's deleting destructor: clears flags 0x120 of the board cells of its rectangle and
+ * gives them cellId (and cellHeight when not negative), rebuilds the board highlight when bit 4
+ * of g_settings is set, then frees the area when flags > 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4780);
 
 /* True when (x, y) lies inside the rectangle, edges included. */
@@ -947,6 +964,8 @@ s32 byte_rect_contains(UnkByteRect *rect, s32 x, s32 y) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", byte_rect_contains);
 #endif
 
+/* Loads hit area `save` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives
+ * it the area's hit points and keeps maxHp (at least 0) in its 0x13E. */
 #ifdef NON_MATCHING
 void func_003A4A80(UnkActorSave *save) {
     UnkActor *actor = &D_00502DB0;
@@ -954,7 +973,7 @@ void func_003A4A80(UnkActorSave *save) {
 
     actor_reset(actor);
     actor->info->hp = save->hp;
-    value = save->unk6;
+    value = save->maxHp;
     if (value > 0) {
         actor->unk13E = value;
     } else {
@@ -965,18 +984,20 @@ void func_003A4A80(UnkActorSave *save) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4A80);
 #endif
 
+/* Stores the stand-in actor's hit points (D_00502EE0, the info of g_board_actors[30]) back in the
+ * hit area. */
 void func_003A4AE0(UnkActorSave *save) {
     save->hp = D_00502EE0->hp;
 }
 
-/* Clears the whole 0x108-byte hit area and returns it. */
+/* Clears a new 0x108-byte hit area list (script_op_hit_areas_init) and returns it. */
 UnkHitArea *hit_area_clear(UnkHitArea *area) {
     memset(area, 0, 0x108);
     return area;
 }
 
-/* The panel list's deleting destructor written out: deletes the 64 items (func_003A4780), then
- * the list when flags > 0. */
+/* The hit area list's deleting destructor written out: deletes the 64 areas (func_003A4780), then
+ * the list when flags > 0. Returns the list. */
 UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags) {
     s32 i;
 
@@ -993,6 +1014,8 @@ UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags) {
     return list;
 }
 
+/* Adds a new hit area to the list: allocates it, builds it with func_003A4640 and puts it in the
+ * first empty slot. */
 extern "C" void func_003A4BC0(UnkPanelList39 *list, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9) {
     UnkPanelItem39 *item;
@@ -1011,7 +1034,7 @@ extern "C" void func_003A4BC0(UnkPanelList39 *list, u8 arg1, u8 arg2, s16 arg3, 
     }
 }
 
-/* Gives a free panel item with byte 0 == id (unk0C 0) the values arg2 and arg3: the only one,
+/* Gives a free hit area with this id (unk0C 0) the values arg2 and arg3: the only one,
  * or a random one when there are several (the generator first stepped D_00493378 times). */
 void func_003A4CC0(UnkPanelList39 *list, s32 id, u8 arg2, s32 arg3) {
     UnkPanelItem39 *item;
@@ -1025,7 +1048,7 @@ void func_003A4CC0(UnkPanelList39 *list, s32 id, u8 arg2, s32 arg3) {
     count = 0;
     for (i = 0; i < 64; i++) {
         p = list->items[i];
-        if (p != NULL && (u8)id == p->unk00 && p->unk0C == 0) {
+        if (p != NULL && (u8)id == p->id && p->unk0C == 0) {
             item = p;
             count++;
         }
@@ -1052,13 +1075,13 @@ void func_003A4CC0(UnkPanelList39 *list, s32 id, u8 arg2, s32 arg3) {
 }
 
 #ifdef NON_MATCHING
-/* Finds the next panel item after *out whose byte 0 is id: stores its index in *out and
+/* Finds the next hit area after *out with this id: stores its index in *out and
  * returns 1, else 0. */
 s32 func_003A4E30(UnkPanelList39 *list, s32 id, s32 *out) {
     s32 i;
 
     for (i = *out + 1; i < 64; i++) {
-        if (list->items[i] != NULL && list->items[i]->unk00 == (u8)id) {
+        if (list->items[i] != NULL && list->items[i]->id == (u8)id) {
             *out = i;
             return 1;
         }
@@ -1087,6 +1110,7 @@ UnkHitArea *hit_area_init(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bo
     return area;
 }
 
+/* A deleting destructor with nothing to tear down: frees obj when flags > 0 and returns it. */
 extern "C" void *func_003A5010(void *obj, s32 flags) {
     if (obj) {
         if ((s16)flags > 0) {
@@ -1096,6 +1120,8 @@ extern "C" void *func_003A5010(void *obj, s32 flags) {
     return obj;
 }
 
+/* Clears the grid's unk30 and, when (x, y) lies strictly inside its rectangle, passes the point on
+ * to func_003A50D0 with the board's cells. */
 void func_003A5060(UnkHitArea *area, s32 x, s32 y) {
     area->unk30 = 0;
     if (area->left < x && x < area->right && area->top < y && y < area->bottom) {
@@ -1152,6 +1178,7 @@ extern "C" void func_003A5350(UnkHitArea *area, s32 x, s32 y) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A5350);
 #endif
 
+/* Calls the step of jtbl_004243C0 picked by g_script_subop and returns its result. */
 s32 func_003A55B0(void) {
     return jtbl_004243C0[g_script_data.args[0]]();
 }
