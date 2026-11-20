@@ -11725,12 +11725,14 @@ int igBoolMetaField::vfuncD8(void* value, const char* string, int arg) {
     return 0;
 }
 
+/* Returns the bool value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igBoolMetaFieldFPvi);
 
 igBoolMetaField::igBoolMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
     _size = 1;
 }
 
+/* A bool value takes 1 bytes. */
 unsigned short igBoolMetaField::vfunc5C() {
     return 1;
 }
@@ -11739,6 +11741,7 @@ extern "C" void func_001375E0(igMetaField* field, bool value) {
     field->vfunc84(&value);
 }
 
+/* Bool values are 1-byte aligned. */
 int igBoolMetaField::vfunc64() {
     return 1;
 }
@@ -12216,12 +12219,14 @@ int igCharMetaField::vfuncD8(void* value, const char* string, int arg) {
     return count;
 }
 
+/* Returns the char value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igCharMetaFieldFPvi);
 
 igCharMetaField::igCharMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
     _size = 1;
 }
 
+/* A char value takes 1 bytes. */
 unsigned short igCharMetaField::vfunc5C() {
     return 1;
 }
@@ -12230,6 +12235,7 @@ extern "C" void func_00138B10(igMetaField* field, char value) {
     field->vfunc84(&value);
 }
 
+/* Char values are 1-byte aligned. */
 int igCharMetaField::vfunc64() {
     return 1;
 }
@@ -13292,14 +13298,18 @@ unsigned short igDoubleArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
+/* Parses one double value from a string (sscanf with D_00429A50 and a %n count); returns the
+   characters read, 0 when nothing matched. */
 int igDoubleMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429A50, value, &count);
     return count;
 }
 
+/* Returns the double value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__17igDoubleMetaFieldFPvi);
 
+/* A double value takes 8 bytes. */
 unsigned short igDoubleMetaField::vfunc5C() {
     return 8;
 }
@@ -13308,6 +13318,7 @@ extern "C" void func_0013C700(igMetaField* field, double value) {
     field->vfunc84(&value);
 }
 
+/* Double values are 8-byte aligned. */
 int igDoubleMetaField::vfunc64() {
     return 8;
 }
@@ -15500,14 +15511,18 @@ void igFloatArrayMetaField::vfuncC8(void* data, int count) {
     D_0046FF28->vfuncC8(data, count * num);
 }
 
+/* Parses one float value from a string (sscanf with D_00429EA8 and a %n count); returns the
+   characters read, 0 when nothing matched. */
 int igFloatMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429EA8, value, &count);
     return count;
 }
 
+/* Returns the float value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__16igFloatMetaFieldFPvi);
 
+/* A float value takes 4 bytes. */
 unsigned short igFloatMetaField::vfunc5C() {
     return 4;
 }
@@ -15516,6 +15531,7 @@ extern "C" void func_001465F0(igMetaField* field, float value) {
     field->vfunc84(&value);
 }
 
+/* Float values are 16-byte aligned. */
 int igFloatMetaField::vfunc64() {
     return 16;
 }
@@ -17068,6 +17084,8 @@ extern "C" void func_0014C990(igIntArrayMetaField* field, int value) {
     }
 }
 
+/* Parses one int value from a string (sscanf with D_004299D0 and a %n count); returns the
+   characters read, 0 when nothing matched. */
 int igIntMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_004299D0, value, &count);
@@ -17081,10 +17099,12 @@ igStringRef igIntMetaField::vfuncDC(void* value, int arg) {
     sprintf(buffer, D_00429A08, *(int*)value);
     return igStringRef(buffer);
 }
+/* Returns the int value as a counted string (asm). */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__14igIntMetaFieldFPvi);
 #endif
 
+/* An int value takes 4 bytes. */
 unsigned short igIntMetaField::vfunc5C() {
     return 4;
 }
@@ -17097,6 +17117,7 @@ extern "C" void func_0014CB20(igMetaField* field, int value) {
     field->vfunc84(&value);
 }
 
+/* Int values are 4-byte aligned. */
 int igIntMetaField::vfunc64() {
     return 4;
 }
@@ -17541,14 +17562,18 @@ unsigned short igLongArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
+/* Parses one long (64-bit) value from a string (sscanf with D_00429FB0 and a %n count); returns
+   the characters read, 0 when nothing matched. */
 int igLongMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429FB0, value, &count);
     return count;
 }
 
+/* Returns the long (64-bit) value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igLongMetaFieldFPvi);
 
+/* A long (64-bit) value takes 8 bytes. */
 unsigned short igLongMetaField::vfunc5C() {
     return 8;
 }
@@ -17557,6 +17582,7 @@ extern "C" void func_0014DDE0(igMetaField* field, long value) {
     field->vfunc84(&value);
 }
 
+/* Long (64-bit) values are 8-byte aligned. */
 int igLongMetaField::vfunc64() {
     return 8;
 }
@@ -25722,18 +25748,22 @@ unsigned short igShortArrayMetaField::vfunc5C() {
     return _num * 2;
 }
 
+/* Parses one short value from a string (sscanf with D_0042B280 and a %n count); returns the
+   characters read, 0 when nothing matched. */
 int igShortMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B280, value, &count);
     return count;
 }
 
+/* Returns the short value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__16igShortMetaFieldFPvi);
 
 igShortMetaField::igShortMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
     _size = 2;
 }
 
+/* A short value takes 2 bytes. */
 unsigned short igShortMetaField::vfunc5C() {
     return 2;
 }
@@ -25742,6 +25772,7 @@ extern "C" void func_00169EA0(igMetaField* field, short value) {
     field->vfunc84(&value);
 }
 
+/* Short values are 2-byte aligned. */
 int igShortMetaField::vfunc64() {
     return 2;
 }
@@ -27155,8 +27186,10 @@ int igUnsignedCharMetaField::vfuncD8(void* value, const char* string, int arg) {
     return count;
 }
 
+/* Returns the unsigned char value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igUnsignedCharMetaFieldFPvi);
 
+/* An unsigned char value takes 1 bytes. */
 unsigned short igUnsignedCharMetaField::vfunc5C() {
     return 1;
 }
@@ -27165,6 +27198,7 @@ extern "C" void func_0016DD70(igMetaField* field, unsigned char value) {
     field->vfunc84(&value);
 }
 
+/* Unsigned char values are 1-byte aligned. */
 int igUnsignedCharMetaField::vfunc64() {
     return 1;
 }
@@ -27181,14 +27215,18 @@ unsigned short igUnsignedIntArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+/* Parses one unsigned int value from a string (sscanf with D_0042B2A0 and a %n count); returns
+   the characters read, 0 when nothing matched. */
 int igUnsignedIntMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B2A0, value, &count);
     return count;
 }
 
+/* Returns the unsigned int value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__22igUnsignedIntMetaFieldFPvi);
 
+/* An unsigned int value takes 4 bytes. */
 unsigned short igUnsignedIntMetaField::vfunc5C() {
     return 4;
 }
@@ -27201,6 +27239,7 @@ extern "C" void func_0016DF50(igMetaField* field, unsigned int value) {
     field->vfunc84(&value);
 }
 
+/* Unsigned int values are 4-byte aligned. */
 int igUnsignedIntMetaField::vfunc64() {
     return 4;
 }
@@ -27217,14 +27256,18 @@ unsigned short igUnsignedLongArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
+/* Parses one unsigned long (64-bit) value from a string (sscanf with D_00429FB0 and a %n count);
+   returns the characters read, 0 when nothing matched. */
 int igUnsignedLongMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429FB0, value, &count);
     return count;
 }
 
+/* Returns the unsigned long (64-bit) value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igUnsignedLongMetaFieldFPvi);
 
+/* An unsigned long (64-bit) value takes 8 bytes. */
 unsigned short igUnsignedLongMetaField::vfunc5C() {
     return 8;
 }
@@ -27237,6 +27280,7 @@ extern "C" void func_0016E130(igMetaField* field, unsigned long value) {
     field->vfunc84(&value);
 }
 
+/* Unsigned long (64-bit) values are 8-byte aligned. */
 int igUnsignedLongMetaField::vfunc64() {
     return 8;
 }
@@ -27253,14 +27297,18 @@ unsigned short igUnsignedShortArrayMetaField::vfunc5C() {
     return _num * 2;
 }
 
+/* Parses one unsigned short value from a string (sscanf with D_0042B280 and a %n count); returns
+   the characters read, 0 when nothing matched. */
 int igUnsignedShortMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B280, value, &count);
     return count;
 }
 
+/* Returns the unsigned short value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__24igUnsignedShortMetaFieldFPvi);
 
+/* An unsigned short value takes 2 bytes. */
 unsigned short igUnsignedShortMetaField::vfunc5C() {
     return 2;
 }
@@ -27274,6 +27322,7 @@ igUnsignedShortMetaField::igUnsignedShortMetaField(igMetaObject* meta, int flag)
     _size = 2;
 }
 
+/* Unsigned short values are 2-byte aligned. */
 int igUnsignedShortMetaField::vfunc64() {
     return 2;
 }
@@ -33771,6 +33820,7 @@ igMetaObject* igUnsignedShortMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the unsigned short field's type entry D_0046F378. */
 igMetaField* igUnsignedShortMetaField::vfunc54() {
     return D_0046F378;
 }
@@ -33789,6 +33839,7 @@ igMetaObject* igUnsignedLongMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the unsigned long (64-bit) field's type entry D_0046F3A0. */
 igMetaField* igUnsignedLongMetaField::vfunc54() {
     return D_0046F3A0;
 }
@@ -33807,6 +33858,7 @@ igMetaObject* igUnsignedIntMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the unsigned int field's type entry D_0046F3C8. */
 igMetaField* igUnsignedIntMetaField::vfunc54() {
     return D_0046F3C8;
 }
@@ -33825,6 +33877,7 @@ igMetaObject* igUnsignedCharMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the unsigned char field's type entry D_0046F3F0. */
 igMetaField* igUnsignedCharMetaField::vfunc54() {
     return D_0046F3F0;
 }
@@ -33907,6 +33960,7 @@ igMetaObject* igShortMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the short field's type entry D_0046F5C8. */
 igMetaField* igShortMetaField::vfunc54() {
     return D_0046F5C8;
 }
@@ -34048,6 +34102,7 @@ igMetaObject* igLongMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the long (64-bit) field's type entry D_0046FC30. */
 igMetaField* igLongMetaField::vfunc54() {
     return D_0046FC30;
 }
@@ -34108,6 +34163,7 @@ igMetaObject* igFloatMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the float field's type entry D_0046FF28. */
 igMetaField* igFloatMetaField::vfunc54() {
     return D_0046FF28;
 }
@@ -34178,6 +34234,7 @@ igMetaObject* igDoubleMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the double field's type entry D_004701E0. */
 igMetaField* igDoubleMetaField::vfunc54() {
     return D_004701E0;
 }
@@ -34201,6 +34258,7 @@ igMetaObject* igCharMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the char field's type entry D_00470450. */
 igMetaField* igCharMetaField::vfunc54() {
     return D_00470450;
 }
@@ -34229,6 +34287,7 @@ igMetaObject* igBoolMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the bool field's type entry D_004704A8. */
 igMetaField* igBoolMetaField::vfunc54() {
     return D_004704A8;
 }
