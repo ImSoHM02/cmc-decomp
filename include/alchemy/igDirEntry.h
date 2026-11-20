@@ -30,7 +30,7 @@ public:
     };
     IG_DECLARE_META(igDirEntry)
     virtual void setRef(void* arg); /* 0x54 */ /* hand: alch10 */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc58(); /* 0x58 placeholder; igObjectDirEntry's body adds a reference to its first argument, so the slot takes an igObject * (aread8) */
     virtual void vfunc5C(igObject* object); /* 0x5C hand: alch246, igObjectDirEntry releases the object */
     virtual igDirEntry* vfunc60(igIGBFile* file); /* 0x60 takes the IGB file (alch351) */ /* hand: alch20, rename31 */
     virtual void vfunc64(void* ref); /* 0x64 takes the entry's _ref (igObjectDirEntry counts it) */ /* hand: alch358 */
@@ -44,7 +44,7 @@ public:
     virtual void vfunc84(igIGBFile* file); /* 0x84 hand: alch93, callers pass the file */
     virtual void vfunc88(igIGBFile* file); /* 0x88 hand: alch93, callers pass the file */
     virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: alch93, callers pass the file */
-    virtual void vfunc90(igIGBFile* file); /* 0x90 (alch125) reads the entry's object at the file's read place */
+    virtual void vfunc90(igIGBFile* file); /* 0x90 (alch125, corrected by aread8) writes the entry's object at the file's place (func_0015FBB0) and moves the place past it */
     virtual void vfunc94(igIGBFile* file); /* 0x94 (igIGBFile::vfunc80 calls it for each entry; empty here) */ /* hand: rename27 */
     virtual bool vfunc98(); /* 0x98 */ /* hand: alch20, bool: alch308 */
     virtual void vfunc28(); /* 28: func_0013AF70 (vtab2) */

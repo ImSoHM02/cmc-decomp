@@ -1,3 +1,10 @@
+/* Alchemy's scene graph (0x1DDC30-0x238790): nodes and their parent lists, groups and their
+   children, transforms driven by transform sources and key frame sequences, geometry and
+   attribute sets, light sets, shaders, the attribute stack manager, animation (combiner,
+   bindings, skeletons, morphs), the sorter, and the traversals (common, compile, frustum cull,
+   intersect) with the per-class function lists they dispatch nodes through. Each traversal
+   class has a module start that makes its function list and a class-registration callback that
+   fills a new node class's slot, indexed by the class's meta id kept in igNode::_handle. */
 #include "common.h"
 /* First, in this order, so that the typed lists' template instances are instantiated in the
    order the original's tail shows (tmpl1: each template's members come out in reverse order
@@ -749,11 +756,15 @@ void igTraversal::arkRegisterFields() {
     func_0015E080(func_001DE3B0);
 }
 
+/* Module start for the base traversal: makes its function list and registry flag (func_0022E9B0)
+   and hands func_0022E830, which gives each class a slot in that list, to the class-registration
+   hook (func_0015E090). */
 void func_001DE380() {
     func_0022E9B0();
     func_0015E090(func_0022E830);
 }
 
+/* Module end for the base traversal: releases its function list (func_0022EA10). */
 void func_001DE3B0() {
     func_0022EA10();
 }
@@ -996,6 +1007,8 @@ void igTransformSequence1_5::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Module start for igTransformSequence1_5: sets the defaults of its _interpolationMethod field
+   to 1, 3 and 1 (func_0022C600). */
 void func_001DF3F0() {
     func_0022C600();
 }
@@ -1241,6 +1254,7 @@ igMetaObject* igTransformStack::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igTransform when needed and returns a new instance made in the given memory pool. */
 igTransform* ig_transform_instantiate_from_pool(igMemoryPool* pool) {
     igTransform::registerClass();
     return (igTransform*)func_0015D620(igTransform::_Meta, pool);
@@ -1485,6 +1499,8 @@ void igObjectPool::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E0E00);
 
 /* Builds a throwaway igStringValue (no pool), reads its vtable pointer at the core's
@@ -2509,10 +2525,14 @@ void igShaderInfo::arkRegisterFields() {
     func_0015E080(func_001E48E0);
 }
 
+/* Module start for the shader factories: registers the factory list class and puts a new
+   igShaderInfo named D_0043AAD0 in the D_0042B208 directory (func_00226F10). */
 void func_001E48D0() {
     func_00226F10();
 }
 
+/* Module end for the shader factories: takes the D_0043AAD0 info out of the D_0042B208 directory
+   again (func_00226FE0). */
 void func_001E48E0() {
     func_00226FE0();
 }
@@ -3215,14 +3235,22 @@ igMetaObject* igTraversalFunctionList::getClassMeta() {
     return _Meta;
 }
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6D40);
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6DC0);
 
+/* Out-of-line counted-reference constructor: sets the reference to NULL and returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E40);
 
+/* Out-of-line counted-reference constructor: sets the reference to NULL and returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E50);
 
+/* igGroup's constructor: runs igObject's, then sets the vtables of igNamedObject, igNode and
+   igGroup in turn, clearing the name (0x08), _bound, _parentList and _childList. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __ct__7igGroupFv);
 
 /* Builds a throwaway igSceneInfo (no pool), reads its vtable pointer at the core's vtable-pointer
@@ -3746,6 +3774,7 @@ igMetaObject* igNodeListList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igNodeList when needed and returns a new instance made in the given memory pool. */
 igNodeList* ig_node_list_instantiate_from_pool(igMemoryPool* pool) {
     igNodeList::registerClass();
     return (igNodeList*)func_0015D620(igNodeList::_Meta, pool);
@@ -3935,8 +3964,12 @@ void igMultiTextureShader::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E9530);
 
+/* igGeometry's destructor: drops the counted _renderList (0x28) and the igAttrSet part's
+   _attributes, runs igGroup's destructor and frees the object when asked. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __dt__10igGeometryFv);
 
 /* igGeometry's getStaticMeta written out of line: returns its meta object as it is (an
@@ -4185,6 +4218,8 @@ void igMorphSequenceData::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA100);
 
 /* Builds a throwaway igMorphInstance (no pool), reads its vtable pointer at the core's
@@ -4639,10 +4674,16 @@ void igLightSet::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EB9A0);
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EBA20);
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EBAA0);
 
 /* Registers igIntersectTraversal when needed and returns a new instance made in the given memory
@@ -4752,11 +4793,15 @@ void igIntersectTraversal::arkRegisterFields() {
     func_0015E080(func_001EC1B0);
 }
 
+/* Module start for igIntersectTraversal: makes its function list (func_0021CED0) and hands
+   func_0021CE20, which gives each class a slot in that list, to the class-registration hook
+   (func_0015E090). */
 void func_001EC180() {
     func_0021CED0();
     func_0015E090(func_0021CE20);
 }
 
+/* Module end for igIntersectTraversal: releases its function list (func_0021CF00). */
 void func_001EC1B0() {
     func_0021CF00();
 }
@@ -5454,6 +5499,8 @@ void igGeometry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Module start for igGeometry: adds its geometry set attribute field to the meta object once
+   (func_002138D0). */
 void func_001EE8A0() {
     func_002138D0();
 }
@@ -5553,11 +5600,15 @@ void igFrustCullTraversal::arkRegisterFields() {
     func_0015E080(func_001EFF00);
 }
 
+/* Module start for igFrustCullTraversal: makes its function list (func_00212C20) and hands
+   func_00212C10, which gives each class a slot in that list, to the class-registration hook
+   (func_0015E090). */
 void func_001EFED0() {
     func_00212C20();
     func_0015E090(func_00212C10);
 }
 
+/* Module end for igFrustCullTraversal: releases its function list (func_00212C50). */
 void func_001EFF00() {
     func_00212C50();
 }
@@ -6307,11 +6358,15 @@ void igCompileTraversal::arkRegisterFields() {
     func_0015E080(func_001F2080);
 }
 
+/* Module start for igCompileTraversal: makes its function list (func_0020BCD0) and hands
+   func_0020BCC0, which gives each class a slot in that list, to the class-registration hook
+   (func_0015E090). */
 void func_001F2050() {
     func_0020BCD0();
     func_0015E090(func_0020BCC0);
 }
 
+/* Module end for igCompileTraversal: releases its function list (func_0020BD00). */
 void func_001F2080() {
     func_0020BD00();
 }
@@ -6441,6 +6496,8 @@ void igCompiledTransform::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igCommonTraversal when needed and returns a new instance made in the given memory
+   pool. */
 igCommonTraversal* ig_common_traversal_instantiate_from_pool(igMemoryPool* pool) {
     igCommonTraversal::registerClass();
     return (igCommonTraversal*)func_0015D620(igCommonTraversal::_Meta, pool);
@@ -7367,10 +7424,13 @@ void igAttrStackManager::arkRegisterFields() {
     func_0015E080(func_001F5090);
 }
 
+/* Module start for the attribute stacks: hands func_00200570, which collects every attribute
+   class and gives the managers its stacks, to the class-registration hook (func_0015E090). */
 extern "C" void func_001F5080() {
     func_0015E090(func_00200570);
 }
 
+/* Module end for the attribute stacks: releases the attribute class list (func_00200510). */
 void func_001F5090() {
     func_00200510();
 }
@@ -8114,6 +8174,8 @@ extern "C" igMetaEnum* func_001F7210() {
     return sModifiertypeMetaEnum;
 }
 
+/* Registers igAnimationModifier when needed and returns a new instance made in the given memory
+   pool. */
 igAnimationModifier* ig_animation_modifier_instantiate_from_pool(igMemoryPool* pool) {
     igAnimationModifier::registerClass();
     return (igAnimationModifier*)func_0015D620(igAnimationModifier::_Meta, pool);
@@ -8641,10 +8703,12 @@ void igAnimationCombiner::arkRegisterFields() {
     func_0015E080(func_001F8EE0);
 }
 
+/* Module start for animation: makes the bone-info and animation-state pools (func_001FCAC0). */
 void func_001F8ED0() {
     func_001FCAC0();
 }
 
+/* Module end for animation: drops the bone-info and animation-state pools (func_001FCB80). */
 void func_001F8EE0() {
     func_001FCB80();
 }
@@ -8804,6 +8868,7 @@ igMetaObject* igAnimationList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igAnimation when needed and returns a new instance made in the given memory pool. */
 igAnimation* ig_animation_instantiate_from_pool(igMemoryPool* pool) {
     igAnimation::registerClass();
     return (igAnimation*)func_0015D620(igAnimation::_Meta, pool);
@@ -9591,6 +9656,7 @@ void igPsx2EnvironmentMapShader::arkRegisterFields() {
     _Meta->_writeProxy = igEnvironmentMapShader2::getClassMeta;
 }
 
+/* Returns the index of the track named name (an unnamed track compares as D_0042F108), or -1. */
 int igAnimation::getTrackIndex(const char* name) {
     int i;
     int count = _trackList->_count;
@@ -9603,6 +9669,8 @@ int igAnimation::getTrackIndex(const char* name) {
     return -1;
 }
 
+/* Makes a binding for the hierarchy that maps each bone, by name, to a track index (-1 when
+   absent); keeps it only when some bone was found, and returns the number found. */
 int igAnimation::createBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
     igAnimationBinding* created = igAnimationBinding::instantiateFromPool(NULL);
     func_001FC970(created, hierarchy);
@@ -9627,6 +9695,8 @@ int igAnimation::createBinding(igAnimationHierarchy* hierarchy, igAnimationBindi
     return bound;
 }
 
+/* Gives the animation's binding for the hierarchy, made on first use (createBinding), and
+   returns its bound-bone count. */
 int igAnimation::getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
     igAnimationBinding* found = NULL;
     findBinding(hierarchy, &found);
@@ -9637,13 +9707,17 @@ int igAnimation::getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding*
     return createBinding(hierarchy, binding);
 }
 
+/* Looks up the binding kept for the hierarchy in _bindingList, skipping bindings whose 0x18
+   field is set (alch81); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding);
 
+/* Stops driving the scale channel (bit 8) and drops its key list. */
 void igTransformSequence1_5::vfunc108() {
     _drivenChannels &= ~8;
     _scaleList = NULL;
 }
 
+/* Returns scale key index, or NULL when the scale channel (bit 8) is not driven. */
 igVec3f* igTransformSequence1_5::vfuncC0(int index) {
     if (_drivenChannels & 8) {
         return &((igVec3f*)_scaleList->_data)[index];
@@ -9651,19 +9725,23 @@ igVec3f* igTransformSequence1_5::vfuncC0(int index) {
     return NULL;
 }
 
+/* Stops driving the translation channel (bit 1) and drops its key list. */
 void igTransformSequence1_5::vfunc104() {
     _drivenChannels &= ~1;
     _xlateList = NULL;
 }
 
+/* Returns the animation's length in nanoseconds. */
 long igTransformSequence1_5::getAnimationDuration() {
     return _animationDuration;
 }
 
+/* Returns key index's time in nanoseconds, without a range check. */
 long igTransformSequence1_5::vfuncD8(int index) {
     return ((long*)_timeListLong->_data)[index];
 }
 
+/* Returns translation key index, or NULL when the translation channel (bit 1) is not driven. */
 igVec3f* igTransformSequence1_5::vfuncA0(int index) {
     if (_drivenChannels & 1) {
         return &((igVec3f*)_xlateList->_data)[index];
@@ -9671,6 +9749,7 @@ igVec3f* igTransformSequence1_5::vfuncA0(int index) {
     return NULL;
 }
 
+/* Returns the number of translation keys, 0 when the channel is not driven. */
 int igTransformSequence1_5::vfunc9C() {
     if (_drivenChannels & 1) {
         return _xlateList->_count;
@@ -9678,6 +9757,7 @@ int igTransformSequence1_5::vfunc9C() {
     return 0;
 }
 
+/* Returns the number of scale keys, 0 when the channel is not driven. */
 int igTransformSequence1_5::vfunc10C() {
     if (_drivenChannels & 8) {
         return _scaleList->_count;
@@ -9685,10 +9765,14 @@ int igTransformSequence1_5::vfunc10C() {
     return 0;
 }
 
+/* Returns the driven-channel mask (1 translation, 2 quaternion rotation, 4 Euler rotation, 8
+   scale). */
 unsigned char igTransformSequence1_5::getDrivenChannels() {
     return _drivenChannels;
 }
 
+/* Attaches a hierarchy to an animation binding and allocates one track index per bone; false
+   when the hierarchy has no bones or the binding already has one (alch206). */
 #ifdef NON_MATCHING
 extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy) {
     int count = hierarchy->vfunc58();
@@ -9739,6 +9823,7 @@ extern "C" void func_001FCAC0() {
     D_00473BD8.instantiate(pool);
 }
 
+/* Drops the bone-info pool D_00473BC0 and the animation-state pool D_00473BD8. */
 extern "C" void func_001FCB80() {
     D_00473BC0 = NULL;
     D_00473BD8 = NULL;
@@ -9845,6 +9930,9 @@ extern "C" void func_001FCD90(igAnimationCombiner* combiner, igAnimationState* s
     func_001FE500(combiner);
 }
 
+/* Brings the combiner's animation states to a time: local times, blend and tween transitions,
+   blend ratios and the removal of finished states (func_001FF030); the handbook's alch414 bullet
+   gives the steps. In assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCE90);
 
 #ifdef NON_MATCHING
@@ -9986,10 +10074,14 @@ igMatrix44f* igAnimationCombiner::vfunc58(igCommonTraversal* traversal, igActor*
     setHierarchyUpdated(false);
     return _animationCacheMatrixArray;
 }
+/* The update igActor's slot 0x8C runs through the animation system (slot 0x58), in assembly:
+   brings the combiner to the traversal's time (func_001FCE90), then builds the bone and blend
+   matrices from the result. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationCombinerFP17igCommonTraversalP7igActor);
 #endif
 
+/* Sets the _hierarchyUpdated flag. */
 void igAnimationCombiner::setHierarchyUpdated(bool hierarchyUpdated) {
     _hierarchyUpdated = hierarchyUpdated;
 }
@@ -9999,6 +10091,8 @@ void igAnimationCombiner::setHierarchyUpdated(bool hierarchyUpdated) {
 extern "C" void func_001DBAC0(igQuaternionf* q, const igMatrix44f* m);
 extern "C" void func_001DA0D0(const igMatrix44f* matrix, igVec3f* translation);
 
+/* Takes the matrix at a time (slot 0x54) apart into a rotation quaternion and a translation;
+   returns the matrix getter's result. */
 bool igTransformSource::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
     float m[4][4];
     bool ok = vfunc54(*(igMatrix44f*)m, time);
@@ -10007,6 +10101,8 @@ bool igTransformSource::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
     return ok;
 }
 
+/* Takes the rotation quaternion out of the matrix at a time (slot 0x54); returns the matrix
+   getter's result. */
 bool igTransformSource::vfunc5C(igQuaternionf* q, long time) {
     float m[4][4];
     bool ok = vfunc54(*(igMatrix44f*)m, time);
@@ -10014,6 +10110,7 @@ bool igTransformSource::vfunc5C(igQuaternionf* q, long time) {
     return ok;
 }
 
+/* Like slot 0x64, but through slot 0x58 with the key search state (extra, extra2) passed on. */
 bool igTransformSource::vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
@@ -10026,6 +10123,7 @@ bool igTransformSource::vfunc58(igMatrix44f& m, long time, int* extra, int extra
     return vfunc54(m, time);
 }
 
+/* Like slot 0x5C, but through slot 0x58 with the key search state (extra, extra2) passed on. */
 bool igTransformSource::vfunc60(igQuaternionf* q, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
@@ -10033,6 +10131,8 @@ bool igTransformSource::vfunc60(igQuaternionf* q, long time, int* extra, int ext
     return ok;
 }
 
+/* Returns the traversal's time: the user time when _userTimeState is set, else the global
+   timer's elapsed time (D_00470B38 slot 0x60). */
 long igTraversal::vfunc60() {
     if (_userTimeState) {
         return _timeLong;
@@ -10108,6 +10208,8 @@ void igAnimationCombiner::vfunc40() {
     }
 }
 
+/* Inserts a bone info into the bone's list sorted by priority and moves the bone's base entry to
+   match, an override above it becoming the new base (alch208). */
 void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* info, int bone) {
     igAnimationCombinerBoneInfoList* list =
         ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
@@ -10203,6 +10305,11 @@ extern "C" bool func_001FE5F0(igAnimationCombiner* combiner, igAnimationState* s
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE5F0);
 #endif
 
+/* Adds an animation to the combiner through its binding: an animation state from the pool is
+   appended to the state list (combine mode 0 when it is the first), and every bound bone gets a
+   bone info from the pool with its track's source or constant pose, priority (the next entry of
+   priorities when nextPriority is set) and reflection, sorted into the bone's list
+   (func_001FE350). Always true. */
 #ifdef NON_MATCHING
 extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, igAnimationBinding* binding) {
     int priorityIndex = 0;
@@ -10320,6 +10427,8 @@ extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animat
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE720);
 #endif
 
+/* Adds an animation to the combiner (func_001FE720) with the animation's binding for the
+   combiner's hierarchy; false when the animation has no bone of that hierarchy. */
 extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority) {
     igAnimationBinding* binding;
     animation->getBinding(combiner->_animHierarchy, &binding);
@@ -10379,6 +10488,7 @@ extern "C" void func_001FEF00(igVec3f* v, float x, float y, float z) {
     v->z = z;
 }
 
+/* Sets a quaternion's four components. */
 extern "C" void func_001FEF10(igQuaternionf* q, float x, float y, float z, float w) {
     q->x = x;
     q->y = y;
@@ -10386,8 +10496,12 @@ extern "C" void func_001FEF10(igQuaternionf* q, float x, float y, float z, float
     q->w = w;
 }
 
+/* Out-of-line assignment of a counted transform-source reference: drops the old object and keeps
+   the new one. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEF30);
 
+/* Out-of-line assignment of a counted animation-state reference: drops the old object and keeps
+   the new one. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEFB0);
 
 #ifdef NON_MATCHING
@@ -10468,6 +10582,8 @@ extern "C" bool func_001FF030(igAnimationCombiner* combiner, igAnimationState* s
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF030);
 #endif
 
+/* Adds an animation (func_001FEC30) and gives its new state a start time and a blend from
+   startRatio to endRatio over blendDuration; returns the add's result. */
 extern "C" bool func_001FF3B0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, long blendDuration, float startRatio, float endRatio, long startTime) {
     bool result = func_001FEC30(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority);
     igAnimationStateList* list = combiner->_animationStateList;
@@ -10481,6 +10597,8 @@ extern "C" bool func_001FF3B0(igAnimationCombiner* combiner, igAnimation* animat
     return result;
 }
 
+/* Shutdown hook: when the combiner has its animation cache (slot 0x54), clears it
+   (func_001FECE0) and runs igObject's hook; otherwise does nothing. */
 void igAnimationCombiner::vfunc24() {
     if (vfunc54()) {
         func_001FECE0(this);
@@ -10492,6 +10610,7 @@ bool igAnimationCombiner::vfunc54() {
     return _animationCacheMatrixArray != NULL;
 }
 
+/* Adds an animation (func_001FEC30) at the animation's own priority for every bone. */
 extern "C" bool func_001FF4A0(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status) {
     int priority = animation->_priority;
     return func_001FEC30(combiner, animation, combineMode, transitionMode, status, &priority, false);
@@ -10663,10 +10782,12 @@ extern "C" void func_002001D0(igAnimationDatabase* database, igSkeleton* skeleto
     func_00161B00(database->_skeletonList, skeleton);
 }
 
+/* True when the database's skeleton list holds the skeleton. */
 extern "C" bool func_002001E0(igAnimationDatabase* database, igSkeleton* skeleton) {
     return func_00161DD0(database->_skeletonList, skeleton, 0) > 0;
 }
 
+/* Frees what each attribute of the set keeps in the visual context (attribute slot 0x68). */
 void igAttrSet::vfunc74() {
     unsigned int count = _attributes->_count;
     unsigned int i;
@@ -10675,6 +10796,8 @@ void igAttrSet::vfunc74() {
     }
 }
 
+/* Empties an attribute stack: no override, the default as the last flushed attribute, and both
+   change flags cleared. */
 extern "C" void func_00200290(igAttrStack* stack) {
     stack->_count = 0;
     stack->_cachedOverride = -1;
@@ -10684,6 +10807,9 @@ extern "C" void func_00200290(igAttrStack* stack) {
     stack->_cachedRenderPackage = NULL;
 }
 
+/* Empties every attribute stack (func_00200290), the incremental and root update lists and the
+   light updates, and gives every light-disable attribute back to its pool; nothing when the
+   manager has no stacks. */
 void igAttrStackManager::vfunc54() {
     if (_numAttrStacks > 0) {
         for (int i = 0; i < _numAttrStacks; i++) {
@@ -10697,6 +10823,8 @@ void igAttrStackManager::vfunc54() {
     }
 }
 
+/* Set-up hook: a new manager joins the global manager list D_00473C00 (made on first use) and
+   reads the registry's "simpleLightManagementState" into _simpleLightMgr. */
 void igAttrStackManager::vfunc20(int arg) {
     igObject::vfunc20(arg);
     if (!arg) {
@@ -10718,6 +10846,8 @@ void igAttrStackManager::vfunc20(int arg) {
     }
 }
 
+/* Shutdown hook: leaves the global manager list D_00473C00, frees the list when it is left
+   empty, then runs igObject's hook. */
 void igAttrStackManager::vfunc24() {
     int index = D_00473C00->find(this);
     if (index >= 0) {
@@ -10730,6 +10860,7 @@ void igAttrStackManager::vfunc24() {
     igObject::vfunc24();
 }
 
+/* Releases the list of attribute classes D_00473BF8. */
 extern "C" void func_00200510() {
     if (D_00473BF8) {
         igObjectRef::release(D_00473BF8);
@@ -10904,6 +11035,7 @@ void func_00200C80(igAttrStackManager* manager, igNonRefCountedAttrList* list) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200C80);
 #endif
 
+/* Empties list, then fills it from the manager's stacks (func_00200C80). */
 extern "C" void func_00200E70(igAttrStackManager* manager, igNonRefCountedAttrList* list) {
     list->_count = 0;
     func_00200C80(manager, list);
@@ -11113,6 +11245,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002018D0);
 
 #ifdef NON_MATCHING
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
+/* Pushes attr on the stack for its class and unit and refreshes that stack (func_00201EF0). */
 extern "C" void func_00201A90(igAttrStackManager* manager, igAttr* attr) {
     int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
     igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
@@ -11123,9 +11256,13 @@ extern "C" void func_00201A90(igAttrStackManager* manager, igAttr* attr) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201A90);
 #endif
 
+/* Out-of-line copy of igAttrStackManager's one-attribute pop: pops the stack for the attribute's
+   class and unit, running its pop callback, and refreshes it (func_00201EF0). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201B60);
 
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
+/* Pops the top of the unit-0 stack of class meta, running the stack's pop callback on it first,
+   and refreshes the stack. */
 extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta) {
     int index = manager->_attrStackIndexTable[meta->_id];
     igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
@@ -11138,6 +11275,8 @@ extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta) {
     func_00201EF0(manager, stack, index);
 }
 
+/* Pops the top of class meta's stack for unit, running the stack's pop callback on it first, and
+   refreshes the stack. */
 extern "C" void func_00201CB0(igAttrStackManager* manager, igMetaObject* meta, int unit) {
     int index = unit + manager->_attrStackIndexTable[meta->_id];
     igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
@@ -11304,6 +11443,8 @@ extern "C" void func_00202820(igBitMask* mask)
     }
 }
 
+/* Sets a bit mask's bit count (0x14) to n and its word count to (n + 31) / 32; when it grows,
+   the unused high bits of the old last word are cleared first. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002028B0);
 
 extern "C" void func_002028B0(igBitMask* mask, unsigned int count);
@@ -11623,6 +11764,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203400);
 
 extern "C" void func_002039C0(igBoundingBoxesMaker* maker, igObject* b, igAABox* box);
 
+/* Returns a new bounding box (no pool) filled by the maker for b (func_002039C0). */
 extern "C" igAABox* func_00203960(igBoundingBoxesMaker* maker, igObject* b) {
     igAABox* box = igAABox::instantiateFromPool(NULL);
     func_002039C0(maker, b, box);
@@ -11642,6 +11784,8 @@ extern "C" void func_002039C0(igBoundingBoxesMaker* maker, igObject* b, igAABox*
     func_00203400(box, maker->_skinnedBox, (igNode*)b, NULL, maker->_useWholeAnimation, maker->_setBoundingBoxes, maker->_time);
 }
 
+/* Returns the traversal's time: the top of _timeStack when a time is pushed, else the base time
+   (the user time or the global timer's), read once and buffered until setTimeLong. */
 #ifdef NON_MATCHING
 long igCommonTraversal::vfunc60() {
     if (_timeStack->_count == 0) {
@@ -12076,6 +12220,8 @@ extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal) {
 }
 
 
+/* Sets or clears flag bit index (0..7) of the byte at 0x40 of the unnamed node; a larger index
+   does nothing. */
 extern "C" void func_00204B50(char* object, int index, int on) {
     if (index < 8) {
         if (on) {
@@ -12087,6 +12233,7 @@ extern "C" void func_00204B50(char* object, int index, int on) {
 }
 
 
+/* Returns flag bit index (0..7) of the byte at 0x40 of the unnamed node, 0 for a larger index. */
 extern "C" unsigned char func_00204BB0(char* object, int index) {
     if (index >= 8) {
         return 0;
@@ -12094,6 +12241,7 @@ extern "C" unsigned char func_00204BB0(char* object, int index) {
     return *(unsigned char*)(object + 0x40) & (1 << index);
 }
 
+/* Returns the whole flag byte at 0x40 of the unnamed node. */
 extern "C" int func_00204BE0(char* object) {
     return *(unsigned char*)(object + 0x40);
 }
@@ -12171,6 +12319,8 @@ extern "C" void func_00204D80(char* object, igCommonTraversal* traversal) {
     }
 }
 
+/* Copies the node's light (0x88) into its vector at 0x38: a point light's position with w (0x44)
+   1, any other light's direction with w 0. */
 #ifdef NON_MATCHING
 extern "C" void func_00204FC0(char* object) {
     igLightAttr* light = *(igLightAttr**)(object + 0x88);
@@ -12210,14 +12360,21 @@ extern "C" int func_00205670(igCommonTraversal* traversal, igGeometry* geometry)
     return 0;
 }
 
+/* The common traversal's work for the D_00473560 node (callback 0x20ACC0): stores the node in
+   D_00473CA8 while its callback 0x205670 hands the top model-view matrix attribute to the node's
+   slot 0x9C (alch255); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205700);
 
+/* Class-registration callback of igCommonTraversal: gives the new class its slot in the common
+   function list D_00473CB0 (func_00207370). */
 void func_00207360(igMetaObject* meta) {
     func_00207370(D_00473CB0, meta);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00207370);
 
+/* Set-up hook: a new traversal takes the common function table D_00473CB0, turns matrix
+   optimization off and normal normalization on. */
 void igCommonTraversal::vfunc20(int arg) {
     igTraversal::vfunc20(arg);
     if (!arg) {
@@ -12227,6 +12384,8 @@ void igCommonTraversal::vfunc20(int arg) {
     }
 }
 
+/* Module start for igCommonTraversal: makes the common function list D_00473CB0 and registers
+   the attribute classes its node functions use. */
 extern "C" void func_002076C0() {
     D_00473CB0 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
     igAttr::registerClass();
@@ -12238,16 +12397,19 @@ extern "C" void func_002076C0() {
     igVertexBlendMatrixListAttr::registerClass();
 }
 
+/* Module end for igCommonTraversal: releases the common function list D_00473CB0. */
 void func_00207720() {
     if (D_00473CB0) {
         igObjectRef::release(D_00473CB0);
     }
 }
 
+/* Passes the shutdown hook on to igTraversal. */
 void igCommonTraversal::vfunc24() {
     igTraversal::vfunc24();
 }
 
+/* Returns the sorter's display list for the traversal's attribute stacks (sorter slot 0x54). */
 igDisplayListAttr* igCommonTraversal::vfunc70() {
     return _sorter->vfunc54(_attrStack);
 }
@@ -12277,6 +12439,7 @@ void igCommonTraversal::vfunc74() {
 
 extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src);
 
+/* Sets the traversal's view matrix and its inverse. */
 extern "C" void func_00207860(igCommonTraversal* traversal, const igMatrix44f* viewMat) {
     func_001D9F90(&traversal->_viewMat, viewMat);
     func_001DB2E0(&traversal->_viewMatInv, viewMat);
@@ -12324,6 +12487,8 @@ void igCommonTraversal::vfunc68(igVisualContext* context) {
     }
 }
 
+/* Takes a model-view matrix attribute from the traversal's pool, sets it to m, pushes it and
+   returns it. */
 extern "C" igModelViewMatrixAttr* func_00207CB0(igCommonTraversal* traversal, const igMatrix44f& m) {
     igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
     if (pool->_freeIndex >= pool->_count) {
@@ -12373,10 +12538,14 @@ void igCommonTraversal::vfunc54(igNode* node) {
     func_00201EF0(manager, stack, index);
     igTraversal::vfunc54(node);
 }
+/* Starts an apply (slot 0x54), in assembly: like igCompileTraversal's, it works from the clear
+   and projection-matrix attributes, pushes a model-view matrix (func_00207CB0) and refreshes an
+   attribute stack (func_00201EF0), then runs igTraversal's empty body. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFP6igNode);
 #endif
 
+/* Pushes a time onto _timeStack; slot 0x60 then answers with it until slot 0x7C pops it. */
 void igCommonTraversal::vfunc78(long time) {
     int index = _timeStack->getCount();
     igLongStack* stack = _timeStack;
@@ -12415,10 +12584,13 @@ void igCommonTraversal::vfunc58(igNode* node) {
     func_00201EF0(manager, stack, index);
     igTraversal::vfunc58(node);
 }
+/* Ends an apply (slot 0x58), in assembly: pops the model-view matrix (func_00207D50), refreshes
+   an attribute stack (func_00201EF0) and runs igTraversal's empty body. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__17igCommonTraversalFP6igNode);
 #endif
 
+/* Pops the top time off _timeStack (pushed by slot 0x78). */
 void igCommonTraversal::vfunc7C() {
     _timeStack->_count--;
 }
@@ -12546,6 +12718,9 @@ extern "C" int func_00208650(igTraversal* traversal, igObject* object) {
     return 0;
 }
 
+/* igCommonTraversal's function for igMorphInstance: unless flag 0x20 is set, evaluates the morph
+   at the traversal's time (func_0021FD90) and then runs func_00209FF0 on it; a flagged instance
+   returns 0. */
 extern "C" int func_00208730(igTraversal* traversal, igMorphInstance* instance) {
     if (instance->_flags & 0x20) {
         return 0;
@@ -12764,6 +12939,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208A10);
 
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
 
+/* Traverses the transform's children as a plain group (func_0022ED40), then pops the matrix
+   attribute its target pushed (model-view for 0, texture matrix unit target - 9 for 9..16, else
+   vertex blend matrix target - 1); returns the traversal's result. */
 extern "C" int func_00209080(igObject* unused, igTransform* transform, igCommonTraversal* traversal) {
     int result;
     igAttrStackManager* manager = traversal->_attrStack._ptr; /* hand: ctor2, the held pointer read directly: operator T*() moves manager from s2 to s0 */
@@ -12806,6 +12984,7 @@ extern "C" int func_00209080(igObject* unused, igTransform* transform, igCommonT
     return 0;
 }
 
+/* igCommonTraversal's function for igActor: runs the actor's slot 0x8C. */
 extern "C" int func_002091E0(igTraversal* traversal, igObject* object) {
     return ((igActor*)object)->vfunc8C((igCommonTraversal*)traversal);
 }
@@ -12832,6 +13011,10 @@ inline void igActor::updateHierarchy(igCommonTraversal* traversal, igMatrix44f* 
     hierarchy->vfunc54(traversal, this, localPose, bones, blends, modifiers);
 }
 
+/* The actor's igCommonTraversal function: when _update is set, builds the bone cache from the
+   model-view top and the skin transform, runs the animation system and the hierarchy's bone
+   update; when _render is set, it then runs the appearance (func_00200050) and returns its
+   result, else 0 (alch357). */
 int igActor::vfunc8C(igCommonTraversal* traversal) {
     if (_update) {
         igAttrStackManager* manager = traversal->_attrStack;
@@ -12868,16 +13051,20 @@ int igActor::vfunc8C(igCommonTraversal* traversal) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__7igActorFP17igCommonTraversal);
 #endif
 
+/* Drops the last entry of the traversal's bone palette, blend palette and blend palette length
+   lists, undoing an actor's push. */
 extern "C" void func_00209470(int unused, igCommonTraversal* traversal) {
     func_0013AA20(traversal->_boneMatrixPaletteList, traversal->_boneMatrixPaletteList->_count - 1);
     func_0013AA20(traversal->_blendMatrixPaletteList, traversal->_blendMatrixPaletteList->_count - 1);
     func_0013AA20(traversal->_blendMatrixPaletteLengths, traversal->_blendMatrixPaletteLengths->_count - 1);
 }
 
+/* Returns the word value points at (out-of-line inline accessor). */
 extern "C" int func_002094C0(int* value) {
     return *value;
 }
 
+/* Returns the word value points at (out-of-line inline accessor). */
 extern "C" int func_002094D0(int* value) {
     return *value;
 }
@@ -12919,6 +13106,8 @@ struct UnkWorldTransform : public igTransform {
 };
 extern "C" void func_0021E930(UnkWorldTransform* node, igCommonTraversal* traversal, igMatrix44f* matrix, long time);
 
+/* Hands the node the current model-view matrix (identity when the stack is empty) and the
+   traversal's time (func_0021E930); returns 0. */
 extern "C" int func_00209660(igCommonTraversal* traversal, igNode* node) {
     igAttrStackManager* manager = traversal->_attrStack._ptr;
     igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
@@ -12934,6 +13123,8 @@ extern "C" int func_00209660(igCommonTraversal* traversal, igNode* node) {
     return 0;
 }
 
+/* Pushes the transform's matrix for its target (func_00208A10) and copies the pushed matrix into
+   the node's field at D_00473030's offset. */
 extern "C" void func_00209740(igObject* a, igObject* b) {
     igCommonTraversal* traversal = (igCommonTraversal*)a;
     igObject* result = func_00208A10(b, traversal);
@@ -13231,6 +13422,8 @@ inline void igAttrStackManager::push(igAttr* attr) {
     stack->push(attr);
     func_00201EF0(this, stack, index);
 }
+/* Pops the top of the stack for the attribute's class and unit, running the stack's pop callback
+   on it first, then lets func_00201EF0 refresh the stack's current attribute. */
 inline void igAttrStackManager::pop(igAttr* attr) {
     int index = attr->_cachedUnitID + _attrStackIndexTable[attr->_cachedAttrIndex];
     igAttrStack* stack = ((igAttrStack**)_attrStacks->_data)[index];
@@ -13335,6 +13528,8 @@ extern "C" int func_0020A490(igCommonTraversal* traversal, igShader* shader) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A490);
 #endif
 
+/* igCommonTraversal's transform step: pushes the transform's matrix for its target
+   (func_00208A10), then traverses the children and pops it (func_00209080). */
 extern "C" void func_0020A800(igObject* a, igObject* b) {
     func_00209080(func_00208A10(b, a), (igTransform*)b, (igCommonTraversal*)a);
 }
@@ -13457,6 +13652,8 @@ extern "C" int func_0020AB40(igCommonTraversal* traversal, UnkLodGroup* lod) {
     return 0;
 }
 
+/* igCommonTraversal's function for the unnamed node that func_00204AB0 draws: pushes the matrix
+   optimization state as an override and runs func_00204AB0 on the node. */
 extern "C" int func_0020AC60(igTraversal* t, igObject* o) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
     igNode* node = (igNode*)o;
@@ -13466,6 +13663,8 @@ extern "C" int func_0020AC60(igTraversal* t, igObject* o) {
     return 0;
 }
 
+/* igCommonTraversal's function for the D_00473560 node: pushes the matrix optimization state and
+   runs func_00205700 on the node. */
 extern "C" int func_0020ACC0(igTraversal* t, igObject* o) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
     igNode* node = (igNode*)o;
@@ -13527,6 +13726,8 @@ extern "C" int func_0020AD20(igCommonTraversal* traversal, igMultiTextureShader*
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AD20);
 #endif
 
+/* igCommonTraversal's function for igPlanarShadowShader: pushes the matrix optimization state
+   and draws the shader with its shadows (func_00223150). */
 extern "C" int func_0020B110(igTraversal* t, igObject* o) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
     igPlanarShadowShader* shader = (igPlanarShadowShader*)o;
@@ -13536,6 +13737,8 @@ extern "C" int func_0020B110(igTraversal* t, igObject* o) {
     return 0;
 }
 
+/* igCommonTraversal's function for the texture projector node: sets it up and updates it
+   (func_00224A60); returns 0. */
 extern "C" int func_0020B170(igObject* a, igObject* b) {
     func_00224A60((UnkTransformNode*)b, a);
     return 0;
@@ -13557,6 +13760,7 @@ extern "C" int func_0020B1A0(igCommonTraversal* traversal, UnkProjectorNode* nod
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B1A0);
 #endif
 
+/* Runs func_0020FF70 on the node with the traversal; returns 0. */
 extern "C" int func_0020B310(igObject* a, igObject* b) {
     func_0020FF70(b, a);
     return 0;
@@ -13599,6 +13803,7 @@ extern "C" int func_0020B340(igCommonTraversal* traversal, igTransformRecorder* 
     return 0;
 }
 
+/* Stores the model-view matrix the recorder saw during the last traversal. */
 void igTransformRecorder::setMvm(const igMatrix44f& mvm) {
     _mvm = mvm;
 }
@@ -13662,12 +13867,16 @@ extern "C" int func_0020B5F0(igTraversal* t, igObject* o) {
 void igShader2::vfunc94(igTraversal* traversal) {
 }
 
+/* igCompileTraversal's environment-map step with mode 0: the shader's slot 0xB0, then slot 0xA8
+   with the traversal; returns 0. */
 extern "C" int func_0020B700(igCompileTraversal* traversal, igEnvironmentMapShader2* shader) {
     shader->vfuncB0(0);
     shader->vfuncA8(traversal);
     return 0;
 }
 
+/* igCompileTraversal's environment-map step with mode 1: the shader's slot 0xB0, then slot 0xA8
+   with the traversal; returns 0. */
 extern "C" int func_0020B760(igCompileTraversal* traversal, igEnvironmentMapShader2* shader) {
     shader->vfuncB0(1);
     shader->vfuncA8(traversal);
@@ -13766,6 +13975,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B8F0);
 extern "C" void func_00208140(igCommonTraversal* traversal, const char* name, igNode* graph);
 extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
 extern "C" igNode* func_002084F0(igTraversal* traversal, const char* name);
+/* Segment override: when the named override stack for the node's name has a node on top,
+   traverses that node in its place (with an empty entry pushed around it); otherwise traverses
+   the node's children as a plain group. */
 extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
     int result;
     igNode* found = func_002084F0(traversal, node->_name._string ? node->_name._string : D_0042F108);
@@ -13793,20 +14005,25 @@ extern "C" int func_0020BB60(igTraversal* traversal, UnkTimedSwitch* node) {
     return func_0022EA60(traversal, child);
 }
 
+/* Class-registration callback of igCompileTraversal: gives the new class its slot in the compile
+   function list D_00473CB8 (func_0020C020). */
 void func_0020BCC0(igMetaObject* meta) {
     func_0020C020(D_00473CB8, meta);
 }
 
+/* Makes igCompileTraversal's function list D_00473CB8 in the module pool. */
 void func_0020BCD0() {
     D_00473CB8 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
 }
 
+/* Releases igCompileTraversal's function list D_00473CB8. */
 void func_0020BD00() {
     if (D_00473CB8) {
         igObjectRef::release(D_00473CB8);
     }
 }
 
+/* Set-up hook: a new compile traversal takes its function list D_00473CB8. */
 void igCompileTraversal::vfunc20(int arg) {
     igCommonTraversal::vfunc20(arg);
     if (!arg) {
@@ -13867,11 +14084,14 @@ void igCompileTraversal::vfunc74() {
     _isSkin = false;
 }
 
+/* Shutdown hook: igCommonTraversal's, then slot 0x74. */
 void igCompileTraversal::vfunc24() {
     igCommonTraversal::vfunc24();
     vfunc74();
 }
 
+/* Fills igCompileTraversal's function for a new class: the common functions first
+   (func_00207370), then the compile versions for the classes it handles itself (alch422). */
 extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta) {
     func_00207370(list, meta);
     if (func_0015DE80(meta, D_00472D58)) {
@@ -13940,6 +14160,8 @@ void igCompileTraversal::vfunc54(igNode* node) {
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
 
+/* Ends a compile: pops the model-view matrix (func_00207D50), fills the sorter's display list
+   from the attribute stacks (func_002281D0) and pops the user time when one was pushed. */
 void igCompileTraversal::vfunc58(igNode* node) {
     func_00207D50(this);
     func_002281D0(_sorter, _attrStack);
@@ -13949,6 +14171,8 @@ void igCompileTraversal::vfunc58(igNode* node) {
     igTraversal::vfunc58(node);
 }
 
+/* igCompileTraversal's function for igTransform: pushes the transform's matrix and its compiled-
+   transform record (func_0020C600), then traverses and pops (func_0020CB10). */
 extern "C" int func_0020C5B0(igTraversal* traversal, igNode* node) {
     return func_0020CB10(func_0020C600(node, traversal), (igTransform*)node, (igCommonTraversal*)traversal);
 }
@@ -14047,6 +14271,9 @@ extern "C" igObject* func_0020C600(igObject* a, igObject* b) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020C600);
 #endif
 
+/* igCompileTraversal's transform pop: traverses the children as a plain group, pops the model-
+   view matrix (target 0) or vertex blend matrix unit target - 1, and leaves one joint-chain
+   level; returns the traversal's result. */
 extern "C" int func_0020CB10(igObject* unused, igTransform* transform, igCommonTraversal* traversal) {
     int result;
     igAttrStackManager* manager;
@@ -14271,56 +14498,74 @@ extern "C" int func_0020CCA0(igTraversal* t, igNode* node) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020CCA0);
 #endif
 
+/* Returns the address of values[index] (out-of-line inline accessor). */
 extern "C" float* func_0020D810(float* values, int index) {
     return &values[index];
 }
 
+/* Returns values[index] (out-of-line inline accessor). */
 extern "C" float func_0020D820(float* values, int index) {
     return values[index];
 }
 
+/* igCompileTraversal's function for the D_00472D58 node: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D830(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for the D_00473278 node: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D840(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for igMultiTextureShader: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D850(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for the D_00473560 node: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D860(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for the D_004735B0 node: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D870(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for igPlanarShadowShader: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D880(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for igShader: marks that the graph contains a shader and returns
+   2. */
 extern "C" int func_0020D890(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for igEnvironmentMapShader2: adds the shader to the traversal's
+   environment shader list and lets it see the traversal (slot 0xA8). */
 extern "C" int func_0020D8A0(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     igEnvironmentMapShader2* shader = (igEnvironmentMapShader2*)node;
@@ -14402,6 +14647,8 @@ extern "C" int func_0020DA10(igTraversal* t, igNode* n) {
 /* igCompileTraversal's function for igCompiledGraph (registered by func_0020C020). */
 extern "C" int func_0022ED40(igTraversal* traversal, igNode* node);
 
+/* igCompileTraversal's function for igCompiledGraph: a graph with compiled data drops it first
+   (slot 0x74), then is traversed as a plain group; returns 2 when that does, else 0. */
 extern "C" int func_0020DB70(igTraversal* traversal, igNode* node) {
     igCompiledGraph* graph = (igCompiledGraph*)node;
     if (graph->_compiledList->_count > 0) {
@@ -14413,14 +14660,18 @@ extern "C" int func_0020DB70(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
+/* igCompileTraversal's function for igActor: nothing to compile, returns 0. */
 extern "C" int func_0020DBE0(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
+/* igCompileTraversal's function for the D_00472CE0 node: returns 0. */
 extern "C" int func_0020DBF0(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
+/* After igObject's slot 0x28, registers a boolean setting (D_0043A840, section 4) in the
+   registry with D_0046E7A0 as its value. */
 void igCompiledGraph::vfunc28() {
     igObject::vfunc28();
     igRegistry* registry = D_00470908->_registry;
@@ -14429,6 +14680,8 @@ void igCompiledGraph::vfunc28() {
     D_0046E7A0 = value;
 }
 
+/* Empties a compiled graph's lists, releasing each entry: the model-view matrices, the compiled
+   transforms, the bone records, the restore slots and the duplicated default attributes. */
 extern "C" void func_0020DC60(igCompiledGraph* graph) {
     {
         igObjectList* list = graph->_mvmList;
@@ -14493,6 +14746,8 @@ extern "C" void func_0020DC60(igCompiledGraph* graph) {
     }
 }
 
+/* Drops all compiled data: the lists func_0020DC60 empties and the restore, model-view index and
+   pointer lists. */
 void igCompiledGraph::vfunc74() {
     func_0020DC60(this);
     _restoreAttrs->_count = 0;
@@ -14504,6 +14759,7 @@ void igCompiledGraph::vfunc74() {
     _lastCompileResult = (igCompileError)0;
 }
 
+/* Shutdown hook: drops the compiled lists (func_0020DC60), then igGroup's hook. */
 void igCompiledGraph::vfunc24() {
     func_0020DC60(this);
     igGroup::vfunc24();
@@ -15015,21 +15271,27 @@ extern "C" int func_0020EF40(igAttrSet* set, igCommonTraversal* traversal) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EF40);
 #endif
 
+/* Empty refresh hook (slot 0xAC) the compiled graph calls on environment-map shaders when it
+   instantiates. */
 void igEnvironmentMapShader2::vfuncAC(igTraversal* traversal) {
 }
 
+/* Returns the rotation key list. */
 igQuaternionfList* igTransformSequence::getQuatList() {
     return _quatList;
 }
 
+/* Returns the translation key list. */
 igVec3fList* igTransformSequence1_5::getXlateList() {
     return _xlateList;
 }
 
+/* Returns the number of key frames (the length of the time list). */
 int igTransformSequence1_5::vfunc94() {
     return _timeListLong->_count;
 }
 
+/* Returns the scale key list. */
 igVec3fList* igTransformSequence::getScaleList() {
     return _scaleList;
 }
@@ -15099,6 +15361,12 @@ extern igAttr* D_00473D20;
 extern igAttr* D_00473D28;
 extern igAttr* D_00473D30;
 extern igAttr* D_00473D38;
+/* igCommonTraversal's work for the clear group (UnkClearGroup): when it has children, is enabled
+   and its scale is above 1, and the capability check (func_0020FF60, made once) passes, it
+   rebuilds its projections when dirty (func_0020FE20), copies the visual context's clear colour
+   and depth into the shared clear attribute, draws the children under the shared overrides and
+   the second projection (D_00473D18), then sorts the shared geometry D_00473CD8 under a second
+   set of overrides. */
 extern "C" void func_0020FF70(igObject* a, igObject* b) {
     UnkClearGroup* node = (UnkClearGroup*)a;
     igCommonTraversal* traversal = (igCommonTraversal*)b;
@@ -15183,10 +15451,13 @@ extern "C" void func_0020FF70(igObject* a, igObject* b) {
     func_0022AC30(traversal->_sorter);
 }
 
+/* Passes the set-up hook on to igGroup. */
 void igEnvironmentMapShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
 }
 
+/* Shutdown hook: drops every pass's push and pop attribute list, runs slot 0xC0 when
+   func_0015D920(meta, true) is false for its class, then runs igGroup's hook. */
 void igEnvironmentMapShader2::vfunc24() {
     igAttrListList* pushLists = _attrPushLists;
     int pushCount = pushLists->_count;
@@ -15425,6 +15696,8 @@ void igEnvironmentMapShader2::vfuncA8(igTraversal* t) {
     }
 }
 
+/* Sets the cube texture to reflect, marks its apply type unset, and lets func_00211920 fill it
+   when it has no face image yet. */
 void igEnvironmentMapShader2::setEnvMapTexture(igTextureCubeAttr* envMapTexture) {
     _envMapTexture = envMapTexture;
     _envMapTexture->_applyType = igTextureCubeAttr::NOT_SET;
@@ -15435,31 +15708,37 @@ void igEnvironmentMapShader2::setEnvMapTexture(igTextureCubeAttr* envMapTexture)
     _configured = false;
 }
 
+/* Sets the diffuse texture binding and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setDiffuseTextureBind(igTextureBindAttr* diffuseTextureBind) {
     _diffuseTextureBind = diffuseTextureBind;
     _configured = false;
 }
 
+/* Sets the diffuse texture coordinate set and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setDiffuseTextureCoordIndex(int diffuseTextureCoordIndex) {
     _diffuseTextureCoordIndex = diffuseTextureCoordIndex;
     _configured = false;
 }
 
+/* Sets the gloss map texture and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setGlossMapTexture(igTextureAttr* glossMapTexture) {
     _glossMapTexture = glossMapTexture;
     _configured = false;
 }
 
+/* Sets the gloss map's texture coordinate set and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setGlossTextureCoordIndex(int glossTextureCoordIndex) {
     _glossTextureCoordIndex = glossTextureCoordIndex;
     _configured = false;
 }
 
+/* Sets how much of the reflection shows and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setReflectionAmount(float reflectionAmount) {
     _reflectionAmount = reflectionAmount;
     _configured = false;
 }
 
+/* Sets the transparency flag and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setIsTransparent(bool isTransparent) {
     _isTransparent = isTransparent;
     _configured = false;
@@ -15496,11 +15775,17 @@ void igEnvironmentMapShader2::vfuncB8(igCapabilityManager* manager) {
     }
 }
 
+/* Empty body of slot 0xB0. */
 void igEnvironmentMapShader2::vfuncB0(int mode) {
 }
 
+/* Joins an igTextureCubeAttr's six faces into one "SphereImage" image (func_00212190) and gives
+   it to the texture with _source set to IMAGE; faces with a palette are converted to format 7
+   first. In assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00211920);
 
+/* Builds the sphere image from the six cube faces for func_00211920, using the dominant-axis
+   helper func_00212650; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212190);
 
 /* hand: alch439. The dominant axis of v and its sign: 0/1 for -x/+x, 2/3 for -y/+y, 4/5 for
@@ -15631,26 +15916,33 @@ extern "C" void func_002127C0(float* dir, igImage* image, int* face, unsigned ch
     }
 }
 
+/* Class-registration callback of igFrustCullTraversal: gives the new class its slot in
+   D_00473D70 (func_00212D80). */
 void func_00212C10(igMetaObject* meta) {
     func_00212D80(D_00473D70, meta);
 }
 
+/* Makes igFrustCullTraversal's function list D_00473D70 in the module pool. */
 void func_00212C20() {
     D_00473D70 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
 }
 
+/* Releases igFrustCullTraversal's function list D_00473D70. */
 void func_00212C50() {
     if (D_00473D70) {
         igObjectRef::release(D_00473D70);
     }
 }
 
+/* After igCommonTraversal's slot 0x74, forgets the current model-view and projection matrices. */
 void igFrustCullTraversal::vfunc74() {
     igCommonTraversal::vfunc74();
     _curMVMat = NULL;
     _curProjectionMat = NULL;
 }
 
+/* Set-up hook: a new frustum cull traversal takes its function list D_00473D70 and sets bit
+   0x200 of its mode mask. */
 void igFrustCullTraversal::vfunc20(int arg) {
     igCommonTraversal::vfunc20(arg);
     if (!arg) {
@@ -15660,6 +15952,8 @@ void igFrustCullTraversal::vfunc20(int arg) {
     }
 }
 
+/* Fills igFrustCullTraversal's function for a new class: the common functions first
+   (func_00207370), then its own for igNode (0x213700) and igPlanarShadowShader (0x213800). */
 extern "C" void func_00212D80(igTraversalFunctionList* list, igMetaObject* meta) {
     func_00207370(list, meta);
     if (!igNode::_Meta || !igNode::_Meta->isRegistered()) {
@@ -15676,11 +15970,14 @@ extern "C" void func_00212D80(igTraversalFunctionList* list, igMetaObject* meta)
     }
 }
 
+/* End of an apply: igCommonTraversal's step. */
 void igFrustCullTraversal::vfunc58(igNode* node) {
     igCommonTraversal::vfunc58(node);
 }
 
 
+/* Keeps the model-view and projection matrices and stores their product in _compMat for the
+   culling tests. */
 extern "C" void func_00212E70(igFrustCullTraversal* traversal, igMatrix44f* modelView, igMatrix44f* projection) {
     func_001D9B90(&traversal->_compMat, modelView, projection);
     traversal->_curMVMat = modelView;
@@ -15693,6 +15990,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213190);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
 
+/* igFrustCullTraversal's function for igNode (registered by 0x212D80): works through
+   func_00213190 (which stores the matrices with func_00212E70) and func_002132F0; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
 
 
@@ -15750,6 +16049,8 @@ extern "C" void func_002138D0() {
     }
 }
 
+/* After igGroup's hook, maps _flags to the geometry set attribute's _renderListState: bit 8
+   deletes the original after making a render list, bit 4 uses a render list, else immediate. */
 void igGeometry::vfunc40() {
     igGroup::vfunc40();
     igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
@@ -15762,6 +16063,8 @@ void igGeometry::vfunc40() {
     }
 }
 
+/* Replaces _flags with arg and maps them to the geometry set attribute's _renderListState as
+   slot 0x40 does. */
 void igGeometry::setFlags(int arg) {
     _flags = arg;
     igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
@@ -15774,6 +16077,8 @@ void igGeometry::setFlags(int arg) {
     }
 }
 
+/* Sets or clears the given _flags bits, then maps the flags to the geometry set attribute's
+   _renderListState as slot 0x40 does. */
 void igGeometry::vfunc68(int flags, bool on) {
     if (on) {
         _flags |= flags;
@@ -15790,6 +16095,8 @@ void igGeometry::vfunc68(int flags, bool on) {
     }
 }
 
+/* Bakes the matrix into the vertices of each geometry attribute whose vertex array has data kind
+   0 (format bits 4-7 clear), through the attribute's slot 0x7C. */
 void igGeometry::vfunc64(const igMatrix44f* m) {
     igAttrList* list = _attributes;
     unsigned int count = list->_count;
@@ -15805,8 +16112,12 @@ void igGeometry::vfunc64(const igMatrix44f* m) {
     }
 }
 
+/* Counts the triangles of the geometry's attributes: triangle lists by _numPrims, strips by
+   _numVerts - 2 * _numPrims (alch121). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
 
+/* Frees what each attribute and the geometry set attribute keep in the visual context (attribute
+   slot 0x68). */
 void igGeometry::vfunc74() {
     unsigned int count = _attributes->_count;
     for (unsigned int i = 0; i < count; i++) {
@@ -15818,6 +16129,8 @@ void igGeometry::vfunc74() {
     }
 }
 
+/* Sets the given usage flags on the vertex array of every geometry attribute when on is true;
+   when false it keeps only those bits (usage & flags), as the code is written. */
 extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on) {
     unsigned int count = geometry->_attributes->_count;
     for (unsigned int i = 0; i < count; i++) {
@@ -15863,6 +16176,8 @@ extern "C" int func_00213F20(igGraphPath* path) {
     return path->_path->_count;
 }
 
+/* Multiplies into matrix, from identity, the model-view transforms (target 0) among the path's
+   first count nodes, each at the time as mapped by the igTimeTransforms met before it. */
 extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix, long time) {
     func_001D9A20(matrix);
     for (int i = 0; i < count; i++) {
@@ -15930,6 +16245,8 @@ void igGroup::vfunc40() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__7igGroupFv);
 #endif
 
+/* Appends child at the end of group's children through slot 0x84; returns the new child count,
+   or -1 when the group refused it. */
 extern "C" int func_00214250(igGroup* group, igNode* child) {
     int count = group->_childList ? group->_childList->_count : 0;
     if (group->vfunc84(count, child)) {
@@ -15950,6 +16267,8 @@ bool igGroup::vfunc84(int index, igNode* child) {
     return false;
 }
 
+/* Shutdown hook: removes the group from the parent list of each of its children, then runs
+   igNode's hook. */
 void igGroup::vfunc24() {
     unsigned int count = _childList ? _childList->_count : 0;
     for (unsigned int i = 0; i < count; i++) {
@@ -15993,8 +16312,12 @@ extern "C" int func_00214590(igGroup* group, igNode* child) {
     return -1;
 }
 
+/* Clears from a group, and then from its parents in turn, the inherited flag bits (mask
+   D_003F68B8, except the class's own defaults from slot 0x70) that none of its children still
+   carries; the counterpart of func_00222830. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214650);
 
+/* Sets the given bits of the node's _flags when on is true and clears them otherwise. */
 void igNode::vfunc68(int flags, bool on) {
     if (on) {
         _flags |= flags;
@@ -16003,6 +16326,8 @@ void igNode::vfunc68(int flags, bool on) {
     }
 }
 
+/* True when the group has at most one parent and every child answers slot 0x60 the same way, so
+   the whole subtree is unshared. */
 bool igGroup::vfunc60() {
     if (vfunc54() > 1) {
         return false;
@@ -16019,10 +16344,13 @@ bool igGroup::vfunc60() {
     return true;
 }
 
+/* True when the node has at most one parent, so it is not shared in the graph (groups also ask
+   their children). */
 bool igNode::vfunc60() {
     return vfunc54() < 2;
 }
 
+/* Passes the matrix on to each child's slot 0x64. */
 void igGroup::vfunc64(const igMatrix44f* m) {
     unsigned int count = _childList ? _childList->_count : 0;
     for (unsigned int i = 0; i < count; i++) {
@@ -16030,6 +16358,8 @@ void igGroup::vfunc64(const igMatrix44f* m) {
     }
 }
 
+/* Base body of slot 0x64 (bake a matrix into the subtree): a plain node holds nothing to
+   transform. */
 void igNode::vfunc64(const igMatrix44f* m) {
 }
 
@@ -16038,8 +16368,11 @@ extern "C" int func_00214920(igProperty** a, igProperty** b) {
     return (*a)->_key->vfunc58((*b)->_key);
 }
 
+/* Gives an igHashedUserInfo a fresh _searchProperty, an igProperty made in the object's own
+   pool, which its lookups fill with the key. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214940);
 
+/* Returns the property with the given key from the sorted property list, found by binary search. */
 igProperty* igHashedUserInfo::vfunc8C(igPropertyKey* key) {
     igProperty* search = func_00214940(this);
     search->_key = key;
@@ -16051,6 +16384,8 @@ igProperty* igHashedUserInfo::vfunc8C(igPropertyKey* key) {
     return ((igProperty**)_propertyList->_data)[index];
 }
 
+/* Removes the property with the given key from the sorted property list; D_0042B270 when it was
+   there, D_0042B278 when not. */
 igResult igHashedUserInfo::vfunc90(igPropertyKey* key) {
     igProperty* search = func_00214940(this);
     search->_key = key;
@@ -16075,10 +16410,14 @@ igResult igHashedUserInfo::vfunc94(igProperty* property) {
     }
     return D_0042B278;
 }
+/* Inserts a property at its sorted place unless its key is there already; returns D_0042B270
+   when the count did not change and D_0042B278 when it inserted; in assembly. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__16igHashedUserInfoFP10igProperty);
 #endif
 
+/* Calls the function stored in the object's _invarianceFunction field (looked up once in
+   igMetaField's meta) with arg, when one is set. */
 extern "C" void func_00214CC0(igObject* object, void* arg) {
     static char initialized;
     static igMetaField* field;
@@ -16247,6 +16586,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215EA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00217420);
 
+/* Returns the factory's cached object map; the name is not used. */
 extern "C" igObjectStringMap* func_00218DC0(igIniShaderFactory* factory, const char* name) {
     return factory->_cachedObjects;
 }
@@ -16382,6 +16722,7 @@ bool igIniShaderFactory::vfunc54(igSimpleShader* shader, igShaderData* data, voi
     return !fallback;
 }
 
+/* Empties the factory's file cache (func_00163AB0). */
 void igIniShaderFactory::vfunc60() {
     func_00163AB0(_fileCache);
 }
@@ -16466,6 +16807,7 @@ void igIniShaderFactory::vfunc64() {
     }
 }
 
+/* After igObject's hook, empties the file cache unless the caching mode is 2. */
 void igIniShaderFactory::vfunc40() {
     igObject::vfunc40();
     if (_fileCachingMode != 2) {
@@ -16473,6 +16815,7 @@ void igIniShaderFactory::vfunc40() {
     }
 }
 
+/* Empties the file cache unless the caching mode is 2. */
 void igIniShaderFactory::vfunc44() {
     if (_fileCachingMode != 2) {
         vfunc60();
@@ -16648,6 +16991,8 @@ extern "C" igRef<igStringObj> ig_resolve_opened_file_name(const char* name) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", ig_resolve_opened_file_name);
 #endif
 
+/* Resets the shader: a new igInterpretedShaderProcessor from its pool replaces the processor,
+   igShader2's reset marks it unconfigured, and the pass mask is emptied. */
 void igInterpretedShader::vfunc74() {
     igMemoryPool* pool = func_00160E30(this);
     if (_processor) {
@@ -16672,10 +17017,13 @@ extern "C" igObject* func_0021CE00(UnkSelectNode* node, int index) {
     return ((igObject**)node->_list->_data)[index];
 }
 
+/* Class-registration callback of igIntersectTraversal: gives the new class its slot in
+   D_00473DA0 (func_0021CF50). */
 void func_0021CE20(igMetaObject* meta) {
     func_0021CF50(D_00473DA0, meta);
 }
 
+/* Set-up hook: a new intersect traversal takes its function list D_00473DA0. */
 void igIntersectTraversal::vfunc20(int arg) {
     igTraversal::vfunc20(arg);
     if (!arg) {
@@ -16683,20 +17031,25 @@ void igIntersectTraversal::vfunc20(int arg) {
     }
 }
 
+/* Passes the shutdown hook on to igTraversal. */
 void igIntersectTraversal::vfunc24() {
     igTraversal::vfunc24();
 }
 
+/* Makes igIntersectTraversal's function list D_00473DA0 in the module pool. */
 void func_0021CED0() {
     D_00473DA0 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
 }
 
+/* Releases igIntersectTraversal's function list D_00473DA0. */
 void func_0021CF00() {
     if (D_00473DA0) {
         igObjectRef::release(D_00473DA0);
     }
 }
 
+/* Fills igIntersectTraversal's function for a new class: the base functions first
+   (func_0022E840), then its own for the node classes it tests. */
 extern "C" void func_0021CF50(igTraversalFunctionList* list, igMetaObject* meta) {
     func_0022E840(list, meta);
     if (!igNode::_Meta || !igNode::_Meta->isRegistered()) {
@@ -16728,6 +17081,8 @@ extern "C" void func_0021CF50(igTraversalFunctionList* list, igMetaObject* meta)
     }
 }
 
+/* After igTraversal's hook, takes a fresh volume list (one volume per registered igVolume class,
+   func_001D8EC0) and resets its tables (func_0021D1D0). */
 void igIntersectTraversal::vfunc30(bool reset) {
     igTraversal::vfunc30(reset);
     _volumes = func_001D8EC0(func_00160E30(this));
@@ -16757,14 +17112,18 @@ extern "C" void func_0021D1D0(igIntersectTraversal* traversal) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D1D0);
 #endif
 
+/* Start of an apply: igTraversal's empty step. */
 void igIntersectTraversal::vfunc54(igNode* node) {
     igTraversal::vfunc54(node);
 }
 
+/* End of an apply: igTraversal's empty step. */
 void igIntersectTraversal::vfunc58(igNode* node) {
     igTraversal::vfunc58(node);
 }
 
+/* igIntersectTraversal's geometry test: ray-tests each geometry attribute of the node
+   (func_0021D7D0, alch406); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D310);
 
 #ifdef NON_MATCHING
@@ -16906,6 +17265,7 @@ extern "C" igRef<igIndexArray> ig_geometry_attr_get_index_array(igGeometryAttr* 
     return attr->_indexArray;
 }
 
+/* A traversal function that does nothing and returns 0. */
 extern "C" int func_0021E190(igTraversal* traversal, igNode* node) {
     return 0;
 }
@@ -17127,10 +17487,12 @@ extern "C" void func_0021E930(UnkWorldTransform* node, igCommonTraversal* traver
     }
 }
 
+/* Returns the default flag bits of a new light set: 1. */
 int igLightSet::vfunc70() {
     return 1;
 }
 
+/* After igNode's set-up hook, a new light set (arg 0) turns on flag bit 1. */
 void igLightSet::vfunc20(int arg) {
     igNode::vfunc20(arg);
     if (!arg) {
@@ -17138,6 +17500,8 @@ void igLightSet::vfunc20(int arg) {
     }
 }
 
+/* Frees what each light of the set keeps in the visual context (light slot 0x68 gives the light
+   id back). */
 void igLightSet::vfunc74() {
     unsigned int count = _lights->_count;
     unsigned int i;
@@ -17146,6 +17510,8 @@ void igLightSet::vfunc74() {
     }
 }
 
+/* Moves every light of the set by the matrix: the position as a point and the direction as a
+   vector, through the light attribute's meta-field offsets. */
 void igLightSet::vfunc64(const igMatrix44f* m) {
     unsigned int count = _lights->getCount();
     for (unsigned int i = 0; i < count; i++) {
@@ -17159,10 +17525,12 @@ void igLightSet::vfunc64(const igMatrix44f* m) {
     }
 }
 
+/* Passes the set-up hook on to igGroup. */
 void igLightStateSet::vfunc20(int arg) {
     igGroup::vfunc20(arg);
 }
 
+/* Frees what each light enable attribute keeps in the visual context (attribute slot 0x68). */
 void igLightStateSet::vfunc74() {
     unsigned int count = _lightEnables->_count;
     unsigned int i;
@@ -17230,6 +17598,8 @@ extern "C" igNode* func_0021ED20(UnkLodGroup* lod, float distance) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021ED20);
 #endif
 
+/* Sets the primitive type, count and offset; strips and fans (types 2, 4, 5) also size the strip
+   length list. */
 bool igMorphBase::vfunc54(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
     _primType = primType;
     _numPrims = numPrims;
@@ -17275,9 +17645,13 @@ extern "C" bool func_0021F110(igMorphInstance* instance, int count) {
     return changed;
 }
 
+/* Applies a morph instance's coefficients to its vertex array when any changed: positions and
+   normals from each coefficient's index lists and displacements (alch402); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F4D0);
 
 
+/* Evaluates a morph instance at a time: its morph sequence into its coefficients, then the morph
+   itself (func_0021F4D0) when it has a morph vertex array. */
 extern "C" void func_0021FD90(igMorphInstance* instance, long time) {
     if (instance->_morphSeq) {
         func_00220ED0(instance->_morphSeq, instance, time);
@@ -17289,12 +17663,15 @@ extern "C" void func_0021FD90(igMorphInstance* instance, long time) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021FDE0);
 
+/* Returns strip index's length. */
 unsigned int igMorphBase::vfunc5C(unsigned int index) {
     return _stripLengths->vfunc64(index);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__15igMorphInstanceFPC11igMatrix44f);
 
+/* After igGeometry's hook, sets usage flag 4 on the vertex arrays of all its geometry attributes
+   (func_00213D90). */
 void igMorphInstance::vfunc40() {
     igGeometry::vfunc40();
     func_00213D90(this, 4, 1);
@@ -17359,6 +17736,8 @@ extern "C" void func_002209F0(UnkMorphNode* node) {
 
 extern "C" void func_002209F0(UnkMorphNode* node);
 
+/* Evaluates the morph node's sequence into its coefficients at a time, then applies them
+   (func_002209F0). */
 extern "C" void func_00220BB0(UnkMorphNode* node, long time) {
     if (node->_morphSeq) {
         func_00220EE0(node->_morphSeq, node->_coef, time);
@@ -17422,6 +17801,7 @@ extern "C" void func_00220CF0(igMorphSequence* sequence, int* lo, int* hi, float
     }
 }
 
+/* Evaluates the sequence into the instance's coefficients at a time (func_00220EE0). */
 extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instance, long time) {
     func_00220EE0(sequence, instance->_coef, time);
 }
@@ -17630,11 +18010,14 @@ extern "C" int func_00221680(igMultiTextureShader* shader, igAttr* texture, igTe
     return result;
 }
 
+/* Goes back to one texture stage, not optimized. */
 void igMultiTextureShader::vfunc3C() {
     _numTextureStages = 1;
     _isOptimized = false;
 }
 
+/* Resets to one texture stage, not optimized, and empties the platform pass lists first
+   (alch155). */
 void igMultiTextureShader::vfunc74() {
     _numTextureStages = 1;
     _isOptimized = false;
@@ -17842,6 +18225,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002225D0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00222650);
 
+/* Returns the number of parents in _parentList, 0 when the node has no parent list. */
 int igNode::vfunc54() {
     if (_parentList) {
         return _parentList->_count;
@@ -17849,10 +18233,13 @@ int igNode::vfunc54() {
     return 0;
 }
 
+/* Returns parent number index from _parentList, without a range check. */
 igNode* igNode::vfunc58(int index) {
     return ((igNode**)_parentList->_data)[index];
 }
 
+/* Appends parent to the node's _parentList (uncounted, growing the list when full); always true,
+   and a node without a parent list ignores it. */
 bool igNode::vfunc7C(igNode* parent) {
     if (_parentList) {
         int index = _parentList->getCount();
@@ -17867,6 +18254,8 @@ bool igNode::vfunc7C(igNode* parent) {
     return true;
 }
 
+/* Removes the first occurrence of parent from _parentList; true when it was there, false when
+   absent or when the node has no parent list. */
 bool igNode::vfunc80(igNode* parent) {
     if (_parentList) {
         igResult result;
@@ -17883,6 +18272,8 @@ bool igNode::vfunc80(igNode* parent) {
 }
 
 extern "C" int D_003F68B8;
+/* Adds the inherited flag bits (mask D_003F68B8) to the node and, when any were missing, passes
+   the node's flags on to each parent in turn; func_00214650 is the reverse. */
 void func_00222830(igNode* node, int flags) {
     flags &= D_003F68B8;
     if ((flags & node->_flags) != flags) {
@@ -17893,10 +18284,13 @@ void func_00222830(igNode* node, int flags) {
     }
 }
 
+/* Passes slot 0x24 (the shutdown hook) on to igNamedObject. */
 void igNode::vfunc24() {
     igNamedObject::vfunc24();
 }
 
+/* After igObject's set-up hook, a new node (arg 0) turns on the default flag bits its class
+   gives through slot 0x70. */
 void igNode::vfunc20(int arg) {
     igObject::vfunc20(arg);
     if (!arg) {
@@ -17904,6 +18298,8 @@ void igNode::vfunc20(int arg) {
     }
 }
 
+/* Returns the default flag bits a new node of this class turns on (slot 0x20): none for a plain
+   node. */
 int igNode::vfunc70() {
     return 0;
 }
@@ -17922,11 +18318,14 @@ void igNode::vfunc78(igGroup* group) {
     func_00214250(group, this);
 }
 
+/* After igObject's hook (fields reset or read), stores the class's meta id in _handle, the index
+   the traversals use to find the node's function. */
 void igNode::vfunc30(bool reset) {
     igObject::vfunc30(reset);
     _handle = getMeta()->_id;
 }
 
+/* After igObject's hook, stores the class's meta id in _handle, as slot 0x30 does. */
 void igNode::vfunc40() {
     igObject::vfunc40();
     _handle = getMeta()->_id;
@@ -17943,6 +18342,8 @@ extern igAlphaStateAttr* D_00473DD8;
 extern igStencilFunctionAttr* D_00473DE0;
 extern igCullFaceAttr* D_00473DE8;
 
+/* After igNode's set-up hook, the first instance makes the shadow pass's shared attributes
+   (blend functions, state attributes and stencil test; alch318). */
 void igPlanarShadowShader::vfunc20(int arg) {
     igNode::vfunc20(arg);
     if (!func_0015D920(getMeta(), true)) {
@@ -18018,6 +18419,8 @@ void igPlanarShadowShader::vfunc24() {
     igGroup::vfunc24();
 }
 
+/* Records one shadow receiver: appends the geometry, its matrix and its blend matrices to the
+   three lists. */
 void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blendMat) {
     func_00161B00(_geoms, geom);
     func_00161B00(_mats, mat);
@@ -18530,6 +18933,7 @@ extern "C" void func_00224A60(UnkTransformNode* node, igObject* traversal) {
     func_00224540(node, traversal);
 }
 
+/* Returns the scene graph when name is the info's own name, else asks igInfo. */
 igObject* igSceneInfo::vfunc58(const char* name) {
     if (strcmp(name, _name._string) == 0) {
         return _sceneGraph;
@@ -18537,10 +18941,12 @@ igObject* igSceneInfo::vfunc58(const char* name) {
     return igInfo::vfunc58(name);
 }
 
+/* Base body of slot 0x78 (the end time): 0. */
 long igTransformSource::vfunc78() {
     return 0;
 }
 
+/* Base body of slot 0x74 (the start time): 0. */
 long igTransformSource::vfunc74() {
     return 0;
 }
@@ -19036,6 +19442,8 @@ extern "C" int func_00226460() {
 }
 
 
+/* Says whether a meta is a light attribute: 1 for igLightAttr, func_00226460's answer for
+   igLightStateAttr, else 0. */
 extern "C" int func_002264F0(igMetaObject* meta) {
     if (meta == igLightAttr::_Meta) {
         return 1;
@@ -19051,6 +19459,7 @@ igMetaObject* igTransformSource::getMeta() {
     return _Meta;
 }
 
+/* After igGroup's set-up hook, a new shader runs func_00202750 on its pass mask. */
 void igShader::vfunc20(int arg) {
     igGroup::vfunc20(arg);
     if (!arg) {
@@ -19076,6 +19485,7 @@ extern "C" bool func_00226600(igShader* shader, unsigned int pass) {
     return (((unsigned int*)shader->_passMask->_data)[pass >> 5] & (1 << (pass & 31))) != 0;
 }
 
+/* Frees what every attribute of every pass keeps in the visual context (attribute slot 0x68). */
 void igShader::vfunc74() {
     for (int i = 0; i < _attrLists->getCount(); i++) {
         igRef<igAttrList> list = ((igAttrList**)_attrLists->_data)[i];
@@ -19086,27 +19496,33 @@ void igShader::vfunc74() {
     }
 }
 
+/* After igGroup's set-up hook, marks the shader unconfigured (slot 0x74). */
 void igShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
     vfunc74();
 }
 
+/* Returns the transparency flag. */
 bool igShader2::getIsTransparent() {
     return _isTransparent;
 }
 
+/* Sets whether the traversal draws the shader inside a sorter section. */
 void igShader2::setUseRenderPackage(bool useRenderPackage) {
     _useRenderPackage = useRenderPackage;
 }
 
+/* Returns whether the traversal draws the shader inside a sorter section. */
 bool igShader2::getUseRenderPackage() {
     return _useRenderPackage;
 }
 
+/* Marks the shader unconfigured. */
 void igShader2::vfunc74() {
     _configured = false;
 }
 
+/* True when the shader is not configured yet. */
 bool igShader2::vfunc8C() {
     return !_configured;
 }
@@ -19134,6 +19550,7 @@ void igShaderData::vfunc54(int count) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderDataFi);
 #endif
 
+/* Appends one pass: its push list, pop list and child list. */
 void igShaderData::vfunc58(igObject* push, igObject* pop, igObject* child) {
     func_00161B00(_attrPushLists, push);
     func_00161B00(_attrPopLists, pop);
@@ -19235,6 +19652,8 @@ extern "C" void func_00226CD0(igShaderData* data, int index, igNodeList* list) {
     }
 }
 
+/* After igObject's hook, resizes the child list to the number of push lists (func_00161BB0,
+   func_00161A50) when the counts differ. */
 void igShaderData::vfunc40() {
     igObject::vfunc40();
     if (_attrPushLists->_count != _childLists->_count) {
@@ -19243,6 +19662,9 @@ void igShaderData::vfunc40() {
     }
 }
 
+/* Builds a shader: a new attribute list from the factory's pool becomes the shader data's only
+   push and pop list (after slot 0x5C resets it), then the shader is marked unconfigured; returns
+   true (sig10). */
 bool igShaderFactory::vfunc54(igSimpleShader* shader, igShaderData* data, void* arg) {
     igShaderData* shaderData = shader->_shaderData;
     igRef<igAttrList> list(igAttrList::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -19256,6 +19678,8 @@ igRef<igStringObj> igShaderFactory::vfunc58(const char* name) {
     return NULL;
 }
 
+/* Sets the file caching mode; switching to mode 0 runs slot 0x60 (igIniShaderFactory's empties
+   its file cache). */
 void igShaderFactory::vfunc5C(FILE_CACHING_MODE mode) {
     if (mode != _fileCachingMode) {
         _fileCachingMode = mode;
@@ -19279,6 +19703,8 @@ void func_00226FE0() {
     func_0013B7C0(func_00168110(D_00470910, D_0042B208), D_0043AAD0);
 }
 
+/* For an object that is one of its factories and does not use the persistent cache, hands it to
+   the file under the factory's name (func_00145B40) and returns true; false otherwise. */
 bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
     igShaderFactoryList* list = _factoryList;
     int index = list->find((igShaderFactory*)object);
@@ -19293,6 +19719,7 @@ bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
     return true;
 }
 
+/* Returns the factory with the given name, else the one named D_0043AAC8. */
 igObject* igShaderInfo::vfunc58(const char* name) {
     igObject* found = func_00161F90(_factoryList, igNamedObject_k_name, name);
     if (found) {
@@ -19301,6 +19728,7 @@ igObject* igShaderInfo::vfunc58(const char* name) {
     return func_00161F90(_factoryList, igNamedObject_k_name, D_0043AAC8);
 }
 
+/* True when the shader's data has at least one pass (a push list). */
 bool igShaderProcessor::vfunc58(igSimpleShader* shader, void* arg) {
     return shader->_shaderData->_attrPushLists->_count > 0;
 }
@@ -19392,6 +19820,8 @@ bool igSimpleShader::vfunc90(void* arg) {
     return _configured;
 }
 
+/* Set-up before a draw: updates the shader's data pumps to the traversal's time, when it has a
+   data pump manager. */
 void igSimpleShader::vfunc94(igTraversal* traversal) {
     igDataPumpManager* manager = _dataPumpManager;
     if (manager) {
@@ -19403,14 +19833,17 @@ void igSimpleShader::vfunc94(igTraversal* traversal) {
 void igShaderProcessor::vfunc5C(igSimpleShader* shader, igTraversal* traversal) {
 }
 
+/* Draws the shader through its processor (processor slot 0x60). */
 int igSimpleShader::vfunc98(igTraversal* traversal) {
     return _processor->vfunc60(this, traversal);
 }
 
+/* Sets the shader's data (a counted reference). */
 void igSimpleShader::vfuncA8(igShaderData* shaderData) {
     _shaderData = shaderData;
 }
 
+/* Sets the shader's processor (a counted reference). */
 void igSimpleShader::vfuncAC(igShaderProcessor* processor) {
     _processor = processor;
 }
@@ -19418,6 +19851,10 @@ void igSimpleShader::vfuncAC(igShaderProcessor* processor) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002277B0);
 
 extern "C" void func_001D9B10(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
+/* Builds each bone's world matrix in boneCache from its local pose and its parent's (bone 0 is
+   the root), after the modifiers for that bone (override, override orientation, pre, post) at
+   the traversal's time; a bone with a blend matrix index also gets its inverse joint matrix
+   times the world matrix in blendCache. */
 void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) {
     int i;
     igMatrix44f* inv;
@@ -19485,6 +19922,8 @@ int igSkeleton::vfunc58() {
     return _boneInfoList->_count;
 }
 
+/* Returns the index of the bone named name, compared without case (an unnamed bone compares as
+   D_0042F108), or -1. */
 int igSkeleton::vfunc64(const char* name) {
     int i;
     for (i = 0; i < _boneInfoList->_count; i++) {
@@ -19496,6 +19935,8 @@ int igSkeleton::vfunc64(const char* name) {
     return -1;
 }
 
+/* Returns the next bone from *iterator whose parent is index and leaves the iterator past it; -1
+   at the end. */
 int igSkeleton::vfunc6C(int index, int* iterator) {
     while (*iterator < vfunc58()) {
         igSkeletonBoneInfo* bone = ((igSkeletonBoneInfo**)_boneInfoList->_data)[*iterator];
@@ -19507,6 +19948,7 @@ int igSkeleton::vfunc6C(int index, int* iterator) {
     return -1;
 }
 
+/* Returns child n of bone index (through slot 0x6C), or -1 past the last child. */
 int igSkeleton::vfunc74(int index, int n) {
     int iterator = 0;
     int count = 0;
@@ -19521,6 +19963,7 @@ int igSkeleton::vfunc74(int index, int n) {
     return -1;
 }
 
+/* Counts the children of bone index (through slot 0x6C). */
 int igSkeleton::vfunc70(int index) {
     int iterator = 0;
     int count = 0;
@@ -19535,6 +19978,7 @@ int igSkeleton::vfunc70(int index) {
 }
 
 
+/* Traverses the skin's skinned graph, when it has one; returns the traversal's result or 0. */
 extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal) {
     int result = 0;
     if (skin->_skinnedGraph) {
@@ -19545,22 +19989,28 @@ extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227E90);
 
+/* Replaces the set's attribute list (a counted reference). */
 void igAttrSet::vfunc8C(igAttrList* attributes) {
     _attributes = attributes;
 }
 
+/* qsort comparator over indices into the render package list D_00473FB8: farther packages first. */
 extern "C" int func_00227F90(const void* a, const void* b) {
     igRenderPackage* first = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)a];
     igRenderPackage* second = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)b];
     return second->_distance - first->_distance > 0.0f ? 1 : -1;
 }
 
+/* qsort comparator over indices into the render package list D_00473FB8: by the position of each
+   package's sorting cache entry (12 bytes each). */
 extern "C" int func_00227FF0(const void* a, const void* b) {
     igRenderPackage* first = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)a];
     igRenderPackage* second = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)b];
     return ((char*)first->_sortingCache - (char*)second->_sortingCache) / 12;
 }
 
+/* qsort comparator over indices into the render package list D_00473FB8: by sorting cache entry,
+   later entries first, then nearer packages first. */
 extern "C" int func_00228050(const void* a, const void* b) {
     igRenderPackage* second;
     igRenderPackage* first;
@@ -19575,6 +20025,8 @@ extern "C" int func_00228050(const void* a, const void* b) {
 
 extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
 
+/* Sorts a lone attribute: puts it in the sorter's empty geometry, adds that geometry
+   (func_00229CC0) and empties its attribute list again. */
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager) {
     func_00161B00(sorter->_emptyGeometry->_attributes, attr);
     func_00229CC0(sorter, sorter->_emptyGeometry, manager);
@@ -19594,6 +20046,7 @@ extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager
 }
 
 
+/* Fills the sorter's display list contents from the attribute stack manager (func_00200C80). */
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager) {
     func_00200C80(manager, sorter->_dlist->_contents);
 }
@@ -19642,6 +20095,7 @@ extern "C" void func_00228DB0(igSorter* sorter) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228DB0);
 #endif
 
+/* igSorter's set-up hook; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__8igSorterFi);
 
 #ifdef NON_MATCHING
@@ -19774,6 +20228,7 @@ igDisplayListAttr* igSorter::vfunc54(igAttrStackManager* attrStack) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__8igSorterFP18igAttrStackManager);
 #endif
 
+/* Appends the sorter's light attributes and first attributes to its display list contents. */
 extern "C" void func_00229AA0(igSorter* sorter) {
     igAttr* attr = sorter->_lightAttrs;
     int index = sorter->_dlist->_contents->getCount();
@@ -19930,6 +20385,7 @@ extern "C" void func_0022AC30(igSorter* sorter) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AC30);
 #endif
 
+/* True when other is a key of the same class. */
 bool igStringKey::vfunc54(igPropertyKey* other) {
     igMetaObject* meta;
     bool same = false;
@@ -19947,6 +20403,8 @@ igMetaObject* igStringKey::getMeta() {
     return _Meta;
 }
 
+/* Orders two string keys by strcmp of their values (other is taken as a string key without a
+   check of the result). */
 int igStringKey::vfunc58(igPropertyKey* other) {
     igStringKey* key;
     if (other && ig_object_is_of_type(other, _Meta)) {
@@ -20073,6 +20531,8 @@ extern "C" int func_0022B3D0(igDoubleList* list, double value) {
     return low;
 }
 
+/* Upgrades data read as the older igTimeTransform: the scale becomes a float and the bias in
+   seconds a long in nanoseconds. */
 void igTimeTransform1_5::vfunc4C(igMetaObject* meta) {
     if (igTimeTransform::_Meta == meta) {
         _scaleFloat = _scale;
@@ -20080,12 +20540,15 @@ void igTimeTransform1_5::vfunc4C(igMetaObject* meta) {
     }
 }
 
+/* Maps a time through the transform: scaled in units of 2^18 by _scaleFloat, then _biasLong
+   added. */
 long igTimeTransform1_5::vfunc9C(long time) {
     float scaled = (unsigned int)(time >> 18);
     scaled *= _scaleFloat;
     return ((long)scaled << 18) + _biasLong;
 }
 
+/* After igGroup's set-up hook, a new transform (arg 0) turns on flag bit 2. */
 void igTransform::vfunc20(int arg) {
     igGroup::vfunc20(arg);
     if (!arg) {
@@ -20093,6 +20556,8 @@ void igTransform::vfunc20(int arg) {
     }
 }
 
+/* True when the transform has at most one parent and, when a transform source drives it, the
+   source says the same through its slot 0x6C. */
 bool igTransform::vfunc60() {
     if (vfunc54() > 1) {
         return false;
@@ -20108,6 +20573,8 @@ bool igTransformSource::vfunc6C() {
     return false;
 }
 
+/* Post-multiplies the matrix into _m (func_001D9B90), or hands it to the transform source's slot
+   0x70 when one drives the transform. */
 void igTransform::vfunc64(const igMatrix44f* m) {
     if (!_transformInput) {
         func_001D9B90(&_m, &_m, m);
@@ -20116,13 +20583,17 @@ void igTransform::vfunc64(const igMatrix44f* m) {
     }
 }
 
+/* Base body of slot 0x70 (take a matrix from the transform it drives): ignores it. */
 void igTransformSource::vfunc70(const igMatrix44f* m) {
 }
 
+/* Returns the default flag bits of a new transform: 2. */
 int igTransform::vfunc70() {
     return 2;
 }
 
+/* When a transform source drives the transform, lets the source release its state (slot 0x7C)
+   and sets _m back to identity. */
 void igTransform::vfunc74() {
     if (_transformInput) {
         _transformInput->vfunc7C();
@@ -20186,6 +20657,8 @@ void igTransformSequence::vfunc84(int index, igMatrix44f* m) {
 }
 
 
+/* True when the centre of rotation equals the vector at D_004372C8; igTransform's slot 0x60 asks
+   it. */
 bool igTransformSequence::vfunc6C() {
     return !(_centerOfRotation.x != D_004372C8[0] || _centerOfRotation.y != D_004372C8[1] ||
              _centerOfRotation.z != D_004372C8[2]);
@@ -20246,6 +20719,8 @@ void igTransformSequence1_5::vfunc100() {
     }
 }
 
+/* Returns quaternion key index, or NULL when the quaternion rotation channel (bit 2) is not
+   driven. */
 igQuaternionf* igTransformSequence1_5::vfuncAC(int index) {
     if (_drivenChannels & 2) {
         return &((igQuaternionf*)_quatList->_data)[index];
@@ -20253,6 +20728,9 @@ igQuaternionf* igTransformSequence1_5::vfuncAC(int index) {
     return NULL;
 }
 
+/* Upgrades data read as the older igTransformSequence: key times in seconds move to the
+   nanosecond list and the start time becomes the key frame offset; then the interpolation
+   methods are set to 1, 3 and 1 (translation, rotation, scale). */
 void igTransformSequence1_5::vfunc4C(igMetaObject* meta) {
     if (igTransformSequence::_Meta == meta) {
         if (_timeList) {
@@ -20282,6 +20760,8 @@ void igTransformSequence1_5::setKeyframeTimeOffset(long offset) {
     _keyframeTimeOffset = offset;
 }
 
+/* Sets key frame index from a matrix (translation row, axis lengths as the scale, the rest as
+   the rotation; alch292); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5FiP11igMatrix44f);
 
 extern "C" void func_0013A500(igDataList* list, int index, int count, void* items, int size);
@@ -20323,6 +20803,8 @@ void igTransformSequence1_5::vfunc8C(int index) {
     }
 }
 
+/* Builds key frame index's matrix into m, starting from identity, from the driven channels' keys
+   (func_001DA290, func_001DA6A0, func_001DBE00, func_001DC620); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSequence1_5FiP11igMatrix44f);
 
 extern "C" void func_0022C600() {
@@ -20387,6 +20869,8 @@ void igTransformSequence1_5::vfuncDC(int channel, int mode) {
     }
 }
 
+/* Returns the interpolation method of a driven channel (1 translation, 2 or 4 rotation, 8
+   scale), or -1. */
 int igTransformSequence1_5::vfuncE4(int channel) {
     if (!(_drivenChannels & channel)) {
         return -1;
@@ -20471,10 +20955,14 @@ void igTransformSequence1_5::vfuncEC(int index, int channel, const igVec3f* in, 
         list->set(index * 2 + 1, *out);
     }
 }
+/* Sets key index's in and out tangents in the interpolation data list of the driven channel,
+   growing the list as needed; in assembly. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncEC__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f);
 #endif
 
+/* Returns Euler key index (kept in the quaternion list's x, y, z), or NULL when the Euler
+   rotation channel (bit 4) is not driven. */
 igQuaternionf* igTransformSequence1_5::vfuncB8(int index) {
     if (_drivenChannels & 4) {
         return &((igQuaternionf*)_quatList->_data)[index];
@@ -20630,10 +21118,14 @@ bool igTransformSequence1_5::vfunc54(igMatrix44f& m, long time) {
     func_0022D270(this, &m, index0, index1, frac);
     return true;
 }
+/* Gives the matrix at a time, in assembly: wraps the time (fmodf), finds the key pair and
+   fraction (func_0022D800 for evenly spaced keys, func_0022D670 otherwise) and builds the matrix
+   between them (func_0022D270). */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__22igTransformSequence1_5FR11igMatrix44fl);
 #endif
 
+/* Returns the start time: the key frame offset plus the first key's time (0 without keys). */
 long igTransformSequence1_5::vfunc74() {
     int count = vfunc94();
     long first = 0;
@@ -20643,11 +21135,15 @@ long igTransformSequence1_5::vfunc74() {
     return _keyframeTimeOffset + first;
 }
 
+/* Returns the end time: the key frame offset plus, when there are keys, the duration and the
+   start time. */
 long igTransformSequence1_5::vfunc78() {
     return _keyframeTimeOffset + (vfunc94() ? _animationDuration + vfunc74() : 0);
 }
 
 
+/* Gives the rotation and translation at a time through slot 0x68, resuming the key search from
+   the sequence's own _lastTime. */
 bool igTransformSequence1_5::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
     return vfunc68(q, t, time, &_lastTime, 0);
 }
@@ -20744,11 +21240,15 @@ bool igTransformSequence1_5::vfunc68(igQuaternionf* q, igVec3f* v, long time, in
     func_0022D5C0(this, q, index0, index1, frac);
     return true;
 }
+/* Gives the rotation (func_0022D5C0) and translation (func_0022D180) at a time, after the same
+   key lookup as slot 0x54; in assembly. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__22igTransformSequence1_5FP13igQuaternionfP7igVec3flPii);
 #endif
 
 
+/* Gives the rotation at a time through slot 0x60, resuming the key search from the sequence's
+   own _lastTime. */
 bool igTransformSequence1_5::vfunc5C(igQuaternionf* q, long time) {
     return vfunc60(q, time, &_lastTime, 0);
 }
@@ -20843,10 +21343,14 @@ bool igTransformSequence1_5::vfunc60(igQuaternionf* q, long time, int* lastTime,
     func_0022D5C0(this, q, index0, index1, frac);
     return true;
 }
+/* Gives the rotation at a time (func_0022D5C0), after the same key lookup as slot 0x54; in
+   assembly. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__22igTransformSequence1_5FP13igQuaternionflPii);
 #endif
 
+/* True when the centre of rotation equals the vector at D_004372C8 and no interpolation data
+   list is set; igTransform's slot 0x60 asks it. In assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__22igTransformSequence1_5Fv);
 
 void func_0022E830(igMetaObject* meta) {
@@ -20869,6 +21373,7 @@ extern "C" void func_0022E840(igTraversalFunctionList* list, igMetaObject* meta)
     }
 }
 
+/* Set-up hook: a new traversal takes the base function table D_00473FF8. */
 void igTraversal::vfunc20(int arg) {
     igObject::vfunc20(arg);
     if (!arg) {
@@ -20887,6 +21392,8 @@ void func_0022EA10() {
     }
 }
 
+/* Traverses one node: the node-select callback, when enabled, may skip it or pass it through as
+   a plain group; otherwise the node's function from the traversal's function list runs. */
 extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
     if (traversal->_nodeSelectProcEnabled) {
         int result = ((igTraversalFunction)traversal->_nodeSelectProc)(traversal, node);
@@ -20906,9 +21413,11 @@ extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
     return ((igTraversalFunction*)traversal->_travProcs->_data)[node->_handle](traversal, node);
 }
 
+/* Base body of slot 0x54, run by apply before the walk: empty. */
 void igTraversal::vfunc54(igNode* node) {
 }
 
+/* Base body of slot 0x58, run by apply after the walk: empty. */
 void igTraversal::vfunc58(igNode* node) {
 }
 
@@ -20942,6 +21451,8 @@ void igTraversal::apply(igNode* node) {
     }
 }
 
+/* Sets the traversal function of a node class: the class's meta id is its index in the list
+   (given the next free index when unset), and the list grows to hold it. */
 extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta, igTraversalFunction function) {
     if (func_0015DE80(meta, igNode::_Meta)) {
         int index = meta->_id;
@@ -20959,6 +21470,7 @@ extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta,
     }
 }
 
+/* A traversal function that does nothing and returns 0. */
 extern "C" int func_0022ED30(igTraversal* traversal, igNode* node) {
     return 0;
 }
@@ -20992,6 +21504,8 @@ bool igVertexArrayHelper::vfunc80(unsigned int* format, unsigned int* other) {
 
 extern "C" void func_001A7020(igVertexArray* dst, int dstIndex, igVertexArray* src, int srcIndex, unsigned int* format);
 
+/* Copies vertex srcIndex of src to vertex dstIndex of dst, each component the format word
+   selects (func_001A7020). */
 void igVertexArrayHelper::vfunc64(igVertexArray* src, igVertexArray* dst, int srcIndex, int dstIndex, unsigned int* format) {
     func_001A7020(dst, dstIndex, src, srcIndex, format);
 }
@@ -21097,6 +21611,8 @@ void igVertexArrayHelper::vfunc74(igGeometryAttr* attr) {
         attr->setIndexArray(NULL);
     }
 }
+/* Turns an indexed geometry attribute into plain vertices: vertex index[i] is copied to i in a
+   new array, which replaces the old one, and the index array is dropped (alch159); in assembly. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFP14igGeometryAttr);
 #endif
@@ -21214,6 +21730,9 @@ void igVertexArrayHelper::vfunc6C(igGeometryAttr* src, igGeometryAttr* dst, igUn
     vertices->vfuncB4();
 }
 
+/* Takes a triangle-list attribute and a sorted list of triangle numbers: copies every triangle
+   not in the list into a new vertex array and sets the attribute to the remaining triangles
+   (alch163); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__19igVertexArrayHelperFv);
 
 /* Removes the strips in list (ascending strip indices) from attr's non-indexed triangle strips:
@@ -21561,6 +22080,8 @@ extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va) {
 }
 
 extern "C" void func_0014F610(void* block);
+/* Frees the vertex hash table D_00474028: releases each of its 9991 bucket lists and the table
+   itself. */
 extern "C" void func_00231980() {
     if (D_00474028) {
         for (int i = 0; i < 9991; i++) {
@@ -21573,6 +22094,9 @@ extern "C" void func_00231980() {
     D_00474028 = NULL;
 }
 
+/* Adds a vertex index to the unique list through the vertex hash (func_002317C0): returns its
+   new place when the vertex is new, else drops it again and returns the index of the equal
+   vertex. */
 #ifdef NON_MATCHING
 extern "C" int func_00231A20(int value, igIntList* list, igVertexArray* arg) {
     int index = list->getCount();
@@ -21711,6 +22235,8 @@ void igVertexArrayHelper::vfunc7C(igGeometryAttr* attr, unsigned int* format, un
         }
     }
 }
+/* Rebuilds an attribute's vertex array in a format merged from its own and the two given format
+   words (rename38); in assembly. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__19igVertexArrayHelperFP14igGeometryAttrPUiPUi);
 #endif
@@ -21797,6 +22323,8 @@ extern "C" void func_00232640(igVec3f* normal, igVertexArray* array, int i0, int
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__19igVertexArrayHelperFP14igGeometryAttrff);
 
+/* Makes a new triangle-list attribute of count triangles in the source's vertex format and fills
+   it from the source through slot 0x6C. */
 void igVertexArrayHelper::vfuncA8(igGeometryAttr* source, int count) {
     igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
     attr->vfunc94(IG_GFX_DRAW_TRIANGLES, count, 0);
@@ -21973,6 +22501,8 @@ void igVertexArrayHelper::vfunc90(igGeometryAttr* attr) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayHelperFP14igGeometryAttr);
 #endif
 
+/* For an indexed triangle list at offset 0, runs slot 0xB0 on the index array and sets the
+   attribute to _numIndices / 3 triangles (alch126). */
 void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
     if (attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_offset == 0 && attr->_indexArray) {
         vfuncB0(attr->_indexArray);
@@ -22024,10 +22554,13 @@ void igVertexArrayHelper::vfuncA0(igGeometry* geometry) {
     }
 }
 
+/* Passes the set-up hook on to igEnvironmentMapShader2. */
 void igPsx2EnvironmentMapShader::vfunc20(int arg) {
     igEnvironmentMapShader2::vfunc20(arg);
 }
 
+/* Shutdown hook: runs slot 0xC0 when func_0015D920(meta, true) is false for its class, then
+   igEnvironmentMapShader2's hook. */
 void igPsx2EnvironmentMapShader::vfunc24() {
     if (!func_0015D920(getMeta(), true)) {
         vfuncC0();
@@ -22160,6 +22693,8 @@ void igPsx2EnvironmentMapShader::vfuncC8(igCapabilityManager* manager) {
     _multiPassEnable = NULL;
 }
 
+/* The PS2 environment-map shader's refresh step (slot 0xAC) that a compiled graph runs when it
+   instantiates; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2EnvironmentMapShaderFP11igTraversal);
 
 extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager);
@@ -22444,30 +22979,37 @@ extern "C" void func_00236BE0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
     }
 }
 
+/* Empty body of slot 0xB0 (igCompileTraversal calls it with mode 0 or 1). */
 void igPsx2EnvironmentMapShader::vfuncB0(int mode) {
 }
 
+/* Base answer of slot 0xB4: 0. */
 int igEnvironmentMapShader2::vfuncB4() {
     return 0;
 }
 
+/* Marks the shader unconfigured. */
 void igEnvironmentMapShader2::vfunc74() {
     _configured = false;
 }
 
+/* A shader never reports itself unshared (slot 0x60). */
 bool igEnvironmentMapShader2::vfunc60() {
     return false;
 }
 
+/* True when the group has at least one child. */
 bool igGroup::vfunc5C() {
     int count = _childList ? _childList->_count : 0;
     return count > 0;
 }
 
+/* Kind number of slot 0x88: 0 for a plain group (igGeometry gives 1). */
 int igGroup::vfunc88() {
     return 0;
 }
 
+/* Replaces the node's _flags with arg. */
 void igNode::setFlags(int arg) {
     _flags = arg;
 }
@@ -22482,6 +23024,7 @@ igMetaObject* igTraversal::getMeta() {
     return _Meta;
 }
 
+/* Sets the user time _timeLong. */
 void igTraversal::setTimeLong(long time) {
     _timeLong = time;
 }
@@ -22492,15 +23035,18 @@ igMetaObject* igTransformSequence1_5::getMeta() {
 }
 
 
+/* Forwards to slot 0x5C (rotation at a time). */
 bool igTransformSequence1_5::vfuncCC(igQuaternionf* q, long time) {
     return vfunc5C(q, time);
 }
 
 
+/* Forwards to slot 0x64 (rotation and translation at a time). */
 bool igTransformSequence1_5::vfuncD0(igQuaternionf* q, igVec3f* t, long time) {
     return vfunc64(q, t, time);
 }
 
+/* Removes key frame index from the time list and from each driven channel's key list. */
 void igTransformSequence1_5::vfunc88(int index) {
     func_0013A690(_timeListLong, index, sizeof(long));
     if (_drivenChannels & 1) {
@@ -22529,6 +23075,7 @@ void igTransformSequence1_5::vfunc90(int count) {
     }
 }
 
+/* Sets key index's time when index is in range. */
 void igTransformSequence1_5::vfuncD4(int index, long time) {
     igLongList* list = _timeListLong;
     if (list->_count && index >= 0 && index < list->_count) {
@@ -22536,6 +23083,7 @@ void igTransformSequence1_5::vfuncD4(int index, long time) {
     }
 }
 
+/* Sets translation key index when the channel is driven and index is in range. */
 void igTransformSequence1_5::vfunc98(int index, const igVec3f& value) {
     if (_drivenChannels & 1) {
         igVec3fList* list = _xlateList;
@@ -22545,6 +23093,7 @@ void igTransformSequence1_5::vfunc98(int index, const igVec3f& value) {
     }
 }
 
+/* Sets quaternion key index when the quaternion channel (bit 2) is driven and index is in range. */
 void igTransformSequence1_5::vfuncA8(int index, const igQuaternionf& value) {
     if (_drivenChannels & 2) {
         igQuaternionfList* list = _quatList;
@@ -22554,6 +23103,8 @@ void igTransformSequence1_5::vfuncA8(int index, const igQuaternionf& value) {
     }
 }
 
+/* Writes Euler key index as (x, y, z, 0) in the quaternion list when channel bit 4 is driven,
+   without a range check. */
 void igTransformSequence1_5::vfuncB4(int index, const igVec3f& value) {
     if (_drivenChannels & 4) {
         float z = value.z;
@@ -22567,6 +23118,7 @@ void igTransformSequence1_5::vfuncB4(int index, const igVec3f& value) {
     }
 }
 
+/* Sets scale key index when the scale channel (bit 8) is driven and index is in range. */
 void igTransformSequence1_5::vfuncBC(int index, const igVec3f& value) {
     if (_drivenChannels & 8) {
         igVec3fList* list = _scaleList;
@@ -22576,24 +23128,30 @@ void igTransformSequence1_5::vfuncBC(int index, const igVec3f& value) {
     }
 }
 
+/* Returns the time added to every key time. */
 long igTransformSequence1_5::getKeyframeTimeOffset() {
     return _keyframeTimeOffset;
 }
 
+/* Sets the animation's length in nanoseconds. */
 void igTransformSequence1_5::setAnimationDuration(long duration) {
     _animationDuration = duration;
 }
 
+/* After a read, a duration of -1 becomes the last key time minus the first. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__22igTransformSequence1_5Fv);
 
+/* Ignores the key search state and gives the matrix at a time through slot 0x54. */
 bool igTransformSequence::vfunc58(igMatrix44f& m, long time, int* extra, int extra2) {
     return vfunc54(m, time);
 }
 
+/* Sets whether the keys are evenly spaced in time. */
 void igTransformSequence::setUniformTimeEnabled(bool uniformTimeEnabled) {
     _uniformTimeEnabled = uniformTimeEnabled;
 }
 
+/* Resets the key search: _lastTime goes back to 1 (igTransform's slot 0x74 calls this). */
 void igTransformSequence::vfunc7C() {
     _lastTime = 1;
 }
@@ -22604,6 +23162,8 @@ igMetaObject* igTransformSequence::getMeta() {
 }
 
 
+/* Takes the rotation quaternion out of the matrix from slot 0x58; returns the matrix getter's
+   result. */
 bool igTransformSequence::vfunc60(igQuaternionf* q, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
@@ -22612,19 +23172,24 @@ bool igTransformSequence::vfunc60(igQuaternionf* q, long time, int* extra, int e
 }
 
 
+/* Forwards to slot 0x5C (rotation at a time). */
 bool igTransformSequence::vfuncCC(igQuaternionf* q, long time) {
     return vfunc5C(q, time);
 }
 
 
+/* Forwards to slot 0x64 (rotation and translation at a time). */
 bool igTransformSequence::vfuncD0(igQuaternionf* q, igVec3f* t, long time) {
     return vfunc64(q, t, time);
 }
 
+/* Copies m into the transform's matrix _m. */
 void igTransform::setM(const igMatrix44f& m) {
     _m = m;
 }
 
+/* Sets _target; a transform with a target is skipped when bounding boxes are transformed
+   (func_00203180). */
 void igTransform::setTarget(int target) {
     _target = target;
 }
@@ -22634,25 +23199,33 @@ igMetaObject* igTimeTransform1_5::getMeta() {
     return _Meta;
 }
 
+/* Sets the time bias in nanoseconds. */
 void igTimeTransform1_5::setBiasLong(long bias) {
     _biasLong = bias;
 }
 
+/* Returns the time bias in nanoseconds. */
 long igTimeTransform1_5::getBiasLong() {
     return _biasLong;
 }
 
+/* Sets the time scale. */
 void igTimeTransform1_5::setScaleFloat(float scale) {
     _scaleFloat = scale;
 }
 
+/* Returns the time scale. */
 float igTimeTransform1_5::getScaleFloat() {
     return _scaleFloat;
 }
 
+/* Base body of slot 0x74 (release what the node keeps in the visual context): nothing to
+   release. */
 void igNode::vfunc74() {
 }
 
+/* Base answer of slot 0x54, which igSimpleShader's slot 0x8C adds to its own "needs set-up"
+   test: 0. */
 int igShaderProcessor::vfunc54(igSimpleShader* shader) {
     return 0;
 }
@@ -22667,10 +23240,12 @@ igMetaObject* igSkeleton::getMeta() {
     return _Meta;
 }
 
+/* Returns _jointCount. */
 int igSkeleton::getJointCount() {
     return _jointCount;
 }
 
+/* Returns bone index's name, D_0042F108 when it has none. */
 const char* igSkeleton::vfunc60(int index) {
     const char* name = ((igSkeletonBoneInfo**)_boneInfoList->_data)[index]->_name._string;
     if (name) {
@@ -22679,6 +23254,7 @@ const char* igSkeleton::vfunc60(int index) {
     return D_0042F108;
 }
 
+/* Returns bone index's parent index. */
 int igSkeleton::vfunc68(int index) {
     return ((igSkeletonBoneInfo**)_boneInfoList->_data)[index]->_parentIdx;
 }
@@ -22688,6 +23264,8 @@ igMetaObject* igSimpleShader::getMeta() {
     return _Meta;
 }
 
+/* True when the shader needs setting up: it is unconfigured, or its processor says so (processor
+   slot 0x54). */
 bool igSimpleShader::vfunc8C() {
     return igShader2::vfunc8C() || _processor->vfunc54(this);
 }
@@ -22702,6 +23280,7 @@ igMetaObject* igShaderFactory::getMeta() {
     return _Meta;
 }
 
+/* Empty body of slot 0x64. */
 void igShaderFactory::vfunc64() {
 }
 
@@ -22720,6 +23299,7 @@ igMetaObject* igShader::getMeta() {
     return _Meta;
 }
 
+/* Kind number of slot 0x88: 1, as for igGeometry. */
 int igShader::vfunc88() {
     return 1;
 }
@@ -22780,10 +23360,12 @@ void igPlanarShadowShader::vfunc74() {
     _unused = NULL;
 }
 
+/* Sets the set's _trigger flag. */
 void igAttrSet::setTrigger(bool trigger) {
     _trigger = trigger;
 }
 
+/* Base body of slot 0x5C (whether the node has children): a plain node has none. */
 bool igNode::vfunc5C() {
     return false;
 }
@@ -22798,6 +23380,7 @@ igMetaObject* igMorphInstance::getMeta() {
     return _Meta;
 }
 
+/* Kind number of slot 0x88: 1 for geometry (a plain group gives 0). */
 int igGeometry::vfunc88() {
     return 1;
 }
@@ -22807,6 +23390,7 @@ igMetaObject* igMorphBase::getMeta() {
     return _Meta;
 }
 
+/* Sets strip index's length. */
 void igMorphBase::vfunc58(unsigned int index, unsigned int length) {
     _stripLengths->vfunc60(index, length);
 }
@@ -22856,10 +23440,13 @@ igMetaObject* igFrustCullTraversal::getMeta() {
     return _Meta;
 }
 
+/* Sets the traversal's sorter (a counted reference). */
 void igCommonTraversal::vfunc6C(igSorter* sorter) {
     _sorter = sorter;
 }
 
+/* Sets the traversal's time: the base time (and a fresh read next time) when no time is pushed,
+   else the top of _timeStack. */
 void igCommonTraversal::setTimeLong(long time) {
     igLongStack* stack = _timeStack;
     if (stack->getCount() == 0) {
@@ -22885,6 +23472,8 @@ igMetaObject* igCommonTraversal::getMeta() {
     return _Meta;
 }
 
+/* A camera never reports itself unshared (slot 0x60), so it is not treated as a single-parent
+   subtree. */
 bool igCamera::vfunc60() {
     return false;
 }
@@ -22909,22 +23498,27 @@ igMetaObject* igAnimationCombiner::getMeta() {
     return _Meta;
 }
 
+/* Returns the _hierarchyUpdated flag. */
 bool igAnimationCombiner::getHierarchyUpdated() {
     return _hierarchyUpdated;
 }
 
+/* Returns the bone matrix array. */
 igMatrix44f* igAnimationCombiner::getBoneMatrixArray() {
     return _boneMatrixArray;
 }
 
+/* Returns the address of bone matrix index, without a range check. */
 igMatrix44f* igAnimationCombiner::vfunc68(int index) {
     return &_boneMatrixArray[index];
 }
 
+/* Returns the blend matrix array. */
 igMatrix44f* igAnimationCombiner::getBlendMatrixArray() {
     return _blendMatrixArray;
 }
 
+/* Returns the address of blend matrix index, without a range check. */
 igMatrix44f* igAnimationCombiner::vfunc70(int index) {
     return &_blendMatrixArray[index];
 }
@@ -22934,6 +23528,7 @@ igMetaObject* igActor::getMeta() {
     return _Meta;
 }
 
+/* An actor never reports itself unshared (slot 0x60). */
 bool igActor::vfunc60() {
     return false;
 }
@@ -23003,6 +23598,7 @@ igMetaObject* igAnimationSystem::getMeta() {
     return _Meta;
 }
 
+/* True when the system has an animation hierarchy. */
 bool igAnimationSystem::vfunc54() {
     return _animHierarchy != NULL;
 }
@@ -23092,6 +23688,7 @@ igMetaObject* igBillboard::getMeta() {
     return _Meta;
 }
 
+/* A billboard never reports itself unshared (slot 0x60). */
 bool igBillboard::vfunc60() {
     return false;
 }
@@ -23116,9 +23713,11 @@ igMetaObject* igCamera::getMeta() {
     return _Meta;
 }
 
+/* Empty body of the camera's slot 0x84. */
 void igCamera::vfunc84() {
 }
 
+/* Empty body of the camera's slot 0x88. */
 void igCamera::vfunc88() {
 }
 
