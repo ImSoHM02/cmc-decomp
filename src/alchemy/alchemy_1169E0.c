@@ -1263,6 +1263,8 @@ extern "C" void func_001183F0() {
     }
 }
 
+/* Registers igUnsignedCharArrayMetaField when needed and returns a new field of that class from
+   pool. */
 extern "C" igMetaField* ig_unsigned_char_array_meta_field_instantiate_from_pool(igMemoryPool* pool) {
     igUnsignedCharArrayMetaField::registerClass();
     return (igMetaField*)func_0015D620(igUnsignedCharArrayMetaField::_Meta, pool);
@@ -1456,10 +1458,13 @@ igMetaObject* igPsx2ThreadManager::getClassMeta() {
     return _Meta;
 }
 
+/* Thread module start: creates the thread manager D_00470B30 with a master thread
+   (func_0016DAA0). */
 extern "C" void func_00118D00() {
     func_0016DAA0();
 }
 
+/* Thread module end: removes the master thread and releases the thread manager (func_0016DB50). */
 extern "C" void func_00118D10() {
     func_0016DB50();
 }
@@ -1470,6 +1475,7 @@ extern "C" char D_004264F8[];
 extern "C" const char* D_003ED860[];
 extern "C" int D_003ED880[];
 
+/* Returns the meta enum of igThread's _priority field, building it on first use (six values). */
 extern "C" igMetaEnum* func_00118D20() {
     if (!D_0046F430) {
         D_0046F430 = func_0015BF90(D_004264F8, D_003ED860, D_003ED880, 6);
@@ -1482,6 +1488,7 @@ extern "C" char D_00426528[];
 extern "C" const char* D_003ED898[];
 extern "C" int D_003ED8A0[];
 
+/* Returns the meta enum of igThread's _state field, building it on first use (two values). */
 extern "C" igMetaEnum* func_00118D80() {
     if (!D_0046F438) {
         D_0046F438 = func_0015BF90(D_00426528, D_003ED898, D_003ED8A0, 2);
@@ -1494,6 +1501,7 @@ extern "C" char D_00426550[];
 extern "C" const char* D_003ED8A8[];
 extern "C" int D_003ED8B8[];
 
+/* Returns the meta enum of igThread's _scope field, building it on first use (three values). */
 extern "C" igMetaEnum* func_00118DE0() {
     if (!D_0046F440) {
         D_0046F440 = func_0015BF90(D_00426550, D_003ED8A8, D_003ED8B8, 3);
@@ -1506,6 +1514,7 @@ extern "C" char D_00426568[];
 extern "C" const char* D_003ED8C8[];
 extern "C" int D_003ED8D0[];
 
+/* Returns the meta enum of igThread's _type field, building it on first use (two values). */
 extern "C" igMetaEnum* func_00118E40() {
     if (!D_0046F448) {
         D_0046F448 = func_0015BF90(D_00426568, D_003ED8C8, D_003ED8D0, 2);
@@ -2952,6 +2961,7 @@ extern "C" void func_0011DB70() {
     }
 }
 
+/* Registers igQueue when needed and returns a new queue from pool. */
 extern "C" igQueue* ig_queue_instantiate_from_pool(igMemoryPool* pool) {
     igQueue::registerClass();
     return (igQueue*)func_0015D620(igQueue::_Meta, pool);
@@ -3135,6 +3145,8 @@ extern "C" char D_00426C18[];
 extern "C" const char* D_003EDE98[];
 extern "C" int D_003EDEA8[];
 
+/* Returns the meta enum of igPluginRepository's _locationType field, building it on first use
+   (three values). */
 extern "C" igMetaEnum* func_0011E5D0() {
     if (!D_0046F758) {
         D_0046F758 = func_0015BF90(D_00426C18, D_003EDE98, D_003EDEA8, 3);
@@ -3461,6 +3473,8 @@ void igObjectList::registerClass() {
     func_0015E780(ig_object_list_ark_register);
 }
 
+/* Registers igObjectList with the meta system as a child of igDataList (no abstract proxy) and
+   returns the registration. */
 igObjectRef ig_object_list_ark_register() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &igObjectList::_Meta, igDataList::arkRegister,
@@ -3885,6 +3899,8 @@ extern "C" char D_00426FC0[];
 extern "C" const char* D_003EE1E0[];
 extern "C" int D_003EE1F0[];
 
+/* Returns the meta enum of igMemoryRefMetaField's _resetMethod field, building it on first use
+   (four values). */
 extern "C" igMetaEnum* func_00120B30() {
     if (!D_0046F918) {
         D_0046F918 = func_0015BF90(D_00426FC0, D_003EE1E0, D_003EE1F0, 4);
@@ -4525,10 +4541,12 @@ igMetaObject* igFile::getClassMeta() {
     return _Meta;
 }
 
+/* Memory-file module start: creates the memory-file list D_00470A88 (func_00151AD0). */
 extern "C" void func_00122B70() {
     func_00151AD0();
 }
 
+/* Memory-file module end: releases the memory-file list (func_00151B00). */
 extern "C" void func_00122B80() {
     func_00151B00();
 }
@@ -4927,10 +4945,12 @@ igMetaObject* igPsx2Media::getClassMeta() {
     return _Meta;
 }
 
+/* Media module start: creates the media list D_00470A80 (func_0014DED0). */
 extern "C" void func_00123E70() {
     func_0014DED0();
 }
 
+/* Media module end: forgets the default media and the media list (func_0014DF50). */
 extern "C" void func_00123E80() {
     func_0014DF50();
 }
@@ -5879,6 +5899,7 @@ void igIGBFile::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* IGB module start: reads the IGB file's registry setting (func_00149B60). */
 extern "C" void func_00126CE0() {
     func_00149B60();
 }
@@ -5946,6 +5967,7 @@ igMetaObject* igPsx2Folder::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igFloatMetaField when needed and returns a new field of that class from pool. */
 extern "C" igMetaField* ig_float_meta_field_instantiate_from_pool(igMemoryPool* pool) {
     igFloatMetaField::registerClass();
     return (igMetaField*)func_0015D620(igFloatMetaField::_Meta, pool);
@@ -5999,6 +6021,7 @@ extern "C" void func_00127250() {
     }
 }
 
+/* Registers igFloatArrayMetaField when needed and returns a new field of that class from pool. */
 extern "C" igMetaField* ig_float_array_meta_field_instantiate_from_pool(igMemoryPool* pool) {
     igFloatArrayMetaField::registerClass();
     return (igMetaField*)func_0015D620(igFloatArrayMetaField::_Meta, pool);
@@ -6080,6 +6103,7 @@ extern "C" char D_00427C28[];
 extern "C" const char* D_003EED88[];
 extern "C" int D_003EED98[];
 
+/* Returns the meta enum of igFile's _readMode field, building it on first use (three values). */
 extern "C" igMetaEnum* func_00127670() {
     if (!D_0046FF48) {
         D_0046FF48 = func_0015BF90(D_00427C28, D_003EED88, D_003EED98, 3);
@@ -6092,6 +6116,7 @@ extern "C" char D_00427CC8[];
 extern "C" const char* D_003EEDB0[];
 extern "C" int D_003EEDE0[];
 
+/* Returns the meta enum of igFile's _openMode field, building it on first use (nine values). */
 extern "C" igMetaEnum* func_001276D0() {
     if (!D_0046FF50) {
         D_0046FF50 = func_0015BF90(D_00427CC8, D_003EEDB0, D_003EEDE0, 9);
@@ -6631,10 +6656,12 @@ void igErrorHandler::arkRegisterFields() {
     func_0015E080(func_00128E20);
 }
 
+/* Error handler module start: creates the error handler (func_0013FB70). */
 extern "C" void func_00128E10() {
     func_0013FB70();
 }
 
+/* Error handler module end: releases the error handler for good (func_0013FB80). */
 extern "C" void func_00128E20() {
     func_0013FB80();
 }
@@ -6807,6 +6834,8 @@ extern "C" char D_004284A0[];
 extern "C" const char* D_003EF210[];
 extern "C" int D_003EF218[];
 
+/* Returns the meta enum of igDriverDatabase's _overrideMode field, building it on first use (two
+   values). */
 extern "C" igMetaEnum* func_001295E0() {
     if (!D_00470168) {
         D_00470168 = func_0015BF90(D_004284A0, D_003EF210, D_003EF218, 2);
@@ -7245,6 +7274,7 @@ void igDirectory::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Directory entry module start: registers the directory entry classes (func_0013AFD0). */
 extern "C" void func_0012AA20() {
     func_0013AFD0();
 }
@@ -7254,6 +7284,7 @@ extern "C" char D_00428888[];
 extern "C" const char* D_003EF460[];
 extern "C" int D_003EF470[];
 
+/* Returns the meta enum of igDirEntry's _refType field, building it on first use (three values). */
 extern "C" igMetaEnum* func_0012AA30() {
     if (!D_00470288) {
         D_00470288 = func_0015BF90(D_00428888, D_003EF460, D_003EF470, 3);
@@ -7266,6 +7297,8 @@ extern "C" char D_004288A0[];
 extern "C" const char* D_003EF480[];
 extern "C" int D_003EF490[];
 
+/* Returns the meta enum of igDirEntry's _resolveMethod field, building it on first use (three
+   values). */
 extern "C" igMetaEnum* func_0012AA90() {
     if (!D_00470290) {
         D_00470290 = func_0015BF90(D_004288A0, D_003EF480, D_003EF490, 3);
@@ -14112,10 +14145,13 @@ int igEnumMetaField::vfunc64() {
     return 4;
 }
 
+/* Creates the error handler singleton (func_0013FBE0). */
 extern "C" void func_0013FB70() {
     func_0013FBE0();
 }
 
+/* Releases the error handler singleton D_00470938 and sets D_0046E818 so that it is not made
+   again. */
 extern "C" void func_0013FB80() {
     if (D_00470938) {
         igObjectRef::release(D_00470938);
@@ -14124,6 +14160,8 @@ extern "C" void func_0013FB80() {
     D_0046E818 = true;
 }
 
+/* Returns the error handler singleton D_00470938, creating it on first use once igErrorHandler
+   is registered and unless it was shut down. */
 extern "C" igErrorHandler* func_0013FBE0() {
     if (!D_00470938 && igErrorHandler::_Meta && !D_0046E818) {
         D_00470938 = igErrorHandler::instantiateFromPool(NULL);
@@ -14131,6 +14169,7 @@ extern "C" igErrorHandler* func_0013FBE0() {
     return D_00470938;
 }
 
+/* Does nothing. */
 extern "C" void func_0013FC40() {
 }
 
@@ -16363,6 +16402,8 @@ extern "C" igResult func_00149AB0(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Reads the IGB file's bool setting D_00429EF0 from section 2 of the core registry into
+   D_0046E820 (default false). */
 extern "C" void func_00149B60() {
     func_001668A0(D_00470908->_registry, 2, D_00429EF0, &D_0046E820, false, 0);
 }
@@ -17713,6 +17754,7 @@ extern "C" void* func_0014DE20(const char* path) {
     return D_00470A68;
 }
 
+/* Creates the media list D_00470A80 in the default pool. */
 extern "C" void func_0014DED0() {
     D_00470A80.instantiate(func_001523F0());
 }
@@ -17721,6 +17763,7 @@ extern "C" void func_0014DF40(igMedia* media) {
     func_00161B00(D_00470A80, media);
 }
 
+/* Forgets the default media D_00470A68 and drops the media list D_00470A80. */
 extern "C" void func_0014DF50() {
     D_00470A68 = NULL;
     D_00470A80 = NULL;
