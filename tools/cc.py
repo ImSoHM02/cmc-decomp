@@ -23,6 +23,7 @@ config/stable_units.txt built by another compiler (every unit with CC_STABLE=all
 CC_STABLE=off), the compile runs until one object has been written STABLE_LEAD times more
 than any other (stable_compile).
 """
+import bisect
 import copy
 import io
 import os
@@ -373,6 +374,11 @@ def main():
             weak = {s.name for s in self.symtab.symbols
                     if s.type == 2 and s.bind in (STB_WEAK, STB_MW_INLINE)}
             return [f for f in functions if f.function_name not in weak]
+
+        def pack(self):
+            if SINIT_TEMP_NAMES:
+                drop_temp_names(self, SINIT_TEMP_NAMES)
+            return super().pack()
     gap.Elf = Elf
     # mwccgap first compiles the file as it is (the INCLUDE_ASM functions absent), then again
     # with an asm stub per INCLUDE_ASM function; keep the first object (plain_c_codegen).
@@ -580,11 +586,45 @@ def replace_sinit(symbol_name, temp_file_name, c_file_name):
     3.0b38 garbles the constructor-table pointer's name past that width
     ('.p__sinit_tmpXXXX.c<spaces>.p__sinit_tmpXXXX.c '), which mwccgap's version rejects.
     The names are local and never reach the image, so a plain replacement is enough.
-    A copy inline_refs() prepared is named after the source file it stands for."""
+    A copy inline_refs() prepared is named after the source file it stands for.
+    mwccgap appends the new name to .strtab and leaves the old one there unused; the
+    temporary name is recorded so that drop_temp_names() removes it (lane tools4)."""
+    SINIT_TEMP_NAMES.add(temp_file_name)
     real = INLINE_REFS_COPY.match(c_file_name)
     if real:
         c_file_name = real.group(1) + ".c"
     return symbol_name.replace(temp_file_name, c_file_name).rstrip()
+
+
+SINIT_TEMP_NAMES = set()  # the temporary file names replace_sinit() renamed
+
+
+def drop_temp_names(elf, temp_names):
+    """Remove from elf's .strtab the strings no symbol uses that name a temporary file
+    (the static initialiser's old names, which replace_sinit() renamed), and move every
+    symbol's st_name to the shortened table. Without this the object holds the random
+    temporary name, so two builds give different objects (handoff/flake3.md)."""
+    strings = elf.strtab.symbols
+    starts, pos = [], 0
+    for s in strings:
+        starts.append(pos)
+        pos += len(s.encode("utf8")) + 1
+    used = set()
+    for sym in elf.symtab.symbols:
+        used.add(bisect.bisect_right(starts, sym.st_name) - 1)
+    keep = [i for i, s in enumerate(strings)
+            if i in used or not any(t in s for t in temp_names)]
+    if len(keep) == len(strings):
+        return
+    new_start, pos = {}, 0
+    for i in keep:
+        new_start[i] = pos
+        pos += len(strings[i].encode("utf8")) + 1
+    for sym in elf.symtab.symbols:
+        i = bisect.bisect_right(starts, sym.st_name) - 1
+        sym.st_name = new_start[i] + sym.st_name - starts[i]
+    elf.strtab.symbols = [strings[i] for i in keep]
+    elf.strtab.data = b"".join(s.encode("utf8") + b"\x00" for s in elf.strtab.symbols)
 
 
 # inline_refs(): an inline function's definition with a body, and an INCLUDE_ASM line.
