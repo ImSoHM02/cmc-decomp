@@ -468,8 +468,18 @@ s32 script_op_415750_2(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_2);
 #endif
 
-/* A long step machine (4592 bytes, asm) that moves the current actor over the board with the camera
- * following (cam_move_target, entry_chain_*, board_cell_kind); not read in detail. */
+/* Script opcode, run in steps (g_script_step): moves the current actor (g_current_actor) in an arc
+ * to a cell, the cursor cell when its operand byte is 0, else the cell in D_005098F1/D_005098F2;
+ * at the end restores the camera state and skips the operand (returns 0x81).
+ * 0: start and target positions and cell heights; func_00362940 fills D_00493748-D_00493760
+ *   for the actor's move pattern.
+ * 4: camera state 0x10, actor flag 0x4000, the landing kind from board_cell_kind; with bit 0 of
+ *   D_00493748 the top of the arc is 10 above 1.25 * (start height + D_00493750).
+ * 5-9: animates the height up and down (anim_start twice), the camera follows when the target is
+ *   the AI's cell (cam_move_target), and the actor lands on the cell (xform_move_to).
+ * 10-15: by the landing kind, stage entries along an entry chain (stage_entry_create,
+ *   entry_chain_track_setup, rand_n), a sound and func_0036C180 on the cell.
+ * 16: camera state back from g_board 0x46 (camera_set_state), flag 0x4000 cleared. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_3);
 
 /* Turns the current actor to the next quarter turn when the buttons just pressed (D_00486652) have
