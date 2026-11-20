@@ -1305,8 +1305,8 @@ extern "C" {
 void actor_set_card(UnkActor *actor, u16 id, s32 mode);
 void board_cells_keep_flags(Board *board, s32 arg1);
 void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
-igRef<igObject> func_00367E90(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
-igRef<igObject> func_003687C0(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igRef<igObject> board_move_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igRef<igObject> board_attack_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 }
 /* Script opcode: the actor in the list slot at the cursor takes owner slot / 16 and the level and
  * card of g_battle_state.cards[slot]; then the board view is switched on (flag 0x100000) and
@@ -1326,9 +1326,9 @@ extern "C" s32 script_op_list_actor_load_card(void) {
     }
     board_set_flags(g_board, 0x100000, 1);
     board_cells_keep_flags(g_board, 0xFFEE);
-    g_board->refC0 = func_00367E90(g_board, 1, 0, -1, 0x20000000, 0.1f);
+    g_board->refC0 = board_move_highlight_build(g_board, 1, 0, -1, 0x20000000, 0.1f);
     scene_attrset_add_node(g_scene, 9, g_board->refC0);
-    g_board->refB8 = func_003687C0(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
+    g_board->refB8 = board_attack_highlight_build(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
     scene_attrset_add_node(g_scene, 9, g_board->refB8);
     return 1;
 }

@@ -499,7 +499,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002BD980` | `script_op_4152E0_2` | function | game/game_2BB7A0 | namefill1 |
 | `func_002BDCB0` | `script_op_4152E0_3` | function | game/game_2BB7A0 | namefill1 |
 | `func_002BE5A0` | `script_op_415300_5` | function | game/game_2BB7A0 | namefill1 |
-| `func_002BEBD0` | `script_op_415300_8` | function | game/game_2BB7A0 | namefill1 |
 | `func_002BF730` | `script_op_415300_13` | function | game/game_2BB7A0 | namefill1 |
 | `func_002BF900` | `script_op_415300_16` | function | game/game_2BB7A0 | namefill1 |
 | `func_002C0880` | `script_op_415300_31` | function | game/game_2BFB00 | namefill1 |
@@ -3900,3 +3899,12 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc58__10igDirEntryFv` | `vfunc58__10igDirEntryFP8igObject` | function | alchemy/alchemy_1169E0 | fold15 |
 | `vfunc58__16igObjectDirEntryFv` | `vfunc58__16igObjectDirEntryFP8igObject` | function | alchemy/alchemy_1169E0 | fold15 |
 | `script_op_4171B0_10` | `script_op_side_script_voice_wait` | function | game/game_378090 | cdraft14 |
+| `atan2` | `fmod` | function | sdk/sdk | bigname4 |
+| `__ieee754_atan2` | `__ieee754_fmod` | function | sdk/sdk | bigname4 |
+| `func_0035D610` | `board_make_entries_from_nodes` | function | game/game_35A5E0 | bigname4 |
+| `func_003B0460` | `ray_probe_test_geometry` | function | game/game_3AC190 | bigname4 |
+| `func_0035C240` | `board_fade_cursor_blockers` | function | game/game_35A5E0 | bigname4 |
+| `func_00367E90` | `board_move_highlight_build` | function | game/game_3654B0 | bigname4 |
+| `func_003687C0` | `board_attack_highlight_build` | function | game/game_3654B0 | bigname4 |
+| `script_op_415300_8` | `script_op_board_cam_next_view` | function | game/game_2BB7A0 | bigname4 |
+| `func_0034E800` | `battle_screen_points_setup_panel` | function | game/game_34A070 | bigname4 |

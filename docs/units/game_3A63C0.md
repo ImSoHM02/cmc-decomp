@@ -519,7 +519,7 @@ Listed in `jtbl_004243C0`.
 
 Script opcode: the actor in the list slot at the cursor takes owner slot / 16 and the level and card of g_battle_state.cards[slot]; then the board view is switched on (flag 0x100000) and the two board objects refC0 and refB8 are built and added to g_scene (kind 9).
 
-Listed in `jtbl_004243C0`. Calls in other units `ig_object_release` (Alchemy), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node), [`board_set_flags`](game_35A5E0.md#board_set_flags), [`board_cells_keep_flags`](game_35A5E0.md#board_cells_keep_flags), [`func_00367E90`](game_3654B0.md#func_00367e90), [`func_003687C0`](game_3654B0.md#func_003687c0) and 1 more.
+Listed in `jtbl_004243C0`. Calls in other units `ig_object_release` (Alchemy), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node), [`board_set_flags`](game_35A5E0.md#board_set_flags), [`board_cells_keep_flags`](game_35A5E0.md#board_cells_keep_flags), [`board_move_highlight_build`](game_3654B0.md#board_move_highlight_build), [`board_attack_highlight_build`](game_3654B0.md#board_attack_highlight_build) and 1 more.
 
 ### `script_op_board_overlays_remove`
 

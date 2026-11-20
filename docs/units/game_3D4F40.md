@@ -270,7 +270,13 @@ Listed in `__vt__13ParticleArray`. Calls in other units `vfunc30__15igParticleAr
 
 `ParticleArray::vfunc68`: `0x3D5F30`, 2704 bytes, asm.
 
-ParticleArray's slot 0x68, igParticleArray's (num, offset, status, time) update: the largest function of the module (atan2, vertex arrays, 13 virtual calls); not yet read in detail.
+ParticleArray's slot 0x68, igParticleArray's (num, offset, status, time) update: writes the point-sprite vertices of particles offset..offset + num - 1 for the time; returns 0 only when no visual context exists (status 1), else 1 with status 0, 1 (past _particleLifeEnd) or 2 (before _particleLifeStart).
+
+- With _loopTime the time is first wrapped into 0.._particleLifeEnd. The function at 0x297ED0 that does it is named fmod in the SDK table, but it jumps to __ieee754_fmod, whose body is fdlibm's fmod (the zero/NaN test returns x * y / (x * y), then the bit-by-bit remainder).
+
+- Setup as the base's: the current visual context (func_001AFDC0) and its igPointSpriteExt, slot 0x54 when the array is not yet set up; then a new igVertexArray of the particle count (format bits 1, 4 and 0x200000) handed to the point sprite (its slot 0x84) when there is none.
+
+- Per particle (slot 0x60 gives the 0xA0-byte record): local time t = time - lifeStart, or (time + its offset 0x7C - lifeStart) wrapped by fmod into the life span; each value is start + rate * t + accel * t * t: position (0x00/0x0C/0x18, point sprite slot 0x88 with the velocity), colour (0x24/0x34/0x44, packed by func_001DC8D0, slot 0x90), size (0x54/0x5C/0x64, func_001A6FA0) and two texture coordinates (0x6C/0x80/0x88 and 0x74/0x90/0x98, slot 0xA0 units 0 and 1), these wrapped by fmod into 1 / _xImageCount and 1 / _yImageCount when the count is above 1 (a sprite-sheet frame).
 
 Listed in `__vt__13ParticleArray`. Calls in other units `ig_object_release` (Alchemy), `func_00160E30` (Alchemy), `instantiateFromPool__13igVertexArrayFP12igMemoryPool` (Alchemy), `func_001A6FA0` (Alchemy), `func_001A6FF0` (Alchemy), `func_001AFDC0` (Alchemy) and 1 more.
 

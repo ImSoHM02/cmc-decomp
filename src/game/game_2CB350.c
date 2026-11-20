@@ -92,7 +92,7 @@ u16 func_0032C5C0(u16 id, s32 arg1);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 u32 scene_is_built(StageEntry *entry);
 void board_attack_range_update(u8 index, s32 mode);
-igRef<igObject> func_003687C0(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igRef<igObject> board_attack_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 void func_00377E30(UnkActor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
 void xform_move_to(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
 s32 xform_is_animating(CamNode *node);
@@ -514,7 +514,7 @@ s32 script_op_board_new_ref(void) {
         }
         ref->_ptr = NULL;
     }
-    g_board->refB8 = func_003687C0(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
+    g_board->refB8 = board_attack_highlight_build(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
     scene_attrset_add_node(g_scene, 9, g_board->refB8);
     g_board->flags |= 8;
     return 1;

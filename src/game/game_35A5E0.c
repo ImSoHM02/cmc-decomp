@@ -153,7 +153,7 @@ void board_cells_set_flags(Board *board, u16 mask);
 void board_cells_keep_flags(Board *board, u16 mask);
 UnkObjRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4);
 UnkObjRef board_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5);
-UnkObjRef func_00367E90(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+UnkObjRef board_move_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 void scene_attrset_add_node(void *arg0, s32 kind, igObject *object);
 void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 show);
@@ -380,7 +380,7 @@ Board *board_delete(Board *board, s32 flags) {
 /* The board's step for one frame (game_frame calls it): reruns the reach passes of the selected
  * actor (board_move_range_update, board_attack_range_update, func_00364D60), rebuilds the highlights handed to
  * g_scene, updates the actors' shadows (board_actors_update_shadows) and the cursor
- * (func_0035C240), and moves the marker parts; the order and the conditions are not read yet. */
+ * (board_fade_cursor_blockers), and moves the marker parts; the order and the conditions are not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_update);
 
 /* Fades out the board entries that stand between the camera and the cursor cell and fades the
@@ -396,7 +396,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_update);
  * - Every "_O" entry (flag 0x80000, byte 0xFE set) then fades by func_0033A190: marked (or all
  *   with game flag 0x4A5) to alpha 0, the rest back to 0x80, over its distance * 15 / 128 (0 when
  *   board flag 0x40000 asks for at once). Board flag 0x40000 is cleared at the end. */
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035C240);
+INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_fade_cursor_blockers);
 
 /* Loads a board: creates its stage entry from the data's first block, builds the grid from the
  * second (board_build_grids) and, when the third block is larger than 0x400 bytes, one int list
@@ -611,7 +611,7 @@ s32 board_name_number(const char *name) {
  * - The list at 0xE0 (count 0xDC) is rebuilt to the highest number + 1 and the saved colours at
  *   0x54 are reallocated to match; with append 0 the board entry's chain (entry_chain_track_setup)
  *   and its track 0xCC (slot 0x24) are called with 0xC0000000. */
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035D610);
+INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_make_entries_from_nodes);
 
 /* Links stage entry `index` after the board's entry and stores `id` in it; first resets the
  * colours of its attached object and track. */
@@ -1261,7 +1261,7 @@ void board_move_range_show(u8 index) {
         }
         ref->_ptr = NULL;
     }
-    g_board->refC0 = func_00367E90(g_board, 1, 0, -1, 0x20000000, 0.1f);
+    g_board->refC0 = board_move_highlight_build(g_board, 1, 0, -1, 0x20000000, 0.1f);
     scene_attrset_add_node(g_scene, 9, g_board->refC0);
 }
 #else

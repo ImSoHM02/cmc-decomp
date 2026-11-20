@@ -81,7 +81,7 @@ void func_0036D0E0(void);
 
 
 s32 board_actors_update_shadows(void);
-s32 board_highlight_build(void); s32 func_00367E90(void); s32 func_003687C0(void); s32 board_cell_geometry_update(void);
+s32 board_highlight_build(void); s32 board_move_highlight_build(void); s32 board_attack_highlight_build(void); s32 board_cell_geometry_update(void);
 s32 board_timer_step(void); s32 board_cell_effect_start(void);
 s32 cam_anim_load_clips(void); s32 func_0036D0F0(void);
 s32 camera_state_anim(CamNode *node);
@@ -577,14 +577,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_highlight_build);
  * into the igAttrSet the board keeps at 0xC4 (its igGeometry children; blend function by flags
  * 0x60000000 from D_004419E0). Every caller (board_update, board_move_range_show,
  * script_op_list_actor_load_card) passes mask 1, the move-range cell flag, and 0.1, and stores the
- * result at board refC0. func_003687C0 is the same code on the attrset at 0xBC. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00367E90);
+ * result at board refC0. board_attack_highlight_build is the same code on the attrset at 0xBC. */
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_move_highlight_build);
 
-/* Builds the attack-range highlight: func_00367E90's code with one difference: it fills the
+/* Builds the attack-range highlight: board_move_highlight_build's code with one difference: it fills the
  * igAttrSet the board keeps at 0xBC. Every caller (board_update, script_op_board_new_ref,
  * script_op_list_actor_load_card) passes mask 0x10, the attack-range cell flag, and 0.1 or 0.15, and
  * stores the result at board refB8. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003687C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_attack_highlight_build);
 
 /* Builds a geometry of quads over the cells whose flags have `a`, sorted by height (board_sort_cells_by_height), with digit
  * texture coordinates from board_digit_uv/board_hex_digit_uv, and returns it (the debug editor's overlays). */

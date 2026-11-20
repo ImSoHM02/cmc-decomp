@@ -78,7 +78,7 @@ s32 script_op_4152E0_2(void); s32 script_op_4152E0_3(void); s32 func_002BE190(vo
 s32 script_op_nop_4152F0_1(void); s32 script_op_nop_4152F0_2(void); s32 script_op_nop_4152F0_3(void); s32 script_op_camera(void);
 s32 script_op_cam_set_state(void); s32 script_op_nop_415300_1(void); s32 script_op_cam_board_view(void); s32 script_op_nop_415300_3(void);
 s32 script_op_cam_wait_anim(void); s32 script_op_415300_5(void); s32 script_op_cam_load_clips(void); s32 script_op_cam_anim_start(void);
-s32 script_op_415300_8(void); s32 script_op_cam_restore_state(void); s32 script_op_cam_anim_clear_clips(void); s32 script_op_cam_move_target(void);
+s32 script_op_board_cam_next_view(void); s32 script_op_cam_restore_state(void); s32 script_op_cam_anim_clear_clips(void); s32 script_op_cam_move_target(void);
 s32 script_op_nop_415300_12(void); s32 script_op_415300_13(void); s32 script_op_nop_415300_14(void); s32 script_op_cam_move_to_focus(void);
 s32 script_op_415300_16(void); s32 script_op_cam_anim_play(void); s32 script_op_nop_415300_18(void); s32 script_op_cam_save(void);
 
@@ -844,7 +844,7 @@ s32 script_op_cam_anim_start(void) {
  * - Step 1 waits D_004935E0 (adding g_frame_time) to 30, fading board 0x50 from 20 on in state 13;
  *   then 14 sets 11 again (and func_00366E50), 12 keeps it, and 13 hands over to
  *   script_jump_table(0, 2). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_8);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_board_cam_next_view);
 
 /* Puts the camera back into the board's saved camera mode (camera_set_state). */
 s32 script_op_cam_restore_state(void) {

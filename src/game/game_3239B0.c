@@ -1006,7 +1006,7 @@ void board_marker_reset(void) {
     g_board_marker.id2 = 0xFFFF;
 }
 
-/* Sets the marker's mode (script_op_415300_8): 1 settles it on the cell under its position at
+/* Sets the marker's mode (script_op_board_cam_next_view): 1 settles it on the cell under its position at
  * that cell's height and sets flag bit 0; 2 clears bit 0; any other mode clears bits 0-2. */
 void board_marker_set_mode(s32 arg0) {
     s32 mode = (u8)arg0;

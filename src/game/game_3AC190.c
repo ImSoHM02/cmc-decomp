@@ -1000,7 +1000,7 @@ s32 script_op_board_cam_mode_restore(void) {
     return 1;
 }
 
-/* Geometry test for func_003B0460 (asm only): uses vec3_plane_distance and func_003D7470; not worked out. */
+/* Geometry test for ray_probe_test_geometry (asm only): uses vec3_plane_distance and func_003D7470; not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AFC80);
 
 /* Creates the 0xB0-byte ray probe game_init stores in g_ray_probe, with its igRay, igAABox,
@@ -1021,9 +1021,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", ray_probe_create);
  *   (0xFF none, 0xFE for a node too near the root) is added once (intlist_get, intlist_append).
  * - After any hit the probe's hit byte 0x04 is 1, the matrix is copied to 0x5C and the node kept
  *   at 0x9C. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0460);
+INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", ray_probe_test_geometry);
 
-/* The context func_003B0460 reads: only unkC (a node) is used there. */
+/* The context ray_probe_test_geometry reads: only unkC (a node) is used there. */
 typedef struct UnkGeomVisit {
     /* 0x00 */ s32 unk00;
     /* 0x04 */ s32 unk04;
@@ -1031,12 +1031,12 @@ typedef struct UnkGeomVisit {
     /* 0x0C */ s32 unk0C;
     /* 0x10 */ char pad10[0x40];
 } UnkGeomVisit;
-extern "C" s32 func_003B0460(s32 arg0, s32 node, UnkGeomVisit *ctx);
-/* Runs func_003B0460 over node with a context whose word 0xC is arg1; returns node. */
+extern "C" s32 ray_probe_test_geometry(s32 arg0, s32 node, UnkGeomVisit *ctx);
+/* Runs ray_probe_test_geometry over node with a context whose word 0xC is arg1; returns node. */
 extern "C" s32 func_003B0DD0(s32 node, s32 arg1) {
     UnkGeomVisit ctx;
     ctx.unk0C = arg1;
-    func_003B0460(0, node, &ctx);
+    ray_probe_test_geometry(0, node, &ctx);
     return node;
 }
 

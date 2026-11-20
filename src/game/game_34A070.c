@@ -120,7 +120,7 @@ s32 script_op_money_after_receive(MsgBuf *pkt);
 s32 script_op_item_list_window(void); s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text); s32 script_op_card_list_window(void); s32 script_op_item_list_window_at_cursor(void);
 s32 script_op_target_status(void); s32 script_op_nop_417200_42(void); s32 script_op_nop_417200_43(void); s32 script_op_player_first_actor_level(MsgBuf *pkt);
 s32 script_op_player_field_actor_list(MsgBuf *pkt); s32 script_op_nop_417200_50(void); s32 script_op_level_up_stats(MsgBuf *pkt);
-s32 func_0034E800(void); s32 script_op_nop_417200_55(void); s32 func_0034F160(void); s32 script_op_nop_417200_59(void);
+s32 battle_screen_points_setup_panel(void); s32 script_op_nop_417200_55(void); s32 func_0034F160(void); s32 script_op_nop_417200_59(void);
 s32 script_op_nop_417200_63(void); s32 func_0034F8D0(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
 s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 func_00351EA0(void);
 s32 func_00352650(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 func_00353190(void); s32 script_op_status_preview_part(MsgBuf *pkt);
@@ -846,7 +846,7 @@ s32 script_op_level_up_stats(MsgBuf *pkt) {
  * unk04 (at most 999, max 999), row0Base + row0Points (max 400) and row1Base + row1Points (max
  * 999). The row under the cursor unk0E gets the label glyphs 0x16 0x23 0x25, its number and the
  * mark 0x28; the others 0xF0 padding. */
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034E800);
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", battle_screen_points_setup_panel);
 
 s32 script_op_nop_417200_55(void) {
     return 1;

@@ -1005,11 +1005,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", actor_markers_update_alpha);
  * for func_003A3C30; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3680);
 
-/* Shows the board highlights and actor alphas for script_op_415300_8 (game_2BB7A0), with
+/* Shows the board highlights and actor alphas for script_op_board_cam_next_view (game_2BB7A0), with
  * func_003A3680's geometry; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3C30);
 
-/* Clears what func_003A3C30 shows (highlights, alphas) for script_op_415300_8, testing
+/* Clears what func_003A3C30 shows (highlights, alphas) for script_op_board_cam_next_view, testing
  * actor_can_pay_cost; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4260);
 

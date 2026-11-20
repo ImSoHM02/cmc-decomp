@@ -22,8 +22,8 @@ The functions that other units call, most callers first (the first 15 of 22). Fu
 | [`battle_side_start_script`](#battle_side_start_script) | 1 (game_378090) | Starts sub-script slot `sub` for `side` when it is idle: battle_pick_side_script picks the script; when it finds none, or flag 0x474 is set, the side's battle object is removed instead. Returns 0. |
 | [`battle_side_script_update`](#battle_side_script_update) | 1 (game_300F70) | Runs one frame of the side's sub-script slot g_side_sub_script (battle_mgr_update calls it while its active byte 0x06 is set): 2D units from a loaded file, a message line and a voice for the side, ... |
 | [`actor_markers_update_alpha`](#actor_markers_update_alpha) | 1 (game_35A5E0) | For board_update (game_35A5E0), after hit_waits_update: fades each actor marker entry (flag 0x200000, its actor at 0x17C) out over 30 frames once no animation runs on its track colour, or stops it ... |
-| [`func_003A3C30`](#func_003a3c30) | 1 (game_2BB7A0) | Shows the board highlights and actor alphas for script_op_415300_8 (game_2BB7A0), with func_003A3680's geometry; not read yet. |
-| [`func_003A4260`](#func_003a4260) | 1 (game_2BB7A0) | Clears what func_003A3C30 shows (highlights, alphas) for script_op_415300_8, testing actor_can_pay_cost; not read yet. |
+| [`func_003A3C30`](#func_003a3c30) | 1 (game_2BB7A0) | Shows the board highlights and actor alphas for script_op_board_cam_next_view (game_2BB7A0), with func_003A3680's geometry; not read yet. |
+| [`func_003A4260`](#func_003a4260) | 1 (game_2BB7A0) | Clears what func_003A3C30 shows (highlights, alphas) for script_op_board_cam_next_view, testing actor_can_pay_cost; not read yet. |
 | [`byte_rect_contains`](#byte_rect_contains) | 1 (game_3239B0) | True when (x, y) lies inside the rectangle, edges included. |
 | [`hit_area_load_actor`](#hit_area_load_actor) | 1 (game_3AC190) | Loads hit area `area` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives it the area's value as hit points and keeps maxValue (at least 0) in its 0x13E. |
 | [`hit_area_store_actor`](#hit_area_store_actor) | 1 (game_3AC190) | Stores the stand-in actor's hit points (D_00502EE0, the info of g_board_actors[30]) back in the hit area. |
@@ -379,7 +379,7 @@ Called by [`func_003A3C30`](#func_003a3c30). Calls in other units `ig_object_rel
 
 `0x3A3C30`, 1584 bytes, asm.
 
-Shows the board highlights and actor alphas for script_op_415300_8 (game_2BB7A0), with func_003A3680's geometry; not read yet.
+Shows the board highlights and actor alphas for script_op_board_cam_next_view (game_2BB7A0), with func_003A3680's geometry; not read yet.
 
 Called from 1 function in other units (game_2BB7A0). Calls [`func_003A3680`](#func_003a3680); in other units `ig_object_release` (Alchemy), [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`flag_set`](game_317E20.md#flag_set), [`flag_test`](game_317E20.md#flag_test), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node), [`func_00339E10`](game_337FF0.md#func_00339e10) and 5 more.
 
@@ -387,7 +387,7 @@ Called from 1 function in other units (game_2BB7A0). Calls [`func_003A3680`](#fu
 
 `0x3A4260`, 992 bytes, asm.
 
-Clears what func_003A3C30 shows (highlights, alphas) for script_op_415300_8, testing actor_can_pay_cost; not read yet.
+Clears what func_003A3C30 shows (highlights, alphas) for script_op_board_cam_next_view, testing actor_can_pay_cost; not read yet.
 
 Called from 1 function in other units (game_2BB7A0). Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`flag_clear`](game_317E20.md#flag_clear), [`flag_test`](game_317E20.md#flag_test), [`func_00339E10`](game_337FF0.md#func_00339e10), [`board_entry_set_alpha`](game_35A5E0.md#board_entry_set_alpha), [`board_highlight_show`](game_35A5E0.md#board_highlight_show) and 2 more.
 

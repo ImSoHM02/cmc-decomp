@@ -382,7 +382,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_move_range_fade_in);
 #endif
 
 /* Counterpart of script_op_move_range_fade_in: lowers g_board->unkF4 to 0, then removes the board's two scene
- * nodes refC0 and refB8 (script_op_board_new_ref builds refB8 with func_003687C0) and calls
+ * nodes refC0 and refB8 (script_op_board_new_ref builds refB8 with board_attack_highlight_build) and calls
  * board_set_flags(12, 0). Returns 0x80 until done. */
 #ifdef NON_MATCHING
 s32 script_op_move_range_fade_out(void) {

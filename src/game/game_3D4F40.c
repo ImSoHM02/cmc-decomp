@@ -391,7 +391,7 @@ void vfunc30__13ParticleArrayFb(ParticleArray *self) {
  * no visual context exists (status 1), else 1 with status 0, 1 (past _particleLifeEnd) or 2
  * (before _particleLifeStart).
  * - With _loopTime the time is first wrapped into 0.._particleLifeEnd. The function at 0x297ED0
- *   that does it is named atan2 in the SDK table, but it jumps to __ieee754_atan2, whose body is
+ *   that does it is named fmod in the SDK table, but it jumps to __ieee754_fmod, whose body is
  *   fdlibm's fmod (the zero/NaN test returns x * y / (x * y), then the bit-by-bit remainder).
  * - Setup as the base's: the current visual context (func_001AFDC0) and its igPointSpriteExt,
  *   slot 0x54 when the array is not yet set up; then a new igVertexArray of the particle count
