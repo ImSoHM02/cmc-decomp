@@ -739,6 +739,13 @@ extern "C" void datapump_info_move_tree(igDataPumpInfo *dest, UnkRefObject *node
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_move_tree);
 #endif
 
+/* node_tree_clone's copy of an igSimpleShader (arg1) into the new one (arg0): a new igShaderData
+ * with the old one's pass count (slot 0x54), and for each pass new copies of its two attribute
+ * lists (func_00226B50 for the list at 0x08, func_00226C10 for the one at 0x0C). In them each
+ * igMaterialAttr becomes a new one with the same ambient, diffuse, emission, specular and the
+ * 0x0C value, each igColorAttr a new one with the same colour (the second list takes the copies
+ * made for the first), and any other attribute is shared. Then the new shader takes the data
+ * (slot 0xA8), the old "_isTransparent" (by meta field name) and the old slot 0xA4 value. */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00313CF0);
 
 /* Fills dest, the copy node_tree_clone made of the igActor src: a new igAnimationCombiner,

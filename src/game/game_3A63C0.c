@@ -407,6 +407,15 @@ extern "C" s32 script_op_jump_if_list_at_cursor(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_jump_if_list_at_cursor);
 #endif
 
+/* Script opcode: shows an actor's HP falling after an attack. Operand byte 0 picks the actor and
+ * the loss: non-zero the attacker (g_attack) with the attacker state's u16 at +0xA, zero the
+ * target with the one at +6. Steps run on a frame counter (D_00505600, g_frame_time):
+ * - 0: keeps the old HP (info hp) and the new one, at least 0, and turns the actor's position into
+ *   screen coordinates (640 x 448, less 96 and 32) for the text object at g_battle_mgr 0x0C;
+ * - then puts the text there (msg_get item 0xF), starts a value animation of the HP towards the
+ *   new value over 40 (anim_start, anim_find_value) and redraws while it runs;
+ * - a pad press in 0x6800 or the end of the animation stores the new HP into the info, redraws
+ *   the text and steps over the operand. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_25);
 
 extern "C" s32 func_002AE8B0(StageEntry *entry, s32 arg1);
