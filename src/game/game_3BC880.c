@@ -2171,8 +2171,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_target_attack);
  *   of the reach values) is not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C8560);
 
-/* Scores actor `index`'s attack moves for ai_choose_attack_move with battle_attack_calc_at and returns
- * a byte; what it returns exactly is not read yet. */
+/* Plans the attacks of actor `index`'s whole side and returns the target (AIMove.target) of the
+ * move it plans for `index`, 0xFF when none (for ai_choose_attack_move).
+ * - For each of the side's 16 actors and each of the other side's 16, keeps the highest damage
+ *   (battle_attack_calc_at, AttackSideState 0x06) of the live attack moves (flags 1 and 4) in
+ *   ai->moves and that move's index, then lists per attacker the targets it can damage.
+ * - Tries every combination of one listed target per attacker (an odometer over the lists),
+ *   taking the damage from the live targets' info hp: a target at 0 counts as a kill.
+ * - Keeps the combination with fewer kills than the best so far, or as many and less total hp
+ *   left. The best starts at 0 kills, so as the code reads only combinations without a kill are
+ *   ever kept (the one leaving the least hp); a game bug or a misreading, to check in game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CA640);
 
 /* Picks which of the `count` effect moves at `moves` (ai_add_effect_moves) actor `index` uses, by
@@ -2267,9 +2275,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rank_attackers);
  * tries), and lets func_003CB8F0 choose its move. Returns 0x8000 + that move, or `prev`. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB3E0);
 
-/* Chooses a move for actor `index` for func_003CB3E0: rebuilds its move list (ai_select_actors,
- * ai_build_moves, ai_build_threat_map) and scores attacks with battle_attack_calc_at. Returns a
- * move index; the scoring is not read yet. */
+/* Chooses a move for actor `index` for func_003CB3E0 by what it gains against what the other side
+ * can answer: returns the index in ai->moves of the best-scored live move of the actor, or 0xFFFF
+ * when the best score is below 11500.
+ * - Per move: its attack's damage (battle_attack_calc_at) as a percent of the target's hp, and the
+ *   threat at the move's cell (threat map halfword 6 less byte 4 times actor 0x144) as a percent
+ *   of the actor's hp; percents are capped at 1000.
+ * - It then rebuilds the other side's moves from there (ai_select_actors mode 12, ai_build_moves,
+ *   ai_build_threat_map), and for every present foe without info bits 3 and 4, other than card
+ *   0x115, takes, among its attacks on the actor (the second list from moves[512]), the one whose cell is least threatened: that
+ *   threat as a percent of the foe's hp counts for the move, the foe's damage to the actor as a
+ *   percent of the actor's hp against it.
+ * - Score: 10000 + damage percent (11000 when it kills) + the foes' threat percents - the cell's
+ *   threat percent - the foes' damage percents. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB8F0);
 
 /* Scores actor `index` for ai_decide_actor_action (which compares the master's score with 5): for every
@@ -2371,5 +2389,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_reach_map);
 /* A variant of ai_reach_map for func_003C8560 and ai_choose_walk_move: fills `map` round by round for
  * actor `index` from its move pattern, the round count kept in the top nibble of each cell's
  * halfword 2; with `mark` set the cells of other live actors become 0xFFFD (own side) or 0xFFFE
- * (other side) first. The exact cell format is not read yet. */
+ * (other side) first. Each cell is two halfwords: the index of the cell it is best reached from
+ * (0xFFFF unreached; the caller sets the start cell to 0/0), and its cost, the round << 12 plus
+ * the summed |dx| + |dy| of the steps taken.
+ * - Each round n (up to `rounds`; 12 from both callers) takes the reached cells whose cost has
+ *   round n and walks the move pattern g_range_patterns[byte 0x152] from each, dz turned for
+ *   side 1, as board_mark_move_range does: a step on the board counts as passed when
+ *   board_tile_solid, func_0036BEC0 or (step flag 0x80) func_0036BF10 accepts the tile, its cell is
+ *   not 0xFFFE and the step it continues (byte 3, 0xFF none) was passed.
+ * - A step with flag 0x40 that board_tile_solid accepts also stops there: an unreached cell, or one
+ *   whose cost is higher than this cell's plus 0x1000 plus the step's |dx| + |dy|, takes this cell
+ *   and that cost; own-side actor cells (0xFFFD) are passed through but never taken. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D2CD0);
