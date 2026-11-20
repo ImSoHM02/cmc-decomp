@@ -4679,3 +4679,6 @@ func_00317890	node_descend_first_of_type	function	read50	follows the first child
 func_00313AC0	datapump_info_move_tree	function	read50	getDataPumpList of arg2, addDataPump to arg0 and removeDataPump from arg2 for pumps whose _destObj is the node, recursing through attr sets, actors and group children (m2c draft)
 script_op_4594B0_26	script_op_actors_move_to_solid_cells	function	read50	moves each live actor on a cell board_cell_solid_at gives 0 to the nearest unoccupied cell where it gives more (m2c draft)
 func_003132A0	node_tree_anim_duration	function	read50	maximum of igTransformSequence::getAnimationDuration (vtable 0xFC) over the igTransforms under a node; cam_anim_play/_start store it as anim->length
+# orchestrator, 2026-11-20 (fold10 proposals)
+battle_side_setup_list	window_menu_setup	function	fold10	sets up a WindowMenu (count, rows, columns, position) of BattleMgr.menus
+WindowMenu.base	chosen	field	fold10	the chosen item: the script jumps by it
