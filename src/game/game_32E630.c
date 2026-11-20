@@ -1364,7 +1364,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337180);
 /* One frame of a built stage entry and, in turn, the rest of its chain (next, 0x128); stage_update
  * calls it on chain heads and removes the entry when it returns -1.
  * - Unless flag 0x10000000: when the track (0xCC) plays once (mode 1) and its time plus
- *   D_0049339C passes its end, flag 0x20000 hides the entry (func_00338EA0 0) and 0x40000 calls
+ *   g_frame_time passes its end, flag 0x20000 hides the entry (func_00338EA0 0) and 0x40000 calls
  *   func_00338610(entry, 0x10000000, 1); the igTimeTransform nodes of its 11 slots get the track
  *   time less D_00493380; a changed pose (0x30 bits 0-1) rebuilds the matrix at 0x34
  *   (xform_build_matrix) and passes it to the igTransform nodes, then clears those bits.
