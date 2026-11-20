@@ -9196,3 +9196,4 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - anim2d_key_msg_sound (game_3B8680): guarded, kind compiler 15 (164 vs 169); equiv NOTE, behav OK.
 - script_op_pad_pick_card (game_39B9F0): guarded, kind compiler 19 (167 vs 181); equiv NOTE, behav OK.
 - func_003AE940 (game_3AC190): guarded at 90 diff (182 vs 184); the game keeps constant bit-field inserts in a register (`andi a2, a3, 1`) where ours folds them; equiv NOTE, behav OK.
+- script_op_cell_side_values (game_341B00): guarded at 131 diff (180 vs 183); s-registers right from declaration order; equiv NOTE, behav OK.
