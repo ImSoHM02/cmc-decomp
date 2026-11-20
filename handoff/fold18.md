@@ -8,6 +8,8 @@ lines (`// fold18` block). Comments name the fields (ruling tools4). UnkPlayer +
 Kept: D_004906B9 (players[0].unk11): script_op_side_colour_name (game_353BD0) adds a premultiplied side to
 it and the field spelling folds 0x8D9 into the lbu (6 bytes differ). g_side_bonus stays its own object:
 board_tile_side_bonus reads `la g_side_bonus; addu; lb 0` (docs/toolchain.md fold18 line).
+Score moves: guarded script_op_ai_lists_clear 64.1 -> 54.9 (loop folds the field offsets; row updated),
+script_op_points_pay_cost 94.04 -> 95.33. Gate entry gate_known.txt:78 fingerprint 1940d2415f5b -> 83f615b14d3b.
 Scripts: build/fold18/{relocgen,apply,keep.txt,sub*.py,cmpscores.py} (keep.txt = labels C still names).
 Open, in order: g_battle_state_copies (0x493350): three views (game_2E7D50 `BattleState *[2]`,
 game_353BD0 UnkSavedState353 with ids/cur, game_37E970 BattleStateCopies with picks) to merge into one
