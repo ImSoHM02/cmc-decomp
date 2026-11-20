@@ -487,7 +487,16 @@ def add_header_decl(header, line):
     opens = [i for i, l in enumerate(src.lines) if re.match(r'\s*extern\s+"C"\s*\{', l)]
     nl = "\r\n" if src.lines and src.lines[0].endswith("\r\n") else "\n"
     if opens:
-        close = next(i for i in range(opens[-1] + 1, len(src.lines)) if src.lines[i].strip().startswith("}"))
+        depth, close = 0, None
+        for i in range(opens[-1], len(src.lines)):
+            depth += src.lines[i].count("{") - src.lines[i].count("}")
+            if depth == 0:
+                close = i
+                break
+        if re.match(r"\s*#\s*if(def)?\s+(defined\s*\(?\s*)?__cplusplus", src.lines[close - 1]):
+            close -= 1                          # the brace inside `#ifdef __cplusplus`
+        while close - 1 > opens[-1] and not src.lines[close - 1].strip():
+            close -= 1                          # above the blank lines before the brace
         src.lines.insert(close, line + nl)
     else:
         end = max(i for i, l in enumerate(src.lines) if l.startswith("#endif"))
