@@ -98,7 +98,6 @@ extern "C" {
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
-extern Board *g_board;
 extern void *D_005055C0;
 extern void *g_light_set;
 extern void *g_scene;
