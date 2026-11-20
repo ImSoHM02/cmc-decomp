@@ -11706,6 +11706,9 @@ extern "C" void func_001373B0(igBoolArrayMetaField* field, bool value) {
     }
 }
 
+/* Parses a bool from a string: a number (non-zero is true), else a 4-letter word D_004299D8 for
+   true or a 5-letter word D_004299E0 for false, case-insensitive. Returns the characters read, 0
+   when nothing matched. */
 int igBoolMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     int number = 0;
@@ -11732,7 +11735,7 @@ igBoolMetaField::igBoolMetaField(igMetaObject* meta, int flag) : igMetaField(met
     _size = 1;
 }
 
-/* A bool value takes 1 bytes. */
+/* A bool value takes 1 byte. */
 unsigned short igBoolMetaField::vfunc5C() {
     return 1;
 }
@@ -12211,6 +12214,8 @@ void igCharArrayMetaField::setDefault(int index, char value) {
     data[index] = value;
 }
 
+/* Parses a char as a number (sscanf with D_004299D0 and a %n count) and stores its low byte;
+   returns the characters read (the value is stored even when nothing matched). */
 int igCharMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     int number = 0;
@@ -12226,7 +12231,7 @@ igCharMetaField::igCharMetaField(igMetaObject* meta, int flag) : igMetaField(met
     _size = 1;
 }
 
-/* A char value takes 1 bytes. */
+/* A char value takes 1 byte. */
 unsigned short igCharMetaField::vfunc5C() {
     return 1;
 }
@@ -27178,6 +27183,8 @@ unsigned short igUnsignedCharArrayMetaField::vfunc5C() {
     return _num;
 }
 
+/* Parses an unsigned char as a number (sscanf with D_0042B2A0 and a %n count) and stores its low
+   byte; returns the characters read (the value is stored even when nothing matched). */
 int igUnsignedCharMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     int number = 0;
@@ -27189,7 +27196,7 @@ int igUnsignedCharMetaField::vfuncD8(void* value, const char* string, int arg) {
 /* Returns the unsigned char value as a counted string (asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igUnsignedCharMetaFieldFPvi);
 
-/* An unsigned char value takes 1 bytes. */
+/* An unsigned char value takes 1 byte. */
 unsigned short igUnsignedCharMetaField::vfunc5C() {
     return 1;
 }
