@@ -6,7 +6,9 @@
 #include "game/card.h"
 
 /* Script command handlers of the table at g_battle_screen_ops (docs/units.md): each builds the command
- * packet or the text of a battle screen in its two byte streams and returns 1.
+ * packet or the text of a battle screen in its two byte streams and returns 1. This unit has the
+ * battle name boxes, the card and part list windows, name entry, the actor status and level-up lines,
+ * the reward money, the player's points and the shop's part counts.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -708,6 +710,8 @@ s32 script_op_selected_next_level_change(MsgBuf *pkt) {
     }
 }
 
+/* The bytes level + 2 and level + 3 from actor g_selected_actor's info record (what the two codes stand
+ * for is not known). Returns 1. */
 s32 func_0034DF70(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[g_selected_actor];
     u8 level = actor->info->level;
@@ -827,6 +831,8 @@ s32 script_op_nop_417200_55(void) {
     return 1;
 }
 
+/* The byte level + 3 from actor g_selected_actor's info record, the second byte func_0034DF70 writes.
+ * Returns 1. */
 s32 func_0034F110(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[g_selected_actor];
     s32 level = (s8)actor->info->level;
@@ -836,6 +842,7 @@ s32 func_0034F110(MsgBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F160);
 
+/* The byte D_00504180 + 1. Returns 1. */
 s32 func_0034F770(MsgBuf *pkt) {
     s32 value = D_00504180;
     pkt->data[pkt->writePos++] = value + 1;
@@ -846,16 +853,20 @@ s32 script_op_nop_417200_59(void) {
     return 1;
 }
 
+/* The battle reward screen's base money (g_money_reward_base) in three digits from glyph 0xF. Returns 1. */
 s32 func_0034F7B0(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0xF, g_money_reward_base, 3);
     return 1;
 }
 
+/* The reward's bonus (g_money_reward_bonus) in three digits from glyph 0xF. Returns 1. */
 s32 func_0034F7E0(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0xF, g_money_reward_bonus, 3);
     return 1;
 }
 
+/* The reward's total (g_money_reward, the amount added to the money) in four digits from glyph 0xF.
+ * Returns 1. */
 s32 func_0034F810(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0xF, g_money_reward, 4);
     return 1;
@@ -865,6 +876,7 @@ s32 script_op_nop_417200_63(void) {
     return 1;
 }
 
+/* The list's sort key D_004934ED as a byte, or 5 when switch 0x445 is 2. Returns 1. */
 s32 func_0034F850(MsgBuf *pkt) {
     if ((u16)flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = 5;
@@ -877,6 +889,8 @@ s32 func_0034F850(MsgBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F8D0);
 
+/* A height for the list window by the list's count (g_actor_set.menu.count, D_004934D6): 0x1A0 for four
+ * rows or more, 0x38 less for each missing row. Returns 1. */
 s32 func_0034FF70(MsgBuf *pkt) {
     s32 count = g_actor_set.menu.count;
     if (count > 3) {
@@ -1053,6 +1067,7 @@ s32 script_op_status_preview_card(MsgBuf *pkt) {
     return 1;
 }
 
+/* Writes the byte 0. Returns 1. */
 s32 func_00350A70(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = 0;
     return 1;
@@ -1161,8 +1176,8 @@ s32 script_op_menu_column_pos(MsgBuf *pkt) {
     return 1;
 }
 
-/* Three times the same pair: players[0].unk00 in three digits and a bar length unk00 * 0x1400 / unk02
- * (the HP bar's formula). Returns 1. */
+/* Three times the same pair: player 0's points (players[0].unk00, D_004906A8) in three digits and a bar
+ * length of points * 0x1400 / their bound (unk02). Returns 1. */
 s32 func_00351C50(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_battle_state.players[0].unk00, 3);
     msg_buf_put_u16(pkt, g_battle_state.players[0].unk00 * 0x1400 / g_battle_state.players[0].unk02);
@@ -1173,6 +1188,8 @@ s32 func_00351C50(MsgBuf *pkt) {
     return 1;
 }
 
+/* Player 0's points gain (players[0].unk04, D_004906AC, which script_op_points_add_gain adds to the points)
+ * in three digits, three times. Returns 1. */
 s32 func_00351D60(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_battle_state.players[0].unk04, 3);
     msg_buf_put_digits(pkt, g_battle_state.players[0].unk04, 3);
@@ -1180,6 +1197,9 @@ s32 func_00351D60(MsgBuf *pkt) {
     return 1;
 }
 
+/* The selected card list entry (g_shop_card_list by D_004933B0[menu.index]): the byte 0, the low byte of
+ * its card id less 0xFE, then words 0x0C (three digits), 0x04 and 0x08 (four digits) of its g_card_data
+ * record. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00351DC0(MsgBuf *pkt) {
     CardData *card;
@@ -1214,6 +1234,9 @@ s32 script_op_player_name(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* The part counts (g_part_counts: slotted and free totals, then each element's slotted and free count),
+ * player 0's two colour glyphs and its money in five digits. func_00353C80 writes the counts for player
+ * vars.side without the money. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_003524A0(MsgBuf *pkt) {
     s32 i;
@@ -1232,6 +1255,8 @@ s32 func_003524A0(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_003524A0);
 #endif
 
+/* The shop's part counts (g_part_counts): the slotted and the free totals, the byte 0x29, then the count
+ * marked for sale from glyph 0x56. func_00353100 writes the same line with 0x38 in the middle. Returns 1. */
 s32 func_003525C0(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_part_counts->unk18, 0x202);
     msg_buf_put_digits(pkt, g_part_counts->unk1A, 0x204);
@@ -1331,6 +1356,7 @@ s32 script_op_money_after_pay(MsgBuf *pkt) {
     return 1;
 }
 
+/* func_003525C0's part-count line with the byte 0x38 between the totals and the marked count. Returns 1. */
 s32 func_00353100(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_part_counts->unk18, 0x202);
     msg_buf_put_digits(pkt, g_part_counts->unk1A, 0x204);
