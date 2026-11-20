@@ -9132,3 +9132,10 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - (cdraft8) `snd_voice_song_fill` (game_2FC0B0) left assembly after 3 tries (best 68 diff); SndSong 0x12/0x38/0x3C/0x40 named. The split's `%lo(D_20000001)` relocation on an `addiu` (the uncached segment constant read as a symbol) makes equiv WARN and behav HIT on any C: a split fix first.
 - (cdraft8) `snd_channel_stop` (game_2FC0B0) and `anim2d_key_msg_screen_rect` (game_3B8680) guarded: both stop at known difference 15 (`ori 0xFFFF; and` on a high half). The command buffer as one `s32 D_004FD910[16]` keeps the game's store order where four scalar externs let 2.3 reorder (toolchain 5.4 memory edges).
 - (cdraft8) `func_00338EA0` (game_337FF0) read only: a recursion inlined twice through accessor inlines; row written.
+
+## cdraft9 (2026-11-20, cdraft8's open targets)
+
+- `snd_voice_song_fill` (game_2FC0B0): guarded, 78 diff at equal size (sf2). Right-half and flag-byte pointers as locals give the game's `addiu t1,t0,1`; `s32 flags` drops the `andi 0xff`; the loop-end branch's re-read of the flag byte is still CSE'd with `flags` (the game re-reads it).
+- `script_op_4157B0_52` (game_2D9980): guarded, 89 diff at equal size (so4). Stepping an `UnkActor *` with the index is what lets the back end hoist the three `g_battle_state` bases and the masks as the game does (indexing `g_board_actors[i]` hoists nothing); the id-0x115 part record as `D_00490CE8[0x569]` keeps the split's relocation.
+- `anim2d_step_groups` (game_373860): guarded, 96 diff (97 vs 101; ag2). New unit views Anim2DGroup/Anim2DGroupFrame; ours hoists `0.0f`, `group->frames` and `group->count - 1` out of the loops where the game reloads them each pass; the frame search as a static inline gives the same code.
+- `ai_select_actors` (game_3BC880): guarded, 81 diff (103 vs 104; as3). `u16 mask`, `u8 player` local, `(u16)` cost, BattleAI.actorIds `u16`.
