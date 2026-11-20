@@ -3,20 +3,13 @@
 #include "game/scene.h"
 #include "alchemy/igTypes.h"
 #include "game/script.h"
+#include "game/color.h"
 
 /* Script opcodes for the screen lights of game_31DE60 (table jtbl_004162D0), then the EE side of
  * the sound system: the IOP sound driver's RPC calls, the sound command queue and its handlers,
  * the songs (the driver song g_snd_driver_song and the two voice songs g_snd_voice_songs with their volume
  * ramps), sound effects, the five sound channels and the speech voice (docs/game-engine.md).
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
-
-/* A colour with alpha, built on the stack and passed by address. */
-typedef struct UnkRgba {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} UnkRgba;
 
 extern "C" {
 
@@ -48,8 +41,8 @@ extern s32 g_snd_queue_current[];
 extern s32 (*g_snd_cmd_handlers[])(void);
 
 void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
-void light_set_color(s32 index, UnkRgba *color, s32 frames, s32 packed);
-void light_set_colors(s32 index, UnkRgba *colors, s32 frames, s32 packed);
+void light_set_color(s32 index, UnkColor *color, s32 frames, s32 packed);
+void light_set_colors(s32 index, UnkColor *colors, s32 frames, s32 packed);
 void light_set_alpha(s32 index, s32 alpha, s32 frames, s32 packed);
 void light_set_blend(s32 index, u32 bits);
 void light_set_list(s32 index, u32 value, s32 frames, s32 count);
@@ -67,7 +60,7 @@ void snd_cmd_voice_song(void);
 void snd_cmd_song(void);
 void func_00303620(void);
 void func_00302900(void);
-void sprite_animate_corner_color(void *cursor, s32 index, UnkRgba *color, s32 frames, s32 packed);
+void sprite_animate_corner_color(void *cursor, s32 index, UnkColor *color, s32 frames, s32 packed);
 s32 snd_channel_free(s32 arg0);
 s32 snd_channel_play(s32 sound, u8 time, u8 volume, u8 pan, u16 delay);
 s32 sceSifCheckStatRpc(void *client);
@@ -177,7 +170,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_screen_light_set_rect
 #ifdef NON_MATCHING
 s32 script_op_screen_light_set_color(void) {
     u8 *op = g_script_data.code;
-    UnkRgba color;
+    UnkColor color;
     color.r = op[3];
     color.g = op[4];
     color.b = op[5];
@@ -195,7 +188,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_screen_light_set_colo
 #ifdef NON_MATCHING
 s32 script_op_screen_light_set_colors(void) {
     u8 *op = g_script_data.code;
-    UnkRgba colors[4];
+    UnkColor colors[4];
     colors[0].r = op[6];
     colors[0].g = op[7];
     colors[0].b = op[8];
@@ -251,7 +244,7 @@ s32 script_op_nop_4162D0_13(void) {
 s32 script_op_screen_light_setup(void) {
     u8 *op = g_script_data.code;
     s32 rect[4];
-    UnkRgba color;
+    UnkColor color;
     s16 x = op[3] | (op[4] << 8);
     s16 y = op[5] | (op[6] << 8);
     u16 w = op[7] | (op[8] << 8);
@@ -309,7 +302,7 @@ s32 script_op_4162D0_17(void) {
     if (g_scene->cursor) {
         s32 i;
         for (i = 0; i < 4; i++) {
-            UnkRgba color;
+            UnkColor color;
             *(s32 *)&color = *(s32 *)((char *)g_scene->cursor + i * 4 + 0x90);
             color.a = alpha;
             sprite_animate_corner_color(g_scene->cursor, i, &color, frames, packed);
@@ -377,7 +370,7 @@ s32 script_op_4162D0_22(void) {
 }
 
 s32 script_op_4162D0_23(void) {
-    UnkRgba color;
+    UnkColor color;
     s32 rect[4];
     if (g_script_data.code[g_script_data.pos] != 0) {
         color.r = 0x40;

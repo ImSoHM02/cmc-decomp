@@ -22,6 +22,7 @@
 #include "game/worldpos.h"
 #include "game/light.h"
 #include "game/board.h"
+#include "game/color.h"
 extern "C" {
 typedef struct UnkCellList3239 {
     /* 0x000 */ s32 *items[64];
@@ -35,14 +36,6 @@ extern "C" s32 node_visit_tree(void *list, void *meta, s32 (*callback)(void), vo
 
 /* The stage's lights and the effects list (docs/game-engine.md, "Lights"). Compiled as C++, so
  * the func_XXXXXXXX names are declared extern "C" below. */
-
-/* A colour with alpha, passed by value in a register. */
-typedef struct UnkRgba {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} UnkRgba;
 
 /* A stage light: Light (game/light.h). */
 
@@ -186,7 +179,7 @@ void stage_lights_release_root(UnkLightSet *set);
 void stage_lights_enable_layer(UnkLightSet *set, s32 layer);
 void *stage_lights_attach_node(UnkLightSet *set, void *child);
 s32 stage_lights_detach_node(UnkLightSet *set, void *child);
-void scene_set_clear_color(UnkLightSet *set, UnkRgba color);
+void scene_set_clear_color(UnkLightSet *set, UnkColor color);
 void battle_attack_face_actors(void);
 void cell_pos_from_world(CellPos *pos, f32 x, f32 z);
 s32 board_cell_index(s32 x, s32 z);
@@ -882,7 +875,7 @@ s32 stage_lights_detach_node(UnkLightSet *set, void *child) {
 }
 
 #ifdef NON_MATCHING
-void scene_set_clear_color(UnkLightSet *set, UnkRgba color) {
+void scene_set_clear_color(UnkLightSet *set, UnkColor color) {
     f32 b = (u32)color.b / 255.0f;
     Scene *scene = g_scene;
     scene->clearColor[0] = (u32)color.r / 255.0f;
