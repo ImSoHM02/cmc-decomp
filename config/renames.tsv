@@ -4360,3 +4360,46 @@ func_003C7A90	ai_decide_target_attack	function	read43	actors with AISettings tar
 func_003C6040	ai_decide_retreat_move	function	read43	stage 2: walk-only moves of a side's endangered actors (HP < 71%) near a healer, best by threat drop; returns 0x8000 + move or prev
 func_003CABC0	ai_pick_effect_move	function	read43	among func_003BD880's effect moves, the one whose damage-list target is best by mode (0x15A, HP, rank); sets D_004934EF/F0, returns it or -1
 func_003BFC60	ai_count_conds_met	function	read43	counts the held conditions of AISettings list 0 or 1 (test bits 0-4 via jtbl_00459C10, bit 7 negates, bit 5 required) for func_003C45C0's needA/needB
+# read44, 2026-11-20
+func_0038C510	battle_exp_level_scale	function	read44	value * D_004242F8[level difference clamped to +-8] / 10; script_op_exp_award's experience scale
+func_0038C590	actor_calc_base_stats	function	read44	writes the stats 0x136-0x164 from g_card_data, D_0041AB90 and the level; run on a level+1 copy by script_op_selected_next_level_change
+func_0038D4C0	actor_recalc_stats_mode	function	read44	calls func_0038C590(actor, info bit 3 of 0x10) first, then adds D_00421140 bonuses to 0x138-0x168; the mode argument's role is open
+func_0038D4B0	actor_recalc_stats	function	read44	whole body func_0038D4C0(actor, 0); actor_set_card's stat refresh
+func_0038DF30	actor_add_tile_bonus_mode	function	read44	adds board_tile_side_bonus terms to the stats 0x13E-0x168 (ten calls); last argument's role open
+func_0038DF20	actor_add_tile_bonus	function	read44	whole body func_0038DF30(actor, a, b, 0)
+func_0038FC80	actor_add_cell_bonus_at	function	read44	adds board_cell_side_value terms for cell (x, z) to the stats 0x13E-0x168
+func_0038FBE0	actor_add_cell_bonus	function	read44	func_0038FC80 at the actor's own cell (position / 10)
+func_003916E0	actor_set_acted	function	read44	sets info bit 0 of 0x11, which actor_can_act refuses and actors_end_turn / actors_clear_marks clear with 0; Actor_soundId (proposed-names) is not this one
+func_003937C0	actor_card_variant_id	function	read44	card id + owner << 9 (+0x800 under 50% HP), leader 0x115 from its player's bytes 0x12/0x13; goes to script register 1; proposed Actor_soundId not confirmed (no sound call)
+func_00393710	actor_card_variant_id_pct	function	read44	func_003937C0 with the HP percent passed in
+func_00393950	actor_element_variant_id	function	read44	0xCC0 + element * 3, +1 under 50% and +2 under 20% HP; goes to script register 1
+func_003938E0	actor_element_variant_id_pct	function	read44	func_00393950's id with the HP percent passed in (+2 under 50%)
+func_00393A40	battle_side_items_value	function	read44	sums unk158 (the base of actor_card_price) of the side's present, flagged items, each loaded into a stack actor
+func_00396470	actor_node_pulse_color	function	read44	pulses the RGBA word of func_00396770's object with frame counter D_00493374, colour by info state and side
+func_00396770	node_cluts_mark_dirty	function	read44	marks the clut of every texture bound in the node's first attribute list dirty, returns the last one
+func_0039A3E0	actor_list_foes_on_cells	function	read44	lists placed actors of the other side, not card 0x115, on cells with flag 0x40, into list/count
+func_0039B000	actor_card_price	function	read44	unk158 scaled by the card's nibble g_card_data 0x01, at most 999; script_op_shop_toggle_sell's price
+func_0039BA60	file_entry_check_small	function	read44	sets flag 0x478 when file table 0x16 entry `index` is at most 0x2800 bytes (file_entry_size)
+script_op_424320_1	script_op_cells_mark_solid	function	read44	every cell's byte 0x04 = 3 where board_tile_solid holds, else 0
+script_op_424320_14	script_op_cells_mark_all	function	read44	every cell's byte 0x04 = 3 and flag bit 0 set
+script_op_424320_8	script_op_items_clear_bit1	function	read44	clears bit 1 of byte 0 of all 50 battle item records (g_battle_state 0x2D8); returns 0x81
+script_op_424320_15	script_op_option_marks_text	function	read44	rebuilds g_battle_mgr->texts[0] with codes 0x40/8 marking the chosen value of flags 0x404, 0x402 and the numbers at 0x427, 0x429
+func_0039FAE0	battle_mgr_update_turn	function	read44	per-frame battle_mgr_update step: flag 0x4B4 blink with sound, slides battle object 1, battle_player_timer_update
+func_0039FE10	battle_side_start_script	function	read44	starts sub-script slot `sub` for a side through func_0039DE40, removes the side's battle object when none
+func_0039DE40	battle_pick_side_script	function	read44	picks the sub-script func_0039FE10 starts (rand_n, func_00395040 strength share, flags); its rule set is not read
+func_003A5060	hit_grid_test_point	function	read44	clears the grid's unk30, passes (x, y) to func_003A50D0 when strictly inside its rectangle; script_op_hit_area_test_current
+func_003A5350	hit_grid_cell_highlight	function	read44	highlights or dims the stage entry of grid cell (x, y) with its link and track
+script_op_4243C0_3	script_op_board_entry_to_actor	function	read44	moves the stage entry g_board->unkC8 names onto actor op[1] at once
+script_op_4243C0_4	script_op_marker_clip_show	function	read44	op[0] set: creates and shows a stage entry for g_board_markers' clip in slot D_004FE970[op[1]]; clear: hides and frees it
+func_00396940	actor_refresh_dim	function	read44	grey (info bit 2) for an active-side actor actor_can_act refuses, back to white for other live ones; script_op_4157B0_46
+func_003A4EA0	hit_area_list_find_key	function	read44	first index (from 0, no NULL test) of the area of the 64-pointer list whose byte 0x01 is the key, stored through the third argument; 1 found, 0 not; script_op_hit_area_select
+func_003A4EF0	hit_area_list_find_flagged	function	read44	first area whose cell rectangle (0x10-0x13) holds a board cell with flag 0x10, else -1
+script_op_424320_26	script_op_pad_pick_card	function	read44	buttons 0x10/0x40 step D_00505218 through card ids 0..0x118 on actor D_004FEC70 with actor_set_card, skipping empty D_0041AB90 records
+script_op_424320_9	script_op_pad_edit_element	function	read44	buttons 0x20/0x80 step the current actor element 0x136 (0..7) into D_004906B9 and reload all cards; 0x10/0x40 the player byte D_004906BC (0..100)
+func_0038C420	player_char_data_get	function	read44	record of D_00417640 for an id a player record keeps at 0x10 (battle_player_timer_update) and D_004242A0 gives func_00344260 with msg group 1 title; proposed Card_getRec31
+D_00417640	g_player_char_data	data	read44	31 records of 14 bytes per player character: element at 0x06 (func_00344260), timer period 0x09 and limits 0x0A (battle_player_timer_update)
+UnkCardRec31	PlayerCharData	type	read44	the record of D_00417640 (g_player_char_data), one per player character; same record as UnkLevelRec
+UnkLevelRec	PlayerCharData	type	read44	game_39B9F0 view of the same D_00417640 record (time 0x09, limits 0x0A)
+func_0038C4C0	card_model_fit_get	function	read44	record of D_00419A40 (277 of 16 bytes) for a card id, else NULL; proposed Card_getRec277
+D_00419A40	g_card_model_fit	data	read44	per-card model placement: a position at 0x02 (script_op_actor_move_card_pos), scale in hundredths at 0x08 and an offset at 0x0A (func_002DB680)
+UnkCardRec277	CardModelFit	type	read44	the record of D_00419A40 (g_card_model_fit)

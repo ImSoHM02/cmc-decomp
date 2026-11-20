@@ -9,12 +9,14 @@
  * card and the battle-state card records (docs/game-engine.md, "Battle actors"). Compiled as
  * C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
-/* A 14-byte record of D_00417640 (31 of them; func_0038C420 returns one). */
+/* A 14-byte record of D_00417640, one per player character (31; func_0038C420 returns one):
+ * element at 0x06, timer period at 0x09 and three limits at 0x0A (game_39B9F0's UnkLevelRec). */
 typedef struct UnkCardRec31 {
     /* 0x0 */ char pad0[0xE];
 } UnkCardRec31;
 
-/* A 16-byte record of D_00419A40 (277 of them; func_0038C4C0 returns one). */
+/* A 16-byte record of D_00419A40, one per card (277; func_0038C4C0 returns one): the card
+ * model's position at 0x02, scale at 0x08 and offset at 0x0A (game_37E970, game_2D9980). */
 typedef struct UnkCardRec277 {
     /* 0x0 */ char pad0[0x10];
 } UnkCardRec277;
@@ -158,6 +160,9 @@ s32 script_op_nop_459710_31(void) {
     return 1;
 }
 
+/* Returns record `index` of D_00417640 (31 records of 14 bytes, one per player character: the
+ * element at 0x06 that func_00344260 shows, the timer period and limits at 0x09 that
+ * battle_player_timer_update reads), or NULL when out of range. */
 #ifdef NON_MATCHING
 UnkCardRec31 *func_0038C420(s32 index) {
     UnkCardRec31 *base = D_00417640;
@@ -188,6 +193,8 @@ CardData *card_data_get(s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", card_data_get);
 #endif
 
+/* Returns card `index`'s record of D_00419A40 (277 records of 16 bytes: the model's position,
+ * scale and offset, as game_2D9980 and game_37E970 read them), or NULL when out of range. */
 #ifdef NON_MATCHING
 UnkCardRec277 *func_0038C4C0(s32 index) {
     UnkCardRec277 *base = D_00419A40;
@@ -202,6 +209,8 @@ UnkCardRec277 *func_0038C4C0(s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C4C0);
 #endif
 
+/* Scales an experience amount by a level difference: value * D_004242F8[diff] / 10, the signed
+ * difference clamped to -8..8 (script_op_exp_award). */
 #ifdef NON_MATCHING
 s32 func_0038C510(s32 index, u16 value) {
     if ((s8)index > 8) {
@@ -215,6 +224,9 @@ s32 func_0038C510(s32 index, u16 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C510);
 #endif
 
+/* Computes an actor's base stats (0x136-0x164 of the actor) from its card data (g_card_data,
+ * D_0041AB90), its level and its player's record; script_op_selected_next_level_change runs it on
+ * a copy one level up. The second argument is info bit 3 of 0x10 from func_0038D4C0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C590);
 
 /* Gives the actor card `id`: sets its element from the card data (except in mode 2; the leader
@@ -301,10 +313,14 @@ void actor_clamp_stats(UnkActor *actor) {
     }
 }
 
+/* Recomputes the actor's stats with func_0038D4C0 in mode 0 (actor_set_card calls it). */
 void func_0038D4B0(UnkActor *actor) {
     func_0038D4C0(actor, 0);
 }
 
+/* Recomputes the actor's stats: base stats from func_0038C590 first, then bonuses from the table
+ * D_00421140 and the player records (D_004906BC) on 0x138-0x168. What the mode argument selects
+ * is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D4C0);
 
 /* Returns `scale` times the element bonus of table entry `id` for `side` (through the board view
@@ -325,10 +341,13 @@ s32 actor_element_bonus(UnkActor *actor, s32 id, s32 side, s32 scale) {
     return scale * g_tile_side_bonus[(u8)id][side];
 }
 
+/* Adds the tile bonuses of func_0038DF30 with its last argument 0. */
 void func_0038DF20(UnkActor *actor, s32 arg1, s32 arg2) {
     func_0038DF30(actor, arg1, arg2, 0);
 }
 
+/* Adds board tile bonuses (ten board_tile_side_bonus lookups) to the actor's stats 0x13E-0x168.
+ * The roles of the second, third and last arguments are not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038DF30);
 
 /* Two signed counts per entry, indexed by a card record's byte 7: D_00423AC0 holds the first of
@@ -342,10 +361,12 @@ extern "C" {
 extern UnkCardCount D_00423AC0[];
 extern UnkCardCount D_00423AC2[];
 }
+/* Adds the cell bonuses of func_0038FC80 for the cell the actor stands on (its position / 10). */
 void func_0038FBE0(UnkActor *actor, s32 arg1) {
     func_0038FC80(actor, arg1, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f, 0);
 }
 
+/* Adds board cell bonuses (board_cell_side_value for cell x, z) to the actor's stats 0x13E-0x168. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FC80);
 
 #ifdef NON_MATCHING
@@ -557,6 +578,9 @@ s32 func_003916E0(UnkActor *actor, s32 on) {
     return actor->info->bits11.bit0;
 }
 
+/* A 6008-byte builder the command menu (msg_field_command_menu) and the enemy AI call: it walks
+ * board cells (board_cell_side_value, func_0036AA70) and asks actor_cell_rule_met and
+ * func_00396FC0; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003919D0);
 
 /* Whether the actor can evolve now: bit 3 of its card data clear, its level reaching the
@@ -659,6 +683,9 @@ s32 actor_cell_rule_met(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_cell_rule_met);
 #endif
 
+/* func_003937C0's id with the HP percent given by the caller: card id + owner << 9, plus 0x800
+ * under 50%; the leader card 0x115 takes 0xC00 + its player's bytes 0x12 and 0x13 (plus 0x80).
+ * The handbook calls it a sound id; its callers only put it in a script register. */
 s32 func_00393710(UnkActor *actor, s32 id, s32 percent) {
     s32 owner = actor->info->owner;
     s32 sound;
@@ -678,6 +705,7 @@ s32 func_00393710(UnkActor *actor, s32 id, s32 percent) {
     return (u16)sound;
 }
 
+/* The id of func_00393710 with the percent worked out from the actor's HP and maximum. */
 #ifdef NON_MATCHING
 u16 func_003937C0(UnkActor *actor, s32 id) {
     UnkActorInfo *info = actor->info;
@@ -702,6 +730,7 @@ u16 func_003937C0(UnkActor *actor, s32 id) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003937C0);
 #endif
 
+/* 0xCC0 + three times the card's element, plus 2 under 50% HP (percent from the caller). */
 s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
     s32 sound = (u16)(g_card_data[id].element * 3 + 0xCC0);
 
@@ -711,6 +740,8 @@ s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
     return (u16)sound;
 }
 
+/* 0xCC0 + three times the card's element, plus 1 under 50% HP and 2 under 20%; the opcodes that
+ * set the attacker or target card put it in script register 1. */
 #ifdef NON_MATCHING
 u16 func_00393950(UnkActor *actor, u16 id) {
     u16 sound = g_card_data[id].element * 3 + 0xCC0;
@@ -810,10 +841,17 @@ s32 battle_card_parts_missing(u16 id, u8 side) {
     return 0;
 }
 
+/* A 5104-byte check the command menu (msg_field_command_menu) and the enemy AI ask about an
+ * actor, built on battle_card_parts_missing and game flags; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393C50);
 
+/* Returns the first side's share, in percent, of both sides' strength: members' info 0x08 summed
+ * and scaled by the leader's, plus 0x144, less the other side's 0x142 sum scaled by a cap
+ * percentage from the player record's 0x04 (handbook, gamefresh12). */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395040);
 
+/* Creates and moves the stage entries of an actor's effect (stage_entry_create, entry chains,
+ * xform moves) for func_00396B30; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395310);
 
 #ifdef NON_MATCHING
@@ -1027,6 +1065,7 @@ extern "C" {
 void func_00396840(void);
 }
 
+/* Empty; func_00396B30 calls it. */
 void func_00396840(void) {
 }
 
@@ -1053,6 +1092,10 @@ void actor_dim_if_cannot_act(UnkActor *actor, s32 frames) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_dim_if_cannot_act);
 #endif
 
+/* Refreshes the dimming of a live actor: one of the active side (g_battle_state.vars.side) that
+ * actor_can_act refuses gets info bit 2 of 0x11 and fades to grey (0x0F) over 60 frames; any
+ * other live, shown actor loses the bit and fades back to white. The guarded draft below lacks
+ * the game's return after the grey fade (m2c and the asm have it). */
 #ifdef NON_MATCHING
 void func_00396940(UnkActor *actor) {
     u8 color[4];
@@ -1102,6 +1145,9 @@ s32 actor_can_act(UnkActor *actor) {
     return g_battle_state.players[(u8)owner].unk00 >= (u16)actor->cost;
 }
 
+/* The per-actor visual step of actors_update: scale and position moves, func_00395310,
+ * actor_cell_marker_update, the colour pulse of func_00396470 and func_0039A810. Not read in
+ * detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396B30);
 
 #ifdef NON_MATCHING
@@ -1145,6 +1191,9 @@ s32 actor_card_mask_allows(UnkActor *actor, UnkActor *other) {
     return 1;
 }
 
+/* A test of an actor against another (their owners and the first actor's D_0041AB90 record,
+ * card 0x115 mapped by element and level) that func_003919D0, func_00397640, func_00398200,
+ * func_00398D90 and the enemy AI run; not read past its start. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396FC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00397640);
@@ -1236,8 +1285,13 @@ s32 battle_effect_defeats_any(UnkActor *actor, u8 *list, u16 count) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_effect_defeats_any);
 #endif
 
+/* Places and fades an actor's effect objects from its node's world matrix (node_get_world_matrix,
+ * actor_fade_to) for func_00396B30; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A810);
 
+/* Sets the counter at info 0x11 (fields11b.kind) to `mode` when positive, adds one when
+ * negative and clears it at 0; returns the new value. script_op_side_tile_effects steps it
+ * for actors on cells 0x820, 0x826 and 0x82D. */
 s32 func_0039AEE0(UnkActor *actor, s32 mode) {
     if ((s8)mode > 0) {
         actor->info->fields11b.kind = mode;
