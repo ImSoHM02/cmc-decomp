@@ -32836,16 +32836,21 @@ extern "C" void* func_0018ADF0(void* self, int size) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AE60);
 
+/* True when both threads have the same kernel thread id. */
 bool igPsx2Thread::vfunc54(igThread* other) {
     return _threadID == ((igPsx2Thread*)other)->_threadID;
 }
 
+/* Allocates the thread's stack from its own pool at the alignment of slot 0xA0, then calls slot
+   0x60 of the done semaphore with 0. */
 void igPsx2Thread::vfunc28() {
     unsigned short align = vfuncA0();
     _stack = func_00160BE0(this, _stackSize, align);
     _threadDoneSema->vfunc60(0);
 }
 
+/* Takes the calling kernel thread's id (GetThreadId) and frees the stack (the thread then runs
+   on the caller's). */
 void igPsx2Thread::vfuncD4() {
     _threadID = GetThreadId();
     func_00160D80(this, _stack);
@@ -32870,6 +32875,8 @@ igResult igPsx2Thread::vfunc58(igThread* other) {
 extern "C" unsigned char D_0046E9C8; /* set once the kernel thread layer is up (hand: alch68) */
 extern "C" void ig_ps2_sleep_usec(int usec);
 
+/* Sleeps through ig_ps2_sleep_usec, passing usec / 1000000, once the kernel thread layer is up
+   (D_0046E9C8); fails before that. */
 igResult igPsx2Thread::vfunc5C(unsigned long long usec) {
     if (D_0046E9C8) {
         ig_ps2_sleep_usec((int)(usec / 1000000));
@@ -32878,31 +32885,41 @@ igResult igPsx2Thread::vfunc5C(unsigned long long usec) {
     return D_0042B278;
 }
 
+/* Ends the thread with a result (func_0018BAB0); does nothing for the master thread. */
 void igPsx2Thread::vfunc60(void* result) {
     if (!_isMaster) {
         func_0018BAB0(this, result);
     }
 }
 
+/* Puts the calling kernel thread to sleep (SleepThread) and succeeds once woken. */
 igResult igPsx2Thread::vfunc6C() {
     SleepThread();
     return D_0042B270;
 }
 
+/* Terminates the thread: the calling thread ends itself (func_0018BAB0), another is stopped with
+   TerminateThread and DeleteThread. Slot 0x74 calls it for a running thread that is not the
+   master. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__12igPsx2ThreadFv);
 
+/* Wakes the kernel thread (WakeupThread); fails on a kernel error. */
 igResult igPsx2Thread::vfunc64() {
     return WakeupThread(_threadID) < 0 ? D_0042B278 : D_0042B270;
 }
 
+/* Suspends the kernel thread (SuspendThread); fails on a kernel error. */
 igResult igPsx2Thread::vfuncB0() {
     return SuspendThread(_threadID) < 0 ? D_0042B278 : D_0042B270;
 }
 
+/* Resumes the kernel thread (ResumeThread); fails on a kernel error. */
 igResult igPsx2Thread::vfuncB8() {
     return ResumeThread(_threadID) < 0 ? D_0042B278 : D_0042B270;
 }
 
+/* Stores the priority and, once the kernel thread exists, sets it to half that value
+   (ChangeThreadPriority); fails on a kernel error. */
 igResult igPsx2Thread::vfuncC0(Priority priority) {
     if (!(igThread::vfuncC0(priority) == D_0042B270)) {
         return D_0042B278;
@@ -32913,20 +32930,26 @@ igResult igPsx2Thread::vfuncC0(Priority priority) {
     return D_0042B270;
 }
 
+/* Same calls as slot 0xA8 (GetThreadId, func_0018BAB0, TerminateThread, DeleteThread). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__12igPsx2ThreadFv);
 
+/* Wakes the kernel thread from an interrupt handler (iWakeupThread); fails on a kernel error. */
 igResult igPsx2Thread::vfunc68() {
     return iWakeupThread(_threadID) < 0 ? D_0042B278 : D_0042B270;
 }
 
+/* Suspends the kernel thread from an interrupt handler (iSuspendThread); fails on a kernel
+   error. */
 igResult igPsx2Thread::vfuncB4() {
     return iSuspendThread(_threadID) < 0 ? D_0042B278 : D_0042B270;
 }
 
+/* Resumes the kernel thread from an interrupt handler (iResumeThread); fails on a kernel error. */
 igResult igPsx2Thread::vfuncBC() {
     return iResumeThread(_threadID) < 0 ? D_0042B278 : D_0042B270;
 }
 
+/* Interrupt-context form of slot 0xC0 (iChangeThreadPriority). */
 igResult igPsx2Thread::vfuncC4(Priority priority) {
     if (!(igThread::vfuncC0(priority) == D_0042B270)) {
         return D_0042B278;
@@ -33002,6 +33025,8 @@ bool igPsx2Thread::vfunc78() {
     return running;
 }
 
+/* Stops a running thread through slot 0xA8; fails for the master thread or a thread that is not
+   running. */
 igResult igPsx2Thread::vfunc74() {
     if (!_isMaster && vfunc78()) {
         return vfuncA8();
@@ -33022,6 +33047,7 @@ igResult igPsx2Thread::vfunc9C(bool wait, void** result) {
     return status;
 }
 
+/* Sets _isDeferred (deferred == 1) and succeeds; fails for the master thread. */
 igResult igPsx2Thread::vfuncD8(int deferred) {
     if (!_isMaster) {
         _isDeferred = deferred == 1;
@@ -33030,6 +33056,7 @@ igResult igPsx2Thread::vfuncD8(int deferred) {
     return D_0042B278;
 }
 
+/* Ends the calling thread with a NULL result when a stop was requested (a cancellation point). */
 void igPsx2Thread::vfuncDC() {
     if (_stopRequested) {
         func_0018BAB0(this, 0);
@@ -33135,10 +33162,12 @@ igMetaObject* igPsx2Thread::getMeta() {
     return _Meta;
 }
 
+/* Stack alignment: 16. */
 int igPsx2Thread::vfuncA0() {
     return 16;
 }
 
+/* Always 16. */
 int igPsx2Thread::vfuncA4() {
     return 16;
 }
