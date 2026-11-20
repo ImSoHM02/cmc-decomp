@@ -32,8 +32,8 @@ extern UnkActor D_004FEC70[];
 void func_001DA430(igMatrix44f *m, UnkVec4 *axis, f32 angle);
 void func_001DD370(UnkVec4 *dst, UnkVec4 *src, igMatrix44f *m);
 UnkVec4 *xform_get_angles(UnkActor *actor);
-igMatrix44f *camera_node_get_projection(UnkCamNode *node);
-UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+igMatrix44f *camera_node_get_projection(CamNode *node);
+CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 class igNode;
 igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, igNode *node, u8 id);
 void actor_part_detach(StageEntry *entry, igObject *effect);
@@ -183,7 +183,7 @@ f32 func_0032B480(UnkActor *actor, s32 index) {
     igVec4f result;
     igVec4f v;
     UnkVec4 pos;
-    UnkCamNode *node;
+    CamNode *node;
 
     pos.v[0] = D_00437420.x;
     pos.v[1] = D_00437420.y;

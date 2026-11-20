@@ -84,7 +84,7 @@ s32 board_actors_update_shadows(void);
 s32 board_highlight_build(void); s32 func_00367E90(void); s32 func_003687C0(void); s32 board_cell_geometry_update(void);
 s32 board_timer_step(void); s32 board_cell_effect_start(void);
 s32 cam_anim_load_clips(void); s32 func_0036D0F0(void);
-s32 camera_state_anim(UnkCamNode *node);
+s32 camera_state_anim(CamNode *node);
 
 extern s64 D_004933A8;
 extern u8 D_00416570[];
@@ -96,12 +96,12 @@ void board_hex_digit_uv(f32 *uv, s32 value, s32 which);
 s32 cam_anim_set_clip(s32 index, s32 clipIndex, s32 set, s32 unused);
 s32 cam_anim_clear_clips(s32 index);
 void cam_anim_set_end(f32 seconds);
-void cam_anim_step(UnkCamNode *node);
+void cam_anim_step(CamNode *node);
 s32 cam_anim_play(s32 index, s64 speed, u32 flags);
 s32 cam_anim_start(s32 index);
 void clip_tick(Clip *clip, s32 arg1);
 s32 camera_set_state(s32 a, s32 b);
-s32 camera_nodes_find(UnkCamSlots *slots, UnkCamNode *node);
+s32 camera_nodes_find(UnkCamSlots *slots, CamNode *node);
 s32 func_00213E80(s32 anim);
 s32 func_00317890(s32 object, igObject *meta);
 s32 func_003132A0(s32 object, s32 depth);
@@ -930,7 +930,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D0F0);
 #ifdef NON_MATCHING
 /* Advances `node`'s camera animation by the frame time and speed, looping (flag 1) or stopping at the end or the
  * start; with flag 8 it goes on to the next filled slot. */
-void cam_anim_step(UnkCamNode *node) {
+void cam_anim_step(CamNode *node) {
     CamAnim *anim;
     s64 limit;
     u32 flags;

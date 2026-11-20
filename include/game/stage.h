@@ -20,45 +20,43 @@ typedef struct UnkPose {
 
 /* A camera node (0x2D0 bytes; game_2B2C00 animates them, game_36DCC0 runs the camera
  * states on g_camera). */
-typedef struct UnkCamNode UnkCamNode;
+typedef struct CamNode CamNode;
 
 /* A camera state handler: called with the camera, returns 5 (0 for func_0036DEF0). */
-typedef s32 (*UnkCamHandler)(UnkCamNode *cam);
+typedef s32 (*UnkCamHandler)(CamNode *cam);
 
-struct UnkCamNode {
+struct CamNode {
     /* 0x000 */ UnkPose pose;
-    /* 0x074 */ igVec3f pos;
+    /* 0x074 */ igVec3f pos; /* the look-at point (with 0x80 its w: game_2BFB00 and game_2AFC10 read 0x74-0x83 as one 4-vector) */
     /* 0x080 */ f32 unk80;
-    /* 0x084 */ f32 unk84;
+    /* 0x084 */ f32 distance; /* from the look-at point (cam_set_distance) */
     /* 0x088 */ igMatrix44f projection; /* camera_node_get_projection */
     /* 0x0C8 */ igMatrix44f matrix; /* game_32B1C0 */
     /* 0x108 */ igMatrix44f view; /* camera_node_update: matrix turned half a circle about D_004372F8 */
     /* 0x148 */ s32 mode;
     /* 0x14C */ u32 flags;
-    /* 0x150 */ f32 unk150;
-    /* 0x154 */ f32 unk154;
-    /* 0x158 */ f32 unk158;
-    /* 0x15C */ f32 unk15C;
-    /* 0x160 */ f32 unk160;
-    /* 0x164 */ f32 unk164;
-    /* 0x168 */ f32 unk168;
-    /* 0x16C */ f32 unk16C;
+    /* 0x150 */ f32 fov; /* the projection camera_node_get_projection builds: func_001DAB70(m, fov, -1, aspect, nearZ, farZ) */
+    /* 0x154 */ f32 nearZ;
+    /* 0x158 */ f32 farZ;
+    /* 0x15C */ f32 aspect;
+    /* 0x160 */ f32 screenOffset[2]; /* x, y: camera_node_apply_screen_offset, camera_node_move_offset */
+    /* 0x168 */ f32 pointsOffset[2]; /* x, y: the line strip's screen offset (func_002B3F50) */
     /* 0x170 */ UnkCamHandler handler;
     /* 0x174 */ void *device; /* the line strip camera_node_update draws (flag 0x20) */
     /* 0x178 */ void *unk178;
     /* 0x17C */ struct UnkVtxUv *points;
     /* 0x180 */ s32 count;
     /* 0x184 */ u8 color[4];
-    /* 0x188 */ s32 unk188;
+    /* 0x188 */ s32 color2; /* a second colour (type 2, four bytes; script_op_4153F0_5), use unknown */
     /* 0x18C */ s32 unk18C;
-    /* 0x190 */ igVec3f unk190; /* camera_node_get_shake: the offset swings between these two */
-    /* 0x19C */ igVec3f unk19C;
-    /* 0x1A8 */ f32 unk1A8; /* its timer, stepped down by 2 a frame */
+    /* 0x190 */ igVec3f shakeFrom; /* camera_node_get_shake: the offset swings between these two */
+    /* 0x19C */ igVec3f shakeTo;
+    /* 0x1A8 */ f32 shakeTimer; /* stepped down by 2 a frame */
     /* 0x1AC */ char pad1AC[0x88];
     /* 0x234 */ UnkPose saved; /* the opcode script_op_cam_save saves parts of the pose here */
     /* 0x2A8 */ igVec3f savedPos;
     /* 0x2B4 */ f32 savedUnk80;
-    /* 0x2B8 */ f32 savedUnk84;
+    /* 0x2B8 */ f32 savedDistance;
     /* 0x2BC */ char pad2BC[4];
     /* 0x2C0 */ union {
         u8 index;
@@ -73,7 +71,7 @@ struct UnkCamNode {
  * g_cam_anims game_36DCC0 reads). camera_nodes_get returns a node by number, camera_nodes_create
  * replaces one, camera_nodes_find finds one. */
 typedef struct UnkCamSlots {
-    /* 0x00 */ UnkCamNode *nodes[6];
+    /* 0x00 */ CamNode *nodes[6];
     /* 0x18 */ u16 current;
     /* 0x1A */ u8 flag : 1;
 } UnkCamSlots;
@@ -257,7 +255,7 @@ extern "C" {
 extern Stage *g_stage;
 extern MemFile g_memory_files[32];
 extern UnkCamSlots *g_camera_nodes;
-extern UnkCamNode *g_camera;
+extern CamNode *g_camera;
 
 }
 

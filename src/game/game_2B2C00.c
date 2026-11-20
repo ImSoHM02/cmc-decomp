@@ -51,7 +51,7 @@ void func_001B5B10(igPsx2VisualContext *context, s16 x, s16 y);
 
 /* A camera node (game/stage.h) with more data after the 0x2D0-byte base. */
 typedef struct UnkNodeEx {
-    /* 0x000 */ UnkCamNode base;
+    /* 0x000 */ CamNode base;
     /* 0x2D0 */ char unk2D0[0x10];
 } UnkNodeEx;
 
@@ -114,22 +114,22 @@ void heap_init(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg
 void *operator_new(u32 size);
 void func_0014F610(void *p);
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
-void xform_reset(UnkCamNode *node);
-UnkCamNode *camera_node_init(UnkCamNode *node);
-void camera_node_delete(UnkCamNode *node, s32 flags);
-void camera_node_copy_slot(UnkCamNode *node, s32 index);
+void xform_reset(CamNode *node);
+CamNode *camera_node_init(CamNode *node);
+void camera_node_delete(CamNode *node, s32 flags);
+void camera_node_copy_slot(CamNode *node, s32 index);
 void cam_stop_anims(UnkNodeEx *node);
-UnkCamNode *camera_nodes_create(UnkCamNode **slots, s32 index);
+CamNode *camera_nodes_create(CamNode **slots, s32 index);
 void anim_stop_in_range(void *obj, void *arg1);
 void func_002B7480(igObject *object);
-void camera_node_set_near(UnkCamNode *node, f32 value);
-void camera_node_set_far(UnkCamNode *node, f32 value);
-void camera_node_set_offset_x(UnkCamNode *node, s32 arg1, s32 arg2, f32 target);
+void camera_node_set_near(CamNode *node, f32 value);
+void camera_node_set_far(CamNode *node, f32 value);
+void camera_node_set_offset_x(CamNode *node, s32 arg1, s32 arg2, f32 target);
 UnkCamSlots *camera_nodes_init(UnkCamSlots *slots);
-UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-s32 camera_nodes_find(UnkCamSlots *slots, UnkCamNode *node);
-void func_002B4C10(UnkCamNode *node, const void *target, s32 arg2, s32 arg3);
-void func_002B4C20(UnkCamNode *node, s32 target, s32 arg2, s32 arg3);
+CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+s32 camera_nodes_find(UnkCamSlots *slots, CamNode *node);
+void func_002B4C10(CamNode *node, const void *target, s32 arg2, s32 arg3);
+void func_002B4C20(CamNode *node, s32 target, s32 arg2, s32 arg3);
 void anim_node_set_callback(UnkPair *pair, s32 callback, s32 arg);
 s32 next_power_of_two(s32 n);
 
@@ -137,8 +137,8 @@ s32 next_power_of_two(s32 n);
 
 /* Sets the field of view (0x150, the first angle of the projection camera_node_get_projection builds) at once or
  * over arg1 frames; marks the projection to rebuild (flag 8), and flag 2 when set at once. */
-extern "C" void camera_node_set_fov(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&node->unk150, &target, arg1, 7, arg2);
+extern "C" void camera_node_set_fov(CamNode *node, s32 arg1, s32 arg2, f32 target) {
+    anim_value_start(&node->fov, &target, arg1, 7, arg2);
     if (arg1 == 0) {
         node->flags |= 2;
     }
@@ -146,14 +146,14 @@ extern "C" void camera_node_set_fov(UnkCamNode *node, s32 arg1, s32 arg2, f32 ta
 }
 
 /* Sets the near plane (0x154) of the projection and marks it to rebuild (flag 8). */
-void camera_node_set_near(UnkCamNode *node, f32 value) {
-    node->unk154 = value;
+void camera_node_set_near(CamNode *node, f32 value) {
+    node->nearZ = value;
     node->flags |= 8;
 }
 
 /* Sets the far plane (0x158) of the projection and marks it to rebuild (flag 8). */
-void camera_node_set_far(UnkCamNode *node, f32 value) {
-    node->unk158 = value;
+void camera_node_set_far(CamNode *node, f32 value) {
+    node->farZ = value;
     node->flags |= 8;
 }
 
@@ -188,23 +188,23 @@ extern "C" void camera_node_move_offset(UnkPos2B2 *obj, f32 *pos, s32 time, s32 
 }
 
 /* Animates the screen offset x (0x160) that camera_node_apply_screen_offset applies. */
-void camera_node_set_offset_x(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&node->unk160, &target, arg1, 7, arg2);
+void camera_node_set_offset_x(CamNode *node, s32 arg1, s32 arg2, f32 target) {
+    anim_value_start(&node->screenOffset[0], &target, arg1, 7, arg2);
 }
 
 /* Animates the screen offset y (0x164) that camera_node_apply_screen_offset applies. */
-extern "C" void camera_node_set_offset_y(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&node->unk164, &target, arg1, 7, arg2);
+extern "C" void camera_node_set_offset_y(CamNode *node, s32 arg1, s32 arg2, f32 target) {
+    anim_value_start(&node->screenOffset[1], &target, arg1, 7, arg2);
 }
 
 extern "C" {
-igVec3f camera_node_get_shake(UnkCamNode *cam);
+igVec3f camera_node_get_shake(CamNode *cam);
 }
 
 /* Sets the GS screen offset of the scene's visual context from the node's offset (0x160/0x164),
  * or from the screen shake camera_node_get_shake when flag 0x200 is set. */
-extern "C" void camera_node_apply_screen_offset(UnkCamNode *cam) {
-    UnkVec2f offset = *(UnkVec2f *)&cam->unk160;
+extern "C" void camera_node_apply_screen_offset(CamNode *cam) {
+    UnkVec2f offset = *(UnkVec2f *)cam->screenOffset;
     igPsx2VisualContext *cast;
     igVisualContext *current;
 
@@ -244,38 +244,38 @@ extern "C" void camera_reset_screen_offset(void) {
 }
 
 extern "C" {
-UnkCamNode *camera_node_copy(UnkCamNode *node, UnkCamNode *other);
+CamNode *camera_node_copy(CamNode *node, CamNode *other);
 void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 }
 
 /* Animates the x offset (0x168) the point strip is drawn with (camera_node_draw_points). */
-extern "C" void camera_node_set_points_offset_x(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&node->unk168, &target, arg1, 7, arg2);
+extern "C" void camera_node_set_points_offset_x(CamNode *node, s32 arg1, s32 arg2, f32 target) {
+    anim_value_start(&node->pointsOffset[0], &target, arg1, 7, arg2);
 }
 
 /* Animates the y offset (0x16C) the point strip is drawn with (camera_node_draw_points). */
-extern "C" void camera_node_set_points_offset_y(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&node->unk16C, &target, arg1, 7, arg2);
+extern "C" void camera_node_set_points_offset_y(CamNode *node, s32 arg1, s32 arg2, f32 target) {
+    anim_value_start(&node->pointsOffset[1], &target, arg1, 7, arg2);
 }
 
 /* Returns the node's projection matrix (0x88), rebuilt with func_001DAB70 from the fov, near,
  * far and aspect (0x150-0x15C) first when flag 8 says it changed. */
-extern "C" igMatrix44f *camera_node_get_projection(UnkCamNode *node) {
+extern "C" igMatrix44f *camera_node_get_projection(CamNode *node) {
     if (node->flags & 8) {
-        func_001DAB70(&node->projection, node->unk150, -1.0f, node->unk15C, node->unk154,
-                      node->unk158);
+        func_001DAB70(&node->projection, node->fov, -1.0f, node->aspect, node->nearZ,
+                      node->farZ);
         node->flags &= ~8;
     }
     return &node->projection;
 }
 
 /* Copies node `index` of g_camera_nodes into this node (camera_node_copy). */
-void camera_node_copy_slot(UnkCamNode *node, s32 index) {
+void camera_node_copy_slot(CamNode *node, s32 index) {
     camera_node_copy(node, camera_nodes_get(g_camera_nodes, index));
 }
 
 /* Copies another node's pose, position and zoom (0x88 bytes, cam_state_copy's fields). */
-UnkCamNode *camera_node_copy(UnkCamNode *node, UnkCamNode *other) {
+CamNode *camera_node_copy(CamNode *node, CamNode *other) {
     node->pose.t.pos.x = other->pose.t.pos.x;
     node->pose.t.pos.y = other->pose.t.pos.y;
     node->pose.t.pos.z = other->pose.t.pos.z;
@@ -294,7 +294,7 @@ UnkCamNode *camera_node_copy(UnkCamNode *node, UnkCamNode *other) {
     node->pos.y = other->pos.y;
     node->pos.z = other->pos.z;
     node->unk80 = other->unk80;
-    node->unk84 = other->unk84;
+    node->distance = other->distance;
     return node;
 }
 
@@ -384,9 +384,9 @@ extern "C" {
 void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 void func_001DA850(igMatrix44f *m, const igVec3f *axis, f32 angle);
 igResult func_001DB2E0(igMatrix44f *dst, igMatrix44f *src);
-void camera_node_aim(UnkCamNode *cam);
-void func_002B3B80(UnkCamNode *cam);
-void camera_node_apply_shake(UnkCamNode *cam);
+void camera_node_aim(CamNode *cam);
+void func_002B3B80(CamNode *cam);
+void camera_node_apply_shake(CamNode *cam);
 }
 extern igVec3f D_004372F8;
 /* Closes the strip (the point after the last is the first) and writes it into the vertex array at 0x174, in its colour when
@@ -427,7 +427,7 @@ extern igVec3f D_00487800;
 extern igVec3f D_004372F8;
 
 /* Aims the camera node's view matrix from its position along its rotated forward axis. */
-extern "C" void camera_node_aim(UnkCamNode *cam) {
+extern "C" void camera_node_aim(CamNode *cam) {
     igMatrix44f m;
     igVec3f dir;
     igVec3f eye;
@@ -483,13 +483,13 @@ extern "C" {
 void scene_load_matrices(Scene *renderer);
 void scene_set_blend_mode(Scene *renderer, u32 bits);
 void scene_draw_fullscreen_quad(Scene *renderer, u8 *colors, f32 z);
-void func_002B41A0(UnkCamNode *cam);
+void func_002B41A0(CamNode *cam);
 }
 
 /* Draws the camera node's line strip (flag 4): offsets the screen by the node's 0x168/0x16C as
  * camera_node_apply_screen_offset does, then draws `count - 2` strip primitives from its vertex array with the
  * renderer's states around them. */
-extern "C" void camera_node_draw_points(UnkCamNode *cam) {
+extern "C" void camera_node_draw_points(CamNode *cam) {
     if (cam->flags & 4) {
         igPsx2VisualContext *cast;
         igVisualContext *current;
@@ -504,7 +504,7 @@ extern "C" void camera_node_draw_points(UnkCamNode *cam) {
         }
         {
             igRef<igPsx2VisualContext> ref = cast;
-            func_001B5B10(ref, 0x6C00 - (s16)(16.0f * cam->unk168), 0x7200 - (s16)(16.0f * cam->unk16C));
+            func_001B5B10(ref, 0x6C00 - (s16)(16.0f * cam->pointsOffset[0]), 0x7200 - (s16)(16.0f * cam->pointsOffset[1]));
         }
         context = g_scene->context;
         scene_load_matrices(g_scene);
@@ -537,7 +537,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B41A0);
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_get_shake);
 
 /* Moves the node's matrix by its shift (camera_node_get_shake). */
-extern "C" void camera_node_apply_shake(UnkCamNode *cam) {
+extern "C" void camera_node_apply_shake(CamNode *cam) {
     igVec3f shifted = camera_node_get_shake(cam);
     igVec3f pos;
 
@@ -555,7 +555,7 @@ void cam_stop_anims(UnkNodeEx *node) {
 }
 
 extern "C" {
-void camera_node_update(UnkCamNode *node);
+void camera_node_update(CamNode *node);
 }
 /* Empties the six node slots and sets the current number to 0xFFFF; returns the slots. */
 UnkCamSlots *camera_nodes_init(UnkCamSlots *slots) {
@@ -602,7 +602,7 @@ extern "C" void camera_nodes_update(UnkCamSlots *slots) {
 }
 
 /* Returns node `index`, NULL from 6. */
-UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index) {
+CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index) {
     if (index < 6) {
         return slots->nodes[index];
     }
@@ -611,14 +611,14 @@ UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index) {
 
 /* Replaces the node in slot `index` with a new one (`delete slots[i]; slots[i] = new Node;`
  * written out with the calls the compiler makes) and returns it. */
-UnkCamNode *camera_nodes_create(UnkCamNode **slots, s32 index) {
-    UnkCamNode **slot = &slots[index];
-    UnkCamNode *node;
+CamNode *camera_nodes_create(CamNode **slots, s32 index) {
+    CamNode **slot = &slots[index];
+    CamNode *node;
 
     if (*slot != NULL) {
         camera_node_delete(*slot, 1);
     }
-    node = (UnkCamNode *)operator_new(sizeof(UnkCamNode));
+    node = (CamNode *)operator_new(sizeof(CamNode));
     if (node != NULL) {
         node = camera_node_init(node);
     }
@@ -628,7 +628,7 @@ UnkCamNode *camera_nodes_create(UnkCamNode **slots, s32 index) {
 }
 
 /* Misses on the loop induction variable (docs/hard-functions.md). */
-s32 camera_nodes_find(UnkCamSlots *slots, UnkCamNode *node) {
+s32 camera_nodes_find(UnkCamSlots *slots, CamNode *node) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -645,12 +645,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_nodes_select);
 
 /* Animates the second colour at 0x188 (type 2, four bytes); script_op_4153F0_5 sets it with the
  * value at 0x18C. Its use is not known yet. */
-void func_002B4C10(UnkCamNode *node, const void *target, s32 arg2, s32 arg3) {
-    anim_value_start(&node->unk188, target, arg2, 2, arg3);
+void func_002B4C10(CamNode *node, const void *target, s32 arg2, s32 arg3) {
+    anim_value_start(&node->color2, target, arg2, 2, arg3);
 }
 
 /* Animates the int at 0x18C (type 5); its use is not known yet. */
-void func_002B4C20(UnkCamNode *node, s32 target, s32 arg2, s32 arg3) {
+void func_002B4C20(CamNode *node, s32 target, s32 arg2, s32 arg3) {
     anim_value_start(&node->unk18C, &target, arg2, 5, arg3);
 }
 

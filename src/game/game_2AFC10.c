@@ -116,7 +116,7 @@ typedef struct UnkVec3f {
     f32 x, y, z;
 } UnkVec3f;
 
-/* A camera node's line strip references (game_2B2C00's UnkStrip2B3 view of UnkCamNode). */
+/* A camera node's line strip references (game_2B2C00's UnkStrip2B3 view of CamNode). */
 typedef struct CamNodeRefs {
     /* 0x000 */ char pad000[0x174];
     /* 0x174 */ igRef<igObject> device;

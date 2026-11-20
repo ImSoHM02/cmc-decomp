@@ -112,7 +112,7 @@ void func_003651C0(u8 index, s32 mode);
 igRef<igObject> func_003687C0(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 void func_00377E30(UnkActor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
 void xform_move_to(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
-s32 xform_is_animating(UnkCamNode *node);
+s32 xform_is_animating(CamNode *node);
 void entry_chain_resume(StageEntry *entry);
 void entry_chain_pause(StageEntry *entry);
 void stage_light_set_color_rgb(void *obj, UnkColor *color, s32 arg2, s32 arg3);

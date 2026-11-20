@@ -12,7 +12,7 @@
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. The camera
- * g_camera and its nodes are game/stage.h's UnkCamNode. */
+ * g_camera and its nodes are game/stage.h's CamNode. */
 
 typedef igVec3f UnkVec3;
 
@@ -47,22 +47,22 @@ extern void *_Meta__8igCamera;
 s32 ig_object_is_of_type(void *object, void *meta);
 void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
 
-UnkVec4 *xform_get_angles(UnkCamNode *cam);
-UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void camera_node_copy(UnkCamNode *cam, UnkCamNode *other);
+UnkVec4 *xform_get_angles(CamNode *cam);
+CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+void camera_node_copy(CamNode *cam, CamNode *other);
 
 void camera_set_state(s32 mode, u8 index);
-s32 func_0036DEF0(UnkCamNode *cam);
-s32 func_0036DF30(UnkCamNode *cam);
-s32 func_0036DF40(UnkCamNode *cam);
-s32 func_0036DF50(UnkCamNode *cam);
-s32 camera_state_follow_marker(UnkCamNode *cam);
-s32 func_0036E010(UnkCamNode *cam);
-s32 func_0036E0B0(UnkCamNode *cam);
-s32 camera_state_wait_11(UnkCamNode *cam);
-s32 camera_state_wait_12(UnkCamNode *cam);
-s32 func_0036E140(UnkCamNode *cam);
-s32 camera_debug_update(UnkCamNode *cam);
+s32 func_0036DEF0(CamNode *cam);
+s32 func_0036DF30(CamNode *cam);
+s32 func_0036DF40(CamNode *cam);
+s32 func_0036DF50(CamNode *cam);
+s32 camera_state_follow_marker(CamNode *cam);
+s32 func_0036E010(CamNode *cam);
+s32 func_0036E0B0(CamNode *cam);
+s32 camera_state_wait_11(CamNode *cam);
+s32 camera_state_wait_12(CamNode *cam);
+s32 func_0036E140(CamNode *cam);
+s32 camera_debug_update(CamNode *cam);
 s32 camera_search_found(void *object, void **out);
 void *cam_anim_find_camera(s32 index);
 CamAnim *cam_anim_init(CamAnim *entry);
@@ -150,30 +150,30 @@ void camera_set_state(s32 mode, u8 index) {
 }
 
 /* Camera state 6: camera_node_copy with camera node `cam->unk2C0.index` each frame; returns 0. */
-s32 func_0036DEF0(UnkCamNode *cam) {
+s32 func_0036DEF0(CamNode *cam) {
     camera_node_copy(cam, camera_nodes_get(g_camera_nodes, cam->unk2C0.index));
     return 0;
 }
 
 /* Camera state 7: does nothing; returns 0. */
-s32 func_0036DF30(UnkCamNode *cam) {
+s32 func_0036DF30(CamNode *cam) {
     return 0;
 }
 
 /* Camera state 8: does nothing; returns 0. */
-s32 func_0036DF40(UnkCamNode *cam) {
+s32 func_0036DF40(CamNode *cam) {
     return 0;
 }
 
 /* Camera states 9 and 10 (they also store an index at 0x2C0): does nothing; returns 5. */
-s32 func_0036DF50(UnkCamNode *cam) {
+s32 func_0036DF50(CamNode *cam) {
     return 5;
 }
 
 /* Camera states 11 and 12: eases the position towards D_004FE940, the board marker's world
  * position (marker g_board_markers + 0x30), while bit 0 or 2 of the marker's g_board_marker_flags is set; returns 5. */
 #ifdef NON_MATCHING
-s32 camera_state_follow_marker(UnkCamNode *cam) {
+s32 camera_state_follow_marker(CamNode *cam) {
     if (g_board_marker_flags & 5) {
         UnkVec3 *pos = &cam->pos;
         pos->x += 60.0f * ((D_004FE940.x - pos->x) / 4.0f) / 30.0f;
@@ -189,7 +189,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", camera_state_follow_marker);
 /* Camera states 23 and 24: eases the position towards D_004FE9C0 (y eight times slower);
  * returns 5. */
 #ifdef NON_MATCHING
-s32 func_0036E010(UnkCamNode *cam) {
+s32 func_0036E010(CamNode *cam) {
     cam->pos.x += 60.0f * ((D_004FE9C0.x - cam->pos.x) / 4.0f) / 30.0f;
     cam->pos.y += 60.0f * ((D_004FE9C0.y - cam->pos.y) / 32.0f) / 30.0f;
     cam->pos.z += 60.0f * ((D_004FE9C0.z - cam->pos.z) / 4.0f) / 30.0f;
@@ -200,13 +200,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036E010);
 #endif
 
 /* Camera state 13: does nothing; returns 5. */
-s32 func_0036E0B0(UnkCamNode *cam) {
+s32 func_0036E0B0(CamNode *cam) {
     return 5;
 }
 
 /* Camera state 14: switches to state 11 (follow the board marker) once the float at 0x2C0 is 0;
  * returns 5. */
-s32 camera_state_wait_11(UnkCamNode *cam) {
+s32 camera_state_wait_11(CamNode *cam) {
     if (cam->unk2C0.value == 0.0f) {
         camera_set_state(11, 0);
     }
@@ -215,7 +215,7 @@ s32 camera_state_wait_11(UnkCamNode *cam) {
 
 /* Camera state 15: switches to state 12 (follow the board marker) once the float at 0x2C0 is 0;
  * returns 5. */
-s32 camera_state_wait_12(UnkCamNode *cam) {
+s32 camera_state_wait_12(CamNode *cam) {
     if (cam->unk2C0.value == 0.0f) {
         camera_set_state(12, 0);
     }
@@ -223,18 +223,18 @@ s32 camera_state_wait_12(UnkCamNode *cam) {
 }
 
 /* Camera state 16: does nothing; returns 5. */
-s32 func_0036E140(UnkCamNode *cam) {
+s32 func_0036E140(CamNode *cam) {
     return 5;
 }
 
 /* Debug camera: R1/R2 change the value at 0x84, triangle/circle, cross/square and L1/L2 move
  * the position, the d-pad turns the camera; both angles are kept in [-pi, pi]. */
 #ifdef NON_MATCHING
-s32 camera_debug_update(UnkCamNode *cam) {
+s32 camera_debug_update(CamNode *cam) {
     if (g_pad_held & 0x800) {
-        cam->unk84 -= 1.0f;
+        cam->distance -= 1.0f;
     } else if (g_pad_held & 0x200) {
-        cam->unk84 += 1.0f;
+        cam->distance += 1.0f;
     }
     if (g_pad_held & 0x1000) {
         cam->pos.z += 1.0f;

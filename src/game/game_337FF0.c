@@ -709,8 +709,8 @@ typedef struct UnkVec4f337 {
 
 extern "C" {
 extern UnkCamSlots *g_camera_nodes;
-UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-igMatrix44f *camera_node_get_projection(UnkCamNode *cam);
+CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+igMatrix44f *camera_node_get_projection(CamNode *cam);
 void func_001DD3F0(UnkVec4f337 *out, UnkVec4f337 *in, igMatrix44f *m);
 }
 
@@ -719,7 +719,7 @@ void func_001DD3F0(UnkVec4f337 *out, UnkVec4f337 *in, igMatrix44f *m);
  * 640x448 screen: out[0] and out[1] are its x and y. */
 extern "C" void camera_node_project(UnkVec4f337 *pos, f32 *out, s32 index, UnkVec4f337 *offset) {
     UnkVec4f337 v;
-    UnkCamNode *cam;
+    CamNode *cam;
 
     v.x = pos->x;
     v.y = pos->y;

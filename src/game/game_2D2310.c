@@ -89,7 +89,7 @@ extern u16 g_cursor_cell_x;
 extern u16 g_cursor_cell_y;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
-UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void *__ct__7IntListFv(void *list);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FC80(UnkActor *actor, s32 arg1, u8 x, u8 z, s32 arg4);
@@ -760,7 +760,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", actor_list_cmp_slot);
  * to the current camera node. */
 #ifdef NON_MATCHING
 s32 actor_list_cmp_camera_distance(u8 *a, u8 *b) {
-    UnkCamNode *cam = camera_nodes_get(g_camera_nodes, g_camera_nodes->current);
+    CamNode *cam = camera_nodes_get(g_camera_nodes, g_camera_nodes->current);
     f32 camX = cam->pos.x;
     f32 camZ = cam->pos.z;
     s32 slotA = *a;
