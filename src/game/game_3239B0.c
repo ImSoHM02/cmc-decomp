@@ -84,8 +84,6 @@ typedef struct UnkCellPos {
     inline void set(u16 newX, u16 newZ);
 } UnkCellPos;
 
-extern "C" BoardCell *func_00328E70(Board *board, UnkWorldPos pos);
-
 /* An effect: particle pages, a blend amount and the scene object drawn with (0x4034 bytes). */
 struct UnkEffect {
     /* 0x0000 */ char pad0000[0xC];
@@ -1112,7 +1110,7 @@ void func_00328AE0(s32 id) {
     }
     g_cursor_cell_x = pos.x / 10.0f;
     g_cursor_cell_y = pos.z / 10.0f;
-    D_004FE924 = func_00328E70(g_board, pos)->height;
+    D_004FE924 = g_board->cellUnder(pos)->height;
     pos.y = 0.4f + g_board->worldHeight(pos);
     pos.x = 5.0f + 10.0f * g_cursor_cell_x;
     pos.z = 5.0f + 10.0f * g_cursor_cell_y;

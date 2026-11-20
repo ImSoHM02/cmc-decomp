@@ -4,6 +4,7 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/ranks.h"
+#include "game/filequeue.h"
 extern "C" void ai_rank_attackers(void);
 extern "C" UnkActor D_004FEC70[];
 
@@ -15,24 +16,6 @@ extern "C" UnkActor D_004FEC70[];
 
 extern "C" u16 D_00486652;
 extern "C" void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
-/* The file request queue g_file_queue (0x30 bytes; game_3B8680's FileQueue, which names the
- * fields): file_queue_create creates it, file_queue_init clears it, file_queue_alloc_buffer gives it its
- * load buffer. */
-typedef struct UnkLoader {
-    /* 0x00 */ s32 flags;
-    /* 0x04 */ s32 state;
-    /* 0x08 */ s32 loadedCount;
-    /* 0x0C */ s32 count;
-    /* 0x10 */ s32 bufUsed;
-    /* 0x14 */ s32 items;
-    /* 0x18 */ s32 capacity;
-    /* 0x1C */ s32 buf;
-    /* 0x20 */ s32 bufBlock;
-    /* 0x24 */ s32 bufSize;
-    /* 0x28 */ s32 pool;
-    /* 0x2C */ s32 delay; /* a float in file_queue_update; cleared as a word here */
-} UnkLoader;
-
 /* g_point_alloc (view): points the player spreads over three rows of a menu (script_op_points_edit).
  * After a level-up (script_op_points_reset: 3 points) the rows add to the player's nibbles at 0x24
  * and 0x25 (script_op_points_apply); script_op_424660_40/_42 use the same state with 200 points,
@@ -80,7 +63,7 @@ extern u8 D_00504192;
 extern u8 D_00504193;
 extern UnkScreenEntry D_00486672[2];
 extern u8 D_00490680;
-extern UnkLoader *g_file_queue;
+extern FileQueue *g_file_queue;
 extern u8 D_005051AA;
 extern u8 D_005051AB;
 extern u8 D_005051A3[];
@@ -95,7 +78,7 @@ s32 flag_get_number(u16 first, u16 count);
 void battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
 void func_00393C50(void);
 void *__nw__FUi(u32 size);
-void file_queue_update(UnkLoader *queue);
+void file_queue_update(FileQueue *queue);
 
 s32 script_op_exp_level_up(void);
 s32 script_op_jump_if_leader_selected(void);
@@ -135,7 +118,7 @@ s32 script_op_424B70_14(void);
 s32 script_op_424B70_15(void);
 void file_queue_create(void);
 void file_queue_frame(void);
-UnkLoader *file_queue_init(UnkLoader *queue);
+FileQueue *file_queue_init(FileQueue *queue);
 }
 
 /* Script opcode: turns an actor's experience into levels (100 a level) for the attacker (op[0] 0),
@@ -1116,7 +1099,7 @@ s32 script_op_424B70_15(void) {
  * there is none; called once from game_init. */
 void file_queue_create(void) {
     if (g_file_queue == 0) {
-        UnkLoader *queue = (UnkLoader *)__nw__FUi(0x30);
+        FileQueue *queue = (FileQueue *)__nw__FUi(0x30);
         if (queue != 0) {
             queue = file_queue_init(queue);
         }
@@ -1133,7 +1116,7 @@ void file_queue_frame(void) {
 
 /* Constructor of the file request queue: clears all twelve words (no requests, no buffer) and
  * returns the queue. */
-UnkLoader *file_queue_init(UnkLoader *queue) {
+FileQueue *file_queue_init(FileQueue *queue) {
     queue->flags = 0;
     queue->state = 0;
     queue->loadedCount = 0;

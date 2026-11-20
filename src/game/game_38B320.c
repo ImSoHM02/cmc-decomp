@@ -7,32 +7,8 @@
 #include "game/actor.h"
 #include "game/shop.h"
 #include "game/battle.h"
+#include "game/board.h"
 extern "C" s32 actor_resolve_code(s32 code, s32 start);
-
-/* The board g_board as this unit sees it (game/board.h has the full view). */
-typedef struct UnkCell38B {
-    /* 0x00 */ u16 id;
-    /* 0x02 */ char pad02[0xC];
-    /* 0x0E */ u8 unk0E_lo : 6;
-    /* 0x0E */ u8 blocked : 1;
-    /* 0x0E */ u8 unk0E_hi : 1;
-    /* 0x0F */ char pad0F;
-} UnkCell38B;
-
-typedef struct UnkSize38B {
-    /* 0x00 */ u8 w;
-    /* 0x01 */ u8 h;
-} UnkSize38B;
-
-typedef struct UnkBoard38B {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ UnkSize38B *sizes[8];
-    /* 0x24 */ s32 size;
-    /* 0x28 */ char pad28[8];
-    /* 0x30 */ UnkCell38B *cells;
-} UnkBoard38B;
-
-extern "C" UnkBoard38B *g_board;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -146,10 +122,10 @@ extern "C" s32 script_op_459650_18(void) {
     UnkActor *actor = g_board_actors;
     s32 i;
     u8 *p = &g_script_data.code[g_script_data.pos];
-    UnkBoard38B *board = g_board;
+    Board *board = g_board;
     s32 id = (u16)((p[1] << 8) | p[0]);
-    UnkCell38B *cells = board->cells;
-    s32 w = board->sizes[board->size]->w;
+    BoardCell *cells = board->cells;
+    s32 w = board->grids[board->gridIndex]->w;
 
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 1) {
@@ -166,13 +142,13 @@ extern "C" s32 script_op_459650_18(void) {
 extern "C" s32 script_op_459650_19(void) {
     UnkActor *actor = g_board_actors;
     s32 i;
-    UnkBoard38B *board = g_board;
-    UnkCell38B *cells = board->cells;
-    s32 w = board->sizes[board->size]->w;
+    Board *board = g_board;
+    BoardCell *cells = board->cells;
+    s32 w = board->grids[board->gridIndex]->w;
 
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 1) {
-            if (!(&cells[(s32)(actor->cur.pos.z / 10.0f) * w])[(s32)(actor->cur.pos.x / 10.0f)].blocked) {
+            if (!(&cells[(s32)(actor->cur.pos.z / 10.0f) * w])[(s32)(actor->cur.pos.x / 10.0f)].bits.blocked) {
                 g_actor_set.mask |= 1 << i;
             }
         }

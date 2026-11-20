@@ -247,7 +247,7 @@ extern "C" s32 script_op_board_rect_raise(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_rect_raise);
 #endif
 
-/* Sets bits 4-5 of each shown cell's byte 0xE from a script byte list (0xFF ends it); NonMatching: loop nops (difference 33), see docs/hard-functions.md */
+/* Sets the 2-bit scriptBits (cell byte 0xE, bits 4-5) of each shown cell from a script byte list (0xFF ends it); NonMatching: loop nops (difference 33), see docs/hard-functions.md */
 #ifdef NON_MATCHING
 extern "C" s32 script_op_4243C0_10(void) {
     u8 *op = g_script_data.code;
@@ -260,8 +260,7 @@ extern "C" s32 script_op_4243C0_10(void) {
     op = op + (s16)((op[pos + 1] << 8) | op[pos]) + pos;
     while (*op != 0xFF) {
         if (func_003663B0(cell)) {
-            cell->bits.bit4 = *op & 1;
-        cell->bits.bit5 = (*op >> 1) & 1;
+            cell->bits.scriptBits = *op;
         }
         count--;
         cell++;
