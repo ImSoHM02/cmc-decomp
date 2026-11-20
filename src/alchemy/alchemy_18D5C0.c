@@ -879,24 +879,26 @@ void igControllerManager::update(igInterfaceManager* manager) {
     }
 }
 
-/* Mouse motion event: calls the `_mouseMotionFunction` callback when one is set. */
-void igDefaultInterfaceManager::mouseMotion(igWindow* source, int a) {
+/* Mouse motion event: calls the `_mouseMotionFunction` callback when one is set. The game's
+   mouse callbacks (app_on_mouse_*) read `event` as a pointer to an event record with the
+   position and the window; the parameter names in this group follow those callbacks. */
+void igDefaultInterfaceManager::mouseMotion(igWindow* source, int event) {
     if (_mouseMotionFunction) {
-        _mouseMotionFunction(source, a);
+        _mouseMotionFunction(source, event);
     }
 }
 
 /* Mouse button press: calls the `_mouseButtonDownFunction` callback when one is set. */
-void igDefaultInterfaceManager::mouseButtonDown(igWindow* source, int a, int b) {
+void igDefaultInterfaceManager::mouseButtonDown(igWindow* source, int event, int button) {
     if (_mouseButtonDownFunction) {
-        _mouseButtonDownFunction(source, a, b);
+        _mouseButtonDownFunction(source, event, button);
     }
 }
 
 /* Mouse button release: calls the `_mouseButtonUpFunction` callback when one is set. */
-void igDefaultInterfaceManager::mouseButtonUp(igWindow* source, int a, int b) {
+void igDefaultInterfaceManager::mouseButtonUp(igWindow* source, int event, int button) {
     if (_mouseButtonUpFunction) {
-        _mouseButtonUpFunction(source, a, b);
+        _mouseButtonUpFunction(source, event, button);
     }
 }
 
@@ -908,9 +910,9 @@ void igDefaultInterfaceManager::windowMove(igWindow* source, int a, int b) {
 }
 
 /* Window resize event: calls the `_windowResizeFunction` callback when one is set. */
-void igDefaultInterfaceManager::windowResize(igWindow* source, int a, int b) {
+void igDefaultInterfaceManager::windowResize(igWindow* source, int width, int height) {
     if (_windowResizeFunction) {
-        _windowResizeFunction(source, a, b);
+        _windowResizeFunction(source, width, height);
     }
 }
 
@@ -927,16 +929,16 @@ void igDefaultInterfaceManager::windowClose(igWindow* source) {
 }
 
 /* Key press: calls the `_keyDownFunction` callback when one is set. */
-void igDefaultInterfaceManager::keyDown(igWindow* source, int a) {
+void igDefaultInterfaceManager::keyDown(igWindow* source, int key) {
     if (_keyDownFunction) {
-        _keyDownFunction(source, a);
+        _keyDownFunction(source, key);
     }
 }
 
 /* Key release: calls the `_keyUpFunction` callback when one is set. */
-void igDefaultInterfaceManager::keyUp(igWindow* source, int a) {
+void igDefaultInterfaceManager::keyUp(igWindow* source, int key) {
     if (_keyUpFunction) {
-        _keyUpFunction(source, a);
+        _keyUpFunction(source, key);
     }
 }
 
@@ -1648,7 +1650,8 @@ void igPsx2Window::getPosition(int* x, int* y) {
 void igPsx2Window::vfunc74() {
 }
 
-/* Slot 0x78: returns 640 by 448, the PS2 screen. */
+/* Slot 0x78: returns 640 by 448, the PS2 screen. The game's mouse handlers read the event
+   window's size through this slot (game_2A7270, scaleEvent), so it is probably the window size. */
 void igPsx2Window::vfunc78(int* width, int* height) {
     *width = 640;
     *height = 448;
@@ -1668,7 +1671,9 @@ igVisualContext* igPsx2Window::getVisualContext() {
     return _vc;
 }
 
-/* Slot 0xA0: returns 0. */
+/* Slot 0xA0: returns 0. app_init calls it with 0 before it installs the mouse callbacks and with
+   1 before the key callbacks, so it tells whether the window has that input device (the
+   declaration still lacks the int argument); a PS2 window has neither. */
 int igPsx2Window::vfuncA0() {
     return 0;
 }
