@@ -4784,3 +4784,60 @@ func_00335A00	stage_entry_delete	function	read51	StageEntry's deleting destructo
 script_op_4157B0_47	script_op_actors_fader	function	read51	fader_* on the entry fader (0x144) of each present actor op[1] names: op[0] 1 makes (0x70 bytes) and starts it with times op[2]/op[3], 0 deletes it, 2 starts, 3 clears its bit 0
 func_0032FEF0	gfx_attrs_make_transparent	function	read51	adds blend function, blend state, depth-write state and cull-face attributes to the list at 0xC and calls shaderbuf_set_transparent; caller func_00330480
 func_00330240	gfx_attrs_undo_transparent	function	read51	removes the igBlendStateAttr entries (attrlist_remove_type) and calls shaderbuf_restore_transparent; func_0032FEF0 undone, caller func_00330480
+# aread6, 2026-11-20
+func_00246400	ig_ps2_predicate_register	function	aread6	stores (fn, name) in the first free of 10 slots at D_0047A870; callers pass each predicate with its own name string
+func_00246460	textureDeferredPredicate	function	aread6	registered by 0x25C070 as func_00246400(func_00246460, "textureDeferredPredicate") (ruling aread5: name spelled in the binary for this function)
+func_00246480	textureLoadedPredicate	function	aread6	registered by 0x25C070 as func_00246400(func_00246480, "textureLoadedPredicate")
+func_0025B260	swapbuffersPredicate	function	aread6	registered by 0x25B000 as func_00246400(func_0025B260, "swapbuffersPredicate")
+func_0025B280	swapbuffersDrawPredicate	function	aread6	registered by 0x25B000 as func_00246400(func_0025B280, "swapbuffersDrawPredicate")
+func_0024DD50	p2readGSPrivRegister	function	aread6	its default case prints "p2readGSPrivRegister(%d)"; switch over GS privileged register addresses 0x12000000/0x12001000
+func_0024DE90	ig_ps2_gs_priv_write	function	aread6	write twin of p2readGSPrivRegister: stores the 64-bit mirror to the same GS privileged registers
+func_00246550	ig_ps2_packet_wait_sequence	function	aread6	(ch, seq): sleeps on semaphore D_0047A6D0 until D_0047A680[ch] >= seq, timing the wait
+func_002466E0	ig_ps2_packet_channels_shutdown	function	aread6	frees the three channels' packet rings and resets their state; called by ig_ps2_display_close
+func_00246910	ig_ps2_gs_readback_fifo	function	aread6	DMA off, VIF1_STAT FDR and BUSDIR set, reads the VIF1 FIFO 0x10005000; callers 0x258310/0x258890
+func_0024A0A0	ig_ps2_packet_pad16	function	aread6	pads a packet cursor to 16 bytes with the filler word D_0043B3B0
+func_0024A0E0	ig_ps2_vif_write_unpack	function	aread6	writes a VIF UNPACK (optional DMA cnt tag) of count elements (handbook ps2l3)
+func_00247040	ig_ps2_draw_points	function	aread6	draw-arrays entry, layer primitive 0 (igPsx2VisualContext slot 0x110)
+func_002473E0	ig_ps2_draw_lines	function	aread6	draw-arrays entry, primitive 1, even chunk size
+func_00247790	ig_ps2_draw_line_strip	function	aread6	draw-arrays entry, primitive 2
+func_00247B40	ig_ps2_draw_triangles	function	aread6	draw-arrays entry, primitive 3, chunk a multiple of 3
+func_00247F20	ig_ps2_draw_triangle_strip	function	aread6	draw-arrays entry, primitive 4
+func_002482E0	ig_ps2_draw_triangle_fan	function	aread6	draw-arrays entry, primitive 5
+func_00249860	ig_ps2_draw_sprites	function	aread6	draw-arrays entry, primitive 6 (slot 0x110's prim 0x1000)
+func_00248680	ig_ps2_draw_strips	function	aread6	(count, lengths): draws count strips, primitive 7
+func_00248CF0	ig_ps2_draw_indexed_triangle_strip	function	aread6	primitive 4 through the indexed writer 0x24C220
+func_002490C0	ig_ps2_draw_indexed_triangles	function	aread6	primitive 3 through 0x24C220
+func_002494B0	ig_ps2_draw_indexed_triangle_fan	function	aread6	primitive 5 through 0x24C220
+func_00249C60	ig_ps2_draw_indexed_sprites	function	aread6	primitive 6 through 0x24C220
+func_0024D270	ig_ps2_gs_interrupt_handler	function	aread6	installed with AddIntcHandler by 0x24E050; reads/clears CSR SIGNAL/FINISH/VSINT and dispatches
+func_0024E050	ig_ps2_gs_interrupt_init	function	aread6	AddIntcHandler(0x24D270), EnableIntc, VIF code quads at D_0047C540/D_0047C550
+func_0024DB90	ig_ps2_gs_send_registers	function	aread6	(count, regs, flush): A+D packets of mirror values, 16 per chunk (handbook ps2l4)
+func_0025B670	ig_ps2_gs_vblank_handler	function	aread6	called from the GS interrupt handler on VSINT; flips when a flip is pending (handbook ps2l14)
+func_0025BAB0	ig_ps2_gs_finish_handler	function	aread6	called from the GS interrupt handler on FINISH; runs queued timed callbacks
+func_0025BBC0	ig_ps2_timed_callback_add	function	aread6	queues fn(record, arg) with a clock stamp (handbook alch71)
+func_0025BC90	ig_ps2_gs_signal_issue	function	aread6	++D_0047D588 into the SIGNAL register copy, sent when flag set; returns the id
+func_0025BD00	ig_ps2_gs_signal_wait	function	aread6	sleeps on semaphore D_0047D550 until D_0047D590 >= target
+func_0025B1F0	ig_ps2_flip_request	function	aread6	igPsx2VisualContext slot 0x2AC, just before 0x25B2E0; queues 0x25AF60, which sets the flip-requested flag D_0047D530 when the GS finishes
+func_0025B2E0	ig_ps2_frame_end	function	aread6	igPsx2VisualContext slot 0x2AC; throttles on D_0047D560 and queues the flip
+func_0025B000	ig_ps2_timing_init	function	aread6	semaphores, swap-buffer predicates, frame time counters (handbook ps2l18)
+func_00258E80	ig_ps2_pool_grow	function	aread6	(id, &head): allocates the pool's count of records onto the free list (handbook ps2l19)
+func_00259590	ig_ps2_pool_release	function	aread6	(kind): releases the chunks of one pool kind (handbook ps2l12)
+func_00258310	ig_ps2_gs_read_rect	function	aread6	reads a rectangle of GS memory back to addr (handbook ps2l19)
+func_00258890	ig_ps2_gs_upload_image	function	aread6	uploads an image to GS memory (handbook ps2l10)
+func_00251940	ig_ps2_matrix_adjugate	function	aread6	4x4 adjugate used by 0x251BA0
+func_00251BA0	ig_ps2_matrix_invert	function	aread6	adjugate / determinant (cofactors along row 0)
+func_00251D90	ig_ps2_det3	function	aread6	a(ei - fh) - d(bi - ch) + g(bf - ce) over nine float arguments
+func_00252F40	ig_ps2_particle_set_positions	function	aread6	igPsx2ParticleArray buffer writer, positions (handbook: 0x1BEC20 copies records in with it)
+func_00253000	ig_ps2_particle_set_colors	function	aread6	colours scaled 255/128
+func_00253140	ig_ps2_particle_set_size	function	aread6	width or width/height, halved
+func_002532B0	ig_ps2_particle_set_texcoords	function	aread6	texture coordinates
+func_00253320	ig_ps2_particle_get_positions	function	aread6	reverse of 0x252F40; igPsx2ParticleArray slot 0x60
+func_002533E0	ig_ps2_particle_get_colors	function	aread6	reverse of 0x253000
+func_00253530	ig_ps2_particle_get_size	function	aread6	reverse of 0x253140
+func_002536A0	ig_ps2_particle_get_texcoords	function	aread6	reverse of 0x2532B0
+func_00253710	ig_ps2_particle_draw	function	aread6	igPsx2ParticleArray slot 0x6C; state flush then particle packets
+func_0024E510	ig_ps2_light_enable	function	aread6	(i): sets the in-use flag of light slot i and counts it in D_0047C590
+func_0024E590	ig_ps2_light_disable	function	aread6	(i): clears the flag and the slot
+func_0024E6D0	ig_ps2_light_set	function	aread6	(index, light): stores the light in slot index of D_0047C5E0
+func_0024E480	ig_ps2_lights_reset	function	aread6	clears the 8 light slots and turns render state 12 off
+func_00258D90	ig_ps2_internal_buffer_set_size	function	aread6	(id, size): switch over ids 0..13 storing pool growth counts D_003F9688.. and channel slot counts; igPsx2VisualContext vfunc78 passes the IG_GFX_INTERNAL_STRUCT_*_PSX2 registry sizes (proposed-names alch408)
