@@ -1821,8 +1821,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_walk_criteria);
  * (ai_count_conds_met) against needA and needB. A met list 0 returns 0x4000 + actor (the caller then
  * sets up its card effect with ai_choose_effect_targets); a met list 1 is cleared and returns 0x8000 or
  * 0xC000 + actor as modeB's bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it
- * rates each actor's card effect (ai_rate_damage_effect, ai_rate_heal_effect) and returns below 0x4000 when
- * nothing is chosen. */
+ * rates each actor's card effect into its criterion 52 (scores[actor][52], the effect pair of the
+ * 0xDC0 record) and returns 0: an actor that can use it (actor_can_use_effect) with bit 7 of its
+ * AISettings level gets its range shown (board_effect_range_show), its targets listed into
+ * D_004933B0 (actor_card_effect_list_targets; a card that reads game flag 0x456 is tried with the
+ * flag set and clear when func_00395040 gives 70 or more) and the rating of ai_rate_damage_effect
+ * (record type 1) or ai_rate_heal_effect (type 2); other types score 0, and an actor that cannot
+ * use its effect has criteria 48-52 cleared. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C45C0);
 
 /* Rates the damage effect of actor `actor`'s card on the targets in D_004933B0 (D_004934D6 of
@@ -1927,10 +1932,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_queued_order);
  * least 1. Returns 0x8000 + that move's index, or `prev` when there is none. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_target_attack);
 
-/* The last decision stage of script_op_ai_turn: picks an actor of side `side` from the four
- * action scores at 0xDC0 (16 bytes per actor), rebuilds the move lists (ai_select_actors with
- * mask 0xD, ai_build_moves), weighs attacks with battle_attack_calc_at and walks with
- * func_003D2CD0's maps, and returns 0x8000 + a move index, another decision or `prev`. */
+/* The last decision stage of script_op_ai_turn, for the actors of `side` whose AISettings tie
+ * them to other actors: kind 20 (with a partner actor in `arg`), kind 8 (a group leader, its
+ * target in `arg`) and kind 9 (group members). Returns `prev` when the side has none of them.
+ * The record at 0xDC0 + 16 * actor is filled by ai_decide_actor_action: four pairs of halfwords
+ *   (weighted score, raw sum) for no kind, attack, walk and card effect (criteria 32-45 feed the
+ *   walk pair, 48-52 the effect pair), the weights D_00509844-D_0050984A.
+ * Lists the side's live actors (info bit 4 clear) by kind: kind 20 with its live partner, kind
+ *   9, the kind-8 leader. While a listed actor has info bit 3 set and bit 0 of byte 0x11 clear,
+ *   returns the actor of that list with the highest weighted score of the first pair.
+ * A partner whose cost (0x140) the side's points (g_battle_state 0x8C8 + side * 0x54) cover
+ *   gets the kind of its best weighted score: actor, actor + 0x1000, 0x2000 or 0x3000.
+ * Else rebuilds the moves (ai_select_actors with mask 0xD, ai_build_moves) and rates each attack
+ *   of a kind-20 actor: damage in percent of the target's HP (150 for a kill,
+ *   battle_attack_calc_at) taken with the target's own attacks from the second list (+200 on the
+ *   partner, +100 on the actor, +50 on others; the list at 0x1FC0 is saved and restored), the
+ *   distance to the nearest foe and the threat on the cell (how these combine is not read);
+ *   returns 0x8000 + the best move.
+ * For the group, the target is the leader's `arg`, else the foe most members can attack; reach
+ *   maps (func_003D2CD0 mode 0xC, 4 bytes per cell) from the leader and each member give how
+ *   far each is from it. A member near the front attacks the target (its best damage less a
+ *   quarter of the cell's threat margin) when it has an attack score, else walks to the
+ *   reachable cell with the least threat or stays; one further back walks to the reachable cell
+ *   nearest the target. Returns 0x8000 + the move, or `prev`. The exact band test (0x2000 steps
+ *   of the reach values) is not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C8560);
 
 /* Scores actor `index`'s attack moves for ai_choose_attack_move with battle_attack_calc_at and returns

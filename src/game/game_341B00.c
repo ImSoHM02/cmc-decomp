@@ -1070,13 +1070,29 @@ void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos) {
  *   (msg_buf_put_u16). */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_card_stats);
 
+/* Writes the text ids of the actor's card effect into the packet `buf` and the numbers the text
+ * shows into `nums`; the last step of func_00347F70.
+ * Without a usable effect (record type 0 or actor_level_reached false) it writes 0x1FF twice.
+ * Otherwise it writes the D_0041AB90 record index (card 0x115 mapped by element and level) and
+ *   0x200 + the record's halfword 0x0C, then by that text number (a switch over about a hundred
+ *   values, 0xC9 among them) the power (actor 0x168), the record's low nibble of byte 0x0B, both,
+ *   or nothing to `nums` (func_0030B290 with 0x4284 or 0x4285).
+ * Pads the packet with 0x17F up to three entries. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_003471F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);
 
-/* Battle screen op 21: picks its card with the same operand sources as battle_screen_card_stats and builds
- * a scratch actor from it, then writes a panel from the tables D_00424280, D_004215D0/D_004215F0
- * and D_0041AB90 and ends with func_003471F0; what the panel shows is not read yet. */
+/* Battle screen op 21: picks its card with the same operand sources as battle_screen_card_stats,
+ * builds a scratch actor from it with the same bonuses, and writes the card's range panel; returns
+ * 1.
+ * Move range: a byte of D_00424280 and D_004215D0 + 1 for the move pattern (actor 0x152), then
+ *   its 9 x 9 grid from the pattern rows D_00423B10 (0x28 a reached cell, 0x27 none).
+ * Attack range: 1 for card 0x115, else 0, the attack pattern's (0x153) bytes of D_00424280 and
+ *   D_004215F0 + 1 and its grid (0x29 reached).
+ * Effect: when the card has a usable effect (record type set, actor_level_reached), 0 and the
+ *   grid of the record's pattern (byte 6), its centre 0x2A unless byte 2 bit 0x10 (not the user)
+ *   is set; uses left (info 0x15) over the record's uses (0x0A) and the cost (0x08), each shown
+ *   as 0x9B with 0xF0 padding when 0; then the effect text (func_003471F0). */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347F70);
 
 /* A box around text 2 of the message table, centred on the 640-pixel screen. */

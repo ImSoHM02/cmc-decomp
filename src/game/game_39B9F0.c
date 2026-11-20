@@ -925,8 +925,23 @@ s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2) {
  *   (battle_obj_remove), then clears the active byte and the step. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", battle_side_script_update);
 
-/* Creates and moves stage entries and the camera for the hit waits (g_hit_waits) of
- * actor_markers_update_alpha; not read yet. */
+/* Runs the command list of each used, unfinished entry of g_hit_waits once a frame (called from
+ * actor_markers_update_alpha): while the entry's delay (float 0x0C, less g_frame_time a frame) is
+ * over it executes commands from the pointer at 0x08 until one sets a delay, and 0xFF marks the
+ * entry done (bit 1).
+ * 0 n: byte 2 = n (the stack actor id - 0x12D of script_op_hit_waits_run); 2 n: wait n;
+ *   3 n: byte 5 = n (a stage id).
+ * 1: a random cell of a rectangle (operand bytes 1-4) that board_cell_solid_at accepts and no
+ *   live actor holds, at most 51 tries, into bytes 3 and 4.
+ * 4: makes a stage entry for id byte 5 (stage_find_id, stage_entry_create) on that cell and
+ *   moves it there (xform_move_to); 5 n t: a camera box of +-n and time t in g_camera
+ *   (0x190-0x198, 0x1A8, flag 0x100 at 0x14C); 6: a sound (snd_sound_play or
+ *   snd_channel_play_scaled).
+ * 7-9: the camera: cam_move_target, turning by xform_get_angles/xform_turn_to_angles, and
+ *   cam_set_distance.
+ * Jumps (s16 offsets): 0xA picks one of a 0xFFFF-ended list with rand_n, 0x80 when no live actor
+ *   stands on the cell (else sets bit 2 and goes on), 0x81 always, 0x82 k when board_cell_kind_at
+ *   of the cell is k. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A2460);
 
 #ifdef NON_MATCHING

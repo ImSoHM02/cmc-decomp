@@ -796,6 +796,18 @@ s32 script_op_424660_35(void) {
     return 1;
 }
 
+/* The animation of the found actor group (D_005051A3[], D_005051AA actors; the card combination
+ * group of battle_find_card_combos): a step machine on g_script_subop that returns 0x80 while it
+ * runs and 1 when done.
+ * Steps 0-2: makes eight stage entries of id 0x300A6 per member (stage_entry_create, kept in the
+ *   IntList D_00505650) and waits until their scenes are built (scene_is_built).
+ * Step 4: puts each member's entries on it, 5 units towards the camera (xform_move_to), with
+ *   falling alphas (func_0033A190: (8 - k) * 16 over 120) and sets the timer D_00505658 to 90.
+ * Step 5: fades the members out (actor_set_alpha to 0 over 30) and works out from the entries'
+ *   centre a circle per member (centre D_005056A0, radius D_00505680, start angle D_00505660).
+ * Steps 6-8: turns the entries along those circles each frame (g_frame_time), moves the camera
+ *   to the centre (cam_move_target, 90) and fades the scene light (scene_light_fade(2, 60)); at
+ *   the end it stops the entries (stage_entry_stop) and empties the list. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_36);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_37);
