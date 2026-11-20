@@ -4081,6 +4081,8 @@ void igMemoryRefMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Creates and returns igMemoryRefMetaField's meta object (base igRefMetaField, instance size
+   0x50). */
 igObjectRef igMemoryRefMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00121840, NULL};
     igObjectRef list = func_0015E830(false, &_Meta, igRefMetaField::arkRegister,
@@ -21103,6 +21105,7 @@ void igMemoryRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFuncti
     }
 }
 
+/* A memory reference holds one pointer: 4 bytes. */
 unsigned short igMemoryRefMetaField::vfunc5C() {
     return 4;
 }
@@ -21133,6 +21136,8 @@ void igMemoryRefMetaField::vfunc74(igObject* object) {
     }
 }
 
+/* Frees the object's memory block when the field is marked _destruct, releasing the objects in
+   it first when it holds counted object references (func_0015B0B0), and clears the pointer. */
 void igMemoryRefMetaField::vfunc78(igObject* object) {
     if (_destruct) {
         func_0015B0B0(this, object);
@@ -21141,6 +21146,8 @@ void igMemoryRefMetaField::vfunc78(igObject* object) {
     }
 }
 
+/* Adds a reference to every object in the object's memory block, when the field is ref-counted
+   and its elements are object references. */
 extern "C" void func_0015B000(igMemoryRefMetaField* field, igObject* object) {
     if (field->_refCounted && field->_memType && ig_object_is_of_type(field->_memType, igObjectRefMetaField::_Meta)) {
         igObject** data = *(igObject***)((char*)object + field->_offset);
@@ -21172,6 +21179,9 @@ extern "C" void func_0015B0B0(igMemoryRefMetaField* field, igObject* object) {
     }
 }
 
+/* Reset method 0: releases the objects in the block (func_0015B0B0), frees the block when
+   _releaseOnReset is set, then stores a duplicate of the default block (or NULL) and counts
+   references to its objects (func_0015B000). */
 void igMemoryRefMetaField::vfunc68(igObject* object) {
     func_0015B0B0(this, object);
     if (_releaseOnReset) {
@@ -21191,6 +21201,9 @@ void igMemoryRefMetaField::vfunc68(igObject* object) {
     func_0015B000(this, object);
 }
 
+/* Copy method 0: releases the objects in the block, frees it when _releaseOnCopy is set, then
+   duplicates the source's block; a block of object references gets clones of the objects
+   (func_00160A90 mode 1), and a block of memory references duplicates of the blocks. */
 void igMemoryRefMetaField::vfunc88(igObject* object, void* source) {
     func_0015B0B0(this, object);
     if (_releaseOnCopy) {
@@ -21238,6 +21251,8 @@ void igMemoryRefMetaField::vfunc88(igObject* object, void* source) {
     }
 }
 
+/* Copy method 2: releases the objects in the block, frees it when _releaseOnCopy is set, then
+   stores a duplicate of the source's block and counts references to its objects (func_0015B000). */
 void igMemoryRefMetaField::vfunc90(igObject* object, void* source) {
     func_0015B0B0(this, object);
     if (_releaseOnCopy) {
@@ -21318,6 +21333,9 @@ extern "C" void func_0015B730(igMemoryRefMetaField* field, const char* name) {
 /* hand: alch56, adds a memory block to a directory as an igMemoryDirEntry; returns its index or -1 */
 extern "C" int func_0013BF90(igDirectory* directory, void* memory, igMetaField* type, int alignment, int arg4, int arg5, bool refCounted);
 
+/* Adds the object's memory block to a directory as a memory entry (func_0013BF90), and for a
+   block of memory references each block it holds too; returns the block's entry index, or -1 for
+   a field that is not persistent or a NULL block. */
 #ifdef NON_MATCHING
 int igMemoryRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
     int count;
@@ -21347,10 +21365,14 @@ int igMemoryRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__20igMemoryRefMetaFieldFP8igObjectP11igDirectory);
 #endif
 
+/* Compare method 0: true when both fields point to the same block. */
 bool igMemoryRefMetaField::vfuncAC(igObject* object1, igObject* object2) {
     return *(void**)((char*)object1 + _offset) == *(void**)((char*)object2 + _offset);
 }
 
+/* Compare method 1: a block of object references compares its objects pairwise by the deep
+   compare (func_00160650) after checking the block sizes, using the size in bytes as the element
+   count; other element types use slot 0xB4. */
 bool igMemoryRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
     if (!ig_object_is_of_type(_memType, igObjectRefMetaField::_Meta)) {
         return vfuncB4(object1, object2);
@@ -21376,6 +21398,9 @@ bool igMemoryRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
     return true;
 }
 
+/* Reads a memory reference written as a directory index (byte-swapped when swap is set): the
+   memory entry's block, or NULL for index -1 or no directory; an untyped field (other than the
+   type entry itself) takes the entry's element type. Returns 4. */
 int igMemoryRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     void** slot = (void**)data;
     if (directory != NULL && *(int*)memory != -1) {
@@ -21401,6 +21426,8 @@ int igMemoryRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directo
     return 4;
 }
 
+/* Compare method 2: true for the same block, false when only one is NULL or the sizes differ,
+   else a byte compare of the two blocks. */
 bool igMemoryRefMetaField::vfuncB4(igObject* object1, igObject* object2) {
     int size;
     char* field1 = *(char**)((char*)object1 + _offset);
@@ -33966,6 +33993,7 @@ igMetaObject* igMemoryRefMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the memory reference field's type entry D_0046F9E0. */
 igMetaField* igMemoryRefMetaField::vfunc54() {
     return D_0046F9E0;
 }
