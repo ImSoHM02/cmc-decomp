@@ -718,7 +718,9 @@ s32 script_op_song_start(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_song_start);
 #endif
 
-/* Sets the tempo (op[0..1], 15 to 0xEF1) and op[2]. */
+/* Queues sound command kind 0x06, a volume ramp of the loaded song: op[0..1] the ramp's length in
+ * frames (15 to 0xEF1), op[2] the target level (bits 0-6) and bit 7, which keeps a song ramped down
+ * to 0 playing (func_00302900, func_00303620). The name's "tempo" is wrong (bigname10). */
 s32 script_op_song_set_tempo(void) {
     u16 tempo = (g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos];
     u8 b = g_script_data.code[g_script_data.pos + 2];

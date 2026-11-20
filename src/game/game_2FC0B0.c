@@ -1284,8 +1284,8 @@ void func_00300EF0(void) {
     }
 }
 
-/* As func_00300EB0 for another command: func_00303620 for voice songs, func_00302900 for the
- * driver song. */
+/* Sound command kind 0x06 (script_op_song_set_tempo queues it): starts a volume ramp on the loaded
+ * song, func_00303620 for a voice song (group below 0x80), func_00302900 for the driver song. */
 void func_00300F30(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         func_00303620();

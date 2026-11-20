@@ -292,6 +292,15 @@ extern "C" s32 snd_cmd_song(void) {
     return 1;
 }
 
+/* Sound command kind 0x12: starts a volume ramp of the driver song g_snd_driver_song from the
+ * command word (bits 0-6 the target level, bit 7 kept at 0x0C, bits 8-23 the frames), by status.
+ * - 0x81 (playing): sets time, target and 0x0C and the status to 0x82 (up) or 0x83 (down, when the
+ *   target is below the level); snd_driver_song_ramp_up/_down run it, and a ramp down to 0 with
+ *   bit 7 clear stops the song.
+ * - 0x82/0x83 (ramping): keeps the command at the ring's read pointer until the ramp ends.
+ * - 0x85 (stopped): sends level 0 (RPC 0x04080000), stops it again (RPC 0x01070000,
+ *   snd_channel_free(0x80)) and keeps status 0x85.
+ * - 0x80/0x84 or after the cases above: clears the step D_0049BE94 and drops the command. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302900);
 
 #ifdef NON_MATCHING
@@ -384,6 +393,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_set_volume);
  * command from the ring. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_song);
 
+/* Sound command kind 0x16: func_00302900 for the current voice song g_snd_voice_song, by its status.
+ * - 0x81: sets time, target and 0x0C from the command word and the status to 0x83 (down) or 0x82
+ *   (up; then D_0049D6BA takes the song's group byte), for snd_voice_song_ramp_up/_down.
+ * - 0x82/0x83: keeps the command queued until the ramp ends.
+ * - 0x85: sends level 0 (RPC 0x04080000) and stops it as snd_voice_song_stop does (RPC 0x040F0000,
+ *   the four IOP blocks at 0x28 freed), status 0x85.
+ * - 0x80/0x84 or after the cases above: clears the step D_0049BE94 and drops the command. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);
 
 #ifdef NON_MATCHING
