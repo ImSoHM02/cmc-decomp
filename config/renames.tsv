@@ -5082,3 +5082,23 @@ func_00150E90	ig_memory_dir_entry_set_mem_type	function	aread10	sets igMemoryDir
 # fold15, 2026-11-20
 vfunc58__10igDirEntryFv	vfunc58__10igDirEntryFP8igObject	function	fold15	slot 0x58 takes an igObject * (rulings aread8, fold14): igObjectDirEntry's override adds a reference to its first argument; the base body is empty
 vfunc58__16igObjectDirEntryFv	vfunc58__16igObjectDirEntryFP8igObject	function	fold15	igObjectDirEntry slot 0x58: if the object is non-NULL, _refCount++ (the counterpart of slot 0x5C's release)
+# propose1, 2026-11-21 (open proposals of read7, read23, read31, read36, read40, read41, read44, read48, read50, each checked against the code)
+func_00377660	anim2d_file_queue_alloc	function	read36	whole body file_queue_alloc_buffer(g_file_queue, 0x600000, 0) != 0; in game_373860's anim2d section, called on g_anim2d by script_op_wait_file_queue_alloc
+func_00377690	anim2d_file_queue_free	function	propose1	whole body file_queue_free(g_file_queue) != 0; the counterpart of anim2d_file_queue_alloc, called on g_anim2d by script_op_wait_file_queue_free
+PartCounts.unk00	slotted	field	read48	per element: script_op_parts_count_by_element counts the present parts with flag12 (slotted) by their card's element
+PartCounts.unk08	free	field	read48	per element: the present parts without flag12, counted by script_op_parts_count_by_element
+PartCounts.unk18	slottedTotal	field	read48	incremented with slotted[] by script_op_parts_count_by_element
+PartCounts.unk1A	freeTotal	field	read48	incremented with free[] by script_op_parts_count_by_element; script_op_jump_unless_free_parts tests it
+PartCounts.unk1C	markedCount	field	read48	script_op_shop_toggle_sell adds 1 when it marks a part for sale and takes 1 when it unmarks; script_op_shop_jump_unless_marked tests it
+Board.unkF4	highlightAlpha	field	read40	script_op_move_range_fade_in and script_op_board_highlight_fade_in raise it 0 to 255 at 32/s, the fade-outs lower it; board_update stores it * 51 / 255 as byte 3 (alpha) of a colour
+AISettings.counts	actionBits	field	read31	script_op_ai_turn ORs the chosen action (1 none, 2 attack, 3 move, 4 other) into it; script_op_415E80_7 shifts it left 4 to keep last turn's in the high nibble
+BattleSound.alt	variant	field	read31	script_op_battle_sound_from_attacker writes 0, _alt writes 1; script op bank 0xFE passes it as the low byte of snd_sound_play's id
+UnkTransform	Transform	type	read41	an actor's position, rotation, scale and flags (0x34 bytes); xform_reset sets the defaults; the name is free (Alchemy's is igTransform)
+UnkPose	Pose	type	read41	a Transform and the matrix built from it (xform_build_matrix), the start of stage entries, camera nodes and battle actors
+UnkBoardColor	BoardColor	type	read23	RGBA bytes; the board_quad_color_* functions fill four per quad
+UnkUnitBlock	UnitWave	type	read7	the 0x10-byte block of a wave unit (layer2d_unit_new_wave); layer2d_draw_wave_unit moves each column by y * sin(value + i * x / (n - 1))
+UnkUnitBlock.x	span	field	read7	layer2d_draw_wave_unit: the phase step across the strip (0x04); unit_wave_set_shape animates it
+UnkUnitBlock.y	amplitude	field	read7	layer2d_draw_wave_unit: the factor of the sine (0x08); unit_wave_set_shape animates it
+UnkUnitBlock.value	phase	field	read7	layer2d_draw_wave_unit: the sine's start angle (0x0C); unit_wave_set_phase animates it
+D_005055C0	g_script_hit_area	data	read40	the hit area script_op_hit_area_set makes (hit_area_init(1, 2, 8, 9)) or deletes; script_op_hit_area_test_current tests it; board_destroy deletes it
+UnkActorBase.unk158	value	field	read44	the base of actor_card_price (scaled by the card's nibble, at most 999); battle_side_items_value sums it; the card-list sorts use it as a key
