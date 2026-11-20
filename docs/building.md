@@ -413,7 +413,13 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
 
 1. `python tools/rename.py --list` prints each row as applied, pending or refused, with the
    reason (an invalid or already used new name, two rows for one name, an old name found
-   nowhere, a game function renamed to `func_...`).
+   nowhere, a game function renamed to `func_...`). A row with nothing left to do prints as
+   `stale` instead (rentool1): a type row whose old and new names are both gone from the code,
+   or a field row whose struct is gone (a fold took the type into another one, as fold4's
+   `BoardView` into `Board`), and a second row for a name an earlier row already applied
+   (`func_00326690`). A field row written on a type's old name follows the type row to the new
+   one (`UnkFileReq.unk0C` is `FileReq.data`). `--apply` prints `stale:` lines apart from
+   `refused:` ones, so the merge's `grep ^refused` shows only rows that need a fix.
 2. `python tools/rename.py --apply [--lane L] [--skip-units U,U] [--dry-run]` replaces the old
    names as whole words in `config/` (except the generated `functions_seed.txt`,
    `sdk_names.txt`, `alchemy_names.txt` and the split's `undefined_*_auto.txt`), `src/`,
@@ -445,12 +451,22 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    and other classes declare the same member (a call inside a `#define` body stays unknown).
    The build checks the rest: a call left out or renamed wrongly does not compile.
 
+   A template instance's members take rows in CodeWarrior's mangled form, the arguments inside
+   the class length (`vfunc58__35igTNonRefCountedObjectList<6igAttr>Fv` to
+   `getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv`, rentool1). The instance belongs to
+   its template's family (`template <class T> class igTObjectList : public igObjectList {` is a
+   class body like any other), so the instances, the template body and its base are renamed
+   together, and every instance needs a row. Once a family is applied, its own classes carrying
+   the new name is no clash (re-applying converts old-name code merged later); a base above the
+   family that has it still is.
+
    A `type` row whose old name carries a unit, `UnkSlot4@game_317E20`, renames that local type
    in the unit's own source only (`src/.../game_317E20.c`), for a local name two units use for
    different objects (ruling read5). It is applied once the new name is a word in that file and
    the old one is not; `--check` looks for the old name in that file only. It is refused when
-   the old name is not a word in the unit, when the new name is already a word in `src/` or
-   `include/`, or when the old name is part of a C++ mangled name (the symbol files are shared
+   the old name is not a word in the unit, when the new name is already a word in the unit or
+   in `include/` (another unit's own local type may carry it: two units' views of one object,
+   as game_337FF0's `Image2DBank` and game_2B7750's `UnkBank`, rentool1), or when the old name is part of a C++ mangled name (the symbol files are shared
    by all units: rename such a type by hand).
 
    A `field` row, `BoardView.sizes<TAB>grids<TAB>field`, renames a struct field (fieldren1).
@@ -470,6 +486,14 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    file sees has a field of that name (the accesses are listed), or with `--skip-units` when an
    access lies in a skipped unit. It is applied once the type's definitions declare the new name
    and not the old; `--check` lists the accesses still resolving to the old field.
+
+   When accesses stay unresolved and clang is available (`$CLANG` or `clang++` on PATH; set
+   `RENAME_NO_CLANG=1` to leave it out), `tools/fieldref.py` settles them (rentool1; "Field
+   references from clang" below): an access clang gives to the field is renamed, one it gives
+   to another field is left alone, and only one clang never saw (an `#if 0` block) still
+   refuses the row. A text hit clang gives to another field refuses the row. clangref1's two
+   rows (`UnkActorBase.cost`, `ScriptState.value`) apply this way; the first such run parses
+   every unit (about 30 s, cached in `build/clangast/`).
 3. `python configure.py --split`, `ninja build/SLUS_209.40.ok` (the OK line), then
    `python tools/fnindex.py`.
 4. `python tools/rename.py --check` lists any applied row's old name still in those files and
@@ -683,7 +707,9 @@ takes about 30 s; `python tools/clangast.py` prints each unit's remaining clang 
   by token pasting is refused.
 - `--compare` (clangref1): 41 of the 43 field rows give the same spans; for the other two
   `rename.py` refuses on accesses it cannot type (`Card_row(...)->cost` is CardForm's,
-  `key.value` UnkMsgKey's), which clang resolves.
+  `key.value` UnkMsgKey's), which clang resolves. Since rentool1 rename.py asks clang about
+  those accesses itself: 48 of 48 rows agree (32 with the same spans, 16 whose struct a fold
+  removed), `UnkActorBase.cost` 27 spans and `ScriptState.value` 1.
 - `--layout` checks a `/* 0xNN */` comment against the field it starts and a record's
   `(0xNN bytes ...)` comment against its size. Bit-fields are left out (clang gives the byte of
   the first bit), and polymorphic classes are listed last: clang puts the vtable pointer first.

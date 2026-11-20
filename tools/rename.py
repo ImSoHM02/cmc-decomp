@@ -33,6 +33,12 @@ anywhere; and a game `function` row whose new name starts `func_`. --lane applie
 rows only; --skip-units leaves out the rows whose symbol lies in, or is named by the source of,
 one of the listed units (game/game_3D3290 or game_3D3290), for units other lanes are editing.
 
+A template instance's member is named in its mangled form, `name__35igTObjectList<6igAttr>Fv`
+(rentool1). A row with nothing left to do prints as `stale:`, not `refused:`: both names of a
+type row gone from the code (folded away), a field row's struct gone, a second row for a name an
+earlier row applied. A field row's accesses the text resolver cannot type go to
+tools/fieldref.py (clang) when clang is available (RENAME_NO_CLANG=1 turns it off).
+
 --check lists every applied row's old name still present in those files (exit 1 if any).
 --list prints each row's state (applied, pending, refused and why).
 """
@@ -272,8 +278,10 @@ def unit_row(r, texts, words, by_new):
                     "(folded into another type or renamed by hand)")
     elif old not in here:
         r["bad"] = f"old name {old} is not a word in {p.relative_to(ROOT).as_posix()}"
-    elif new in words:
-        r["bad"] = f"new name {new} is already a word in src/ or include/"
+    elif new in here or any(new in set(code_words(t)) for q, t in texts.items() if q.parts[len(ROOT.parts)] == "include"):
+        # rentool1: another unit's own local type may carry the name (two units' views of one
+        # object, ruling read4: game_337FF0's Image2DBank and game_2B7750's UnkBank)
+        r["bad"] = f"new name {new} is already a word in {p.relative_to(ROOT).as_posix()} or include/"
     elif len([x for x in same if x.get("unit") == r["unit"] and x["old"] == old]) > 0:
         r["bad"] = f"{old}@{r['unit']} has another row"
     else:
