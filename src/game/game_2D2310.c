@@ -7,6 +7,7 @@
 #include "game/board.h"
 #include "game/options.h"
 #include "game/worldpos.h"
+#include "game/card.h"
 
 /* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): actors, turn order and the
  * script's result registers D_0048FDB4.. Compiled as C++, so the func_XXXXXXXX names are declared
@@ -1390,13 +1391,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_13);
 
 extern "C" {
 extern UnkActorInfo *D_00503120;
-typedef struct UnkCardForm2D2 {
-    /* 0x0 */ u16 : 4;
-    /* 0x0 */ u16 kind : 8;
-    /* 0x0 */ u16 : 4;
-    /* 0x2 */ char pad2[0xC];
-} UnkCardForm2D2;
-extern UnkCardForm2D2 D_0041AB90[];
 }
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_14);
 
@@ -1465,7 +1459,7 @@ s32 script_op_4157B0_15(void) {
             }
             id = step + actor->element * 4 + 0x136;
         }
-        if (D_0041AB90[id].kind == 1) {
+        if (D_0041AB90[id].sub == 1) {
             card->unk6_5 = 0;
             card->flag4 = 0;
             actor->info->bits10.bit4 = 0;
@@ -1728,17 +1722,7 @@ s32 script_op_4157B0_22(void) {
     return 1;
 }
 
-/* A 0x1C-byte card record of g_card_data (view): 0x00 nonzero for a real card, 0x02's low five
- * bits its kind. */
-typedef struct UnkCardRec2D9 {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ u8 unk01;
-    /* 0x02 */ u8 kind;
-    /* 0x03 */ char pad03[0x19];
-} UnkCardRec2D9;
-
 extern "C" {
-extern UnkCardRec2D9 g_card_data[];
 extern u16 D_004937C0;
 extern s32 D_004937C8;
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
@@ -1754,7 +1738,7 @@ s32 intlist_append(void *list, s32 value);
 s32 script_op_4157B0_23(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
-    UnkCardRec2D9 *rec = &g_card_data[g_battle_state.cards[actor_resolve_code(op[0], 0)].id];
+    CardData *rec = &g_card_data[g_battle_state.cards[actor_resolve_code(op[0], 0)].id];
     StageEntry *leader;
     StageEntry *entry;
 

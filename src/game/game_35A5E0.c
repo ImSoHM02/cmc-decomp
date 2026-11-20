@@ -5,6 +5,7 @@
 #include "game/battle.h"
 #include "game/options.h"
 #include "game/stage.h"
+#include "game/card.h"
 
 /* The battle board at g_board (0x500 bytes, board_init constructs it, board_delete is its
  * deleting destructor; board_recreate recreates it): loading a board file into grids of 16-byte
@@ -146,16 +147,6 @@ typedef struct UnkEntryLink {
 typedef struct UnkBoardData {
     /* 0x00 */ s32 offsets[4];
 } UnkBoardData;
-
-/* The 14-byte card records of D_0041AB90: a 3-bit kind at bits 12-14 of the first halfword. */
-typedef struct UnkCardDef {
-    /* 0x00 */ u16 unk00 : 12;
-    /* 0x00 */ u16 kind : 3;
-    /* 0x02 */ u8 flags02;
-    /* 0x03 */ char pad03[3];
-    /* 0x06 */ u8 type : 5;
-    /* 0x07 */ char pad07[7];
-} UnkCardDef;
 
 typedef void (*UnkActorStep1)(UnkActor *actor);
 typedef void (*UnkActorStep)(UnkActor *actor, s32 arg1);
@@ -304,7 +295,6 @@ void func_00362BF0(UnkActor *actor);
 s32 func_003A4EF0(UnkObj3A4780 **table);
 void func_00362380(UnkActor *actor);
 void func_00363BD0(UnkActor *actor, s32 arg1);
-extern UnkCardDef D_0041AB90[];
 s32 board_tile_solid(Board *board, u16 id);
 BoardGrid *func_003613E0(void *mem, void *data, s32 arg2, s32 arg3);
 BoardGrid *func_00360E80(void *mem, u8 *data);
@@ -1375,7 +1365,7 @@ void func_00364ED0(UnkActor *actor) {
         cell->bits.bit1 = 0;
         cell++;
     }
-    if (D_0041AB90[Actor_cardId(actor)].type == 0x15) {
+    if (D_0041AB90[Actor_cardId(actor)].unk06_0 == 0x15) {
         steps[1](actor, 0);
     } else {
         steps[0](actor, 0);

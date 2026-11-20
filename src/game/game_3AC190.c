@@ -7,6 +7,7 @@
 #include <math.h>
 #include <string.h>
 #include "alchemy/igAABox.h"
+#include "game/card.h"
 
 /* The ray probe state at D_00505628. */
 typedef struct UnkRayProbe {
@@ -263,17 +264,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_75);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_76);
 
-/* The 14-byte card records of D_0041AB90 (game_38C400's UnkCardForm). */
-typedef struct UnkCardForm3AC {
-    /* 0x0 */ u16 type : 4;
-    /* 0x0 */ u16 sub : 8;
-    /* 0x0 */ u16 kind : 3;
-    /* 0x0 */ u16 unk0_15 : 1;
-    /* 0x2 */ char pad2[5];
-    /* 0x7 */ u8 unk07;
-    /* 0x8 */ char pad8[6];
-} UnkCardForm3AC;
-
 /* Two signed counts per entry of D_00423AC0, indexed by a card record's byte 7. */
 typedef struct UnkCardPair {
     /* 0x0 */ s16 a;
@@ -281,7 +271,6 @@ typedef struct UnkCardPair {
 } UnkCardPair;
 
 extern "C" {
-extern UnkCardForm3AC D_0041AB90[];
 extern UnkCardPair D_00423AC0[];
 s32 actor_resolve_code(s32 arg0, s32 arg1);
 }
@@ -292,7 +281,7 @@ s32 script_op_4243C0_77(void) {
     u8 type;
     u16 sub;
     u16 pair;
-    UnkCardForm3AC *form;
+    CardForm *form;
 
     actor_resolve_code(0xFB, 0);
     type = D_0041AB90[Actor_cardId(actor)].type;
@@ -1092,13 +1081,6 @@ s32 script_op_424660_0(void) {
     return 1;
 }
 
-/* A 0x1C-byte card record of g_card_data (view; game_2E1850). */
-typedef struct UnkCardExp {
-    /* 0x00 */ char pad00[0x15];
-    /* 0x15 */ u8 exp; /* the experience a defeated card gives */
-    /* 0x16 */ char pad16[6];
-} UnkCardExp;
-extern "C" UnkCardExp g_card_data[];
 extern "C" s32 func_0038C510(s8 diff, u16 value);
 extern "C" void actor_add_exp(UnkActor *actor, u16 amount);
 
@@ -1116,7 +1098,7 @@ s32 script_op_424660_1(void) {
         UnkActor *other;
         UnkActorInfo *otherInfo;
         UnkActorInfo *info;
-        UnkCardExp *card;
+        CardData *card;
         if (actor == NULL) {
             g_script_data.pos += 1;
             return 1;
@@ -1144,7 +1126,7 @@ s32 script_op_424660_1(void) {
     } else if (which == 1) {
         UnkActor *other = g_attack.attacker;
         UnkActor *actor;
-        UnkCardExp *card;
+        CardData *card;
         if (other == NULL) {
             g_script_data.pos += 1;
             return 1;

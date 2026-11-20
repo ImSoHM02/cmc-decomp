@@ -3,6 +3,7 @@
 #include "game/battle.h"
 #include "game/board.h"
 #include "game/stage.h"
+#include "game/card.h"
 
 /* The actors' card data: stats from the card tables, level and HP upkeep, the sound ids of a
  * card and the battle-state card records (docs/game-engine.md, "Battle actors"). Compiled as
@@ -13,37 +14,10 @@ typedef struct UnkCardRec31 {
     /* 0x0 */ char pad0[0xE];
 } UnkCardRec31;
 
-/* A 0x1C-byte card record of g_card_data (313 of them; card_data_get returns one). */
-typedef struct CardData {
-    /* 0x00 */ char pad00;
-    /* 0x01 */ u8 element : 4; /* the actor's unk136 (actor_set_card) */
-    /* 0x01 */ u8 unk01_4 : 4;
-    /* 0x02 */ char pad02[8];
-    /* 0x0A */ u16 cost; /* compared with the player's points (actor_can_pay_cost) */
-    /* 0x0C */ char pad0C[0x10];
-} CardData;
-
 /* A 16-byte record of D_00419A40 (277 of them; func_0038C4C0 returns one). */
 typedef struct UnkCardRec277 {
     /* 0x0 */ char pad0[0x10];
 } UnkCardRec277;
-
-/* The 14-byte card records of D_0041AB90 (game_35A5E0 has a view of these as UnkCardDef). */
-typedef struct UnkCardForm {
-    /* 0x0 */ u16 type : 4;
-    /* 0x0 */ u16 sub : 8;
-    /* 0x0 */ u16 kind : 3;
-    /* 0x0 */ u16 unk0_15 : 1;
-    /* 0x2 */ u8 unk02;
-    /* 0x3 */ u8 mask;
-    /* 0x4 */ char pad4[3];
-    /* 0x7 */ u8 unk07; /* the index of D_00423AC0 (actor_effect_apply) */
-    /* 0x8 */ char pad8[2];
-    /* 0xA */ u8 unk0A;
-    /* 0xB */ u8 unk0B_0 : 4;
-    /* 0xB */ u8 minLevel : 4;
-    /* 0xC */ char padC[2];
-} UnkCardForm;
 
 /* The object func_00396770 finds under a node: an RGBA word at 0x3C (func_00396470). */
 typedef struct UnkNodeColor {
@@ -82,9 +56,7 @@ typedef struct UnkBattleCardBits {
 
 extern "C" {
 extern UnkCardRec31 D_00417640[31];
-extern CardData g_card_data[313];
 extern UnkCardRec277 D_00419A40[277];
-extern UnkCardForm D_0041AB90[];
 extern u32 D_00493374; /* a frame counter (func_00396470) */
 
 /* 19 rules for a card on a board cell: the card id, the result id and the level it needs,
@@ -113,7 +85,6 @@ s32 func_0036AA70(BoardView *board, s32 side);
 s32 script_op_459710_30(void);
 s32 script_op_459710_31(void);
 UnkCardRec31 *func_0038C420(s32 index);
-CardData *card_data_get(s32 index);
 UnkCardRec277 *func_0038C4C0(s32 index);
 s32 func_0038C510(s32 index, u16 value);
 void actor_clamp_stats(UnkActor *actor);
@@ -270,7 +241,7 @@ void actor_set_card(UnkActor *actor, s32 id, s32 mode) {
         actor->info->unk0A = actor->unk13A;
         actor->info->unk14 = 0;
     } else if (mode == 1) {
-        UnkCardForm *form;
+        CardForm *form;
 
         actor->info->hp = actor->maxHp;
         actor->info->unk0A = actor->unk13A;
@@ -384,7 +355,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FC80);
 void actor_effect_apply(UnkActor *actor) {
     UnkActorInfo *info = actor->info;
     u8 kind = info->effectFlags;
-    UnkCardForm *form = &D_0041AB90[info->unk16];
+    CardForm *form = &D_0041AB90[info->unk16];
     s16 v = info->effectAmount;
     s32 count = info->effectCounter;
     u8 pair = form->unk07;
@@ -600,7 +571,7 @@ s32 actor_can_evolve(UnkActor *actor) {
             ok = actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
         }
         if (ok && D_0041AB90[Actor_cardId(actor)].type == 4) {
-            UnkCardForm *form = &D_0041AB90[Actor_cardId(actor)];
+            CardForm *form = &D_0041AB90[Actor_cardId(actor)];
 
             if (form->unk0A != 0) {
                 if (actor->info->unk15 > 0) {
@@ -1165,7 +1136,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actors_clear_marks);
 /* True when the actor's card record (D_0041AB90) has no element mask or its mask has the bit of
  * the other actor's element (unk136). */
 s32 actor_card_mask_allows(UnkActor *actor, UnkActor *other) {
-    UnkCardForm *form = &D_0041AB90[Actor_cardId(actor)];
+    CardForm *form = &D_0041AB90[Actor_cardId(actor)];
     u8 mask = form->mask;
 
     if (mask != 0 && !(mask & (1 << other->element))) {

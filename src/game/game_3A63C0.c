@@ -6,6 +6,7 @@
 #include "game/board.h"
 #include "game/battle.h"
 #include "game/worldpos.h"
+#include "game/card.h"
 
 /* Eight cell ids picked by a script operand's low nibble (D_00424580, script_op_4243C0_62). */
 typedef struct UnkCellIds {
@@ -13,19 +14,7 @@ typedef struct UnkCellIds {
 } UnkCellIds;
 extern "C" UnkCellIds D_00424580;
 
-/* The 14-byte card records of D_0041AB90 (view, as game_35A5E0's): a 3-bit kind at bits
- * 12-14 of the first halfword. */
-typedef struct UnkCardDef {
-    /* 0x00 */ u16 attr : 4;
-    /* 0x00 */ u16 value : 8;
-    /* 0x00 */ u16 kind : 3;
-    /* 0x02 */ char pad02[5];
-    /* 0x07 */ u8 unk07; /* an index into D_00423AC2 (script_op_4243C0_49) */
-    /* 0x08 */ char pad08[6];
-} UnkCardDef;
-
 extern "C" {
-extern UnkCardDef D_0041AB90[];
 s32 script_op_4243C0_28(void);
 }
 
@@ -390,7 +379,7 @@ extern "C" void func_00398D90(UnkActor *actor, u8 *list, u16 *count, u8 a, u8 b)
 extern "C" s32 script_op_4243C0_24(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[D_00503230.current];
-    u8 attr = D_0041AB90[Actor_cardRecordId(actor)].attr;
+    u8 attr = D_0041AB90[Actor_cardRecordId(actor)].type;
     u8 owner = actor->info->owner;
     s32 other = 1;
 
@@ -480,8 +469,8 @@ extern "C" s32 script_op_4243C0_30(void) {
     } else {
         flag_set(0x456);
     }
-    if (D_0041AB90[Actor_cardRecordId(actor)].attr == 1) {
-        if (D_0041AB90[Actor_cardRecordId(actor)].value == 5) {
+    if (D_0041AB90[Actor_cardRecordId(actor)].type == 1) {
+        if (D_0041AB90[Actor_cardRecordId(actor)].sub == 5) {
             if (rand_n(2) == 0) {
                 flag_clear(0x45C);
             } else {
@@ -513,9 +502,9 @@ extern "C" s32 script_op_4243C0_32(void) {
     s32 i;
 
     if (op[0] == 0) {
-        value = D_0041AB90[Actor_cardRecordId(actor)].attr;
+        value = D_0041AB90[Actor_cardRecordId(actor)].type;
     } else {
-        value = D_0041AB90[Actor_cardRecordId(actor)].value;
+        value = D_0041AB90[Actor_cardRecordId(actor)].sub;
     }
     i = 0;
     while (op[i * 2 + 3] != 0xFF || op[i * 2 + 2] != 0xFF) {
@@ -775,9 +764,9 @@ s32 script_op_4243C0_45(void) {
     s32 value;
 
     if (op[0] == 0) {
-        value = D_0041AB90[Actor_cardRecordId(actor)].attr;
+        value = D_0041AB90[Actor_cardRecordId(actor)].type;
     } else {
-        value = (u8)D_0041AB90[Actor_cardRecordId(actor)].value;
+        value = (u8)D_0041AB90[Actor_cardRecordId(actor)].sub;
     }
     if ((u8)value == op[2]) {
         g_script_data.pos += (s16)(op[4] << 8 | 3 + op[3]);
@@ -850,7 +839,7 @@ extern "C" s32 script_op_4243C0_48(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
 
     D_00503230.savedAttacker = actor;
-    if (D_0041AB90[Actor_cardRecordId(actor)].value == 5) {
+    if (D_0041AB90[Actor_cardRecordId(actor)].sub == 5) {
         if (actor->info->owner == 0) {
             D_00503230.savedTarget = D_00500E30;
         } else {
@@ -888,9 +877,9 @@ extern "C" s32 script_op_4243C0_49(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
 
     g_attack.attacker = actor;
-    if (D_0041AB90[Actor_cardRecordId(actor)].value == 6) {
+    if (D_0041AB90[Actor_cardRecordId(actor)].sub == 6) {
         UnkActor *target;
-        UnkCardDef *def;
+        CardForm *def;
         s16 range;
         u16 hp;
         u16 max;

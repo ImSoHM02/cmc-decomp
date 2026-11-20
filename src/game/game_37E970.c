@@ -6,16 +6,11 @@
 #include "game/board.h"
 #include "game/script.h"
 #include "game/stage.h"
+#include "game/card.h"
 
 /* Script opcodes of the battle flow: player turns, the saved copies of the battle state, the
  * deck and card lists (docs/game-engine.md, "Event scripts"). Compiled as C++ (configure.py), so
  * functions that keep their func_XXXXXXXX names are declared extern "C" here. */
-
-/* A 0x1C-byte card record of g_card_data (view; game_2E1850). */
-typedef struct UnkCardStats {
-    /* 0x00 */ char pad00[0x1B];
-    /* 0x1B */ u8 unk1B;
-} UnkCardStats;
 
 /* A 0x10-byte record of D_00419A40: a card's three stats in tenths. */
 typedef struct UnkCardScale {
@@ -38,7 +33,6 @@ typedef struct UnkSavedState {
 
 extern "C" {
 
-extern UnkCardStats g_card_data[];
 extern UnkCardScale D_00419A40[];
 extern u16 D_00417590[][6];
 extern u16 D_004175E0[][6];
@@ -887,23 +881,14 @@ extern u8 g_battle_player;
 extern UnkPlayer D_004906A8[];
 }
 
-/* A 14-byte record of the card table at D_0041AB90 (view): a signed cost at 0x8
- * (script_op_4594B0_12). */
-typedef struct UnkCardRow37E {
-    /* 0x0 */ char pad0[8];
-    /* 0x8 */ s16 cost;
-    /* 0xA */ char padA[4];
-} UnkCardRow37E;
-
 extern "C" {
-extern UnkCardRow37E D_0041AB90[];
 extern u16 D_00504148;
 extern s16 D_005051AC;
 }
 
 /* The card record of id `id`: all 159 reads of D_0041AB90 in the game add the field offset at
  * the load, never to the symbol (needs a ruling, gamebig10). */
-static inline UnkCardRow37E *Card_row(u16 id) {
+static inline CardForm *Card_row(u16 id) {
     return &D_0041AB90[id];
 }
 
@@ -1281,7 +1266,7 @@ s32 script_op_4594B0_25(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot;
     UnkActor *actor;
-    UnkCardStats *stats;
+    CardData *stats;
     s32 value;
     actor_resolve_code(0xFC, 0);
     if (*op != 0) {

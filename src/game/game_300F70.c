@@ -1,6 +1,7 @@
 #include "common.h"
 #include <string.h>
 #include "game/layer2d.h"
+#include "game/message.h"
 extern "C" void func_002B6000(void *value, void *anim);
 extern "C" void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 typedef struct UnkVec3f300 {
@@ -29,12 +30,6 @@ typedef struct UnkEntry {
     /* 0xC */ u8 *text; /* set by func_003048C0 (a script string, func_002B7750 unit) */
 } UnkEntry;
 
-/* The 0x3A88-byte manager at g_battle_mgr, built by func_00305AD0. */
-/* One of the manager's three 0x1210-byte lists. */
-typedef struct UnkList300 {
-    /* 0x0000 */ char pad0000[0x1210];
-} UnkList300;
-
 /* A list node of unit keys (func_00309B60, func_00306430). */
 typedef struct UnkKeyNode {
     /* 0x0 */ s32 key; /* a slot of g_layer2d */
@@ -57,26 +52,11 @@ typedef struct UnkMgrObj {
     /* 0x3C */ char pad3C[3];
     /* 0x3F */ u8 layer; /* the units' layer base (func_00309B60) */
     /* 0x40 */ char pad40[0x154];
-    /* 0x194 */ UnkList300 list; /* destroyed by func_00305FD0 */
+    /* 0x194 */ MsgBuf list; /* destroyed by func_00305FD0 */
     /* 0x13A4 */ char pad13A4[4];
     /* 0x13A8 */ UnkKeyList keys; /* destroyed by __dt__7IntListFv */
     /* 0x1470 */ char anim[4]; /* the tracked value's animation (func_002B6000) */
 } UnkMgrObj;
-
-/* A text window (view of game/message.h's MsgWindow): its size. */
-typedef struct UnkMsgWindow300 {
-    /* 0x0000 */ char pad0000[0x808];
-    /* 0x0808 */ struct GlyphSet *glyphs; /* msg_glyphs_show */
-    /* 0x080C */ char pad080C[0x1220];
-    /* 0x1A2C */ s16 width;
-    /* 0x1A2E */ s16 height;
-} UnkMsgWindow300;
-
-/* The message table (view of game/message.h's MsgTable): its windows. */
-typedef struct UnkMsgTable300 {
-    /* 0x000 */ char pad000[0x200];
-    /* 0x200 */ UnkMsgWindow300 *windows[64];
-} UnkMsgTable300;
 
 /* A side's 0x78-byte record (game/battle.h's UnkBattleSide). */
 typedef struct UnkSide300 {
@@ -84,15 +64,16 @@ typedef struct UnkSide300 {
     ~UnkSide300() {}
 } UnkSide300;
 
+/* The 0x3A88-byte manager at g_battle_mgr, built by func_00305AD0. */
 typedef struct UnkMgr3A88 {
     /* 0x0000 */ UnkMgrObj *objs[84]; /* the n-th has the message table's window n */
     /* 0x0150 */ UnkSide300 *sides[64];
-    /* 0x0250 */ UnkList300 lists[3]; /* built by msg_buf_init, destroyed by msg_buf_delete */
+    /* 0x0250 */ MsgBuf lists[3]; /* built by msg_buf_init, destroyed by msg_buf_delete */
     /* 0x3880 */ u8 unk3880; /* bit 0: func_00305DA0 does nothing */
     /* 0x3881 */ char pad3881[3];
-    /* 0x3884 */ UnkMsgTable300 *msgs; /* the message table (game/message.h) */
-    /* 0x3888 */ UnkList300 *texts[64]; /* func_00306210 */
-    /* 0x3988 */ UnkList300 *texts2[64];
+    /* 0x3884 */ MsgTable *msgs; /* the message table (game/message.h) */
+    /* 0x3888 */ MsgBuf *texts[64]; /* func_00306210 */
+    /* 0x3988 */ MsgBuf *texts2[64];
 } UnkMgr3A88;
 
 typedef struct UnkObj306310 {
@@ -149,7 +130,6 @@ extern u8 D_0049D6BA;
 extern UnkEntry D_004FDBD0[64];
 extern UnkMgr3A88 *g_battle_mgr;
 
-void *operator_new(u32 size);
 void func_002AFF50(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
 void func_002B6360(void *value, void (*callback)(void *, void *), void *arg);
 s32 func_00302BD0(void);
@@ -165,22 +145,17 @@ UnkMgr3A88 *func_00305AD0(UnkMgr3A88 *mgr);
 UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags);
 void func_0014F780(void *p);
 void func_00305D00(UnkMgr3A88 *mgr, s32 n);
-void msg_buf_delete(UnkList300 *list, s32 flags);
-void msg_table_delete(UnkMsgTable300 *table, s32 flags);
 UnkMgrObj *func_00305EC0(UnkMgrObj *obj, s32 arg);
 UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags);
 void func_00309B60(UnkMgrObj *owner, s32 layer);
-UnkMsgWindow300 *msg_window_create(UnkMsgTable300 *table, s32 index, s32 x, s32 y);
 void func_00306430(UnkMgrObj *obj);
 void __dt__7IntListFv(void *p, s32 flags);
 void func_003060A0(UnkMgrObj *obj, u8 a);
 void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
 void func_00306490(UnkMgrObj *obj);
-void msg_window_remove(UnkMsgTable300 *table, s32 index);
-void msg_windows_update(UnkMsgTable300 *table);
 void func_0039FAE0(void);
 void func_0039FF70(void *arg);
-u8 *msg_get(UnkMsgTable300 *table, s32 group, u16 n, s32 *size);
+u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 void func_0030A030(void *value, void *obj);
 
 }
@@ -738,7 +713,7 @@ extern "C" s32 func_00305E40(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
     return i;
 }
 
-extern "C" UnkMsgWindow300 *battle_mgr_get_panel(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
+extern "C" MsgWindow *battle_mgr_get_panel(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
     s32 i = 0;
 
     while (mgr->objs[i] != obj) {
@@ -777,13 +752,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305FD0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void msg_glyphs_show(struct GlyphSet *set, u8 on);
 /* Shows (on) or hides an object: sets or clears its flag bit 0, switches each of its units
  * (layer2d_unit_show) and the glyphs of its message window (the manager's window at its index). */
 extern "C" void func_003060A0(UnkMgrObj *obj, u8 on) {
     UnkKeyNode *node = obj->keys.head;
     s32 i = 0;
-    UnkMsgWindow300 *window;
+    MsgWindow *window;
 
     while (g_battle_mgr->objs[i] != obj) {
         i++;
@@ -824,20 +798,18 @@ extern "C" void func_003061A0(void *obj, s16 x, s16 y, s32 time, s32 mode) {
 }
 
 #ifdef NON_MATCHING
-extern "C" UnkList300 *msg_buf_init(UnkList300 *list);
-extern "C" void msg_buf_clear(UnkList300 *list);
 /* Clears obj's two text buffers (by its index in the manager), creating them when missing. */
 extern "C" void func_00306210(UnkMgrObj *obj) {
     s32 i = 0;
     u8 n;
-    UnkList300 *text;
+    MsgBuf *text;
 
     while (g_battle_mgr->objs[i] != obj) {
         i++;
     }
     n = i;
     if (g_battle_mgr->texts[n] == NULL) {
-        text = (UnkList300 *)operator_new(0x1210);
+        text = (MsgBuf *)operator_new(0x1210);
         if (text != NULL) {
             text = msg_buf_init(text);
         }
@@ -846,7 +818,7 @@ extern "C" void func_00306210(UnkMgrObj *obj) {
         msg_buf_clear(g_battle_mgr->texts[n]);
     }
     if (g_battle_mgr->texts2[n] == NULL) {
-        text = (UnkList300 *)operator_new(0x1210);
+        text = (MsgBuf *)operator_new(0x1210);
         if (text != NULL) {
             text = msg_buf_init(text);
         }

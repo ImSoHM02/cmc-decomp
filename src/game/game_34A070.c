@@ -3,6 +3,7 @@
 #include "game/battle.h"
 #include "game/actor.h"
 #include "game/cardman.h"
+#include "game/card.h"
 
 /* Script command handlers of the table at g_battle_screen_ops (docs/units.md): each builds the command
  * packet or the text of a battle screen in its two byte streams and returns 1.
@@ -42,19 +43,6 @@ extern u8 D_00424260[];
 extern "C" {
 extern u8 D_005051C4;
 }
-/* A 0x1C-byte card record of g_card_data (view; game_2E1850). */
-typedef struct UnkCardStats {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ char pad06[2];
-    /* 0x08 */ u16 unk08;
-    /* 0x0A */ char pad0A[2];
-    /* 0x0C */ u16 unk0C;
-    /* 0x0E */ char pad0E[3];
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ char pad12[0xA];
-} UnkCardStats;
-
 typedef struct UnkShopItem {
     /* 0x0 */ u16 id;
     /* 0x2 */ char pad2[4];
@@ -70,7 +58,6 @@ s32 flag_test(u16 flag);
 void *operator_new(u32 size);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
-extern UnkCardStats g_card_data[];
 extern UnkShopItem *D_004934B0;
 extern u8 D_004933B0[];
 extern u8 D_00490680[];
@@ -626,14 +613,7 @@ typedef struct UnkActorTemp34A {
     /* 0x240 */ UnkActorInfo infoData;
 } UnkActorTemp34A;
 
-/* A 14-byte record of the card table at D_0041AB90 (view). */
-typedef struct UnkCardRow34A {
-    /* 0x0 */ u8 unk0;
-    /* 0x1 */ char pad1[13];
-} UnkCardRow34A;
-
 extern "C" {
-extern UnkCardRow34A D_0041AB90[];
 void *__ct__12UnkActorBaseFv(u8 *object);
 void __ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
@@ -672,7 +652,7 @@ s32 func_0034DD40(MsgBuf *pkt) {
     } else {
         record = id;
     }
-    type = D_0041AB90[Actor_cardRecordId(actor)].unk0 & 0xF;
+    type = D_0041AB90[Actor_cardRecordId(actor)].type;
     copy->info = &tmp.infoData;
     memcpy((u8 *)copy + 0x134, (u8 *)actor + 0x134, 0x3C);
     memcpy(copy->info, actor->info, 0x24);
@@ -1159,7 +1139,7 @@ s32 func_00351D60(MsgBuf *pkt) {
 
 #ifdef NON_MATCHING
 s32 func_00351DC0(MsgBuf *pkt) {
-    UnkCardStats *card;
+    CardData *card;
     u16 id = D_004934B0[D_004933B0[g_actor_set.menu.index]].id;
     pkt->data[pkt->writePos++] = 0;
     card = &g_card_data[id];

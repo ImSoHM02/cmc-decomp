@@ -3,6 +3,7 @@
 #include "game/battle.h"
 #include "game/actor.h"
 #include "game/script.h"
+#include "game/card.h"
 
 /* Script command handlers of the table at g_battle_screen_ops (docs/units.md): each builds the command
  * packet or the text of a battle screen in its two byte streams and returns 1.
@@ -39,18 +40,6 @@ extern u16 D_00509844;
 extern u16 D_00509846;
 extern u16 D_00509848;
 extern u16 D_0050984A;
-typedef struct UnkCardStats {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ char pad06[2];
-    /* 0x08 */ u16 unk08;
-    /* 0x0A */ char pad0A[2];
-    /* 0x0C */ u16 unk0C;
-    /* 0x0E */ char pad0E[3];
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ char pad12[0xA];
-} UnkCardStats;
-extern UnkCardStats g_card_data[];
 void actor_set_card(UnkActor *actor, s32 id, s32 arg2);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FBE0(UnkActor *actor, s32 arg1);
@@ -1299,7 +1288,7 @@ s32 func_00359B50(MsgBuf *pkt) {
         msg_buf_put_digits(pkt, actor->unk164, 4);
         diff = actor->unk14C - actor->unk164;
     } else {
-        UnkCardStats *card = &g_card_data[g_card_data[id].unk11 + 0x116];
+        CardData *card = &g_card_data[g_card_data[id].unk11 + 0x116];
         actor_set_card(actor, id, 0);
         func_0038DF20(actor, g_battle_state.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
