@@ -70,7 +70,7 @@ s32 script_op_416200_10(void); s32 script_op_416200_11(void); s32 script_op_4162
 s32 script_op_msg_wait_page_end(void); s32 script_op_416200_15(void); s32 script_op_side(void); s32 script_op_side_setup(void);
 s32 script_op_416240_1(void); s32 script_op_416240_2(void); s32 script_op_side_jump_table(void); s32 script_op_side_clear(void);
 s32 script_op_side_set_channels(void); s32 script_op_side_var_copy(void); s32 script_op_416240_7(void); s32 script_op_timer(void);
-s32 script_op_416260_0(void); s32 script_op_timer_set(void); s32 script_op_timer_wait(void); s32 script_op_timer_jump_if_nonneg(void);
+s32 script_op_choice(void); s32 script_op_timer_set(void); s32 script_op_timer_wait(void); s32 script_op_timer_jump_if_nonneg(void);
 s32 script_op_timer_jump_if_below(void); s32 script_op_timer_set_random(void); s32 func_002FB5F0(void); s32 script_op_textbuf_clear(void);
 s32 script_op_416280_1(void); s32 script_op_416280_2(void); s32 script_op_416280_3(void); s32 script_op_416280_4(void);
 s32 script_op_416280_5(void); s32 script_op_416280_6(void); s32 script_op_416280_7(void); s32 script_op_textbuf_put_byte(void);
@@ -698,7 +698,7 @@ s32 script_op_416240_7(void) {
  * D_00416260, which is in the data the image keeps as assembly. */
 s32 script_op_timer(void) {
     s32 (*handlers[6])(void) = {
-        script_op_416260_0, script_op_timer_set, script_op_timer_wait, script_op_timer_jump_if_nonneg, script_op_timer_jump_if_below, script_op_timer_set_random,
+        script_op_choice, script_op_timer_set, script_op_timer_wait, script_op_timer_jump_if_nonneg, script_op_timer_jump_if_below, script_op_timer_set_random,
     };
 
     return handlers[g_script_data.args[0]]();
@@ -710,7 +710,7 @@ s32 script_op_timer(void) {
  * (bit 0x40: or held; bit 0x20: inverted) and whose game flag is set wins: its sound plays and
  * the script goes on after the entry (skip 0) or pushes that place and jumps past the skip.
  * Returns 0x80 while nothing is chosen, else 1 (bit 0x80) or 0x81. Asm only (hard-functions row). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416260_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_choice);
 
 /* Starts the script's timer g_script_timer at the signed 16-bit operand. */
 s32 script_op_timer_set(void) {

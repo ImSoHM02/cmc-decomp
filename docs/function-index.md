@@ -8736,7 +8736,7 @@ Totals: 11089 functions (9276 C, 947 guarded, 866 asm); 3831 with a purpose, 223
 | `0x2DA1B0` | `script_op_cursor_save` | guarded 93.3% |  | Stores the cursor in the player's stat op[0] (unk13, unk11 or unk12) and makes actor cursor + 0, 10 or 20 current; script_op_cursor_restore reads it back. |  |
 | `0x2DA2D0` | `script_op_cursor_restore` | C |  | Sets the cursor to the player's stat op[0]. |  |
 | `0x2DA3C0` | `script_op_4157B0_30` | C |  | Fills registers 0-2 with 1, 0x400 + op[1] + 8 * the player's stat unk13, and the player; the values' use is open. |  |
-| `0x2DA450` | `script_op_4157B0_31` | guarded 92.4% |  | NonMatching (docs/hard-functions.md): the prologue's load order and temporaries, one mov.s group. Opcode: for actor op[0] other than 0 and 0x10 with op[1] == 0,... | 3.12 |
+| `0x2DA450` | `script_op_4157B0_31` | guarded 92.8% |  | NonMatching (docs/hard-functions.md): the prologue's load order and temporaries, one mov.s group. Opcode: for actor op[0] other than 0 and 0x10 with op[1] == 0,... | 3.12 |
 | `0x2DA8E0` | `script_op_4157B0_32` | guarded 84.9% |  |  |  |
 | `0x2DAB00` | `script_op_4157B0_33` | C |  | Fills registers 0-2 for actor op[1]: op[0], an id for its card (bit 3 cards 0x120 + 5 * the record's low nibble + byte 0x11, card 0x115 0x180 + the nibble, else... |  |
 | `0x2DADA0` | `script_op_4157B0_34` | C |  | Gives actor op[0] the card op[2..3] (owner = actor / 16; leaders 0 and 0x10 through func_003937C0 and card 0x115) and marks its battle card slot present; regist... |  |
@@ -9266,7 +9266,7 @@ Totals: 11089 functions (9276 C, 947 guarded, 866 asm); 3831 with a purpose, 223
 | `0x2FAE70` | `script_op_side_var_copy` | guarded 92.1% |  | Copies a 16-bit field of side op[1] & 0x7F (picked by op[2]) to the script variable op[0], or back to the side when bit 7 of op[1] is set (then redraws the side... | 3.1 |
 | `0x2FB000` | `script_op_416240_7` | C |  | Stores the three 16-bit operands in D_00486672, D_00486676 and D_00486678 (order op[4..5], op[0..1], op[2..3]). | 3.1 |
 | `0x2FB070` | `script_op_timer` | C | `script_op_msg` | Calls the handler for the current sub-opcode (g_script_subop); the table is a local copy of D_00416260, which is in the data the image keeps as assembly. | 3.1 |
-| `0x2FB0C0` | `script_op_416260_0` | asm |  | Sub-opcode dispatchers indexed by `g_script_subop`: `script_op_msg` (`jtbl_00416200`, 16 message-panel handlers `script_op_msg_load_group`-`script_op_416200_15`... | 3.1 |
+| `0x2FB0C0` | `script_op_choice` | asm |  | Choice opcode: after a signed 16-bit skip (op[2..3]) a list of entries, each a signed 16-bit length (-1 ends the list), a pad mask, a flag byte and, by flag bit... | 3.1 |
 | `0x2FB390` | `script_op_timer_set` | C | `script_timer_set` | Starts the script's timer g_script_timer at the signed 16-bit operand. | 3.1 |
 | `0x2FB3E0` | `script_op_timer_wait` | C | `script_timer_set` | Waits while the timer is below the operand. | 3.1 |
 | `0x2FB440` | `script_op_timer_jump_if_nonneg` | C |  | Jumps through the offset after the opcode when g_script_timer is 0 or more, otherwise steps over it (sets the offset to 4). | 3.1 |
@@ -9350,7 +9350,7 @@ Totals: 11089 functions (9276 C, 947 guarded, 866 asm); 3831 with a purpose, 223
 | `0x2FED90` | `func_002FED90` | asm |  | Five sound channels hold their sound id at `D_0049BB80 + 0x4AA` (`g_sound_channels`), bit 15 marking a streamed one (`func_002FF330` with a volume `/ 127.0f`, e... | 3.1, 6.1 |
 | `0x2FF0F0` | `func_002FF0F0` | guarded 93.9% |  |  |  |
 | `0x2FF220` | `func_002FF220` | C |  |  |  |
-| `0x2FF330` | `func_002FF330` | C |  | Five sound channels hold their sound id at `D_0049BB80 + 0x4AA` (`g_sound_channels`), bit 15 marking a streamed one (`func_002FF330` with a volume `/ 127.0f`, e... | 3.1, 3.11 |
+| `0x2FF330` | `func_002FF330` | C |  | The first entry whose mask is in the pressed bits D_00486652 (bit 0x40: or in g_pad_held; bit 0x20: the test inverted) and whose game flag is set (flag_tes... | 3.1, 3.11 |
 | `0x2FF370` | `func_002FF370` | guarded 97.9% |  |  |  |
 | `0x2FF500` | `func_002FF500` | asm |  |  |  |
 | `0x2FF680` | `func_002FF680` | C |  |  |  |
@@ -9662,7 +9662,7 @@ Totals: 11089 functions (9276 C, 947 guarded, 866 asm); 3831 with a purpose, 223
 | `0x31EB70` | `layer2d_create` | C | `layer2d_create` | Allocates and constructs g_layer2d. | 3.14 |
 | `0x31EBB0` | `layer2d_destroy` | C | `layer2d_create` | Destroys and frees g_layer2d and clears the pointer. | 3.14 |
 | `0x31EC00` | `layer2d_unit_new_wave` | C |  | Gives a unit a new zeroed wave block (unit 0xDC: span, amplitude, phase) and returns it. | 3.14 |
-| `0x31EC60` | `layer2d_draw_wave_unit` | asm |  | Draws a wave unit (draw type 1) as a triangle strip of width + 1 columns, each moved by amplitude * sin(phase + i * span / (n - 1)) (block 0x08, 0x0C, 0x04); as... | 3.14 |
+| `0x31EC60` | `layer2d_draw_wave_unit` | asm |  | Draws a wave unit (draw type 1) as a triangle strip of width + 1 columns, each moved by amplitude * sin(phase + i * span / (n - 1)) (block 0x08, 0x0C, 0x04): tw... | 3.14 |
 | `0x31EFE0` | `unit_wave_init` | C |  | Zeroes a wave block and returns it. |  |
 | `0x31F010` | `unit_wave_delete` | C |  | Stops the wave block's animations and frees it when `flags` asks (deleting destructor form). |  |
 | `0x31F070` | `unit_wave_set_shape` | C |  | Animates the wave's span (block x) and amplitude (block y) and sets `flags` in its flags. | 3.14 |

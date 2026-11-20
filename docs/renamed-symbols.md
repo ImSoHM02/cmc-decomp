@@ -1047,7 +1047,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002FA870` | `script_op_416240_1` | function | game/game_2F9AF0 | namefill1 |
 | `func_002FA910` | `script_op_416240_2` | function | game/game_2F9AF0 | namefill1 |
 | `func_002FB000` | `script_op_416240_7` | function | game/game_2F9AF0 | namefill1 |
-| `func_002FB0C0` | `script_op_416260_0` | function | game/game_2F9AF0 | namefill1 |
 | `func_002FB710` | `script_op_416280_1` | function | game/game_2F9AF0 | namefill1 |
 | `func_002FB770` | `script_op_416280_2` | function | game/game_2F9AF0 | namefill1 |
 | `func_002FB7D0` | `script_op_416280_3` | function | game/game_2F9AF0 | namefill1 |
@@ -2848,3 +2847,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkListOwner` | `AttrSetView` | type | - | read25 |
 | `func_003170D0` | `node_visit_tree` | function | game/game_312140 | read25 |
 | `func_003161F0` | `attrlist_find_type_inherited` | function | game/game_312140 | read25 |
+| `script_op_416260_0` | `script_op_choice` | function | game/game_2F9AF0 | cdraft5 |
