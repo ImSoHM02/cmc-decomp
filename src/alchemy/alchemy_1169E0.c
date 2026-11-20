@@ -15480,6 +15480,7 @@ extern "C" const char* func_00146270() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001462A0);
 
+/* Sets the complete file name (a counted string) and returns name. */
 const char* igMediaFile::vfunc9C(const char* name) {
     _completeFilename = name;
     return name;
@@ -17715,6 +17716,8 @@ igResult igMediaFile::vfunc54(OpenMode mode) {
     _isOpen = true;
     return D_0042B270;
 }
+/* Opens the file on its media in a mode (the stored mode for the default); a text file is read
+   whole into the text buffer. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__11igMediaFileFQ26igFile8OpenMode);
 #endif
@@ -17747,6 +17750,9 @@ extern "C" char D_0042A068[];
 extern "C" char D_0042A070[];
 extern "C" char D_0042A078[];
 extern "C" char D_0042A080[];
+/* fopen-style open: names the file and maps the mode string (read, write, read-write and append,
+   each text or binary) to an open mode for slot 0x54; returns the file, or NULL for an unknown
+   mode or a failed open. */
 igFile* igMediaFile::vfunc5C(const char* name, const char* mode) {
     igResult result;
     ig_file_set_file_name(this, name);
@@ -17772,12 +17778,15 @@ igFile* igMediaFile::vfunc5C(const char* name, const char* mode) {
     return result == D_0042B278 ? NULL : this;
 }
 
+/* fclose-style close through slot 0x58. */
 void igMediaFile::vfunc60() {
     vfunc58();
 }
 
 extern "C" void* func_00160C80(igObject* object, void* block, unsigned int size);
 
+/* Sets the text buffer's file size, growing the buffer first when it is too small (to twice the
+   size, or the size plus 1 MB above 1 MB). */
 extern "C" void func_0014E750(igMediaFile* file, int size) {
     if (file->_bufSize < size) {
         int bufSize;
@@ -17796,6 +17805,8 @@ extern "C" void func_0014E750(igMediaFile* file, int size) {
     file->_fileSize = size;
 }
 
+/* fread: a binary file reads from the media and seeks back over a partial item; a text file
+   copies whole items from the text buffer. Returns the items read, or -1 for a closed file. */
 #ifdef NON_MATCHING
 int igMediaFile::vfunc64(void* buffer, int size, int count) {
     int bytes;
@@ -17861,6 +17872,8 @@ int igMediaFile::vfunc6C(const void* buffer, int size, int count) {
     return bytes / size;
 }
 
+/* fflush: writes a text file opened for writing back to the media (seek to 0, then the whole
+   text buffer); always returns 0. */
 int igMediaFile::vfunc78() {
     if (_isBinary) {
         return 0;
@@ -17941,6 +17954,8 @@ int igMediaFile::vfunc70(const char* format, ...) {
     return count;
 }
 
+/* fprintf into the text buffer at the current place (formatted into a 16 KB stack buffer first,
+   the text buffer grown as needed); returns the length, or -1 for a binary file. */
 int igMediaFile::vfunc74(const char* format, ...) {
     char buffer[0x4000];
     if (_isBinary) {
@@ -17957,8 +17972,12 @@ int igMediaFile::vfunc74(const char* format, ...) {
     return length;
 }
 
+/* getc: a binary file reads one byte from the media (media slot 0x68), a text file takes the
+   byte at the buffer place and moves on; -1 at the end. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__11igMediaFileFv);
 
+/* ungetc: steps the text buffer's place back when the byte there is c and returns c; -1 for a
+   binary file, at position 0 or when the byte differs. */
 int igMediaFile::vfunc80(int c) {
     if (_isBinary) {
         return -1;
@@ -17973,6 +17992,7 @@ int igMediaFile::vfunc80(int c) {
     return c;
 }
 
+/* putc into the text buffer at the current place, growing it as needed; -1 for a binary file. */
 int igMediaFile::putc(int c) {
     if (_isBinary) {
         return -1;
@@ -18013,6 +18033,8 @@ char* igMediaFile::gets(char* buffer, int size) {
     return buffer;
 }
 
+/* Writes a string into the text buffer at the current place, growing it as needed; returns the
+   length, or -1 for NULL or a binary file. */
 int igMediaFile::puts(const char* s) {
     if (s == NULL) {
         return -1;
@@ -18070,6 +18092,7 @@ int igMediaFile::vfunc90(int offset, int whence) {
     return 0;
 }
 
+/* ftell: the current place (asm; one media call for a binary file). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__11igMediaFileFv);
 
 extern "C" void* func_0014F3A0(size_t size, igMemoryPool* pool) {
