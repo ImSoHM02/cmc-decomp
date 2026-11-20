@@ -9193,3 +9193,4 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 ## cdraft17
 
 - func_00396B30 (game_38C400, 684 bytes): exact. Levers: `entries[(u32)i]` (difference 3 rule) for the 256-entry loop, `entry` kept in one local with `&&` tests and `&=`, and the saved-pose fields read into f32 locals before the stack copy is changed. Headers: UnkActorBase 0x16C f32 unk16C, StageEntry 0x17E u8 actor17E; unit prototypes of func_00396840, actor_effect_mark_update, actor_attached_node_update now take the actor.
+- anim2d_key_msg_sound (game_3B8680): guarded, kind compiler 15 (164 vs 169); equiv NOTE, behav OK.
