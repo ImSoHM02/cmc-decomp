@@ -1,0 +1,47 @@
+#ifndef GAME_HITAREA_H
+#define GAME_HITAREA_H
+
+#include "common.h"
+
+/* A board area of the list g_hit_areas (0x18 bytes, hit_area_build in game_39B9F0): a rectangle
+ * of cells, a value and its maximum (script_op_hit_area_jump_value in game_3AC190 compares
+ * value * 100 / maxValue; game_39B9F0 called them hp and maxHp) and the script
+ * script_op_panel_call runs. Used by game_39B9F0 (build, delete, list) and game_3AC190 (the
+ * script opcodes). */
+typedef struct HitArea {
+    /* 0x00 */ u8 id;
+    /* 0x01 */ u8 entrySlot; /* index into g_board's entrySlots: the area's stage entry */
+    /* 0x02 */ u8 unk02;
+    /* 0x03 */ char pad03;
+    /* 0x04 */ u16 value;
+    /* 0x06 */ u16 maxValue;
+    /* 0x08 */ char pad08[4];
+    /* 0x0C */ u8 *script;
+    /* 0x10 */ u8 left; /* the cell rectangle, inclusive (byte_rect_contains) */
+    /* 0x11 */ u8 top;
+    /* 0x12 */ u8 right;
+    /* 0x13 */ u8 bottom;
+    /* 0x14 */ u16 cellId; /* given to the rectangle's cells when the area is deleted */
+    /* 0x16 */ u8 cellHeight; /* their height then, unless negative */
+    /* 0x17 */ char pad17;
+} HitArea;
+
+/* The 0x108-byte list of board areas at g_hit_areas, created by script_op_hit_areas_init: 64
+ * slots, the count and the current area. */
+typedef struct HitAreaList {
+    /* 0x000 */ HitArea *items[64];
+    /* 0x100 */ s32 count;
+    /* 0x104 */ s32 current; /* the area the cursor is on (board_cursor_hit_test) or the script picked */
+} HitAreaList;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+extern HitAreaList *g_hit_areas;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
