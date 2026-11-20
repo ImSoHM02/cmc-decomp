@@ -639,7 +639,26 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376870);
 /* Starts a stopped animation (data position 0) from the beginning (anim2d_rewind). With 0x8000
  * in `bits` it first runs it to the end in load-only mode (flag 0x8000); then it sets `bits`
  * in the flags' high half. */
+#ifdef NON_MATCHING
+extern "C" void anim2d_rewind(Anim2D *item);
+
+extern "C" void anim2d_start(Anim2D *item, u32 bits) {
+    if ((item->flags & 1) && item->dataPos == 0) {
+        anim2d_rewind(item);
+        if ((bits & 0x8000) && !(item->flags & 0x20000000)) {
+            item->flags |= 0x8000;
+            while (item->dataPos != 0) {
+                anim2d_update(item);
+            }
+            item->flags &= ~0x8000;
+            anim2d_start(item, 0);
+        }
+        anim2d_set_flags((UnkKeyFlags373 *)item, bits, 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_start);
+#endif
 
 /* Rewinds the animation: time 0, data position back to the data, the instances' objects freed
  * and the instances and keys cleared, the camera nodes it uses reset, flag 0x20000 cleared. */

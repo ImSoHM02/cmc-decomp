@@ -1094,35 +1094,38 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_dim_if_cannot_act);
 
 /* Refreshes the dimming of a live actor: one of the active side (g_battle_state.vars.side) that
  * actor_can_act refuses gets info bit 2 of 0x11 and fades to grey (0x0F) over 60 frames; any
- * other live, shown actor loses the bit and fades back to white. The guarded draft below lacks
- * the game's return after the grey fade (m2c and the asm have it). */
+ * other live, shown actor loses the bit and fades back to white. */
 #ifdef NON_MATCHING
 void actor_refresh_dim(UnkActor *actor) {
     u8 color[4];
+    u8 side;
+    StageEntry *entry;
 
     color[0] = 0xFF;
     color[1] = 0xFF;
     color[2] = 0xFF;
     color[3] = 0x80;
+    side = g_battle_state.vars.side;
     if (actor->flags & 1) {
-        s32 player = g_battle_state.vars.side;
-
-        if ((u8)player == actor->info->owner && !(actor->flags & 0x8000) && actor_can_act(actor) == 0) {
+        if (side == actor->info->owner && !(actor->flags & 0x8000) && actor_can_act(actor) == 0) {
             actor->info->bits11.bit2 = 1;
+            entry = g_stage->entries[actor->entry];
             color[0] = 0xF;
             color[1] = 0xF;
             color[2] = 0xF;
             color[3] = 0x80;
-            func_00339E10(g_stage->entries[actor->entry], color, 0x3C, 0);
+            func_00339E10(entry, color, 0x3C, 0);
+            return;
         }
     }
     if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
         actor->info->bits11.bit2 = 0;
+        entry = g_stage->entries[actor->entry];
         color[0] = 0xFF;
         color[1] = 0xFF;
         color[2] = 0xFF;
         color[3] = 0x80;
-        func_00339E10(g_stage->entries[actor->entry], color, 0x3C, 0);
+        func_00339E10(entry, color, 0x3C, 0);
     }
 }
 #else
