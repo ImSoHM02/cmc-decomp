@@ -30919,6 +30919,8 @@ void igStackMemoryPool::vfunc158(int arg) {
     _poolIndex = arg;
 }
 
+/* Sets the queue's semaphores up: the insert and remove locks, and the count semaphore (initial
+   count 0, no practical maximum) that counts the queued items. */
 void igStandardQueue::vfunc28() {
     _insertLock->vfunc54();
     _removeLock->vfunc54();
@@ -30927,6 +30929,7 @@ void igStandardQueue::vfunc28() {
     _queueSema->vfunc54();
 }
 
+/* Frees the ring buffer when it exists, then runs igQueue's slot 0x2C. */
 void igStandardQueue::vfunc2C() {
     if (vfunc5C()) {
         vfunc58();
@@ -30934,21 +30937,28 @@ void igStandardQueue::vfunc2C() {
     igQueue::vfunc2C();
 }
 
+/* Allocates the ring buffer of _capacity item pointers from the queue's pool. */
 void igStandardQueue::vfunc54() {
     _data = (void**)func_00160BA0(this, _capacity * sizeof(void*));
 }
 
+/* Frees the ring buffer. */
 void igStandardQueue::vfunc58() {
     func_00160D80(this, _data);
     _data = 0;
 }
 
+/* True once the ring buffer exists. */
 bool igStandardQueue::vfunc5C() {
     return _data != 0;
 }
 
 extern "C" void func_001855F0(igStandardQueue* queue, unsigned int capacity);
 
+/* Puts an item at the tail under the insert lock and counts it on the count semaphore. A full
+   buffer grows (up to twice, within the maximum capacity) under the remove lock; past the
+   maximum the call fails without wait, or keeps sleeping through the first listed thread's slot
+   0x5C (argument 100000000) until there is room. */
 igResult igStandardQueue::vfunc60(void* item, bool wait) {
     if (vfunc6C() && vfunc68() > _maxCapacity && !wait) {
         return D_0042B278;
@@ -30976,10 +30986,13 @@ igResult igStandardQueue::vfunc60(void* item, bool wait) {
     return D_0042B270;
 }
 
+/* True when the ring buffer is full. */
 bool igStandardQueue::vfunc6C() {
     return _capacity == _queueSema->vfunc70();
 }
 
+/* Takes the item at the head: waits for (or, without wait, polls) the count semaphore, then
+   reads it under the remove lock and moves the head on. */
 igResult igStandardQueue::vfunc64(void** item, bool wait) {
     if (_queueSema->vfunc7C(wait) != D_0042B270) {
         return D_0042B278;
@@ -30993,6 +31006,7 @@ igResult igStandardQueue::vfunc64(void** item, bool wait) {
     return D_0042B270;
 }
 
+/* Returns the number of items queued (the count semaphore's count). */
 unsigned int igStandardQueue::vfunc68() {
     return _queueSema->vfunc70();
 }
@@ -31040,6 +31054,7 @@ igResult igStandardQueue::vfunc70(unsigned int capacity) {
     return D_0042B270;
 }
 
+/* Returns the ring buffer's capacity in items. */
 unsigned int igStandardQueue::getCapacity() {
     return _capacity;
 }
@@ -31064,6 +31079,7 @@ igResult igStandardQueue::vfunc78(unsigned int maxCapacity) {
     return D_0042B270;
 }
 
+/* Returns the most items the buffer may grow to. */
 unsigned int igStandardQueue::getMaxCapacity() {
     return _maxCapacity;
 }
