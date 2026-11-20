@@ -946,7 +946,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_set_end);
 void func_0036D0E0(void) {
 }
 
-/* Applies the camera animation at the node's position to the camera (part of camera_state_anim); not read in detail yet. */
+/* Writes to *out the matrix camera_state_anim plays the node's animation against (its g_cam_anims
+ * entry by camera_nodes_find).
+ * - Rotation (func_001DA4B0): the entry's angles at 0xC0-0xC8, each wrapped into -pi..pi; when the
+ *   node names a stage entry (byte 0x2C0, 0xFF none), the yaw at 0xC4 first gains that entry's
+ *   heading (its rotation through math_angles_to_direction).
+ * - Translation: the entry's offset at 0xB0; with a stage entry, turned by the rotation and added
+ *   to the entry's position, or to the midpoint of two entries' positions when byte 0x2C1 names a
+ *   second one. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D0F0);
 
 #ifdef NON_MATCHING
