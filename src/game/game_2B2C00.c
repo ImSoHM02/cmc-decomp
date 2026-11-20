@@ -49,12 +49,6 @@ void func_001B5B10(igPsx2VisualContext *context, s16 x, s16 y);
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* A camera node (game/stage.h) with more data after the 0x2D0-byte base. */
-typedef struct UnkNodeEx {
-    /* 0x000 */ CamNode base;
-    /* 0x2D0 */ char unk2D0[0x10];
-} UnkNodeEx;
-
 /* The callback pair of a tracked node (view of AnimNode for anim_node_set_callback). */
 typedef struct UnkPair {
     /* 0x00 */ char pad00[0x1C];
@@ -118,7 +112,7 @@ void xform_reset(CamNode *node);
 CamNode *camera_node_init(CamNode *node);
 void camera_node_delete(CamNode *node, s32 flags);
 void camera_node_copy_slot(CamNode *node, s32 index);
-void cam_stop_anims(UnkNodeEx *node);
+void cam_stop_anims(CamNode *node);
 CamNode *camera_nodes_create(CamNode **slots, s32 index);
 void anim_stop_in_range(void *obj, void *arg1);
 void func_002B7480(igObject *object);
@@ -159,31 +153,24 @@ void camera_node_set_far(CamNode *node, f32 value) {
 
 extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
-/* An object with an animated 2D position at 0x160 (view). */
-typedef struct UnkPos2B2 {
-    /* 0x000 */ char pad000[0x160];
-    /* 0x160 */ f32 pos[2];
-    /* 0x168 */ char anim[4];
-} UnkPos2B2;
-
 /* Sets the position at once (time 0) or moves it to `pos` over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8 (y with 0x8000); stops the running move first unless the mode has
  * 0x1028. */
-extern "C" void camera_node_move_offset(UnkPos2B2 *obj, f32 *pos, s32 time, s32 flags) {
+extern "C" void camera_node_move_offset(CamNode *obj, f32 *pos, s32 time, s32 flags) {
     s32 steps = (u16)((u8)flags + 1);
     s32 mode = (u16)(flags >> 8);
 
     if (!(mode & 0x1028)) {
-        anim_stop_in_range(obj->pos, obj->anim);
+        anim_stop_in_range(obj->screenOffset, obj->pointsOffset);
     }
     if (time == 0) {
-        obj->pos[0] = pos[0];
-        obj->pos[1] = pos[1];
+        obj->screenOffset[0] = pos[0];
+        obj->screenOffset[1] = pos[1];
     } else {
         u16 count = steps;
 
-        anim_start((u32)&obj->pos[0], 0, (u32)&obj->pos[0], (u32)&pos[0], 7, count, (u16)mode, time);
-        anim_start((u32)&obj->pos[1], 0, (u32)&obj->pos[1], (u32)&pos[1], 7, count, mode | 0x8000, time);
+        anim_start((u32)&obj->screenOffset[0], 0, (u32)&obj->screenOffset[0], (u32)&pos[0], 7, count, (u16)mode, time);
+        anim_start((u32)&obj->screenOffset[1], 0, (u32)&obj->screenOffset[1], (u32)&pos[1], 7, count, mode | 0x8000, time);
     }
 }
 
@@ -449,23 +436,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3B80);
 
 extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
-/* An object with an animated colour at 0x184 (view). */
-typedef struct UnkTint2B3 {
-    /* 0x000 */ char pad000[0x14C];
-    /* 0x14C */ u32 flags; /* bit 5: colour set */
-    /* 0x150 */ char pad150[0x34];
-    /* 0x184 */ u8 color[4];
-    /* 0x188 */ char anim[4];
-} UnkTint2B3;
-
 /* Sets the colour at once (time 0) or fades it to `color` over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8; stops the running fade first unless the mode has 0x1028. */
-extern "C" void camera_node_set_color(UnkTint2B3 *obj, u8 *color, s32 time, s32 flags) {
+extern "C" void camera_node_set_color(CamNode *obj, u8 *color, s32 time, s32 flags) {
     s32 steps = (u16)((u8)flags + 1);
     u16 mode = flags >> 8;
 
     if (!(mode & 0x1028)) {
-        anim_stop_in_range(obj->color, obj->anim);
+        anim_stop_in_range(obj->color, &obj->color2);
     }
     if (time == 0) {
         obj->color[0] = color[0];
@@ -549,9 +527,9 @@ extern "C" void camera_node_apply_shake(CamNode *cam) {
 }
 
 /* Stops every animation inside the node (anim range of the whole node) and clears flags 2 and 0x100. */
-void cam_stop_anims(UnkNodeEx *node) {
-    anim_stop_in_range(node, node->unk2D0);
-    node->base.flags &= ~0x102;
+void cam_stop_anims(CamNode *node) {
+    anim_stop_in_range(node, node + 1);
+    node->flags &= ~0x102;
 }
 
 extern "C" {

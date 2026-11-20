@@ -9,6 +9,7 @@
  * configuration path and the camera node's set-up, destructor and flags. */
 #include "common.h"
 #include "game/anim.h"
+#include "game/stage.h"
 #include "math.h"
 #include "alchemy/igPsx2Media.h"
 extern "C" u8 D_0040C810;
@@ -69,20 +70,6 @@ typedef struct XformAngles {
     /* 0x20 */ char pad20[0x10];
     /* 0x30 */ u32 flags;
 } XformAngles;
-
-/* A camera pose's look-at point and its distance from it (game_2BFB00's CamPose). */
-typedef struct CamTargetView {
-    /* 0x00 */ char pad00[0x74];
-    /* 0x74 */ UnkVec4 target;
-    /* 0x84 */ f32 distance;
-} CamTargetView;
-
-typedef struct CamNodeFlagsView {
-    /* 0x000 */ char pad000[0x14C];
-    /* 0x14C */ u32 flags;
-    /* 0x150 */ char pad150[0x30];
-    /* 0x180 */ s32 points; /* camera_node_set_flags calls camera_node_write_points when set */
-} CamNodeFlagsView;
 
 typedef struct XformRotView {
     /* 0x00 */ char pad00[0x10];
@@ -156,11 +143,11 @@ u16 func_002B17B0(s32 slot);
 s32 file_load_take(s32 slot);
 s32 file_load_size(s32 slot);
 void alchemy_set_ini_path(void);
-void cam_move_target_vec4(CamTargetView *obj, UnkVec4 *target, s32 time, s32 mode);
-f32 cam_set_distance(CamTargetView *obj, s32 time, s32 mode, f32 target);
-f32 cam_add_distance(CamTargetView *obj, s32 time, s32 mode, f32 delta);
-void camera_node_enable(CamNodeFlagsView *obj, s32 on);
-u32 camera_node_set_flags(CamNodeFlagsView *obj, u32 bits, s32 mode);
+void cam_move_target_vec4(CamNode *obj, UnkVec4 *target, s32 time, s32 mode);
+f32 cam_set_distance(CamNode *obj, s32 time, s32 mode, f32 target);
+f32 cam_add_distance(CamNode *obj, s32 time, s32 mode, f32 delta);
+void camera_node_enable(CamNode *obj, s32 on);
+u32 camera_node_set_flags(CamNode *obj, u32 bits, s32 mode);
 CamNodeRefs *camera_node_delete(CamNodeRefs *strip, s32 flags);
 /* Registers `callback(value, arg)` on the animation of the value at `value`. */
 void anim_set_callback(void *value, void (*callback)(void *, XformFloats *), XformFloats *arg);
@@ -761,7 +748,7 @@ void alchemy_set_ini_path(void) {
 }
 
 /* Moves the camera's look-at point to the point `v` (w 1) over `time` (cam_move_target_vec4). */
-extern "C" void cam_move_target(CamTargetView *obj, UnkVec3f *v, s32 time, s32 mode) {
+extern "C" void cam_move_target(CamNode *obj, UnkVec3f *v, s32 time, s32 mode) {
     UnkVec4 target;
     f32 x;
     f32 y;
@@ -778,13 +765,13 @@ extern "C" void cam_move_target(CamTargetView *obj, UnkVec3f *v, s32 time, s32 m
 }
 
 /* Moves the camera's look-at point to `target` over `time` (anim_value_start, type 10). */
-void cam_move_target_vec4(CamTargetView *obj, UnkVec4 *target, s32 time, s32 mode) {
-    anim_value_start(&obj->target, target, time, 10, mode);
+void cam_move_target_vec4(CamNode *obj, UnkVec4 *target, s32 time, s32 mode) {
+    anim_value_start(&obj->pos, target, time, 10, mode);
 }
 
 /* Moves the camera's distance from its target to `target` over `time`; returns the old
  * distance. */
-f32 cam_set_distance(CamTargetView *obj, s32 time, s32 mode, f32 target) {
+f32 cam_set_distance(CamNode *obj, s32 time, s32 mode, f32 target) {
     f32 old = obj->distance;
 
     anim_value_start(&obj->distance, &target, time, 7, mode);
@@ -792,7 +779,7 @@ f32 cam_set_distance(CamTargetView *obj, s32 time, s32 mode, f32 target) {
 }
 
 /* Moves the camera's distance by `delta` over `time`; returns the old distance. */
-f32 cam_add_distance(CamTargetView *obj, s32 time, s32 mode, f32 delta) {
+f32 cam_add_distance(CamNode *obj, s32 time, s32 mode, f32 delta) {
     f32 old = obj->distance;
     f32 target = old + delta;
 
@@ -819,11 +806,11 @@ CamNodeRefs *camera_node_delete(CamNodeRefs *strip, s32 flags) {
 }
 
 extern "C" {
-void camera_node_write_points(CamNodeFlagsView *obj);
+void camera_node_write_points(CamNode *obj);
 }
 
 /* Switches a camera node on or off (flags bit 0). */
-void camera_node_enable(CamNodeFlagsView *obj, s32 on) {
+void camera_node_enable(CamNode *obj, s32 on) {
     if (on) {
         obj->flags |= 1;
     } else {
@@ -833,7 +820,7 @@ void camera_node_enable(CamNodeFlagsView *obj, s32 on) {
 
 /* Sets the high half of the flags: replaced (mode < 0), or `bits` added (mode > 0) or taken
  * off (mode 0); returns the old flags. */
-u32 camera_node_set_flags(CamNodeFlagsView *obj, u32 bits, s32 mode) {
+u32 camera_node_set_flags(CamNode *obj, u32 bits, s32 mode) {
     u32 old = obj->flags;
 
     if (mode < 0) {
@@ -843,7 +830,7 @@ u32 camera_node_set_flags(CamNodeFlagsView *obj, u32 bits, s32 mode) {
     } else {
         obj->flags = old & (~bits | 0xFFFF);
     }
-    if (obj->points != 0 && (bits & 0xC0000)) {
+    if (obj->count != 0 && (bits & 0xC0000)) {
         camera_node_write_points(obj);
     }
     return old;
