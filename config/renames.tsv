@@ -3919,3 +3919,5 @@ func_00328EF0	board_marker_move_entries	function	read42	xform_move_to on marker 
 func_0032B020	actor_clip_release	function	read42	actor_effect_remove, actor_clip_slot_clear and stage_entry_stop_chain on the slot's ids; script_op_actor_clip_release
 func_00324990	effect_list_add_node	function	read42	node_visit_tree callback of func_00324DA0: makes an effect (0x403C bytes) for a scene node with a name prefix, id = list entry
 func_00326210	stage_lights_build_scene	function	read42	m2c: fills the active list, new igLightSet, igLightStateSet (0x20C) and root (0x204) holding the lights and their transforms
+func_0032A8F0	actor_clip_load_step	function	read42	called until below 0 with a clip file's data (script_op_actor_clip_load); actor_clip_slot_set, stage_entry_create_parts
+func_0032ACF0	script_file_load_step	function	read42	called until below 0 by script_op_script_file_run with the script file's data; stage_entry_create_parts, stage_clips_loading

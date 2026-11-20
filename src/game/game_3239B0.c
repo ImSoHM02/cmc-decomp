@@ -1329,8 +1329,15 @@ u8 *func_0032A880(UnkActor *actor, s32 kind) {
     return NULL;
 }
 
+/* One step of loading a clip file's data into an actor's clip slot (script_op_actor_clip_load and
+ * game_37E970 call it until it returns below 0): through stage_start_clip_data,
+ * stage_entry_create_parts, actor_clip_slot_set, stage_clips_loading and
+ * scene_is_built; returns the next step, or -1 when done. Not read in detail (asm). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032A8F0);
 
+/* One step of loading a script file for script_op_script_file_run, in the manner of
+ * func_0032A8F0 (stage_entry_create_parts, stage_clips_loading, scene_is_built);
+ * returns the next step, below 0 when done. Not read in detail (asm). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032ACF0);
 
 extern "C" {
