@@ -1,3 +1,7 @@
+/* Actor script opcodes: entries 77-82 of the main opcode table, the actor sub-table jtbl_00415750
+ * (move range display, moves and turns of the current actor, the sorted actor list, actor selection)
+ * and entries 0-25 of jtbl_004157B0 (actor clones and effects, the card and item lists), plus the
+ * battle actor's constructor pieces and its deleting destructor. */
 #include "common.h"
 #include "game/shop.h"
 #include "game/script.h"
@@ -354,7 +358,8 @@ s32 func_002D2A80(void) {
 }
 
 /* Unless the current actor's kind is 3 (then it sets flag 0x493), calls board_move_range_show for it and raises
- * g_board->unkF4 from 0 to 255 at 32 per second. Returns 1 when done, 0x80 while rising. */
+ * g_board->unkF4 from 0 to 255 at 32 per second. Returns 1 when done, 0x80 while rising. That 0xF4 is the
+ * highlight's alpha is likely (the battle steps fade it the same way) but not confirmed in game. */
 #ifdef NON_MATCHING
 s32 script_op_415750_0(void) {
     switch (g_script_data.step) {
@@ -387,7 +392,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_0);
 #endif
 
 /* Counterpart of script_op_415750_0: lowers g_board->unkF4 to 0, then removes the board's two scene
- * nodes refC0 and refB8 and calls board_set_flags(12, 0). */
+ * nodes refC0 and refB8 (script_op_board_new_ref builds refB8 with func_003687C0) and calls
+ * board_set_flags(12, 0). Returns 0x80 until done. */
 #ifdef NON_MATCHING
 s32 script_op_415750_1(void) {
     switch (g_script_data.step) {
@@ -579,7 +585,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_6);
 /* Asm step machine like script_op_415750_6, with camera_set_state; not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_7);
 
-/* Sets flag 0x1000 on the current actor. Returns 0x81. */
+/* Sets flag 0x1000 on the current actor, which makes actors_update_float bob it up and down. Returns 0x81. */
 s32 script_op_415750_8(void) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
 
@@ -1176,7 +1182,8 @@ s32 script_op_actor_entry_set_id(void) {
     }
 }
 
-/* Resolves actor code op[0] and drops the result; steps over two bytes. */
+/* Resolves actor code op[0] and drops the result (only actor_resolve_code's side effects remain, if any);
+ * steps over two bytes. */
 s32 script_op_4157B0_5(void) {
     actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     g_script_data.pos += 2;

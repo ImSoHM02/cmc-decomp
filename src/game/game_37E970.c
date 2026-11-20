@@ -1,3 +1,6 @@
+/* Script opcodes of the battle's turn flow: entries 17-47 of jtbl_004174A0 (whose turn it is, the side
+ * menus, the stage flags, the saved copies of the battle state for the deck screen) and entries 0-31 of
+ * the sub-table jtbl_004594B0 (player records, points and costs, script files, actor removal and respawn). */
 #include "common.h"
 #include "game/modelfit.h"
 #include <string.h>
@@ -1376,15 +1379,24 @@ s32 script_op_card_value_to_reg(void) {
     return 1;
 }
 
-/* Script opcode (asm): works on board actors and cells through board_cell_solid_at; not read yet. */
+/* Script opcode (asm; m2c draft): clears bit 0 of every cell's byte 0x0E, sets it on the cells of the live
+ * actors, then moves each live actor whose cell board_cell_solid_at gives 0 to the nearest unmarked cell where
+ * it gives more than 0 (squared distance), at the cell's centre and 1.25 times its height byte 0x0C; the bit
+ * moves with it. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_26);
 
-/* Script command (asm, multi-step): removes an actor (actor_remove) and fills D_0048FDB4-D_0048FDC0,
- * the saved values script_op_actor_add takes; not read yet. */
+/* Script command (asm, multi-step; m2c draft): step 0 lists in a new 0x40-byte block (D_0048FDBC, count
+ * D_0048FDC0) the distinct actor_clip_owner values of the live actors other than codes 0x1C-0x1F; each
+ * later frame takes the next listed owner (index D_0048FDB4) and removes every live actor with it except
+ * codes 0x1C/0x1D (entry flag 0x02000000, actor_remove, actor flag 0x8000). Returns 0x80 until the list
+ * is done, then frees it and returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_27);
 
-/* Script command (asm, multi-step): spawns an actor from D_0048FDB4/D_0048FDB8 with a stage entry
- * and track; not read yet. */
+/* Script command (asm, multi-step; m2c draft): walks actor slots 0-31 (D_0048FDB4; with op[0] set only
+ * codes 0xFC and 0xFB): a live actor not marked 0x8000 gets func_0033A190 on its entry (codes 0x1E, 0x1F,
+ * 0xFC, 0xFB excepted); one removed by script_op_4594B0_27 (0x8000) gets two stage entries again from its
+ * id list at 0x210 (stage_entry_create, waiting on scene_is_built), linked as a pair, then actor_spawn and
+ * actor_show. Returns 0 per skipped slot, 0x80 while loading, 1 after slot 31. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_28);
 
 /* Script opcode: clears the hit points, maximum, values at 0x13C/0x13E, info 0x0C/0x0E, two bit
