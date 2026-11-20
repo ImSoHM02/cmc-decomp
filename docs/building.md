@@ -83,17 +83,21 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   error 32)"): every file step in `tools/cc.py` and mwccgap (create, write, read, delete,
   rename) and every compile or assemble whose output says a file was held is retried for
   5 s (`RETRY_SECONDS`).
-- **Repeatable compiles.** The game compiler (2.3) sometimes writes a different object from
-  the same input, in a few units up to 1 run in 20, one compile at a time as much as in a
-  parallel build (`docs/toolchain.md` "Carried state and repeatability"). `tools/cc.py`
-  (`stable_compile`) runs every compile by a `2.3-991202` build, and every unit listed in
-  `config/stable_units.txt`, until one object has been written 3 times more than any other
-  (`STABLE_LEAD`; at least 3 runs, at most 15, then the build stops), and keeps that object.
-  A line `cc.py: UNIT: mwccps2 gave 2 different objects in 5 runs; kept the one written 4
-  times` in the build output is this at work, not an error. `CC_STABLE=all` in the
-  environment does it for every compiler, `CC_STABLE=off` for none (to measure the rate).
-  The merge's lone rebuild of a unit that scored worse stays as a check; it should now find
-  nothing to do.
+- **Repeatable compiles.** The game compiler (2.3) writes a different object, in a few units
+  up to 1 run in 20, when Windows loads it at a high base, and this machine's system setting
+  gives it a random base every run (`docs/toolchain.md` "Carried state and repeatability").
+  `tools/cc.py` therefore starts every compile by a `2.3-991202` build through
+  `tools/fixedbase.py`, which creates the process with image relocation forced off (so it
+  loads at the same low base every run), captures its output and ends it with `cc.py` (a
+  kill-on-close job). The compile then runs once. `CC_FIXEDBASE=off` in the environment
+  starts it the usual way.
+  The older safeguard stays: `stable_compile` runs a compile until one object has been
+  written 3 times more than any other (`STABLE_LEAD`; at least 3 runs, at most 15, then the
+  build stops) for units in `config/stable_units.txt` built by another compiler, for every
+  unit with `CC_STABLE=all` (`CC_STABLE=off` for none), and for 2.3 when the launcher cannot
+  start the compiler, which `cc.py: warning: could not start ...` reports. A line `cc.py:
+  UNIT: mwccps2 gave 2 different objects in 5 runs; kept the one written 4 times` is that
+  repeat at work, not an error.
 - **Header dependencies.** After each compile `tools/cc.py` runs the compiler again with
   `-M` and the same flags (both the 2.3 and the 3.0 builds have it) and writes the headers
   the file includes to `OBJECT.d`; the `cc` and `cc_base` rules read it (`deps = gcc`), so
