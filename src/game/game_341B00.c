@@ -1056,12 +1056,26 @@ void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos) {
     }
 }
 
+/* Battle screen op 20 (g_battle_screen_ops): writes a card's stats panel into the packet buf,
+ * from a scratch actor (UnkActorBase) given the card chosen by operand byte 0; returns 1.
+ * Source: 0/1 a battle-state card list entry (D_004933B0[D_004934D2]), 3 that actor's slot, 4,
+ *   11 and others the current actor (D_0050323B), 5 a shop list entry, 6/7/9 the part lists
+ *   (D_004934B8), 8 entry D_004934E6 * 10 + D_004934E7; actor_set_card sets the card.
+ * Stats: actor_recalc_stats_mode, the tile bonus (actor_add_tile_bonus_mode with D_0048FF2E, or
+ *   with D_0048FF26 9/0xE when the cursor cell has bit 6 of byte 0x0E), for sources 1, 2, 4 and
+ *   11 the cell bonus at the cursor or the actor's cell (actor_add_cell_bonus_at), then
+ *   actor_effect_apply.
+ * Packet: code 0x12 and 0x56 + the card byte 5, then the actor's values as digits
+ *   (msg_buf_put_digits) and a gauge, 0xF00 * field 0x0E / 0x13E or 0x08 / 0x138 (msg_buf_put_u16). */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00345820);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_003471F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);
 
+/* Battle screen op 21: picks its card with the same operand sources as func_00345820 and builds
+ * a scratch actor from it, then writes a panel from the tables D_00424280, D_004215D0/D_004215F0
+ * and D_0041AB90 and ends with func_003471F0; what the panel shows is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347F70);
 
 /* A box around text 2 of the message table, centred on the 640-pixel screen. */
