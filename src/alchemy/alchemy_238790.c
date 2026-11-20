@@ -384,7 +384,7 @@ igMetaObject* igMatrixObject::getClassMeta() {
 
 igMetaField* igMatrixObject_k_m;
 
-/* Adds igMatrixObject's own meta-fields after the inherited ones: `_m`. */
+/* Adds igMatrixObject's own meta-fields after the inherited ones, in order: `_m` (igMatrix44f). */
 void igMatrixObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool};
@@ -432,7 +432,7 @@ igMetaObject* igIntObject::getClassMeta() {
 
 igMetaField* igIntObject_k_value;
 
-/* Adds igIntObject's own meta-fields after the inherited ones: `_value`. */
+/* Adds igIntObject's own meta-fields after the inherited ones, in order: `_value` (int). */
 void igIntObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_value"};
@@ -479,7 +479,7 @@ igMetaObject* igFloatObject::getClassMeta() {
 
 igMetaField* igFloatObject_k_value;
 
-/* Adds igFloatObject's own meta-fields after the inherited ones: `_value`. */
+/* Adds igFloatObject's own meta-fields after the inherited ones, in order: `_value` (float). */
 void igFloatObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_value"};
@@ -535,8 +535,8 @@ igMetaObject* igDataPumpSource::getStaticMeta() {
 
 igMetaField* igDataPumpVec4fSource_k_v4fList;
 
-/* Adds igDataPumpVec4fSource's own meta-fields after the inherited ones: `_v4fList` (object
-   references of igVec4fList). */
+/* Adds igDataPumpVec4fSource's own meta-fields after the inherited ones, in order: `_v4fList`
+   (igVec4fList reference). */
 void igDataPumpVec4fSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_v4fList"};
@@ -607,8 +607,8 @@ igMetaObject* igDataPumpInterface::getStaticMeta() {
 igMetaField* igDataPumpVec4fLinearInterface_k_tmp;
 igMetaField* igDataPumpVec4fLinearInterface_k_source;
 
-/* Adds igDataPumpVec4fLinearInterface's own meta-fields after the inherited ones: `_tmp`,
-   `_source` (object references of igDataPumpVec4fSource). */
+/* Adds igDataPumpVec4fLinearInterface's own meta-fields after the inherited ones, in order:
+   `_tmp` (igVec4f), `_source` (igDataPumpVec4fSource reference). */
 void igDataPumpVec4fLinearInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_0011EDB0};
@@ -677,8 +677,8 @@ igMetaObject* igDataPumpVec4fBezierInterface::getClassMeta() {
 igMetaField* igDataPumpVec4fBezierInterface_k_tmp;
 igMetaField* igDataPumpVec4fBezierInterface_k_source;
 
-/* Adds igDataPumpVec4fBezierInterface's own meta-fields after the inherited ones: `_tmp`,
-   `_source` (object references of igDataPumpVec4fSource). */
+/* Adds igDataPumpVec4fBezierInterface's own meta-fields after the inherited ones, in order:
+   `_tmp` (igVec4f), `_source` (igDataPumpVec4fSource reference). */
 void igDataPumpVec4fBezierInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_0011EDB0};
@@ -738,8 +738,8 @@ igMetaObject* igDataPumpVec3fSource::getClassMeta() {
 
 igMetaField* igDataPumpVec3fSource_k_v3fList;
 
-/* Adds igDataPumpVec3fSource's own meta-fields after the inherited ones: `_v3fList` (object
-   references of igVec3fList). */
+/* Adds igDataPumpVec3fSource's own meta-fields after the inherited ones, in order: `_v3fList`
+   (igVec3fList reference). */
 void igDataPumpVec3fSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_v3fList"};
@@ -804,8 +804,8 @@ igMetaObject* igDataPumpVec3fLinearInterface::getClassMeta() {
 igMetaField* igDataPumpVec3fLinearInterface_k_tmp;
 igMetaField* igDataPumpVec3fLinearInterface_k_source;
 
-/* Adds igDataPumpVec3fLinearInterface's own meta-fields after the inherited ones: `_tmp`,
-   `_source` (object references of igDataPumpVec3fSource). */
+/* Adds igDataPumpVec3fLinearInterface's own meta-fields after the inherited ones, in order:
+   `_tmp` (igVec3f), `_source` (igDataPumpVec3fSource reference). */
 void igDataPumpVec3fLinearInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_0011EDB0};
@@ -882,8 +882,9 @@ igMetaField* igDataPumpSource_k_timeMode;
 igMetaField* igDataPumpSource_k_timeStart;
 igMetaField* igDataPumpSource_k_sourceCount;
 
-/* Adds igDataPumpSource's own meta-fields after the inherited ones: `_timeList`, `_timeDuration`,
-   `_timeMode`, `_timeStart`, `_sourceCount` (object references of igLongList). */
+/* Adds igDataPumpSource's own meta-fields after the inherited ones, in order: `_timeList`
+   (igLongList reference), `_timeDuration` (long), `_timeMode` (enum), `_timeStart` (long),
+   `_sourceCount` (int). */
 void igDataPumpSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_0011EDB0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_00128E30,
@@ -960,8 +961,8 @@ igMetaObject* igDataPumpManager::getClassMeta() {
 
 igMetaField* igDataPumpManager_k_dataPumpList;
 
-/* Adds igDataPumpManager's own meta-fields after the inherited ones: `_dataPumpList` (object
-   references of igDataPumpList). */
+/* Adds igDataPumpManager's own meta-fields after the inherited ones, in order: `_dataPumpList`
+   (igDataPumpList reference). */
 void igDataPumpManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_dataPumpList"};
@@ -1081,8 +1082,8 @@ igMetaObject* igDataPumpInfo::getClassMeta() {
 
 igMetaField* igDataPumpInfo_k_dataPumpList;
 
-/* Adds igDataPumpInfo's own meta-fields after the inherited ones: `_dataPumpList` (object
-   references of igDataPumpList). */
+/* Adds igDataPumpInfo's own meta-fields after the inherited ones, in order: `_dataPumpList`
+   (igDataPumpList reference). */
 void igDataPumpInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_dataPumpList"};
@@ -1139,8 +1140,8 @@ igMetaObject* igDataPumpFloatSource::getClassMeta() {
 
 igMetaField* igDataPumpFloatSource_k_floatList;
 
-/* Adds igDataPumpFloatSource's own meta-fields after the inherited ones: `_floatList` (object
-   references of igFloatList). */
+/* Adds igDataPumpFloatSource's own meta-fields after the inherited ones, in order: `_floatList`
+   (igFloatList reference). */
 void igDataPumpFloatSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_floatList"};
@@ -1205,8 +1206,8 @@ igMetaObject* igDataPumpFloatLinearInterface::getClassMeta() {
 igMetaField* igDataPumpFloatLinearInterface_k_tmp;
 igMetaField* igDataPumpFloatLinearInterface_k_source;
 
-/* Adds igDataPumpFloatLinearInterface's own meta-fields after the inherited ones: `_tmp`,
-   `_source` (object references of igDataPumpFloatSource). */
+/* Adds igDataPumpFloatLinearInterface's own meta-fields after the inherited ones, in order:
+   `_tmp` (float), `_source` (igDataPumpFloatSource reference). */
 void igDataPumpFloatLinearInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool, func_0011EDB0};
     static const char* names[] = {"_tmp", "_source"};
@@ -1269,9 +1270,9 @@ igMetaField* igDataPump_k_destMetaClassName;
 igMetaField* igDataPump_k_destMetaFieldName;
 igMetaField* igDataPump_k_dpi;
 
-/* Adds igDataPump's own meta-fields after the inherited ones: `_destObj`, `_destMeta`,
-   `_destMetaClassName`, `_destMetaFieldName`, `_dpi` (object references of igObject, igMetaField,
-   igDataPumpInterface). */
+/* Adds igDataPump's own meta-fields after the inherited ones, in order: `_destObj` (igObject
+   reference), `_destMeta` (igMetaField reference), `_destMetaClassName` (string),
+   `_destMetaFieldName` (string), `_dpi` (igDataPumpInterface reference). */
 void igDataPump::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_0011EDB0, func_0011EDB0, func_0011AAF0, func_0011AAF0, func_0011EDB0,
@@ -1341,7 +1342,7 @@ igMetaObject* igBoolObject::getClassMeta() {
 
 igMetaField* igBoolObject_k_value;
 
-/* Adds igBoolObject's own meta-fields after the inherited ones: `_value`. */
+/* Adds igBoolObject's own meta-fields after the inherited ones, in order: `_value` (bool). */
 void igBoolObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_value"};

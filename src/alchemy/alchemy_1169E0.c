@@ -885,7 +885,8 @@ igMetaObject* igUnsignedShortMetaField::getStaticMeta() {
 
 igMetaField* igUnsignedShortArrayMetaField_k_num;
 
-/* Adds igUnsignedShortArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igUnsignedShortArrayMetaField's own meta-fields after the inherited ones, in order: `_num`
+   (int). */
 void igUnsignedShortArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -1023,7 +1024,8 @@ igMetaObject* igUnsignedLongMetaField::getStaticMeta() {
 
 igMetaField* igUnsignedLongArrayMetaField_k_num;
 
-/* Adds igUnsignedLongArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igUnsignedLongArrayMetaField's own meta-fields after the inherited ones, in order: `_num`
+   (int). */
 void igUnsignedLongArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -1167,7 +1169,8 @@ igMetaObject* igUnsignedIntMetaField::getStaticMeta() {
 
 igMetaField* igUnsignedIntArrayMetaField_k_num;
 
-/* Adds igUnsignedIntArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igUnsignedIntArrayMetaField's own meta-fields after the inherited ones, in order: `_num`
+   (int). */
 void igUnsignedIntArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -1300,7 +1303,8 @@ igMetaObject* igUnsignedCharMetaField::getStaticMeta() {
 
 igMetaField* igUnsignedCharArrayMetaField_k_num;
 
-/* Adds igUnsignedCharArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igUnsignedCharArrayMetaField's own meta-fields after the inherited ones, in order: `_num`
+   (int). */
 void igUnsignedCharArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -1403,9 +1407,9 @@ igMetaObject* igThreadManager::getClassMeta() {
 igMetaField* igThreadManager_k_threadList;
 igMetaField* igThreadManager_k_sema;
 
-/* Adds igThreadManager's own meta-fields after the inherited ones: `_threadList`, `_sema` (object
-   references of igNonRefCountedThreadList, igSemaphore). Sets the abstract proxy, so that
-   instantiating igThreadManager makes a igPsx2ThreadManager. */
+/* Adds igThreadManager's own meta-fields after the inherited ones, in order: `_threadList`
+   (igNonRefCountedThreadList reference), `_sema` (igSemaphore reference). Sets the abstract
+   proxy, so that instantiating igThreadManager makes a igPsx2ThreadManager. */
 void igThreadManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_threadList", "_sema"};
@@ -1546,9 +1550,10 @@ igMetaField* igThread_k_function;
 igMetaField* igThread_k_isMaster;
 igMetaField* igThread_k_userStack;
 
-/* Adds igThread's own meta-fields after the inherited ones: `_priority`, `_type`, `_scope`,
-   `_state`, `_arg`, `_stack`, `_stackSize`, `_function`, `_isMaster`, `_userStack`. Sets the
-   abstract proxy, so that instantiating igThread makes a igPsx2Thread. */
+/* Adds igThread's own meta-fields after the inherited ones, in order: `_priority` (enum), `_type`
+   (enum), `_scope` (enum), `_state` (enum), `_arg` (raw pointer), `_stack` (raw pointer),
+   `_stackSize` (unsigned int), `_function` (raw pointer), `_isMaster` (bool), `_userStack`
+   (bool). Sets the abstract proxy, so that instantiating igThread makes a igPsx2Thread. */
 void igThread::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_00128E30, func_00128E30, func_00128E30, func_0011D500, func_0011D500, func_00117A90, func_0011D500, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_priority", "_type", "_scope", "_state", "_arg", "_stack", "_stackSize", "_function", "_isMaster", "_userStack"};
@@ -1713,10 +1718,11 @@ igMetaField* igSymbolTable_k_hashIndex;
 igMetaField* igSymbolTable_k_symbolNames;
 igMetaField* igSymbolTable_k_sourceFileNames;
 
-/* Adds igSymbolTable's own meta-fields after the inherited ones: `_capacity`, `_hashCapacity`,
-   `_lowAddress`, `_highAddress`, `_hashIncrement`, `_symbols`, `_hashIndex`, `_symbolNames`,
-   `_sourceFileNames` (object references of igUnsignedIntListNoClean, igIntListNoClean,
-   igStringTable, igStringTable). */
+/* Adds igSymbolTable's own meta-fields after the inherited ones, in order: `_capacity` (int),
+   `_hashCapacity` (int), `_lowAddress` (unsigned int), `_highAddress` (unsigned int),
+   `_hashIncrement` (unsigned int), `_symbols` (igUnsignedIntListNoClean reference), `_hashIndex`
+   (igIntListNoClean reference), `_symbolNames` (igStringTable reference), `_sourceFileNames`
+   (igStringTable reference). */
 void igSymbolTable::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_00117A90, func_00117A90, func_00117A90, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_lowAddress", "_highAddress", "_hashIncrement", "_symbols", "_hashIndex", "_symbolNames", "_sourceFileNames"};
@@ -1801,7 +1807,8 @@ igMetaObject* igStructMetaField::getClassMeta() {
 igMetaField* igStructMetaField_k_size;
 igMetaField* igStructMetaField_k_alignment;
 
-/* Adds igStructMetaField's own meta-fields after the inherited ones: `_alignment`. */
+/* Adds igStructMetaField's own meta-fields after the inherited ones, in order: `_alignment`
+   (int). */
 void igStructMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_alignment"};
@@ -1881,8 +1888,9 @@ igMetaField* igStringTable_k_hashCapacity;
 igMetaField* igStringTable_k_strings;
 igMetaField* igStringTable_k_hashIndex;
 
-/* Adds igStringTable's own meta-fields after the inherited ones: `_capacity`, `_hashCapacity`,
-   `_strings`, `_hashIndex` (object references of igCharListNoClean, igIntListNoClean). */
+/* Adds igStringTable's own meta-fields after the inherited ones, in order: `_capacity` (int),
+   `_hashCapacity` (int), `_strings` (igCharListNoClean reference), `_hashIndex` (igIntListNoClean
+   reference). */
 void igStringTable::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_strings", "_hashIndex"};
@@ -2044,7 +2052,8 @@ igMetaObject* igStringObj::getClassMeta() {
 igMetaField* igStringObj_k_buffer;
 igMetaField* igStringObj_k_length;
 
-/* Adds igStringObj's own meta-fields after the inherited ones: `_buffer`, `_length`. */
+/* Adds igStringObj's own meta-fields after the inherited ones, in order: `_buffer` (memory
+   reference), `_length` (unsigned int). */
 void igStringObj::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_00117A90};
     static const char* names[] = {"_buffer", "_length"};
@@ -2129,7 +2138,8 @@ igMetaField* igStringMetaField_k_shallowCopyMethod;
 igMetaField* igStringMetaField_k_destruct;
 igMetaField* igStringMetaField_k_refCounted;
 
-/* Adds igStringMetaField's own meta-fields after the inherited ones: `_refCounted`. */
+/* Adds igStringMetaField's own meta-fields after the inherited ones, in order: `_refCounted`
+   (bool). */
 void igStringMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_refCounted"};
@@ -2214,7 +2224,7 @@ igMetaObject* igStringMetaField::getStaticMeta() {
 
 igMetaField* igStringArrayMetaField_k_num;
 
-/* Adds igStringArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igStringArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igStringArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -2351,7 +2361,7 @@ igMetaObject* igShortMetaField::getStaticMeta() {
 
 igMetaField* igShortArrayMetaField_k_num;
 
-/* Adds igShortArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igShortArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igShortArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -2489,13 +2499,14 @@ igMetaField* igResource_k_objectMemoryPool;
 igMetaField* igResource_k_IGBSharingState;
 igMetaField* igResource_k_IGBChunkSize;
 
-/* Adds igResource's own meta-fields after the inherited ones: `_imageDirectory`,
-   `_directoryList`, `_relativeFilePath`, `_absoluteFilePath`, `_asyncLoadState`, `_loadQueue`,
-   `_loadThread`, `_autoCompatibility`, `_alignmentStrings`, `_alignmentValues`,
-   `_postProcessAsyncronousFilesState`, `_temporaryMemoryPool`, `_dataMemoryPool`,
-   `_objectMemoryPool`, `_IGBSharingState`, `_IGBChunkSize` (object references of igDirectory,
-   igDirectoryList, igQueue, igThread, igStringObjList, igIntList, igMemoryPool, igMemoryPool,
-   igMemoryPool). */
+/* Adds igResource's own meta-fields after the inherited ones, in order: `_imageDirectory`
+   (igDirectory reference), `_directoryList` (igDirectoryList reference), `_relativeFilePath`
+   (string), `_absoluteFilePath` (string), `_asyncLoadState` (bool), `_loadQueue` (igQueue
+   reference), `_loadThread` (igThread reference), `_autoCompatibility` (bool),
+   `_alignmentStrings` (igStringObjList reference), `_alignmentValues` (igIntList reference),
+   `_postProcessAsyncronousFilesState` (bool), `_temporaryMemoryPool` (igMemoryPool reference),
+   `_dataMemoryPool` (igMemoryPool reference), `_objectMemoryPool` (igMemoryPool reference),
+   `_IGBSharingState` (bool), `_IGBChunkSize` (int). */
 void igResource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011AAF0, func_0011AAF0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_001252B0};
     static const char* names[] = {"_imageDirectory", "_directoryList", "_relativeFilePath", "_absoluteFilePath", "_asyncLoadState", "_loadQueue", "_loadThread", "_autoCompatibility", "_alignmentStrings", "_alignmentValues", "_postProcessAsyncronousFilesState", "_temporaryMemoryPool", "_dataMemoryPool", "_objectMemoryPool", "_IGBSharingState", "_IGBChunkSize"};
@@ -2600,9 +2611,9 @@ igMetaField* igRegistry_k_additionalSectionNames;
 igMetaField* igRegistry_k_showQueries;
 igMetaField* igRegistry_k_valueNameCaseSensitive;
 
-/* Adds igRegistry's own meta-fields after the inherited ones: `_valueTable`, `_registryFile`,
-   `_additionalSectionNames`, `_showQueries`, `_valueNameCaseSensitive` (object references of
-   igRegistryValueList, igFile, igStringObjList). */
+/* Adds igRegistry's own meta-fields after the inherited ones, in order: `_valueTable`
+   (igRegistryValueList reference), `_registryFile` (igFile reference), `_additionalSectionNames`
+   (igStringObjList reference), `_showQueries` (bool), `_valueNameCaseSensitive` (bool). */
 void igRegistry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_valueTable", "_registryFile", "_additionalSectionNames", "_showQueries", "_valueNameCaseSensitive"};
@@ -2713,8 +2724,8 @@ igMetaField* igRegistryValue_k_section;
 igMetaField* igRegistryValue_k_value;
 igMetaField* igRegistryValue_k_valueName;
 
-/* Adds igRegistryValue's own meta-fields after the inherited ones: `_section`, `_value`,
-   `_valueName` (object references of igStringObj, igStringObj). */
+/* Adds igRegistryValue's own meta-fields after the inherited ones, in order: `_section` (int),
+   `_value` (igStringObj reference), `_valueName` (igStringObj reference). */
 void igRegistryValue::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_section", "_value", "_valueName"};
@@ -2764,7 +2775,8 @@ igMetaObject* igRefMetaField::getClassMeta() {
 igMetaField* igRefMetaField_k_construct;
 igMetaField* igRefMetaField_k_destruct;
 
-/* Adds igRefMetaField's own meta-fields after the inherited ones: `_construct`, `_destruct`. */
+/* Adds igRefMetaField's own meta-fields after the inherited ones, in order: `_construct` (bool),
+   `_destruct` (bool). */
 void igRefMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_0012FF10};
     static const char* names[] = {"_construct", "_destruct"};
@@ -2900,7 +2912,7 @@ igMetaObject* igRawRefMetaField::getStaticMeta() {
 
 igMetaField* igRawRefArrayMetaField_k_num;
 
-/* Adds igRawRefArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igRawRefArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igRawRefArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -2959,8 +2971,8 @@ igMetaObject* igQueue::getClassMeta() {
 
 igMetaField* igQueue_k_serviceThreads;
 
-/* Adds igQueue's own meta-fields after the inherited ones: `_serviceThreads` (object references
-   of igThreadList). Sets the abstract proxy, so that instantiating igQueue makes a
+/* Adds igQueue's own meta-fields after the inherited ones, in order: `_serviceThreads`
+   (igThreadList reference). Sets the abstract proxy, so that instantiating igQueue makes a
    igStandardQueue. */
 void igQueue::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
@@ -3037,9 +3049,9 @@ igMetaField* igPluginHelper_k_repositoryList;
 igMetaField* igPluginHelper_k_libraryLoader;
 igMetaField* igPluginHelper_k_loadedPlugins;
 
-/* Adds igPluginHelper's own meta-fields after the inherited ones: `_pluginExtension`,
-   `_repositoryList`, `_libraryLoader`, `_loadedPlugins` (object references of
-   igPluginRepositoryList, igLibraryLoader, igLibraryList). */
+/* Adds igPluginHelper's own meta-fields after the inherited ones, in order: `_pluginExtension`
+   (string), `_repositoryList` (igPluginRepositoryList reference), `_libraryLoader`
+   (igLibraryLoader reference), `_loadedPlugins` (igLibraryList reference). */
 void igPluginHelper::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_pluginExtension", "_repositoryList", "_libraryLoader", "_loadedPlugins"};
@@ -3162,8 +3174,8 @@ igMetaObject* igPluginRepository::getClassMeta() {
 igMetaField* igPluginRepository_k_location;
 igMetaField* igPluginRepository_k_locationType;
 
-/* Adds igPluginRepository's own meta-fields after the inherited ones: `_location`,
-   `_locationType`. */
+/* Adds igPluginRepository's own meta-fields after the inherited ones, in order: `_location`
+   (string), `_locationType` (enum). */
 void igPluginRepository::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_00128E30};
     static const char* names[] = {"_location", "_locationType"};
@@ -3218,8 +3230,8 @@ igMetaObject* igObjectStringMap::getClassMeta() {
 igMetaField* igObjectStringMap_k_names;
 igMetaField* igObjectStringMap_k_data;
 
-/* Adds igObjectStringMap's own meta-fields after the inherited ones: `_names`, `_data` (object
-   references of igNamedObjectList, igObjectList). */
+/* Adds igObjectStringMap's own meta-fields after the inherited ones, in order: `_names`
+   (igNamedObjectList reference), `_data` (igObjectList reference). */
 void igObjectStringMap::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_names", "_data"};
@@ -3301,8 +3313,8 @@ igMetaField* igObjectRefMetaField_k_metaObject;
 igMetaField* igObjectRefMetaField_k_refCounted;
 igMetaField* igObjectRefMetaField_k_poolName;
 
-/* Adds igObjectRefMetaField's own meta-fields after the inherited ones: `_metaObject`,
-   `_refCounted`, `_poolName` (object references of igMetaObject). */
+/* Adds igObjectRefMetaField's own meta-fields after the inherited ones, in order: `_metaObject`
+   (igMetaObject reference), `_refCounted` (bool), `_poolName` (string). */
 void igObjectRefMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0012FF10, func_0011AAF0};
     static const char* names[] = {"_metaObject", "_refCounted", "_poolName"};
@@ -3386,7 +3398,8 @@ igMetaObject* igObjectRefMetaField::getStaticMeta() {
 
 igMetaField* igObjectRefArrayMetaField_k_num;
 
-/* Adds igObjectRefArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igObjectRefArrayMetaField's own meta-fields after the inherited ones, in order: `_num`
+   (int). */
 void igObjectRefArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -3520,9 +3533,9 @@ igMetaField* igObjectDirEntry_k_majorVersion;
 igMetaField* igObjectDirEntry_k_minorVersion;
 igMetaField* igObjectDirEntry_k_typeMetaIndex;
 
-/* Adds igObjectDirEntry's own meta-fields after the inherited ones: `_typeMeta`, `_typeMetaName`,
-   `_majorVersion`, `_minorVersion`, `_typeMetaIndex` (object references of igMetaObject,
-   igObject). */
+/* Adds igObjectDirEntry's own meta-fields after the inherited ones, in order: `_typeMeta`
+   (igMetaObject reference), `_typeMetaName` (string), `_majorVersion` (int), `_minorVersion`
+   (int), `_typeMetaIndex` (int). */
 void igObjectDirEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011AAF0, func_001252B0, func_001252B0, func_001252B0};
     static const char* names[] = {"_typeMeta", "_typeMetaName", "_majorVersion", "_minorVersion", "_typeMetaIndex"};
@@ -3687,7 +3700,7 @@ igMetaObject* igNamedObject::getClassMeta() {
 
 igMetaField* igNamedObject_k_name;
 
-/* Adds igNamedObject's own meta-fields after the inherited ones: `_name`. */
+/* Adds igNamedObject's own meta-fields after the inherited ones, in order: `_name` (string). */
 void igNamedObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0};
     static const char* names[] = {"_name"};
@@ -3778,13 +3791,16 @@ igMetaField* igMetaObject_k_requiredAlignment;
 igMetaField* igMetaObject_k_vTablePointer;
 igMetaField* igMetaObject_k_poolName;
 
-/* Adds igMetaObject's own meta-fields after the inherited ones: `_id`, `_index`, `_majorVersion`,
-   `_minorVersion`, `_volatile`, `_persistent`, `_abstractState`, `_name`, `_runTimeSize`,
-   `_validity`, `_metaFields`, `_instanceCount`, `_instances`, `_children`, `_parent`,
-   `_abstractProxy`, `_writeProxy`, `_templateObject`, `_sizeofSize`, `_setupFunction`,
-   `_cleanupFunction`, `_instanceFunction`, `_getMetaObjectFunction`, `_requiredAlignment`,
-   `_vTablePointer`, `_poolName` (object references of __internalObjectList, __internalObjectList,
-   __internalObjectList, igMetaObject, igObject). */
+/* Adds igMetaObject's own meta-fields after the inherited ones, in order: `_id` (int), `_index`
+   (int), `_majorVersion` (int), `_minorVersion` (int), `_volatile` (bool), `_persistent` (bool),
+   `_abstractState` (bool), `_name` (string), `_runTimeSize` (int), `_validity` (int),
+   `_metaFields` (__internalObjectList reference), `_instanceCount` (int), `_instances`
+   (__internalObjectList reference), `_children` (__internalObjectList reference), `_parent`
+   (igMetaObject reference), `_abstractProxy` (raw pointer), `_writeProxy` (raw pointer),
+   `_templateObject` (igObject reference), `_sizeofSize` (int), `_setupFunction` (raw pointer),
+   `_cleanupFunction` (raw pointer), `_instanceFunction` (raw pointer), `_getMetaObjectFunction`
+   (raw pointer), `_requiredAlignment` (unsigned short), `_vTablePointer` (raw pointer),
+   `_poolName` (string). */
 void igMetaObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0012FF10, func_0012FF10, func_0012FF10, func_0011AAF0, func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011D500, func_0011D500, func_0011EDB0, func_001252B0, func_0011D500, func_0011D500, func_0011D500, func_0011D500, func_00116CD0, func_0011D500, func_0011AAF0};
     static const char* names[] = {"_id", "_index", "_majorVersion", "_minorVersion", "_volatile", "_persistent", "_abstractState", "_name", "_runTimeSize", "_validity", "_metaFields", "_instanceCount", "_instances", "_children", "_parent", "_abstractProxy", "_writeProxy", "_templateObject", "_sizeofSize", "_setupFunction", "_cleanupFunction", "_instanceFunction", "_getMetaObjectFunction", "_requiredAlignment", "_vTablePointer", "_poolName"};
@@ -3900,11 +3916,13 @@ igMetaField* igMetaField_k_isAlikeDeepMethod;
 igMetaField* igMetaField_k_isAlikeShallowMethod;
 igMetaField* igMetaField_k_invarianceFunction;
 
-/* Adds igMetaField's own meta-fields after the inherited ones: `_offset`, `_fieldName`,
-   `_typeIndex`, `_internalIndex`, `_size`, `_parentMetaObject`, `_externalEnumStorage`,
-   `_default`, `_resetMethod`, `_isRunTime`, `_persistent`, `_shallowCopyMethod`,
-   `_deepCopyMethod`, `_constructCopyMethod`, `_isAlikeExactlyMethod`, `_isAlikeDeepMethod`,
-   `_isAlikeShallowMethod`, `_invarianceFunction` (object references of igMetaObject). */
+/* Adds igMetaField's own meta-fields after the inherited ones, in order: `_offset` (int),
+   `_fieldName` (string), `_typeIndex` (short), `_internalIndex` (short), `_size` (unsigned
+   short), `_parentMetaObject` (igMetaObject reference), `_externalEnumStorage` (raw pointer),
+   `_default` (memory reference), `_resetMethod` (char), `_isRunTime` (bool), `_persistent`
+   (bool), `_shallowCopyMethod` (char), `_deepCopyMethod` (char), `_constructCopyMethod` (char),
+   `_isAlikeExactlyMethod` (char), `_isAlikeDeepMethod` (char), `_isAlikeShallowMethod` (char),
+   `_invarianceFunction` (raw pointer). */
 void igMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011AAF0, func_0011B460, func_0011B460, func_00116CD0, func_0011EDB0, func_0011D500, func_00121250, func_0012F230, func_0012FF10, func_0012FF10, func_0012F230, func_0012F230, func_0012F230, func_0012F230, func_0012F230, func_0012F230, func_0011D500};
     static const char* names[] = {"_offset", "_fieldName", "_typeIndex", "_internalIndex", "_size", "_parentMetaObject", "_externalEnumStorage", "_default", "_resetMethod", "_isRunTime", "_persistent", "_shallowCopyMethod", "_deepCopyMethod", "_constructCopyMethod", "_isAlikeExactlyMethod", "_isAlikeDeepMethod", "_isAlikeShallowMethod", "_invarianceFunction"};
@@ -3988,8 +4006,8 @@ igMetaField* igMetaEnum_k_name;
 igMetaField* igMetaEnum_k_names;
 igMetaField* igMetaEnum_k_values;
 
-/* Adds igMetaEnum's own meta-fields after the inherited ones: `_name`, `_names`, `_values`
-   (object references of igStringRefList, igIntList). */
+/* Adds igMetaEnum's own meta-fields after the inherited ones, in order: `_name` (string),
+   `_names` (igStringRefList reference), `_values` (igIntList reference). */
 void igMetaEnum::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_name", "_names", "_values"};
@@ -4080,9 +4098,10 @@ igMetaField* igMemoryRefMetaField_k_alignmentType;
 igMetaField* igMemoryRefMetaField_k_memTypeRef;
 igMetaField* igMemoryRefMetaField_k_poolName;
 
-/* Adds igMemoryRefMetaField's own meta-fields after the inherited ones: `_memSize`, `_memType`,
-   `_releaseOnCopy`, `_releaseOnReset`, `_refCounted`, `_alignmentType`, `_memTypeRef`,
-   `_poolName` (object references of igMetaField, igMetaField). */
+/* Adds igMemoryRefMetaField's own meta-fields after the inherited ones, in order: `_memSize`
+   (int), `_memType` (igMetaField reference), `_releaseOnCopy` (bool), `_releaseOnReset` (bool),
+   `_refCounted` (bool), `_alignmentType` (int), `_memTypeRef` (igMetaField reference),
+   `_poolName` (string). */
 void igMemoryRefMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_0011EDB0, func_0011AAF0};
     static const char* names[] = {"_memSize", "_memType", "_releaseOnCopy", "_releaseOnReset", "_refCounted", "_alignmentType", "_memTypeRef", "_poolName"};
@@ -4183,7 +4202,8 @@ igMetaObject* igMemoryRefMetaField::getStaticMeta() {
 
 igMetaField* igMemoryRefArrayMetaField_k_num;
 
-/* Adds igMemoryRefArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igMemoryRefArrayMetaField's own meta-fields after the inherited ones, in order: `_num`
+   (int). */
 void igMemoryRefArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -4301,9 +4321,11 @@ igMetaField* igMemoryPoolInfo_k_releaseChecking;
 igMetaField* igMemoryPoolInfo_k_debugMessages;
 igMetaField* igMemoryPoolInfo_k_releaseMessages;
 
-/* Adds igMemoryPoolInfo's own meta-fields after the inherited ones: `_handleName`, `_aliasedTo`,
-   `_size`, `_maxSize`, `_address`, `_class`, `_arenaType`, `_source`, `_scope`, `_debugOptions`,
-   `_releaseOptions`, `_debugChecking`, `_releaseChecking`, `_debugMessages`, `_releaseMessages`. */
+/* Adds igMemoryPoolInfo's own meta-fields after the inherited ones, in order: `_handleName`
+   (string), `_aliasedTo` (string), `_size` (int), `_maxSize` (int), `_address` (int), `_class`
+   (string), `_arenaType` (string), `_source` (string), `_scope` (string), `_debugOptions`
+   (string), `_releaseOptions` (string), `_debugChecking` (string), `_releaseChecking` (string),
+   `_debugMessages` (string), `_releaseMessages` (string). */
 void igMemoryPoolInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011AAF0, func_001252B0, func_001252B0, func_001252B0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0};
     static const char* names[] = {"_handleName", "_aliasedTo", "_size", "_maxSize", "_address", "_class", "_arenaType", "_source", "_scope", "_debugOptions", "_releaseOptions", "_debugChecking", "_releaseChecking", "_debugMessages", "_releaseMessages"};
@@ -4360,8 +4382,8 @@ igMetaObject* igMemoryPoolContextInfo::getClassMeta() {
 
 igMetaField* igMemoryPoolContextInfo_k_memoryPoolInfos;
 
-/* Adds igMemoryPoolContextInfo's own meta-fields after the inherited ones: `_memoryPoolInfos`
-   (object references of igMemoryPoolInfoList). */
+/* Adds igMemoryPoolContextInfo's own meta-fields after the inherited ones, in order:
+   `_memoryPoolInfos` (igMemoryPoolInfoList reference). */
 void igMemoryPoolContextInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_memoryPoolInfos"};
@@ -4462,8 +4484,8 @@ igMetaField* igMemoryFile_k_buffer;
 igMetaField* igMemoryFile_k_iBufferSize;
 igMetaField* igMemoryFile_k_iSeekPosition;
 
-/* Adds igMemoryFile's own meta-fields after the inherited ones: `_bIsOpen`, `_buffer`,
-   `_iBufferSize`, `_iSeekPosition`. */
+/* Adds igMemoryFile's own meta-fields after the inherited ones, in order: `_bIsOpen` (bool),
+   `_buffer` (raw pointer), `_iBufferSize` (int), `_iSeekPosition` (int). */
 void igMemoryFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_0011D500, func_001252B0, func_001252B0};
     static const char* names[] = {"_bIsOpen", "_buffer", "_iBufferSize", "_iSeekPosition"};
@@ -4579,7 +4601,8 @@ igMetaObject* igMemoryFileEntry::getClassMeta() {
 igMetaField* igMemoryFileEntry_k_buffer;
 igMetaField* igMemoryFileEntry_k_size;
 
-/* Adds igMemoryFileEntry's own meta-fields after the inherited ones: `_buffer`, `_size`. */
+/* Adds igMemoryFileEntry's own meta-fields after the inherited ones, in order: `_buffer` (raw
+   pointer), `_size` (unsigned int). */
 void igMemoryFileEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011D500, func_00117A90};
     static const char* names[] = {"_buffer", "_size"};
@@ -4639,9 +4662,9 @@ igMetaField* igMemoryDirEntry_k_memTypeIndex;
 igMetaField* igMemoryDirEntry_k_refCounted;
 igMetaField* igMemoryDirEntry_k_alignmentTypeIndex;
 
-/* Adds igMemoryDirEntry's own meta-fields after the inherited ones: `_memSize`, `_memTypeSize`,
-   `_memType`, `_memTypeIndex`, `_refCounted`, `_alignmentTypeIndex` (object references of
-   igMetaField). */
+/* Adds igMemoryDirEntry's own meta-fields after the inherited ones, in order: `_memSize` (int),
+   `_memTypeSize` (int), `_memType` (igMetaField reference), `_memTypeIndex` (int), `_refCounted`
+   (bool), `_alignmentTypeIndex` (int). */
 void igMemoryDirEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_0012FF10, func_001252B0};
     static const char* names[] = {"_memSize", "_memTypeSize", "_memType", "_memTypeIndex", "_refCounted", "_alignmentTypeIndex"};
@@ -4716,8 +4739,9 @@ igMetaField* igMemoryDictionary_k_count;
 igMetaField* igMemoryDictionary_k_memoryEntries;
 igMetaField* igMemoryDictionary_k_cachedIndex;
 
-/* Adds igMemoryDictionary's own meta-fields after the inherited ones: `_capacity`, `_count`,
-   `_memoryEntries`, `_cachedIndex` (object references of igUnsignedIntListNoClean). */
+/* Adds igMemoryDictionary's own meta-fields after the inherited ones, in order: `_capacity`
+   (int), `_count` (int), `_memoryEntries` (igUnsignedIntListNoClean reference), `_cachedIndex`
+   (int). */
 void igMemoryDictionary::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0};
     static const char* names[] = {"_capacity", "_count", "_memoryEntries", "_cachedIndex"};
@@ -4783,8 +4807,9 @@ igMetaField* igMediaFile_k_bufPos;
 igMetaField* igMediaFile_k_fBuf;
 igMetaField* igMediaFile_k_media;
 
-/* Adds igMediaFile's own meta-fields after the inherited ones: `_isBinary`, `_isOpen`, `_write`,
-   `_read`, `_bufSize`, `_fileSize`, `_bufPos`, `_fBuf`, `_media` (object references of igMedia). */
+/* Adds igMediaFile's own meta-fields after the inherited ones, in order: `_isBinary` (bool),
+   `_isOpen` (bool), `_write` (bool), `_read` (bool), `_bufSize` (int), `_fileSize` (int),
+   `_bufPos` (int), `_fBuf` (memory reference), `_media` (igMedia reference). */
 void igMediaFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_001252B0, func_001252B0, func_00121250, func_0011EDB0};
     static const char* names[] = {"_isBinary", "_isOpen", "_write", "_read", "_bufSize", "_fileSize", "_bufPos", "_fBuf", "_media"};
@@ -4924,9 +4949,9 @@ igMetaField* igLongTimer_k_additionalTime;
 igMetaField* igLongTimer_k_resetTime;
 igMetaField* igLongTimer_k_isStopped;
 
-/* Adds igLongTimer's own meta-fields after the inherited ones: `_startTime`, `_additionalTime`,
-   `_resetTime`, `_isStopped`. Sets the abstract proxy, so that instantiating igLongTimer makes a
-   igPsx2LongTimer. */
+/* Adds igLongTimer's own meta-fields after the inherited ones, in order: `_startTime` (long),
+   `_additionalTime` (long), `_resetTime` (long), `_isStopped` (bool). Sets the abstract proxy, so
+   that instantiating igLongTimer makes a igPsx2LongTimer. */
 void igLongTimer::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0012FF10};
     static const char* names[] = {"_startTime", "_additionalTime", "_resetTime", "_isStopped"};
@@ -5047,7 +5072,7 @@ igMetaObject* igLongMetaField::getStaticMeta() {
 
 igMetaField* igLongArrayMetaField_k_num;
 
-/* Adds igLongArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igLongArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igLongArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -5117,9 +5142,10 @@ igMetaField* igLocationTable_k_hashIndex;
 igMetaField* igLocationTable_k_symbolNames;
 igMetaField* igLocationTable_k_sourceFileNames;
 
-/* Adds igLocationTable's own meta-fields after the inherited ones: `_capacity`, `_hashCapacity`,
-   `_locations`, `_hashIndex`, `_symbolNames`, `_sourceFileNames` (object references of
-   igUnsignedIntListNoClean, igIntListNoClean, igStringTable, igStringTable). */
+/* Adds igLocationTable's own meta-fields after the inherited ones, in order: `_capacity` (int),
+   `_hashCapacity` (int), `_locations` (igUnsignedIntListNoClean reference), `_hashIndex`
+   (igIntListNoClean reference), `_symbolNames` (igStringTable reference), `_sourceFileNames`
+   (igStringTable reference). */
 void igLocationTable::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_locations", "_hashIndex", "_symbolNames", "_sourceFileNames"};
@@ -5237,7 +5263,8 @@ igMetaObject* igLibrary::getClassMeta() {
 
 igMetaField* igLibrary_k_registerFunction;
 
-/* Adds igLibrary's own meta-fields after the inherited ones: `_registerFunction`. */
+/* Adds igLibrary's own meta-fields after the inherited ones, in order: `_registerFunction` (raw
+   pointer). */
 void igLibrary::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011D500};
     static const char* names[] = {"_registerFunction"};
@@ -5303,7 +5330,8 @@ igMetaObject* __internalObjectList::getClassMeta() {
 igMetaField* __internalObjectList_k_data;
 igMetaField* __internalObjectList_k_count;
 
-/* Adds __internalObjectList's own meta-fields after the inherited ones: `_data`, `_count`. */
+/* Adds __internalObjectList's own meta-fields after the inherited ones, in order: `_data` (memory
+   reference), `_count` (int). */
 void __internalObjectList::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_001252B0};
     static const char* names[] = {"_data", "_count"};
@@ -5444,7 +5472,7 @@ igMetaObject* igIntMetaField::getStaticMeta() {
 
 igMetaField* igIntArrayMetaField_k_num;
 
-/* Adds igIntArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igIntArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igIntArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -5542,8 +5570,8 @@ igMetaObject* igInfo::getClassMeta() {
 igMetaField* igInfo_k_directory;
 igMetaField* igInfo_k_resolveState;
 
-/* Adds igInfo's own meta-fields after the inherited ones: `_directory`, `_resolveState` (object
-   references of igDirectory). */
+/* Adds igInfo's own meta-fields after the inherited ones, in order: `_directory` (igDirectory
+   reference), `_resolveState` (bool). */
 void igInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_directory", "_resolveState"};
@@ -5676,22 +5704,28 @@ igMetaField* igIGBFile_k_dataMemoryPool;
 igMetaField* igIGBFile_k_objectMemoryPool;
 igMetaField* igIGBFile_k_entryPool;
 
-/* Adds igIGBFile's own meta-fields after the inherited ones: `_magicCookie`, `_magicVersion`,
-   `_file`, `_majorVersion`, `_minorVersion`, `_hasTemplates`, `_entryCount`, `_indexBufferSize`,
-   `_indexBuffer`, `_entryBufferSize`, `_metaObjectCount`, `_metaObjectBufferSize`,
-   `_metaFieldCount`, `_metaFieldBufferSize`, `_objectCount`, `_objectBufferSize`,
-   `_memoryRefCount`, `_memoryRefBufferSize`, `_userLoadFunction`, `_forceChunkSize`,
-   `_endianSwap`, `_metaObjectBuffer`, `_dirBuf`, `_objBuf`, `_mfBuf`, `_metaFieldListInFile`,
-   `_metaObjectListInFile`, `_autoOpened`, `_basePath`, `imf`, `smf`, `_hasInfo`, `_hasExternal`,
-   `_sharedEntries`, `_hasVersion1Cruft`, `_version1CruftMultiply`, `_infoListPlace`,
-   `_externalDirectoryBuffer`, `_externalDirectoryBufferSize`, `_previousResourceFilePath`,
-   `_alignmentBuffer`, `_alignmentBufferSize`, `_alignmentListInFile`, `_alignmentCount`,
-   `_objectBufferPlace`, `_memoryBufferPlace`, `_chunkSize`, `_chunk`, `_chunkPlace`,
-   `_bufferPlace`, `_bufferSize`, `_memoryBytesCopied`, `_bytesRemainingInChunk`,
-   `_hasCriticalFailure`, `_autoReadFilePostProcessState`, `_autoWriteFilePostProcessState`,
-   `_readFilePostProcessedState`, `_temporaryMemoryPool`, `_dataMemoryPool`, `_objectMemoryPool`,
-   `_entryPool` (object references of igFile, igMetaFieldList, igMetaObjectList, igMetaField,
-   igMetaField, igIntList, igMemoryPool, igMemoryPool, igMemoryPool, igObjectList). */
+/* Adds igIGBFile's own meta-fields after the inherited ones, in order: `_magicCookie` (int),
+   `_magicVersion` (int), `_file` (igFile reference), `_majorVersion` (int), `_minorVersion`
+   (int), `_hasTemplates` (bool), `_entryCount` (int), `_indexBufferSize` (int), `_indexBuffer`
+   (memory reference), `_entryBufferSize` (int), `_metaObjectCount` (int), `_metaObjectBufferSize`
+   (int), `_metaFieldCount` (int), `_metaFieldBufferSize` (int), `_objectCount` (int),
+   `_objectBufferSize` (int), `_memoryRefCount` (int), `_memoryRefBufferSize` (int),
+   `_userLoadFunction` (raw pointer), `_forceChunkSize` (int), `_endianSwap` (bool),
+   `_metaObjectBuffer` (memory reference), `_dirBuf` (memory reference), `_objBuf` (memory
+   reference), `_mfBuf` (memory reference), `_metaFieldListInFile` (igMetaFieldList reference),
+   `_metaObjectListInFile` (igMetaObjectList reference), `_autoOpened` (int), `_basePath` (memory
+   reference), `imf` (igMetaField reference), `smf` (igMetaField reference), `_hasInfo` (bool),
+   `_hasExternal` (bool), `_sharedEntries` (bool), `_hasVersion1Cruft` (bool),
+   `_version1CruftMultiply` (int), `_infoListPlace` (int), `_externalDirectoryBuffer` (memory
+   reference), `_externalDirectoryBufferSize` (int), `_previousResourceFilePath` (string),
+   `_alignmentBuffer` (memory reference), `_alignmentBufferSize` (int), `_alignmentListInFile`
+   (igIntList reference), `_alignmentCount` (int), `_objectBufferPlace` (memory reference),
+   `_memoryBufferPlace` (int), `_chunkSize` (int), `_chunk` (memory reference), `_chunkPlace`
+   (int), `_bufferPlace` (int), `_bufferSize` (int), `_memoryBytesCopied` (int),
+   `_bytesRemainingInChunk` (int), `_hasCriticalFailure` (bool), `_autoReadFilePostProcessState`
+   (bool), `_autoWriteFilePostProcessState` (bool), `_readFilePostProcessedState` (bool),
+   `_temporaryMemoryPool` (igMemoryPool reference), `_dataMemoryPool` (igMemoryPool reference),
+   `_objectMemoryPool` (igMemoryPool reference), `_entryPool` (igObjectList reference). */
 void igIGBFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_001252B0, func_0012FF10, func_001252B0, func_001252B0, func_00121250, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011D500, func_001252B0, func_0012FF10, func_00121250, func_00121250, func_00121250, func_00121250, func_0011EDB0, func_0011EDB0, func_001252B0, func_00121250, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_001252B0, func_00121250, func_001252B0, func_0011AAF0, func_00121250, func_001252B0, func_0011EDB0, func_001252B0, func_00121250, func_001252B0, func_001252B0, func_00121250, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_magicCookie", "_magicVersion", "_file", "_majorVersion", "_minorVersion", "_hasTemplates", "_entryCount", "_indexBufferSize", "_indexBuffer", "_entryBufferSize", "_metaObjectCount", "_metaObjectBufferSize", "_metaFieldCount", "_metaFieldBufferSize", "_objectCount", "_objectBufferSize", "_memoryRefCount", "_memoryRefBufferSize", "_userLoadFunction", "_forceChunkSize", "_endianSwap", "_metaObjectBuffer", "_dirBuf", "_objBuf", "_mfBuf", "_metaFieldListInFile", "_metaObjectListInFile", "_autoOpened", "_basePath", "imf", "smf", "_hasInfo", "_hasExternal", "_sharedEntries", "_hasVersion1Cruft", "_version1CruftMultiply", "_infoListPlace", "_externalDirectoryBuffer", "_externalDirectoryBufferSize", "_previousResourceFilePath", "_alignmentBuffer", "_alignmentBufferSize", "_alignmentListInFile", "_alignmentCount", "_objectBufferPlace", "_memoryBufferPlace", "_chunkSize", "_chunk", "_chunkPlace", "_bufferPlace", "_bufferSize", "_memoryBytesCopied", "_bytesRemainingInChunk", "_hasCriticalFailure", "_autoReadFilePostProcessState", "_autoWriteFilePostProcessState", "_readFilePostProcessedState", "_temporaryMemoryPool", "_dataMemoryPool", "_objectMemoryPool", "_entryPool"};
@@ -5872,8 +5906,8 @@ igMetaObject* igFolder::getClassMeta() {
 
 igMetaField* igFolder_k_folderName;
 
-/* Adds igFolder's own meta-fields after the inherited ones: `_folderName`. Sets the abstract
-   proxy, so that instantiating igFolder makes a igPsx2Folder. */
+/* Adds igFolder's own meta-fields after the inherited ones, in order: `_folderName` (string).
+   Sets the abstract proxy, so that instantiating igFolder makes a igPsx2Folder. */
 void igFolder::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0};
     static const char* names[] = {"_folderName"};
@@ -5996,7 +6030,7 @@ igMetaObject* igFloatMetaField::getStaticMeta() {
 
 igMetaField* igFloatArrayMetaField_k_num;
 
-/* Adds igFloatArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igFloatArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igFloatArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -6078,9 +6112,10 @@ igMetaField* igFile_k_optimalWriteChunkSize;
 igMetaField* igFile_k_pageSize;
 igMetaField* igFile_k_completeFilename;
 
-/* Adds igFile's own meta-fields after the inherited ones: `_fileName`, `_readMode`, `_openMode`,
-   `_fileHandle`, `_optimalReadChunkSize`, `_optimalWriteChunkSize`, `_pageSize`,
-   `_completeFilename`. Sets the abstract proxy, so that instantiating igFile makes a igPsx2File. */
+/* Adds igFile's own meta-fields after the inherited ones, in order: `_fileName` (string),
+   `_readMode` (enum), `_openMode` (enum), `_fileHandle` (raw pointer), `_optimalReadChunkSize`
+   (int), `_optimalWriteChunkSize` (int), `_pageSize` (int), `_completeFilename` (string). Sets
+   the abstract proxy, so that instantiating igFile makes a igPsx2File. */
 void igFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_00128E30, func_00128E30, func_0011D500, func_001252B0, func_001252B0, func_001252B0, func_0011AAF0};
     static const char* names[] = {"_fileName", "_readMode", "_openMode", "_fileHandle", "_optimalReadChunkSize", "_optimalWriteChunkSize", "_pageSize", "_completeFilename"};
@@ -6169,8 +6204,8 @@ igMetaField* igExternalInfoEntry_k_key;
 igMetaField* igExternalInfoEntry_k_directoryIndex;
 igMetaField* igExternalInfoEntry_k_infoName;
 
-/* Adds igExternalInfoEntry's own meta-fields after the inherited ones: `_key`, `_directoryIndex`,
-   `_infoName`. */
+/* Adds igExternalInfoEntry's own meta-fields after the inherited ones, in order: `_key` (string),
+   `_directoryIndex` (int), `_infoName` (string). */
 void igExternalInfoEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_001252B0, func_0011AAF0};
     static const char* names[] = {"_key", "_directoryIndex", "_infoName"};
@@ -6227,9 +6262,9 @@ igMetaField* igExternalIndexedEntry_k_entryTypeIndex;
 igMetaField* igExternalIndexedEntry_k_objectType;
 igMetaField* igExternalIndexedEntry_k_objectTypeIndex;
 
-/* Adds igExternalIndexedEntry's own meta-fields after the inherited ones: `_directoryIndex`,
-   `_entryIndex`, `_entryType`, `_entryTypeIndex`, `_objectType`, `_objectTypeIndex` (object
-   references of igMetaObject, igMetaObject). */
+/* Adds igExternalIndexedEntry's own meta-fields after the inherited ones, in order:
+   `_directoryIndex` (int), `_entryIndex` (int), `_entryType` (igMetaObject reference),
+   `_entryTypeIndex` (int), `_objectType` (igMetaObject reference), `_objectTypeIndex` (int). */
 void igExternalIndexedEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_0011EDB0, func_001252B0};
     static const char* names[] = {"_directoryIndex", "_entryIndex", "_entryType", "_entryTypeIndex", "_objectType", "_objectTypeIndex"};
@@ -6290,8 +6325,8 @@ igMetaField* igExternalDirEntry_k_entryName;
 igMetaField* igExternalDirEntry_k_entryIndex;
 igMetaField* igExternalDirEntry_k_externalFilePath;
 
-/* Adds igExternalDirEntry's own meta-fields after the inherited ones: `_directoryName`,
-   `_entryName`, `_entryIndex`, `_externalFilePath` (object references of igObject). */
+/* Adds igExternalDirEntry's own meta-fields after the inherited ones, in order: `_directoryName`
+   (string), `_entryName` (string), `_entryIndex` (int), `_externalFilePath` (string). */
 void igExternalDirEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011AAF0, func_001252B0, func_0011AAF0};
     static const char* names[] = {"_directoryName", "_entryName", "_entryIndex", "_externalFilePath"};
@@ -6396,17 +6431,21 @@ igMetaField* igEventTracker_k_eventClassName;
 igMetaField* igEventTracker_k_eventClassNameOffset;
 igMetaField* igEventTracker_k_lock;
 
-/* Adds igEventTracker's own meta-fields after the inherited ones: `_flags`,
-   `_eventTypeFilterFlags`, `_markerTypeFilterFlags`, `_notificationTypeFilterFlags`,
-   `_notificationCodeFilterFlags`, `_capacity`, `_count`, `_detachAllocationsCounter`, `_names`,
-   `_groups`, `_classNames`, `_memberNames`, `_annotations`, `_sourceFileNames`, `_callStacks`,
-   `_locations`, `_eventRecords`, `_hashIndex`, `_codeReferenceAddress`, `_callStackTracer`,
-   `_eventFormatOffsets`, `_defaultMemoryEventFormat`, `_eventTypeNameOffsets`,
-   `_markerTypeNameOffsets`, `_notificationTypeNameOffsets`, `_notificationCodeNameOffsets`,
-   `_formatBuffer`, `_eventTag`, `_eventTagOffset`, `_eventClassName`, `_eventClassNameOffset`,
-   `_lock` (object references of igStringTable, igStringTable, igStringTable, igStringTable,
-   igStringTable, igStringTable, igCallStackTable, igLocationTable, igCharListNoClean,
-   igIntListNoClean, igCallStackTracer, igSemaphore). */
+/* Adds igEventTracker's own meta-fields after the inherited ones, in order: `_flags` (int),
+   `_eventTypeFilterFlags` (unsigned int), `_markerTypeFilterFlags` (unsigned int),
+   `_notificationTypeFilterFlags` (unsigned int), `_notificationCodeFilterFlags` (unsigned int),
+   `_capacity` (int), `_count` (int), `_detachAllocationsCounter` (int), `_names` (igStringTable
+   reference), `_groups` (igStringTable reference), `_classNames` (igStringTable reference),
+   `_memberNames` (igStringTable reference), `_annotations` (igStringTable reference),
+   `_sourceFileNames` (igStringTable reference), `_callStacks` (igCallStackTable reference),
+   `_locations` (igLocationTable reference), `_eventRecords` (igCharListNoClean reference),
+   `_hashIndex` (igIntListNoClean reference), `_codeReferenceAddress` (unsigned int),
+   `_callStackTracer` (igCallStackTracer reference), `_eventFormatOffsets` (int array),
+   `_defaultMemoryEventFormat` (string), `_eventTypeNameOffsets` (int array),
+   `_markerTypeNameOffsets` (int array), `_notificationTypeNameOffsets` (int array),
+   `_notificationCodeNameOffsets` (int array), `_formatBuffer` (char array), `_eventTag` (char
+   array), `_eventTagOffset` (int), `_eventClassName` (char array), `_eventClassNameOffset` (int),
+   `_lock` (igSemaphore reference). */
 void igEventTracker::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_00117A90, func_00117A90, func_00117A90, func_00117A90, func_001252B0, func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00117A90, func_0011EDB0, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, func_0011AAF0, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, func_001252B0, func_0011EDB0};
     static const char* names[] = {"_flags", "_eventTypeFilterFlags", "_markerTypeFilterFlags", "_notificationTypeFilterFlags", "_notificationCodeFilterFlags", "_capacity", "_count", "_detachAllocationsCounter", "_names", "_groups", "_classNames", "_memberNames", "_annotations", "_sourceFileNames", "_callStacks", "_locations", "_eventRecords", "_hashIndex", "_codeReferenceAddress", "_callStackTracer", "_eventFormatOffsets", "_defaultMemoryEventFormat", "_eventTypeNameOffsets", "_markerTypeNameOffsets", "_notificationTypeNameOffsets", "_notificationCodeNameOffsets", "_formatBuffer", "_eventTag", "_eventTagOffset", "_eventClassName", "_eventClassNameOffset", "_lock"};
@@ -6637,7 +6676,8 @@ igMetaObject* igEnumMetaField::getClassMeta() {
 
 igMetaField* igEnumMetaField_k_getMetaEnumFunction;
 
-/* Adds igEnumMetaField's own meta-fields after the inherited ones: `_getMetaEnumFunction`. */
+/* Adds igEnumMetaField's own meta-fields after the inherited ones, in order:
+   `_getMetaEnumFunction` (raw pointer). */
 void igEnumMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011D500};
     static const char* names[] = {"_getMetaEnumFunction"};
@@ -6717,7 +6757,7 @@ igMetaObject* igEnumMetaField::getStaticMeta() {
 
 igMetaField* igEnumArrayMetaField_k_num;
 
-/* Adds igEnumArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igEnumArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igEnumArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -6812,11 +6852,12 @@ igMetaField* igDriverDatabase_k_currentLine;
 igMetaField* igDriverDatabase_k_verbose;
 igMetaField* igDriverDatabase_k_dbIndex;
 
-/* Adds igDriverDatabase's own meta-fields after the inherited ones: `_currentProperties`,
-   `_subPropertyNames`, `_subPropertyValues`, `_overrideSource`, `_overrideSourceSection`,
-   `_overrideMode`, `_databaseFile`, `_databaseFileName`, `_rawDatabase`, `_currentLine`,
-   `_verbose`, `_dbIndex` (object references of igStringObjList, igStringRefListList,
-   igStringRefListList, igRegistry, igFile, igStringObj, igStringObj). */
+/* Adds igDriverDatabase's own meta-fields after the inherited ones, in order:
+   `_currentProperties` (igStringObjList reference), `_subPropertyNames` (igStringRefListList
+   reference), `_subPropertyValues` (igStringRefListList reference), `_overrideSource` (igRegistry
+   reference), `_overrideSourceSection` (int), `_overrideMode` (enum), `_databaseFile` (igFile
+   reference), `_databaseFileName` (igStringObj reference), `_rawDatabase` (igStringObj
+   reference), `_currentLine` (int), `_verbose` (bool), `_dbIndex` (raw pointer). */
 void igDriverDatabase::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, func_00128E30, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, func_0012FF10, func_0011D500};
     static const char* names[] = {"_currentProperties", "_subPropertyNames", "_subPropertyValues", "_overrideSource", "_overrideSourceSection", "_overrideMode", "_databaseFile", "_databaseFileName", "_rawDatabase", "_currentLine", "_verbose", "_dbIndex"};
@@ -7009,7 +7050,7 @@ igMetaObject* igDoubleMetaField::getStaticMeta() {
 
 igMetaField* igDoubleArrayMetaField_k_num;
 
-/* Adds igDoubleArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igDoubleArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igDoubleArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -7127,12 +7168,13 @@ igMetaField* igDirectory_k_uniqueEntryList;
 igMetaField* igDirectory_k_refList;
 igMetaField* igDirectory_k_autoWriteFilePreProcessState;
 
-/* Adds igDirectory's own meta-fields after the inherited ones: `_name`, `_externalDirectoryList`,
-   `_infoList`, `_managingResource`, `_loadPendingState`, `_validState`, `_compatibleState`,
-   `_loadedRefCount`, `_metaFieldPerObjectIndices`, `_concreteState`, `_sharingState`,
-   `_trackUniqueEntries`, `_uniqueEntryList`, `_refList`, `_autoWriteFilePreProcessState` (object
-   references of igDirectoryList, igInfoList, igResource, igShortListList, igDirectory,
-   igPointerList). */
+/* Adds igDirectory's own meta-fields after the inherited ones, in order: `_name` (string),
+   `_externalDirectoryList` (igDirectoryList reference), `_infoList` (igInfoList reference),
+   `_managingResource` (igResource reference), `_loadPendingState` (bool), `_validState` (bool),
+   `_compatibleState` (bool), `_loadedRefCount` (int), `_metaFieldPerObjectIndices`
+   (igShortListList reference), `_concreteState` (bool), `_sharingState` (bool),
+   `_trackUniqueEntries` (bool), `_uniqueEntryList` (igDirectory reference), `_refList`
+   (igPointerList reference), `_autoWriteFilePreProcessState` (bool). */
 void igDirectory::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_name", "_externalDirectoryList", "_infoList", "_managingResource", "_loadPendingState", "_validState", "_compatibleState", "_loadedRefCount", "_metaFieldPerObjectIndices", "_concreteState", "_sharingState", "_trackUniqueEntries", "_uniqueEntryList", "_refList", "_autoWriteFilePreProcessState"};
@@ -7257,8 +7299,8 @@ igMetaField* igDirEntry_k_resolveMethod;
 igMetaField* igDirEntry_k_refType;
 igMetaField* igDirEntry_k_ref;
 
-/* Adds igDirEntry's own meta-fields after the inherited ones: `_index`, `_resolveMethod`,
-   `_refType`, `_ref`. */
+/* Adds igDirEntry's own meta-fields after the inherited ones, in order: `_index` (int),
+   `_resolveMethod` (enum), `_refType` (enum), `_ref` (raw pointer). */
 void igDirEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_00128E30, func_00128E30, func_0011D500};
     static const char* names[] = {"_index", "_resolveMethod", "_refType", "_ref"};
@@ -7418,7 +7460,8 @@ igMetaField* igDataList_k_count;
 igMetaField* igDataList_k_capacity;
 igMetaField* igDataList_k_data;
 
-/* Adds igDataList's own meta-fields after the inherited ones: `_count`, `_capacity`, `_data`. */
+/* Adds igDataList's own meta-fields after the inherited ones, in order: `_count` (int),
+   `_capacity` (int), `_data` (memory reference). */
 void igDataList::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_00121250};
     static const char* names[] = {"_count", "_capacity", "_data"};
@@ -8422,8 +8465,8 @@ igMetaField* igContextExtInfo_k_pMeta;
 igMetaField* igContextExtInfo_k_pName;
 igMetaField* igContextExtInfo_k_pVendorName;
 
-/* Adds igContextExtInfo's own meta-fields after the inherited ones: `_pMeta`, `_pName`,
-   `_pVendorName` (object references of igMetaObject). */
+/* Adds igContextExtInfo's own meta-fields after the inherited ones, in order: `_pMeta`
+   (igMetaObject reference), `_pName` (string), `_pVendorName` (memory reference). */
 void igContextExtInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011AAF0, func_00121250};
     static const char* names[] = {"_pMeta", "_pName", "_pVendorName"};
@@ -8545,8 +8588,9 @@ igMetaField* igContext_k_pExtList;
 igMetaField* igContext_k_iNumExts;
 igMetaField* igContext_k_pExtInstances;
 
-/* Adds igContext's own meta-fields after the inherited ones: `_pExtList`, `_iNumExts`,
-   `_pExtInstances` (object references of igContextExtInfoList, igContextExtList). */
+/* Adds igContext's own meta-fields after the inherited ones, in order: `_pExtList`
+   (igContextExtInfoList reference), `_iNumExts` (int), `_pExtInstances` (igContextExtList
+   reference). */
 void igContext::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_001252B0, func_0011EDB0};
     static const char* names[] = {"_pExtList", "_iNumExts", "_pExtInstances"};
@@ -8602,8 +8646,8 @@ igMetaObject* igCompoundMetaField::getClassMeta() {
 
 igMetaField* igCompoundMetaField_k_fieldList;
 
-/* Adds igCompoundMetaField's own meta-fields after the inherited ones: `_fieldList` (object
-   references of igMetaFieldList). */
+/* Adds igCompoundMetaField's own meta-fields after the inherited ones, in order: `_fieldList`
+   (igMetaFieldList reference). */
 void igCompoundMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_fieldList"};
@@ -8764,7 +8808,7 @@ igMetaObject* igCharMetaField::getStaticMeta() {
 
 igMetaField* igCharArrayMetaField_k_num;
 
-/* Adds igCharArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igCharArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igCharArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -8885,8 +8929,9 @@ igMetaField* igCallStackTable_k_hashCapacity;
 igMetaField* igCallStackTable_k_callStacks;
 igMetaField* igCallStackTable_k_hashIndex;
 
-/* Adds igCallStackTable's own meta-fields after the inherited ones: `_capacity`, `_hashCapacity`,
-   `_callStacks`, `_hashIndex` (object references of igUnsignedIntListNoClean, igIntListNoClean). */
+/* Adds igCallStackTable's own meta-fields after the inherited ones, in order: `_capacity` (int),
+   `_hashCapacity` (int), `_callStacks` (igUnsignedIntListNoClean reference), `_hashIndex`
+   (igIntListNoClean reference). */
 void igCallStackTable::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_callStacks", "_hashIndex"};
@@ -9027,7 +9072,7 @@ igMetaObject* igBoolMetaField::getStaticMeta() {
 
 igMetaField* igBoolArrayMetaField_k_num;
 
-/* Adds igBoolArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igBoolArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igBoolArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -9115,11 +9160,12 @@ igMetaField* igAliasMemoryPool_k_elementSize;
 igMetaField* igAliasMemoryPool_k_alignment;
 igMetaField* igAliasMemoryPool_k_aliasedMemoryPool;
 
-/* Adds igAliasMemoryPool's own meta-fields after the inherited ones: `_poolIndex`,
-   `_allocedBytes`, `_nAllocs`, `_nFrees`, `_maxSize`, `_eventTracker`, `_allocedBytesHigh`,
-   `_netAllocsHigh`, `_isActive`, `_isReassignable`, `_allocationLock`, `_elementSize`,
-   `_alignment`, `_aliasedMemoryPool` (object references of igEventTracker, igSemaphore,
-   igMemoryPool). */
+/* Adds igAliasMemoryPool's own meta-fields after the inherited ones, in order: `_poolIndex`
+   (int), `_allocedBytes` (unsigned long), `_nAllocs` (int), `_nFrees` (int), `_maxSize` (unsigned
+   long), `_eventTracker` (igEventTracker reference), `_allocedBytesHigh` (unsigned long),
+   `_netAllocsHigh` (int), `_isActive` (bool), `_isReassignable` (bool), `_allocationLock`
+   (igSemaphore reference), `_elementSize` (unsigned int), `_alignment` (unsigned short),
+   `_aliasedMemoryPool` (igMemoryPool reference). */
 void igAliasMemoryPool::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001173B0, func_001252B0, func_001252B0, func_001173B0, func_0011EDB0, func_001173B0, func_001252B0, func_0012FF10, func_0012FF10, func_0011EDB0, func_00117A90, func_00116CD0, func_0011EDB0};
     static const char* names[] = {"_poolIndex", "_allocedBytes", "_nAllocs", "_nFrees", "_maxSize", "_eventTracker", "_allocedBytesHigh", "_netAllocsHigh", "_isActive", "_isReassignable", "_allocationLock", "_elementSize", "_alignment", "_aliasedMemoryPool"};
@@ -9245,13 +9291,16 @@ igMetaField* igArenaMemoryPool_k_netAllocsHigh;
 igMetaField* igArenaMemoryPool_k_smallestChunkSize;
 igMetaField* igArenaMemoryPool_k_highestAddress;
 
-/* Adds igArenaMemoryPool's own meta-fields after the inherited ones: `_arenaState`, `_rawMemory`,
-   `_isAlchemyMemory`, `_allocedBytes`, `_allocedBytesWithOverhead`, `_systemAllocated`,
-   `_elementSize`, `_nAllocs`, `_nFrees`, `_maxSize`, `_size`, `_preSize`, `_alignment`,
-   `_eventTracker`, `_isActive`, `_allocationLock`, `_poolIndex`, `_heapIntegrityCheckLevel`,
-   `_messageLevel`, `_poolOptionFlags`, `_poolPreSized`, `_allocedBytesHigh`,
-   `_allocedBytesHighWithOverhead`, `_netAllocsHigh`, `_smallestChunkSize`, `_highestAddress`
-   (object references of igEventTracker, igSemaphore). */
+/* Adds igArenaMemoryPool's own meta-fields after the inherited ones, in order: `_arenaState`
+   (struct), `_rawMemory` (raw pointer), `_isAlchemyMemory` (bool), `_allocedBytes` (unsigned
+   long), `_allocedBytesWithOverhead` (unsigned long), `_systemAllocated` (unsigned long),
+   `_elementSize` (unsigned int), `_nAllocs` (int), `_nFrees` (int), `_maxSize` (unsigned long),
+   `_size` (unsigned long), `_preSize` (unsigned int), `_alignment` (unsigned short),
+   `_eventTracker` (igEventTracker reference), `_isActive` (bool), `_allocationLock` (igSemaphore
+   reference), `_poolIndex` (int), `_heapIntegrityCheckLevel` (enum), `_messageLevel` (enum),
+   `_poolOptionFlags` (int), `_poolPreSized` (int), `_allocedBytesHigh` (unsigned long),
+   `_allocedBytesHighWithOverhead` (unsigned long), `_netAllocsHigh` (int), `_smallestChunkSize`
+   (unsigned int), `_highestAddress` (raw pointer). */
 void igArenaMemoryPool::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_0011D500, func_0012FF10, func_001173B0, func_001173B0, func_001173B0, func_00117A90, func_001252B0, func_001252B0, func_001173B0, func_001173B0, func_00117A90, func_00116CD0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_001252B0, func_00128E30, func_00128E30, func_001252B0, func_001252B0, func_001173B0, func_001173B0, func_001252B0, func_00117A90, func_0011D500};
     static const char* names[] = {"_arenaState", "_rawMemory", "_isAlchemyMemory", "_allocedBytes", "_allocedBytesWithOverhead", "_systemAllocated", "_elementSize", "_nAllocs", "_nFrees", "_maxSize", "_size", "_preSize", "_alignment", "_eventTracker", "_isActive", "_allocationLock", "_poolIndex", "_heapIntegrityCheckLevel", "_messageLevel", "_poolOptionFlags", "_poolPreSized", "_allocedBytesHigh", "_allocedBytesHighWithOverhead", "_netAllocsHigh", "_smallestChunkSize", "_highestAddress"};
@@ -9347,9 +9396,10 @@ igMetaField* igStackMemoryPool_k_isActive;
 igMetaField* igStackMemoryPool_k_isAlchemyMemory;
 igMetaField* igStackMemoryPool_k_eventTracker;
 
-/* Adds igStackMemoryPool's own meta-fields after the inherited ones: `_poolIndex`, `_alignment`,
-   `_rawMemory`, `_totalSize`, `_elementSize`, `_stackPtr`, `_nextInt`, `_isActive`,
-   `_isAlchemyMemory`, `_eventTracker` (object references of igEventTracker). */
+/* Adds igStackMemoryPool's own meta-fields after the inherited ones, in order: `_poolIndex`
+   (int), `_alignment` (unsigned short), `_rawMemory` (raw pointer), `_totalSize` (unsigned long),
+   `_elementSize` (unsigned int), `_stackPtr` (unsigned int), `_nextInt` (unsigned int),
+   `_isActive` (bool), `_isAlchemyMemory` (bool), `_eventTracker` (igEventTracker reference). */
 void igStackMemoryPool::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_00116CD0, func_0011D500, func_001173B0, func_00117A90, func_00117A90, func_00117A90, func_0012FF10, func_0012FF10, func_0011EDB0};
     static const char* names[] = {"_poolIndex", "_alignment", "_rawMemory", "_totalSize", "_elementSize", "_stackPtr", "_nextInt", "_isActive", "_isAlchemyMemory", "_eventTracker"};
@@ -9406,9 +9456,9 @@ igMetaObject* igProgramFile::getClassMeta() {
 igMetaField* igProgramFile_k_fileName;
 igMetaField* igProgramFile_k_file;
 
-/* Adds igProgramFile's own meta-fields after the inherited ones: `_fileName`, `_file` (object
-   references of igFile). Sets the abstract proxy, so that instantiating igProgramFile makes a
-   igElfFile. */
+/* Adds igProgramFile's own meta-fields after the inherited ones, in order: `_fileName` (string),
+   `_file` (igFile reference). Sets the abstract proxy, so that instantiating igProgramFile makes
+   a igElfFile. */
 void igProgramFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0};
     static const char* names[] = {"_fileName", "_file"};
@@ -9488,9 +9538,10 @@ igMetaField* igElfFile_k_symbolStringTable;
 igMetaField* igElfFile_k_symbolCount;
 igMetaField* igElfFile_k_symbols;
 
-/* Adds igElfFile's own meta-fields after the inherited ones: `_header`,
-   `_sectionHeaderStringTableSize`, `_sectionHeaderStringTable`, `_sectionHeaderCount`,
-   `_sectionHeaders`, `_symbolStringTableSize`, `_symbolStringTable`, `_symbolCount`, `_symbols`. */
+/* Adds igElfFile's own meta-fields after the inherited ones, in order: `_header` (struct),
+   `_sectionHeaderStringTableSize` (int), `_sectionHeaderStringTable` (struct),
+   `_sectionHeaderCount` (int), `_sectionHeaders` (struct), `_symbolStringTableSize` (int),
+   `_symbolStringTable` (struct), `_symbolCount` (int), `_symbols` (struct). */
 void igElfFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool};
     static const char* names[] = {"_header", "_sectionHeaderStringTableSize", "_sectionHeaderStringTable", "_sectionHeaderCount", "_sectionHeaders", "_symbolStringTableSize", "_symbolStringTable", "_symbolCount", "_symbols"};
@@ -9590,11 +9641,13 @@ igMetaField* igMallocMemoryPool_k_allocedBytesHigh;
 igMetaField* igMallocMemoryPool_k_allocedBytesHighWithOverhead;
 igMetaField* igMallocMemoryPool_k_netAllocsHigh;
 
-/* Adds igMallocMemoryPool's own meta-fields after the inherited ones: `_poolIndex`,
-   `_allocedBytes`, `_allocedBytesWithOverhead`, `_elementSize`, `_nAllocs`, `_nFrees`,
-   `_maxSize`, `_size`, `_alignment`, `_eventTracker`, `_isActive`, `_allocationLock`,
-   `_messageLevel`, `_allocedBytesHigh`, `_allocedBytesHighWithOverhead`, `_netAllocsHigh` (object
-   references of igEventTracker, igSemaphore). */
+/* Adds igMallocMemoryPool's own meta-fields after the inherited ones, in order: `_poolIndex`
+   (int), `_allocedBytes` (unsigned long), `_allocedBytesWithOverhead` (unsigned long),
+   `_elementSize` (unsigned int), `_nAllocs` (int), `_nFrees` (int), `_maxSize` (unsigned long),
+   `_size` (unsigned long), `_alignment` (unsigned short), `_eventTracker` (igEventTracker
+   reference), `_isActive` (bool), `_allocationLock` (igSemaphore reference), `_messageLevel`
+   (enum), `_allocedBytesHigh` (unsigned long), `_allocedBytesHighWithOverhead` (unsigned long),
+   `_netAllocsHigh` (int). */
 void igMallocMemoryPool::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001173B0, func_001173B0, func_00117A90, func_001252B0, func_001252B0, func_001173B0, func_001173B0, func_00116CD0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_00128E30, func_001173B0, func_001173B0, func_001252B0};
     static const char* names[] = {"_poolIndex", "_allocedBytes", "_allocedBytesWithOverhead", "_elementSize", "_nAllocs", "_nFrees", "_maxSize", "_size", "_alignment", "_eventTracker", "_isActive", "_allocationLock", "_messageLevel", "_allocedBytesHigh", "_allocedBytesHighWithOverhead", "_netAllocsHigh"};
@@ -9735,9 +9788,10 @@ igMetaField* igStandardQueue_k_removeElement;
 igMetaField* igStandardQueue_k_data;
 igMetaField* igStandardQueue_k_maxCapacity;
 
-/* Adds igStandardQueue's own meta-fields after the inherited ones: `_insertLock`, `_removeLock`,
-   `_queueSema`, `_capacity`, `_insertElement`, `_removeElement`, `_data`, `_maxCapacity` (object
-   references of igSemaphore, igSemaphore, igSemaphore). */
+/* Adds igStandardQueue's own meta-fields after the inherited ones, in order: `_insertLock`
+   (igSemaphore reference), `_removeLock` (igSemaphore reference), `_queueSema` (igSemaphore
+   reference), `_capacity` (unsigned int), `_insertElement` (unsigned int), `_removeElement`
+   (unsigned int), `_data` (memory reference), `_maxCapacity` (unsigned int). */
 void igStandardQueue::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00117A90, func_00117A90, func_00117A90, func_00121250, func_00117A90};
     static const char* names[] = {"_insertLock", "_removeLock", "_queueSema", "_capacity", "_insertElement", "_removeElement", "_data", "_maxCapacity"};
@@ -9853,9 +9907,9 @@ igMetaField* igPsx2Thread_k_isDeferred;
 igMetaField* igPsx2Thread_k_stopRequested;
 igMetaField* igPsx2Thread_k_atStoppingPoint;
 
-/* Adds igPsx2Thread's own meta-fields after the inherited ones: `_threadID`, `_threadDoneSema`,
-   `_result`, `_isDeferred`, `_stopRequested`, `_atStoppingPoint` (object references of
-   igSemaphore). */
+/* Adds igPsx2Thread's own meta-fields after the inherited ones, in order: `_threadID` (int),
+   `_threadDoneSema` (igSemaphore reference), `_result` (raw pointer), `_isDeferred` (bool),
+   `_stopRequested` (bool), `_atStoppingPoint` (bool). */
 void igPsx2Thread::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0011D500, func_0012FF10, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_threadID", "_threadDoneSema", "_result", "_isDeferred", "_stopRequested", "_atStoppingPoint"};
@@ -9911,8 +9965,8 @@ igMetaField* igPsx2Semaphore_k_semaID;
 igMetaField* igPsx2Semaphore_k_initCount;
 igMetaField* igPsx2Semaphore_k_maxCount;
 
-/* Adds igPsx2Semaphore's own meta-fields after the inherited ones: `_semaID`, `_initCount`,
-   `_maxCount`. */
+/* Adds igPsx2Semaphore's own meta-fields after the inherited ones, in order: `_semaID` (int),
+   `_initCount` (unsigned int), `_maxCount` (unsigned int). */
 void igPsx2Semaphore::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_00117A90, func_00117A90};
     static const char* names[] = {"_semaID", "_initCount", "_maxCount"};
@@ -9974,9 +10028,11 @@ igMetaField* igPsx2Media_k_handlePool;
 igMetaField* igPsx2Media_k_conversionString;
 igMetaField* igPsx2Media_k_initialized;
 
-/* Adds igPsx2Media's own meta-fields after the inherited ones: `_headAndTailBuffer`,
-   `_connection`, `_sema`, `_commandBuffer`, `_writeBuffer`, `_handlePool`, `_conversionString`,
-   `_initialized` (object references of igPsx2IopRpcConnection, igSemaphore, igStringObj). */
+/* Adds igPsx2Media's own meta-fields after the inherited ones, in order: `_headAndTailBuffer`
+   (memory reference), `_connection` (igPsx2IopRpcConnection reference), `_sema` (igSemaphore
+   reference), `_commandBuffer` (memory reference), `_writeBuffer` (memory reference),
+   `_handlePool` (raw pointer), `_conversionString` (igStringObj reference), `_initialized`
+   (bool). */
 void igPsx2Media::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_0011EDB0, func_0011EDB0, func_00121250, func_00121250, func_0011D500, func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_headAndTailBuffer", "_connection", "_sema", "_commandBuffer", "_writeBuffer", "_handlePool", "_conversionString", "_initialized"};
@@ -10109,8 +10165,8 @@ igMetaField* igPsx2IopRpcConnection_k_sifData;
 igMetaField* igPsx2IopRpcConnection_k_dataMemory;
 igMetaField* igPsx2IopRpcConnection_k_sema;
 
-/* Adds igPsx2IopRpcConnection's own meta-fields after the inherited ones: `_sifData`,
-   `_dataMemory`, `_sema`. */
+/* Adds igPsx2IopRpcConnection's own meta-fields after the inherited ones, in order: `_sifData`
+   (raw pointer), `_dataMemory` (raw pointer), `_sema` (int). */
 void igPsx2IopRpcConnection::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011D500, func_0011D500, func_001252B0};
     static const char* names[] = {"_sifData", "_dataMemory", "_sema"};
@@ -10191,8 +10247,9 @@ igMetaField* igPsx2File_k_isOpen;
 igMetaField* igPsx2File_k_stringFile;
 igMetaField* igPsx2File_k_prefix;
 
-/* Adds igPsx2File's own meta-fields after the inherited ones: `_fBuf`, `_bufSize`, `_bufPos`,
-   `_fileSize`, `_isBinary`, `_isOpen`, `_stringFile`, `_prefix`. */
+/* Adds igPsx2File's own meta-fields after the inherited ones, in order: `_fBuf` (memory
+   reference), `_bufSize` (int), `_bufPos` (int), `_fileSize` (int), `_isBinary` (int), `_isOpen`
+   (int), `_stringFile` (raw pointer), `_prefix` (string). */
 void igPsx2File::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011D500, func_0011AAF0};
     static const char* names[] = {"_fBuf", "_bufSize", "_bufPos", "_fileSize", "_isBinary", "_isOpen", "_stringFile", "_prefix"};

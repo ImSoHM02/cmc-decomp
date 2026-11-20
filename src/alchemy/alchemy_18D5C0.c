@@ -358,14 +358,15 @@ igMetaField* igDefaultInterfaceManager_k_controllerPointOfViewFunction;
 igMetaField* igDefaultInterfaceManager_k_keyDownFunction;
 igMetaField* igDefaultInterfaceManager_k_keyUpFunction;
 
-/* Adds igDefaultInterfaceManager's own meta-fields after the inherited ones:
-   `_mouseMotionFunction`, `_mouseButtonDownFunction`, `_mouseButtonUpFunction`,
-   `_windowMoveFunction`, `_windowResizeFunction`, `_windowCloseFunction`,
-   `_controllerJoystickMotionFunction`, `_controllerButtonDownFunction`,
-   `_controllerButtonUpFunction`, `_controllerButtonPressureFunction`,
-   `_controllerConnectionFunction`, `_controllerDisconnectionFunction`,
-   `_controllerSliderFunction`, `_controllerPointOfViewFunction`, `_keyDownFunction`,
-   `_keyUpFunction`. */
+/* Adds igDefaultInterfaceManager's own meta-fields after the inherited ones, in order:
+   `_mouseMotionFunction` (raw pointer), `_mouseButtonDownFunction` (raw pointer),
+   `_mouseButtonUpFunction` (raw pointer), `_windowMoveFunction` (raw pointer),
+   `_windowResizeFunction` (raw pointer), `_windowCloseFunction` (raw pointer),
+   `_controllerJoystickMotionFunction` (raw pointer), `_controllerButtonDownFunction` (raw
+   pointer), `_controllerButtonUpFunction` (raw pointer), `_controllerButtonPressureFunction` (raw
+   pointer), `_controllerConnectionFunction` (raw pointer), `_controllerDisconnectionFunction`
+   (raw pointer), `_controllerSliderFunction` (raw pointer), `_controllerPointOfViewFunction` (raw
+   pointer), `_keyDownFunction` (raw pointer), `_keyUpFunction` (raw pointer). */
 void igDefaultInterfaceManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_0011D500, func_0011D500, func_0011D500, func_0011D500,
@@ -590,9 +591,10 @@ igMetaField* igPsx2Window_k_bpp;
 igMetaField* igPsx2Window_k_alpha;
 igMetaField* igPsx2Window_k_bppDepth;
 
-/* Adds igPsx2Window's own meta-fields after the inherited ones: `_width`, `_height`, `_originX`,
-   `_originY`, `_vc`, `_controllerEnabled`, `_winName`, `_renderDestinationHandle`, `_open`,
-   `_bpp`, `_alpha`, `_bppDepth` (object references of igVisualContext). */
+/* Adds igPsx2Window's own meta-fields after the inherited ones, in order: `_width` (int),
+   `_height` (int), `_originX` (int), `_originY` (int), `_vc` (igVisualContext reference),
+   `_controllerEnabled` (bool), `_winName` (string), `_renderDestinationHandle` (int), `_open`
+   (bool), `_bpp` (int), `_alpha` (int), `_bppDepth` (int). */
 void igPsx2Window::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011EDB0, func_0012FF10,
@@ -681,8 +683,8 @@ igMetaField* igPsx2ControllerManager_k_multitap;
 igMetaField* igPsx2ControllerManager_k_validControllerManager;
 igMetaField* igPsx2ControllerManager_k_loadIRXs;
 
-/* Adds igPsx2ControllerManager's own meta-fields after the inherited ones: `_multitap`,
-   `_validControllerManager`, `_loadIRXs`. */
+/* Adds igPsx2ControllerManager's own meta-fields after the inherited ones, in order: `_multitap`
+   (enum), `_validControllerManager` (bool), `_loadIRXs` (bool). */
 void igPsx2ControllerManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_multitap", "_validControllerManager", "_loadIRXs"};
@@ -785,11 +787,13 @@ igMetaField* igPsx2Controller_k_hasPressure;
 igMetaField* igPsx2Controller_k_phase;
 igMetaField* igPsx2Controller_k_reseting;
 
-/* Adds igPsx2Controller's own meta-fields after the inherited ones: `_id`, `_curr_id`,
-   `_term_id`, `_buttonCount`, `_joyCount`, `_attachedWindow`, `_x`, `_y`, `_connected`, `_type`,
-   `_slot`, `_port`, `_buttonState`, `_dmaBuffer`, `_oldJoyX`, `_oldJoyY`, `_analogState`,
-   `_lockState`, `_usePressure`, `_hasPressure`, `_phase`, `_reseting` (object references of
-   igWindow). */
+/* Adds igPsx2Controller's own meta-fields after the inherited ones, in order: `_id` (unsigned
+   short), `_curr_id` (unsigned short), `_term_id` (unsigned short), `_buttonCount` (int),
+   `_joyCount` (unsigned short), `_attachedWindow` (igWindow reference), `_x` (float array), `_y`
+   (float array), `_connected` (bool), `_type` (enum), `_slot` (int), `_port` (int),
+   `_buttonState` (unsigned short), `_dmaBuffer` (raw pointer), `_oldJoyX` (unsigned char array),
+   `_oldJoyY` (unsigned char array), `_analogState` (bool), `_lockState` (bool), `_usePressure`
+   (bool), `_hasPressure` (bool), `_phase` (enum), `_reseting` (bool). */
 void igPsx2Controller::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_00116CD0, func_00116CD0, func_00116CD0, func_001252B0, func_00116CD0, func_0011EDB0,

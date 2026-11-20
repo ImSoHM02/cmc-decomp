@@ -396,6 +396,143 @@ def meta_comment(cls, method, body):
     return None
 
 
+# ---------------------------------------------------------------- field types (anames2)
+
+FIELDS_HEAD = re.compile(r"^Adds (\w+)'s own meta-fields after the inherited ones: ")
+_FACTORY = {}
+
+
+def factory_classes():
+    """{factory symbol: meta-field class}: a member `igXMetaField::instantiateFromPool` is its own
+    class; a C-linkage factory (`func_X`, `ig_..._instantiate_from_pool`) is the one meta-field
+    class whose `_Meta` its C body reads (`igXMetaField::_Meta`)."""
+    if _FACTORY:
+        return _FACTORY
+    head = re.compile(r'^(?:extern "C" )?igMetaField\*\s+(\w+)\(igMemoryPool\*\s*\w*\)\s*\{')
+    for p in sorted((ROOT / "src" / "alchemy").glob("*.c")):
+        lines = p.read_bytes().decode("utf-8").split("\n")
+        for i, line in enumerate(lines):
+            m = head.match(line)
+            if not m:
+                continue
+            body = []
+            for j in range(i + 1, min(i + 20, len(lines))):
+                if lines[j] == "}":
+                    break
+                body.append(lines[j])
+            metas = set(re.findall(r"\b(ig\w+MetaField)::_Meta\b", "\n".join(body)))
+            if len(metas) == 1:
+                _FACTORY[m.group(1)] = metas.pop()
+    return _FACTORY
+
+
+def value_type(mf):
+    """The value a meta-field class holds, in words: igIntMetaField `int`, igObjectRefMetaField
+    `object reference`, igVec3fMetaField `igVec3f`."""
+    core = mf[2:-len("MetaField")]
+    m = re.match(r"^((?:Vec|Matrix|Quaternion)\w*?)(Array)?$", core)
+    if m:
+        return "ig" + m.group(1) + (" array" if m.group(2) else "")
+    words = re.findall(r"[A-Z][a-z]*|\d+", core)
+    text = " ".join(w.lower() for w in words)
+    return (text.replace("object ref", "object reference").replace("memory ref", "memory reference")
+            .replace("raw ref", "raw pointer"))
+
+
+def fields_comment(cls, body):
+    """arkRegisterFields of the boilerplate shape: each new field's name and value type in the
+    order the names table gives them (the factories table is in the same order); an object
+    reference names the class it is set to. None when a factory's class is unknown."""
+    b = _plain(body)
+    fac = re.search(r"factories\[\] = \{(.*?)\}", b)
+    names = re.search(r"names\[\] = \{(.*?)\}", b)
+    if not fac or not names:
+        return None
+    # an entry may carry a cast to the table's type: `(igMetaFieldFactory)igXMetaField::...`
+    facs = [re.sub(r"^\(\w+\)\s*", "", f.strip()) for f in fac.group(1).split(",") if f.strip()]
+    fl = [n.strip().strip('"') for n in names.group(1).split(",") if n.strip()]
+    if len(facs) != len(fl):
+        return None
+    fmap = factory_classes()
+    types = []
+    for f in facs:
+        if f.endswith("::instantiateFromPool"):
+            mf = f.split("::")[0]
+        else:
+            mf = fmap.get(f)
+        if not mf or not mf.endswith("MetaField"):
+            return None
+        types.append(value_type(mf))
+    # the extras of field k sit between `func_0015DB30(meta, first + k)` and the next fetch
+    refs = {}
+    parts = re.split(r"func_0015DB30\(meta, first(?: \+ (\d+))?\)", b)
+    for k in range(1, len(parts), 2):
+        idx = int(parts[k]) if parts[k] else 0
+        # a block re-typing an inherited field (`func_0015DB50(meta, "_name")`) ends the segment
+        m = re.search(r"_metaObject = (\w+)::_Meta", parts[k + 1].split("func_0015DB50(")[0])
+        if m:
+            refs[idx] = m.group(1)
+    items = []
+    for k, (n, t) in enumerate(zip(fl, types)):
+        if k in refs and t.startswith("object reference"):
+            t = t.replace("object reference", "%s reference" % refs[k], 1)
+        items.append("`%s` (%s)" % (n, t))
+    text = "Adds %s's own meta-fields after the inherited ones, in order: %s." % (cls, ", ".join(items))
+    proxy = re.search(r"_abstractProxy = (\w+)::getClassMeta", b)
+    if proxy:
+        text += " Sets the abstract proxy, so that instantiating %s makes a %s." % (cls, proxy.group(1))
+    return text
+
+
+def retype_fields(path):
+    """(new text, [(head, comment)]): replaces aread2's/anames1's field-list comment above each
+    arkRegisterFields (it starts `Adds X's own meta-fields after the inherited ones: `) with
+    fields_comment's, and leaves any other comment alone."""
+    lines = path.read_bytes().decode("utf-8").split("\n")
+    out, changed = [], []
+    for i, line in enumerate(lines):
+        m = HEAD.match(line)
+        if m and m.group(2) == "arkRegisterFields" and line.rstrip().endswith("{") and out \
+                and out[-1].rstrip().endswith("*/"):
+            k = len(out) - 1
+            while k > 0 and not out[k].startswith("/*"):
+                k -= 1
+            old = _plain(" ".join(x.strip() for x in out[k:]))[3:-3].strip()
+            if FIELDS_HEAD.match(old) and FIELDS_HEAD.match(old).group(1) == m.group(1):
+                body = []
+                for j in range(i, len(lines)):
+                    body.append(lines[j])
+                    if lines[j] == "}":
+                        break
+                c = fields_comment(m.group(1), "\n".join(body))
+                # only the generated wording is replaced: a comment with more in it stays
+                if c and old == meta_comment(m.group(1), "arkRegisterFields", "\n".join(body)):
+                    del out[k:]
+                    out.extend(wrap(c))
+                    changed.append((line, c))
+        out.append(line)
+    return "\n".join(out), changed
+
+
+def field_types(units, dry, sample):
+    files = sorted((ROOT / "src" / "alchemy").glob("*.c"))
+    if units:
+        files = [p for p in files if p.stem in units]
+    every = []
+    for p in files:
+        if p.stem in SKIP_COMMENT_UNITS or p.stem >= "alchemy_23DC20":
+            continue
+        text, changed = retype_fields(p)
+        every += [(p.stem,) + a for a in changed]
+        print(f"  {p.stem}: {len(changed)} comments")
+        if changed and not dry:
+            p.write_bytes(text.encode("utf-8"))
+    print(f"total {len(every)}{' (dry run)' if dry else ''}")
+    if sample:
+        for u, h, c in random.Random(1).sample(every, min(sample, len(every))):
+            print(f"--- {u}: {h.strip()}\n    {c}")
+
+
 def wrap(c):
     parts, cur = [], "/* "
     for w in c.split(" "):
@@ -528,6 +665,7 @@ def main():
     ap.add_argument("--survey", nargs="?", const=str(OUT / "survey.txt"), metavar="FILE")
     ap.add_argument("--comments", action="store_true")
     ap.add_argument("--names", action="store_true")
+    ap.add_argument("--field-types", action="store_true")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--sample", type=int, default=0)
@@ -539,6 +677,9 @@ def main():
         return
     if a.comments:
         comments(set(a.units), a.dry_run, a.sample)
+        return
+    if a.field_types:
+        field_types(set(a.units), a.dry_run, a.sample)
         return
     if a.survey or a.report:
         asm = namefill.Asm()

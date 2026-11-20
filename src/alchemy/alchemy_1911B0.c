@@ -1113,8 +1113,8 @@ igMetaObject* igCapabilityManager::getStaticMeta() {
 
 igMetaField* igVisualContextCapabilityManager_k_visualContext;
 
-/* Adds igVisualContextCapabilityManager's own meta-fields after the inherited ones:
-   `_visualContext` (object references of igVisualContext). */
+/* Adds igVisualContextCapabilityManager's own meta-fields after the inherited ones, in order:
+   `_visualContext` (igVisualContext reference). */
 void igVisualContextCapabilityManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_visualContext"};
@@ -1263,8 +1263,8 @@ igMetaObject* igVertexArray2Helper::getClassMeta() {
 
 igMetaField* igVertexArray2Helper_k_vertexArray;
 
-/* Adds igVertexArray2Helper's own meta-fields after the inherited ones: `_vertexArray` (object
-   references of igVertexArray2). */
+/* Adds igVertexArray2Helper's own meta-fields after the inherited ones, in order: `_vertexArray`
+   (igVertexArray2 reference). */
 void igVertexArray2Helper::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_vertexArray"};
@@ -1323,9 +1323,10 @@ igMetaField* igVertexArray2_k_objList;
 igMetaField* igVertexArray2_k_vertexStream;
 igMetaField* igVertexArray2_k_internalBuffer;
 
-/* Adds igVertexArray2's own meta-fields after the inherited ones: `_objList`, `_vertexStream`,
-   `_internalBuffer` (object references of igObjectList, igVertexStream, igObject). Sets the
-   abstract proxy, so that instantiating igVertexArray2 makes a igPsx2VertexArray2. */
+/* Adds igVertexArray2's own meta-fields after the inherited ones, in order: `_objList`
+   (igObjectList reference), `_vertexStream` (igVertexStream reference), `_internalBuffer`
+   (igObject reference). Sets the abstract proxy, so that instantiating igVertexArray2 makes a
+   igPsx2VertexArray2. */
 void igVertexArray2::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_objList", "_vertexStream", "_internalBuffer"};
@@ -1451,10 +1452,10 @@ igMetaField* igVertexStream_k_accessMode;
 igMetaField* igVertexStream_k_primitive;
 igMetaField* igVertexStream_k_streamMode;
 
-/* Adds igVertexStream's own meta-fields after the inherited ones: `_stream`, `_isConfigured`,
-   `_vertexDataList`, `_accessMode`, `_primitive`, `_streamMode` (object references of
-   igVertexDataList). Sets the abstract proxy, so that instantiating igVertexStream makes a
-   igPsx2VertexStream. */
+/* Adds igVertexStream's own meta-fields after the inherited ones, in order: `_stream` (raw
+   pointer), `_isConfigured` (bool), `_vertexDataList` (igVertexDataList reference), `_accessMode`
+   (enum), `_primitive` (enum), `_streamMode` (enum). Sets the abstract proxy, so that
+   instantiating igVertexStream makes a igPsx2VertexStream. */
 void igVertexStream::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011D500, func_0012FF10, func_0011EDB0, func_00128E30, func_00128E30, func_00128E30};
     static const char* names[] = {"_stream", "_isConfigured", "_vertexDataList", "_accessMode", "_primitive", "_streamMode"};
@@ -1628,9 +1629,9 @@ igMetaField* igVertexData_k_componentSize;
 igMetaField* igVertexData_k_userID;
 igMetaField* igVertexData_k_componentFraction;
 
-/* Adds igVertexData's own meta-fields after the inherited ones: `_data`, `_componentType`,
-   `_componentIndex`, `_componentSize`, `_userID`, `_componentFraction` (object references of
-   igDataList). */
+/* Adds igVertexData's own meta-fields after the inherited ones, in order: `_data` (igDataList
+   reference), `_componentType` (enum), `_componentIndex` (unsigned int), `_componentSize`
+   (unsigned int), `_userID` (int), `_componentFraction` (unsigned int). */
 void igVertexData::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_00128E30, func_00117A90, func_00117A90, func_001252B0, func_00117A90};
     static const char* names[] = {"_data", "_componentType", "_componentIndex", "_componentSize", "_userID", "_componentFraction"};
@@ -1700,10 +1701,10 @@ igMetaField* igVertexArray1_1_k_blendIndex;
 igMetaField* igVertexArray1_1_k_pointSpriteSize;
 igMetaField* igVertexArray1_1_k_memPool;
 
-/* Adds igVertexArray1_1's own meta-fields after the inherited ones: `_vertexFormat`,
-   `_blendWeights`, `_blendIndices`, `_blendIndex`, `_pointSpriteSize`, `_memPool` (object
-   references of igMemoryPool). Sets the abstract proxy, so that instantiating igVertexArray1_1
-   makes a igPsx2VertexArray1_1. */
+/* Adds igVertexArray1_1's own meta-fields after the inherited ones, in order: `_vertexFormat`
+   (struct), `_blendWeights` (memory reference), `_blendIndices` (memory reference), `_blendIndex`
+   (unsigned int), `_pointSpriteSize` (memory reference), `_memPool` (igMemoryPool reference).
+   Sets the abstract proxy, so that instantiating igVertexArray1_1 makes a igPsx2VertexArray1_1. */
 void igVertexArray1_1::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_00121250, func_00121250, func_00117A90, func_00121250, func_0011EDB0};
     static const char* names[] = {"_vertexFormat", "_blendWeights", "_blendIndices", "_blendIndex", "_pointSpriteSize", "_memPool"};
@@ -1800,9 +1801,9 @@ igMetaField* igVertexArray_k_numVerts;
 igMetaField* igVertexArray_k_vtype;
 igMetaField* igVertexArray_k_usageFlags;
 
-/* Adds igVertexArray's own meta-fields after the inherited ones: `_vdata`, `_numVerts`, `_vtype`,
-   `_usageFlags`. Sets the abstract proxy, so that instantiating igVertexArray makes a
-   igPsx2VertexArray1_1. */
+/* Adds igVertexArray's own meta-fields after the inherited ones, in order: `_vdata` (memory
+   reference), `_numVerts` (unsigned int), `_vtype` (unsigned int), `_usageFlags` (unsigned int).
+   Sets the abstract proxy, so that instantiating igVertexArray makes a igPsx2VertexArray1_1. */
 void igVertexArray::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_00117A90, func_00117A90, func_00117A90};
     static const char* names[] = {"_vdata", "_numVerts", "_vtype", "_usageFlags"};
@@ -2002,9 +2003,9 @@ igMetaField* igPrimLengthArray_k_lengthData;
 igMetaField* igPrimLengthArray_k_numStrips;
 igMetaField* igPrimLengthArray_k_dataSize;
 
-/* Adds igPrimLengthArray's own meta-fields after the inherited ones: `_lengthData`, `_numStrips`,
-   `_dataSize`. Sets the abstract proxy, so that instantiating igPrimLengthArray makes a
-   igPrimLengthArray1_1. */
+/* Adds igPrimLengthArray's own meta-fields after the inherited ones, in order: `_lengthData`
+   (memory reference), `_numStrips` (unsigned int), `_dataSize` (unsigned int). Sets the abstract
+   proxy, so that instantiating igPrimLengthArray makes a igPrimLengthArray1_1. */
 void igPrimLengthArray::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_00117A90, func_00117A90};
     static const char* names[] = {"_lengthData", "_numStrips", "_dataSize"};
@@ -2118,13 +2119,14 @@ igMetaField* igPointSpriteExt_k_frustumTop;
 igMetaField* igPointSpriteExt_k_frustumNear;
 igMetaField* igPointSpriteExt_k_frustumFar;
 
-/* Adds igPointSpriteExt's own meta-fields after the inherited ones: `_context`, `_vertexArray`,
-   `_spriteSize`, `_inSpriteMode`, `_spriteSizeSpace`, `_previousModelview`,
-   `_previousProjection`, `_orthoMatrix`, `_modelviewMatrix`, `_modelviewMatrixFrustum`,
-   `_currentWindowWidth`, `_currentWindowHeight`, `_frustumLeft`, `_frustumRight`,
-   `_frustumBottom`, `_frustumTop`, `_frustumNear`, `_frustumFar` (object references of
-   igVisualContext, igVertexArray). Sets the abstract proxy, so that instantiating
-   igPointSpriteExt makes a igPsx2PointSpriteExt. */
+/* Adds igPointSpriteExt's own meta-fields after the inherited ones, in order: `_context`
+   (igVisualContext reference), `_vertexArray` (igVertexArray reference), `_spriteSize` (float),
+   `_inSpriteMode` (bool), `_spriteSizeSpace` (enum), `_previousModelview` (igMatrix44f),
+   `_previousProjection` (igMatrix44f), `_orthoMatrix` (igMatrix44f), `_modelviewMatrix`
+   (igMatrix44f), `_modelviewMatrixFrustum` (igMatrix44f), `_currentWindowWidth` (int),
+   `_currentWindowHeight` (int), `_frustumLeft` (float), `_frustumRight` (float), `_frustumBottom`
+   (float), `_frustumTop` (float), `_frustumNear` (float), `_frustumFar` (float). Sets the
+   abstract proxy, so that instantiating igPointSpriteExt makes a igPsx2PointSpriteExt. */
 void igPointSpriteExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, ig_float_meta_field_instantiate_from_pool, func_0012FF10, func_00128E30, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_001252B0, func_001252B0, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_context", "_vertexArray", "_spriteSize", "_inSpriteMode", "_spriteSizeSpace", "_previousModelview", "_previousProjection", "_orthoMatrix", "_modelviewMatrix", "_modelviewMatrixFrustum", "_currentWindowWidth", "_currentWindowHeight", "_frustumLeft", "_frustumRight", "_frustumBottom", "_frustumTop", "_frustumNear", "_frustumFar"};
@@ -2238,13 +2240,16 @@ igMetaField* igParticleArray_k_setConstant;
 igMetaField* igParticleArray_k_configured;
 igMetaField* igParticleArray_k_updateFunction;
 
-/* Adds igParticleArray's own meta-fields after the inherited ones: `_particleFormat`, `_maxNum`,
-   `_arrayIndex`, `_particleLifeStart`, `_particleLifeEnd`, `_currentTime`, `_particleDataSize`,
-   `_particleArray`, `_internalVertexArray`, `_context`, `_pointSpriteInterface`,
-   `_particleOffset`, `_particleNum`, `_primLengthArrayNum`, `_primLengthArrayOffset`,
-   `_primLengthArray`, `_setConstant`, `_configured`, `_updateFunction` (object references of
-   igParticleFormat, igVertexArray, igVisualContext, igPointSpriteExt, igPrimLengthArray). Sets
-   the abstract proxy, so that instantiating igParticleArray makes a igPsx2ParticleArray. */
+/* Adds igParticleArray's own meta-fields after the inherited ones, in order: `_particleFormat`
+   (igParticleFormat reference), `_maxNum` (unsigned int), `_arrayIndex` (unsigned int),
+   `_particleLifeStart` (float), `_particleLifeEnd` (float), `_currentTime` (float),
+   `_particleDataSize` (unsigned int), `_particleArray` (memory reference), `_internalVertexArray`
+   (igVertexArray reference), `_context` (igVisualContext reference), `_pointSpriteInterface`
+   (igPointSpriteExt reference), `_particleOffset` (unsigned int), `_particleNum` (unsigned int),
+   `_primLengthArrayNum` (int), `_primLengthArrayOffset` (int), `_primLengthArray`
+   (igPrimLengthArray reference), `_setConstant` (bool), `_configured` (bool), `_updateFunction`
+   (raw pointer). Sets the abstract proxy, so that instantiating igParticleArray makes a
+   igPsx2ParticleArray. */
 void igParticleArray::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_00117A90, func_00117A90, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, func_00117A90, func_00121250, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00117A90, func_00117A90, func_001252B0, func_001252B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0011D500};
     static const char* names[] = {"_particleFormat", "_maxNum", "_arrayIndex", "_particleLifeStart", "_particleLifeEnd", "_currentTime", "_particleDataSize", "_particleArray", "_internalVertexArray", "_context", "_pointSpriteInterface", "_particleOffset", "_particleNum", "_primLengthArrayNum", "_primLengthArrayOffset", "_primLengthArray", "_setConstant", "_configured", "_updateFunction"};
@@ -2378,8 +2383,9 @@ igMetaField* igParticleFormat_k_primType;
 igMetaField* igParticleFormat_k_spriteType;
 igMetaField* igParticleFormat_k_spriteSpace;
 
-/* Adds igParticleFormat's own meta-fields after the inherited ones: `_position`, `_color`,
-   `_width`, `_height`, `_textureCoord`, `_primType`, `_spriteType`, `_spriteSpace`. */
+/* Adds igParticleFormat's own meta-fields after the inherited ones, in order: `_position` (enum),
+   `_color` (enum), `_width` (enum), `_height` (enum), `_textureCoord` (enum), `_primType` (enum),
+   `_spriteType` (enum), `_spriteSpace` (enum). */
 void igParticleFormat::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_00128E30, func_00128E30, func_00128E30, func_00128E30, func_00128E30, func_00128E30, func_00128E30};
     static const char* names[] = {"_position", "_color", "_width", "_height", "_textureCoord", "_primType", "_spriteType", "_spriteSpace"};
@@ -2552,7 +2558,7 @@ igMetaObject* igLineWidthExt::getClassMeta() {
 
 igMetaField* igLineWidthExt_k_fWidth;
 
-/* Adds igLineWidthExt's own meta-fields after the inherited ones: `_fWidth`. */
+/* Adds igLineWidthExt's own meta-fields after the inherited ones, in order: `_fWidth` (float). */
 void igLineWidthExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_fWidth"};
@@ -2601,9 +2607,10 @@ igMetaField* igIndexArray_k_dataSize;
 igMetaField* igIndexArray_k_usageFlags;
 igMetaField* igIndexArray_k_memPool;
 
-/* Adds igIndexArray's own meta-fields after the inherited ones: `_indexData`, `_numIndices`,
-   `_dataSize`, `_usageFlags`, `_memPool` (object references of igMemoryPool). Sets the abstract
-   proxy, so that instantiating igIndexArray makes a igPsx2IndexArray. */
+/* Adds igIndexArray's own meta-fields after the inherited ones, in order: `_indexData` (memory
+   reference), `_numIndices` (unsigned int), `_dataSize` (enum), `_usageFlags` (unsigned int),
+   `_memPool` (igMemoryPool reference). Sets the abstract proxy, so that instantiating
+   igIndexArray makes a igPsx2IndexArray. */
 void igIndexArray::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_00117A90, func_00128E30, func_00117A90, func_0011EDB0};
     static const char* names[] = {"_indexData", "_numIndices", "_dataSize", "_usageFlags", "_memPool"};
@@ -2844,11 +2851,14 @@ igMetaField* igImage_k_compressed;
 igMetaField* igImage_k_bitsDepth;
 igMetaField* igImage_k_pNameString;
 
-/* Adds igImage's own meta-fields after the inherited ones: `_px`, `_py`, `_pz`, `_ps`, `_order`,
-   `_bitsRed`, `_bitsGrn`, `_bitsBlu`, `_bitsAlpha`, `_pfmt`, `_imageSize`, `_pImage`, `_pName`,
-   `_localImage`, `_bitsInt`, `_pClut`, `_bitsIdx`, `_bytesPerRow`, `_compressed`, `_bitsDepth`,
-   `_pNameString` (object references of igClut). Sets the abstract proxy, so that instantiating
-   igImage makes a igPsx2Image. */
+/* Adds igImage's own meta-fields after the inherited ones, in order: `_px` (unsigned int), `_py`
+   (unsigned int), `_pz` (unsigned int), `_ps` (unsigned int), `_order` (unsigned int), `_bitsRed`
+   (unsigned int), `_bitsGrn` (unsigned int), `_bitsBlu` (unsigned int), `_bitsAlpha` (unsigned
+   int), `_pfmt` (enum), `_imageSize` (int), `_pImage` (memory reference), `_pName` (memory
+   reference), `_localImage` (bool), `_bitsInt` (unsigned int), `_pClut` (igClut reference),
+   `_bitsIdx` (unsigned int), `_bytesPerRow` (int), `_compressed` (bool), `_bitsDepth` (unsigned
+   int), `_pNameString` (string). Sets the abstract proxy, so that instantiating igImage makes a
+   igPsx2Image. */
 void igImage::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00117A90, func_00117A90, func_00117A90, func_00117A90, func_00117A90, func_00117A90, func_00117A90, func_00117A90, func_00117A90, func_00128E30, func_001252B0, func_00121250, func_00121250, func_0012FF10, func_00117A90, func_0011EDB0, func_00117A90, func_001252B0, func_0012FF10, func_00117A90, func_0011AAF0};
     static const char* names[] = {"_px", "_py", "_pz", "_ps", "_order", "_bitsRed", "_bitsGrn", "_bitsBlu", "_bitsAlpha", "_pfmt", "_imageSize", "_pImage", "_pName", "_localImage", "_bitsInt", "_pClut", "_bitsIdx", "_bytesPerRow", "_compressed", "_bitsDepth", "_pNameString"};
@@ -3131,8 +3141,8 @@ igMetaObject* igCustomStateField::getClassMeta() {
 igMetaField* igCustomStateField_k_stateCollectionHandle;
 igMetaField* igCustomStateField_k_stateField;
 
-/* Adds igCustomStateField's own meta-fields after the inherited ones: `_stateCollectionHandle`,
-   `_stateField` (object references of igMetaField). */
+/* Adds igCustomStateField's own meta-fields after the inherited ones, in order:
+   `_stateCollectionHandle` (unsigned int), `_stateField` (igMetaField reference). */
 void igCustomStateField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00117A90, func_0011EDB0};
     static const char* names[] = {"_stateCollectionHandle", "_stateField"};
@@ -3234,7 +3244,8 @@ igMetaObject* igCustomStateCollection::getClassMeta() {
 igMetaField* igCustomStateCollection_k_name;
 igMetaField* igCustomStateCollection_k_flags;
 
-/* Adds igCustomStateCollection's own meta-fields after the inherited ones: `_name`, `_flags`. */
+/* Adds igCustomStateCollection's own meta-fields after the inherited ones, in order: `_name`
+   (string), `_flags` (unsigned int). */
 void igCustomStateCollection::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_00117A90};
     static const char* names[] = {"_name", "_flags"};
@@ -3414,8 +3425,8 @@ igMetaObject* igDecalExt::getClassMeta() {
 
 igMetaField* igDecalExt_k_decalOffset;
 
-/* Adds igDecalExt's own meta-fields after the inherited ones: `_decalOffset`. Sets the abstract
-   proxy, so that instantiating igDecalExt makes a igPsx2DecalExt. */
+/* Adds igDecalExt's own meta-fields after the inherited ones, in order: `_decalOffset` (unsigned
+   int). Sets the abstract proxy, so that instantiating igDecalExt makes a igPsx2DecalExt. */
 void igDecalExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00117A90};
     static const char* names[] = {"_decalOffset"};
@@ -3484,9 +3495,10 @@ igMetaField* igClut_k_clutSize;
 igMetaField* igClut_k_clutDirty;
 igMetaField* igClut_k_isAlphaScaled;
 
-/* Adds igClut's own meta-fields after the inherited ones: `_fmt`, `_numEntries`, `_stride`,
-   `_pData`, `_clutSize`, `_clutDirty`, `_isAlphaScaled`. Sets the abstract proxy, so that
-   instantiating igClut makes a igPsx2Clut. */
+/* Adds igClut's own meta-fields after the inherited ones, in order: `_fmt` (enum), `_numEntries`
+   (unsigned int), `_stride` (int), `_pData` (memory reference), `_clutSize` (int), `_clutDirty`
+   (bool), `_isAlphaScaled` (bool). Sets the abstract proxy, so that instantiating igClut makes a
+   igPsx2Clut. */
 void igClut::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_00117A90, func_001252B0, func_00121250, func_001252B0, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_fmt", "_numEntries", "_stride", "_pData", "_clutSize", "_clutDirty", "_isAlphaScaled"};
@@ -3576,8 +3588,9 @@ igMetaObject* igBlendEquationExt::getClassMeta() {
 
 igMetaField* igBlendEquationExt_k_equation;
 
-/* Adds igBlendEquationExt's own meta-fields after the inherited ones: `_equation`. Sets the
-   abstract proxy, so that instantiating igBlendEquationExt makes a igPsx2BlendEquationExt. */
+/* Adds igBlendEquationExt's own meta-fields after the inherited ones, in order: `_equation`
+   (enum). Sets the abstract proxy, so that instantiating igBlendEquationExt makes a
+   igPsx2BlendEquationExt. */
 void igBlendEquationExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30};
     static const char* names[] = {"_equation"};
@@ -3662,8 +3675,10 @@ igMetaField* igTgaLoader_k_nextChar;
 igMetaField* igTgaLoader_k_limitChar;
 igMetaField* igTgaLoader_k_sbpr;
 
-/* Adds igTgaLoader's own meta-fields after the inherited ones: `_file`, `_palette`, `_tempMap`,
-   `_tempRow`, `_bCount`, `_bType`, `_psize`, `_nextChar`, `_limitChar`, `_sbpr`. */
+/* Adds igTgaLoader's own meta-fields after the inherited ones, in order: `_file` (object
+   reference), `_palette` (memory reference), `_tempMap` (memory reference), `_tempRow` (memory
+   reference), `_bCount` (int), `_bType` (int), `_psize` (int), `_nextChar` (int), `_limitChar`
+   (int), `_sbpr` (int). */
 void igTgaLoader::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_00121250, func_00121250, func_00121250, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0};
     static const char* names[] = {"_file", "_palette", "_tempMap", "_tempRow", "_bCount", "_bType", "_psize", "_nextChar", "_limitChar", "_sbpr"};
@@ -3746,7 +3761,8 @@ igMetaObject* igFileImage::getStaticMeta() {
 
 igMetaField* igFileImagePng_k_file;
 
-/* Adds igFileImagePng's own meta-fields after the inherited ones: `_file`. */
+/* Adds igFileImagePng's own meta-fields after the inherited ones, in order: `_file` (object
+   reference). */
 void igFileImagePng::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_file"};
@@ -3881,10 +3897,11 @@ igMetaField* igPsx2VertexStream_k_renderListHandle;
 igMetaField* igPsx2VertexStream_k_dmaBuffer;
 igMetaField* igPsx2VertexStream_k_dmaBufferStruct;
 
-/* Adds igPsx2VertexStream's own meta-fields after the inherited ones: `_scaleAlphaState`,
-   `_syncSequence`, `_textureCoordCompiled`, `_multipassCompiled`, `_blendMatrixCount`,
-   `_blendIndexCount`, `_vertexCountCompiled`, `_renderListHandle`, `_dmaBuffer`,
-   `_dmaBufferStruct`. */
+/* Adds igPsx2VertexStream's own meta-fields after the inherited ones, in order:
+   `_scaleAlphaState` (bool), `_syncSequence` (unsigned long), `_textureCoordCompiled` (unsigned
+   int array), `_multipassCompiled` (unsigned int), `_blendMatrixCount` (unsigned int),
+   `_blendIndexCount` (unsigned int), `_vertexCountCompiled` (unsigned int), `_renderListHandle`
+   (int), `_dmaBuffer` (memory reference), `_dmaBufferStruct` (memory reference). */
 void igPsx2VertexStream::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_001173B0, (igMetaFieldFactory)igUnsignedIntArrayMetaField::instantiateFromPool, func_00117A90, func_00117A90, func_00117A90, func_00117A90, func_001252B0, func_00121250, func_00121250};
     static const char* names[] = {"_scaleAlphaState", "_syncSequence", "_textureCoordCompiled", "_multipassCompiled", "_blendMatrixCount", "_blendIndexCount", "_vertexCountCompiled", "_renderListHandle", "_dmaBuffer", "_dmaBufferStruct"};
@@ -3998,9 +4015,10 @@ igMetaField* igPsx2VertexArray1_1_k_lSequence;
 igMetaField* D_00471B48;
 igMetaField* igPsx2VertexArray1_1_k_multipassCompiled;
 
-/* Adds igPsx2VertexArray1_1's own meta-fields after the inherited ones: `_pBlendedVertsList`,
-   `_pBlendedNormsList`, `_pWaitSeqList`, `_lastArrayUsed`, `_lSequence`, `_textureCoordCompiled`,
-   `_multipassCompiled` (object references of igPointerList, igPointerList, igPsx2LongList). */
+/* Adds igPsx2VertexArray1_1's own meta-fields after the inherited ones, in order:
+   `_pBlendedVertsList` (igPointerList reference), `_pBlendedNormsList` (igPointerList reference),
+   `_pWaitSeqList` (igPsx2LongList reference), `_lastArrayUsed` (int), `_lSequence` (long),
+   `_textureCoordCompiled` (int array), `_multipassCompiled` (int). */
 void igPsx2VertexArray1_1::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, func_001252B0};
     static const char* names[] = {"_pBlendedVertsList", "_pBlendedNormsList", "_pWaitSeqList", "_lastArrayUsed", "_lSequence", "_textureCoordCompiled", "_multipassCompiled"};
@@ -4135,9 +4153,9 @@ igMetaField* igPsx2UserUCodeExt_k_currentDListHandle;
 igMetaField* igPsx2UserUCodeExt_k_pDLists;
 igMetaField* igPsx2UserUCodeExt_k_bCompiling;
 
-/* Adds igPsx2UserUCodeExt's own meta-fields after the inherited ones: `_context`,
-   `_currentDListHandle`, `_pDLists`, `_bCompiling` (object references of igPsx2VisualContext,
-   igIntMetaField, igRawRefMetaField). */
+/* Adds igPsx2UserUCodeExt's own meta-fields after the inherited ones, in order: `_context`
+   (igPsx2VisualContext reference), `_currentDListHandle` (igIntMetaField reference), `_pDLists`
+   (igRawRefMetaField reference), `_bCompiling` (bool). */
 void igPsx2UserUCodeExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_context", "_currentDListHandle", "_pDLists", "_bCompiling"};
@@ -4204,9 +4222,9 @@ igMetaField* igPsx2ScissorExt_k_scissorOrgY;
 igMetaField* igPsx2ScissorExt_k_scissorWidth;
 igMetaField* igPsx2ScissorExt_k_scissorHeight;
 
-/* Adds igPsx2ScissorExt's own meta-fields after the inherited ones: `_context`, `_scissorEnable`,
-   `_scissorOrgX`, `_scissorOrgY`, `_scissorWidth`, `_scissorHeight` (object references of
-   igPsx2VisualContext). */
+/* Adds igPsx2ScissorExt's own meta-fields after the inherited ones, in order: `_context`
+   (igPsx2VisualContext reference), `_scissorEnable` (bool), `_scissorOrgX` (int), `_scissorOrgY`
+   (int), `_scissorWidth` (int), `_scissorHeight` (int). */
 void igPsx2ScissorExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0012FF10, func_001252B0, func_001252B0, func_001252B0, func_001252B0};
     static const char* names[] = {"_context", "_scissorEnable", "_scissorOrgX", "_scissorOrgY", "_scissorWidth", "_scissorHeight"};
@@ -4262,8 +4280,8 @@ igMetaObject* igPointSpriteExt::getStaticMeta() {
 
 igMetaField* igPsx2PointSpriteExt_k_context;
 
-/* Adds igPsx2PointSpriteExt's own meta-fields after the inherited ones: `_context` (object
-   references of igPsx2VisualContext). */
+/* Adds igPsx2PointSpriteExt's own meta-fields after the inherited ones, in order: `_context`
+   (igPsx2VisualContext reference). */
 void igPsx2PointSpriteExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_context"};
@@ -4318,8 +4336,9 @@ igMetaField* igPsx2ParticleArray_k_ps2ParticleFormat;
 igMetaField* igPsx2ParticleArray_k_bSynchronize;
 igMetaField* igPsx2ParticleArray_k_lSequence;
 
-/* Adds igPsx2ParticleArray's own meta-fields after the inherited ones: `_hardwareSupport`,
-   `_currentEditIndex`, `_ps2ParticleFormat`, `_bSynchronize`, `_lSequence`. */
+/* Adds igPsx2ParticleArray's own meta-fields after the inherited ones, in order:
+   `_hardwareSupport` (bool), `_currentEditIndex` (unsigned int), `_ps2ParticleFormat` (raw
+   pointer), `_bSynchronize` (bool), `_lSequence` (long). */
 void igPsx2ParticleArray::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_00117A90, func_0011D500, func_0012FF10, (igMetaFieldFactory)igLongMetaField::instantiateFromPool};
     static const char* names[] = {"_hardwareSupport", "_currentEditIndex", "_ps2ParticleFormat", "_bSynchronize", "_lSequence"};
@@ -4457,9 +4476,9 @@ igMetaField* igPsx2MultiTextureExt_k_blendC;
 igMetaField* igPsx2MultiTextureExt_k_blendD;
 igMetaField* igPsx2MultiTextureExt_k_blendFIX;
 
-/* Adds igPsx2MultiTextureExt's own meta-fields after the inherited ones: `_context`,
-   `_blendFunction`, `_blendingState`, `_blendA`, `_blendB`, `_blendC`, `_blendD`, `_blendFIX`
-   (object references of igPsx2VisualContext). */
+/* Adds igPsx2MultiTextureExt's own meta-fields after the inherited ones, in order: `_context`
+   (igPsx2VisualContext reference), `_blendFunction` (enum), `_blendingState` (bool), `_blendA`
+   (enum), `_blendB` (enum), `_blendC` (enum), `_blendD` (enum), `_blendFIX` (unsigned char). */
 void igPsx2MultiTextureExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_00128E30, func_0012FF10, func_00128E30, func_00128E30, func_00128E30, func_00128E30, (igMetaFieldFactory)igUnsignedCharMetaField::instantiateFromPool};
     static const char* names[] = {"_context", "_blendFunction", "_blendingState", "_blendA", "_blendB", "_blendC", "_blendD", "_blendFIX"};
@@ -4636,8 +4655,8 @@ igMetaObject* igDisableExt::getStaticMeta() {
 
 igMetaField* igPsx2DisableExt_k_context;
 
-/* Adds igPsx2DisableExt's own meta-fields after the inherited ones: `_context` (object references
-   of igPsx2VisualContext). */
+/* Adds igPsx2DisableExt's own meta-fields after the inherited ones, in order: `_context`
+   (igPsx2VisualContext reference). */
 void igPsx2DisableExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_context"};
@@ -4691,8 +4710,8 @@ igMetaObject* igDecalExt::getStaticMeta() {
 igMetaField* igPsx2DecalExt_k_context;
 igMetaField* igPsx2DecalExt_k_offsetUnits;
 
-/* Adds igPsx2DecalExt's own meta-fields after the inherited ones: `_context`, `_offsetUnits`
-   (object references of igPsx2VisualContext). */
+/* Adds igPsx2DecalExt's own meta-fields after the inherited ones, in order: `_context`
+   (igPsx2VisualContext reference), `_offsetUnits` (unsigned int). */
 void igPsx2DecalExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_00117A90};
     static const char* names[] = {"_context", "_offsetUnits"};
@@ -4745,7 +4764,8 @@ igMetaObject* igClut::getStaticMeta() {
 igMetaField* igPsx2Clut_k_id;
 igMetaField* igPsx2Clut_k_refCount;
 
-/* Adds igPsx2Clut's own meta-fields after the inherited ones: `_id`, `_refCount`. */
+/* Adds igPsx2Clut's own meta-fields after the inherited ones, in order: `_id` (int), `_refCount`
+   (int). */
 void igPsx2Clut::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0};
     static const char* names[] = {"_id", "_refCount"};
@@ -4798,8 +4818,8 @@ igMetaObject* igBlendEquationExt::getStaticMeta() {
 
 igMetaField* igPsx2BlendEquationExt_k_context;
 
-/* Adds igPsx2BlendEquationExt's own meta-fields after the inherited ones: `_context` (object
-   references of igPsx2VisualContext). */
+/* Adds igPsx2BlendEquationExt's own meta-fields after the inherited ones, in order: `_context`
+   (igPsx2VisualContext reference). */
 void igPsx2BlendEquationExt::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_context"};

@@ -1729,7 +1729,7 @@ igMetaObject* igVec4fMetaField::getStaticMeta() {
 
 igMetaField* igVec4fArrayMetaField_k_num;
 
-/* Adds igVec4fArrayMetaField's own meta-fields after the inherited ones: `_num`. */
+/* Adds igVec4fArrayMetaField's own meta-fields after the inherited ones, in order: `_num` (int). */
 void igVec4fArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -1900,7 +1900,8 @@ igMetaObject* igVolume::getStaticMeta() {
 igMetaField* igSphere_k_center;
 igMetaField* igSphere_k_radius;
 
-/* Adds igSphere's own meta-fields after the inherited ones: `_center`, `_radius`. */
+/* Adds igSphere's own meta-fields after the inherited ones, in order: `_center` (igVec3f),
+   `_radius` (float). */
 void igSphere::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool};
@@ -2003,7 +2004,8 @@ igMetaField* igRay_k_pos;
 igMetaField* igRay_k_dir;
 igMetaField* igRay_k_len;
 
-/* Adds igRay's own meta-fields after the inherited ones: `_pos`, `_dir`, `_len`. */
+/* Adds igRay's own meta-fields after the inherited ones, in order: `_pos` (igVec3f), `_dir`
+   (igVec3f), `_len` (float). */
 void igRay::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool,
@@ -2067,7 +2069,8 @@ igMetaField* igPlane_k_norm;
 igMetaField* igPlane_k_offset;
 igMetaField* igPlane_k_octant;
 
-/* Adds igPlane's own meta-fields after the inherited ones: `_norm`, `_offset`, `_octant`. */
+/* Adds igPlane's own meta-fields after the inherited ones, in order: `_norm` (igVec3f), `_offset`
+   (float), `_octant` (enum). */
 void igPlane::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool, func_00128E30};
@@ -3065,7 +3068,8 @@ igMetaObject* igAABox::getClassMeta() {
 igMetaField* igAABox_k_min;
 igMetaField* igAABox_k_max;
 
-/* Adds igAABox's own meta-fields after the inherited ones: `_min`, `_max`. */
+/* Adds igAABox's own meta-fields after the inherited ones, in order: `_min` (igVec3f), `_max`
+   (igVec3f). */
 void igAABox::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool,
