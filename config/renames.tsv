@@ -4692,3 +4692,21 @@ func_00241250	ig_ps2_microcode_set_parent	function	aread5	block a: parent pointe
 func_002417C0	ig_ps2_microcode_get_name	function	aread5	returns the heap name at 0x2C of block i; printed by the watchdog dump
 func_00241820	ig_ps2_microcode_is_loaded	function	aread5	returns bit 0 of word 0x0C of block i (set by 0x240FA0, cleared by 0x240E00)
 func_00241840	ig_ps2_microcode_find	function	aread5	strcmp over the names of blocks 0..D_0047A420, returns the index or -1
+func_00242000	p2SetDisplayFrameCount	function	aread5	its own error string "p2SetDisplayFrameCount: invalid frame count, %d" (the layer's real C name; accepts 1 or 2)
+func_00246380	p2PreviousFinishFuncDonePredicate	function	aread5	0x245D50 registers it with 0x246400 under the string "p2PreviousFinishFuncDonePredicate"; 0x246390 adds it as a packet predicate
+func_00243E80	ig_ps2_display_close	function	aread5	prints "Alchemy display closed", removes the VIF1/VIF0/GIF DMA handlers; igPsx2VisualContext slot 0x24
+func_002454F0	ig_ps2_dma_vif0_handler	function	aread5	AddDmacHandler(0, ...) in 0x245A20; clears bit 0x20 of D_0047EC40/48, calls 0x2452B0, sync; ei
+func_00245550	ig_ps2_dma_vif1_handler	function	aread5	AddDmacHandler(1, ...) in 0x245A20
+func_002456F0	ig_ps2_dma_gif_handler	function	aread5	AddDmacHandler(2, ...) in 0x245A20
+func_00245A20	ig_ps2_dma_channel_init	function	aread5	per channel: packet ring from pool ch, handler with AddDmacHandler, EnableDmac
+func_00244ED0	ig_ps2_packet_flush	function	aread5	flushes packet buffer n (handbook alch151/alch168); every full packet writer calls it
+func_00245DA0	ig_ps2_packet_add_predicate	function	aread5	pushes {fn, arg} on D_0047A5A0[ch]->_10; 0x245ED0 calls them before a send
+func_00245ED0	ig_ps2_packet_predicates_pass	function	aread5	ANDs the predicate results of D_0047A600[ch]->_10, stops at the first 0
+func_00245F70	ig_ps2_packet_add_job	function	aread5	pushes {fn, arg} on D_0047A5A0[ch]->_18 (jobs run at the transfer's end; 0x246040 frees them)
+func_00241EB0	ig_ps2_dma_chain_next	function	aread5	switch on the DMA tag ID (bits 28-30): cnt/next/ref/call/ret/end, call pushes 0x241E60, ret pops 0x241E80
+func_00241E60	ig_ps2_dma_call_push	function	aread5	two-entry return-address stack D_0047A450/D_0047A458, push
+func_00241E80	ig_ps2_dma_call_pop	function	aread5	same stack, pop
+func_00241F60	ig_ps2_dma_chain_qword_count	function	aread5	sums tag QWC + 1 over the chain walked by 0x241EB0
+func_00244120	ig_ps2_render_list_node_alloc	function	aread5	pops a 0x38-byte node from D_0047A4D8 (pool 13), resets it
+func_00244100	ig_ps2_render_list_node_free	function	aread5	pushes the node back on D_0047A4D8
+func_00244CB0	ig_ps2_render_list_free_chain	function	aread5	recursive: frees the later nodes, the node's buffer (tag 9) and the node

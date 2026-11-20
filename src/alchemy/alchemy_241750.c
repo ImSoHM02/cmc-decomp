@@ -744,6 +744,8 @@ extern "C" unsigned char* func_00244E30(int handle)
 }
 
 /* Rebuilds a handle from a saved buffer and header (_dmaBuffer, _dmaBufferStruct); returns the int handle. */
+/* Turns a saved render-list header into a one-node handle over `buffer` (same length, no next
+   node, not owning the buffer) and returns it. */
 extern "C" int func_00244E80(unsigned char* buffer, unsigned char* header)
 {
     Ps2Node18* node = (Ps2Node18*)header;
@@ -758,12 +760,19 @@ extern "C" int func_00244E80(unsigned char* buffer, unsigned char* header)
     return (int)node;
 }
 
+/* Flushes packet buffer `n` (0 VIF0, 1 VIF1, 2 GIF): closes the packet, sizes the chain with
+   0x241F60, queues or starts its DMA transfer and moves on to the next buffer of the ring; it
+   also zeroes the watchdog's round count. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244ED0);
 
+/* Common end-of-transfer work of the DMA handlers for channel `ch`'s record `c`: finishes the
+   packet that was sent, runs its queued jobs and starts the next one when it is ready. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002452B0);
 
 extern "C" void func_002452B0(int ch, Ps2Chan* c);
 
+/* DMA end handler for channel 0 (VIF0): clears its bit 0x20 in the pending masks the watchdog
+   checks and runs 0x2452B0. */
 extern "C" int func_002454F0(int ch)
 {
     Ps2Chan* c = D_0047A600[0];
@@ -777,10 +786,15 @@ extern "C" int func_002454F0(int ch)
     return 0;
 }
 
+/* DMA end handler for channel 1 (VIF1): clears bit 0x40 of the pending masks, adds the transfer
+   time to its totals, runs 0x2452B0 and tries the next packet (0x2462E0). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245550);
 
+/* DMA end handler for channel 2 (GIF), the same with bit 0x80. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002456F0);
 
+/* Gives packet record `c` an uncached, 128-byte aligned buffer of `size` qwords, sets its cursor
+   and limits (end - `b`, start + `d`), clears its flags and writes an end tag at the start. */
 extern "C" void func_00245890(Ps2Chan* c, int size, int b, int d)
 {
     c->_1C = func_0018BD90(size * sizeof(Ps2DmaTag) + 0x7F, 0x13);
@@ -816,6 +830,8 @@ extern "C" int AddDmacHandler(int ch, int (*handler)(int), int next);
 extern "C" int EnableDmac(int ch);
 extern "C" int func_00245550(int ch);
 extern "C" int func_002456F0(int ch);
+/* Sets up DMA channel `ch` (0 VIF0, 1 VIF1, 2 GIF): its ring of packet records (20 by default,
+   from pool `ch`), its counters, and its end handler, then enables the channel. */
 extern "C" void func_00245A20(int ch)
 {
     if (D_003F8DF0[ch] == -1) {
@@ -840,8 +856,12 @@ extern "C" void func_00245A20(int ch)
     EnableDmac(ch);
 }
 
+/* Sets up the three DMA channels with 0x245A20 and the predicate and job pools (0x245D50,
+   0x245F50). Called by setDisplayMode. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245BB0);
 
+/* Fills the predicate pool D_0047A858 (pool 7) and, when D_003F8C80 is set, registers
+   0x246380 as "p2PreviousFinishFuncDonePredicate" with 0x246400. */
 extern "C" void func_00245D50()
 {
     D_0047A858 = 0;
@@ -851,6 +871,9 @@ extern "C" void func_00245D50()
     }
 }
 
+/* Adds predicate `fn` with argument `c` to the current packet record of channel `a`; the packet
+   is only sent when all its predicates return non-zero (0x245ED0). Interrupts are held off
+   around the pool pop when they are on. */
 #ifdef NON_MATCHING
 extern "C" void func_00245DA0(int a, int (*fn)(s64), s64 c)
 {
@@ -882,6 +905,7 @@ extern "C" void func_00245DA0(int a, int (*fn)(s64), s64 c)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245DA0);
 #endif
 
+/* Returns all predicates of channel `i`'s next packet to the pool. */
 extern "C" void func_00245E80(int i)
 {
     Ps2Chan* c = D_0047A600[i];
@@ -892,6 +916,8 @@ extern "C" void func_00245E80(int i)
     }
 }
 
+/* Returns 1 when every predicate of channel `ch`'s next packet returns non-zero (it stops at the
+   first that fails), else 0. */
 extern "C" int func_00245ED0(int ch)
 {
     int ok = 1;
@@ -905,12 +931,15 @@ extern "C" int func_00245ED0(int ch)
     return ok;
 }
 
+/* Fills the job pool D_0047A860 (pool 8). */
 extern "C" void func_00245F50()
 {
     D_0047A860 = 0;
     func_00258E80(8, &D_0047A860);
 }
 
+/* Queues job `fn(c)` on the current packet record of channel `a`, to run when that packet's
+   transfer ends (GS memory uploads and read-backs use it). */
 extern "C" void func_00245F70(int a, int (*fn)(int), int c)
 {
     Ps2Chan* ch = D_0047A5A0[a];
@@ -935,6 +964,7 @@ extern "C" void func_00245F70(int a, int (*fn)(int), int c)
     ch->_18 = l;
 }
 
+/* Returns all jobs of channel `ch`'s next packet to the job pool. */
 extern "C" void func_00246040(int ch)
 {
     Ps2Link* next;
@@ -951,8 +981,11 @@ extern "C" void func_00246040(int ch)
     c->_18 = 0;
 }
 
+/* Starts the DMA transfer of channel `ch`'s next packet. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00246090);
 
+/* Starts channel `ch`'s next packet when the channel is free, the packet is ready, all its
+   predicates pass and no read-back is running (D_0046EA90); counts VIF1 starts in D_0047A560. */
 extern "C" void func_002462E0(int ch)
 {
     Ps2Chan* c = D_0047A600[ch];
@@ -964,11 +997,14 @@ extern "C" void func_002462E0(int ch)
     }
 }
 
+/* "p2PreviousFinishFuncDonePredicate": returns D_0047D508, ignoring its argument. */
 extern "C" int func_00246380(s64 value)
 {
     return D_0047D508;
 }
 
+/* Returns the 64-bit word 0 of the current VIF1 packet record (the stamp of timed callbacks),
+   first giving that packet the predicate 0x246380 once. */
 #ifdef NON_MATCHING
 extern "C" s64 func_00246390()
 {
