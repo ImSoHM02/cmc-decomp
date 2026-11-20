@@ -9110,6 +9110,8 @@ igAliasMemoryPool* igAliasMemoryPool::instantiateFromPool(igMemoryPool* pool) {
     return (igAliasMemoryPool*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igAliasMemoryPool on the system heap to read its vtable pointer, deletes it
+   and returns the vtable. */
 void* igAliasMemoryPool::instantiateVtable() {
     igAliasMemoryPool* object = new (0, g_default_mem_pool) igAliasMemoryPool;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -10320,10 +10322,13 @@ void igPsx2CallStackTracer::arkRegisterFields() {
     _Meta->_writeProxy = igCallStackTracer::getClassMeta;
 }
 
+/* Returns the pool this one allocates from, without counting a reference. */
 igMemoryPool* igAliasMemoryPool::getAliasedMemoryPool() {
     return _aliasedMemoryPool;
 }
 
+/* Sets the pool this one allocates from, and keeps in _isReassignable what that pool's slot
+   0x160 answers for this one (false for NULL). */
 void igAliasMemoryPool::vfunc174(igMemoryPool* pool) {
     _aliasedMemoryPool = pool;
     if (pool) {
@@ -10333,6 +10338,7 @@ void igAliasMemoryPool::vfunc174(igMemoryPool* pool) {
     }
 }
 
+/* Activates the pool: clears the statistics and sets _isActive. */
 void igAliasMemoryPool::vfunc70() {
     _allocedBytes = 0;
     _allocedBytesHigh = 0;
@@ -10342,6 +10348,7 @@ void igAliasMemoryPool::vfunc70() {
     _isActive = true;
 }
 
+/* Resets the pool's statistics. */
 void igAliasMemoryPool::vfunc74() {
     _allocedBytes = 0;
     _allocedBytesHigh = 0;
@@ -10350,31 +10357,40 @@ void igAliasMemoryPool::vfunc74() {
     _netAllocsHigh = 0;
 }
 
+/* Resets the statistics and clears _isActive. */
 void igAliasMemoryPool::vfunc78() {
     vfunc74();
     _isActive = false;
 }
 
+/* Returns _isActive. */
 bool igAliasMemoryPool::getIsActive() {
     return _isActive;
 }
 
+/* No raw memory block: returns NULL. */
 void* igAliasMemoryPool::vfunc60() {
     return 0;
 }
 
+/* An alias pool takes no memory block: fails. */
 igResult igAliasMemoryPool::init(void* block, unsigned long size, bool arg) {
     return D_0042B278;
 }
 
+/* Always false. */
 bool igAliasMemoryPool::vfunc5C() {
     return false;
 }
 
+/* Always 0: alias pools live in the first global pool array (D_00470AB0). */
 int igAliasMemoryPool::vfunc6C() {
     return 0;
 }
 
+/* Turns the allocation lock on (a new igSemaphore from the pool this object came from, set up
+   through its slot 0x54; kept when one exists) or off (the old lock is taken once, then gets
+   slot 0x58 and is released). Succeeds. */
 igResult igAliasMemoryPool::vfunc80(bool enable) {
     if (enable == false) {
         igRef<igSemaphore> lock = _allocationLock;
@@ -10394,86 +10410,106 @@ igResult igAliasMemoryPool::vfunc80(bool enable) {
     return D_0042B270;
 }
 
+/* Not supported by alias pools: fails. */
 igResult igAliasMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
 }
 
+/* Always 0. */
 unsigned long igAliasMemoryPool::vfunc88() {
     return 0;
 }
 
+/* Sets the maximum size and succeeds. */
 igResult igAliasMemoryPool::vfunc9C(unsigned long size) {
     _maxSize = size;
     return D_0042B270;
 }
 
+/* Returns the maximum size. */
 unsigned long igAliasMemoryPool::vfuncA0() {
     return _maxSize;
 }
 
+/* Sets the default (and smallest) alignment and succeeds. */
 igResult igAliasMemoryPool::vfunc8C(unsigned short alignment) {
     _alignment = alignment;
     return D_0042B270;
 }
 
+/* Returns the default alignment. */
 unsigned short igAliasMemoryPool::getAlignment() {
     return _alignment;
 }
 
+/* Sets the element size that slot 0xC0 allocates, and succeeds. */
 igResult igAliasMemoryPool::vfunc94(unsigned int elementSize) {
     _elementSize = elementSize;
     return D_0042B270;
 }
 
+/* Returns the element size. */
 unsigned int igAliasMemoryPool::getElementSize() {
     return _elementSize;
 }
 
+/* Configures the pool from its igMemoryPoolInfo as the base does (the maximum size) and returns
+   the result. */
 igResult igAliasMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     igResult result = igMemoryPool::vfuncAC(info);
     return result;
 }
 
+/* Returns the bytes left below the maximum size. */
 unsigned long igAliasMemoryPool::vfuncB0() {
     return _maxSize - _allocedBytes;
 }
 
+/* Returns the bytes allocated through this pool. */
 unsigned long igAliasMemoryPool::vfuncB4() {
     return _allocedBytes;
 }
 
+/* Returns the bytes allocated through this pool (an alias pool counts no overhead). */
 unsigned long igAliasMemoryPool::vfuncB8() {
     return _allocedBytes;
 }
 
+/* Returns the high-water mark of the allocated bytes. */
 unsigned long igAliasMemoryPool::vfunc178() {
     return _allocedBytesHigh;
 }
 
+/* Returns the high-water mark of the allocated bytes (same as slot 0x178). */
 unsigned long igAliasMemoryPool::vfunc17C() {
     return _allocedBytesHigh;
 }
 
+/* Same as slot 0xB0: the bytes left below the maximum size. */
 unsigned long igAliasMemoryPool::vfuncBC() {
     return _maxSize - _allocedBytes;
 }
 
+/* Allocates one element (the pool's element size). */
 void* igAliasMemoryPool::vfuncC0() {
     return vfuncC4(_elementSize);
 }
 
+/* Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. */
 extern "C" void func_001342A0(igAliasMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc7C(true);
     }
 }
 
+/* Releases the pool's allocation lock (semaphore slot 0x74) when it has one. */
 extern "C" void func_001342E0(igAliasMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
     }
 }
 
+/* Releases the pool's allocation lock when it has one and passes result through. */
 extern "C" void* func_00134310(igAliasMemoryPool* pool, void* result) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
@@ -10481,14 +10517,17 @@ extern "C" void* func_00134310(igAliasMemoryPool* pool, void* result) {
     return result;
 }
 
+/* Allocates size bytes at the default alignment through slot 0x180. */
 void* igAliasMemoryPool::vfuncC4(unsigned int size) {
     return vfunc180(0, size, _alignment);
 }
 
+/* Allocates size bytes at the given alignment through slot 0x180. */
 void* igAliasMemoryPool::alloc(unsigned int size, unsigned short align) {
     return vfunc180(0, size, align);
 }
 
+/* Allocates a zeroed array of count elements at the default alignment. */
 void* igAliasMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     unsigned int total = count * size;
     void* block = vfunc180(NULL, total, _alignment);
@@ -10498,6 +10537,7 @@ void* igAliasMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     return block;
 }
 
+/* Allocates a zeroed, aligned array of count elements. */
 void* igAliasMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) {
     unsigned int total = count * size;
     void* block = vfunc180(NULL, total, alignment);
@@ -10507,14 +10547,18 @@ void* igAliasMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned
     return block;
 }
 
+/* Reallocates a block to size bytes at the default alignment through slot 0x180. */
 void* igAliasMemoryPool::vfuncD4(void* block, unsigned int size) {
     return vfunc180(block, size, _alignment);
 }
 
+/* Reallocates a block to size bytes at the given alignment through slot 0x180. */
 void* igAliasMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
     return vfunc180(block, size, alignment);
 }
 
+/* Passes a block-list allocation straight to the aliased pool, without counting it here; fails
+   without one. */
 igResult igAliasMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
     if (_aliasedMemoryPool) {
         return _aliasedMemoryPool->vfuncE4(count, sizes, blocks);
@@ -10530,16 +10574,21 @@ igResult igAliasMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, v
     return D_0042B278;
 }
 
+/* Passes a block-list free straight to the aliased pool, when there is one. */
 void igAliasMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     if (_aliasedMemoryPool) {
         _aliasedMemoryPool->vfuncEC(count, blocks);
     }
 }
 
+/* Frees a block through slot 0x180 (size -1). */
 void igAliasMemoryPool::vfuncF4(void* block) {
     vfunc180(block, -1, _alignment);
 }
 
+/* Returns true when a block was allocated through this pool: a reassignable pool asks the
+   aliased pool for the block's owner (slot 0x164) and compares handles, otherwise the global
+   memory dictionary is asked. */
 bool igAliasMemoryPool::vfunc140(void* block) {
     if (_isReassignable) {
         if (_poolIndex == _aliasedMemoryPool->vfunc164(block)) {
@@ -10554,10 +10603,13 @@ bool igAliasMemoryPool::vfunc140(void* block) {
     return false;
 }
 
+/* Returns a block's size as the aliased pool reads it. */
 unsigned int igAliasMemoryPool::vfunc13C(void* block) {
     return _aliasedMemoryPool->vfunc13C(block);
 }
 
+/* Prints the pool's statistics under an optional title, with its own sizes and the aliased
+   pool's name. */
 void igAliasMemoryPool::vfunc148(const char* title) {
     if (title && *title) {
         func_00164010(D_004294F0, title);
@@ -10573,10 +10625,12 @@ void igAliasMemoryPool::vfunc148(const char* title) {
     func_00164260();
 }
 
+/* Returns the event tracker, without counting a reference. */
 igEventTracker* igAliasMemoryPool::vfunc14C() {
     return _eventTracker;
 }
 
+/* Sets the event tracker as a counted reference. */
 void igAliasMemoryPool::vfunc150(igEventTracker* tracker) {
     _eventTracker = tracker;
 }
@@ -10603,10 +10657,12 @@ void igAliasMemoryPool::dump(unsigned int a, int b, int c, const char* fileName)
     func_001342E0(this);
 }
 
+/* Returns the pool handle stored by slot 0x158. */
 int igAliasMemoryPool::vfunc154() {
     return _poolIndex;
 }
 
+/* Stores the pool handle. */
 void igAliasMemoryPool::vfunc158(int arg) {
     _poolIndex = arg;
 }
@@ -10615,6 +10671,11 @@ void igAliasMemoryPool::vfunc158(int arg) {
 extern "C" igResult func_00152320(void* block, igMemoryPool* pool);
 extern "C" igResult func_001523A0(void* block, igMemoryPool* pool);
 
+/* The alias pool's one allocation routine, under the allocation lock: frees (size -1),
+   reallocates or allocates through the aliased pool at no less than the default alignment,
+   counting the bytes here and recording each block's owner (in the aliased pool through slot
+   0x15C when reassignable, else in the global memory dictionary). Over the maximum size it asks
+   the out-of-memory callback (slot 0x54, reason 1) whether to retry. */
 void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short alignment) {
     void* result = NULL;
     func_001342A0(this);
@@ -33598,6 +33659,7 @@ igMetaObject* igAliasMemoryPool::getMeta() {
     return _Meta;
 }
 
+/* Always 1. */
 int igAliasMemoryPool::vfunc138() {
     return 1;
 }
