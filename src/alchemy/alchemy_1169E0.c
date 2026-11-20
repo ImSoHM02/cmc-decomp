@@ -15804,7 +15804,7 @@ extern "C" const char* func_00146270() {
 
 /* Takes the next directory from a comma-separated search list: copies the text up to the comma
    into buffer and moves *search past it (NULL after the last one). "." becomes the empty path;
-   any other gets a trailing '/' unless it ends in '/' or '\\'. False when the list is empty or
+   any other gets a trailing '/' unless it ends in '/' or '\'. False when the list is empty or
    the name does not fit in size - 2 bytes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001462A0);
 
