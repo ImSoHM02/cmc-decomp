@@ -12340,6 +12340,11 @@ extern "C" void func_00204FC0(char* object) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204FC0);
 #endif
 
+/* The one-light form of func_00203AC0: when the node's light (0x88) is enabled on the attribute
+   stack (func_002018D0), refreshes the node's light vector at 0x38 (func_00204FC0), then for
+   every geometry attr under the node's list at 0x2C writes each vertex a texture coordinate
+   whose u is the dot product of the normalized vertex normal and the normalized direction to the
+   light (v 0), the vertex arrays locked through slot 0x64 and unlocked through slot 0x68. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205030);
 
 /* The node func_00205700 draws (seen only through slot 0x9C, which takes the same arguments as
@@ -18481,7 +18486,7 @@ void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blen
 }
 
 /* Rebuilds the shadow matrices: for each light in _lights, the light's homogeneous position
-   (_cachedPosition with w 1 for a light of type 1, else the negated _cachedDirection with w 0)
+   (_cachedPosition with w 1 for a point light, else the negated _cachedDirection with w 0)
    and _shadowPlane give the planar projection matrix (the plane-light dot product on the
    diagonal minus their outer product), stored in the matching attribute of _mvmList through its
    slot 0x78. */
