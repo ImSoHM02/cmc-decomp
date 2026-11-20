@@ -241,7 +241,7 @@ typedef struct UnkKeyList {
 
 /* An object of the battle manager (0x1470 bytes, battle_obj_create): a message text on screen
  * with its window (the manager's window of the same index), position, scale and fade, optionally
- * following an actor. game_300F70 (which still keeps its own views) builds it; used by the battle
+ * following an actor. game_300F70 builds, updates and deletes it; used by the battle
  * script units (game_2E7D50,
  * game_2F8650, game_2F9AF0, game_30A050, game_341B00, game_378090, game_37E970, game_39B9F0). */
 typedef struct BattleObj {
@@ -294,7 +294,9 @@ typedef struct UnkBytes2 {
     u8 b[2];
 } UnkBytes2;
 
-/* A side's 0x78-byte record (the field types of game_2F8650 copies). */
+/* A side's 0x78-byte record (the field types of game_2F8650 copies). Its empty destructor is
+ * the game's: battle_obj_create and battle_obj_remove (game_300F70) delete records through it
+ * (without one the deletes compile 16 bytes shorter). */
 typedef struct UnkBattleSide {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
@@ -323,6 +325,8 @@ typedef struct UnkBattleSide {
     /* 0x68 */ s32 unk68;
     /* 0x6C */ s16 unk6C[5];
 
+    ~UnkBattleSide() {}
+
     /* The first visible row's offset of the cursor at 0x0A in a list scrolled to 0x0E. */
     s32 pageBase() {
         if (unk0A < unk0E) {
@@ -345,9 +349,9 @@ typedef struct UnkBattleCursor {
 
 /* The 0x3A88-byte battle manager at g_battle_mgr (battle_mgr_create): 84 objects (the n-th has the
  * message table's window n) and a side record per window up to 48 (battle_obj_create), three
- * message buffers, the message table and the text buffers. Built by game_300F70, which still
- * keeps its own view with the 64 side records as one array (`sides[64]`, 0x78-byte records with
- * an empty destructor); the script units read records 3, 4, 7 and 13 under the names below. */
+ * message buffers, the message table and the text buffers. Built by game_300F70, which deletes and
+ * recreates the records by window number through `sides` (as several script units read them);
+ * the script units read records 3, 4, 7 and 13 under the names below. */
 typedef struct BattleMgr {
     /* 0x0000 */ BattleObj *objs[84];
     /* 0x0150 */ UnkBattleSide *sides[3];
