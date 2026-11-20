@@ -749,11 +749,15 @@ void igTraversal::arkRegisterFields() {
     func_0015E080(func_001DE3B0);
 }
 
+/* Module start for the base traversal: makes its function list and registry flag (func_0022E9B0)
+   and hands func_0022E830, which gives each class a slot in that list, to the class-registration
+   hook (func_0015E090). */
 void func_001DE380() {
     func_0022E9B0();
     func_0015E090(func_0022E830);
 }
 
+/* Module end for the base traversal: releases its function list (func_0022EA10). */
 void func_001DE3B0() {
     func_0022EA10();
 }
@@ -996,6 +1000,8 @@ void igTransformSequence1_5::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Module start for igTransformSequence1_5: sets the defaults of its _interpolationMethod field
+   to 1, 3 and 1 (func_0022C600). */
 void func_001DF3F0() {
     func_0022C600();
 }
@@ -1241,6 +1247,7 @@ igMetaObject* igTransformStack::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igTransform when needed and returns a new instance made in the given memory pool. */
 igTransform* ig_transform_instantiate_from_pool(igMemoryPool* pool) {
     igTransform::registerClass();
     return (igTransform*)func_0015D620(igTransform::_Meta, pool);
@@ -1485,6 +1492,8 @@ void igObjectPool::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E0E00);
 
 /* Builds a throwaway igStringValue (no pool), reads its vtable pointer at the core's
@@ -2509,10 +2518,14 @@ void igShaderInfo::arkRegisterFields() {
     func_0015E080(func_001E48E0);
 }
 
+/* Module start for the shader factories: registers the factory list class and puts a new
+   igShaderInfo named D_0043AAD0 in the D_0042B208 directory (func_00226F10). */
 void func_001E48D0() {
     func_00226F10();
 }
 
+/* Module end for the shader factories: takes the D_0043AAD0 info out of the D_0042B208 directory
+   again (func_00226FE0). */
 void func_001E48E0() {
     func_00226FE0();
 }
@@ -3215,12 +3228,18 @@ igMetaObject* igTraversalFunctionList::getClassMeta() {
     return _Meta;
 }
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6D40);
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6DC0);
 
+/* Out-of-line counted-reference constructor: sets the reference to NULL and returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E40);
 
+/* Out-of-line counted-reference constructor: sets the reference to NULL and returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E6E50);
 
 /* igGroup's constructor: runs igObject's, then sets the vtables of igNamedObject, igNode and
@@ -3748,6 +3767,7 @@ igMetaObject* igNodeListList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igNodeList when needed and returns a new instance made in the given memory pool. */
 igNodeList* ig_node_list_instantiate_from_pool(igMemoryPool* pool) {
     igNodeList::registerClass();
     return (igNodeList*)func_0015D620(igNodeList::_Meta, pool);
@@ -3937,6 +3957,8 @@ void igMultiTextureShader::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E9530);
 
 /* igGeometry's destructor: drops the counted _renderList (0x28) and the igAttrSet part's
@@ -4189,6 +4211,8 @@ void igMorphSequenceData::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EA100);
 
 /* Builds a throwaway igMorphInstance (no pool), reads its vtable pointer at the core's
@@ -4643,10 +4667,16 @@ void igLightSet::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EB9A0);
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EBA20);
 
+/* Out-of-line counted-reference destructor: drops the object the reference holds and frees the
+   reference itself when the flag is positive; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001EBAA0);
 
 /* Registers igIntersectTraversal when needed and returns a new instance made in the given memory
@@ -4756,11 +4786,15 @@ void igIntersectTraversal::arkRegisterFields() {
     func_0015E080(func_001EC1B0);
 }
 
+/* Module start for igIntersectTraversal: makes its function list (func_0021CED0) and hands
+   func_0021CE20, which gives each class a slot in that list, to the class-registration hook
+   (func_0015E090). */
 void func_001EC180() {
     func_0021CED0();
     func_0015E090(func_0021CE20);
 }
 
+/* Module end for igIntersectTraversal: releases its function list (func_0021CF00). */
 void func_001EC1B0() {
     func_0021CF00();
 }
@@ -5458,6 +5492,8 @@ void igGeometry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Module start for igGeometry: adds its geometry set attribute field to the meta object once
+   (func_002138D0). */
 void func_001EE8A0() {
     func_002138D0();
 }
@@ -5557,11 +5593,15 @@ void igFrustCullTraversal::arkRegisterFields() {
     func_0015E080(func_001EFF00);
 }
 
+/* Module start for igFrustCullTraversal: makes its function list (func_00212C20) and hands
+   func_00212C10, which gives each class a slot in that list, to the class-registration hook
+   (func_0015E090). */
 void func_001EFED0() {
     func_00212C20();
     func_0015E090(func_00212C10);
 }
 
+/* Module end for igFrustCullTraversal: releases its function list (func_00212C50). */
 void func_001EFF00() {
     func_00212C50();
 }
