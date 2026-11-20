@@ -606,8 +606,8 @@ Other sections that name its functions (most functions first):
 - [10.4 Animated values](../game-engine.md#104-animated-values): 18 functions
 - [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images): 7 functions
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 3 functions
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 3 functions
 - [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 2 functions
 - [10.2 2D animations](../game-engine.md#102-2d-animations): 2 functions
 - [How the game works (handbook)](../game-engine.md#how-the-game-works-handbook): 1 function
 - [1. Overview](../game-engine.md#1-overview): 1 function
-- [2.2 Sony SDK and libc (lane sdknames1)](../game-engine.md#22-sony-sdk-and-libc-lane-sdknames1): 1 function

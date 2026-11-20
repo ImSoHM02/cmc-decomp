@@ -205,7 +205,7 @@ void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void func_002AFEB0(UnkActor *actor, igMatrix44f *m);
 void actor_set_alpha(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3);
 void func_00377CB0(UnkActor *actor);
-s32 func_003B8580(s32 handle, s32 mask, s32 arg2);
+s32 file_queue_alloc_buffer(s32 handle, s32 mask, s32 arg2);
 
 }
 
@@ -942,10 +942,10 @@ extern "C" s32 anim2d_mgr_find_id_flags(Anim2DMgr *mgr, s32 key, u32 mask) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_mgr_find_id_flags);
 #endif
 
-/* 1 when func_003B8580(g_file_queue, 0x600000, 0) is non-zero; what that call tests is not
+/* 1 when file_queue_alloc_buffer(g_file_queue, 0x600000, 0) is non-zero; what that call tests is not
  * known yet. */
 s32 func_00377660(void) {
-    return func_003B8580(g_file_queue, 0x600000, 0) != 0;
+    return file_queue_alloc_buffer(g_file_queue, 0x600000, 0) != 0;
 }
 
 /* Shuts g_file_queue down (file_queue_free); 1 when done, 0 while a read still runs. */

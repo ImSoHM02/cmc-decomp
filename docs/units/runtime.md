@@ -361,6 +361,5 @@ Sections of `docs/game-engine.md` that name the unit:
 Other sections that name its functions (most functions first):
 
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 2 functions
-- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
 - [7.1 Actors](../game-engine.md#71-actors): 1 function
 - [17.3 The libraries' place in the game](../game-engine.md#173-the-libraries-place-in-the-game): 1 function

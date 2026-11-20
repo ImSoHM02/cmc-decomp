@@ -53,7 +53,7 @@ typedef struct UnkActorInfo {
     /* 0x02 */ u16 id;
     /* 0x04 */ u8 owner;
     /* 0x05 */ u8 level;
-    /* 0x06 */ u8 exp; /* 100 of these make a level (script_op_424660_5) */
+    /* 0x06 */ u8 exp; /* 100 of these make a level (script_op_exp_level_up) */
     /* 0x07 */ u8 unk07;
     /* 0x08 */ u16 hp;
     /* 0x0A */ u16 unk0A;

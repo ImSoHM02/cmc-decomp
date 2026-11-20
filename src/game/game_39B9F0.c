@@ -3,7 +3,7 @@
  * points, items and player values. The unit also holds the battle manager's per-frame step
  * (func_0039FAE0, the turn timer battle_player_timer_update) and the sub-script starter
  * func_0039FE10, and ends with the hit areas: the list g_hit_areas of board rectangles with
- * hit points (func_003A4BC0 adds one), and the six-by-six cell grid hit_area_init sets up.
+ * hit points (hit_area_list_add adds one), and the six-by-six cell grid hit_area_init sets up.
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 #include "common.h"
 #include "game/actor.h"
@@ -34,7 +34,7 @@ typedef struct UnkBattleCardBits {
 
 /* The object hit_area_init builds: a rectangle, two more halfwords and a six-by-six grid of cell
  * ids (func_003A5060 tests a point against it). Despite the name it is not an item of g_hit_areas;
- * hit_area_clear takes this type but clears 0x108 bytes, the size of the list g_hit_areas. */
+ * hit_area_list_clear takes this type but clears 0x108 bytes, the size of the list g_hit_areas. */
 typedef struct UnkHitArea {
     /* 0x00 */ s16 left;
     /* 0x02 */ s16 right;
@@ -55,7 +55,7 @@ typedef struct UnkByteRect {
     /* 0x13 */ u8 bottom;
 } UnkByteRect;
 
-/* A hit area of g_hit_areas as func_003A4A80 and func_003A4AE0 see it: its hit points. */
+/* A hit area of g_hit_areas as hit_area_load_actor and hit_area_store_actor see it: its hit points. */
 typedef struct UnkActorSave {
     /* 0x0 */ char pad0[4];
     /* 0x4 */ u16 hp;
@@ -94,7 +94,7 @@ void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 w, s32 h);
 
 /* A hit area, an item of the list g_hit_areas (view; game_3AC190 has more): a board rectangle
  * with hit points (hp of maxHp; script_op_hit_area_jump_value compares hp * 100 / maxHp). */
-typedef struct UnkPanelItem39 {
+typedef struct HitArea {
     /* 0x00 */ u8 id;
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u8 unk02;
@@ -110,14 +110,14 @@ typedef struct UnkPanelItem39 {
     /* 0x14 */ u16 cellId; /* given to the rectangle's cells when the area is deleted */
     /* 0x16 */ u8 cellHeight; /* their height then, unless negative */
     /* 0x17 */ char pad17;
-} UnkPanelItem39;
+} HitArea;
 
 /* The hit area list g_hit_areas (view): 64 slots, the count and the current area. */
-typedef struct UnkPanelList39 {
-    /* 0x000 */ UnkPanelItem39 *items[64];
+typedef struct HitAreaList {
+    /* 0x000 */ HitArea *items[64];
     /* 0x100 */ s32 count;
     /* 0x104 */ s32 current;
-} UnkPanelList39;
+} HitAreaList;
 
 /* A sub-script slot: func_0039FE10 starts one (func_0039DE40 finds the script). */
 typedef struct UnkSubScript {
@@ -146,7 +146,7 @@ extern s32 (*jtbl_00424320[])(void);
 extern s32 (*jtbl_004243C0[])(void);
 extern UnkBattleCardBits D_0048FF78[];
 extern u8 D_0048FF7B[][10];
-extern s32 D_00504054;
+extern s32 g_item_pick_id;
 extern UnkCardWord D_0048FFEC;
 extern UnkCardWord D_0048FFF6;
 extern u8 D_0048FFE9;
@@ -180,8 +180,8 @@ void actor_reset(UnkActor *actor);
 s32 actor_resolve_code(u8 code, s32 arg1);
 void actor_set_card(UnkActor *actor, u16 id, s32 mode);
 s32 func_00393950(UnkActor *actor, u16 id);
-s32 script_op_424320_22(void);
-s32 script_op_424320_23(void);
+s32 script_op_set_attacker_card(void);
+s32 script_op_set_target_card(void);
 s32 func_0039DE40(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
 void *memset(void *p, s32 value, u32 size);
@@ -192,7 +192,7 @@ s32 func_0039BAB0(void);
 s32 script_op_424320_0(void);
 s32 script_op_424320_3(void);
 s32 script_op_424320_4(void);
-s32 script_op_424320_5(void);
+s32 script_op_item_pick_reset(void);
 s32 script_op_424320_7(void);
 s32 script_op_424320_10(void);
 s32 script_op_424320_11(void);
@@ -205,27 +205,27 @@ s32 script_op_424320_24(void);
 s32 script_op_return(void);
 void func_0039FDD0(void);
 s32 byte_rect_contains(UnkByteRect *rect, s32 x, s32 y);
-void func_003A4A80(UnkActorSave *save);
-void func_003A4AE0(UnkActorSave *save);
-UnkHitArea *hit_area_clear(UnkHitArea *area);
+void hit_area_load_actor(UnkActorSave *save);
+void hit_area_store_actor(UnkActorSave *save);
+UnkHitArea *hit_area_list_clear(UnkHitArea *area);
 UnkHitArea *hit_area_init(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
 void func_003A50D0(UnkHitArea *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
 void func_003A5060(UnkHitArea *area, s32 x, s32 y);
 s32 func_003A55B0(void);
-s32 script_op_4243C0_2(void);
+s32 script_op_markers_to_actor(void);
 s32 script_op_4243C0_3(void);
 s32 script_op_424320_1(void); s32 script_op_pad_edit_points(void); s32 script_op_item_pick(void); s32 script_op_424320_8(void);
 s32 script_op_424320_9(void); s32 script_op_424320_14(void); s32 script_op_424320_15(void); s32 script_op_424320_17(void);
-s32 script_op_424320_19(void); s32 script_op_424320_20(void);  
+s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);  
 s32 script_op_424320_26(void); void battle_player_timer_update(void); void func_0039FAE0(void);
 s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
-UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
+HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9);
 void *__nw__FUi(u32 size);
-void func_003A4780(UnkPanelItem39 *item, s32 flags); UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags);
-void func_003A4CC0(UnkPanelList39 *list, s32 id, u8 arg2, s32 arg3); s32 rand_n(s32 range); extern u8 D_00493378;
-s32 func_003A4E30(UnkPanelList39 *list, s32 id, s32 *out); s32 func_003A4EA0(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EF0(UnkPanelList39 *list); void *func_003A5010(void *obj, s32 flags);
+void hit_area_delete(HitArea *item, s32 flags); HitAreaList *hit_area_list_delete(HitAreaList *list, s16 flags);
+void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, s32 arg3); s32 rand_n(s32 range); extern u8 D_00493378;
+s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out); s32 func_003A4EA0(HitAreaList *list, u8 id, s32 *out); s32 func_003A4EF0(HitAreaList *list); void *func_003A5010(void *obj, s32 flags);
 s32 script_op_4243C0_0(void); s32 script_op_4243C0_1(void); s32 script_op_4243C0_4(void);
 
 }
@@ -378,19 +378,19 @@ s32 script_op_424320_4(void) {
     return 1;
 }
 
-/* Script opcode: resets the item id D_00504054 that script_op_item_pick steps; returns 0x81. */
-s32 script_op_424320_5(void) {
-    D_00504054 = 0;
+/* Script opcode: resets the item id g_item_pick_id that script_op_item_pick steps; returns 0x81. */
+s32 script_op_item_pick_reset(void) {
+    g_item_pick_id = 0;
     return 0x81;
 }
 
 #ifdef NON_MATCHING
-/* Script opcode (debug item picker): with the 0x4000 button, puts the picked item id D_00504054 in
+/* Script opcode (debug item picker): with the 0x4000 button, puts the picked item id g_item_pick_id in
  * the first free item record and jumps by the signed halfword op[0..1]; with 0x2000 just jumps;
  * otherwise the pad steps the id through 0..0x114 (wrapping) and waits. */
 s32 script_op_item_pick(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    s32 id = D_00504054;
+    s32 id = g_item_pick_id;
     s32 i;
 
     if (D_00486652 & 0x4000) {
@@ -433,8 +433,8 @@ s32 script_op_item_pick(void) {
             id = 0x114;
         }
     }
-    if (id != D_00504054) {
-        D_00504054 = id;
+    if (id != g_item_pick_id) {
+        g_item_pick_id = id;
         g_script_data.pos += 2;
         return 0x81;
     }
@@ -568,7 +568,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_19);
 
 /* Script opcode: edits three values of player 0 with the pad (docs/game-engine.md, "Pad-driven
  * value setters"), copying each to player 1; returns 1 once 0x4000 is pressed. */
-s32 script_op_424320_20(void) {
+s32 script_op_pad_edit_player(void) {
     s32 step = 1;
     BattleObj *obj = g_battle_mgr->objs[0];
     UnkBattleSide *side = g_battle_mgr->sides[0];
@@ -665,7 +665,7 @@ s32 script_op_424320_21(void) {
 /* Script opcode: makes D_005002F0 (g_board_actors[11]) the attacker with card D_0050409A at level 1
  * (the card script_op_424320_17 picks), its value from func_00393950 in register 1. Returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_424320_22(void) {
+s32 script_op_set_attacker_card(void) {
     UnkActor *actor = &D_005002F0;
     UnkCardWord *word = &D_0048FFEC;
 
@@ -686,13 +686,13 @@ s32 script_op_424320_22(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_22);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_set_attacker_card);
 #endif
 
 /* Script opcode: the same for the target, D_00500530 (g_board_actors[12]) with card D_0050409E.
  * Returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_424320_23(void) {
+s32 script_op_set_target_card(void) {
     UnkActor *actor = &D_00500530;
     UnkCardWord *word = &D_0048FFF6;
 
@@ -711,7 +711,7 @@ s32 script_op_424320_23(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_23);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_set_target_card);
 #endif
 
 s32 script_op_424320_24(void) {
@@ -924,7 +924,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4260);
 #ifdef NON_MATCHING
 /* Builds a hit area: clears it, stores the arguments (hp and maxHp both arg3) and sets flag 0x100
  * on every board cell of its rectangle. Returns the area. */
-UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
+HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9) {
     s32 x;
     s32 y;
@@ -949,13 +949,13 @@ UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, 
     return item;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4640);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_build);
 #endif
 
 /* The hit area's deleting destructor: clears flags 0x120 of the board cells of its rectangle and
  * gives them cellId (and cellHeight when not negative), rebuilds the board highlight when bit 4
  * of g_settings is set, then frees the area when flags > 0. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4780);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_delete);
 
 /* True when (x, y) lies inside the rectangle, edges included. */
 #ifdef NON_MATCHING
@@ -975,7 +975,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", byte_rect_contains);
 /* Loads hit area `save` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives
  * it the area's hit points and keeps maxHp (at least 0) in its 0x13E. */
 #ifdef NON_MATCHING
-void func_003A4A80(UnkActorSave *save) {
+void hit_area_load_actor(UnkActorSave *save) {
     UnkActor *actor = &D_00502DB0;
     s32 value;
 
@@ -989,30 +989,30 @@ void func_003A4A80(UnkActorSave *save) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4A80);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_load_actor);
 #endif
 
 /* Stores the stand-in actor's hit points (D_00502EE0, the info of g_board_actors[30]) back in the
  * hit area. */
-void func_003A4AE0(UnkActorSave *save) {
+void hit_area_store_actor(UnkActorSave *save) {
     save->hp = D_00502EE0->hp;
 }
 
 /* Clears a new 0x108-byte hit area list (script_op_hit_areas_init) and returns it. */
-UnkHitArea *hit_area_clear(UnkHitArea *area) {
+UnkHitArea *hit_area_list_clear(UnkHitArea *area) {
     memset(area, 0, 0x108);
     return area;
 }
 
-/* The hit area list's deleting destructor written out: deletes the 64 areas (func_003A4780), then
+/* The hit area list's deleting destructor written out: deletes the 64 areas (hit_area_delete), then
  * the list when flags > 0. Returns the list. */
-UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags) {
+HitAreaList *hit_area_list_delete(HitAreaList *list, s16 flags) {
     s32 i;
 
     if (list != NULL) {
         for (i = 0; i < 64; i++) {
             if (list->items[i] != NULL) {
-                func_003A4780(list->items[i], 1);
+                hit_area_delete(list->items[i], 1);
             }
         }
         if (flags > 0) {
@@ -1022,16 +1022,16 @@ UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags) {
     return list;
 }
 
-/* Adds a new hit area to the list: allocates it, builds it with func_003A4640 and puts it in the
+/* Adds a new hit area to the list: allocates it, builds it with hit_area_build and puts it in the
  * first empty slot. */
-extern "C" void func_003A4BC0(UnkPanelList39 *list, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
+extern "C" void hit_area_list_add(HitAreaList *list, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9) {
-    UnkPanelItem39 *item;
+    HitArea *item;
     s32 i;
 
-    item = (UnkPanelItem39 *)__nw__FUi(0x18);
+    item = (HitArea *)__nw__FUi(0x18);
     if (item != NULL) {
-        item = func_003A4640(item, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
+        item = hit_area_build(item, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
     }
     for (i = 0; i < 64; i++) {
         if (list->items[i] == NULL) {
@@ -1044,9 +1044,9 @@ extern "C" void func_003A4BC0(UnkPanelList39 *list, u8 arg1, u8 arg2, s16 arg3, 
 
 /* Gives a free hit area with this id (unk0C 0) the values arg2 and arg3: the only one,
  * or a random one when there are several (the generator first stepped D_00493378 times). */
-void func_003A4CC0(UnkPanelList39 *list, s32 id, u8 arg2, s32 arg3) {
-    UnkPanelItem39 *item;
-    UnkPanelItem39 *p;
+void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, s32 arg3) {
+    HitArea *item;
+    HitArea *p;
     s32 sel;
     s32 count;
     s32 i;
@@ -1071,7 +1071,7 @@ void func_003A4CC0(UnkPanelList39 *list, s32 id, u8 arg2, s32 arg3) {
         }
         count = rand_n(count);
         for (i = 0; i < count; i++) {
-            func_003A4E30(list, id, &sel);
+            hit_area_list_find_next(list, id, &sel);
             if (list->items[sel]->unk0C != 0) {
                 i--;
             }
@@ -1085,7 +1085,7 @@ void func_003A4CC0(UnkPanelList39 *list, s32 id, u8 arg2, s32 arg3) {
 #ifdef NON_MATCHING
 /* Finds the next hit area after *out with this id: stores its index in *out and
  * returns 1, else 0. */
-s32 func_003A4E30(UnkPanelList39 *list, s32 id, s32 *out) {
+s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out) {
     s32 i;
 
     for (i = *out + 1; i < 64; i++) {
@@ -1097,7 +1097,7 @@ s32 func_003A4E30(UnkPanelList39 *list, s32 id, s32 *out) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4E30);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_list_find_next);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EA0);
@@ -1197,7 +1197,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_1);
 
 /* Script opcode: puts the board marker g_board_markers and D_004FE914 on actor op[0] (an actor code)
  * at once. Returns 1. */
-s32 script_op_4243C0_2(void) {
+s32 script_op_markers_to_actor(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor = &g_board_actors[index];
 

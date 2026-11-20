@@ -147,14 +147,14 @@ void cam_set_distance(UnkCamNode *cam, s32 time, s32 mode, f32 value);
 u8 *msg_get(MsgTable *table, s32 group, s32 kind, s32 arg);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 void camera_set_state(u8 mode, s32 arg);
-void func_003A4780(UnkPanelItem *item, s32 arg);
-void func_003A4A80(UnkPanelItem *item);
-void func_003A4AE0(UnkPanelItem *item);
-UnkPanelList *hit_area_clear(UnkPanelList *list);
-void func_003A4B30(UnkPanelList *list, s32 arg);
-void func_003A4BC0(UnkPanelList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u8 g, s32 h, s32 i);
-void func_003A4CC0(UnkPanelList *list, u8 a, u8 b, u8 *script);
-s32 func_003A4E30(UnkPanelList *list, u8 a, s32 *out);
+void hit_area_delete(UnkPanelItem *item, s32 arg);
+void hit_area_load_actor(UnkPanelItem *item);
+void hit_area_store_actor(UnkPanelItem *item);
+UnkPanelList *hit_area_list_clear(UnkPanelList *list);
+void hit_area_list_delete(UnkPanelList *list, s32 arg);
+void hit_area_list_add(UnkPanelList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u8 g, s32 h, s32 i);
+void hit_area_list_assign(UnkPanelList *list, u8 a, u8 b, u8 *script);
+s32 hit_area_list_find_next(UnkPanelList *list, u8 a, s32 *out);
 s32 func_003A4EA0(UnkPanelList *list, u8 a, s32 *out);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_attack_test_setup(void);
@@ -707,27 +707,27 @@ s32 script_op_hit_area(void) {
     return jtbl_00424610[g_script_data.args[0]]();
 }
 
-/* Script opcode: op[0] set creates the area list g_hit_areas (0x108 bytes, hit_area_clear); op[0]
- * clear calls func_003A4B30(list, 1) on it instead. */
+/* Script opcode: op[0] set creates the area list g_hit_areas (0x108 bytes, hit_area_list_clear); op[0]
+ * clear calls hit_area_list_delete(list, 1) on it instead. */
 s32 script_op_hit_areas_init(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         UnkPanelList *list = (UnkPanelList *)__nw__FUi(0x108);
         if (list != NULL) {
-            list = hit_area_clear(list);
+            list = hit_area_list_clear(list);
         }
         g_hit_areas = list;
     } else {
-        func_003A4B30(g_hit_areas, 1);
+        hit_area_list_delete(g_hit_areas, 1);
     }
     g_script_data.pos += 1;
     return 1;
 }
 
-/* Script opcode: passes the list g_hit_areas and ten operands (two 16-bit) to func_003A4BC0, which
+/* Script opcode: passes the list g_hit_areas and ten operands (two 16-bit) to hit_area_list_add, which
  * is likely the area adder; 11 operand bytes. */
 s32 script_op_424610_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_003A4BC0(g_hit_areas, op[0], op[1], (u16)((op[3] << 8) | op[2]), op[6], op[7], op[8], op[9], (u16)((op[5] << 8) | op[4]), op[10]);
+    hit_area_list_add(g_hit_areas, op[0], op[1], (u16)((op[3] << 8) | op[2]), op[6], op[7], op[8], op[9], (u16)((op[5] << 8) | op[4]), op[10]);
     g_script_data.pos += 11;
     return 1;
 }
@@ -738,16 +738,16 @@ static inline StageEntry *UnkPanelList_entry(s32 index) {
     return id < 0 ? NULL : g_stage->entries[id];
 }
 
-/* Script opcode: calls func_003A4A80 (op[0] set) or func_003A4AE0 (clear) on the current area. */
+/* Script opcode: calls hit_area_load_actor (op[0] set) or hit_area_store_actor (clear) on the current area. */
 s32 script_op_424610_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (g_hit_areas != NULL) {
         UnkPanelItem *item = g_hit_areas->items[g_hit_areas->current];
         if (item != NULL) {
             if (*op != 0) {
-                func_003A4A80(item);
+                hit_area_load_actor(item);
             } else {
-                func_003A4AE0(item);
+                hit_area_store_actor(item);
             }
         }
     }
@@ -830,10 +830,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_hit_area_mask_actors)
 #endif
 
 /* Script opcode: passes op[0], op[1] and the script at op + 2 + the 32-bit offset op[2..5] to
- * func_003A4CC0 on g_hit_areas; 6 operand bytes. */
+ * hit_area_list_assign on g_hit_areas; 6 operand bytes. */
 s32 script_op_424610_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_003A4CC0(g_hit_areas, op[0], op[1], op + ((op[5] << 24) | (op[4] << 16) | (op[3] << 8) | op[2]) + 2);
+    hit_area_list_assign(g_hit_areas, op[0], op[1], op + ((op[5] << 24) | (op[4] << 16) | (op[3] << 8) | op[2]) + 2);
     g_script_data.pos += 6;
     return 1;
 }
@@ -853,7 +853,7 @@ s32 script_op_panel_call(void) {
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: deletes the current area (func_003A4780) and clears its slot; with op[0] set it
+/* Script opcode: deletes the current area (hit_area_delete) and clears its slot; with op[0] set it
  * first calls func_00338EA0(entry, 0) on the area's stage entry. */
 s32 script_op_hit_area_delete(void) {
     UnkPanelItem **slot;
@@ -861,13 +861,13 @@ s32 script_op_hit_area_delete(void) {
         func_00338EA0(UnkPanelList_entry(g_hit_areas->items[g_hit_areas->current]->entrySlot), 0);
         slot = &g_hit_areas->items[g_hit_areas->current];
         if (*slot != NULL) {
-            func_003A4780(*slot, 1);
+            hit_area_delete(*slot, 1);
             *slot = NULL;
         }
     } else {
         slot = &g_hit_areas->items[g_hit_areas->current];
         if (*slot != NULL) {
-            func_003A4780(*slot, 1);
+            hit_area_delete(*slot, 1);
             *slot = NULL;
         }
     }
@@ -878,7 +878,7 @@ s32 script_op_hit_area_delete(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_hit_area_delete);
 #endif
 
-/* Script opcode: sets the list's current area from func_003A4E30 (op[0] 0) or func_003A4EA0 (1) for
+/* Script opcode: sets the list's current area from hit_area_list_find_next (op[0] 0) or func_003A4EA0 (1) for
  * op[1], or to op[1] itself (2). Does not advance g_script_pos. */
 s32 script_op_hit_area_select(void) {
     s32 out;
@@ -886,7 +886,7 @@ s32 script_op_hit_area_select(void) {
     u8 arg = op[1];
     switch (op[0]) {
     case 0:
-        if (func_003A4E30(g_hit_areas, arg, &out)) {
+        if (hit_area_list_find_next(g_hit_areas, arg, &out)) {
             g_hit_areas->current = out;
         }
         break;

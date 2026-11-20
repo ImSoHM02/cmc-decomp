@@ -78,7 +78,7 @@ typedef struct UnkPlayer {
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
     /* 0x22 */ s16 unk22;
-    /* 0x24 */ u8 unk24_0 : 4; /* raised by script_op_424660_9 from the shop state */
+    /* 0x24 */ u8 unk24_0 : 4; /* raised by script_op_points_apply from the shop state */
     /* 0x24 */ u8 unk24_4 : 4;
     /* 0x25 */ u8 unk25_0 : 4;
     /* 0x25 */ u8 unk25_4 : 2; /* cleared by script_op_battle_init */
@@ -100,10 +100,10 @@ typedef struct UnkBattleAIParams {
 typedef struct UnkBattleCard {
     /* 0x0 */ u16 flags; /* bit 0: present */
     /* 0x2 */ u8 unk2;
-    /* 0x3 */ u8 exp; /* battle_card_add's fourth argument; copied to the actor's exp (script_op_424B70_1) */
+    /* 0x3 */ u8 exp; /* battle_card_add's fourth argument; copied to the actor's exp (script_op_card_set_level) */
     /* 0x4 */ u8 unk4; /* battle_item_take's result, released with battle_item_free */
     /* 0x5 */ char pad5;
-    /* 0x6 */ u16 level : 4; /* copied to the actor's level (script_op_424B70_1) */
+    /* 0x6 */ u16 level : 4; /* copied to the actor's level (script_op_card_set_level) */
     /* 0x6 */ u16 flag4 : 1; /* set by script_op_424660_20 */
     /* 0x6 */ u16 unk6_5 : 1;
     /* 0x6 */ u16 id : 9;
@@ -340,7 +340,7 @@ typedef struct UnkBattleCursor {
         s8 sindex;
         u16 value;
     };
-    /* 0x0C */ u16 unk0C; /* script_op_424660_8 copies value here after each move */
+    /* 0x0C */ u16 unk0C; /* script_op_points_edit copies value here after each move */
 } UnkBattleCursor;
 
 /* The 0x3A88-byte battle manager at g_battle_mgr (battle_mgr_create): 84 objects (the n-th has the

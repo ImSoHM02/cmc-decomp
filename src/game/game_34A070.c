@@ -70,9 +70,9 @@ extern u8 D_00505220;
 extern u16 g_selected_actor;
 extern s8 D_00504180;
 extern u16 D_00504188;
-extern u16 D_0050418C;
-extern u16 D_0050418E;
-extern u16 D_00504190;
+extern u16 g_money_reward_base;
+extern u16 g_money_reward_bonus;
+extern u16 g_money_reward;
 extern u8 D_005051AA;
 extern u8 D_005051C0[];
 extern u8 D_005051CC;
@@ -847,17 +847,17 @@ s32 func_0034F7A0(void) {
 }
 
 s32 func_0034F7B0(MsgBuf *pkt) {
-    msg_buf_put_number(pkt, 0xF, D_0050418C, 3);
+    msg_buf_put_number(pkt, 0xF, g_money_reward_base, 3);
     return 1;
 }
 
 s32 func_0034F7E0(MsgBuf *pkt) {
-    msg_buf_put_number(pkt, 0xF, D_0050418E, 3);
+    msg_buf_put_number(pkt, 0xF, g_money_reward_bonus, 3);
     return 1;
 }
 
 s32 func_0034F810(MsgBuf *pkt) {
-    msg_buf_put_number(pkt, 0xF, D_00504190, 4);
+    msg_buf_put_number(pkt, 0xF, g_money_reward, 4);
     return 1;
 }
 

@@ -1279,7 +1279,7 @@ extern "C" void script_start(s32 which);
 extern "C" void func_00326DF0(void);
 extern "C" void actors_init(void);
 extern "C" void board_recreate(void);
-extern "C" void func_003B84C0(void);
+extern "C" void file_queue_create(void);
 extern "C" void *operator_new(u32 size);
 extern "C" void *ray_probe_create(void *self);
 extern char g_pads[];
@@ -1307,7 +1307,7 @@ extern "C" void game_init(void) {
     func_00326DF0();
     actors_init();
     board_recreate();
-    func_003B84C0();
+    file_queue_create();
     p = operator_new(0xB0);
     if (p != NULL) {
         p = ray_probe_create(p);

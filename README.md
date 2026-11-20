@@ -48,7 +48,7 @@ part's `src/` and `include/` folders; fields are the declarations with an offset
 
 | Part | Functions | Named | With a comment above | Types named (Unk* left) | Fields named (unkXX left) |
 |---|---:|---:|---:|---:|---:|
-| Game | 3,310 | 55.53% | 71.12% | 125 (341) | 1,658 (578) |
+| Game | 3,310 | 56.53% | 72.66% | 128 (338) | 1,681 (555) |
 | Alchemy | 7,570 | 46.78% | 13.36% | 671 (45) | 1,862 (1) |
 | CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 

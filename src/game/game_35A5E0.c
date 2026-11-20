@@ -151,7 +151,7 @@ typedef struct UnkBoardData {
 typedef void (*UnkActorStep1)(UnkActor *actor);
 typedef void (*UnkActorStep)(UnkActor *actor, s32 arg1);
 
-/* The objects of the table g_hit_areas (func_003A4780 is their deleting destructor). */
+/* The objects of the table g_hit_areas (hit_area_delete is their deleting destructor). */
 typedef struct UnkObj3A4780 UnkObj3A4780;
 
 /* The board at g_board (0x500 bytes). */
@@ -237,7 +237,7 @@ void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
 void func_00326140(void *arg0, s32 arg1);
 void intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 index);
-void func_003A4780(UnkObj3A4780 *obj, s32 flags);
+void hit_area_delete(UnkObj3A4780 *obj, s32 flags);
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
@@ -559,7 +559,7 @@ void board_clear(Board *board, s32 flags) {
             slot = &g_hit_areas[i];
             if (*slot != NULL) {
                 if (*slot != NULL) {
-                    func_003A4780(*slot, 1);
+                    hit_area_delete(*slot, 1);
                     *slot = NULL;
                 }
             }

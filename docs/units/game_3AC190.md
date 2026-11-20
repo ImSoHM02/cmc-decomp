@@ -330,25 +330,25 @@ Listed in `g_script_ops`.
 
 `0x3ADFD0`, 128 bytes, C.
 
-Script opcode: op[0] set creates the area list g_hit_areas (0x108 bytes, hit_area_clear); op[0] clear calls func_003A4B30(list, 1) on it instead.
+Script opcode: op[0] set creates the area list g_hit_areas (0x108 bytes, hit_area_list_clear); op[0] clear calls hit_area_list_delete(list, 1) on it instead.
 
-Listed in `jtbl_00424610`. Calls in other units [`__nw__FUi`](runtime.md#__nw__fui), [`hit_area_clear`](game_39B9F0.md#hit_area_clear), [`func_003A4B30`](game_39B9F0.md#func_003a4b30).
+Listed in `jtbl_00424610`. Calls in other units [`__nw__FUi`](runtime.md#__nw__fui), [`hit_area_list_clear`](game_39B9F0.md#hit_area_list_clear), [`hit_area_list_delete`](game_39B9F0.md#hit_area_list_delete).
 
 ### `script_op_424610_1`
 
 `0x3AE050`, 160 bytes, C.
 
-Script opcode: passes the list g_hit_areas and ten operands (two 16-bit) to func_003A4BC0, which is likely the area adder; 11 operand bytes.
+Script opcode: passes the list g_hit_areas and ten operands (two 16-bit) to hit_area_list_add, which is likely the area adder; 11 operand bytes.
 
-Listed in `jtbl_00424610`. Calls in other units [`func_003A4BC0`](game_39B9F0.md#func_003a4bc0).
+Listed in `jtbl_00424610`. Calls in other units [`hit_area_list_add`](game_39B9F0.md#hit_area_list_add).
 
 ### `script_op_424610_2`
 
 `0x3AE0F0`, 144 bytes, C.
 
-Script opcode: calls func_003A4A80 (op[0] set) or func_003A4AE0 (clear) on the current area.
+Script opcode: calls hit_area_load_actor (op[0] set) or hit_area_store_actor (clear) on the current area.
 
-Listed in `jtbl_00424610`. Calls in other units [`func_003A4A80`](game_39B9F0.md#func_003a4a80), [`func_003A4AE0`](game_39B9F0.md#func_003a4ae0).
+Listed in `jtbl_00424610`. Calls in other units [`hit_area_load_actor`](game_39B9F0.md#hit_area_load_actor), [`hit_area_store_actor`](game_39B9F0.md#hit_area_store_actor).
 
 ### `script_op_hit_area_jump_value`
 
@@ -370,9 +370,9 @@ Listed in `jtbl_00424610`. Calls in other units [`actor_mask_rect`](game_3D6B00.
 
 `0x3AE3E0`, 144 bytes, C.
 
-Script opcode: passes op[0], op[1] and the script at op + 2 + the 32-bit offset op[2..5] to func_003A4CC0 on g_hit_areas; 6 operand bytes.
+Script opcode: passes op[0], op[1] and the script at op + 2 + the 32-bit offset op[2..5] to hit_area_list_assign on g_hit_areas; 6 operand bytes.
 
-Listed in `jtbl_00424610`. Calls in other units [`func_003A4CC0`](game_39B9F0.md#func_003a4cc0).
+Listed in `jtbl_00424610`. Calls in other units [`hit_area_list_assign`](game_39B9F0.md#hit_area_list_assign).
 
 ### `script_op_panel_call`
 
@@ -386,17 +386,17 @@ Listed in `jtbl_00424610`.
 
 `0x3AE500`, 272 bytes, guarded (95.9%).
 
-Script opcode: deletes the current area (func_003A4780) and clears its slot; with op[0] set it first calls func_00338EA0(entry, 0) on the area's stage entry.
+Script opcode: deletes the current area (hit_area_delete) and clears its slot; with op[0] set it first calls func_00338EA0(entry, 0) on the area's stage entry.
 
-Listed in `jtbl_00424610`. Calls in other units [`func_00338EA0`](game_337FF0.md#func_00338ea0), [`func_003A4780`](game_39B9F0.md#func_003a4780).
+Listed in `jtbl_00424610`. Calls in other units [`func_00338EA0`](game_337FF0.md#func_00338ea0), [`hit_area_delete`](game_39B9F0.md#hit_area_delete).
 
 ### `script_op_hit_area_select`
 
 `0x3AE610`, 176 bytes, C.
 
-Script opcode: sets the list's current area from func_003A4E30 (op[0] 0) or func_003A4EA0 (1) for op[1], or to op[1] itself (2). Does not advance g_script_pos.
+Script opcode: sets the list's current area from hit_area_list_find_next (op[0] 0) or func_003A4EA0 (1) for op[1], or to op[1] itself (2). Does not advance g_script_pos.
 
-Listed in `jtbl_00424610`. Calls in other units [`func_003A4E30`](game_39B9F0.md#func_003a4e30), [`func_003A4EA0`](game_39B9F0.md#func_003a4ea0).
+Listed in `jtbl_00424610`. Calls in other units [`hit_area_list_find_next`](game_39B9F0.md#hit_area_list_find_next), [`func_003A4EA0`](game_39B9F0.md#func_003a4ea0).
 
 ### `script_op_424610_9`
 

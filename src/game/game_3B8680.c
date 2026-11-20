@@ -201,7 +201,7 @@ s32 file_queue_free(FileQueue *q) {
     return 1;
 }
 
-/* The queue's frame step (func_003B8510 calls it on g_file_queue): runs the callback of one loaded
+/* The queue's frame step (file_queue_frame calls it on g_file_queue): runs the callback of one loaded
  * request, starts the next read into the buffer when there is room (func_002B17D0, after
  * file_queue_compact packs the buffer), and on a finished read marks the request loaded (or removes
  * it if it was dropped) and moves to the next. */
