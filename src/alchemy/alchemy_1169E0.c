@@ -7453,6 +7453,8 @@ extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef nam
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" char D_004288F8[];
 extern "C" char D_00428900[];
+/* Builds igDependencyMetaField's member fields: two fields made by func_0011D500 at offsets 0
+   and 4, named D_004288F8 and D_00428900, typed and appended to owner. */
 extern "C" void func_0012B170(igObjectList* owner) {
     igMetaField* field = func_0011D500(func_001523F0());
     ig_meta_field_set_field_name(field, D_004288F8);
@@ -9258,6 +9260,8 @@ extern "C" char D_00428E30[];
 extern "C" const char* D_003EF7F0[];
 extern "C" int D_003EF820[];
 
+/* Returns the meta enum of igArenaMemoryPool's option flags (_poolOptionFlags, nine values),
+   building it on first use. */
 extern "C" igMetaEnum* func_00130A90() {
     if (!D_00470540) {
         D_00470540 = func_0015BF90(D_00428E30, D_003EF7F0, D_003EF820, 9);
@@ -9270,6 +9274,8 @@ extern "C" char D_00428E98[];
 extern "C" const char* D_003EF850[];
 extern "C" int D_003EF860[];
 
+/* Returns the meta enum of igArenaMemoryPool's _messageLevel field (four values), building it on
+   first use. */
 extern "C" igMetaEnum* func_00130AF0() {
     if (!D_00470548) {
         D_00470548 = func_0015BF90(D_00428E98, D_003EF850, D_003EF860, 4);
@@ -9282,6 +9288,8 @@ extern "C" char D_00428F00[];
 extern "C" const char* D_003EF870[];
 extern "C" int D_003EF880[];
 
+/* Returns the meta enum of igArenaMemoryPool's _heapIntegrityCheckLevel field (four values),
+   building it on first use. */
 extern "C" igMetaEnum* func_00130B50() {
     if (!D_00470550) {
         D_00470550 = func_0015BF90(D_00428F00, D_003EF870, D_003EF880, 4);
@@ -9644,6 +9652,8 @@ extern "C" igMetaEnum* D_004706F0;
 extern "C" const char* D_003EFC00[];
 extern "C" int D_003EFC10[];
 
+/* Returns the meta enum of igMallocMemoryPool's _messageLevel field (four values; its name
+   string is the one igArenaMemoryPool's message level enum uses), building it on first use. */
 extern "C" igMetaEnum* func_00131A60() {
     if (!D_004706F0) {
         D_004706F0 = func_0015BF90(D_00428E98, D_003EFC00, D_003EFC10, 4);
@@ -9802,6 +9812,8 @@ void igMemoryDescriptorMetaField::vfunc28() {
 extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef name);
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" char D_004291F0[];
+/* Builds igMemoryDescriptorMetaField's member field: one field made by func_00117A90 at offset
+   0, named D_004291F0, typed and appended to owner. */
 extern "C" void func_001321B0(igObjectList* owner) {
     igMetaField* field = func_00117A90(func_001523F0());
     ig_meta_field_set_field_name(field, D_004291F0);
@@ -10186,6 +10198,7 @@ igMetaObject* igLongTimer::getStaticMeta() {
     return _Meta;
 }
 
+/* igPsx2LongTimer's hook after registration: starts the PS2 timer (func_001895A0). */
 extern "C" void func_00133540() {
     func_001895A0();
 }
@@ -10334,6 +10347,7 @@ void igPsx2File::arkRegisterFields() {
     _Meta->_writeProxy = igFile::getClassMeta;
 }
 
+/* igPsx2File's hook after registration: picks the global device prefix (func_00187EB0). */
 extern "C" void func_00133C00() {
     func_00187EB0();
 }
@@ -10790,19 +10804,23 @@ void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short
     return func_00134310(this, result);
 }
 
+/* Runs the CodeWarrior runtime's static constructor list (func_001027A0). */
 extern "C" void func_00134C70() {
     func_001027A0();
 }
 
+/* Runs the CodeWarrior runtime's func_00102790 (the counterpart of func_00134C70). */
 extern "C" void func_00134C80() {
     func_00102790();
 }
 
+/* Runs func_00134C70 and then func_00134C80. */
 extern "C" void func_00134C90() {
     func_00134C70();
     func_00134C80();
 }
 
+/* Does nothing; ig_ark_init hands it the two-slot table D_00462520. */
 extern "C" void func_00134CC0(void* table) {
 }
 
@@ -10856,6 +10874,8 @@ extern "C" void ig_ark_shutdown() {
 extern "C" igMetaEnum* D_00470900;
 extern "C" char D_00427ED0[];
 
+/* Returns an empty meta enum named D_00427ED0 (no values), building it on first use; enum fields
+   in other units use it. */
 extern "C" igMetaEnum* func_00134EA0() {
     if (!D_00470900) {
         D_00470900 = func_0015BF90(D_00427ED0, 0, 0, 0);
@@ -10867,6 +10887,8 @@ extern "C" int func_00167CB0(const char* format, ...);
 extern "C" const char D_00429720[];
 extern "C" bool D_0046E814;
 
+/* Checks the caller's Alchemy version against 3000. On a mismatch, when the core is set to fail
+   on version mismatches, asks through func_00167CB0; answer 2 stops further checks. */
 extern "C" void func_00134EF0(igArkCore* core, int version) {
     if (version != 3000 && core->_failOnDllVersionMismatch == 1 && !D_0046E814) {
         int answer = func_00167CB0(D_00429720, 3000, version);
@@ -10926,6 +10948,7 @@ igArkCore::igArkCore() {
     _unknown6C = NULL;
 }
 
+/* Makes a meta object (no pool) into *meta and gives it name. */
 extern "C" void func_00135010(igMetaObject** meta, const char* name) {
     *meta = func_00120590(NULL);
     ig_meta_object_set_name(*meta, name);
@@ -11139,10 +11162,12 @@ igMetaField* igIntMetaField::vfunc54() {
     return D_0046FCC8;
 }
 
+/* Returns the core's first search path string (offset 0x394). */
 extern "C" const char* func_00135570(igArkCore* core) {
     return core->_unknown394.getString();
 }
 
+/* Returns the core's second search path string (offset 0x398). */
 extern "C" const char* func_00135580(igArkCore* core) {
     return core->_unknown398.getString();
 }
@@ -11318,6 +11343,8 @@ igMetaObject* igMediaFile::getStaticMeta() {
 extern "C" void func_0013FE10(igEventTracker* tracker, const char* name);
 extern "C" const char D_00429998[];
 
+/* Sets the core's flag at 0x15 and, with an event tracker, runs its slot 0xB0 and logs event
+   D_00429998. */
 extern "C" void func_00135F90(igArkCore* core) {
     core->_unknown15 = true;
     if (core->_eventTracker) {
@@ -11439,6 +11466,9 @@ extern "C" const char D_004299A0[];
 extern "C" const char D_004299B0[];
 extern "C" void func_001671A0(igRegistry* registry);
 
+/* Ends the core's tracking: runs the event tracker's slot 0xB4 and logs event D_004299A0, then
+   (when the core's flag at 0x71 is set) has the registry pool's event tracker run slot 0xA8 with
+   D_004299B0. */
 extern "C" void func_00136720(igArkCore* core) {
     if (core->_eventTracker) {
         core->_eventTracker->vfuncB4();
@@ -11477,6 +11507,7 @@ extern "C" void func_00136800(igMetaObject* meta) {
     func_0014F3E0(meta);
 }
 
+/* Frees the meta fields start to end - 1 of meta, each field's default value block first. */
 extern "C" void func_00136880(igMetaObject* meta, int start, int end) {
     for (int i = start; i < end; i++) {
         igMetaField* field = (igMetaField*)meta->_metaFields->_data[i];
@@ -11609,12 +11640,15 @@ extern "C" void func_00136910(igArkCore* core) {
     func_00186C90();
 }
 
+/* Appends a meta object to the core's meta object list. */
 extern "C" void func_00136F70(igArkCore* core, igObject* object) {
     func_0014CFB0(core->_metaObjectList, object);
 }
 
 extern "C" igObject* func_0014CD10(__internalObjectList* list, igMetaField* field, const char* value);
 
+/* Finds a meta object by name in the core's meta object list; NULL before the core's pools are
+   ready. */
 extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name) {
     if (core->_poolsReady) {
         return (igMetaObject*)func_0014CD10(core->_metaObjectList, igMetaObject_k_name, name);
@@ -11622,10 +11656,12 @@ extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name) {
     return 0;
 }
 
+/* Appends object to the core's list at 0x24. */
 extern "C" void func_00136FC0(igArkCore* core, igObject* object) {
     func_0014CFB0(core->_unknown24, object);
 }
 
+/* Appends a function to the core's function list at 0x28. */
 extern "C" void func_00136FD0(igArkCore* core, void (*function)()) {
     func_0014CFB0(core->_unknown28, (igObject*)function);
 }
@@ -11648,6 +11684,8 @@ extern "C" void func_00137060(igArkCore* core, void* arg) {
 
 extern "C" char* D_003F0018;
 
+/* Stores a text string in the core at 0x8C (at most 127 characters, empty for NULL); a nonempty
+   one also becomes the global D_003F0018. */
 extern "C" void func_001370E0(igArkCore* core, const char* format) {
     if (format) {
         strncpy(core->_unknown8C, format, 0x7F);
@@ -11662,6 +11700,8 @@ extern "C" void func_001370E0(igArkCore* core, const char* format) {
 
 extern "C" char* D_003F0020;
 
+/* Stores a text string in the core at 0x10C (at most 127 characters, empty for NULL); a nonempty
+   one also becomes the global D_003F0020. */
 extern "C" void func_00137150(igArkCore* core, const char* format) {
     if (format) {
         strncpy(core->_unknown10C, format, 0x7F);
@@ -11676,6 +11716,8 @@ extern "C" void func_00137150(igArkCore* core, const char* format) {
 
 extern "C" char* D_003F0028;
 
+/* Stores a text string in the core at 0x18C (at most 127 characters, empty for NULL); a nonempty
+   one also becomes the global D_003F0028. */
 extern "C" void func_001371C0(igArkCore* core, const char* format) {
     if (format) {
         strncpy(core->_unknown18C, format, 0x7F);
@@ -11688,6 +11730,7 @@ extern "C" void func_001371C0(igArkCore* core, const char* format) {
     }
 }
 
+/* Sets the core's event tracker file name (at most 127 characters; empty for NULL or ""). */
 extern "C" void func_00137230(igArkCore* core, const char* name) {
     if (name && *name) {
         strncpy(core->_eventTrackerFileName, name, 0x7F);
@@ -11697,6 +11740,8 @@ extern "C" void func_00137230(igArkCore* core, const char* name) {
     }
 }
 
+/* Sets the core's system pool event tracker file name (at most 127 characters; empty for NULL or
+   ""). */
 extern "C" void func_00137280(igArkCore* core, const char* name) {
     if (name && *name) {
         strncpy(core->_systemPoolEventTrackerFileName, name, 0x7F);
@@ -11706,6 +11751,7 @@ extern "C" void func_00137280(igArkCore* core, const char* name) {
     }
 }
 
+/* Sets the core's symbols file name (at most 127 characters; empty for NULL). */
 extern "C" void func_001372D0(igArkCore* core, const char* name) {
     if (name) {
         strncpy(core->_symbolsFileName, name, 0x7F);
@@ -11735,6 +11781,8 @@ unsigned short igBoolArrayMetaField::vfunc5C() {
     return _num;
 }
 
+/* Gives a bool array field a default value block (slot 0x84 with NULL) and sets each of its _num
+   elements to value. */
 extern "C" void func_001373B0(igBoolArrayMetaField* field, bool value) {
     bool* data;
     int i;
@@ -11780,6 +11828,7 @@ unsigned short igBoolMetaField::vfunc5C() {
     return 1;
 }
 
+/* Sets a bool field's default value (slot 0x84). */
 extern "C" void func_001375E0(igMetaField* field, bool value) {
     field->vfunc84(&value);
 }
@@ -11789,10 +11838,12 @@ int igBoolMetaField::vfunc64() {
     return 1;
 }
 
+/* Sets the number of call-stack words the table reserves when it is set up. */
 extern "C" void ig_call_stack_table_set_capacity(igCallStackTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
+/* Sets the hash index size the table builds when it is set up. */
 extern "C" void ig_call_stack_table_set_hash_capacity(igCallStackTable* table, int hashCapacity) {
     table->_hashCapacity = hashCapacity;
 }
