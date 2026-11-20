@@ -602,6 +602,38 @@ Same names in two units join nothing; they are listed apart as a weak hint. Link
 a layout conflict are listed too: most are a helper taking a sub-object or a view whose padding
 is wrong.
 
+## Field references from clang
+
+`tools/fieldref.py` finds a field's uses through clang's front end, so the object's type is the
+compiler's own: typedefs and view typedefs, pointers, arrays, nested and template types, member
+functions' implicit `this`. clang 18 (`$CLANG`, else `clang++` on PATH) is only a reading tool;
+the build never runs it. `tools/clangast.py` parses each unit (`-fsyntax-only -Xclang
+-ast-dump=json`, `-DNON_MATCHING`, `tools/clang_shim.h` by `-include`; the settings are in
+`docs/toolchain.md`, "Parsing CodeWarrior code with clang") and caches what the tools need in
+`build/clangast/`, keyed by the source, the shim and every header. A first run over all units
+takes about 30 s; `python tools/clangast.py` prints each unit's remaining clang errors.
+
+    python tools/fieldref.py CamNode.distance            # declaration and uses, with the function
+    python tools/fieldref.py --rename Type.old new        # span edits, declaration included; --apply writes
+    python tools/fieldref.py --path CamNode.pose=cur.pose CamNode.saved=saved.pose --out FILE
+    python tools/fieldref.py --compare                    # rename.py's field_edits() on renames.tsv's field rows
+    python tools/fieldref.py --layout [UNIT ...]          # offset and size comments against clang
+
+- `Type@unit.field` (or `Type.field@unit`) is that unit's own view only. `Outer::Inner` names a
+  nested record and `Outer::member` an anonymous struct declared with a member name; an
+  anonymous struct or union without one belongs to its parent.
+- `--path` rewrites `x->pose` to `x->cur.pose` only where clang types `x` as the record, for a
+  fold that nests fields into a member struct. It leaves the declarations to the fold.
+- Only the code the compiler sees counts: an `#if 0` block or a comment is not renamed (`rename.py`
+  renames by text there). Every edit is checked against the text at its span; a field name made
+  by token pasting is refused.
+- `--compare` (clangref1): 41 of the 43 field rows give the same spans; for the other two
+  `rename.py` refuses on accesses it cannot type (`Card_row(...)->cost` is CardForm's,
+  `key.value` UnkMsgKey's), which clang resolves.
+- `--layout` checks a `/* 0xNN */` comment against the field it starts and a record's
+  `(0xNN bytes ...)` comment against its size. Bit-fields are left out (clang gives the byte of
+  the first bit), and polymorphic classes are listed last: clang puts the vtable pointer first.
+
 ## Troubleshooting
 
 - `orig/SLUS_209.40 is missing`: run `tools/extract.py` on your disc image.
