@@ -8860,6 +8860,26 @@ D_00452000 = 0x00452000; // can_reference:False
 D_00456000 = 0x00456000; // can_reference:False
 D_00457078 = 0x00457078; // can_reference:False
 D_0045843C = 0x0045843C; // can_reference:False
+// The reverse (lane relocscan1): pointers the split left as numbers because their target had no
+// label of its own. The game's .ctor entries (ctor_45BBE8) point at each static initialiser in
+// the .init piece (init_45B6E0); the runtime's vtables (D_0045BC20, D_0045BC30, D_0045BC40)
+// start with a pointer to their class's 8-byte type record, which follows its name string.
+D_0045B7C0 = 0x0045B7C0;
+D_0045B810 = 0x0045B810;
+D_0045B820 = 0x0045B820;
+D_0045B880 = 0x0045B880;
+D_0045B930 = 0x0045B930;
+D_0045B970 = 0x0045B970;
+D_0045B9A0 = 0x0045B9A0;
+D_0045B9B0 = 0x0045B9B0;
+D_0045BA10 = 0x0045BA10;
+D_0045BA20 = 0x0045BA20;
+D_0045BA60 = 0x0045BA60;
+D_0045BA80 = 0x0045BA80;
+D_0045BA90 = 0x0045BA90;
+D_00425190 = 0x00425190;
+D_00425210 = 0x00425210;
+D_004253F0 = 0x004253F0;
 __dt__27igRef<18igTextureStateAttr>Fv = 0x00221600; // type:func
 __dt__25igRef<16igAlphaStateAttr>Fv = 0x002225D0; // type:func
 __dt__32igRef<23igPixelPipelineModeAttr>Fv = 0x00222650; // type:func

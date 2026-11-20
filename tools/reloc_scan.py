@@ -93,6 +93,32 @@ def data_objects():
             yield path, name, words
 
 
+ANYADDR = re.compile(r"/\*\s*[0-9A-F]+\s+([0-9A-F]{8})\b")
+
+
+def data_label_extents():
+    """[(start, end, name)] for every dlabel in asm/data (bss included), from its first line."""
+    out = []
+    for path in sorted((ASM / "data").rglob("*.s")):
+        found, pending = [], None
+        last = None
+        for line in path.read_text(errors="replace").splitlines():
+            m = DLABEL.match(line)
+            if m:
+                pending = m.group(1).strip('"')
+                continue
+            a = ANYADDR.search(line)
+            if a:
+                last = int(a.group(1), 16)
+                if pending is not None:
+                    found.append((last, pending))
+                    pending = None
+        for i, (addr, name) in enumerate(found):
+            end = found[i + 1][0] if i + 1 < len(found) else (last or addr) + 4
+            out.append((addr, end, name))
+    return sorted(out)
+
+
 def symbol_attrs():
     """name -> (address, attribute text) from config/symbol_addrs.txt."""
     out = {}
@@ -166,14 +192,17 @@ def forward(objs, top, show_all):
     return rows
 
 
-def reverse(objs, funcs, labels, sized, top):
+def reverse(objs, funcs, extents, sized, top):
+    """Numbers in mostly-symbol objects (and in every .ctor piece, which holds only pointers)."""
     starts = {a: n for a, e, n in funcs}
+    labels = {a: n for a, e, n in extents}
     rows = []
     for path, name, words in objs:
         in_range = [(a, v, t) for a, v, t in words if LO <= v < top]
         syms = [x for x in in_range if not is_number_text(x[2])]
         nums = [x for x in in_range if is_number_text(x[2])]
-        if not nums or len(syms) < len(nums):
+        ctor = path.name.startswith("ctor_")
+        if not nums or (len(syms) < len(nums) and not ctor):
             continue
         hits = []
         for a, v, t in nums:
@@ -186,6 +215,11 @@ def reverse(objs, funcs, labels, sized, top):
                     if base < v < base + size:
                         hits.append((a, v, f"inside {s} + 0x{v - base:X}"))
                         break
+                else:
+                    for s, e, n in extents:
+                        if s < v < e:
+                            hits.append((a, v, f"inside {n} + 0x{v - s:X}"))
+                            break
         if hits:
             rows.append((len(hits) / len(in_range), path, name, words[0][0], len(syms), len(nums), hits))
     rows.sort(key=lambda r: (-r[0], r[3]))
@@ -201,15 +235,15 @@ def main():
     skip = {n for n, (a, t) in attrs.items() if re.search(r"can_reference:\s*(False|false|no)", t)}
     objs = [o for o in data_objects() if o[1] not in skip]
     funcs = code_symbols()
-    labels = {o[2][0][0]: o[1] for o in objs}
-    top = max(max(e for s, e, n in funcs), max(o[2][-1][0] for o in objs) + 4)
+    extents = data_label_extents()
+    top = max(max(e for s, e, n in funcs), max(e for s, e, n in extents))
     if args.reverse:
         sized = {}
         for n, (a, t) in attrs.items():
             m = re.search(r"size:\s*(0x[0-9A-Fa-f]+|\d+)", t)
             if m and "type:func" not in t:
                 sized[n] = (a, int(m.group(1), 0))
-        rows = reverse(objs, funcs, labels, sized, top)
+        rows = reverse(objs, funcs, extents, sized, top)
         decl = c_declarations([r[2] for r in rows])
         for share, path, name, start, ns, nn, hits in rows:
             print(f"{start:08X} {name} ({path.name}) symbols:{ns} numbers:{nn}  {decl.get(name, '')}")
