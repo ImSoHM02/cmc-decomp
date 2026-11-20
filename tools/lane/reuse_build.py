@@ -46,7 +46,7 @@ ROOT = Path.cwd().resolve()
 VENV = ROOT / "build" / "tools-shared" / "venv"
 NINJA = VENV / ("Scripts/ninja.exe" if os.name == "nt" else "bin/ninja")
 OBJ_DIRS = ["build/asm", "build/src", "build/objdiff", "build/expected", "build/assets"]
-SPLIT_FILES = ["build/split.stamp", "build/split.log",  # the split also writes asm/, assets/, linker/
+SPLIT_FILES = ["build/split.stamp", "build/split.key", "build/split.log",  # the split also writes asm/, assets/, linker/
                "config/undefined_funcs_auto.txt", "config/undefined_syms_auto.txt"]
 M64 = (1 << 64) - 1
 

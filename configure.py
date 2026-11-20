@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Write build.ninja for SLUS_209.40 (and objdiff.json), splitting first if needed.
 
-    python configure.py            split if asm/ is missing or out of date, then write build.ninja
+    python configure.py            split if asm/ is missing or what the split reads changed
+                                   (tools/split_key.py), then write build.ninja
     python configure.py --split    split again even if asm/ looks current
     ninja                          build, check the SHA-1, write the progress report
 
@@ -32,6 +33,7 @@ TARGET_SHA1 = "7e40ec73e5d6c3f7712c144f50c2f37a44166cce"
 SPLIT_INPUTS = [SPLAT_CFG, "config/symbol_addrs.txt", "config/functions_seed.txt", "config/vu1_symbols.txt",
                 "config/ignored_addrs.txt", "config/reloc_addrs.txt", "tools/split.py", "orig/" + TARGET]
 SPLIT_STAMP = ROOT / "build" / "split.stamp"
+SPLIT_KEY = ROOT / "build" / "split.key"  # split_key() at the last split
 # What the split writes. A split again keeps the mtime of every file whose bytes are the same
 # as before (keep_split_mtimes), so ninja rebuilds only what the new split changed.
 SPLIT_OUTPUTS = ["asm", "assets", "linker", "config/undefined_funcs_auto.txt", "config/undefined_syms_auto.txt"]
@@ -84,11 +86,22 @@ def p(path):
     return Path(path).as_posix()
 
 
-def split_needed():
-    if not SPLIT_STAMP.exists() or not (ROOT / "asm").is_dir():
+def split_key():
+    """tools/split_key.py's hash of what the split reads: SPLIT_INPUTS' bytes and, per src/
+    file, the function, INCLUDE_ASM and INCLUDE_RODATA names splat takes from it."""
+    if not VENV_PY.exists():
+        return None
+    r = subprocess.run([str(VENV_PY), "-I", "tools/split_key.py", *SPLIT_INPUTS], cwd=ROOT,
+                       capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+
+
+def split_needed(key):
+    """A split is needed when the outputs are missing or the key differs from the last split's
+    (build/split.key). Edits inside function bodies leave it alone (lane buildspeed1)."""
+    if not SPLIT_STAMP.exists() or not (ROOT / "asm").is_dir() or key is None:
         return True
-    t = SPLIT_STAMP.stat().st_mtime
-    return any((ROOT / f).stat().st_mtime > t for f in SPLIT_INPUTS if (ROOT / f).exists())
+    return not SPLIT_KEY.exists() or SPLIT_KEY.read_text().strip() != key
 
 
 def run_split():
@@ -336,8 +349,14 @@ def main():
     ap.add_argument("--split", action="store_true", help="split again")
     args = ap.parse_args()
     fallback_ns = SPLIT_STAMP.stat().st_mtime_ns if SPLIT_STAMP.exists() else None
-    if args.split or split_needed():
+    key = split_key()
+    if args.split or split_needed(key):
         run_split()
+        SPLIT_KEY.unlink(missing_ok=True)
+        if key:
+            SPLIT_KEY.write_text(key + "\n")
+    else:
+        print("split is current (build/split.key)")
     c_units = write_ninja()
     write_unit_stamps(c_units, fallback_ns)
     write_objdiff()
