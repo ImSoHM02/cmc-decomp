@@ -908,8 +908,7 @@ s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2) {
 
 /* Runs one frame of the side's sub-script slot g_side_sub_script (battle_mgr_update calls it while
  * its active byte 0x06 is set): 2D units from a loaded file, a message line and a voice for the
- * side, step by step
- * (step at 0x04, timer f32 at 0x18); returns 1.
+ * side, step by step (step at 0x04, timer f32 at 0x18); returns 1.
  * 0: slides the side's battle object (slot 0x0E) in (battle_obj_move_to, x 0x140).
  * 1-2: loads file 0x08 (file_load_start(0, 5, id); its range 0-3/4-8/9-12 sets bits 5-7
  *   of D_00493372) and makes three 2D units from it (layer2d_unit_create), ids in set 0x0F.
