@@ -503,7 +503,7 @@ void func_001DA0D0(igMatrix44f *m, igVec3f *out);
  * - for each edge takes its unit direction (func_002B7700) and moves it out by the width at 0x18C
  *   along its normal;
  * - each edge's two corners are where the moved edge meets its neighbours' (line2d_intersect), and
- *   the four points go to the vertex array at 0x178 in colour 0x188 at depth 319
+ *   the four points go to the vertex array at 0x178 in colour 0x188 at depth 318
  *   (vtx_write_points_2d), drawn as a two-primitive strip with depth test 7. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B41A0);
 
