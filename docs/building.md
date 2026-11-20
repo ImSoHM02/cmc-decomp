@@ -414,6 +414,25 @@ means the lane is building everything (about 2 to 5 minutes).
 It ends with a `GATES LANE: ...` summary line and `EXIT <code>`; the build's log is
 `build/LANE/gates.log`. `gates.sh LANE --baseline` saves a new `report_start.json`.
 
+For the OK line alone, a lane runs `nice -n 19 bash tools/lane/ok.sh`. It runs
+`configure.py --split` and then the venv's ninja at `-j2` on `build/SLUS_209.40.ok`, and
+prints the check's line, the number of units compiled and the time of each step (log
+`build/ok.log`). Use the venv's ninja (`build/tools-shared/venv/Scripts/ninja.exe`), never
+a plain `ninja`: an older ninja on the PATH (1.12 here) reads the venv ninja's version 7
+build log as "too new", deletes it and rebuilds everything. A split again rewrites every
+file under `asm/`, `assets/` and `linker/`; `configure.py` gives each file whose bytes did
+not change its old mtime, and each C unit's compile, objdiff base and expected object
+depend on `build/split/UNIT.stamp`, a hash of the unit's own asm
+(`asm/nonmatchings/UNIT`, `asm/matchings/UNIT`, `asm/data/UNIT_*`) and of the config files
+`cc.py` reads (`symbol_addrs.txt`, `functions_seed.txt`, `vu1_symbols.txt`, the yaml). The
+stamp is rewritten only when that hash changes, so a split again rebuilds only the units
+whose asm changed (before buildspeed1 it rebuilt all 90). An edit to `config/symbol_addrs.txt`
+still rebuilds every unit. Times at idle priority with `-j2` and other lanes running
+(buildspeed1): after a one-unit edit, split 68 s and ninja 12 s (was 84 s and 224 s); after
+an edit to `include/common.h` (all 90 units) ninja 71 s. The split is now most of it; it is
+needed after moving a function between C and `INCLUDE_ASM`, renaming an `INCLUDE_ASM` or
+editing `config/` (`ok.sh` always splits).
+
 Shared inputs in the main checkout's `build/tools-shared/` (gitignored, regenerated from
 the split):
 
