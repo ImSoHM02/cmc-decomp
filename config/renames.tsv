@@ -4710,3 +4710,19 @@ func_00241F60	ig_ps2_dma_chain_qword_count	function	aread5	sums tag QWC + 1 over
 func_00244120	ig_ps2_render_list_node_alloc	function	aread5	pops a 0x38-byte node from D_0047A4D8 (pool 13), resets it
 func_00244100	ig_ps2_render_list_node_free	function	aread5	pushes the node back on D_0047A4D8
 func_00244CB0	ig_ps2_render_list_free_chain	function	aread5	recursive: frees the later nodes, the node's buffer (tag 9) and the node
+func_0025FE20	p2LoadTexture	function	aread5	its own error string "Unsupported texture format in p2LoadTexture: %d" (the layer's real C name)
+func_0025BF70	ig_ps2_vram_block_alloc	function	aread5	pops a GS memory block record from D_0047D6B8 (pool 10), counts it in D_0047D660
+func_0025C020	ig_ps2_vram_block_release	function	aread5	pushes the record back on D_0047D6B8, D_0047D660--
+func_00260590	ig_ps2_vram_block_free	function	aread5	unlinks the block, merges its area with free neighbours, 0x25C020 (handbook ps2l6, sig28)
+func_0025C270	ig_ps2_vram_block_bind	function	aread5	sets TEX0_1/2 from the block (handbook ps2l11)
+func_0025CD00	ig_ps2_gs_set_tfx	function	aread5	writes TEX0.TFX of the context's copy (bitfield name in the struct), D_0047D670[context]
+func_0025CE20	ig_ps2_gs_set_tfx_tcc	function	aread5	TEX0.TFX and TEX0.TCC
+func_0025CFA0	ig_ps2_gs_set_clamp	function	aread5	CLAMP_1/2 fields WMS, WMT, MINU, MAXU, MINV, MAXV (handbook ps2l6)
+func_0025D510	ig_ps2_gs_set_texa	function	aread5	copy 0xD8 = slot 27 = GS TEXA (0x3B): TA0 byte 0, AEM bit 15, TA1 byte 4; dirty bit 27
+func_00260800	ig_ps2_timer_start	function	aread5	nested count D_0047D890, first call runs the timer setup 0x260900
+func_002608C0	ig_ps2_timer_stop	function	aread5	last nested call runs the shutdown 0x260840 (DisableIntc 9/10, DeleteSema)
+func_00260EF0	ig_ps2_sleep_msec	function	aread5	0x260F10(msec * 1000)
+func_00260F10	ig_ps2_sleep_usec	function	aread5	CreateSema, alarm 0x2611A0(sema, usec), WaitSema, DeleteSema
+func_002611A0	ig_ps2_alarm_set	function	aread5	"TimerCallback resource exhausted."; inserts with 0x260FB0, re-arms Timer 0 with 0x261070
+func_002613E0	ig_ps2_symbol_find	function	aread5	strcmp over the name;value table D_003F98F0, returns base + atoi(value) or -1
+func_00261710	ig_ps2_viewport_set	function	aread5	stores x/y/w/h/zmin/zmax and the scale/offset vectors, sends them with 0x261580 (handbook ps2l16)
