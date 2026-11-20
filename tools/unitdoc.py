@@ -10,14 +10,18 @@ Alchemy units. Each page holds, in this order:
 - its address range and how many functions are C, guarded or assembly (tools/guarded.py reads
   the source; with a report file, default build/report.json if present, objdiff's percentage
   of the guarded and assembly functions is shown too);
-- the entry points: the functions that functions of other units call, most callers first;
-- the types its C file defines (name, size from the offset comments, the comment above), and
-  the types of the game headers it includes, by name;
-- the globals its C file declares, with the comment beside or above each declaration and the
-  address from config/symbol_addrs.txt;
+- the entry points: the functions that functions of other units call, most callers first, and
+  the labelled data tables (jump tables, handler tables, vtables: `.word` entries in asm/data)
+  that list its functions;
+- the types its C file defines (name, size from the offset comments or the field types, the
+  comment above), and the types of the game headers it includes, by name;
+- the globals its C file declares, with the comment beside or above each declaration (else the
+  first commented declaration in another file, marked "from FILE") and the address from
+  config/symbol_addrs.txt;
 - its functions in address order: name, size, state, the comment above the definition (or the
-  INCLUDE_ASM line) and its callers and callees inside the unit (the call graph of
-  tools/namepack.py: `jal`/`j` targets and function addresses taken with %lo/%gp_rel);
+  INCLUDE_ASM line), its callers and callees inside the unit (the call graph of
+  tools/namepack.py: `jal`/`j` targets and function addresses taken with %lo/%gp_rel), the
+  tables that list it and its callees in other units (linked to their pages);
 - links to the docs/game-engine.md sections that name the unit, and to those that name most of
   its functions.
 
