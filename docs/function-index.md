@@ -9455,8 +9455,8 @@ Totals: 11089 functions (9276 C, 947 guarded, 866 asm); 3978 with a purpose, 223
 | `0x30A2A0` | `msg_buf_clear` | C | `text_buf_init` | Zeroes a byte stream's data and its read and write positions. | 3.1 |
 | `0x30A2E0` | `msg_buf_put_u16` | C | `packet_put_u16` | Appends 16 bits, low byte first, at the write position. | 3.1, 3.10, 3.17 |
 | `0x30A320` | `msg_buf_put_u32` | C | `text_buf_init` | Appends the low 32 bits of `value`, low byte first. | 3.1, 3.10, 3.17 |
-| `0x30A380` | `msg_buf_put_number` | guarded 88.9% | `textbuf_put_number` | Appends `value` in decimal through UnkTextBuf_putNumber: digit glyphs are `base` + digit, the width and padding come from `flags`. | 3.10, 3.17 |
-| `0x30A570` | `msg_buf_put_number_marked` | guarded 87.6% |  | Appends `value` in decimal with the 16-bit code `mark` after the first digit. | 3.17 |
+| `0x30A380` | `msg_buf_put_number` | guarded 89.0% | `textbuf_put_number` | Appends `value` in decimal through UnkTextBuf_putNumber: digit glyphs are `base` + digit, the width and padding come from `flags`. | 3.10, 3.17 |
+| `0x30A570` | `msg_buf_put_number_marked` | guarded 87.7% |  | Appends `value` in decimal with the 16-bit code `mark` after the first digit. | 3.17 |
 | `0x30A800` | `msg_buf_put_digits` | guarded 88.6% | `packet_put_u16` | Appends `value` in decimal with digit bytes 1-10 (digit + 1, so no digit is a 0 byte). | 3.10, 3.17, 13 |
 | `0x30A9E0` | `msg_buf_put_digits_marked` | guarded 86.9% |  | msg_buf_put_number_marked with digit bytes 1-10. | 3.17 |
 | `0x30AC60` | `func_0030AC60` | guarded 88.6% |  | Appends `value` in decimal with digit glyphs from 0x3F (the meaning of that glyph range is not known yet). | 3.10, 3.17 |
@@ -11450,14 +11450,14 @@ Totals: 11089 functions (9276 C, 947 guarded, 866 asm); 3978 with a purpose, 223
 | `0x3D3A90` | `card_cmd_get_info` | guarded 85.6% |  | Command 2: read the card's type, free space and format. | 3.13 |
 | `0x3D3B40` | `card_cmd_format` | guarded 82.8% |  | Formats the card. |  |
 | `0x3D3BD0` | `card_cmd_unformat` | guarded 84.9% |  | Unformats the card, waiting for the result. |  |
-| `0x3D3C80` | `card_cmd_write_save` | guarded 95.7% |  | Command 5: writes the save image to /BASLUS-20940/BASLUS-20940. | 3.13 |
-| `0x3D3E00` | `card_cmd_read_save` | guarded 94.5% |  | Command 6: reads the save image back and checks its sum (error 2 when it is wrong). | 3.13 |
-| `0x3D3FC0` | `card_cmd_create` | guarded 97.8% |  | Command 7: creates /BASLUS-20940, writes icon.sys (the sceMcIconSys at g_card_icon_sys, title "ＹｕＧｉＯｈ！ＣＡＰＳＵＬＥＭＯＮＳＴＥＲ ＣＯＬＩＳＥＵＭ" in Shift-JIS), then the three ico... | 3.13 |
-| `0x3D4410` | `card_cmd_read_file` | guarded 92.3% |  | Command 8: reads card file <arg / 3> into g_card_buffer and checks its sum (error 2). | 3.13 |
-| `0x3D4610` | `card_cmd_write_file` | guarded 92.0% |  | Command 9: writes g_card_buffer to card file <arg / 3>. | 3.13 |
+| `0x3D3C80` | `card_cmd_write_save` | guarded 95.8% |  | Command 5: writes the save image to /BASLUS-20940/BASLUS-20940. | 3.13 |
+| `0x3D3E00` | `card_cmd_read_save` | guarded 94.6% |  | Command 6: reads the save image back and checks its sum (error 2 when it is wrong). | 3.13 |
+| `0x3D3FC0` | `card_cmd_create` | guarded 97.9% |  | Command 7: creates /BASLUS-20940, writes icon.sys (the sceMcIconSys at g_card_icon_sys, title "ＹｕＧｉＯｈ！ＣＡＰＳＵＬＥＭＯＮＳＴＥＲ ＣＯＬＩＳＥＵＭ" in Shift-JIS), then the three ico... | 3.13 |
+| `0x3D4410` | `card_cmd_read_file` | guarded 92.4% |  | Command 8: reads card file <arg / 3> into g_card_buffer and checks its sum (error 2). | 3.13 |
+| `0x3D4610` | `card_cmd_write_file` | guarded 92.1% |  | Command 9: writes g_card_buffer to card file <arg / 3>. | 3.13 |
 | `0x3D4790` | `card_cmd_read_named` | guarded 95.7% |  | Command 10: reads g_card_manager.size bytes of the file named at g_card_manager.fileName into g_card_manager.data. | 3.13 |
 | `0x3D48A0` | `card_cmd_write_named` | guarded 95.7% |  | Command 11: writes g_card_manager.size bytes at g_card_manager.data to the file named at g_card_manager.fileName. | 3.13 |
-| `0x3D49B0` | `card_cmd_delete_file` | guarded 87.8% |  | Command 12: deletes card file <arg / 3>. | 3.13 |
+| `0x3D49B0` | `card_cmd_delete_file` | guarded 87.9% |  | Command 12: deletes card file <arg / 3>. | 3.13 |
 | `0x3D4AC0` | `card_save_reset` | C |  | Resets the 27 save entries and the save image's checksum. | 3.13 |
 | `0x3D4B70` | `card_save_time` | C |  | Returns the game clock D_00493380; script_op_card_save_battle stores it in the battle state's 0x158 word (D_0048FF38) as the save's time stamp. | 3.13 |
 | `0x3D4B80` | `card_sum_write` | guarded 24.2% | `memcard_sum_write` | Writes the 16-bit sum of `size` bytes at `data`, and its complement. | 3.13 |
