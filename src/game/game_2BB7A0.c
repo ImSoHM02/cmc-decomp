@@ -831,6 +831,19 @@ s32 script_op_cam_anim_start(void) {
     return 1;
 }
 
+/* Script opcode (two steps): moves the board camera on to its next view, by the camera state the
+ * board asks for (g_board->cameraMode, next one at 0x46); each change turns and zooms g_camera over
+ * 30 frames (xform_turn_to_angles, cam_set_distance), applies the state (camera_set_state) and
+ * plays sound 0x0A.
+ * - Step 0, state 11 -> 12: pitch 10 degrees higher (a fixed pitch and yaw when game flag 0x491 is
+ *   set and D_0048FF29 is 11), distance 150.
+ * - 12 -> 13, the view from above: pitch 90 degrees over the grid's centre at 2.1 times its
+ *   longer side, the yaw quarter kept in game flag 0x42E; the marker mode 0 and func_003A3C30.
+ * - 13 -> 14 (then 11): pitch 40 degrees, the yaw from flag 0x42E, the cursor cell as target,
+ *   distance 90, the marker mode 1, a fade animation of board 0x50 and func_003A4260.
+ * - Step 1 waits D_004935E0 (adding g_frame_time) to 30, fading board 0x50 from 20 on in state 13;
+ *   then 14 sets 11 again (and func_00366E50), 12 keeps it, and 13 hands over to
+ *   script_jump_table(0, 2). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_8);
 
 /* Puts the camera back into the board's saved camera mode (camera_set_state). */
