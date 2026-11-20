@@ -82,8 +82,10 @@ typedef struct DebugFont {
     /* 0x0000 */ char pad0000[0x1000];
     /* 0x1000 */ igVisualContext *context;
     /* 0x1004 */ igRef<igVertexArray> quads; /* debugfont_create_quads */
-    /* 0x1008 */ char pad1008[0x4];
+    /* 0x1008 */ int texture; /* debugfont_create_texture, -1 when none */
     /* 0x100C */ char projection[0x40];
+    /* 0x104C */ char pad104C[0xD4];
+    /* 0x1120 */ int errors; /* counts the texture failures */
 } DebugFont;
 
 typedef struct UnkRectObj {
@@ -462,8 +464,10 @@ void debugfont_set_projection(DebugFont *view) {
     func_001DAA00(&view->projection, 0.0f, 639.0f, 447.0f, 0.0f, -100.0f, 100.0f);
 }
 
-/* Makes the debug font's texture (an igImage from the font data at D_00401FB0); prints
- * "couldn't create font texture." when it fails. */
+/* Makes the debug font's texture: an RGBA image of D_00401F98 x D_00401FA0 pixels, white where the
+ * font bitmap D_00401FB0 (one bit per pixel, 32 to a word) has a bit set, loaded into a texture of
+ * the font's context; when the load fails it frees the texture, sets `texture` to -1, prints
+ * "couldn't create font texture." to stderr and counts it in `errors`. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", debugfont_create_texture);
 
 #ifdef NON_MATCHING

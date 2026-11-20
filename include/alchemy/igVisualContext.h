@@ -155,7 +155,7 @@ public:
     virtual int getCurrentTex() = 0; /* 0x1F8 */ /* hand: alch8 */
     virtual void vfunc1FC(int texId) = 0; /* 0x1FC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void freeTexture(int texture) = 0; /* 0x200 */ /* hand: igref1 */
-    virtual void loadTexture(int texture, igImage* image) = 0; /* 0x204 */ /* hand: igref1 */
+    virtual bool loadTexture(int texture, igImage* image) = 0; /* 0x204 */ /* hand: igref1 */
     virtual bool vfunc208(int texture, igImage* image, int level) = 0; /* 0x208 */ /* hand: alch19 */
     virtual int vfunc20C() = 0; /* 0x20C */ /* hand: alch19 */
     virtual igImage* vfunc210(int texture) = 0; /* 0x210 */ /* hand: alch19; alch281: igImage* */

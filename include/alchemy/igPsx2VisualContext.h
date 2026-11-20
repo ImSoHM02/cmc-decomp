@@ -184,7 +184,7 @@ public:
     virtual int getCurrentTex(); /* 0x1F8 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc1FC(int texId); /* 0x1FC signature from 1027D0's calls */ /* hand: vtab8 (func_001C4250) */
     virtual void freeTexture(int texture); /* 0x200 */ /* hand: igref1 */
-    virtual void loadTexture(int texture, igImage* image); /* 0x204 */ /* hand: igref1 */
+    virtual bool loadTexture(int texture, igImage* image); /* 0x204 */ /* hand: igref1 */
     virtual bool vfunc208(int texture, igImage* image, int level); /* 0x208 */ /* hand: alch19 */
     virtual int vfunc20C(); /* 0x20C */ /* hand: alch19 */
     virtual igImage* vfunc210(int texture); /* 0x210 */ /* hand: alch19; alch281: the texture record's image reference at 0x30 */

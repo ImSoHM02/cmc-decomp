@@ -9162,3 +9162,11 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - func_002B2300 (game_2AFC10): guarded at 97 (kind: compiler 33b plus the start offset's bitfield read as `and 0x7FFFFFFF` against our `dsll32`/`dsrl32`); FileLoad fields 0x08/0x0C/0x18 and FileLoader 0x808/0x80C named; equiv KNOWN through a proposed gate_known entry; proposed name file_load_start_at.
 - datapump_info_move_tree (game_312140): guarded at 57 (the igAttrSet loop keeps `&_attributes` in a register); equiv NOTE, behav OK.
 - Screened and left: debugfont_create_texture (game_2A7270, 144: needs `loadTexture` to return vfunc208's bool, row); ai_pick_enemy and script_op_4171B0_10 not started (time).
+
+## cdraft13 (2026-11-20, loadTexture's bool, ai_pick_enemy draft)
+
+- igVisualContext / igPsx2VisualContext `loadTexture` (slot 0x204) now return `bool` (`return vfunc208(texture, image, 0);`); the full build stays byte-identical.
+- debugfont_create_texture (game_2A7270): 2 tries at 96 (the size globals load `lhu` against the game's `lw`, the nested loop's constants hoisted); equiv WARN and behav HIT, so it stays assembly; DebugFont gained `texture` (0x1008) and `errors` (0x1120).
+- file_load_start_at: 2 more tries on the start read (both keep the shift form); datapump_info_move_tree: a plain `igAttrList *` view changes nothing (the field address is hoisted), the skinned graph now goes through igRef's `operator T*`; actor_markers_update_alpha: a `MarkerColor` with `operator[]` on both sides is optimised away again.
+- ai_pick_enemy (game_3BC880): guarded at 23 (colour) after 3 tries and a declsweep; equiv NOTE, behav OK.
+- Not started: script_op_4171B0_10 (game_378090; g_side_sub_script fields at 0x505384-0x50538E, g_battle_mgr menus at 0x3884, two statics at 0x504100/0x504108).
