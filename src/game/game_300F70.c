@@ -84,11 +84,31 @@ extern "C" void snd_cmd_wait_ramp(void) {
     }
 }
 
-/* A queued sound command (asm, 1920 bytes; a switch through jtbl_00441690): loads sound data
- * from the archive (file_load_start) for the IOP buffer g_snd_buffer. Its exact command is still open. */
+/* Sound command kind 0x08 (entry 8 of g_snd_cmd_handlers, queued by script_op_sound_play for
+ * banks below 0x80): loads entry `id` (low halfword of the command word) of archive 0x1E into
+ * slot `slot` (byte 2) and uploads it to the IOP, one step per call through the state D_0049BE94
+ * (jtbl_00441690); returns 1.
+ * - 0: when the slot holds a file (g_sound_channels[slot] not 0xFFFF), stops the sound effects of
+ *   g_snd's eight entries that belong to it (RPC 0x01140000, as snd_sound_stop), then
+ *   snd_channel_stop and snd_channel_free on the slot; falls into 1.
+ * - 1: starts the file load (file_load_start(0, 0x1E, id), handle D_0049BE98).
+ * - 2: once loaded (file_load_done, file_load_take into D_004FDA80) turns the file's leading
+ *   offset words into pointers up to a zero word, frees the 0x50000-byte g_snd_buffer, and
+ *   allocates an IOP block for words 1..2 (at most 0x10000 bytes, SifAllocIopHeap); when that
+ *   fails it frees the file, takes g_snd_buffer back and drops the command from the ring,
+ *   else it queues the upload 0x04110001 to D_00441470[slot] (snd_load_queue_add).
+ * - 3: waits for g_snd_load_count to reach 0 and frees that block.
+ * - 4: queues words 0..1 (0x04100001, block kept in D_0049C034[slot]) and the body from word 2
+ *   (command 1, block kept in D_0049C05C[D_004414F0[slot]]), and stores each sound's IOP address
+ *   in g_snd's table at 0x4DC.
+ * - 5: when the uploads are done, records `id` in g_sound_channels[slot], frees the file, takes
+ *   g_snd_buffer back and drops the command.
+ * Whether the IOP plays anything once the bank is in is not read; nothing here starts a sound. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300FB0);
 
-/* The twin of func_00300FB0 on the second buffer set (D_004FDAA8..D_004FDAC8, jtbl_004416B0). */
+/* Sound command kind 0x09 (banks from 0x80): the twin of func_00300FB0 on the second buffer set
+ * (D_004FDAA8..D_004FDAC8, jtbl_004416B0), uploading with 0x04170001 and 0x04160001 for driver
+ * channel slot + 6 and without the per-sound address table. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301730);
 
 /* An empty entry of the sound command table g_snd_cmd_handlers: returns 1 (snd_queue_dispatch ignores it)

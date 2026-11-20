@@ -1060,6 +1060,20 @@ void func_00333FB0(Clip *clip, UnkObjRef *ref) {
     clip->ref10 = *ref;
 }
 
+/* Polls a clip's load (stage_update calls it every frame for all 320 clips; clip_load_data calls it
+ * once a memory file is open): returns 1 when it finished the clip now, else 0.
+ * - Nothing happens without flag 4 (file open). A clip the renderer loads (flag 0x200) waits for
+ *   flag 8, then posts render request 3 (byte 0x30, the clip at 0x34, g_stage 0x7610 slot 0x60)
+ *   and sets 0x80; once 0x100 is also set it clears 0x9C and returns 1.
+ * - Otherwise it reads the file's infos by name (func_001691F0 on the name at 0x38): the pumps of
+ *   every igDataPumpInfo are added to an igDataPumpInfo kept at refs 0x08 (made once), every
+ *   igActorInfo's word 0x1C goes to word 0x30 of the first entry of its list at 0x18, and
+ *   igSceneInfo goes to 0x00; the first igActorInfo (unless flag 0x40000000), else the
+ *   "_sceneGraph" field of igSceneInfo with the igAnimationDatabase stored at 0x10, is handed to
+ *   func_00333260 (which sorts the camera paths); the scene graph goes to 0x04 and to
+ *   func_003347A0, which reads its shaders.
+ * - Then func_00168E40 and func_00151C80 on the name, igFile's proxy put back from 0x50, the data
+ *   at 0x54 freed when flag 0x10 is set, flags 0x14 cleared and 0x100 set; returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334030);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003347A0);

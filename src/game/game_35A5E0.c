@@ -16,7 +16,8 @@
  * one actor: flag 1 where it can move (board_mark_move_range, move pattern 0x152), 0x10 where it can
  * attack (board_mark_attack_range, attack pattern 0x153), 0x40 and 0x80 in reach of its card effect
  * (board_mark_effect_range, board_mark_effect_range_all, board_mark_effect_direction); the mark bytes at 0x04/0x05 hold the walk's
- * state. What the 0x80 cells mean in play is not settled yet.
+ * state. 0x40 is the effect's reach and 0x80 the line of a direction-form effect inside it
+ * (board_mark_effect_direction).
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
