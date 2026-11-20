@@ -607,8 +607,8 @@ s32 script_op_ai_set_kind(void) {
             s32 k = kind;
 
             if (k >= 0x15) {
-                g_battle_state.ai.params[i].byte1 = kind;
-                g_battle_state.ai.params[i].byte5 = 0xFF;
+                g_battle_state.ai.params[i].targetMode = kind;
+                g_battle_state.ai.params[i].target = 0xFF;
             } else {
                 if (k == 3) {
                     s32 old = g_battle_state.ai.params[i].kind;
@@ -712,19 +712,19 @@ s32 script_op_ai_reset(void) {
         AISettings *param = &g_battle_state.ai.params[i];
 
         param->kind = 0;
-        param->byte1 = 0;
+        param->targetMode = 0;
         param->byte2 = 0;
         param->level = 6;
         param->arg = 0;
-        param->byte5 = 0;
+        param->target = 0;
         param->x = 0;
         param->z = 0;
         param->counts = 0;
-        param->byte9 = 0;
-        param->orderA = 0xFF;
-        param->orderB = 0xFF;
-        param->valueA = 0;
-        param->valueB = 0;
+        param->condCounts = 0;
+        param->needA = 0xFF;
+        param->needB = 0xFF;
+        param->modeA = 0;
+        param->modeB = 0;
         D_005097C0.unk8C[i] = 0;
         D_005097C0.unkAC[i] = 0;
         D_005097C0.unkCC[i] = 0xFF;
@@ -1056,20 +1056,20 @@ s32 script_op_ai_list_add(void) {
             s32 n;
 
             if (code < 0x80) {
-                n = g_battle_state.ai.params[i].byte9 & 0xF;
+                n = g_battle_state.ai.params[i].condCounts & 0xF;
 
                 if (n < 8) {
-                    g_battle_state.ai.params[i].orders[0][n] = order;
-                    g_battle_state.ai.params[i].values[0][n] = value;
-                    g_battle_state.ai.params[i].byte9++;
+                    g_battle_state.ai.params[i].conds[0][n] = order;
+                    g_battle_state.ai.params[i].condArgs[0][n] = value;
+                    g_battle_state.ai.params[i].condCounts++;
                 }
             } else {
-                n = g_battle_state.ai.params[i].byte9 >> 4;
+                n = g_battle_state.ai.params[i].condCounts >> 4;
 
                 if (n < 8) {
-                    g_battle_state.ai.params[i].orders[1][n] = order;
-                    g_battle_state.ai.params[i].values[1][n] = value;
-                    g_battle_state.ai.params[i].byte9 += 0x10;
+                    g_battle_state.ai.params[i].conds[1][n] = order;
+                    g_battle_state.ai.params[i].condArgs[1][n] = value;
+                    g_battle_state.ai.params[i].condCounts += 0x10;
                 }
             }
         }
@@ -1093,14 +1093,14 @@ s32 script_op_ai_list_set_end(void) {
             s32 o = order;
 
             if (o < 0x80) {
-                if ((g_battle_state.ai.params[i].byte9 & 0xF) > 0) {
-                    g_battle_state.ai.params[i].orderA = value;
-                    g_battle_state.ai.params[i].valueA = order;
+                if ((g_battle_state.ai.params[i].condCounts & 0xF) > 0) {
+                    g_battle_state.ai.params[i].needA = value;
+                    g_battle_state.ai.params[i].modeA = order;
                 }
             } else {
-                if ((g_battle_state.ai.params[i].byte9 & 0xF0) > 0) {
-                    g_battle_state.ai.params[i].orderB = value;
-                    g_battle_state.ai.params[i].valueB = order;
+                if ((g_battle_state.ai.params[i].condCounts & 0xF0) > 0) {
+                    g_battle_state.ai.params[i].needB = value;
+                    g_battle_state.ai.params[i].modeB = order;
                 }
             }
         }

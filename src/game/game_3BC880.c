@@ -21,6 +21,14 @@
  * it. Criteria 0-15 weigh the actor itself (ai_weigh_criteria), 16-29 its attack moves in the
  * move list (ai_weigh_attack_criteria).
  *
+ * The second half holds the decision stages script_op_ai_turn runs one after another
+ * (func_003CC6A0, func_003C6040, func_003CB3E0, func_003C7610, func_003C7A90, func_003C8560),
+ * each passing on its result while it is 0xFFFF or below 0x8000: below 0x8000 it is an actor
+ * plus an action kind (0x1000 attack, 0x2000 walk, 0x3000 card effect, which func_003CD7E0,
+ * func_003CDF50 and func_003D1660 then complete), from 0x8000 a final decision (0x8000 + a move
+ * index, 0x9000-0xE000 + an actor or move). The card-effect helpers rate an effect's targets
+ * (func_003C52D0, func_003C5680) in the shared target list D_004933B0.
+ *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
@@ -302,6 +310,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_add_walk_moves);
  * Returns the number added. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_add_attack_moves);
 
+/* Adds to `out` one move per target of actor `index`'s card effect (its D_0041AB90 record: the
+ * type in the low nibble, the target form in bits 1-3 of byte 1; card 0x115 picks its record by
+ * level as func_00349300 does): flags 9 on a live actor func_00396FC0 accepts, 0x49 for forms
+ * 1-2, and 0xC9/0x1C9/0x2C9/0x3C9 for form 3, one per direction (bits 8-9), with the
+ * direction's cell in D_004934EF/D_004934F0. Returns the number added, 0 for card info bit 3.
+ * Flag 8 (an effect move) is known only from here and func_003C7610's order kind 4. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BD880);
 
 /* Builds the candidate moves of every actor in ai->actorIds: a stay move (flags 1), its walk moves
@@ -364,8 +378,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_terrain_element);
  * card info 0x0E (likely HP) plus threatCount times its 0x144. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_build_threat_map);
 
+/* Tests board condition `cond` (low 6 bits pick the test through jtbl_00459BE0; bit 7 negates
+ * the answer) over the cell rectangle (x0, z0) to (x1, z1), the end excluded, with an actor
+ * `arg` and a threshold `value`: test 0 asks whether actor `arg` is live, not card info bit 4,
+ * and stands in the rectangle; tests 1 and 2 take side 0's (1) or side 1's (2) live actor in it
+ * that ai_rank_attackers ranks first and ask whether its HP (info 0x0E) is at least `value`
+ * percent of its halfword 0x13E; test 3 asks the same of actor `arg`. Returns 1 or 0. The four
+ * script_op_ai_find_* handlers pass the whole board, one cell, a rectangle or the cells around
+ * an actor; tests 4-11 are not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BEF40);
 
+/* Counts how many conditions of list `list` (0 or 1) of actor `index`'s AISettings hold, for
+ * func_003C45C0 to compare with needA or needB. The enemy the tests look at comes from
+ * ai_pick_enemy with modeA or modeB; each condition's test (bits 0-4, jtbl_00459C10; 0 compares
+ * g_battle_turn with its argument, 1 counts side 0's live actors; others use ai_build_threat_map,
+ * func_003BD880, actor_cell_rule_met and battle_effect_damage_list) is negated by bit 7; a
+ * failed condition with bit 5 returns 0, and when there are bit-6 conditions and all of them
+ * hold it returns condCounts instead. Returns 0 for an actor that is not live, is card info
+ * bit 4 or has bit 1 of info byte 0x11. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BFC60);
 
 /* Picks a live actor of the other side for actor `index` by `mode` (low nibble): 0 the side's
@@ -1743,10 +1773,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_attack_criteria);
  * Returns 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_walk_criteria);
 
+/* Stage 5 of script_op_ai_turn: scores criteria 48-51 (ai_eval_criterion), then for each actor
+ * in ai->actorIds counts the conditions of its two AISettings condition lists that hold
+ * (func_003BFC60) against needA and needB. A met list 0 returns 0x4000 + actor (the caller then
+ * sets up its card effect with func_003D1660); a met list 1 is cleared and returns 0x8000 or
+ * 0xC000 + actor as modeB's bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it
+ * rates each actor's card effect (func_003C52D0, func_003C5680) and returns below 0x4000 when
+ * nothing is chosen. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C45C0);
 
+/* Rates the damage effect of actor `actor`'s card on the targets in D_004933B0 (D_004934D6 of
+ * them; battle_effect_damage_list gives the damage): each target's damage in percent of its info
+ * 0x0E counts for the other side and two thirds of it against for its own, and the targets'
+ * halfwords 0x158 add up the same way. `mode` 0 returns the best percentage plus the mean,
+ * clamped to 0-100; 1 the best percentage (at most 100); 2 the best target's slot (or -1); 3 and
+ * above a share of the 0x158 sum against twice the actor's own, which mode 3 drops to 0 when
+ * func_00395040's side balance, taken again with the targets that would fall removed (bit 0 of
+ * 0x78 cleared for the count), does not move in the actor's favour. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C52D0);
 
+/* Rates the healing effect of actor `actor`'s card on the targets in D_004933B0 (D_004934D6 of
+ * them; battle_effect_heal_list gives the healing): each target's healing in percent of its
+ * halfword 0x13E counts for its own side and two thirds of it against for the other. `mode` 0
+ * returns the best percentage plus twice the mean, 1 twice the best (both at most 100), anything
+ * else the best target's slot or -1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C5680);
 
 /* The board distance in tiles (|dx| + |dz| of the positions over 10) from an actor to its own
@@ -1766,12 +1816,33 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_dist_enemy_master);
  * info 0x08); kind 9 falls back to 0 when no own actor has kind 8. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_update_setting_kinds);
 
+/* The second decision stage of script_op_ai_turn (it runs while `prev` is 0xFFFF or below
+ * 0x8000): rates how badly each actor of side `side` with AI level 3 or more and HP under 71
+ * percent of its 0x138 needs healing (the threat on its cell, plus 1000 when that threat would
+ * defeat it). Then, for each healer of the side (card effect type 2, AISettings level bit 7,
+ * func_003919D0) and each such actor its effect can take (func_00364820, func_00396FC0), it
+ * collects that actor's walk moves without an attack onto cells the effect reaches, and picks
+ * the move whose cell threat is lowest against that need. Returns 0x8000 + its move index, or
+ * `prev`. The cell test sits in a part m2c could not render; it is read here as "in reach". */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6040);
 
+/* func_003C7610's planner for battle D_0048FF29 == 0, run when the order queue is empty: for
+ * each target of the other side it tries every attack move on it in the scratch actor
+ * D_00502FF0 (a copy of the attacker; actor_set_card and func_0038D4C0-func_0038FC80 give a
+ * value), then queues the two attacks by two actors of the same card on that target from
+ * different cells whose values differ most (two orders at D_005097C0, D_00509840 reset).
+ * Returns g_ai_order_count. Which battle this is has not been checked in game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6690);
 
+/* Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for func_003C6C40 from the grid at
+ * D_005055C0 (the hit area of script_op_hit_area_set) and the elements (actor 0x136: 3, 6, 7)
+ * of the walk moves onto it; -1 marks a cell outside the area. The exact scoring is not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6A80);
 
+/* func_003C7610's planner for battle D_0048FF29 == 4: when the order queue is empty, picks the
+ * walk move (flags 1 and 2) whose four neighbouring cells score highest by func_003C6A80 (plus 2
+ * for an attack), skipping cells where the threat map says the actor would not survive, and
+ * queues it as the one order. Returns g_ai_order_count. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6C40);
 
 /* The colour of board square (x, y), x 1-9 and y 4-13, as 1 or -1 in a checkerboard; 0 off the
@@ -1786,16 +1857,49 @@ s32 board_square_colour(BattleAI *ai, s32 x, s32 y) {
     return ((u8)(y - 4) & 1) ? -1 : 1;
 }
 
+/* func_003C7610's planner for battle D_0048FF29 == 20: scores moves with board_square_colour's
+ * checkerboard and the element tables D_00424DD0-D_00424DF0, D_00424BB8 and D_00424BC0, and
+ * queues orders at D_005097C0. Returns g_ai_order_count. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6F30);
 
+/* The decision stage for the orders a battle script queued (8 bytes each at D_005097C0, the next
+ * at D_00509840, g_ai_order_count left; script_op_ai_add_order): first a battle-specific planner
+ * may queue one (D_0048FF29 0: func_003C6690, 4: func_003C6C40, 20: func_003C6F30), then the
+ * next order of a live actor that may act becomes a decision: 0x8000 + the index of the move
+ * that equals it for an order without flag 0x20, else by its kind (byte 6) 0x9000 + actor
+ * (kind 1, card info bit 3), 0xA000 + the actor's attack move from the order's cell, 0xB000 +
+ * its walk move to that cell, 0xC000 + actor when its card effect can be used there
+ * (func_003BD880, func_003CABC0), 0xD000 + actor (kinds 0 and 5, which also make it the current
+ * actor) or 0xE000 + actor (kind 6). Returns `prev` when no order applies; empties the queue
+ * when it has run out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C7610);
 
+/* The decision stage for actors with a target mode (AISettings targetMode 21 and up, set by
+ * script_op_ai_set_kind): each live actor of side `side` that may act first picks its target
+ * into AISettings target when it has none or targetMode bit 7 is set (jtbl_00459C90: 21 the
+ * other side's actor ai_rank_attackers numbers first, 22 the one with the most HP (info 0x08),
+ * 27 actor 0, 28 the one the side's attacks would damage most in sum; 23-26 not read), then the
+ * best of all their attack moves on their targets wins: the damage in percent of the target's
+ * HP (150 for a kill; battle_attack_calc_at) less the threat on the move's cell (up to 75), at
+ * least 1. Returns 0x8000 + that move's index, or `prev` when there is none. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C7A90);
 
+/* The last decision stage of script_op_ai_turn: picks an actor of side `side` from the four
+ * action scores at 0xDC0 (16 bytes per actor), rebuilds the move lists (ai_select_actors with
+ * mask 0xD, ai_build_moves), weighs attacks with battle_attack_calc_at and walks with
+ * func_003D2CD0's maps, and returns 0x8000 + a move index, another decision or `prev`. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C8560);
 
+/* Scores actor `index`'s attack moves for func_003CD7E0 with battle_attack_calc_at and returns
+ * a byte; what it returns exactly is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CA640);
 
+/* Picks which of the `count` effect moves at `moves` (func_003BD880) actor `index` uses, by
+ * `mode` (the order's byte 2): each move's targets go into D_004933B0 (count D_004934D6,
+ * battle_effect_damage_list), and the move holding the best target wins, 1 and 2 the highest
+ * halfword 0x15A (1 only once some total reaches 100), 3 the lowest HP (info 0x0E), 4 the one
+ * ai_rank_attackers numbers first. Stores that move's cell in D_004934EF/D_004934F0 and
+ * returns its index, or -1 when none fits. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CABC0);
 
 /* Rates every live actor that can attack (not card info bit 4, not card 0x115): the damage it would
@@ -1805,10 +1909,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CABC0);
  * at D_005097C0 + 0x10E + index (ai_pick_enemy mode 2 picks the lowest number). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rank_attackers);
 
+/* The third decision stage of script_op_ai_turn, only for an actor `index` of AI level 7 or more
+ * (the level nibble at D_0049072B): keeps an actor of its side in D_005098EE (0xFF none) across
+ * calls while it is live and may act within the player's cost limit (D_004906A8), else picks
+ * the side's actor with the highest ai_rank_attackers number (not card 0x115, up to three
+ * tries), and lets func_003CB8F0 choose its move. Returns 0x8000 + that move, or `prev`. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB3E0);
 
+/* Chooses a move for actor `index` for func_003CB3E0: rebuilds its move list (ai_select_actors,
+ * ai_build_moves, ai_build_threat_map) and scores attacks with battle_attack_calc_at. Returns a
+ * move index; the scoring is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB8F0);
 
+/* Scores actor `index` for func_003CC6A0 (which compares the master's score with 5): for every
+ * live actor of the other side an ai_reach_map map of 8 rounds (a func_0014F460 block, freed
+ * with func_0014F610) gives the moves it needs to attack the actor's cell, and
+ * battle_attack_calc_at the hits it needs to defeat it; when the fewest moves plus hits is
+ * under 3, 2 is added to a value worked out first, whose meaning is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CBEB0);
 
 /* The fewest moves after which some live actor of the other side can attack actor `index`'s
@@ -1856,14 +1973,34 @@ extern "C" u16 ai_enemy_attack_moves(BattleAI *ai, u8 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_enemy_attack_moves);
 #endif
 
+/* The first decision stage of script_op_ai_turn: fills each actor's four action scores at 0xDC0
+ * (16 bytes per actor; from ai_rank_attackers, ai_enemy_attack_moves, func_003CBEB0,
+ * func_00395040 and the table D_00424E00, scaled by the weights D_00509844-D_0050984A) and
+ * returns the chosen actor plus 0x1000 (attack), 0x2000 (walk) or 0x3000 (card effect) by the
+ * highest of its scores, the actor alone when the first one wins, or 0xFFFF for none. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CC6A0);
 
+/* For a decision of kind 0x1000 (attack): returns the index of the move actor `index` attacks
+ * with, from its moves rebuilt by ai_select_actors and ai_build_moves and scored with
+ * battle_attack_calc_at, func_003CA640, the threat map and the element tables D_00424BB8 and
+ * D_00424BC0. The caller takes the target and cell from the move (D_005098F0-D_005098F2). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CD7E0);
 
+/* For a decision of kind 0x2000 (walk): returns the index of the walk move actor `index` takes,
+ * scored with reach maps (ai_reach_map, func_003D2CD0, func_003CFEA0), battle_attack_calc_at and
+ * the AI settings; it keeps state across calls in D_005098AC-D_00509920. The caller takes the
+ * cell from the move. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CDF50);
 
+/* Builds a board map for actor `index` for func_003CDF50 from its move pattern (g_range_patterns,
+ * board_tile_solid, func_0036BEC0, func_0036BF10) in a func_0014F460 block, with D_005098EE's
+ * actor; returns a halfword. Not read in detail yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CFEA0);
 
+/* Sets up actor `index`'s card effect for a decision of kind 0x3000 or 0x4000: fills the target
+ * list D_004933B0 (count D_004934D6, cursor D_004934D2) for its effect form and, for the
+ * forms with a direction, the cell D_004934EF/D_004934F0, choosing the best target or direction
+ * with func_003C52D0 or func_003C5680. Returns 1 when the effect is used, else 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D1660);
 
 /* Fills `map` (`w * h` ReachCell) for actor `index` by rounds: round n takes every cell first
@@ -1873,4 +2010,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D1660);
  * live actors are 0xFFFE and are not moved through. `ai` is not used. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_reach_map);
 
+/* A variant of ai_reach_map for func_003C8560 and func_003CDF50: fills `map` round by round for
+ * actor `index` from its move pattern, the round count kept in the top nibble of each cell's
+ * halfword 2; with `mark` set the cells of other live actors become 0xFFFD (own side) or 0xFFFE
+ * (other side) first. The exact cell format is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D2CD0);

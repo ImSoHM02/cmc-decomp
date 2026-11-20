@@ -40,21 +40,27 @@ typedef struct BattleAI {
  * ai_weigh_criteria), the level nibble that gates most handlers, and an argument. */
 typedef struct AISettings {
     /* 0x00 */ u8 kind;
-    /* 0x01 */ u8 byte1;
+    /* 0x01 */ u8 targetMode; /* script_op_ai_set_kind's kinds 0x15 and up: how func_003C7A90
+                               * picks the actor's target (21-28 in bits 0-5; bit 7 picks again
+                               * each time it runs) */
     /* 0x02 */ u8 byte2;
     /* 0x03 */ u8 level;
     /* 0x04 */ u8 arg;
-    /* 0x05 */ u8 byte5;
+    /* 0x05 */ u8 target; /* the actor func_003C7A90 chose by targetMode, 0xFF before the first
+                           * choice */
     /* 0x06 */ s8 x; /* the anchor cell (script_op_ai_set_kind_anchor) */
     /* 0x07 */ s8 z;
     /* 0x08 */ u8 counts; /* script_op_415E80_7 moves the low nibble to the high one */
-    /* 0x09 */ u8 byte9; /* the two order lists' counts, one nibble each (script_op_ai_list_add) */
-    /* 0x0A */ u8 orders[2][8]; /* the two order lists (script_op_ai_list_add) */
-    /* 0x1A */ u8 values[2][8];
-    /* 0x2A */ u8 orderA;
-    /* 0x2B */ u8 orderB;
-    /* 0x2C */ u8 valueA;
-    /* 0x2D */ u8 valueB;
+    /* 0x09 */ u8 condCounts; /* the two condition lists' lengths, one nibble each
+                               * (script_op_ai_list_add) */
+    /* 0x0A */ u8 conds[2][8]; /* the two condition lists (script_op_ai_list_add): a test in
+                                * bits 0-4 (func_003BFC60), bit 5 required, bit 6 chained,
+                                * bit 7 negated */
+    /* 0x1A */ u8 condArgs[2][8]; /* each condition's argument */
+    /* 0x2A */ u8 needA; /* how many of list 0's conditions must hold (func_003C45C0); 0xFF never */
+    /* 0x2B */ u8 needB; /* the same for list 1 */
+    /* 0x2C */ u8 modeA; /* list 0's ai_pick_enemy mode */
+    /* 0x2D */ u8 modeB; /* list 1's ai_pick_enemy mode; bits 6-7 pick func_003C45C0's result */
 } AISettings;
 
 #ifdef __cplusplus
