@@ -1,6 +1,6 @@
 # bigname11 hand-off (big placeholder functions)
 
-Rows: `config/renames.tsv` block `# bigname11, 2026-11-21` (12 functions). Handbook: the `(bigname11)` lines.
+Rows: `config/renames.tsv` block `# bigname11, 2026-11-21` (11 functions). Handbook: the `(bigname11)` lines.
 Answered: actor 0x15C is pending experience; `script_op_exp_commit` adds it, `script_op_exp_level_up` never reads it.
 Commented without a name (each comment says what is open):
 - `script_op_4152E0_2`/`_3` (game_2BB7A0): archive 7 is `D_FACE.BIN`, two card image sets (0x000+card, 0x200+card,
