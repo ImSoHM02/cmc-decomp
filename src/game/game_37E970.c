@@ -1379,7 +1379,10 @@ s32 script_op_card_value_to_reg(void) {
     return 1;
 }
 
-/* Script opcode (asm): works on board actors and cells through board_cell_solid_at; not read yet. */
+/* Script opcode (asm; m2c draft): clears bit 0 of every cell's byte 0x0E, sets it on the cells of the live
+ * actors, then moves each live actor whose cell board_cell_solid_at gives 0 to the nearest unmarked cell where
+ * it gives more than 0 (squared distance), at the cell's centre and 1.25 times its height byte 0x0C; the bit
+ * moves with it. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_26);
 
 /* Script command (asm, multi-step; m2c draft): step 0 lists in a new 0x40-byte block (D_0048FDBC, count

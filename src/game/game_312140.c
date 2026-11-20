@@ -263,7 +263,7 @@ public:
     /* 0x08 */ char pad08[0x14];
     /* 0x1C */ struct UnkList *children;
 };
-
+/* A transform's source, an igTransformSequence (slot 0xFC is its getAnimationDuration), a view. */
 /* A transform's source (slot 0xFC returns a count func_003132A0 takes the maximum of), a view. */
 class UnkSourceView {
 public:
@@ -328,7 +328,7 @@ public:
     virtual void unkF0();
     virtual void unkF4();
     virtual void unkF8();
-    virtual s32 unkFC();
+    virtual s32 getAnimationDuration(); /* igTransformSequence::getAnimationDuration (long) */
 };
 
 /* An igTransform: its source at 0x68, a view. */
@@ -646,7 +646,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_get_duration);
 #endif
 
 #ifdef NON_MATCHING
-/* Returns the largest value of slot 0xFC of the animation sources of the igTransforms under node, or depth when larger (what the slot counts is not known yet). */
+/* Returns the longest getAnimationDuration of the igTransformSequences driving the igTransforms under node,
+ * or depth when that is larger (callers pass 0); cam_anim_play and cam_anim_start store it as the length. */
 s32 func_003132A0(UnkRefObject *node, s32 depth) {
     void *meta = igTransform::_Meta;
     UnkGroupView *group;
@@ -658,7 +659,7 @@ s32 func_003132A0(UnkRefObject *node, s32 depth) {
         UnkSourceView *source = transform->source;
 
         if (source != NULL) {
-            s32 value = source->unkFC();
+            s32 value = source->getAnimationDuration();
 
             if (depth < value) {
                 depth = value;

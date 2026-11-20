@@ -4556,3 +4556,5 @@ script_op_4594B0_28	script_op_actors_respawn_removed	function	read50	for each ac
 func_003175F0	node_find_by_name	function	read50	strcmp of each node's name (object_get_name, D_004418E8 for none) below a group against the argument; returns the node or NULL
 func_00317890	node_descend_first_of_type	function	read50	follows the first child that ig_object_is_of_type(child, meta) down the groups and returns the last found (m2c draft)
 func_00313AC0	datapump_info_move_tree	function	read50	getDataPumpList of arg2, addDataPump to arg0 and removeDataPump from arg2 for pumps whose _destObj is the node, recursing through attr sets, actors and group children (m2c draft)
+script_op_4594B0_26	script_op_actors_move_to_solid_cells	function	read50	moves each live actor on a cell board_cell_solid_at gives 0 to the nearest unoccupied cell where it gives more (m2c draft)
+func_003132A0	node_tree_anim_duration	function	read50	maximum of igTransformSequence::getAnimationDuration (vtable 0xFC) over the igTransforms under a node; cam_anim_play/_start store it as anim->length
