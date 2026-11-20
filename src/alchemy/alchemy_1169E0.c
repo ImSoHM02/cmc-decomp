@@ -14305,7 +14305,8 @@ extern "C" void ig_event_tracker_set_capacity(igEventTracker* tracker, int capac
     tracker->_capacity = capacity;
 }
 
-/* Returns the tracker's _count field; the pool code logs through the tracker only when it is nonzero. */
+/* Returns the tracker's _count field; the pool code logs through the tracker only when it is
+   nonzero. */
 extern "C" int ig_event_tracker_get_count(igEventTracker* tracker) {
     return tracker->_count;
 }
@@ -15172,6 +15173,8 @@ void igEventTracker::vfuncC0(int size) {
 /* Formats an event record as text into a buffer of the given size. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__14igEventTrackerFP13igEventRecordPci);
 
+/* Returns the format string the tracker keeps for event type (0-31) in its name table, or NULL
+   when there is none. */
 extern "C" const char* func_00144400(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 32) {
         int offset = tracker->_eventFormatOffsets[type];
@@ -15182,6 +15185,7 @@ extern "C" const char* func_00144400(igEventTracker* tracker, int type) {
     return 0;
 }
 
+/* Returns the name of event type (0-31) from the tracker's name table, or NULL. */
 extern "C" const char* func_00144450(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 32) {
         int offset = tracker->_eventTypeNameOffsets[type];
@@ -15192,6 +15196,7 @@ extern "C" const char* func_00144450(igEventTracker* tracker, int type) {
     return 0;
 }
 
+/* Returns the name of marker type (0-31) from the tracker's name table, or NULL. */
 extern "C" const char* func_001444A0(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 32) {
         int offset = tracker->_markerTypeNameOffsets[type];
@@ -15202,6 +15207,7 @@ extern "C" const char* func_001444A0(igEventTracker* tracker, int type) {
     return 0;
 }
 
+/* Returns the name of notification type (0-15) from the tracker's name table, or NULL. */
 extern "C" const char* func_001444F0(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 16) {
         int offset = tracker->_notificationTypeNameOffsets[type];
@@ -15212,6 +15218,7 @@ extern "C" const char* func_001444F0(igEventTracker* tracker, int type) {
     return 0;
 }
 
+/* Returns the name of notification code (0-63) from the tracker's name table, or NULL. */
 extern "C" const char* func_00144540(igEventTracker* tracker, int code) {
     if (code >= 0 && code < 64) {
         int offset = tracker->_notificationCodeNameOffsets[code];
@@ -15452,10 +15459,13 @@ igEventRecord::igEventRecord(int markerId, int x18, const char* x1C, const char*
 igEventRecord::~igEventRecord() {
 }
 
+/* Clears an event record (0x90 bytes). */
 extern "C" void func_00145170(void* block) {
     memset(block, 0, 0x90);
 }
 
+/* Returns the number of arguments an event record holds: the first of its 16 two-bit argument
+   types that is 0 (none); 0 when all 16 are used. */
 extern "C" int func_00145180(igEventRecord* record) {
     for (int i = 0; i < 16; i++) {
         if ((record->_argTypes & (3 << (i * 2))) == 0) {
@@ -15465,6 +15475,7 @@ extern "C" int func_00145180(igEventRecord* record) {
     return 0;
 }
 
+/* Returns the type of argument i of an event record (0 none, 1 and 2 integers, 3 string). */
 extern "C" int func_001451D0(igEventRecord* record, int i) {
     if (i < 16) {
         return (record->_argTypes >> (i * 2)) & 3;
@@ -15472,6 +15483,7 @@ extern "C" int func_001451D0(igEventRecord* record, int i) {
     return 0;
 }
 
+/* Returns argument i of an event record as an integer (-1 past the 16th). */
 extern "C" int func_00145200(igEventRecord* record, int i) {
     if (i < 16) {
         return record->_args[i]._int;
@@ -15479,6 +15491,7 @@ extern "C" int func_00145200(igEventRecord* record, int i) {
     return -1;
 }
 
+/* Stores argument i of an event record as an integer of type 1. */
 extern "C" void func_00145220(igEventRecord* record, int i, int value) {
     if (i < 16) {
         record->_argTypes = (1 << (i * 2)) | (record->_argTypes & ~(3 << (i * 2)));
@@ -15486,6 +15499,7 @@ extern "C" void func_00145220(igEventRecord* record, int i, int value) {
     }
 }
 
+/* Returns argument i of an event record as an integer of type 2 (-1 past the 16th). */
 extern "C" int func_00145270(igEventRecord* record, int i) {
     if (i < 16) {
         return record->_args[i]._int;
@@ -15493,6 +15507,7 @@ extern "C" int func_00145270(igEventRecord* record, int i) {
     return -1;
 }
 
+/* Stores argument i of an event record as an integer of type 2. */
 extern "C" void func_00145290(igEventRecord* record, int i, int value) {
     if (i < 16) {
         record->_argTypes = (2 << (i * 2)) | (record->_argTypes & ~(3 << (i * 2)));
@@ -15500,6 +15515,7 @@ extern "C" void func_00145290(igEventRecord* record, int i, int value) {
     }
 }
 
+/* Returns argument i of an event record as a string (NULL past the 16th). */
 extern "C" const char* func_001452E0(igEventRecord* record, int i) {
     if (i < 16) {
         return record->_args[i]._string;
@@ -15507,6 +15523,7 @@ extern "C" const char* func_001452E0(igEventRecord* record, int i) {
     return NULL;
 }
 
+/* Stores argument i of an event record as a string (type 3). */
 extern "C" void func_00145300(igEventRecord* record, int i, const char* value) {
     if (i < 16) {
         record->_argTypes = (3 << (i * 2)) | (record->_argTypes & ~(3 << (i * 2)));
@@ -15514,6 +15531,7 @@ extern "C" void func_00145300(igEventRecord* record, int i, const char* value) {
     }
 }
 
+/* Copies three consecutive arguments of an event record, from i on, into out. */
 extern "C" void func_00145340(igEventRecord* record, int i, int* out) {
     if (out && i < 16) {
         out[0] = func_00145270(record, i);
@@ -15531,6 +15549,7 @@ void igExternalDirEntry::vfunc6C(igIGBFile* file) {
     func_0013B360(file, _index, (igObject*)_ref);
 }
 
+/* Sets the name of the external directory the entry refers to. */
 extern "C" void ig_external_dir_entry_set_directory_name(igExternalDirEntry* entry, const char* name) {
     entry->_directoryName = name;
 }
@@ -15635,6 +15654,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145B40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145DC0);
 
+/* Sets the file's name. */
 extern "C" void ig_file_set_file_name(igFile* file, const char* name) {
     file->_fileName = name;
 }
@@ -15646,10 +15666,12 @@ void igFile::vfunc98(char c) {
     } while (c != ch && ch != -1);
 }
 
+/* Sets the file's open mode. */
 extern "C" void func_00145F90(igFile* file, igFile::OpenMode mode) {
     file->_openMode = mode;
 }
 
+/* True when path is absolute: it starts with '/' or '\' or holds a ':' (a device or drive). */
 extern "C" bool func_00145FA0(const char* path) {
     if (path == NULL) {
         return false;
@@ -15660,6 +15682,7 @@ extern "C" bool func_00145FA0(const char* path) {
     return strchr(path, ':') != NULL;
 }
 
+/* True when path holds a folder separator ('/' or '\'). */
 extern "C" bool func_00146000(const char* path) {
     if (path == NULL) {
         return false;
@@ -15671,6 +15694,7 @@ extern "C" bool func_00146000(const char* path) {
 }
 
 extern "C" igStringRef** func_00145DC0();
+/* Sets the global default file path that func_00145DC0 keeps; NULL deletes it. */
 extern "C" void func_00146060(const char* path) {
     if (path == NULL) {
         igStringRef* ref = *func_00145DC0();
@@ -15707,6 +15731,7 @@ extern "C" void func_001461B0() {
 }
 
 extern "C" igStringRef** func_00145DC0();
+/* Returns the global default file path that func_00145DC0 keeps. */
 extern "C" const char* func_00146270() {
     return (*func_00145DC0())->_string;
 }
@@ -15747,6 +15772,7 @@ unsigned short igFloatMetaField::vfunc5C() {
     return 4;
 }
 
+/* Sets a float field's default value (slot 0x84). */
 extern "C" void func_001465F0(igMetaField* field, float value) {
     field->vfunc84(&value);
 }
@@ -15765,6 +15791,8 @@ igRef<igStringObj> igFolder::vfunc54(const char* name) {
     return path;
 }
 
+/* Returns the second word of a record header in the IGB file, byte-swapped when the file needs
+   it. */
 extern "C" int func_001466F0(igIGBFile* file, int* header) {
     int value = header[1];
     if (file->_endianSwap) {
@@ -15776,6 +15804,9 @@ extern "C" int func_001466F0(igIGBFile* file, int* header) {
     return value;
 }
 
+/* Opens the IGB file's igFile in mode: reopens the current one without a name, otherwise makes
+   (or replaces) it from the temporary pool with the given name. Fails with neither a name nor a
+   file. */
 extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::OpenMode mode) {
     if (name == NULL && file->_file == NULL) {
         return D_0042B278;
@@ -15797,6 +15828,7 @@ extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::Ope
     return file->_file->vfunc54(mode);
 }
 
+/* Closes and drops the IGB file's igFile. */
 extern "C" void func_001469A0(igIGBFile* file) {
     if (file->_file) {
         file->_file->vfunc58();
@@ -15804,6 +15836,8 @@ extern "C" void func_001469A0(igIGBFile* file) {
     }
 }
 
+/* Names the IGB directory after its file when it has no name yet: the file name without its
+   folder. */
 extern "C" void func_00146A20(igIGBFile* file) {
     if (file->_name._string == NULL || strcmp(file->_name._string, D_00427ED0) == 0) {
         char* path = file->_file->_fileName._string;
@@ -15855,6 +15889,8 @@ extern "C" igResult func_00146C40(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Numbers the directory entries in order and runs each one's slot 0x88 (an object entry applies
+   its object's write proxy). */
 extern "C" igResult func_00146D80(igIGBFile* file) {
     int i;
     for (i = 0; i < file->_count; i++) {
@@ -15864,6 +15900,8 @@ extern "C" igResult func_00146D80(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Clears the write totals (object and memory counts and buffer sizes) and lets every entry add
+   its share (slot 0x8C). */
 extern "C" igResult func_00146E10(igIGBFile* file) {
     int i;
     file->_objectCount = 0;
@@ -16044,6 +16082,8 @@ extern "C" igResult func_001475F0(igIGBFile* file) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001475F0);
 #endif
 
+/* Builds the external directory buffer for writing: size, version 1, count, each name's length,
+   then the names, byte-swapped when needed. A file without external directories gets none. */
 #ifdef NON_MATCHING
 extern "C" igResult func_00147840(igIGBFile* file) {
     int i;
@@ -16168,6 +16208,8 @@ extern "C" igResult func_00147FA0(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Allocates the object buffer at the size the entries asked for and has every entry write its
+   object into it (slot 0x90). */
 extern "C" igResult func_00148090(igIGBFile* file) {
     int i;
     int count;
@@ -16250,6 +16292,7 @@ extern "C" igResult func_00148290(igIGBFile* file) {
 
 extern "C" void func_001469A0(igIGBFile* file);
 
+/* Closes the file when the IGB file opened it itself. */
 extern "C" igResult func_001484C0(igIGBFile* file) {
     if (file->_autoOpened) {
         func_001469A0(file);
@@ -16279,6 +16322,8 @@ extern "C" igResult func_00148500(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Adds the file's info list to its directory, when it holds anything, and marks that the file
+   has info. */
 extern "C" igResult func_00148600(igIGBFile* file) {
     if (file->_infoList->_count > 0) {
         file->_infoListPlace = func_0013BBF0(file, file->_infoList, NULL, 0);
@@ -16474,6 +16519,8 @@ extern "C" igResult ig_igb_file_read_header(igIGBFile* file) {
 
 extern "C" igResult func_0014C620(igIGBFile* file, int size);
 
+/* Reads the meta-object buffer into the read chunk (grown to fit); fails when the chunk cannot
+   grow or the read comes up short. */
 extern "C" igResult func_00148E60(igIGBFile* file) {
     bool ok;
     if (func_0014C620(file, file->_metaObjectBufferSize) == D_0042B278) {
@@ -16498,6 +16545,8 @@ igMetaObject* igMetaField::getMeta() {
     return _Meta;
 }
 
+/* Keeps the IGB file's folder as its base path: a copy of the file name cut at the last '/' or
+   '\' (empty when there is none). */
 extern "C" igResult func_00149AB0(igIGBFile* file) {
     int i;
     file->_basePath = file->_temporaryMemoryPool->vfuncDC(file->_file->_fileName._string);
@@ -16643,6 +16692,8 @@ extern "C" igResult func_0014A140(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Makes the read reference list (one slot per entry) and has every entry create its object for
+   the read (slot 0x6C). */
 extern "C" igResult func_0014A3B0(igIGBFile* file) {
     int count = file->_count;
     igMemoryPool* pool = file->_temporaryMemoryPool;
@@ -16725,6 +16776,7 @@ void igIGBFile::vfunc60(char* place) {
     }
 }
 
+/* Frees the base path copy. */
 extern "C" igResult func_0014A960(igIGBFile* file) {
     file->_temporaryMemoryPool->vfuncF4(file->_basePath);
     file->_basePath = 0;
@@ -16782,6 +16834,8 @@ void igIGBFile::vfunc30(bool reset) {
     _objectMemoryPool = g_default_mem_pool;
 }
 
+/* Reads the alignment section: its header, then the alignment values and type names, which it
+   matches against the core's registered alignment types to build the file's alignment list. */
 #ifdef NON_MATCHING
 extern "C" igResult func_0014AD20(igIGBFile* file) {
     int header[3];
@@ -16881,6 +16935,8 @@ extern "C" igResult ig_igb_file_read_object_buffer(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Links every entry that is not an object entry: slot 0x70 for each, then slot 0x74 for files
+   before version 4 and slot 0x78 for later ones. */
 extern "C" igResult func_0014B300(igIGBFile* file) {
     int i;
     for (i = 0; i < file->_count; i++) {
@@ -16904,6 +16960,7 @@ extern "C" igResult func_0014B300(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Closes the file when the IGB file opened it itself. */
 extern "C" void func_0014B490(igIGBFile* file) {
     if (file->_autoOpened > 0) {
         func_001469A0(file);
@@ -17012,6 +17069,8 @@ extern "C" igResult func_0014B870(igIGBFile* file) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B870);
 #endif
 
+/* Abandons a read: runs func_0014B4C0, clears the pending and valid states, closes a file the
+   IGB file opened itself, and returns -1. */
 extern "C" int func_0014BC00(igIGBFile* file) {
     func_0014B4C0(file);
     file->_loadPendingState = false;
@@ -17020,6 +17079,8 @@ extern "C" int func_0014BC00(igIGBFile* file) {
     return -1;
 }
 
+/* Runs every entry's slot 0x80 (an object entry finishes its read object), using the type meta
+   when the file is not concrete yet; the file is concrete afterwards. */
 extern "C" igResult func_0014BC40(igIGBFile* file) {
     int i;
     int count;
@@ -17310,6 +17371,8 @@ unsigned short igIntArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+/* Gives an int array field a default value block (slot 0x84 with NULL) and sets each of its _num
+   elements to value. */
 extern "C" void func_0014C990(igIntArrayMetaField* field, int value) {
     int* data;
     int i;
@@ -17350,6 +17413,7 @@ igIntMetaField::igIntMetaField(igMetaObject* meta, int flag) : igMetaField(meta,
     _size = 4;
 }
 
+/* Sets an int field's default value (slot 0x84). */
 extern "C" void func_0014CB20(igMetaField* field, int value) {
     field->vfunc84(&value);
 }
@@ -17440,6 +17504,7 @@ extern "C" int ig_internal_object_list_remove(__internalObjectList* list, int in
     return -1;
 }
 
+/* Releases the list's objects from index count to the end. */
 extern "C" void func_0014CEC0(__internalObjectList* list, int count) {
     for (int i = count; i < list->_count; i++) {
         igObjectRef::release(list->_data[i]);
@@ -17452,6 +17517,8 @@ void __internalObjectList::vfunc44() {
     }
 }
 
+/* Appends object to the internal list, growing its block when full (func_0014CC20), and returns
+   its index. */
 extern "C" int func_0014CFB0(__internalObjectList* list, igObject* object) {
     int count = list->_count;
     if (count >= (list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*)))) {
@@ -17529,18 +17596,22 @@ extern "C" char* func_0014D190(void* object, const char* string) {
     return result;
 }
 
+/* Allocates size bytes from the default pool. */
 extern "C" void* func_0014D240(size_t size) {
     return operator_new(size);
 }
 
+/* Frees a block to the pool that owns it. */
 extern "C" void func_0014D250(void* block) {
     func_0014F610(block);
 }
 
+/* Sets the number of locations the table reserves when it is set up. */
 extern "C" void ig_location_table_set_capacity(igLocationTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
+/* Sets the hash index size the table builds when it is set up. */
 extern "C" void ig_location_table_set_hash_capacity(igLocationTable* table, int hashCapacity) {
     table->_hashCapacity = hashCapacity;
 }
@@ -17840,6 +17911,7 @@ unsigned short igLongMetaField::vfunc5C() {
     return 8;
 }
 
+/* Sets a long field's default value (slot 0x84). */
 extern "C" void func_0014DDE0(igMetaField* field, long value) {
     field->vfunc84(&value);
 }
@@ -17871,6 +17943,7 @@ extern "C" void func_0014DED0() {
     D_00470A80.instantiate(func_001523F0());
 }
 
+/* Adds a media to the media list D_00470A80. */
 extern "C" void func_0014DF40(igMedia* media) {
     func_00161B00(D_00470A80, media);
 }
@@ -17883,6 +17956,7 @@ extern "C" void func_0014DF50() {
 
 extern "C" void* D_00470A68;
 
+/* Sets the default media D_00470A68. */
 extern "C" void func_0014DFB0(void* value) {
     D_00470A68 = value;
 }
@@ -18387,38 +18461,48 @@ int igMediaFile::vfunc90(int offset, int whence) {
 /* ftell: the current place (asm; one media call for a binary file). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__11igMediaFileFv);
 
+/* Allocates size bytes from pool (func_0014F3C0 with a count of 1). */
 extern "C" void* func_0014F3A0(size_t size, igMemoryPool* pool) {
     return func_0014F3C0(1, size, pool);
 }
 
+/* Allocates size bytes from pool (slot 0xC4); the count is not used. */
 extern "C" void* func_0014F3C0(int count, size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
 }
 
+/* Frees a block to the pool that owns it. */
 extern "C" void func_0014F3E0(void* block) {
     func_00152580(block)->vfuncF4(block);
 }
 
+/* Allocates size bytes from the default pool. */
 extern "C" void* operator_new(size_t size) {
     return g_default_mem_pool->vfuncC4(size);
 }
 
+/* Allocates size bytes from pool. */
 extern "C" void* func_0014F440(size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
 }
 
+/* Allocates size bytes at alignment from the default pool. */
 extern "C" void* func_0014F460(size_t size, unsigned short alignment) {
     return g_default_mem_pool->alloc(size, alignment);
 }
 
+/* Allocates count elements of size bytes from the default pool (slot 0xCC). */
 extern "C" void* func_0014F490(unsigned int count, unsigned int size) {
     return g_default_mem_pool->vfuncCC(count, size);
 }
 
+/* Allocates count elements of size bytes at alignment from the default pool (slot 0xD0). */
 extern "C" void* func_0014F4C0(unsigned int count, unsigned int size, unsigned short alignment) {
     return g_default_mem_pool->vfuncD0(count, size, alignment);
 }
 
+/* Reallocates a block to size bytes in the pool that owns it; a NULL block is a new allocation
+   from the default pool. NULL when no pool owns the block. */
 extern "C" void* func_0014F4F0(void* block, size_t size) {
     if (!block) {
         return operator_new(size);
@@ -18430,6 +18514,8 @@ extern "C" void* func_0014F4F0(void* block, size_t size) {
     return NULL;
 }
 
+/* Reallocates a block to size bytes at alignment in the pool that owns it; a NULL block is a new
+   aligned allocation from the default pool. */
 extern "C" void* func_0014F570(void* block, size_t size, unsigned short alignment) {
     if (!block) {
         return func_0014F460(size, alignment);
@@ -18441,10 +18527,12 @@ extern "C" void* func_0014F570(void* block, size_t size, unsigned short alignmen
     return NULL;
 }
 
+/* Reallocates a block (func_0014F4F0). */
 extern "C" void* func_0014F600(void* block, size_t size) {
     return func_0014F4F0(block, size);
 }
 
+/* Frees a block to the pool that owns it; NULL and blocks no pool owns are ignored. */
 extern "C" void func_0014F610(void* block) {
     if (block) {
         igMemoryPool* pool = func_00152580(block);
@@ -18454,14 +18542,17 @@ extern "C" void func_0014F610(void* block) {
     }
 }
 
+/* Frees a block (func_0014F610). */
 extern "C" void func_0014F660(void* block) {
     func_0014F610(block);
 }
 
+/* Returns the size of a block, asked of the pool that owns it (slot 0x13C). */
 extern "C" unsigned int func_0014F670(void* block) {
     return func_00152580(block)->vfunc13C(block);
 }
 
+/* Returns the pool that owns block. */
 extern "C" igMemoryPool* func_0014F6B0(void* block) {
     return func_00152580(block);
 }
@@ -18473,16 +18564,19 @@ extern "C" void* func_0014F6C0(void* block) {
     return copy;
 }
 
+/* Returns a copy of string in a block from the default pool. */
 extern "C" char* func_0014F730(const char* string) {
     char* copy = (char*)operator_new(strlen(string) + 1);
     strcpy(copy, string);
     return copy;
 }
 
+/* Frees a block (func_0014F610). */
 extern "C" void func_0014F780(void* block) {
     func_0014F610(block);
 }
 
+/* Frees a block to the pool that owns it, without the NULL checks of func_0014F610. */
 extern "C" void func_0014F790(void* block) {
     func_0014F6B0(block)->vfuncF4(block);
 }
@@ -18586,6 +18680,8 @@ extern "C" void func_0014F7D0(unsigned int width, unsigned int perLine, unsigned
 
 extern "C" void func_0018ACA0();
 
+/* Allocates size bytes from the OS services object D_00470B60 (set on first use by
+   func_0018ACA0), or with malloc when there is none. */
 extern "C" void* func_001505C0(unsigned int size) {
     if (!D_00470B60) {
         func_0018ACA0();
@@ -18596,6 +18692,8 @@ extern "C" void* func_001505C0(unsigned int size) {
     return malloc(size);
 }
 
+/* Frees a block through the OS services object D_00470B60 (set on first use), or with free when
+   there is none. */
 extern "C" void func_00150630(void* block) {
     if (!D_00470B60) {
         func_0018ACA0();
@@ -18807,6 +18905,7 @@ igResult igMemoryDictionary::vfunc80(int capacity) {
     return D_0042B270;
 }
 
+/* Sets the memory entry's element type and its index in the type list D_00470AE8. */
 extern "C" void func_00150E90(igMemoryDirEntry* entry, igMetaField* type) {
     entry->_memType = type;
     if (type) {
