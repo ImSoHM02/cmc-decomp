@@ -517,7 +517,8 @@ s32 anim2d_key_msg_window_flags(Anim2D *owner, s32 msg, u32 value, s32 time, f32
 
 /* Message 2: moves the battle manager's objects at 0x8/0xC and 0x10 in or out over t
  * (battle_obj_move_to keys from or to x 0x280 or -0x280, side by value bit 3) and with bit 2 shows a
- * message in the battle's message window; nothing while the item has flag 0x200000. */
+ * message in the battle's message window (msg_get, msg_window_set_text); battle_obj_scale_to and
+ * battle_obj_show go with the moves. Nothing while the item has flag 0x200000. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B99D0);
 
 s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time) {
