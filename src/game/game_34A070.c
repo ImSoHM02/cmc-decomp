@@ -34,7 +34,7 @@ s32 actor_cell_rule_result(UnkActor *actor);
 }
 extern "C" {
 extern u16 D_005051A8;
-void func_002B03F0(UnkActor *actor, UnkActor *target, s32 c, s32 d);
+void xform_move_to(UnkActor *actor, UnkActor *target, s32 c, s32 d);
 }
 extern "C" {
 extern u8 D_004906D4[];
@@ -1021,7 +1021,7 @@ s32 script_op_status_preview_card(MsgBuf *pkt) {
     tmp.info->exp = 0;
     actor_set_card(copy, id, 0);
     func_0038DF20(copy, D_0048FF2E, 0);
-    func_002B03F0(copy, &g_board_actors[D_00503230.current], 0, 0);
+    xform_move_to(copy, &g_board_actors[D_00503230.current], 0, 0);
     func_0038FBE0(copy, 1);
     actor_effect_apply(copy);
     actor_clamp_stats(copy);

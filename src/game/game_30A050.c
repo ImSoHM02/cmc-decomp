@@ -50,7 +50,7 @@ void *operator_new(u32 size);
 void *func_0014F460(u32 size, s32 align);
 void func_0014F610(void *p);
 void func_0014F780(void *p);
-s32 func_002B17D0(void *arg0, s32 arg1, s32 arg2);
+s32 file_load_start(void *arg0, s32 arg1, s32 arg2);
 s32 flag_test(u16 flag);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 
@@ -1203,13 +1203,13 @@ void msg_glyphs_show(GlyphSet *set, u8 on) {
 
 #ifdef NON_MATCHING
 extern "C" {
-void func_002B04E0(void *anim, s32 arg1, s32 arg2, f32 target);
-void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
-void func_002B13A0(void *anim, s32 arg1);
+void xform_move_x_to(void *anim, s32 arg1, s32 arg2, f32 target);
+void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
+void anim_set_elapsed_at(void *anim, s32 arg1);
 s32 rand_n(s32 range);
 }
 /* Sets the unit's glyph grid animation: x from x + 12 less a tenth of the set's width over
- * columns steps, y the same with rows; with arg4 set, steps func_002B13A0 a random count. */
+ * columns steps, y the same with rows; with arg4 set, steps anim_set_elapsed_at a random count. */
 void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4) {
     u16 steps;
     f32 pos;
@@ -1217,21 +1217,21 @@ void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4) {
     steps = (f32)set->columns;
     pos = set->width / 10.0f;
     pos = x + 12 - pos;
-    func_002B04E0(unit, 0, 0, pos);
+    xform_move_x_to(unit, 0, 0, pos);
     pos += 2.0f * set->width / 10.0f;
-    func_002B04E0(unit, steps, 0x1005, pos);
+    xform_move_x_to(unit, steps, 0x1005, pos);
     steps = (f32)set->rows;
     pos = set->height / 10.0f;
     pos = y + 13 - pos;
-    func_002B0540(unit, 0, 0, pos);
+    xform_move_y_to(unit, 0, 0, pos);
     pos += 2.0f * set->height / 10.0f;
-    func_002B0540(unit, steps, 0x1005, pos);
+    xform_move_y_to(unit, steps, 0x1005, pos);
     if (arg4) {
         u16 count = rand_n(steps);
         s32 i;
 
         for (i = 0; i < count; i++) {
-            func_002B13A0(unit, count);
+            anim_set_elapsed_at(unit, count);
         }
     }
 }

@@ -87,7 +87,7 @@ typedef struct UnkObj306310 {
     /* 0x038 */ s32 flags;
     /* 0x03C */ u16 msgNum; /* message number in group 0xF (battle_obj_set_msg) */
     /* 0x03E */ char pad03E[0x3A];
-    /* 0x078 */ char scale[0x20]; /* animated scale, set by func_002AFF50 */
+    /* 0x078 */ char scale[0x20]; /* animated scale, set by xform_scale_to */
     /* 0x098 */ char anim098[0x25];
     /* 0x0BD */ u8 alpha; /* faded by battle_obj_fade_to */
     /* 0x0BE */ char animBE[0xE6];
@@ -134,7 +134,7 @@ extern u8 D_0049D6BA;
 extern Layer2DText g_layer2d_texts[64];
 extern BattleMgr *g_battle_mgr;
 
-void func_002AFF50(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
+void xform_scale_to(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
 void anim_set_callback(void *value, void (*callback)(void *, void *), void *arg);
 s32 snd_cmd_wait_song_ramp(void);
 s32 snd_cmd_wait_voice_set_ramp(void);
@@ -176,7 +176,7 @@ extern "C" void snd_cmd_wait_ramp(void) {
 }
 
 /* A queued sound command (asm, 1920 bytes; a switch through jtbl_00441690): loads sound data
- * from the archive (func_002B17D0) for the IOP buffer g_snd_buffer. Its exact command is still open. */
+ * from the archive (file_load_start) for the IOP buffer g_snd_buffer. Its exact command is still open. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300FB0);
 
 /* The twin of func_00300FB0 on the second buffer set (D_004FDAA8..D_004FDAC8, jtbl_004416B0). */
@@ -816,10 +816,10 @@ extern "C" void battle_obj_show(BattleObj *obj, u8 on) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_show);
 #endif
 
-extern "C" void *func_002B03F0(void *obj, UnkVec4f300 *target, s32 time, s32 mode);
+extern "C" void *xform_move_to(void *obj, UnkVec4f300 *target, s32 time, s32 mode);
 extern "C" void anim_node_set_callback(void *value, void (*callback)(void *, void *), void *arg);
 
-/* Moves obj to (x, y) at depth 318 over time (func_002B03F0); battle_obj_on_anim_end runs on the
+/* Moves obj to (x, y) at depth 318 over time (xform_move_to); battle_obj_on_anim_end runs on the
  * result. */
 extern "C" void battle_obj_move_to(void *obj, s16 x, s16 y, s32 time, s32 mode) {
     UnkVec4f300 target;
@@ -828,7 +828,7 @@ extern "C" void battle_obj_move_to(void *obj, s16 x, s16 y, s32 time, s32 mode) 
     target.y = y;
     target.z = 318.0f;
     target.w = 1.0f;
-    anim_node_set_callback(func_002B03F0(obj, &target, time, mode), battle_obj_on_anim_end, obj);
+    anim_node_set_callback(xform_move_to(obj, &target, time, mode), battle_obj_on_anim_end, obj);
 }
 
 #ifdef NON_MATCHING
@@ -961,7 +961,7 @@ extern "C" void battle_obj_update(BattleObj *obj) {
         target.y = pos.y;
         target.z = 318.0f;
         target.w = 1.0f;
-        func_002B03F0(obj, &target, 0, 0);
+        xform_move_to(obj, &target, 0, 0);
     }
     if (o->flags & 1 || o->flags & 2) {
         func_003066B0(obj);
@@ -975,7 +975,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_update);
 #endif
 
 /* Part of the object update (asm; battle_obj_update and script_op_416100_10): reads the manager and
- * animates through func_002B04E0/func_002B0540. Open. */
+ * animates through xform_move_x_to/xform_move_y_to. Open. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
 
 /* The object's message processor (asm, 12944 bytes): walks its message codes into its window and
@@ -990,7 +990,7 @@ extern "C" void rgba_set(u8 *rgba, u8 r, u8 g, u8 b, u8 a) {
     rgba[3] = a;
 }
 
-/* Animates item's scale to (x, y, z) over time (func_002AFF50). */
+/* Animates item's scale to (x, y, z) over time (xform_scale_to). */
 extern "C" void func_00309B00(void *item, s32 time, s32 mode, f32 x, f32 y, f32 z) {
     UnkVec4f300 scale;
 
@@ -998,7 +998,7 @@ extern "C" void func_00309B00(void *item, s32 time, s32 mode, f32 x, f32 y, f32 
     scale.y = y;
     scale.z = z;
     scale.w = 1.0f;
-    func_002AFF50(item, &scale, time, mode);
+    xform_scale_to(item, &scale, time, mode);
 }
 
 /* Returns model i of a 2D layer (Layer2D's models at 0x1400; the callers pass g_layer2d). */
@@ -1040,7 +1040,7 @@ extern "C" void battle_obj_scale_to(UnkObj306310 *obj, s32 time, s32 mode, f32 x
     scale.y = y;
     scale.z = 1.0f;
     scale.w = 1.0f;
-    func_002AFF50(obj->scale, &scale, time, mode);
+    xform_scale_to(obj->scale, &scale, time, mode);
     anim_set_callback(obj->anim098, battle_obj_on_anim_end, obj);
 }
 

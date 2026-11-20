@@ -7,7 +7,7 @@
 #include <string.h>
 #include "alchemy/igMetaObject.h"
 #include "alchemy/ssExBlendFunctionAttr.h"
-extern "C" void func_002AFD20(void *pose);
+extern "C" void xform_reset(void *pose);
 extern "C" void func_0014F780(void *p);
 extern "C" void func_0014F610(void *p);
 
@@ -35,7 +35,7 @@ typedef struct UnkLightColor {
 extern "C" void func_0014F780(void *p);
 
 typedef struct UnkLight {
-    /* 0x00 */ f32 x; /* a pose from 0x00 to 0x34 (func_002AFD20) */
+    /* 0x00 */ f32 x; /* a pose from 0x00 to 0x34 (xform_reset) */
     /* 0x04 */ f32 y;
     /* 0x08 */ f32 z;
     /* 0x0C */ char pad0C[0x24];
@@ -689,8 +689,8 @@ void image2d_set_visible(UnkLight *light, s32 on) {
     }
 }
 
-extern "C" void func_002B02D0(UnkLight *light, s32 flip);
-extern "C" void func_002B0360(UnkLight *light, s32 flip);
+extern "C" void xform_mirror_x(UnkLight *light, s32 flip);
+extern "C" void xform_mirror_y(UnkLight *light, s32 flip);
 
 /* Replaces (mode < 0), sets (mode > 0) or clears (mode 0) the light's flag bits 16-30 given
  * in `bits`, then applies the changed bits (as layer2d_unit_set_flags does for a unit). */
@@ -704,10 +704,10 @@ extern "C" void image2d_set_flags(UnkLight *light, u32 bits, s32 mode) {
             light->flags &= ~bits | 0x8000FFFF;
         }
         if (bits & 0x10000) {
-            func_002B02D0(light, light->flags & 0x10000);
+            xform_mirror_x(light, light->flags & 0x10000);
         }
         if (bits & 0x20000) {
-            func_002B0360(light, light->flags & 0x20000);
+            xform_mirror_y(light, light->flags & 0x20000);
         }
         if (bits & 0xB0000) {
             light->poseFlags |= 3;
@@ -794,7 +794,7 @@ void image2d_reset(UnkLight *light) {
         light->unk9C = 0;
         light->wait = 0;
         light->script = 0;
-        func_002AFD20(light);
+        xform_reset(light);
         light->z = 318.0f;
         light->unk34 = 0;
     }
@@ -916,8 +916,8 @@ extern "C" void image2d_draw(UnkLight *light) {
 
 #ifdef NON_MATCHING
 extern f32 g_frame_time;
-extern "C" void func_002B04E0(UnkLight *light, s32 arg1, s32 arg2, f32 target);
-extern "C" void func_002B0540(UnkLight *light, s32 arg1, s32 arg2, f32 target);
+extern "C" void xform_move_x_to(UnkLight *light, s32 arg1, s32 arg2, f32 target);
+extern "C" void xform_move_y_to(UnkLight *light, s32 arg1, s32 arg2, f32 target);
 
 /* Runs the object's script (0xA4) while its frame wait (0xA0, counted down by g_frame_time) is
  * out. */
@@ -931,19 +931,19 @@ extern "C" void image2d_run_script(UnkLight *light) {
         while ((op = light->script) != NULL) {
             switch (op[0]) {
             case 0x80:
-                func_002B04E0(light, 0, 0, (s16)(op[1] | (op[2] << 8)));
+                xform_move_x_to(light, 0, 0, (s16)(op[1] | (op[2] << 8)));
                 op += 3;
                 break;
             case 0x81:
-                func_002B0540(light, 0, 0, (s16)(op[1] | (op[2] << 8)));
+                xform_move_y_to(light, 0, 0, (s16)(op[1] | (op[2] << 8)));
                 op += 3;
                 break;
             case 0x82:
-                func_002B04E0(light, 0, 0, (s8)op[1] + light->x);
+                xform_move_x_to(light, 0, 0, (s8)op[1] + light->x);
                 op += 2;
                 break;
             case 0x83:
-                func_002B0540(light, 0, 0, (s8)op[1] + light->y);
+                xform_move_y_to(light, 0, 0, (s8)op[1] + light->y);
                 op += 2;
                 break;
             case 0xE0:

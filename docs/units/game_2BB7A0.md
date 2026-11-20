@@ -107,7 +107,7 @@ Listed in `D_00415250`. Calls in other units [`anim2d_set_flags`](game_373860.md
 
 Moves animation op[0] to screen point (op[1..2], op[3..4]) at z 318 over op[5..6] frames.
 
-Listed in `D_00415250`. Calls in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0).
+Listed in `D_00415250`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to).
 
 ### `script_op_anim2d_scale`
 
@@ -115,7 +115,7 @@ Listed in `D_00415250`. Calls in other units [`func_002B03F0`](game_2AFC10.md#fu
 
 Scales animation op[0] to (op[3..4], op[5..6]) / op[1..2] over op[7..8] frames.
 
-Listed in `D_00415250`. Calls in other units [`func_002AFF50`](game_2AFC10.md#func_002aff50).
+Listed in `D_00415250`. Calls in other units [`xform_scale_to`](game_2AFC10.md#xform_scale_to).
 
 ### `script_op_anim2d_rotate`
 
@@ -123,13 +123,13 @@ Listed in `D_00415250`. Calls in other units [`func_002AFF50`](game_2AFC10.md#fu
 
 Turns animation op[0] to the angle op[1..2] / 1000 about z over op[3..4] frames.
 
-Listed in `D_00415250`. Calls in other units [`func_002B0870`](game_2AFC10.md#func_002b0870).
+Listed in `D_00415250`. Calls in other units [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles).
 
 ### `script_op_415250_12`
 
 `0x2BBD10`, 224 bytes, C; no comment yet.
 
-Listed in `D_00415250`. Calls in other units [`func_002B04E0`](game_2AFC10.md#func_002b04e0), [`func_002B0540`](game_2AFC10.md#func_002b0540).
+Listed in `D_00415250`. Calls in other units [`xform_move_x_to`](game_2AFC10.md#xform_move_x_to), [`xform_move_y_to`](game_2AFC10.md#xform_move_y_to).
 
 ### `script_op_415250_13`
 
@@ -149,7 +149,7 @@ Listed in `D_00415250`. Calls in other units [`anim2d_set_layer`](game_373860.md
 
 Moves animation op[0] to the screen position of an actor (projected to 640x448) plus an offset, over op[6..7] frames.
 
-Listed in `D_00415250`. Calls in other units `func_001DD3F0` (Alchemy), [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `D_00415250`. Calls in other units `func_001DD3F0` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_anim2d_set_parent`
 
@@ -303,19 +303,19 @@ Listed in `jtbl_004152E0`.
 
 `0x2BD450`, 1328 bytes, asm; no comment yet.
 
-Listed in `jtbl_004152E0`. Calls in other units `func_0014F610` (Alchemy), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free) and 1 more.
+Listed in `jtbl_004152E0`. Calls in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free) and 1 more.
 
 ### `script_op_4152E0_2`
 
 `0x2BD980`, 816 bytes, asm; no comment yet.
 
-Listed in `jtbl_004152E0`. Calls in other units `func_0014F610` (Alchemy), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free).
+Listed in `jtbl_004152E0`. Calls in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free).
 
 ### `script_op_4152E0_3`
 
 `0x2BDCB0`, 1248 bytes, asm; no comment yet.
 
-Listed in `jtbl_004152E0`. Calls in other units `func_0014F610` (Alchemy), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free) and 1 more.
+Listed in `jtbl_004152E0`. Calls in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free) and 1 more.
 
 ### `func_002BE190`
 
@@ -369,7 +369,7 @@ Listed in `jtbl_00415300`.
 
 `0x2BE2F0`, 528 bytes, guarded (97.0%); no comment yet.
 
-Listed in `jtbl_00415300`. Calls in other units [`func_002B0870`](game_2AFC10.md#func_002b0870), [`cam_move_target`](game_2AFC10.md#cam_move_target), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`camera_set_state`](game_36DCC0.md#camera_set_state).
+Listed in `jtbl_00415300`. Calls in other units [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_move_target`](game_2AFC10.md#cam_move_target), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`camera_set_state`](game_36DCC0.md#camera_set_state).
 
 ### `script_op_415300_3`
 
@@ -393,7 +393,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2
 
 `0x2BE740`, 1072 bytes, asm; no comment yet.
 
-Listed in `jtbl_00415300`. Calls in other units `func_0014F610` (Alchemy), [`func_002B16C0`](game_2AFC10.md#func_002b16c0), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select) and 1 more.
+Listed in `jtbl_00415300`. Calls in other units `func_0014F610` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select) and 1 more.
 
 ### `script_op_415300_7`
 
@@ -405,7 +405,7 @@ Listed in `jtbl_00415300`. Calls in other units [`cam_set_focus_actors`](game_2B
 
 `0x2BEBD0`, 2336 bytes, asm; no comment yet.
 
-Listed in `jtbl_00415300`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`func_002B2850`](game_2AFC10.md#func_002b2850), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 10 more.
+Listed in `jtbl_00415300`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_move_target_vec4`](game_2AFC10.md#cam_move_target_vec4), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 10 more.
 
 ### `script_op_415300_9`
 
@@ -447,7 +447,7 @@ Listed in `jtbl_00415300`.
 
 `0x2BF760`, 416 bytes, guarded (94.4%); no comment yet.
 
-Listed in `jtbl_00415300`. Calls in other units [`func_002B2850`](game_2AFC10.md#func_002b2850), [`cam_set_focus_actors`](game_2BFB00.md#cam_set_focus_actors).
+Listed in `jtbl_00415300`. Calls in other units [`cam_move_target_vec4`](game_2AFC10.md#cam_move_target_vec4), [`cam_set_focus_actors`](game_2BFB00.md#cam_set_focus_actors).
 
 ### `script_op_415300_16`
 

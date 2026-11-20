@@ -11,7 +11,7 @@
  * (g_camera_nodes, g_camera) and the memory files (g_memory_files). docs/game-structs.md.
  * C++ only, like the game code that includes it. */
 
-/* A transform and the matrix built from it (func_002AFDA0): the start of every stage entry,
+/* A transform and the matrix built from it (xform_build_matrix): the start of every stage entry,
  * camera node and battle actor (UnkActor_copyPose). */
 typedef struct UnkPose {
     /* 0x00 */ UnkTransform t;

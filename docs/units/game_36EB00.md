@@ -138,19 +138,19 @@ Called by [`anim2d_key_step`](#anim2d_key_step). Calls in other units [`anim2d_k
 
 `0x36F750`, 1536 bytes, guarded (76.3%); no comment yet.
 
-Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`func_002B0160`](game_2AFC10.md#func_002b0160), [`func_002B0210`](game_2AFC10.md#func_002b0210), [`func_002B04E0`](game_2AFC10.md#func_002b04e0), [`func_002B0540`](game_2AFC10.md#func_002b0540), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0), [`layer2d_model_prefix_textures`](game_317E20.md#layer2d_model_prefix_textures) and 8 more.
+Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`xform_scale_x_to`](game_2AFC10.md#xform_scale_x_to), [`xform_scale_y_to`](game_2AFC10.md#xform_scale_y_to), [`xform_move_x_to`](game_2AFC10.md#xform_move_x_to), [`xform_move_y_to`](game_2AFC10.md#xform_move_y_to), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped), [`layer2d_model_prefix_textures`](game_317E20.md#layer2d_model_prefix_textures) and 8 more.
 
 ### `anim2d_key_apply_image`
 
 `0x36FD50`, 1152 bytes, guarded (67.2%); no comment yet.
 
-Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`func_002B0160`](game_2AFC10.md#func_002b0160), [`func_002B0210`](game_2AFC10.md#func_002b0210), [`func_002B04E0`](game_2AFC10.md#func_002b04e0), [`func_002B0540`](game_2AFC10.md#func_002b0540), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0), [`store_s32`](game_31DE60.md#store_s32) and 3 more.
+Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`xform_scale_x_to`](game_2AFC10.md#xform_scale_x_to), [`xform_scale_y_to`](game_2AFC10.md#xform_scale_y_to), [`xform_move_x_to`](game_2AFC10.md#xform_move_x_to), [`xform_move_y_to`](game_2AFC10.md#xform_move_y_to), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped), [`store_s32`](game_31DE60.md#store_s32) and 3 more.
 
 ### `anim2d_key_apply_anim`
 
 `0x3701D0`, 880 bytes, guarded (77.7%); no comment yet.
 
-Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`func_002B0160`](game_2AFC10.md#func_002b0160), [`func_002B0210`](game_2AFC10.md#func_002b0210), [`func_002B04E0`](game_2AFC10.md#func_002b04e0), [`func_002B0540`](game_2AFC10.md#func_002b0540), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0), [`anim2d_set_sort_key`](game_373860.md#anim2d_set_sort_key) and 2 more.
+Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`xform_scale_x_to`](game_2AFC10.md#xform_scale_x_to), [`xform_scale_y_to`](game_2AFC10.md#xform_scale_y_to), [`xform_move_x_to`](game_2AFC10.md#xform_move_x_to), [`xform_move_y_to`](game_2AFC10.md#xform_move_y_to), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped), [`anim2d_set_sort_key`](game_373860.md#anim2d_set_sort_key) and 2 more.
 
 ### `anim2d_file_tables_init`
 

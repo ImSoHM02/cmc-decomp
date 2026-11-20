@@ -26,8 +26,8 @@ s32 script_op_4243C0_47(void);
 s32 script_op_4243C0_44(void);
 extern StageEntry *g_board_markers;
 extern s32 D_004FE970[];
-void func_002B03F0(void *a, void *b, s32 c, s32 d);
-void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
+void xform_move_to(void *a, void *b, s32 c, s32 d);
+void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
 s32 script_op_4243C0_5(void);
 s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_can_evolve(UnkActor *actor);
@@ -103,23 +103,23 @@ s32 script_op_4243C0_5(void) {
     } else {
         entry = g_stage->entries[D_004FE970[slot]];
     }
-    func_002B03F0(entry, actor, 0, 0);
-    func_002B0540(entry, 0, 0, actor->cur.pos.y - 2.0f);
+    xform_move_to(entry, actor, 0, 0);
+    xform_move_y_to(entry, 0, 0, actor->cur.pos.y - 2.0f);
     g_script_data.pos += 2;
     return 1;
 }
 
-/* The scale script_op_4243C0_6 passes to func_002B12F0: x and z, y fixed at 1. */
+/* The scale script_op_4243C0_6 passes to xform_scale_from_to: x and z, y fixed at 1. */
 typedef struct UnkScale3A6 {
     /* 0x0 */ f32 x;
     /* 0x4 */ f32 y;
     /* 0x8 */ f32 z;
     /* 0xC */ f32 w;
 } UnkScale3A6;
-extern "C" void func_002B12F0(void *obj, UnkScale3A6 *from, UnkScale3A6 *to, s32 time, s32 mode);
+extern "C" void xform_scale_from_to(void *obj, UnkScale3A6 *from, UnkScale3A6 *to, s32 time, s32 mode);
 
 /* Script opcode: scales stage entry op[0] (0xFF: the first of g_board_markers) from op[1..2] / 100 to
- * op[3..4] / 100 in x and z over op[5..6] frames, mode op[7..10] (func_002B12F0). */
+ * op[3..4] / 100 in x and z over op[5..6] frames, mode op[7..10] (xform_scale_from_to). */
 extern "C" s32 script_op_4243C0_6(void) {
     UnkScale3A6 from;
     UnkScale3A6 to;
@@ -138,7 +138,7 @@ extern "C" s32 script_op_4243C0_6(void) {
     to.x = (s16)(op[4] << 8 | op[3]) / 100.0f;
     to.y = 1.0f;
     to.z = to.x;
-    func_002B12F0(entry, &from, &to, (u16)(op[6] << 8 | op[5]),
+    xform_scale_from_to(entry, &from, &to, (u16)(op[6] << 8 | op[5]),
                   op[10] << 24 | op[9] << 16 | op[8] << 8 | op[7]);
     g_script_data.pos += 11;
     return 1;
@@ -1082,7 +1082,7 @@ extern "C" s32 script_op_4243C0_56(void) {
                 pos.y = matrix.m[3][1];
                 pos.z = matrix.m[3][2];
                 pos.w = 1.0f;
-                func_002B03F0(actor, &pos, 0, 0);
+                xform_move_to(actor, &pos, 0, 0);
             }
             for (; entry; entry = entry->next) {
                 entry->follow = 0;

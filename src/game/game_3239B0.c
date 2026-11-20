@@ -180,9 +180,9 @@ void func_00214590(igObject *group, void *child);
 void anim_stop_in_range(void *start, void *end);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
 void func_003240D0(UnkEffect *effect);
-void func_002B0870(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
-void func_002B03F0(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
-igVec4f *func_002B0730(UnkTransform *pose);
+void xform_turn_to_angles(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
+void xform_move_to(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
+igVec4f *xform_get_angles(UnkTransform *pose);
 void actor_sync_entry(UnkActor *actor);
 s32 actor_resolve_code(s32 code, s32 start);
 void __ct__7IntListFv(void *p);
@@ -908,19 +908,19 @@ void func_00326A50(void) {
     angles.y = angle;
     angles.z = 0.0f;
     angles.w = 1.0f;
-    func_002B0870(from, &angles, 0x32, 0);
+    xform_turn_to_angles(from, &angles, 0x32, 0);
     angles2.x = 0.0f;
     angles2.y = 3.141592f + angle;
     angles2.z = 0.0f;
     angles2.w = 1.0f;
-    func_002B0870(to, &angles2, 0x32, 0);
+    xform_turn_to_angles(to, &angles2, 0x32, 0);
     actor = &g_board_actors[actor_resolve_code(0x1D, 0)];
     if (actor->flags & 1) {
         angles3.x = 0.0f;
         angles3.y = angle;
         angles3.z = 0.0f;
         angles3.w = 1.0f;
-        func_002B0870(actor, &angles3, 0x32, 0);
+        xform_turn_to_angles(actor, &angles3, 0x32, 0);
     }
 }
 #else
@@ -1120,10 +1120,10 @@ void func_00328AE0(s32 id) {
     D_004FE944 = pos.y;
     D_004FE948 = pos.z;
     if (g_board_markers.entries[0]) {
-        func_002B03F0((void *)g_board_markers.entries[0], &pos, 0, 0);
+        xform_move_to((void *)g_board_markers.entries[0], &pos, 0, 0);
     }
     if (D_004FE914) {
-        func_002B03F0(D_004FE914, &pos, 0, 0);
+        xform_move_to(D_004FE914, &pos, 0, 0);
     }
 }
 #else
@@ -1155,7 +1155,7 @@ void func_00328EF0(s32 index, igVec3f *pos, s32 arg2, s32 arg3) {
         if (entry) {
             igVec4f p;
             setVec4(p, pos->x, pos->y, pos->z, 1.0f);
-            func_002B03F0(entry, &p, arg2, arg3);
+            xform_move_to(entry, &p, arg2, arg3);
         }
     }
 }
@@ -1184,7 +1184,7 @@ void func_0032A620(UnkActor *actor) {
     actor->cur.scale.w = actor->saved.scale.w;
     actor->cur.flags = actor->saved.flags;
     actor->cur.flags |= 3;
-    rot = func_002B0730(&actor->saved);
+    rot = xform_get_angles(&actor->saved);
     pos.x = actor->saved.pos.x;
     pos.y = actor->saved.pos.y;
     pos.z = actor->saved.pos.z;
@@ -1201,9 +1201,9 @@ void func_0032A6F0(UnkActor *actor, igVec3f *pos, f32 angle) {
         angles.y = angle;
         angles.z = 0.0f;
         angles.w = 1.0f;
-        func_002B0870(entry, &angles, 0, 0);
+        xform_turn_to_angles(entry, &angles, 0, 0);
         setVec4(p, pos->x, pos->y, pos->z, 1.0f);
-        func_002B03F0(entry, &p, 0, 0);
+        xform_move_to(entry, &p, 0, 0);
         actor->cur.pos.x = entry->pose.t.pos.x;
         actor->cur.pos.y = entry->pose.t.pos.y;
         actor->cur.pos.z = entry->pose.t.pos.z;

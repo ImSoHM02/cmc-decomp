@@ -166,13 +166,13 @@ Listed in `jtbl_004162D0`.
 
 `0x2FC750`, 272 bytes, guarded (9.7%); no comment yet.
 
-Listed in `jtbl_004162D0`. Calls in other units [`func_002AFF50`](game_2AFC10.md#func_002aff50).
+Listed in `jtbl_004162D0`. Calls in other units [`xform_scale_to`](game_2AFC10.md#xform_scale_to).
 
 ### `script_op_4162D0_20`
 
 `0x2FC860`, 208 bytes, guarded (26.0%); no comment yet.
 
-Listed in `jtbl_004162D0`. Calls in other units [`func_002B0870`](game_2AFC10.md#func_002b0870).
+Listed in `jtbl_004162D0`. Calls in other units [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles).
 
 ### `script_op_4162D0_21`
 
@@ -246,9 +246,9 @@ Called by [`snd_voice_song_ramp_up`](#snd_voice_song_ramp_up), [`snd_voice_song_
 
 `0x2FD1B0`, 1328 bytes, asm.
 
-Per-frame work of the sound driver on its queued loads (g_snd 0x000; file reads through func_002B1770, func_002B1F30, func_002B2300). Not yet read in detail.
+Per-frame work of the sound driver on its queued loads (g_snd 0x000; file reads through func_002B1770, file_load_done, func_002B2300). Not yet read in detail.
 
-Called by [`snd_update`](#snd_update). Calls [`snd_voice_song_fill`](#snd_voice_song_fill), [`snd_rpc_call`](#snd_rpc_call), [`func_002FDCB0`](#func_002fdcb0); in other units [`func_002B1770`](game_2AFC10.md#func_002b1770), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`func_002B2300`](game_2AFC10.md#func_002b2300).
+Called by [`snd_update`](#snd_update). Calls [`snd_voice_song_fill`](#snd_voice_song_fill), [`snd_rpc_call`](#snd_rpc_call), [`func_002FDCB0`](#func_002fdcb0); in other units [`func_002B1770`](game_2AFC10.md#func_002b1770), [`file_load_done`](game_2AFC10.md#file_load_done), [`func_002B2300`](game_2AFC10.md#func_002b2300).
 
 ### `snd_voice_song_fill`
 
@@ -524,7 +524,7 @@ Called from 2 functions in other units (game_300F70, game_39B9F0).
 
 A sound command handler of D_00416350 (switch on the command, jtbl_00441650) for the driver song g_snd_driver_song: it stops the old one (0x01070000), loads data into IOP heap blocks through file reads and queued loads (snd_load_queue_add) and sends 0x01090000. Not yet read in detail.
 
-Listed in `D_00416350`. Calls [`snd_load_queue_add`](#snd_load_queue_add), [`snd_channel_free`](#snd_channel_free); in other units `func_0014F610` (Alchemy), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30).
+Listed in `D_00416350`. Calls [`snd_load_queue_add`](#snd_load_queue_add), [`snd_channel_free`](#snd_channel_free); in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done).
 
 ### `snd_driver_song_play`
 
@@ -540,7 +540,7 @@ Listed in `D_00416350`.
 
 A sound command handler of D_00416350 (switch, jtbl_00441670) for the voice songs g_snd_voice_songs: file reads into IOP heap blocks and the commands 0x040B0000 and 0x040F0000. Not yet read in detail.
 
-Listed in `D_00416350`. Calls [`snd_voice_song_fill`](#snd_voice_song_fill); in other units [`func_002B1770`](game_2AFC10.md#func_002b1770), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`func_002B2300`](game_2AFC10.md#func_002b2300).
+Listed in `D_00416350`. Calls [`snd_voice_song_fill`](#snd_voice_song_fill); in other units [`func_002B1770`](game_2AFC10.md#func_002b1770), [`file_load_done`](game_2AFC10.md#file_load_done), [`func_002B2300`](game_2AFC10.md#func_002b2300).
 
 ### `func_00300B60`
 

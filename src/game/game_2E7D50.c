@@ -145,8 +145,8 @@ void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
 void scene_light_fade(u8 arg0, u16 arg1);
 bool func_002A9B80(void);
 void script_start(s32 which);
-s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
-s32 func_002B1F30(s32 handle);
+s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+s32 file_load_done(s32 handle);
 }
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7DF0);
 
@@ -251,14 +251,14 @@ extern "C" s32 script_op_script_select(void) {
         break;
     case 2:
         if (func_002A9B80()) {
-            handle = func_002B17D0((s32)g_script_data.buf0, 4, (u16)file);
+            handle = file_load_start((s32)g_script_data.buf0, 4, (u16)file);
             if (handle != -1) {
                 g_script_data.step++;
             }
         }
         break;
     case 3:
-        if (func_002B1F30(handle)) {
+        if (file_load_done(handle)) {
             if (jump) {
                 if (g_script_data.depth == 16) {
                     script_start(2);
@@ -1530,9 +1530,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_save_battle);
 
 extern "C" {
 extern s32 D_0049BB38;
-s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
-s32 func_002B1F30(s32 handle);
-void *func_002B1EA0(s32 handle);
+s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+s32 file_load_done(s32 handle);
+void *file_load_take(s32 handle);
 void func_0014F610(void *p);
 void card_sum_write(void *dst, void *src, u32 size);
 }
@@ -1548,11 +1548,11 @@ extern "C" s32 script_op_card_scan_files(void) {
 
     switch (g_script_data.step) {
     case 0:
-        D_0049BB38 = func_002B17D0(0, 3, 0x1F);
+        D_0049BB38 = file_load_start(0, 3, 0x1F);
         g_script_data.step++;
         break;
     case 1:
-        if (func_002B1F30(D_0049BB38)) {
+        if (file_load_done(D_0049BB38)) {
             card_reset();
             card_queue(2, 0);
             card_queue(6, 0);
@@ -1582,7 +1582,7 @@ extern "C" s32 script_op_card_scan_files(void) {
                 g_script_data.step++;
                 break;
             default:
-                pack = func_002B1EA0(D_0049BB38);
+                pack = file_load_take(D_0049BB38);
                 if (pack != NULL) {
                     func_0014F610(pack);
                 }
@@ -1592,7 +1592,7 @@ extern "C" s32 script_op_card_scan_files(void) {
         break;
     case 3:
         if (card_is_idle()) {
-            pack = func_002B1EA0(D_0049BB38);
+            pack = file_load_take(D_0049BB38);
             if (pack != NULL) {
                 func_0014F610(pack);
             }
@@ -1928,7 +1928,7 @@ extern "C" s32 script_op_play_time_stop(void) {
 typedef union UnkMsgKey {
     u32 value;
 } UnkMsgKey;
-extern "C" s32 func_002B16C0(u16 table, u16 index);
+extern "C" s32 file_entry_size(u16 table, u16 index);
 extern "C" void msg_group_load(MsgTable *msgs, s32 page, void *data, s32 size, UnkMsgKey key);
 extern "C" s32 D_0049BB40;
 extern "C" s32 D_0049BB48;
@@ -1949,25 +1949,25 @@ extern "C" s32 script_op_msg_load_files(void) {
     }
     switch (g_script_data.step) {
     case 0:
-        D_0049BB40 = func_002B17D0((s32)g_script_data.buf0, 4, g_script_file_id);
+        D_0049BB40 = file_load_start((s32)g_script_data.buf0, 4, g_script_file_id);
         if (D_0049BB40 != -1) {
             g_script_data.step++;
         }
         break;
     case 1:
-        if (func_002B1F30(D_0049BB40)) {
+        if (file_load_done(D_0049BB40)) {
             g_script_data.step++;
         }
         break;
     case 2:
         D_0049BB48 = 0x10;
-        D_0049BB40 = func_002B17D0(0, 0xE, (u16)(g_script_file_id + 0x10));
+        D_0049BB40 = file_load_start(0, 0xE, (u16)(g_script_file_id + 0x10));
         g_script_data.step++;
         break;
     case 3:
-        if (func_002B1F30(D_0049BB40)) {
-            data = func_002B1EA0(D_0049BB40);
-            size = func_002B16C0(0xE, g_script_file_id + 0x10);
+        if (file_load_done(D_0049BB40)) {
+            data = file_load_take(D_0049BB40);
+            size = file_entry_size(0xE, g_script_file_id + 0x10);
             UnkMsgKey key;
             key.value = (0xE << 16) | (g_script_file_id + 0x10);
             msg_group_load(g_battle_mgr->msgs, D_0049BB48, data, size, key);
@@ -1979,16 +1979,16 @@ extern "C" s32 script_op_msg_load_files(void) {
             return 0x81;
         }
         if (D_0048FF4E[D_0049BB48] != 0xFFFF) {
-            D_0049BB40 = func_002B17D0(0, 0xE, D_0048FF4E[D_0049BB48]);
+            D_0049BB40 = file_load_start(0, 0xE, D_0048FF4E[D_0049BB48]);
             g_script_data.step++;
             break;
         }
         D_0049BB48++;
         return 0;
     case 5:
-        if (func_002B1F30(D_0049BB40)) {
-            data = func_002B1EA0(D_0049BB40);
-            size = func_002B16C0(0xE, D_0048FF4E[D_0049BB48]);
+        if (file_load_done(D_0049BB40)) {
+            data = file_load_take(D_0049BB40);
+            size = file_entry_size(0xE, D_0048FF4E[D_0049BB48]);
             UnkMsgKey key;
             key.value = (0xE << 16) | D_0048FF4E[D_0049BB48];
             msg_group_load(g_battle_mgr->msgs, D_0049BB48, data, size, key);

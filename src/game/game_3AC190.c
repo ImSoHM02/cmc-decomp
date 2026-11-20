@@ -103,8 +103,8 @@ s32 flag_get_number(s32 a, s32 b);
 void *__ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkTempActor *actor, s32 id, s32 arg);
-void *func_002B0730(UnkPose *pose);
-void func_002B0870(UnkCamNode *cam, void *angles, s32 time, s32 mode);
+void *xform_get_angles(UnkPose *pose);
+void xform_turn_to_angles(UnkCamNode *cam, void *angles, s32 time, s32 mode);
 void cam_set_distance(UnkCamNode *cam, s32 time, s32 mode, f32 value);
 u8 *msg_get(MsgTable *table, s32 group, s32 kind, s32 arg);
 void func_00338EA0(StageEntry *entry, s32 arg1);
@@ -169,7 +169,7 @@ s32 script_op_4243C0_73(void) {
     return 1;
 }
 
-/* Script opcode (asm only): moves the stage entries with the id special_id_get(op[0..1]) (func_002B03F0)
+/* Script opcode (asm only): moves the stage entries with the id special_id_get(op[0..1]) (xform_move_to)
  * using the current actor and the board cells; not worked out further. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_74);
 
@@ -181,11 +181,11 @@ void func_00364820(u8 index, s32 arg1);
 s32 rand_n(s32 range);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u16 special_id_get(u16 id);
-void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+void xform_move_to(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 
 /* Script opcode: picks one of the first 50 board cells with flag 0x40 (rand_n) and moves
- * every stage entry with the id special_id_get(op[0..1]) at once (func_002B03F0) to its centre,
+ * every stage entry with the id special_id_get(op[0..1]) at once (xform_move_to) to its centre,
  * at 1.25 times its height. */
 extern "C" s32 script_op_move_stage_id_random_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -228,7 +228,7 @@ extern "C" s32 script_op_move_stage_id_random_cell(void) {
         target.y = fy;
         target.z = fz;
         target.w = 1.0f;
-        func_002B03F0(&entry->pose, &target, 0, 0);
+        xform_move_to(&entry->pose, &target, 0, 0);
     }
     g_script_data.pos += 2;
     return 1;
@@ -563,12 +563,12 @@ s32 script_op_hit_side_jump(void) {
     return 1;
 }
 
-/* Script opcode: turns g_attack.target to g_target_turn_angles[g_script_subop] degrees about z (func_002B0870),
+/* Script opcode: turns g_attack.target to g_target_turn_angles[g_script_subop] degrees about z (xform_turn_to_angles),
  * one step a call; waits (0x80) until step 5, then returns 1. */
 s32 script_op_target_turn(void) {
     UnkAngleTable table = g_target_turn_angles;
     UnkActor *actor = g_attack.target;
-    igVec4f *src = (igVec4f *)func_002B0730((UnkPose *)actor);
+    igVec4f *src = (igVec4f *)xform_get_angles((UnkPose *)actor);
     igVec4f rot;
     s32 index = g_script_data.step;
     f32 y = src->y;
@@ -577,7 +577,7 @@ s32 script_op_target_turn(void) {
     rot.y = y;
     rot.z = (3.141592f * table.v[index]) / 180.0f;
     rot.w = 1.0f;
-    func_002B0870((UnkCamNode *)actor, &rot, 0, 0);
+    xform_turn_to_angles((UnkCamNode *)actor, &rot, 0, 0);
     if (g_script_data.step == 5) {
         return 1;
     }
@@ -884,10 +884,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_424610_9);
 extern "C" {
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u16 special_id_get(u16 id);
-void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+void xform_move_to(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 /* Script opcode: moves every stage entry with the id special_id_get(op[0..1]) at once
- * (func_002B03F0) to the centre of the current panel item's area (5 units a cell). */
+ * (xform_move_to) to the centre of the current panel item's area (5 units a cell). */
 extern "C" s32 script_op_hit_area_move_stage_id(void) {
     s32 i;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -904,7 +904,7 @@ extern "C" s32 script_op_hit_area_move_stage_id(void) {
         target.y = 0.0f;
         target.z = z;
         target.w = 1.0f;
-        func_002B03F0(&entry->pose, &target, 0, 0);
+        xform_move_to(&entry->pose, &target, 0, 0);
     }
     g_script_data.pos += 2;
     return 1;
@@ -934,7 +934,7 @@ s32 script_op_board_cam_zoom(void) {
     camera_node_copy(&g_camera->saved, g_camera);
     switch (g_board->cameraMode) {
     case 11:
-        src = (igVec4f *)func_002B0730((UnkPose *)g_camera);
+        src = (igVec4f *)xform_get_angles((UnkPose *)g_camera);
         rot.x = src->x;
         rot.y = src->y;
         rot.z = src->z;
@@ -947,14 +947,14 @@ s32 script_op_board_cam_zoom(void) {
         } else {
             rot.y = 0.0f;
         }
-        func_002B0870(g_camera, &rot, 30, 0);
+        xform_turn_to_angles(g_camera, &rot, 30, 0);
         cam_set_distance(g_camera, 30, 0, 120.0f);
         camera_set_state(g_board->cameraMode, 0);
         snd_channel_play_scaled(10, 0x40, 0, 120.0f);
         g_board_marker_flags |= 0x10;
         break;
     case 12:
-        src = (igVec4f *)func_002B0730((UnkPose *)g_camera);
+        src = (igVec4f *)xform_get_angles((UnkPose *)g_camera);
         rot.x = src->x;
         rot.y = src->y;
         rot.z = src->z;
@@ -967,7 +967,7 @@ s32 script_op_board_cam_zoom(void) {
         } else {
             rot.y = 0.0f;
         }
-        func_002B0870(g_camera, &rot, 30, 0);
+        xform_turn_to_angles(g_camera, &rot, 30, 0);
         cam_set_distance(g_camera, 30, 0, 170.0f);
         camera_set_state(g_board->cameraMode, 0);
         snd_channel_play_scaled(10, 0x40, 0, 120.0f);
@@ -988,13 +988,13 @@ s32 script_op_cam_restore(void) {
     switch (g_board->cameraMode) {
     case 11:
     case 23:
-        func_002B0870(g_camera, func_002B0730(&g_camera->saved), 12, 0);
+        xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved), 12, 0);
         cam_set_distance(g_camera, 12, 0, g_camera->savedUnk84);
         g_board_marker_flags &= 0xEF;
         break;
     case 12:
     case 24:
-        func_002B0870(g_camera, func_002B0730(&g_camera->saved), 12, 0);
+        xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved), 12, 0);
         cam_set_distance(g_camera, 12, 0, g_camera->savedUnk84);
         g_board_marker_flags &= 0xEF;
         break;

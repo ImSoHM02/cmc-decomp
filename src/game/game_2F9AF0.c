@@ -81,10 +81,10 @@ s32 script_op_scene_light_fade(void); s32 script_op_scene_fade_wait(void); s32 s
 s32 script_op_4162D0_4(void); s32 script_op_4162D0_5(void); s32 script_op_4162D0_6(void); s32 script_op_scene_objects_reload(void);
 
 void func_0014F610(void *p);
-s32 func_002B16C0(s32 group, s32 file);
-s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
-void *func_002B1EA0(s32 handle);
-s32 func_002B1F30(s32 handle);
+s32 file_entry_size(s32 group, s32 file);
+s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+void *file_load_take(s32 handle);
+s32 file_load_done(s32 handle);
 s32 snd_voice_is_playing(void);
 void snd_voice_stop(void);
 s32 flag_test(u16 flag);
@@ -155,18 +155,18 @@ s32 script_op_msg_load_group(void) {
             g_script_data.pos += 4;
             return 1;
         }
-        g_msg_load_handle = func_002B17D0(0, group, file);
+        g_msg_load_handle = file_load_start(0, group, file);
         if ((u8)page >= 0x10 && (u8)page < 0x1A) {
             D_0048FF2E[(u8)page] = file;
         }
         g_script_data.step++;
         break;
     case 1:
-        if (func_002B1F30(g_msg_load_handle) == 0) {
+        if (file_load_done(g_msg_load_handle) == 0) {
             break;
         }
-        size = func_002B16C0(group, file);
-        data = func_002B1EA0(g_msg_load_handle);
+        size = file_entry_size(group, file);
+        data = file_load_take(g_msg_load_handle);
         key.value = (flag << 24) | (group << 16) | file;
         msg_group_load(g_battle_mgr->msgs, page, data, size, key);
         if (data != NULL) {

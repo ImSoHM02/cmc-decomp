@@ -146,7 +146,7 @@ Called by [`camera_set_state`](#camera_set_state).
 
 Debug camera: R1/R2 change the value at 0x84, triangle/circle, cross/square and L1/L2 move the position, the d-pad turns the camera; both angles are kept in [-pi, pi].
 
-Called by [`camera_set_state`](#camera_set_state). Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730).
+Called by [`camera_set_state`](#camera_set_state). Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles).
 
 ### `camera_search_found`
 
@@ -162,7 +162,7 @@ Called by [`cam_anim_get_view`](#cam_anim_get_view), [`cam_anim_find_camera`](#c
 
 Finds the record of camera slot `slot`, its "<name>.Target" node (or its first child's "<name>_aim" node), and writes the target's and the record's positions at the entry's time (relative to the stage entry in camera byte 0x2C0 unless it is 0xFF) to `pos` and `target`; `angles` gets the look angles, y turned by pi and kept in [-pi, pi].
 
-Called from 1 function in other units (game_2BFB00). Calls [`camera_search_found`](#camera_search_found); in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001D9F90` (Alchemy), `func_001DA0D0` (Alchemy), `func_001DD370` (Alchemy), [`func_002AFDA0`](game_2AFC10.md#func_002afda0) and 4 more.
+Called from 1 function in other units (game_2BFB00). Calls [`camera_search_found`](#camera_search_found); in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001D9F90` (Alchemy), `func_001DA0D0` (Alchemy), `func_001DD370` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix) and 4 more.
 
 ### `cam_anim_find_camera`
 

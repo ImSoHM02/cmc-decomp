@@ -212,7 +212,7 @@ s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B3F80(igObject *context, s32 arg);
 void scene_set_blend_mode(UnkScene *scene, u32 bits);
 s32 next_power_of_two(s32 n);
-void func_002AFD20(void *pose);
+void xform_reset(void *pose);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_0014F610(void *p);
 void image2d_draw(void *object);
@@ -227,7 +227,7 @@ void func_0010A3D0(void);
 /* __dt__17igRef<9igAttrSet>Fv (0x227E90, alchemy_1DDC30's copy); C can't spell the name. */
 void func_00227E90(void);
 void __construct_array(void *array, void (*ctor)(void), void (*dtor)(void), u32 size, u32 count);
-void func_002AFC10(UnkRGBA *color, s32 arg1, s32 arg2, s32 arg3);
+void color_fade_to(UnkRGBA *color, s32 arg1, s32 arg2, s32 arg3);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00106D50(void);
 void func_001C3BE0(igObject *context, s32 arg1, s32 arg2);
@@ -1401,7 +1401,7 @@ void sprite_animate_corner_color(UnkSprite *sprite, s32 corner, s32 arg2, s32 ar
         last = 3;
     }
     for (i = first; i <= last; i++) {
-        func_002AFC10(&sprite->colors[i], arg2, arg3, arg4);
+        color_fade_to(&sprite->colors[i], arg2, arg3, arg4);
     }
 }
 #else
@@ -1493,7 +1493,7 @@ void sprite_reset(UnkSprite *sprite, s32 arg) {
     sprite->colors[3].g = 0xFF;
     sprite->colors[3].b = 0xFF;
     sprite->colors[3].a = 0;
-    func_002AFD20(sprite);
+    xform_reset(sprite);
     sprite->unk08 = 318.0f;
     sprite->unk34 = 0;
     if (sprite->refs[0] == NULL) {

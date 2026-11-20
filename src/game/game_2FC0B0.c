@@ -133,8 +133,8 @@ void light_set_list(s32 index, u32 value, s32 frames, s32 count);
 void light_set_pass(s32 index, s32 value);
 void func_002AA630(void *scene, s32 w, s32 h, s32 arg3);
 void func_002AA750(void *scene, s32 which);
-void func_002AFF50(void *pose, igVec4f *scale, s32 time, s32 mode);
-void func_002B0870(void *pose, igVec4f *angles, s32 time, s32 mode);
+void xform_scale_to(void *pose, igVec4f *scale, s32 time, s32 mode);
+void xform_turn_to_angles(void *pose, igVec4f *angles, s32 time, s32 mode);
 void func_003247F0(void *list, s32 index);
 void func_003041B0(void);
 void snd_voice_song_apply_volume(SndSong *volume);
@@ -414,7 +414,7 @@ s32 script_op_4162D0_19(void) {
         scale.y = y / 256.0f;
         scale.z = 1.0f;
         scale.w = 1.0f;
-        func_002AFF50(cursor, &scale, (u16)(op[4] | (op[5] << 8)), (u16)(op[6] | (op[7] << 8)));
+        xform_scale_to(cursor, &scale, (u16)(op[4] | (op[5] << 8)), (u16)(op[6] | (op[7] << 8)));
     }
     g_script_data.pos += 8;
     return 1;
@@ -433,7 +433,7 @@ s32 script_op_4162D0_20(void) {
         angles.y = 0.0f;
         angles.z = (s16)(op[0] | (op[1] << 8)) / 1000.0f;
         angles.w = 1.0f;
-        func_002B0870(cursor, &angles, (u16)(op[2] | (op[3] << 8)), (u16)(op[4] | (op[5] << 8)));
+        xform_turn_to_angles(cursor, &angles, (u16)(op[2] | (op[3] << 8)), (u16)(op[4] | (op[5] << 8)));
     }
     g_script_data.pos += 6;
     return 1;
@@ -651,7 +651,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_song_apply_volume);
 #endif
 
 /* Per-frame work of the sound driver on its queued loads (g_snd 0x000; file reads through
- * func_002B1770, func_002B1F30, func_002B2300). Not yet read in detail. */
+ * func_002B1770, file_load_done, func_002B2300). Not yet read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD1B0);
 
 /* Copies a voice song's data into its SPU2 stream buffer in 16-byte ADPCM blocks (left half at the

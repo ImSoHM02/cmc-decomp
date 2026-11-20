@@ -47,7 +47,7 @@ extern void *_Meta__8igCamera;
 s32 ig_object_is_of_type(void *object, void *meta);
 void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
 
-UnkVec4 *func_002B0730(UnkCamNode *cam);
+UnkVec4 *xform_get_angles(UnkCamNode *cam);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void camera_node_copy(UnkCamNode *cam, UnkCamNode *other);
 
@@ -72,7 +72,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA0D0(igMatrix44f *m, UnkVec3 *out);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
-void func_002AFDA0(void *entry, igMatrix44f *out);
+void xform_build_matrix(void *entry, igMatrix44f *out);
 UnkNode *func_003175F0(s32 list, const char *name);
 igMatrix44f node_get_world_matrix(UnkNode *node, s32 time);
 
@@ -252,26 +252,26 @@ s32 camera_debug_update(UnkCamNode *cam) {
         cam->pos.y -= 1.0f;
     }
     if (g_pad_held & 0x10) {
-        func_002B0730(cam)->x += 0.1f;
+        xform_get_angles(cam)->x += 0.1f;
     } else if (g_pad_held & 0x40) {
-        func_002B0730(cam)->x -= 0.1f;
+        xform_get_angles(cam)->x -= 0.1f;
     }
-    while (func_002B0730(cam)->x < -3.141592f) {
-        func_002B0730(cam)->x += 6.283184f;
+    while (xform_get_angles(cam)->x < -3.141592f) {
+        xform_get_angles(cam)->x += 6.283184f;
     }
-    while (func_002B0730(cam)->x > 3.141592f) {
-        func_002B0730(cam)->x -= 6.283184f;
+    while (xform_get_angles(cam)->x > 3.141592f) {
+        xform_get_angles(cam)->x -= 6.283184f;
     }
     if (g_pad_held & 0x20) {
-        func_002B0730(cam)->y += 0.1f;
+        xform_get_angles(cam)->y += 0.1f;
     } else if (g_pad_held & 0x80) {
-        func_002B0730(cam)->y -= 0.1f;
+        xform_get_angles(cam)->y -= 0.1f;
     }
-    while (func_002B0730(cam)->y < -3.141592f) {
-        func_002B0730(cam)->y += 6.283184f;
+    while (xform_get_angles(cam)->y < -3.141592f) {
+        xform_get_angles(cam)->y += 6.283184f;
     }
-    while (func_002B0730(cam)->y > 3.141592f) {
-        func_002B0730(cam)->y -= 6.283184f;
+    while (xform_get_angles(cam)->y > 3.141592f) {
+        xform_get_angles(cam)->y -= 6.283184f;
     }
     return 5;
 }
@@ -335,7 +335,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
     if (index != 0xFF) {
         entry = g_stage->entries[index];
         igMatrix44f rel0;
-        func_002AFDA0(entry, &rel0);
+        xform_build_matrix(entry, &rel0);
         func_001D9B90(&m, &m, &rel0);
     }
     func_001DA0D0(&m, &v);
@@ -346,7 +346,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
     if (index != 0xFF) {
         entry = g_stage->entries[index];
         igMatrix44f rel1;
-        func_002AFDA0(entry, &rel1);
+        xform_build_matrix(entry, &rel1);
         func_001D9B90(&m, &m, &rel1);
     }
     func_001DA0D0(&m, &v);

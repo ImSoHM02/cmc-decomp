@@ -63,9 +63,9 @@ void func_00364420(u8 slot);
 void func_0014F780(void *p);
 void __dt__7IntListFv(void *list, s32 flags);
 
-void func_002AFEB0(UnkActor *actor, igMatrix44f *m);
+void xform_get_rotation_matrix(UnkActor *actor, igMatrix44f *m);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
-void func_002B0600(UnkActor *actor, igVec4f *pos, u16 time, s32 mode);
+void xform_move_by(UnkActor *actor, igVec4f *pos, u16 time, s32 mode);
 void board_set_flags(Board *board, s32 arg1, s32 arg2);
 void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
@@ -108,13 +108,13 @@ extern s8 D_004937F0;
 extern s8 D_00493820;
 extern s8 D_00493848;
 void board_cell_from_pos(CellCoords *out, void *pos);
-s32 func_002B17D0(s32 a, s32 b, s32 c);
-s32 func_002B1F30(s32 handle);
-u8 *func_002B1EA0(s32 index);
+s32 file_load_start(s32 a, s32 b, s32 c);
+s32 file_load_done(s32 handle);
+u8 *file_load_take(s32 index);
 void func_0014F610(void *p);
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
-void func_002AFF50(void *pose, void *scale, s32 time, s32 mode);
+void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
 extern ActorListCompare g_actor_list_compare;
 extern u8 g_pads;
 extern u8 D_004866A8;
@@ -133,9 +133,9 @@ s32 rand_n(s32 range);
 void func_00338610(StageEntry *entry, s32 arg1, s32 arg2);
 void func_00338EA0(StageEntry *entry, s32 on);
 void func_0033BB80(StageEntry *entry);
-void func_002B03F0(void *a, void *b, s32 c, s32 d);
-igVec4f *func_002B0730(void *pose);
-void func_002B0870(void *pose, f32 *angles, s32 time, s32 mode);
+void xform_move_to(void *a, void *b, s32 c, s32 d);
+igVec4f *xform_get_angles(void *pose);
+void xform_turn_to_angles(void *pose, f32 *angles, s32 time, s32 mode);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
 s32 func_003937C0(UnkActor *actor, s32 id);
 s32 func_00393950(UnkActor *actor, u16 id);
@@ -190,7 +190,7 @@ s32 script_op_actor_add_card_model(void); s32 script_op_jump_no_items_selected(v
 }
 
 /* Moves actor op[1] by the s16 offset op[2..7], turned into the actor's own frame (its matrix from
- * func_002AFEB0), over time op[8..9] with mode op[10..13] (func_002B0600). Returns 1. */
+ * xform_get_rotation_matrix), over time op[8..9] with mode op[10..13] (xform_move_by). Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_actor_move_local(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -205,9 +205,9 @@ s32 script_op_actor_move_local(void) {
     pos.y = (s16)((op[5] << 8) | op[4]);
     pos.z = (s16)((op[7] << 8) | op[6]);
     pos.w = 1.0f;
-    func_002AFEB0(actor, &m);
+    xform_get_rotation_matrix(actor, &m);
     func_001DD370(&pos, &pos, &m);
-    func_002B0600(actor, &pos, time, flags);
+    xform_move_by(actor, &pos, time, flags);
     g_script_data.pos += 14;
     return 1;
 }
@@ -300,14 +300,14 @@ s32 script_op_actors_spawn_from_file(void) {
     }
     switch (g_script_data.step) {
     case 0:
-        g_script_data.regs[7].w = func_002B17D0(0, kind, id);
+        g_script_data.regs[7].w = file_load_start(0, kind, id);
         g_script_data.step++;
     case 1:
-        if (func_002B1F30(g_script_data.regs[7].w) == 0) {
+        if (file_load_done(g_script_data.regs[7].w) == 0) {
             break;
         }
         g_spawn_index = 0;
-        g_spawn_file = func_002B1EA0(g_script_data.regs[7].w);
+        g_spawn_file = file_load_take(g_script_data.regs[7].w);
         g_script_data.step++;
     case 2: {
         u8 *entry = g_spawn_file + g_spawn_index * 4;
@@ -481,7 +481,7 @@ s32 script_op_actor_turn_by_pad(void) {
     } else {
         return 0x81;
     }
-    angle += (s32)(180.0f * func_002B0730(actor)->y / 3.141592f);
+    angle += (s32)(180.0f * xform_get_angles(actor)->y / 3.141592f);
     angle += angle < 0 ? -45 : 45;
     pos[0] = actor->cur.pos.x;
     pos[1] = actor->cur.pos.y;
@@ -495,7 +495,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_turn_by_pad);
 #endif
 
 /* For each actor op[0] names, copies one transform (op[1] high nibble: 0 cur, 1 prev, 2 saved) into
- * another (low nibble); a copy into cur also moves the actor there at once (func_002B03F0). */
+ * another (low nibble); a copy into cur also moves the actor there at once (xform_move_to). */
 #ifdef NON_MATCHING
 s32 script_op_actor_copy_transform(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -529,7 +529,7 @@ s32 script_op_actor_copy_transform(void) {
             switch (which & 0xF) {
             case 0:
                 dst = &actor->cur;
-                func_002B03F0(actor, actor, 0, 0);
+                xform_move_to(actor, actor, 0, 0);
                 break;
             case 1:
                 dst = &actor->prev;
@@ -1219,12 +1219,12 @@ s32 script_op_actor_shake(void) {
     angles = g_actor_shake_angles;
     op = g_script_data.code + g_script_data.pos;
     actor = &g_board_actors[actor_resolve_code(*op, 0)];
-    pos = func_002B0730(actor);
+    pos = xform_get_angles(actor);
     rot[0] = pos->x;
     rot[1] = pos->y;
     rot[2] = 3.141592f * angles.v[g_script_data.step] / 180.0f;
     rot[3] = 1.0f;
-    func_002B0870(actor, rot, 0, 0);
+    xform_turn_to_angles(actor, rot, 0, 0);
     if (g_script_data.step == 0 && g_settings.bit2) {
         if ((u16)flag_get_number(0x445, 2) == 2) {
             if (actor->info->owner == 0) {
@@ -1271,7 +1271,7 @@ s32 script_op_actor_second_entry_show(void) {
                     actor->flags |= 0x400;
                     entry = g_stage->entries[actor->unk204];
                     func_00338EA0(entry, 1);
-                    func_002B03F0(entry, actor, 0, 0);
+                    xform_move_to(entry, actor, 0, 0);
                 }
             } else if (actor->flags & 1) {
                 actor->flags &= ~0x400;
@@ -1943,20 +1943,20 @@ s32 script_op_attack_pose_save(void) {
         D_00493848 = 1;
     }
     if (g_script_data.code[g_script_data.pos] != 0) {
-        func_002B03F0(g_attack.attacker, &g_attack_saved_pos[0], 0, 0);
+        xform_move_to(g_attack.attacker, &g_attack_saved_pos[0], 0, 0);
         rot[0] = g_attack_saved_angles[0].x;
         rot[1] = g_attack_saved_angles[0].y;
         rot[2] = g_attack_saved_angles[0].z;
         rot[3] = 1.0f;
-        func_002B0870(g_attack.attacker, rot, 0, 0);
-        func_002AFF50(g_attack.attacker, &g_attack_saved_scale[0], 0, 0);
-        func_002B03F0(g_attack.target, &g_attack_saved_pos[1], 0, 0);
+        xform_turn_to_angles(g_attack.attacker, rot, 0, 0);
+        xform_scale_to(g_attack.attacker, &g_attack_saved_scale[0], 0, 0);
+        xform_move_to(g_attack.target, &g_attack_saved_pos[1], 0, 0);
         rot2[0] = g_attack_saved_angles[1].x;
         rot2[1] = g_attack_saved_angles[1].y;
         rot2[2] = g_attack_saved_angles[1].z;
         rot2[3] = 1.0f;
-        func_002B0870(g_attack.target, rot2, 0, 0);
-        func_002AFF50(g_attack.target, &g_attack_saved_scale[1], 0, 0);
+        xform_turn_to_angles(g_attack.target, rot2, 0, 0);
+        xform_scale_to(g_attack.target, &g_attack_saved_scale[1], 0, 0);
     } else {
         igVec4f *v;
 
@@ -1964,7 +1964,7 @@ s32 script_op_attack_pose_save(void) {
         g_attack_saved_pos[0].y = g_attack.attacker->cur.pos.y;
         g_attack_saved_pos[0].z = g_attack.attacker->cur.pos.z;
         g_attack_saved_pos[0].w = g_attack.attacker->cur.pos.w;
-        v = func_002B0730(g_attack.attacker);
+        v = xform_get_angles(g_attack.attacker);
         g_attack_saved_angles[0].x = v->x;
         g_attack_saved_angles[0].y = v->y;
         g_attack_saved_angles[0].z = v->z;
@@ -1976,7 +1976,7 @@ s32 script_op_attack_pose_save(void) {
         g_attack_saved_pos[1].y = g_attack.target->cur.pos.y;
         g_attack_saved_pos[1].z = g_attack.target->cur.pos.z;
         g_attack_saved_pos[1].w = g_attack.target->cur.pos.w;
-        v = func_002B0730(g_attack.target);
+        v = xform_get_angles(g_attack.target);
         g_attack_saved_angles[1].x = v->x;
         g_attack_saved_angles[1].y = v->y;
         g_attack_saved_angles[1].z = v->z;

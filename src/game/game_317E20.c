@@ -133,8 +133,8 @@ void image_loader_free(igObjectRef *ref0, igObjectRef *ref1, void **buffer);
 void sprite_record_init(SpriteRecord *rec, s32 u, s32 v, s32 w, s32 h, u16 id, s32 texW,
                    s32 texH, s32 index, f32 px, f32 py);
 void sprite_record_get_corners(SpriteRecord *rec, UnkLayerVec4 *out, s32 alignX, s32 alignY);
-void func_002B03F0(Layer2DUnit *unit, UnkLayerVec4 *pos, s32 arg2, s32 arg3);
-void func_002AFF50(Layer2DUnit *unit, UnkLayerVec4 *scale, s32 arg2, s32 arg3);
+void xform_move_to(Layer2DUnit *unit, UnkLayerVec4 *pos, s32 arg2, s32 arg3);
+void xform_scale_to(Layer2DUnit *unit, UnkLayerVec4 *scale, s32 arg2, s32 arg3);
 s32 layer2d_unit_changed_self(Layer2DUnit *unit);
 void layer2d_unit_set_scale(Layer2DUnit *unit, s32 sx, s32 sy);
 void layer2d_text_remove(s32 index);
@@ -153,7 +153,7 @@ Layer2DUnit *layer2d_unit_init(Layer2DUnit *unit, s32 model, u32 flags);
 void scene_list_push(UnkRenderer *renderer, u16 layer, s32 *node);
 void layer2d_update(Layer2D *set);
 void layer2d_draw(Layer2D *set);
-void func_002AFD20(Layer2DUnit *unit);
+void xform_reset(Layer2DUnit *unit);
 /* Out-of-line copies of Alchemy inlines placed after zlib (0x278FA0-0x2790A0). */
 igMetaObject *func_00278FA0(void);
 igMetaObject *func_00278FB0(void);
@@ -190,8 +190,8 @@ Layer2DModel *layer2d_model_delete(Layer2DModel *model, s32 flags);
 void layer2d_unit_move_offset(Layer2DUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed);
 void layer2d_unit_move_offset_x(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
 void layer2d_unit_move_offset_y(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
-void func_002B02D0(Layer2DUnit *unit, u32 on);
-void func_002B0360(Layer2DUnit *unit, u32 on);
+void xform_mirror_x(Layer2DUnit *unit, u32 on);
+void xform_mirror_y(Layer2DUnit *unit, u32 on);
 void func_0014F780(void *p);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
@@ -201,7 +201,7 @@ void layer2d_unit_rebuild(Layer2DUnit *unit);
 void layer2d_matrix_mul(igMatrix44f *m, igMatrix44f *other);
 void layer2d_unit_world_matrix(Layer2DUnit *unit, igMatrix44f *out);
 s32 layer2d_unit_changed(Layer2DUnit *unit);
-void func_002AFDA0(Layer2DUnit *unit, igMatrix44f *out);
+void xform_build_matrix(Layer2DUnit *unit, igMatrix44f *out);
 void func_001DB8C0(igMatrix44f *m, UnkLayerVec4 *out, UnkLayerVec4 *in, s32 count);
 s32 layer2d_model_release(Layer2D *set, s32 index);
 void scene_prefix_textures(igSceneInfo *scene);
@@ -1251,7 +1251,7 @@ Layer2DUnit *layer2d_unit_init(Layer2DUnit *unit, s32 model, u32 flags) {
         unit->channels[i].bits = 0;
         unit->channels[i].parent = NULL;
     }
-    func_002AFD20(unit);
+    xform_reset(unit);
     unit->pos.z = 318.0f;
     unit->parent = NULL;
     return unit;
@@ -1309,7 +1309,7 @@ Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other) {
     unit->channels[3].color.b = other->channels[3].color.b;
     unit->channels[3].color.a = other->channels[3].color.a;
     unit->channels[3].bits |= 1;
-    func_002AFD20(unit);
+    xform_reset(unit);
     unit->pos.z = 318.0f;
     unit->parent = NULL;
     unit->pos.x = other->pos.x;
@@ -1336,8 +1336,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", layer2d_unit_copy);
 /* Layer2DUnit's deleting destructor. */
 Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags) {
     if (unit) {
-        func_002B03F0(unit, &unit->pos, 0, 0);
-        func_002AFF50(unit, &unit->scale, 0, 0);
+        xform_move_to(unit, &unit->pos, 0, 0);
+        xform_scale_to(unit, &unit->scale, 0, 0);
         anim_stop_in_range((u32)unit, (u32)&unit->block);
         if ((s16)flags > 0) {
             func_0014F780(unit);
@@ -1378,10 +1378,10 @@ void layer2d_unit_set_flags(Layer2DUnit *unit, u32 bits, s32 mode) {
         unit->flags &= ~bits | 0x8000FFFF;
     }
     if (bits & 0x10000) {
-        func_002B02D0(unit, unit->flags & 0x10000);
+        xform_mirror_x(unit, unit->flags & 0x10000);
     }
     if (bits & 0x20000) {
-        func_002B0360(unit, unit->flags & 0x20000);
+        xform_mirror_y(unit, unit->flags & 0x20000);
     }
     if (bits & 0xF30000) {
         unit->dirty |= 3;
@@ -1436,7 +1436,7 @@ void layer2d_unit_rebuild(Layer2DUnit *unit) {
         igMatrix44f world;
         igMatrix44f unused;
 
-        func_002AFDA0(unit, &world);
+        xform_build_matrix(unit, &world);
         if (unit->parent) {
             /* The game calls __ct__11igMatrix44fFv here, Alchemy's out-of-line copy of this
              * constructor (it calls func_001D9A20 and returns the matrix). */
@@ -1471,7 +1471,7 @@ inline void layer2d_matrix_mul(igMatrix44f *m, igMatrix44f *other) {
 
 /* The unit's matrix times its parent's world matrix, the unit's translation z dropped first. */
 inline void layer2d_unit_world_matrix(Layer2DUnit *unit, igMatrix44f *out) {
-    func_002AFDA0(unit, out);
+    xform_build_matrix(unit, out);
     if (unit->parent) {
         igMatrix44f parent;
 
@@ -1526,7 +1526,7 @@ void layer2d_unit_setup(Layer2DUnit *unit, s32 layer, s32 record, s32 x, s32 y, 
     pos.y = y;
     pos.z = 318.0f;
     pos.w = 1.0f;
-    func_002B03F0(unit, &pos, 0, 0);
+    xform_move_to(unit, &pos, 0, 0);
     layer2d_unit_set_scale(unit, sx, sy);
     unit->dirty |= 3;
 }
@@ -1542,9 +1542,9 @@ void layer2d_unit_set_scale(Layer2DUnit *unit, s32 sx, s32 sy) {
     scale.y = sy / 256.0f;
     scale.z = 1.0f;
     scale.w = 1.0f;
-    func_002AFF50(unit, &scale, 0, 0);
-    func_002B02D0(unit, unit->flags & 0x10000);
-    func_002B0360(unit, unit->flags & 0x20000);
+    xform_scale_to(unit, &scale, 0, 0);
+    xform_mirror_x(unit, unit->flags & 0x10000);
+    xform_mirror_y(unit, unit->flags & 0x20000);
     unit->dirty |= 3;
 }
 
@@ -1677,7 +1677,7 @@ void layer2d_unit_record_corners(Layer2DUnit *unit, UnkLayerVec4 *out) {
     s32 i;
     igMatrix44f world;
 
-    func_002AFDA0(unit, &world);
+    xform_build_matrix(unit, &world);
     model = g_layer2d->models[unit->model];
     for (i = 0; i < 4; i++) {
         out[i].x = model->records[unit->record].pos[i].x;
@@ -1903,8 +1903,8 @@ s32 layer2d_unit_free(Layer2D *set, s32 index) {
         model = unit->model;
         if (unit) {
             if (unit) {
-                func_002B03F0(unit, &unit->pos, 0, 0);
-                func_002AFF50(unit, &unit->scale, 0, 0);
+                xform_move_to(unit, &unit->pos, 0, 0);
+                xform_scale_to(unit, &unit->scale, 0, 0);
                 anim_stop_in_range((u32)unit, (u32)&unit->block);
             }
             func_0014F780(unit);

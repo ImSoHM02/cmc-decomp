@@ -256,7 +256,7 @@ typedef struct BattleObj {
     /* 0x003F */ u8 layer; /* the units' layer base (battle_obj_set_layer) */
     /* 0x0040 */ u8 unit[0x38]; /* starts with the parent of the 2D-layer units of this type
                                       * (layer2d_unit_attach_obj) */
-    /* 0x0078 */ char scale[0x20]; /* animated scale, set by func_002AFF50 */
+    /* 0x0078 */ char scale[0x20]; /* animated scale, set by xform_scale_to */
     /* 0x0098 */ char anim098[0x25];
     /* 0x00BD */ u8 alpha; /* faded by battle_obj_fade_to */
     /* 0x00BE */ char animBE[0xD6];

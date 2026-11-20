@@ -241,7 +241,7 @@ Listed in `jtbl_00415E10`. Calls in other units `func_001D9A20` (Alchemy), `func
 
 A multi-step attack opcode (g_script_subop) that builds stage entries and chains (stage_entry_create, entry_chain_track_setup), moves the camera, plays sounds and shows or removes actors. Its role is not worked out yet.
 
-Listed in `jtbl_00415E10`. Calls in other units [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`entry_place_in_frame`](game_2AB7A0.md#entry_place_in_frame), [`func_002AFF50`](game_2AFC10.md#func_002aff50), [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870) and 14 more.
+Listed in `jtbl_00415E10`. Calls in other units [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`entry_place_in_frame`](game_2AB7A0.md#entry_place_in_frame), [`xform_scale_to`](game_2AFC10.md#xform_scale_to), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles) and 14 more.
 
 ### `script_op_attack_timer_wait`
 

@@ -1083,7 +1083,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
  * igFile's abstract proxy at 0x50 and then setting memfile_get_meta), grows the reference array
  * to 4, and either queues a load request with the renderer (flag 0x200, set unless 0x4000) or
  * opens the file at once and reads its infos through func_00334030. Returns 1 when there is no
- * data, else 0 (the data and size come from func_002B1EA0/func_002B1EF0). */
+ * data, else 0 (the data and size come from file_load_take/file_load_size). */
 extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
     UnkObjRef unused; /* never set: the game still releases it on both returns */
     RefArray *refs;

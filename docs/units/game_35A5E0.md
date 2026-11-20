@@ -113,13 +113,13 @@ Called by [`board_recreate`](#board_recreate), [`board_destroy`](#board_destroy)
 
 `0x35B070`, 4560 bytes, asm; no comment yet.
 
-Called from 1 function in other units (game_2B2C00). Calls [`func_0035C240`](#func_0035c240), [`func_003646D0`](#func_003646d0), [`func_00364D60`](#func_00364d60), [`func_003651C0`](#func_003651c0); in other units `ig_object_release` (Alchemy), `func_001D9970` (Alchemy), [`func_002B04E0`](game_2AFC10.md#func_002b04e0), [`func_002B05A0`](game_2AFC10.md#func_002b05a0), [`anim_find_value`](game_2B2C00.md#anim_find_value), [`vtx_write_points`](game_312140.md#vtx_write_points) and 9 more.
+Called from 1 function in other units (game_2B2C00). Calls [`func_0035C240`](#func_0035c240), [`func_003646D0`](#func_003646d0), [`func_00364D60`](#func_00364d60), [`func_003651C0`](#func_003651c0); in other units `ig_object_release` (Alchemy), `func_001D9970` (Alchemy), [`xform_move_x_to`](game_2AFC10.md#xform_move_x_to), [`xform_move_z_to`](game_2AFC10.md#xform_move_z_to), [`anim_find_value`](game_2B2C00.md#anim_find_value), [`vtx_write_points`](game_312140.md#vtx_write_points) and 9 more.
 
 ### `func_0035C240`
 
 `0x35C240`, 2384 bytes, asm; no comment yet.
 
-Called by [`func_0035B070`](#func_0035b070). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__5igRayFP12igMemoryPool` (Alchemy), `func_001D6A40` (Alchemy), `func_001D9780` (Alchemy), `func_001D9A20` (Alchemy), [`func_002B0730`](game_2AFC10.md#func_002b0730) and 4 more.
+Called by [`func_0035B070`](#func_0035b070). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__5igRayFP12igMemoryPool` (Alchemy), `func_001D6A40` (Alchemy), `func_001D9780` (Alchemy), `func_001D9A20` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles) and 4 more.
 
 ### `board_load`
 

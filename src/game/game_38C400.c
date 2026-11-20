@@ -116,7 +116,7 @@ void battle_part_free(s32 index);
 s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3);
 u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag);
 s32 func_0038C590(void); void actor_set_card(UnkActor *actor, s32 id, s32 mode);
-void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
+void xform_scale_to(void *entry, igVec4f *scale, s32 a2, s32 a3);
  void actor_effect_apply(UnkActor *actor); s32 func_003916E0(UnkActor *actor, s32 on);
 s32 func_003919D0(void); s32 actor_can_evolve(UnkActor *actor); s32 actor_cell_rule_result(UnkActor *actor); s32 actor_cell_rule_met(UnkActor *actor);
 s32 func_00393A40(u8 side); s32 battle_card_parts_missing(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
@@ -130,8 +130,8 @@ bool actor_is_idle(UnkActor *actor);
 s32 func_0036C130(Board *board, s32 id);
 s32 intlist_get(IntList *list, s32 index);
 s32 rand_n(s32 range);
-void func_002B03F0(void *pose, void *target, s32 time, s32 flags);
-void func_002B0540(StageEntry *entry, s32 arg1, s32 arg2, f32 y);
+void xform_move_to(void *pose, void *target, s32 time, s32 flags);
+void xform_move_y_to(StageEntry *entry, s32 arg1, s32 arg2, f32 y);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
 void func_00338EA0(StageEntry *entry, s32 arg1);
@@ -257,7 +257,7 @@ void actor_set_card(UnkActor *actor, s32 id, s32 mode) {
     scale.y = size;
     scale.z = size;
     scale.w = 1.0f;
-    func_002AFF50(actor, &scale, 0, 0);
+    xform_scale_to(actor, &scale, 0, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_set_card);
@@ -861,7 +861,7 @@ s32 actor_cell_marker_update(UnkActor *actor) {
         f32 z = actor->cur.pos.z;
         igVec4f target(x, g_board->worldHeight(actor->cur.pos), z, 1.0f);
 
-        func_002B03F0(actor, &target, rand_n(20) * 4, 0x8004);
+        xform_move_to(actor, &target, rand_n(20) * 4, 0x8004);
         actor->flags |= 0x2000;
         return 0;
     }
@@ -887,9 +887,9 @@ s32 actor_cell_marker_update(UnkActor *actor) {
         f32 z = actor->cur.pos.z;
         igVec4f low(x, g_board->worldHeight(actor->cur.pos) - 0.5f, z, 1.0f);
 
-        func_002B03F0(actor, &low, 60, 0x808004);
+        xform_move_to(actor, &low, 60, 0x808004);
         igVec4f high(x, g_board->worldHeight(actor->cur.pos), z, 1.0f);
-        func_002B03F0(actor, &high, 60, 0xA004);
+        xform_move_to(actor, &high, 60, 0xA004);
         for (i = 0; i < 256; i++) {
             entry = g_stage->entries[i];
             if (entry != NULL && (entry->flags & 0x200000) && &g_board_actors[entry->actor17C] == actor) {
@@ -907,8 +907,8 @@ s32 actor_cell_marker_update(UnkActor *actor) {
             entry->track->unk24(0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
         }
         func_00338610(entry, 0x20000, 1);
-        func_002B03F0(entry, actor, 0, 0);
-        func_002B0540(entry, 0, 0, 0.2f + actor->cur.pos.y);
+        xform_move_to(entry, actor, 0, 0);
+        xform_move_y_to(entry, 0, 0, 0.2f + actor->cur.pos.y);
         func_00338610(entry, 0x200000, 1);
         UnkColor color = g_stage->entries[actor->entry]->track->color;
         func_0033A190(entry, color.a, 0, 0);
@@ -930,9 +930,9 @@ s32 actor_cell_marker_update(UnkActor *actor) {
         f32 z = actor->cur.pos.z;
         igVec4f low(x, g_board->worldHeight(actor->cur.pos) - 0.5f, z, 1.0f);
 
-        func_002B03F0(actor, &low, 60, 0x808004);
+        xform_move_to(actor, &low, 60, 0x808004);
         igVec4f high(x, g_board->worldHeight(actor->cur.pos), z, 1.0f);
-        func_002B03F0(actor, &high, 58, 0xA004);
+        xform_move_to(actor, &high, 58, 0xA004);
         entry = g_stage->entries[stage_entry_create(g_stage, -1, actor_clip_owner(g_stage->entries[list]), -2, 0, 0, 0x20)];
         func_00338EA0(entry, 1);
         if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
@@ -943,8 +943,8 @@ s32 actor_cell_marker_update(UnkActor *actor) {
         }
         func_00338610(entry, 0x200000, 1);
         func_00338610(entry, 0x40000, 1);
-        func_002B03F0(entry, actor, 0, 0);
-        func_002B0540(entry, 0, 0, 0.2f + g_board->worldHeight(actor->cur.pos));
+        xform_move_to(entry, actor, 0, 0);
+        xform_move_y_to(entry, 0, 0, 0.2f + g_board->worldHeight(actor->cur.pos));
         UnkColor color = g_stage->entries[actor->entry]->track->color;
         func_0033A190(entry, color.a, 0, 0);
         entry->actor17C = index;

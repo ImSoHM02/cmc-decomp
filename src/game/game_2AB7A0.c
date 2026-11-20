@@ -138,7 +138,7 @@ void *func_001689F0(void *core, const char *name);
 UnkEntryObj *func_001E0130(s32 pool);
 s32 fader_update(Fader *fader);
 s32 func_002AF8A0(Stage *stage);
-void func_002B2B40(UnkCamNode *node, s32 on);
+void camera_node_enable(UnkCamNode *node, s32 on);
 UnkCamSlots *camera_nodes_init(UnkCamSlots *mem);
 void camera_nodes_delete(UnkCamSlots *slots, s32 flags);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
@@ -201,10 +201,10 @@ void func_002ADD50(Stage *stage);
 void func_002ADDE0(Stage *stage);
 void func_002ADE70(Stage *stage, s32 arg1);
 s32 stage_clips_loading(Stage *stage);
-s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
-void *func_002B1EA0(s32 handle);
-s32 func_002B1EF0(s32 handle);
-s32 func_002B1F30(s32 handle);
+s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+void *file_load_take(s32 handle);
+s32 file_load_size(s32 handle);
+s32 file_load_done(s32 handle);
 void anim_stop_in_range(u32 start, u32 end);
 void func_00324890(void *p, s32 slot);
 void lightset_clear_anims(void *p);
@@ -240,13 +240,13 @@ void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
 void func_001DA850(igMatrix44f *m, UnkVec3 *axis, f32 angle);
 void func_001DD370(UnkVec4 *out, const UnkVec4 *in, igMatrix44f *m);
-void func_002AFD20(UnkPose *pose);
-void func_002AFDA0(UnkPose *pose, igMatrix44f *out);
-void func_002AFF50(UnkPose *pose, f32 *color, s32 arg2, s32 arg3);
-void func_002B03F0(UnkPose *pose, StageEntry *target, s32 arg2, s32 arg3);
-UnkVec4 *func_002B0730(UnkPose *pose);
-void func_002B0870(UnkPose *pose, UnkVec4 *angles, s32 arg2, s32 arg3);
-void func_002B0BF0(UnkPose *pose, UnkVec4 *dir, s32 arg2, s32 arg3);
+void xform_reset(UnkPose *pose);
+void xform_build_matrix(UnkPose *pose, igMatrix44f *out);
+void xform_scale_to(UnkPose *pose, f32 *color, s32 arg2, s32 arg3);
+void xform_move_to(UnkPose *pose, StageEntry *target, s32 arg2, s32 arg3);
+UnkVec4 *xform_get_angles(UnkPose *pose);
+void xform_turn_to_angles(UnkPose *pose, UnkVec4 *angles, s32 arg2, s32 arg3);
+void xform_face_direction(UnkPose *pose, UnkVec4 *dir, s32 arg2, s32 arg3);
 void actor_set_blend(StageEntry *entry, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
 s32 actor_build_remap(StageEntry *entry, UnkTime *time, s32 arg2);
@@ -377,7 +377,7 @@ s32 game_objects_create(void) {
     }
     g_light_set = p;
     camera_nodes_create(g_camera_nodes, 0);
-    func_002B2B40(camera_nodes_get(g_camera_nodes, 0), 1);
+    camera_node_enable(camera_nodes_get(g_camera_nodes, 0), 1);
     camera_nodes_select(g_camera_nodes, 0);
     return 0;
 }
@@ -852,20 +852,20 @@ void stage_load_queued_clip(Stage *stage) {
     clip = &stage->clips[stage->pending[0]];
     switch (stage->loadStep) {
     case 0:
-        stage->load = func_002B17D0(0, (clip->owner >> 16) & 0xFF, clip->owner & 0xFFFF);
+        stage->load = file_load_start(0, (clip->owner >> 16) & 0xFF, clip->owner & 0xFFFF);
         if (stage->load < 0) {
             return;
         }
         stage->loadStep++;
     case 1:
-        if (func_002B1F30(stage->load) == 0) {
+        if (file_load_done(stage->load) == 0) {
             return;
         }
         if (stage_clips_loading(g_stage)) {
             return;
         }
-        data = func_002B1EA0(stage->load);
-        clip_load_data(clip, data, func_002B1EF0(stage->load));
+        data = file_load_take(stage->load);
+        clip_load_data(clip, data, file_load_size(stage->load));
         clip->data = data;
         clip->flags |= 0x10;
         stage->loadStep = 0;
@@ -1383,7 +1383,7 @@ s32 pose_follow(UnkPose *pose, StageEntry *src) {
     }
     UnkTransform_copy(&pose->t, &src->pose.t);
     func_001D9F90(&pose->m, &src->pose.m);
-    func_002AFDA0(pose, &pose->m);
+    xform_build_matrix(pose, &pose->m);
     return 1;
 }
 #else
@@ -1468,9 +1468,9 @@ s32 entry_place_in_frame(StageEntry *entry, s32 slot) {
     color[1] = 1.0f;
     color[2] = 1.0f;
     color[3] = 1.0f;
-    func_002AFF50(&pose, color, 0, 0);
-    func_002AFDA0(&pose, &matrix);
-    func_002AFDA0(&entry->pose, &entry->pose.m);
+    xform_scale_to(&pose, color, 0, 0);
+    xform_build_matrix(&pose, &matrix);
+    xform_build_matrix(&entry->pose, &entry->pose.m);
     func_001D9B90(&entry->pose.m, &entry->pose.m, &matrix);
     return 1;
 }
@@ -1498,11 +1498,11 @@ s32 entry_place_between(StageEntry *entry, s32 pair) {
     dir.v[2] = b->pose.t.pos.z - a->pose.t.pos.z;
     dir.v[3] = b->pose.t.pos.w - a->pose.t.pos.w;
     dir.v[1] = 0;
-    func_002AFD20(&pose);
-    func_002B03F0(&pose, a, 0, 0);
-    func_002B0BF0(&pose, &dir, 0, 0);
-    func_002AFDA0(&pose, &matrix);
-    func_002AFDA0(&entry->pose, &entry->pose.m);
+    xform_reset(&pose);
+    xform_move_to(&pose, a, 0, 0);
+    xform_face_direction(&pose, &dir, 0, 0);
+    xform_build_matrix(&pose, &matrix);
+    xform_build_matrix(&entry->pose, &entry->pose.m);
     func_001D9B90(&entry->pose.m, &entry->pose.m, &matrix);
     return 1;
 }
@@ -1597,14 +1597,14 @@ s32 entry_face_camera(StageEntry *entry) {
     axis.v[2] = row->v[2];
     func_001DA850(&matrix, &axis, 3.141592f);
     func_001DD370(&dir, &D_00437420, &matrix);
-    func_002B0BF0(&entry->pose, &dir, 0, 0);
+    xform_face_direction(&entry->pose, &dir, 0, 0);
     return 0;
 }
 
 /* Gives `entry` the camera's heading turned by pi. */
 s32 entry_take_camera_heading(StageEntry *entry) {
-    f32 heading = func_002B0730(&g_camera->pose)->v[1];
-    UnkVec4 *src = func_002B0730(&entry->pose);
+    f32 heading = xform_get_angles(&g_camera->pose)->v[1];
+    UnkVec4 *src = xform_get_angles(&entry->pose);
     UnkVec4 angles;
 
     angles.v[0] = src->v[0];
@@ -1612,7 +1612,7 @@ s32 entry_take_camera_heading(StageEntry *entry) {
     angles.v[2] = src->v[2];
     angles.v[3] = src->v[3];
     angles.v[1] = 3.141592f + heading;
-    func_002B0870(&entry->pose, &angles, 0, 0);
+    xform_turn_to_angles(&entry->pose, &angles, 0, 0);
     return 0;
 }
 
@@ -1660,7 +1660,7 @@ s32 entry_copy_node_position_heading(StageEntry *entry, s32 pair) {
     z = matrix.m[3][2];
     w = matrix.m[3][3];
     func_001D9A20(&entry->pose.m);
-    func_001DA4B0(&entry->pose.m, 0.0f, func_002B0730(&src->pose)->v[1], 0.0f);
+    func_001DA4B0(&entry->pose.m, 0.0f, xform_get_angles(&src->pose)->v[1], 0.0f);
     entry->pose.m.m[3][0] = x;
     entry->pose.m.m[3][1] = y;
     entry->pose.m.m[3][2] = z;
@@ -1793,9 +1793,9 @@ s32 fader_update(Fader *fader) {
 
                     actor_show_entry(entry, fader->target);
                     func_00338EA0(entry, 1);
-                    func_002B03F0(&entry->pose, target, 0, 0);
-                    func_002B0870(&entry->pose, func_002B0730(&target->pose), 0, 0);
-                    func_002AFF50(&entry->pose, &target->pose.t.scale.x, 0, 0);
+                    xform_move_to(&entry->pose, target, 0, 0);
+                    xform_turn_to_angles(&entry->pose, xform_get_angles(&target->pose), 0, 0);
+                    xform_scale_to(&entry->pose, &target->pose.t.scale.x, 0, 0);
                     actor_set_blend(entry, 0x40000000);
                     color[0] = 0x40;
                     color[1] = 0x80;

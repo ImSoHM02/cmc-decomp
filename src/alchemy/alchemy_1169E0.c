@@ -30205,11 +30205,11 @@ extern "C" void func_00188D50() {
     }
 }
 
-extern "C" void func_002B27F0();
+extern "C" void alchemy_set_ini_path();
 extern "C" void func_00188D50();
 
 extern "C" void func_00188EC0() {
-    func_002B27F0();
+    alchemy_set_ini_path();
     func_00188D50();
 }
 

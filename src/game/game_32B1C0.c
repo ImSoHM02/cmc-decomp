@@ -31,7 +31,7 @@ extern UnkActor D_004FEC70[];
 
 void func_001DA430(igMatrix44f *m, UnkVec4 *axis, f32 angle);
 void func_001DD370(UnkVec4 *dst, UnkVec4 *src, igMatrix44f *m);
-UnkVec4 *func_002B0730(UnkActor *actor);
+UnkVec4 *xform_get_angles(UnkActor *actor);
 igMatrix44f *camera_node_get_projection(UnkCamNode *node);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 class igNode;
@@ -51,7 +51,7 @@ void func_002D7760(void);
 s32 func_0032A6F0(UnkActor *actor);
 s32 actor_cell_index(UnkActor *actor);
 void func_00338EA0(StageEntry *entry, u8 on);
-void func_002AFF50(UnkActor *actor, f32 *color, s32 arg2, s32 arg3);
+void xform_scale_to(UnkActor *actor, f32 *color, s32 arg2, s32 arg3);
 s32 intlist_get(void *list, s32 arg1);
 s32 actor_clip_owner(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
@@ -63,7 +63,7 @@ void __ct__7IntListFv(void *ref);
 void func_00378090(UnkActor *actor);
 void actor_sync_entry(UnkActor *actor);
 void func_00396B30(void);
-s32 func_002B13B0(UnkActor *actor);
+s32 xform_is_animating(UnkActor *actor);
 s32 anim_find_in_range(u32 start, u32 end);
 void ai_rank_attackers(void);
 
@@ -83,7 +83,7 @@ void func_0032D640(u8 slot);
 void actor_show(u8 slot, s32 on);
 s32 func_0032D6E0(void);
 s32 actor_step_to_free_cell(u8 slot, f32 range);
-void func_002B03F0(UnkActor *actor, UnkVec4 *target, s32 arg2, s32 arg3);
+void xform_move_to(UnkActor *actor, UnkVec4 *target, s32 arg2, s32 arg3);
 f32 actor_facing_snap(u8 slot);
 void actors_update_float(void);
 s32 func_0032DE10(void);
@@ -191,7 +191,7 @@ f32 func_0032B480(UnkActor *actor, s32 index) {
     pos.v[3] = D_00437420.w;
     igMatrix44f rot;
     node = camera_nodes_get(g_camera_nodes, index);
-    func_001DA430(&rot, &D_004372F8, func_002B0730(actor)->v[1]);
+    func_001DA430(&rot, &D_004372F8, xform_get_angles(actor)->v[1]);
     func_001DD370(&pos, &pos, &rot);
     func_001DD370(&pos, &pos, &node->matrix);
     func_001DD370(&pos, &pos, camera_node_get_projection(node));
@@ -392,7 +392,7 @@ void actors_end_turn(void) {
     }
 }
 
-/* Reads the board (g_board) and actor angles (func_002B0730) for `arg0`; 2704 bytes, asm
+/* Reads the board (g_board) and actor angles (xform_get_angles) for `arg0`; 2704 bytes, asm
  * only, its role not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C6C0);
 
@@ -516,7 +516,7 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
     color[1] = 1.0f;
     color[2] = 1.0f;
     color[3] = 1.0f;
-    func_002AFF50(actor, color, 0, 0);
+    xform_scale_to(actor, color, 0, 0);
     actor->ids0 = 0xFF;
     actor->unk1FA = 0xFFFF;
     actor->unk204 = -1;
@@ -640,7 +640,7 @@ s32 actor_step_to_free_cell(u8 slot, f32 range) {
             }
         }
     }
-    func_002B03F0(actor, &target, 0, 0);
+    xform_move_to(actor, &target, 0, 0);
     return dist < range * range;
 }
 #else
@@ -649,7 +649,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actor_step_to_free_cell);
 
 /* Snaps actor `slot`'s y angle to the nearest quarter turn: returns 0, pi/2, -pi/2 or pi. */
 f32 actor_facing_snap(u8 slot) {
-    f32 angle = func_002B0730(&g_board_actors[slot])->v[1];
+    f32 angle = xform_get_angles(&g_board_actors[slot])->v[1];
 
     if (angle >= -0.785398f && angle <= 0.785398f) {
         return 0.0f;
@@ -865,13 +865,13 @@ s32 actor_resolve_code(s32 code, s32 start) {
     return actor_resolve_special(code);
 }
 
-/* True when no animation runs on the actor's transform (func_002B13B0) or on its stage entry. */
+/* True when no animation runs on the actor's transform (xform_is_animating) or on its stage entry. */
 bool actor_is_idle(UnkActor *actor) {
     s32 busy;
     StageEntry *entry = g_stage->entries[actor->entry];
 
     busy = 0;
-    busy |= func_002B13B0(actor);
+    busy |= xform_is_animating(actor);
     busy |= anim_find_in_range((u32)entry, (u32)entry->end);
     return !busy;
 }

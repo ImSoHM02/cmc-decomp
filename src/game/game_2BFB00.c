@@ -85,8 +85,8 @@ void camera_nodes_select(UnkCamSlots *slots, s32 index);
 void cam_move_target(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
 void cam_set_distance(UnkCam *cam, f32 value, u16 time, u16 mode);
 void cam_add_distance(UnkCam *cam, u16 time, u16 mode, f32 value);
-void func_002B2B40(UnkCam *cam, s32 on);
-void func_002B2B70(UnkCam *cam, u32 bits, s32 mask);
+void camera_node_enable(UnkCam *cam, s32 on);
+void camera_node_set_flags(UnkCam *cam, u32 bits, s32 mask);
 void camera_node_set_fov(UnkCam *cam, u16 time, u16 mode, f32 angle);
 void camera_node_set_near(UnkCam *cam, f32 value);
 void camera_node_set_far(UnkCam *cam, f32 value);
@@ -107,9 +107,9 @@ typedef union ColorWord {
 void scene_set_clear_color(void **set, u32 color);
 void func_003255E0(void *obj, u8 *color, s32 arg2, s32 arg3);
 void camera_node_set_points(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
-UnkCamVec *func_002B0730(void *pose);
-void func_002B0870(void *pose, UnkCamVec *rot, u16 time, u16 mode);
-void func_002B2850(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
+UnkCamVec *xform_get_angles(void *pose);
+void xform_turn_to_angles(void *pose, UnkCamVec *rot, u16 time, u16 mode);
+void cam_move_target_vec4(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
 void cam_anim_set_end(f32 value);
 CamPreset *cam_anim_find_camera(s32 slot);
 void *operator_new(u32 size);
@@ -150,11 +150,11 @@ s32 script_op_camera_restore(void) {
         cam_state_copy(&g_camera->cur, &g_camera->saved);
     } else {
         if (parts & 1) {
-            func_002B0870(g_camera, func_002B0730(&g_camera->saved), time, mode);
+            xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved), time, mode);
         }
         if (parts & 2) {
             CamPose *saved = &g_camera->saved;
-            func_002B2850(g_camera, &saved->target, time, mode);
+            cam_move_target_vec4(g_camera, &saved->target, time, mode);
         }
         if (parts & 4) {
             cam_set_distance(g_camera, g_camera->saved.distance, time, mode);
@@ -247,9 +247,9 @@ s32 script_op_camera_turn_corner(void) {
         g_camera->mode = 11;
         return 0x81;
     }
-    rot.x = func_002B0730(g_camera)->x;
-    rot.y = func_002B0730(g_camera)->y;
-    rot.z = func_002B0730(g_camera)->z;
+    rot.x = xform_get_angles(g_camera)->x;
+    rot.y = xform_get_angles(g_camera)->y;
+    rot.z = xform_get_angles(g_camera)->z;
     if (corner == 0x10) {
         rot.y = -2.356194f;
     } else if (corner == 0x20) {
@@ -261,7 +261,7 @@ s32 script_op_camera_turn_corner(void) {
     }
     g_camera->mode = 5;
     rot.w = 1.0f;
-    func_002B0870(g_camera, &rot, 60, 4);
+    xform_turn_to_angles(g_camera, &rot, 60, 4);
     g_script_data.step++;
     return 0x80;
 }
@@ -293,10 +293,10 @@ s32 script_op_415300_27(void) {
  * g_camera picked by the 16-bit mask there over a time (docs/game-engine.md, game57); returns 1. */
 #ifdef NON_MATCHING
 extern "C" {
-void func_002B03F0(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
-UnkCamVec *func_002B09D0(UnkCam *cam);
-void func_002B0AE0(UnkCam *cam, UnkCamVec *scale, u16 time, u16 mode);
-void func_002B0DA0(UnkCam *cam, UnkCamVec *rot, u16 time, u16 mode);
+void xform_move_to(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
+UnkCamVec *xform_get_quat(UnkCam *cam);
+void xform_turn_to_quat(UnkCam *cam, UnkCamVec *scale, u16 time, u16 mode);
+void xform_turn_to_angles_wrapped(UnkCam *cam, UnkCamVec *rot, u16 time, u16 mode);
 void cam_anim_start(u8 index);
 void camera_state_anim(UnkCam *cam);
 void cam_anim_get_view(u8 index, UnkCamVec *target, UnkCamVec *pos, UnkCamVec *rot);
@@ -331,7 +331,7 @@ s32 script_op_camera_move_to_state(void) {
     switch (kind) {
     case 5:
         flags = mask & 0x1FB8;
-        r = func_002B0730(g_camera);
+        r = xform_get_angles(g_camera);
         rot0.x = r->x;
         rot0.y = r->y;
         rot0.z = r->z;
@@ -348,7 +348,7 @@ s32 script_op_camera_move_to_state(void) {
         pos0.y = g_camera->cur.t[1];
         pos0.z = g_camera->cur.t[2];
         pos0.w = g_camera->cur.t[3];
-        r = func_002B09D0(g_camera);
+        r = xform_get_quat(g_camera);
         scale0.x = r->x;
         scale0.y = r->y;
         scale0.z = r->z;
@@ -369,13 +369,13 @@ s32 script_op_camera_move_to_state(void) {
     dist = sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
     switch (kind) {
     case 5:
-        func_002B0870(g_camera, &rot0, 0, 0);
-        func_002B2850(g_camera, &target0, 0, 0);
+        xform_turn_to_angles(g_camera, &rot0, 0, 0);
+        cam_move_target_vec4(g_camera, &target0, 0, 0);
         cam_set_distance(g_camera, distance0, 0, 0);
         break;
     case 3:
-        func_002B03F0(g_camera, &pos0, 0, 0);
-        func_002B0AE0(g_camera, &scale0, 0, 0);
+        xform_move_to(g_camera, &pos0, 0, 0);
+        xform_turn_to_quat(g_camera, &scale0, 0, 0);
         break;
     }
     if (flags & 7) {
@@ -392,18 +392,18 @@ s32 script_op_camera_move_to_state(void) {
         if (!(flags & 4)) {
             diff.z = g_camera->cur.t[2];
         }
-        func_002B03F0(g_camera, &diff, time, mode);
+        xform_move_to(g_camera, &diff, time, mode);
     }
     if (flags & 0x38) {
         angle = rot.y;
         if (!(flags & 8)) {
-            rot.x = func_002B0730(g_camera)->x;
+            rot.x = xform_get_angles(g_camera)->x;
         }
         if (!(flags & 0x10)) {
-            rot.y = func_002B0730(g_camera)->y;
+            rot.y = xform_get_angles(g_camera)->y;
         }
         if (!(flags & 0x20)) {
-            rot.z = func_002B0730(g_camera)->z;
+            rot.z = xform_get_angles(g_camera)->z;
         }
         if (flags & 0x800) {
             d = rot.y - rot0.y;
@@ -434,18 +434,18 @@ s32 script_op_camera_move_to_state(void) {
                 }
             }
             rot.y = rot0.y + turn;
-            func_002B0DA0(g_camera, &rot, time, mode);
+            xform_turn_to_angles_wrapped(g_camera, &rot, time, mode);
         } else {
-            func_002B0870(g_camera, &rot, time, mode);
+            xform_turn_to_angles(g_camera, &rot, time, mode);
         }
     }
     if (flags & 0x40) {
-        r = func_002B09D0(g_camera);
+        r = xform_get_quat(g_camera);
         scale.x = r->x;
         scale.y = r->y;
         scale.z = r->z;
         scale.w = r->w;
-        func_002B0AE0(g_camera, &scale, time, mode);
+        xform_turn_to_quat(g_camera, &scale, time, mode);
     }
     if (flags & 0x380) {
         if (!(flags & 0x80)) {
@@ -457,7 +457,7 @@ s32 script_op_camera_move_to_state(void) {
         if (!(flags & 0x200)) {
             target.z = g_camera->cur.target.z;
         }
-        func_002B2850(g_camera, &target, time, mode);
+        cam_move_target_vec4(g_camera, &target, time, mode);
     }
     if (flags & 0x400) {
         cam_set_distance(g_camera, dist, time, mode);
@@ -534,7 +534,7 @@ s32 script_op_camera_move_target(void) {
 
 /* Script opcode (m2c draft): turns g_camera to angles given in thousandths of a radian. With
  * bit 7 of op[0] bits 4-6 keep the current x, y or z; with any of bits 0-3 the angles are added to
- * the current ones, else each is wrapped to the short way round (func_002B0DA0). */
+ * the current ones, else each is wrapped to the short way round (xform_turn_to_angles_wrapped). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_turn);
 
 /* Script opcode: animates g_camera's distance (0x84) to the s16 op[0..1] over a time; returns 1. */
@@ -731,7 +731,7 @@ s32 script_op_camera_store_var(void) {
 
     switch (what) {
     case 1:
-        angle = func_002B0730(cam)->y;
+        angle = xform_get_angles(cam)->y;
         while (angle < 0.0f) {
             angle += 6.283184f;
         }
@@ -770,7 +770,7 @@ s32 script_op_camera_target_actor(void) {
     return 1;
 }
 
-/* Script opcode (m2c draft): turns g_camera (func_002B0DA0) to angles of op[1..6] in thousandths
+/* Script opcode (m2c draft): turns g_camera (xform_turn_to_angles_wrapped) to angles of op[1..6] in thousandths
  * of a radian taken relative to the rotation of actor op[0] (actor_resolve_code); 11 operand bytes. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_50);
 
@@ -806,7 +806,7 @@ s32 script_op_camera_turn_side(void) {
     u8 side = op[0];
     u16 time = (op[2] << 8) | op[1];
     u16 mode = (op[4] << 8) | op[3];
-    UnkCamVec rot = *func_002B0730(g_camera);
+    UnkCamVec rot = *xform_get_angles(g_camera);
 
     switch (side) {
     case 0:
@@ -823,7 +823,7 @@ s32 script_op_camera_turn_side(void) {
         break;
     }
     rot.w = 0.0f;
-    func_002B0870(g_camera, &rot, time, mode);
+    xform_turn_to_angles(g_camera, &rot, time, mode);
     g_script_data.pos += 5;
     return 1;
 }
@@ -916,8 +916,8 @@ s32 script_op_camera_reset_nodes(void) {
     for (i = 0; i < 6; i++) {
         camera_nodes_select(g_camera_nodes, i);
         camera_node_set_points(g_camera, 0, 0, 0, 0);
-        func_002B2B70(g_camera, 0x10000, -1);
-        func_002B2B40(g_camera, i == 0 ? 1 : 0);
+        camera_node_set_flags(g_camera, 0x10000, -1);
+        camera_node_enable(g_camera, i == 0 ? 1 : 0);
         if (i != 0) {
             camera_set_state(5, 0);
         }
@@ -926,9 +926,9 @@ s32 script_op_camera_reset_nodes(void) {
     return 1;
 }
 
-/* Script opcode: switches g_camera on or off by op[0] (func_002B2B40); returns 1. */
+/* Script opcode: switches g_camera on or off by op[0] (camera_node_enable); returns 1. */
 s32 script_op_camera_enable(void) {
-    func_002B2B40(g_camera, (u8)(g_script_data.code[g_script_data.pos] != 0 ? 1 : 0));
+    camera_node_enable(g_camera, (u8)(g_script_data.code[g_script_data.pos] != 0 ? 1 : 0));
     g_script_data.pos += 1;
     return 1;
 }
@@ -962,16 +962,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_set_points);
 #endif
 
 /* Script opcode: sets (op[2] != 0) or clears the 16 bits op[0..1] in the high half of g_camera's
- * flags (func_002B2B70); returns 1. */
+ * flags (camera_node_set_flags); returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_camera_set_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u32 bits = g_camera->bits;
     u32 mask = ((op[1] << 8) | op[0]) << 16;
     if ((u8)(op[2] != 0 ? 1 : 0)) {
-        func_002B2B70(g_camera, bits | mask, -1);
+        camera_node_set_flags(g_camera, bits | mask, -1);
     } else {
-        func_002B2B70(g_camera, bits & ~mask, -1);
+        camera_node_set_flags(g_camera, bits & ~mask, -1);
     }
     g_script_data.pos += 3;
     return 1;

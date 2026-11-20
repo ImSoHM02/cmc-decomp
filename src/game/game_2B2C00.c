@@ -120,9 +120,9 @@ void heap_init(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg
 void *operator_new(u32 size);
 void func_0014F610(void *p);
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
-void func_002AFD20(UnkCamNode *node);
-UnkCamNode *func_002B28F0(UnkCamNode *node);
-void func_002B2A60(UnkCamNode *node, s32 flags);
+void xform_reset(UnkCamNode *node);
+UnkCamNode *camera_node_init(UnkCamNode *node);
+void camera_node_delete(UnkCamNode *node, s32 flags);
 void camera_node_copy_slot(UnkCamNode *node, s32 index);
 void cam_stop_anims(UnkNodeEx *node);
 UnkCamNode *camera_nodes_create(UnkCamNode **slots, s32 index);
@@ -449,7 +449,7 @@ extern "C" void camera_node_aim(UnkCamNode *cam) {
     cam->flags &= ~0x10;
 }
 
-/* Mode 5 of camera_node_update: moves the node (func_002B03F0, math_angles_to_direction and matrix
+/* Mode 5 of camera_node_update: moves the node (xform_move_to, math_angles_to_direction and matrix
  * work); what the mode is for is not known yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3B80);
 
@@ -576,14 +576,14 @@ UnkCamSlots *camera_nodes_init(UnkCamSlots *slots) {
     return slots;
 }
 
-/* Destroys every node of the slots (func_002B2A60), then frees the slots when `flag` is
+/* Destroys every node of the slots (camera_node_delete), then frees the slots when `flag` is
  * positive; returns them. */
 extern "C" UnkCamSlots *camera_nodes_delete(UnkCamSlots *slots, s16 flag) {
     if (slots != NULL) {
         s32 i;
         for (i = 0; i < 6; i++) {
             if (slots->nodes[i] != NULL) {
-                func_002B2A60(slots->nodes[i], 1);
+                camera_node_delete(slots->nodes[i], 1);
                 slots->nodes[i] = NULL;
             }
         }
@@ -622,14 +622,14 @@ UnkCamNode *camera_nodes_create(UnkCamNode **slots, s32 index) {
     UnkCamNode *node;
 
     if (*slot != NULL) {
-        func_002B2A60(*slot, 1);
+        camera_node_delete(*slot, 1);
     }
     node = (UnkCamNode *)operator_new(sizeof(UnkCamNode));
     if (node != NULL) {
-        node = func_002B28F0(node);
+        node = camera_node_init(node);
     }
     *slot = node;
-    func_002AFD20(*slot);
+    xform_reset(*slot);
     return *slot;
 }
 

@@ -23,7 +23,7 @@ The functions that other units call, most callers first (the first 15 of 32). Fu
 | [`func_0032D640`](#func_0032d640) | 7 (game_2CB350, game_2CF6A0, game_2D2310, game_2D9980) | Calls func_0032A6F0 on actor `slot`. |
 | [`battle_attack_roll`](#battle_attack_roll) | 5 (game_2DF9B0, game_2E1850, game_2E2C60, game_353BD0 and 1 more) | The roll half of an attack, called with battle_attack_calc's arguments: battle_attack_roll_hits with the attacker and the target. |
 | [`actor_show`](#actor_show) | 5 (game_2CB350, game_2D2310, game_2D9980, game_2E2C60 and 1 more) | Shows or hides actor `slot` (flag 2) and its stage entry (func_00338EA0) if it is in use. |
-| [`actor_is_idle`](#actor_is_idle) | 5 (game_2CF6A0, game_2DF9B0, game_2E2C60, game_38C400) | True when no animation runs on the actor's transform (func_002B13B0) or on its stage entry. |
+| [`actor_is_idle`](#actor_is_idle) | 5 (game_2CF6A0, game_2DF9B0, game_2E2C60, game_38C400) | True when no animation runs on the actor's transform (xform_is_animating) or on its stage entry. |
 | [`actor_effect_remove`](#actor_effect_remove) | 2 (game_2D2310, game_3239B0) | Stops the effect whose id is entry `index` of the actor's id table `kind` (actor_part_detach) and frees its slot; returns the slot, or -1. |
 | [`func_0032C5C0`](#func_0032c5c0) | 2 (game_2CB350, game_2E2C60) | Stub: returns 0. |
 | [`actors_end_turn`](#actors_end_turn) | 2 (game_2DF9B0, game_2E1850) | End-of-turn reset of all 32 actors: an active actor with info bit 0 of 0x11 gets its colour back to white (alpha 0x80), and every actor's evolve mark (func_003916E0) and info bit 1 of 0x11 are ... |
@@ -86,7 +86,7 @@ Called from 2 functions in other units (game_2D2310, game_3239B0). Calls in othe
 
 Turns the vector D_00437420 by the actor's y angle, the camera node `index`'s matrix and its view matrix (camera_node_get_projection), and returns the y look angle of the result (math_direction_to_angles, with y and z swapped).
 
-Called from 1 function in other units (game_2D2310). Calls in other units `func_001D9A20` (Alchemy), `func_001DA430` (Alchemy), `func_001DD370` (Alchemy), [`func_002B0730`](game_2AFC10.md#func_002b0730), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get) and 1 more.
+Called from 1 function in other units (game_2D2310). Calls in other units `func_001D9A20` (Alchemy), `func_001DA430` (Alchemy), `func_001DD370` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get) and 1 more.
 
 ### `actor_in_attack`
 
@@ -164,9 +164,9 @@ Called from 2 functions in other units (game_2DF9B0, game_2E1850). Calls in othe
 
 `0x32C6C0`, 2704 bytes, asm.
 
-Reads the board (g_board) and actor angles (func_002B0730) for `arg0`; 2704 bytes, asm only, its role not worked out yet.
+Reads the board (g_board) and actor angles (xform_get_angles) for `arg0`; 2704 bytes, asm only, its role not worked out yet.
 
-Called by [`func_0032D150`](#func_0032d150). Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730).
+Called by [`func_0032D150`](#func_0032d150). Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles).
 
 ### `func_0032D150`
 
@@ -198,7 +198,7 @@ Called by [`actors_init`](#actors_init), [`actor_spawn`](#actor_spawn). Called f
 
 Puts an actor on stage entry `entryIndex` in `slot` (0xFF: the first free one) and returns the slot; the low 7 bits of `flags` are the side, 0x80 keeps the old state. When g_board's 0xD0 is positive it also creates a second entry (0x204, copied to 0x1BC) from the clip of the board's first listed entry.
 
-Called from 7 functions in other units (game_2CB350, game_2D2310, game_2D9980, game_37E970). Calls [`actor_reset`](#actor_reset); in other units [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`func_002AFF50`](game_2AFC10.md#func_002aff50), [`actor_clip_owner`](game_337FF0.md#actor_clip_owner), [`intlist_get`](game_341B00.md#intlist_get).
+Called from 7 functions in other units (game_2CB350, game_2D2310, game_2D9980, game_37E970). Calls [`actor_reset`](#actor_reset); in other units [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`xform_scale_to`](game_2AFC10.md#xform_scale_to), [`actor_clip_owner`](game_337FF0.md#actor_clip_owner), [`intlist_get`](game_341B00.md#intlist_get).
 
 ### `func_0032D640`
 
@@ -230,7 +230,7 @@ Called from 1 function in other units (game_2D2310).
 
 Steps the actor towards a neighbouring free board cell when its own cell is taken: the left, right, back and front cells (10 units away) are tried in turn, the last one that qualifies wins; returns whether the remaining distance is within `range`.
 
-Called from 1 function in other units (game_2D2310). Calls in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`actor_cell_index`](game_373860.md#actor_cell_index).
+Called from 1 function in other units (game_2D2310). Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`actor_cell_index`](game_373860.md#actor_cell_index).
 
 ### `actor_facing_snap`
 
@@ -238,7 +238,7 @@ Called from 1 function in other units (game_2D2310). Calls in other units [`func
 
 Snaps actor `slot`'s y angle to the nearest quarter turn: returns 0, pi/2, -pi/2 or pi.
 
-Called from 2 functions in other units (game_2CF6A0, game_3239B0). Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730).
+Called from 2 functions in other units (game_2CF6A0, game_3239B0). Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles).
 
 ### `actors_update_float`
 
@@ -332,9 +332,9 @@ Called from 146 functions in other units (game_2BB7A0, game_2BFB00, game_2C3500,
 
 `0x32E3D0`, 96 bytes, C.
 
-True when no animation runs on the actor's transform (func_002B13B0) or on its stage entry.
+True when no animation runs on the actor's transform (xform_is_animating) or on its stage entry.
 
-Called from 5 functions in other units (game_2CF6A0, game_2DF9B0, game_2E2C60, game_38C400). Calls in other units [`func_002B13B0`](game_2AFC10.md#func_002b13b0), [`anim_find_in_range`](game_2B2C00.md#anim_find_in_range).
+Called from 5 functions in other units (game_2CF6A0, game_2DF9B0, game_2E2C60, game_38C400). Calls in other units [`xform_is_animating`](game_2AFC10.md#xform_is_animating), [`anim_find_in_range`](game_2B2C00.md#anim_find_in_range).
 
 ### `func_0032E430`
 

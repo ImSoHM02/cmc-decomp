@@ -113,7 +113,7 @@ Listed in `g_script_ops`. Calls in other units [`snd_queue_command`](game_2FC0B0
 
 Script opcode (step g_script_data.step, state in regs[0..2]): picks a message file and a script from a window (pad 0x10/0x40 the file in 0..op[1], 0x1000/0x8000 the script in 0..op[2]). 0x4000 loads file regs[1] of group 4 into the script's buffer and, with op[0] set, jumps to script regs[2] & 0x7F of it, else stores the choice in variable 8; 0x2000 jumps by op[4..3] (a jump to 0 keeps the window). The window closes at step 9.
 
-Listed in `g_script_ops`. Calls in other units `operator_new` (Alchemy), [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`func_002A9B80`](game_2A7270.md#func_002a9b80), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`script_start`](game_2D9980.md#script_start) and 14 more.
+Listed in `g_script_ops`. Calls in other units `operator_new` (Alchemy), [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`func_002A9B80`](game_2A7270.md#func_002a9b80), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_done`](game_2AFC10.md#file_load_done), [`script_start`](game_2D9980.md#script_start) and 14 more.
 
 ### `func_002E8AE0`
 
@@ -229,19 +229,19 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`came
 
 `0x2EC720`, 3808 bytes, asm; no comment yet.
 
-Listed in `jtbl_00415F10`. Calls in other units [`__register_global_object`](runtime.md#__register_global_object), `operator_new` (Alchemy), `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870) and 20 more.
+Listed in `jtbl_00415F10`. Calls in other units [`__register_global_object`](runtime.md#__register_global_object), `operator_new` (Alchemy), `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles) and 20 more.
 
 ### `script_op_415F10_11`
 
 `0x2ED600`, 4256 bytes, asm; no comment yet.
 
-Listed in `jtbl_00415F10`. Calls in other units [`__register_global_object`](runtime.md#__register_global_object), `operator_new` (Alchemy), `ig_object_release` (Alchemy), [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`func_002B13C0`](game_2AFC10.md#func_002b13c0) and 29 more.
+Listed in `jtbl_00415F10`. Calls in other units [`__register_global_object`](runtime.md#__register_global_object), `operator_new` (Alchemy), `ig_object_release` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`xform_rot_is_animating`](game_2AFC10.md#xform_rot_is_animating) and 29 more.
 
 ### `script_op_415F10_12`
 
 `0x2EE6A0`, 1424 bytes, asm; no comment yet.
 
-Listed in `jtbl_00415F10`. Calls in other units `ig_object_release` (Alchemy), [`stage_entry_create_list`](game_2AB7A0.md#stage_entry_create_list), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`scene_set_clear_color`](game_3239B0.md#scene_set_clear_color) and 9 more.
+Listed in `jtbl_00415F10`. Calls in other units `ig_object_release` (Alchemy), [`stage_entry_create_list`](game_2AB7A0.md#stage_entry_create_list), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`scene_set_clear_color`](game_3239B0.md#scene_set_clear_color) and 9 more.
 
 ### `script_op_415F10_13`
 
@@ -509,7 +509,7 @@ Listed in `jtbl_00415F80`. Calls in other units [`flag_test`](game_317E20.md#fla
 
 NonMatching (docs/hard-functions.md): step 5's register choice. Battle opcode: loads the card pack, runs card commands 2 and 6, formats an unformatted card file (error 6), then reads the 27 card files three records at a time into the save image's 0x50-byte entries.
 
-Listed in `jtbl_00415F80`. Calls in other units `func_0014F610` (Alchemy), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`card_save_reset`](game_3D3290.md#card_save_reset), [`card_sum_write`](game_3D3290.md#card_sum_write) and 4 more.
+Listed in `jtbl_00415F80`. Calls in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`card_save_reset`](game_3D3290.md#card_save_reset), [`card_sum_write`](game_3D3290.md#card_sum_write) and 4 more.
 
 ### `script_op_card_read_save`
 
@@ -599,7 +599,7 @@ Listed in `jtbl_00415F80`. Calls in other units [`card_play_time_stop`](game_3D3
 
 Multi-step opcode (g_script_data.step): loads message file g_script_file_id of group 4 from the script's buffer, then file g_script_file_id + 0x10 of group 0xE as message page 0x10, then the files D_0048FF4E[page] of group 0xE (0xFFFF skipped) while the page D_0049BB48 is below 10.
 
-Listed in `jtbl_00415F80`. Calls in other units [`func_002B16C0`](game_2AFC10.md#func_002b16c0), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`msg_group_load`](game_30A050.md#msg_group_load).
+Listed in `jtbl_00415F80`. Calls in other units [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`msg_group_load`](game_30A050.md#msg_group_load).
 
 ### `script_op_context_save`
 

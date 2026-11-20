@@ -138,9 +138,9 @@ Listed in `jtbl_00415540`. Calls in other units `operator_new` (Alchemy), `func_
 
 `0x2CBD40`, 2096 bytes, asm.
 
-Multi-step: asks the archive for a file (func_002B17D0), waits for it, builds the board from it (board_load), waits for the board's entry and shows the board; the marker position D_004FE940 is reset at the start.
+Multi-step: asks the archive for a file (file_load_start), waits for it, builds the board from it (board_load), waits for the board's entry and shows the board; the marker position D_004FE940 is reset at the start.
 
-Listed in `jtbl_00415540`. Calls in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), [`func_002B1790`](game_2AFC10.md#func_002b1790), [`func_002B17B0`](game_2AFC10.md#func_002b17b0), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0) and 19 more.
+Listed in `jtbl_00415540`. Calls in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), [`func_002B1790`](game_2AFC10.md#func_002b1790), [`func_002B17B0`](game_2AFC10.md#func_002b17b0), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take) and 19 more.
 
 ### `script_op_board_parts_load`
 
@@ -148,7 +148,7 @@ Listed in `jtbl_00415540`. Calls in other units `func_0014F610` (Alchemy), `ig_o
 
 Loads a stage entry for each piece of a packed table (or, with op[0] zero, drops the board's list of them).
 
-Listed in `jtbl_00415540`. Calls in other units `func_0014F610` (Alchemy), [`stage_entry_create_data`](game_2AB7A0.md#stage_entry_create_data), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30) and 5 more.
+Listed in `jtbl_00415540`. Calls in other units `func_0014F610` (Alchemy), [`stage_entry_create_data`](game_2AB7A0.md#stage_entry_create_data), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done) and 5 more.
 
 ### `script_op_415540_6`
 
@@ -296,7 +296,7 @@ Listed in `jtbl_00415540`.
 
 Starts an effect at a board cell (op[0] != 0) or at the saved position, then waits for the camera node.
 
-Listed in `jtbl_00415540`. Calls in other units [`func_002B13B0`](game_2AFC10.md#func_002b13b0), [`board_cell_effect_start`](game_3654B0.md#board_cell_effect_start).
+Listed in `jtbl_00415540`. Calls in other units [`xform_is_animating`](game_2AFC10.md#xform_is_animating), [`board_cell_effect_start`](game_3654B0.md#board_cell_effect_start).
 
 ### `script_op_board_set_color`
 
@@ -352,7 +352,7 @@ Listed in `jtbl_00415540`. Calls in other units [`actor_show_part`](game_337FF0.
 
 Moves the board entries op[0]..op[1] to a position in hundredths.
 
-Listed in `jtbl_00415540`. Calls in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0).
+Listed in `jtbl_00415540`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to).
 
 ### `script_op_board_slots_set_color`
 
@@ -478,9 +478,9 @@ Listed in `jtbl_004155F0`. Calls in other units [`actor_show`](game_32B1C0.md#ac
 
 `0x2CEAA0`, 528 bytes, C.
 
-Script opcode: moves the actors of code op[0] (0xFF: all 32) that are on the board and not flagged 0x8000 to where cell_snap puts them, at 1.25 times the height of the cell there (func_002B03F0, time op[1..2], flags op[3..6]).
+Script opcode: moves the actors of code op[0] (0xFF: all 32) that are on the board and not flagged 0x8000 to where cell_snap puts them, at 1.25 times the height of the cell there (xform_move_to, time op[1..2], flags op[3..6]).
 
-Listed in `jtbl_004155F0`. Calls in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`board_cell_height_at`](game_2BFB00.md#board_cell_height_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos), [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`cell_snap`](game_373860.md#cell_snap).
+Listed in `jtbl_004155F0`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`board_cell_height_at`](game_2BFB00.md#board_cell_height_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos), [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`cell_snap`](game_373860.md#cell_snap).
 
 ### `script_op_actor_state`
 

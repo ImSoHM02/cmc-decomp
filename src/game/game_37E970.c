@@ -77,8 +77,8 @@ extern s32 (*jtbl_004594B0[])(void);
 
 void *operator_new(u32 size);
 void func_0014F610(void *p);
-s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
-void func_002B03F0(void *pose, f32 *pos, s32 arg2, s32 arg3);
+s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+void xform_move_to(void *pose, f32 *pos, s32 arg2, s32 arg3);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
 s32 flag_test(u16 flag);
@@ -840,7 +840,7 @@ s32 script_op_points_add_actor_gain(void) {
     return 0x80;
 }
 
-/* Script opcode (asm): moves actors' entries (func_002AFF50, func_002B03F0) by actor code; not read
+/* Script opcode (asm): moves actors' entries (xform_scale_to, xform_move_to) by actor code; not read
  * yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_7);
 
@@ -1109,17 +1109,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_jump_if_none_affordab
  * the handle in g_script_file_request. */
 s32 script_op_script_file_load(void) {
     if (flag_test(0x481) != 0) {
-        g_script_file_request = func_002B17D0(0, 0x16, (u16)(D_00504092 + 0x12C));
+        g_script_file_request = file_load_start(0, 0x16, (u16)(D_00504092 + 0x12C));
     } else {
-        g_script_file_request = func_002B17D0(0, 0x16, D_00504092);
+        g_script_file_request = file_load_start(0, 0x16, D_00504092);
     }
     return 1;
 }
 
 extern "C" {
 void *func_0014F490(u32 size, s32 arg1);
-u8 *func_002B1EA0(s32 handle);
-s32 func_002B1F30(s32 handle);
+u8 *file_load_take(s32 handle);
+s32 file_load_done(s32 handle);
 s32 func_0032A8F0(UnkActor *actor, s32 kind, s32 *key, u8 *data, s32 index, s32 arg5);
 extern UnkActor D_00502FF0;
 extern u8 *D_00504150;
@@ -1136,7 +1136,7 @@ s32 script_op_4594B0_15(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         switch (g_script_data.step) {
         case 0:
-            if (func_002B1F30(g_script_file_request) == 0) {
+            if (file_load_done(g_script_file_request) == 0) {
                 break;
             }
             g_script_data.step++;
@@ -1145,7 +1145,7 @@ s32 script_op_4594B0_15(void) {
             s32 end;
             void *dst;
 
-            D_00504150 = func_002B1EA0(g_script_file_request);
+            D_00504150 = file_load_take(g_script_file_request);
             start = ((s32 *)D_00504150)[0];
             end = ((s32 *)D_00504150)[1] + 4;
             if (g_script_file_copy == NULL) {
@@ -1234,7 +1234,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_scale_matrix_set);
 #endif
 
 /* Script opcode: moves the actor of code op[0] to its card's D_00419A40 position (tenths) through
- * func_002B03F0. */
+ * xform_move_to. */
 #ifdef NON_MATCHING
 s32 script_op_actor_move_card_pos(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
@@ -1244,7 +1244,7 @@ s32 script_op_actor_move_card_pos(void) {
     pos[1] = scale->y / 10.0f;
     pos[2] = scale->z / 10.0f;
     pos[3] = 1.0f;
-    func_002B03F0(actor, pos, 0, 0);
+    xform_move_to(actor, pos, 0, 0);
     g_script_data.pos += 1;
     return 1;
 }
@@ -1340,8 +1340,8 @@ s32 script_op_jump_if_first_player_turn(void) {
 extern "C" {
 void *func_0014F490(u32 size, s32 arg1);
 s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
-u8 *func_002B1EA0(s32 handle);
-s32 func_002B1F30(s32 handle);
+u8 *file_load_take(s32 handle);
+s32 file_load_done(s32 handle);
 u8 *func_0032A880(UnkActor *actor, s32 kind);
 u32 scene_is_built(StageEntry *entry);
 extern UnkActor D_00502FF0;

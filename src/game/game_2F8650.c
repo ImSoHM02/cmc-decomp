@@ -45,12 +45,12 @@ s32 script_op_416100_56(void); s32 script_op_416100_57(void); s32 script_op_4161
 s32 script_op_416100_60(void); s32 script_op_416100_61(void); s32 script_op_load_card_models(void);
 
 void func_0014F610(void *p);
-s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
-void *func_002B1EA0(s32 handle);
+s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+void *file_load_take(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
 s32 layer2d_unit_free(Layer2D *set, s32 index);
-s32 func_002B1F30(s32 handle);
-void func_002B03F0(void *obj, UnkVec4 *pos, s32 arg2, s32 arg3);
+s32 file_load_done(s32 handle);
+void xform_move_to(void *obj, UnkVec4 *pos, s32 arg2, s32 arg3);
 BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
 s32 battle_mgr_obj_index(BattleMgr *mgr, BattleObj *obj);
@@ -294,7 +294,7 @@ s32 script_op_obj_place_relative(void) {
         pos.y = y;
         pos.z = 318.0f;
         pos.w = 1.0f;
-        func_002B03F0(obj, &pos, 0, 0);
+        xform_move_to(obj, &pos, 0, 0);
     } else if (obj != NULL) {
         obj->base = NULL;
     }
@@ -364,7 +364,7 @@ s32 script_op_obj_attach_actor(void) {
     pos.y = y;
     pos.z = 318.0f;
     pos.w = 1.0f;
-    func_002B03F0(&obj->dx, &pos, c, d);
+    xform_move_to(&obj->dx, &pos, c, d);
     g_script_data.pos += 12;
     return 1;
 }
@@ -595,16 +595,16 @@ s32 script_op_load_card_models(void) {
         if (g_layer2d->units[slot] != NULL) {
             layer2d_unit_free(g_layer2d, slot);
         }
-        handle = func_002B17D0(0, 7, g_card_model_id);
+        handle = file_load_start(0, 7, g_card_model_id);
         g_script_data.regs[0].w = handle;
         g_script_data.step++;
     case 2:
-        if (func_002B1F30(handle) == 0) {
+        if (file_load_done(handle) == 0) {
             break;
         }
         g_script_data.step++;
     case 3:
-        data = func_002B1EA0(handle);
+        data = file_load_take(handle);
         key = g_card_model_id | 0x70000;
         layer2d_unit_create(g_layer2d, g_card_model_slot + 0x34, &key, data, 3);
         if (data != NULL) {

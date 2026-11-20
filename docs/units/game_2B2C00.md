@@ -244,7 +244,7 @@ Called by [`camera_node_update`](#camera_node_update). Calls in other units `fun
 
 `0x2B3B80`, 752 bytes, asm.
 
-Mode 5 of camera_node_update: moves the node (func_002B03F0, math_angles_to_direction and matrix work); what the mode is for is not known yet.
+Mode 5 of camera_node_update: moves the node (xform_move_to, math_angles_to_direction and matrix work); what the mode is for is not known yet.
 
 Called by [`camera_node_update`](#camera_node_update). Calls in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001DA0F0` (Alchemy), `func_001DA810` (Alchemy), `func_001DAFD0` (Alchemy), `func_001DB2E0` (Alchemy) and 7 more.
 
@@ -308,9 +308,9 @@ Called from 1 function in other units (game_2AB7A0).
 
 `0x2B49A0`, 160 bytes, C.
 
-Destroys every node of the slots (func_002B2A60), then frees the slots when `flag` is positive; returns them.
+Destroys every node of the slots (camera_node_delete), then frees the slots when `flag` is positive; returns them.
 
-Called from 1 function in other units (game_2AB7A0). Calls in other units `func_0014F780` (Alchemy), [`func_002B2A60`](game_2AFC10.md#func_002b2a60).
+Called from 1 function in other units (game_2AB7A0). Calls in other units `func_0014F780` (Alchemy), [`camera_node_delete`](game_2AFC10.md#camera_node_delete).
 
 ### `camera_nodes_update`
 
@@ -334,7 +334,7 @@ Called by [`camera_node_copy_slot`](#camera_node_copy_slot). Called from 16 func
 
 Replaces the node in slot `index` with a new one (`delete slots[i]; slots[i] = new Node;` written out with the calls the compiler makes) and returns it.
 
-Called by [`camera_nodes_select`](#camera_nodes_select). Called from 1 function in other units (game_2AB7A0). Calls in other units `operator_new` (Alchemy), [`func_002AFD20`](game_2AFC10.md#func_002afd20), [`func_002B28F0`](game_2AFC10.md#func_002b28f0), [`func_002B2A60`](game_2AFC10.md#func_002b2a60).
+Called by [`camera_nodes_select`](#camera_nodes_select). Called from 1 function in other units (game_2AB7A0). Calls in other units `operator_new` (Alchemy), [`xform_reset`](game_2AFC10.md#xform_reset), [`camera_node_init`](game_2AFC10.md#camera_node_init), [`camera_node_delete`](game_2AFC10.md#camera_node_delete).
 
 ### `camera_nodes_find`
 
@@ -526,7 +526,7 @@ Called by [`main`](#main). Calls [`anim_init`](#anim_init); in other units `inst
 
 One game frame, called by main before the draw func_002A9E20: pads, scripts and script threads, animations (anim_update_in_range), sound, actors and the play-time clock.
 
-Called by [`main`](#main). Calls [`anim_update_in_range`](#anim_update_in_range); in other units [`game_systems_update`](game_2A7270.md#game_systems_update), [`func_002AA810`](game_2A7270.md#func_002aa810), [`pads_update`](game_2A7270.md#pads_update), [`func_002B1B10`](game_2AFC10.md#func_002b1b10), [`script_run`](game_2D9980.md#script_run), [`script_threads_run`](game_2D9980.md#script_threads_run) and 7 more.
+Called by [`main`](#main). Calls [`anim_update_in_range`](#anim_update_in_range); in other units [`game_systems_update`](game_2A7270.md#game_systems_update), [`func_002AA810`](game_2A7270.md#func_002aa810), [`pads_update`](game_2A7270.md#pads_update), [`file_loads_update`](game_2AFC10.md#file_loads_update), [`script_run`](game_2D9980.md#script_run), [`script_threads_run`](game_2D9980.md#script_threads_run) and 7 more.
 
 ### `main`
 

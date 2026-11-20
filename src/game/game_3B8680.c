@@ -27,7 +27,7 @@ typedef struct FileReq {
     /* 0x0A */ u16 index;
     /* 0x0C */ s32 data; /* address in the queue's buffer */
     /* 0x10 */ s32 size; /* bytes, rounded up to 0x40 */
-    /* 0x14 */ s32 handle; /* read handle of func_002B17D0, polled with func_002B1F30 */
+    /* 0x14 */ s32 handle; /* read handle of file_load_start, polled with file_load_done */
     /* 0x18 */ s32 owner;
     /* 0x1C */ s32 callback;
 } FileReq;
@@ -96,8 +96,8 @@ extern char D_00459BD0[];
 
 void *operator_new(u32 size);
 void func_0014F610(void *p);
-s32 func_002B1720(u16 table, u16 index);
-s32 func_002B2500(void *p, s32 arg1);
+s32 file_unpacked_size(u16 table, u16 index);
+s32 file_decompress(void *p, s32 arg1);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void anim2d_set_flags(void *item, s32 value, s32 arg);
 void *SifAllocIopHeap(s32 size);
@@ -141,7 +141,7 @@ s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t);
 s32 file_queue_free(FileQueue *q);
 s32 file_queue_drop_all(FileQueue *q);
 s32 file_queue_grow(FileQueue *q);
-s32 func_002B16C0(u16 table, u16 index);
+s32 file_entry_size(u16 table, u16 index);
 s32 file_queue_remove(FileQueue *q, u32 i);
 s32 file_req_unpack(FileReq *req, s32 *offset, s32 arg2);
 /* Message 5: when `mask` differs from g_anim2d's data word 6, sets the item's flag 0x200000 when
@@ -202,7 +202,7 @@ s32 file_queue_free(FileQueue *q) {
 }
 
 /* The queue's frame step (file_queue_frame calls it on g_file_queue): runs the callback of one loaded
- * request, starts the next read into the buffer when there is room (func_002B17D0, after
+ * request, starts the next read into the buffer when there is room (file_load_start, after
  * file_queue_compact packs the buffer), and on a finished read marks the request loaded (or removes
  * it if it was dropped) and moves to the next. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_queue_update);
@@ -239,7 +239,7 @@ s32 file_queue_add(FileQueue *q, FileReq *req) {
     item->owner = req->owner;
     item->callback = req->callback;
     item->state = 0;
-    item->size = func_002B16C0(item->table, item->index);
+    item->size = file_entry_size(item->table, item->index);
     item->size = (item->size + 0x3F) & ~0x3F;
     q->count++;
     if (q->state != 2) {
@@ -360,12 +360,12 @@ s32 file_queue_remove(FileQueue *q, u32 i) {
     return i;
 }
 
-/* For a packed request (flags bit 0) allocates its unpacked size (func_002B1720) plus 0x200
- * bytes from pool arg2 (or -2 when that fails) and unpacks the file there with func_002B2500 (a
+/* For a packed request (flags bit 0) allocates its unpacked size (file_unpacked_size) plus 0x200
+ * bytes from pool arg2 (or -2 when that fails) and unpacks the file there with file_decompress (a
  * bit-stream decoder); returns the block and the data's offset in it in *offset, or 0. */
 #ifdef NON_MATCHING
 s32 file_req_unpack(FileReq *req, s32 *offset, s32 arg2) {
-    s32 size = func_002B1720(req->table, req->index);
+    s32 size = file_unpacked_size(req->table, req->index);
     u32 total;
     if (size == 0) {
         return 0;
@@ -381,7 +381,7 @@ s32 file_req_unpack(FileReq *req, s32 *offset, s32 arg2) {
     if (arg2 == 0) {
         arg2 = (s32)mem_alloc_zeroed(g_pool_set, -2, total, 0x10);
     }
-    *offset = func_002B2500((void *)arg2, req->data) - arg2;
+    *offset = file_decompress((void *)arg2, req->data) - arg2;
     return arg2;
 }
 #else

@@ -26,7 +26,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkCellIds` | 0x10 | Eight cell ids picked by a script operand's low nibble (D_00424580, script_op_4243C0_62). |
 | `UnkValueTable` | 0x208 | The object at D_005055C0: 16-bit values indexed by a script byte from 0x08. |
 | `UnkHitAreaView` | 0x31 | The hit area at D_005055C0 as func_003A5060 sees it (game_39B9F0's UnkHitArea): 0x30 is set when the last tested point was inside. |
-| `UnkScale3A6` | 0x10 | The scale script_op_4243C0_6 passes to func_002B12F0: x and z, y fixed at 1. |
+| `UnkScale3A6` | 0x10 | The scale script_op_4243C0_6 passes to xform_scale_from_to: x and z, y fixed at 1. |
 | `UnkCardRange` | 0x4 | A card's 4-byte entry at D_00423AC2, picked by the card record's byte 7. |
 | `UnkEntryXform` |  | The object at a stage entry's 0xB0: a matrix at 0x20. |
 
@@ -66,15 +66,15 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 Script opcode: attaches stage entry op[0] (0xFF: the first of g_board_markers) to actor op[1] and moves it to 2 below the actor's height.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`func_002B0540`](game_2AFC10.md#func_002b0540), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004243C0`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`xform_move_y_to`](game_2AFC10.md#xform_move_y_to), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_4243C0_6`
 
 `0x3A64B0`, 336 bytes, C.
 
-Script opcode: scales stage entry op[0] (0xFF: the first of g_board_markers) from op[1..2] / 100 to op[3..4] / 100 in x and z over op[5..6] frames, mode op[7..10] (func_002B12F0).
+Script opcode: scales stage entry op[0] (0xFF: the first of g_board_markers) from op[1..2] / 100 to op[3..4] / 100 in x and z over op[5..6] frames, mode op[7..10] (xform_scale_from_to).
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_002B12F0`](game_2AFC10.md#func_002b12f0).
+Listed in `jtbl_004243C0`. Calls in other units [`xform_scale_from_to`](game_2AFC10.md#xform_scale_from_to).
 
 ### `script_op_4243C0_7`
 
@@ -418,7 +418,7 @@ Listed in `D_00409800`, `jtbl_004243C0`.
 
 `0x3AA860`, 1024 bytes, asm; no comment yet.
 
-Listed in `jtbl_004243C0`. Calls in other units `ig_object_is_of_type` (Alchemy), `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001DB2E0` (Alchemy), [`func_002AFDA0`](game_2AFC10.md#func_002afda0), [`board_cell_index_at`](game_2BFB00.md#board_cell_index_at) and 4 more.
+Listed in `jtbl_004243C0`. Calls in other units `ig_object_is_of_type` (Alchemy), `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001DB2E0` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix), [`board_cell_index_at`](game_2BFB00.md#board_cell_index_at) and 4 more.
 
 ### `script_op_4243C0_55`
 
@@ -434,7 +434,7 @@ Listed in `jtbl_004243C0`. Calls in other units `operator_new` (Alchemy), [`func
 
 Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops flag 0x400, moves the actor to the position of its entry's next entry and makes that chain follow the entry again (pose_follow).
 
-Listed in `jtbl_004243C0`. Calls in other units `func_001D9F90` (Alchemy), [`pose_follow`](game_2AB7A0.md#pose_follow), [`func_002B03F0`](game_2AFC10.md#func_002b03f0).
+Listed in `jtbl_004243C0`. Calls in other units `func_001D9F90` (Alchemy), [`pose_follow`](game_2AB7A0.md#pose_follow), [`xform_move_to`](game_2AFC10.md#xform_move_to).
 
 ### `script_op_4243C0_57`
 
@@ -462,7 +462,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`func_0039AEE0`](game_38C400.md
 
 `0x3AB270`, 1536 bytes, asm; no comment yet.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_002B0600`](game_2AFC10.md#func_002b0600), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0), [`cam_move_target`](game_2AFC10.md#cam_move_target), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`snd_queue_command`](game_2FC0B0.md#snd_queue_command), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled) and 4 more.
+Listed in `jtbl_004243C0`. Calls in other units [`xform_move_by`](game_2AFC10.md#xform_move_by), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped), [`cam_move_target`](game_2AFC10.md#cam_move_target), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`snd_queue_command`](game_2FC0B0.md#snd_queue_command), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled) and 4 more.
 
 ### `script_op_4243C0_61`
 

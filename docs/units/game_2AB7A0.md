@@ -73,7 +73,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 The game's object creation at boot: the stage, the camera slots and the object at g_light_set.
 
-Called from 2 functions in other units (game_2A7270). Calls [`__ct__5StageFv`](#__ct__5stagefv); in other units `operator_new` (Alchemy), [`func_002B2B40`](game_2AFC10.md#func_002b2b40), [`camera_nodes_init`](game_2B2C00.md#camera_nodes_init), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get), [`camera_nodes_create`](game_2B2C00.md#camera_nodes_create), [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select) and 1 more.
+Called from 2 functions in other units (game_2A7270). Calls [`__ct__5StageFv`](#__ct__5stagefv); in other units `operator_new` (Alchemy), [`camera_node_enable`](game_2AFC10.md#camera_node_enable), [`camera_nodes_init`](game_2B2C00.md#camera_nodes_init), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get), [`camera_nodes_create`](game_2B2C00.md#camera_nodes_create), [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select) and 1 more.
 
 ### `game_objects_delete`
 
@@ -209,7 +209,7 @@ Called by [`__dt__5StageFv`](#__dt__5stagefv). Calls in other units [`clip_unloc
 
 Loads the first queued clip: step 0 starts the load of its owner's data, step 1 waits for it, hands it to the clip and drops the clip from the queue.
 
-Called by [`stage_update`](#stage_update). Calls [`stage_clips_loading`](#stage_clips_loading); in other units [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1EF0`](game_2AFC10.md#func_002b1ef0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`clip_load_data`](game_32E630.md#clip_load_data).
+Called by [`stage_update`](#stage_update). Calls [`stage_clips_loading`](#stage_clips_loading); in other units [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_size`](game_2AFC10.md#file_load_size), [`file_load_done`](game_2AFC10.md#file_load_done), [`clip_load_data`](game_32E630.md#clip_load_data).
 
 ### `stage_entry_create`
 
@@ -421,7 +421,7 @@ Called by [`stage_entry_stop_chain`](#stage_entry_stop_chain).
 
 Copies the pose of `src` (a stage entry) to `pose` when `src` has one; 1 if copied, -1 when `src` has none, 0 when `src` is not on the stage.
 
-Called by [`stage_entry_create_parts`](#stage_entry_create_parts). Called from 6 functions in other units (game_2D2310, game_2D9980, game_37E970, game_3A63C0). Calls in other units `func_001D9A20` (Alchemy), `func_001D9F90` (Alchemy), [`func_002AFDA0`](game_2AFC10.md#func_002afda0).
+Called by [`stage_entry_create_parts`](#stage_entry_create_parts). Called from 6 functions in other units (game_2D2310, game_2D9980, game_37E970, game_3A63C0). Calls in other units `func_001D9A20` (Alchemy), `func_001D9F90` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix).
 
 ### `stage_clips_loading`
 
@@ -461,7 +461,7 @@ Called from 2 functions in other units (game_39B9F0, game_3A63C0). Calls in othe
 
 Puts `entry` in the frame of the entry in `slot`.
 
-Called from 2 functions in other units (game_2C3500, game_2E2C60). Calls in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001D9F90` (Alchemy), [`func_002AFDA0`](game_2AFC10.md#func_002afda0), [`func_002AFF50`](game_2AFC10.md#func_002aff50).
+Called from 2 functions in other units (game_2C3500, game_2E2C60). Calls in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001D9F90` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix), [`xform_scale_to`](game_2AFC10.md#xform_scale_to).
 
 ### `entry_place_between`
 
@@ -469,7 +469,7 @@ Called from 2 functions in other units (game_2C3500, game_2E2C60). Calls in othe
 
 Puts `entry` between two stage entries (slots in the low and high halves of `pair`), facing from the first to the second.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), [`func_002AFD20`](game_2AFC10.md#func_002afd20), [`func_002AFDA0`](game_2AFC10.md#func_002afda0), [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`func_002B0BF0`](game_2AFC10.md#func_002b0bf0).
+Called from 1 function in other units (game_2C3500). Calls in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), [`xform_reset`](game_2AFC10.md#xform_reset), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`xform_face_direction`](game_2AFC10.md#xform_face_direction).
 
 ### `entry_place_at_camera`
 
@@ -485,7 +485,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 Turns `entry` to face the camera.
 
-Called from 2 functions in other units (game_2C3500, game_38C400). Calls in other units `func_001D9A20` (Alchemy), `func_001D9F90` (Alchemy), `func_001DA850` (Alchemy), `func_001DD370` (Alchemy), [`func_002B0BF0`](game_2AFC10.md#func_002b0bf0), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
+Called from 2 functions in other units (game_2C3500, game_38C400). Calls in other units `func_001D9A20` (Alchemy), `func_001D9F90` (Alchemy), `func_001DA850` (Alchemy), `func_001DD370` (Alchemy), [`xform_face_direction`](game_2AFC10.md#xform_face_direction), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
 
 ### `entry_take_camera_heading`
 
@@ -493,7 +493,7 @@ Called from 2 functions in other units (game_2C3500, game_38C400). Calls in othe
 
 Gives `entry` the camera's heading turned by pi.
 
-Called from 1 function in other units (game_2C3500). Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870).
+Called from 1 function in other units (game_2C3500). Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles).
 
 ### `entry_copy_node_matrix`
 
@@ -517,7 +517,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 As entry_copy_node_matrix, the position, with the source entry's heading.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `func_001D9A20` (Alchemy), `func_001DA4B0` (Alchemy), [`func_002B0730`](game_2AFC10.md#func_002b0730), [`actor_node_matrix`](game_337FF0.md#actor_node_matrix).
+Called from 1 function in other units (game_2C3500). Calls in other units `func_001D9A20` (Alchemy), `func_001DA4B0` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`actor_node_matrix`](game_337FF0.md#actor_node_matrix).
 
 ### `fader_construct`
 
@@ -563,7 +563,7 @@ Called by [`fader_update`](#fader_update). Calls [`stage_entry_create_list`](#st
 
 `0x2AF500`, 928 bytes, guarded (77.7%); no comment yet.
 
-Called by [`stage_update`](#stage_update). Calls [`fader_spawn`](#fader_spawn); in other units [`func_002AFF50`](game_2AFC10.md#func_002aff50), [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`func_00338610`](game_337FF0.md#func_00338610), [`func_00338EA0`](game_337FF0.md#func_00338ea0) and 4 more.
+Called by [`stage_update`](#stage_update). Calls [`fader_spawn`](#fader_spawn); in other units [`xform_scale_to`](game_2AFC10.md#xform_scale_to), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`func_00338610`](game_337FF0.md#func_00338610), [`func_00338EA0`](game_337FF0.md#func_00338ea0) and 4 more.
 
 ### `func_002AF8A0`
 

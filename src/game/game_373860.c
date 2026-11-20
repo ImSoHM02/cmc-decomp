@@ -96,7 +96,7 @@ typedef struct UnkEntryList {
 extern "C" void anim2d_release(struct Anim2D *item);
 
 /* A transform at the start of an animation and at 0x60 (view): change bits at 0x30, parent at
- * 0x34. func_002AFD20 resets it and anim2d_init then sets z to 318 and clears the parent. */
+ * 0x34. xform_reset resets it and anim2d_init then sets z to 318 and clears the parent. */
 typedef struct Anim2DXform {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ f32 z;
@@ -105,7 +105,7 @@ typedef struct Anim2DXform {
     /* 0x34 */ void *link;
 } Anim2DXform;
 
-extern "C" void func_002AFD20(Anim2DXform *xform);
+extern "C" void xform_reset(Anim2DXform *xform);
 
 /* An animation of g_anim2d (view, as game_36EB00's Anim2D): flags at 0x38. Deleted with
  * anim2d_release as its destructor and func_0014F780 as its operator delete. */
@@ -178,7 +178,7 @@ extern s32 g_file_queue;
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
 UnkShort3 func_00326BD0(f32 x, f32 z);
 void board_cell_pos(UnkVec3 *out, Board *board, s32 x, s32 y);
-UnkVec4f373 *func_002B0730(UnkTransform *pose);
+UnkVec4f373 *xform_get_angles(UnkTransform *pose);
 s32 anim2d_res_create_2d(Anim2DRes *rec, s32 a, s32 b);
 s32 anim2d_inst_compare_id(const void *a, const void *b);
 void anim2d_link_insts(Anim2D *item);
@@ -193,7 +193,7 @@ s32 func_00377660(void);
 void actor_set_flags(UnkActor *actor, u32 mask, s32 mode);
 void board_cell_from_pos(UnkShort3 *out, UnkVec3 *pos);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
-void func_002AFEB0(UnkActor *actor, igMatrix44f *m);
+void xform_get_rotation_matrix(UnkActor *actor, igMatrix44f *m);
 void actor_set_alpha(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3);
 void func_00377CB0(UnkActor *actor);
 s32 file_queue_alloc_buffer(s32 handle, s32 mask, s32 arg2);
@@ -248,8 +248,8 @@ extern "C" s32 layer2d_unit_at(s32 *table, s32 i) {
 }
 
 /* An animation's flags (view): the high half is set (mode > 0), cleared (mode 0) or replaced
- * (mode < 0) from `bits`; 0x1000000 and 0x2000000 are passed on to func_002B02D0 and
- * func_002B0360, and either of them marks 0x30 bits 0-1. */
+ * (mode < 0) from `bits`; 0x1000000 and 0x2000000 are passed on to xform_mirror_x and
+ * xform_mirror_y, and either of them marks 0x30 bits 0-1. */
 typedef struct UnkKeyFlags373 {
     /* 0x00 */ char pad00[0x30];
     /* 0x30 */ u32 dirty;
@@ -257,8 +257,8 @@ typedef struct UnkKeyFlags373 {
     /* 0x38 */ u32 flags;
 } UnkKeyFlags373;
 
-extern "C" void func_002B02D0(UnkKeyFlags373 *obj, u32 on);
-extern "C" void func_002B0360(UnkKeyFlags373 *obj, u32 on);
+extern "C" void xform_mirror_x(UnkKeyFlags373 *obj, u32 on);
+extern "C" void xform_mirror_y(UnkKeyFlags373 *obj, u32 on);
 
 /* Sets (mode > 0), clears (mode 0) or replaces (mode < 0) the high half of an active
  * animation's flags from `bits`, and passes bits 24 and 25 on to its transform. */
@@ -274,19 +274,19 @@ extern "C" void anim2d_set_flags(UnkKeyFlags373 *obj, u32 bits, s32 mode) {
         obj->flags &= (~bits | 0xFFFF);
     }
     if (bits & 0x1000000) {
-        func_002B02D0(obj, obj->flags & 0x1000000);
+        xform_mirror_x(obj, obj->flags & 0x1000000);
     }
     if (bits & 0x2000000) {
-        func_002B0360(obj, obj->flags & 0x2000000);
+        xform_mirror_y(obj, obj->flags & 0x2000000);
     }
     if (bits & 0x3000000) {
         obj->dirty |= 3;
     }
 }
 
-/* Resets a transform (func_002AFD20) at z 318 with no link. */
+/* Resets a transform (xform_reset) at z 318 with no link. */
 static inline void UnkKeyXform_reset(Anim2DXform *xform) {
-    func_002AFD20(xform);
+    xform_reset(xform);
     xform->z = 318.0f;
     xform->link = NULL;
 }
@@ -649,7 +649,7 @@ extern "C" {
 void anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void func_002B2B40(UnkCamNode *node, s32 on);
+void camera_node_enable(UnkCamNode *node, s32 on);
 void camera_node_set_points(UnkCamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 }
 
@@ -678,7 +678,7 @@ extern "C" void anim2d_free_insts(Anim2DLists *anim) {
         if (!(anim->flags & 0x80000000)) {
             for (n = 0; n < anim->camCount; n++) {
                 if (anim->camUsed[n]) {
-                    func_002B2B40(camera_nodes_get(g_camera_nodes, n), n == 0);
+                    camera_node_enable(camera_nodes_get(g_camera_nodes, n), n == 0);
                     camera_node_set_points(camera_nodes_get(g_camera_nodes, n), 0, 0, 0, 0);
                 }
             }
@@ -984,10 +984,10 @@ void actor_set_flags(UnkActor *actor, u32 mask, s32 mode) {
 }
 
 extern "C" {
-void func_002AFDA0(UnkActor *actor, igMatrix44f *out);
-void func_002B03F0(StageEntry *entry, igVec4f *pos, s32 time, s32 flags);
-void func_002AFF50(StageEntry *entry, UnkActorVec4 *scale, s32 time, s32 flags);
-void func_002B0870(StageEntry *entry, UnkVec4f373 *angles, s32 time, s32 mode);
+void xform_build_matrix(UnkActor *actor, igMatrix44f *out);
+void xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 flags);
+void xform_scale_to(StageEntry *entry, UnkActorVec4 *scale, s32 time, s32 flags);
+void xform_turn_to_angles(StageEntry *entry, UnkVec4f373 *angles, s32 time, s32 mode);
 }
 
 /* Moves the actor's stage entry to the actor: position (offset by unkF8 turned by the actor's
@@ -1002,7 +1002,7 @@ extern "C" void actor_sync_entry(UnkActor *actor) {
         if (flags & 0x10000) {
             igMatrix44f m;
 
-            func_002AFDA0(actor, &m);
+            xform_build_matrix(actor, &m);
             func_001DD370(&pos, &actor->unkF8, &m);
             pos.set(pos.x + actor->cur.pos.x, pos.y + actor->cur.pos.y, pos.z + actor->cur.pos.z,
                     pos.w + actor->cur.pos.w);
@@ -1013,9 +1013,9 @@ extern "C" void actor_sync_entry(UnkActor *actor) {
             pos.w = actor->cur.pos.w;
         }
         entry = g_stage->entries[actor->entry];
-        func_002B03F0(entry, &pos, 0, 0);
-        func_002AFF50(entry, &actor->cur.scale, 0, 0);
-        func_002B0870(entry, func_002B0730(&actor->cur), 0, 0);
+        xform_move_to(entry, &pos, 0, 0);
+        xform_scale_to(entry, &actor->cur.scale, 0, 0);
+        xform_turn_to_angles(entry, xform_get_angles(&actor->cur), 0, 0);
     }
 }
 
@@ -1086,7 +1086,7 @@ extern "C" f32 *func_00377B90(UnkActor *actor) {
     igMatrix44f m;
     igVec4f v;
 
-    func_002AFEB0(actor, &m);
+    xform_get_rotation_matrix(actor, &m);
     func_001DD370(&v, &D_00437420, &m);
     actor->unkE8.x = v.x;
     actor->unkE8.y = v.y;
@@ -1114,7 +1114,7 @@ void func_00377CB0(UnkActor *actor) {
 
 /* The quarter (0-3) the actor faces: its heading turned by pi + pi/4, in quarter turns. */
 extern "C" s32 actor_facing_quarter(UnkActor *actor, u8 index) {
-    s32 quarter = (0.785398f + (3.141592f + func_002B0730(&actor->cur)->y)) / 1.570796f;
+    s32 quarter = (0.785398f + (3.141592f + xform_get_angles(&actor->cur)->y)) / 1.570796f;
     if (quarter >= 4) {
         quarter -= 4;
     }

@@ -28,7 +28,7 @@ int sprintf(char *buf, const char *fmt, ...);
 void *func_0014F4C0(u32 size, s32 arg1, s32 align);
 void func_0014F610(void *p);
 s32 iop_load_module(const char *path, const char *args);
-u8 *func_002B1EA0(s32 index);
+u8 *file_load_take(s32 index);
 
 void card_init(void);
 void card_buffer_alloc(void);
@@ -464,7 +464,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_read_save);
 #ifdef NON_MATCHING
 /* Command 7: creates /BASLUS-20940, writes icon.sys (the sceMcIconSys at g_card_icon_sys, title
  * "ＹｕＧｉＯｈ！ＣＡＰＳＵＬＥＭＯＮＳＴＥＲ　ＣＯＬＩＳＥＵＭ" in Shift-JIS), then the three icon files
- * named at g_card_icon_names from the pack func_002B1EA0 returns: each pack entry holds a word
+ * named at g_card_icon_names from the pack file_load_take returns: each pack entry holds a word
  * offset to its data and the next entry's offset ends it. */
 s32 card_cmd_create(void) {
     char path[64] = {0};
@@ -478,7 +478,7 @@ s32 card_cmd_create(void) {
             return 2;
         }
         g_card_icon_index = 0;
-        g_card_icon_pack = func_002B1EA0(g_card_manager.args[g_card_manager.head]);
+        g_card_icon_pack = file_load_take(g_card_manager.args[g_card_manager.head]);
         return mcMkDir(g_card_manager.port, g_card_manager.slot, "/BASLUS-20940") != 0 ? -2 : 1;
     case 1:
         return card_poll_sync();

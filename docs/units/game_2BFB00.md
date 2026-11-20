@@ -73,7 +73,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 Script opcode: puts g_camera back to its saved copy at 0x234, at once (mask 0xFF, time 0) or by mask bits 1-4 the rotation, look-at target and distance over a time; returns 1.
 
-Listed in `jtbl_00415300`. Calls [`cam_state_copy`](#cam_state_copy); in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`func_002B2850`](game_2AFC10.md#func_002b2850), [`cam_set_distance`](game_2AFC10.md#cam_set_distance).
+Listed in `jtbl_00415300`. Calls [`cam_state_copy`](#cam_state_copy); in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_move_target_vec4`](game_2AFC10.md#cam_move_target_vec4), [`cam_set_distance`](game_2AFC10.md#cam_set_distance).
 
 ### `cam_state_copy`
 
@@ -121,7 +121,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2
 
 Script opcode over several steps: turns g_camera to one of four diagonal y angles by op[0] (0x10, 0x20, 0x40, other) over 60 frames in camera mode 5, then sets mode 11 (0 skips the turn).
 
-Listed in `jtbl_00415300`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870).
+Listed in `jtbl_00415300`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles).
 
 ### `script_op_415300_24`
 
@@ -159,7 +159,7 @@ Listed in `jtbl_00415300`.
 
 `0x2C0080`, 1824 bytes, guarded (99.7%); no comment yet.
 
-Listed in `jtbl_00415300`. Calls [`cam_set_focus_actors`](#cam_set_focus_actors); in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`func_002B09D0`](game_2AFC10.md#func_002b09d0), [`func_002B0AE0`](game_2AFC10.md#func_002b0ae0), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0) and 7 more.
+Listed in `jtbl_00415300`. Calls [`cam_set_focus_actors`](#cam_set_focus_actors); in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`xform_get_quat`](game_2AFC10.md#xform_get_quat), [`xform_turn_to_quat`](game_2AFC10.md#xform_turn_to_quat), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped) and 7 more.
 
 ### `script_op_camera_set_on_node`
 
@@ -213,9 +213,9 @@ Listed in `jtbl_00415300`. Calls in other units [`cam_move_target`](game_2AFC10.
 
 `0x2C0A10`, 1136 bytes, asm.
 
-Script opcode (m2c draft): turns g_camera to angles given in thousandths of a radian. With bit 7 of op[0] bits 4-6 keep the current x, y or z; with any of bits 0-3 the angles are added to the current ones, else each is wrapped to the short way round (func_002B0DA0).
+Script opcode (m2c draft): turns g_camera to angles given in thousandths of a radian. With bit 7 of op[0] bits 4-6 keep the current x, y or z; with any of bits 0-3 the angles are added to the current ones, else each is wrapped to the short way round (xform_turn_to_angles_wrapped).
 
-Listed in `jtbl_00415300`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0).
+Listed in `jtbl_00415300`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped).
 
 ### `script_op_camera_set_distance`
 
@@ -327,7 +327,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_set_state`](game_36DCC0
 
 Script opcode: stores a value of camera node op[2] in script variable op[0]: op[1] 1 its y angle in thousandths of a radian (made positive), 0 its distance; returns 1.
 
-Listed in `jtbl_00415300`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
+Listed in `jtbl_00415300`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
 
 ### `script_op_camera_target_actor`
 
@@ -341,9 +341,9 @@ Listed in `jtbl_00415300`. Calls in other units [`cam_move_target`](game_2AFC10.
 
 `0x2C1CA0`, 1344 bytes, asm.
 
-Script opcode (m2c draft): turns g_camera (func_002B0DA0) to angles of op[1..6] in thousandths of a radian taken relative to the rotation of actor op[0] (actor_resolve_code); 11 operand bytes.
+Script opcode (m2c draft): turns g_camera (xform_turn_to_angles_wrapped) to angles of op[1..6] in thousandths of a radian taken relative to the rotation of actor op[0] (actor_resolve_code); 11 operand bytes.
 
-Listed in `jtbl_00415300`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0DA0`](game_2AFC10.md#func_002b0da0), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_00415300`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_camera_apply_preset`
 
@@ -359,7 +359,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_node_set_fov`](game_2B2
 
 Script opcode: turns g_camera's y angle to one of four diagonals (op[0] 0-3) over a time; returns 1.
 
-Listed in `jtbl_00415300`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870).
+Listed in `jtbl_00415300`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles).
 
 ### `script_op_camera_add_distance`
 
@@ -413,15 +413,15 @@ Listed in `g_script_ops`.
 
 Script opcode: resets all six camera nodes (no points, flags 0x10000, switched on only for node 0, the others in camera state 5) and selects the previous node again; returns 1.
 
-Listed in `jtbl_004153F0`. Calls in other units [`func_002B2B40`](game_2AFC10.md#func_002b2b40), [`func_002B2B70`](game_2AFC10.md#func_002b2b70), [`camera_node_set_points`](game_2B2C00.md#camera_node_set_points), [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select), [`camera_set_state`](game_36DCC0.md#camera_set_state).
+Listed in `jtbl_004153F0`. Calls in other units [`camera_node_enable`](game_2AFC10.md#camera_node_enable), [`camera_node_set_flags`](game_2AFC10.md#camera_node_set_flags), [`camera_node_set_points`](game_2B2C00.md#camera_node_set_points), [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select), [`camera_set_state`](game_36DCC0.md#camera_set_state).
 
 ### `script_op_camera_enable`
 
 `0x2C27E0`, 96 bytes, C.
 
-Script opcode: switches g_camera on or off by op[0] (func_002B2B40); returns 1.
+Script opcode: switches g_camera on or off by op[0] (camera_node_enable); returns 1.
 
-Listed in `jtbl_004153F0`. Calls in other units [`func_002B2B40`](game_2AFC10.md#func_002b2b40).
+Listed in `jtbl_004153F0`. Calls in other units [`camera_node_enable`](game_2AFC10.md#camera_node_enable).
 
 ### `script_op_camera_set_points`
 
@@ -435,9 +435,9 @@ Listed in `jtbl_004153F0`. Calls in other units `operator_new` (Alchemy), `func_
 
 `0x2C2990`, 160 bytes, guarded (96.8%).
 
-Script opcode: sets (op[2] != 0) or clears the 16 bits op[0..1] in the high half of g_camera's flags (func_002B2B70); returns 1.
+Script opcode: sets (op[2] != 0) or clears the 16 bits op[0..1] in the high half of g_camera's flags (camera_node_set_flags); returns 1.
 
-Listed in `jtbl_004153F0`. Calls in other units [`func_002B2B70`](game_2AFC10.md#func_002b2b70).
+Listed in `jtbl_004153F0`. Calls in other units [`camera_node_set_flags`](game_2AFC10.md#camera_node_set_flags).
 
 ### `script_op_4153F0_4`
 

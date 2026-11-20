@@ -277,11 +277,11 @@ Anim2DInst *anim2d_key_run_res(UnkKey *key, void *target, Anim2DInst *voice);
 Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice);
 Anim2DInst *anim2d_key_run_sub(UnkKey *key, void *target, Anim2DInst *voice);
 s32 anim2d_find_inst_id(Anim2D *item, u8 index);
-void func_002B04E0(void *obj, s32 time, s32 mode, f32 target);
-void func_002B0540(void *obj, s32 time, s32 mode, f32 target);
-void func_002B0160(void *obj, s32 time, s32 mode, f32 target);
-void func_002B0210(void *obj, s32 time, s32 mode, f32 target);
-void func_002B0DA0(void *obj, UnkVec4f *target, s32 time, s32 mode);
+void xform_move_x_to(void *obj, s32 time, s32 mode, f32 target);
+void xform_move_y_to(void *obj, s32 time, s32 mode, f32 target);
+void xform_scale_x_to(void *obj, s32 time, s32 mode, f32 target);
+void xform_scale_y_to(void *obj, s32 time, s32 mode, f32 target);
+void xform_turn_to_angles_wrapped(void *obj, UnkVec4f *target, s32 time, s32 mode);
 void anim2d_link_insts(Anim2D *owner);
 void image2d_set_color(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
 void layer2d_model_prefix_textures(Layer2DModel *record, s32 arg1);
@@ -705,23 +705,23 @@ void anim2d_key_apply_unit(Anim2D *owner, Anim2DInst *voice, Layer2DUnit *entry,
         layer2d_unit_scroll_v(entry, 0, 0, 0.0f);
         return;
     case 2:
-        func_002B04E0(entry, (s32)time, 0x200400, (s16)arg->h);
+        xform_move_x_to(entry, (s32)time, 0x200400, (s16)arg->h);
         break;
     case 3:
-        func_002B0540(entry, (s32)time, 0x200400, (s16)arg->h);
+        xform_move_y_to(entry, (s32)time, 0x200400, (s16)arg->h);
         break;
     case 4:
-        func_002B0160(entry, (s32)time, 0x200400, arg->h / 100.0f);
+        xform_scale_x_to(entry, (s32)time, 0x200400, arg->h / 100.0f);
         break;
     case 5:
-        func_002B0210(entry, (s32)time, 0x200400, arg->h / 100.0f);
+        xform_scale_y_to(entry, (s32)time, 0x200400, arg->h / 100.0f);
         break;
     case 6:
         target.x = 0.0f;
         target.y = 0.0f;
         target.z = 3.141592f * (s16)arg->h / 180.0f;
         target.w = 1.0f;
-        func_002B0DA0(entry, &target, (s32)time, 0x200400);
+        xform_turn_to_angles_wrapped(entry, &target, (s32)time, 0x200400);
         break;
     case 7:
         layer2d_unit_set_flags(entry, 0x60000000, 0);
@@ -804,23 +804,23 @@ void anim2d_key_apply_image(Anim2D *owner, Anim2DInst *voice, UnkBank1Chan *chan
 
     switch (type) {
     case 2:
-        func_002B04E0(chan, (s32)time, 0x200400, (s16)arg->h);
+        xform_move_x_to(chan, (s32)time, 0x200400, (s16)arg->h);
         break;
     case 3:
-        func_002B0540(chan, (s32)time, 0x200400, (s16)arg->h);
+        xform_move_y_to(chan, (s32)time, 0x200400, (s16)arg->h);
         break;
     case 4:
-        func_002B0160(chan, (s32)time, 0x200400, arg->h / 100.0f);
+        xform_scale_x_to(chan, (s32)time, 0x200400, arg->h / 100.0f);
         break;
     case 5:
-        func_002B0210(chan, (s32)time, 0x200400, arg->h / 100.0f);
+        xform_scale_y_to(chan, (s32)time, 0x200400, arg->h / 100.0f);
         break;
     case 6:
         target.x = 0.0f;
         target.y = 0.0f;
         target.z = 3.141592f * (s16)arg->h / 180.0f;
         target.w = 1.0f;
-        func_002B0DA0(chan, &target, (s32)time, 0x200400);
+        xform_turn_to_angles_wrapped(chan, &target, (s32)time, 0x200400);
         break;
     case 7:
         image2d_set_flags(chan, 0x60000000, 0);
@@ -895,23 +895,23 @@ void anim2d_key_apply_anim(Anim2D *owner, Anim2DInst *voice, Anim2D *item, u8 ty
 
     switch (type) {
     case 2:
-        func_002B04E0(item, (s32)time, 0x200400, (s16)arg->h);
+        xform_move_x_to(item, (s32)time, 0x200400, (s16)arg->h);
         break;
     case 3:
-        func_002B0540(item, (s32)time, 0x200400, (s16)arg->h);
+        xform_move_y_to(item, (s32)time, 0x200400, (s16)arg->h);
         break;
     case 4:
-        func_002B0160(item, (s32)time, 0x200400, arg->h / 100.0f);
+        xform_scale_x_to(item, (s32)time, 0x200400, arg->h / 100.0f);
         break;
     case 5:
-        func_002B0210(item, (s32)time, 0x200400, arg->h / 100.0f);
+        xform_scale_y_to(item, (s32)time, 0x200400, arg->h / 100.0f);
         break;
     case 6:
         target.x = 0.0f;
         target.y = 0.0f;
         target.z = 3.141592f * (s16)arg->h / 180.0f;
         target.w = 1.0f;
-        func_002B0DA0(item, &target, (s32)time, 0x200400);
+        xform_turn_to_angles_wrapped(item, &target, (s32)time, 0x200400);
         break;
     case 8:
         if (arg->b[0]) {
@@ -942,10 +942,10 @@ void anim2d_key_apply_anim(Anim2D *owner, Anim2DInst *voice, Anim2D *item, u8 ty
         }
         break;
     case 30:
-        func_002B04E0(item->anim60, 0, 0, -(f32)(s16)arg->h);
+        xform_move_x_to(item->anim60, 0, 0, -(f32)(s16)arg->h);
         break;
     case 31:
-        func_002B0540(item->anim60, 0, 0, -(f32)(s16)arg->h);
+        xform_move_y_to(item->anim60, 0, 0, -(f32)(s16)arg->h);
         break;
     }
 }

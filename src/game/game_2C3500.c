@@ -121,8 +121,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_stage);
 
 /* Script opcode run in steps (g_script_subop), read from the m2c draft only: makes a stage entry
  * with the id special_id_get(op[0..1]) for archive kind and id from the operands, straight from
- * stage_entry_create_short when func_002B16C0(kind, id) is 0, otherwise by loading the file
- * (func_002B17D0) into stage_entry_create_parts as script_op_entry_load does; then clip 9 and
+ * stage_entry_create_short when file_entry_size(kind, id) is 0, otherwise by loading the file
+ * (file_load_start) into stage_entry_create_parts as script_op_entry_load does; then clip 9 and
  * actor_make_lists once built, freeing the loaded data. Returns 0x80 while waiting. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_0);
 
@@ -280,8 +280,8 @@ extern "C" s32 script_op_entry_show_part(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_show_part);
 #endif
 
-extern "C" void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
-/* Script opcode: func_002B03F0 (a move of the pose) towards (op[2..3], op[4..5], op[6..7], 1) over
+extern "C" void xform_move_to(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+/* Script opcode: xform_move_to (a move of the pose) towards (op[2..3], op[4..5], op[6..7], 1) over
  * op[8..9] with op[10..11], on every stage entry with the id special_id_get(op[0..1]). */
 extern "C" s32 script_op_entry_move(void) {
     s32 i;
@@ -301,14 +301,14 @@ extern "C" s32 script_op_entry_move(void) {
         target.y = y;
         target.z = z;
         target.w = 1.0f;
-        func_002B03F0(&entry->pose, &target, time, flags);
+        xform_move_to(&entry->pose, &target, time, flags);
     }
     g_script_data.pos += 12;
     return 1;
 }
 
-extern "C" void func_002AFF50(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
-/* Script opcode: func_002AFF50 on the pose towards (op[2..3], op[4..5], op[6..7]) / 256 (w 1) over
+extern "C" void xform_scale_to(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+/* Script opcode: xform_scale_to on the pose towards (op[2..3], op[4..5], op[6..7]) / 256 (w 1) over
  * op[8..9] with op[10..11], on every stage entry with the id special_id_get(op[0..1]). */
 extern "C" s32 script_op_entry_scale(void) {
     s32 i;
@@ -328,13 +328,13 @@ extern "C" s32 script_op_entry_scale(void) {
         target.y = y;
         target.z = z;
         target.w = 1.0f;
-        func_002AFF50(&entry->pose, &target, time, flags);
+        xform_scale_to(&entry->pose, &target, time, flags);
     }
     g_script_data.pos += 12;
     return 1;
 }
 
-/* Script opcode: func_002B0870 (a turn, as script_op_anim2d_rotate) by the s16 angles op[2..7]
+/* Script opcode: xform_turn_to_angles (a turn, as script_op_anim2d_rotate) by the s16 angles op[2..7]
  * (thousandths of a radian for the first, m2c reading) over op[8..9] with op[10..11], on every
  * stage entry with the id special_id_get(op[0..1]). Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_rotate);
@@ -470,7 +470,7 @@ extern "C" s32 script_op_415470_16(void) {
 /* Script opcode in steps (m2c reading): step 0 creates a stage entry (stage_entry_create; for
  * an actor's card clip, actor_clip_owner, when op[2] & 0x7F is 7 and op[5] is 0xFC), step 1
  * waits until it is built, gives it id op[0], shows it, sets up its track, turns it by op[3..4]
- * degrees and moves it to a position or to an actor (func_002B03F0). Returns 0x80 while waiting. */
+ * degrees and moves it to a position or to an actor (xform_move_to). Returns 0x80 while waiting. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_spawn);
 
 /* Script opcode: by op[2], on every stage entry with the id special_id_get(op[0..1]): 2 moves
@@ -727,7 +727,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_follow_actor);
 extern "C" s32 actor_resolve_code(s32 code, s32 start);
 extern "C" void actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 
-/* Script opcode: every stage entry with the id special_id_get(op[0]) moves (func_002B03F0, at
+/* Script opcode: every stage entry with the id special_id_get(op[0]) moves (xform_move_to, at
  * once) to node op[2] of actor op[1]'s entry, offset by the 16-bit op[3..4], op[5..6],
  * op[7..8] over 10. */
 extern "C" s32 script_op_entry_move_to_node(void) {
@@ -748,7 +748,7 @@ extern "C" s32 script_op_entry_move_to_node(void) {
     target.z += z;
     id = special_id_get(code);
     for (slot = stage_find_id(g_stage, id, 0); slot >= 0; slot = stage_find_id(g_stage, id, slot + 1)) {
-        func_002B03F0(&g_stage->entries[slot]->pose, &target, 0, 0);
+        xform_move_to(&g_stage->entries[slot]->pose, &target, 0, 0);
     }
     g_script_data.pos += 9;
     return 1;
@@ -761,10 +761,10 @@ extern "C" {
 void func_0014F610(void *p);
 u32 scene_is_built(StageEntry *entry);
 s32 stage_clips_loading(Stage *stage);
-s32 func_002B17D0(s32 arg0, u16 arg1, u16 arg2);
-void *func_002B1EA0(s32 handle);
-s32 func_002B1EF0(s32 handle);
-s32 func_002B1F30(s32 handle);
+s32 file_load_start(s32 arg0, u16 arg1, u16 arg2);
+void *file_load_take(s32 handle);
+s32 file_load_size(s32 handle);
+s32 file_load_done(s32 handle);
 s32 stage_entry_create_part(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index);
 void actor_make_lists(StageEntry *entry);
 }
@@ -784,21 +784,21 @@ extern "C" s32 script_op_entry_load(void) {
 
     switch (g_script_data.step) {
     case 0:
-        handle = func_002B17D0(0, kind, id);
+        handle = file_load_start(0, kind, id);
         g_script_data.regs[7].w = handle;
         g_script_data.step++;
     case 1:
-        if (func_002B1F30(handle) == 0) {
+        if (file_load_done(handle) == 0) {
             break;
         }
         if (stage_clips_loading(g_stage)) {
             return 0x80;
         }
         g_script_data.regs[5].w = 0;
-        g_script_data.regs[6].w = (s32)func_002B1EA0(handle);
+        g_script_data.regs[6].w = (s32)file_load_take(handle);
         g_script_data.step++;
     case 2: {
-        s32 size = func_002B1EF0(handle);
+        s32 size = file_load_size(handle);
 
         g_script_data.regs[7].w = stage_entry_create_part(g_stage, -1, ((u8)kind << 16 | id) & 0x7FFFFFFF, 0x20000000,
                                              (u8 *)g_script_data.regs[6].w, size, &g_script_data.regs[5].w);
@@ -845,7 +845,7 @@ s32 script_op_memfile(void) {
     return handlers[g_script_data.args[0]]();
 }
 
-/* Script opcode in steps: loads an archive file (func_002B17D0, waiting on func_002B1F30) and
+/* Script opcode in steps: loads an archive file (file_load_start, waiting on file_load_done) and
  * registers its data and size as a named memory file of g_stage (memfile_add). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_memfile_load);
 
@@ -887,15 +887,15 @@ extern "C" s32 script_op_markers_load(void) {
         g_board_markers[1] = NULL;
         g_board_markers[2] = NULL;
         g_board_markers[3] = NULL;
-        g_script_data.regs[0].w = func_002B17D0(0, 0xB, op[0]);
+        g_script_data.regs[0].w = file_load_start(0, 0xB, op[0]);
         g_script_data.regs[1].w = 0;
         g_script_data.step++;
         break;
     case 1:
-        if (func_002B1F30(g_script_data.regs[0].w) == 0) {
+        if (file_load_done(g_script_data.regs[0].w) == 0) {
             break;
         }
-        g_markers_file = (u8 *)func_002B1EA0(g_script_data.regs[0].w);
+        g_markers_file = (u8 *)file_load_take(g_script_data.regs[0].w);
         g_script_data.step++;
     case 2: {
         u8 *entry = g_markers_file + g_script_data.regs[1].w * 4;

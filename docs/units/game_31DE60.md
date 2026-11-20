@@ -201,7 +201,7 @@ Called from 1 function in other units (game_2B7750). Calls in other units [`anim
 
 Sets up, colours and shows layer units (layer2d_unit_setup, layer2d_unit_set_color, layer2d_unit_show) for script op 415E10_9, starting from the table D_00416AE0; asm only, not read further, so unnamed.
 
-Called from 1 function in other units (game_2E2C60). Calls in other units [`func_002AFF50`](game_2AFC10.md#func_002aff50), [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`layer2d_unit_setup`](game_317E20.md#layer2d_unit_setup), [`layer2d_unit_set_color`](game_317E20.md#layer2d_unit_set_color), [`layer2d_unit_show`](game_317E20.md#layer2d_unit_show).
+Called from 1 function in other units (game_2E2C60). Calls in other units [`xform_scale_to`](game_2AFC10.md#xform_scale_to), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`layer2d_unit_setup`](game_317E20.md#layer2d_unit_setup), [`layer2d_unit_set_color`](game_317E20.md#layer2d_unit_set_color), [`layer2d_unit_show`](game_317E20.md#layer2d_unit_show).
 
 ### `colornode_set_color`
 
@@ -575,7 +575,7 @@ Called from 1 function in other units (game_2A7270). Calls [`sprite_stop_and_res
 
 Animates one corner colour of a sprite, or all four when `corner` is out of range.
 
-Called from 2 functions in other units (game_2E2C60, game_2FC0B0). Calls in other units [`func_002AFC10`](game_2AFC10.md#func_002afc10).
+Called from 2 functions in other units (game_2E2C60, game_2FC0B0). Calls in other units [`color_fade_to`](game_2AFC10.md#color_fade_to).
 
 ### `sprite_set_size`
 
@@ -589,7 +589,7 @@ Called from 1 function in other units (game_2A7270). Calls in other units [`next
 
 Resets a sprite (zero size, white transparent corners) and creates its two vertex arrays.
 
-Called by [`sprite_init`](#sprite_init), [`sprite_stop_and_reset`](#sprite_stop_and_reset). Calls [`scene_new_vertex_array`](#scene_new_vertex_array); in other units `ig_object_release` (Alchemy), [`func_002AFD20`](game_2AFC10.md#func_002afd20).
+Called by [`sprite_init`](#sprite_init), [`sprite_stop_and_reset`](#sprite_stop_and_reset). Calls [`scene_new_vertex_array`](#scene_new_vertex_array); in other units `ig_object_release` (Alchemy), [`xform_reset`](game_2AFC10.md#xform_reset).
 
 ### `sprite_stop_and_reset`
 

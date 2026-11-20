@@ -17,7 +17,7 @@ The functions that other units call, most callers first (the first 15 of 22). Fu
 | [`hit_area_delete`](#hit_area_delete) | 2 (game_35A5E0, game_3AC190) | The hit area's deleting destructor: clears flags 0x120 of the board cells of its rectangle and gives them cellId (and cellHeight when not negative), rebuilds the board highlight when bit 4 of ... |
 | [`func_003A5010`](#func_003a5010) | 2 (game_35A5E0, game_3A63C0) | A deleting destructor with nothing to tear down: frees obj when flags > 0 and returns it. |
 | [`battle_card_set_level`](#battle_card_set_level) | 1 (game_3B1960) | Sets the level and byte 3 of battle card slot `index` when the slot is in use; returns `index`. |
-| [`func_0039BA60`](#func_0039ba60) | 1 (game_2D9980) | Sets flag 0x478 and returns 1 when entry `index` of file table 0x16 is at most 0x2800 bytes (func_002B16C0 rounds to 2 KB); returns `index` otherwise. |
+| [`func_0039BA60`](#func_0039ba60) | 1 (game_2D9980) | Sets flag 0x478 and returns 1 when entry `index` of file table 0x16 is at most 0x2800 bytes (file_entry_size rounds to 2 KB); returns `index` otherwise. |
 | [`func_0039FAE0`](#func_0039fae0) | 1 (game_300F70) | A per-frame step of the battle manager: with flag 0x4B4 it toggles flag 0x4B6 and plays one of sounds 0x26-0x29 (by the top bits of D_00493372) every other frame, slides battle object 1 in or out by ... |
 | [`func_0039FE10`](#func_0039fe10) | 1 (game_378090) | Starts sub-script slot `sub` for `side` when it is idle: func_0039DE40 picks the script; when it finds none, or flag 0x474 is set, the side's battle object is removed instead. Returns 0. |
 | [`func_0039FF70`](#func_0039ff70) | 1 (game_300F70) | (no comment yet) |
@@ -97,9 +97,9 @@ Called from 1 function in other units (game_3B1960).
 
 `0x39BA60`, 80 bytes, C.
 
-Sets flag 0x478 and returns 1 when entry `index` of file table 0x16 is at most 0x2800 bytes (func_002B16C0 rounds to 2 KB); returns `index` otherwise.
+Sets flag 0x478 and returns 1 when entry `index` of file table 0x16 is at most 0x2800 bytes (file_entry_size rounds to 2 KB); returns `index` otherwise.
 
-Called from 1 function in other units (game_2D9980). Calls in other units [`func_002B16C0`](game_2AFC10.md#func_002b16c0), [`flag_set`](game_317E20.md#flag_set).
+Called from 1 function in other units (game_2D9980). Calls in other units [`file_entry_size`](game_2AFC10.md#file_entry_size), [`flag_set`](game_317E20.md#flag_set).
 
 ### `func_0039BAB0`
 
@@ -333,13 +333,13 @@ Called from 1 function in other units (game_378090). Calls [`func_0039DE40`](#fu
 
 `0x39FF70`, 9456 bytes, asm; no comment yet.
 
-Called from 1 function in other units (game_300F70). Calls [`func_0039DE40`](#func_0039de40); in other units `func_0014F610` (Alchemy), [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`snd_queue_command`](game_2FC0B0.md#snd_queue_command) and 19 more.
+Called from 1 function in other units (game_300F70). Calls [`func_0039DE40`](#func_0039de40); in other units `func_0014F610` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`snd_queue_command`](game_2FC0B0.md#snd_queue_command) and 19 more.
 
 ### `func_003A2460`
 
 `0x3A2460`, 4048 bytes, asm; no comment yet.
 
-Called by [`func_003A3430`](#func_003a3430). Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`cam_move_target`](game_2AFC10.md#cam_move_target) and 12 more.
+Called by [`func_003A3430`](#func_003a3430). Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_move_target`](game_2AFC10.md#cam_move_target) and 12 more.
 
 ### `func_003A3430`
 
@@ -511,7 +511,7 @@ Listed in `jtbl_004243C0`. Calls in other units `ig_object_release` (Alchemy), `
 
 `0x3A5B00`, 1296 bytes, asm; no comment yet.
 
-Listed in `jtbl_004243C0`. Calls in other units `func_0014F490` (Alchemy), `func_0014F610` (Alchemy), [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`camera_node_set_near`](game_2B2C00.md#camera_node_set_near), [`entry_chain_track_setup`](game_2C3500.md#entry_chain_track_setup), [`entry_link_flags`](game_2C3500.md#entry_link_flags) and 10 more.
+Listed in `jtbl_004243C0`. Calls in other units `func_0014F490` (Alchemy), `func_0014F610` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`camera_node_set_near`](game_2B2C00.md#camera_node_set_near), [`entry_chain_track_setup`](game_2C3500.md#entry_chain_track_setup), [`entry_link_flags`](game_2C3500.md#entry_link_flags) and 10 more.
 
 ### `script_op_markers_to_actor`
 
@@ -519,7 +519,7 @@ Listed in `jtbl_004243C0`. Calls in other units `func_0014F490` (Alchemy), `func
 
 Script opcode: puts the board marker g_board_markers and D_004FE914 on actor op[0] (an actor code) at once. Returns 1.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004243C0`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_4243C0_3`
 
@@ -527,7 +527,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`func_002B03F0`](game_2AFC10.md
 
 Script opcode: puts the stage entry g_board->unkC8 names on actor op[1] (an actor code) at once. Returns 1.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004243C0`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_4243C0_4`
 

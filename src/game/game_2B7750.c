@@ -22,17 +22,17 @@ extern s32 (*jtbl_00415240[])(void);
 void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
 void func_0014F610(void *p);
-s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
-void *func_002B1EA0(s32 handle);
-s32 func_002B1F30(s32 handle);
+s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+void *file_load_take(s32 handle);
+s32 file_load_done(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
 s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 layer2d_find_unit_by_model_id(Layer2D *set, s32 key);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 /* Pose animations (game_2AFC10): a unit's or a bank entry's pose. */
-void func_002AFF50(void *pose, UnkLayerVec4 *scale, u16 time, u32 mode);
-void func_002B03F0(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
-void func_002B0870(void *pose, UnkLayerVec4 *rot, u16 time, u32 mode);
+void xform_scale_to(void *pose, UnkLayerVec4 *scale, u16 time, u32 mode);
+void xform_move_to(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
+void xform_turn_to_angles(void *pose, UnkLayerVec4 *rot, u16 time, u32 mode);
 void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);
 UnkUnitBlock *layer2d_unit_new_wave(Layer2DUnit *unit);
 void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
@@ -378,7 +378,7 @@ s32 script_op_layer2d(void) {
 
 #ifdef NON_MATCHING
 /* Creates unit op[0..1] + 0x20 of g_layer2d from model (group, id), first loading the model's
- * file over several steps (func_002B17D0) when no unit has it; bit 7 of the mode gives the unit
+ * file over several steps (file_load_start) when no unit has it; bit 7 of the mode gives the unit
  * no model id. Returns 1 when done, 0x80 to run again next frame. */
 s32 script_op_layer2d_load(void) {
     u8 group = g_script_data.code[4];
@@ -419,7 +419,7 @@ s32 script_op_layer2d_load(void) {
         }
         g_script_layer2d_load = -1;
         if (layer2d_find_unit_by_model_id(g_layer2d, *key) == 0) {
-            g_script_layer2d_load = func_002B17D0(0, group, id);
+            g_script_layer2d_load = file_load_start(0, group, id);
             if (g_script_layer2d_load < 0) {
                 g_script_data.pos += 6;
                 __dl__FPv(key);
@@ -428,12 +428,12 @@ s32 script_op_layer2d_load(void) {
         }
         g_script_data.step++;
     case 1:
-        if (g_script_layer2d_load >= 0 && func_002B1F30(g_script_layer2d_load) == 0) {
+        if (g_script_layer2d_load >= 0 && file_load_done(g_script_layer2d_load) == 0) {
             break;
         }
         g_script_data.step++;
     case 2:
-        data = func_002B1EA0(g_script_layer2d_load);
+        data = file_load_take(g_script_layer2d_load);
         layer2d_unit_create(g_layer2d, slot, key, data, flags);
         if (data != NULL) {
             func_0014F610(data);
@@ -539,7 +539,7 @@ s32 script_op_layer2d_show(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_show);
 #endif
 
-/* Turns unit op[0] to the angle z / 1000 over a time (func_002B0870). */
+/* Turns unit op[0] to the angle z / 1000 over a time (xform_turn_to_angles). */
 s32 script_op_layer2d_rotate(void) {
     UnkLayerVec4 rot;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -552,14 +552,14 @@ s32 script_op_layer2d_rotate(void) {
         rot.y = 0.0f;
         rot.z = z;
         rot.w = 1.0f;
-        func_002B0870(unit, &rot, time, mode);
+        xform_turn_to_angles(unit, &rot, time, mode);
     }
     g_script_data.pos += 7;
     return 1;
 }
 
 #ifdef NON_MATCHING
-/* Moves unit op[0..1] to (x, y) at depth 318 over a time (func_002B03F0); -0x8000 takes x or y
+/* Moves unit op[0..1] to (x, y) at depth 318 over a time (xform_move_to); -0x8000 takes x or y
  * from script registers 0 and 1. */
 s32 script_op_layer2d_move(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -581,7 +581,7 @@ s32 script_op_layer2d_move(void) {
         pos.y = y;
         pos.z = 318.0f;
         pos.w = 1.0f;
-        func_002B03F0(unit, &pos, op[6] | (op[7] << 8),
+        xform_move_to(unit, &pos, op[6] | (op[7] << 8),
                       (u16)(op[8] | (op[9] << 8)));
     }
     g_script_data.pos += 10;
@@ -592,7 +592,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_move);
 #endif
 
 #ifdef NON_MATCHING
-/* Scales unit op[0..1] to (x / 256, y / 256) over a time (func_002AFF50); 0xFFFF takes x or y
+/* Scales unit op[0..1] to (x / 256, y / 256) over a time (xform_scale_to); 0xFFFF takes x or y
  * from script registers 0 and 1. */
 s32 script_op_layer2d_scale(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -618,7 +618,7 @@ s32 script_op_layer2d_scale(void) {
         scale.y = fy / 256.0f;
         scale.z = 1.0f;
         scale.w = 1.0f;
-        func_002AFF50(unit, &scale, op[6] | (op[7] << 8),
+        xform_scale_to(unit, &scale, op[6] | (op[7] << 8),
                       (u16)(op[8] | (op[9] << 8)));
     }
     g_script_data.pos += 10;
@@ -891,7 +891,7 @@ s32 script_op_image2d(void) {
 }
 
 /* Loads an image2d object into bank entry op[0] from a model file, freeing the entry first;
- * the file comes from the file queue when it is there, else through func_002B17D0 over steps
+ * the file comes from the file queue when it is there, else through file_load_start over steps
  * with its handle in g_script_image2d_load (m2c draft). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_load);
 
@@ -946,7 +946,7 @@ s32 script_op_4151F0_6(void) {
     return 1;
 }
 
-/* Turns bank entry op[0] to the angle z / 1000 over a time (func_002B0870). */
+/* Turns bank entry op[0] to the angle z / 1000 over a time (xform_turn_to_angles). */
 s32 script_op_image2d_rotate(void) {
     UnkLayerVec4 rot;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -958,13 +958,13 @@ s32 script_op_image2d_rotate(void) {
     rot.y = 0.0f;
     rot.z = z;
     rot.w = 1.0f;
-    func_002B0870(item, &rot, time, mode);
+    xform_turn_to_angles(item, &rot, time, mode);
     g_script_data.pos += 7;
     return 1;
 }
 
 #ifdef NON_MATCHING
-/* Moves bank entry op[0] to (x, y) at depth 318 over a time (func_002B03F0). */
+/* Moves bank entry op[0] to (x, y) at depth 318 over a time (xform_move_to). */
 s32 script_op_image2d_move(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s16 x = op[1] | (op[2] << 8);
@@ -985,7 +985,7 @@ s32 script_op_image2d_move(void) {
     pos.y = y;
     pos.z = 318.0f;
     pos.w = 1.0f;
-    func_002B03F0(&g_image2d_bank->entries[index], &pos, time, mode);
+    xform_move_to(&g_image2d_bank->entries[index], &pos, time, mode);
     g_script_data.pos += 9;
     return 1;
 }
@@ -994,7 +994,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_move);
 #endif
 
 #ifdef NON_MATCHING
-/* Scales bank entry op[0] to (x / 256, y / 256) over a time (func_002AFF50); 0xFFFF takes x or
+/* Scales bank entry op[0] to (x / 256, y / 256) over a time (xform_scale_to); 0xFFFF takes x or
  * y from script registers 0 and 1. */
 s32 script_op_image2d_scale(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1016,7 +1016,7 @@ s32 script_op_image2d_scale(void) {
     scale.y = f / 256.0f;
     scale.z = 1.0f;
     scale.w = 1.0f;
-    func_002AFF50(&g_image2d_bank->entries[(u8)(index & 0x7F)], &scale, op[5] | (op[6] << 8),
+    xform_scale_to(&g_image2d_bank->entries[(u8)(index & 0x7F)], &scale, op[5] | (op[6] << 8),
                   (u16)(op[7] | (op[8] << 8)));
     g_script_data.pos += 9;
     return 1;

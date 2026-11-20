@@ -44,13 +44,13 @@ extern UnkClock D_00503450[];
 extern UnkBankView *g_image2d_bank;
 
 void func_001DD3F0(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
-void func_002AFF50(Anim2D *item, UnkLayerVec4 *scale, s32 time, s32 mode);
-void func_002B03F0(Anim2D *item, UnkLayerVec4 *pos, s32 time, s32 mode);
-void func_002B04E0(void *anim, s32 arg1, s32 arg2, f32 target);
-void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
-void func_002B0870(Anim2D *item, UnkLayerVec4 *angles, s32 time, s32 mode);
+void xform_scale_to(Anim2D *item, UnkLayerVec4 *scale, s32 time, s32 mode);
+void xform_move_to(Anim2D *item, UnkLayerVec4 *pos, s32 time, s32 mode);
+void xform_move_x_to(void *anim, s32 arg1, s32 arg2, f32 target);
+void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
+void xform_turn_to_angles(Anim2D *item, UnkLayerVec4 *angles, s32 time, s32 mode);
 void cam_move_target(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
-void func_002B2850(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
+void cam_move_target_vec4(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_set_distance(UnkCamNode *cam, f32 value, s32 time, s32 mode);
 igMatrix44f *camera_node_get_projection(UnkCamNode *cam);
 void camera_node_copy(UnkPose *saved, UnkCamNode *cam);
@@ -176,7 +176,7 @@ s32 script_op_anim2d_move(void) {
         pos.y = y;
         pos.z = 318.0f;
         pos.w = 1.0f;
-        func_002B03F0(item, &pos, time, mode);
+        xform_move_to(item, &pos, time, mode);
     }
     g_script_data.pos += 9;
     return 1;
@@ -196,7 +196,7 @@ s32 script_op_anim2d_scale(void) {
     scale.y = y;
     scale.z = 1.0f;
     scale.w = 1.0f;
-    func_002AFF50(item, &scale, time, mode);
+    xform_scale_to(item, &scale, time, mode);
     g_script_data.pos += 11;
     return 1;
 }
@@ -213,7 +213,7 @@ s32 script_op_anim2d_rotate(void) {
     angles.y = 0.0f;
     angles.z = z;
     angles.w = 1.0f;
-    func_002B0870(item, &angles, time, mode);
+    xform_turn_to_angles(item, &angles, time, mode);
     g_script_data.pos += 7;
     return 1;
 }
@@ -222,8 +222,8 @@ s32 script_op_415250_12(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 b = (s16)(u16)(op[3] | (op[4] << 8));
     Anim2D *item = g_anim2d->items[op[0]];
-    func_002B04E0(item->anim60, 0, 0, -(f32)(s16)(u16)(op[1] | (op[2] << 8)));
-    func_002B0540(item->anim60, 0, 0, -b);
+    xform_move_x_to(item->anim60, 0, 0, -(f32)(s16)(u16)(op[1] | (op[2] << 8)));
+    xform_move_y_to(item->anim60, 0, 0, -b);
     g_script_data.pos += 5;
     return 1;
 }
@@ -266,7 +266,7 @@ s32 script_op_anim2d_move_to_actor(void) {
     pos.y = (s32)v.y;
     pos.z = 318.0f;
     pos.w = 1.0f;
-    func_002B03F0(g_anim2d->items[op[0]], &pos, time, value);
+    xform_move_to(g_anim2d->items[op[0]], &pos, time, value);
     g_script_data.pos += 12;
     return 1;
 }
@@ -730,7 +730,7 @@ s32 script_op_415300_2(void) {
         angles.y = -2.35619402f;
         angles.z = 0.0f;
         angles.w = 1.0f;
-        func_002B0870((Anim2D *)g_camera, &angles, time, 4);
+        xform_turn_to_angles((Anim2D *)g_camera, &angles, time, 4);
         cam_set_distance(g_camera, 90.0f, time / 10, 4);
         camera_set_state(11, 0);
         g_board->cameraMode = 11;
@@ -739,7 +739,7 @@ s32 script_op_415300_2(void) {
         angles2.y = -2.35619402f;
         angles2.z = 0.0f;
         angles2.w = 1.0f;
-        func_002B0870((Anim2D *)g_camera, &angles2, time, 4);
+        xform_turn_to_angles((Anim2D *)g_camera, &angles2, time, 4);
         cam_set_distance(g_camera, 150.0f, time / 10, 4);
         camera_set_state(12, 0);
         g_board->cameraMode = 12;
@@ -890,7 +890,7 @@ s32 script_op_415300_15(void) {
             pos.w *= 0.5f;
         }
     }
-    func_002B2850(g_camera, &pos, time, mode);
+    cam_move_target_vec4(g_camera, &pos, time, mode);
     g_script_data.pos += 5;
     return 1;
 }

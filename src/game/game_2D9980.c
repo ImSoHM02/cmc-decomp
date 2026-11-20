@@ -30,8 +30,8 @@ s32 intlist_append(UnkIdList *list, s32 value);
 extern "C" {
 extern u16 g_script_file_id;
 extern s32 g_script_file_handle;
-s32 func_002B17D0(s32 arg0, s32 arg1, u16 arg2);
-s32 func_002B1F30(s32 handle);
+s32 file_load_start(s32 arg0, s32 arg1, u16 arg2);
+s32 file_load_done(s32 handle);
 }
 
 /* One block of script variables, the unit of g_script_vars from g_script_var_blocks. */
@@ -76,8 +76,8 @@ void *memcpy(void *dst, const void *src, u32 size);
 extern UnkAttackNames D_00504090;
 extern UnkAngleTable D_004158C0;
 extern void *D_00486520;
-f32 *func_002B0730(UnkActor *actor);
-void func_002B0870(UnkActor *actor, igVec4f *rot, s32 c, s32 d);
+f32 *xform_get_angles(UnkActor *actor);
+void xform_turn_to_angles(UnkActor *actor, igVec4f *rot, s32 c, s32 d);
 void func_0032D640(s32 id, igVec4f *pos, f32 angle);
 void func_00324890(void *a, u16 b);
 void func_00324DA0(void *a, u16 b, s32 c);
@@ -91,8 +91,8 @@ s32 actor_can_pay_cost(UnkActor *actor);
 void actor_dim_if_cannot_act(UnkActor *actor, s32 b);
 f64 sin(f64 x);
 f64 cos(f64 x);
-void func_002B03F0(void *a, void *b, s32 c, s32 d);
-void func_002AFF50(void *a, void *b, s32 c, s32 d);
+void xform_move_to(void *a, void *b, s32 c, s32 d);
+void xform_scale_to(void *a, void *b, s32 c, s32 d);
 void actor_spawn(s32 a, s32 b, s32 c);
 void actor_clip_slot_clear(UnkActor *actor, s32 i);
 void actor_remove(s32 i);
@@ -613,14 +613,14 @@ s32 func_002DB680(void) {
                     s.y = size.y;
                     s.z = size.z;
                     s.w = 1.0f;
-                    func_002AFF50(actor, &s, 0, 0);
+                    xform_scale_to(actor, &s, 0, 0);
                 }
             }
             pos.x = x;
             pos.y = y;
             pos.z = z;
             pos.w = 1.0f;
-            func_002B03F0(actor, &pos, 0, 0);
+            xform_move_to(actor, &pos, 0, 0);
         }
         return 1;
     }
@@ -684,7 +684,7 @@ s32 script_op_4157B0_41(void) {
         dst = &g_board_actors[i];
         memcpy(&dst->pad134, &src->pad134, 0x3C);
         memcpy(dst->info, src->info, 0x24);
-        func_002B03F0(dst, src, 0, 0);
+        xform_move_to(dst, src, 0, 0);
         g_script_data.pos += 3;
         return 1;
     } else {
@@ -702,7 +702,7 @@ s32 script_op_4157B0_41(void) {
         color.y = 1.0f;
         color.z = 1.0f;
         color.w = 1.0f;
-        func_002AFF50(g_stage->entries[actor->entry], &color, 0, 0);
+        xform_scale_to(g_stage->entries[actor->entry], &color, 0, 0);
         actor->entry = 0xFFFF;
         actor_remove((u8)i);
         g_script_data.pos += 2;
@@ -761,12 +761,12 @@ s32 script_op_4157B0_43(void) {
             pos.y = D_004FE944;
             pos.z = D_004FE948;
             pos.w = 1.0f;
-            func_002B03F0(g_board_markers[0], &pos, 0, 0);
+            xform_move_to(g_board_markers[0], &pos, 0, 0);
             pos2.x = D_004FE940;
             pos2.y = D_004FE944;
             pos2.z = D_004FE948;
             pos2.w = 1.0f;
-            func_002B03F0(g_board_markers[1], &pos2, 0, 0);
+            xform_move_to(g_board_markers[1], &pos2, 0, 0);
             g_script_data.pos += 4;
             return 0x81;
         }
@@ -1012,13 +1012,13 @@ s32 script_op_4157B0_51(void) {
     for (i = 0; i < 0x20; i++) {
         if (g_actor_set.mask & (1 << i)) {
             UnkActor *actor = &g_board_actors[i];
-            f32 *cur = func_002B0730(actor);
+            f32 *cur = xform_get_angles(actor);
 
             rot.x = cur[0];
             rot.y = cur[1];
             rot.z = 3.141592f * angles.values[g_script_data.step] / 180.0f;
             rot.w = 1.0f;
-            func_002B0870(actor, &rot, 0, 0);
+            xform_turn_to_angles(actor, &rot, 0, 0);
         }
     }
     if (g_script_data.step == 5) {
@@ -1656,13 +1656,13 @@ s32 script_op_run_file_script(void) {
     switch (g_script_data.step) {
     case 0:
         g_script_file_id = id;
-        g_script_file_handle = func_002B17D0((s32)g_script_data.buf0, 4, id);
+        g_script_file_handle = file_load_start((s32)g_script_data.buf0, 4, id);
         if (g_script_file_handle != -1) {
             g_script_data.step++;
         }
         break;
     case 1:
-        if (func_002B1F30(g_script_file_handle) != 0) {
+        if (file_load_done(g_script_file_handle) != 0) {
             g_script_data.step++;
         }
         break;

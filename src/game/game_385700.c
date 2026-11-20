@@ -15,8 +15,8 @@
 #include "game/worldpos.h"
 #include "game/board.h"
 extern "C" {
-void func_002B03F0(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
-void func_002B0870(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
+void xform_move_to(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
+void xform_turn_to_angles(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(void *list, s32 value);
 extern u16 g_current_song;
@@ -68,7 +68,7 @@ void func_002AB330(UnkFlagsObj *obj, u8 value);
 void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 void *memset(void *p, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
-s32 func_002B17D0(s32 a, s32 b, s32 c);
+s32 file_load_start(s32 a, s32 b, s32 c);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
 s32 actor_resolve_code(s32 code, s32 start);
@@ -94,16 +94,16 @@ s32 script_op_actor_set_add_around(void); s32 script_op_actor_set_jump_if_any_of
 
 }
 
-/* Asks for file 900 of archive kind 0x16 (func_002B17D0) and keeps the load handle in g_script_file_request
+/* Asks for file 900 of archive kind 0x16 (file_load_start) and keeps the load handle in g_script_file_request
  * for script_op_script_file_run. Returns 1. */
 s32 script_op_script_file_request(void) {
-    g_script_file_request = func_002B17D0(0, 0x16, 0x384);
+    g_script_file_request = file_load_start(0, 0x16, 0x384);
     return 1;
 }
 
 extern "C" {
-s32 func_002B1F30(s32 handle);
-u8 *func_002B1EA0(s32 handle);
+s32 file_load_done(s32 handle);
+u8 *file_load_take(s32 handle);
 void *func_0014F490(u32 size, s32 arg1);
 s32 func_0032ACF0(UnkActor *actor, s32 kind, s32 *arg, u8 *data, s32 state, u8 *file);
 extern UnkActor D_00502FF0;
@@ -127,7 +127,7 @@ s32 script_op_script_file_run(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         switch (g_script_data.step) {
         case 0:
-            if (func_002B1F30(g_script_file_request) == 0) {
+            if (file_load_done(g_script_file_request) == 0) {
                 break;
             }
             g_script_data.step++;
@@ -135,7 +135,7 @@ s32 script_op_script_file_run(void) {
             s32 start;
             s32 end;
 
-            D_00504160 = func_002B1EA0(g_script_file_request);
+            D_00504160 = file_load_take(g_script_file_request);
             start = ((s32 *)D_00504160)[0];
             end = ((s32 *)D_00504160)[1] + 4;
             memcpy(scriptBuffer(), start + D_00504160, end - start);
@@ -978,7 +978,7 @@ s32 script_op_list_card_to_regs(void) {
 }
 
 /* Not read yet (asm, 2048 bytes): pad-driven placement over the board actors with the format
- * "%d,%d,%d,%d"; it moves and turns actors (func_002B03F0, func_002B0870). */
+ * "%d,%d,%d,%d"; it moves and turns actors (xform_move_to, xform_turn_to_angles). */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_66);
 
 /* Saves the board layout: for each of the 32 actors, info bit 2 says whether it is in use and its
@@ -1026,13 +1026,13 @@ s32 script_op_actors_restore_layout(void) {
             Board *board = g_board;
             UnkWorldPos copy(pos);
             pos.y = 1.25f * board_cell_height_at(board, copy);
-            func_002B03F0(actor, &pos, 0, 0);
+            xform_move_to(actor, &pos, 0, 0);
             igVec4f rot;
             rot.x = 0.0f;
             rot.y = 0.0f;
             rot.z = 0.0f;
             rot.w = 1.0f;
-            func_002B0870(actor, &rot, 0, 0);
+            xform_turn_to_angles(actor, &rot, 0, 0);
             scale = (u32)(u16)actor->info->unk12 / 100.0f;
             actor->cur.scale.x = scale;
             actor->cur.scale.y = scale;

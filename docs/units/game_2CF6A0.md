@@ -74,7 +74,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`actor_find_by_owner`](game_32B
 
 Moves actor op[1] to the position op[2..7] (signed; tenths when op[0] is set) over the time op[8..9] with the mode op[10..13].
 
-Listed in `jtbl_004155F0`. Calls in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004155F0`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_actor_wait_idle`
 
@@ -104,9 +104,9 @@ Listed in `jtbl_004155F0`.
 
 `0x2CFC50`, 544 bytes, guarded (86.7%).
 
-Moves each actor op[1] names by the offset op[2..7] (signed; tenths when op[0] is set) over the time op[8..9] with the mode op[10..13] (func_002B0600).
+Moves each actor op[1] names by the offset op[2..7] (signed; tenths when op[0] is set) over the time op[8..9] with the mode op[10..13] (xform_move_by).
 
-Listed in `jtbl_004155F0`. Calls in other units [`func_002B0600`](game_2AFC10.md#func_002b0600), [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004155F0`. Calls in other units [`xform_move_by`](game_2AFC10.md#xform_move_by), [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_count_actors`
 
@@ -120,9 +120,9 @@ Listed in `jtbl_004155F0`.
 
 `0x2CFFE0`, 624 bytes, asm.
 
-A stepped opcode (g_script_data.step) that loads a clip file into clip slot op[1] (0x108) of actor op[0]: it requests file kind op[2], id op[1] + 5 * D_0048FF80[actor].id (func_002B17D0), waits for it (func_002B1F30) and feeds its data to func_0032A8F0 until that returns below 0, then frees the data. It skips the load when func_002B16C0 gives at most 0x800 or the slot is already set.
+A stepped opcode (g_script_data.step) that loads a clip file into clip slot op[1] (0x108) of actor op[0]: it requests file kind op[2], id op[1] + 5 * D_0048FF80[actor].id (file_load_start), waits for it (file_load_done) and feeds its data to func_0032A8F0 until that returns below 0, then frees the data. It skips the load when file_entry_size gives at most 0x800 or the slot is already set.
 
-Listed in `jtbl_004155F0`. Calls in other units `func_0014F610` (Alchemy), [`func_002B16C0`](game_2AFC10.md#func_002b16c0), [`func_002B17D0`](game_2AFC10.md#func_002b17d0), [`func_002B1EA0`](game_2AFC10.md#func_002b1ea0), [`func_002B1F30`](game_2AFC10.md#func_002b1f30), [`func_0032A8F0`](game_3239B0.md#func_0032a8f0) and 1 more.
+Listed in `jtbl_004155F0`. Calls in other units `func_0014F610` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`func_0032A8F0`](game_3239B0.md#func_0032a8f0) and 1 more.
 
 ### `script_op_actor_clip_release`
 
@@ -184,9 +184,9 @@ Listed in `jtbl_004155F0`.
 
 `0x2D0720`, 640 bytes, asm.
 
-Scales each actor op[0] names from op[1..6] to op[7..12] (signed hundredths) over the time op[13..14] with the mode op[15..18] (func_002B12F0).
+Scales each actor op[0] names from op[1..6] to op[7..12] (signed hundredths) over the time op[13..14] with the mode op[15..18] (xform_scale_from_to).
 
-Listed in `jtbl_004155F0`. Calls in other units [`func_002B12F0`](game_2AFC10.md#func_002b12f0), [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004155F0`. Calls in other units [`xform_scale_from_to`](game_2AFC10.md#xform_scale_from_to), [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_actor_copy_state`
 
@@ -248,9 +248,9 @@ Listed in `jtbl_004155F0`.
 
 `0x2D0DD0`, 416 bytes, C.
 
-Sets the angles of actor op[2]'s stage entry at once (func_002B0870, time 0): the signed op[2..7] when op[1] is set (op[2] is both the actor and the low byte of x), else zero.
+Sets the angles of actor op[2]'s stage entry at once (xform_turn_to_angles, time 0): the signed op[2..7] when op[1] is set (op[2] is both the actor and the low byte of x), else zero.
 
-Listed in `jtbl_004155F0`. Calls in other units [`func_002B0870`](game_2AFC10.md#func_002b0870), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004155F0`. Calls in other units [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_4155F0_39`
 
@@ -266,7 +266,7 @@ Listed in `jtbl_004155F0`.
 
 Scales actor op[0]'s func_00377B90 vector by op[1..2] and moves it there over the time op[3..4] with the mode op[5..8]; the offset advances by 4 only (the opcode reads 9 bytes).
 
-Listed in `jtbl_004155F0`. Calls in other units [`func_002B0600`](game_2AFC10.md#func_002b0600), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_00377B90`](game_373860.md#func_00377b90).
+Listed in `jtbl_004155F0`. Calls in other units [`xform_move_by`](game_2AFC10.md#xform_move_by), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_00377B90`](game_373860.md#func_00377b90).
 
 ### `script_op_4155F0_41`
 
@@ -304,9 +304,9 @@ Listed in `jtbl_004155F0`.
 
 `0x2D1300`, 304 bytes, guarded (70.2%).
 
-Turns actor op[0] to the heading op[1..2] (degrees) over the time op[3..4] with the mode op[5..8], keeping the other two angles of func_002B0730.
+Turns actor op[0] to the heading op[1..2] (degrees) over the time op[3..4] with the mode op[5..8], keeping the other two angles of xform_get_angles.
 
-Listed in `jtbl_004155F0`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870).
+Listed in `jtbl_004155F0`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles).
 
 ### `script_op_4155F0_46`
 
@@ -544,9 +544,9 @@ Listed in `jtbl_004155F0`.
 
 `0x2D1E90`, 736 bytes, asm.
 
-Turns actor op[0] to face actor op[1] along the axis of the larger of their x and z distances (0, 90, -90 or 180 degrees), the shorter way round, keeping its other angles (func_002B0870).
+Turns actor op[0] to face actor op[1] along the axis of the larger of their x and z distances (0, 90, -90 or 180 degrees), the shorter way round, keeping its other angles (xform_turn_to_angles).
 
-Listed in `jtbl_004155F0`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004155F0`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_actors_set_owner`
 

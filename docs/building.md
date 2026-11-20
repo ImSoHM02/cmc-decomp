@@ -578,7 +578,7 @@ The evidence, from the most to the least reliable:
   call that passes a global as it is. These join only when the layouts agree (no field
   overlapping a field of another offset or width, an array of scalars only at its element
   width) and not through a shared base: a parameter declared with three or more types, a
-  type tied to more than two others of which two are larger (game_2AFC10's `UnkAnimObj`, the
+  type tied to more than two others of which two are larger (game_2AFC10's `XformFloats`, the
   pose helpers' `UnkPose`), mangled engine functions and classes derived from an engine class
   are listed as hints at the end instead. Two types that three or more functions tie together
   join anyway (`StageEntry` and game_337FF0's `UnkActor2`); with fewer, a view under a quarter

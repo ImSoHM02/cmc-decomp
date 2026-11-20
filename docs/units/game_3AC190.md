@@ -123,17 +123,17 @@ Listed in `jtbl_004243C0`. Calls in other units [`msg_get`](game_30A050.md#msg_g
 
 `0x3AC280`, 1520 bytes, asm.
 
-Script opcode (asm only): moves the stage entries with the id special_id_get(op[0..1]) (func_002B03F0) using the current actor and the board cells; not worked out further.
+Script opcode (asm only): moves the stage entries with the id special_id_get(op[0..1]) (xform_move_to) using the current actor and the board cells; not worked out further.
 
-Listed in `jtbl_004243C0`. Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`special_id_get`](game_2AB7A0.md#special_id_get), [`func_002B03F0`](game_2AFC10.md#func_002b03f0).
+Listed in `jtbl_004243C0`. Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`special_id_get`](game_2AB7A0.md#special_id_get), [`xform_move_to`](game_2AFC10.md#xform_move_to).
 
 ### `script_op_move_stage_id_random_cell`
 
 `0x3AC870`, 672 bytes, guarded (93.0%).
 
-Script opcode: picks one of the first 50 board cells with flag 0x40 (rand_n) and moves every stage entry with the id special_id_get(op[0..1]) at once (func_002B03F0) to its centre, at 1.25 times its height.
+Script opcode: picks one of the first 50 board cells with flag 0x40 (rand_n) and moves every stage entry with the id special_id_get(op[0..1]) at once (xform_move_to) to its centre, at 1.25 times its height.
 
-Listed in `jtbl_004243C0`. Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`special_id_get`](game_2AB7A0.md#special_id_get), [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`rand_n`](game_2B2C00.md#rand_n), [`func_00364820`](game_35A5E0.md#func_00364820).
+Listed in `jtbl_004243C0`. Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`special_id_get`](game_2AB7A0.md#special_id_get), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`rand_n`](game_2B2C00.md#rand_n), [`func_00364820`](game_35A5E0.md#func_00364820).
 
 ### `script_op_4243C0_76`
 
@@ -225,9 +225,9 @@ Listed in `jtbl_00424590`.
 
 `0x3ADCB0`, 224 bytes, C.
 
-Script opcode: turns g_attack.target to g_target_turn_angles[g_script_subop] degrees about z (func_002B0870), one step a call; waits (0x80) until step 5, then returns 1.
+Script opcode: turns g_attack.target to g_target_turn_angles[g_script_subop] degrees about z (xform_turn_to_angles), one step a call; waits (0x80) until step 5, then returns 1.
 
-Listed in `jtbl_00424590`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870).
+Listed in `jtbl_00424590`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles).
 
 ### `script_op_selected_hit`
 
@@ -407,9 +407,9 @@ Listed in `jtbl_00424610`. Calls in other units [`func_00338EA0`](game_337FF0.md
 
 `0x3AE7C0`, 384 bytes, C.
 
-Script opcode: moves every stage entry with the id special_id_get(op[0..1]) at once (func_002B03F0) to the centre of the current panel item's area (5 units a cell).
+Script opcode: moves every stage entry with the id special_id_get(op[0..1]) at once (xform_move_to) to the centre of the current panel item's area (5 units a cell).
 
-Listed in `jtbl_00424610`. Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`special_id_get`](game_2AB7A0.md#special_id_get), [`func_002B03F0`](game_2AFC10.md#func_002b03f0).
+Listed in `jtbl_00424610`. Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`special_id_get`](game_2AB7A0.md#special_id_get), [`xform_move_to`](game_2AFC10.md#xform_move_to).
 
 ### `func_003AE940`
 
@@ -425,7 +425,7 @@ Called from 1 function in other units (game_2C3500).
 
 Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3).
 
-Called from 1 function in other units (game_2C3500). Calls in other units [`func_002B03F0`](game_2AFC10.md#func_002b03f0), [`board_cell_height_at`](game_2BFB00.md#board_cell_height_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`msg_get`](game_30A050.md#msg_get), [`flag_test`](game_317E20.md#flag_test) and 4 more.
+Called from 1 function in other units (game_2C3500). Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`board_cell_height_at`](game_2BFB00.md#board_cell_height_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`msg_get`](game_30A050.md#msg_get), [`flag_test`](game_317E20.md#flag_test) and 4 more.
 
 ### `script_op_board_cam`
 
@@ -441,7 +441,7 @@ Listed in `g_script_ops`.
 
 Script opcode: in board camera modes 11 and 12 saves the camera (camera_node_copy), tilts it by 10 degrees and moves it to distance 120 or 170 over 30 frames, plays sound 10 and sets bit 0x10 of g_board_marker_flags; nothing when that bit is already set.
 
-Listed in `jtbl_00424640`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`camera_node_copy`](game_2B2C00.md#camera_node_copy), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`camera_set_state`](game_36DCC0.md#camera_set_state).
+Listed in `jtbl_00424640`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`camera_node_copy`](game_2B2C00.md#camera_node_copy), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`camera_set_state`](game_36DCC0.md#camera_set_state).
 
 ### `script_op_cam_restore`
 
@@ -449,7 +449,7 @@ Listed in `jtbl_00424640`. Calls in other units [`func_002B0730`](game_2AFC10.md
 
 Script opcode: when bit 0x10 of g_board_marker_flags is set, moves the camera back to the saved pose and distance over 12 frames and clears the bit.
 
-Listed in `jtbl_00424640`. Calls in other units [`func_002B0730`](game_2AFC10.md#func_002b0730), [`func_002B0870`](game_2AFC10.md#func_002b0870), [`cam_set_distance`](game_2AFC10.md#cam_set_distance).
+Listed in `jtbl_00424640`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_set_distance`](game_2AFC10.md#cam_set_distance).
 
 ### `script_op_board_cam_forget`
 

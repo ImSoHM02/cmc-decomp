@@ -170,8 +170,8 @@ extern UnkFlags21 D_00505221;
 extern void *g_board_markers;
 extern void *D_004FE914;
 
-s32 func_002B16C0(u16 table, u16 index);
-void func_002B03F0(void *a, void *b, s32 c, s32 d);
+s32 file_entry_size(u16 table, u16 index);
+void xform_move_to(void *a, void *b, s32 c, s32 d);
 void script_start(s32 arg);
 void flag_set(u16 flag);
 s32 flag_test(u16 flag);
@@ -240,10 +240,10 @@ s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3) {
 }
 
 /* Sets flag 0x478 and returns 1 when entry `index` of file table 0x16 is at most 0x2800 bytes
- * (func_002B16C0 rounds to 2 KB); returns `index` otherwise. */
+ * (file_entry_size rounds to 2 KB); returns `index` otherwise. */
 s32 func_0039BA60(s32 index) {
     s32 result;
-    if (func_002B16C0(0x16, index) < 0x2801) {
+    if (file_entry_size(0x16, index) < 0x2801) {
         result = 1;
         flag_set(0x478);
     } else {
@@ -1202,10 +1202,10 @@ s32 script_op_markers_to_actor(void) {
     UnkActor *actor = &g_board_actors[index];
 
     if (g_board_markers != NULL) {
-        func_002B03F0(g_board_markers, actor, 0, 0);
+        xform_move_to(g_board_markers, actor, 0, 0);
     }
     if (D_004FE914 != NULL) {
-        func_002B03F0(D_004FE914, actor, 0, 0);
+        xform_move_to(D_004FE914, actor, 0, 0);
     }
     g_script_data.pos++;
     return 1;
@@ -1216,7 +1216,7 @@ s32 script_op_markers_to_actor(void) {
 s32 script_op_4243C0_3(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[1], 0);
-    func_002B03F0(g_stage->entries[g_board->unkC8], &g_board_actors[index], 0, 0);
+    xform_move_to(g_stage->entries[g_board->unkC8], &g_board_actors[index], 0, 0);
     g_script_data.pos += 2;
     return 1;
 }

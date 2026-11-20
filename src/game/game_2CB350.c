@@ -111,8 +111,8 @@ u32 scene_is_built(StageEntry *entry);
 void func_003651C0(u8 index, s32 mode);
 igRef<igObject> func_003687C0(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 void func_00377E30(UnkActor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
-void func_002B03F0(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
-s32 func_002B13B0(UnkCamNode *node);
+void xform_move_to(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
+s32 xform_is_animating(UnkCamNode *node);
 void entry_chain_resume(StageEntry *entry);
 void entry_chain_pause(StageEntry *entry);
 void func_003255E0(void *obj, UnkColor *color, s32 arg2, s32 arg3);
@@ -129,9 +129,9 @@ IntList *__ct__7IntListFv(IntList *list);
 void __dt__7IntListFv(IntList *list, s32 flags);
 s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 i);
-s32 func_002B17D0(s32 arg0, u16 arg1, u16 arg2);
-s32 func_002B1F30(s32 handle);
-s32 func_002B1EA0(s32 handle);
+s32 file_load_start(s32 arg0, u16 arg1, u16 arg2);
+s32 file_load_done(s32 handle);
+s32 file_load_take(s32 handle);
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
 void func_0014F610(void *p);
 s32 func_00366360(BoardCell *cell);
@@ -283,7 +283,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slot_show);
  * (board_entry_unlink) and stops it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_entry_load);
 
-/* Multi-step: asks the archive for a file (func_002B17D0), waits for it, builds the board from it
+/* Multi-step: asks the archive for a file (file_load_start), waits for it, builds the board from it
  * (board_load), waits for the board's entry and shows the board; the marker position
  * D_004FE940 is reset at the start. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_load);
@@ -301,15 +301,15 @@ s32 script_op_board_parts_load(void) {
     if (on) {
         switch (g_script_data.step) {
         case 0:
-            g_script_data.regs[0].w = func_002B17D0(0, group, id);
+            g_script_data.regs[0].w = file_load_start(0, group, id);
             g_script_data.step += 1;
             break;
         case 1:
-            if (func_002B1F30(g_script_data.regs[0].w) == 0) {
+            if (file_load_done(g_script_data.regs[0].w) == 0) {
                 break;
             }
             g_script_data.regs[1].w = 0;
-            g_script_data.regs[3].w = func_002B1EA0(g_script_data.regs[0].w);
+            g_script_data.regs[3].w = file_load_take(g_script_data.regs[0].w);
             g_script_data.step += 1;
         case 2: {
             u8 *data = (u8 *)g_script_data.regs[3].w;
@@ -638,7 +638,7 @@ s32 script_op_board_cell_effect(void) {
         g_script_data.step += 1;
         break;
     case 1:
-        if (!func_002B13B0(g_camera)) {
+        if (!xform_is_animating(g_camera)) {
             return 1;
         }
         break;
@@ -791,7 +791,7 @@ s32 script_op_board_slots_move(void) {
             pos.y = y;
             pos.z = z;
             pos.w = 1.0f;
-            func_002B03F0(entry, &pos, arg2, arg3);
+            xform_move_to(entry, &pos, arg2, arg3);
         }
     }
     g_script_data.pos += 12;
@@ -1119,7 +1119,7 @@ igVec4f cell_snap(UnkActor *actor);
 
 /* Script opcode: moves the actors of code op[0] (0xFF: all 32) that are on the board and not
  * flagged 0x8000 to where cell_snap puts them, at 1.25 times the height of the cell there
- * (func_002B03F0, time op[1..2], flags op[3..6]). */
+ * (xform_move_to, time op[1..2], flags op[3..6]). */
 s32 script_op_actor_snap_to_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 time = op[2] << 8 | op[1];
@@ -1139,7 +1139,7 @@ s32 script_op_actor_snap_to_cell(void) {
             igVec4f target = cell_snap(actor);
             Board *board = g_board;
             target.y = board->worldHeight(target);
-            func_002B03F0((StageEntry *)actor, &target, time, flags);
+            xform_move_to((StageEntry *)actor, &target, time, flags);
         }
         i++;
         if (code == 0xFF) {
