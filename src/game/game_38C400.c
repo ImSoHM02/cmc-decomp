@@ -68,8 +68,6 @@ extern CardCellRule g_card_cell_rules[19];
 
 extern const u8 D_004242F8[];
 extern UnkBattleCard D_0048FF78[];
-extern u8 D_0048FF7B[][10];
-extern u8 D_0048FF7C[][10];
 extern UnkBattleState *g_battle_state_copies[2];
 
 s32 flag_get_number(u16 first, u16 count);
@@ -1395,13 +1393,13 @@ extern "C" u16 actor_card_price(UnkActor *actor) {
     return value;
 }
 
-/* Removes battle card slot `index` when it is in use: frees its item record (byte 4 of
- * D_0048FF7C) through battle_item_free and clears the slot's flags. */
+/* Removes battle card slot `index` when it is in use: frees its item record (unk4 of
+ * g_battle_state.cards) through battle_item_free and clears the slot's flags. */
 void battle_card_remove(s32 index) {
     u16 *flags = &D_0048FF78[index].flags;
 
     if (*flags & 1) {
-        battle_item_free(D_0048FF7C[index][0]);
+        battle_item_free(g_battle_state.cards[index].unk4);
         *flags = 0;
     }
 }
@@ -1465,10 +1463,10 @@ s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3) {
         card = (UnkBattleCardBits *)&g_battle_state.cards[(u8)index];
         card->id = id;
         card->level = level;
-        D_0048FF7B[(u8)index][0] = arg3;
+        g_battle_state.cards[(u8)index].exp = arg3;
         card->bit4 = 0;
         card->bit5 = 0;
-        D_0048FF7C[(u8)index][0] = battle_item_take(id, level, arg3, 1);
+        g_battle_state.cards[(u8)index].unk4 = battle_item_take(id, level, arg3, 1);
     }
     return index;
 }

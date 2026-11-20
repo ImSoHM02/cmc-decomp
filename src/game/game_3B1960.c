@@ -478,11 +478,6 @@ s32 actor_cell_rule_result(UnkActor *actor);
 void actor_clamp_stats(UnkActor *actor);
 s32 script_op_424660_25(void);
 }
-/* The item number of each card record (UnkBattleCard::unk4 from g_battle_state.cards[0]). */
-typedef struct UnkCardItem3B4 {
-    /* 0x0 */ u8 item;
-    /* 0x1 */ char pad1[9];
-} UnkCardItem3B4;
 
 extern "C" {
 extern u8 g_current_actor;
@@ -492,7 +487,6 @@ extern u16 D_005051A8;
 extern s32 D_0048FDB4;
 extern s32 D_0048FDB8;
 extern s32 D_0048FDBC;
-extern UnkCardItem3B4 D_0048FF7C[];
 extern UnkBattleState *g_battle_state_copies[2];
 void actor_set_card(UnkActor *actor, u32 id, s32 arg2);
 void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
@@ -531,7 +525,7 @@ s32 script_op_424660_25(void) {
     actor_clamp_stats(actor);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
         UnkBattleState *state = g_battle_state_copies[side];
-        UnkBattleItem *item = &state->items[D_0048FF7C[g_board_marker.selectedActor].item];
+        UnkBattleItem *item = &state->items[g_battle_state.cards[g_board_marker.selectedActor].unk4];
         if (item->present && state->parts[item->sub + item->id * 5].flag13) {
             found = true;
         }
@@ -540,7 +534,7 @@ s32 script_op_424660_25(void) {
     battle_card_add(g_board_marker.selectedActor, id, 1, 0);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2 && found) {
         UnkBattleState *state = g_battle_state_copies[side];
-        s32 k = D_0048FF7C[g_board_marker.selectedActor].item;
+        s32 k = g_battle_state.cards[g_board_marker.selectedActor].unk4;
         if (state->items[k].present) {
             state->parts[state->items[k].sub + state->items[k].id * 5].flag13 = 1;
         }
@@ -756,7 +750,7 @@ s32 script_op_424660_32(void) {
     battle_card_add(g_current_actor, id, 1, 0);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2 && found) {
         UnkBattleState *state = g_battle_state_copies[side];
-        s32 k = D_0048FF7C[g_current_actor].item;
+        s32 k = g_battle_state.cards[g_current_actor].unk4;
         if (state->items[k].present) {
             state->parts[state->items[k].sub + state->items[k].id * 5].flag13 = 1;
         }

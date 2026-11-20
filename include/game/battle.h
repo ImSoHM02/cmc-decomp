@@ -61,7 +61,8 @@ typedef struct UnkPlayer {
     /* 0x02 */ u16 unk02;
     /* 0x04 */ u16 unk04;
     /* 0x06 */ u16 unk06; /* the upper bound of unk04 (script_op_points_add_actor_gain) */
-    /* 0x08 */ char pad08[4];
+    /* 0x08 */ s16 unk08; /* set with unk0A by script_op_player_values_set */
+    /* 0x0A */ s16 unk0A;
     /* 0x0C */ u16 unk0C;
     /* 0x0E */ u8 unk0E;
     /* 0x0F */ u8 unk0F;
@@ -189,7 +190,8 @@ typedef struct UnkBattleVars {
     /* 0x0152 */ char pad0152[6];
     /* 0x0158 */ s64 unk158; /* split name D_0048FF38; compared with a saved copy's (script_op_card_list_cursor_to_record) */
     /* 0x0160 */ s16 unk160;
-    /* 0x0162 */ char pad0162[0x20];
+    /* 0x0162 */ char pad0162[0xC];
+    /* 0x016E */ u16 unk16E[10]; /* a file of message group 0xE per page, 0xFFFF for none (game_2E7D50, split name D_0048FF4E) */
     /* 0x0182 */ u8 playTimeState;
     /* 0x0183 */ u8 playHours;
     /* 0x0184 */ u8 playMinutes;

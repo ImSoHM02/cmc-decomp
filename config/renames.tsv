@@ -5140,3 +5140,8 @@ func_001BDFA0	ig_psx2_visual_context_set_color_scaler_state	function	aread11	sto
 func_001BE000	ig_psx2_visual_context_set_color_scaler_value	function	aread11	stores igPsx2VisualContext::_colorScalerValue (counter D_00472058) and sends it with _colorScalerState to func_0023F310
 func_001BDB80	ig_psx2_visual_context_set_render_sides	function	aread11	whole body stores igPsx2VisualContext::_renderSides, counting an unchanged value in D_00472038
 func_001BE2B0	ig_psx2_visual_context_set_multi_pass_num	function	aread11	stores igPsx2VisualContext::_bMultiPassNum (counter D_00472074), sends it to func_00251DD0 and sets PS2 state 0x17 only for more than one pass in multistage mode
+# fold17, 2026-11-20
+UnkBattleState	BattleState	type	fold17	the battle state block at g_battle_state (0x2868 bytes; its copies at g_battle_state_copies and D_00493358 have the same size, game_37E970's memcpy)
+UnkPlayer.unk00	points	field	fold17	a player's points: game_37E970 adds the gain at 0x04 and clamps the sum to 0x02 (script_op_points_add_gain); actor_can_pay_cost compares it with the cost
+UnkPlayer.unk02	pointsBound	field	fold17	the upper bound of points (the clamp in game_37E970's points opcodes)
+D_0048FF78	g_battle_cards	data	orchestrator	g_battle_state.cards (0x48FDE0 + 0x198) under its own label: battle_card_add/battle_card_remove address it so (ruling fold17); read16 and propose1 proposed the name
