@@ -391,7 +391,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BEF40);
 /* Counts how many conditions of list `list` (0 or 1) of actor `index`'s AISettings hold, for
  * func_003C45C0 to compare with needA or needB. The enemy the tests look at comes from
  * ai_pick_enemy with modeA or modeB; each condition's test (bits 0-4, jtbl_00459C10; 0 compares
- * D_0048FF2F with its argument, 1 counts side 0's live actors; others use ai_build_threat_map,
+ * g_battle_turn with its argument, 1 counts side 0's live actors; others use ai_build_threat_map,
  * func_003BD880, actor_cell_rule_met and battle_effect_damage_list) is negated by bit 7; a
  * failed condition with bit 5 returns 0, and when there are bit-6 conditions and all of them
  * hold it returns condCounts instead. Returns 0 for an actor that is not live, is card info
@@ -1909,10 +1909,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CABC0);
  * at D_005097C0 + 0x10E + index (ai_pick_enemy mode 2 picks the lowest number). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rank_attackers);
 
-/* A decision stage of script_op_ai_turn: keeps an actor across turns in D_005098EE (0xFF none)
- * and, while that actor is live and may act within the player's cost limit (D_004906A8), lets
- * func_003CB8F0 choose its move; the actor is picked from the settings at D_0049072B. Returns
- * 0x8000 + func_003CB8F0's move, or `prev`. */
+/* The third decision stage of script_op_ai_turn, only for an actor `index` of AI level 7 or more
+ * (the level nibble at D_0049072B): keeps an actor of its side in D_005098EE (0xFF none) across
+ * calls while it is live and may act within the player's cost limit (D_004906A8), else picks
+ * the side's actor with the highest ai_rank_attackers number (not card 0x115, up to three
+ * tries), and lets func_003CB8F0 choose its move. Returns 0x8000 + that move, or `prev`. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB3E0);
 
 /* Chooses a move for actor `index` for func_003CB3E0: rebuilds its move list (ai_select_actors,
