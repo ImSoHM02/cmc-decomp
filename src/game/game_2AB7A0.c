@@ -1625,9 +1625,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", entry_copy_node_matrix);
 s32 entry_copy_node_position(StageEntry *entry, s32 pair) {
     StageEntry *src = g_stage->entries[pair & 0xFFFF];
     igMatrix44f matrix;
+    f32 *row;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
 
     actor_node_matrix(src, &matrix, (pair >> 16) & 0xFFFF);
-    *(igVec4f *)entry->pose.m.m[3] = *(igVec4f *)matrix.m[3];
+    row = matrix.m[3];
+    x = row[0];
+    y = row[1];
+    z = row[2];
+    w = row[3];
+    entry->pose.m.m[3][0] = x;
+    entry->pose.m.m[3][1] = y;
+    entry->pose.m.m[3][2] = z;
+    entry->pose.m.m[3][3] = w;
     return 1;
 }
 #else
