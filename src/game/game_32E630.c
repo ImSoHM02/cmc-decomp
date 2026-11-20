@@ -1054,6 +1054,15 @@ s32 func_00333900(Clip *clip, igObject *object, s32 arg2) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333900);
 #endif
 
+/* Reads an open clip file's infos on the loader thread (stage_loader_job_run's job type 3, for the
+ * clips the renderer loads); the same steps as the second half of clip_poll_load.
+ * - igDataPumpInfo pumps into the info kept at 0x08, igActorInfo word 0x1C to 0x30 of its list's
+ *   first entry, igSceneInfo to 0x00 (func_001691F0 by the name at 0x38).
+ * - The first igActorInfo (unless flag 0x40000000), else igSceneInfo's "_sceneGraph" with the
+ *   igAnimationDatabase (func_00333FB0), goes to func_00333260; the scene graph goes to 0x04
+ *   and to func_003347A0.
+ * - Closes the name (func_00168E40, func_00151C80), puts igFile's proxy back from 0x50, frees the
+ *   data when flag 0x10 is set and sets flag 0x100; the job status is D_0042B278. Returns 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003339E0);
 
 void func_00333FB0(Clip *clip, UnkObjRef *ref) {
