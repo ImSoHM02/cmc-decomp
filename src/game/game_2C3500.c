@@ -116,8 +116,9 @@ extern "C" s32 script_op_nop_415410_20(void) {
  * its result. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_stage);
 
-/* Script opcode run in steps (g_script_subop), read from the m2c draft only: makes a stage entry
- * with the id special_id_get(op[0..1]) for archive kind and id from the operands, straight from
+/* Entry 0 of the stage opcode table D_00415470, run in steps (g_script_subop), read from the m2c draft
+ * only: makes a stage entry with the id special_id_get(op[0..1]) for archive kind and id from the
+ * operands (stage_find_id looks for one with that id first), straight from
  * stage_entry_create_short when file_entry_size(kind, id) is 0, otherwise by loading the file
  * (file_load_start) into stage_entry_create_parts as script_op_entry_load does; then clip 9 and
  * actor_make_lists once built, freeing the loaded data. Returns 0x80 while waiting. */
