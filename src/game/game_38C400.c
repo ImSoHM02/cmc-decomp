@@ -835,8 +835,18 @@ s32 battle_card_parts_missing(u16 id, u8 side) {
     return 0;
 }
 
-/* A 5104-byte check the command menu (msg_field_command_menu) and the enemy AI ask about an
- * actor, built on battle_card_parts_missing and game flags; not read yet. */
+/* Lists the groups of neighbouring actors of the side to move (g_battle_player) that match a card
+ * combination, for the command menu (msg_field_command_menu), the AI and two script opcodes.
+ * Candidates: placed actors (flag 0x78 bit 0) of slots 0-15 or 16-31 whose word 0x140 is below
+ *   the player's 0x8C8 (or flag 0x4A6), with their cells; two candidates are neighbours when
+ *   their cells are at most one apart in x and z.
+ * Groups: each of the 18 entries of D_004240C0 names up to five cards of the D_00423E20 table
+ *   (18-byte records, card id in the low 9 bits, a level in the top 7 of byte 1); groups of 2, 3
+ *   or 5 linked actors with those cards (and the level unless flag 0x4A6) whose result passes
+ *   battle_card_parts_missing and whose summed words 0x140 stay within the player's 0x8C8 are
+ *   added once each to D_005041A0 (16-byte records: actor mask, result at 0x08, cost at 0x0A,
+ *   0 under flag 0x4A6), counted in D_005051A0.
+ * Last, every actor in a listed group gets bit 7 of byte 0x134. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393C50);
 
 /* Returns the first side's share, in percent, of both sides' strength: members' info 0x08 summed
