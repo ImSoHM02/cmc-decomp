@@ -13,6 +13,7 @@
 #include "game/script.h"
 #include "game/stage.h"
 #include "game/hitarea.h"
+#include "game/card.h"
 extern "C" {
 s32 board_tile_solid(void *self, s32 id);
 }
@@ -706,10 +707,59 @@ s32 script_op_return(void) {
     return 1;
 }
 
+extern "C" {
+extern u8 g_current_actor;
+extern u16 D_00505218;
+extern UnkActor D_004FEC70[];
+}
+
 /* Script opcode: the pad steps the card id D_00505218 down (0x10) or up (0x40) through 0..0x118
- * on the actor D_004FEC70 (actor_set_card, mode 1), skipping cards whose D_0041AB90 record has a
- * zero low nibble; the leader card 0x115 takes a record by level. */
+ * on the actor D_004FEC70 (actor_set_card, mode 1), repeating while the card's D_0041AB90 record
+ * has a zero type (the leader card 0x115 takes a record by level, Actor_cardRecordId); then sets
+ * g_current_actor to 1, sets the card once more and returns 0x81. */
+#ifdef NON_MATCHING
+s32 script_op_pad_pick_card(void) {
+    UnkActor *actor = D_004FEC70;
+
+    if (D_00486652 & 0x10) {
+        if (D_00505218 > 0) {
+            D_00505218--;
+        } else {
+            D_00505218 = 0x118;
+        }
+        actor_set_card(D_004FEC70, D_00505218, 1);
+        while (D_0041AB90[Actor_cardRecordId(actor)].type == 0) {
+            if (D_00505218 > 0) {
+                D_00505218--;
+            } else {
+                D_00505218 = 0x118;
+            }
+            actor_set_card(D_004FEC70, D_00505218, 1);
+        }
+    }
+    if (D_00486652 & 0x40) {
+        if (D_00505218 < 0x118) {
+            D_00505218++;
+        } else {
+            D_00505218 = 0;
+        }
+        actor_set_card(D_004FEC70, D_00505218, 1);
+        while (D_0041AB90[Actor_cardRecordId(actor)].type == 0) {
+            if (D_00505218 < 0x118) {
+                D_00505218++;
+            } else {
+                D_00505218 = 0;
+            }
+            actor_set_card(D_004FEC70, D_00505218, 1);
+        }
+    }
+    g_current_actor = 1;
+    actor_set_card(D_004FEC70, D_00505218, 1);
+    return 0x81;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_pad_pick_card);
+#endif
 
 /* Picks the sub-script battle_side_start_script starts for a side, from the attack state, the turn, game
  * flags, func_00395040's strength share and rand_n; returns through its pointer arguments. The
