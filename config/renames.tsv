@@ -4450,3 +4450,5 @@ D_004242A0	g_stage_chars	data	read46	five player-character ids per stage (index 
 # cdraft7, 2026-11-20
 script_op_424660_10	script_op_side_level_sum	function	cdraft7	clears 0x156 of the 32 board actors, then D_00504188 = D_004242E0[stage] + (level + 1) of each live active-side actor after the first whose info bit 3 of 0x10 is clear, at most 100
 D_00504188	g_side_level_sum	data	cdraft7	u16 set by script_op_424660_10, written as a three-digit number in game_34A070
+# orchestrator, 2026-11-20 (field proposal of read47)
+UnkActorInfo.unk07	scriptCounter	field	read47	a per-actor counter the scripts change and rank (script_op_actor_counter_change, script_op_select_highest_counter)
