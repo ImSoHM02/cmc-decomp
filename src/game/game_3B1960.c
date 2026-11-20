@@ -7,40 +7,47 @@
 extern "C" void ai_rank_attackers(void);
 extern "C" UnkActor D_004FEC70[];
 
-/* Event-script opcode handlers for the shop and the monsters' level-ups (docs/game-engine.md,
- * "Event scripts"), and from func_003B84C0 a 0x30-byte loader object. Compiled as C++, so the
- * func_XXXXXXXX names are declared extern "C" below. */
+/* Event-script opcode handlers: entries 5-47 of script_op_exp's table jtbl_00424660 (level-ups,
+ * the shop and the actor sets) and the table jtbl_00424B70 with its dispatcher func_003B7810
+ * (actor level, experience, info bits, hp); then the creation, per-frame step and load buffer
+ * of the file request queue g_file_queue (game_3B8680). Compiled as C++, so the func_XXXXXXXX
+ * names are declared extern "C" below. */
 
-/* The 0x30-byte object at g_file_queue (func_003B84C0, func_003B8540). */
 extern "C" u16 D_00486652;
 extern "C" void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+/* The file request queue g_file_queue (0x30 bytes; game_3B8680's FileQueue, which names the
+ * fields): func_003B84C0 creates it, func_003B8540 clears it, func_003B8580 gives it its
+ * load buffer. */
 typedef struct UnkLoader {
     /* 0x00 */ s32 flags;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
+    /* 0x04 */ s32 state;
+    /* 0x08 */ s32 loadedCount;
+    /* 0x0C */ s32 count;
+    /* 0x10 */ s32 bufUsed;
+    /* 0x14 */ s32 items;
+    /* 0x18 */ s32 capacity;
+    /* 0x1C */ s32 buf;
+    /* 0x20 */ s32 bufBlock;
+    /* 0x24 */ s32 bufSize;
+    /* 0x28 */ s32 pool;
+    /* 0x2C */ s32 delay; /* a float in file_queue_update; cleared as a word here */
 } UnkLoader;
 
-/* The state of the shop opcodes (D_00504170; view). */
+/* D_00504170 (view): points the player spreads over three rows of a menu (script_op_424660_8).
+ * After a level-up (script_op_424660_7: 3 points) the rows add to the player's nibbles at 0x24
+ * and 0x25 (script_op_424660_9); script_op_424660_40/_42 use the same state with 200 points,
+ * row bases 0x32 and 0xA0 and the count at 0x04 for the money. */
 typedef struct UnkShopState {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;
+    /* 0x00 */ u16 row1Points;
+    /* 0x02 */ u16 row0Points;
     /* 0x04 */ u16 unk04;
     /* 0x06 */ char pad06[2];
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ u16 unk0C;
+    /* 0x08 */ s16 row1Base;
+    /* 0x0A */ s16 row0Base;
+    /* 0x0C */ u16 row2Points;
     /* 0x0E */ u8 unk0E;
     /* 0x0F */ char pad0F;
-    /* 0x10 */ u16 unk10;
+    /* 0x10 */ u16 pointsLeft;
     /* 0x12 */ char pad12;
     /* 0x13 */ u8 unk13;
 } UnkShopState;
@@ -88,7 +95,7 @@ s32 flag_get_number(u16 first, u16 count);
 void battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
 void func_00393C50(void);
 void *__nw__FUi(u32 size);
-void file_queue_update(UnkLoader *loader);
+void file_queue_update(UnkLoader *queue);
 
 s32 script_op_424660_5(void);
 s32 script_op_424660_6(void);
@@ -128,9 +135,11 @@ s32 script_op_424B70_14(void);
 s32 script_op_424B70_15(void);
 void func_003B84C0(void);
 void func_003B8510(void);
-UnkLoader *func_003B8540(UnkLoader *loader);
+UnkLoader *func_003B8540(UnkLoader *queue);
 }
 
+/* Script opcode: turns an actor's experience into levels (100 a level) for the attacker (op[0] 0),
+ * the target (1) or the selected actor; flag 0x4C9 ends set when the actor reaches level 9. */
 s32 script_op_424660_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor;
@@ -153,6 +162,7 @@ s32 script_op_424660_5(void) {
     return 1;
 }
 
+/* Script opcode: jumps by the s16 operand when the selected actor is a leader (actor 0 or 0x10). */
 s32 script_op_424660_6(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (g_selected_actor == 0 || g_selected_actor == 0x10) {
@@ -164,15 +174,20 @@ s32 script_op_424660_6(void) {
     }
 }
 
+/* Script opcode: clears the counts at 0x00-0x04 and 0x0C of D_00504170 and sets 0x10 to 3. */
 s32 script_op_424660_7(void) {
     D_00504170.unk04 = 0;
-    D_00504170.unk02 = 0;
-    D_00504170.unk00 = 0;
-    D_00504170.unk0C = 0;
-    D_00504170.unk10 = 3;
+    D_00504170.row0Points = 0;
+    D_00504170.row1Points = 0;
+    D_00504170.row2Points = 0;
+    D_00504170.pointsLeft = 3;
     return 1;
 }
 
+/* Script opcode: the pad edits D_00504170's row points: up and down move the menu cursor over
+ * three rows, right spends a point on the row (the row plus the player's nibble stays below 10),
+ * left takes it back; start ends with a jump by op[0..1] when no points are left, else by
+ * op[2..3] plus 2. Waits (0x80) while nothing is pressed. */
 #ifdef NON_MATCHING
 extern "C" s32 script_op_424660_8(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -199,32 +214,32 @@ extern "C" s32 script_op_424660_8(void) {
         cursor->unk0C = cursor->value;
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (D_00486652 & 0x20) {
-        if (D_00504170.unk10 > 0) {
+        if (D_00504170.pointsLeft > 0) {
             switch (cursor->value) {
             case 0:
-                if (D_00504170.unk02 + g_battle_state.players[idx].unk24_4 < 10) {
-                    D_00504170.unk02++;
+                if (D_00504170.row0Points + g_battle_state.players[idx].unk24_4 < 10) {
+                    D_00504170.row0Points++;
                     changed = 1;
-                    D_00504170.unk10--;
+                    D_00504170.pointsLeft--;
                     snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 } else {
                     snd_channel_play_scaled(3, 0x40, 0, 120.0f);
                 }
                 break;
             case 1:
-                if (D_00504170.unk00 + g_battle_state.players[idx].unk25_0 < 10) {
-                    D_00504170.unk00++;
+                if (D_00504170.row1Points + g_battle_state.players[idx].unk25_0 < 10) {
+                    D_00504170.row1Points++;
                     changed = 1;
-                    D_00504170.unk10--;
+                    D_00504170.pointsLeft--;
                     snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 } else {
                     snd_channel_play_scaled(3, 0x40, 0, 120.0f);
                 }
                 break;
             case 2:
-                if (D_00504170.unk0C + g_battle_state.players[idx].unk24_0 < 10) {
-                    D_00504170.unk0C++;
-                    D_00504170.unk10--;
+                if (D_00504170.row2Points + g_battle_state.players[idx].unk24_0 < 10) {
+                    D_00504170.row2Points++;
+                    D_00504170.pointsLeft--;
                     changed = 1;
                     snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 } else {
@@ -238,29 +253,29 @@ extern "C" s32 script_op_424660_8(void) {
     } else if (D_00486652 & 0x80) {
         switch (cursor->value) {
         case 0:
-            if (D_00504170.unk02 > 0) {
-                D_00504170.unk02--;
+            if (D_00504170.row0Points > 0) {
+                D_00504170.row0Points--;
                 changed = 1;
-                D_00504170.unk10++;
+                D_00504170.pointsLeft++;
                 snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             } else {
                 snd_channel_play_scaled(3, 0x40, 0, 120.0f);
             }
             break;
         case 1:
-            if (D_00504170.unk00 > 0) {
-                D_00504170.unk00--;
+            if (D_00504170.row1Points > 0) {
+                D_00504170.row1Points--;
                 changed = 1;
-                D_00504170.unk10++;
+                D_00504170.pointsLeft++;
                 snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             } else {
                 snd_channel_play_scaled(3, 0x40, 0, 120.0f);
             }
             break;
         case 2:
-            if (D_00504170.unk0C > 0) {
-                D_00504170.unk0C--;
-                D_00504170.unk10++;
+            if (D_00504170.row2Points > 0) {
+                D_00504170.row2Points--;
+                D_00504170.pointsLeft++;
                 changed = 1;
                 snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             } else {
@@ -269,7 +284,7 @@ extern "C" s32 script_op_424660_8(void) {
             break;
         }
     } else if (D_00486652 & 8) {
-        if (D_00504170.unk10 == 0) {
+        if (D_00504170.pointsLeft == 0) {
             g_script_data.pos += (s16)((op[1] << 8) | op[0]);
             return 1;
         }
@@ -288,17 +303,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_8);
 #endif
 
 /* NonMatching (docs/hard-functions.md): the actor address is scheduled before the first
- * nibble's load. Script opcode: adds the shop state's counts to the current player's nibbles at
- * 0x24/0x25, then levels the current actor up while its experience is 100 or more (as
+ * nibble's load. Script opcode: adds the row points of D_00504170 to the current player's
+ * nibbles at 0x24/0x25, then levels the current actor up while its experience is 100 or more (as
  * script_op_424660_5). */
 #ifdef NON_MATCHING
 extern "C" s32 script_op_424660_9(void) {
     UnkPlayer *player = &g_battle_state.players[(u8)(g_selected_actor / 2)];
     UnkActor *actor = &g_board_actors[g_selected_actor];
 
-    player->unk24_4 += D_00504170.unk02;
-    player->unk25_0 += D_00504170.unk00;
-    player->unk24_0 += D_00504170.unk0C;
+    player->unk24_4 += D_00504170.row0Points;
+    player->unk25_0 += D_00504170.row1Points;
+    player->unk24_0 += D_00504170.row2Points;
     flag_clear(0x4C9);
     while (actor->info->exp >= 100) {
         actor->info->exp -= 100;
@@ -348,6 +363,7 @@ extern "C" s32 script_op_424660_13(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_13);
 #endif
 
+/* Script opcode: sets the selected actor's experience to 0. */
 s32 script_op_424660_14(void) {
     UnkActor *actor = &g_board_actors[g_selected_actor];
     actor->info->exp = 0;
@@ -367,8 +383,13 @@ extern "C" s32 script_op_424660_15(void) {
     return 1;
 }
 
+/* Script opcode: works out the money reward D_00504190 (paid by script_op_424660_17): the base
+ * D_0050418C from the u16 table D_00424308 at D_0048FF28, plus D_0050418E = the second side's
+ * live actors (16-31, flags bit 0) times 5% of the base, plus D_004906B0, at most 999. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_16);
 
+/* Script opcode: adds D_00504190 (set by script_op_424660_16) to the first player's money,
+ * capped at 99999. */
 #ifdef NON_MATCHING
 s32 script_op_424660_17(void) {
     u32 limit = 99999;
@@ -382,6 +403,8 @@ s32 script_op_424660_17(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_17);
 #endif
 
+/* Script opcode: makes the actor chosen in the menu (D_004933B0) the current one and sets
+ * flag 0x4A9 when it is live; otherwise clears the flag. */
 s32 script_op_424660_18(void) {
     u8 id = D_004933B0[g_actor_set.menu.index];
     UnkActor *actor = &g_board_actors[id];
@@ -396,6 +419,8 @@ s32 script_op_424660_18(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_19);
 
+/* Script opcode: sets flag4 of the operand actor's card record and its info bit 4, and, for the
+ * first side unless flag number 0x445 is 2, bit 14 of its item record. What the bits mean is not known. */
 s32 script_op_424660_20(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor;
@@ -413,6 +438,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_21);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_22);
 
+/* Script opcode: jumps by the s16 operand when D_00504192 is below D_00504193. */
 s32 script_op_424660_23(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (D_00504192 < D_00504193) {
@@ -506,6 +532,8 @@ s32 script_op_424660_25(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_25);
 #endif
 
+/* Script opcode: clears the operand actor's effect fields and state, then fills script registers
+ * 0-3 with 1, its card id (+0x200 on the second side), its owner | 0x80 and its index. */
 s32 script_op_424660_26(void) {
     s32 index = (u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor = &g_board_actors[index];
@@ -527,6 +555,8 @@ s32 script_op_424660_26(void) {
     return 1;
 }
 
+/* Script opcode: writes the operand actor's level and experience back to its card record
+ * (battle_card_set_level). */
 s32 script_op_424660_27(void) {
     u8 id = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor = &g_board_actors[id];
@@ -536,6 +566,7 @@ s32 script_op_424660_27(void) {
     return 1;
 }
 
+/* Script opcode: calls func_00393C50. */
 s32 script_op_424660_28(void) {
     func_00393C50();
     return 1;
@@ -710,6 +741,7 @@ s32 script_op_424660_32(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_32);
 #endif
 
+/* Script opcodes 33, 34, 38 and 39 do nothing and go on. */
 s32 script_op_424660_33(void) {
     return 1;
 }
@@ -718,6 +750,8 @@ s32 script_op_424660_34(void) {
     return 1;
 }
 
+/* Script opcode: as script_op_424660_20 for a first-side actor only, the item bit only when flag
+ * number 0x445 is 0. */
 s32 script_op_424660_35(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor;
@@ -745,15 +779,17 @@ s32 script_op_424660_39(void) {
     return 1;
 }
 
+/* Script opcode: sets the starting values of D_00504170 (0xA0, 0x32, counts 0), the first player's
+ * money to 400 and both D_00486672 entries to 0xCF0, 10, 3. */
 s32 script_op_424660_40(void) {
-    D_00504170.unk08 = 0xA0;
-    D_00504170.unk0A = 0x32;
+    D_00504170.row1Base = 0xA0;
+    D_00504170.row0Base = 0x32;
     D_00504170.unk04 = 0;
-    D_00504170.unk02 = 0;
-    D_00504170.unk00 = 0;
-    D_00504170.unk0C = 0;
+    D_00504170.row0Points = 0;
+    D_00504170.row1Points = 0;
+    D_00504170.row2Points = 0;
     g_battle_state.players[0].money = 0x190;
-    D_00504170.unk10 = 0xC8;
+    D_00504170.pointsLeft = 0xC8;
     D_00504170.unk0E = 0;
     D_00504170.unk13 = 0;
     D_00486672[0].unk00 = 0xCF0;
@@ -767,10 +803,12 @@ s32 script_op_424660_40(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_41);
 
+/* Script opcode: stores D_00504170's two sums in the first player's 0x1E and 0x20 and sets its
+ * money to 400 plus the count at 0x04, at most 999. */
 s32 script_op_424660_42(void) {
     s32 v;
-    g_battle_state.players[0].unk1E = D_00504170.unk0A + D_00504170.unk02;
-    g_battle_state.players[0].unk20 = D_00504170.unk08 + D_00504170.unk00;
+    g_battle_state.players[0].unk1E = D_00504170.row0Base + D_00504170.row0Points;
+    g_battle_state.players[0].unk20 = D_00504170.row1Base + D_00504170.row1Points;
     v = D_00504170.unk04 + 400;
     if (v < 999) {
         g_battle_state.players[0].money = v;
@@ -780,6 +818,8 @@ s32 script_op_424660_42(void) {
     return 1;
 }
 
+/* Script opcode: when the actor chosen in the menu is live, makes it the current one and jumps
+ * by the s16 operand; otherwise goes on. */
 s32 script_op_424660_43(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 id = D_004933B0[g_actor_set.menu.index];
@@ -794,6 +834,8 @@ s32 script_op_424660_43(void) {
     }
 }
 
+/* Script opcode: clears the six menu values, sets D_00490680 to 0x1F and the first D_00486672
+ * entry to 0xF0, 0x1E, 4. */
 s32 script_op_424660_44(void) {
     g_actor_set.menu.values[0] = 0;
     g_actor_set.menu.values[1] = 0;
@@ -810,6 +852,7 @@ s32 script_op_424660_44(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_45);
 
+/* Script opcode: jumps by the s16 operand when this side's leader (actor 0 or 16) is live. */
 s32 script_op_424660_46(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 side = 0;
@@ -826,6 +869,8 @@ s32 script_op_424660_46(void) {
     }
 }
 
+/* Script opcode: jumps by the s16 operand after the actor byte when that actor has an owner,
+ * unless flag number 0x445 is 2. */
 s32 script_op_424660_47(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
@@ -842,15 +887,20 @@ s32 script_op_424660_47(void) {
     }
 }
 
+/* Dispatcher of jtbl_00424B70 by the sub-opcode g_script_subop; returns the handler's result.
+ * Most handlers set an actor's level, experience, info bits, byte 7 or hp. */
 s32 func_003B7810(void) {
     return jtbl_00424B70[g_script_data.args[0]]();
 }
 
+/* Script opcode: skips its 2-byte operand. */
 s32 script_op_424B70_0(void) {
     g_script_data.pos += 2;
     return 1;
 }
 
+/* Script opcode: sets the operand actor's card level to op[1], adds op[2] to its experience (or
+ * sets it when 0), and copies both to the actor's info. */
 s32 script_op_424B70_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[0], 0);
@@ -868,6 +918,7 @@ s32 script_op_424B70_1(void) {
     return 1;
 }
 
+/* Script opcode: sets info bit 5 of the operand actor to op[1]. */
 s32 script_op_424B70_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[0], 0);
@@ -1021,6 +1072,7 @@ extern "C" s32 script_op_424B70_7(void) {
     return 1;
 }
 
+/* Script opcode: restores the operand actor's hp to its maximum and clears its state. */
 s32 script_op_424B70_8(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
     actor->info->hp = actor->maxHp;
@@ -1029,6 +1081,7 @@ s32 script_op_424B70_8(void) {
     return 1;
 }
 
+/* Script opcodes 9-14 do nothing and go on. */
 s32 script_op_424B70_9(void) {
     return 1;
 }
@@ -1053,42 +1106,54 @@ s32 script_op_424B70_14(void) {
     return 1;
 }
 
+/* Script opcode: clears flag 0x470. */
 s32 script_op_424B70_15(void) {
     flag_clear(0x470);
     return 1;
 }
 
+/* Creates the file request queue g_file_queue (an empty 0x30-byte queue, func_003B8540) when
+ * there is none; called once from game_init. */
 void func_003B84C0(void) {
     if (g_file_queue == 0) {
-        UnkLoader *loader = (UnkLoader *)__nw__FUi(0x30);
-        if (loader != 0) {
-            loader = func_003B8540(loader);
+        UnkLoader *queue = (UnkLoader *)__nw__FUi(0x30);
+        if (queue != 0) {
+            queue = func_003B8540(queue);
         }
-        g_file_queue = loader;
+        g_file_queue = queue;
     }
 }
 
+/* Steps g_file_queue each frame (file_queue_update) once it exists; called from game_frame. */
 void func_003B8510(void) {
     if (g_file_queue != 0) {
         file_queue_update(g_file_queue);
     }
 }
 
-UnkLoader *func_003B8540(UnkLoader *loader) {
-    loader->flags = 0;
-    loader->unk04 = 0;
-    loader->unk08 = 0;
-    loader->unk0C = 0;
-    loader->unk10 = 0;
-    loader->unk14 = 0;
-    loader->unk18 = 0;
-    loader->unk1C = 0;
-    loader->unk20 = 0;
-    loader->unk24 = 0;
-    loader->unk28 = 0;
-    loader->unk2C = 0;
-    return loader;
+/* Constructor of the file request queue: clears all twelve words (no requests, no buffer) and
+ * returns the queue. */
+UnkLoader *func_003B8540(UnkLoader *queue) {
+    queue->flags = 0;
+    queue->state = 0;
+    queue->loadedCount = 0;
+    queue->count = 0;
+    queue->bufUsed = 0;
+    queue->items = 0;
+    queue->capacity = 0;
+    queue->buf = 0;
+    queue->bufBlock = 0;
+    queue->bufSize = 0;
+    queue->pool = 0;
+    queue->delay = 0;
+    return queue;
 }
 
+/* Gives the queue its shared load buffer: `size` bytes (allocated rounded up to 0x40, aligned
+ * to 0x40) from pool `pool` (clamped to -2 at least; 0 when mem_can_alloc says it will not fit),
+ * keeping size and pool at 0x24 and 0x28 and setting state 3. Returns 1, 0 when the allocation
+ * fails (pool -1, no buffer), or -1 when flags bit 0 is set or a buffer is already there.
+ * The caller func_00377660 asks for 0x600000 bytes from pool 0. mem_alloc_zeroed's allocator
+ * does not use the pool argument, so what the pool number selects is not confirmed. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B8580);
 

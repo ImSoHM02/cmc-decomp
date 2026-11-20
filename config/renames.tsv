@@ -3669,3 +3669,31 @@ D_004934B8	g_part_list	data	read35	u16 list of part numbers (script_op_4594B0_42
 D_004934BC	g_part_marks	data	read35	one 6-byte entry per part (0x578); bit 1 marks the part for sale (script_op_4594B0_43, _44)
 UnkShopStats	PartCounts	type	read35	D_004934B4: part counts per element, slotted and free totals, marked count
 UnkShopEntry	PartMark	type	read35	entry of D_004934BC, one per part; flag bit 1 marks it for sale
+# read36, 2026-11-20 (game_3B1960: entries 5-47 of script_op_exp's table jtbl_00424660, the actor table jtbl_00424B70, and the creation of the file request queue g_file_queue)
+func_003B84C0	file_queue_create	function	read36	game_init's call: allocates 0x30 bytes and runs func_003B8540 into g_file_queue when it is 0
+func_003B8510	file_queue_frame	function	read36	game_frame's call: file_queue_update(g_file_queue) when the queue exists
+func_003B8540	file_queue_init	function	read36	clears the 12 words of the new FileQueue and returns it; read2 ruling form (proposed Loader_ctor: the object is the FileQueue)
+func_003B8580	file_queue_alloc_buffer	function	read36	sets buf/bufBlock (0x1C/0x20) from mem_alloc_zeroed, size 0x24, pool 0x28, state 3; -1 when buf is already set
+UnkLoader@game_3B1960	FileQueue	type	read36	the object at g_file_queue; same layout as game_3B8680's FileQueue
+script_op_424660_5	script_op_exp_level_up	function	read36	turns the attacker's, target's or selected actor's info exp into levels, 100 a level; flag 0x4C9 at level 9
+script_op_424660_6	script_op_jump_if_leader_selected	function	read36	jumps by op[0..1] when g_selected_actor is 0 or 0x10 (the two leaders)
+script_op_424660_14	script_op_exp_clear	function	read36	sets the selected actor's info exp to 0
+script_op_424660_17	script_op_money_add_reward	function	read36	adds D_00504190 to players[0].money, capped at 99999
+script_op_424660_18	script_op_menu_actor_make_current	function	read36	makes the menu's chosen actor (D_004933B0) current when live, flag 0x4A9 set, else clears 0x4A9
+script_op_424660_26	script_op_actor_clear_effects	function	read36	clears the actor's effect fields and state, regs 0-3 = 1, id (+0x200 second side), owner | 0x80, index
+script_op_424660_27	script_op_card_store_level	function	read36	battle_card_set_level with the actor's info level and exp
+script_op_424660_43	script_op_menu_actor_jump_if_live	function	read36	makes the menu's chosen actor current and jumps by op[0..1] when it is live
+script_op_424660_46	script_op_jump_if_leader_live	function	read36	jumps by op[0..1] when this side's leader (actor 0 or 16) has flags bit 0
+func_003B7810	script_op_actor_info	function	read36	dispatcher of jtbl_00424B70 by g_script_subop; most handlers set an actor's info level, exp, bits, byte 7 or hp
+script_op_424B70_1	script_op_card_set_level	function	read36	sets the card record's level to op[1], adds op[2] to its exp, copies both to the actor's info
+script_op_424B70_8	script_op_actor_heal	function	read36	sets the actor's info hp to its maxHp and its state to 0
+script_op_424660_7	script_op_points_reset	function	read36	clears D_00504170's three row points and gives it 3 points to spend (pointsLeft 0x10)
+script_op_424660_8	script_op_points_edit	function	read36	pad up/down moves the row cursor, right/left spends or returns a point (row + player nibble < 10); was called a shop count opcode (gamebig8): no shop data is read
+script_op_424660_9	script_op_points_apply	function	read36	adds the three row points to the player's nibbles at 0x24/0x25, then levels the actor up as script_op_424660_5
+D_00504170	g_point_alloc	data	read36	the row points spent by script_op_424660_8 and added to the player's nibbles by script_op_424660_9
+UnkShopState@game_3B1960	PointAlloc	type	read36	type of D_00504170 (three row counts, two row bases, points left at 0x10)
+script_op_424660_16	script_op_money_reward_compute	function	read36	D_00504190 = table D_00424308[D_0048FF28] + live actors 16-31 * 5% of it + D_004906B0 (bonus at most 999)
+D_00504190	g_money_reward	data	read36	written by script_op_424660_16, added to players[0].money by script_op_424660_17
+D_0050418C	g_money_reward_base	data	read36	the reward's base, D_00424308[D_0048FF28] (script_op_424660_16)
+D_0050418E	g_money_reward_bonus	data	read36	the reward's bonus: live second-side actors * base * 5 / 100 + D_004906B0, at most 999
+D_00424308	g_money_reward_bases	data	read36	u16 table indexed by D_0048FF28 in script_op_424660_16
