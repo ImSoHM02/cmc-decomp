@@ -3584,7 +3584,7 @@ script_op_459650_13	script_op_actor_set_jump_if_has	function	read35	jumps when a
 script_op_459650_14	script_op_actor_set_jump_if_any	function	read35	jumps when the mask has any of bits 0-31 set
 D_004FE87C	g_script_file_request	data	read35	load handle script_op_4594B0_32 makes and script_op_4594B0_33 polls
 D_004FE900	g_script_file_copy	data	read35	0x1000-byte buffer script_op_4594B0_33 copies the loaded script to, allocated on first use
-D_004934B0	g_shop_card_list	data	read35	0x5A0 bytes, 6-byte card items (card id first); made by script_op_4594B0_36 only, sorted by script_op_459650_33
+D_004934B0	g_shop_card_list	data	read35	0x5A0 bytes, 6-byte card items (card id first); allocated by script_op_4594B0_36, sorted by script_op_459650_33
 D_004934B4	g_part_counts	data	read35	UnkShopStats: part counts per element, slotted and free totals, marked count (script_op_4594B0_50, _43)
 D_004934B8	g_part_list	data	read35	u16 list of part numbers (script_op_4594B0_42) or card ids (script_op_4594B0_64) shown by the menu
 D_004934BC	g_part_marks	data	read35	one 6-byte entry per part (0x578); bit 1 marks the part for sale (script_op_4594B0_43, _44)

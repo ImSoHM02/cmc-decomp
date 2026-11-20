@@ -6,7 +6,10 @@
 #include "game/card.h"
 
 /* Event-script opcode handlers of the card shop and deck screens, and the 32-bit set of actors
- * at g_actor_set (docs/game-engine.md, "Event scripts").
+ * at g_actor_set (docs/game-engine.md, "Event scripts"). Entries 32-79 of jtbl_004594B0: the
+ * shop's buffers and sale of parts, the parts menu and its item slots, count tests with a
+ * compare mode, the saved board layout and knock-out jumps; then script_op_actorset and the
+ * first 15 handlers of its table jtbl_00459650, which build and test the actor set.
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 #include "game/worldpos.h"
