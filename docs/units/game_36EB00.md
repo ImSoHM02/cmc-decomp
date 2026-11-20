@@ -47,8 +47,8 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkKeyInfo` | 0x8 | What anim2d_key_read_format3 and anim2d_key_read_format7 read in front of a key's value. |
 | `UnkKeyArg` | 0x8 | What anim2d_key_read_format4 and anim2d_key_read_format6 read in front of a key's value, by key type. |
 | `UnkKey` | 0x14 | A key read from a script stream (anim2d_key_read): format 0-7 picks the reader. |
-| `Anim2DResSlot` | 0x4 | A resource of an animation (0x10 bytes): a file id, the kind of object it was created as (0 g_layer2d unit, 1 image object of g_image2d_bank, 2 animation of g_anim2d; 0xFF none), the object's slot (0xFFFF in the low half when none) and a use count. flags bit 1: the object is borrowed (script_op_anim2d_borrow_object) and is not freed with the resource. |
-| `Anim2DRes` | 0x10 | (no comment yet) |
+| `Anim2DResSlot` | 0x4 | A resource's object slot word, read whole or by its low half. |
+| `Anim2DRes` | 0x10 | A resource of an animation (0x10 bytes): a file id, the kind of object it was created as (0 g_layer2d unit, 1 image object of g_image2d_bank, 2 animation of g_anim2d; 0xFF none), the object's slot (0xFFFF in the low half when none) and a use count. flags bit 1: the object is borrowed (script_op_anim2d_borrow_object) and is not freed with the resource. |
 | `UnkBuffer` | 0xC | A 0xC-byte object that owns an allocation at 0x08 (func_00370EC0 to func_00370F60). |
 | `UnkSoundReq` | 0x1C | The file request (game_3B8680's FileReq) anim2d_res_acquire and anim2d_res_request_load pass to the file queue g_file_queue: file table and index, the loaded data at 0x0C. |
 | `UnkDriverInfo` | 0x2C | The first loaded request of the file queue, as file_queue_get_waiting copies it (only its priority is read). |

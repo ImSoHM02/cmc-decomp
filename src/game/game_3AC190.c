@@ -74,7 +74,7 @@ typedef struct UnkAngleTable {
 extern const UnkAngleTable g_target_turn_angles;
 
 void *__nw__FUi(u32 size);
-void camera_node_copy(CamPose *dst, CamPose *src);
+void cam_pose_copy(CamPose *dst, CamPose *src);
 void __ct__12UnkActorBaseFv(UnkTempActor *actor);
 void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);
@@ -900,7 +900,7 @@ s32 script_op_board_cam(void) {
     return jtbl_00424640[g_script_data.args[0]]();
 }
 
-/* Script opcode: in board camera modes 11 and 12 saves the camera (camera_node_copy), tilts it by
+/* Script opcode: in board camera modes 11 and 12 saves the camera (cam_pose_copy), tilts it by
  * 10 degrees and moves it to distance 120 or 170 over 30 frames, plays sound 10 and sets bit 0x10
  * of g_board_marker_flags; nothing when that bit is already set. */
 s32 script_op_board_cam_zoom(void) {
@@ -909,7 +909,7 @@ s32 script_op_board_cam_zoom(void) {
     if (g_board_marker_flags & 0x10) {
         return 1;
     }
-    camera_node_copy(&g_camera->saved, &g_camera->cur);
+    cam_pose_copy(&g_camera->saved, &g_camera->cur);
     switch (g_board->cameraMode) {
     case 11:
         src = (igVec4f *)xform_get_angles((UnkPose *)g_camera);

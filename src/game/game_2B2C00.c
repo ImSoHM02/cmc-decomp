@@ -216,7 +216,7 @@ extern "C" void camera_reset_screen_offset(void) {
 }
 
 extern "C" {
-CamPose *camera_node_copy(CamPose *dst, CamPose *src);
+CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 }
 
@@ -241,14 +241,14 @@ extern "C" igMatrix44f *camera_node_get_projection(CamNode *node) {
     return &node->projection;
 }
 
-/* Copies node `index` of g_camera_nodes into this node (camera_node_copy). */
+/* Copies node `index` of g_camera_nodes into this node (cam_pose_copy). */
 void camera_node_copy_slot(CamNode *node, s32 index) {
-    camera_node_copy(&node->cur, &camera_nodes_get(g_camera_nodes, index)->cur);
+    cam_pose_copy(&node->cur, &camera_nodes_get(g_camera_nodes, index)->cur);
 }
 
 /* Copies a camera pose: the transform, the look-at target and the distance (cam_state_copy's
  * fields, written out); returns dst. */
-CamPose *camera_node_copy(CamPose *dst, CamPose *src) {
+CamPose *cam_pose_copy(CamPose *dst, CamPose *src) {
     dst->pose.t.pos.x = src->pose.t.pos.x;
     dst->pose.t.pos.y = src->pose.t.pos.y;
     dst->pose.t.pos.z = src->pose.t.pos.z;

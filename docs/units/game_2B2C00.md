@@ -23,7 +23,7 @@ The functions that other units call, most callers first (the first 15 of 44). Fu
 | [`camera_nodes_select`](#camera_nodes_select) | 11 (game_2A7270, game_2AB7A0, game_2BB7A0, game_2BFB00) | Makes node `index` the camera g_camera (creating it with camera_nodes_create when the slot is empty or out of range), stores `index` as the current number and returns the node. |
 | [`anim_find_in_range`](#anim_find_in_range) | 9 (game_2AFC10, game_2C3500, game_317E20, game_31DE60 and 4 more) | The first tracked node whose value address lies in [start, end), or 0. |
 | [`camera_node_get_projection`](#camera_node_get_projection) | 7 (game_2A7270, game_2BB7A0, game_2E2C60, game_300F70 and 3 more) | Returns the node's projection matrix (0x88), rebuilt with func_001DAB70 from the fov, near, far and aspect (0x150-0x15C) first when flag 8 says it changed. |
-| [`camera_node_copy`](#camera_node_copy) | 7 (game_2BB7A0, game_2E7D50, game_36DCC0, game_3AC190) | Copies another node's pose, position and zoom (0x88 bytes, cam_state_copy's fields). |
+| [`cam_pose_copy`](#cam_pose_copy) | 7 (game_2BB7A0, game_2E7D50, game_36DCC0, game_3AC190) | Copies a camera pose: the transform, the look-at target and the distance (cam_state_copy's fields, written out); returns dst. |
 | [`anim_update_in_range`](#anim_update_in_range) | 6 (game_2D9980, game_37E970, game_3B1960) | Calls anim_node_update for every tracked node whose value address lies in [start, end) and returns how many there were. |
 | [`camera_node_set_points`](#camera_node_set_points) | 5 (game_2BFB00, game_373860) | Gives the node `count` 2D points (script_op_camera_set_points), moving them over `time` with `mode`; NULL and 0 free the old ones (camera_node_free_points). |
 | [`anim_find_value`](#anim_find_value) | 5 (game_2BB7A0, game_2E2C60, game_31DE60, game_35A5E0 and 1 more) | The tracked node of a value's address, or NULL. |
@@ -50,7 +50,7 @@ Game headers it includes:
 
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 
@@ -167,15 +167,15 @@ Called from 7 functions in other units (game_2A7270, game_2BB7A0, game_2E2C60, g
 
 `0x2B30C0`, 64 bytes, C.
 
-Copies node `index` of g_camera_nodes into this node (camera_node_copy).
+Copies node `index` of g_camera_nodes into this node (cam_pose_copy).
 
-Called from 1 function in other units (game_2BFB00). Calls [`camera_node_copy`](#camera_node_copy), [`camera_nodes_get`](#camera_nodes_get).
+Called from 1 function in other units (game_2BFB00). Calls [`cam_pose_copy`](#cam_pose_copy), [`camera_nodes_get`](#camera_nodes_get).
 
-### `camera_node_copy`
+### `cam_pose_copy`
 
 `0x2B3100`, 208 bytes, C.
 
-Copies another node's pose, position and zoom (0x88 bytes, cam_state_copy's fields).
+Copies a camera pose: the transform, the look-at target and the distance (cam_state_copy's fields, written out); returns dst.
 
 Called by [`camera_node_copy_slot`](#camera_node_copy_slot). Called from 7 functions in other units (game_2BB7A0, game_2E7D50, game_36DCC0, game_3AC190). Calls in other units `func_001D9F90` (Alchemy).
 

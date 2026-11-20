@@ -2316,7 +2316,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002B2F40` | `camera_reset_screen_offset` | function | game/game_2B2C00 | read29 |
 | `func_002B3000` | `camera_node_set_points_offset_x` | function | game/game_2B2C00 | read29 |
 | `func_002B3030` | `camera_node_set_points_offset_y` | function | game/game_2B2C00 | read29 |
-| `func_002B3100` | `camera_node_copy` | function | game/game_2B2C00 | read29 |
 | `func_002B30C0` | `camera_node_copy_slot` | function | game/game_2B2C00 | read29 |
 | `func_002B31D0` | `camera_node_set_points` | function | game/game_2B2C00 | read29 |
 | `func_002B3540` | `camera_node_move_point_x` | function | game/game_2B2C00 | read29 |
@@ -3431,3 +3430,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_4174A0_15` | `script_op_shuffle_page_set` | function | game/game_378090 | read49 |
 | `D_00505380` | `g_side_sub_script` | data | data_46E620 | read49 |
 | `script_op_417480_3` | `script_op_side1_choice` | function | game/game_378090 | read49 |
+| `camera_node_copy` | `cam_pose_copy` | function | game/game_2B2C00 | fold9 |

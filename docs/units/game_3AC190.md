@@ -46,7 +46,7 @@ Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
@@ -437,9 +437,9 @@ Listed in `g_script_ops`.
 
 `0x3AF840`, 688 bytes, C.
 
-Script opcode: in board camera modes 11 and 12 saves the camera (camera_node_copy), tilts it by 10 degrees and moves it to distance 120 or 170 over 30 frames, plays sound 10 and sets bit 0x10 of g_board_marker_flags; nothing when that bit is already set.
+Script opcode: in board camera modes 11 and 12 saves the camera (cam_pose_copy), tilts it by 10 degrees and moves it to distance 120 or 170 over 30 frames, plays sound 10 and sets bit 0x10 of g_board_marker_flags; nothing when that bit is already set.
 
-Listed in `jtbl_00424640`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`camera_node_copy`](game_2B2C00.md#camera_node_copy), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`camera_set_state`](game_36DCC0.md#camera_set_state).
+Listed in `jtbl_00424640`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`cam_pose_copy`](game_2B2C00.md#cam_pose_copy), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`camera_set_state`](game_36DCC0.md#camera_set_state).
 
 ### `script_op_cam_restore`
 

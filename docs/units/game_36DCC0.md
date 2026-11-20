@@ -32,7 +32,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/orient.h`](../../include/game/orient.h): no types.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
 
@@ -64,9 +64,9 @@ Called by [`camera_state_wait_11`](#camera_state_wait_11), [`camera_state_wait_1
 
 `0x36DEF0`, 64 bytes, C.
 
-Camera state 6: camera_node_copy with camera node `cam->unk2C0.index` each frame; returns 0.
+Camera state 6: cam_pose_copy with camera node `cam->unk2C0.index` each frame; returns 0.
 
-Called by [`camera_set_state`](#camera_set_state). Calls in other units [`camera_node_copy`](game_2B2C00.md#camera_node_copy), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
+Called by [`camera_set_state`](#camera_set_state). Calls in other units [`cam_pose_copy`](game_2B2C00.md#cam_pose_copy), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
 
 ### `func_0036DF30`
 

@@ -31,7 +31,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkBattleSave` | 0x160 | A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_state_save copy it whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). |
+| `UnkBattleSave` | 0x2868 | A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_state_save copy it whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). |
 | `UnkBattleHead` | 0x198 | The first 0x198 bytes of the battle state block (battle.h's UnkBattleState). |
 | `ScriptSave` | 0x1E0 | (no comment yet) |
 | `UnkFlags122` | 0x12A | (no comment yet) |
@@ -43,7 +43,7 @@ Game headers it includes:
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/cardman.h`](../../include/game/cardman.h): `CardManager`, `SaveChecksum`, `UnkCardRecord`, `CardFile`, `SaveEntry`, `SaveImage`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 - [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkFloat12`, `UnkPlaceF4`, `UnkFloat2`, `UnkShorts4`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
@@ -222,7 +222,7 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`msg_
 
 Debug editor of the current grid's light (g_board->gridIndex): its colour bytes (lightColor, copied to D_0049B968) and direction (lightDir, D_0049B980.., shown times 100), changed by pad and written back to the grid; window 0 shows the values.
 
-Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`camera_node_copy`](game_2B2C00.md#camera_node_copy), [`cam_state_copy`](game_2BFB00.md#cam_state_copy), [`battle_obj_show`](game_300F70.md#battle_obj_show), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete) and 10 more.
+Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`cam_pose_copy`](game_2B2C00.md#cam_pose_copy), [`cam_state_copy`](game_2BFB00.md#cam_state_copy), [`battle_obj_show`](game_300F70.md#battle_obj_show), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete) and 10 more.
 
 ### `script_op_edit_grid_clear_color`
 
@@ -230,7 +230,7 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`came
 
 Debug editor of the current grid's clear colour (clearColor, copied to D_0049B9B0): pad changes the three bytes, shown in window 0, and writes them back to the grid.
 
-Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`camera_node_copy`](game_2B2C00.md#camera_node_copy), [`cam_state_copy`](game_2BFB00.md#cam_state_copy), [`battle_obj_show`](game_300F70.md#battle_obj_show), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete) and 9 more.
+Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`cam_pose_copy`](game_2B2C00.md#cam_pose_copy), [`cam_state_copy`](game_2BFB00.md#cam_state_copy), [`battle_obj_show`](game_300F70.md#battle_obj_show), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete) and 9 more.
 
 ### `script_op_edit_grid_fog`
 
@@ -238,7 +238,7 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`came
 
 Debug editor of the current grid's fog: the colour (fogColor, shown times 255 from D_0049B9D0..) and the range (fogNear, fogFar in D_0049B9E0, D_0049B9E8), changed by pad.
 
-Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`camera_node_copy`](game_2B2C00.md#camera_node_copy), [`cam_state_copy`](game_2BFB00.md#cam_state_copy), [`battle_obj_show`](game_300F70.md#battle_obj_show), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete) and 10 more.
+Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`cam_pose_copy`](game_2B2C00.md#cam_pose_copy), [`cam_state_copy`](game_2BFB00.md#cam_state_copy), [`battle_obj_show`](game_300F70.md#battle_obj_show), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete) and 10 more.
 
 ### `script_op_edit_cell_heights`
 
@@ -366,7 +366,7 @@ Listed in `jtbl_00415F10`.
 
 Debug editor of the current grid's colour (BoardGrid.color at 0x50, the one board_set_grid_color sets; copied to D_0049BB20): pad changes the three bytes, shown in window 0, and writes them back.
 
-Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`camera_node_copy`](game_2B2C00.md#camera_node_copy), [`cam_state_copy`](game_2BFB00.md#cam_state_copy), [`battle_obj_show`](game_300F70.md#battle_obj_show), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete) and 9 more.
+Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`cam_pose_copy`](game_2B2C00.md#cam_pose_copy), [`cam_state_copy`](game_2BFB00.md#cam_state_copy), [`battle_obj_show`](game_300F70.md#battle_obj_show), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete) and 9 more.
 
 ### `func_002F15C0`
 

@@ -27,7 +27,7 @@ typedef struct CamNode CamNode;
 typedef s32 (*UnkCamHandler)(CamNode *cam);
 
 /* A camera's pose, look-at point and distance from it (0x88 bytes): CamNode's current one at 0x000
- * and its saved copy at 0x234. camera_node_copy and cam_state_copy copy one whole: the pose,
+ * and its saved copy at 0x234. cam_pose_copy and cam_state_copy copy one whole: the pose,
  * then the target's four floats, then the distance. */
 typedef struct CamPose {
     /* 0x00 */ UnkPose pose;
@@ -60,7 +60,7 @@ struct CamNode {
     /* 0x19C */ igVec3f shakeTo;
     /* 0x1A8 */ f32 shakeTimer; /* stepped down by 2 a frame */
     /* 0x1AC */ char pad1AC[0x88];
-    /* 0x234 */ CamPose saved; /* script_op_cam_save and camera_node_copy save the current pose here */
+    /* 0x234 */ CamPose saved; /* script_op_cam_save and cam_pose_copy save the current pose here */
     /* 0x2BC */ char pad2BC[4];
     /* 0x2C0 */ union {
         u8 index;

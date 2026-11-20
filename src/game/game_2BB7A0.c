@@ -53,7 +53,7 @@ void cam_move_target(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_move_target_vec4(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
-void camera_node_copy(CamPose *dst, CamPose *src);
+void cam_pose_copy(CamPose *dst, CamPose *src);
 void camera_nodes_select(UnkCamSlots *slots, s32 index);
 s32 actor_resolve_code(u8 code, s32 start);
 s32 cam_anim_is_done(void);
@@ -970,7 +970,7 @@ s32 script_op_nop_415300_18(void) {
 s32 script_op_cam_save(void) {
     s32 bits = g_script_data.code[g_script_data.pos];
     if (bits == 0xFF) {
-        camera_node_copy(&g_camera->saved, &g_camera->cur);
+        cam_pose_copy(&g_camera->saved, &g_camera->cur);
     } else {
         if (bits & 1) {
             CamNode *cam = g_camera;
