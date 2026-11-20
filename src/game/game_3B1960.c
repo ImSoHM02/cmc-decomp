@@ -471,7 +471,7 @@ extern s32 D_0048FDB4;
 extern s32 D_0048FDB8;
 extern s32 D_0048FDBC;
 extern UnkCardItem3B4 D_0048FF7C[];
-extern UnkBattleState *D_00493350[2];
+extern UnkBattleState *g_battle_state_copies[2];
 void actor_set_card(UnkActor *actor, u32 id, s32 arg2);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FBE0(UnkActor *actor, s32 arg1);
@@ -508,7 +508,7 @@ s32 script_op_424660_25(void) {
     actor->info->fields11.state = 0;
     actor_clamp_stats(actor);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
-        UnkBattleState *state = D_00493350[side];
+        UnkBattleState *state = g_battle_state_copies[side];
         UnkBattleItem *item = &state->items[D_0048FF7C[g_selected_actor].item];
         if (item->present && state->parts[item->sub + item->id * 5].flag13) {
             found = true;
@@ -517,7 +517,7 @@ s32 script_op_424660_25(void) {
     battle_card_remove(g_selected_actor);
     battle_card_add(g_selected_actor, id, 1, 0);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2 && found) {
-        UnkBattleState *state = D_00493350[side];
+        UnkBattleState *state = g_battle_state_copies[side];
         s32 k = D_0048FF7C[g_selected_actor].item;
         if (state->items[k].present) {
             state->parts[state->items[k].sub + state->items[k].id * 5].flag13 = 1;
@@ -716,7 +716,7 @@ s32 script_op_424660_32(void) {
     actor->info->effectCounter = 0;
     for (i = 0; i < D_005041A0.actorCount; i++) {
         if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
-            UnkBattleState *state = D_00493350[side];
+            UnkBattleState *state = g_battle_state_copies[side];
             s32 k = g_battle_state.cards[D_005041A0.actors[i]].unk4;
             if (state->items[k].present && state->parts[state->items[k].sub + state->items[k].id * 5].flag13) {
                 found = true;
@@ -726,7 +726,7 @@ s32 script_op_424660_32(void) {
     }
     battle_card_add(g_current_actor, id, 1, 0);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2 && found) {
-        UnkBattleState *state = D_00493350[side];
+        UnkBattleState *state = g_battle_state_copies[side];
         s32 k = D_0048FF7C[g_current_actor].item;
         if (state->items[k].present) {
             state->parts[state->items[k].sub + state->items[k].id * 5].flag13 = 1;

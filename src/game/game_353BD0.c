@@ -196,7 +196,7 @@ typedef struct UnkSavedState353 {
 } UnkSavedState353;
 
 extern "C" {
-extern UnkSavedState353 D_00493350;
+extern UnkSavedState353 g_battle_state_copies;
 extern u8 D_00424270[];
 extern u8 D_00424280[];
 extern s8 D_004215D0[];
@@ -913,10 +913,10 @@ s32 func_00357A50(MsgBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (D_00493350.ids[i] == 0xFFFF) {
+        if (g_battle_state_copies.ids[i] == 0xFFFF) {
             msg_buf_put_u16(pkt, 0xF0);
         } else {
-            u16 n = D_00493350.ids[i] / 5;
+            u16 n = g_battle_state_copies.ids[i] / 5;
             msg_buf_put_u16(pkt, (n / 156) << 8 | n % 156);
         }
     }
@@ -1065,7 +1065,7 @@ s32 func_00358790(MsgBuf *pkt) {
     side = g_battle_state.vars.side;
     tmp.info = &tmp.infoData;
     id = g_part_list[g_actor_set.menu.index];
-    part = &D_00493350.cur[side]->parts[id];
+    part = &g_battle_state_copies.cur[side]->parts[id];
     tmp.info->level = part->unk0_8;
     tmp.info->exp = part->unk0_1;
     tmp.info->owner = side;

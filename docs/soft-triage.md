@@ -32,7 +32,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_card_list_sort` | store only in the original | real, fixed | `*op == 0` also clears `unk04` and skips the range test; ours left `unk04` and with `count == 0` set `index` to 0xFFFF. |
 | `actor_set_card` | store only in the original | real, fixed | Mode 3 also clears `info->unk14`. |
 | `script_op_attack_test_setup` | `v0` at return | real, fixed, now exact | A handler in `jtbl_00424660`, whose dispatcher returns its value to the script loop: the game returns 1, ours was `void`. `return 1` gives 100%. |
-| `func_002D1800` | load across a call | real, fixed | Script bytes read after `actor_stage_entry` in the game, before it in ours. No callee writes them, so the old order was harmless; the local pins the game's order. |
+| `script_op_actor_set_speed` | load across a call | real, fixed | Script bytes read after `actor_stage_entry` in the game, before it in ours. No callee writes them, so the old order was harmless; the local pins the game's order. |
 | `script_op_side_copy` | struct copy | real, fixed | `char pad66[2]` made our copy write two padding bytes the game's skips. Header padding removed. |
 | `script_op_camera_turn_corner` | across a call; stack stores | fine | Exclusive paths; the y load is overwritten, and the corner constants are stored once the branch is taken. Same bits. |
 | `script_op_camera_store_var` | across a call; `?loop`; `f0` | fine | `unk84` is read in the other case of the switch. |
@@ -132,7 +132,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_415E00_1` | `f0 at return` | fine | Ours has the same `c.le.s` and branch. The `> 0.0f` that returns 0x81 is the game's. |
 | `script_op_actors_remove_all` | `f0 at return` | fine | Status 0x81 on both sides. |
 | `board_grid_resize` | stores through a walk | fine | Field copies, same offsets. |
-| `script_op_4174A0_27` | `and(0xff)` at an argument | fine | The game's `s1` is a `u8` too. |
+| `script_op_stage_flags_clear` | `and(0xff)` at an argument | fine | The game's `s1` is a `u8` too. |
 | `special_id_get`, `special_id_set` | `lt` against `ltu` | fine | The game's `u16` compares are signed on a zero-extended value. |
 | `snd_rpc_call` | store across a call | fine | The store is before `sceSifCallRpc` on both sides, only in another block order. |
 | `init__23igPsx2ControllerManagerFP8igWindow` | stack address | fine | Two locals in swapped slots. |

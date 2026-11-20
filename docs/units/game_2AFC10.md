@@ -454,6 +454,6 @@ Other sections that name its functions (most functions first):
 - [10.2 2D animations](../game-engine.md#102-2d-animations): 5 functions
 - [13.1 Archives, file requests and memory files](../game-engine.md#131-archives-file-requests-and-memory-files): 5 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 4 functions
+- [7.1 Actors](../game-engine.md#71-actors): 4 functions
 - [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images): 4 functions
-- [7.1 Actors](../game-engine.md#71-actors): 3 functions
 - [3.4 Math helpers](../game-engine.md#34-math-helpers): 2 functions

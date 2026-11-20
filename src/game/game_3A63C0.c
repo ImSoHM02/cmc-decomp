@@ -81,8 +81,8 @@ void func_003A5060(UnkHitAreaView *area, s32 x, s32 y);
 void snd_queue_command(s32 command);
 void snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
-extern u16 D_004FE920;
-extern u16 D_004FE922;
+extern u16 g_cursor_cell_x;
+extern u16 g_cursor_cell_y;
 s32 func_00328830(void);
 extern u16 g_selected_actor;
 extern u16 D_004934E2;
@@ -386,7 +386,7 @@ extern "C" s32 script_op_4243C0_24(void) {
 
     g_actor_set.menu.index = 0;
     g_actor_set.menu.count = 0;
-    func_00398D90(actor, D_004933B0, &g_actor_set.menu.count, D_004FE920, D_004FE922);
+    func_00398D90(actor, D_004933B0, &g_actor_set.menu.count, g_cursor_cell_x, g_cursor_cell_y);
     if (attr == 1) {
         s32 i;
         other = 0;
@@ -709,8 +709,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_42);
 #ifdef NON_MATCHING
 extern "C" s32 script_op_4243C0_43(void) {
     u8 *operand = &g_script_data.code[g_script_data.pos];
-    s32 x = D_004FE920;
-    s32 z = D_004FE922;
+    s32 x = g_cursor_cell_x;
+    s32 z = g_cursor_cell_y;
     UnkActor *actor;
     s32 i;
     BoardCell *cell = &g_board->cells[x + z * g_board->grids[g_board->gridIndex]->w];
@@ -913,12 +913,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_49);
 
 extern "C" s32 board_cell_solid_at(Board *board, s32 x, s32 y);
 
-/* Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (D_004FE920,
- * D_004FE922), else jumps by it. */
+/* Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (g_cursor_cell_x,
+ * g_cursor_cell_y), else jumps by it. */
 extern "C" s32 script_op_4243C0_50(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if (board_cell_solid_at(g_board, D_004FE920, D_004FE922)) {
+    if (board_cell_solid_at(g_board, g_cursor_cell_x, g_cursor_cell_y)) {
         g_script_data.pos += 2;
         return 1;
     } else {

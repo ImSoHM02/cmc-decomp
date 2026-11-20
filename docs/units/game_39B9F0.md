@@ -76,9 +76,10 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_frame_time` | `0x49339C` | (no comment yet) |
 | `g_board_markers` | `0x4FE910` | (no comment yet) |
+| `g_cursor_cell_y` | `0x4FE922` | (no comment yet) |
 | `g_item_pick_id` | `0x504054` | (no comment yet) |
 
-Not named yet (24): `D_00417640`, `D_00424390`, `D_00486652`, `D_0048FF78`, `D_0048FF7B`, `D_0048FFE9`, `D_0048FFEC`, `D_0048FFF3`, `D_0048FFF6`, `D_00493372`, `D_004FE914`, `D_004FE922`, `D_004FE944`, `D_004FE970`, `D_005002F0`, `D_00500530`, `D_00502DB0`, `D_00502EE0`, `D_0050409A`, `D_0050409E`, `D_00505200`, `D_00505221`, `jtbl_00424320`, `jtbl_004243C0`.
+Not named yet (23): `D_00417640`, `D_00424390`, `D_00486652`, `D_0048FF78`, `D_0048FF7B`, `D_0048FFE9`, `D_0048FFEC`, `D_0048FFF3`, `D_0048FFF6`, `D_00493372`, `D_004FE914`, `D_004FE944`, `D_004FE970`, `D_005002F0`, `D_00500530`, `D_00502DB0`, `D_00502EE0`, `D_0050409A`, `D_0050409E`, `D_00505200`, `D_00505221`, `jtbl_00424320`, `jtbl_004243C0`.
 
 ## Functions
 

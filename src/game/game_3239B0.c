@@ -20,8 +20,8 @@
 #include "game/light.h"
 #include "game/board.h"
 extern "C" {
-extern u16 D_004FE920;
-extern u16 D_004FE922;
+extern u16 g_cursor_cell_x;
+extern u16 g_cursor_cell_y;
 extern s16 D_004FE924;
 extern f32 D_004FE940;
 extern f32 D_004FE944;
@@ -1037,7 +1037,7 @@ s32 func_00328830(void) {
                 size = 1;
                 break;
             }
-            if (x <= D_004FE920 && D_004FE920 < x + size && z <= D_004FE922 && D_004FE922 < z + size) {
+            if (x <= g_cursor_cell_x && g_cursor_cell_x < x + size && z <= g_cursor_cell_y && g_cursor_cell_y < z + size) {
                 D_004FE968 = i;
                 if (g_selected_actor == i) {
                     switch (actor->info->owner) {
@@ -1079,7 +1079,7 @@ s32 func_00328830(void) {
         D_004FE968 = 0xFFFF;
         if (g_hit_areas != NULL) {
             for (i = 0; i < 64; i++) {
-                if (g_hit_areas->items[i] != NULL && byte_rect_contains(g_hit_areas->items[i], D_004FE920, D_004FE922)) {
+                if (g_hit_areas->items[i] != NULL && byte_rect_contains(g_hit_areas->items[i], g_cursor_cell_x, g_cursor_cell_y)) {
                     result = 6;
                     g_hit_areas->hit = i;
                     break;
@@ -1110,12 +1110,12 @@ void func_00328AE0(s32 id) {
     if (oldX == newX && oldZ == newZ) {
         return;
     }
-    D_004FE920 = pos.x / 10.0f;
-    D_004FE922 = pos.z / 10.0f;
+    g_cursor_cell_x = pos.x / 10.0f;
+    g_cursor_cell_y = pos.z / 10.0f;
     D_004FE924 = func_00328E70(g_board, pos)->height;
     pos.y = 0.4f + g_board->worldHeight(pos);
-    pos.x = 5.0f + 10.0f * D_004FE920;
-    pos.z = 5.0f + 10.0f * D_004FE922;
+    pos.x = 5.0f + 10.0f * g_cursor_cell_x;
+    pos.z = 5.0f + 10.0f * g_cursor_cell_y;
     D_004FE940 = pos.x;
     D_004FE944 = pos.y;
     D_004FE948 = pos.z;

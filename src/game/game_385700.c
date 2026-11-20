@@ -42,9 +42,9 @@ extern s32 g_script_file_request;
 extern void *g_shop_card_list;
 extern char D_004900B8[];
 extern char D_00490CE8[];
-extern char D_00492650[];
-extern char D_00492790[];
-extern char D_00492858[];
+extern char g_card_records_backup[];
+extern char g_item_records_backup[];
+extern char g_part_records_backup[];
 
 void *operator_new(u32 size);
 void func_0014F610(void *p);
@@ -1279,12 +1279,12 @@ s32 script_op_4594B0_76(void) {
     }
 }
 
-/* Copies back the card records, the item slots and the part records that script_op_4594B0_0 set
- * aside in D_00492650, D_00492790 and D_00492858. */
+/* Copies back the card records, the item slots and the part records that script_op_battle_cards_backup set
+ * aside in g_card_records_backup, g_item_records_backup and g_part_records_backup. */
 s32 script_op_card_records_restore(void) {
-    memcpy(g_battle_state.cards, D_00492650, 0x140);
-    memcpy(D_004900B8, D_00492790, 0xC8);
-    memcpy(D_00490CE8, D_00492858, 0xAF0);
+    memcpy(g_battle_state.cards, g_card_records_backup, 0x140);
+    memcpy(D_004900B8, g_item_records_backup, 0xC8);
+    memcpy(D_00490CE8, g_part_records_backup, 0xAF0);
     return 1;
 }
 

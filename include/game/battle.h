@@ -60,7 +60,7 @@ typedef struct UnkPlayer {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 unk02;
     /* 0x04 */ u16 unk04;
-    /* 0x06 */ u16 unk06; /* the upper bound of unk04 (script_op_4594B0_6) */
+    /* 0x06 */ u16 unk06; /* the upper bound of unk04 (script_op_points_add_actor_gain) */
     /* 0x08 */ char pad08[4];
     /* 0x0C */ u16 unk0C;
     /* 0x0E */ u8 unk0E;
@@ -197,7 +197,7 @@ typedef struct UnkBattleVars {
     /* 0x0186 */ u8 unk186;
     /* 0x0187 */ u8 unk187;
     /* 0x0188 */ char pad0188[2];
-    /* 0x018A */ UnkBits8 bits18A; /* bit 0: the first player; bit 1: tested by script_op_4594B0_21 */
+    /* 0x018A */ UnkBits8 bits18A; /* bit 0: the first player; bit 1: tested by script_op_jump_on_bit1 */
     /* 0x018B */ u8 unk18B[2];
     /* 0x018D */ u8 unk18D[3];
     /* 0x0190 */ s16 unk190[2]; /* every read is lh */

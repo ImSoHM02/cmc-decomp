@@ -95,7 +95,7 @@ Also tested: 3.0b22-011126/-020123/-020716 in the `ps2_compilers` bundle are byt
 ### Carried state and repeatability
 
 - Carried state: in one `mwccps2` run that compiles several files, the first call to a runtime helper taking `a0`/`a1` (double multiply or compare, 64-bit multiply or divide, `dptoli`) makes every later helper call treat `a0`/`a1` as in use. Present in 2.3-991202, 2.3.3, 2.4, 3.0-011126; absent in 3.0b38, 3.0b52, 3.0.3. Only code changes. Found first by the Duelists of the Roses decomp (`kira-502/dotr-decomp`, CC0) (carry1, warm1; CI "Carried state"). Many. The build reproduces it per unit with `config/warm_files.txt` (section 12).
-- 2.3 is not quite repeatable: about 1 compile in 100 schedules a tie the other way (`script_op_4594B0_6` in `game_37E970`), independent of the path (pathdep1; MN 7). Few, but real.
+- 2.3 is not quite repeatable: about 1 compile in 100 schedules a tie the other way (`script_op_points_add_actor_gain` in `game_37E970`), independent of the path (pathdep1; MN 7). Few, but real.
 - 2.3 and 3.0 accept `-M` with the same flags, which `cc.py` uses for header dependencies (BU). Many.
 
 ## 5. The game compiler (reconstructed 2.3-991202)

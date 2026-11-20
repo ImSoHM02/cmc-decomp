@@ -370,7 +370,7 @@ s32 func_0034BA70(MsgBuf *pkt) {
 }
 
 /* script_op_item_list_window's part list window with each row's stack actor also placed at the board cursor cell
- * (D_004FE920, D_004FE922) through func_0038FC80 before its stats are written. Returns 1. */
+ * (g_cursor_cell_x, g_cursor_cell_y) through func_0038FC80 before its stats are written. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_item_list_window_at_cursor);
 
 /* The name-entry field: the pixel width of player 0's name D_00490680 (+0x28), led by the caret

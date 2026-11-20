@@ -10,48 +10,48 @@
 
 /* Script opcodes of the battle flow, entries 17-47 of jtbl_004174A0 and 0-31 of the sub-opcode
  * table jtbl_004594B0: whose turn it is and the round, jumps on the cursor cell and the menu,
- * the two saved copies of the battle state per side (D_00493350), the part lists the deck screen
+ * the two saved copies of the battle state per side (g_battle_state_copies), the part lists the deck screen
  * picks from, the players' points counted up or down on screen, and a few actor and file steps
  * (docs/game-engine.md 9.1). Compiled as C++ (configure.py), so
  * functions that keep their func_XXXXXXXX names are declared extern "C" here. */
 
 /* A 0x10-byte record of D_00419A40, one per card: a position (x, y, z in tenths) that
- * script_op_4594B0_17 moves the card's actor to. */
-typedef struct UnkCardScale {
+ * script_op_actor_move_card_pos moves the card's actor to. */
+typedef struct CardPosition {
     /* 0x0 */ char pad0[2];
     /* 0x2 */ s16 x;
     /* 0x4 */ s16 y;
     /* 0x6 */ s16 z;
     /* 0x8 */ char pad8[8];
-} UnkCardScale;
+} CardPosition;
 
-/* Two copies of g_battle_state per side (script_op_4174A0_34 allocates them): cur is saved and
- * restored piecewise by script_op_4174A0_40/_39, saved takes the whole state. */
-typedef struct UnkSavedState {
+/* Two copies of g_battle_state per side (script_op_state_copies_alloc allocates them): cur is saved and
+ * restored piecewise by script_op_state_save/_39, saved takes the whole state. */
+typedef struct BattleStateCopies {
     /* 0x00 */ u8 *cur[2];
     /* 0x08 */ u8 *saved[2];
-    /* 0x10 */ u16 picks[2]; /* each side's part pick (script_op_4174A0_38), 0xFFFF for none */
-    /* 0x14 */ u16 lowestValue; /* the lowest item value script_op_4174A0_32 finds */
-} UnkSavedState;
+    /* 0x10 */ u16 picks[2]; /* each side's part pick (script_op_side_pick_part), 0xFFFF for none */
+    /* 0x14 */ u16 lowestValue; /* the lowest item value script_op_stage_values_load finds */
+} BattleStateCopies;
 
 
 
 extern "C" {
 
-extern UnkCardScale D_00419A40[];
+extern CardPosition D_00419A40[];
 extern u16 D_00417590[][6];
 extern u16 D_004175E0[][6];
 extern u8 D_00417560[][6];
-extern u16 D_004FE920;
-extern u16 D_004FE922;
+extern u16 g_cursor_cell_x;
+extern u16 g_cursor_cell_y;
 extern u8 D_00504128;
 extern u8 D_00504130;
 extern u8 D_005051CC;
 extern u8 D_004900B8[];
 extern u8 D_00490CE8[];
-extern u8 D_00492650[];
-extern u8 D_00492790[];
-extern u8 D_00492858[];
+extern u8 g_card_records_backup[];
+extern u8 g_item_records_backup[];
+extern u8 g_part_records_backup[];
 extern "C" {
 extern u8 D_0048FF78[];
 extern u8 D_00490680[];
@@ -67,7 +67,7 @@ void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
 s32 actor_build_remap(StageEntry *entry, UnkTime37 *time, s32 arg2);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
-extern UnkSavedState D_00493350;
+extern BattleStateCopies g_battle_state_copies;
 extern u8 *g_shop_card_list;
 extern s32 g_script_file_request;
 extern u16 D_00504092;
@@ -90,22 +90,22 @@ void cam_anim_play(u8 arg0, s16 arg1, u8 arg2);
 void actors_clear_marks(void);
 
 
-s32 script_op_4174A0_17(void); s32 script_op_4174A0_18(void); s32 script_op_4174A0_19(void); s32 script_op_4174A0_20(void);
-s32 script_op_4174A0_21(void); s32 script_op_4174A0_22(void); s32 script_op_4174A0_23(void); s32 script_op_4174A0_24(void);
-s32 script_op_4174A0_25(void); s32 script_op_4174A0_26(void); s32 script_op_4174A0_27(void); s32 script_op_4174A0_28(void);
-s32 script_op_4174A0_29(void); s32 script_op_4174A0_30(void); s32 script_op_4174A0_31(void); s32 script_op_4174A0_32(void);
-s32 script_op_4174A0_33(void); s32 script_op_4174A0_34(void); s32 script_op_4174A0_35(void); s32 script_op_4174A0_36(void);
-s32 script_op_4174A0_37(void); s32 script_op_4174A0_38(void); s32 script_op_4174A0_39(void); s32 script_op_4174A0_40(void);
-s32 script_op_4174A0_41(void); s32 script_op_4174A0_42(void); s32 script_op_4174A0_43(void); s32 script_op_4174A0_44(void);
+s32 script_op_cursor_cell_side_toggle(void); s32 script_op_jump_if_player0_first(void); s32 script_op_jump4_menu_side(void); s32 script_op_jump_menu_column(void);
+s32 script_op_player_vars_set(void); s32 script_op_jump_cursor_cell_side(void); s32 script_op_4174A0_23(void); s32 script_op_menu_values_reset(void);
+s32 script_op_cam_anim_play_table(void); s32 script_op_card_marks_clear(void); s32 script_op_stage_flags_clear(void); s32 script_op_item_marks_rebuild(void);
+s32 script_op_4174A0_29(void); s32 script_op_menu_parts_take(void); s32 script_op_stage_flag_count(void); s32 script_op_stage_values_load(void);
+s32 script_op_4174A0_33(void); s32 script_op_state_copies_alloc(void); s32 script_op_state_copies_free(void); s32 script_op_part_list_build(void);
+s32 script_op_part_lists_free(void); s32 script_op_side_pick_part(void); s32 script_op_state_restore(void); s32 script_op_state_save(void);
+s32 script_op_jump_if_stage_entry(void); s32 script_op_flags_merge_saved(void); s32 script_op_side_pick_clear(void); s32 script_op_4174A0_44(void);
 s32 script_op_4174A0_45(void); s32 script_op_4174A0_46(void); s32 script_op_4174A0_47(void); s32 func_00381930(void);
-s32 script_op_4594B0_0(void); s32 script_op_4594B0_1(void); s32 script_op_4594B0_2(void); s32 script_op_4594B0_3(void);
-s32 script_op_4594B0_4(void); s32 script_op_4594B0_5(void); s32 script_op_4594B0_6(void); s32 script_op_4594B0_7(void);
-s32 script_op_4594B0_8(void); s32 script_op_4594B0_9(void); s32 script_op_4594B0_10(void); s32 script_op_4594B0_11(void);
-s32 script_op_4594B0_12(void); s32 script_op_4594B0_13(void); s32 script_op_4594B0_14(void); s32 script_op_4594B0_15(void);
-s32 script_op_4594B0_16(void); s32 script_op_4594B0_17(void); s32 script_next_player(void); s32 script_op_4594B0_19(void);
-s32 script_op_4594B0_20(void); s32 script_op_4594B0_21(void); s32 script_op_4594B0_22(void); s32 script_op_4594B0_23(void);
-s32 script_op_4594B0_24(void); s32 script_op_4594B0_25(void); s32 script_op_4594B0_26(void); s32 script_op_4594B0_27(void);
-s32 script_op_4594B0_28(void); s32 script_op_4594B0_29(void); s32 script_op_4594B0_30(void); s32 script_op_4594B0_31(void);
+s32 script_op_battle_cards_backup(void); s32 script_op_4594B0_1(void); s32 script_op_4594B0_2(void); s32 script_op_4594B0_3(void);
+s32 script_op_4594B0_4(void); s32 script_op_player_values_set(void); s32 script_op_points_add_actor_gain(void); s32 script_op_4594B0_7(void);
+s32 script_op_4594B0_8(void); s32 script_op_jump_on_slot_count(void); s32 script_op_points_add_gain(void); s32 script_op_jump_on_cost(void);
+s32 script_op_points_pay_cost(void); s32 script_op_jump_if_none_affordable(void); s32 script_op_script_file_load(void); s32 script_op_4594B0_15(void);
+s32 script_op_scale_matrix_set(void); s32 script_op_actor_move_card_pos(void); s32 script_next_player(void); s32 script_op_first_player_turn(void);
+s32 script_op_set_player(void); s32 script_op_jump_on_bit1(void); s32 script_op_jump_if_first_player_turn(void); s32 script_op_file_actor_model_load(void);
+s32 script_op_4594B0_24(void); s32 script_op_card_value_to_reg(void); s32 script_op_4594B0_26(void); s32 script_op_4594B0_27(void);
+s32 script_op_4594B0_28(void); s32 script_op_actors_clear_stats(void); s32 script_op_attack_save(void); s32 script_op_attack_restore(void);
 
 }
 
@@ -116,29 +116,29 @@ static inline void Mem_free(void *p) {
     }
 }
 
-/* Script opcode: flips bit 1 of g_battle_state.vars.bits18A when the cursor cell (D_004FE920,
- * D_004FE922) has flag 0x200 while side 1 plays, or flag 0x400 while side 0 plays. Returns 1. */
+/* Script opcode: flips bit 1 of g_battle_state.vars.bits18A when the cursor cell (g_cursor_cell_x,
+ * g_cursor_cell_y) has flag 0x200 while side 1 plays, or flag 0x400 while side 0 plays. Returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_4174A0_17(void) {
+s32 script_op_cursor_cell_side_toggle(void) {
     s32 side = g_battle_state.vars.side;
     Board *board = g_board;
-    if ((board->cells[D_004FE920 + D_004FE922 * board->grids[board->gridIndex]->w].flags & 0x200) && side != 0) {
+    if ((board->cells[g_cursor_cell_x + g_cursor_cell_y * board->grids[board->gridIndex]->w].flags & 0x200) && side != 0) {
         g_battle_state.vars.bits18A.bit1 += 1;
         g_battle_state.vars.bits18A.bit1 = g_battle_state.vars.bits18A.bit1 & 1;
     }
-    if ((board->cells[D_004FE920 + D_004FE922 * board->grids[board->gridIndex]->w].flags & 0x400) && side == 0) {
+    if ((board->cells[g_cursor_cell_x + g_cursor_cell_y * board->grids[board->gridIndex]->w].flags & 0x400) && side == 0) {
         g_battle_state.vars.bits18A.bit1 += 1;
         g_battle_state.vars.bits18A.bit1 = g_battle_state.vars.bits18A.bit1 & 1;
     }
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_17);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_cursor_cell_side_toggle);
 #endif
 
 /* Script opcode: jumps by the signed op[0..1] when the first player (bits18A bit 0) is player 0,
  * else steps over it. */
-s32 script_op_4174A0_18(void) {
+s32 script_op_jump_if_player0_first(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (!g_battle_state.vars.bits18A.bit0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
@@ -150,7 +150,7 @@ s32 script_op_4174A0_18(void) {
 
 /* Script opcode: four-way jump. Game mode flag_get_number(0x445, 2) == 2 takes the offsets at
  * op[4..7], else op[0..3]; within each pair the menu side D_005051CC picks the second. */
-s32 script_op_4174A0_19(void) {
+s32 script_op_jump4_menu_side(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if ((u16)flag_get_number(0x445, 2) == 2) {
         if (D_005051CC != 0) {
@@ -170,7 +170,7 @@ s32 script_op_4174A0_19(void) {
 }
 
 /* Script opcode: jumps by op[0..1] when the menu column D_005051CD is 0, else by op[2..3] (+2). */
-s32 script_op_4174A0_20(void) {
+s32 script_op_jump_menu_column(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (D_005051CD != 0) {
         g_script_data.pos += 2;
@@ -183,7 +183,7 @@ s32 script_op_4174A0_20(void) {
 
 /* Script opcode: for player op[0], sets the bytes vars.unk18B and unk18D from op[1], op[2] and the
  * halfword vars.unk190 from op[3..4]. */
-s32 script_op_4174A0_21(void) {
+s32 script_op_player_vars_set(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 i = op[0];
     g_battle_state.vars.unk18B[i] = op[1];
@@ -194,17 +194,17 @@ s32 script_op_4174A0_21(void) {
 }
 
 /* Script opcode: jumps by op[0..1] when the cursor cell has flag 0x400 while side 1 plays or flag
- * 0x200 while side 0 plays (the reverse pairing of script_op_4174A0_17), else steps over it. */
-s32 script_op_4174A0_22(void) {
+ * 0x200 while side 0 plays (the reverse pairing of script_op_cursor_cell_side_toggle), else steps over it. */
+s32 script_op_jump_cursor_cell_side(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 side = g_battle_state.vars.side;
     Board *board = g_board;
-    BoardCell *cell = &board->cells[D_004FE920 + D_004FE922 * board->grids[board->gridIndex]->w];
+    BoardCell *cell = &board->cells[g_cursor_cell_x + g_cursor_cell_y * board->grids[board->gridIndex]->w];
     if ((cell->flags & 0x400) && side != 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    cell = &board->cells[D_004FE920 + D_004FE922 * board->grids[board->gridIndex]->w];
+    cell = &board->cells[g_cursor_cell_x + g_cursor_cell_y * board->grids[board->gridIndex]->w];
     if ((cell->flags & 0x200) && side == 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
@@ -213,7 +213,7 @@ s32 script_op_4174A0_22(void) {
     return 1;
 }
 
-/* Script opcode: copies bit 7 of D_005051D1 into bit 1 of vars.bits18A (the bit script_op_4594B0_21
+/* Script opcode: copies bit 7 of D_005051D1 into bit 1 of vars.bits18A (the bit script_op_jump_on_bit1
  * tests). */
 s32 script_op_4174A0_23(void) {
     if (!D_005051D1.bit7) {
@@ -225,7 +225,7 @@ s32 script_op_4174A0_23(void) {
 }
 
 /* Script opcode: zeroes the menu values 0-4 and sets value 5 from the operand byte. */
-s32 script_op_4174A0_24(void) {
+s32 script_op_menu_values_reset(void) {
     g_actor_set.menu.values[0] = 0;
     g_actor_set.menu.values[1] = 0;
     g_actor_set.menu.values[2] = 0;
@@ -239,7 +239,7 @@ s32 script_op_4174A0_24(void) {
 /* Script opcode: plays camera animation D_00417560[D_00504128][D_00504130] forward (1000) when the
  * D_00417590 entry is below the D_004175E0 entry, else backward (-1000). Both arms of the flag
  * 0x35F test do the same. */
-s32 script_op_4174A0_25(void) {
+s32 script_op_cam_anim_play_table(void) {
     if (flag_test(0x35F) != 0) {
         if (D_00417590[D_00504128][D_00504130] < D_004175E0[D_00504128][D_00504130]) {
             cam_anim_play(D_00417560[D_00504128][D_00504130], 0x3E8, 0);
@@ -258,11 +258,11 @@ s32 script_op_4174A0_25(void) {
 
 /* Script opcode: for each present card record (16 at 0x198) clears its bit 4 at +6 and bit 14 of
  * the item record its byte +4 names. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_26);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_card_marks_clear);
 
 /* Script opcode: clears the stage's five game flags, 0x320 + (stage - 1) * 5 onward. */
 #ifdef NON_MATCHING
-s32 script_op_4174A0_27(void) {
+s32 script_op_stage_flags_clear(void) {
     s32 i = 0;
     u8 id = ((s8)g_battle_state.vars.stage - 1) * 5;
     do {
@@ -273,12 +273,12 @@ s32 script_op_4174A0_27(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_27);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_stage_flags_clear);
 #endif
 
 /* Script opcode: clears bit 14 of all 50 item records (0x2D8), then sets it again on the item of
- * each present card record whose bit 4 is set (script_op_4174A0_26 clears both). */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_28);
+ * each present card record whose bit 4 is set (script_op_card_marks_clear clears both). */
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_item_marks_rebuild);
 
 /* Script opcode (asm): a menu step using rand_n and msg_get on g_actor_set.menu's values; not
  * read yet. */
@@ -287,12 +287,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_29);
 /* Script opcode: for the three card ids in g_actor_set.menu.values (byte pairs) takes the first
  * free part record of the card (present, kind 1), as battle_part_take does. Jumps by op[0..1]
  * when all three got one; otherwise steps over it by adding 2 to g_script_data's code pointer. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_30);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_menu_parts_take);
 
 /* Script opcode: sets flag 0x47D when fewer than two of the stage's five flags are set (0x341.. in
  * game mode 0 for stages 1 and 5, else 0x321..; flag 0x500 clears it), and moves vars.unk149 to
  * the stage's first set flag when its own is clear. */
-s32 script_op_4174A0_31(void) {
+s32 script_op_stage_flag_count(void) {
     flag_clear(0x47D);
     if ((u16)flag_get_number(0x445, 2) == 0) {
         if (g_battle_state.vars.stage == 1 || g_battle_state.vars.stage == 5) {
@@ -344,16 +344,16 @@ s32 script_op_4174A0_31(void) {
 }
 
 /* The battle limits table D_00424166 (6 bytes per stage, indexed by g_battle_state.vars.unk149). */
-typedef struct UnkStageLimits {
+typedef struct StageValues {
     u16 unk0;
     u16 unk2;
     u8 unk4;
     u8 pad5;
-} UnkStageLimits;
+} StageValues;
 extern "C" {
-extern UnkStageLimits D_00424166[];
-extern UnkStageLimits D_00424168[];
-extern UnkStageLimits D_0042416A[];
+extern StageValues D_00424166[];
+extern StageValues D_00424168[];
+extern StageValues D_0042416A[];
 extern s8 D_004934E5;
 extern s8 D_004934E6;
 extern s8 D_004934E7;
@@ -368,7 +368,7 @@ void __dt__7IntListFv(void *list, s32 flags);
 void actor_set_level(UnkActor *actor, s32 level);
 void actor_set_card(UnkActor *actor, s32 id, s32 arg2);
 }
-/* script_op_4174A0_32's stack actor: the actor (__ct__12UnkActorBaseFv sets it up) and its info record. */
+/* script_op_stage_values_load's stack actor: the actor (__ct__12UnkActorBaseFv sets it up) and its info record. */
 typedef struct UnkActorTemp {
     /* 0x000 */ char pad000[0x130];
     /* 0x130 */ UnkActorInfo *info;
@@ -379,7 +379,7 @@ typedef struct UnkActorTemp {
 /* Script opcode: loads player 0's values 0x0C, 0x02 and 0x0E from the D_00424166 tables at
  * vars.unk149 (0x0C capped at 1000), then raises 0x0C to the larger of the two sides' lowest
  * actor 0x158 over their saved items, computed on a stack actor. */
-s32 script_op_4174A0_32(void) {
+s32 script_op_stage_values_load(void) {
     UnkActorTemp tmp;
     s32 i;
     s32 side;
@@ -404,29 +404,29 @@ s32 script_op_4174A0_32(void) {
     if (g_battle_state.players[0].unk0C > 1000) {
         g_battle_state.players[0].unk0C = 1000;
     }
-    D_00493350.picks[0] = 0xFFFF;
-    D_00493350.picks[1] = 0xFFFF;
-    D_00493350.lowestValue = 0;
+    g_battle_state_copies.picks[0] = 0xFFFF;
+    g_battle_state_copies.picks[1] = 0xFFFF;
+    g_battle_state_copies.lowestValue = 0;
     for (side = 0; side < 2; side++) {
         min = 999;
         for (i = 0; i < 50; i++) {
-            if (((UnkBattleState *)D_00493350.cur[side])->items[i].present && !((UnkBattleState *)D_00493350.cur[side])->items[i].unk0_14) {
+            if (((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].present && !((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].unk0_14) {
                 actor->info->owner = side;
-                actor_set_level(actor, ((UnkBattleState *)D_00493350.cur[side])->items[i].level);
-                actor->info->exp = ((UnkBattleState *)D_00493350.cur[side])->items[i].unk2_4;
+                actor_set_level(actor, ((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].level);
+                actor->info->exp = ((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].unk2_4;
                 actor->info->bits10.bit3 = 0;
-                actor_set_card(actor, ((UnkBattleState *)D_00493350.cur[side])->items[i].id, 1);
+                actor_set_card(actor, ((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].id, 1);
                 if (actor->unk158 < min) {
                     min = actor->unk158;
                 }
             }
         }
-        if (D_00493350.lowestValue < min) {
-            D_00493350.lowestValue = min;
+        if (g_battle_state_copies.lowestValue < min) {
+            g_battle_state_copies.lowestValue = min;
         }
     }
-    if (D_00493350.lowestValue > g_battle_state.players[0].unk0C) {
-        g_battle_state.players[0].unk0C = D_00493350.lowestValue;
+    if (g_battle_state_copies.lowestValue > g_battle_state.players[0].unk0C) {
+        g_battle_state.players[0].unk0C = g_battle_state_copies.lowestValue;
     }
     __dt__7IntListFv(tmp.list, -1);
     return 1;
@@ -436,29 +436,29 @@ s32 script_op_4174A0_32(void) {
  * records; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_33);
 
-/* Script opcode: allocates two 0x2868-byte copies of g_battle_state per side in D_00493350, fills
+/* Script opcode: allocates two 0x2868-byte copies of g_battle_state per side in g_battle_state_copies, fills
  * the first with the current state and clears the side's pick (0xFFFF). */
 #ifdef NON_MATCHING
-s32 script_op_4174A0_34(void) {
+s32 script_op_state_copies_alloc(void) {
     s32 i;
     for (i = 0; i < 2; i++) {
-        u8 **slot = &D_00493350.cur[i];
+        u8 **slot = &g_battle_state_copies.cur[i];
         slot[0] = (u8 *)operator_new(0x2868);
         slot[2] = (u8 *)operator_new(0x2868);
         memcpy(slot[0], &g_battle_state, 0x2868);
-        D_00493350.picks[i] = 0xFFFF;
+        g_battle_state_copies.picks[i] = 0xFFFF;
     }
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_34);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_state_copies_alloc);
 #endif
 
-/* Script opcode: frees both copies of each side in D_00493350; only the first pointer is cleared. */
-s32 script_op_4174A0_35(void) {
+/* Script opcode: frees both copies of each side in g_battle_state_copies; only the first pointer is cleared. */
+s32 script_op_state_copies_free(void) {
     s32 i;
     for (i = 0; i < 2; i++) {
-        u8 **slot = &D_00493350.cur[i];
+        u8 **slot = &g_battle_state_copies.cur[i];
         if (slot[0] != 0) {
             Mem_free(slot[0]);
         }
@@ -473,10 +473,10 @@ s32 script_op_4174A0_35(void) {
 /* Script opcode: builds the part list: allocates g_part_counts, g_part_list and g_part_marks, lists
  * the present part records of the side's copy without bit 12, sorts them (sort_run) on a stack
  * actor's values and resets the menu position and count. Jumps by op[0..1] when there are none. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_36);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_part_list_build);
 
 /* Script opcode: frees g_shop_card_list and the part lists and clears their pointers. */
-s32 script_op_4174A0_37(void) {
+s32 script_op_part_lists_free(void) {
     if (g_shop_card_list != 0) {
         Mem_free(g_shop_card_list);
     }
@@ -500,7 +500,7 @@ s32 script_op_4174A0_37(void) {
 /* Script opcode: takes the menu's chosen id (g_part_list at the menu index) and looks at its row
  * of five two-byte slots at 0xF08 of the other side's state; while any slot's bit 0 is clear,
  * stores the id as this side's and goes on, else jumps by the operand. */
-extern "C" s32 script_op_4174A0_38(void) {
+extern "C" s32 script_op_side_pick_part(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 side = g_battle_state.vars.side;
     s32 count = 0;
@@ -509,12 +509,12 @@ extern "C" s32 script_op_4174A0_38(void) {
     s32 off = id / 5 * 10;
 
     for (; i < 5; i++, off += 2) {
-        if (D_00493350.cur[1 - side][0xF08 + off] & 1) {
+        if (g_battle_state_copies.cur[1 - side][0xF08 + off] & 1) {
             count++;
         }
     }
     if (count < 5) {
-        D_00493350.picks[side] = id;
+        g_battle_state_copies.picks[side] = id;
         g_script_data.pos += 2;
         return 1;
     }
@@ -522,25 +522,25 @@ extern "C" s32 script_op_4174A0_38(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_38);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_side_pick_part);
 #endif
 
-/* Script opcode: restores parts of g_battle_state from the side's copy at D_00493350, the operand
+/* Script opcode: restores parts of g_battle_state from the side's copy at g_battle_state_copies, the operand
  * picking which (3 the card records; 1 the items; 0 the items, part records and the side's 0x54
- * bytes at 0x8A0). The reverse of script_op_4174A0_40. */
+ * bytes at 0x8A0). The reverse of script_op_state_save. */
 #ifdef NON_MATCHING
-s32 script_op_4174A0_39(void) {
+s32 script_op_state_restore(void) {
     s32 side = g_battle_state.vars.side;
     switch (g_script_data.code[g_script_data.pos]) {
     case 3:
-        memcpy((u8 *)&g_battle_state + side * 0xA0 + 0x198, D_00493350.cur[side] + 0x198, 0x140);
+        memcpy((u8 *)&g_battle_state + side * 0xA0 + 0x198, g_battle_state_copies.cur[side] + 0x198, 0x140);
         break;
     case 1:
-        memcpy(D_004900B8, D_00493350.cur[side] + 0x2D8, 0xC8);
+        memcpy(D_004900B8, g_battle_state_copies.cur[side] + 0x2D8, 0xC8);
         break;
     case 0:
     default: {
-        u8 **saved = &D_00493350.cur[side];
+        u8 **saved = &g_battle_state_copies.cur[side];
         memcpy(D_004900B8, *saved + 0x2D8, 0xC8);
         memcpy(D_00490CE8, *saved + 0xF08, 0xAF0);
         memcpy((u8 *)&g_battle_state + side * 0x54 + 0x8A0, *saved + 0x8A0, 0x54);
@@ -551,24 +551,24 @@ s32 script_op_4174A0_39(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_39);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_state_restore);
 #endif
 
 #ifdef NON_MATCHING
-/* Script opcode: saves parts of the battle state into this side's copy (D_00493350.cur[side]):
+/* Script opcode: saves parts of the battle state into this side's copy (g_battle_state_copies.cur[side]):
  * op 0 the items, the part records and the side's 0x54 bytes at 0x8A0; op 1 the items; op 2 the
  * cards, items, part records, 0x8A0 block and header, then marks each present part with bit 12 set
  * by bit 13 (clearing it otherwise); op 3 the whole state into the second copy. */
-s32 script_op_4174A0_40(void) {
+s32 script_op_state_save(void) {
     s32 side = g_battle_state.vars.side;
     s32 i;
 
     switch (g_script_data.code[g_script_data.pos]) {
     case 3:
-        memcpy(D_00493350.saved[side], &g_battle_state, 0x2868);
+        memcpy(g_battle_state_copies.saved[side], &g_battle_state, 0x2868);
         break;
     case 2: {
-        u8 **cur = &D_00493350.cur[side];
+        u8 **cur = &g_battle_state_copies.cur[side];
         memcpy(*cur + 0x198, D_0048FF78, 0x140);
         memcpy(*cur + 0x2D8, D_004900B8, 0xC8);
         memcpy(*cur + 0xF08, D_00490CE8, 0xAF0);
@@ -584,11 +584,11 @@ s32 script_op_4174A0_40(void) {
         break;
     }
     case 1:
-        memcpy(D_00493350.cur[side] + 0x2D8, D_004900B8, 0xC8);
+        memcpy(g_battle_state_copies.cur[side] + 0x2D8, D_004900B8, 0xC8);
         break;
     case 0:
     default: {
-        u8 **cur = &D_00493350.cur[side];
+        u8 **cur = &g_battle_state_copies.cur[side];
         memcpy(*cur + 0x2D8, D_004900B8, 0xC8);
         memcpy(*cur + 0xF08, D_00490CE8, 0xAF0);
         memcpy(*cur + 0x8A0, (u8 *)&g_battle_state + side * 0x54 + 0x8A0, 0x54);
@@ -599,12 +599,12 @@ s32 script_op_4174A0_40(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_40);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_state_save);
 #endif
 
 /* Script opcode: jumps by op[1..2] when vars.unk149 + 1 equals op[0], else steps over the three
  * bytes. */
-s32 script_op_4174A0_41(void) {
+s32 script_op_jump_if_stage_entry(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (g_battle_state.vars.unk149 + 1 == op[0]) {
         g_script_data.pos += 1;
@@ -617,14 +617,14 @@ s32 script_op_4174A0_41(void) {
 
 /* Script opcode: sets each game flag 0x321-0x339 that is set in either side's copy (the copies'
  * flag bits at +4); flag 0x500 in either copy sets them all. */
-s32 script_op_4174A0_42(void) {
+s32 script_op_flags_merge_saved(void) {
     s32 i;
     for (i = 0x321; i < 0x33A; i++) {
-        if (bitset_test(D_00493350.cur[0] + 4, i) != 0 || bitset_test(D_00493350.cur[1] + 4, i) != 0) {
+        if (bitset_test(g_battle_state_copies.cur[0] + 4, i) != 0 || bitset_test(g_battle_state_copies.cur[1] + 4, i) != 0) {
             flag_set(i);
         }
     }
-    if (bitset_test(D_00493350.cur[0] + 4, 0x500) != 0 || bitset_test(D_00493350.cur[1] + 4, 0x500) != 0) {
+    if (bitset_test(g_battle_state_copies.cur[0] + 4, 0x500) != 0 || bitset_test(g_battle_state_copies.cur[1] + 4, 0x500) != 0) {
         for (i = 0x321; i < 0x33A; i++) {
             flag_set(i);
         }
@@ -632,9 +632,9 @@ s32 script_op_4174A0_42(void) {
     return 1;
 }
 
-/* Script opcode: clears the playing side's pick in D_00493350 (0xFFFF). */
-s32 script_op_4174A0_43(void) {
-    D_00493350.picks[g_battle_state.vars.side] = 0xFFFF;
+/* Script opcode: clears the playing side's pick in g_battle_state_copies (0xFFFF). */
+s32 script_op_side_pick_clear(void) {
+    g_battle_state_copies.picks[g_battle_state.vars.side] = 0xFFFF;
     return 1;
 }
 
@@ -664,17 +664,17 @@ s32 func_00381930(void) {
     return jtbl_004594B0[g_script_data.args[0]]();
 }
 
-/* Script opcode: copies the card records, item records and part records aside to D_00492650,
- * D_00492790 and D_00492858; outside game mode 2 it also sets both players' 0x0E to the operand. */
-s32 script_op_4594B0_0(void) {
+/* Script opcode: copies the card records, item records and part records aside to g_card_records_backup,
+ * g_item_records_backup and g_part_records_backup; outside game mode 2 it also sets both players' 0x0E to the operand. */
+s32 script_op_battle_cards_backup(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if ((u16)flag_get_number(0x445, 2) != 2) {
         g_battle_state.players[0].unk0E = *op;
         g_battle_state.players[1].unk0E = *op;
     }
-    memcpy(D_00492650, g_battle_state.cards, 0x140);
-    memcpy(D_00492790, D_004900B8, 0xC8);
-    memcpy(D_00492858, D_00490CE8, 0xAF0);
+    memcpy(g_card_records_backup, g_battle_state.cards, 0x140);
+    memcpy(g_item_records_backup, D_004900B8, 0xC8);
+    memcpy(g_part_records_backup, D_00490CE8, 0xAF0);
     g_script_data.pos += 1;
     return 1;
 }
@@ -721,7 +721,7 @@ extern u16 D_00490708;
 /* Script opcode: sets three halfwords of both player records from op[0..3] (the first 0). In game
  * mode 2 it zeroes the first two instead and sets the third to 0x7FFF when above 999; flag 0x472
  * then sets player 0's third to 999. */
-s32 script_op_4594B0_5(void) {
+s32 script_op_player_values_set(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if ((u16)flag_get_number(0x445, 2) == 2) {
         D_004906B0 = 0;
@@ -778,7 +778,7 @@ static inline void UnkPanel_close(BattleObj *obj) {
 /* Script command: adds the current actor's 0x15A to its owner's points, up to their bound, counted
  * up on screen with the icon and sound 5 and finished at once by pad 0x6800. Returns 0x80 while
  * running, 0x81 when done. */
-s32 script_op_4594B0_6(void) {
+s32 script_op_points_add_actor_gain(void) {
     UnkActor *actor = &g_board_actors[g_current_actor];
     u8 owner = actor->info->owner;
     BattleObj *panel = g_battle_mgr->objs[1];
@@ -844,12 +844,12 @@ s32 script_op_4594B0_6(void) {
  * yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_7);
 
-/* Script opcode (asm): sets matrices D_004FE880/D_004FE8C0 on actor entries like script_op_4594B0_16;
+/* Script opcode (asm): sets matrices D_004FE880/D_004FE8C0 on actor entries like script_op_scale_matrix_set;
  * not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_8);
 
 /* g_battle_state's player records under the split names of their fields at 0x4, 0x6 and 0x8: the
- * points, their upper bound and a signed gain (script_op_4594B0_10). */
+ * points, their upper bound and a signed gain (script_op_points_add_gain). */
 typedef struct UnkPlayerGain {
     /* 0x00 */ s16 gain;
     /* 0x02 */ char pad02[0x52];
@@ -864,11 +864,11 @@ extern UnkActor D_00502FF0;
 }
 /* Script opcode: counts the used slots of D_00502FF0's ids3 (0xFF is free); with fewer than
  * five, goes to the signed offset op[0..1] plus 2, else to op[2..3] plus 4. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_jump_on_slot_count);
 
 /* Script command: adds player (arg & 1)'s gain to its points, up to their bound. With arg 2 or
  * more at once; otherwise counted up on screen with the icon and a sound, skipped by a button. */
-s32 script_op_4594B0_10(void) {
+s32 script_op_points_add_gain(void) {
     s32 arg = g_script_data.code[g_script_data.pos];
     u8 side = arg & 1;
     BattleObj *panel = g_battle_mgr->objs[1];
@@ -973,7 +973,7 @@ static inline CardForm *Card_row(u16 id) {
 /* Script opcode: tests whether the current actor is live, belongs to the player whose turn it is,
  * has info bit 0 of 0x11 clear and costs more than that player's points; op[0] 0 jumps by
  * op[1..2] when it does, op[0] 1 when it does not. */
-s32 script_op_4594B0_11(void) {
+s32 script_op_jump_on_cost(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[g_current_actor];
     UnkActorInfo *info = actor->info;
@@ -1003,7 +1003,7 @@ s32 script_op_4594B0_11(void) {
  * arg 2: the card record's cost, which also uses up one of the card's charges; otherwise the
  * actor's 0x140), counted down on screen and skipped by a button. Arg 0 only for a card with
  * bit 1 of its 0x11 flags; game flag 0x402 or any other arg skips it. */
-s32 script_op_4594B0_12(void) {
+s32 script_op_points_pay_cost(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     BattleObj *panel;
     UnkActor *actor = &g_board_actors[g_current_actor];
@@ -1069,7 +1069,7 @@ s32 script_op_4594B0_12(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_12);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_points_pay_cost);
 #endif
 
 /* NonMatching: the game keeps `found` in v0 and re-masks it after the loop (an inlined bool
@@ -1078,7 +1078,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_12);
 /* Script opcode: skips the 2-byte operand when the side to play (0 or 1) has an actor on the
  * field (flag bit 0, info bit 0 of 0x11 clear) whose cost at 0x140 is within the player's
  * 0x00, else jumps by it. */
-s32 script_op_4594B0_13(void) {
+s32 script_op_jump_if_none_affordable(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 found = 0;
     u8 side = g_battle_state.vars.side;
@@ -1102,12 +1102,12 @@ s32 script_op_4594B0_13(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_13);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_jump_if_none_affordable);
 #endif
 
 /* Script opcode: requests file D_00504092 of table 0x16 (300 further under flag 0x481) and keeps
  * the handle in g_script_file_request. */
-s32 script_op_4594B0_14(void) {
+s32 script_op_script_file_load(void) {
     if (flag_test(0x481) != 0) {
         g_script_file_request = func_002B17D0(0, 0x16, (u16)(D_00504092 + 0x12C));
     } else {
@@ -1201,7 +1201,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_15);
 /* Script opcode: sets the scale op[1..2] / 100 (all three axes) on one of the two matrices
  * D_004FE880 (op[0] set, actor code 0x1F) or D_004FE8C0 (actor code 0x1E) and, when that actor's
  * stage entry has an object list, applies a copy of the matrix to the entry. */
-s32 script_op_4594B0_16(void) {
+s32 script_op_scale_matrix_set(void) {
     UnkTime37 time = D_00417630;
     u8 *op = g_script_data.code + g_script_data.pos;
     igVec3f scale;
@@ -1230,15 +1230,15 @@ s32 script_op_4594B0_16(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_16);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_scale_matrix_set);
 #endif
 
 /* Script opcode: moves the actor of code op[0] to its card's D_00419A40 position (tenths) through
  * func_002B03F0. */
 #ifdef NON_MATCHING
-s32 script_op_4594B0_17(void) {
+s32 script_op_actor_move_card_pos(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
-    UnkCardScale *scale = &D_00419A40[actor->info->id];
+    CardPosition *scale = &D_00419A40[actor->info->id];
     f32 pos[4];
     pos[0] = scale->x / 10.0f;
     pos[1] = scale->y / 10.0f;
@@ -1249,7 +1249,7 @@ s32 script_op_4594B0_17(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_17);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_actor_move_card_pos);
 #endif
 
 /* Script opcode: passes the turn to the other player, adding a round when play is back at the
@@ -1276,7 +1276,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_next_player);
 /* Script opcode: gives the turn to the first player and jumps through the two offsets after the
  * opcode by player. */
 #ifdef NON_MATCHING
-s32 script_op_4594B0_19(void) {
+s32 script_op_first_player_turn(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 side;
     g_battle_state.vars.side = g_battle_state.vars.bits18A.bit0;
@@ -1286,11 +1286,11 @@ s32 script_op_4594B0_19(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_19);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_first_player_turn);
 #endif
 
 /* Script opcode: sets the player whose turn it is to the operand & 1. */
-s32 script_op_4594B0_20(void) {
+s32 script_op_set_player(void) {
     s8 side = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     g_battle_state.vars.side = side & 1;
@@ -1299,7 +1299,7 @@ s32 script_op_4594B0_20(void) {
 
 /* Script opcode: two-way jump on bit 1 of vars.bits18A (op[0] set inverts the test): set takes
  * op[3..4], clear op[1..2]. */
-s32 script_op_4594B0_21(void) {
+s32 script_op_jump_on_bit1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 on;
     if (op[0] != 0) {
@@ -1319,7 +1319,7 @@ s32 script_op_4594B0_21(void) {
 
 /* Script opcode: jumps by op[1..2] when the player whose turn it is is (op[0] 0) or is not
  * (op[0] 1) the first player, else steps over three bytes. */
-s32 script_op_4594B0_22(void) {
+s32 script_op_jump_if_first_player_turn(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 mine = g_battle_state.vars.side == g_battle_state.vars.bits18A.bit0 ? 1 : 0;
     if (op[0] == 0) {
@@ -1352,7 +1352,7 @@ extern u16 D_00504090;
 /* Script command (multi-step): waits for g_script_file_request, copies its script part to
  * g_script_file_copy, makes a stage entry from the file's model for D_00502FF0 (id D_00504090, or
  * the actor's card under flag 0x43A) and waits until the scene is built. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_23);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_file_actor_model_load);
 
 /* Script opcode: func_00364420 on the current actor (D_00503230.current). */
 s32 script_op_4594B0_24(void) {
@@ -1362,7 +1362,7 @@ s32 script_op_4594B0_24(void) {
 
 /* Script opcode: puts the card byte unk1B of actor code 0xFC (op set) or 0xFB into script register
  * 0, plus 0xAF (0xB0 when zero). */
-s32 script_op_4594B0_25(void) {
+s32 script_op_card_value_to_reg(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot;
     UnkActor *actor;
@@ -1399,7 +1399,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_28);
 
 /* Script opcode: clears the hit points, maximum, values at 0x13C/0x13E, info 0x0C/0x0E, two bit
  * flags and effect flags of all 32 board actors. */
-s32 script_op_4594B0_29(void) {
+s32 script_op_actors_clear_stats(void) {
     s32 i;
     UnkActor *actor = g_board_actors;
     i = 0;
@@ -1421,14 +1421,14 @@ s32 script_op_4594B0_29(void) {
 }
 
 /* Script opcode: saves the attack's attacker and target in D_00503230. */
-s32 script_op_4594B0_30(void) {
+s32 script_op_attack_save(void) {
     D_00503230.savedAttacker = g_attack.attacker;
     D_00503230.savedTarget = g_attack.target;
     return 1;
 }
 
-/* Script opcode: restores the attack's attacker and target saved by script_op_4594B0_30. */
-s32 script_op_4594B0_31(void) {
+/* Script opcode: restores the attack's attacker and target saved by script_op_attack_save. */
+s32 script_op_attack_restore(void) {
     g_attack.attacker = D_00503230.savedAttacker;
     g_attack.target = D_00503230.savedTarget;
     return 1;

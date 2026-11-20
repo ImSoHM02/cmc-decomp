@@ -62,8 +62,8 @@ extern "C" s32 script_op_415410_13(void) {
 
 extern "C" {
 /* The board cell the script works on (x, y). */
-extern u16 D_004FE920;
-extern u16 D_004FE922;
+extern u16 g_cursor_cell_x;
+extern u16 g_cursor_cell_y;
 /* The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per
  * value of the board's lightIndex. */
 extern void **g_light_set;
@@ -1051,11 +1051,11 @@ extern "C" s32 script_op_marker_to_actor(void) {
 }
 
 /* Script opcode: branches (script_jump_table, operand size 4) on whether the cell at
- * (D_004FE920, D_004FE922) has any of the operand's u16 flag bits. */
+ * (g_cursor_cell_x, g_cursor_cell_y) has any of the operand's u16 flag bits. */
 extern "C" s32 script_op_jump_on_cell_flags(void) {
     u8 *p = g_script_data.code + g_script_data.pos;
     u16 mask = p[0] | (p[1] << 8);
-    BoardCell *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->grids[g_board->gridIndex]->w];
+    BoardCell *cell = &g_board->cells[g_cursor_cell_x + g_cursor_cell_y * g_board->grids[g_board->gridIndex]->w];
 
     if (mask & cell->flags) {
         return script_jump_table(0, 4);

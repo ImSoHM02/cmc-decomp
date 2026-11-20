@@ -71,8 +71,8 @@ extern const u8 D_004242A0[];
 extern const s8 D_00424270[];
 extern u8 D_00490680[];
 /* Members of the 0x54-byte player records at D_004906A8, under the split's names. */
-extern u16 D_004FE920;
-extern u16 D_004FE922;
+extern u16 g_cursor_cell_x;
+extern u16 g_cursor_cell_y;
 extern void *g_board;
 
 void *operator_new(u32 size);
@@ -457,20 +457,20 @@ void msg_field_element_table(MsgBuf *pkt) {
 }
 
 /* Field: the eight element glyphs, each with its 3-digit value from the g_tile_side_value row that
- * board_cell_tile_at gives for the cell at (D_004FE920, D_004FE922). */
+ * board_cell_tile_at gives for the cell at (g_cursor_cell_x, g_cursor_cell_y). */
 void msg_field_cell_elements(MsgBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
         pkt->data[pkt->writePos++] = g_element_glyph[i];
-        msg_buf_put_digits(pkt, g_tile_side_value[board_cell_tile_at(g_board, D_004FE920, D_004FE922)][i], 3);
+        msg_buf_put_digits(pkt, g_tile_side_value[board_cell_tile_at(g_board, g_cursor_cell_x, g_cursor_cell_y)][i], 3);
     }
 }
 
-/* Field: the cell coordinates D_004FE920 and D_004FE922 as two numbers. */
+/* Field: the cell coordinates g_cursor_cell_x and g_cursor_cell_y as two numbers. */
 void msg_field_cursor_cell(MsgBuf *pkt) {
-    msg_buf_put_u32(pkt, D_004FE920);
-    msg_buf_put_u32(pkt, D_004FE922);
+    msg_buf_put_u32(pkt, g_cursor_cell_x);
+    msg_buf_put_u32(pkt, g_cursor_cell_y);
 }
 
 /* Field: the element glyph of the current player's first actor (code 0 or 0x10), then the

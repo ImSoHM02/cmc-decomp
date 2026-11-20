@@ -911,7 +911,7 @@ extern "C" s32 script_op_hit_area_move_stage_id(void) {
 }
 
 /* Board cursor step (asm only, called by script_op_415500_3): reads the pad and the cursor cell
- * D_004FE920/D_004FE922 and sets g_selected_actor; not worked out further. */
+ * g_cursor_cell_x/g_cursor_cell_y and sets g_selected_actor; not worked out further. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE940);
 
 /* Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3). */

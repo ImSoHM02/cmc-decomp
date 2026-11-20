@@ -50,9 +50,11 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_scene` | `0x486518` | (no comment yet) |
 | `g_snd_queue_count` | `0x49BD87` | A ring of 64 queued commands (g_snd_queue to g_snd_queue_current): count and read pointer. (from `src/game/game_2F9AF0.c`) |
 | `g_board_markers` | `0x4FE910` | (no comment yet) |
+| `g_cursor_cell_x` | `0x4FE920` | The board cell the script works on (x, y). (from `src/game/game_2C3500.c`) |
+| `g_cursor_cell_y` | `0x4FE922` | (no comment yet) |
 | `g_selected_actor` | `0x4FE966` | (no comment yet) |
 
-Not named yet (16): `D_00423AC2`, `D_00424580`, `D_0048FF26`, `D_004933B0`, `D_004934C0`, `D_004934E2`, `D_0049C030`, `D_004FE112`, `D_004FE116`, `D_004FE120`, `D_004FE920`, `D_004FE922`, `D_004FE940`, `D_004FE970`, `D_00500E30`, `D_005055C0`.
+Not named yet (14): `D_00423AC2`, `D_00424580`, `D_0048FF26`, `D_004933B0`, `D_004934C0`, `D_004934E2`, `D_0049C030`, `D_004FE112`, `D_004FE116`, `D_004FE120`, `D_004FE940`, `D_004FE970`, `D_00500E30`, `D_005055C0`.
 
 ## Functions
 
@@ -388,7 +390,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 `0x3AA550`, 160 bytes, C.
 
-Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (D_004FE920, D_004FE922), else jumps by it.
+Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (g_cursor_cell_x, g_cursor_cell_y), else jumps by it.
 
 Listed in `jtbl_004243C0`. Calls in other units [`board_cell_solid_at`](game_3654B0.md#board_cell_solid_at).
 

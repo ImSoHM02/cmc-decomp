@@ -85,8 +85,8 @@ s32 func_0032D6E0(void);
 s32 actor_step_to_free_cell(u8 slot, f32 range);
 s32 script_jump_switch(s32 n);
 extern u16 D_00486652;
-extern u16 D_004FE920;
-extern u16 D_004FE922;
+extern u16 g_cursor_cell_x;
+extern u16 g_cursor_cell_y;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
@@ -430,7 +430,7 @@ s32 script_op_415750_1(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_1);
 #endif
 
-/* Tests the board cell D_004FE920/D_004FE922 (op[0] 0) or D_005098F1/D_005098F2 against the current actor's
+/* Tests the board cell g_cursor_cell_x/g_cursor_cell_y (op[0] 0) or D_005098F1/D_005098F2 against the current actor's
  * cell; steps over three bytes when the test passes, else jumps (script_jump_table(0, 3)). */
 #ifdef NON_MATCHING
 s32 script_op_415750_2(void) {
@@ -438,14 +438,14 @@ s32 script_op_415750_2(void) {
     UnkActor *actor;
 
     if (first) {
-        BoardCell *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->grids[g_board->gridIndex]->w];
+        BoardCell *cell = &g_board->cells[g_cursor_cell_x + g_cursor_cell_y * g_board->grids[g_board->gridIndex]->w];
 
         if ((cell->flags & 1) && !(cell->bits.bit0)) {
             g_script_data.pos += 3;
             return 1;
         }
         actor = &g_board_actors[D_00503230.current];
-        if (actor->info->fields11b.kind == 3 && D_004FE920 == (s32)(actor->cur.pos.x / 10.0f) && D_004FE922 == (s32)(actor->cur.pos.z / 10.0f)) {
+        if (actor->info->fields11b.kind == 3 && g_cursor_cell_x == (s32)(actor->cur.pos.x / 10.0f) && g_cursor_cell_y == (s32)(actor->cur.pos.z / 10.0f)) {
             g_script_data.pos += 3;
             return 1;
         }
@@ -1355,7 +1355,7 @@ s32 script_op_card_list_sort(void) {
         actor->info->bits10.bit3 = 0;
         actor_set_card(actor, g_battle_state.cards[slot].id, 0);
         func_0038DF20(actor, g_battle_state.vars.unk14E, 0);
-        func_0038FC80(actor, 0, D_004FE920, D_004FE922, 0);
+        func_0038FC80(actor, 0, g_cursor_cell_x, g_cursor_cell_y, 0);
         switch (D_004934ED.value) {
         case 0:
             sort_add(slot, actor->unk158, actor->info->id, actor->info->level);

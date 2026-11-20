@@ -17,7 +17,7 @@ extern "C" u8 D_004933B0[];
 extern "C" void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 extern "C" s32 func_003937C0(UnkActor *actor, s32 id);
 extern "C" s32 func_00393950(UnkActor *actor, u16 id);
-extern "C" UnkBattleState *D_00493350[2];
+extern "C" UnkBattleState *g_battle_state_copies[2];
 #include "game/card.h"
 #include "game/board.h"
 extern "C" u64 card_save_time(void);
@@ -29,7 +29,7 @@ extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 fl
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" void actor_set_clip(StageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> func_00361BA0(void *size);
-/* A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_4174A0_40 copy it
+/* A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_state_save copy it
  * whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). */
 typedef struct UnkBattleSave {
     /* 0x000 */ char pad000[0x158];
@@ -500,8 +500,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_11);
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_12);
 
 extern "C" {
-extern u16 D_004FE920;
-extern u16 D_004FE922;
+extern u16 g_cursor_cell_x;
+extern u16 g_cursor_cell_y;
 extern u16 D_00486652;
 extern u8 g_tile_side_value[][8];
 void battle_obj_clear_texts(BattleObj *obj);
@@ -626,8 +626,8 @@ extern "C" s32 script_op_415F10_14(void) {
     BattleObj *obj = g_battle_mgr->objs[i];
     UnkBattleSide *side = g_battle_mgr->sides[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
-    u16 x = D_004FE920;
-    u16 y = D_004FE922;
+    u16 x = g_cursor_cell_x;
+    u16 y = g_cursor_cell_y;
     s32 row = board_cell_tile_at(g_board, x, y);
     bool changed = false;
     MsgBuf *text;
