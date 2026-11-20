@@ -11764,6 +11764,8 @@ extern "C" void ig_call_stack_table_set_hash_capacity(igCallStackTable* table, i
     table->_hashCapacity = hashCapacity;
 }
 
+/* Sets igCallStackTable up: reserves _capacity words for the call-stack list when that is at
+   least its count, then builds the hash index at _hashCapacity (slot 0x74). */
 extern "C" void func_00137640(igCallStackTable* table) {
     int capacity = table->_capacity;
     if (capacity >= table->_callStacks->_count) {
@@ -11772,6 +11774,8 @@ extern "C" void func_00137640(igCallStackTable* table) {
     table->vfunc74(table->_hashCapacity);
 }
 
+/* Empties igCallStackTable: frees the call-stack word list and, when there is one, the hash
+   index. */
 extern "C" void func_001376A0(igCallStackTable* table) {
     table->_callStacks->setCount(0, sizeof(unsigned int));
     table->_callStacks->setCapacity(0, sizeof(unsigned int));
@@ -11782,10 +11786,13 @@ extern "C" void func_001376A0(igCallStackTable* table) {
     }
 }
 
+/* Drops every stored call stack (slot 0x58 with a count of 0). */
 extern "C" void func_00137770(igCallStackTable* table) {
     table->vfunc58(0);
 }
 
+/* Returns the number of stored call stacks: the list holds them back to back as zero-terminated
+   address runs, so this counts the zero words. */
 int igCallStackTable::vfunc54() {
     int zeros = 0;
     unsigned int* data = (unsigned int*)_callStacks->_data;
@@ -11798,6 +11805,8 @@ int igCallStackTable::vfunc54() {
     return zeros;
 }
 
+/* Keeps only the first count call stacks by cutting the word list after the count-th terminating
+   zero (0 empties it). Fails when the table holds fewer stacks. */
 igResult igCallStackTable::vfunc58(int count) {
     int i;
     int found;
@@ -11821,6 +11830,8 @@ igResult igCallStackTable::vfunc58(int count) {
     return D_0042B278;
 }
 
+/* Returns the call stack that starts at word index of the list, or NULL when index is out of
+   range or not the start of a stack. */
 unsigned int* igCallStackTable::vfunc5C(int index) {
     if (index < 0 || index >= _callStacks->_count || _callStacks->_data == NULL) {
         return NULL;
@@ -11834,6 +11845,9 @@ unsigned int* igCallStackTable::vfunc5C(int index) {
 
 extern "C" void func_0013A8E0(igDataList* list, int count, const int* items);
 
+/* Appends a zero-terminated call stack to the word list (doubling the list's capacity when it
+   would overflow), enters it in the hash index when there is one, and returns the word index it
+   starts at. */
 #ifdef NON_MATCHING
 int igCallStackTable::vfunc60(unsigned int* stack) {
     int length = 0;
@@ -11856,6 +11870,8 @@ int igCallStackTable::vfunc60(unsigned int* stack) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igCallStackTableFPUi);
 #endif
 
+/* Returns the word index of a call stack equal to stack, adding it first when the table does not
+   hold one yet. */
 int igCallStackTable::vfunc64(unsigned int* stack) {
     int index = vfunc68(stack);
     if (index != -1) {
@@ -11879,6 +11895,8 @@ static inline int compareCallStacks(const unsigned int* a, const unsigned int* b
     return 0;
 }
 
+/* Finds a stored call stack equal to stack and returns its word index, or -1. With a hash index
+   it probes linearly from the stack's hash; without one it walks the stacks in order. */
 int igCallStackTable::vfunc68(unsigned int* stack) {
     if (_hashIndex && _hashIndex->_count != 0) {
         int slot = vfunc6C(stack);
@@ -11924,6 +11942,8 @@ int igCallStackTable::vfunc68(unsigned int* stack) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__16igCallStackTableFPUi);
 #endif
 
+/* Hashes a call stack: the sum of its return addresses modulo the hash index size, or 0 when
+   there is no hash index. */
 unsigned int igCallStackTable::vfunc6C(unsigned int* stack) {
     unsigned int hash = 0;
     unsigned int count = _hashIndex ? _hashIndex->_count : 0;
@@ -11937,6 +11957,9 @@ unsigned int igCallStackTable::vfunc6C(unsigned int* stack) {
     return 0;
 }
 
+/* Enters a call stack's word index in the first free hash slot from its hash (linear probing).
+   After probing half the table without room it rebuilds the index at twice the size and returns
+   false. */
 bool igCallStackTable::vfunc70(unsigned int* stack, int index) {
     int i = 0;
     int capacity = _hashIndex->_count;
@@ -11961,6 +11984,8 @@ bool igCallStackTable::vfunc70(unsigned int* stack, int index) {
 }
 
 extern "C" const int D_003EFFF8;
+/* Rebuilds the hash index at hashCapacity slots: creates the int list when missing, fills it
+   with -1 and enters every stored call stack again. A capacity of 0 releases the index. */
 void igCallStackTable::vfunc74(int hashCapacity) {
     ig_call_stack_table_set_hash_capacity(this, hashCapacity);
     if (hashCapacity) {
@@ -11996,12 +12021,15 @@ void igCallStackTable::vfunc74(int hashCapacity) {
     }
 }
 
+/* The base tracer cannot walk the stack: it returns its own list holding one zero word, an empty
+   call stack. */
 unsigned int* igCallStackTracer::vfunc58(int x, int depth) {
     setCount(1, sizeof(unsigned int));
     set(0, D_003F0000);
     return (unsigned int*)_data;
 }
 
+/* True when the core context has a symbol table and that table holds symbols (its slot 0x54). */
 bool igCallStackTracer::vfunc5C() {
     igSymbolTable* table = D_00470908->_symbolTable;
     if (table != NULL && table->vfunc54()) {
@@ -12010,6 +12038,8 @@ bool igCallStackTracer::vfunc5C() {
     return false;
 }
 
+/* Describes one return address as text: looks its symbol, offset and source file up (slot 0x64),
+   then formats them into buffer with the format string name (slot 0x68). */
 #ifdef NON_MATCHING
 igResult igCallStackTracer::vfunc60(unsigned int key, char* name, char* buffer, int size) {
     char symbol[0x100];
@@ -12027,6 +12057,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__17igCallStackTra
 #ifdef NON_MATCHING
 extern "C" const char D_004299F0[];
 
+/* Looks an address up in the core context's symbol table and returns the symbol name, the offset
+   from the symbol's start, the source file and the line (the last argument, printed by format
+   letter l). Without a match it writes the address as hex text in place of the name and zeroes
+   the rest. */
 igResult igCallStackTracer::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igSymbolTable* table = D_00470908->_symbolTable;
     if (table != NULL && table->vfunc54()) {
@@ -12063,6 +12097,11 @@ extern "C" char D_00429A20[];
 extern "C" char* strrchr(const char* s, int c);
 extern "C" char* strncat(char* dst, const char* src, size_t n);
 
+/* Formats one call-stack entry into buffer from a small format language: a = address, s =
+   symbol, o = offset, l = line, f = file name without its folder, p = full path, each optionally
+   followed by a printf format in single quotes; double-quoted text and backslash escapes are
+   copied, other characters pass through. An empty format falls back to the global one, then to a
+   built-in default. */
 igResult igCallStackTracer::vfunc68(unsigned int key, char* symbol, int offset, char* file, int line, char* name, char* buffer, int size) {
     igResult result = D_0042B270;
     char format[0x100];
@@ -12197,9 +12236,11 @@ igResult igCallStackTracer::vfunc68(unsigned int key, char* symbol, int offset, 
     return result;
 }
 
+/* Does nothing in the base tracer. */
 void igCallStackTracer::vfunc6C() {
 }
 
+/* Does nothing in the base tracer. */
 void igCallStackTracer::vfunc70() {
 }
 
@@ -12523,9 +12564,12 @@ igStringRef igCompoundMetaField::vfuncDC(void* value, int arg) {
     return result;
 }
 
+/* The capability query of the base context has an empty body (no return value is set); derived
+   contexts answer it. */
 bool igContext::vfunc54(int capability) {
 }
 
+/* Returns 1 in the base context. */
 int igContext::vfunc58() {
     return 1;
 }
@@ -12564,6 +12608,8 @@ igMetaObject* igContext::getMeta() {
 }
 
 extern "C" void func_00139D80(igContext* context);
+/* Returns the list of known context extensions (one igContextExtInfo per class below
+   igContextExt), building it on first use; NULL when there are none. */
 igContextExtInfoList* igContext::vfunc5C() {
     if (!_pExtList) {
         func_00139D80(this);
@@ -12574,6 +12620,8 @@ igContextExtInfoList* igContext::vfunc5C() {
     return _pExtList;
 }
 
+/* Finds the context extension class with the given name in the context's extension info list
+   (built on first use) and returns its meta object, or NULL. */
 igMetaObject* func_0013A0B0(igContext* context, const char* name) {
     int i;
     bool searching;
@@ -12600,6 +12648,9 @@ igMetaObject* func_0013A0B0(igContext* context, const char* name) {
     return info->_pMeta;
 }
 
+/* Returns the context's instance of the extension class named name. A missing one is created
+   from the context's pool and kept when its slot 0x68 accepts the context, then its slot 0x6C
+   runs; NULL for an unknown name or a refused extension. */
 igContextExt* igContext::vfunc60(const char* name) {
     igMetaObject* meta = func_0013A0B0(this, name);
     if (meta == NULL) {
@@ -12629,6 +12680,7 @@ int igContextExt::vfunc68(igContext* context) {
     return 1;
 }
 
+/* Returns the context's extension instance that is of type meta, or NULL. */
 extern "C" igContextExt* func_0013A2D0(igContext* context, igMetaObject* meta) {
     for (int i = 0; i < context->_pExtInstances->_count; i++) {
         if (ig_object_is_of_type(((igObject**)context->_pExtInstances->_data)[i], meta)) {
@@ -13434,6 +13486,8 @@ extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list) {
     }
 }
 
+/* Does nothing in the base context; derived contexts read their settings from the driver
+   database. */
 void igContext::vfunc64(igDriverDatabase* database) {
 }
 
@@ -14039,6 +14093,7 @@ int igEnumMetaField::vfuncD8(void* value, const char* string, int arg) {
     return count;
 }
 
+/* Turns an enum value into the name the field's meta enum gives it. */
 igStringRef igEnumMetaField::vfuncDC(void* value, int arg) {
     return func_0015BE60(_getMetaEnumFunction(), *(int*)value);
 }
@@ -14047,10 +14102,12 @@ igEnumMetaField::igEnumMetaField(igMetaObject* meta, int flag) : igMetaField(met
     _size = 4;
 }
 
+/* An enum value takes 4 bytes. */
 unsigned short igEnumMetaField::vfunc5C() {
     return 4;
 }
 
+/* Enum values are 4-byte aligned. */
 int igEnumMetaField::vfunc64() {
     return 4;
 }
@@ -16483,6 +16540,8 @@ extern "C" igResult func_0014A4A0(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Returns the current place in the file's buffer: in the read chunk when reading, in the object
+   buffer when writing. */
 char* igIGBFile::vfunc64() {
     if (_file->_openMode == igFile::kReadBinary) {
         return _chunk + _chunkPlace;
@@ -16490,6 +16549,9 @@ char* igIGBFile::vfunc64() {
     return _objectBufferPlace;
 }
 
+/* Moves the current buffer place to place. When reading it advances the buffer position by the
+   same distance and loads the next chunk (func_00149B90) when the next record would run past the
+   end of the current one. */
 void igIGBFile::vfunc60(char* place) {
     if (_file->_openMode == igFile::kReadBinary) {
         char* old = _chunk + _chunkPlace;
@@ -16821,6 +16883,8 @@ extern "C" igResult func_0014BC40(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Runs slot 0x84 on every directory entry of the file (an object entry runs its object's slot
+   0x40). */
 extern "C" igResult func_0014BCF0(igIGBFile* file) {
     int i;
     for (i = 0; i < file->_count; i++) {
@@ -16950,6 +17014,7 @@ int igIGBFile::readFile(const char* fileName) {
     return _count;
 }
 
+/* Makes the file's directory concrete (func_0013C390) unless it already is. */
 igResult igIGBFile::vfunc78() {
     if (!_concreteState) {
         func_0013C390(this);
@@ -16957,6 +17022,8 @@ igResult igIGBFile::vfunc78() {
     return D_0042B270;
 }
 
+/* Post-processes the read file once: runs every entry's slot 0x84 (func_0014BCF0), then tells
+   the managing resource the file's name when there is one. */
 igResult igIGBFile::vfunc70() {
     if (!_readFilePostProcessedState) {
         igResult result = func_0014BCF0(this);
@@ -16989,6 +17056,9 @@ igResult igIGBFile::vfunc74() {
     return result;
 }
 
+/* Writes the memory of every entry: allocates a write chunk (the forced size, else the file's
+   optimal write size, at most the memory-ref buffer size), runs each entry's slot 0x94, then
+   frees the chunk. Returns 1. */
 int igIGBFile::vfunc80() {
     _chunkSize = _forceChunkSize;
     if (_chunkSize < 0) {
@@ -17033,6 +17103,8 @@ extern "C" igResult func_0014C620(igIGBFile* file, int size) {
     return D_0042B270;
 }
 
+/* Reads the memory of every entry: resets the memory place counters and runs each entry's slot
+   0x7C. */
 igResult igIGBFile::vfunc7C() {
     int count;
     int i;
@@ -17324,6 +17396,9 @@ extern "C" void ig_string_table_set_capacity(igStringTable* table, int capacity)
 extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capacity);
 extern "C" void func_0016C4E0(igStringTable* table);
 
+/* Sets igLocationTable up: reserves five words per location for _capacity locations, builds the
+   hash index at _hashCapacity (slot 0x78), and sizes the symbol-name string table (4 bytes and
+   one hash slot per location) and the source-file string table (4 KB, 256 hash slots). */
 extern "C" void func_0014D280(igLocationTable* table) {
     int capacity = table->_capacity * 5;
     if (capacity >= table->_locations->_count) {
@@ -17338,6 +17413,8 @@ extern "C" void func_0014D280(igLocationTable* table) {
     func_0016C4E0(table->_sourceFileNames);
 }
 
+/* Empties igLocationTable: frees the location words, the hash index when there is one, and both
+   string tables. */
 extern "C" void func_0014D320(igLocationTable* table) {
     table->_locations->setCount(0, sizeof(unsigned int));
     table->_locations->setCapacity(0, sizeof(unsigned int));
@@ -17349,14 +17426,18 @@ extern "C" void func_0014D320(igLocationTable* table) {
     func_0016C540(table->_sourceFileNames);
 }
 
+/* True when the location table has a nonzero capacity. */
 extern "C" bool func_0014D3E0(igLocationTable* table) {
     return table->_capacity != 0;
 }
 
+/* Returns the number of locations; each takes five words (address, symbol name index, line,
+   source file index, one more value). */
 int igLocationTable::vfunc54() {
     return _locations->_count / 5;
 }
 
+/* Sets the number of locations to count, growing the word list when needed. */
 igResult igLocationTable::vfunc58(int count) {
     igUnsignedIntListNoClean* locations = _locations;
     int size = count * 5;
@@ -17370,6 +17451,8 @@ igResult igLocationTable::vfunc58(int count) {
     return D_0042B270;
 }
 
+/* Copies location index out: its address, symbol name, line, source file name and fifth value.
+   Fails when index is out of range. */
 igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igResult result = D_0042B278;
     const char* name;
@@ -17397,6 +17480,8 @@ igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, in
     return result;
 }
 
+/* Finds the location with address key through the hash index (linear probing) and returns its
+   index, or -1. */
 int igLocationTable::vfunc60(unsigned int key) {
     int index = vfunc70(key);
     igIntListNoClean* hash = _hashIndex;
@@ -17427,6 +17512,8 @@ int igLocationTable::vfunc60(unsigned int key) {
     return found;
 }
 
+/* Looks the location with address key up through the hash index and copies its symbol name,
+   line, source file name and fifth value out. Fails when no location has that address. */
 igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     int index = vfunc70(key);
     igIntListNoClean* hash = _hashIndex;
@@ -17473,6 +17560,8 @@ igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize
     return result;
 }
 
+/* Returns the index of the location at address key, adding it with the given details when
+   missing. */
 int igLocationTable::vfunc68(unsigned int key, const char* symbol, int line, const char* file, int x) {
     int index = vfunc60(key);
     if (index != -1) {
@@ -17483,6 +17572,9 @@ int igLocationTable::vfunc68(unsigned int key, const char* symbol, int line, con
 
 extern "C" int func_0016C8A0(igStringTable* table, const char* string);
 
+/* Adds a location unless one with address key exists (then returns that one): stores the symbol
+   and file names in their string tables, appends the five words (doubling the capacity when
+   full), hashes it, and returns its index. */
 int igLocationTable::vfunc6C(unsigned int key, const char* symbol, int line, const char* file, int x) {
     int index = vfunc60(key);
     if (index != -1) {
@@ -17511,6 +17603,7 @@ int igLocationTable::vfunc6C(unsigned int key, const char* symbol, int line, con
     return index;
 }
 
+/* Hashes an address: key modulo _hashCapacity, or 0 when that is 0. */
 unsigned int igLocationTable::vfunc70(unsigned int key) {
     if (_hashCapacity != 0) {
         return key % _hashCapacity;
@@ -17518,6 +17611,9 @@ unsigned int igLocationTable::vfunc70(unsigned int key) {
     return 0;
 }
 
+/* Enters a location index in the first free hash slot from its address's hash (linear probing).
+   After probing half the table without room it rebuilds the index at twice the size and returns
+   false. */
 bool igLocationTable::vfunc74(unsigned int key, int index) {
     int i = 0;
     int capacity = _hashIndex->_count;
@@ -17541,6 +17637,7 @@ bool igLocationTable::vfunc74(unsigned int key, int index) {
     return true;
 }
 
+/* Rebuilds the hash index at capacity slots: fills it with -1 and enters every location again. */
 void igLocationTable::vfunc78(int capacity) {
     ig_location_table_set_hash_capacity(this, capacity);
     _hashIndex->setCapacity(capacity, 4);
@@ -24416,6 +24513,7 @@ unsigned short igRawRefArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+/* A raw reference takes 4 bytes (one pointer). */
 unsigned short igRawRefMetaField::vfunc5C() {
     return 4;
 }
@@ -24434,6 +24532,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__17igRawRefMetaFi
 /* hand: alch56, adds an object to a directory as an igDirEntry; returns its index or -1 */
 extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, int arg3);
 
+/* Adds the pointer the field holds to the directory as an igDirEntry when the field is
+   persistent and returns its index; returns -1 for a field that is not saved. */
 int igRawRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
     if (_persistent == true) {
         return func_0013C170(directory, *(void**)((char*)object + _offset), 0, 0);
@@ -25789,6 +25889,8 @@ int igShortMetaField::vfunc64() {
     return 2;
 }
 
+/* Byte-swaps count arrays of _num strings, as that many single strings (through
+   igStringMetaField's type entry, registering that class first when needed). */
 void igStringArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046F588) {
@@ -25797,6 +25899,8 @@ void igStringArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F588->vfuncC8(data, count * num);
 }
 
+/* Reads the _num strings of the array one by one as igStringMetaField does; returns the bytes
+   used. */
 int igStringArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
@@ -25808,6 +25912,8 @@ int igStringArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* direc
     return cur - start;
 }
 
+/* Writes the _num strings of the array one by one as igStringMetaField does; returns the bytes
+   written, rounded up to 4. */
 int igStringArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
@@ -25819,6 +25925,8 @@ int igStringArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* direc
     return (cur - start + 3) & ~3;
 }
 
+/* Drops each string of the array (sets it to NULL, releasing its reference) when the field is
+   marked _destruct. */
 void igStringArrayMetaField::vfunc78(igObject* object) {
     if (_destruct) {
         igStringRef* slot = (igStringRef*)((char*)object + _offset);
@@ -25829,6 +25937,7 @@ void igStringArrayMetaField::vfunc78(igObject* object) {
     }
 }
 
+/* A string array takes 4 bytes per element: _num string pointers. */
 unsigned short igStringArrayMetaField::vfunc5C() {
     return _num * 4;
 }
@@ -26871,6 +26980,9 @@ extern "C" void ig_symbol_table_set_hash_capacity(igSymbolTable* table, int capa
     table->_hashCapacity = capacity;
 }
 
+/* Sets the address range the symbol table covers and the hash step: the range divided by
+   _hashCapacity, rounded up (1 without a hash capacity), so that hash slots follow address
+   order. */
 extern "C" void func_0016CEB0(igSymbolTable* table, unsigned int low, unsigned int high) {
     table->_lowAddress = low;
     table->_highAddress = high;
@@ -26884,6 +26996,9 @@ extern "C" void func_0016CEB0(igSymbolTable* table, unsigned int low, unsigned i
     }
 }
 
+/* Sets igSymbolTable up: reserves four words per symbol for _capacity symbols, builds the hash
+   index at _hashCapacity (slot 0x78), and sizes the symbol-name string table (4 bytes and one
+   hash slot per symbol) and the source-file string table (4 KB, 256 hash slots). */
 extern "C" void func_0016CF30(igSymbolTable* table) {
     int capacity = table->_capacity * 4;
     if (capacity >= table->_symbols->_count) {
@@ -26898,11 +27013,14 @@ extern "C" void func_0016CF30(igSymbolTable* table) {
     func_0016C4E0(table->_sourceFileNames);
 }
 
+/* Returns the number of symbols; each takes four words (name index, address, size, source file
+   index). */
 int igSymbolTable::vfunc54() {
     return _symbols->_count / 4;
 }
 
 extern "C" void func_0013A480(igDataList* list, int count, int elementSize);
+/* Sets the number of symbols to count, growing the word list when needed. */
 igResult igSymbolTable::vfunc58(int count) {
     igUnsignedIntListNoClean* symbols = _symbols;
     int size = count * 4;
@@ -26916,6 +27034,8 @@ igResult igSymbolTable::vfunc58(int count) {
     return D_0042B270;
 }
 
+/* Copies symbol index out: its name, start address, size and source file name. An index out of
+   range clears the outputs and fails. */
 igResult igSymbolTable::vfunc5C(int index, char* name, int nameSize, unsigned int* address, unsigned int* size, char* file, int fileSize) {
     igResult result = D_0042B278;
     const char* text;
@@ -26951,6 +27071,10 @@ igResult igSymbolTable::vfunc5C(int index, char* name, int nameSize, unsigned in
     return result;
 }
 
+/* Finds the symbol whose range holds address and returns its index, or -1. It probes the hash
+   index forward from the address's slot; when it meets an empty slot it walks back from the slot
+   before the start, since the symbol holding the address may begin in an earlier slot. A symbol
+   of size 0 covers its address and the next byte. */
 int igSymbolTable::vfunc60(unsigned int address) {
     int start = vfunc70(address);
     int index = start;
@@ -27010,6 +27134,8 @@ int igSymbolTable::vfunc60(unsigned int address) {
     return -1;
 }
 
+/* Looks up the symbol holding address and copies its name, start address, size and source file
+   out (slot 0x5C); the last output is always 0. Fails when no symbol covers the address. */
 igResult igSymbolTable::vfunc64(unsigned int address, char* name, int nameSize, unsigned int* symbolAddress, unsigned int* size, char* file, int fileSize, int* x) {
     int index = vfunc60(address);
     igResult result = D_0042B278;
@@ -27020,6 +27146,8 @@ igResult igSymbolTable::vfunc64(unsigned int address, char* name, int nameSize, 
     return result;
 }
 
+/* Returns the index of the symbol covering address, adding a new symbol with the given details
+   when none does. */
 int igSymbolTable::vfunc68(const char* name, unsigned int address, int size, const char* file) {
     int index = vfunc60(address);
     if (index != -1) {
@@ -27028,6 +27156,8 @@ int igSymbolTable::vfunc68(const char* name, unsigned int address, int size, con
     return vfunc6C(name, address, size, file);
 }
 
+/* Adds a symbol: stores its name and source file in the string tables, appends the four words
+   (doubling the capacity when full), hashes it by address, and returns its index. */
 int igSymbolTable::vfunc6C(const char* name, unsigned int address, int size, const char* file) {
     int nameIndex = -1;
     int fileIndex = -1;
@@ -27051,6 +27181,8 @@ int igSymbolTable::vfunc6C(const char* name, unsigned int address, int size, con
     return index;
 }
 
+/* Hashes an address: its distance from the table's low address divided by the hash step, modulo
+   _hashCapacity (0 without a capacity or step). */
 int igSymbolTable::vfunc70(unsigned int address) {
     int capacity = _hashCapacity;
     int index = 0;
@@ -27063,6 +27195,9 @@ int igSymbolTable::vfunc70(unsigned int address) {
     return index;
 }
 
+/* Enters a symbol index in the first free hash slot from its address's hash (linear probing).
+   After probing half the table without room it rebuilds the index at twice the size and returns
+   false. */
 bool igSymbolTable::vfunc74(unsigned int address, unsigned int size, int index) {
     int i = 0;
     int capacity = _hashIndex->_count;
@@ -27093,6 +27228,8 @@ struct igSymbol {
     int size; /* passed to vfunc74's unsigned size: the target evaluates it before the index */
     int file;
 };
+/* Rebuilds the hash index at capacity slots: fills it with -1, recomputes the hash step for the
+   address range, and enters every symbol again. */
 void igSymbolTable::vfunc78(int capacity) {
     ig_symbol_table_set_hash_capacity(this, capacity);
     _hashIndex->setCapacity(capacity, 4);
@@ -27341,18 +27478,25 @@ int igUnsignedShortMetaField::vfunc64() {
     return 2;
 }
 
+/* Parses a function pointer from text with the function-pointer scan format into value; returns
+   the count of characters read. */
 int igVirtualCFuncMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B2B0, value, &count);
     return count;
 }
 
+/* Turns the stored function pointer into text (still assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igVirtualCFuncMetaFieldFPvi);
 
+/* A virtual C function field takes 4 bytes (one pointer). */
 unsigned short igVirtualCFuncMetaField::vfunc5C() {
     return 4;
 }
 
+/* Reset method 0: points the object's field at the entry of the object's own vtable whose byte
+   offset the default value holds, so the field names that virtual function of the object's
+   class. */
 void igVirtualCFuncMetaField::vfunc68(igObject* object) {
     if (object) {
         void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -27360,6 +27504,8 @@ void igVirtualCFuncMetaField::vfunc68(igObject* object) {
     }
 }
 
+/* Reset method 2: the same as method 0, the field again takes the object's vtable entry at the
+   default offset. */
 void igVirtualCFuncMetaField::vfunc70(igObject* object) {
     if (object) {
         void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -27367,6 +27513,7 @@ void igVirtualCFuncMetaField::vfunc70(igObject* object) {
     }
 }
 
+/* Virtual C function fields are 4-byte aligned. */
 int igVirtualCFuncMetaField::vfunc64() {
     return 4;
 }
@@ -30316,6 +30463,7 @@ int igMallocMemoryPool::vfunc164(void* block) {
     return (header->_poolIndex + (header->_poolIndexHigh << 5)) << 1;
 }
 
+/* Forgets the program file: drops the file name and the open igFile. */
 void igProgramFile::vfunc54() {
     _fileName = (const char*)NULL;
     _file = NULL;
@@ -30338,6 +30486,7 @@ igResult igProgramFile::vfunc58(const char* fileName) {
     return D_0042B270;
 }
 
+/* Closes the file (its slot 0x58) and forgets it. */
 igResult igProgramFile::vfunc5C() {
     _file->vfunc58();
     vfunc54();
@@ -30376,24 +30525,32 @@ igResult igProgramFile::vfunc60(int offset, int size, void** buffer) {
     return D_0042B270;
 }
 
+/* The base program file has no symbol section to read: fails. igElfFile reads the ELF symbol and
+   string tables. */
 igResult igProgramFile::vfunc64() {
     return D_0042B278;
 }
 
+/* The base program file cannot fill a symbol table: fails. igElfFile adds its ELF symbols. */
 igResult igProgramFile::vfunc68(igSymbolTable* table, int flag) {
     return D_0042B278;
 }
 
+/* The base program file cannot demangle a symbol name: fails. igElfFile demangles CodeWarrior
+   names. */
 igResult igProgramFile::vfunc6C(const char* name, char* buffer, int bufferSize, int arg3) {
     return D_0042B278;
 }
 
+/* Does nothing in the base; igElfFile prints the ELF file header. */
 void igProgramFile::vfunc70() {
 }
 
+/* Does nothing in the base; igElfFile prints the section headers. */
 void igProgramFile::vfunc74() {
 }
 
+/* Does nothing in the base; igElfFile prints its symbols. */
 void igProgramFile::vfunc78() {
 }
 
@@ -33841,6 +33998,7 @@ igMetaObject* igVirtualCFuncMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the virtual C function field's type entry D_0046F368. */
 igMetaField* igVirtualCFuncMetaField::vfunc54() {
     return D_0046F368;
 }
@@ -33981,6 +34139,7 @@ igMetaObject* igStringArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the string array field's type entry D_0046F5B0. */
 igMetaField* igStringArrayMetaField::vfunc54() {
     return D_0046F5B0;
 }
@@ -34024,6 +34183,7 @@ igMetaObject* igRawRefMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the raw reference field's type entry D_0046F6F8. */
 igMetaField* igRawRefMetaField::vfunc54() {
     return D_0046F6F8;
 }
@@ -34241,6 +34401,7 @@ igMetaObject* igEnumMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the enum field's type entry D_00470140. */
 igMetaField* igEnumMetaField::vfunc54() {
     return D_00470140;
 }
