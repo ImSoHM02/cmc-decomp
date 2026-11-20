@@ -567,6 +567,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_35);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_36);
 
+/* Fits the model of actor code 0x1E to the attack target's card: unless the target's info has
+ * bit 3, a card below 0x115 with a g_card_model_fit record other than the default scales it by
+ * scale / 100 (through its entry's matrix when actor_build_remap succeeds) and moves it to the
+ * record's offsets / 10 (z less 95). Returns 1. */
 #ifdef NON_MATCHING
 s32 func_002DB680(void) {
     UnkActorInfo *info = g_attack.target->info;
@@ -849,6 +853,10 @@ s32 script_op_4157B0_46(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_46);
 #endif
 
+/* Drives the entry faders (the trail of fading copies at a stage entry's 0x144) of each present
+ * actor op[1] names (0xFF all, as script_op_4157B0_46): op[0] 1 makes the fader on first use and
+ * starts it with the times op[2] and op[3] and the count op[4], 0 deletes it, 2 restarts it and 3
+ * clears its bit 0. Asm only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_47);
 
 #ifdef NON_MATCHING

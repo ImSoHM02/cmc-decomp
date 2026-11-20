@@ -4684,3 +4684,21 @@ battle_side_setup_list	window_menu_setup	function	fold10	sets up a WindowMenu (c
 WindowMenu.base	chosen	field	fold10	the chosen item: the script jumps by it
 # cdraft10, 2026-11-20
 func_003401E0	image2d_bank_find_free	function	cdraft10	from the bank's last slot down, the first whose object lacks flag 1 and whose bit in the bank's map (0x4) is clear; -1 if none (callers: g_image2d_bank)
+# read51, 2026-11-20
+script_op_4157B0_31	script_op_actor_add_linked_entry	function	read51	creates one stage entry (card record byte 0x11 or owner record byte), links it after actor op[0]'s entry, adds both owner ids to the actor's id list; handbook 7.3
+script_op_4157B0_57	script_op_actor_create_linked_pair	function	read51	creates entries 0 and 1 of an actor's id list, the first as the actor's entry, chains and makes the second follow the first; handbook 7.3
+script_op_4157B0_34	script_op_actor_assign_card	function	read51	sets actor op[0]'s owner to actor / 16 and its battle card slot to present with card op[2..3] (0x115 for leaders 0 and 0x10)
+script_op_4157B0_41	script_op_actor_copy_or_remove	function	read51	op[0] set: actor_spawn of op[2] with op[1]'s entry, owner, state and pose; clear: actor_remove of op[1] after clearing its four clip slots
+script_op_4157B0_45	script_op_menu_cell_from_leader	function	read51	stores the turn player's leader's position / 10 in g_actor_set.menu cell bytes 0x1F/0x20
+script_op_4157B0_46	script_op_actors_refresh_dim	function	read51	actor_refresh_dim on every present actor op[0] names (0xFF all, 0x40-0x7F an owner, else one)
+script_op_4157B0_48	script_op_actors_effect	function	read51	one of effect_list_remove_id/set_entry/show/set_value by op[0] on the entry of each actor op[1] names
+script_op_4157B0_50	script_op_actor_clip_slot_set	function	read51	actor_clip_slot_set on actor op[0]'s slot op[1] with the clip of an entry from the actor's id list
+script_op_4157B0_51	script_op_marked_actors_rotate_z	function	read51	six steps: the z angle of every actor in g_actor_set.mask to the step's degrees from D_004158C0 (xform_turn_to_angles)
+script_op_4157B0_55	script_op_jump_if_leader_flag	function	read51	relative jump by op[1..2] when actor op[0] is leader 0 with flag 0x15C or leader 0x10 with flag 0x15D
+script_op_4157B0_56	script_op_actor_card_restore	function	read51	actor_set_card with the actor's battle card slot's card again, info bit 3 set, registers filled
+func_002DB680	battle_fit_target_model	function	read51	scales and moves actor code 0x1E by g_card_model_fit of g_attack.target's card (scale / 100, offsets / 10); caller script_op_actor_state (state 3, sub 0, flag 0x4AC)
+func_00334EB0	lightset_init	function	read51	constructor of the stage entry's 0x60-byte light set (11 refs, 11 nodes, lights at 0x58; destructor lightset_delete): __construct_array, igLightSet, igLightStateSet; read2 _init style
+func_00335A00	stage_entry_delete	function	read51	StageEntry's deleting destructor (its twelve references, then func_0014F780 by the flags); base constructor stage_entry_init; read2 _delete style
+script_op_4157B0_47	script_op_actors_fader	function	read51	fader_* on the entry fader (0x144) of each present actor op[1] names: op[0] 1 makes (0x70 bytes) and starts it with times op[2]/op[3], 0 deletes it, 2 starts, 3 clears its bit 0
+func_0032FEF0	gfx_attrs_make_transparent	function	read51	adds blend function, blend state, depth-write state and cull-face attributes to the list at 0xC and calls shaderbuf_set_transparent; caller func_00330480
+func_00330240	gfx_attrs_undo_transparent	function	read51	removes the igBlendStateAttr entries (attrlist_remove_type) and calls shaderbuf_restore_transparent; func_0032FEF0 undone, caller func_00330480
