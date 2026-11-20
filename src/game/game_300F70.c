@@ -47,7 +47,8 @@ typedef struct UnkKeyList {
     /* 0x04 */ char pad04[0xC4];
 } UnkKeyList;
 
-/* An object the manager keeps (view): its position and flags (0x10000/0x20000: x/y centred). */
+/* This unit's view of game/battle.h's BattleObj (an object the manager keeps): its position and
+ * flags (0x10000/0x20000: x/y centred). */
 typedef struct BattleObj {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
@@ -68,7 +69,10 @@ typedef struct UnkSide300 {
     ~UnkSide300() {}
 } UnkSide300;
 
-/* The 0x3A88-byte manager at g_battle_mgr, built by battle_mgr_init. */
+/* The 0x3A88-byte manager at g_battle_mgr, built by battle_mgr_init: this unit's view of
+ * game/battle.h's BattleMgr. Kept because this unit deletes and recreates all 64 side records as
+ * one array, while battle.h names records 3, 4, 7 and 13 (cursor, side160, cursor2, side184) for
+ * their users; an anonymous struct in a union does not compile under 2.3 (fold3, fold5). */
 typedef struct BattleMgr {
     /* 0x0000 */ BattleObj *objs[84]; /* the n-th has the message table's window n */
     /* 0x0150 */ UnkSide300 *sides[64];
@@ -80,6 +84,7 @@ typedef struct BattleMgr {
     /* 0x3988 */ MsgBuf *texts2[64];
 } BattleMgr;
 
+/* Another view of game/battle.h's BattleObj, for the redraw, message and fade fields. */
 typedef struct UnkObj306310 {
     /* 0x000 */ char pad000[0x30];
     /* 0x030 */ u32 changed; /* redraw bits, set by battle_obj_on_anim_end */
