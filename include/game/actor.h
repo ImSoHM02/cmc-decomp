@@ -265,7 +265,7 @@ inline void UnkActor_copyPose(UnkActor *dst, UnkActor *src) {
 }
 
 /* An actor's card record: its card id, or for card 0x115 the record 0x136 + 4 * unk136 plus a
- * tier from its level (script_op_4243C0_28, func_00349300; Actor_cardId below reads `actor->info`
+ * tier from its level (script_op_switch_card_kind, func_00349300; Actor_cardId below reads `actor->info`
  * twice). */
 inline u16 Actor_cardRecordId(UnkActor *actor) {
     UnkActorInfo *info = actor->info;
