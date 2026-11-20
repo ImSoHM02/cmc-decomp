@@ -1506,8 +1506,8 @@ bool igDataPumpManager::addInfo(igDataPumpInfo* info) {
 
 /* Maps `time` into the source's range by `_timeMode` (into `*t`), binary-searches the key times
    and returns the two keys to blend between: indices `*i0`, `*i1` and their times `*t0`, `*t1`
-   (the same key twice on an exact hit in REPEAT and BOUNCE). In CLAMP, as written, the upper
-   clamp to `_timeDuration` is overwritten by the next test, so only `_timeStart` clamps. */
+   (the same key twice on an exact hit in REPEAT and BOUNCE). In CLAMP the original loses the upper
+   clamp to `_timeDuration` (the next test overwrites it), so only `_timeStart` clamps. */
 #ifdef NON_MATCHING
 void igDataPumpSource::getKeys(long time, long* t, int* i0, long* t0, int* i1, long* t1) {
     bool exact = false;
