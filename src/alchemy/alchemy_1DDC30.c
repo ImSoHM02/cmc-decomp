@@ -12890,9 +12890,8 @@ inline void igActor::updateHierarchy(igCommonTraversal* traversal, igMatrix44f* 
 
 /* The actor's igCommonTraversal function: when _update is set, builds the bone cache from the
    model-view top and the skin transform, runs the animation system and the hierarchy's bone
-   update; when _render is set, it then runs the appearance (func_00200050)
-   and returns its result, else 0
-   (alch357). */
+   update; when _render is set, it then runs the appearance (func_00200050) and returns its
+   result, else 0 (alch357). */
 int igActor::vfunc8C(igCommonTraversal* traversal) {
     if (_update) {
         igAttrStackManager* manager = traversal->_attrStack;
@@ -15078,6 +15077,8 @@ extern "C" int func_0020EF40(igAttrSet* set, igCommonTraversal* traversal) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EF40);
 #endif
 
+/* Empty refresh hook (slot 0xAC) the compiled graph calls on environment-map shaders when it
+   instantiates. */
 void igEnvironmentMapShader2::vfuncAC(igTraversal* traversal) {
 }
 
@@ -15250,10 +15251,13 @@ extern "C" void func_0020FF70(igObject* a, igObject* b) {
     func_0022AC30(traversal->_sorter);
 }
 
+/* Passes the set-up hook on to igGroup. */
 void igEnvironmentMapShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
 }
 
+/* Shutdown hook: drops every pass's push and pop attribute list, runs slot 0xC0 when
+   func_0015D920(meta, true) is false for its class, then runs igGroup's hook. */
 void igEnvironmentMapShader2::vfunc24() {
     igAttrListList* pushLists = _attrPushLists;
     int pushCount = pushLists->_count;
@@ -15492,6 +15496,8 @@ void igEnvironmentMapShader2::vfuncA8(igTraversal* t) {
     }
 }
 
+/* Sets the cube texture to reflect, marks its apply type unset, and lets func_00211920 fill it
+   when it has no face image yet. */
 void igEnvironmentMapShader2::setEnvMapTexture(igTextureCubeAttr* envMapTexture) {
     _envMapTexture = envMapTexture;
     _envMapTexture->_applyType = igTextureCubeAttr::NOT_SET;
@@ -15502,31 +15508,37 @@ void igEnvironmentMapShader2::setEnvMapTexture(igTextureCubeAttr* envMapTexture)
     _configured = false;
 }
 
+/* Sets the diffuse texture binding and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setDiffuseTextureBind(igTextureBindAttr* diffuseTextureBind) {
     _diffuseTextureBind = diffuseTextureBind;
     _configured = false;
 }
 
+/* Sets the diffuse texture coordinate set and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setDiffuseTextureCoordIndex(int diffuseTextureCoordIndex) {
     _diffuseTextureCoordIndex = diffuseTextureCoordIndex;
     _configured = false;
 }
 
+/* Sets the gloss map texture and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setGlossMapTexture(igTextureAttr* glossMapTexture) {
     _glossMapTexture = glossMapTexture;
     _configured = false;
 }
 
+/* Sets the gloss map's texture coordinate set and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setGlossTextureCoordIndex(int glossTextureCoordIndex) {
     _glossTextureCoordIndex = glossTextureCoordIndex;
     _configured = false;
 }
 
+/* Sets how much of the reflection shows and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setReflectionAmount(float reflectionAmount) {
     _reflectionAmount = reflectionAmount;
     _configured = false;
 }
 
+/* Sets the transparency flag and marks the shader unconfigured. */
 void igEnvironmentMapShader2::setIsTransparent(bool isTransparent) {
     _isTransparent = isTransparent;
     _configured = false;
@@ -15563,6 +15575,7 @@ void igEnvironmentMapShader2::vfuncB8(igCapabilityManager* manager) {
     }
 }
 
+/* Empty body of slot 0xB0. */
 void igEnvironmentMapShader2::vfuncB0(int mode) {
 }
 
@@ -19199,27 +19212,33 @@ void igShader::vfunc74() {
     }
 }
 
+/* After igGroup's set-up hook, marks the shader unconfigured (slot 0x74). */
 void igShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
     vfunc74();
 }
 
+/* Returns the transparency flag. */
 bool igShader2::getIsTransparent() {
     return _isTransparent;
 }
 
+/* Sets whether the traversal draws the shader inside a sorter section. */
 void igShader2::setUseRenderPackage(bool useRenderPackage) {
     _useRenderPackage = useRenderPackage;
 }
 
+/* Returns whether the traversal draws the shader inside a sorter section. */
 bool igShader2::getUseRenderPackage() {
     return _useRenderPackage;
 }
 
+/* Marks the shader unconfigured. */
 void igShader2::vfunc74() {
     _configured = false;
 }
 
+/* True when the shader is not configured yet. */
 bool igShader2::vfunc8C() {
     return !_configured;
 }
@@ -21165,6 +21184,8 @@ bool igVertexArrayHelper::vfunc80(unsigned int* format, unsigned int* other) {
 
 extern "C" void func_001A7020(igVertexArray* dst, int dstIndex, igVertexArray* src, int srcIndex, unsigned int* format);
 
+/* Copies vertex srcIndex of src to vertex dstIndex of dst, each component the format word
+   selects (func_001A7020). */
 void igVertexArrayHelper::vfunc64(igVertexArray* src, igVertexArray* dst, int srcIndex, int dstIndex, unsigned int* format) {
     func_001A7020(dst, dstIndex, src, srcIndex, format);
 }
@@ -21270,6 +21291,8 @@ void igVertexArrayHelper::vfunc74(igGeometryAttr* attr) {
         attr->setIndexArray(NULL);
     }
 }
+/* Turns an indexed geometry attribute into plain vertices: vertex index[i] is copied to i in a
+   new array, which replaces the old one, and the index array is dropped (alch159); in assembly. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFP14igGeometryAttr);
 #endif
@@ -21884,6 +21907,8 @@ void igVertexArrayHelper::vfunc7C(igGeometryAttr* attr, unsigned int* format, un
         }
     }
 }
+/* Rebuilds an attribute's vertex array in a format merged from its own and the two given format
+   words (rename38); in assembly. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__19igVertexArrayHelperFP14igGeometryAttrPUiPUi);
 #endif
@@ -21970,6 +21995,8 @@ extern "C" void func_00232640(igVec3f* normal, igVertexArray* array, int i0, int
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__19igVertexArrayHelperFP14igGeometryAttrff);
 
+/* Makes a new triangle-list attribute of count triangles in the source's vertex format and fills
+   it from the source through slot 0x6C. */
 void igVertexArrayHelper::vfuncA8(igGeometryAttr* source, int count) {
     igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
     attr->vfunc94(IG_GFX_DRAW_TRIANGLES, count, 0);
@@ -22146,6 +22173,8 @@ void igVertexArrayHelper::vfunc90(igGeometryAttr* attr) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayHelperFP14igGeometryAttr);
 #endif
 
+/* For an indexed triangle list at offset 0, runs slot 0xB0 on the index array and sets the
+   attribute to _numIndices / 3 triangles (alch126). */
 void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
     if (attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_offset == 0 && attr->_indexArray) {
         vfuncB0(attr->_indexArray);
@@ -22620,14 +22649,17 @@ extern "C" void func_00236BE0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
 void igPsx2EnvironmentMapShader::vfuncB0(int mode) {
 }
 
+/* Base answer of slot 0xB4: 0. */
 int igEnvironmentMapShader2::vfuncB4() {
     return 0;
 }
 
+/* Marks the shader unconfigured. */
 void igEnvironmentMapShader2::vfunc74() {
     _configured = false;
 }
 
+/* A shader never reports itself unshared (slot 0x60). */
 bool igEnvironmentMapShader2::vfunc60() {
     return false;
 }
