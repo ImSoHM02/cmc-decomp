@@ -3182,3 +3182,61 @@ func_003170D0	node_visit_tree	function	read25	depth-first: visit(child, arg) on 
 func_003161F0	attrlist_find_type_inherited	function	read25	attrlist_find_type on node when it is an igAttrSet, else on its first parent (slot 0x58), recursing up (m2c draft; the recursion is inlined three levels)
 # cdraft5, 2026-11-20
 script_op_416260_0	script_op_choice	function	cdraft5	walks a list of choices (signed length, pad mask, flag byte, optional game flag and sound) until one whose pad mask is pressed (held, inverted by flag bits) and whose game flag is set; plays its sound and continues after it or jumps past the skip with the place pushed; 0x80 while none
+# read26, 2026-11-20
+script_op_4162D0_8	script_op_screen_light_set_rect	function	read26	op[2] and four 16-bit operands passed as a rectangle to light_set_rect (screen lights of game_31DE60; script_op_light_* are the board lights)
+script_op_4162D0_9	script_op_screen_light_set_color	function	read26	RGBA operands to light_set_color
+script_op_4162D0_10	script_op_screen_light_set_colors	function	read26	four RGBA operands to light_set_colors
+script_op_4162D0_11	script_op_screen_light_set_alpha	function	read26	alpha operand to light_set_alpha
+script_op_4162D0_12	script_op_screen_light_set_blend	function	read26	(code[3] + 1) << 29 to light_set_blend
+script_op_4162D0_14	script_op_screen_light_setup	function	read26	light_set_rect, light_set_color, light_set_blend and light_set_list on one light with no animation
+script_op_4162D0_15	script_op_screen_light_set_pass	function	read26	signed byte operand to light_set_pass
+func_002FCA90	snd_volume_ramps_update	function	read26	status 0x82/0x83 of D_0049BE9C[0..1] and D_0049BF38 to the up/down ramp steps
+func_002FCB60	snd_driver_song_ramp_up	function	read26	16.16 level towards target over frames, sent as RPC 0x04080000 song volume
+func_002FCC80	snd_driver_song_ramp_down	function	read26	as snd_driver_song_ramp_up downwards; at level 0 status 0x85 and func_002FEAB0
+func_002FCDD0	snd_voice_song_ramp_up	function	read26	16.16 level towards target, written to the voices by func_002FCF60
+func_002FCE80	snd_voice_song_ramp_down	function	read26	as snd_voice_song_ramp_up downwards; at level 0 status 0x85 and func_002FEB30
+func_002FCF60	snd_voice_song_apply_volume	function	read26	sceSdRemote VOLL/VOLR of voiceL/voiceR from the level, stereo by g_settings bit 0
+func_002FDAF0	snd_load_queue_add	function	read26	fills the first free of eight 0x40-byte load slots of D_0049BB80, counts D_0049BD80
+func_002FDBD0	snd_rpc_call	function	read26	sceSifCallRpc on D_0049D700 with cmd, reply in D_0049D6C0 (proposed-names sendSoundCommand, game24; snake_case and kept apart from the queued sound commands)
+func_002FDD20	snd_song_is_playing	function	read26	status 0x81 and group/song match on D_0049BF34 (group < 0x80) or D_0049BF38; song opcodes wait on it
+func_002FDDB0	snd_init	function	read26	loads LIBSD, SDRDRV, MODMIDI, MODSEIN, MODHSYN, SNDCTLTX IRX modules, sceSifBindRpc, resets queue and songs; called from func_002B6B30 at start-up
+func_002FE4D0	snd_update	function	read26	per-frame: func_003041B0, ramps, loads, one queued command; called from the main loop func_002B6C80
+func_002FE630	sound_queue_dispatch	function	read26	runs the command at the read pointer through the 26-entry table D_00416350 by top byte (proposed-names dispatchSoundCommand, game24; named like sound_queue_command)
+func_002FE6B0	snd_effect_on	function	read26	sceSdRemote EVOLL/EVOLR 0x1428/0x2850 and VMIXEL/VMIXER on both cores; the movie opcode func_002BACC0 calls both
+func_002FE770	snd_effect_off	function	read26	EVOL and VMIXEL/VMIXER 0, VMIXL/VMIXR all voices
+func_002FE830	snd_channel_free	function	read26	channel 0x80 frees the driver song's IOP blocks, else g_sound_channels[ch] = 0xFFFF and its blocks freed
+func_002FEAB0	snd_driver_song_stop	function	read26	RPC 0x01070000 then snd_channel_free(0x80)
+func_002FEB30	snd_voice_song_stop	function	read26	RPC 0x040F0000 with its index, status 0x80, frees its four IOP heap blocks
+func_002FEC40	snd_voice_songs_stop	function	read26	func_002FEB30 on D_0049BF34 and the record after it
+func_002FED90	snd_sound_play	function	read26	takes a free one of the eight started-sound entries, RPC 0x04120000 and 0x01130000; script_op_sound_play's non-stream path
+func_002FF0F0	snd_sound_stop	function	read26	RPC 0x01140000 for each entry matching id/bank, entry freed; script_op_sound_stop
+func_002FF220	snd_sound_stop_all	function	read26	RPC 0x01140000 for every used entry
+func_002FF330	snd_channel_play_scaled	function	read26	volume 0.0-1.0 as 127 * volume, time 0x3C, to func_002FF370
+func_002FF370	snd_channel_play	function	read26	RPC 0x04180000 word 0 = 0 on the channel whose g_sound_channels id is id | 0x8000
+func_002FF500	snd_channel_stop	function	read26	RPC 0x04180000 word 0 = 2 at once (time 0xFFFF) or 1 with a fade time
+func_002FF680	snd_channel_stop_all	function	read26	RPC 0x04180000 word 0 = 2 for every channel that holds a sound
+func_002FF960	snd_voice_is_playing	function	read26	RPC 0x011B0000 reply non-zero; the message window waits on it for speech (queue kind 0x0C)
+func_002FFA10	snd_voice_cancel_queued	function	read26	turns queued 0x0C (voice) commands into 0x0F
+func_002FFAC0	snd_voice_stop	function	read26	clears D_0049D6A8's timer and sends RPC 0x011D0000; called with the voice opcodes and message windows
+func_002FFB40	snd_buffer_free	function	read26	frees the 0x50000-byte IOP heap block D_0049D6A0 (func_00289DA8)
+func_002FFB80	snd_buffer_alloc	function	read26	SifAllocIopHeap(0x50000) into D_0049D6A0 when none
+func_002FFBC0	snd_voice_count_queued	function	read26	counts queued commands with top byte 0x0C
+func_00300310	snd_driver_song_play	function	read26	song byte of the running command, its IOP block D_0049BF50[song], RPC 0x01050000, status 0x81
+D_0049BB80	g_snd	data	read26	the sound system's state: load slots, command queue, songs, started sounds, channels (UnkSoundBank)
+D_0049BE9C	g_snd_voice_songs	data	read26	two 0x4C-byte song records played on SPU2 voices from the EE (sceSdRemote), group < 0x80
+D_0049BF34	g_snd_voice_song	data	read26	points at the current one of g_snd_voice_songs; script_op_416070_24 waits on its status
+D_0049BF38	g_snd_driver_song	data	read26	song record of groups from 0x80, controlled by RPC to the IOP driver
+D_0049BF46	g_snd_driver_song_status	data	read26	D_0049BF38 + 0x0E; script_op_416070_23 waits on it
+D_0049BD80	g_snd_load_count	data	read26	number of used load slots (at most 8, func_002FDAF0)
+D_0049BD87	g_snd_queue_count	data	read26	queued sound commands (at most 0x3F); proposed-names g_cmd_count (game13) is too wide: the ring holds only sound commands
+D_0049BD88	g_snd_queue_write	data	read26	ring write pointer (sound_queue_command)
+D_0049BD8C	g_snd_queue_read	data	read26	ring read pointer (func_002FE630); proposed g_cmd_read (game13)
+D_0049BD90	g_snd_queue	data	read26	64 queued sound command words; proposed g_cmd_ring (game13)
+D_0049BE90	g_snd_queue_current	data	read26	the command being run, copied from the read pointer; also the ring's end
+D_0049D700	g_snd_rpc_client	data	read26	sceSifCallRpc/sceSifCheckStatRpc client of every driver call
+D_0049D6C0	g_snd_rpc_buffer	data	read26	send word and 0x40-byte reply buffer of the driver calls
+D_0049D6A0	g_snd_buffer	data	read26	0x50000-byte IOP heap block, freed around movies by func_002BACC0
+UnkVolume	SndSong	type	read26	group, song, volume ramp and status of a song (D_0049BE9C, D_0049BF38)
+UnkSoundBank	SndState	type	read26	the type of D_0049BB80 in game_2FC0B0
+UnkLoadSlot	SndLoad	type	read26	0x40-byte queued load slot, eight at D_0049BB80
+func_002FD6E0	snd_voice_song_fill	function	read26	copies 16-byte ADPCM blocks (flag byte 1) into a 0x8000-byte buffer, right half +0x10000, via 0x20000000; called by func_002FD1B0 and func_00300430
