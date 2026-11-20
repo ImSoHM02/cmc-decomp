@@ -403,7 +403,8 @@ s32 func_0032D150(UnkActor *actor, s32 arg1) {
 
     func_0032C6C0(arg1);
     cell = actor_cell_index(actor);
-    return g_board->cells[cell].kind;
+    /* bits 0-1 of the cell byte at 0x0E (this draft's old view called them a 2-bit kind; board.h has bit0, bit1 there and kind at bits 2-3) */
+    return (g_board->cells[cell].bits.bit1 << 1) | g_board->cells[cell].bits.bit0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032D150);

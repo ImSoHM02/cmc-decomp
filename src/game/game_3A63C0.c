@@ -253,7 +253,8 @@ extern "C" s32 script_op_4243C0_10(void) {
     op = op + (s16)((op[pos + 1] << 8) | op[pos]) + pos;
     while (*op != 0xFF) {
         if (func_003663B0(cell)) {
-            cell->unk0E = (cell->unk0E & ~0x30) | ((*op & 3) << 4);
+            cell->bits.bit4 = *op & 1;
+        cell->bits.bit5 = (*op >> 1) & 1;
         }
         count--;
         cell++;
@@ -1031,14 +1032,14 @@ extern "C" s32 script_op_4243C0_55(void) {
 
                 copy->id = cell->id;
                 copy->flags = cell->flags;
-                copy->unk04 = cell->unk04;
-                copy->unk05 = cell->unk05;
-                copy->unk06 = cell->unk06;
+                copy->threatCount = cell->threatCount;
+                copy->threatActor = cell->threatActor;
+                copy->threatDamage = cell->threatDamage;
                 copy->unk08 = cell->unk08;
                 copy->unk0A = cell->unk0A;
                 copy->height = cell->height;
                 copy->unk0D = cell->unk0D;
-                copy->unk0E = cell->unk0E;
+                copy->bits = cell->bits;
                 to->cells[x + z * to->w].id = 0xA14;
             }
         }
@@ -1336,7 +1337,7 @@ extern "C" s32 script_op_4243C0_66(void) {
     for (; y <= bottom; y++) {
         for (x = left; x <= right; x++) {
             BoardCell *cell = &g_board->cells[x + y * g_board->grids[g_board->gridIndex]->w];
-            cell->unk0E = (cell->unk0E & ~0x40) | ((on & 1) << 6);
+            cell->bits.blocked = on & 1;
         }
     }
     g_script_data.pos += 5;

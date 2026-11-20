@@ -45,9 +45,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `BoardCell` | 0x10 | A 16-byte cell of the board grid. |
-| `BoardGrid` | 0x2 | A grid of the board: width and height first. |
-| `Board` | 0x34 | The board at g_board (game_35A5E0). |
 | `ReachCell` | 0x4 | One cell of a reach map from ai_reach_map: the fewest moves that reach the cell (0xFFFE where another actor stands) and the fewest moves after which the cell can be attacked; 0xFFFF where neither happens. |
 
 Game headers it includes:
@@ -55,6 +52,7 @@ Game headers it includes:
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/ai.h`](../../include/game/ai.h): `AIMove`, `BattleAI`, `AISettings`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 
 ## Globals
 
@@ -62,10 +60,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 
 | Global | Address | Comment |
 |---|---|---|
-| `g_tile_side_value` | `0x41BE60` | (no comment yet) |
-| `g_tile_side_bonus` | `0x4206D0` | (no comment yet) |
-| `g_tile_set_first` | `0x421610` | (no comment yet) |
-| `g_board` | `0x5033A0` | (no comment yet) |
 | `g_battle_ai` | `0x5097B0` | (no comment yet) |
 
 Not named yet (7): `D_00423AF0`, `D_00500E30`, `D_00500F66`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`.
@@ -1443,6 +1437,7 @@ Called by [`func_003C8560`](#func_003c8560), [`func_003CDF50`](#func_003cdf50). 
 Sections of `docs/game-engine.md` that name the unit:
 
 - [5.2 The battle AI](../game-engine.md#52-the-battle-ai)
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers)
 
 Other sections that name its functions (most functions first):
 

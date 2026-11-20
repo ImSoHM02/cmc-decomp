@@ -35,8 +35,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkBattleSave` | 0x160 | A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_4174A0_40 copy it whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). |
 | `UnkBattleHead` | 0x198 | The first 0x198 bytes of the battle state block (battle.h's UnkBattleState). |
 | `ScriptSave` | 0x1E0 | (no comment yet) |
-| `UnkCell2E7` | 0x10 | A board cell (view of board.h's BoardCell, 16 bytes). |
-| `UnkBoard2E7` | 0xDC | (no comment yet) |
 | `UnkFlags122` | 0x12A | (no comment yet) |
 | `UnkSlot2F4` | 0x50 | A 0x50-byte record of the table at D_005099D0 (view): 0xFF in the first byte marks it empty. |
 | `UnkMsgKey` | 0x4 | game_2F9AF0's message key, passed by value. |
@@ -51,6 +49,7 @@ Game headers it includes:
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 - [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkFloat12`, `UnkPlaceF4`, `UnkFloat2`, `UnkShorts4`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 
 ## Globals
 
@@ -64,11 +63,8 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_pads` | `0x486550` | (no comment yet) |
 | `g_pad_held` | `0x486650` | (no comment yet) |
 | `g_script_file_id` | `0x48FF24` | (no comment yet) |
-| `g_cell_bonus` | `0x4917D8` | (no comment yet) |
-| `g_side_bonus` | `0x492458` | (no comment yet) |
 | `g_script_saved` | `0x492460` | (no comment yet) |
 | `g_script_vars` | `0x4935B0` | The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them; a variable can stand for an operand when the opcode's indirect bit is set). (from `include/game/script.h`) |
-| `g_board` | `0x5033A0` | (no comment yet) |
 
 Not named yet (36): `D_00486652`, `D_00486672`, `D_00486676`, `D_00486678`, `D_004867AA`, `D_004867CA`, `D_004867CE`, `D_004867D0`, `D_00486818`, `D_0048FF2A`, `D_0048FF38`, `D_0048FF4E`, `D_0048FF78`, `D_004900B8`, `D_00490180`, `D_00490728`, `D_00490CE8`, `D_00493350`, `D_00493358`, `D_00493380`, `D_004933B0`, `D_0049B948`, `D_0049B950`, `D_0049BAF8`, `D_0049BB38`, `D_0049BB40`, `D_0049BB48`, `D_0049BB50`, `D_004FE920`, `D_004FE922`, `D_005099D0`, `D_0050A25C`, `D_0050A260`, `jtbl_00415F00`, `jtbl_00415F10`, `jtbl_00415F80`.
 

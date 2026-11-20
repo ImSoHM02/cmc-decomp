@@ -21,12 +21,7 @@ Data tables (jump tables, handler tables, vtables) that list its functions, larg
 
 ## Types
 
-Defined in the C file. Size is the end of the last field, from the offset comments (blank when a field's type is not a plain one).
-
-| Type | Size | Comment |
-|---|---|---|
-| `BoardGrid` | 0x2 | A board size: its width and height in cells (view, as game_2E1850). |
-| `Board` | 0x28 | The board at g_board (view, as game_2E1850). |
+The C file defines no types of its own.
 
 Game headers it includes:
 
@@ -35,6 +30,7 @@ Game headers it includes:
 - [`game/ai.h`](../../include/game/ai.h): `AIMove`, `BattleAI`, `AISettings`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/ranks.h`](../../include/game/ranks.h): `UnkRanks`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 
 ## Globals
 
@@ -44,7 +40,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 |---|---|---|
 | `g_pad_held` | `0x486650` | (no comment yet) |
 | `g_selected_actor` | `0x4FE966` | (no comment yet) |
-| `g_board` | `0x5033A0` | (no comment yet) |
 | `g_battle_ai` | `0x5097B0` | (no comment yet) |
 | `g_ai_order_count` | `0x509842` | (no comment yet) |
 

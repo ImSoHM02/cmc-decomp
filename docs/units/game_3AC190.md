@@ -40,9 +40,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkPanelFlags` | 0x1 | The flag byte at g_hit_sides. |
 | `UnkPanelItem` | 0x14 | A board area of g_hit_areas (view): a rectangle of cells, a value and its maximum, and a script script_op_panel_call runs. |
 | `UnkPanelList` | 0x108 | The 0x108-byte list of board areas at g_hit_areas, created by script_op_hit_areas_init. |
-| `UnkBoardCell3AC` | 0x10 | A board cell (0x10 bytes; view): flag 0x40 marks the cells script_op_move_stage_id_random_cell picks from. |
-| `UnkBoardTimer` | 0x8 | An 8-byte timed record of the board (128 at 0xFE): script_op_board_timers_step counts them down and hands the value of the first one at zero to the script. |
-| `BoardView` | 0x500 | The board g_board (view; game_35A5E0 has the full one). |
 | `UnkAngleTable` | 0x18 | The six angles script_op_target_turn walks through, in degrees. |
 | `UnkCardPair` | 0x4 | Two signed counts per entry of D_00423AC0, indexed by a card record's byte 7. |
 | `UnkGeomVisit` | 0x50 | The context func_003B0460 reads: only unkC (a node) is used there. |
@@ -55,6 +52,7 @@ Game headers it includes:
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 
 ## Globals
 
@@ -68,7 +66,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_selected_actor` | `0x4FE966` | (no comment yet) |
 | `g_board_marker_flags` | `0x4FE96A` | (no comment yet) |
 | `g_current_actor` | `0x50323B` | (no comment yet) |
-| `g_board` | `0x5033A0` | (no comment yet) |
 | `g_hit_waits` | `0x5053B0` | (no comment yet) |
 | `g_hit_waits_active` | `0x5055B0` | (no comment yet) |
 | `g_hit_sides` | `0x5055B2` | (no comment yet) |

@@ -36,7 +36,7 @@ Game headers it includes:
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCell`, `BoardGrid`, `BoardView`, `TileDef`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
@@ -98,7 +98,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`func_00366360`](game_3654B0.md
 
 ### `script_op_4243C0_10`
 
-`0x3A6A50`, 256 bytes, guarded (90.9%).
+`0x3A6A50`, 256 bytes, guarded (71.8%).
 
 Sets bits 4-5 of each shown cell's byte 0xE from a script byte list (0xFF ends it); NonMatching: loop nops (difference 33), see docs/hard-functions.md
 
@@ -500,7 +500,7 @@ Listed in `jtbl_004243C0`. Calls in other units `ig_object_release` (Alchemy), [
 
 ### `script_op_4243C0_66`
 
-`0x3AC0A0`, 208 bytes, guarded (63.8%).
+`0x3AC0A0`, 208 bytes, guarded (62.2%).
 
 Script opcode: sets or clears bit 6 of unk0E in every board cell of the rectangle (op[0], op[1])-(op[2], op[3]) by op[4] (hard-functions.md: 2.3 hoists the mask and the shifted bit out of the loop, the game does not).
 

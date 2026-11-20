@@ -38,9 +38,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkCamVec` |  | A 4-float vector (Alchemy's igVec4f shape, with its inline setter). |
 | `CamPose` |  | A camera's pose, look-at target and distance from it (0x88): the current one at 0x000, a saved copy at 0x234 (cam_state_copy copies one to the other). The target is the ".Target" point of cam_anim_get_view and the distance the length from there to the camera (script_op_camera_move_to_state). |
 | `UnkCam` |  | (no comment yet) |
-| `BoardGrid` | 0x1 | A board size (view): its width in cells. |
-| `UnkCamCell` | 0x10 | A board cell (view of board.h's BoardCell, 16 bytes): its height at 0x0C. |
-| `Board` | 0x48 | The board g_board (view, as game_2E1850's Board): the cells at 0x30, the current cell at 0x40, two camera modes at 0x45/0x46. |
 | `CamPreset` | 0x38 | A camera preset (cam_anim_find_camera, handbook 3.6): an angle in degrees and the two projection values for 0x154 and 0x158. |
 | `ColorWord` | 0x4 | The colour as the word scene_set_clear_color takes (game_2CB350's ColorWord). |
 
@@ -52,6 +49,7 @@ Game headers it includes:
 - [`game/color.h`](../../include/game/color.h): `UnkColor`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 
 ## Globals
 
@@ -62,7 +60,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 | `g_camera_nodes` | `0x4877F0` | (no comment yet) |
 | `g_camera` | `0x4877F8` | (no comment yet) |
-| `g_board` | `0x5033A0` | (no comment yet) |
 
 Not named yet (2): `jtbl_004153F0`, `jtbl_00415410`.
 

@@ -270,9 +270,9 @@ extern "C" s32 script_op_424320_1(void) {
     if (0 < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h) {
         do {
             if (board_tile_solid(g_board, cell->id) > 0) {
-                cell->unk04 = 3;
+                cell->threatCount = 3;
             } else {
-                cell->unk04 = 0;
+                cell->threatCount = 0;
             }
             i++;
             cell++;
@@ -475,7 +475,7 @@ s32 script_op_424320_14(void) {
     s32 i;
 
     for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h; i++) {
-        cell->unk04 = 3;
+        cell->threatCount = 3;
         cell->flags |= 1;
         cell++;
     }

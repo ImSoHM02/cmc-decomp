@@ -871,10 +871,10 @@ s32 actor_cell_marker_update(UnkActor *actor) {
     switch (kind) {
     case 3:
     case 4:
-        list = intlist_get(&g_board->listCC, kind);
+        list = intlist_get(&g_board->stageEntries, kind);
         break;
     default:
-        list = intlist_get(&g_board->listCC, kind + 2);
+        list = intlist_get(&g_board->stageEntries, kind + 2);
         break;
     }
     if (list < 0) {
@@ -917,7 +917,7 @@ s32 actor_cell_marker_update(UnkActor *actor) {
     }
     case 3:
     case 4: {
-        list = intlist_get(&g_board->listCC, kind);
+        list = intlist_get(&g_board->stageEntries, kind);
         for (i = 0; i < 256; i++) {
             StageEntry *other = g_stage->entries[i];
 

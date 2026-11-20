@@ -37,9 +37,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `UnkVec4` | 0x10 | (no comment yet) |
-| `BoardCell` | 0x10 | A 16-byte cell of the board grid at g_board->cells. |
-| `BoardGrid` | 0x2 | (no comment yet) |
-| `Board` | 0xD4 | The board at g_board: grid sizes at 0x04 (current at 0x24), cells at 0x30. |
 
 Game headers it includes:
 
@@ -49,6 +46,7 @@ Game headers it includes:
 - [`game/orient.h`](../../include/game/orient.h): no types.
 - [`game/ranks.h`](../../include/game/ranks.h): `UnkRanks`.
 - [`game/scriptthreads.h`](../../include/game/scriptthreads.h): `ScriptThread`, `ScriptThreads`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 
 ## Globals
 
@@ -59,7 +57,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_frame_time` | `0x49339C` | (no comment yet) |
 | `g_selected_actor` | `0x4FE966` | (no comment yet) |
 | `g_attack_streak` | `0x503240` | (no comment yet) |
-| `g_board` | `0x5033A0` | (no comment yet) |
 
 Not named yet (5): `D_004372F8`, `D_00493378`, `D_0049337C`, `D_004FEC70`, `D_005050B8`.
 
@@ -173,7 +170,7 @@ Called by [`func_0032D150`](#func_0032d150). Calls in other units [`func_002B073
 
 ### `func_0032D150`
 
-`0x32D150`, 80 bytes, guarded (80.0%).
+`0x32D150`, 80 bytes, guarded (81.0%).
 
 Runs func_0032C6C0 with `arg1` and returns the kind bits of the actor's board cell.
 

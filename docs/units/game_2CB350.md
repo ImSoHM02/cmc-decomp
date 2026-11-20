@@ -30,10 +30,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `ColorWord` | 0x4 | The colour as the word scene_set_clear_color takes. |
-| `BoardGrid` | 0x20 | A grid of the board (view; game_35A5E0's BoardGrid). |
-| `BoardCell` | 0x10 | A 16-byte cell of the board grid (view; game_35A5E0's BoardCell). |
-| `UnkIdList` | 0x8 | The id list at StageEntry 0x16C (game_341B00's IntList). |
-| `Board` |  | The board at g_board (view; game_35A5E0 has the full one). |
 | `UnkClipObj` | 0x10 | What a clip holds at 0x1C (views of Clip). |
 | `UnkClipView` | 0x20 | (no comment yet) |
 | `UnkActorRecord` | 0xA | A 10-byte record of D_0048FF80, one per actor. |
@@ -45,6 +41,7 @@ Game headers it includes:
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/fogset.h`](../../include/game/fogset.h): `FogSet`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 
 ## Globals
 
@@ -59,7 +56,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_board_markers` | `0x4FE910` | (no comment yet) |
 | `g_selected_actor` | `0x4FE966` | (no comment yet) |
 | `g_board_marker_flags` | `0x4FE96A` | (no comment yet) |
-| `g_board` | `0x5033A0` | (no comment yet) |
 | `g_fog_set` | `0x5040E8` | (no comment yet) |
 
 Not named yet (12): `D_004866A8`, `D_0048FDB4`, `D_0048FDB8`, `D_0048FDBC`, `D_0048FDD0`, `D_0048FF80`, `D_00493650`, `D_004FE940`, `D_004FE944`, `D_004FE948`, `jtbl_00415540`, `jtbl_004155F0`.

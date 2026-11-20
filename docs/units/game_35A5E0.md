@@ -47,15 +47,8 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkTerrain` | 0x1C | The records of the terrain table around D_004198EC (0x1C bytes; a bonus at 0x06). |
 | `UnkCamera` |  | The camera object of g_fog_set (virtual 0x78 updates it). |
 | `DebugFont` | 0xC | (no comment yet) |
-| `BoardGrid` |  | A grid (0x58 bytes; func_003613E0 constructs it, board_grid_delete is its deleting destructor): width, height, the cell data at 0x04 and a colour at 0x50. |
-| `BoardCellBits` | 0x1 | The cell's bit byte at 0x0E (func_003646D0 sets bit 0 and bit 1; game_32B1C0 reads a 2-bit kind at bits 2-3). Copied as one byte. |
-| `BoardCell` | 0x10 | A 16-byte cell of the board grid. |
-| `BoardTimer` | 0x8 | The board's 8-byte timers at 0xFE (script opcode script_op_board_timers_step counts them down). |
-| `UnkCountList` | 0xC | A counted list of an Alchemy object (count at 0x08). |
-| `AttrSetView` |  | An Alchemy object with a list at 0x1C (the board's reference at 0xE4). |
 | `UnkEntryLink` | 0x124 | The object entry_link_next returns for a stage entry's member at 0x120. |
 | `UnkBoardData` | 0x10 | A board file: offsets of its blocks. |
-| `Board` |  | The board at g_board (0x500 bytes). |
 
 Game headers it includes:
 
@@ -64,6 +57,7 @@ Game headers it includes:
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 
 ## Globals
 
@@ -74,7 +68,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_scene` | `0x486518` | (no comment yet) |
 | `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 | `g_pool_set` | `0x4FE0B8` | (no comment yet) |
-| `g_board` | `0x5033A0` | (no comment yet) |
 | `g_fog_set` | `0x5040E8` | (no comment yet) |
 | `g_hit_areas` | `0x5055B8` | (no comment yet) |
 
@@ -396,7 +389,7 @@ Called by [`board_build_grids`](#board_build_grids). Called from 1 function in o
 
 ### `board_grid_resize`
 
-`0x361920`, 336 bytes, guarded (92.0%).
+`0x361920`, 336 bytes, guarded (91.3%).
 
 Resizes a grid to w x h, keeping the cells that still fit.
 
@@ -515,6 +508,7 @@ Sections of `docs/game-engine.md` that name the unit:
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience)
 - [7.4 The board](../game-engine.md#74-the-board)
 - [12. Sound and movies](../game-engine.md#12-sound-and-movies)
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers)
 
 Other sections that name its functions (most functions first):
 
