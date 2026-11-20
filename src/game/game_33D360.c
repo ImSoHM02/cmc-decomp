@@ -268,10 +268,6 @@ extern "C" void image2d_rect_setup(Image2DRect *slot, igImage *image, UnkRectF33
     }
 }
 
-typedef struct UnkQuad33D {
-    f32 x, y, z, w;
-} UnkQuad33D;
-
 /* A rectangle with its corners and a counted reference at 0x68 (image2d_rect_copy's view). */
 typedef struct UnkRectRef33D {
     /* 0x00 */ u32 flags;
@@ -280,7 +276,7 @@ typedef struct UnkRectRef33D {
     /* 0x0C */ f32 right;
     /* 0x10 */ f32 left;
     /* 0x14 */ char pad14[4];
-    /* 0x18 */ UnkQuad33D corners[4];
+    /* 0x18 */ igVec4f corners[4];
     /* 0x58 */ char pad58[0x10];
     /* 0x68 */ igObject *ref;
 } UnkRectRef33D;
@@ -339,10 +335,6 @@ void func_0033DD40(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
 }
 
 #ifdef NON_MATCHING
-typedef struct UnkCorner33D {
-    f32 x, y, z, w;
-} UnkCorner33D;
-
 /* A rectangle (bounds at 0x4-0x10) with four corner vectors at 0x18. */
 typedef struct UnkRect33D {
     /* 0x00 */ u32 flags;
@@ -351,10 +343,10 @@ typedef struct UnkRect33D {
     /* 0x0C */ f32 right;
     /* 0x10 */ f32 left;
     /* 0x14 */ char pad14[4];
-    /* 0x18 */ UnkCorner33D corners[4];
+    /* 0x18 */ igVec4f corners[4];
 } UnkRect33D;
 
-extern "C" void func_001DB8C0(igMatrix44f *m, UnkCorner33D *out, UnkCorner33D *in, s32 count);
+extern "C" void func_001DB8C0(igMatrix44f *m, igVec4f *out, igVec4f *in, s32 count);
 
 /* When flags bit 0 is set: the rectangle's corners relative to pos, less half a pixel, at depth
  * 0, transformed in place by m (func_001DB8C0). */
@@ -364,7 +356,7 @@ extern "C" void image2d_rect_transform(UnkRect33D *rect, igMatrix44f *m, f32 *po
         f32 y = rect->bottom - pos[1];
         f32 w = rect->right - rect->left;
         f32 h = rect->top - rect->bottom;
-        UnkCorner33D *c = rect->corners;
+        igVec4f *c = rect->corners;
 
         c[0].x = x - 0.5f;
         c[0].y = y - 0.5f;
@@ -399,7 +391,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DD40);
 typedef struct UnkClutQuad33D {
     /* 0x00 */ u32 flags;
     /* 0x04 */ char pad04[0x14];
-    /* 0x18 */ UnkQuad33D corners[4];
+    /* 0x18 */ igVec4f corners[4];
     /* 0x58 */ char unk58[0x10];
     /* 0x68 */ UnkTexture *cluts;
 } UnkClutQuad33D;
