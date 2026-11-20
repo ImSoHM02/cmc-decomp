@@ -4356,3 +4356,4 @@ func_003D1660	ai_choose_effect_targets	function	read43	fills D_004933B0/D_004934
 func_003C7A90	ai_decide_target_attack	function	read43	actors with AISettings targetMode 21+: picks the target into byte 5 by mode, returns 0x8000 + the best attack move on it or prev
 func_003C6040	ai_decide_retreat_move	function	read43	stage 2: walk-only moves of a side's endangered actors (HP < 71%) near a healer, best by threat drop; returns 0x8000 + move or prev
 func_003CABC0	ai_pick_effect_move	function	read43	among func_003BD880's effect moves, the one whose damage-list target is best by mode (0x15A, HP, rank); sets D_004934EF/F0, returns it or -1
+func_003BFC60	ai_count_conds_met	function	read43	counts the held conditions of AISettings list 0 or 1 (test bits 0-4 via jtbl_00459C10, bit 7 negates, bit 5 required) for func_003C45C0's needA/needB

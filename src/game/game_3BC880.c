@@ -388,10 +388,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_build_threat_map);
  * an actor; tests 4-11 are not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BEF40);
 
-/* Evaluates order list `list` (0 or 1) of actor `index`'s AISettings for func_003C45C0, which
- * compares the result with the list's threshold (orderA, orderB): the orders go through
- * jtbl_00459C10 and use ai_pick_enemy, ai_build_threat_map, func_003BD880, actor_cell_rule_met
- * and battle_effect_damage_list. Returns a byte; what each order kind tests is not read yet. */
+/* Counts how many conditions of list `list` (0 or 1) of actor `index`'s AISettings hold, for
+ * func_003C45C0 to compare with needA or needB. The enemy the tests look at comes from
+ * ai_pick_enemy with modeA or modeB; each condition's test (bits 0-4, jtbl_00459C10; 0 compares
+ * D_0048FF2F with its argument, 1 counts side 0's live actors; others use ai_build_threat_map,
+ * func_003BD880, actor_cell_rule_met and battle_effect_damage_list) is negated by bit 7; a
+ * failed condition with bit 5 returns 0, and when there are bit-6 conditions and all of them
+ * hold it returns condCounts instead. Returns 0 for an actor that is not live, is card info
+ * bit 4 or has bit 1 of info byte 0x11. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BFC60);
 
 /* Picks a live actor of the other side for actor `index` by `mode` (low nibble): 0 the side's
@@ -1770,10 +1774,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_attack_criteria);
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_walk_criteria);
 
 /* Stage 5 of script_op_ai_turn: scores criteria 48-51 (ai_eval_criterion), then for each actor
- * in ai->actorIds tests its two AISettings order lists with func_003BFC60 against orderA and
- * orderB. A met list 0 returns 0x4000 + actor (the caller then sets up its card effect with
- * func_003D1660); a met list 1 is cleared and returns 0x8000 or 0xC000 + actor as valueB's
- * bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it
+ * in ai->actorIds counts the conditions of its two AISettings condition lists that hold
+ * (func_003BFC60) against needA and needB. A met list 0 returns 0x4000 + actor (the caller then
+ * sets up its card effect with func_003D1660); a met list 1 is cleared and returns 0x8000 or
+ * 0xC000 + actor as modeB's bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it
  * rates each actor's card effect (func_003C52D0, func_003C5680) and returns below 0x4000 when
  * nothing is chosen. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C45C0);
