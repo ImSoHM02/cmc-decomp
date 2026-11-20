@@ -21283,10 +21283,12 @@ igMetaField::igMetaField(igMetaObject* meta, int flag) : igObject(meta, flag) {
     _persistent = true;
 }
 
+/* Base alignment of the field's type (the value func_0015C740 rounds offsets up to): -1. */
 int igMetaField::vfunc64() {
     return -1;
 }
 
+/* Base size of the field's type in bytes: 0. */
 unsigned short igMetaField::vfunc5C() {
     return 0;
 }
@@ -21313,6 +21315,8 @@ extern "C" void func_0015C490(igMetaField* field) {
     }
 }
 
+/* Sets the field's default value: sizes the default block (func_0015C490) and copies _size bytes
+   from value into it when value is non-NULL. */
 void igMetaField::vfunc84(const void* value) {
     func_0015C490(this);
     if (value) {
@@ -21320,10 +21324,13 @@ void igMetaField::vfunc84(const void* value) {
     }
 }
 
+/* Sets the field's name (a counted string). */
 extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef name) {
     field->_fieldName = name;
 }
 
+/* Resets the field in an object by its _resetMethod: 0 through slot 0x68, 2 through slot 0x70, 3
+   through slot 0x6C; any other value leaves it alone. */
 extern "C" void func_0015C5E0(igMetaField* field, igObject* object) {
     switch (field->_resetMethod) {
     case 0:
@@ -21338,17 +21345,23 @@ extern "C" void func_0015C5E0(igMetaField* field, igObject* object) {
     }
 }
 
+/* Reset method 0: copies the default value into the object's field. */
 void igMetaField::vfunc68(igObject* object) {
     memcpy((char*)object + _offset, _default, _size);
 }
 
+/* Reset method 2: copies the default value into the object's field. */
 void igMetaField::vfunc70(igObject* object) {
     memcpy((char*)object + _offset, _default, _size);
 }
 
+/* Reset method 3: does nothing. */
 void igMetaField::vfunc6C() {
 }
 
+/* Finishes a field's setup: its _typeIndex from the type entry of slot 0x54 (-1 without one),
+   its size from slot 0x5C, a default block through slot 0x84, and the field itself stored in its
+   global slot when it has one. */
 extern "C" void func_0015C6B0(igMetaField* field) {
     igMetaField* base = field->vfunc54();
     if (base) {
@@ -21363,10 +21376,13 @@ extern "C" void func_0015C6B0(igMetaField* field) {
     }
 }
 
+/* Returns the field's type entry, D_00470AF0 for the base class; func_0015C6B0 takes the field's
+   _typeIndex from its _internalIndex. */
 igMetaField* igMetaField::vfunc54() {
     return D_00470AF0;
 }
 
+/* Rounds an offset up to the field's alignment (slot 0x64) and returns it. */
 extern "C" int func_0015C740(igMetaField* field, int offset) {
     int mask = field->vfunc64() - 1;
     int end = offset + mask;
@@ -21376,15 +21392,21 @@ extern "C" int func_0015C740(igMetaField* field, int offset) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C780);
 
+/* Reads the object's field from memory placed after a 4-byte word, through slot 0xC4; returns
+   the bytes used, the word included, rounded up to 4. */
 extern "C" int func_0015C7D0(igMetaField* field, igObject* object, void* memory, igDirectory* directory, bool swap) {
     int size = field->vfuncC4((char*)object + field->_offset, (char*)memory + 4, directory, swap) + 4;
     return (size + 3) & ~3;
 }
 
+/* Reads the object's field from memory through slot 0xC4; returns the bytes used, rounded up to
+   4. */
 extern "C" int func_0015C810(igMetaField* field, igObject* object, void* memory, igDirectory* directory, bool swap) {
     return (field->vfuncC4((char*)object + field->_offset, memory, directory, swap) + 3) & ~3;
 }
 
+/* Reads the field's value: copies _size bytes from memory to data, byte-swapped through slot
+   0xC8 when swap is set; returns _size. */
 int igMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     memcpy(data, memory, _size);
     if (swap) {
@@ -21393,6 +21415,8 @@ int igMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool 
     return _size;
 }
 
+/* Writes the field's value: copies _size bytes from data to memory, byte-swapped in memory
+   through slot 0xC8 when swap is set; returns _size. */
 int igMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
     memcpy(memory, data, _size);
     if (swap) {
@@ -21401,6 +21425,8 @@ int igMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool 
     return _size;
 }
 
+/* Returns the bytes the field's value takes in a file, rounded up to 4; 0 for a field that is
+   not persistent or only exists at run time. */
 int igMetaField::vfuncBC(igObject* object) {
     int size;
     if (!_persistent || _isRunTime) {
@@ -21411,6 +21437,8 @@ int igMetaField::vfuncBC(igObject* object) {
     return size;
 }
 
+/* Copies the field from source into object by a copy method: 0 to 4 call slots 0x88, 0x8C, 0x90,
+   0x94 and 0x98. */
 extern "C" void func_0015C970(igMetaField* field, igObject* object, void* source, int method) {
     switch (method) {
     case 0:
@@ -21431,37 +21459,46 @@ extern "C" void func_0015C970(igMetaField* field, igObject* object, void* source
     }
 }
 
+/* Copies the field from source into object by its shallow copy method. */
 extern "C" void func_0015CA30(igMetaField* field, igObject* object, void* source) {
     func_0015C970(field, object, source, field->_shallowCopyMethod);
 }
 
+/* Copies the field from source into object by its deep copy method. */
 extern "C" void func_0015CA40(igMetaField* field, igObject* object, void* source) {
     func_0015C970(field, object, source, field->_deepCopyMethod);
 }
 
+/* Copies the field from source into object by its construct copy method. */
 extern "C" void func_0015CA50(igMetaField* field, igObject* object, void* source) {
     func_0015C970(field, object, source, field->_constructCopyMethod);
 }
 
+/* Copy method 0: copies the field's bytes from source into object. */
 void igMetaField::vfunc88(igObject* object, void* source) {
     memcpy((char*)object + _offset, (char*)source + _offset, _size);
 }
 
+/* Copy method 2: copies the field's bytes from source into object. */
 void igMetaField::vfunc90(igObject* object, void* source) {
     memcpy((char*)object + _offset, (char*)source + _offset, _size);
 }
 
+/* Copy method 1: copies the field's bytes from source into object. */
 void igMetaField::vfunc8C(igObject* object, void* source) {
     memcpy((char*)object + _offset, (char*)source + _offset, _size);
 }
 
+/* Copy method 3: resets the object's field instead of copying (func_0015C5E0). */
 void igMetaField::vfunc94(igObject* object, void* source) {
     func_0015C5E0(this, object);
 }
 
+/* Copy method 4: leaves the object's field as it is. */
 void igMetaField::vfunc98(igObject* object, void* source) {
 }
 
+/* Returns the size of one value of the field's type (slot 0x5C) as an int. */
 int igMetaField::vfunc60() {
     unsigned short size = vfunc5C();
     return size;
@@ -21499,6 +21536,8 @@ igStringRef igMetaField::vfuncE0(void* value, int count, int arg, const char* se
     return result;
 }
 
+/* Parses count values from a string into an array through slot 0xD8; returns the characters
+   read, or 0 as soon as one value reads nothing. */
 int igMetaField::vfuncE4(const char* string, void* value, int count, int arg) {
     const char* place = string;
     char* data = (char*)value;
@@ -21514,6 +21553,7 @@ int igMetaField::vfuncE4(const char* string, void* value, int count, int arg) {
     return place - string;
 }
 
+/* Parses a string into the object's field through slot 0xD8 and returns the characters read. */
 int igMetaField::vfuncD0(igObject* object, const char* string, int arg) {
     void* data = (char*)object + _offset;
     if (data != NULL) {
@@ -21522,22 +21562,28 @@ int igMetaField::vfuncD0(igObject* object, const char* string, int arg) {
     return 0;
 }
 
+/* Returns the object's field as a string, through slot 0xDC. */
 igStringRef igMetaField::vfuncD4(igObject* object, int arg) {
     return vfuncDC((char*)object + _offset, arg);
 }
 
+/* Base parser: reads nothing into value and returns the whole string's length. */
 int igMetaField::vfuncD8(void* value, const char* string, int arg) {
     return strlen(string);
 }
 
+/* Base value-to-string: returns the field's name. */
 igStringRef igMetaField::vfuncDC(void* value, int arg) {
     return igStringRef(_fieldName._string);
 }
 
+/* Base directory hook: -1 for a field that is not persistent, else 0. */
 int igMetaField::vfuncA4(igObject* object, igDirectory* directory) {
     return _persistent == false ? -1 : 0;
 }
 
+/* Compares the field in two objects by a compare method: 0 to 3 call slots 0xAC, 0xB0, 0xB4 and
+   0xB8; false for any other method. */
 extern "C" bool func_0015CF50(igMetaField* field, igObject* object1, igObject* object2, int method) {
     switch (method) {
     case 0:
@@ -21552,18 +21598,22 @@ extern "C" bool func_0015CF50(igMetaField* field, igObject* object1, igObject* o
     return false;
 }
 
+/* Compares the field in two objects by its exact compare method. */
 extern "C" bool func_0015CFF0(igMetaField* field, igObject* object1, igObject* object2) {
     return func_0015CF50(field, object1, object2, field->_isAlikeExactlyMethod);
 }
 
+/* Compares the field in two objects by its deep compare method. */
 extern "C" bool func_0015D000(igMetaField* field, igObject* object1, igObject* object2) {
     return func_0015CF50(field, object1, object2, field->_isAlikeDeepMethod);
 }
 
+/* Compares the field in two objects by its shallow compare method. */
 extern "C" bool func_0015D010(igMetaField* field, igObject* object1, igObject* object2) {
     return func_0015CF50(field, object1, object2, field->_isAlikeShallowMethod);
 }
 
+/* Compare method 0: true when the field's bytes are equal in both objects. */
 bool igMetaField::vfuncAC(igObject* object1, igObject* object2) {
     unsigned char* field1 = (unsigned char*)object1 + _offset;
     unsigned char* field2 = (unsigned char*)object2 + _offset;
@@ -21576,39 +21626,51 @@ bool igMetaField::vfuncAC(igObject* object1, igObject* object2) {
     return 1;
 }
 
+/* Compare method 1: the byte compare of slot 0xAC. */
 bool igMetaField::vfuncB0(igObject* object1, igObject* object2) {
     return vfuncAC(object1, object2);
 }
 
+/* Compare method 2: the byte compare of slot 0xAC. */
 bool igMetaField::vfuncB4(igObject* object1, igObject* object2) {
     return vfuncAC(object1, object2);
 }
 
+/* Compare method 3: always true. */
 bool igMetaField::vfuncB8(igObject* object1, igObject* object2) {
     return 1;
 }
 
 extern "C" bool func_0015CFF0(igMetaField* field, igObject* object1, igObject* object2);
 
+/* Returns 1 when the field differs between the two objects by its exact compare method, 0 when
+   it is alike. */
 int igMetaField::vfuncA8(igObject* object1, igObject* object2) {
     return !func_0015CFF0(this, object1, object2);
 }
 
+/* Base visit: a plain field holds no objects to visit. */
 void igMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
 }
 
+/* Base body of slot 0x74: does nothing. */
 void igMetaField::vfunc74(igObject* object) {
 }
 
+/* Base body of slot 0x78 (clear the field): does nothing. */
 void igMetaField::vfunc78(igObject* object) {
 }
 
+/* Base body of slot 0x7C: does nothing. */
 void igMetaField::vfunc7C(igObject* object) {
 }
 
+/* Base body of slot 0x80: does nothing. */
 void igMetaField::vfunc80(igObject* object) {
 }
 
+/* Prints one line for the object's field: the indent (empty when NULL), the field name and its
+   value as slot 0xDC writes it. */
 void igMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
     igStringRef value = vfuncDC((char*)object + _offset, 0);
     if (!indent) {
@@ -21618,14 +21680,17 @@ void igMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
     func_00164260();
 }
 
+/* Sets the object's field: copies _size bytes from value. */
 void igMetaField::vfunc58(igObject* object, void* value) {
     memcpy((char*)object + _offset, value, _size);
 }
 
+/* Sets the object's field from a data record, reading at source's offset in it (slot 0x58). */
 extern "C" void func_0015D1E0(igMetaField* field, igObject* object, igMetaField* source, char* data) {
     field->vfunc58(object, data + source->_offset);
 }
 
+/* Byte-swaps count values of the field's size in place (nothing for one-byte fields). */
 void igMetaField::vfuncC8(void* data, int count) {
     int size = _size;
     int i = 0;
@@ -21647,10 +21712,12 @@ void igMetaField::vfuncC8(void* data, int count) {
     }
 }
 
+/* Byte-swaps the object's field in place. */
 void igMetaField::vfuncCC(igObject* object) {
     vfuncC8((char*)object + _offset, 1);
 }
 
+/* Runs igObject's slot 0x3C, then resizes the default block to the field's size (func_0015C490). */
 void igMetaField::vfunc3C() {
     igObject::vfunc3C();
     func_0015C490(this);
