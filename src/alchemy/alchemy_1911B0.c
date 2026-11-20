@@ -4849,6 +4849,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__19igCapabilityMa
 extern "C" int func_0019E490(int format, int count, int* size, int* stride);
 extern "C" void func_0019E750(igClut* clut, unsigned int count);
 
+/* Sets the palette up for count entries of format: allocates the entries (128-byte aligned) and
+   copies data in, or zeroes them when data is NULL. When data already is the palette's own
+   buffer in the same format it only resizes it (func_0019E750). Returns true. */
 bool igClut::vfunc5C(int format, unsigned int count, void* data) {
     if (data != NULL && _pData == data && format == _fmt && format != -1) {
         func_0019E750(this, count);
@@ -4873,12 +4876,16 @@ bool igClut::vfunc5C(int format, unsigned int count, void* data) {
     return true;
 }
 
+/* Sets the palette up through slot 0x5C, then halves its alpha for the GS (func_0019E650).
+   Returns slot 0x5C's result. */
 bool igClut::vfunc58(int format, unsigned int count, void* data) {
     bool result = vfunc5C(format, count, data);
     func_0019E650(this);
     return result;
 }
 
+/* Doubles every entry's alpha of an RGBA_8888_32 palette, back from the GS's 0-0x80 range to
+   0-0xFF. True for RGBA_8888_32, false for formats other than RGB_888_24 (which has no alpha). */
 extern "C" bool func_0019E3E0(igClut* clut) {
     unsigned int i;
     unsigned char* data;
@@ -4897,6 +4904,8 @@ extern "C" bool func_0019E3E0(igClut* clut) {
     return result;
 }
 
+/* Undoes the GS alpha scaling (func_0019E3E0) when the palette has it and clears _isAlphaScaled;
+   true when there was nothing to undo. */
 extern "C" bool func_0019E450(igClut* clut) {
     if (clut->_isAlphaScaled) {
         bool result = func_0019E3E0(clut);
@@ -4906,6 +4915,8 @@ extern "C" bool func_0019E450(igClut* clut) {
     return true;
 }
 
+/* Bytes per entry (stride) and total size of a palette of count entries in format; both -2 for
+   an unknown format. Returns the size. */
 extern "C" int func_0019E490(int format, int count, int* size, int* stride) {
     switch (format) {
     case 0:
@@ -4969,6 +4980,8 @@ extern "C" void func_0019E5A0(igClut* clut, igClut* src, bool copyData) {
     }
 }
 
+/* Scales the palette's alpha for the GS (func_0019E6A0) unless it already is, and sets
+   _isAlphaScaled; true when it already was. */
 extern "C" bool func_0019E650(igClut* clut) {
     if (!clut->_isAlphaScaled) {
         bool result = func_0019E6A0(clut);
@@ -4978,6 +4991,8 @@ extern "C" bool func_0019E650(igClut* clut) {
     return true;
 }
 
+/* Halves every entry's alpha of an RGBA_8888_32 palette, rounding up, so 0xFF becomes the GS's
+   full 0x80. True for RGBA_8888_32, false for formats other than RGB_888_24. */
 extern "C" bool func_0019E6A0(igClut* clut) {
     unsigned int i;
     unsigned char* data;
@@ -4996,6 +5011,7 @@ extern "C" bool func_0019E6A0(igClut* clut) {
     return result;
 }
 
+/* Frees the palette entries. */
 void igClut::vfunc2C() {
     if (_pData) {
         func_00160D80(this, _pData);
@@ -5003,6 +5019,7 @@ void igClut::vfunc2C() {
     }
 }
 
+/* Resizes the palette to count entries (reallocating the buffer), keeping its format and stride. */
 extern "C" void func_0019E750(igClut* clut, unsigned int count) {
     if (count != clut->_numEntries) {
         clut->_pData = (unsigned char*)func_00160CD0(clut, clut->_pData, count * clut->_stride, 0x80);
@@ -5011,6 +5028,8 @@ extern "C" void func_0019E750(igClut* clut, unsigned int count) {
     }
 }
 
+/* Loads the palette from a file named name when its extension is ".act" or ".ACT"
+   (func_0019E840); false for any other file. */
 bool igClut::vfunc54(const char* name) {
     const char* extension = func_001A4290(name);
     if (extension && (!strcmp(extension, D_00434700) || !strcmp(extension, D_00434708))) {
@@ -5021,6 +5040,8 @@ bool igClut::vfunc54(const char* name) {
 
 extern const char D_00434710[];
 
+/* Reads an Adobe colour table (.act): 256 RGB triples, each stored as an RGBA_8888_32 entry with
+   alpha 0xFF. False when the file does not open. */
 extern "C" bool func_0019E840(igClut* clut, const char* name) {
     igRef<igFile> file = igFile::instantiateFromPool(NULL);
     igRef<igFile>::release(file);
@@ -5339,11 +5360,15 @@ int igVisualContext::vfunc434(int field) {
     return -1;
 }
 
+/* Registers igImage's pixel buffer field with the memory pool name "ImageData", so image pixels
+   are counted under that name. */
 extern "C" void func_0019FBC0() {
     func_001681D0(D_00470910, D_00434ED0, 0x80);
     func_0015B730(igImage_k_pImage, D_00434ED0);
 }
 
+/* Sets the image's name string (_pNameString), taking a reference to the new string and
+   releasing the old one. */
 extern "C" void func_0019FC00(igImage* image, const igStringRef& name) {
     if (name._string) {
         int* header = (int*)name._string - 2;
@@ -5358,6 +5383,9 @@ extern "C" void func_0019FC00(igImage* image, const igStringRef& name) {
     image->_pNameString._string = name._string;
 }
 
+/* Copies other's description into the image: size, depth, order, format, name, row bytes and
+   channel bits. When flag is set the pixels and CLUT are copied too; with other == this, flag
+   makes borrowed pixels a local copy. */
 void igImage::vfunc54(igImage* other, bool flag) {
     if (other == this) {
         if (!_localImage && flag && _pImage) {
@@ -5408,6 +5436,9 @@ void igImage::vfunc54(igImage* other, bool flag) {
 extern "C" bool func_001A0950(igImage* image, int format, igImage* source);
 extern "C" int func_001A4150(int format);
 
+/* Makes the image a width by height copy of source's region at x, y (with its CLUT). A source
+   whose pixels are not whole bytes is converted to a byte format first and the copy converted
+   back to it after. */
 void igImage::vfunc58(igImage* source, int x, int y, int width, int height) {
     igRef<igImage> temp;
     igRef<igImageConvert> convert(igImageConvert::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -5455,6 +5486,7 @@ void igImage::vfunc58(igImage* source, int x, int y, int width, int height) {
     }
 }
 
+/* Nearest source index for a resample: value times scale, rounded, clamped below limit. */
 int func_001A0310(int value, int limit, float scale) {
     int result = (int)(0.5f + value * scale);
     if (result >= limit) {
@@ -5463,6 +5495,7 @@ int func_001A0310(int value, int limit, float scale) {
     return result;
 }
 
+/* Sets the image's CLUT reference. */
 extern "C" void ig_image_set_clut(igImage* image, igClut* clut) {
     image->_pClut = clut;
 }
@@ -5470,6 +5503,9 @@ extern "C" void ig_image_set_clut(igImage* image, igClut* clut) {
 extern "C" bool func_001A3400(int format);
 extern "C" int func_001A4150(int format);
 
+/* Resamples source to width by height into the image by nearest-neighbour (func_001A0310),
+   unpacking each row to a byte format first when source's pixels are packed, and copies source's
+   CLUT for a CLUT format. */
 void igImage::vfunc5C(int width, int height, igImage* source) {
     int srcBytesPerRow;
     unsigned int srcDepth;
@@ -5559,6 +5595,8 @@ void igImage::vfunc5C(int width, int height, igImage* source) {
     }
 }
 
+/* Whether the image can be converted to format: true for its own format, else the converter's
+   slot 0x58 decides, and CLUT_INDEX8 to CLUT_INDEX4 also needs a CLUT of at most 16 entries. */
 extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igRef<igImageConvert> converter) {
     bool ok = false;
     if (format == image->_pfmt) {
@@ -5686,10 +5724,13 @@ extern "C" bool func_001A0950(igImage* image, int format, igImage* source) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A0950);
 #endif
 
+/* Returns false in the base class. */
 bool igImage::vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source) {
     return false;
 }
 
+/* Sets the pixel format and, unless it is UNINTERPRETED, the channel bit counts and depth that
+   go with it. */
 void igImage::vfunc70(IG_GFX_TEXTURE_FORMAT format) {
     int imageSize;
     int bytesPerRow;
@@ -5716,6 +5757,8 @@ void igImage::vfunc70(IG_GFX_TEXTURE_FORMAT format) {
     }
 }
 
+/* Calls slot 0x90 with source (the image itself when NULL), passing true when source's format
+   uses a CLUT. */
 void igImage::vfunc60(igImage* source) {
     if (!source) {
         source = this;
@@ -5729,6 +5772,8 @@ void igImage::vfunc60(igImage* source) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc90__7igImageFP7igImageb);
 
+/* Points the image at caller-owned pixels of size bytes, freeing its own local pixels first, and
+   rederives its description. */
 void igImage::vfunc64(unsigned char* image, int size) {
     if (_pImage && _localImage) {
         func_0014F610(_pImage);
@@ -5739,6 +5784,7 @@ void igImage::vfunc64(unsigned char* image, int size) {
     _imageSize = size;
 }
 
+/* Sets the image's channel order to 0x66. */
 extern "C" void func_001A19A0(igImage* image) {
     image->_order = 0x66;
 }
@@ -5787,6 +5833,8 @@ extern "C" void func_001A19B0(igImage* image) {
     image->_pz = depth;
 }
 
+/* Rederives the image's size from its description and allocates a fresh local pixel buffer of
+   that size, freeing the old local one. */
 void igImage::vfunc74() {
     if (_pImage && _localImage) {
         func_0014F610(_pImage);
@@ -5797,6 +5845,7 @@ void igImage::vfunc74() {
     _localImage = true;
 }
 
+/* Copies one pixel from src to x, y. */
 void igImage::vfunc88(int x, int y, const void* src) {
     int bits = _bitsRed + _bitsGrn + _bitsBlu + _bitsAlpha + _bitsIdx + _bitsInt + _bitsDepth;
     int bytes = bits >> 3;
@@ -5875,6 +5924,8 @@ bool igImage::vfunc80() {
     return result;
 }
 
+/* Reads an image in Alchemy's native format (magic 0x1F295FF4) from an open file: the header,
+   then the pixels, closing the file; the format follows from the component count. */
 bool igImage::vfuncA8(igFile* file) {
     int imageSize;
     unsigned int depth;
@@ -5981,6 +6032,7 @@ extern "C" bool func_001A2180(igImage* image, igFile* file) {
     return 1;
 }
 
+/* Returns false in the base class. */
 bool igImage::vfunc98(igFile* file) {
     return false;
 }
@@ -6041,14 +6093,17 @@ bool igImage::vfunc7C(const char* name) {
     }
 }
 
+/* Loads by file extension; false in the base class (igPsx2Image overrides it). */
 bool igImage::vfunc94(const char* name) {
     return false;
 }
 
+/* Returns 0 in the base class. */
 int igImage::vfunc9C(igFile* file) {
     return 0;
 }
 
+/* Frees the name buffer and the local pixels. */
 void igImage::vfunc2C() {
     if (_pName) {
         func_00160D80(this, _pName);
@@ -6059,6 +6114,8 @@ void igImage::vfunc2C() {
     }
 }
 
+/* Depth (components), row bytes and total size of a width by height image in format, with the
+   compressed formats counted in blocks. Returns -1 for the 0x8000 format. */
 extern "C" int func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* imageSize, unsigned int* depth, int* bytesPerRow) {
     int bw;
     int bh;
@@ -6264,6 +6321,7 @@ extern "C" int func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsig
     return *imageSize;
 }
 
+/* Empty in the base class. */
 void igImage::vfuncA4(int* bytesPerRow) {
 }
 
@@ -6445,10 +6503,13 @@ extern "C" bool func_001A33F0(IG_GFX_TEXTURE_FORMAT format) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3400);
 
+/* Whether format is the 4-bit CLUT index format X_4. */
 extern "C" bool func_001A3490(IG_GFX_TEXTURE_FORMAT format) {
     return format == IG_GFX_TEXTURE_FORMAT_X_4;
 }
 
+/* Calls igObject's slot 0x40, then moves the old char name into _pNameString and frees it, then
+   fixes the row padding (func_001A3580). */
 void igImage::vfunc40() {
     igObject::vfunc40();
     if (_pName) {
@@ -6459,10 +6520,13 @@ void igImage::vfunc40() {
     func_001A3580(this);
 }
 
+/* Passes to igObject's slot 0x3C. */
 void igImage::vfunc3C() {
     igObject::vfunc3C();
 }
 
+/* Rederives the image's description and, when the stored row bytes differ from the derived ones,
+   copies the pixels row by row into a buffer with the new row stride. */
 extern "C" void func_001A3580(igImage* image) {
     int rowBytes = image->_bytesPerRow > 0 ? image->_bytesPerRow : image->_imageSize / image->_py;
     func_001A19B0(image);
@@ -6487,10 +6551,13 @@ extern "C" void func_001A3580(igImage* image) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3680);
 
+/* Whether format is UNINTERPRETED (raw data with no derived sizes). */
 extern "C" bool func_001A36C0(IG_GFX_TEXTURE_FORMAT format) {
     return format == IG_GFX_TEXTURE_FORMAT_UNINTERPRETED;
 }
 
+/* Halves the alpha of count RGBA_8888_32 pixels for the GS (rounding up); other formats are left
+   alone. */
 extern "C" void func_001A36D0(unsigned char* pixels, int count, IG_GFX_TEXTURE_FORMAT format) {
     switch (format) {
     case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
@@ -6508,6 +6575,8 @@ extern "C" void func_001A36D0(unsigned char* pixels, int count, IG_GFX_TEXTURE_F
     }
 }
 
+/* Doubles the alpha of count RGBA_8888_32 pixels back from the GS range; other formats are left
+   alone. */
 extern "C" void func_001A3750(unsigned char* pixels, int count, IG_GFX_TEXTURE_FORMAT format) {
     switch (format) {
     case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
@@ -6524,6 +6593,8 @@ extern "C" void func_001A3750(unsigned char* pixels, int count, IG_GFX_TEXTURE_F
     }
 }
 
+/* Undoes the GS alpha scaling of an image with alpha or a CLUT: its pixels, and its CLUT through
+   func_0019E450. True for other formats. */
 extern "C" bool func_001A37D0(igImage* image) {
     if (!func_001A3680(image->_pfmt) && !func_001A33F0(image->_pfmt)) {
         return true;
@@ -6537,6 +6608,8 @@ extern "C" bool func_001A37D0(igImage* image) {
     return true;
 }
 
+/* Sets format, width, height and channel order and takes the pixels: copies them into a fresh
+   buffer unless they already are the image's own, which is then marked local. */
 void igImage::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
     vfunc70(format);
     vfunc68(x);
@@ -6551,18 +6624,22 @@ void igImage::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsig
     }
 }
 
+/* Sets the channel order. */
 void igImage::setOrder(unsigned int arg) {
     _order = arg;
 }
 
+/* Sets the height. */
 void igImage::vfunc6C(unsigned short y) {
     _py = y;
 }
 
+/* Sets the width. */
 void igImage::vfunc68(unsigned short x) {
     _px = x;
 }
 
+/* Like slot 0x8C with channel order 100, then calls slot 0x4C with igImage's meta. */
 extern "C" void func_001A3980(igImage* image, unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned short x, unsigned short y) {
     image->vfunc70(format);
     image->vfunc68(x);
@@ -6594,6 +6671,8 @@ extern "C" void func_001A3A70(igImage* image, unsigned char* pixels, IG_GFX_TEXT
     }
 }
 
+/* Scales the alpha of an image with alpha or a CLUT for the GS: its pixels, and its CLUT through
+   func_0019E650. True for other formats. */
 extern "C" bool func_001A3B40(igImage* image) {
     if (!func_001A3680(image->_pfmt) && !func_001A33F0(image->_pfmt)) {
         return true;
@@ -17860,6 +17939,7 @@ igMetaObject* igPsx2Image::getMeta() {
     return _Meta;
 }
 
+/* Sets the depth (component count). */
 void igImage::vfunc84(unsigned short z) {
     _pz = z;
 }
