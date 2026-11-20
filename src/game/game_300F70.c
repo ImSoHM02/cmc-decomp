@@ -862,8 +862,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_update);
  * animates through xform_move_x_to/xform_move_y_to. Open. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
 
-/* The object's message processor (asm, 12944 bytes): walks its message codes into its window and
- * 2D units; code 0x10 calls g_msg_field_handlers (handbook 3.10). */
+/* Runs the codes of an object's message (obj 0x1A4, set by battle_obj_set_msg) when flag 2 or 4
+ * is set, building its 2D units and its message window's text, then clears both flags.
+ * Setup: flag 2 frees the old units first (battle_obj_free_units); with flag 4 alone most codes
+ *   only update what exists, until code 0xF0, after which they run in full. The slot's argument
+ *   buffer (manager 0x3888 + 4n, else the spare MsgBuf at 0x1460) supplies operands coded 0xFF;
+ *   the text is assembled in the work MsgBuf at manager 0x250.
+ * Codes 0-2, 0xE, 0x22: create a 2D unit from a model (layer2d_free_slot, layer2d_unit_create,
+ *   layer2d_unit_setup, layer2d_unit_attach_obj), record its id in the key list (intlist_append)
+ *   and set its flags, colour and visibility.
+ * 3: place the slot's message window, recreating it on a rebuild (msg_window_remove,
+ *   msg_window_create).
+ * 4, 0x13, 0x17, 0x80: put a message's text (msg_get, msg_buf_put_text, msg_line_length);
+ *   0x11/0x15 positions, 0x12 style, 0x14 func_0030B290.
+ * 7, 8, 0x24, 0x53: unit colour (scaled by 0xCD/255) and flags; 9 the object's 0xB0/0xB2;
+ *   0xA, 0xB, 0xC unit flags and visibility; 0xF, 0x19 attach a layer text.
+ * 0x10: a message field from g_msg_field_handlers (handbook "message fields").
+ * 0x1A: an id from the key list into the text (intlist_get, msg_buf_put_u16).
+ * 0x20 sprite id, 0x21 dirty, 0x23 texture scroll, 0x25 offset, 0x51 scale; 0x44 reads
+ *   g_battle_player.
+ * End (0xFF): once a window was placed the text is closed and shown (msg_buf_put_end,
+ *   msg_window_set_text); the slot's argument and text buffers (0x3888/0x3988 + 4n) are freed
+ *   and cleared. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306850);
 
 /* Stores r, g, b, a in the four bytes at rgba. */

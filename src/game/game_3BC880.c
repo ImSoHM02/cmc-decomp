@@ -2035,9 +2035,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_attack_move);
  * cell from the move. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_walk_move);
 
-/* Builds a board map for actor `index` for ai_choose_walk_move from its move pattern (g_range_patterns,
- * board_tile_solid, func_0036BEC0, func_0036BF10) in a func_0014F460 block, with D_005098EE's
- * actor; returns a halfword. Not read in detail yet. */
+/* Scores the walk moves of actor `index` for ai_choose_walk_move and returns the index of the
+ * best one, or `prev` when none qualifies.
+ * Moves: the AI's move list at 0xFC0 (8-byte entries: actor, -, x, z, flags at 0x04; count at
+ *   0x2FC0); a move counts when its flag 0x01 is set, 0x04 clear, it belongs to the actor and its
+ *   cell's byte 0x06 is below info 0x0E / 3 + cell byte 0x04 * actor 0x144.
+ * Score: a board-sized map (func_0014F460 block, 4 bytes a cell) is filled from that cell with
+ *   the move patterns of both sides (g_range_patterns, board_tile_solid, func_0036BEC0,
+ *   func_0036BF10); the score is 10000 plus the bits 0x0C of each cell's second halfword minus
+ *   those of its first (which side each half holds is not read), +0x10
+ *   for `prev` and +3 when move flag 0x02 is clear and D_005098EE holds an actor. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CFEA0);
 
 /* Sets up actor `index`'s card effect for a decision of kind 0x3000 or 0x4000: fills the target

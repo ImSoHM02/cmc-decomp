@@ -908,8 +908,21 @@ s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2) {
     return 0;
 }
 
-/* A 9452-byte per-frame step of the battle manager (battle_mgr_update): file loads, sound voices
- * and moves of the 2D layer; not read yet. */
+/* Runs one frame of the side's sub-script slot g_side_sub_script (battle_mgr_update calls it while
+ * its active byte 0x06 is set): 2D units from a loaded file, a message line and a voice for the
+ * side, step by step (step at 0x04, timer f32 at 0x18); returns 1.
+ * 0: slides the side's battle object (slot 0x0E) in (battle_obj_move_to, x 0x140).
+ * 1-2: loads file 0x08 (file_load_start(0, 5, id); its range 0-3/4-8/9-12 sets bits 5-7
+ *   of D_00493372) and makes three 2D units from it (layer2d_unit_create), ids in set 0x0F.
+ * 3: places and colours the units (layer2d_unit_setup, xform_move_to, layer2d_unit_set_color).
+ * 4: sets the object's message 0x101, or 0x102 for files from 9 (battle_obj_set_msg).
+ * 5: after the timer, queues voice 0x0C (snd_queue_command) and shows message 0x0A of group 0xC
+ *   in the window (msg_get, msg_window_set_text), freeing the previous unit set.
+ * 6-7: waits for the window page (msg_window_wait_page) and for the voice to end.
+ * 8: battle_pick_side_script picks the next line; found, the unit set flips and step 1 runs
+ *   again, else 0xA.
+ * 0xA-0xC: slides the units and the object out, frees the units, removes the object
+ *   (battle_obj_remove), then clears the active byte and the step. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FF70);
 
 /* Creates and moves stage entries and the camera for the hit waits (g_hit_waits) of

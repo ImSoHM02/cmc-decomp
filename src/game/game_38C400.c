@@ -572,9 +572,17 @@ s32 actor_set_acted(UnkActor *actor, s32 on) {
     return actor->info->bits11.bit0;
 }
 
-/* A 6008-byte builder the command menu (msg_field_command_menu) and the enemy AI call: it walks
- * board cells (board_cell_side_value, func_0036AA70) and asks actor_cell_rule_met and
- * func_00396FC0; not read yet. */
+/* Returns 1 when the actor can use its card's effect now (the command menu, the AI and
+ * script_op_4171B0_8 ask), else 0. The effect is the 14-byte D_0041AB90 record of its card (card
+ * 0x115 by element 0x136 and level band).
+ * Gates: the actor's level reaches the record's (top nibble of byte 0x0B) unless flag 0x464,
+ *   the owner's points (D_004906A8) reach its cost at 0x08, and a counted effect (0x0A) has uses
+ *   left (info 0x15).
+ * Targets, by the record's kind (low nibble of byte 0): kinds 1, 2, 7, 8 and 9 need an actor in
+ *   range (board_effect_range_show) that passes func_00396FC0 with kind-specific conditions;
+ *   kind 6 tests board cell values by a sub-kind (board_cell_side_value, func_0036AA70, below
+ *   100) and may store the side mask and value in D_004934E5/D_004934E6; kinds 0xC and 0xD look
+ *   at cell and actor flags. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003919D0);
 
 /* Whether the actor can evolve now: bit 3 of its card data clear, its level reaching the
@@ -835,8 +843,18 @@ s32 battle_card_parts_missing(u16 id, u8 side) {
     return 0;
 }
 
-/* A 5104-byte check the command menu (msg_field_command_menu) and the enemy AI ask about an
- * actor, built on battle_card_parts_missing and game flags; not read yet. */
+/* Lists the groups of neighbouring actors of the side to move (g_battle_player) that match a card
+ * combination, for the command menu (msg_field_command_menu), the AI and two script opcodes.
+ * Candidates: placed actors (flag 0x78 bit 0) of slots 0-15 or 16-31 whose word 0x140 is below
+ *   the player's 0x8C8 (or flag 0x4A6), with their cells; two candidates are neighbours when
+ *   their cells are at most one apart in x and z.
+ * Groups: each of the 18 entries of D_004240C0 names up to five cards of the D_00423E20 table
+ *   (18-byte records, card id in the low 9 bits, a level in the top 7 of byte 1); groups of 2, 3
+ *   or 5 linked actors with those cards (and the level unless flag 0x4A6) whose result passes
+ *   battle_card_parts_missing and whose summed words 0x140 stay within the player's 0x8C8 are
+ *   added once each to g_actor_groups (16-byte records: actor mask, result at 0x08, cost at 0x0A,
+ *   0 under flag 0x4A6), counted in D_005051A0.
+ * Last, every actor in a listed group gets bit 7 of byte 0x134. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393C50);
 
 /* Returns the first side's share, in percent, of both sides' strength: members' info 0x08 summed
