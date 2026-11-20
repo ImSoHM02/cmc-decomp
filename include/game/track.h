@@ -11,7 +11,6 @@
 
 class igMetaObject;
 
-typedef igRef<igObject> UnkObjRef;
 
 /* A list object: its count at virtual 0x54, an item at 0x58; the entries' object at 0xB4
  * (its word at 0x34 is the list func_00161B00 adds nodes to). */
@@ -31,7 +30,7 @@ extern "C" void func_0014F780(void *block);
 /* A growable array of object references with the list that owns it (refarray_clear clears it,
  * refarray_set sets an element; its destructor clears it). */
 typedef struct RefArray {
-    /* 0x00 */ UnkObjRef *data;
+    /* 0x00 */ igObjectRef *data;
     /* 0x04 */ s32 count;
     /* 0x08 */ igRef<UnkObjList> owner;
     RefArray();
@@ -52,13 +51,13 @@ public:
  * destructor __dt__4ClipFv); game_32E630 has the clip's code. */ /* hand: rename5 */
 class Clip {
 public:
-    /* 0x00 */ UnkObjRef ref00;
-    /* 0x04 */ UnkObjRef ref04;
-    /* 0x08 */ UnkObjRef ref08;
-    /* 0x0C */ UnkObjRef ref0C;
-    /* 0x10 */ UnkObjRef ref10;
-    /* 0x14 */ UnkObjRef ref14;
-    /* 0x18 */ UnkObjRef ref18;
+    /* 0x00 */ igObjectRef ref00;
+    /* 0x04 */ igObjectRef ref04;
+    /* 0x08 */ igObjectRef ref08;
+    /* 0x0C */ igObjectRef ref0C;
+    /* 0x10 */ igObjectRef ref10;
+    /* 0x14 */ igObjectRef ref14;
+    /* 0x18 */ igObjectRef ref18;
     /* 0x1C */ igRef<UnkClipObj> ref1C; /* game_2CB350 walks the list at its 0x0C (node_visit_tree) */
     /* 0x20 */ u32 flags;
     /* 0x24 */ u32 owner;
@@ -93,12 +92,12 @@ typedef struct ShaderBuffers {
  * destructor is not virtual: scene_teardown calls reset() and then the destructor directly. */
 class Track : public RefArray {
 public:
-    /* 0x0C */ UnkObjRef ref0C;
-    /* 0x10 */ UnkObjRef ref10;
-    /* 0x14 */ UnkObjRef ref14;
-    /* 0x18 */ UnkObjRef ref18;
-    /* 0x1C */ UnkObjRef ref1C;
-    /* 0x20 */ UnkObjRef ref20;
+    /* 0x0C */ igObjectRef ref0C;
+    /* 0x10 */ igObjectRef ref10;
+    /* 0x14 */ igObjectRef ref14;
+    /* 0x18 */ igObjectRef ref18;
+    /* 0x1C */ igObjectRef ref1C;
+    /* 0x20 */ igObjectRef ref20;
     /* 0x24 */ u32 flags;
     /* 0x28 */ s32 unk28;
     /* 0x2C */ s32 unk2C;

@@ -574,7 +574,7 @@ s32 key_store_slot(Anim2D *target, u8 type, UnkKeyArg *arg, s8 state, f32 value)
 void anim2d_key_apply_unit(Anim2D *owner, Anim2DInst *voice, Layer2DUnit *entry, u8 type,
                    UnkKeyArg *arg, f32 time) {
     igVec4f target;
-    UnkRGBA colour;
+    UnkColor colour;
     s32 index;
 
     switch (type) {

@@ -161,12 +161,12 @@ void anim_stop_in_range(u32 start, u32 end);
 s32 func_0032E630(void);
 s32 func_0032E6B0(void);
 void refarray_clear(RefArray *array);
-s32 refarray_set(RefArray *array, s32 index, UnkObjRef *value);
+s32 refarray_set(RefArray *array, s32 index, igObjectRef *value);
 void reset__5TrackFv(Track *track);
 s32 track_passing_frame(Track *track, f32 time);
 s32 track_check_end(Track *track);
-UnkObjRef func_00331110(Track *track);
-void func_003314F0(Track *track, UnkObjRef *ref);
+igObjectRef func_00331110(Track *track);
+void func_003314F0(Track *track, igObjectRef *ref);
 void reset__10TimedTrackFv(TimedTrack *track);
 f32 getTime__10TimedTrackFv(TimedTrack *track);
 s32 setMode__10TimedTrackFUi(Track *track, u32 mode);
@@ -182,23 +182,23 @@ f32 getTime__9AnimTrackFv(AnimTrack *track);
 f32 setSpeed__9AnimTrackFf(Track *track, f32 speed);
 void func_00331F30(AnimTrack *track);
 void func_001FECE0(igObject *anim);
-UnkObjRef func_00332D20(Clip *clip);
+igObjectRef func_00332D20(Clip *clip);
 s32 clip_tick(Clip *clip, s32 arg1);
 s32 clip_release(Clip *clip, s32 arg1);
 s32 clip_update(Clip *clip);
 s32 clip_unlock(Clip *clip);
 igObject *clip_object(Clip *clip, s32 index);
-UnkObjRef func_002AD910(RefArray *refs);
+igObjectRef func_002AD910(RefArray *refs);
 void datapump_info_move_tree(igObject *list, igObject *object, s32 arg2);
 void func_00333260(Clip *clip, igObject *object);
-void func_00333FB0(Clip *clip, UnkObjRef *ref);
-UnkObjRef *func_00335130(UnkObjRef *ref);
-UnkObjRef *func_00335140(UnkObjRef *ref);
+void func_00333FB0(Clip *clip, igObjectRef *ref);
+igObjectRef *func_00335130(igObjectRef *ref);
+igObjectRef *func_00335140(igObjectRef *ref);
 void scene_unlink(StageEntry *scene);
 u32 scene_is_built(StageEntry *scene);
 s32 scene_queue_build(StageEntry *scene);
 void scene_build(StageEntry *scene);
-UnkObjRef func_003370F0(StageEntry *scene);
+igObjectRef func_003370F0(StageEntry *scene);
 s32 scene_set_built(StageEntry *scene);
 s32 scene_poll_build(StageEntry *scene);
 
@@ -314,21 +314,21 @@ void refarray_clear(RefArray *array) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", refarray_clear);
 #endif
 
-s32 refarray_set(RefArray *array, s32 index, UnkObjRef *value) {
+s32 refarray_set(RefArray *array, s32 index, igObjectRef *value) {
     s32 count;
     u32 size;
 
     if (array->count <= index && array->count < (count = index + 1)) {
         count = (count + 3) & ~3;
-        size = count * sizeof(UnkObjRef);
+        size = count * sizeof(igObjectRef);
         if (array->count == 0) {
             if (array->data != NULL) {
                 UnkRefArray_free(array->data);
             }
-            array->data = (UnkObjRef *)func_0014F490(size, 1);
+            array->data = (igObjectRef *)func_0014F490(size, 1);
         } else {
-            array->data = (UnkObjRef *)func_0014F4F0(array->data, size);
-            memset(&array->data[array->count], 0, (count - array->count) * sizeof(UnkObjRef));
+            array->data = (igObjectRef *)func_0014F4F0(array->data, size);
+            memset(&array->data[array->count], 0, (count - array->count) * sizeof(igObjectRef));
         }
         array->count = count;
     }
@@ -346,15 +346,15 @@ static inline void UnkRefArray_grow(RefArray *array, s32 count) {
 
     if (array->count < count) {
         rounded = (count + 3) & ~3;
-        size = rounded * sizeof(UnkObjRef);
+        size = rounded * sizeof(igObjectRef);
         if (array->count == 0) {
             if (array->data != NULL) {
                 UnkRefArray_free(array->data);
             }
-            array->data = (UnkObjRef *)func_0014F490(size, 1);
+            array->data = (igObjectRef *)func_0014F490(size, 1);
         } else {
-            array->data = (UnkObjRef *)func_0014F4F0(array->data, size);
-            memset(&array->data[array->count], 0, (rounded - array->count) * sizeof(UnkObjRef));
+            array->data = (igObjectRef *)func_0014F4F0(array->data, size);
+            memset(&array->data[array->count], 0, (rounded - array->count) * sizeof(igObjectRef));
         }
         array->count = rounded;
     }
@@ -514,7 +514,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_set_alpha);
 #endif
 
 /* Returns a new reference to the object at 0x10. */
-UnkObjRef func_00331110(Track *track) {
+igObjectRef func_00331110(Track *track) {
     return track->ref10;
 }
 
@@ -562,7 +562,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_play_cues);
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331340);
 
 /* Sets the track's object reference at 0x10. */
-void func_003314F0(Track *track, UnkObjRef *ref) {
+void func_003314F0(Track *track, igObjectRef *ref) {
     track->ref10 = *ref;
 }
 
@@ -895,7 +895,7 @@ Clip::~Clip() {
 }
 
 /* Returns a new reference to the clip's object at 0x18 (actor_build_remap uses it). */
-UnkObjRef func_00332D20(Clip *clip) {
+igObjectRef func_00332D20(Clip *clip) {
     return clip->ref18;
 }
 
@@ -999,7 +999,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
  * opens the file at once and reads its infos through clip_poll_load. Returns 1 when there is no
  * data, else 0 (the data and size come from file_load_take/file_load_size). */
 extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
-    UnkObjRef unused; /* never set: the game still releases it on both returns */
+    igObjectRef unused; /* never set: the game still releases it on both returns */
     RefArray *refs;
 
     if (size == 0) {
@@ -1012,10 +1012,10 @@ extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
             if (refs->data != NULL) {
                 UnkRefArray_free(refs->data);
             }
-            refs->data = (UnkObjRef *)func_0014F490(4 * sizeof(UnkObjRef), 1);
+            refs->data = (igObjectRef *)func_0014F490(4 * sizeof(igObjectRef), 1);
         } else {
-            refs->data = (UnkObjRef *)func_0014F4F0(refs->data, 4 * sizeof(UnkObjRef));
-            memset(&refs->data[refs->count], 0, (4 - refs->count) * sizeof(UnkObjRef));
+            refs->data = (igObjectRef *)func_0014F4F0(refs->data, 4 * sizeof(igObjectRef));
+            memset(&refs->data[refs->count], 0, (4 - refs->count) * sizeof(igObjectRef));
         }
         refs->count = 4;
     }
@@ -1056,7 +1056,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333900);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003339E0);
 
-void func_00333FB0(Clip *clip, UnkObjRef *ref) {
+void func_00333FB0(Clip *clip, igObjectRef *ref) {
     clip->ref10 = *ref;
 }
 
@@ -1106,12 +1106,12 @@ EntryLight *light_delete(EntryLight *light, s32 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", lightset_init);
 
 /* Inline reference constructors. */
-UnkObjRef *func_00335130(UnkObjRef *ref) {
+igObjectRef *func_00335130(igObjectRef *ref) {
     ref->_ptr = NULL;
     return ref;
 }
 
-UnkObjRef *func_00335140(UnkObjRef *ref) {
+igObjectRef *func_00335140(igObjectRef *ref) {
     ref->_ptr = NULL;
     return ref;
 }
@@ -1325,7 +1325,7 @@ s32 scene_queue_build(StageEntry *scene) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_build);
 
 /* Returns a new reference to the scene's object at 0xA8. */
-UnkObjRef func_003370F0(StageEntry *scene) {
+igObjectRef func_003370F0(StageEntry *scene) {
     return scene->refA8;
 }
 

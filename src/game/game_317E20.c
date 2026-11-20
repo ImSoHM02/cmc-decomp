@@ -1542,7 +1542,7 @@ void layer2d_unit_set_scale(Layer2DUnit *unit, s32 sx, s32 sy) {
 }
 
 /* Sets one of the unit's channels, or all four when `channel` is negative. */
-void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, UnkRGBA *color, s32 arg3, s32 arg4) {
+void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, UnkColor *color, s32 arg3, s32 arg4) {
     if (channel < 0) {
         colornode4_set_color(unit->channels, color, arg3, arg4);
     } else {
@@ -1553,7 +1553,7 @@ void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, UnkRGBA *color, s32 
 /* Sets the alpha of one channel's colour, or of all four when `channel` is negative. */
 void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4) {
     if (channel < 0) {
-        UnkRGBA colors[4];
+        UnkColor colors[4];
         s32 i;
 
         for (i = 0; i < 4; i++) {
@@ -1565,7 +1565,7 @@ void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 arg3, 
         }
         colornode4_set_colors(unit->channels, colors, arg3, arg4);
     } else {
-        UnkRGBA color;
+        UnkColor color;
 
         color.r = unit->channels[channel].color.r;
         color.g = unit->channels[channel].color.g;
@@ -1697,7 +1697,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", layer2d_unit_record_corners);
 /* The mean alpha of one channel, or of all four when `channel` is out of range (the count
  * starts at one). */
 u8 layer2d_unit_get_alpha(Layer2DUnit *unit, s32 channel) {
-    UnkRGBA color;
+    UnkColor color;
     s32 first = (channel >= 0 && channel < 4) ? channel : 0;
     s32 last = (channel >= 0 && channel < 4) ? channel : 3;
     u32 sum = 0;

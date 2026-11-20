@@ -127,7 +127,7 @@ s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value); MovieBuffers *movie_buff
  s32 board_mesh_add_wall(void); s32 board_mesh_add_top(void); s32 board_grid_build_mesh(void);
 char *text_read_field(char *p, char *out); char *text_next_line(char *p);
 void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
-void light_set_color(s32 index, UnkRGBA *color, s32 frames, s32 packed);
+void light_set_color(s32 index, UnkColor *color, s32 frames, s32 packed);
 void light_set_blend(s32 index, u32 bits);
 void light_set_list(s32 index, u32 value, s32 frames, s32 count);
 void light_set_pass(s32 index, s32 value);
@@ -562,7 +562,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_fade_color);
  * the packed rgba, RGB scaled by 205/255 and alpha by 128/255, over (s32)t frames. */
 #ifdef NON_MATCHING
 s32 anim2d_key_msg_color(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t) {
-    UnkRGBA color;
+    UnkColor color;
     s32 hi = (u16)(rgba >> 16);
     s32 lo = (u16)rgba;
     u8 r = (hi & 0xFF) * 205 / 255;
@@ -590,7 +590,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA1B0);
  * the colour packed in value. */
 #ifdef NON_MATCHING
 s32 anim2d_key_msg_screen_rect(s32 msg, u32 value, s32 time, f32 t) {
-    UnkRGBA color;
+    UnkColor color;
     s32 rect[4];
     s32 layer = msg - 0x88;
     s32 hi = (u16)(value >> 16);

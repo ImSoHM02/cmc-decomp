@@ -14,13 +14,9 @@
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-typedef struct UnkVec4 {
-    f32 v[4];
-} UnkVec4;
-
 extern "C" {
 
-extern UnkVec4 D_004372F8;
+extern igVec4f D_004372F8;
 extern s16 g_attack_streak[];
 extern u32 D_00493378;
 extern u32 D_0049337C;
@@ -28,9 +24,9 @@ extern f32 g_frame_time;
 extern u8 D_005050B8[];
 extern UnkActor D_004FEC70[];
 
-void func_001DA430(igMatrix44f *m, UnkVec4 *axis, f32 angle);
-void func_001DD370(UnkVec4 *dst, UnkVec4 *src, igMatrix44f *m);
-UnkVec4 *xform_get_angles(UnkActor *actor);
+void func_001DA430(igMatrix44f *m, igVec4f *axis, f32 angle);
+void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
+igVec4f *xform_get_angles(UnkActor *actor);
 igMatrix44f *camera_node_get_projection(CamNode *node);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 class igNode;
@@ -82,7 +78,7 @@ void func_0032D640(u8 slot);
 void actor_show(u8 slot, s32 on);
 s32 func_0032D6E0(void);
 s32 actor_step_to_free_cell(u8 slot, f32 range);
-void xform_move_to(UnkActor *actor, UnkVec4 *target, s32 arg2, s32 arg3);
+void xform_move_to(UnkActor *actor, igVec4f *target, s32 arg2, s32 arg3);
 f32 actor_facing_snap(u8 slot);
 void actors_update_float(void);
 s32 func_0032DE10(void);
@@ -181,22 +177,22 @@ s32 actor_effect_remove(UnkActor *actor, s32 kind, s32 index) {
 f32 func_0032B480(UnkActor *actor, s32 index) {
     igVec4f result;
     igVec4f v;
-    UnkVec4 pos;
+    igVec4f pos;
     CamNode *node;
 
-    pos.v[0] = D_00437420.x;
-    pos.v[1] = D_00437420.y;
-    pos.v[2] = D_00437420.z;
-    pos.v[3] = D_00437420.w;
+    pos.x = D_00437420.x;
+    pos.y = D_00437420.y;
+    pos.z = D_00437420.z;
+    pos.w = D_00437420.w;
     igMatrix44f rot;
     node = camera_nodes_get(g_camera_nodes, index);
-    func_001DA430(&rot, &D_004372F8, xform_get_angles(actor)->v[1]);
+    func_001DA430(&rot, &D_004372F8, xform_get_angles(actor)->y);
     func_001DD370(&pos, &pos, &rot);
     func_001DD370(&pos, &pos, &node->matrix);
     func_001DD370(&pos, &pos, camera_node_get_projection(node));
-    v.x = pos.v[0];
-    v.y = pos.v[2];
-    v.z = pos.v[1];
+    v.x = pos.x;
+    v.y = pos.z;
+    v.z = pos.y;
     v.w = 0;
     math_direction_to_angles(&result, &v);
     return result.y;
@@ -566,8 +562,8 @@ s32 func_0032D6E0(void) {
 s32 actor_step_to_free_cell(u8 slot, f32 range) {
     UnkActor *actor = &g_board_actors[slot];
     s32 cell = actor_cell_index(actor);
-    UnkVec4 pos;
-    UnkVec4 target;
+    igVec4f pos;
+    igVec4f target;
     Board *board;
     BoardGrid *size;
     f32 dist;
@@ -577,69 +573,69 @@ s32 actor_step_to_free_cell(u8 slot, f32 range) {
     if (cell < 0) {
         return -1;
     }
-    pos.v[0] = actor->cur.pos.x;
-    pos.v[1] = actor->cur.pos.y;
-    pos.v[2] = actor->cur.pos.z;
-    pos.v[3] = actor->cur.pos.w;
-    target.v[0] = pos.v[0];
-    target.v[1] = pos.v[1];
-    target.v[2] = pos.v[2];
-    target.v[3] = pos.v[3];
+    pos.x = actor->cur.pos.x;
+    pos.y = actor->cur.pos.y;
+    pos.z = actor->cur.pos.z;
+    pos.w = actor->cur.pos.w;
+    target.x = pos.x;
+    target.y = pos.y;
+    target.z = pos.z;
+    target.w = pos.w;
     board = g_board;
-    dist = (pos.v[0] - actor->cur.pos.x) * (pos.v[0] - actor->cur.pos.x) +
-           (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
-           (pos.v[2] - actor->cur.pos.z) * (pos.v[2] - actor->cur.pos.z);
+    dist = (pos.x - actor->cur.pos.x) * (pos.x - actor->cur.pos.x) +
+           (pos.y - actor->cur.pos.y) * (pos.y - actor->cur.pos.y) +
+           (pos.z - actor->cur.pos.z) * (pos.z - actor->cur.pos.z);
     if (!(board->cells[cell].flags & 1)) {
         dist = 2.56e10f;
         if (cell > 0 && (board->cells[cell - 1].flags & 1)) {
-            x = pos.v[0] - 10.0f;
+            x = pos.x - 10.0f;
             if ((x - actor->cur.pos.x) * (x - actor->cur.pos.x) +
-                    (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
-                    (pos.v[2] - actor->cur.pos.z) * (pos.v[2] - actor->cur.pos.z) <
+                    (pos.y - actor->cur.pos.y) * (pos.y - actor->cur.pos.y) +
+                    (pos.z - actor->cur.pos.z) * (pos.z - actor->cur.pos.z) <
                 2.56e10f) {
-                target.v[0] = x;
-                target.v[1] = pos.v[1];
-                target.v[2] = pos.v[2];
-                target.v[3] = pos.v[3];
+                target.x = x;
+                target.y = pos.y;
+                target.z = pos.z;
+                target.w = pos.w;
             }
         }
         size = board->grids[board->gridIndex];
         if (cell < size->w * size->h - 1 && (board->cells[cell + 1].flags & 1)) {
-            x = pos.v[0] + 10.0f;
+            x = pos.x + 10.0f;
             if ((x - actor->cur.pos.x) * (x - actor->cur.pos.x) +
-                    (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
-                    (pos.v[2] - actor->cur.pos.z) * (pos.v[2] - actor->cur.pos.z) <
+                    (pos.y - actor->cur.pos.y) * (pos.y - actor->cur.pos.y) +
+                    (pos.z - actor->cur.pos.z) * (pos.z - actor->cur.pos.z) <
                 2.56e10f) {
-                target.v[0] = x;
-                target.v[1] = pos.v[1];
-                target.v[2] = pos.v[2];
-                target.v[3] = pos.v[3];
+                target.x = x;
+                target.y = pos.y;
+                target.z = pos.z;
+                target.w = pos.w;
             }
         }
         size = board->grids[board->gridIndex];
         if (cell >= size->w && (board->cells[cell - size->w].flags & 1)) {
-            z = pos.v[2] - 10.0f;
-            if ((pos.v[0] - actor->cur.pos.x) * (pos.v[0] - actor->cur.pos.x) +
-                    (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
+            z = pos.z - 10.0f;
+            if ((pos.x - actor->cur.pos.x) * (pos.x - actor->cur.pos.x) +
+                    (pos.y - actor->cur.pos.y) * (pos.y - actor->cur.pos.y) +
                     (z - actor->cur.pos.z) * (z - actor->cur.pos.z) <
                 2.56e10f) {
-                target.v[0] = pos.v[0];
-                target.v[1] = pos.v[1];
-                target.v[2] = z;
-                target.v[3] = pos.v[3];
+                target.x = pos.x;
+                target.y = pos.y;
+                target.z = z;
+                target.w = pos.w;
             }
         }
         size = board->grids[board->gridIndex];
         if (cell / size->w < size->h - 1 && (board->cells[cell + size->w].flags & 1)) {
-            z = pos.v[2] + 10.0f;
-            if ((pos.v[0] - actor->cur.pos.x) * (pos.v[0] - actor->cur.pos.x) +
-                    (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
+            z = pos.z + 10.0f;
+            if ((pos.x - actor->cur.pos.x) * (pos.x - actor->cur.pos.x) +
+                    (pos.y - actor->cur.pos.y) * (pos.y - actor->cur.pos.y) +
                     (z - actor->cur.pos.z) * (z - actor->cur.pos.z) <
                 2.56e10f) {
-                target.v[0] = pos.v[0];
-                target.v[1] = pos.v[1];
-                target.v[2] = z;
-                target.v[3] = pos.v[3];
+                target.x = pos.x;
+                target.y = pos.y;
+                target.z = z;
+                target.w = pos.w;
             }
         }
     }
@@ -652,7 +648,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actor_step_to_free_cell);
 
 /* Snaps actor `slot`'s y angle to the nearest quarter turn: returns 0, pi/2, -pi/2 or pi. */
 f32 actor_facing_snap(u8 slot) {
-    f32 angle = xform_get_angles(&g_board_actors[slot])->v[1];
+    f32 angle = xform_get_angles(&g_board_actors[slot])->y;
 
     if (angle >= -0.785398f && angle <= 0.785398f) {
         return 0.0f;

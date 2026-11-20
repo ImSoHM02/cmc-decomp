@@ -625,7 +625,7 @@ void image2d_set_level(Image2D *light, s32 level) {
 
 /* Sets one of a light's four colour slots (colornode_set_color), or all four when `slot` is out of
  * range, then marks the colours changed (flags 0x40000). */
-extern "C" void image2d_set_color(Image2D *light, s32 slot, UnkRGBA *color, s32 frames, s32 packed) {
+extern "C" void image2d_set_color(Image2D *light, s32 slot, UnkColor *color, s32 frames, s32 packed) {
     s32 i;
     s32 last;
 

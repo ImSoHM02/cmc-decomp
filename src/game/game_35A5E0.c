@@ -22,13 +22,6 @@
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-typedef igRef<igObject> UnkObjRef;
-
-typedef struct UnkVec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-} UnkVec3;
 
 typedef UnkActorVec4 UnkVec4; /* hand: vecops1 (the actors' vector type, not igVec4f) */
 
@@ -104,7 +97,7 @@ extern void *g_light_set;
 extern void *g_scene;
 
 void func_0014F610(void *p);
-UnkObjRef func_002143F0(AttrSetView *owner, s32 index);
+igObjectRef func_002143F0(AttrSetView *owner, s32 index);
 s32 stage_find_id(Stage *stage, const char *name, s32 arg2);
 s32 stage_entry_create_data(Stage *stage, s32 arg1, s32 arg2, u32 flags, void *data, s32 size);
 s32 stage_entry_stop(Stage *stage, s32 id);
@@ -134,7 +127,7 @@ void board_clear(Board *board, s32 flags);
 s32 board_name_number(const char *name);
 void board_entry_link(Board *board, u16 id, s32 index);
 void board_entry_unlink(Board *board, const char *name);
-void board_cell_pos(UnkVec3 *out, Board *board, s32 x, s32 y);
+void board_cell_pos(igVec3f *out, Board *board, s32 x, s32 y);
 void board_build_grids(Board *board, u8 *data);
 void board_set_grid(Board *board, s32 index);
 void board_grid_create(Board *board, void *data, s32 index);
@@ -149,13 +142,13 @@ void board_entry_set_color(Board *board, s32 i, UnkColor *color, s32 arg3, s32 a
 void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4);
 void board_cells_set_flags(Board *board, u16 mask);
 void board_cells_keep_flags(Board *board, u16 mask);
-UnkObjRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4);
-UnkObjRef board_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5);
-UnkObjRef board_move_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igObjectRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4);
+igObjectRef board_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5);
+igObjectRef board_move_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 void scene_attrset_add_node(void *arg0, s32 kind, igObject *object);
 void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 show);
-UnkObjRef board_cell_geometry_update(Board *board, s32 arg1, s32 arg2, f32 arg3);
+igObjectRef board_cell_geometry_update(Board *board, s32 arg1, s32 arg2, f32 arg3);
 void board_save_colors(Board *board);
 void board_restore_colors(Board *board);
 void board_grid_set_light(BoardGrid *size, s32 slot);
@@ -655,7 +648,7 @@ void board_entry_unlink(Board *board, const char *name) {
 
 /* The position of cell (x, y) of the current grid: x * 10 + 5, its height * 1.25, y * 10 + 5. */
 #ifdef NON_MATCHING
-void board_cell_pos(UnkVec3 *out, Board *board, s32 x, s32 y) {
+void board_cell_pos(igVec3f *out, Board *board, s32 x, s32 y) {
     f32 px = 5.0f + 10.0f * x;
     f32 pz = 5.0f + 10.0f * y;
     f32 py = 1.25f * board->cells[x + y * board->grids[board->gridIndex]->w].height;
@@ -897,7 +890,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_cells_keep_flags);
  * `flags` has bit 14 or 15, then the one at 0x58, each released and re-added through
  * g_scene. */
 #ifdef NON_MATCHING
-UnkObjRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4) {
+igObjectRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4) {
     if (flags & 0xC000) {
         if (board->ref60 != NULL) {
             scene_attrset_remove_node(g_scene, 8, board->ref60);
@@ -912,7 +905,7 @@ UnkObjRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4) {
     }
     board->ref58 = board_highlight_build(g_board, flags, 0, arg3, arg4, 0.1f);
     scene_attrset_add_node(g_scene, 9, board->ref58);
-    return UnkObjRef();
+    return igObjectRef();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_highlight_rebuild);
