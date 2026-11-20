@@ -18,7 +18,7 @@ extern "C" void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 extern "C" s32 func_003937C0(UnkActor *actor, s32 id);
 extern "C" s32 func_00393950(UnkActor *actor, u16 id);
 extern "C" UnkBattleState *D_00493350[2];
-extern "C" u8 g_card_data[][0x1C];
+#include "game/card.h"
 extern "C" u64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 flag_get_number(u16 first, u16 count);

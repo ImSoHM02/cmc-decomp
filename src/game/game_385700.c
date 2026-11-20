@@ -3,6 +3,7 @@
 #include "game/scriptstate.h"
 #include "game/actor.h"
 #include "game/battle.h"
+#include "game/card.h"
 
 /* Event-script opcode handlers of the card shop and deck screens, and the 32-bit set of actors
  * at g_actor_set (docs/game-engine.md, "Event scripts").
@@ -54,7 +55,6 @@ inline void release(void *p) {
 extern UnkFlagsObj g_pads;
 extern UnkPadState *g_pad;
 extern u8 D_005051AA;
-extern u8 g_card_data[][0x1C];
 void flag_set(u16 flag);
 s32 intlist_get(void *list, s32 i);
 void *__ct__12UnkActorBaseFv(void *object);
@@ -447,13 +447,13 @@ s32 script_op_4594B0_50(void) {
     memset(D_004934B4, 0, 0x22);
     for (i = 0; i < 0x578; i++) {
         if (g_battle_state.parts[i].present) {
-            u8 *record = g_card_data[i / 5];
+            CardData *record = &g_card_data[i / 5];
 
             if (g_battle_state.parts[i].flag12) {
-                D_004934B4->unk00[record[1] & 0xF]++;
+                D_004934B4->unk00[record->element]++;
                 D_004934B4->unk18++;
             } else {
-                D_004934B4->unk08[record[1] & 0xF]++;
+                D_004934B4->unk08[record->element]++;
                 D_004934B4->unk1A++;
             }
         }
@@ -861,7 +861,7 @@ s32 script_op_4594B0_64(void) {
         if (id == 0xFFFF) {
             break;
         }
-        if ((g_card_data[id][1] & 0xF) == g_actor_set.menu.values[0]) {
+        if (g_card_data[id].element == g_actor_set.menu.values[0]) {
             D_004934B8[shown] = 0xFFFF;
             for (j = 0; j < 5; j++) {
                 if (g_battle_state.parts[id * 5 + j].present) {
