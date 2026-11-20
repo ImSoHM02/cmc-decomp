@@ -9,6 +9,7 @@
 #include <string.h>
 #include "alchemy/igMetaObject.h"
 #include "alchemy/ssExBlendFunctionAttr.h"
+#include "alchemy/igMemoryPool.h"
 extern "C" void xform_reset(void *pose);
 extern "C" void func_0014F780(void *p);
 
@@ -114,7 +115,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", texture_free_clut_handles);
 #endif
 
 #include "alchemy/igClut.h"
-#include "alchemy/igMemoryPool.h"
 #include "game/clock.h"
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 2), takes the first CLUT as current and holds the list, and the handles if given. */

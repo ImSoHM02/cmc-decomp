@@ -107,7 +107,7 @@ s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 i);
 s32 file_load_start(s32 arg0, u16 arg1, u16 arg2);
 s32 file_load_done(s32 handle);
-s32 file_load_take(s32 handle);
+void *file_load_take(s32 handle);
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
 s32 func_00366360(BoardCell *cell);
 s32 func_003663B0(BoardCell *cell);
@@ -284,7 +284,7 @@ s32 script_op_board_parts_load(void) {
                 break;
             }
             g_script_data.regs[1].w = 0;
-            g_script_data.regs[3].w = file_load_take(g_script_data.regs[0].w);
+            g_script_data.regs[3].w = (s32)file_load_take(g_script_data.regs[0].w);
             g_script_data.step += 1;
         case 2: {
             u8 *data = (u8 *)g_script_data.regs[3].w;
