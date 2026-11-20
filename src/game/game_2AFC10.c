@@ -1,3 +1,9 @@
+/* Animated transforms of stage objects and the camera: setting or moving an object's position,
+ * rotation and scale at once or over a time (func_002B03F0, func_002B0600, func_002B0AE0,
+ * func_002AFF50, through anim_value_start), and the camera's target and distance
+ * (cam_move_target, cam_set_distance, cam_add_distance). The unit ends with system helpers:
+ * file table sizes rounded to 2 KB (func_002B16C0), IOP module loading (iop_load_module), a
+ * record table lookup (func_002B1FE0) and the Alchemy configuration path (func_002B27F0). */
 #include "common.h"
 #include "game/anim.h"
 #include "math.h"

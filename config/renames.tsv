@@ -3697,3 +3697,21 @@ D_00504190	g_money_reward	data	read36	written by script_op_424660_16, added to p
 D_0050418C	g_money_reward_base	data	read36	the reward's base, D_00424308[D_0048FF28] (script_op_424660_16)
 D_0050418E	g_money_reward_bonus	data	read36	the reward's bonus: live second-side actors * base * 5 / 100 + D_004906B0, at most 999
 D_00424308	g_money_reward_bases	data	read36	u16 table indexed by D_0048FF28 in script_op_424660_16
+# read37, 2026-11-20
+func_003A4640	hit_area_build	function	read37	clears a 0x18-byte area, stores id, hp = maxHp = arg3 and its cell rectangle, sets flag 0x100 on those board cells; returns it
+func_003A4780	hit_area_delete	function	read37	deleting destructor of a g_hit_areas item: restores its cells (flags 0x120 cleared, id and height from 0x14/0x16), rebuilds the highlight, frees with flags > 0 (read34: script_op_hit_area_delete)
+func_003A4BC0	hit_area_list_add	function	read37	new 0x18 bytes, hit_area_build, stored in the first empty of the 64 slots, count + 1
+func_003A4B30	hit_area_list_delete	function	read37	deletes the 64 areas with hit_area_delete, then the list when flags > 0 (script_op_hit_areas_init, op[0] clear)
+hit_area_clear	hit_area_list_clear	function	read37	memset of 0x108 bytes, the size of g_hit_areas (64 pointers, count, current); script_op_hit_areas_init calls it on the new list; replaces read16's name
+func_003A4E30	hit_area_list_find_next	function	read37	next slot after *out whose area has this id: index to *out, returns 1, else 0
+func_003A4CC0	hit_area_list_assign	function	read37	gives the only free area with this id (unk0C 0), or a random one (rand_n) of several, the values arg2 (0x02) and arg3 (0x0C)
+func_003A4A80	hit_area_load_actor	function	read37	actor_reset on g_board_actors[30] (D_00502DB0), then its hp from the area's 0x04 and its 0x13E from 0x06 (script_op_424610_2, op[0] set)
+func_003A4AE0	hit_area_store_actor	function	read37	area's 0x04 = hp of g_board_actors[30]'s info (D_00502EE0) (script_op_424610_2, op[0] clear)
+UnkPanelItem39	HitArea	type	read37	items of g_hit_areas (0x18 bytes): id, hp/maxHp, cell rectangle at 0x10
+UnkPanelList39	HitAreaList	type	read37	g_hit_areas: 64 HitArea pointers, count at 0x100, current at 0x104
+script_op_424320_5	script_op_item_pick_reset	function	read37	D_00504054 = 0, the id script_op_item_pick steps
+script_op_424320_20	script_op_pad_edit_player	function	read37	pad edits player 0's bytes 0xE, words 0x2/0xC (handbook, gamefresh9), copies to player 1; 0x4000 ends
+script_op_424320_22	script_op_set_attacker_card	function	read37	g_attack.attacker = g_board_actors[11] (D_005002F0) given card D_0050409A at level 1, owner 0
+script_op_424320_23	script_op_set_target_card	function	read37	g_attack.target = g_board_actors[12] (D_00500530) given card D_0050409E at level 1, owner 0
+script_op_4243C0_2	script_op_markers_to_actor	function	read37	func_002B03F0(time 0) of g_board_markers and D_004FE914 onto the actor of code op[0]
+D_00504054	g_item_pick_id	data	read37	item id script_op_item_pick steps through 0..0x114 and stores; script_op_424320_5 resets it

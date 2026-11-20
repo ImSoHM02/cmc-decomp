@@ -1,3 +1,6 @@
+/* The movie player's sound and file streams and the GS transfer packet builders. Before them
+ * come actor masks by board area or side and a three-key sort; the full list is in the comment
+ * after the includes. */
 #include "common.h"
 typedef struct UnkVec3f3D7 {
     f32 x, y, z;

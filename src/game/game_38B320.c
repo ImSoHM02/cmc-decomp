@@ -1,3 +1,7 @@
+/* Script opcodes of two step tables: handlers 15 to 47 of jtbl_00459650 (tests on the placed
+ * actors and their cells, jumps, and many that only return 1), then func_0038C100, which calls
+ * the handler of jtbl_00459710 picked by g_script_subop, and that table's handlers 0 to 29
+ * (docs/game-engine.md, "Event scripts"). */
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
