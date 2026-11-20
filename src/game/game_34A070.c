@@ -4,6 +4,7 @@
 #include "game/actor.h"
 #include "game/cardman.h"
 #include "game/card.h"
+#include "game/board.h"
 
 /* Script command handlers of the table at g_battle_screen_ops (docs/units.md): each builds the command
  * packet or the text of a battle screen in its two byte streams and returns 1. This unit has the
@@ -69,7 +70,6 @@ extern u8 D_00416CC0[];
 extern u8 g_element_glyph[];
 extern u8 D_00424268[];
 extern u8 D_00505220;
-extern u16 g_selected_actor;
 extern s8 D_00504180;
 extern u16 g_side_level_sum;
 extern u16 g_money_reward_base;
@@ -372,7 +372,7 @@ s32 func_0034BA70(MsgBuf *pkt) {
 }
 
 /* script_op_item_list_window's part list window with each row's stack actor also placed at the board cursor cell
- * (g_cursor_cell_x, g_cursor_cell_y) through actor_add_cell_bonus_at before its stats are written. Returns 1. */
+ * g_board_marker.cell through actor_add_cell_bonus_at before its stats are written. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_item_list_window_at_cursor);
 
 /* The name-entry field: the pixel width of player 0's name D_00490680 (+0x28), led by the caret
@@ -598,10 +598,10 @@ s32 script_op_player_field_actor_list(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_player_field_actor_list);
 #endif
 
-/* The exp of actor g_selected_actor (info->exp + byte 0x15C): an x of 0x1E, 0x14 or 0xE by its digit count,
+/* The exp of actor g_board_marker.selectedActor (info->exp + byte 0x15C): an x of 0x1E, 0x14 or 0xE by its digit count,
  * the value and 100. Returns 1. */
 s32 script_op_selected_actor_exp(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     s32 value = (u16)(actor->info->exp + actor->unk15C);
     if (value < 0xA) {
         msg_buf_put_u16(pkt, 0x1E);
@@ -615,10 +615,10 @@ s32 script_op_selected_actor_exp(MsgBuf *pkt) {
     return 1;
 }
 
-/* Byte 0x15C of actor g_selected_actor (the part script_op_selected_actor_exp adds to the exp), with an x of 0x1E, 0x16
+/* Byte 0x15C of actor g_board_marker.selectedActor (the part script_op_selected_actor_exp adds to the exp), with an x of 0x1E, 0x16
  * or 0xE by its digit count. Returns 1. */
 s32 func_0034DC10(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     s32 value = actor->unk15C;
     if (value < 0xA) {
         msg_buf_put_u16(pkt, 0x1E);
@@ -631,9 +631,9 @@ s32 func_0034DC10(MsgBuf *pkt) {
     return 1;
 }
 
-/* Command 3, the card id and the level of actor g_selected_actor. Returns 1. */
+/* Command 3, the card id and the level of actor g_board_marker.selectedActor. Returns 1. */
 s32 script_op_selected_actor_card(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     u16 id = actor->info->id;
     pkt->data[pkt->writePos++] = 3;
     msg_buf_put_u16(pkt, id);
@@ -670,12 +670,12 @@ void __dt__7IntListFv(void *list, s32 flags);
 void actor_calc_base_stats(UnkActor *actor, s32 arg1);
 s32 actor_level_reached(UnkActor *actor);
 }
-/* Writes 0 and the card record when actor g_selected_actor crosses a level threshold at the next level
+/* Writes 0 and the card record when actor g_board_marker.selectedActor crosses a level threshold at the next level
  * (actor_level_reached is false for it and true for a stack copy one level up) and the low nibble of
  * its card row in D_0041AB90 is nonzero, else 1. Returns 1. */
 s32 script_op_selected_next_level_change(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     UnkActor *copy;
     UnkActorInfo *info;
     s32 id;
@@ -724,10 +724,10 @@ s32 script_op_selected_next_level_change(MsgBuf *pkt) {
     }
 }
 
-/* The bytes level + 2 and level + 3 from actor g_selected_actor's info record (what the two codes stand
+/* The bytes level + 2 and level + 3 from actor g_board_marker.selectedActor's info record (what the two codes stand
  * for is not known). Returns 1. */
 s32 func_0034DF70(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     u8 level = actor->info->level;
     pkt->data[pkt->writePos++] = level + 2;
     pkt->data[pkt->writePos++] = level + 3;
@@ -751,12 +751,12 @@ static inline void func_0034DFD0_line(MsgBuf *pkt, s32 now, s32 next, u16 digits
     }
 }
 
-/* The level-up screen of actor g_selected_actor: two stack copies of it recomputed at its level and
+/* The level-up screen of actor g_board_marker.selectedActor: two stack copies of it recomputed at its level and
  * the next (actor_calc_base_stats), then each stat of the two side by side. */
 s32 script_op_level_up_stats(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
     UnkActorTemp34A tmpNext;
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     UnkActor *copy;
     UnkActor *next;
     s8 n;
@@ -845,10 +845,10 @@ s32 script_op_nop_417200_55(void) {
     return 1;
 }
 
-/* The byte level + 3 from actor g_selected_actor's info record, the second byte func_0034DF70 writes.
+/* The byte level + 3 from actor g_board_marker.selectedActor's info record, the second byte func_0034DF70 writes.
  * Returns 1. */
 s32 func_0034F110(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     s32 level = (s8)actor->info->level;
     pkt->data[pkt->writePos++] = level + 3;
     return 1;
@@ -936,11 +936,11 @@ s32 func_0034FFD0(MsgBuf *pkt) {
     return 1;
 }
 
-/* The status line of actor g_selected_actor after refreshing its stats: level, exp (or the
+/* The status line of actor g_board_marker.selectedActor after refreshing its stats: level, exp (or the
  * maximum-level text from level 100), the four values at 0x140-0x144 and the card's word 8,
  * then the glyphs of its bytes 0x135, 0x136, 0x152 and 0x153. */
 s32 script_op_selected_actor_status(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     s32 n;
 
     actor_set_card(actor, actor->info->id, 0);
@@ -975,11 +975,11 @@ s32 script_op_selected_actor_status(MsgBuf *pkt) {
     return 1;
 }
 
-/* script_op_selected_actor_status's status line for a level-1 copy of actor g_selected_actor at its position, as the
+/* script_op_selected_actor_status's status line for a level-1 copy of actor g_board_marker.selectedActor at its position, as the
  * card actor_cell_rule_result picks for it (a stack actor). */
 s32 script_op_status_preview_cell(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     UnkActor *copy;
     u16 id;
     s32 n;
@@ -1029,11 +1029,11 @@ s32 script_op_status_preview_cell(MsgBuf *pkt) {
     return 1;
 }
 
-/* script_op_selected_actor_status's status line for a level-1 copy of actor g_selected_actor (its state and card record
+/* script_op_selected_actor_status's status line for a level-1 copy of actor g_board_marker.selectedActor (its state and card record
  * copied as script_op_selected_next_level_change does) as card D_005051A8, aimed at the current actor. */
 s32 script_op_status_preview_card(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     UnkActor *copy;
     s32 id;
     s32 n;

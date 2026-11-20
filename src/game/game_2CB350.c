@@ -10,7 +10,7 @@
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below.
  * The unit holds the last four entries of jtbl_00415500 (cursor jumps, the selected actor
- * g_selected_actor, the board markers g_board_marker) and two opcodes that pick a handler by their
+ * g_board_marker.selectedActor, the board markers g_board_marker) and two opcodes that pick a handler by their
  * sub-opcode g_script_subop: the board opcode script_op_board (jtbl_00415540: loading, showing,
  * colouring and filling the board and the stage entries of its slots) and the actor opcode
  * script_op_actor (jtbl_004155F0: adding, placing, showing and removing actors). Handlers read
@@ -25,17 +25,6 @@ typedef union ColorWord {
 
 extern "C" s8 board_cell_height_at(Board *board, UnkWorldPos pos);
 
-/* What a clip holds at 0x1C (views of Clip). */
-typedef struct UnkClipObj {
-    /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ void *unkC;
-} UnkClipObj;
-
-typedef struct UnkClipView {
-    /* 0x00 */ char pad00[0x1C];
-    /* 0x1C */ UnkClipObj *obj;
-} UnkClipView;
-
 /* A 10-byte record of D_0048FF80, one per actor. */
 typedef struct UnkActorRecord {
     /* 0x00 */ u16 id;
@@ -49,8 +38,6 @@ extern s32 (*jtbl_004155F0[])(void);
 
 extern UnkBits8 g_settings;
 extern igVec4f D_00493650;
-extern u16 g_selected_actor;
-extern u8 g_board_marker_flags;
 extern FogSet *g_fog_set;
 
 s32 stage_find_entry(Stage *stage, StageEntry *entry);
@@ -177,13 +164,13 @@ static inline StageEntry *Board_entry(Board *board, s32 i) {
 }
 
 /* Jumps by the signed 16-bit offset op[1..2] when actor code op[0] resolves to the selected
- * actor g_selected_actor (after a cursor hit test, board_cursor_hit_test); otherwise skips its 3 bytes. */
+ * actor g_board_marker.selectedActor (after a cursor hit test, board_cursor_hit_test); otherwise skips its 3 bytes. */
 s32 script_op_jump_if_selected(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 actor = actor_resolve_code(op[0], 0);
 
     board_cursor_hit_test();
-    if (actor == g_selected_actor) {
+    if (actor == g_board_marker.selectedActor) {
         g_script_data.pos += 1;
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
@@ -224,13 +211,13 @@ s32 script_op_markers_release(void) {
             g_board_marker.entries[i] = 0;
         }
     }
-    g_board_marker_flags = 0;
+    g_board_marker.flags = 0;
     return 1;
 }
 
-/* Selects an actor: g_selected_actor = actor_resolve_code(op[0], 0). */
+/* Selects an actor: g_board_marker.selectedActor = actor_resolve_code(op[0], 0). */
 s32 script_op_select_actor(void) {
-    g_selected_actor = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
+    g_board_marker.selectedActor = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     g_script_data.pos += 1;
     return 1;
 }
@@ -1023,7 +1010,7 @@ s32 script_op_actor_add(void) {
             func_00377E30(&g_board_actors[slot], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             if (kind == 10) {
                 StageEntry *entry = g_stage->entries[D_0048FDD0];
-                UnkClipObj *obj = ((UnkClipView *)&g_stage->clips[entry->clip])->obj;
+                UnkClipObj *obj = g_stage->clips[entry->clip].ref1C;
 
                 if (obj != NULL) {
                     node_visit_tree(obj->unkC, 0, scene_node_clear_bound, 0);

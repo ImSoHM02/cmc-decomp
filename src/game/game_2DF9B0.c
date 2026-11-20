@@ -3,6 +3,7 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/options.h"
+#include "game/board.h"
 
 /* Event-script opcodes for the pads and the battle (docs/game-engine.md, "Event scripts"): the pad
  * opcode (script_op_pads, on g_pads), the vibration opcode (script_op_vibrate), the button jumps and
@@ -30,7 +31,6 @@ extern s32 (*jtbl_004410D0[])(void);
 extern UnkFlagsObj g_pads;
 extern UnkPadState *g_pad;
 extern f32 g_frame_time;
-extern u8 g_side_bonus;
 extern u8 D_00492459;
 extern u8 D_0049245A;
 extern u8 D_0049245B;
@@ -39,7 +39,6 @@ extern u8 D_0049245D;
 extern u8 D_0049245E;
 extern u8 D_0049245F;
 extern s32 g_script_file_copy;
-extern u16 g_selected_actor;
 extern u32 D_004FEAA8[][0x90];
 
 u16 func_002AB2D0(UnkFlagsObj *obj, u16 value);
@@ -273,7 +272,7 @@ s32 battle_script_begin(void) {
         g_battle_state.records[i][6] = 0;
         g_battle_state.records[i][7] = 0;
     }
-    g_side_bonus = 0;
+    g_side_bonus[0] = 0;
     D_00492459 = 0;
     D_0049245A = 0;
     D_0049245B = 0;
@@ -403,10 +402,10 @@ s32 script_op_jump_on_turn_compare(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_jump_on_turn_compare);
 #endif
 
-/* Makes g_selected_actor the current actor (D_00503230.current) and jumps when bit 0 of its card
+/* Makes g_board_marker.selectedActor the current actor (D_00503230.current) and jumps when bit 0 of its card
  * byte 0x11 is set. */
 s32 script_op_current_from_selected(void) {
-    u16 i = g_selected_actor;
+    u16 i = g_board_marker.selectedActor;
     UnkActor *actor;
 
     D_00503230.current = i;
@@ -496,7 +495,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_10);
 s32 script_op_4410D0_11(void) {
     UnkActor *actor;
 
-    g_selected_actor = D_00503230.current;
+    g_board_marker.selectedActor = D_00503230.current;
     actor = &g_board_actors[D_00503230.current];
     actor->info->bits11.bit1 = 0;
     return 1;
@@ -635,7 +634,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_jump_on_actor_hp);
 
 /* Makes the current actor the selected one; returns 1. */
 s32 script_op_select_current(void) {
-    g_selected_actor = D_00503230.current;
+    g_board_marker.selectedActor = D_00503230.current;
     return 1;
 }
 

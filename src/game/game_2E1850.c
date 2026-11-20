@@ -13,7 +13,6 @@
 extern "C" {
 
 extern u8 g_actor_iter;
-extern u16 g_selected_actor;
 
 void actors_end_turn(void);
 s32 actor_resolve_code(s32 code, s32 start);
@@ -314,11 +313,11 @@ s32 script_op_nop_4410D0_80(void) {
     return 1;
 }
 
-/* Jumps to an absolute offset when g_selected_actor is op[0]. */
+/* Jumps to an absolute offset when g_board_marker.selectedActor is op[0]. */
 s32 script_op_jump_if_selected_index(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
-    if (g_selected_actor == op[0]) {
+    if (g_board_marker.selectedActor == op[0]) {
         g_script_data.pos = (s16)((op[2] << 8) | op[1]) + 3;
     } else {
         g_script_data.pos += 3;

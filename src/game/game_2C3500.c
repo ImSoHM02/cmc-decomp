@@ -37,7 +37,6 @@ extern "C" {
 /* Handlers of script_op_marker, one per state. */
 extern s32 (*jtbl_00415500[])(void);
 
-extern u16 g_selected_actor;
 
 void memfile_free(void *obj, const char *name);
 void actor_restore_pose(UnkActor *actor);
@@ -62,8 +61,6 @@ extern "C" s32 script_op_nop_415410_13(void) {
 
 extern "C" {
 /* The board cell the script works on (x, y). */
-extern u16 g_cursor_cell_x;
-extern u16 g_cursor_cell_y;
 /* The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per
  * value of the board's lightIndex. */
 extern void **g_light_set;
@@ -866,7 +863,6 @@ s32 script_op_marker(void) {
 }
 
 extern "C" {
-extern u8 g_board_marker_flags;
 extern u8 *g_markers_file;
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
@@ -940,7 +936,7 @@ extern "C" s32 script_op_markers_load(void) {
         }
         break;
     case 4:
-        g_board_marker_flags |= 0x20;
+        g_board_marker.flags |= 0x20;
         if (g_markers_file != NULL) {
             func_0014F610(g_markers_file);
         }
@@ -993,7 +989,7 @@ extern "C" s32 script_op_marker_to_center(void) {
  * Step 2: buttons 0x4000/0x2000/0x1000/0x8000/1 (and 0x7000 in camera state 0xD) take operand
  *   offsets 0-5 and leave; the other stick (pad 0x130/0x131) or the held d-pad (0x100 bits
  *   0x10-0x80) moves the cursor along the camera heading (1.5 times faster, at most 3, while
- *   0x2000 is held), which sets g_cursor_cell_x/y and board_highlight_show marks the cell.
+ *   0x2000 is held), which sets g_board_marker.cell and board_highlight_show marks the cell.
  * Step 3: moves the marker onto the cursor cell at its height (board_cell_world_height,
  *   xform_move_to); step 12 copies the marker's position. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_board_cursor);
@@ -1045,25 +1041,25 @@ extern "C" s32 script_op_nop_415500_5(void) {
 extern "C" s32 actor_resolve_code(s32 code, s32 start);
 extern "C" void func_00328AE0(s32 index);
 
-/* Script opcode: makes the actor of a one-byte code (0xFF: the current g_selected_actor) the
+/* Script opcode: makes the actor of a one-byte code (0xFF: the current g_board_marker.selectedActor) the
  * selected one. */
 extern "C" s32 script_op_marker_to_actor(void) {
     s32 code = g_script_data.code[g_script_data.pos];
     if (code != 0xFF) {
-        g_selected_actor = actor_resolve_code(code, 0);
+        g_board_marker.selectedActor = actor_resolve_code(code, 0);
     }
-    func_00328AE0(g_selected_actor);
+    func_00328AE0(g_board_marker.selectedActor);
     func_003270B0();
     g_script_data.pos++;
     return 1;
 }
 
 /* Script opcode: branches (script_jump_table, operand size 4) on whether the cell at
- * (g_cursor_cell_x, g_cursor_cell_y) has any of the operand's u16 flag bits. */
+ * g_board_marker.cell has any of the operand's u16 flag bits. */
 extern "C" s32 script_op_jump_on_cell_flags(void) {
     u8 *p = g_script_data.code + g_script_data.pos;
     u16 mask = p[0] | (p[1] << 8);
-    BoardCell *cell = &g_board->cells[g_cursor_cell_x + g_cursor_cell_y * g_board->grids[g_board->gridIndex]->w];
+    BoardCell *cell = &g_board->cells[g_board_marker.cell.x + g_board_marker.cell.z * g_board->grids[g_board->gridIndex]->w];
 
     if (mask & cell->flags) {
         return script_jump_table(0, 4);
@@ -1093,7 +1089,7 @@ extern "C" s32 script_op_marker_to_attacker(void) {
     u32 attacker = ((u8 *)g_attack - (u8 *)g_board_actors) / sizeof(UnkActor);
     u32 target = ((u8 *)D_004FE0E4 - (u8 *)g_board_actors) / sizeof(UnkActor);
 
-    g_selected_actor = 0xFFFF;
+    g_board_marker.selectedActor = 0xFFFF;
     if (g_script_data.code[g_script_data.pos] != 0) {
         func_00328AE0(attacker);
     } else {
@@ -1113,8 +1109,8 @@ extern "C" s32 script_op_nop_415500_10(void) {
     return 1;
 }
 
-/* Script opcode: actor_restore_pose on the selected actor (g_selected_actor). Returns 1. */
+/* Script opcode: actor_restore_pose on the selected actor (g_board_marker.selectedActor). Returns 1. */
 extern "C" s32 script_op_415500_11(void) {
-    actor_restore_pose(&g_board_actors[g_selected_actor]);
+    actor_restore_pose(&g_board_actors[g_board_marker.selectedActor]);
     return 1;
 }

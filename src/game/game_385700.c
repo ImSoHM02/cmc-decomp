@@ -63,7 +63,6 @@ void *__ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 u16 actor_card_price(UnkActor *actor);
-extern u16 g_selected_actor;
 void func_002AB330(UnkFlagsObj *obj, u8 value);
 void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 void *memset(void *p, s32 value, u32 size);
@@ -1377,14 +1376,14 @@ s32 script_op_actor_set_clear(void) {
     return 1;
 }
 
-/* From cursor menu.unk00, finds the next actor in the set and makes it g_selected_actor; jumps by
+/* From cursor menu.unk00, finds the next actor in the set and makes it g_board_marker.selectedActor; jumps by
  * op[0..1] when none is left. */
 s32 script_op_actor_set_next(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     for (; g_actor_set.menu.unk00 < 32; g_actor_set.menu.unk00++) {
         if (g_actor_set.mask & (1 << g_actor_set.menu.unk00)) {
-            g_selected_actor = g_actor_set.menu.unk00;
+            g_board_marker.selectedActor = g_actor_set.menu.unk00;
             g_script_data.pos += 2;
             return 1;
         }

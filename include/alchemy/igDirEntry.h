@@ -30,7 +30,7 @@ public:
     };
     IG_DECLARE_META(igDirEntry)
     virtual void setRef(void* arg); /* 0x54 */ /* hand: alch10 */
-    virtual void vfunc58(); /* 0x58 placeholder; igObjectDirEntry's body adds a reference to its first argument, so the slot takes an igObject * (aread8) */
+    virtual void vfunc58(igObject* object); /* 0x58 igObjectDirEntry adds a reference to the object (aread8, fold15) */
     virtual void vfunc5C(igObject* object); /* 0x5C hand: alch246, igObjectDirEntry releases the object */
     virtual igDirEntry* vfunc60(igIGBFile* file); /* 0x60 takes the IGB file (alch351) */ /* hand: alch20, rename31 */
     virtual void vfunc64(void* ref); /* 0x64 takes the entry's _ref (igObjectDirEntry counts it) */ /* hand: alch358 */

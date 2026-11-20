@@ -23,9 +23,6 @@
 #include "game/light.h"
 #include "game/board.h"
 extern "C" {
-extern u16 g_cursor_cell_x;
-extern u16 g_cursor_cell_y;
-extern u16 g_selected_actor;
 typedef struct UnkCellList3239 {
     /* 0x000 */ s32 *items[64];
     /* 0x100 */ s32 unk100;
@@ -1005,7 +1002,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_marker_move_to_cell);
 /* Clears the board marker g_board_marker and sets both its actor ids to 0xFFFF (none). */
 void board_marker_reset(void) {
     memset(&g_board_marker, 0, 0x80);
-    g_board_marker.id = 0xFFFF;
+    g_board_marker.selectedActor = 0xFFFF;
     g_board_marker.id2 = 0xFFFF;
 }
 
@@ -1050,7 +1047,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
  * With the stick (pad 0x130/0x131) or the held d-pad (0x100 bits 0x10-0x80; diagonals at 0.7)
  * it steps along the camera heading (1.5 times faster while 0x2000 is held), refusing a step
  * into a cell whose tile fails func_00366360 unless flag 0x42D is set; it clamps to the board,
- * sets g_cursor_cell_x/y and puts the height pos.y at 0.4 + 1.25 * the cell's height.
+ * sets g_board_marker.cell and puts the height pos.y at 0.4 + 1.25 * the cell's height.
  * Without input it eases the position halfway to the centre of the cursor cell each frame. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_cursor_move_by_pad);
 
@@ -1085,9 +1082,9 @@ s32 board_cursor_hit_test(void) {
                 size = 1;
                 break;
             }
-            if (x <= g_cursor_cell_x && g_cursor_cell_x < x + size && z <= g_cursor_cell_y && g_cursor_cell_y < z + size) {
+            if (x <= g_board_marker.cell.x && g_board_marker.cell.x < x + size && z <= g_board_marker.cell.z && g_board_marker.cell.z < z + size) {
                 g_board_marker.id2 = i;
-                if (g_selected_actor == i) {
+                if (g_board_marker.selectedActor == i) {
                     switch (actor->info->owner) {
                     case 0:
                         result = 4;
@@ -1100,7 +1097,7 @@ s32 board_cursor_hit_test(void) {
                         break;
                     }
                 } else {
-                    g_selected_actor = i;
+                    g_board_marker.selectedActor = i;
                     switch (actor->info->owner) {
                     case 0:
                         result = 1;
@@ -1127,7 +1124,7 @@ s32 board_cursor_hit_test(void) {
         g_board_marker.id2 = 0xFFFF;
         if (g_hit_areas != NULL) {
             for (i = 0; i < 64; i++) {
-                if (g_hit_areas->items[i] != NULL && byte_rect_contains(g_hit_areas->items[i], g_cursor_cell_x, g_cursor_cell_y)) {
+                if (g_hit_areas->items[i] != NULL && byte_rect_contains(g_hit_areas->items[i], g_board_marker.cell.x, g_board_marker.cell.z)) {
                     result = 6;
                     g_hit_areas->hit = i;
                     break;
@@ -1145,8 +1142,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_cursor_hit_test);
 /* Moves the board marker onto actor id's cell (its own id when one is set): when the cell changed,
  * stores the cell and its height and puts both marker poses at its centre, 0.4 above the cell. */
 void func_00328AE0(s32 id) {
-    if (g_selected_actor != 0xFFFF) {
-        id = g_selected_actor;
+    if (g_board_marker.selectedActor != 0xFFFF) {
+        id = g_board_marker.selectedActor;
     }
     g_board_marker.unk5B = 0;
     igVec4f pos = cell_snap(&g_board_actors[id]);
@@ -1158,12 +1155,12 @@ void func_00328AE0(s32 id) {
     if (oldX == newX && oldZ == newZ) {
         return;
     }
-    g_cursor_cell_x = pos.x / 10.0f;
-    g_cursor_cell_y = pos.z / 10.0f;
+    g_board_marker.cell.x = pos.x / 10.0f;
+    g_board_marker.cell.z = pos.z / 10.0f;
     g_board_marker.cell.height = g_board->cellUnder(pos)->height;
     pos.y = 0.4f + g_board->worldHeight(pos);
-    pos.x = 5.0f + 10.0f * g_cursor_cell_x;
-    pos.z = 5.0f + 10.0f * g_cursor_cell_y;
+    pos.x = 5.0f + 10.0f * g_board_marker.cell.x;
+    pos.z = 5.0f + 10.0f * g_board_marker.cell.z;
     g_board_marker.pos.x = pos.x;
     g_board_marker.pos.y = pos.y;
     g_board_marker.pos.z = pos.z;
@@ -1215,7 +1212,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_marker_move_entries);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328FD0);
 
-/* Per-frame update of the board markers (game_frame), driven by g_board_marker_flags.
+/* Per-frame update of the board markers (game_frame), driven by g_board_marker.flags.
  * Flag 0x20: shows or hides the entry at g_board_marker (func_00338EA0, flag 1).
  * Flag 1 (camera state not 0xD): puts the cursor entry (entries[1]) at the cursor position 1.0
  *   above a height blended from the four cells around it (1.25 per step); a neighbour that

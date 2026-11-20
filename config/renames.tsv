@@ -5079,3 +5079,6 @@ func_001372D0	ig_ark_core_set_symbols_file_name	function	aread10	copies name (at
 func_00145F90	ig_file_set_open_mode	function	aread10	whole body `file->_openMode = mode;` on igFile::_openMode, next to ig_file_set_file_name (src/alchemy/alchemy_1169E0.c)
 func_001613B0	ig_object_dir_entry_set_type_meta	function	aread10	sets igObjectDirEntry::_typeMeta and _typeMetaName from the meta (src/alchemy/alchemy_1169E0.c)
 func_00150E90	ig_memory_dir_entry_set_mem_type	function	aread10	sets igMemoryDirEntry::_memType and its _memTypeIndex in the type list D_00470AE8 (src/alchemy/alchemy_1169E0.c)
+# fold15, 2026-11-20
+vfunc58__10igDirEntryFv	vfunc58__10igDirEntryFP8igObject	function	fold15	slot 0x58 takes an igObject * (rulings aread8, fold14): igObjectDirEntry's override adds a reference to its first argument; the base body is empty
+vfunc58__16igObjectDirEntryFv	vfunc58__16igObjectDirEntryFP8igObject	function	fold15	igObjectDirEntry slot 0x58: if the object is non-NULL, _refCount++ (the counterpart of slot 0x5C's release)

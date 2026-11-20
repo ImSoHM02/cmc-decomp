@@ -39,6 +39,13 @@ typedef struct RefArray {
     static void operator delete(void *object) { func_0014F780(object); }
 } RefArray;
 
+/* What a clip holds at 0x1C (Clip::ref1C): an object with a node list at 0x0C. */
+class UnkClipObj : public igObject {
+public:
+    /* 0x08 */ char pad08[4];
+    /* 0x0C */ void *unkC;
+};
+
 /* A clip (0x58 bytes): eight object references, flags (1 in use, 0x800 finished, bit 31
  * locked), its owner, a wait count, a reference array at 0x48 and the stage's data at 0x54.
  * The stage builds its 320 with __construct_array (constructor __ct__4ClipFv, deleting
@@ -52,7 +59,7 @@ public:
     /* 0x10 */ UnkObjRef ref10;
     /* 0x14 */ UnkObjRef ref14;
     /* 0x18 */ UnkObjRef ref18;
-    /* 0x1C */ UnkObjRef ref1C;
+    /* 0x1C */ igRef<UnkClipObj> ref1C; /* game_2CB350 walks the list at its 0x0C (node_visit_tree) */
     /* 0x20 */ u32 flags;
     /* 0x24 */ u32 owner;
     /* 0x28 */ u16 wait;

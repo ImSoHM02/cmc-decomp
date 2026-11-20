@@ -57,13 +57,6 @@ typedef struct UnkByteRect {
     /* 0x13 */ u8 bottom;
 } UnkByteRect;
 
-/* A hit area of g_hit_areas as hit_area_load_actor and hit_area_store_actor see it: its hit points. */
-typedef struct UnkActorSave {
-    /* 0x0 */ char pad0[4];
-    /* 0x4 */ u16 hp;
-    /* 0x6 */ u16 maxHp;
-} UnkActorSave;
-
 typedef struct UnkBits05221 {
     u8 low : 3;
     u8 bit3 : 1;
@@ -130,7 +123,6 @@ extern u16 D_0050409A;
 extern u16 D_0050409E;
 extern UnkActor D_005002F0;
 extern UnkActor D_00500530;
-extern u16 g_cursor_cell_y;
 
 extern UnkActorInfo *D_00502EE0;
 extern UnkActor D_00502DB0;
@@ -177,8 +169,8 @@ s32 script_op_nop_424320_24(void);
 s32 script_op_return(void);
 void func_0039FDD0(void);
 s32 byte_rect_contains(UnkByteRect *rect, s32 x, s32 y);
-void hit_area_load_actor(UnkActorSave *save);
-void hit_area_store_actor(UnkActorSave *save);
+void hit_area_load_actor(HitArea *area);
+void hit_area_store_actor(HitArea *area);
 UnkHitArea *hit_area_list_clear(UnkHitArea *area);
 UnkHitArea *hit_area_init(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
 void func_003A50D0(UnkHitArea *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
@@ -681,7 +673,7 @@ s32 script_op_set_attacker_card(void) {
     g_script_data.regs[2].w = 0;
     D_00503230.current = 0xB;
     g_board_marker.pos.y += 10.0f;
-    g_cursor_cell_y++;
+    g_board_marker.cell.z++;
     return 1;
 }
 #else
@@ -1072,16 +1064,16 @@ s32 byte_rect_contains(UnkByteRect *rect, s32 x, s32 y) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", byte_rect_contains);
 #endif
 
-/* Loads hit area `save` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives
- * it the area's hit points and keeps maxHp (at least 0) in its 0x13E. */
+/* Loads hit area `area` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives
+ * it the area's value as hit points and keeps maxValue (at least 0) in its 0x13E. */
 #ifdef NON_MATCHING
-void hit_area_load_actor(UnkActorSave *save) {
+void hit_area_load_actor(HitArea *area) {
     UnkActor *actor = &D_00502DB0;
     s32 value;
 
     actor_reset(actor);
-    actor->info->hp = save->hp;
-    value = save->maxHp;
+    actor->info->hp = area->value;
+    value = area->maxValue;
     if (value > 0) {
         actor->unk13E = value;
     } else {
@@ -1094,8 +1086,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_load_actor);
 
 /* Stores the stand-in actor's hit points (D_00502EE0, the info of g_board_actors[30]) back in the
  * hit area. */
-void hit_area_store_actor(UnkActorSave *save) {
-    save->hp = D_00502EE0->hp;
+void hit_area_store_actor(HitArea *area) {
+    area->value = D_00502EE0->hp;
 }
 
 /* Clears a new 0x108-byte hit area list (script_op_hit_areas_init) and returns it. */

@@ -25,7 +25,6 @@ extern s16 g_attack_streak[];
 extern u32 D_00493378;
 extern u32 D_0049337C;
 extern f32 g_frame_time;
-extern u16 g_selected_actor;
 extern u8 D_005050B8[];
 extern UnkActor D_004FEC70[];
 
@@ -752,9 +751,9 @@ void actor_remove(u8 slot) {
     }
 }
 
-/* Makes the selected actor (g_selected_actor) the current one. */
+/* Makes the selected actor (g_board_marker.selectedActor) the current one. */
 void actor_set_current(void) {
-    D_00503230.current = g_selected_actor;
+    D_00503230.current = g_board_marker.selectedActor;
 }
 
 /* Stub: does nothing. */
@@ -823,7 +822,7 @@ s32 actor_resolve_special(s32 code) {
     case 0xFA:
         return D_00503230.unk09;
     case 0xF8:
-        return g_selected_actor;
+        return g_board_marker.selectedActor;
     case 0xF6:
         return script_thread_get_owner(g_script_threads, 0xFF);
     case 0xEB:

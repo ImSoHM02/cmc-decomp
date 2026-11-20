@@ -83,10 +83,7 @@ void hit_grid_test_point(UnkHitAreaView *area, s32 x, s32 y);
 void snd_queue_command(s32 command);
 void snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
-extern u16 g_cursor_cell_x;
-extern u16 g_cursor_cell_y;
 s32 board_cursor_hit_test(void);
-extern u16 g_selected_actor;
 extern u16 D_004934E2;
 extern u16 D_0048FF26;
 }
@@ -401,7 +398,7 @@ extern "C" s32 script_op_jump_if_list_at_cursor(void) {
 
     g_actor_set.menu.index = 0;
     g_actor_set.menu.count = 0;
-    actor_card_effect_list_targets_at(actor, D_004933B0, &g_actor_set.menu.count, g_cursor_cell_x, g_cursor_cell_y);
+    actor_card_effect_list_targets_at(actor, D_004933B0, &g_actor_set.menu.count, g_board_marker.cell.x, g_board_marker.cell.z);
     if (attr == 1) {
         s32 i;
         other = 0;
@@ -449,7 +446,7 @@ extern "C" s32 script_op_list_next_target(void) {
     }
     g_attack.attacker = actor;
     g_script_data.pos += 2;
-    g_selected_actor = next;
+    g_board_marker.selectedActor = next;
     g_attack.target = &g_board_actors[next];
     return 1;
 }
@@ -637,7 +634,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_36);
 
 /* Script opcode: walks the actors from g_actor_set.menu.index (op[0] == 0: from 0, up to 0x20)
  * and stops at the first live one whose card has unk18 0x10 or unk1C 1, keeping its index in
- * g_selected_actor (operand size 3); each other live actor goes through actor_effect_tick. With none left,
+ * g_board_marker.selectedActor (operand size 3); each other live actor goes through actor_effect_tick. With none left,
  * jumps by the s16 offset in op[1..2] + 1. menu.unk12 (D_004934E2) is cleared for each actor. */
 extern "C" s32 script_op_list_effects_tick(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -655,12 +652,12 @@ extern "C" s32 script_op_list_effects_tick(void) {
             UnkActorInfo *info = actor->info;
 
             if (info->effectFlags == 0x10) {
-                g_selected_actor = g_actor_set.menu.index;
+                g_board_marker.selectedActor = g_actor_set.menu.index;
                 g_script_data.pos += 3;
                 return 1;
             }
             if (info->effectCounter == 1) {
-                g_selected_actor = g_actor_set.menu.index;
+                g_board_marker.selectedActor = g_actor_set.menu.index;
                 g_script_data.pos += 3;
                 return 1;
             }
@@ -737,12 +734,12 @@ extern "C" s32 script_op_effect_damage(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_42);
 
 #ifdef NON_MATCHING
-/* Script opcode: jumps by op[0..1] when the cursor cell (g_cursor_cell_x, g_cursor_cell_y) has
+/* Script opcode: jumps by op[0..1] when the cursor cell g_board_marker.cell has
  * flag 0x40 and no live actor stands on it; otherwise jumps by op[2..3] past the first offset. */
 extern "C" s32 script_op_jump_if_cursor_cell_free(void) {
     u8 *operand = &g_script_data.code[g_script_data.pos];
-    s32 x = g_cursor_cell_x;
-    s32 z = g_cursor_cell_y;
+    s32 x = g_board_marker.cell.x;
+    s32 z = g_board_marker.cell.z;
     UnkActor *actor;
     s32 i;
     BoardCell *cell = &g_board->cells[x + z * g_board->grids[g_board->gridIndex]->w];
@@ -810,14 +807,14 @@ s32 script_op_jump_if_card_type(void) {
 }
 
 /* Script opcode: when board_cursor_hit_test holds, jumps by the operand's first offset if the target
- * actor (g_selected_actor) belongs to another owner than the current one, is not card 0x115 and stands
+ * actor (g_board_marker.selectedActor) belongs to another owner than the current one, is not card 0x115 and stands
  * on a cell with flag 0x40 (counting D_004934E2 up); otherwise jumps by the second offset + 2. */
 extern "C" s32 script_op_jump_if_target_enemy_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *self = &g_board_actors[D_00503230.current];
 
     if (board_cursor_hit_test()) {
-        UnkActor *target = &g_board_actors[g_selected_actor];
+        UnkActor *target = &g_board_actors[g_board_marker.selectedActor];
         UnkActorInfo *info = target->info;
 
         if (self->info->owner == info->owner) {
@@ -945,12 +942,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_set_attacker_card_val
 
 extern "C" s32 board_cell_solid_at(Board *board, s32 x, s32 y);
 
-/* Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (g_cursor_cell_x,
- * g_cursor_cell_y), else jumps by it. */
+/* Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (g_board_marker.cell.x,
+ * g_board_marker.cell.z), else jumps by it. */
 extern "C" s32 script_op_jump_unless_cursor_solid(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if (board_cell_solid_at(g_board, g_cursor_cell_x, g_cursor_cell_y)) {
+    if (board_cell_solid_at(g_board, g_board_marker.cell.x, g_board_marker.cell.z)) {
         g_script_data.pos += 2;
         return 1;
     } else {

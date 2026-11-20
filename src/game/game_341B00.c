@@ -5,6 +5,7 @@
 #include "game/battle.h"
 #include "game/cardman.h"
 #include "game/layer2d.h"
+#include "game/board.h"
 
 /* Battle-screen file: an int list (0x341B00-intlist_get), then the handlers that fill the
  * battle screens' message buffers. func_00341DC0-func_00343610 are the table g_msg_field_handlers,
@@ -63,17 +64,11 @@ void msg_buf_put_u16(MsgBuf *buf, u16 value);
 /* The text window of an object of the manager. */
 MsgWindow *battle_mgr_get_panel(BattleMgr *mgr, BattleObj *obj);
 
-extern const u8 g_tile_side_value[][8];
-extern const u8 g_tile_side_bonus[][8];
 extern const u8 g_element_glyph[];
 extern const u8 D_00424260[];
 extern const u8 g_stage_chars[];
 extern const s8 D_00424270[];
 extern u8 D_00490680[];
-/* Members of the 0x54-byte player records at D_004906A8, under the split's names. */
-extern u16 g_cursor_cell_x;
-extern u16 g_cursor_cell_y;
-extern void *g_board;
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
@@ -457,20 +452,20 @@ void msg_field_element_table(MsgBuf *pkt) {
 }
 
 /* Field: the eight element glyphs, each with its 3-digit value from the g_tile_side_value row that
- * board_cell_tile_at gives for the cell at (g_cursor_cell_x, g_cursor_cell_y). */
+ * board_cell_tile_at gives for the cell at g_board_marker.cell. */
 void msg_field_cell_elements(MsgBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
         pkt->data[pkt->writePos++] = g_element_glyph[i];
-        msg_buf_put_digits(pkt, g_tile_side_value[board_cell_tile_at(g_board, g_cursor_cell_x, g_cursor_cell_y)][i], 3);
+        msg_buf_put_digits(pkt, g_tile_side_value[board_cell_tile_at(g_board, g_board_marker.cell.x, g_board_marker.cell.z)][i], 3);
     }
 }
 
-/* Field: the cell coordinates g_cursor_cell_x and g_cursor_cell_y as two numbers. */
+/* Field: the cell coordinates g_board_marker.cell.x and .z as two numbers. */
 void msg_field_cursor_cell(MsgBuf *pkt) {
-    msg_buf_put_u32(pkt, g_cursor_cell_x);
-    msg_buf_put_u32(pkt, g_cursor_cell_y);
+    msg_buf_put_u32(pkt, g_board_marker.cell.x);
+    msg_buf_put_u32(pkt, g_board_marker.cell.z);
 }
 
 /* Field: the element glyph of the current player's first actor (code 0 or 0x10), then the
