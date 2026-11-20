@@ -3300,3 +3300,8 @@ UnkHeapSlot@game_2B7750	HeapBlock	type	read27	a slot of the block heap: data add
 UnkBlockHeap@game_2B7750	BlockHeap	type	read27	the heap func_002B78D0 sets up: slot table, aligned base, end, last used slot, top
 UnkBankEntry@game_2B7750	Image2DEntry	type	read27	view of an entry of D_005032D0 (image2d_set_* take it); game_33D360's UnkBankEntry33D
 UnkBank@game_2B7750	Image2DBank	type	read27	view of D_005032D0, game_337FF0's Image2DBank
+# orchestrator, 2026-11-20 (read26, read27, read15)
+sound_queue_command	snd_queue_command	function	read26	the sound driver's prefix is snd_ (ruling read26)
+sound_queue_free	snd_queue_free	function	read26	the sound driver's prefix is snd_ (ruling read26)
+sound_queue_dispatch	snd_queue_dispatch	function	read26	the sound driver's prefix is snd_ (ruling read26)
+D_005032D0	g_image2d_bank	data	read15	the bank of 24 image-based 2D objects (read15); every script_op_image2d_* handler works on it (read27)
