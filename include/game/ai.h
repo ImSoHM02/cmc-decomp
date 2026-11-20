@@ -45,7 +45,7 @@ typedef struct AISettings {
     /* 0x03 */ u8 level;
     /* 0x04 */ u8 arg;
     /* 0x05 */ u8 byte5;
-    /* 0x06 */ s8 x; /* the anchor cell (script_op_415E80_2) */
+    /* 0x06 */ s8 x; /* the anchor cell (script_op_ai_set_kind_anchor) */
     /* 0x07 */ s8 z;
     /* 0x08 */ u8 counts; /* script_op_415E80_7 moves the low nibble to the high one */
     /* 0x09 */ u8 byte9; /* the two order lists' counts, one nibble each (script_op_ai_list_add) */

@@ -476,19 +476,19 @@ game/game_2BFB00	script_op_camera_restore,script_op_camera_store_var,script_op_c
 game/game_2BFB00	script_op_camera_turn,script_op_415300_39,script_op_415300_50,script_op_camera_target_actor_cell,board_cell_height_at,script_op_4153F0_7	struct		488
 game/game_2BFB00	script_op_camera_move_to_state	sched		489
 game/game_2BFB00	script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_turn_side,script_op_camera_set_points	compiler	21	490
-game/game_2E2C60	script_op_4410D0_127	compiler	3	491
-game/game_2E2C60	script_op_415E10_7	compiler	8	492
-game/game_2E2C60	script_op_415E10_23	struct		493
-game/game_2E2C60	script_op_415E80_1	compiler	7	494
-game/game_2E2C60	script_op_415E80_5	colour		495
+game/game_2E2C60	script_op_count_live_actors	compiler	3	491
+game/game_2E2C60	script_op_attack_call_by_actor	compiler	8	492
+game/game_2E2C60	script_op_jump_unless_attack_hit	struct		493
+game/game_2E2C60	script_op_ai_set_kind	compiler	7	494
+game/game_2E2C60	script_op_jump_if_ai_kind	colour		495
 game/game_2E2C60	script_op_ai_reset	compiler	3	496
 game/game_2E2C60	script_op_415E80_7	compiler	16	497
 game/game_2E2C60	script_op_ai_add_order	struct		498
-game/game_2E2C60	script_op_415E80_13	colour		499
-game/game_2E2C60	script_op_415E80_14	colour		500
-game/game_2E2C60	script_op_415E80_15	compiler	7	501
-game/game_2E2C60	script_op_415E80_16	compiler	16	502
-game/game_2E2C60	func_002E7CA0	struct		503
+game/game_2E2C60	script_op_ai_find_in_cell	colour		499
+game/game_2E2C60	script_op_ai_find_in_rect	colour		500
+game/game_2E2C60	script_op_ai_find_near_actor	compiler	7	501
+game/game_2E2C60	script_op_ai_lists_clear	compiler	16	502
+game/game_2E2C60	script_op_goto_if_flag_and_pad_held	struct		503
 game/game_2CB350	script_op_board_slot_show	colour		504
 game/game_2CB350	script_op_415540_8	compiler	3	505
 game/game_2CB350	script_op_board_slot_wait	colour		506
@@ -525,8 +525,8 @@ game/game_353BD0	func_003542F0	struct		536
 game/game_353BD0	shop_put_arrows	compiler	9	537
 game/game_353BD0	func_003597E0	struct		538
 game/game_353BD0	func_00359940,func_00359B50	sched		539
-game/game_353BD0	func_00359E30,func_00359F40	colour		540
-game/game_353BD0	func_0035A050	colour		541
+game/game_353BD0	script_op_element_relation,script_op_element_relation_reverse	colour		540
+game/game_353BD0	script_op_attack_preview	colour		541
 game/game_2FC0B0	script_op_screen_light_set_color,script_op_screen_light_set_colors,script_op_screen_light_set_alpha,script_op_screen_light_setup,script_op_4162D0_17	compiler	20	542
 game/game_2FC0B0	script_op_screen_light_set_rect,script_op_4162D0_19,script_op_4162D0_20	slot		543
 game/game_2FC0B0	snd_driver_song_ramp_up,snd_driver_song_ramp_down,snd_voice_song_ramp_up,snd_voice_song_ramp_down	struct		544
@@ -978,7 +978,7 @@ alchemy/alchemy_1169E0	func_00168570	struct		1000
 alchemy/alchemy_1169E0	func_00161CD0	struct		1001
 alchemy/alchemy_1169E0	func_0018AD20	struct		1002
 game/game_2D9980	script_op_run_file_script	struct		1003
-game/game_34A070	func_00353810	struct		1004
+game/game_34A070	script_op_status_preview_part	struct		1004
 game/game_2B2C00	camera_node_update	struct		1005
 game/game_3B1960	script_op_424660_32	struct		1006
 game/game_3B1960	script_op_424660_25	struct		1007
@@ -993,7 +993,7 @@ game/game_2FC0B0	func_00300B60	struct		1015
 game/game_3A63C0	script_op_4243C0_64	struct		1016
 game/game_353BD0 (gamebig3)	func_00359380	struct		1017
 game/game_2E7D50	script_op_edit_board_size	struct		1018
-game/game_2E2C60	script_op_415E10_21	struct		1019
+game/game_2E2C60	script_op_attack_each	struct		1019
 game/game_2D2310	script_op_actor_card_reload	struct		1020
 game/game_353BD0 (gamebig6)	func_003543B0	struct		1021
 game/game_2A7270	debugfont_create_quads	struct		1022

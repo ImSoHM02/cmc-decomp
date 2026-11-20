@@ -7,7 +7,7 @@
 
 /* Event-script opcode handlers for battles: entries 114-127 of the battle opcode's table
  * jtbl_004410D0 (dispatcher script_op_battle; the battle sound and a live-actor count), the whole
- * attack sub-table jtbl_00415E10 (dispatcher func_002E2FB0: setting up an attack, picking attacker
+ * attack sub-table jtbl_00415E10 (dispatcher script_op_attack: setting up an attack, picking attacker
  * and target, waits and jumps on the attack's result), the AI sub-table jtbl_00415E80 (dispatcher
  * script_op_ai: the actors' AI settings, the AI's order list and the AI's turn) and two pad-test
  * gotos of the main table g_script_ops (docs/game-engine.md, "Event scripts"). Compiled as C++,
@@ -54,7 +54,7 @@ extern u8 D_005097C3[];
 extern u16 D_005097C4[];
 extern u16 D_005097C6[];
 extern u16 D_00509840;
-extern u16 D_00509842;
+extern u16 g_ai_order_count;
 extern u16 D_00509844;
 extern u16 D_00509846;
 extern u16 D_00509848;
@@ -76,22 +76,22 @@ s32 actor_resolve_code(s32 code, s32 start);
 s32 func_003BEF40(BattleAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
 void snd_sound_play(s32 arg0, s32 arg1);
 
-s32 script_op_4410D0_114(void); s32 script_op_4410D0_115(void); s32 script_op_4410D0_116(void); s32 script_op_4410D0_117(void);
-s32 script_op_4410D0_118(void); s32 script_op_4410D0_119(void); s32 script_op_4410D0_120(void); s32 script_op_4410D0_121(void);
+s32 script_op_4410D0_114(void); s32 script_op_4410D0_115(void); s32 script_op_4410D0_116(void); s32 script_op_battle_sound_from_attacker(void);
+s32 script_op_goto_if_actor_card(void); s32 script_op_battle_sound_from_attacker_alt(void); s32 script_op_4410D0_120(void); s32 script_op_4410D0_121(void);
 s32 script_op_4410D0_122(void); s32 script_op_4410D0_123(void); s32 script_op_4410D0_124(void); s32 script_op_4410D0_125(void);
-s32 script_op_4410D0_126(void); s32 script_op_4410D0_127(void); s32 func_002E2FB0(void); s32 script_op_attack_setup(void);
+s32 script_op_4410D0_126(void); s32 script_op_count_live_actors(void); s32 script_op_attack(void); s32 script_op_attack_setup(void);
 s32 script_op_415E10_1(void); s32 script_op_415E10_2(void); s32 script_op_415E10_3(void); s32 script_op_415E10_4(void);
-s32 script_op_415E10_5(void); s32 script_op_attack_select(void); s32 script_op_415E10_7(void); s32 script_op_415E10_8(void);
-s32 script_op_415E10_9(void); s32 script_op_415E10_10(void); s32 script_op_415E10_11(void); s32 script_op_415E10_12(void);
+s32 script_op_415E10_5(void); s32 script_op_attack_select(void); s32 script_op_attack_call_by_actor(void); s32 script_op_attack_face_actors(void);
+s32 script_op_415E10_9(void); s32 script_op_415E10_10(void); s32 script_op_attack_timer_wait(void); s32 script_op_jump_if_attack_flag0(void);
 s32 script_op_415E10_13(void); s32 script_op_415E10_14(void); s32 script_op_415E10_15(void); s32 script_op_415E10_16(void);
-s32 script_op_415E10_17(void); s32 script_op_415E10_18(void); s32 script_op_415E10_19(void); s32 script_op_415E10_20(void);
-s32 script_op_415E10_21(void); s32 script_op_415E10_22(void); s32 script_op_415E10_23(void); s32 script_op_415E10_24(void);
-s32 func_002E4CA0(void); s32 script_op_ai(void); s32 script_op_415E80_0(void); s32 script_op_415E80_1(void);
-s32 script_op_415E80_2(void); s32 script_op_415E80_3(void); s32 script_op_415E80_4(void); s32 script_op_415E80_5(void);
-s32 script_op_ai_reset(void); s32 script_op_415E80_7(void); s32 script_op_415E80_8(void); s32 script_op_415E80_9(void);
-s32 script_op_415E80_10(void); s32 script_op_ai_add_order(void); s32 script_op_415E80_12(void); s32 script_op_415E80_13(void);
-s32 script_op_415E80_14(void); s32 script_op_415E80_15(void); s32 script_op_415E80_16(void); s32 script_op_ai_list_add(void);
-s32 script_op_415E80_18(void); s32 script_op_415E80_19(void); s32 func_002E7C10(void); s32 func_002E7CA0(void);
+s32 script_op_415E10_17(void); s32 script_op_415E10_18(void); s32 script_op_attack_remove_actor(void); s32 script_op_415E10_20(void);
+s32 script_op_attack_each(void); s32 script_op_attack_switch_attr(void); s32 script_op_jump_unless_attack_hit(void); s32 script_op_415E10_24(void);
+s32 func_002E4CA0(void); s32 script_op_ai(void); s32 script_op_ai_turn(void); s32 script_op_ai_set_kind(void);
+s32 script_op_ai_set_kind_anchor(void); s32 script_op_ai_set_kind_arg(void); s32 script_op_415E80_4(void); s32 script_op_jump_if_ai_kind(void);
+s32 script_op_ai_reset(void); s32 script_op_415E80_7(void); s32 script_op_ai_pick_actor(void); s32 script_op_ai_tuning_menu(void);
+s32 script_op_ai_set_level(void); s32 script_op_ai_add_order(void); s32 script_op_ai_find_on_board(void); s32 script_op_ai_find_in_cell(void);
+s32 script_op_ai_find_in_rect(void); s32 script_op_ai_find_near_actor(void); s32 script_op_ai_lists_clear(void); s32 script_op_ai_list_add(void);
+s32 script_op_ai_list_set_end(void); s32 script_op_415E80_19(void); s32 script_op_goto_if_flag_and_pad_bit0(void); s32 script_op_goto_if_flag_and_pad_held(void);
 }
 
 /* Empty battle opcode: returns 1. */
@@ -111,24 +111,24 @@ s32 script_op_4410D0_116(void) {
     return 1;
 }
 
-/* Sets the battle sound D_0049BF58 (script sound bank 0xFE) to bank 0x83, variant 0, sound 0x100 plus
+/* Sets the battle sound g_battle_sound (script sound bank 0xFE) to bank 0x83, variant 0, sound 0x100 plus
  * the attacker's card id (the low 10 bits of D_00504090 under flag 0x43A, id + 0x22C under flag 0x481). */
-s32 script_op_4410D0_117(void) {
-    D_0049BF58.bank = 0x83;
-    D_0049BF58.alt = 0;
+s32 script_op_battle_sound_from_attacker(void) {
+    g_battle_sound.bank = 0x83;
+    g_battle_sound.alt = 0;
     if (flag_test(0x43A)) {
-        D_0049BF58.sound = (D_00504090 & 0x3FF) + 0x100;
+        g_battle_sound.sound = (D_00504090 & 0x3FF) + 0x100;
     } else {
-        D_0049BF58.sound = (s16)g_attack.attacker->info->id + 0x100;
+        g_battle_sound.sound = (s16)g_attack.attacker->info->id + 0x100;
     }
     if (flag_test(0x481)) {
-        D_0049BF58.sound = (s16)g_attack.attacker->info->id + 0x22C;
+        g_battle_sound.sound = (s16)g_attack.attacker->info->id + 0x22C;
     }
     return 1;
 }
 
 /* Goes to op[3..4] when the card id of actor code op[0] is op[1..2]; then skips the 5 operand bytes. */
-s32 script_op_4410D0_118(void) {
+s32 script_op_goto_if_actor_card(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[0], 0);
     s32 id = (u16)((op[2] << 8) | op[1]);
@@ -141,17 +141,17 @@ s32 script_op_4410D0_118(void) {
     return 1;
 }
 
-/* The same as script_op_4410D0_117 with variant 1. */
-s32 script_op_4410D0_119(void) {
-    D_0049BF58.bank = 0x83;
-    D_0049BF58.alt = 1;
+/* The same as script_op_battle_sound_from_attacker with variant 1. */
+s32 script_op_battle_sound_from_attacker_alt(void) {
+    g_battle_sound.bank = 0x83;
+    g_battle_sound.alt = 1;
     if (flag_test(0x43A)) {
-        D_0049BF58.sound = (D_00504090 & 0x3FF) + 0x100;
+        g_battle_sound.sound = (D_00504090 & 0x3FF) + 0x100;
     } else {
-        D_0049BF58.sound = (s16)g_attack.attacker->info->id + 0x100;
+        g_battle_sound.sound = (s16)g_attack.attacker->info->id + 0x100;
     }
     if (flag_test(0x481)) {
-        D_0049BF58.sound = (s16)g_attack.attacker->info->id + 0x22C;
+        g_battle_sound.sound = (s16)g_attack.attacker->info->id + 0x22C;
     }
     return 1;
 }
@@ -187,7 +187,7 @@ s32 script_op_4410D0_126(void) {
 #ifdef NON_MATCHING
 /* Counts the live actors (flags bit 0) of each side, slots 0-15 and 16-31, into the two player
  * records (byte 0x0F). */
-s32 script_op_4410D0_127(void) {
+s32 script_op_count_live_actors(void) {
     u8 count = 0;
     s32 i;
 
@@ -207,11 +207,11 @@ s32 script_op_4410D0_127(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_4410D0_127);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_count_live_actors);
 #endif
 
 /* The attack opcode: runs handler args[0] of the attack sub-table jtbl_00415E10 and returns its result. */
-s32 func_002E2FB0(void) {
+s32 script_op_attack(void) {
     return jtbl_00415E10[g_script_data.args[0]]();
 }
 
@@ -315,7 +315,7 @@ s32 script_op_attack_select(void) {
 /* Calls into a table of 16-bit offsets (ended by 0xFFFF) by the index of the attacker (op[0] set) or
  * the target, pushing the address after the table, when the attacker state's damage (D_004FE112)
  * is below the attacker's hp; otherwise skips the table. */
-s32 script_op_415E10_7(void) {
+s32 script_op_attack_call_by_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u32 index;
     s32 count;
@@ -346,17 +346,17 @@ s32 script_op_415E10_7(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_7);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_attack_call_by_actor);
 #endif
 
 /* Turns the attacker and the target to face each other (func_00326A50; actor code 0x1D too, when
  * live). Returns 1. */
-s32 script_op_415E10_8(void) {
+s32 script_op_attack_face_actors(void) {
     func_00326A50();
     return 1;
 }
 
-/* A long multi-step attack opcode (g_script_step): it creates and frees 2D layer units, shows
+/* A long multi-step attack opcode (g_script_subop): it creates and frees 2D layer units, shows
  * messages (msg_get, battle_obj_set_text), starts animations and reads the pad. Its role is not
  * worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_9);
@@ -366,14 +366,14 @@ bool actor_is_idle(UnkActor *actor);
 void *memcpy(void *dst, const void *src, u32 size);
 void *memset(void *p, s32 value, u32 size);
 }
-/* A multi-step attack opcode (g_script_step) that builds stage entries and chains (stage_entry_create,
+/* A multi-step attack opcode (g_script_subop) that builds stage entries and chains (stage_entry_create,
  * entry_chain_track_setup), moves the camera, plays sounds and shows or removes actors. Its role is
  * not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_10);
 
 /* Waits on the attack timer: with op[0] set, returns 0x80 (wait) until g_attack.timer reaches
  * op[1..2]; with op[0] clear, resets the timer. */
-s32 script_op_415E10_11(void) {
+s32 script_op_attack_timer_wait(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     if (op[0]) {
@@ -389,7 +389,7 @@ s32 script_op_415E10_11(void) {
 }
 
 /* Jumps by op[0..1] when bit 0 of the attack flags is set, else skips the two bytes. */
-s32 script_op_415E10_12(void) {
+s32 script_op_jump_if_attack_flag0(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     if (g_attack.flags.bit0) {
@@ -432,9 +432,9 @@ s32 script_op_415E10_18(void) {
 }
 
 /* Removes actor op[0] (0xFF: the target): at once when its card's owner is 3, otherwise once
- * g_script_step is 0, with sound 0x201 when bit 0 of its D_004FEAA8 record is set. Waits (0x80)
+ * g_script_subop is 0, with sound 0x201 when bit 0 of its D_004FEAA8 record is set. Waits (0x80)
  * while the step is not 0. */
-s32 script_op_415E10_19(void) {
+s32 script_op_attack_remove_actor(void) {
     s32 i = g_script_data.code[g_script_data.pos];
     UnkActor *actor;
 
@@ -473,7 +473,7 @@ s32 script_op_415E10_20(void) {
  * skips 2 more bytes when actor_is_idle accepts it, returns 0 to stop otherwise); 2 computes
  * the attack of the attacker on it (mode 1 or 2 by which of the two works better); 3 saves the
  * two states for the entry, 4 restores them. */
-s32 script_op_415E10_21(void) {
+s32 script_op_attack_each(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     switch (op[0]) {
@@ -542,12 +542,12 @@ s32 script_op_415E10_21(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_21);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_attack_each);
 #endif
 
 /* Jumps through the 16-bit offset table after the opcode by attribute 0x11 of the current actor's
  * chosen attack (func_0032C5C0). */
-s32 script_op_415E10_22(void) {
+s32 script_op_attack_switch_attr(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[D_00503230.current];
     s32 n = (u16)func_0032C5C0(actor->skills[actor->attackIndex].id, 0x11) * 2;
@@ -560,7 +560,7 @@ s32 script_op_415E10_22(void) {
 #ifdef NON_MATCHING
 /* Jumps by op[0..1] when the attacker's attack missed (state word 0x0A zero or the hit bit clear),
  * else skips the two bytes. */
-s32 script_op_415E10_23(void) {
+s32 script_op_jump_unless_attack_hit(void) {
     AttackSideState *state = &g_attack.attackerState;
     u8 *op = g_script_data.code + g_script_data.pos;
 
@@ -572,7 +572,7 @@ s32 script_op_415E10_23(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_23);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_jump_unless_attack_hit);
 #endif
 
 /* Attack opcode that only skips its two operand bytes. */
@@ -598,17 +598,17 @@ s32 script_op_ai(void) {
     return jtbl_00415E80[g_script_data.args[0]]();
 }
 
-/* The AI's turn for side 1: one AI stage per frame (g_script_step, 0x80), then it picks an actor and
+/* The AI's turn for side 1: one AI stage per frame (g_script_subop, 0x80), then it picks an actor and
  * an action, makes the actor current and goes to one of the offsets in op[] by the action's kind
  * (bits 12-15 of the choice): 0 nothing (AI byte 8 |= 1), 0x1000 an attack (attacker, target and
  * cell D_005098F0-D_005098F2 set; byte 8 |= 2, one offset when the actor is already on the cell),
  * 0x2000 a move to a cell (|= 3), 0x3000 a third kind (|= 4); no choice goes to op[12..13].
  * The details of the stages are not worked out yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_turn);
 
 #ifdef NON_MATCHING
 /* Sets the AI kind op[1] of actor op[0] (live, card without bit 4 of bits10). */
-s32 script_op_415E80_1(void) {
+s32 script_op_ai_set_kind(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 kind = op[1];
@@ -642,11 +642,11 @@ s32 script_op_415E80_1(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_set_kind);
 #endif
 
 /* Sets the AI kind op[1] and anchor cell (op[2], op[3]) of actor op[0] (live, card without bit 4). */
-s32 script_op_415E80_2(void) {
+s32 script_op_ai_set_kind_anchor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 kind = op[1];
@@ -667,7 +667,7 @@ s32 script_op_415E80_2(void) {
 }
 
 /* Sets the AI kind op[1] and its argument op[2] of actor op[0] (live, card without bit 4). */
-s32 script_op_415E80_3(void) {
+s32 script_op_ai_set_kind_arg(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 kind = op[1];
@@ -703,7 +703,7 @@ s32 script_op_415E80_4(void) {
 }
 
 /* Jumps by op[0..1] when the AI kind of actor op[2] is op[3], else skips the 4 bytes. */
-s32 script_op_415E80_5(void) {
+s32 script_op_jump_if_ai_kind(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[2];
     s32 kind = op[3];
@@ -752,7 +752,7 @@ s32 script_op_ai_reset(void) {
     D_005098EF = 0xFF;
     D_005098EE = 0xFF;
     D_00509840 = 0;
-    D_00509842 = 0;
+    g_ai_order_count = 0;
     return 1;
 }
 #else
@@ -760,7 +760,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_reset);
 #endif
 
 #ifdef NON_MATCHING
-/* Shifts each actor's AI byte 8 left by 4, which keeps the action bits script_op_415E80_0 set
+/* Shifts each actor's AI byte 8 left by 4, which keeps the action bits script_op_ai_turn set
  * this turn (low nibble) as the last turn's (high nibble), and moves D_005098AC to D_005098AD. */
 s32 script_op_415E80_7(void) {
     s32 i;
@@ -776,23 +776,23 @@ s32 script_op_415E80_7(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_7);
 #endif
 
-/* Lets the AI pick side 1's next actor, one AI stage per frame (g_script_step 0-6, returning 0x80):
+/* Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80):
  * step 7 asks four choosers in turn (func_003CB3E0, func_003C7610, func_003C7A90, func_003C8560);
  * with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor
  * and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the
  * percentages D_00509844-D_0050984A, then moves on (0x81). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_8);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_pick_actor);
 
 /* A pad-driven AI tuning screen over five rows (row in D_0048FDD0), on the buttons just pressed
  * D_00486652: 0x10/0x40 change the row; 0x80/0x20 cycle the live actor in D_0048FDB4 on row 0 and
  * move the percentages D_00509844-D_0050984A (0-200) on rows 1-4. On a change it reloads the scaled
- * scores as script_op_415E80_8 does and goes to op[4..5] or op[6..7] by whether the actor changed;
+ * scores as script_op_ai_pick_actor does and goes to op[4..5] or op[6..7] by whether the actor changed;
  * 0x2000 or 0x4000 destroys the AI and goes to op[0..1] or op[2..3]. Otherwise it waits (0x80). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_tuning_menu);
 
 /* Sets byte 3 (`level`, 6 after script_op_ai_reset) of actor op[0]'s AI settings to op[1]
  * (live, card without bit 4). */
-s32 script_op_415E80_10(void) {
+s32 script_op_ai_set_level(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 value = op[1];
@@ -819,7 +819,7 @@ s32 script_op_ai_add_order(void) {
     s32 kind = op[1];
 
     if (actor < 0x20) {
-        u16 n = D_00509842;
+        u16 n = g_ai_order_count;
 
         D_005097C0.orders[n][0] = actor;
         D_005097C1[n * 8] = a;
@@ -851,7 +851,7 @@ s32 script_op_ai_add_order(void) {
             D_005097C6[n * 4] = 6;
             break;
         }
-        D_00509842++;
+        g_ai_order_count++;
     }
     g_script_data.pos += 5;
     return 1;
@@ -863,7 +863,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_add_order);
 /* Goes to op[2..3] (op[2] is also the third search argument) when func_003BEF40 finds something
  * for op[0..2] on the whole board, else skips the 5 operand bytes. What it looks for is not known
  * yet. */
-s32 script_op_415E80_12(void) {
+s32 script_op_ai_find_on_board(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Board *board = g_board;
     BoardGrid *size = board->grids[board->gridIndex];
@@ -879,7 +879,7 @@ s32 script_op_415E80_12(void) {
 
 #ifdef NON_MATCHING
 /* The same on the one cell (op[5], op[6]), clamped to the board. */
-s32 script_op_415E80_13(void) {
+s32 script_op_ai_find_in_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Board *board = g_board;
     s8 left = op[5];
@@ -922,12 +922,12 @@ s32 script_op_415E80_13(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_13);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_find_in_cell);
 #endif
 
 #ifdef NON_MATCHING
 /* The same on the rectangle op[5..8] clamped to the board. */
-s32 script_op_415E80_14(void) {
+s32 script_op_ai_find_in_rect(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Board *board = g_board;
     s8 x = op[5];
@@ -965,12 +965,12 @@ s32 script_op_415E80_14(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_14);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_find_in_rect);
 #endif
 
 #ifdef NON_MATCHING
 /* The same around actor op[5] within op[6] cells; the actor must be live and not bit 4. */
-s32 script_op_415E80_15(void) {
+s32 script_op_ai_find_near_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Board *board = g_board;
     s32 i = op[5];
@@ -1020,12 +1020,12 @@ s32 script_op_415E80_15(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_15);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_find_near_actor);
 #endif
 
 #ifdef NON_MATCHING
 /* Clears an actor's two order lists and their end values. */
-s32 script_op_415E80_16(void) {
+s32 script_op_ai_lists_clear(void) {
     s32 i = g_script_data.code[g_script_data.pos];
 
     if (i < 0x20) {
@@ -1051,7 +1051,7 @@ s32 script_op_415E80_16(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_16);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_lists_clear);
 #endif
 
 /* Adds (op[1], op[2]) to an actor's first order list, or to its second with bit 7 of op[0]. */
@@ -1093,7 +1093,7 @@ s32 script_op_ai_list_add(void) {
 
 /* Sets the end order and value of actor op[0]'s first order list, or of its second when op[1] has
  * bit 7; only when that list is not empty. */
-s32 script_op_415E80_18(void) {
+s32 script_op_ai_list_set_end(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 order = op[1];
     u8 value = op[2];
@@ -1128,7 +1128,7 @@ s32 script_op_415E80_19(void) {
 }
 
 /* Main-table opcode: goes to args[0..1] when pad button bit 0 is held and flag args[2..3] is set. */
-s32 func_002E7C10(void) {
+s32 script_op_goto_if_flag_and_pad_bit0(void) {
     if (g_pad_held & 1) {
         if (flag_test((u16)((g_script_data.args[3] << 8) | g_script_data.args[2]))) {
             g_script_data.pos = (s16)((g_script_data.args[1] << 8) | g_script_data.args[0]);
@@ -1141,7 +1141,7 @@ s32 func_002E7C10(void) {
 #ifdef NON_MATCHING
 /* Main-table opcode: goes to args[0..1] when flag args[2..3] is set and every button of the mask
  * args[4..5] is held. */
-s32 func_002E7CA0(void) {
+s32 script_op_goto_if_flag_and_pad_held(void) {
     if (flag_test((u16)((g_script_data.args[3] << 8) | g_script_data.args[2]))) {
         s32 mask = (u16)((g_script_data.args[5] << 8) | g_script_data.args[4]);
 
@@ -1153,6 +1153,6 @@ s32 func_002E7CA0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7CA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_goto_if_flag_and_pad_held);
 #endif
 

@@ -47,7 +47,7 @@ void actor_effect_apply(UnkActor *actor);
 void actor_clamp_stats(UnkActor *actor);
 s32 func_00359940(MsgBuf *pkt);
 s32 func_00359B50(MsgBuf *pkt);
-s32 func_0035A050(MsgBuf *pkt);
+s32 script_op_attack_preview(MsgBuf *pkt);
 extern u8 D_00424268[];
 extern u8 g_element_glyph[];
 extern u8 D_00424260[];
@@ -62,16 +62,16 @@ extern u8 D_004906B9[];
 s32 func_00353BD0(MsgBuf *pkt);
 s32 func_00353C80(MsgBuf *pkt);
 s32 func_003542F0(MsgBuf *pkt);
-s32 func_00355D00(MsgBuf *pkt);
+s32 script_op_settings_marks(MsgBuf *pkt);
 s32 func_003575E0(MsgBuf *pkt);
 s32 func_00357D80(MsgBuf *pkt, MsgBuf *text);
 s32 func_00353C30(MsgBuf *pkt);
-s32 func_00353DC0(MsgBuf *pkt, MsgBuf *text);
+s32 script_op_side_player_name(MsgBuf *pkt, MsgBuf *text);
 s32 func_00353E80(MsgBuf *pkt);
 s32 func_00354F90(MsgBuf *pkt);
 s32 func_00355020(MsgBuf *pkt);
 s32 func_00356930(MsgBuf *pkt);
-s32 func_00357000(MsgBuf *pkt, MsgBuf *text);
+s32 script_op_side_colour_name(MsgBuf *pkt, MsgBuf *text);
 void shop_put_cursor(MsgBuf *pkt, s32 which);
 void shop_put_arrows(MsgBuf *pkt, s32 which, s32 value);
 s32 func_00357730(MsgBuf *pkt);
@@ -83,11 +83,11 @@ s32 func_00357CE0(MsgBuf *pkt, MsgBuf *text);
 s32 func_00358160(MsgBuf *pkt);
 s32 func_00358AD0(MsgBuf *pkt);
 s32 func_003597E0(MsgBuf *pkt);
-s32 func_00359E30(MsgBuf *pkt);
-s32 func_00359F40(MsgBuf *pkt);
+s32 script_op_element_relation(MsgBuf *pkt);
+s32 script_op_element_relation_reverse(MsgBuf *pkt);
  s32 func_00353ED0(void);  s32 func_003543B0(MsgBuf *pkt);
-s32 func_00354A60(MsgBuf *pkt); s32 func_00355070(MsgBuf *pkt); s32 func_003555E0(void); s32 func_00355970(void);
- s32 func_00355E80(MsgBuf *pkt); s32 func_003563C0(void); s32 func_003569E0(void);
+s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *pkt); s32 func_003555E0(void); s32 func_00355970(void);
+ s32 script_op_ring_text_ids(MsgBuf *pkt); s32 func_003563C0(void); s32 func_003569E0(void);
 s32 func_003569F0(void); s32 func_00357120(void);  s32 func_00357A40(void);
 s32 func_00357A50(MsgBuf *pkt);  s32 func_00357FC0(void); s32 func_00357FD0(void);
 s32 func_00357FE0(void); s32 func_00357FF0(void); s32 func_00358000(void); s32 func_00358010(MsgBuf *pkt);
@@ -144,7 +144,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00353C80);
 
 /* The name of player vars.side (g_battle_state + 0x8A0 + 0x54 * side) as text after command 0x3F when
  * switch 0x445 is 2, else the halfword 1. Returns 1. */
-s32 func_00353DC0(MsgBuf *pkt, MsgBuf *text) {
+s32 script_op_side_player_name(MsgBuf *pkt, MsgBuf *text) {
     u8 who = g_battle_state.vars.side;
     if ((u16)flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
@@ -327,7 +327,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003543B0);
 
 /* Message text: a ring of five entries (six once flag 0x4DC is set) from five letter tables,
  * centred on the first side's base: the one before it, it, and the one after it. */
-s32 func_00354A60(MsgBuf *pkt) {
+s32 script_op_ring_text(MsgBuf *pkt) {
     UnkBattleSide *side = g_battle_mgr->sides[0];
     u8 count;
     u8 *mid;
@@ -449,7 +449,7 @@ s32 func_00355020(MsgBuf *pkt) {
 /* Message text: a stack actor made from item menu.values[1] * 10 + menu.values[2] of the battle
  * state (its card part's level and exp, owner g_battle_player), then its table letters, level, exp,
  * elements, four stats and two more values; a row of blanks when the item is empty. */
-s32 func_00355070(MsgBuf *pkt) {
+s32 script_op_battle_item_status(MsgBuf *pkt) {
     UnkActor *copy;
     UnkActorTemp353 tmp;
     UnkBattleItem *item;
@@ -535,7 +535,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00355970);
 /* The settings screen's three two-way choices: for bits 0-2 of g_settings (bit 0 the stereo bit, bit 1
  * the voice switch) the marker 0x16 goes in the first slot when the bit is set, else in the second.
  * Returns 1. */
-s32 func_00355D00(MsgBuf *pkt) {
+s32 script_op_settings_marks(MsgBuf *pkt) {
     if (g_settings.bit0) {
         pkt->data[pkt->writePos++] = 0x16;
         pkt->data[pkt->writePos++] = 0xF0;
@@ -560,9 +560,9 @@ s32 func_00355D00(MsgBuf *pkt) {
     return 1;
 }
 
-/* Message text: func_00354A60's ring with two entries after the base, each letter followed by
+/* Message text: script_op_ring_text's ring with two entries after the base, each letter followed by
  * its own text id (0x328-0x32F, 0x331 for the base's middle letter). */
-s32 func_00355E80(MsgBuf *pkt) {
+s32 script_op_ring_text_ids(MsgBuf *pkt) {
     UnkBattleSide *side = g_battle_mgr->sides[0];
     u8 count;
     u8 *mid;
@@ -682,8 +682,8 @@ s32 func_003569E0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003569F0);
 
 /* The two colour glyphs of player vars.side (g_element_glyph and D_00424260 of its byte 0x39), then its
- * name as func_00353DC0 writes it. Returns 1. */
-s32 func_00357000(MsgBuf *pkt, MsgBuf *text) {
+ * name as script_op_side_player_name writes it. Returns 1. */
+s32 script_op_side_colour_name(MsgBuf *pkt, MsgBuf *text) {
     s32 who = g_battle_state.vars.side * 0x54;
     u8 *rec = D_004906B9 + who;
     pkt->data[pkt->writePos++] = g_element_glyph[*rec];
@@ -1348,7 +1348,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359B50);
  * D_00416CB0: 0 0 when the table maps the current actor's element to the other's, 0 1 for the other way
  * round, 1 0 for neither. Returns 1. */
 #ifdef NON_MATCHING
-s32 func_00359E30(MsgBuf *pkt) {
+s32 script_op_element_relation(MsgBuf *pkt) {
     UnkActor *p = &g_board_actors[D_00503230.current];
     UnkActor *q = &g_board_actors[D_00505220];
     u8 a = p->element;
@@ -1366,12 +1366,12 @@ s32 func_00359E30(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359E30);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_element_relation);
 #endif
 
-/* func_00359E30 with the two actors swapped (actor D_00505220 against the current one). Returns 1. */
+/* script_op_element_relation with the two actors swapped (actor D_00505220 against the current one). Returns 1. */
 #ifdef NON_MATCHING
-s32 func_00359F40(MsgBuf *pkt) {
+s32 script_op_element_relation_reverse(MsgBuf *pkt) {
     UnkActor *p = &g_board_actors[D_00505220];
     UnkActor *q = &g_board_actors[D_00503230.current];
     u8 a = p->element;
@@ -1389,14 +1389,14 @@ s32 func_00359F40(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359F40);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_element_relation_reverse);
 #endif
 
 /* The attack preview of the current actor (D_00503230.current) on actor D_00505220: the attacker's side,
  * both element glyphs, the values battle_attack_calc and battle_attack_roll give (hit.unk04 twice and
  * the damage, the field layout by the attacker's side), then the target's HP and maximum HP. Returns 1. */
 #ifdef NON_MATCHING
-s32 func_0035A050(MsgBuf *pkt) {
+s32 script_op_attack_preview(MsgBuf *pkt) {
     UnkActor *attacker = &g_board_actors[D_00503230.current];
     UnkActor *target = &g_board_actors[D_00505220];
     AttackSideState hit;
@@ -1423,7 +1423,7 @@ s32 func_0035A050(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_0035A050);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_attack_preview);
 #endif
 
 s32 func_0035A240(void) {

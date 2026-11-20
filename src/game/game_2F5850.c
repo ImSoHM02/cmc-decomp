@@ -790,8 +790,8 @@ s32 script_op_sound_play(void) {
         bank = g_script_data.regs[0].b;
         sound = g_script_data.regs[1].hu;
     } else if (op[0] == 0xFE) {
-        bank = D_0049BF58.bank;
-        sound = D_0049BF58.sound;
+        bank = g_battle_sound.bank;
+        sound = g_battle_sound.sound;
     }
     if (snd_queue_free() <= 0) {
         return 0x80;
@@ -825,8 +825,8 @@ s32 script_op_416070_5(void) {
         sound = g_script_data.regs[1].hu;
         bank = g_script_data.regs[2].b;
     } else if (bank == 0xFE) {
-        sound = D_0049BF58.sound;
-        bank = D_0049BF58.alt;
+        sound = g_battle_sound.sound;
+        bank = g_battle_sound.alt;
     }
     for (i = 0; i < 5; i++) {
         u16 slot = g_snd.slots[i];

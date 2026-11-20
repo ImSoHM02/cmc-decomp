@@ -345,15 +345,15 @@ void battle_obj_on_anim_end(void *arg0, UnkBattleObj *obj);
 
 extern UnkBattleState g_battle_state;
 
-/* The battle's sound (script bank 0xFE; script_op_4410D0_117 and script_op_4410D0_119 set it). One object:
- * script_op_4410D0_117 stores 0x83 before its zero, in statement order. */
-typedef struct UnkBattleSound {
+/* The battle's sound (script bank 0xFE; script_op_battle_sound_from_attacker and script_op_battle_sound_from_attacker_alt set it). One object:
+ * script_op_battle_sound_from_attacker stores 0x83 before its zero, in statement order. */
+typedef struct BattleSound {
     /* 0x0 */ u8 bank;
     /* 0x1 */ u8 alt;
     /* 0x2 */ s16 sound;
-} UnkBattleSound;
+} BattleSound;
 
-extern UnkBattleSound D_0049BF58;
+extern BattleSound g_battle_sound;
 
 /* The attack in progress, one object: attacker, target and two more actors (actor_resolve_code codes
  * 0xFC/0xFB), a state block per side, the flags. script_op_attack_setup stores the four actors in order
@@ -370,10 +370,10 @@ typedef struct BattleAttack {
     /* 0x68 */ AttackFlags flags;
     /* 0x69 */ UnkBits8 flags2;
     /* 0x6A */ u8 unk6A;
-    /* 0x6B */ u8 count; /* the actors in order (script_op_415E10_21) */
+    /* 0x6B */ u8 count; /* the actors in order (script_op_attack_each) */
     /* 0x6C */ char pad6C[4];
     /* 0x70 */ u8 order[0x20]; /* g_board_actors indices */
-    /* 0x90 */ AttackSideState saved[32]; /* attackerState per entry of order (script_op_415E10_21) */
+    /* 0x90 */ AttackSideState saved[32]; /* attackerState per entry of order (script_op_attack_each) */
     /* 0x410 */ AttackSideState saved2[32]; /* targetState per entry */
     /* 0x790 */ u8 index; /* the next entry of order */
 } BattleAttack;

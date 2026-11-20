@@ -59,8 +59,8 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `battle_attack_settle` | `0 < bit` against `bit == 0` | fine | A one-bit field. |
 | `actor_card_mask_allows` | return by `movz` | fine | `mask & (1 << x)`, operands the same. |
 | `script_op_4171B0_4` | lost track | fine | `pageBase` inlined; every mode read. |
-| `script_op_415E80_16` | loop unrolled | fine | Eight bytes each of four arrays, row stride 0x2E. |
-| `script_op_415E80_15` | lost track | fine | Clamps and bounds in the game's order. |
+| `script_op_ai_lists_clear` | loop unrolled | fine | Eight bytes each of four arrays, row stride 0x2E. |
+| `script_op_ai_find_near_actor` | lost track | fine | Clamps and bounds in the game's order. |
 | `script_op_actor_show` | boolean | fine | `movz` against a compare. |
 | `func_00393950` | `v0` one side | fine | `u16` return, both paths equal. |
 | `script_op_4157B0_32`, `script_op_4157B0_53` | `?alt`; `v0` | fine | `moving` and the return values read. |
@@ -77,7 +77,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_415250_3` | boolean | fine | `movz`, then the same two tests. |
 | `script_op_cam_anim_from_actor` | lost track | fine | `pick` semantics at the end of the walk read, including `pick > 0`. |
 | `script_op_actor_select_next_other` | walk | fine | All `continue` paths read. |
-| `script_op_4410D0_127` | `?loop` | fine | A `u8` count. |
+| `script_op_count_live_actors` | `?loop` | fine | A `u8` count. |
 | `clip_unlock` | stores only in the original | fine | The game inlines `clip_tick` (row in `hard-functions.md`); ours calls it. |
 | `layer2d_unit_copy` | store only in the original | fine | The game stores the byte at 0xD8 twice; once is the same. |
 | `board_highlight_rebuild` | store only in the original | fine | `return UnkObjRef()`: the increment sits behind a test of a null it just stored. |
