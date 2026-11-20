@@ -671,6 +671,17 @@ s32 script_op_4152E0_0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_0);
 #endif
 
+/* Entry 1 of jtbl_004152E0, in steps (g_script_subop): loads a card's 2D image into g_layer2d unit
+ * 0x32; 1 byte, returns 0x80 while loading.
+ * - 0: picks the card by code[2] (a fixed offset, as script_op_4152E0_0 reads): 0-1 and 8 from the
+ *   battle state's records at 0x2D8 and 0x19E,
+ *   3 an actor's info id, 4 D_005051A8, 5-7 and 9 the D_004934B0/D_004934B8 lists (6, 7 and 9
+ *   divided by 5), 10 the index D_004934D2, 11 func_00393370 on g_current_actor, any other the
+ *   current actor's card; card 0x115 adds its player's byte at D_004906B9 (side by owner bit 0);
+ *   frees unit 0x32 and starts reading entry `card` of archive 7 (file_load_start);
+ * - 1-2: once read (file_load_done), makes unit 0x32 from it with key 0x70000 | card
+ *   (layer2d_unit_create) and frees the data; 3 steps over the byte (returns 1). The loader at 0x2F8650
+ *   reads the same archive 7 entries into units 0x34-0x43. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_1);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_2);
