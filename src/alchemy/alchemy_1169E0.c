@@ -26860,11 +26860,13 @@ void igSymbolTable::vfunc78(int capacity) {
     }
 }
 
+/* Stores the thread priority and succeeds. */
 igResult igThread::vfuncC0(Priority priority) {
     _priority = priority;
     return D_0042B270;
 }
 
+/* Stores the thread priority and succeeds (same body as slot 0xC0). */
 igResult igThread::vfuncC4(Priority priority) {
     _priority = priority;
     return D_0042B270;
@@ -32188,12 +32190,14 @@ extern "C" void func_00189550(int semaId) {
     iSignalSema(semaId);
 }
 
+/* Returns the current clock in nanoseconds (func_00260E70). */
 long igPsx2LongTimer::vfunc8C() {
     long value;
     func_00260E70(&value);
     return value;
 }
 
+/* Returns the constant 108 (nanoseconds; igLongTimer's slot 0x54 gives it in seconds). */
 long igPsx2LongTimer::vfunc58() {
     return 108;
 }
@@ -33139,16 +33143,19 @@ int igPsx2Thread::vfuncA4() {
     return 16;
 }
 
+/* Frees the thread's stack back to the thread's pool unless the user supplied it. */
 void igThread::vfunc2C() {
     if (!_userStack && _stack) {
         func_00160D80(this, _stack);
     }
 }
 
+/* Returns the thread's entry function. */
 void* igThread::getFunction() {
     return _function;
 }
 
+/* Returns the argument passed to the entry function. */
 void* igThread::getArg() {
     return _arg;
 }
@@ -33171,22 +33178,27 @@ igResult igThread::vfunc8C(void* stack, unsigned int stackSize) {
     return D_0042B278;
 }
 
+/* Returns the thread's stack. */
 void* igThread::getStack() {
     return _stack;
 }
 
+/* Returns the thread's stack size. */
 unsigned int igThread::getStackSize() {
     return _stackSize;
 }
 
+/* Base body of slot 0xC8: fails. */
 igResult igThread::vfuncC8() {
     return D_0042B278;
 }
 
+/* Base body of slot 0xCC: fails. */
 igResult igThread::vfuncCC() {
     return D_0042B278;
 }
 
+/* Base body of slot 0xD0: fails. */
 igResult igThread::vfuncD0() {
     return D_0042B278;
 }
@@ -33217,11 +33229,14 @@ igMetaObject* igPsx2LongTimer::getMeta() {
     return _Meta;
 }
 
+/* Returns slot 0x58's nanosecond value in seconds (igPsx2LongTimer's 0x58 is the constant 108). */
 double igLongTimer::vfunc54() {
     long ticks = vfunc58();
     return (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000;
 }
 
+/* Returns the elapsed time in nanoseconds: the time banked so far, plus the time since the last
+   start while the timer runs. */
 long igLongTimer::vfunc60() {
     if (_isStopped) {
         return _additionalTime;
@@ -33229,11 +33244,13 @@ long igLongTimer::vfunc60() {
     return _additionalTime + vfunc8C() - _startTime;
 }
 
+/* Returns the elapsed time in seconds. */
 double igLongTimer::vfunc5C() {
     long ticks = vfunc60();
     return (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000;
 }
 
+/* Starts a stopped timer from the current clock (slot 0x8C), keeping the banked time. */
 void igLongTimer::vfunc64() {
     if (_isStopped) {
         _isStopped = false;
@@ -33241,6 +33258,7 @@ void igLongTimer::vfunc64() {
     }
 }
 
+/* Stops a running timer, banking the time since its start. */
 void igLongTimer::vfunc68() {
     if (!_isStopped) {
         _additionalTime += vfunc8C() - _startTime;
@@ -33248,6 +33266,8 @@ void igLongTimer::vfunc68() {
     }
 }
 
+/* Resets the banked time to the reset time; a running timer restarts from the current clock and
+   keeps running. */
 void igLongTimer::vfunc6C() {
     _additionalTime = _resetTime;
     if (!_isStopped) {
@@ -33255,34 +33275,41 @@ void igLongTimer::vfunc6C() {
     }
 }
 
+/* Resets the banked time to the reset time and stops the timer. */
 void igLongTimer::vfunc70() {
     _isStopped = true;
     _additionalTime = _resetTime;
 }
 
+/* Resets the banked time to the reset time and starts the timer from the current clock. */
 void igLongTimer::vfunc74() {
     _isStopped = false;
     _additionalTime = _resetTime;
     _startTime = vfunc8C();
 }
 
+/* Sets the reset time from seconds (stored in nanoseconds). */
 void igLongTimer::vfunc78(double seconds) {
     setResetTime(1000000000 * seconds);
 }
 
+/* Sets the reset time in nanoseconds. */
 void igLongTimer::setResetTime(long value) {
     _resetTime = value;
 }
 
+/* Returns the reset time in nanoseconds. */
 long igLongTimer::getResetTime() {
     return _resetTime;
 }
 
+/* Returns the reset time in seconds. */
 double igLongTimer::vfunc80() {
     long ticks = getResetTime();
     return (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000;
 }
 
+/* Returns true while the timer is stopped. */
 bool igLongTimer::getIsStopped() {
     return _isStopped;
 }
@@ -33512,6 +33539,8 @@ igMetaObject* igThread::getMeta() {
     return _Meta;
 }
 
+/* Allocates the thread's stack of _stackSize bytes from the thread's own pool, at the alignment
+   of slot 0xA0. */
 void igThread::vfunc28() {
     unsigned short align = vfuncA0();
     _stack = func_00160BE0(this, _stackSize, align);
