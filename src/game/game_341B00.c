@@ -965,8 +965,12 @@ extern "C" {
 s32 board_cell_side_value(Board *board, s32 index, s32 side);
 extern s16 D_00416C28[6];
 }
-/* Screen op: the side values of the cursor cell (board_cell_side_value; script_op_415F10_14 redraws * object 8 with it after each change). Writes 0 when no side is above 0; else 1, then per such side its * element glyph, a position from D_00416C28 (the layout row for 1, 2 or 3 sides) and the value in 3 * digits with msg_buf_put_digits_marked at that position shifted by its digit count; then 0xF0 padding * up to three entries. */
 
+/* Screen op: the side values of the cursor cell (board_cell_side_value; script_op_415F10_14 redraws
+ * object 8 with it after each change). Writes 0 when no side is above 0; else 1, then per such side its
+ * element glyph, a position from D_00416C28 (the layout row for 1, 2 or 3 sides) and the value in 3
+ * digits with msg_buf_put_digits_marked at that position shifted by its digit count; then 0xF0 padding
+ * up to three entries. */
 #ifdef NON_MATCHING
 extern "C" void script_op_cell_side_values(MsgBuf *pkt) {
     u8 sides[8];
