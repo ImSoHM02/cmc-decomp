@@ -1024,10 +1024,10 @@ igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg) {
                 Light *light = g_light_set->lights[j];
 
                 if (light != NULL && light->attr == attr) {
-                    igNode *child = set->vfunc58(0);
+                    igNode *child = set->getParent(0);
 
                     if (child->hasMeta(igTransform::_Meta)) {
-                        child->vfunc58(0);
+                        child->getParent(0);
                         light->transform._ptr = child;
                         light->group._ptr = ig_transform_instantiate_from_pool(NULL);
                         light->time._ptr = igTimeTransform::instantiateFromPool(NULL);

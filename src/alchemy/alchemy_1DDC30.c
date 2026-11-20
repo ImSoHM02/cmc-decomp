@@ -13840,8 +13840,9 @@ extern "C" int func_0020B4D0(igTraversal* t, igObject* o) {
     return 0;
 }
 
-/* Traversal callback of igShader2: a shader that is configured (slot 0x8C) but can't run on the
-   traversal's capability manager (slot 0x90) is passed through as a plain group; otherwise it
+/* Traversal callback of igShader2: a shader that is not yet configured (slot 0x8C returns
+   !_configured) and can't run on the traversal's capability manager (slot 0x90) is passed
+   through as a plain group; otherwise it
    is set up (slot 0x94) and drawn (slot 0x98), inside a sorter section (transparent from slot
    0x9C) when slot 0xA4 asks for one. */
 extern "C" int func_0020B5F0(igTraversal* t, igObject* o) {
@@ -16233,10 +16234,10 @@ void igGroup::vfunc40() {
                 }
             }
             for (int k = m; k < n; k++) {
-                child->vfunc7C(this);
+                child->addParent(this);
             }
             for (int k = n; k < m; k++) {
-                child->vfunc80(this);
+                child->removeParent(this);
             }
         }
     }
@@ -16259,7 +16260,7 @@ bool igGroup::vfunc84(int index, igNode* child) {
     if (child == NULL) {
         return false;
     }
-    if (child->vfunc7C(this)) {
+    if (child->addParent(this)) {
         _childList->insert(index, child);
         func_00222830(this, child->_flags);
         return true;
@@ -16272,7 +16273,7 @@ bool igGroup::vfunc84(int index, igNode* child) {
 void igGroup::vfunc24() {
     unsigned int count = _childList ? _childList->_count : 0;
     for (unsigned int i = 0; i < count; i++) {
-        ((igNode**)_childList->_data)[i]->vfunc80(this);
+        ((igNode**)_childList->_data)[i]->removeParent(this);
     }
     igNode::vfunc24();
 }
@@ -16285,7 +16286,7 @@ extern "C" void func_00214650(igGroup* group, int flags);
 extern "C" igRef<igNode> func_002143F0(igGroup* group, int index) {
     if (index < group->getChildCount()) {
         igRef<igNode> child = ((igNode**)group->_childList->_data)[index];
-        child->vfunc80(group);
+        child->removeParent(group);
         group->_childList->removeAt(index);
         func_00214650(group, child->_flags);
         return child;
@@ -16329,7 +16330,7 @@ void igNode::vfunc68(int flags, bool on) {
 /* True when the group has at most one parent and every child answers slot 0x60 the same way, so
    the whole subtree is unshared. */
 bool igGroup::vfunc60() {
-    if (vfunc54() > 1) {
+    if (getParentCount() > 1) {
         return false;
     }
     unsigned int count = 0;
@@ -16347,7 +16348,7 @@ bool igGroup::vfunc60() {
 /* True when the node has at most one parent, so it is not shared in the graph (groups also ask
    their children). */
 bool igNode::vfunc60() {
-    return vfunc54() < 2;
+    return getParentCount() < 2;
 }
 
 /* Passes the matrix on to each child's slot 0x64. */
@@ -18226,7 +18227,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002225D0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00222650);
 
 /* Returns the number of parents in _parentList, 0 when the node has no parent list. */
-int igNode::vfunc54() {
+int igNode::getParentCount() {
     if (_parentList) {
         return _parentList->_count;
     }
@@ -18234,13 +18235,13 @@ int igNode::vfunc54() {
 }
 
 /* Returns parent number index from _parentList, without a range check. */
-igNode* igNode::vfunc58(int index) {
+igNode* igNode::getParent(int index) {
     return ((igNode**)_parentList->_data)[index];
 }
 
 /* Appends parent to the node's _parentList (uncounted, growing the list when full); always true,
    and a node without a parent list ignores it. */
-bool igNode::vfunc7C(igNode* parent) {
+bool igNode::addParent(igNode* parent) {
     if (_parentList) {
         int index = _parentList->getCount();
         igNonRefCountedNodeList* list = _parentList;
@@ -18256,7 +18257,7 @@ bool igNode::vfunc7C(igNode* parent) {
 
 /* Removes the first occurrence of parent from _parentList; true when it was there, false when
    absent or when the node has no parent list. */
-bool igNode::vfunc80(igNode* parent) {
+bool igNode::removeParent(igNode* parent) {
     if (_parentList) {
         igResult result;
         int index = _parentList->find(parent);
@@ -18278,8 +18279,8 @@ void func_00222830(igNode* node, int flags) {
     flags &= D_003F68B8;
     if ((flags & node->_flags) != flags) {
         node->_flags |= flags;
-        for (int i = 0; i < node->vfunc54(); i++) {
-            func_00222830(node->vfunc58(i), node->_flags);
+        for (int i = 0; i < node->getParentCount(); i++) {
+            func_00222830(node->getParent(i), node->_flags);
         }
     }
 }
@@ -18309,8 +18310,8 @@ int igNode::vfunc70() {
 void igNode::vfunc78(igGroup* group) {
     igRef<igNode> self = this;
     int i;
-    for (i = vfunc54() - 1; i >= 0; i--) {
-        igGroup* parent = (igGroup*)vfunc58(i);
+    for (i = getParentCount() - 1; i >= 0; i--) {
+        igGroup* parent = (igGroup*)getParent(i);
         igNodeList* children = parent->_childList;
         parent->vfunc84(children->find(this), group);
         func_00214590(parent, this);
@@ -20559,7 +20560,7 @@ void igTransform::vfunc20(int arg) {
 /* True when the transform has at most one parent and, when a transform source drives it, the
    source says the same through its slot 0x6C. */
 bool igTransform::vfunc60() {
-    if (vfunc54() > 1) {
+    if (getParentCount() > 1) {
         return false;
     }
     if (_transformInput == NULL) {

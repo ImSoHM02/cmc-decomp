@@ -3879,3 +3879,7 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003A2460` | `hit_waits_update` | function | game/game_39B9F0 | bigname2 |
 | `script_op_424660_36` | `script_op_group_combo_anim` | function | game/game_3B1960 | bigname2 |
 | `func_002B2300` | `file_load_start_at` | function | game/game_2AFC10 | cdraft12 |
+| `vfunc54__6igNodeFv` | `getParentCount__6igNodeFv` | function | alchemy/alchemy_1DDC30 | aread9 |
+| `vfunc58__6igNodeFi` | `getParent__6igNodeFi` | function | alchemy/alchemy_1DDC30 | aread9 |
+| `vfunc7C__6igNodeFP6igNode` | `addParent__6igNodeFP6igNode` | function | alchemy/alchemy_1DDC30 | aread9 |
+| `vfunc80__6igNodeFP6igNode` | `removeParent__6igNodeFP6igNode` | function | alchemy/alchemy_1DDC30 | aread9 |

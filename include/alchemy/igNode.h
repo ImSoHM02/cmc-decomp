@@ -25,8 +25,8 @@ public:
     virtual void vfunc40(); /* 0x40 */ /* hand: alch14 */
     virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    virtual int vfunc54(); /* 0x54 */ /* hand: alch9 */
-    virtual igNode* vfunc58(int index); /* 0x58 */ /* hand: alch9 */
+    virtual int getParentCount(); /* 0x54 */ /* hand: alch9 */
+    virtual igNode* getParent(int index); /* 0x58 */ /* hand: alch9 */
     virtual bool vfunc5C(); /* 0x5C */ /* hand: alch9 */
     virtual bool vfunc60(); /* 0x60 */ /* hand: alch9 */
     virtual void vfunc64(const igMatrix44f* m); /* 0x64 */ /* hand: alch9 */
@@ -35,8 +35,8 @@ public:
     virtual int vfunc70(); /* 0x70 */ /* hand: alch14 */
     virtual void vfunc74(); /* 0x74 */ /* hand: alch9 */
     virtual void vfunc78(igGroup* group); /* 0x78 puts group between the node and each parent (the parent's child slot gets group, then the node becomes group's child) */ /* hand: rename45 */
-    virtual bool vfunc7C(igNode* parent); /* 0x7C */ /* hand: alch9 */
-    virtual bool vfunc80(igNode* parent); /* 0x80 */ /* hand: alch9 */
+    virtual bool addParent(igNode* parent); /* 0x7C */ /* hand: alch9 */
+    virtual bool removeParent(igNode* parent); /* 0x80 */ /* hand: alch9 */
     igRef<igVolume> _bound; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igNonRefCountedNodeList> _parentList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     int _flags; /* 0x14 igIntMetaField */

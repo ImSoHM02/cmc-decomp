@@ -614,7 +614,7 @@ alchemy/alchemy_1911B0	vfuncD4__16igVertexArray1_1FiPC7igVec2f	slot		625
 alchemy/alchemy_1911B0	func_001B40C0	colour		626
 alchemy/alchemy_1911B0	func_001B3BE0	struct		627
 alchemy/alchemy_1DDC30	findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding	struct		628
-alchemy/alchemy_1DDC30	vfunc80__6igNodeFP6igNode	stack		629
+alchemy/alchemy_1DDC30	removeParent__6igNodeFP6igNode	stack		629
 alchemy/alchemy_1DDC30	vfunc94__10igGeometryFv	struct		630
 alchemy/alchemy_1DDC30	func_001FC970	struct		631
 alchemy/alchemy_1DDC30	func_00200C80	colour		632
