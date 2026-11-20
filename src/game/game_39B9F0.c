@@ -193,7 +193,7 @@ s32 script_op_cells_mark_solid(void); s32 script_op_pad_edit_points(void); s32 s
 s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 script_op_option_marks_text(void); s32 script_op_424320_17(void);
 s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);  
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
-s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); void actor_markers_update_alpha(void);
+s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 func_003A2460(void); void actor_markers_update_alpha(void);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
@@ -923,7 +923,7 @@ s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2) {
  *   again, else 0xA.
  * 0xA-0xC: slides the units and the object out, frees the units, removes the object
  *   (battle_obj_remove), then clears the active byte and the step. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FF70);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", battle_side_script_update);
 
 /* Creates and moves stage entries and the camera for the hit waits (g_hit_waits) of
  * actor_markers_update_alpha; not read yet. */

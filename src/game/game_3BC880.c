@@ -2030,7 +2030,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_actor_action);
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_attack_move);
 
 /* For a decision of kind 0x2000 (walk): returns the index of the walk move actor `index` takes,
- * scored with reach maps (ai_reach_map, func_003D2CD0, func_003CFEA0), battle_attack_calc_at and
+ * scored with reach maps (ai_reach_map, func_003D2CD0, ai_best_walk_move), battle_attack_calc_at and
  * the AI settings; it keeps state across calls in D_005098AC-D_00509920. The caller takes the
  * cell from the move. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_walk_move);
@@ -2045,7 +2045,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_walk_move);
  *   func_0036BF10); the score is 10000 plus the bits 0x0C of each cell's second halfword minus
  *   those of its first (which side each half holds is not read), +0x10
  *   for `prev` and +3 when move flag 0x02 is clear and D_005098EE holds an actor. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CFEA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_best_walk_move);
 
 /* Sets up actor `index`'s card effect for a decision of kind 0x3000 or 0x4000: fills the target
  * list D_004933B0 (count D_004934D6, cursor D_004934D2) for its effect form and, for the

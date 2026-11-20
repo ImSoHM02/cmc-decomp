@@ -182,7 +182,7 @@ s32 script_op_list_sort_key_step(void);
 void *vec3_init(void *object);
 
 s32 script_op_actor_turn(void); s32 script_op_actor_view_angle(void); s32 script_op_actors_spawn_from_file(void);
-s32 script_op_415750_2(void); s32 script_op_415750_3(void); s32 script_op_actor_turn_by_pad(void);
+s32 script_op_415750_2(void); s32 script_op_actor_move_to_cell(void); s32 script_op_actor_turn_by_pad(void);
 s32 script_op_actor_copy_transform(void); s32 script_op_415750_6(void); s32 script_op_415750_7(void); s32 script_op_415750_15(void);
 s32 script_op_actor_list_sort(void); s32 actor_list_cmp_camera_distance(u8 *a, u8 *b); s32 script_op_slot_list_nearest(void);
 s32 script_op_actor_select_next_other(void); s32 script_op_cam_anim_from_actor(void); s32 script_op_actor_entry_set_id(void); s32 script_op_actor_shake(void);
@@ -480,7 +480,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_2);
  * 10-15: by the landing kind, stage entries along an entry chain (stage_entry_create,
  *   entry_chain_track_setup, rand_n), a sound and func_0036C180 on the cell.
  * 16: camera state back from g_board 0x46 (camera_set_state), flag 0x4000 cleared. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_3);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_move_to_cell);
 
 /* Turns the current actor to the next quarter turn when the buttons just pressed (D_00486652) have
  * 0x820 (-90 degrees) or 0x480 (+90). Returns 0x81. */

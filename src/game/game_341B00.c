@@ -8,7 +8,7 @@
 
 /* Battle-screen file: an int list (0x341B00-intlist_get), then the handlers that fill the
  * battle screens' message buffers. func_00341DC0-func_00343610 are the table g_msg_field_handlers,
- * which func_00306850 calls for message code 0x10 (byte 2 picks the handler) to append a
+ * which battle_obj_run_msg calls for message code 0x10 (byte 2 picks the handler) to append a
  * field's bytes; func_00343AF0 on are the first entries of g_battle_screen_ops, which script_op_battle_screen
  * calls by g_script_subop with a battle-screen slot's buffer, its text buffer and the
  * script operands. A buffer is a MsgBuf (game/message.h): a byte stream with a read
@@ -31,7 +31,7 @@ extern UnkPlayer D_004906A8[];
 Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
 Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
 s32 func_003270B0(void);
-void func_00393C50(void);
+void battle_find_card_combos(void);
 s32 func_003919D0(UnkActor *actor);
 s32 actor_cell_rule_met(UnkActor *actor);
 }
@@ -314,7 +314,7 @@ extern "C" void msg_field_command_menu(MsgBuf *pkt) {
         g_command_menu_entries |= 0x100;
         g_command_menu_count++;
     } else {
-        func_00393C50();
+        battle_find_card_combos();
         info = actor->info;
         if (!info->bits11.bit1 && over == 0) {
             D_0050323C = 0;
@@ -1068,13 +1068,13 @@ void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos) {
  * Packet: code 0x12 and 0x56 + the card byte 5, then the actor's values as digits
  *   (msg_buf_put_digits) and a gauge, 0xF00 * field 0x0E / 0x13E or 0x08 / 0x138
  *   (msg_buf_put_u16). */
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00345820);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_card_stats);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_003471F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);
 
-/* Battle screen op 21: picks its card with the same operand sources as func_00345820 and builds
+/* Battle screen op 21: picks its card with the same operand sources as battle_screen_card_stats and builds
  * a scratch actor from it, then writes a panel from the tables D_00424280, D_004215D0/D_004215F0
  * and D_0041AB90 and ends with func_003471F0; what the panel shows is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347F70);

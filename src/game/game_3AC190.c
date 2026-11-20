@@ -888,7 +888,7 @@ extern "C" s32 script_op_hit_area_move_stage_id(void) {
     return 1;
 }
 
-/* Board cursor step (asm only, called by script_op_415500_3): reads the pad and the cursor cell
+/* Board cursor step (asm only, called by script_op_board_cursor): reads the pad and the cursor cell
  * g_cursor_cell_x/g_cursor_cell_y and sets g_selected_actor; not worked out further. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE940);
 

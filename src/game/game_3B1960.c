@@ -76,7 +76,7 @@ void flag_clear(u16 flag);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
 void battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
-void func_00393C50(void);
+void battle_find_card_combos(void);
 void *__nw__FUi(u32 size);
 void file_queue_update(FileQueue *queue);
 
@@ -588,9 +588,9 @@ s32 script_op_card_store_level(void) {
     return 1;
 }
 
-/* Script opcode: calls func_00393C50. */
+/* Script opcode: calls battle_find_card_combos. */
 s32 script_op_424660_28(void) {
-    func_00393C50();
+    battle_find_card_combos();
     return 1;
 }
 

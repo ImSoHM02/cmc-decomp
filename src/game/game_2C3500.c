@@ -1000,7 +1000,7 @@ extern "C" s32 script_op_marker_to_center(void) {
  *   0x2000 is held), which sets g_cursor_cell_x/y and board_highlight_show marks the cell.
  * Step 3: moves the marker onto the cursor cell at its height (board_cell_world_height,
  *   xform_move_to); step 12 copies the marker's position. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415500_3);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_board_cursor);
 
 extern "C" s32 board_cursor_hit_test(void);
 

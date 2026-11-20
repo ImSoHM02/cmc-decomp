@@ -515,7 +515,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002C3740` | `script_op_415470_0` | function | game/game_2C3500 | namefill1 |
 | `func_002C6A70` | `script_op_415470_22` | function | game/game_2C3500 | namefill1 |
 | `func_002C80D0` | `script_op_415500_1` | function | game/game_2C3500 | namefill1 |
-| `func_002C81E0` | `script_op_415500_3` | function | game/game_2C3500 | namefill1 |
 | `func_002CB310` | `script_op_415500_11` | function | game/game_2C3500 | namefill1 |
 | `func_002CC870` | `script_op_415540_6` | function | game/game_2CB350 | namefill1 |
 | `func_002CCDF0` | `script_op_415540_8` | function | game/game_2CB350 | namefill1 |
@@ -533,7 +532,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002D18F0` | `script_op_4155F0_62` | function | game/game_2CF6A0 | namefill1 |
 | `func_002D1C60` | `script_op_4155F0_72` | function | game/game_2CF6A0 | namefill1 |
 | `func_002D2D90` | `script_op_415750_2` | function | game/game_2D2310 | namefill1 |
-| `func_002D2FA0` | `script_op_415750_3` | function | game/game_2D2310 | namefill1 |
 | `func_002D4510` | `script_op_415750_6` | function | game/game_2D2310 | namefill1 |
 | `func_002D4890` | `script_op_415750_7` | function | game/game_2D2310 | namefill1 |
 | `func_002D4DB0` | `script_op_415750_15` | function | game/game_2D2310 | namefill1 |
@@ -3803,3 +3801,12 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc3C8__19igPsx2VisualContextFUi` | `setFogMode__19igPsx2VisualContextFUi` | function | alchemy/alchemy_1911B0 | aread7 |
 | `vfunc3D8__19igPsx2VisualContextFf` | `setFogNear__19igPsx2VisualContextFf` | function | alchemy/alchemy_1911B0 | aread7 |
 | `vfunc3E0__19igPsx2VisualContextFf` | `setFogFar__19igPsx2VisualContextFf` | function | alchemy/alchemy_1911B0 | aread7 |
+| `func_00306850` | `battle_obj_run_msg` | function | game/game_300F70 | bigname1 |
+| `script_op_415500_3` | `script_op_board_cursor` | function | game/game_2C3500 | bigname1 |
+| `func_0039FF70` | `battle_side_script_update` | function | game/game_39B9F0 | bigname1 |
+| `func_00327370` | `board_cursor_move_by_pad` | function | game/game_3239B0 | bigname1 |
+| `func_00329340` | `board_markers_update` | function | game/game_3239B0 | bigname1 |
+| `script_op_415750_3` | `script_op_actor_move_to_cell` | function | game/game_2D2310 | bigname1 |
+| `func_00345820` | `battle_screen_card_stats` | function | game/game_341B00 | bigname1 |
+| `func_00393C50` | `battle_find_card_combos` | function | game/game_38C400 | bigname1 |
+| `func_003CFEA0` | `ai_best_walk_move` | function | game/game_3BC880 | bigname1 |

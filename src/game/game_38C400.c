@@ -115,7 +115,7 @@ s32 actor_calc_base_stats(void); void actor_set_card(UnkActor *actor, s32 id, s3
 void xform_scale_to(void *entry, igVec4f *scale, s32 a2, s32 a3);
  void actor_effect_apply(UnkActor *actor); s32 actor_set_acted(UnkActor *actor, s32 on);
 s32 func_003919D0(void); s32 actor_can_evolve(UnkActor *actor); s32 actor_cell_rule_result(UnkActor *actor); s32 actor_cell_rule_met(UnkActor *actor);
-s32 battle_side_items_value(u8 side); s32 battle_card_parts_missing(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
+s32 battle_side_items_value(u8 side); s32 battle_card_parts_missing(u16 id, u8 side); s32 battle_find_card_combos(void); s32 func_00395040(void);
 s32 func_00395310(void); s32 actor_cell_marker_update(UnkActor *actor); void *actor_node_pulse_color(void *node, UnkActor *actor); UnkNodeColor *node_cluts_mark_dirty(void *node);
 void actor_refresh_dim(UnkActor *actor); s32 func_00396B30(void); void actors_clear_marks(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 battle_effect_damage_list(void);
@@ -855,7 +855,7 @@ s32 battle_card_parts_missing(u16 id, u8 side) {
  *   added once each to g_actor_groups (16-byte records: actor mask, result at 0x08, cost at 0x0A,
  *   0 under flag 0x4A6), counted in D_005051A0.
  * Last, every actor in a listed group gets bit 7 of byte 0x134. */
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393C50);
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_find_card_combos);
 
 /* Returns the first side's share, in percent, of both sides' strength: members' info 0x08 summed
  * and scaled by the leader's, plus 0x144, less the other side's 0x142 sum scaled by a cap

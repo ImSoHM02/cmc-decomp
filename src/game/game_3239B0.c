@@ -203,10 +203,10 @@ s32 effect_list_add_node(void); void effect_list_set_entry(EffectList *list, s32
 
 s32 stage_lights_build_scene(void);
 
-s32 func_003270B0(void); s32 func_00327370(void); s32 board_cursor_hit_test(void);
+s32 func_003270B0(void); s32 board_cursor_move_by_pad(void); s32 board_cursor_hit_test(void);
 igVec4f cell_snap(UnkActor *actor);
 void func_00328AE0(s32 id); BoardCell *board_cell_under(Board *board, UnkWorldPos pos); s32 func_00328FD0(void);
-s32 func_00329340(void);   
+s32 board_markers_update(void);   
 s32 actor_clip_load_step(void); s32 script_file_load_step(void); void actor_clip_release(UnkActor *actor, s32 slot);
 void *int_list_pair_delete(void *p, s32 flags);
 void func_00325090(void);
@@ -1083,7 +1083,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
  * into a cell whose tile fails func_00366360 unless flag 0x42D is set; it clamps to the board,
  * sets g_cursor_cell_x/y and puts the height D_004FE944 at 0.4 + 1.25 * the cell's height.
  * Without input it eases the position halfway to the centre of the cursor cell each frame. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00327370);
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_cursor_move_by_pad);
 
 /* Tests what the board cursor is on: an actor's footprint (returns 1-5, keeping the actor in
  * D_004FE968) or else an item of g_hit_areas (returns 6); 0 for nothing (handbook 7.4). */
@@ -1255,7 +1255,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328FD0);
  *   it and D_004FE918.
  * Last, the cursor position (D_004FE940-D_004FE948) goes through the camera's matrix at 0xC8
  *   into D_004FE958-D_004FE960. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00329340);
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_markers_update);
 
 /* Puts the actor back at its saved pose: copies it to cur and moves and turns the stage entry
  * there (actor_place). */

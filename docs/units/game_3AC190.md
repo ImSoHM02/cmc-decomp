@@ -14,7 +14,7 @@ The functions that other units call, most callers first. Functions reached only 
 
 | Function | Callers outside | Comment |
 |---|---|---|
-| [`func_003AE940`](#func_003ae940) | 1 (game_2C3500) | Board cursor step (asm only, called by script_op_415500_3): reads the pad and the cursor cell g_cursor_cell_x/g_cursor_cell_y and sets g_selected_actor; not worked out further. |
+| [`func_003AE940`](#func_003ae940) | 1 (game_2C3500) | Board cursor step (asm only, called by script_op_board_cursor): reads the pad and the cursor cell g_cursor_cell_x/g_cursor_cell_y and sets g_selected_actor; not worked out further. |
 | [`board_marker_step`](#board_marker_step) | 1 (game_2C3500) | Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3). |
 | [`ray_probe_create`](#ray_probe_create) | 1 (game_2B2C00) | Creates the 0xB0-byte ray probe game_init stores in g_ray_probe, with its igRay, igAABox, igIntersectTraversal and igProbe (asm only). |
 | [`func_003B0DD0`](#func_003b0dd0) | 1 (game_3A63C0) | Runs func_003B0460 over node with a context whose word 0xC is arg1; returns node. |
@@ -413,7 +413,7 @@ Listed in `jtbl_00424610`. Calls in other units [`stage_find_id`](game_2AB7A0.md
 
 `0x3AE940`, 736 bytes, asm.
 
-Board cursor step (asm only, called by script_op_415500_3): reads the pad and the cursor cell g_cursor_cell_x/g_cursor_cell_y and sets g_selected_actor; not worked out further.
+Board cursor step (asm only, called by script_op_board_cursor): reads the pad and the cursor cell g_cursor_cell_x/g_cursor_cell_y and sets g_selected_actor; not worked out further.
 
 Called from 1 function in other units (game_2C3500).
 

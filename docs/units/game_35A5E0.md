@@ -429,7 +429,7 @@ No callers and no table lists it (unused, or reached through a computed address)
 
 `0x362940`, 688 bytes, asm.
 
-Reads the actor's move pattern (0x152) like board_mark_move_range and sets bits 0 and 1 of a byte it writes through a pointer; what script_op_415750_3 uses the result for is not read yet.
+Reads the actor's move pattern (0x152) like board_mark_move_range and sets bits 0 and 1 of a byte it writes through a pointer; what script_op_actor_move_to_cell uses the result for is not read yet.
 
 Called from 1 function in other units (game_2D2310).
 

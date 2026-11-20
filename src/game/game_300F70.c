@@ -67,7 +67,7 @@ void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void battle_obj_update(BattleObj *obj);
 void battle_mgr_update_turn(void);
-void func_0039FF70(void *arg);
+void battle_side_script_update(void *arg);
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 void battle_obj_on_anim_end(void *value, void *obj);
 
@@ -627,7 +627,7 @@ extern "C" void battle_obj_remove(BattleMgr *mgr, s32 n) {
 }
 
 /* The manager's per-frame update (game_systems_update): unless flags bit 0 is set, calls
- * func_0039FF70(g_side_sub_script) when D_00505386 is set, updates the 64 objects, the message windows
+ * battle_side_script_update(g_side_sub_script) when D_00505386 is set, updates the 64 objects, the message windows
  * and battle_mgr_update_turn. */
 extern "C" void battle_mgr_update(BattleMgr *mgr) {
     extern u8 g_side_sub_script[];
@@ -636,7 +636,7 @@ extern "C" void battle_mgr_update(BattleMgr *mgr) {
 
     if (!(mgr->flags & 1)) {
         if (D_00505386 != 0) {
-            func_0039FF70(g_side_sub_script);
+            battle_side_script_update(g_side_sub_script);
         }
         for (i = 0; i < 64; i++) {
             if (mgr->objs[(u8)i] != NULL) {
@@ -812,12 +812,12 @@ extern "C" {
 void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, igMatrix44f *m);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
 void func_003066B0(BattleObj *obj);
-void func_00306850(BattleObj *obj);
+void battle_obj_run_msg(BattleObj *obj);
 }
 
 /* Per-frame update of a message object: flag 8 reloads its message (flags 4 and 2 set), flag 16
  * moves it to the screen position of its actor (projected with the camera, plus its offset),
- * then flag 1 or 2 runs func_003066B0 and, with flag 4 or 2 after it, func_00306850. */
+ * then flag 1 or 2 runs func_003066B0 and, with flag 4 or 2 after it, battle_obj_run_msg. */
 extern "C" void battle_obj_update(BattleObj *obj) {
     if (obj->flags & 8) {
         s32 size;
@@ -850,7 +850,7 @@ extern "C" void battle_obj_update(BattleObj *obj) {
     if (obj->flags & 1 || obj->flags & 2) {
         func_003066B0(obj);
         if (obj->flags & 4 || obj->flags & 2) {
-            func_00306850(obj);
+            battle_obj_run_msg(obj);
         }
     }
 }
@@ -884,7 +884,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
  * End (0xFF): once a window was placed the text is closed and shown (msg_buf_put_end,
  *   msg_window_set_text); the slot's argument and text buffers (0x3888/0x3988 + 4n) are freed
  *   and cleared. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306850);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_run_msg);
 
 /* Stores r, g, b, a in the four bytes at rgba. */
 extern "C" void rgba_set(u8 *rgba, u8 r, u8 g, u8 b, u8 a) {
