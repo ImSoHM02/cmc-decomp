@@ -1080,6 +1080,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_card_stats);
  * Pads the packet with 0x17F up to three entries. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_put_card_effect_text);
 
+/* Writes the text ids of the actor's card effect into the packet `buf` and the numbers the text
+ * shows into `nums`, like battle_screen_put_card_effect_text with two differences: it does not
+ * check that the effect is usable (no 0x1FF pair) and it writes the record's halfword 0x0C as it
+ * is, without the 0x200 that the range page adds. The same switch on that number writes the power
+ * (actor 0x168), the low nibble of the record's byte 0x0B, both or nothing (func_0030B290 with
+ * 0x4284), then pads with 0x17F to three entries. Its only caller is func_00349300 (battle screen
+ * op 23, for the current actor 0xFE); what the two text banks are is open, so no name yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);
 
 /* Battle screen op 21: picks its card with the same operand sources as battle_screen_card_stats,

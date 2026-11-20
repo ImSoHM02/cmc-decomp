@@ -582,6 +582,26 @@ s32 board_name_number(const char *name) {
     return n;
 }
 
+/* Makes the board's stage entries from the named children of stage entry `id`'s scene graph
+ * (board, id, append): returns how many it made, or -1 when the entry is missing or not built, or
+ * when the board already has entries and append is 0. script_op_board_load calls it on the
+ * board's own entry (0xD8) with 0, script_op_board_entry_load on a loaded part entry with 1.
+ * - Each child name starting with '_' is read letter by letter: "E" plus a digit and a number
+ *   (board_name_number) is entry number n with clip k (actor_set_clip_by_index, 0 read as 1); "O"
+ *   plus a number is entry n holding the group at 0xE4; "A1" moves the node under the group at
+ *   0x6C and another "A" under the group at 0x70 (not on g_board's boardNumber 6); "S" keeps an
+ *   object of the meta D_00473128 at 0x74.
+ * - Entry n not yet in the board's table (a 0x140-slot copy of the list at 0xE0) becomes a new
+ *   stage entry made from the node (stage_entry_create_clip_list, flags 0x20000020) with the board
+ *   id at 0x148, shown, with the source entry's position, angles, scale and matrix (0x00-0x34).
+ *   An "O" entry also gets the 0xE4 group (made once and added to g_scene's attribute set 6 by
+ *   scene_attrset_add_node), flag 0x80000, alpha 0x70 and a bounding box at 0x14C grown over the
+ *   node (node_visit_tree_with_matrix with scene_node_grow_box).
+ * - The "A" nodes are detached (func_00214590) and the 0x70 group's children join the 0x6C group
+ *   (or 0x70 takes 0x6C's place when there is none).
+ * - The list at 0xE0 (count 0xDC) is rebuilt to the highest number + 1 and the saved colours at
+ *   0x54 are reallocated to match; with append 0 the board entry's track and its chain
+ *   (entry_chain_track_setup) are restarted. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035D610);
 
 /* Links stage entry `index` after the board's entry and stores `id` in it; first resets the

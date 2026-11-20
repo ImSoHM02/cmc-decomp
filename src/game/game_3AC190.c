@@ -1009,8 +1009,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AFC80);
  * igIntersectTraversal and igProbe (asm only). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", ray_probe_create);
 
-/* Walks an Alchemy node tree for func_003B0DD0, testing igGeometry under igTransform nodes
- * through func_003AFC80 and collecting results in an IntList (asm only; reading partial). */
+/* Tests the ray probe g_ray_probe against the triangles of one igGeometry node, with the world
+ * matrix at ctx 0x0C (the first argument is not read); returns 0. func_003B0DD0 calls it.
+ * - The segment runs from the probe origin (0x24) to origin + direction (0x30). Each geometry
+ *   attribute of the node's list at 0x20 gives a vertex array (0x0C) and a primitive type (0x14):
+ *   3 steps three vertices per triangle, 4 (a strip) one.
+ * - Each triangle is moved by the matrix (func_001DB8C0) and skipped when two corners are equal or
+ *   two edges are parallel (|dot of the unit edges| at least 0.999); the rest go to func_003AFC80
+ *   with the probe's float 0x4C, and a result above 0 is a hit.
+ * - On a hit, when the probe has an IntList at 0x00, the node's parents (igNode slots 0x54/0x58)
+ *   are climbed to the one two below the root, which is looked up among the board's entries (the
+ *   node at 0xB4, else 0xC0, of each stage entry in g_board's list at 0xE0); the entry's index
+ *   (0xFF none, 0xFE for a node too near the root) is added once (intlist_get, intlist_append).
+ * - After any hit the probe's hit byte 0x04 is 1, the matrix is copied to 0x5C and the node kept
+ *   at 0x9C. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0460);
 
 /* The context func_003B0460 reads: only unkC (a node) is used there. */
