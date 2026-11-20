@@ -2041,7 +2041,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_retreat_move);
  * Returns g_ai_order_count. Which battle this is has not been checked in game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6690);
 
-/* Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for func_003C6C40 from the grid at
+/* Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for ai_plan_hit_area_walk from the grid at
  * g_hit_grid (the hit area of script_op_hit_area_set) and the elements (actor 0x136: 3, 6, 7)
  * of the walk moves onto it; -1 marks a cell outside the area. The exact scoring is not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6A80);
@@ -2054,14 +2054,14 @@ extern "C" {
 extern u16 g_ai_order_count;
 extern u16 D_00509840;
 s16 func_003C6A80(BattleAI *ai, u8 index, u8 x, u8 z);
-u16 func_003C6C40(BattleAI *ai, u8 index);
+u16 ai_plan_hit_area_walk(BattleAI *ai, u8 index);
 }
 
 /* ai_decide_queued_order's planner for battle vars.unk149 == 4: when the order queue is empty, picks the
  * walk move (flags 1 and 2) whose four neighbouring cells score highest by func_003C6A80 (plus 2
  * for an attack), skipping cells where the threat map says the actor would not survive, and
  * queues it as the one order. Returns g_ai_order_count. */
-u16 func_003C6C40(BattleAI *ai, u8 index) {
+u16 ai_plan_hit_area_walk(BattleAI *ai, u8 index) {
     s32 i;
     AIMove *move;
     UnkActor *actor;
@@ -2125,7 +2125,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6F30);
 
 /* The decision stage for the orders a battle script queued (8 bytes each at D_005097C0, the next
  * at D_00509840, g_ai_order_count left; script_op_ai_add_order): first a battle-specific planner
- * may queue one (vars.unk149 0: func_003C6690, 4: func_003C6C40, 20: func_003C6F30), then the
+ * may queue one (vars.unk149 0: func_003C6690, 4: ai_plan_hit_area_walk, 20: func_003C6F30), then the
  * next order of a live actor that may act becomes a decision: 0x8000 + the index of the move
  * that equals it for an order without flag 0x20, else by its kind (byte 6) 0x9000 + actor
  * (kind 1, card info bit 3), 0xA000 + the actor's attack move from the order's cell, 0xB000 +

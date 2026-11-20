@@ -12275,3 +12275,4 @@ snd_cmd_voice_song_play = 0x00300B60; // type:func
 script_op_cell_bonus_stat_diffs = 0x00344590; // type:func
 snd_cmd_driver_song_load = 0x002FFC60; // type:func
 actor_effect_mark_update = 0x00395310; // type:func
+ai_plan_hit_area_walk = 0x003C6C40; // type:func

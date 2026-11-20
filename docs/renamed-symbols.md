@@ -3963,3 +3963,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00395310` | `actor_effect_mark_update` | function | game/game_38C400 | bigname6 |
 | `UnkPlayer.unk11` | `element` | field | - | orchestrator |
 | `D_004906B9` | `g_player_element` | data | data_46E620 | orchestrator |
+| `func_003C6C40` | `ai_plan_hit_area_walk` | function | game/game_3BC880 | cdraft15 |

@@ -167,7 +167,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `vfunc94__11igMediaFileFv` 68 B, commented; alch192; handoff/alch192.md:10
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
 
-### game/game_3BC880 (14, 26464 bytes)
+### game/game_3BC880 (13, 25840 bytes)
 - `func_003C8560` 8416 B, commented; bigname1, bigname4, bigname5, bigname6, read43; handoff/read43.md:12
 - `func_003C45C0` 3336 B, commented; bigname4, bigname5, bigname6, read10, read13, read43; handoff/read43.md:10
 - `ai_add_effect_moves` 2804 B; ruling bigname1; docs/contributing.md:868
@@ -178,7 +178,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_003CA640` 1408 B, commented; read13, read43; handoff/read43.md:15
 - `func_003CB3E0` 1288 B, commented; read43; handoff/read43.md:11
 - `func_003C6690` 1008 B, commented; read43; handoff/read43.md:13
-- `func_003C6C40` 624 B, commented; cdraft14, read43; handoff/read43.md:13
 - `ai_crit16_value` 480 B, 85.5%; ruling read10; docs/contributing.md:817
 - `func_003C6A80` 448 B, commented; game40, read43; handoff/read43.md:13
 - `ai_select_actors` 416 B, 80.0%; cdraft7, cdraft8, cdraft9; handoff/cdraft9.md:7
@@ -240,7 +239,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00353ED0` 1052 B; game22, read32; handoff/read32.md:11
 - `func_00355970` 912 B; game22, read32; handoff/read32.md:11
 - `func_003555E0` 904 B; game22, read32; handoff/read32.md:11
-- `func_00358AF0` 640 B; cdraft14, game22, read32; handoff/read32.md:11
+- `func_00358AF0` 640 B; cdraft14, cdraft15, game22, read32; handoff/read32.md:11
 - `func_00357A50` 412 B, 95.5%, commented; game22, nearmiss7; handoff/nearmiss7.md:22
 - `func_00358010` 336 B, 96.9%, commented; game22, nearmiss6; handoff/nearmiss6.md:22
 
@@ -259,7 +258,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `actor_cell_marker_update` 2664 B, 85.0%; worldh3; handoff/worldh3.md:12
 - `func_0039A810` 1744 B, commented; bigname6, read44; handoff/read44.md:6
 - `func_00395040` 712 B, commented; gamefresh, stackgame1; handoff/stackgame1.md:16
-- `func_00396B30` 684 B, commented; game26, read44; handoff/read44.md:5
+- `func_00396B30` 684 B, commented; cdraft15, game26, read44; handoff/read44.md:5
 
 ### game/game_3AC190 (8, 11540 bytes)
 - `board_marker_step` 3048 B; worldh3; handoff/worldh3.md:4
@@ -311,7 +310,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_003A3680` 1448 B, commented; read44; handoff/read44.md:10
 - `script_op_4243C0_0` 1308 B, commented; read44; handoff/read44.md:11
 - `func_003A4260` 988 B, commented; read44; handoff/read44.md:10
-- `func_003A50D0` 640 B, commented; cdraft14, read37, read44; handoff/read44.md:10
+- `func_003A50D0` 640 B, commented; cdraft14, cdraft15, read37, read44; handoff/read44.md:10
 
 ### game/game_35A5E0 (6, 8264 bytes)
 - `board_make_entries_from_nodes` 2448 B; bigname6; handoff/bigname6.md:14
@@ -809,4 +808,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 35 lines, 29 closed (renamed, applied or gone), 0 with a pending row, 6 open.
 Field proposals: 68 lines, 65 closed, 0 with a pending row, 3 open or to check.
-Open targets: 3710 mentions, 2722 closed (renamed or matched), 317 commented only, 671 open; 538 distinct functions still open.
+Open targets: 3713 mentions, 2724 closed (renamed or matched), 317 commented only, 672 open; 537 distinct functions still open.

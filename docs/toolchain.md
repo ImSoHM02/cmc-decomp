@@ -94,6 +94,7 @@ Also tested: 3.0b22-011126/-020123/-020716 in the `ps2_compilers` bundle are byt
 - Template members of 3.0b38/b52 are WEAK; 2.3-991202 binds an out-of-line inline copy with ELF binding 13, which GNU ld reads as GLOBAL; `cc.py` makes it WEAK (BU "Inline functions"). Many.
 - MWCC 2.3 C++ has no anonymous structs (`union { struct { int a, b; }; double d; }` fails) (types16). Few.
 - An `extern "C"` redeclaration keeps the linkage of the first declaration: a C++ `double sqrt(double)` seen first gives `sqrt__Fd` everywhere after (game50; MN 5). Many.
+- An object local declared at its first use after early returns has its constructor run there, after the tests; declared at the top of the function, the constructor runs before them. The game's order of `igMatrix44f` constructor calls against its early returns shows where the declaration stood (`camera_state_anim`, 2.3; cdraft15).
 
 ### Carried state and repeatability
 
@@ -214,6 +215,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 - `if (f)` gives `c.eq.s f, 0`; `f != 0.0f` gives `c.eq.s 0, f` (MN 4). Products in double are `(f64)a * a` with two `fptodp` per square; equal subexpressions such as `phi / 2.0f` are CSE'd (game50). Many.
 - 0.0f stored from the live compare register (`swc1 $f0` where 2.3 stores `sw zero`, difference 25) is open.
 - Operand order of a float multiply: a local (or a register-held copy) goes first and a memory read second, whichever way the C writes it: `v[0] * scale` with `f32 scale` gives `mul.s f, scale, v0`, while `f32 x = v[0]; x * scale` gives `mul.s f, x, scale` (cdraft11, `script_op_actor_move_forward`). Few.
+- A float literal is rounded to single precision by the compiler, so two spellings of pi give different words: `3.141592f` is 0x40490FD8 and `3.1415925f` 0x40490FDA. Match the word in the game's literal pool, not the familiar digits (cdraft15).
 
 ### 5.11 Open known differences
 
