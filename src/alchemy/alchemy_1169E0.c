@@ -26148,9 +26148,6 @@ extern "C" void func_00168E40(igResource* resource, const char* name) {
         }
     }
 }
-/* Drops one load of the resource's directory called name (func_00168110): when the directory's
-   _loadedRefCount falls to zero it is removed from the resource's directory list (0xC), and the
-   resource's own directory at 0x8 is released and cleared when it is that one. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168E40);
 #endif
