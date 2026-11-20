@@ -894,6 +894,17 @@ s32 script_op_424660_44(void) {
     return 1;
 }
 
+/* Script opcode: the pad input of the name entry screen, typing player 0's name (D_00490680,
+ * 0x1F-terminated) from the 17 x 5 letter grid D_00416BC0. Returns 0x80 while no button is new.
+ * - The arrows (0x10/0x20/0x40/0x80 of D_00486652) move the grid cursor, column D_004934E6 and
+ *   row D_004934E7, wrapping; with sound 0 (snd_channel_play_scaled) it returns 1 past its
+ *   2-byte operand.
+ * - Button 0x4000 types the letter under the cursor at length D_004934E8 when the name, measured
+ *   in a 0x280 x 0x28 message window (msg_window_init, msg_line_width), is under 0x100 pixels
+ *   and the length + 2 under 0x28 (sound 1); at the width limit the press ends the entry.
+ * - Button 0x2000 deletes the last letter (sound 2; sound 3 when the name is empty).
+ * - Start (8) ends the entry: a name of spaces only, or none, becomes a 16-letter default.
+ * Ending sets D_004934EA and jumps by the s16 operand; the next call steps 2 bytes on. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_45);
 
 /* Script opcode: jumps by the s16 operand when this side's leader (actor 0 or 16) is live. */

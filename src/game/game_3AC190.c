@@ -1017,13 +1017,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", ray_probe_create);
 
 /* Tests the ray probe g_ray_probe against the triangles of one igGeometry node, with the world
  * matrix at ctx 0x0C (the first argument is not read); returns 0. func_003B0DD0 calls it.
+ * The test is a swept sphere: a sphere of the probe's radius (float 0x4C) moving along the segment.
+ * - First it climbs the node's first parents (getParentCount__6igNodeFv and getParent__6igNodeFi,
+ *   vtable slots 0x54 and 0x58) to the nearest igTransform, a result it never uses.
  * - The segment runs from the probe origin (0x24) to origin + direction (0x30). Each geometry
  *   attribute of the node's list at 0x20 gives a vertex array (0x0C) and a primitive type (0x14):
  *   3 steps three vertices per triangle, 4 (a strip) one.
  * - Each triangle is moved by the matrix (func_001DB8C0) and skipped when two corners are equal or
- *   two edges are parallel (|dot of the unit edges| at least 0.999); the rest go to geom_tri_push_sphere
- *   with the probe's float 0x4C, and a result above 0 is a hit.
- * - On a hit, when the probe has an IntList at 0x00, the node's parents (igNode slots 0x54/0x58)
+ *   two edges are parallel (|dot of the unit edges| at least 0.999); the rest go to
+ *   geom_tri_push_sphere (pos the segment's end, prev its origin, swept 1, the radius), and a
+ *   result above 0 is a hit. The pushed end point stays in a local, so later triangles test the
+ *   pushed position and the probe never gets it back.
+ * - On a hit, when the probe has an IntList at 0x00, the node's parents (the same two slots)
  *   are climbed to the one two below the root, which is looked up among the board's entries (the
  *   node at 0xB4, else 0xC0, of each stage entry in g_board's list at 0xE0); the entry's index
  *   (0xFF none, 0xFE for a node too near the root) is added once (intlist_get, intlist_append).
