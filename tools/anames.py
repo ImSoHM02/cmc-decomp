@@ -31,6 +31,10 @@ getMeta, instantiateFromPool, arkRegisterFields), in aread2's wording (its
 comment. alchemy_1027D0 (aread4) is left out. --dry-run prints the count per unit and writes
 nothing; --sample K prints K random comments with the head line they go above (seed 1).
 
+--field-types (anames2) rewrites the arkRegisterFields comments of --comments' wording so that each
+field has its value type; --element-meta (anames2) writes getElementMeta rows for list slot 0x58
+to build/anames/element-meta.tsv. docs/building.md "Renaming symbols" has both.
+
 --report writes, per Alchemy unit and per class, the share of functions with a real name
 (symbols in asm/) and the share of source function heads with a comment above them (C bodies
 and INCLUDE_ASM lines in src/alchemy/), to FILE (default build/anames/report.txt).
@@ -396,6 +400,56 @@ def meta_comment(cls, method, body):
     return None
 
 
+# ---------------------------------------------------------------- list slot 0x58 (anames2)
+
+ELEMENT_META_EVIDENCE = (
+    "igObjectList/igNonRefCountedObjectList slot 0x58: every override's whole body returns the element "
+    "class's _Meta (T of igTObjectList<T>/igTNonRefCountedObjectList<T>, igObject for the untyped lists)")
+
+
+def element_meta_rows():
+    """Rows `vfunc58__<list>` -> `getElementMeta__<list>` for every function of the two slot-0x58
+    virtuals (igObjectList's, igNonRefCountedObjectList's), each checked to be `lui/jr/lw` of
+    `_Meta__T` with T the list's element class; ([rows], [left out])."""
+    asm = namefill.Asm()
+    syms = rename.symbols()
+    fns = alchemy_functions(asm)
+    groups, by_addr = namefill.slot_groups(namefill.alchemy_model(), syms)
+    members = set()
+    for top in ("vfunc58__12igObjectListFv", "vfunc58__25igNonRefCountedObjectListFv"):
+        roots = [r for r, ms in groups.items() if any(f == syms[top] for _, _, f in ms)]
+        if len(roots) == 1:
+            members |= {f for _, _, f in groups[roots[0]]}
+    rows, bad = [], []
+    for f in sorted(members):
+        cand = [n for n in by_addr.get(f, []) if n in fns]
+        if not cand:
+            bad.append((hex(f), "no Alchemy function"))
+            continue
+        n = cand[0]
+        m = re.match(r"^vfunc58__(\d+)(.*)Fv$", n)
+        cls = m.group(2)[:int(m.group(1))] if m else ""
+        t = re.match(r"^igT(?:NonRefCounted)?ObjectList<(\d+)(\w+)>$", cls)
+        el = t.group(2) if t and len(t.group(2)) == int(t.group(1)) else (
+            "igObject" if cls in ("igObjectList", "igNonRefCountedObjectList") else None)
+        body = [x for x in namefill.asm_body(fns[n][1]) if x[0] != "nop"]
+        metas = set(re.findall(r"%(?:hi|lo)\((_Meta__\w+)\)", " ".join(x[1] for x in body)))
+        if el and [x[0] for x in body] == ["lui", "jr", "lw"] and metas == {"_Meta__%d%s" % (len(el), el)}:
+            rows.append((n, "getElementMeta" + n[len("vfunc58"):], "function", ELEMENT_META_EVIDENCE))
+        else:
+            bad.append((n, "body is not `return %s::_Meta`" % el))
+    return rows, bad
+
+
+def element_meta():
+    rows, bad = element_meta_rows()
+    namefill.LANE = "anames2"
+    namefill.write_tsv(OUT / "element-meta.tsv", rows)
+    print(f"list slot 0x58: {len(rows)} rows -> build/anames/element-meta.tsv; {len(bad)} left out")
+    for b in bad:
+        print("  left out:", *b)
+
+
 # ---------------------------------------------------------------- field types (anames2)
 
 FIELDS_HEAD = re.compile(r"^Adds (\w+)'s own meta-fields after the inherited ones: ")
@@ -666,6 +720,7 @@ def main():
     ap.add_argument("--comments", action="store_true")
     ap.add_argument("--names", action="store_true")
     ap.add_argument("--field-types", action="store_true")
+    ap.add_argument("--element-meta", action="store_true")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--sample", type=int, default=0)
@@ -680,6 +735,9 @@ def main():
         return
     if a.field_types:
         field_types(set(a.units), a.dry_run, a.sample)
+        return
+    if a.element_meta:
+        element_meta()
         return
     if a.survey or a.report:
         asm = namefill.Asm()

@@ -550,6 +550,18 @@ placeholder bytes left. It reads the split, so run it after `configure.py --spli
   no comment. `alchemy_1027D0` is skipped.
 - `--report [FILE]` writes the named share of functions and the commented share of source heads,
   per unit and per class, to `build/anames/report.txt`.
+- `--field-types [--dry-run] [--sample K] [UNIT ...]` (lane anames2) rewrites the field-list
+  comment above each arkRegisterFields so that it gives every new field's value type in order:
+  `` `_norm` (igVec3f), `_offset` (float) ``, with an object reference named by the class its
+  `_metaObject` is set to (`igLongList reference`). The type comes from the factories table: a
+  member `igXMetaField::instantiateFromPool` is its own class, and a C-linkage factory is the one
+  meta-field class whose `_Meta` its C body reads. It replaces only a comment in exactly the
+  `--comments` wording, leaves a comment with more in it alone, and skips a function when a
+  factory's class is not known. It skips `alchemy_1027D0` and the PS2 layer units.
+- `--element-meta` (lane anames2) writes `build/anames/element-meta.tsv`: a `getElementMeta` row
+  for each function of the two list slot-0x58 virtuals (igObjectList's and
+  igNonRefCountedObjectList's) whose whole body returns its element class's `_Meta`. The rows
+  wait for `tools/rename.py` to accept new names with `<...>` (template instances).
 
 ## Unit pages
 
