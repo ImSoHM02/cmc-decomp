@@ -36,7 +36,6 @@ s32 script_thread_find_free(ScriptThreads *obj, s32 a, s32 b);
 s32 rand_n(s32 range);
 u16 flag_get_number(u16 first, u16 count);
 void mem_print_pools(void);
-s32 actor_resolve_code(s32 code, s32 start);
 void flag_set(u16 flag);
 void func_002FDCB0(s32 arg0);
 s32 snd_song_is_playing(u8 group, u8 song);

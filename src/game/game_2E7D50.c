@@ -25,7 +25,6 @@ extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 flag_get_number(u16 first, u16 count);
 extern "C" void flag_set_number(u16 first, u16 count, u16 value);
-extern "C" s32 flag_test(u16 flag);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" s32 actor_set_clip(StageEntry *entry, s32 arg1);
@@ -786,7 +785,6 @@ extern "C" s32 script_op_board_stage_rebuild(void) {
 
 /* The game flag functions the opcodes below call. */
 extern "C" {
-s32 flag_test(u16 flag);
 void flag_set_number(u16 first, u16 count, u16 value);
 s32 flag_get_number(u16 first, u16 count);
 }

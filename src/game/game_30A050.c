@@ -51,7 +51,6 @@ void *func_0014F460(u32 size, s32 align);
 void func_0014F610(void *p);
 void func_0014F780(void *p);
 s32 file_load_start(void *arg0, s32 arg1, s32 arg2);
-s32 flag_test(u16 flag);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 
 s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, Layer2DUnit *parent, ColorChannel *color);

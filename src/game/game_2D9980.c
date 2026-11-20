@@ -98,7 +98,6 @@ void actor_clip_slot_clear(UnkActor *actor, s32 i);
 void actor_remove(s32 i);
 u16 file_entry_check_small(u16 id);
 void *memset(void *p, s32 value, u32 size);
-s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_find_by_owner(s32 code, s32 start);
 s32 track_check_end(Track *track);
 s32 func_0033AFB0(StageEntry *entry);

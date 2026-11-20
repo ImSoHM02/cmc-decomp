@@ -70,7 +70,6 @@ void cam_anim_set_end(f32 value);
 CamPreset *cam_anim_find_camera(s32 slot);
 void *operator_new(u32 size);
 void func_0014F610(void *p);
-s32 actor_resolve_code(s32 code, s32 start);
 void cam_state_copy(CamPose *dst, CamPose *src);
 igVec4f *vec4_copy(igVec4f *dst, igVec4f *src);
 CamPose *pose_copy(CamPose *dst, CamPose *src);

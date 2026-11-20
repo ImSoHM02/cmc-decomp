@@ -94,7 +94,6 @@ s32 actor_change_owner(s32 slot, s32 from, s32 to);
 s32 actor_find_free(s32 start);
 s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_resolve_special(s32 code);
-s32 actor_resolve_code(s32 code, s32 start);
 bool actor_is_idle(UnkActor *actor);
 s32 func_0032E430(void);
 void actors_update(void);

@@ -15,7 +15,6 @@ extern "C" {
 extern u8 g_actor_iter;
 
 void actors_end_turn(void);
-s32 actor_resolve_code(s32 code, s32 start);
 void actor_sync_entry(UnkActor *actor);
 s32 script_op_nop_4410D0_50(void); s32 script_op_actors_settle(void); s32 script_op_nop_4410D0_52(void); s32 script_op_stall_4410D0_53(void);
 s32 script_op_nop_4410D0_54(void); s32 script_op_actors_end_turn(void); s32 script_op_nop_4410D0_56(void); s32 script_op_4410D0_57(void);

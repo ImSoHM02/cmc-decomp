@@ -223,7 +223,6 @@ typedef struct UnkCardPair {
 
 extern "C" {
 extern UnkCardPair D_00423AC0[];
-s32 actor_resolve_code(s32 arg0, s32 arg1);
 }
 
 #ifdef NON_MATCHING

@@ -123,7 +123,6 @@ void flag_set(u16 flag);
 s32 flag_test(u16 flag);
 void __dl__FPv(void *p);
 void actor_reset(UnkActor *actor);
-s32 actor_resolve_code(u8 code, s32 arg1);
 void actor_set_card(UnkActor *actor, u16 id, s32 mode);
 s32 actor_element_variant_id(UnkActor *actor, u16 id);
 s32 script_op_set_attacker_card(void);

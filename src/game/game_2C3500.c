@@ -668,7 +668,6 @@ extern "C" s32 script_op_special_id_assign(void) {
 }
 
 #ifdef NON_MATCHING
-extern "C" s32 actor_resolve_code(s32 code, s32 start);
 extern "C" s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 extern "C" s32 func_003186D0(void);
 extern "C" s32 entry_copy_node_matrix(StageEntry *entry, s32 pair);
@@ -721,7 +720,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_follow_actor);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 actor_resolve_code(s32 code, s32 start);
 extern "C" s32 actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0]) moves (xform_move_to, at
@@ -1038,7 +1036,6 @@ extern "C" s32 script_op_nop_415500_5(void) {
     return 1;
 }
 
-extern "C" s32 actor_resolve_code(s32 code, s32 start);
 extern "C" void func_00328AE0(s32 index);
 
 /* Script opcode: makes the actor of a one-byte code (0xFF: the current g_board_marker.selectedActor) the

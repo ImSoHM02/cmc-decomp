@@ -146,7 +146,6 @@ extern void *_Meta__10igLightSet;
 void func_0014F610(void *p);
 void track_apply_colors(void *arg0);
 void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
-s32 flag_test(u16 flag);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
 s32 lightset_remove_light(EntryLightSet *set, s32 arg1);
 s32 actor_set_clip(UnkActor2 *actor, s32 value);

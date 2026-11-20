@@ -219,7 +219,6 @@ void *scene_node_count(void *arg0, s32 *count);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
 void flag_toggle(u16 flag);
-s32 flag_test(u16 flag);
 s32 bitset_test(u8 *bits, u16 bit);
 UnkSlot4 *pool_slot_init(UnkSlot4 *slot);
 void *pool_set_get(PoolSet *set, s32 index);

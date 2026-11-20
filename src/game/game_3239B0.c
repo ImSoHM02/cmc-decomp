@@ -146,7 +146,6 @@ void xform_turn_to_angles(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
 void *xform_move_to(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
 igVec4f *xform_get_angles(Transform *pose);
 void actor_sync_entry(UnkActor *actor);
-s32 actor_resolve_code(s32 code, s32 start);
 IntList *__ct__7IntListFv(void *p);
 IntList *__dt__7IntListFv(void *p, s32 flags);
 igObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);

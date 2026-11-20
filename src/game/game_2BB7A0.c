@@ -48,7 +48,6 @@ f32 cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void camera_nodes_select(UnkCamSlots *slots, s32 index);
-s32 actor_resolve_code(u8 code, s32 start);
 s32 cam_anim_is_done(void);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 s32 func_00340270(Image2DBank *bank, s32 key);

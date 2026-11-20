@@ -49,7 +49,6 @@ extern f32 g_frame_time;
  * and count are in D_004934D0 (game/shop.h) and its sort key in D_004934ED. */
 extern u8 D_004933B0[];
 
-s32 actor_resolve_code(s32 code, s32 start);
 f32 func_0032B480(UnkActor *actor, s32 index);
 s32 actor_effect_add(UnkActor *actor, u8 kind, u8 index, s8 arg3);
 s32 actor_effect_remove(UnkActor *actor, u8 kind, u8 index);
@@ -113,7 +112,6 @@ extern ActorListCompare g_actor_list_compare;
 extern u8 g_pads;
 extern u8 D_004866A8;
 u8 *actor_id_table(UnkActor *actor, s32 kind);
-s32 flag_test(u16 flag);
 s32 flag_get_number(u16 start, u16 count);
 s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_in_attack(UnkActor *actor);

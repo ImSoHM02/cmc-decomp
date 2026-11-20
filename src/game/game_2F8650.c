@@ -65,7 +65,6 @@ void battle_obj_fade_to(BattleObj *obj, u8 a, u16 b, u16 c);
 f32 battle_obj_left(BattleObj *obj);
 f32 battle_obj_top(BattleObj *obj);
 f32 battle_obj_right(BattleObj *obj);
-s32 actor_resolve_code(u8 arg0, s32 arg1);
 
 }
 

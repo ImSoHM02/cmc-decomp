@@ -35,7 +35,6 @@ f32 *func_00377B90(UnkActor *actor);
 f32 *xform_get_angles(void *pose);
 
 s32 actor_find_by_owner(s32 owner, s32 start);
-s32 actor_resolve_code(s32 code, s32 start);
 bool actor_is_idle(UnkActor *actor);
 s32 actor_set_clip(StageEntry *entry, s32 anim);
 void actor_clip_release(UnkActor *actor, u8 arg1);

@@ -50,7 +50,6 @@ void actor_dim_if_cannot_act(UnkActor *actor, s32 arg1);
 void actor_restore_pose(UnkActor *actor);
 void actors_end_turn(void);
 void actor_remove(u8 slot);
-s32 actor_resolve_code(s32 code, s32 start);
 bool actor_is_idle(UnkActor *actor);
 void actor_fade_alpha(UnkActor *actor, s32 a, s32 b, s32 c, s32 d);
 s32 script_op_pads(void); s32 script_op_415DF0_0(void); s32 script_op_415DF0_1(void); s32 script_op_pads_set_flags(void);

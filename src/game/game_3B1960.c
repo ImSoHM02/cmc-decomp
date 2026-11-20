@@ -68,7 +68,6 @@ extern u8 D_005051AB;
 extern u8 D_005051A3[];
 extern s32 (*jtbl_00424B70[])(void);
 
-s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_find_by_owner(s32 owner, s32 start);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);

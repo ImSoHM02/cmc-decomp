@@ -147,6 +147,8 @@ void colornode4_set_color(ColorChannel *channels, UnkRGBA *color, s32 frames, s3
 void colornode4_set_colors(ColorChannel *channels, UnkRGBA *colors, s32 frames, s32 packed);
 /* Stores `value` at `slot` (a unit's key, a channel word). */
 void store_s32(s32 *slot, s32 value);
+/* Returns whether game flag `flag` is set (game_317E20, which also runs the layer). */
+s32 flag_test(u16 flag);
 
 }
 
