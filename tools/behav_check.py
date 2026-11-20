@@ -1444,7 +1444,7 @@ def run(args):
             verdict, items = compare(mipsfn.analyze(mine, ctx), mipsfn.analyze(orig, ctx), ctx=ctx, amap=amap)
         except Exception as e:  # one bad function must not hide the rest
             verdict, items = "HIT", [("HIT", f"analysis failed: {type(e).__name__}: {e}")]
-        verdict, tag = known.judge(verdict, "HIT", f"{uname}:{name}", items, mipsfn.code_of(mine))
+        verdict, tag = known.judge(verdict, "HIT", f"{uname}:{name}", items, mipsfn.code_key(mine), mipsfn.code_of(mine))
         counts[verdict] += 1
         pc = f" {p:.1f}%" if p is not None else ""
         line = mipsfn.gate_line(f"{uname} {name}{pc}", verdict, tag, items, "HIT", args.no_detail)

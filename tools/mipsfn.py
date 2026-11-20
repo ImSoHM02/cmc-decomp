@@ -2369,11 +2369,127 @@ def canon_names(text):
     return text
 
 
+# Fingerprint scheme 2 (gatefp1): names that the linked build places are written as their
+# addresses, so a rename, a rename chain, or a split label folded into an object
+# (D_004FE914 -> g_board_marker+0x4) leaves a known finding's fingerprint as it was.
+_CANON_IMAGE = None
+CANON_ADDRS = {}    # name -> address, consulted before build/main.elf (the selftests)
+_CANON_TOKEN = re.compile(r"(?<![\w@$.])([A-Za-z_$][\w$]*)(?:\+(0x[0-9a-fA-F]+))?(?![\w$])")
+_REGISTER = re.compile(r"(?:zero|at|v[01]|a[0-7]|t\d|s[0-8]|k[01]|gp|sp|fp|ra|f\d+|hi|lo|"
+                       r"vf\d+|vi\d+|acc)\Z")
+
+
+def canon_addr(name):
+    """The address the byte-identical build gives a symbol name (build/main.elf, or the
+    address a split name D_x/func_x/lbl_x spells), else None."""
+    global _CANON_IMAGE
+    if name in CANON_ADDRS:
+        return CANON_ADDRS[name]
+    if _CANON_IMAGE is None:
+        _CANON_IMAGE = Image()
+    _CANON_IMAGE._load()
+    a = _CANON_IMAGE.by_name.get(name)
+    if a is None:
+        # a split name, or a name config/renames.tsv traces back to one
+        m = _SPLIT_NAME.match(name) or _SPLIT_NAME.match(canon_names(name))
+        a = int(m.group(1), 16) if m else None
+    return a
+
+
+def canon_text(text):
+    """A finding's text for fingerprint scheme 2: each NAME or NAME+0xN the build places
+    becomes &ADDRESS (register names stay), anonymous label numbers are left out, and
+    what is left is mapped back to first names (canon_names)."""
+    def sub(m):
+        if _REGISTER.match(m.group(1)):
+            return m.group(0)
+        a = canon_addr(m.group(1))
+        if a is None:
+            return m.group(0)
+        return f"&{(a + int(m.group(2) or '0', 16)) & 0xFFFFFFFF:08X}"
+    return canon_names(_CANON_TOKEN.sub(sub, ANON_LABEL.sub("@", text)))
+
+
+_REL_FIELD = {R_MIPS_32: 0xFFFFFFFF, R_MIPS_26: 0x3FFFFFF, R_MIPS_HI16: 0xFFFF,
+              R_MIPS_LO16: 0xFFFF, R_MIPS_GPREL16: 0xFFFF, R_MIPS_LITERAL: 0xFFFF}
+
+
+def _rel_addends(func):
+    """[(offset, type, symbol, full addend)] in order: a REL addend read from the code, a
+    %hi with the %lo that follows it for the same symbol and a %lo with the %hi before it
+    (so %hi/%lo of D_x and of obj+0x8130 give the same symbol + addend)."""
+    words = func.words
+    items = [(off, t, s, a) for off in sorted(func.relocs) for t, s, a in func.relocs[off]]
+
+    def imm(off):
+        return words[off // 4] & 0xFFFF if off // 4 < len(words) else 0
+
+    def same(x, y):
+        return x is y or (x.name, x.shndx, x.value) == (y.name, y.shndx, y.value)
+    out = []
+    for i, (off, t, s, a) in enumerate(items):
+        if a is None:
+            w = words[off // 4] if off // 4 < len(words) else 0
+            if t == R_MIPS_HI16:
+                lo = next((x for x in items[i + 1:] if x[1] == R_MIPS_LO16 and same(x[2], s)), None)
+                a = (imm(off) << 16) + (_sx16(imm(lo[0])) if lo else 0)
+            elif t == R_MIPS_LO16:
+                hi = next((x for x in reversed(items[:i]) if x[1] == R_MIPS_HI16 and same(x[2], s)), None)
+                a = _sx16(imm(off)) + ((imm(hi[0]) << 16) if hi else 0)
+            elif t in (R_MIPS_GPREL16, R_MIPS_LITERAL):
+                a = _sx16(imm(off))
+            elif t == R_MIPS_26:
+                a = (w & 0x3FFFFFF) << 2
+            elif t == R_MIPS_32:
+                a = w
+            else:
+                a = 0
+        out.append((off, t, s, a))
+    return out
+
+
+def code_key(func):
+    """Fingerprint scheme 2's part for our code: the bytes with each relocated field
+    cleared, and each relocation as (offset, type, target). A target the build places is
+    its address (symbol + full addend), so a renamed symbol or a split label folded into
+    an object plus an addend reads the same; an anonymous label stays its bytes
+    (anon_label_key), other local data its section name, both with the addend. The
+    instructions count as a sorted list, without their order: a fold can move the
+    scheduler (fold15 swapped two independent loads in script_op_415750_15), and the
+    finding's own text still covers what the code does."""
+    words = list(func.words)
+    rel = _rel_addends(func)
+    for off, t, s, a in rel:
+        if off // 4 < len(words):
+            words[off // 4] &= ~_REL_FIELD.get(t, 0) & 0xFFFFFFFF
+    toks = [[f"{w:08x}"] for w in words]
+    for off, t, s, a in rel:
+        if ANON_LABEL.fullmatch(s.name):
+            tgt = f"{anon_label_key(s, func.elf)}+{a:x}"
+        else:
+            addr = None
+            if s.name and s.type != STT_SECTION and (not s.defined or s.bind != 0
+                                                    or _SPLIT_NAME.match(s.name)):
+                addr = canon_addr(s.name)
+            if addr is not None:
+                tgt = f"&{(addr + a) & 0xFFFFFFFF:08X}"
+            elif s.type == STT_SECTION and s.defined:
+                tgt = f"{func.elf.sections[s.shndx].name}+{a:x}"
+            else:
+                tgt = f"{canon_names(s.name)}+{a:x}"
+        if off // 4 < len(toks):
+            toks[off // 4].append(f"{t},{tgt}")
+        else:
+            toks.append([f"{off:x},{t},{tgt}"])
+    return "\n".join(sorted(" ".join(x) for x in toks)).encode()
+
+
 def code_of(func):
     """A function's bytes and relocations (offset, type, symbol, addend): what a known
-    finding's fingerprint covers besides the finding's text. A numbered anonymous label
-    (@131) is named by the bytes it labels, not its number (anon_label_key); a renamed
-    symbol by its first name (canon_names)."""
+    finding's fingerprint (scheme 1, still accepted) covers besides the finding's text. A
+    numbered anonymous label (@131) is named by the bytes it labels, not its number
+    (anon_label_key); a renamed symbol by its first name (canon_names). Scheme 2 is
+    code_key()."""
     out = bytearray(struct.pack(f"<{len(func.words)}I", *func.words))
     for off in sorted(func.relocs):
         for typ, sym, add in func.relocs[off]:
@@ -2425,24 +2541,37 @@ class KnownFindings:
         return f"{p}:{n}"
 
     def fingerprint(self, texts, code=b""):
-        """12 hex digits over the failing items' texts, with the numbers of anonymous labels
-        (@131 -> @) left out, and code (code_of)."""
+        """Scheme 2: 12 hex digits over the failing items' texts (canon_text: placed names as
+        addresses, anonymous label numbers left out) and code (code_key)."""
+        h = self._sha1("\n".join(canon_text(t) for t in texts).encode("utf-8"))
+        h.update(b"\0" + code)
+        return h.hexdigest()[:12]
+
+    def fingerprint_v1(self, texts, code=b""):
+        """Scheme 1 (before gatefp1, still accepted): the texts with anonymous label numbers
+        left out and names mapped back to first names, and code (code_of)."""
         h = self._sha1(canon_names(ANON_LABEL.sub("@", "\n".join(texts))).encode("utf-8"))
         h.update(b"\0" + code)
         return h.hexdigest()[:12]
 
-    def judge(self, verdict, fail, key, items, code=b""):
+    def judge(self, verdict, fail, key, items, code=b"", legacy=None):
         """(verdict, tag): a failing verdict whose fingerprint is listed becomes KNOWN; the
-        tag names the fingerprint (and the entry) for the printed line."""
+        tag names the fingerprint (and the entry) for the printed line. code is code_key()'s
+        bytes, legacy code_of()'s (scheme 1; code when not given): an entry may carry
+        either scheme's fingerprint, and one still on scheme 1 is printed with its scheme 2
+        fingerprint, which can replace it."""
         if verdict != fail:
             self.state.setdefault(key, "pass")
             return verdict, ""
-        fp = self.fingerprint([t for l, t in items if l == fail], code)
+        texts = [t for l, t in items if l == fail]
+        fp = self.fingerprint(texts, code)
+        fp1 = self.fingerprint_v1(texts, code if legacy is None else legacy)
         listed = self.entries.get(key, [])
         for efp, n, reason in listed:
-            if efp == fp:
+            if efp in (fp, fp1):
                 self.state[key] = "known"
-                return "KNOWN", f" [known {fp}, {self._where(n)}: {reason}]"
+                old = "" if efp == fp else f" (scheme 1; scheme 2 {fp})"
+                return "KNOWN", f" [known {efp}{old}, {self._where(n)}: {reason}]"
         self.state[key] = "fail"
         if listed:
             efp, n, _ = listed[0]
