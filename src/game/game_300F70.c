@@ -187,24 +187,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300FB0);
 /* The twin of func_00300FB0 on the second buffer set (D_004FDAA8..D_004FDAC8, jtbl_004416B0). */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301730);
 
-/* A queued sound command that does nothing and reports done (returns 1). */
+/* An empty entry of the sound command table D_00416350: returns 1 (snd_queue_dispatch ignores it)
+ * and leaves the command at the ring's read pointer, so a command of this kind would hold the queue. */
 extern "C" s32 func_00301D90(void) {
     return 1;
 }
 
-/* A queued sound command that does nothing and reports done (returns 1). */
+/* An empty entry of the sound command table D_00416350: returns 1 (snd_queue_dispatch ignores it)
+ * and leaves the command at the ring's read pointer, so a command of this kind would hold the queue. */
 extern "C" s32 func_00301DA0(void) {
     return 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301DB0);
 
-/* A queued sound command that does nothing and reports done (returns 1). */
+/* An empty entry of the sound command table D_00416350: returns 1 (snd_queue_dispatch ignores it)
+ * and leaves the command at the ring's read pointer, so a command of this kind would hold the queue. */
 extern "C" s32 func_003023F0(void) {
     return 1;
 }
 
-/* A queued sound command that does nothing and reports done (returns 1). */
+/* An empty entry of the sound command table D_00416350: returns 1 (snd_queue_dispatch ignores it)
+ * and leaves the command at the ring's read pointer, so a command of this kind would hold the queue. */
 extern "C" s32 func_00302400(void) {
     return 1;
 }
@@ -499,12 +503,20 @@ extern "C" s32 snd_cmd_select_voice_set(void) {
     return 1;
 }
 
+/* Adds a positional sound emitter for script_op_416070_19: takes the first free slot (id -1) of the
+ * 128 0x20-byte slots at g_snd + 0xA9C and stores the position (w set to 1.0), the sound id, two bytes
+ * and two floats (the script's near and far range), then clears the slot's bit at g_snd + 0x1A9C. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303B00);
 
+/* Removes the emitters of func_00303B00 that hold sound id (all of them when id is -1): stops each
+ * one's channel (snd_channel_stop), clears its bit at g_snd + 0x1A9C and frees the slot (id -1). */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303C40);
 
-/* Plays a sound at a world position (script_op_sound_play_at): measures it against the camera
- * g_camera with vec4_sub and vec3_dot (asm; the pan and volume math is open). */
+/* Puts a sound at a world position (script_op_sound_play_at: id, position, 0, volume) into the list
+ * D_0049BF88 (0x20-byte entries, D_0049C028 used, at most 5). When the id is already listed it returns -1
+ * if that entry has flag 0x100, and otherwise overwrites it only when the entry's squared camera
+ * distance times its volume is at most the new one's; a new id is appended while fewer than 5 are
+ * listed. Returns the index, -1 when the old entry stays, or 5 when the list is full. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303D40);
 
 /* Returns the dot product of the 3-vectors a and b. */
@@ -528,6 +540,9 @@ extern "C" UnkVec4f300 *vec4_sub(UnkVec4f300 *out, UnkVec4f300 *a, UnkVec4f300 *
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F90);
 
+/* Called by snd_update each frame: works on the positional sounds (D_0049BF88, D_0049C028) and the
+ * emitter slots of g_snd against g_camera, starting and stopping channels (snd_channel_play,
+ * snd_channel_stop). Its distance and pan math is still open. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003041B0);
 
 extern "C" void layer2d_text_update(Layer2DText *entry);
@@ -997,7 +1012,7 @@ extern "C" void rgba_set(u8 *rgba, u8 r, u8 g, u8 b, u8 a) {
     rgba[3] = a;
 }
 
-/* Animates item's scale to (x, y, z) over time (xform_scale_to). */
+/* Animates item's scale to (x, y, z) over time: builds the vector (x, y, z, 1.0) for xform_scale_to. */
 extern "C" void func_00309B00(void *item, s32 time, s32 mode, f32 x, f32 y, f32 z) {
     UnkVec4f300 scale;
 
