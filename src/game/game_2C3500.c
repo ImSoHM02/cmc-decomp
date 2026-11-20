@@ -986,8 +986,20 @@ extern "C" s32 script_op_marker_to_center(void) {
     return 1;
 }
 
-/* A long (11,440-byte) opcode of the marker table, run in steps, that reads the pad, sets
- * camera states and steps the board marker (board_marker_step); not read yet. */
+/* Script opcode run every frame (returns 0x80 to wait) while the player moves the board cursor
+ * and the camera; a decision button jumps to one of the operand's 16-bit offsets (returns 0x81).
+ * Step 0: clears the step timer (8.0 under a battle-state condition), func_003270B0(0x45F).
+ * Step 1: unless flag 0x45F, func_003AE940; two buttons (pad 0x102 bits 0x800/0x400) step the
+ *   marker (board_marker_step +1/-1), 0x100/0x200 turn the camera 90 degrees over 30 frames
+ *   (xform_turn_to_angles, a sound) and go to wait steps 20-23/30-33 (xform_rot_is_animating);
+ *   the analog stick (pad 0x132/0x133) moves the camera in camera states 0xB/0xC/0x17/0x18,
+ *   which are switched back with camera_set_state.
+ * Step 2: buttons 0x4000/0x2000/0x1000/0x8000/1 (and 0x7000 in camera state 0xD) take operand
+ *   offsets 0-5 and leave; the other stick (pad 0x130/0x131) or the held d-pad (0x100 bits
+ *   0x10-0x80) moves the cursor along the camera heading (1.5 times faster, at most 3, while
+ *   0x2000 is held), which sets g_cursor_cell_x/y and board_highlight_show marks the cell.
+ * Step 3: moves the marker onto the cursor cell at its height (board_cell_world_height,
+ *   xform_move_to); step 12 copies the marker's position. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415500_3);
 
 extern "C" s32 board_cursor_hit_test(void);
