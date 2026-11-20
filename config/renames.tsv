@@ -5180,3 +5180,39 @@ func_00302FC0	snd_cmd_voice_song	function	bigname7	sound command kind 0x15 (g_sn
 func_00301DB0	snd_cmd_voice_play	function	bigname7	sound command kind 0x0C (g_snd_cmd_handlers entry 12, the voice command script ops queue): waits for the playing voice (RPC 0x011B0000), reads the voice's file record into a 0x50000 buffer and hands it to the IOP with snd_load_queue_add(0x041C0001), then frees the buffer
 func_0034F160	script_op_points_edit_status	function	bigname7	message text of the points editor: for three player stats (0x1E cap 400, 0x20 cap 999, 0x1D cap 100) the value now and with the new points of g_point_alloc (+2, +0, +0xC), a rise mark and a ten-step bar
 func_00337FF0	entry_apply_tint	function	bigname7	track_apply_tint on the entry's track 0xCC, then animates its colour node (0x10C->0x58) to the track's RGBA bytes at 0x40 less the g_scene colour and sets the diffuse of its material attribute at 0xE0 to them
+# avname1, 2026-11-21
+vfunc5C__6igNodeFv	hasChildren__6igNodeFv	function	avname1	igNode slot 0x5C: false for a plain node; igGroup's override returns _childList's count > 0 (the only override)
+vfunc5C__7igGroupFv	hasChildren__7igGroupFv	function	avname1	override of vfunc5C__6igNodeFv (same slot, see its row)
+vfunc68__6igNodeFib	setFlagBits__6igNodeFib	function	avname1	igNode slot 0x68 (flags, on): ORs flags into _flags when on is true and clears them otherwise; igGeometry's override does the same, then maps _flags bits 8 and 4 to its geometry set attribute's _renderListState; igNode's slot 0x20 calls it with (slot 0x70, true) on a new node, igLightSet's with (1, true)
+vfunc68__10igGeometryFib	setFlagBits__10igGeometryFib	function	avname1	override of vfunc68__6igNodeFib (same slot, see its row)
+vfunc70__6igNodeFv	getDefaultFlags__6igNodeFv	function	avname1	igNode slot 0x70: the _flags bits a new node turns on, read only by igNode's slot 0x20 (setFlagBits(vfunc70(), true) when arg is 0); 0 for igNode, 1 for igLightSet, 2 for igTransform
+vfunc70__10igLightSetFv	getDefaultFlags__10igLightSetFv	function	avname1	override of vfunc70__6igNodeFv (same slot, see its row)
+vfunc70__11igTransformFv	getDefaultFlags__11igTransformFv	function	avname1	override of vfunc70__6igNodeFv (same slot, see its row)
+vfunc64__6igNodeFPC11igMatrix44f	applyMatrix__6igNodeFPC11igMatrix44f	function	avname1	igNode slot 0x64 (matrix): bakes the matrix into what the node holds; empty in igNode, igGroup passes it to each child's 0x64, igGeometry transforms the vertices of its geometry attributes (slot 0x7C), igLightSet moves each light's position and direction, igTransform multiplies _m by it or hands it to its transform source
+vfunc64__10igGeometryFPC11igMatrix44f	applyMatrix__10igGeometryFPC11igMatrix44f	function	avname1	override of vfunc64__6igNodeFPC11igMatrix44f (same slot, see its row)
+vfunc64__7igGroupFPC11igMatrix44f	applyMatrix__7igGroupFPC11igMatrix44f	function	avname1	override of vfunc64__6igNodeFPC11igMatrix44f (same slot, see its row)
+vfunc64__10igLightSetFPC11igMatrix44f	applyMatrix__10igLightSetFPC11igMatrix44f	function	avname1	override of vfunc64__6igNodeFPC11igMatrix44f (same slot, see its row)
+vfunc64__15igMorphInstanceFPC11igMatrix44f	applyMatrix__15igMorphInstanceFPC11igMatrix44f	function	avname1	override of vfunc64__6igNodeFPC11igMatrix44f (same slot, see its row)
+vfunc64__11igTransformFPC11igMatrix44f	applyMatrix__11igTransformFPC11igMatrix44f	function	avname1	override of vfunc64__6igNodeFPC11igMatrix44f (same slot, see its row)
+vfunc68__6igAttrFv	releaseContextData__6igAttrFv	function	avname1	igAttr slot 0x68: frees what the attribute holds in the visual context; empty in igAttr, igTextureAttr frees _texId, igLightAttr gives its light id back, igRenderListAttr its render-list handle, igGeometryAttr its vertex and index array data, igGeometrySetAttr its attributes' and its render list; the 0x2C overrides and node slot 0x74 (igAttrSet, igGeometry, igLightSet, igShader) call it
+vfunc68__17igDisplayListAttrFv	releaseContextData__17igDisplayListAttrFv	function	avname1	override of vfunc68__6igAttrFv (same slot, see its row)
+vfunc68__14igGeometryAttrFv	releaseContextData__14igGeometryAttrFv	function	avname1	override of vfunc68__6igAttrFv (same slot, see its row)
+vfunc68__17igGeometrySetAttrFv	releaseContextData__17igGeometrySetAttrFv	function	avname1	override of vfunc68__6igAttrFv (same slot, see its row)
+vfunc68__11igLightAttrFv	releaseContextData__11igLightAttrFv	function	avname1	override of vfunc68__6igAttrFv (same slot, see its row)
+vfunc68__16igRenderListAttrFv	releaseContextData__16igRenderListAttrFv	function	avname1	override of vfunc68__6igAttrFv (same slot, see its row)
+vfunc68__13igTextureAttrFv	releaseContextData__13igTextureAttrFv	function	avname1	override of vfunc68__6igAttrFv (same slot, see its row)
+vfunc68__17igTextureBindAttrFv	releaseContextData__17igTextureBindAttrFv	function	avname1	override of vfunc68__6igAttrFv (same slot, see its row)
+vfunc58__6igInfoFPCc	findObject__6igInfoFPCc	function	avname1	igInfo slot 0x58 (name): returns the object the info holds under name or NULL; igInfo reads the reference field called name through its meta object, igSceneInfo returns _sceneGraph for its own name, igTextureInfo searches _textureList by description (slot 0x90), igAnimationDatabase searches its skeleton, skin and animation lists by igNamedObject name
+vfunc58__19igAnimationDatabaseFPCc	findObject__19igAnimationDatabaseFPCc	function	avname1	override of vfunc58__6igInfoFPCc (same slot, see its row)
+vfunc58__11igSceneInfoFPCc	findObject__11igSceneInfoFPCc	function	avname1	override of vfunc58__6igInfoFPCc (same slot, see its row)
+vfunc58__12igShaderInfoFPCc	findObject__12igShaderInfoFPCc	function	avname1	override of vfunc58__6igInfoFPCc (same slot, see its row)
+vfunc58__13igTextureInfoFPCc	findObject__13igTextureInfoFPCc	function	avname1	override of vfunc58__6igInfoFPCc (same slot, see its row)
+vfunc6C__12igContextExtFP9igContext	attachToContext__12igContextExtFP9igContext	function	avname1	igContextExt slot 0x6C (context): igContext slot 0x60 calls it once with itself after creating the extension, accepting it (slot 0x68) and adding it to _pExtInstances; empty in igContextExt, every override stores the context in _context (igPsx2BlendEquationExt only when unset; igPsx2UserUCodeExt also looks up the context's _pDLists and _currentDListHandle meta fields)
+vfunc6C__16igPointSpriteExtFP9igContext	attachToContext__16igPointSpriteExtFP9igContext	function	avname1	override of vfunc6C__12igContextExtFP9igContext (same slot, see its row)
+vfunc6C__22igPsx2BlendEquationExtFP9igContext	attachToContext__22igPsx2BlendEquationExtFP9igContext	function	avname1	override of vfunc6C__12igContextExtFP9igContext (same slot, see its row)
+vfunc6C__14igPsx2DecalExtFP9igContext	attachToContext__14igPsx2DecalExtFP9igContext	function	avname1	override of vfunc6C__12igContextExtFP9igContext (same slot, see its row)
+vfunc6C__16igPsx2DisableExtFP9igContext	attachToContext__16igPsx2DisableExtFP9igContext	function	avname1	override of vfunc6C__12igContextExtFP9igContext (same slot, see its row)
+vfunc6C__21igPsx2MultiTextureExtFP9igContext	attachToContext__21igPsx2MultiTextureExtFP9igContext	function	avname1	override of vfunc6C__12igContextExtFP9igContext (same slot, see its row)
+vfunc6C__20igPsx2PointSpriteExtFP9igContext	attachToContext__20igPsx2PointSpriteExtFP9igContext	function	avname1	override of vfunc6C__12igContextExtFP9igContext (same slot, see its row)
+vfunc6C__16igPsx2ScissorExtFP9igContext	attachToContext__16igPsx2ScissorExtFP9igContext	function	avname1	override of vfunc6C__12igContextExtFP9igContext (same slot, see its row)
+vfunc6C__18igPsx2UserUCodeExtFP9igContext	attachToContext__18igPsx2UserUCodeExtFP9igContext	function	avname1	override of vfunc6C__12igContextExtFP9igContext (same slot, see its row)
