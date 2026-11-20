@@ -4682,3 +4682,5 @@ func_003132A0	node_tree_anim_duration	function	read50	maximum of igTransformSequ
 # orchestrator, 2026-11-20 (fold10 proposals)
 battle_side_setup_list	window_menu_setup	function	fold10	sets up a WindowMenu (count, rows, columns, position) of BattleMgr.menus
 WindowMenu.base	chosen	field	fold10	the chosen item: the script jumps by it
+# cdraft10, 2026-11-20
+func_003401E0	image2d_bank_find_free	function	cdraft10	from the bank's last slot down, the first whose object lacks flag 1 and whose bit in the bank's map (0x4) is clear; -1 if none (callers: g_image2d_bank)

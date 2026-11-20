@@ -8,6 +8,18 @@
 rom:0xC3F0C reloc:MIPS_HI16 symbol:D_003F3970 addend:-0x40000
 rom:0xC3F10 reloc:MIPS_LO16 symbol:D_003F3970 addend:-0x40000
 
+// script_op_cards_store_actor_levels: g_battle_state.parts[0x115 * 5] (bytes 3 and 2 of the part at
+// 0xF08 + 0xAD0); D_00490CE8 is the split's label for `parts`, so the C's g_battle_state + 0x19DB/0x19DA
+// is written against g_battle_state (cdraft10).
+rom:0x1DD114 reloc:MIPS_HI16 symbol:g_battle_state addend:0x19DB
+rom:0x1DD13C reloc:MIPS_LO16 symbol:g_battle_state addend:0x19DB
+rom:0x1DD148 reloc:MIPS_HI16 symbol:g_battle_state addend:0x19DB
+rom:0x1DD14C reloc:MIPS_LO16 symbol:g_battle_state addend:0x19DB
+rom:0x1DD150 reloc:MIPS_HI16 symbol:g_battle_state addend:0x19DA
+rom:0x1DD154 reloc:MIPS_LO16 symbol:g_battle_state addend:0x19DA
+rom:0x1DD160 reloc:MIPS_HI16 symbol:g_battle_state addend:0x19DA
+rom:0x1DD168 reloc:MIPS_LO16 symbol:g_battle_state addend:0x19DA
+
 // Not needed when the fold lands on a real data label: objdiff pairs vfunc400's
 // D_00471F30 - 0xF0 with the split's D_00471E40 (lane rename33).
 

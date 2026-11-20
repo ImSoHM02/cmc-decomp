@@ -530,20 +530,17 @@ s32 script_op_actor_move_forward(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
     f32 scale = (u16)((op[2] << 8) | op[1]);
-    u16 time = (op[4] << 8) | op[3];
-    u32 mode = op[5] | (op[6] << 8) | (op[7] << 16) | (op[8] << 24);
-    f32 v[4];
+    s32 time = (u16)((op[4] << 8) | op[3]);
+    u32 mode = (op[8] << 24) | (op[7] << 16) | (op[6] << 8) | op[5];
+    igVec4f v;
     f32 *src = func_00377B90(actor);
 
     v[0] = src[0];
     v[1] = src[1];
     v[2] = src[2];
     v[3] = src[3];
-    v[0] *= scale;
-    v[1] *= scale;
-    v[2] *= scale;
-    v[3] *= scale;
-    xform_move_by(actor, v, time, mode);
+    v.set(scale * v[0], scale * v[1], scale * v[2], scale * v[3]);
+    xform_move_by(actor, &v[0], time, mode);
     g_script_data.pos += 4;
     return 1;
 }

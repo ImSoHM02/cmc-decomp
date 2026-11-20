@@ -301,6 +301,7 @@ void ai_select_actors(BattleAI *ai, u16 mask) {
     s32 count = 0;
     UnkActorInfo *info;
     u16 id;
+    u16 cost;
     u8 player = g_battle_player;
 
     for (i = 0; i < 32; i++) {
@@ -315,7 +316,8 @@ void ai_select_actors(BattleAI *ai, u16 mask) {
             if (info->bits11.bit0) {
                 continue;
             }
-            if ((u16)g_board_actors[i].cost > g_battle_state.players[player].unk00) {
+            cost = g_board_actors[i].cost;
+            if (cost > g_battle_state.players[player].unk00) {
                 continue;
             }
             id = info->id;

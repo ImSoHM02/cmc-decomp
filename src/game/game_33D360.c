@@ -12,10 +12,10 @@ extern "C" void xform_reset(void *pose);
 extern "C" void func_0014F780(void *p);
 extern "C" void func_0014F610(void *p);
 
-/* A list of `count` items at unk0 (func_00340150 releases one) and a block at unk4. */
+/* A list of `count` items at unk0 (func_00340150 releases one) and a bit map of used slots at unk4. */
 typedef struct UnkRec33D {
     /* 0x0 */ void **unk0;
-    /* 0x4 */ void *unk4;
+    /* 0x4 */ u8 *unk4; /* a bit per slot (func_003401E0) */
     /* 0x8 */ u16 count;
     /* 0xA */ s16 unkA;
 
@@ -1011,8 +1011,22 @@ extern "C" void image2d_load_or_copy(UnkRec33D *rec, s32 handle, u32 *id, s32 ar
 /* Frees the object at slot `index` of the bank (image2d_free). */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340150);
 
-/* Called by anim2d_res_create_2d and anim2d_inst_create_2d on the bank; not read yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003401E0);
+/* Finds a free slot of the bank (anim2d_res_create_2d, anim2d_inst_create_2d), from the last down:
+ * one whose object is not live (flag 1) and whose bit in the map is clear; -1 when none is free. */
+extern "C" s32 func_003401E0(UnkRec33D *rec) {
+    s32 i;
+    s32 used;
+
+    for (i = rec->count - 1; i >= 0; i--) {
+        if (!(((UnkLight *)rec->unk0[i])->flags & 1)) {
+            used = ((1 << (i & 7)) & rec->unk4[i >> 3]) ? 1 : 0;
+            if (!used) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
 
 /* Called by script opcode script_op_anim2d_borrow_object; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340270);
