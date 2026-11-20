@@ -721,6 +721,8 @@ extern "C" void func_001169E0() {
     }
 }
 
+/* Builds a throwaway igVirtualCFuncMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igVirtualCFuncMetaField::instantiateVtable() {
     igVirtualCFuncMetaField* object = new (0) igVirtualCFuncMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -728,10 +730,13 @@ void* igVirtualCFuncMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igVirtualCFuncMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igVirtualCFuncMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igVirtualCFuncMetaField's meta object
+   (base igMetaField, instance size 0x34; depends on func_00116C40). */
 igObjectRef igVirtualCFuncMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00116C40, NULL};
     func_001169E0();
@@ -742,6 +747,8 @@ igObjectRef igVirtualCFuncMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igVirtualCFuncMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igVirtualCFuncMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -749,6 +756,7 @@ igMetaObject* igVirtualCFuncMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igMetaField's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igMetaField::getStaticMeta() {
     return _Meta;
 }
@@ -792,6 +800,8 @@ extern "C" igObject* func_00116D70(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igUnsignedShortMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedShortMetaField::instantiateVtable() {
     igUnsignedShortMetaField* object = new (0) igUnsignedShortMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -799,6 +809,7 @@ void* igUnsignedShortMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedShortMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igUnsignedShortMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -830,6 +841,8 @@ extern "C" void func_00116FE0() {
     }
 }
 
+/* Builds a throwaway igUnsignedShortArrayMetaField (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedShortArrayMetaField::instantiateVtable() {
     igUnsignedShortArrayMetaField* object = new (0) igUnsignedShortArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -837,10 +850,14 @@ void* igUnsignedShortArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedShortArrayMetaField by handing its arkRegister to the meta system
+   (0x15E780). */
 void igUnsignedShortArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igUnsignedShortArrayMetaField's meta
+   object (base igUnsignedShortMetaField, instance size 0x38; depends on func_00117320). */
 igObjectRef igUnsignedShortArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00117320, NULL};
     func_001169E0();
@@ -851,6 +868,8 @@ igObjectRef igUnsignedShortArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igUnsignedShortArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igUnsignedShortArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -858,12 +877,15 @@ igMetaObject* igUnsignedShortArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igUnsignedShortMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igUnsignedShortMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igUnsignedShortArrayMetaField_k_num;
 
+/* Adds igUnsignedShortArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igUnsignedShortArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -916,6 +938,8 @@ extern "C" igObject* func_00117450(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igUnsignedLongMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedLongMetaField::instantiateVtable() {
     igUnsignedLongMetaField* object = new (0) igUnsignedLongMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -923,6 +947,7 @@ void* igUnsignedLongMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedLongMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igUnsignedLongMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -954,6 +979,8 @@ extern "C" void func_001176C0() {
     }
 }
 
+/* Builds a throwaway igUnsignedLongArrayMetaField (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedLongArrayMetaField::instantiateVtable() {
     igUnsignedLongArrayMetaField* object = new (0) igUnsignedLongArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -961,10 +988,14 @@ void* igUnsignedLongArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedLongArrayMetaField by handing its arkRegister to the meta system
+   (0x15E780). */
 void igUnsignedLongArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igUnsignedLongArrayMetaField's meta
+   object (base igUnsignedLongMetaField, instance size 0x38; depends on func_00117A00). */
 igObjectRef igUnsignedLongArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00117A00, NULL};
     func_001169E0();
@@ -975,6 +1006,8 @@ igObjectRef igUnsignedLongArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igUnsignedLongArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igUnsignedLongArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -982,12 +1015,15 @@ igMetaObject* igUnsignedLongArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igUnsignedLongMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igUnsignedLongMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igUnsignedLongArrayMetaField_k_num;
 
+/* Adds igUnsignedLongArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igUnsignedLongArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -1040,6 +1076,8 @@ extern "C" igObject* func_00117B30(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igUnsignedIntMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedIntMetaField::instantiateVtable() {
     igUnsignedIntMetaField* object = new (0) igUnsignedIntMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1047,6 +1085,7 @@ void* igUnsignedIntMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedIntMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igUnsignedIntMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -1078,11 +1117,15 @@ extern "C" void func_00117DA0() {
     }
 }
 
+/* Registers igUnsignedIntArrayMetaField when needed and returns a new instance made in the given
+   memory pool. */
 igUnsignedIntArrayMetaField* igUnsignedIntArrayMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igUnsignedIntArrayMetaField*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igUnsignedIntArrayMetaField (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedIntArrayMetaField::instantiateVtable() {
     igUnsignedIntArrayMetaField* object = new (0) igUnsignedIntArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1090,10 +1133,13 @@ void* igUnsignedIntArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedIntArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igUnsignedIntArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igUnsignedIntArrayMetaField's meta object
+   (base igUnsignedIntMetaField, instance size 0x38; depends on func_00118120). */
 igObjectRef igUnsignedIntArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00118120, NULL};
     func_001169E0();
@@ -1104,6 +1150,8 @@ igObjectRef igUnsignedIntArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igUnsignedIntArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igUnsignedIntArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1111,12 +1159,15 @@ igMetaObject* igUnsignedIntArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igUnsignedIntMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igUnsignedIntMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igUnsignedIntArrayMetaField_k_num;
 
+/* Adds igUnsignedIntArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igUnsignedIntArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -1144,11 +1195,15 @@ extern "C" void func_00118120() {
     }
 }
 
+/* Registers igUnsignedCharMetaField when needed and returns a new instance made in the given
+   memory pool. */
 igUnsignedCharMetaField* igUnsignedCharMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igUnsignedCharMetaField*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igUnsignedCharMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedCharMetaField::instantiateVtable() {
     igUnsignedCharMetaField* object = new (0) igUnsignedCharMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1156,10 +1211,13 @@ void* igUnsignedCharMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedCharMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igUnsignedCharMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igUnsignedCharMetaField's meta object
+   (base igMetaField, instance size 0x34; depends on func_001183F0). */
 igObjectRef igUnsignedCharMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_001183F0, NULL};
     func_001169E0();
@@ -1170,6 +1228,8 @@ igObjectRef igUnsignedCharMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igUnsignedCharMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igUnsignedCharMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1196,6 +1256,8 @@ extern "C" igMetaField* func_00118480(igMemoryPool* pool) {
     return (igMetaField*)func_0015D620(igUnsignedCharArrayMetaField::_Meta, pool);
 }
 
+/* Builds a throwaway igUnsignedCharArrayMetaField (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedCharArrayMetaField::instantiateVtable() {
     igUnsignedCharArrayMetaField* object = new (0) igUnsignedCharArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1203,10 +1265,14 @@ void* igUnsignedCharArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedCharArrayMetaField by handing its arkRegister to the meta system
+   (0x15E780). */
 void igUnsignedCharArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igUnsignedCharArrayMetaField's meta
+   object (base igUnsignedCharMetaField, instance size 0x38; depends on func_00118780). */
 igObjectRef igUnsignedCharArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00118780, NULL};
     func_001169E0();
@@ -1217,6 +1283,8 @@ igObjectRef igUnsignedCharArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igUnsignedCharArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igUnsignedCharArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1224,12 +1292,15 @@ igMetaObject* igUnsignedCharArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igUnsignedCharMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igUnsignedCharMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igUnsignedCharArrayMetaField_k_num;
 
+/* Adds igUnsignedCharArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igUnsignedCharArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -1257,15 +1328,19 @@ extern "C" void func_00118780() {
     }
 }
 
+/* Registers igTimer when needed and returns a new instance made in the given memory pool. */
 igTimer* igTimer::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igTimer*)func_0015D620(_Meta, pool);
 }
 
+/* Registers igTimer by handing its arkRegister to the meta system (0x15E780). */
 void igTimer::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTimer's meta object (base igObject,
+   instance size 0x8, abstract). */
 igObjectRef igTimer::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -1273,6 +1348,7 @@ igObjectRef igTimer::arkRegister() {
     return list;
 }
 
+/* Returns igTimer's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igTimer::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1280,10 +1356,12 @@ igMetaObject* igTimer::getClassMeta() {
     return _Meta;
 }
 
+/* Sets the abstract proxy, so that instantiating igTimer makes a igLongTimer. */
 void igTimer::arkRegisterFields() {
     _Meta->_abstractProxy = igLongTimer::getClassMeta;
 }
 
+/* Returns igLongTimer's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igLongTimer::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1291,15 +1369,19 @@ igMetaObject* igLongTimer::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igThreadManager when needed and returns a new instance made in the given memory pool. */
 igThreadManager* igThreadManager::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igThreadManager*)func_0015D620(_Meta, pool);
 }
 
+/* Registers igThreadManager by handing its arkRegister to the meta system (0x15E780). */
 void igThreadManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igThreadManager's meta object (base
+   igObject, instance size 0x10, abstract; depends on igNonRefCountedThreadList and igSemaphore). */
 igObjectRef igThreadManager::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igNonRefCountedThreadList::registerClass, igSemaphore::registerClass, NULL};
     func_001169E0();
@@ -1309,6 +1391,8 @@ igObjectRef igThreadManager::arkRegister() {
     return list;
 }
 
+/* Returns igThreadManager's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igThreadManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1319,6 +1403,9 @@ igMetaObject* igThreadManager::getClassMeta() {
 igMetaField* igThreadManager_k_threadList;
 igMetaField* igThreadManager_k_sema;
 
+/* Adds igThreadManager's own meta-fields after the inherited ones: `_threadList`, `_sema` (object
+   references of igNonRefCountedThreadList, igSemaphore). Sets the abstract proxy, so that
+   instantiating igThreadManager makes a igPsx2ThreadManager. */
 void igThreadManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_threadList", "_sema"};
@@ -1347,6 +1434,8 @@ void igThreadManager::arkRegisterFields() {
     func_0015E080(func_00118D10);
 }
 
+/* Returns igPsx2ThreadManager's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igPsx2ThreadManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1411,15 +1500,19 @@ extern "C" igMetaEnum* func_00118E40() {
     return D_0046F448;
 }
 
+/* Registers igThread when needed and returns a new instance made in the given memory pool. */
 igThread* igThread::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igThread*)func_0015D620(_Meta, pool);
 }
 
+/* Registers igThread by handing its arkRegister to the meta system (0x15E780). */
 void igThread::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igThread's meta object (base
+   igNamedObject, instance size 0x30, abstract). */
 igObjectRef igThread::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(true, &_Meta, igNamedObject::arkRegister,
@@ -1428,6 +1521,7 @@ igObjectRef igThread::arkRegister() {
     return list;
 }
 
+/* Returns igThread's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igThread::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1435,6 +1529,8 @@ igMetaObject* igThread::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igNamedObject's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igNamedObject::getStaticMeta() {
     return _Meta;
 }
@@ -1450,6 +1546,9 @@ igMetaField* igThread_k_function;
 igMetaField* igThread_k_isMaster;
 igMetaField* igThread_k_userStack;
 
+/* Adds igThread's own meta-fields after the inherited ones: `_priority`, `_type`, `_scope`,
+   `_state`, `_arg`, `_stack`, `_stackSize`, `_function`, `_isMaster`, `_userStack`. Sets the
+   abstract proxy, so that instantiating igThread makes a igPsx2Thread. */
 void igThread::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_00128E30, func_00128E30, func_00128E30, func_0011D500, func_0011D500, func_00117A90, func_0011D500, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_priority", "_type", "_scope", "_state", "_arg", "_stack", "_stackSize", "_function", "_isMaster", "_userStack"};
@@ -1488,6 +1587,7 @@ void igThread::arkRegisterFields() {
     _Meta->_abstractProxy = igPsx2Thread::getClassMeta;
 }
 
+/* Returns igPsx2Thread's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igPsx2Thread::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1495,6 +1595,8 @@ igMetaObject* igPsx2Thread::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igNonRefCountedThreadList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igNonRefCountedThreadList::instantiateVtable() {
     igNonRefCountedThreadList* object = new (0) igNonRefCountedThreadList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1502,10 +1604,13 @@ void* igNonRefCountedThreadList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igNonRefCountedThreadList by handing its arkRegister to the meta system (0x15E780). */
 void igNonRefCountedThreadList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igNonRefCountedThreadList's meta object
+   (base igNonRefCountedObjectList, instance size 0x14; depends on igThread). */
 igObjectRef igNonRefCountedThreadList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igThread::registerClass, NULL};
     func_001169E0();
@@ -1516,6 +1621,8 @@ igObjectRef igNonRefCountedThreadList::arkRegister() {
     return list;
 }
 
+/* Returns igNonRefCountedThreadList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igNonRefCountedThreadList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1523,6 +1630,8 @@ igMetaObject* igNonRefCountedThreadList::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igThreadList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igThreadList::instantiateVtable() {
     igThreadList* object = new (0) igThreadList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1530,10 +1639,13 @@ void* igThreadList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igThreadList by handing its arkRegister to the meta system (0x15E780). */
 void igThreadList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igThreadList's meta object (base
+   igObjectList, instance size 0x14; depends on igThread). */
 igObjectRef igThreadList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igThread::registerClass, NULL};
     func_001169E0();
@@ -1543,6 +1655,7 @@ igObjectRef igThreadList::arkRegister() {
     return list;
 }
 
+/* Returns igThreadList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igThreadList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1550,11 +1663,14 @@ igMetaObject* igThreadList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igSymbolTable when needed and returns a new instance made in the given memory pool. */
 igSymbolTable* igSymbolTable::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igSymbolTable*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igSymbolTable (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igSymbolTable::instantiateVtable() {
     igSymbolTable* object = new (0) igSymbolTable;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1562,10 +1678,14 @@ void* igSymbolTable::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igSymbolTable by handing its arkRegister to the meta system (0x15E780). */
 void igSymbolTable::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igSymbolTable's meta object (base
+   igObject, instance size 0x2C; depends on igUnsignedIntListNoClean and igIntListNoClean and
+   igStringTable). */
 igObjectRef igSymbolTable::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igUnsignedIntListNoClean::registerClass, igIntListNoClean::registerClass, igStringTable::registerClass, NULL};
     func_001169E0();
@@ -1575,6 +1695,7 @@ igObjectRef igSymbolTable::arkRegister() {
     return list;
 }
 
+/* Returns igSymbolTable's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igSymbolTable::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1592,6 +1713,10 @@ igMetaField* igSymbolTable_k_hashIndex;
 igMetaField* igSymbolTable_k_symbolNames;
 igMetaField* igSymbolTable_k_sourceFileNames;
 
+/* Adds igSymbolTable's own meta-fields after the inherited ones: `_capacity`, `_hashCapacity`,
+   `_lowAddress`, `_highAddress`, `_hashIncrement`, `_symbols`, `_hashIndex`, `_symbolNames`,
+   `_sourceFileNames` (object references of igUnsignedIntListNoClean, igIntListNoClean,
+   igStringTable, igStringTable). */
 void igSymbolTable::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_00117A90, func_00117A90, func_00117A90, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_lowAddress", "_highAddress", "_hashIncrement", "_symbols", "_hashIndex", "_symbolNames", "_sourceFileNames"};
@@ -1631,11 +1756,15 @@ void igSymbolTable::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igStructMetaField when needed and returns a new instance made in the given memory
+   pool. */
 igStructMetaField* igStructMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igStructMetaField*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igStructMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igStructMetaField::instantiateVtable() {
     igStructMetaField* object = new (0) igStructMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1643,10 +1772,13 @@ void* igStructMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStructMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igStructMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStructMetaField's meta object (base
+   igMetaField, instance size 0x38; depends on func_00119E90). */
 igObjectRef igStructMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00119E90, NULL};
     func_001169E0();
@@ -1657,6 +1789,8 @@ igObjectRef igStructMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igStructMetaField's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igStructMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1667,6 +1801,7 @@ igMetaObject* igStructMetaField::getClassMeta() {
 igMetaField* igStructMetaField_k_size;
 igMetaField* igStructMetaField_k_alignment;
 
+/* Adds igStructMetaField's own meta-fields after the inherited ones: `_alignment`. */
 void igStructMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_alignment"};
@@ -1702,11 +1837,14 @@ extern "C" void func_00119E90() {
     }
 }
 
+/* Registers igStringTable when needed and returns a new instance made in the given memory pool. */
 igStringTable* igStringTable::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igStringTable*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igStringTable (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igStringTable::instantiateVtable() {
     igStringTable* object = new (0) igStringTable;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1714,10 +1852,13 @@ void* igStringTable::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStringTable by handing its arkRegister to the meta system (0x15E780). */
 void igStringTable::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStringTable's meta object (base
+   igObject, instance size 0x18; depends on igCharListNoClean and igIntListNoClean). */
 igObjectRef igStringTable::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igCharListNoClean::registerClass, igIntListNoClean::registerClass, NULL};
     func_001169E0();
@@ -1727,6 +1868,7 @@ igObjectRef igStringTable::arkRegister() {
     return list;
 }
 
+/* Returns igStringTable's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igStringTable::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1739,6 +1881,8 @@ igMetaField* igStringTable_k_hashCapacity;
 igMetaField* igStringTable_k_strings;
 igMetaField* igStringTable_k_hashIndex;
 
+/* Adds igStringTable's own meta-fields after the inherited ones: `_capacity`, `_hashCapacity`,
+   `_strings`, `_hashIndex` (object references of igCharListNoClean, igIntListNoClean). */
 void igStringTable::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_strings", "_hashIndex"};
@@ -1763,11 +1907,14 @@ void igStringTable::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igStringRefList when needed and returns a new instance made in the given memory pool. */
 igStringRefList* igStringRefList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igStringRefList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igStringRefList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igStringRefList::instantiateVtable() {
     igStringRefList* object = new (0) igStringRefList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1775,10 +1922,13 @@ void* igStringRefList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStringRefList by handing its arkRegister to the meta system (0x15E780). */
 void igStringRefList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStringRefList's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igStringRefList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -1787,6 +1937,8 @@ igObjectRef igStringRefList::arkRegister() {
     return list;
 }
 
+/* Returns igStringRefList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igStringRefList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1811,11 +1963,14 @@ void igStringRefList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Registers igStringObjList when needed and returns a new instance made in the given memory pool. */
 igStringObjList* igStringObjList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igStringObjList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igStringObjList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igStringObjList::instantiateVtable() {
     igStringObjList* object = new (0) igStringObjList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1823,10 +1978,13 @@ void* igStringObjList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStringObjList by handing its arkRegister to the meta system (0x15E780). */
 void igStringObjList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStringObjList's meta object (base
+   igObjectList, instance size 0x14; depends on igStringObj). */
 igObjectRef igStringObjList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringObj::registerClass, NULL};
     func_001169E0();
@@ -1836,6 +1994,8 @@ igObjectRef igStringObjList::arkRegister() {
     return list;
 }
 
+/* Returns igStringObjList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igStringObjList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1843,11 +2003,14 @@ igMetaObject* igStringObjList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igStringObj when needed and returns a new instance made in the given memory pool. */
 igStringObj* igStringObj::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igStringObj*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igStringObj (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igStringObj::instantiateVtable() {
     igStringObj* object = new (0) igStringObj;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1855,10 +2018,13 @@ void* igStringObj::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStringObj by handing its arkRegister to the meta system (0x15E780). */
 void igStringObj::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStringObj's meta object (base igObject,
+   instance size 0x10). */
 igObjectRef igStringObj::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -1867,6 +2033,7 @@ igObjectRef igStringObj::arkRegister() {
     return list;
 }
 
+/* Returns igStringObj's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igStringObj::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1877,6 +2044,7 @@ igMetaObject* igStringObj::getClassMeta() {
 igMetaField* igStringObj_k_buffer;
 igMetaField* igStringObj_k_length;
 
+/* Adds igStringObj's own meta-fields after the inherited ones: `_buffer`, `_length`. */
 void igStringObj::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_00117A90};
     static const char* names[] = {"_buffer", "_length"};
@@ -1924,6 +2092,8 @@ extern "C" igObject* func_0011AC30(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igStringMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igStringMetaField::instantiateVtable() {
     igStringMetaField* object = new (0) igStringMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1931,6 +2101,7 @@ void* igStringMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStringMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igStringMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -1948,6 +2119,8 @@ igMetaObject* igStringMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igRefMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igRefMetaField::getStaticMeta() {
     return _Meta;
 }
@@ -1956,6 +2129,7 @@ igMetaField* igStringMetaField_k_shallowCopyMethod;
 igMetaField* igStringMetaField_k_destruct;
 igMetaField* igStringMetaField_k_refCounted;
 
+/* Adds igStringMetaField's own meta-fields after the inherited ones: `_refCounted`. */
 void igStringMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_refCounted"};
@@ -1997,6 +2171,8 @@ extern "C" void func_0011B080() {
     }
 }
 
+/* Builds a throwaway igStringArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igStringArrayMetaField::instantiateVtable() {
     igStringArrayMetaField* object = new (0) igStringArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2004,10 +2180,13 @@ void* igStringArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStringArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igStringArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStringArrayMetaField's meta object
+   (base igStringMetaField, instance size 0x40; depends on func_0011B3D0). */
 igObjectRef igStringArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_0011B3D0, NULL};
     func_001169E0();
@@ -2018,6 +2197,8 @@ igObjectRef igStringArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igStringArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igStringArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2025,12 +2206,15 @@ igMetaObject* igStringArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igStringMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igStringMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igStringArrayMetaField_k_num;
 
+/* Adds igStringArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igStringArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -2083,6 +2267,8 @@ extern "C" igObject* func_0011B500(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igShortMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igShortMetaField::instantiateVtable() {
     igShortMetaField* object = new (0) igShortMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2090,6 +2276,7 @@ void* igShortMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igShortMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igShortMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2121,6 +2308,8 @@ extern "C" void func_0011B770() {
     }
 }
 
+/* Builds a throwaway igShortArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igShortArrayMetaField::instantiateVtable() {
     igShortArrayMetaField* object = new (0) igShortArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2128,10 +2317,13 @@ void* igShortArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igShortArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igShortArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igShortArrayMetaField's meta object (base
+   igShortMetaField, instance size 0x38; depends on func_0011BAB0). */
 igObjectRef igShortArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_0011BAB0, NULL};
     func_001169E0();
@@ -2142,6 +2334,8 @@ igObjectRef igShortArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igShortArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igShortArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2149,12 +2343,15 @@ igMetaObject* igShortArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igShortMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igShortMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igShortArrayMetaField_k_num;
 
+/* Adds igShortArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igShortArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -2182,15 +2379,19 @@ extern "C" void func_0011BAB0() {
     }
 }
 
+/* Registers igSemaphore when needed and returns a new instance made in the given memory pool. */
 igSemaphore* igSemaphore::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igSemaphore*)func_0015D620(_Meta, pool);
 }
 
+/* Registers igSemaphore by handing its arkRegister to the meta system (0x15E780). */
 void igSemaphore::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igSemaphore's meta object (base
+   igNamedObject, instance size 0xC, abstract). */
 igObjectRef igSemaphore::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(true, &_Meta, igNamedObject::arkRegister,
@@ -2199,6 +2400,7 @@ igObjectRef igSemaphore::arkRegister() {
     return list;
 }
 
+/* Returns igSemaphore's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igSemaphore::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2206,10 +2408,13 @@ igMetaObject* igSemaphore::getClassMeta() {
     return _Meta;
 }
 
+/* Sets the abstract proxy, so that instantiating igSemaphore makes a igPsx2Semaphore. */
 void igSemaphore::arkRegisterFields() {
     _Meta->_abstractProxy = igPsx2Semaphore::getClassMeta;
 }
 
+/* Returns igPsx2Semaphore's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igPsx2Semaphore::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2227,11 +2432,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BEA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BF20);
 
+/* Registers igResource when needed and returns a new instance made in the given memory pool. */
 igResource* igResource::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igResource*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igResource (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igResource::instantiateVtable() {
     igResource* object = new (0) igResource;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2239,10 +2447,14 @@ void* igResource::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igResource by handing its arkRegister to the meta system (0x15E780). */
 void igResource::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igResource's meta object (base igObject,
+   instance size 0x48; depends on igDirectory and igDirectoryList and igQueue and igThread and
+   igStringObjList and igIntList). */
 igObjectRef igResource::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDirectory::registerClass, igDirectoryList::registerClass, igQueue::registerClass, igThread::registerClass, igStringObjList::registerClass, igIntList::registerClass, NULL};
     func_001169E0();
@@ -2252,6 +2464,7 @@ igObjectRef igResource::arkRegister() {
     return list;
 }
 
+/* Returns igResource's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igResource::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2276,6 +2489,13 @@ igMetaField* igResource_k_objectMemoryPool;
 igMetaField* igResource_k_IGBSharingState;
 igMetaField* igResource_k_IGBChunkSize;
 
+/* Adds igResource's own meta-fields after the inherited ones: `_imageDirectory`,
+   `_directoryList`, `_relativeFilePath`, `_absoluteFilePath`, `_asyncLoadState`, `_loadQueue`,
+   `_loadThread`, `_autoCompatibility`, `_alignmentStrings`, `_alignmentValues`,
+   `_postProcessAsyncronousFilesState`, `_temporaryMemoryPool`, `_dataMemoryPool`,
+   `_objectMemoryPool`, `_IGBSharingState`, `_IGBChunkSize` (object references of igDirectory,
+   igDirectoryList, igQueue, igThread, igStringObjList, igIntList, igMemoryPool, igMemoryPool,
+   igMemoryPool). */
 void igResource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011AAF0, func_0011AAF0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_001252B0};
     static const char* names[] = {"_imageDirectory", "_directoryList", "_relativeFilePath", "_absoluteFilePath", "_asyncLoadState", "_loadQueue", "_loadThread", "_autoCompatibility", "_alignmentStrings", "_alignmentValues", "_postProcessAsyncronousFilesState", "_temporaryMemoryPool", "_dataMemoryPool", "_objectMemoryPool", "_IGBSharingState", "_IGBChunkSize"};
@@ -2335,11 +2555,14 @@ void igResource::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igRegistry when needed and returns a new instance made in the given memory pool. */
 igRegistry* igRegistry::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igRegistry*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igRegistry (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igRegistry::instantiateVtable() {
     igRegistry* object = new (0) igRegistry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2347,10 +2570,13 @@ void* igRegistry::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igRegistry by handing its arkRegister to the meta system (0x15E780). */
 void igRegistry::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igRegistry's meta object (base igObject,
+   instance size 0x18; depends on igRegistryValueList and igFile and igStringObjList). */
 igObjectRef igRegistry::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igRegistryValueList::registerClass, igFile::registerClass, igStringObjList::registerClass, NULL};
     func_001169E0();
@@ -2360,6 +2586,7 @@ igObjectRef igRegistry::arkRegister() {
     return list;
 }
 
+/* Returns igRegistry's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igRegistry::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2373,6 +2600,9 @@ igMetaField* igRegistry_k_additionalSectionNames;
 igMetaField* igRegistry_k_showQueries;
 igMetaField* igRegistry_k_valueNameCaseSensitive;
 
+/* Adds igRegistry's own meta-fields after the inherited ones: `_valueTable`, `_registryFile`,
+   `_additionalSectionNames`, `_showQueries`, `_valueNameCaseSensitive` (object references of
+   igRegistryValueList, igFile, igStringObjList). */
 void igRegistry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_valueTable", "_registryFile", "_additionalSectionNames", "_showQueries", "_valueNameCaseSensitive"};
@@ -2405,6 +2635,8 @@ void igRegistry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igRegistryValueList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igRegistryValueList::instantiateVtable() {
     igRegistryValueList* object = new (0) igRegistryValueList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2412,10 +2644,13 @@ void* igRegistryValueList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igRegistryValueList by handing its arkRegister to the meta system (0x15E780). */
 void igRegistryValueList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igRegistryValueList's meta object (base
+   igObjectList, instance size 0x14; depends on igRegistryValue). */
 igObjectRef igRegistryValueList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igRegistryValue::registerClass, NULL};
     func_001169E0();
@@ -2425,6 +2660,8 @@ igObjectRef igRegistryValueList::arkRegister() {
     return list;
 }
 
+/* Returns igRegistryValueList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igRegistryValueList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2432,11 +2669,14 @@ igMetaObject* igRegistryValueList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igRegistryValue when needed and returns a new instance made in the given memory pool. */
 igRegistryValue* igRegistryValue::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igRegistryValue*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igRegistryValue (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igRegistryValue::instantiateVtable() {
     igRegistryValue* object = new (0) igRegistryValue;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2444,10 +2684,13 @@ void* igRegistryValue::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igRegistryValue by handing its arkRegister to the meta system (0x15E780). */
 void igRegistryValue::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igRegistryValue's meta object (base
+   igObject, instance size 0x14; depends on igStringObj). */
 igObjectRef igRegistryValue::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringObj::registerClass, NULL};
     func_001169E0();
@@ -2457,6 +2700,8 @@ igObjectRef igRegistryValue::arkRegister() {
     return list;
 }
 
+/* Returns igRegistryValue's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igRegistryValue::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2468,6 +2713,8 @@ igMetaField* igRegistryValue_k_section;
 igMetaField* igRegistryValue_k_value;
 igMetaField* igRegistryValue_k_valueName;
 
+/* Adds igRegistryValue's own meta-fields after the inherited ones: `_section`, `_value`,
+   `_valueName` (object references of igStringObj, igStringObj). */
 void igRegistryValue::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_section", "_value", "_valueName"};
@@ -2497,6 +2744,7 @@ void igRegistryValue::arkRegisterFields() {
 igRefMetaField::igRefMetaField() {
 }
 
+/* Registers igRefMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igRefMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2516,6 +2764,7 @@ igMetaObject* igRefMetaField::getClassMeta() {
 igMetaField* igRefMetaField_k_construct;
 igMetaField* igRefMetaField_k_destruct;
 
+/* Adds igRefMetaField's own meta-fields after the inherited ones: `_construct`, `_destruct`. */
 void igRefMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_0012FF10};
     static const char* names[] = {"_construct", "_destruct"};
@@ -2567,6 +2816,8 @@ extern "C" igObject* func_0011D5A0(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igRawRefMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igRawRefMetaField::instantiateVtable() {
     igRawRefMetaField* object = new (0) igRawRefMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2574,6 +2825,7 @@ void* igRawRefMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igRawRefMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igRawRefMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2605,6 +2857,8 @@ extern "C" void func_0011D820() {
     }
 }
 
+/* Builds a throwaway igRawRefArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igRawRefArrayMetaField::instantiateVtable() {
     igRawRefArrayMetaField* object = new (0) igRawRefArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2612,10 +2866,13 @@ void* igRawRefArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igRawRefArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igRawRefArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igRawRefArrayMetaField's meta object
+   (base igRawRefMetaField, instance size 0x3C; depends on func_0011DB70). */
 igObjectRef igRawRefArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_0011DB70, NULL};
     func_001169E0();
@@ -2626,6 +2883,8 @@ igObjectRef igRawRefArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igRawRefArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igRawRefArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2633,12 +2892,15 @@ igMetaObject* igRawRefArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igRawRefMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igRawRefMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igRawRefArrayMetaField_k_num;
 
+/* Adds igRawRefArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igRawRefArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -2671,10 +2933,13 @@ extern "C" igQueue* func_0011DC00(igMemoryPool* pool) {
     return (igQueue*)func_0015D620(igQueue::_Meta, pool);
 }
 
+/* Registers igQueue by handing its arkRegister to the meta system (0x15E780). */
 void igQueue::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igQueue's meta object (base igObject,
+   instance size 0xC, abstract; depends on igThreadList). */
 igObjectRef igQueue::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igThreadList::registerClass, NULL};
     func_001169E0();
@@ -2684,6 +2949,7 @@ igObjectRef igQueue::arkRegister() {
     return list;
 }
 
+/* Returns igQueue's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igQueue::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2693,6 +2959,9 @@ igMetaObject* igQueue::getClassMeta() {
 
 igMetaField* igQueue_k_serviceThreads;
 
+/* Adds igQueue's own meta-fields after the inherited ones: `_serviceThreads` (object references
+   of igThreadList). Sets the abstract proxy, so that instantiating igQueue makes a
+   igStandardQueue. */
 void igQueue::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_serviceThreads"};
@@ -2713,6 +2982,8 @@ void igQueue::arkRegisterFields() {
     _Meta->_abstractProxy = igStandardQueue::getClassMeta;
 }
 
+/* Returns igStandardQueue's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igStandardQueue::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2720,11 +2991,14 @@ igMetaObject* igStandardQueue::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igPluginHelper when needed and returns a new instance made in the given memory pool. */
 igPluginHelper* igPluginHelper::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igPluginHelper*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igPluginHelper (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPluginHelper::instantiateVtable() {
     igPluginHelper* object = new (0) igPluginHelper;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2732,10 +3006,14 @@ void* igPluginHelper::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPluginHelper by handing its arkRegister to the meta system (0x15E780). */
 void igPluginHelper::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPluginHelper's meta object (base
+   igObject, instance size 0x18; depends on igPluginRepositoryList and igLibraryLoader and
+   igLibraryList). */
 igObjectRef igPluginHelper::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igPluginRepositoryList::registerClass, igLibraryLoader::registerClass, igLibraryList::registerClass, NULL};
     func_001169E0();
@@ -2745,6 +3023,8 @@ igObjectRef igPluginHelper::arkRegister() {
     return list;
 }
 
+/* Returns igPluginHelper's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igPluginHelper::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2757,6 +3037,9 @@ igMetaField* igPluginHelper_k_repositoryList;
 igMetaField* igPluginHelper_k_libraryLoader;
 igMetaField* igPluginHelper_k_loadedPlugins;
 
+/* Adds igPluginHelper's own meta-fields after the inherited ones: `_pluginExtension`,
+   `_repositoryList`, `_libraryLoader`, `_loadedPlugins` (object references of
+   igPluginRepositoryList, igLibraryLoader, igLibraryList). */
 void igPluginHelper::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_pluginExtension", "_repositoryList", "_libraryLoader", "_loadedPlugins"};
@@ -2789,6 +3072,8 @@ void igPluginHelper::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igPluginRepositoryList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPluginRepositoryList::instantiateVtable() {
     igPluginRepositoryList* object = new (0) igPluginRepositoryList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2796,10 +3081,13 @@ void* igPluginRepositoryList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPluginRepositoryList by handing its arkRegister to the meta system (0x15E780). */
 void igPluginRepositoryList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPluginRepositoryList's meta object
+   (base igObjectList, instance size 0x14; depends on igPluginRepository). */
 igObjectRef igPluginRepositoryList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igPluginRepository::registerClass, NULL};
     func_001169E0();
@@ -2809,6 +3097,8 @@ igObjectRef igPluginRepositoryList::arkRegister() {
     return list;
 }
 
+/* Returns igPluginRepositoryList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igPluginRepositoryList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2828,11 +3118,15 @@ extern "C" igMetaEnum* func_0011E5D0() {
     return D_0046F758;
 }
 
+/* Registers igPluginRepository when needed and returns a new instance made in the given memory
+   pool. */
 igPluginRepository* igPluginRepository::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igPluginRepository*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igPluginRepository (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPluginRepository::instantiateVtable() {
     igPluginRepository* object = new (0) igPluginRepository;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2840,10 +3134,13 @@ void* igPluginRepository::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPluginRepository by handing its arkRegister to the meta system (0x15E780). */
 void igPluginRepository::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPluginRepository's meta object (base
+   igNamedObject, instance size 0x14). */
 igObjectRef igPluginRepository::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igNamedObject::arkRegister,
@@ -2853,6 +3150,8 @@ igObjectRef igPluginRepository::arkRegister() {
     return list;
 }
 
+/* Returns igPluginRepository's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igPluginRepository::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2863,6 +3162,8 @@ igMetaObject* igPluginRepository::getClassMeta() {
 igMetaField* igPluginRepository_k_location;
 igMetaField* igPluginRepository_k_locationType;
 
+/* Adds igPluginRepository's own meta-fields after the inherited ones: `_location`,
+   `_locationType`. */
 void igPluginRepository::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_00128E30};
     static const char* names[] = {"_location", "_locationType"};
@@ -2880,6 +3181,8 @@ void igPluginRepository::arkRegisterFields() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011E950);
 
+/* Builds a throwaway igObjectStringMap (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igObjectStringMap::instantiateVtable() {
     igObjectStringMap* object = new (0) igObjectStringMap;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2887,10 +3190,13 @@ void* igObjectStringMap::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igObjectStringMap by handing its arkRegister to the meta system (0x15E780). */
 void igObjectStringMap::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igObjectStringMap's meta object (base
+   igObject, instance size 0x10; depends on igNamedObjectList and igObjectList). */
 igObjectRef igObjectStringMap::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igNamedObjectList::registerClass, igObjectList::registerClass, NULL};
     func_001169E0();
@@ -2900,6 +3206,8 @@ igObjectRef igObjectStringMap::arkRegister() {
     return list;
 }
 
+/* Returns igObjectStringMap's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igObjectStringMap::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2910,6 +3218,8 @@ igMetaObject* igObjectStringMap::getClassMeta() {
 igMetaField* igObjectStringMap_k_names;
 igMetaField* igObjectStringMap_k_data;
 
+/* Adds igObjectStringMap's own meta-fields after the inherited ones: `_names`, `_data` (object
+   references of igNamedObjectList, igObjectList). */
 void igObjectStringMap::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_names", "_data"};
@@ -2960,6 +3270,8 @@ extern "C" igObject* func_0011EE50(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igObjectRefMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igObjectRefMetaField::instantiateVtable() {
     igObjectRefMetaField* object = new (0) igObjectRefMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2967,6 +3279,7 @@ void* igObjectRefMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igObjectRefMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igObjectRefMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -2988,6 +3301,8 @@ igMetaField* igObjectRefMetaField_k_metaObject;
 igMetaField* igObjectRefMetaField_k_refCounted;
 igMetaField* igObjectRefMetaField_k_poolName;
 
+/* Adds igObjectRefMetaField's own meta-fields after the inherited ones: `_metaObject`,
+   `_refCounted`, `_poolName` (object references of igMetaObject). */
 void igObjectRefMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0012FF10, func_0011AAF0};
     static const char* names[] = {"_metaObject", "_refCounted", "_poolName"};
@@ -3021,11 +3336,15 @@ extern "C" void func_0011F1C0() {
     }
 }
 
+/* Registers igObjectRefArrayMetaField when needed and returns a new instance made in the given
+   memory pool. */
 igObjectRefArrayMetaField* igObjectRefArrayMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igObjectRefArrayMetaField*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igObjectRefArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igObjectRefArrayMetaField::instantiateVtable() {
     igObjectRefArrayMetaField* object = new (0) igObjectRefArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3033,10 +3352,13 @@ void* igObjectRefArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igObjectRefArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igObjectRefArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igObjectRefArrayMetaField's meta object
+   (base igObjectRefMetaField, instance size 0x48; depends on func_0011F590). */
 igObjectRef igObjectRefArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_0011F590, NULL};
     func_001169E0();
@@ -3047,6 +3369,8 @@ igObjectRef igObjectRefArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igObjectRefArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igObjectRefArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3054,12 +3378,15 @@ igMetaObject* igObjectRefArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igObjectRefMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igObjectRefMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igObjectRefArrayMetaField_k_num;
 
+/* Adds igObjectRefArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igObjectRefArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -3087,11 +3414,14 @@ extern "C" void func_0011F590() {
     }
 }
 
+/* Registers igObjectList when needed and returns a new instance made in the given memory pool. */
 igObjectList* igObjectList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igObjectList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igObjectList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igObjectList::instantiateVtable() {
     igObjectList* object = new (0) igObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3099,6 +3429,7 @@ void* igObjectList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igObjectList by handing its arkRegister to the meta system (0x15E780). */
 void igObjectList::registerClass() {
     func_0015E780(func_0011F6F0);
 }
@@ -3112,6 +3443,7 @@ igObjectRef func_0011F6F0() {
     return list;
 }
 
+/* Returns igObjectList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igObjectList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3136,11 +3468,15 @@ void igObjectList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Registers igObjectDirEntry when needed and returns a new instance made in the given memory
+   pool. */
 igObjectDirEntry* igObjectDirEntry::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igObjectDirEntry*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igObjectDirEntry (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igObjectDirEntry::instantiateVtable() {
     igObjectDirEntry* object = new (0) igObjectDirEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3148,10 +3484,13 @@ void* igObjectDirEntry::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igObjectDirEntry by handing its arkRegister to the meta system (0x15E780). */
 void igObjectDirEntry::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igObjectDirEntry's meta object (base
+   igDirEntry, instance size 0x30). */
 igObjectRef igObjectDirEntry::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDirEntry::arkRegister,
@@ -3160,6 +3499,8 @@ igObjectRef igObjectDirEntry::arkRegister() {
     return list;
 }
 
+/* Returns igObjectDirEntry's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igObjectDirEntry::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3167,6 +3508,7 @@ igMetaObject* igObjectDirEntry::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igDirEntry's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igDirEntry::getStaticMeta() {
     return _Meta;
 }
@@ -3178,6 +3520,9 @@ igMetaField* igObjectDirEntry_k_majorVersion;
 igMetaField* igObjectDirEntry_k_minorVersion;
 igMetaField* igObjectDirEntry_k_typeMetaIndex;
 
+/* Adds igObjectDirEntry's own meta-fields after the inherited ones: `_typeMeta`, `_typeMetaName`,
+   `_majorVersion`, `_minorVersion`, `_typeMetaIndex` (object references of igMetaObject,
+   igObject). */
 void igObjectDirEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011AAF0, func_001252B0, func_001252B0, func_001252B0};
     static const char* names[] = {"_typeMeta", "_typeMetaName", "_majorVersion", "_minorVersion", "_typeMetaIndex"};
@@ -3216,6 +3561,8 @@ void igObjectDirEntry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igNonRefCountedObjectList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igNonRefCountedObjectList::instantiateVtable() {
     igNonRefCountedObjectList* object = new (0) igNonRefCountedObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3223,10 +3570,13 @@ void* igNonRefCountedObjectList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igNonRefCountedObjectList by handing its arkRegister to the meta system (0x15E780). */
 void igNonRefCountedObjectList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igNonRefCountedObjectList's meta object
+   (base igDataList, instance size 0x14). */
 igObjectRef igNonRefCountedObjectList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -3236,6 +3586,8 @@ igObjectRef igNonRefCountedObjectList::arkRegister() {
     return list;
 }
 
+/* Returns igNonRefCountedObjectList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igNonRefCountedObjectList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3261,6 +3613,8 @@ void igNonRefCountedObjectList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Builds a throwaway igNamedObjectList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igNamedObjectList::instantiateVtable() {
     igNamedObjectList* object = new (0) igNamedObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3268,10 +3622,13 @@ void* igNamedObjectList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igNamedObjectList by handing its arkRegister to the meta system (0x15E780). */
 void igNamedObjectList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igNamedObjectList's meta object (base
+   igObjectList, instance size 0x14; depends on igNamedObject). */
 igObjectRef igNamedObjectList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igNamedObject::registerClass, NULL};
     func_001169E0();
@@ -3281,6 +3638,8 @@ igObjectRef igNamedObjectList::arkRegister() {
     return list;
 }
 
+/* Returns igNamedObjectList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igNamedObjectList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3288,11 +3647,14 @@ igMetaObject* igNamedObjectList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igNamedObject when needed and returns a new instance made in the given memory pool. */
 igNamedObject* igNamedObject::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igNamedObject*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igNamedObject (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igNamedObject::instantiateVtable() {
     igNamedObject* object = new (0) igNamedObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3300,10 +3662,13 @@ void* igNamedObject::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igNamedObject by handing its arkRegister to the meta system (0x15E780). */
 void igNamedObject::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igNamedObject's meta object (base
+   igObject, instance size 0xC). */
 igObjectRef igNamedObject::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -3312,6 +3677,7 @@ igObjectRef igNamedObject::arkRegister() {
     return list;
 }
 
+/* Returns igNamedObject's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igNamedObject::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3321,6 +3687,7 @@ igMetaObject* igNamedObject::getClassMeta() {
 
 igMetaField* igNamedObject_k_name;
 
+/* Adds igNamedObject's own meta-fields after the inherited ones: `_name`. */
 void igNamedObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0};
     static const char* names[] = {"_name"};
@@ -3359,6 +3726,8 @@ extern "C" igObject* func_00120630(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igMetaObject (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMetaObject::instantiateVtable() {
     igMetaObject* object = new (0) igMetaObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3366,6 +3735,7 @@ void* igMetaObject::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMetaObject by handing its arkRegister to the meta system (0x15E780). */
 void igMetaObject::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -3408,6 +3778,13 @@ igMetaField* igMetaObject_k_requiredAlignment;
 igMetaField* igMetaObject_k_vTablePointer;
 igMetaField* igMetaObject_k_poolName;
 
+/* Adds igMetaObject's own meta-fields after the inherited ones: `_id`, `_index`, `_majorVersion`,
+   `_minorVersion`, `_volatile`, `_persistent`, `_abstractState`, `_name`, `_runTimeSize`,
+   `_validity`, `_metaFields`, `_instanceCount`, `_instances`, `_children`, `_parent`,
+   `_abstractProxy`, `_writeProxy`, `_templateObject`, `_sizeofSize`, `_setupFunction`,
+   `_cleanupFunction`, `_instanceFunction`, `_getMetaObjectFunction`, `_requiredAlignment`,
+   `_vTablePointer`, `_poolName` (object references of __internalObjectList, __internalObjectList,
+   __internalObjectList, igMetaObject, igObject). */
 void igMetaObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0012FF10, func_0012FF10, func_0012FF10, func_0011AAF0, func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011D500, func_0011D500, func_0011EDB0, func_001252B0, func_0011D500, func_0011D500, func_0011D500, func_0011D500, func_00116CD0, func_0011D500, func_0011AAF0};
     static const char* names[] = {"_id", "_index", "_majorVersion", "_minorVersion", "_volatile", "_persistent", "_abstractState", "_name", "_runTimeSize", "_validity", "_metaFields", "_instanceCount", "_instances", "_children", "_parent", "_abstractProxy", "_writeProxy", "_templateObject", "_sizeofSize", "_setupFunction", "_cleanupFunction", "_instanceFunction", "_getMetaObjectFunction", "_requiredAlignment", "_vTablePointer", "_poolName"};
@@ -3488,6 +3865,7 @@ extern "C" igMetaEnum* func_00120B30() {
 igMetaField::igMetaField() {
 }
 
+/* Registers igMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -3522,6 +3900,11 @@ igMetaField* igMetaField_k_isAlikeDeepMethod;
 igMetaField* igMetaField_k_isAlikeShallowMethod;
 igMetaField* igMetaField_k_invarianceFunction;
 
+/* Adds igMetaField's own meta-fields after the inherited ones: `_offset`, `_fieldName`,
+   `_typeIndex`, `_internalIndex`, `_size`, `_parentMetaObject`, `_externalEnumStorage`,
+   `_default`, `_resetMethod`, `_isRunTime`, `_persistent`, `_shallowCopyMethod`,
+   `_deepCopyMethod`, `_constructCopyMethod`, `_isAlikeExactlyMethod`, `_isAlikeDeepMethod`,
+   `_isAlikeShallowMethod`, `_invarianceFunction` (object references of igMetaObject). */
 void igMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011AAF0, func_0011B460, func_0011B460, func_00116CD0, func_0011EDB0, func_0011D500, func_00121250, func_0012F230, func_0012FF10, func_0012FF10, func_0012F230, func_0012F230, func_0012F230, func_0012F230, func_0012F230, func_0012F230, func_0011D500};
     static const char* names[] = {"_offset", "_fieldName", "_typeIndex", "_internalIndex", "_size", "_parentMetaObject", "_externalEnumStorage", "_default", "_resetMethod", "_isRunTime", "_persistent", "_shallowCopyMethod", "_deepCopyMethod", "_constructCopyMethod", "_isAlikeExactlyMethod", "_isAlikeDeepMethod", "_isAlikeShallowMethod", "_invarianceFunction"};
@@ -3562,11 +3945,14 @@ void igMetaField::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igMetaEnum when needed and returns a new instance made in the given memory pool. */
 igMetaEnum* igMetaEnum::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMetaEnum*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMetaEnum (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igMetaEnum::instantiateVtable() {
     igMetaEnum* object = new (0) igMetaEnum;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3574,10 +3960,13 @@ void* igMetaEnum::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMetaEnum by handing its arkRegister to the meta system (0x15E780). */
 void igMetaEnum::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMetaEnum's meta object (base igObject,
+   instance size 0x14; depends on igStringRefList and igIntList). */
 igObjectRef igMetaEnum::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringRefList::registerClass, igIntList::registerClass, NULL};
     func_001169E0();
@@ -3587,6 +3976,7 @@ igObjectRef igMetaEnum::arkRegister() {
     return list;
 }
 
+/* Returns igMetaEnum's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igMetaEnum::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3598,6 +3988,8 @@ igMetaField* igMetaEnum_k_name;
 igMetaField* igMetaEnum_k_names;
 igMetaField* igMetaEnum_k_values;
 
+/* Adds igMetaEnum's own meta-fields after the inherited ones: `_name`, `_names`, `_values`
+   (object references of igStringRefList, igIntList). */
 void igMetaEnum::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_name", "_names", "_values"};
@@ -3650,6 +4042,8 @@ extern "C" igObject* func_00121370(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igMemoryRefMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryRefMetaField::instantiateVtable() {
     igMemoryRefMetaField* object = new (0) igMemoryRefMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3657,6 +4051,7 @@ void* igMemoryRefMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryRefMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryRefMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -3685,6 +4080,9 @@ igMetaField* igMemoryRefMetaField_k_alignmentType;
 igMetaField* igMemoryRefMetaField_k_memTypeRef;
 igMetaField* igMemoryRefMetaField_k_poolName;
 
+/* Adds igMemoryRefMetaField's own meta-fields after the inherited ones: `_memSize`, `_memType`,
+   `_releaseOnCopy`, `_releaseOnReset`, `_refCounted`, `_alignmentType`, `_memTypeRef`,
+   `_poolName` (object references of igMetaField, igMetaField). */
 void igMemoryRefMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_0011EDB0, func_0011AAF0};
     static const char* names[] = {"_memSize", "_memType", "_releaseOnCopy", "_releaseOnReset", "_refCounted", "_alignmentType", "_memTypeRef", "_poolName"};
@@ -3742,6 +4140,8 @@ extern "C" void func_00121840() {
     }
 }
 
+/* Builds a throwaway igMemoryRefArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryRefArrayMetaField::instantiateVtable() {
     igMemoryRefArrayMetaField* object = new (0) igMemoryRefArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3749,10 +4149,13 @@ void* igMemoryRefArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryRefArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryRefArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMemoryRefArrayMetaField's meta object
+   (base igMemoryRefMetaField, instance size 0x54; depends on func_00121C60). */
 igObjectRef igMemoryRefArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00121C60, NULL};
     func_001169E0();
@@ -3763,6 +4166,8 @@ igObjectRef igMemoryRefArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igMemoryRefArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igMemoryRefArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3770,12 +4175,15 @@ igMetaObject* igMemoryRefArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igMemoryRefMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igMemoryRefMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igMemoryRefArrayMetaField_k_num;
 
+/* Adds igMemoryRefArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igMemoryRefArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -3803,6 +4211,8 @@ extern "C" void func_00121C60() {
     }
 }
 
+/* Builds a throwaway igMemoryPoolInfoList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryPoolInfoList::instantiateVtable() {
     igMemoryPoolInfoList* object = new (0) igMemoryPoolInfoList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3810,10 +4220,13 @@ void* igMemoryPoolInfoList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryPoolInfoList by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryPoolInfoList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMemoryPoolInfoList's meta object (base
+   igObjectList, instance size 0x14; depends on igMemoryPoolInfo). */
 igObjectRef igMemoryPoolInfoList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMemoryPoolInfo::registerClass, NULL};
     func_001169E0();
@@ -3823,6 +4236,8 @@ igObjectRef igMemoryPoolInfoList::arkRegister() {
     return list;
 }
 
+/* Returns igMemoryPoolInfoList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igMemoryPoolInfoList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3830,11 +4245,15 @@ igMetaObject* igMemoryPoolInfoList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igMemoryPoolInfo when needed and returns a new instance made in the given memory
+   pool. */
 igMemoryPoolInfo* igMemoryPoolInfo::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMemoryPoolInfo*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMemoryPoolInfo (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryPoolInfo::instantiateVtable() {
     igMemoryPoolInfo* object = new (0) igMemoryPoolInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3842,10 +4261,13 @@ void* igMemoryPoolInfo::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryPoolInfo by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryPoolInfo::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMemoryPoolInfo's meta object (base
+   igInfo, instance size 0x50). */
 igObjectRef igMemoryPoolInfo::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igInfo::arkRegister, igInfo::getStaticMeta,
@@ -3854,6 +4276,8 @@ igObjectRef igMemoryPoolInfo::arkRegister() {
     return list;
 }
 
+/* Returns igMemoryPoolInfo's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMemoryPoolInfo::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3877,6 +4301,9 @@ igMetaField* igMemoryPoolInfo_k_releaseChecking;
 igMetaField* igMemoryPoolInfo_k_debugMessages;
 igMetaField* igMemoryPoolInfo_k_releaseMessages;
 
+/* Adds igMemoryPoolInfo's own meta-fields after the inherited ones: `_handleName`, `_aliasedTo`,
+   `_size`, `_maxSize`, `_address`, `_class`, `_arenaType`, `_source`, `_scope`, `_debugOptions`,
+   `_releaseOptions`, `_debugChecking`, `_releaseChecking`, `_debugMessages`, `_releaseMessages`. */
 void igMemoryPoolInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011AAF0, func_001252B0, func_001252B0, func_001252B0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0, func_0011AAF0};
     static const char* names[] = {"_handleName", "_aliasedTo", "_size", "_maxSize", "_address", "_class", "_arenaType", "_source", "_scope", "_debugOptions", "_releaseOptions", "_debugChecking", "_releaseChecking", "_debugMessages", "_releaseMessages"};
@@ -3889,11 +4316,15 @@ void igMemoryPoolInfo::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igMemoryPoolContextInfo when needed and returns a new instance made in the given
+   memory pool. */
 igMemoryPoolContextInfo* igMemoryPoolContextInfo::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMemoryPoolContextInfo*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMemoryPoolContextInfo (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryPoolContextInfo::instantiateVtable() {
     igMemoryPoolContextInfo* object = new (0) igMemoryPoolContextInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3901,10 +4332,13 @@ void* igMemoryPoolContextInfo::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryPoolContextInfo by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryPoolContextInfo::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMemoryPoolContextInfo's meta object
+   (base igInfo, instance size 0x18; depends on igMemoryPoolInfoList). */
 igObjectRef igMemoryPoolContextInfo::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMemoryPoolInfoList::registerClass, NULL};
     func_001169E0();
@@ -3915,6 +4349,8 @@ igObjectRef igMemoryPoolContextInfo::arkRegister() {
     return list;
 }
 
+/* Returns igMemoryPoolContextInfo's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igMemoryPoolContextInfo::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3924,6 +4360,8 @@ igMetaObject* igMemoryPoolContextInfo::getClassMeta() {
 
 igMetaField* igMemoryPoolContextInfo_k_memoryPoolInfos;
 
+/* Adds igMemoryPoolContextInfo's own meta-fields after the inherited ones: `_memoryPoolInfos`
+   (object references of igMemoryPoolInfoList). */
 void igMemoryPoolContextInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_memoryPoolInfos"};
@@ -3946,6 +4384,7 @@ void igMemoryPoolContextInfo::arkRegisterFields() {
 igMemoryPool::igMemoryPool() {
 }
 
+/* Registers igMemoryPool by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryPool::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -3961,10 +4400,13 @@ igMetaObject* igMemoryPool::getClassMeta() {
     return _Meta;
 }
 
+/* Sets the abstract proxy, so that instantiating igMemoryPool makes a igArenaMemoryPool. */
 void igMemoryPool::arkRegisterFields() {
     _Meta->_abstractProxy = igArenaMemoryPool::getClassMeta;
 }
 
+/* Returns igArenaMemoryPool's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igArenaMemoryPool::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3972,11 +4414,14 @@ igMetaObject* igArenaMemoryPool::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igMemoryFile when needed and returns a new instance made in the given memory pool. */
 igMemoryFile* igMemoryFile::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMemoryFile*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMemoryFile (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryFile::instantiateVtable() {
     igMemoryFile* object = new (0) igMemoryFile;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3984,10 +4429,13 @@ void* igMemoryFile::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryFile by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryFile::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMemoryFile's meta object (base igFile,
+   instance size 0x3C). */
 igObjectRef igMemoryFile::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igFile::arkRegister, igFile::getStaticMeta,
@@ -3996,6 +4444,7 @@ igObjectRef igMemoryFile::arkRegister() {
     return list;
 }
 
+/* Returns igMemoryFile's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igMemoryFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4003,6 +4452,7 @@ igMetaObject* igMemoryFile::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igFile's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igFile::getStaticMeta() {
     return _Meta;
 }
@@ -4012,6 +4462,8 @@ igMetaField* igMemoryFile_k_buffer;
 igMetaField* igMemoryFile_k_iBufferSize;
 igMetaField* igMemoryFile_k_iSeekPosition;
 
+/* Adds igMemoryFile's own meta-fields after the inherited ones: `_bIsOpen`, `_buffer`,
+   `_iBufferSize`, `_iSeekPosition`. */
 void igMemoryFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_0011D500, func_001252B0, func_001252B0};
     static const char* names[] = {"_bIsOpen", "_buffer", "_iBufferSize", "_iSeekPosition"};
@@ -4026,6 +4478,7 @@ void igMemoryFile::arkRegisterFields() {
     func_0015E080(func_00122B80);
 }
 
+/* Returns igFile's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4041,11 +4494,15 @@ extern "C" void func_00122B80() {
     func_00151B00();
 }
 
+/* Registers igMemoryFileEntryList when needed and returns a new instance made in the given memory
+   pool. */
 igMemoryFileEntryList* igMemoryFileEntryList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMemoryFileEntryList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMemoryFileEntryList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryFileEntryList::instantiateVtable() {
     igMemoryFileEntryList* object = new (0) igMemoryFileEntryList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4053,10 +4510,13 @@ void* igMemoryFileEntryList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryFileEntryList by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryFileEntryList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMemoryFileEntryList's meta object (base
+   igObjectList, instance size 0x14; depends on igMemoryFileEntry). */
 igObjectRef igMemoryFileEntryList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMemoryFileEntry::registerClass, NULL};
     func_001169E0();
@@ -4066,6 +4526,8 @@ igObjectRef igMemoryFileEntryList::arkRegister() {
     return list;
 }
 
+/* Returns igMemoryFileEntryList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igMemoryFileEntryList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4073,11 +4535,15 @@ igMetaObject* igMemoryFileEntryList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igMemoryFileEntry when needed and returns a new instance made in the given memory
+   pool. */
 igMemoryFileEntry* igMemoryFileEntry::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMemoryFileEntry*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMemoryFileEntry (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryFileEntry::instantiateVtable() {
     igMemoryFileEntry* object = new (0) igMemoryFileEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4085,10 +4551,13 @@ void* igMemoryFileEntry::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryFileEntry by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryFileEntry::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMemoryFileEntry's meta object (base
+   igNamedObject, instance size 0x14). */
 igObjectRef igMemoryFileEntry::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igNamedObject::arkRegister,
@@ -4098,6 +4567,8 @@ igObjectRef igMemoryFileEntry::arkRegister() {
     return list;
 }
 
+/* Returns igMemoryFileEntry's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMemoryFileEntry::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4108,6 +4579,7 @@ igMetaObject* igMemoryFileEntry::getClassMeta() {
 igMetaField* igMemoryFileEntry_k_buffer;
 igMetaField* igMemoryFileEntry_k_size;
 
+/* Adds igMemoryFileEntry's own meta-fields after the inherited ones: `_buffer`, `_size`. */
 void igMemoryFileEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011D500, func_00117A90};
     static const char* names[] = {"_buffer", "_size"};
@@ -4120,11 +4592,15 @@ void igMemoryFileEntry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igMemoryDirEntry when needed and returns a new instance made in the given memory
+   pool. */
 igMemoryDirEntry* igMemoryDirEntry::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMemoryDirEntry*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMemoryDirEntry (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryDirEntry::instantiateVtable() {
     igMemoryDirEntry* object = new (0) igMemoryDirEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4132,10 +4608,13 @@ void* igMemoryDirEntry::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryDirEntry by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryDirEntry::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMemoryDirEntry's meta object (base
+   igDirEntry, instance size 0x34). */
 igObjectRef igMemoryDirEntry::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDirEntry::arkRegister,
@@ -4144,6 +4623,8 @@ igObjectRef igMemoryDirEntry::arkRegister() {
     return list;
 }
 
+/* Returns igMemoryDirEntry's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMemoryDirEntry::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4158,6 +4639,9 @@ igMetaField* igMemoryDirEntry_k_memTypeIndex;
 igMetaField* igMemoryDirEntry_k_refCounted;
 igMetaField* igMemoryDirEntry_k_alignmentTypeIndex;
 
+/* Adds igMemoryDirEntry's own meta-fields after the inherited ones: `_memSize`, `_memTypeSize`,
+   `_memType`, `_memTypeIndex`, `_refCounted`, `_alignmentTypeIndex` (object references of
+   igMetaField). */
 void igMemoryDirEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_0012FF10, func_001252B0};
     static const char* names[] = {"_memSize", "_memTypeSize", "_memType", "_memTypeIndex", "_refCounted", "_alignmentTypeIndex"};
@@ -4186,11 +4670,15 @@ void igMemoryDirEntry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igMemoryDictionary when needed and returns a new instance made in the given memory
+   pool. */
 igMemoryDictionary* igMemoryDictionary::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMemoryDictionary*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMemoryDictionary (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryDictionary::instantiateVtable() {
     igMemoryDictionary* object = new (0) igMemoryDictionary;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4198,10 +4686,13 @@ void* igMemoryDictionary::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryDictionary by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryDictionary::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMemoryDictionary's meta object (base
+   igObject, instance size 0x18; depends on igUnsignedIntListNoClean). */
 igObjectRef igMemoryDictionary::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igUnsignedIntListNoClean::registerClass, NULL};
     func_001169E0();
@@ -4211,6 +4702,8 @@ igObjectRef igMemoryDictionary::arkRegister() {
     return list;
 }
 
+/* Returns igMemoryDictionary's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMemoryDictionary::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4223,6 +4716,8 @@ igMetaField* igMemoryDictionary_k_count;
 igMetaField* igMemoryDictionary_k_memoryEntries;
 igMetaField* igMemoryDictionary_k_cachedIndex;
 
+/* Adds igMemoryDictionary's own meta-fields after the inherited ones: `_capacity`, `_count`,
+   `_memoryEntries`, `_cachedIndex` (object references of igUnsignedIntListNoClean). */
 void igMemoryDictionary::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0};
     static const char* names[] = {"_capacity", "_count", "_memoryEntries", "_cachedIndex"};
@@ -4245,6 +4740,8 @@ void igMemoryDictionary::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igMediaFile (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igMediaFile::instantiateVtable() {
     igMediaFile* object = new (0) igMediaFile;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4252,10 +4749,13 @@ void* igMediaFile::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMediaFile by handing its arkRegister to the meta system (0x15E780). */
 void igMediaFile::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMediaFile's meta object (base igFile,
+   instance size 0x44; depends on igMedia). */
 igObjectRef igMediaFile::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMedia::registerClass, NULL};
     func_001169E0();
@@ -4265,6 +4765,7 @@ igObjectRef igMediaFile::arkRegister() {
     return list;
 }
 
+/* Returns igMediaFile's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igMediaFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4282,6 +4783,8 @@ igMetaField* igMediaFile_k_bufPos;
 igMetaField* igMediaFile_k_fBuf;
 igMetaField* igMediaFile_k_media;
 
+/* Adds igMediaFile's own meta-fields after the inherited ones: `_isBinary`, `_isOpen`, `_write`,
+   `_read`, `_bufSize`, `_fileSize`, `_bufPos`, `_fBuf`, `_media` (object references of igMedia). */
 void igMediaFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_001252B0, func_001252B0, func_00121250, func_0011EDB0};
     static const char* names[] = {"_isBinary", "_isOpen", "_write", "_read", "_bufSize", "_fileSize", "_bufPos", "_fBuf", "_media"};
@@ -4306,11 +4809,14 @@ void igMediaFile::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igMediaList when needed and returns a new instance made in the given memory pool. */
 igMediaList* igMediaList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMediaList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMediaList (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igMediaList::instantiateVtable() {
     igMediaList* object = new (0) igMediaList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4318,10 +4824,13 @@ void* igMediaList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMediaList by handing its arkRegister to the meta system (0x15E780). */
 void igMediaList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMediaList's meta object (base
+   igObjectList, instance size 0x14; depends on igMedia). */
 igObjectRef igMediaList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMedia::registerClass, NULL};
     func_001169E0();
@@ -4331,6 +4840,7 @@ igObjectRef igMediaList::arkRegister() {
     return list;
 }
 
+/* Returns igMediaList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igMediaList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4338,10 +4848,13 @@ igMetaObject* igMediaList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igMedia by handing its arkRegister to the meta system (0x15E780). */
 void igMedia::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMedia's meta object (base igObject,
+   instance size 0x8, abstract). */
 igObjectRef igMedia::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -4350,6 +4863,7 @@ igObjectRef igMedia::arkRegister() {
     return list;
 }
 
+/* Returns igMedia's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igMedia::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4357,11 +4871,13 @@ igMetaObject* igMedia::getClassMeta() {
     return _Meta;
 }
 
+/* Sets the abstract proxy, so that instantiating igMedia makes a igPsx2Media. */
 void igMedia::arkRegisterFields() {
     _Meta->_abstractProxy = igPsx2Media::getClassMeta;
     func_0015E080(func_00123E80);
 }
 
+/* Returns igPsx2Media's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igPsx2Media::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4377,15 +4893,19 @@ extern "C" void func_00123E80() {
     func_0014DF50();
 }
 
+/* Registers igLongTimer when needed and returns a new instance made in the given memory pool. */
 igLongTimer* igLongTimer::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igLongTimer*)func_0015D620(_Meta, pool);
 }
 
+/* Registers igLongTimer by handing its arkRegister to the meta system (0x15E780). */
 void igLongTimer::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLongTimer's meta object (base igTimer,
+   instance size 0x28, abstract). */
 igObjectRef igLongTimer::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(true, &_Meta, igTimer::arkRegister, igTimer::getStaticMeta,
@@ -4394,6 +4914,7 @@ igObjectRef igLongTimer::arkRegister() {
     return list;
 }
 
+/* Returns igTimer's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igTimer::getStaticMeta() {
     return _Meta;
 }
@@ -4403,6 +4924,9 @@ igMetaField* igLongTimer_k_additionalTime;
 igMetaField* igLongTimer_k_resetTime;
 igMetaField* igLongTimer_k_isStopped;
 
+/* Adds igLongTimer's own meta-fields after the inherited ones: `_startTime`, `_additionalTime`,
+   `_resetTime`, `_isStopped`. Sets the abstract proxy, so that instantiating igLongTimer makes a
+   igPsx2LongTimer. */
 void igLongTimer::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0012FF10};
     static const char* names[] = {"_startTime", "_additionalTime", "_resetTime", "_isStopped"};
@@ -4417,6 +4941,8 @@ void igLongTimer::arkRegisterFields() {
     _Meta->_abstractProxy = igPsx2LongTimer::getClassMeta;
 }
 
+/* Returns igPsx2LongTimer's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igPsx2LongTimer::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4424,11 +4950,14 @@ igMetaObject* igPsx2LongTimer::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igLongMetaField when needed and returns a new instance made in the given memory pool. */
 igLongMetaField* igLongMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igLongMetaField*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igLongMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igLongMetaField::instantiateVtable() {
     igLongMetaField* object = new (0) igLongMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4436,10 +4965,13 @@ void* igLongMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLongMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igLongMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLongMetaField's meta object (base
+   igMetaField, instance size 0x34; depends on func_001242F0). */
 igObjectRef igLongMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_001242F0, NULL};
     func_001169E0();
@@ -4449,6 +4981,8 @@ igObjectRef igLongMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igLongMetaField's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igLongMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4470,6 +5004,8 @@ extern "C" void func_001242F0() {
     }
 }
 
+/* Builds a throwaway igLongArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igLongArrayMetaField::instantiateVtable() {
     igLongArrayMetaField* object = new (0) igLongArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4477,10 +5013,13 @@ void* igLongArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLongArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igLongArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLongArrayMetaField's meta object (base
+   igLongMetaField, instance size 0x38; depends on func_00124640). */
 igObjectRef igLongArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00124640, NULL};
     func_001169E0();
@@ -4491,6 +5030,8 @@ igObjectRef igLongArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igLongArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igLongArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4498,12 +5039,15 @@ igMetaObject* igLongArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igLongMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igLongMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igLongArrayMetaField_k_num;
 
+/* Adds igLongArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igLongArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -4531,6 +5075,8 @@ extern "C" void func_00124640() {
     }
 }
 
+/* Builds a throwaway igLocationTable (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igLocationTable::instantiateVtable() {
     igLocationTable* object = new (0) igLocationTable;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4538,10 +5084,14 @@ void* igLocationTable::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLocationTable by handing its arkRegister to the meta system (0x15E780). */
 void igLocationTable::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLocationTable's meta object (base
+   igObject, instance size 0x20; depends on igUnsignedIntListNoClean and igIntListNoClean and
+   igStringTable). */
 igObjectRef igLocationTable::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igUnsignedIntListNoClean::registerClass, igIntListNoClean::registerClass, igStringTable::registerClass, NULL};
     func_001169E0();
@@ -4551,6 +5101,8 @@ igObjectRef igLocationTable::arkRegister() {
     return list;
 }
 
+/* Returns igLocationTable's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igLocationTable::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4565,6 +5117,9 @@ igMetaField* igLocationTable_k_hashIndex;
 igMetaField* igLocationTable_k_symbolNames;
 igMetaField* igLocationTable_k_sourceFileNames;
 
+/* Adds igLocationTable's own meta-fields after the inherited ones: `_capacity`, `_hashCapacity`,
+   `_locations`, `_hashIndex`, `_symbolNames`, `_sourceFileNames` (object references of
+   igUnsignedIntListNoClean, igIntListNoClean, igStringTable, igStringTable). */
 void igLocationTable::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_locations", "_hashIndex", "_symbolNames", "_sourceFileNames"};
@@ -4602,10 +5157,13 @@ void igLocationTable::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igLibraryLoader by handing its arkRegister to the meta system (0x15E780). */
 void igLibraryLoader::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLibraryLoader's meta object (base
+   igObject, instance size 0x8, abstract). */
 igObjectRef igLibraryLoader::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -4613,6 +5171,8 @@ igObjectRef igLibraryLoader::arkRegister() {
     return list;
 }
 
+/* Returns igLibraryLoader's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igLibraryLoader::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4620,6 +5180,8 @@ igMetaObject* igLibraryLoader::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igLibraryList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igLibraryList::instantiateVtable() {
     igLibraryList* object = new (0) igLibraryList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4627,10 +5189,13 @@ void* igLibraryList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLibraryList by handing its arkRegister to the meta system (0x15E780). */
 void igLibraryList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLibraryList's meta object (base
+   igObjectList, instance size 0x14; depends on igLibrary). */
 igObjectRef igLibraryList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLibrary::registerClass, NULL};
     func_001169E0();
@@ -4640,6 +5205,7 @@ igObjectRef igLibraryList::arkRegister() {
     return list;
 }
 
+/* Returns igLibraryList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igLibraryList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4647,10 +5213,13 @@ igMetaObject* igLibraryList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igLibrary by handing its arkRegister to the meta system (0x15E780). */
 void igLibrary::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLibrary's meta object (base igObject,
+   instance size 0xC, abstract). */
 igObjectRef igLibrary::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -4658,6 +5227,7 @@ igObjectRef igLibrary::arkRegister() {
     return list;
 }
 
+/* Returns igLibrary's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igLibrary::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4667,6 +5237,7 @@ igMetaObject* igLibrary::getClassMeta() {
 
 igMetaField* igLibrary_k_registerFunction;
 
+/* Adds igLibrary's own meta-fields after the inherited ones: `_registerFunction`. */
 void igLibrary::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011D500};
     static const char* names[] = {"_registerFunction"};
@@ -4704,6 +5275,8 @@ extern "C" igObject* func_00124FD0(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway __internalObjectList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* __internalObjectList::instantiateVtable() {
     __internalObjectList* object = new (0) __internalObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4711,6 +5284,7 @@ void* __internalObjectList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers __internalObjectList by handing its arkRegister to the meta system (0x15E780). */
 void __internalObjectList::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -4729,6 +5303,7 @@ igMetaObject* __internalObjectList::getClassMeta() {
 igMetaField* __internalObjectList_k_data;
 igMetaField* __internalObjectList_k_count;
 
+/* Adds __internalObjectList's own meta-fields after the inherited ones: `_data`, `_count`. */
 void __internalObjectList::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_001252B0};
     static const char* names[] = {"_data", "_count"};
@@ -4778,6 +5353,8 @@ extern "C" igObject* func_00125350(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igIntMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igIntMetaField::instantiateVtable() {
     igIntMetaField* object = new (0) igIntMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4785,6 +5362,7 @@ void* igIntMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igIntMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igIntMetaField::registerClass() {
     func_0015E780(igIntMetaField::arkRegister);
 }
@@ -4816,11 +5394,15 @@ extern "C" void func_001255C0() {
     }
 }
 
+/* Registers igIntArrayMetaField when needed and returns a new instance made in the given memory
+   pool. */
 igIntArrayMetaField* igIntArrayMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igIntArrayMetaField*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igIntArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igIntArrayMetaField::instantiateVtable() {
     igIntArrayMetaField* object = new (0) igIntArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4828,10 +5410,13 @@ void* igIntArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igIntArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igIntArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igIntArrayMetaField's meta object (base
+   igIntMetaField, instance size 0x38; depends on func_00125940). */
 igObjectRef igIntArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00125940, NULL};
     func_001169E0();
@@ -4842,6 +5427,8 @@ igObjectRef igIntArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igIntArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igIntArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4849,12 +5436,15 @@ igMetaObject* igIntArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igIntMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igIntMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igIntArrayMetaField_k_num;
 
+/* Adds igIntArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igIntArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -4882,6 +5472,8 @@ extern "C" void func_00125940() {
     }
 }
 
+/* Builds a throwaway igInfoList (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igInfoList::instantiateVtable() {
     igInfoList* object = new (0) igInfoList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4889,10 +5481,13 @@ void* igInfoList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igInfoList by handing its arkRegister to the meta system (0x15E780). */
 void igInfoList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igInfoList's meta object (base
+   igObjectList, instance size 0x14; depends on igInfo). */
 igObjectRef igInfoList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igInfo::registerClass, NULL};
     func_001169E0();
@@ -4902,6 +5497,7 @@ igObjectRef igInfoList::arkRegister() {
     return list;
 }
 
+/* Returns igInfoList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igInfoList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4909,6 +5505,8 @@ igMetaObject* igInfoList::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igInfo (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igInfo::instantiateVtable() {
     igInfo* object = new (0) igInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4916,10 +5514,13 @@ void* igInfo::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igInfo by handing its arkRegister to the meta system (0x15E780). */
 void igInfo::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igInfo's meta object (base igNamedObject,
+   instance size 0x14; depends on igDirectory). */
 igObjectRef igInfo::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDirectory::registerClass, NULL};
     func_001169E0();
@@ -4930,6 +5531,7 @@ igObjectRef igInfo::arkRegister() {
     return list;
 }
 
+/* Returns igInfo's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igInfo::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4940,6 +5542,8 @@ igMetaObject* igInfo::getClassMeta() {
 igMetaField* igInfo_k_directory;
 igMetaField* igInfo_k_resolveState;
 
+/* Adds igInfo's own meta-fields after the inherited ones: `_directory`, `_resolveState` (object
+   references of igDirectory). */
 void igInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_directory", "_resolveState"};
@@ -4961,11 +5565,14 @@ void igInfo::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igIGBFile when needed and returns a new instance made in the given memory pool. */
 igIGBFile* igIGBFile::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igIGBFile*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igIGBFile (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igIGBFile::instantiateVtable() {
     igIGBFile* object = new (0) igIGBFile;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -4973,10 +5580,14 @@ void* igIGBFile::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igIGBFile by handing its arkRegister to the meta system (0x15E780). */
 void igIGBFile::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igIGBFile's meta object (base
+   igDirectory, instance size 0x120; depends on igFile and igMetaFieldList and igMetaObjectList
+   and igIntList and igObjectList). */
 igObjectRef igIGBFile::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igFile::registerClass, igMetaFieldList::registerClass, igMetaObjectList::registerClass, igIntList::registerClass, igObjectList::registerClass, NULL};
     func_001169E0();
@@ -4987,6 +5598,7 @@ igObjectRef igIGBFile::arkRegister() {
     return list;
 }
 
+/* Returns igIGBFile's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igIGBFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -4994,6 +5606,7 @@ igMetaObject* igIGBFile::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igDirectory's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igDirectory::getStaticMeta() {
     return _Meta;
 }
@@ -5063,6 +5676,22 @@ igMetaField* igIGBFile_k_dataMemoryPool;
 igMetaField* igIGBFile_k_objectMemoryPool;
 igMetaField* igIGBFile_k_entryPool;
 
+/* Adds igIGBFile's own meta-fields after the inherited ones: `_magicCookie`, `_magicVersion`,
+   `_file`, `_majorVersion`, `_minorVersion`, `_hasTemplates`, `_entryCount`, `_indexBufferSize`,
+   `_indexBuffer`, `_entryBufferSize`, `_metaObjectCount`, `_metaObjectBufferSize`,
+   `_metaFieldCount`, `_metaFieldBufferSize`, `_objectCount`, `_objectBufferSize`,
+   `_memoryRefCount`, `_memoryRefBufferSize`, `_userLoadFunction`, `_forceChunkSize`,
+   `_endianSwap`, `_metaObjectBuffer`, `_dirBuf`, `_objBuf`, `_mfBuf`, `_metaFieldListInFile`,
+   `_metaObjectListInFile`, `_autoOpened`, `_basePath`, `imf`, `smf`, `_hasInfo`, `_hasExternal`,
+   `_sharedEntries`, `_hasVersion1Cruft`, `_version1CruftMultiply`, `_infoListPlace`,
+   `_externalDirectoryBuffer`, `_externalDirectoryBufferSize`, `_previousResourceFilePath`,
+   `_alignmentBuffer`, `_alignmentBufferSize`, `_alignmentListInFile`, `_alignmentCount`,
+   `_objectBufferPlace`, `_memoryBufferPlace`, `_chunkSize`, `_chunk`, `_chunkPlace`,
+   `_bufferPlace`, `_bufferSize`, `_memoryBytesCopied`, `_bytesRemainingInChunk`,
+   `_hasCriticalFailure`, `_autoReadFilePostProcessState`, `_autoWriteFilePostProcessState`,
+   `_readFilePostProcessedState`, `_temporaryMemoryPool`, `_dataMemoryPool`, `_objectMemoryPool`,
+   `_entryPool` (object references of igFile, igMetaFieldList, igMetaObjectList, igMetaField,
+   igMetaField, igIntList, igMemoryPool, igMemoryPool, igMemoryPool, igObjectList). */
 void igIGBFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_001252B0, func_0012FF10, func_001252B0, func_001252B0, func_00121250, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011D500, func_001252B0, func_0012FF10, func_00121250, func_00121250, func_00121250, func_00121250, func_0011EDB0, func_0011EDB0, func_001252B0, func_00121250, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_001252B0, func_00121250, func_001252B0, func_0011AAF0, func_00121250, func_001252B0, func_0011EDB0, func_001252B0, func_00121250, func_001252B0, func_001252B0, func_00121250, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_magicCookie", "_magicVersion", "_file", "_majorVersion", "_minorVersion", "_hasTemplates", "_entryCount", "_indexBufferSize", "_indexBuffer", "_entryBufferSize", "_metaObjectCount", "_metaObjectBufferSize", "_metaFieldCount", "_metaFieldBufferSize", "_objectCount", "_objectBufferSize", "_memoryRefCount", "_memoryRefBufferSize", "_userLoadFunction", "_forceChunkSize", "_endianSwap", "_metaObjectBuffer", "_dirBuf", "_objBuf", "_mfBuf", "_metaFieldListInFile", "_metaObjectListInFile", "_autoOpened", "_basePath", "imf", "smf", "_hasInfo", "_hasExternal", "_sharedEntries", "_hasVersion1Cruft", "_version1CruftMultiply", "_infoListPlace", "_externalDirectoryBuffer", "_externalDirectoryBufferSize", "_previousResourceFilePath", "_alignmentBuffer", "_alignmentBufferSize", "_alignmentListInFile", "_alignmentCount", "_objectBufferPlace", "_memoryBufferPlace", "_chunkSize", "_chunk", "_chunkPlace", "_bufferPlace", "_bufferSize", "_memoryBytesCopied", "_bytesRemainingInChunk", "_hasCriticalFailure", "_autoReadFilePostProcessState", "_autoWriteFilePostProcessState", "_readFilePostProcessedState", "_temporaryMemoryPool", "_dataMemoryPool", "_objectMemoryPool", "_entryPool"};
@@ -5203,11 +5832,14 @@ extern "C" void func_00126CE0() {
     func_00149B60();
 }
 
+/* Registers igFolder when needed and returns a new instance made in the given memory pool. */
 igFolder* igFolder::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igFolder*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igFolder (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igFolder::instantiateVtable() {
     igFolder* object = new (0) igFolder;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -5215,10 +5847,13 @@ void* igFolder::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igFolder by handing its arkRegister to the meta system (0x15E780). */
 void igFolder::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igFolder's meta object (base igObject,
+   instance size 0xC). */
 igObjectRef igFolder::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -5227,6 +5862,7 @@ igObjectRef igFolder::arkRegister() {
     return list;
 }
 
+/* Returns igFolder's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igFolder::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5236,6 +5872,8 @@ igMetaObject* igFolder::getClassMeta() {
 
 igMetaField* igFolder_k_folderName;
 
+/* Adds igFolder's own meta-fields after the inherited ones: `_folderName`. Sets the abstract
+   proxy, so that instantiating igFolder makes a igPsx2Folder. */
 void igFolder::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0};
     static const char* names[] = {"_folderName"};
@@ -5249,6 +5887,7 @@ void igFolder::arkRegisterFields() {
     _Meta->_abstractProxy = igPsx2Folder::getClassMeta;
 }
 
+/* Returns igPsx2Folder's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igPsx2Folder::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5261,6 +5900,8 @@ extern "C" igMetaField* func_00127010(igMemoryPool* pool) {
     return (igMetaField*)func_0015D620(igFloatMetaField::_Meta, pool);
 }
 
+/* Builds a throwaway igFloatMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igFloatMetaField::instantiateVtable() {
     igFloatMetaField* object = new (0) igFloatMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -5268,10 +5909,13 @@ void* igFloatMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igFloatMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igFloatMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igFloatMetaField's meta object (base
+   igMetaField, instance size 0x34; depends on func_00127250). */
 igObjectRef igFloatMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00127250, NULL};
     func_001169E0();
@@ -5281,6 +5925,8 @@ igObjectRef igFloatMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igFloatMetaField's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igFloatMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5307,6 +5953,8 @@ extern "C" igMetaField* func_001272E0(igMemoryPool* pool) {
     return (igMetaField*)func_0015D620(igFloatArrayMetaField::_Meta, pool);
 }
 
+/* Builds a throwaway igFloatArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igFloatArrayMetaField::instantiateVtable() {
     igFloatArrayMetaField* object = new (0) igFloatArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -5314,10 +5962,13 @@ void* igFloatArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igFloatArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igFloatArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igFloatArrayMetaField's meta object (base
+   igFloatMetaField, instance size 0x38; depends on func_001275E0). */
 igObjectRef igFloatArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_001275E0, NULL};
     func_001169E0();
@@ -5328,6 +5979,8 @@ igObjectRef igFloatArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igFloatArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igFloatArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5335,12 +5988,15 @@ igMetaObject* igFloatArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igFloatMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igFloatMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igFloatArrayMetaField_k_num;
 
+/* Adds igFloatArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igFloatArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -5392,15 +6048,19 @@ extern "C" igMetaEnum* func_001276D0() {
     return D_0046FF50;
 }
 
+/* Registers igFile when needed and returns a new instance made in the given memory pool. */
 igFile* igFile::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igFile*)func_0015D620(_Meta, pool);
 }
 
+/* Registers igFile by handing its arkRegister to the meta system (0x15E780). */
 void igFile::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igFile's meta object (base igNamedObject,
+   instance size 0x2C, abstract). */
 igObjectRef igFile::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(true, &_Meta, igNamedObject::arkRegister, igNamedObject::getStaticMeta,
@@ -5418,6 +6078,9 @@ igMetaField* igFile_k_optimalWriteChunkSize;
 igMetaField* igFile_k_pageSize;
 igMetaField* igFile_k_completeFilename;
 
+/* Adds igFile's own meta-fields after the inherited ones: `_fileName`, `_readMode`, `_openMode`,
+   `_fileHandle`, `_optimalReadChunkSize`, `_optimalWriteChunkSize`, `_pageSize`,
+   `_completeFilename`. Sets the abstract proxy, so that instantiating igFile makes a igPsx2File. */
 void igFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_00128E30, func_00128E30, func_0011D500, func_001252B0, func_001252B0, func_001252B0, func_0011AAF0};
     static const char* names[] = {"_fileName", "_readMode", "_openMode", "_fileHandle", "_optimalReadChunkSize", "_optimalWriteChunkSize", "_pageSize", "_completeFilename"};
@@ -5453,6 +6116,7 @@ void igFile::arkRegisterFields() {
     _Meta->_abstractProxy = igPsx2File::getClassMeta;
 }
 
+/* Returns igPsx2File's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igPsx2File::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5460,11 +6124,15 @@ igMetaObject* igPsx2File::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igExternalInfoEntry when needed and returns a new instance made in the given memory
+   pool. */
 igExternalInfoEntry* igExternalInfoEntry::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igExternalInfoEntry*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igExternalInfoEntry (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igExternalInfoEntry::instantiateVtable() {
     igExternalInfoEntry* object = new (0) igExternalInfoEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -5472,10 +6140,13 @@ void* igExternalInfoEntry::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igExternalInfoEntry by handing its arkRegister to the meta system (0x15E780). */
 void igExternalInfoEntry::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igExternalInfoEntry's meta object (base
+   igDirEntry, instance size 0x28). */
 igObjectRef igExternalInfoEntry::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDirEntry::arkRegister,
@@ -5485,6 +6156,8 @@ igObjectRef igExternalInfoEntry::arkRegister() {
     return list;
 }
 
+/* Returns igExternalInfoEntry's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igExternalInfoEntry::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5496,6 +6169,8 @@ igMetaField* igExternalInfoEntry_k_key;
 igMetaField* igExternalInfoEntry_k_directoryIndex;
 igMetaField* igExternalInfoEntry_k_infoName;
 
+/* Adds igExternalInfoEntry's own meta-fields after the inherited ones: `_key`, `_directoryIndex`,
+   `_infoName`. */
 void igExternalInfoEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_001252B0, func_0011AAF0};
     static const char* names[] = {"_key", "_directoryIndex", "_infoName"};
@@ -5511,6 +6186,8 @@ void igExternalInfoEntry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igExternalIndexedEntry (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igExternalIndexedEntry::instantiateVtable() {
     igExternalIndexedEntry* object = new (0) igExternalIndexedEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -5518,10 +6195,13 @@ void* igExternalIndexedEntry::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igExternalIndexedEntry by handing its arkRegister to the meta system (0x15E780). */
 void igExternalIndexedEntry::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igExternalIndexedEntry's meta object
+   (base igDirEntry, instance size 0x34). */
 igObjectRef igExternalIndexedEntry::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDirEntry::arkRegister,
@@ -5531,6 +6211,8 @@ igObjectRef igExternalIndexedEntry::arkRegister() {
     return list;
 }
 
+/* Returns igExternalIndexedEntry's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igExternalIndexedEntry::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5545,6 +6227,9 @@ igMetaField* igExternalIndexedEntry_k_entryTypeIndex;
 igMetaField* igExternalIndexedEntry_k_objectType;
 igMetaField* igExternalIndexedEntry_k_objectTypeIndex;
 
+/* Adds igExternalIndexedEntry's own meta-fields after the inherited ones: `_directoryIndex`,
+   `_entryIndex`, `_entryType`, `_entryTypeIndex`, `_objectType`, `_objectTypeIndex` (object
+   references of igMetaObject, igMetaObject). */
 void igExternalIndexedEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_001252B0, func_0011EDB0, func_001252B0};
     static const char* names[] = {"_directoryIndex", "_entryIndex", "_entryType", "_entryTypeIndex", "_objectType", "_objectTypeIndex"};
@@ -5566,6 +6251,8 @@ void igExternalIndexedEntry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igExternalDirEntry (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igExternalDirEntry::instantiateVtable() {
     igExternalDirEntry* object = new (0) igExternalDirEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -5573,10 +6260,13 @@ void* igExternalDirEntry::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igExternalDirEntry by handing its arkRegister to the meta system (0x15E780). */
 void igExternalDirEntry::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igExternalDirEntry's meta object (base
+   igDirEntry, instance size 0x2C). */
 igObjectRef igExternalDirEntry::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDirEntry::arkRegister,
@@ -5585,6 +6275,8 @@ igObjectRef igExternalDirEntry::arkRegister() {
     return list;
 }
 
+/* Returns igExternalDirEntry's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igExternalDirEntry::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5598,6 +6290,8 @@ igMetaField* igExternalDirEntry_k_entryName;
 igMetaField* igExternalDirEntry_k_entryIndex;
 igMetaField* igExternalDirEntry_k_externalFilePath;
 
+/* Adds igExternalDirEntry's own meta-fields after the inherited ones: `_directoryName`,
+   `_entryName`, `_entryIndex`, `_externalFilePath` (object references of igObject). */
 void igExternalDirEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011AAF0, func_001252B0, func_0011AAF0};
     static const char* names[] = {"_directoryName", "_entryName", "_entryIndex", "_externalFilePath"};
@@ -5627,11 +6321,14 @@ void igExternalDirEntry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igEventTracker when needed and returns a new instance made in the given memory pool. */
 igEventTracker* igEventTracker::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igEventTracker*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igEventTracker (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igEventTracker::instantiateVtable() {
     igEventTracker* object = new (0) igEventTracker;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -5639,10 +6336,15 @@ void* igEventTracker::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igEventTracker by handing its arkRegister to the meta system (0x15E780). */
 void igEventTracker::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igEventTracker's meta object (base
+   igObject, instance size 0x252C; depends on igStringTable and igCallStackTable and
+   igLocationTable and igCharListNoClean and igIntListNoClean and igCallStackTracer and
+   igSemaphore). */
 igObjectRef igEventTracker::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringTable::registerClass, igCallStackTable::registerClass, igLocationTable::registerClass, igCharListNoClean::registerClass, igIntListNoClean::registerClass, igCallStackTracer::registerClass, igSemaphore::registerClass, NULL};
     func_001169E0();
@@ -5652,6 +6354,8 @@ igObjectRef igEventTracker::arkRegister() {
     return list;
 }
 
+/* Returns igEventTracker's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igEventTracker::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5692,6 +6396,17 @@ igMetaField* igEventTracker_k_eventClassName;
 igMetaField* igEventTracker_k_eventClassNameOffset;
 igMetaField* igEventTracker_k_lock;
 
+/* Adds igEventTracker's own meta-fields after the inherited ones: `_flags`,
+   `_eventTypeFilterFlags`, `_markerTypeFilterFlags`, `_notificationTypeFilterFlags`,
+   `_notificationCodeFilterFlags`, `_capacity`, `_count`, `_detachAllocationsCounter`, `_names`,
+   `_groups`, `_classNames`, `_memberNames`, `_annotations`, `_sourceFileNames`, `_callStacks`,
+   `_locations`, `_eventRecords`, `_hashIndex`, `_codeReferenceAddress`, `_callStackTracer`,
+   `_eventFormatOffsets`, `_defaultMemoryEventFormat`, `_eventTypeNameOffsets`,
+   `_markerTypeNameOffsets`, `_notificationTypeNameOffsets`, `_notificationCodeNameOffsets`,
+   `_formatBuffer`, `_eventTag`, `_eventTagOffset`, `_eventClassName`, `_eventClassNameOffset`,
+   `_lock` (object references of igStringTable, igStringTable, igStringTable, igStringTable,
+   igStringTable, igStringTable, igCallStackTable, igLocationTable, igCharListNoClean,
+   igIntListNoClean, igCallStackTracer, igSemaphore). */
 void igEventTracker::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_00117A90, func_00117A90, func_00117A90, func_00117A90, func_001252B0, func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00117A90, func_0011EDB0, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, func_0011AAF0, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igIntArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igCharArrayMetaField::instantiateFromPool, func_001252B0, func_0011EDB0};
     static const char* names[] = {"_flags", "_eventTypeFilterFlags", "_markerTypeFilterFlags", "_notificationTypeFilterFlags", "_notificationCodeFilterFlags", "_capacity", "_count", "_detachAllocationsCounter", "_names", "_groups", "_classNames", "_memberNames", "_annotations", "_sourceFileNames", "_callStacks", "_locations", "_eventRecords", "_hashIndex", "_codeReferenceAddress", "_callStackTracer", "_eventFormatOffsets", "_defaultMemoryEventFormat", "_eventTypeNameOffsets", "_markerTypeNameOffsets", "_notificationTypeNameOffsets", "_notificationCodeNameOffsets", "_formatBuffer", "_eventTag", "_eventTagOffset", "_eventClassName", "_eventClassNameOffset", "_lock"};
@@ -5817,11 +6532,14 @@ void igEventTracker::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igErrorHandler when needed and returns a new instance made in the given memory pool. */
 igErrorHandler* igErrorHandler::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igErrorHandler*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igErrorHandler (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igErrorHandler::instantiateVtable() {
     igErrorHandler* object = new (0) igErrorHandler;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -5829,10 +6547,13 @@ void* igErrorHandler::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igErrorHandler by handing its arkRegister to the meta system (0x15E780). */
 void igErrorHandler::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igErrorHandler's meta object (base
+   igObject, instance size 0x8). */
 igObjectRef igErrorHandler::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -5841,6 +6562,8 @@ igObjectRef igErrorHandler::arkRegister() {
     return list;
 }
 
+/* Returns igErrorHandler's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igErrorHandler::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5885,6 +6608,8 @@ extern "C" igObject* func_00128ED0(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igEnumMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igEnumMetaField::instantiateVtable() {
     igEnumMetaField* object = new (0) igEnumMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -5892,6 +6617,7 @@ void* igEnumMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igEnumMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igEnumMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -5911,6 +6637,7 @@ igMetaObject* igEnumMetaField::getClassMeta() {
 
 igMetaField* igEnumMetaField_k_getMetaEnumFunction;
 
+/* Adds igEnumMetaField's own meta-fields after the inherited ones: `_getMetaEnumFunction`. */
 void igEnumMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011D500};
     static const char* names[] = {"_getMetaEnumFunction"};
@@ -5940,11 +6667,15 @@ extern "C" void func_001291D0() {
     }
 }
 
+/* Registers igEnumArrayMetaField when needed and returns a new instance made in the given memory
+   pool. */
 igEnumArrayMetaField* igEnumArrayMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igEnumArrayMetaField*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igEnumArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igEnumArrayMetaField::instantiateVtable() {
     igEnumArrayMetaField* object = new (0) igEnumArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -5952,10 +6683,13 @@ void* igEnumArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igEnumArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igEnumArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igEnumArrayMetaField's meta object (base
+   igEnumMetaField, instance size 0x3C; depends on func_00129550). */
 igObjectRef igEnumArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00129550, NULL};
     func_001169E0();
@@ -5966,6 +6700,8 @@ igObjectRef igEnumArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igEnumArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igEnumArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -5973,12 +6709,15 @@ igMetaObject* igEnumArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igEnumMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igEnumMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igEnumArrayMetaField_k_num;
 
+/* Adds igEnumArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igEnumArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -6018,11 +6757,15 @@ extern "C" igMetaEnum* func_001295E0() {
     return D_00470168;
 }
 
+/* Registers igDriverDatabase when needed and returns a new instance made in the given memory
+   pool. */
 igDriverDatabase* igDriverDatabase::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDriverDatabase*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDriverDatabase (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDriverDatabase::instantiateVtable() {
     igDriverDatabase* object = new (0) igDriverDatabase;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6030,10 +6773,14 @@ void* igDriverDatabase::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDriverDatabase by handing its arkRegister to the meta system (0x15E780). */
 void igDriverDatabase::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDriverDatabase's meta object (base
+   igObject, instance size 0x38; depends on igStringObjList and igStringRefListList and igRegistry
+   and igFile and igStringObj). */
 igObjectRef igDriverDatabase::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringObjList::registerClass, igStringRefListList::registerClass, igRegistry::registerClass, igFile::registerClass, igStringObj::registerClass, NULL};
     func_001169E0();
@@ -6043,6 +6790,8 @@ igObjectRef igDriverDatabase::arkRegister() {
     return list;
 }
 
+/* Returns igDriverDatabase's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igDriverDatabase::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6063,6 +6812,11 @@ igMetaField* igDriverDatabase_k_currentLine;
 igMetaField* igDriverDatabase_k_verbose;
 igMetaField* igDriverDatabase_k_dbIndex;
 
+/* Adds igDriverDatabase's own meta-fields after the inherited ones: `_currentProperties`,
+   `_subPropertyNames`, `_subPropertyValues`, `_overrideSource`, `_overrideSourceSection`,
+   `_overrideMode`, `_databaseFile`, `_databaseFileName`, `_rawDatabase`, `_currentLine`,
+   `_verbose`, `_dbIndex` (object references of igStringObjList, igStringRefListList,
+   igStringRefListList, igRegistry, igFile, igStringObj, igStringObj). */
 void igDriverDatabase::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, func_00128E30, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, func_0012FF10, func_0011D500};
     static const char* names[] = {"_currentProperties", "_subPropertyNames", "_subPropertyValues", "_overrideSource", "_overrideSourceSection", "_overrideMode", "_databaseFile", "_databaseFileName", "_rawDatabase", "_currentLine", "_verbose", "_dbIndex"};
@@ -6157,11 +6911,15 @@ void igDriverDatabase::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igDoubleMetaField when needed and returns a new instance made in the given memory
+   pool. */
 igDoubleMetaField* igDoubleMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDoubleMetaField*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDoubleMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDoubleMetaField::instantiateVtable() {
     igDoubleMetaField* object = new (0) igDoubleMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6169,10 +6927,13 @@ void* igDoubleMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDoubleMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igDoubleMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDoubleMetaField's meta object (base
+   igMetaField, instance size 0x34; depends on func_00129F30). */
 igObjectRef igDoubleMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00129F30, NULL};
     func_001169E0();
@@ -6182,6 +6943,8 @@ igObjectRef igDoubleMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igDoubleMetaField's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igDoubleMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6203,6 +6966,8 @@ extern "C" void func_00129F30() {
     }
 }
 
+/* Builds a throwaway igDoubleArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDoubleArrayMetaField::instantiateVtable() {
     igDoubleArrayMetaField* object = new (0) igDoubleArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6210,10 +6975,13 @@ void* igDoubleArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDoubleArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igDoubleArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDoubleArrayMetaField's meta object
+   (base igDoubleMetaField, instance size 0x38; depends on func_0012A280). */
 igObjectRef igDoubleArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_0012A280, NULL};
     func_001169E0();
@@ -6224,6 +6992,8 @@ igObjectRef igDoubleArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igDoubleArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igDoubleArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6231,12 +7001,15 @@ igMetaObject* igDoubleArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igDoubleMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igDoubleMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igDoubleArrayMetaField_k_num;
 
+/* Adds igDoubleArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igDoubleArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -6264,6 +7037,8 @@ extern "C" void func_0012A280() {
     }
 }
 
+/* Builds a throwaway igDirectoryList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDirectoryList::instantiateVtable() {
     igDirectoryList* object = new (0) igDirectoryList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6271,10 +7046,13 @@ void* igDirectoryList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDirectoryList by handing its arkRegister to the meta system (0x15E780). */
 void igDirectoryList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDirectoryList's meta object (base
+   igObjectList, instance size 0x14; depends on igDirectory). */
 igObjectRef igDirectoryList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDirectory::registerClass, NULL};
     func_001169E0();
@@ -6284,6 +7062,8 @@ igObjectRef igDirectoryList::arkRegister() {
     return list;
 }
 
+/* Returns igDirectoryList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igDirectoryList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6291,11 +7071,14 @@ igMetaObject* igDirectoryList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igDirectory when needed and returns a new instance made in the given memory pool. */
 igDirectory* igDirectory::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDirectory*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDirectory (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igDirectory::instantiateVtable() {
     igDirectory* object = new (0) igDirectory;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6303,10 +7086,14 @@ void* igDirectory::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDirectory by handing its arkRegister to the meta system (0x15E780). */
 void igDirectory::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDirectory's meta object (base
+   igObjectList, instance size 0x44; depends on igDirEntry and igDirectoryList and igInfoList and
+   igResource and igShortListList and igPointerList). */
 igObjectRef igDirectory::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDirEntry::registerClass, igDirectoryList::registerClass, igInfoList::registerClass, igResource::registerClass, igShortListList::registerClass, igPointerList::registerClass, NULL};
     func_001169E0();
@@ -6316,6 +7103,7 @@ igObjectRef igDirectory::arkRegister() {
     return list;
 }
 
+/* Returns igDirectory's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igDirectory::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6339,6 +7127,12 @@ igMetaField* igDirectory_k_uniqueEntryList;
 igMetaField* igDirectory_k_refList;
 igMetaField* igDirectory_k_autoWriteFilePreProcessState;
 
+/* Adds igDirectory's own meta-fields after the inherited ones: `_name`, `_externalDirectoryList`,
+   `_infoList`, `_managingResource`, `_loadPendingState`, `_validState`, `_compatibleState`,
+   `_loadedRefCount`, `_metaFieldPerObjectIndices`, `_concreteState`, `_sharingState`,
+   `_trackUniqueEntries`, `_uniqueEntryList`, `_refList`, `_autoWriteFilePreProcessState` (object
+   references of igDirectoryList, igInfoList, igResource, igShortListList, igDirectory,
+   igPointerList). */
 void igDirectory::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_001252B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_name", "_externalDirectoryList", "_infoList", "_managingResource", "_loadPendingState", "_validState", "_compatibleState", "_loadedRefCount", "_metaFieldPerObjectIndices", "_concreteState", "_sharingState", "_trackUniqueEntries", "_uniqueEntryList", "_refList", "_autoWriteFilePreProcessState"};
@@ -6420,11 +7214,14 @@ extern "C" igMetaEnum* func_0012AA90() {
     return D_00470290;
 }
 
+/* Registers igDirEntry when needed and returns a new instance made in the given memory pool. */
 igDirEntry* igDirEntry::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDirEntry*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDirEntry (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igDirEntry::instantiateVtable() {
     igDirEntry* object = new (0) igDirEntry;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6432,10 +7229,13 @@ void* igDirEntry::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDirEntry by handing its arkRegister to the meta system (0x15E780). */
 void igDirEntry::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDirEntry's meta object (base
+   igNamedObject, instance size 0x1C). */
 igObjectRef igDirEntry::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igNamedObject::arkRegister,
@@ -6444,6 +7244,7 @@ igObjectRef igDirEntry::arkRegister() {
     return list;
 }
 
+/* Returns igDirEntry's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igDirEntry::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6456,6 +7257,8 @@ igMetaField* igDirEntry_k_resolveMethod;
 igMetaField* igDirEntry_k_refType;
 igMetaField* igDirEntry_k_ref;
 
+/* Adds igDirEntry's own meta-fields after the inherited ones: `_index`, `_resolveMethod`,
+   `_refType`, `_ref`. */
 void igDirEntry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_00128E30, func_00128E30, func_0011D500};
     static const char* names[] = {"_index", "_resolveMethod", "_refType", "_ref"};
@@ -6491,6 +7294,8 @@ void igDirEntry::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igDependencyMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDependencyMetaField::instantiateVtable() {
     igDependencyMetaField* object = new (0) igDependencyMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6498,10 +7303,13 @@ void* igDependencyMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDependencyMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igDependencyMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDependencyMetaField's meta object (base
+   igCompoundMetaField, instance size 0x38; depends on func_0012B0C0). */
 igObjectRef igDependencyMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_0012B0C0, NULL};
     func_001169E0();
@@ -6512,6 +7320,8 @@ igObjectRef igDependencyMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igDependencyMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igDependencyMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6519,6 +7329,8 @@ igMetaObject* igDependencyMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igCompoundMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igCompoundMetaField::getStaticMeta() {
     return _Meta;
 }
@@ -6564,11 +7376,14 @@ extern "C" void func_0012B170(igObjectList* owner) {
     igRef<igMetaField>::release(field);
 }
 
+/* Registers igDataList when needed and returns a new instance made in the given memory pool. */
 igDataList* igDataList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDataList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDataList (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igDataList::instantiateVtable() {
     igDataList* object = new (0) igDataList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6576,10 +7391,13 @@ void* igDataList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataList by handing its arkRegister to the meta system (0x15E780). */
 void igDataList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataList's meta object (base igObject,
+   instance size 0x14). */
 igObjectRef igDataList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -6588,6 +7406,7 @@ igObjectRef igDataList::arkRegister() {
     return list;
 }
 
+/* Returns igDataList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igDataList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6599,6 +7418,7 @@ igMetaField* igDataList_k_count;
 igMetaField* igDataList_k_capacity;
 igMetaField* igDataList_k_data;
 
+/* Adds igDataList's own meta-fields after the inherited ones: `_count`, `_capacity`, `_data`. */
 void igDataList::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_00121250};
     static const char* names[] = {"_count", "_capacity", "_data"};
@@ -6620,6 +7440,8 @@ void igDataList::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igStringRefListList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igStringRefListList::instantiateVtable() {
     igStringRefListList* object = new (0) igStringRefListList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6627,10 +7449,13 @@ void* igStringRefListList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStringRefListList by handing its arkRegister to the meta system (0x15E780). */
 void igStringRefListList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStringRefListList's meta object (base
+   igObjectList, instance size 0x14; depends on igStringRefList). */
 igObjectRef igStringRefListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringRefList::registerClass, NULL};
     func_001169E0();
@@ -6640,6 +7465,8 @@ igObjectRef igStringRefListList::arkRegister() {
     return list;
 }
 
+/* Returns igStringRefListList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igStringRefListList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6647,6 +7474,8 @@ igMetaObject* igStringRefListList::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igIntListList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igIntListList::instantiateVtable() {
     igIntListList* object = new (0) igIntListList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6654,10 +7483,13 @@ void* igIntListList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igIntListList by handing its arkRegister to the meta system (0x15E780). */
 void igIntListList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igIntListList's meta object (base
+   igObjectList, instance size 0x14; depends on igIntList). */
 igObjectRef igIntListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igIntList::registerClass, NULL};
     func_001169E0();
@@ -6667,6 +7499,7 @@ igObjectRef igIntListList::arkRegister() {
     return list;
 }
 
+/* Returns igIntListList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igIntListList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6674,11 +7507,14 @@ igMetaObject* igIntListList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igMetaFieldList when needed and returns a new instance made in the given memory pool. */
 igMetaFieldList* igMetaFieldList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMetaFieldList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMetaFieldList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMetaFieldList::instantiateVtable() {
     igMetaFieldList* object = new (0) igMetaFieldList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6686,10 +7522,13 @@ void* igMetaFieldList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMetaFieldList by handing its arkRegister to the meta system (0x15E780). */
 void igMetaFieldList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMetaFieldList's meta object (base
+   igObjectList, instance size 0x14). */
 igObjectRef igMetaFieldList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
@@ -6698,6 +7537,8 @@ igObjectRef igMetaFieldList::arkRegister() {
     return list;
 }
 
+/* Returns igMetaFieldList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMetaFieldList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6705,11 +7546,15 @@ igMetaObject* igMetaFieldList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igMetaObjectList when needed and returns a new instance made in the given memory
+   pool. */
 igMetaObjectList* igMetaObjectList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMetaObjectList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMetaObjectList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMetaObjectList::instantiateVtable() {
     igMetaObjectList* object = new (0) igMetaObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6717,10 +7562,13 @@ void* igMetaObjectList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMetaObjectList by handing its arkRegister to the meta system (0x15E780). */
 void igMetaObjectList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMetaObjectList's meta object (base
+   igObjectList, instance size 0x14). */
 igObjectRef igMetaObjectList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
@@ -6729,6 +7577,8 @@ igObjectRef igMetaObjectList::arkRegister() {
     return list;
 }
 
+/* Returns igMetaObjectList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMetaObjectList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6736,11 +7586,14 @@ igMetaObject* igMetaObjectList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igPointerList when needed and returns a new instance made in the given memory pool. */
 igPointerList* igPointerList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igPointerList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igPointerList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPointerList::instantiateVtable() {
     igPointerList* object = new (0) igPointerList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6748,10 +7601,13 @@ void* igPointerList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPointerList by handing its arkRegister to the meta system (0x15E780). */
 void igPointerList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPointerList's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igPointerList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -6760,6 +7616,7 @@ igObjectRef igPointerList::arkRegister() {
     return list;
 }
 
+/* Returns igPointerList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igPointerList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6784,6 +7641,8 @@ void igPointerList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Builds a throwaway igDoubleList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDoubleList::instantiateVtable() {
     igDoubleList* object = new (0) igDoubleList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6791,10 +7650,13 @@ void* igDoubleList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDoubleList by handing its arkRegister to the meta system (0x15E780). */
 void igDoubleList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDoubleList's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igDoubleList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -6803,6 +7665,7 @@ igObjectRef igDoubleList::arkRegister() {
     return list;
 }
 
+/* Returns igDoubleList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igDoubleList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6827,11 +7690,14 @@ void igDoubleList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Registers igFloatList when needed and returns a new instance made in the given memory pool. */
 igFloatList* igFloatList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igFloatList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igFloatList (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igFloatList::instantiateVtable() {
     igFloatList* object = new (0) igFloatList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6839,10 +7705,13 @@ void* igFloatList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igFloatList by handing its arkRegister to the meta system (0x15E780). */
 void igFloatList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igFloatList's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igFloatList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -6851,6 +7720,7 @@ igObjectRef igFloatList::arkRegister() {
     return list;
 }
 
+/* Returns igFloatList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igFloatList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6875,11 +7745,15 @@ void igFloatList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Registers igUnsignedCharList when needed and returns a new instance made in the given memory
+   pool. */
 igUnsignedCharList* igUnsignedCharList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igUnsignedCharList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igUnsignedCharList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedCharList::instantiateVtable() {
     igUnsignedCharList* object = new (0) igUnsignedCharList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6887,10 +7761,13 @@ void* igUnsignedCharList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedCharList by handing its arkRegister to the meta system (0x15E780). */
 void igUnsignedCharList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igUnsignedCharList's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igUnsignedCharList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -6899,6 +7776,8 @@ igObjectRef igUnsignedCharList::arkRegister() {
     return list;
 }
 
+/* Returns igUnsignedCharList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igUnsignedCharList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6923,11 +7802,14 @@ void igUnsignedCharList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Registers igShortListList when needed and returns a new instance made in the given memory pool. */
 igShortListList* igShortListList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igShortListList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igShortListList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igShortListList::instantiateVtable() {
     igShortListList* object = new (0) igShortListList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6935,10 +7817,13 @@ void* igShortListList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igShortListList by handing its arkRegister to the meta system (0x15E780). */
 void igShortListList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igShortListList's meta object (base
+   igObjectList, instance size 0x14; depends on igShortList). */
 igObjectRef igShortListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igShortList::registerClass, NULL};
     func_001169E0();
@@ -6948,6 +7833,8 @@ igObjectRef igShortListList::arkRegister() {
     return list;
 }
 
+/* Returns igShortListList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igShortListList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -6955,11 +7842,14 @@ igMetaObject* igShortListList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igShortList when needed and returns a new instance made in the given memory pool. */
 igShortList* igShortList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igShortList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igShortList (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igShortList::instantiateVtable() {
     igShortList* object = new (0) igShortList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -6967,10 +7857,13 @@ void* igShortList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igShortList by handing its arkRegister to the meta system (0x15E780). */
 void igShortList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igShortList's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igShortList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -6979,6 +7872,7 @@ igObjectRef igShortList::arkRegister() {
     return list;
 }
 
+/* Returns igShortList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igShortList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7003,11 +7897,15 @@ void igShortList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Registers igUnsignedShortList when needed and returns a new instance made in the given memory
+   pool. */
 igUnsignedShortList* igUnsignedShortList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igUnsignedShortList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igUnsignedShortList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedShortList::instantiateVtable() {
     igUnsignedShortList* object = new (0) igUnsignedShortList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7015,10 +7913,13 @@ void* igUnsignedShortList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedShortList by handing its arkRegister to the meta system (0x15E780). */
 void igUnsignedShortList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igUnsignedShortList's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igUnsignedShortList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -7028,6 +7929,8 @@ igObjectRef igUnsignedShortList::arkRegister() {
     return list;
 }
 
+/* Returns igUnsignedShortList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igUnsignedShortList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7052,11 +7955,15 @@ void igUnsignedShortList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Registers igUnsignedIntListNoClean when needed and returns a new instance made in the given
+   memory pool. */
 igUnsignedIntListNoClean* igUnsignedIntListNoClean::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igUnsignedIntListNoClean*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igUnsignedIntListNoClean (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedIntListNoClean::instantiateVtable() {
     igUnsignedIntListNoClean* object = new (0) igUnsignedIntListNoClean;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7064,10 +7971,13 @@ void* igUnsignedIntListNoClean::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedIntListNoClean by handing its arkRegister to the meta system (0x15E780). */
 void igUnsignedIntListNoClean::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igUnsignedIntListNoClean's meta object
+   (base igUnsignedIntList, instance size 0x14). */
 igObjectRef igUnsignedIntListNoClean::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igUnsignedIntList::arkRegister,
@@ -7077,6 +7987,8 @@ igObjectRef igUnsignedIntListNoClean::arkRegister() {
     return list;
 }
 
+/* Returns igUnsignedIntListNoClean's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igUnsignedIntListNoClean::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7084,15 +7996,21 @@ igMetaObject* igUnsignedIntListNoClean::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igUnsignedIntList's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igUnsignedIntList::getStaticMeta() {
     return _Meta;
 }
 
+/* Registers igUnsignedIntList when needed and returns a new instance made in the given memory
+   pool. */
 igUnsignedIntList* igUnsignedIntList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igUnsignedIntList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igUnsignedIntList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igUnsignedIntList::instantiateVtable() {
     igUnsignedIntList* object = new (0) igUnsignedIntList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7100,10 +8018,13 @@ void* igUnsignedIntList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igUnsignedIntList by handing its arkRegister to the meta system (0x15E780). */
 void igUnsignedIntList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igUnsignedIntList's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igUnsignedIntList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -7112,6 +8033,8 @@ igObjectRef igUnsignedIntList::arkRegister() {
     return list;
 }
 
+/* Returns igUnsignedIntList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igUnsignedIntList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7136,6 +8059,8 @@ void igUnsignedIntList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Builds a throwaway igLongList (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igLongList::instantiateVtable() {
     igLongList* object = new (0) igLongList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7143,10 +8068,13 @@ void* igLongList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLongList by handing its arkRegister to the meta system (0x15E780). */
 void igLongList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLongList's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igLongList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -7155,6 +8083,7 @@ igObjectRef igLongList::arkRegister() {
     return list;
 }
 
+/* Returns igLongList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igLongList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7179,11 +8108,15 @@ void igLongList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Registers igIntListNoClean when needed and returns a new instance made in the given memory
+   pool. */
 igIntListNoClean* igIntListNoClean::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igIntListNoClean*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igIntListNoClean (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igIntListNoClean::instantiateVtable() {
     igIntListNoClean* object = new (0) igIntListNoClean;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7191,10 +8124,13 @@ void* igIntListNoClean::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igIntListNoClean by handing its arkRegister to the meta system (0x15E780). */
 void igIntListNoClean::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igIntListNoClean's meta object (base
+   igIntList, instance size 0x14). */
 igObjectRef igIntListNoClean::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igIntList::arkRegister,
@@ -7203,6 +8139,8 @@ igObjectRef igIntListNoClean::arkRegister() {
     return list;
 }
 
+/* Returns igIntListNoClean's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igIntListNoClean::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7210,15 +8148,19 @@ igMetaObject* igIntListNoClean::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igIntList's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igIntList::getStaticMeta() {
     return _Meta;
 }
 
+/* Registers igIntList when needed and returns a new instance made in the given memory pool. */
 igIntList* igIntList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igIntList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igIntList (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igIntList::instantiateVtable() {
     igIntList* object = new (0) igIntList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7226,10 +8168,13 @@ void* igIntList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igIntList by handing its arkRegister to the meta system (0x15E780). */
 void igIntList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igIntList's meta object (base igDataList,
+   instance size 0x14). */
 igObjectRef igIntList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -7238,6 +8183,7 @@ igObjectRef igIntList::arkRegister() {
     return list;
 }
 
+/* Returns igIntList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igIntList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7264,6 +8210,8 @@ void igIntList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Builds a throwaway igCharListNoClean (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igCharListNoClean::instantiateVtable() {
     igCharListNoClean* object = new (0) igCharListNoClean;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7271,10 +8219,13 @@ void* igCharListNoClean::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igCharListNoClean by handing its arkRegister to the meta system (0x15E780). */
 void igCharListNoClean::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igCharListNoClean's meta object (base
+   igCharList, instance size 0x14). */
 igObjectRef igCharListNoClean::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igCharList::arkRegister,
@@ -7283,6 +8234,8 @@ igObjectRef igCharListNoClean::arkRegister() {
     return list;
 }
 
+/* Returns igCharListNoClean's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igCharListNoClean::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7290,15 +8243,19 @@ igMetaObject* igCharListNoClean::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igCharList's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igCharList::getStaticMeta() {
     return _Meta;
 }
 
+/* Registers igCharList when needed and returns a new instance made in the given memory pool. */
 igCharList* igCharList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igCharList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igCharList (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igCharList::instantiateVtable() {
     igCharList* object = new (0) igCharList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7306,10 +8263,13 @@ void* igCharList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igCharList by handing its arkRegister to the meta system (0x15E780). */
 void igCharList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igCharList's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igCharList::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -7318,6 +8278,7 @@ igObjectRef igCharList::arkRegister() {
     return list;
 }
 
+/* Returns igCharList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igCharList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7342,6 +8303,8 @@ void igCharList::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Builds a throwaway igContextExtList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igContextExtList::instantiateVtable() {
     igContextExtList* object = new (0) igContextExtList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7349,10 +8312,13 @@ void* igContextExtList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igContextExtList by handing its arkRegister to the meta system (0x15E780). */
 void igContextExtList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igContextExtList's meta object (base
+   igObjectList, instance size 0x14; depends on igContextExt). */
 igObjectRef igContextExtList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igContextExt::registerClass, NULL};
     func_001169E0();
@@ -7362,6 +8328,8 @@ igObjectRef igContextExtList::arkRegister() {
     return list;
 }
 
+/* Returns igContextExtList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igContextExtList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7369,11 +8337,15 @@ igMetaObject* igContextExtList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igContextExtInfoList when needed and returns a new instance made in the given memory
+   pool. */
 igContextExtInfoList* igContextExtInfoList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igContextExtInfoList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igContextExtInfoList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igContextExtInfoList::instantiateVtable() {
     igContextExtInfoList* object = new (0) igContextExtInfoList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7381,10 +8353,13 @@ void* igContextExtInfoList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igContextExtInfoList by handing its arkRegister to the meta system (0x15E780). */
 void igContextExtInfoList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igContextExtInfoList's meta object (base
+   igObjectList, instance size 0x14; depends on igContextExtInfo). */
 igObjectRef igContextExtInfoList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igContextExtInfo::registerClass, NULL};
     func_001169E0();
@@ -7394,6 +8369,8 @@ igObjectRef igContextExtInfoList::arkRegister() {
     return list;
 }
 
+/* Returns igContextExtInfoList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igContextExtInfoList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7401,11 +8378,15 @@ igMetaObject* igContextExtInfoList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igContextExtInfo when needed and returns a new instance made in the given memory
+   pool. */
 igContextExtInfo* igContextExtInfo::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igContextExtInfo*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igContextExtInfo (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igContextExtInfo::instantiateVtable() {
     igContextExtInfo* object = new (0) igContextExtInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7413,10 +8394,13 @@ void* igContextExtInfo::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igContextExtInfo by handing its arkRegister to the meta system (0x15E780). */
 void igContextExtInfo::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igContextExtInfo's meta object (base
+   igObject, instance size 0x14). */
 igObjectRef igContextExtInfo::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -7425,6 +8409,8 @@ igObjectRef igContextExtInfo::arkRegister() {
     return list;
 }
 
+/* Returns igContextExtInfo's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igContextExtInfo::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7436,6 +8422,8 @@ igMetaField* igContextExtInfo_k_pMeta;
 igMetaField* igContextExtInfo_k_pName;
 igMetaField* igContextExtInfo_k_pVendorName;
 
+/* Adds igContextExtInfo's own meta-fields after the inherited ones: `_pMeta`, `_pName`,
+   `_pVendorName` (object references of igMetaObject). */
 void igContextExtInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011AAF0, func_00121250};
     static const char* names[] = {"_pMeta", "_pName", "_pVendorName"};
@@ -7461,10 +8449,13 @@ void igContextExtInfo::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igContextExt by handing its arkRegister to the meta system (0x15E780). */
 void igContextExt::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igContextExt's meta object (base
+   igContext, instance size 0x14, abstract). */
 igObjectRef igContextExt::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(true, &_Meta, igContext::arkRegister,
@@ -7473,6 +8464,7 @@ igObjectRef igContextExt::arkRegister() {
     return list;
 }
 
+/* Returns igContextExt's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igContextExt::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7480,15 +8472,19 @@ igMetaObject* igContextExt::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igContext's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igContext::getStaticMeta() {
     return _Meta;
 }
 
+/* Registers igContextList when needed and returns a new instance made in the given memory pool. */
 igContextList* igContextList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igContextList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igContextList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igContextList::instantiateVtable() {
     igContextList* object = new (0) igContextList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7496,10 +8492,13 @@ void* igContextList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igContextList by handing its arkRegister to the meta system (0x15E780). */
 void igContextList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igContextList's meta object (base
+   igNonRefCountedObjectList, instance size 0x14; depends on igContext). */
 igObjectRef igContextList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igContext::registerClass, NULL};
     func_001169E0();
@@ -7510,6 +8509,7 @@ igObjectRef igContextList::arkRegister() {
     return list;
 }
 
+/* Returns igContextList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igContextList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7517,10 +8517,13 @@ igMetaObject* igContextList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igContext by handing its arkRegister to the meta system (0x15E780). */
 void igContext::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igContext's meta object (base igObject,
+   instance size 0x14, abstract; depends on igContextExtInfoList and igContextExtList). */
 igObjectRef igContext::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igContextExtInfoList::registerClass, igContextExtList::registerClass, NULL};
     func_001169E0();
@@ -7530,6 +8533,7 @@ igObjectRef igContext::arkRegister() {
     return list;
 }
 
+/* Returns igContext's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igContext::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7541,6 +8545,8 @@ igMetaField* igContext_k_pExtList;
 igMetaField* igContext_k_iNumExts;
 igMetaField* igContext_k_pExtInstances;
 
+/* Adds igContext's own meta-fields after the inherited ones: `_pExtList`, `_iNumExts`,
+   `_pExtInstances` (object references of igContextExtInfoList, igContextExtList). */
 void igContext::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_001252B0, func_0011EDB0};
     static const char* names[] = {"_pExtList", "_iNumExts", "_pExtInstances"};
@@ -7568,10 +8574,13 @@ void igContext::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igCompoundMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igCompoundMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igCompoundMetaField's meta object (base
+   igMetaField, instance size 0x38, abstract; depends on igMetaFieldList and func_0012F170). */
 igObjectRef igCompoundMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMetaFieldList::registerClass, func_0012F170, NULL};
     func_001169E0();
@@ -7582,6 +8591,8 @@ igObjectRef igCompoundMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igCompoundMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igCompoundMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7591,6 +8602,8 @@ igMetaObject* igCompoundMetaField::getClassMeta() {
 
 igMetaField* igCompoundMetaField_k_fieldList;
 
+/* Adds igCompoundMetaField's own meta-fields after the inherited ones: `_fieldList` (object
+   references of igMetaFieldList). */
 void igCompoundMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_fieldList"};
@@ -7660,6 +8673,8 @@ extern "C" igObject* func_0012F2D0(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igCharMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igCharMetaField::instantiateVtable() {
     igCharMetaField* object = new (0) igCharMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7667,6 +8682,7 @@ void* igCharMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igCharMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igCharMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -7698,11 +8714,15 @@ extern "C" void func_0012F540() {
     }
 }
 
+/* Registers igCharArrayMetaField when needed and returns a new instance made in the given memory
+   pool. */
 igCharArrayMetaField* igCharArrayMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igCharArrayMetaField*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igCharArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igCharArrayMetaField::instantiateVtable() {
     igCharArrayMetaField* object = new (0) igCharArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7710,10 +8730,13 @@ void* igCharArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igCharArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igCharArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igCharArrayMetaField's meta object (base
+   igCharMetaField, instance size 0x38; depends on func_0012F8C0). */
 igObjectRef igCharArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_0012F8C0, NULL};
     func_001169E0();
@@ -7724,6 +8747,8 @@ igObjectRef igCharArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igCharArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igCharArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7731,12 +8756,15 @@ igMetaObject* igCharArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igCharMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igCharMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igCharArrayMetaField_k_num;
 
+/* Adds igCharArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igCharArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -7764,6 +8792,8 @@ extern "C" void func_0012F8C0() {
     }
 }
 
+/* Builds a throwaway igCallStackTracer (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igCallStackTracer::instantiateVtable() {
     igCallStackTracer* object = new (0) igCallStackTracer;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7771,10 +8801,13 @@ void* igCallStackTracer::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igCallStackTracer by handing its arkRegister to the meta system (0x15E780). */
 void igCallStackTracer::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igCallStackTracer's meta object (base
+   igUnsignedIntListNoClean, instance size 0x14). */
 igObjectRef igCallStackTracer::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igUnsignedIntListNoClean::arkRegister,
@@ -7784,6 +8817,8 @@ igObjectRef igCallStackTracer::arkRegister() {
     return list;
 }
 
+/* Returns igCallStackTracer's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igCallStackTracer::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7791,14 +8826,19 @@ igMetaObject* igCallStackTracer::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igUnsignedIntListNoClean's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igUnsignedIntListNoClean::getStaticMeta() {
     return _Meta;
 }
 
+/* Sets the abstract proxy, so that instantiating igCallStackTracer makes a igPsx2CallStackTracer. */
 void igCallStackTracer::arkRegisterFields() {
     _Meta->_abstractProxy = igPsx2CallStackTracer::getClassMeta;
 }
 
+/* Returns igPsx2CallStackTracer's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igPsx2CallStackTracer::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7806,6 +8846,8 @@ igMetaObject* igPsx2CallStackTracer::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igCallStackTable (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igCallStackTable::instantiateVtable() {
     igCallStackTable* object = new (0) igCallStackTable;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7813,10 +8855,13 @@ void* igCallStackTable::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igCallStackTable by handing its arkRegister to the meta system (0x15E780). */
 void igCallStackTable::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igCallStackTable's meta object (base
+   igObject, instance size 0x18; depends on igUnsignedIntListNoClean and igIntListNoClean). */
 igObjectRef igCallStackTable::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igUnsignedIntListNoClean::registerClass, igIntListNoClean::registerClass, NULL};
     func_001169E0();
@@ -7826,6 +8871,8 @@ igObjectRef igCallStackTable::arkRegister() {
     return list;
 }
 
+/* Returns igCallStackTable's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igCallStackTable::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7838,6 +8885,8 @@ igMetaField* igCallStackTable_k_hashCapacity;
 igMetaField* igCallStackTable_k_callStacks;
 igMetaField* igCallStackTable_k_hashIndex;
 
+/* Adds igCallStackTable's own meta-fields after the inherited ones: `_capacity`, `_hashCapacity`,
+   `_callStacks`, `_hashIndex` (object references of igUnsignedIntListNoClean, igIntListNoClean). */
 void igCallStackTable::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_capacity", "_hashCapacity", "_callStacks", "_hashIndex"};
@@ -7887,6 +8936,8 @@ extern "C" igObject* func_0012FFB0(igMemoryPool* pool) {
     return object;
 }
 
+/* Builds a throwaway igBoolMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igBoolMetaField::instantiateVtable() {
     igBoolMetaField* object = new (0) igBoolMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7894,6 +8945,7 @@ void* igBoolMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igBoolMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igBoolMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
@@ -7925,11 +8977,15 @@ extern "C" void func_00130220() {
     }
 }
 
+/* Registers igBoolArrayMetaField when needed and returns a new instance made in the given memory
+   pool. */
 igBoolArrayMetaField* igBoolArrayMetaField::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igBoolArrayMetaField*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igBoolArrayMetaField (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igBoolArrayMetaField::instantiateVtable() {
     igBoolArrayMetaField* object = new (0) igBoolArrayMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -7937,10 +8993,13 @@ void* igBoolArrayMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igBoolArrayMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igBoolArrayMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igBoolArrayMetaField's meta object (base
+   igBoolMetaField, instance size 0x38; depends on func_001305A0). */
 igObjectRef igBoolArrayMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_001305A0, NULL};
     func_001169E0();
@@ -7951,6 +9010,8 @@ igObjectRef igBoolArrayMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igBoolArrayMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igBoolArrayMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -7958,12 +9019,15 @@ igMetaObject* igBoolArrayMetaField::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igBoolMetaField's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igBoolMetaField::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igBoolArrayMetaField_k_num;
 
+/* Adds igBoolArrayMetaField's own meta-fields after the inherited ones: `_num`. */
 void igBoolArrayMetaField::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_num"};
@@ -7991,6 +9055,8 @@ extern "C" void func_001305A0() {
     }
 }
 
+/* Registers igAliasMemoryPool when needed and returns a new instance made in the given memory
+   pool. */
 igAliasMemoryPool* igAliasMemoryPool::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igAliasMemoryPool*)func_0015D620(_Meta, pool);
@@ -8003,10 +9069,13 @@ void* igAliasMemoryPool::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igAliasMemoryPool by handing its arkRegister to the meta system (0x15E780). */
 void igAliasMemoryPool::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igAliasMemoryPool's meta object (base
+   igMemoryPool, instance size 0x50; depends on igEventTracker and igSemaphore). */
 igObjectRef igAliasMemoryPool::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igEventTracker::registerClass, igSemaphore::registerClass, NULL};
     func_001169E0();
@@ -8017,6 +9086,8 @@ igObjectRef igAliasMemoryPool::arkRegister() {
     return list;
 }
 
+/* Returns igAliasMemoryPool's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igAliasMemoryPool::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -8024,6 +9095,7 @@ igMetaObject* igAliasMemoryPool::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igMemoryPool's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igMemoryPool::getStaticMeta() {
     return _Meta;
 }
@@ -8043,6 +9115,11 @@ igMetaField* igAliasMemoryPool_k_elementSize;
 igMetaField* igAliasMemoryPool_k_alignment;
 igMetaField* igAliasMemoryPool_k_aliasedMemoryPool;
 
+/* Adds igAliasMemoryPool's own meta-fields after the inherited ones: `_poolIndex`,
+   `_allocedBytes`, `_nAllocs`, `_nFrees`, `_maxSize`, `_eventTracker`, `_allocedBytesHigh`,
+   `_netAllocsHigh`, `_isActive`, `_isReassignable`, `_allocationLock`, `_elementSize`,
+   `_alignment`, `_aliasedMemoryPool` (object references of igEventTracker, igSemaphore,
+   igMemoryPool). */
 void igAliasMemoryPool::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001173B0, func_001252B0, func_001252B0, func_001173B0, func_0011EDB0, func_001173B0, func_001252B0, func_0012FF10, func_0012FF10, func_0011EDB0, func_00117A90, func_00116CD0, func_0011EDB0};
     static const char* names[] = {"_poolIndex", "_allocedBytes", "_nAllocs", "_nFrees", "_maxSize", "_eventTracker", "_allocedBytesHigh", "_netAllocsHigh", "_isActive", "_isReassignable", "_allocationLock", "_elementSize", "_alignment", "_aliasedMemoryPool"};
@@ -8110,6 +9187,8 @@ extern "C" igMetaEnum* func_00130B50() {
     return D_00470550;
 }
 
+/* Registers igArenaMemoryPool when needed and returns a new instance made in the given memory
+   pool. */
 igArenaMemoryPool* igArenaMemoryPool::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igArenaMemoryPool*)func_0015D620(_Meta, pool);
@@ -8122,10 +9201,13 @@ void* igArenaMemoryPool::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igArenaMemoryPool by handing its arkRegister to the meta system (0x15E780). */
 void igArenaMemoryPool::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igArenaMemoryPool's meta object (base
+   igMemoryPool, instance size 0x90; depends on igEventTracker and igSemaphore). */
 igObjectRef igArenaMemoryPool::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igEventTracker::registerClass, igSemaphore::registerClass, NULL};
     func_001169E0();
@@ -8163,6 +9245,13 @@ igMetaField* igArenaMemoryPool_k_netAllocsHigh;
 igMetaField* igArenaMemoryPool_k_smallestChunkSize;
 igMetaField* igArenaMemoryPool_k_highestAddress;
 
+/* Adds igArenaMemoryPool's own meta-fields after the inherited ones: `_arenaState`, `_rawMemory`,
+   `_isAlchemyMemory`, `_allocedBytes`, `_allocedBytesWithOverhead`, `_systemAllocated`,
+   `_elementSize`, `_nAllocs`, `_nFrees`, `_maxSize`, `_size`, `_preSize`, `_alignment`,
+   `_eventTracker`, `_isActive`, `_allocationLock`, `_poolIndex`, `_heapIntegrityCheckLevel`,
+   `_messageLevel`, `_poolOptionFlags`, `_poolPreSized`, `_allocedBytesHigh`,
+   `_allocedBytesHighWithOverhead`, `_netAllocsHigh`, `_smallestChunkSize`, `_highestAddress`
+   (object references of igEventTracker, igSemaphore). */
 void igArenaMemoryPool::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_0011D500, func_0012FF10, func_001173B0, func_001173B0, func_001173B0, func_00117A90, func_001252B0, func_001252B0, func_001173B0, func_001173B0, func_00117A90, func_00116CD0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_001252B0, func_00128E30, func_00128E30, func_001252B0, func_001252B0, func_001173B0, func_001173B0, func_001252B0, func_00117A90, func_0011D500};
     static const char* names[] = {"_arenaState", "_rawMemory", "_isAlchemyMemory", "_allocedBytes", "_allocedBytesWithOverhead", "_systemAllocated", "_elementSize", "_nAllocs", "_nFrees", "_maxSize", "_size", "_preSize", "_alignment", "_eventTracker", "_isActive", "_allocationLock", "_poolIndex", "_heapIntegrityCheckLevel", "_messageLevel", "_poolOptionFlags", "_poolPreSized", "_allocedBytesHigh", "_allocedBytesHighWithOverhead", "_netAllocsHigh", "_smallestChunkSize", "_highestAddress"};
@@ -8207,6 +9296,8 @@ void igArenaMemoryPool::arkRegisterFields() {
     _Meta->_writeProxy = igMemoryPool::getClassMeta;
 }
 
+/* Registers igStackMemoryPool when needed and returns a new instance made in the given memory
+   pool. */
 igStackMemoryPool* igStackMemoryPool::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igStackMemoryPool*)func_0015D620(_Meta, pool);
@@ -8219,10 +9310,13 @@ void* igStackMemoryPool::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStackMemoryPool by handing its arkRegister to the meta system (0x15E780). */
 void igStackMemoryPool::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStackMemoryPool's meta object (base
+   igMemoryPool, instance size 0x30; depends on igEventTracker). */
 igObjectRef igStackMemoryPool::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igEventTracker::registerClass, NULL};
     func_001169E0();
@@ -8233,6 +9327,8 @@ igObjectRef igStackMemoryPool::arkRegister() {
     return list;
 }
 
+/* Returns igStackMemoryPool's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igStackMemoryPool::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -8251,6 +9347,9 @@ igMetaField* igStackMemoryPool_k_isActive;
 igMetaField* igStackMemoryPool_k_isAlchemyMemory;
 igMetaField* igStackMemoryPool_k_eventTracker;
 
+/* Adds igStackMemoryPool's own meta-fields after the inherited ones: `_poolIndex`, `_alignment`,
+   `_rawMemory`, `_totalSize`, `_elementSize`, `_stackPtr`, `_nextInt`, `_isActive`,
+   `_isAlchemyMemory`, `_eventTracker` (object references of igEventTracker). */
 void igStackMemoryPool::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_00116CD0, func_0011D500, func_001173B0, func_00117A90, func_00117A90, func_00117A90, func_0012FF10, func_0012FF10, func_0011EDB0};
     static const char* names[] = {"_poolIndex", "_alignment", "_rawMemory", "_totalSize", "_elementSize", "_stackPtr", "_nextInt", "_isActive", "_isAlchemyMemory", "_eventTracker"};
@@ -8271,6 +9370,8 @@ void igStackMemoryPool::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igProgramFile (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igProgramFile::instantiateVtable() {
     igProgramFile* object = new (0) igProgramFile;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8278,10 +9379,13 @@ void* igProgramFile::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igProgramFile by handing its arkRegister to the meta system (0x15E780). */
 void igProgramFile::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igProgramFile's meta object (base
+   igObject, instance size 0x10; depends on igFile). */
 igObjectRef igProgramFile::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igFile::registerClass, NULL};
     func_001169E0();
@@ -8291,6 +9395,7 @@ igObjectRef igProgramFile::arkRegister() {
     return list;
 }
 
+/* Returns igProgramFile's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igProgramFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -8301,6 +9406,9 @@ igMetaObject* igProgramFile::getClassMeta() {
 igMetaField* igProgramFile_k_fileName;
 igMetaField* igProgramFile_k_file;
 
+/* Adds igProgramFile's own meta-fields after the inherited ones: `_fileName`, `_file` (object
+   references of igFile). Sets the abstract proxy, so that instantiating igProgramFile makes a
+   igElfFile. */
 void igProgramFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0};
     static const char* names[] = {"_fileName", "_file"};
@@ -8326,6 +9434,7 @@ void igProgramFile::arkRegisterFields() {
     _Meta->_abstractProxy = igElfFile::getClassMeta;
 }
 
+/* Returns igElfFile's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igElfFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -8333,11 +9442,14 @@ igMetaObject* igElfFile::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igElfFile when needed and returns a new instance made in the given memory pool. */
 igElfFile* igElfFile::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igElfFile*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igElfFile (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igElfFile::instantiateVtable() {
     igElfFile* object = new (0) igElfFile;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8345,10 +9457,13 @@ void* igElfFile::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igElfFile by handing its arkRegister to the meta system (0x15E780). */
 void igElfFile::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igElfFile's meta object (base
+   igProgramFile, instance size 0x64). */
 igObjectRef igElfFile::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igProgramFile::arkRegister,
@@ -8357,6 +9472,8 @@ igObjectRef igElfFile::arkRegister() {
     return list;
 }
 
+/* Returns igProgramFile's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igProgramFile::getStaticMeta() {
     return _Meta;
 }
@@ -8371,6 +9488,9 @@ igMetaField* igElfFile_k_symbolStringTable;
 igMetaField* igElfFile_k_symbolCount;
 igMetaField* igElfFile_k_symbols;
 
+/* Adds igElfFile's own meta-fields after the inherited ones: `_header`,
+   `_sectionHeaderStringTableSize`, `_sectionHeaderStringTable`, `_sectionHeaderCount`,
+   `_sectionHeaders`, `_symbolStringTableSize`, `_symbolStringTable`, `_symbolCount`, `_symbols`. */
 void igElfFile::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool, func_001252B0, (igMetaFieldFactory)igStructMetaField::instantiateFromPool};
     static const char* names[] = {"_header", "_sectionHeaderStringTableSize", "_sectionHeaderStringTable", "_sectionHeaderCount", "_sectionHeaders", "_symbolStringTableSize", "_symbolStringTable", "_symbolCount", "_symbols"};
@@ -8427,10 +9547,13 @@ void* igMallocMemoryPool::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMallocMemoryPool by handing its arkRegister to the meta system (0x15E780). */
 void igMallocMemoryPool::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMallocMemoryPool's meta object (base
+   igMemoryPool, instance size 0x70; depends on igEventTracker and igSemaphore). */
 igObjectRef igMallocMemoryPool::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igEventTracker::registerClass, igSemaphore::registerClass, NULL};
     func_001169E0();
@@ -8441,6 +9564,8 @@ igObjectRef igMallocMemoryPool::arkRegister() {
     return list;
 }
 
+/* Returns igMallocMemoryPool's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMallocMemoryPool::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -8465,6 +9590,11 @@ igMetaField* igMallocMemoryPool_k_allocedBytesHigh;
 igMetaField* igMallocMemoryPool_k_allocedBytesHighWithOverhead;
 igMetaField* igMallocMemoryPool_k_netAllocsHigh;
 
+/* Adds igMallocMemoryPool's own meta-fields after the inherited ones: `_poolIndex`,
+   `_allocedBytes`, `_allocedBytesWithOverhead`, `_elementSize`, `_nAllocs`, `_nFrees`,
+   `_maxSize`, `_size`, `_alignment`, `_eventTracker`, `_isActive`, `_allocationLock`,
+   `_messageLevel`, `_allocedBytesHigh`, `_allocedBytesHighWithOverhead`, `_netAllocsHigh` (object
+   references of igEventTracker, igSemaphore). */
 void igMallocMemoryPool::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001173B0, func_001173B0, func_00117A90, func_001252B0, func_001252B0, func_001173B0, func_001173B0, func_00116CD0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_00128E30, func_001173B0, func_001173B0, func_001252B0};
     static const char* names[] = {"_poolIndex", "_allocedBytes", "_allocedBytesWithOverhead", "_elementSize", "_nAllocs", "_nFrees", "_maxSize", "_size", "_alignment", "_eventTracker", "_isActive", "_allocationLock", "_messageLevel", "_allocedBytesHigh", "_allocedBytesHighWithOverhead", "_netAllocsHigh"};
@@ -8497,6 +9627,8 @@ void igMallocMemoryPool::arkRegisterFields() {
     _Meta->_writeProxy = igMemoryPool::getClassMeta;
 }
 
+/* Builds a throwaway igMemoryDescriptorMetaField (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMemoryDescriptorMetaField::instantiateVtable() {
     igMemoryDescriptorMetaField* object = new (0) igMemoryDescriptorMetaField;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8504,10 +9636,13 @@ void* igMemoryDescriptorMetaField::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMemoryDescriptorMetaField by handing its arkRegister to the meta system (0x15E780). */
 void igMemoryDescriptorMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMemoryDescriptorMetaField's meta object
+   (base igCompoundMetaField, instance size 0x38; depends on func_00132100). */
 igObjectRef igMemoryDescriptorMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00132100, NULL};
     func_001169E0();
@@ -8518,6 +9653,8 @@ igObjectRef igMemoryDescriptorMetaField::arkRegister() {
     return list;
 }
 
+/* Returns igMemoryDescriptorMetaField's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igMemoryDescriptorMetaField::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -8559,6 +9696,8 @@ extern "C" void func_001321B0(igObjectList* owner) {
     igRef<igMetaField>::release(field);
 }
 
+/* Builds a throwaway igStandardQueue (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igStandardQueue::instantiateVtable() {
     igStandardQueue* object = new (0) igStandardQueue;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8566,10 +9705,13 @@ void* igStandardQueue::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStandardQueue by handing its arkRegister to the meta system (0x15E780). */
 void igStandardQueue::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStandardQueue's meta object (base
+   igQueue, instance size 0x2C; depends on igSemaphore). */
 igObjectRef igStandardQueue::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igSemaphore::registerClass, NULL};
     func_001169E0();
@@ -8579,6 +9721,7 @@ igObjectRef igStandardQueue::arkRegister() {
     return list;
 }
 
+/* Returns igQueue's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igQueue::getStaticMeta() {
     return _Meta;
 }
@@ -8592,6 +9735,9 @@ igMetaField* igStandardQueue_k_removeElement;
 igMetaField* igStandardQueue_k_data;
 igMetaField* igStandardQueue_k_maxCapacity;
 
+/* Adds igStandardQueue's own meta-fields after the inherited ones: `_insertLock`, `_removeLock`,
+   `_queueSema`, `_capacity`, `_insertElement`, `_removeElement`, `_data`, `_maxCapacity` (object
+   references of igSemaphore, igSemaphore, igSemaphore). */
 void igStandardQueue::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00117A90, func_00117A90, func_00117A90, func_00121250, func_00117A90};
     static const char* names[] = {"_insertLock", "_removeLock", "_queueSema", "_capacity", "_insertElement", "_removeElement", "_data", "_maxCapacity"};
@@ -8635,6 +9781,8 @@ void igStandardQueue::arkRegisterFields() {
     _Meta->_writeProxy = igQueue::getClassMeta;
 }
 
+/* Builds a throwaway igPsx2ThreadManager (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPsx2ThreadManager::instantiateVtable() {
     igPsx2ThreadManager* object = new (0) igPsx2ThreadManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8642,10 +9790,13 @@ void* igPsx2ThreadManager::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2ThreadManager by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2ThreadManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2ThreadManager's meta object (base
+   igThreadManager, instance size 0x10). */
 igObjectRef igPsx2ThreadManager::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igThreadManager::arkRegister,
@@ -8655,6 +9806,8 @@ igObjectRef igPsx2ThreadManager::arkRegister() {
     return list;
 }
 
+/* Returns igThreadManager's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igThreadManager::getStaticMeta() {
     return _Meta;
 }
@@ -8663,6 +9816,8 @@ void igPsx2ThreadManager::arkRegisterFields() {
     _Meta->_writeProxy = igThreadManager::getClassMeta;
 }
 
+/* Builds a throwaway igPsx2Thread (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPsx2Thread::instantiateVtable() {
     igPsx2Thread* object = new (0) igPsx2Thread;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8670,10 +9825,13 @@ void* igPsx2Thread::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2Thread by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2Thread::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2Thread's meta object (base
+   igThread, instance size 0x40; depends on igSemaphore). */
 igObjectRef igPsx2Thread::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igSemaphore::registerClass, NULL};
     func_001169E0();
@@ -8683,6 +9841,7 @@ igObjectRef igPsx2Thread::arkRegister() {
     return list;
 }
 
+/* Returns igThread's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igThread::getStaticMeta() {
     return _Meta;
 }
@@ -8694,6 +9853,9 @@ igMetaField* igPsx2Thread_k_isDeferred;
 igMetaField* igPsx2Thread_k_stopRequested;
 igMetaField* igPsx2Thread_k_atStoppingPoint;
 
+/* Adds igPsx2Thread's own meta-fields after the inherited ones: `_threadID`, `_threadDoneSema`,
+   `_result`, `_isDeferred`, `_stopRequested`, `_atStoppingPoint` (object references of
+   igSemaphore). */
 void igPsx2Thread::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0011D500, func_0012FF10, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_threadID", "_threadDoneSema", "_result", "_isDeferred", "_stopRequested", "_atStoppingPoint"};
@@ -8716,6 +9878,8 @@ void igPsx2Thread::arkRegisterFields() {
     _Meta->_writeProxy = igThread::getClassMeta;
 }
 
+/* Builds a throwaway igPsx2Semaphore (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPsx2Semaphore::instantiateVtable() {
     igPsx2Semaphore* object = new (0) igPsx2Semaphore;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8723,10 +9887,13 @@ void* igPsx2Semaphore::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2Semaphore by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2Semaphore::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2Semaphore's meta object (base
+   igSemaphore, instance size 0x18). */
 igObjectRef igPsx2Semaphore::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igSemaphore::arkRegister,
@@ -8735,6 +9902,7 @@ igObjectRef igPsx2Semaphore::arkRegister() {
     return list;
 }
 
+/* Returns igSemaphore's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igSemaphore::getStaticMeta() {
     return _Meta;
 }
@@ -8743,6 +9911,8 @@ igMetaField* igPsx2Semaphore_k_semaID;
 igMetaField* igPsx2Semaphore_k_initCount;
 igMetaField* igPsx2Semaphore_k_maxCount;
 
+/* Adds igPsx2Semaphore's own meta-fields after the inherited ones: `_semaID`, `_initCount`,
+   `_maxCount`. */
 void igPsx2Semaphore::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_00117A90, func_00117A90};
     static const char* names[] = {"_semaID", "_initCount", "_maxCount"};
@@ -8759,11 +9929,14 @@ void igPsx2Semaphore::arkRegisterFields() {
     _Meta->_writeProxy = igSemaphore::getClassMeta;
 }
 
+/* Registers igPsx2Media when needed and returns a new instance made in the given memory pool. */
 igPsx2Media* igPsx2Media::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igPsx2Media*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igPsx2Media (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igPsx2Media::instantiateVtable() {
     igPsx2Media* object = new (0) igPsx2Media;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8771,10 +9944,13 @@ void* igPsx2Media::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2Media by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2Media::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2Media's meta object (base igMedia,
+   instance size 0x28; depends on igPsx2IopRpcConnection and igSemaphore and igStringObj). */
 igObjectRef igPsx2Media::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igPsx2IopRpcConnection::registerClass, igSemaphore::registerClass, igStringObj::registerClass, NULL};
     func_001169E0();
@@ -8784,6 +9960,7 @@ igObjectRef igPsx2Media::arkRegister() {
     return list;
 }
 
+/* Returns igMedia's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igMedia::getStaticMeta() {
     return _Meta;
 }
@@ -8797,6 +9974,9 @@ igMetaField* igPsx2Media_k_handlePool;
 igMetaField* igPsx2Media_k_conversionString;
 igMetaField* igPsx2Media_k_initialized;
 
+/* Adds igPsx2Media's own meta-fields after the inherited ones: `_headAndTailBuffer`,
+   `_connection`, `_sema`, `_commandBuffer`, `_writeBuffer`, `_handlePool`, `_conversionString`,
+   `_initialized` (object references of igPsx2IopRpcConnection, igSemaphore, igStringObj). */
 void igPsx2Media::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_0011EDB0, func_0011EDB0, func_00121250, func_00121250, func_0011D500, func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_headAndTailBuffer", "_connection", "_sema", "_commandBuffer", "_writeBuffer", "_handlePool", "_conversionString", "_initialized"};
@@ -8859,6 +10039,8 @@ void igPsx2Media::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igPsx2LongTimer (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPsx2LongTimer::instantiateVtable() {
     igPsx2LongTimer* object = new (0) igPsx2LongTimer;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8866,10 +10048,13 @@ void* igPsx2LongTimer::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2LongTimer by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2LongTimer::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2LongTimer's meta object (base
+   igLongTimer, instance size 0x28). */
 igObjectRef igPsx2LongTimer::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igLongTimer::arkRegister,
@@ -8878,6 +10063,7 @@ igObjectRef igPsx2LongTimer::arkRegister() {
     return list;
 }
 
+/* Returns igLongTimer's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igLongTimer::getStaticMeta() {
     return _Meta;
 }
@@ -8886,6 +10072,8 @@ extern "C" void func_00133540() {
     func_001895A0();
 }
 
+/* Builds a throwaway igPsx2IopRpcConnection (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPsx2IopRpcConnection::instantiateVtable() {
     igPsx2IopRpcConnection* object = new (0) igPsx2IopRpcConnection;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8893,10 +10081,13 @@ void* igPsx2IopRpcConnection::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2IopRpcConnection by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2IopRpcConnection::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2IopRpcConnection's meta object
+   (base igObject, instance size 0x14). */
 igObjectRef igPsx2IopRpcConnection::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -8905,6 +10096,8 @@ igObjectRef igPsx2IopRpcConnection::arkRegister() {
     return list;
 }
 
+/* Returns igPsx2IopRpcConnection's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igPsx2IopRpcConnection::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -8916,6 +10109,8 @@ igMetaField* igPsx2IopRpcConnection_k_sifData;
 igMetaField* igPsx2IopRpcConnection_k_dataMemory;
 igMetaField* igPsx2IopRpcConnection_k_sema;
 
+/* Adds igPsx2IopRpcConnection's own meta-fields after the inherited ones: `_sifData`,
+   `_dataMemory`, `_sema`. */
 void igPsx2IopRpcConnection::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011D500, func_0011D500, func_001252B0};
     static const char* names[] = {"_sifData", "_dataMemory", "_sema"};
@@ -8928,6 +10123,8 @@ void igPsx2IopRpcConnection::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igPsx2Folder (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPsx2Folder::instantiateVtable() {
     igPsx2Folder* object = new (0) igPsx2Folder;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8935,10 +10132,13 @@ void* igPsx2Folder::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2Folder by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2Folder::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2Folder's meta object (base
+   igFolder, instance size 0xC). */
 igObjectRef igPsx2Folder::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igFolder::arkRegister, igFolder::getStaticMeta,
@@ -8947,15 +10147,19 @@ igObjectRef igPsx2Folder::arkRegister() {
     return list;
 }
 
+/* Returns igFolder's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igFolder::getStaticMeta() {
     return _Meta;
 }
 
+/* Registers igPsx2File when needed and returns a new instance made in the given memory pool. */
 igPsx2File* igPsx2File::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igPsx2File*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igPsx2File (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igPsx2File::instantiateVtable() {
     igPsx2File* object = new (0) igPsx2File;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -8963,10 +10167,13 @@ void* igPsx2File::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2File by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2File::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2File's meta object (base igFile,
+   instance size 0x4C). */
 igObjectRef igPsx2File::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igFile::arkRegister, igFile::getStaticMeta,
@@ -8984,6 +10191,8 @@ igMetaField* igPsx2File_k_isOpen;
 igMetaField* igPsx2File_k_stringFile;
 igMetaField* igPsx2File_k_prefix;
 
+/* Adds igPsx2File's own meta-fields after the inherited ones: `_fBuf`, `_bufSize`, `_bufPos`,
+   `_fileSize`, `_isBinary`, `_isOpen`, `_stringFile`, `_prefix`. */
 void igPsx2File::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011D500, func_0011AAF0};
     static const char* names[] = {"_fBuf", "_bufSize", "_bufPos", "_fileSize", "_isBinary", "_isOpen", "_stringFile", "_prefix"};
@@ -9010,6 +10219,8 @@ extern "C" void func_00133C00() {
     func_00187EB0();
 }
 
+/* Builds a throwaway igPsx2CallStackTracer (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPsx2CallStackTracer::instantiateVtable() {
     igPsx2CallStackTracer* object = new (0) igPsx2CallStackTracer;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -9017,10 +10228,13 @@ void* igPsx2CallStackTracer::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2CallStackTracer by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2CallStackTracer::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2CallStackTracer's meta object (base
+   igCallStackTracer, instance size 0x14). */
 igObjectRef igPsx2CallStackTracer::arkRegister() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &_Meta, igCallStackTracer::arkRegister,
@@ -9030,6 +10244,8 @@ igObjectRef igPsx2CallStackTracer::arkRegister() {
     return list;
 }
 
+/* Returns igCallStackTracer's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igCallStackTracer::getStaticMeta() {
     return _Meta;
 }
@@ -9916,6 +11132,7 @@ extern "C" void func_00135790(igArkCore* core) {
     func_0016B740(1);
 }
 
+/* Returns igMediaFile's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igMediaFile::getStaticMeta() {
     return _Meta;
 }
@@ -11151,6 +12368,7 @@ extern "C" void func_00139D80(igContext* context) {
     }
 }
 
+/* Slot 0x50: returns igContext's meta object. */
 igMetaObject* igContext::getMeta() {
     return _Meta;
 }
@@ -11594,6 +12812,7 @@ extern "C" int func_0013B4D0(igDirectory* directory, igObjectRef oldObject, igOb
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B4D0);
 #endif
 
+/* Slot 0x50: returns igObject's meta object. */
 igMetaObject* igObject::getMeta() {
     return _Meta;
 }
@@ -11769,6 +12988,7 @@ extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, i
     return entry->_index;
 }
 
+/* Slot 0x50: returns igDirEntry's meta object. */
 igMetaObject* igDirEntry::getMeta() {
     return _Meta;
 }
@@ -14774,6 +15994,7 @@ extern "C" igResult func_00148E60(igIGBFile* file) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148F10);
 
+/* Slot 0x50: returns igMetaField's meta object. */
 igMetaObject* igMetaField::getMeta() {
     return _Meta;
 }
@@ -15548,6 +16769,7 @@ bool igInfo::vfunc54(igIGBFile* file, igObject* object) {
     return false;
 }
 
+/* Slot 0x50: returns igInfo's meta object. */
 igMetaObject* igInfo::getMeta() {
     return _Meta;
 }
@@ -17114,6 +18336,7 @@ igDirEntry* igMemoryDirEntry::vfunc60(igIGBFile* file) {
     return this;
 }
 
+/* Slot 0x50: returns igMemoryDirEntry's meta object. */
 igMetaObject* igMemoryDirEntry::getMeta() {
     return _Meta;
 }
@@ -18948,6 +20171,7 @@ void igNamedPoolTable::vfuncF8(const char* title, igMemoryPool* pool) {
     }
 }
 
+/* Slot 0x50: returns igMemoryPool's meta object. */
 igMetaObject* igMemoryPool::getMeta() {
     return _Meta;
 }
@@ -21423,6 +22647,7 @@ igDirEntry* igObjectDirEntry::vfunc60(igIGBFile* file) {
     return this;
 }
 
+/* Slot 0x50: returns igObjectDirEntry's meta object. */
 igMetaObject* igObjectDirEntry::getMeta() {
     return _Meta;
 }
@@ -22624,6 +23849,7 @@ int igRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bo
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__14igRefMetaFieldFPvPvP11igDirectoryb);
 
+/* Slot 0x50: returns igRefMetaField's meta object. */
 igMetaObject* igRefMetaField::getMeta() {
     return _Meta;
 }
@@ -31287,10 +32513,12 @@ extern "C" void* func_0018BE10(void* block, unsigned int size, int tag) {
     return func_0018BD60(tag)->vfuncD8(block, size, 0x10);
 }
 
+/* Slot 0x50: returns igPsx2ThreadManager's meta object. */
 igMetaObject* igPsx2ThreadManager::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igPsx2Thread's meta object. */
 igMetaObject* igPsx2Thread::getMeta() {
     return _Meta;
 }
@@ -31355,6 +32583,7 @@ igResult igThread::vfuncD0() {
     return D_0042B278;
 }
 
+/* Slot 0x50: returns igPsx2Semaphore's meta object. */
 igMetaObject* igPsx2Semaphore::getMeta() {
     return _Meta;
 }
@@ -31370,10 +32599,12 @@ void igPsx2Semaphore::vfunc2C() {
     igObject::vfunc2C();
 }
 
+/* Slot 0x50: returns igPsx2Media's meta object. */
 igMetaObject* igPsx2Media::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igPsx2LongTimer's meta object. */
 igMetaObject* igPsx2LongTimer::getMeta() {
     return _Meta;
 }
@@ -31448,14 +32679,17 @@ bool igLongTimer::getIsStopped() {
     return _isStopped;
 }
 
+/* Slot 0x50: returns igPsx2IopRpcConnection's meta object. */
 igMetaObject* igPsx2IopRpcConnection::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igPsx2Folder's meta object. */
 igMetaObject* igPsx2Folder::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igPsx2File's meta object. */
 igMetaObject* igPsx2File::getMeta() {
     return _Meta;
 }
@@ -31464,6 +32698,7 @@ void igPsx2File::vfunc28() {
     _prefix = D_00470C78;
 }
 
+/* Slot 0x50: returns igPsx2CallStackTracer's meta object. */
 igMetaObject* igPsx2CallStackTracer::getMeta() {
     return _Meta;
 }
@@ -31471,10 +32706,12 @@ igMetaObject* igPsx2CallStackTracer::getMeta() {
 void igUnsignedIntListNoClean::vfunc44() {
 }
 
+/* Slot 0x50: returns igStandardQueue's meta object. */
 igMetaObject* igStandardQueue::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igStackMemoryPool's meta object. */
 igMetaObject* igStackMemoryPool::getMeta() {
     return _Meta;
 }
@@ -31495,10 +32732,12 @@ int igStackMemoryPool::vfunc138() {
     return 1;
 }
 
+/* Slot 0x50: returns igProgramFile's meta object. */
 igMetaObject* igProgramFile::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMallocMemoryPool's meta object. */
 igMetaObject* igMallocMemoryPool::getMeta() {
     return _Meta;
 }
@@ -31544,10 +32783,12 @@ int igMallocMemoryPool::vfunc138() {
     return 1;
 }
 
+/* Slot 0x50: returns igElfFile's meta object. */
 igMetaObject* igElfFile::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igArenaMemoryPool's meta object. */
 igMetaObject* igArenaMemoryPool::getMeta() {
     return _Meta;
 }
@@ -31556,6 +32797,7 @@ int igArenaMemoryPool::vfunc138() {
     return 1;
 }
 
+/* Slot 0x50: returns igVirtualCFuncMetaField's meta object. */
 igMetaObject* igVirtualCFuncMetaField::getMeta() {
     return _Meta;
 }
@@ -31564,6 +32806,7 @@ igMetaField* igVirtualCFuncMetaField::vfunc54() {
     return D_0046F368;
 }
 
+/* Slot 0x50: returns igUnsignedShortMetaField's meta object. */
 igMetaObject* igUnsignedShortMetaField::getMeta() {
     return _Meta;
 }
@@ -31572,6 +32815,7 @@ igMetaField* igUnsignedShortMetaField::vfunc54() {
     return D_0046F378;
 }
 
+/* Slot 0x50: returns igUnsignedShortArrayMetaField's meta object. */
 igMetaObject* igUnsignedShortArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31580,6 +32824,7 @@ igMetaField* igUnsignedShortArrayMetaField::vfunc54() {
     return D_0046F388;
 }
 
+/* Slot 0x50: returns igUnsignedLongMetaField's meta object. */
 igMetaObject* igUnsignedLongMetaField::getMeta() {
     return _Meta;
 }
@@ -31588,6 +32833,7 @@ igMetaField* igUnsignedLongMetaField::vfunc54() {
     return D_0046F3A0;
 }
 
+/* Slot 0x50: returns igUnsignedLongArrayMetaField's meta object. */
 igMetaObject* igUnsignedLongArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31596,6 +32842,7 @@ igMetaField* igUnsignedLongArrayMetaField::vfunc54() {
     return D_0046F3B0;
 }
 
+/* Slot 0x50: returns igUnsignedIntMetaField's meta object. */
 igMetaObject* igUnsignedIntMetaField::getMeta() {
     return _Meta;
 }
@@ -31604,6 +32851,7 @@ igMetaField* igUnsignedIntMetaField::vfunc54() {
     return D_0046F3C8;
 }
 
+/* Slot 0x50: returns igUnsignedIntArrayMetaField's meta object. */
 igMetaObject* igUnsignedIntArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31612,6 +32860,7 @@ igMetaField* igUnsignedIntArrayMetaField::vfunc54() {
     return D_0046F3D8;
 }
 
+/* Slot 0x50: returns igUnsignedCharMetaField's meta object. */
 igMetaObject* igUnsignedCharMetaField::getMeta() {
     return _Meta;
 }
@@ -31620,6 +32869,7 @@ igMetaField* igUnsignedCharMetaField::vfunc54() {
     return D_0046F3F0;
 }
 
+/* Slot 0x50: returns igUnsignedCharArrayMetaField's meta object. */
 igMetaObject* igUnsignedCharArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31628,10 +32878,12 @@ igMetaField* igUnsignedCharArrayMetaField::vfunc54() {
     return D_0046F400;
 }
 
+/* Slot 0x50: returns igThreadManager's meta object. */
 igMetaObject* igThreadManager::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igThread's meta object. */
 igMetaObject* igThread::getMeta() {
     return _Meta;
 }
@@ -31641,10 +32893,12 @@ void igThread::vfunc28() {
     _stack = func_00160BE0(this, _stackSize, align);
 }
 
+/* Slot 0x50: returns igSymbolTable's meta object. */
 igMetaObject* igSymbolTable::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igStructMetaField's meta object. */
 igMetaObject* igStructMetaField::getMeta() {
     return _Meta;
 }
@@ -31653,10 +32907,12 @@ igMetaField* igStructMetaField::vfunc54() {
     return D_0046F510;
 }
 
+/* Slot 0x50: returns igStringTable's meta object. */
 igMetaObject* igStringTable::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igStringRefList's meta object. */
 igMetaObject* igStringRefList::getMeta() {
     return _Meta;
 }
@@ -31665,6 +32921,7 @@ void igStringRefList::vfunc34() {
     vfunc44();
 }
 
+/* Slot 0x50: returns igStringMetaField's meta object. */
 igMetaObject* igStringMetaField::getMeta() {
     return _Meta;
 }
@@ -31673,6 +32930,7 @@ igMetaField* igStringMetaField::vfunc54() {
     return D_0046F588;
 }
 
+/* Slot 0x50: returns igStringArrayMetaField's meta object. */
 igMetaObject* igStringArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31681,6 +32939,7 @@ igMetaField* igStringArrayMetaField::vfunc54() {
     return D_0046F5B0;
 }
 
+/* Slot 0x50: returns igShortMetaField's meta object. */
 igMetaObject* igShortMetaField::getMeta() {
     return _Meta;
 }
@@ -31689,6 +32948,7 @@ igMetaField* igShortMetaField::vfunc54() {
     return D_0046F5C8;
 }
 
+/* Slot 0x50: returns igShortArrayMetaField's meta object. */
 igMetaObject* igShortArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31697,10 +32957,12 @@ igMetaField* igShortArrayMetaField::vfunc54() {
     return D_0046F5D8;
 }
 
+/* Slot 0x50: returns igResource's meta object. */
 igMetaObject* igResource::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igRegistry's meta object. */
 igMetaObject* igRegistry::getMeta() {
     return _Meta;
 }
@@ -31709,6 +32971,7 @@ igMetaField* igRefMetaField::vfunc54() {
     return D_0046F6D8;
 }
 
+/* Slot 0x50: returns igRawRefMetaField's meta object. */
 igMetaObject* igRawRefMetaField::getMeta() {
     return _Meta;
 }
@@ -31717,6 +32980,7 @@ igMetaField* igRawRefMetaField::vfunc54() {
     return D_0046F6F8;
 }
 
+/* Slot 0x50: returns igRawRefArrayMetaField's meta object. */
 igMetaObject* igRawRefArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31725,14 +32989,17 @@ igMetaField* igRawRefArrayMetaField::vfunc54() {
     return D_0046F708;
 }
 
+/* Slot 0x50: returns igQueue's meta object. */
 igMetaObject* igQueue::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igPluginHelper's meta object. */
 igMetaObject* igPluginHelper::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igObjectRefMetaField's meta object. */
 igMetaObject* igObjectRefMetaField::getMeta() {
     return _Meta;
 }
@@ -31741,6 +33008,7 @@ igMetaField* igObjectRefMetaField::vfunc54() {
     return D_0046F798;
 }
 
+/* Slot 0x50: returns igObjectRefArrayMetaField's meta object. */
 igMetaObject* igObjectRefArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31749,10 +33017,12 @@ igMetaField* igObjectRefArrayMetaField::vfunc54() {
     return D_0046F7C0;
 }
 
+/* Slot 0x50: returns igMetaObject's meta object. */
 igMetaObject* igMetaObject::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMemoryRefMetaField's meta object. */
 igMetaObject* igMemoryRefMetaField::getMeta() {
     return _Meta;
 }
@@ -31761,6 +33031,7 @@ igMetaField* igMemoryRefMetaField::vfunc54() {
     return D_0046F9E0;
 }
 
+/* Slot 0x50: returns igMemoryRefArrayMetaField's meta object. */
 igMetaObject* igMemoryRefArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31769,10 +33040,12 @@ igMetaField* igMemoryRefArrayMetaField::vfunc54() {
     return D_0046FA40;
 }
 
+/* Slot 0x50: returns igMemoryPoolInfo's meta object. */
 igMetaObject* igMemoryPoolInfo::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMemoryPoolContextInfo's meta object. */
 igMetaObject* igMemoryPoolContextInfo::getMeta() {
     return _Meta;
 }
@@ -31785,6 +33058,7 @@ igMetaObject* igNamedPoolTable::getMeta() {
 }
 
 #ifdef NON_MATCHING
+/* Slot 0x50: returns igMemoryFile's meta object. */
 igMetaObject* igMemoryFile::getMeta() {
     return _Meta;
 }
@@ -31792,14 +33066,17 @@ igMetaObject* igMemoryFile::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__12igMemoryFileFv);
 #endif
 
+/* Slot 0x50: returns igMemoryDictionary's meta object. */
 igMetaObject* igMemoryDictionary::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMediaFile's meta object. */
 igMetaObject* igMediaFile::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igLongMetaField's meta object. */
 igMetaObject* igLongMetaField::getMeta() {
     return _Meta;
 }
@@ -31808,6 +33085,7 @@ igMetaField* igLongMetaField::vfunc54() {
     return D_0046FC30;
 }
 
+/* Slot 0x50: returns igLongArrayMetaField's meta object. */
 igMetaObject* igLongArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31816,18 +33094,22 @@ igMetaField* igLongArrayMetaField::vfunc54() {
     return D_0046FC40;
 }
 
+/* Slot 0x50: returns igLocationTable's meta object. */
 igMetaObject* igLocationTable::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns __internalObjectList's meta object. */
 igMetaObject* __internalObjectList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igIntMetaField's meta object. */
 igMetaObject* igIntMetaField::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igIntArrayMetaField's meta object. */
 igMetaObject* igIntArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31836,10 +33118,12 @@ igMetaField* igIntArrayMetaField::vfunc54() {
     return D_0046FCD8;
 }
 
+/* Slot 0x50: returns igIGBFile's meta object. */
 igMetaObject* igIGBFile::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igFolder's meta object. */
 igMetaObject* igFolder::getMeta() {
     return _Meta;
 }
@@ -31852,6 +33136,7 @@ igRef<igStringRefList> igFolder::vfunc60() {
     return NULL;
 }
 
+/* Slot 0x50: returns igFloatMetaField's meta object. */
 igMetaObject* igFloatMetaField::getMeta() {
     return _Meta;
 }
@@ -31860,6 +33145,7 @@ igMetaField* igFloatMetaField::vfunc54() {
     return D_0046FF28;
 }
 
+/* Slot 0x50: returns igFloatArrayMetaField's meta object. */
 igMetaObject* igFloatArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31869,6 +33155,7 @@ igMetaField* igFloatArrayMetaField::vfunc54() {
 }
 
 #ifdef NON_MATCHING
+/* Slot 0x50: returns igFile's meta object. */
 igMetaObject* igFile::getMeta() {
     return _Meta;
 }
@@ -31876,22 +33163,27 @@ igMetaObject* igFile::getMeta() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMeta__6igFileFv);
 #endif
 
+/* Slot 0x50: returns igExternalInfoEntry's meta object. */
 igMetaObject* igExternalInfoEntry::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igExternalIndexedEntry's meta object. */
 igMetaObject* igExternalIndexedEntry::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igExternalDirEntry's meta object. */
 igMetaObject* igExternalDirEntry::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igEventTracker's meta object. */
 igMetaObject* igEventTracker::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igEnumMetaField's meta object. */
 igMetaObject* igEnumMetaField::getMeta() {
     return _Meta;
 }
@@ -31900,6 +33192,7 @@ igMetaField* igEnumMetaField::vfunc54() {
     return D_00470140;
 }
 
+/* Slot 0x50: returns igEnumArrayMetaField's meta object. */
 igMetaObject* igEnumArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31908,10 +33201,12 @@ igMetaField* igEnumArrayMetaField::vfunc54() {
     return D_00470158;
 }
 
+/* Slot 0x50: returns igDriverDatabase's meta object. */
 igMetaObject* igDriverDatabase::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDoubleMetaField's meta object. */
 igMetaObject* igDoubleMetaField::getMeta() {
     return _Meta;
 }
@@ -31920,6 +33215,7 @@ igMetaField* igDoubleMetaField::vfunc54() {
     return D_004701E0;
 }
 
+/* Slot 0x50: returns igDoubleArrayMetaField's meta object. */
 igMetaObject* igDoubleArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31928,10 +33224,12 @@ igMetaField* igDoubleArrayMetaField::vfunc54() {
     return D_004701F0;
 }
 
+/* Slot 0x50: returns igDirectory's meta object. */
 igMetaObject* igDirectory::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igCharMetaField's meta object. */
 igMetaObject* igCharMetaField::getMeta() {
     return _Meta;
 }
@@ -31940,6 +33238,7 @@ igMetaField* igCharMetaField::vfunc54() {
     return D_00470450;
 }
 
+/* Slot 0x50: returns igCharArrayMetaField's meta object. */
 igMetaObject* igCharArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31948,14 +33247,17 @@ igMetaField* igCharArrayMetaField::vfunc54() {
     return D_00470460;
 }
 
+/* Slot 0x50: returns igCallStackTracer's meta object. */
 igMetaObject* igCallStackTracer::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igCallStackTable's meta object. */
 igMetaObject* igCallStackTable::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igBoolMetaField's meta object. */
 igMetaObject* igBoolMetaField::getMeta() {
     return _Meta;
 }
@@ -31964,6 +33266,7 @@ igMetaField* igBoolMetaField::vfunc54() {
     return D_004704A8;
 }
 
+/* Slot 0x50: returns igBoolArrayMetaField's meta object. */
 igMetaObject* igBoolArrayMetaField::getMeta() {
     return _Meta;
 }
@@ -31972,6 +33275,7 @@ igMetaField* igBoolArrayMetaField::vfunc54() {
     return D_004704B8;
 }
 
+/* Slot 0x50: returns igAliasMemoryPool's meta object. */
 igMetaObject* igAliasMemoryPool::getMeta() {
     return _Meta;
 }
@@ -31980,18 +33284,22 @@ int igAliasMemoryPool::vfunc138() {
     return 1;
 }
 
+/* Slot 0x50: returns igLongTimer's meta object. */
 igMetaObject* igLongTimer::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igTimer's meta object. */
 igMetaObject* igTimer::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMedia's meta object. */
 igMetaObject* igMedia::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igSemaphore's meta object. */
 igMetaObject* igSemaphore::getMeta() {
     return _Meta;
 }
@@ -32000,6 +33308,7 @@ void igSemaphore::vfunc2C() {
     igObject::vfunc2C();
 }
 
+/* Slot 0x50: returns igMemoryDescriptorMetaField's meta object. */
 igMetaObject* igMemoryDescriptorMetaField::getMeta() {
     return _Meta;
 }
@@ -32008,26 +33317,32 @@ igMetaField* igMemoryDescriptorMetaField::vfunc54() {
     return D_00470788;
 }
 
+/* Slot 0x50: returns igCompoundMetaField's meta object. */
 igMetaObject* igCompoundMetaField::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igContextList's meta object. */
 igMetaObject* igContextList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igContextExtInfo's meta object. */
 igMetaObject* igContextExtInfo::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igContextExtInfoList's meta object. */
 igMetaObject* igContextExtInfoList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igContextExtList's meta object. */
 igMetaObject* igContextExtList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igCharListNoClean's meta object. */
 igMetaObject* igCharListNoClean::getMeta() {
     return _Meta;
 }
@@ -32035,10 +33350,12 @@ igMetaObject* igCharListNoClean::getMeta() {
 void igCharListNoClean::vfunc44() {
 }
 
+/* Slot 0x50: returns igCharList's meta object. */
 igMetaObject* igCharList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igIntListNoClean's meta object. */
 igMetaObject* igIntListNoClean::getMeta() {
     return _Meta;
 }
@@ -32046,66 +33363,82 @@ igMetaObject* igIntListNoClean::getMeta() {
 void igIntListNoClean::vfunc44() {
 }
 
+/* Slot 0x50: returns igIntList's meta object. */
 igMetaObject* igIntList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igLongList's meta object. */
 igMetaObject* igLongList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igUnsignedIntListNoClean's meta object. */
 igMetaObject* igUnsignedIntListNoClean::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igUnsignedIntList's meta object. */
 igMetaObject* igUnsignedIntList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igUnsignedShortList's meta object. */
 igMetaObject* igUnsignedShortList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igShortList's meta object. */
 igMetaObject* igShortList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igShortListList's meta object. */
 igMetaObject* igShortListList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igUnsignedCharList's meta object. */
 igMetaObject* igUnsignedCharList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igFloatList's meta object. */
 igMetaObject* igFloatList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDoubleList's meta object. */
 igMetaObject* igDoubleList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igPointerList's meta object. */
 igMetaObject* igPointerList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMetaObjectList's meta object. */
 igMetaObject* igMetaObjectList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMetaFieldList's meta object. */
 igMetaObject* igMetaFieldList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igIntListList's meta object. */
 igMetaObject* igIntListList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igStringRefListList's meta object. */
 igMetaObject* igStringRefListList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDependencyMetaField's meta object. */
 igMetaObject* igDependencyMetaField::getMeta() {
     return _Meta;
 }
@@ -32114,78 +33447,97 @@ igMetaField* igDependencyMetaField::vfunc54() {
     return D_004702C8;
 }
 
+/* Slot 0x50: returns igDirectoryList's meta object. */
 igMetaObject* igDirectoryList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igErrorHandler's meta object. */
 igMetaObject* igErrorHandler::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igInfoList's meta object. */
 igMetaObject* igInfoList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igLibraryList's meta object. */
 igMetaObject* igLibraryList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMediaList's meta object. */
 igMetaObject* igMediaList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMemoryFileEntry's meta object. */
 igMetaObject* igMemoryFileEntry::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMemoryFileEntryList's meta object. */
 igMetaObject* igMemoryFileEntryList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMemoryPoolInfoList's meta object. */
 igMetaObject* igMemoryPoolInfoList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMetaEnum's meta object. */
 igMetaObject* igMetaEnum::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igNamedObjectList's meta object. */
 igMetaObject* igNamedObjectList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igObjectStringMap's meta object. */
 igMetaObject* igObjectStringMap::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igPluginRepository's meta object. */
 igMetaObject* igPluginRepository::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igPluginRepositoryList's meta object. */
 igMetaObject* igPluginRepositoryList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igRegistryValue's meta object. */
 igMetaObject* igRegistryValue::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igRegistryValueList's meta object. */
 igMetaObject* igRegistryValueList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igStringObj's meta object. */
 igMetaObject* igStringObj::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igStringObjList's meta object. */
 igMetaObject* igStringObjList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igThreadList's meta object. */
 igMetaObject* igThreadList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igNonRefCountedThreadList's meta object. */
 igMetaObject* igNonRefCountedThreadList::getMeta() {
     return _Meta;
 }

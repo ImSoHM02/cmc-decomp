@@ -4646,3 +4646,18 @@ vfunc84__14igMaterialAttrFRC7igVec4f	setAmbient__14igMaterialAttrFRC7igVec4f	fun
 vfunc88__14igMaterialAttrFRC7igVec4f	setSpecular__14igMaterialAttrFRC7igVec4f	function	aread4	igMaterialAttr slot 0x88: stores the colour in `_specular`, each component clamped between the vectors D_004373E0 and D_004373F0; slot 0x60 reads the colour back through it
 # cdraft9, 2026-11-20
 script_op_4157B0_52	script_op_cards_store_actor_levels	function	cdraft9	copies the first 16 board actors' level and exp into their card, item and part records of g_battle_state
+# anames1, 2026-11-20 (tools/anames.py --names, C-linkage meta boilerplate)
+func_00118480	ig_unsigned_char_array_meta_field_instantiate_from_pool	function	anames1	whole body: registerClass__28igUnsignedCharArrayMetaFieldFv (register igUnsignedCharArrayMetaField), then 0x15D620(_Meta__28igUnsignedCharArrayMetaField, pool) (make an instance in the pool)
+func_0011DC00	ig_queue_instantiate_from_pool	function	anames1	whole body: registerClass__7igQueueFv (register igQueue), then 0x15D620(_Meta__7igQueue, pool) (make an instance in the pool)
+func_00127010	ig_float_meta_field_instantiate_from_pool	function	anames1	whole body: registerClass__16igFloatMetaFieldFv (register igFloatMetaField), then 0x15D620(_Meta__16igFloatMetaField, pool) (make an instance in the pool)
+func_001272E0	ig_float_array_meta_field_instantiate_from_pool	function	anames1	whole body: registerClass__21igFloatArrayMetaFieldFv (register igFloatArrayMetaField), then 0x15D620(_Meta__21igFloatArrayMetaField, pool) (make an instance in the pool)
+func_00191E80	ig_visual_context_instantiate_from_pool	function	anames1	whole body: func_00191EC0 (register igVisualContext), then 0x15D620(_Meta__15igVisualContext, pool) (make an instance in the pool)
+func_00191EC0	ig_visual_context_register_class	function	anames1	whole body: j 0x15E780 (register a class) with $a0 = arkRegister__15igVisualContextFv
+func_001E0130	ig_transform_instantiate_from_pool	function	anames1	whole body: registerClass__11igTransformFv (register igTransform), then 0x15D620(_Meta__11igTransform, pool) (make an instance in the pool)
+func_001E8A50	ig_node_list_instantiate_from_pool	function	anames1	whole body: registerClass__10igNodeListFv (register igNodeList), then 0x15D620(_Meta__10igNodeList, pool) (make an instance in the pool)
+func_001F2690	ig_common_traversal_instantiate_from_pool	function	anames1	whole body: registerClass__17igCommonTraversalFv (register igCommonTraversal), then 0x15D620(_Meta__17igCommonTraversal, pool) (make an instance in the pool)
+func_001F7270	ig_animation_modifier_instantiate_from_pool	function	anames1	whole body: registerClass__19igAnimationModifierFv (register igAnimationModifier), then 0x15D620(_Meta__19igAnimationModifier, pool) (make an instance in the pool)
+func_001F9710	ig_animation_instantiate_from_pool	function	anames1	whole body: registerClass__11igAnimationFv (register igAnimation), then 0x15D620(_Meta__11igAnimation, pool) (make an instance in the pool)
+func_0011F6F0	ig_object_list_ark_register	function	anames1	registerClass__12igObjectListFv hands it to 0x15E780; its body calls 0x15E830 (create the meta object) on &_Meta__12igObjectList
+func_00194E30	ig_particle_array_ark_register	function	anames1	registerClass__15igParticleArrayFv hands it to 0x15E780; its body calls 0x15E830 (create the meta object) on &_Meta__15igParticleArray
+func_001EE610	ig_geometry_ark_register	function	anames1	registerClass__10igGeometryFv hands it to 0x15E780; its body calls 0x15E830 (create the meta object) on &_Meta__10igGeometry
