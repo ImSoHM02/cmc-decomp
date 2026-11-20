@@ -3462,3 +3462,32 @@ D_00493830	g_attack_saved_angles	data	read30	attacker and target angles saved by
 UnkAngles@game_2D2310	ShakeAngles	type	read30	the six shake angles of g_actor_shake_angles
 UnkPair@game_2D2310	ActorListCompare	type	read30	the two comparators of g_actor_list_compare
 UnkShort3@game_2D2310	CellCoords	type	read30	board_cell_from_pos's output, a cell's x, z, y
+# read32, 2026-11-20
+func_0034A070	script_op_attacker_name	function	read32	g_battle_screen_ops entry: box sized to g_attack.attacker's monster name (msg group 2, card id or the 0x115 tier name), centred at 0x140
+func_0034A210	script_op_target_name	function	read32	same as func_0034A070 for g_attack.target
+func_0034B050	script_op_player_name_line	function	read32	g_battle_player's name window: width of the name (D_00490680/D_004906D4 or message), side colour bytes, two counters (gamebig2)
+func_0034C2E0	script_op_name_entry_text	function	read32	text width of player 0's name D_00490680 and the caret (0x2D) while it is under 0x108 pixels and menu value 5 is 0
+func_0034C400	script_op_name_entry_cursor	function	read32	cursor on the 17-column letter grid D_00416BC0 at menu values 1 (column) and 2 (row); a blank (0x20) cell takes a separate command
+func_0034D630	script_op_player_first_actor_level	function	read32	level and exp line of g_board_actors[g_battle_player * 16] (word 0x156 1 set to 2)
+func_0034D8A0	script_op_player_field_actor_list	function	read32	rows for slots 1-10 of g_battle_player's side that are on the board (flags bit 0), padded to ten
+func_0034DB50	script_op_selected_actor_exp	function	read32	exp (info->exp + 0x15C) of g_board_actors[g_selected_actor] with an x offset by its digit count, and 100
+func_0034DCB0	script_op_selected_actor_card	function	read32	command 3, card id and level of g_board_actors[g_selected_actor]
+func_0034DD40	script_op_selected_next_level_change	function	read32	copies the selected actor one level up and reports the card record when actor_level_reached flips (gamefresh19)
+func_0034DFD0	script_op_level_up_stats	function	read32	the selected actor's stats at its level and the next side by side with up/down/same arrows (gamebig2)
+func_003500B0	script_op_selected_actor_status	function	read32	the status line (level, exp, four values, element glyphs) of g_selected_actor after refreshing its stats (gamemid1)
+func_00350380	script_op_status_preview_cell	function	read32	the status line for a level-1 copy of the selected actor as the card actor_cell_rule_result picks at its position (gamemid1)
+func_003506F0	script_op_status_preview_card	function	read32	the status line for a level-1 copy of the selected actor as card D_005051A8 (gamemid1)
+func_00352C20	script_op_status_preview_list_card	function	read32	the status line for a level-1 stack actor of the selected list card D_004934B0[D_004933B0[...]] (gamemid1)
+func_00351630	script_op_menu_cursor_frames	function	read32	cursor frames of the menu D_005051C0 by page D_005051C4, side D_005051CC and column D_005051CD (gamebig2)
+func_00353DC0	script_op_side_player_name	function	read32	the name of player vars.side (g_battle_state + 0x8A0 + 0x54n) as text when switch 0x445 is 2, else the halfword 1
+func_00357000	script_op_side_colour_name	function	read32	the side's two colour glyphs (g_element_glyph, D_00424260), then the name as func_00353DC0
+func_00354A60	script_op_ring_text	function	read32	ring of five or six letter-table entries around the first side's base, flag 0x4DC (gamebig3)
+func_00355E80	script_op_ring_text_ids	function	read32	func_00354A60's ring with a text id after each letter (0x328-0x331) (gamebig3)
+func_00355070	script_op_battle_item_status	function	read32	stack actor of battle item menu.values[1] * 10 + values[2] and its status (gamebig3)
+func_0034B490	script_op_card_list_window	function	read32	five visible rows of the card list D_004933B0 (cursor D_004934D2, top D_004934D4, count D_004934D6), "n / count", actor_can_act mark
+func_0034A710	script_op_item_list_window	function	read32	func_0034B490's list window over part slots (stack actor per row via func_0038D180, slot bit at g_battle_state + 0x2D8 + 4n)
+func_00355D00	script_op_settings_marks	function	read32	marker 0x16 left or right for g_settings bits 0-2 (stereo, voice switch, bit 2)
+func_0034BAF0	script_op_item_list_window_at_cursor	function	read32	func_0034A710's window with each row's stack actor placed at the board cursor cell D_004FE920/D_004FE922 (func_0038FC80)
+func_00359E30	script_op_element_relation	function	read32	two bytes from D_00416CB0 relating the current actor's element to actor D_00505220's (0 0, 0 1 or 1 0)
+func_00359F40	script_op_element_relation_reverse	function	read32	func_00359E30 with the two actors swapped
+func_0035A050	script_op_attack_preview	function	read32	battle_attack_calc and battle_attack_roll of the current actor on D_00505220: element glyphs, damage, target HP and maximum HP
