@@ -14229,8 +14229,8 @@ extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     return false;
 }
 
-/* Constructor of a driver database entry kind holding two igStringObj (at 0x0 and 0x4, both new
-   from the default pool), with its vtable D_00461C28 at 0x8. */
+/* Constructor of a SETTINGS key and value pair (func_0013EA10): two igStringObj (key at 0x0, value
+   at 0x4, both new from the default pool), with its vtable D_00461C28 at 0x8. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F440);
 
 /* That kind's destructor: puts back the vtable D_00461C28, releases both strings and clears
