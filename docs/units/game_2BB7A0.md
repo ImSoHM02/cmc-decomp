@@ -437,7 +437,7 @@ Listed in `jtbl_00415300`. Calls in other units [`cam_set_focus_actors`](game_2B
 
 Script opcode (two steps): moves the board camera on to its next view, by the camera state the board asks for (g_board->cameraMode, next one at 0x46); each change turns and zooms g_camera over 30 frames (xform_turn_to_angles, cam_set_distance), applies the state (camera_set_state) and plays sound 0x0A.
 
-- Step 0, state 11 -> 12: pitch 10 degrees higher (a fixed pitch and yaw when game flag 0x491 is set and D_0048FF29 is 11), distance 150.
+- Step 0, state 11 -> 12: pitch 10 degrees higher (a fixed pitch and yaw when game flag 0x491 is set and vars.unk149 is 11), distance 150.
 
 - 12 -> 13, the view from above: pitch 90 degrees over the grid's centre at 2.1 times its longer side, the yaw quarter kept in game flag 0x42E; the marker mode 0 and func_003A3C30.
 

@@ -68,7 +68,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 |---|---|---|
 | `g_scene` | `0x486518` | (no comment yet) |
 | `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
-| `g_pool_set` | `0x4FE0B8` | (no comment yet) |
+| `g_pool_set` | `0x4FE0B8` | Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. (from `src/game/game_317E20.c`) |
 | `g_fog_set` | `0x5040E8` | (no comment yet) |
 
 Not named yet (5): `D_004198EC`, `D_00419908`, `D_0041995C`, `D_00419978`, `D_004199B0`.

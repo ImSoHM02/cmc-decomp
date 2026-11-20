@@ -3961,3 +3961,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00344590` | `script_op_cell_bonus_stat_diffs` | function | game/game_341B00 | bigname6 |
 | `func_002FFC60` | `snd_cmd_driver_song_load` | function | game/game_2FC0B0 | bigname6 |
 | `func_00395310` | `actor_effect_mark_update` | function | game/game_38C400 | bigname6 |
+| `UnkPlayer.unk11` | `element` | field | - | orchestrator |
+| `D_004906B9` | `g_player_element` | data | data_46E620 | orchestrator |

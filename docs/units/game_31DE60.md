@@ -55,7 +55,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_traversal_masks` | `0x441A00` | (no comment yet) |
-| `g_pool_set` | `0x4FE0B8` | (no comment yet) |
+| `g_pool_set` | `0x4FE0B8` | Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. (from `src/game/game_317E20.c`) |
 | `g_scene_blend_bits` | `0x4FE0D8` | (no comment yet) |
 
 Not named yet (3): `D_004419E0`, `D_004419E4`, `D_00441A60`.

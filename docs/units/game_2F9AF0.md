@@ -57,7 +57,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_snd_queue` | `0x49BD90` | (no comment yet) |
 | `g_snd_queue_current` | `0x49BE90` | (no comment yet) |
 
-Not named yet (11): `D_00486672`, `D_00486676`, `D_00486678`, `D_004867CA`, `D_004867CE`, `D_004867D0`, `D_0048FF2E`, `jtbl_00416200`, `jtbl_00416280`, `jtbl_004162C0`, `jtbl_004162D0`.
+Not named yet (10): `D_00486672`, `D_00486676`, `D_00486678`, `D_004867CA`, `D_004867CE`, `D_004867D0`, `jtbl_00416200`, `jtbl_00416280`, `jtbl_004162C0`, `jtbl_004162D0`.
 
 ## Functions
 

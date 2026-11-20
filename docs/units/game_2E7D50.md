@@ -258,7 +258,7 @@ Listed in `jtbl_00415F10`. Calls in other units [`__register_global_object`](run
 
 `0x2EE6A0`, 1424 bytes, asm.
 
-Loads board op[0] (0xFF: g_board->unk44, the current one) from file 0x20 + n of group 0xB, keeps the number in the battle state (D_0048FF26), sets up its grids, cells and stage entry and the board light; returns 0x80 while it works, then 1.
+Loads board op[0] (0xFF: g_board->unk44, the current one) from file 0x20 + n of group 0xB, keeps the number in the battle state (vars.unk146), sets up its grids, cells and stage entry and the board light; returns 0x80 while it works, then 1.
 
 Listed in `jtbl_00415F10`. Calls in other units `ig_object_release` (Alchemy), [`stage_entry_create_list`](game_2AB7A0.md#stage_entry_create_list), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`scene_set_clear_color`](game_3239B0.md#scene_set_clear_color) and 9 more.
 
@@ -282,7 +282,7 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`batt
 
 `0x2EF320`, 2944 bytes, asm.
 
-Debug display: copies the attacker and the target, applies the tile bonus (terrain D_0048FF2E, actor_add_tile_bonus) and the cell bonus to the copies and shows their stats next to the live ones in window 0.
+Debug display: copies the attacker and the target, applies the tile bonus (terrain vars.unk14E, actor_add_tile_bonus) and the cell bonus to the copies and shows their stats next to the live ones in window 0.
 
 Listed in `jtbl_00415F10`. Calls [`__ct__7IntListFRC7IntList`](#__ct__7intlistfrc7intlist), [`__ct__14UnkPlacementExFRC14UnkPlacementEx`](#__ct__14unkplacementexfrc14unkplacementex); in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`func_0030B290`](game_30A050.md#func_0030b290), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 9 more.
 
@@ -320,7 +320,7 @@ Called by [`__ct__12UnkPlacementFRC12UnkPlacement`](#__ct__12unkplacementfrc12un
 
 `0x2F0110`, 1472 bytes, asm.
 
-Debug display: copies g_current_actor, applies the tile bonus (terrain D_0048FF2E) and the cell bonus to the copy and shows its maxHp, 0x142 and 0x144 next to the live ones in window 0; returns 1.
+Debug display: copies g_current_actor, applies the tile bonus (terrain vars.unk14E) and the cell bonus to the copy and shows its maxHp, 0x142 and 0x144 next to the live ones in window 0; returns 1.
 
 Listed in `jtbl_00415F10`. Calls [`__ct__7IntListFRC7IntList`](#__ct__7intlistfrc7intlist), [`__ct__14UnkPlacementExFRC14UnkPlacementEx`](#__ct__14unkplacementexfrc14unkplacementex); in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`func_0030B290`](game_30A050.md#func_0030b290), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 9 more.
 

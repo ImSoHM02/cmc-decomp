@@ -538,3 +538,4 @@ Other sections that name its functions (most functions first):
 
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 7 functions
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 2 functions
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function

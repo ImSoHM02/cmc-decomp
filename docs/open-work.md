@@ -572,23 +572,14 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_317E20 (1, 144 bytes)
 - `flag_get_number` 144 B, 65.7%; read3; handoff/read3.md:6
 
-### data labels (112, 0 bytes)
+### data labels (102, 0 bytes)
 - `D_0042B278` 0 B; alch190, rename34, sinit3, ruling rename23, ruling alch457; docs/contributing.md:684
 - `D_0042B270` 0 B; alch202, sinit3, ruling rename23, ruling alch457; docs/contributing.md:684
 - `D_00473000` 0 B; alch212, alch214; handoff/alch214.md:29
 - `D_00473CA8` 0 B; alch241, ruling alch465; docs/contributing.md:691
 - `D_00473DF0` 0 B; alch1ddc; handoff/alch1ddc.md:30
 - `D_005051C0` 0 B; bigname2; handoff/bigname2.md:14
-- `D_00490CE8` 0 B; cdraft9, fold17; handoff/fold17.md:18
 - `D_00490680` 0 B; fold17, read47; handoff/read47.md:9
-- `D_004906A8` 0 B; fold17, gamebig7, read46, types6; handoff/types6.md:21
-- `D_004906B9` 0 B; fold17, views1; handoff/views1.md:28
-- `D_0048FF26` 0 B; fold17, game34; handoff/game34.md:29
-- `D_0049072B` 0 B; fold17; handoff/fold17.md:17
-- `D_00490755` 0 B; fold17; handoff/fold17.md:17
-- `D_0048FE7E` 0 B; fold17; handoff/fold17.md:18
-- `D_0048FF6A` 0 B; fold17; handoff/fold17.md:18
-- `D_004900B8` 0 B; fold17; handoff/fold17.md:18
 - `D_00470B30` 0 B; game37, sig30, sig31, sig32; handoff/sig32.md:17
 - `D_0041AB90` 0 B; game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/contributing.md:868
 - `D_004934D0` 0 B; game59, game60, sig32; handoff/sig32.md:12
@@ -631,7 +622,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_005040A0` 0 B; read37; handoff/read37.md:18
 - `D_005051D1` 0 B; read38; handoff/read38.md:8
 - `D_005098EE` 0 B; read43; handoff/read43.md:11
-- `D_0048FF29` 0 B; read43; handoff/read43.md:14
 - `D_00407000` 0 B; relocscan1; handoff/relocscan1.md:12
 - `D_00409800` 0 B; relocscan1; handoff/relocscan1.md:12
 - `D_003B3960` 0 B; relocscan1; handoff/relocscan1.md:18
@@ -819,4 +809,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 35 lines, 29 closed (renamed, applied or gone), 0 with a pending row, 6 open.
 Field proposals: 68 lines, 65 closed, 0 with a pending row, 3 open or to check.
-Open targets: 3709 mentions, 2705 closed (renamed or matched), 317 commented only, 687 open; 548 distinct functions still open.
+Open targets: 3710 mentions, 2722 closed (renamed or matched), 317 commented only, 671 open; 538 distinct functions still open.

@@ -911,7 +911,7 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk2C[16] = 0x1F;
         g_battle_state.players[0].points = 0;
         g_battle_state.players[0].pointsBound = 500;
-        g_battle_state.players[0].unk11 = 1;
+        g_battle_state.players[0].element = 1;
         g_battle_state.players[0].unk13 = 2;
         g_battle_state.players[0].unk12 = 2;
         g_battle_state.players[0].unk0E = 6;
@@ -933,7 +933,7 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk14 = g_battle_state.players[0].unk1D;
         g_battle_state.players[1].points = 0;
         g_battle_state.players[1].pointsBound = 500;
-        g_battle_state.players[1].unk11 = 0;
+        g_battle_state.players[1].element = 0;
         g_battle_state.players[1].unk13 = 0;
         g_battle_state.players[1].unk12 = 0;
         g_battle_state.players[1].unk0E = 6;
@@ -1011,7 +1011,7 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk2C[16] = 0x1F;
         g_battle_state.players[0].points = 0;
         g_battle_state.players[0].pointsBound = 500;
-        g_battle_state.players[0].unk11 = 1;
+        g_battle_state.players[0].element = 1;
         g_battle_state.players[0].unk13 = 2;
         g_battle_state.players[0].unk12 = 2;
         g_battle_state.players[0].unk0E = 6;
@@ -1033,7 +1033,7 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk14 = g_battle_state.players[0].unk1D;
         g_battle_state.players[1].points = 0;
         g_battle_state.players[1].pointsBound = 500;
-        g_battle_state.players[1].unk11 = 0;
+        g_battle_state.players[1].element = 0;
         g_battle_state.players[1].unk13 = 0;
         g_battle_state.players[1].unk12 = 0;
         g_battle_state.players[1].unk0E = 6;

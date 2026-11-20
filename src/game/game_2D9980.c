@@ -220,7 +220,7 @@ s32 script_op_cursor_save(void) {
         g_battle_state.players[player].unk13 = value;
         D_00503230.current = value;
     } else if (code == 1) {
-        g_battle_state.players[player].unk11 = value;
+        g_battle_state.players[player].element = value;
         D_00503230.current = value + 10;
     } else if (code == 2) {
         g_battle_state.players[player].unk12 = value;
@@ -243,7 +243,7 @@ s32 script_op_cursor_restore(void) {
     if (op[0] == 0) {
         cursor->cursor = g_battle_state.players[player].unk13;
     } else if (op[0] == 1) {
-        cursor->cursor = g_battle_state.players[player].unk11;
+        cursor->cursor = g_battle_state.players[player].element;
     } else {
         cursor->cursor = g_battle_state.players[player].unk12;
     }
@@ -328,7 +328,7 @@ s32 script_op_actor_add_linked_entry(void) {
     } else {
         switch (g_script_data.step) {
         case 0:
-            D_00493860 = g_battle_state.players[actor->info->owner].unk11 + 0x1A0;
+            D_00493860 = g_battle_state.players[actor->info->owner].element + 0x1A0;
             g_script_data.regs[0].w = stage_entry_create(g_stage, -1, (D_00493860 | 0x10000) & 0x7FFFFFFF, -2, 0, 0, 0);
             g_script_data.step++;
             break;

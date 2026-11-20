@@ -59,7 +59,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 
 | Global | Address | Comment |
 |---|---|---|
-| `g_pool_set` | `0x4FE0B8` | (no comment yet) |
+| `g_pool_set` | `0x4FE0B8` | Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. (from `src/game/game_317E20.c`) |
 | `g_sort_table` | `0x50AAD0` | (no comment yet) |
 | `g_stream_file` | `0x50AAE0` | (no comment yet) |
 

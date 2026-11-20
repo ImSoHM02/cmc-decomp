@@ -42,7 +42,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_battle_ai` | `0x5097B0` | (no comment yet) |
 | `g_ai_order_count` | `0x509842` | (no comment yet) |
 
-Not named yet (29): `D_00490731`, `D_00490732`, `D_0049073A`, `D_00490742`, `D_0049074A`, `D_00490752`, `D_00490753`, `D_00490754`, `D_00490755`, `D_004FEAA8`, `D_00502DB0`, `D_00504090`, `D_005097C1`, `D_005097C2`, `D_005097C3`, `D_005097C4`, `D_005097C6`, `D_00509840`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`, `D_005098AC`, `D_005098AD`, `D_005098EE`, `D_005098EF`, `D_005098F0`, `jtbl_00415E10`, `jtbl_00415E80`.
+Not named yet (20): `D_004FEAA8`, `D_00502DB0`, `D_00504090`, `D_005097C1`, `D_005097C2`, `D_005097C3`, `D_005097C4`, `D_005097C6`, `D_00509840`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`, `D_005098AC`, `D_005098AD`, `D_005098EE`, `D_005098EF`, `D_005098F0`, `jtbl_00415E10`, `jtbl_00415E80`.
 
 ## Functions
 
@@ -500,7 +500,7 @@ Listed in `jtbl_00415E80`. Calls in other units [`ai_test_area_condition`](game_
 
 ### `script_op_ai_lists_clear`
 
-`0x2E77A0`, 432 bytes, guarded (64.1%).
+`0x2E77A0`, 432 bytes, guarded (54.9%).
 
 Clears an actor's two order lists and their end values.
 

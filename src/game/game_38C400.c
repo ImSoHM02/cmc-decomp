@@ -236,7 +236,7 @@ void actor_set_card(UnkActor *actor, s32 id, s32 mode) {
         actor->element = card->element;
     }
     if (id == 0x115) {
-        actor->element = g_battle_state.players[actor->info->owner & 1].unk11;
+        actor->element = g_battle_state.players[actor->info->owner & 1].element;
     }
     actor_recalc_stats(actor);
     if (mode == 3) {

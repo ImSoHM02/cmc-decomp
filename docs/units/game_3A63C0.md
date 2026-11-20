@@ -49,7 +49,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_scene` | `0x486518` | (no comment yet) |
 | `g_snd_queue_count` | `0x49BD87` | A ring of 64 queued commands (g_snd_queue to g_snd_queue_current): count and read pointer. (from `src/game/game_2F9AF0.c`) |
 
-Not named yet (10): `D_00423AC2`, `D_0048FF26`, `D_004933B0`, `D_004934C0`, `D_004934E2`, `D_0049C030`, `D_004FE112`, `D_004FE116`, `D_004FE120`, `D_00500E30`.
+Not named yet (9): `D_00423AC2`, `D_004933B0`, `D_004934C0`, `D_004934E2`, `D_0049C030`, `D_004FE112`, `D_004FE116`, `D_004FE120`, `D_00500E30`.
 
 ## Functions
 
@@ -107,7 +107,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`func_003663B0`](game_3654B0.md
 
 `0x3A6B50`, 1488 bytes, asm.
 
-Script step: on step 0 sets the board's flag 0x40, keeps its cell flags 0xF9FF and rebuilds and shows the highlight (variants picked by the operands and bit 1 of D_0048FF6A); step 1 raises g_board's value at 0xF4 by 32 per second to 255 and waits (0x80); step 2 skips 2 operand bytes. script_op_board_highlight_fade_out fades the same value back to 0.
+Script step: on step 0 sets the board's flag 0x40, keeps its cell flags 0xF9FF and rebuilds and shows the highlight (variants picked by the operands and bit 1 of vars.bits18A); step 1 raises g_board's value at 0xF4 by 32 per second to 255 and waits (0x80); step 2 skips 2 operand bytes. script_op_board_highlight_fade_out fades the same value back to 0.
 
 Listed in `jtbl_004243C0`. Calls in other units `ig_object_release` (Alchemy), [`board_set_flags`](game_35A5E0.md#board_set_flags), [`board_cells_keep_flags`](game_35A5E0.md#board_cells_keep_flags), [`board_highlight_rebuild`](game_35A5E0.md#board_highlight_rebuild), [`board_highlight_show`](game_35A5E0.md#board_highlight_show).
 

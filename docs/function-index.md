@@ -8814,7 +8814,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x2DFF50` | `script_op_wait_or_button` | guarded 99.3% |  | Waits a 16-bit time that a press of the mask ends early (0x81); returns 1 when the time runs out or the skipWait option is set, 0x80 while waiting. | 4.1 |
 | `0x2E00C0` | `script_op_quit` | C |  | Asks the application to quit (app_request_quit); returns 0x81. |  |
 | `0x2E00E0` | `script_op_battle` | C |  | Runs sub-opcode g_script_subop of the battle opcode through jtbl_004410D0 (128 handlers, battle_script_begin first) and returns what it returns. | 5.1 |
-| `0x2E0110` | `battle_script_begin` | C |  | Starts a battle: clears the turn, the current player, game flags 0x452, 0x180-0x1FF and 0x43E, the 400 records at the end of g_battle_state and the eight bytes... | 5.1 |
+| `0x2E0110` | `battle_script_begin` | C |  | Starts a battle: clears the turn, the current player, game flags 0x452, 0x180-0x1FF and 0x43E, the 400 records at the end of g_battle_state and the eight bytes... | 5.1, 18 |
 | `0x2E0230` | `battle_script_end_turn` | C |  | Ends a turn: counts every actor's 0x1F5 down to 0, calls actors_end_turn and counts the turn up to 99 (and vars.unk14C up to 9999 after the first turn); returns... | 5.1 |
 | `0x2E02F0` | `script_op_next_player` | C |  | Passes play to the next player (g_battle_player); returns 1. | 5.1 |
 | `0x2E0310` | `script_op_jump_on_turn` | guarded 70.0% |  | A jump table on the turn: walks 3-byte entries (offset, turn) and takes the first whose turn matches or is 0xFF. | 5.1 |
@@ -8996,7 +8996,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x2E7280` | `script_op_ai_find_in_cell` | guarded 82.7% |  | The same on the one cell (op[5], op[6]), clamped to the board. | 5.2 |
 | `0x2E7400` | `script_op_ai_find_in_rect` | guarded 85.2% |  | The same on the rectangle op[5..8] clamped to the board. | 5.2 |
 | `0x2E7580` | `script_op_ai_find_near_actor` | guarded 83.7% |  | The same around actor op[5] within op[6] cells; the actor must be live and not bit 4. | 5.2 |
-| `0x2E77A0` | `script_op_ai_lists_clear` | guarded 64.1% |  | Clears an actor's two order lists and their end values. | 5.2 |
+| `0x2E77A0` | `script_op_ai_lists_clear` | guarded 54.9% |  | Clears an actor's two order lists and their end values. | 5.2 |
 | `0x2E7950` | `script_op_ai_list_add` | C |  | Adds (op[1], op[2]) to an actor's first order list, or to its second with bit 7 of op[0]. | 5.2 |
 | `0x2E7AC0` | `script_op_ai_list_set_end` | C |  | Sets the end order and value of actor op[0]'s first order list, or of its second when op[1] has bit 7; only when that list is not empty. |  |
 | `0x2E7C00` | `script_op_nop_415E80_19` | C |  | Empty AI opcode: returns 1. |  |
@@ -9032,16 +9032,16 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x2EB3E0` | `script_op_edit_grid_fog` | asm |  | Debug editor of the current grid's fog: the colour (fogColor, shown times 255 from D_0049B9D0..) and the range (fogNear, fogFar in D_0049B9E0, D_0049B9E8), chan... |  |
 | `0x2EC720` | `script_op_edit_cell_heights` | asm |  | Debug cell editor, apparently for heights: marks a rectangle of cells with the cursor and raises them through board_marked_cells_raise; the overlays are rebuilt... | 7.4 |
 | `0x2ED600` | `script_op_edit_cell_ids` | asm |  | Debug cell editor, apparently for tiles: marks cells with the cursor and gives them a cell id through board_marked_cells_set_id. Not read in full. |  |
-| `0x2EE6A0` | `script_op_board_load_number` | asm |  | Loads board op[0] (0xFF: g_board->unk44, the current one) from file 0x20 + n of group 0xB, keeps the number in the battle state (D_0048FF26), sets up its grids,... | 5.1 |
+| `0x2EE6A0` | `script_op_board_load_number` | asm |  | Loads board op[0] (0xFF: g_board->unk44, the current one) from file 0x20 + n of group 0xB, keeps the number in the battle state (vars.unk146), sets up its grids... | 5.1 |
 | `0x2EEC30` | `script_op_415F10_13` | guarded 97.7% |  | Battle opcode (step g_script_data.step): script_op_415F10_14's twin for the tile values. Step 0 shows tile g_battle_state.vars.unk14E in window 0; step 1 steps... | 7.4 |
 | `0x2EEFF0` | `script_op_415F10_14` | C |  | Battle opcode (step g_script_data.step): the level editor of the board cell under the cursor. Step 0 shows the value of entry side 0's cursor in window 0; step... | 7.4 |
-| `0x2EF320` | `script_op_show_attack_bonus_stats` | asm |  | Debug display: copies the attacker and the target, applies the tile bonus (terrain D_0048FF2E, actor_add_tile_bonus) and the cell bonus to the copies and shows... | 7.1 |
+| `0x2EF320` | `script_op_show_attack_bonus_stats` | asm |  | Debug display: copies the attacker and the target, applies the tile bonus (terrain vars.unk14E, actor_add_tile_bonus) and the cell bonus to the copies and shows... | 7.1 |
 | `0x2EFEA0` | `__ct__7IntListFRC7IntList` | C |  |  |  |
 | `0x2EFEC0` | `__ct__14UnkPlacementExFRC14UnkPlacementEx` | C | `__ct__12UnkActorBaseFRC12UnkActorBase` | UnkPlacementEx and UnkActorBase look like one class (0x1C4 bytes): `__ct__12UnkActorBaseFv` (0x2D77C0) constructs exactly UnkPlacementEx's members (UnkPlacement... |  |
 | `0x2F0010` | `__ct__10UnkFloat12FRC10UnkFloat12` | C |  |  |  |
 | `0x2F0080` | `__ct__12UnkPlacementFRC12UnkPlacement` | C |  |  |  |
 | `0x2F00E0` | `__ct__11UnkPlaceVecFRC11UnkPlaceVec` | C |  |  |  |
-| `0x2F0110` | `script_op_show_actor_bonus_stats` | asm |  | Debug display: copies g_current_actor, applies the tile bonus (terrain D_0048FF2E) and the cell bonus to the copy and shows its maxHp, 0x142 and 0x144 next to t... |  |
+| `0x2F0110` | `script_op_show_actor_bonus_stats` | asm |  | Debug display: copies g_current_actor, applies the tile bonus (terrain vars.unk14E) and the cell bonus to the copy and shows its maxHp, 0x142 and 0x144 next to... |  |
 | `0x2F06D0` | `script_op_nop_415F10_17` | C |  |  |  |
 | `0x2F06E0` | `script_op_board_stage_rebuild` | C |  | Script opcode: replaces the board's stage entry (slot at 0xD8) with a new one built on board_grid_make_model's list for the board's size record. |  |
 | `0x2F07C0` | `script_op_nop_415F10_19` | C |  |  |  |
@@ -10124,7 +10124,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x3431A0` | `msg_field_card_slot` | C |  | Field: the memory-card screen's codes: by game mode and flag 0x490, by card port, then the save slot (0x220 + slot) and offsets that change at the first and las... | 11 |
 | `0x343490` | `msg_buf_put_clamped_digits` | guarded 85.3% |  | Writes `value` to `pkt` as `count` decimal digits, most significant first, each as the u16 `base` + digit (a message field's number in glyph codes; func_0034361... | 11 |
 | `0x343610` | `func_00343610` | asm |  | Field: the last entry of g_msg_field_handlers; builds its text in a new MsgBuf (not studied). | 11 |
-| `0x343AF0` | `func_00343AF0` | guarded 99.3% |  | Screen op: on player 0's turn (vars.side 0) a box sized to player 0's name (D_00490680; it grows with names wider than 0x74 pixels) with the name as its text, o... | 11 |
+| `0x343AF0` | `func_00343AF0` | guarded 99.3% |  | Screen op: on player 0's turn (vars.side 0) a box sized to player 0's name (g_battle_state.unk8A0; it grows with names wider than 0x74 pixels) with the name as... | 11 |
 | `0x343C40` | `func_00343C40` | C |  | Screen op: the cursor index + 8. |  |
 | `0x343C70` | `func_00343C70` | C |  | Screen op: the element glyph of the cursor index and 0x10 + its D_00424270 offset. |  |
 | `0x343CE0` | `func_00343CE0` | C |  | Screen op: the cursor index as one byte. |  |
@@ -10132,7 +10132,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x343DB0` | `func_00343DB0` | C |  | Screen op: the second cursor's value + stage * 5 - 5, one byte. |  |
 | `0x343E00` | `func_00343E00` | C |  | Screen op: 1 when flag 0x31C + value + stage * 5 is set in game mode 0, else 0; then the second cursor's value + 0x1E. |  |
 | `0x343EC0` | `func_00343EC0` | C |  | Screen op: two bytes, 5 and 5 in game mode 2, else 0x14 and 0x14. | 11 |
-| `0x343F60` | `script_op_player0_name` | C |  | Screen op: player 0's element glyphs, then a title centred at x 0x98: the name at D_00490680 in game mode 2 (copied to text), else text 1 of message group 1. | 11 |
+| `0x343F60` | `script_op_player0_name` | C |  | Screen op: player 0's element glyphs, then a title centred at x 0x98: the name at g_battle_state.unk8A0 in game mode 2 (copied to text), else text 1 of message... | 11 |
 | `0x344110` | `func_00344110` | C |  | Screen op: three bytes for the second cursor's column (value % 5) on this stage, with flag 0x321 + column + stage * 5 - 5 deciding the first in game mode 0. |  |
 | `0x344260` | `script_op_opponent_name` | C |  | Screen op: an element glyph pair and a name centred at x 0x98, for the player character g_stage_chars gives for the second cursor's column and stage (five per s... | 11 |
 | `0x3444D0` | `func_003444D0` | C |  | Screen ops func_003444D0, func_003444F0, func_00344510: one constant u16 each (0x30, 0x13C, 0x34). |  |
@@ -10152,7 +10152,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x347F70` | `battle_screen_card_ranges` | asm |  | Battle screen op 21: picks its card with the same operand sources as battle_screen_card_stats, builds a scratch actor from it with the same bonuses, and writes... | 5.3 |
 | `0x349090` | `func_00349090` | C |  | A box around text 2 of the message table, centred on the 640-pixel screen. | 11 |
 | `0x349300` | `func_00349300` | C |  | Card 0x115's name has one message per side and rank (level below 3, 6, 8 or above). | 7.1, 7.4, 18 |
-| `0x349500` | `script_op_points_panel` | asm |  | Screen op: the players' points panel (object 1): names (D_00490680, D_004906D4, with msg_get and the game mode for another case), element glyphs and the points... | 11 |
+| `0x349500` | `script_op_points_panel` | asm |  | Screen op: the players' points panel (object 1): names (unk8A0, players[0].unk2C, with msg_get and the game mode for another case), element glyphs and the point... | 11 |
 | `0x349960` | `script_op_framed_box` | guarded 95.8% |  | Script opcode: a framed box of the operands' size (rounded up to 8) centred on the screen, with a 16-pixel border, then the operands' kind byte and text number. | 11 |
 | `0x349C20` | `script_op_box` | C |  | Script opcode: a box of the operands' size (rounded up to 8) centred on the screen. |  |
 | `0x349E60` | `packet_put_box` | C |  | A 16-pixel-cornered box at (x, y), w by h: its corners, edges and middle. | 11 |
@@ -10171,7 +10171,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x34B490` | `script_op_card_list_window` | asm |  | The card list window (list D_004933B0, cursor D_004934D2, top row D_004934D4, count D_004934D6, sort key D_004934ED): the sort key, a height for up to five rows... | 5.3 |
 | `0x34BA70` | `func_0034BA70` | C |  | Writes 1 when game flag 0x441 or 0x4A7 is set, else 0. |  |
 | `0x34BAF0` | `script_op_item_list_window_at_cursor` | asm |  | script_op_item_list_window's part list window with each row's stack actor also placed at the board cursor cell g_board_marker.cell through actor_add_cell_bonus_... | 5.3 |
-| `0x34C2E0` | `script_op_name_entry_text` | C |  | The name-entry field: the pixel width of player 0's name D_00490680 (+0x28), led by the caret command 0x2D while the name is under 0x108 pixels and menu value 5... | 5.3 |
+| `0x34C2E0` | `script_op_name_entry_text` | C |  | The name-entry field: the pixel width of player 0's name g_battle_state.unk8A0 (+0x28), led by the caret command 0x2D while the name is under 0x108 pixels and m... | 5.3 |
 | `0x34C400` | `script_op_name_entry_cursor` | C |  | The name-entry cursor on the letter grid D_00416BC0 (17 columns; menu value 1 is the column, 2 the row): command 0x31 at x = 0x202 on a blank (0x20) cell, else... | 5.3 |
 | `0x34C5D0` | `func_0034C5D0` | C |  | Writes 0xAD when game flag 0x43C is set, else 0xAC. Returns 1. |  |
 | `0x34C640` | `script_op_target_status` | asm |  | The status line of actor D_00505220 (the target of script_op_attack_preview), in the layout of the status-line commands above; operand byte 0 is a mode 0-4. | 5.3 |
@@ -10210,11 +10210,11 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x351630` | `script_op_menu_cursor_frames` | C |  | The cursor frames of the menu at D_005051C0 by its page g_turn_order_page (0, 1 or other) and side g_turn_order_winner, at column D_005051CD; the second side's... | 11 |
 | `0x351B60` | `script_op_menu_cursor_pos` | C |  | The position of side g_turn_order_winner's entry in the menu D_005051C0 on a grid four wide: x = 0x8C + 0x78 * (entry & 3), y = 0x4C + 0x78 * (entry >> 2). |  |
 | `0x351BF0` | `script_op_menu_column_pos` | C |  | The position of column D_005051CD of script_op_menu_cursor_frames's menu: x = 0xF4 + 0x98 * column, y = 0x8C. Returns 1. |  |
-| `0x351C50` | `script_op_player_points_bar` | C |  | Three times the same pair: player 0's points (players[0].unk00, D_004906A8) in three digits and a bar length of points * 0x1400 / their bound (unk02). | 5.3 |
-| `0x351D60` | `script_op_player_points_gain` | C |  | Player 0's points gain (players[0].unk04, D_004906AC, which script_op_points_add_gain adds to the points) in three digits, three times. Returns 1. | 5.3 |
+| `0x351C50` | `script_op_player_points_bar` | C |  | Three times the same pair: player 0's points (g_battle_state.players[0].points) in three digits and a bar length of points * 0x1400 / their bound (unk02). | 5.3 |
+| `0x351D60` | `script_op_player_points_gain` | C |  | Player 0's points gain (g_battle_state.players[0].gain, which script_op_points_add_gain adds to the points) in three digits, three times. Returns 1. | 5.3 |
 | `0x351DC0` | `func_00351DC0` | guarded 85.8% |  | The selected card list entry (g_shop_card_list by D_004933B0[menu.index]): the byte 0, the low byte of its card id less 0xFE, then words 0x0C (three digits), 0x... |  |
 | `0x351EA0` | `func_00351EA0` | asm |  |  |  |
-| `0x352410` | `script_op_player_name` | C |  | Player 0's name (D_00490680) as text after command 0x3F when switch 0x445 is 2, else the halfword 1. |  |
+| `0x352410` | `script_op_player_name` | C |  | Player 0's name (g_battle_state.unk8A0) as text after command 0x3F when switch 0x445 is 2, else the halfword 1. |  |
 | `0x3524A0` | `script_op_part_counts_money` | guarded 99.2% |  | The part counts (g_part_counts: slotted and free totals, then each element's slotted and free count), player 0's two colour glyphs and its money in five digits.... | 5.3 |
 | `0x3525C0` | `func_003525C0` | C |  | The shop's part counts (g_part_counts): the slotted and the free totals, the byte 0x29, then the count marked for sale from glyph 0x56. func_00353100 writes the... |  |
 | `0x352650` | `func_00352650` | asm |  |  |  |
@@ -10411,7 +10411,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x36A710` | `board_cell_side_value_add` | guarded 32.7% |  | Adds `amount` to cell `index`'s g_cell_bonus for `side`, keeping the cell's value (board_cell_side_value) within 0..100. | 7.4 |
 | `0x36A820` | `board_cell_side_value_at` | guarded 73.2% |  | Returns the value of cell (x, y) for `side`, as board_cell_side_value. |  |
 | `0x36A8B0` | `board_cell_side_value_add_at` | guarded 61.3% |  | Adds `amount` to the g_cell_bonus of cell (x, y) for `side`, as board_cell_side_value_add. |  |
-| `0x36AA20` | `board_tile_side_bonus` | C |  | `actor_element_bonus` (game_38C400) scales a card-element bonus: an actor whose flags have 0x40 and whose element (low 4 bits of `info->unk18`) is the given sid... | 6 |
+| `0x36AA20` | `board_tile_side_bonus` | C |  | `actor_element_bonus` (game_38C400) scales a card-element bonus: an actor whose flags have 0x40 and whose element (low 4 bits of `info->unk18`) is the given sid... | 6, 18 |
 | `0x36AA70` | `func_0036AA70` | C |  | Returns the bonus of the tile number kept at g_battle_state +0x14E for `side`, as board_tile_side_bonus (0 for none, kept at 0 or above). | 7.4 |
 | `0x36AAD0` | `board_timer_step` | asm |  | Applies one step of a board timer (script_op_board_timers_step calls it while the timer's count is above 1): it changes cell values through board_cell_side_valu... | 7.4 |
 | `0x36BE80` | `board_tile_solid` | C |  | Returns the solid bit of the tile of cell id `id`. | 5.1, 5.2 |
@@ -10693,13 +10693,13 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x381EE0` | `script_op_4594B0_3` | asm |  | Script opcode (asm, 896 bytes): sets the player records' points and bounds; not read yet. |  |
 | `0x382260` | `script_op_nop_4594B0_4` | C |  | Empty script opcode; returns 1. |  |
 | `0x382270` | `script_op_player_values_set` | C |  | Script opcode: sets three halfwords of both player records from op[0..3] (the first 0). | 12, 18 |
-| `0x3823D0` | `script_op_points_add_actor_gain` | C |  | Script command: adds the current actor's 0x15A to its owner's points, up to their bound, counted up on screen with the icon and sound 5 and finished at once by... | 3.2 |
+| `0x3823D0` | `script_op_points_add_actor_gain` | C |  | Script command: adds the current actor's 0x15A to its owner's points, up to their bound, counted up on screen with the icon and sound 5 and finished at once by... | 3.2, 18 |
 | `0x382760` | `script_op_4594B0_7` | asm |  | Script opcode (asm): moves actors' entries (xform_scale_to, xform_move_to) by actor code; not read yet. |  |
 | `0x382A80` | `script_op_4594B0_8` | asm |  | Script opcode (asm): sets matrices D_004FE880/D_004FE8C0 on actor entries like script_op_scale_matrix_set; not read yet. |  |
 | `0x382F00` | `script_op_jump_on_slot_count` | asm |  | Script opcode: counts the used slots of D_00502FF0's ids3 (0xFF is free); with fewer than five, goes to the signed offset op[0..1] plus 2, else to op[2..3] plus... | 5.1 |
-| `0x382FD0` | `script_op_points_add_gain` | C |  | Script command: adds player (arg & 1)'s gain to its points, up to their bound. With arg 2 or more at once; otherwise counted up on screen with the icon and a so... | 5.1 |
+| `0x382FD0` | `script_op_points_add_gain` | C |  | Script command: adds player (arg & 1)'s gain to its points, up to their bound. With arg 2 or more at once; otherwise counted up on screen with the icon and a so... | 5.1, 18 |
 | `0x383440` | `script_op_jump_on_cost` | C |  | Script opcode: tests whether the current actor is live, belongs to the player whose turn it is, has info bit 0 of 0x11 clear and costs more than that player's p... | 12 |
-| `0x3835B0` | `script_op_points_pay_cost` | guarded 94.0% |  | Script command: takes a cost from the current actor's owner's points (arg 3: D_005051AC, arg 2: the card record's cost, which also uses up one of the card's cha... |  |
+| `0x3835B0` | `script_op_points_pay_cost` | guarded 95.3% |  | Script command: takes a cost from the current actor's owner's points (arg 3: D_005051AC, arg 2: the card record's cost, which also uses up one of the card's cha... |  |
 | `0x383A90` | `script_op_jump_if_none_affordable` | guarded 93.3% |  | Script opcode: skips the 2-byte operand when the side to play (0 or 1) has an actor on the field (flag bit 0, info bit 0 of 0x11 clear) whose cost at 0x140 is w... | 7.3 |
 | `0x383BA0` | `script_op_script_file_load` | C |  | Script opcode: requests file D_00504092 of table 0x16 (300 further under flag 0x481) and keeps the handle in g_script_file_request. | 5.1 |
 | `0x383C10` | `script_op_script_file_call` | guarded 99.8% |  | Script opcode: with op[0] clear, loads the file g_script_file_request (step 0-1), copies its first part into g_script_file_copy and runs the rest through actor_... | 18 |
@@ -10755,7 +10755,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x3884D0` | `script_op_jump_on_part_count` | guarded 92.0% |  | Counts card op[2..3]'s present parts (five per card) and tests the count against op[5] the way script_op_jump_on_play_hours tests the hours. |  |
 | `0x3886C0` | `script_op_jump_on_element_part_count` | guarded 80.8% |  | Counts the present parts (five per card) of every card of element op[2] and tests the count against op[4..5] with the mode op[3] the way script_op_jump_on_part_... |  |
 | `0x388900` | `script_op_4594B0_62` | guarded 96.7% |  | For each of the 16 game flags 0x3A0.. |  |
-| `0x3889F0` | `script_op_4594B0_63` | asm |  | Not read yet (asm): reads message tables and the card list g_shop_card_list and writes g_money and the player bytes D_004906B9..D_004906C8, through the table jt... |  |
+| `0x3889F0` | `script_op_4594B0_63` | asm |  | Not read yet (asm): reads message tables and the card list g_shop_card_list and writes g_money and the player bytes players[0].unk11..unk20, through the table j... |  |
 | `0x388E20` | `script_op_card_list_by_element` | guarded 73.1% |  | Lists the card ids of message table 9/8 whose element is menu.values[0] into g_part_list (0xFFFF when no part of the card is owned) and stores the owned and tot... | 6 |
 | `0x389040` | `script_op_list_card_to_regs` | C |  | When the list has a card at the cursor, puts op[0], the card and the turn side into script registers 0-2 and steps on; on 0xFFFF it jumps by op[1..2]. |  |
 | `0x389100` | `script_op_card_model_spin` | asm |  | Spins a card's model in place by 0.04 radians of yaw per call, placed and scaled by the card's 8-byte fit record (u16 scale, then x, y, z as s16) in message 0 o... | 6 |
@@ -10872,7 +10872,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x38D180` | `actor_set_card` | guarded 93.6% |  | Gives the actor card `id`: sets its element from the card data (except in mode 2; the leader card 0x115 takes its player's), recomputes its stats through actor_... | 5.1, 5.3, 6, 7.1, 18 |
 | `0x38D3B0` | `actor_clamp_stats` | C |  | Clamps the actor's stats to their minimums (10, 1 or 20) and its current HP (info unk08) and the info values unk0C and unk0E to their maximums unk138, unk13C an... | 6 |
 | `0x38D4B0` | `actor_recalc_stats` | C |  | Recomputes the actor's stats with actor_recalc_stats_mode in mode 0 (actor_set_card calls it). | 6 |
-| `0x38D4C0` | `actor_recalc_stats_mode` | asm |  | Recomputes the actor's stats: base stats from actor_calc_base_stats first, then bonuses from the table D_00421140 and the player records (D_004906BC) on 0x138-0... | 6 |
+| `0x38D4C0` | `actor_recalc_stats_mode` | asm |  | Recomputes the actor's stats: base stats from actor_calc_base_stats first, then bonuses from the table D_00421140 and the player records (players[].unk14) on 0x... | 6 |
 | `0x38DE80` | `actor_element_bonus` | C |  | Returns `scale` times the element bonus of table entry `id` for `side` (through the board view when there is one, else g_tile_side_bonus); 0 when the actor's ef... | 6 |
 | `0x38DF20` | `actor_add_tile_bonus` | C |  | Adds the tile bonuses of actor_add_tile_bonus_mode with its last argument 0. | 18 |
 | `0x38DF30` | `actor_add_tile_bonus_mode` | asm |  | Adds board tile bonuses (ten board_tile_side_bonus lookups) to the actor's stats 0x13E-0x168. The roles of the second, third and last arguments are not read yet... | 6 |
@@ -10882,7 +10882,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x391510` | `actor_level_reached` | C |  | True when the actor's level has reached its card record's minLevel in D_0041AB90, or game flag 0x464 is set. | 5.1 |
 | `0x3915E0` | `actor_effect_start` | guarded 81.1% |  | Starts a timed effect on the actor: values a, b (the kind, read by actor_effect_apply), c (the amount) and d go to info 0x16-0x1D, and twice `e` to the counter... | 5.1 |
 | `0x391620` | `actor_effect_tick` | C |  | Counts the actor's timed effect down by one (info 0x1C); at 0 the effect kind (info 0x18) is cleared. | 4.3, 5.1 |
-| `0x391660` | `actor_can_pay_cost` | guarded 81.6% |  | True when the actor's info bit 3 of 0x10 is set and its player's points (D_004906A8) cover the card's cost in g_card_data. What bit 3 marks is not clear yet. | 6 |
+| `0x391660` | `actor_can_pay_cost` | guarded 81.6% |  | True when the actor's info bit 3 of 0x10 is set and its player's points (g_battle_state.players[].points) cover the card's cost in g_card_data. What bit 3 marks... | 6 |
 | `0x3916E0` | `actor_set_acted` | C |  | Sets the actor's info bit 0 of 0x11 to `on` and returns it; turning it on for a type-10 card of form 1 that can evolve (bit 3 of 0x10 clear, level reached or ga... | 6 |
 | `0x3919D0` | `actor_can_use_card_effect` | asm |  | Returns 1 when the actor can use its card's effect now (the command menu, the AI and script_op_4171B0_8 ask), else 0. | 5.1, 7.4, 11 |
 | `0x393150` | `actor_can_evolve` | C |  | Whether the actor can evolve now: bit 3 of its card data clear, its level reaching the card's minimum (or game flag 0x464 set), a type-4 card and either no unk0... |  |
@@ -10904,7 +10904,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x396840` | `func_00396840` | C |  | Empty; func_00396B30 calls it. |  |
 | `0x396850` | `actor_dim_if_cannot_act` | C |  | Dims a live actor that actor_can_act refuses: marks it with bit 2 of info byte 0x11 and fades its stage entry to grey (0x0F) over `frames` frames. actors_clear_... |  |
 | `0x396940` | `actor_refresh_dim` | guarded 98.9% |  | Refreshes the dimming of a live actor: one of the active side (g_battle_state.vars.side) that actor_can_act refuses gets info bit 2 of 0x11 and fades to grey (0... |  |
-| `0x396AC0` | `actor_can_act` | C |  | True when the actor is live, bit 0 of its info byte 0x11 is clear and its player's points (D_004906A8) reach the actor's value at 0x140; that bit 0 marks a spen... | 6, 7.4 |
+| `0x396AC0` | `actor_can_act` | C |  | True when the actor is live, bit 0 of its info byte 0x11 is clear and its player's points (players[].points) reach the actor's value at 0x140; that bit 0 marks... | 6, 7.4 |
 | `0x396B30` | `func_00396B30` | asm |  | The per-actor visual step of actors_update: scale and position moves, actor_effect_mark_update, actor_cell_marker_update, the colour pulse of actor_node_pulse_c... |  |
 | `0x396DE0` | `actors_clear_marks` | guarded 88.2% |  | For each of the 32 actors: a live actor marked with info bit 2 loses the mark and gets the plain colour back over 30 frames; then actor_set_acted(actor, 0) and... |  |
 | `0x396F00` | `actor_card_mask_allows` | C |  | True when the actor's card record (D_0041AB90) has no element mask or its mask has the bit of the other actor's element (unk136). |  |
@@ -10943,7 +10943,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x39BF80` | `script_op_item_pick` | guarded 98.9% |  | Script opcode (debug item picker): with the 0x4000 button, puts the picked item id g_item_pick_id in the first free item record and jumps by the signed halfword... | 7.4 |
 | `0x39C160` | `script_op_nop_424320_7` | C |  |  |  |
 | `0x39C170` | `script_op_items_clear_bit1` | asm |  | Script opcode: clears bit 1 of the first byte of all 50 battle item records (g_battle_state 0x2D8, four bytes each). |  |
-| `0x39C280` | `script_op_pad_edit_element` | asm |  | Script opcode, pad-driven: 0x10 and 0x40 raise and lower the first byte of the current actor's player record (D_004906BC, 0..100) and refresh battle object 0; 0... |  |
+| `0x39C280` | `script_op_pad_edit_element` | asm |  | Script opcode, pad-driven: 0x10 and 0x40 raise and lower the first byte of the current actor's player record (players[].unk14, 0..100) and refresh battle object... |  |
 | `0x39C5D0` | `script_op_nop_424320_10` | C |  |  |  |
 | `0x39C5E0` | `script_op_nop_424320_11` | C |  |  |  |
 | `0x39C5F0` | `script_op_nop_424320_12` | C |  |  |  |
@@ -11177,7 +11177,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x3B63A0` | `script_op_points_edit_setup` | asm |  | The pad step of the 200-point setup that script_op_points_init starts and script_op_points_store_player stores: up/down (0x10/0x40) move the row of the menu at... |  |
 | `0x3B6D80` | `script_op_points_store_player` | C |  | Script opcode: stores g_point_alloc's two sums in the first player's 0x1E and 0x20 and sets its money to 400 plus the count at 0x04, at most 999. | 5.1 |
 | `0x3B6DF0` | `script_op_menu_actor_jump_if_live` | C |  | Script opcode: when the actor chosen in the menu is live, makes it the current one and jumps by the s16 operand; otherwise goes on. |  |
-| `0x3B6E90` | `script_op_424660_44` | C |  | Script opcode: clears the six menu values, sets D_00490680 to 0x1F and the first D_00486672 entry to 0xF0, 0x1E, 4. |  |
+| `0x3B6E90` | `script_op_424660_44` | C |  | Script opcode: clears the six menu values, sets g_battle_state.unk8A0[0] to 0x1F and the first D_00486672 entry to 0xF0, 0x1E, 4. |  |
 | `0x3B6F00` | `script_op_name_entry_input` | asm |  | Script opcode: the pad input of the name entry screen, typing player 0's name (D_00490680, 0x1F-terminated) from the 17 x 5 letter grid D_00416BC0. Returns 0x80... | 11 |
 | `0x3B7660` | `script_op_jump_if_leader_live` | C |  | Script opcode: jumps by the s16 operand when this side's leader (actor 0 or 16) is live. | 5.1 |
 | `0x3B7710` | `script_op_jump_if_actor_owned` | C |  | Script opcode: jumps by the s16 operand after the actor byte when that actor has an owner, unless flag number 0x445 is 2. |  |
@@ -11413,18 +11413,18 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x3C5980` | `ai_dist_enemy_master` | asm |  | The same distance from an actor to the other side's master. | 5.2 |
 | `0x3C5A80` | `ai_update_setting_kinds` | asm |  | Updates the AI setting kinds of actor `index`'s side for this turn (after the threat map of ai_build_threat_map): for each of its live actors (not card info bit... | 5.2 |
 | `0x3C6040` | `ai_decide_retreat_move` | asm |  | The second decision stage of script_op_ai_turn (it runs while `prev` is 0xFFFF or below 0x8000): rates how badly each actor of side `side` with AI level 3 or mo... | 5.2 |
-| `0x3C6690` | `func_003C6690` | asm |  | ai_decide_queued_order's planner for battle D_0048FF29 == 0, run when the order queue is empty: for each target of the other side it tries every attack move on... | 5.2 |
+| `0x3C6690` | `func_003C6690` | asm |  | ai_decide_queued_order's planner for battle vars.unk149 == 0, run when the order queue is empty: for each target of the other side it tries every attack move on... | 5.2 |
 | `0x3C6A80` | `func_003C6A80` | asm |  | Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for func_003C6C40 from the grid at g_hit_grid (the hit area of script_op_hit_area_set) and the elements (a... |  |
-| `0x3C6C40` | `func_003C6C40` | asm |  | ai_decide_queued_order's planner for battle D_0048FF29 == 4: when the order queue is empty, picks the walk move (flags 1 and 2) whose four neighbouring cells sc... | 5.2 |
+| `0x3C6C40` | `func_003C6C40` | asm |  | ai_decide_queued_order's planner for battle vars.unk149 == 4: when the order queue is empty, picks the walk move (flags 1 and 2) whose four neighbouring cells s... | 5.2 |
 | `0x3C6EB0` | `board_square_colour` | C |  | The colour of board square (x, y), x 1-9 and y 4-13, as 1 or -1 in a checkerboard; 0 off the board. |  |
-| `0x3C6F30` | `func_003C6F30` | asm |  | ai_decide_queued_order's planner for battle D_0048FF29 == 20: scores moves with board_square_colour's checkerboard and the element tables D_00424DD0-D_00424DF0,... | 5.2 |
+| `0x3C6F30` | `func_003C6F30` | asm |  | ai_decide_queued_order's planner for battle vars.unk149 == 20: scores moves with board_square_colour's checkerboard and the element tables D_00424DD0-D_00424DF0... | 5.2 |
 | `0x3C7610` | `ai_decide_queued_order` | asm |  | The decision stage for the orders a battle script queued (8 bytes each at D_005097C0, the next at D_00509840, g_ai_order_count left; script_op_ai_add_order): fi... | 5.2 |
 | `0x3C7A90` | `ai_decide_target_attack` | asm |  | The decision stage for actors with a target mode (AISettings targetMode 21 and up, set by script_op_ai_set_kind): each live actor of side `side` that may act fi... | 5.2 |
 | `0x3C8560` | `func_003C8560` | asm |  | The last decision stage of script_op_ai_turn, for the actors of `side` whose AISettings tie them to other actors: kind 20 (with a partner actor in `arg`), kind... | 5.2 |
 | `0x3CA640` | `func_003CA640` | asm |  | Scores actor `index`'s attack moves for ai_choose_attack_move with battle_attack_calc_at and returns a byte; what it returns exactly is not read yet. |  |
 | `0x3CABC0` | `ai_pick_effect_move` | asm |  | Picks which of the `count` effect moves at `moves` (ai_add_effect_moves) actor `index` uses, by `mode` (the order's byte 2): each move's targets go into D_00493... |  |
 | `0x3CB120` | `ai_rank_attackers` | asm |  | Rates every live actor that can attack (not card info bit 4, not card 0x115): the damage it would deal from its cell to each live actor of the other side (battl... | 5.2 |
-| `0x3CB3E0` | `func_003CB3E0` | asm |  | The third decision stage of script_op_ai_turn, only for an actor `index` of AI level 7 or more (the level nibble at D_0049072B): keeps an actor of its side in D... | 5.2 |
+| `0x3CB3E0` | `func_003CB3E0` | asm |  | The third decision stage of script_op_ai_turn, only for an actor `index` of AI level 7 or more (the level nibble at ai.params[].level): keeps an actor of its si... | 5.2 |
 | `0x3CB8F0` | `func_003CB8F0` | asm |  | Chooses a move for actor `index` for func_003CB3E0: rebuilds its move list (ai_select_actors, ai_build_moves, ai_build_threat_map) and scores attacks with battl... |  |
 | `0x3CBEB0` | `func_003CBEB0` | asm |  | Scores actor `index` for ai_decide_actor_action (which compares the master's score with 5): for every live actor of the other side an ai_reach_map map of 8 roun... |  |
 | `0x3CC4C0` | `ai_enemy_attack_moves` | guarded 87.4% |  | The fewest moves after which some live actor of the other side can attack actor `index`'s cell (a ai_reach_map map of 8 rounds from each, other actors not block... | 5.2, 7.4 |
@@ -11459,7 +11459,7 @@ Totals: 11089 functions (9283 C, 960 guarded, 846 asm); 7931 with a purpose, 222
 | `0x3D48A0` | `card_cmd_write_named` | guarded 95.7% |  | Command 11: writes g_card_manager.size bytes at g_card_manager.data to the file named at g_card_manager.fileName. | 13.2 |
 | `0x3D49B0` | `card_cmd_delete_file` | guarded 87.9% |  | Command 12: deletes card file <arg / 3>. | 13.2 |
 | `0x3D4AC0` | `card_save_reset` | C |  | Resets the 27 save entries and the save image's checksum. | 13.2 |
-| `0x3D4B70` | `card_save_time` | C |  | Returns the game clock D_00493380; script_op_card_save_battle stores it in the battle state's 0x158 word (D_0048FF38) as the save's time stamp. | 13.2 |
+| `0x3D4B70` | `card_save_time` | C |  | Returns the game clock D_00493380; script_op_card_save_battle stores it in the battle state's 0x158 word (vars.unk158) as the save's time stamp. | 13.2 |
 | `0x3D4B80` | `card_sum_write` | guarded 24.2% | `memcard_sum_write` | Writes the 16-bit sum of `size` bytes at `data`, and its complement. | 13.2 |
 | `0x3D4C70` | `card_play_time_reset` | C |  | The play-time clock lives in the battle state: 0x182 is its state (0 stopped, 1 running, 2 full at 99:59:59), 0x183-0x185 the hours, minutes and seconds, which... | 13.2 |
 | `0x3D4CA0` | `card_play_time_start` | C |  | Starts the play-time clock unless it is already full. | 13.2 |

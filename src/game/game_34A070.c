@@ -322,8 +322,8 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
     msg_buf_put_u16(pkt, width + 0x30);
     msg_buf_put_u16(pkt, width + 0x28);
     msg_buf_put_u16(pkt, width + 0x28);
-    pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[who].unk11];
-    pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[who].unk11];
+    pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[who].element];
+    pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[who].element];
     msg_buf_put_digits(pkt, g_battle_state.players[who].gain, 3);
     if (who == 0) {
         if ((u16)flag_get_number(0x445, 2) == 2) {
@@ -492,7 +492,7 @@ s32 script_op_player_first_actor_level(MsgBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 1;
     }
-    value = g_battle_state.players[who].unk11;
+    value = g_battle_state.players[who].element;
     pkt->data[pkt->writePos++] = value;
     pkt->data[pkt->writePos++] = 0x19;
     msg_buf_put_u16(pkt, 0x179);
@@ -1271,8 +1271,8 @@ s32 script_op_part_counts_money(MsgBuf *pkt) {
         msg_buf_put_digits(pkt, g_part_counts->slotted[i], 3);
         msg_buf_put_digits(pkt, g_part_counts->free[i], 3);
     }
-    pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].unk11];
-    pkt->data[pkt->writePos++] = D_00424268[g_battle_state.players[0].unk11];
+    pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].element];
+    pkt->data[pkt->writePos++] = D_00424268[g_battle_state.players[0].element];
     msg_buf_put_number(pkt, 9, g_battle_state.players[0].money, 5);
     return 1;
 }
@@ -1375,8 +1375,8 @@ s32 script_op_money_after_pay(MsgBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 0;
     }
-    pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].unk11];
-    pkt->data[pkt->writePos++] = D_00424268[g_battle_state.players[0].unk11];
+    pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].element];
+    pkt->data[pkt->writePos++] = D_00424268[g_battle_state.players[0].element];
     textbuf_put_digits5(pkt, g_battle_state.players[0].money - g_actor_set.menu.amount);
     return 1;
 }
@@ -1446,8 +1446,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_status_preview_part);
 s32 script_op_money_after_receive(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = 1;
     pkt->data[pkt->writePos++] = 0;
-    pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].unk11];
-    pkt->data[pkt->writePos++] = D_00424268[g_battle_state.players[0].unk11];
+    pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].element];
+    pkt->data[pkt->writePos++] = D_00424268[g_battle_state.players[0].element];
     textbuf_put_digits5(pkt, g_battle_state.players[0].money + g_actor_set.menu.amount);
     return 1;
 }

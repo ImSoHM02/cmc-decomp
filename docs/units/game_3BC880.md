@@ -1312,7 +1312,7 @@ Called from 1 function in other units (game_2E2C60). Calls [`ai_build_threat_map
 
 `0x3C6690`, 1008 bytes, asm.
 
-ai_decide_queued_order's planner for battle D_0048FF29 == 0, run when the order queue is empty: for each target of the other side it tries every attack move on it in the scratch actor D_00502FF0 (a copy of the attacker; actor_set_card and actor_recalc_stats_mode-actor_add_cell_bonus_at give a value), then queues the two attacks by two actors of the same card on that target from different cells whose values differ most (two orders at D_005097C0, D_00509840 reset). Returns g_ai_order_count. Which battle this is has not been checked in game.
+ai_decide_queued_order's planner for battle vars.unk149 == 0, run when the order queue is empty: for each target of the other side it tries every attack move on it in the scratch actor D_00502FF0 (a copy of the attacker; actor_set_card and actor_recalc_stats_mode-actor_add_cell_bonus_at give a value), then queues the two attacks by two actors of the same card on that target from different cells whose values differ most (two orders at D_005097C0, D_00509840 reset). Returns g_ai_order_count. Which battle this is has not been checked in game.
 
 Called by [`ai_decide_queued_order`](#ai_decide_queued_order). Calls in other units [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_recalc_stats_mode`](game_38C400.md#actor_recalc_stats_mode), [`actor_add_tile_bonus_mode`](game_38C400.md#actor_add_tile_bonus_mode), [`actor_add_cell_bonus_at`](game_38C400.md#actor_add_cell_bonus_at).
 
@@ -1328,7 +1328,7 @@ Called by [`func_003C6C40`](#func_003c6c40).
 
 `0x3C6C40`, 624 bytes, asm.
 
-ai_decide_queued_order's planner for battle D_0048FF29 == 4: when the order queue is empty, picks the walk move (flags 1 and 2) whose four neighbouring cells score highest by func_003C6A80 (plus 2 for an attack), skipping cells where the threat map says the actor would not survive, and queues it as the one order. Returns g_ai_order_count.
+ai_decide_queued_order's planner for battle vars.unk149 == 4: when the order queue is empty, picks the walk move (flags 1 and 2) whose four neighbouring cells score highest by func_003C6A80 (plus 2 for an attack), skipping cells where the threat map says the actor would not survive, and queues it as the one order. Returns g_ai_order_count.
 
 Called by [`ai_decide_queued_order`](#ai_decide_queued_order). Calls [`func_003C6A80`](#func_003c6a80).
 
@@ -1344,7 +1344,7 @@ Called by [`func_003C6F30`](#func_003c6f30).
 
 `0x3C6F30`, 1760 bytes, asm.
 
-ai_decide_queued_order's planner for battle D_0048FF29 == 20: scores moves with board_square_colour's checkerboard and the element tables D_00424DD0-D_00424DF0, D_00424BB8 and D_00424BC0, and queues orders at D_005097C0. Returns g_ai_order_count.
+ai_decide_queued_order's planner for battle vars.unk149 == 20: scores moves with board_square_colour's checkerboard and the element tables D_00424DD0-D_00424DF0, D_00424BB8 and D_00424BC0, and queues orders at D_005097C0. Returns g_ai_order_count.
 
 Called by [`ai_decide_queued_order`](#ai_decide_queued_order). Calls [`board_square_colour`](#board_square_colour).
 
@@ -1352,7 +1352,7 @@ Called by [`ai_decide_queued_order`](#ai_decide_queued_order). Calls [`board_squ
 
 `0x3C7610`, 1152 bytes, asm.
 
-The decision stage for the orders a battle script queued (8 bytes each at D_005097C0, the next at D_00509840, g_ai_order_count left; script_op_ai_add_order): first a battle-specific planner may queue one (D_0048FF29 0: func_003C6690, 4: func_003C6C40, 20: func_003C6F30), then the next order of a live actor that may act becomes a decision: 0x8000 + the index of the move that equals it for an order without flag 0x20, else by its kind (byte 6) 0x9000 + actor (kind 1, card info bit 3), 0xA000 + the actor's attack move from the order's cell, 0xB000 + its walk move to that cell, 0xC000 + actor when its card effect can be used there (ai_add_effect_moves, ai_pick_effect_move), 0xD000 + actor (kinds 0 and 5, which also make it the current actor) or 0xE000 + actor (kind 6). Returns `prev` when no order applies; empties the queue when it has run out.
+The decision stage for the orders a battle script queued (8 bytes each at D_005097C0, the next at D_00509840, g_ai_order_count left; script_op_ai_add_order): first a battle-specific planner may queue one (vars.unk149 0: func_003C6690, 4: func_003C6C40, 20: func_003C6F30), then the next order of a live actor that may act becomes a decision: 0x8000 + the index of the move that equals it for an order without flag 0x20, else by its kind (byte 6) 0x9000 + actor (kind 1, card info bit 3), 0xA000 + the actor's attack move from the order's cell, 0xB000 + its walk move to that cell, 0xC000 + actor when its card effect can be used there (ai_add_effect_moves, ai_pick_effect_move), 0xD000 + actor (kinds 0 and 5, which also make it the current actor) or 0xE000 + actor (kind 6). Returns `prev` when no order applies; empties the queue when it has run out.
 
 Called from 2 functions in other units (game_2E2C60). Calls [`ai_add_effect_moves`](#ai_add_effect_moves), [`func_003C6690`](#func_003c6690), [`func_003C6C40`](#func_003c6c40), [`func_003C6F30`](#func_003c6f30), [`ai_pick_effect_move`](#ai_pick_effect_move).
 
@@ -1400,7 +1400,7 @@ Called by [`ai_test_area_condition`](#ai_test_area_condition), [`ai_decide_actor
 
 `0x3CB3E0`, 1296 bytes, asm.
 
-The third decision stage of script_op_ai_turn, only for an actor `index` of AI level 7 or more (the level nibble at D_0049072B): keeps an actor of its side in D_005098EE (0xFF none) across calls while it is live and may act within the player's cost limit (D_004906A8), else picks the side's actor with the highest ai_rank_attackers number (not card 0x115, up to three tries), and lets func_003CB8F0 choose its move. Returns 0x8000 + that move, or `prev`.
+The third decision stage of script_op_ai_turn, only for an actor `index` of AI level 7 or more (the level nibble at ai.params[].level): keeps an actor of its side in D_005098EE (0xFF none) across calls while it is live and may act within the player's cost limit (players[].points), else picks the side's actor with the highest ai_rank_attackers number (not card 0x115, up to three tries), and lets func_003CB8F0 choose its move. Returns 0x8000 + that move, or `prev`.
 
 Called from 2 functions in other units (game_2E2C60). Calls [`func_003CB8F0`](#func_003cb8f0).
 

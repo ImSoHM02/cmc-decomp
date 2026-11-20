@@ -61,7 +61,7 @@ extern s32 D_00504080;
 extern u16 D_00504088;
 /* g_battle_state.players[0].unk11 under its split name: script_op_side_colour_name adds a
  * premultiplied side to it, and the field spelling folds 0x8D9 into the load instead (fold18). */
-extern u8 D_004906B9[];
+extern u8 g_player_element[];
 
 s32 func_00353BD0(MsgBuf *pkt);
 s32 script_op_side_part_counts(MsgBuf *pkt);
@@ -139,7 +139,7 @@ s32 script_op_side_part_counts(MsgBuf *pkt) {
     {
         u8 *rec;
 
-        rec = D_004906B9 + who * 0x54;
+        rec = g_player_element + who * 0x54;
         pkt->data[pkt->writePos++] = g_element_glyph[*rec];
         pkt->data[pkt->writePos++] = D_00424268[*rec];
     }
@@ -699,7 +699,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003569F0);
  * name as script_op_side_player_name writes it. Returns 1. */
 s32 script_op_side_colour_name(MsgBuf *pkt, MsgBuf *text) {
     s32 who = g_battle_state.vars.side * 0x54;
-    u8 *rec = D_004906B9 + who;
+    u8 *rec = g_player_element + who;
     pkt->data[pkt->writePos++] = g_element_glyph[*rec];
     pkt->data[pkt->writePos++] = D_00424260[*rec];
     if ((u16)flag_get_number(0x445, 2) == 2) {

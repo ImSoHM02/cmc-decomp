@@ -67,7 +67,7 @@ typedef struct UnkPlayer {
     /* 0x0E */ u8 unk0E;
     /* 0x0F */ u8 unk0F;
     /* 0x10 */ u8 unk10;
-    /* 0x11 */ u8 unk11;
+    /* 0x11 */ u8 element;
     /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
     /* 0x14 */ u8 unk14;

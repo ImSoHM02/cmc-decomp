@@ -51,11 +51,12 @@ Declared in the C file (most live in the shared data sections, so other units us
 |---|---|---|
 | `g_element_glyph` | `0x424258` | (no comment yet) |
 | `g_battle_player` | `0x48FF30` | Fills ai->actorIds with the live actors that pass `mask` (8 side 0, 0x10 side 1; 1 card 0x115, 2 card info bit 3, 4 the others), skipping card info bit 4, bit 0 of info byte 0x11 and actors whose cost (0x140) is above the value at 0x8C8 of g_battle_player's 0x54-byte record in g_battle_state; pads the list with 0xFFFF and zeroes the values. (from `src/game/game_3BC880.c`) |
+| `g_player_element` | `0x4906B9` | g_battle_state.players[0].unk11 under its split name: script_op_side_colour_name adds a premultiplied side to it, and the field spelling folds 0x8D9 into the load instead (fold18). |
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_battle_state_copies` | `0x493350` | (no comment yet) |
 | `g_shop_card_list` | `0x4934B0` | (no comment yet) |
 
-Not named yet (30): `D_00416CB0`, `D_00416CD0`, `D_00416CD8`, `D_00416CE0`, `D_00416CE8`, `D_00416CF0`, `D_00416CF8`, `D_00416D00`, `D_00416D08`, `D_00416D10`, `D_00416D18`, `D_004215D0`, `D_004215F0`, `D_0042416A`, `D_00424260`, `D_00424268`, `D_00424270`, `D_00424280`, `D_004906B9`, `D_00493364`, `D_004933B0`, `D_00504076`, `D_00504078`, `D_00504080`, `D_00504088`, `D_00505220`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`.
+Not named yet (29): `D_00416CB0`, `D_00416CD0`, `D_00416CD8`, `D_00416CE0`, `D_00416CE8`, `D_00416CF0`, `D_00416CF8`, `D_00416D00`, `D_00416D08`, `D_00416D10`, `D_00416D18`, `D_004215D0`, `D_004215F0`, `D_0042416A`, `D_00424260`, `D_00424268`, `D_00424270`, `D_00424280`, `D_00493364`, `D_004933B0`, `D_00504076`, `D_00504078`, `D_00504080`, `D_00504088`, `D_00505220`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`.
 
 ## Functions
 
@@ -81,7 +82,7 @@ Listed in `g_battle_screen_ops`.
 
 `0x353C80`, 320 bytes, guarded (99.2%).
 
-The part counts of player vars.side (g_part_counts): the slotted and the free totals, then for each of the eight elements its slotted and free count, then the player's two colour glyphs (g_element_glyph and D_00424268 of players[side].unk11, D_004906B9). Returns 1.
+The part counts of player vars.side (g_part_counts): the slotted and the free totals, then for each of the eight elements its slotted and free count, then the player's two colour glyphs (g_element_glyph and D_00424268 of g_battle_state.players[side].unk11). Returns 1.
 
 Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits).
 
