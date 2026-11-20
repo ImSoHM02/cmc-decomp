@@ -10024,6 +10024,8 @@ void igAnimationCombiner::setHierarchyUpdated(bool hierarchyUpdated) {
 extern "C" void func_001DBAC0(igQuaternionf* q, const igMatrix44f* m);
 extern "C" void func_001DA0D0(const igMatrix44f* matrix, igVec3f* translation);
 
+/* Takes the matrix at a time (slot 0x54) apart into a rotation quaternion and a translation;
+   returns the matrix getter's result. */
 bool igTransformSource::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
     float m[4][4];
     bool ok = vfunc54(*(igMatrix44f*)m, time);
@@ -10032,6 +10034,8 @@ bool igTransformSource::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
     return ok;
 }
 
+/* Takes the rotation quaternion out of the matrix at a time (slot 0x54); returns the matrix
+   getter's result. */
 bool igTransformSource::vfunc5C(igQuaternionf* q, long time) {
     float m[4][4];
     bool ok = vfunc54(*(igMatrix44f*)m, time);
@@ -10039,6 +10043,7 @@ bool igTransformSource::vfunc5C(igQuaternionf* q, long time) {
     return ok;
 }
 
+/* Like slot 0x64, but through slot 0x58 with the key search state (extra, extra2) passed on. */
 bool igTransformSource::vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
@@ -10051,6 +10056,7 @@ bool igTransformSource::vfunc58(igMatrix44f& m, long time, int* extra, int extra
     return vfunc54(m, time);
 }
 
+/* Like slot 0x5C, but through slot 0x58 with the key search state (extra, extra2) passed on. */
 bool igTransformSource::vfunc60(igQuaternionf* q, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
@@ -12882,6 +12888,11 @@ inline void igActor::updateHierarchy(igCommonTraversal* traversal, igMatrix44f* 
     hierarchy->vfunc54(traversal, this, localPose, bones, blends, modifiers);
 }
 
+/* The actor's igCommonTraversal function: when _update is set, builds the bone cache from the
+   model-view top and the skin transform, runs the animation system and the hierarchy's bone
+   update; when _render is set, it then runs the appearance (func_00200050)
+   and returns its result, else 0
+   (alch357). */
 int igActor::vfunc8C(igCommonTraversal* traversal) {
     if (_update) {
         igAttrStackManager* manager = traversal->_attrStack;
@@ -15070,6 +15081,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EF40);
 void igEnvironmentMapShader2::vfuncAC(igTraversal* traversal) {
 }
 
+/* Returns the rotation key list. */
 igQuaternionfList* igTransformSequence::getQuatList() {
     return _quatList;
 }
@@ -15084,6 +15096,7 @@ int igTransformSequence1_5::vfunc94() {
     return _timeListLong->_count;
 }
 
+/* Returns the scale key list. */
 igVec3fList* igTransformSequence::getScaleList() {
     return _scaleList;
 }
@@ -18635,10 +18648,12 @@ igObject* igSceneInfo::vfunc58(const char* name) {
     return igInfo::vfunc58(name);
 }
 
+/* Base body of slot 0x78 (the end time): 0. */
 long igTransformSource::vfunc78() {
     return 0;
 }
 
+/* Base body of slot 0x74 (the start time): 0. */
 long igTransformSource::vfunc74() {
     return 0;
 }
@@ -19516,6 +19531,10 @@ void igSimpleShader::vfuncAC(igShaderProcessor* processor) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002277B0);
 
 extern "C" void func_001D9B10(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
+/* Builds each bone's world matrix in boneCache from its local pose and its parent's (bone 0 is
+   the root), after the modifiers for that bone (override, override orientation, pre, post) at
+   the traversal's time; a bone with a blend matrix index also gets its inverse joint matrix
+   times the world matrix in blendCache. */
 void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) {
     int i;
     igMatrix44f* inv;
@@ -19583,6 +19602,8 @@ int igSkeleton::vfunc58() {
     return _boneInfoList->_count;
 }
 
+/* Returns the index of the bone named name, compared without case (an unnamed bone compares as
+   D_0042F108), or -1. */
 int igSkeleton::vfunc64(const char* name) {
     int i;
     for (i = 0; i < _boneInfoList->_count; i++) {
@@ -19594,6 +19615,8 @@ int igSkeleton::vfunc64(const char* name) {
     return -1;
 }
 
+/* Returns the next bone from *iterator whose parent is index and leaves the iterator past it; -1
+   at the end. */
 int igSkeleton::vfunc6C(int index, int* iterator) {
     while (*iterator < vfunc58()) {
         igSkeletonBoneInfo* bone = ((igSkeletonBoneInfo**)_boneInfoList->_data)[*iterator];
@@ -19605,6 +19628,7 @@ int igSkeleton::vfunc6C(int index, int* iterator) {
     return -1;
 }
 
+/* Returns child n of bone index (through slot 0x6C), or -1 past the last child. */
 int igSkeleton::vfunc74(int index, int n) {
     int iterator = 0;
     int count = 0;
@@ -19619,6 +19643,7 @@ int igSkeleton::vfunc74(int index, int n) {
     return -1;
 }
 
+/* Counts the children of bone index (through slot 0x6C). */
 int igSkeleton::vfunc70(int index) {
     int iterator = 0;
     int count = 0;
@@ -20172,6 +20197,8 @@ extern "C" int func_0022B3D0(igDoubleList* list, double value) {
     return low;
 }
 
+/* Upgrades data read as the older igTimeTransform: the scale becomes a float and the bias in
+   seconds a long in nanoseconds. */
 void igTimeTransform1_5::vfunc4C(igMetaObject* meta) {
     if (igTimeTransform::_Meta == meta) {
         _scaleFloat = _scale;
@@ -20179,6 +20206,8 @@ void igTimeTransform1_5::vfunc4C(igMetaObject* meta) {
     }
 }
 
+/* Maps a time through the transform: scaled in units of 2^18 by _scaleFloat, then _biasLong
+   added. */
 long igTimeTransform1_5::vfunc9C(long time) {
     float scaled = (unsigned int)(time >> 18);
     scaled *= _scaleFloat;
@@ -20294,6 +20323,8 @@ void igTransformSequence::vfunc84(int index, igMatrix44f* m) {
 }
 
 
+/* True when the centre of rotation equals the vector at D_004372C8; igTransform's slot 0x60 asks
+   it. */
 bool igTransformSequence::vfunc6C() {
     return !(_centerOfRotation.x != D_004372C8[0] || _centerOfRotation.y != D_004372C8[1] ||
              _centerOfRotation.z != D_004372C8[2]);
@@ -22744,14 +22775,17 @@ void igTransformSequence1_5::setAnimationDuration(long duration) {
 /* After a read, a duration of -1 becomes the last key time minus the first. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__22igTransformSequence1_5Fv);
 
+/* Ignores the key search state and gives the matrix at a time through slot 0x54. */
 bool igTransformSequence::vfunc58(igMatrix44f& m, long time, int* extra, int extra2) {
     return vfunc54(m, time);
 }
 
+/* Sets whether the keys are evenly spaced in time. */
 void igTransformSequence::setUniformTimeEnabled(bool uniformTimeEnabled) {
     _uniformTimeEnabled = uniformTimeEnabled;
 }
 
+/* Resets the key search: _lastTime goes back to 1 (igTransform's slot 0x74 calls this). */
 void igTransformSequence::vfunc7C() {
     _lastTime = 1;
 }
@@ -22762,6 +22796,8 @@ igMetaObject* igTransformSequence::getMeta() {
 }
 
 
+/* Takes the rotation quaternion out of the matrix from slot 0x58; returns the matrix getter's
+   result. */
 bool igTransformSequence::vfunc60(igQuaternionf* q, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
@@ -22770,11 +22806,13 @@ bool igTransformSequence::vfunc60(igQuaternionf* q, long time, int* extra, int e
 }
 
 
+/* Forwards to slot 0x5C (rotation at a time). */
 bool igTransformSequence::vfuncCC(igQuaternionf* q, long time) {
     return vfunc5C(q, time);
 }
 
 
+/* Forwards to slot 0x64 (rotation and translation at a time). */
 bool igTransformSequence::vfuncD0(igQuaternionf* q, igVec3f* t, long time) {
     return vfunc64(q, t, time);
 }
@@ -22795,18 +22833,22 @@ igMetaObject* igTimeTransform1_5::getMeta() {
     return _Meta;
 }
 
+/* Sets the time bias in nanoseconds. */
 void igTimeTransform1_5::setBiasLong(long bias) {
     _biasLong = bias;
 }
 
+/* Returns the time bias in nanoseconds. */
 long igTimeTransform1_5::getBiasLong() {
     return _biasLong;
 }
 
+/* Sets the time scale. */
 void igTimeTransform1_5::setScaleFloat(float scale) {
     _scaleFloat = scale;
 }
 
+/* Returns the time scale. */
 float igTimeTransform1_5::getScaleFloat() {
     return _scaleFloat;
 }
@@ -22830,10 +22872,12 @@ igMetaObject* igSkeleton::getMeta() {
     return _Meta;
 }
 
+/* Returns _jointCount. */
 int igSkeleton::getJointCount() {
     return _jointCount;
 }
 
+/* Returns bone index's name, D_0042F108 when it has none. */
 const char* igSkeleton::vfunc60(int index) {
     const char* name = ((igSkeletonBoneInfo**)_boneInfoList->_data)[index]->_name._string;
     if (name) {
@@ -22842,6 +22886,7 @@ const char* igSkeleton::vfunc60(int index) {
     return D_0042F108;
 }
 
+/* Returns bone index's parent index. */
 int igSkeleton::vfunc68(int index) {
     return ((igSkeletonBoneInfo**)_boneInfoList->_data)[index]->_parentIdx;
 }
@@ -23054,6 +23099,8 @@ igMetaObject* igCommonTraversal::getMeta() {
     return _Meta;
 }
 
+/* A camera never reports itself unshared (slot 0x60), so it is not treated as a single-parent
+   subtree. */
 bool igCamera::vfunc60() {
     return false;
 }
@@ -23108,6 +23155,7 @@ igMetaObject* igActor::getMeta() {
     return _Meta;
 }
 
+/* An actor never reports itself unshared (slot 0x60). */
 bool igActor::vfunc60() {
     return false;
 }
@@ -23290,9 +23338,11 @@ igMetaObject* igCamera::getMeta() {
     return _Meta;
 }
 
+/* Empty body of the camera's slot 0x84. */
 void igCamera::vfunc84() {
 }
 
+/* Empty body of the camera's slot 0x88. */
 void igCamera::vfunc88() {
 }
 
