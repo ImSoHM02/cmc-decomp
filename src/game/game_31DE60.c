@@ -725,7 +725,7 @@ void scene_lights_reset(void) {
     SceneLightSet *set;
     SceneLight *light;
     memset(&g_scene->lights, 0, sizeof(SceneLightSet));
-    g_scene->unk18474 = 0;
+    g_scene->fadeFlags = 0;
     g_scene->lights.lights[7].pass = -1;
     g_scene->lights.lights[7].pass = -1;
     g_scene->lights.lights[7].pass = -1;
