@@ -295,21 +295,28 @@ typedef struct UnkBytes2 {
     u8 b[2];
 } UnkBytes2;
 
-/* A side's 0x78-byte record (the field types of game_2F8650 copies). Its empty destructor is
- * the game's: battle_obj_create and battle_obj_remove (game_300F70) delete records through it
- * (without one the deletes compile 16 bytes shorter). */
-typedef struct UnkBattleSide {
+/* The 0x78-byte menu state of a message window (BattleMgr::menus, one per window number up to 48,
+ * made by battle_obj_create): item count at 0x02 in rows of 0x06, the cursor at 0x0A, the chosen
+ * item at 0x0C (script_op_settings_menu and script_op_points_edit copy the cursor there; the script
+ * jumps by it) and the scroll at 0x0E. Field types from game_2F8650's exact copy. Its empty
+ * destructor is the game's: battle_obj_create and battle_obj_remove (game_300F70) delete menus
+ * through it (without one the deletes compile 16 bytes shorter). */
+typedef struct WindowMenu {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
-    /* 0x02 */ u16 unk02;
+    /* 0x02 */ u16 count;
     /* 0x04 */ u16 unk04;
-    /* 0x06 */ u8 unk06;
+    /* 0x06 */ u8 columns;
     /* 0x07 */ u8 unk07;
     /* 0x08 */ u8 unk08;
     /* 0x09 */ u8 unk09;
-    /* 0x0A */ u16 unk0A;
+    /* 0x0A */ union {
+        u16 cursor;
+        u8 index;  /* its low byte, as game_341B00 reads it */
+        s8 sindex;
+    };
     /* 0x0C */ u16 base;
-    /* 0x0E */ u16 unk0E;
+    /* 0x0E */ u16 scroll;
     /* 0x10 */ s32 unk10;
     /* 0x14 */ u16 unk14;
     /* 0x16 */ u16 unk16;
@@ -326,43 +333,27 @@ typedef struct UnkBattleSide {
     /* 0x68 */ s32 unk68;
     /* 0x6C */ s16 unk6C[5];
 
-    ~UnkBattleSide() {}
+    ~WindowMenu() {}
 
     /* The first visible row's offset of the cursor at 0x0A in a list scrolled to 0x0E. */
     s32 pageBase() {
-        if (unk0A < unk0E) {
-            return unk0A + ((unk02 + unk06 - 1) / unk06) * unk06 - unk0E;
+        if (cursor < scroll) {
+            return cursor + ((count + columns - 1) / columns) * columns - scroll;
         }
-        return unk0A - unk0E;
+        return cursor - scroll;
     }
-} UnkBattleSide;
-
-/* A cursor of the manager: its position at 0x0A. */
-typedef struct UnkBattleCursor {
-    /* 0x00 */ char pad00[0xA];
-    /* 0x0A */ union {
-        u8 index;
-        s8 sindex;
-        u16 value;
-    };
-    /* 0x0C */ u16 unk0C; /* script_op_points_edit copies value here after each move */
-} UnkBattleCursor;
+} WindowMenu;
 
 /* The 0x3A88-byte battle manager at g_battle_mgr (battle_mgr_create): 84 objects (the n-th has the
  * message table's window n) and a side record per window up to 48 (battle_obj_create), three
  * message buffers, the message table and the text buffers. Built by game_300F70, which deletes and
- * recreates the records by window number through `sides` (as several script units read them);
- * the script units read records 3, 4, 7 and 13 under the names below. */
+ * recreates the menus by window number through `menus` (as several script units read them). */
 typedef struct BattleMgr {
     /* 0x0000 */ BattleObj *objs[84];
-    /* 0x0150 */ UnkBattleSide *sides[3]; /* the first 3 of a 64-entry window table (0x150-0x24F) that the script units index by window number, up to 48 (ruling fold8) */
-    /* 0x015C */ UnkBattleCursor *cursor;
-    /* 0x0160 */ UnkBattleSide *side160; /* script_op_card_list_cursor_to_record sets unk0A and base */
-    /* 0x0164 */ char pad0164[8];
-    /* 0x016C */ UnkBattleCursor *cursor2;
-    /* 0x0170 */ char pad0170[0x14];
-    /* 0x0184 */ UnkBattleSide *side184; /* script_op_settings_menu's three-way settings cursor */
-    /* 0x0188 */ char pad0188[0xC8];
+    /* 0x0150 */ WindowMenu *menus[64]; /* by window number (battle_obj_create makes 0-48); the script
+                                         * units name 3 (the shop and points cursor), 4
+                                         * (script_op_card_list_cursor_to_record), 7 (the stage
+                                         * character cursor) and 13 (script_op_settings_menu) */
     /* 0x0250 */ MsgBuf lists[3]; /* built by msg_buf_init, destroyed by msg_buf_delete */
     /* 0x3880 */ u8 flags; /* bit 0: battle_mgr_update does nothing */
     /* 0x3881 */ char pad3881[3];

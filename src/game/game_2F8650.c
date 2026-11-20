@@ -196,8 +196,8 @@ s32 script_op_obj_set_layer(void) {
 /* Copies side op[0]'s record over side op[1]'s. */
 s32 script_op_side_copy(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkBattleSide *src = g_battle_mgr->sides[(u8)script_resolve_ref(op[0])];
-    UnkBattleSide *dst = g_battle_mgr->sides[(u8)script_resolve_ref(op[1])];
+    WindowMenu *src = g_battle_mgr->menus[(u8)script_resolve_ref(op[0])];
+    WindowMenu *dst = g_battle_mgr->menus[(u8)script_resolve_ref(op[1])];
 
     *dst = *src;
     g_script_data.pos += 2;

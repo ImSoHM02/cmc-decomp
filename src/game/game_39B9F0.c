@@ -561,7 +561,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_19);
 s32 script_op_pad_edit_player(void) {
     s32 step = 1;
     BattleObj *obj = g_battle_mgr->objs[0];
-    UnkBattleSide *side = g_battle_mgr->sides[0];
+    WindowMenu *side = g_battle_mgr->menus[0];
 
     if (g_pad_held & 0x800) {
         step = 10;
@@ -572,23 +572,23 @@ s32 script_op_pad_edit_player(void) {
         return 1;
     }
     if (D_00486652 & 0x40) {
-        if (side->unk0A < 2) {
-            side->unk0A = side->unk0A + 1;
+        if (side->cursor < 2) {
+            side->cursor = side->cursor + 1;
         } else {
-            side->unk0A = 0;
+            side->cursor = 0;
         }
-        side->base = side->unk0A;
+        side->base = side->cursor;
         obj->flags |= 4;
     } else if (D_00486652 & 0x10) {
-        if (side->unk0A > 0) {
-            side->unk0A = side->unk0A - 1;
+        if (side->cursor > 0) {
+            side->cursor = side->cursor - 1;
         } else {
-            side->unk0A = 2;
+            side->cursor = 2;
         }
-        side->base = side->unk0A;
+        side->base = side->cursor;
         obj->flags |= 4;
     } else if (D_00486652 & 0x20) {
-        switch (side->unk0A) {
+        switch (side->cursor) {
         case 0:
             g_battle_state.players[0].unk0E += (step & 0xFF);
             if (g_battle_state.players[0].unk0E > 15) {
@@ -614,7 +614,7 @@ s32 script_op_pad_edit_player(void) {
         battle_obj_load_msg(obj);
         obj->flags |= 2;
     } else if (D_00486652 & 0x80) {
-        switch (side->unk0A) {
+        switch (side->cursor) {
         case 0:
             if (g_battle_state.players[0].unk0E >= step) {
                 g_battle_state.players[0].unk0E -= (step & 0xFF);

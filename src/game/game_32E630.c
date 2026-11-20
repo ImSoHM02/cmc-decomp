@@ -11,6 +11,7 @@
 #include "game/light.h"
 #include "game/track.h"
 #include "game/battle.h"
+#include "game/stage.h"
 #include "alchemy/igNode.h"
 #include "alchemy/igGraphPath.h"
 #include "alchemy/igMetaObject.h"
@@ -180,80 +181,10 @@ typedef struct UnkSceneList {
     /* 0x10 */ UnkSceneNode **nodes;
 } UnkSceneList;
 
-/* The renderer object at g_stage + 0x7610 (as game_337FF0). */
+/* A 4-byte result returned by value (func_0015B640). */
 typedef struct UnkStatus {
     s32 value;
 } UnkStatus;
-
-class UnkRenderer {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual UnkStatus unk60(void *request, s32 arg);
-};
-
-typedef struct Stage {
-    /* 0x0000 */ char pad0000[0x7610];
-    /* 0x7610 */ UnkRenderer *renderer;
-} Stage;
-
-/* A scene object kept in a list (prev 0x124, next 0x128): flags at 0xF0 (2 done, 8 queued,
- * 0x20 immediate), a render request at 0x134 (active byte, then the owner). This unit's view
- * of stage.h's StageEntry (refB0/refB4/refC0 are its unkB0/unkB4/unkC0). Kept because stage.h
- * brings its Stage, whose renderer is igRef<StageRenderer> with vfunc60 returning igResult:
- * with it the matched clip_load_data compiles a 0x50-byte frame for the game's 0x60 (fold8). */
-typedef struct UnkScene {
-    /* 0x000 */ char pad000[0xA8];
-    /* 0x0A8 */ UnkObjRef refA8;
-    /* 0x0AC */ char padAC[4];
-    /* 0x0B0 */ UnkObjRef refB0;
-    /* 0x0B4 */ UnkObjRef refB4;
-    /* 0x0B8 */ UnkObjRef refB8;
-    /* 0x0BC */ UnkObjRef refBC;
-    /* 0x0C0 */ UnkObjRef refC0;
-    /* 0x0C4 */ UnkObjRef refC4;
-    /* 0x0C8 */ UnkObjRef refC8;
-    /* 0x0CC */ s32 unkCC;
-    /* 0x0D0 */ UnkObjRef refD0;
-    /* 0x0D4 */ s32 unkD4;
-    /* 0x0D8 */ s32 unkD8;
-    /* 0x0DC */ UnkObjRef refDC;
-    /* 0x0E0 */ UnkObjRef refE0;
-    /* 0x0E4 */ UnkObjRef refE4;
-    /* 0x0E8 */ UnkObjRef refE8;
-    /* 0x0EC */ char padEC[4];
-    /* 0x0F0 */ u32 flags;
-    /* 0x0F4 */ char padF4[0x18];
-    /* 0x10C */ UnkLightSet *lights;
-    /* 0x110 */ char pad110[0x14];
-    /* 0x124 */ struct UnkScene *prev;
-    /* 0x128 */ struct UnkScene *next;
-    /* 0x12C */ char pad12C[8];
-    /* 0x134 */ u8 active;
-    /* 0x135 */ char pad135[3];
-    /* 0x138 */ struct UnkScene *self;
-    UnkScene();
-} UnkScene;
 
 extern "C" {
 
@@ -301,17 +232,16 @@ igObject *clip_object(Clip *clip, s32 index);
 UnkObjRef func_002AD910(RefArray *refs);
 void datapump_info_move_tree(igObject *list, igObject *object, s32 arg2);
 void func_00333260(Clip *clip, igObject *object);
-s32 func_00333900(Clip *clip, igObject *object, s32 arg2);
 void func_00333FB0(Clip *clip, UnkObjRef *ref);
 UnkObjRef *func_00335130(UnkObjRef *ref);
 UnkObjRef *func_00335140(UnkObjRef *ref);
-void scene_unlink(UnkScene *scene);
-u32 scene_is_built(UnkScene *scene);
-s32 scene_queue_build(UnkScene *scene);
-void scene_build(UnkScene *scene);
-UnkObjRef func_003370F0(UnkScene *scene);
-s32 scene_set_built(UnkScene *scene);
-s32 scene_poll_build(UnkScene *scene);
+void scene_unlink(StageEntry *scene);
+u32 scene_is_built(StageEntry *scene);
+s32 scene_queue_build(StageEntry *scene);
+void scene_build(StageEntry *scene);
+UnkObjRef func_003370F0(StageEntry *scene);
+s32 scene_set_built(StageEntry *scene);
+s32 scene_poll_build(StageEntry *scene);
 
 EntryLight *light_delete(EntryLight *light, s32 flags);
 void group_take_children(UnkSceneNode *parent, UnkSceneNode *node);
@@ -328,16 +258,16 @@ s32 lightset_set_light(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *
 EntryLight *light_init(EntryLight *light, f32 *pos, f32 *color0, f32 *color1);
 s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
 void lightset_clear_anims(UnkLightSet *set);
-UnkScene *func_00335A00(UnkScene *scene, s32 flags);
+StageEntry *func_00335A00(StageEntry *scene, s32 flags);
 void pause__9AnimTrackFv(AnimTrack *track);
 void resume__9AnimTrackFv(AnimTrack *track);
 UnkAnimState *anim_track_last_state(AnimTrack *track);
 s32 anim_track_start(AnimTrack *track, s32 index, s64 time, s64 blend);
 bool func_001FF3B0(UnkAnim *combiner, igAnimation *animation, s32 combineMode, s32 transitionMode, s32 status, s32 *priorities, bool nextPriority, s64 blendDuration, f32 startRatio, f32 endRatio, s64 startTime);
-UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref);
+UnkSceneList *func_00337F00(StageEntry *scene, UnkNodeRef *ref);
 UnkSceneList *ig_node_list_instantiate_from_pool(s32 arg0);
 void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
-void scene_lighting_off(UnkScene *scene, UnkSceneList *list);
+void scene_lighting_off(StageEntry *scene, UnkSceneList *list);
 s32 attrlist_remove_type(UnkSceneNode *node, void *meta);
 void attrlist_add_material_mode(UnkSceneNode *node, s32 mode);
 igLightStateAttr *stage_light_off_state(Light *light);
@@ -356,7 +286,6 @@ void snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed);
 void anim_start(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
 
-extern Stage *g_stage;
 
 }
 
@@ -1118,12 +1047,16 @@ extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
     if (clip->flags & 0x200) {
         clip->active = 2;
         clip->self = clip;
-        g_stage->renderer->unk60(&clip->active, 1);
+        g_stage->renderer->vfunc60(&clip->active, 1);
     } else {
         clip->file = func_001689F0(D_00470910, clip->name);
         func_00334030(clip);
     }
     return 0;
+}
+
+extern "C" {
+s32 func_00333900(Clip *clip, igObject *object, s32 arg2);
 }
 
 #ifdef NON_MATCHING
@@ -1322,7 +1255,7 @@ void lightset_clear_anims(UnkLightSet *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", stage_entry_init);
 
 /* The scene's deleting destructor: only the twelve references' inline destructors. */
-UnkScene *func_00335A00(UnkScene *scene, s32 flags) {
+StageEntry *func_00335A00(StageEntry *scene, s32 flags) {
     if (scene != NULL) {
         scene->refE8.~igRef();
         scene->refE4.~igRef();
@@ -1331,11 +1264,11 @@ UnkScene *func_00335A00(UnkScene *scene, s32 flags) {
         scene->refD0.~igRef();
         scene->refC8.~igRef();
         scene->refC4.~igRef();
-        scene->refC0.~igRef();
+        scene->unkC0.~igRef();
         scene->refBC.~igRef();
         scene->refB8.~igRef();
-        scene->refB4.~igRef();
-        scene->refB0.~igRef();
+        scene->unkB4.~igRef();
+        scene->unkB0.~igRef();
         if ((s16)flags > 0) {
             func_0014F780(scene);
         }
@@ -1349,7 +1282,7 @@ UnkScene *func_00335A00(UnkScene *scene, s32 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_teardown);
 
 /* Takes the scene out of its list. */
-void scene_unlink(UnkScene *scene) {
+void scene_unlink(StageEntry *scene) {
     if (scene->prev != NULL && scene->next != NULL) {
         scene->prev->next = scene->next;
         scene->next->prev = scene->prev;
@@ -1365,19 +1298,19 @@ void scene_unlink(UnkScene *scene) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003360C0);
 
 /* The scene's built flag (2). */
-u32 scene_is_built(UnkScene *scene) {
+u32 scene_is_built(StageEntry *scene) {
     return scene->flags & 2;
 }
 
 /* Builds the scene now when flag 0x20 is set (scene_build, then the built flag), else marks
  * it queued (8) and posts its request at 0x134 to the stage renderer's loader (virtual 0x60);
  * returns 0. */
-s32 scene_queue_build(UnkScene *scene) {
+s32 scene_queue_build(StageEntry *scene) {
     if (!(scene->flags & 0x20)) {
         scene->flags |= 8;
         scene->active = 0;
         scene->self = scene;
-        g_stage->renderer->unk60(&scene->active, 1);
+        g_stage->renderer->vfunc60(&scene->active, 1);
         return 0;
     }
     scene_build(scene);
@@ -1391,19 +1324,19 @@ s32 scene_queue_build(UnkScene *scene) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_build);
 
 /* Returns a new reference to the scene's object at 0xA8. */
-UnkObjRef func_003370F0(UnkScene *scene) {
+UnkObjRef func_003370F0(StageEntry *scene) {
     return scene->refA8;
 }
 
 /* Sets the scene's built flag (2); returns 0. */
-s32 scene_set_built(UnkScene *scene) {
+s32 scene_set_built(StageEntry *scene) {
     scene->flags |= 2;
     return 0;
 }
 
 /* Polls a queued scene build: 0 while it is queued (8) and not loaded (0x10); once loaded
  * both flags are cleared; returns 1 when nothing is pending. */
-s32 scene_poll_build(UnkScene *scene) {
+s32 scene_poll_build(StageEntry *scene) {
     u32 flags = scene->flags;
 
     if (flags & 8) {
@@ -1428,7 +1361,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
  * node's first child, holding the global light's state (stage_light_off_state on the first light of
  * g_light_set) and the scene's first light's state at 0x38, made on first use and pointed at
  * that light (the inline form of stage_light_off_state). */
-void scene_lighting_off(UnkScene *scene, UnkSceneList *list) {
+void scene_lighting_off(StageEntry *scene, UnkSceneList *list) {
     s32 i;
 
     for (i = 0; i < list->count; i++) {
@@ -1461,7 +1394,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_lighting_off);
 /* Builds a scene's render list for the object in `ref` (func_00337A60 fills it with the
  * scene's flags); when the list's first node is the object itself, `ref` moves on to the
  * object's child (virtual 0x58). */
-UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref) {
+UnkSceneList *func_00337F00(StageEntry *scene, UnkNodeRef *ref) {
     UnkSceneNode *child;
     UnkSceneList *list = ig_node_list_instantiate_from_pool(0);
 

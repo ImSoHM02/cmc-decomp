@@ -174,12 +174,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378090);
  * 0x08/0x09 and the list position at 0x18/0x1A; marks the side's object shown (0x1464-0x1466). */
 void battle_side_setup_list(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear) {
     BattleObj *obj = g_battle_mgr->objs[side];
-    UnkBattleSide *rec = g_battle_mgr->sides[side];
+    WindowMenu *rec = g_battle_mgr->menus[side];
     if (clear != 0) {
         memset(rec, 0, 0x78);
     }
     rec->unk24 = 0;
-    rec->unk02 = count;
+    rec->count = count;
     rec->unk04 = rows;
     rec->unk00 = count / rows;
     if (count % rows != 0) {
@@ -187,7 +187,7 @@ void battle_side_setup_list(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u
     }
     rec->unk08 = arg6;
     rec->unk09 = arg7;
-    rec->unk06 = cols;
+    rec->columns = cols;
     rec->unk07 = rows / cols;
     obj->unk1465 = 1;
     obj->unk1466 = 1;
@@ -203,7 +203,7 @@ void battle_side_setup_list(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u
  * battle_side_setup_list sets. */
 void battle_side_clear(u8 side) {
     BattleObj *obj = g_battle_mgr->objs[side];
-    memset(g_battle_mgr->sides[side], 0, 0x78);
+    memset(g_battle_mgr->menus[side], 0, 0x78);
     obj->unk1464 = 0;
 }
 
@@ -211,7 +211,7 @@ void battle_side_clear(u8 side) {
  * `side` (script_op_416240_1 passes them from its operands). What 0x14/0x16 mean is open. */
 #ifdef NON_MATCHING
 void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *color) {
-    UnkBattleSide *rec = g_battle_mgr->sides[side];
+    WindowMenu *rec = g_battle_mgr->menus[side];
     rec->unk14 = a;
     rec->unk16 = b;
     memcpy(&rec->unk1C, color, 4);
@@ -223,13 +223,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", battle_side_set_color);
 /* Sets sound `sound` (0xFFFF for none) in slot `slot` of side record `side`'s five sound ids
  * at 0x6C. */
 void battle_side_set_sound(u8 side, s32 slot, s16 sound) {
-    g_battle_mgr->sides[side]->unk6C[slot] = sound;
+    g_battle_mgr->menus[side]->unk6C[slot] = sound;
 }
 
 /* Plays sound slot `slot` of side record `side` unless it is 0xFFFF; script_op_416240_2 plays
  * slot 0 when the list choice is confirmed. */
 void battle_side_play_sound(u8 side, s32 slot) {
-    u16 sound = g_battle_mgr->sides[side]->unk6C[slot];
+    u16 sound = g_battle_mgr->menus[side]->unk6C[slot];
     if (sound != 0xFFFF) {
         snd_channel_play_scaled(sound, 0x40, 0, 120.0f);
     }
@@ -397,45 +397,45 @@ s32 script_op_4171B0_3(void) {
 s32 script_op_side_sync_menu(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     BattleObj *obj = g_battle_mgr->objs[op[0]];
-    UnkBattleSide *s = g_battle_mgr->sides[op[0]];
+    WindowMenu *s = g_battle_mgr->menus[op[0]];
     s32 mode = op[1];
     if (mode == 0) {
-        s->unk0A = g_actor_set.menu.index;
-        s->unk02 = g_actor_set.menu.count;
-        s->unk0E = g_actor_set.menu.unk04;
-        if (s->unk0A < s->unk0E) {
-            s->base = s->unk0A + ((s->unk02 + s->unk06 - 1) / s->unk06) * s->unk06 - s->unk0E;
+        s->cursor = g_actor_set.menu.index;
+        s->count = g_actor_set.menu.count;
+        s->scroll = g_actor_set.menu.unk04;
+        if (s->cursor < s->scroll) {
+            s->base = s->cursor + ((s->count + s->columns - 1) / s->columns) * s->columns - s->scroll;
         } else {
-            s->base = s->unk0A - s->unk0E;
+            s->base = s->cursor - s->scroll;
         }
     } else if (mode == 1) {
-        g_actor_set.menu.index = s->unk0A;
-        g_actor_set.menu.unk04 = s->unk0E;
+        g_actor_set.menu.index = s->cursor;
+        g_actor_set.menu.unk04 = s->scroll;
     } else if (mode == 2) {
-        s->unk0A = g_actor_set.menu.index;
-        s->unk02 = g_actor_set.menu.count;
-        if (g_actor_set.menu.index >= s->unk02) {
-            g_actor_set.menu.index -= s->unk06;
+        s->cursor = g_actor_set.menu.index;
+        s->count = g_actor_set.menu.count;
+        if (g_actor_set.menu.index >= s->count) {
+            g_actor_set.menu.index -= s->columns;
         }
-        s->unk0E = g_actor_set.menu.unk04;
+        s->scroll = g_actor_set.menu.unk04;
         obj->unk1466 = 0;
-        if (s->unk0A < s->unk0E) {
-            s->base = s->unk0A + ((s->unk02 + s->unk06 - 1) / s->unk06) * s->unk06 - s->unk0E;
+        if (s->cursor < s->scroll) {
+            s->base = s->cursor + ((s->count + s->columns - 1) / s->columns) * s->columns - s->scroll;
         } else {
-            s->base = s->unk0A - s->unk0E;
+            s->base = s->cursor - s->scroll;
         }
     } else if (mode == 3) {
         /* nothing here: the game keeps the compare with 3 and branches to the end */
     } else if (mode == 4) {
-        g_actor_set.menu.values[2] = s->unk0A;
+        g_actor_set.menu.values[2] = s->cursor;
     } else if (mode == 5) {
-        s->unk0A = g_actor_set.menu.values[2];
+        s->cursor = g_actor_set.menu.values[2];
         s->base = g_actor_set.menu.values[2];
     } else if (mode == 6) {
         D_00503230.current = D_004933B0[g_actor_set.menu.index];
     } else if (mode == 7) {
-        s16 top = s->unk0A;
-        s16 first = s->unk0E;
+        s16 top = s->cursor;
+        s16 first = s->scroll;
         s->base = top - first;
     }
     g_script_data.pos += 2;
@@ -508,7 +508,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_10);
 /* menu.values[op[1]] = side record op[0]'s cursor. */
 s32 script_op_side_cursor_to_value(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    g_actor_set.menu.values[op[1]] = g_battle_mgr->sides[op[0]]->unk0A;
+    g_actor_set.menu.values[op[1]] = g_battle_mgr->menus[op[0]]->cursor;
     g_script_data.pos += 2;
     return 1;
 }
@@ -516,8 +516,8 @@ s32 script_op_side_cursor_to_value(void) {
 /* Side record op[0]'s cursor and base = menu.values[op[1]]. */
 s32 script_op_side_cursor_from_value(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkBattleSide *s = g_battle_mgr->sides[op[0]];
-    s->unk0A = g_actor_set.menu.values[op[1]];
+    WindowMenu *s = g_battle_mgr->menus[op[0]];
+    s->cursor = g_actor_set.menu.values[op[1]];
     s->base = g_actor_set.menu.values[op[1]];
     g_script_data.pos += 2;
     return 1;
@@ -653,8 +653,8 @@ s32 script_op_ring_set_cursor(void) {
     s32 id;
     g_script_data.regs[7].w = g_script_data.code[g_script_data.pos];
     id = g_script_data.regs[7].w;
-    g_battle_mgr->sides[0]->unk0A = id;
-    g_battle_mgr->sides[0]->base = id;
+    g_battle_mgr->menus[0]->cursor = id;
+    g_battle_mgr->menus[0]->base = id;
     battle_obj_set_msg(g_battle_mgr->objs[0], 0x31F);
     battle_obj_clear_texts(g_battle_mgr->objs[0]);
     script_op_ring_text(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
@@ -755,12 +755,12 @@ s32 script_op_choice_timed(void) {
 #ifdef NON_MATCHING
 s32 script_op_ring_choice(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    s32 index = g_battle_mgr->sides[0]->unk0A;
+    s32 index = g_battle_mgr->menus[0]->cursor;
     s32 count = flag_test(0x4DC) != 0 ? 6 : 5;
 
     switch (g_script_data.step) {
     case 0:
-        g_battle_mgr->sides[0]->unk0A = g_script_data.regs[7].hu;
+        g_battle_mgr->menus[0]->cursor = g_script_data.regs[7].hu;
         g_script_data.step++;
         break;
     case 1:
@@ -770,12 +770,12 @@ s32 script_op_ring_choice(void) {
     case 2:
         rand_n(3);
         if (--D_00504120 == 0) {
-            g_battle_mgr->sides[0]->unk0A = 6;
-            g_battle_mgr->sides[0]->base = 6;
+            g_battle_mgr->menus[0]->cursor = 6;
+            g_battle_mgr->menus[0]->base = 6;
             g_script_data.step++;
         } else if (D_00486652 & 0x4008) {
-            g_battle_mgr->sides[0]->unk0A = index;
-            g_battle_mgr->sides[0]->base = index;
+            g_battle_mgr->menus[0]->cursor = index;
+            g_battle_mgr->menus[0]->base = index;
             battle_obj_set_msg(g_battle_mgr->objs[0], 0x31F);
             battle_obj_clear_texts(g_battle_mgr->objs[0]);
             script_op_ring_text(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
@@ -789,8 +789,8 @@ s32 script_op_ring_choice(void) {
             } else {
                 index = count - 1;
             }
-            g_battle_mgr->sides[0]->unk0A = index;
-            g_battle_mgr->sides[0]->base = index;
+            g_battle_mgr->menus[0]->cursor = index;
+            g_battle_mgr->menus[0]->base = index;
             battle_obj_set_msg(g_battle_mgr->objs[0], 0x31E);
             battle_obj_clear_texts(g_battle_mgr->objs[0]);
             script_op_ring_text_ids(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
@@ -804,8 +804,8 @@ s32 script_op_ring_choice(void) {
             } else {
                 index = 0;
             }
-            g_battle_mgr->sides[0]->unk0A = index;
-            g_battle_mgr->sides[0]->base = index;
+            g_battle_mgr->menus[0]->cursor = index;
+            g_battle_mgr->menus[0]->base = index;
             battle_obj_set_msg(g_battle_mgr->objs[0], 0x31F);
             battle_obj_clear_texts(g_battle_mgr->objs[0]);
             func_003563C0(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
@@ -834,12 +834,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_ring_choice);
 extern "C" s32 script_op_side1_choice(void);
 #ifdef NON_MATCHING
 /* Script opcode (steps in g_script_data.step): a five-way choice on the second side's cursor
- * (unk0A, mirrored in base). Right (0x10) and left (0x41) move it with wrap-around and a sound,
+ * (cursor, mirrored in base). Right (0x10) and left (0x41) move it with wrap-around and a sound,
  * 0x2000 picks entry 5, 0x4008 confirms; then a jump through the table of 16-bit offsets after
  * the opcode, indexed by the cursor. */
 s32 script_op_side1_choice(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    s32 index = g_battle_mgr->sides[1]->unk0A;
+    s32 index = g_battle_mgr->menus[1]->cursor;
 
     switch (g_script_data.step) {
     case 0:
@@ -851,8 +851,8 @@ s32 script_op_side1_choice(void) {
     case 2:
         rand_n(3);
         if (D_00486652 & 0x2000) {
-            g_battle_mgr->sides[1]->unk0A = 5;
-            g_battle_mgr->sides[1]->base = 5;
+            g_battle_mgr->menus[1]->cursor = 5;
+            g_battle_mgr->menus[1]->base = 5;
             g_script_data.step++;
         } else if (D_00486652 & 0x4008) {
             g_script_data.step++;
@@ -863,8 +863,8 @@ s32 script_op_side1_choice(void) {
             } else {
                 index = 4;
             }
-            g_battle_mgr->sides[1]->unk0A = index;
-            g_battle_mgr->sides[1]->base = index;
+            g_battle_mgr->menus[1]->cursor = index;
+            g_battle_mgr->menus[1]->base = index;
             battle_obj_set_msg(g_battle_mgr->objs[1], 0x290);
             g_script_data.step = 1;
         } else if (D_00486652 & 0x41) {
@@ -874,8 +874,8 @@ s32 script_op_side1_choice(void) {
             } else {
                 index = 0;
             }
-            g_battle_mgr->sides[1]->unk0A = index;
-            g_battle_mgr->sides[1]->base = index;
+            g_battle_mgr->menus[1]->cursor = index;
+            g_battle_mgr->menus[1]->base = index;
             battle_obj_set_msg(g_battle_mgr->objs[1], 0x290);
             g_script_data.step = 1;
         }
@@ -907,12 +907,12 @@ extern "C" UnkPadView *g_pad;
 extern "C" u8 g_pads;
 extern "C" void func_002AB330(u8 *obj, u8 value);
 
-/* Settings menu on side record side184 (three rows): 0x40A0 toggles g_settings bit 0, 1 or 2
+/* Settings menu on window menu 13 (three rows): 0x40A0 toggles g_settings bit 0, 1 or 2
  * of the row (bit 0 also sends sound command 0x15000000 with the bit), 0x10 and 0x40 move the
  * row, each change redraws object 13's marks; 0x2000 leaves (returns 0x81). */
 #ifdef NON_MATCHING
 s32 script_op_settings_menu(void) {
-    s32 index = g_battle_mgr->side184->unk0A;
+    s32 index = g_battle_mgr->menus[13]->cursor;
 
     switch (g_script_data.step) {
     case 0:
@@ -952,8 +952,8 @@ s32 script_op_settings_menu(void) {
             } else {
                 index = 2;
             }
-            g_battle_mgr->side184->unk0A = index;
-            g_battle_mgr->side184->base = index;
+            g_battle_mgr->menus[13]->cursor = index;
+            g_battle_mgr->menus[13]->base = index;
             battle_obj_clear_texts(g_battle_mgr->objs[13]);
             script_op_settings_marks(g_battle_mgr->texts[13], g_battle_mgr->texts2[13], 0);
             battle_obj_load_msg(g_battle_mgr->objs[13]);
@@ -966,8 +966,8 @@ s32 script_op_settings_menu(void) {
             } else {
                 index = 0;
             }
-            g_battle_mgr->side184->unk0A = index;
-            g_battle_mgr->side184->base = index;
+            g_battle_mgr->menus[13]->cursor = index;
+            g_battle_mgr->menus[13]->base = index;
             battle_obj_clear_texts(g_battle_mgr->objs[13]);
             script_op_settings_marks(g_battle_mgr->texts[13], g_battle_mgr->texts2[13], 0);
             battle_obj_load_msg(g_battle_mgr->objs[13]);
@@ -997,10 +997,10 @@ s32 func_0037C950(void) {
 
 /* Puts side record op[0]'s cursor on the page g_battle_state.vars.stage, with five entries. */
 s32 script_op_stage_page_to_side(void) {
-    UnkBattleSide *s = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]];
-    s->unk0A = g_battle_state.vars.stage;
+    WindowMenu *s = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]];
+    s->cursor = g_battle_state.vars.stage;
     s->base = g_battle_state.vars.stage;
-    s->unk02 = 5;
+    s->count = 5;
     s->unk04 = 5;
     g_script_data.pos += 1;
     return 1;
@@ -1010,7 +1010,7 @@ s32 script_op_stage_page_to_side(void) {
  * (stage * 5 - 5) the current entry vars.unk149. */
 s32 script_op_stage_page_from_side(void) {
     s8 page;
-    g_battle_state.vars.stage = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->unk0A;
+    g_battle_state.vars.stage = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->cursor;
     g_script_data.pos += 1;
     page = g_battle_state.vars.stage;
     g_battle_state.vars.unk149 = page * 5 - 5;
@@ -1041,41 +1041,41 @@ extern "C" s32 script_op_stage_page_select(void);
  * 0x4000 and 0x2000 take jumps 0 and 1 without a move. */
 s32 script_op_stage_page_select(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkBattleSide *side = g_battle_mgr->sides[op[0]];
-    u8 old = side->unk0A;
+    WindowMenu *side = g_battle_mgr->menus[op[0]];
+    u8 old = side->cursor;
     u8 dir = 2;
     s64 *time;
 
     func_002AB330(&g_pads, 0x12);
     if (g_pad->pressed & 0x40) {
-        side->unk0A += 5;
-        side->unk0A %= 6;
-        while (old != side->unk0A) {
-            if (flag_test(side->unk0A + 0x35A)) {
+        side->cursor += 5;
+        side->cursor %= 6;
+        while (old != side->cursor) {
+            if (flag_test(side->cursor + 0x35A)) {
                 break;
             }
-            side->unk0A += 5;
-            side->unk0A %= 6;
+            side->cursor += 5;
+            side->cursor %= 6;
         }
         dir = 3;
-        side->base = side->unk0A;
+        side->base = side->cursor;
     }
     if (g_pad->pressed & 0x10) {
-        side->unk0A += 1;
-        side->unk0A %= 6;
-        while (old != side->unk0A) {
-            if (flag_test(side->unk0A + 0x35A)) {
+        side->cursor += 1;
+        side->cursor %= 6;
+        while (old != side->cursor) {
+            if (flag_test(side->cursor + 0x35A)) {
                 break;
             }
-            side->unk0A += 1;
-            side->unk0A %= 6;
+            side->cursor += 1;
+            side->cursor %= 6;
         }
         dir = 2;
-        side->base = side->unk0A;
+        side->base = side->cursor;
     }
-    if (side->unk0A != old) {
+    if (side->cursor != old) {
         D_00504128 = old;
-        D_00504130 = side->unk0A;
+        D_00504130 = side->cursor;
         time = &D_00503458[g_camera_nodes->current].time;
         *time *= 3.0f;
         g_script_data.pos += dir * 2 + 1;
@@ -1106,7 +1106,7 @@ s32 script_op_stage_entry_to_side(void) {
     s32 flag;
     s32 i;
     s32 cur;
-    UnkBattleSide *side = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]];
+    WindowMenu *side = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]];
     s8 page;
 
     i = 0;
@@ -1117,9 +1117,9 @@ s32 script_op_stage_entry_to_side(void) {
         if ((flag_get_number(0x445, 2) & 0xFFFF) == 0) {
             if (flag_test(flag + 0x340) != 0 && cur == flag - 1) {
                 g_battle_state.vars.unk149 = flag - 1;
-                side->unk0A = g_battle_state.vars.unk149 % 5;
+                side->cursor = g_battle_state.vars.unk149 % 5;
                 side->base = g_battle_state.vars.unk149 % 5;
-                side->unk02 = 5;
+                side->count = 5;
                 side->unk04 = 5;
                 g_script_data.pos += 1;
                 return 1;
@@ -1127,9 +1127,9 @@ s32 script_op_stage_entry_to_side(void) {
         } else {
             if (((u16)flag_test(flag + 0x320) | (u16)flag_test(0x500)) != 0 && cur == flag - 1) {
                 g_battle_state.vars.unk149 = flag - 1;
-                side->unk0A = g_battle_state.vars.unk149 % 5;
+                side->cursor = g_battle_state.vars.unk149 % 5;
                 side->base = g_battle_state.vars.unk149 % 5;
-                side->unk02 = 5;
+                side->count = 5;
                 side->unk04 = 5;
                 g_script_data.pos += 1;
                 return 1;
@@ -1138,9 +1138,9 @@ s32 script_op_stage_entry_to_side(void) {
     }
     page = g_battle_state.vars.stage;
     g_battle_state.vars.unk149 = page * 5 - 5;
-    side->unk0A = g_battle_state.vars.unk149 % 5;
+    side->cursor = g_battle_state.vars.unk149 % 5;
     side->base = g_battle_state.vars.unk149 % 5;
-    side->unk02 = 5;
+    side->count = 5;
     side->unk04 = 5;
     g_script_data.pos += 1;
     return 1;
@@ -1148,7 +1148,7 @@ s32 script_op_stage_entry_to_side(void) {
 
 /* Current entry vars.unk149 = side record op[0]'s cursor + page * 5 - 5. */
 s32 script_op_stage_entry_from_side(void) {
-    s8 row = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->unk0A;
+    s8 row = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->cursor;
     s8 page = g_battle_state.vars.stage;
     g_battle_state.vars.unk149 = row + page * 5 - 5;
     g_script_data.pos += 1;

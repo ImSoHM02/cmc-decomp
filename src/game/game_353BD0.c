@@ -335,7 +335,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003543B0);
 /* Message text: a ring of five entries (six once flag 0x4DC is set) from five letter tables,
  * centred on the first side's base: the one before it, it, and the one after it. */
 s32 script_op_ring_text(MsgBuf *pkt) {
-    UnkBattleSide *side = g_battle_mgr->sides[0];
+    WindowMenu *side = g_battle_mgr->menus[0];
     u8 count;
     u8 *mid;
     u8 *prevA;
@@ -573,7 +573,7 @@ s32 script_op_settings_marks(MsgBuf *pkt) {
 /* Message text: script_op_ring_text's ring with two entries after the base, each letter followed by
  * its own text id (0x328-0x32F, 0x331 for the base's middle letter). */
 s32 script_op_ring_text_ids(MsgBuf *pkt) {
-    UnkBattleSide *side = g_battle_mgr->sides[0];
+    WindowMenu *side = g_battle_mgr->menus[0];
     u8 count;
     u8 *mid;
     u8 *prevA;
@@ -1025,11 +1025,11 @@ s32 script_op_nop_417200_126(void) {
 }
 
 #ifdef NON_MATCHING
-/* Text code: writes the four 2-byte names of the current page (side 2's unk0A / 4) from message
+/* Text code: writes the four 2-byte names of the current page (menu 2's cursor / 4) from message
  * group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number
  * and a 0xD. */
 s32 func_00358010(MsgBuf *pkt) {
-    UnkBattleSide *side = g_battle_mgr->sides[2];
+    WindowMenu *side = g_battle_mgr->menus[2];
     u8 *names = msg_get(g_battle_mgr->msgs, 0xB, 1, 0);
     s32 pos = 0;
     s32 page;
@@ -1037,7 +1037,7 @@ s32 func_00358010(MsgBuf *pkt) {
     s32 i;
 
     if (side != NULL) {
-        pos = side->unk0A;
+        pos = side->cursor;
     }
     page = pos / 4;
     n = page * 4;

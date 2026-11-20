@@ -247,7 +247,7 @@ void msg_field_save_entries(MsgBuf *pkt) {
     s32 value;
 
     battle_mgr_get_panel(g_battle_mgr, g_battle_mgr->objs[side]);
-    base = g_battle_mgr->sides[side]->base + g_card_manager.saveSlot * 3;
+    base = g_battle_mgr->menus[side]->base + g_card_manager.saveSlot * 3;
     for (i = 0; i < 4; i++) {
         msg_buf_put_u32(pkt, base + 1 + i);
         state = g_save_image.entries[base + i].round;
@@ -400,12 +400,12 @@ void msg_field_side(MsgBuf *pkt) {
 
 /* Field: the cursor index + 0x30 as a u16 (what the code stands for is not known). */
 void func_00342740(MsgBuf *pkt) {
-    msg_buf_put_u16(pkt, g_battle_mgr->cursor->index + 0x30);
+    msg_buf_put_u16(pkt, g_battle_mgr->menus[3]->index + 0x30);
 }
 
 /* Field: the element glyph of the cursor index, then the index + 0x20. */
 void msg_field_cursor_element(MsgBuf *pkt) {
-    u8 index = g_battle_mgr->cursor->index;
+    u8 index = g_battle_mgr->menus[3]->index;
 
     pkt->data[pkt->writePos++] = g_element_glyph[index];
     msg_buf_put_u16(pkt, index + 0x20);
@@ -413,7 +413,7 @@ void msg_field_cursor_element(MsgBuf *pkt) {
 
 /* Field: the cursor index + 0x28 as a u16. */
 void func_003427A0(MsgBuf *pkt) {
-    msg_buf_put_u16(pkt, g_battle_mgr->cursor->index + 0x28);
+    msg_buf_put_u16(pkt, g_battle_mgr->menus[3]->index + 0x28);
 }
 
 /* Field: a gauge for the target actor: owner mark 0x22 or 0x24, the bar length
@@ -505,7 +505,7 @@ void func_00342C10(MsgBuf *pkt) {
  * 9-13 and 15). With no side it shows choice 0 between 5 and 1. */
 #ifdef NON_MATCHING
 void func_00342C40(MsgBuf *pkt, u8 *side) {
-    UnkBattleSide *s = g_battle_mgr->sides[*side];
+    WindowMenu *s = g_battle_mgr->menus[*side];
     u8 a[6] = {2, 3, 4, 5, 6, 14};
     u8 b[6] = {9, 10, 11, 12, 13, 15};
     u8 c[6] = {16, 18, 20, 22, 24, 26};
@@ -550,7 +550,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00342C40);
  * the others and for every one when there is no side). */
 #ifdef NON_MATCHING
 void func_00342ED0(MsgBuf *pkt, u8 *side) {
-    UnkBattleSide *s = g_battle_mgr->sides[*side];
+    WindowMenu *s = g_battle_mgr->menus[*side];
     s32 i;
 
     if (s != NULL) {
@@ -765,7 +765,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343AF0);
 
 /* Screen op: the cursor index + 8. Returns 1, like every handler of g_battle_screen_ops. */
 s32 func_00343C40(MsgBuf *pkt) {
-    s32 index = g_battle_mgr->cursor->sindex;
+    s32 index = g_battle_mgr->menus[3]->sindex;
 
     pkt->data[pkt->writePos++] = index + 8;
     return 1;
@@ -773,7 +773,7 @@ s32 func_00343C40(MsgBuf *pkt) {
 
 /* Screen op: the element glyph of the cursor index and 0x10 + its D_00424270 offset. */
 s32 func_00343C70(MsgBuf *pkt) {
-    u8 index = g_battle_mgr->cursor->index;
+    u8 index = g_battle_mgr->menus[3]->index;
 
     pkt->data[pkt->writePos++] = g_element_glyph[index];
     s32 offset = D_00424270[index];
@@ -783,13 +783,13 @@ s32 func_00343C70(MsgBuf *pkt) {
 
 /* Screen op: the cursor index as one byte. */
 s32 func_00343CE0(MsgBuf *pkt) {
-    pkt->data[pkt->writePos++] = g_battle_mgr->cursor->index;
+    pkt->data[pkt->writePos++] = g_battle_mgr->menus[3]->index;
     return 1;
 }
 
 /* Screen op: from the second cursor, 2 at index 0, 1 at index 5, else 0, 10, index + 11. */
 s32 func_00343D10(MsgBuf *pkt) {
-    s32 index = g_battle_mgr->cursor2->index;
+    s32 index = g_battle_mgr->menus[7]->index;
 
     if (index == 0) {
         pkt->data[pkt->writePos++] = 2;
@@ -805,7 +805,7 @@ s32 func_00343D10(MsgBuf *pkt) {
 
 /* Screen op: the second cursor's value + stage * 5 - 5, one byte. */
 s32 func_00343DB0(MsgBuf *pkt) {
-    s32 value = g_battle_mgr->cursor2->value;
+    s32 value = g_battle_mgr->menus[7]->cursor;
 
     pkt->data[pkt->writePos++] = value + g_battle_state.vars.stage * 5 - 5;
     return 1;
@@ -814,7 +814,7 @@ s32 func_00343DB0(MsgBuf *pkt) {
 /* Screen op: 1 when flag 0x31C + value + stage * 5 is set in game mode 0, else 0; then the
  * second cursor's value + 0x1E. */
 s32 func_00343E00(MsgBuf *pkt) {
-    u16 value = g_battle_mgr->cursor2->value;
+    u16 value = g_battle_mgr->menus[7]->cursor;
 
     if (flag_test(value + g_battle_state.vars.stage * 5 + 0x31C) && (u16)flag_get_number(0x445, 2) == 0) {
         pkt->data[pkt->writePos++] = 1;
@@ -864,7 +864,7 @@ s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text) {
 /* Screen op: three bytes for the second cursor's column (value % 5) on this stage, with
  * flag 0x321 + column + stage * 5 - 5 deciding the first in game mode 0. */
 s32 func_00344110(MsgBuf *pkt) {
-    s32 index = g_battle_mgr->cursor2->value % 5;
+    s32 index = g_battle_mgr->menus[7]->cursor % 5;
     s32 flag = index + g_battle_state.vars.stage * 5 - 5;
 
     if ((u16)flag_get_number(0x445, 2) == 2) {
@@ -889,7 +889,7 @@ s32 func_00344110(MsgBuf *pkt) {
  * picked. Returns 1. */
 s32 script_op_opponent_name(MsgBuf *pkt, MsgBuf *text) {
     UnkCardData *data;
-    UnkBattleCursor *cursor = g_battle_mgr->cursor2;
+    WindowMenu *cursor = g_battle_mgr->menus[7];
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     s32 card;
@@ -897,7 +897,7 @@ s32 script_op_opponent_name(MsgBuf *pkt, MsgBuf *text) {
     if (mem != NULL) {
         font = msg_window_init(mem, 0x280, 0x28);
     }
-    card = g_stage_chars[(u8)(cursor->value % 5 + (g_battle_state.vars.stage * 5 - 5))];
+    card = g_stage_chars[(u8)(cursor->cursor % 5 + (g_battle_state.vars.stage * 5 - 5))];
     if ((u16)flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[1].unk11];
         pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[1].unk11];

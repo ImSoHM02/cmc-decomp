@@ -499,7 +499,7 @@ extern "C" void func_00378C20(u8 side);
  * the pad: op[2..1] says which buttons count. Returns 1 past the operands when the side's
  * value changed or a counted button is held, 0x81 after a jump by op[4..3] or op[6..5]. */
 s32 script_op_416240_2(void) {
-    UnkBattleSide *rec;
+    WindowMenu *rec;
     u8 *code;
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 side = op[0];
@@ -509,8 +509,8 @@ s32 script_op_416240_2(void) {
     s32 pressed;
 
     obj = g_battle_mgr->objs[side];
-    rec = g_battle_mgr->sides[side];
-    value = rec->unk0A;
+    rec = g_battle_mgr->menus[side];
+    value = rec->cursor;
     code = g_script_data.code;
     mask = op[2] << 8 | op[1];
 
@@ -528,7 +528,7 @@ s32 script_op_416240_2(void) {
     if (pressed & 0xF0) {
         if (mask & 0x20) {
             func_00378830(side);
-            if (value != rec->unk0A) {
+            if (value != rec->cursor) {
                 g_script_data.pos += 7;
                 return 1;
             }
@@ -538,7 +538,7 @@ s32 script_op_416240_2(void) {
             } else {
                 battle_side_move_cursor(side);
             }
-            if ((mask & 0x8000) && value != rec->unk0A) {
+            if ((mask & 0x8000) && value != rec->cursor) {
                 g_script_data.pos += 7;
                 return 1;
             }
@@ -584,7 +584,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416240_2);
  * the low byte of side op[0]'s u16 at 0x0C (the game loads it with lbu; game_341B00 reads the
  * whole halfword), then jumps to that offset. */
 s32 script_op_side_jump_table(void) {
-    g_script_data.code += (u8)g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->base * 2 + 3;
+    g_script_data.code += (u8)g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->base * 2 + 3;
     g_script_data.pos = (s16)((g_script_data.code[1] << 8) | g_script_data.code[0]);
     return 1;
 }
@@ -624,14 +624,14 @@ s32 script_op_side_var_copy(void) {
     s32 store = (op[1] & 0x80) ? 1 : 0;
     s32 side = op[1] & 0x7F;
     u8 which = op[2];
-    UnkBattleSide *rec = g_battle_mgr->sides[side];
+    WindowMenu *rec = g_battle_mgr->menus[side];
     s32 size = 0;
     void *field = NULL;
 
     switch (which) {
     case 0:
         size = 2;
-        field = &rec->unk0A;
+        field = &rec->cursor;
         break;
     case 1:
         size = 2;
@@ -639,7 +639,7 @@ s32 script_op_side_var_copy(void) {
         break;
     case 2:
         size = 2;
-        field = &rec->unk02;
+        field = &rec->count;
         break;
     case 3:
         field = &rec->unk04;
@@ -661,7 +661,7 @@ s32 script_op_side_var_copy(void) {
         *var = 0;
     }
     if (store && (which == 3 || which == 2)) {
-        battle_side_setup_list(side, rec->unk02, rec->unk00, rec->unk06, rec->unk18, rec->unk1A, rec->unk08,
+        battle_side_setup_list(side, rec->count, rec->unk00, rec->columns, rec->unk18, rec->unk1A, rec->unk08,
                       rec->unk09, 0);
     }
     g_script_data.pos += 3;
