@@ -177,7 +177,8 @@ typedef struct TileDef {
 
 struct StageEntry;
 
-/* A board cell: coordinates and its height. */
+/* A board cell: coordinates and its height (cell_pos_from_world returns one, board_cell_from_pos
+ * fills one from a position). */
 typedef struct CellPos {
     /* 0x00 */ u16 x;
     /* 0x02 */ u16 z;

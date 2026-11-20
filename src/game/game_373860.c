@@ -47,10 +47,6 @@ extern "C" s32 file_queue_free(s32 handle);
 
 extern "C" void xform_reset(Anim2DXform *xform);
 
-typedef struct UnkShort3 {
-    s16 x, y, z;
-} UnkShort3;
-
 typedef struct UnkVec3 {
     f32 x, y, z;
 } UnkVec3;
@@ -60,7 +56,7 @@ extern "C" {
 extern s32 g_file_queue;
 
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
-UnkShort3 cell_pos_from_world(f32 x, f32 z);
+CellPos cell_pos_from_world(f32 x, f32 z);
 void board_cell_pos(UnkVec3 *out, Board *board, s32 x, s32 y);
 UnkVec4f373 *xform_get_angles(UnkTransform *pose);
 s32 anim2d_res_create_2d(Anim2DRes *rec, s32 a, s32 b);
@@ -75,7 +71,7 @@ void func_0033A190(void *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_00373860(Anim2D *item, s32 on);
 s32 func_00377660(void);
 void actor_set_flags(UnkActor *actor, u32 mask, s32 mode);
-void board_cell_from_pos(UnkShort3 *out, UnkVec3 *pos);
+void board_cell_from_pos(CellPos *out, UnkVec3 *pos);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_get_rotation_matrix(UnkActor *actor, igMatrix44f *m);
 void actor_set_alpha(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3);
@@ -1009,7 +1005,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", cell_snap);
 #endif
 
 /* The board cell of a position (cell_pos_from_world on x and z). */
-void board_cell_from_pos(UnkShort3 *out, UnkVec3 *pos) {
+void board_cell_from_pos(CellPos *out, UnkVec3 *pos) {
     *out = cell_pos_from_world(pos->x, pos->z);
 }
 

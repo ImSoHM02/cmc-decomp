@@ -31,13 +31,6 @@ typedef struct ActorListCompare {
     u32 v[2];
 } ActorListCompare;
 
-/* A board cell's coordinates (board_cell_from_pos). */
-typedef struct CellCoords {
-    u16 x;
-    u16 z;
-    u16 y;
-} CellCoords;
-
 /* A position with no w (vec3_init is its constructor). */
 typedef struct UnkVec3f {
     f32 x;
@@ -108,7 +101,7 @@ extern UnkVec3f g_attack_saved_angles[2];
 extern s8 D_004937F0;
 extern s8 D_00493820;
 extern s8 D_00493848;
-void board_cell_from_pos(CellCoords *out, void *pos);
+void board_cell_from_pos(CellPos *out, void *pos);
 s32 file_load_start(s32 a, s32 b, s32 c);
 s32 file_load_done(s32 handle);
 u8 *file_load_take(s32 index);
@@ -899,10 +892,10 @@ s32 script_op_slot_list_nearest(void) {
                 UnkActor *other = &g_board_actors[D_004933B0[j]];
 
                 if (actor != other) {
-                    CellCoords a;
-                    CellCoords b;
-                    CellCoords c;
-                    CellCoords d;
+                    CellPos a;
+                    CellPos b;
+                    CellPos c;
+                    CellPos d;
                     s32 dx;
                     s32 dz;
                     s32 dist;
