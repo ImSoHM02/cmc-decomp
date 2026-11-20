@@ -3180,3 +3180,63 @@ UnkVtxColor	VtxColor	type	read25	r, g, b, a bytes packed into a vertex colour wo
 UnkListOwner	AttrSetView	type	read25	igAttrSet view: igGroup children list at 0x1C, attribute list at 0x20 (attrlist_find_type on UnkAttrSet_cast)
 func_003170D0	node_visit_tree	function	read25	depth-first: visit(child, arg) on each child of type meta (any when NULL), recursing into igGroups; NULL when visit returns 0 (m2c draft)
 func_003161F0	attrlist_find_type_inherited	function	read25	attrlist_find_type on node when it is an igAttrSet, else on its first parent (slot 0x58), recursing up (m2c draft; the recursion is inlined three levels)
+# read27, 2026-11-20 (game_2B7750: a 2D line intersection, a packed colour blend, the block heap, and the script opcodes on g_layer2d units, image2d bank entries, movies and g_anim2d loads)
+func_002B7750	line2d_intersect	function	read27	crossing point of two 2D lines given as direction and point (guarded C); 0 when parallel
+func_002B7880	color_lerp_mmi	function	read27	MMI per-byte from + ((to - from) * t >> 8) over the 8 bytes of two packed colours (asm)
+func_002B7870	color_lerp	function	read27	whole body func_002B7880(from, to, t); called by func_002B52D0
+func_002B78D0	heap_init	function	read27	zeroes 0x2C bytes, slot table given or allocated (count * 8), aligned base, last -1, top = base (m2c draft)
+func_002B7CB0	heap_compact_slots	function	read27	moves the used slots to the front of the slot table, clears the rest (heap_alloc calls it when the table is full)
+func_002B7ED0	heap_insert_slot	function	read27	opens a free slot at index by shifting the used run above it up one; 0 when the table is full (m2c draft)
+func_002B8150	heap_find_slot	function	read27	index of the slot whose data is the address, searching from the middle of 0..last; -1 when none (m2c draft)
+func_002B8280	heap_get_stats	function	read27	fills used-block count, total free bytes and largest gap (tail included) (m2c draft)
+func_002B7FB0	heap_move_down	function	read27	copies a block down to the end of the used block below it, 16 bytes at a time; returns the new address
+D_0048FD30	g_heap_error	data	read27	s16 error code of the block heap: 1 no room, 2 slot table full, 5 past the end (heap_alloc, heap_free, func_002B7FB0)
+script_op_415180_0	script_op_layer2d_load	function	read27	creates g_layer2d unit op[0] + 0x20 from model (group, id), loading the file over steps (func_002B17D0) unless loaded
+script_op_415180_1	script_op_layer2d_set_flags	function	read27	layer2d_unit_set_flags with the u16 op[1..2] as the high half and mode op[3]
+script_op_415180_2	script_op_layer2d_free	function	read27	layer2d_unit_free of unit op[0] + 0x20 unless op[0] is 0xFF
+script_op_415180_3	script_op_layer2d_load_range	function	read27	as script_op_415180_0 for units op[0]..op[1], one file for all; the handle goes in register 0 (D_0048FDB4) (m2c draft)
+script_op_415180_4	script_op_layer2d_free_range	function	read27	layer2d_unit_free of each unit from u16 op[0..1] to u16 op[2..3] (+ 0x20)
+script_op_415180_5	script_op_layer2d_setup	function	read27	layer2d_unit_setup with record, layer (0xFF keeps the unit's), x, y, scale and flags from the operands
+script_op_415180_6	script_op_layer2d_show	function	read27	layer2d_unit_show(unit, op[1])
+script_op_415180_7	script_op_layer2d_rotate	function	read27	func_002B0870 to z / 1000 over time, as script_op_anim2d_rotate
+script_op_415180_8	script_op_layer2d_move	function	read27	func_002B03F0 to (x, y, 318) over time, -0x8000 taking registers 0/1, as script_op_anim2d_move
+script_op_415180_9	script_op_layer2d_scale	function	read27	func_002AFF50 to (x / 256, y / 256) over time, 0xFFFF taking registers 0/1, as script_op_anim2d_scale
+script_op_415180_10	script_op_layer2d_fade_alpha	function	read27	layer2d_unit_set_color on all 4 channels with the alpha op[4] over frames, then flag bits 0x60000000
+script_op_415180_11	script_op_layer2d_fade_color	function	read27	layer2d_unit_set_color on channel op[1] with 205/255 of r, g, b and alpha over frames, as script_op_anim2d_fade_color
+script_op_415180_12	script_op_layer2d_set_record	function	read27	unit->record = op[1], dirty bits 1 and 2
+script_op_415180_13	script_op_layer2d_set_key	function	read27	store_s32(&unit->key, (s8)op[1])
+script_op_415180_14	script_op_layer2d_set_layer	function	read27	unit->layer = op[1]
+script_op_415180_15	script_op_layer2d_add_wave	function	read27	layer2d_unit_new_wave, unit_wave_set_shape(x, y), unit_wave_set_phase(-pi, pi, frames)
+script_op_415180_16	script_op_layer2d_set_text	function	read27	func_003048C0(slot, text at a relative offset) when the unit exists; func_00304940 (its pair) clears a text table entry
+script_op_415180_17	script_op_layer2d_clear_text	function	read27	func_00304940(slot), which clears the slot's entry of the text table D_004FDBD0 (handbook game1)
+script_op_415180_20	script_op_layer2d_attach_image2d	function	read27	sets the unit up with record op[1] and parents its pose and 4 channels to entry op[2] of D_005032D0
+script_op_415180_21	script_op_layer2d_copy_model	function	read27	unit op[1] takes unit op[0]'s model and record (layer2d_unit_set_model), sprite id -1
+script_op_415180_22	script_op_layer2d_load_series	function	read27	units op[0..1]..op[2..3] from consecutive model ids of one file, resumed over frames in registers 0-3 (m2c draft)
+script_op_415180_23	script_op_layer2d_set_model_id	function	read27	gives the unit's model the id (group, id) when no model has it yet (layer2d_find_slot_by_model_id < 0) (m2c draft)
+script_op_415180_24	script_op_layer2d_exists_jump	function	read27	jumps to the s16 op[2..3] when unit op[0..1] exists, as script_op_anim2d_exists_jump
+script_op_415180_26	script_op_layer2d_attach_stage_entry	function	read27	flag bits 4-6 to 4 and type = stage_find_id(op[2]), as layer2d_unit_attach_obj does with 2 for battle objects
+script_op_415180_27	script_op_layer2d_detach	function	read27	clears flag bits 4-6 and type (the attachment layer2d_unit_attach_obj and script_op_415180_26 set)
+D_004935B8	g_script_layer2d_load	data	read27	file load handle script_op_415180_0 keeps between its steps (func_002B17D0, func_002B1F30, func_002B1EA0)
+script_op_bank	script_op_image2d	function	read27	every handler of jtbl_004151F0 works on an entry of D_005032D0, the image2d bank (image2d_bank_create, read15)
+script_op_4151F0_0	script_op_image2d_load	function	read27	loads an image2d object into bank entry op[0] from a file (file queue or func_002B17D0 over steps) (m2c draft)
+script_op_4151F0_1	script_op_image2d_free_range	function	read27	func_00340150 (frees an entry, image2d_bank_update) on entries op[0]..op[1] below 24
+script_op_4151F0_2	script_op_image2d_set_visible	function	read27	image2d_set_visible(entry op[0], op[1])
+script_op_4151F0_3	script_op_image2d_set_key	function	read27	store_s32(&entry->key, (s8)op[1])
+script_op_4151F0_4	script_op_image2d_set_level	function	read27	image2d_set_level(entry op[0], u16 op[1..2])
+script_op_4151F0_7	script_op_image2d_rotate	function	read27	func_002B0870 to z / 1000 over time, as script_op_415180_7
+script_op_4151F0_8	script_op_image2d_move	function	read27	func_002B03F0 to (x, y, 318) over time, as script_op_415180_8
+script_op_4151F0_9	script_op_image2d_scale	function	read27	func_002AFF50 to (x / 256, y / 256) over time, as script_op_415180_9
+script_op_4151F0_10	script_op_image2d_fade_color	function	read27	image2d_set_color on channel op[1] with 205/255 of r, g, b over frames, as script_op_415180_11
+script_op_4151F0_11	script_op_image2d_set_flags	function	read27	image2d_set_flags with the u16 op[1..2] as the high half and mode op[3]
+script_op_4151F0_14	script_op_image2d_wait_animating	function	read27	waits (returns 0x80) while image2d_is_animating(entry op[0]) is 0, i.e. until an animation runs on it
+script_op_4151F0_16	script_op_image2d_set_script	function	read27	entry op[0]'s script position (0xA4) to a relative offset, 0x9C and 0xA0 cleared
+script_op_4151F0_17	script_op_image2d_clear_script	function	read27	entry op[0]'s script position (0xA4) to NULL, 0x9C and 0xA0 cleared
+D_004935C0	g_script_image2d_load	data	read27	file load handle script_op_4151F0_0 keeps between its steps
+func_002BAC90	script_op_movie	function	read27	dispatcher of jtbl_00415240, whose 4 entries are all func_002BACC0
+func_002BACC0	script_op_movie_play	function	read27	plays cdrom0:\MOVIE\MOV0nn.PSS (movie_buffers_init, movie_play), stopping the game's sounds around it (m2c draft)
+D_00505770	g_movie_buffers	data	read27	the MovieBuffers func_002BACC0 creates (movie_buffers_init) for one movie and destroys after it
+script_op_415250_0	script_op_anim2d_load	function	read27	allocates g_anim2d item op[0] (anim2d_mgr_alloc), loads its file over steps (handle at 0xE0) and builds it (anim2d_mgr_load) (m2c draft)
+UnkHeapSlot@game_2B7750	HeapBlock	type	read27	a slot of the block heap: data address and size (0 data is free)
+UnkBlockHeap@game_2B7750	BlockHeap	type	read27	the heap func_002B78D0 sets up: slot table, aligned base, end, last used slot, top
+UnkBankEntry@game_2B7750	Image2DEntry	type	read27	view of an entry of D_005032D0 (image2d_set_* take it); game_33D360's UnkBankEntry33D
+UnkBank@game_2B7750	Image2DBank	type	read27	view of D_005032D0, game_337FF0's Image2DBank
