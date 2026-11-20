@@ -258,7 +258,7 @@ def check_c(path, rel, out):
             continue
         words = re.findall(r"[A-Za-z]+", " ".join(clean))
         content = [w.lower() for w in words if w.lower() not in STOP]
-        if not content or len(words) > 8 or " ".join(clean).strip().startswith("@"):
+        if not content or len(words) > 8:
             continue
         toks = name_tokens(name)
         if toks and all(word_in(w, toks) for w in content):
