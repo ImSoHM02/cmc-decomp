@@ -499,7 +499,7 @@ extern "C" void func_00378C20(u8 side);
  * the pad: op[2..1] says which buttons count. Returns 1 past the operands when the side's
  * value changed or a counted button is held, 0x81 after a jump by op[4..3] or op[6..5]. */
 s32 script_op_416240_2(void) {
-    UnkBattleSide *rec;
+    WindowMenu *rec;
     u8 *code;
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 side = op[0];
@@ -509,7 +509,7 @@ s32 script_op_416240_2(void) {
     s32 pressed;
 
     obj = g_battle_mgr->objs[side];
-    rec = g_battle_mgr->sides[side];
+    rec = g_battle_mgr->menus[side];
     value = rec->unk0A;
     code = g_script_data.code;
     mask = op[2] << 8 | op[1];
@@ -584,7 +584,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416240_2);
  * the low byte of side op[0]'s u16 at 0x0C (the game loads it with lbu; game_341B00 reads the
  * whole halfword), then jumps to that offset. */
 s32 script_op_side_jump_table(void) {
-    g_script_data.code += (u8)g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->base * 2 + 3;
+    g_script_data.code += (u8)g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->base * 2 + 3;
     g_script_data.pos = (s16)((g_script_data.code[1] << 8) | g_script_data.code[0]);
     return 1;
 }
@@ -624,7 +624,7 @@ s32 script_op_side_var_copy(void) {
     s32 store = (op[1] & 0x80) ? 1 : 0;
     s32 side = op[1] & 0x7F;
     u8 which = op[2];
-    UnkBattleSide *rec = g_battle_mgr->sides[side];
+    WindowMenu *rec = g_battle_mgr->menus[side];
     s32 size = 0;
     void *field = NULL;
 

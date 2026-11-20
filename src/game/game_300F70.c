@@ -648,8 +648,8 @@ extern "C" BattleObj *battle_obj_create(BattleMgr *mgr, s32 n, s32 x, s32 y, s32
     }
     if (n <= 48) {
         msg_window_create(mgr->msgs, n, x, y);
-        delete mgr->sides[n];
-        mgr->sides[n] = new UnkBattleSide;
+        delete mgr->menus[n];
+        mgr->menus[n] = new WindowMenu;
     }
     return mgr->objs[n];
 }
@@ -665,8 +665,8 @@ extern "C" void battle_obj_remove(BattleMgr *mgr, s32 n) {
         mgr->objs[n] = NULL;
     }
     msg_window_remove(mgr->msgs, n);
-    delete mgr->sides[n];
-    mgr->sides[n] = NULL;
+    delete mgr->menus[n];
+    mgr->menus[n] = NULL;
 }
 
 /* The manager's per-frame update (game_systems_update): unless flags bit 0 is set, calls

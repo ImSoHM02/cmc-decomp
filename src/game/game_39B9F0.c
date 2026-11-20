@@ -561,7 +561,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_19);
 s32 script_op_pad_edit_player(void) {
     s32 step = 1;
     BattleObj *obj = g_battle_mgr->objs[0];
-    UnkBattleSide *side = g_battle_mgr->sides[0];
+    WindowMenu *side = g_battle_mgr->menus[0];
 
     if (g_pad_held & 0x800) {
         step = 10;

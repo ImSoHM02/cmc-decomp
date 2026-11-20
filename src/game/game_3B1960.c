@@ -174,31 +174,31 @@ s32 script_op_points_reset(void) {
 #ifdef NON_MATCHING
 extern "C" s32 script_op_points_edit(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkBattleCursor *cursor = g_battle_mgr->cursor;
+    WindowMenu *cursor = g_battle_mgr->menus[3];
     u8 idx = g_selected_actor / 2;
     u8 changed = 0;
 
     if (D_00486652 & 0x10) {
         changed = 1;
-        if (cursor->value > 0) {
-            cursor->value--;
+        if (cursor->unk0A > 0) {
+            cursor->unk0A--;
         } else {
-            cursor->value = 2;
+            cursor->unk0A = 2;
         }
-        cursor->unk0C = cursor->value;
+        cursor->base = cursor->unk0A;
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (D_00486652 & 0x40) {
         changed = 1;
-        if (cursor->value < 2) {
-            cursor->value++;
+        if (cursor->unk0A < 2) {
+            cursor->unk0A++;
         } else {
-            cursor->value = 0;
+            cursor->unk0A = 0;
         }
-        cursor->unk0C = cursor->value;
+        cursor->base = cursor->unk0A;
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (D_00486652 & 0x20) {
         if (g_point_alloc.pointsLeft > 0) {
-            switch (cursor->value) {
+            switch (cursor->unk0A) {
             case 0:
                 if (g_point_alloc.row0Points + g_battle_state.players[idx].unk24_4 < 10) {
                     g_point_alloc.row0Points++;
@@ -234,7 +234,7 @@ extern "C" s32 script_op_points_edit(void) {
             snd_channel_play_scaled(3, 0x40, 0, 120.0f);
         }
     } else if (D_00486652 & 0x80) {
-        switch (cursor->value) {
+        switch (cursor->unk0A) {
         case 0:
             if (g_point_alloc.row0Points > 0) {
                 g_point_alloc.row0Points--;

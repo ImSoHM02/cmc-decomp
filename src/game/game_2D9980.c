@@ -183,7 +183,7 @@ void actor_set_clip(StageEntry *entry, s32 anim);
 /* Puts the eight actors of row op[0] (actors 0, 10 or 20 on) on a circle of radius 80 around the
  * origin, 45 degrees apart, the first at the cursor's direction. script_op_actor_ring_turn turns it. */
 s32 script_op_actor_ring_place(void) {
-    UnkBattleCursor *cursor = g_battle_mgr->cursor;
+    WindowMenu *cursor = g_battle_mgr->menus[3];
     s32 code = g_script_data.code[g_script_data.pos];
     s32 i;
     UnkActor *actor;
@@ -196,7 +196,7 @@ s32 script_op_actor_ring_place(void) {
     } else {
         actor = &g_board_actors[20];
     }
-    dir = cursor->value % 8;
+    dir = cursor->unk0A % 8;
     for (i = 0; i < 8; i++, dir += 7) {
         f64 angle;
 
@@ -217,7 +217,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_ring_turn);
 /* Stores the cursor in the player's stat op[0] (unk13, unk11 or unk12) and makes actor cursor + 0,
  * 10 or 20 current; script_op_cursor_restore reads it back. */
 s32 script_op_cursor_save(void) {
-    s8 value = g_battle_mgr->cursor->index;
+    s8 value = g_battle_mgr->menus[3]->index;
     u8 player = g_battle_state.vars.side;
     s32 code = g_script_data.code[g_script_data.pos];
 
@@ -242,15 +242,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_cursor_save);
 s32 script_op_cursor_restore(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 player = g_battle_state.vars.side;
-    UnkBattleCursor *cursor = g_battle_mgr->cursor;
+    WindowMenu *cursor = g_battle_mgr->menus[3];
 
     g_script_data.regs[0].w = 1;
     if (op[0] == 0) {
-        cursor->value = g_battle_state.players[player].unk13;
+        cursor->unk0A = g_battle_state.players[player].unk13;
     } else if (op[0] == 1) {
-        cursor->value = g_battle_state.players[player].unk11;
+        cursor->unk0A = g_battle_state.players[player].unk11;
     } else {
-        cursor->value = g_battle_state.players[player].unk12;
+        cursor->unk0A = g_battle_state.players[player].unk12;
     }
     g_script_data.pos += 1;
     return 1;

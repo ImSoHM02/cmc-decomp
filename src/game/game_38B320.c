@@ -307,7 +307,7 @@ extern "C" s32 script_op_459650_33(void) {
     if (op[0] == 0xFF) {
         mode = 0;
     } else {
-        mode = g_battle_mgr->sides[op[0]]->unk0A;
+        mode = g_battle_mgr->menus[op[0]]->unk0A;
     }
     temp.info = &temp.infoData;
     sort_alloc(g_actor_set.menu.count);

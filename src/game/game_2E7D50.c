@@ -407,7 +407,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_board_grid);
  * and redraws window 0 with both, sets the size on 0x4000 and leaves on 0x2000. */
 extern "C" s32 script_op_edit_board_size(void) {
     BattleObj *obj = g_battle_mgr->objs[0];
-    UnkBattleSide *side = g_battle_mgr->sides[0];
+    WindowMenu *side = g_battle_mgr->menus[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
     BoardGrid *size = g_board->grids[g_board->gridIndex];
     u8 changed = 0;
@@ -558,7 +558,7 @@ void script_op_tile_side_bonuses(MsgBuf *a, MsgBuf *b, s32 arg2);
 extern "C" s32 script_op_415F10_13(void) {
     s32 i = 0;
     BattleObj *obj = g_battle_mgr->objs[i];
-    UnkBattleSide *side = g_battle_mgr->sides[0];
+    WindowMenu *side = g_battle_mgr->menus[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
     bool changed = false;
     MsgBuf *text;
@@ -658,7 +658,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_13);
 extern "C" s32 script_op_415F10_14(void) {
     s32 i = 0;
     BattleObj *obj = g_battle_mgr->objs[i];
-    UnkBattleSide *side = g_battle_mgr->sides[0];
+    WindowMenu *side = g_battle_mgr->menus[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
     u16 x = g_cursor_cell_x;
     u16 y = g_cursor_cell_y;
@@ -1748,7 +1748,7 @@ extern "C" s32 script_op_card_select_port(void) {
     s32 indirect = (code & 0x80) ? 1 : 0;
 
     if (indirect) {
-        value = g_battle_mgr->sides[(u8)value]->base;
+        value = g_battle_mgr->menus[(u8)value]->base;
     }
     card_reset();
     card_queue(0, value);
@@ -1777,11 +1777,11 @@ void battle_obj_set_msg(BattleObj *obj, u16 n);
 extern "C" s32 script_op_card_list_input(void) {
     s32 n;
     BattleObj *obj;
-    UnkBattleSide *side;
+    WindowMenu *side;
     u16 pad;
 
     obj = g_battle_mgr->objs[n = g_script_data.code[g_script_data.pos]];
-    side = g_battle_mgr->sides[n];
+    side = g_battle_mgr->menus[n];
     if ((u16)flag_get_number(0x445, 2) == 3) {
         D_004867CA = 0xF0;
         D_004867CE = 0x1E;
@@ -1911,7 +1911,7 @@ void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
  * record keeps its index in D_0050A260 and branches by op[3..4], any other by op[1..2]. Unlike
  * script_op_card_pick_record it does not take an empty record; what 0xFE marks is not known. */
 extern "C" s32 script_op_card_pick_used_record(void) {
-    s32 index = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
+    s32 index = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     switch (D_005099D0[index].kind) {
@@ -1936,7 +1936,7 @@ extern "C" s32 script_op_card_pick_used_record(void) {
  * into D_0050A260 and branches by the offset at op[3..4] when the record is empty (0xFF), by
  * the one at op[1..2] otherwise; plays sound 1. */
 extern "C" s32 script_op_card_pick_record(void) {
-    s32 index = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
+    s32 index = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     switch (D_005099D0[index].kind) {
@@ -2131,7 +2131,7 @@ extern "C" s32 script_op_card_write_save(void) {
 /* Sets a side's base and cursor from the two operand bytes (side, value). */
 extern "C" s32 script_op_side_set_cursor(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkBattleSide *side = g_battle_mgr->sides[op[0]];
+    WindowMenu *side = g_battle_mgr->menus[op[0]];
 
     side->base = op[1];
     side->unk0A = g_script_data.code[g_script_data.pos + 1];
@@ -2245,7 +2245,7 @@ extern "C" void battle_obj_set_msg(BattleObj *obj, u16 n);
  * row, D_0050A260 % 3 (4 when the operand byte is 0), and redraws battle objects 6, 5 and 4;
  * returns 1. */
 extern "C" s32 script_op_card_list_cursor_to_record(void) {
-    UnkBattleSide *side = g_battle_mgr->side160;
+    WindowMenu *side = g_battle_mgr->menus[4];
     BattleObj *obj;
 
     if (g_script_data.code[g_script_data.pos]) {
