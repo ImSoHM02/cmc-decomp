@@ -32480,6 +32480,9 @@ struct igPsx2MediaHandlePool {
 
 extern "C" void SyncDCache(void* start, void* end);
 extern "C" igPsx2Media* D_00470CA8;
+/* Sets the media up: runs igObject's slot 0x08, allocates the 0x80-byte head-and-tail buffer
+   (64-aligned, flushed from the data cache) and the 0x90-byte command buffer, and creates the
+   file handle pool with room for 8 handles. */
 void igPsx2Media::vfunc08(int arg) {
     igObject::vfunc08(arg);
     _headAndTailBuffer = (unsigned char*)func_00160BE0(this, 0x80, 0x40);
@@ -32499,6 +32502,7 @@ void igPsx2Media::vfunc08(int arg) {
     _handlePool = pool;
 }
 
+/* Frees the file handle pool and its two arrays. */
 void igPsx2Media::vfunc0C() {
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
     if (pool != NULL) {
@@ -32511,6 +32515,7 @@ void igPsx2Media::vfunc0C() {
     igObject::vfunc0C();
 }
 
+/* Runs igObject's slot 0x20, then func_0014DFB0 on the media. */
 void igPsx2Media::vfunc20(int arg) {
     igObject::vfunc20(arg);
     func_0014DFB0(this);
@@ -32530,6 +32535,9 @@ extern "C" char D_0042EF50[]; /* "cdrom0:" (alch116) */
 extern "C" char* D_00470CB0;
 extern "C" unsigned char D_0046E9CC;
 extern "C" igPsx2Media* D_00470CA8;
+/* Connects the media to its IOP file server: loads the two IOP modules (func_00188C40), sends
+   the head-and-tail buffer's address over the connection, installs the SIF command handler, sets
+   up the lock semaphore and picks the device prefix D_00470CB0 as func_00187EB0 does for files. */
 void igPsx2Media::vfunc30(bool reset) {
     igObject::vfunc30(reset);
     if (func_00188C40(D_0042F098, 1, 0, 0) == D_0042B270 && func_00188C40(D_0042F0A8, 2, 0, 0) == D_0042B270) {
@@ -32575,6 +32583,8 @@ int igPsx2Media::vfunc54() {
     return index;
 }
 
+/* Frees file handle index under the lock: it goes on the pool's free list, which grows by 8 when
+   full. */
 void igPsx2Media::vfunc58(int index) {
     _sema->vfunc7C(true);
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
@@ -32679,6 +32689,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00189B90);
 #ifdef NON_MATCHING
 extern "C" void func_00189B90(igPsx2Media* media, int index, igStringRef name);
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
+/* Opens a file on the IOP under the lock: handle index gets the device path of name
+   (func_00189B90) and the mode, and the path is sent to the file server; fails when the server
+   returns a negative descriptor. */
 igResult igPsx2Media::vfunc5C(int index, const igStringRef& name, int mode) {
     _sema->vfunc7C(true);
     igPsx2MediaHandle* entry = ((igPsx2MediaHandlePool*)_handlePool)->get(index);
@@ -32721,6 +32734,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__11igPsx2MediaFiR
 #endif
 
 extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int command, int value, int* receive, int wait);
+/* Closes a file handle on the IOP (RPC command 3) under the lock. */
 void igPsx2Media::vfunc60(void* handle) {
     int receive;
     _sema->vfunc7C(true);
@@ -32730,6 +32744,8 @@ void igPsx2Media::vfunc60(void* handle) {
 
 extern "C" void SyncDCache(void* start, void* end);
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
+/* Writes size bytes to a file handle through the IOP under the lock; a buffer that is not
+   64-byte aligned is staged through a 32 KB write buffer. */
 int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
     _sema->vfunc7C(true);
     unsigned int* command = (unsigned int*)_commandBuffer;
@@ -32792,6 +32808,8 @@ extern "C" int func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int
 }
 
 extern "C" int func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int size, void* callback, int command, int data, int* result);
+/* Reads size bytes from a file handle and waits for them: starts the read with the calling
+   thread's id to wake, then sleeps until the read completes. Returns the bytes read. */
 int igPsx2Media::vfunc68(void* handle, void* buffer, int size) {
     int result;
     _sema->vfunc7C(true);
@@ -32802,12 +32820,16 @@ int igPsx2Media::vfunc68(void* handle, void* buffer, int size) {
     return result;
 }
 
+/* Starts a read of size bytes from a file handle under the lock, calling callback with data when
+   it completes. */
 void igPsx2Media::vfunc6C(void* handle, void* buffer, int size, void* callback, int data) {
     _sema->vfunc7C(true);
     func_0018A3B0(this, handle, buffer, size, callback, 3, data, NULL);
     _sema->vfunc74();
 }
 
+/* Seeks a file handle on the IOP (RPC command 4) under the lock; 0, or -1 when the server
+   reports an error. */
 int igPsx2Media::vfunc70(void* handle, int offset, int whence) {
     _sema->vfunc7C(true);
     unsigned int* command = (unsigned int*)_commandBuffer;
@@ -32822,6 +32844,7 @@ int igPsx2Media::vfunc70(void* handle, int offset, int whence) {
 }
 
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
+/* Returns a file handle's position: a seek by 0 from the current place (RPC command 4). */
 int igPsx2Media::vfunc74(void* handle) {
     _sema->vfunc7C(true);
     unsigned int* command = (unsigned int*)_commandBuffer;
@@ -32835,6 +32858,7 @@ int igPsx2Media::vfunc74(void* handle) {
     return result;
 }
 
+/* Always 1. */
 int igPsx2Media::vfunc78(const char* name, int length) {
     return 1;
 }
