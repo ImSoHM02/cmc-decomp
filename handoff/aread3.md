@@ -9,7 +9,8 @@
 - No renames. Candidates for a later lane, proven by body and the handbook but with no
   original name known: the igMetaField family slots 0x54 (the type's instance), 0x5C (value
   size), 0x64 (alignment), 0xD8 (parse from a string), 0xDC (print to a pooled string).
-- Open: `func_001DC0A0` (quaternion interpolation, rotation method 3) reads tables at 0x3F3B40
-  and 0x3F3B80; whether it is a true slerp is not checked. `func_001D4290`'s corner order
-  assumes the jump table is in case order (cases 0 and 1 checked).
+- Checked against the jump table: `func_001D4290`'s blocks are laid out in reverse case order
+  (case 0 last), so a set octant bit takes `_min`. Read a switch's table before describing cases.
+- Open: `func_001DC0A0` is an approximate slerp (polynomial weights); the tables' values were
+  not read.
 - Next Alchemy unit for this treatment: the orchestrator picks it.

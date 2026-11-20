@@ -3176,8 +3176,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D41C0);
 #endif
 
 /* Writes the corner of the box in octant `region` (IG_MATH_SPATIAL_REGION bits: x 4, y 2, z 1)
-   through a jump table; a clear bit takes the `_min` component, a set bit the `_max` one, and a
-   region above 7 writes nothing. */
+   through a jump table; a set bit (that axis negative) takes the `_min` component, a clear bit
+   the `_max` one, and a region above 7 writes nothing. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4290);
 
 #ifdef NON_MATCHING
@@ -5940,9 +5940,10 @@ extern "C" void func_001DBF80(const igQuaternionf* quat, float* x, float* y, flo
     }
 }
 
-/* Quaternion interpolation `(out, a, b, t)` for rotation method 3 (func_001DC2B0 is the
-   normalised lerp): b is negated when dot(a, b) < 0; it reads two tables at 0x3F3B40 and
-   0x3F3B80, probably for the spherical weights. */
+/* Approximate quaternion slerp `(out, a, b, t)`, rotation method 3 (func_001DC2B0 is the
+   normalised lerp): b is negated when c = dot(a, b) is below 0; when 1 - c is within
+   D_0046E6E0 it is a plain lerp, otherwise on VU0 the weights of a and b are cubic polynomials
+   in t and c, with the coefficients in the 4x4 tables at 0x3F3B40 and 0x3F3B80. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC0A0);
 
 /* Normalised linear interpolation of two quaternions along the shorter arc. */
