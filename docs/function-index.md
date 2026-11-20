@@ -10884,7 +10884,7 @@ Totals: 11089 functions (9282 C, 960 guarded, 847 asm); 7847 with a purpose, 222
 | `0x391620` | `actor_effect_tick` | C |  | Counts the actor's timed effect down by one (info 0x1C); at 0 the effect kind (info 0x18) is cleared. | 4.3, 5.1 |
 | `0x391660` | `actor_can_pay_cost` | guarded 81.6% |  | True when the actor's info bit 3 of 0x10 is set and its player's points (D_004906A8) cover the card's cost in g_card_data. What bit 3 marks is not clear yet. | 6 |
 | `0x3916E0` | `actor_set_acted` | C |  | Sets the actor's info bit 0 of 0x11 to `on` and returns it; turning it on for a type-10 card of form 1 that can evolve (bit 3 of 0x10 clear, level reached or ga... | 6 |
-| `0x3919D0` | `actor_can_use_card_effect` | asm |  | Returns 1 when the actor can use its card's effect now (the command menu, the AI and script_op_4171B0_8 ask), else 0. | 7.4, 11 |
+| `0x3919D0` | `actor_can_use_card_effect` | asm |  | Returns 1 when the actor can use its card's effect now (the command menu, the AI and script_op_4171B0_8 ask), else 0. | 5.1, 7.4, 11 |
 | `0x393150` | `actor_can_evolve` | C |  | Whether the actor can evolve now: bit 3 of its card data clear, its level reaching the card's minimum (or game flag 0x464 set), a type-4 card and either no unk0... |  |
 | `0x393370` | `actor_cell_rule_result` | guarded 96.6% |  | Returns the result id of the first rule in g_card_cell_rules for the actor's card whose level the actor has and whose per-side cell minimums the board meets (ga... | 7.4 |
 | `0x393540` | `actor_cell_rule_met` | guarded 97.0% |  | True when a rule of g_card_cell_rules for the actor's card applies where it stands: the actor has the rule's level, battle_card_parts_missing holds for the rule... | 7.4, 11 |

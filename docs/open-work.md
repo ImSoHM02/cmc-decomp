@@ -54,6 +54,9 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 - `unk1A` -> `freeTotal`, handoff/read48.md:11 (same line)
 - `unk1C` -> `markedCount`, handoff/read48.md:11 (same line)
 
+### Type
+- `field` -> `name`, handoff/harvest1.md:4 (check: type not found (folded or renamed)): proposals (`OLD -> NEW`, `could be`), field proposals (`Type.field -> name`, `0xNN ... \`name\``,
+
 ### UnkActor
 - `unk158` -> `value`, handoff/read44.md:14: UnkActor.unk158 -> value (price base, func_0039B000, func_00393A40). HitArea.unk01 (local view)
 
@@ -129,7 +132,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00204FC0` 100 B, 97.8%; asweep1; handoff/asweep1.md:20
 - `__ct__7igGroupFv` 92 B, 100.0%; alch212, ctor2; handoff/ctor2.md:22
 
-### alchemy/alchemy_1169E0 (50, 40092 bytes)
+### alchemy/alchemy_1169E0 (64, 45740 bytes)
 - `func_00171D80` 6400 B; sig23; handoff/sig23.md:27
 - `vfunc60__14igEventTrackerFP13igEventRecordi` 4372 B, 99.4%; rename40, rename41; handoff/rename41.md:20
 - `func_00148F10` 2952 B; ruling alch410; docs/contributing.md:566
@@ -137,6 +140,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `vfuncB0__16igNamedPoolTableFv` 2120 B; alch1169lo; handoff/alch1169lo.md:21
 - `vfuncC4__16igNamedPoolTableFii` 1732 B; alch1169lo, sig22, sig23; handoff/sig23.md:26
 - `func_0016ED50` 1704 B, 95.3%; alch1169lower; handoff/alch1169lower.md:19
+- `func_0013C940` 1448 B; aread10; handoff/aread10.md:7
 - `alloc__18igMallocMemoryPoolFUiUs` 1320 B; sig22; handoff/sig22.md:19
 - `func_0016E4E0` 1260 B, 98.4%; sig23; handoff/sig23.md:26
 - `ig_arena_memory_pool_check_heap_block` 1032 B; namefill4; handoff/namefill4.md:7
@@ -145,41 +149,54 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00189B90` 916 B, 99.9%; alchnear1; handoff/alchnear1.md:21
 - `func_00167610` 868 B, 97.5%; alch252, nulldef; handoff/nulldef.md:27
 - `func_001689F0` 844 B, 99.1%; alch252; handoff/alch252.md:21
+- `func_00163C10` 796 B, 99.6%; aread10; handoff/aread10.md:7
 - `vfunc54__10igPsx2FileFQ26igFile8OpenMode` 788 B, commented; alch252; handoff/alch252.md:27
+- `func_0013EA10` 756 B; aread10; handoff/aread10.md:7
 - `func_00164420` 668 B, 90.3%; stackalch2; handoff/stackalch2.md:7
 - `func_00188020` 648 B, 99.8%; alch11, alchnear1; handoff/alchnear1.md:23
 - `func_00145B40` 640 B; sig15; handoff/sig15.md:19
 - `func_00160060` 604 B, 92.8%; alch252; handoff/alch252.md:26
 - `func_001475F0` 580 B, 99.7%; nulldef; handoff/nulldef.md:21
 - `func_001679D0` 508 B; nulldef; handoff/nulldef.md:21
-- `func_0013E110` 492 B, 99.8%; alchnear1, nulldef; handoff/nulldef.md:29
+- `func_0013E110` 492 B, 99.8%; alchnear1, aread10, nulldef; handoff/nulldef.md:29
+- `func_0013ED10` 448 B; aread10; handoff/aread10.md:7
+- `func_0015DCC0` 444 B, 98.1%; aread10; handoff/aread10.md:7
 - `vfuncC0__14igRefMetaFieldFPvPvP11igDirectoryb` 376 B, commented; alch11; handoff/alch11.md:17
 - `__dt__24igDriverDatabaseSettingsFv` 328 B; ruling alch448; docs/contributing.md:672
-- `func_0015E3E0` 296 B, 95.5%; ruling alch455; docs/contributing.md:681
+- `func_0015D620` 300 B; aread10; handoff/aread10.md:7
+- `func_0015E3E0` 296 B, 95.5%; aread10, ruling alch455; docs/contributing.md:681
 - `func_00152580` 292 B, 99.2%; ruling alch455; docs/contributing.md:681
 - `vfuncA8__16igNamedPoolTableFv` 288 B; alch1169lo; handoff/alch1169lo.md:21
 - `func_00186160` 288 B, 99.2%; ruling alch453; docs/contributing.md:678
-- `func_00161CD0` 248 B; gamefree3; handoff/gamefree3.md:12
+- `func_0013B210` 256 B; aread10; handoff/aread10.md:7
+- `func_00161CD0` 248 B; aread10, gamefree3; handoff/gamefree3.md:12
 - `func_00168570` 248 B; ruling sig13; docs/contributing.md:256
 - `vfunc60__16igCallStackTableFPUi` 236 B, 86.1%; sig22, sig23; handoff/sig23.md:29
-- `func_0013A500` 232 B; alch241; handoff/alch241.md:27
-- `func_0013DB20` 232 B; alch1169lower, ruling alch457; docs/contributing.md:684
+- `func_0013A500` 232 B, commented; alch241; handoff/alch241.md:27
+- `func_0013DB20` 232 B; alch1169lower, aread10, ruling alch457; docs/contributing.md:684
 - `func_0014CC20` 232 B, 99.7%; alch1169lower; handoff/alch1169lower.md:20
 - `func_0015B640` 228 B; alch191, fold8, sig31, sig32, ruling alch457; docs/contributing.md:684
-- `func_0013A800` 220 B; reread2; handoff/reread2.md:6
+- `func_0013B360` 228 B; aread10; handoff/aread10.md:7
+- `func_0013DF90` 220 B; aread10; handoff/aread10.md:7
+- `func_0013A800` 220 B, commented; reread2; handoff/reread2.md:6
 - `func_00145DC0` 204 B; alch11; handoff/alch11.md:13
 - `func_0016C7D0` 204 B; ruling rename23; docs/contributing.md:391
+- `func_0013DD90` 184 B; aread10; handoff/aread10.md:7
 - `vfunc58__19igPsx2ThreadManagerFP8igThread` 184 B, 94.7%; reread2; handoff/reread2.md:5
-- `func_0013F490` 180 B; alch1169lower, ruling alch457; docs/contributing.md:684
+- `func_0013F490` 180 B; alch1169lower, aread10, ruling alch457; docs/contributing.md:684
+- `func_0013DE50` 176 B; aread10; handoff/aread10.md:7
+- `func_00162460` 176 B; aread10; handoff/aread10.md:7
 - `vfuncC0__17igStackMemoryPoolFv` 148 B, 98.8%; alch192; handoff/alch192.md:15
 - `vfunc7C__11igMediaFileFv` 136 B, commented; alch192; handoff/alch192.md:13
 - `func_00167CB0` 104 B; alch239; handoff/alch239.md:22
+- `func_00162050` 100 B; aread10; handoff/aread10.md:7
 - `ig_object_is_of_type` 84 B; ruling alch308; docs/contributing.md:412
 - `func_00185940` 76 B; names1; handoff/names1.md:5
-- `func_00164260` 68 B; alch190; handoff/alch190.md:23
+- `func_0013F440` 72 B; aread10; handoff/aread10.md:7
+- `func_0015C780` 72 B; aread10; handoff/aread10.md:7
+- `func_00164260` 68 B; alch190, aread10; handoff/aread10.md:7
 - `vfunc94__11igMediaFileFv` 68 B, commented; alch192; handoff/alch192.md:10
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
-- `vfunc58__16igObjectDirEntryFv` 28 B, commented; ruling fold14; docs/contributing.md:876
 
 ### alchemy/alchemy_1911B0 (29, 26532 bytes)
 - `func_001C1120` 5256 B; ruling rename46; docs/contributing.md:701
@@ -368,7 +385,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_415750_6` 892 B, commented; game23; handoff/game23.md:8
 - `script_op_4157B0_21` 892 B, commented; game23; handoff/game23.md:8
 - `script_op_4157B0_14` 872 B, commented; game23; handoff/game23.md:8
-- `script_op_415750_15` 716 B, 91.8%; fold4, game46, game52, game54, game56, game59, game60, types10, types13; handoff/types13.md:20
+- `script_op_415750_15` 716 B, 91.6%; fold4, game46, game52, game54, game56, game59, game60, types10, types13; handoff/types13.md:20
 - `script_op_415750_2` 528 B, 99.7%; game57, read30, read50, refit1; handoff/refit1.md:28
 
 ### game/game_37E970 (5, 8036 bytes)
@@ -471,7 +488,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_415540_8` 240 B, 91.2%, commented; read6; handoff/read6.md:8
 
 ### game/game_3239B0 (5, 3300 bytes)
-- `func_00328AE0` 908 B, 90.4%, commented; game24, read42, worldh1, worldh2; handoff/worldh2.md:11
+- `func_00328AE0` 908 B, 90.4%, commented; fold15, game24, read42, worldh1, worldh2; handoff/worldh2.md:11
 - `func_00328FD0` 872 B; game24, read19, read42; handoff/read42.md:7
 - `func_003270B0` 696 B; game24, read42; handoff/read42.md:7
 - `__ct__11UnkLightSetFv` 480 B, 82.5%; ctor1; handoff/ctor1.md:14
@@ -602,7 +619,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_317E20 (1, 144 bytes)
 - `flag_get_number` 144 B, 65.7%; read3; handoff/read3.md:6
 
-### data labels (110, 0 bytes)
+### data labels (111, 0 bytes)
 - `D_0042B278` 0 B; alch190, rename34, sinit3, ruling rename23, ruling alch457; docs/contributing.md:684
 - `D_0042B270` 0 B; alch202, sinit3, ruling rename23, ruling alch457; docs/contributing.md:684
 - `D_00473000` 0 B; alch212, alch214; handoff/alch214.md:29
@@ -610,6 +627,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00473DF0` 0 B; alch1ddc; handoff/alch1ddc.md:30
 - `D_005051C0` 0 B; bigname2; handoff/bigname2.md:14
 - `D_00490CE8` 0 B; cdraft9; handoff/cdraft9.md:13
+- `D_005055C0` 0 B; fold15; handoff/fold15.md:16
 - `D_0048FF26` 0 B; game34; handoff/game34.md:29
 - `D_00470B30` 0 B; game37, sig30, sig31, sig32; handoff/sig32.md:17
 - `D_0041AB90` 0 B; game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/contributing.md:868
@@ -734,7 +752,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/alch1ddc_large.md:25: `s3` and billboard in `s2` (the draft gives billboard `s3`), and `position += origin` must keep
 - handoff/aread3.md:12: - Checked against the jump table: `func_001D4290`'s blocks are laid out in reverse case order
 - handoff/aread3.md:13: (case 0 last), so a set octant bit takes `_min`. Read a switch's table before describing cases.
-- handoff/bigname1.md:14: - Proposals for a data lane: D_0041AB90 is the 14-byte card effect table (`actor_can_use_effect`
 - handoff/bigname1.md:15: comment), D_004240C0/D_00423E20 the combination tables (`battle_find_card_combos`), D_004FE940/
 - handoff/cpatch7b.md:9: `func_002E1B00`: the game's own `andi` on an lhu/lbu value).
 - handoff/cpatch7b.md:10: - Re-fits (one lever each, `s32` for a narrow local only compared, or `u8` where the game masks
@@ -770,6 +787,7 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/game51.md:18: distance pair. An `s32` return with `return (s16)(...)` reaches 10 of 61 but breaks the
 - handoff/game63.md:4: with the venv python from the worktree root). It lists bare `INCLUDE_ASM` game functions with
 - handoff/gametwin1.md:29: For the orchestrator: `config/gate_known.txt:96` (equiv, `func_0034A4F0`) now passes;
+- handoff/harvest1.md:11: (`ai_add_effect_moves`), proposals written without an arrow or backticks (left in the quoted list).
 - handoff/kd1study.md:23: padding `nop` of the listing; 8 got closer and 3 got worse (`func_003B43A0`, `func_002D9120`,
 - handoff/kd1study.md:27: example an `s32` parameter where 2.3 needed `s8`. The patch is a net gain on those units but not free.
 - handoff/namefill1.md:8: - Pass 4, forwarders (report only): 1 named target (`func_00340690` is `j vfunc30__8igObjectFb`) and 9 thunks to unnamed `func_`s. Shape I would give one: the target's own name with the caller's class (an Alchemy thunk),...
@@ -844,5 +862,5 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 ## Closed
 
 Symbol proposals: 38 lines, 25 closed (renamed, applied or gone), 0 with a pending row, 13 open.
-Field proposals: 67 lines, 51 closed, 0 with a pending row, 16 open or to check.
-Open targets: 3608 mentions, 2615 closed (renamed or matched), 281 commented only, 712 open; 542 distinct functions still open.
+Field proposals: 68 lines, 51 closed, 0 with a pending row, 17 open or to check.
+Open targets: 3634 mentions, 2618 closed (renamed or matched), 284 commented only, 732 open; 557 distinct functions still open.
