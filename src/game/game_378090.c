@@ -1059,6 +1059,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_settings_menu);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_5);
 
+/* Returns 1 when at least one of the player's 50 item slots (state + 0x2D8: present, bit 14 clear)
+ * holds a card whose scratch actor value 0x158 is within a limit, else 0. For each such slot it
+ * sets up a scratch actor with the slot's owner, level (actor_set_level, low nibble of byte 2)
+ * and card (actor_set_card with the slot's id) and keeps the smallest 0x158 seen.
+ * - Two-player mode (game flag 0x445 reads 2): the slots of g_battle_state_copies[g_battle_player]
+ *   and the limit D_004906B4 (value at most the limit).
+ * - Otherwise: the slots of g_battle_state and the halfword of the 6-byte table at
+ *   D_00424160 + 6 for D_0048FF29 (value below it).
+ * script_op_two_player_setup_menu asks it before a pad may get ready (0 plays sound 3), and
+ * script_op_4594B0_76 jumps when it returns 0 outside two-player mode. What actor 0x158 holds
+ * (a sort key of the card lists too) is open, so no name yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037C660);
 
 /* Script opcode (pointer at 0x00415B90 in an opcode table): runs sub-opcode args[0] of

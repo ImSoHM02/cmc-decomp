@@ -383,10 +383,19 @@ Board *board_delete(Board *board, s32 flags) {
  * (func_0035C240), and moves the marker parts; the order and the conditions are not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_update);
 
-/* Called by board_update: casts an igRay through g_ray_probe from the camera (g_camera's
- * angles in quarter turns) towards the marker position g_board_marker.pos and sets the alpha of board
- * entries (func_0033A190, func_00338610) from the cell lists and the cursor cell; most likely
- * fades what hides the cursor, which is not confirmed. */
+/* Fades out the board entries that stand between the camera and the cursor cell and fades the
+ * others back in; board_update calls it each frame.
+ * - Clears entry flag 0x100000 (func_00338610) on every board entry, then, when the board has the
+ *   "_O" group at 0xE4 (board_make_entries_from_nodes), marks the entries in the way with it:
+ *   by the entry's list at 0x170 (packed cell x, cell y and a bit per camera quarter turn, the
+ *   quarter from g_camera's yaw), by the board's per-cell lists (layer quarter + 4, + 8 more in
+ *   camera state 0xC) when board flag 0x20000 is set, or else by an igRay in g_ray_probe 0x50 from
+ *   beyond the camera to the cursor cell's point (2.0 above the cell) tested against the entry's
+ *   box at 0x14C (func_001D9780). A marked entry also marks the entries of its list at 0x16C.
+ *   Game flag 0x442 turns the marking off.
+ * - Every "_O" entry (flag 0x80000, byte 0xFE set) then fades by func_0033A190: marked (or all
+ *   with game flag 0x4A5) to alpha 0, the rest back to 0x80, over its distance * 15 / 128 (0 when
+ *   board flag 0x40000 asks for at once). Board flag 0x40000 is cleared at the end. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035C240);
 
 /* Loads a board: creates its stage entry from the data's first block, builds the grid from the
@@ -582,6 +591,26 @@ s32 board_name_number(const char *name) {
     return n;
 }
 
+/* Makes the board's stage entries from the named children of stage entry `id`'s scene graph
+ * (board, id, append): returns how many it made, or -1 when the entry is missing or not built, or
+ * when the board already has entries and append is 0. script_op_board_load calls it on the
+ * board's own entry (0xD8) with 0, script_op_board_entry_load on a loaded part entry with 1.
+ * - Each child name starting with '_' is read letter by letter: "E" plus a digit and a number
+ *   (board_name_number) is entry number n with clip k (actor_set_clip_by_index, 0 read as 1); "O"
+ *   plus a number is entry n holding the group at 0xE4; "A1" moves the node under the group at
+ *   0x6C and another "A" under the group at 0x70 (not on g_board's boardNumber 6); "S" keeps an
+ *   object of the meta D_00473128 at 0x74.
+ * - Entry n not yet in the board's table (a 0x140-slot copy of the list at 0xE0) becomes a new
+ *   stage entry made from the node (stage_entry_create_clip_list, flags 0x20000020) with the
+ *   source entry's id at 0x148, shown, with the source entry's words 0x00-0x30 and matrix 0x34.
+ *   An "O" entry also gets the 0xE4 group (made once and added to g_scene's attribute set 6 by
+ *   scene_attrset_add_node), flag 0x80000, alpha 0x70 and a bounding box at 0x14C grown over the
+ *   node (node_visit_tree_with_matrix with scene_node_grow_box).
+ * - The "A" nodes are detached (func_00214590) and the 0x70 group's children join the 0x6C group
+ *   (or 0x70 takes 0x6C's place when there is none).
+ * - The list at 0xE0 (count 0xDC) is rebuilt to the highest number + 1 and the saved colours at
+ *   0x54 are reallocated to match; with append 0 the board entry's chain (entry_chain_track_setup)
+ *   and its track 0xCC (slot 0x24) are called with 0xC0000000. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035D610);
 
 /* Links stage entry `index` after the board's entry and stores `id` in it; first resets the

@@ -839,6 +839,13 @@ s32 script_op_level_up_stats(MsgBuf *pkt) {
     return 1;
 }
 
+/* Battle screen op 54 (entry 54 of the table at 0x417200): the panel of the starting points setup
+ * (script_op_points_edit_setup) from g_point_alloc; returns 1. It writes the points left
+ * (pointsLeft) out of 200, then three rows, each with its value, its base and two bars scaled to
+ * the row's maximum (width value * 0x110 / max, 0x2200 / max for the second unit): money 400 +
+ * unk04 (at most 999, max 999), row0Base + row0Points (max 400) and row1Base + row1Points (max
+ * 999). The row under the cursor unk0E gets the label glyphs 0x16 0x23 0x25, its number and the
+ * mark 0x28; the others 0xF0 padding. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034E800);
 
 s32 script_op_nop_417200_55(void) {
