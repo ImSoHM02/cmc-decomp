@@ -3569,3 +3569,5 @@ script_op_424660_4	script_op_exp_commit	function	read34	adds the attacker's, tar
 func_003B02E0	ray_probe_create	function	read34	game_init stores its 0xB0-byte object in D_00505628; it makes the igRay, igAABox, igIntersectTraversal and igProbe the probe uses
 func_003B0E10	ray_probe_cast	function	read34	fills D_00505628 with origin, direction and length, walks node through node_visit_tree_with_matrix and returns the hit byte (handbook 3.6)
 D_00505628	g_ray_probe	data	read34	the ray probe of func_003B02E0, filled and read by func_003B0E10
+UnkWaitEntry	HitWait	type	read34	the 0x10-byte entries of D_005053B0 (flags, id, cell x/z, code pointer); only game_3AC190
+UnkRayProbe	RayProbe	type	read34	the ray probe object D_00505628 filled by func_003B0E10; only game_3AC190
