@@ -691,14 +691,14 @@ void anim_stop_in_range(void *start, void *end);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, s32 mode, f32 time);
 s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time);
 void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
-void battle_obj_show(UnkBattleObj *obj, s32 arg1);
-void battle_obj_move_to(UnkBattleObj *obj, s32 x, s32 y, s32 arg3, s32 arg4);
-void battle_obj_clear_texts(UnkBattleObj *obj);
-void battle_obj_load_msg(UnkBattleObj *obj);
+void battle_obj_show(BattleObj *obj, s32 arg1);
+void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 arg3, s32 arg4);
+void battle_obj_clear_texts(BattleObj *obj);
+void battle_obj_load_msg(BattleObj *obj);
 void func_00349500(MsgBuf *text, MsgBuf *text2, s32 arg2);
 }
 
-static inline void UnkPanel_close(UnkBattleObj *obj) {
+static inline void UnkPanel_close(BattleObj *obj) {
     battle_obj_clear_texts(obj);
     func_00349500(g_battle_mgr->texts[1], g_battle_mgr->texts2[1], 0);
     battle_obj_load_msg(obj);
@@ -707,8 +707,8 @@ static inline void UnkPanel_close(UnkBattleObj *obj) {
 s32 script_op_4594B0_6(void) {
     UnkActor *actor = &g_board_actors[g_current_actor];
     u8 owner = actor->info->owner;
-    UnkBattleObj *panel = g_battle_mgr->objs[1];
-    UnkBattleObj *icon = g_battle_mgr->objs[14];
+    BattleObj *panel = g_battle_mgr->objs[1];
+    BattleObj *icon = g_battle_mgr->objs[14];
     s32 diff;
 
     switch (g_script_data.step) {
@@ -793,8 +793,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_9);
 s32 script_op_4594B0_10(void) {
     s32 arg = g_script_data.code[g_script_data.pos];
     u8 side = arg & 1;
-    UnkBattleObj *panel = g_battle_mgr->objs[1];
-    UnkBattleObj *icon = g_battle_mgr->objs[14];
+    BattleObj *panel = g_battle_mgr->objs[1];
+    BattleObj *icon = g_battle_mgr->objs[14];
     s32 diff;
 
     switch (g_script_data.step) {
@@ -924,7 +924,7 @@ s32 script_op_4594B0_11(void) {
  * bit 1 of its 0x11 flags; game flag 0x402 or any other arg skips it. */
 s32 script_op_4594B0_12(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkBattleObj *panel;
+    BattleObj *panel;
     UnkActor *actor = &g_board_actors[g_current_actor];
     u8 owner;
     s32 diff;

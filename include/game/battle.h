@@ -225,27 +225,54 @@ typedef struct UnkBattleState {
     /* 0x19F8 */ u8 records[0x190][8];
 } UnkBattleState;
 
-/* An object of the manager's table: its position, the change bits game_30A050 sets, the object
- * it is placed from and its flags. */
-typedef struct UnkBattleObj {
+/* A list node of an object's unit keys (battle_obj_set_layer, battle_obj_free_units). */
+typedef struct UnkKeyNode {
+    /* 0x0 */ s32 key; /* a slot of g_layer2d */
+    /* 0x4 */ char pad4[4];
+    /* 0x8 */ struct UnkKeyNode *next;
+} UnkKeyNode;
+
+/* An object's list of unit keys: actor.h's IntList seen as plain data (game_300F70 destroys it
+ * with __dt__7IntListFv). */
+typedef struct UnkKeyList {
+    /* 0x0 */ UnkKeyNode *head;
+    /* 0x4 */ s32 count;
+} UnkKeyList;
+
+/* An object of the battle manager (0x1470 bytes, battle_obj_create): a message text on screen
+ * with its window (the manager's window of the same index), position, scale and fade, optionally
+ * following an actor. game_300F70 (which still keeps its own views) builds it; used by the battle
+ * script units (game_2E7D50,
+ * game_2F8650, game_2F9AF0, game_30A050, game_341B00, game_378090, game_37E970, game_39B9F0). */
+typedef struct BattleObj {
     /* 0x0000 */ f32 x;
     /* 0x0004 */ f32 y;
     /* 0x0008 */ char pad0008[0x28];
-    /* 0x0030 */ u32 changed;
-    /* 0x0034 */ struct UnkBattleObj *base;
-    /* 0x0038 */ s32 flags;
+    /* 0x0030 */ u32 changed; /* redraw bits, set by battle_obj_on_anim_end and game_30A050 */
+    /* 0x0034 */ struct BattleObj *base; /* the object this one is placed from (game_2F8650) */
+    /* 0x0038 */ s32 flags; /* 8: reload the message; 0x10: follow `actor`; 0x10000/0x20000: x/y centred */
     /* 0x003C */ u16 msg; /* message number in group 0xF (battle_obj_set_msg) */
-    /* 0x003E */ char pad003E[2];
-    /* 0x0040 */ u8 unit[0x1370]; /* starts with the parent of the 2D-layer units of this type
-                                   * (layer2d_unit_attach_obj) */
-    /* 0x13B0 */ s8 kind;
+    /* 0x003E */ char pad003E;
+    /* 0x003F */ u8 layer; /* the units' layer base (battle_obj_set_layer) */
+    /* 0x0040 */ u8 unit[0x38]; /* starts with the parent of the 2D-layer units of this type
+                                      * (layer2d_unit_attach_obj) */
+    /* 0x0078 */ char scale[0x20]; /* animated scale, set by func_002AFF50 */
+    /* 0x0098 */ char anim098[0x25];
+    /* 0x00BD */ u8 alpha; /* faded by battle_obj_fade_to */
+    /* 0x00BE */ char animBE[0xD6];
+    /* 0x0194 */ MsgBuf text; /* the message text (battle_obj_set_text); destroyed by battle_obj_delete */
+    /* 0x13A4 */ char pad13A4[4];
+    /* 0x13A8 */ UnkKeyList keys;
+    /* 0x13B0 */ u8 actor; /* index into g_board_actors (battle_obj_update) */
     /* 0x13B1 */ char pad13B1[3];
-    /* 0x13B4 */ char sub[4];
-    /* 0x13B8 */ char pad13B8[0xAC];
+    /* 0x13B4 */ f32 dx; /* screen offset from the actor, animated (game_2F8650) */
+    /* 0x13B8 */ f32 dy;
+    /* 0x13BC */ char pad13BC[0xA8];
     /* 0x1464 */ u8 unk1464;
     /* 0x1465 */ u8 unk1465;
     /* 0x1466 */ u8 unk1466;
-} UnkBattleObj;
+    /* 0x1467 */ char pad1467[9];
+} BattleObj;
 
 /* An 8-byte entry of a side's record; its assignment is the out-of-line func_002F8DE0
  * (game_2F8650). */
@@ -316,9 +343,13 @@ typedef struct UnkBattleCursor {
     /* 0x0C */ u16 unk0C; /* script_op_424660_8 copies value here after each move */
 } UnkBattleCursor;
 
-/* The 0x3A88-byte battle manager at g_battle_mgr (game_300F70). */
-typedef struct UnkBattleMgr {
-    /* 0x0000 */ UnkBattleObj *objs[84];
+/* The 0x3A88-byte battle manager at g_battle_mgr (battle_mgr_create): 84 objects (the n-th has the
+ * message table's window n) and a side record per window up to 48 (battle_obj_create), three
+ * message buffers, the message table and the text buffers. Built by game_300F70, which still
+ * keeps its own view with the 64 side records as one array (`sides[64]`, 0x78-byte records with
+ * an empty destructor); the script units read records 3, 4, 7 and 13 under the names below. */
+typedef struct BattleMgr {
+    /* 0x0000 */ BattleObj *objs[84];
     /* 0x0150 */ UnkBattleSide *sides[3];
     /* 0x015C */ UnkBattleCursor *cursor;
     /* 0x0160 */ UnkBattleSide *side160; /* script_op_415F80_29 sets unk0A and base */
@@ -326,22 +357,25 @@ typedef struct UnkBattleMgr {
     /* 0x016C */ UnkBattleCursor *cursor2;
     /* 0x0170 */ char pad0170[0x14];
     /* 0x0184 */ UnkBattleSide *side184; /* script_op_417480_4's three-way settings cursor */
-    /* 0x0188 */ char pad0188[0x36FC];
+    /* 0x0188 */ char pad0188[0xC8];
+    /* 0x0250 */ MsgBuf lists[3]; /* built by msg_buf_init, destroyed by msg_buf_delete */
+    /* 0x3880 */ u8 flags; /* bit 0: battle_mgr_update does nothing */
+    /* 0x3881 */ char pad3881[3];
     /* 0x3884 */ MsgTable *msgs;
-    /* 0x3888 */ MsgBuf *texts[64];
+    /* 0x3888 */ MsgBuf *texts[64]; /* battle_obj_clear_texts */
     /* 0x3988 */ MsgBuf *texts2[64];
-} UnkBattleMgr;
+} BattleMgr;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-extern UnkBattleMgr *g_battle_mgr;
+extern BattleMgr *g_battle_mgr;
 
-/* Objects of the battle manager on their windows (defined in game_300F70, which declares them
- * with its own object view). */
-f32 battle_obj_bottom(UnkBattleObj *obj);
-void battle_obj_on_anim_end(void *arg0, UnkBattleObj *obj);
+/* Objects of the battle manager on their windows (defined in game_300F70). The callback takes the
+ * object as its anim_set_callback argument. */
+f32 battle_obj_bottom(BattleObj *obj);
+void battle_obj_on_anim_end(void *value, void *obj);
 
 extern UnkBattleState g_battle_state;
 

@@ -85,7 +85,7 @@ extern UnkBits8 g_settings;
 extern UnkBits5Top D_00493372;
 void flag_clear(u16 flag);
 void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
-void battle_obj_move_to(UnkBattleObj *obj, s32 x, s32 y, s32 w, s32 h);
+void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 w, s32 h);
 }
 
 /* An item of the panel list D_005055B8 (view; game_3AC190 has more). */
@@ -178,7 +178,7 @@ s32 func_00393950(UnkActor *actor, u16 id);
 s32 script_op_424320_22(void);
 s32 script_op_424320_23(void);
 s32 func_0039DE40(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
-void battle_obj_remove(UnkBattleMgr *mgr, u8 side);
+void battle_obj_remove(BattleMgr *mgr, u8 side);
 void *memset(void *p, s32 value, u32 size);
 
 s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3);
@@ -280,7 +280,7 @@ extern "C" {
 extern u16 g_pad_held;
 extern u16 D_00486652;
 extern u8 D_00505200;
-void battle_obj_load_msg(UnkBattleObj *obj);
+void battle_obj_load_msg(BattleObj *obj);
 }
 
 /* Script opcode: edits a player's points (word 0x0, or the word 0x2 above it with 0x800 held)
@@ -353,7 +353,7 @@ s32 script_op_pad_edit_points(void) {
         g_battle_state.players[side].unk02 = g_battle_state.players[side].unk00;
     }
     if (changed) {
-        UnkBattleObj *obj = g_battle_mgr->objs[15];
+        BattleObj *obj = g_battle_mgr->objs[15];
         battle_obj_load_msg(obj);
         obj->flags |= 2;
         g_script_data.pos += 4;
@@ -558,7 +558,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_19);
 
 s32 script_op_424320_20(void) {
     s32 step = 1;
-    UnkBattleObj *obj = g_battle_mgr->objs[0];
+    BattleObj *obj = g_battle_mgr->objs[0];
     UnkBattleSide *side = g_battle_mgr->sides[0];
 
     if (g_pad_held & 0x800) {
@@ -784,7 +784,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", battle_player_timer_update);
 #endif
 
 void func_0039FAE0(void) {
-    UnkBattleObj *obj = g_battle_mgr->objs[1];
+    BattleObj *obj = g_battle_mgr->objs[1];
 
     if (g_settings.bit1 == 0 && flag_test(0x4B4) != 0) {
         if (flag_test(0x4B6) != 0) {
