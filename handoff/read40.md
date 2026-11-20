@@ -1,6 +1,6 @@
 # read40 hand-off (game_3A63C0 naming)
 
-Rows: `config/renames.tsv` block `# read40, 2026-11-20` (45 function rows, 1 data, 2 type).
+Rows: `config/renames.tsv` block `# read40, 2026-11-20` (44 function rows, 1 data, 2 type).
 
 Functions left unnamed, in order of promise:
 - script_op_4243C0_42 (848 bytes, asm): writes bit fields at 0xFE of a struct from actor 0xFE's cell, func_0036AAD0 (board_timer_step) on the board, then D_004933B0 = actor 0xFE, count 1.
