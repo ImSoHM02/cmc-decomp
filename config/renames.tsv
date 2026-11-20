@@ -4403,3 +4403,7 @@ UnkLevelRec	PlayerCharData	type	read44	game_39B9F0 view of the same D_00417640 r
 func_0038C4C0	card_model_fit_get	function	read44	record of D_00419A40 (277 of 16 bytes) for a card id, else NULL; proposed Card_getRec277
 D_00419A40	g_card_model_fit	data	read44	per-card model placement: a position at 0x02 (script_op_actor_move_card_pos), scale in hundredths at 0x08 and an offset at 0x0A (func_002DB680)
 UnkCardRec277	CardModelFit	type	read44	the record of D_00419A40 (g_card_model_fit)
+# orchestrator, 2026-11-20 (field proposals of read45 and read46)
+Board.unk44	boardNumber	field	read45	the board number, kept in the battle state at 0x146 (D_0048FF26); script_op_board_load_number
+UnkActorBase.unk152	movePattern	field	read46	board_mark_move_range walks the move pattern indexed by this byte
+UnkActorBase.unk153	attackPattern	field	read46	board_mark_attack_range walks the attack pattern indexed by this byte
