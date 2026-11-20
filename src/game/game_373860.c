@@ -13,6 +13,7 @@
 #include "game/board.h"
 #include "game/battle.h"
 #include "alchemy/igMemoryPool.h"
+#include "game/clock.h"
 extern "C" {
 u32 anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
 }
@@ -453,7 +454,6 @@ extern "C" void anim2d_sort_insts(Anim2D *item) {
 
 /* Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time,
  * wrapping at the group's length, and shows the member that time falls in on its unit. */
-extern "C" f32 g_frame_time;
 
 #ifdef NON_MATCHING
 extern "C" void anim2d_step_groups(Anim2D *item) {

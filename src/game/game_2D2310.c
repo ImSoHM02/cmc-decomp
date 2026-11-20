@@ -15,6 +15,7 @@
 #include "game/scene.h"
 #include "game/flags.h"
 #include "alchemy/igMemoryPool.h"
+#include "game/clock.h"
 
 /* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): entries 77-82 of
  * the main table jtbl_004155F0 (moving, turning and spawning actors), the whole sub-table
@@ -45,7 +46,6 @@ extern "C" {
 extern s32 (*jtbl_00415750[])(void);
 extern s32 (*jtbl_004157B0[])(void);
 
-extern f32 g_frame_time;
 
 /* A list of slots (cards, items or actors) that the list opcodes fill, sort and walk; its cursor
  * and count are in D_004934D0 (game/shop.h) and its sort key in D_004934ED. */

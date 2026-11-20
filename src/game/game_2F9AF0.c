@@ -7,6 +7,7 @@
 #include "alchemy/igVisualContext.h"
 #include "game/flags.h"
 #include "alchemy/igMemoryPool.h"
+#include "game/clock.h"
 
 /* Event-script opcode handlers for the battle screen, in sub-opcode groups each with its
  * dispatcher (g_script_subop): the message panels (load and free message pages, show text and
@@ -49,7 +50,6 @@ extern u32 g_snd_queue_current[];
 /* The script's variables. */
 extern s32 *g_script_vars;
 extern f32 g_msg_page_wait;
-extern f32 g_frame_time;
 extern u16 D_00486672;
 extern u16 D_00486676;
 extern u16 D_00486678;

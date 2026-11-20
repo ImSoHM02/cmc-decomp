@@ -18,6 +18,7 @@
 #include "alchemy/igColorAttr.h"
 #include "alchemy/igMaterialAttr.h"
 #include "alchemy/igAnimation.h"
+#include "game/clock.h"
 extern "C" {
 extern igMetaObject *_Meta__6igFile;
 extern void *D_00470910;
@@ -148,7 +149,6 @@ typedef struct UnkStatus {
 extern "C" {
 
 extern s64 D_00493380;
-extern f32 g_frame_time;
 
 void *memset(void *dst, int c, u32 n);
 s64 __divdi3(s64 a, s64 b);

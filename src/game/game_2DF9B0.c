@@ -5,6 +5,7 @@
 #include "game/options.h"
 #include "game/board.h"
 #include "game/flags.h"
+#include "game/clock.h"
 
 /* Event-script opcodes for the pads and the battle (docs/game-engine.md, "Event scripts"): the pad
  * opcode (script_op_pads, on g_pads), the vibration opcode (script_op_vibrate), the button jumps and
@@ -31,7 +32,6 @@ extern s32 (*jtbl_004410D0[])(void);
 
 extern UnkFlagsObj g_pads;
 extern UnkPadState *g_pad;
-extern f32 g_frame_time;
 extern s32 g_script_file_copy;
 extern u32 D_004FEAA8[][0x90];
 

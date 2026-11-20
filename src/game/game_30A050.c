@@ -12,6 +12,7 @@
 #include "game/script.h"
 #include "game/flags.h"
 #include "alchemy/igMemoryPool.h"
+#include "game/clock.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -65,7 +66,6 @@ typedef struct UnkPadView {
 } UnkPadView;
 
 extern UnkPadView *g_pad;
-extern f32 g_frame_time;
 extern char g_pads[];
 
 void func_002AB330(void *arg0, s32 arg1);

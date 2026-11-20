@@ -14,6 +14,7 @@
 #include "game/stage.h"
 #include "game/hitarea.h"
 #include "game/flags.h"
+#include "game/clock.h"
 extern "C" {
 s32 board_tile_solid(void *self, s32 id);
 }
@@ -729,7 +730,6 @@ typedef struct PlayerCharData {
 } PlayerCharData;
 
 extern "C" {
-extern f32 g_frame_time;
 extern PlayerCharData g_player_char_data[];
 }
 /* Runs the turn timer of the player whose turn it is (docs/game-engine.md, the player record):

@@ -115,6 +115,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", texture_free_clut_handles);
 
 #include "alchemy/igClut.h"
 #include "alchemy/igMemoryPool.h"
+#include "game/clock.h"
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 2), takes the first CLUT as current and holds the list, and the handles if given. */
 extern "C" void texture_set_cluts_with_handles(UnkTexture *set, igObjectList **cluts, s32 *handles, s16 count) {
@@ -809,7 +810,6 @@ extern "C" void image2d_draw(Image2D *light) {
 }
 
 #ifdef NON_MATCHING
-extern f32 g_frame_time;
 extern "C" void xform_move_x_to(Image2D *light, s32 arg1, s32 arg2, f32 target);
 extern "C" void xform_move_y_to(Image2D *light, s32 arg1, s32 arg2, f32 target);
 
