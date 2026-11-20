@@ -9921,6 +9921,9 @@ extern "C" void func_001FCD90(igAnimationCombiner* combiner, igAnimationState* s
     func_001FE500(combiner);
 }
 
+/* Brings the combiner's animation states to a time: local times, blend and tween transitions,
+   blend ratios and the removal of finished states (func_001FF030); the handbook's alch414 bullet
+   gives the steps. In assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCE90);
 
 #ifdef NON_MATCHING
@@ -10482,8 +10485,12 @@ extern "C" void func_001FEF10(igQuaternionf* q, float x, float y, float z, float
     q->w = w;
 }
 
+/* Out-of-line assignment of a counted transform-source reference: drops the old object and keeps
+   the new one. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEF30);
 
+/* Out-of-line assignment of a counted animation-state reference: drops the old object and keeps
+   the new one. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEFB0);
 
 #ifdef NON_MATCHING
@@ -11238,6 +11245,8 @@ extern "C" void func_00201A90(igAttrStackManager* manager, igAttr* attr) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201A90);
 #endif
 
+/* Out-of-line copy of igAttrStackManager's one-attribute pop: pops the stack for the attribute's
+   class and unit, running its pop callback, and refreshes it (func_00201EF0). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201B60);
 
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
@@ -11423,6 +11432,8 @@ extern "C" void func_00202820(igBitMask* mask)
     }
 }
 
+/* Sets a bit mask's bit count (0x14) to n and its word count to (n + 31) / 32; when it grows,
+   the unused high bits of the old last word are cleared first. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002028B0);
 
 extern "C" void func_002028B0(igBitMask* mask, unsigned int count);
@@ -12332,6 +12343,9 @@ extern "C" int func_00205670(igCommonTraversal* traversal, igGeometry* geometry)
     return 0;
 }
 
+/* The common traversal's work for the D_00473560 node (callback 0x20ACC0): stores the node in
+   D_00473CA8 while its callback 0x205670 hands the top model-view matrix attribute to the node's
+   slot 0x9C (alch255); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205700);
 
 void func_00207360(igMetaObject* meta) {
@@ -15656,8 +15670,13 @@ void igEnvironmentMapShader2::vfuncB8(igCapabilityManager* manager) {
 void igEnvironmentMapShader2::vfuncB0(int mode) {
 }
 
+/* Joins an igTextureCubeAttr's six faces into one "SphereImage" image (func_00212190) and gives
+   it to the texture with _source set to IMAGE; faces with a palette are converted to format 7
+   first. In assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00211920);
 
+/* Builds the sphere image from the six cube faces for func_00211920, using the dominant-axis
+   helper func_00212650; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212190);
 
 /* hand: alch439. The dominant axis of v and its sign: 0/1 for -x/+x, 2/3 for -y/+y, 4/5 for
@@ -15850,6 +15869,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213190);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
 
+/* igFrustCullTraversal's function for igNode (registered by 0x212D80): works through
+   func_00213190 (which stores the matrices with func_00212E70) and func_002132F0; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
 
 
@@ -16166,6 +16187,9 @@ extern "C" int func_00214590(igGroup* group, igNode* child) {
     return -1;
 }
 
+/* Clears from a group, and then from its parents in turn, the inherited flag bits (mask
+   D_003F68B8, except the class's own defaults from slot 0x70) that none of its children still
+   carries; the counterpart of func_00222830. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214650);
 
 /* Sets the given bits of the node's _flags when on is true and clears them otherwise. */
@@ -16219,6 +16243,8 @@ extern "C" int func_00214920(igProperty** a, igProperty** b) {
     return (*a)->_key->vfunc58((*b)->_key);
 }
 
+/* Gives an igHashedUserInfo a fresh _searchProperty, an igProperty made in the object's own
+   pool, which its lookups fill with the key. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214940);
 
 igProperty* igHashedUserInfo::vfunc8C(igPropertyKey* key) {
