@@ -321,7 +321,7 @@ extern "C" int func_0024D040();
 extern "C" int D_004357D0[];
 extern int D_00472058;
 extern "C" void func_001C8700(igPsx2VisualContext* context);
-extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
+extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* positions, igVertexData* blendedPositions, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
 extern long D_003F39C0;
 extern "C" void func_001D9A70(igMatrix44f* matrix);
@@ -5094,6 +5094,8 @@ bool igExternalImageEntry::vfuncA0(void* load) {
 
 extern "C" char D_00434718[]; /* "/" */
 
+/* Loads the entry's image file into image (slot 0x7C) by its name, and when that fails by the
+   external file path, "/" and the name; returns false when both fail. */
 extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image) {
     if (!image->vfunc7C(entry->_entryName._string)) {
         const char* name = entry->_entryName._string;
@@ -7891,6 +7893,8 @@ extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, igVec2f size) {
 void igPrimLengthArray1_1::vfunc4C(igMetaObject* meta) {
 }
 
+/* Clears the seven words of a 0x1C-byte record and returns it (callers: igGeometryAttr1_5 slots
+   0x7C and 0x80, func_00202AD0). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6FF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7020);
@@ -7938,6 +7942,10 @@ int func_001A7590(unsigned int bits) {
     return count;
 }
 
+/* Turns old vertex-type flags into a 1.1 vertex format word: the position, normal and colour
+   bits (0, 1, 2) when any of their flags (0x3, 0xC, 0xF0) are set, and the number of flags set
+   in 0xF00, 0xF000 and 0xF0000 as the counts at bits 4-7 (blend weights), 8-11 (blend indices)
+   and 16-19 (texture-coordinate sets). */
 #ifdef NON_MATCHING
 void func_001A75C0(unsigned int* format, unsigned int flags)
 {
@@ -8028,6 +8036,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1
 void igVertexArray1_1::vfuncE4() {
 }
 
+/* Allocates igVertexArray1_1's buffers for its format and _numVerts from its memory pool (taking
+   the object's pool when it has none): positions and normals as igVec3f (three igVec3f per
+   vertex for the normals with format bit 0x400000 or 0x800000), colours as words, the blend
+   weights and indices aligned to 16 when missing, a buffer of igVec2f per texture-coordinate set
+   at _vdata[11 + i], plus what slots 0xF0 and 0xF4 add. Returns the byte total. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7940);
 
 /* Returns a pointer to the vertex format word. */
@@ -8035,6 +8048,8 @@ unsigned int* igVertexArray1_1::vfunc5C() {
     return &_vertexFormat;
 }
 
+/* Frees igVertexArray1_1's buffers that its format has (positions, normals, colours, every
+   texture-coordinate set) and its blend weights and indices, then runs slots 0xE8 and 0xEC. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7C10);
 
 /* Sets blend weight weight of vertex vertex (format bits 4-7 weights per vertex). */
@@ -8304,6 +8319,8 @@ extern "C" igVertexData* func_001A88C0(igVertexDataList* list, IG_VERTEX_COMPONE
     return found;
 }
 
+/* Returns the array's first vertex data of component type kind and set index, or NULL. An entry
+   that is not an igVertexData is not skipped but read through a null pointer. */
 #ifdef NON_MATCHING
 void* func_001A8930(igVertexArray2* array, int kind, int index)
 {
@@ -9656,8 +9673,12 @@ extern "C" bool func_001ADF00(igVertexArray2* array, igVertexData* data) {
     return false;
 }
 
+/* Writes the union of two vertex formats to out: the OR of the flag bits, with the larger of
+   each count (blend weights, blend indices, texture-coordinate sets). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AE030);
 
+/* Writes what two vertex formats share to out: the AND of the flag bits, with the smaller of
+   each count (blend weights, blend indices, texture-coordinate sets). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AE0F0);
 
 extern igMemoryPool* D_00471DD0; /* driver data pool override */
@@ -10312,6 +10333,7 @@ void func_001B0400() {
 void func_001B0410() {
 }
 
+/* libpng read-transform callback of igFileImagePng (set by func_001B1240); does nothing. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B0420);
 
 /* Passes to igFileImage's slot 0x2C. */
@@ -10664,6 +10686,9 @@ extern "C" void png_set_tRNS_to_alpha(void* png);
 extern "C" void png_set_read_user_transform_fn(void* png, void (*fn)(void*, void*, unsigned char*));
 extern "C" void func_001B0420(void* png, void* rowInfo, unsigned char* data);
 
+/* Sets libpng's read transforms for the PNG header: 16-bit channels cut to 8, palettes and greys
+   under 8 bits widened to a byte per pixel, a tRNS chunk turned into alpha for grey and RGB
+   images; returns true. */
 extern "C" bool func_001B1240(igFileImagePng* image, void* png, void* info) {
     unsigned int width;
     unsigned int height;
@@ -11122,6 +11147,8 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__11igTgaLoaderFP11igStringObjP7igImage);
 #endif
 
+/* Creates the context's buffer list with the number of entries the registry gives (D_004353A0, 4
+   by default; at least 1), all of them free, and clears the current buffer. */
 extern "C" void func_001B2120(igPsx2VisualContext* context) {
     int count = 4;
     func_0023DA10(D_00470908->_registry, 4, D_004353A0, &count, count, 0);
@@ -11600,6 +11627,8 @@ extern "C" void func_001B37A0(igPsx2ClutSlot* entry) {
     entry->_14 = 0;
 }
 
+/* Creates the context's CLUT list with IG_GFX_VC_CLUT_ARRAY_SIZE slots from the registry (64 by
+   default; at least 1), all of them free, and clears the current CLUT. */
 extern "C" void func_001B3800(igPsx2VisualContext* context) {
     int count = 64;
     func_0023DA10(D_00470908->_registry, 4, D_004353F0, &count, count, 0);
@@ -16026,6 +16055,10 @@ extern "C" void ig_ps2_particle_set_positions(Ps2ParticleFormat* format, unsigne
 extern "C" void ig_ps2_particle_set_colors(Ps2ParticleFormat* format, unsigned int index, const float* color, const float* colorDelta, const float* colorDelta2);
 extern "C" void ig_ps2_particle_set_size(Ps2ParticleFormat* format, unsigned int index, const float* size, const float* sizeDelta, const float* sizeDelta2);
 extern "C" void ig_ps2_particle_set_texcoords(Ps2ParticleFormat* format, unsigned int index, const float* texCoord);
+/* Builds the PS2 particle format of the array: copies the particle format's component flags and
+   the maximum count, picks the primitive (6 for sprites, else the format's), allocates the PS2
+   layer's particle data and moves the CPU particles' positions, colours, sizes and texture
+   coordinates into it, then frees the CPU particle array. */
 extern "C" int func_001BEC20(igPsx2ParticleArray* array) {
     array->_ps2ParticleFormat = func_00160E30(array)->vfuncC4(0x3C);
     Ps2ParticleFormat* format = (Ps2ParticleFormat*)array->_ps2ParticleFormat;
@@ -18207,6 +18240,8 @@ void igPsx2VertexArray2::vfunc58() {
 
 extern const char D_004369A8[]; /* "DMABuffer_PS2" */
 extern const char D_00433F78[]; /* "_dmaBuffer" */
+/* Registers the IGB alignment name DMABuffer_PS2 (16 bytes) and gives it to igPsx2VertexStream's
+   _dmaBuffer field as its alignment type. */
 extern "C" void func_001C7C60() {
     func_001681D0(D_00470910, D_004369A8, 0x10);
     igMetaField* field = func_0015DB50(igPsx2VertexStream::_Meta, D_00433F78);
@@ -18357,6 +18392,11 @@ extern "C" void func_001C8700(igPsx2VisualContext* context) {
     context->_inverseTransposeNeedValidation = false;
 }
 
+/* Returns in verts and norms the array's skinned positions and normals for the blend matrices of
+   blendIndex. With the same blendIndex as last time it returns the last buffers; otherwise it
+   takes a buffer pair whose packet sequence the GS is done with (freeing other done pairs) or
+   allocates a new pair, then blends the positions, and the normals with normalMatrices, through
+   the PS2 layer (func_0023F750, func_0023FCC0). */
 #ifdef NON_MATCHING
 extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendIndex, void* matrices, void* normalMatrices, void** verts, void** norms, int matrixCount) {
     int i;
@@ -18445,10 +18485,14 @@ extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendInd
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8800);
 #endif
 
+/* Skins a vertex stream on the CPU: adds a blended copy of the positions (user ID 0x7734, drawn
+   as set 0, while the original moves to set index 0x7734) and, when lighting is on or unit 0
+   takes texture coordinates from source 2, of the normals, waits for the stream's last draw,
+   then blends them with the context's blend matrices (func_001C9140). */
 extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* stream, int count) {
     igVertexDataList* list = stream->_vertexDataList;
     igVertexData* normals = NULL;
-    igRef<igVertexData> texCoordData = NULL;
+    igRef<igVertexData> blendedPositions = NULL;
     igRef<igVertexData> normalData = NULL;
     igVertexData* weights = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)5, 0);
     igVertexData* indices = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)6, 0);
@@ -18471,30 +18515,32 @@ extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* 
             normals = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)3, 0x7734);
         }
     }
-    igVertexData* texCoords;
-    texCoordData = func_001A88C0(list, (IG_VERTEX_COMPONENT_TYPE)1, 0, 0x7734);
-    if (!texCoordData) {
+    igVertexData* positions;
+    blendedPositions = func_001A88C0(list, (IG_VERTEX_COMPONENT_TYPE)1, 0, 0x7734);
+    if (!blendedPositions) {
         igRef<igVec3fList> data(igVec3fList::instantiateFromPool(NULL), igTakeReference());
         data->setCount(count, sizeof(igVec3f));
-        texCoordData.instantiate(NULL, igTakeReference());
-        texCoordData->setData(data);
-        texCoordData->_componentType = (IG_VERTEX_COMPONENT_TYPE)1;
-        texCoordData->_userID = 0x7734;
-        func_00161B00(list, texCoordData);
-        texCoords = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)1, 0);
-        texCoords->_componentIndex = 0x7734;
+        blendedPositions.instantiate(NULL, igTakeReference());
+        blendedPositions->setData(data);
+        blendedPositions->_componentType = (IG_VERTEX_COMPONENT_TYPE)1;
+        blendedPositions->_userID = 0x7734;
+        func_00161B00(list, blendedPositions);
+        positions = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)1, 0);
+        positions->_componentIndex = 0x7734;
     } else {
-        texCoords = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)1, 0x7734);
+        positions = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)1, 0x7734);
     }
     func_001C86C0(stream);
     int indexCount = func_001AC0D0(indices);
-    func_001C9140(context, texCoords, texCoordData, normals, normalData, weights, indices, indexCount);
+    func_001C9140(context, positions, blendedPositions, normals, normalData, weights, indices, indexCount);
 }
 
+/* Blends the positions into blendedPositions with the context's blend matrices, weights and
+   indices (indexCount per vertex), and the normals into normalData with the inverse transposes. */
 #ifdef NON_MATCHING
-extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount) {
-    void* source = texCoords->_data->_data;
-    void* dest = texCoordData->_data->_data;
+extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* positions, igVertexData* blendedPositions, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount) {
+    void* source = positions->_data->_data;
+    void* dest = blendedPositions->_data->_data;
     int count;
     float* weightData;
     unsigned char* indexData;
@@ -18504,7 +18550,7 @@ extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoo
         weightData = NULL;
     }
     indexData = indices->_data->_data;
-    count = texCoords->_data->_count;
+    count = positions->_data->_count;
     func_0023F750(source, context->_blendMatrices, weightData, indexData, indexCount);
     func_0023FCC0(count, indexCount, dest, context->_blendMatricesCount);
     if (normals) {
