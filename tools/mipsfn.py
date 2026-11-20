@@ -17,6 +17,11 @@ order of independent instructions:
                kind jal | jalr (through a pointer) | tail (j or jr leaving the function)
     order      the calls' order relation from the control-flow graph (who can reach whom)
     refs       data symbols referenced (resolved to an address through build/main.elf)
+    refacc     data addresses accessed through a base register that holds a known data
+               address (`addiu b, %lo(D_x)` then `lhu 6(b)` accesses D_x+6), and
+    basesyms   the materialised addresses (`%hi`/`%lo` into a register) that some access
+               uses as its base, directly or through `addiu`; equiv_check compares data
+               symbols by address with these (gatefp2)
     consts     constants used: ALU immediates, materialised values (lui/ori/addiu chains)
                that are consumed, shift amounts, literal-pool values
     mem        memory accesses: (load|store, base, offset, width, signed); stack accesses
@@ -855,6 +860,11 @@ class Facts:
         self.calls = []
         self.order = Counter()
         self.refs = Counter()
+        self.refacc = Counter()      # names accessed through a known data address in a base
+        self.refmat = Counter()      # (key, name) of each address materialised in a register
+        self.refderive = Counter()   # (key, key + k) for each addiu on a known address
+        self.refbase = Counter()     # keys of known addresses used as an access's base
+        self.basesyms = set()        # names in refmat that reach a refbase (analyze)
         self.consts = Counter()
         self.addrfold = Counter()  # constants folded into an access's offset (_addr_fold)
         self.shifts = Counter()      # sra and srl as the code has them, before _demand_facts
@@ -1348,6 +1358,21 @@ def analyze(func, ctx):
             f.consts[c] -= min(n, f.consts[c])
             if not f.consts[c]:
                 del f.consts[c]
+    # the materialised addresses some access uses as its base, directly or after addiu
+    kids = {}
+    for (p, c) in f.refderive:
+        kids.setdefault(p, set()).add(c)
+    for (key, nm) in f.refmat:
+        seen, todo = set(), [key]
+        while todo:
+            k = todo.pop()
+            if k in seen:
+                continue
+            seen.add(k)
+            if k in f.refbase:
+                f.basesyms.add(nm)
+                break
+            todo.extend(kids.get(k, ()))
     call_sites.sort(key=lambda c: c[0])
     for lst in (f.stores, f.stackstores, f.loads, f.cmpvals, f.returns):
         lst.sort(key=lambda t: t[0])
@@ -1689,8 +1714,11 @@ def _step(func, ctx, ins, i, st):
         else:
             base, imm = _addr_fold(base, imm, facts)
             if base is not None and base[0] == "ref" and len(base) > 2:
+                facts.append(("refbase", base[2]))
                 base = _shift_ref(ctx, base, imm)
                 imm = 0
+                if base[1] != "jtbl":
+                    facts.append(("refacc", base[1]))
         kind = "load" if x.doesLoad() else "store"
         if base is not None and base[0] == "sp":
             slot = ("stack", base[1] + imm, width)
@@ -1751,6 +1779,8 @@ def _step(func, ctx, ins, i, st):
     if reloc and reloc[0] in (R_MIPS_LO16, R_MIPS_GPREL16) and uid in ("cpu_addiu", "cpu_daddiu", "cpu_ori"):
         v, nm = _lo_ref(func, ctx, reloc, x, g(_r(x, "rs")))
         facts.append(("refs", nm))
+        if v is not None and v[0] == "ref" and len(v) > 2:
+            facts.append(("refmat", (v[2], nm)))
         setg(_r(x, "rt"), v)
         return rec
 
@@ -1816,7 +1846,10 @@ def _step(func, ctx, ins, i, st):
                 setg(_r(x, "rt"), None)
             return rec
         if a is not None and a[0] == "ref" and uid in ("cpu_addiu", "cpu_daddiu"):
-            setg(_r(x, "rt"), _shift_ref(ctx, a, k))
+            v = _shift_ref(ctx, a, k)
+            if len(a) > 2:
+                facts.append(("refderive", (a[2], v[2])))
+            setg(_r(x, "rt"), v)
             return rec
         if k:
             facts.append(("consts", ("const", k & 0xFFFFFFFF)))
