@@ -1,6 +1,6 @@
 # read38 hand-off (naming game_37E970)
 
-Rows: `config/renames.tsv` block `# read38, 2026-11-20` (48 function, 6 data, 3 unit-scoped type rows). Every function has a comment; handbook 9.1 has a (read38) line.
+Rows: `config/renames.tsv` block `# read38, 2026-11-20` (44 function, 6 data, 3 unit-scoped type rows). Every function has a comment; handbook 9.1 has a (read38) line.
 
 Functions left unnamed, in order (comments say "not read yet" where the body was not read):
 - func_00381930: dispatcher of jtbl_004594B0 (entries 0-31 here, 32+ in game_385700); needs a group name once game_385700's half is named.
