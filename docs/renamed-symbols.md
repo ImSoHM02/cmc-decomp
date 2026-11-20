@@ -807,7 +807,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003AE0F0` | `script_op_424610_2` | function | game/game_3AC190 | namefill1 |
 | `func_003AE3E0` | `script_op_424610_5` | function | game/game_3AC190 | namefill1 |
 | `func_003AE6C0` | `script_op_424610_9` | function | game/game_3AC190 | namefill1 |
-| `func_003B21F0` | `script_op_424660_10` | function | game/game_3B1960 | namefill1 |
 | `func_003B2330` | `script_op_424660_11` | function | game/game_3B1960 | namefill1 |
 | `func_003B27F0` | `script_op_424660_12` | function | game/game_3B1960 | namefill1 |
 | `func_003B2B00` | `script_op_424660_13` | function | game/game_3B1960 | namefill1 |
@@ -3397,3 +3396,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00345060` | `script_op_cell_side_values` | function | game/game_341B00 | read46 |
 | `func_00349500` | `script_op_points_panel` | function | game/game_341B00 | read46 |
 | `D_004242A0` | `g_stage_chars` | data | data_416C18 | read46 |
+| `script_op_424660_10` | `script_op_side_level_sum` | function | game/game_3B1960 | cdraft7 |
+| `D_00504188` | `g_side_level_sum` | data | data_46E620 | cdraft7 |

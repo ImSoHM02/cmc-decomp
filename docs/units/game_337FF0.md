@@ -622,4 +622,4 @@ Other sections that name its functions (most functions first):
 - [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images): 3 functions
 - [2.9 Scene graph and traversal slots (`alchemy_1DDC30`, lane alch9)](../game-engine.md#29-scene-graph-and-traversal-slots-alchemy_1ddc30-lane-alch9): 2 functions
 - [3.3 Game flags and random numbers](../game-engine.md#33-game-flags-and-random-numbers): 2 functions
-- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 1 function
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 2 functions

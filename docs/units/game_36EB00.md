@@ -443,3 +443,7 @@ Sections of `docs/game-engine.md` that name the unit:
 - [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images)
 - [10.2 2D animations](../game-engine.md#102-2d-animations)
 - [10.3 The image bank](../game-engine.md#103-the-image-bank)
+
+Other sections that name its functions (most functions first):
+
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 1 function

@@ -617,7 +617,7 @@ Sections of `docs/game-engine.md` that name the unit:
 
 Other sections that name its functions (most functions first):
 
-- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 29 functions
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 31 functions
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 3 functions
 - [7.4 The board](../game-engine.md#74-the-board): 2 functions
 - [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets): 2 functions

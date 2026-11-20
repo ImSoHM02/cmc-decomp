@@ -311,14 +311,14 @@ extern "C" s32 script_op_points_apply(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_points_apply);
 #endif
 
-extern "C" u16 D_00504188;
+extern "C" u16 g_side_level_sum;
 extern "C" u8 D_004242E0[];
 
-/* Script opcode: clears 0x156 of all 32 board actors, then sets D_00504188 to the stage's base
+/* Script opcode: clears 0x156 of all 32 board actors, then sets g_side_level_sum to the stage's base
  * D_004242E0[stage] plus level + 1 for each live actor of the active side after its first slot
  * whose info bit 3 of 0x10 is clear, at most 100. The game unrolls the clear loop by 8. */
 #ifdef NON_MATCHING
-extern "C" s32 script_op_424660_10(void) {
+extern "C" s32 script_op_side_level_sum(void) {
     s32 start = 0;
     s32 end = 16;
     s32 i;
@@ -330,21 +330,21 @@ extern "C" s32 script_op_424660_10(void) {
     for (i = 0; i < 32; i++) {
         g_board_actors[i].unk156 = 0;
     }
-    D_00504188 = D_004242E0[g_battle_state.vars.stage];
+    g_side_level_sum = D_004242E0[g_battle_state.vars.stage];
     for (i = start + 1; i < end; i++) {
         UnkActor *actor = &g_board_actors[i];
         if ((actor->flags & 1) && !actor->info->bits10.bit3) {
-            D_00504188 += actor->info->level;
-            D_00504188 += 1;
+            g_side_level_sum += actor->info->level;
+            g_side_level_sum += 1;
         }
     }
-    if (D_00504188 > 100) {
-        D_00504188 = 100;
+    if (g_side_level_sum > 100) {
+        g_side_level_sum = 100;
     }
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_10);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_11);

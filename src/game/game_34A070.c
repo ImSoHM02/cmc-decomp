@@ -69,7 +69,7 @@ extern u8 D_00424268[];
 extern u8 D_00505220;
 extern u16 g_selected_actor;
 extern s8 D_00504180;
-extern u16 D_00504188;
+extern u16 g_side_level_sum;
 extern u16 g_money_reward_base;
 extern u16 g_money_reward_bonus;
 extern u16 g_money_reward;
@@ -461,9 +461,9 @@ s32 script_op_nop_417200_43(void) {
     return 1;
 }
 
-/* Writes D_00504188 as a three-digit number with glyph base 0x56. Returns 1. */
+/* Writes g_side_level_sum as a three-digit number with glyph base 0x56. Returns 1. */
 s32 func_0034D600(MsgBuf *pkt) {
-    msg_buf_put_number(pkt, 0x56, D_00504188, 3);
+    msg_buf_put_number(pkt, 0x56, g_side_level_sum, 3);
     return 1;
 }
 
