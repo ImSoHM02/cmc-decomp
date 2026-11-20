@@ -1307,6 +1307,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_second_entry_sh
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_10);
 
+/* Resets the player's card parts and item slots and gives the starting set (returns 1).
+ * Two card lists come first from the battle manager's message table (msg_get group 9, messages 9
+ * and 8; u16 card ids ended by 0xFFFF). Then every item slot (state + 0x2D8) loses present and
+ * flag1 and gets level 1, every card record (+0x198) level 1, every part record (+0xF08) loses
+ * present, and g_money becomes 1000. With game flag 0x461 set, each card of list 8 gets all five
+ * of its part records (present, kind 1, value 0, not slotted); with 0x46B set (and 0x461 clear)
+ * only the first two. Each card of list 9 then has its first present, unslotted part marked
+ * slotted and put in the next item slot (id, sub = part number, up to 50). With neither flag set
+ * nothing is given. What the two flags stand for is open. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_11);
 
 /* Fills D_004933B0 with the present card slots of the side whose turn it is (op[0] < 0x80; 0 also

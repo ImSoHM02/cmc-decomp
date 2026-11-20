@@ -1000,7 +1000,16 @@ s32 script_op_board_cam_mode_restore(void) {
     return 1;
 }
 
-/* Geometry test for func_003B0460 (asm only): uses vec3_plane_distance and func_003D7470; not worked out. */
+/* Pushes a sphere of radius `radius` at `pos` (moved there from `prev`) out of a triangle (three
+ * vec4 corners at `tri`) and returns -1 (out of reach), 0 (contact point outside the triangle) or
+ * 1 (pushed); func_003B0460 calls it for igGeometry triangles.
+ * It takes the unit normal of the triangle (func_001DC880, a cross product), the signed distance of
+ * `pos` from its plane (vec3_plane_distance) and the move's crossing time t (func_003D7470 with
+ * radius - 0.2); it returns -1 when the distance is at least `radius` and t is not in 0..1.
+ * The contact point is `pos` dropped onto the plane, or with `swept` set and t in 0..1 the point
+ * at t on the move from `prev` dropped onto it; three edge tests (cross products against the
+ * normal) decide whether it lies inside the triangle.
+ * Inside, `pos` becomes the contact point plus (radius + 0.05) along the normal, keeping its own y. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AFC80);
 
 /* Creates the 0xB0-byte ray probe game_init stores in g_ray_probe, with its igRay, igAABox,

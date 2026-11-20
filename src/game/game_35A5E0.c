@@ -1147,6 +1147,14 @@ void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3) {
     }
 }
 
+/* Makes a flat-shaded model of a board grid and returns its attribute set (script_op_board_stage_rebuild
+ * gives it g_board->grids[0]). board_grid_build_mesh gives the triangles; a new igAttrSet gets the
+ * blend function, texture state and lighting state turned off and an igGeometry with a triangle
+ * geomattr (geomattr_create, three vertices each). Each triangle's vertex colour (alpha 0x80) comes
+ * from its normal and the cell under its centre: a shade of 4 for a top face, 3 for a wall facing
+ * x and 2 for one facing z (the sample point moved 5 units along that axis), times the per-channel
+ * factors of the cell's tile set (high byte of the cell id, cases 3-11 of jtbl_004592A0; grey for
+ * the others). The mesh buffer is freed afterwards. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00361BA0);
 
 /* Marks the cells the actor can move to with cell flag 1: walks the steps of its move pattern
@@ -1188,9 +1196,17 @@ void board_mark_effect_range_all(UnkActor *actor, s32 arg1) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_mark_effect_range_all);
 #endif
 
-/* Sets cell flag 0x80 on cells picked from the card's record in D_0041AB90 and the range
- * patterns, reading D_004934EF/D_004934F0; only cards of record kind 3 run it
- * (func_00364D60). How the 0x80 cells differ from the 0x40 ones is not read yet. */
+/* Marks with cell flag 0x80 the line of a direction-form card effect (record kind 3, through
+ * func_00364D60) that starts at the chosen direction cell D_004934EF/D_004934F0, which
+ * ai_choose_effect_targets and ai_pick_effect_move set; the second argument is the pass, as in
+ * board_mark_effect_range (tables D_004170D0 and D_00417130 give the pattern and its length).
+ * First it clears bits.bit1 (byte 0x0E) of every cell and sets it on the cells of the other side's live actors
+ * (16-31 for owner 0, else 0-15); a pattern's z steps are negated for owner 1.
+ * Then it walks the pattern's 4-byte entries (dx, dz, -, next): the entry whose cell is in the
+ * grid, board_tile_solid and the chosen cell gets 0x80, and the cells along its `next` chain get
+ * 0x80 where they already have 0x40, the chain stopping after a cell with bits.bit1 (an enemy) unless
+ * bit 7 of the record's byte 1 is set (the effect passes through). Card 0x115 picks its record by
+ * level. The loop after the chain (entries after the chosen one) is not fully read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00363BD0);
 
 /* Clears cell flag 1 and every cell's mark, runs board_mark_move_range on actor `index`, sets board

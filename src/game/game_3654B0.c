@@ -117,8 +117,11 @@ void func_003654B0(void) {
 void func_003654C0(void) {
 }
 
-/* Builds the board geometry kept at ref5C (quads through vtxwriter_put_quad over g_board) and returns it;
- * what it shows is not known yet. */
+/* Makes the flat border around the current grid that the board keeps at ref5C and returns its
+ * attribute set: a new igAttrSet with a blend function (flag 0x20000000), the texture, lighting and
+ * depth states set to 0 and an igGeometry of four quads (vtxwriter_put_quad, 16 vertices), all in the
+ * board's colour at 0x50. The quads lie at height 5 and reach 300 units out from each edge of the
+ * w x h grid (cells 10 units wide), their ends slanted so they meet at the corners. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003654D0);
 
 /* For each of the 32 used board actors (g_board_actors) with a second stage entry (actor +0x204), puts that entry
