@@ -4164,3 +4164,5 @@ func_001B5990	ig_psx2_visual_context_set_renderlist_mode	function	namefill5	whol
 func_0021E160	ig_geometry_attr_get_index_array	function	namefill5	whole body `return attr->_indexArray;` on igGeometryAttr::_indexArray (src/alchemy/alchemy_1DDC30.c)
 func_002AE540	clip_get_wait	function	namefill5	whole body `return clip->wait;` on Clip::wait (src/game/game_2AB7A0.c)
 func_00326690	light_get_transform	function	namefill5	whole body `return light->transform;` on Light::transform (src/game/game_3239B0.c)
+# namefill5, 2026-11-20 (script dispatchers whose handlers are now all named; build/namefill5/disp.py lists each func_ dispatcher's handlers)
+func_002F57F0	script_op_var	function	namefill5	dispatcher of D_00416000 (copied to the stack) by g_script_subop, entry 28 of g_script_ops: all 13 handlers read or write the script variables g_script_vars (script_op_vars_reset/next/prev, script_op_var_set, script_op_var_arith, script_op_var_compare, script_op_jump_on_var, script_op_var_random and the rest)

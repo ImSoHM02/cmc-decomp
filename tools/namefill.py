@@ -42,6 +42,16 @@ candidates it left out and why. The passes:
                vfunc of the same class keeps its class and signature (`method__<class><sig>`);
                a C-linkage `func_X` becomes snake_case `ig_class_method` (as `ig_object_release`).
                Constructors, destructors and game-code functions are left out.
+  7 nops       Empty script handlers (ruling read18): a `script_op_<table>_<index>` or `func_X`
+               that is one entry of a code table whose address a game function takes while it
+               reads the script's argument bytes and calls through a register, and whose whole
+               asm body sets $v0 to a constant and returns, at most after moving g_script_pos
+               forward by a constant, becomes `script_op_nop_<table>_<index>`; the evidence
+               gives the value and the operand bytes skipped.
+
+--report [FILE] lists each game unit's functions still under placeholder names (func_,
+script_op_<table>_<n>, vfuncXX) with address, size and state (default
+build/namefill/placeholders.txt).
 
 Rows of the units other lanes are naming by hand (SKIP_UNITS), names that already have a row in
 config/renames.tsv and new names that would collide are left out. --sample K prints K random
