@@ -71,7 +71,7 @@ extern char g_pads[];
 void func_002AB330(void *arg0, s32 arg1);
 void snd_voice_cancel_queued(void);
 s32 snd_voice_is_playing(void);
-void snd_voice_stop(void);
+s32 snd_voice_stop(void);
 void flag_clear(u16 flag);
 
 int rand(void);
@@ -80,7 +80,7 @@ void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
 GlyphUnitList *__ct__7IntListFv(GlyphUnitList *list);
 void __dt__7IntListFv(void *list, s32 flags);
-void intlist_append(GlyphUnitList *list, s32 index);
+s32 intlist_append(GlyphUnitList *list, s32 index);
 
 }
 

@@ -48,7 +48,7 @@ void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **
 
 UnkVec4 *xform_get_angles(CamNode *cam);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void cam_pose_copy(CamPose *dst, CamPose *src);
+CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 
 void camera_set_state(s32 mode, u8 index);
 s32 func_0036DEF0(CamNode *cam);

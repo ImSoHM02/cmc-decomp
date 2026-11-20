@@ -95,7 +95,7 @@ void func_0014F610(void *p);
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void xform_reset(CamNode *node);
 CamNode *camera_node_init(CamNode *node);
-void camera_node_delete(CamNode *node, s32 flags);
+CamNode *camera_node_delete(CamNode *node, s32 flags);
 void camera_node_copy_slot(CamNode *node, s32 index);
 void cam_stop_anims(CamNode *node);
 CamNode *camera_nodes_create(CamNode **slots, s32 index);

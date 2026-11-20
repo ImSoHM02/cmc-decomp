@@ -13,7 +13,7 @@
 #include "game/board.h"
 #include "game/battle.h"
 extern "C" {
-void anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
+u32 anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
 }
 /* The parent pointer at 0x34 the three kinds of object share (view). */
 typedef struct UnkParented {
@@ -268,7 +268,7 @@ extern "C" {
 void anim2d_free_insts(Anim2D *anim);
 s32 anim2d_release_battle_obj(Anim2D *anim);
 void anim_stop_in_range(u32 start, u32 end);
-void anim2d_inst_array_free(void ***insts, u32 *count);
+u32 anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
 s32 anim2d_pass_res(Anim2D *item);
 void *anim2d_res_delete(void *sound, s32 flags);
@@ -589,7 +589,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_start);
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_rewind);
 
 extern "C" {
-void anim2d_inst_array_free(void ***insts, u32 *count);
+u32 anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void camera_node_enable(CamNode *node, s32 on);
@@ -754,7 +754,7 @@ extern "C" Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s16 flags) {
 
 extern "C" s32 anim2d_texture_bytes(struct Anim2D *item, s32 arg1);
 extern "C" void scene_list_push(void *renderer, s32 layer, void *node);
-extern "C" void clip_tick(Clip *clip, s32 arg1);
+extern "C" s32 clip_tick(Clip *clip, s32 arg1);
 extern "C" void *g_scene;
 
 /* The texture bytes of all 32 animations (anim2d_texture_bytes); anim2d_res_on_loaded keeps it under

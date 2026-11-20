@@ -388,6 +388,15 @@ clang 18 parses every game and runtime unit as MWCC 2.3 sees it (C++, `-DNON_MAT
 - Layouts differ for polymorphic classes only: clang puts the vtable pointer at 0, MWCC after the members (Track's at 0xA4). Every other field offset comment in include/game and the unit views matches clang.
 - `-fdump-record-layouts-complete` crashes clang 18 on a class template pattern (igRef<T>); `clangast.py` instead takes `sizeof` of every named record in a probe file and uses plain `-fdump-record-layouts`.
 - The JSON AST writes a location's file and line only when they change, in output order: walk it in order. A MemberExpr has no `loc`; the member name is its range's end. A constructor's mem-initializer has no location at all (`fieldref.py` finds `name(` in the constructor's text).
+- A decl's `mangledName` equals its name exactly when it has C linkage (or is a namespace-scope variable): `tools/protocheck.py` keys on that. A function's `type.qualType` keeps the typedef spellings (`u32 (s32)`); only a top-level typedef gets a `desugaredQualType`, so resolve typedefs inside pointers and parameter lists from the unit's own `TypedefDecl`s. `extern "C" T x;` without braces carries no `storageClass` but is not a definition: read the `LinkageSpecDecl`'s `hasBraces`.
+
+### C linkage hides signature mismatches
+
+An `extern "C"` symbol (and every symbol of a C unit) is named without its types, so MWCC 2.3 and the linker accept a unit that declares a function or global with another type than its definition (protocheck1: 461 mismatches across 56 units at the first run). What the declaration changes in the caller's code is only what the caller does with it:
+- A return type the caller ignores changes nothing: `void f()` and `s32 f()` give the same call (69 prototype lines fixed in protocheck1, byte-identical). A used return value is read from `$v0` (int, pointer) or `$f0` (float), which is how `protocheck.py` tells a `void` function in asm (not yet checked: what a narrower declared return type adds to the caller).
+- Integer arguments are converted by the caller to the declared parameter type, so a declared `u8` where the definition takes `s32` can add or drop a mask at the call (not yet seen in a build).
+- Float arguments go in `$f12`, `$f13`.. and integer ones in `$a0`.., each counted separately, so a prototype that puts the float first or last is the same call.
+- An object declared `u8` where it is `s8[]` or a struct gives the load the declared width and sign (`lbu` for `u8`, `lb` for `s8`); a declared array takes its address with `lui`/`addiu` and indexes, a scalar loads it.
 
 **Data words in splat 0.50.1 / spimdisasm 1.42.4 (lane relocscan1).** For a word in a data
 section, spimdisasm's section analysis (`MipsSectionData.analyze`) makes a new label for any

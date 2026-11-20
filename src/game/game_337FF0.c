@@ -147,7 +147,7 @@ void func_0014F610(void *p);
 void track_apply_colors(void *arg0);
 void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
 s32 flag_test(u16 flag);
-void lightset_delete(EntryLightSet *set, s32 flags);
+EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
 void lightset_remove_light(EntryLightSet *set, s32 arg1);
 s32 actor_set_clip(UnkActor2 *actor, s32 value);
 void actor_set_clip_by_index(UnkActor2 *arg0, s32 index);
@@ -731,7 +731,7 @@ extern "C" s32 actor_set_ref(UnkActor2 *actor, s32 index, igRef<igObject> value)
 }
 
 extern "C" {
-void image2d_init(void *obj);
+void *image2d_init(void *obj);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_pause(StageEntry *entry);
@@ -1113,7 +1113,7 @@ typedef struct UnkOwnerReq {
 } UnkOwnerReq;
 
 extern "C" {
-void fader_delete(void *p, s32 flags);
+void *fader_delete(void *p, s32 flags);
 void __dt__7IntListFv(void *p, s32 flags);
 void *stage_entry_delete(void *p, s32 flags);
 s32 request_destroy_owned(UnkOwnerReq *req);

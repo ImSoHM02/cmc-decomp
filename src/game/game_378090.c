@@ -988,7 +988,7 @@ typedef struct UnkPadView {
 } UnkPadView;
 
 extern "C" {
-void snd_queue_command(u32 command);
+s32 snd_queue_command(u32 command);
 void script_op_settings_marks(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 script_op_settings_menu(void);
 }

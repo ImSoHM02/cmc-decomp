@@ -121,7 +121,7 @@ void func_00106D50(void);
 void func_001C3BE0(igObject *context, s32 arg1, s32 arg2);
 void sprite_reset(struct UnkSprite *sprite, s32 arg);
 extern char D_00441A60[];
-void vtx_write_rect(void *vertices, u16 start, f32 *rect, UnkRGBA *colors, s32 arg, f32 z);
+s32 vtx_write_rect(void *vertices, u16 start, f32 *rect, UnkRGBA *colors, s32 arg, f32 z);
 extern s32 D_004419E0[][2];
 extern s32 D_004419E4[][2];
 void func_001B8B80(void *attr, s32 arg);
@@ -145,7 +145,7 @@ static inline igObject *UnkScene_psx2Context(igObject *object) {
 extern "C" {
 
 void *memcpy(void *dst, const void *src, u32 n);
-void anim_stop_value(void *value);
+s32 anim_stop_value(void *value);
 s32 anim_find_in_range(u32 start, u32 end);
 void light_set_color(s32 index, UnkRGBA *color, s32 frames, s32 packed);
 

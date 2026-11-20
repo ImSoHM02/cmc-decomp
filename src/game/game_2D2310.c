@@ -70,7 +70,7 @@ s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s3
 s32 actor_find_free(s32 start);
 u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
-void actor_set_clip(StageEntry *entry, s32 anim);
+s32 actor_set_clip(StageEntry *entry, s32 anim);
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 
@@ -133,8 +133,8 @@ void xform_turn_to_angles(void *pose, f32 *angles, s32 time, s32 mode);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
 s32 actor_card_variant_id(UnkActor *actor, s32 id);
 s32 actor_element_variant_id(UnkActor *actor, u16 id);
-void cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
-void cam_anim_clear_clips(s32 a);
+s32 cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
+s32 cam_anim_clear_clips(s32 a);
 void camera_set_state(s32 a, s32 b);
 
 s32 script_op_nop_4155F0_78(void);
