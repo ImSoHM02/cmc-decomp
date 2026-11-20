@@ -14,5 +14,6 @@ Open, in order:
 - viewclust1's other folds: g_board, g_scene (new scene.h), StageEntry, CamNode, Anim2D, the
   image bank, the g_light_set light.
 - Including a header can clash with a unit's extern "C" prototypes and with views viewclust does
-  not see (plain byte arrays): build once early.
+  not see (plain byte arrays): build once early. game_2E7D50 and game_385700 still declare
+  `u8 g_card_data[][0x1C]`: fold them into CardData next.
 Scripts: build/fold1/fold_msg.py, fold_card.py, fold_form.py (one-shot edits).
