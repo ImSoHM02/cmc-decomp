@@ -817,27 +817,6 @@ s32 func_0033AFB0(UnkActor2 *actor) {
  * read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
-class UnkAnimTarget337 : public igObject {
-public:
-    virtual void vfunc54();
-    virtual void vfunc58();
-    virtual void vfunc5C();
-    virtual void vfunc60();
-    virtual void vfunc64();
-    virtual void vfunc68();
-    virtual void vfunc6C();
-    virtual void vfunc70();
-    virtual void vfunc74();
-    virtual void vfunc78();
-    virtual void vfunc7C(void *value);
-};
-
-typedef struct UnkAnim337 {
-    /* 0x00 */ char pad00[0x20];
-    /* 0x20 */ f32 value[4];
-    /* 0x30 */ UnkAnimTarget337 *target;
-} UnkAnim337;
-
 typedef struct UnkVec4f337b {
     f32 x, y, z, w;
 } UnkVec4f337b;
@@ -854,7 +833,7 @@ s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode);
 /* actor_fade_to's colour twin: starts the actor's light set (made on first use) towards the
  * colour `rgba` (red, green and blue over 255, alpha over 128) over `time`. */
 extern "C" s32 actor_fade_color(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
-    UnkAnim337 *anim;
+    EntryLight *light;
     void *mem;
     UnkVec4f337b color;
 
@@ -897,10 +876,10 @@ extern "C" s32 actor_fade_color(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) 
     color.y = (u32)rgba[1] / 255.0f;
     color.z = (u32)rgba[2] / 255.0f;
     color.w = (u32)rgba[3] / 128.0f;
-    anim = (UnkAnim337 *)actor->lights->lights[1];
-    anim_value_start(anim->value, &color, time, 10, mode);
+    light = actor->lights->lights[1];
+    anim_value_start(&light->color1, &color, time, 10, mode);
     if (time == 0) {
-        anim->target->vfunc7C(anim->value);
+        light->ref30->setAmbient(light->color1);
     }
     return 0;
 }
@@ -911,7 +890,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_fade_color);
 /* Starts light 1 of the actor's light set (made on first use, from unkC4 and, with no clip set, the
  * objects at unkD4) towards `target` over `time`; with no time the target is applied at once. */
 s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode) {
-    UnkAnim337 *anim;
+    EntryLight *light;
     void *mem;
 
     if (actor->lights == NULL) {
@@ -949,10 +928,10 @@ s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode) {
         c.w = 1.0f;
         lightset_set_light(set, 1, &a, &b, &c);
     }
-    anim = (UnkAnim337 *)actor->lights->lights[1];
-    anim_value_start(anim->value, target, time, 10, mode);
+    light = actor->lights->lights[1];
+    anim_value_start(&light->color1, target, time, 10, mode);
     if (time == 0) {
-        anim->target->vfunc7C(anim->value);
+        light->ref30->setAmbient(light->color1);
     }
     return 0;
 }
