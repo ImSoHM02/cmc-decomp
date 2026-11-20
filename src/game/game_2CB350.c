@@ -49,7 +49,6 @@ extern s32 (*jtbl_004155F0[])(void);
 
 extern UnkBits8 g_settings;
 extern igVec4f D_00493650;
-extern StageEntry *g_board_markers[4];
 extern u16 g_selected_actor;
 extern u8 g_board_marker_flags;
 extern FogSet *g_fog_set;
@@ -91,9 +90,6 @@ extern u16 D_0048FDB8;
 extern u8 D_0048FDBC;
 extern s32 D_0048FDD0;
 extern UnkActorRecord D_0048FF80[];
-extern f32 D_004FE940;
-extern f32 D_004FE944;
-extern f32 D_004FE948;
 extern void **g_light_set;
 void *operator_new(u32 size);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
@@ -223,9 +219,9 @@ s32 script_op_markers_release(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (g_board_markers[i]) {
-            stage_entry_stop(g_stage, stage_find_entry(g_stage, g_board_markers[i]));
-            g_board_markers[i] = 0;
+        if (g_board_markers.entries[i]) {
+            stage_entry_stop(g_stage, stage_find_entry(g_stage, g_board_markers.entries[i]));
+            g_board_markers.entries[i] = 0;
         }
     }
     g_board_marker_flags = 0;
@@ -285,7 +281,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_entry_load);
 
 /* Multi-step: asks the archive for a file (file_load_start), waits for it, builds the board from it
  * (board_load), waits for the board's entry and shows the board; the marker position
- * D_004FE940 is reset at the start. */
+ * g_board_markers.pos is reset at the start. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_load);
 
 #ifdef NON_MATCHING
@@ -625,10 +621,10 @@ s32 script_op_board_cell_effect(void) {
             arg = op[3];
             g_script_data.pos += 4;
         } else {
-            x = D_004FE940;
+            x = g_board_markers.pos.x;
             arg = op[1];
-            y = D_004FE944;
-            z = D_004FE948;
+            y = g_board_markers.pos.y;
+            z = g_board_markers.pos.z;
             g_script_data.pos += 2;
         }
         pos[0] = x;

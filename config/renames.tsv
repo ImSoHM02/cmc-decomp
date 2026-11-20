@@ -5032,3 +5032,5 @@ vfunc14C__12igMemoryPoolFv	getEventTracker__12igMemoryPoolFv	function	aread8	sam
 vfunc150__17igStackMemoryPoolFP14igEventTracker	setEventTracker__17igStackMemoryPoolFP14igEventTracker	function	aread8	same virtual as vfunc150__17igArenaMemoryPoolFP14igEventTracker (renamed setEventTracker in this block)
 vfunc154__17igStackMemoryPoolFv	getPoolIndex__17igStackMemoryPoolFv	function	aread8	same virtual as vfunc154__17igArenaMemoryPoolFv (renamed getPoolIndex in this block)
 vfunc158__17igStackMemoryPoolFi	setPoolIndex__17igStackMemoryPoolFi	function	aread8	same virtual as vfunc158__17igArenaMemoryPoolFi (renamed setPoolIndex in this block)
+# fold14, 2026-11-20
+g_board_markers	g_board_marker	data	fold14	one BoardMarker object (0x80 bytes, board_marker_reset memsets it): the marker and cursor entries, the cursor cell and position, the selected actor and the marker flags

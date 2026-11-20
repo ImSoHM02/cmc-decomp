@@ -4,6 +4,7 @@
 #include "game/stage.h"
 #include "game/orient.h"
 #include "game/camera.h"
+#include "game/board.h"
 
 /* The camera's states: camera_set_state picks a mode or a per-frame handler for g_camera (the
  * handlers below, one per state, ease it towards the board marker or run the debug camera), and
@@ -39,7 +40,6 @@ struct UnkNode {
 extern "C" {
 
 extern u16 g_pad_held;
-extern UnkVec3 D_004FE940;
 extern u8 g_board_marker_flags;
 extern UnkVec3 D_004FE9C0;
 extern void *_Meta__8igCamera;
@@ -170,15 +170,15 @@ s32 func_0036DF50(CamNode *cam) {
     return 5;
 }
 
-/* Camera states 11 and 12: eases the position towards D_004FE940, the board marker's world
+/* Camera states 11 and 12: eases the position towards g_board_markers.pos, the board marker's world
  * position (marker g_board_markers + 0x30), while bit 0 or 2 of the marker's g_board_marker_flags is set; returns 5. */
 #ifdef NON_MATCHING
 s32 camera_state_follow_marker(CamNode *cam) {
     if (g_board_marker_flags & 5) {
         igVec4f *pos = &cam->cur.target;
-        pos->x += 60.0f * ((D_004FE940.x - pos->x) / 4.0f) / 30.0f;
-        pos->y += 60.0f * ((D_004FE940.y - pos->y) / 32.0f) / 30.0f;
-        pos->z += 60.0f * ((D_004FE940.z - pos->z) / 4.0f) / 30.0f;
+        pos->x += 60.0f * ((g_board_markers.pos.x - pos->x) / 4.0f) / 30.0f;
+        pos->y += 60.0f * ((g_board_markers.pos.y - pos->y) / 32.0f) / 30.0f;
+        pos->z += 60.0f * ((g_board_markers.pos.z - pos->z) / 4.0f) / 30.0f;
     }
     return 5;
 }

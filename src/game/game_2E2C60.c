@@ -30,7 +30,6 @@ extern s32 (*jtbl_00415E80[])(void);
 
 extern u16 g_pad_held;
 extern u16 g_selected_actor;
-extern u16 D_004FE968;
 extern u32 D_004FEAA8[];
 extern UnkActor D_00502DB0;
 extern s16 D_00504090;
@@ -260,7 +259,7 @@ s32 script_op_nop_415E10_5(void) {
     return 1;
 }
 
-/* Sets the attack's actors by op[0]: 0 target = the selected actor (D_00502DB0 when D_004FE968
+/* Sets the attack's actors by op[0]: 0 target = the selected actor (D_00502DB0 when g_board_markers.id2
  * is 0xFFFF), 1 attacker = the current actor, 2 swaps attacker and target (both pairs), 4 target =
  * the selected actor. */
 s32 script_op_attack_select(void) {
@@ -269,7 +268,7 @@ s32 script_op_attack_select(void) {
 
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
-        if (D_004FE968 != 0xFFFF) {
+        if (g_board_markers.id2 != 0xFFFF) {
             g_attack.target = &g_board_actors[g_selected_actor];
         } else {
             g_attack.target = &D_00502DB0;

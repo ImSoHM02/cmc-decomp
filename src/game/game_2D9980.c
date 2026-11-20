@@ -136,10 +136,6 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
 }
 extern "C" {
 extern u8 D_004933B0;
-extern StageEntry *g_board_markers[4];
-extern f32 D_004FE940;
-extern f32 D_004FE944;
-extern f32 D_004FE948;
 void func_002DBD90(u8 *x, u8 *z);
 void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 }
@@ -754,17 +750,17 @@ s32 script_op_4157B0_43(void) {
             g_actor_set.menu.unk04 = 0;
             g_actor_set.menu.count = 1;
             func_002DBD90(&x, &z);
-            board_marker_move_to_cell(g_board_markers, x, z);
-            pos.x = D_004FE940;
-            pos.y = D_004FE944;
-            pos.z = D_004FE948;
+            board_marker_move_to_cell(&g_board_markers, x, z);
+            pos.x = g_board_markers.pos.x;
+            pos.y = g_board_markers.pos.y;
+            pos.z = g_board_markers.pos.z;
             pos.w = 1.0f;
-            xform_move_to(g_board_markers[0], &pos, 0, 0);
-            pos2.x = D_004FE940;
-            pos2.y = D_004FE944;
-            pos2.z = D_004FE948;
+            xform_move_to(g_board_markers.entries[0], &pos, 0, 0);
+            pos2.x = g_board_markers.pos.x;
+            pos2.y = g_board_markers.pos.y;
+            pos2.z = g_board_markers.pos.z;
             pos2.w = 1.0f;
-            xform_move_to(g_board_markers[1], &pos2, 0, 0);
+            xform_move_to(g_board_markers.entries[1], &pos2, 0, 0);
             g_script_data.pos += 4;
             return 0x81;
         }
