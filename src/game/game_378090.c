@@ -479,6 +479,23 @@ s32 script_op_4171B0_6(void) {
     return 1;
 }
 
+/* Script opcode with a sub-op byte (0-13) around the attack preview's target D_00505220 and the
+ * bits of D_00505221 (bit 3 and a 3-bit value); the conditional ones jump by the s16 after the
+ * sub-op or step 3 bytes on. Mixed, so it keeps its placeholder (ruling read45).
+ * - 0/1 set and clear bit 3; 2 waits (0x80) while bit 3 or the value is set, clearing bit 3;
+ *   3 jumps when both are set and clears them; 4 jumps when bit 3 is set, 6 when it is clear; 5 sets the
+ *   value to 1 and clears bit 3.
+ * - 7 waits while bit 3 is set and the target is still the selected actor (g_board_marker 0x56)
+ *   with D_00505386 clear, then clears game flag 0x474 (flag_clear); 8 makes the selected actor
+ *   the target.
+ * - 9 jumps unless board_cursor_hit_test (with jtbl_00459470) returns 1, 2 or 4.
+ * - 10 makes the actor of card list row D_004934D2 (D_004933B0) the target and copies the
+ *   player's card entry (g_battle_state, 10 bytes per actor at 0x19E: 9-bit card id and low
+ *   nibble) into its record at 0x130, with record bit 3 set unless the card is 0x115.
+ * - 11 steps on when the target is on another side than g_current_actor and either switch 0x445
+ *   is not 2 with g_battle_player 1, or the target's cell has board flag 0x10 (attack range);
+ *   else it jumps. 12 jumps when D_004FE121 is 0; 13 jumps by the first s16 for an owner-0
+ *   target, else by the second. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_7);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_8);

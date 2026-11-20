@@ -945,11 +945,17 @@ s32 script_op_menu_box_width(MsgBuf *pkt) {
     return 1;
 }
 
-/* Screen op: builds two stack copies of the selected actor (g_current_actor; actor_set_card,
- * actor_recalc_stats_mode), adds tile and cell bonuses (actor_add_tile_bonus_mode,
- * actor_add_cell_bonus_at) for the cursor cell to one of them, and writes numbers from both
- * (msg_buf_put_digits); most likely the stats the actor would have on the cursor cell, not
- * confirmed. */
+/* Screen op: writes how two stats of g_current_actor (0x142 and 0x144) would change on the cursor
+ * cell, as a signed number each.
+ * - Two stack copies of the actor (its words from 0x134 and its record at 0x130) get the card
+ *   (actor_set_card) and actor_recalc_stats_mode; only the second gets the tile bonus
+ *   (actor_add_tile_bonus_mode with terrain D_0048FF2E, or with 9 / 0x30 on boards 9 / 0xE when
+ *   the cursor cell has bit 6 of byte 0x0E) and the cell bonus at g_cursor_cell_x/_y
+ *   (actor_add_cell_bonus_at); both then take actor_effect_apply and actor_clamp_stats.
+ * - Each difference (second minus first; the first is 0 for card 0x115) is written as
+ *   0xF0 0x9B 0x9B 0x9B 0xF0 when 0, else as four digits (msg_buf_put_digits) whose first
+ *   non-blank one gets the sign glyph before it (0x7F above, 0x9B below), as read48's
+ *   stat-difference lines do. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344590);
 
 /* Screen op: the side bonuses of the cursor cell's tile (board_tile_side_bonus), one number per

@@ -1197,9 +1197,19 @@ s32 snd_driver_song_play(void) {
     return 1;
 }
 
-/* A sound command handler of g_snd_cmd_handlers (switch, jtbl_00441670) for the voice songs g_snd_voice_songs:
- * file reads into IOP heap blocks and the commands 0x040B0000 and 0x040F0000. Not yet read in
- * detail. */
+/* Sound command kind 0x02 (entry 2 of g_snd_cmd_handlers; the song opcodes queue it for groups
+ * below 0x80, before kind 0x03 starts the song): loads song `group << 8 | song` into the current
+ * voice song g_snd_voice_song in three steps (state D_0049BE94, jtbl_00441670); returns 1.
+ * - 0: a set that is playing or ramping (status 0x81-0x85) is stopped as snd_voice_song_stop does
+ *   (RPC 0x040F0000, IOP blocks at 0x28 freed); four SPU2 voice parameters are set through
+ *   func_0028F598, and the group and song go to the record's bytes 1/0 and D_0049D6BA/D_0049D6BB.
+ * - 1: allocates the four 0x10000-byte IOP blocks at 0x28, fills both 0x8000-byte halves of the
+ *   stream buffer at 0x38 with the 16-byte block D_00416330 and sends them to the first block
+ *   (func_00282EE0, func_00283020), tells the IOP the buffers (RPC 0x040B0000 with D_004FDA40),
+ *   resets the stream fields, and starts reading entry group & 0x7F of archive 0x1B into
+ *   D_004DD740 + set index * 0x10000 (file_load_start_at, source pointer 0x3C).
+ * - 2: once read, takes the size into 0x40, fills the first half (snd_voice_song_fill), advances
+ *   the half counters and drops the command from the ring. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300430);
 
 #ifdef NON_MATCHING
