@@ -39,8 +39,14 @@ type row gone from the code (folded away), a field row's struct gone, a second r
 earlier row applied. A field row's accesses the text resolver cannot type go to
 tools/fieldref.py (clang) when clang is available (RENAME_NO_CLANG=1 turns it off).
 
+A row whose old name a later change removed without the row being applied (fold15 made the
+labels D_004FE966 and D_004FE96A fields of g_board_marker) is retired, not deleted, since the
+table merges by union and a deleted row comes back: a sixth column `retired: why` (gatefp2).
+--apply and --check skip it without a word, --list prints the reason, and an unmarked copy of the
+same row (old, new and kind) that a merge brings back counts as retired too.
+
 --check lists every applied row's old name still present in those files (exit 1 if any).
---list prints each row's state (applied, pending, refused and why).
+--list prints each row's state (applied, pending, refused, stale or retired, and why).
 """
 import argparse
 import bisect
@@ -90,9 +96,13 @@ def load_rows(tsv=TSV):
             continue
         parts += [""] * (5 - len(parts))
         old, _, unit = parts[0].strip().partition("@")      # `UnkSlot4@game_317E20`: that unit only
+        # gatefp2: a last column `retired: why` retires the row (its old name is gone); any
+        # other text past the fifth column is the evidence's (a tab inside it)
+        status = parts[-1].strip() if len(parts) > 5 and re.match(r"retired\b", parts[-1].strip()) else None
+        evidence = "\t".join(parts[4:-1] if status else parts[4:]).strip()
         rows.append({"line": n, "old": old, "new": parts[1].strip(), "kind": parts[2].strip(),
-                     "lane": parts[3].strip() or lane, "block": lane, "evidence": parts[4].strip(), "bad": None,
-                     "unit": unit.split("/")[-1] or None})
+                     "lane": parts[3].strip() or lane, "block": lane, "evidence": evidence, "bad": None,
+                     "unit": unit.split("/")[-1] or None, "retired": status})
         if unit and parts[2].strip() not in ("type", "field"):
             rows[-1]["bad"] = "only a type or field row may be unit-scoped (old@unit)"
     return rows
@@ -1400,7 +1410,14 @@ def main():
     ap.add_argument("--tsv", help="read the rows from this file instead (for tests)")
     args = ap.parse_args()
 
-    rows = load_rows(Path(args.tsv) if args.tsv else TSV)
+    allrows = load_rows(Path(args.tsv) if args.tsv else TSV)
+    # retired rows are listed, never applied; the table's union merge can bring the unmarked
+    # copy of a retired row back from an older branch, and that copy retires with it
+    gone = {(r["old"], r["new"], r["kind"]): r["retired"] for r in allrows if r.get("retired")}
+    for r in allrows:
+        if not r.get("retired") and (r["old"], r["new"], r["kind"]) in gone:
+            r["retired"] = gone[(r["old"], r["new"], r["kind"])] + f" (line {r['line']} repeats a retired row)"
+    rows = [r for r in allrows if not r.get("retired")]
     syms = symbols()
     fl = files()
     texts = {p: rd(p) for p in fl}
@@ -1419,7 +1436,10 @@ def main():
         applied = [r for r in rows if not r["bad"] and r.get("applied")]
         bad = 0
         if args.list:
-            for r in rows:
+            for r in allrows:
+                if r.get("retired"):
+                    print(f"{r['lane'] or '-'}\t{r['old']}\t{r['new']}\t{r['retired']}")
+                    continue
                 why = r["bad"] or frefused.get(r["line"]) if r["kind"] == "field" else r["bad"]
                 state = (why if why.startswith("stale: ") else "refused: " + why) if why else ("applied" if r.get("applied") else "pending")
                 print(f"{r['lane'] or '-'}\t{r['old']}\t{r['new']}\t{state}")

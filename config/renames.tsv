@@ -1795,9 +1795,9 @@ func_00377A30	cell_snap	function	read6	snaps a position to the centre of its boa
 func_0032D660	actor_show	function	read6	shows or hides an actor (flag 2 and its stage entry)
 # read6, 2026-11-20
 g_script_step	g_script_subop	data	read6	g_script_data.args[0], the instruction's first operand byte: copied once when func_002DE070 decodes the instruction and never stored by a handler; it indexes the dispatchers' tables (the step is g_script_data.step, reset to 0 at decode)
-D_004FE966	g_selected_actor	data	read6	set from an actor code by script_op_415500_15, compared by script_op_415500_12; func_00328830 returns another code when the actor under the cursor is this one
+D_004FE966	g_selected_actor	data	read6	set from an actor code by script_op_415500_15, compared by script_op_415500_12; func_00328830 returns another code when the actor under the cursor is this one	retired: fold15 made it g_board_marker.selectedActor (include/game/board.h); the old name is gone
 D_004FE910	g_board_markers	data	read6	the four board-marker stage entries: loaded by script_op_415500_0, released by script_op_415500_14, D_004FE910 + 0x30 is the marker position (camera_state_follow_marker)
-D_004FE96A	g_board_marker_flags	data	read6	bit 0x20 set when script_op_415500_0 has loaded the markers, cleared with them by script_op_415500_14
+D_004FE96A	g_board_marker_flags	data	read6	bit 0x20 set when script_op_415500_0 has loaded the markers, cleared with them by script_op_415500_14	retired: fold15 made it g_board_marker.flags (include/game/board.h); the old name is gone
 UnkScriptState	ScriptState	type	read6	the interpreter's state object at g_script_data (include/game/script.h)
 UnkScriptReg	ScriptReg	type	read6	one of the eight script registers g_script_data.regs, read whole or by byte or halfword
 UnkColorWord	ColorWord	type	read6	a colour seen as the word func_00326870 takes (game_2CB350)

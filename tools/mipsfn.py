@@ -2375,7 +2375,7 @@ def canon_names(text):
             import rename
             # symbols only: field rows rename struct members, which never appear in a
             # relocation or a finding, and their short names (data, time) are common words
-            rows = [r for r in rename.load_rows() if r.get("new") and not r.get("bad")
+            rows = [r for r in rename.load_rows() if r.get("new") and not r.get("bad") and not r.get("retired")
                     and r.get("kind") in ("function", "data", "type")]
             back = {}
             for r in rows:
