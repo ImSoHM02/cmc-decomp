@@ -5032,3 +5032,8 @@ vfunc14C__12igMemoryPoolFv	getEventTracker__12igMemoryPoolFv	function	aread8	sam
 vfunc150__17igStackMemoryPoolFP14igEventTracker	setEventTracker__17igStackMemoryPoolFP14igEventTracker	function	aread8	same virtual as vfunc150__17igArenaMemoryPoolFP14igEventTracker (renamed setEventTracker in this block)
 vfunc154__17igStackMemoryPoolFv	getPoolIndex__17igStackMemoryPoolFv	function	aread8	same virtual as vfunc154__17igArenaMemoryPoolFv (renamed getPoolIndex in this block)
 vfunc158__17igStackMemoryPoolFi	setPoolIndex__17igStackMemoryPoolFi	function	aread8	same virtual as vfunc158__17igArenaMemoryPoolFi (renamed setPoolIndex in this block)
+# aread9, 2026-11-20
+vfunc54__6igNodeFv	getParentCount__6igNodeFv	function	aread9	igNode slot 0x54: whole body returns _parentList->_count (0 without a list); vfunc78 and vfunc60 use it as the parent count
+vfunc58__6igNodeFi	getParent__6igNodeFi	function	aread9	igNode slot 0x58: whole body returns ((igNode**)_parentList->_data)[index]; vfunc78 walks parents with it up to slot 0x54
+vfunc7C__6igNodeFP6igNode	addParent__6igNodeFP6igNode	function	aread9	igNode slot 0x7C: appends its argument to _parentList; igGroup::vfunc84 calls it on the child with the group before inserting the child
+vfunc80__6igNodeFP6igNode	removeParent__6igNodeFP6igNode	function	aread9	igNode slot 0x80: removes its argument from _parentList (find, then func_0013AA20), true when found; igGroup::vfunc24 calls it on each child with itself

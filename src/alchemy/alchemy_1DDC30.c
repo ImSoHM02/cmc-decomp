@@ -9595,6 +9595,7 @@ void igPsx2EnvironmentMapShader::arkRegisterFields() {
     _Meta->_writeProxy = igEnvironmentMapShader2::getClassMeta;
 }
 
+/* Returns the index of the track named name (an unnamed track compares as D_0042F108), or -1. */
 int igAnimation::getTrackIndex(const char* name) {
     int i;
     int count = _trackList->_count;
@@ -9607,6 +9608,8 @@ int igAnimation::getTrackIndex(const char* name) {
     return -1;
 }
 
+/* Makes a binding for the hierarchy that maps each bone, by name, to a track index (-1 when
+   absent); keeps it only when some bone was found, and returns the number found. */
 int igAnimation::createBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
     igAnimationBinding* created = igAnimationBinding::instantiateFromPool(NULL);
     func_001FC970(created, hierarchy);
@@ -9631,6 +9634,8 @@ int igAnimation::createBinding(igAnimationHierarchy* hierarchy, igAnimationBindi
     return bound;
 }
 
+/* Gives the animation's binding for the hierarchy, made on first use (createBinding), and
+   returns its bound-bone count. */
 int igAnimation::getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding) {
     igAnimationBinding* found = NULL;
     findBinding(hierarchy, &found);
@@ -9641,6 +9646,8 @@ int igAnimation::getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding*
     return createBinding(hierarchy, binding);
 }
 
+/* Looks up the binding kept for the hierarchy in _bindingList, skipping bindings whose 0x18
+   field is set (alch81); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding);
 
 void igTransformSequence1_5::vfunc108() {
@@ -9990,10 +9997,14 @@ igMatrix44f* igAnimationCombiner::vfunc58(igCommonTraversal* traversal, igActor*
     setHierarchyUpdated(false);
     return _animationCacheMatrixArray;
 }
+/* The update igActor's slot 0x8C runs through the animation system (slot 0x58), in assembly:
+   brings the combiner to the traversal's time (func_001FCE90), then builds the bone and blend
+   matrices from the result. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationCombinerFP17igCommonTraversalP7igActor);
 #endif
 
+/* Sets the _hierarchyUpdated flag. */
 void igAnimationCombiner::setHierarchyUpdated(bool hierarchyUpdated) {
     _hierarchyUpdated = hierarchyUpdated;
 }
@@ -10037,6 +10048,8 @@ bool igTransformSource::vfunc60(igQuaternionf* q, long time, int* extra, int ext
     return ok;
 }
 
+/* Returns the traversal's time: the user time when _userTimeState is set, else the global
+   timer's elapsed time (D_00470B38 slot 0x60). */
 long igTraversal::vfunc60() {
     if (_userTimeState) {
         return _timeLong;
@@ -10485,6 +10498,8 @@ extern "C" bool func_001FF3B0(igAnimationCombiner* combiner, igAnimation* animat
     return result;
 }
 
+/* Shutdown hook: when the combiner has its animation cache (slot 0x54), clears it
+   (func_001FECE0) and runs igObject's hook; otherwise does nothing. */
 void igAnimationCombiner::vfunc24() {
     if (vfunc54()) {
         func_001FECE0(this);
@@ -10689,6 +10704,9 @@ extern "C" void func_00200290(igAttrStack* stack) {
     stack->_cachedRenderPackage = NULL;
 }
 
+/* Empties every attribute stack (func_00200290), the incremental and root update lists and the
+   light updates, and gives every light-disable attribute back to its pool; nothing when the
+   manager has no stacks. */
 void igAttrStackManager::vfunc54() {
     if (_numAttrStacks > 0) {
         for (int i = 0; i < _numAttrStacks; i++) {
@@ -10702,6 +10720,8 @@ void igAttrStackManager::vfunc54() {
     }
 }
 
+/* Set-up hook: a new manager joins the global manager list D_00473C00 (made on first use) and
+   reads the registry's "simpleLightManagementState" into _simpleLightMgr. */
 void igAttrStackManager::vfunc20(int arg) {
     igObject::vfunc20(arg);
     if (!arg) {
@@ -10723,6 +10743,8 @@ void igAttrStackManager::vfunc20(int arg) {
     }
 }
 
+/* Shutdown hook: leaves the global manager list D_00473C00, frees the list when it is left
+   empty, then runs igObject's hook. */
 void igAttrStackManager::vfunc24() {
     int index = D_00473C00->find(this);
     if (index >= 0) {
@@ -11647,6 +11669,8 @@ extern "C" void func_002039C0(igBoundingBoxesMaker* maker, igObject* b, igAABox*
     func_00203400(box, maker->_skinnedBox, (igNode*)b, NULL, maker->_useWholeAnimation, maker->_setBoundingBoxes, maker->_time);
 }
 
+/* Returns the traversal's time: the top of _timeStack when a time is pushed, else the base time
+   (the user time or the global timer's), read once and buffered until setTimeLong. */
 #ifdef NON_MATCHING
 long igCommonTraversal::vfunc60() {
     if (_timeStack->_count == 0) {
@@ -12223,6 +12247,8 @@ void func_00207360(igMetaObject* meta) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00207370);
 
+/* Set-up hook: a new traversal takes the common function table D_00473CB0, turns matrix
+   optimization off and normal normalization on. */
 void igCommonTraversal::vfunc20(int arg) {
     igTraversal::vfunc20(arg);
     if (!arg) {
@@ -12249,10 +12275,12 @@ void func_00207720() {
     }
 }
 
+/* Passes the shutdown hook on to igTraversal. */
 void igCommonTraversal::vfunc24() {
     igTraversal::vfunc24();
 }
 
+/* Returns the sorter's display list for the traversal's attribute stacks (sorter slot 0x54). */
 igDisplayListAttr* igCommonTraversal::vfunc70() {
     return _sorter->vfunc54(_attrStack);
 }
@@ -12378,10 +12406,14 @@ void igCommonTraversal::vfunc54(igNode* node) {
     func_00201EF0(manager, stack, index);
     igTraversal::vfunc54(node);
 }
+/* Starts an apply (slot 0x54), in assembly: like igCompileTraversal's, it works from the clear
+   and projection-matrix attributes, pushes a model-view matrix (func_00207CB0) and refreshes an
+   attribute stack (func_00201EF0), then runs igTraversal's empty body. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFP6igNode);
 #endif
 
+/* Pushes a time onto _timeStack; slot 0x60 then answers with it until slot 0x7C pops it. */
 void igCommonTraversal::vfunc78(long time) {
     int index = _timeStack->getCount();
     igLongStack* stack = _timeStack;
@@ -12420,10 +12452,13 @@ void igCommonTraversal::vfunc58(igNode* node) {
     func_00201EF0(manager, stack, index);
     igTraversal::vfunc58(node);
 }
+/* Ends an apply (slot 0x58), in assembly: pops the model-view matrix (func_00207D50), refreshes
+   an attribute stack (func_00201EF0) and runs igTraversal's empty body. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__17igCommonTraversalFP6igNode);
 #endif
 
+/* Pops the top time off _timeStack (pushed by slot 0x78). */
 void igCommonTraversal::vfunc7C() {
     _timeStack->_count--;
 }
@@ -13236,6 +13271,8 @@ inline void igAttrStackManager::push(igAttr* attr) {
     stack->push(attr);
     func_00201EF0(this, stack, index);
 }
+/* Pops the top of the stack for the attribute's class and unit, running the stack's pop callback
+   on it first, then lets func_00201EF0 refresh the stack's current attribute. */
 inline void igAttrStackManager::pop(igAttr* attr) {
     int index = attr->_cachedUnitID + _attrStackIndexTable[attr->_cachedAttrIndex];
     igAttrStack* stack = ((igAttrStack**)_attrStacks->_data)[index];
@@ -20928,6 +20965,7 @@ extern "C" void func_0022E840(igTraversalFunctionList* list, igMetaObject* meta)
     }
 }
 
+/* Set-up hook: a new traversal takes the base function table D_00473FF8. */
 void igTraversal::vfunc20(int arg) {
     igObject::vfunc20(arg);
     if (!arg) {
@@ -20965,9 +21003,11 @@ extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
     return ((igTraversalFunction*)traversal->_travProcs->_data)[node->_handle](traversal, node);
 }
 
+/* Base body of slot 0x54, run by apply before the walk: empty. */
 void igTraversal::vfunc54(igNode* node) {
 }
 
+/* Base body of slot 0x58, run by apply after the walk: empty. */
 void igTraversal::vfunc58(igNode* node) {
 }
 
@@ -22544,6 +22584,7 @@ igMetaObject* igTraversal::getMeta() {
     return _Meta;
 }
 
+/* Sets the user time _timeLong. */
 void igTraversal::setTimeLong(long time) {
     _timeLong = time;
 }
@@ -22926,10 +22967,13 @@ igMetaObject* igFrustCullTraversal::getMeta() {
     return _Meta;
 }
 
+/* Sets the traversal's sorter (a counted reference). */
 void igCommonTraversal::vfunc6C(igSorter* sorter) {
     _sorter = sorter;
 }
 
+/* Sets the traversal's time: the base time (and a fresh read next time) when no time is pushed,
+   else the top of _timeStack. */
 void igCommonTraversal::setTimeLong(long time) {
     igLongStack* stack = _timeStack;
     if (stack->getCount() == 0) {
@@ -22979,22 +23023,27 @@ igMetaObject* igAnimationCombiner::getMeta() {
     return _Meta;
 }
 
+/* Returns the _hierarchyUpdated flag. */
 bool igAnimationCombiner::getHierarchyUpdated() {
     return _hierarchyUpdated;
 }
 
+/* Returns the bone matrix array. */
 igMatrix44f* igAnimationCombiner::getBoneMatrixArray() {
     return _boneMatrixArray;
 }
 
+/* Returns the address of bone matrix index, without a range check. */
 igMatrix44f* igAnimationCombiner::vfunc68(int index) {
     return &_boneMatrixArray[index];
 }
 
+/* Returns the blend matrix array. */
 igMatrix44f* igAnimationCombiner::getBlendMatrixArray() {
     return _blendMatrixArray;
 }
 
+/* Returns the address of blend matrix index, without a range check. */
 igMatrix44f* igAnimationCombiner::vfunc70(int index) {
     return &_blendMatrixArray[index];
 }
