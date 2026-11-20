@@ -37,7 +37,7 @@ Game headers it includes:
 
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 
 ## Globals

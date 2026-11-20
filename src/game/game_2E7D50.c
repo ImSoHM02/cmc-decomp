@@ -17,7 +17,7 @@ extern "C" u8 D_004933B0[];
 extern "C" void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 extern "C" s32 actor_card_variant_id(UnkActor *actor, s32 id);
 extern "C" s32 actor_element_variant_id(UnkActor *actor, u16 id);
-extern "C" UnkBattleState *g_battle_state_copies[2];
+extern "C" BattleState *g_battle_state_copies[2];
 #include "game/card.h"
 #include "game/board.h"
 #include "game/scene.h"
@@ -31,7 +31,7 @@ extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" void actor_set_clip(StageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> board_grid_make_model(void *size);
 /* A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_state_save copy it
- * whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). */
+ * whole). A unit view; BattleState now has the s64 too (vars.unk158). */
 typedef struct UnkBattleSave {
     /* 0x000 */ char pad000[0x158];
     /* 0x158 */ s64 unk158;
@@ -44,7 +44,7 @@ extern "C" s32 card_is_idle(void);
 
 /* A saved script context at g_script_saved (script_op_context_save): the battle state block, the script's
  * call stack, its current position as a pointer and the stack depth. */
-/* The first 0x198 bytes of the battle state block (battle.h's UnkBattleState). */
+/* The first 0x198 bytes of the battle state block (battle.h's BattleState). */
 typedef struct UnkBattleHead {
     /* 0x000 */ s32 unk0;
     /* 0x004 */ char pad004[0xB0];
@@ -909,8 +909,8 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk2C[14] = 'O';
         g_battle_state.players[0].unk2C[15] = 'L';
         g_battle_state.players[0].unk2C[16] = 0x1F;
-        g_battle_state.players[0].unk00 = 0;
-        g_battle_state.players[0].unk02 = 500;
+        g_battle_state.players[0].points = 0;
+        g_battle_state.players[0].pointsBound = 500;
         g_battle_state.players[0].unk11 = 1;
         g_battle_state.players[0].unk13 = 2;
         g_battle_state.players[0].unk12 = 2;
@@ -931,8 +931,8 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk24_4 = off;
         g_battle_state.players[0].unk25_0 = off;
         g_battle_state.players[0].unk14 = g_battle_state.players[0].unk1D;
-        g_battle_state.players[1].unk00 = 0;
-        g_battle_state.players[1].unk02 = 500;
+        g_battle_state.players[1].points = 0;
+        g_battle_state.players[1].pointsBound = 500;
         g_battle_state.players[1].unk11 = 0;
         g_battle_state.players[1].unk13 = 0;
         g_battle_state.players[1].unk12 = 0;
@@ -1009,8 +1009,8 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk2C[14] = 'O';
         g_battle_state.players[0].unk2C[15] = 'L';
         g_battle_state.players[0].unk2C[16] = 0x1F;
-        g_battle_state.players[0].unk00 = 0;
-        g_battle_state.players[0].unk02 = 500;
+        g_battle_state.players[0].points = 0;
+        g_battle_state.players[0].pointsBound = 500;
         g_battle_state.players[0].unk11 = 1;
         g_battle_state.players[0].unk13 = 2;
         g_battle_state.players[0].unk12 = 2;
@@ -1031,8 +1031,8 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk24_4 = off;
         g_battle_state.players[0].unk25_0 = off;
         g_battle_state.players[0].unk14 = g_battle_state.players[0].unk1D;
-        g_battle_state.players[1].unk00 = 0;
-        g_battle_state.players[1].unk02 = 500;
+        g_battle_state.players[1].points = 0;
+        g_battle_state.players[1].pointsBound = 500;
         g_battle_state.players[1].unk11 = 0;
         g_battle_state.players[1].unk13 = 0;
         g_battle_state.players[1].unk12 = 0;

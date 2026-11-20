@@ -351,7 +351,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
     } else {
         pkt->data[pkt->writePos++] = 0x87;
     }
-    msg_buf_put_digits(pkt, g_battle_state.players[who].unk02, 3);
+    msg_buf_put_digits(pkt, g_battle_state.players[who].pointsBound, 3);
     return 1;
 }
 
@@ -1208,12 +1208,12 @@ s32 script_op_menu_column_pos(MsgBuf *pkt) {
 /* Three times the same pair: player 0's points (players[0].unk00, D_004906A8) in three digits and a bar
  * length of points * 0x1400 / their bound (unk02). Returns 1. */
 s32 script_op_player_points_bar(MsgBuf *pkt) {
-    msg_buf_put_digits(pkt, g_battle_state.players[0].unk00, 3);
-    msg_buf_put_u16(pkt, g_battle_state.players[0].unk00 * 0x1400 / g_battle_state.players[0].unk02);
-    msg_buf_put_digits(pkt, g_battle_state.players[0].unk00, 3);
-    msg_buf_put_u16(pkt, g_battle_state.players[0].unk00 * 0x1400 / g_battle_state.players[0].unk02);
-    msg_buf_put_digits(pkt, g_battle_state.players[0].unk00, 3);
-    msg_buf_put_u16(pkt, g_battle_state.players[0].unk00 * 0x1400 / g_battle_state.players[0].unk02);
+    msg_buf_put_digits(pkt, g_battle_state.players[0].points, 3);
+    msg_buf_put_u16(pkt, g_battle_state.players[0].points * 0x1400 / g_battle_state.players[0].pointsBound);
+    msg_buf_put_digits(pkt, g_battle_state.players[0].points, 3);
+    msg_buf_put_u16(pkt, g_battle_state.players[0].points * 0x1400 / g_battle_state.players[0].pointsBound);
+    msg_buf_put_digits(pkt, g_battle_state.players[0].points, 3);
+    msg_buf_put_u16(pkt, g_battle_state.players[0].points * 0x1400 / g_battle_state.players[0].pointsBound);
     return 1;
 }
 

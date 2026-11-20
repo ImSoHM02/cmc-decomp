@@ -6115,7 +6115,7 @@ void igMaterialModeAttr::readFromContext(igVisualContext* context) {
 
 /* Slot 0x58 (apply): sets the matrix optimisation flag (0x1BD340). */
 void igMatrixOptStateAttr::apply(igVisualContext* context) {
-    func_001BD340(context, _enabled);
+    ig_psx2_visual_context_set_matrix_optimization_enable(context, _enabled);
 }
 
 /* Slot 0x60 (readFromContext): reads the matrix optimisation flag back (0x1BD3B0). */
@@ -6171,7 +6171,7 @@ void igVertexArray::setUsageFlags(unsigned int arg) {
 
 /* Slot 0x58 (apply): sets the number of passes (0x1BE2B0). */
 void igMultiPassStateAttr::apply(igVisualContext* context) {
-    func_001BE2B0(context, _numPasses);
+    ig_psx2_visual_context_set_multi_pass_num(context, _numPasses);
 }
 
 /* Slot 0x60 (readFromContext): reads igPsx2VisualContext's `_bMultiPassNum` back. */
@@ -6789,7 +6789,7 @@ igRef<igTextureAttr> igTextureInfo::vfunc5C(igTextureAttr** attr) {
 /* Slot 0x58 (apply): hands `_unitID`, `_isProjective` and `_m` to the visual context
    (igPsx2VisualContext's setters, called directly). */
 void igTextureMatrixAttr::apply(igVisualContext* context) {
-    func_001C4F20(context, _unitID, _isProjective);
+    ig_psx2_visual_context_set_current_texture_projective_state(context, _unitID, _isProjective);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(_unitID + 2, &_m);
 }
 

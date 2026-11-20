@@ -13796,7 +13796,7 @@ void igPsx2ScissorExt::vfunc6C(igContext* context) {
 
 /* Turns the scissor on or off: on, it sends the stored rectangle again; off, it sends the
    context's whole viewport (slot 0x2DC, 640 x 448 by default). */
-void igPsx2ScissorExt::vfunc70(bool enable) {
+void igPsx2ScissorExt::setScissorEnable(bool enable) {
     _scissorEnable = enable;
     if (enable) {
         vfunc78(_scissorOrgX, _scissorOrgY, _scissorWidth, _scissorHeight);
@@ -15117,19 +15117,19 @@ extern "C" void func_001BCB80(igPsx2VisualContext* context) {
     context->vfunc310(2, 4);
     context->vfunc2D8(0, 0, context->_iDisplayWidth, context->_iDisplayHeight, 0.0f, 1.0f);
     context->vfunc354(-1);
-    func_001BD340(context, true);
+    ig_psx2_visual_context_set_matrix_optimization_enable(context, true);
 }
 
 extern "C" void func_001C5090(igPsx2VisualContext* context, int a, bool b);
-extern "C" void func_001BDB80(igPsx2VisualContext* context, int sides);
-extern "C" int func_001BE000(igPsx2VisualContext* context, const igVec4f& value);
-extern "C" bool func_001BDFA0(igPsx2VisualContext* context, int state);
-extern "C" void func_001BE0D0(igPsx2VisualContext* context, bool on);
-extern "C" void func_001BE2B0(igVisualContext* visualContext, int numPasses);
-extern "C" void func_001BE130(igPsx2VisualContext* context, bool on);
-extern "C" void func_001BE160(igPsx2VisualContext* context, bool on);
-extern "C" void func_001C4F20(igVisualContext* visualContext, int unitID, bool projective);
-extern "C" void func_001BE280(igPsx2VisualContext* context, unsigned long matrix);
+extern "C" void ig_psx2_visual_context_set_render_sides(igPsx2VisualContext* context, int sides);
+extern "C" int ig_psx2_visual_context_set_color_scaler_value(igPsx2VisualContext* context, const igVec4f& value);
+extern "C" bool ig_psx2_visual_context_set_color_scaler_state(igPsx2VisualContext* context, int state);
+extern "C" void ig_psx2_visual_context_set_color_clamp_state(igPsx2VisualContext* context, bool on);
+extern "C" void ig_psx2_visual_context_set_multi_pass_num(igVisualContext* visualContext, int numPasses);
+extern "C" void ig_psx2_visual_context_set_alpha_blending_control(igPsx2VisualContext* context, bool on);
+extern "C" void ig_psx2_visual_context_set_alpha_blending_correction(igPsx2VisualContext* context, bool on);
+extern "C" void ig_psx2_visual_context_set_current_texture_projective_state(igVisualContext* visualContext, int unitID, bool projective);
+extern "C" void ig_psx2_visual_context_set_dither_matrix(igPsx2VisualContext* context, unsigned long matrix);
 extern "C" void func_001BD440(igPsx2VisualContext* context, int on);
 
 /* The base reset, then the PS2 groups in mask (texture unit 4, decal 0x40, 2, face 0x20) and the
@@ -15149,22 +15149,22 @@ void igPsx2VisualContext::vfunc354(int mask) {
         func_001BABC0(this, 0);
     }
     if (mask & 0x20) {
-        func_001BDB80(this, 2);
+        ig_psx2_visual_context_set_render_sides(this, 2);
     }
     igMatrix44f m;
     func_001D9A20(&m);
     func_001BC9C0(this, 0xE, &m);
     ig_psx2_visual_context_set_renderlist_mode(this, 0);
     igVec4f color(0.50196075f, 0.50196075f, 0.50196075f, 1.0f);
-    func_001BE000(this, color);
-    func_001BDFA0(this, 1);
-    func_001BE0D0(this, true);
-    func_001BE2B0(this, 0);
+    ig_psx2_visual_context_set_color_scaler_value(this, color);
+    ig_psx2_visual_context_set_color_scaler_state(this, 1);
+    ig_psx2_visual_context_set_color_clamp_state(this, true);
+    ig_psx2_visual_context_set_multi_pass_num(this, 0);
     ig_ps2_state_disable(0x17);
-    func_001BE130(this, false);
-    func_001BE160(this, false);
-    func_001C4F20(this, 0, false);
-    func_001BE280(this, 0x4071263571603524);
+    ig_psx2_visual_context_set_alpha_blending_control(this, false);
+    ig_psx2_visual_context_set_alpha_blending_correction(this, false);
+    ig_psx2_visual_context_set_current_texture_projective_state(this, 0, false);
+    ig_psx2_visual_context_set_dither_matrix(this, 0x4071263571603524);
     func_001BD440(this, 0);
     func_001B2B80(this, 1);
     vfunc2AC();
@@ -15379,7 +15379,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD2E0);
 
 /* Turns matrix optimisation on or off (always off while the debug override D_0046EA40 is set);
    on disables PS2 state 0x13, off enables it. An unchanged value bumps D_00472010. */
-extern "C" void func_001BD340(igVisualContext* visualContext, bool enabled) {
+extern "C" void ig_psx2_visual_context_set_matrix_optimization_enable(igVisualContext* visualContext, bool enabled) {
     igPsx2VisualContext* context = (igPsx2VisualContext*)visualContext;
     if (D_0046EA40) {
         enabled = false;
@@ -15684,7 +15684,7 @@ int igPsx2VisualContext::getRenderMode() {
 }
 
 /* Sets the render sides; an unchanged value bumps D_00472038. */
-extern "C" void func_001BDB80(igPsx2VisualContext* context, int sides) {
+extern "C" void ig_psx2_visual_context_set_render_sides(igPsx2VisualContext* context, int sides) {
     if (context->_renderSides == sides) {
         D_00472038++;
     }
@@ -15823,7 +15823,7 @@ void igPsx2VisualContext::vfunc3EC(igPsx2VideoMode* out) {
 
 /* Sets the colour scaler state and sends it with the scaler value to the GS layer
    (func_0023F310); returns its result. */
-extern "C" bool func_001BDFA0(igPsx2VisualContext* context, int state) {
+extern "C" bool ig_psx2_visual_context_set_color_scaler_state(igPsx2VisualContext* context, int state) {
     if (context->_colorScalerState == state) {
         D_00472054++;
     }
@@ -15833,7 +15833,7 @@ extern "C" bool func_001BDFA0(igPsx2VisualContext* context, int state) {
 
 /* Sets the colour scaler value and sends it with the scaler state to the GS layer
    (func_0023F310); returns its result. */
-extern "C" int func_001BE000(igPsx2VisualContext* context, const igVec4f& value) {
+extern "C" int ig_psx2_visual_context_set_color_scaler_value(igPsx2VisualContext* context, const igVec4f& value) {
     if (context->_colorScalerValue == value) {
         D_00472058++;
     }
@@ -15845,7 +15845,7 @@ extern "C" int func_001BE000(igPsx2VisualContext* context, const igVec4f& value)
 }
 
 /* Turns the GS colour clamp (COLCLAMP) on or off. */
-extern "C" void func_001BE0D0(igPsx2VisualContext* context, bool on) {
+extern "C" void ig_psx2_visual_context_set_color_clamp_state(igPsx2VisualContext* context, bool on) {
     if (context->_colorClampState == on) {
         D_0047205C++;
     }
@@ -15858,7 +15858,7 @@ extern "C" void func_001BE0D0(igPsx2VisualContext* context, bool on) {
 }
 
 /* Turns the GS per-pixel alpha blending control (PABE) on or off. */
-extern "C" void func_001BE130(igPsx2VisualContext* context, bool on) {
+extern "C" void ig_psx2_visual_context_set_alpha_blending_control(igPsx2VisualContext* context, bool on) {
     if (context->_alphaBlendingControl == on) {
         D_00472060++;
     }
@@ -15867,7 +15867,7 @@ extern "C" void func_001BE130(igPsx2VisualContext* context, bool on) {
 }
 
 /* Turns the GS alpha correction (FBA) on or off. */
-extern "C" void func_001BE160(igPsx2VisualContext* context, bool on) {
+extern "C" void ig_psx2_visual_context_set_alpha_blending_correction(igPsx2VisualContext* context, bool on) {
     if (context->_alphaBlendingCorrection == on) {
         D_00472064++;
     }
@@ -15907,7 +15907,7 @@ void igPsx2VisualContext::setDitherState(bool on) {
 }
 
 /* Sets the GS dither matrix (DIMX). */
-extern "C" void func_001BE280(igPsx2VisualContext* context, unsigned long matrix) {
+extern "C" void ig_psx2_visual_context_set_dither_matrix(igPsx2VisualContext* context, unsigned long matrix) {
     if (context->_ditherMatrix == matrix) {
         D_00472070++;
     }
@@ -15917,7 +15917,7 @@ extern "C" void func_001BE280(igPsx2VisualContext* context, unsigned long matrix
 
 /* Sets the multi-pass count and sends it to the PS2 layer; the pixel pipeline state (0x17) is on
    only with more than one pass in multistage mode. */
-extern "C" void func_001BE2B0(igVisualContext* visualContext, int numPasses) {
+extern "C" void ig_psx2_visual_context_set_multi_pass_num(igVisualContext* visualContext, int numPasses) {
     igPsx2VisualContext* context = (igPsx2VisualContext*)visualContext;
     if (context->_bMultiPassNum == numPasses) {
         D_00472074++;
@@ -17570,7 +17570,7 @@ extern "C" void func_001C4EF0(igPsx2VisualContext* context) {
 
 /* Turns projective texturing on or off for a unit; for unit 0 it also sets PS2 state 0x1A. Units
    0 to 7 count unchanged sets. */
-extern "C" void func_001C4F20(igVisualContext* visualContext, int unitID, bool projective) {
+extern "C" void ig_psx2_visual_context_set_current_texture_projective_state(igVisualContext* visualContext, int unitID, bool projective) {
     igPsx2VisualContext* context = (igPsx2VisualContext*)visualContext;
     if (unitID < 8) {
         if (context->_currentTextureProjectiveState[unitID] == projective) {

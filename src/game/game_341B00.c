@@ -294,7 +294,7 @@ extern "C" void msg_field_command_menu(MsgBuf *pkt) {
     g_command_menu_count = 0;
     func_003270B0();
     info = actor->info;
-    if ((u16)actor->cost > D_004906A8[info->owner].unk00) {
+    if ((u16)actor->cost > D_004906A8[info->owner].points) {
         over = 1;
     }
     if (notMine != 0 || info->bits11.bit0) {
@@ -486,13 +486,13 @@ void func_00342AD0(MsgBuf *pkt) {
 /* Field: three numbers of player 0 (0x0E, 0x02, 0x0C). */
 void func_00342BC0(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, g_battle_state.players[0].unk0E);
-    msg_buf_put_u32(pkt, g_battle_state.players[0].unk02);
+    msg_buf_put_u32(pkt, g_battle_state.players[0].pointsBound);
     msg_buf_put_u32(pkt, g_battle_state.players[0].unk0C);
 }
 
 /* Field: the number at 0x02 of the side to play. */
 void func_00342C10(MsgBuf *pkt) {
-    msg_buf_put_u32(pkt, g_battle_state.players[g_battle_state.vars.side].unk02);
+    msg_buf_put_u32(pkt, g_battle_state.players[g_battle_state.vars.side].pointsBound);
 }
 
 /* Field: three glyph pairs for the side's choice `base` out of six, as a ring: the previous
@@ -963,7 +963,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_side_values);
 
 /* Screen op: the number at 0x02 of the side to play, 3 digits from glyph 0x70. */
 s32 func_00345340(MsgBuf *pkt) {
-    msg_buf_put_number(pkt, 0x70, g_battle_state.players[g_battle_state.vars.side].unk02, 3);
+    msg_buf_put_number(pkt, 0x70, g_battle_state.players[g_battle_state.vars.side].pointsBound, 3);
     return 1;
 }
 

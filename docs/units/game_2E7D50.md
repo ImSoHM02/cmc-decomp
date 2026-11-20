@@ -31,8 +31,8 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkBattleSave` | 0x2868 | A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_state_save copy it whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). |
-| `UnkBattleHead` | 0x198 | The first 0x198 bytes of the battle state block (battle.h's UnkBattleState). |
+| `UnkBattleSave` | 0x2868 | A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_state_save copy it whole). A unit view; BattleState now has the s64 too (vars.unk158). |
+| `UnkBattleHead` | 0x198 | The first 0x198 bytes of the battle state block (battle.h's BattleState). |
 | `ScriptSave` | 0x1E0 | (no comment yet) |
 | `UnkFlags122` | 0x12A | (no comment yet) |
 | `UnkSlot2F4` | 0x50 | A 0x50-byte record of the table at D_005099D0 (view): 0xFF in the first byte marks it empty. |
@@ -42,7 +42,7 @@ Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/cardman.h`](../../include/game/cardman.h): `CardManager`, `SaveChecksum`, `UnkCardRecord`, `CardFile`, `SaveEntry`, `SaveImage`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
@@ -66,7 +66,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_battle_state_copies` | `0x493350` | (no comment yet) |
 | `g_script_vars` | `0x4935B0` | The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them; a variable can stand for an operand when the opcode's indirect bit is set). (from `include/game/script.h`) |
 
-Not named yet (33): `D_00486652`, `D_00486672`, `D_00486676`, `D_00486678`, `D_004867AA`, `D_004867CA`, `D_004867CE`, `D_004867D0`, `D_00486818`, `D_0048FF2A`, `D_0048FF38`, `D_0048FF4E`, `D_0048FF78`, `D_004900B8`, `D_00490180`, `D_00490728`, `D_00490CE8`, `D_00493358`, `D_00493380`, `D_004933B0`, `D_0049B948`, `D_0049B950`, `D_0049BAF8`, `D_0049BB38`, `D_0049BB40`, `D_0049BB48`, `D_0049BB50`, `D_005099D0`, `D_0050A25C`, `D_0050A260`, `jtbl_00415F00`, `jtbl_00415F10`, `jtbl_00415F80`.
+Not named yet (25): `D_00486652`, `D_00486672`, `D_00486676`, `D_00486678`, `D_004867AA`, `D_004867CA`, `D_004867CE`, `D_004867D0`, `D_00486818`, `D_00493358`, `D_00493380`, `D_004933B0`, `D_0049B948`, `D_0049B950`, `D_0049BAF8`, `D_0049BB38`, `D_0049BB40`, `D_0049BB48`, `D_0049BB50`, `D_005099D0`, `D_0050A25C`, `D_0050A260`, `jtbl_00415F00`, `jtbl_00415F10`, `jtbl_00415F80`.
 
 ## Functions
 
@@ -624,7 +624,7 @@ Listed in `jtbl_00415F80`. Calls in other units [`card_play_time_stop`](game_3D3
 
 `0x2F4CF0`, 736 bytes, guarded (99.9%).
 
-Multi-step opcode (g_script_data.step): loads message file g_script_file_id of group 4 from the script's buffer, then file g_script_file_id + 0x10 of group 0xE as message page 0x10, then the files D_0048FF4E[page] of group 0xE (0xFFFF skipped) while the page D_0049BB48 is below 10.
+Multi-step opcode (g_script_data.step): loads message file g_script_file_id of group 4 from the script's buffer, then file g_script_file_id + 0x10 of group 0xE as message page 0x10, then the files g_battle_state.vars.unk16E[page] of group 0xE (0xFFFF skipped) while the page D_0049BB48 is below 10.
 
 Listed in `jtbl_00415F80`. Calls in other units [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`msg_group_load`](game_30A050.md#msg_group_load).
 
@@ -704,7 +704,7 @@ Listed in `jtbl_00415F80`.
 
 `0x2F5560`, 256 bytes, asm.
 
-Finds the save image record of the live battle id (D_0048FF38) with the highest level, or the first empty one when the id is 0, into D_0050A260 and its file into D_0050A25C; then script_jump_switch(1), or (0) when none was found (handbook, game93).
+Finds the save image record of the live battle id (g_battle_state.vars.unk158) with the highest level, or the first empty one when the id is 0, into D_0050A260 and its file into D_0050A25C; then script_jump_switch(1), or (0) when none was found (handbook, game93).
 
 Listed in `jtbl_00415F80`. Calls in other units [`script_jump_switch`](game_2D9980.md#script_jump_switch).
 

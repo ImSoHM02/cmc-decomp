@@ -67,8 +67,8 @@ typedef struct CardCellRule {
 extern CardCellRule g_card_cell_rules[19];
 
 extern const u8 D_004242F8[];
-extern UnkBattleCard D_0048FF78[];
-extern UnkBattleState *g_battle_state_copies[2];
+extern UnkBattleCard g_battle_cards[];
+extern BattleState *g_battle_state_copies[2];
 
 s32 flag_get_number(u16 first, u16 count);
 s32 flag_test(u16 flag);
@@ -534,7 +534,7 @@ s32 actor_can_pay_cost(UnkActor *actor) {
     CardData *card = &g_card_data[info->id];
 
     if (info->bits10.bit3) {
-        if (g_battle_state.players[info->owner].unk00 >= card->cost) {
+        if (g_battle_state.players[info->owner].points >= card->cost) {
             return 1;
         }
     }
@@ -1153,7 +1153,7 @@ s32 actor_can_act(UnkActor *actor) {
     if (info->bits11.bit0) {
         return 0;
     }
-    return g_battle_state.players[(u8)owner].unk00 >= (u16)actor->cost;
+    return g_battle_state.players[(u8)owner].points >= (u16)actor->cost;
 }
 
 /* The per-actor visual step of actors_update: scale and position moves, func_00395310,
@@ -1396,7 +1396,7 @@ extern "C" u16 actor_card_price(UnkActor *actor) {
 /* Removes battle card slot `index` when it is in use: frees its item record (unk4 of
  * g_battle_state.cards) through battle_item_free and clears the slot's flags. */
 void battle_card_remove(s32 index) {
-    u16 *flags = &D_0048FF78[index].flags;
+    u16 *flags = &g_battle_cards[index].flags;
 
     if (*flags & 1) {
         battle_item_free(g_battle_state.cards[index].unk4);
@@ -1456,10 +1456,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_part_free);
 /* Fills battle card slot `index` when it is free: in use, card `id` at `level`, arg3 kept in byte
  * 3, and an item record taken for it (battle_item_take) kept in byte 4. Returns `index`. */
 s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3) {
-    if (!(D_0048FF78[(u8)index].flags & 1)) {
+    if (!(g_battle_cards[(u8)index].flags & 1)) {
         UnkBattleCardBits *card;
 
-        D_0048FF78[(u8)index].flags = 1;
+        g_battle_cards[(u8)index].flags = 1;
         card = (UnkBattleCardBits *)&g_battle_state.cards[(u8)index];
         card->id = id;
         card->level = level;
@@ -1484,7 +1484,7 @@ u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag) {
         return 0x32;
     }
     if ((u16)flag_get_number(0x445, 2) == 2) {
-        UnkBattleState *state = g_battle_state_copies[player];
+        BattleState *state = g_battle_state_copies[player];
 
         i = 0;
         do {
@@ -1543,7 +1543,7 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag) {
         part->unk0_8 = kind;
         part->unk0_1 = value;
     } else if ((u16)flag_get_number(0x445, 2) == 2) {
-        UnkBattleState *state = g_battle_state_copies[player];
+        BattleState *state = g_battle_state_copies[player];
 
         j = id * 5;
         do {

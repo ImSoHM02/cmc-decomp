@@ -385,7 +385,7 @@ s32 script_op_stage_values_load(void) {
     D_004934EC = 0;
     tmp.info = &tmp.infoData;
     g_battle_state.players[0].unk0C = D_00424166[g_battle_state.vars.unk149].unk0;
-    g_battle_state.players[0].unk02 = D_00424168[g_battle_state.vars.unk149].unk0;
+    g_battle_state.players[0].pointsBound = D_00424168[g_battle_state.vars.unk149].unk0;
     g_battle_state.players[0].unk0E = D_0042416A[g_battle_state.vars.unk149].unk0;
     actor = (UnkActor *)&tmp;
     if (g_battle_state.players[0].unk0C > 1000) {
@@ -397,12 +397,12 @@ s32 script_op_stage_values_load(void) {
     for (side = 0; side < 2; side++) {
         min = 999;
         for (i = 0; i < 50; i++) {
-            if (((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].present && !((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].unk0_14) {
+            if (((BattleState *)g_battle_state_copies.cur[side])->items[i].present && !((BattleState *)g_battle_state_copies.cur[side])->items[i].unk0_14) {
                 actor->info->owner = side;
-                actor_set_level(actor, ((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].level);
-                actor->info->exp = ((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].unk2_4;
+                actor_set_level(actor, ((BattleState *)g_battle_state_copies.cur[side])->items[i].level);
+                actor->info->exp = ((BattleState *)g_battle_state_copies.cur[side])->items[i].unk2_4;
                 actor->info->bits10.bit3 = 0;
-                actor_set_card(actor, ((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].id, 1);
+                actor_set_card(actor, ((BattleState *)g_battle_state_copies.cur[side])->items[i].id, 1);
                 if (actor->value < min) {
                     min = actor->value;
                 }
@@ -574,10 +574,10 @@ s32 script_op_state_save(void) {
         memcpy(*cur + 0x8A0, g_battle_state.unk8A0, 0x54);
         memcpy(*cur, &g_battle_state, 0x198);
         for (i = 0; i < 0x578; i++) {
-            if (((UnkBattleState *)*cur)->parts[i].present && ((UnkBattleState *)*cur)->parts[i].flag12) {
-                ((UnkBattleState *)*cur)->parts[i].flag13 = 1;
+            if (((BattleState *)*cur)->parts[i].present && ((BattleState *)*cur)->parts[i].flag12) {
+                ((BattleState *)*cur)->parts[i].flag13 = 1;
             } else {
-                ((UnkBattleState *)*cur)->parts[i].flag13 = 0;
+                ((BattleState *)*cur)->parts[i].flag13 = 0;
             }
         }
         break;
@@ -871,18 +871,18 @@ s32 script_op_points_add_gain(void) {
     switch (g_script_data.step) {
     case 0: {
 
-        if (D_004906A8[side].unk00 >= D_004906AA[side].unk00) {
+        if (D_004906A8[side].points >= D_004906AA[side].points) {
             g_script_data.pos++;
             return 0x81;
         }
         if (arg >= 2) {
-            s32 sum = D_004906A8[side].unk00 + D_004906AC[side].gain;
+            s32 sum = D_004906A8[side].points + D_004906AC[side].gain;
 
             D_00504140 = sum;
-            if (D_004906AA[side].unk00 < D_00504140) {
-                D_00504140 = D_004906AA[side].unk00;
+            if (D_004906AA[side].points < D_00504140) {
+                D_00504140 = D_004906AA[side].points;
             }
-            D_004906A8[side].unk00 = D_00504140;
+            D_004906A8[side].points = D_00504140;
             g_script_data.pos++;
             return 0x81;
         }
@@ -895,14 +895,14 @@ s32 script_op_points_add_gain(void) {
             battle_obj_show(icon, 1);
         }
         snd_channel_play_scaled(5, 0x40, 0, 120.0f);
-        s16 sum = D_004906A8[side].unk00 + D_004906AC[side].gain;
+        s16 sum = D_004906A8[side].points + D_004906AC[side].gain;
 
         D_00504140 = sum;
-        if (D_00504140 > D_004906AA[side].unk00) {
-            D_00504140 = D_004906AA[side].unk00;
+        if (D_00504140 > D_004906AA[side].points) {
+            D_00504140 = D_004906AA[side].points;
         }
         {
-            u32 points = (u32)&g_battle_state.players[side].unk00;
+            u32 points = (u32)&g_battle_state.players[side].points;
             anim_start(points, 0, points, (u32)&D_00504140, 4, 5, 0, 40.0f);
         }
         g_script_data.step++;
@@ -910,15 +910,15 @@ s32 script_op_points_add_gain(void) {
     }
     case 1:
         if (D_00486820->pressed & 0x6800) {
-            anim_stop_in_range(&g_battle_state.players[side].unk00, &g_battle_state.players[side].unk02);
-            diff = D_00504140 - D_004906A8[side].unk00;
+            anim_stop_in_range(&g_battle_state.players[side].points, &g_battle_state.players[side].pointsBound);
+            diff = D_00504140 - D_004906A8[side].points;
             if (diff > 20) {
-                anim_start((u32)&g_battle_state.players[side].unk00, 0, (u32)&g_battle_state.players[side].unk00, (u32)&D_00504140, 4, 5, 0, 10.0f);
+                anim_start((u32)&g_battle_state.players[side].points, 0, (u32)&g_battle_state.players[side].points, (u32)&D_00504140, 4, 5, 0, 10.0f);
             } else if (diff > 4) {
                 f32 time = 2.0f;
-                anim_start((u32)&g_battle_state.players[side].unk00, 0, (u32)&g_battle_state.players[side].unk00, (u32)&D_00504140, 4, 5, 0, time);
+                anim_start((u32)&g_battle_state.players[side].points, 0, (u32)&g_battle_state.players[side].points, (u32)&D_00504140, 4, 5, 0, time);
             } else {
-                D_004906A8[side].unk00 = D_00504140;
+                D_004906A8[side].points = D_00504140;
                 if (panel != NULL) {
                     UnkPanel_close(panel);
                 }
@@ -926,13 +926,13 @@ s32 script_op_points_add_gain(void) {
                 return 0x81;
             }
         }
-        if (anim_update_in_range(&g_battle_state.players[side].unk00, &g_battle_state.players[side].unk02, 0, 0.0f) != 0) {
+        if (anim_update_in_range(&g_battle_state.players[side].points, &g_battle_state.players[side].pointsBound, 0, 0.0f) != 0) {
             if (panel != NULL) {
                 UnkPanel_close(panel);
             }
             break;
         }
-        D_004906A8[side].unk00 = D_00504140;
+        D_004906A8[side].points = D_00504140;
         if (panel != NULL) {
             UnkPanel_close(panel);
         }
@@ -973,7 +973,7 @@ s32 script_op_jump_on_cost(void) {
     s32 owner = info->owner;
 
     if ((actor->flags & 1) && (u8)owner == g_battle_player && !info->bits11.bit0 &&
-        D_004906A8[(u8)owner].unk00 < (u16)actor->cost) {
+        D_004906A8[(u8)owner].points < (u16)actor->cost) {
         if (op[0] == 0) {
             g_script_data.pos += 1;
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
@@ -1016,33 +1016,33 @@ s32 script_op_points_pay_cost(void) {
     switch (g_script_data.step) {
     case 0:
         if (op[0] == 3) {
-            s16 left = D_004906A8[owner].unk00 - D_005051AC;
+            s16 left = D_004906A8[owner].points - D_005051AC;
 
             D_00504148 = left;
         } else if (op[0] == 2) {
             s16 cost = Card_row(Actor_cardRecordId(actor))->cost;
-            s16 left = D_004906A8[owner].unk00 - cost;
+            s16 left = D_004906A8[owner].points - cost;
 
             D_00504148 = left;
             actor->info->unk15--;
         } else {
-            s16 left = D_004906A8[owner].unk00 - actor->cost;
+            s16 left = D_004906A8[owner].points - actor->cost;
 
             D_00504148 = left;
         }
-        anim_start((u32)&g_battle_state.players[owner].unk00, 0, (u32)&g_battle_state.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 20.0f);
+        anim_start((u32)&g_battle_state.players[owner].points, 0, (u32)&g_battle_state.players[owner].points, (u32)&D_00504148, 4, 5, 0, 20.0f);
         g_script_data.step++;
         break;
     default:
         if (D_00486820->pressed & 0x6800) {
-            anim_stop_in_range(&g_battle_state.players[owner].unk00, &g_battle_state.players[owner].unk02);
-            diff = D_004906A8[owner].unk00 - D_00504148;
+            anim_stop_in_range(&g_battle_state.players[owner].points, &g_battle_state.players[owner].pointsBound);
+            diff = D_004906A8[owner].points - D_00504148;
             if (diff > 20) {
-                anim_start((u32)&g_battle_state.players[owner].unk00, 0, (u32)&g_battle_state.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 4.0f);
+                anim_start((u32)&g_battle_state.players[owner].points, 0, (u32)&g_battle_state.players[owner].points, (u32)&D_00504148, 4, 5, 0, 4.0f);
             } else if (diff > 4) {
-                anim_start((u32)&g_battle_state.players[owner].unk00, 0, (u32)&g_battle_state.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 2.0f);
+                anim_start((u32)&g_battle_state.players[owner].points, 0, (u32)&g_battle_state.players[owner].points, (u32)&D_00504148, 4, 5, 0, 2.0f);
             } else {
-                D_004906A8[owner].unk00 = D_00504148;
+                D_004906A8[owner].points = D_00504148;
                 if (panel != NULL) {
                     UnkPanel_close(panel);
                 }
@@ -1050,11 +1050,11 @@ s32 script_op_points_pay_cost(void) {
                 return 0x81;
             }
         }
-        if (anim_update_in_range(&g_battle_state.players[owner].unk00, &g_battle_state.players[owner].unk02, 0, 0.0f) != 0) {
+        if (anim_update_in_range(&g_battle_state.players[owner].points, &g_battle_state.players[owner].pointsBound, 0, 0.0f) != 0) {
             UnkPanel_close(panel);
             break;
         }
-        D_004906A8[owner].unk00 = D_00504148;
+        D_004906A8[owner].points = D_00504148;
         UnkPanel_close(panel);
         g_script_data.pos++;
         return 0x81;
@@ -1082,7 +1082,7 @@ s32 script_op_jump_if_none_affordable(void) {
         actor = g_board_actors;
         for (i = 0; i < 32; i++, actor++) {
             if ((actor->flags & 1) && actor->info->owner == side && !actor->info->bits11.bit0 &&
-                g_battle_state.players[side].unk00 >= (u16)actor->cost) {
+                g_battle_state.players[side].points >= (u16)actor->cost) {
                 found = 1;
             }
         }

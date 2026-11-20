@@ -46,10 +46,10 @@ public:
     virtual void vfunc9C(int index, const igVec4f* colour); /* 0x9C as 0x98 with the colour packed by func_001DC8D0(colour, 1) */ /* hand: rename13 */
     virtual unsigned int vfuncA0(int index); /* 0xA0 hand: alch69, a colour of kind 2 (igUnsignedIntList or igVec4ucList) */
     virtual void vfuncA4(int index, igVec4f* colour); /* 0xA4 hand: alch185, rename15; vfuncA0's colour unpacked by func_001DCC60(colour, 1, packed) */
-    virtual void vfuncA8(int component, int index, float value); /* 0xA8 stores a float component of a position/normal element; vfuncAC's setter twin */ /* hand: alch322 */
-    virtual float vfuncAC(int component, int index); /* 0xAC float component of a position/normal element (igFloatList, igVec2f/3f/4fList data); 0.0f otherwise; vfuncB4's float twin */ /* hand: rename19 */
-    virtual void vfuncB0(int component, int index, unsigned char value); /* 0xB0 stores a byte component of colour element index; vfuncB4's setter twin */ /* hand: rename24 */
-    virtual unsigned char vfuncB4(int component, int index); /* 0xB4 byte component of colour element index (igUnsignedCharList by _componentSize, 3-byte, igVec4ucList data) */ /* hand: rename17 */
+    virtual void vfuncA8(int component, int index, float value); /* 0xA8 stores a float component of vertex index's blend weight (component kind 5); vfuncAC's setter twin */ /* hand: alch322 */
+    virtual float vfuncAC(int component, int index); /* 0xAC float component of vertex index's blend weight (kind 5; igFloatList, igVec2f/3f/4fList data); 0.0f otherwise; vfuncB4's float twin */ /* hand: rename19 */
+    virtual void vfuncB0(int component, int index, unsigned char value); /* 0xB0 stores a byte component of vertex index's blend index (component kind 6); vfuncB4's setter twin */ /* hand: rename24 */
+    virtual unsigned char vfuncB4(int component, int index); /* 0xB4 byte component of vertex index's blend index (kind 6; igUnsignedCharList by _componentSize, 3-byte, igVec4ucList data) */ /* hand: rename17 */
     virtual void vfuncB8(int unit, int index, const igVec2f* value); /* 0xB8 hand: alch69, sets an igVec2fList element of kind 4 (texture coordinates) */
     virtual void vfuncBC(int unit, int index, igVec2f* out); /* 0xBC hand: alch69, copies out an igVec2fList element of kind 4 */
     virtual igVec2f* vfuncC0(int unit, int index); /* 0xC0 hand: alch69, an igVec2fList element of kind 4 */

@@ -197,8 +197,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_element_glyph_ring);
 
 /* The two sides' battle states (game_37E970's BattleStateCopies): current and saved, and an id each. */
 typedef struct UnkSavedState353 {
-    /* 0x00 */ UnkBattleState *cur[2];
-    /* 0x08 */ UnkBattleState *saved[2];
+    /* 0x00 */ BattleState *cur[2];
+    /* 0x08 */ BattleState *saved[2];
     /* 0x10 */ u16 ids[2];
 } UnkSavedState353;
 
@@ -848,8 +848,8 @@ s32 func_003575E0(MsgBuf *pkt) {
 /* Row 1 of func_003575E0's menu: players[0].unk02 (100 to 999). Returns 1. */
 s32 func_00357730(MsgBuf *pkt) {
     shop_put_cursor(pkt, 1);
-    msg_buf_put_number(pkt, 6, g_battle_state.players[0].unk02, 3);
-    shop_put_arrows(pkt, 1, g_battle_state.players[0].unk02);
+    msg_buf_put_number(pkt, 6, g_battle_state.players[0].pointsBound, 3);
+    shop_put_arrows(pkt, 1, g_battle_state.players[0].pointsBound);
     if (g_actor_set.menu.values[2] == 1) {
         if (g_actor_set.menu.values[0] == 1) {
             pkt->data[pkt->writePos++] = 0;

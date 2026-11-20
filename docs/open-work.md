@@ -9,16 +9,13 @@ What the lanes' hand-offs proposed or left open and the tree has not taken up ye
 
 Old name, proposed name, source and note (a pending row is in `config/renames.tsv` but not applied).
 
-### game/game_2E7D50
-- `D_0048FF78` -> `g_battle_cards`, handoff/read16.md:12: - battle.h: UnkBattleItem -> BattleItem, UnkBattlePart -> BattlePart; D_0048FF78 -> g_battle_cards once its tie to g_battle_state.cards is checked.
-
 ### game/game_31DE60
 - `func_003213D0` -> `__dt__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17: `func_003213D0` -> `__dt__15igRef<7UnkAttr>Fv`, `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`,
 - `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17 (same line)
 - `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv`, handoff/rename49.md:18: `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv` and delete their extern "C" bodies: our C emits
 
 ### types
-- `UnkBattleItem` -> `BattleItem`, handoff/read16.md:12 (same line)
+- `UnkBattleItem` -> `BattleItem`, handoff/read16.md:12: - battle.h: UnkBattleItem -> BattleItem, UnkBattlePart -> BattlePart; D_0048FF78 -> g_battle_cards once its tie to g_battle_state.cards is checked.
 - `UnkBattlePart` -> `BattlePart`, handoff/read16.md:12 (same line)
 - `UnkEffect` -> `Effect`, handoff/read42.md:13: game_31DE60/game_32E630 have other `UnkLightSet`s, so unit-scoped rows plus symbol renames. `UnkEffect` -> `Effect`
 
@@ -180,34 +177,34 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `ai_select_actors` 416 B, 80.0%; cdraft7, cdraft8, cdraft9; handoff/cdraft9.md:7
 
 ### alchemy/alchemy_1911B0 (28, 24000 bytes)
-- `func_001C1120` 5256 B; ruling rename46; docs/contributing.md:701
+- `func_001C1120` 5256 B, commented; aread11, ruling rename46; docs/contributing.md:701
 - `vfuncEC__20igVertexArray2HelperFiibii` 3944 B, 99.2%; rename40; handoff/rename40.md:20
-- `vfunc90__7igImageFP7igImageb` 1908 B; alch19; handoff/alch19.md:15
+- `vfunc90__7igImageFP7igImageb` 1908 B, commented; alch19; handoff/alch19.md:15
 - `func_001A0950` 1800 B, 99.3%; alch279, ruling alch379; docs/contributing.md:509
 - `vfunc20__19igPsx2VisualContextFi` 1480 B, 99.9%; alch19; handoff/alch19.md:21
 - `func_001A2F10` 1124 B, 99.8%; alchnear1; handoff/alchnear1.md:24
 - `func_001C8800` 1060 B, 100.0%; alch19, alchnear1, kdlead1, kdlead2, sig26; handoff/sig26.md:21
 - `func_001C3E40` 1012 B, 99.9%; alch19, alchnear1; handoff/alchnear1.md:22
 - `vfunc318__19igPsx2VisualContextFi` 776 B, 99.7%; ctor5, reread2; handoff/reread2.md:4
-- `func_001A7940` 696 B; aread7; handoff/aread7.md:8
+- `func_001A7940` 696 B, commented; aread7; handoff/aread7.md:8
 - `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii` 684 B, 97.5%; alch19; handoff/alch19.md:19
 - `func_001BEC20` 580 B, 99.7%; alch206, alch207, alch208, alch212; handoff/alch212.md:25
 - `vfunc4C__16igVertexArray1_1FP12igMetaObject` 544 B, 90.6%; alch19; handoff/alch19.md:18
 - `vfunc74__15igVisualContextFv` 424 B, 99.0%; asweep1, igref3; handoff/igref3.md:21
-- `func_001A7C10` 396 B; aread7; handoff/aread7.md:8
+- `func_001A7C10` 396 B, commented; aread7; handoff/aread7.md:8
 - `vfunc408__15igVisualContextFP14igVertexArray2i` 332 B, 99.2%; alch19; handoff/alch19.md:22
 - `func_001C9140` 252 B, 95.4%; alchsmall, aread7; handoff/aread7.md:8
 - `func_001A75C0` 224 B, 88.7%; alch19, alch198, alch199, alch202, aread7; handoff/aread7.md:8
 - `func_001A8930` 220 B, 95.5%; alch198, alch199, aread7; handoff/aread7.md:8
 - `vfuncF4__16igVertexArray1_1Fv` 220 B, 98.7%; asweep1; handoff/asweep1.md:19
 - `func_001C8420` 200 B, 96.0%; alch19; handoff/alch19.md:16
-- `func_001AE030` 192 B; alch19, aread7; handoff/aread7.md:8
-- `func_001AE0F0` 192 B; alch19, aread7; handoff/aread7.md:8
-- `func_001B84D0` 164 B; alch19; handoff/alch19.md:16
-- `func_001A3400` 140 B; alch241; handoff/alch241.md:28
+- `func_001AE030` 192 B, commented; alch19, aread7; handoff/aread7.md:8
+- `func_001AE0F0` 192 B, commented; alch19, aread7; handoff/aread7.md:8
+- `func_001B84D0` 164 B, commented; alch19; handoff/alch19.md:16
+- `func_001A3400` 140 B, commented; alch241; handoff/alch241.md:28
 - `vfunc420__15igVisualContextFiUi` 108 B, 24.8%; alch210; handoff/alch210.md:21
-- `func_001A3680` 56 B; alch241; handoff/alch241.md:28
-- `func_001B0420` 16 B; alch210; handoff/alch210.md:24
+- `func_001A3680` 56 B, commented; alch241; handoff/alch241.md:28
+- `func_001B0420` 16 B, commented; alch210; handoff/alch210.md:24
 
 ### game/game_32E630 (16, 15508 bytes)
 - `scene_build` 3432 B; bigname2, read25; handoff/read25.md:7
@@ -570,21 +567,28 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_317E20 (1, 144 bytes)
 - `flag_get_number` 144 B, 65.7%; read3; handoff/read3.md:6
 
-### data labels (110, 0 bytes)
+### data labels (112, 0 bytes)
 - `D_0042B278` 0 B; alch190, rename34, sinit3, ruling rename23, ruling alch457; docs/contributing.md:684
 - `D_0042B270` 0 B; alch202, sinit3, ruling rename23, ruling alch457; docs/contributing.md:684
 - `D_00473000` 0 B; alch212, alch214; handoff/alch214.md:29
 - `D_00473CA8` 0 B; alch241, ruling alch465; docs/contributing.md:691
 - `D_00473DF0` 0 B; alch1ddc; handoff/alch1ddc.md:30
 - `D_005051C0` 0 B; bigname2; handoff/bigname2.md:14
-- `D_00490CE8` 0 B; cdraft9; handoff/cdraft9.md:13
-- `D_0048FF26` 0 B; game34; handoff/game34.md:29
+- `D_00490CE8` 0 B; cdraft9, fold17; handoff/fold17.md:18
+- `D_00490680` 0 B; fold17, read47; handoff/read47.md:9
+- `D_004906A8` 0 B; fold17, gamebig7, read46, types6; handoff/types6.md:21
+- `D_004906B9` 0 B; fold17, views1; handoff/views1.md:28
+- `D_0048FF26` 0 B; fold17, game34; handoff/game34.md:29
+- `D_0049072B` 0 B; fold17; handoff/fold17.md:17
+- `D_00490755` 0 B; fold17; handoff/fold17.md:17
+- `D_0048FE7E` 0 B; fold17; handoff/fold17.md:18
+- `D_0048FF6A` 0 B; fold17; handoff/fold17.md:18
+- `D_004900B8` 0 B; fold17; handoff/fold17.md:18
 - `D_00470B30` 0 B; game37, sig30, sig31, sig32; handoff/sig32.md:17
 - `D_0041AB90` 0 B; game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/contributing.md:868
 - `D_004934D0` 0 B; game59, game60, sig32; handoff/sig32.md:12
 - `D_00423AC0` 0 B; gamebig2; handoff/gamebig2.md:19
 - `D_00486652` 0 B; gamebig2, gamebig5; handoff/gamebig5.md:21
-- `D_004906A8` 0 B; gamebig7, read46, types6; handoff/types6.md:21
 - `D_00504148` 0 B; gamebig7; handoff/gamebig7.md:21
 - `D_0048FD90` 0 B; gamebig8; handoff/gamebig8.md:20
 - `D_0048FF38` 0 B; gamebig9, ruling gamebig9; docs/contributing.md:731
@@ -592,7 +596,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00505221` 0 B; gamebig12, read33, read37; handoff/read37.md:20
 - `D_00424390` 0 B; gamefree13; handoff/gamefree13.md:16
 - `D_004FE8C0` 0 B; gamefree16; handoff/gamefree16.md:11
-- `D_0048FF7C` 0 B; gamemid3; handoff/gamemid3.md:22
 - `D_0048FDB4` 0 B; gamemid4; handoff/gamemid4.md:17
 - `D_0049BAF8` 0 B; gamenear3; handoff/gamenear3.md:15
 - `D_004FE10C` 0 B; gametwin5, read40; handoff/read40.md:9
@@ -624,7 +627,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_005051D1` 0 B; read38; handoff/read38.md:8
 - `D_005098EE` 0 B; read43; handoff/read43.md:11
 - `D_0048FF29` 0 B; read43; handoff/read43.md:14
-- `D_00490680` 0 B; read47; handoff/read47.md:9
 - `D_00407000` 0 B; relocscan1; handoff/relocscan1.md:12
 - `D_00409800` 0 B; relocscan1; handoff/relocscan1.md:12
 - `D_003B3960` 0 B; relocscan1; handoff/relocscan1.md:18
@@ -654,10 +656,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00493380` 0 B; views1; handoff/views1.md:17
 - `D_00493398` 0 B; views1; handoff/views1.md:17
 - `D_004933A8` 0 B; views1; handoff/views1.md:18
-- `D_0048FFEC` 0 B; views1; handoff/views1.md:26
 - `D_0048FF2E` 0 B; views1; handoff/views1.md:28
-- `D_004906B9` 0 B; views1; handoff/views1.md:28
-- `D_0048FF78` 0 B; views1; handoff/views1.md:29
 - `D_00500530` 0 B; ruling game26; docs/contributing.md:146
 - `D_0046E83C` 0 B; ruling alch57; docs/contributing.md:198
 - `D_0049D6BA` 0 B; ruling alch123; docs/contributing.md:229
@@ -813,6 +812,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 35 lines, 28 closed (renamed, applied or gone), 0 with a pending row, 7 open.
+Symbol proposals: 35 lines, 29 closed (renamed, applied or gone), 0 with a pending row, 6 open.
 Field proposals: 68 lines, 65 closed, 0 with a pending row, 3 open or to check.
-Open targets: 3663 mentions, 2678 closed (renamed or matched), 277 commented only, 708 open; 543 distinct functions still open.
+Open targets: 3674 mentions, 2681 closed (renamed or matched), 290 commented only, 703 open; 545 distinct functions still open.

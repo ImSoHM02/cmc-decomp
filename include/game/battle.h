@@ -57,8 +57,8 @@ typedef struct UnkPlayerBits {
 /* A player record of the battle state (0x54 bytes from 0x8C8, indexed by the player
  * g_battle_player; the split names members D_004906A8-D_0049070D). */
 typedef struct UnkPlayer {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;
+    /* 0x00 */ u16 points;
+    /* 0x02 */ u16 pointsBound;
     /* 0x04 */ u16 unk04;
     /* 0x06 */ u16 unk06; /* the upper bound of unk04 (script_op_points_add_actor_gain) */
     /* 0x08 */ s16 unk08; /* set with unk0A by script_op_player_values_set */
@@ -213,7 +213,7 @@ typedef struct UnkBattleVars {
  * side * 0x54, the `players` view, which starts 0x28 into each record. Only a named member
  * could overlay `duelists` at 0x8A0 on `players` (anonymous structs don't compile), so the
  * block keeps `players` and the head of the first record as `unk8A0`. */
-typedef struct UnkBattleState {
+typedef struct BattleState {
     /* 0x0000 */ UnkBattleVars vars;
     /* 0x0198 */ UnkBattleCard cards[32];
     /* 0x02D8 */ UnkBattleItem items[50];
@@ -226,7 +226,7 @@ typedef struct UnkBattleState {
     /* 0x0F08 */ UnkBattlePart parts[0x578];
     /* 0x19F8 */ u8 records[0x190][8];
     /* 0x2678 */ char pad2678[0x1F0]; /* the tail no unit reads by name (the copies are 0x2868 bytes: game_37E970's memcpy) */
-} UnkBattleState;
+} BattleState;
 
 /* A list node of an object's unit keys (battle_obj_set_layer, battle_obj_free_units). */
 typedef struct UnkKeyNode {
@@ -375,7 +375,7 @@ extern BattleMgr *g_battle_mgr;
 f32 battle_obj_bottom(BattleObj *obj);
 void battle_obj_on_anim_end(void *value, void *obj);
 
-extern UnkBattleState g_battle_state;
+extern BattleState g_battle_state;
 
 /* The battle's sound (script bank 0xFE; script_op_battle_sound_from_attacker and script_op_battle_sound_from_attacker_alt set it). One object:
  * script_op_battle_sound_from_attacker stores 0x83 before its zero, in statement order. */

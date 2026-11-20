@@ -356,9 +356,9 @@ s32 script_op_4410D0_85(void) {
             if (g_battle_state.vars.side != info->owner || info->bits10.bit3) {
                 continue;
             }
-            player->unk00 += g_card_data[info->id].unk0C;
-            if (!(player->unk00 < player->unk02)) {
-                g_battle_state.players[g_battle_state.vars.side].unk00 = g_battle_state.players[g_battle_state.vars.side].unk02;
+            player->points += g_card_data[info->id].unk0C;
+            if (!(player->points < player->pointsBound)) {
+                g_battle_state.players[g_battle_state.vars.side].points = g_battle_state.players[g_battle_state.vars.side].pointsBound;
                 break;
             }
         }

@@ -473,10 +473,10 @@ void func_001BC9C0(igPsx2VisualContext* context, int matrix, igMatrix44f* m);
 void func_001BCAC0(igPsx2VisualContext* context, int type, igMatrix44f* matrix);
 void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,
                    unsigned char blendConstant, int blendStage);
-void func_001BD340(igVisualContext* context, bool enabled);
+void ig_psx2_visual_context_set_matrix_optimization_enable(igVisualContext* context, bool enabled);
 bool ig_psx2_visual_context_get_matrix_optimization_enable(igVisualContext* context);
-void func_001BE2B0(igVisualContext* context, int numPasses);
-void func_001C4F20(igVisualContext* context, int unitID, bool projective);
+void ig_psx2_visual_context_set_multi_pass_num(igVisualContext* context, int numPasses);
+void ig_psx2_visual_context_set_current_texture_projective_state(igVisualContext* context, int unitID, bool projective);
 }
 
 #endif

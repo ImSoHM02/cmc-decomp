@@ -99,7 +99,7 @@ typedef struct UnkSubScript {
 extern "C" {
 extern s32 (*jtbl_00424320[])(void);
 extern s32 (*jtbl_004243C0[])(void);
-extern UnkBattleCardBits D_0048FF78[];
+extern UnkBattleCardBits g_battle_cards[];
 extern s32 g_item_pick_id;
 extern u16 D_0050409A;
 extern u16 D_0050409E;
@@ -179,7 +179,7 @@ s32 script_op_4243C0_0(void); s32 script_op_4243C0_1(void); s32 script_op_marker
 
 /* Sets the level and byte 3 of battle card slot `index` when the slot is in use; returns `index`. */
 s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3) {
-    if (D_0048FF78[(u8)index].flags & 1) {
+    if (g_battle_cards[(u8)index].flags & 1) {
         ((UnkBattleCardBits *)&g_battle_state.cards[(u8)index])->word.level = level;
         g_battle_state.cards[(u8)index].exp = arg3;
     }
@@ -259,53 +259,53 @@ s32 script_op_pad_edit_points(void) {
     }
     if (D_00486652 & 0x10) {
         if (g_pad_held & 0x800) {
-            g_battle_state.players[side].unk02++;
+            g_battle_state.players[side].pointsBound++;
         } else {
-            g_battle_state.players[side].unk00++;
+            g_battle_state.players[side].points++;
         }
         changed = 1;
     }
     if (D_00486652 & 0x20) {
         if (g_pad_held & 0x800) {
-            g_battle_state.players[side].unk02 += 10;
+            g_battle_state.players[side].pointsBound += 10;
         } else {
-            g_battle_state.players[side].unk00 += 10;
+            g_battle_state.players[side].points += 10;
         }
         changed = 1;
     }
     if (D_00486652 & 0x40) {
         if (g_pad_held & 0x800) {
-            if (g_battle_state.players[side].unk02 > 0) {
-                g_battle_state.players[side].unk02--;
+            if (g_battle_state.players[side].pointsBound > 0) {
+                g_battle_state.players[side].pointsBound--;
             }
         } else {
-            if (g_battle_state.players[side].unk00 > 0) {
-                g_battle_state.players[side].unk00--;
+            if (g_battle_state.players[side].points > 0) {
+                g_battle_state.players[side].points--;
             }
         }
         changed = 1;
     }
     if (D_00486652 & 0x80) {
         if (g_pad_held & 0x800) {
-            if (g_battle_state.players[side].unk02 > 10) {
-                g_battle_state.players[side].unk02 -= 10;
+            if (g_battle_state.players[side].pointsBound > 10) {
+                g_battle_state.players[side].pointsBound -= 10;
             } else {
-                g_battle_state.players[side].unk02 = 0;
+                g_battle_state.players[side].pointsBound = 0;
             }
         } else {
-            if (g_battle_state.players[side].unk00 > 10) {
-                g_battle_state.players[side].unk00 -= 10;
+            if (g_battle_state.players[side].points > 10) {
+                g_battle_state.players[side].points -= 10;
             } else {
-                g_battle_state.players[side].unk00 = 0;
+                g_battle_state.players[side].points = 0;
             }
         }
         changed = 1;
     }
-    if (g_battle_state.players[side].unk00 > g_battle_state.players[side].unk02) {
-        g_battle_state.players[side].unk00 = g_battle_state.players[side].unk02;
+    if (g_battle_state.players[side].points > g_battle_state.players[side].pointsBound) {
+        g_battle_state.players[side].points = g_battle_state.players[side].pointsBound;
     }
-    if (g_battle_state.players[side].unk02 < g_battle_state.players[side].unk00) {
-        g_battle_state.players[side].unk02 = g_battle_state.players[side].unk00;
+    if (g_battle_state.players[side].pointsBound < g_battle_state.players[side].points) {
+        g_battle_state.players[side].pointsBound = g_battle_state.players[side].points;
     }
     if (changed) {
         BattleObj *obj = g_battle_mgr->objs[15];
@@ -579,11 +579,11 @@ s32 script_op_pad_edit_player(void) {
             g_battle_state.players[1].unk0E = g_battle_state.players[0].unk0E;
             break;
         case 1:
-            g_battle_state.players[0].unk02 += (step & 0xFFFF);
-            if (g_battle_state.players[0].unk02 > 999) {
-                g_battle_state.players[0].unk02 = 999;
+            g_battle_state.players[0].pointsBound += (step & 0xFFFF);
+            if (g_battle_state.players[0].pointsBound > 999) {
+                g_battle_state.players[0].pointsBound = 999;
             }
-            g_battle_state.players[1].unk02 = g_battle_state.players[0].unk02;
+            g_battle_state.players[1].pointsBound = g_battle_state.players[0].pointsBound;
             break;
         case 2:
             g_battle_state.players[0].unk0C += (step & 0xFFFF);
@@ -606,12 +606,12 @@ s32 script_op_pad_edit_player(void) {
             g_battle_state.players[1].unk0E = g_battle_state.players[0].unk0E;
             break;
         case 1:
-            if (g_battle_state.players[0].unk02 >= step) {
-                g_battle_state.players[0].unk02 -= (step & 0xFFFF);
+            if (g_battle_state.players[0].pointsBound >= step) {
+                g_battle_state.players[0].pointsBound -= (step & 0xFFFF);
             } else {
-                g_battle_state.players[0].unk02 = 0;
+                g_battle_state.players[0].pointsBound = 0;
             }
-            g_battle_state.players[1].unk02 = g_battle_state.players[0].unk02;
+            g_battle_state.players[1].pointsBound = g_battle_state.players[0].pointsBound;
             break;
         case 2:
             if (g_battle_state.players[0].unk0C >= step) {

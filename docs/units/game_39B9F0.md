@@ -58,7 +58,7 @@ Game headers it includes:
 
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
@@ -72,11 +72,12 @@ Declared in the C file (most live in the shared data sections, so other units us
 |---|---|---|
 | `g_player_char_data` | `0x417640` | (no comment yet) |
 | `g_pad_held` | `0x486650` | (no comment yet) |
+| `g_battle_cards` | `0x48FF78` | (no comment yet) |
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
 | `g_item_pick_id` | `0x504054` | (no comment yet) |
 
-Not named yet (19): `D_00424390`, `D_00486652`, `D_0048FF78`, `D_0048FF7B`, `D_0048FFE9`, `D_0048FFEC`, `D_0048FFF3`, `D_0048FFF6`, `D_00493372`, `D_005002F0`, `D_00500530`, `D_00502DB0`, `D_00502EE0`, `D_0050409A`, `D_0050409E`, `D_00505200`, `D_00505221`, `jtbl_00424320`, `jtbl_004243C0`.
+Not named yet (13): `D_00424390`, `D_00486652`, `D_00493372`, `D_005002F0`, `D_00500530`, `D_00502DB0`, `D_00502EE0`, `D_0050409A`, `D_0050409E`, `D_00505200`, `D_00505221`, `jtbl_00424320`, `jtbl_004243C0`.
 
 ## Functions
 
@@ -266,7 +267,7 @@ Listed in `jtbl_00424320`.
 
 ### `script_op_set_attacker_card`
 
-`0x39D8E0`, 272 bytes, guarded (55.3%).
+`0x39D8E0`, 272 bytes, guarded (79.3%).
 
 Script opcode: makes D_005002F0 (g_board_actors[11]) the attacker with card D_0050409A at level 1 (the card script_op_attack_test_menu picks), its value from actor_element_variant_id in register 1. Returns 1.
 
@@ -274,7 +275,7 @@ Listed in `jtbl_00424320`. Calls in other units [`actor_set_card`](game_38C400.m
 
 ### `script_op_set_target_card`
 
-`0x39D9F0`, 224 bytes, guarded (56.5%).
+`0x39D9F0`, 224 bytes, guarded (85.7%).
 
 Script opcode: the same for the target, D_00500530 (g_board_actors[12]) with card D_0050409E. Returns 1.
 

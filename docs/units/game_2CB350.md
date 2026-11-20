@@ -30,12 +30,12 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `ColorWord` | 0x4 | The colour as the word scene_set_clear_color takes. |
-| `UnkActorRecord` | 0xA | A 10-byte record of D_0048FF80, one per actor. |
 
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/fogset.h`](../../include/game/fogset.h): `FogSet`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
@@ -53,7 +53,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_fog_set` | `0x5040E8` | (no comment yet) |
 
-Not named yet (9): `D_004866A8`, `D_0048FDB4`, `D_0048FDB8`, `D_0048FDBC`, `D_0048FDD0`, `D_0048FF80`, `D_00493650`, `jtbl_00415540`, `jtbl_004155F0`.
+Not named yet (8): `D_004866A8`, `D_0048FDB4`, `D_0048FDB8`, `D_0048FDBC`, `D_0048FDD0`, `D_00493650`, `jtbl_00415540`, `jtbl_004155F0`.
 
 ## Functions
 
@@ -447,7 +447,7 @@ Listed in `g_script_ops`.
 
 ### `script_op_actor_add`
 
-`0x2CE5B0`, 688 bytes, guarded (94.9%).
+`0x2CE5B0`, 688 bytes, guarded (94.8%).
 
 Adds an actor at a new stage entry, then waits for the entry to load.
 
@@ -562,6 +562,6 @@ Sections of `docs/game-engine.md` that name the unit:
 
 Other sections that name its functions (most functions first):
 
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function
-- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function

@@ -318,7 +318,7 @@ void ai_select_actors(BattleAI *ai, u16 mask) {
                 continue;
             }
             cost = g_board_actors[i].cost;
-            if (cost > g_battle_state.players[player].unk00) {
+            if (cost > g_battle_state.players[player].points) {
                 continue;
             }
             id = info->id;

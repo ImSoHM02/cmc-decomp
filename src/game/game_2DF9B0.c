@@ -253,8 +253,8 @@ s32 battle_script_begin(void) {
     }
     flag_clear(0x43E);
     g_script_file_copy = 0;
-    g_battle_state.players[0].unk00 = 0;
-    g_battle_state.players[1].unk00 = 0;
+    g_battle_state.players[0].points = 0;
+    g_battle_state.players[1].points = 0;
     for (i = 0; i < 0x190; i++) {
         g_battle_state.records[i][0] = 0;
         g_battle_state.records[i][1] = 0;
