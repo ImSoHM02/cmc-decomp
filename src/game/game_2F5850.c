@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/sound.h"
 #include "game/script.h"
 #include "game/scriptthreads.h"
 #include "game/battle.h"
@@ -9,23 +10,8 @@
  * threads (g_script_threads, script_op_thread), and the music and sound opcodes (script_op_audio).
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
-/* The sound driver's state at g_snd (view): the sound on each of five channels (bit 15: a
- * streamed one). */
-typedef struct UnkSoundState {
-    /* 0x000 */ char pad000[0x4AA];
-    /* 0x4AA */ u16 slots[5];
-} UnkSoundState;
-
-/* The record g_snd_voice_song points to (view). */
-typedef struct UnkSong {
-    /* 0x00 */ char pad00[0xE];
-    /* 0x0E */ u16 unk0E;
-} UnkSong;
-
 extern "C" {
 
-extern UnkSoundState g_snd;
-extern UnkSong *g_snd_voice_song;
 extern u16 g_snd_driver_song_status;
 extern u16 g_sound_channels[5];
 extern u8 g_snd_queue_count;
@@ -63,7 +49,7 @@ void snd_sound_play(u32 sound, u8 volume);
 void snd_sound_stop(u32 sound);
 void snd_sound_stop_all(void);
 void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
-void snd_channel_stop(u32 sound, u16 time);
+void snd_channel_stop(s32 sound, u16 time);
 void snd_channel_stop_all(void);
 void func_002FF750(u32 sound, s32 a, u8 b, u8 c, u8 d, u16 e);
 void func_002FF8B0(void);
@@ -762,7 +748,7 @@ s32 script_op_416070_2(void) {
 s32 script_op_416070_3(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
-        if ((D_0049D6A8.songGroup < 0x80 && g_snd_voice_song->unk0E == 0x84) ||
+        if ((D_0049D6A8.songGroup < 0x80 && g_snd_voice_song->status == 0x84) ||
             (!(D_0049D6A8.songGroup < 0x80) && g_snd_driver_song_status == 0x84)) {
             snd_queue_command(0x05000003);
         } else {
@@ -829,7 +815,7 @@ s32 script_op_416070_5(void) {
         bank = g_battle_sound.alt;
     }
     for (i = 0; i < 5; i++) {
-        u16 slot = g_snd.slots[i];
+        u16 slot = g_snd.channelSounds[i];
 
         if (slot < 0x8000) {
             if (sound == slot) {
@@ -856,7 +842,7 @@ s32 script_op_sound_stop(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        u16 slot = g_snd.slots[i];
+        u16 slot = g_snd.channelSounds[i];
 
         if (slot < 0x8000) {
             if (sound == slot) {
@@ -1106,7 +1092,7 @@ s32 script_op_416070_24(void) {
         if (op[i] == 0xFF) {
             break;
         }
-        if (g_snd_voice_song->unk0E == op[i]) {
+        if (g_snd_voice_song->status == op[i]) {
             wait = 0;
         }
     }

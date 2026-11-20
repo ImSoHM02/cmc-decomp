@@ -8,6 +8,7 @@
 #include "game/orient.h"
 #include "string.h"
 #include "game/layer2d.h"
+#include "game/image2d.h"
 #include "game/board.h"
 #include "game/battle.h"
 extern "C" {
@@ -94,19 +95,6 @@ typedef struct Anim2DMgr {
 extern "C" void func_0014F780(void *p);
 extern "C" void store_s32(s32 *slot, s32 value);
 extern "C" s32 file_queue_free(s32 handle);
-typedef struct UnkKeySlots {
-    /* 0x00 */ char padSlots[0x38];
-    /* 0x38 */ s32 unitKey;
-    /* 0x3C */ char padSlots3C[0x3C];
-    /* 0x78 */ s32 imageKey;
-} UnkKeySlots;
-typedef struct UnkEntryA8 {
-    /* 0x00 */ char data[0xA8];
-} UnkEntryA8;
-typedef struct UnkEntryList {
-    /* 0x00 */ char head[0xC];
-    /* 0x0C */ UnkEntryA8 entries[1];
-} UnkEntryList;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -246,18 +234,18 @@ extern "C" s32 anim2d_mgr_at(s32 *table, s32 i) {
 }
 
 /* Stores an image2d object's sort key (0x78) through store_s32. */
-extern "C" void image2d_set_key(UnkKeySlots *obj, s32 value) {
-    store_s32(&obj->imageKey, value);
+extern "C" void image2d_set_key(UnkLight *obj, s32 value) {
+    store_s32(&obj->key, value);
 }
 
 /* Returns entry i of g_image2d_bank's image2d objects. */
-extern "C" UnkEntryA8 *image2d_at(UnkEntryList *list, s32 i) {
-    return &list->entries[i];
+extern "C" UnkLight *image2d_at(Image2DBank *bank, s32 i) {
+    return &bank->entries[i];
 }
 
 /* Stores a g_layer2d unit's sort key (0x38) through store_s32. */
-extern "C" void layer2d_unit_set_key(UnkKeySlots *obj, s32 value) {
-    store_s32(&obj->unitKey, value);
+extern "C" void layer2d_unit_set_key(Layer2DUnit *unit, s32 value) {
+    store_s32(&unit->key, value);
 }
 
 /* Returns unit i of a unit table (g_layer2d's units). */
@@ -506,7 +494,6 @@ extern "C" s32 anim2d_pass_res(Anim2D *item) {
 }
 
 #ifdef NON_MATCHING
-extern "C" UnkEntryList *g_image2d_bank;
 extern "C" void *anim2d_find_inst_id(Anim2DLists *anim, s32 id);
 static inline void *inst_object(Anim2DInst *inst) {
     if (!(inst->flags & 1)) {

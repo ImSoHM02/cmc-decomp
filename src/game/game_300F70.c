@@ -3,6 +3,7 @@
  * (g_layer2d_texts); and the battle manager g_battle_mgr with its 0x1470-byte screen objects (create,
  * delete, show, move, fade, scale, layer, message text, edges). */
 #include "common.h"
+#include "game/sound.h"
 #include <string.h>
 #include "game/layer2d.h"
 #include "game/message.h"
@@ -35,40 +36,6 @@ typedef struct Layer2DText {
     /* 0x4 */ char pad4[8];
     /* 0xC */ u8 *text; /* set by layer2d_text_attach (a script string, line2d_intersect unit) */
 } Layer2DText;
-
-/* A sound volume (game_2FC0B0's SndSong): its status at 0x0E. */
-typedef struct UnkVolume300 {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ s16 cur;
-    /* 0x06 */ char pad06[8];
-    /* 0x0E */ u16 status;
-    /* 0x10 */ char pad10[7];
-    /* 0x17 */ u8 voiceL;
-    /* 0x18 */ u8 voiceR;
-    /* 0x19 */ u8 core;
-    /* 0x1A */ char pad1A[0x32];
-} UnkVolume300;
-
-/* The sound driver's current song header at g_snd_driver_song (game_2FC0B0's UnkSoundCur). */
-typedef struct UnkSoundCur300 {
-    /* 0x00 */ char pad00[0xE];
-    /* 0x0E */ u16 status;
-    /* 0x10 */ char pad10[8];
-} UnkSoundCur300;
-
-/* The sound driver's state at g_snd (view; game_2FC0B0's SndState). */
-typedef struct UnkSoundBank300 {
-    /* 0x000 */ char pad000[0x207];
-    /* 0x207 */ u8 count;              /* g_snd_queue_count: queued commands */
-    /* 0x208 */ s32 *wr;               /* g_snd_queue_write */
-    /* 0x20C */ s32 *rd;               /* g_snd_queue_read */
-    /* 0x210 */ s32 ring[0x40];        /* g_snd_queue */
-    /* 0x310 */ s32 head[2];           /* g_snd_queue_current */
-    /* 0x318 */ char pad318[4];
-    /* 0x31C */ UnkVolume300 volumes[2];
-    /* 0x3B4 */ UnkVolume300 *volume;  /* g_snd_voice_song */
-    /* 0x3B8 */ UnkSoundCur300 cur;    /* g_snd_driver_song */
-} UnkSoundBank300;
 
 extern "C" {
 
@@ -324,16 +291,6 @@ extern "C" s32 snd_cmd_wait_song_ramp(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_wait_song_ramp);
 #endif
 
-/* The song record g_snd_voice_song points to (view; game_2F5850's UnkSong reads 0x0E). */
-typedef struct UnkSong300 {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ s16 volume;
-    /* 0x06 */ char pad06[0x11];
-    /* 0x17 */ u8 voiceL;
-    /* 0x18 */ u8 voiceR;
-    /* 0x19 */ u8 core;
-} UnkSong300;
-
 extern "C" {
 s32 sceSdRemote(s32 arg, s32 command, ...);
 }
@@ -342,32 +299,32 @@ s32 sceSdRemote(s32 arg, s32 command, ...);
  * sides each at full scale when bit 0 of g_settings is set (left voice left only, right voice
  * right only), else half on all four, then drops the command at the ring's read pointer. */
 extern "C" s32 snd_cmd_voice_set_volume(void) {
-    extern UnkSong300 *g_snd_voice_song;
+    extern SndSong *g_snd_voice_song;
     extern u8 g_settings;
     extern s32 D_0049BE94;
     extern u8 g_snd_queue_count;
     extern s32 *g_snd_queue_read;
     extern s32 g_snd_queue[];
     extern u8 g_snd_queue_current;
-    UnkSong300 *song;
+    SndSong *song;
 
-    g_snd_voice_song->volume = g_snd_queue_current;
-    if (g_snd_voice_song->volume > 0x7F) {
-        g_snd_voice_song->volume = 0x7F;
+    g_snd_voice_song->cur = g_snd_queue_current;
+    if (g_snd_voice_song->cur > 0x7F) {
+        g_snd_voice_song->cur = 0x7F;
     }
     sceSdRemote(1, 0x8010, g_snd_voice_song->core | (g_snd_voice_song->voiceL << 1) | 0x200, 0xEB3);
     sceSdRemote(1, 0x8010, g_snd_voice_song->core | (g_snd_voice_song->voiceR << 1) | 0x200, 0xEB3);
     song = g_snd_voice_song;
     if (g_settings & 1) {
-        sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1), song->volume * 0x3FFF / 127);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1), song->cur * 0x3FFF / 127);
         sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1) | 0x100, 0);
         sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1), 0);
-        sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1) | 0x100, song->volume * 0x3FFF / 127);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1) | 0x100, song->cur * 0x3FFF / 127);
     } else {
-        sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1), song->volume * 0x3FFF / 127 >> 1);
-        sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1) | 0x100, song->volume * 0x3FFF / 127 >> 1);
-        sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1), song->volume * 0x3FFF / 127 >> 1);
-        sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1) | 0x100, song->volume * 0x3FFF / 127 >> 1);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1), song->cur * 0x3FFF / 127 >> 1);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1) | 0x100, song->cur * 0x3FFF / 127 >> 1);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1), song->cur * 0x3FFF / 127 >> 1);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1) | 0x100, song->cur * 0x3FFF / 127 >> 1);
     }
     D_0049BE94 = 0;
     if (g_snd_queue_count != 0) {
@@ -391,7 +348,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);
 /* snd_cmd_wait_song_ramp for the current volume (g_snd_voice_song): drops the queued command unless its
  * status is 0x83 or 0x82. */
 extern "C" s32 snd_cmd_wait_voice_set_ramp(void) {
-    extern UnkVolume300 *g_snd_voice_song;
+    extern SndSong *g_snd_voice_song;
     extern s32 D_0049BE94;
     extern u8 g_snd_queue_count;
     extern s32 *g_snd_queue_read;
@@ -417,8 +374,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_wait_voice_set_ramp);
 
 /* Makes volume g_snd_queue_current (0 or 1) the current one (g_snd_voice_song) and drops the queued command. */
 extern "C" s32 snd_cmd_select_voice_set(void) {
-    extern UnkSoundBank300 g_snd;
-    extern UnkVolume300 *g_snd_voice_song;
+    extern SndState g_snd;
+    extern SndSong *g_snd_voice_song;
     extern s32 D_0049BE94;
     extern u8 g_snd_queue_count;
     extern s32 *g_snd_queue_read;
@@ -427,7 +384,7 @@ extern "C" s32 snd_cmd_select_voice_set(void) {
     u32 i = g_snd_queue_current;
 
     if (i < 2) {
-        g_snd_voice_song = &g_snd.volumes[i];
+        g_snd_voice_song = &g_snd.voiceSongs[i];
     }
     D_0049BE94 = 0;
     if (g_snd_queue_count != 0) {

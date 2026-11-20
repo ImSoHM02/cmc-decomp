@@ -1,10 +1,11 @@
-/* The 2D image objects of the bank g_image2d_bank (the source still calls their type UnkLight):
+/* The 2D image objects (UnkLight, include/game/image2d.h) of the bank g_image2d_bank:
  * each is loaded from an id as textured rectangles with CLUTs, has a pose, four
  * colour slots, a draw level, flags and a small script, and is updated and drawn as CLUT
  * quads each frame. Also the ss* blend function attributes' slot functions. */
 #include "common.h"
 #include "game/texture.h"
 #include "game/layer2d.h"
+#include "game/image2d.h"
 #include <string.h>
 #include "alchemy/igMetaObject.h"
 #include "alchemy/ssExBlendFunctionAttr.h"
@@ -12,77 +13,10 @@ extern "C" void xform_reset(void *pose);
 extern "C" void func_0014F780(void *p);
 extern "C" void func_0014F610(void *p);
 
-/* A list of `count` items at unk0 (func_00340150 releases one) and a bit map of used slots at unk4. */
-typedef struct UnkRec33D {
-    /* 0x0 */ void **unk0;
-    /* 0x4 */ u8 *unk4; /* a bit per slot (image2d_bank_find_free) */
-    /* 0x8 */ u16 count;
-    /* 0xA */ s16 unkA;
-
-    ~UnkRec33D();
-    static void operator delete(void *p) { func_0014F780(p); }
-} UnkRec33D;
-
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
 extern "C" void func_0014F780(void *p);
-
-typedef struct UnkLight {
-    /* 0x00 */ f32 x; /* a pose from 0x00 to 0x34 (xform_reset) */
-    /* 0x04 */ f32 y;
-    /* 0x08 */ f32 z;
-    /* 0x0C */ char pad0C[0x24];
-    /* 0x30 */ u32 poseFlags; /* the pose's flags; bits 0-1 mark it changed */
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ u32 flags;
-    /* 0x3C */ u8 level;
-    /* 0x3D */ u8 unk3D;
-    /* 0x3E */ u16 rectCount;
-    /* 0x40 */ u16 unk40;
-    /* 0x42 */ u16 unk42;
-    /* 0x44 */ ColorChannel slots[4];
-    /* 0x74 */ struct Image2DRect *entries; /* rectCount of them, 0x6C bytes each */
-    /* 0x78 */ s32 unk78;
-    /* 0x7C */ char pad7C[4];
-    /* 0x80 */ s32 unk80;
-    /* 0x84 */ struct UnkLight *self;
-    /* 0x88 */ s32 unk88;
-    /* 0x8C */ u16 unk8C;
-    /* 0x8E */ u16 unk8E;
-    /* 0x90 */ u16 unk90;
-    /* 0x92 */ u16 unk92;
-    /* 0x94 */ f32 unk94;
-    /* 0x98 */ f32 unk98;
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ f32 wait; /* script wait in frames (image2d_run_script) */
-    /* 0xA4 */ u8 *script; /* light script, run by image2d_run_script */
-    /* 0xA8 */ char anim[4]; /* tracked by anim_stop_in_range */
-
-    ~UnkLight();
-    void operator delete(void *p) { func_0014F780(p); }
-} UnkLight;
-
-/* A bitset with its own storage. */
-typedef struct Bitset {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ u8 *bits;
-    /* 0x08 */ u16 count;
-} Bitset;
-
-/* A 0xA8-byte image2d object of the bank g_image2d_bank (view; game_2B7750's Image2DEntry). */
-typedef struct UnkBankEntry33D {
-    /* 0x00 */ char pad00[0x38];
-    /* 0x38 */ u32 flags;
-    /* 0x3C */ char pad3C[0x6C];
-} UnkBankEntry33D;
-
-/* A list of bank entry pointers (image2d_bank_step_stages, given g_image2d_bank). */
-typedef struct UnkBankList33D {
-    /* 0x0 */ UnkBankEntry33D **entries;
-    /* 0x4 */ char pad4[4];
-    /* 0x8 */ u16 count;
-} UnkBankList33D;
 
 /* A rectangle of floats (game_337FF0's UnkRectF). */
 typedef struct UnkRectF33D {
@@ -129,7 +63,7 @@ void image2d_free(UnkLight *light);
 void image2d_rects_dealloc(void *p);
 void image2d_set_visible(UnkLight *light, s32 on);
 void image2d_set_level(UnkLight *light, s32 level);
-void bitset_init(Bitset *set, s32 arg1, u16 count);
+void bitset_init(UnkRec33D *set, void **items, u16 count);
 
 }
 
@@ -548,8 +482,8 @@ DrawCommand *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
 /* UnkLight's constructor: grey colour slots, then the reset of image2d_reset. Returns the
  * object. */
 extern "C" UnkLight *image2d_init(UnkLight *light) {
-    ColorChannel *c = light->slots;
-    ColorChannel *end = light->slots + 4;
+    ColorChannel *c = light->channels;
+    ColorChannel *end = light->channels + 4;
 
     do {
         c->color.r = 0xCD;
@@ -571,7 +505,7 @@ UnkLight::~UnkLight() {
 
 /* 1 when the entry is in use (flag bit 0) and an animation runs on its address range
  * (anim_find_in_range), else 0. */
-extern "C" bool image2d_is_animating(UnkBankEntry33D *entry) {
+extern "C" bool image2d_is_animating(UnkLight *entry) {
     if (!(entry->flags & 1)) {
         return false;
     }
@@ -703,7 +637,7 @@ extern "C" void image2d_set_color(UnkLight *light, s32 slot, UnkRGBA *color, s32
         i = (slot < 0 || slot >= 4) ? 0 : slot;
         last = (slot < 0 || slot >= 4) ? 3 : slot;
         for (; i <= last; i++) {
-            colornode_set_color(&light->slots[i], color, frames, packed);
+            colornode_set_color(&light->channels[i], color, frames, packed);
         }
         light->flags |= 0x40000;
     }
@@ -726,33 +660,33 @@ void image2d_reset(UnkLight *light) {
         light->unk92 = 0;
         light->unk94 = 0.0f;
         light->unk98 = 0.0f;
-        light->slots[0].color.r = 0xCD;
-        light->slots[0].color.g = 0xCD;
-        light->slots[0].color.b = 0xCD;
-        light->slots[0].color.a = 0x80;
-        light->slots[0].bits = 0;
-        light->slots[0].parent = 0;
-        light->slots[1].color.r = 0xCD;
-        light->slots[1].color.g = 0xCD;
-        light->slots[1].color.b = 0xCD;
-        light->slots[1].color.a = 0x80;
-        light->slots[1].bits = 0;
-        light->slots[1].parent = 0;
-        light->slots[2].color.r = 0xCD;
-        light->slots[2].color.g = 0xCD;
-        light->slots[2].color.b = 0xCD;
-        light->slots[2].color.a = 0x80;
-        light->slots[2].bits = 0;
-        light->slots[2].parent = 0;
-        light->slots[3].color.r = 0xCD;
-        light->slots[3].color.g = 0xCD;
-        light->slots[3].color.b = 0xCD;
-        light->slots[3].color.a = 0x80;
-        light->slots[3].bits = 0;
-        light->slots[3].parent = 0;
+        light->channels[0].color.r = 0xCD;
+        light->channels[0].color.g = 0xCD;
+        light->channels[0].color.b = 0xCD;
+        light->channels[0].color.a = 0x80;
+        light->channels[0].bits = 0;
+        light->channels[0].parent = 0;
+        light->channels[1].color.r = 0xCD;
+        light->channels[1].color.g = 0xCD;
+        light->channels[1].color.b = 0xCD;
+        light->channels[1].color.a = 0x80;
+        light->channels[1].bits = 0;
+        light->channels[1].parent = 0;
+        light->channels[2].color.r = 0xCD;
+        light->channels[2].color.g = 0xCD;
+        light->channels[2].color.b = 0xCD;
+        light->channels[2].color.a = 0x80;
+        light->channels[2].bits = 0;
+        light->channels[2].parent = 0;
+        light->channels[3].color.r = 0xCD;
+        light->channels[3].color.g = 0xCD;
+        light->channels[3].color.b = 0xCD;
+        light->channels[3].color.a = 0x80;
+        light->channels[3].bits = 0;
+        light->channels[3].parent = 0;
         light->unk80 = 2;
         light->self = light;
-        light->unk78 = -1;
+        light->key = -1;
         light->unk9C = 0;
         light->wait = 0;
         light->script = 0;
@@ -798,7 +732,7 @@ extern "C" void image2d_copy(UnkLight *light, UnkLight *from) {
         light->entries = (Image2DRect *)func_001003A0(operator_new(n * sizeof(Image2DRect) + 0x10), image2d_rect_init,
                                                      image2d_rect_destroy, sizeof(Image2DRect), n);
         light->poseFlags |= 3;
-        light->slots[0].bits |= 1;
+        light->channels[0].bits |= 1;
         i = 0;
         for (off = 0; i < light->rectCount; i++) {
             image2d_rect_copy((UnkRectRef33D *)((u8 *)light->entries + off), (UnkRectRef33D *)((u8 *)from->entries + off));
@@ -816,7 +750,7 @@ extern "C" void image2d_free(UnkLight *light) {
     s32 off;
 
     if (light->flags & 1) {
-        anim_stop_in_range(light, light->anim);
+        anim_stop_in_range(light, (char *)(light + 1));
         if (light->entries != NULL) {
             i = 0;
             for (off = 0; i < light->rectCount; i++) {
@@ -868,7 +802,7 @@ extern "C" void image2d_draw(UnkLight *light) {
         i = 0;
         if (flags & 8) {
             for (off = 0; i < light->rectCount; i++) {
-                image2d_rect_draw((UnkClutQuad33D *)((u8 *)light->entries + off), light->level, light->unk78, light->unk3D, light->flags);
+                image2d_rect_draw((UnkClutQuad33D *)((u8 *)light->entries + off), light->level, light->key, light->unk3D, light->flags);
                 off += sizeof(Image2DRect);
             }
         }
@@ -950,8 +884,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_run_script);
 
 /* Constructs the bank base: empty list, no block, count 0. Returns it. */
 extern "C" UnkRec33D *func_0033FF40(UnkRec33D *rec) {
-    rec->unk0 = 0;
-    rec->unk4 = 0;
+    rec->items = 0;
+    rec->usedBits = 0;
     rec->count = 0;
     rec->unkA = 0;
     return rec;
@@ -962,28 +896,29 @@ extern "C" void func_00340150(UnkRec33D *rec, s32 index);
 
 /* Releases each item that is set (func_00340150), then frees the block at unk4. */
 UnkRec33D::~UnkRec33D() {
-    if (unk0 != NULL) {
+    if (items != NULL) {
         s32 i;
         for (i = 0; i < count; i++) {
-            if (unk0[i] != NULL) {
+            if (items[i] != NULL) {
                 func_00340150(this, i);
             }
         }
-        if (unk4 != NULL) {
-            func_0014F610(unk4);
+        if (usedBits != NULL) {
+            func_0014F610(usedBits);
         }
     }
 }
 
-/* Sets a bitset up for `count` bits: (count + 7) / 8 bytes allocated and zeroed. */
-void bitset_init(Bitset *set, s32 arg1, u16 count) {
+/* Sets the bank base up for `count` items at `items`: a used bit per item, (count + 7) / 8 bytes
+ * allocated and zeroed. */
+void bitset_init(UnkRec33D *set, void **items, u16 count) {
     s32 size;
 
-    set->unk0 = arg1;
+    set->items = items;
     set->count = count;
     size = (count + 7) >> 3;
-    set->bits = (u8 *)operator_new(size);
-    memset(set->bits, 0, size);
+    set->usedBits = (u8 *)operator_new(size);
+    memset(set->usedBits, 0, size);
 }
 
 extern "C" void image2d_copy(UnkLight *light, UnkLight *from);
@@ -996,15 +931,15 @@ extern "C" void image2d_load_or_copy(UnkRec33D *rec, s32 handle, u32 *id, s32 ar
     UnkLight *light;
 
     for (i = 0; i < rec->count; i++) {
-        light = (UnkLight *)rec->unk0[i];
+        light = (UnkLight *)rec->items[i];
         if ((light->flags & 1) && light->unk88 == *id) {
             break;
         }
     }
     if (i < rec->count) {
-        image2d_copy((UnkLight *)rec->unk0[handle], (UnkLight *)rec->unk0[i]);
+        image2d_copy((UnkLight *)rec->items[handle], (UnkLight *)rec->items[i]);
     } else {
-        image2d_load((UnkLight *)rec->unk0[handle], arg3, id, flags);
+        image2d_load((UnkLight *)rec->items[handle], arg3, id, flags);
     }
 }
 
@@ -1018,8 +953,8 @@ extern "C" s32 image2d_bank_find_free(UnkRec33D *rec) {
     s32 used;
 
     for (i = rec->count - 1; i >= 0; i--) {
-        if (!(((UnkLight *)rec->unk0[i])->flags & 1)) {
-            used = ((1 << (i & 7)) & rec->unk4[i >> 3]) ? 1 : 0;
+        if (!(((UnkLight *)rec->items[i])->flags & 1)) {
+            used = ((1 << (i & 7)) & rec->usedBits[i >> 3]) ? 1 : 0;
             if (!used) {
                 return i;
             }
@@ -1041,7 +976,7 @@ extern "C" void image2d_bank_update(UnkRec33D *rec) {
     s32 i;
 
     for (i = 0; i < rec->count; i++) {
-        UnkLight *light = (UnkLight *)rec->unk0[i];
+        UnkLight *light = (UnkLight *)rec->items[i];
         if ((light->flags & 0xE000) > 0x4000) {
             func_00340150(rec, i);
         } else if ((light->flags & 0xE000) == 0) {
@@ -1068,11 +1003,11 @@ extern "C" void image2d_bank_queue_draw(UnkRec33D *rec) {
     s32 i;
 
     for (i = rec->count; --i >= 0;) {
-        light = (UnkLight *)rec->unk0[i];
+        light = (UnkLight *)rec->items[i];
         shown = func_00340390_shown(light);
         if (shown) {
             if (!(light->flags & 0xE000) && !(light->flags & 0x100000) && !(light->flags & 0x4000000)) {
-                scene_list_push(g_scene, light->level, &light->unk78);
+                scene_list_push(g_scene, light->level, &light->key);
             }
         }
     }
@@ -1081,10 +1016,10 @@ extern "C" void image2d_bank_queue_draw(UnkRec33D *rec) {
 #ifdef NON_MATCHING
 /* Moves every entry at stage 1 or 2 (flags bits 13-15) on to the next stage. The game keeps
  * 0xE000 in a register for the stage test (docs/hard-functions.md). */
-extern "C" void image2d_bank_step_stages(UnkBankList33D *list) {
+extern "C" void image2d_bank_step_stages(UnkRec33D *list) {
     s32 i;
     for (i = 0; i < list->count; i++) {
-        u32 *p = &list->entries[i]->flags;
+        u32 *p = &((UnkLight *)list->items[i])->flags;
         u32 flags = *p;
         u32 stage = flags & 0xE000;
         if (stage >= 0x2000 && stage <= 0x4000) {
@@ -1116,7 +1051,7 @@ extern "C" s32 image2d_bank_draw_quads(UnkRec33D *rec) {
     context = NULL;
 
     for (i = rec->count; --i >= 0;) {
-        light = (UnkLight *)rec->unk0[i];
+        light = (UnkLight *)rec->items[i];
         shown = func_00340390_shown(light);
         if (shown) {
             if (!(light->flags & 0xE000) && (light->flags & 0x100000)) {
@@ -1124,7 +1059,7 @@ extern "C" s32 image2d_bank_draw_quads(UnkRec33D *rec) {
                     context = g_scene->context;
                     scene_load_matrices(g_scene);
                 }
-                drawn = (UnkLight *)rec->unk0[i];
+                drawn = (UnkLight *)rec->items[i];
                 u32 flags = drawn->flags;
 
                 if (flags & 1) {
@@ -1132,7 +1067,7 @@ extern "C" s32 image2d_bank_draw_quads(UnkRec33D *rec) {
                     if (flags & 8) {
                         for (off = 0; j < drawn->rectCount; j++) {
                             image2d_rect_draw((UnkClutQuad33D *)((u8 *)drawn->entries + off), drawn->level,
-                                          drawn->unk78, drawn->unk3D, drawn->flags);
+                                          drawn->key, drawn->unk3D, drawn->flags);
                             off += sizeof(Image2DRect);
                         }
                     }

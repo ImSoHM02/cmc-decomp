@@ -5,6 +5,7 @@
 #include "game/battle.h"
 #include "game/stage.h"
 #include "game/layer2d.h"
+#include "game/image2d.h"
 #include "game/keymgr.h"
 #include "game/board.h"
 
@@ -12,10 +13,6 @@
  * call them sound objects, but they are screen objects: opcodes move, scale, turn, colour and
  * parent them), the board's view mode and the camera (docs/game-engine.md, "Event scripts").
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
-
-typedef struct UnkBankView {
-    /* 0x0 */ void **items;
-} UnkBankView;
 
 /* A sound id with its group and kind bytes, passed by value (script_op_anim2d_borrow_object). */
 typedef union UnkPlayKey {
@@ -41,7 +38,6 @@ extern f32 D_004FE944;
 extern f32 D_004FE948;
 extern UnkClock D_00503440[];
 extern UnkClock D_00503450[];
-extern UnkBankView *g_image2d_bank;
 
 void func_001DD3F0(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
 void xform_scale_to(Anim2D *item, UnkLayerVec4 *scale, s32 time, s32 mode);
@@ -58,7 +54,7 @@ void camera_nodes_select(UnkCamSlots *slots, s32 index);
 s32 actor_resolve_code(u8 code, s32 start);
 s32 cam_anim_is_done(void);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
-s32 func_00340270(UnkBankView *bank, s32 key);
+s32 func_00340270(Image2DBank *bank, s32 key);
 void func_00373860(Anim2D *item, s32 on);
 void anim2d_set_layer(Anim2D *item, u8 value);
 void anim2d_set_sort_key(Anim2D *item, u8 value);
