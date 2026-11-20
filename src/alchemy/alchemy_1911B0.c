@@ -17316,10 +17316,13 @@ igMetaObject* igPsx2VisualContext::getMeta() {
     return _Meta;
 }
 
+/* Passes to igObject's slot 0x28. */
 void igPsx2VertexArray1_1::vfunc28() {
     igObject::vfunc28();
 }
 
+/* Frees the vertex data: waits for the DMA packet sequence still using it (usage flag 4), then
+   frees the buffers (func_001A7C10) and the _vdata table. */
 void igPsx2VertexArray1_1::vfunc2C() {
     if (_usageFlags & 4) {
         ig_ps2_packet_wait_sequence(1, _lSequence);
@@ -17334,11 +17337,15 @@ void igPsx2VertexArray1_1::vfunc2C() {
     igObject::vfunc2C();
 }
 
+/* Empty on the PS2. */
 void igPsx2VertexArray1_1::vfuncDC() {
 }
 
 extern "C" int func_001A7940(igVertexArray1_1* array);
 
+/* Configures the array once for count vertices of format: stores the format and usage flags,
+   allocates the 19-entry _vdata table and the buffers (func_001A7940), and the blend lists when
+   the format has blend weights. Returns the bytes allocated, 0 when already configured. */
 int igPsx2VertexArray1_1::vfunc58(unsigned int* format, int count, int access, igVisualContext* context) {
     if (_numVerts) {
         return 0;
@@ -17388,6 +17395,7 @@ extern "C" void func_001C5AC0(igPsx2VertexArray1_1* array) {
     array->_pBlendedNormsList = NULL;
 }
 
+/* Sets position index. */
 void igPsx2VertexArray1_1::vfunc6C(int index, const igVec3f* value) {
     igVec3f* entry = &((igVec3f*)_vdata[0])[index];
     entry->x = value->x;
@@ -17395,6 +17403,7 @@ void igPsx2VertexArray1_1::vfunc6C(int index, const igVec3f* value) {
     entry->z = value->z;
 }
 
+/* Copies position index out. */
 void igPsx2VertexArray1_1::vfunc70(int index, igVec3f* value) {
     igVec3f* entry = &((igVec3f*)_vdata[0])[index];
     value->x = entry->x;
@@ -17402,10 +17411,12 @@ void igPsx2VertexArray1_1::vfunc70(int index, igVec3f* value) {
     value->z = entry->z;
 }
 
+/* Returns a pointer to position index. */
 igVec3f* igPsx2VertexArray1_1::vfunc74(int index) {
     return &((igVec3f*)_vdata[0])[index];
 }
 
+/* Sets normal index. */
 void igPsx2VertexArray1_1::vfunc78(int index, const igVec3f* value) {
     igVec3f* out = &((igVec3f*)_vdata[1])[index];
     out->x = value->x;
@@ -17413,6 +17424,7 @@ void igPsx2VertexArray1_1::vfunc78(int index, const igVec3f* value) {
     out->z = value->z;
 }
 
+/* Copies normal index out. */
 void igPsx2VertexArray1_1::vfunc7C(int index, igVec3f* value) {
     igVec3f* in = &((igVec3f*)_vdata[1])[index];
     value->x = in->x;
@@ -17420,14 +17432,17 @@ void igPsx2VertexArray1_1::vfunc7C(int index, igVec3f* value) {
     value->z = in->z;
 }
 
+/* Returns a pointer to normal index. */
 igVec3f* igPsx2VertexArray1_1::vfunc80(int index) {
     return &((igVec3f*)_vdata[1])[index];
 }
 
+/* Sets colour index from a packed colour, alpha halved for the GS. */
 void igPsx2VertexArray1_1::vfunc9C(int index, unsigned int color) {
     ((unsigned int*)_vdata[2])[index] = (color & 0xFFFFFF) | (((color >> 1) & 0x7F000000) + (color & 0x1000000));
 }
 
+/* Sets colour index from a float colour, packed with alpha on the GS's 0-0x80 scale. */
 void igPsx2VertexArray1_1::vfuncA0(int index, const igVec4f* color) {
     float scale = 128.0f;
     float b;
@@ -17448,12 +17463,14 @@ void igPsx2VertexArray1_1::vfuncA0(int index, const igVec4f* color) {
     ((unsigned int*)_vdata[2])[index] = (alpha << 24) | (blue << 16) | (green << 8) | red;
 }
 
+/* Returns colour index packed, alpha doubled back to 0-0xFF. */
 unsigned int igPsx2VertexArray1_1::vfuncA4(int index) {
     unsigned int color = ((unsigned int*)_vdata[2])[index];
     unsigned int high = (color & 0x80000000) >> 7;
     return (color & 0xFFFFFF) | (high + (((color & 0xFF000000) - high) << 1));
 }
 
+/* Returns colour index as floats, alpha read on the GS scale. */
 void igPsx2VertexArray1_1::vfuncA8(int index, igVec4f* color) {
     unsigned int packed = ((unsigned int*)_vdata[2])[index];
     float scale = ((packed >> 24) > 128) ? 0.007843138f : 0.0078125f;
@@ -17463,6 +17480,7 @@ void igPsx2VertexArray1_1::vfuncA8(int index, igVec4f* color) {
     color->x = 0.003921568f * (float)(packed & 0xFF);
 }
 
+/* Sets texture coordinate index of set unit (_vdata[11 + unit]). */
 void igPsx2VertexArray1_1::vfuncC0(int unit, int index, const igVec2f* value) {
     int slot = unit + 11;
     igVec2f* entry = &((igVec2f*)_vdata[slot])[index];
@@ -17470,6 +17488,7 @@ void igPsx2VertexArray1_1::vfuncC0(int unit, int index, const igVec2f* value) {
     entry->y = value->y;
 }
 
+/* Copies texture coordinate index of set unit out. */
 void igPsx2VertexArray1_1::vfuncC4(int unit, int index, igVec2f* value) {
     vfunc5C();
     vfunc5C();
@@ -17479,6 +17498,7 @@ void igPsx2VertexArray1_1::vfuncC4(int unit, int index, igVec2f* value) {
     value->y = entry->y;
 }
 
+/* Returns a pointer to texture coordinate index of set unit. */
 igVec2f* igPsx2VertexArray1_1::vfuncC8(int unit, int index) {
     int slot = unit + 11;
     return &((igVec2f*)_vdata[slot])[index];
@@ -17486,9 +17506,12 @@ igVec2f* igPsx2VertexArray1_1::vfuncC8(int unit, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki);
 
+/* Takes a vertex array lock (like slot 0x64); empty on the PS2. */
 void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 }
 
+/* Waits for the DMA packet sequence still using the data (usage flag 4), frees the blend lists
+   and doubles the colours' alpha back to 0-0xFF. */
 void igPsx2VertexArray1_1::vfunc48(igMetaObject* meta) {
     if (_usageFlags & 4) {
         ig_ps2_packet_wait_sequence(1, _lSequence);
@@ -17506,6 +17529,8 @@ void igPsx2VertexArray1_1::vfunc48(igMetaObject* meta) {
     }
 }
 
+/* Runs the base slot 0x4C for igVertexArray's meta, makes the blend lists again and halves the
+   colours' alpha for the GS: the reverse of slot 0x48. */
 void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
     func_001A74B0(this);
     if (igVertexArray::_Meta == meta) {
