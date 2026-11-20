@@ -109,7 +109,8 @@ s32 script_op_play_time_reset(void);
 
 /* Matches, but its handler table template (D_00415ED0) is in the data the image keeps as
  * assembly; it links from C once this unit's .rodata is split. */
-/* Calls the handler for the current state (g_script_subop). */
+/* Script opcode 0xF3 (debug range): calls handler g_script_data.args[0] of a copy of D_00415ED0;
+ * 0 sets the position to 5, 1 skips a byte, 2 does nothing. Its purpose is not known. */
 s32 func_002E7D50(void) {
     s32 (*handlers[3])(void) = { script_op_415ED0_0, script_op_nop_415ED0_1, script_op_nop_415ED0_2 };
 
@@ -148,6 +149,9 @@ void script_start(s32 which);
 s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
 s32 file_load_done(s32 handle);
 }
+/* Script opcode 0xF5, a debug sound test: pad 0x10/0x40 picks the kind (D_00504076: 0, 1 or 2),
+ * 0x80/0x20 (and 0x8000/0x1000) the number in D_00504078/D_00504080/D_00504088 (limits
+ * in D_00415EE0), 0x4000 plays it through game_2FC0B0, 0x2000 stops it and pad 8 leaves by the operand offset (0x81). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7DF0);
 
 /* Script opcode (step g_script_data.step, state in regs[0..2]): picks a message file and a script
@@ -284,12 +288,16 @@ extern "C" s32 script_op_script_select(void) {
     return 0x80;
 }
 
-/* Script opcode: calls handler g_script_data.args[0] of jtbl_00415F00 (0 resets the registers,
- * 2 is script_op_actor_create, which places a card actor) and returns its result. */
+/* Script opcode 0xF8, a debug card placing menu: calls handler g_script_data.args[0] of
+ * jtbl_00415F00 (0 resets the registers, 1 is the pad input, 2 script_op_actor_create places
+ * the card) and returns its result. */
 s32 func_002E8AE0(void) {
     return jtbl_00415F00[g_script_data.args[0]]();
 }
 
+/* Card placing menu, sub-op 0: keeps the slot (regs[4]) below 32 and the card id (regs[5])
+ * below 0x115, sets the level (regs[6]) to 1 and the row (regs[7]) to 0, sets bits 0xA0 of
+ * D_00486818->flags; returns 1. */
 extern "C" s32 script_op_415F00_0(void) {
     if ((u32)g_script_data.regs[4].w >= 0x20) {
         g_script_data.regs[4].w = 0;
@@ -303,6 +311,9 @@ extern "C" s32 script_op_415F00_0(void) {
     return 1;
 }
 
+/* Card placing menu, sub-op 1: pad 0x10/0x40 picks the row (regs[7]), 0x80/0x20 change the
+ * battle slot (regs[4], skipping slots whose actor is live), the card id (regs[5], 0..0x114) or
+ * the level (regs[6], 0..9); 0x4000 jumps by op[2..3] (place), 0x2000 or no free slot by op[0..1]. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F00_1);
 
 /* Puts a new card (id regs[5], level regs[6]) in battle slot regs[4] and makes it the current
@@ -345,12 +356,16 @@ extern "C" s32 script_op_nop_4158F0_250(void) {
     return 1;
 }
 
-/* Script opcode: calls handler g_script_data.args[0] of jtbl_00415F10 (the board editors and
- * the stat-change displays, script_op_415F10_*) and returns its result. */
+/* Script opcode 0xFC (debug range): calls handler g_script_data.args[0] of jtbl_00415F10 (the
+ * board editors and the stat-change displays, script_op_415F10_*) and returns its result. */
 extern "C" s32 func_002E91D0(void) {
     return jtbl_00415F10[g_script_data.args[0]]();
 }
 
+/* Debug editor: pad 0x10/0x40 change a number in 0..99 (by 10 with pad 0x800 held), shown in
+ * window 0; 0x4000 stores it in g_board->unk44 (the board number, see script_op_415F10_12)
+ * when op[0] is set, clearing the fog first, else in D_0049B938, and jumps by one of three
+ * offsets; 0x2000 jumps by the fourth. What D_0049B938 numbers is not known. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_0);
 
 extern "C" s32 script_op_stall_415F10_1(void) {
@@ -379,6 +394,8 @@ u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 void board_grid_resize(BoardGrid *size, s32 width, s32 height);
 void board_set_grid(Board *board, s32 size);
 }
+/* Debug editor: pad 0x10/0x40 step through the board's grids that exist (index in regs[0],
+ * 0..7), shown in window 0; 0x4000 makes that grid current (board_set_grid), 0x2000 leaves. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_5);
 
 #ifdef NON_MATCHING
@@ -497,6 +514,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_10);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_11);
 
+/* Loads board op[0] (0xFF: g_board->unk44, the current one) from file 0x20 + n of group 0xB,
+ * keeps the number in the battle state (D_0048FF26), sets up its grids, cells and stage entry
+ * and the board light; returns 0x80 while it works, then 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_12);
 
 extern "C" {
@@ -788,13 +808,16 @@ extern u8 D_00490CE8[];
 extern "C" s32 func_002F1610(void);
 extern "C" s32 script_op_nop_415F70_1(void);
 
-/* Calls the handler for the current state (g_script_subop). */
+/* Script opcode 0xFE (debug range): calls handler g_script_data.args[0] of a copy of D_00415F70,
+ * whose handlers do nothing (2 skips a byte); returns 1. */
 extern "C" s32 func_002F15C0(void) {
     s32 (*handlers[3])(void) = { func_002F1610, script_op_nop_415F70_1, script_op_nop_415F70_2 };
 
     return handlers[g_script_data.args[0]]();
 }
 
+/* Empty handler 0 of D_00415F70; script_op_scene_objects_reload calls it too, likely a
+ * removed debug hook. Returns 1. */
 extern "C" s32 func_002F1610(void) {
     return 1;
 }
@@ -1303,7 +1326,7 @@ extern "C" s32 script_op_flag_jump_far(void) {
     return 1;
 }
 
-/* Script opcode: calls handler g_script_data.args[0] of jtbl_00415F80 (mostly memory card
+/* Script opcode 27: calls handler g_script_data.args[0] of jtbl_00415F80 (mostly memory card
  * commands, also the play time, the round and the saved script context) and returns its result. */
 extern "C" s32 func_002F2AA0(void) {
     return jtbl_00415F80[g_script_data.args[0]]();
@@ -1862,8 +1885,9 @@ void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 }
 
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group);
- * an empty record (0xFF) plays sound 3 and branches by the offset at op[5..6], a 0xFE record
- * keeps its index in D_0050A260 and branches by op[3..4], any other by op[1..2]. */
+ * an empty record (0xFF) plays sound 3 (refused) and branches by the offset at op[5..6], a 0xFE
+ * record keeps its index in D_0050A260 and branches by op[3..4], any other by op[1..2]. Unlike
+ * script_op_card_pick_record it does not take an empty record; what 0xFE marks is not known. */
 extern "C" s32 script_op_415F80_13(void) {
     s32 index = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -2049,8 +2073,8 @@ extern "C" s32 script_op_context_restore(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_context_restore);
 #endif
 
-/* Script opcode: copies the battle state's unk146 to g_board->unk44 and calls script_jump_switch
- * with 0 when the round is 0xFE, else 1 (meaning of either not known). */
+/* Script opcode: copies the battle state's board number (unk146) to g_board->unk44 and calls
+ * script_jump_switch with 0 when the round is 0xFE, else 1 (what round 0xFE means is not known). */
 extern "C" void script_op_415F80_21(void) {
     g_board->unk44 = g_battle_state.vars.unk146;
     if (g_battle_state.vars.round == 0xFE) {
@@ -2186,14 +2210,18 @@ extern "C" s32 script_op_card_var(void) {
     return 1;
 }
 
+/* Finds the save image record of the live battle id (D_0048FF38) with the highest level, or
+ * the first empty one when the id is 0, into D_0050A260 and its file into D_0050A25C; then
+ * script_jump_switch(1), or (0) when none was found (handbook, game93). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_28);
 
 extern "C" s32 D_0050A260;
 extern "C" void battle_obj_clear_texts(BattleObj *obj);
 extern "C" void battle_obj_set_msg(BattleObj *obj, u16 n);
 
-/* Sets two fields of the side at 0x160 to a random 0-2 (or 4 when the script byte is zero),
- * then reloads the messages of battle objects 6, 5 and 4. */
+/* Puts the cursor of the card file list (side 0x160's base and unk0A) on the picked record's
+ * row, D_0050A260 % 3 (4 when the operand byte is 0), and redraws battle objects 6, 5 and 4;
+ * returns 1. */
 extern "C" s32 script_op_415F80_29(void) {
     UnkBattleSide *side = g_battle_mgr->side160;
     BattleObj *obj;

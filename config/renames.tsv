@@ -4403,3 +4403,14 @@ UnkLevelRec	PlayerCharData	type	read44	game_39B9F0 view of the same D_00417640 r
 func_0038C4C0	card_model_fit_get	function	read44	record of D_00419A40 (277 of 16 bytes) for a card id, else NULL; proposed Card_getRec277
 D_00419A40	g_card_model_fit	data	read44	per-card model placement: a position at 0x02 (script_op_actor_move_card_pos), scale in hundredths at 0x08 and an offset at 0x0A (func_002DB680)
 UnkCardRec277	CardModelFit	type	read44	the record of D_00419A40 (g_card_model_fit)
+# read45, 2026-11-20
+func_002E7DF0	script_op_sound_test	function	read45	g_script_ops 0xF5 (debug range): pad picks a kind 0-2 and a number, 0x4000 plays it through game_2FC0B0, 0x2000 stops
+func_002E8AE0	script_op_actor_create_menu	function	read45	g_script_ops 0xF8: dispatcher of jtbl_00415F00 (reset, pad input, script_op_actor_create)
+script_op_415F00_0	script_op_actor_create_menu_reset	function	read45	slot (register 4) to 0 at 32 or more, card id (5) to 0 at 0x115 or more, level 1, row 0
+script_op_415F00_1	script_op_actor_create_menu_input	function	read45	pad rows: free battle slot (skips live actors), card id 0..0x114, level 0..9; 0x4000/0x2000 branch
+script_op_415F10_5	script_op_edit_board_grid	function	read45	pad steps over the board's existing grids (0..7) shown in window 0, 0x4000 board_set_grid
+script_op_415F10_12	script_op_board_load_number	function	read45	loads board op[0] (0xFF g_board->unk44) from file 0x20+n of group 0xB and sets up grids, cells and stage entry
+func_002F1610	script_op_nop_415F70_0	function	read45	empty entry 0 of D_00415F70 (func_002F15C0's table), like its neighbours _1 and _2
+script_op_415F80_13	script_op_card_pick_used_record	function	read45	as script_op_card_pick_record but an empty record (0xFF) plays sound 3 and takes its own branch
+script_op_415F80_28	script_op_card_find_record	function	read45	game93's reading: the save-image record of the live battle id D_0048FF38, file into D_0050A25C
+script_op_415F80_29	script_op_card_list_cursor_to_record	function	read45	side 0x160's base/unk0A = D_0050A260 % 3 (4 when the operand is 0), redraws objects 6, 5, 4
