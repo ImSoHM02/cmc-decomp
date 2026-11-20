@@ -38,7 +38,7 @@ extern "C" {
 extern s32 (*jtbl_00415500[])(void);
 
 
-void memfile_free(void *obj, const char *name);
+s32 memfile_free(void *obj, const char *name);
 void actor_restore_pose(UnkActor *actor);
 s32 script_op_memfile(void);
 s32 script_op_memfile_load(void);
@@ -231,7 +231,7 @@ extern "C" s32 script_op_entry_rename(void) {
     return 1;
 }
 
-extern "C" void actor_set_clip(StageEntry *entry, s32 arg1);
+extern "C" s32 actor_set_clip(StageEntry *entry, s32 arg1);
 
 /* Script opcode: actor_set_clip(entry, the third operand) on every stage entry with the id
  * special_id_get maps the first (16-bit) operand to, when the third operand is below 11. */
@@ -722,7 +722,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_follow_actor);
 
 #ifdef NON_MATCHING
 extern "C" s32 actor_resolve_code(s32 code, s32 start);
-extern "C" void actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
+extern "C" s32 actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0]) moves (xform_move_to, at
  * once) to node op[2] of actor op[1]'s entry, offset by the 16-bit op[3..4], op[5..6],

@@ -173,7 +173,7 @@ extern f32 g_frame_time;
 
 void *operator_new(u32 size);
 Anim2DMgr *anim2d_mgr_init(Anim2DMgr *mgr);
-void anim2d_mgr_delete(Anim2DMgr *mgr, s32 flags);
+Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s32 flags);
 void anim2d_file_tables_init(Anim2DMgr *mgr);
 
 void anim2d_mgr_create(void);

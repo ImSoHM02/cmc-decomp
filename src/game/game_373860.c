@@ -13,7 +13,7 @@
 #include "game/board.h"
 #include "game/battle.h"
 extern "C" {
-void anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
+u32 anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
 }
 /* The parent pointer at 0x34 the three kinds of object share (view). */
 typedef struct UnkParented {

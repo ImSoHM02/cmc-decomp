@@ -1314,7 +1314,7 @@ s32 script_op_board_entry_to_actor(void) {
 extern "C" {
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 u32 scene_is_built(StageEntry *entry);
-void actor_set_clip(StageEntry *entry, s32 arg1);
+s32 actor_set_clip(StageEntry *entry, s32 arg1);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 s32 entry_link_flags(void *link);
 StageEntry *entry_link_next(void *link);

@@ -111,7 +111,7 @@ void entry_chain_track_setup(UnkEntryLink *link, s32 arg1, s32 arg2, f32 r, f32 
 s32 entry_link_flags(void *arg0);
 UnkEntryLink *entry_link_next(void *arg0);
 void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
-void stage_lights_remove(void *arg0, s32 arg1);
+s32 stage_lights_remove(void *arg0, s32 arg1);
 s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 index);
 void hit_area_delete(HitArea *item, s32 flags);
@@ -159,7 +159,7 @@ void board_save_colors(Board *board);
 void board_restore_colors(Board *board);
 void board_grid_set_light(BoardGrid *size, s32 slot);
 void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3);
-void stage_lights_set(void *arg0, s32 arg1, void *arg2, void *arg3);
+s32 stage_lights_set(void *arg0, s32 arg1, void *arg2, void *arg3);
 void actor_fade_color(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
 void board_mark_effect_range_all(UnkActor *actor, s32 arg1);
 void board_mark_effect_range(UnkActor *actor, s32 arg1);

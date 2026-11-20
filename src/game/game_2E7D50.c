@@ -28,7 +28,7 @@ extern "C" void flag_set_number(u16 first, u16 count, u16 value);
 extern "C" s32 flag_test(u16 flag);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
-extern "C" void actor_set_clip(StageEntry *entry, s32 arg1);
+extern "C" s32 actor_set_clip(StageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> board_grid_make_model(void *size);
 /* A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_state_save copy it
  * whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). */

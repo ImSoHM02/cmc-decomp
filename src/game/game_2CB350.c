@@ -51,7 +51,7 @@ void func_0032E630(s32 arg0, s32 arg1, s32 arg2);
 s32 track_check_end(Track *track);
 void func_00338610(StageEntry *entry, u32 value, s32 arg);
 void func_00338EA0(StageEntry *entry, s32 arg1);
-void actor_set_clip(StageEntry *entry, s32 arg1);
+s32 actor_set_clip(StageEntry *entry, s32 arg1);
 void board_clear(Board *board, s32 flags);
 void board_set_grid(Board *board, s32 index);
 void board_show(Board *board, s32 on);

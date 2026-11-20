@@ -102,7 +102,7 @@ void *memset(void *p, s32 value, u32 size);
 s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_find_by_owner(s32 code, s32 start);
 s32 track_check_end(Track *track);
-void func_0033AFB0(StageEntry *entry);
+s32 func_0033AFB0(StageEntry *entry);
 void actor_refresh_dim(UnkActor *actor);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
@@ -174,7 +174,7 @@ StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 u32 actor_clip_owner(StageEntry *entry);
-void actor_set_clip(StageEntry *entry, s32 anim);
+s32 actor_set_clip(StageEntry *entry, s32 anim);
 }
 /* Puts the eight actors of row op[0] (actors 0, 10 or 20 on) on a circle of radius 80 around the
  * origin, 45 degrees apart, the first at the cursor's direction. script_op_actor_ring_turn turns it. */

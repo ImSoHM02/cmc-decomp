@@ -924,7 +924,7 @@ extern "C" {
 void __dt__6FogSetFv(void *fog, s32 flags);
 void __dt__5SceneFv(void *scene, s32 flags);
 s32 layer2d_model_release_pending(void *layer);
-void game_objects_delete(void);
+s32 game_objects_delete(void);
 }
 
 /* Deletes the scene, the stage objects (game_objects_delete), the fog set and g_effect_list;
@@ -1137,9 +1137,9 @@ extern "C" {
 extern void *g_light_set;
 void func_00207860(igCommonTraversal *traversal, const igMatrix44f *viewMat);
 igNode *stage_lights_attach_node(void *set, void *child);
-void stage_lights_detach_node(void *set, void *child);
+s32 stage_lights_detach_node(void *set, void *child);
 igNode *fogset_attach_node(void *ref, igNode *node);
-void fogset_detach_node(void *ref, igNode *node);
+s32 fogset_detach_node(void *ref, igNode *node);
 }
 
 /* Runs the traversal over the light set's and the fog's copies of node (stage_lights_attach_node,

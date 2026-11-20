@@ -54,7 +54,7 @@ void func_002B4C20(CamNode *cam, s32 value, s32 arg2, s32 arg3);
 void cam_anim_set_flags(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
-void stage_lights_remove(void **set, s32 index);
+s32 stage_lights_remove(void **set, s32 index);
 /* The colour as the word scene_set_clear_color takes (game_2CB350's ColorWord). */
 typedef union ColorWord {
     UnkColor color;
@@ -253,7 +253,7 @@ void xform_move_to(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
 igVec4f *xform_get_quat(CamNode *cam);
 void xform_turn_to_quat(CamNode *cam, igVec4f *scale, u16 time, u16 mode);
 void xform_turn_to_angles_wrapped(CamNode *cam, igVec4f *rot, u16 time, u16 mode);
-void cam_anim_start(u8 index);
+s32 cam_anim_start(u8 index);
 void camera_state_anim(CamNode *cam);
 void cam_anim_get_view(u8 index, igVec4f *target, igVec4f *pos, igVec4f *rot);
 double sqrt(double x);
