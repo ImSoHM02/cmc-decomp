@@ -659,7 +659,58 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD1B0);
  * offset, right half 0x10000 above, written through the uncached segment 0x20000000) until the
  * 0x8000-byte buffer is full or the data runs out, following the blocks' loop flags (byte 1 bits
  * 0 and 2). Returns the write offset. */
+#ifdef NON_MATCHING
+s32 snd_voice_song_fill(SndSong *song) {
+    u8 *buf = song->stream + (song->buffer << 15) + 0x20000000;
+    s32 offset = song->unk20;
+    __int128 *src = song->src;
+    u8 *block;
+    u8 *right;
+    u8 *flag;
+    s32 flags;
+
+    while (offset < 0x8000) {
+        if (song->left == 0) {
+            song->unk20 = offset;
+            break;
+        }
+        block = buf + offset;
+        right = block + 0x10000;
+        flag = block + 1;
+        *(__int128 *)block = src[0];
+        *(__int128 *)right = src[1];
+        song->left -= 0x20;
+        flags = block[1];
+        src += 2;
+        if (flags & 4) {
+            *flag = flags & 2;
+            block[0x10001] &= 2;
+            song->unk1C = song->unk24;
+        } else if ((flags & 1) && offset + 0x10 < 0x8000) {
+            if (buf[offset + 1] & 2) {
+                buf[offset + 1] &= 2;
+                buf[offset + 0x10001] &= 2;
+                offset += 0x10;
+                song->unk20 = offset;
+                song->unk24 = song->unk1C;
+                song->left = 0;
+            } else {
+                song->unk20 = 0;
+                song->unk24 = -1;
+                offset += 0x10;
+                song->left = 0;
+            }
+            break;
+        }
+        offset += 0x10;
+        song->unk24 += 0x10;
+    }
+    song->src = src;
+    return offset;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_song_fill);
+#endif
 
 /* Per-frame work on the queued loads counted by g_snd_load_count, sending driver commands
  * (snd_rpc_call). Not yet read in detail. */
