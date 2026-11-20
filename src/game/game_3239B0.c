@@ -870,8 +870,12 @@ void func_003261A0(UnkLightSet *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003261A0);
 #endif
 
-/* Builds the light set's scene objects (an igLightSet, an igLightStateSet and igAttrSets, with
- * each light's transform from func_00326690). Not read in detail yet. */
+/* Rebuilds the light set's scene objects from its lights (m2c draft): lists every light in the
+ * active array (0x100, count 0x200), puts the type-0 lights (and type-1 ones without a transform)
+ * in a new igLightSet, gathers every active light's state attribute in a new igLightStateSet (0x20C)
+ * and makes a new root (0x204) holding the lighting state, the igLightSet group, the transforms
+ * of type-1 lights (borrowed ones placed at their stage entry, g_stage entry 0x44) and the state
+ * set. With no lights it drops the root. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326210);
 
 /* Returns a counted reference to the light's transform (0x2C). */
