@@ -1094,6 +1094,17 @@ extern "C" s32 script_op_select_highest_counter(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_select_highest_counter);
 #endif
 
+/* Script opcode (4 bytes): compares the stats of actor op[0] at its previous cell (prev at 0x80) and
+ * at its current one, and jumps by op[2..3] on the change op[1] asks for; otherwise, and when bit 1
+ * of the actor's info byte 0x11 is clear, it steps 4 bytes.
+ * - Two scratch actors copy its bytes 0x134-0x16F and info with its card, owner and level, and get
+ *   their stats as the battle screen does (actor_set_card, actor_recalc_stats_mode,
+ *   actor_add_tile_bonus_mode, actor_add_cell_bonus_at for the cell); the current-cell one also
+ *   keeps the eight flag bytes actor_add_cell_bonus_at writes.
+ * - op[1] 1: jumps when stats 0x13E, 0x142 and 0x144 are each at least as high at the current cell
+ *   and a flag byte has a bit of 0x2A (0x22 for card 0x115); op[1] 2: when each is at least as high
+ *   at the previous cell and a flag byte has a bit of 0x15 (0x11 for card 0x115). What the flag
+ *   bits stand for is not read. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424B70_5);
 
 /* Script opcode: sets (op[1] != 0) or clears info bit 7 of an actor: the selected one (op[0]
