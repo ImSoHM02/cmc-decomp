@@ -94,7 +94,7 @@ s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *p
 s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
 s32 func_00357A50(MsgBuf *pkt);  s32 script_op_nop_417200_122(void); s32 script_op_nop_417200_123(void);
 s32 script_op_nop_417200_124(void); s32 script_op_nop_417200_125(void); s32 script_op_nop_417200_126(void); s32 func_00358010(MsgBuf *pkt);
-s32 func_003581B0(void); s32 script_op_status_preview_side_part(MsgBuf *pkt); s32 func_00358AF0(void); s32 func_00358D70(void);
+s32 func_003581B0(void); s32 script_op_status_preview_side_part(MsgBuf *pkt); s32 func_00358AF0(MsgBuf *pkt, MsgBuf *num); s32 func_00358D70(void);
 s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag); s32 script_op_nop_417200_136(void); s32 script_op_nop_417200_137(void); s32 script_op_nop_417200_138(void);
 s32 script_op_nop_417200_139(void); s32 script_op_nop_417200_140(void); s32 script_op_nop_417200_141(void); s32 script_op_nop_417200_142(void);
 s32 script_op_nop_417200_143(void);   
@@ -1128,7 +1128,59 @@ s32 func_00358AD0(MsgBuf *pkt) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* The ten digit glyphs (func_00358AF0 copies it to the stack). */
+typedef struct UnkDigitGlyphs {
+    u8 glyphs[10];
+} UnkDigitGlyphs;
+extern "C" const UnkDigitGlyphs D_00416D38;
+/* Writes the part-count status line: 0xD or 0xE by g_battle_player, then three three-digit numbers
+ * (g_part_counts->unk1E * 100 / unk20, unk1E, unk20) formatted in num and copied to pkt through the
+ * digit glyph table, 0xF0 bytes kept as they are. Returns 1. */
+s32 func_00358AF0(MsgBuf *pkt, MsgBuf *num) {
+    UnkDigitGlyphs digits = D_00416D38;
+    s32 i;
+
+    if (g_battle_player == 0) {
+        pkt->data[pkt->writePos++] = 0xD;
+    } else {
+        pkt->data[pkt->writePos++] = 0xE;
+    }
+    msg_buf_put_number(num, 0, g_part_counts->unk1E * 100 / g_part_counts->unk20, 3);
+    for (i = 0; i < 3; i++) {
+        u8 c = num->data[num->readPos++];
+        if (c == 0xF0) {
+            pkt->data[pkt->writePos++] = c;
+        } else {
+            pkt->data[pkt->writePos++] = digits.glyphs[c];
+        }
+    }
+    msg_buf_put_number(num, 0, g_part_counts->unk1E, 3);
+    for (i = 0; i < 3; i++) {
+        u8 c = num->data[num->readPos++];
+        if (c == 0xF0) {
+            pkt->data[pkt->writePos++] = c;
+        } else {
+            pkt->data[pkt->writePos++] = digits.glyphs[c];
+        }
+    }
+    msg_buf_put_number(num, 0, g_part_counts->unk20, 3);
+    for (i = 0; i < 3; i++) {
+        u8 c = num->data[num->readPos++];
+        if (c == 0xF0) {
+            pkt->data[pkt->writePos++] = c;
+        } else {
+            pkt->data[pkt->writePos++] = digits.glyphs[c];
+        }
+    }
+    for (; i < 3; i++) {
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358AF0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358D70);
 
