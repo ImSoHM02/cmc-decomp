@@ -85,11 +85,6 @@ typedef struct VtxColor {
     /* 0x03 */ u8 a;
 } VtxColor;
 
-typedef struct UnkVtxUv {
-    /* 0x00 */ f32 u;
-    /* 0x04 */ f32 v;
-} UnkVtxUv;
-
 /* A vertex writer: vtxwriter_lock locks the streams of `device`, vtxwriter_put_quad writes a quad,
  * vtxwriter_unlock unlocks them. */
 typedef struct VtxWriter {
@@ -365,7 +360,7 @@ UnkRefObject *objlist_get(UnkList *list, s32 index);
 void func_00161B00(void *arg0, UnkRefObject *object);
 void vtxwriter_lock(VtxWriter *holder, UnkDevice *device, u32 flags, s32 first, s32 count);
 void vtxwriter_unlock(VtxWriter *holder);
-void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, UnkVtxUv *uvs);
+void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, igVec2f *uvs);
 void attrlist_add_texture_state(igAttrSet *owner, s32 arg);
 UnkRefObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
 igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 flags, u32 mode);
@@ -384,7 +379,7 @@ void node_link_blend_materials(UnkRefObject *node);
 s32 node_tree_anim_duration(UnkRefObject *node, s32 depth);
 void node_get_world_matrix(igMatrix44f *out, UnkRefObject *node, s64 frame);
 /* Writes count vertices from start: positions from the x/y points at depth z and colours packed RGBA (stepping colors by step). */
-void vtx_write_points_2d(UnkDevice *vertices, s32 start, UnkVtxUv *points, VtxColor *colors, u32 count,
+void vtx_write_points_2d(UnkDevice *vertices, s32 start, igVec2f *points, VtxColor *colors, u32 count,
                    s32 step, f32 z);
 /* Writes count vertices from start: x/y/z positions and colours packed RGBA (stepping colors by step). */
 void vtx_write_points(UnkDevice *vertices, s32 start, VtxPos *points, VtxColor *colors, u32 count,
@@ -814,7 +809,7 @@ void vtxwriter_unlock(VtxWriter *holder) {
 }
 
 #ifdef NON_MATCHING
-void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, UnkVtxUv *uvs) {
+void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, igVec2f *uvs) {
     *(VtxPos *)holder->positions = positions[0];
     holder->positions += holder->positionStride;
     *(VtxPos *)holder->positions = positions[1];
@@ -838,13 +833,13 @@ void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, 
         holder->colors += holder->colorStride;
     }
     if (holder->uvs != NULL && uvs != NULL) {
-        *(UnkVtxUv *)holder->uvs = uvs[0];
+        *(igVec2f *)holder->uvs = uvs[0];
         holder->uvs += holder->uvStride;
-        *(UnkVtxUv *)holder->uvs = uvs[1];
+        *(igVec2f *)holder->uvs = uvs[1];
         holder->uvs += holder->uvStride;
-        *(UnkVtxUv *)holder->uvs = uvs[2];
+        *(igVec2f *)holder->uvs = uvs[2];
         holder->uvs += holder->uvStride;
-        *(UnkVtxUv *)holder->uvs = uvs[3];
+        *(igVec2f *)holder->uvs = uvs[3];
         holder->uvs += holder->uvStride;
     }
 }
@@ -1046,7 +1041,7 @@ igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u
 }
 
 #ifdef NON_MATCHING
-void vtx_write_points_2d(UnkDevice *vertices, s32 start, UnkVtxUv *points, VtxColor *colors, u32 count,
+void vtx_write_points_2d(UnkDevice *vertices, s32 start, igVec2f *points, VtxColor *colors, u32 count,
                    s32 step, f32 z) {
     VtxLock positionLock;
     VtxLock colorLock;
@@ -1073,7 +1068,7 @@ void vtx_write_points_2d(UnkDevice *vertices, s32 start, UnkVtxUv *points, VtxCo
     c = colorLock.data;
     colorStride = colorLock.stride;
     for (i = 0; i < count; i++) {
-        *(UnkVtxUv *)p = *points;
+        *(igVec2f *)p = *points;
         ((f32 *)p)[2] = z;
         *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
         points++;
