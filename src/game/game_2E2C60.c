@@ -220,15 +220,15 @@ s32 func_002E2FB0(void) {
  * comes from func_0032D150. Returns 1. */
 s32 script_op_attack_setup(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    s32 a = actor_resolve_code(op[0], 0);
-    s32 b = actor_resolve_code(op[1], 0);
+    s32 attackerSlot = actor_resolve_code(op[0], 0);
+    s32 targetSlot = actor_resolve_code(op[1], 0);
     u8 attack = op[2];
     s32 counter = op[3];
-    UnkActor *attacker = &g_board_actors[a];
+    UnkActor *attacker = &g_board_actors[attackerSlot];
     UnkActor *target;
 
     g_attack.attacker = attacker;
-    target = &g_board_actors[b];
+    target = &g_board_actors[targetSlot];
     g_attack.target = target;
     g_attack.attacker2 = attacker;
     g_attack.target2 = target;
@@ -598,9 +598,12 @@ s32 script_op_ai(void) {
     return jtbl_00415E80[g_script_data.args[0]]();
 }
 
-/* The AI's move for the current actor, over several steps (g_script_step): it builds the battle AI
- * (ai_create, threat map, weighed criteria) and sets the current, selected and attacking actors from
- * its choice. The steps' details are not worked out yet. */
+/* The AI's turn for side 1: one AI stage per frame (g_script_step, 0x80), then it picks an actor and
+ * an action, makes the actor current and goes to one of the offsets in op[] by the action's kind
+ * (bits 12-15 of the choice): 0 nothing (AI byte 8 |= 1), 0x1000 an attack (attacker, target and
+ * cell D_005098F0-D_005098F2 set; byte 8 |= 2, one offset when the actor is already on the cell),
+ * 0x2000 a move to a cell (|= 3), 0x3000 a third kind (|= 4); no choice goes to op[12..13].
+ * The details of the stages are not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_0);
 
 #ifdef NON_MATCHING
@@ -757,8 +760,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_reset);
 #endif
 
 #ifdef NON_MATCHING
-/* Moves each actor's pending order count (low nibble) to the running one (high nibble) and
- * D_005098AC to D_005098AD. */
+/* Shifts each actor's AI byte 8 left by 4, which keeps the action bits script_op_415E80_0 set
+ * this turn (low nibble) as the last turn's (high nibble), and moves D_005098AC to D_005098AD. */
 s32 script_op_415E80_7(void) {
     s32 i;
 

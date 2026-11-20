@@ -3494,3 +3494,4 @@ UnkBattleSound	BattleSound	type	read31	the type of g_battle_sound (bank, alt, so
 script_op_415E10_8	script_op_attack_face_actors	function	read31	only calls func_00326A50, which turns g_attack.attacker and .target towards each other (func_002B0870)
 script_op_415E80_8	script_op_ai_pick_actor	function	read31	steps the AI stages, sets g_current_actor from the first of four choosers that answers, goto op[0..1] when none
 script_op_415E80_9	script_op_ai_tuning_menu	function	read31	pad rows: pick a live actor, move four percentages 0-200 (D_00509844-D_0050984A) that scale its AI scores
+script_op_415E80_0	script_op_ai_turn	function	read31	steps the AI stages, picks side 1 actor and action, sets g_current_actor/g_attack, jumps by the action kind (bits 12-15)
