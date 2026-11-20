@@ -575,10 +575,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_hex_digit_uv);
  * and returns it; board_highlight_rebuild and board_highlight_show hand it to g_scene. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_highlight_build);
 
-/* Builds a board highlight like board_highlight_build, with board_quad_color_grey's grey as one more colour; how the two differ is not known yet. */
+/* Builds the move-range highlight (refC0) from the board's template model at refC4 and returns a new
+ * igAttrSet holding it; every caller passes (board, 1, 0, -1, 0x20000000, 0.1): the flag mask, two
+ * values, the blend mode flags and the height offset. The set gets a blend function from the mode
+ * flags (attrlist_add_blend_function), texture state 0, a texture bind and lighting state 0; of the
+ * template's attributes one kind gets the -1 at 0x24 and the other is switched on with the
+ * D_004419E0 pair the flags' bits 29-30 pick (off when they are clear); which of igTextureAttr and
+ * igBlendStateAttr is which, and what the 0 is for, is not read.
+ * Then each igGeometry child of the template is put on the cell under its bounding box centre
+ * (func_001D9970): its vertices' y becomes the cell's height * 1.25 + offset and its four vertex
+ * colours follow the cell's flags & mask: 0x10 orange, 1 light blue, 0x80 and 0x40 yellow (alpha
+ * 0x50 and 0x30), 0x20, 0x2000, 0x4000/0xC000 and the rest through board_quad_color_* (alpha 0x40).
+ * func_003687C0 is the same code over the template at refBC. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00367E90);
 
-/* Builds a board highlight like func_00367E90 (same size and callees); how they differ is not known yet. */
+/* Builds the attack-range highlight (refB8, mask 0x10 from every caller) the way func_00367E90 builds
+ * the move-range one; the only difference is the template model, the board's refBC instead of refC4. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003687C0);
 
 /* Builds a geometry of quads over the cells whose flags have `a`, sorted by height (board_sort_cells_by_height), with digit
