@@ -19366,10 +19366,12 @@ void igMemoryPool::vfunc2C() {
     func_001524F0(this);
 }
 
+/* Returns the pool kept in D_00470AA8. */
 extern "C" igMemoryPool* func_00152170() {
     return D_00470AA8;
 }
 
+/* Keeps pool in D_00470AA8, releasing the pool held there before when it is a different one. */
 extern "C" void func_00152180(igMemoryPool* pool) {
     igMemoryPool* current = D_00470AA8;
     if (current && current != pool) {
@@ -19836,6 +19838,9 @@ void igMemoryPool::vfunc134(void* block, unsigned int mask, const char* x2C, con
 extern "C" void func_0015AAC0(igMemoryPoolArray* array, igMemoryPool* pool);
 extern "C" igMemoryPool* g_current_mem_pool;
 
+/* Starts the memory system on its first pool: runs the pool's slots 0x168 and 0x70, makes the
+   two global pool arrays with the pool as entry 0 of D_00470AB0, and makes it the current and
+   default pool. */
 extern "C" void func_00153C90(igMemoryPool* pool) {
     pool->vfunc168();
     pool->vfunc70();
@@ -19847,6 +19852,8 @@ extern "C" void func_00153C90(igMemoryPool* pool) {
     g_default_mem_pool = pool;
 }
 
+/* Shuts the memory system down: deletes the two global pool arrays and runs the first pool's
+   slot 0x16C. */
 extern "C" void func_00153D40(igMemoryPool* pool) {
     delete D_00470AB0;
     delete D_00470AB8;
@@ -20520,6 +20527,7 @@ void igNamedPoolTable::vfuncC8(int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncCC__16igNamedPoolTableFv);
 
+/* Compares two string pointers with strcmp (a sort or search callback). */
 extern "C" int func_00158180(const char** a, const char** b) {
     return strcmp(*a, *b);
 }
@@ -21009,6 +21017,8 @@ void igNamedPoolTable::vfuncFC(const char* title) {
     D_00470B60->vfunc74();
 }
 
+/* Returns the current named pool table: the top of the pushed-table stack (up to 4 deep), or the
+   base table D_00470AC8 when nothing is pushed. */
 extern "C" igNamedPoolTable* func_001593A0() {
     int level = D_00470AE0;
     if (level > 0 && level < 4) {
@@ -21021,6 +21031,8 @@ extern "C" igNamedPoolTable* func_001593A0() {
 }
 
 extern "C" igNamedPoolTable* D_00470AD0[];
+/* Pushes a named pool table (adding a reference) so that it becomes the current one; fails when
+   the stack is full or table is NULL. */
 extern "C" igResult func_00159400(igNamedPoolTable* table) {
     if (table && D_00470AE0 >= 0 && D_00470AE0 < 4) {
         D_00470AD0[D_00470AE0] = table;
@@ -21031,6 +21043,8 @@ extern "C" igResult func_00159400(igNamedPoolTable* table) {
     return D_0042B278;
 }
 
+/* Pops the current named pool table, releasing the stack's reference, and returns it; NULL when
+   the stack is empty. */
 extern "C" igNamedPoolTable* func_00159480() {
     if (D_00470AE0 > 0 && D_00470AE0 <= 4) {
         igNamedPoolTable* table = D_00470AD0[--D_00470AE0];
@@ -21057,6 +21071,8 @@ void igNamedPoolTable::operator delete(void* block) {
     }
 }
 
+/* Has the base named pool table print the records that hold pool under title (slot 0xF8), or
+   every record's pool when pool is NULL (slot 0xFC). */
 extern "C" void func_00159590(const char* title, igMemoryPool* pool) {
     if (pool) {
         D_00470AC8->vfuncF8(title, pool);
@@ -21065,28 +21081,34 @@ extern "C" void func_00159590(const char* title, igMemoryPool* pool) {
     }
 }
 
+/* Returns the current named pool table (func_001593A0). */
 extern "C" igNamedPoolTable* func_001595F0() {
     return func_001593A0();
 }
 
+/* Returns the pool at index in the current named pool table. */
 extern "C" igMemoryPool* func_00159600(int index) {
     return func_001595F0()->vfunc54(index);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159640);
 
+/* Returns the name the current named pool table gives pool. */
 extern "C" const char* func_00159680(igMemoryPool* pool) {
     return func_001595F0()->vfunc64(pool);
 }
 
+/* Returns the number of pool infos in the context info. */
 extern "C" int func_001596C0(igMemoryPoolContextInfo* info) {
     return info->_memoryPoolInfos->_count;
 }
 
+/* Returns the pool info at index. */
 extern "C" igMemoryPoolInfo* func_001596D0(igMemoryPoolContextInfo* info, int index) {
     return ((igMemoryPoolInfo**)info->_memoryPoolInfos->_data)[index];
 }
 
+/* Appends a new pool info to the list and drops the caller's reference (the list keeps its own). */
 extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item) {
     if (item) {
         func_00161B00(info->_memoryPoolInfos, item);
@@ -21094,12 +21116,14 @@ extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* i
     }
 }
 
+/* Appends a pool info to the list. */
 extern "C" void func_00159750(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item) {
     func_00161B00(info->_memoryPoolInfos, item);
 }
 
 extern "C" igResult func_00161CD0(igObjectList* list, igObject* object, int arg);
 
+/* Removes a pool info from the list, releasing the list's reference (func_00161CD0). */
 extern "C" void func_00159760(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item) {
     func_00161CD0(info->_memoryPoolInfos, item, 0);
 }
@@ -21413,6 +21437,7 @@ igMemoryPoolArray::~igMemoryPoolArray() {
     }
 }
 
+/* Returns the index of pool in the pool array, or -1. */
 extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool) {
     int count = array->_count;
     int i;
@@ -21424,6 +21449,8 @@ extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool) {
     return -1;
 }
 
+/* Appends pool to the pool array, growing it by four cleared slots (through the core's pool at
+   0x30) when full. */
 extern "C" void func_0015AAC0(igMemoryPoolArray* array, igMemoryPool* pool) {
     if (array->_count >= array->_capacity) {
         array->_capacity += 4;
@@ -21499,6 +21526,7 @@ unsigned short igMemoryRefMetaField::vfunc5C() {
     return 4;
 }
 
+/* Sets an int field's default value (slot 0x84). */
 extern "C" void func_0015AEA0(igMetaField* field, int value) {
     field->vfunc84(&value);
 }
@@ -21877,6 +21905,8 @@ extern "C" int func_0015BEE0(igMetaEnum* metaEnum) {
     return metaEnum->_names->_count;
 }
 
+/* Returns the name of the enum's value at index, or an empty reference when index is out of
+   range. */
 extern "C" igStringRef func_0015BEF0(igMetaEnum* metaEnum, int index) {
     igStringRefList* names = metaEnum->_names;
     if (names && index >= 0 && index < names->_count) {
@@ -21885,6 +21915,7 @@ extern "C" igStringRef func_0015BEF0(igMetaEnum* metaEnum, int index) {
     return igStringRef();
 }
 
+/* Returns the enum's value at index, or 0 when index is out of range. */
 extern "C" int func_0015BF40(igMetaEnum* metaEnum, int index) {
     igIntList* values = metaEnum->_values;
     if (values && index >= 0 && index < values->_count) {
@@ -22421,6 +22452,7 @@ igMetaObject::igMetaObject(igMetaObject* meta, int flag) : igObject(meta, flag) 
     _poolName = NULL;
 }
 
+/* Makes an instance of meta's class in the default pool. */
 extern "C" igObject* func_0015D610(igMetaObject* meta) {
     return func_0015D620(meta, g_default_mem_pool);
 }
@@ -22498,10 +22530,12 @@ extern "C" int func_0015D920(igMetaObject* meta, bool recursive) {
     return total;
 }
 
+/* Sets the meta object's class name. */
 extern "C" void ig_meta_object_set_name(igMetaObject* meta, const char* name) {
     meta->_name = name;
 }
 
+/* Appends a field to the meta object's field list. */
 extern "C" void func_0015DA50(igMetaObject* meta, igMetaField* field) {
     func_0014CFB0(meta->_metaFields, field);
 }
@@ -22512,6 +22546,8 @@ extern "C" void func_0015DA60(igMetaObject* meta, igMetaField* field) {
     func_0015DA50(meta, field);
 }
 
+/* Puts a field at index of the meta object's field list (growing its block when needed), after
+   typing the field (func_0015C6B0). */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field) {
     func_0015C6B0(field);
     __internalObjectList* list = meta->_metaFields;
@@ -22521,10 +22557,12 @@ extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field)
     list->_data[index] = field;
 }
 
+/* Returns the meta object's field at index. */
 extern "C" igMetaField* func_0015DB30(igMetaObject* meta, int index) {
     return (igMetaField*)meta->_metaFields->_data[index];
 }
 
+/* Returns the meta object's field named name, or NULL. */
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name) {
     return (igMetaField*)func_0014CD10(meta->_metaFields, igMetaField_k_fieldName, name);
 }
@@ -22600,6 +22638,7 @@ extern "C" void func_0015DCC0(void* object) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DCC0);
 #endif
 
+/* True when base is meta or one of its parents. */
 extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base) {
     while (meta) {
         if (base == meta) {
@@ -22610,6 +22649,7 @@ extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base) {
     return false;
 }
 
+/* Returns the number of direct child classes. */
 extern "C" int func_0015DEB0(igMetaObject* meta) {
     __internalObjectList* children = meta->_children;
     if (children == NULL) {
@@ -22618,10 +22658,12 @@ extern "C" int func_0015DEB0(igMetaObject* meta) {
     return children->_count;
 }
 
+/* Returns the list of direct child classes. */
 extern "C" __internalObjectList* ig_meta_object_get_children(igMetaObject* meta) {
     return meta->_children;
 }
 
+/* Returns the direct child class at index. */
 extern "C" igMetaObject* func_0015DEE0(igMetaObject* meta, int index) {
     return (igMetaObject*)meta->_children->_data[index];
 }
@@ -22648,6 +22690,7 @@ extern "C" igMetaObject* func_0015DF00(igMetaObject* meta, int index) {
     return NULL;
 }
 
+/* Returns the number of classes in meta's subtree, meta itself included. */
 extern "C" int func_0015DFD0(void* object) {
     igMetaObject* meta = (igMetaObject*)object;
     if (meta->_children == NULL) {
@@ -22663,20 +22706,24 @@ extern "C" int func_0015DFD0(void* object) {
 
 extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name);
 
+/* Finds a registered meta object by class name in the core. */
 extern "C" igMetaObject* func_0015E060(const char* name) {
     return func_00136F80(D_00470908, name);
 }
 
+/* Returns the number of fields in the meta object's field list. */
 extern "C" int func_0015E070(igMetaObject* meta) {
     return meta->_metaFields->_count;
 }
 
+/* Adds a function to the core's function list at 0x28. */
 extern "C" void func_0015E080(void (*function)()) {
     func_00136FD0(D_00470908, function);
 }
 
 extern "C" void func_00136FE0(igArkCore* core, void (*function)(igMetaObject*));
 
+/* Calls function on every meta object and keeps it for those made later. */
 extern "C" void func_0015E090(void (*function)(igMetaObject*)) {
     func_00136FE0(D_00470908, function);
 }
@@ -22719,11 +22766,14 @@ extern "C" void func_0015E1E0(igMetaObject* meta, igMetaField* field) {
     field->_refCount++;
 }
 
+/* Adds a field to a meta object (func_0015E1E0), then refreshes the meta object and every class
+   below it (func_0015E2E0). */
 extern "C" void func_0015E2B0(igMetaObject* meta, igMetaField* field) {
     func_0015E1E0(meta, field);
     func_0015E2E0(meta);
 }
 
+/* Runs func_0015DCC0 on meta and on every class in its subtree. */
 extern "C" void func_0015E2E0(igMetaObject* meta) {
     int count = func_0015DFD0(meta);
     for (int i = 0; i < count; i++) {
@@ -22766,6 +22816,8 @@ extern "C" int func_0015E3E0(igMetaObjectList* list, igMetaObject* meta) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E3E0);
 #endif
 
+/* Returns the number of the meta object's fields that are not run-time only (the fields a file
+   stores). */
 extern "C" int func_0015E510(igMetaObject* meta) {
     int count = 0;
     int i;
@@ -22793,10 +22845,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E780);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E830);
 
+/* Sets the object's name. */
 extern "C" void ig_named_object_set_name(igNamedObject* object, const char* name) {
     object->_name = name;
 }
 
+/* Returns the first object of the list whose int field equals value, or NULL (also for a NULL
+   field). */
 extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int value) {
     int i;
     int count;
@@ -22948,6 +23003,8 @@ extern "C" void func_0015EF40(igObject* object, igMetaObject* meta) {
 
 extern "C" void func_0015F6C0(igObject* object);
 
+/* Sets a newly made object up from its meta object: the vtable pointer, a reference count of 1,
+   and the index of the pool its block came from, then runs func_0015F6C0. */
 extern "C" void func_0015F060(igObject* object, igMetaObject* meta) {
     *(void**)((char*)object + D_00470908->_vTablePointerOffset) = meta->_vTablePointer;
     object->_countBits._count = 1;
@@ -22983,6 +23040,8 @@ extern "C" void func_0015F110(void* ref, igMetaObject* meta) {
 
 extern "C" igObject* func_0015F540(igMemoryPool* pool);
 
+/* Completes igObject's meta object once: takes the vtable pointer from a throwaway igObject,
+   sets the instance function and size, and refreshes it (func_0015DCC0). */
 extern "C" void func_0015F1D0() {
     if (!igObject::_Meta->isRegistered()) {
         igObject* object = new (0) igObject;
@@ -22995,6 +23054,7 @@ extern "C" void func_0015F1D0() {
     }
 }
 
+/* Returns a new object made by func_00124F30 in the core's meta object pool. */
 extern "C" igObjectRef func_0015F280() {
     return igObjectRef(func_00124F30(D_00470908->_metaObjectPool), igTakeOver);
 }
@@ -23045,6 +23105,8 @@ void igObject::operator delete(void* object) {
     func_0014F610(object);
 }
 
+/* igObject's instance function: makes an igObject in pool, with its run-time size once the class
+   is registered. */
 extern "C" igObject* func_0015F540(igMemoryPool* pool) {
     if (igObject::_Meta->isRegistered()) {
         return new (igObject::_Meta->_runTimeSize, pool) igObject(igObject::_Meta);
@@ -23446,6 +23508,8 @@ extern "C" void func_00160930(igObject* object, igMetaFieldVisitFunction functio
     }
 }
 
+/* Copies source into object; mode picks the copy (0 func_001605A0, 1 func_001604D0, 2
+   func_00160430). */
 extern "C" void func_00160A30(igObject* object, igObject* source, int mode) {
     switch (mode) {
     case 1:
@@ -23460,6 +23524,8 @@ extern "C" void func_00160A30(igObject* object, igObject* source, int mode) {
     }
 }
 
+/* Returns a new object of the same class, in the object's pool, copied from it with mode
+   (func_00160A30). */
 extern "C" igObject* func_00160A90(igObject* object, int mode) {
     igObject* copy = (igObject*)func_0015D620(object->getMeta(), func_00160E30(object));
     func_00160A30(copy, object, mode);
@@ -23468,28 +23534,35 @@ extern "C" igObject* func_00160A90(igObject* object, int mode) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", ig_object_is_of_type);
 
+/* Returns the start of the object's memory block: the object address less its class's run-time
+   size. */
 extern "C" void* func_00160B60(igObject* object) {
     return (char*)object - object->getMeta()->_runTimeSize;
 }
 
 extern "C" igMemoryPool* func_00160E30(igObject* object);
 
+/* Allocates size bytes from the object's pool. */
 extern "C" void* func_00160BA0(igObject* object, unsigned int size) {
     return func_00160E30(object)->vfuncC4(size);
 }
 
+/* Allocates size bytes at align from the owner's pool. */
 extern "C" void* func_00160BE0(igObject* owner, unsigned int size, unsigned short align) {
     return func_00160E30(owner)->alloc(size, align);
 }
 
+/* Allocates count elements of size bytes from the object's pool. */
 extern "C" void* func_00160C30(igObject* object, unsigned int count, unsigned int size) {
     return func_00160E30(object)->vfuncCC(count, size);
 }
 
+/* Reallocates a block to size bytes in the object's pool. */
 extern "C" void* func_00160C80(igObject* object, void* block, unsigned int size) {
     return func_00160E30(object)->vfuncD4(block, size);
 }
 
+/* Reallocates a block to size bytes at alignment in the object's pool. */
 extern "C" void* func_00160CD0(igObject* object, void* block, unsigned int size, unsigned short alignment) {
     return func_00160E30(object)->vfuncD8(block, size, alignment);
 }
@@ -23508,6 +23581,7 @@ extern "C" void func_00160D80(igObject* object, void* block) {
     }
 }
 
+/* Returns a copy of string in a block from the object's pool. */
 extern "C" char* func_00160DD0(igObject* object, const char* string) {
     char* copy = (char*)func_00160BA0(object, strlen(string) + 1);
     strcpy(copy, string);
@@ -23515,6 +23589,7 @@ extern "C" char* func_00160DD0(igObject* object, const char* string) {
 }
 
 extern "C" igMemoryPool* func_00152790(int index);
+/* Returns the pool the object lives in, from the pool index in its header. */
 extern "C" igMemoryPool* func_00160E30(igObject* object) {
     return func_00152790(object->_countBytes._poolIndex);
 }
@@ -23584,6 +23659,7 @@ void igObjectDirEntry::vfunc68(igObject* object) {
 }
 
 extern "C" char D_00426D68[];
+/* Sets the object entry's type meta and its type name (D_00426D68 for none). */
 extern "C" void func_001613B0(igObjectDirEntry* entry, igMetaObject* meta) {
     entry->_typeMeta = meta;
     if (meta) {
@@ -23724,6 +23800,7 @@ extern "C" void func_00161A50(igObjectList* list) {
     }
 }
 
+/* Appends object to the object list, adding a reference. */
 extern "C" void func_00161B00(igObjectList* list, igObject* object) {
     if (object) {
         object->_refCount++;
@@ -23737,6 +23814,7 @@ extern "C" void func_00161B00(igObjectList* list, igObject* object) {
     }
 }
 
+/* Appends every object of other to list, adding a reference to each. */
 extern "C" void func_00161B60(igObjectList* list, igObjectList* other) {
     igObject** data = (igObject**)other->_data;
     int count = other->_count;
@@ -23750,6 +23828,7 @@ extern "C" void func_00161B60(igObjectList* list, igObjectList* other) {
     func_0013A8E0(list, other->_count, (const int*)other->_data);
 }
 
+/* Sets the object list's count: shrinking releases the objects cut off, growing adds NULL slots. */
 extern "C" void func_00161BB0(igObjectList* list, int count) {
     int oldCount = list->_count;
     if (count <= oldCount) {
