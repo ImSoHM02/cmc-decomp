@@ -4,11 +4,11 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igTypes.h"
+#include "alchemy/igAttrSet.h"
 #include "game/layer2d.h"
 
 class igVisualContext;
 class igLongTimer;
-class igAttrSet;
 class igAlphaFunctionAttr;
 class igAlphaStateAttr;
 class igTextureStateAttr;

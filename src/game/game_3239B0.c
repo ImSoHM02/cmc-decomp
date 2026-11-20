@@ -4,6 +4,7 @@
  * (scene_set_clear_color), the board marker that follows an actor's cell (func_00328AE0) and the
  * cursor hit test on the actors' board footprints (func_00328830). */
 #include "common.h"
+#include "game/scene.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igTypes.h"
 #include "alchemy/igLightAttr.h"
@@ -67,14 +68,6 @@ struct UnkLightSet {
     ~UnkLightSet(); /* 0x325B90, deleting (short flag) */
     static void operator delete(void *object) { func_0014F780(object); }
 };
-
-/* The scene object g_scene (view). */
-typedef struct UnkScene {
-    /* 0x00 */ char pad00[0x80];
-    /* 0x80 */ igVec4f clear;
-    /* 0x90 */ char pad90[0x30];
-    /* 0xC0 */ igObject *group;
-} UnkScene;
 
 /* A board cell: coordinates and its height. */
 typedef struct UnkCellPos {
@@ -161,7 +154,6 @@ inline s32 UnkGridBoard_index(Board *board, s32 x, s32 z) {
 
 extern "C" {
 
-extern UnkScene *g_scene;
 extern UnkMarker g_board_markers;
 extern igVec3f D_00437308;
 extern s32 D_004FE878;
@@ -250,7 +242,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__9UnkEffectFi);
 
 UnkEffect *func_00323F90(UnkEffect *effect, s32 flags) {
     if (effect) {
-        func_00214590(g_scene->group, effect->ref14._ptr);
+        func_00214590(g_scene->attrSets[9], effect->ref14._ptr);
         if (effect->ref14._ptr) {
             igObjectRef::release(effect->ref14._ptr);
         }
@@ -371,12 +363,12 @@ extern "C" void func_00324E50(UnkEffectList *list, s32 id, s32 show) {
             if (!(effect->flags & 1)) {
                 effect->flags &= ~2;
                 effect->flags |= 1;
-                func_00214250(g_scene->group, effect->ref14._ptr);
+                func_00214250(g_scene->attrSets[9], effect->ref14._ptr);
             }
         } else {
             if (effect->flags & 1) {
                 effect->flags &= ~1;
-                func_00214590(g_scene->group, effect->ref14._ptr);
+                func_00214590(g_scene->attrSets[9], effect->ref14._ptr);
             }
         }
     }
@@ -858,11 +850,11 @@ s32 func_00326840(UnkLightSet *set, void *child) {
 #ifdef NON_MATCHING
 void scene_set_clear_color(UnkLightSet *set, UnkRgba color) {
     f32 b = (u32)color.b / 255.0f;
-    UnkScene *scene = g_scene;
-    scene->clear.x = (u32)color.r / 255.0f;
-    scene->clear.y = (u32)color.g / 255.0f;
-    scene->clear.z = b;
-    scene->clear.w = 1.0f;
+    Scene *scene = g_scene;
+    scene->clearColor[0] = (u32)color.r / 255.0f;
+    scene->clearColor[1] = (u32)color.g / 255.0f;
+    scene->clearColor[2] = b;
+    scene->clearColor[3] = 1.0f;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", scene_set_clear_color);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scene.h"
 #include "game/actor.h"
 #include "game/color.h"
 #include "string.h"
@@ -73,33 +74,6 @@ typedef struct UnkRefSlot {
     UnkRefObject *object;
 } UnkRefSlot;
 
-/* UnkBig's block at 0x18478 (view). */
-/* A light of the scene's set (eight of 0x2C at 0x18478, docs/game-engine.md); only its first
- * colour is spelled out (scene_light_fade reads light 7's). */
-typedef struct UnkSceneLight {
-    /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ UnkColor color;
-} UnkSceneLight;
-
-typedef struct UnkBigSub {
-    /* 0x000 */ char pad000[0x134]; /* lights 0-6 */
-    /* 0x134 */ UnkSceneLight light; /* light 7, the full-screen light */
-    /* 0x148 */ char pad148[0x18];
-    /* 0x160 */ u32 flags; /* bit 16 tested by func_002A9B80 */
-    /* 0x164 */ void *unk164;
-    /* 0x168 */ void *unk168;
-} UnkBigSub;
-
-/* The scene (game_31DE60's UnkScene, g_scene). */
-typedef struct UnkBig {
-    /* 0x00000 */ char pad00000[0x94];
-    /* 0x00094 */ igVisualContext *context;
-    /* 0x00098 */ char pad00098[0x183CC];
-    /* 0x18464 */ u16 lightMask;
-    /* 0x18466 */ char pad18466[0xE];
-    /* 0x18474 */ u32 unk18474; /* low byte cleared by game_systems_update */
-    /* 0x18478 */ UnkBigSub sub;
-} UnkBig;
 
 extern "C" {
 unsigned int func_001DC8D0(const igVec4f &color, int arg);
@@ -288,7 +262,6 @@ void trackball_rotation(Trackball *cursor, f32 *q, f32 p1x, f32 p1y, f32 p2x, f3
 f32 trackball_project_to_sphere(Trackball *cursor, f32 r, f32 x, f32 y);
 void trackball_axis_to_quat(Trackball *cursor, f32 phi, f32 *axis, f32 *q);
 
-extern UnkBig *g_scene;
 extern UnkTimedObj g_pads;
 extern UnkTimedObj D_004866A8;
 /* The 16 keys whose bits pad_key_down and pad_key_up set and clear. */
@@ -312,7 +285,7 @@ void func_001DBAC0(s32 arg0, s32 arg1);
 void sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
 UnkRefSlot *ref_assign(UnkRefSlot *slot, UnkRefObject *object);
-void func_002AA750(UnkBig *big, s32 which);
+void func_002AA750(Scene *big, s32 which);
 void trackball_normalize_quat(void *arg0, UnkVec4 *v);
 void *func_002A8DD0(void *arg0);
 void func_002A8D60(s32 arg0, s32 arg1);
@@ -884,7 +857,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_systems_create);
 
 extern "C" {
 extern void *g_fog_set;
-extern void *g_layer2d;
 extern void *D_00486520;
 void __dt__6FogSetFv(void *fog, s32 flags);
 void __dt__8UnkSceneFv(void *scene, s32 flags);
@@ -899,7 +871,7 @@ void game_objects_delete(void);
  * sprite object, then UnkScene's destructor and operator delete. */
 extern "C" s32 scene_objects_delete(void) {
     igVisualContext *context = g_scene->context;
-    UnkBig *scene;
+    Scene *scene;
 
     context->vfuncE4(NULL);
     context->vfuncF4(NULL);
@@ -928,15 +900,16 @@ extern "C" s32 scene_objects_delete(void) {
     return 0;
 }
 
+extern "C" {
+void light_set_color(s32 index, UnkColor *color, s32 time, s32 arg3);
+}
+
 /* Makes the scene, the stage objects, the fog set and D_00486520 again after scene_objects_delete. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_objects_create);
 
 /* Misses: the game keeps the flag word's address in a register for the first update
  * (docs/hard-functions.md). */
 #ifdef NON_MATCHING
-extern "C" {
-void light_set_color(s32 index, UnkColor *color, s32 time, s32 arg3);
-}
 
 /* Starts a fade of the full-screen light 7 (script op 0x4162D0_0): clears the low byte of the
  * scene's fade flags at 0x18474 and sets bit `bit`, then by the first flag set among bits 1, 0,
@@ -944,22 +917,22 @@ void light_set_color(s32 index, UnkColor *color, s32 time, s32 arg3);
  * alpha 0x80 from black at its alpha; bit 3 to alpha 0 from white at 0x80; bit 2 to white at
  * 0x80; bits 0 and 3 first set the start colour at once (time 0). */
 extern "C" void scene_light_fade(u8 bit, u16 time) {
-    UnkSceneLight *light = &g_scene->sub.light;
+    SceneLight *light = &g_scene->lights.lights[7];
     UnkColor color;
     u32 flags;
 
-    g_scene->unk18474 &= ~0xFF;
-    g_scene->unk18474 |= 1 << bit;
-    flags = g_scene->unk18474;
+    g_scene->fadeFlags &= ~0xFF;
+    g_scene->fadeFlags |= 1 << bit;
+    flags = g_scene->fadeFlags;
     if (flags & 0x1F) {
         if (flags & 2) {
-            memcpy(&color, &light->color, sizeof(UnkColor));
+            memcpy(&color, &light->colors[0], sizeof(UnkColor));
             color.a = 0;
         } else if (flags & 1) {
             color.r = 0;
             color.g = 0;
             color.b = 0;
-            color.a = light->color.a;
+            color.a = light->colors[0].a;
             light_set_color(7, &color, 0, 0);
             color.a = 0x80;
         } else if (flags & 8) {
@@ -984,7 +957,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_light_fade);
 
 /* True while bit 16 of the scene's flags at 0x185D8 is clear. */
 extern "C" bool func_002A9B80(void) {
-    return !(g_scene->sub.flags & 0x10000);
+    return !(g_scene->lights.flags & 0x10000);
 }
 
 #ifdef NON_MATCHING
@@ -995,7 +968,6 @@ extern void *g_fog_set;
 extern void *g_stage;
 extern void *g_image2d_bank;
 extern void *g_battle_mgr;
-extern void *g_layer2d;
 void anim2d_mgr_update(void *p);
 void camera_nodes_update(void *p);
 void fogset_apply(void *p);
@@ -1007,7 +979,7 @@ void layer2d_update(void *p);
 void scene_lights_update(void);
 }
 
-/* The per-frame updates of the systems that exist, then clears the low byte of unk18474 when it
+/* The per-frame updates of the systems that exist, then clears the low byte of fadeFlags when it
  * has bits other than 0x20, flags bit 16 is clear (func_002A9B80) and unk185BF is 0. */
 extern "C" void game_systems_update(void) {
     if (g_anim2d != NULL) {
@@ -1034,12 +1006,12 @@ extern "C" void game_systems_update(void) {
     }
     scene_lights_update();
     {
-        u32 *bits = &g_scene->unk18474;
+        u32 *bits = &g_scene->fadeFlags;
 
         if (*bits & 0xDF) {
-            UnkBigSub *sub = &g_scene->sub;
+            SceneLightSet *sub = &g_scene->lights;
 
-            if (!(sub->flags & 0x10000) && sub->light.color.a == 0) {
+            if (!(sub->flags & 0x10000) && sub->lights[7].colors[0].a == 0) {
                 *bits &= ~0xFF;
             }
         }
@@ -1103,16 +1075,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9CD0);
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9E20);
 
 extern "C" {
-void scene_apply_frame_state(UnkBig *scene);
-void scene_load_matrices(UnkBig *scene);
-u16 scene_draw_light_lists(UnkBig *scene, s32 light);
-void scene_set_blend_mode(UnkBig *scene, u32 bits);
+void scene_apply_frame_state(Scene *scene);
+void scene_load_matrices(Scene *scene);
+u16 scene_draw_light_lists(Scene *scene, s32 light);
+void scene_set_blend_mode(Scene *scene, u32 bits);
 void layer2d_step_model_phases(void *mgr);
-extern void *g_layer2d;
 }
 /* Redraws the scene's commands for one light (every light for -1) when that light is on,
  * then puts the visual context's states back. */
-extern "C" void func_002AA4B0(UnkBig *scene, s32 light) {
+extern "C" void func_002AA4B0(Scene *scene, s32 light) {
     igMatrix44f matrix;
 
     if (light == -1 || ((1 << light) & scene->lightMask)) {
@@ -1135,6 +1106,10 @@ extern "C" void func_002AA4B0(UnkBig *scene, s32 light) {
     }
 }
 
+/* pads_hold_controllers keeps g_controller_mgr in D_00486808. */
+extern UnkRefObject *g_controller_mgr;
+extern UnkRefObject *D_00486808;
+
 /* Makes one of the scene's two sprite objects at 0x185DC/0x185E0 (deleting the old one with
  * func_002AA750) and sets its size. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA630);
@@ -1143,17 +1118,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA630);
 #ifdef NON_MATCHING
 /* Deletes one of the two objects at 0x185DC/0x185E0 (`delete p; p = NULL;` written out with
  * the deleting destructor's call). */
-void func_002AA750(UnkBig *big, s32 which) {
+void func_002AA750(Scene *big, s32 which) {
     if (which == 0) {
-        if (big->sub.unk164 != NULL) {
-            sprite_delete(big->sub.unk164, 1);
+        if (big->cursor != NULL) {
+            sprite_delete(big->cursor, 1);
         }
-        big->sub.unk164 = NULL;
+        big->cursor = NULL;
     } else {
-        if (big->sub.unk168 != NULL) {
-            sprite_delete(big->sub.unk168, 1);
+        if (big->sprite185E0 != NULL) {
+            sprite_delete(big->sprite185E0, 1);
         }
-        big->sub.unk168 = NULL;
+        big->sprite185E0 = NULL;
     }
 }
 #else
@@ -1173,8 +1148,6 @@ extern "C" void pad_vibrate(UnkTimedObj *obj, s32 index, s64 delay, s32 value) {
  * its role is not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA810);
 
-extern UnkRefObject *g_controller_mgr;
-extern UnkRefObject *D_00486808;
 /* Holds g_controller_mgr in D_00486808 (the inlined smart pointer assignment) and sets flag 6 of
  * g_pads (pads_set_flags). */
 extern "C" void pads_hold_controllers(void) {
