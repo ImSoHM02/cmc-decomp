@@ -173,6 +173,8 @@ s32 func_00353E80(MsgBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00353ED0);
 
+/* Five element glyphs centred on the element in menu value 0 (from two before to two after, wrapping over
+ * the eight elements), then 0x1E for side 0 (vars.side) or 0x1F. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_003542F0(MsgBuf *pkt) {
     s32 i;
@@ -193,7 +195,7 @@ s32 func_003542F0(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003542F0);
 #endif
 
-/* The two sides' battle states (game_37E970's UnkSavedState): current and saved, and an id each. */
+/* The two sides' battle states (game_37E970's BattleStateCopies): current and saved, and an id each. */
 typedef struct UnkSavedState353 {
     /* 0x00 */ UnkBattleState *cur[2];
     /* 0x08 */ UnkBattleState *saved[2];

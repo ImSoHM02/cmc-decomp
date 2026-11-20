@@ -4417,3 +4417,5 @@ func_00358790	script_op_status_preview_side_part	function	read48	guarded: script
 func_00358000	script_op_nop_417200_126	function	read48	returns 1; entry 126 of g_battle_screen_ops (namefill5 form)
 func_00359940	script_op_current_actor_stat_diff	function	read48	guarded: current actor's stats 0x14A vs 0x162 and the signed difference, owner-side x
 func_00359B50	script_op_target_stat_diff	function	read48	guarded: the same for D_00505220 (script_op_attack_preview's target), stats 0x14C vs 0x164
+func_003542F0	script_op_element_glyph_ring	function	read48	guarded: five g_element_glyph entries from menu value 0 - 2 to + 2 (mod 8), then 0x1E/0x1F by side
+func_0034D4D0	script_op_target_side_elements	function	read48	side mark 0x9D/0x9E and two element glyphs (D_00416CB0, D_00416CC0) of actor D_00505220, the attack preview's target
