@@ -4,6 +4,7 @@
  * script_start on: the run loop (script_run), jumps, calls and script runs, the four variable
  * blocks and the script threads that g_script_threads holds. */
 #include "common.h"
+#include "game/modelfit.h"
 #include "game/shop.h"
 #include "game/scriptstate.h"
 #include "game/scriptthreads.h"
@@ -122,22 +123,11 @@ void script_thread_set_owner(ScriptThreads *threads, s32 i, u8 owner);
 s32 script_thread_find_free(ScriptThreads *threads, s32 i, s32 end);
 s32 script_op_actor_ring_place(void); s32 script_op_actor_ring_turn(void); s32 script_op_cursor_save(void); s32 script_op_cursor_restore(void);
 s32 script_op_4157B0_30(void); s32 script_op_4157B0_31(void); s32 script_op_4157B0_32(void); s32 script_op_4157B0_33(void);
-/* A 16-byte record of the table at g_card_model_fit, one per monster id below 0x115: a scale in
- * hundredths at 0x8 and an offset in tenths at 0xA-0xE (func_002DB680). */
-typedef struct UnkModelFit {
-    /* 0x0 */ char pad0[8];
-    /* 0x8 */ u16 scale;
-    /* 0xA */ s16 x;
-    /* 0xC */ s16 y;
-    /* 0xE */ s16 z;
-} UnkModelFit;
-
 typedef struct UnkTime2D9 {
     f32 value;
 } UnkTime2D9;
 
 extern "C" {
-extern UnkModelFit g_card_model_fit[];
 extern const UnkTime2D9 D_004158B8;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *m, igVec3f *scale);
@@ -585,11 +575,11 @@ s32 func_002DB680(void) {
         return 1;
     }
     if (info->id < 0x115) {
-        UnkModelFit *fit = &g_card_model_fit[info->id];
+        CardModelFit *fit = &g_card_model_fit[info->id];
         f32 scale = (u32)fit->scale / 100.0f;
-        f32 x = -(f32)fit->x / 10.0f;
-        f32 y = fit->y / 10.0f;
-        f32 z = fit->z / 10.0f - 95.0f;
+        f32 x = -(f32)fit->offsetX / 10.0f;
+        f32 y = fit->offsetY / 10.0f;
+        f32 z = fit->offsetZ / 10.0f - 95.0f;
 
         if (scale != 1.0f || x != 0.0f || y != 0.0f || z != 0.0f) {
             UnkTime2D9 time = D_004158B8;
