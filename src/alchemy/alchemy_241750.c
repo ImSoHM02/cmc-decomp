@@ -1,3 +1,7 @@
+/* The PS2 layer's display and packet core (handbook 2.10): the microcode block records, the
+   vertex attribute formats, setDisplayMode and the display close, the frame buffer queries and
+   write mask, the packet buffers and render-list chains, and the DMA channel records with their
+   interrupt handlers and queued jobs. */
 #include "common.h"
 #include "alchemy/ps2layer.h"
 #include "alchemy/igMemoryPool.h"
@@ -90,6 +94,7 @@ extern Ps2Node18* D_0047A4D8;
 extern Ps2Link* D_0047A860;
 extern int D_0047D508;
 
+/* Gives microcode block `i` a heap copy of `name` (at 0x2C of its record). */
 extern "C" void func_00241750(int i, const char* name)
 {
     Ps2NameSlot* s = &D_0047444C[i];
@@ -99,11 +104,14 @@ extern "C" void func_00241750(int i, const char* name)
     }
 }
 
+/* Returns the name of microcode block `i`. */
 extern "C" char* func_002417C0(int i)
 {
     return D_0047444C[i]._00;
 }
 
+/* Sets microcode block `i`'s 64-bit attribute mask (word 0) and its words 0x24 and 0x28 (bit 0
+   of 0x28 picks VU1 over VU0). */
 extern "C" void func_002417E0(int i, s64 a, int b, int c)
 {
     D_00474420[i]._00 = a;
@@ -111,11 +119,13 @@ extern "C" void func_002417E0(int i, s64 a, int b, int c)
     D_00474448[i]._00 = c;
 }
 
+/* Returns 1 when microcode block `i` is loaded in micro memory (bit 0 of word 0x0C). */
 extern "C" int func_00241820(int i)
 {
     return D_0047442C[i]._00 & 1;
 }
 
+/* Returns the number of the microcode block called `name`, or -1. */
 extern "C" int func_00241840(const char* name)
 {
     int found = -1;
@@ -129,6 +139,8 @@ extern "C" int func_00241840(const char* name)
     return found;
 }
 
+/* Finds the microcode blocks whose attribute mask equals `id`: stores each block's number in
+   `out` at the slot given by the top half of its word 0x28, and returns how many matched. */
 extern "C" int func_002418C0(s64 id, int* out)
 {
     Ps2Slot64q* slot;
@@ -144,6 +156,8 @@ extern "C" int func_002418C0(s64 id, int* out)
     return n;
 }
 
+/* Returns the first microcode block from `i` whose attribute mask has `count` of its low 32 bits
+   set, or 0 when there is none. */
 extern "C" int func_00241930(int count, int i)
 {
     int found = 0;
@@ -170,6 +184,7 @@ extern "C" int func_00241930(int count, int i)
     return found;
 }
 
+/* Frees the names of all microcode blocks (display close). */
 extern "C" void func_002419A0()
 {
     char** p;
@@ -183,6 +198,8 @@ extern "C" void func_002419A0()
     }
 }
 
+/* Sets the bit fields of vertex attribute format `i` (D_0047A430: a flag bit and two 15-bit
+   counts), from which the packet writers take its element size and scale. */
 extern "C" void func_00241A10(int i, int lo, int mant, int exp)
 {
     Ps2Frac* e = &D_0047A430[i];
@@ -191,6 +208,8 @@ extern "C" void func_00241A10(int i, int lo, int mant, int exp)
     e->mant = mant;
 }
 
+/* Stores in `out` the bits of the float 2^(23 - exp) for attribute format `i` (its fixed-point
+   scale) and returns whether its flag bit or `mant` count is non-zero. */
 extern "C" int func_00241A80(int i, int* out)
 {
     Ps2Frac* e = &D_0047A430[i];
@@ -199,6 +218,8 @@ extern "C" int func_00241A80(int i, int* out)
     return nz != 0;
 }
 
+/* Stores in `out` the integer scale of attribute format `i` (1 << (23 - exp), plus 1 << mant
+   when the flag bit is set), or 0 for a format of size 0; 0x241C40 sends these five values. */
 #ifdef NON_MATCHING
 extern "C" void func_00241AD0(int i, int* out)
 {
@@ -215,6 +236,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241AD0);
 
 extern int D_003F6CE0;
 
+/* Returns the byte size of one element of attribute format `i`: the bit count / 8 times 3 for
+   formats 0-1, 2 for format 2 and the count D_003F6CE0 for format 3, with defaults of 12, 8 and
+   4 * count for an unset size. */
 extern "C" int func_00241B60(int i)
 {
     Ps2Frac* e = &D_0047A430[i];
@@ -236,6 +260,9 @@ extern "C" int func_00241B60(int i)
     return size;
 }
 
+/* Sends the attribute scales to VU memory: a 0x30-byte packet with a VIF UNPACK (address 30,
+   one qword) of the five scales from 0x241AD0, zeroing those whose attributes are off in
+   D_0047A8C8. The draw-arrays entries call it when bit 27 of the state word is set. */
 #ifdef NON_MATCHING
 extern "C" void func_00241C40()
 {
@@ -291,12 +318,15 @@ extern "C" void func_00241C40()
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241C40);
 #endif
 
+/* Pushes a DMA call's return address `value` on the two-entry stack D_0047A450/D_0047A458, like
+   the DMA controller's address stack. */
 extern "C" void func_00241E60(int value)
 {
     D_0047A458 = D_0047A450;
     D_0047A450 = value;
 }
 
+/* Pops and returns the newest return address of that stack. */
 extern "C" int func_00241E80()
 {
     int old = D_0047A450;
@@ -305,8 +335,13 @@ extern "C" int func_00241E80()
     return old;
 }
 
+/* Returns the DMA tag that follows tag `p` in a source chain, by the tag's ID (cnt, next, ref,
+   call, ret, end), or NULL at the end; call pushes its return address with 0x241E60 and ret pops
+   it with 0x241E80. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241EB0);
 
+/* Returns the number of qwords in the DMA chain starting at `p` (each tag's QWC + 1), with the
+   watchdog paused (D_003FCC40) meanwhile. Called by the packet flush 0x244ED0. */
 extern "C" int func_00241F60(unsigned short* p)
 {
     int saved = D_003FCC40;
@@ -320,10 +355,13 @@ extern "C" int func_00241F60(unsigned short* p)
     return n;
 }
 
+/* Empty: what 0x246910 calls when the GIF does not go idle in time. */
 extern "C" void func_00241FD0()
 {
 }
 
+/* Stores `on != 0` in D_0047A4C8 and D_0047A49A (the flag the viewport code tests: 0 with
+   D_0047A498 > 0 draws fields at half height). */
 extern "C" void func_00241FE0(int on)
 {
     int value = on != 0;
@@ -331,6 +369,8 @@ extern "C" void func_00241FE0(int on)
     D_0047A49A = value;
 }
 
+/* p2SetDisplayFrameCount: sets the display frame count to 1 or 2 (D_003F8C90, copied to
+   D_0047A49C); another value prints an error and keeps the old one. */
 #ifdef NON_MATCHING
 extern "C" void func_00242000(int mode)
 {
@@ -349,10 +389,18 @@ extern "C" void func_00242000(int mode)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00242000);
 #endif
 
+/* setDisplayMode (proposed name): opens the display for a mode (NTSC, VESA or HD), colour and
+   depth bits and a microcode configuration (its strings also name "host:vu1.ini" and
+   "host:sym.ini"), then resets the render states, registers, microcode table, list pools and DMA channels
+   and starts the watchdog. igPsx2VisualContext's slot 0x78 calls it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00242060);
 
+/* Sets up the display output for setDisplayMode: the CRTC and frame buffer registers for the
+   chosen mode (it prints "Two read circuit enabled" when it turns both read circuits on). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00243060);
 
+/* Sets the drawing offset (XYOFFSET_1 and XYOFFSET_2, copies 0x88 and 0x90) to `a`, `b` and
+   sends both registers. */
 extern "C" void func_00243B20(short a, short b)
 {
     Ps2RegPair regs = D_003F8D00;
@@ -363,21 +411,25 @@ extern "C" void func_00243B20(short a, short b)
     func_0024D4D0(2, regs.reg);
 }
 
-extern "C" void func_00243B90(int* w, int* h, int* x, int* y)
+/* Returns the screen size (the height doubled when drawing fields) and, when asked, the pixel
+   formats of the frame buffer (FRAME's PSM) and of the depth buffer (ZBUF's PSM). */
+extern "C" void func_00243B90(int* w, int* h, int* framePsm, int* depthPsm)
 {
     *w = D_0047A490;
     *h = D_0047A492;
     if (D_0047A49A == 0 && D_0047A498 > 0) {
         *h *= 2;
     }
-    if (x) {
-        *x = D_0047C420->_163 & 0x3F;
+    if (framePsm) {
+        *framePsm = D_0047C420->_163 & 0x3F;
     }
-    if (y) {
-        *y = D_0047C420->_173 & 0xF;
+    if (depthPsm) {
+        *depthPsm = D_0047C420->_173 & 0xF;
     }
 }
 
+/* Returns in `out` the end of the frame buffers in GS memory (D_0047A4AC), where the free GS
+   memory blocks start. */
 extern "C" void func_00243C10(int* out)
 {
     *out = D_0047A4AC;
@@ -388,6 +440,9 @@ extern int D_0047A9D0;
 extern s64 D_0047C4E8;
 extern int D_0047C6F8;
 
+/* Sets the frame buffer write mask (FBMSK, the high word of FRAME) so that only the channels
+   whose argument is non-zero are written, with the mask bits that fit the frame's PSM.
+   igPsx2VisualContext's slot 0x378 (four bools) calls it. */
 extern "C" void func_00243C20(int r, int g, int b, int a)
 {
     if (D_0047A9D0 == 0) {
@@ -465,13 +520,18 @@ extern "C" void func_00243C20(int r, int g, int b, int a)
 }
 
 
+/* Stores `value` in D_003F8C88; only igPsx2VisualContext's slot 0x78 calls it. */
 extern "C" void func_00243E70(int value)
 {
     D_003F8C88 = value;
 }
 
+/* Closes the display ("Alchemy display closed"): empties the micro memory, frees the microcode
+   names, disables the VIF1, VIF0 and GIF DMA channels and removes their handlers. Called by
+   igPsx2VisualContext's slot 0x24. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00243E80);
 
+/* Returns a render-list node (0x38 bytes) to the free list D_0047A4D8. */
 extern "C" void func_00244100(Ps2Node18* node)
 {
     node->_next = D_0047A4D8;
@@ -479,6 +539,8 @@ extern "C" void func_00244100(Ps2Node18* node)
     D_0047A4D8 = node;
 }
 
+/* Takes a render-list node from the free list D_0047A4D8 (refilled through 0x258E80, pool 13)
+   and resets its fields. */
 extern "C" Ps2Node18* func_00244120()
 {
     Ps2Node18* node;
@@ -494,18 +556,28 @@ extern "C" Ps2Node18* func_00244120()
     return node;
 }
 
+/* Sets up the render-list node pool: empties D_0047A4D8 and fills it through 0x258E80 (pool 13).
+   Called by setDisplayMode. */
 extern "C" void func_002441B0()
 {
     D_0047A4D8 = 0;
     func_00258E80(13, &D_0047A4D8);
 }
 
+/* Starts recording a render list: takes a node (0x244120), gives it a packet buffer from
+   0x18BD90 and sets the recording flag D_0047A4D0, so full buffers chain on with 0x244560
+   instead of being sent. Used by igPsx2VertexStream's slot 0x60. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002441D0);
 
 union Ps2DmaTagHi { unsigned int _w; struct { unsigned int addr : 31; unsigned int spr : 1; } _b; };
 
+/* Ends recording the render list 0x2441D0 started: closes the last buffer with the tag words at
+   D_003F8D40, trims it (0x18BE10) and clears the recording state. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244350);
 
+/* While a render list is recorded, chains on a new 0x8000-byte packet buffer: a new node after
+   D_0047A538, new buffer limits, and a DMA tag at the old buffer's end that points at the new
+   one. */
 #ifdef NON_MATCHING
 extern Ps2Node18* D_0047A538;
 extern unsigned int D_0047A520;
@@ -549,21 +621,29 @@ extern "C" void func_00244560()
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244560);
 #endif
 
+/* Returns the short at 0x30 of a render-list node (`p` is the handle). */
 extern "C" int func_00244690(short* p)
 {
     return p[0x18];
 }
 
+/* Returns the short at 0x32 of a render-list node. */
 extern "C" short func_002446A0(short* p)
 {
     return p[0x19];
 }
 
+/* Draws a recorded render list (igPsx2VisualContext's slot 0x304): sets the render states it
+   needs, patches its TEX0 values with 0x244BE0 and adds its counts to the layer's statistics
+   counters. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002446B0);
 
 struct Ps2Frame { char _00[0x30]; int _30; int _34; int _38; int _3C; char _40[0x180]; };
 extern Ps2Frame D_0047A9E0[];
 extern int D_003F8D90;
+/* Patches a recorded render list for the current textures: every marked GS register write in
+   the chain (marker D_003F8D90 and 0x1234, context number n < 16) gets context n's TEX0_2 (when
+   the register is 7) or TEX0_1 value. Returns 1 when it patched any. */
 extern "C" int func_00244BE0(Ps2Node18* node)
 {
     int found = 0;
@@ -593,6 +673,8 @@ extern "C" int func_00244BE0(Ps2Node18* node)
     return found;
 }
 
+/* Frees a render-list chain from `node` on: the later nodes first, then this node's buffer and
+   the node itself. */
 extern "C" void func_00244CB0(Ps2Node18* node)
 {
     if (node->_next) {
@@ -602,7 +684,8 @@ extern "C" void func_00244CB0(Ps2Node18* node)
     func_00244100(node);
 }
 
-/* The render-list handle igPsx2VertexStream keeps in its int field (alch165). */
+/* Releases a render-list handle (the int igPsx2VertexStream keeps, alch165): passes word 0 to
+   0x246550(1, ...) and frees the chain when bit 1 of byte 0x1C says it owns it. */
 extern "C" void func_00244D00(int handle)
 {
     Ps2Node18* node = (Ps2Node18*)handle;
