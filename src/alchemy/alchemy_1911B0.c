@@ -1211,6 +1211,8 @@ igMetaObject* igVisualContext::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igVisualContext's reflected fields with its meta object, among them the
+   IG_GFX_SCISSOR_TYPE enum field. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", arkRegisterFields__15igVisualContextFv);
 
 /* Returns igPsx2VisualContext's meta object, registering the class first when it is not
@@ -5088,6 +5090,9 @@ int igGenericCapabilityManager::vfunc54(int capability) {
     return 1;
 }
 
+/* Meta type of state field index: built-in fields 0-39 are igVec4f, 40-46 igMatrix44f, and an
+   index from 47 up is a custom field, whose own meta field's meta is returned. NULL past the end
+   or for an empty custom slot. */
 igMetaObject* igVisualContext::vfunc410(int index) {
     if ((unsigned int)index < 47) {
         switch (index) {
@@ -5194,6 +5199,8 @@ int igVisualContext::vfunc41C(igObject** objects, unsigned int count, const char
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc41C__15igVisualContextFPP8igObjectUiPCc);
 #endif
 
+/* Returns state stateIndex of custom state collection collectionIndex, or NULL when either index
+   is out of range or its slot is empty. */
 #ifdef NON_MATCHING
 igCustomState* igVisualContext::vfunc420(int collectionIndex, unsigned int stateIndex) {
     igCustomStateCollectionList* list = _customStates;
@@ -5214,6 +5221,8 @@ igCustomState* igVisualContext::vfunc420(int collectionIndex, unsigned int state
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc420__15igVisualContextFiUi);
 #endif
 
+/* Removes custom state collection index: clears every custom field bound to it, then its own
+   slot. Fails (D_0042B278) when the slot is out of range or already empty. */
 igResult igVisualContext::vfunc424(int index) {
     igCustomStateCollectionList* states = _customStates;
     if (index >= states->_count || ((igObject**)states->_data)[index] == NULL) {
@@ -5287,6 +5296,9 @@ struct igVisualContextFieldName {
 extern "C" igVisualContextFieldName D_003F2F20[47];
 extern "C" char D_0042F108[];
 
+/* State field index of name (compared by its key from func_0019ED80): a custom field gives its
+   list index plus 47, else the built-in name table D_003F2F20 gives its index; -1 when neither
+   has it. */
 int igVisualContext::vfunc430(const char* name) {
     igStringRef key = func_0019ED80(name);
     int i;
@@ -5308,14 +5320,18 @@ int igVisualContext::vfunc430(const char* name) {
     return -1;
 }
 
+/* Returns -1 in the base class. */
 int igVisualContext::vfunc414() {
     return -1;
 }
 
+/* Returns -1 in the base class. */
 int igVisualContext::vfunc418() {
     return -1;
 }
 
+/* Custom state collection that state field field belongs to; -1 for the built-in fields (below
+   47). */
 int igVisualContext::vfunc434(int field) {
     if (field >= 47) {
         return ((igCustomStateField**)_customFields->_data)[field - 47]->_stateCollectionHandle;
@@ -9479,6 +9495,9 @@ void igVisualContext::vfunc08(int arg) {
     _customFields.instantiate(ig_visual_context_get_list_memory_pool(this));
 }
 
+/* Setup after construction: appends the context to the global context list D_00471DC8 (made on
+   first use) and records its index there, then reads the frame-rate display flags from the
+   registry. */
 void igVisualContext::vfunc20(int arg) {
     igObject::vfunc20(arg);
     if (D_00471DC8 == NULL) {
@@ -9502,6 +9521,8 @@ void igVisualContext::vfunc20(int arg) {
     _commandLineFrameRate = commandLineFrameRate;
 }
 
+/* Teardown: releases the timer and takes the context out of the global context list, freeing the
+   list when it becomes empty. */
 void igVisualContext::vfunc24() {
     igRef<igTimer>::release(_timer);
     int index = D_00471DC8->find(this);
@@ -9515,6 +9536,7 @@ void igVisualContext::vfunc24() {
     igObject::vfunc2C();
 }
 
+/* Empty in the base class. */
 void igVisualContext::vfunc84() {
 }
 
@@ -9545,6 +9567,9 @@ extern "C" igMemoryPool* ig_visual_context_get_list_memory_pool(igVisualContext*
 extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src);
 extern "C" void func_001DA0B0(igMatrix44f* matrix, const igVec3f* translation);
 
+/* Sets the blend (skinning) matrices, grows the _inverseTranspose buffer to count when needed
+   and fills it with each matrix's inverse (func_001DB2E0) with the translation cleared,
+   transposed (func_001D9A70), then bumps _blendIndex. */
 void igVisualContext::vfunc308(unsigned int count, igMatrix44f* matrices) {
     _blendMatricesCount = count;
     _blendMatrices = matrices;
@@ -9568,6 +9593,7 @@ void igVisualContext::vfunc308(unsigned int count, igMatrix44f* matrices) {
     _blendIndex++;
 }
 
+/* Returns the number of blend matrices last set through slot 0x308. */
 int igVisualContext::getBlendMatricesCount() {
     return _blendMatricesCount;
 }
@@ -9575,6 +9601,10 @@ int igVisualContext::getBlendMatricesCount() {
 extern "C" void* operator_new(size_t size);
 extern "C" void func_001DC620(igVec3f* out, const igVec3f* in, igMatrix44f* matrix);
 
+/* Software skinning: returns a new vertex array with source's format minus the weight and index
+   fields, its colours and texture coordinates copied, its positions blended by the blend
+   matrices and their weights, and its normals blended the same way and renormalised. NULL when
+   source is NULL. */
 igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
     if (source) {
         igVertexArray* copy = igVertexArray::instantiateFromPool(ig_visual_context_get_vertex_memory_pool(this));
@@ -9668,6 +9698,10 @@ extern "C" const char D_00435128[]; /* "cullEnable" */
 extern "C" const char D_00435138[]; /* "cullMode" */
 extern "C" const char D_00435148[];
 
+/* Resets groups of render state to defaults, one group per flag bit: 1 lighting, 2 material, 4
+   texture units, 8 blending, 0x80 stencil, 0x10 fog, 0x20 masks, clear values and shading mode,
+   0x40 alpha test, culling, depth, dither, scissor and the vertex array 2 slots. Shading and
+   cull modes come from the registry. */
 void igVisualContext::vfunc354(int flags) {
     igRegistry* registry = D_00470908->_registry;
     int shadingMode;
@@ -9765,6 +9799,7 @@ void igVisualContext::vfunc354(int flags) {
     }
 }
 
+/* Sets whether dithering is on. */
 void igVisualContext::setDitherState(bool on) {
     _ditherState = on;
 }
@@ -9783,6 +9818,9 @@ extern char D_00471E40[]; /* the frame-rate line */
 extern char D_00435160[];
 extern char D_00435180[];
 
+/* Frame-rate counter: adds a frame's time, and every 1.5 seconds formats the slowest, fastest
+   and mean rate into D_00471E40 and starts over. Prints the line to the console when the
+   command-line flag is set, otherwise draws it through slot 0x70. */
 void igVisualContext::vfunc68(float time, float frameTime) {
     D_00471E10 += time;
     D_00471E18 += frameTime;
@@ -9813,12 +9851,16 @@ void igVisualContext::vfunc68(float time, float frameTime) {
     }
 }
 
+/* Draws text at x, y; empty in the base class. */
 void igVisualContext::vfunc70(int x, int y, const char* text) {
 }
 
+/* Empty in the base class. */
 void igVisualContext::vfunc6C(float time) {
 }
 
+/* Draws count primitives from vertex offset without indices: unbinds the current index array
+   around the slot 0x110 draw and binds it again after. */
 void igVisualContext::vfunc118(int prim, unsigned int count, unsigned int offset) {
     igIndexArray* indices = getIndexArray();
     if (indices) {
@@ -9853,6 +9895,8 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* a, const c
 extern "C" void func_0013DC60(igDriverDatabase* database, igRegistry* registry, int section, int a);
 extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, int section, int a);
 
+/* Unless the registry's "ignoreDriverDatabase" is set, passes this context and the registry to
+   the driver database (func_0013D250, func_0013DD80). */
 #ifdef NON_MATCHING
 void igVisualContext::vfunc74() {
     igRegistry* registry = D_00470908->_registry;
@@ -9883,20 +9927,25 @@ void igVisualContext::vfunc74() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc74__15igVisualContextFv);
 #endif
 
+/* Empty in the base class. */
 void igVisualContext::vfunc230() {
 }
 
+/* Returns 0 in the base class. */
 int igVisualContext::vfunc234() {
     return 0;
 }
 
+/* Sets the pixel pipeline mode; ignored in the base class. */
 void igVisualContext::vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode) {
 }
 
+/* Returns the pixel pipeline mode; always the default in the base class. */
 IG_GFX_PIXEL_PIPELINE_MODE igVisualContext::vfunc240() {
     return IG_GFX_PIXEL_PIPELINE_MODE_DEFAULT;
 }
 
+/* Returns 0 in the base class. */
 int igVisualContext::vfunc88() {
     return 0;
 }
@@ -9924,19 +9973,24 @@ extern "C" igRef<igObject> ig_vertex_array2_get_internal_buffer(igVertexArray2* 
     return array->_internalBuffer;
 }
 
+/* Returns the vertex array 2 bound to stream index (set by slot 0x408). */
 igVertexArray2* igVisualContext::vfunc40C(int index) {
     return _vertexArray2[index];
 }
 
+/* Stores the view matrix hint and marks its cached inverse stale. */
 void igVisualContext::vfunc348(const igMatrix44f& m) {
     _viewMatrixHint = m;
     _viewMatrixDirty = true;
 }
 
+/* Copies the view matrix hint into m. */
 void igVisualContext::vfunc34C(igMatrix44f& m) {
     m = _viewMatrixHint;
 }
 
+/* Copies the view matrix hint's cached inverse into m, recomputing the inverse (func_001DB2E0)
+   when the hint changed. */
 void igVisualContext::vfunc350(igMatrix44f& m) {
     if (_viewMatrixDirty) {
         func_001DB2E0(&_viewMatrixInverse, &_viewMatrixHint);
@@ -17864,20 +17918,25 @@ bool igPsx2VisualContext::vfunc33C(int unitID) {
     return _textureMatrixState != 0;
 }
 
+/* Capability query; passes to igContext's. */
 bool igVisualContext::vfunc54(int capability) {
     return igContext::vfunc54(capability);
 }
 
+/* Passes to igContext's slot 0x58. */
 int igVisualContext::vfunc58() {
     return igContext::vfunc58();
 }
 
+/* Empty in the base class. */
 void igVisualContext::vfunc7C() {
 }
 
+/* Empty in the base class. */
 void igVisualContext::vfunc80() {
 }
 
+/* Draws count primitives from vertex offset through slot 0x110. */
 void igVisualContext::vfunc114(int prim, unsigned int count, unsigned int offset) {
     vfunc110(prim, count, offset);
 }
@@ -17907,6 +17966,7 @@ igMetaObject* igVisualContext::getMeta() {
     return _Meta;
 }
 
+/* Returns 0 in the base class. */
 int igVisualContext::vfunc404(int texture, unsigned char* image) {
     return 0;
 }
