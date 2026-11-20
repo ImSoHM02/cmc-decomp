@@ -648,9 +648,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_rewind);
 extern "C" {
 void anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
-UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void camera_node_enable(UnkCamNode *node, s32 on);
-void camera_node_set_points(UnkCamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
+CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+void camera_node_enable(CamNode *node, s32 on);
+void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 }
 
 /* Frees the animation's instances (anim2d_inst_array_free), each key and the key array, sets the

@@ -919,7 +919,9 @@ typedef struct UnkActor300 {
     /* 0x010 */ char pad010[0x230];
 } UnkActor300;
 
-/* The camera at g_camera: its view matrix at 0x108. */
+/* The camera at g_camera: its view matrix at 0x108 (a view of stage.h's CamNode; stage.h is not
+ * included because its actor.h declares g_board_actors as UnkActor[32], which this unit's guarded
+ * code reads as UnkActor300: fold the two together). */
 typedef struct UnkCam300 {
     /* 0x000 */ char pad000[0x108];
     /* 0x108 */ char view[0x40];

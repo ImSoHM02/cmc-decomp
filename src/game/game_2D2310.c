@@ -8,6 +8,7 @@
 #include "game/options.h"
 #include "game/worldpos.h"
 #include "game/card.h"
+#include "game/scene.h"
 
 /* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): entries 77-82 of
  * the main table jtbl_004155F0 (moving, turning and spawning actors), the whole sub-table
@@ -67,8 +68,8 @@ void xform_get_rotation_matrix(UnkActor *actor, igMatrix44f *m);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 void xform_move_by(UnkActor *actor, igVec4f *pos, u16 time, s32 mode);
 void board_set_flags(Board *board, s32 arg1, s32 arg2);
-void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
-void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
+void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
+void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 actor_find_free(s32 start);
 u32 scene_is_built(StageEntry *entry);
@@ -76,7 +77,6 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 void actor_set_clip(StageEntry *entry, s32 anim);
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
-extern void *g_scene;
 
 extern ShakeAngles g_actor_shake_angles;
 extern u8 D_005098F1;
@@ -89,7 +89,7 @@ extern u16 g_cursor_cell_x;
 extern u16 g_cursor_cell_y;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
-UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void *__ct__7IntListFv(void *list);
 void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
 void actor_add_cell_bonus_at(UnkActor *actor, s32 arg1, u8 x, u8 z, s32 arg4);
@@ -760,7 +760,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", actor_list_cmp_slot);
  * to the current camera node. */
 #ifdef NON_MATCHING
 s32 actor_list_cmp_camera_distance(u8 *a, u8 *b) {
-    UnkCamNode *cam = camera_nodes_get(g_camera_nodes, g_camera_nodes->current);
+    CamNode *cam = camera_nodes_get(g_camera_nodes, g_camera_nodes->current);
     f32 camX = cam->pos.x;
     f32 camZ = cam->pos.z;
     s32 slotA = *a;

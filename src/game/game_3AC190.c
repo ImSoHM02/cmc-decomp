@@ -96,7 +96,7 @@ typedef struct UnkAngleTable {
 extern const UnkAngleTable g_target_turn_angles;
 
 void *__nw__FUi(u32 size);
-void camera_node_copy(UnkPose *saved, UnkCamNode *cam);
+void camera_node_copy(UnkPose *saved, CamNode *cam);
 void __ct__12UnkActorBaseFv(UnkTempActor *actor);
 void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);
@@ -104,8 +104,8 @@ void *__ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkTempActor *actor, s32 id, s32 arg);
 void *xform_get_angles(UnkPose *pose);
-void xform_turn_to_angles(UnkCamNode *cam, void *angles, s32 time, s32 mode);
-void cam_set_distance(UnkCamNode *cam, s32 time, s32 mode, f32 value);
+void xform_turn_to_angles(CamNode *cam, void *angles, s32 time, s32 mode);
+void cam_set_distance(CamNode *cam, s32 time, s32 mode, f32 value);
 u8 *msg_get(MsgTable *table, s32 group, s32 kind, s32 arg);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 void camera_set_state(u8 mode, s32 arg);
@@ -577,7 +577,7 @@ s32 script_op_target_turn(void) {
     rot.y = y;
     rot.z = (3.141592f * table.v[index]) / 180.0f;
     rot.w = 1.0f;
-    xform_turn_to_angles((UnkCamNode *)actor, &rot, 0, 0);
+    xform_turn_to_angles((CamNode *)actor, &rot, 0, 0);
     if (g_script_data.step == 5) {
         return 1;
     }
@@ -989,13 +989,13 @@ s32 script_op_cam_restore(void) {
     case 11:
     case 23:
         xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved), 12, 0);
-        cam_set_distance(g_camera, 12, 0, g_camera->savedUnk84);
+        cam_set_distance(g_camera, 12, 0, g_camera->savedDistance);
         g_board_marker_flags &= 0xEF;
         break;
     case 12:
     case 24:
         xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved), 12, 0);
-        cam_set_distance(g_camera, 12, 0, g_camera->savedUnk84);
+        cam_set_distance(g_camera, 12, 0, g_camera->savedDistance);
         g_board_marker_flags &= 0xEF;
         break;
     case 13:

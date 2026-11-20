@@ -46,7 +46,7 @@ typedef struct SceneVertexBuffers {
 } SceneVertexBuffers;
 
 /* A draw command (0x30 bytes; Scene keeps them from 0x43C, scene_add_quad makes one,
- * scene_draw_command draws one). game_31DE60; game_33D360 reads them as UnkDrawState33D. */
+ * scene_draw_command draws one). game_31DE60 and game_33D360. */
 typedef struct DrawCommand {
     /* 0x00 */ s32 index; /* the light, or -1 */
     /* 0x04 */ struct DrawCommand *next;
@@ -91,8 +91,9 @@ public:
  * and view matrices, the visual context, the 11 attribute sets and cull traversals (set 9 holds
  * the board's group), the draw commands and their 64 lists, the vertex buffers, the clear colour,
  * the eight screen lights and two screen sprites. Field names from game_31DE60 (which defines
- * the scene functions); game_2A7270, game_2B2C00, game_2F9AF0, game_2FC0B0, game_312140,
- * game_317E20, game_3239B0, game_337FF0, game_33D360 and game_3B8680 use it too. Its
+ * the scene functions); game_2A7270, game_2B2C00, game_2CB350, game_2D2310, game_2E7D50,
+ * game_2F9AF0, game_2FC0B0, game_312140, game_317E20, game_3239B0, game_337FF0, game_33D360 and
+ * game_3B8680 use it too. Its
  * constructor and destructor keep the symbols __ct__5SceneFv and __dt__5SceneFv (asm)
  * until they are renamed with the type. */
 typedef struct Scene {

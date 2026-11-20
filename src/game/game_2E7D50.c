@@ -20,6 +20,7 @@ extern "C" s32 actor_element_variant_id(UnkActor *actor, u16 id);
 extern "C" UnkBattleState *g_battle_state_copies[2];
 #include "game/card.h"
 #include "game/board.h"
+#include "game/scene.h"
 extern "C" u64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 flag_get_number(u16 first, u16 count);
@@ -1154,7 +1155,7 @@ extern "C" void battle_mgr_destroy(void);
 extern "C" void image2d_bank_delete(void);
 extern "C" void layer2d_destroy(void);
 extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
-extern "C" void scene_release_traversals(void *arg);
+extern "C" void scene_release_traversals(Scene *scene);
 extern "C" s32 scene_objects_delete(void);
 extern "C" void func_002AA810(void *slot);
 extern "C" void scene_objects_create(void);
@@ -1163,7 +1164,6 @@ extern "C" void image2d_bank_create(void);
 extern "C" void battle_mgr_create(void);
 extern "C" void anim2d_mgr_create(void);
 extern "C" void board_recreate(void);
-extern "C" void *g_scene;
 extern "C" u8 g_pads;
 extern "C" s64 D_00493380;
 

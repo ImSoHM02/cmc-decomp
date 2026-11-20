@@ -49,11 +49,11 @@ void xform_move_to(Anim2D *item, UnkLayerVec4 *pos, s32 time, s32 mode);
 void xform_move_x_to(void *anim, s32 arg1, s32 arg2, f32 target);
 void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
 void xform_turn_to_angles(Anim2D *item, UnkLayerVec4 *angles, s32 time, s32 mode);
-void cam_move_target(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
-void cam_move_target_vec4(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
-void cam_set_distance(UnkCamNode *cam, f32 value, s32 time, s32 mode);
-igMatrix44f *camera_node_get_projection(UnkCamNode *cam);
-void camera_node_copy(UnkPose *saved, UnkCamNode *cam);
+void cam_move_target(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
+void cam_move_target_vec4(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
+void cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
+igMatrix44f *camera_node_get_projection(CamNode *cam);
+void camera_node_copy(UnkPose *saved, CamNode *cam);
 void camera_nodes_select(UnkCamSlots *slots, s32 index);
 s32 actor_resolve_code(u8 code, s32 start);
 s32 cam_anim_is_done(void);
@@ -927,21 +927,21 @@ s32 script_op_cam_save(void) {
         camera_node_copy(&g_camera->saved, g_camera);
     } else {
         if (bits & 1) {
-            UnkCamNode *cam = g_camera;
+            CamNode *cam = g_camera;
             cam->saved.t.rot.x = cam->pose.t.rot.x;
             cam->saved.t.rot.y = cam->pose.t.rot.y;
             cam->saved.t.rot.z = cam->pose.t.rot.z;
             cam->saved.t.rot.w = cam->pose.t.rot.w;
         }
         if (bits & 2) {
-            UnkCamNode *cam = g_camera;
+            CamNode *cam = g_camera;
             cam->savedPos.x = cam->pos.x;
             cam->savedPos.y = cam->pos.y;
             cam->savedPos.z = cam->pos.z;
             cam->savedUnk80 = cam->unk80;
         }
         if (bits & 4) {
-            g_camera->savedUnk84 = g_camera->unk84;
+            g_camera->savedDistance = g_camera->distance;
         }
     }
     g_script_data.pos += 1;
