@@ -6,7 +6,9 @@
 #include "game/card.h"
 
 /* Script command handlers of the table at g_battle_screen_ops (docs/units.md): each builds the command
- * packet or the text of a battle screen in its two byte streams and returns 1.
+ * packet or the text of a battle screen in its two byte streams and returns 1. This unit has the
+ * side's part counts and part status lines, the ring texts, the settings marks, a four-row number
+ * menu, battle item status and the attack preview with its stat-difference lines.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -117,6 +119,9 @@ s32 func_00353C30(MsgBuf *pkt) {
     return 1;
 }
 
+/* The part counts of player vars.side (g_part_counts): the slotted and the free totals, then for each of
+ * the eight elements its slotted and free count, then the player's two colour glyphs (g_element_glyph
+ * and D_00424268 of players[side].unk11, D_004906B9). Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00353C80(MsgBuf *pkt) {
     s32 i;
@@ -425,6 +430,7 @@ s32 script_op_ring_text(MsgBuf *pkt) {
     return 1;
 }
 
+/* 0xD or 0xE by side (as func_00353E80), then menu value 1 + 0xF and the byte 0x13. Returns 1. */
 s32 func_00354F90(MsgBuf *pkt) {
     if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 0xD;
@@ -437,6 +443,8 @@ s32 func_00354F90(MsgBuf *pkt) {
     return 1;
 }
 
+/* Writes 0x17 for side 0 (g_battle_state.vars.side), 0x18 for side 1, the side bytes
+ * script_op_player_name_line also uses. Returns 1. */
 s32 func_00355020(MsgBuf *pkt) {
     if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 0x17;
@@ -658,6 +666,8 @@ s32 script_op_ring_text_ids(MsgBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003563C0);
 
+/* Writes 0 in modes 1 and 2 of switch 0x445; in mode 0, 0 when game flag 0x48B is set, else 1; nothing in
+ * mode 3. Returns 1. */
 s32 func_00356930(MsgBuf *pkt) {
     switch ((u8)flag_get_number(0x445, 2)) {
     case 1:
@@ -941,6 +951,7 @@ s32 func_00357A50(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00357A50);
 #endif
 
+/* For func_003575E0's number menu: 0x20A when menu value 2 or 3 (the mode) is 1, else 0xFFF0. Returns 1. */
 s32 func_00357BF0(MsgBuf *pkt) {
     if (g_actor_set.menu.values[2] == 1 || g_actor_set.menu.values[3] == 1) {
         msg_buf_put_u16(pkt, 0x20A);
@@ -950,6 +961,8 @@ s32 func_00357BF0(MsgBuf *pkt) {
     return 1;
 }
 
+/* Three numbers into the text through func_0030B290 (D_00504078, D_00504080, D_00504088 with tags 0x4584,
+ * 0x4585, 0x4584) and a height of D_00504076 * 0x18 + 0x20 into the packet. Returns 1. */
 s32 func_00357C50(MsgBuf *pkt, MsgBuf *text) {
     func_0030B290(text, 0x4584, D_00504078);
     func_0030B290(text, 0x4585, D_00504080);
@@ -958,6 +971,9 @@ s32 func_00357C50(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* Script registers 4, 5 and 6 into the text through func_0030B290, register 5 and a height of
+ * register 7 * 0x18 + 0x20 into the packet. func_00357D80 writes registers 0-4 and four values split
+ * into hundreds and the rest the same way. Returns 1. */
 s32 func_00357CE0(MsgBuf *pkt, MsgBuf *text) {
     func_0030B290(text, 0x4282, g_script_data.regs[4].w);
     func_0030B290(text, 0x4283, g_script_data.regs[5].w);
@@ -1001,6 +1017,7 @@ s32 script_op_nop_417200_125(void) {
     return 1;
 }
 
+/* Entry 126 of g_battle_screen_ops: only returns 1. */
 s32 func_00358000(void) {
     return 1;
 }
@@ -1038,6 +1055,7 @@ s32 func_00358010(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358010);
 #endif
 
+/* Writes 0x20 for side 0 (g_battle_state.vars.side), 0x21 for side 1. Returns 1. */
 s32 func_00358160(MsgBuf *pkt) {
     if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 0x20;
@@ -1106,6 +1124,7 @@ s32 func_00358790(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358790);
 #endif
 
+/* Writes the byte 0xA. Returns 1. */
 s32 func_00358AD0(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = 0xA;
     return 1;
@@ -1239,6 +1258,9 @@ s32 script_op_nop_417200_143(void) {
     return 1;
 }
 
+/* The current actor's (D_00503230.current) stat line after refreshing its stats: owner + 0xA, the code 0x59,
+ * the stats at 0x14A and 0x162, then the sign (0x9B below, 0xF0 equal, 0x7F above) and size of the
+ * difference, placed right-aligned from x = 0xE0 (owner 0) or 0x48. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00359940(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
@@ -1285,6 +1307,9 @@ s32 func_00359940(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359940);
 #endif
 
+/* func_00359940's line for actor D_00505220 (the target of script_op_attack_preview) with the code 0x5A and
+ * the stats at 0x14C and 0x164, or, for a card with info bit 3 of 0x10, 0x148 against word 8 of card
+ * record g_card_data[0x116 + byte 0x11 of its own record]. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00359B50(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[D_00505220];

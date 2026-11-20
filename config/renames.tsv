@@ -4403,3 +4403,17 @@ UnkLevelRec	PlayerCharData	type	read44	game_39B9F0 view of the same D_00417640 r
 func_0038C4C0	card_model_fit_get	function	read44	record of D_00419A40 (277 of 16 bytes) for a card id, else NULL; proposed Card_getRec277
 D_00419A40	g_card_model_fit	data	read44	per-card model placement: a position at 0x02 (script_op_actor_move_card_pos), scale in hundredths at 0x08 and an offset at 0x0A (func_002DB680)
 UnkCardRec277	CardModelFit	type	read44	the record of D_00419A40 (g_card_model_fit)
+# read48, 2026-11-20
+func_0034F7B0	script_op_money_reward_base	function	read48	g_money_reward_base in three digits from glyph 0xF
+func_0034F7E0	script_op_money_reward_bonus	function	read48	g_money_reward_bonus in three digits from glyph 0xF
+func_0034F810	script_op_money_reward_total	function	read48	g_money_reward (base + bonus, added to the money) in four digits from glyph 0xF
+func_0034F850	script_op_list_sort_key	function	read48	writes the list sort key D_004934ED (5 when switch 0x445 is 2)
+func_0034FF70	script_op_list_window_height	function	read48	0x1A0 less 0x38 per row under four, by the list count D_004934D6
+func_00351C50	script_op_player_points_bar	function	read48	players[0] points (D_004906A8) in digits and points * 0x1400 / bound (D_004906AA), three times
+func_00351D60	script_op_player_points_gain	function	read48	players[0] gain (D_004906AC, added by script_op_points_add_gain) in three digits, three times
+func_003524A0	script_op_part_counts_money	function	read48	guarded: g_part_counts totals and per-element counts, player 0's colour glyphs and money
+func_00353C80	script_op_side_part_counts	function	read48	guarded: g_part_counts totals and per-element counts, colour glyphs of player vars.side
+func_00358790	script_op_status_preview_side_part	function	read48	guarded: script_op_status_preview_part's line for part g_part_list[menu.index] of side vars.side's state copy
+func_00358000	script_op_nop_417200_126	function	read48	returns 1; entry 126 of g_battle_screen_ops (namefill5 form)
+func_00359940	script_op_current_actor_stat_diff	function	read48	guarded: current actor's stats 0x14A vs 0x162 and the signed difference, owner-side x
+func_00359B50	script_op_target_stat_diff	function	read48	guarded: the same for D_00505220 (script_op_attack_preview's target), stats 0x14C vs 0x164
