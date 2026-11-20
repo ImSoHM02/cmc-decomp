@@ -5,7 +5,7 @@
 
 /* A board area of the list g_hit_areas (0x18 bytes, hit_area_build in game_39B9F0): a rectangle
  * of cells, a value and its maximum (script_op_hit_area_jump_value in game_3AC190 compares
- * value * 100 / maxValue; game_39B9F0 called them hp and maxHp) and the script
+ * value * 100 / maxValue; hit_area_load_actor gives them to a stand-in actor as hit points) and the script
  * script_op_panel_call runs. Used by game_39B9F0 (build, delete, list) and game_3AC190 (the
  * script opcodes). */
 typedef struct HitArea {
