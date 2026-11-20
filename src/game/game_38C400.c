@@ -3,6 +3,7 @@
 #include "game/battle.h"
 #include "game/board.h"
 #include "game/stage.h"
+#include "game/card.h"
 
 /* The actors' card data: stats from the card tables, level and HP upkeep, the sound ids of a
  * card and the battle-state card records (docs/game-engine.md, "Battle actors"). Compiled as
@@ -12,16 +13,6 @@
 typedef struct UnkCardRec31 {
     /* 0x0 */ char pad0[0xE];
 } UnkCardRec31;
-
-/* A 0x1C-byte card record of g_card_data (313 of them; card_data_get returns one). */
-typedef struct CardData {
-    /* 0x00 */ char pad00;
-    /* 0x01 */ u8 element : 4; /* the actor's unk136 (actor_set_card) */
-    /* 0x01 */ u8 unk01_4 : 4;
-    /* 0x02 */ char pad02[8];
-    /* 0x0A */ u16 cost; /* compared with the player's points (actor_can_pay_cost) */
-    /* 0x0C */ char pad0C[0x10];
-} CardData;
 
 /* A 16-byte record of D_00419A40 (277 of them; func_0038C4C0 returns one). */
 typedef struct UnkCardRec277 {
@@ -82,7 +73,6 @@ typedef struct UnkBattleCardBits {
 
 extern "C" {
 extern UnkCardRec31 D_00417640[31];
-extern CardData g_card_data[313];
 extern UnkCardRec277 D_00419A40[277];
 extern UnkCardForm D_0041AB90[];
 extern u32 D_00493374; /* a frame counter (func_00396470) */
@@ -113,7 +103,6 @@ s32 func_0036AA70(BoardView *board, s32 side);
 s32 script_op_459710_30(void);
 s32 script_op_459710_31(void);
 UnkCardRec31 *func_0038C420(s32 index);
-CardData *card_data_get(s32 index);
 UnkCardRec277 *func_0038C4C0(s32 index);
 s32 func_0038C510(s32 index, u16 value);
 void actor_clamp_stats(UnkActor *actor);

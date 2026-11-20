@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
+#include "game/card.h"
 
 /* Handlers 50-113 of the battle opcode script_op_battle (jtbl_004410D0; docs/game-engine.md, "Event
  * scripts"): actors settling onto the board, actor searches, HP tests after damage, player tests and
@@ -29,16 +30,8 @@ typedef struct Board {
     /* 0x30 */ BoardCell *cells;
 } Board;
 
-/* A 0x1C-byte card record of g_card_data (view). */
-typedef struct UnkCardStats {
-    /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ u16 unk0C;
-    /* 0x0E */ char pad0E[0xE];
-} UnkCardStats;
-
 extern "C" {
 
-extern UnkCardStats g_card_data[];
 extern u8 g_actor_iter;
 extern u16 g_selected_actor;
 extern Board *g_board;

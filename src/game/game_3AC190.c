@@ -7,6 +7,7 @@
 #include <math.h>
 #include <string.h>
 #include "alchemy/igAABox.h"
+#include "game/card.h"
 
 /* The ray probe state at D_00505628. */
 typedef struct UnkRayProbe {
@@ -1092,13 +1093,6 @@ s32 script_op_424660_0(void) {
     return 1;
 }
 
-/* A 0x1C-byte card record of g_card_data (view; game_2E1850). */
-typedef struct UnkCardExp {
-    /* 0x00 */ char pad00[0x15];
-    /* 0x15 */ u8 exp; /* the experience a defeated card gives */
-    /* 0x16 */ char pad16[6];
-} UnkCardExp;
-extern "C" UnkCardExp g_card_data[];
 extern "C" s32 func_0038C510(s8 diff, u16 value);
 extern "C" void actor_add_exp(UnkActor *actor, u16 amount);
 
@@ -1116,7 +1110,7 @@ s32 script_op_424660_1(void) {
         UnkActor *other;
         UnkActorInfo *otherInfo;
         UnkActorInfo *info;
-        UnkCardExp *card;
+        CardData *card;
         if (actor == NULL) {
             g_script_data.pos += 1;
             return 1;
@@ -1144,7 +1138,7 @@ s32 script_op_424660_1(void) {
     } else if (which == 1) {
         UnkActor *other = g_attack.attacker;
         UnkActor *actor;
-        UnkCardExp *card;
+        CardData *card;
         if (other == NULL) {
             g_script_data.pos += 1;
             return 1;

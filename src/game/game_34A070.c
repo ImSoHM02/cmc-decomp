@@ -3,6 +3,7 @@
 #include "game/battle.h"
 #include "game/actor.h"
 #include "game/cardman.h"
+#include "game/card.h"
 
 /* Script command handlers of the table at g_battle_screen_ops (docs/units.md): each builds the command
  * packet or the text of a battle screen in its two byte streams and returns 1.
@@ -42,19 +43,6 @@ extern u8 D_00424260[];
 extern "C" {
 extern u8 D_005051C4;
 }
-/* A 0x1C-byte card record of g_card_data (view; game_2E1850). */
-typedef struct UnkCardStats {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ char pad06[2];
-    /* 0x08 */ u16 unk08;
-    /* 0x0A */ char pad0A[2];
-    /* 0x0C */ u16 unk0C;
-    /* 0x0E */ char pad0E[3];
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ char pad12[0xA];
-} UnkCardStats;
-
 typedef struct UnkShopItem {
     /* 0x0 */ u16 id;
     /* 0x2 */ char pad2[4];
@@ -70,7 +58,6 @@ s32 flag_test(u16 flag);
 void *operator_new(u32 size);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
-extern UnkCardStats g_card_data[];
 extern UnkShopItem *D_004934B0;
 extern u8 D_004933B0[];
 extern u8 D_00490680[];
@@ -1159,7 +1146,7 @@ s32 func_00351D60(MsgBuf *pkt) {
 
 #ifdef NON_MATCHING
 s32 func_00351DC0(MsgBuf *pkt) {
-    UnkCardStats *card;
+    CardData *card;
     u16 id = D_004934B0[D_004933B0[g_actor_set.menu.index]].id;
     pkt->data[pkt->writePos++] = 0;
     card = &g_card_data[id];

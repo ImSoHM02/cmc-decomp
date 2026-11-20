@@ -6,16 +6,11 @@
 #include "game/board.h"
 #include "game/script.h"
 #include "game/stage.h"
+#include "game/card.h"
 
 /* Script opcodes of the battle flow: player turns, the saved copies of the battle state, the
  * deck and card lists (docs/game-engine.md, "Event scripts"). Compiled as C++ (configure.py), so
  * functions that keep their func_XXXXXXXX names are declared extern "C" here. */
-
-/* A 0x1C-byte card record of g_card_data (view; game_2E1850). */
-typedef struct UnkCardStats {
-    /* 0x00 */ char pad00[0x1B];
-    /* 0x1B */ u8 unk1B;
-} UnkCardStats;
 
 /* A 0x10-byte record of D_00419A40: a card's three stats in tenths. */
 typedef struct UnkCardScale {
@@ -38,7 +33,6 @@ typedef struct UnkSavedState {
 
 extern "C" {
 
-extern UnkCardStats g_card_data[];
 extern UnkCardScale D_00419A40[];
 extern u16 D_00417590[][6];
 extern u16 D_004175E0[][6];
@@ -1281,7 +1275,7 @@ s32 script_op_4594B0_25(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot;
     UnkActor *actor;
-    UnkCardStats *stats;
+    CardData *stats;
     s32 value;
     actor_resolve_code(0xFC, 0);
     if (*op != 0) {
