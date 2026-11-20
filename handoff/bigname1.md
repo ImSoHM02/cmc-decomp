@@ -4,8 +4,8 @@ Rows: `config/renames.tsv` block `# bigname1, 2026-11-20` (9 functions, each wit
 above its INCLUDE_ASM); handbook lines `(bigname1)` in 5.1, 5.3 and 7.4.
 Left, in order:
 - `func_003C8560` (game_3BC880, 8.4 KB, last AI decision stage): returns 0x1000/0x2000/0x3000 +
-  actor from the 16-byte score records at ai 0xDC0, else rebuilds moves (func_003BC9F0 with mask
-  0xD, func_003BE380), saves/restores the 0x1000-byte list at ai 0x1FC0 and walks reach maps
+  actor from the 16-byte score records at ai 0xDC0, else rebuilds moves (ai_select_actors with mask
+  0xD, ai_build_moves), saves/restores the 0x1000-byte list at ai 0x1FC0 and walks reach maps
   (func_003D2CD0 mode 0xC); returns 0x8000 + move index. Needs the record fields at 0xDC0-0xDCC
   named first (handbook 5.2, read43).
 - `func_00347F70` (game_341B00, screen op 21): same card sources as `battle_screen_card_stats`;
