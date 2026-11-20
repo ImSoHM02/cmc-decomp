@@ -22,7 +22,7 @@ typedef struct UnkBoardColor {
 /* The cell's bit byte at 0x0E. Bits 0 and 1 are two marks that func_003646D0 clears one at a
  * time (the AI's searches: bit 0 reached, bit 1 a cell of the other side's actors); bits 2-3
  * are one 2-bit kind (func_0032D150 returns it); bits 4-5 one 2-bit field that
- * script_op_4243C0_10 sets from a script byte and script_op_4243C0_11 tests as two flags.
+ * script_op_4243C0_10 sets from a script byte and script_op_board_highlight_fade_in tests as two flags.
  * game_35A5E0 copies the byte whole. */
 typedef struct BoardCellBits {
     u8 bit0 : 1;

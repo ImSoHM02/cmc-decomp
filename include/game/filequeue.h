@@ -19,7 +19,7 @@ typedef struct FileReq {
     /* 0x0A */ u16 index;
     /* 0x0C */ s32 data; /* address in the queue's buffer */
     /* 0x10 */ s32 size; /* bytes, rounded up to 0x40 */
-    /* 0x14 */ s32 handle; /* read handle of func_002B17D0, polled with func_002B1F30 */
+    /* 0x14 */ s32 handle; /* read handle of file_load_start, polled with file_load_done */
     /* 0x18 */ s32 owner;
     /* 0x1C */ s32 callback;
 } FileReq;
@@ -37,7 +37,7 @@ typedef struct FileQueue {
     /* 0x1C */ s32 buf; /* 0: not set up */
     /* 0x20 */ void *bufBlock; /* the allocation behind buf */
     /* 0x24 */ s32 bufSize;
-    /* 0x28 */ s32 pool; /* the memory pool func_003B8580 allocated buf from; -1 after
+    /* 0x28 */ s32 pool; /* the memory pool file_queue_alloc_buffer allocated buf from; -1 after
                           * file_queue_free or a failed allocation */
     /* 0x2C */ f32 delay; /* file_queue_update: grows by size / 32768 for each file whose
                            * callback finishes and drops by g_frame_time; no callback runs

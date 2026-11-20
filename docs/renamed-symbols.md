@@ -2968,6 +2968,7 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003B8510` | `file_queue_frame` | function | game/game_3B1960 | read36 |
 | `func_003B8540` | `file_queue_init` | function | game/game_3B1960 | read36 |
 | `func_003B8580` | `file_queue_alloc_buffer` | function | game/game_3B1960 | read36 |
+| `UnkLoader` | `FileQueue` | type | - | read36 |
 | `script_op_424660_5` | `script_op_exp_level_up` | function | game/game_3B1960 | read36 |
 | `script_op_424660_6` | `script_op_jump_if_leader_selected` | function | game/game_3B1960 | read36 |
 | `script_op_424660_14` | `script_op_exp_clear` | function | game/game_3B1960 | read36 |

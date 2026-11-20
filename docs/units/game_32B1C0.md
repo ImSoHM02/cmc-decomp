@@ -170,7 +170,7 @@ Called by [`func_0032D150`](#func_0032d150). Calls in other units [`xform_get_an
 
 ### `func_0032D150`
 
-`0x32D150`, 80 bytes, guarded (81.0%).
+`0x32D150`, 80 bytes, guarded (80.0%).
 
 Runs func_0032C6C0 with `arg1` and returns the kind bits of the actor's board cell.
 
@@ -385,8 +385,8 @@ Sections of `docs/game-engine.md` that name the unit:
 Other sections that name its functions (most functions first):
 
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 11 functions
+- [7.4 The board](../game-engine.md#74-the-board): 4 functions
 - [5.2 The battle AI](../game-engine.md#52-the-battle-ai): 2 functions
-- [7.4 The board](../game-engine.md#74-the-board): 2 functions
 - [4.2 Script threads](../game-engine.md#42-script-threads): 1 function
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 1 function
 - [8. Cameras](../game-engine.md#8-cameras): 1 function

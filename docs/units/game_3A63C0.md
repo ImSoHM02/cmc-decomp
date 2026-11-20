@@ -103,9 +103,9 @@ Listed in `jtbl_004243C0`. Calls in other units [`func_00366360`](game_3654B0.md
 
 ### `script_op_4243C0_10`
 
-`0x3A6A50`, 256 bytes, guarded (71.8%).
+`0x3A6A50`, 256 bytes, guarded (91.7%).
 
-Sets bits 4-5 of each shown cell's byte 0xE from a script byte list (0xFF ends it); NonMatching: loop nops (difference 33), see docs/hard-functions.md
+Sets the 2-bit scriptBits (cell byte 0xE, bits 4-5) of each shown cell from a script byte list (0xFF ends it); NonMatching: loop nops (difference 33), see docs/hard-functions.md
 
 Listed in `jtbl_004243C0`. Calls in other units [`func_003663B0`](game_3654B0.md#func_003663b0).
 
@@ -564,7 +564,7 @@ Sections of `docs/game-engine.md` that name the unit:
 
 Other sections that name its functions (most functions first):
 
-- [7.4 The board](../game-engine.md#74-the-board): 3 functions
+- [7.4 The board](../game-engine.md#74-the-board): 5 functions
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 2 functions
 - [7.1 Actors](../game-engine.md#71-actors): 1 function
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function
