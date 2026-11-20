@@ -218,6 +218,16 @@ extern "C" s32 script_op_move_stage_id_random_cell(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_move_stage_id_random_cell);
 #endif
 
+/* Script opcode without operands, returns 1: classifies the card effect of actor 0xFE (its CardForm
+ * record, card 0x115 mapped to 0x136 + 4 * element + tier) into register 0 (D_0048FDB4) and game
+ * flag 0x4D1. Also resolves actor 0xFB and drops the result.
+ * - Variant (type) 7, a timed effect: the flag is set and 0x152 given first; sub-kinds 2, 4 and 8
+ *   clear it and give 0x153, and kind 5 does so only when neither of its two D_00423AC0 counts is
+ *   above 0. These follow actor_effect_apply's add and take kinds, so the flag most likely says
+ *   the effect raises the stats.
+ * - Variant 6: sub-kinds 1, 4, 5, 8 and 9 set the flag and give 0x160 + the highest bit of the
+ *   record's mask; 2, 3, 6 and 7 clear it and give 0x168 + that bit.
+ * - Any other variant gives 0x150 and leaves the flag. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_76);
 
 /* Two signed counts per entry of D_00423AC0, indexed by a card record's byte 7. */
