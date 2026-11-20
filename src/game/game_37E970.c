@@ -425,8 +425,20 @@ s32 script_op_stage_values_load(void) {
     return 1;
 }
 
-/* Script opcode (asm, 4064 bytes): a pad-driven menu over the values at D_004934E5 and the player
- * records; not read yet. */
+/* A menu that both controllers drive at once to set three values of player 0's record, copied
+ * to player 1's when both are ready. Operands: four 16-bit script offsets. Returns 1.
+ * Each pad (pressed bits D_00486652 for pad 1, D_004867AA for pad 2) has a cursor over rows 0-3
+ *   (D_004934E5, D_004934E6; bits 0x10/0x40 move it with sound 0) and a state (D_004934E7,
+ *   D_004934E8: 0 browsing, 1 editing, 2 ready).
+ * Bit 0x4000 on rows 0-2 starts editing (sound 1); on row 3 it makes that pad's player
+ *   g_battle_player and goes to offset 2. Bit 0x2000 goes to offset 1 (sound 2), or leaves the
+ *   editing and ready states. Bit 8 sets g_battle_player and asks func_0037C660: 0 plays sound 3
+ *   and goes to offset 3, else the pad is ready.
+ * Editing: bits 0x80/0x20 lower or raise the row's value by 1, by 10 from the tenth step in a
+ *   row and by 100 from the twentieth (counters D_004934E9-D_004934EC; row 2 always by 1): row 0 the halfword at 0x0C (D_00493364 to 1000), row 1 the
+ *   one at 0x02 (100 to 999), row 2 the byte at 0x0E (1 to D_0042416A[D_0048FF29 * 6]).
+ * Both ready: the three values go to player 1's record and the script goes to offset 0;
+ *   otherwise it goes on after the operands (sound 0 when a value changed). */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_33);
 
 /* Script opcode: allocates two 0x2868-byte copies of g_battle_state per side in g_battle_state_copies, fills
