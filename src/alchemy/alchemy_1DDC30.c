@@ -13301,6 +13301,11 @@ extern "C" int func_00209BA0(igCommonTraversal* traversal, igAttrSet* set) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209BA0);
 #endif
 
+/* Applies an attribute set node: pushes each of its _attributes on its stack (refreshing the
+   stack), and when _trigger is set flushes the current state into _flushedAttrs and appends it
+   to the sorter's display list; traverses the children (func_0022ED40), then pops the attributes
+   in reverse order, running each stack's pop callback. Returns 2 when the children returned 2,
+   else 0. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209DE0);
 
 #ifdef NON_MATCHING
@@ -15996,6 +16001,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212EC0);
    test func_00212EC0 on the box's min and max. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213190);
 
+/* Acts on the frustum test's code for a node (traversal, node, code): 2 skips the node and
+   returns 0; 3 runs the node's function from the D_00473CB0 list at its handle as is; 1, 4 and 5
+   push the clipping state attribute _cd around that call and pop it after. Returns 2 when the
+   node's function returned 2, else 0. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
 
 /* igFrustCullTraversal's function for igNode (registered by 0x212D80): works through
@@ -18469,6 +18478,11 @@ void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blen
     func_00161B00(_blendmats, blendMat);
 }
 
+/* Rebuilds the shadow matrices: for each light in _lights, the light's homogeneous position
+   (_cachedPosition with w 1 for a light of type 1, else the negated _cachedDirection with w 0)
+   and _shadowPlane give the planar projection matrix (the plane-light dot product on the
+   diagonal minus their outer product), stored in the matching attribute of _mvmList through its
+   slot 0x78. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00222F90);
 
 extern "C" void func_00222F90(igPlanarShadowShader* shader, igCommonTraversal* traversal);
@@ -18634,6 +18648,11 @@ extern "C" void func_002234B0(UnkTransformNode* node) {
     D_00473E90->setMode(IG_GFX_CULL_FACE_MODE_BACK);
 }
 
+/* Makes the geometry attribute func_00223E80 draws the render texture with (width, height,
+   border): a triangle list over the -1..1 square whose cell counts come from the size through
+   ceil (slot 0x94 with IG_GFX_DRAW_TRIANGLES, two per cell); each vertex set through the vertex
+   array's slots 0x6C (a vec3), 0xA0 (a colour) and 0xC0 (texture coordinates). Returns it as a
+   counted reference. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002239D0);
 
 /* type3. A view of an attr class not in the headers: the transform node's objects at 0x98 and
@@ -20031,6 +20050,8 @@ extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal) {
     return result;
 }
 
+/* igRef<igAttrSet>'s destructor (the asm label's name): releases the held node and frees the
+   reference when asked. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227E90);
 
 /* Replaces the set's attribute list (a counted reference). */
@@ -20095,10 +20116,20 @@ extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager) {
     func_00200C80(manager, sorter->_dlist->_contents);
 }
 
+/* Writes a package list into a display list attribute in sorted order (sorter, packages,
+   indices, attrs, attribute stack): each package taken by index (a package's _theMass packages
+   in its place), and when its _cachedStateAttrs differs from the last package's, only the state
+   attributes that changed since the last package go out (igLightStateAttr handled on its own),
+   with _curList and _prevList swapped after each package; then the package's geometry
+   attributes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002281E0);
 
+/* Quicksort step of func_00228D00 over _opaquePackageIndices between two indices, keyed on each
+   package's _sortingCache; calls itself on the two parts. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228840);
 
+/* Sorts _opaquePackageIndices by the packages' _sortingCache (the bound texture): func_00228840
+   for three or more, a swap for two out of order. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228D00);
 
 #ifdef NON_MATCHING
@@ -20326,6 +20357,10 @@ void igSorter::vfunc58() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00229CC0);
 
+/* Fills a render package for a geometry (package, geometry, attribute stack): the top
+   igTextureBindAttr becomes its _sortingCache, its state attributes come from the root flush
+   (func_00200E80), and _geomAttrs is refilled from the geometry's attributes (through
+   igGeometry's shared igGeometrySetAttr when flag bits 0xC are set). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022A750);
 
 #ifdef NON_MATCHING
