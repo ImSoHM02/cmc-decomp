@@ -9596,6 +9596,8 @@ extern "C" igMetaEnum* func_00131A60() {
     return D_004706F0;
 }
 
+/* Builds a throwaway igMallocMemoryPool on the system heap to read its vtable pointer, deletes
+   it and returns the vtable. */
 void* igMallocMemoryPool::instantiateVtable() {
     igMallocMemoryPool* object = new (0, g_default_mem_pool) igMallocMemoryPool;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -29107,6 +29109,9 @@ extern "C" void func_00180EF0(igElfFile* file, int index, igElfSymbol* symbol) {
     func_00164260();
 }
 
+/* Configures the pool from its igMemoryPoolInfo: the base sets the maximum size, then the
+   release message string sets the message level (a string without a known word keeps the old
+   level). */
 igResult igMallocMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     igResult result;
     MessageLevel level;
@@ -29128,6 +29133,7 @@ igResult igMallocMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     return result;
 }
 
+/* Activates the pool: clears the statistics and the size, and sets _isActive. */
 void igMallocMemoryPool::vfunc70() {
     _allocedBytes = 0;
     _allocedBytesWithOverhead = 0;
@@ -29163,88 +29169,107 @@ igResult igMallocMemoryPool::vfunc80(bool enable) {
     return D_0042B270;
 }
 
+/* Stores the pool size word and succeeds. */
 igResult igMallocMemoryPool::vfunc84(unsigned long size) {
     _size = size;
     return D_0042B270;
 }
 
+/* Returns the pool size word that slot 0x84 stores. */
 unsigned long igMallocMemoryPool::vfunc88() {
     return _size;
 }
 
+/* Sets the maximum size and succeeds. */
 igResult igMallocMemoryPool::vfunc9C(unsigned long size) {
     _maxSize = size;
     return D_0042B270;
 }
 
+/* Returns the maximum size. */
 unsigned long igMallocMemoryPool::vfuncA0() {
     return _maxSize;
 }
 
+/* Sets the default alignment and succeeds. */
 igResult igMallocMemoryPool::vfunc8C(unsigned short alignment) {
     _alignment = alignment;
     return D_0042B270;
 }
 
+/* Returns the default alignment. */
 unsigned short igMallocMemoryPool::getAlignment() {
     return _alignment;
 }
 
+/* Sets the element size that slot 0xC0 allocates, and succeeds. */
 igResult igMallocMemoryPool::vfunc94(unsigned int elementSize) {
     _elementSize = elementSize;
     return D_0042B270;
 }
 
+/* Returns the element size. */
 unsigned int igMallocMemoryPool::getElementSize() {
     return _elementSize;
 }
 
+/* Returns the bytes left below the maximum size, counting block overhead. */
 unsigned long igMallocMemoryPool::vfuncB0() {
     return _maxSize - _allocedBytesWithOverhead;
 }
 
+/* Returns the bytes allocated, without block overhead. */
 unsigned long igMallocMemoryPool::vfuncB4() {
     return _allocedBytes;
 }
 
+/* Returns the bytes allocated, with block overhead. */
 unsigned long igMallocMemoryPool::vfuncB8() {
     return _allocedBytesWithOverhead;
 }
 
+/* Returns the high-water mark of the allocated bytes. */
 unsigned long igMallocMemoryPool::getAllocedBytesHigh() {
     return _allocedBytesHigh;
 }
 
+/* Returns the high-water mark of the allocated bytes with overhead. */
 unsigned long igMallocMemoryPool::getAllocedBytesHighWithOverhead() {
     return _allocedBytesHighWithOverhead;
 }
 
+/* Same as slot 0xB0: the bytes left below the maximum size, counting block overhead. */
 unsigned long igMallocMemoryPool::vfuncBC() {
     return _maxSize - _allocedBytesWithOverhead;
 }
 
+/* Allocates one element (the pool's element size). */
 void* igMallocMemoryPool::vfuncC0() {
     return vfuncC4(_elementSize);
 }
 
+/* Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. */
 extern "C" void func_001814F0(igMallocMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc7C(true);
     }
 }
 
+/* Takes the pool's allocation lock when it has one (same code as func_001814F0). */
 extern "C" void func_00181530(igMallocMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc7C(true);
     }
 }
 
+/* Releases the pool's allocation lock (semaphore slot 0x74) when it has one. */
 extern "C" void func_00181570(igMallocMemoryPool* pool) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
     }
 }
 
+/* Releases the pool's allocation lock when it has one and passes result through. */
 extern "C" void* func_001815A0(igMallocMemoryPool* pool, void* result) {
     if (pool->_allocationLock) {
         pool->_allocationLock->vfunc74();
@@ -29252,10 +29277,14 @@ extern "C" void* func_001815A0(igMallocMemoryPool* pool, void* result) {
     return result;
 }
 
+/* Allocates size bytes at the default alignment from the system allocator. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__18igMallocMemoryPoolFUi);
 
+/* Allocates size bytes at the given alignment from the system allocator, asking the out-of-
+   memory callback (slot 0x54, reason 3) whether to retry when it fails. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", alloc__18igMallocMemoryPoolFUiUs);
 
+/* Allocates a zeroed array of count elements at the default alignment. */
 void* igMallocMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     void* block = vfuncC4(count * size);
     if (block != NULL) {
@@ -29264,6 +29293,7 @@ void* igMallocMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     return block;
 }
 
+/* Allocates a zeroed, aligned array of count elements. */
 void* igMallocMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) {
     void* block = alloc(count * size, alignment);
     if (block != NULL) {
@@ -29272,8 +29302,12 @@ void* igMallocMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigne
     return block;
 }
 
+/* Reallocates a block to size bytes at the default alignment. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__18igMallocMemoryPoolFPvUi);
 
+/* Reallocates a block at the given alignment: allocates the new block, copies the smaller of the
+   two sizes and frees the old one; returns the new block (NULL when the allocation failed, with
+   the old block kept). */
 void* igMallocMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
     func_001814F0(this);
     func_00181570(this);
@@ -29300,6 +29334,8 @@ struct UnkMallocGroupRecord {
     unsigned short _count;
 };
 
+/* Allocates count blocks of the given sizes in one system allocation, each behind a group
+   record, and stores their addresses in blocks. */
 igResult igMallocMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
     unsigned int i;
     char* raw;
@@ -29388,6 +29424,9 @@ igResult igMallocMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, 
     return D_0042B278;
 }
 
+/* Frees a block list that slot 0xE4 allocated in one piece, under the allocation lock: finds the
+   shared record before the first block, takes its size off the statistics, adds its block count
+   to _nFrees and gives the allocation back to the system allocator. */
 void igMallocMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     func_001814F0(this);
     void* block = blocks[0];
@@ -29553,6 +29592,7 @@ bool igMallocMemoryPool::vfunc140(void* block) {
                                                : (header->_poolIndex + (header->_poolIndexHigh << 5)) << 1) == this;
 }
 
+/* Returns a block's size from its header (a large block's header holds 19 more size bits). */
 unsigned int igMallocMemoryPool::vfunc13C(void* block) {
     igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
     if (header->_isLarge == 1) {
@@ -29567,6 +29607,8 @@ unsigned int igMallocMemoryPool::vfunc13C(void* block) {
     return header->_size + (header->_sizeHigh << 19);
 }
 
+/* Prints the pool's statistics under an optional title: allocated bytes, high-water marks,
+   allocation and free counts, the maximum size and the message level. */
 void igMallocMemoryPool::vfunc148(const char* title) {
     char buffer[64];
     if (title && *title) {
@@ -29582,10 +29624,13 @@ void igMallocMemoryPool::vfunc148(const char* title) {
     func_00164260();
 }
 
+/* Returns the event tracker, without counting a reference. */
 igEventTracker* igMallocMemoryPool::vfunc14C() {
     return _eventTracker;
 }
 
+/* Sets the event tracker as a counted reference, ignoring a tracker that was allocated from this
+   pool itself. */
 void igMallocMemoryPool::vfunc150(igEventTracker* tracker) {
     if (tracker && func_00160E30(tracker) == this) {
         return;
@@ -29617,10 +29662,12 @@ void igMallocMemoryPool::dump(unsigned int a, int b, int c, const char* fileName
     func_00181570(this);
 }
 
+/* Returns the pool handle stored by slot 0x158. */
 int igMallocMemoryPool::vfunc154() {
     return _poolIndex;
 }
 
+/* Stores the pool handle. */
 void igMallocMemoryPool::vfunc158(int arg) {
     _poolIndex = arg;
 }
@@ -32942,43 +32989,54 @@ igMetaObject* igMallocMemoryPool::getMeta() {
     return _Meta;
 }
 
+/* Counts the pool in the live malloc pool count D_0046E9C4, then registers it as the base does. */
 void igMallocMemoryPool::vfunc28() {
     D_0046E9C4++;
     igMemoryPool::vfunc28();
 }
 
+/* Takes the pool off the live malloc pool count D_0046E9C4, then unregisters it as the base
+   does. */
 void igMallocMemoryPool::vfunc2C() {
     D_0046E9C4--;
     igMemoryPool::vfunc2C();
 }
 
+/* Does nothing: a malloc pool has no memory of its own to reset. */
 void igMallocMemoryPool::vfunc74() {
 }
 
+/* Deactivates the pool (clears _isActive). */
 void igMallocMemoryPool::vfunc78() {
     _isActive = false;
 }
 
+/* Returns _isActive. */
 bool igMallocMemoryPool::getIsActive() {
     return _isActive;
 }
 
+/* A malloc pool takes no memory block: fails. */
 igResult igMallocMemoryPool::init(void* block, unsigned long size, bool arg) {
     return D_0042B278;
 }
 
+/* Always false. */
 bool igMallocMemoryPool::vfunc5C() {
     return false;
 }
 
+/* No raw memory block: returns NULL. */
 void* igMallocMemoryPool::vfunc60() {
     return 0;
 }
 
+/* Always 0: malloc pools live in the first global pool array (D_00470AB0). */
 int igMallocMemoryPool::vfunc6C() {
     return 0;
 }
 
+/* Always 1. */
 int igMallocMemoryPool::vfunc138() {
     return 1;
 }
