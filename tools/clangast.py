@@ -206,21 +206,41 @@ def distill(ast):
 
 def layouts(src):
     """clang's record layouts for a unit: {record name: {"size": n, "fields": [(offset, depth, text)]}}."""
+    # -fdump-record-layouts-complete crashes clang 18 on a class template's pattern (igRef<T>), so
+    # a probe file includes the unit and takes the sizeof of each named record, which makes plain
+    # -fdump-record-layouts lay out (and dump) every one of them.
     d = parse(src)
+    recs = d["records"]
+    names = set()
+    for r in recs.values():
+        if not r["name"] or r["tag"] not in ("struct", "class", "union"):
+            continue
+        p, q = r["parent"], r["name"]
+        while p in recs and recs[p]["name"]:
+            q = recs[p]["name"] + "::" + q
+            p = recs[p]["parent"]
+        if p is None or p not in recs:
+            names.add((r["tag"], q))
+    probe = CACHE / "probe" / f"{src.stem}.cpp"
+    probe.parent.mkdir(parents=True, exist_ok=True)
+    rel = os.path.relpath(src, probe.parent).replace("\\", "/")
+    probe.write_text(f'#include "{rel}"\n' + "".join(
+        f"char clangast_probe_{i}[sizeof({t} {n})];\n" for i, (t, n) in enumerate(sorted(names))))
     cmd = command(src, d.get("preinclude", []))
-    r = subprocess.run(cmd[:-1] + ["-Xclang", "-fdump-record-layouts-complete", cmd[-1]], cwd=ROOT,
+    r = subprocess.run(cmd[:-1] + ["-Xclang", "-fdump-record-layouts", probe.as_posix()], cwd=ROOT,
                        capture_output=True)
     out, cur = {}, None
     for line in r.stdout.decode(errors="replace").splitlines():
         if line.startswith("*** Dumping AST Record Layout"):
             cur = None
             continue
-        m = re.match(r"\s*(\d+)(?::\d+-\d+)? \| (\s*)(.*)$", line)
+        m = re.match(r"\s*(\d+)(:\d+-\d+)? \| (\s*)(.*)$", line)
         if m and cur is None:
-            cur = {"size": None, "fields": [], "head": m.group(3)}
-            out.setdefault(m.group(3), []).append(cur)
+            cur = {"size": None, "fields": [], "head": m.group(4)}
+            out.setdefault(m.group(4), []).append(cur)
         elif m:
-            cur["fields"].append((int(m.group(1)), len(m.group(2)) // 2, m.group(3)))
+            # a bit-field's offset is the byte holding its first bit, not its storage unit's
+            cur["fields"].append((int(m.group(1)), len(m.group(3)) // 2, ("bitfield " if m.group(2) else "") + m.group(4)))
         else:
             m = re.search(r"\[sizeof=(\d+)", line)
             if m and cur is not None:

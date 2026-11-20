@@ -211,8 +211,7 @@ def main(argv):
         out = Path(argv[i + 1])
         argv = argv[:i] + argv[i + 2:]
     if argv[:1] == ["--layout"]:
-        import fieldref_layout
-        return fieldref_layout.main(argv[1:])
+        return layout_check([clangast.unit_source(u) for u in argv[1:]] or clangast.units())
     if argv[:1] == ["--compare"]:
         return compare(Index())
     ix = Index()
@@ -243,6 +242,72 @@ def main(argv):
     print(f"{len(edits)} edits" + (" applied" if do_apply else " (dry run; --apply writes them)"))
     if do_apply:
         apply(edits)
+    return 0
+
+
+OFFSET_COMMENT = re.compile(rb"/\*\s*(0x[0-9A-Fa-f]+)\s*\*/")
+# "(0x80 bytes)", "(0x2868 bytes; ...", "0x2D0 bytes)", "is 0x10 bytes": a bare "(0x198)" is as often
+# an address or the record's offset in its owner, so it is not read as a size.
+SIZE_COMMENT = re.compile(rb"\((0x[0-9A-Fa-f]+) bytes\b|\b(0x[0-9A-Fa-f]+) bytes\)|\bis (0x[0-9A-Fa-f]+) bytes\b")
+
+
+def layout_check(srcs):
+    """Each field's `/* 0xNN */` comment (on its declaration's line, before it) and each record's
+    size comment (`(0x88)`, `0x2D0 bytes` in the comment just above it) against clang's layout,
+    for every record defined in include/game or a unit's own views."""
+    seen, out = set(), []
+    for src in srcs:
+        d = clangast.parse(src)
+        lay = clangast.layouts(src)
+        by_rec = defaultdict(list)
+        for f in d["fields"].values():
+            by_rec[f["record"]].append(f)
+        for rid, r in d["records"].items():
+            if not r["loc"] or not r["name"] or (r["loc"]["file"] or "<").startswith("<"):
+                continue
+            rk = (r["loc"]["file"], r["loc"]["offset"])
+            if rk in seen or not (r["loc"]["file"].startswith("include/game") or r["loc"]["file"].startswith("src/")):
+                continue
+            seen.add(rk)
+            heads = [l for k, ls in lay.items() if re.sub(r"^(struct|union|class) ", "", k) == r["name"] for l in ls]
+            if len(heads) != 1:
+                continue
+            L = heads[0]
+            vptr = any("vtable pointer" in txt for _o, _d, txt in L["fields"])
+            top = {}
+            for off, depth, txt in L["fields"]:
+                if depth == 1 and txt.split() and not txt.startswith("bitfield "):
+                    top.setdefault(txt.split()[-1], off)
+            t = text(r["loc"]["file"])
+            bad = []
+            for f in by_rec[rid]:
+                l = f["loc"]
+                if not l or l["file"] != r["loc"]["file"] or f["name"] not in top:
+                    continue
+                ls = t.rfind(b"\n", 0, l["offset"]) + 1
+                m = OFFSET_COMMENT.search(t, ls, l["offset"])
+                if m and int(m.group(1), 16) != top[f["name"]]:
+                    bad.append((f["name"], int(m.group(1), 16), top[f["name"]], l["line"]))
+            ls = t.rfind(b"\n", 0, r["loc"]["offset"]) + 1
+            cs = t.rfind(b"/*", 0, ls)          # the comment right above the record, if any
+            above = t[cs:ls] if cs >= 0 and t[cs:ls].rstrip().endswith(b"*/") and t[cs:ls].count(b"*/") == 1 else b""
+            m = SIZE_COMMENT.search(above)
+            size_bad = None
+            if m and L["size"] is not None and int(next(g for g in m.groups() if g), 16) != L["size"]:
+                size_bad = (int(next(g for g in m.groups() if g), 16), L["size"])
+            if bad or size_bad:
+                worst = max([abs(c - k) for _n, c, k, _l in bad] + [abs(size_bad[0] - size_bad[1]) if size_bad else 0])
+                out.append((0 if vptr else len(bad), worst if not vptr else 0, vptr, f"{r['loc']['file']}:{r['loc']['line']}", r["name"], bad, size_bad, L["size"]))
+    out.sort(key=lambda x: (-x[0], -x[1]))
+    for nbad, worst, vptr, at, name, bad, size_bad, size in out:
+        print(f"{at} {name} (clang size {size:#x}): {len(bad)} offset comment(s) differ"
+              + (" (polymorphic: clang puts the vtable pointer first, MWCC after the members)" if vptr else f", worst by {worst:#x}")
+              + (f"; size comment {size_bad[0]:#x}" if size_bad else ""))
+        for fname, c, k, line in bad[:6]:
+            print(f"    line {line} {fname}: comment {c:#x}, clang {k:#x}")
+        if len(bad) > 6:
+            print(f"    ... {len(bad) - 6} more")
+    print(f"{len(out)} records disagree with clang")
     return 0
 
 
