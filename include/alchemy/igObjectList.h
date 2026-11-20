@@ -31,7 +31,7 @@ public:
     IG_DECLARE_META(igObjectList)
     /* hand: alchfix1. 0x58: the elements' class (igObject's meta here; the typed lists'
        template returns T::_Meta). 0x34: forwards to slot 0x44. */
-    virtual igMetaObject* vfunc58();
+    virtual igMetaObject* getElementMeta();
     void vfunc34();
     /* hand: alch9. Counts object and inserts it at index (igGroup's slot 0x84 stores the
        argument to the stack, counts it from there and passes its address). */
@@ -109,7 +109,7 @@ public:
    rulings): slot 0x58 gives the element class's meta (igMatrixObjectList, igDataPumpList). */
 template <class T> class igTObjectList : public igObjectList {
 public:
-    virtual igMetaObject* vfunc58() { return T::_Meta; }
+    virtual igMetaObject* getElementMeta() { return T::_Meta; }
     /* hand: colour5. Typed sorted search and sorted insert over igObjectList's (igAttrPool's
        meta lists in func_0010F4F0): one inline level deeper than a direct insert, so their
        stack copies come after the insert's in the frame. */

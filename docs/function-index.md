@@ -827,7 +827,7 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6542 with a purpose, 223
 | `0x116350` | `getMeta__23igNonRefCountedAttrListFv` | C |  | Slot 0x50: returns igNonRefCountedAttrList's meta object. |  |
 | `0x116360` | `vfunc34__25igNonRefCountedObjectListFv` | C |  | Slot 0x34: runs slot 0x44 (shrinks the storage to the count). |  |
 | `0x116370` | `getMeta__25igNonRefCountedObjectListFv` | C |  | Slot 0x50: returns igNonRefCountedObjectList's meta object. | 2.1 |
-| `0x116380` | `vfunc58__25igNonRefCountedObjectListFv` | C |  | Slot 0x58: the element class, igObject. |  |
+| `0x116380` | `getElementMeta__25igNonRefCountedObjectListFv` | C |  | Slot 0x58: the element class, igObject. |  |
 | `0x116390` | `getMeta__14igAttrListListFv` | C |  | Slot 0x50: returns igAttrListList's meta object. |  |
 | `0x1163A0` | `getMeta__18igGeometryAttrListFv` | C |  | Slot 0x50: returns igGeometryAttrList's meta object. |  |
 | `0x1163B0` | `getMeta__13igTextureListFv` | C |  | Slot 0x50: returns igTextureList's meta object. |  |
@@ -839,21 +839,21 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6542 with a purpose, 223
 | `0x116410` | `getMeta__10igDataListFv` | C |  | Slot 0x50: returns igDataList's meta object. |  |
 | `0x116420` | `getMeta__17igImageMipMapListFv` | C |  | Slot 0x50: returns igImageMipMapList's meta object. |  |
 | `0x116430` | `getMeta__13igNamedObjectFv` | C |  | Slot 0x50: returns igNamedObject's meta object. |  |
-| `0x116440` | `vfunc58__12igObjectListFv` | C |  | Slot 0x58: the element class, igObject. |  |
+| `0x116440` | `getElementMeta__12igObjectListFv` | C |  | Slot 0x58: the element class, igObject. |  |
 | `0x116450` | `getMeta__17igVisualAttributeFv` | C |  | Slot 0x50: returns igVisualAttribute's meta object. |  |
-| `0x116460` | `vfunc58__35igTNonRefCountedObjectList<6igAttr>Fv` | asm 100.0% |  |  |  |
+| `0x116460` | `getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv` | asm 100.0% |  |  |  |
 | `0x116470` | `vfunc54__21igTDataList<7igVec3f>Fv` | asm 100.0% |  |  |  |
 | `0x116480` | `vfunc54__23igTDataList<P8igObject>Fv` | asm 100.0% |  |  |  |
 | `0x116490` | `func_00116490` | C |  | `0x116490` is a lower-bound search of an igObjectList by element address (the index of an equal element, else where the key would go). | 2.5 |
-| `0x116530` | `vfunc58__41igTObjectList<24igBlendMatrixPaletteAttr>Fv` | asm 100.0% |  |  |  |
-| `0x116540` | `vfunc58__33igTObjectList<16igLightStateAttr>Fv` | asm 100.0% |  |  |  |
-| `0x116550` | `vfunc58__28igTObjectList<11igLightAttr>Fv` | asm 100.0% |  |  |  |
-| `0x116560` | `vfunc58__38igTObjectList<21igModelViewMatrixAttr>Fv` | asm 100.0% |  |  |  |
-| `0x116570` | `vfunc58__30igTObjectList<13igTextureAttr>Fv` | asm 100.0% |  |  |  |
-| `0x116580` | `vfunc58__31igTObjectList<14igGeometryAttr>Fv` | asm 100.0% |  |  |  |
-| `0x116590` | `vfunc58__23igTObjectList<7igImage>Fv` | asm 100.0% |  |  |  |
-| `0x1165A0` | `vfunc58__27igTObjectList<10igAttrList>Fv` | asm 100.0% |  |  |  |
-| `0x1165B0` | `vfunc58__22igTObjectList<6igAttr>Fv` | asm 100.0% |  |  |  |
+| `0x116530` | `getElementMeta__41igTObjectList<24igBlendMatrixPaletteAttr>Fv` | asm 100.0% |  |  |  |
+| `0x116540` | `getElementMeta__33igTObjectList<16igLightStateAttr>Fv` | asm 100.0% |  |  |  |
+| `0x116550` | `getElementMeta__28igTObjectList<11igLightAttr>Fv` | asm 100.0% |  |  |  |
+| `0x116560` | `getElementMeta__38igTObjectList<21igModelViewMatrixAttr>Fv` | asm 100.0% |  |  |  |
+| `0x116570` | `getElementMeta__30igTObjectList<13igTextureAttr>Fv` | asm 100.0% |  |  |  |
+| `0x116580` | `getElementMeta__31igTObjectList<14igGeometryAttr>Fv` | asm 100.0% |  |  |  |
+| `0x116590` | `getElementMeta__23igTObjectList<7igImage>Fv` | asm 100.0% |  |  |  |
+| `0x1165A0` | `getElementMeta__27igTObjectList<10igAttrList>Fv` | asm 100.0% |  |  |  |
+| `0x1165B0` | `getElementMeta__22igTObjectList<6igAttr>Fv` | asm 100.0% |  |  |  |
 | `0x1165C0` | `vfunc44__21igTDataList<7igVec3f>Fv` | asm 100.0% |  |  |  |
 | `0x1165F0` | `__dt__30igRef<21igModelViewMatrixAttr>Fv` | asm |  |  |  |
 | `0x116670` | `func_00116670` | asm |  |  |  |
@@ -3618,8 +3618,8 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6542 with a purpose, 223
 | `0x18D130` | `getMeta__15igStringObjListFv` | C |  | Slot 0x50: returns igStringObjList's meta object. |  |
 | `0x18D140` | `getMeta__12igThreadListFv` | C |  | Slot 0x50: returns igThreadList's meta object. |  |
 | `0x18D150` | `getMeta__25igNonRefCountedThreadListFv` | C |  | Slot 0x50: returns igNonRefCountedThreadList's meta object. |  |
-| `0x18D160` | `vfunc58__38igTNonRefCountedObjectList<9igContext>Fv` | C |  |  |  |
-| `0x18D170` | `vfunc58__37igTNonRefCountedObjectList<8igThread>Fv` | C |  |  |  |
+| `0x18D160` | `getElementMeta__38igTNonRefCountedObjectList<9igContext>Fv` | C |  |  |  |
+| `0x18D170` | `getElementMeta__37igTNonRefCountedObjectList<8igThread>Fv` | C |  |  |  |
 | `0x18D180` | `vfunc54__15igTDataList<Pv>Fv` | C |  |  |  |
 | `0x18D190` | `vfunc54__14igTDataList<d>Fv` | C |  |  |  |
 | `0x18D1A0` | `vfunc54__14igTDataList<f>Fv` | C |  |  |  |
@@ -3631,25 +3631,25 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6542 with a purpose, 223
 | `0x18D200` | `vfunc54__14igTDataList<i>Fv` | C |  |  |  |
 | `0x18D210` | `vfunc54__14igTDataList<c>Fv` | C |  |  |  |
 | `0x18D220` | `vfunc54__26igTDataList<11igStringRef>Fv` | C |  |  |  |
-| `0x18D230` | `vfunc58__29igTObjectList<12igContextExt>Fv` | C |  |  |  |
-| `0x18D240` | `vfunc58__33igTObjectList<16igContextExtInfo>Fv` | C |  |  |  |
-| `0x18D250` | `vfunc58__23igTObjectList<7igMedia>Fv` | C |  |  |  |
-| `0x18D260` | `vfunc58__34igTObjectList<17igMemoryFileEntry>Fv` | C |  |  |  |
-| `0x18D270` | `vfunc58__33igTObjectList<16igMemoryPoolInfo>Fv` | C |  |  |  |
-| `0x18D280` | `vfunc58__22igTObjectList<6igInfo>Fv` | C |  |  |  |
-| `0x18D290` | `vfunc58__35igTObjectList<18igPluginRepository>Fv` | C |  |  |  |
-| `0x18D2A0` | `vfunc58__32igTObjectList<15igRegistryValue>Fv` | C |  |  |  |
-| `0x18D2B0` | `vfunc58__28igTObjectList<11igDirectory>Fv` | C |  |  |  |
-| `0x18D2C0` | `vfunc58__27igTObjectList<10igDirEntry>Fv` | C |  |  |  |
-| `0x18D2D0` | `vfunc58__28igTObjectList<11igStringObj>Fv` | C |  |  |  |
-| `0x18D2E0` | `vfunc58__24igTObjectList<8igThread>Fv` | C |  |  |  |
-| `0x18D2F0` | `vfunc58__30igTObjectList<13igNamedObject>Fv` | C |  |  |  |
-| `0x18D300` | `vfunc58__25igTObjectList<9igLibrary>Fv` | C |  |  |  |
-| `0x18D310` | `vfunc58__32igTObjectList<15igStringRefList>Fv` | C |  |  |  |
-| `0x18D320` | `vfunc58__25igTObjectList<9igIntList>Fv` | C |  |  |  |
-| `0x18D330` | `vfunc58__28igTObjectList<11igMetaField>Fv` | C |  |  |  |
-| `0x18D340` | `vfunc58__29igTObjectList<12igMetaObject>Fv` | C |  |  |  |
-| `0x18D350` | `vfunc58__28igTObjectList<11igShortList>Fv` | C |  |  |  |
+| `0x18D230` | `getElementMeta__29igTObjectList<12igContextExt>Fv` | C |  |  |  |
+| `0x18D240` | `getElementMeta__33igTObjectList<16igContextExtInfo>Fv` | C |  |  |  |
+| `0x18D250` | `getElementMeta__23igTObjectList<7igMedia>Fv` | C |  |  |  |
+| `0x18D260` | `getElementMeta__34igTObjectList<17igMemoryFileEntry>Fv` | C |  |  |  |
+| `0x18D270` | `getElementMeta__33igTObjectList<16igMemoryPoolInfo>Fv` | C |  |  |  |
+| `0x18D280` | `getElementMeta__22igTObjectList<6igInfo>Fv` | C |  |  |  |
+| `0x18D290` | `getElementMeta__35igTObjectList<18igPluginRepository>Fv` | C |  |  |  |
+| `0x18D2A0` | `getElementMeta__32igTObjectList<15igRegistryValue>Fv` | C |  |  |  |
+| `0x18D2B0` | `getElementMeta__28igTObjectList<11igDirectory>Fv` | C |  |  |  |
+| `0x18D2C0` | `getElementMeta__27igTObjectList<10igDirEntry>Fv` | C |  |  |  |
+| `0x18D2D0` | `getElementMeta__28igTObjectList<11igStringObj>Fv` | C |  |  |  |
+| `0x18D2E0` | `getElementMeta__24igTObjectList<8igThread>Fv` | C |  |  |  |
+| `0x18D2F0` | `getElementMeta__30igTObjectList<13igNamedObject>Fv` | C |  |  |  |
+| `0x18D300` | `getElementMeta__25igTObjectList<9igLibrary>Fv` | C |  |  |  |
+| `0x18D310` | `getElementMeta__32igTObjectList<15igStringRefList>Fv` | C |  |  |  |
+| `0x18D320` | `getElementMeta__25igTObjectList<9igIntList>Fv` | C |  |  |  |
+| `0x18D330` | `getElementMeta__28igTObjectList<11igMetaField>Fv` | C |  |  |  |
+| `0x18D340` | `getElementMeta__29igTObjectList<12igMetaObject>Fv` | C |  |  |  |
+| `0x18D350` | `getElementMeta__28igTObjectList<11igShortList>Fv` | C |  |  |  |
 | `0x18D360` | `vfunc44__14igTDataList<c>Fv` | C |  |  |  |
 | `0x18D390` | `vfunc44__14igTDataList<i>Fv` | C |  |  |  |
 | `0x18D3C0` | `vfunc44__14igTDataList<l>Fv` | C |  |  |  |
@@ -3809,8 +3809,8 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6542 with a purpose, 223
 | `0x191130` | `getMeta__26igNonRefCountedObjectStackFv` | C |  | Slot 0x50: returns igNonRefCountedObjectStack's meta object. |  |
 | `0x191140` | `getMeta__19igEventProducerListFv` | C |  | Slot 0x50: returns igEventProducerList's meta object. |  |
 | `0x191150` | `getMeta__15igEventProducerFv` | C |  | Slot 0x50: returns igEventProducer's meta object. |  |
-| `0x191160` | `vfunc58__29igTObjectList<12igController>Fv` | C |  |  |  |
-| `0x191170` | `vfunc58__32igTObjectList<15igEventProducer>Fv` | C |  |  |  |
+| `0x191160` | `getElementMeta__29igTObjectList<12igController>Fv` | C |  |  |  |
+| `0x191170` | `getElementMeta__32igTObjectList<15igEventProducer>Fv` | C |  |  |  |
 | `0x191180` | `vfunc44__24igTDataStack<P8igObject>Fv` | C |  |  |  |
 
 ## alchemy/alchemy_1911B0 (0x1911B0)
@@ -4990,11 +4990,11 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6542 with a purpose, 223
 | `0x1C97A0` | `getMeta__12igVertexDataFv` | C |  | Slot 0x50: returns igVertexData's meta object. |  |
 | `0x1C97B0` | `getMeta__16igVertexDataListFv` | C |  | Slot 0x50: returns igVertexDataList's meta object. |  |
 | `0x1C97C0` | `getMeta__19igVisualContextListFv` | C |  | Slot 0x50: returns igVisualContextList's meta object. |  |
-| `0x1C97D0` | `vfunc58__45igTNonRefCountedObjectList<15igVisualContext>Fv` | C |  |  |  |
-| `0x1C97E0` | `vfunc58__35igTObjectList<18igCustomStateField>Fv` | C |  |  |  |
-| `0x1C97F0` | `vfunc58__40igTObjectList<23igCustomStateCollection>Fv` | C |  |  |  |
-| `0x1C9800` | `vfunc58__30igTObjectList<13igCustomState>Fv` | C |  |  |  |
-| `0x1C9810` | `vfunc58__29igTObjectList<12igVertexData>Fv` | C |  |  |  |
+| `0x1C97D0` | `getElementMeta__45igTNonRefCountedObjectList<15igVisualContext>Fv` | C |  |  |  |
+| `0x1C97E0` | `getElementMeta__35igTObjectList<18igCustomStateField>Fv` | C |  |  |  |
+| `0x1C97F0` | `getElementMeta__40igTObjectList<23igCustomStateCollection>Fv` | C |  |  |  |
+| `0x1C9800` | `getElementMeta__30igTObjectList<13igCustomState>Fv` | C |  |  |  |
+| `0x1C9810` | `getElementMeta__29igTObjectList<12igVertexData>Fv` | C |  |  |  |
 
 ## alchemy/alchemy_1C9820 (0x1C9820)
 
@@ -5490,9 +5490,9 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6542 with a purpose, 223
 | `0x1DD8A0` | `vfunc54__57igTDataList<PFP8igVolumeP8igVolume_19igVolumeContainment>Fv` | C |  |  |  |
 | `0x1DD8B0` | `vfunc54__37igTDataList<PFP8igVolumeP8igVolume_v>Fv` | C |  |  |  |
 | `0x1DD8C0` | `vfunc54__37igTDataList<PFP8igVolumeP8igVolume_i>Fv` | C |  |  |  |
-| `0x1DD8D0` | `vfunc58__28igTObjectList<11igVec3fList>Fv` | C |  |  |  |
-| `0x1DD8E0` | `vfunc58__21igTObjectList<5igRay>Fv` | C |  |  |  |
-| `0x1DD8F0` | `vfunc58__24igTObjectList<8igVolume>Fv` | C |  |  |  |
+| `0x1DD8D0` | `getElementMeta__28igTObjectList<11igVec3fList>Fv` | C |  |  |  |
+| `0x1DD8E0` | `getElementMeta__21igTObjectList<5igRay>Fv` | C |  |  |  |
+| `0x1DD8F0` | `getElementMeta__24igTObjectList<8igVolume>Fv` | C |  |  |  |
 | `0x1DD900` | `vfunc44__37igTDataList<PFP8igVolumeP8igVolume_i>Fv` | C |  |  |  |
 | `0x1DD930` | `vfunc44__37igTDataList<PFP8igVolumeP8igVolume_v>Fv` | C |  |  |  |
 | `0x1DD960` | `vfunc44__57igTDataList<PFP8igVolumeP8igVolume_19igVolumeContainment>Fv` | C |  |  |  |
@@ -7112,38 +7112,38 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6542 with a purpose, 223
 | `0x238330` | `getMeta__28igNonRefCountedTransformListFv` | C |  | Slot 0x50: returns igNonRefCountedTransformList's meta object. |  |
 | `0x238340` | `getMeta__19igTransformRecorderFv` | C |  | Slot 0x50: returns igTransformRecorder's meta object. |  |
 | `0x238350` | `getMeta__21igTransientShaderDataFv` | C |  | Slot 0x50: returns igTransientShaderData's meta object. |  |
-| `0x238360` | `vfunc58__45igTNonRefCountedObjectList<15igRenderPackage>Fv` | C |  |  |  |
-| `0x238370` | `vfunc58__48igTNonRefCountedObjectList<18igAttrStackManager>Fv` | C |  |  |  |
-| `0x238380` | `vfunc58__41igTNonRefCountedObjectList<11igTransform>Fv` | C |  |  |  |
-| `0x238390` | `vfunc58__35igTNonRefCountedObjectList<6igNode>Fv` | C |  |  |  |
+| `0x238360` | `getElementMeta__45igTNonRefCountedObjectList<15igRenderPackage>Fv` | C |  |  |  |
+| `0x238370` | `getElementMeta__48igTNonRefCountedObjectList<18igAttrStackManager>Fv` | C |  |  |  |
+| `0x238380` | `getElementMeta__41igTNonRefCountedObjectList<11igTransform>Fv` | C |  |  |  |
+| `0x238390` | `getElementMeta__35igTNonRefCountedObjectList<6igNode>Fv` | C |  |  |  |
 | `0x2383A0` | `vfunc54__39igTDataList<PFP11igTraversalP6igNode_i>Fv` | C |  |  |  |
-| `0x2383B0` | `vfunc58__23igTObjectList<7igActor>Fv` | C |  |  |  |
-| `0x2383C0` | `vfunc58__36igTObjectList<19igAnimationCombiner>Fv` | C |  | The file keeps its own out-of-line copies of the parents' inline `_Meta` getters (`func_00341120` for igBlendFunctionAttr, `func_003415B0` for igAnimationCombin... | 14 |
-| `0x2383D0` | `vfunc58__33igTObjectList<16igAnimationState>Fv` | C |  |  |  |
-| `0x2383E0` | `vfunc58__48igTObjectList<31igAnimationCombinerBoneInfoList>Fv` | C |  |  |  |
-| `0x2383F0` | `vfunc58__44igTObjectList<27igAnimationCombinerBoneInfo>Fv` | C |  |  |  |
-| `0x238400` | `vfunc58__29igTObjectList<12igAppearance>Fv` | C |  |  |  |
-| `0x238410` | `vfunc58__34igTObjectList<17igBlendListRecord>Fv` | C |  |  |  |
-| `0x238420` | `vfunc58__40igTObjectList<23igEnvironmentMapShader2>Fv` | C |  |  |  |
-| `0x238430` | `vfunc58__28igTObjectList<11igGraphPath>Fv` | C |  |  |  |
-| `0x238440` | `vfunc58__28igTObjectList<11igAnimation>Fv` | C |  |  |  |
-| `0x238450` | `vfunc58__48igTObjectList<31igAnimationTransitionDefinition>Fv` | C |  |  |  |
-| `0x238460` | `vfunc58__43igTObjectList<26igAnimationTransitionPoint>Fv` | C |  |  |  |
-| `0x238470` | `vfunc58__33igTObjectList<16igAnimationTrack>Fv` | C |  |  |  |
-| `0x238480` | `vfunc58__35igTObjectList<18igAnimationBinding>Fv` | C |  |  |  |
-| `0x238490` | `vfunc58__44igTObjectList<27igModelViewMatrixBoneSelect>Fv` | C |  |  |  |
-| `0x2384A0` | `vfunc58__36igTObjectList<19igMorphSequenceData>Fv` | C |  |  |  |
-| `0x2384B0` | `vfunc58__27igTObjectList<10igProperty>Fv` | C |  |  |  |
-| `0x2384C0` | `vfunc58__32igTObjectList<15igShaderFactory>Fv` | C |  |  |  |
-| `0x2384D0` | `vfunc58__27igTObjectList<10igSkeleton>Fv` | C |  |  |  |
-| `0x2384E0` | `vfunc58__35igTObjectList<18igSkeletonBoneInfo>Fv` | C |  |  |  |
-| `0x2384F0` | `vfunc58__36igTObjectList<19igAnimationModifier>Fv` | C |  |  |  |
-| `0x238500` | `vfunc58__22igTObjectList<6igSkin>Fv` | C |  |  |  |
-| `0x238510` | `vfunc58__36igTObjectList<19igCompiledTransform>Fv` | C |  |  |  |
-| `0x238520` | `vfunc58__27igTObjectList<10igGeometry>Fv` | C |  |  |  |
-| `0x238530` | `vfunc58__28igTObjectList<11igAttrStack>Fv` | C |  |  |  |
-| `0x238540` | `vfunc58__27igTObjectList<10igNodeList>Fv` | C |  |  |  |
-| `0x238550` | `vfunc58__22igTObjectList<6igNode>Fv` | C |  |  |  |
+| `0x2383B0` | `getElementMeta__23igTObjectList<7igActor>Fv` | C |  |  |  |
+| `0x2383C0` | `getElementMeta__36igTObjectList<19igAnimationCombiner>Fv` | C |  | The file keeps its own out-of-line copies of the parents' inline `_Meta` getters (`func_00341120` for igBlendFunctionAttr, `func_003415B0` for igAnimationCombin... | 14 |
+| `0x2383D0` | `getElementMeta__33igTObjectList<16igAnimationState>Fv` | C |  |  |  |
+| `0x2383E0` | `getElementMeta__48igTObjectList<31igAnimationCombinerBoneInfoList>Fv` | C |  |  |  |
+| `0x2383F0` | `getElementMeta__44igTObjectList<27igAnimationCombinerBoneInfo>Fv` | C |  |  |  |
+| `0x238400` | `getElementMeta__29igTObjectList<12igAppearance>Fv` | C |  |  |  |
+| `0x238410` | `getElementMeta__34igTObjectList<17igBlendListRecord>Fv` | C |  |  |  |
+| `0x238420` | `getElementMeta__40igTObjectList<23igEnvironmentMapShader2>Fv` | C |  |  |  |
+| `0x238430` | `getElementMeta__28igTObjectList<11igGraphPath>Fv` | C |  |  |  |
+| `0x238440` | `getElementMeta__28igTObjectList<11igAnimation>Fv` | C |  |  |  |
+| `0x238450` | `getElementMeta__48igTObjectList<31igAnimationTransitionDefinition>Fv` | C |  |  |  |
+| `0x238460` | `getElementMeta__43igTObjectList<26igAnimationTransitionPoint>Fv` | C |  |  |  |
+| `0x238470` | `getElementMeta__33igTObjectList<16igAnimationTrack>Fv` | C |  |  |  |
+| `0x238480` | `getElementMeta__35igTObjectList<18igAnimationBinding>Fv` | C |  |  |  |
+| `0x238490` | `getElementMeta__44igTObjectList<27igModelViewMatrixBoneSelect>Fv` | C |  |  |  |
+| `0x2384A0` | `getElementMeta__36igTObjectList<19igMorphSequenceData>Fv` | C |  |  |  |
+| `0x2384B0` | `getElementMeta__27igTObjectList<10igProperty>Fv` | C |  |  |  |
+| `0x2384C0` | `getElementMeta__32igTObjectList<15igShaderFactory>Fv` | C |  |  |  |
+| `0x2384D0` | `getElementMeta__27igTObjectList<10igSkeleton>Fv` | C |  |  |  |
+| `0x2384E0` | `getElementMeta__35igTObjectList<18igSkeletonBoneInfo>Fv` | C |  |  |  |
+| `0x2384F0` | `getElementMeta__36igTObjectList<19igAnimationModifier>Fv` | C |  |  |  |
+| `0x238500` | `getElementMeta__22igTObjectList<6igSkin>Fv` | C |  |  |  |
+| `0x238510` | `getElementMeta__36igTObjectList<19igCompiledTransform>Fv` | C |  |  |  |
+| `0x238520` | `getElementMeta__27igTObjectList<10igGeometry>Fv` | C |  |  |  |
+| `0x238530` | `getElementMeta__28igTObjectList<11igAttrStack>Fv` | C |  |  |  |
+| `0x238540` | `getElementMeta__27igTObjectList<10igNodeList>Fv` | C |  |  |  |
+| `0x238550` | `getElementMeta__22igTObjectList<6igNode>Fv` | C |  |  |  |
 | `0x238560` | `vfunc44__39igTDataList<PFP11igTraversalP6igNode_i>Fv` | C |  |  |  |
 | `0x238590` | `__dt__24igRef<15igColorMaskAttr>Fv` | C |  |  |  |
 | `0x238610` | `__dt__33igRef<24igTextureMatrixStateAttr>Fv` | C |  |  |  |
@@ -7328,9 +7328,9 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6542 with a purpose, 223
 | `0x23DB60` | `getMeta__31igNonRefCountedMatrixObjectListFv` | C |  | Slot 0x50: returns igNonRefCountedMatrixObjectList's meta object. |  |
 | `0x23DB70` | `getMeta__13igMatrixStackFv` | C |  | Slot 0x50: returns igMatrixStack's meta object. |  |
 | `0x23DB80` | `getMeta__11igLongStackFv` | C |  | Slot 0x50: returns igLongStack's meta object. |  |
-| `0x23DB90` | `vfunc58__44igTNonRefCountedObjectList<14igMatrixObject>Fv` | C |  |  |  |
-| `0x23DBA0` | `vfunc58__27igTObjectList<10igDataPump>Fv` | C |  |  |  |
-| `0x23DBB0` | `vfunc58__31igTObjectList<14igMatrixObject>Fv` | C |  |  |  |
+| `0x23DB90` | `getElementMeta__44igTNonRefCountedObjectList<14igMatrixObject>Fv` | C |  |  |  |
+| `0x23DBA0` | `getElementMeta__27igTObjectList<10igDataPump>Fv` | C |  |  |  |
+| `0x23DBB0` | `getElementMeta__31igTObjectList<14igMatrixObject>Fv` | C |  |  |  |
 | `0x23DBC0` | `vfunc44__15igTDataStack<l>Fv` | C |  |  |  |
 | `0x23DBF0` | `vfunc44__27igTDataStack<11igMatrix44f>Fv` | C |  |  |  |
 
@@ -10586,7 +10586,7 @@ Totals: 11089 functions (9281 C, 955 guarded, 853 asm); 6542 with a purpose, 223
 
 | Address | Name | State | Proposed | Purpose | Handbook |
 |---|---|---|---|---|---|
-| `0x378090` | `func_00378090` | guarded 96.7% |  | Per-frame actor step (from actors_update): when the actor has a target cell (unk124) other than its current one (unk11C) and its stage entry's track has ended,... |  |
+| `0x378090` | `func_00378090` | guarded 99.0% |  | Per-frame actor step (from actors_update): when the actor has a target cell (unk124) other than its current one (unk11C) and its stage entry's track has ended,... |  |
 | `0x378140` | `window_menu_setup` | C | `BattleSide_setupList` | Sets up the list on side record `side` (optionally cleared first): entry count, rows and columns, with the page count (0x00) and the rows per column (0x07) roun... | 6 |
 | `0x378280` | `battle_side_clear` | C | `BattleSide_clear` | Clears side record `side` (0x78 bytes) and the byte 0x1464 of its object that window_menu_setup sets. |  |
 | `0x3782D0` | `battle_side_set_color` | guarded 83.3% |  | Stores two 16-bit values at 0x14/0x16 and the four colour bytes at 0x1C of side record `side` (script_op_416240_1 passes them from its operands). |  |

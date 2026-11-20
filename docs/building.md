@@ -417,7 +417,7 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    `stale` instead (rentool1): a type row whose old and new names are both gone from the code,
    or a field row whose struct is gone (a fold took the type into another one, as fold4's
    `BoardView` into `Board`), and a second row for a name an earlier row already applied
-   (`func_00326690`). A field row written on a type's old name follows the type row to the new
+   (`stage_light_get_transform`). A field row written on a type's old name follows the type row to the new
    one (`UnkFileReq.unk0C` is `FileReq.data`). `--apply` prints `stale:` lines apart from
    `refused:` ones, so the merge's `grep ^refused` shows only rows that need a fix.
 2. `python tools/rename.py --apply [--lane L] [--skip-units U,U] [--dry-run]` replaces the old
@@ -452,7 +452,7 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    The build checks the rest: a call left out or renamed wrongly does not compile.
 
    A template instance's members take rows in CodeWarrior's mangled form, the arguments inside
-   the class length (`vfunc58__35igTNonRefCountedObjectList<6igAttr>Fv` to
+   the class length (`getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv` to
    `getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv`, rentool1). The instance belongs to
    its template's family (`template <class T> class igTObjectList : public igObjectList {` is a
    class body like any other), so the instances, the template body and its base are renamed

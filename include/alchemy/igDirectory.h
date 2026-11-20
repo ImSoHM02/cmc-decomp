@@ -19,7 +19,7 @@ class igShortListList;
    Slots this class sets (offset: function):
      0x2C: func_0013B150  0x50: func_0018CD40  0x5C: func_0013C4F0
 */
-class igDirectory : public igTObjectList<igDirEntry> { /* hand: vtab5, template base at 0x00463BE0 (slot 0x58: vfunc58__27igTObjectList<10igDirEntry>Fv) */
+class igDirectory : public igTObjectList<igDirEntry> { /* hand: vtab5, template base at 0x00463BE0 (slot 0x58: getElementMeta__27igTObjectList<10igDirEntry>Fv) */
 public:
     IG_DECLARE_META(igDirectory)
     virtual bool vfunc5C(igExternalDirEntry* entry); /* 0x5C resolves an external entry: finds it by _entryName (or _entryIndex when unnamed), passes the found entry's _ref to entry->vfunc54, true when found; provisional, body only */ /* hand: sig19 */

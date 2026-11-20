@@ -7591,7 +7591,7 @@ igMetaObject* igNonRefCountedObjectList::getMeta() {
 }
 
 /* Slot 0x58: the element class, igObject. */
-igMetaObject* igNonRefCountedObjectList::vfunc58() {
+igMetaObject* igNonRefCountedObjectList::getElementMeta() {
     return igObject::_Meta;
 }
 
@@ -7651,7 +7651,7 @@ igMetaObject* igNamedObject::getMeta() {
 }
 
 /* Slot 0x58: the element class, igObject. */
-igMetaObject* igObjectList::vfunc58() {
+igMetaObject* igObjectList::getElementMeta() {
     return igObject::_Meta;
 }
 

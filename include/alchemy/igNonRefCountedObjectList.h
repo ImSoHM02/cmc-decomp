@@ -16,7 +16,7 @@ class igNonRefCountedObjectList : public igTDataList<igObject*> { /* hand: alch3
 public:
     IG_DECLARE_META(igNonRefCountedObjectList)
     /* hand: alchfix1. As igObjectList: 0x58 the elements' class, 0x34 forwards to 0x44. */
-    virtual igMetaObject* vfunc58();
+    virtual igMetaObject* getElementMeta();
     void vfunc34();
 };
 
@@ -24,7 +24,7 @@ public:
    rulings): slot 0x58 gives the element class's meta (igNonRefCountedMatrixObjectList). */
 template <class T> class igTNonRefCountedObjectList : public igNonRefCountedObjectList {
 public:
-    virtual igMetaObject* vfunc58() { return T::_Meta; }
+    virtual igMetaObject* getElementMeta() { return T::_Meta; }
     /* hand: alch279. As igTObjectList's find (alch171): the item's address goes to the search,
        the count is read once (igVisualContext 0x24 looks itself up in D_00471DC8). */
     int find(T* item) {
