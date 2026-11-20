@@ -13,7 +13,7 @@ extern "C" UnkActor D_004FEC70[];
 
 /* The 0x30-byte object at g_file_queue (func_003B84C0, func_003B8540). */
 extern "C" u16 D_00486652;
-extern "C" void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
+extern "C" void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 typedef struct UnkLoader {
     /* 0x00 */ s32 flags;
     /* 0x04 */ s32 unk04;
@@ -188,7 +188,7 @@ extern "C" s32 script_op_424660_8(void) {
             cursor->value = 2;
         }
         cursor->unk0C = cursor->value;
-        func_002FF330(0, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (D_00486652 & 0x40) {
         changed = 1;
         if (cursor->value < 2) {
@@ -197,7 +197,7 @@ extern "C" s32 script_op_424660_8(void) {
             cursor->value = 0;
         }
         cursor->unk0C = cursor->value;
-        func_002FF330(0, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (D_00486652 & 0x20) {
         if (D_00504170.unk10 > 0) {
             switch (cursor->value) {
@@ -206,9 +206,9 @@ extern "C" s32 script_op_424660_8(void) {
                     D_00504170.unk02++;
                     changed = 1;
                     D_00504170.unk10--;
-                    func_002FF330(0, 0x40, 0, 120.0f);
+                    snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 } else {
-                    func_002FF330(3, 0x40, 0, 120.0f);
+                    snd_channel_play_scaled(3, 0x40, 0, 120.0f);
                 }
                 break;
             case 1:
@@ -216,9 +216,9 @@ extern "C" s32 script_op_424660_8(void) {
                     D_00504170.unk00++;
                     changed = 1;
                     D_00504170.unk10--;
-                    func_002FF330(0, 0x40, 0, 120.0f);
+                    snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 } else {
-                    func_002FF330(3, 0x40, 0, 120.0f);
+                    snd_channel_play_scaled(3, 0x40, 0, 120.0f);
                 }
                 break;
             case 2:
@@ -226,14 +226,14 @@ extern "C" s32 script_op_424660_8(void) {
                     D_00504170.unk0C++;
                     D_00504170.unk10--;
                     changed = 1;
-                    func_002FF330(0, 0x40, 0, 120.0f);
+                    snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 } else {
-                    func_002FF330(3, 0x40, 0, 120.0f);
+                    snd_channel_play_scaled(3, 0x40, 0, 120.0f);
                 }
                 break;
             }
         } else {
-            func_002FF330(3, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(3, 0x40, 0, 120.0f);
         }
     } else if (D_00486652 & 0x80) {
         switch (cursor->value) {
@@ -242,9 +242,9 @@ extern "C" s32 script_op_424660_8(void) {
                 D_00504170.unk02--;
                 changed = 1;
                 D_00504170.unk10++;
-                func_002FF330(0, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             } else {
-                func_002FF330(3, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(3, 0x40, 0, 120.0f);
             }
             break;
         case 1:
@@ -252,9 +252,9 @@ extern "C" s32 script_op_424660_8(void) {
                 D_00504170.unk00--;
                 changed = 1;
                 D_00504170.unk10++;
-                func_002FF330(0, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             } else {
-                func_002FF330(3, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(3, 0x40, 0, 120.0f);
             }
             break;
         case 2:
@@ -262,9 +262,9 @@ extern "C" s32 script_op_424660_8(void) {
                 D_00504170.unk0C--;
                 D_00504170.unk10++;
                 changed = 1;
-                func_002FF330(0, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             } else {
-                func_002FF330(3, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(3, 0x40, 0, 120.0f);
             }
             break;
         }

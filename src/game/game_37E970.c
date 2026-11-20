@@ -690,7 +690,7 @@ extern u16 D_00504138;
 void func_002B6000(void *start, void *end);
 void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, s32 mode, f32 time);
 s32 func_002B6100(void *start, void *end, s32 arg2, f32 time);
-void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
+void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void func_003060A0(UnkBattleObj *obj, s32 arg1);
 void func_003061A0(UnkBattleObj *obj, s32 x, s32 y, s32 arg3, s32 arg4);
 void func_00306210(UnkBattleObj *obj);
@@ -726,7 +726,7 @@ s32 script_op_4594B0_6(void) {
             }
             func_003060A0(icon, 1);
         }
-        func_002FF330(5, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(5, 0x40, 0, 120.0f);
         {
             u32 points = (u32)&g_battle_state.players[owner].unk04;
             f32 time = 40.0f;
@@ -823,7 +823,7 @@ s32 script_op_4594B0_10(void) {
             }
             func_003060A0(icon, 1);
         }
-        func_002FF330(5, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(5, 0x40, 0, 120.0f);
         s16 sum = D_004906A8[side].unk00 + D_004906AC[side].gain;
 
         D_00504140 = sum;

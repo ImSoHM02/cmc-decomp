@@ -69,9 +69,9 @@ extern f32 g_frame_time;
 extern char g_pads[];
 
 void func_002AB330(void *arg0, s32 arg1);
-void func_002FFA10(void);
-s32 func_002FF960(void);
-void func_002FFAC0(void);
+void snd_voice_cancel_queued(void);
+s32 snd_voice_is_playing(void);
+void snd_voice_stop(void);
 void flag_clear(u16 flag);
 
 int rand(void);
@@ -781,9 +781,9 @@ s32 msg_window_wait_page(MsgWindow *win, s32 reset) {
                 win->bit7 = 0;
                 owner->flags |= 4;
             }
-            func_002FFA10();
-            if (func_002FF960()) {
-                func_002FFAC0();
+            snd_voice_cancel_queued();
+            if (snd_voice_is_playing()) {
+                snd_voice_stop();
             }
             return 1;
         }

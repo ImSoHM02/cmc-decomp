@@ -86,7 +86,7 @@ typedef struct UnkTrackSlot {
     /* 0x04 */ char pad04[4];
 } UnkTrackSlot;
 
-/* The track heap (block heap of func_002B78D0, set up by func_002B4C50). */
+/* The track heap (block heap of heap_init, set up by func_002B4C50). */
 typedef struct UnkTrackHeap {
     /* 0x00 */ UnkTrackSlot *slots;
     /* 0x04 */ char pad04[0x18];
@@ -107,7 +107,7 @@ typedef struct UnkBitMap {
 extern UnkBitMap D_0048F840;
 extern s32 D_0048F844;
 
-void func_002B78D0(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg5, s32 arg6);
+void heap_init(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg5, s32 arg6);
 
 void *operator_new(u32 size);
 void func_0014F610(void *p);
@@ -1222,7 +1222,7 @@ extern "C" void card_init(void);
 extern "C" void pads_hold_controllers(void *obj, void *object);
 extern "C" void func_002B4C50(void);
 extern "C" void game_systems_create(void);
-extern "C" s32 func_002FDDB0(void);
+extern "C" s32 snd_init(void);
 extern "C" void script_start(s32 which);
 extern "C" void func_00326DF0(void);
 extern "C" void actors_init(void);
@@ -1247,7 +1247,7 @@ extern "C" void func_002B6B30(void) {
     pads_hold_controllers(g_pads, g_controller_mgr);
     func_002B4C50();
     game_systems_create();
-    func_002FDDB0();
+    snd_init();
     script_start(0);
     script_vars_reset(0);
     func_00326DF0();

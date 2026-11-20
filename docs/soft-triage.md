@@ -69,11 +69,11 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `ai_crit16_value` | `v0` | fine | `best` is an `s16`, always sign-extended. |
 | `ai_crit10_score`, `ai_crit26_score`, `ai_crit38_score`, `ai_crit49_score` | `v0` by `movn` | fine | 0 or the score, by the same compare. `ai_crit38_score` and `ai_crit49_score` by shape only. |
 | `script_op_4155F0_81` | `?loop` float | fine | The same wrap as `script_op_camera_store_var`. |
-| `script_op_4162D0_14` | `-1 <u x` | fine | Always false; ours folds the game's dead clamp. |
-| `func_002FE770`, `snd_set_master_volume` | `?loop` against `or` | fine | `core | 0xB80`; the second by shape only. |
+| `script_op_screen_light_setup` | `-1 <u x` | fine | Always false; ours folds the game's dead clamp. |
+| `snd_effect_off`, `snd_set_master_volume` | `?loop` against `or` | fine | `core | 0xB80`; the second by shape only. |
 | `script_op_4157B0_17` | loop `u8` | fine | Counter and bound. |
 | `script_op_4157B0_22` | narrow compare | fine | `value >= 4` wraps to 0, `0` wraps to 4. |
-| `func_002FFA10`, `script_op_msg_wait` | loop | fine | Ring walk, the same stride and wrap. |
+| `snd_voice_cancel_queued`, `script_op_msg_wait` | loop | fine | Ring walk, the same stride and wrap. |
 | `script_op_415250_3` | boolean | fine | `movz`, then the same two tests. |
 | `script_op_4157B0_2` | lost track | fine | `pick` semantics at the end of the walk read, including `pick > 0`. |
 | `script_op_4157B0_1` | walk | fine | All `continue` paths read. |
@@ -117,7 +117,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_002D5220` | `f0 at return` | fine | Comparator's three-way chain read; not a float return. |
 | `script_op_song_start`, `script_op_416070_31` | `?alt` | fine | All five `sound_queue_command` calls read; ours has the same values in the same order. |
 | `script_op_sound_play` | two calls swapped | fine | `kind >= 0x80` against the game's `kind < 0x80`: the arms are inverted, the values agree. |
-| `script_op_416070_5`, `script_op_msg_load_group`, `script_op_415180_0` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
+| `script_op_416070_5`, `script_op_msg_load_group`, `script_op_layer2d_load` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
 | `stage_entry_create_parts` | `?alt` | fine | The same masked id on both sides. |
 | `group_wrap_children`, `group_take_children` | ternary count | fine | Assembly's branch is our `movz`. |
 | `layer2d_unit_rebuild` | `?alt` | fine | `dirty`, the two constructors and the row move read in full. |
@@ -125,7 +125,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `vtx_write_points_2d`, `vtx_write_points`, `vtx_write_rect` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments (`vtx_write_points` by the finding and its twin). |
 | `func_003646D0`, `func_00364ED0` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one (`func_00364ED0` by the finding and its twin). |
 | `stage_find_id`, `stage_entry_stop_chain`, `pose_follow`, `next_power_of_two` | a compare on one side | fine | Loop shape only; `stage_entry_stop_chain` read in full (14 calls on both sides). |
-| `script_op_415180_7`, `script_op_415180_8`, `script_op_415180_9`, `script_op_415300_41`, `script_op_4162D0_19`, `script_op_4162D0_20`, `ai_crit11_score`, `ai_crit25_score`, `ai_crit39_score`, `ai_crit40_score` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
+| `script_op_layer2d_rotate`, `script_op_layer2d_move`, `script_op_layer2d_scale`, `script_op_415300_41`, `script_op_4162D0_19`, `script_op_4162D0_20`, `ai_crit11_score`, `ai_crit25_score`, `ai_crit39_score`, `ai_crit40_score` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
 | `script_op_camera_set_points` | a2 at `operator_new` | fine | A leftover register. |
 | `script_op_camera_anim_time`, `track_set_frame` | `__divdi3` arguments | fine | The game's shifts multiply by exactly 1000000000; a2 and a3 are the 60. |
 | `script_op_board_slots_move`, `func_00309F50` | `f0 at return` | fine | Assembly read; `func_00309F50` really returns the float. |
@@ -134,7 +134,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `board_grid_resize` | stores through a walk | fine | Field copies, same offsets. |
 | `script_op_4174A0_27` | `and(0xff)` at an argument | fine | The game's `s1` is a `u8` too. |
 | `special_id_get`, `special_id_set` | `lt` against `ltu` | fine | The game's `u16` compares are signed on a zero-extended value. |
-| `func_002FDBD0` | store across a call | fine | The store is before `sceSifCallRpc` on both sides, only in another block order. |
+| `snd_rpc_call` | store across a call | fine | The store is before `sceSifCallRpc` on both sides, only in another block order. |
 | `init__23igPsx2ControllerManagerFP8igWindow` | stack address | fine | Two locals in swapped slots. |
 | `script_op_objs_move_by` | `lt` against `ltu`, `?loop` | real, fixed | The game's loop counter is an `s32` that indexes through a `u8`: with `last` 0xFF ours never ended. Other items: `fptosi` calls. |
 

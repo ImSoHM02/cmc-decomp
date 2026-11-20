@@ -48,11 +48,11 @@ extern s32 (*jtbl_004162D0[])(void);
 extern UnkGame *g_scene;
 extern u16 D_0048FF2E[];
 extern s32 g_msg_load_handle;
-/* A ring of 64 queued commands (D_0049BD90 to D_0049BE90): count and read pointer. */
-extern u8 D_0049BD87;
-extern u32 *D_0049BD8C;
-extern u32 D_0049BD90[];
-extern u32 D_0049BE90[];
+/* A ring of 64 queued commands (g_snd_queue to g_snd_queue_current): count and read pointer. */
+extern u8 g_snd_queue_count;
+extern u32 *g_snd_queue_read;
+extern u32 g_snd_queue[];
+extern u32 g_snd_queue_current[];
 /* The script's variables. */
 extern s32 *g_script_vars;
 extern f32 g_msg_page_wait;
@@ -85,8 +85,8 @@ s32 func_002B16C0(s32 group, s32 file);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 void *func_002B1EA0(s32 handle);
 s32 func_002B1F30(s32 handle);
-s32 func_002FF960(void);
-void func_002FFAC0(void);
+s32 snd_voice_is_playing(void);
+void snd_voice_stop(void);
 s32 flag_test(u16 flag);
 void flag_clear(u16 flag);
 void func_00378140(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
@@ -245,7 +245,7 @@ s32 script_op_msg_put_number(void) {
 #ifdef NON_MATCHING
 /* Two-step opcode (step D_0048FD90): waits for panel op[0] to finish its text. Step 0 also
  * turns the queued 0x0C commands after the first into 0x0F ones once the panel's text is out,
- * and sets bit 0 of the panel's byte 0x1A54 when flag 0x48C is set, func_002FF960 returns 0 and
+ * and sets bit 0 of the panel's byte 0x1A54 when flag 0x48C is set, snd_voice_is_playing returns 0 and
  * the panel's 0x1A3C is above 190. Step 1 waits until no 0x0C command is queued. Returns 0x81
  * when done. */
 s32 script_op_msg_wait(void) {
@@ -267,42 +267,42 @@ s32 script_op_msg_wait(void) {
         if (msg_window_wait_page(panel, 0)) {
             D_0049D6A8.unk00 = 0;
             D_0049D6A8.unk04 = 1;
-            if (D_0049BD87 != 0) {
-                p = D_0049BD8C + 1;
-                if (p == D_0049BE90) {
-                    p = D_0049BD90;
+            if (g_snd_queue_count != 0) {
+                p = g_snd_queue_read + 1;
+                if (p == g_snd_queue_current) {
+                    p = g_snd_queue;
                 }
-                for (i = 0; i < D_0049BD87 - 1; i++) {
+                for (i = 0; i < g_snd_queue_count - 1; i++) {
                     if ((*p & 0xFF000000) == 0x0C000000) {
                         *p = 0x0F000000;
                     }
                     p++;
-                    if (p == D_0049BE90) {
-                        p = D_0049BD90;
+                    if (p == g_snd_queue_current) {
+                        p = g_snd_queue;
                     }
                 }
             }
-            func_002FFAC0();
+            snd_voice_stop();
             g_script_data.step++;
         }
-        if (flag_test(0x48C) && !func_002FF960() && !(panel->timer <= 190.0f)) {
+        if (flag_test(0x48C) && !snd_voice_is_playing() && !(panel->timer <= 190.0f)) {
             panel->b54_0 = 1;
         }
         break;
     case 1:
-        if (D_0049BD87 == 0) {
+        if (g_snd_queue_count == 0) {
             g_script_data.pos++;
             return 0x81;
         }
-        p = D_0049BD8C;
-        n = D_0049BD87;
+        p = g_snd_queue_read;
+        n = g_snd_queue_count;
         for (i = 0; i < n; i++) {
             if ((*p & 0xFF000000) == 0x0C000000) {
                 break;
             }
             p++;
-            if (p == D_0049BE90) {
-                p = D_0049BD90;
+            if (p == g_snd_queue_current) {
+                p = g_snd_queue;
             }
         }
         if (i == n) {

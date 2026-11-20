@@ -347,7 +347,7 @@ UnkStatus func_0015B640(void *meta, AnimHolder *holder, igObject *object, igMemo
 extern void *D_00473B30;
 extern void *D_00473B38;
 void track_play_cues(Track *track);
-void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
+void snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed);
 void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
 
@@ -627,7 +627,7 @@ void track_play_cues(Track *track) {
     } else if (track->ticks >= track->unk70) {
         return;
     }
-    func_002FF330(track->cueSounds[track->cueSoundPos], 0x40, 0, 120.0f);
+    snd_channel_play_scaled(track->cueSounds[track->cueSoundPos], 0x40, 0, 120.0f);
     track->cueSoundPos++;
     track->cueFramePos++;
     count = track->cueSoundCount;

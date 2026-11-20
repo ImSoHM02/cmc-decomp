@@ -1059,7 +1059,7 @@ s32 script_op_4153F0_6(void) {
     return 1;
 }
 
-/* Script opcode (m2c draft): tests points with func_002B7750 and gives two camera nodes
+/* Script opcode (m2c draft): tests points with line2d_intersect and gives two camera nodes
  * (op[1], op[2]) complementary point lists of 3 to 5 points (func_002B31D0), splitting the screen. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_4153F0_7);
 

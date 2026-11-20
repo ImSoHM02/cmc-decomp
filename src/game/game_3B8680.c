@@ -389,7 +389,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_req_unpack);
 #endif
 
 extern "C" {
-extern u8 D_0049BD87;
+extern u8 g_snd_queue_count;
 void scene_light_fade(u8 arg0, u16 arg1);
 }
 /* Hand the 2D animations' file tables to the queue (anim2d_file_tables_init calls them); both
@@ -496,7 +496,7 @@ s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
     case 0x1F:
         return anim2d_key_msg_voice(msg, value, time);
     case 0x20:
-        if (D_0049BD87) {
+        if (g_snd_queue_count) {
             anim2d_set_flags(owner, 0x20000, 1);
         } else {
             anim2d_set_flags(owner, 0x20000, 0);
@@ -669,21 +669,21 @@ s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t) {
     return 1;
 }
 
-/* Messages 0x10-0x1C: play and stop sounds (func_002FF330, func_002FED90, func_002FF0F0,
- * func_002FF500, sound_queue_command), the sound id from value. */
+/* Messages 0x10-0x1C: play and stop sounds (snd_channel_play_scaled, snd_sound_play, snd_sound_stop,
+ * snd_channel_stop, sound_queue_command), the sound id from value. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_sound);
 
 #ifdef NON_MATCHING
 extern "C" {
 void sound_queue_command(u32 command);
-s32 func_002FDD20(u8 group, u8 song);
+s32 snd_song_is_playing(u8 group, u8 song);
 void flag_set(u16 flag);
 }
 /* A sound-effect message handler: the high byte of msg's upper half picks the action. 0 and 1
  * play note (msg bits 8-15) at velocity (bits 0-7) and volume (bits 16-23, 0xFF: 0x3F below
  * note 0x80, else 0x46) when value is 0, as sound_queue_command commands; with value > 0 they stop
  * it. 0x10 sets the pitch from t (0xF..0xEF1) when value <= 0. Type 1 returns 0 while
- * D_0049BD87 is set. */
+ * g_snd_queue_count is set. */
 extern "C" s32 anim2d_key_msg_music(s32 code, u32 msg, s32 value, f32 t) {
     s32 on = value <= 0;
     s32 first = value == 0;
@@ -708,7 +708,7 @@ extern "C" s32 anim2d_key_msg_music(s32 code, u32 msg, s32 value, f32 t) {
                 u8 key = note;
 
                 flag_set((key & 0x7F) + 0x980);
-                if (func_002FDD20(note, velocity) == 0) {
+                if (snd_song_is_playing(note, velocity) == 0) {
                     sound_queue_command(0x06003C00);
                     if (key < 0x80) {
                         sound_queue_command((key << 8) + 0x02000000 + velocity);
@@ -720,7 +720,7 @@ extern "C" s32 anim2d_key_msg_music(s32 code, u32 msg, s32 value, f32 t) {
                     sound_queue_command(volume + 0x04000000);
                 }
             }
-            if ((type & 1) && D_0049BD87 != 0) {
+            if ((type & 1) && g_snd_queue_count != 0) {
                 return 0;
             }
         } else {
@@ -753,9 +753,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_music);
 
 extern "C" {
 void sound_queue_command(u32 command);
-void func_002FFA10(void);
-s32 func_002FF960(void);
-void func_002FFAC0(void);
+void snd_voice_cancel_queued(void);
+s32 snd_voice_is_playing(void);
+void snd_voice_stop(void);
 }
 
 #ifdef NON_MATCHING
@@ -784,9 +784,9 @@ extern "C" s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value) {
         break;
     case 0x20:
         if (on && (u16)msg != 0xFFFF && g_settings.bit1 == 1) {
-            func_002FFA10();
-            if (func_002FF960()) {
-                func_002FFAC0();
+            snd_voice_cancel_queued();
+            if (snd_voice_is_playing()) {
+                snd_voice_stop();
             }
         }
         break;
@@ -909,7 +909,7 @@ void movie_video_mode_set(igPsx2VideoMode *out) {
     *(volatile s64 *)0x12000000 = 1;
 }
 
-/* The movie loop of func_002BACC0: reads the stream through g_movie_read_fn and hands video packets to
+/* The movie loop of script_op_movie_play: reads the stream through g_movie_read_fn and hands video packets to
  * movie_video_write, audio packets to movie_audio_write and the ring to the IPU (movie_ipu_feed), with the
  * sound stream g_movie_sound_stream started and stopped here. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", movie_play);

@@ -1740,7 +1740,7 @@ extern u16 D_004867CA;
 extern u16 D_004867CE;
 extern u16 D_004867D0;
 extern s32 D_0050A25C;
-void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
+void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void func_00306210(UnkBattleObj *obj);
 void func_003063C0(UnkBattleObj *obj, u16 n);
 }
@@ -1789,7 +1789,7 @@ extern "C" s32 script_op_card_list_input(void) {
         obj = g_battle_mgr->objs[n];
         func_00306210(obj);
         func_003063C0(obj, obj->msg);
-        func_002FF330(0, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (pad & 0x40) {
         if (side->unk04 - side->base <= side->unk06) {
             if (obj->unk1466) {
@@ -1807,7 +1807,7 @@ extern "C" s32 script_op_card_list_input(void) {
         obj = g_battle_mgr->objs[n];
         func_00306210(obj);
         func_003063C0(obj, obj->msg);
-        func_002FF330(0, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (pad & 0x80) {
         if (D_0050A25C != 0) {
             D_0050A25C--;
@@ -1825,7 +1825,7 @@ extern "C" s32 script_op_card_list_input(void) {
             obj = g_battle_mgr->objs[n];
             func_00306210(obj);
             func_003063C0(obj, obj->msg);
-            func_002FF330(0, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             return 0x81;
         }
     } else if (pad & 0x20) {
@@ -1845,7 +1845,7 @@ extern "C" s32 script_op_card_list_input(void) {
             obj = g_battle_mgr->objs[n];
             func_00306210(obj);
             func_003063C0(obj, obj->msg);
-            func_002FF330(0, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             return 0x81;
         }
     } else if (pad & 0x4000) {
@@ -1859,7 +1859,7 @@ extern "C" s32 script_op_card_list_input(void) {
         D_00486672 = 0xF0;
         D_00486676 = 0x1E;
         D_00486678 = 4;
-        func_002FF330(2, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(2, 0x40, 0, 120.0f);
         g_script_data.pos += (s16)((g_script_data.code[g_script_data.pos + 4] << 8) |
                                 g_script_data.code[g_script_data.pos + 3]) + 3;
         return 0x81;
@@ -1877,7 +1877,7 @@ extern "C" {
 extern UnkSlot2F4 D_005099D0[];
 extern s32 D_0050A25C;
 extern s32 D_0050A260;
-void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
+void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 }
 
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group);
@@ -1890,17 +1890,17 @@ extern "C" s32 script_op_415F80_13(void) {
     switch (D_005099D0[index].kind) {
     case 0xFF:
         g_script_data.pos += (s16)((op[6] << 8) | op[5]) + 5;
-        func_002FF330(3, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(3, 0x40, 0, 120.0f);
         return 0x81;
     case 0xFE:
         D_0050A260 = index;
         g_script_data.pos += (s16)((op[4] << 8) | op[3]) + 3;
-        func_002FF330(1, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(1, 0x40, 0, 120.0f);
         return 0x81;
     default:
         D_0050A260 = index;
         g_script_data.pos += (s16)((op[2] << 8) | op[1]) + 1;
-        func_002FF330(1, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(1, 0x40, 0, 120.0f);
         return 0x81;
     }
 }
@@ -1916,12 +1916,12 @@ extern "C" s32 script_op_card_pick_record(void) {
     case 0xFF:
         D_0050A260 = index;
         g_script_data.pos += (s16)((op[4] << 8) | op[3]) + 3;
-        func_002FF330(1, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(1, 0x40, 0, 120.0f);
         return 0x81;
     default:
         D_0050A260 = index;
         g_script_data.pos += (s16)((op[2] << 8) | op[1]) + 1;
-        func_002FF330(1, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(1, 0x40, 0, 120.0f);
         return 0x81;
     }
 }

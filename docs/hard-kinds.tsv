@@ -43,7 +43,7 @@ alchemy/alchemy_1169E0	func_00189B90	colour		53
 alchemy/alchemy_1169E0	func_0018AE60	type		54
 alchemy/alchemy_1169E0	vfunc60__16igCallStackTableFPUi	colour		55
 alchemy/alchemy_1169E0	vfunc70__16igCallStackTableFPUii	stack		56
-game/game_2B7750	func_002B7750	struct		57
+game/game_2B7750	line2d_intersect	struct		57
 game/game_2A7270	trackball_add_quats	sched		58
 alchemy/alchemy_1911B0	func_001B84D0	sched		59
 alchemy/alchemy_1911B0	func_001AE030,func_001AE0F0	type		60
@@ -462,14 +462,14 @@ alchemy/alchemy_1911B0	vfunc74__15igVisualContextFv	colour		473
 alchemy/alchemy_1911B0	vfunc54__15igParticleArrayFP16igParticleFormatUiP15igVisualContextff	colour		474
 alchemy/alchemy_1911B0	vfunc54__19igPsx2ParticleArrayFP16igParticleFormatUiP15igVisualContextff	colour		475
 alchemy/alchemy_1911B0	func_001C8800	stack		476
-game/game_2B7750	script_op_415180_6,script_op_415180_12,script_op_415180_13,script_op_415180_14,script_op_415180_17,script_op_anim2d_free	colour		477
-game/game_2B7750	script_op_4151F0_1,script_op_anim2d	compiler	9	478
-game/game_2B7750	script_op_415180_0	colour		479
-game/game_2B7750	script_op_415180_8,script_op_415180_9,script_op_415180_15,script_op_4151F0_9	compiler	21	480
-game/game_2B7750	script_op_415180_10,script_op_415180_11,script_op_4151F0_10	compiler	20	481
-game/game_2B7750	script_op_415180_4,script_op_415180_5,script_op_415180_16,script_op_415180_20	sched		482
-game/game_2B7750	script_op_4151F0_8	sched		483
-game/game_2B7750	func_002B7750,func_002B8280	struct		484
+game/game_2B7750	script_op_layer2d_show,script_op_layer2d_set_record,script_op_layer2d_set_key,script_op_layer2d_set_layer,script_op_layer2d_clear_text,script_op_anim2d_free	colour		477
+game/game_2B7750	script_op_image2d_free_range,script_op_anim2d	compiler	9	478
+game/game_2B7750	script_op_layer2d_load	colour		479
+game/game_2B7750	script_op_layer2d_move,script_op_layer2d_scale,script_op_layer2d_add_wave,script_op_image2d_scale	compiler	21	480
+game/game_2B7750	script_op_layer2d_fade_alpha,script_op_layer2d_fade_color,script_op_image2d_fade_color	compiler	20	481
+game/game_2B7750	script_op_layer2d_free_range,script_op_layer2d_setup,script_op_layer2d_set_text,script_op_layer2d_attach_image2d	sched		482
+game/game_2B7750	script_op_image2d_move	sched		483
+game/game_2B7750	line2d_intersect,heap_get_stats	struct		484
 game/game_2BFB00	script_op_camera_move_target,script_op_415300_40,script_op_415300_41,script_op_camera_shift_target,script_op_4153F0_6	compiler	21	485
 game/game_2BFB00	script_op_camera_anim_wait,script_op_camera_turn_corner,script_op_camera_anim_time,script_op_camera_add_distance,board_cell_index_at,script_op_camera_reset_nodes,script_op_camera_set_flags	compiler	7	486
 game/game_2BFB00	script_op_camera_restore,script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_turn_side,script_op_camera_set_points	compiler	21	487
@@ -527,13 +527,13 @@ game/game_353BD0	func_003597E0	struct		538
 game/game_353BD0	func_00359940,func_00359B50	sched		539
 game/game_353BD0	func_00359E30,func_00359F40	colour		540
 game/game_353BD0	func_0035A050	colour		541
-game/game_2FC0B0	script_op_4162D0_9,script_op_4162D0_10,script_op_4162D0_11,script_op_4162D0_14,script_op_4162D0_17	compiler	20	542
-game/game_2FC0B0	script_op_4162D0_8,script_op_4162D0_19,script_op_4162D0_20	slot		543
-game/game_2FC0B0	func_002FCB60,func_002FCC80,func_002FCDD0,func_002FCE80	struct		544
-game/game_2FC0B0	func_002FDBD0,func_002FEAB0,func_002FF960,func_002FFAC0,func_00300310	slot		545
-game/game_2FC0B0	func_002FCA90,func_002FDAF0,func_002FE6B0,func_002FE770,func_002FEB30,func_002FF0F0,func_002FF220,func_002FF680,func_002FFA10	struct		546
+game/game_2FC0B0	script_op_screen_light_set_color,script_op_screen_light_set_colors,script_op_screen_light_set_alpha,script_op_screen_light_setup,script_op_4162D0_17	compiler	20	542
+game/game_2FC0B0	script_op_screen_light_set_rect,script_op_4162D0_19,script_op_4162D0_20	slot		543
+game/game_2FC0B0	snd_driver_song_ramp_up,snd_driver_song_ramp_down,snd_voice_song_ramp_up,snd_voice_song_ramp_down	struct		544
+game/game_2FC0B0	snd_rpc_call,snd_driver_song_stop,snd_voice_is_playing,snd_voice_stop,snd_driver_song_play	slot		545
+game/game_2FC0B0	snd_volume_ramps_update,snd_load_queue_add,snd_effect_on,snd_effect_off,snd_voice_song_stop,snd_sound_stop,snd_sound_stop_all,snd_channel_stop_all,snd_voice_cancel_queued	struct		546
 game/game_2FC0B0	func_002FDCB0	sched		547
-game/game_2FC0B0	func_002FE4D0,func_002FF9E0,func_002FF330	compiler	25	548
+game/game_2FC0B0	snd_update,func_002FF9E0,snd_channel_play_scaled	compiler	25	548
 game/game_3239B0	func_003247F0,func_00324890,func_00324920,func_003261A0,func_00325CF0,func_00326750,func_00328EF0	struct		549
 game/game_3239B0	func_00324FF0	compiler	11	550
 game/game_3239B0	func_003252B0,func_00326C60	sched		551
@@ -643,7 +643,7 @@ game/game_373860	anim2d_mgr_queue_draw	slot		654
 game/game_373860	anim2d_mgr_find_id_flags,actor_clip_slot_clear	colour		655
 game/game_2B2C00	func_002B62B0	slot		656
 game/game_2E7D50	script_op_board_clear_heights	struct		657
-game/game_2FC0B0	func_002FFBC0	slot		658
+game/game_2FC0B0	snd_voice_count_queued	slot		658
 game/game_300F70	func_00302BD0	slot		659
 game/game_300F70	func_003039A0	slot		660
 game/game_3B8680	file_queue_drop_all	compiler	33	661
@@ -700,7 +700,7 @@ game/game_37E970	script_op_4594B0_13	type		711
 game/game_3A63C0	script_op_4243C0_62	compiler	33	712
 game/game_3B1960	func_003B8580	sched		713
 game/game_2B2C00	func_002B4CC0	compiler	33	714
-game/game_2B7750	func_002B7ED0	compiler	4	715
+game/game_2B7750	heap_insert_slot	compiler	4	715
 game/game_2A7270	func_002AA630	struct		716
 game/game_38C400	func_00393A40	stack		717
 game/game_2E7D50	script_op_415F80_28	compiler	3	718
@@ -711,7 +711,7 @@ game/game_2A7270	game_systems_update	colour		722
 game/game_3B8680	file_queue_take_loaded	struct		723
 game/game_3A63C0	script_op_4243C0_63	slot		724
 game/game_337FF0	actor_request_anim	sched		725
-game/game_2B7750	func_002B8150	slot		726
+game/game_2B7750	heap_find_slot	slot		726
 game/game_2E7D50	script_op_card_load_battle	colour		727
 game/game_2E7D50	script_op_card_save_battle	slot		728
 game/game_2E7D50	script_op_card_scan_files	colour		729
@@ -807,7 +807,7 @@ game/game_33D360	image2d_run_script	compiler	19	819
 game/game_2AFC10	func_002B0DA0	compiler	33	820
 game/game_300F70	func_00303F90	stack		821
 game/game_312140	math_direction_to_angles	colour		822
-game/game_2B7750	func_002B7FB0	compiler	33	823
+game/game_2B7750	heap_move_down	compiler	33	823
 game/game_2A7270	app_on_mouse_move	colour		824
 game/game_3B1960	script_op_424660_29	slot		825
 game/game_3D6B00	snd_stream_update	compiler	19	826
@@ -983,7 +983,7 @@ game/game_2B2C00	func_002B38F0	struct		1005
 game/game_3B1960	script_op_424660_32	struct		1006
 game/game_3B1960	script_op_424660_25	struct		1007
 game/game_2CB350	script_op_board_parts_load	struct		1008
-game/game_2FC0B0	func_002FCF60	struct		1009
+game/game_2FC0B0	snd_voice_song_apply_volume	struct		1009
 game/game_39B9F0	script_op_4243C0_4	struct		1010
 game/game_37E970	script_op_4594B0_15	struct		1011
 game/game_353BD0	func_00358790	struct		1012
@@ -1014,5 +1014,5 @@ game/game_38C400	func_00396770	struct		1036
 game/game_3D6B00	sort_run	struct		1037
 game/game_3BC880	ai_build_moves	struct		1038
 game/game_37E970	script_op_4174A0_30	struct		1039
-game/game_2FC0B0	func_002FEC40	struct		1040
+game/game_2FC0B0	snd_voice_songs_stop	struct		1040
 game/game_37E970	script_op_4594B0_9	struct		1041

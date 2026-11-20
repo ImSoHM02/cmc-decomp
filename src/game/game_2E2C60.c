@@ -70,7 +70,7 @@ s32 func_0032DE20(s32 arg0);
 void actor_remove(s32 arg0);
 s32 actor_resolve_code(s32 code, s32 start);
 s32 func_003BEF40(BattleAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
-void func_002FED90(s32 arg0, s32 arg1);
+void snd_sound_play(s32 arg0, s32 arg1);
 
 s32 script_op_4410D0_114(void); s32 script_op_4410D0_115(void); s32 script_op_4410D0_116(void); s32 script_op_4410D0_117(void);
 s32 script_op_4410D0_118(void); s32 script_op_4410D0_119(void); s32 script_op_4410D0_120(void); s32 script_op_4410D0_121(void);
@@ -409,7 +409,7 @@ s32 script_op_415E10_19(void) {
         g_script_data.pos += 1;
         return 1;
     }
-    func_002FED90(0x201, 0x78);
+    snd_sound_play(0x201, 0x78);
     actor_remove((u8)i);
     g_script_data.pos += 1;
     return 1;

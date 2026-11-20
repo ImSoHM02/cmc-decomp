@@ -27,7 +27,7 @@ typedef struct UnkEntry {
     /* 0x0 */ u16 id;
     /* 0x2 */ u16 flags; /* bit 0: in use; bit 1: set by func_003059B0 when its flag is 0 */
     /* 0x4 */ char pad4[8];
-    /* 0xC */ u8 *text; /* set by func_003048C0 (a script string, func_002B7750 unit) */
+    /* 0xC */ u8 *text; /* set by func_003048C0 (a script string, line2d_intersect unit) */
 } UnkEntry;
 
 /* A list node of unit keys (func_00309B60, func_00306430). */
@@ -90,7 +90,7 @@ typedef struct UnkObj306310 {
     /* 0x1A4 */ u8 data[1];
 } UnkObj306310;
 
-/* A sound volume (game_2FC0B0's UnkVolume): its status at 0x0E. */
+/* A sound volume (game_2FC0B0's SndSong): its status at 0x0E. */
 typedef struct UnkVolume300 {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ s16 cur;
@@ -103,25 +103,25 @@ typedef struct UnkVolume300 {
     /* 0x1A */ char pad1A[0x32];
 } UnkVolume300;
 
-/* The sound driver's current song header at D_0049BF38 (game_2FC0B0's UnkSoundCur). */
+/* The sound driver's current song header at g_snd_driver_song (game_2FC0B0's UnkSoundCur). */
 typedef struct UnkSoundCur300 {
     /* 0x00 */ char pad00[0xE];
     /* 0x0E */ u16 status;
     /* 0x10 */ char pad10[8];
 } UnkSoundCur300;
 
-/* The sound driver's state at D_0049BB80 (view; game_2FC0B0's UnkSoundBank). */
+/* The sound driver's state at g_snd (view; game_2FC0B0's SndState). */
 typedef struct UnkSoundBank300 {
     /* 0x000 */ char pad000[0x207];
-    /* 0x207 */ u8 count;              /* D_0049BD87: queued commands */
-    /* 0x208 */ s32 *wr;               /* D_0049BD88 */
-    /* 0x20C */ s32 *rd;               /* D_0049BD8C */
-    /* 0x210 */ s32 ring[0x40];        /* D_0049BD90 */
-    /* 0x310 */ s32 head[2];           /* D_0049BE90 */
+    /* 0x207 */ u8 count;              /* g_snd_queue_count: queued commands */
+    /* 0x208 */ s32 *wr;               /* g_snd_queue_write */
+    /* 0x20C */ s32 *rd;               /* g_snd_queue_read */
+    /* 0x210 */ s32 ring[0x40];        /* g_snd_queue */
+    /* 0x310 */ s32 head[2];           /* g_snd_queue_current */
     /* 0x318 */ char pad318[4];
     /* 0x31C */ UnkVolume300 volumes[2];
-    /* 0x3B4 */ UnkVolume300 *volume;  /* D_0049BF34 */
-    /* 0x3B8 */ UnkSoundCur300 cur;    /* D_0049BF38 */
+    /* 0x3B4 */ UnkVolume300 *volume;  /* g_snd_voice_song */
+    /* 0x3B8 */ UnkSoundCur300 cur;    /* g_snd_driver_song */
 } UnkSoundBank300;
 
 extern "C" {
@@ -196,144 +196,144 @@ extern "C" s32 func_00302400(void) {
 extern "C" s32 sceSifCheckStatRpc(void *client);
 extern "C" s32 sceSifCallRpc(void *client, u32 cmd, s32 mode, void *send, s32 sendSize, void *recv,
                              s32 recvSize, void *done, void *arg);
-/* Counts the queue's delay (D_0049BD84, reloaded from D_0049BE90) down and drops the command at
+/* Counts the queue's delay (D_0049BD84, reloaded from g_snd_queue_current) down and drops the command at
  * the ring's read pointer when it runs out; with no delay set, drops it at once. */
 extern "C" s32 func_00302410(void) {
-    extern u16 D_0049BE90;
+    extern u16 g_snd_queue_current;
     extern u16 D_0049BD84;
     extern s32 D_0049BE94;
-    extern u8 D_0049BD87;
-    extern s32 *D_0049BD8C;
-    extern s32 D_0049BD90[];
+    extern u8 g_snd_queue_count;
+    extern s32 *g_snd_queue_read;
+    extern s32 g_snd_queue[];
 
-    if (D_0049BE90 != 0) {
+    if (g_snd_queue_current != 0) {
         if (D_0049BD84 == 0) {
-            D_0049BD84 = D_0049BE90;
+            D_0049BD84 = g_snd_queue_current;
         }
         D_0049BD84--;
         if (D_0049BD84 == 0) {
             D_0049BE94 = 0;
-            if (D_0049BD87 != 0) {
-                D_0049BD8C++;
-                if (D_0049BD8C == (s32 *)&D_0049BE90) {
-                    D_0049BD8C = D_0049BD90;
+            if (g_snd_queue_count != 0) {
+                g_snd_queue_read++;
+                if (g_snd_queue_read == (s32 *)&g_snd_queue_current) {
+                    g_snd_queue_read = g_snd_queue;
                 }
-                D_0049BD87--;
+                g_snd_queue_count--;
             }
         }
     } else {
         D_0049BE94 = 0;
-        if (D_0049BD87 != 0) {
-            D_0049BD8C++;
-            if (D_0049BD8C == (s32 *)&D_0049BE90) {
-                D_0049BD8C = D_0049BD90;
+        if (g_snd_queue_count != 0) {
+            g_snd_queue_read++;
+            if (g_snd_queue_read == (s32 *)&g_snd_queue_current) {
+                g_snd_queue_read = g_snd_queue;
             }
-            D_0049BD87--;
+            g_snd_queue_count--;
         }
     }
     return 1;
 }
 
 extern "C" s32 func_00302FC0(void);
-extern "C" s32 func_002FE830(s32 arg0);
+extern "C" s32 snd_channel_free(s32 arg0);
 
-/* Sets the volume level D_004FDAD4 from D_0049BE90 (at most 0x7F), sends it and the stereo flag
+/* Sets the volume level D_004FDAD4 from g_snd_queue_current (at most 0x7F), sends it and the stereo flag
  * (bit 0 of g_settings) to the sound driver, and drops the queued command. */
 extern "C" s32 func_00302530(void) {
-    extern u8 D_0049BE90;
+    extern u8 g_snd_queue_current;
     extern s16 D_0049BF3C;
     extern s32 D_004FDAD0;
     extern s32 D_004FDAD4;
     extern u8 g_settings;
-    extern s32 D_0049D6C0;
-    extern char D_0049D700[];
+    extern s32 g_snd_rpc_buffer;
+    extern char g_snd_rpc_client[];
     extern s32 D_0049BE94;
-    extern u8 D_0049BD87;
-    extern s32 *D_0049BD8C;
-    extern s32 D_0049BD90[];
+    extern u8 g_snd_queue_count;
+    extern s32 *g_snd_queue_read;
+    extern s32 g_snd_queue[];
     s32 stereo;
 
-    D_0049BF3C = D_0049BE90;
+    D_0049BF3C = g_snd_queue_current;
     if (D_0049BF3C > 0x7F) {
         D_0049BF3C = 0x7F;
     }
     D_004FDAD4 = D_0049BF3C;
-    while (sceSifCheckStatRpc(D_0049D700) != 0) {
+    while (sceSifCheckStatRpc(g_snd_rpc_client) != 0) {
     }
-    sceSifCallRpc(D_0049D700, 0x04080000, 0, (void *)&D_004FDAD0, 0x40, (void *)&D_0049D6C0, 0x40,
+    sceSifCallRpc(g_snd_rpc_client, 0x04080000, 0, (void *)&D_004FDAD0, 0x40, (void *)&g_snd_rpc_buffer, 0x40,
                   NULL, NULL);
     stereo = g_settings & 1;
-    while (sceSifCheckStatRpc(D_0049D700) != 0) {
+    while (sceSifCheckStatRpc(g_snd_rpc_client) != 0) {
     }
-    D_0049D6C0 = stereo;
-    sceSifCallRpc(D_0049D700, 0x011E0000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40,
+    g_snd_rpc_buffer = stereo;
+    sceSifCallRpc(g_snd_rpc_client, 0x011E0000, 0, (void *)&g_snd_rpc_buffer, 0x10, (void *)&g_snd_rpc_buffer, 0x40,
                   NULL, NULL);
     D_0049BE94 = 0;
-    if (D_0049BD87 != 0) {
-        D_0049BD8C++;
-        if (D_0049BD8C == (s32 *)&D_0049BE90) {
-            D_0049BD8C = D_0049BD90;
+    if (g_snd_queue_count != 0) {
+        g_snd_queue_read++;
+        if (g_snd_queue_read == (s32 *)&g_snd_queue_current) {
+            g_snd_queue_read = g_snd_queue;
         }
-        D_0049BD87--;
+        g_snd_queue_count--;
     }
     return 1;
 }
 
-/* Runs the queued song command in byte 1 of the command word D_0049BE90: 0 and 1 hand it to
- * func_00302FC0; 2 toggles the song state D_0049BF46 between 0x81 and 0x84 (driver commands
- * 0x0106 and 0x0105); 4 sends 0x0107, calls func_002FE830(0x80) and sets the state to 0x85. All
+/* Runs the queued song command in byte 1 of the command word g_snd_queue_current: 0 and 1 hand it to
+ * func_00302FC0; 2 toggles the song state g_snd_driver_song_status between 0x81 and 0x84 (driver commands
+ * 0x0106 and 0x0105); 4 sends 0x0107, calls snd_channel_free(0x80) and sets the state to 0x85. All
  * but 0 and 1 then drop the command. */
 extern "C" s32 func_003026B0(void) {
-    extern u32 D_0049BE90;
-    extern u16 D_0049BF46;
-    extern s32 D_0049D6C0;
-    extern char D_0049D700[];
+    extern u32 g_snd_queue_current;
+    extern u16 g_snd_driver_song_status;
+    extern s32 g_snd_rpc_buffer;
+    extern char g_snd_rpc_client[];
     extern s32 D_0049BE94;
-    extern u8 D_0049BD87;
-    extern s32 *D_0049BD8C;
-    extern s32 D_0049BD90[];
+    extern u8 g_snd_queue_count;
+    extern s32 *g_snd_queue_read;
+    extern s32 g_snd_queue[];
 
-    switch ((u8)(D_0049BE90 >> 8)) {
+    switch ((u8)(g_snd_queue_current >> 8)) {
     case 0:
         return func_00302FC0();
     case 1:
         return func_00302FC0();
     case 2:
-        if (D_0049BF46 == 0x81) {
-            D_0049BF46 = 0x84;
-            while (sceSifCheckStatRpc(D_0049D700) != 0) {
+        if (g_snd_driver_song_status == 0x81) {
+            g_snd_driver_song_status = 0x84;
+            while (sceSifCheckStatRpc(g_snd_rpc_client) != 0) {
             }
-            D_0049D6C0 = 0;
-            sceSifCallRpc(D_0049D700, 0x01060000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0,
+            g_snd_rpc_buffer = 0;
+            sceSifCallRpc(g_snd_rpc_client, 0x01060000, 0, (void *)&g_snd_rpc_buffer, 0x10, (void *)&g_snd_rpc_buffer,
                           0x40, NULL, NULL);
-        } else if (D_0049BF46 == 0x84) {
-            D_0049BF46 = 0x81;
-            while (sceSifCheckStatRpc(D_0049D700) != 0) {
+        } else if (g_snd_driver_song_status == 0x84) {
+            g_snd_driver_song_status = 0x81;
+            while (sceSifCheckStatRpc(g_snd_rpc_client) != 0) {
             }
-            D_0049D6C0 = 0;
-            sceSifCallRpc(D_0049D700, 0x01050000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0,
+            g_snd_rpc_buffer = 0;
+            sceSifCallRpc(g_snd_rpc_client, 0x01050000, 0, (void *)&g_snd_rpc_buffer, 0x10, (void *)&g_snd_rpc_buffer,
                           0x40, NULL, NULL);
         }
         break;
     case 3:
         break;
     case 4:
-        while (sceSifCheckStatRpc(D_0049D700) != 0) {
+        while (sceSifCheckStatRpc(g_snd_rpc_client) != 0) {
         }
-        D_0049D6C0 = 0;
-        sceSifCallRpc(D_0049D700, 0x01070000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0,
+        g_snd_rpc_buffer = 0;
+        sceSifCallRpc(g_snd_rpc_client, 0x01070000, 0, (void *)&g_snd_rpc_buffer, 0x10, (void *)&g_snd_rpc_buffer,
                       0x40, NULL, NULL);
-        func_002FE830(0x80);
-        D_0049BF46 = 0x85;
+        snd_channel_free(0x80);
+        g_snd_driver_song_status = 0x85;
         break;
     }
     D_0049BE94 = 0;
-    if (D_0049BD87 != 0) {
-        D_0049BD8C++;
-        if (D_0049BD8C == (s32 *)&D_0049BE90) {
-            D_0049BD8C = D_0049BD90;
+    if (g_snd_queue_count != 0) {
+        g_snd_queue_read++;
+        if (g_snd_queue_read == (s32 *)&g_snd_queue_current) {
+            g_snd_queue_read = g_snd_queue;
         }
-        D_0049BD87--;
+        g_snd_queue_count--;
     }
     return 1;
 }
@@ -341,24 +341,24 @@ extern "C" s32 func_003026B0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302900);
 
 #ifdef NON_MATCHING
-/* Drops the command at the read pointer of the queue ring (D_0049BD90-D_0049BE90) unless the
- * song D_0049BF46 is 0x83 or 0x82. */
+/* Drops the command at the read pointer of the queue ring (g_snd_queue-g_snd_queue_current) unless the
+ * song g_snd_driver_song_status is 0x83 or 0x82. */
 extern "C" s32 func_00302BD0(void) {
-    extern u16 D_0049BF46;
+    extern u16 g_snd_driver_song_status;
     extern s32 D_0049BE94;
-    extern u8 D_0049BD87;
-    extern s32 *D_0049BD8C;
-    extern s32 D_0049BD90[];
-    extern u8 D_0049BE90;
+    extern u8 g_snd_queue_count;
+    extern s32 *g_snd_queue_read;
+    extern s32 g_snd_queue[];
+    extern u8 g_snd_queue_current;
 
-    if (D_0049BF46 != 0x83 && D_0049BF46 != 0x82) {
+    if (g_snd_driver_song_status != 0x83 && g_snd_driver_song_status != 0x82) {
         D_0049BE94 = 0;
-        if (D_0049BD87 != 0) {
-            D_0049BD8C++;
-            if (D_0049BD8C == (s32 *)&D_0049BE90) {
-                D_0049BD8C = D_0049BD90;
+        if (g_snd_queue_count != 0) {
+            g_snd_queue_read++;
+            if (g_snd_queue_read == (s32 *)&g_snd_queue_current) {
+                g_snd_queue_read = g_snd_queue;
             }
-            D_0049BD87--;
+            g_snd_queue_count--;
         }
     }
     return 1;
@@ -367,7 +367,7 @@ extern "C" s32 func_00302BD0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302BD0);
 #endif
 
-/* The song record D_0049BF34 points to (view; game_2F5850's UnkSong reads 0x0E). */
+/* The song record g_snd_voice_song points to (view; game_2F5850's UnkSong reads 0x0E). */
 typedef struct UnkSong300 {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ s16 volume;
@@ -381,26 +381,26 @@ extern "C" {
 s32 sceSdRemote(s32 arg, s32 command, ...);
 }
 #ifdef NON_MATCHING
-/* Queue command: sets the song's volume to D_0049BE90 (at most 0x7F) on its two voices, both
+/* Queue command: sets the song's volume to g_snd_queue_current (at most 0x7F) on its two voices, both
  * sides each at full scale when bit 0 of g_settings is set (left voice left only, right voice
  * right only), else half on all four, then drops the command at the ring's read pointer. */
 extern "C" s32 func_00302C70(void) {
-    extern UnkSong300 *D_0049BF34;
+    extern UnkSong300 *g_snd_voice_song;
     extern u8 g_settings;
     extern s32 D_0049BE94;
-    extern u8 D_0049BD87;
-    extern s32 *D_0049BD8C;
-    extern s32 D_0049BD90[];
-    extern u8 D_0049BE90;
+    extern u8 g_snd_queue_count;
+    extern s32 *g_snd_queue_read;
+    extern s32 g_snd_queue[];
+    extern u8 g_snd_queue_current;
     UnkSong300 *song;
 
-    D_0049BF34->volume = D_0049BE90;
-    if (D_0049BF34->volume > 0x7F) {
-        D_0049BF34->volume = 0x7F;
+    g_snd_voice_song->volume = g_snd_queue_current;
+    if (g_snd_voice_song->volume > 0x7F) {
+        g_snd_voice_song->volume = 0x7F;
     }
-    sceSdRemote(1, 0x8010, D_0049BF34->core | (D_0049BF34->voiceL << 1) | 0x200, 0xEB3);
-    sceSdRemote(1, 0x8010, D_0049BF34->core | (D_0049BF34->voiceR << 1) | 0x200, 0xEB3);
-    song = D_0049BF34;
+    sceSdRemote(1, 0x8010, g_snd_voice_song->core | (g_snd_voice_song->voiceL << 1) | 0x200, 0xEB3);
+    sceSdRemote(1, 0x8010, g_snd_voice_song->core | (g_snd_voice_song->voiceR << 1) | 0x200, 0xEB3);
+    song = g_snd_voice_song;
     if (g_settings & 1) {
         sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1), song->volume * 0x3FFF / 127);
         sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1) | 0x100, 0);
@@ -413,12 +413,12 @@ extern "C" s32 func_00302C70(void) {
         sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1) | 0x100, song->volume * 0x3FFF / 127 >> 1);
     }
     D_0049BE94 = 0;
-    if (D_0049BD87 != 0) {
-        D_0049BD8C++;
-        if (D_0049BD8C == (s32 *)&D_0049BE90) {
-            D_0049BD8C = D_0049BD90;
+    if (g_snd_queue_count != 0) {
+        g_snd_queue_read++;
+        if (g_snd_queue_read == (s32 *)&g_snd_queue_current) {
+            g_snd_queue_read = g_snd_queue;
         }
-        D_0049BD87--;
+        g_snd_queue_count--;
     }
     return 1;
 }
@@ -431,25 +431,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302FC0);
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);
 
 #ifdef NON_MATCHING
-/* func_00302BD0 for the current volume (D_0049BF34): drops the queued command unless its
+/* func_00302BD0 for the current volume (g_snd_voice_song): drops the queued command unless its
  * status is 0x83 or 0x82. */
 extern "C" s32 func_003039A0(void) {
-    extern UnkVolume300 *D_0049BF34;
+    extern UnkVolume300 *g_snd_voice_song;
     extern s32 D_0049BE94;
-    extern u8 D_0049BD87;
-    extern s32 *D_0049BD8C;
-    extern s32 D_0049BD90[];
-    extern u8 D_0049BE90;
-    s32 status = D_0049BF34->status;
+    extern u8 g_snd_queue_count;
+    extern s32 *g_snd_queue_read;
+    extern s32 g_snd_queue[];
+    extern u8 g_snd_queue_current;
+    s32 status = g_snd_voice_song->status;
 
     if (status != 0x83 && status != 0x82) {
         D_0049BE94 = 0;
-        if (D_0049BD87 != 0) {
-            D_0049BD8C++;
-            if (D_0049BD8C == (s32 *)&D_0049BE90) {
-                D_0049BD8C = D_0049BD90;
+        if (g_snd_queue_count != 0) {
+            g_snd_queue_read++;
+            if (g_snd_queue_read == (s32 *)&g_snd_queue_current) {
+                g_snd_queue_read = g_snd_queue;
             }
-            D_0049BD87--;
+            g_snd_queue_count--;
         }
     }
     return 1;
@@ -458,27 +458,27 @@ extern "C" s32 func_003039A0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003039A0);
 #endif
 
-/* Makes volume D_0049BE90 (0 or 1) the current one (D_0049BF34) and drops the queued command. */
+/* Makes volume g_snd_queue_current (0 or 1) the current one (g_snd_voice_song) and drops the queued command. */
 extern "C" s32 func_00303A40(void) {
-    extern UnkSoundBank300 D_0049BB80;
-    extern UnkVolume300 *D_0049BF34;
+    extern UnkSoundBank300 g_snd;
+    extern UnkVolume300 *g_snd_voice_song;
     extern s32 D_0049BE94;
-    extern u8 D_0049BD87;
-    extern s32 *D_0049BD8C;
-    extern s32 D_0049BD90[];
-    extern u8 D_0049BE90;
-    u32 i = D_0049BE90;
+    extern u8 g_snd_queue_count;
+    extern s32 *g_snd_queue_read;
+    extern s32 g_snd_queue[];
+    extern u8 g_snd_queue_current;
+    u32 i = g_snd_queue_current;
 
     if (i < 2) {
-        D_0049BF34 = &D_0049BB80.volumes[i];
+        g_snd_voice_song = &g_snd.volumes[i];
     }
     D_0049BE94 = 0;
-    if (D_0049BD87 != 0) {
-        D_0049BD8C++;
-        if (D_0049BD8C == (s32 *)&D_0049BE90) {
-            D_0049BD8C = D_0049BD90;
+    if (g_snd_queue_count != 0) {
+        g_snd_queue_read++;
+        if (g_snd_queue_read == (s32 *)&g_snd_queue_current) {
+            g_snd_queue_read = g_snd_queue;
         }
-        D_0049BD87--;
+        g_snd_queue_count--;
     }
     return 1;
 }

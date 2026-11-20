@@ -74,12 +74,12 @@ typedef struct UnkHitAreaView {
 } UnkHitAreaView;
 
 extern "C" {
-extern u8 D_0049BD87;
+extern u8 g_snd_queue_count;
 extern u16 D_0049C030;
 void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
 void func_003A5060(UnkHitAreaView *area, s32 x, s32 y);
 void sound_queue_command(s32 command);
-void func_002FF330(s32 sound, f32 volume, s32 arg1, s32 arg2);
+void snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
 extern u16 D_004FE920;
 extern u16 D_004FE922;
@@ -971,12 +971,12 @@ extern "C" s32 script_op_4243C0_52(void) {
         }
         g_script_data.step++;
     } else {
-        if (D_0049BD87 != 0) {
+        if (g_snd_queue_count != 0) {
             return 0x80;
         }
         func_003A5060((UnkHitAreaView *)D_005055C0, (s16)x / 10, (s16)z / 10);
         if (((UnkHitAreaView *)D_005055C0)->hit != 0) {
-            func_002FF330(D_0049C030 << 8, 120.0f, 0x40, 0);
+            snd_channel_play_scaled(D_0049C030 << 8, 120.0f, 0x40, 0);
         }
         return 1;
     }
@@ -1153,7 +1153,7 @@ extern "C" s32 script_op_4243C0_58(void) {
         }
     }
     if (played) {
-        func_002FF330(0xA601, 120.0f, 0x40, 0);
+        snd_channel_play_scaled(0xA601, 120.0f, 0x40, 0);
     }
     g_script_data.pos++;
     return 1;

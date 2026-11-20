@@ -9,14 +9,14 @@
  * threads (g_script_threads, script_op_thread), and the music and sound opcodes (script_op_audio).
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
-/* The sound driver's state at D_0049BB80 (view): the sound on each of five channels (bit 15: a
+/* The sound driver's state at g_snd (view): the sound on each of five channels (bit 15: a
  * streamed one). */
 typedef struct UnkSoundState {
     /* 0x000 */ char pad000[0x4AA];
     /* 0x4AA */ u16 slots[5];
 } UnkSoundState;
 
-/* The record D_0049BF34 points to (view). */
+/* The record g_snd_voice_song points to (view). */
 typedef struct UnkSong {
     /* 0x00 */ char pad00[0xE];
     /* 0x0E */ u16 unk0E;
@@ -24,14 +24,14 @@ typedef struct UnkSong {
 
 extern "C" {
 
-extern UnkSoundState D_0049BB80;
-extern UnkSong *D_0049BF34;
-extern u16 D_0049BF46;
+extern UnkSoundState g_snd;
+extern UnkSong *g_snd_voice_song;
+extern u16 g_snd_driver_song_status;
 extern u16 g_sound_channels[5];
-extern u8 D_0049BD87;
-extern u32 *D_0049BD8C;
-extern u32 D_0049BD90[];
-extern u32 D_0049BE90[];
+extern u8 g_snd_queue_count;
+extern u32 *g_snd_queue_read;
+extern u32 g_snd_queue[];
+extern u32 g_snd_queue_current[];
 extern u16 g_pad_held;
 
 extern s32 (*jtbl_00416070[])(void);
@@ -53,23 +53,23 @@ void mem_print_pools(void);
 s32 actor_resolve_code(s32 code, s32 start);
 void flag_set(u16 flag);
 void func_002FDCB0(s32 arg0);
-s32 func_002FDD20(u8 group, u8 song);
+s32 snd_song_is_playing(u8 group, u8 song);
 void sound_queue_command(u32 command);
 s32 sound_queue_free(void);
-void func_002FE770(void);
-void func_002FE830(s32 channel);
+void snd_effect_off(void);
+void snd_channel_free(s32 channel);
 s32 flag_test(u16 flag);
-void func_002FED90(u32 sound, u8 volume);
-void func_002FF0F0(u32 sound);
-void func_002FF220(void);
-void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
-void func_002FF500(u32 sound, u16 time);
-void func_002FF680(void);
+void snd_sound_play(u32 sound, u8 volume);
+void snd_sound_stop(u32 sound);
+void snd_sound_stop_all(void);
+void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+void snd_channel_stop(u32 sound, u16 time);
+void snd_channel_stop_all(void);
 void func_002FF750(u32 sound, s32 a, u8 b, u8 c, u8 d, u16 e);
 void func_002FF8B0(void);
 void func_002FF910(void);
-s32 func_002FF960(void);
-void func_002FFAC0(void);
+s32 snd_voice_is_playing(void);
+void snd_voice_stop(void);
 void func_00303B00(u32 sound, f32 *pos, u8 a, u8 b, f32 near, f32 far);
 void func_00303C40(u32 sound);
 void func_00303D40(u32 sound, f32 *pos, s32 a, f32 volume);
@@ -664,7 +664,7 @@ s32 script_op_jump_on_thread(void) {
 s32 func_002F6D40(void) {
     switch (g_script_data.step) {
     case 0:
-        func_002FE770();
+        snd_effect_off();
         func_002FDCB0(0);
     case 1:
     case 2:
@@ -710,7 +710,7 @@ s32 script_op_song_start(void) {
     } else {
         flag_set((group & 0x7F) + 0x980);
     }
-    if (func_002FDD20(group, song) == 0) {
+    if (snd_song_is_playing(group, song) == 0) {
         if (sound_queue_free() < 5) {
             return 0x80;
         }
@@ -762,8 +762,8 @@ s32 script_op_416070_2(void) {
 s32 script_op_416070_3(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
-        if ((D_0049D6A8.songGroup < 0x80 && D_0049BF34->unk0E == 0x84) ||
-            (!(D_0049D6A8.songGroup < 0x80) && D_0049BF46 == 0x84)) {
+        if ((D_0049D6A8.songGroup < 0x80 && g_snd_voice_song->unk0E == 0x84) ||
+            (!(D_0049D6A8.songGroup < 0x80) && g_snd_driver_song_status == 0x84)) {
             sound_queue_command(0x05000003);
         } else {
             sound_queue_command(0x05000002);
@@ -829,15 +829,15 @@ s32 script_op_416070_5(void) {
         bank = D_0049BF58.alt;
     }
     for (i = 0; i < 5; i++) {
-        u16 slot = D_0049BB80.slots[i];
+        u16 slot = g_snd.slots[i];
 
         if (slot < 0x8000) {
             if (sound == slot) {
-                func_002FED90((sound << 8) | bank, volume);
+                snd_sound_play((sound << 8) | bank, volume);
                 break;
             }
         } else if (sound == (slot & 0x7FFF)) {
-            func_002FF330(((sound & 0x7FFF) << 8) | bank, a, b, (u32)volume / 127.0f);
+            snd_channel_play_scaled(((sound & 0x7FFF) << 8) | bank, a, b, (u32)volume / 127.0f);
         }
     }
     g_script_data.pos += 6;
@@ -856,11 +856,11 @@ s32 script_op_sound_stop(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        u16 slot = D_0049BB80.slots[i];
+        u16 slot = g_snd.slots[i];
 
         if (slot < 0x8000) {
             if (sound == slot) {
-                func_002FF0F0((sound << 8) | bank);
+                snd_sound_stop((sound << 8) | bank);
                 break;
             }
         } else if (sound == (slot & 0x7FFF)) {
@@ -869,7 +869,7 @@ s32 script_op_sound_stop(void) {
             if (time == 0) {
                 time = 0xFFFF;
             }
-            func_002FF500((sound << 8) | bank, time);
+            snd_channel_stop((sound << 8) | bank, time);
             break;
         }
     }
@@ -881,8 +881,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_sound_stop);
 #endif
 
 s32 script_op_416070_7(void) {
-    func_002FF220();
-    func_002FF680();
+    snd_sound_stop_all();
+    snd_channel_stop_all();
     return 1;
 }
 
@@ -941,10 +941,10 @@ s32 script_op_416070_11(void) {
 s32 script_op_416070_12(void) {
     D_0049D6A8.unk00 = 1;
     D_0049D6A8.unk04 = 0;
-    if (D_0049BD87 != 0) {
+    if (g_snd_queue_count != 0) {
         return 0x80;
     }
-    return func_002FF960() != 0 ? 0x80 : 1;
+    return snd_voice_is_playing() != 0 ? 0x80 : 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_13);
@@ -956,7 +956,7 @@ s32 script_op_416070_14(void) {
 }
 
 s32 script_op_416070_15(void) {
-    return D_0049BD87 != 0 ? 0x80 : 1;
+    return g_snd_queue_count != 0 ? 0x80 : 1;
 }
 
 s32 script_op_416070_16(void) {
@@ -1041,9 +1041,9 @@ s32 script_op_channel_play(void) {
     u16 slot = g_sound_channels[op[1]];
 
     if (slot < 0x8000) {
-        func_002FED90((slot << 8) | bank, volume);
+        snd_sound_play((slot << 8) | bank, volume);
     } else {
-        func_002FF330(((slot & 0x7FFF) << 8) | bank, b, a, (u32)volume / 127.0f);
+        snd_channel_play_scaled(((slot & 0x7FFF) << 8) | bank, b, a, (u32)volume / 127.0f);
     }
     g_script_data.pos += 5;
     return 1;
@@ -1060,16 +1060,16 @@ s32 script_op_channel_stop(void) {
     s32 slot = g_sound_channels[op[1]];
 
     if (slot < 0x8000) {
-        func_002FF0F0((slot << 8) | bank);
+        snd_sound_stop((slot << 8) | bank);
     } else {
         s32 time = fade == 0 ? 0xFFFF : fade;
-        func_002FF500(((slot & 0x7FFF) << 8) | bank, time);
+        snd_channel_stop(((slot & 0x7FFF) << 8) | bank, time);
     }
     g_script_data.pos += 3;
     return 1;
 }
 
-/* Waits until the song D_0049BF46 is one of a 0xFF-terminated list. */
+/* Waits until the song g_snd_driver_song_status is one of a 0xFF-terminated list. */
 s32 script_op_416070_23(void) {
     s32 i;
     s32 wait;
@@ -1082,7 +1082,7 @@ s32 script_op_416070_23(void) {
         if (op[i] == 0xFF) {
             break;
         }
-        if (D_0049BF46 == op[i]) {
+        if (g_snd_driver_song_status == op[i]) {
             wait = 0;
         }
     }
@@ -1093,7 +1093,7 @@ s32 script_op_416070_23(void) {
     return 1;
 }
 
-/* Waits until the song D_0049BF34 points to is one of a 0xFF-terminated list. */
+/* Waits until the song g_snd_voice_song points to is one of a 0xFF-terminated list. */
 s32 script_op_416070_24(void) {
     s32 i;
     s32 wait;
@@ -1106,7 +1106,7 @@ s32 script_op_416070_24(void) {
         if (op[i] == 0xFF) {
             break;
         }
-        if (D_0049BF34->unk0E == op[i]) {
+        if (g_snd_voice_song->unk0E == op[i]) {
             wait = 0;
         }
     }
@@ -1121,8 +1121,8 @@ s32 script_op_416070_25(void) {
     s8 code = g_script_data.code[g_script_data.pos];
     s32 channel = code & 0x7F;
 
-    func_002FF500(((g_sound_channels[channel] << 8) | 0xFF) & 0x7FFFFF, 0xFFFF);
-    func_002FE830(channel);
+    snd_channel_stop(((g_sound_channels[channel] << 8) | 0xFF) & 0x7FFFFF, 0xFFFF);
+    snd_channel_free(channel);
     g_script_data.pos += 1;
     return 0x81;
 }
@@ -1139,7 +1139,7 @@ s32 script_op_416070_26(void) {
         sound_queue_command((g_settings.bit0 << 8) + 0x15000000);
         g_script_data.step++;
     case 1:
-        if ((wait ? 1 : 0) && D_0049BD87 != 0) {
+        if ((wait ? 1 : 0) && g_snd_queue_count != 0) {
             return 0x80;
         }
     }
@@ -1258,7 +1258,7 @@ s32 script_op_4160F0_0(void) {
     } else {
         group = 0x33;
     }
-    if (func_002FDD20(group, song) == 0) {
+    if (snd_song_is_playing(group, song) == 0) {
         if (sound_queue_free() < 5) {
             return 0x80;
         }

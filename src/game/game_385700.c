@@ -64,7 +64,7 @@ void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 u16 func_0039B000(UnkActor *actor);
 extern u16 g_selected_actor;
 void func_002AB330(UnkFlagsObj *obj, u8 value);
-void func_002FF330(s32 a, s32 b, s32 c, f32 d);
+void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 void *memset(void *p, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 s32 func_002B17D0(s32 a, s32 b, s32 c);
@@ -311,7 +311,7 @@ s32 script_op_4594B0_43(void) {
     entry = &D_004934BC[id];
     if (!entry->flags.bit1) {
         if (D_004934B4->unk1A + D_004934B4->unk18 - D_004934B4->unk1C < 11) {
-            func_002FF330(3, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(3, 0x40, 0, 120.0f);
             g_script_data.pos += (s16)(op[1] << 8 | op[0]);
             __dt__7IntListFv(list, -1);
             return 1;
@@ -320,7 +320,7 @@ s32 script_op_4594B0_43(void) {
         D_004934BC[id].flags.bit2 = 1;
         D_004934B4->unk1C++;
         g_actor_set.menu.amount += price;
-        func_002FF330(1, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(1, 0x40, 0, 120.0f);
         g_script_data.pos += 2;
         __dt__7IntListFv(list, -1);
     } else {
@@ -328,7 +328,7 @@ s32 script_op_4594B0_43(void) {
         D_004934BC[id].flags.bit2 = 1;
         D_004934B4->unk1C--;
         g_actor_set.menu.amount -= price;
-        func_002FF330(2, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(2, 0x40, 0, 120.0f);
         g_script_data.pos += 2;
         __dt__7IntListFv(list, -1);
     }
@@ -510,7 +510,7 @@ s32 script_op_4594B0_53(void) {
         } else {
             g_actor_set.menu.values[1] = 4;
         }
-        func_002FF330(0, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     }
     if (g_pad->pressed & 0x800) {
         if (g_actor_set.menu.values[1] + 1 < 5) {
@@ -518,7 +518,7 @@ s32 script_op_4594B0_53(void) {
         } else {
             g_actor_set.menu.values[1] = 0;
         }
-        func_002FF330(0, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     }
     return 1;
 }
@@ -534,7 +534,7 @@ s32 script_op_4594B0_54(void) {
         item->present = on;
     }
     if (id != 0xFFFF) {
-        func_002FF330(1, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(1, 0x40, 0, 120.0f);
         item->present = 1;
         item->id = id / 5;
         item->level = g_battle_state.parts[id].unk0_8;
@@ -542,7 +542,7 @@ s32 script_op_4594B0_54(void) {
         item->sub = id % 5;
         g_battle_state.parts[id].flag12 = 1;
     } else {
-        func_002FF330(2, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(2, 0x40, 0, 120.0f);
     }
     return 1;
 }
@@ -569,11 +569,11 @@ s32 script_op_4594B0_55(void) {
         on = 1;
     }
     if (on) {
-        func_002FF330(1, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(1, 0x40, 0, 120.0f);
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
-        func_002FF330(3, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(3, 0x40, 0, 120.0f);
         g_script_data.pos += 3;
         return 1;
     }

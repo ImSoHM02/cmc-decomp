@@ -79,7 +79,7 @@ extern s32 (*jtbl_004174A0[])(void);
 void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 void func_002B6360(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
-void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
+void snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
 void flag_set(u16 flag);
@@ -210,7 +210,7 @@ void func_00378300(u8 side, s32 i, s16 v) {
 void func_00378330(u8 side, s32 i) {
     u16 v = g_battle_mgr->sides[side]->unk6C[i];
     if (v != 0xFFFF) {
-        func_002FF330(v, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(v, 0x40, 0, 120.0f);
     }
 }
 
@@ -622,7 +622,7 @@ s32 script_op_417480_1(void) {
             D_00504110 = 3;
             g_script_data.step++;
         } else if (D_00486652 & 8) {
-            func_002FF330(1, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(1, 0x40, 0, 120.0f);
             g_script_data.step++;
         }
         break;
@@ -632,7 +632,7 @@ s32 script_op_417480_1(void) {
         return 0x81;
     case 3:
         if (D_00486652 & 0x4000) {
-            func_002FF330(1, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(1, 0x40, 0, 120.0f);
             scene_light_fade(0, 0x1E);
             if (D_00504110 > 3) {
                 if (D_00504110 == 1) {
@@ -647,7 +647,7 @@ s32 script_op_417480_1(void) {
             g_script_data.step++;
         } else {
             if (D_00486652 & 0x10) {
-                func_002FF330(0, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 if (D_00504110 > 0) {
                     D_00504110--;
                 } else {
@@ -655,7 +655,7 @@ s32 script_op_417480_1(void) {
                 }
             }
             if (D_00486652 & 0x40) {
-                func_002FF330(0, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 if (D_00504110 <= 0) {
                     D_00504110++;
                 } else {
@@ -706,7 +706,7 @@ s32 script_op_417480_2(void) {
             g_battle_mgr->objs[0]->flags |= 2;
             g_script_data.step++;
         } else if (D_00486652 & 0x10) {
-            func_002FF330(0, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             if (index > 0) {
                 index--;
             } else {
@@ -721,7 +721,7 @@ s32 script_op_417480_2(void) {
             g_battle_mgr->objs[0]->flags |= 2;
             g_script_data.step = 10;
         } else if (D_00486652 & 0x41) {
-            func_002FF330(0, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             if (index < count - 1) {
                 index++;
             } else {
@@ -780,7 +780,7 @@ s32 script_op_417480_3(void) {
         } else if (D_00486652 & 0x4008) {
             g_script_data.step++;
         } else if (D_00486652 & 0x10) {
-            func_002FF330(0, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             if (index > 0) {
                 index--;
             } else {
@@ -791,7 +791,7 @@ s32 script_op_417480_3(void) {
             func_003063C0(g_battle_mgr->objs[1], 0x290);
             g_script_data.step = 1;
         } else if (D_00486652 & 0x41) {
-            func_002FF330(0, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             if (index < 4) {
                 index++;
             } else {
@@ -847,7 +847,7 @@ s32 script_op_417480_4(void) {
         if (g_pad->pressed & 0x2000) {
             g_script_data.step++;
         } else if (g_pad->pressed & 0x40A0) {
-            func_002FF330(1, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(1, 0x40, 0, 120.0f);
             switch (index) {
             case 0:
                 g_settings.bit0 = (g_settings.bit0 + 1) & 1;
@@ -866,7 +866,7 @@ s32 script_op_417480_4(void) {
             g_battle_mgr->objs[13]->flags |= 2;
             g_script_data.step = 1;
         } else if (g_pad->pressed & 0x10) {
-            func_002FF330(0, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             if (index > 0) {
                 index--;
             } else {
@@ -880,7 +880,7 @@ s32 script_op_417480_4(void) {
             g_battle_mgr->objs[13]->flags |= 2;
             g_script_data.step = 1;
         } else if (g_pad->pressed & 0x40) {
-            func_002FF330(0, 0x40, 0, 120.0f);
+            snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             if (index < 2) {
                 index++;
             } else {

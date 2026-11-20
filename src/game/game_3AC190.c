@@ -131,7 +131,7 @@ extern const UnkAngleTable D_004245F0;
 void *__nw__FUi(u32 size);
 void func_002B3100(UnkPose *saved, UnkCamNode *cam);
 void __ct__12UnkActorBaseFv(UnkTempActor *actor);
-void func_002FF330(s32 a, s32 b, s32 c, f32 d);
+void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);
 void *__ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
@@ -936,7 +936,7 @@ s32 script_op_424640_0(void) {
         func_002B0870(g_camera, &rot, 30, 0);
         cam_set_distance(g_camera, 30, 0, 120.0f);
         camera_set_state(g_board->cameraMode, 0);
-        func_002FF330(10, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(10, 0x40, 0, 120.0f);
         g_board_marker_flags |= 0x10;
         break;
     case 12:
@@ -956,7 +956,7 @@ s32 script_op_424640_0(void) {
         func_002B0870(g_camera, &rot, 30, 0);
         cam_set_distance(g_camera, 30, 0, 170.0f);
         camera_set_state(g_board->cameraMode, 0);
-        func_002FF330(10, 0x40, 0, 120.0f);
+        snd_channel_play_scaled(10, 0x40, 0, 120.0f);
         g_board_marker_flags |= 0x10;
         break;
     case 13:

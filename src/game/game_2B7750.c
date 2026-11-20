@@ -2,18 +2,18 @@
 #include "game/script.h"
 #include "game/layer2d.h"
 
-/* A 2D line intersection, a packed colour blend, a block heap (func_002B78D0-func_002B8280),
+/* A 2D line intersection, a packed colour blend, a block heap (heap_init-heap_get_stats),
  * and four groups of event-script opcodes: script_op_layer2d on the units of the 2D layer
  * g_layer2d (loading models into slots, placing, colouring and animating units),
- * script_op_bank on the entries of the image2d bank D_005032D0, func_002BAC90 playing the
+ * script_op_image2d on the entries of the image2d bank D_005032D0, script_op_movie playing the
  * MOVnnn.PSS movies, and script_op_anim2d on the 2D animations of g_anim2d, whose handlers run
  * on into game_2BB7A0 (docs/game-engine.md, "Event scripts"). Compiled as C++, so the
  * func_XXXXXXXX names are declared extern "C" below. */
 
 extern "C" {
 
-extern s16 D_0048FD30;
-extern s32 D_004935B8;
+extern s16 g_heap_error;
+extern s32 g_script_layer2d_load;
 
 extern s32 (*jtbl_00415180[])(void);
 extern s32 (*jtbl_004151F0[])(void);
@@ -81,7 +81,7 @@ extern void *g_stage;
 
 /* One of the 24 image2d objects of the bank D_005032D0 (view; game_33D360's UnkBankEntry33D):
  * a pose the 2D units can hang from, four colour channels and a script position. */
-typedef struct UnkBankEntry {
+typedef struct Image2DEntry {
     /* 0x00 */ char pad00[0x38];
     /* 0x38 */ u32 flags;
     /* 0x3C */ char pad3C[8];
@@ -92,19 +92,19 @@ typedef struct UnkBankEntry {
     /* 0x9C */ s32 unk9C;
     /* 0xA0 */ s32 unkA0;
     /* 0xA4 */ u8 *script;
-} UnkBankEntry;
+} Image2DEntry;
 
 /* The image2d bank D_005032D0 (view; game_337FF0's Image2DBank). */
 typedef struct UnkBank {
     /* 0x0 */ char pad0[0xA];
     /* 0xA */ u16 unkA;
-    /* 0xC */ UnkBankEntry entries[24];
+    /* 0xC */ Image2DEntry entries[24];
 } UnkBank;
 
 /* A 2D animation, an item of g_anim2d (view; game_373860's Anim2D). */
 typedef struct Anim2D {
     /* 0x00 */ char pad00[0xE0];
-    /* 0xE0 */ s32 handle; /* a load handle (script_op_415250_0) */
+    /* 0xE0 */ s32 handle; /* a load handle (script_op_anim2d_load) */
 } Anim2D;
 
 /* The 0xC4-byte 2D animation manager at g_anim2d (view, as game_36EB00's Anim2DMgr). */
@@ -118,25 +118,25 @@ extern UnkBank *D_005032D0;
 extern Anim2DMgr *g_anim2d;
 void anim2d_mgr_free(Anim2DMgr *mgr, s32 index);
 
-void image2d_set_visible(UnkBankEntry *entry, s32 value);
-void image2d_set_level(UnkBankEntry *entry, u16 value);
-void image2d_set_color(UnkBankEntry *entry, s32 channel, UnkRGBA *color, u16 frames, u16 packed);
-void image2d_set_flags(UnkBankEntry *entry, u32 bits, s32 mode);
-s32 image2d_is_animating(UnkBankEntry *entry);
+void image2d_set_visible(Image2DEntry *entry, s32 value);
+void image2d_set_level(Image2DEntry *entry, u16 value);
+void image2d_set_color(Image2DEntry *entry, s32 channel, UnkRGBA *color, u16 frames, u16 packed);
+void image2d_set_flags(Image2DEntry *entry, u32 bits, s32 mode);
+s32 image2d_is_animating(Image2DEntry *entry);
 void func_00340150(UnkBank *bank, s32 index);
-s32 script_op_layer2d(void); s32 script_op_415180_0(void); s32 script_op_415180_1(void); s32 script_op_415180_2(void);
-s32 script_op_415180_3(void); s32 script_op_415180_4(void); s32 script_op_415180_5(void); s32 script_op_415180_6(void);
-s32 script_op_415180_7(void); s32 script_op_415180_8(void); s32 script_op_415180_9(void); s32 script_op_415180_10(void);
-s32 script_op_415180_11(void); s32 script_op_415180_12(void); s32 script_op_415180_13(void); s32 script_op_415180_14(void);
-s32 script_op_415180_15(void); s32 script_op_415180_16(void); s32 script_op_415180_17(void); s32 script_op_415180_18(void);
-s32 script_op_415180_19(void); s32 script_op_415180_20(void); s32 script_op_415180_21(void); s32 script_op_415180_22(void);
-s32 script_op_415180_23(void); s32 script_op_415180_24(void); s32 script_op_415180_25(void); s32 script_op_415180_26(void);
-s32 script_op_415180_27(void); s32 script_op_bank(void); s32 script_op_4151F0_0(void); s32 script_op_4151F0_1(void);
-s32 script_op_4151F0_2(void); s32 script_op_4151F0_3(void); s32 script_op_4151F0_4(void); s32 script_op_4151F0_5(void);
-s32 script_op_4151F0_6(void); s32 script_op_4151F0_7(void); s32 script_op_4151F0_8(void); s32 script_op_4151F0_9(void);
-s32 script_op_4151F0_10(void); s32 script_op_4151F0_11(void); s32 script_op_4151F0_12(void); s32 script_op_4151F0_13(void);
-s32 script_op_4151F0_14(void); s32 script_op_4151F0_15(void); s32 script_op_4151F0_16(void); s32 script_op_4151F0_17(void);
-s32 func_002BAC90(void); s32 func_002BACC0(void); s32 script_op_anim2d(void); s32 script_op_415250_0(void);
+s32 script_op_layer2d(void); s32 script_op_layer2d_load(void); s32 script_op_layer2d_set_flags(void); s32 script_op_layer2d_free(void);
+s32 script_op_layer2d_load_range(void); s32 script_op_layer2d_free_range(void); s32 script_op_layer2d_setup(void); s32 script_op_layer2d_show(void);
+s32 script_op_layer2d_rotate(void); s32 script_op_layer2d_move(void); s32 script_op_layer2d_scale(void); s32 script_op_layer2d_fade_alpha(void);
+s32 script_op_layer2d_fade_color(void); s32 script_op_layer2d_set_record(void); s32 script_op_layer2d_set_key(void); s32 script_op_layer2d_set_layer(void);
+s32 script_op_layer2d_add_wave(void); s32 script_op_layer2d_set_text(void); s32 script_op_layer2d_clear_text(void); s32 script_op_415180_18(void);
+s32 script_op_415180_19(void); s32 script_op_layer2d_attach_image2d(void); s32 script_op_layer2d_copy_model(void); s32 script_op_layer2d_load_series(void);
+s32 script_op_layer2d_set_model_id(void); s32 script_op_layer2d_exists_jump(void); s32 script_op_415180_25(void); s32 script_op_layer2d_attach_stage_entry(void);
+s32 script_op_layer2d_detach(void); s32 script_op_image2d(void); s32 script_op_image2d_load(void); s32 script_op_image2d_free_range(void);
+s32 script_op_image2d_set_visible(void); s32 script_op_image2d_set_key(void); s32 script_op_image2d_set_level(void); s32 script_op_4151F0_5(void);
+s32 script_op_4151F0_6(void); s32 script_op_image2d_rotate(void); s32 script_op_image2d_move(void); s32 script_op_image2d_scale(void);
+s32 script_op_image2d_fade_color(void); s32 script_op_image2d_set_flags(void); s32 script_op_4151F0_12(void); s32 script_op_4151F0_13(void);
+s32 script_op_image2d_wait_animating(void); s32 script_op_4151F0_15(void); s32 script_op_image2d_set_script(void); s32 script_op_image2d_clear_script(void);
+s32 script_op_movie(void); s32 script_op_movie_play(void); s32 script_op_anim2d(void); s32 script_op_anim2d_load(void);
 s32 script_op_anim2d_free(void);
 }
 
@@ -148,7 +148,7 @@ typedef struct UnkVec2f2B7 {
 
 /* Intersects the line b + s*a with the line d + t*c (directions a and c); 0 when they are
    parallel, else 1 with the crossing point in out. */
-extern "C" s32 func_002B7750(UnkVec2f2B7 *out, UnkVec2f2B7 a, UnkVec2f2B7 b, UnkVec2f2B7 c, UnkVec2f2B7 d) {
+extern "C" s32 line2d_intersect(UnkVec2f2B7 *out, UnkVec2f2B7 a, UnkVec2f2B7 b, UnkVec2f2B7 c, UnkVec2f2B7 d) {
     f32 det = c.x * a.y - c.y * a.x;
     f32 t;
     f32 ay;
@@ -174,38 +174,38 @@ extern "C" s32 func_002B7750(UnkVec2f2B7 *out, UnkVec2f2B7 a, UnkVec2f2B7 b, Unk
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7750);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", line2d_intersect);
 #endif
 
-extern "C" s32 func_002B7880(s32 from, s32 to, s32 t);
+extern "C" s32 color_lerp_mmi(s32 from, s32 to, s32 t);
 
-/* Blends two packed colours (func_002B7880). */
-extern "C" s32 func_002B7870(s32 from, s32 to, s32 t) {
-    return func_002B7880(from, to, t);
+/* Blends two packed colours (color_lerp_mmi). */
+extern "C" s32 color_lerp(s32 from, s32 to, s32 t) {
+    return color_lerp_mmi(from, to, t);
 }
 
 /* Blends the 8 bytes of two packed colours with MMI instructions: from + ((to - from) * t >> 8)
  * per byte, t from 0 to 256. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7880);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", color_lerp_mmi);
 
 /* Sets a heap up (heap, base, end, slot count, slot table or NULL to allocate one, alignment,
  * flag): an empty table, the base rounded up to the alignment, top at the base. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B78D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_init);
 
 /* Takes a block of the size rounded up to the heap's alignment: at the top when it fits (packing
  * the slot table first when it is full), else in the first gap between used blocks; returns its
- * address, or 0 with D_0048FD30 set (1 no room, 2 table full, 5 past the end). */
+ * address, or 0 with g_heap_error set (1 no room, 2 table full, 5 past the end). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_alloc);
 
 /* A block of the heap: its data and size (a multiple of 16; 0 data is free). */
-typedef struct UnkHeapSlot {
+typedef struct HeapBlock {
     /* 0x0 */ u8 *data;
     /* 0x4 */ u32 size;
-} UnkHeapSlot;
+} HeapBlock;
 
-/* The block heap func_002B78D0 sets up (view; 0x2C bytes). */
-typedef struct UnkBlockHeap {
-    /* 0x00 */ UnkHeapSlot *slots;
+/* The block heap heap_init sets up (view; 0x2C bytes). */
+typedef struct BlockHeap {
+    /* 0x00 */ HeapBlock *slots;
     /* 0x04 */ s32 maxSlot;  /* the slot count - 1 */
     /* 0x08 */ u8 *rawBase; /* the base before alignment */
     /* 0x0C */ u8 *base;
@@ -214,16 +214,16 @@ typedef struct UnkBlockHeap {
     /* 0x18 */ u32 alignMask; /* ~alignAdd */
     /* 0x1C */ s32 last; /* the last used slot */
     /* 0x20 */ u8 *top;  /* the end of the last block */
-} UnkBlockHeap;
+} BlockHeap;
 
-extern "C" s32 func_002B8150(UnkBlockHeap *heap, void *data);
+extern "C" s32 heap_find_slot(BlockHeap *heap, void *data);
 
 #ifdef NON_MATCHING
 /* Packs the used slots of the heap's slot table to its front, in order, and clears the rest;
  * 0 when there was nothing to move, else 1. */
-extern "C" s32 func_002B7CB0(UnkBlockHeap *heap) {
-    UnkHeapSlot *to;
-    UnkHeapSlot *from;
+extern "C" s32 heap_compact_slots(BlockHeap *heap) {
+    HeapBlock *to;
+    HeapBlock *from;
     s32 n;
     s32 i;
 
@@ -245,8 +245,8 @@ extern "C" s32 func_002B7CB0(UnkBlockHeap *heap) {
             from++;
         }
         while (from->data != NULL) {
-            UnkHeapSlot *dst;
-            UnkHeapSlot *src;
+            HeapBlock *dst;
+            HeapBlock *src;
 
             src = from++;
             dst = to++;
@@ -264,13 +264,13 @@ extern "C" s32 func_002B7CB0(UnkBlockHeap *heap) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7CB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_compact_slots);
 #endif
 
 /* Frees the block holding `data`; when it was the last used one, the last used slot and the top
- * move down to the used block below it (D_0048FD30 = 5 when that overflows the heap). */
-extern "C" void heap_free(UnkBlockHeap *heap, void *data) {
-    s32 index = func_002B8150(heap, data);
+ * move down to the used block below it (g_heap_error = 5 when that overflows the heap). */
+extern "C" void heap_free(BlockHeap *heap, void *data) {
+    s32 index = heap_find_slot(heap, data);
     s32 i;
 
     if (index < 0) {
@@ -293,7 +293,7 @@ extern "C" void heap_free(UnkBlockHeap *heap, void *data) {
     if (i >= 0) {
         heap->top = heap->slots[i].data + heap->slots[i].size;
         if (heap->top > heap->end) {
-            D_0048FD30 = 5;
+            g_heap_error = 5;
         }
     } else {
         heap->top = heap->base;
@@ -302,14 +302,14 @@ extern "C" void heap_free(UnkBlockHeap *heap, void *data) {
 
 /* Makes slot `index` free for a new block by moving the used slots above it up by one; 0 when
  * the table has no free slot left, else 1 (the last used index grows to cover it). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7ED0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_insert_slot);
 
 #ifdef NON_MATCHING
 /* Moves the block holding `data` down to the end of the used block below it; returns where it
- * now is, or 0 (D_0048FD30 = 5) when the heap overflows. */
-extern "C" u8 *func_002B7FB0(UnkBlockHeap *heap, void *data) {
-    s32 index = func_002B8150(heap, data);
-    UnkHeapSlot *slots = heap->slots;
+ * now is, or 0 (g_heap_error = 5) when the heap overflows. */
+extern "C" u8 *heap_move_down(BlockHeap *heap, void *data) {
+    s32 index = heap_find_slot(heap, data);
+    HeapBlock *slots = heap->slots;
     s32 i = index - 1;
     u8 *dst;
 
@@ -322,7 +322,7 @@ extern "C" u8 *func_002B7FB0(UnkBlockHeap *heap, void *data) {
     } else {
         i = 0;
     }
-    UnkHeapSlot *slot = &slots[index];
+    HeapBlock *slot = &slots[index];
     if (dst != slot->data) {
         __int128 *from = (__int128 *)slot->data;
         __int128 *to = (__int128 *)dst;
@@ -335,7 +335,7 @@ extern "C" u8 *func_002B7FB0(UnkBlockHeap *heap, void *data) {
         if (heap->top == slot->data + slot->size) {
             heap->top = dst + slot->size;
             if (heap->end < heap->top) {
-                D_0048FD30 = 5;
+                g_heap_error = 5;
                 return NULL;
             }
         }
@@ -350,7 +350,7 @@ extern "C" u8 *func_002B7FB0(UnkBlockHeap *heap, void *data) {
                 heap->last = next;
                 heap->top = slots[i + 1].data + slots[i + 1].size;
                 if (heap->end < heap->top) {
-                    D_0048FD30 = 5;
+                    g_heap_error = 5;
                     return NULL;
                 }
             }
@@ -360,16 +360,16 @@ extern "C" u8 *func_002B7FB0(UnkBlockHeap *heap, void *data) {
     return slots[index].data;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7FB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_move_down);
 #endif
 
 /* Index of the slot whose block starts at `data`, searching from the middle of the used slots
  * towards the address; -1 when no block starts there (or data is NULL). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B8150);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_find_slot);
 
 /* Fills three words: the number of used blocks, the free bytes (the gaps and the space above
  * the top) and the largest of them. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B8280);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_get_stats);
 
 /* Runs layer opcode g_script_subop through jtbl_00415180. */
 s32 script_op_layer2d(void) {
@@ -380,7 +380,7 @@ s32 script_op_layer2d(void) {
 /* Creates unit op[0..1] + 0x20 of g_layer2d from model (group, id), first loading the model's
  * file over several steps (func_002B17D0) when no unit has it; bit 7 of the mode gives the unit
  * no model id. Returns 1 when done, 0x80 to run again next frame. */
-s32 script_op_415180_0(void) {
+s32 script_op_layer2d_load(void) {
     u8 group = g_script_data.code[4];
     s16 index = g_script_data.code[2] | (g_script_data.code[3] << 8);
     u16 id = g_script_data.code[5] | (g_script_data.code[6] << 8);
@@ -417,10 +417,10 @@ s32 script_op_415180_0(void) {
                 return 0x80;
             }
         }
-        D_004935B8 = -1;
+        g_script_layer2d_load = -1;
         if (layer2d_find_unit_by_model_id(g_layer2d, *key) == 0) {
-            D_004935B8 = func_002B17D0(0, group, id);
-            if (D_004935B8 < 0) {
+            g_script_layer2d_load = func_002B17D0(0, group, id);
+            if (g_script_layer2d_load < 0) {
                 g_script_data.pos += 6;
                 __dl__FPv(key);
                 return 1;
@@ -428,12 +428,12 @@ s32 script_op_415180_0(void) {
         }
         g_script_data.step++;
     case 1:
-        if (D_004935B8 >= 0 && func_002B1F30(D_004935B8) == 0) {
+        if (g_script_layer2d_load >= 0 && func_002B1F30(g_script_layer2d_load) == 0) {
             break;
         }
         g_script_data.step++;
     case 2:
-        data = func_002B1EA0(D_004935B8);
+        data = func_002B1EA0(g_script_layer2d_load);
         layer2d_unit_create(g_layer2d, slot, key, data, flags);
         if (data != NULL) {
             func_0014F610(data);
@@ -446,11 +446,11 @@ s32 script_op_415180_0(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_load);
 #endif
 
 /* Sets the high half of unit op[0]'s flags (layer2d_unit_set_flags, mode op[3]). */
-s32 script_op_415180_1(void) {
+s32 script_op_layer2d_set_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Layer2DUnit *unit = g_layer2d->units[(u16)(op[0] + 0x20)];
     u32 bits = unit->flags;
@@ -461,7 +461,7 @@ s32 script_op_415180_1(void) {
 }
 
 /* Frees unit op[0] + 0x20 unless op[0] is 0xFF. */
-s32 script_op_415180_2(void) {
+s32 script_op_layer2d_free(void) {
     u8 raw = g_script_data.code[2];
     s16 index = raw;
     u16 slot = index + 0x20;
@@ -472,13 +472,13 @@ s32 script_op_415180_2(void) {
     return 1;
 }
 
-/* As script_op_415180_0 for every unit from op[0] to op[1], all from one model file; the load
+/* As script_op_layer2d_load for every unit from op[0] to op[1], all from one model file; the load
  * handle waits in script register 0 (D_0048FDB4) between steps (m2c draft). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_3);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_load_range);
 
 #ifdef NON_MATCHING
 /* Frees the units from u16 op[0..1] to u16 op[2..3] (+ 0x20). */
-s32 script_op_415180_4(void) {
+s32 script_op_layer2d_free_range(void) {
     s32 last = (g_script_data.code[5] << 8) + g_script_data.code[4] + 0x20;
     s32 i;
     for (i = (g_script_data.code[3] << 8) + g_script_data.code[2] + 0x20; i <= last; i++) {
@@ -488,13 +488,13 @@ s32 script_op_415180_4(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_4);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_free_range);
 #endif
 
 #ifdef NON_MATCHING
 /* Sets a unit up (layer2d_unit_setup) with a record, a layer (0xFF keeps the unit's), x, y, a
  * scale and the high half of its flags. */
-s32 script_op_415180_5(void) {
+s32 script_op_layer2d_setup(void) {
     s16 x = g_script_data.code[6] | (g_script_data.code[7] << 8);
     u16 index = g_script_data.code[2] | (g_script_data.code[3] << 8);
     u16 sx = g_script_data.code[10] | (g_script_data.code[11] << 8);
@@ -521,12 +521,12 @@ s32 script_op_415180_5(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_5);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_setup);
 #endif
 
 #ifdef NON_MATCHING
 /* Shows or hides unit op[0] (layer2d_unit_show). */
-s32 script_op_415180_6(void) {
+s32 script_op_layer2d_show(void) {
     u8 *op = &g_script_data.code[2];
     Layer2DUnit *unit = g_layer2d->units[(u16)(op[0] + 0x20)];
     if (unit != NULL ? true : false) {
@@ -536,11 +536,11 @@ s32 script_op_415180_6(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_6);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_show);
 #endif
 
 /* Turns unit op[0] to the angle z / 1000 over a time (func_002B0870). */
-s32 script_op_415180_7(void) {
+s32 script_op_layer2d_rotate(void) {
     UnkLayerVec4 rot;
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 z = (s16)((op[2] << 8) | op[1]) / 1000.0f;
@@ -561,7 +561,7 @@ s32 script_op_415180_7(void) {
 #ifdef NON_MATCHING
 /* Moves unit op[0..1] to (x, y) at depth 318 over a time (func_002B03F0); -0x8000 takes x or y
  * from script registers 0 and 1. */
-s32 script_op_415180_8(void) {
+s32 script_op_layer2d_move(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s16 index = op[0] | (op[1] << 8);
     s16 x = op[2] | (op[3] << 8);
@@ -588,13 +588,13 @@ s32 script_op_415180_8(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_8);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_move);
 #endif
 
 #ifdef NON_MATCHING
 /* Scales unit op[0..1] to (x / 256, y / 256) over a time (func_002AFF50); 0xFFFF takes x or y
  * from script registers 0 and 1. */
-s32 script_op_415180_9(void) {
+s32 script_op_layer2d_scale(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 sx = op[2] | (op[3] << 8);
     u16 sy = op[4] | (op[5] << 8);
@@ -625,13 +625,13 @@ s32 script_op_415180_9(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_scale);
 #endif
 
 #ifdef NON_MATCHING
 /* Fades the alpha of all four colour channels of a unit to op[4] over a time, then sets the
  * unit's flag bits 0x60000000 from the operand. */
-s32 script_op_415180_10(void) {
+s32 script_op_layer2d_fade_alpha(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 alpha = op[4];
     Layer2DUnit *unit = g_layer2d->units[(u16)((s16)(op[0] | (op[1] << 8)) + 0x20)];
@@ -652,13 +652,13 @@ s32 script_op_415180_10(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_fade_alpha);
 #endif
 
 #ifdef NON_MATCHING
 /* Fades colour channel op[1] of a unit to (r, g, b) scaled by 205 / 255 and an alpha over a
  * time (layer2d_unit_set_color). */
-s32 script_op_415180_11(void) {
+s32 script_op_layer2d_fade_color(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Layer2DUnit **slot = &g_layer2d->units[(u16)(op[0] + 0x20)];
     u8 alpha = op[5];
@@ -675,12 +675,12 @@ s32 script_op_415180_11(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_11);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_fade_color);
 #endif
 
 #ifdef NON_MATCHING
 /* Sets unit op[0]'s record to op[1] and marks it dirty. */
-s32 script_op_415180_12(void) {
+s32 script_op_layer2d_set_record(void) {
     s32 record = g_script_data.code[3];
     Layer2DUnit *unit = g_layer2d->units[(u16)(g_script_data.code[2] + 0x20)];
     if (unit != NULL ? true : false) {
@@ -691,12 +691,12 @@ s32 script_op_415180_12(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_12);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_set_record);
 #endif
 
 #ifdef NON_MATCHING
 /* Stores the signed byte op[1] in unit op[0]'s key word (store_s32). */
-s32 script_op_415180_13(void) {
+s32 script_op_layer2d_set_key(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Layer2DUnit *unit = g_layer2d->units[(u16)(op[0] + 0x20)];
     if (unit != NULL ? true : false) {
@@ -706,12 +706,12 @@ s32 script_op_415180_13(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_13);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_set_key);
 #endif
 
 #ifdef NON_MATCHING
 /* Moves unit op[0] to layer op[1]. */
-s32 script_op_415180_14(void) {
+s32 script_op_layer2d_set_layer(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Layer2DUnit *unit = g_layer2d->units[(u16)(op[0] + 0x20)];
     if (unit != NULL ? true : false) {
@@ -721,13 +721,13 @@ s32 script_op_415180_14(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_14);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_set_layer);
 #endif
 
 #ifdef NON_MATCHING
 /* Gives unit op[0] a wave block (layer2d_unit_new_wave) of size (x, y) whose phase runs from
  * -pi to pi over a number of frames. */
-s32 script_op_415180_15(void) {
+s32 script_op_layer2d_add_wave(void) {
     u16 frames = (g_script_data.code[8] << 8) | g_script_data.code[7];
     Layer2DUnit *unit = g_layer2d->units[(u16)(g_script_data.code[2] + 0x20)];
     u16 x = (g_script_data.code[4] << 8) | g_script_data.code[3];
@@ -742,13 +742,13 @@ s32 script_op_415180_15(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_15);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_add_wave);
 #endif
 
 #ifdef NON_MATCHING
 /* Hands the text at a relative offset to func_003048C0 with the unit's slot, when the unit
- * exists; func_00304940 (script_op_415180_17) clears that text entry again. */
-s32 script_op_415180_16(void) {
+ * exists; func_00304940 (script_op_layer2d_clear_text) clears that text entry again. */
+s32 script_op_layer2d_set_text(void) {
     u8 *op = &g_script_data.code[2];
     u16 raw = g_script_data.code[2] | (g_script_data.code[3] << 8);
     u8 *text = op + (s16)(g_script_data.code[4] | (g_script_data.code[5] << 8)) + 2;
@@ -762,12 +762,12 @@ s32 script_op_415180_16(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_16);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_set_text);
 #endif
 
 #ifdef NON_MATCHING
 /* Clears the slot's entry of the text table D_004FDBD0 (func_00304940) when the unit exists. */
-s32 script_op_415180_17(void) {
+s32 script_op_layer2d_clear_text(void) {
     s32 slot = (u16)(g_script_data.code[2] + 0x20);
     if (g_layer2d->units[slot] != NULL ? true : false) {
         func_00304940(slot);
@@ -776,7 +776,7 @@ s32 script_op_415180_17(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_17);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_clear_text);
 #endif
 
 /* Does nothing but skip two operand bytes. */
@@ -794,7 +794,7 @@ s32 script_op_415180_19(void) {
 #ifdef NON_MATCHING
 /* Sets unit op[0] up with record op[1] and hangs its pose and its four colour channels from
  * entry op[2] of the image2d bank D_005032D0. */
-s32 script_op_415180_20(void) {
+s32 script_op_layer2d_attach_image2d(void) {
     s32 record = g_script_data.code[3];
     s32 slot = (u16)(g_script_data.code[2] + 0x20);
     Layer2DUnit *unit = g_layer2d->units[slot];
@@ -814,11 +814,11 @@ s32 script_op_415180_20(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_20);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_attach_image2d);
 #endif
 
 /* Gives unit op[1] unit op[0]'s model and record, with no sprite id. */
-s32 script_op_415180_21(void) {
+s32 script_op_layer2d_copy_model(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Layer2DUnit *from = g_layer2d->units[(u16)(op[0] + 0x20)];
     u16 record;
@@ -836,14 +836,14 @@ s32 script_op_415180_21(void) {
 /* Creates the units from op[0..1] to op[2..3] from consecutive model ids of one file (bit 7 of
  * op[6] steps the id's top byte instead), resuming over frames with its state in script
  * registers 0-3 (m2c draft). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_22);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_load_series);
 
 /* Gives the model of unit op[0..1] the id op[2..5] when no model has that id yet
  * (layer2d_find_slot_by_model_id) (m2c draft). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_23);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_set_model_id);
 
 /* Jumps to the s16 op[2..3] when unit op[0..1] exists. */
-s32 script_op_415180_24(void) {
+s32 script_op_layer2d_exists_jump(void) {
     u8 *op = &g_script_data.code[2];
     s32 slot = (u16)(g_script_data.code[2] | (g_script_data.code[3] << 8)) + 0x20;
     if (g_layer2d->units[slot] != NULL ? true : false) {
@@ -860,7 +860,7 @@ s32 script_op_415180_25(void) {
 
 /* Attaches a unit to a stage entry: flag bits 4-6 to 4 and the type to the entry index
  * stage_find_id gives for op[2] (layer2d_unit_attach_obj uses 2 for battle objects). */
-s32 script_op_415180_26(void) {
+s32 script_op_layer2d_attach_stage_entry(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot = (u16)(op[0] | (op[1] << 8)) + 0x20;
     s8 entry = stage_find_id(g_stage, op[2], 0);
@@ -873,8 +873,8 @@ s32 script_op_415180_26(void) {
     return 1;
 }
 
-/* Detaches a unit: clears flag bits 4-6 and the type (see script_op_415180_26). */
-s32 script_op_415180_27(void) {
+/* Detaches a unit: clears flag bits 4-6 and the type (see script_op_layer2d_attach_stage_entry). */
+s32 script_op_layer2d_detach(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot = (u16)(op[0] | (op[1] << 8)) + 0x20;
     Layer2DUnit *unit = g_layer2d->units[slot];
@@ -886,18 +886,18 @@ s32 script_op_415180_27(void) {
 
 /* Runs image2d opcode g_script_subop through jtbl_004151F0; the handlers work on the entries
  * of the image2d bank D_005032D0. */
-s32 script_op_bank(void) {
+s32 script_op_image2d(void) {
     return jtbl_004151F0[g_script_data.args[0]]();
 }
 
 /* Loads an image2d object into bank entry op[0] from a model file, freeing the entry first;
  * the file comes from the file queue when it is there, else through func_002B17D0 over steps
- * with its handle in D_004935C0 (m2c draft). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_4151F0_0);
+ * with its handle in g_script_image2d_load (m2c draft). */
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_load);
 
 #ifdef NON_MATCHING
 /* Frees the bank entries op[0] to op[1] (below 24) with func_00340150; returns 0x81. */
-s32 script_op_4151F0_1(void) {
+s32 script_op_image2d_free_range(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i;
     s32 last;
@@ -910,11 +910,11 @@ s32 script_op_4151F0_1(void) {
     return 0x81;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_4151F0_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_free_range);
 #endif
 
 /* Shows or hides bank entry op[0] (image2d_set_visible). */
-s32 script_op_4151F0_2(void) {
+s32 script_op_image2d_set_visible(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     image2d_set_visible(&D_005032D0->entries[op[0]], op[1]);
     g_script_data.pos += 2;
@@ -922,7 +922,7 @@ s32 script_op_4151F0_2(void) {
 }
 
 /* Stores the signed byte op[1] in bank entry op[0]'s key word (store_s32). */
-s32 script_op_4151F0_3(void) {
+s32 script_op_image2d_set_key(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     store_s32(&D_005032D0->entries[op[0]].key, (s8)op[1]);
     g_script_data.pos += 2;
@@ -930,7 +930,7 @@ s32 script_op_4151F0_3(void) {
 }
 
 /* Sets bank entry op[0]'s level (image2d_set_level). */
-s32 script_op_4151F0_4(void) {
+s32 script_op_image2d_set_level(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
     image2d_set_level(&D_005032D0->entries[index], (op[2] << 8) | op[1]);
@@ -947,13 +947,13 @@ s32 script_op_4151F0_6(void) {
 }
 
 /* Turns bank entry op[0] to the angle z / 1000 over a time (func_002B0870). */
-s32 script_op_4151F0_7(void) {
+s32 script_op_image2d_rotate(void) {
     UnkLayerVec4 rot;
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 z = (s16)((op[2] << 8) | op[1]) / 1000.0f;
     s32 time = (u16)((op[4] << 8) | op[3]);
     s32 mode = (u16)((op[6] << 8) | op[5]);
-    UnkBankEntry *item = &D_005032D0->entries[op[0]];
+    Image2DEntry *item = &D_005032D0->entries[op[0]];
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = z;
@@ -965,7 +965,7 @@ s32 script_op_4151F0_7(void) {
 
 #ifdef NON_MATCHING
 /* Moves bank entry op[0] to (x, y) at depth 318 over a time (func_002B03F0). */
-s32 script_op_4151F0_8(void) {
+s32 script_op_image2d_move(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s16 x = op[1] | (op[2] << 8);
     s16 y = op[3] | (op[4] << 8);
@@ -990,13 +990,13 @@ s32 script_op_4151F0_8(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_4151F0_8);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_move);
 #endif
 
 #ifdef NON_MATCHING
 /* Scales bank entry op[0] to (x / 256, y / 256) over a time (func_002AFF50); 0xFFFF takes x or
  * y from script registers 0 and 1. */
-s32 script_op_4151F0_9(void) {
+s32 script_op_image2d_scale(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 sy = op[3] | (op[4] << 8);
     s8 index = op[0];
@@ -1022,13 +1022,13 @@ s32 script_op_4151F0_9(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_4151F0_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_scale);
 #endif
 
 #ifdef NON_MATCHING
 /* Fades colour channel op[1] of bank entry op[0] to (r, g, b) scaled by 205 / 255 and an alpha
  * over a time (image2d_set_color). */
-s32 script_op_4151F0_10(void) {
+s32 script_op_image2d_fade_color(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
     UnkRGBA color;
@@ -1042,11 +1042,11 @@ s32 script_op_4151F0_10(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_4151F0_10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_fade_color);
 #endif
 
 /* Sets the high half of bank entry op[0]'s flags (image2d_set_flags, mode op[3]). */
-s32 script_op_4151F0_11(void) {
+s32 script_op_image2d_set_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
     image2d_set_flags(&D_005032D0->entries[index], ((op[2] << 8) | op[1]) << 16, op[3]);
@@ -1069,7 +1069,7 @@ s32 script_op_4151F0_13(void) {
 
 /* Returns 0x80 (run again next frame) while image2d_is_animating gives 0 for bank entry op[0],
  * so the script waits until an animation runs on the entry. */
-s32 script_op_4151F0_14(void) {
+s32 script_op_image2d_wait_animating(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (image2d_is_animating(&D_005032D0->entries[op[0]]) == 0) {
         return 0x80;
@@ -1083,10 +1083,10 @@ s32 script_op_4151F0_15(void) {
 }
 
 /* Points bank entry op[0]'s script (0xA4) at a relative offset and clears 0x9C and 0xA0. */
-s32 script_op_4151F0_16(void) {
+s32 script_op_image2d_set_script(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 *script = op + (s16)(op[1] | (op[2] << 8)) + 1;
-    UnkBankEntry *entry = &D_005032D0->entries[op[0]];
+    Image2DEntry *entry = &D_005032D0->entries[op[0]];
     entry->unk9C = 0;
     entry->unkA0 = 0;
     entry->script = script;
@@ -1095,9 +1095,9 @@ s32 script_op_4151F0_16(void) {
 }
 
 /* Clears bank entry op[0]'s script (0xA4) and the words 0x9C and 0xA0. */
-s32 script_op_4151F0_17(void) {
+s32 script_op_image2d_clear_script(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkBankEntry *entry = &D_005032D0->entries[op[0]];
+    Image2DEntry *entry = &D_005032D0->entries[op[0]];
     entry->unk9C = 0;
     entry->unkA0 = 0;
     entry->script = NULL;
@@ -1106,22 +1106,22 @@ s32 script_op_4151F0_17(void) {
 }
 
 /* Runs movie opcode g_script_subop & 0x7F through jtbl_00415240, all four entries of which
- * are func_002BACC0. */
-s32 func_002BAC90(void) {
+ * are script_op_movie_play. */
+s32 script_op_movie(void) {
     return jtbl_00415240[g_script_data.args[0] & 0x7F]();
 }
 
 /* Plays the movie cdrom0:\MOVIE\MOVnnn.PSS that op[0] picks (000-016) over several steps: stops
- * the game's sounds, creates D_00505770 (movie_buffers_init), retries the file until it opens,
+ * the game's sounds, creates g_movie_buffers (movie_buffers_init), retries the file until it opens,
  * runs movie_play and destroys the buffers, then brings the sounds back (m2c draft). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002BACC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_movie_play);
 
 #ifdef NON_MATCHING
 /* Runs 2D animation opcode g_script_subop through a local copy of the 35-handler table
  * D_00415250 (handlers in this unit and game_2BB7A0). */
 s32 script_op_anim2d(void) {
     s32 (*steps[35])(void) = {
-        script_op_415250_0, script_op_anim2d_free, script_op_anim2d_start, script_op_415250_3,
+        script_op_anim2d_load, script_op_anim2d_free, script_op_anim2d_start, script_op_415250_3,
         script_op_anim2d_enable, script_op_415250_5, script_op_415250_6, script_op_415250_7,
         script_op_415250_8, script_op_anim2d_move, script_op_anim2d_scale, script_op_anim2d_rotate,
         script_op_415250_12, script_op_415250_13, script_op_415250_14, script_op_anim2d_move_to_actor,
@@ -1140,7 +1140,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_anim2d);
 /* Loads item op[0] of g_anim2d: allocates it (anim2d_mgr_alloc), loads its file over steps with
  * the handle at 0xE0, then builds it and its resources (anim2d_mgr_load,
  * anim2d_res_create_marked); skipped when bit 5 of D_00493371 is set (m2c draft). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415250_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_anim2d_load);
 
 #ifdef NON_MATCHING
 /* Frees item op[0] of g_anim2d (anim2d_mgr_free) when it exists. */

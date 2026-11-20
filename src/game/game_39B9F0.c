@@ -84,7 +84,7 @@ extern "C" {
 extern UnkBits8 g_settings;
 extern UnkBits5Top D_00493372;
 void flag_clear(u16 flag);
-void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
+void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void func_003061A0(UnkBattleObj *obj, s32 x, s32 y, s32 w, s32 h);
 }
 
@@ -793,17 +793,17 @@ void func_0039FAE0(void) {
             flag_set(0x4B6);
             switch (D_00493372.top) {
             case 1:
-                func_002FF330(0x27, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(0x27, 0x40, 0, 120.0f);
                 break;
             case 2:
-                func_002FF330(0x28, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(0x28, 0x40, 0, 120.0f);
                 break;
             case 3:
-                func_002FF330(0x29, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(0x29, 0x40, 0, 120.0f);
                 break;
             case 0:
             default:
-                func_002FF330(0x26, 0x40, 0, 120.0f);
+                snd_channel_play_scaled(0x26, 0x40, 0, 120.0f);
                 break;
             }
         }
