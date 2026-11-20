@@ -665,8 +665,9 @@ s32 script_op_ring_text_ids(MsgBuf *pkt) {
 /* Message text (entry 106 of the 0x417200 table): a ring of five entries, six when game flag 0x4DC is
  * set (the byte tables D_00416CD0-D_00416CF0, or D_00416CF8-D_00416D18), around the menu index
  * at 0x0C of g_battle_mgr's object at 0x150 (index 0 without the object). Codes 0x320-0x323 take
- * the glyph pairs of the two entries before it, 0x324/0x325 its own pair from two other tables, 0x330 its label
- * byte (0x28-0x2D) and 0x326/0x327 the pair of the entry after it, all wrapping round the ring.
+ * the two table bytes of each of the two entries before it, 0x324/0x325 its own bytes from two
+ * other tables, 0x330 a fifth table's byte (0x28-0x2D) and 0x326/0x327 the bytes of the entry
+ * after it, all wrapping round the ring (msg_buf_put_u16 code, byte).
  * Which screen shows this ring is not read, so the function keeps its placeholder. */
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003563C0);
 
