@@ -22576,6 +22576,12 @@ extern "C" igObject* func_0015D610(igMetaObject* meta) {
     return func_0015D620(meta, g_default_mem_pool);
 }
 
+/* Makes an instance of the meta object's class in pool (when NULL, the pool named by _poolName
+   through func_00159640, else the default pool). NULL until the class is laid out (_validity bit
+   4) or when it is abstract; an _abstractProxy makes the proxy's class instead. The class's
+   _instanceFunction builds it, unless the core's byte at 0x0 is set: then a block of
+   _runTimeSize plus _sizeofSize comes from the pool's slot 0xC4, the object starts _runTimeSize
+   bytes in, and func_0015EF40 sets it up. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D620);
 
 extern "C" void func_0015F060(igObject* object, igMetaObject* meta);
@@ -22963,6 +22969,9 @@ extern "C" void func_0015E580(igMetaObject* meta) {
     }
 }
 
+/* Copies the class's vtable (_vTablePointer: any leading zero words, then the entries up to the
+   next zero) into a block from pool (the default pool when NULL) and points _vTablePointer at
+   the copy. Fails without a vtable, for an abstract class or when the allocation fails. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E660);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E780);
@@ -23325,6 +23334,9 @@ extern "C" void func_0015FA50(igObject* object) {
     }
 }
 
+/* The bytes an object takes in an IGB file, the size func_0015FBB0 writes: 0 when its meta (or
+   the meta's _writeProxy) is not _persistent, else the 8-byte header plus each field the class
+   adds to igObject's (field slot 0xBC). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015FAE0);
 
 extern "C" int func_0015C780(igMetaField* field, igObject* object, char* place, igIGBFile* file, bool swap);
