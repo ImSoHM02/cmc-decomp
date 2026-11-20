@@ -264,17 +264,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_75);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_76);
 
-/* The 14-byte card records of D_0041AB90 (game_38C400's UnkCardForm). */
-typedef struct UnkCardForm3AC {
-    /* 0x0 */ u16 type : 4;
-    /* 0x0 */ u16 sub : 8;
-    /* 0x0 */ u16 kind : 3;
-    /* 0x0 */ u16 unk0_15 : 1;
-    /* 0x2 */ char pad2[5];
-    /* 0x7 */ u8 unk07;
-    /* 0x8 */ char pad8[6];
-} UnkCardForm3AC;
-
 /* Two signed counts per entry of D_00423AC0, indexed by a card record's byte 7. */
 typedef struct UnkCardPair {
     /* 0x0 */ s16 a;
@@ -282,7 +271,6 @@ typedef struct UnkCardPair {
 } UnkCardPair;
 
 extern "C" {
-extern UnkCardForm3AC D_0041AB90[];
 extern UnkCardPair D_00423AC0[];
 s32 actor_resolve_code(s32 arg0, s32 arg1);
 }
@@ -293,7 +281,7 @@ s32 script_op_4243C0_77(void) {
     u8 type;
     u16 sub;
     u16 pair;
-    UnkCardForm3AC *form;
+    CardForm *form;
 
     actor_resolve_code(0xFB, 0);
     type = D_0041AB90[Actor_cardId(actor)].type;

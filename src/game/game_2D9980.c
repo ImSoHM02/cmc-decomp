@@ -10,6 +10,7 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/stage.h"
+#include "game/card.h"
 typedef struct UnkIdList UnkIdList;
 extern "C" {
 extern u16 D_00493860;
@@ -58,14 +59,6 @@ typedef struct UnkVarBlock {
     s32 words[11];
 } UnkVarBlock;
 
-/* A 14-byte record of the table at D_0041AB90, one per card (view). */
-typedef struct UnkCardRow {
-    /* 0x0 */ u16 unk0_0 : 4;
-    /* 0x0 */ u16 unk0_4 : 8;
-    /* 0x0 */ u16 unk0_12 : 4;
-    /* 0x2 */ char pad2[12];
-} UnkCardRow;
-
 extern "C" {
 
 extern UnkStageTable *g_board;
@@ -89,8 +82,6 @@ inline void release(void *p) {
 }
 void *operator_new(u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
-extern u8 g_card_data[][0x1C];
-extern UnkCardRow D_0041AB90[];
 extern UnkAttackNames D_00504090;
 extern UnkAngleTable D_004158C0;
 extern void *D_00486520;
@@ -322,12 +313,12 @@ s32 script_op_4157B0_31(void) {
     UnkActor *actor;
     StageEntry **entries = g_stage->entries;
     StageEntry *lead = entries[(actor = &g_board_actors[i])->entry];
-    u8 *record = g_card_data[g_battle_state.cards[g_current_actor].id];
+    CardData *record = &g_card_data[g_battle_state.cards[g_current_actor].id];
 
     if (i != 0 && i != 0x10 && op[1] == 0) {
         switch (g_script_data.step) {
         case 0:
-            D_00493860 = record[0x11] + 0x150;
+            D_00493860 = record->unk11 + 0x150;
             if (actor->info->owner == 1) {
                 D_00493860 += 0x200;
             }
@@ -455,10 +446,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_32);
 s32 script_op_4157B0_33(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i = actor_resolve_code(op[1], 0);
-    u8 *record;
+    CardData *record;
     UnkActor *actor = &g_board_actors[i];
 
-    record = g_card_data[i];
+    record = &g_card_data[i];
 
     if (flag_test(0x43A) != 0) {
         g_script_data.regs[0].w = op[0];
@@ -469,12 +460,12 @@ s32 script_op_4157B0_33(void) {
             UnkActorInfo *info = actor->info;
 
             if (info->bits10.bit3) {
-                g_script_data.regs[1].w = (record[1] & 0xF) * 5 + 0x120 + record[0x11];
+                g_script_data.regs[1].w = record->element * 5 + 0x120 + record->unk11;
             } else {
                 u16 id = info->id;
 
                 if (id == 0x115) {
-                    g_script_data.regs[1].w = (record[1] & 0xF) + 0x180;
+                    g_script_data.regs[1].w = record->element + 0x180;
                 } else {
                     g_script_data.regs[1].w = id;
                 }
@@ -489,12 +480,12 @@ s32 script_op_4157B0_33(void) {
         g_script_data.regs[0].w = op[0];
         info = actor->info;
         if (info->bits10.bit3) {
-            g_script_data.regs[1].w = (record[1] & 0xF) * 5 + 0x120 + record[0x11];
+            g_script_data.regs[1].w = record->element * 5 + 0x120 + record->unk11;
         } else {
             u16 id = info->id;
 
             if (id == 0x115) {
-                g_script_data.regs[1].w = (record[1] & 0xF) + 0x180;
+                g_script_data.regs[1].w = record->element + 0x180;
             } else if (g_script_data.regs[0].w == 10) {
                 if (actor == g_attack.attacker) {
                     if (flag_test(0x481) != 0) {
@@ -968,7 +959,7 @@ s32 script_op_4157B0_49(void) {
             }
             card = rank + (actor->element << 2) + 0x136;
         }
-        if (D_0041AB90[card].unk0_4 == 0) {
+        if (D_0041AB90[card].sub == 0) {
             actor_set_card(actor, g_battle_state.cards[id].id, 1);
             g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
             g_script_data.regs[2].w = actor->info->owner;

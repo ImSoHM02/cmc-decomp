@@ -613,14 +613,7 @@ typedef struct UnkActorTemp34A {
     /* 0x240 */ UnkActorInfo infoData;
 } UnkActorTemp34A;
 
-/* A 14-byte record of the card table at D_0041AB90 (view). */
-typedef struct UnkCardRow34A {
-    /* 0x0 */ u8 unk0;
-    /* 0x1 */ char pad1[13];
-} UnkCardRow34A;
-
 extern "C" {
-extern UnkCardRow34A D_0041AB90[];
 void *__ct__12UnkActorBaseFv(u8 *object);
 void __ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
@@ -659,7 +652,7 @@ s32 func_0034DD40(MsgBuf *pkt) {
     } else {
         record = id;
     }
-    type = D_0041AB90[Actor_cardRecordId(actor)].unk0 & 0xF;
+    type = D_0041AB90[Actor_cardRecordId(actor)].type;
     copy->info = &tmp.infoData;
     memcpy((u8 *)copy + 0x134, (u8 *)actor + 0x134, 0x3C);
     memcpy(copy->info, actor->info, 0x24);

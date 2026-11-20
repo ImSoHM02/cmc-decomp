@@ -6,7 +6,7 @@
 /* The card tables (docs/game-engine.md, "Battle actors"). */
 
 /* A 0x1C-byte card record of g_card_data (313 of them, by card id; card_data_get in game_38C400
- * returns one). Read by game_2D2310, game_2E1850, game_34A070, game_353BD0, game_37E970,
+ * returns one). Read by game_2D2310, game_2D9980, game_2E1850, game_34A070, game_353BD0, game_37E970,
  * game_38C400 and game_3AC190. */
 typedef struct CardData {
     /* 0x00 */ u8 unk00; /* nonzero for a real card (game_2D2310) */
@@ -27,11 +27,32 @@ typedef struct CardData {
     /* 0x1B */ u8 unk1B; /* script register value + 0xAF when nonzero (game_37E970) */
 } CardData;
 
+/* A 14-byte card form record of D_0041AB90, one per card record id (Actor_cardId,
+ * Actor_cardRecordId). Read by game_2D2310, game_2D9980, game_34A070, game_35A5E0, game_37E970,
+ * game_38C400, game_3A63C0 and game_3AC190. */
+typedef struct CardForm {
+    /* 0x0 */ u16 type : 4; /* game_3A63C0's attr */
+    /* 0x0 */ u16 sub : 8; /* game_3A63C0's value, game_2D2310's kind */
+    /* 0x0 */ u16 kind : 3;
+    /* 0x0 */ u16 unk0_15 : 1;
+    /* 0x2 */ u8 flags02; /* bit 4 tested by game_35A5E0 */
+    /* 0x3 */ u8 mask;
+    /* 0x4 */ char pad4[2];
+    /* 0x6 */ u8 unk06_0 : 5; /* game_35A5E0 compares it with 0x15 */
+    /* 0x7 */ u8 unk07; /* the index of D_00423AC0 (actor_effect_apply) */
+    /* 0x8 */ s16 cost; /* game_37E970 */
+    /* 0xA */ u8 unk0A;
+    /* 0xB */ u8 unk0B_0 : 4;
+    /* 0xB */ u8 minLevel : 4;
+    /* 0xC */ char padC[2];
+} CardForm;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 extern CardData g_card_data[313];
+extern CardForm D_0041AB90[];
 
 CardData *card_data_get(s32 index);
 

@@ -881,23 +881,14 @@ extern u8 g_battle_player;
 extern UnkPlayer D_004906A8[];
 }
 
-/* A 14-byte record of the card table at D_0041AB90 (view): a signed cost at 0x8
- * (script_op_4594B0_12). */
-typedef struct UnkCardRow37E {
-    /* 0x0 */ char pad0[8];
-    /* 0x8 */ s16 cost;
-    /* 0xA */ char padA[4];
-} UnkCardRow37E;
-
 extern "C" {
-extern UnkCardRow37E D_0041AB90[];
 extern u16 D_00504148;
 extern s16 D_005051AC;
 }
 
 /* The card record of id `id`: all 159 reads of D_0041AB90 in the game add the field offset at
  * the load, never to the symbol (needs a ruling, gamebig10). */
-static inline UnkCardRow37E *Card_row(u16 id) {
+static inline CardForm *Card_row(u16 id) {
     return &D_0041AB90[id];
 }
 

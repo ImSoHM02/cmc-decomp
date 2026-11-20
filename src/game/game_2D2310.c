@@ -1391,13 +1391,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_13);
 
 extern "C" {
 extern UnkActorInfo *D_00503120;
-typedef struct UnkCardForm2D2 {
-    /* 0x0 */ u16 : 4;
-    /* 0x0 */ u16 kind : 8;
-    /* 0x0 */ u16 : 4;
-    /* 0x2 */ char pad2[0xC];
-} UnkCardForm2D2;
-extern UnkCardForm2D2 D_0041AB90[];
 }
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_14);
 
@@ -1466,7 +1459,7 @@ s32 script_op_4157B0_15(void) {
             }
             id = step + actor->element * 4 + 0x136;
         }
-        if (D_0041AB90[id].kind == 1) {
+        if (D_0041AB90[id].sub == 1) {
             card->unk6_5 = 0;
             card->flag4 = 0;
             actor->info->bits10.bit4 = 0;
