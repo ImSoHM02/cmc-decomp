@@ -33,18 +33,21 @@ typedef struct UnkLoader {
     /* 0x2C */ s32 delay; /* a float in file_queue_update; cleared as a word here */
 } UnkLoader;
 
-/* The state of the shop opcodes (D_00504170; view). */
+/* D_00504170 (view): points the player spreads over three rows of a menu (script_op_424660_8).
+ * After a level-up (script_op_424660_7: 3 points) the rows add to the player's nibbles at 0x24
+ * and 0x25 (script_op_424660_9); script_op_424660_40/_42 use the same state with 200 points,
+ * row bases 0x32 and 0xA0 and the count at 0x04 for the money. */
 typedef struct UnkShopState {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;
+    /* 0x00 */ u16 row1Points;
+    /* 0x02 */ u16 row0Points;
     /* 0x04 */ u16 unk04;
     /* 0x06 */ char pad06[2];
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ u16 unk0C;
+    /* 0x08 */ s16 row1Base;
+    /* 0x0A */ s16 row0Base;
+    /* 0x0C */ u16 row2Points;
     /* 0x0E */ u8 unk0E;
     /* 0x0F */ char pad0F;
-    /* 0x10 */ u16 unk10;
+    /* 0x10 */ u16 pointsLeft;
     /* 0x12 */ char pad12;
     /* 0x13 */ u8 unk13;
 } UnkShopState;
@@ -174,13 +177,17 @@ s32 script_op_424660_6(void) {
 /* Script opcode: clears the counts at 0x00-0x04 and 0x0C of D_00504170 and sets 0x10 to 3. */
 s32 script_op_424660_7(void) {
     D_00504170.unk04 = 0;
-    D_00504170.unk02 = 0;
-    D_00504170.unk00 = 0;
-    D_00504170.unk0C = 0;
-    D_00504170.unk10 = 3;
+    D_00504170.row0Points = 0;
+    D_00504170.row1Points = 0;
+    D_00504170.row2Points = 0;
+    D_00504170.pointsLeft = 3;
     return 1;
 }
 
+/* Script opcode: the pad edits D_00504170's row points: up and down move the menu cursor over
+ * three rows, right spends a point on the row (the row plus the player's nibble stays below 10),
+ * left takes it back; start ends with a jump by op[0..1] when no points are left, else by
+ * op[2..3] plus 2. Waits (0x80) while nothing is pressed. */
 #ifdef NON_MATCHING
 extern "C" s32 script_op_424660_8(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -207,32 +214,32 @@ extern "C" s32 script_op_424660_8(void) {
         cursor->unk0C = cursor->value;
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (D_00486652 & 0x20) {
-        if (D_00504170.unk10 > 0) {
+        if (D_00504170.pointsLeft > 0) {
             switch (cursor->value) {
             case 0:
-                if (D_00504170.unk02 + g_battle_state.players[idx].unk24_4 < 10) {
-                    D_00504170.unk02++;
+                if (D_00504170.row0Points + g_battle_state.players[idx].unk24_4 < 10) {
+                    D_00504170.row0Points++;
                     changed = 1;
-                    D_00504170.unk10--;
+                    D_00504170.pointsLeft--;
                     snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 } else {
                     snd_channel_play_scaled(3, 0x40, 0, 120.0f);
                 }
                 break;
             case 1:
-                if (D_00504170.unk00 + g_battle_state.players[idx].unk25_0 < 10) {
-                    D_00504170.unk00++;
+                if (D_00504170.row1Points + g_battle_state.players[idx].unk25_0 < 10) {
+                    D_00504170.row1Points++;
                     changed = 1;
-                    D_00504170.unk10--;
+                    D_00504170.pointsLeft--;
                     snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 } else {
                     snd_channel_play_scaled(3, 0x40, 0, 120.0f);
                 }
                 break;
             case 2:
-                if (D_00504170.unk0C + g_battle_state.players[idx].unk24_0 < 10) {
-                    D_00504170.unk0C++;
-                    D_00504170.unk10--;
+                if (D_00504170.row2Points + g_battle_state.players[idx].unk24_0 < 10) {
+                    D_00504170.row2Points++;
+                    D_00504170.pointsLeft--;
                     changed = 1;
                     snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 } else {
@@ -246,29 +253,29 @@ extern "C" s32 script_op_424660_8(void) {
     } else if (D_00486652 & 0x80) {
         switch (cursor->value) {
         case 0:
-            if (D_00504170.unk02 > 0) {
-                D_00504170.unk02--;
+            if (D_00504170.row0Points > 0) {
+                D_00504170.row0Points--;
                 changed = 1;
-                D_00504170.unk10++;
+                D_00504170.pointsLeft++;
                 snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             } else {
                 snd_channel_play_scaled(3, 0x40, 0, 120.0f);
             }
             break;
         case 1:
-            if (D_00504170.unk00 > 0) {
-                D_00504170.unk00--;
+            if (D_00504170.row1Points > 0) {
+                D_00504170.row1Points--;
                 changed = 1;
-                D_00504170.unk10++;
+                D_00504170.pointsLeft++;
                 snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             } else {
                 snd_channel_play_scaled(3, 0x40, 0, 120.0f);
             }
             break;
         case 2:
-            if (D_00504170.unk0C > 0) {
-                D_00504170.unk0C--;
-                D_00504170.unk10++;
+            if (D_00504170.row2Points > 0) {
+                D_00504170.row2Points--;
+                D_00504170.pointsLeft++;
                 changed = 1;
                 snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             } else {
@@ -277,7 +284,7 @@ extern "C" s32 script_op_424660_8(void) {
             break;
         }
     } else if (D_00486652 & 8) {
-        if (D_00504170.unk10 == 0) {
+        if (D_00504170.pointsLeft == 0) {
             g_script_data.pos += (s16)((op[1] << 8) | op[0]);
             return 1;
         }
@@ -296,17 +303,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_8);
 #endif
 
 /* NonMatching (docs/hard-functions.md): the actor address is scheduled before the first
- * nibble's load. Script opcode: adds the shop state's counts to the current player's nibbles at
- * 0x24/0x25, then levels the current actor up while its experience is 100 or more (as
+ * nibble's load. Script opcode: adds the row points of D_00504170 to the current player's
+ * nibbles at 0x24/0x25, then levels the current actor up while its experience is 100 or more (as
  * script_op_424660_5). */
 #ifdef NON_MATCHING
 extern "C" s32 script_op_424660_9(void) {
     UnkPlayer *player = &g_battle_state.players[(u8)(g_selected_actor / 2)];
     UnkActor *actor = &g_board_actors[g_selected_actor];
 
-    player->unk24_4 += D_00504170.unk02;
-    player->unk25_0 += D_00504170.unk00;
-    player->unk24_0 += D_00504170.unk0C;
+    player->unk24_4 += D_00504170.row0Points;
+    player->unk25_0 += D_00504170.row1Points;
+    player->unk24_0 += D_00504170.row2Points;
     flag_clear(0x4C9);
     while (actor->info->exp >= 100) {
         actor->info->exp -= 100;
@@ -772,14 +779,14 @@ s32 script_op_424660_39(void) {
 /* Script opcode: sets the starting values of D_00504170 (0xA0, 0x32, counts 0), the first player's
  * money to 400 and both D_00486672 entries to 0xCF0, 10, 3. */
 s32 script_op_424660_40(void) {
-    D_00504170.unk08 = 0xA0;
-    D_00504170.unk0A = 0x32;
+    D_00504170.row1Base = 0xA0;
+    D_00504170.row0Base = 0x32;
     D_00504170.unk04 = 0;
-    D_00504170.unk02 = 0;
-    D_00504170.unk00 = 0;
-    D_00504170.unk0C = 0;
+    D_00504170.row0Points = 0;
+    D_00504170.row1Points = 0;
+    D_00504170.row2Points = 0;
     g_battle_state.players[0].money = 0x190;
-    D_00504170.unk10 = 0xC8;
+    D_00504170.pointsLeft = 0xC8;
     D_00504170.unk0E = 0;
     D_00504170.unk13 = 0;
     D_00486672[0].unk00 = 0xCF0;
@@ -797,8 +804,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_41);
  * money to 400 plus the count at 0x04, at most 999. */
 s32 script_op_424660_42(void) {
     s32 v;
-    g_battle_state.players[0].unk1E = D_00504170.unk0A + D_00504170.unk02;
-    g_battle_state.players[0].unk20 = D_00504170.unk08 + D_00504170.unk00;
+    g_battle_state.players[0].unk1E = D_00504170.row0Base + D_00504170.row0Points;
+    g_battle_state.players[0].unk20 = D_00504170.row1Base + D_00504170.row1Points;
     v = D_00504170.unk04 + 400;
     if (v < 999) {
         g_battle_state.players[0].money = v;

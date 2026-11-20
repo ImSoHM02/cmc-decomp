@@ -3687,3 +3687,8 @@ script_op_424660_46	script_op_jump_if_leader_live	function	read36	jumps by op[0.
 func_003B7810	script_op_actor_info	function	read36	dispatcher of jtbl_00424B70 by g_script_subop; most handlers set an actor's info level, exp, bits, byte 7 or hp
 script_op_424B70_1	script_op_card_set_level	function	read36	sets the card record's level to op[1], adds op[2] to its exp, copies both to the actor's info
 script_op_424B70_8	script_op_actor_heal	function	read36	sets the actor's info hp to its maxHp and its state to 0
+script_op_424660_7	script_op_points_reset	function	read36	clears D_00504170's three row points and gives it 3 points to spend (pointsLeft 0x10)
+script_op_424660_8	script_op_points_edit	function	read36	pad up/down moves the row cursor, right/left spends or returns a point (row + player nibble < 10); was called a shop count opcode (gamebig8): no shop data is read
+script_op_424660_9	script_op_points_apply	function	read36	adds the three row points to the player's nibbles at 0x24/0x25, then levels the actor up as script_op_424660_5
+D_00504170	g_point_alloc	data	read36	the row points spent by script_op_424660_8 and added to the player's nibbles by script_op_424660_9
+UnkShopState@game_3B1960	PointAlloc	type	read36	type of D_00504170 (three row counts, two row bases, points left at 0x10)
