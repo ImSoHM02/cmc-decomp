@@ -255,8 +255,23 @@ s32 script_op_shop_close(void) {
     return 1;
 }
 
-/* Not read yet (asm, 2064 bytes): reads the shop card list g_shop_card_list and sorts with game_3D6B00,
- * with message tables and game flags; writes g_money and the menu fields D_004934D2..D_004934E0. */
+/* Builds the shop's card list g_shop_card_list (6-byte entries: card id, present bit) from card
+ * lists in the battle manager's message table (msg_get group 9; u16 ids ended by 0xFFFF) and the
+ * stock counts kept as 3-bit game values at flag 0x600 + card * 3 (returns 1).
+ * Game flag 0x471 (a debug shop): g_money = 99999 and every card of message 8 once.
+ * Flag 0x492: every card of message 15 once.
+ * Otherwise it restocks first, adding one (flag_inc_number, below 5) to each card of a list:
+ * message D_004906B9 once (flag 0x370); message 0x10 + i once flag 0x361 + i is set (i < 4,
+ * done flag 0x371 + i); message 0x17 + i while flag 0x36A + i is set (i < 5, done flag 0x37A + i),
+ * taking that one back (flag_dec_number) and clearing the done flag when 0x36A + i is clear
+ * again; card n of message 10 once flag 0x3A0 + n is set (done flag 0x3B0 + n). Then each card
+ * of message 8 goes in as many times as its stock (at most 240 entries), and sort_alloc,
+ * sort_add (keys: the low nibble of the card's g_card_data byte 1, then its id), sort_run and sort_read_u8 put
+ * the sorted order in D_004933B0.
+ * In every case it clears the menu fields D_004934D2, D_004934D4, D_004934D8 and D_004934E0,
+ * sets the count D_004934D6 and adds every present part record (state + 0xF08) to
+ * g_part_counts by that nibble: slotted parts to the byte per nibble and unk18, free ones to the
+ * halfword per nibble at 0x08 and unk1A. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_38);
 
 /* Not read yet (asm): a shop menu step over g_shop_card_list and the money, with sounds; it moves the
@@ -1041,8 +1056,18 @@ s32 script_op_list_card_to_regs(void) {
     return 1;
 }
 
-/* Not read yet (asm, 2048 bytes): pad-driven placement over the board actors with the format
- * "%d,%d,%d,%d"; it moves and turns actors (xform_move_to, xform_turn_to_angles). */
+/* Spins a card's model in place by 0.04 radians of yaw per call, placed and scaled by the card's
+ * 8-byte fit record (u16 scale, then x, y, z as s16) in message 0 of the battle manager's message
+ * group 0xB, the card being g_part_list[D_004934D2]; op[0] picks the placement, op[1] the actor
+ * (actor_resolve_code). Returns 1 after pos += 2.
+ * With game flag 0x482 (a developer tool) the pad edits the record first: g_pad pressed bits
+ * 0x80/0x20 x -/+1, 0x10/0x40 z -/+1, 0x1000/0x8000 y +/-1, 0x100/0x200 scale -/+1, and 8 prints
+ * the record as "%d,%d,%d,%d" (x, y, z, scale).
+ * The actor's stage entry node (g_stage, by the actor's 0x74) gets the new angles, each kept in
+ * -pi..pi. With op[0] 0 the node moves to the actor's position; otherwise the actor's offset at
+ * 0xB4 is the record's x and z turned by the yaw (sin, cos) and y, each / 10 * scale / 110, and
+ * the actor is scaled by scale / 110 (xform_scale_to). Last the actor turns to the same angles
+ * (xform_turn_to_angles). */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_66);
 
 /* Saves the board layout: for each of the 32 actors, info bit 2 says whether it is in use and its

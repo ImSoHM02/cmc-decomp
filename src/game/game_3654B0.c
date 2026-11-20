@@ -117,8 +117,11 @@ void func_003654B0(void) {
 void func_003654C0(void) {
 }
 
-/* Builds the board geometry kept at ref5C (quads through vtxwriter_put_quad over g_board) and returns it;
- * what it shows is not known yet. */
+/* Makes the flat border around the current grid that the board keeps at ref5C and returns its
+ * attribute set: a new igAttrSet with a blend function (flag 0x20000000), the texture, lighting and
+ * depth states set to 0 and an igGeometry of four quads (vtxwriter_put_quad, 16 vertices), all in the
+ * board's colour at 0x50. The quads lie at height 5 and reach 300 units out from each edge of the
+ * w x h grid (cells 10 units wide), their ends slanted so they meet at the corners. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003654D0);
 
 /* For each of the 32 used board actors (g_board_actors) with a second stage entry (actor +0x204), puts that entry
@@ -572,18 +575,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_hex_digit_uv);
  * and returns it; board_highlight_rebuild and board_highlight_show hand it to g_scene. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_highlight_build);
 
-/* Builds the move-range highlight and returns it: quads (vertex colours from board_quad_color_none
- * to board_quad_color_grey) over the cells whose flags match the mask, raised by the float, written
- * into the igAttrSet the board keeps at 0xC4 (its igGeometry children; blend function by flags
- * 0x60000000 from D_004419E0). Every caller (board_update, board_move_range_show,
- * script_op_list_actor_load_card) passes mask 1, the move-range cell flag, and 0.1, and stores the
- * result at board refC0. board_attack_highlight_build is the same code on the attrset at 0xBC. */
+/* Builds the move-range highlight (refC0) from the board's template model at refC4 and returns a new
+ * igAttrSet holding it; every caller passes (board, 1, 0, -1, 0x20000000, 0.1): the flag mask, two
+ * values, the blend mode flags and the height offset. The set gets a blend function from the mode
+ * flags (attrlist_add_blend_function), texture state 0, a texture bind and lighting state 0; of the
+ * template's attributes one kind gets the -1 at 0x24 and the other is switched on with the
+ * D_004419E0 pair the flags' bits 29-30 pick (off when they are clear); which of igTextureAttr and
+ * igBlendStateAttr is which, and what the 0 is for, is not read.
+ * Then each igGeometry child of the template is put on the cell under its bounding box centre
+ * (func_001D9970): its vertices' y becomes the cell's height * 1.25 + offset and its four vertex
+ * colours follow the cell's flags & mask: 0x10 orange, 1 light blue, 0x80 and 0x40 yellow (alpha
+ * 0x50 and 0x30), 0x20, 0x2000, 0x4000/0xC000 and the rest through board_quad_color_* (alpha 0x40).
+ * board_attack_highlight_build is the same code over the template at refBC. Callers: board_update,
+ * board_move_range_show, script_op_list_actor_load_card. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_move_highlight_build);
 
-/* Builds the attack-range highlight: board_move_highlight_build's code with one difference: it fills the
- * igAttrSet the board keeps at 0xBC. Every caller (board_update, script_op_board_new_ref,
- * script_op_list_actor_load_card) passes mask 0x10, the attack-range cell flag, and 0.1 or 0.15, and
- * stores the result at board refB8. */
+/* Builds the attack-range highlight the way board_move_highlight_build builds the move-range one;
+ * the only difference is the template model, the board's refBC instead of refC4. Every caller
+ * (board_update, script_op_board_new_ref, script_op_list_actor_load_card) passes mask 0x10, the
+ * attack-range cell flag, and 0.1 or 0.15, and stores the result at board refB8. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_attack_highlight_build);
 
 /* Builds a geometry of quads over the cells whose flags have `a`, sorted by height (board_sort_cells_by_height), with digit
