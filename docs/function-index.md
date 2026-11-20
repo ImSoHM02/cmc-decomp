@@ -8507,7 +8507,7 @@ Totals: 11089 functions (9279 C, 952 guarded, 858 asm); 4666 with a purpose, 223
 | `0x2C7AF0` | `script_op_memfile_load` | asm |  | Script opcode in steps: loads an archive file (file_load_start, waiting on file_load_done) and registers its data and size as a named memory file of g_stage (me... |  |
 | `0x2C7C50` | `script_op_memfile_free` | C |  | Script opcode: frees the memory file named by the string at offset 2 of the script (memfile_free) and moves past the string. Returns 1. | 13.1 |
 | `0x2C7CA0` | `script_op_marker` | C |  | Calls the handler of jtbl_00415500 (board markers, actor selection, cursor jumps) that g_script_subop picks and returns its result. | 4.1, 7.3 |
-| `0x2C7CD0` | `script_op_markers_load` | guarded 98.2% |  | NonMatching (docs/hard-functions.md): a paddub scheduled before two mov.s (6 words); with script_op_entry_load as asm the full build also puts the first entry_c... | 13.1 |
+| `0x2C7CD0` | `script_op_markers_load` | guarded 98.1% |  | NonMatching (docs/hard-functions.md): a paddub scheduled before two mov.s (6 words); with script_op_entry_load as asm the full build also puts the first entry_c... | 13.1 |
 | `0x2C80D0` | `script_op_415500_1` | C |  | Script opcode: func_00328FD0 with the script's signed bytes 2 and 3; refreshes with func_003270B0 unless they are 2 and 0. |  |
 | `0x2C8150` | `script_op_marker_to_center` | C |  | Script opcode: moves the marker g_board_markers to the middle of the board. | 7.4 |
 | `0x2C81E0` | `script_op_415500_3` | asm |  | A long (11,440-byte) opcode of the marker table, run in steps, that reads the pad, sets camera states and steps the board marker (board_marker_step); not read y... |  |
@@ -10980,7 +10980,7 @@ Totals: 11089 functions (9279 C, 952 guarded, 858 asm); 4666 with a purpose, 223
 | `0x3A4B00` | `hit_area_list_clear` | C |  | Clears a new 0x108-byte hit area list (script_op_hit_areas_init) and returns it. | 5.1 |
 | `0x3A4B30` | `hit_area_list_delete` | C |  | The hit area list's deleting destructor written out: deletes the 64 areas (hit_area_delete), then the list when flags > 0. |  |
 | `0x3A4BC0` | `hit_area_list_add` | C |  | Adds a new hit area to the list: allocates it, builds it with hit_area_build and puts it in the first empty slot. |  |
-| `0x3A4CC0` | `hit_area_list_assign` | C |  | Gives a free hit area with this id (unk0C 0) the values arg2 and arg3: the only one, or a random one when there are several (the generator first stepped D_00493... |  |
+| `0x3A4CC0` | `hit_area_list_assign` | C |  | Gives a free hit area with this id (no script yet) the value arg2 and the script: the only one, or a random one when there are several (the generator first step... |  |
 | `0x3A4E30` | `hit_area_list_find_next` | guarded 97.4% |  | Finds the next hit area after *out with this id: stores its index in *out and returns 1, else 0. |  |
 | `0x3A4EA0` | `hit_area_list_find_key` | asm |  | Finds the first hit area of `list` (64 pointers) whose byte 0x01 (not the id at 0x00 that hit_area_list_find_next compares) is `id`: stores its index in *out an... | 6 |
 | `0x3A4EF0` | `hit_area_list_find_flagged` | asm |  | Returns the index of the first hit area of `list` (64 pointers) whose rectangle (bytes 0x10-0x13) holds a board cell with flag 0x10, else -1. | 5.1, 6 |

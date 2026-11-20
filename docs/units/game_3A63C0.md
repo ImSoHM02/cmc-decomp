@@ -27,14 +27,13 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkHitAreaView` | 0x31 | The hit area at D_005055C0 as hit_grid_test_point sees it (game_39B9F0's UnkHitArea): 0x30 is set when the last tested point was inside. |
 | `EntryScale` | 0x10 | The scale script_op_entry_scale_xz passes to xform_scale_from_to: x and z, y fixed at 1. |
 | `UnkCardRange` | 0x4 | A card's 4-byte entry at D_00423AC2, picked by the card record's byte 7. |
-| `UnkEntryXform` |  | The object at a stage entry's 0xB0: a matrix at 0x20. |
 
 Game headers it includes:
 
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.

@@ -38,8 +38,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `RayProbe` |  | The ray probe state at g_ray_probe. |
 | `HitWait` | 0x10 | The 32 entries of g_hit_waits (bit 0 used, bit 1 done), followed by the u16 g_hit_waits_active. |
 | `UnkPanelFlags` | 0x1 | The flag byte at g_hit_sides. |
-| `UnkPanelItem` | 0x14 | A board area of g_hit_areas (view): a rectangle of cells, a value and its maximum, and a script script_op_panel_call runs. |
-| `UnkPanelList` | 0x108 | The 0x108-byte list of board areas at g_hit_areas, created by script_op_hit_areas_init. |
 | `UnkAngleTable` | 0x18 | The six angles script_op_target_turn walks through, in degrees. |
 | `UnkCardPair` | 0x4 | Two signed counts per entry of D_00423AC0, indexed by a card record's byte 7. |
 | `UnkGeomVisit` | 0x50 | The context func_003B0460 reads: only unkC (a node) is used there. |
@@ -48,11 +46,12 @@ Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
+- [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`.
 
 ## Globals
 
@@ -69,7 +68,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_hit_waits` | `0x5053B0` | (no comment yet) |
 | `g_hit_waits_active` | `0x5055B0` | (no comment yet) |
 | `g_hit_sides` | `0x5055B2` | (no comment yet) |
-| `g_hit_areas` | `0x5055B8` | (no comment yet) |
 | `g_board_timer_scan` | `0x505620` | (no comment yet) |
 | `g_ray_probe` | `0x505628` | (no comment yet) |
 

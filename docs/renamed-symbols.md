@@ -2681,7 +2681,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `D_00492858` | `g_part_records_backup` | data | data_46E620 | read38 |
 | `UnkSavedState` | `BattleStateCopies` | type | - | read38 |
 | `UnkStageLimits` | `StageValues` | type | - | read38 |
-| `UnkCardScale` | `CardPosition` | type | - | read38 |
 | `script_op_4174A0_26` | `script_op_card_marks_clear` | function | game/game_37E970 | read38 |
 | `script_op_4174A0_28` | `script_op_item_marks_rebuild` | function | game/game_37E970 | read38 |
 | `script_op_4174A0_30` | `script_op_menu_parts_take` | function | game/game_37E970 | read38 |

@@ -354,7 +354,7 @@ typedef struct UnkBattleCursor {
  * the script units read records 3, 4, 7 and 13 under the names below. */
 typedef struct BattleMgr {
     /* 0x0000 */ BattleObj *objs[84];
-    /* 0x0150 */ UnkBattleSide *sides[3];
+    /* 0x0150 */ UnkBattleSide *sides[3]; /* the first 3 of a 64-entry window table (0x150-0x24F) that the script units index by window number, up to 48 (ruling fold8) */
     /* 0x015C */ UnkBattleCursor *cursor;
     /* 0x0160 */ UnkBattleSide *side160; /* script_op_card_list_cursor_to_record sets unk0A and base */
     /* 0x0164 */ char pad0164[8];

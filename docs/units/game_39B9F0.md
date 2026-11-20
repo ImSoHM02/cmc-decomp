@@ -50,8 +50,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkBits05221` | 0x1 | (no comment yet) |
 | `UnkMenuFlags` | 0x1 | A flag byte with a three-bit step (view of D_00505222, as game_378090's). |
 | `UnkBits5Top` | 0x1 | A byte whose top three bits pick a sound (D_00493372). |
-| `HitArea` | 0x18 | A hit area, an item of the list g_hit_areas (view; game_3AC190 has more): a board rectangle with hit points (hp of maxHp; script_op_hit_area_jump_value compares hp * 100 / maxHp). |
-| `HitAreaList` | 0x108 | The hit area list g_hit_areas (view): 64 slots, the count and the current area. |
 | `UnkSubScript` | 0x1C | A sub-script slot: battle_side_start_script starts one (battle_pick_side_script finds the script). |
 | `UnkFlags21` | 0x2 | D_00505221 and D_00505222 are one object (a load after a store into it is repeated: battle_mgr_update_turn); D_00505220 before them may belong to it too. |
 | `UnkPlayerLevel` | 0x1 | The player record's byte at 0x1C as battle_player_timer_update reads it: two flags and a 6-bit level. |
@@ -64,7 +62,8 @@ Game headers it includes:
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`.
 
 ## Globals
 
@@ -460,7 +459,7 @@ Called from 1 function in other units (game_3AC190). Calls [`hit_area_build`](#h
 
 `0x3A4CC0`, 368 bytes, C.
 
-Gives a free hit area with this id (unk0C 0) the values arg2 and arg3: the only one, or a random one when there are several (the generator first stepped D_00493378 times).
+Gives a free hit area with this id (no script yet) the value arg2 and the script: the only one, or a random one when there are several (the generator first stepped D_00493378 times).
 
 Called from 1 function in other units (game_3AC190). Calls [`hit_area_list_find_next`](#hit_area_list_find_next); in other units [`rand_n`](game_2B2C00.md#rand_n).
 

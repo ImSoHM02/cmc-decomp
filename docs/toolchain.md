@@ -88,6 +88,8 @@ Also tested: 3.0b22-011126/-020123/-020716 in the `ps2_compilers` bundle are byt
 - Static objects: `__sinit_<file>` in `.init` constructs each in definition order and registers it with `__register_global_object` (`0x100A90`) through a 12-byte `.bss` link (alchinfra1, order2, sinit1). Many.
 - Static member functions mangle without `S` (`getClassMeta__8igWindowFv`); a class returned by value comes back through a hidden pointer in `a0` with `v0 = 0`; a 4-byte class copies through `lwc1`/`swc1` (alch1). Many.
 - Implicit constructors store each base's vtable in turn, then the members; implicit destructors store the class's vtable only when they have work; `delete` of a trivially destructible class calls `operator delete` without a null test (alch1). Many.
+- An empty user-declared destructor (`~T() {}`) still makes `delete p` test `p` for null and take the destructor path, 16 bytes more than for a trivially destructible class on 2.3-991202; the game's two `delete mgr->sides[n]` show it, so `UnkBattleSide` declares one (fold8). Few.
+- A `switch`'s jump table can list its case blocks in the reverse of their order in the code: in `func_001D4290` (alchemy_1C9820, 3.0b52) case 0 is the last block (aread3). Read the table, not the block order, before naming cases. Few.
 - Template members of 3.0b38/b52 are WEAK; 2.3-991202 binds an out-of-line inline copy with ELF binding 13, which GNU ld reads as GLOBAL; `cc.py` makes it WEAK (BU "Inline functions"). Many.
 - MWCC 2.3 C++ has no anonymous structs (`union { struct { int a, b; }; double d; }` fails) (types16). Few.
 - An `extern "C"` redeclaration keeps the linkage of the first declaration: a C++ `double sqrt(double)` seen first gives `sqrt__Fd` everywhere after (game50; MN 5). Many.
