@@ -546,8 +546,8 @@ mcGetEntSpace = 0x00290F40; // type:func size:0x108
 __ieee754_acos = 0x002914D8; // type:func size:0x728
 // double; tail target of asin
 __ieee754_asin = 0x00291C00; // type:func size:0x658
-// double; tail target of atan2
-__ieee754_atan2 = 0x00292258; // type:func size:0x420
+// double; tail target of fmod (was named atan2: bigname4)
+__ieee754_fmod = 0x00292258; // type:func size:0x420
 // double; tail target of pow, calls fabs, tail-calls __ieee754_sqrt
 __ieee754_pow = 0x00292678; // type:func size:0xF58
 // called by sin and cos
@@ -619,7 +619,7 @@ acos = 0x00297EA0; // type:func size:0x18
 // wrapper, tail-calls __ieee754_asin
 asin = 0x00297EB8; // type:func size:0x18
 // wrapper, tail-calls __ieee754_atan2
-atan2 = 0x00297ED0; // type:func size:0x18
+fmod = 0x00297ED0; // type:func size:0x18
 // wrapper, tail-calls __ieee754_sqrt
 sqrt = 0x00297F00; // type:func size:0x18
 // wrapper, tail-calls __ieee754_acosf

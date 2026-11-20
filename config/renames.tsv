@@ -5084,3 +5084,6 @@ vfunc58__10igDirEntryFv	vfunc58__10igDirEntryFP8igObject	function	fold15	slot 0x
 vfunc58__16igObjectDirEntryFv	vfunc58__16igObjectDirEntryFP8igObject	function	fold15	igObjectDirEntry slot 0x58: if the object is non-NULL, _refCount++ (the counterpart of slot 0x5C's release)
 # cdraft14, 2026-11-20
 script_op_4171B0_10	script_op_side_script_voice_wait	function	cdraft14	returns 1 once the side sub-script slot is inactive (D_00505386); otherwise counts down a 250-frame wait (190 when D_00505387 is 5), then waits for snd_voice_is_playing to go false and at step 6 (D_00505384) ends window D_0050538E's page (bit7 cleared, its object flag 4) before stepping on
+# orchestrator, 2026-11-21 (bigname4 finding)
+atan2	fmod	function	bigname4	the body is fdlibm fmod: (x*y)/(x*y) NaN path through dpmul/dpdiv, then the bit-by-bit remainder; no atan call
+__ieee754_atan2	__ieee754_fmod	function	bigname4	tail target of the wrapper above; fdlibm fmod body

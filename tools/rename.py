@@ -59,7 +59,7 @@ GAME = (0x2A7270, 0x3D8748)
 KEEP = {"config/renames.tsv", "config/functions_seed.txt", "config/sdk_names.txt",
         "config/alchemy_names.txt", "config/main.yaml", "config/cflags.txt",
         "config/undefined_syms_auto.txt", "config/undefined_funcs_auto.txt",  # written by the split
-        "docs/matching-log.md", "docs/hard-functions-done.md", "docs/proposed-names.md",
+        "docs/matching-log.md", "docs/open-work.md", "docs/hard-functions-done.md", "docs/proposed-names.md",
         "docs/renamed-symbols.md", "docs/function-index.md", "docs/recon.md", "docs/recut-study.md"}
 SPLAT_NAME = re.compile(r"^(func|D)_([0-9A-F]{8})$")
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
