@@ -1,6 +1,6 @@
 # read40 hand-off (game_3A63C0 naming)
 
-Rows: `config/renames.tsv` block `# read40, 2026-11-20` (44 function rows, 1 data, 2 type).
+Rows: `config/renames.tsv` block `# read40, 2026-11-20` (45 function rows, 1 data, 2 type).
 
 Functions left unnamed, in order of promise:
 - script_op_4243C0_42 (848 bytes, asm): writes bit fields at 0xFE of a struct from actor 0xFE's cell, func_0036AAD0 (board_timer_step) on the board, then D_004933B0 = actor 0xFE, count 1.
@@ -9,7 +9,7 @@ Functions left unnamed, in order of promise:
 - script_op_4243C0_29 (2848, asm): battle_attack_calc/roll and actor_effect_start over the attack state D_004FE10C.
 - script_op_4243C0_54 (1024, asm): ray_probe_cast and igTransform checks per board cell.
 - script_op_4243C0_61 (asm): colour of board entries over 0x303 cells; the exact cell test is not read.
-- script_op_4243C0_22, _26, _56, _59: comments only; their callees (func_00364D50, func_00397640, func_002AE8B0, func_0039AEE0) need names first.
+- script_op_4243C0_22, _56, _59: comments only; their callees (func_00364D50, func_00397640, func_0039AEE0) need names first.
 - script_op_4243C0_10 (fold5 owns the cell bits), _13/_14/_20 (operand skips), _16/_18/_35/_67/_68 (empty), _36 (bits10.bit6).
 
 Field proposals for shared headers:

@@ -431,7 +431,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_25);
 
 extern "C" s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 
-/* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand. */
+/* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand, which
+ * through scene_node_set_depth_off (flag 0) removes the igDepthStateAttrs of its attribute sets. */
 extern "C" s32 script_op_4243C0_26(void) {
     func_002AE8B0(g_stage->entries[D_004FE970[g_script_data.code[g_script_data.pos]]], 0);
     g_script_data.pos++;
