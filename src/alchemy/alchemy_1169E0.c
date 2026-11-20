@@ -19508,6 +19508,8 @@ void igNamedPoolTable::vfunc5C(int index, igMemoryPool* pool) {
     }
 }
 
+/* Returns the name of pool record index (0 to 39), or the default string D_00427ED0 out of
+   range. */
 const char* igNamedPoolTable::vfunc60(int index) {
     if (index >= 0 && index < 40) {
         return _records[index]._name;
@@ -19515,6 +19517,8 @@ const char* igNamedPoolTable::vfunc60(int index) {
     return D_00427ED0;
 }
 
+/* Returns the name of the record holding a pool, or the default string D_00427ED0 when none
+   does. */
 const char* igNamedPoolTable::vfunc64(igMemoryPool* key) {
     if (key != NULL) {
         for (int i = 0; i < 40; i++) {
@@ -19526,6 +19530,8 @@ const char* igNamedPoolTable::vfunc64(igMemoryPool* key) {
     return D_00427ED0;
 }
 
+/* Renames pool record index (up to 127 characters), and its igMemoryPoolInfo at word 0x84 when
+   it has one. */
 void igNamedPoolTable::vfunc68(int index, const char* name) {
     if (index >= 0 && index < 40) {
         igNamedPoolRecord* record = &_records[index];
@@ -19537,6 +19543,7 @@ void igNamedPoolTable::vfunc68(int index, const char* name) {
     }
 }
 
+/* Returns the index of the record with that name, or -1 (also for a NULL or empty name). */
 int igNamedPoolTable::vfunc6C(const char* name) {
     if (name != NULL && name[0] != 0) {
         for (int i = 0; i < 40; i++) {
@@ -19575,6 +19582,7 @@ int igNamedPoolTable::vfunc70(const char* name) {
     return -1;
 }
 
+/* Returns the index of the record holding a pool, or -1. */
 int igNamedPoolTable::vfunc74(igMemoryPool* key) {
     if (key != NULL) {
         for (int i = 0; i < 40; i++) {
@@ -19767,10 +19775,12 @@ igResult igNamedPoolTable::vfunc8C(int index, igMemoryPoolInfo* info, int create
     return result;
 }
 
+/* Sets the table's flags. */
 void igNamedPoolTable::vfunc90(int flags) {
     _flags = flags;
 }
 
+/* Activates every pool in the table (pool slot 0x70) and sets flag 8. */
 void igNamedPoolTable::vfunc94() {
     igNamedPoolRecord* record = _records;
     for (int i = 0; i < 40; i++, record++) {
@@ -19805,6 +19815,7 @@ void igNamedPoolTable::vfunc98() {
     this->vfunc90(this->_flags & ~8);
 }
 
+/* Resets (pool slot 0x74) every pool that only the table still references. */
 void igNamedPoolTable::vfunc9C() {
     igNamedPoolRecord* record = _records;
     for (int i = 0; i < 40; i++, record++) {
@@ -19815,6 +19826,8 @@ void igNamedPoolTable::vfunc9C() {
     }
 }
 
+/* Shuts the table down: slots 0xBC and 0xD0, slot 0xC8 on each record from the last, then empty
+   records with the default names. */
 void igNamedPoolTable::vfunc44() {
     vfuncBC();
     vfuncD0();
@@ -19825,12 +19838,15 @@ void igNamedPoolTable::vfunc44() {
     vfuncAC();
 }
 
+/* Empties the records and gives them the default names, then runs igObject's slot 0x30. */
 void igNamedPoolTable::vfunc30(bool reset) {
     memset(_records, 0, sizeof(_records));
     vfuncAC();
     igObject::vfunc30(reset);
 }
 
+/* Runs igObject's slot 0x0C, then slot 0xC8 on each record from the last, and empties the
+   records. */
 void igNamedPoolTable::vfunc0C() {
     igObject::vfunc0C();
     for (int i = 39; i >= 0; i--) {
@@ -19867,12 +19883,14 @@ void igNamedPoolTable::vfuncA0() {
     this->vfunc5C(3, D_00470908->_metaObjectPool);
 }
 
+/* Does nothing. */
 void igNamedPoolTable::vfuncA4() {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__16igNamedPoolTableFv);
 
 extern "C" const char* D_003F02C0[];
+/* Gives the 40 records their default names from the pool-name table D_003F02C0. */
 void igNamedPoolTable::vfuncAC() {
     for (int i = 0; i < 40; i++) {
         strncpy(this->_records[i]._name, D_003F02C0[i], 0x7F);
@@ -19986,6 +20004,7 @@ void igNamedPoolTable::vfuncBC() {
     }
 }
 
+/* Always succeeds. */
 igResult igNamedPoolTable::vfuncC0() {
     return D_0042B270;
 }
@@ -32721,6 +32740,7 @@ int igPsx2Media::vfunc78(const char* name, int length) {
     return 1;
 }
 
+/* Sets the initial count before the kernel semaphore exists; fails once it does. */
 igResult igPsx2Semaphore::vfunc60(unsigned int initCount) {
     if (_semaID == -1) {
         _initCount = initCount;
@@ -32729,10 +32749,12 @@ igResult igPsx2Semaphore::vfunc60(unsigned int initCount) {
     return D_0042B278;
 }
 
+/* Returns the initial count. */
 unsigned int igPsx2Semaphore::getInitCount() {
     return _initCount;
 }
 
+/* Sets the maximum count before the kernel semaphore exists; fails once it does. */
 igResult igPsx2Semaphore::vfunc68(unsigned int maxCount) {
     if (_semaID == -1) {
         _maxCount = maxCount;
@@ -32741,10 +32763,13 @@ igResult igPsx2Semaphore::vfunc68(unsigned int maxCount) {
     return D_0042B278;
 }
 
+/* Returns the maximum count. */
 unsigned int igPsx2Semaphore::getMaxCount() {
     return _maxCount;
 }
 
+/* Returns the semaphore's current count from the kernel (ReferSemaStatus), or the initial count
+   before it exists. */
 unsigned int igPsx2Semaphore::vfunc70() {
     if (_semaID < 0) {
         return _initCount;
@@ -32771,6 +32796,8 @@ igResult igPsx2Semaphore::vfunc54() {
     return D_0042B270;
 }
 
+/* Deletes the kernel semaphore (DeleteSema) and forgets its id; fails when there is none or on a
+   kernel error. */
 igResult igPsx2Semaphore::vfunc58() {
     if (_semaID == -1) {
         return D_0042B278;
@@ -32780,6 +32807,7 @@ igResult igPsx2Semaphore::vfunc58() {
     return result >= 0 ? D_0042B270 : D_0042B278;
 }
 
+/* Signals the semaphore (SignalSema): the release of a lock. */
 igResult igPsx2Semaphore::vfunc74() {
     if (_semaID == -1) {
         return D_0042B278;
@@ -32787,6 +32815,7 @@ igResult igPsx2Semaphore::vfunc74() {
     return SignalSema(_semaID) >= 0 ? D_0042B270 : D_0042B278;
 }
 
+/* Signals the semaphore from an interrupt handler (iSignalSema). */
 igResult igPsx2Semaphore::vfunc78() {
     if (_semaID == -1) {
         return D_0042B278;
@@ -32794,6 +32823,9 @@ igResult igPsx2Semaphore::vfunc78() {
     return iSignalSema(_semaID) >= 0 ? D_0042B270 : D_0042B278;
 }
 
+/* Takes the semaphore: with wait, blocks in WaitSema between func_0018BA60 and func_0018BAA0 on
+   the current igPsx2Thread; without, only polls (PollSema). Fails on a kernel error or without a
+   semaphore. */
 igResult igPsx2Semaphore::vfunc7C(bool wait) {
     if (_semaID == -1) {
         return D_0042B278;
@@ -32810,6 +32842,7 @@ igResult igPsx2Semaphore::vfunc7C(bool wait) {
     return result >= 0 ? D_0042B270 : D_0042B278;
 }
 
+/* Waits on the semaphore (WaitSema) without the thread bookkeeping of slot 0x7C. */
 igResult igPsx2Semaphore::vfunc84() {
     if (_semaID == -1) {
         return D_0042B278;
@@ -32817,6 +32850,7 @@ igResult igPsx2Semaphore::vfunc84() {
     return WaitSema(_semaID) >= 0 ? D_0042B270 : D_0042B278;
 }
 
+/* Polls the semaphore from an interrupt handler (iPollSema). */
 igResult igPsx2Semaphore::vfunc80() {
     if (_semaID == -1) {
         return D_0042B278;
@@ -33307,10 +33341,12 @@ igMetaObject* igPsx2Semaphore::getMeta() {
     return _Meta;
 }
 
+/* True once the kernel semaphore exists. */
 bool igPsx2Semaphore::vfunc5C() {
     return _semaID != -1;
 }
 
+/* Deletes the kernel semaphore when it exists, then runs igObject's slot 0x2C. */
 void igPsx2Semaphore::vfunc2C() {
     if (vfunc5C()) {
         vfunc58();
