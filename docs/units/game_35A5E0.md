@@ -533,6 +533,7 @@ Sections of `docs/game-engine.md` that name the unit:
 Other sections that name its functions (most functions first):
 
 - [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 3 functions
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 1 function
 - [5.2 The battle AI](../game-engine.md#52-the-battle-ai): 1 function
 - [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen): 1 function
 - [7.1 Actors](../game-engine.md#71-actors): 1 function

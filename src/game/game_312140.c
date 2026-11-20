@@ -264,7 +264,7 @@ public:
     /* 0x1C */ struct UnkList *children;
 };
 /* A transform's source, an igTransformSequence (slot 0xFC is its getAnimationDuration), a view. */
-/* A transform's source (slot 0xFC returns a count func_003132A0 takes the maximum of), a view. */
+/* A transform's source (slot 0xFC returns a count node_tree_anim_duration takes the maximum of), a view. */
 class UnkSourceView {
 public:
     virtual void unk08();
@@ -381,7 +381,7 @@ UnkRefObject *group_wrap_children(UnkRefObject *node, UnkRefObject *target);
 UnkGroupView *group_take_children(UnkGroupView *group, UnkGroupView *source);
 UnkRefObject *attrlist_find_type_inherited(AttrSetView *owner, void *meta);
 void node_link_blend_materials(UnkRefObject *node);
-s32 func_003132A0(UnkRefObject *node, s32 depth);
+s32 node_tree_anim_duration(UnkRefObject *node, s32 depth);
 void node_get_world_matrix(igMatrix44f *out, UnkRefObject *node, s64 frame);
 /* Writes count vertices from start: positions from the x/y points at depth z and colours packed RGBA (stepping colors by step). */
 void vtx_write_points_2d(UnkDevice *vertices, s32 start, UnkVtxUv *points, VtxColor *colors, u32 count,
@@ -406,7 +406,7 @@ void *func_00317880(void **p);
 }
 
 /* Inline type tests, one per class (the game repeats them in group_wrap_children, node_link_blend_materials,
- * func_003132A0 and more; the meta is read after the null test). group_cast is the
+ * node_tree_anim_duration and more; the meta is read after the null test). group_cast is the
  * out-of-line one of igGroup (_Meta__7igGroup). */
 static inline UnkRefObject *UnkGroup_cast(UnkRefObject *object) {
     if (object != NULL && ig_object_is_of_type(object, _Meta__7igGroup)) {
@@ -648,7 +648,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_get_duration);
 #ifdef NON_MATCHING
 /* Returns the longest getAnimationDuration of the igTransformSequences driving the igTransforms under node,
  * or depth when that is larger (callers pass 0); cam_anim_play and cam_anim_start store it as the length. */
-s32 func_003132A0(UnkRefObject *node, s32 depth) {
+s32 node_tree_anim_duration(UnkRefObject *node, s32 depth) {
     void *meta = igTransform::_Meta;
     UnkGroupView *group;
     s32 i;
@@ -669,13 +669,13 @@ s32 func_003132A0(UnkRefObject *node, s32 depth) {
     group = (UnkGroupView *)UnkGroup_cast(node);
     if (group != NULL) {
         for (i = 0; i < UnkGroup_count(group); i++) {
-            depth = func_003132A0(((UnkRefObject **)group->children->data)[i], depth);
+            depth = node_tree_anim_duration(((UnkRefObject **)group->children->data)[i], depth);
         }
     }
     return depth;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003132A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_tree_anim_duration);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003133E0);
@@ -683,7 +683,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003133E0);
 /* Moves from igDataPumpInfo source to dest every data pump whose _destObj is node, then does the same for
  * the nodes below it: an igAttrSet's attributes, an igActor's object through the pointers at 0x2C and 0x0C,
  * and a group's children (m2c draft; func_00333900 is the caller). */
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00313AC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_move_tree);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00313CF0);
 
@@ -1185,7 +1185,7 @@ UnkRefObject *objlist_get(UnkList *list, s32 index) {
     return ((UnkRefObject **)list->data)[index];
 }
 
-/* Returns the pointer p holds. node_visit_tree and func_003175F0 call it on a group's child list
+/* Returns the pointer p holds. node_visit_tree and node_find_by_name call it on a group's child list
  * reference (0x1C) to get the list; likely an inline reference getter the compiler emitted out of line. */
 void *func_003174A0(void **p) {
     return *p;
@@ -1203,7 +1203,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003174C0);
 
 /* Returns the first node below group node whose name is name (strcmp), searching each child, its children
  * and their subtrees in turn; NULL when there is none (m2c draft; cam_anim_get_view is the caller). */
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003175F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_find_by_name);
 
 extern "C" char D_004418E8[];
 
@@ -1215,7 +1215,7 @@ extern "C" const char *object_get_name(igNamedObject *object) {
     return D_004418E8;
 }
 
-/* Returns the pointer p holds; func_003175F0 calls it on a node's name (0x08) and uses D_004418E8 when
+/* Returns the pointer p holds; node_find_by_name calls it on a node's name (0x08) and uses D_004418E8 when
  * it is NULL. */
 void *func_00317880(void **p) {
     return *p;
@@ -1223,7 +1223,7 @@ void *func_00317880(void **p) {
 
 /* From group node, follows the first child of type meta (ig_object_is_of_type) down the tree and returns
  * the last one found, or node when it has no such child (m2c draft). */
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317890);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_descend_first_of_type);
 
 #ifdef NON_MATCHING
 /* Walks the scene graph under `node` depth first: `visit` is called with each child of type

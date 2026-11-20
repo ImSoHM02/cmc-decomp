@@ -146,7 +146,7 @@ typedef struct Board {
     /* 0x0E8 */ igRef<igObject> refE8;
     /* 0x0EC */ igRef<igObject> refEC;
     /* 0x0F0 */ igRef<igObject> refF0;
-    /* 0x0F4 */ f32 unkF4; /* raised 0 to 255 and lowered by script_op_415750_0 and its counterpart (game_2D2310) */
+    /* 0x0F4 */ f32 unkF4; /* raised 0 to 255 and lowered by script_op_move_range_fade_in and its counterpart (game_2D2310) */
     /* 0x0F8 */ s32 unkF8;
     /* 0x0FC */ u8 unkFC;
     /* 0x0FD */ u8 unkFD;

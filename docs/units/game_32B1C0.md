@@ -358,7 +358,7 @@ Called from 1 function in other units (game_2B2C00). Calls [`actors_update_float
 
 Destroys the 32 actors of g_board_actors (__destroy_arr with the actor destructor) and frees the array for a positive flag; registered by __sinit.
 
-No callers and no table lists it (unused, or reached through a computed address). Calls in other units [`__destroy_arr`](runtime.md#__destroy_arr), [`__dl__FPv`](runtime.md#__dl__fpv), [`func_002D7760`](game_2D2310.md#func_002d7760).
+No callers and no table lists it (unused, or reached through a computed address). Calls in other units [`__destroy_arr`](runtime.md#__destroy_arr), [`__dl__FPv`](runtime.md#__dl__fpv), [`actor_delete`](game_2D2310.md#actor_delete).
 
 ### `actor_init`
 
@@ -386,8 +386,9 @@ Other sections that name its functions (most functions first):
 
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 11 functions
 - [7.4 The board](../game-engine.md#74-the-board): 4 functions
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 3 functions
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 2 functions
 - [5.2 The battle AI](../game-engine.md#52-the-battle-ai): 2 functions
 - [4.2 Script threads](../game-engine.md#42-script-threads): 1 function
-- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 1 function
 - [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 1 function
 - [8. Cameras](../game-engine.md#8-cameras): 1 function

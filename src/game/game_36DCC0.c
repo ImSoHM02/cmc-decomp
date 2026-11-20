@@ -73,7 +73,7 @@ void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA0D0(igMatrix44f *m, UnkVec3 *out);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_build_matrix(void *entry, igMatrix44f *out);
-UnkNode *func_003175F0(s32 list, const char *name);
+UnkNode *node_find_by_name(s32 list, const char *name);
 igMatrix44f node_get_world_matrix(UnkNode *node, s32 time);
 
 }
@@ -316,7 +316,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
     memcpy(name, s, strlen(s));
     p = name + strlen(name);
     memcpy(p, ".Target", strlen(".Target"));
-    node = func_003175F0((s32)rec->ref04._ptr, name);
+    node = node_find_by_name((s32)rec->ref04._ptr, name);
     if (node == NULL) {
         child = found->vtbl->getChild(found, 0);
         memset(name, 0, sizeof(name));
@@ -324,7 +324,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
         memcpy(name, s, strlen(s));
         p = name + strlen(name);
         memcpy(p, "_aim", strlen("_aim"));
-        node = func_003175F0((s32)rec->ref04._ptr, name);
+        node = node_find_by_name((s32)rec->ref04._ptr, name);
     }
     if (node == NULL) {
         return;

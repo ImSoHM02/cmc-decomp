@@ -103,8 +103,8 @@ void clip_tick(Clip *clip, s32 arg1);
 s32 camera_set_state(s32 a, s32 b);
 s32 camera_nodes_find(UnkCamSlots *slots, CamNode *node);
 s32 func_00213E80(s32 anim);
-s32 func_00317890(s32 object, igObject *meta);
-s32 func_003132A0(s32 object, s32 depth);
+s32 node_descend_first_of_type(s32 object, igObject *meta);
+s32 node_tree_anim_duration(s32 object, s32 depth);
 void *memset(void *dst, s32 value, u32 size);
 
 }
@@ -990,10 +990,10 @@ s32 cam_anim_play(s32 index, s64 speed, u32 flags) {
         return 0;
     }
     meta = _Meta__11igTransform;
-    object = func_00317890(func_00213E80(((UnkClipAnim *)g_stage->clips[clip].ref00._ptr)->list->anims[(s32)((packed >> 32) & 0xFFFFFFFFLL)]), meta);
+    object = node_descend_first_of_type(func_00213E80(((UnkClipAnim *)g_stage->clips[clip].ref00._ptr)->list->anims[(s32)((packed >> 32) & 0xFFFFFFFFLL)]), meta);
     anim->flags = flags;
     anim->index = index;
-    anim->length = func_003132A0(object, 0);
+    anim->length = node_tree_anim_duration(object, 0);
     if (speed < 0) {
         anim->pos = anim->length;
     } else {
@@ -1024,10 +1024,10 @@ s32 cam_anim_start(s32 index) {
         return 0;
     }
     meta = _Meta__11igTransform;
-    object = func_00317890(func_00213E80(((UnkClipAnim *)g_stage->clips[clip].ref00._ptr)->list->anims[(s32)((packed >> 32) & 0xFFFFFFFFLL)]), meta);
+    object = node_descend_first_of_type(func_00213E80(((UnkClipAnim *)g_stage->clips[clip].ref00._ptr)->list->anims[(s32)((packed >> 32) & 0xFFFFFFFFLL)]), meta);
     anim->flags = 0;
     anim->index = index;
-    anim->length = func_003132A0(object, 0);
+    anim->length = node_tree_anim_duration(object, 0);
     anim->pos = 0;
     anim->start = 0;
     anim->end = anim->length;

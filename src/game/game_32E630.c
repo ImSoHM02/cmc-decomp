@@ -299,7 +299,7 @@ s32 clip_update(Clip *clip);
 s32 clip_unlock(Clip *clip);
 igObject *clip_object(Clip *clip, s32 index);
 UnkObjRef func_002AD910(RefArray *refs);
-void func_00313AC0(igObject *list, igObject *object, s32 arg2);
+void datapump_info_move_tree(igObject *list, igObject *object, s32 arg2);
 void func_00333260(Clip *clip, igObject *object);
 s32 func_00333900(Clip *clip, igObject *object, s32 arg2);
 void func_00333FB0(Clip *clip, UnkObjRef *ref);
@@ -1129,7 +1129,7 @@ extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
 #ifdef NON_MATCHING
 s32 func_00333900(Clip *clip, igObject *object, s32 arg2) {
     if (arg2 != 0) {
-        func_00313AC0(func_002AD910(clip->refs)._ptr, object, arg2);
+        datapump_info_move_tree(func_002AD910(clip->refs)._ptr, object, arg2);
     }
     clip->ref00 = NULL;
     func_00333260(clip, object);

@@ -47,7 +47,7 @@ float sinf(float x);
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void __dl__FPv(void *p);
 void __ct__11igMatrix44fFv(void *p);
-void func_002D7760(void);
+void actor_delete(void);
 s32 actor_place(UnkActor *actor);
 s32 actor_cell_index(UnkActor *actor);
 void func_00338EA0(StageEntry *entry, u8 on);
@@ -910,7 +910,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actors_update);
  * frees the array for a positive flag; registered by __sinit. */
 UnkActor *board_actors_destroy(UnkActor *array, s32 flags) {
     if (array != NULL) {
-        __destroy_arr(array, func_002D7760, sizeof(UnkActor), 32);
+        __destroy_arr(array, actor_delete, sizeof(UnkActor), 32);
         if ((s16)flags > 0) {
             __dl__FPv(array);
         }

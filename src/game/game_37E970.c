@@ -84,21 +84,21 @@ void actors_clear_marks(void);
 
 
 s32 script_op_cursor_cell_side_toggle(void); s32 script_op_jump_if_player0_first(void); s32 script_op_jump4_menu_side(void); s32 script_op_jump_menu_column(void);
-s32 script_op_player_vars_set(void); s32 script_op_jump_cursor_cell_side(void); s32 script_op_4174A0_23(void); s32 script_op_menu_values_reset(void);
+s32 script_op_player_vars_set(void); s32 script_op_jump_cursor_cell_side(void); s32 script_op_bit1_load(void); s32 script_op_menu_values_reset(void);
 s32 script_op_cam_anim_play_table(void); s32 script_op_card_marks_clear(void); s32 script_op_stage_flags_clear(void); s32 script_op_item_marks_rebuild(void);
 s32 script_op_4174A0_29(void); s32 script_op_menu_parts_take(void); s32 script_op_stage_flag_count(void); s32 script_op_stage_values_load(void);
 s32 script_op_4174A0_33(void); s32 script_op_state_copies_alloc(void); s32 script_op_state_copies_free(void); s32 script_op_part_list_build(void);
 s32 script_op_part_lists_free(void); s32 script_op_side_pick_part(void); s32 script_op_state_restore(void); s32 script_op_state_save(void);
 s32 script_op_jump_if_stage_entry(void); s32 script_op_flags_merge_saved(void); s32 script_op_side_pick_clear(void); s32 script_op_nop_4174A0_44(void);
 s32 script_op_nop_4174A0_45(void); s32 script_op_nop_4174A0_46(void); s32 script_op_nop_4174A0_47(void); s32 func_00381930(void);
-s32 script_op_battle_cards_backup(void); s32 script_op_4594B0_1(void); s32 script_op_4594B0_2(void); s32 script_op_4594B0_3(void);
+s32 script_op_battle_cards_backup(void); s32 script_op_bonus_tile_set(void); s32 script_op_4594B0_2(void); s32 script_op_4594B0_3(void);
 s32 script_op_nop_4594B0_4(void); s32 script_op_player_values_set(void); s32 script_op_points_add_actor_gain(void); s32 script_op_4594B0_7(void);
 s32 script_op_4594B0_8(void); s32 script_op_jump_on_slot_count(void); s32 script_op_points_add_gain(void); s32 script_op_jump_on_cost(void);
-s32 script_op_points_pay_cost(void); s32 script_op_jump_if_none_affordable(void); s32 script_op_script_file_load(void); s32 script_op_4594B0_15(void);
+s32 script_op_points_pay_cost(void); s32 script_op_jump_if_none_affordable(void); s32 script_op_script_file_load(void); s32 script_op_script_file_call(void);
 s32 script_op_scale_matrix_set(void); s32 script_op_actor_move_card_pos(void); s32 script_next_player(void); s32 script_op_first_player_turn(void);
 s32 script_op_set_player(void); s32 script_op_jump_on_bit1(void); s32 script_op_jump_if_first_player_turn(void); s32 script_op_file_actor_model_load(void);
-s32 script_op_4594B0_24(void); s32 script_op_card_value_to_reg(void); s32 script_op_4594B0_26(void); s32 script_op_4594B0_27(void);
-s32 script_op_4594B0_28(void); s32 script_op_actors_clear_stats(void); s32 script_op_attack_save(void); s32 script_op_attack_restore(void);
+s32 script_op_move_range_show(void); s32 script_op_card_value_to_reg(void); s32 script_op_actors_move_to_solid_cells(void); s32 script_op_actors_remove_by_clip(void);
+s32 script_op_actors_respawn_removed(void); s32 script_op_actors_clear_stats(void); s32 script_op_attack_save(void); s32 script_op_attack_restore(void);
 
 }
 
@@ -208,7 +208,7 @@ s32 script_op_jump_cursor_cell_side(void) {
 
 /* Script opcode: copies bit 7 of D_005051D1 into bit 1 of vars.bits18A (the bit script_op_jump_on_bit1
  * tests). */
-s32 script_op_4174A0_23(void) {
+s32 script_op_bit1_load(void) {
     if (!D_005051D1.bit7) {
         g_battle_state.vars.bits18A.bit1 = 0;
     } else {
@@ -673,7 +673,7 @@ s32 script_op_battle_cards_backup(void) {
 }
 
 /* Script opcode: stores the operand in vars.unk14E; zero also clears g_side_bonus. */
-s32 script_op_4594B0_1(void) {
+s32 script_op_bonus_tile_set(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     g_battle_state.vars.unk14E = *op;
     if (*op == 0) {
@@ -1123,7 +1123,7 @@ extern u16 D_00504090;
 /* Script opcode: with op[0] clear, loads the file g_script_file_request (step 0-1), copies its first part into
  * g_script_file_copy and runs the rest through actor_clip_load_step for the actor D_00502FF0 until it returns -1
  * (step 2); with op[0] set, copies g_script_file_copy back to buf1 and calls the script there. */
-s32 script_op_4594B0_15(void) {
+s32 script_op_script_file_call(void) {
     UnkActor *actor = &D_00502FF0;
 
     if (g_script_data.code[g_script_data.pos] == 0) {
@@ -1187,7 +1187,7 @@ s32 script_op_4594B0_15(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_15);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_script_file_call);
 #endif
 
 #ifdef NON_MATCHING
@@ -1348,7 +1348,7 @@ extern u16 D_00504090;
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_file_actor_model_load);
 
 /* Script opcode: board_move_range_show on the current actor (D_00503230.current). */
-s32 script_op_4594B0_24(void) {
+s32 script_op_move_range_show(void) {
     board_move_range_show(D_00503230.current);
     return 1;
 }
@@ -1383,21 +1383,21 @@ s32 script_op_card_value_to_reg(void) {
  * actors, then moves each live actor whose cell board_cell_solid_at gives 0 to the nearest unmarked cell where
  * it gives more than 0 (squared distance), at the cell's centre and 1.25 times its height byte 0x0C; the bit
  * moves with it. Returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_26);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_actors_move_to_solid_cells);
 
 /* Script command (asm, multi-step; m2c draft): step 0 lists in a new 0x40-byte block (D_0048FDBC, count
  * D_0048FDC0) the distinct actor_clip_owner values of the live actors other than codes 0x1C-0x1F; each
  * later frame takes the next listed owner (index D_0048FDB4) and removes every live actor with it except
  * codes 0x1C/0x1D (entry flag 0x02000000, actor_remove, actor flag 0x8000). Returns 0x80 until the list
  * is done, then frees it and returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_27);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_actors_remove_by_clip);
 
 /* Script command (asm, multi-step; m2c draft): walks actor slots 0-31 (D_0048FDB4; with op[0] set only
  * codes 0xFC and 0xFB): a live actor not marked 0x8000 gets func_0033A190 on its entry (codes 0x1E, 0x1F,
- * 0xFC, 0xFB excepted); one removed by script_op_4594B0_27 (0x8000) gets two stage entries again from its
+ * 0xFC, 0xFB excepted); one removed by script_op_actors_remove_by_clip (0x8000) gets two stage entries again from its
  * id list at 0x210 (stage_entry_create, waiting on scene_is_built), linked as a pair, then actor_spawn and
  * actor_show. Returns 0 per skipped slot, 0x80 while loading, 1 after slot 31. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_28);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_actors_respawn_removed);
 
 /* Script opcode: clears the hit points, maximum, values at 0x13C/0x13E, info 0x0C/0x0E, two bit
  * flags and effect flags of all 32 board actors. */

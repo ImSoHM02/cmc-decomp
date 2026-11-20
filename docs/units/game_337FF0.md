@@ -623,3 +623,4 @@ Other sections that name its functions (most functions first):
 - [2.9 Scene graph and traversal slots (`alchemy_1DDC30`, lane alch9)](../game-engine.md#29-scene-graph-and-traversal-slots-alchemy_1ddc30-lane-alch9): 2 functions
 - [3.3 Game flags and random numbers](../game-engine.md#33-game-flags-and-random-numbers): 2 functions
 - [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 2 functions
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function

@@ -38,7 +38,7 @@ typedef struct CellCoords {
     u16 y;
 } CellCoords;
 
-/* A position with no w (func_002D9970 is its constructor). */
+/* A position with no w (vec3_init is its constructor). */
 typedef struct UnkVec3f {
     f32 x;
     f32 y;
@@ -149,13 +149,13 @@ void camera_set_state(s32 a, s32 b);
 
 s32 script_op_nop_4155F0_78(void);
 s32 script_op_actor_move_local(void);
-s32 script_op_415750_1(void);
+s32 script_op_move_range_fade_out(void);
 s32 script_op_actor_clone(void);
 s32 script_op_actor_read_card(void);
 s32 script_op_nop_4155F0_80(void);
 s32 func_002D2A80(void);
-s32 script_op_415750_0(void);
-s32 script_op_415750_8(void);
+s32 script_op_move_range_fade_in(void);
+s32 script_op_actor_set_bobbing(void);
 s32 script_op_nop_415750_9(void);
 s32 script_op_nop_415750_10(void);
 s32 script_op_nop_415750_11(void);
@@ -169,17 +169,17 @@ s32 script_op_actor_select(void);
 s32 script_op_actor_select_find(void);
 s32 func_002D57C0(void);
 s32 script_op_actor_effect(void);
-s32 script_op_4157B0_5(void);
+s32 script_op_actor_code_resolve(void);
 s32 script_op_nop_4157B0_6(void);
 s32 script_op_actor_read_clip(void);
-void *func_002D7760(void *object, s32 flags);
+void *actor_delete(void *object, s32 flags);
 void *__ct__12UnkActorBaseFv(u8 *object);
 void *__ct__11UnkWorldPosFv(void *object);
 void *__ct__10UnkFloat12Fv(void *object);
 u8 *__ct__12UnkPlacementFv(u8 *object);
 s32 script_op_card_list_show(void);
 s32 script_op_list_sort_key_step(void);
-void *func_002D9970(void *object);
+void *vec3_init(void *object);
 
 s32 script_op_actor_turn(void); s32 script_op_actor_view_angle(void); s32 script_op_actors_spawn_from_file(void);
 s32 script_op_415750_2(void); s32 script_op_415750_3(void); s32 script_op_actor_turn_by_pad(void);
@@ -361,7 +361,7 @@ s32 func_002D2A80(void) {
  * g_board->unkF4 from 0 to 255 at 32 per second. Returns 1 when done, 0x80 while rising. That 0xF4 is the
  * highlight's alpha is likely (the battle steps fade it the same way) but not confirmed in game. */
 #ifdef NON_MATCHING
-s32 script_op_415750_0(void) {
+s32 script_op_move_range_fade_in(void) {
     switch (g_script_data.step) {
     case 0: {
         UnkActor *actor = &g_board_actors[D_00503230.current];
@@ -388,14 +388,14 @@ s32 script_op_415750_0(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_move_range_fade_in);
 #endif
 
-/* Counterpart of script_op_415750_0: lowers g_board->unkF4 to 0, then removes the board's two scene
+/* Counterpart of script_op_move_range_fade_in: lowers g_board->unkF4 to 0, then removes the board's two scene
  * nodes refC0 and refB8 (script_op_board_new_ref builds refB8 with func_003687C0) and calls
  * board_set_flags(12, 0). Returns 0x80 until done. */
 #ifdef NON_MATCHING
-s32 script_op_415750_1(void) {
+s32 script_op_move_range_fade_out(void) {
     switch (g_script_data.step) {
     case 0: {
         UnkActor *actor = &g_board_actors[D_00503230.current];
@@ -433,7 +433,7 @@ s32 script_op_415750_1(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_move_range_fade_out);
 #endif
 
 /* Tests the board cell g_cursor_cell_x/g_cursor_cell_y (op[0] 0) or D_005098F1/D_005098F2 against the current actor's
@@ -586,7 +586,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_6);
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_7);
 
 /* Sets flag 0x1000 on the current actor, which makes actors_update_float bob it up and down. Returns 0x81. */
-s32 script_op_415750_8(void) {
+s32 script_op_actor_set_bobbing(void) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
 
     actor->flags |= 0x1000;
@@ -1184,7 +1184,7 @@ s32 script_op_actor_entry_set_id(void) {
 
 /* Resolves actor code op[0] and drops the result (only actor_resolve_code's side effects remain, if any);
  * steps over two bytes. */
-s32 script_op_4157B0_5(void) {
+s32 script_op_actor_code_resolve(void) {
     actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     g_script_data.pos += 2;
     return 1;
@@ -1411,7 +1411,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_card_list_sort);
 
 /* Deleting destructor of the 0x240-byte actor (board_actors_destroy): destroys the id list at 0x210 and
  * frees the object when flags > 0. Returns the object. */
-void *func_002D7760(void *object, s32 flags) {
+void *actor_delete(void *object, s32 flags) {
     if (object != NULL) {
         __dt__7IntListFv((u8 *)object + 0x210, -1);
         if ((s16)flags > 0) {
@@ -1946,7 +1946,7 @@ s32 script_op_attack_pose_save(void) {
         D_00493820 = 1;
     }
     if (D_00493848 == 0) {
-        __construct_array(g_attack_saved_angles, (void *)func_002D9970, NULL, 0xC, 2);
+        __construct_array(g_attack_saved_angles, (void *)vec3_init, NULL, 0xC, 2);
         D_00493848 = 1;
     }
     if (g_script_data.code[g_script_data.pos] != 0) {
@@ -2000,7 +2000,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_attack_pose_save);
 #endif
 
 /* Empty constructor of UnkVec3f, used with __construct_array. */
-void *func_002D9970(void *object) {
+void *vec3_init(void *object) {
     return object;
 }
 

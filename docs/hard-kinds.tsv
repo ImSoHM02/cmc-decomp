@@ -121,8 +121,8 @@ game/game_3B8680	movie_buffers_allocated	slot		131
 game/game_3B8680	movie_video_write	sched		132
 game/game_3B8680	movie_read_for	compiler	9	133
 game/game_2D2310	script_op_actor_move_local	sched		134
-game/game_2D2310	script_op_415750_0	compiler	25	135
-game/game_2D2310	script_op_415750_1	compiler	25	136
+game/game_2D2310	script_op_move_range_fade_in	compiler	25	135
+game/game_2D2310	script_op_move_range_fade_out	compiler	25	136
 game/game_2D2310	actor_list_cmp_slot	struct		137
 game/game_2D2310	script_op_actor_clone	colour		138
 game/game_2D2310	script_op_actor_read_clip	sched		139
@@ -327,7 +327,7 @@ game/game_30A050	msg_buf_put_number,msg_buf_put_number_marked,msg_buf_put_digits
 game/game_30A050	msg_line_compile	struct		339
 game/game_312140	vtxwriter_put_quad	sched		340
 game/game_312140	attrlist_add_blend_function	colour		341
-game/game_312140	attrlist_remove_type,attrlist_find_type,group_wrap_children,group_take_children,func_003132A0,node_get_world_matrix	struct		342
+game/game_312140	attrlist_remove_type,attrlist_find_type,group_wrap_children,group_take_children,node_tree_anim_duration,node_get_world_matrix	struct		342
 game/game_312140	node_link_blend_materials	struct		343
 game/game_312140	vtx_write_rect	colour		344
 game/game_312140	datapump_info_get_duration	colour		345
@@ -985,7 +985,7 @@ game/game_3B1960	script_op_424660_25	struct		1007
 game/game_2CB350	script_op_board_parts_load	struct		1008
 game/game_2FC0B0	snd_voice_song_apply_volume	struct		1009
 game/game_39B9F0	script_op_marker_clip_show	struct		1010
-game/game_37E970	script_op_4594B0_15	struct		1011
+game/game_37E970	script_op_script_file_call	struct		1011
 game/game_353BD0	script_op_status_preview_side_part	struct		1012
 game/game_2D9980	script_op_4157B0_57	struct		1013
 game/game_2D9980	script_op_4157B0_31	struct		1014
