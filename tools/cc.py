@@ -16,10 +16,12 @@ writes both objects into a temporary folder and only the unit's object is kept; 
 two compiles each get the warm-up (compile_copy). Every later step is the same.
 mwccgap's temporary copies go under build/cctmp/ (CCTMP), and file steps that a virus scan
 can block retry for RETRY_SECONDS (retry, retry_tool).
-mwccps2 2.3 is not quite repeatable: each compile by a 2.3 build, or of a unit listed in
-config/stable_units.txt (every unit with CC_STABLE=all in the environment, none with
-CC_STABLE=off), runs until one object has been written STABLE_LEAD times more than any other
-(stable_compile).
+A 2.3 build's output depends on the base Windows loads it at, so every 2.3 compile is started
+with image relocation forced off (tools/fixedbase.py; CC_FIXEDBASE=off in the environment
+skips it) and runs once. When that launch fails, or for a unit listed in
+config/stable_units.txt built by another compiler (every unit with CC_STABLE=all, none with
+CC_STABLE=off), the compile runs until one object has been written STABLE_LEAD times more
+than any other (stable_compile).
 """
 import copy
 import io
@@ -144,14 +146,14 @@ def warm_compile(cmd_head, c_file, o_file, **run_kw):
     """Run `cmd_head + ["-o", DIR, WARM_UP, c_file]` (cmd_head is the compiler and its flags,
     without -o) and move DIR/<c_file stem>.o to o_file. Given several sources, mwccps2
     compiles them in order in one run and writes DIR/<stem>.o for each, so c_file starts in
-    the state the warm-up left. Returns the subprocess.CompletedProcess; o_file is absent
-    when the compile failed."""
+    the state the warm-up left. run_kw goes to run_compiler. Returns the
+    subprocess.CompletedProcess; o_file is absent when the compile failed."""
     stem = Path(c_file).stem
     if stem == WARM_UP.stem:
         sys.exit(f"cc.py: {c_file}: has the warm-up's name, so their objects would collide")
     CCTMP.mkdir(parents=True, exist_ok=True)
     with RetryTemporaryDirectory(dir=CCTMP) as d:
-        r = subprocess.run([*cmd_head, "-o", d, str(WARM_UP), str(c_file)], **run_kw)
+        r = run_compiler([*cmd_head, "-o", d, str(WARM_UP), str(c_file)], **run_kw)
         obj = Path(d) / f"{stem}.o"
         Path(o_file).unlink(missing_ok=True)
         if r.returncode == 0 and obj.is_file():
@@ -170,6 +172,13 @@ def warm_compile(cmd_head, c_file, o_file, **run_kw):
 # environment has CC_STABLE=all; none with CC_STABLE=off), is run until one object has been
 # written STABLE_LEAD times more than any other (stable_compile): at least STABLE_LEAD runs,
 # and a 1-in-20 object is kept about once in 7000 compiles.
+# Lane flake2 found the cause: this machine forces relocation of every image, so mwccps2.exe
+# loads at a random base each run, and the `pcrel` and `lc` patched builds write the second
+# object at bases from about 0xED0000 up. Started with image relocation forced off
+# (tools/fixedbase.py) the compiler loads at one low base and gives one object, so since lane
+# flake3 a 2.3 compile runs once through that launcher (run_compiler, fixed_base_wanted). The
+# repeat stays for CC_STABLE=all, for listed units built by another compiler, and as the
+# fallback when the launcher cannot start the compiler (a warning says so).
 STABLE_LEAD = 3
 STABLE_RUNS = 15  # most runs before giving up
 STABLE_UNITS = ROOT / "config" / "stable_units.txt"
@@ -188,16 +197,46 @@ def stable_wanted(src, mwcc):
     return STABLE_UNITS.is_file() and listed_in(STABLE_UNITS, src)
 
 
-def stable_compile(run, o_file, what):
+def fixed_base_wanted(mwcc):
+    """Whether compiles by `mwcc` start at a fixed image base (tools/fixedbase.py): every 2.3
+    build (STABLE_COMPILER) on Windows, unless CC_FIXEDBASE=off."""
+    return (sys.platform == "win32" and os.environ.get("CC_FIXEDBASE") != "off"
+            and Path(mwcc).parent.name.startswith(STABLE_COMPILER))
+
+
+fixed_base_failed = False  # set when the launcher could not start a compiler in this process
+
+
+def run_compiler(cmd, fixed=False, cwd=None, env=None):
+    """Run the compile `cmd` (stdin from NUL, output captured) and return its
+    subprocess.CompletedProcess. With `fixed`, start it with image relocation forced off
+    (fixedbase.run); if that cannot start it, warn once, set fixed_base_failed and run it
+    the usual way."""
+    global fixed_base_failed
+    if fixed and not fixed_base_failed:
+        try:
+            import fixedbase
+            return fixedbase.run(cmd, cwd=cwd, env=env)
+        except OSError as e:
+            fixed_base_failed = True
+            print(f"cc.py: warning: could not start {Path(cmd[0]).parent.name} with image "
+                  f"relocation off ({e}); compiling the usual way, repeated until one object "
+                  f"leads (stable_compile)", file=sys.stderr)
+    return subprocess.run(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, capture_output=True)
+
+
+def stable_compile(run, o_file, what, once=False):
     """run() compiles into o_file and returns its result; run it until one object has been
     written STABLE_LEAD times more than any other, keep that object and return the last
-    result. A failed run (no o_file) is returned at once. Disagreeing runs are reported on
-    stderr; with no such object after STABLE_RUNS runs the build stops."""
+    result. With `once` (a compile through the fixed-base launcher) the first result is kept
+    unless the launcher failed (fixed_base_failed). A failed run (no o_file) is returned at
+    once. Disagreeing runs are reported on stderr; with no such object after STABLE_RUNS runs
+    the build stops."""
     o_file = Path(o_file)
     counts = {}
     for runs in range(1, STABLE_RUNS + 1):
         result = run()
-        if not o_file.is_file():
+        if not o_file.is_file() or (once and not fixed_base_failed):
             return result
         data = retry(o_file.read_bytes)
         counts[data] = counts.get(data, 0) + 1
@@ -283,15 +322,18 @@ def main():
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     warm = warm_listed(src)
     stable = stable_wanted(src, mwcc)
+    fixed = fixed_base_wanted(mwcc)
+    # A fixed-base compile runs once unless CC_STABLE=all asks for the repeat.
+    once = fixed and os.environ.get("CC_STABLE") != "all"
     if base:
         def compile_base():
             Path(out).unlink(missing_ok=True)
             if warm:
-                return warm_compile([mwcc, *flags, "-DNON_MATCHING"], src, out, cwd=ROOT,
-                                    env=env, stdin=subprocess.DEVNULL, capture_output=True)
-            return subprocess.run([mwcc, *flags, "-DNON_MATCHING", "-o", out, src], cwd=ROOT,
-                                  env=env, stdin=subprocess.DEVNULL, capture_output=True)
-        r = stable_compile(compile_base, out, src) if stable else compile_base()
+                return warm_compile([mwcc, *flags, "-DNON_MATCHING"], src, out, fixed=fixed,
+                                    cwd=ROOT, env=env)
+            return run_compiler([mwcc, *flags, "-DNON_MATCHING", "-o", out, src], fixed,
+                                cwd=ROOT, env=env)
+        r = stable_compile(compile_base, out, src, once) if stable else compile_base()
         # The compiler's messages once, from the run kept (stable_compile repeats the run).
         sys.stdout.write(r.stdout.decode(errors="replace"))
         sys.stderr.write(r.stderr.decode(errors="replace"))
@@ -353,14 +395,24 @@ def main():
         def warm_compile_file(self, c_file, o_file):
             o_file.parent.mkdir(exist_ok=True, parents=True)
             r = warm_compile([str(self.mwcc_path), "-c", *self.c_flags], c_file, o_file,
-                             stdin=subprocess.DEVNULL, capture_output=True)
+                             fixed=fixed)
             return r.stdout, r.stderr
         gap.Compiler._compile_file = warm_compile_file
+    elif fixed:
+        # mwccgap's own _compile_file, started through the fixed-base launcher.
+        def fixed_compile_file(self, c_file, o_file):
+            o_file.parent.mkdir(exist_ok=True, parents=True)
+            o_file.unlink(missing_ok=True)
+            r = run_compiler([str(self.mwcc_path), "-c", *self.c_flags, "-o", str(o_file),
+                              str(c_file)], fixed)
+            return r.stdout, r.stderr
+        gap.Compiler._compile_file = fixed_compile_file
     if stable:
-        # Each of mwccgap's compiles is repeated until one object leads (stable_compile).
+        # Each of mwccgap's compiles is repeated until one object leads (stable_compile),
+        # or with `once` run once unless the launcher failed.
         one_compile = gap.Compiler._compile_file
         gap.Compiler._compile_file = lambda self, c_file, o_file: stable_compile(
-            lambda: one_compile(self, c_file, o_file), o_file, src)
+            lambda: one_compile(self, c_file, o_file), o_file, src, once)
     assemble_file = gap.Assembler.assemble_file
     gap.Assembler.assemble_file = lambda self, path: retry_tool(lambda: assemble_file(self, path))
     sys.stdin = io.StringIO("")  # mwccgap reads C from stdin unless stdin is empty
