@@ -9177,3 +9177,10 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - ai_pick_enemy (game_3BC880): the sum with no `u16` local gives 71 diff and `s32 best` 97; the committed draft (23) stays; left.
 - debugfont_create_texture: not retried. Its callee igImage::vfunc68 masks the `unsigned short` itself (`andi`, `sw` to the int `_px`), so the game's caller passing the full `lw` word is a 2.3 caller-side difference, not a type in our C.
 - file_queue_compact (game_3B8680): one try at 159 diff (118 against 170): ours hoists `q->loadedCount` and leaves the `first..last` loop rolled; row written, stays assembly. Its unit prototype now has the real parameters.
+
+## cdraft15 (2026-11-21, func_003C6C40 exact, three AI and camera drafts)
+
+- func_003C6C40 (game_3BC880, 624 bytes): exact in the full build on the fourth build. Levers: the block-local actor and score declared at the top (s-register order i, move, actor, best, score, bestMove), `hp <= (s16)(margin)` and `best < score` operand order (the game's `slt at`). Name row ai_plan_hit_area_walk.
+- ai_eval_criterion (game_3BC880): guarded at 176 diff (194 vs 188); u16 parameters, two bubble sorts with `break` on 0xFFFF; an id local in either loop changes nothing. Row.
+- ai_rank_attackers (game_3BC880): guarded at 158 diff (160 vs 174); the game unrolls the clearing loop by 8 (difference 16). UnkRanks gains attackShare at 0xEE and 32 ranks. Row.
+- camera_state_anim (game_3654B0): guarded at 132 diff (156 vs 158); igMatrix44f locals declared after the early returns give the game's constructor calls; `3.141592f` is 0x40490FD8. Row.

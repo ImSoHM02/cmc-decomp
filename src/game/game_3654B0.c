@@ -83,7 +83,7 @@ void func_0036D0E0(void);
 s32 board_actors_update_shadows(void);
 s32 board_highlight_build(void); s32 board_move_highlight_build(void); s32 board_attack_highlight_build(void); s32 board_cell_geometry_update(void);
 s32 board_timer_step(void); s32 board_cell_effect_start(void);
-s32 cam_anim_load_clips(void); s32 func_0036D0F0(void);
+s32 cam_anim_load_clips(void); s32 func_0036D0F0(CamNode *node, igMatrix44f *m);
 s32 camera_state_anim(CamNode *node);
 
 extern s64 D_004933A8;
@@ -1060,5 +1060,66 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_start);
 #endif
 
 /* The camera state handler that plays a node's animation: steps it (cam_anim_step) and applies it (func_0036D0F0). */
+extern "C" {
+extern igVec3f D_004372F8;
+void func_00214070(s32 anim, igMatrix44f *m, s64 time);
+void func_001D9B90(igMatrix44f *out, const igMatrix44f *a, const igMatrix44f *b);
+igResult func_001DB2E0(igMatrix44f *dst, const igMatrix44f *src);
+void func_001DA0D0(const igMatrix44f *matrix, igVec3f *translation);
+void func_001DA810(igMatrix44f *matrix, const igVec3f *axis, float angle);
+void func_001DBAC0(igQuaternionf *q, const igMatrix44f *m);
+void xform_move_to(CamNode *node, igVec4f *pos, s32 time, s32 mode);
+void cam_move_target_vec4(CamNode *node, igVec4f *pos, s32 time, s32 mode);
+igQuaternionf *xform_get_quat(CamNode *node);
+void cam_set_distance(CamNode *node, f32 value, s32 time, s32 mode);
+}
+
+#ifdef NON_MATCHING
+/* The camera state handler that plays a node's animation: the clip's matrix at the play position
+ * (func_00214070) times the node's own (func_0036D0F0), inverted, becomes the node's matrix; with
+ * anim flag 0x10000 the node also moves to the clip's translation, turned half a circle about
+ * D_004372F8, at distance 0. Then it steps the animation (cam_anim_step). Returns 0. */
+s32 camera_state_anim(CamNode *node) {
+    CamAnim *anim;
+
+    anim = NULL;
+    if (camera_nodes_find(g_camera_nodes, node) >= 0) {
+        anim = camera_nodes_find(g_camera_nodes, node) >= 6 ? NULL : &g_cam_anims[camera_nodes_find(g_camera_nodes, node)];
+    }
+    if (anim->index < 0 || anim->index >= 16) {
+        return 0;
+    }
+    if ((s32)(anim->clips[anim->index] & 0xFFFFFFFFLL) == -1) {
+        return 0;
+    }
+    igMatrix44f clip;
+    igMatrix44f own;
+    igMatrix44f inverse;
+    igVec4f pos;
+    igVec3f translation;
+    func_00214070(((UnkClipAnim *)g_stage->clips[(s32)(anim->clips[anim->index] & 0xFFFFFFFFLL)].ref00._ptr)
+                      ->list->anims[(s32)(((u64)anim->clips[anim->index] >> 32) & 0xFFFFFFFFLL)],
+                  &clip, anim->pos);
+    func_0036D0F0(node, &own);
+    func_001D9B90(&clip, &clip, &own);
+    func_001DB2E0(&inverse, &clip);
+    node->matrix = inverse;
+    if (anim->flags & 0x10000) {
+        func_001DA0D0(&clip, &translation);
+        pos.x = translation.x;
+        pos.y = translation.y;
+        pos.z = translation.z;
+        pos.w = 1.0f;
+        xform_move_to(node, &pos, 0, 0);
+        cam_move_target_vec4(node, &pos, 0, 0);
+        func_001DA810(&clip, &D_004372F8, 3.141592f);
+        func_001DBAC0(xform_get_quat(node), &clip);
+        cam_set_distance(node, 0.0f, 0, 0);
+    }
+    cam_anim_step(node);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", camera_state_anim);
+#endif
 

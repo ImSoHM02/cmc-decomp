@@ -5160,3 +5160,5 @@ func_002FFC60	snd_cmd_driver_song_load	function	bigname6	sound command kind 0x00
 func_00395310	actor_effect_mark_update	function	bigname6	shows the mark of the actor's timed effect (info 0x18 kind, counter 0x1C) as a stage entry with flag 0x800000 owned through 0x17E, its clip picked by kind from g_board's list at 0xCC + 0x12, placed 4 units from the actor along g_camera 0x74 - 0x00; fades or stops it when the effect ends or the board hides marks; func_00396B30 calls it per actor
 UnkPlayer.unk11	element	field	orchestrator	game_39B9F0 copies an element (0..7) into it and g_element_glyph is indexed by it (fold18)
 D_004906B9	g_player_element	data	orchestrator	g_battle_state.players[0].element under its own label: script_op_side_colour_name addresses it so (ruling fold18)
+# cdraft15, 2026-11-21
+func_003C6C40	ai_plan_hit_area_walk	function	cdraft15	ai_decide_queued_order's planner for vars.unk149 == 4: queues the walk move whose four neighbour cells score highest by func_003C6A80 (the g_hit_grid area), skipping cells whose threat margin would defeat the actor

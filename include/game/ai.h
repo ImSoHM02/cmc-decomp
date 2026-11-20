@@ -79,7 +79,7 @@ extern "C" {
 #endif
 
 /* Scores criterion `criterion` for every live actor with the handler tables, times `weight`. */
-void ai_eval_criterion(BattleAI *ai, s32 criterion, s32 weight);
+void ai_eval_criterion(BattleAI *ai, u16 criterion, u16 flags);
 void ai_reset(BattleAI *ai);
 void ai_build_side1_moves(BattleAI *ai);
 s32 ai_weigh_criteria(BattleAI *ai);

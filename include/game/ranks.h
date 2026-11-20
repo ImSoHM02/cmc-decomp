@@ -13,8 +13,9 @@ typedef struct UnkRanks {
     /* 0x08C */ u8 unk8C[32];
     /* 0x0AC */ u8 unkAC[32];
     /* 0x0CC */ u8 unkCC[32];
-    /* 0x0EC */ char pad0EC[0x22];
-    /* 0x10E */ u8 ranks[16];
+    /* 0x0EC */ char pad0EC[2];
+    /* 0x0EE */ u8 attackShare[32]; /* per actor: its damage on the other side in percent of their 0x138 (ai_rank_attackers) */
+    /* 0x10E */ u8 ranks[32]; /* per actor: its attackShare rank, 1 the highest (ai_rank_attackers) */
 } UnkRanks;
 
 #ifdef __cplusplus
