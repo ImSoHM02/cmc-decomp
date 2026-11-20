@@ -93,6 +93,8 @@ s32 script_op_459650_11(void); s32 script_op_459650_12(void); s32 script_op_4596
 
 }
 
+/* Asks for file 900 of archive kind 0x16 (func_002B17D0) and keeps the load handle in D_004FE87C
+ * for script_op_4594B0_33. Returns 1. */
 s32 script_op_4594B0_32(void) {
     D_004FE87C = func_002B17D0(0, 0x16, 0x384);
     return 1;
@@ -203,6 +205,7 @@ s32 script_op_4594B0_34(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_34);
 #endif
 
+/* Takes the attack's damage (g_attack.attackerState.damage) off the target's hp. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_35(void) {
     UnkActorInfo *info = g_attack.target->info;
@@ -214,6 +217,8 @@ s32 script_op_4594B0_35(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_35);
 #endif
 
+/* Opens the shop: allocates and clears the card list D_004934B0, the part counts D_004934B4, the
+ * list D_004934B8 and the sale marks D_004934BC; game flag 0x492 first sets player 0's money to 500. */
 s32 script_op_4594B0_36(void) {
     if (flag_test(0x492) != 0) {
         g_battle_state.players[0].money = 0x1F4;
@@ -229,6 +234,7 @@ s32 script_op_4594B0_36(void) {
     return 1;
 }
 
+/* Closes the shop: frees the four buffers script_op_4594B0_36 made and clears their pointers. */
 s32 script_op_4594B0_37(void) {
     if (D_004934B0 != NULL) {
         release(D_004934B0);
@@ -249,12 +255,19 @@ s32 script_op_4594B0_37(void) {
     return 1;
 }
 
+/* Not read yet (asm, 2064 bytes): reads the shop card list D_004934B0 and sorts with game_3D6B00,
+ * with message tables and game flags; writes g_money and the menu fields D_004934D2..D_004934E0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_38);
 
+/* Not read yet (asm): a shop menu step over D_004934B0 and the money, with sounds; it moves the
+ * script position and D_004934D8. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_39);
 
+/* Not read yet (asm): reads the shop card list D_004934B0 and writes g_money, with game flag
+ * counters (flag_get_number, flag_dec_number). */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_40);
 
+/* Jumps by op[0..1] when no part is marked for sale (D_004934B4->unk1C), else steps over the offset. */
 s32 script_op_4594B0_41(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -268,6 +281,8 @@ s32 script_op_4594B0_41(void) {
     return 1;
 }
 
+/* Lists the free parts (present, bit 12 clear, so in no slot) into D_004934B8 and resets the menu
+ * to that many entries. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_42(void) {
     s32 count = 0;
@@ -290,6 +305,9 @@ s32 script_op_4594B0_42(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_42);
 #endif
 
+/* Toggles the sale mark (bit 1 of D_004934BC[part]) of the listed part D_004934B8[menu.index],
+ * adding its price (func_0039B000 on a temporary actor) to menu.amount or taking it off. Marking is
+ * refused with sound 3 and a jump when fewer than 11 parts would stay. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_43(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -338,6 +356,8 @@ s32 script_op_4594B0_43(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_43);
 #endif
 
+/* Sells the marked parts: each marked part leaves its item slot and the part records, and
+ * menu.amount goes to player 0's money, at most 99999. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_44(void) {
     s32 i;
@@ -365,6 +385,8 @@ s32 script_op_4594B0_44(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_44);
 #endif
 
+/* Jumps by op[0..1] when the menu cursor has not moved since the last call (menu.unk10 keeps the
+ * index), else records the new index and steps on. */
 s32 script_op_4594B0_45(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -377,6 +399,8 @@ s32 script_op_4594B0_45(void) {
     return 1;
 }
 
+/* Jumps by op[0..1] when game flag 0x463 is set and the part counts of D_004934B4 (slotted, free
+ * and marked) add up to less than 10. */
 s32 script_op_4594B0_46(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -389,6 +413,8 @@ s32 script_op_4594B0_46(void) {
     }
 }
 
+/* Jumps when no present part sits in a slot (bit 12). The offset's high byte is shifted by 2
+ * instead of 8, so only offsets 0-0xFF go where the script means. */
 s32 script_op_4594B0_47(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i;
@@ -408,6 +434,7 @@ s32 script_op_4594B0_47(void) {
     }
 }
 
+/* Opens the parts menu: script_op_4594B0_36 without the card list and the money. */
 s32 script_op_4594B0_48(void) {
     D_004934B4 = (UnkShopStats *)operator_new(0x22);
     memset(D_004934B4, 0, 0x22);
@@ -418,6 +445,7 @@ s32 script_op_4594B0_48(void) {
     return 1;
 }
 
+/* Closes the parts menu: frees the three buffers script_op_4594B0_48 made. */
 s32 script_op_4594B0_49(void) {
     if (D_004934B4 != NULL) {
         release(D_004934B4);
@@ -434,6 +462,8 @@ s32 script_op_4594B0_49(void) {
     return 1;
 }
 
+/* Resets the menu and counts the present parts by their card's element into D_004934B4: slotted
+ * parts in unk00[] and unk18, free ones in unk08[] and unk1A. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_50(void) {
     s32 i;
@@ -464,8 +494,12 @@ s32 script_op_4594B0_50(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_50);
 #endif
 
+/* Not read yet (asm): moves the menu cursor over the list D_004934B8 (D_004934D2, D_004934D6) and
+ * jumps by the script. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_51);
 
+/* Pad bits 0x400 and 0x800 step menu.values[0] (the element filter, 0-7) down and up, wrapping;
+ * jumps by op[0..1] when it changed. */
 s32 script_op_4594B0_52(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 old = g_actor_set.menu.values[0];
@@ -500,6 +534,7 @@ s32 script_op_4594B0_52(void) {
     }
 }
 
+/* Pad bits 0x400 and 0x800 step menu.values[1] (the slot row, 0-4) down and up with sound 0. */
 s32 script_op_4594B0_53(void) {
     func_002AB330(&g_pads, 0x10);
     if (g_pad->pressed & 0x400) {
@@ -523,6 +558,8 @@ s32 script_op_4594B0_53(void) {
     return 1;
 }
 
+/* Puts the listed part D_004934B8[menu.index] into item slot values[2] + values[1] * 10, clearing
+ * bit 12 of the part that was there; an empty list entry (0xFFFF) only empties the slot (sound 2). */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_54(void) {
     s32 id = D_004934B8[g_actor_set.menu.index];
@@ -550,6 +587,8 @@ s32 script_op_4594B0_54(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_54);
 #endif
 
+/* On pad bit 0x1000 jumps by op[0..1] with sound 1 when the slot at the cursor is filled (op[2] 0)
+ * or the list has a part at the cursor (op[2] not 0); otherwise sound 3. Without the button it steps on. */
 s32 script_op_4594B0_55(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 on = 0;
@@ -579,6 +618,8 @@ s32 script_op_4594B0_55(void) {
     }
 }
 
+/* Jumps by op[1..2] when twice the count of side op[0]'s placed actors (slots 1-15 or 17-31) is
+ * below that player's unk0F. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_56(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -610,6 +651,8 @@ s32 script_op_4594B0_56(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_56);
 #endif
 
+/* Jumps by op[2..3] when the player's unk0F minus one minus side op[0]'s placed actors is at least
+ * op[1], which reads as room for op[1] more cards. */
 s32 script_op_4594B0_57(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 count = 0;
@@ -637,6 +680,9 @@ s32 script_op_4594B0_57(void) {
     }
 }
 
+/* Compares the play hours (g_battle_state.vars.playHours) with op[2..3] by mode op[4]: 0 equal,
+ * 1 at least, 2 at most, 3 above, 4 below. Jumps by op[0..1] when the test fails, or when it
+ * holds with bit 7 of the mode set; else steps over 6 bytes. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_58(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -690,6 +736,8 @@ s32 script_op_4594B0_58(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_58);
 #endif
 
+/* Counts the item slots that hold card op[2..3] and tests the count against op[5] the way
+ * script_op_4594B0_58 tests the hours. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_59(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -750,6 +798,8 @@ s32 script_op_4594B0_59(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_59);
 #endif
 
+/* Counts card op[2..3]'s present parts (five per card) and tests the count against op[5] the way
+ * script_op_4594B0_58 tests the hours. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_60(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -810,8 +860,11 @@ s32 script_op_4594B0_60(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_60);
 #endif
 
+/* Not read yet (asm): reads the card records and card data and jumps by the script. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_61);
 
+/* For each of the 16 game flags 0x3A0.. set without its twin at 0x3E0.., sets flag 0x385 (none of
+ * 0x3E0..0x3EF set before) or 0x386, then copies flags 0x3A0-0x3BF into 0x3E0-0x3FF. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_62(void) {
     s32 i;
@@ -843,8 +896,13 @@ s32 script_op_4594B0_62(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_62);
 #endif
 
+/* Not read yet (asm): reads message tables and the card list D_004934B0 and writes g_money and the
+ * player bytes D_004906B9..D_004906C8, through the table jtbl_00459620. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_63);
 
+/* Lists the card ids of message table 9/8 whose element is menu.values[0] into D_004934B8 (0xFFFF
+ * when no part of the card is owned) and stores the owned and total counts in D_004934B4. op[0] 0
+ * puts the cursor back at 0, else keeps it inside the list. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_64(void) {
     u16 shown = 0;
@@ -899,6 +957,8 @@ s32 script_op_4594B0_64(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_64);
 #endif
 
+/* When the list has a card at the cursor, puts op[0], the card and the turn side into script
+ * registers 0-2 and steps on; on 0xFFFF it jumps by op[1..2]. */
 s32 script_op_4594B0_65(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 id = D_004934B8[g_actor_set.menu.index];
@@ -916,8 +976,12 @@ s32 script_op_4594B0_65(void) {
     return 1;
 }
 
+/* Not read yet (asm, 2048 bytes): pad-driven placement over the board actors with the format
+ * "%d,%d,%d,%d"; it moves and turns actors (func_002B03F0, func_002B0870). */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_66);
 
+/* Saves the board layout: for each of the 32 actors, info bit 2 says whether it is in use and its
+ * info keeps the cell x and z and the first two values of its int list. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_67(void) {
     s32 i;
@@ -940,6 +1004,9 @@ s32 script_op_4594B0_67(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_67);
 #endif
 
+/* Restores the layout script_op_4594B0_67 saved: each saved actor is re-placed at the centre of its
+ * cell on the board's height, unturned, at its info scale, with its two int-list values. It also
+ * stores g_current_song into D_0049D6BA/D_0049D6BB. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_68(void) {
     s32 i;
@@ -988,6 +1055,8 @@ s32 script_op_4594B0_68(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_68);
 #endif
 
+/* Jumps by op[1..2] when the attack knocked out card 0x115 (the leader): op[0] 0 on side 0's turn,
+ * op[0] 0x81 on side 1's turn when game flags 0x445.. read 2. */
 #ifdef NON_MATCHING
 s32 script_op_4594B0_69(void) {
     u8 *op = g_script_data.code;
@@ -1068,6 +1137,7 @@ s32 script_op_4594B0_70(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_70);
 #endif
 
+/* Jumps by op[0..1] when the menu list is empty. */
 s32 script_op_4594B0_71(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1079,6 +1149,7 @@ s32 script_op_4594B0_71(void) {
     return 1;
 }
 
+/* Jumps by op[0..1] when the item slot at the cursor is filled and has bit 14 of its record set. */
 s32 script_op_4594B0_72(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1091,6 +1162,8 @@ s32 script_op_4594B0_72(void) {
     }
 }
 
+/* Jumps to one of ten offsets by the turn player's kind (byte 0x10 of the player record) and, for
+ * some kinds, D_005051AA. */
 s32 script_op_4594B0_73(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1148,6 +1221,7 @@ s32 script_op_4594B0_73(void) {
     return 1;
 }
 
+/* Jumps to one of five offsets by the turn player's kind (byte 0x10 of the player record). */
 s32 script_op_4594B0_74(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1177,6 +1251,7 @@ s32 script_op_4594B0_74(void) {
     }
 }
 
+/* Jumps by op[0..1] when there are no free parts (D_004934B4->unk1A), else steps over the offset. */
 s32 script_op_4594B0_75(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1190,6 +1265,7 @@ s32 script_op_4594B0_75(void) {
     return 1;
 }
 
+/* Jumps by op[0..1] when game flags 0x445.. do not read 2 and func_0037C660 returns 0. */
 s32 script_op_4594B0_76(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1202,6 +1278,8 @@ s32 script_op_4594B0_76(void) {
     }
 }
 
+/* Copies back the card records, the item slots and the part records that script_op_4594B0_0 set
+ * aside in D_00492650, D_00492790 and D_00492858. */
 s32 script_op_4594B0_77(void) {
     memcpy(g_battle_state.cards, D_00492650, 0x140);
     memcpy(D_004900B8, D_00492790, 0xC8);
@@ -1209,19 +1287,23 @@ s32 script_op_4594B0_77(void) {
     return 1;
 }
 
+/* An opcode that does nothing. */
 s32 script_op_4594B0_78(void) {
     return 1;
 }
 
+/* An opcode that skips its one operand byte. */
 s32 script_op_4594B0_79(void) {
     g_script_data.pos += 1;
     return 1;
 }
 
+/* Runs handler args[0] of the actor-set table jtbl_00459650 (the script_op_459650_* below). */
 s32 script_op_actorset(void) {
     return jtbl_00459650[g_script_data.args[0]]();
 }
 
+/* Clears the actor set g_actor_set and its two cursor bytes. */
 s32 script_op_459650_0(void) {
     g_actor_set.mask = 0;
     g_actor_set.menu.unk00 = 0;
@@ -1229,6 +1311,8 @@ s32 script_op_459650_0(void) {
     return 1;
 }
 
+/* From cursor menu.unk00, finds the next actor in the set and makes it g_selected_actor; jumps by
+ * op[0..1] when none is left. */
 s32 script_op_459650_1(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1243,11 +1327,14 @@ s32 script_op_459650_1(void) {
     return 1;
 }
 
+/* Moves the cursor of script_op_459650_1 on by one. */
 s32 script_op_459650_2(void) {
     g_actor_set.menu.unk00 += 1;
     return 1;
 }
 
+/* Counts the actors in the set into menu.unk01 and jumps by op[0..1] when the count is equal to
+ * (op[2] 0), at least (1) or at most (2) op[3]. */
 #ifdef NON_MATCHING
 s32 script_op_459650_3(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -1289,18 +1376,21 @@ s32 script_op_459650_3(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_459650_3);
 #endif
 
+/* Adds the actors on the cells listed after the opcode to the set (actor_mask_cells). */
 s32 script_op_459650_4(void) {
     actor_mask_cells(&g_actor_set.mask, g_script_data.code + g_script_data.pos + 2, 1);
     g_script_data.pos += 2;
     return 1;
 }
 
+/* Takes the actors on the cells listed after the opcode out of the set. */
 s32 script_op_459650_5(void) {
     actor_mask_cells(&g_actor_set.mask, g_script_data.code + g_script_data.pos + 2, 0);
     g_script_data.pos += 2;
     return 1;
 }
 
+/* Adds the actors in the board rectangle op[0..3] to the set (actor_mask_rect). */
 s32 script_op_459650_6(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1309,6 +1399,7 @@ s32 script_op_459650_6(void) {
     return 1;
 }
 
+/* Takes the actors in the board rectangle op[0..3] out of the set. */
 s32 script_op_459650_7(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1361,6 +1452,8 @@ s32 script_op_459650_8(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_459650_8);
 #endif
 
+/* Takes side op[0]'s 16 actors out of the set: 0 and 1 by number, 0xFF the side whose turn it
+ * is, 0xFE the other one. */
 s32 script_op_459650_9(void) {
     s32 kind = g_script_data.code[g_script_data.pos];
 
@@ -1385,6 +1478,9 @@ s32 script_op_459650_9(void) {
     return 1;
 }
 
+/* Takes the next actor out of the set (from 0 when op[0] is set, else after D_00503230.selected)
+ * and selects it in D_00503230.selected. When none is left the position becomes op[1..2] (an
+ * absolute offset, unlike the other jumps) plus 3. */
 s32 script_op_459650_10(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i;
@@ -1403,6 +1499,8 @@ s32 script_op_459650_10(void) {
     return 1;
 }
 
+/* Adds the actors in the square of half-size op[1] around the cell of actor op[0]
+ * (actor_resolve_code) to the set. */
 #ifdef NON_MATCHING
 s32 script_op_459650_11(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -1421,6 +1519,7 @@ s32 script_op_459650_11(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_459650_11);
 #endif
 
+/* Jumps by op[0..1] when the set has any actor of the 32-bit mask op[2..5]. */
 s32 script_op_459650_12(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1432,6 +1531,7 @@ s32 script_op_459650_12(void) {
     return 1;
 }
 
+/* Jumps by op[0..1] when actor op[2] (actor_resolve_code) is in the set. */
 s32 script_op_459650_13(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1444,6 +1544,7 @@ s32 script_op_459650_13(void) {
     }
 }
 
+/* Jumps by op[0..1] when the set is not empty. */
 s32 script_op_459650_14(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i;
