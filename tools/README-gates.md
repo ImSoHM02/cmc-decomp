@@ -92,9 +92,33 @@ gate (`equiv`, `behav`, `defuse`, `data`), `unit:function` (data_check: the unit
 fingerprint, date, and the reason, which is the proof in one line. Every failing line a
 gate prints carries its fingerprint, `WARN unit func 75.9% [fp bdb9801c5815]: ...`: twelve
 hex digits of a SHA-1 over the finding's failing items (`WARN` or `HIT` texts, not the
-`NOTE`s) and, for the function gates, our function's bytes and relocations. The compiler's
-numbered anonymous labels (`@131`) count by the bytes they label, not their number, so a
-header edit that only renumbers them keeps every fingerprint (toolsfix3). Then:
+`NOTE`s) and, for the function gates, our function's instructions and relocations. The
+compiler's numbered anonymous labels (`@131`) count by the bytes they label, not their
+number, so a header edit that only renumbers them keeps every fingerprint (toolsfix3).
+
+The fingerprint leaves out what a rename or a fold changes while the finding stays the same
+(scheme 2, gatefp1; `mipsfn.canon_text()` and `code_key()`):
+
+- in the texts, each name the linked build places (`build/main.elf`, or the address a split
+  name `D_x`/`func_x` spells), alone or as `NAME+0xN`, is written as its address, so
+  `D_004FE914`, `g_board_marker+0x4` and a renamed label read the same; register names stay,
+  and a name the build does not place is mapped back to its first name through
+  `config/renames.tsv` (`canon_names()`, symbol rows);
+- in the code, each relocated field (the `%hi`/`%lo` halves, a `jal` target, a data word) is
+  cleared, and the relocation counts by its target: the symbol's address plus the full
+  addend, a `%hi` read with the `%lo` that follows it for the same symbol and a `%lo` with the
+  `%hi` before it, so `%lo(D_x)` and `%lo(obj+0x8130)` agree;
+- the instructions count as a sorted list, not in order: fold15 swapped two independent loads
+  in `script_op_415750_15` and one `lui`/`lw` pair in `script_op_set_attacker_card`. The
+  opcodes, registers, constants and compare shapes stay, and the finding's text still says
+  what the code does differently.
+
+The texts' instruction counts (`74 instructions against 67`) are NOTE items and not part of
+the fingerprint. A change to the C, to a constant, or to a field the code reads still moves
+it. The older fingerprint (scheme 1: names mapped to first names, bytes and relocations in
+order) is still accepted, so a proposal written before scheme 2 matches; the line of such an
+entry prints `[known OLD (scheme 1; scheme 2 NEW), ...]`, and NEW can replace OLD in the list.
+All of the list's entries moved to scheme 2 at gatefp1 (2026-11-20). Then:
 
 | Line | Meaning |
 |---|---|
