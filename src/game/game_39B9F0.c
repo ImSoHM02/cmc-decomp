@@ -983,11 +983,16 @@ void actor_markers_update_alpha(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", actor_markers_update_alpha);
 #endif
 
-/* Builds Alchemy geometry (igGeometry, igAttrSet, bounding boxes) for board actors on the 2D layer
- * for func_003A3C30; not read yet. */
+/* Builds the top view's actor squares into *out (counted) and returns 0: an igAttrSet with a blend
+ * function (0x40000000 for mode 0, 0x20000000 for mode 1), the texture of g_layer2d unit 0xC4,
+ * lighting and depth off; then for each of the 32 board actors with bit 0 of 0x78 set, a 10x10
+ * quad (geomattr_create, vtxwriter_put_quad) on its cell (x and z rounded down to tens) at its
+ * height, in grey 0x80, an igGeometry with bounding boxes. The quad takes one quarter of the
+ * texture: u and v 0.5-1 for actor 0, u 0.5-1 and v 0-0.5 for actor 16 (the first slot of each
+ * side), u 0-0.5 and v 0.5-1 for the others. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3680);
 
-/* A board view switch for script_op_board_cam_next_view (game_2BB7A0), read from the m2c draft:
+/* Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft:
  * - sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000
  *   (func_0033A190, by their colour's alpha byte);
  * - with flag 0x43E set, recolours the stage entries of id 3 (and of id 4 when battle var
@@ -995,14 +1000,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3680);
  * - with battle var 0x146 at 0x31, board_entry_set_alpha on board groups 3, 4 and 8 over 30;
  * - for each live actor, sets 0x155 bits 1-3 to 3 when actor_can_pay_cost and they read 1, and
  *   calls actor_set_alpha(actor, 0, 10, 0);
- * - builds func_003A3680's two geometry nodes into g_board 0xEC and 0xF0 when missing (scene
- *   lists 0xA and 9 of g_scene), sets g_board 0xFD, clears bit 3 of D_00505221 and calls
+ * - builds the actor squares of func_003A3680 (mode 0 into g_board 0xEC, scene list 0xA; mode 1
+ *   into 0xF0, list 9) when missing, sets g_board 0xFD, clears bit 3 of D_00505221 and calls
  *   board_highlight_show with g_settings bits 4 and 5.
- * Which view this is (the one with the 2D geometry overlay) is not checked in game: no name yet. */
+ * The actors fade out and the squares on their cells stand in for them. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3C30);
 
-/* Clears what func_003A3C30 shows (highlights, alphas) for script_op_board_cam_next_view, testing
- * actor_can_pay_cost; not read yet. */
+/* Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14): undoes func_003A3C30
+ * with flag 0x483 cleared, the stage entries of ids 3 and 4 recoloured back (func_00339E10), board
+ * groups 3, 4 and 8 back to alpha 0x80 over 30, each live actor back to alpha 0x80 over 10 (its
+ * 0x155 bits by actor_can_pay_cost) and board_highlight_show. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4260);
 
 #ifdef NON_MATCHING
