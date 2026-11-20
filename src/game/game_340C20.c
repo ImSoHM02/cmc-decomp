@@ -14,7 +14,7 @@
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* The object func_001F9710 makes for ssCustomAnimationCombiner's static (D_00503368). */
+/* The object ig_animation_instantiate_from_pool makes for ssCustomAnimationCombiner's static (D_00503368). */
 class UnkAnimTimer : public igObject {
 public:
     /* 0x08 */ char pad08[0x28];
@@ -32,7 +32,7 @@ extern igRef<UnkAnimTimer> D_00503368;
 igObjectRef arkRegister__19igBlendFunctionAttrFv(void);
 void registerClass__14igMaterialAttrFv(void);
 igMetaField *func_0011EDB0(igMemoryPool *pool);
-igMetaField *func_00127010(igMemoryPool *pool);
+igMetaField *ig_float_meta_field_instantiate_from_pool(igMemoryPool *pool);
 igMetaField *func_0012FF10(igMemoryPool *pool);
 void func_001465F0(igMetaField *field, float value);
 void *func_00159600(int arg);
@@ -41,7 +41,7 @@ igMetaObject *getStaticMeta__7igGroupFv(void);
 igObjectRef arkRegister__7igGroupFv(void);
 igObjectRef arkRegister__19igAnimationCombinerFv(void);
 igMetaObject *getClassMeta__19igAnimationCombinerFv(void);
-UnkAnimTimer *func_001F9710(void *arg);
+UnkAnimTimer *ig_animation_instantiate_from_pool(void *arg);
 
 void ss_module_register(void);
 void ss_module_init(void);
@@ -132,7 +132,7 @@ igMetaObject *getClassMeta__15ssTimeTransformFv(void) {
 
 /* ssTimeTransform's field setup: three float fields _bias, _scale and _duration at 0x20-0x28. */
 void arkRegisterFields__15ssTimeTransformFv(void) {
-    static igMetaFieldFactory types[] = { func_00127010, func_00127010, func_00127010 };
+    static igMetaFieldFactory types[] = { ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool };
     static const char *names[] = { "_bias", "_scale", "_duration" };
     static igMetaField **indices[] = { &ssTimeTransform_k_bias, &ssTimeTransform_k_scale, &ssTimeTransform_k_duration };
     static int offsets[] = { 0x20, 0x24, 0x28 };
@@ -275,7 +275,7 @@ igMetaObject *getClassMeta__19ssBlendFunctionAttrFv(void) {
 
 /* ssBlendFunctionAttr's field setup: _alpha (default 1.0), _haveVertexColor, and _linkMaterial, a reference to an igMaterialAttr. */
 void arkRegisterFields__19ssBlendFunctionAttrFv(void) {
-    static igMetaFieldFactory types[] = { func_00127010, func_0012FF10, func_0011EDB0 };
+    static igMetaFieldFactory types[] = { ig_float_meta_field_instantiate_from_pool, func_0012FF10, func_0011EDB0 };
     static const char *names[] = { "_alpha", "_haveVertexColor", "_linkMaterial" };
     static igMetaField **indices[] = { &ssBlendFunctionAttr_k_alpha, &ssBlendFunctionAttr_k_haveVertexColor, &ssBlendFunctionAttr_k_linkMaterial };
     static int offsets[] = { 0x24, 0x28, 0x2C };
@@ -307,7 +307,7 @@ void func_00341A20(void) {
     if (D_00503368._ptr != NULL) {
         igRef<UnkAnimTimer>::release(D_00503368._ptr);
     }
-    D_00503368._ptr = func_001F9710(arg);
+    D_00503368._ptr = ig_animation_instantiate_from_pool(arg);
     D_00503368->active = 1;
 }
 

@@ -28,19 +28,19 @@
 /* Registration functions of classes defined in other files (names unknown yet). */
 extern "C" igObjectRef func_0015F280(); /* igObject */
 extern "C" igMetaObject* func_00107F30(); /* igObject: returns its _Meta */
-extern "C" igObjectRef func_0011F6F0(); /* igObjectList */
+extern "C" igObjectRef ig_object_list_ark_register(); /* igObjectList */
 extern "C" igMetaObject* func_00103700(); /* igObjectList: returns its _Meta */
 extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
 extern "C" igMetaField* func_0011D500(igMemoryPool* pool); /* makes the meta-field of a raw function pointer */
 extern "C" igMetaField* func_00121250(igMemoryPool* pool); /* makes an igMemoryRefMetaField */
 extern "C" igMetaField* func_0012FF10(igMemoryPool* pool); /* makes an igBoolMetaField */
-extern "C" void func_00191EC0(); /* registerClass of igVisualContext (alchemy_1911B0) */
+extern "C" void ig_visual_context_register_class(); /* registerClass of igVisualContext (alchemy_1911B0) */
 extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
 extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool); /* makes an igStringMetaField */
 extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
 extern "C" igMetaField* func_00116CD0(igMemoryPool* pool); /* makes an igUnsignedShortMetaField */
-extern "C" igMetaField* func_001272E0(igMemoryPool* pool); /* makes an igFloatArrayMetaField */
-extern "C" igMetaField* func_00118480(igMemoryPool* pool); /* makes an igUnsignedCharArrayMetaField */
+extern "C" igMetaField* ig_float_array_meta_field_instantiate_from_pool(igMemoryPool* pool); /* makes an igFloatArrayMetaField */
+extern "C" igMetaField* ig_unsigned_char_array_meta_field_instantiate_from_pool(igMemoryPool* pool); /* makes an igUnsignedCharArrayMetaField */
 /* Default values of meta-fields (int, bool, string, unsigned short, enum). */
 extern "C" void func_0014CB20(igMetaField* field, int value);
 extern "C" void func_001375E0(igMetaField* field, bool value);
@@ -84,7 +84,7 @@ extern "C" const char* D_003F0408; /* the string used when the value has no buff
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 /* The memory pool of an object (0x160E30) and igVisualContext::instantiateFromPool (0x191E80). */
 extern "C" igMemoryPool* func_00160E30(igObject* object);
-extern "C" igVisualContext* func_00191E80(igMemoryPool* pool);
+extern "C" igVisualContext* ig_visual_context_instantiate_from_pool(igMemoryPool* pool);
 /* include/stdio.h has no extern "C" guard. */
 extern "C" int printf(const char* format, ...);
 
@@ -225,7 +225,7 @@ void igEventProducerList::registerClass() {
 igObjectRef igEventProducerList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igEventProducer::registerClass, NULL};
     func_0018D5C0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igEventProducerList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -288,7 +288,7 @@ void igControllerList::registerClass() {
 igObjectRef igControllerList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igController::registerClass, NULL};
     func_0018D5C0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igControllerList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -563,7 +563,7 @@ void igPsx2Window::registerClass() {
 /* Runs the file's module init, then creates and returns igPsx2Window's meta object (base
    igWindow, instance size 0x38). */
 igObjectRef igPsx2Window::arkRegister() {
-    static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
+    static igRegisterClassFunction dependencies[] = {ig_visual_context_register_class, NULL};
     func_0018D5C0();
     igObjectRef list = func_0015E830(false, &_Meta, igWindow::arkRegister,
                                      igWindow::getStaticMeta, getClassMeta, "igPsx2Window", 0x38,
@@ -793,8 +793,8 @@ igMetaField* igPsx2Controller_k_reseting;
 void igPsx2Controller::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_00116CD0, func_00116CD0, func_00116CD0, func_001252B0, func_00116CD0, func_0011EDB0,
-        func_001272E0, func_001272E0, func_0012FF10, func_00128E30, func_001252B0, func_001252B0,
-        func_00116CD0, func_0011D500, func_00118480, func_00118480, func_0012FF10, func_0012FF10,
+        ig_float_array_meta_field_instantiate_from_pool, ig_float_array_meta_field_instantiate_from_pool, func_0012FF10, func_00128E30, func_001252B0, func_001252B0,
+        func_00116CD0, func_0011D500, ig_unsigned_char_array_meta_field_instantiate_from_pool, ig_unsigned_char_array_meta_field_instantiate_from_pool, func_0012FF10, func_0012FF10,
         func_0012FF10, func_0012FF10, func_00128E30, func_0012FF10,
     };
     static const char* names[] = {
@@ -1573,7 +1573,7 @@ bool igPsx2Window::open(const char* name, int width, int height) {
         _width = w;
         _height = h;
     } else {
-        _vc = func_00191E80(func_00160E30(this));
+        _vc = ig_visual_context_instantiate_from_pool(func_00160E30(this));
         if (!_vc) {
             printf("error creating visual context\n");
             return false;

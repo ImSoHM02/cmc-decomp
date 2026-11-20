@@ -1031,7 +1031,7 @@ typedef struct UnkLightSet337 {
 extern "C" {
 extern UnkLightSet337 *g_light_set;
 extern s64 D_00493380;
-igGroup *func_001E0130(igMemoryPool *pool);
+igGroup *ig_transform_instantiate_from_pool(igMemoryPool *pool);
 s32 stage_lights_find_free(UnkLightSet337 *set);
 s32 stage_lights_set_shared(UnkLightSet337 *set, s32 index, igLightAttr *light, igLightStateAttr *state);
 s32 stage_lights_remove(UnkLightSet337 *set, s32 index);
@@ -1082,7 +1082,7 @@ igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg) {
                     if (child->hasMeta(igTransform::_Meta)) {
                         child->vfunc58(0);
                         light->transform._ptr = child;
-                        light->group._ptr = func_001E0130(NULL);
+                        light->group._ptr = ig_transform_instantiate_from_pool(NULL);
                         light->time._ptr = igTimeTransform::instantiateFromPool(NULL);
                         ((igTransform *)light->transform._ptr)->vfunc74();
                         ((igTransform *)light->transform._ptr)->vfunc94(D_00493380);

@@ -48,7 +48,7 @@
 /* Functions another file names by address, and the module-init function. */
 extern "C" igMetaObject* func_00103700();
 extern "C" igMetaObject* func_00107F30();
-extern "C" igObjectRef func_0011F6F0();
+extern "C" igObjectRef ig_object_list_ark_register();
 extern "C" igObjectRef func_0015F280();
 extern "C" void func_00238790();
 /* tools/alchemy_twins.py: end */
@@ -71,7 +71,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 /* Meta-field factories of other files (names unknown yet; alchemy_18D5C0 names the same). */
 extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
 extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
-extern "C" igMetaField* func_00127010(igMemoryPool* pool); /* makes an igFloatMetaField */
+extern "C" igMetaField* ig_float_meta_field_instantiate_from_pool(igMemoryPool* pool); /* makes an igFloatMetaField */
 extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
 extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool); /* makes an igStringMetaField */
 extern "C" igMetaField* func_0012FF10(igMemoryPool* pool); /* makes an igBoolMetaField */
@@ -328,7 +328,7 @@ void igMatrixObjectList::registerClass() {
 igObjectRef igMatrixObjectList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMatrixObject::registerClass, NULL};
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igMatrixObjectList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -481,7 +481,7 @@ igMetaField* igFloatObject_k_value;
 
 /* Adds igFloatObject's own meta-fields after the inherited ones: `_value`. */
 void igFloatObject::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00127010};
+    static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_value"};
     static igMetaField** slots[] = {&igFloatObject_k_value};
     static int offsets[] = {8};
@@ -1001,7 +1001,7 @@ void igDataPumpList::registerClass() {
 igObjectRef igDataPumpList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPump::registerClass, NULL};
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igDataPumpList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -1208,7 +1208,7 @@ igMetaField* igDataPumpFloatLinearInterface_k_source;
 /* Adds igDataPumpFloatLinearInterface's own meta-fields after the inherited ones: `_tmp`,
    `_source` (object references of igDataPumpFloatSource). */
 void igDataPumpFloatLinearInterface::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00127010, func_0011EDB0};
+    static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool, func_0011EDB0};
     static const char* names[] = {"_tmp", "_source"};
     static igMetaField** slots[] = {
         &igDataPumpFloatLinearInterface_k_tmp,

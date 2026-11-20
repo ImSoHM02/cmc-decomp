@@ -7,7 +7,7 @@
 
 class igRenderListAttr;
 
-/* igGeometry: meta 0x00473168, size 0x2C, registered by func_001EE610.
+/* igGeometry: meta 0x00473168, size 0x2C, registered by ig_geometry_ark_register.
    vtable 0x00469E70 (36 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
      0x40: func_00213A40  0x50: func_0021E920  0x64: func_00213B80  0x68: func_00213B00

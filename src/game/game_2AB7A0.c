@@ -127,7 +127,7 @@ UnkStageObj *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 pool)
 UnkStageObj *instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(s32 pool);
 UnkStageObj *instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(s32 pool);
 UnkStageObj *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(s32 pool);
-StageRenderer *func_0011DC00(s32 pool);
+StageRenderer *ig_queue_instantiate_from_pool(s32 pool);
 void *operator_new(u32 size);
 void func_0014F610(void *p);
 void func_0014F780(void *p);
@@ -135,7 +135,7 @@ void func_00151B50(const char *name, void *data, s32 size);
 s32 func_00164AE0(StageRenderer *renderer, void *func, s32 arg);
 void func_00164CA0(StageRenderer *renderer);
 void *func_001689F0(void *core, const char *name);
-UnkEntryObj *func_001E0130(s32 pool);
+UnkEntryObj *ig_transform_instantiate_from_pool(s32 pool);
 s32 fader_update(Fader *fader);
 s32 func_002AF8A0(Stage *stage);
 void camera_node_enable(CamNode *node, s32 on);
@@ -278,7 +278,7 @@ void actor_show_entry(StageEntry *entry, s32 target);
 u16 entry_find_free_id(void);
 s32 flag_test(u16 flag);
 u8 *func_002AFC00(u8 *obj);
-UnkEntryNode *func_001F7270(s32 pool);
+UnkEntryNode *ig_animation_modifier_instantiate_from_pool(s32 pool);
 s32 actor_remap_index(StageEntry *entry, void *arg1);
 
 }
@@ -419,11 +419,11 @@ Stage::Stage() {
     obj761C->vfunc5C(0);
     obj7620->vfunc78(1);
     obj7620->vfunc5C(0);
-    obj7628 = func_001E0130(0);
+    obj7628 = ig_transform_instantiate_from_pool(0);
     if (renderer) {
         igObjectRef::release(renderer);
     }
-    renderer._ptr = func_0011DC00(0);
+    renderer._ptr = ig_queue_instantiate_from_pool(0);
     renderer->vfunc70(0x60);
     renderer->vfunc78(0x60);
     renderer->vfunc54();
@@ -1418,11 +1418,11 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
         if (entry->node) {
             igObjectRef::release(entry->node);
         }
-        entry->node._ptr = func_001F7270(0);
+        entry->node._ptr = ig_animation_modifier_instantiate_from_pool(0);
         if (entry->object) {
             igObjectRef::release(entry->object);
         }
-        entry->object._ptr = func_001E0130(0);
+        entry->object._ptr = ig_transform_instantiate_from_pool(0);
         object = entry->object;
         value = actor_remap_index(entry, arg1);
         node = entry->node;

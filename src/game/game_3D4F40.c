@@ -42,7 +42,7 @@ public:
     /* 0x4C */ igTimeAttrPool *_timePool;
 };
 
-/* The object func_001F2690 returns: a traversal whose function list is at 0x1C. */
+/* The object ig_common_traversal_instantiate_from_pool returns: a traversal whose function list is at 0x1C. */
 class UnkTraversalHolder : public igObject {
 public:
     /* 0x08 */ char pad08[0x1C - 0x08];
@@ -101,13 +101,13 @@ void func_0014DDE0(igMetaField *field, long value);
 void func_001375E0(igMetaField *field, bool value);
 void func_001465F0(igMetaField *field, float value);
 igMetaEnum *func_0015BF90(int *values, const char **names, void **arg2, int count);
-igObjectRef func_00194E30(void);
+igObjectRef ig_particle_array_ark_register(void);
 igObjectRef arkRegister__11igSceneInfoFv(void);
-igObjectRef func_001EE610(void);
+igObjectRef ig_geometry_ark_register(void);
 igMetaObject *func_0019C990(void);
 igMetaObject *func_001E9670(void);
 void vfunc30__15igParticleArrayFb(ParticleArray *self);
-UnkTraversalHolder *func_001F2690(int arg);
+UnkTraversalHolder *ig_common_traversal_instantiate_from_pool(int arg);
 void func_00201A90(igAttrStackManager *stack, igTimeAttr *attr);
 void func_00201B60(igAttrStackManager *stack, igTimeAttr *attr);
 int func_00209FF0(UnkTimeTraversal *traversal, ParticleTimer *timer);
@@ -178,7 +178,7 @@ void registerClass__13ParticleArrayFv(void) {
 /* Registers ParticleArray (a subclass of igParticleArray). */
 igObjectRef arkRegister__13ParticleArrayFv(void) {
     particle_module_init();
-    igObjectRef meta = func_0015E830(0, &ParticleArray::_Meta, func_00194E30, func_0019C990,
+    igObjectRef meta = func_0015E830(0, &ParticleArray::_Meta, ig_particle_array_ark_register, func_0019C990,
                                          getClassMeta__13ParticleArrayFv, D_00459F20, sizeof(ParticleArray),
                                          instantiateVtable__13ParticleArrayFv, 0, arkRegisterFields__13ParticleArrayFv, 0, NULL);
     return meta;
@@ -215,7 +215,7 @@ void registerClass__13ParticleTimerFv(void) {
 /* Registers ParticleTimer (a subclass of igGeometry). */
 igObjectRef arkRegister__13ParticleTimerFv(void) {
     particle_module_init();
-    igObjectRef meta = func_0015E830(0, &ParticleTimer::_Meta, func_001EE610, func_001E9670,
+    igObjectRef meta = func_0015E830(0, &ParticleTimer::_Meta, ig_geometry_ark_register, func_001E9670,
                                          getClassMeta__13ParticleTimerFv, D_00459F60, sizeof(ParticleTimer),
                                          instantiateVtable__13ParticleTimerFv, 0, arkRegisterFields__13ParticleTimerFv, 0, NULL);
     return meta;
@@ -367,10 +367,10 @@ igMetaObject *ParticleTimer::getMeta() {
 }
 
 /* ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function
- * func_003D69C0 for ParticleTimer with the traversal func_001F2690 returns. */
+ * func_003D69C0 for ParticleTimer with the traversal ig_common_traversal_instantiate_from_pool returns. */
 void vfunc30__13ParticleTimerFb(ParticleTimer *self) {
     vfunc30__6igNodeFb(self);
-    igRef<UnkTraversalHolder> traversal(func_001F2690(0), igTakeReference());
+    igRef<UnkTraversalHolder> traversal(ig_common_traversal_instantiate_from_pool(0), igTakeReference());
     igTraversalFunctionList *list = traversal._ptr->_travProcs;
 
     func_0022EC60(list, getClassMeta__13ParticleTimerFv(), func_003D69C0);

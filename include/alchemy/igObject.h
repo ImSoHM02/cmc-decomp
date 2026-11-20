@@ -108,7 +108,7 @@ public:
          re-read and counted (update__10igDataPumpFl after slot 0x54, scene_node_set_depth_off after a
          ig_object_is_of_type cast, the game's visual-context getters).
        - igRef(T*, igTakeReference) takes over a reference the callee already holds: a local
-         set from a creating call (instantiateFromPool, func_0011A840, func_001F2690) is never
+         set from a creating call (instantiateFromPool, func_0011A840, ig_common_traversal_instantiate_from_pool) is never
          counted. Under 3.0b52 the empty tag is the zero byte Alchemy stores to a stack
          temporary in that call's delay slot (alch2, alchfix1; 25 instantiateFromPool calls,
          init__23igPsx2ControllerManagerFP8igWindow); 2.3 emits nothing for it (vfunc30__13ParticleTimerFb).

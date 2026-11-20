@@ -11,7 +11,7 @@ class igPrimLengthArray;
 class igVertexArray;
 class igVisualContext;
 
-/* igParticleArray: meta 0x004712A0, size 0x50, registered by func_00194E30.
+/* igParticleArray: meta 0x004712A0, size 0x50, registered by ig_particle_array_ark_register.
    vtable 0x004663D0 (35 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
      0x2C: func_001A5A90  0x30: func_001A5B30  0x40: func_001A5B40  0x50: func_001C95C0

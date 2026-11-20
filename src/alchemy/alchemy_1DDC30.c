@@ -267,16 +267,16 @@
 /* Functions another file names by address, and the module-init function. */
 extern "C" igMetaObject* func_00103700();
 extern "C" igMetaObject* func_00107F30();
-extern "C" igObjectRef func_0011F6F0();
+extern "C" igObjectRef ig_object_list_ark_register();
 extern "C" igObjectRef func_0015F280();
-extern "C" void func_00191EC0();
+extern "C" void ig_visual_context_register_class();
 extern "C" void func_001DDC30();
 extern "C" void func_001DE380();
 extern "C" void func_001DF3F0();
 extern "C" void func_001E48D0();
 extern "C" igMetaObject* func_001E9670();
 extern "C" void func_001EC180();
-extern "C" igObjectRef func_001EE610();
+extern "C" igObjectRef ig_geometry_ark_register();
 extern "C" void func_001EFED0();
 extern "C" void func_001F2050();
 extern "C" void func_001F36F0();
@@ -479,11 +479,11 @@ extern "C" void func_0022E9B0();
 extern "C" void func_001DE3B0();
 extern "C" void func_0022EA10();
 extern "C" void func_0022C600();
-extern "C" igTransform* func_001E0130(igMemoryPool* pool);
+extern "C" igTransform* ig_transform_instantiate_from_pool(igMemoryPool* pool);
 extern "C" void func_00226F10();
 extern "C" void func_001E48E0();
 extern "C" void func_00226FE0();
-extern "C" igNodeList* func_001E8A50(igMemoryPool* pool);
+extern "C" igNodeList* ig_node_list_instantiate_from_pool(igMemoryPool* pool);
 extern "C" void func_0021CED0();
 extern "C" void func_001EC1B0();
 extern "C" void func_0021CF00();
@@ -495,18 +495,18 @@ extern "C" void func_00212C50();
 extern "C" void func_0020BCD0();
 extern "C" void func_001F2080();
 extern "C" void func_0020BD00();
-extern "C" igCommonTraversal* func_001F2690(igMemoryPool* pool);
+extern "C" igCommonTraversal* ig_common_traversal_instantiate_from_pool(igMemoryPool* pool);
 extern "C" void func_002076C0();
 extern "C" void func_001F3720();
 extern "C" void func_00207720();
 extern "C" void func_001F5090();
 extern "C" void func_00200510();
-extern "C" igAnimationModifier* func_001F7270(igMemoryPool* pool);
+extern "C" igAnimationModifier* ig_animation_modifier_instantiate_from_pool(igMemoryPool* pool);
 extern "C" void func_001F8ED0();
 extern "C" void func_001FCAC0();
 extern "C" void func_001F8EE0();
 extern "C" void func_001FCB80();
-extern "C" igAnimation* func_001F9710(igMemoryPool* pool);
+extern "C" igAnimation* ig_animation_instantiate_from_pool(igMemoryPool* pool);
 extern "C" void func_00207360(igMetaObject* meta);
 extern "C" void func_00207370(igTraversalFunctionList* list, igMetaObject* meta);
 extern "C" void func_0020BCC0(igMetaObject* meta);
@@ -526,7 +526,7 @@ extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool);
 extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool);
 extern "C" igMetaField* func_001252B0(igMemoryPool* pool);
 extern "C" igMetaField* func_0012FF10(igMemoryPool* pool);
-extern "C" igMetaField* func_00127010(igMemoryPool* pool);
+extern "C" igMetaField* ig_float_meta_field_instantiate_from_pool(igMemoryPool* pool);
 extern "C" igMetaField* func_00117A90(igMemoryPool* pool);
 extern "C" void func_0014CB20(igMetaField* field, int value);
 extern "C" void func_0015E080(void (*function)());
@@ -564,7 +564,7 @@ extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
 extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
-extern "C" igMetaField* func_00118480(igMemoryPool* pool);
+extern "C" igMetaField* ig_unsigned_char_array_meta_field_instantiate_from_pool(igMemoryPool* pool);
 extern "C" igMetaEnum* func_001F39F0();
 extern igMetaField* D_004725A0;
 extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values, int count);
@@ -940,7 +940,7 @@ igMetaField* D_00472840;
    `_compressedDataObject` (object references of igLongList, igVec3fList, igVec3fList,
    igVec3fList, igCompressedTransformSequence1_5Data). */
 void igTransformSequence1_5::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igUnsignedCharMetaField::instantiateFromPool, func_00118480, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igUnsignedCharMetaField::instantiateFromPool, ig_unsigned_char_array_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0011EDB0};
     static const char* names[] = {"_timeListLong", "_interpolationDataTranslation", "_interpolationDataRotation", "_interpolationDataScale", "_drivenChannels", "_interpolationMethod", "_keyframeTimeOffset", "_animationDuration", "_compressedDataObject"};
     static igMetaField** slots[] = {&igTransformSequence1_5_k_timeListLong, &igTransformSequence1_5_k_interpolationDataTranslation, &igTransformSequence1_5_k_interpolationDataRotation, &igTransformSequence1_5_k_interpolationDataScale, &igTransformSequence1_5_k_drivenChannels, &igTransformSequence1_5_k_interpolationMethod, &igTransformSequence1_5_k_keyframeTimeOffset, &igTransformSequence1_5_k_animationDuration, &igTransformSequence1_5_k_compressedDataObject};
     static int offsets[] = {0x38, 0x3C, 0x40, 0x44, 0x48, 0x49, 0x50, 0x58, 0x60};
@@ -1237,7 +1237,7 @@ igMetaObject* igTransformStack::getClassMeta() {
     return _Meta;
 }
 
-igTransform* func_001E0130(igMemoryPool* pool) {
+igTransform* ig_transform_instantiate_from_pool(igMemoryPool* pool) {
     igTransform::registerClass();
     return (igTransform*)func_0015D620(igTransform::_Meta, pool);
 }
@@ -1359,7 +1359,7 @@ igMetaField* igTimeTransform1_5_k_biasLong;
 
 /* Adds igTimeTransform1_5's own meta-fields after the inherited ones: `_scaleFloat`, `_biasLong`. */
 void igTimeTransform1_5::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00127010, (igMetaFieldFactory)igLongMetaField::instantiateFromPool};
+    static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool};
     static const char* names[] = {"_scaleFloat", "_biasLong"};
     static igMetaField** slots[] = {&igTimeTransform1_5_k_scaleFloat, &igTimeTransform1_5_k_biasLong};
     static int offsets[] = {0x30, 0x38};
@@ -1444,7 +1444,7 @@ void igObjectPool::registerClass() {
    igObjectList, instance size 0x20). */
 igObjectRef igObjectPool::arkRegister() {
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igObjectPool", 0x20, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;
@@ -1969,7 +1969,7 @@ igMetaField* igRenderPackage_k_theMass;
    of igNonRefCountedAttrList, igNonRefCountedAttrList, igNonRefCountedAttrList,
    igRenderPackageList). */
 void igRenderPackage::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011D500, func_00127010, func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011D500, ig_float_meta_field_instantiate_from_pool, func_0011EDB0};
     static const char* names[] = {"_stateAttrs", "_cachedStateAttrs", "_geomAttrs", "_sortingCache", "_distance", "_theMass"};
     static igMetaField** slots[] = {&igRenderPackage_k_stateAttrs, &igRenderPackage_k_cachedStateAttrs, &igRenderPackage_k_geomAttrs, &igRenderPackage_k_sortingCache, &igRenderPackage_k_distance, &igRenderPackage_k_theMass};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C};
@@ -2024,7 +2024,7 @@ void igSkinList::registerClass() {
 igObjectRef igSkinList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igSkin::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igSkinList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -2126,7 +2126,7 @@ void igSkeletonList::registerClass() {
 igObjectRef igSkeletonList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igSkeleton::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igSkeletonList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -2234,7 +2234,7 @@ void igSkeletonBoneInfoList::registerClass() {
 igObjectRef igSkeletonBoneInfoList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igSkeletonBoneInfo::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igSkeletonBoneInfoList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -2525,7 +2525,7 @@ void igShaderFactoryList::registerClass() {
 igObjectRef igShaderFactoryList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igShaderFactory::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igShaderFactoryList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -3371,7 +3371,7 @@ void igPropertyList::registerClass() {
 igObjectRef igPropertyList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igProperty::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igPropertyList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -3715,7 +3715,7 @@ void igNodeListList::registerClass() {
 igObjectRef igNodeListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igNodeList::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igNodeListList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -3730,7 +3730,7 @@ igMetaObject* igNodeListList::getClassMeta() {
     return _Meta;
 }
 
-igNodeList* func_001E8A50(igMemoryPool* pool) {
+igNodeList* ig_node_list_instantiate_from_pool(igMemoryPool* pool) {
     igNodeList::registerClass();
     return (igNodeList*)func_0015D620(igNodeList::_Meta, pool);
 }
@@ -3754,7 +3754,7 @@ void igNodeList::registerClass() {
 igObjectRef igNodeList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igNode::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igNodeList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -4021,7 +4021,7 @@ igMetaField* igMorphSequence_k_animationDuration;
    `_unifTime`, `_startTime`, `_keyFrameTimeOffset`, `_animationDuration` (object references of
    igMorphSequenceDataList, igUnsignedIntList). */
 void igMorphSequence::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00128E30, func_00128E30, func_001252B0, func_0011EDB0, func_001252B0, func_0011EDB0, func_001252B0, func_0012FF10, func_00127010, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_00117A90};
+    static igMetaFieldFactory factories[] = {func_00128E30, func_00128E30, func_001252B0, func_0011EDB0, func_001252B0, func_0011EDB0, func_001252B0, func_0012FF10, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_00117A90};
     static const char* names[] = {"_playMode", "_interpolationMethod", "_coefCount", "_coefList", "_keyCount", "_timeList", "_lastKey", "_unifTime", "_startTime", "_keyFrameTimeOffset", "_animationDuration"};
     static igMetaField** slots[] = {&igMorphSequence_k_playMode, &igMorphSequence_k_interpolationMethod, &igMorphSequence_k_coefCount, &igMorphSequence_k_coefList, &igMorphSequence_k_keyCount, &igMorphSequence_k_timeList, &igMorphSequence_k_lastKey, &igMorphSequence_k_unifTime, &igMorphSequence_k_startTime, &igMorphSequence_k_keyFrameTimeOffset, &igMorphSequence_k_animationDuration};
     static int offsets[] = {0x18, 0x1C, 0x20, 0x24, 0x8, 0xC, 0x10, 0x14, 0x28, 0x30, 0x38};
@@ -4074,7 +4074,7 @@ void igMorphSequenceDataList::registerClass() {
 igObjectRef igMorphSequenceDataList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMorphSequenceData::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igMorphSequenceDataList", 0x14, instantiateVtable, NULL,
                                      NULL, NULL, dependencies);
     return list;
@@ -4187,7 +4187,7 @@ void igMorphInstance::registerClass() {
 igObjectRef igMorphInstance::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMorphBase::registerClass, igFloatList::registerClass, igUnsignedCharList::registerClass, igBitMask::registerClass, igVertexArray::registerClass, igMorphSequence::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_001EE610, func_001E9670, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_geometry_ark_register, func_001E9670, getClassMeta,
                                      "igMorphInstance", 0x50, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -4415,7 +4415,7 @@ void igModelViewMatrixBoneSelectList::registerClass() {
 igObjectRef igModelViewMatrixBoneSelectList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igModelViewMatrixBoneSelect::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igModelViewMatrixBoneSelectList", 0x14, instantiateVtable,
                                      NULL, NULL, NULL, dependencies);
     return list;
@@ -5237,7 +5237,7 @@ void igGraphPathList::registerClass() {
 igObjectRef igGraphPathList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igGraphPath::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igGraphPathList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -5292,7 +5292,7 @@ igMetaField* igGraphPath_k_length;
 /* Adds igGraphPath's own meta-fields after the inherited ones: `_path`, `_center`, `_length`
    (object references of igNodeList). */
 void igGraphPath::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_0011EDB0, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_path", "_center", "_length"};
     static igMetaField** slots[] = {&igGraphPath_k_path, &igGraphPath_k_center, &igGraphPath_k_length};
     static int offsets[] = {0x8, 0xC, 0x18};
@@ -5344,7 +5344,7 @@ void igGeometryList::registerClass() {
 igObjectRef igGeometryList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igGeometry::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igGeometryList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -5376,10 +5376,10 @@ void* igGeometry::instantiateVtable() {
 
 /* Registers igGeometry by handing its arkRegister to the meta system (0x15E780). */
 void igGeometry::registerClass() {
-    func_0015E780(func_001EE610);
+    func_0015E780(ig_geometry_ark_register);
 }
 
-extern "C" igObjectRef func_001EE610() {
+extern "C" igObjectRef ig_geometry_ark_register() {
     static igRegisterClassFunction dependencies[] = {igRenderListAttr::registerClass, NULL};
     func_001DDC30();
     igObjectRef list = func_0015E830(false, &igGeometry::_Meta, igAttrSet::arkRegister,
@@ -5493,7 +5493,7 @@ igMetaField* igFrustCullTraversal_k_boundingBox;
    `_curProjectionMat`, `_cd`, `_outerFrustCullScale`, `_outerScissorWindowScale`, `_boundingBox`
    (object references of igClippingStateAttr, igAABox). */
 void igFrustCullTraversal::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_0011D500, func_0011D500, func_0011EDB0, func_00127010, func_00127010, func_0011EDB0};
+    static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_0011D500, func_0011D500, func_0011EDB0, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, func_0011EDB0};
     static const char* names[] = {"_compMat", "_curMVMat", "_curProjectionMat", "_cd", "_outerFrustCullScale", "_outerScissorWindowScale", "_boundingBox"};
     static igMetaField** slots[] = {&igFrustCullTraversal_k_compMat, &igFrustCullTraversal_k_curMVMat, &igFrustCullTraversal_k_curProjectionMat, &igFrustCullTraversal_k_cd, &igFrustCullTraversal_k_outerFrustCullScale, &igFrustCullTraversal_k_outerScissorWindowScale, &igFrustCullTraversal_k_boundingBox};
     static int offsets[] = {0x1DC, 0x21C, 0x220, 0x224, 0x228, 0x22C, 0x1D8};
@@ -5555,7 +5555,7 @@ void igEnvironmentMapShader2List::registerClass() {
 igObjectRef igEnvironmentMapShader2List::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igEnvironmentMapShader2::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igEnvironmentMapShader2List", 0x14, instantiateVtable, NULL,
                                      NULL, NULL, dependencies);
     return list;
@@ -5631,7 +5631,7 @@ igMetaField* igEnvironmentMapShader2_k_glossMapTextureFunc;
    igTextureCoordSourceAttr, igTextureFunctionAttr). Sets the abstract proxy, so that
    instantiating igEnvironmentMapShader2 makes a igPsx2EnvironmentMapShader. */
 void igEnvironmentMapShader2::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_001252B0, func_00127010, func_0012FF10, func_0011EDB0, func_001252B0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_001252B0, ig_float_meta_field_instantiate_from_pool, func_0012FF10, func_0011EDB0, func_001252B0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_envMapTexture", "_diffuseTextureBind", "_diffuseTextureCoordIndex", "_reflectionAmount", "_isTransparent", "_glossMapTexture", "_glossTextureCoordIndex", "_configured", "_attrPushLists", "_attrPopLists", "_useRenderPackage", "_discardUnusedImages", "_envMapTextureBind", "_envMapCoordSource", "_envMapTextureFunc", "_diffuseCoordSource", "_diffuseTextureFunc", "_diffuseBlendState", "_glossMapTextureBind", "_glossMapCoordSource", "_glossMapTextureFunc"};
     static igMetaField** slots[] = {&igEnvironmentMapShader2_k_envMapTexture, &igEnvironmentMapShader2_k_diffuseTextureBind, &igEnvironmentMapShader2_k_diffuseTextureCoordIndex, &igEnvironmentMapShader2_k_reflectionAmount, &igEnvironmentMapShader2_k_isTransparent, &igEnvironmentMapShader2_k_glossMapTexture, &igEnvironmentMapShader2_k_glossTextureCoordIndex, &igEnvironmentMapShader2_k_configured, &igEnvironmentMapShader2_k_attrPushLists, &igEnvironmentMapShader2_k_attrPopLists, &igEnvironmentMapShader2_k_useRenderPackage, &igEnvironmentMapShader2_k_discardUnusedImages, &igEnvironmentMapShader2_k_envMapTextureBind, &igEnvironmentMapShader2_k_envMapCoordSource, &igEnvironmentMapShader2_k_envMapTextureFunc, &igEnvironmentMapShader2_k_diffuseCoordSource, &igEnvironmentMapShader2_k_diffuseTextureFunc, &igEnvironmentMapShader2_k_diffuseBlendState, &igEnvironmentMapShader2_k_glossMapTextureBind, &igEnvironmentMapShader2_k_glossMapCoordSource, &igEnvironmentMapShader2_k_glossMapTextureFunc};
     static int offsets[] = {0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x49, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C};
@@ -5793,7 +5793,7 @@ igMetaField* igCompressedTransformSequence1_5Data_k_scaleRange;
    `_scaleBase`, `_scaleRange` (object references of igUnsignedShortList, igUnsignedShortList,
    igUnsignedShortList, igUnsignedShortList). */
 void igCompressedTransformSequence1_5Data::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00127010, func_00127010, func_00127010, func_00127010, func_00127010, func_00127010};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_compressedTranslationList", "_compressedQuatList", "_compressedScaleList", "_compressedTimeList", "_translationBase", "_translationRange", "_quatBase", "_quatRange", "_scaleBase", "_scaleRange"};
     static igMetaField** slots[] = {&igCompressedTransformSequence1_5Data_k_compressedTranslationList, &igCompressedTransformSequence1_5Data_k_compressedQuatList, &igCompressedTransformSequence1_5Data_k_compressedScaleList, &igCompressedTransformSequence1_5Data_k_compressedTimeList, &igCompressedTransformSequence1_5Data_k_translationBase, &igCompressedTransformSequence1_5Data_k_translationRange, &igCompressedTransformSequence1_5Data_k_quatBase, &igCompressedTransformSequence1_5Data_k_quatRange, &igCompressedTransformSequence1_5Data_k_scaleBase, &igCompressedTransformSequence1_5Data_k_scaleRange};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C};
@@ -6057,7 +6057,7 @@ void igBlendListRecordList::registerClass() {
 igObjectRef igBlendListRecordList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igBlendListRecord::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igBlendListRecordList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -6303,7 +6303,7 @@ void igCompiledTransformList::registerClass() {
 igObjectRef igCompiledTransformList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igCompiledTransform::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igCompiledTransformList", 0x14, instantiateVtable, NULL,
                                      NULL, NULL, dependencies);
     return list;
@@ -6408,7 +6408,7 @@ void igCompiledTransform::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-igCommonTraversal* func_001F2690(igMemoryPool* pool) {
+igCommonTraversal* ig_common_traversal_instantiate_from_pool(igMemoryPool* pool) {
     igCommonTraversal::registerClass();
     return (igCommonTraversal*)func_0015D620(igCommonTraversal::_Meta, pool);
 }
@@ -6429,14 +6429,14 @@ void igCommonTraversal::registerClass() {
 
 /* Runs the file's module init, then creates and returns igCommonTraversal's meta object (base
    igTraversal, instance size 0x1D8; depends on igAttrStackManager and igTransformStack and
-   func_00191EC0 and igCapabilityManager and igAttrDefaultManager and igNonRefCountedAttrList and
+   ig_visual_context_register_class and igCapabilityManager and igAttrDefaultManager and igNonRefCountedAttrList and
    igSorter and igModelViewMatrixAttrPool and igTimeAttrPool and igVertexBlendMatrixAttrPool and
    igTextureMatrixAttrPool and igVertexBlendMatrixListAttrPool and igMatrixObjectPool and
    igProjectionMatrixAttrPool and igMatrixOptStateAttr and igNormalizeNormalsStateAttr and
    igLongStack and igNonRefCountedMatrixObjectList and igNonRefCountedTransformList and igIntList
    and igStringObjList and igNodeListList and igBlendMatricesAttrPool and igTimeAttr). */
 igObjectRef igCommonTraversal::arkRegister() {
-    static igRegisterClassFunction dependencies[] = {igAttrStackManager::registerClass, igTransformStack::registerClass, func_00191EC0, igCapabilityManager::registerClass, igAttrDefaultManager::registerClass, igNonRefCountedAttrList::registerClass, igSorter::registerClass, igModelViewMatrixAttrPool::registerClass, igTimeAttrPool::registerClass, igVertexBlendMatrixAttrPool::registerClass, igTextureMatrixAttrPool::registerClass, igVertexBlendMatrixListAttrPool::registerClass, igMatrixObjectPool::registerClass, igProjectionMatrixAttrPool::registerClass, igMatrixOptStateAttr::registerClass, igNormalizeNormalsStateAttr::registerClass, igLongStack::registerClass, igNonRefCountedMatrixObjectList::registerClass, igNonRefCountedTransformList::registerClass, igIntList::registerClass, igStringObjList::registerClass, igNodeListList::registerClass, igBlendMatricesAttrPool::registerClass, igTimeAttr::registerClass, NULL};
+    static igRegisterClassFunction dependencies[] = {igAttrStackManager::registerClass, igTransformStack::registerClass, ig_visual_context_register_class, igCapabilityManager::registerClass, igAttrDefaultManager::registerClass, igNonRefCountedAttrList::registerClass, igSorter::registerClass, igModelViewMatrixAttrPool::registerClass, igTimeAttrPool::registerClass, igVertexBlendMatrixAttrPool::registerClass, igTextureMatrixAttrPool::registerClass, igVertexBlendMatrixListAttrPool::registerClass, igMatrixObjectPool::registerClass, igProjectionMatrixAttrPool::registerClass, igMatrixOptStateAttr::registerClass, igNormalizeNormalsStateAttr::registerClass, igLongStack::registerClass, igNonRefCountedMatrixObjectList::registerClass, igNonRefCountedTransformList::registerClass, igIntList::registerClass, igStringObjList::registerClass, igNodeListList::registerClass, igBlendMatricesAttrPool::registerClass, igTimeAttr::registerClass, NULL};
     func_001DDC30();
     igObjectRef list = func_0015E830(false, &_Meta, igTraversal::arkRegister,
                                      igTraversal::getStaticMeta, getClassMeta, "igCommonTraversal",
@@ -6826,7 +6826,7 @@ igMetaField* igCamera_k_deadfield3;
    `_horizontalFieldOfView`, `_nearPlane`, `_farPlane`, `_deadfield1`, `_deadfield2`,
    `_deadfield3`. */
 void igCamera::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00128E30, func_00127010, func_00127010, func_00127010, func_0012FF10, func_00127010, func_00127010};
+    static igMetaFieldFactory factories[] = {func_00128E30, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, func_0012FF10, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_cameraType", "_horizontalFieldOfView", "_nearPlane", "_farPlane", "_deadfield1", "_deadfield2", "_deadfield3"};
     static igMetaField** slots[] = {&igCamera_k_cameraType, &igCamera_k_horizontalFieldOfView, &igCamera_k_nearPlane, &igCamera_k_farPlane, &igCamera_k_deadfield1, &igCamera_k_deadfield2, &igCamera_k_deadfield3};
     static int offsets[] = {0x1C, 0x2C, 0x30, 0x34, 0x20, 0x24, 0x28};
@@ -7353,7 +7353,7 @@ void igAttrStackList::registerClass() {
 igObjectRef igAttrStackList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAttrStack::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAttrStackList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -7541,7 +7541,7 @@ void igAppearanceList::registerClass() {
 igObjectRef igAppearanceList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAppearance::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAppearanceList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -7757,7 +7757,7 @@ void igAnimationStateList::registerClass() {
 igObjectRef igAnimationStateList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAnimationState::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAnimationStateList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -7916,7 +7916,7 @@ igMetaField* igAnimationState_k_cycleMatchTargetDuration;
    `_cycleMatchTargetDuration` (object references of igAnimation, igAnimationState,
    igAnimationState). */
 void igAnimationState::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_0011EDB0, func_00128E30, func_00128E30, func_00128E30, func_0011EDB0, func_0012FF10, func_00127010, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_00127010, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_00127010, func_00127010, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_001173B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_00128E30, func_00128E30, func_00128E30, func_0011EDB0, func_0012FF10, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_001173B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool};
     static const char* names[] = {"_animation", "_combineMode", "_transitionMode", "_status", "_baseState", "_new", "_currentBlendRatio", "_localTime", "_baseTransitionTime", "_timeScale", "_timeBias", "_blendStartTime", "_blendStartRatio", "_blendRatioRange", "_blendDuration", "_animationStartTime", "_cachedCycleTime", "_cachedCycleNumber", "_cycleMatchTargetState", "_isCycleMatchTarget", "_cycleMatchDisable", "_manualCycleMatch", "_cycleMatchBaseDuration", "_cycleMatchDurationRange", "_cycleMatchTargetDuration"};
     static igMetaField** slots[] = {&igAnimationState_k_animation, &igAnimationState_k_combineMode, &igAnimationState_k_transitionMode, &igAnimationState_k_status, &igAnimationState_k_baseState, &igAnimationState_k_new, &igAnimationState_k_currentBlendRatio, &igAnimationState_k_localTime, &igAnimationState_k_baseTransitionTime, &igAnimationState_k_timeScale, &igAnimationState_k_timeBias, &igAnimationState_k_blendStartTime, &igAnimationState_k_blendStartRatio, &igAnimationState_k_blendRatioRange, &igAnimationState_k_blendDuration, &igAnimationState_k_animationStartTime, &igAnimationState_k_cachedCycleTime, &igAnimationState_k_cachedCycleNumber, &igAnimationState_k_cycleMatchTargetState, &igAnimationState_k_isCycleMatchTarget, &igAnimationState_k_cycleMatchDisable, &igAnimationState_k_manualCycleMatch, &igAnimationState_k_cycleMatchBaseDuration, &igAnimationState_k_cycleMatchDurationRange, &igAnimationState_k_cycleMatchTargetDuration};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x28, 0x30, 0x38, 0x40, 0x48, 0x50, 0x54, 0x58, 0x60, 0x68, 0x70, 0x78, 0x7C, 0x7D, 0x7E, 0x80, 0x88, 0x90};
@@ -8031,7 +8031,7 @@ void igAnimationModifierList::registerClass() {
 igObjectRef igAnimationModifierList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAnimationModifier::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAnimationModifierList", 0x14, instantiateVtable, NULL,
                                      NULL, NULL, dependencies);
     return list;
@@ -8068,7 +8068,7 @@ extern "C" igMetaEnum* func_001F7210() {
     return sModifiertypeMetaEnum;
 }
 
-igAnimationModifier* func_001F7270(igMemoryPool* pool) {
+igAnimationModifier* ig_animation_modifier_instantiate_from_pool(igMemoryPool* pool) {
     igAnimationModifier::registerClass();
     return (igAnimationModifier*)func_0015D620(igAnimationModifier::_Meta, pool);
 }
@@ -8288,7 +8288,7 @@ void igAnimationCombinerBoneInfoListList::registerClass() {
 igObjectRef igAnimationCombinerBoneInfoListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAnimationCombinerBoneInfoList::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAnimationCombinerBoneInfoListList", 0x14,
                                      instantiateVtable, NULL, NULL, NULL, dependencies);
     return list;
@@ -8330,7 +8330,7 @@ void igAnimationCombinerBoneInfoList::registerClass() {
 igObjectRef igAnimationCombinerBoneInfoList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAnimationCombinerBoneInfo::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAnimationCombinerBoneInfoList", 0x14, instantiateVtable,
                                      NULL, NULL, NULL, dependencies);
     return list;
@@ -8448,7 +8448,7 @@ void igAnimationCombinerList::registerClass() {
 igObjectRef igAnimationCombinerList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAnimationCombiner::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAnimationCombinerList", 0x14, instantiateVtable, NULL,
                                      NULL, NULL, dependencies);
     return list;
@@ -8620,7 +8620,7 @@ void igAnimationBindingList::registerClass() {
 igObjectRef igAnimationBindingList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAnimationBinding::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAnimationBindingList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -8741,7 +8741,7 @@ void igAnimationList::registerClass() {
 igObjectRef igAnimationList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAnimation::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAnimationList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -8756,7 +8756,7 @@ igMetaObject* igAnimationList::getClassMeta() {
     return _Meta;
 }
 
-igAnimation* func_001F9710(igMemoryPool* pool) {
+igAnimation* ig_animation_instantiate_from_pool(igMemoryPool* pool) {
     igAnimation::registerClass();
     return (igAnimation*)func_0015D620(igAnimation::_Meta, pool);
 }
@@ -8866,7 +8866,7 @@ void igAnimationTransitionDefinitionList::registerClass() {
 igObjectRef igAnimationTransitionDefinitionList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAnimationTransitionDefinition::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAnimationTransitionDefinitionList", 0x14,
                                      instantiateVtable, NULL, NULL, NULL, dependencies);
     return list;
@@ -8974,7 +8974,7 @@ void igAnimationTransitionPointList::registerClass() {
 igObjectRef igAnimationTransitionPointList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAnimationTransitionPoint::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAnimationTransitionPointList", 0x14, instantiateVtable,
                                      NULL, NULL, NULL, dependencies);
     return list;
@@ -9087,7 +9087,7 @@ igMetaField* igAnimationTransitionParams_k_targetStartTime;
 /* Adds igAnimationTransitionParams's own meta-fields after the inherited ones: `_startRatio`,
    `_endRatio`, `_duration`, `_targetStartTime`. */
 void igAnimationTransitionParams::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00127010, func_00127010, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool};
+    static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool};
     static const char* names[] = {"_startRatio", "_endRatio", "_duration", "_targetStartTime"};
     static igMetaField** slots[] = {&igAnimationTransitionParams_k_startRatio, &igAnimationTransitionParams_k_endRatio, &igAnimationTransitionParams_k_duration, &igAnimationTransitionParams_k_targetStartTime};
     static int offsets[] = {0x8, 0xC, 0x10, 0x18};
@@ -9117,7 +9117,7 @@ void igAnimationTrackList::registerClass() {
 igObjectRef igAnimationTrackList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAnimationTrack::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAnimationTrackList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -9294,7 +9294,7 @@ void igActorList::registerClass() {
 igObjectRef igActorList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igActor::registerClass, NULL};
     func_001DDC30();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igActorList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -12398,7 +12398,7 @@ extern "C" void func_00208140(igCommonTraversal* traversal, const char* name, ig
     int index = names->sortedFind(key, func_00208110);
     if (index < 0) {
         int pos = traversal->_segmentOverrideNames->insertSorted(key, func_00208110);
-        stack = func_001E8A50(NULL);
+        stack = ig_node_list_instantiate_from_pool(NULL);
         traversal->_segmentOverrideStacks->insert(pos, stack);
         igObjectRef::release(stack);
     } else {

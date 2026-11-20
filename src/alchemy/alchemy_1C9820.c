@@ -84,7 +84,7 @@
 /* Functions another file names by address, and the module-init function. */
 extern "C" igMetaObject* func_00103700();
 extern "C" igMetaObject* func_00107F30();
-extern "C" igObjectRef func_0011F6F0();
+extern "C" igObjectRef ig_object_list_ark_register();
 extern "C" igObjectRef func_0015F280();
 extern "C" void func_001CF120();
 extern "C" void func_001CF2B0();
@@ -185,7 +185,7 @@ extern "C" void func_001D9890(igVolume* volume, const igVec3f* points, int count
 extern "C" int func_001D67F0(igPlane* plane, const igVec3f* point);
 /* Meta-field factories and default setters (alchemy_1169E0). */
 extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
-extern "C" igMetaField* func_00127010(igMemoryPool* pool); /* makes an igFloatMetaField */
+extern "C" igMetaField* ig_float_meta_field_instantiate_from_pool(igMemoryPool* pool); /* makes an igFloatMetaField */
 extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
 extern "C" void func_0014CB20(igMetaField* field, int value);
 extern "C" void func_001465F0(igMetaField* field, float value);
@@ -1492,7 +1492,7 @@ void igVolumeList::registerClass() {
 igObjectRef igVolumeList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igVolume::registerClass, NULL};
     func_001CF120();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igVolumeList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -1903,7 +1903,7 @@ igMetaField* igSphere_k_radius;
 /* Adds igSphere's own meta-fields after the inherited ones: `_center`, `_radius`. */
 void igSphere::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
-        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010};
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_center", "_radius"};
     static igMetaField** slots[] = {&igSphere_k_center, &igSphere_k_radius};
     static int offsets[] = {0x8, 0x14};
@@ -1947,7 +1947,7 @@ void igRayList::registerClass() {
 igObjectRef igRayList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igRay::registerClass, NULL};
     func_001CF120();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igRayList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -2007,7 +2007,7 @@ igMetaField* igRay_k_len;
 void igRay::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool,
-        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010};
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_pos", "_dir", "_len"};
     static igMetaField** slots[] = {&igRay_k_pos, &igRay_k_dir, &igRay_k_len};
     static int offsets[] = {0x8, 0x14, 0x20};
@@ -2070,7 +2070,7 @@ igMetaField* igPlane_k_octant;
 /* Adds igPlane's own meta-fields after the inherited ones: `_norm`, `_offset`, `_octant`. */
 void igPlane::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
-        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010, func_00128E30};
+        (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool, func_00128E30};
     static const char* names[] = {"_norm", "_offset", "_octant"};
     static igMetaField** slots[] = {&igPlane_k_norm, &igPlane_k_offset, &igPlane_k_octant};
     static int offsets[] = {0x8, 0x14, 0x18};
@@ -2889,7 +2889,7 @@ void igVec3fListList::registerClass() {
 igObjectRef igVec3fListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igVec3fList::registerClass, NULL};
     func_001CF120();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igVec3fListList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;

@@ -94,12 +94,12 @@
 /* Functions another file names by address, and the module-init function. */
 extern "C" igMetaObject* func_00103700();
 extern "C" igMetaObject* func_00107F30();
-extern "C" igObjectRef func_0011F6F0();
+extern "C" igObjectRef ig_object_list_ark_register();
 extern "C" igObjectRef func_0015F280();
 extern "C" void func_001918D0();
-extern "C" void func_00191EC0();
+extern "C" void ig_visual_context_register_class();
 extern "C" void func_00193B00();
-extern "C" igObjectRef func_00194E30();
+extern "C" igObjectRef ig_particle_array_ark_register();
 extern "C" void func_00196B20();
 extern "C" void func_0019AF70();
 extern "C" igMetaObject* func_0019C990();
@@ -455,7 +455,7 @@ extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* 
                                      int count);
 extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
 extern "C" igMetaField* func_00117A90(igMemoryPool* pool); /* makes an igUnsignedIntMetaField */
-extern "C" igMetaField* func_00127010(igMemoryPool* pool); /* makes an igFloatMetaField */
+extern "C" igMetaField* ig_float_meta_field_instantiate_from_pool(igMemoryPool* pool); /* makes an igFloatMetaField */
 extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool); /* makes an igStringMetaField */
 extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
 extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
@@ -1085,9 +1085,9 @@ void igVisualContextCapabilityManager::registerClass() {
 }
 
 /* Runs the file's module init, then creates and returns igVisualContextCapabilityManager's meta
-   object (base igCapabilityManager, instance size 0xC; depends on func_00191EC0). */
+   object (base igCapabilityManager, instance size 0xC; depends on ig_visual_context_register_class). */
 igObjectRef igVisualContextCapabilityManager::arkRegister() {
-    static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
+    static igRegisterClassFunction dependencies[] = {ig_visual_context_register_class, NULL};
     func_001918D0();
     igObjectRef list = func_0015E830(false, &_Meta, igCapabilityManager::arkRegister,
                                      igCapabilityManager::getStaticMeta, getClassMeta,
@@ -1156,9 +1156,9 @@ void igVisualContextList::registerClass() {
 }
 
 /* Runs the file's module init, then creates and returns igVisualContextList's meta object (base
-   igNonRefCountedObjectList, instance size 0x14; depends on func_00191EC0). */
+   igNonRefCountedObjectList, instance size 0x14; depends on ig_visual_context_register_class). */
 igObjectRef igVisualContextList::arkRegister() {
-    static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
+    static igRegisterClassFunction dependencies[] = {ig_visual_context_register_class, NULL};
     func_001918D0();
     igObjectRef list = func_0015E830(false, &_Meta, igNonRefCountedObjectList::arkRegister,
                                      igNonRefCountedObjectList::getStaticMeta, getClassMeta,
@@ -1177,13 +1177,13 @@ igMetaObject* igVisualContextList::getClassMeta() {
 }
 
 /* igVisualContext's instantiateFromPool (other files call it by address). */
-extern "C" igVisualContext* func_00191E80(igMemoryPool* pool) {
-    func_00191EC0();
+extern "C" igVisualContext* ig_visual_context_instantiate_from_pool(igMemoryPool* pool) {
+    ig_visual_context_register_class();
     return (igVisualContext*)func_0015D620(igVisualContext::_Meta, pool);
 }
 
 /* igVisualContext's registerClass (other files call it by address). */
-extern "C" void func_00191EC0() {
+extern "C" void ig_visual_context_register_class() {
     func_0015E780(igVisualContext::arkRegister);
 }
 
@@ -1203,7 +1203,7 @@ igObjectRef igVisualContext::arkRegister() {
    yet. */
 igMetaObject* igVisualContext::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
-        func_00191EC0();
+        ig_visual_context_register_class();
     }
     return _Meta;
 }
@@ -1530,7 +1530,7 @@ void igVertexDataList::registerClass() {
 igObjectRef igVertexDataList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igVertexData::registerClass, NULL};
     func_001918D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igVertexDataList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -2079,9 +2079,9 @@ void igPointSpriteExt::registerClass() {
 }
 
 /* Runs the file's module init, then creates and returns igPointSpriteExt's meta object (base
-   igContextExt, instance size 0x188; depends on func_00191EC0 and igVertexArray). */
+   igContextExt, instance size 0x188; depends on ig_visual_context_register_class and igVertexArray). */
 igObjectRef igPointSpriteExt::arkRegister() {
-    static igRegisterClassFunction dependencies[] = {func_00191EC0, igVertexArray::registerClass, NULL};
+    static igRegisterClassFunction dependencies[] = {ig_visual_context_register_class, igVertexArray::registerClass, NULL};
     func_001918D0();
     igObjectRef list = func_0015E830(false, &_Meta, igContextExt::arkRegister,
                                      igContextExt::getStaticMeta, getClassMeta, "igPointSpriteExt",
@@ -2126,7 +2126,7 @@ igMetaField* igPointSpriteExt_k_frustumFar;
    igVisualContext, igVertexArray). Sets the abstract proxy, so that instantiating
    igPointSpriteExt makes a igPsx2PointSpriteExt. */
 void igPointSpriteExt::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_00127010, func_0012FF10, func_00128E30, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_001252B0, func_001252B0, func_00127010, func_00127010, func_00127010, func_00127010, func_00127010, func_00127010};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, ig_float_meta_field_instantiate_from_pool, func_0012FF10, func_00128E30, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_001252B0, func_001252B0, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_context", "_vertexArray", "_spriteSize", "_inSpriteMode", "_spriteSizeSpace", "_previousModelview", "_previousProjection", "_orthoMatrix", "_modelviewMatrix", "_modelviewMatrixFrustum", "_currentWindowWidth", "_currentWindowHeight", "_frustumLeft", "_frustumRight", "_frustumBottom", "_frustumTop", "_frustumNear", "_frustumFar"};
     static igMetaField** slots[] = {&igPointSpriteExt_k_context, &igPointSpriteExt_k_vertexArray, &igPointSpriteExt_k_spriteSize, &igPointSpriteExt_k_inSpriteMode, &igPointSpriteExt_k_spriteSizeSpace, &igPointSpriteExt_k_previousModelview, &igPointSpriteExt_k_previousProjection, &igPointSpriteExt_k_orthoMatrix, &igPointSpriteExt_k_modelviewMatrix, &igPointSpriteExt_k_modelviewMatrixFrustum, &igPointSpriteExt_k_currentWindowWidth, &igPointSpriteExt_k_currentWindowHeight, &igPointSpriteExt_k_frustumLeft, &igPointSpriteExt_k_frustumRight, &igPointSpriteExt_k_frustumBottom, &igPointSpriteExt_k_frustumTop, &igPointSpriteExt_k_frustumNear, &igPointSpriteExt_k_frustumFar};
     static int offsets[] = {0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x68, 0xA8, 0xE8, 0x128, 0x168, 0x16C, 0x170, 0x174, 0x178, 0x17C, 0x180, 0x184};
@@ -2196,11 +2196,11 @@ void* igParticleArray::instantiateVtable() {
 
 /* Registers igParticleArray by handing its arkRegister to the meta system (0x15E780). */
 void igParticleArray::registerClass() {
-    func_0015E780(func_00194E30);
+    func_0015E780(ig_particle_array_ark_register);
 }
 
-extern "C" igObjectRef func_00194E30() {
-    static igRegisterClassFunction dependencies[] = {igParticleFormat::registerClass, igVertexArray::registerClass, func_00191EC0, igPointSpriteExt::registerClass, igPrimLengthArray::registerClass, NULL};
+extern "C" igObjectRef ig_particle_array_ark_register() {
+    static igRegisterClassFunction dependencies[] = {igParticleFormat::registerClass, igVertexArray::registerClass, ig_visual_context_register_class, igPointSpriteExt::registerClass, igPrimLengthArray::registerClass, NULL};
     func_001918D0();
     igObjectRef list = func_0015E830(false, &igParticleArray::_Meta, func_0015F280, func_00107F30,
                                      igParticleArray::getClassMeta, "igParticleArray", 0x50,
@@ -2246,7 +2246,7 @@ igMetaField* igParticleArray_k_updateFunction;
    igParticleFormat, igVertexArray, igVisualContext, igPointSpriteExt, igPrimLengthArray). Sets
    the abstract proxy, so that instantiating igParticleArray makes a igPsx2ParticleArray. */
 void igParticleArray::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_0011EDB0, func_00117A90, func_00117A90, func_00127010, func_00127010, func_00127010, func_00117A90, func_00121250, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00117A90, func_00117A90, func_001252B0, func_001252B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0011D500};
+    static igMetaFieldFactory factories[] = {func_0011EDB0, func_00117A90, func_00117A90, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, func_00117A90, func_00121250, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00117A90, func_00117A90, func_001252B0, func_001252B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0011D500};
     static const char* names[] = {"_particleFormat", "_maxNum", "_arrayIndex", "_particleLifeStart", "_particleLifeEnd", "_currentTime", "_particleDataSize", "_particleArray", "_internalVertexArray", "_context", "_pointSpriteInterface", "_particleOffset", "_particleNum", "_primLengthArrayNum", "_primLengthArrayOffset", "_primLengthArray", "_setConstant", "_configured", "_updateFunction"};
     static igMetaField** slots[] = {&igParticleArray_k_particleFormat, &igParticleArray_k_maxNum, &igParticleArray_k_arrayIndex, &igParticleArray_k_particleLifeStart, &igParticleArray_k_particleLifeEnd, &igParticleArray_k_currentTime, &igParticleArray_k_particleDataSize, &igParticleArray_k_particleArray, &igParticleArray_k_internalVertexArray, &igParticleArray_k_context, &igParticleArray_k_pointSpriteInterface, &igParticleArray_k_particleOffset, &igParticleArray_k_particleNum, &igParticleArray_k_primLengthArrayNum, &igParticleArray_k_primLengthArrayOffset, &igParticleArray_k_primLengthArray, &igParticleArray_k_setConstant, &igParticleArray_k_configured, &igParticleArray_k_updateFunction};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x49, 0x4C};
@@ -2554,7 +2554,7 @@ igMetaField* igLineWidthExt_k_fWidth;
 
 /* Adds igLineWidthExt's own meta-fields after the inherited ones: `_fWidth`. */
 void igLineWidthExt::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00127010};
+    static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_fWidth"};
     static igMetaField** slots[] = {&igLineWidthExt_k_fWidth};
     static int offsets[] = {0x14};
@@ -3072,7 +3072,7 @@ void igCustomStateFieldList::registerClass() {
 igObjectRef igCustomStateFieldList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igCustomStateField::registerClass, NULL};
     func_001918D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igCustomStateFieldList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -3175,7 +3175,7 @@ void igCustomStateCollectionList::registerClass() {
 igObjectRef igCustomStateCollectionList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igCustomStateCollection::registerClass, NULL};
     func_001918D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igCustomStateCollectionList", 0x14, instantiateVtable, NULL,
                                      NULL, NULL, dependencies);
     return list;
@@ -3216,7 +3216,7 @@ void igCustomStateCollection::registerClass() {
 igObjectRef igCustomStateCollection::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igCustomState::registerClass, NULL};
     func_001918D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igCustomStateCollection", 0x1C, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -4301,7 +4301,7 @@ void igPsx2ParticleArray::registerClass() {
    igParticleArray, instance size 0x68). */
 igObjectRef igPsx2ParticleArray::arkRegister() {
     func_001918D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_00194E30, func_0019C990, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_particle_array_ark_register, func_0019C990, getClassMeta,
                                      "igPsx2ParticleArray", 0x68, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;

@@ -92,7 +92,7 @@ Called by [`memfile_add`](#memfile_add). Called from 1 function in other units (
 
 `Stage::Stage`: `0x2AB8F0`, 880 bytes, guarded (80.2%); no comment yet.
 
-Called by [`game_objects_create`](#game_objects_create). Calls [`func_002ABC60`](#func_002abc60); in other units [`__construct_array`](runtime.md#__construct_array), `instantiateFromPool__18igTextureStateAttrFP12igMemoryPool` (Alchemy), `instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool` (Alchemy), `instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool` (Alchemy), `instantiateFromPool__19igLightingStateAttrFP12igMemoryPool` (Alchemy), `func_0011DC00` (Alchemy) and 6 more.
+Called by [`game_objects_create`](#game_objects_create). Calls [`func_002ABC60`](#func_002abc60); in other units [`__construct_array`](runtime.md#__construct_array), `instantiateFromPool__18igTextureStateAttrFP12igMemoryPool` (Alchemy), `instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool` (Alchemy), `instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool` (Alchemy), `instantiateFromPool__19igLightingStateAttrFP12igMemoryPool` (Alchemy), `ig_queue_instantiate_from_pool` (Alchemy) and 6 more.
 
 ### `func_002ABC60`
 
@@ -438,7 +438,7 @@ Called by [`stage_load_queued_clip`](#stage_load_queued_clip). Called from 7 fun
 
 Gives the entry its node and object (made on first use) and passes `arg2` to the object (virtual 0x8C).
 
-Called by [`fader_spawn`](#fader_spawn). Called from 4 functions in other units (game_2D9980, game_37E970, game_3B1960). Calls in other units `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `func_001E0130` (Alchemy), `func_001F7270` (Alchemy), [`actor_remap_index`](game_337FF0.md#actor_remap_index).
+Called by [`fader_spawn`](#fader_spawn). Called from 4 functions in other units (game_2D9980, game_37E970, game_3B1960). Calls in other units `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `ig_transform_instantiate_from_pool` (Alchemy), `ig_animation_modifier_instantiate_from_pool` (Alchemy), [`actor_remap_index`](game_337FF0.md#actor_remap_index).
 
 ### `func_002AE880`
 

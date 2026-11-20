@@ -29,7 +29,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `UnkTimeTraversal` |  | The traversal ParticleTimer's traversal function receives (an igCommonTraversal; the slots it calls are placeholders in the generated header, so this view names them). |
-| `UnkTraversalHolder` |  | The object func_001F2690 returns: a traversal whose function list is at 0x1C. |
+| `UnkTraversalHolder` |  | The object ig_common_traversal_instantiate_from_pool returns: a traversal whose function list is at 0x1C. |
 
 ## Globals
 
@@ -84,7 +84,7 @@ Called by [`particle_module_register`](#particle_module_register), [`getClassMet
 
 Registers ParticleArray (a subclass of igParticleArray).
 
-Called by [`registerClass__13ParticleArrayFv`](#registerclass__13particlearrayfv). Calls [`particle_module_init`](#particle_module_init), [`instantiateVtable__13ParticleArrayFv`](#instantiatevtable__13particlearrayfv), [`getClassMeta__13ParticleArrayFv`](#getclassmeta__13particlearrayfv), [`arkRegisterFields__13ParticleArrayFv`](#arkregisterfields__13particlearrayfv); in other units `func_0015E830` (Alchemy), `ig_object_release` (Alchemy), `func_00194E30` (Alchemy), `func_0019C990` (Alchemy).
+Called by [`registerClass__13ParticleArrayFv`](#registerclass__13particlearrayfv). Calls [`particle_module_init`](#particle_module_init), [`instantiateVtable__13ParticleArrayFv`](#instantiatevtable__13particlearrayfv), [`getClassMeta__13ParticleArrayFv`](#getclassmeta__13particlearrayfv), [`arkRegisterFields__13ParticleArrayFv`](#arkregisterfields__13particlearrayfv); in other units `func_0015E830` (Alchemy), `ig_object_release` (Alchemy), `ig_particle_array_ark_register` (Alchemy), `func_0019C990` (Alchemy).
 
 ### `getClassMeta__13ParticleArrayFv`
 
@@ -124,7 +124,7 @@ Called by [`particle_module_register`](#particle_module_register), [`getClassMet
 
 Registers ParticleTimer (a subclass of igGeometry).
 
-Called by [`registerClass__13ParticleTimerFv`](#registerclass__13particletimerfv). Calls [`particle_module_init`](#particle_module_init), [`instantiateVtable__13ParticleTimerFv`](#instantiatevtable__13particletimerfv), [`getClassMeta__13ParticleTimerFv`](#getclassmeta__13particletimerfv), [`arkRegisterFields__13ParticleTimerFv`](#arkregisterfields__13particletimerfv); in other units `func_0015E830` (Alchemy), `ig_object_release` (Alchemy), `func_001E9670` (Alchemy), `func_001EE610` (Alchemy).
+Called by [`registerClass__13ParticleTimerFv`](#registerclass__13particletimerfv). Calls [`particle_module_init`](#particle_module_init), [`instantiateVtable__13ParticleTimerFv`](#instantiatevtable__13particletimerfv), [`getClassMeta__13ParticleTimerFv`](#getclassmeta__13particletimerfv), [`arkRegisterFields__13ParticleTimerFv`](#arkregisterfields__13particletimerfv); in other units `func_0015E830` (Alchemy), `ig_object_release` (Alchemy), `func_001E9670` (Alchemy), `ig_geometry_ark_register` (Alchemy).
 
 ### `getClassMeta__13ParticleTimerFv`
 
@@ -248,9 +248,9 @@ Listed in `D_0046E4E0`.
 
 `ParticleTimer::vfunc30`: `0x3D5E40`, 176 bytes, C.
 
-ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function func_003D69C0 for ParticleTimer with the traversal func_001F2690 returns.
+ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function func_003D69C0 for ParticleTimer with the traversal ig_common_traversal_instantiate_from_pool returns.
 
-Listed in `D_0046E4E0`. Calls [`registerClass__13ParticleTimerFv`](#registerclass__13particletimerfv), [`func_003D69C0`](#func_003d69c0); in other units `ig_object_release` (Alchemy), `func_001F2690` (Alchemy), `vfunc30__6igNodeFb` (Alchemy), `func_0022EC60` (Alchemy).
+Listed in `D_0046E4E0`. Calls [`registerClass__13ParticleTimerFv`](#registerclass__13particletimerfv), [`func_003D69C0`](#func_003d69c0); in other units `ig_object_release` (Alchemy), `ig_common_traversal_instantiate_from_pool` (Alchemy), `vfunc30__6igNodeFb` (Alchemy), `func_0022EC60` (Alchemy).
 
 ### `getMeta__13ParticleArrayFv`
 

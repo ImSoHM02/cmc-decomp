@@ -19,7 +19,7 @@ class igObject;
    index to insert it at (0x116490, name unknown). */
 extern "C" int func_00116490(igTDataList<igObject*>* list, igObject* const& key); /* hand: rename32 */
 
-/* igObjectList: meta 0x0046F7D0, size 0x14, registered by func_0011F6F0.
+/* igObjectList: meta 0x0046F7D0, size 0x14, registered by ig_object_list_ark_register.
    vtable 0x0045E1B0 (21 slots; from factory + getMeta slot).
    Its constructor goes through an unregistered base with vtable 0x0045E210 between it and igDataList (probably a template instance).
    Slots this class sets (offset: function):

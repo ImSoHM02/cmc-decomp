@@ -120,7 +120,7 @@ public:
     igMatrix44f m;
 };
 
-/* The entry's node (made by func_001F7270), holding its object. */
+/* The entry's node (made by ig_animation_modifier_instantiate_from_pool), holding its object. */
 class UnkEntryNode : public igObject {
 public:
     s32 unk08;
@@ -228,7 +228,7 @@ public:
     virtual void vfunc78(s32 arg);
 };
 
-/* The stage's renderer (made by func_0011DC00). */
+/* The stage's renderer (made by ig_queue_instantiate_from_pool). */
 class StageRenderer : public igObject {
 public:
     virtual void vfunc54();

@@ -172,7 +172,7 @@ typedef struct UnkLightSet {
     /* 0x58 */ EntryLight *lights[2];
 } UnkLightSet;
 
-/* The node list func_001E8A50 makes: a count at 0x08 and the nodes at 0x10. */
+/* The node list ig_node_list_instantiate_from_pool makes: a count at 0x08 and the nodes at 0x10. */
 typedef struct UnkSceneList {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ s32 count;
@@ -335,7 +335,7 @@ UnkAnimState *anim_track_last_state(AnimTrack *track);
 s32 anim_track_start(AnimTrack *track, s32 index, s64 time, s64 blend);
 bool func_001FF3B0(UnkAnim *combiner, igAnimation *animation, s32 combineMode, s32 transitionMode, s32 status, s32 *priorities, bool nextPriority, s64 blendDuration, f32 startRatio, f32 endRatio, s64 startTime);
 UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref);
-UnkSceneList *func_001E8A50(s32 arg0);
+UnkSceneList *ig_node_list_instantiate_from_pool(s32 arg0);
 void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
 void scene_lighting_off(UnkScene *scene, UnkSceneList *list);
 s32 attrlist_remove_type(UnkSceneNode *node, void *meta);
@@ -1463,7 +1463,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_lighting_off);
  * object's child (virtual 0x58). */
 UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref) {
     UnkSceneNode *child;
-    UnkSceneList *list = func_001E8A50(0);
+    UnkSceneList *list = ig_node_list_instantiate_from_pool(0);
 
     D_00503280 = 1;
     func_00337A60(ref->_ptr, list, scene->flags);

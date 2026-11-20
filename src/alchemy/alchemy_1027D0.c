@@ -115,9 +115,9 @@ extern "C" igMetaObject* func_00107F30();
 extern "C" void func_00108430();
 extern "C" void func_0010E2C0();
 extern "C" void func_0010EBE0();
-extern "C" igObjectRef func_0011F6F0();
+extern "C" igObjectRef ig_object_list_ark_register();
 extern "C" igObjectRef func_0015F280();
-extern "C" void func_00191EC0();
+extern "C" void ig_visual_context_register_class();
 /* tools/alchemy_twins.py: end */
 
 /* alch5 */
@@ -132,7 +132,7 @@ extern "C" void func_00191EC0();
 extern "C" igMetaField* func_0012FF10(igMemoryPool* pool); /* makes an igBoolMetaField */
 extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
 extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
-extern "C" igMetaField* func_00127010(igMemoryPool* pool); /* makes an igFloatMetaField */
+extern "C" igMetaField* ig_float_meta_field_instantiate_from_pool(igMemoryPool* pool); /* makes an igFloatMetaField */
 extern "C" igMetaField* func_00117A90(igMemoryPool* pool); /* makes an igUnsignedIntMetaField */
 extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
 extern "C" igMetaField* func_00121250(igMemoryPool* pool); /* makes an igMemoryRefMetaField */
@@ -301,7 +301,7 @@ void igVisualContextAttrDefaultManager::registerClass() {
 /* Runs the file's module init, then creates and returns igVisualContextAttrDefaultManager's meta
    object (base igAttrDefaultManager, instance size 0xC). */
 igObjectRef igVisualContextAttrDefaultManager::arkRegister() {
-    static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
+    static igRegisterClassFunction dependencies[] = {ig_visual_context_register_class, NULL};
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igAttrDefaultManager::arkRegister,
                                      igAttrDefaultManager::getStaticMeta, getClassMeta,
@@ -431,7 +431,7 @@ igMetaField* igViewportAttr_k_farZ;
 /* Adds igViewportAttr's own meta-fields after the inherited ones: `_x`, `_y`, `_w`, `_h`,
    `_scissorExt`, `_nearZ`, `_farZ` (object references of igScissorExt). */
 void igViewportAttr::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011EDB0, func_00127010, func_00127010};
+    static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011EDB0, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_x", "_y", "_w", "_h", "_scissorExt", "_nearZ", "_farZ"};
     static igMetaField** slots[] = {&igViewportAttr_k_x, &igViewportAttr_k_y, &igViewportAttr_k_w, &igViewportAttr_k_h, &igViewportAttr_k_scissorExt, &igViewportAttr_k_nearZ, &igViewportAttr_k_farZ};
     static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24};
@@ -1409,7 +1409,7 @@ void igTextureAttr::registerClass() {
    igVisualAttribute, instance size 0x48; depends on igImage and igTextureUnloadAttr and
    igImageMipMapList). */
 igObjectRef igTextureAttr::arkRegister() {
-    static igRegisterClassFunction dependencies[] = {igImage::registerClass, igTextureUnloadAttr::registerClass, igImageMipMapList::registerClass, func_00191EC0, NULL};
+    static igRegisterClassFunction dependencies[] = {igImage::registerClass, igTextureUnloadAttr::registerClass, igImageMipMapList::registerClass, ig_visual_context_register_class, NULL};
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
                                      igVisualAttribute::getStaticMeta, getClassMeta,
@@ -1562,7 +1562,7 @@ void igImageMipMapList::registerClass() {
 igObjectRef igImageMipMapList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igImage::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igImageMipMapList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -1863,7 +1863,7 @@ void igRenderListAttr::registerClass() {
 /* Runs the file's module init, then creates and returns igRenderListAttr's meta object (base
    igVisualAttribute, instance size 0x14). */
 igObjectRef igRenderListAttr::arkRegister() {
-    static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
+    static igRegisterClassFunction dependencies[] = {ig_visual_context_register_class, NULL};
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
                                      igVisualAttribute::getStaticMeta, getClassMeta,
@@ -2180,7 +2180,7 @@ void igModelViewMatrixAttrList::registerClass() {
 igObjectRef igModelViewMatrixAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igModelViewMatrixAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igModelViewMatrixAttrList", 0x14, instantiateVtable, NULL,
                                      NULL, NULL, dependencies);
     return list;
@@ -2449,7 +2449,7 @@ igMetaField* igMaterialAttr_k_flags;
 /* Adds igMaterialAttr's own meta-fields after the inherited ones: `_shininess`, `_diffuse`,
    `_ambient`, `_emission`, `_specular`, `_flags`. */
 void igMaterialAttr::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00127010, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_00117A90};
+    static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_00117A90};
     static const char* names[] = {"_shininess", "_diffuse", "_ambient", "_emission", "_specular", "_flags"};
     static igMetaField** slots[] = {&igMaterialAttr_k_shininess, &igMaterialAttr_k_diffuse, &igMaterialAttr_k_ambient, &igMaterialAttr_k_emission, &igMaterialAttr_k_specular, &igMaterialAttr_k_flags};
     static int offsets[] = {0xC, 0x10, 0x20, 0x30, 0x40, 0x50};
@@ -2564,7 +2564,7 @@ void igLightStateAttrList::registerClass() {
 igObjectRef igLightStateAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLightStateAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igLightStateAttrList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -2668,7 +2668,7 @@ void igLightList::registerClass() {
 igObjectRef igLightList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLightAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igLightList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -2705,7 +2705,7 @@ void igLightAttr::registerClass() {
 /* Runs the file's module init, then creates and returns igLightAttr's meta object (base
    igVisualAttribute, instance size 0x94). */
 igObjectRef igLightAttr::arkRegister() {
-    static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
+    static igRegisterClassFunction dependencies[] = {ig_visual_context_register_class, NULL};
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
                                      igVisualAttribute::getStaticMeta, getClassMeta, "igLightAttr",
@@ -2744,7 +2744,7 @@ igMetaField* igLightAttr_k_cacheable;
    `_attenuation`, `_shininess`, `_cachedPosition`, `_cachedDirection`, `_vc`, `_changed`,
    `_cacheable` (object references of igVisualContext). */
 void igLightAttr::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00128E30, func_001252B0, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010, func_00127010, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_0011EDB0, func_0012FF10, func_0012FF10};
+    static igMetaFieldFactory factories[] = {func_00128E30, func_001252B0, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_0011EDB0, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_lightType", "_lightId", "_position", "_ambient", "_diffuse", "_specular", "_direction", "_falloff", "_cutoff", "_attenuation", "_shininess", "_cachedPosition", "_cachedDirection", "_vc", "_changed", "_cacheable"};
     static igMetaField** slots[] = {&igLightAttr_k_lightType, &igLightAttr_k_lightId, &igLightAttr_k_position, &igLightAttr_k_ambient, &D_0046EF40, &igLightAttr_k_specular, &igLightAttr_k_direction, &igLightAttr_k_falloff, &igLightAttr_k_cutoff, &igLightAttr_k_attenuation, &igLightAttr_k_shininess, &igLightAttr_k_cachedPosition, &igLightAttr_k_cachedDirection, &igLightAttr_k_vc, &igLightAttr_k_changed, &igLightAttr_k_cacheable};
     static int offsets[] = {0xC, 0x10, 0x14, 0x20, 0x30, 0x40, 0x50, 0x5C, 0x60, 0x64, 0x70, 0x74, 0x80, 0x8C, 0x90, 0x91};
@@ -2914,7 +2914,7 @@ void igGeometrySetAttr::registerClass() {
 /* Runs the file's module init, then creates and returns igGeometrySetAttr's meta object (base
    igVisualAttribute, instance size 0x20; depends on igGeometryAttrList). */
 igObjectRef igGeometrySetAttr::arkRegister() {
-    static igRegisterClassFunction dependencies[] = {func_00191EC0, igGeometryAttrList::registerClass, NULL};
+    static igRegisterClassFunction dependencies[] = {ig_visual_context_register_class, igGeometryAttrList::registerClass, NULL};
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
                                      igVisualAttribute::getStaticMeta, getClassMeta,
@@ -3351,7 +3351,7 @@ igMetaField* igFogAttr_k_color;
 /* Adds igFogAttr's own meta-fields after the inherited ones: `_mode`, `_nearVal`, `_farVal`,
    `_density`, `_color`. */
 void igFogAttr::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00128E30, func_00127010, func_00127010, func_00127010, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool};
+    static igMetaFieldFactory factories[] = {func_00128E30, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool};
     static const char* names[] = {"_mode", "_nearVal", "_farVal", "_density", "_color"};
     static igMetaField** slots[] = {&igFogAttr_k_mode, &igFogAttr_k_nearVal, &igFogAttr_k_farVal, &igFogAttr_k_density, &igFogAttr_k_color};
     static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C};
@@ -3834,7 +3834,7 @@ igMetaField* igClearAttr_k_depthF;
 /* Adds igClearAttr's own meta-fields after the inherited ones: `_clearMode`, `_color`, `_accum`,
    `_depth`, `_stencil`, `_colorPacked`, `_depthF`. */
 void igClearAttr::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00117A90, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igDoubleMetaField::instantiateFromPool, func_00117A90, func_00117A90, func_00127010};
+    static igMetaFieldFactory factories[] = {func_00117A90, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igDoubleMetaField::instantiateFromPool, func_00117A90, func_00117A90, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_clearMode", "_color", "_accum", "_depth", "_stencil", "_colorPacked", "_depthF"};
     static igMetaField** slots[] = {&igClearAttr_k_clearMode, &igClearAttr_k_color, &igClearAttr_k_accum, &igClearAttr_k_depth, &igClearAttr_k_stencil, &igClearAttr_k_colorPacked, &igClearAttr_k_depthF};
     static int offsets[] = {0xC, 0x10, 0x20, 0x30, 0x38, 0x3C, 0x40};
@@ -3953,7 +3953,7 @@ void igBlendMatrixPaletteAttrList::registerClass() {
 igObjectRef igBlendMatrixPaletteAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igBlendMatrixPaletteAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igBlendMatrixPaletteAttrList", 0x14, instantiateVtable, NULL,
                                      NULL, NULL, dependencies);
     return list;
@@ -4184,7 +4184,7 @@ igMetaField* igBlendFunctionAttr_k_blendConstantFloat;
    `_blendEquationExt`, `_blendConstant`, `_blendStage`, `_blendConstantFloat` (object references
    of igBlendEquationExt). */
 void igBlendFunctionAttr::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00128E30, func_00128E30, func_00128E30, func_0011EDB0, (igMetaFieldFactory)igUnsignedCharMetaField::instantiateFromPool, func_0011B460, func_00127010};
+    static igMetaFieldFactory factories[] = {func_00128E30, func_00128E30, func_00128E30, func_0011EDB0, (igMetaFieldFactory)igUnsignedCharMetaField::instantiateFromPool, func_0011B460, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_src", "_dst", "_eq", "_blendEquationExt", "_blendConstant", "_blendStage", "_blendConstantFloat"};
     static igMetaField** slots[] = {&igBlendFunctionAttr_k_src, &igBlendFunctionAttr_k_dst, &igBlendFunctionAttr_k_eq, &igBlendFunctionAttr_k_blendEquationExt, &igBlendFunctionAttr_k_blendConstant, &igBlendFunctionAttr_k_blendStage, &igBlendFunctionAttr_k_blendConstantFloat};
     static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C, 0x1E, 0x20};
@@ -4245,7 +4245,7 @@ void igTextureList::registerClass() {
 igObjectRef igTextureList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igTextureAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igTextureList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -4285,7 +4285,7 @@ void igGeometryAttrList::registerClass() {
 igObjectRef igGeometryAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igGeometryAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igGeometryAttrList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -4431,7 +4431,7 @@ void igAttrListList::registerClass() {
 igObjectRef igAttrListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAttrList::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAttrListList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -4512,7 +4512,7 @@ void igAttrList::registerClass() {
 igObjectRef igAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0011F6F0, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
                                      "igAttrList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -4678,7 +4678,7 @@ igMetaField* igAlphaFunctionAttr_k_refValue;
 
 /* Adds igAlphaFunctionAttr's own meta-fields after the inherited ones: `_func`, `_refValue`. */
 void igAlphaFunctionAttr::arkRegisterFields() {
-    static igMetaFieldFactory factories[] = {func_00128E30, func_00127010};
+    static igMetaFieldFactory factories[] = {func_00128E30, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_func", "_refValue"};
     static igMetaField** slots[] = {&igAlphaFunctionAttr_k_func, &igAlphaFunctionAttr_k_refValue};
     static int offsets[] = {0xC, 0x10};

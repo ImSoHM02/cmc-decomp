@@ -128,7 +128,7 @@ Called by [`actor_reapply_state`](#actor_reapply_state). Called from 19 function
 
 Loads a clip for the actor (actor_switch_clip with -1): makes an igGroup and fills the two 11-object tables; not read in detail.
 
-Called by [`actor_switch_clip`](#actor_switch_clip). Calls in other units `func_0014F490` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_00161B00` (Alchemy), `func_001E0130` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy) and 3 more.
+Called by [`actor_switch_clip`](#actor_switch_clip). Calls in other units `func_0014F490` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_00161B00` (Alchemy), `ig_transform_instantiate_from_pool` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy) and 3 more.
 
 ### `actor_request_cancel`
 
@@ -392,7 +392,7 @@ Called by [`func_0033BB80`](#func_0033bb80). Calls in other units [`stage_lights
 
 Scene walk callback: for an igLightSet whose first child is a transform, hangs that transform under a new group and time transform (igTimeTransform, started at the clock D_00493380) on every game light (g_light_set) of the set.
 
-Called by [`func_0033BB80`](#func_0033bb80). Calls in other units `func_001E0130` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy), `func_00214250` (Alchemy).
+Called by [`func_0033BB80`](#func_0033bb80). Calls in other units `ig_transform_instantiate_from_pool` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy), `func_00214250` (Alchemy).
 
 ### `func_0033BB80`
 

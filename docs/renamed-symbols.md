@@ -3534,3 +3534,17 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc84__14igMaterialAttrFRC7igVec4f` | `setAmbient__14igMaterialAttrFRC7igVec4f` | function | alchemy/alchemy_1027D0 | aread4 |
 | `vfunc88__14igMaterialAttrFRC7igVec4f` | `setSpecular__14igMaterialAttrFRC7igVec4f` | function | alchemy/alchemy_1027D0 | aread4 |
 | `script_op_4157B0_52` | `script_op_cards_store_actor_levels` | function | game/game_2D9980 | cdraft9 |
+| `func_00118480` | `ig_unsigned_char_array_meta_field_instantiate_from_pool` | function | alchemy/alchemy_1169E0 | anames1 |
+| `func_0011DC00` | `ig_queue_instantiate_from_pool` | function | alchemy/alchemy_1169E0 | anames1 |
+| `func_00127010` | `ig_float_meta_field_instantiate_from_pool` | function | alchemy/alchemy_1169E0 | anames1 |
+| `func_001272E0` | `ig_float_array_meta_field_instantiate_from_pool` | function | alchemy/alchemy_1169E0 | anames1 |
+| `func_00191E80` | `ig_visual_context_instantiate_from_pool` | function | alchemy/alchemy_1911B0 | anames1 |
+| `func_00191EC0` | `ig_visual_context_register_class` | function | alchemy/alchemy_1911B0 | anames1 |
+| `func_001E0130` | `ig_transform_instantiate_from_pool` | function | alchemy/alchemy_1DDC30 | anames1 |
+| `func_001E8A50` | `ig_node_list_instantiate_from_pool` | function | alchemy/alchemy_1DDC30 | anames1 |
+| `func_001F2690` | `ig_common_traversal_instantiate_from_pool` | function | alchemy/alchemy_1DDC30 | anames1 |
+| `func_001F7270` | `ig_animation_modifier_instantiate_from_pool` | function | alchemy/alchemy_1DDC30 | anames1 |
+| `func_001F9710` | `ig_animation_instantiate_from_pool` | function | alchemy/alchemy_1DDC30 | anames1 |
+| `func_0011F6F0` | `ig_object_list_ark_register` | function | alchemy/alchemy_1169E0 | anames1 |
+| `func_00194E30` | `ig_particle_array_ark_register` | function | alchemy/alchemy_1911B0 | anames1 |
+| `func_001EE610` | `ig_geometry_ark_register` | function | alchemy/alchemy_1DDC30 | anames1 |
