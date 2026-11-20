@@ -831,8 +831,12 @@ s32 func_0033AFB0(UnkActor2 *actor) {
     return 0;
 }
 
-/* Script opcode script_op_4158D8_1's work: starts the actor's light set like actor_fade_to; not
- * read yet. */
+/* actor_fade_color's diffuse twin (script_op_4158D8_1's work): starts light 1 of the actor's light
+ * set (made on first use as there) towards the colour `rgba` (red, green and blue over 255, alpha
+ * over 128) over `time` in colour 0 (anim_value_start kind 0xB); returns 0.
+ * - A new light 1 points along -z and takes the colour as both its colours (actor_fade_color makes
+ *   it black).
+ * - With no time the colour goes to the light attribute at once through slot 0x78 (setDiffuse). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
 typedef struct UnkVec4f337b {
