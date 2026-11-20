@@ -132,47 +132,6 @@ inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
     state->_light = attr;
 }
 
-/* A light of a stage entry's light set (constructor light_init; not the 0x48-byte Light of
- * g_light_set, game/light.h): position, two colour vectors, and three Alchemy
- * objects at 0x30-0x38 (func_001096F0 and func_00109100 make the first two). */
-typedef struct EntryLight {
-    /* 0x00 */ f32 pos[4];
-    /* 0x10 */ igVec4f color0;
-    /* 0x20 */ igVec4f color1;
-    /* 0x30 */ igRef<igLightAttr> ref30;
-    /* 0x34 */ igRef<igLightStateAttr> ref34;
-    /* 0x38 */ igRef<igLightStateAttr> ref38;
-    /* 0x3C */ char unk3C[4];
-    EntryLight();
-} EntryLight;
-
-/* A scene graph node: virtual 0x58 returns a child; an attribute list at 0x20 (an
- * igAttrSet's _attributes, lightset_remove_light). */
-class UnkSceneNode : public igObject {
-public:
-    virtual void unk54();
-    virtual UnkSceneNode *child(s32 index);
-    /* 0x08 */ char pad08[0x18];
-    /* 0x20 */ void *list20;
-};
-
-typedef igRef<UnkSceneNode> UnkNodeRef;
-
-/* An object of the light set with an attribute list at 0x1C (lightset_remove_light). */
-class UnkLitObject : public igObject {
-public:
-    /* 0x08 */ char pad08[0x14];
-    /* 0x1C */ void *list1C;
-};
-
-/* The two lights at 0x58 of a stage entry's object at 0x10C (lightset_clear_anims, game_2AB7A0),
- * after eleven object references and eleven scene nodes (destructor lightset_delete). */
-typedef struct UnkLightSet {
-    /* 0x00 */ igRef<UnkLitObject> refs[11];
-    /* 0x2C */ UnkNodeRef nodes[11];
-    /* 0x58 */ EntryLight *lights[2];
-} UnkLightSet;
-
 /* The node list ig_node_list_instantiate_from_pool makes: a count at 0x08 and the nodes at 0x10. */
 typedef struct UnkSceneList {
     /* 0x00 */ char pad00[8];
@@ -249,15 +208,15 @@ void func_00214590(UnkSceneNode *parent, igObject *object);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00278E10(void);
 void func_00278E90(void);
-UnkLightSet *lightset_delete(UnkLightSet *set, s32 flags);
+EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
 igResult func_00161CD0(void *list, igObject *object, s32 arg);
-s32 lightset_remove_light(UnkLightSet *set, s32 index);
+s32 lightset_remove_light(EntryLightSet *set, s32 index);
 void *operator_new(u32 size);
 void func_00161B00(void *list, igObject *object);
-s32 lightset_set_light(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
+s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
 EntryLight *light_init(EntryLight *light, f32 *pos, f32 *color0, f32 *color1);
 s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
-void lightset_clear_anims(UnkLightSet *set);
+void lightset_clear_anims(EntryLightSet *set);
 StageEntry *stage_entry_delete(StageEntry *scene, s32 flags);
 void pause__9AnimTrackFv(AnimTrack *track);
 void resume__9AnimTrackFv(AnimTrack *track);
@@ -1129,7 +1088,7 @@ UnkObjRef *func_00335140(UnkObjRef *ref) {
 /* The light set's deleting destructor written out: each node is detached from its parent
  * (child 0) with its reference and both are released, then the two lights are destroyed
  * and the two reference arrays' destructors run. */
-UnkLightSet *lightset_delete(UnkLightSet *set, s32 flags) {
+EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags) {
     if (set != NULL) {
         s32 i;
         for (i = 0; i < 11; i++) {
@@ -1160,7 +1119,7 @@ UnkLightSet *lightset_delete(UnkLightSet *set, s32 flags) {
  * attribute lists of all eleven objects and nodes and enables it; afterwards it animates the
  * light's direction and colours towards the new values (anim_value_start). */
 #ifdef NON_MATCHING
-s32 lightset_set_light(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1) {
+s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1) {
     EntryLight *light = set->lights[index];
     s32 i;
 
@@ -1225,7 +1184,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", lightset_set_light);
 #ifdef NON_MATCHING
 /* Removes the light at index: each object and node of the set drops it from its attribute
  * list (the light's state made on first use), then the light is destroyed. */
-s32 lightset_remove_light(UnkLightSet *set, s32 index) {
+s32 lightset_remove_light(EntryLightSet *set, s32 index) {
     if (set->lights[index] != NULL) {
         s32 i;
         for (i = 0; i < 11; i++) {
@@ -1251,7 +1210,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", lightset_remove_light);
 #endif
 
 /* Clears the animations of the set's two lights (light_delete's first step). */
-void lightset_clear_anims(UnkLightSet *set) {
+void lightset_clear_anims(EntryLightSet *set) {
     s32 i;
 
     for (i = 0; i < 2; i++) {

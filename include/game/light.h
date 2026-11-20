@@ -27,4 +27,48 @@ typedef struct Light {
     /* 0x46 */ u16 pad46;
 } Light;
 
+/* A light of a stage entry's light set (constructor light_init; not the 0x48-byte Light of
+ * g_light_set): position, two colour vectors, and three Alchemy objects at 0x30-0x38
+ * (func_001096F0 and func_00109100 make the first two). Colour 1 is the one actor_fade_color
+ * animates (anim_value_start), handing it to the attribute at 0x30 through its slot 0x7C. */
+typedef struct EntryLight {
+    /* 0x00 */ f32 pos[4];
+    /* 0x10 */ igVec4f color0;
+    /* 0x20 */ igVec4f color1;
+    /* 0x30 */ igRef<igLightAttr> ref30;
+    /* 0x34 */ igRef<igLightStateAttr> ref34;
+    /* 0x38 */ igRef<igLightStateAttr> ref38;
+    /* 0x3C */ char unk3C[4];
+    EntryLight();
+} EntryLight;
+
+/* A scene graph node: virtual 0x58 returns a child; an attribute list at 0x20 (an
+ * igAttrSet's _attributes, lightset_remove_light). */
+class UnkSceneNode : public igObject {
+public:
+    virtual void unk54();
+    virtual UnkSceneNode *child(s32 index);
+    /* 0x08 */ char pad08[0x18];
+    /* 0x20 */ void *list20;
+};
+
+typedef igRef<UnkSceneNode> UnkNodeRef;
+
+/* An object of the light set with an attribute list at 0x1C (lightset_remove_light). */
+class UnkLitObject : public igObject {
+public:
+    /* 0x08 */ char pad08[0x14];
+    /* 0x1C */ void *list1C;
+};
+
+/* A stage entry's light set (0x60 bytes, StageEntry.lights; constructor lightset_init,
+ * destructor lightset_delete): eleven object references, eleven scene nodes and two lights
+ * (lightset_set_light makes them, lightset_remove_light drops one; game_337FF0 deletes the set
+ * once both are gone). Not game_3239B0's 64-slot set of g_light_set. */
+typedef struct EntryLightSet {
+    /* 0x00 */ igRef<UnkLitObject> refs[11];
+    /* 0x2C */ UnkNodeRef nodes[11];
+    /* 0x58 */ EntryLight *lights[2];
+} EntryLightSet;
+
 #endif /* GAME_LIGHT_H */
