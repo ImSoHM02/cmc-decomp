@@ -4954,3 +4954,23 @@ vfunc3D8__19igPsx2VisualContextFf	setFogNear__19igPsx2VisualContextFf	function	a
 vfunc3E0__19igPsx2VisualContextFf	setFogFar__19igPsx2VisualContextFf	function	aread7	slot 0x3E0 stores _fogFar, which getFogFar (0x3E4) returns, then ig_ps2_fog_set_mode; C++ body
 # orchestrator, 2026-11-20 (bigname1 review)
 actor_can_use_effect	actor_can_use_card_effect	function	bigname1	the card effect ability (as ai_add_effect_moves), kept apart from the timed visual effects (actor_effect_*)
+# aread8, 2026-11-20
+vfunc8C__17igArenaMemoryPoolFUs	setAlignment__17igArenaMemoryPoolFUs	function	aread8	slot 0x8C stores _alignment, which getAlignment (0x90) returns, in the arena, malloc, stack and alias pools; C++ body
+vfunc94__17igArenaMemoryPoolFUi	setElementSize__17igArenaMemoryPoolFUi	function	aread8	slot 0x94 stores _elementSize, which getElementSize (0x98) returns, in all four pools; C++ body
+vfunc9C__17igArenaMemoryPoolFUl	setMaxSize__17igArenaMemoryPoolFUl	function	aread8	slot 0x9C stores _maxSize (arena: only up to a fixed _size; malloc, alias: always; stack: fails), which 0xA0 returns; the base's info hook calls it with igMemoryPoolInfo::_maxSize; C++ body
+vfuncA0__17igArenaMemoryPoolFv	getMaxSize__17igArenaMemoryPoolFv	function	aread8	slot 0xA0 returns _maxSize in the arena, malloc and alias pools (the stack pool its _totalSize); C++ body
+vfuncA4__17igArenaMemoryPoolFUi	setPreSize__17igArenaMemoryPoolFUi	function	aread8	slot 0xA4 stores _preSize, which 0xA8 returns, and clears _poolPreSized; C++ body
+vfuncA8__17igArenaMemoryPoolFv	getPreSize__17igArenaMemoryPoolFv	function	aread8	slot 0xA8 returns _preSize (the base returns 0); C++ body
+vfuncB4__17igArenaMemoryPoolFv	getAllocedBytes__17igArenaMemoryPoolFv	function	aread8	slot 0xB4 returns _allocedBytes in the arena, malloc and alias pools, next to getAllocedBytesHigh; C++ body
+vfuncB8__17igArenaMemoryPoolFv	getAllocedBytesWithOverhead__17igArenaMemoryPoolFv	function	aread8	slot 0xB8 returns _allocedBytesWithOverhead (arena, malloc), next to getAllocedBytesHighWithOverhead; C++ body
+vfunc14C__17igArenaMemoryPoolFv	getEventTracker__17igArenaMemoryPoolFv	function	aread8	slot 0x14C returns _eventTracker in every pool (the base NULL); igMemoryPool 0xF8 hands its records to it; C++ body
+vfunc150__17igArenaMemoryPoolFP14igEventTracker	setEventTracker__17igArenaMemoryPoolFP14igEventTracker	function	aread8	slot 0x150 stores the counted _eventTracker that 0x14C returns; C++ body
+vfunc154__17igArenaMemoryPoolFv	getPoolIndex__17igArenaMemoryPoolFv	function	aread8	slot 0x154 returns _poolIndex in all four pools (the base computes the same handle from the pool arrays, func_00152700); C++ body
+vfunc158__17igArenaMemoryPoolFi	setPoolIndex__17igArenaMemoryPoolFi	function	aread8	slot 0x158 stores _poolIndex, which 0x154 returns; func_00152400 calls it at registration; C++ body
+vfunc5C__17igArenaMemoryPoolFv	getIsAlchemyMemory__17igArenaMemoryPoolFv	function	aread8	slot 0x5C returns _isAlchemyMemory, the bool init stores (arena, stack; malloc and alias return 0); C++ body
+vfunc60__17igArenaMemoryPoolFv	getRawMemory__17igArenaMemoryPoolFv	function	aread8	slot 0x60 returns _rawMemory, the block init stores (arena, stack; malloc and alias return NULL); C++ body
+vfunc174__17igAliasMemoryPoolFP12igMemoryPool	setAliasedMemoryPool__17igAliasMemoryPoolFP12igMemoryPool	function	aread8	slot 0x174 stores _aliasedMemoryPool, which getAliasedMemoryPool (0x170) returns, and sets _isReassignable from it; C++ body
+vfunc60__15igPsx2SemaphoreFUi	setInitCount__15igPsx2SemaphoreFUi	function	aread8	slot 0x60 stores _initCount, which getInitCount returns, before the kernel semaphore exists; C++ body
+vfunc68__15igPsx2SemaphoreFUi	setMaxCount__15igPsx2SemaphoreFUi	function	aread8	slot 0x68 stores _maxCount, which getMaxCount returns, before the kernel semaphore exists; C++ body
+vfunc70__15igStandardQueueFUi	setCapacity__15igStandardQueueFUi	function	aread8	slot 0x70 sets _capacity, which getCapacity returns, resizing the ring buffer; C++ body
+vfunc78__15igStandardQueueFUi	setMaxCapacity__15igStandardQueueFUi	function	aread8	slot 0x78 sets _maxCapacity, which getMaxCapacity returns; C++ body
