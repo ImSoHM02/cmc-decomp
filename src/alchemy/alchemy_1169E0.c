@@ -710,6 +710,8 @@ extern "C" const char* func_0016C770(igStringTable* table, int offset);
 extern "C" void func_0013C390(igDirectory* dir);
 extern "C" void func_0014B4C0(igIGBFile* file);
 
+/* The file's module init, which the file's arkRegisters run first: once, it registers
+   igThreadManager, igThreadList, igThread, igErrorHandler and igContextExt. */
 extern "C" void func_001169E0() {
     if (!D_0046E810) {
         D_0046E810 = true;
@@ -16962,6 +16964,8 @@ extern "C" void func_0014CDB0(__internalObjectList* list, int index, igObject* o
     list->_count++;
 }
 
+/* Removes the element at index without releasing it: shifts the rest down and returns index, or -1
+   when index is past the end. */
 extern "C" int func_0014CE70(__internalObjectList* list, int index) {
     int i;
     for (i = index; i < list->_count - 1; i++) {

@@ -1048,6 +1048,9 @@ extern "C" igMetaEnum* func_00191870() {
 /* The file's module-init flag (0x46E9D8). */
 static bool sModuleInitialised;
 
+/* The file's module init, which the file's arkRegisters run first: once, it registers the eight
+   visual-context extensions igUserUCodeExt, igScissorExt, igPointSpriteExt, igMultiTextureExt,
+   igLineWidthExt, igDisableExt, igDecalExt and igBlendEquationExt. */
 extern "C" void func_001918D0() {
     if (!sModuleInitialised) {
         sModuleInitialised = true;

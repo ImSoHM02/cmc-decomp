@@ -581,6 +581,8 @@ void func_00222830(igNode* node, int flags);
 /* The file's module-init flag (0x46EA64, the first word of the unit's .sbss). */
 static bool sModuleInitialised;
 
+/* The file's module init, which the file's arkRegisters run first. All that is left of it is the
+   flag that makes it run once. */
 extern "C" void func_001DDC30() {
     if (!sModuleInitialised) {
         sModuleInitialised = true;
@@ -3937,6 +3939,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E9530);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __dt__10igGeometryFv);
 
+/* igGeometry's getStaticMeta written out of line: returns its meta object as it is (an
+   arkRegister passes it to 0x15E830 as the parent's meta getter). */
 igMetaObject* func_001E9670() {
     return igGeometry::_Meta;
 }
@@ -15699,7 +15703,8 @@ extern "C" int func_00213800(igTraversal* traversal, igNode* node) {
     return ((igTraversalFunction*)D_00473CB0->_data)[shader->_handle](traversal, node);
 }
 
-
+/* Sets _outerFrustCullScale (and its reciprocal in D_003F6878) when the scale is at least 1 and
+   below _outerScissorWindowScale; returns whether it did. */
 extern "C" bool func_00213830(igFrustCullTraversal* traversal, float scale) {
     if (scale < traversal->_outerScissorWindowScale) {
         if (scale >= 1.0f) {
@@ -15711,7 +15716,8 @@ extern "C" bool func_00213830(igFrustCullTraversal* traversal, float scale) {
     return false;
 }
 
-
+/* Sets _outerScissorWindowScale (and its reciprocal in D_003F6880) when the scale is at least 1
+   and above _outerFrustCullScale; returns whether it did. */
 extern "C" bool func_00213880(igFrustCullTraversal* traversal, float scale) {
     if (traversal->_outerFrustCullScale < scale) {
         if (scale >= 1.0f) {
