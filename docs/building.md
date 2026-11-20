@@ -525,7 +525,7 @@ comments and are skipped, as are the logs (`docs/matching-log.md`, `docs/hard-fu
 `docs/renamed-symbols.md`, `docs/function-index.md`) and the generated `docs/units/`:
 
 ```
-python tools/proselint.py                  # everything
+python tools/proselint.py                  # everything (all checks but bold-lead)
 python tools/proselint.py src/game/game_3D3290.c docs/game-engine.md
 python tools/proselint.py --list           # the checks and their measured precision
 python tools/proselint.py --count          # hits per check
@@ -541,7 +541,9 @@ that find most in this tree:
   on purpose ("was ...") are not reported; `docs/proposed-names.md` and the rulings keep old names
   and are not read for it.
 - `bold-lead`: a list whose every item opens with a short bold label. Lists of code terms and
-  lists led by bold sentences are not reported.
+  lists led by bold sentences are not reported. It runs only with `--check bold-lead` or `--all`:
+  most of the lists it finds are reference lists keyed by topic (build stages, compiler versions),
+  where the label is a judgement call, so use it on what you wrote.
 
 The others look for the common signs in Wikipedia's "Signs of AI writing" that apply to technical
 prose: `empty-todo`, `name-the` (titles of the form "Foo, the bar"), `not-x` (a heading built on a

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks the prose people read (C/C++ comments and the docs) against the writing rules.
 
-    python tools/proselint.py [PATH ...] [--check ID,...] [--list] [--count] [--sample N [--seed S]]
+    python tools/proselint.py [PATH ...] [--check ID,...] [--all] [--list] [--count] [--sample N [--seed S]]
 
 With no PATH it scans the comments of src/ and include/ (not zlib and libpng, whose comments
 are upstream text) and the Markdown of docs/ (not the logs: docs/matching-log.md,
@@ -13,7 +13,8 @@ The rules are CLAUDE.md "Design and writing for people" and docs/contributing.md
 (comments), with Wikipedia's "Signs of AI writing" as the reference. The patterns are kept
 narrow on purpose: a reported line should usually need rewriting. `--list` prints each check
 with the precision measured when it was written (proselint1, 2026-11-20: 30 random hits read
-by hand across the checks).
+by hand). bold-lead runs only when asked for (--check bold-lead, or --all), since most lists it
+finds are reference lists whose labels are a judgement call.
 
 --count prints the hits per check instead of the hits; --sample N prints N random hits (seed
 --seed, default 1), which is how the precision notes were measured.
@@ -31,50 +32,55 @@ SKIP_DOCS = {"matching-log.md", "hard-functions-done.md", "renamed-symbols.md", 
 SKIP_DIRS = {"zlib", "libpng", "units"}
 SKIP_FILES = {"zlib.h", "zconf.h", "png.h", "pngconf.h"}
 
-# id: (what it finds, precision note)
+# id: (what it finds, precision note). Measured by proselint1 (2026-11-20) on the tree at
+# cc824826: --sample 30 --seed 1 of the 37 hits, each read by hand; the checks with no hits there
+# were tried on a test page of known tells (build/proselint1/fixture.md and fixture.c in that lane).
 CHECKS = {
-    "filler": ("filler openers and phrases: 'it's worth noting', 'it is important to note', "
-               "'in summary', 'in conclusion', 'needless to say', 'essentially,'",
-               "every hit read was filler (no hits in the tree after proselint1)"),
-    "serves-as": ("'serves as', 'stands as', 'plays a ... role' where 'is' says the same",
-                  "high; 'serves N classes' (a count) is not matched"),
-    "intensifier": ("empty intensifiers and inflated words: crucial, seamless, pivotal, robust, "
-                    "delve, leverage, utilize, meticulous, intricate, 'a testament to', tapestry",
-                    "high; technical senses such as 'robust' in quoted upstream text are skipped "
-                    "with zlib and libpng"),
-    "triad": ("rule-of-three padding: three abstract qualities in a row ('clear, simple and "
-              "consistent')", "only abstract adjectives are counted, so lists of fields never hit"),
-    "not-x": ("', not X' contrast used as a headline: in a heading, a bold lead, or the "
-              "'not just X but Y' / 'not only ... but also' shape",
-              "the plain ', not X' of technical prose ('advances the pointer, not the offset') "
-              "is useful and is not reported; headline forms read all were tells"),
-    "name-the": ("'Name, the thing' titles: a heading, bold lead or opening comment line of the "
-                 "form 'Foo, the bar'", "headings and first comment lines only; list "
-                 "continuations are not read"),
-    "self-ref": ("text about the page itself: 'this section describes', 'this document', "
-                 "'in this section', 'as mentioned above', 'below we'",
-                 "high; a unit's opening comment saying what the unit holds is not matched"),
-    "tagline": ("a heading whose first paragraph is a one-line slogan (under 12 words, no code, "
-                "no number) followed by more text, in a file where most headings have one",
-                "per file: only reported where at least half the headings (and 3 or more) "
-                "carry one"),
-    "canned-heading": ("canned headings: Overview, Introduction, Conclusion, Summary, Key "
-                       "takeaways, Why it matters, Final thoughts, at section level below the title",
-                       "a single 'Overview' at the top of a long handbook is a judgement call; "
-                       "repeated ones are tells"),
-    "bold-lead": ("a list where every item (3 or more) opens with a bold label",
-                  "reported once per list, at its first item; lists of real terms being "
-                  "defined (a glossary) are doubtful"),
     "restates-name": ("a function comment that only restates the function's name "
                       "(`/* Card init. */` above card_init)",
-                      "all hits read restated the name; one-word comments above asm stubs are "
-                      "included"),
-    "stale-name": ("a comment or doc still naming a func_/D_ symbol that docs/renamed-symbols.md "
-                   "says was renamed", "exact symbol match; a sentence that gives the old name "
-                   "on purpose ('was func_X') is not reported"),
+                      "7 of 7 sampled restated the name (8 in the tree, all rewritten)"),
+    "stale-name": ("a function, data or project-wide type name that docs/renamed-symbols.md "
+                   "says was renamed", "5 of 6 sampled were stale (7 in the tree, 6 fixed); the "
+                   "miss is a note quoting what a lane tried. Unit-scoped type rows, types a "
+                   "source still defines and sentences giving the old name on purpose ('was "
+                   "UnkFoo') are not reported"),
+    "bold-lead": ("a list where every item (3 or more) opens with a short bold label "
+                  "(off by default: run it with --check bold-lead or --all)",
+                  "15 of 15 sampled had the shape, but only 3 (contributing.md's rule lists, "
+                  "rewritten) needed rewriting: the rest are reference lists keyed by topic "
+                  "(build stages, compiler versions, SDK libraries), a judgement call"),
     "empty-todo": ("TODO, FIXME, XXX or HACK with nothing after it, or only 'fix'/'check'/"
-                   "'later'", "func_XXXXXXXX placeholders are not matched"),
+                   "'later'", "no hits in the tree; func_XXXXXXXX placeholders are not matched"),
+    "name-the": ("'Name, the thing' titles: a heading, a bold label or the first line of an "
+                 "own-line comment of the form 'Foo, the bar'",
+                 "no hits after tightening; field comments beside code ('unk00, the points') "
+                 "and list continuations are not read"),
+    "not-x": ("a heading built on ', not X', and the 'not just X but Y' / 'it's not X, it's Y' "
+              "shapes anywhere", "no hits after tightening; the plain ', not X' of technical "
+              "prose (12 sampled, none a tell) and bold finding sentences are not reported"),
+    "canned-heading": ("canned headings (Introduction, Conclusion, Key takeaways, Why it "
+                       "matters, Final thoughts), and generic ones repeated in one file (Notes, "
+                       "Details, Examples)", "no hits after tightening; a lone Overview or "
+                       "Summary as the first section, and a specific subsection repeated per "
+                       "section ('Blind spots' per gate), are not reported"),
+    "tagline": ("a heading whose first paragraph is a one-line slogan (under 12 words, no code, "
+                "no number) followed by more text, in a file where most headings have one",
+                "no hits; only reported where at least half the headings (and 3 or more) carry one"),
+    "self-ref": ("text about the page itself: 'this section describes', 'in this document', "
+                 "'as mentioned above', 'let's look'", "no hits; a unit's opening comment "
+                 "saying what the unit holds is not matched"),
+    "filler": ("filler openers and phrases: 'it's worth noting', 'it is important to note', "
+               "'in summary', 'in conclusion', 'needless to say', 'essentially,'", "no hits"),
+    "serves-as": ("'serves as', 'plays a ... role' where 'is' says the same",
+                  "no hits after tightening ('stands as' dropped: rulings use it for 'stays')"),
+    "intensifier": ("empty intensifiers and inflated words: crucial, seamless, pivotal, robust, "
+                    "delve, leverage, utilize, meticulous, intricate, 'a testament to', tapestry",
+                    "no hits after tightening ('underscore' dropped: the character)"),
+    "triad": ("rule-of-three padding: three abstract qualities in a row ('clear, simple and "
+              "consistent')", "no hits; only abstract adjectives count, so lists of fields "
+              "never hit"),
 }
+OFF_BY_DEFAULT = {"bold-lead"}
 
 FILLER = re.compile(r"\b(it'?s worth noting|it is worth noting|worth mentioning|it is important to note|"
                     r"it'?s important to note|in summary\b|to summari[sz]e\b|in conclusion\b|"
@@ -415,7 +421,8 @@ def main():
     global RENAMED, OLDRE
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("paths", nargs="*")
-    ap.add_argument("--check", help="comma-separated check ids to run (default: all)")
+    ap.add_argument("--check", help="comma-separated check ids to run (default: all but bold-lead)")
+    ap.add_argument("--all", action="store_true", help="run every check, bold-lead too")
     ap.add_argument("--list", action="store_true", help="list the checks and their precision notes")
     ap.add_argument("--count", action="store_true", help="print hits per check")
     ap.add_argument("--sample", type=int, help="print N random hits")
@@ -442,9 +449,13 @@ def main():
         if bad:
             sys.exit("unknown check: " + ", ".join(sorted(bad)))
         out = [o for o in out if o[2] in want]
+    elif not a.all:
+        out = [o for o in out if o[2] not in OFF_BY_DEFAULT]
     out.sort(key=lambda o: (o[0], o[1], o[2]))
     if a.count:
         for cid in CHECKS:
+            if cid in OFF_BY_DEFAULT and not (a.all or a.check):
+                continue
             print("%-15s %d" % (cid, sum(1 for o in out if o[2] == cid)))
         return 1 if out else 0
     if a.sample:
