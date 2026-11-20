@@ -6851,6 +6851,7 @@ extern "C" void func_001A4090(void* dst, const void* src, int size) {
     }
 }
 
+/* Moves size bytes unless dst is src (memmove). */
 extern "C" void func_001A40B0(void* dst, const void* src, int size) {
     if (dst != src) {
         memmove(dst, src, size);
@@ -6881,6 +6882,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A40D0);
 
 extern "C" bool func_001A3400(int format);
 
+/* The unpacked format a packed one is worked on in: LA_44_8 to LA_88_16, RGB_332_8 and
+   RGB_565_16 to RGB_888_24, the packed RGBA formats to RGBA_8888_32, the 4-bit index format
+   0x10001 to 0x10000. Another packed format gives -1 (INVALID); the rest are returned unchanged. */
 extern "C" int func_001A4150(int format) {
     switch (format) {
     case 2:
@@ -6907,10 +6911,12 @@ extern "C" int func_001A4150(int format) {
     return format;
 }
 
+/* Sets the image's pixel pointer to data (an image loader callback). */
 extern "C" void func_001A4260(void* self, igImage* image, unsigned char* data) {
     image->_pImage = data;
 }
 
+/* An image loader's size query: passes to func_001A27B0. */
 extern "C" void func_001A4270(igImageLoader* loader, igImage* image, IG_GFX_TEXTURE_FORMAT format, unsigned int width, unsigned int height, int* imageSize, unsigned int* depth, int* bytesPerRow) {
     func_001A27B0(image, format, width, height, imageSize, depth, bytesPerRow);
 }
