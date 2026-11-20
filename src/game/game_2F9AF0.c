@@ -704,6 +704,12 @@ s32 script_op_timer(void) {
     return handlers[g_script_data.args[0]]();
 }
 
+/* Choice opcode: after a signed 16-bit skip (op[2..3]) a list of entries, each a signed 16-bit
+ * length (-1 ends the list), a pad mask, a flag byte and, by flag bits 1 and 2, a game flag and a
+ * sound id. Step 0 clears the pad display at D_00486818. The first entry whose mask is pressed
+ * (bit 0x40: or held; bit 0x20: inverted) and whose game flag is set wins: its sound plays and
+ * the script goes on after the entry (skip 0) or pushes that place and jumps past the skip.
+ * Returns 0x80 while nothing is chosen, else 1 (bit 0x80) or 0x81. Asm only (hard-functions row). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416260_0);
 
 /* Starts the script's timer g_script_timer at the signed 16-bit operand. */

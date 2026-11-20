@@ -3180,3 +3180,5 @@ UnkVtxColor	VtxColor	type	read25	r, g, b, a bytes packed into a vertex colour wo
 UnkListOwner	AttrSetView	type	read25	igAttrSet view: igGroup children list at 0x1C, attribute list at 0x20 (attrlist_find_type on UnkAttrSet_cast)
 func_003170D0	node_visit_tree	function	read25	depth-first: visit(child, arg) on each child of type meta (any when NULL), recursing into igGroups; NULL when visit returns 0 (m2c draft)
 func_003161F0	attrlist_find_type_inherited	function	read25	attrlist_find_type on node when it is an igAttrSet, else on its first parent (slot 0x58), recursing up (m2c draft; the recursion is inlined three levels)
+# cdraft5, 2026-11-20
+script_op_416260_0	script_op_choice	function	cdraft5	walks a list of choices (signed length, pad mask, flag byte, optional game flag and sound) until one whose pad mask is pressed (held, inverted by flag bits) and whose game flag is set; plays its sound and continues after it or jumps past the skip with the place pushed; 0x80 while none
