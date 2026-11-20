@@ -111,6 +111,8 @@ s32 script_op_anim2d_start(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_start);
 #endif
 
+/* Waits (0x80) while animation op[0] is active (flags bit 0) and its data position (0xF4) is not
+ * 0, so until it has played to its end; anim2d_start treats position 0 as stopped. */
 #ifdef NON_MATCHING
 s32 script_op_415250_3(void) {
     u8 index = g_script_data.code[g_script_data.pos];
@@ -155,6 +157,8 @@ s32 script_op_nop_415250_7(void) {
     return 1;
 }
 
+/* Changes the flag word of animation op[0] through anim2d_set_flags: bits op[1..2] in the high
+ * half, mode op[3] (set, clear or replace). */
 s32 script_op_415250_8(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     anim2d_set_flags(g_anim2d->items[op[0]], (u16)(op[1] | (op[2] << 8)) << 16, (s8)op[3]);
@@ -218,6 +222,8 @@ s32 script_op_anim2d_rotate(void) {
     return 1;
 }
 
+/* Moves the animation's inner transform (0x60) to minus the point op[1..2], op[3..4] at once, so
+ * that point of the content sits at the animation's position. */
 s32 script_op_415250_12(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 b = (s16)(u16)(op[3] | (op[4] << 8));
@@ -228,6 +234,7 @@ s32 script_op_415250_12(void) {
     return 1;
 }
 
+/* Sets the sort key of animation op[0] to op[1] (anim2d_set_sort_key). */
 s32 script_op_415250_13(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     anim2d_set_sort_key(g_anim2d->items[op[0]], op[1]);
@@ -235,6 +242,7 @@ s32 script_op_415250_13(void) {
     return 1;
 }
 
+/* Sets the scene list animation op[0] is drawn in to op[1] (anim2d_set_layer). */
 s32 script_op_415250_14(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     anim2d_set_layer(g_anim2d->items[op[0]], op[1]);
@@ -345,6 +353,8 @@ s32 script_op_anim2d_fade_color(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_fade_color);
 #endif
 
+/* Sets flag 0x1000 of animation op[0] and, when op[1] is not 0, calls func_00375A80 on it; what
+ * both do is not known yet. */
 s32 script_op_415250_22(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = op[0];
@@ -479,10 +489,13 @@ s32 script_op_anim2d_wait_var(void) {
     return 1;
 }
 
+/* Waits (0x80) until func_00377660 reports that file_queue_alloc_buffer(g_file_queue, 0x600000, 0)
+ * succeeds. */
 s32 script_op_415250_27(void) {
     return func_00377660(g_anim2d) != 0 ? 1 : 0x80;
 }
 
+/* Waits (0x80) until func_00377690 has shut g_file_queue down (file_queue_free). */
 s32 script_op_415250_28(void) {
     return func_00377690(g_anim2d) != 0 ? 1 : 0x80;
 }
@@ -634,10 +647,14 @@ s32 script_op_anim2d_wait_time(void) {
     return 1;
 }
 
+/* Calls handler g_script_data.args[0] (the sub-opcode) of jtbl_004152E0, whose handlers build
+ * g_layer2d units from loaded files for the battle and shop. */
 s32 func_002BD3B0(void) {
     return jtbl_004152E0[g_script_data.args[0]]();
 }
 
+/* Stores the battle round minus 1 in g_layer2d unit 0x20 + code[2] and marks it for redraw (dirty
+ * bits 0-1); code[2] is read at a fixed offset from the script start, not at the read position. */
 #ifdef NON_MATCHING
 s32 script_op_4152E0_0(void) {
     Layer2DUnit *unit = g_layer2d->units[(u16)(g_script_data.code[2] + 0x20)];
@@ -658,6 +675,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_2);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_3);
 
+/* Calls handler g_script_data.args[0] (the sub-opcode) of jtbl_004152F0; all four of its handlers
+ * are empty. */
 s32 func_002BE190(void) {
     return jtbl_004152F0[g_script_data.args[0]]();
 }
@@ -682,6 +701,8 @@ s32 script_op_camera(void) {
     return jtbl_00415300[g_script_data.args[0]]();
 }
 
+/* Sets camera state op[0] (camera_set_state; state 6 takes one more operand byte as its argument)
+ * and, when op[1] is not 0, also stores it as the board's camera mode. */
 s32 script_op_415300_0(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 mode = op[0];
@@ -708,6 +729,9 @@ s32 script_op_nop_415300_1(void) {
     return 1;
 }
 
+/* Turns the camera to the board view over op[0..1] frames: target D_004FE940 (height 0 unless
+ * board flag 0 is set), pitch 40 degrees at distance 90 (state 11) when the board's next mode is
+ * 11, else 50 degrees at distance 150 (state 12). */
 #ifdef NON_MATCHING
 s32 script_op_415300_2(void) {
     UnkLayerVec4 angles;
@@ -756,6 +780,8 @@ s32 script_op_nop_415300_3(void) {
     return 1;
 }
 
+/* Waits (0x80) until the current camera node's animation is done (cam_anim_is_done), keeping the
+ * node that was current at the first step selected. */
 s32 script_op_415300_4(void) {
     if ((s32)g_script_data.step <= 0) {
         g_script_data.regs[0].w = g_camera_nodes->current;
@@ -770,6 +796,9 @@ s32 script_op_415300_4(void) {
     return 0x80;
 }
 
+/* Keeps the node current at the first step selected and waits (0x80) until the difference of its
+ * two clocks in D_00503450 and D_00503440, scaled by 3 / 12500 / 4000, is at most op[0..1]; what
+ * the clocks count is not known yet. */
 #ifdef NON_MATCHING
 s32 script_op_415300_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -795,8 +824,12 @@ s32 script_op_415300_5(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_5);
 #endif
 
+/* Loads a camera clip file (file_load_start, file_load_take, file_load_done) and passes it to
+ * cam_anim_load_clips for the camera node; asm only, its operands are not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_6);
 
+/* Sets the camera's focus actors from code op[1] (cam_set_focus_actors) and starts clip slot op[0]
+ * (cam_anim_start). */
 s32 script_op_415300_7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     cam_set_focus_actors(op[1]);
@@ -807,6 +840,7 @@ s32 script_op_415300_7(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_8);
 
+/* Puts the camera back into the board's saved camera mode (camera_set_state). */
 s32 script_op_415300_9(void) {
     if (g_board != NULL) {
         camera_set_state(g_board->cameraMode, 0);
@@ -814,12 +848,16 @@ s32 script_op_415300_9(void) {
     return 1;
 }
 
+/* Frees clip slot op[0] of the current camera node's animation, or all of them when it is negative
+ * (cam_anim_clear_clips). */
 s32 script_op_415300_10(void) {
     cam_anim_clear_clips((s8)g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
 }
 
+/* Moves the camera target to the point op[0..5] taken from the board's centre (half the grid's
+ * width and height times 10 added to the low bytes of x and z) over op[6..7] frames. */
 s32 script_op_415300_11(void) {
     UnkLayerVec4 pos;
     s32 half;
@@ -835,6 +873,7 @@ s32 script_op_415300_11(void) {
     return 1;
 }
 
+/* Skips its operands: 8 bytes when op[0] is not 0, else 1. Does nothing else. */
 s32 script_op_415300_12(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         g_script_data.pos += 8;
@@ -844,6 +883,7 @@ s32 script_op_415300_12(void) {
     return 1;
 }
 
+/* Advances the script step counter by one and returns 1. */
 s32 script_op_415300_13(void) {
     g_script_data.step += 1;
     return 1;
@@ -853,6 +893,8 @@ s32 script_op_nop_415300_14(void) {
     return 1;
 }
 
+/* Sets the camera's focus actors from code op[0] and moves the camera target to the first focus
+ * entry, or the midpoint of both when there are two (origin when none), over op[1..2] frames. */
 #ifdef NON_MATCHING
 s32 script_op_415300_15(void) {
     UnkLayerVec4 pos;
@@ -898,6 +940,8 @@ s32 script_op_415300_15(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_15);
 #endif
 
+/* Sets the board's camera mode to 10 (op[0] bit 7 set) or 9 and enters it with argument op[0] &
+ * 0x7F (camera_set_state). */
 s32 script_op_415300_16(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (*op & 0x80) {
@@ -910,6 +954,8 @@ s32 script_op_415300_16(void) {
     return 1;
 }
 
+/* Plays clip slot op[0] of the current camera node's animation with speed op[1..2] and flags op[3]
+ * (cam_anim_play). */
 s32 script_op_415300_17(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     cam_anim_play(op[0], (s16)((op[2] << 8) | op[1]), op[3]);

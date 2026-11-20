@@ -4496,3 +4496,28 @@ script_op_424660_22	script_op_menu_actor_toggle_pick	function	read47	toggles bit
 script_op_424660_23	script_op_jump_if_pick_count_below_max	function	read47	jumps by the s16 operand when D_00504192 (picks) is below D_00504193 (limit)
 D_00504192	g_menu_pick_count	data	read47	actors picked in the menu: script_op_424660_21 clears it, script_op_menu_actor_toggle_pick counts it up and down
 D_00504193	g_menu_pick_max	data	read47	pick limit: script_op_424660_21 loads it from D_004242C0[D_0048FF29]; the toggle stops counting up at it
+# read49, 2026-11-20 (game_2BB7A0: 2D animation and camera opcodes; game_378090: side sub-script, turn timer and shuffled-menu page opcodes)
+script_op_415250_3	script_op_anim2d_wait_end	function	read49	returns 0x80 while item flags bit 0 and data position 0xF4 are set; anim2d_start treats 0xF4 == 0 as stopped
+script_op_415250_8	script_op_anim2d_set_flags	function	read49	whole body is anim2d_set_flags(item op[0], op[1..2] << 16, mode op[3])
+script_op_415250_12	script_op_anim2d_set_origin	function	read49	xform_move_x_to/xform_move_y_to on the inner transform 0x60 to minus the operand point, time 0
+script_op_415250_13	script_op_anim2d_set_sort_key	function	read49	whole body is anim2d_set_sort_key(item op[0], op[1])
+script_op_415250_14	script_op_anim2d_set_layer	function	read49	whole body is anim2d_set_layer(item op[0], op[1])
+script_op_415250_27	script_op_wait_file_queue_alloc	function	read49	returns 1 when func_00377660 (file_queue_alloc_buffer(g_file_queue, 0x600000, 0)) is non-zero, else 0x80
+script_op_415250_28	script_op_wait_file_queue_free	function	read49	returns 1 when func_00377690 (file_queue_free(g_file_queue)) is done, else 0x80
+script_op_415300_0	script_op_cam_set_state	function	read49	camera_set_state(op[0], extra byte for state 6); op[1] also stores it in g_board->cameraMode
+script_op_415300_2	script_op_cam_board_view	function	read49	target D_004FE940, angles 40/50 degrees and -135, distance 90 (state 11) or 150 (state 12) by g_board->nextCameraMode
+script_op_415300_4	script_op_cam_wait_anim	function	read49	keeps the first step's camera node selected and returns 0x80 until cam_anim_is_done
+script_op_415300_6	script_op_cam_load_clips	function	read49	file_load_start/take/done then cam_anim_load_clips on the selected camera node (asm only)
+script_op_415300_7	script_op_cam_anim_start	function	read49	cam_set_focus_actors(op[1]) then cam_anim_start(op[0])
+script_op_415300_9	script_op_cam_restore_state	function	read49	whole body is camera_set_state(g_board->cameraMode, 0)
+script_op_415300_10	script_op_cam_anim_clear_clips	function	read49	whole body is cam_anim_clear_clips((s8)op[0])
+script_op_415300_11	script_op_cam_move_target	function	read49	cam_move_target(g_camera, operand point offset by half the grid size * 10, time, mode)
+script_op_415300_12	script_op_nop_415300_12	function	read49	only skips its operands (8 bytes when op[0] is set, else 1) and returns 1 (ruling read18 form)
+script_op_415300_15	script_op_cam_move_to_focus	function	read49	cam_set_focus_actors(op[0]) then cam_move_target_vec4 to the focus entry or the midpoint of two
+script_op_415300_17	script_op_cam_anim_play	function	read49	whole body is cam_anim_play(op[0], op[1..2], op[3])
+script_op_4171B0_1	script_op_side_start_script	function	read49	battle_side_start_script(D_00505380, op[0], op[1]) unless flag 0x42D or switch 0x445 is 2
+script_op_4171B0_2	script_op_side_wait_script	function	read49	returns 0x80 while D_00505386 (UnkSubScript.active of D_00505380) is set
+script_op_4171B0_9	script_op_turn_timer_reset	function	read49	clears players[].unk18 (battle_player_timer_update's timer) and bit 1 of 0x1C for player 0 or both
+script_op_4174A0_14	script_op_shuffle_page_next	function	read49	D_005051C4 += 1; D_005051C4 is the page script_op_menu_cursor_frames draws
+script_op_4174A0_15	script_op_shuffle_page_set	function	read49	D_005051C4 = op[0]
+D_00505380	g_side_sub_script	data	read49	UnkSubScript slot passed to battle_side_start_script by script_op_4171B0_1; its active byte D_00505386 is polled by script_op_4171B0_2
