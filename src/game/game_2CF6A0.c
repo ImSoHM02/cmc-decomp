@@ -929,8 +929,8 @@ s32 script_op_4155F0_74(void) {
     return 1;
 }
 
-/* Turns actor op[0] to face actor op[1] along the nearer axis (0, 90, -90 or 180 degrees from the x
- * and z distances), the shorter way round, keeping its other angles (func_002B0730, func_002B0870). */
+/* Turns actor op[0] to face actor op[1] along the axis of the larger of their x and z distances
+ * (0, 90, -90 or 180 degrees), the shorter way round, keeping its other angles (func_002B0870). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_75);
 
 #ifdef NON_MATCHING
