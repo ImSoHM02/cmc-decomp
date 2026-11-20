@@ -2,7 +2,9 @@
  * __ct__11UnkLightSet), each light's Alchemy attributes and colour animation, and the effects of
  * the stage entries (func_00324DA0, func_00324E50). Later in the unit come the scene clear colour
  * (scene_set_clear_color), the board marker that follows an actor's cell (func_00328AE0) and the
- * cursor hit test on the actors' board footprints (func_00328830). */
+ * cursor hit test on the actors' board footprints (func_00328830). Between them sit two attack
+ * helpers (func_00326970, func_00326A50) and the board cell helpers; the unit ends with actor
+ * pose and clip helpers (func_0032A620, func_0032A880, func_0032B020). */
 #include "common.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igTypes.h"
@@ -58,9 +60,9 @@ struct UnkLightSet {
     /* 0x000 */ Light *lights[64];
     /* 0x100 */ Light *active[64];
     /* 0x200 */ s32 activeCount;
-    /* 0x204 */ igRef<igObject> ref204;
-    /* 0x208 */ igRef<igLightingStateAttr> ref208;
-    /* 0x20C */ igRef<igLightStateSet> ref20C;
+    /* 0x204 */ igRef<igObject> root;
+    /* 0x208 */ igRef<igLightingStateAttr> lighting;
+    /* 0x20C */ igRef<igLightStateSet> stateSet;
     /* 0x210 */ s32 unk210;
     /* 0x214 */ s32 count;
     UnkLightSet();  /* 0x3259B0 */
@@ -84,7 +86,8 @@ typedef struct UnkCellPos {
     inline void set(u16 newX, u16 newZ);
 } UnkCellPos;
 
-/* An effect: particle pages, a blend amount and the scene object drawn with (0x4034 bytes). */
+/* An effect: particle pages, a blend amount and the scene object drawn with (0x403C bytes:
+ * func_00324990 allocates that and writes bytes 0x4034-0x4037). */
 struct UnkEffect {
     /* 0x0000 */ char pad0000[0xC];
     /* 0x000C */ igObject *refC;
@@ -103,9 +106,9 @@ struct UnkEffect {
     UnkEffect(s32 arg); /* 0x323E30 */
 };
 
-/* The effects list (D_00486520): a value at 0x00, then 16 slots. */
+/* The effects list (D_00486520): the current stage entry, then 16 slots. */
 typedef struct UnkEffectList {
-    /* 0x00 */ s32 unk00;
+    /* 0x00 */ s32 entry; /* the stage entry new effects take as their id (func_00324990) */
     /* 0x04 */ UnkEffect *effects[16];
 } UnkEffectList;
 
@@ -192,8 +195,8 @@ Light *func_003252B0(Light *light, igLightAttr *attr, igLightStateAttr *state);
 Light *func_00325340(Light *light, s32 flags);
 void func_003254E0(Light *light, s32 type);
 igLightStateAttr *func_00325530(Light *light);
-void func_003255E0(Light *light, u8 *color, s32 time, s32 arg3);
-void func_003256E0(Light *light, igVec4f *color, s32 time, s32 arg3);
+void func_003255E0(Light *light, u8 *color, s32 time, s32 packed);
+void func_003256E0(Light *light, igVec4f *color, s32 time, s32 packed);
 void func_003257C0(Light *light, f32 x, f32 y, f32 z);
 void func_00325810(Light *light);
 void func_00325940(Light *light, f32 x, f32 y, f32 z);
@@ -242,12 +245,16 @@ void func_0032A6F0(UnkActor *actor, igVec3f *pos, f32 angle);
 u8 *func_0032A880(UnkActor *actor, s32 kind);
 }
 
+/* Builds an effect's drawable: an igGeometry and an igAttrSet with a blend function, its
+ * vertices written through vtxwriter_lock. __ct__9UnkEffectFi keeps the result at 0x14. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003239B0);
 
 /* UnkEffect(s32): the draft is in docs/hard-functions.md (ctor1); the two page arrays come out
  * as __construct_array calls here and as inline empty loops in the game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__9UnkEffectFi);
 
+/* Takes the effect's object off g_scene's group, releases its three references and frees it
+ * when flags > 0 (the deleting destructor written out); returns effect. */
 UnkEffect *func_00323F90(UnkEffect *effect, s32 flags) {
     if (effect) {
         func_00214590(g_scene->group, effect->ref14._ptr);
@@ -269,12 +276,16 @@ UnkEffect *func_00323F90(UnkEffect *effect, s32 flags) {
     return effect;
 }
 
+/* Updates one effect (func_00324920 runs it on every effect with flags bit 0); it reads
+ * g_frame_time, so it is likely a per-frame step. The body is not read in detail yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003240D0);
 
+/* Clears an effects list: the entry at 0x00 and its 16 slots. */
 void func_003247E0(void *p) {
     memset(p, 0, 0x44);
 }
 
+/* Deletes the effect in slot index, or every effect when index is negative. */
 #ifdef NON_MATCHING
 void func_003247F0(UnkEffectList *list, s32 index) {
     if (index < 0) {
@@ -298,6 +309,7 @@ void func_003247F0(UnkEffectList *list, s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003247F0);
 #endif
 
+/* Deletes every effect whose id (0x4030) is id; stage_entry_remove calls it for a removed entry. */
 #ifdef NON_MATCHING
 void func_00324890(UnkEffectList *list, s32 id) {
     s32 i;
@@ -313,6 +325,7 @@ void func_00324890(UnkEffectList *list, s32 id) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324890);
 #endif
 
+/* Runs func_003240D0 on every effect that has flags bit 0 set. */
 void func_00324920(UnkEffectList *list) {
     s32 i;
     for (i = 0; i < 16; i++) {
@@ -323,6 +336,10 @@ void func_00324920(UnkEffectList *list) {
     }
 }
 
+/* The node_visit_tree callback of func_00324DA0: for a scene node whose name has one of two
+ * three-letter prefixes it makes an effect in the first free slot of D_00486520 (once, keeping
+ * the slot in *arg), stores bytes read from hex digit pairs of the name at 0x4034-0x4037, gives
+ * it an igTransformRecorder and wraps the node's children (group_wrap_children); m2c draft only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324990);
 
 #ifdef NON_MATCHING
@@ -332,7 +349,7 @@ extern "C" void func_00324DA0(UnkEffectList *list, s32 entry, s32 value) {
     s32 arg = -1;
     s32 i;
 
-    list->unk00 = entry;
+    list->entry = entry;
     node_visit_tree(g_stage->entries[entry]->unkC0, NULL, func_00324990, &arg);
     for (i = 0; i < 16; i++) {
         UnkEffect *effect = list->effects[i];
@@ -413,6 +430,8 @@ extern "C" void func_00324F70(UnkEffectList *list, s32 id, f32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324F70);
 #endif
 
+/* Builds the two int lists of game_337FF0's UnkLists337 at 0x00 and 0x08; returns p. The second
+ * argument is not used. */
 #ifdef NON_MATCHING
 void *func_00324FF0(void *p, void *scene) {
     __ct__7IntListFv(p);
@@ -423,6 +442,7 @@ void *func_00324FF0(void *p, void *scene) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324FF0);
 #endif
 
+/* Destroys the two int lists that func_00324FF0 built and frees p when flags > 0; returns p. */
 void *func_00325020(void *p, s32 flags) {
     if (p) {
         __dt__7IntListFv((char *)p + 8, -1);
@@ -434,15 +454,20 @@ void *func_00325020(void *p, s32 flags) {
     return p;
 }
 
+/* Does nothing; game_337FF0 calls it from its colour functions. */
 void func_00325090(void) {
 }
 
+/* Does nothing; func_0033A190 calls it. */
 void func_003250A0(void) {
 }
 
+/* Does nothing; stage_update calls it with an entry's object at 0x11C. */
 void func_003250B0(void) {
 }
 
+/* Gives a new light its own igLightAttr (black ambient and specular, direction -D_00437308)
+ * and an enabled igLightStateAttr pointing at it, with every reference empty. */
 void func_003250C0(Light *light) {
     igVec4f ambient;
     igVec4f specular;
@@ -477,6 +502,8 @@ void func_003250C0(Light *light) {
     light->state2._ptr = NULL;
 }
 
+/* Builds a light that owns its attributes (func_003250C0) and sets its diffuse colour to
+ * (r, g, b, 1) at once; returns light. */
 Light *func_00325230(Light *light, f32 r, f32 g, f32 b) {
     igVec4f color;
     func_003250C0(light);
@@ -488,6 +515,8 @@ Light *func_00325230(Light *light, f32 r, f32 g, f32 b) {
     return light;
 }
 
+/* Builds a light on attributes that belong to someone else (flag 4): the type follows the
+ * attribute's light type and the diffuse colour is copied from it; returns light. */
 #ifdef NON_MATCHING
 Light *func_003252B0(Light *light, igLightAttr *attr, igLightStateAttr *state) {
     igVec4f *diffuse;
@@ -519,6 +548,8 @@ Light *func_003252B0(Light *light, igLightAttr *attr, igLightStateAttr *state) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003252B0);
 #endif
 
+/* Releases the light's references (the attributes and transform only when it owns them) and
+ * frees it when flags > 0; returns light. */
 Light *func_00325340(Light *light, s32 flags) {
     if (light) {
         if (!(light->flags & 4)) {
@@ -544,6 +575,7 @@ Light *func_00325340(Light *light, s32 flags) {
     return light;
 }
 
+/* Sets the light type, 0 or 1, in the igLightAttr (marking it changed) and at 0x24. */
 void func_003254E0(Light *light, s32 type) {
     switch (type) {
     case 0: {
@@ -562,6 +594,8 @@ void func_003254E0(Light *light, s32 type) {
     light->type = type;
 }
 
+/* Returns the light's second state attribute (0x40), a disabled igLightStateAttr on the same
+ * igLightAttr, making it the first time; scene_lighting_off uses it to switch the light off. */
 igLightStateAttr *func_00325530(Light *light) {
     if (!light->state2._ptr) {
         light->state2._ptr = igLightStateAttr::instantiateFromPool(NULL);
@@ -571,22 +605,27 @@ igLightStateAttr *func_00325530(Light *light) {
     return light->state2._ptr;
 }
 
+/* Sets the diffuse colour from three bytes (0-255) through func_003256E0, with the same time
+ * and packed count and mode. */
 #ifdef NON_MATCHING
-void func_003255E0(Light *light, u8 *color, s32 time, s32 arg3) {
+void func_003255E0(Light *light, u8 *color, s32 time, s32 packed) {
     igVec4f target;
     target.x = (u32)color[0] / 255.0f;
     target.y = (u32)color[1] / 255.0f;
     target.z = (u32)color[2] / 255.0f;
     target.w = 1.0f;
-    func_003256E0(light, &target, time, arg3);
+    func_003256E0(light, &target, time, packed);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003255E0);
 #endif
 
-void func_003256E0(Light *light, igVec4f *color, s32 time, s32 arg3) {
-    u16 count = (arg3 & 0xFF) + 1;
-    s32 mode = (u16)(arg3 >> 8);
+/* Sets the diffuse colour at once when time is 0, else starts an animation of value type 0xB
+ * towards it over time (packed: count - 1 in the low byte, mode above). Marks the light for
+ * func_00325810. */
+void func_003256E0(Light *light, igVec4f *color, s32 time, s32 packed) {
+    u16 count = (packed & 0xFF) + 1;
+    s32 mode = (u16)(packed >> 8);
     if (!(mode & 0x1028)) {
         anim_stop_in_range(light, &light->ambient);
     }
@@ -601,6 +640,7 @@ void func_003256E0(Light *light, igVec4f *color, s32 time, s32 arg3) {
     light->flags |= 0x80000001;
 }
 
+/* Points the light's igLightAttr along (x, y, z) and marks the light for func_00325810. */
 void func_003257C0(Light *light, f32 x, f32 y, f32 z) {
     igVec3f dir;
     dir.x = x;
@@ -610,6 +650,8 @@ void func_003257C0(Light *light, f32 x, f32 y, f32 z) {
     light->flags |= 0x80000000;
 }
 
+/* The light's per-frame step: while it is marked, copies the diffuse and ambient colours to the
+ * igLightAttr, and clears the marks once no animation runs on the light. */
 void func_00325810(Light *light) {
     s32 busy = 0;
     if (light->flags & 0x80000000) {
@@ -644,6 +686,8 @@ void func_00325810(Light *light) {
     }
 }
 
+/* Points the light along (x, y, z), or along (-1, -1, -1) when x + y + z is 0, without marking
+ * it; used when func_00325D30 makes a new light. */
 void func_00325940(Light *light, f32 x, f32 y, f32 z) {
     igVec3f dir;
     if (z + (x + y) == 0.0f) {
@@ -669,10 +713,10 @@ UnkLightSet::UnkLightSet() {
     for (i = 0; i < 64; i++) {
         lights[i] = NULL;
     }
-    ref204 = (igObject *)NULL;
-    ref20C.instantiate(NULL);
-    ref208.instantiate(NULL);
-    ref208->setEnabled(true);
+    root = (igObject *)NULL;
+    stateSet.instantiate(NULL);
+    lighting.instantiate(NULL);
+    lighting->setEnabled(true);
     dir.x = 0.0f;
     dir.y = 0.0f;
     dir.z = -1.0f;
@@ -702,6 +746,7 @@ extern "C" {
 s32 func_00326210(void);
 }
 
+/* Returns the first empty slot of the light set, or -1 when all 64 are used. */
 s32 func_00325CF0(UnkLightSet *set) {
     s32 i;
     for (i = 0; i < 64; i++) {
@@ -712,6 +757,9 @@ s32 func_00325CF0(UnkLightSet *set) {
     return -1;
 }
 
+/* Sets light index of the set from a direction and three colour bytes: a missing light is
+ * made (a light whose type is not 0 is deleted first), and an existing one is re-aimed and given the
+ * colour at once. Returns 0. */
 #ifdef NON_MATCHING
 s32 func_00325D30(UnkLightSet *set, s32 index, igVec4f *dir, u8 *color) {
     Light **slot = &set->lights[index];
@@ -768,6 +816,8 @@ s32 func_00325D30(UnkLightSet *set, s32 index, igVec4f *dir, u8 *color) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00325D30);
 #endif
 
+/* Puts a light on borrowed attributes (func_003252B0) in slot index, deleting the light that
+ * was there; returns 0. */
 s32 func_003260A0(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state) {
     Light *light;
     Light **slot = &set->lights[index];
@@ -785,6 +835,7 @@ s32 func_003260A0(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAt
     return 0;
 }
 
+/* Deletes light index of the set; slot 0, the default light, is never removed. Returns 1. */
 s32 func_00326140(UnkLightSet *set, s32 index) {
     if (index) {
         Light **slot = &set->lights[index];
@@ -797,6 +848,7 @@ s32 func_00326140(UnkLightSet *set, s32 index) {
     return 1;
 }
 
+/* Runs func_00325810 on each light of the set, once per frame from game_frame. */
 #ifdef NON_MATCHING
 void func_003261A0(UnkLightSet *set) {
     s32 left = set->count;
@@ -816,17 +868,27 @@ void func_003261A0(UnkLightSet *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003261A0);
 #endif
 
+/* Rebuilds the light set's scene objects from its lights (m2c draft): lists every light in the
+ * active array (0x100, count 0x200), puts the type-0 lights (and type-1 ones without a transform)
+ * in a new igLightSet, gathers every active light's state attribute in a new igLightStateSet (0x20C)
+ * and makes a new root (0x204) holding the lighting state, the igLightSet group, the transforms
+ * of type-1 lights (borrowed ones placed at their stage entry, g_stage entry 0x44) and the state
+ * set. With no lights it drops the root. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326210);
 
+/* Returns a counted reference to the light's transform (0x2C). */
 igRef<igObject> func_00326690(Light *light) {
     return light->transform;
 }
 
+/* Drops the set's root node and light state set (0x204, 0x20C). */
 void func_003266C0(UnkLightSet *set) {
-    set->ref204 = (igObject *)NULL;
-    set->ref20C = (igLightStateSet *)NULL;
+    set->root = (igObject *)NULL;
+    set->stateSet = (igLightStateSet *)NULL;
 }
 
+/* Enables the state attribute of each active light whose mask has bit layer and disables the
+ * others. */
 void func_00326750(UnkLightSet *set, s32 layer) {
     s32 i;
     for (i = 0; i < set->activeCount; i++) {
@@ -840,17 +902,20 @@ void func_00326750(UnkLightSet *set, s32 layer) {
     }
 }
 
+/* Hangs child under the light state set and returns the root above it, so a traversal of the
+ * root sees the lights; without a root it returns child. */
 void *func_00326800(UnkLightSet *set, void *child) {
-    if (set->ref204._ptr) {
-        func_00214250(set->ref20C._ptr, child);
-        child = set->ref204._ptr;
+    if (set->root._ptr) {
+        func_00214250(set->stateSet._ptr, child);
+        child = set->root._ptr;
     }
     return child;
 }
 
+/* Takes child off the light state set again (func_00326800's pair); returns 0. */
 s32 func_00326840(UnkLightSet *set, void *child) {
-    if (set->ref204._ptr) {
-        func_00214590(set->ref20C._ptr, child);
+    if (set->root._ptr) {
+        func_00214590(set->stateSet._ptr, child);
     }
     return 0;
 }
@@ -868,6 +933,8 @@ void scene_set_clear_color(UnkLightSet *set, UnkRgba color) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", scene_set_clear_color);
 #endif
 
+/* Clears the attacker and target states of g_attack (0x1C bytes each, 0x1A set to 0xFFFF) and
+ * three attack flags; script_op_attack_setup runs it first. */
 void func_00326970(void) {
     s32 off = 0;
     D_004FE878 = 0;
@@ -883,6 +950,8 @@ void func_00326970(void) {
     g_attack.flags2.bit0 = off;
 }
 
+/* Turns the attacker and the target to face each other, and the actor of code 0x1D (when in
+ * use) the way the attacker faces. */
 #ifdef NON_MATCHING
 void func_00326A50(void) {
     UnkActor *from = g_attack.attacker;
@@ -925,11 +994,13 @@ void func_00326A50(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326A50);
 #endif
 
+/* Sets pos to the board cell under world (x, z): cells are 10 units wide. */
 void func_00326BD0(UnkCellPos *pos, f32 x, f32 z) {
     u16 cellX = x / 10.0f;
     func_00326C60(pos, cellX, (u32)(z / 10.0f) & 0xFFFF);
 }
 
+/* Stores cell (x, z) in pos with the height of that cell of g_board's current grid. */
 void func_00326C60(UnkCellPos *pos, u16 x, u16 z) {
     BoardCell *cell;
     pos->x = x;
@@ -938,6 +1009,7 @@ void func_00326C60(UnkCellPos *pos, u16 x, u16 z) {
     pos->height = cell->height;
 }
 
+/* Returns the index of cell (x, z) in g_board's current grid, or -1 outside it. */
 s32 func_00326CB0(s32 x, s32 z) {
     BoardGrid *size;
     s32 w;
@@ -952,6 +1024,8 @@ s32 func_00326CB0(s32 x, s32 z) {
     return x + z * w;
 }
 
+/* Puts the marker on cell (x, z): stores the cell and its height and sets its world position
+ * to the cell's centre, 0.4 above the cell. */
 #ifdef NON_MATCHING
 void func_00326D20(UnkMarker *marker, u16 x, u16 z) {
     marker->cell.set(x, z);
@@ -964,12 +1038,15 @@ void func_00326D20(UnkMarker *marker, u16 x, u16 z) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326D20);
 #endif
 
+/* Clears the board marker g_board_markers and sets both its actor ids to 0xFFFF (none). */
 void func_00326DF0(void) {
     memset(&g_board_markers, 0, 0x80);
     g_board_markers.id = 0xFFFF;
     g_board_markers.id2 = 0xFFFF;
 }
 
+/* Sets the marker's mode (script_op_415300_8): 1 settles it on the cell under its position at
+ * that cell's height and sets flag bit 0; 2 clears bit 0; any other mode clears bits 0-2. */
 void func_00326E30(s32 arg0) {
     s32 mode = (u8)arg0;
     if (g_board_markers.entries[0]) {
@@ -1006,6 +1083,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00327370);
 
+/* Tests what the board cursor is on: an actor's footprint (returns 1-5, keeping the actor in
+ * D_004FE968) or else an item of g_hit_areas (returns 6); 0 for nothing (handbook 7.4). */
 #ifdef NON_MATCHING
 s32 func_00328830(void) {
     s32 result = 0;
@@ -1138,6 +1217,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328E70);
 #endif
 
 #ifdef NON_MATCHING
+/* Moves the board marker's stage entry index, or all four when index is negative, to pos
+ * through xform_move_to (arg2 and arg3 passed on). */
 void func_00328EF0(s32 index, igVec3f *pos, s32 arg2, s32 arg3) {
     s32 i;
     s32 last;
@@ -1165,6 +1246,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328FD0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00329340);
 
+/* Puts the actor back at its saved pose: copies it to cur and moves and turns the stage entry
+ * there (func_0032A6F0). */
 void func_0032A620(UnkActor *actor) {
     igVec4f *rot;
     igVec3f pos;
@@ -1189,6 +1272,8 @@ void func_0032A620(UnkActor *actor) {
     func_0032A6F0(actor, &pos, rot->y);
 }
 
+/* Moves the actor's stage entry to pos with y angle angle and copies the entry's pose to cur,
+ * scaled by the info's size (0x12) / 100; nothing for an actor not in use. */
 void func_0032A6F0(UnkActor *actor, igVec3f *pos, f32 angle) {
     if (actor->flags & 1) {
         StageEntry *entry = g_stage->entries[actor->entry];
@@ -1225,6 +1310,7 @@ void func_0032A6F0(UnkActor *actor, igVec3f *pos, f32 angle) {
     }
 }
 
+/* Returns the actor's id table kind (0-4: ids0 to ids4), or NULL. */
 u8 *func_0032A880(UnkActor *actor, s32 kind) {
     switch (kind) {
     case 0:
@@ -1241,8 +1327,15 @@ u8 *func_0032A880(UnkActor *actor, s32 kind) {
     return NULL;
 }
 
+/* One step of loading a clip file's data into an actor's clip slot (script_op_actor_clip_load and
+ * game_37E970 call it until it returns below 0): through stage_start_clip_data,
+ * stage_entry_create_parts, actor_clip_slot_set, stage_clips_loading and
+ * scene_is_built; returns the next step, or -1 when done. Not read in detail (asm). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032A8F0);
 
+/* One step of loading a script file for script_op_script_file_run, in the manner of
+ * func_0032A8F0 (stage_entry_create_parts, stage_clips_loading, scene_is_built);
+ * returns the next step, below 0 when done. Not read in detail (asm). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032ACF0);
 
 extern "C" {
@@ -1251,6 +1344,9 @@ void actor_clip_slot_clear(UnkActor *actor, s32 slot);
 void actor_effect_remove(UnkActor *actor, s32 slot, s32 index);
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 }
+/* Releases clip slot slot of the actor: when it is the current slot (0x11C) calls func_00377E30
+ * with the cell at 0x124 (or 0, 0), then stops the slot's effects (actor_effect_remove), clears the clip slot and stops the stage
+ * entry chains of id table slot, setting the ids to 0xFF. Slot 0 has one entry, the others 8. */
 #ifdef NON_MATCHING
 void func_0032B020(UnkActor *actor, s32 slot) {
     s32 i;
