@@ -404,7 +404,7 @@ def run(args):
                 verdict, items = compare(mipsfn.analyze(mine, ctx), mipsfn.analyze(orig_f[name], ctx))
             except Exception as e:  # report and carry on: one bad function must not hide the rest
                 verdict, items = "WARN", [("WARN", f"analysis failed: {type(e).__name__}: {e}")]
-            verdict, tag = known.judge(verdict, "WARN", f"{uname}:{name}", items, mipsfn.code_of(mine))
+            verdict, tag = known.judge(verdict, "WARN", f"{uname}:{name}", items, mipsfn.code_key(mine), mipsfn.code_of(mine))
             counts[verdict] += 1
             pc = f" {p:.1f}%" if p is not None else ""
             line = mipsfn.gate_line(f"{uname} {name}{pc}", verdict, tag, items, "WARN", args.no_detail)
@@ -854,10 +854,36 @@ def selftest():
         failed += not ok
         print(f"selftest {'ok  ' if ok else 'FAIL'} fingerprint ignores renumbered @NNN labels"
               + ("" if ok else f": labels {labels}, fingerprints {fps}"))
+        # scheme 2: a split label, the object it folds into plus an addend, and a renamed
+        # label give one fingerprint; another field of the object does not
+        try:
+            fps = []
+            mipsfn.CANON_ADDRS.update({"g_fold": 0x4FE910, "g_renamed": 0x4FE914})
+            for n, (src, txt) in enumerate((
+                    ('extern int D_004FE914; extern "C" int t(void) { return D_004FE914 + 1; }',
+                     "ours D_004FE914"),
+                    ('struct M { int a, b; }; extern M g_fold;\n'
+                     'extern "C" int t(void) { return g_fold.b + 1; }', "ours g_fold+0x4"),
+                    ('extern int g_renamed; extern "C" int t(void) { return g_renamed + 1; }',
+                     "ours g_renamed"),
+                    ('struct M { int a, b; }; extern M g_fold;\n'
+                     'extern "C" int t(void) { return g_fold.a + 1; }', "ours g_fold"))):
+                compile_c(src, tmp / f"fp2_{n}.o")
+                f = mipsfn.load_functions(tmp / f"fp2_{n}.o", "ours")["t"]
+                fps.append(mipsfn.KnownFindings("equiv").fingerprint([txt], mipsfn.code_key(f)))
+            ok = fps[0] == fps[1] == fps[2] != fps[3]
+        except Exception as e:
+            ok, fps = False, [f"{type(e).__name__}: {e}"]
+        finally:
+            for k in ("g_fold", "g_renamed"):
+                mipsfn.CANON_ADDRS.pop(k, None)
+        failed += not ok
+        print(f"selftest {'ok  ' if ok else 'FAIL'} fingerprint keeps a folded or renamed label"
+              + ("" if ok else f": fingerprints {fps}"))
     bad = mipsfn.KnownFindings.selftest()
     failed += bool(bad)
     print(f"selftest {'FAIL' if bad else 'ok  '} config/gate_known.txt handling" + (": " + "; ".join(bad) if bad else ""))
-    print(f"selftest: {len(cases) + 2 - failed}/{len(cases) + 2} passed")
+    print(f"selftest: {len(cases) + 3 - failed}/{len(cases) + 3} passed")
     return 1 if failed else 0
 
 

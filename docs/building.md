@@ -404,7 +404,9 @@ means the lane is building everything (about 2 to 5 minutes).
 3. runs every `tools/*_check.py` that takes `--no-detail`, with that flag. Scripts without
    it, such as `split_check.py`, are reports and are skipped. It prints every `WARN` and
    `HIT` line cut to 220 columns, other unexpected lines, a count of list entries to remove
-   and each gate's summary; the full output is in `build/LANE/gate_NAME.txt`;
+   and each gate's summary; the full output is in `build/LANE/gate_NAME.txt`. A finding
+   `config/gate_known.txt` lists prints as KNOWN; its fingerprint stays the same through
+   renames and folded relocations (`tools/README-gates.md`, "Known findings");
 4. runs `tools/score.py build/LANE/report_start.json build/LANE/report.json`, which pairs
    functions by unit and address, lists those that got better or worse, and fails on any
    regression.
@@ -527,9 +529,13 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    as whole tokens first, and the member and mangled-name patterns run only near a literal hit).
 
 `tools/score.py` maps a baseline's names through the TSV, so a renamed function pairs with
-itself. The fingerprints in `config/gate_known.txt` cover relocation names, so an entry whose
-function or callees were renamed can print as WARN with a new `[fp ...]` at the next gates run;
-check the finding is the same and copy the new fingerprint. `--tsv FILE` reads the rows from
+itself. The fingerprints in `config/gate_known.txt` write every name the linked build places
+as its address (scheme 2, gatefp1; `tools/README-gates.md`, "Known findings"), so renaming a
+function, a callee or a global, or folding a split label into an object plus an addend, keeps
+an entry KNOWN. A name the build does not place (a local static) is mapped back to its first
+name through the TSV's rows; renamed without a row, or when the C itself changes, the entry
+prints as WARN with a new `[fp ...]`: check the finding is the same and copy the new
+fingerprint. `--tsv FILE` reads the rows from
 another file (for testing the refusals).
 
 Naming lanes start from `python tools/namepack.py UNIT [UNIT ...]`, which writes
