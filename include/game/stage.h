@@ -144,8 +144,8 @@ public:
 /* A stage entry (a scene object, 0x188 bytes; stage_entry_init constructs its base): flags at
  * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. The twelve references from 0xA8 to
  * 0xE8 are the ones game_32E630's entry destructor (func_00335A00) releases one by one; the
- * other units read 0xB0, 0xB4 and 0xC0 through `operator T *`. game_32E630 (UnkScene) and
- * game_337FF0 (UnkActor2, UnkOwned33B) still keep their own views (fold8). */
+ * other units read 0xB0, 0xB4 and 0xC0 through `operator T *`. game_32E630 uses this type since fold10;
+ * game_337FF0 (UnkActor2, UnkOwned33B) still keeps its own views (fold8). */
 typedef struct StageEntry StageEntry;
 struct StageEntry {
     /* 0x000 */ UnkPose pose;
@@ -176,7 +176,7 @@ struct StageEntry {
     /* 0x0FC */ char pad0FC[4];
     /* 0x100 */ u16 *unk100; /* maps an index to a matrix index (actor_bone_select_add) */
     /* 0x104 */ char pad104[8];
-    /* 0x10C */ void *unk10C;
+    /* 0x10C */ struct UnkLightSet *lights; /* lightset_clear_anims (game_2AB7A0); game_32E630 reads its two lights */
     /* 0x110 */ char pad110[8];
     /* 0x118 */ s32 (*follow)(UnkPose *pose, StageEntry *leader);
     /* 0x11C */ void *unk11C;

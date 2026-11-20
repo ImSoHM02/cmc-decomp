@@ -1078,8 +1078,8 @@ s32 stage_entry_remove(Stage *stage, s32 slot) {
             return 0;
         }
         anim_stop_in_range((u32)entry, (u32)&entry->end);
-        if (entry->unk10C) {
-            lightset_clear_anims(entry->unk10C);
+        if (entry->lights) {
+            lightset_clear_anims(entry->lights);
         }
         if (g_effect_list) {
             effect_list_remove_id(g_effect_list, slot);
