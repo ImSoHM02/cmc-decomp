@@ -4927,3 +4927,8 @@ UnkLight	Image2D	type	fold12	the 0xA8 2D image object of include/game/image2d.h 
 UnkLightSlot	Image2DSlot	type	fold12	an Image2DBank slot (image2d.h; __dt__12UnkLightSlotFv), ruling fold11
 UnkRec33D	Image2DBankBase	type	fold12	the image2d bank base (items, usedBits, count; func_0033FF40 builds it, image2d_bank_find_free scans usedBits), ruling fold11
 bitset_init	image2d_bank_base_init	function	fold12	fills the Image2DBankBase (items, usedBits, count) for the bank; its only users are the image2d bank (game_33D360), ruling fold11
+# fold13, 2026-11-20
+func_003322F0	anim_track_set_frame_range	function	fold13	AnimTrack slot 0x20 (__vt__9AnimTrack + 0x20): converts the start and end frames to nanoseconds and passes them to setRange (slot 0x34)
+func_00331660	timed_track_set_frame_range	function	fold13	TimedTrack slot 0x20 (__vt__10TimedTrack + 0x20): sets the time to the start frame and the end to the target length at 0xB0 (the end argument is unused), and unpauses (clears flag 8)
+func_003323E0	anim_track_setup	function	fold13	AnimTrack slot 0x24: calls slot 0x20 with the range, setMode, stores 0x90 and an end time of at least 0 (frames and nanoseconds), clears flag 8; read19 called it the set-up (entry_chain_track_setup)
+func_00331780	timed_track_setup	function	fold13	TimedTrack slot 0x24 (__vt__10TimedTrack + 0x24): calls slot 0x20 and setMode (mode & 3), then stores 0x90 and the end time at 0x94 (-1 when 0, -2 below -1) like anim_track_setup
