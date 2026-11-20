@@ -3,6 +3,7 @@
 #include "game/layer2d.h"
 #include "game/image2d.h"
 #include "game/keymgr.h"
+#include "game/blockheap.h"
 
 /* A 2D line intersection, a packed colour blend, a block heap (heap_init-heap_get_stats),
  * and four groups of event-script opcodes: script_op_layer2d on the units of the 2D layer
@@ -14,7 +15,6 @@
 
 extern "C" {
 
-extern s16 g_heap_error;
 extern s32 g_script_layer2d_load;
 
 extern s32 (*jtbl_00415180[])(void);
@@ -164,29 +164,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_init);
  * the slot table first when it is full), else in the first gap between used blocks; returns its
  * address, or 0 with g_heap_error set (1 no room, 2 table full, 5 past the end). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_alloc);
-
-/* A block of the heap: its data and size (a multiple of 16; 0 data is free). */
-typedef struct HeapBlock {
-    /* 0x0 */ u8 *data;
-    /* 0x4 */ u32 size;
-} HeapBlock;
-
-/* The block heap heap_init sets up (view; 0x2C bytes). */
-typedef struct BlockHeap {
-    /* 0x00 */ HeapBlock *slots;
-    /* 0x04 */ s32 maxSlot;  /* the slot count - 1 */
-    /* 0x08 */ u8 *rawBase; /* the base before alignment */
-    /* 0x0C */ u8 *base;
-    /* 0x10 */ u8 *end;
-    /* 0x14 */ u32 alignAdd;  /* the alignment - 1 (0 for none) */
-    /* 0x18 */ u32 alignMask; /* ~alignAdd */
-    /* 0x1C */ s32 last; /* the last used slot */
-    /* 0x20 */ u8 *top;  /* the end of the last block */
-    /* 0x24 */ s32 unk24; /* only cleared (heap_init's memset of 0x2C bytes) */
-    /* 0x28 */ s32 unk28; /* heap_init sets it to -1 when its last argument is non-zero */
-} BlockHeap;
-
-extern "C" s32 heap_find_slot(BlockHeap *heap, void *data);
 
 #ifdef NON_MATCHING
 /* Packs the used slots of the heap's slot table to its front, in order, and clears the rest;

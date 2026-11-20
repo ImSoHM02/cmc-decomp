@@ -14,6 +14,7 @@
 #include "alchemy/igObjectList.h"
 #include "alchemy/igLongTimer.h"
 #include "game/options.h"
+#include "game/blockheap.h"
 typedef struct VtxColor {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -61,21 +62,8 @@ typedef struct AnimNode {
     /* 0x18 */ f32 elapsed; /* time run so far: anim_node_update adds to it, anim_set_elapsed_in_range sets it */
 } AnimNode;
 
-/* An entry of the table g_anim_heap points to (8 bytes each; D_0048F82C is the last index). */
-typedef struct AnimSlot {
-    /* 0x00 */ AnimNode *node;
-    /* 0x04 */ char pad04[4];
-} AnimSlot;
-
-/* The track heap (block heap of heap_init, set up by anim_init). */
-typedef struct AnimHeap {
-    /* 0x00 */ AnimSlot *slots;
-    /* 0x04 */ char pad04[0x18];
-    /* 0x1C */ s32 last;
-    /* 0x20 */ char pad20[0x10];
-} AnimHeap;
-
-extern AnimHeap g_anim_heap;
+/* The track heap (set up by anim_init): its blocks hold AnimNodes. */
+extern BlockHeap g_anim_heap;
 AnimNode *anim_find_value(void *value);
 /* The 0x200-bit allocation map at D_0048F840 + 0xC (also D_0048F84C, 32 halfwords) with its
  * search cursor at + 8 (D_0048F848). */
@@ -87,8 +75,6 @@ typedef struct AnimBitMap {
 
 extern AnimBitMap D_0048F840;
 extern s32 D_0048F844;
-
-void heap_init(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg5, s32 arg6);
 
 void *operator_new(u32 size);
 void func_0014F610(void *p);
@@ -708,11 +694,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_node_update);
 
 /* The tracked node of a value's address, or NULL. */
 AnimNode *anim_find_value(void *value) {
-    AnimSlot *slot = g_anim_heap.slots;
+    HeapBlock *slot = g_anim_heap.slots;
     s32 i;
     for (i = 0; i <= g_anim_heap.last; i++, slot++) {
-        if (slot->node != NULL && slot->node->value == value) {
-            return slot->node;
+        if (((AnimNode *)slot->data) != NULL && ((AnimNode *)slot->data)->value == value) {
+            return ((AnimNode *)slot->data);
         }
     }
     return NULL;
@@ -720,11 +706,11 @@ AnimNode *anim_find_value(void *value) {
 
 /* The first tracked node whose value address lies in [start, end), or 0. */
 s32 anim_find_in_range(u32 start, u32 end) {
-    AnimSlot *slot = g_anim_heap.slots;
+    HeapBlock *slot = g_anim_heap.slots;
     s32 i;
     for (i = 0; i <= g_anim_heap.last; i++, slot++) {
-        if (slot->node != NULL && (u32)slot->node->value >= start && (u32)slot->node->value < end) {
-            return (s32)slot->node;
+        if (((AnimNode *)slot->data) != NULL && (u32)((AnimNode *)slot->data)->value >= start && (u32)((AnimNode *)slot->data)->value < end) {
+            return (s32)((AnimNode *)slot->data);
         }
     }
     return 0;
@@ -732,16 +718,15 @@ s32 anim_find_in_range(u32 start, u32 end) {
 
 extern "C" {
 extern u16 D_0048F84C[];
-void heap_free(AnimHeap *heap, AnimNode *node);
 }
 
 /* Stops tracking a value's address: frees its node's bit in the allocation map and removes the
  * node from the heap (heap_free); 1 if it was tracked, else 0. */
 extern "C" s32 anim_stop_value(void *value) {
-    AnimSlot *slot = g_anim_heap.slots;
+    HeapBlock *slot = g_anim_heap.slots;
     s32 i;
     for (i = 0; i <= g_anim_heap.last; i++, slot++) {
-        AnimNode *node = slot->node;
+        AnimNode *node = ((AnimNode *)slot->data);
         if (node != NULL && node->value == value) {
             s32 bit = node->bit;
             s32 mask = (u16)~(1 << (bit & 0xF));
@@ -762,12 +747,12 @@ extern "C" void anim_node_update(AnimNode *node, s32 arg1, f32 time);
 /* Calls anim_node_update for every tracked node whose value address lies in [start, end) and
  * returns how many there were. */
 extern "C" s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time) {
-    AnimSlot *slot = g_anim_heap.slots;
+    HeapBlock *slot = g_anim_heap.slots;
     s32 i;
     s32 count = 0;
     for (i = 0; i <= g_anim_heap.last; i++, slot++) {
-        if (slot->node != NULL && slot->node->value != NULL && slot->node->value >= start && slot->node->value < end) {
-            anim_node_update(slot->node, arg2, time);
+        if (((AnimNode *)slot->data) != NULL && ((AnimNode *)slot->data)->value != NULL && ((AnimNode *)slot->data)->value >= start && ((AnimNode *)slot->data)->value < end) {
+            anim_node_update(((AnimNode *)slot->data), arg2, time);
             count++;
         }
     }
@@ -795,13 +780,13 @@ s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 ar
  * (hard-functions.md: the game's loop-padding nop, and slot/start colouring). */
 extern "C" s32 anim_node_overlaps(AnimNode *node) {
     s32 i;
-    AnimSlot *slot = g_anim_heap.slots;
+    HeapBlock *slot = g_anim_heap.slots;
     char *end = (char *)node->value + g_value_type_sizes[node->type];
     for (i = 0; i <= g_anim_heap.last; i++, slot++) {
-        if (slot->node == NULL) {
+        if (((AnimNode *)slot->data) == NULL) {
             continue;
         }
-        if (slot->node != node && slot->node->value != NULL && slot->node->value >= node->value && slot->node->value < end) {
+        if (((AnimNode *)slot->data) != node && ((AnimNode *)slot->data)->value != NULL && ((AnimNode *)slot->data)->value >= node->value && ((AnimNode *)slot->data)->value < end) {
             return 1;
         }
     }
@@ -821,11 +806,11 @@ void anim_node_set_callback(UnkPair *pair, s32 callback, s32 arg) {
 
 /* Sets the callback pair (0x1C/0x20) of every tracked node of a value's address. */
 extern "C" void anim_set_callback(void *value, s32 callback, s32 arg) {
-    AnimSlot *slot = g_anim_heap.slots;
+    HeapBlock *slot = g_anim_heap.slots;
     s32 i;
     for (i = 0; i <= g_anim_heap.last; i++, slot++) {
-        if (slot->node != NULL && slot->node->value == value) {
-            anim_node_set_callback((UnkPair *)slot->node, callback, arg);
+        if (((AnimNode *)slot->data) != NULL && ((AnimNode *)slot->data)->value == value) {
+            anim_node_set_callback((UnkPair *)((AnimNode *)slot->data), callback, arg);
         }
     }
 }
@@ -862,12 +847,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_node_wrap_angles);
 
 /* Sets the elapsed time of every tracked node whose value address lies in [start, end). */
 extern "C" void anim_set_elapsed_in_range(void *start, void *end, s32 value) {
-    AnimSlot *slot = g_anim_heap.slots;
+    HeapBlock *slot = g_anim_heap.slots;
     f32 f = value;
     s32 i;
     for (i = 0; i <= g_anim_heap.last; i++, slot++) {
-        if (slot->node != NULL && slot->node->value >= start && slot->node->value < end) {
-            slot->node->elapsed = f;
+        if (((AnimNode *)slot->data) != NULL && ((AnimNode *)slot->data)->value >= start && ((AnimNode *)slot->data)->value < end) {
+            ((AnimNode *)slot->data)->elapsed = f;
         }
     }
 }
