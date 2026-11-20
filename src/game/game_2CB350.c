@@ -25,17 +25,6 @@ typedef union ColorWord {
 
 extern "C" s8 board_cell_height_at(Board *board, UnkWorldPos pos);
 
-/* What a clip holds at 0x1C (views of Clip). */
-typedef struct UnkClipObj {
-    /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ void *unkC;
-} UnkClipObj;
-
-typedef struct UnkClipView {
-    /* 0x00 */ char pad00[0x1C];
-    /* 0x1C */ UnkClipObj *obj;
-} UnkClipView;
-
 /* A 10-byte record of D_0048FF80, one per actor. */
 typedef struct UnkActorRecord {
     /* 0x00 */ u16 id;
@@ -1021,7 +1010,7 @@ s32 script_op_actor_add(void) {
             func_00377E30(&g_board_actors[slot], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             if (kind == 10) {
                 StageEntry *entry = g_stage->entries[D_0048FDD0];
-                UnkClipObj *obj = ((UnkClipView *)&g_stage->clips[entry->clip])->obj;
+                UnkClipObj *obj = g_stage->clips[entry->clip].ref1C;
 
                 if (obj != NULL) {
                     node_visit_tree(obj->unkC, 0, scene_node_clear_bound, 0);
