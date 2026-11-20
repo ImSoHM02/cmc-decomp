@@ -13785,6 +13785,7 @@ extern "C" int func_0020B340(igCommonTraversal* traversal, igTransformRecorder* 
     return 0;
 }
 
+/* Stores the model-view matrix the recorder saw during the last traversal. */
 void igTransformRecorder::setMvm(const igMatrix44f& mvm) {
     _mvm = mvm;
 }
@@ -16966,6 +16967,8 @@ extern "C" igRef<igStringObj> ig_resolve_opened_file_name(const char* name) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", ig_resolve_opened_file_name);
 #endif
 
+/* Resets the shader: a new igInterpretedShaderProcessor from its pool replaces the processor,
+   igShader2's reset marks it unconfigured, and the pass mask is emptied. */
 void igInterpretedShader::vfunc74() {
     igMemoryPool* pool = func_00160E30(this);
     if (_processor) {
@@ -17496,10 +17499,12 @@ void igLightSet::vfunc64(const igMatrix44f* m) {
     }
 }
 
+/* Passes the set-up hook on to igGroup. */
 void igLightStateSet::vfunc20(int arg) {
     igGroup::vfunc20(arg);
 }
 
+/* Frees what each light enable attribute keeps in the visual context (attribute slot 0x68). */
 void igLightStateSet::vfunc74() {
     unsigned int count = _lightEnables->_count;
     unsigned int i;
@@ -17637,6 +17642,8 @@ unsigned int igMorphBase::vfunc5C(unsigned int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__15igMorphInstanceFPC11igMatrix44f);
 
+/* After igGeometry's hook, sets usage flag 4 on the vertex arrays of all its geometry attributes
+   (func_00213D90). */
 void igMorphInstance::vfunc40() {
     igGeometry::vfunc40();
     func_00213D90(this, 4, 1);
@@ -17975,11 +17982,14 @@ extern "C" int func_00221680(igMultiTextureShader* shader, igAttr* texture, igTe
     return result;
 }
 
+/* Goes back to one texture stage, not optimized. */
 void igMultiTextureShader::vfunc3C() {
     _numTextureStages = 1;
     _isOptimized = false;
 }
 
+/* Resets to one texture stage, not optimized, and empties the platform pass lists first
+   (alch155). */
 void igMultiTextureShader::vfunc74() {
     _numTextureStages = 1;
     _isOptimized = false;
@@ -18304,6 +18314,8 @@ extern igAlphaStateAttr* D_00473DD8;
 extern igStencilFunctionAttr* D_00473DE0;
 extern igCullFaceAttr* D_00473DE8;
 
+/* After igNode's set-up hook, the first instance makes the shadow pass's shared attributes
+   (blend functions, state attributes and stencil test; alch318). */
 void igPlanarShadowShader::vfunc20(int arg) {
     igNode::vfunc20(arg);
     if (!func_0015D920(getMeta(), true)) {
@@ -18379,6 +18391,8 @@ void igPlanarShadowShader::vfunc24() {
     igGroup::vfunc24();
 }
 
+/* Records one shadow receiver: appends the geometry, its matrix and its blend matrices to the
+   three lists. */
 void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blendMat) {
     func_00161B00(_geoms, geom);
     func_00161B00(_mats, mat);
@@ -18891,6 +18905,7 @@ extern "C" void func_00224A60(UnkTransformNode* node, igObject* traversal) {
     func_00224540(node, traversal);
 }
 
+/* Returns the scene graph when name is the info's own name, else asks igInfo. */
 igObject* igSceneInfo::vfunc58(const char* name) {
     if (strcmp(name, _name._string) == 0) {
         return _sceneGraph;
@@ -19658,6 +19673,8 @@ void func_00226FE0() {
     func_0013B7C0(func_00168110(D_00470910, D_0042B208), D_0043AAD0);
 }
 
+/* For an object that is one of its factories and does not use the persistent cache, hands it to
+   the file under the factory's name (func_00145B40) and returns true; false otherwise. */
 bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
     igShaderFactoryList* list = _factoryList;
     int index = list->find((igShaderFactory*)object);
@@ -19672,6 +19689,7 @@ bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
     return true;
 }
 
+/* Returns the factory with the given name, else the one named D_0043AAC8. */
 igObject* igShaderInfo::vfunc58(const char* name) {
     igObject* found = func_00161F90(_factoryList, igNamedObject_k_name, name);
     if (found) {
@@ -20327,6 +20345,7 @@ extern "C" void func_0022AC30(igSorter* sorter) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AC30);
 #endif
 
+/* True when other is a key of the same class. */
 bool igStringKey::vfunc54(igPropertyKey* other) {
     igMetaObject* meta;
     bool same = false;
@@ -20344,6 +20363,8 @@ igMetaObject* igStringKey::getMeta() {
     return _Meta;
 }
 
+/* Orders two string keys by strcmp of their values (other is taken as a string key without a
+   check of the result). */
 int igStringKey::vfunc58(igPropertyKey* other) {
     igStringKey* key;
     if (other && ig_object_is_of_type(other, _Meta)) {
@@ -21664,6 +21685,9 @@ void igVertexArrayHelper::vfunc6C(igGeometryAttr* src, igGeometryAttr* dst, igUn
     vertices->vfuncB4();
 }
 
+/* Takes a triangle-list attribute and a sorted list of triangle numbers: copies every triangle
+   not in the list into a new vertex array and sets the attribute to the remaining triangles
+   (alch163); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__19igVertexArrayHelperFv);
 
 /* Removes the strips in list (ascending strip indices) from attr's non-indexed triangle strips:
@@ -23524,6 +23548,7 @@ igMetaObject* igAnimationSystem::getMeta() {
     return _Meta;
 }
 
+/* True when the system has an animation hierarchy. */
 bool igAnimationSystem::vfunc54() {
     return _animHierarchy != NULL;
 }
@@ -23613,6 +23638,7 @@ igMetaObject* igBillboard::getMeta() {
     return _Meta;
 }
 
+/* A billboard never reports itself unshared (slot 0x60). */
 bool igBillboard::vfunc60() {
     return false;
 }
