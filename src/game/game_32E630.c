@@ -426,6 +426,13 @@ s32 track_check_end(Track *track) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_check_end);
 #endif
 
+/* Collects the colour and material attributes under node into the track's attribute lists for
+ * func_00330480's tint, walking groups by recursion (an igActor through its pointers 0x2C, 0x0C,
+ * 0x0C).
+ * An igAttrSet's igColorAttrs and igMaterialAttrs go to list 0x30. An igSimpleShader's igShaderData
+ * gives its materials to list 0x34 and its colour attributes to 0x30 or 0x34; a shader data without
+ * them gets a new igMaterialAttr and two igColorAttrs in its lists (with an igBlendStateAttr; the
+ * list order is set with func_0013AA20), added to 0x30 and 0x34 the same way. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F580);
 
 /* Makes an object's attributes transparent (its caller is func_00330480): with an object at 0x14,
@@ -438,6 +445,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", gfx_attrs_make_transparent);
  * (attrlist_remove_type) and calls shaderbuf_restore_transparent. Asm only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", gfx_attrs_undo_transparent);
 
+/* Tints a track's model by its RGBA bytes at 0x40 (0xFF, 0xFF, 0xFF, 0x80 is no tint); returns 0.
+ * With a tint and apply set, the first call collects the attributes (func_0032F580 on the first child
+ * of the attribute set at 0x0C, or on each of the 11 objects at 0xD4 of stage entry 0x2C when its
+ * 0xFA is negative) and saves their colours at 0x3C (0x38 of them). Each colour of list 0x30 is set
+ * to the saved one times rgb / 255 and alpha / 128 (igColorAttr slot 0x78, materials slot 0x7C);
+ * list 0x34's colour attributes are scaled by alpha / 128 alone, its materials by both, with
+ * their 0x84 colour set to alpha / 128 in all four parts.
+ * An alpha other than 0x80 also makes the attributes transparent (gfx_attrs_make_transparent).
+ * Without a tint the transparency is undone (gfx_attrs_undo_transparent) and flag 0x10 set, so
+ * track_apply_colors puts the saved colours back. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330480);
 
 #ifdef NON_MATCHING
