@@ -141,7 +141,3 @@ defuse  game/game_35A5E0:func_00364420  971725bb90df  2026-11-20  guarded draft 
 defuse  game/game_35A5E0:func_003651C0  2e1b4d339452  2026-11-20  guarded draft (cdraft6): the indirect step call gets leftover argument registers that differ; the only callee func_00362BF0 writes them before reading (ruling tmpl1; same as its behav entry)
 equiv  game/game_3239B0:func_00328AE0  5a7d19bec580  2026-11-20  guarded draft: fold4 replaced the unit's by-value cellAt inline with the direct call func_00328E70(g_board, pos), so the UnkWorldPos copy the game makes is gone (PENDING fold5: give the draft its by-value copy back)
 behav  game/game_3239B0:func_00328AE0  690ad3189611  2026-11-20  same as its equiv entry (PENDING fold5)
-equiv  game/game_32B1C0:func_0032D150  c0603839db9a  2026-11-20  guarded draft: returns bits 0-1 of cell byte 0x0E, written as (bits.bit1 << 1) | bits.bit0 at the fold4 merge; the same value (PENDING fold5: settle which bits form the 2-bit kind)
-behav  game/game_32B1C0:func_0032D150  005327e9d5ea  2026-11-20  same as its equiv entry (PENDING fold5)
-equiv  game/game_3A63C0:script_op_4243C0_10  6617af7459c3  2026-11-20  guarded draft: sets cell bits 4-5 from op&3; written as two one-bit stores (bits.bit4, bits.bit5) at the fold4 merge, same result (PENDING fold5: bits 4-5 look like one 2-bit field)
-behav  game/game_3A63C0:script_op_4243C0_10  4cb9fbbe0302  2026-11-20  same as its equiv entry (PENDING fold5)
