@@ -24626,6 +24626,7 @@ extern "C" void func_001641A0(const char* format, va_list args) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164260);
 
+/* Flushes the log: the log file D_00470B18 when there is one (slot 0x78), then stderr. */
 extern "C" void func_001642B0() {
     if (D_00470B18) {
         D_00470B18->vfunc78();
@@ -24633,6 +24634,7 @@ extern "C" void func_001642B0() {
     fflush(stderr);
 }
 
+/* Adds a plugin repository to the helper's list: named name, at location, of location type type. */
 extern "C" void func_00164300(igPluginHelper* helper, const char* name, const char* location, igPluginRepository::LOCATION_TYPE type) {
     igRef<igPluginRepository> repository(igPluginRepository::instantiateFromPool(func_00160E30(helper)), igTakeOver);
     ig_named_object_set_name(repository, name);
@@ -24729,6 +24731,8 @@ struct igQueueThreadArgs {
     igQueue* queue;
 };
 
+/* The queue service thread's body: frees its argument block, then takes items from the queue
+   (waiting for each) and hands them to the handler until the handler fails. */
 extern "C" int func_00164A40(igQueueThreadArgs* args) {
     igQueue* queue = args->queue;
     igResult (*handler)(void* item) = args->handler;
@@ -24938,6 +24942,8 @@ igMetaObject* igRefMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the position just past the first c in s, or NULL when the string (ended by 0 or 0xFF)
+   has none. */
 extern "C" char* func_001653E0(char* s, char c) {
     while (*s != c && *s != 0 && *s != -1) {
         s++;
@@ -25046,6 +25052,7 @@ int igRefMetaField::vfunc64() {
     return 4;
 }
 
+/* Returns 1. */
 extern "C" int func_00165800() {
     return 1;
 }
@@ -25431,10 +25438,12 @@ extern "C" bool func_00166FA0(igRegistry* registry, int section, const char* nam
     return entry != NULL;
 }
 
+/* Returns the registry's value at index of its value table. */
 extern "C" igObject* func_00167080(igRegistry* registry, int index) {
     return ((igObject**)registry->_valueTable->_data)[index];
 }
 
+/* Returns the number of values in the registry's value table. */
 extern "C" int func_001670A0(igRegistry* registry) {
     return registry->_valueTable->getCount();
 }
@@ -25662,6 +25671,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001679D0);
 
 extern "C" int func_00167ED0(int level, const char* format, va_list args);
 
+/* Sends a printf-style message at report level 4 (func_00167ED0). */
 extern "C" int func_00167BD0(const char* format, ...) {
     va_list args;
     va_start(args, format);
@@ -25677,6 +25687,7 @@ extern "C" int func_00167C40(const char* format, ...) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167CB0);
 
+/* Sends a printf-style message at report level 2 (func_00167ED0). */
 extern "C" int func_00167D20(const char* format, ...) {
     va_list args;
     va_start(args, format);
@@ -25745,6 +25756,8 @@ extern "C" int func_00167D90(int level, const char* message) {
 }
 
 extern "C" int vsnprintf(char* buffer, size_t size, const char* format, va_list args);
+/* Formats a message (cut to 4 KB) and passes it with its level to the report handler D_003F0400;
+   returns the handler's answer, or 0 without a handler. */
 extern "C" int func_00167ED0(int level, const char* format, va_list args) {
     char buffer[0x1000];
     if (!D_003F0400) {
@@ -25765,6 +25778,9 @@ extern "C" char D_0042B1E0[];
 extern "C" char D_0042B1E8[];
 extern "C" char D_00427F18[];
 extern "C" char D_00427F28[];
+/* Reads the report settings from section 2 of the core registry: the bool D_0042B1B0 into
+   D_0046E794 (default true), and the report level by name (D_0042B1D8 6, D_0042B1E0 5,
+   D_0042B1E8 4, D_00427F18 2, D_00427F28 1). */
 extern "C" void func_00167F50() {
     D_0046E844 = true;
     igRegistry* registry = D_00470908->_registry;
@@ -25789,6 +25805,7 @@ extern "C" void func_00167F50() {
     }
 }
 
+/* Resets the report system: the default handler func_00167D90 and report level 5. */
 extern "C" void func_001680E0() {
     D_003F0400 = func_00167D90;
     D_003F03F8 = 5;
@@ -25805,6 +25822,7 @@ extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* na
     return (igDirectory*)func_00161F90(resource->_directoryList, igDirectory_k_name, name);
 }
 
+/* Adds a directory to the resource's directory list. */
 extern "C" void func_001681C0(igResource* resource, igDirectory* directory) {
     func_00161B00(resource->_directoryList, directory);
 }
@@ -26001,6 +26019,7 @@ extern "C" void func_00169100(igResource* resource) {
     }
 }
 
+/* Returns the core's object at 0x40. */
 extern "C" void* func_001691E0() {
     return D_00470908->_unknown40;
 }
@@ -26145,6 +26164,9 @@ extern "C" void func_00169540(igDirectory* directory, const char* a, const char*
 extern "C" void func_00169890(igDirectory* directory);
 extern "C" char D_0042B260[];
 extern "C" char D_0042B218[];
+/* With auto compatibility on, makes the named directory compatible once read: runs the
+   conversions D_0042B260/D_0042B218 (func_00169540) and func_00169890 on it and marks it
+   compatible. */
 extern "C" void func_00169B10(igResource* resource, const char* name) {
     if (resource->_autoCompatibility) {
         igDirectory* directory = func_00168110(resource, name);
@@ -26213,6 +26235,7 @@ unsigned short igShortMetaField::vfunc5C() {
     return 2;
 }
 
+/* Sets a short field's default value (slot 0x84). */
 extern "C" void func_00169EA0(igMetaField* field, short value) {
     field->vfunc84(&value);
 }
@@ -26445,6 +26468,8 @@ igStringMetaField::igStringMetaField(igMetaObject* meta, int flag) : igRefMetaFi
     _destruct = true;
 }
 
+/* Sets the string object to the first length characters of value, in a new block from its pool
+   (empty for NULL or 0 length), and frees the old text. */
 extern "C" void func_0016AC40(igStringObj* string, const char* value, int length) {
     char* old = string->_buffer;
     if (!value || !length) {
@@ -26461,6 +26486,7 @@ extern "C" void func_0016AC40(igStringObj* string, const char* value, int length
     }
 }
 
+/* Sets the string object to value (empty for NULL). */
 extern "C" void func_0016ACE0(igStringObj* string, const char* value) {
     if (value) {
         func_0016AC40(string, value, strlen(value));
@@ -26469,6 +26495,7 @@ extern "C" void func_0016ACE0(igStringObj* string, const char* value) {
     }
 }
 
+/* Empties the string object, freeing its text. */
 extern "C" void func_0016AD40(igStringObj* string) {
     if (string->_buffer) {
         func_00160D80(string, string->_buffer);
@@ -26479,12 +26506,14 @@ extern "C" void func_0016AD40(igStringObj* string) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AD80);
 
+/* Turns the string object's text to lower case. */
 extern "C" void func_0016AEE0(igStringObj* string) {
     if (string->_buffer) {
         strlwr(string->_buffer);
     }
 }
 
+/* Reads an int from the string object's text; true when one was read. */
 extern "C" bool func_0016AF10(igStringObj* string, int* value) {
     const char* buffer = string->_buffer;
     if (!buffer) {
@@ -26543,6 +26572,8 @@ extern "C" void func_0016B0C0(igStringObj* string, const char* format, ...) {
     va_end(args);
 }
 
+/* Sets the string object to formatted text (at most 2 KB); returns the length, or -1 when the
+   text was too long. */
 extern "C" int func_0016B120(igStringObj* string, const char* format, va_list args) {
     char buffer[0x800];
     int length = vsprintf(buffer, format, args);
@@ -26554,6 +26585,7 @@ extern "C" int func_0016B120(igStringObj* string, const char* format, va_list ar
     return length;
 }
 
+/* Cuts the string object's text at its last '/' or '\', leaving the folder part. */
 extern "C" void func_0016B180(igStringObj* string) {
     char* buffer = string->_buffer;
     if (buffer) {
@@ -26641,6 +26673,7 @@ extern "C" void func_0016B3C0(igStringObj* string, char separator, igStringRefLi
 
 extern "C" int strcasecmp(const char* a, const char* b);
 
+/* Compares two strings ignoring case. */
 extern "C" int func_0016B5B0(const char* a, const char* b) {
     return strcasecmp(a, b);
 }
@@ -26707,6 +26740,8 @@ extern "C" void func_0016B740(int create) {
     }
 }
 
+/* Looks string up in the shared string pool's sorted table under the pool lock D_00470B28;
+   returns the pooled copy or NULL. */
 extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string) {
     int index = 0;
     char* found = NULL;
@@ -26720,6 +26755,8 @@ extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string) {
     return found;
 }
 
+/* Enters a new pooled string in the sorted table under the pool lock: the entry header records
+   its buffer node and a reference count of 1. */
 extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferNode* node, char* string) {
     if (D_00470B28) {
         D_00470B28->vfunc7C(true);
@@ -26736,6 +26773,7 @@ extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferN
     return block;
 }
 
+/* Removes a pooled string's entry from the sorted table under the pool lock. */
 extern "C" void func_0016B930(UnkStringPoolTable* table, void* block) {
     if (D_00470B28) {
         D_00470B28->vfunc7C(true);
@@ -26749,6 +26787,7 @@ extern "C" void func_0016B930(UnkStringPoolTable* table, void* block) {
     }
 }
 
+/* Unlinks a buffer node from the string pool's node chain under the pool lock. */
 extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node) {
     if (D_00470B28) {
         D_00470B28->vfunc7C(true);
@@ -26773,6 +26812,8 @@ extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node) {
     }
 }
 
+/* Binary search of the string pool's sorted table: stores the matching string (or NULL) and the
+   index where string is or belongs. */
 extern "C" int func_0016BAA0(UnkStringPoolTable* table, const char* string, char** foundOut, int* indexOut) {
     int base = 0;
     for (unsigned int step = table->_step; step != 0; step >>= 1) {
@@ -26796,6 +26837,8 @@ extern "C" int func_0016BAA0(UnkStringPoolTable* table, const char* string, char
     return 0;
 }
 
+/* Removes slot index from the string pool's sorted table, halving the search step when the count
+   drops below it. */
 extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index) {
     UnkStringPoolEntry** slot = &table->_slots[index];
     table->_count--;
@@ -26805,6 +26848,8 @@ extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index) {
     }
 }
 
+/* Inserts an entry at index of the string pool's sorted table, doubling the slot block when
+   full. */
 extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* entry, int index) {
     if (table->_count == table->_size) {
         int size = table->_size;
@@ -26820,10 +26865,12 @@ extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* ent
     }
 }
 
+/* Allocates size bytes from pool. */
 extern "C" void* func_0016BCE0(size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
 }
 
+/* Frees a block (func_0014F660). */
 extern "C" void func_0016BD00(void* block) {
     func_0014F660(block);
 }
@@ -27037,10 +27084,12 @@ extern "C" void func_0016C120(igBufferNode* node, char* block, unsigned int leng
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C120);
 #endif
 
+/* Allocates size bytes from pool. */
 extern "C" void* func_0016C280(size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
 }
 
+/* Frees a block (func_0014F660). */
 extern "C" void func_0016C2A0(void* block) {
     func_0014F660(block);
 }
@@ -27054,6 +27103,7 @@ void igStringRefList::vfunc2C() {
     igObject::vfunc2C();
 }
 
+/* Sets the string list's count: shrinking drops the strings cut off, growing adds NULL strings. */
 extern "C" void func_0016C390(igStringRefList* list, int count) {
     int old = list->_count;
     if (count <= old) {
@@ -27067,10 +27117,12 @@ extern "C" void func_0016C390(igStringRefList* list, int count) {
     }
 }
 
+/* Sets the number of characters the string table reserves when it is set up. */
 extern "C" void ig_string_table_set_capacity(igStringTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
+/* Sets the hash index size the string table builds when it is set up. */
 extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capacity) {
     table->_hashCapacity = capacity;
 }
@@ -27081,6 +27133,7 @@ extern "C" void func_0016C4E0(igStringTable* table) {
     table->vfunc5C(table->_hashCapacity);
 }
 
+/* Empties the string table: frees its character list and, when there is one, its hash index. */
 extern "C" void func_0016C540(igStringTable* table) {
     table->_strings->setCount(0, sizeof(char));
     table->_strings->setCapacity(0, sizeof(char));
@@ -27091,6 +27144,7 @@ extern "C" void func_0016C540(igStringTable* table) {
 }
 
 extern "C" igResult func_0016C670(igStringTable* table, int capacity);
+/* Drops every string of the table (func_0016C670 with a count of 0). */
 extern "C" void func_0016C5F0(igStringTable* table) {
     func_0016C670(table, 0);
 }
@@ -27113,6 +27167,8 @@ extern "C" int func_0016C620(igStringTable* table) {
     return count;
 }
 
+/* Keeps only the first count strings by cutting the character list after the count-th
+   terminating zero (0 empties it). Fails when the table holds fewer strings. */
 extern "C" igResult func_0016C670(igStringTable* table, int count) {
     int i;
     int found;
@@ -27137,6 +27193,8 @@ extern "C" igResult func_0016C670(igStringTable* table, int count) {
     return D_0042B278;
 }
 
+/* Returns the string that starts at offset of the table's characters, or NULL when offset is out
+   of range or not the start of a string. */
 extern "C" const char* func_0016C770(igStringTable* table, int offset) {
     char* string;
     if (offset < 0 || offset >= table->_strings->_count || !table->_strings->_data) {
@@ -27154,6 +27212,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C7D0);
 
 extern "C" int func_0016C8F0(igStringTable* table, const char* string);
 extern "C" int func_0016C7D0(igStringTable* table, const char* string);
+/* Returns the offset of string in the table, adding it when missing. */
 extern "C" int func_0016C8A0(igStringTable* table, const char* string) {
     int index = func_0016C8F0(table, string);
     if (index != -1) {
@@ -27305,10 +27364,12 @@ int igStructMetaField::vfunc64() {
     return _alignment;
 }
 
+/* Sets the number of symbols the table reserves when it is set up. */
 extern "C" void ig_symbol_table_set_capacity(igSymbolTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
+/* Sets the hash index size the table builds when it is set up. */
 extern "C" void ig_symbol_table_set_hash_capacity(igSymbolTable* table, int capacity) {
     table->_hashCapacity = capacity;
 }
@@ -27678,6 +27739,7 @@ unsigned short igUnsignedCharMetaField::vfunc5C() {
     return 1;
 }
 
+/* Sets an unsigned char field's default value (slot 0x84). */
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value) {
     field->vfunc84(&value);
 }
@@ -27719,6 +27781,7 @@ igUnsignedIntMetaField::igUnsignedIntMetaField(igMetaObject* meta, int flag) : i
     _size = 4;
 }
 
+/* Sets an unsigned int field's default value (slot 0x84). */
 extern "C" void func_0016DF50(igMetaField* field, unsigned int value) {
     field->vfunc84(&value);
 }
@@ -27760,6 +27823,7 @@ igUnsignedLongMetaField::igUnsignedLongMetaField(igMetaObject* meta, int flag) :
     _size = 8;
 }
 
+/* Sets an unsigned long field's default value (slot 0x84). */
 extern "C" void func_0016E130(igMetaField* field, unsigned long value) {
     field->vfunc84(&value);
 }
@@ -27857,6 +27921,9 @@ extern "C" bool D_0046E84C;
 extern "C" char D_0042B2C0[];
 extern "C" char D_0042B300[];
 extern "C" void func_00186C60(void);
+/* Sets the arena allocator's state up: every bin an empty circular list, two thresholds of
+   0x40000, the smallest chunk size (at least 0x48), and the pool's raw memory as the arena (with
+   a warning when it has none). */
 extern "C" void func_0016E4E0(igArenaMemoryPool* pool) {
     igArenaState* state = pool->_arenaState;
     int i;
@@ -27905,6 +27972,9 @@ extern "C" void func_0016E4E0(igArenaMemoryPool* pool) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016E4E0);
 #endif
 
+/* Heap integrity check of a chunk (with check and message levels above 0): warns when a chunk
+   other than the top one lies outside the arena, or when the top chunk is smaller than the
+   smallest chunk size. */
 extern "C" void func_0016E9D0(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     igArenaState* state = pool->_arenaState;
     igArenaChunk* end;
@@ -28055,6 +28125,8 @@ extern "C" void func_0016ED50(igArenaMemoryPool* pool, igArenaChunk* chunk) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016ED50);
 #endif
 
+/* Heap integrity check of a chunk in use: the general chunk check, then warnings about its
+   neighbours' in-use bits. */
 extern "C" void func_0016F400(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     igArenaState* state = pool->_arenaState;
     igArenaChunk* prev;
@@ -28117,6 +28189,9 @@ extern "C" char D_0042B800[];
 extern "C" char D_0042B840[];
 extern "C" char D_0042B870[];
 extern "C" char D_0042B8A0[];
+/* Heap integrity check of a chunk handed out for request bytes: the range checks of
+   func_0016E9D0, then warnings when it is marked free, smaller than the smallest chunk,
+   misaligned, smaller than the request, or larger than the request by a whole smallest chunk. */
 extern "C" void func_0016F880(igArenaMemoryPool* pool, igArenaChunk* chunk, unsigned int request) {
     igArenaState* state = pool->_arenaState;
     igArenaChunk* end;
@@ -28197,6 +28272,8 @@ extern "C" void func_0016F880(igArenaMemoryPool* pool, igArenaChunk* chunk, unsi
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016F880);
 #endif
 
+/* Checks a newly allocated chunk (func_0016F880) and warns when its previous-in-use bit is
+   clear. */
 extern "C" void func_0016FE20(igArenaMemoryPool* pool, unsigned char* chunk, unsigned int request) {
     func_0016F880(pool, (igArenaChunk*)chunk, request);
     if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && !(chunk[0] & 1)) {
@@ -28279,6 +28356,7 @@ void igArenaMemoryPool::vfunc1A0(void* address, int size) {
 }
 
 extern "C" void ig_arena_memory_pool_display_outstanding_allocations_block(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
+/* Prints the outstanding allocations of each memory range of the arena, then an end line. */
 extern "C" void func_00170EE0(igArenaMemoryPool* pool) {
     igArenaState* state = pool->_arenaState;
     if (state->_count7EC == 0 || state->_ranges7E4 == NULL || state->_capacity7E8 == 0) {
@@ -28319,6 +28397,7 @@ extern "C" char* func_001712D0(char* buffer, int size, int value, igMetaEnum* me
     return buffer;
 }
 
+/* Writes the name the meta enum gives value into buffer (cut to size) and returns buffer. */
 extern "C" char* func_001713F0(char* buffer, int size, int value, igMetaEnum* metaEnum) {
     igStringRef name = func_0015BE60(metaEnum, value);
     strncpy(buffer, name._string, size - 1);
@@ -28808,10 +28887,12 @@ unsigned long igArenaMemoryPool::getAllocedBytesHighWithOverhead() {
     return _allocedBytesHighWithOverhead;
 }
 
+/* Returns the number of memory ranges the arena covers (start and end word per range). */
 extern "C" int func_0017C320(igArenaMemoryPool* pool) {
     return pool->_arenaState->_count7EC / 2;
 }
 
+/* Returns the arena state's word at 0x7F0. */
 extern "C" int func_0017C340(igArenaMemoryPool* pool) {
     return pool->_arenaState->_value7F0;
 }
@@ -29447,6 +29528,7 @@ struct igElfSymbol {
     unsigned short st_shndx;
 };
 
+/* Byte-swaps the ELF file header's fields. */
 extern "C" void func_0017F650(igElfHeader* header) {
     func_0017F5E0(&header->e_type);
     func_0017F5E0(&header->e_machine);
@@ -29463,6 +29545,7 @@ extern "C" void func_0017F650(igElfHeader* header) {
     func_0017F5E0(&header->e_shstrndx);
 }
 
+/* Byte-swaps count ELF section headers. */
 extern "C" void func_0017F6D0(igElfSectionHeader* s, int count) {
     while (count > 0) {
         func_0017F610(&s->sh_name);
@@ -29480,6 +29563,7 @@ extern "C" void func_0017F6D0(igElfSectionHeader* s, int count) {
     }
 }
 
+/* Byte-swaps count ELF symbols (name, value, size and section index). */
 extern "C" void func_0017F750(igElfSymbol* s, int count) {
     while (count > 0) {
         func_0017F610(&s->st_name);
