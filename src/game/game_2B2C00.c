@@ -1252,7 +1252,7 @@ extern igLongTimer *D_0048FC50;
 extern s64 D_00493380;
 extern s32 D_004933A0;
 extern s64 D_004933A8;
-extern s32 g_frame_time;
+extern f32 g_frame_time;
 
 /* Sets up the game's systems, its clock and the option bits. */
 /* Sets up the game once at start: its clock, game_systems_create, animation tracking
