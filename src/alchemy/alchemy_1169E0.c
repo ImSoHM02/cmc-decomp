@@ -20421,6 +20421,11 @@ void igNamedPoolTable::vfuncA0() {
 void igNamedPoolTable::vfuncA4() {
 }
 
+/* igNamedPoolTable slot 0xA8, the memory system's shutdown: pops pool tables (func_00159480)
+   until one is left, swaps the core's _unknown30 and _metaObjectPool back when _unknown5C is
+   set, deletes the meta object pool (slot 0x16C first) when it is a separate pool, shuts the
+   memory system down from _unknown30 (func_00153D40), pops the last tables and deletes
+   _unknown30. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__16igNamedPoolTableFv);
 
 extern "C" const char* D_003F02C0[];
@@ -20432,6 +20437,12 @@ void igNamedPoolTable::vfuncAC() {
     }
 }
 
+/* igNamedPoolTable slot 0xB0, the memory setup from registry section 2: reads
+   useAliasMemoryPoolRelease into flag 0x4 (slot 0x90) and the arena pools' option flags, message
+   level and heap check level; for the table D_00470AC8 with aliasing on, builds a memory
+   dictionary of memoryDictionarySize. It then makes the system pool (systemPoolPreSize, an
+   igArenaMemoryPool or igMallocMemoryPool by D_00470928), the default and non-tracked pools
+   (defaultPoolPreSize, nonTrackedPoolPreSize) and the driver pool (driverPoolSize). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncB0__16igNamedPoolTableFv);
 
 /* igNamedPoolTable slot 0xB4: slots 0xBC and 0xD0 (the dictionary is reset first for the table
@@ -20543,6 +20554,12 @@ igResult igNamedPoolTable::vfuncC0() {
     return D_0042B270;
 }
 
+/* igNamedPoolTable slot 0xC4: sets up record index's pool from its igMemoryPoolInfo. The info's
+   _scope words (LongTerm, Level, Frame; Create, Reset, OnDemand) become the record's flag bits;
+   a pool whose scope names a lifetime and Create or OnDemand is left for later (success) unless
+   the last argument forces it. The pool is then made or aliased (igAliasMemoryPool) by the
+   info's arena type (Dynamic, Fixed) and memory source (SystemMemory, Low, High, Virtual,
+   HighSpeed, Raw, Custom). Fails (D_0042B278) when the record has no info. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__16igNamedPoolTableFii);
 
 /* igNamedPoolTable slot 0xC8: takes record index's pool out of the table; when the table held its
@@ -20594,6 +20611,12 @@ void igNamedPoolTable::vfuncC8(int index) {
     }
 }
 
+/* igNamedPoolTable slot 0xCC, the event tracker setup from registry section 2: reads
+   useGlobalEventTracker and useSeparateEventTrackers into flags 0x1 and 0x2 (slot 0x90), the
+   exit reports (showLeaksOnExit, showMemoryStatisticsOnExit, showObjectStatisticsOnExit), the
+   tracker's capacity, filters, call stack depth, event formats (func_001370E0/150/1C0) and file
+   names, builds the symbol table from the symbols file (igElfFile), and gives the pools one
+   shared igEventTracker or one each ("%sEventTrackerInitialCapacity" per pool). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncCC__16igNamedPoolTableFv);
 
 /* Compares two string pointers with strcmp (a sort or search callback). */
