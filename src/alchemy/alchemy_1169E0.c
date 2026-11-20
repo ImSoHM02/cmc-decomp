@@ -2117,6 +2117,8 @@ void igStringMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Creates and returns igStringMetaField's meta object (base igRefMetaField, instance size 0x3C;
+   depends on func_0011B080). */
 igObjectRef igStringMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_0011B080, NULL};
     igObjectRef list = func_0015E830(false, &_Meta, igRefMetaField::arkRegister,
@@ -25483,42 +25485,52 @@ unsigned short igStringArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+/* Drops the default string (sets it to NULL), then runs igRefMetaField's slot 0x2C. */
 void igStringMetaField::vfunc2C() {
     func_0016A420(this, NULL);
     igRefMetaField::vfunc2C();
 }
 
+/* Runs igMetaField's slot 0x28, then sizes the default block through slot 0x84. */
 void igStringMetaField::vfunc28() {
     igMetaField::vfunc28();
     vfunc84(NULL);
 }
 
+/* Parses a string field: the whole string becomes the counted string value; returns its length. */
 int igStringMetaField::vfuncD8(void* value, const char* string, int arg) {
     igStringRef* ref = (igStringRef*)value;
     *ref = string;
     return strlen(string);
 }
 
+/* Sets the object's string field from the string pointer in value (func_0016A360). */
 void igStringMetaField::vfunc58(igObject* object, void* value) {
     func_0016A360(this, object, *(char**)value);
 }
 
+/* Stores a counted string into the object's string field (a counted assignment). */
 extern "C" void func_0016A360(igStringMetaField* field, igObject* object, igStringRef string) {
     *(igStringRef*)((char*)object + field->_offset) = string;
 }
 
+/* Returns the string value itself, as a new counted reference. */
 igStringRef igStringMetaField::vfuncDC(void* value, int arg) {
     return *(igStringRef*)value;
 }
 
+/* A string field holds one pointer: 4 bytes. */
 unsigned short igStringMetaField::vfunc5C() {
     return 4;
 }
 
+/* Sets a string field's default value (a counted string in the default block). */
 extern "C" void func_0016A420(igMetaField* field, const char* value) {
     *(igStringRef*)field->_default = value;
 }
 
+/* Returns the bytes the object's string takes in a file: a length word plus the characters with
+   their terminator, rounded up to 4; 0 for a field that is not persistent. */
 int igStringMetaField::vfuncBC(igObject* object) {
     if (!_persistent) {
         return 0;
@@ -25533,8 +25545,12 @@ int igStringMetaField::vfuncBC(igObject* object) {
     return size;
 }
 
+/* Reads a string value from memory written by slot 0xC0 (a length word, then the characters) and
+   returns the bytes used. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__17igStringMetaFieldFPvPvP11igDirectoryb);
 
+/* Writes a string value to memory: its padded length word (byte-swapped when swap is set) and
+   the characters padded to 4, or a 0 word for NULL; returns the bytes written. */
 int igStringMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
     char** string = (char**)data;
     char* cur = (char*)memory;
@@ -25561,32 +25577,41 @@ int igStringMetaField::vfuncC0(void* data, void* memory, igDirectory* directory,
 void igStringMetaField::vfuncC8(void* data, int count) {
 }
 
+/* A string needs no byte swap: does nothing. */
 void igStringMetaField::vfuncCC(igObject* object) {
 }
 
+/* Reset method 0: stores the default string into the object's field. */
 void igStringMetaField::vfunc68(igObject* object) {
     func_0016A360(this, object, *(char**)_default);
 }
 
+/* Copy method 0: the object's field takes another reference to the source's string. */
 void igStringMetaField::vfunc88(igObject* object, void* source) {
     func_0016A360(this, object, *(igStringRef*)((char*)source + _offset));
 }
 
+/* Copy method 2: the object's field takes another reference to the source's string. */
 void igStringMetaField::vfunc90(igObject* object, void* source) {
     func_0016A360(this, object, *(igStringRef*)((char*)source + _offset));
 }
 
+/* Compares the string field of two objects for the differ test of slot 0xA8. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__17igStringMetaFieldFP8igObjectP8igObject);
 
+/* Does nothing. */
 void igStringMetaField::vfunc74(igObject* object) {
 }
 
+/* Clears the object's string field (releases its string) when the field is marked _destruct. */
 void igStringMetaField::vfunc78(igObject* object) {
     if (_destruct) {
         func_0016A360(this, object, igStringRef());
     }
 }
 
+/* Compare method 0: true when both strings are the same pointer or equal by strcmp (one NULL:
+   false). */
 bool igStringMetaField::vfuncAC(igObject* object1, igObject* object2) {
     const char* field1 = *(const char**)((char*)object1 + _offset);
     const char* field2 = *(const char**)((char*)object2 + _offset);
@@ -25599,6 +25624,7 @@ bool igStringMetaField::vfuncAC(igObject* object1, igObject* object2) {
     return !strcmp(field1, field2);
 }
 
+/* Compare method 1: the string compare of slot 0xAC. */
 bool igStringMetaField::vfuncB0(igObject* object1, igObject* object2) {
     const char* field1 = *(const char**)((char*)object1 + _offset);
     const char* field2 = *(const char**)((char*)object2 + _offset);
@@ -25611,6 +25637,7 @@ bool igStringMetaField::vfuncB0(igObject* object1, igObject* object2) {
     return !strcmp(field1, field2);
 }
 
+/* Compare method 2: the string compare of slot 0xAC. */
 bool igStringMetaField::vfuncB4(igObject* object1, igObject* object2) {
     const char* field1 = *(const char**)((char*)object1 + _offset);
     const char* field2 = *(const char**)((char*)object2 + _offset);
@@ -33435,6 +33462,7 @@ igMetaObject* igStringMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the string field's type entry D_0046F588. */
 igMetaField* igStringMetaField::vfunc54() {
     return D_0046F588;
 }
