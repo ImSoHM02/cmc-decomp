@@ -610,12 +610,13 @@ def widths(by_sym, out):
             r = pat.search(m.group(2))
             if r:
                 acc[r.group(1)][(m.group(1), int(r.group(2) or "0", 0))] += 1
-    lines = []
+    lines, checked = [], 0
     for name in sorted(by_sym):
         ds = by_sym[name]
         if any(d["def"] for d, s, u in ds.values()) or ds[next(iter(ds))][0]["kind"] != "obj" or name not in acc:
             continue
         seen = acc[name]
+        checked += 1
         bad = []
         for (f, l, k), (d, s, u) in sorted(ds.items(), key=lambda kv: kv[0][:2]):
             base = s["base"]
@@ -629,13 +630,16 @@ def widths(by_sym, out):
                     return None
                 if s["array"] and off % size:
                     return None
+                w = STORE_W[mn] if mn in STORE_W else LOADS[mn][0]
+                if s["array"] and w > size:
+                    return None                 # a block copy of the array
                 if mn in STORE_W:
-                    return STORE_W[mn] == size and (mn in ("swc1", "sdc1")) == (kind == 3)
-                w, k2 = LOADS[mn]
+                    return w == size and (mn not in ("swc1", "sdc1") or kind == 3)
+                k2 = LOADS[mn][1]
                 if w != size:
                     return False
                 if kind == 3:
-                    return k2 == "f"
+                    return k2 in "fw"           # a float is copied or stored as 0 with lw/sw
                 return k2 == "w" or (k2 == "s") == (kind in (0, 1))
             verdicts = [ok(mn, off) for (mn, off) in seen]
             if any(v is not None for v in verdicts) and not any(verdicts):
@@ -643,7 +647,7 @@ def widths(by_sym, out):
         if bad:
             ops = " ".join(f"{mn}{'+' + hex(off) if off else ''}x{n}" for (mn, off), n in sorted(seen.items()))
             lines.append(f"{name}: asm {ops}\n    no access agrees: " + ", ".join(bad))
-    text = f"ACCESS WIDTHS ({len(lines)} asm-only globals with a declaration no access agrees with)\n" + "\n".join(lines) + "\n"
+    text = f"ACCESS WIDTHS ({len(lines)} of {checked} asm-only globals the asm loads or stores by name: a declaration no access agrees with)\n" + "\n".join(lines) + "\n"
     if out:
         Path(out).write_text(text)
         print(f"protocheck --widths: {len(lines)} globals -> {out}")
