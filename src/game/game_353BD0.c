@@ -151,7 +151,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_side_part_counts);
  * switch 0x445 is 2, else the halfword 1. Returns 1. */
 s32 script_op_side_player_name(MsgBuf *pkt, MsgBuf *text) {
     u8 who = g_battle_state.vars.side;
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
         msg_buf_put_text(text, (u8 *)&g_battle_state + who * 0x54 + 0x8A0);
         text->data[text->writePos++] = 0x1F;
@@ -695,7 +695,7 @@ s32 script_op_side_colour_name(MsgBuf *pkt, MsgBuf *text) {
     u8 *rec = g_player_element + who;
     pkt->data[pkt->writePos++] = g_element_glyph[*rec];
     pkt->data[pkt->writePos++] = D_00424260[*rec];
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
         msg_buf_put_text(text, (u8 *)&g_battle_state + who + 0x8A0);
         text->data[text->writePos++] = 0x1F;

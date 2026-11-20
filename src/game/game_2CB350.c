@@ -1195,7 +1195,7 @@ s32 script_op_actor_state(void) {
     }
     if (g_settings.bit2) {
         if (state == 2 && sub == 0) {
-            if ((u16)flag_get_number(0x445, 2) == 2) {
+            if (flag_get_number(0x445, 2) == 2) {
                 if (actor->info->owner == 0) {
                     pad_vibrate(&g_pads, 0, 500000000, 0xFF);
                     pad_vibrate(&g_pads, 1, 500000000, 0xF0);
@@ -1207,7 +1207,7 @@ s32 script_op_actor_state(void) {
                 pad_vibrate(&g_pads, 0, 500000000, 0xFF);
                 pad_vibrate(&g_pads, 1, 500000000, 0xF0);
             }
-        } else if ((u16)flag_get_number(0x445, 2) == 2) {
+        } else if (flag_get_number(0x445, 2) == 2) {
             if (actor->info->owner == 0) {
                 pad_vibrate(&g_pads, 0, 0, 0xFF);
                 pad_vibrate(&g_pads, 1, 0, 0xF0);

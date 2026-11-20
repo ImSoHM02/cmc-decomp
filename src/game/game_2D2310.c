@@ -1229,7 +1229,7 @@ s32 script_op_actor_shake(void) {
     rot[3] = 1.0f;
     xform_turn_to_angles(actor, rot, 0, 0);
     if (g_script_data.step == 0 && g_settings.bit2) {
-        if ((u16)flag_get_number(0x445, 2) == 2) {
+        if (flag_get_number(0x445, 2) == 2) {
             if (actor->info->owner == 0) {
                 pad_vibrate(&g_pads, 0, 0x0EE6B280, 0xFF);
             } else {

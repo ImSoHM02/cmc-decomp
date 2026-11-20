@@ -127,7 +127,7 @@ s32 script_op_jump_if_player0_first(void) {
  * op[4..7], else op[0..3]; within each pair the menu side g_turn_order_winner picks the second. */
 s32 script_op_jump4_menu_side(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         if (g_turn_order_winner != 0) {
             g_script_data.pos += 6;
             g_script_data.pos += (s16)((op[7] << 8) | op[6]);
@@ -269,7 +269,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_menu_parts_take);
  * the stage's first set flag when its own is clear. */
 s32 script_op_stage_flag_count(void) {
     flag_clear(0x47D);
-    if ((u16)flag_get_number(0x445, 2) == 0) {
+    if (flag_get_number(0x445, 2) == 0) {
         if (g_battle_state.vars.stage == 1 || g_battle_state.vars.stage == 5) {
             s32 id = g_battle_state.vars.stage * 5 - 4;
             s32 i = 0;
@@ -655,7 +655,7 @@ s32 func_00381930(void) {
  * g_item_records_backup and g_part_records_backup; outside game mode 2 it also sets both players' 0x0E to the operand. */
 s32 script_op_battle_cards_backup(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if ((u16)flag_get_number(0x445, 2) != 2) {
+    if (flag_get_number(0x445, 2) != 2) {
         g_battle_state.players[0].unk0E = *op;
         g_battle_state.players[1].unk0E = *op;
     }
@@ -704,7 +704,7 @@ extern "C" {
  * then sets player 0's third to 999. */
 s32 script_op_player_values_set(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         g_battle_state.players[0].unk08 = 0;
         g_battle_state.players[0].unk0A = 0;
         g_battle_state.players[1].unk08 = 0;

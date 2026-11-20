@@ -820,7 +820,7 @@ s32 battle_card_parts_missing(u16 id, u8 side) {
     s32 off2;
     s32 j;
 
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         for (i = 0, off = base * 2; i < 5; i++, off += 2) {
             if (!(((u8 *)g_battle_state_copies.cur[side])[0xF08 + off] & 1)) {
                 return 1;
@@ -1426,7 +1426,7 @@ void battle_item_free(s32 index) {
     u8 player = g_battle_state.vars.side;
     UnkBattleItem *item;
 
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         item = &g_battle_state_copies.cur[player]->items[index];
         if (item->present) {
             battle_part_free(item->sub + item->id * 5);
@@ -1451,7 +1451,7 @@ void battle_part_free(s32 index) {
     u8 player = g_battle_state.vars.side;
     UnkBattlePart *part;
 
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         part = &g_battle_state_copies.cur[player]->parts[index];
         if (part->present) {
             part->present = 0;
@@ -1498,7 +1498,7 @@ u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag) {
         battle_part_take(id, level, value, 1);
         return 0x32;
     }
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         BattleState *state = g_battle_state_copies.cur[player];
 
         i = 0;
@@ -1557,7 +1557,7 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag) {
         part->flag12 = flag;
         part->unk0_8 = kind;
         part->unk0_1 = value;
-    } else if ((u16)flag_get_number(0x445, 2) == 2) {
+    } else if (flag_get_number(0x445, 2) == 2) {
         BattleState *state = g_battle_state_copies.cur[player];
 
         j = id * 5;

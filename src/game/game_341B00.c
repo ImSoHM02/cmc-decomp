@@ -570,7 +570,7 @@ void func_00343050(MsgBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
     MsgWindow *unit = battle_mgr_get_panel(g_battle_mgr, g_battle_mgr->objs[side]);
 
-    if ((u16)flag_get_number(0x445, 2) == 3) {
+    if (flag_get_number(0x445, 2) == 3) {
         msg_buf_put_u16(pkt, 0xF24);
     } else {
         msg_buf_put_u16(pkt, 0xF22);
@@ -588,17 +588,17 @@ void msg_field_card_slot(MsgBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
 
     battle_mgr_get_panel(g_battle_mgr, g_battle_mgr->objs[side]);
-    if ((u16)flag_get_number(0x445, 2) == 3) {
+    if (flag_get_number(0x445, 2) == 3) {
         msg_buf_put_u16(pkt, 0xF9E);
     } else {
         msg_buf_put_u16(pkt, 0xF9D);
     }
     if (flag_test(0x490)) {
-        if ((u16)flag_get_number(0x445, 2) == 3) {
+        if (flag_get_number(0x445, 2) == 3) {
             msg_buf_put_u16(pkt, 0x234);
             msg_buf_put_u16(pkt, 0x232);
             msg_buf_put_u16(pkt, 0x18);
-        } else if ((u16)flag_get_number(0x445, 2) == 2) {
+        } else if (flag_get_number(0x445, 2) == 2) {
             msg_buf_put_u16(pkt, 0x233);
             msg_buf_put_u16(pkt, 0x232);
             msg_buf_put_u16(pkt, 0x18);
@@ -607,11 +607,11 @@ void msg_field_card_slot(MsgBuf *pkt) {
             msg_buf_put_u16(pkt, 0x233);
             msg_buf_put_u16(pkt, 0xFFD0);
         }
-    } else if ((u16)flag_get_number(0x445, 2) == 3) {
+    } else if (flag_get_number(0x445, 2) == 3) {
         msg_buf_put_u16(pkt, 0x234);
         msg_buf_put_u16(pkt, 0x200);
         msg_buf_put_u16(pkt, 0x18);
-    } else if ((u16)flag_get_number(0x445, 2) == 2) {
+    } else if (flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x233);
         msg_buf_put_u16(pkt, 0x200);
         msg_buf_put_u16(pkt, 0x18);
@@ -808,7 +808,7 @@ s32 func_00343DB0(MsgBuf *pkt) {
 s32 func_00343E00(MsgBuf *pkt) {
     u16 value = g_battle_mgr->menus[7]->cursor;
 
-    if (flag_test(value + g_battle_state.vars.stage * 5 + 0x31C) && (u16)flag_get_number(0x445, 2) == 0) {
+    if (flag_test(value + g_battle_state.vars.stage * 5 + 0x31C) && flag_get_number(0x445, 2) == 0) {
         pkt->data[pkt->writePos++] = 1;
     } else {
         pkt->data[pkt->writePos++] = 0;
@@ -819,7 +819,7 @@ s32 func_00343E00(MsgBuf *pkt) {
 
 /* Screen op: two bytes, 5 and 5 in game mode 2, else 0x14 and 0x14. */
 s32 func_00343EC0(MsgBuf *pkt) {
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = 5;
         pkt->data[pkt->writePos++] = 5;
     } else {
@@ -840,7 +840,7 @@ s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text) {
     }
     pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].element];
     pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[0].element];
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x98 - (u16)msg_line_width(font, g_battle_state.unk8A0, 0) / 2);
         msg_buf_put_u16(pkt, 0x3F);
         msg_buf_put_text(text, g_battle_state.unk8A0);
@@ -859,12 +859,12 @@ s32 func_00344110(MsgBuf *pkt) {
     s32 index = g_battle_mgr->menus[7]->cursor % 5;
     s32 flag = index + g_battle_state.vars.stage * 5 - 5;
 
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = 0;
         pkt->data[pkt->writePos++] = 5;
         pkt->data[pkt->writePos++] = 5;
     } else {
-        if (flag_test(flag + 0x321) && (u16)flag_get_number(0x445, 2) == 0) {
+        if (flag_test(flag + 0x321) && flag_get_number(0x445, 2) == 0) {
             pkt->data[pkt->writePos++] = 1;
         } else {
             pkt->data[pkt->writePos++] = 0;
@@ -890,7 +890,7 @@ s32 script_op_opponent_name(MsgBuf *pkt, MsgBuf *text) {
         font = msg_window_init(mem, 0x280, 0x28);
     }
     card = g_stage_chars[(u8)(cursor->cursor % 5 + (g_battle_state.vars.stage * 5 - 5))];
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[1].element];
         pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[1].element];
         msg_buf_put_u16(pkt, 0x98 - (u16)msg_line_width(font, g_battle_state.players[0].unk2C, 0) / 2);

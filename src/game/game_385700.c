@@ -1160,7 +1160,7 @@ s32 script_op_jump_if_leader_knocked_out(void) {
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
     }
-    if (kind == 0x81 && (u16)flag_get_number(0x445, 2) == 2 && g_battle_state.vars.side == 1 && side->knockedOut != 0 && target->info->id == 0x115) {
+    if (kind == 0x81 && flag_get_number(0x445, 2) == 2 && g_battle_state.vars.side == 1 && side->knockedOut != 0 && target->info->id == 0x115) {
         g_script_data.pos += 1;
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
@@ -1202,7 +1202,7 @@ s32 script_op_jump_if_one_card_left(void) {
             return 1;
         }
     }
-    if (kind == 0x81 && (flag_get_number(0x445, 2) & 0xFFFF) == 2 && g_battle_state.vars.side == 1 &&
+    if (kind == 0x81 && flag_get_number(0x445, 2) == 2 && g_battle_state.vars.side == 1 &&
         state->knockedOut != 0 && target->info->id != 0x115) {
         count = 0;
         for (i = 1; i < 0xB; i++) {
@@ -1355,7 +1355,7 @@ s32 script_op_jump_unless_free_parts(void) {
 s32 script_op_4594B0_76(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if ((flag_get_number(0x445, 2) & 0xFFFF) != 2 && func_0037C660() == 0) {
+    if (flag_get_number(0x445, 2) != 2 && func_0037C660() == 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {

@@ -363,7 +363,7 @@ s32 script_op_nop_4171B0_0(void) {
 /* Unless flag 0x42D is set or game flags 0x445.. read 2, calls battle_side_start_script on g_side_sub_script
  * with the two operand bytes. Returns 0x81. */
 s32 script_op_side_start_script(void) {
-    if (flag_test(0x42D) != 0 || (flag_get_number(0x445, 2) & 0xFFFF) == 2) {
+    if (flag_test(0x42D) != 0 || flag_get_number(0x445, 2) == 2) {
         g_script_data.pos += 2;
         return 0x81;
     } else {
@@ -1230,7 +1230,7 @@ s32 script_op_stage_entry_to_side(void) {
     flag = g_battle_state.vars.stage * 5 - 4;
 
     for (; i < 5; i++, flag++) {
-        if ((flag_get_number(0x445, 2) & 0xFFFF) == 0) {
+        if (flag_get_number(0x445, 2) == 0) {
             if (flag_test(flag + 0x340) != 0 && cur == flag - 1) {
                 g_battle_state.vars.unk149 = flag - 1;
                 side->cursor = g_battle_state.vars.unk149 % 5;
@@ -1284,7 +1284,7 @@ s32 script_op_stage_entry_jump(void) {
  * else steps past it. */
 s32 script_op_stage_entry_jump_if_flag(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if ((flag_get_number(0x445, 2) & 0xFFFF) == 0 && flag_test(g_battle_state.vars.unk149 + 0x321) != 0) {
+    if (flag_get_number(0x445, 2) == 0 && flag_test(g_battle_state.vars.unk149 + 0x321) != 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
