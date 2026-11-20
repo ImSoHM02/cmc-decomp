@@ -496,6 +496,27 @@ prints K seeded random rows for the precision check (read their bodies and calle
 appends one checked pass to `config/renames.tsv` as a `# LANE, DATE` block. Then
 `python tools/rename.py --apply --dry-run` must refuse none of them.
 
+## Unit pages
+
+`docs/units/` holds one page per game unit and CodeWarrior runtime file, and an index
+(`docs/units/README.md`) that groups the units by subsystem and lists a few places to start
+reading. Each page gives the unit's opening comment, its range and counts, the functions other
+units call and the data tables that list its functions, its types and globals with their
+comments, every function in address order with the comment above it and its callers and callees,
+and links to the handbook sections that name the unit or its functions. The pages are generated
+from the names and comments in `src/`, `include/game/` and the split, and hold no game strings or
+data bytes:
+
+```
+python configure.py --split      # if asm/ is missing or stale
+python tools/unitdoc.py
+```
+
+Rerun it after a merge that changes names or comments, as with `tools/fnindex.py`, and commit
+`docs/units/` with the change. It is deterministic and takes a few seconds; pages of units that
+are gone are deleted. `--alchemy` adds the Alchemy units (about 3 MB more, mostly uncommented
+library functions; not committed by default), and `--out DIR` writes somewhere else.
+
 ## Struct views of one object
 
 Each game unit was matched on its own and declared its own partial "view" of the structs it
