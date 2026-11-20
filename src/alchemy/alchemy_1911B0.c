@@ -7470,10 +7470,13 @@ void igParticleArray::vfunc90() {
     }
 }
 
+/* Attaches the extension to a visual context. */
 void igPointSpriteExt::vfunc6C(igContext* context) {
     _context = (igVisualContext*)context;
 }
 
+/* Sets vertexArray up for count sprites drawn as six vertices (two triangles) each, keeping the
+   sprite centres in _vdata[16]; returns the bytes allocated. */
 #ifdef NON_MATCHING
 int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
     unsigned int i;
@@ -7531,6 +7534,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteE
 extern const igMatrix44f D_00437160; /* the identity matrix (alch206) */
 extern "C" void func_001A6970(igPointSpriteExt* ext);
 
+/* Begins sprite drawing: takes the context's vertex array and saves the model view matrix,
+   loading D_00437160 in its place; with _spriteSizeSpace 1 it also saves the projection and
+   loads an orthographic one (func_001A6970), else it keeps a copy of the old model view for
+   placing the corners. */
 void igPointSpriteExt::vfunc70() {
     _inSpriteMode = true;
     _vertexArray = _context->getVertexArray();
@@ -7545,6 +7552,8 @@ void igPointSpriteExt::vfunc70() {
     }
 }
 
+/* Ends sprite drawing: restores the saved model view matrix, and the projection when sizes are
+   in screen space. */
 void igPointSpriteExt::vfunc74() {
     _inSpriteMode = false;
     _context->vfunc320(1, &_previousModelview);
@@ -7759,6 +7768,7 @@ extern "C" void func_001A6970(igPointSpriteExt* ext) {
     func_001D9B90(&ext->_modelviewMatrix, &ext->_previousModelview, &ext->_modelviewMatrixFrustum);
 }
 
+/* Sets sprite index's centre. */
 void igPointSpriteExt::vfunc88(int index, const igVec3f* value) {
     igVec3f* positions = (igVec3f*)_vertexArray->_vdata[16];
     igVec3f* entry = positions ? &positions[index] : 0;
@@ -7767,6 +7777,7 @@ void igPointSpriteExt::vfunc88(int index, const igVec3f* value) {
     entry->z = value->z;
 }
 
+/* Copies sprite index's centre out. */
 void igPointSpriteExt::vfunc8C(int index, igVec3f* value) {
     igVec3f* positions = (igVec3f*)_vertexArray->_vdata[16];
     igVec3f* entry = positions ? &positions[index] : 0;
@@ -7775,26 +7786,32 @@ void igPointSpriteExt::vfunc8C(int index, igVec3f* value) {
     value->z = entry->z;
 }
 
+/* Sets sprite index's colour (packed) on all six of its vertices. */
 void igPointSpriteExt::vfunc90(int index, unsigned int color) {
     for (int i = 0; i < 6; i++) {
         _vertexArray->vfunc9C(index * 6 + i, color);
     }
 }
 
+/* Sets sprite index's colour (floats) on all six of its vertices. */
 void igPointSpriteExt::vfunc94(int index, const igVec4f* color) {
     for (int i = 0; i < 6; i++) {
         _vertexArray->vfuncA0(index * 6 + i, color);
     }
 }
 
+/* Returns sprite index's colour packed, from its first vertex. */
 unsigned int igPointSpriteExt::vfunc98(int index) {
     return _vertexArray->vfuncA4(index * 6);
 }
 
+/* Returns sprite index's colour as floats, from its first vertex. */
 void igPointSpriteExt::vfunc9C(int index, igVec4f* color) {
     _vertexArray->vfuncA8(index * 6, color);
 }
 
+/* Sets sprite index's texture coordinate for corner 0 (first vertex) or corner 1 (fourth
+   vertex), and copies the matching coordinate component into the other four vertices. */
 void igPointSpriteExt::vfuncA0(int corner, int index, const igVec2f* value) {
     igVec2f coord;
     if (corner == 0) {
@@ -7812,6 +7829,7 @@ void igPointSpriteExt::vfuncA0(int corner, int index, const igVec2f* value) {
     _vertexArray->vfuncC0(0, index * 6 + 4, &coord);
 }
 
+/* Copies sprite index's texture coordinate for corner 0 or 1 out. */
 void igPointSpriteExt::vfuncA4(int corner, int index, igVec2f* value) {
     if (corner == 0) {
         _vertexArray->vfuncC4(0, index * 6, value);
@@ -7820,6 +7838,7 @@ void igPointSpriteExt::vfuncA4(int corner, int index, igVec2f* value) {
     }
 }
 
+/* Returns a pointer to sprite index's texture coordinate for corner 0 or 1. */
 igVec2f* igPointSpriteExt::vfuncA8(int corner, int index) {
     if (corner == 0) {
         return _vertexArray->vfuncC8(0, index * 6);
@@ -15869,11 +15888,14 @@ void igPsx2ParticleArray::vfunc2C() {
     igParticleArray::vfunc2C();
 }
 
+/* Attaches the extension to a PS2 visual context. */
 void igPsx2PointSpriteExt::vfunc6C(igContext* context) {
     igPointSpriteExt::vfunc6C(context);
     _context = (igPsx2VisualContext*)context;
 }
 
+/* Draws count sprites from offset: through the base class's six-vertex path unless the array has
+   usage flag 0x10 (one vertex per sprite, expanded on the PS2). */
 void igPsx2PointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     if (!(_vertexArray->_usageFlags & 0x10)) {
         igPointSpriteExt::vfunc78(count, offset);
@@ -15888,11 +15910,13 @@ void igPsx2PointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     _context->vfunc110(0x1000, count, offset);
 }
 
+/* Sets the sprite size and sends half of it to the PS2 layer. */
 void igPsx2PointSpriteExt::setSpriteSize(float arg) {
     _spriteSize = arg;
     func_0024D050(arg * 0.5f);
 }
 
+/* Begins sprite drawing; the base class's path unless the array has usage flag 0x10. */
 void igPsx2PointSpriteExt::vfunc70() {
     _vertexArray = _context->getVertexArray();
     if (!(_vertexArray->_usageFlags & 0x10)) {
@@ -15905,6 +15929,7 @@ void igPsx2PointSpriteExt::vfunc70() {
     _inSpriteMode = true;
 }
 
+/* Ends sprite drawing; the base class's path unless the array has usage flag 0x10. */
 void igPsx2PointSpriteExt::vfunc74() {
     if (!(_vertexArray->_usageFlags & 0x10)) {
         igPointSpriteExt::vfunc74();
@@ -15916,6 +15941,8 @@ void igPsx2PointSpriteExt::vfunc74() {
     _inSpriteMode = false;
 }
 
+/* Sets vertexArray up for count sprites: one vertex per sprite with usage flag 0x10 when slot
+   0xAC accepts the format, else the base class's six-vertex layout. */
 int igPsx2PointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
     _vertexArray = vertexArray;
     if (!vfuncAC(format)) {
@@ -15933,6 +15960,7 @@ bool igPsx2PointSpriteExt::vfuncAC(unsigned int* format) {
     return _spriteSizeSpace != 1;
 }
 
+/* Sets sprite index's centre (the vertex itself with usage flag 0x10). */
 void igPsx2PointSpriteExt::vfunc88(int index, const igVec3f* value) {
     if (_vertexArray->_usageFlags & 0x10) {
         _vertexArray->vfunc6C(index, value);
@@ -15941,6 +15969,7 @@ void igPsx2PointSpriteExt::vfunc88(int index, const igVec3f* value) {
     }
 }
 
+/* Copies sprite index's centre out (the vertex itself with usage flag 0x10). */
 void igPsx2PointSpriteExt::vfunc8C(int index, igVec3f* value) {
     if (_vertexArray->_usageFlags & 0x10) {
         _vertexArray->vfunc70(index, value);
@@ -15949,6 +15978,7 @@ void igPsx2PointSpriteExt::vfunc8C(int index, igVec3f* value) {
     }
 }
 
+/* Sets sprite index's colour (packed); one vertex with usage flag 0x10. */
 void igPsx2PointSpriteExt::vfunc90(int index, unsigned int color) {
     if (_vertexArray->_usageFlags & 0x10) {
         _vertexArray->vfunc9C(index, color);
@@ -15957,6 +15987,7 @@ void igPsx2PointSpriteExt::vfunc90(int index, unsigned int color) {
     }
 }
 
+/* Sets sprite index's colour (floats); one vertex with usage flag 0x10. */
 void igPsx2PointSpriteExt::vfunc94(int index, const igVec4f* color) {
     if (_vertexArray->_usageFlags & 0x10) {
         _vertexArray->vfuncA0(index, color);
@@ -15965,6 +15996,7 @@ void igPsx2PointSpriteExt::vfunc94(int index, const igVec4f* color) {
     }
 }
 
+/* Returns sprite index's colour packed. */
 unsigned int igPsx2PointSpriteExt::vfunc98(int index) {
     if (_vertexArray->_usageFlags & 0x10) {
         return _vertexArray->vfuncA4(index);
@@ -15973,6 +16005,7 @@ unsigned int igPsx2PointSpriteExt::vfunc98(int index) {
     }
 }
 
+/* Returns sprite index's colour as floats. */
 void igPsx2PointSpriteExt::vfunc9C(int index, igVec4f* color) {
     if (_vertexArray->_usageFlags & 0x10) {
         _vertexArray->vfuncA8(index, color);
@@ -15981,6 +16014,8 @@ void igPsx2PointSpriteExt::vfunc9C(int index, igVec4f* color) {
     }
 }
 
+/* Sets sprite index's texture coordinate for corner 0 or 1; with usage flag 0x10 the two corners
+   are texture coordinate sets 0 and 1 of the vertex. */
 void igPsx2PointSpriteExt::vfuncA0(int corner, int index, const igVec2f* value) {
     if (_vertexArray->_usageFlags & 0x10) {
         igVec2f coord0;
@@ -16003,6 +16038,7 @@ void igPsx2PointSpriteExt::vfuncA0(int corner, int index, const igVec2f* value) 
     }
 }
 
+/* Copies sprite index's texture coordinate for corner 0 or 1 out. */
 void igPsx2PointSpriteExt::vfuncA4(int corner, int index, igVec2f* value) {
     if (_vertexArray->_usageFlags & 0x10) {
         _vertexArray->vfuncC4(corner, index, value);
@@ -16011,6 +16047,7 @@ void igPsx2PointSpriteExt::vfuncA4(int corner, int index, igVec2f* value) {
     }
 }
 
+/* Returns a pointer to sprite index's texture coordinate for corner 0 or 1. */
 igVec2f* igPsx2PointSpriteExt::vfuncA8(int corner, int index) {
     if (_vertexArray->_usageFlags & 0x10) {
         return _vertexArray->vfuncC8(corner, index);
@@ -18454,6 +18491,7 @@ igMetaObject* igPointSpriteExt::getMeta() {
     return _Meta;
 }
 
+/* Whether the format can be drawn as hardware sprites; false in the base class. */
 bool igPointSpriteExt::vfuncAC(unsigned int* format) {
     return false;
 }
