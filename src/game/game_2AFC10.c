@@ -86,17 +86,20 @@ typedef struct FileTableEntry {
 typedef struct FileLoad {
     /* 0x00 */ s32 state; /* 0 free, 7 loaded */
     /* 0x04 */ s32 data;
-    /* 0x08 */ char pad08[8];
+    /* 0x08 */ s32 unk08;
+    /* 0x0C */ s32 unk0C;
     /* 0x10 */ s32 size;
     /* 0x14 */ u16 unk14;
     /* 0x16 */ u16 unk16;
-    /* 0x18 */ char pad18[4];
+    /* 0x18 */ u32 start; /* the file's offset in its archive plus the caller's offset (func_002B2300) */
 } FileLoad;
 
 /* g_file_loader: the 32 archives' disc positions (file_init), then the load slots. */
 typedef struct FileLoader {
     /* 0x000 */ char pad000[0x108];
-    /* 0x108 */ FileLoad slots[1];
+    /* 0x108 */ FileLoad slots[64];
+    /* 0x808 */ u32 unk808; /* advanced modulo 64 by each load func_002B2300 starts */
+    /* 0x80C */ u32 searchStart; /* the slot the free-slot search starts from */
 } FileLoader;
 
 typedef struct UnkVec3f {
@@ -107,6 +110,7 @@ extern "C" {
 
 void camera_node_free_points(CamNode *strip);
 void func_0014F780(void *block);
+void *func_0014F460(s32 size, s32 align);
 
 extern const char *D_00470C98;
 extern const float D_004373E0[4];
@@ -724,9 +728,59 @@ u32 func_002B20A0(s32 id) {
  * the id); returns the load handle or -1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_record_load);
 
-/* Another form of file_load_start with two more arguments, used by the sound code (game_2FC0B0);
- * it calls func_0014F460. Its role beyond taking a load slot is not worked out. */
+#ifdef NON_MATCHING
+/* NonMatching: a branch-slot nop (compiler 33b) and the start offset's mask; see docs/hard-functions.md */
+/* Another form of file_load_start, used by the sound code (game_2FC0B0): takes a free load slot of
+ * the 64 (searching from searchStart) for file `index` of archive `table`, from `offset` bytes into
+ * the file and at most `maxSize` bytes of its whole sectors. Returns the slot, -1 when none is free
+ * or func_0014F460 fails for a NULL `dest` (its block is not kept), -2 when nothing is left to read. */
+extern "C" s32 func_002B2300(s32 dest, s32 table, u16 index, s32 offset, u32 maxSize) {
+    u32 slot = g_file_loader.searchStart;
+    u32 i;
+    FileTableEntry *entry;
+    u32 size;
+
+    for (i = 0; i < 64; i++) {
+        if (g_file_loader.slots[slot].state == 0) {
+            break;
+        }
+        slot++;
+        if (slot >= 64) {
+            slot = 0;
+        }
+    }
+    if (i == 64) {
+        slot = -1;
+    }
+    if (slot != -1) {
+        g_file_loader.slots[slot].unk14 = table & 0x1F;
+        g_file_loader.slots[slot].unk16 = index;
+        entry = g_archive_tables[table] + index;
+        g_file_loader.slots[slot].start = entry->offset + offset;
+        size = ((entry[1].offset - entry[0].offset + 0x7FF) & ~0x7FF) - offset;
+        size = (maxSize < size) ? maxSize : size;
+        g_file_loader.slots[slot].data = dest;
+        g_file_loader.slots[slot].unk08 = 0;
+        g_file_loader.slots[slot].size = size;
+        if (size != 0) {
+            if (dest == 0 && func_0014F460(size, 0x40) == NULL) {
+                return -1;
+            }
+            g_file_loader.slots[slot].unk0C = 0;
+            g_file_loader.slots[slot].state = 1;
+            g_file_loader.unk808++;
+            if (g_file_loader.unk808 >= 64) {
+                g_file_loader.unk808 = 0;
+            }
+            return slot;
+        }
+        return -2;
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2300);
+#endif
 
 /* Unpacks `src` into `dest`: flag bytes pick literal bytes or copies from earlier output, an
  * 0xFF flag byte meaning eight literals. Returns the end of the output. */

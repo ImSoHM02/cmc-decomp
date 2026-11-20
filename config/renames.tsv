@@ -4968,3 +4968,5 @@ func_003322F0	anim_track_set_frame_range	function	fold13	AnimTrack slot 0x20 (__
 func_00331660	timed_track_set_frame_range	function	fold13	TimedTrack slot 0x20 (__vt__10TimedTrack + 0x20): sets the time to the start frame and the end to the target length at 0xB0 (the end argument is unused), and unpauses (clears flag 8)
 func_003323E0	anim_track_setup	function	fold13	AnimTrack slot 0x24: calls slot 0x20 with the range, setMode, stores 0x90 and an end time of at least 0 (frames and nanoseconds), clears flag 8; read19 called it the set-up (entry_chain_track_setup)
 func_00331780	timed_track_setup	function	fold13	TimedTrack slot 0x24 (__vt__10TimedTrack + 0x24): calls slot 0x20 and setMode (mode & 3), then stores 0x90 and the end time at 0x94 (-1 when 0, -2 below -1) like anim_track_setup
+# cdraft12, 2026-11-20
+func_002B2300	file_load_start_at	function	cdraft12	takes a free load slot of the 64 for file index of archive table from an offset into the file, at most maxSize bytes of its whole sectors (func_0014F460 for a NULL dest); returns the slot, -1 or -2
