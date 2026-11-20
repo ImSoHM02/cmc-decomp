@@ -700,7 +700,7 @@ s32 func_0036AA70(void *self, s32 side) {
     return value;
 }
 
-/* Applies one step of a board timer (script_op_4243C0_78 calls it while the timer's count is above 1): it changes
+/* Applies one step of a board timer (script_op_board_timers_step calls it while the timer's count is above 1): it changes
  * cell values through board_cell_side_value_add/board_cell_side_value_add_at and can set an actor's card (actor_set_card). Details not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_timer_step);
 

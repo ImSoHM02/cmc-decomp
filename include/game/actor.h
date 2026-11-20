@@ -321,7 +321,7 @@ extern "C" {
 extern UnkActor g_board_actors[32];
 
 /* The 0x18 bytes after the actors (actors_init clears them with the actors), one object:
- * script_op_424590_7 reloads `selected` after a store to the attack block. */
+ * script_op_selected_hit reloads `selected` after a store to the attack block. */
 typedef struct UnkActorBlock {
     /* 0x00 */ UnkActor *savedAttacker;
     /* 0x04 */ UnkActor *savedTarget;
@@ -336,7 +336,7 @@ typedef struct UnkActorBlock {
 extern UnkActorBlock D_00503230;
 
 /* A stack actor (__ct__12UnkActorBaseFv constructs it) with its id list and its own card data
- * behind it, `info` pointed at `infoData` (script_op_424590_7, script_op_4594B0_43, func_00393A40,
+ * behind it, `info` pointed at `infoData` (script_op_selected_hit, script_op_4594B0_43, func_00393A40,
  * script_op_item_list_toggle). */
 typedef struct UnkTempActor {
     /* 0x000 */ igVec4f pos;

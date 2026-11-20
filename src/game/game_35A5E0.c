@@ -117,7 +117,7 @@ typedef struct BoardCell {
     /* 0x0F: padding, not copied with the cell (board_grid_resize) */
 } BoardCell;
 
-/* The board's 8-byte timers at 0xFE (script opcode script_op_4243C0_78 counts them down). */
+/* The board's 8-byte timers at 0xFE (script opcode script_op_board_timers_step counts them down). */
 typedef struct BoardTimer {
     /* 0x00 */ u8 used : 1;
     /* 0x01 */ char pad01[7];
@@ -151,7 +151,7 @@ typedef struct UnkBoardData {
 typedef void (*UnkActorStep1)(UnkActor *actor);
 typedef void (*UnkActorStep)(UnkActor *actor, s32 arg1);
 
-/* The objects of the table D_005055B8 (func_003A4780 is their deleting destructor). */
+/* The objects of the table g_hit_areas (func_003A4780 is their deleting destructor). */
 typedef struct UnkObj3A4780 UnkObj3A4780;
 
 /* The board at g_board (0x500 bytes). */
@@ -223,7 +223,7 @@ extern Board *g_board;
 extern void *D_005055C0;
 extern void *g_light_set;
 extern void *g_scene;
-extern UnkObj3A4780 **D_005055B8;
+extern UnkObj3A4780 **g_hit_areas;
 
 void func_0014F610(void *p);
 UnkObjRef func_002143F0(AttrSetView *owner, s32 index);
@@ -303,8 +303,8 @@ BoardGrid *func_00360E80(void *mem, u8 *data);
 void board_grid_resize(BoardGrid *size, s32 w, s32 h);
 void board_add_terrain_bonus(Board *board);
 void scene_set_clear_color(void *arg0, UnkColor color);
-void func_00379360(DebugFont *view, UnkVec4 *range, s32 arg2, s32 arg3);
-void func_00379400(DebugFont *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
+void fogset_set_color(DebugFont *view, UnkVec4 *range, s32 arg2, s32 arg3);
+void fogset_set_range(DebugFont *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 s32 flag_test(u16 flag);
 s32 board_cell_index_at(Board *board, UnkWorldPos pos);
 extern DebugFont *g_fog_set;
@@ -545,7 +545,7 @@ void board_load(Board *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *data) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_load);
 #endif
 
-/* Clears the board: deletes the objects of D_005055B8, the cell lists, the stage entries it
+/* Clears the board: deletes the objects of g_hit_areas, the cell lists, the stage entries it
  * made, the grids and the references, and releases the references through g_scene. */
 #ifdef NON_MATCHING
 void board_clear(Board *board, s32 flags) {
@@ -554,9 +554,9 @@ void board_clear(Board *board, s32 flags) {
     UnkObj3A4780 **slot;
     StageEntry *entry;
 
-    if (D_005055B8 != NULL) {
+    if (g_hit_areas != NULL) {
         for (i = 0; i < 64; i++) {
-            slot = &D_005055B8[i];
+            slot = &g_hit_areas[i];
             if (*slot != NULL) {
                 if (*slot != NULL) {
                     func_003A4780(*slot, 1);
@@ -793,8 +793,8 @@ void board_build_grids(Board *board, u8 *data) {
     size = board->grids[board->gridIndex];
     if (size->unk30 > 0.0f) {
         range = size->unk20;
-        func_00379360(g_fog_set, &range, 0, 0);
-        func_00379400(g_fog_set, 0, 0, board->grids[board->gridIndex]->unk30,
+        fogset_set_color(g_fog_set, &range, 0, 0);
+        fogset_set_range(g_fog_set, 0, 0, board->grids[board->gridIndex]->unk30,
                       board->grids[board->gridIndex]->unk34);
         g_fog_set->camera->update(1);
     }
@@ -1483,7 +1483,7 @@ void func_003651C0(u8 index, u8 mode) {
             }
         }
     }
-    if (!actor->bits155.bit0 && D_005055B8 != NULL && func_003A4EF0(D_005055B8) > 0) {
+    if (!actor->bits155.bit0 && g_hit_areas != NULL && func_003A4EF0(g_hit_areas) > 0) {
         actor->bits155.bit0 = 1;
     }
 }

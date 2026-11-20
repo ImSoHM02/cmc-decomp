@@ -9,7 +9,7 @@
 /* Battle-screen file: an int list (0x341B00-intlist_get), then the handlers that fill the
  * battle screens' message buffers. func_00341DC0-func_00343610 are the table g_msg_field_handlers,
  * which func_00306850 calls for message code 0x10 (byte 2 picks the handler) to append a
- * field's bytes; func_00343AF0 on are the first entries of g_battle_screen_ops, which func_0037B090
+ * field's bytes; func_00343AF0 on are the first entries of g_battle_screen_ops, which script_op_battle_screen
  * calls by g_script_subop with a battle-screen slot's buffer, its text buffer and the
  * script operands. A buffer is a MsgBuf (game/message.h): a byte stream with a read
  * position at 0x00 and a write position at 0x04; msg_buf_put_u16 (a u16),

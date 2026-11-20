@@ -17,7 +17,7 @@
  * colour, sounds, the three pad cursor movers), the scene fog object FogSet and its colour and
  * range setters, and three sub-opcode tables with their dispatchers: jtbl_004171B0
  * (func_003795D0: side cursor and actor-menu glue, option bits, attack result flags),
- * jtbl_00417480 (func_0037B1A0: choice and settings menus) and jtbl_004174A0 (func_0037C950:
+ * jtbl_00417480 (script_op_menu: choice and settings menus) and jtbl_004174A0 (func_0037C950:
  * the stage page and entry select, two chance rolls and a shuffled menu). */
 
 /* A flag byte with a three-bit field (view of D_00505222). */
@@ -38,17 +38,17 @@ typedef struct UnkScriptTimer {
 } UnkScriptTimer;
 
 /* A seven-bit chance and the outcome of its roll (g_chance, D_005051D1). */
-typedef struct UnkChance {
+typedef struct Chance {
     u8 percent : 7;
     u8 failed : 1;
-} UnkChance;
+} Chance;
 
-typedef struct UnkFadeColor {
+typedef struct FogColor {
     f32 r;
     f32 g;
     f32 b;
     f32 a;
-} UnkFadeColor;
+} FogColor;
 
 extern "C" {
 s32 rand_n(s32 range);
@@ -66,7 +66,7 @@ extern UnkBits8 D_00505221;
 extern u8 D_00505386;
 extern char D_00505380[];
 extern u8 D_005051C4;
-extern UnkChance g_chance[2];
+extern Chance g_chance[2];
 extern u8 D_004933B0[];
 extern UnkActor g_board_actors[];
 extern u8 D_005051B0[];
@@ -103,25 +103,25 @@ s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
 
 void func_00378090(UnkActor *actor);
-void func_00378140(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear);
-s32 script_op_4171B0_4(void);
+void battle_side_setup_list(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear);
+s32 script_op_side_sync_menu(void);
 s32 script_op_4171B0_9(void);
-s32 script_op_4171B0_13(void);
-s32 script_op_4171B0_16(void);
-s32 func_0037B090(void);
-s32 script_op_4174A0_11(void);
-s32 script_op_4174A0_12(void);
+s32 script_op_actor_menu_skip_flagged(void);
+s32 script_op_attack_set_result_flags(void);
+s32 script_op_battle_screen(void);
+s32 script_op_roll_chances(void);
+s32 script_op_shuffle_init(void);
 void *operator_new(u32 size);
-void func_00378280(u8 side);
-void func_003782D0(u8 side, s16 a, s16 b, const UnkBytes4 *arg3);
-void func_00378300(u8 side, s32 i, s16 v);
-void func_00378330(u8 side, s32 i);
-void func_00379360(FogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
-void func_00379400(FogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y);
-void func_003794E0(void *value, FogSet *fade);
-void func_003794F0(FogSet *fade);
-s32 func_00379550(s32 *ref, s32 arg);
-s32 func_00379590(s32 *ref);
+void battle_side_clear(u8 side);
+void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *arg3);
+void battle_side_set_sound(u8 side, s32 i, s16 v);
+void battle_side_play_sound(u8 side, s32 i);
+void fogset_set_color(FogSet *fade, const FogColor *color, s32 arg2, s32 arg3);
+void fogset_set_range(FogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y);
+void fogset_range_done(void *value, FogSet *fade);
+void fogset_apply(FogSet *fade);
+s32 fogset_attach_node(s32 *ref, s32 arg);
+s32 fogset_detach_node(s32 *ref);
 s32 func_003795D0(void);
 s32 script_op_4171B0_0(void);
 s32 script_op_4171B0_1(void);
@@ -129,23 +129,23 @@ s32 script_op_4171B0_2(void);
 s32 script_op_4171B0_3(void);
 s32 script_op_4171B0_5(void);
 s32 script_op_4171B0_6(void);
-s32 script_op_4171B0_11(void);
-s32 script_op_4171B0_12(void);
+s32 script_op_side_cursor_to_value(void);
+s32 script_op_side_cursor_from_value(void);
 s32 script_op_4171B0_14(void);
 s32 script_op_4171B0_15(void);
 s32 script_op_4171B0_17(void);
 s32 script_op_4171B0_18(void);
-s32 func_0037B1A0(void);
-s32 script_op_417480_0(void);
+s32 script_op_menu(void);
+s32 script_op_ring_set_cursor(void);
 s32 func_0037C950(void);
-s32 script_op_4174A0_0(void);
-s32 script_op_4174A0_1(void);
-s32 script_op_4174A0_2(void);
-s32 script_op_4174A0_5(void);
-s32 script_op_4174A0_6(void);
-s32 script_op_4174A0_7(void);
-s32 script_op_4174A0_9(void);
-s32 script_op_4174A0_10(void);
+s32 script_op_stage_page_to_side(void);
+s32 script_op_stage_page_from_side(void);
+s32 script_op_stage_page_set(void);
+s32 script_op_stage_entry_from_side(void);
+s32 script_op_stage_entry_jump(void);
+s32 script_op_stage_entry_jump_if_flag(void);
+s32 script_op_stage_entry_set(void);
+s32 script_op_stage_page_jump(void);
 s32 script_op_4174A0_14(void);
 s32 script_op_4174A0_15(void);
 }
@@ -172,7 +172,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378090);
 /* Sets up the list on side record `side` (optionally cleared first): entry count, rows and
  * columns, with the page count (0x00) and the rows per column (0x07) rounded up, two bytes at
  * 0x08/0x09 and the list position at 0x18/0x1A; marks the side's object shown (0x1464-0x1466). */
-void func_00378140(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear) {
+void battle_side_setup_list(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear) {
     BattleObj *obj = g_battle_mgr->objs[side];
     UnkBattleSide *rec = g_battle_mgr->sides[side];
     if (clear != 0) {
@@ -200,8 +200,8 @@ void func_00378140(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u
 }
 
 /* Clears side record `side` (0x78 bytes) and the byte 0x1464 of its object that
- * func_00378140 sets. */
-void func_00378280(u8 side) {
+ * battle_side_setup_list sets. */
+void battle_side_clear(u8 side) {
     BattleObj *obj = g_battle_mgr->objs[side];
     memset(g_battle_mgr->sides[side], 0, 0x78);
     obj->unk1464 = 0;
@@ -210,36 +210,36 @@ void func_00378280(u8 side) {
 /* Stores two 16-bit values at 0x14/0x16 and the four colour bytes at 0x1C of side record
  * `side` (script_op_416240_1 passes them from its operands). What 0x14/0x16 mean is open. */
 #ifdef NON_MATCHING
-void func_003782D0(u8 side, s16 a, s16 b, const UnkBytes4 *color) {
+void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *color) {
     UnkBattleSide *rec = g_battle_mgr->sides[side];
     rec->unk14 = a;
     rec->unk16 = b;
     memcpy(&rec->unk1C, color, 4);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_003782D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", battle_side_set_color);
 #endif
 
 /* Sets sound `sound` (0xFFFF for none) in slot `slot` of side record `side`'s five sound ids
  * at 0x6C. */
-void func_00378300(u8 side, s32 slot, s16 sound) {
+void battle_side_set_sound(u8 side, s32 slot, s16 sound) {
     g_battle_mgr->sides[side]->unk6C[slot] = sound;
 }
 
 /* Plays sound slot `slot` of side record `side` unless it is 0xFFFF; script_op_416240_2 plays
  * slot 0 when the list choice is confirmed. */
-void func_00378330(u8 side, s32 slot) {
+void battle_side_play_sound(u8 side, s32 slot) {
     u16 sound = g_battle_mgr->sides[side]->unk6C[slot];
     if (sound != 0xFFFF) {
         snd_channel_play_scaled(sound, 0x40, 0, 120.0f);
     }
 }
 
-/* func_00378390, func_00378830 and func_00378C20 move side record `side`'s list cursor from
+/* battle_side_move_cursor, func_00378830 and func_00378C20 move side record `side`'s list cursor from
  * the pad (g_pad) with a sound. script_op_416240_2 picks func_00378830 when its button mask has
- * 0x20, func_00378C20 when it has 0x800, else func_00378390; how the three layouts differ has
+ * 0x20, func_00378C20 when it has 0x800, else battle_side_move_cursor; how the three layouts differ has
  * not been worked out. */
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378390);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", battle_side_move_cursor);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378830);
 
@@ -267,13 +267,13 @@ FogSet::~FogSet() {
 }
 
 extern "C" {
-void func_00379360(FogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
+void fogset_set_color(FogSet *fade, const FogColor *color, s32 arg2, s32 arg3);
 }
 
 /* Sets the fog colour: at once (kept at 0x0C and copied into the igFogAttr with alpha 1) when
  * `frames` is 0, else animated there over `frames` with anim_value_start (mode `arg3`). */
-void func_00379360(FogSet *fade, const UnkFadeColor *color, s32 frames, s32 arg3) {
-    UnkFadeColor c = *color;
+void fogset_set_color(FogSet *fade, const FogColor *color, s32 frames, s32 arg3) {
+    FogColor c = *color;
     if (frames == 0) {
         fade->r = c.r;
         fade->g = c.g;
@@ -286,9 +286,9 @@ void func_00379360(FogSet *fade, const UnkFadeColor *color, s32 frames, s32 arg3
 }
 
 /* Sets the fog's near and far distances: at once (also into the igFogAttr) when `frames` is 0,
- * else animated over `frames`, with func_003794E0 called when the animation ends so that
- * func_003794F0 copies the values. */
-void func_00379400(FogSet *fade, s32 frames, s32 arg2, f32 x, f32 y) {
+ * else animated over `frames`, with fogset_range_done called when the animation ends so that
+ * fogset_apply copies the values. */
+void fogset_set_range(FogSet *fade, s32 frames, s32 arg2, f32 x, f32 y) {
     f32 *anim;
     if (frames == 0) {
         fade->fogNear = x;
@@ -303,19 +303,19 @@ void func_00379400(FogSet *fade, s32 frames, s32 arg2, f32 x, f32 y) {
             anim = &fade->fogFar;
         }
         if (anim != 0) {
-            anim_set_callback(anim, func_003794E0, fade);
+            anim_set_callback(anim, fogset_range_done, fade);
         }
     }
 }
 
-/* Animation callback of func_00379400: marks the new range pending (flags bit 0). */
-void func_003794E0(void *value, FogSet *fade) {
+/* Animation callback of fogset_set_range: marks the new range pending (flags bit 0). */
+void fogset_range_done(void *value, FogSet *fade) {
     fade->flags |= 1;
 }
 
 /* Called each frame by game_systems_update: once the fog state is enabled, copies the kept
  * near/far and colour into the igFogAttr and clears the pending bit. */
-void func_003794F0(FogSet *fade) {
+void fogset_apply(FogSet *fade) {
     if (fade->state->_enabled) {
         fade->fog->setRange(fade->fogNear, fade->fogFar);
         fade->fog->_color.set(fade->r, fade->g, fade->b, 1.0f);
@@ -325,7 +325,7 @@ void func_003794F0(FogSet *fade) {
 
 /* Hangs `node` under the fog's attribute set (the FogSet's first word, func_00214250) and
  * returns the set as the new root, or returns `node` when there is no set (func_002A9CD0). */
-s32 func_00379550(s32 *ref, s32 node) {
+s32 fogset_attach_node(s32 *ref, s32 node) {
     if (*ref != 0) {
         func_00214250((void *)*ref, node);
         node = *ref;
@@ -335,7 +335,7 @@ s32 func_00379550(s32 *ref, s32 node) {
 
 /* Takes the first child back out of the fog's attribute set (func_00214590) after the
  * traversal of func_002A9CD0 and returns it (0 when there is no set). */
-s32 func_00379590(s32 *ref) {
+s32 fogset_detach_node(s32 *ref) {
     s32 v = 0;
     if (*ref != 0) {
         v = **(s32 **)(*(s32 *)(*ref + 0x1C) + 0x10);
@@ -391,7 +391,7 @@ s32 script_op_4171B0_3(void) {
  * op[1]: 0 and 2 load the cursor, count and scroll from the menu (2 also steps the menu index
  * back a row when it is past the end), 1 stores cursor and scroll back, 4 and 5 store and load
  * the cursor through menu.values[2], 6 makes the menu's actor current, 7 recomputes base. */
-s32 script_op_4171B0_4(void) {
+s32 script_op_side_sync_menu(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     BattleObj *obj = g_battle_mgr->objs[op[0]];
     UnkBattleSide *s = g_battle_mgr->sides[op[0]];
@@ -497,7 +497,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_9);
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_10);
 
 /* menu.values[op[1]] = side record op[0]'s cursor. */
-s32 script_op_4171B0_11(void) {
+s32 script_op_side_cursor_to_value(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     g_actor_set.menu.values[op[1]] = g_battle_mgr->sides[op[0]]->unk0A;
     g_script_data.pos += 2;
@@ -505,7 +505,7 @@ s32 script_op_4171B0_11(void) {
 }
 
 /* Side record op[0]'s cursor and base = menu.values[op[1]]. */
-s32 script_op_4171B0_12(void) {
+s32 script_op_side_cursor_from_value(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkBattleSide *s = g_battle_mgr->sides[op[0]];
     s->unk0A = g_actor_set.menu.values[op[1]];
@@ -517,7 +517,7 @@ s32 script_op_4171B0_12(void) {
 /* Moves the actor menu's index forward (wrapping) to the first actor of the order D_004933B0
  * without flags bit 0, keeping it when every one has the bit, then keeps it inside the five
  * visible rows (scroll at menu.unk04; 0 when there are fewer than six). */
-s32 script_op_4171B0_13(void) {
+s32 script_op_actor_menu_skip_flagged(void) {
     u16 start = g_actor_set.menu.index;
     s32 i;
     for (i = 0; i < g_actor_set.menu.count; i++) {
@@ -560,7 +560,7 @@ s32 script_op_4171B0_15(void) {
  * (0x4D0 for card 0x115) if the damage reached half its maximum HP without a knock-out, and
  * 0x4CD (0x4CE for card 0x115) on a knock-out. */
 #ifdef NON_MATCHING
-s32 script_op_4171B0_16(void) {
+s32 script_op_attack_set_result_flags(void) {
     AttackSideState *state = &g_attack.attackerState;
     if (state->damage * 100 >= g_attack.target->maxHp * 50 && state->knockedOut == 0) {
         UnkActorInfo *info = g_attack.target->info;
@@ -585,7 +585,7 @@ s32 script_op_4171B0_16(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_16);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_attack_set_result_flags);
 #endif
 
 s32 script_op_4171B0_17(void) {
@@ -602,7 +602,7 @@ s32 script_op_4171B0_18(void) {
  * g_battle_mgr (or creates it, 0x1210 bytes each) and runs screen handler args[0] of
  * g_battle_screen_ops on it with the operands; returns the handler's result. */
 #ifdef NON_MATCHING
-s32 func_0037B090(void) {
+s32 script_op_battle_screen(void) {
     s32 i = g_script_data.args[1];
     MsgBuf *text = g_battle_mgr->texts[i];
     if (text != 0) {
@@ -627,18 +627,18 @@ s32 func_0037B090(void) {
     return g_battle_screen_ops[g_script_data.args[0]](g_battle_mgr->texts[i], g_battle_mgr->texts2[i], g_script_data.code + g_script_data.pos);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037B090);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_battle_screen);
 #endif
 
 /* Script opcode (pointer at 0x004159DC in the opcode table): runs sub-opcode args[0] of
  * jtbl_00417480, the choice and settings menus. */
-s32 func_0037B1A0(void) {
+s32 script_op_menu(void) {
     return jtbl_00417480[g_script_data.args[0]]();
 }
 
 /* Puts side 0's cursor on the operand (also kept in register 7) and redraws side 0's ring
  * text with message 0x31F. */
-s32 script_op_417480_0(void) {
+s32 script_op_ring_set_cursor(void) {
     s32 id;
     g_script_data.regs[7].w = g_script_data.code[g_script_data.pos];
     id = g_script_data.regs[7].w;
@@ -662,14 +662,14 @@ extern "C" {
 extern s32 D_00504120;
 void script_op_ring_text_ids(MsgBuf *a, MsgBuf *b, s32 arg);
 void func_003563C0(MsgBuf *a, MsgBuf *b, s32 arg);
-s32 script_op_417480_2(void);
+s32 script_op_ring_choice(void);
 }
-extern "C" s32 script_op_417480_1(void);
+extern "C" s32 script_op_choice_timed(void);
 /* Script opcode (steps in g_script_data.step): a two-way choice with a 900-frame timeout
  * (D_00504118; the choice D_00504110 starts at 3 when it runs out). Up (0x10) and down (0x40)
  * move it, 0x4000 confirms and stores it in option bits 1-2 of byte 1; then a jump through the
  * table of 16-bit offsets after the opcode, indexed by the choice. */
-s32 script_op_417480_1(void) {
+s32 script_op_choice_timed(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     switch (g_script_data.step) {
@@ -742,7 +742,7 @@ s32 script_op_417480_1(void) {
  * confirms, a 900-frame timeout (D_00504120) picks entry 6; then a jump through the table of
  * 16-bit offsets after the opcode, indexed by the cursor. */
 #ifdef NON_MATCHING
-s32 script_op_417480_2(void) {
+s32 script_op_ring_choice(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = g_battle_mgr->sides[0]->unk0A;
     s32 count = flag_test(0x4DC) != 0 ? 6 : 5;
@@ -817,7 +817,7 @@ s32 script_op_417480_2(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_2);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_ring_choice);
 #endif
 
 extern "C" s32 script_op_417480_3(void);
@@ -890,7 +890,7 @@ typedef struct UnkPadView {
 extern "C" {
 void snd_queue_command(u32 command);
 void script_op_settings_marks(MsgBuf *a, MsgBuf *b, s32 arg);
-s32 script_op_417480_4(void);
+s32 script_op_settings_menu(void);
 }
 extern "C" UnkPadView *g_pad;
 extern "C" u8 g_pads;
@@ -900,7 +900,7 @@ extern "C" void func_002AB330(u8 *obj, u8 value);
  * of the row (bit 0 also sends sound command 0x15000000 with the bit), 0x10 and 0x40 move the
  * row, each change redraws object 13's marks; 0x2000 leaves (returns 0x81). */
 #ifdef NON_MATCHING
-s32 script_op_417480_4(void) {
+s32 script_op_settings_menu(void) {
     s32 index = g_battle_mgr->side184->unk0A;
 
     switch (g_script_data.step) {
@@ -971,7 +971,7 @@ s32 script_op_417480_4(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_4);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_settings_menu);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_5);
@@ -985,7 +985,7 @@ s32 func_0037C950(void) {
 }
 
 /* Puts side record op[0]'s cursor on the page g_battle_state.vars.stage, with five entries. */
-s32 script_op_4174A0_0(void) {
+s32 script_op_stage_page_to_side(void) {
     UnkBattleSide *s = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]];
     s->unk0A = g_battle_state.vars.stage;
     s->base = g_battle_state.vars.stage;
@@ -997,7 +997,7 @@ s32 script_op_4174A0_0(void) {
 
 /* Takes the page from side record op[0]'s cursor and makes the page's first entry
  * (stage * 5 - 5) the current entry vars.unk149. */
-s32 script_op_4174A0_1(void) {
+s32 script_op_stage_page_from_side(void) {
     s8 page;
     g_battle_state.vars.stage = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->unk0A;
     g_script_data.pos += 1;
@@ -1007,7 +1007,7 @@ s32 script_op_4174A0_1(void) {
 }
 
 /* Sets the page vars.stage to the operand. */
-s32 script_op_4174A0_2(void) {
+s32 script_op_stage_page_set(void) {
     g_battle_state.vars.stage = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
@@ -1022,13 +1022,13 @@ typedef struct UnkCamTime {
 extern "C" UnkCamTime D_00503458[];
 extern "C" u8 D_00504128;
 extern "C" u8 D_00504130;
-extern "C" s32 script_op_4174A0_3(void);
+extern "C" s32 script_op_stage_page_select(void);
 #ifdef NON_MATCHING
 /* Script opcode: steps the operand side's cursor through six entries (0x40 back, 0x10 forward)
  * to the next one whose flag 0x35A + entry is set; a move keeps the old and new entry in
  * D_00504128/D_00504130, triples the camera time and takes jump 1 or 2 of the opcode's table;
  * 0x4000 and 0x2000 take jumps 0 and 1 without a move. */
-s32 script_op_4174A0_3(void) {
+s32 script_op_stage_page_select(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkBattleSide *side = g_battle_mgr->sides[op[0]];
     u8 old = side->unk0A;
@@ -1084,14 +1084,14 @@ s32 script_op_4174A0_3(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_3);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_stage_page_select);
 #endif
 
-extern "C" s32 script_op_4174A0_4(void);
+extern "C" s32 script_op_stage_entry_to_side(void);
 /* Script opcode: puts the operand side's cursor on the stage's entry (unk149) when its flag is
  * set (0x341 + entry, or 0x321 + entry and flag 0x500 while game flags 0x445.. are set), else on
  * the stage's first entry; cursor = entry % 5. */
-s32 script_op_4174A0_4(void) {
+s32 script_op_stage_entry_to_side(void) {
     s32 flag;
     s32 i;
     s32 cur;
@@ -1136,7 +1136,7 @@ s32 script_op_4174A0_4(void) {
 }
 
 /* Current entry vars.unk149 = side record op[0]'s cursor + page * 5 - 5. */
-s32 script_op_4174A0_5(void) {
+s32 script_op_stage_entry_from_side(void) {
     s8 row = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->unk0A;
     s8 page = g_battle_state.vars.stage;
     g_battle_state.vars.unk149 = row + page * 5 - 5;
@@ -1145,7 +1145,7 @@ s32 script_op_4174A0_5(void) {
 }
 
 /* Jumps through the table of 16-bit offsets after the opcode, indexed by the entry. */
-s32 script_op_4174A0_6(void) {
+s32 script_op_stage_entry_jump(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = g_battle_state.vars.unk149 * 2;
     g_script_data.pos += (op[i + 1] << 8) | op[i];
@@ -1155,7 +1155,7 @@ s32 script_op_4174A0_6(void) {
 
 /* Jumps by the 16-bit operand when game flags 0x445.. are 0 and flag 0x321 + entry is set,
  * else steps past it. */
-s32 script_op_4174A0_7(void) {
+s32 script_op_stage_entry_jump_if_flag(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 0 && flag_test(g_battle_state.vars.unk149 + 0x321) != 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
@@ -1169,7 +1169,7 @@ s32 script_op_4174A0_7(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_8);
 
 /* Sets the current entry vars.unk149 to the operand. */
-s32 script_op_4174A0_9(void) {
+s32 script_op_stage_entry_set(void) {
     g_battle_state.vars.unk149 = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
@@ -1177,7 +1177,7 @@ s32 script_op_4174A0_9(void) {
 
 /* Jumps through the table of 16-bit offsets after the opcode, indexed by the page vars.stage. */
 #ifdef NON_MATCHING
-s32 script_op_4174A0_10(void) {
+s32 script_op_stage_page_jump(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = g_battle_state.vars.stage * 2;
 
@@ -1186,13 +1186,13 @@ s32 script_op_4174A0_10(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_10);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_stage_page_jump);
 #endif
 
 /* Stores the two operand percentages in g_chance and rolls each (rand_n over 100), setting its
  * failed bit when the roll is not below it. */
 #ifdef NON_MATCHING
-s32 script_op_4174A0_11(void) {
+s32 script_op_roll_chances(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     g_chance[0].percent = op[0];
     g_chance[1].percent = op[1];
@@ -1210,14 +1210,14 @@ s32 script_op_4174A0_11(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_11);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_roll_chances);
 #endif
 
 /* Starts the menu block at D_005051B0: eight pairs numbered 0-7 shuffled by 30 swaps with the
  * first pair, the state bytes D_005051C0-D_005051CF reset (D_005051C8 = 20.0), and flag 0x4AA
  * set on a 70 percent roll. game_34A070 draws the menu; script_op_4174A0_13 and _16 run it. */
 #ifdef NON_MATCHING
-s32 script_op_4174A0_12(void) {
+s32 script_op_shuffle_init(void) {
     s32 i;
     D_005051B0[0] = 0;
     D_005051B0[1] = 0;
@@ -1259,7 +1259,7 @@ s32 script_op_4174A0_12(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_12);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_shuffle_init);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_13);

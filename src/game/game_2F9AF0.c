@@ -89,10 +89,10 @@ s32 snd_voice_is_playing(void);
 void snd_voice_stop(void);
 s32 flag_test(u16 flag);
 void flag_clear(u16 flag);
-void func_00378140(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
-void func_003782D0(u8 side, u16 x, u16 y, UnkColor *color);
-void func_00378300(u8 side, s32 channel, u16 value);
-void func_00378280(u8 side);
+void battle_side_setup_list(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
+void battle_side_set_color(u8 side, u16 x, u16 y, UnkColor *color);
+void battle_side_set_sound(u8 side, s32 channel, u16 value);
+void battle_side_clear(u8 side);
 s32 rand_n(s32 range);
 void *operator_new(u32 size);
 void battle_obj_load_msg(BattleObj *obj);
@@ -451,7 +451,7 @@ s32 script_op_side_setup(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 side = op[0];
 
-    func_00378140(side, op[1], op[2], op[3], (op[5] << 8) | op[4], (op[7] << 8) | op[6],
+    battle_side_setup_list(side, op[1], op[2], op[3], (op[5] << 8) | op[4], (op[7] << 8) | op[6],
                   (op[9] << 8) | op[8], (op[11] << 8) | op[10], 1);
     D_00486672 = 0xF0;
     D_00486676 = 0x1E;
@@ -459,11 +459,11 @@ s32 script_op_side_setup(void) {
     D_004867CA = 0xF0;
     D_004867CE = 0x1E;
     D_004867D0 = 4;
-    func_00378300(side, 0, 0xFFFF);
-    func_00378300(side, 1, 0xFFFF);
-    func_00378300(side, 2, 0);
-    func_00378300(side, 3, 0xFFFF);
-    func_00378300(side, 4, 0xFFFF);
+    battle_side_set_sound(side, 0, 0xFFFF);
+    battle_side_set_sound(side, 1, 0xFFFF);
+    battle_side_set_sound(side, 2, 0);
+    battle_side_set_sound(side, 3, 0xFFFF);
+    battle_side_set_sound(side, 4, 0xFFFF);
     g_script_data.pos += 12;
     return 1;
 }
@@ -471,7 +471,7 @@ s32 script_op_side_setup(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_side_setup);
 #endif
 
-/* Calls func_003782D0 for side op[0] with the 16-bit op[1..2], op[3..4] and the colour
+/* Calls battle_side_set_color for side op[0] with the 16-bit op[1..2], op[3..4] and the colour
  * op[5..8]. Returns 1. */
 s32 script_op_416240_1(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -484,7 +484,7 @@ s32 script_op_416240_1(void) {
     color.g = op[6];
     color.b = op[7];
     color.a = op[8];
-    func_003782D0(side, x, y, &color);
+    battle_side_set_color(side, x, y, &color);
     g_script_data.pos += 9;
     return 1;
 }
@@ -499,8 +499,8 @@ typedef struct UnkFlagsObj UnkFlagsObj;
 extern "C" UnkFlagsObj g_pads;
 extern "C" UnkPadState *g_pad;
 extern "C" void func_002AB330(UnkFlagsObj *obj, s32 value);
-extern "C" void func_00378330(s32 side, s32 i);
-extern "C" void func_00378390(u8 side);
+extern "C" void battle_side_play_sound(s32 side, s32 i);
+extern "C" void battle_side_move_cursor(u8 side);
 extern "C" void func_00378830(u8 side);
 extern "C" void func_00378C20(u8 side);
 /* Multi-step opcode: marks object op[0] (bit 2 of its flags) on the first step, then follows
@@ -544,7 +544,7 @@ s32 script_op_416240_2(void) {
             if (mask & 0x800) {
                 func_00378C20(side);
             } else {
-                func_00378390(side);
+                battle_side_move_cursor(side);
             }
             if ((mask & 0x8000) && value != rec->unk0A) {
                 g_script_data.pos += 7;
@@ -554,13 +554,13 @@ s32 script_op_416240_2(void) {
     } else if (pressed & 0x4000) {
         g_script_data.pos += (s16)(op[4] << 8 | op[3]);
         g_script_data.pos += 3;
-        func_00378330(side, 0);
+        battle_side_play_sound(side, 0);
         return 0x81;
     } else if (pressed & 0x2000) {
         g_script_data.pos += (s16)(op[6] << 8 | op[5]);
         g_script_data.pos += 5;
         if (code != &g_script_data.code[g_script_data.pos]) {
-            func_00378330(side, 1);
+            battle_side_play_sound(side, 1);
         }
         return 0x81;
     } else if ((mask & 0x40) && (pressed & 8)) {
@@ -597,9 +597,9 @@ s32 script_op_side_jump_table(void) {
     return 1;
 }
 
-/* Clears side op[0]'s display (func_00378280). Returns 1. */
+/* Clears side op[0]'s display (battle_side_clear). Returns 1. */
 s32 script_op_side_clear(void) {
-    func_00378280(g_script_data.code[g_script_data.pos]);
+    battle_side_clear(g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
 }
@@ -615,7 +615,7 @@ s32 script_op_side_set_channels(void) {
     do {
         if (mask & (1 << i)) {
             op = &g_script_data.code[g_script_data.pos];
-            func_00378300(side, i, op[0] | (op[1] << 8) | (op[2] << 16));
+            battle_side_set_sound(side, i, op[0] | (op[1] << 8) | (op[2] << 16));
             g_script_data.pos += 3;
         }
         i++;
@@ -669,7 +669,7 @@ s32 script_op_side_var_copy(void) {
         *var = 0;
     }
     if (store && (which == 3 || which == 2)) {
-        func_00378140(side, rec->unk02, rec->unk00, rec->unk06, rec->unk18, rec->unk1A, rec->unk08,
+        battle_side_setup_list(side, rec->unk02, rec->unk00, rec->unk06, rec->unk18, rec->unk1A, rec->unk08,
                       rec->unk09, 0);
     }
     g_script_data.pos += 3;

@@ -998,7 +998,7 @@ extern void *g_battle_mgr;
 extern void *g_layer2d;
 void anim2d_mgr_update(void *p);
 void camera_nodes_update(void *p);
-void func_003794F0(void *p);
+void fogset_apply(void *p);
 void stage_update(void *p);
 void image2d_bank_update(void *p);
 void battle_mgr_update(void *p);
@@ -1017,7 +1017,7 @@ extern "C" void game_systems_update(void) {
         camera_nodes_update(g_camera_nodes);
     }
     if (g_fog_set != NULL) {
-        func_003794F0(g_fog_set);
+        fogset_apply(g_fog_set);
     }
     if (g_stage != NULL) {
         stage_update(g_stage);
@@ -1066,12 +1066,12 @@ extern void *g_light_set;
 void func_00207860(igCommonTraversal *traversal, const igMatrix44f *viewMat);
 igNode *func_00326800(void *set, void *child);
 void func_00326840(void *set, void *child);
-igNode *func_00379550(void *ref, igNode *node);
-void func_00379590(void *ref, igNode *node);
+igNode *fogset_attach_node(void *ref, igNode *node);
+void fogset_detach_node(void *ref, igNode *node);
 }
 
 /* Runs the traversal over the light set's and the fog's copies of node (func_00326800,
- * func_00379550) with the view matrix, and appends the display list it gives to *out's
+ * fogset_attach_node) with the view matrix, and appends the display list it gives to *out's
  * contents, or makes it *out; then puts the copies back. */
 extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal *traversal,
                               const igMatrix44f *viewMat, igDisplayListAttr **out) {
@@ -1081,7 +1081,7 @@ extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal
     if ((node->list != NULL ? node->list->count : 0) != 0) {
         func_00207860(traversal, viewMat);
         traversal->_nodeSelectProcEnabled = false;
-        root = func_00379550(g_fog_set, func_00326800(g_light_set, node));
+        root = fogset_attach_node(g_fog_set, func_00326800(g_light_set, node));
         traversal->vfunc74();
         traversal->apply(root);
         list = traversal->vfunc70();
@@ -1090,7 +1090,7 @@ extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal
         } else {
             *out = list;
         }
-        func_00379590(g_fog_set, root);
+        fogset_detach_node(g_fog_set, root);
         func_00326840(g_light_set, node);
     }
 }

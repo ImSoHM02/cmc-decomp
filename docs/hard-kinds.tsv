@@ -166,15 +166,15 @@ game/game_3654B0	cam_anim_step	compiler	20	176
 game/game_3654B0	cam_anim_play	compiler	20	177
 game/game_3654B0	cam_anim_start	compiler	20	178
 game/game_378090	func_00378090	sched		179
-game/game_378090	func_003782D0	colour		180
+game/game_378090	battle_side_set_color	colour		180
 game/game_378090	script_op_4171B0_5	compiler	24	181
 game/game_378090	script_op_4171B0_9	compiler	24	182
-game/game_378090	script_op_4171B0_13	struct		183
-game/game_378090	script_op_4171B0_16	compiler	9	184
-game/game_378090	func_0037B090	struct		185
-game/game_378090	script_op_4174A0_10	colour		186
-game/game_378090	script_op_4174A0_11	colour		187
-game/game_378090	script_op_4174A0_12	struct		188
+game/game_378090	script_op_actor_menu_skip_flagged	struct		183
+game/game_378090	script_op_attack_set_result_flags	compiler	9	184
+game/game_378090	script_op_battle_screen	struct		185
+game/game_378090	script_op_stage_page_jump	colour		186
+game/game_378090	script_op_roll_chances	colour		187
+game/game_378090	script_op_shuffle_init	struct		188
 game/game_3B1960	script_op_424660_5	compiler	1	189
 game/game_3B1960	script_op_424660_17	colour		190
 game/game_3B1960	script_op_424660_30	compiler	1	191
@@ -515,10 +515,10 @@ game/game_2BB7A0	script_op_415300_4,script_op_415300_5	compiler	23	526
 game/game_2BB7A0	script_op_anim2d_move_to_actor,script_op_anim2d_fade_color	compiler	7	527
 game/game_2BB7A0	script_op_anim2d_borrow_object	stack		528
 game/game_2BB7A0	script_op_415300_2,script_op_415300_11,script_op_415300_15	compiler	8	529
-game/game_3AC190	script_op_424610_3,script_op_424610_4,script_op_424660_2,script_op_424660_3	slot		530
-game/game_3AC190	script_op_panel_call,script_op_424610_7,script_op_424610_9,script_op_424590_7	sched		531
+game/game_3AC190	script_op_hit_area_jump_value,script_op_hit_area_mask_actors,script_op_exp_jump_if_none,script_op_exp_jump_if_below_100	slot		530
+game/game_3AC190	script_op_panel_call,script_op_hit_area_delete,script_op_424610_9,script_op_selected_hit	sched		531
 game/game_34A070	func_00351DC0	sched		532
-game/game_3AC190	func_003B02E0	stack		533
+game/game_3AC190	ray_probe_create	stack		533
 game/game_34A070, game/game_353BD0	func_003524A0,func_00353C80	compiler	3	534
 game/game_34A070	textbuf_put_digits5	struct		535
 game/game_353BD0	func_003542F0	struct		536
@@ -657,7 +657,7 @@ game/game_2AFC10	func_002AFEB0	sched		668
 game/game_2AFC10	func_002B0160,func_002B0210	colour		669
 game/game_2B2C00	camera_node_write_points	colour		670
 game/game_3239B0	func_00324DA0	sched		671
-game/game_3AC190	script_op_424590_0	compiler	16	672
+game/game_3AC190	script_op_hit_waits_clear	compiler	16	672
 game/game_373860	anim2d_alloc_inst	compiler	33	673
 game/game_3B8680	file_queue_get_waiting	compiler	32	674
 game/game_300F70	layer2d_texts_update	compiler	33	675
@@ -779,7 +779,7 @@ alchemy/alchemy_1169E0	vfuncE4__17igArenaMemoryPoolFUsPUiPPv	slot		791
 game/game_37E970	script_op_4174A0_31	slot		792
 game/game_39B9F0	script_op_424320_19	compiler	33	793
 game/game_37E970	script_op_4594B0_23	sched		794
-game/game_378090	script_op_4174A0_3	colour		795
+game/game_378090	script_op_stage_page_select	colour		795
 game/game_3A63C0	script_op_4243C0_34	type		796
 game/game_3A63C0	script_op_4243C0_49	colour		797
 game/game_3A63C0	script_op_4243C0_30	type		798
@@ -1001,8 +1001,8 @@ game/game_38C400 (gamebig7)	actor_effect_apply	struct		1023
 game/game_3B1960	script_op_424660_8	struct		1024
 game/game_2E7D50	script_op_battle_init	struct		1025
 game/game_37E970 (gamebig10)	script_op_4594B0_12	struct		1026
-game/game_378090	script_op_417480_4	struct		1027
-game/game_378090	script_op_417480_2	struct		1028
+game/game_378090	script_op_settings_menu	struct		1027
+game/game_378090	script_op_ring_choice	struct		1028
 game/game_2C3500	script_op_entry_set_color	struct		1029
 game/game_2B2C00	camera_nodes_update	struct		1030
 game/game_33D360	__dt__9UnkRec33DFv	struct		1031

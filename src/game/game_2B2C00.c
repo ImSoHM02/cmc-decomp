@@ -1281,10 +1281,10 @@ extern "C" void actors_init(void);
 extern "C" void board_recreate(void);
 extern "C" void func_003B84C0(void);
 extern "C" void *operator_new(u32 size);
-extern "C" void *func_003B02E0(void *self);
+extern "C" void *ray_probe_create(void *self);
 extern char g_pads[];
 extern void *g_controller_mgr;
-extern void *D_00505628;
+extern void *g_ray_probe;
 extern igLongTimer *D_0048FC50;
 extern s64 D_00493380;
 extern s32 D_004933A0;
@@ -1310,9 +1310,9 @@ extern "C" void game_init(void) {
     func_003B84C0();
     p = operator_new(0xB0);
     if (p != NULL) {
-        p = func_003B02E0(p);
+        p = ray_probe_create(p);
     }
-    D_00505628 = p;
+    g_ray_probe = p;
     timer = igLongTimer::instantiateFromPool(NULL);
     D_0048FC50 = timer;
     timer->vfunc6C();

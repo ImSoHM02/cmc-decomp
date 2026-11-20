@@ -135,8 +135,8 @@ void board_highlight_show(Board *board, s32 on);
 void func_003654B0(s32 arg0);
 void func_003654C0(s32 arg0);
 void cam_anim_set_clip(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_00379360(FogSet *view, igVec4f *range, s32 arg2, s32 arg3);
-void func_00379400(FogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
+void fogset_set_color(FogSet *view, igVec4f *range, s32 arg2, s32 arg3);
+void fogset_set_range(FogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 
 extern u8 g_pads;
 extern u8 D_004866A8;
@@ -642,8 +642,8 @@ s32 script_op_415540_22(void) {
 s32 script_op_fog_off(void) {
     igVec4f range = D_00493650;
 
-    func_00379360(g_fog_set, &range, 0, 0);
-    func_00379400(g_fog_set, 0, 0, 10000.0f, 10000.0f);
+    fogset_set_color(g_fog_set, &range, 0, 0);
+    fogset_set_range(g_fog_set, 0, 0, 10000.0f, 10000.0f);
     g_fog_set->flags &= ~1;
     g_fog_set->state->setEnabled(false);
     return 1;

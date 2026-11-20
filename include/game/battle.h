@@ -356,7 +356,7 @@ typedef struct BattleMgr {
     /* 0x0164 */ char pad0164[8];
     /* 0x016C */ UnkBattleCursor *cursor2;
     /* 0x0170 */ char pad0170[0x14];
-    /* 0x0184 */ UnkBattleSide *side184; /* script_op_417480_4's three-way settings cursor */
+    /* 0x0184 */ UnkBattleSide *side184; /* script_op_settings_menu's three-way settings cursor */
     /* 0x0188 */ char pad0188[0xC8];
     /* 0x0250 */ MsgBuf lists[3]; /* built by msg_buf_init, destroyed by msg_buf_delete */
     /* 0x3880 */ u8 flags; /* bit 0: battle_mgr_update does nothing */

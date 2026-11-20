@@ -88,7 +88,7 @@ void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 w, s32 h);
 }
 
-/* An item of the panel list D_005055B8 (view; game_3AC190 has more). */
+/* An item of the panel list g_hit_areas (view; game_3AC190 has more). */
 typedef struct UnkPanelItem39 {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
@@ -107,7 +107,7 @@ typedef struct UnkPanelItem39 {
     /* 0x17 */ char pad17;
 } UnkPanelItem39;
 
-/* The panel list D_005055B8 (view). */
+/* The panel list g_hit_areas (view). */
 typedef struct UnkPanelList39 {
     /* 0x000 */ UnkPanelItem39 *items[64];
     /* 0x100 */ s32 count;

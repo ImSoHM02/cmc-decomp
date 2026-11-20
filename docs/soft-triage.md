@@ -31,7 +31,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_actor_shake` | `v0` at return | real, fixed | At step 5 the game advances the script and returns 1 without counting; otherwise counts and returns 0x80. Ours counted always and returned 0. |
 | `script_op_card_list_sort` | store only in the original | real, fixed | `*op == 0` also clears `unk04` and skips the range test; ours left `unk04` and with `count == 0` set `index` to 0xFFFF. |
 | `actor_set_card` | store only in the original | real, fixed | Mode 3 also clears `info->unk14`. |
-| `script_op_424660_0` | `v0` at return | real, fixed, now exact | A handler in `jtbl_00424660`, whose dispatcher returns its value to the script loop: the game returns 1, ours was `void`. `return 1` gives 100%. |
+| `script_op_attack_test_setup` | `v0` at return | real, fixed, now exact | A handler in `jtbl_00424660`, whose dispatcher returns its value to the script loop: the game returns 1, ours was `void`. `return 1` gives 100%. |
 | `func_002D1800` | load across a call | real, fixed | Script bytes read after `actor_stage_entry` in the game, before it in ours. No callee writes them, so the old order was harmless; the local pins the game's order. |
 | `script_op_side_copy` | struct copy | real, fixed | `char pad66[2]` made our copy write two padding bytes the game's skips. Header padding removed. |
 | `script_op_camera_turn_corner` | across a call; stack stores | fine | Exclusive paths; the y load is overwritten, and the corner constants are stored once the branch is taken. Same bits. |
@@ -58,7 +58,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `actor_spawn` and its callers `script_op_actor_add`, `script_op_actors_spawn_from_file`, `script_op_actor_clone` | mask's place | fine | `u8` parameter. |
 | `battle_attack_settle` | `0 < bit` against `bit == 0` | fine | A one-bit field. |
 | `actor_card_mask_allows` | return by `movz` | fine | `mask & (1 << x)`, operands the same. |
-| `script_op_4171B0_4` | lost track | fine | `pageBase` inlined; every mode read. |
+| `script_op_side_sync_menu` | lost track | fine | `pageBase` inlined; every mode read. |
 | `script_op_ai_lists_clear` | loop unrolled | fine | Eight bytes each of four arrays, row stride 0x2E. |
 | `script_op_ai_find_near_actor` | lost track | fine | Clamps and bounds in the game's order. |
 | `script_op_actor_show` | boolean | fine | `movz` against a compare. |
