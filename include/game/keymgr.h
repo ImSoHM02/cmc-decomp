@@ -42,6 +42,24 @@ typedef struct Anim2DRes {
     /* 0x0C */ s32 count;
 } Anim2DRes;
 
+/* An instance of a resource on screen, the object keys act on (anim2d_inst_create_2d and
+ * anim2d_inst_create_anim create it as a copy of the resource's object): flags bit 0 in use, bit 1
+ * linked to the instance parentId, bit 2 plays resource group `group`; its object is `kind` (0: a
+ * g_layer2d unit, 1: an image object of g_image2d_bank, 2: an animation of g_anim2d) number
+ * `index`, 0xFFFF when none. `id` is what keys find it by, `order` a sort order that key type 10
+ * sets. */
+typedef struct Anim2DInst {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ u8 kind;
+    /* 0x05 */ u8 id;
+    /* 0x06 */ u8 order;
+    /* 0x07 */ u8 parentId; /* the id of the instance it follows */
+    /* 0x08 */ u8 group; /* resource group (Anim2D 0x110) it plays, with flags bit 2 */
+    /* 0x09 */ u8 unk09;
+    /* 0x0A */ u16 index;
+    /* 0x0C */ f32 time; /* play time in its group (anim2d_step_groups) */
+} Anim2DInst;
+
 /* A frame of a resource group: the resource shown (Anim2D 0x100), the record its unit gets
  * (Layer2DUnit 0xBE) and how long it shows. */
 typedef struct Anim2DGroupFrame {

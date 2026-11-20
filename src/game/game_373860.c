@@ -15,19 +15,6 @@
 extern "C" {
 void anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
 }
-/* An instance of an animation (view of game_36EB00's Anim2DInst): flags bit 0 in use, bit 1
- * linked; its object is `kind` (0: a g_layer2d unit, 1: an image2d object of g_image2d_bank,
- * 2: an animation of g_anim2d) number `index`. */
-typedef struct Anim2DInst {
-    /* 0x0 */ u32 flags;
-    /* 0x4 */ u8 kind;
-    /* 0x5 */ char pad5[2];
-    /* 0x7 */ u8 parentId; /* the id (Anim2DInst 0x05) of the instance it follows */
-    /* 0x8 */ u8 group; /* resource group (Anim2D 0x110) it plays, with flags bit 2 */
-    /* 0x9 */ char pad9;
-    /* 0xA */ u16 index;
-    /* 0xC */ f32 time; /* play time in its group (anim2d_step_groups) */
-} Anim2DInst;
 /* The parent pointer at 0x34 the three kinds of object share (view). */
 typedef struct UnkParented {
     /* 0x00 */ char pad00[0x34];
