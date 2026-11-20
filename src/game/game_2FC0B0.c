@@ -2,8 +2,11 @@
 #include "alchemy/igTypes.h"
 #include "game/script.h"
 
-/* Screen-layer script opcodes and the sound driver's front end (docs/game-engine.md, "Sound
- * driver"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
+/* Script opcodes for the screen lights of game_31DE60 (table jtbl_004162D0), then the EE side of
+ * the sound system: the IOP sound driver's RPC calls, the sound command queue and its handlers,
+ * the songs (the driver song D_0049BF38 and the two voice songs D_0049BE9C with their volume
+ * ramps), sound effects, the five sound channels and the speech voice (docs/game-engine.md).
+ * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 /* A colour with alpha, built on the stack and passed by address. */
 typedef struct UnkRgba {
@@ -13,10 +16,12 @@ typedef struct UnkRgba {
     u8 a;
 } UnkRgba;
 
-/* A stream or song voice set: volume ramp and the hardware voices it writes. */
+/* A song record (0x4C bytes): its group and song, the volume ramp (level cur in 16.16 with frac,
+ * frames left, target, status 0x80 stopped, 0x81 playing, 0x82/0x83 ramping up/down, 0x85
+ * ended) and, for the two voice songs at D_0049BE9C, the SPU2 voices and IOP heap blocks it uses. */
 typedef struct UnkVolume {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ u8 unk01;
+    /* 0x00 */ u8 song;
+    /* 0x01 */ u8 group;
     /* 0x02 */ char pad02[2];
     /* 0x04 */ s16 cur;
     /* 0x06 */ u16 frac;
@@ -36,10 +41,10 @@ typedef struct UnkVolume {
     /* 0x38 */ char pad38[0x14];
 } UnkVolume;
 
-/* The sound driver's current song header at D_0049BF38 (0x18 bytes; UnkVolume's first fields). */
+/* The driver song D_0049BF38 (0x18 bytes; the same layout as UnkVolume's first fields). */
 typedef struct UnkSoundCur {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ u8 unk01;
+    /* 0x00 */ u8 song;
+    /* 0x01 */ u8 group;
     /* 0x02 */ char pad02[0xC];
     /* 0x0E */ u16 status;
     /* 0x10 */ char pad10[8];
@@ -58,8 +63,9 @@ typedef struct UnkLoadSlot {
     /* 0x24 */ char pad24[0x1C];
 } UnkLoadSlot;
 
-/* The sound driver's state at D_0049BB80 (view): the queued loads at 0x000, and at 0x3DC eight
- * started voices: the id (a byte, 0xFF when free), the group (0xFF when free) and a level that
+/* The sound system's state at D_0049BB80 (view): the queued loads at 0x000, the sound command
+ * queue at 0x207, the songs at 0x31C, and at 0x3DC the eight started sound effects: the bank
+ * (a byte, 0xFF when free), the sound id (0xFF when free) and a level that
  * func_002FED90 stores as a byte. game_2F5850 has another view of it. */
 typedef struct UnkSoundBank {
     /* 0x000 */ UnkLoadSlot loads[8];
@@ -70,15 +76,15 @@ typedef struct UnkSoundBank {
     /* 0x210 */ s32 ring[0x40];     /* D_0049BD90: command ring */
     /* 0x310 */ s32 head[2];        /* D_0049BE90: the command being run (ring end) */
     /* 0x318 */ char pad318[4];
-    /* 0x31C */ UnkVolume volumes[2]; /* D_0049BE9C */
-    /* 0x3B4 */ UnkVolume *volume;  /* D_0049BF34 */
-    /* 0x3B8 */ UnkSoundCur cur;    /* D_0049BF38 */
-    /* 0x3D0 */ s32 table[3];       /* D_0049BF50 */
-    /* 0x3DC */ u8 voiceIds[8];
-    /* 0x3E4 */ u16 voiceGroups[8];
-    /* 0x3F4 */ u16 voiceLevels[8];
+    /* 0x31C */ UnkVolume voiceSongs[2]; /* D_0049BE9C */
+    /* 0x3B4 */ UnkVolume *voiceSong; /* D_0049BF34: the current one */
+    /* 0x3B8 */ UnkSoundCur driverSong; /* D_0049BF38 */
+    /* 0x3D0 */ s32 songBlocks[3]; /* D_0049BF50: IOP heap blocks of the driver song, by song */
+    /* 0x3DC */ u8 soundBanks[8];
+    /* 0x3E4 */ u16 soundIds[8];
+    /* 0x3F4 */ u16 soundLevels[8];
     /* 0x404 */ char pad404[0xA6];
-    /* 0x4AA */ u16 slots[5];
+    /* 0x4AA */ u16 channelSounds[5]; /* g_sound_channels: 0xFFFF when none, bit 15 a streamed one */
 } UnkSoundBank;
 
 /* The renderer object g_scene (view). */
@@ -218,6 +224,8 @@ s32 func_002FFAC0(void);
 s32 func_00300310(void);
 }
 
+/* Screen light opcode: sets light op[2]'s rectangle from x, y, w, h (16-bit operands), animated
+ * over a 16-bit frame count (light_set_rect). */
 #ifdef NON_MATCHING
 s32 script_op_4162D0_8(void) {
     u8 *op = g_script_data.code;
@@ -241,6 +249,8 @@ s32 script_op_4162D0_8(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_8);
 #endif
 
+/* Screen light opcode: sets light op[2]'s colour from the RGBA operands over a frame count
+ * (light_set_color). */
 #ifdef NON_MATCHING
 s32 script_op_4162D0_9(void) {
     u8 *op = g_script_data.code;
@@ -257,6 +267,8 @@ s32 script_op_4162D0_9(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_9);
 #endif
 
+/* Screen light opcode: sets light op[2]'s four corner colours over a frame count
+ * (light_set_colors). */
 #ifdef NON_MATCHING
 s32 script_op_4162D0_10(void) {
     u8 *op = g_script_data.code;
@@ -285,6 +297,7 @@ s32 script_op_4162D0_10(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_10);
 #endif
 
+/* Screen light opcode: sets light op[2]'s alpha over a frame count (light_set_alpha). */
 #ifdef NON_MATCHING
 s32 script_op_4162D0_11(void) {
     u8 *op = g_script_data.code;
@@ -296,17 +309,21 @@ s32 script_op_4162D0_11(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_11);
 #endif
 
+/* Screen light opcode: sets light code[2]'s blend bits to (code[3] + 1) << 29 (light_set_blend). */
 s32 script_op_4162D0_12(void) {
     light_set_blend(g_script_data.code[2], (g_script_data.code[3] + 1) << 29);
     g_script_data.pos = 4;
     return 1;
 }
 
+/* Skips its one operand byte and does nothing else. */
 s32 script_op_4162D0_13(void) {
     g_script_data.pos += 5;
     return 1;
 }
 
+/* Screen light opcode: sets up light op[2] at once: rectangle, colour, blend bits and list
+ * (light_set_rect, light_set_color, light_set_blend, light_set_list), with no animation. */
 #ifdef NON_MATCHING
 s32 script_op_4162D0_14(void) {
     u8 *op = g_script_data.code;
@@ -343,6 +360,7 @@ s32 script_op_4162D0_14(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_14);
 #endif
 
+/* Screen light opcode: sets light code[2]'s pass, a signed byte (light_set_pass). */
 s32 script_op_4162D0_15(void) {
     light_set_pass(g_script_data.code[2], (s8)g_script_data.code[3]);
     g_script_data.pos += 2;
@@ -428,6 +446,7 @@ s32 script_op_4162D0_21(void) {
     return 1;
 }
 
+/* Calls func_003247F0 on D_00486520 with the signed byte operand. */
 s32 script_op_4162D0_22(void) {
     func_003247F0(D_00486520, (s8)g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
@@ -460,6 +479,8 @@ s32 script_op_4162D0_23(void) {
     return 1;
 }
 
+/* Runs one frame of the volume ramps: for each of the two voice songs D_0049BE9C and for the
+ * driver song D_0049BF38, status 0x82 ramps up and 0x83 ramps down. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_002FCA90(void) {
     s32 i;
@@ -488,6 +509,9 @@ s32 func_002FCA90(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FCA90);
 #endif
 
+/* One frame of the driver song's ramp up: moves the level (16.16) towards the target over the
+ * frames left, then sends it as the song volume (RPC 0x04080000) with the stereo bit (0x011E0000);
+ * at the target, status 0x81. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_002FCB60(void) {
     if (D_0049BF38.time != 0) {
@@ -514,6 +538,8 @@ s32 func_002FCB60(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FCB60);
 #endif
 
+/* One frame of the driver song's ramp down, as func_002FCB60; when it ends at level 0 with 0x0C
+ * clear, status 0x85 and the song stops (func_002FEAB0). Returns 1. */
 #ifdef NON_MATCHING
 s32 func_002FCC80(void) {
     if (D_0049BF38.time != 0) {
@@ -545,6 +571,8 @@ s32 func_002FCC80(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FCC80);
 #endif
 
+/* One frame of a voice song's ramp up: moves the level (16.16) towards the target over the frames
+ * left and writes it to the voices (func_002FCF60); at the target, status 0x81. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_002FCDD0(UnkVolume *volume) {
     if (volume->time != 0) {
@@ -569,6 +597,8 @@ s32 func_002FCDD0(UnkVolume *volume) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FCDD0);
 #endif
 
+/* One frame of a voice song's ramp down, as func_002FCDD0; when it ends at level 0 with 0x0C
+ * clear, status 0x85 and the song stops (func_002FEB30). Returns 1. */
 #ifdef NON_MATCHING
 s32 func_002FCE80(UnkVolume *volume) {
     if (volume->time != 0) {
@@ -600,8 +630,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FCE80);
 #endif
 
 #ifdef NON_MATCHING
-/* Sets the volume of the two voices of a sound channel from its level (0-127 scaled to 0x3FFF):
- * full left and right in stereo (g_settings bit 0), else half on both sides of each voice. */
+/* Writes a voice song's level (0-127 scaled to 0x3FFF) to its two SPU2 voices (VOLL/VOLR,
+ * sceSdRemote params 0x000/0x100): voiceL fully left and voiceR fully right in stereo (g_settings
+ * bit 0), else half on both sides of each voice. */
 void func_002FCF60(UnkVolume *volume) {
     if (g_settings & 1) {
         sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1), volume->cur * 0x3FFF / 127);
@@ -619,12 +650,18 @@ void func_002FCF60(UnkVolume *volume) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FCF60);
 #endif
 
+/* Per-frame work of the sound driver on its queued loads (D_0049BB80 0x000; file reads through
+ * func_002B1770, func_002B1F30, func_002B2300). Not yet read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD1B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD6E0);
 
+/* Per-frame work on the queued loads counted by D_0049BD80, sending driver commands
+ * (func_002FDBD0). Not yet read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD830);
 
+/* Adds a load to the first free one of the eight load slots of D_0049BB80 (word 0 non-zero marks a
+ * used slot) and counts it in D_0049BD80. Returns 1, or 0 when eight are queued. */
 s32 func_002FDAF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     if (D_0049BD80 < 8) {
         s32 i;
@@ -646,6 +683,9 @@ s32 func_002FDAF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     return 0;
 }
 
+/* Calls the sound driver on the IOP: waits for the RPC client D_0049D700, then sends cmd; a top
+ * byte below 2 sends arg itself in D_0049D6C0, otherwise arg is a buffer of top byte * 16 bytes.
+ * Returns the first reply word. */
 s32 func_002FDBD0(u32 cmd, void *arg, s32 mode) {
     u32 size;
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
@@ -660,6 +700,8 @@ s32 func_002FDBD0(u32 cmd, void *arg, s32 mode) {
     return D_0049D6C0;
 }
 
+/* Sets the master volume (sceSdRemote 0x0980/0x0A80, MVOLL/MVOLR) of both SPU2 cores to the low 16
+ * bits of value, as snd_set_master_volume does. */
 #ifdef NON_MATCHING
 void func_002FDCB0(s32 value) {
     s32 v = value & 0xFFFF;
@@ -672,20 +714,29 @@ void func_002FDCB0(s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FDCB0);
 #endif
 
-s32 func_002FDD20(s32 arg0, s32 arg1) {
-    s32 id = arg0 & 0xFF;
+/* Returns 1 when song (group, song) is playing: groups below 0x80 are checked against the current
+ * voice song D_0049BF34, groups from 0x80 against the driver song D_0049BF38 (group & 0x7F);
+ * status 0x81 means playing. */
+s32 func_002FDD20(s32 group, s32 song) {
+    s32 id = group & 0xFF;
     if (id < 0x80) {
-        if (D_0049BF34->status == 0x81 && D_0049BF34->unk01 == id && D_0049BF34->unk00 == (arg1 & 0xFF)) {
+        if (D_0049BF34->status == 0x81 && D_0049BF34->group == id && D_0049BF34->song == (song & 0xFF)) {
             return 1;
         }
-    } else if (D_0049BF38.status == 0x81 && D_0049BF38.unk01 == (id & 0x7F) && D_0049BF38.unk00 == (arg1 & 0xFF)) {
+    } else if (D_0049BF38.status == 0x81 && D_0049BF38.group == (id & 0x7F) && D_0049BF38.song == (song & 0xFF)) {
         return 1;
     }
     return 0;
 }
 
+/* Starts the sound system: loads the IOP modules LIBSD, SDRDRV, MODMIDI, MODSEIN, MODHSYN and
+ * SNDCTLTX from the disc's IRX folder, binds the RPC client D_0049D700 and resets the command queue, the
+ * songs and the channels. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FDDB0);
 
+/* The sound system's per-frame update: func_003041B0, the volume ramps (func_002FCA90), the load
+ * work (func_002FD1B0, func_002FD830), one queued command (func_002FE630), and counts D_0049D6A8's
+ * float timer down by the frame step. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_002FE4D0(void) {
     f32 step;
@@ -733,6 +784,9 @@ s32 sound_queue_free(void) {
     return 0x3F - D_0049BD87;
 }
 
+/* Runs the command at the read pointer of the sound command queue: copies it to D_0049BE90 and
+ * calls entry (top byte) of the 26-entry table D_00416350. Returns the handler's result, or 0 when
+ * the queue is empty or the kind is out of range. */
 s32 func_002FE630(void) {
     if (D_0049BD87 != 0) {
         u32 kind;
@@ -745,6 +799,9 @@ s32 func_002FE630(void) {
     return 0;
 }
 
+/* Turns the SPU2 effect (reverb) on for both cores: effect volume EVOLL/EVOLR to 0x1428 (core 0)
+ * and 0x2850 (core 1), voices 0-18 sent to the effect (VMIXEL/VMIXER) and voices 19-23 dry
+ * (VMIXL/VMIXR). */
 #ifdef NON_MATCHING
 void func_002FE6B0(void) {
     s32 core;
@@ -761,6 +818,7 @@ void func_002FE6B0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FE6B0);
 #endif
 
+/* Turns the SPU2 effect off for both cores: effect volume and effect sends 0, every voice dry. */
 #ifdef NON_MATCHING
 void func_002FE770(void) {
     s32 core;
@@ -777,8 +835,12 @@ void func_002FE770(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FE770);
 #endif
 
+/* Frees the IOP buffers of a sound channel: 0x80 frees the driver song's (D_0049BF48, D_0049BF50);
+ * otherwise channel ch's sound id becomes 0xFFFF and its heap block D_0049C034[ch] and shared
+ * blocks are freed. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FE830);
 
+/* Stops the driver song (RPC 0x01070000) and frees its IOP buffers (func_002FE830(0x80)). */
 void func_002FEAB0(void) {
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
@@ -787,6 +849,8 @@ void func_002FEAB0(void) {
     func_002FE830(0x80);
 }
 
+/* Stops a voice song: sends command 0x040F0000 with its index in D_0049BE9C, clears its state,
+ * sets status 0x80 and frees its four IOP heap blocks. */
 inline void func_002FEB30(UnkVolume *volume) {
     s32 i;
     D_004FD850[8] = volume - D_0049BE9C;
@@ -806,6 +870,7 @@ inline void func_002FEB30(UnkVolume *volume) {
     }
 }
 
+/* Stops the current voice song D_0049BF34 and the record after it (func_002FEB30 on each). */
 #ifdef NON_MATCHING
 void func_002FEC40(void) {
     s32 i;
@@ -817,23 +882,28 @@ void func_002FEC40(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FEC40);
 #endif
 
+/* Plays a sound effect, sound = id << 8 | bank: takes a free entry of the eight started sounds at
+ * D_0049BB80 0x3DC, sends it to the driver (RPC 0x04120000, then 0x01130000) and records id, bank
+ * and level. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FED90);
 
+/* Stops every started sound that matches sound (id << 8 | bank) through RPC 0x01140000 with its
+ * entry + 1, and frees the entry. Returns 1. */
 #ifdef NON_MATCHING
-s32 func_002FF0F0(s32 arg0) {
+s32 func_002FF0F0(s32 sound) {
     s32 i;
-    u16 group = arg0 >> 8;
-    u8 id = arg0;
-    if (group != 0xFF && id != 0xFF) {
+    u16 id = sound >> 8;
+    u8 bank = sound;
+    if (id != 0xFF && bank != 0xFF) {
         for (i = 0; i < 8; i++) {
-            if (D_0049BB80.voiceGroups[i] == group && D_0049BB80.voiceIds[i] == id) {
+            if (D_0049BB80.soundIds[i] == id && D_0049BB80.soundBanks[i] == bank) {
                 while (sceSifCheckStatRpc(D_0049D700) != 0) {
                 }
                 D_0049D6C0 = i + 1;
                 sceSifCallRpc(D_0049D700, 0x01140000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
-                D_0049BB80.voiceGroups[i] = 0xFF;
-                D_0049BB80.voiceIds[i] = 0xFF;
-                D_0049BB80.voiceLevels[i] = 0;
+                D_0049BB80.soundIds[i] = 0xFF;
+                D_0049BB80.soundBanks[i] = 0xFF;
+                D_0049BB80.soundLevels[i] = 0;
             }
         }
     }
@@ -843,27 +913,33 @@ s32 func_002FF0F0(s32 arg0) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF0F0);
 #endif
 
+/* Stops every started sound (RPC 0x01140000 per used entry) and frees the entries. Returns 1. */
 s32 func_002FF220(void) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        if (D_0049BB80.voiceGroups[i] != 0xFF && D_0049BB80.voiceIds[i] != 0xFF) {
+        if (D_0049BB80.soundIds[i] != 0xFF && D_0049BB80.soundBanks[i] != 0xFF) {
             while (sceSifCheckStatRpc(D_0049D700) != 0) {
             }
             D_0049D6C0 = i + 1;
             sceSifCallRpc(D_0049D700, 0x01140000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
-            D_0049BB80.voiceGroups[i] = 0xFF;
-            D_0049BB80.voiceIds[i] = 0xFF;
-            D_0049BB80.voiceLevels[i] = 0;
+            D_0049BB80.soundIds[i] = 0xFF;
+            D_0049BB80.soundBanks[i] = 0xFF;
+            D_0049BB80.soundLevels[i] = 0;
         }
     }
     return 1;
 }
 
-s32 func_002FF330(s32 arg0, f32 volume, u8 pan, u16 delay) {
-    func_002FF370(arg0, 0x3C, (s32)(127.0f * volume) & 0xFF, pan, delay);
+/* Plays sound on the channel that holds it at a volume from 0.0 to 1.0, with a 0x3C fade
+ * (func_002FF370). Returns 1. */
+s32 func_002FF330(s32 sound, f32 volume, u8 pan, u16 delay) {
+    func_002FF370(sound, 0x3C, (s32)(127.0f * volume) & 0xFF, pan, delay);
     return 1;
 }
 
+/* Plays sound (id << 8 | low byte) on the channel whose id is id | 0x8000: RPC 0x04180000 with
+ * word 0 = 0, the channel + 6, volume scaled by D_0049D6B8 (at most 0x7F), pan (0x40 in mono),
+ * time and delay. Returns the volume. */
 #ifdef NON_MATCHING
 s32 func_002FF370(s32 sound, u8 time, u8 volume, u8 pan, u16 delay) {
     u16 id;
@@ -877,7 +953,7 @@ s32 func_002FF370(s32 sound, u8 time, u8 volume, u8 pan, u16 delay) {
         pan = 0x40;
     }
     for (i = 0; i < 5; i++) {
-        if ((id | 0x8000) == D_0049BB80.slots[i]) {
+        if ((id | 0x8000) == D_0049BB80.channelSounds[i]) {
             volume = (volume * D_0049D6B8) >> 7;
             if (volume > 0x7F) {
                 volume = 0x7F;
@@ -903,12 +979,15 @@ s32 func_002FF370(s32 sound, u8 time, u8 volume, u8 pan, u16 delay) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF370);
 #endif
 
+/* Stops the sound on the channel that holds sound: a time of 0xFFFF stops it at once (RPC
+ * 0x04180000 word 0 = 2), any other time fades it out (word 0 = 1). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF500);
 
+/* Stops at once the sound of every channel that holds one (RPC 0x04180000, word 0 = 2). */
 void func_002FF680(void) {
     s32 i;
     for (i = 0; i < 5; i++) {
-        if (D_0049BB80.slots[i] != 0xFFFF) {
+        if (D_0049BB80.channelSounds[i] != 0xFFFF) {
             s32 command[16];
             command[0] = 2;
             command[8] = i + 6;
@@ -920,6 +999,8 @@ void func_002FF680(void) {
     }
 }
 
+/* As func_002FF370 through RPC 0x04190000 with handle in word 0 and without the channel's buffer
+ * words; what 0x0419 does differently is not known yet. Returns the volume. */
 s32 func_002FF750(s32 sound, u8 time, u8 volume, u8 pan, u16 delay, u16 handle) {
     u16 id;
     s32 i;
@@ -932,7 +1013,7 @@ s32 func_002FF750(s32 sound, u8 time, u8 volume, u8 pan, u16 delay, u16 handle) 
         pan = 0x40;
     }
     for (i = 0; i < 5; i++) {
-        if ((id | 0x8000) == D_0049BB80.slots[i]) {
+        if ((id | 0x8000) == D_0049BB80.channelSounds[i]) {
             volume = (volume * D_0049D6B8) >> 7;
             if (volume > 0x7F) {
                 volume = 0x7F;
@@ -953,6 +1034,8 @@ s32 func_002FF750(s32 sound, u8 time, u8 volume, u8 pan, u16 delay, u16 handle) 
     return volume;
 }
 
+/* Allocates the 0x50000-byte IOP buffer D_0049D6A0 if there is none and clears D_0049D6A8's two
+ * words and two floats. Returns 1. */
 s32 func_002FF8B0(void) {
     if (D_0049D6A0 == NULL) {
         D_0049D6A0 = SifAllocIopHeap(0x50000);
@@ -964,6 +1047,7 @@ s32 func_002FF8B0(void) {
     return 1;
 }
 
+/* Frees the IOP buffer D_0049D6A0 if there is one and clears D_0049D6A8's two floats. Returns 1. */
 s32 func_002FF910(void) {
     if (D_0049D6A0 != NULL) {
         func_00289DA8(D_0049D6A0);
@@ -974,6 +1058,8 @@ s32 func_002FF910(void) {
     return 1;
 }
 
+/* Asks the driver whether a voice (speech, queue kind 0x0C) is playing (RPC 0x011B0000); returns 1
+ * when the reply is non-zero. */
 s32 func_002FF960(void) {
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
@@ -982,6 +1068,7 @@ s32 func_002FF960(void) {
     return D_0049D6C0 != 0;
 }
 
+/* Returns 1 while D_0049D6A8's float timer at 0x08 is non-zero. */
 #ifdef NON_MATCHING
 s32 func_002FF9E0(void) {
     return D_0049D6A8.unk08 != 0.0f ? 1 : 0;
@@ -990,6 +1077,8 @@ s32 func_002FF9E0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF9E0);
 #endif
 
+/* Cancels the queued voices: sets D_0049D6A8's words to 0 and 1 and turns every queued 0x0C
+ * command after the one at the read pointer into 0x0F. */
 #ifdef NON_MATCHING
 void func_002FFA10(void) {
     D_0049D6A8.unk00 = 0;
@@ -1015,6 +1104,7 @@ void func_002FFA10(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFA10);
 #endif
 
+/* Stops the playing voice: clears D_0049D6A8's float timer and sends RPC 0x011D0000. Returns 1. */
 s32 func_002FFAC0(void) {
     D_0049D6A8.unk08 = 0.0f;
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
@@ -1024,6 +1114,8 @@ s32 func_002FFAC0(void) {
     return 1;
 }
 
+/* Frees the 0x50000-byte IOP buffer D_0049D6A0 if there is one (the movie opcode func_002BACC0
+ * does this before playing). */
 void func_002FFB40(void) {
     if (D_0049D6A0 != NULL) {
         func_00289DA8(D_0049D6A0);
@@ -1031,6 +1123,7 @@ void func_002FFB40(void) {
     }
 }
 
+/* Allocates the 0x50000-byte IOP buffer D_0049D6A0 if there is none. */
 void func_002FFB80(void) {
     if (D_0049D6A0 == NULL) {
         D_0049D6A0 = SifAllocIopHeap(0x50000);
@@ -1067,16 +1160,22 @@ s32 func_002FFBC0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFBC0);
 #endif
 
+/* A sound command handler of D_00416350 (switch on the command, jtbl_00441650) for the driver song
+ * D_0049BF38: it stops the old one (0x01070000), loads data into IOP heap blocks through file
+ * reads and queued loads (func_002FDAF0) and sends 0x01090000. Not yet read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFC60);
 
+/* Command handler: plays driver song (low byte of the command) from its IOP block D_0049BF50[song]
+ * with RPC 0x01050000, sets the driver song's status to 0x81 and drops the command from the queue.
+ * Returns 1. */
 s32 func_00300310(void) {
-    D_0049BB80.cur.unk00 = (u8)D_0049BB80.head[0];
-    D_004FDA10 = D_0049BB80.table[D_0049BB80.cur.unk00];
+    D_0049BB80.driverSong.song = (u8)D_0049BB80.head[0];
+    D_004FDA10 = D_0049BB80.songBlocks[D_0049BB80.driverSong.song];
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
     D_0049D6C0 = 0;
     sceSifCallRpc(D_0049D700, 0x01050000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
-    D_0049BB80.cur.status = 0x81;
+    D_0049BB80.driverSong.status = 0x81;
     D_0049BB80.head[1] = 0;
     if (D_0049BB80.count != 0) {
         D_0049BB80.rd += 1;
@@ -1088,6 +1187,9 @@ s32 func_00300310(void) {
     return 1;
 }
 
+/* A sound command handler of D_00416350 (switch, jtbl_00441670) for the voice songs D_0049BE9C:
+ * file reads into IOP heap blocks and the commands 0x040B0000 and 0x040F0000. Not yet read in
+ * detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300430);
 
 #ifdef NON_MATCHING
@@ -1129,6 +1231,8 @@ s32 func_00300B60(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300B60);
 #endif
 
+/* Picks by the song group of D_0049D6A8: func_00302C70 for a voice song (group below 0x80),
+ * func_00302530 (the driver song volume) otherwise. */
 void func_00300EB0(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         func_00302C70();
@@ -1137,6 +1241,8 @@ void func_00300EB0(void) {
     }
 }
 
+/* As func_00300EB0 for another command: func_00302FC0 for voice songs, func_003026B0 for the
+ * driver song. */
 void func_00300EF0(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         func_00302FC0();
@@ -1145,6 +1251,8 @@ void func_00300EF0(void) {
     }
 }
 
+/* As func_00300EB0 for another command: func_00303620 for voice songs, func_00302900 for the
+ * driver song. */
 void func_00300F30(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         func_00303620();
