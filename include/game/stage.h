@@ -143,7 +143,7 @@ public:
 
 /* A stage entry (a scene object, 0x188 bytes; stage_entry_init constructs its base): flags at
  * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. The twelve references from 0xA8 to
- * 0xE8 are the ones game_32E630's entry destructor (func_00335A00) releases one by one; the
+ * 0xE8 are the ones game_32E630's entry destructor (stage_entry_delete) releases one by one; the
  * other units read 0xB0, 0xB4 and 0xC0 through `operator T *`. game_32E630 uses this type since fold10;
  * game_337FF0 (UnkActor2, UnkOwned33B) still keeps its own views (fold8). */
 typedef struct StageEntry StageEntry;

@@ -122,7 +122,7 @@ s32 script_thread_value_reached(ScriptThreads *threads, s32 i, s32 value);
 void script_thread_set_owner(ScriptThreads *threads, s32 i, u8 owner);
 s32 script_thread_find_free(ScriptThreads *threads, s32 i, s32 end);
 s32 script_op_actor_ring_place(void); s32 script_op_actor_ring_turn(void); s32 script_op_cursor_save(void); s32 script_op_cursor_restore(void);
-s32 script_op_4157B0_30(void); s32 script_op_4157B0_31(void); s32 script_op_4157B0_32(void); s32 script_op_4157B0_33(void);
+s32 script_op_4157B0_30(void); s32 script_op_actor_add_linked_entry(void); s32 script_op_4157B0_32(void); s32 script_op_4157B0_33(void);
 typedef struct UnkTime2D9 {
     f32 value;
 } UnkTime2D9;
@@ -143,13 +143,13 @@ extern f32 D_004FE948;
 void func_002DBD90(u8 *x, u8 *z);
 void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 }
-s32 script_op_4157B0_34(void); s32 script_op_4157B0_35(void); s32 script_op_4157B0_36(void); s32 func_002DB680(void);
-s32 script_op_actor_wait_track(void); s32 script_op_4157B0_39(void); s32 script_op_4157B0_40(void); s32 script_op_4157B0_41(void);
+s32 script_op_actor_assign_card(void); s32 script_op_4157B0_35(void); s32 script_op_4157B0_36(void); s32 battle_fit_target_model(void);
+s32 script_op_actor_wait_track(void); s32 script_op_4157B0_39(void); s32 script_op_4157B0_40(void); s32 script_op_actor_copy_or_remove(void);
 s32 script_op_4157B0_42(void); s32 script_op_4157B0_43(void); s32 script_op_actor_place_on_cell(void);
-s32 script_op_4157B0_45(void); s32 script_op_4157B0_46(void); s32 script_op_4157B0_47(void); s32 script_op_4157B0_48(void);
-s32 script_op_4157B0_49(void); s32 script_op_4157B0_50(void); s32 script_op_4157B0_51(void); s32 script_op_cards_store_actor_levels(void);
-s32 script_op_4157B0_53(void); s32 script_op_actor_flag_set(void); s32 script_op_4157B0_55(void); s32 script_op_4157B0_56(void);
-s32 script_op_4157B0_57(void); s32 script_op_actor_color(void); s32 script_op_actor_fade_color(void); s32 script_op_4158D8_1(void);
+s32 script_op_menu_cell_from_leader(void); s32 script_op_actors_refresh_dim(void); s32 script_op_actors_fader(void); s32 script_op_actors_effect(void);
+s32 script_op_4157B0_49(void); s32 script_op_actor_clip_slot_set(void); s32 script_op_marked_actors_rotate_z(void); s32 script_op_cards_store_actor_levels(void);
+s32 script_op_4157B0_53(void); s32 script_op_actor_flag_set(void); s32 script_op_jump_if_leader_flag(void); s32 script_op_actor_card_restore(void);
+s32 script_op_actor_create_linked_pair(void); s32 script_op_actor_color(void); s32 script_op_actor_fade_color(void); s32 script_op_4158D8_1(void);
 s32 script_op_4158D8_2(void); s32 script_run(void); 
 s32 script_thread_run(void);
 s32 script_threads_run(void); 
@@ -288,7 +288,7 @@ inline void UnkStageEntry_fade(StageEntry *entry, f32 b) {
  * entry and refills the actor's id list with both; otherwise creates entry 0x1A0 + the owner
  * record's byte (D_004906B9) into regs[0], links it, fades it (-1) and gives it animation 9.
  * Returns 0x80 while waiting, 1 when done (pos += 2). */
-s32 script_op_4157B0_31(void) {
+s32 script_op_actor_add_linked_entry(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 i = actor_resolve_code(op[0], 0);
     UnkActor *actor;
@@ -368,7 +368,7 @@ s32 script_op_4157B0_31(void) {
 }
 
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_31);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_add_linked_entry);
 #endif
 
 /* Moves actors 20-29 (the ring row whose cursor is the turn player's stat unk12, then actors 28
@@ -497,7 +497,7 @@ s32 script_op_4157B0_33(void) {
 /* Gives actor op[0] the card op[2..3] (owner = actor / 16; leaders 0 and 0x10 through
  * actor_card_variant_id and card 0x115) and marks its battle card slot present; registers 0-3 get op[1],
  * the call's result, the turn side and the actor. */
-s32 script_op_4157B0_34(void) {
+s32 script_op_actor_assign_card(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 id;
     s32 i = op[0];
@@ -576,7 +576,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_36);
  * scale / 100 (through its entry's matrix when actor_build_remap succeeds) and moves it to the
  * record's offsets / 10 (z less 95). Returns 1. */
 #ifdef NON_MATCHING
-s32 func_002DB680(void) {
+s32 battle_fit_target_model(void) {
     UnkActorInfo *info = g_attack.target->info;
 
     if (info->bits10.bit3) {
@@ -625,7 +625,7 @@ s32 func_002DB680(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DB680);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", battle_fit_target_model);
 #endif
 
 /* Waits until the track of actor op[0] ends or the timer passes op[1..2]. */
@@ -670,7 +670,7 @@ s32 script_op_4157B0_40(void) {
 /* With op[0] set, spawns actor op[2] as a copy of actor op[1] (same entry and owner, state from
  * 0x134 and info copied, same pose); otherwise removes actor op[1], dropping its four attachments
  * and resetting its entry's colour to white. */
-s32 script_op_4157B0_41(void) {
+s32 script_op_actor_copy_or_remove(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     if (op[0] != 0) {
@@ -708,7 +708,7 @@ s32 script_op_4157B0_41(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_41);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_copy_or_remove);
 #endif
 
 /* Jumps to op[1..2] when actor op[0] has bit 3 set or is a leader (0 or 0x10). */
@@ -812,7 +812,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_place_on_cell);
 
 /* Stores the turn player's leader's cell (position / 10) in the menu's cell bytes 0x1F and 0x20,
  * which script_op_4157B0_43 starts from. */
-s32 script_op_4157B0_45(void) {
+s32 script_op_menu_cell_from_leader(void) {
     u8 i = 0;
     UnkActor *actor;
 
@@ -829,7 +829,7 @@ s32 script_op_4157B0_45(void) {
 #ifdef NON_MATCHING
 /* Calls actor_refresh_dim on each present actor (flags bit 0, not 0x8000) that op[0] names: all 32 for
  * 0xFF, every actor of an owner for 0x40-0x7F, else the one actor_resolve_code gives. */
-s32 script_op_4157B0_46(void) {
+s32 script_op_actors_refresh_dim(void) {
     u8 code = g_script_data.code[g_script_data.pos];
     s32 i;
 
@@ -854,20 +854,20 @@ s32 script_op_4157B0_46(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_46);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actors_refresh_dim);
 #endif
 
 /* Drives the entry faders (the trail of fading copies at a stage entry's 0x144) of each present
- * actor op[1] names (0xFF all, as script_op_4157B0_46): op[0] 1 makes the fader on first use and
+ * actor op[1] names (0xFF all, as script_op_actors_refresh_dim): op[0] 1 makes the fader on first use and
  * starts it with the times op[2] and op[3] and the count op[4], 0 deletes it, 2 restarts it and 3
  * clears its bit 0. Asm only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_47);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actors_fader);
 
 #ifdef NON_MATCHING
-/* For each present actor op[1] names (as script_op_4157B0_46), calls one of four g_effect_list
+/* For each present actor op[1] names (as script_op_actors_refresh_dim), calls one of four g_effect_list
  * functions on its entry by op[0] (effect_list_remove_id, effect_list_set_entry, effect_list_show, effect_list_set_value; the
  * last three with op[2]). */
-s32 script_op_4157B0_48(void) {
+s32 script_op_actors_effect(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 code = op[1];
     s32 i;
@@ -917,11 +917,11 @@ s32 script_op_4157B0_48(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_48);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actors_effect);
 #endif
 
 #ifdef NON_MATCHING
-/* Fills registers 0-3 for actor op[0] as script_op_4157B0_56 does (card restored, actor_card_variant_id
+/* Fills registers 0-3 for actor op[0] as script_op_actor_card_restore does (card restored, actor_card_variant_id
  * or actor_element_variant_id by the D_0041AB90 record's bit), with a stat-based value for the leaders 0 and
  * 0x10 instead. */
 s32 script_op_4157B0_49(void) {
@@ -974,7 +974,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_49);
 
 /* Calls actor_clip_slot_set on actor op[0]'s attachment slot op[1] with the clip of a stage entry from
  * one of the actor's id lists (op[3] picks the list, op[4] the item). */
-s32 script_op_4157B0_50(void) {
+s32 script_op_actor_clip_slot_set(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 index = actor_resolve_code(op[0], 0);
     u8 slot = op[1];
@@ -1006,7 +1006,7 @@ s32 script_op_4157B0_50(void) {
 #ifdef NON_MATCHING
 /* Over six steps, sets the third rotation angle of every actor in g_actor_set's mask to the step's
  * angle (degrees) from D_004158C0, keeping the other two; returns 1 after step 5. */
-s32 script_op_4157B0_51(void) {
+s32 script_op_marked_actors_rotate_z(void) {
     UnkAngleTable angles = D_004158C0;
     igVec4f rot;
     s32 i;
@@ -1030,7 +1030,7 @@ s32 script_op_4157B0_51(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_51);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_marked_actors_rotate_z);
 #endif
 
 #ifdef NON_MATCHING
@@ -1143,7 +1143,7 @@ s32 script_op_actor_flag_set(void) {
 }
 
 /* Jumps by op[1..2] when actor op[0] is leader 0 with flag 0x15C or leader 0x10 with flag 0x15D. */
-s32 script_op_4157B0_55(void) {
+s32 script_op_jump_if_leader_flag(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 i = actor_resolve_code(op[0], 0);
 
@@ -1159,7 +1159,7 @@ s32 script_op_4157B0_55(void) {
 
 /* Gives actor op[0] its battle card slot's card again (actor_set_card), sets info bit 3 and fills
  * registers 0-3 with 1, actor_element_variant_id's result, the owner | 0x80 and the actor. */
-s32 script_op_4157B0_56(void) {
+s32 script_op_actor_card_restore(void) {
     UnkActor *actor;
     s32 i = (u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
 
@@ -1183,7 +1183,7 @@ s32 script_op_4157B0_56(void) {
  * the second after the first, makes it follow it, fades both (track unk24) and gives the
  * second animation 9 when its owner id is 0x1A0-0x1A7. Returns 0x80 while waiting, 1 when
  * done (pos += 3). */
-s32 script_op_4157B0_57(void) {
+s32 script_op_actor_create_linked_pair(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i = actor_resolve_code(op[0], 0);
     s32 n = actor_resolve_code(op[1], 0);
@@ -1255,7 +1255,7 @@ s32 script_op_4157B0_57(void) {
 }
 
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_57);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_create_linked_pair);
 #endif
 
 /* Sub-opcode dispatcher: runs handler g_script_subop of jtbl_004158D8 (the colour of actor op[0]'s

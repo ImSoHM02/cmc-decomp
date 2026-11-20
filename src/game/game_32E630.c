@@ -258,7 +258,7 @@ s32 lightset_set_light(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *
 EntryLight *light_init(EntryLight *light, f32 *pos, f32 *color0, f32 *color1);
 s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
 void lightset_clear_anims(UnkLightSet *set);
-StageEntry *func_00335A00(StageEntry *scene, s32 flags);
+StageEntry *stage_entry_delete(StageEntry *scene, s32 flags);
 void pause__9AnimTrackFv(AnimTrack *track);
 void resume__9AnimTrackFv(AnimTrack *track);
 UnkAnimState *anim_track_last_state(AnimTrack *track);
@@ -473,11 +473,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F580);
  * adds a blend function, a blend state, a depth-write state (when asked) and a cull face to the
  * attribute list at 0xC and calls shaderbuf_set_transparent. Which type owns 0xC and 0x14 is
  * open. Asm only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032FEF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", gfx_attrs_make_transparent);
 
-/* Undoes func_0032FEF0: removes the igBlendStateAttr entries from the attribute list
+/* Undoes gfx_attrs_make_transparent: removes the igBlendStateAttr entries from the attribute list
  * (attrlist_remove_type) and calls shaderbuf_restore_transparent. Asm only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330240);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", gfx_attrs_undo_transparent);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330480);
 
@@ -1113,7 +1113,7 @@ EntryLight *light_delete(EntryLight *light, s32 flags) {
  * (__construct_array), then fills them with igLightSet and igLightStateSet objects and
  * group_take_children; returns the set. The roles of its second and third arguments are open.
  * Asm only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334EB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", lightset_init);
 
 /* Inline reference constructors. */
 UnkObjRef *func_00335130(UnkObjRef *ref) {
@@ -1266,7 +1266,7 @@ void lightset_clear_anims(UnkLightSet *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", stage_entry_init);
 
 /* The scene's deleting destructor: only the twelve references' inline destructors. */
-StageEntry *func_00335A00(StageEntry *scene, s32 flags) {
+StageEntry *stage_entry_delete(StageEntry *scene, s32 flags) {
     if (scene != NULL) {
         scene->refE8.~igRef();
         scene->refE4.~igRef();

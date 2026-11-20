@@ -60,7 +60,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkVec4f337b` |  | (no comment yet) |
 | `UnkLists337` | 0x8 | Two int lists (game_3239B0's int_list_pair_init makes them); unk4 is the first one's count. |
 | `UnkLightSet337` | 0x100 | (no comment yet) |
-| `UnkOwned33B` |  | An object a request may own (view): two references, then two parts with their own deleting destructors; its base part is destroyed by func_00335A00. |
+| `UnkOwned33B` |  | An object a request may own (view): two references, then two parts with their own deleting destructors; its base part is destroyed by stage_entry_delete. |
 | `UnkOwnerReq` | 0x18 | A request that owns an object (flag 0x800). |
 | `UnkStageJob` | 0x8 | A job the loader thread runs for the stage (stage_loader_job_run; view). |
 | `UnkSlotJob` | 0x18 | Job 1's data: an entry slot to drop (view). |
@@ -352,7 +352,7 @@ Called from 1 function in other units (game_2D9980). Calls in other units [`ligh
 
 Script opcode script_op_4158D8_1's work: starts the actor's counter like actor_fade_to; not read yet.
 
-Called from 1 function in other units (game_2D9980). Calls in other units `operator_new` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`func_00334EB0`](game_32E630.md#func_00334eb0), [`lightset_set_light`](game_32E630.md#lightset_set_light).
+Called from 1 function in other units (game_2D9980). Calls in other units `operator_new` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`lightset_init`](game_32E630.md#lightset_init), [`lightset_set_light`](game_32E630.md#lightset_set_light).
 
 ### `actor_fade_color`
 
@@ -360,7 +360,7 @@ Called from 1 function in other units (game_2D9980). Calls in other units `opera
 
 actor_fade_to's colour twin: starts the actor's counter (made on first use) towards the colour `rgba` (red, green and blue over 255, alpha over 128) over `time`.
 
-Called from 2 functions in other units (game_2D9980, game_35A5E0). Calls in other units `operator_new` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`func_00334EB0`](game_32E630.md#func_00334eb0), [`lightset_set_light`](game_32E630.md#lightset_set_light).
+Called from 2 functions in other units (game_2D9980, game_35A5E0). Calls in other units `operator_new` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`lightset_init`](game_32E630.md#lightset_init), [`lightset_set_light`](game_32E630.md#lightset_set_light).
 
 ### `actor_fade_to`
 
@@ -368,7 +368,7 @@ Called from 2 functions in other units (game_2D9980, game_35A5E0). Calls in othe
 
 Starts the actor's counter (made on first use, from unkC4 and, with no clip set, the objects at unkD4) towards `target` over `time`; with no time the target is applied at once.
 
-Called from 1 function in other units (game_38C400). Calls in other units `operator_new` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`func_00334EB0`](game_32E630.md#func_00334eb0), [`lightset_set_light`](game_32E630.md#lightset_set_light).
+Called from 1 function in other units (game_38C400). Calls in other units `operator_new` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`lightset_init`](game_32E630.md#lightset_init), [`lightset_set_light`](game_32E630.md#lightset_set_light).
 
 ### `actor_make_lists`
 
@@ -438,9 +438,9 @@ Called from 1 function in other units (game_2AB7A0).
 
 `0x33BD50`, 288 bytes, C.
 
-Destroys the owned object when flag 0x800 is set: its two parts, its references and its base (func_00335A00), then frees it and clears flags 0x400 and 0x800.
+Destroys the owned object when flag 0x800 is set: its two parts, its references and its base (stage_entry_delete), then frees it and clears flags 0x400 and 0x800.
 
-Called from 1 function in other units (game_2AB7A0). Calls in other units `func_0014F780` (Alchemy), `ig_object_release` (Alchemy), [`fader_delete`](game_2AB7A0.md#fader_delete), [`func_00335A00`](game_32E630.md#func_00335a00), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv).
+Called from 1 function in other units (game_2AB7A0). Calls in other units `func_0014F780` (Alchemy), `ig_object_release` (Alchemy), [`fader_delete`](game_2AB7A0.md#fader_delete), [`stage_entry_delete`](game_32E630.md#stage_entry_delete), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv).
 
 ### `stage_loader_job_run`
 

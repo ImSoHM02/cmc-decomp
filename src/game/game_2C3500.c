@@ -556,7 +556,7 @@ void effect_list_set_value(void *a, s32 slot, f32 c);
 }
 #ifdef NON_MATCHING
 /* Script opcode: on every stage entry slot with the id special_id_get(op[1]), the g_effect_list call
- * op[0] picks (script_op_4157B0_48's set, by stage slot): 1 and 2 with op[2], 3 with op[2] as a float. */
+ * op[0] picks (script_op_actors_effect's set, by stage slot): 1 and 2 with op[2], 3 with op[2] as a float. */
 extern "C" s32 script_op_415470_22(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 id = special_id_get(op[1]);

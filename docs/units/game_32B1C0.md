@@ -389,6 +389,6 @@ Other sections that name its functions (most functions first):
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 3 functions
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 2 functions
 - [5.2 The battle AI](../game-engine.md#52-the-battle-ai): 2 functions
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 2 functions
 - [4.2 Script threads](../game-engine.md#42-script-threads): 1 function
 - [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 1 function
-- [8. Cameras](../game-engine.md#8-cameras): 1 function

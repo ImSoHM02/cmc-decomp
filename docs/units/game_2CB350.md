@@ -488,7 +488,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`xform_move_to`](game_2AFC10.md
 
 Changes an actor's state and pose from an operand mask; the fades depend on the state and flag 0x445.
 
-Listed in `jtbl_004155F0`. Calls in other units [`pad_vibrate`](game_2A7270.md#pad_vibrate), [`func_002DB680`](game_2D9980.md#func_002db680), [`flag_test`](game_317E20.md#flag_test), [`flag_get_number`](game_317E20.md#flag_get_number), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_00377E30`](game_373860.md#func_00377e30).
+Listed in `jtbl_004155F0`. Calls in other units [`pad_vibrate`](game_2A7270.md#pad_vibrate), [`battle_fit_target_model`](game_2D9980.md#battle_fit_target_model), [`flag_test`](game_317E20.md#flag_test), [`flag_get_number`](game_317E20.md#flag_get_number), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_00377E30`](game_373860.md#func_00377e30).
 
 ### `script_op_actor_wait`
 
@@ -568,3 +568,4 @@ Sections of `docs/game-engine.md` that name the unit:
 Other sections that name its functions (most functions first):
 
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function

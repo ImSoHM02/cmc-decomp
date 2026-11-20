@@ -875,7 +875,7 @@ typedef struct UnkVec4f337b {
 } UnkVec4f337b;
 
 extern "C" {
-UnkCounter *func_00334EB0(void *mem, void *arg1, igObject **objects);
+UnkCounter *lightset_init(void *mem, void *arg1, igObject **objects);
 void lightset_set_light(UnkCounter *counter, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
 void anim_value_start(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
 s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode);
@@ -894,13 +894,13 @@ extern "C" s32 actor_fade_color(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) 
         if (actor->clipSlot < 0) {
             mem = operator_new(0x60);
             if (mem != NULL) {
-                mem = func_00334EB0(mem, actor->unkC4, actor->unkD4);
+                mem = lightset_init(mem, actor->unkC4, actor->unkD4);
             }
             actor->counter = (UnkCounter *)mem;
         } else {
             mem = operator_new(0x60);
             if (mem != NULL) {
-                mem = func_00334EB0(mem, actor->unkC4, NULL);
+                mem = lightset_init(mem, actor->unkC4, NULL);
             }
             actor->counter = (UnkCounter *)mem;
         }
@@ -950,13 +950,13 @@ s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode) {
         if (actor->clipSlot < 0) {
             mem = operator_new(0x60);
             if (mem != NULL) {
-                mem = func_00334EB0(mem, actor->unkC4, actor->unkD4);
+                mem = lightset_init(mem, actor->unkC4, actor->unkD4);
             }
             actor->counter = (UnkCounter *)mem;
         } else {
             mem = operator_new(0x60);
             if (mem != NULL) {
-                mem = func_00334EB0(mem, actor->unkC4, NULL);
+                mem = lightset_init(mem, actor->unkC4, NULL);
             }
             actor->counter = (UnkCounter *)mem;
         }
@@ -1155,7 +1155,7 @@ void func_0033BD10(UnkRequest *request) {
 }
 
 /* An object a request may own (view): two references, then two parts with their own deleting
- * destructors; its base part is destroyed by func_00335A00. */
+ * destructors; its base part is destroyed by stage_entry_delete. */
 typedef struct UnkOwned33B {
     /* 0x000 */ char pad000[0x13C];
     /* 0x13C */ igRef<igObject> ref13C;
@@ -1175,12 +1175,12 @@ typedef struct UnkOwnerReq {
 extern "C" {
 void fader_delete(void *p, s32 flags);
 void __dt__7IntListFv(void *p, s32 flags);
-void *func_00335A00(void *p, s32 flags);
+void *stage_entry_delete(void *p, s32 flags);
 s32 request_destroy_owned(UnkOwnerReq *req);
 }
 
 /* Destroys the owned object when flag 0x800 is set: its two parts, its references and its base
- * (func_00335A00), then frees it and clears flags 0x400 and 0x800. */
+ * (stage_entry_delete), then frees it and clears flags 0x400 and 0x800. */
 s32 request_destroy_owned(UnkOwnerReq *req) {
     UnkOwned33B *obj = req->obj;
 
@@ -1194,7 +1194,7 @@ s32 request_destroy_owned(UnkOwnerReq *req) {
         if (obj != NULL) {
             obj->ref140.~igRef();
             obj->ref13C.~igRef();
-            func_00335A00(obj, 0);
+            stage_entry_delete(obj, 0);
             func_0014F780(obj);
         }
         req->flags &= ~0xC00;

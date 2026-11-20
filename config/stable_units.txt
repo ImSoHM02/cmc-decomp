@@ -7,6 +7,6 @@
 src/game/game_37E970.c  # script_op_points_add_actor_gain: 18 bytes at 0x382508 swapped, about 1 compile in 100 (pathdep1)
 src/game/game_2B7750.c  # script_op_layer2d_add_wave: base object drifts 79.03% -> 78.90% at merges
 src/game/game_2CB350.c  # script_op_actor_add: base object drifted 93.68% -> 92.57% (det1)
-# 2026-11-20: guarded script_op_markers_load (98.43/98.19) and script_op_4157B0_57 (99.25/98.82) flip between compiles of unchanged source (nametools1 checked with the original names)
+# 2026-11-20: guarded script_op_markers_load (98.43/98.19) and script_op_actor_create_linked_pair (99.25/98.82) flip between compiles of unchanged source (nametools1 checked with the original names)
 src/game/game_2C3500.c
 src/game/game_2D9980.c

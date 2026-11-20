@@ -81,8 +81,8 @@ alchemy/alchemy_246400, alchemy_241750	func_0024E660,func_0024E480,func_002462E0
 alchemy/alchemy_25BE10	func_0025BED0	colour		92
 alchemy/alchemy_251940	func_00252510	struct		93
 game/game_2D9980	script_op_cursor_save	compiler	20	94
-game/game_2D9980	script_op_4157B0_34	colour		95
-game/game_2D9980	script_op_4157B0_46	compiler	1	96
+game/game_2D9980	script_op_actor_assign_card	colour		95
+game/game_2D9980	script_op_actors_refresh_dim	compiler	1	96
 game/game_2D9980	script_op_actor_fade_color,script_op_4158D8_1	sched		97
 game/game_2D9980	script_vars_free,script_thread_find_owner,script_thread_find_same	compiler	3	98
 game/game_385700	script_op_attack_set_damage	colour		99
@@ -96,7 +96,7 @@ game/game_2FC0B0	func_002FF9E0	colour		106
 game/game_385700	script_op_jump_on_play_hours,script_op_actor_set_count_jump	compiler	9	107
 game/game_385700	script_op_jump_if_side_under_half,script_op_jump_if_side_room,script_op_parts_list_free,script_op_jump_if_no_slotted_part,script_op_parts_count_by_element,script_op_shop_sell_marked,script_op_4594B0_62,script_op_actors_save_layout	compiler	3	108
 game/game_2D9980	script_op_4157B0_49	compiler	24	109
-game/game_2D9980	script_op_actor_place_on_cell,script_op_4157B0_51,script_op_4157B0_48,script_op_4157B0_41,script_op_4157B0_35	compiler	7	110
+game/game_2D9980	script_op_actor_place_on_cell,script_op_marked_actors_rotate_z,script_op_actors_effect,script_op_actor_copy_or_remove,script_op_4157B0_35	compiler	7	110
 game/game_2D9980	script_op_4157B0_32,script_op_4157B0_53	struct		111
 alchemy (6 units, twins1, alch4)	instantiateVtable	type		112
 alchemy (6 units, twins1)	instantiateVtable	struct		113
@@ -240,7 +240,7 @@ game/game_32E630	track_set_alpha,track_play_cues	type		250
 game/game_32E630	clip_unlock,func_00333900	sched		251
 game/game_32E630	func_0032EB50,func_00331340,func_00331C80,clip_start,light_init,stage_entry_init	compiler	11	252
 game/game_32E630	anim_track_create_anim	colour		253
-game/game_32E630	func_0032EF00,func_0032F580,func_0032FEF0,func_00330240,func_00330480,track_apply_colors,func_00331660,func_00331780,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,func_003325D0,camera_path_compare,func_00333260,clip_load_data,func_003339E0,func_003347A0,func_00334EB0,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,scene_lighting_off	struct		254
+game/game_32E630	func_0032EF00,func_0032F580,gfx_attrs_make_transparent,gfx_attrs_undo_transparent,func_00330480,track_apply_colors,func_00331660,func_00331780,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,func_003325D0,camera_path_compare,func_00333260,clip_load_data,func_003339E0,func_003347A0,lightset_init,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,scene_lighting_off	struct		254
 game/game_32E630	__dt__5TrackFv	slot		255
 game/game_32E630	scene_build	compiler	11	256
 game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		257
@@ -987,8 +987,8 @@ game/game_2FC0B0	snd_voice_song_apply_volume	struct		1009
 game/game_39B9F0	script_op_marker_clip_show	struct		1010
 game/game_37E970	script_op_script_file_call	struct		1011
 game/game_353BD0	script_op_status_preview_side_part	struct		1012
-game/game_2D9980	script_op_4157B0_57	struct		1013
-game/game_2D9980	script_op_4157B0_31	struct		1014
+game/game_2D9980	script_op_actor_create_linked_pair	struct		1013
+game/game_2D9980	script_op_actor_add_linked_entry	struct		1014
 game/game_2FC0B0	func_00300B60	struct		1015
 game/game_3A63C0	script_op_list_actor_load_card	struct		1016
 game/game_353BD0 (gamebig3)	func_00359380	struct		1017
