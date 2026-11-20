@@ -1178,7 +1178,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_draw_light_lists);
 #endif
 
 /* Draws the 64 object lists in order (units batched through layer2d_draw_units) and empties them. */
-/* @scene_draw_object_lists */
 void scene_draw_object_lists(UnkScene *scene) {
     Layer2DUnit **units;
     s32 n;

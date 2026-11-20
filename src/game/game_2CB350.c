@@ -1308,7 +1308,8 @@ s32 script_op_actor_set_flags(void) {
     return 1;
 }
 
-/* Removes actor op[0]. */
+/* Removes the actor that script code op[0] names (actor_resolve_code, searched from 0) and
+ * steps past the operand. */
 s32 script_op_actor_remove(void) {
     actor_remove((u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0));
     g_script_data.pos += 1;
@@ -1358,7 +1359,7 @@ s32 script_op_actor_track_run(void) {
     return 1;
 }
 
-/* The stage entry of an actor. */
+/* Returns the actor's entry in the stage's entry table (g_stage->entries[actor->entry]). */
 StageEntry *actor_stage_entry(UnkActor *actor) {
     return g_stage->entries[actor->entry];
 }

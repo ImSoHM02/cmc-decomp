@@ -132,7 +132,7 @@ typedef struct UnkBuffer {
     /* 0x08 */ void *data;
 } UnkBuffer;
 
-/* The file request (game_3B8680's UnkFileReq) anim2d_res_acquire and anim2d_res_request_load pass to the file
+/* The file request (game_3B8680's FileReq) anim2d_res_acquire and anim2d_res_request_load pass to the file
  * queue g_file_queue: file table and index, the loaded data at 0x0C. */
 typedef struct UnkSoundReq {
     /* 0x00 */ char pad00[6];

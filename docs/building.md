@@ -517,6 +517,42 @@ Rerun it after a merge that changes names or comments, as with `tools/fnindex.py
 are gone are deleted. `--alchemy` adds the Alchemy units (about 3 MB more, mostly uncommented
 library functions; not committed by default), and `--out DIR` writes somewhere else.
 
+## Prose check
+
+`tools/proselint.py` reads the comments of `src/` and `include/` and the Markdown of `docs/` and
+reports lines that break the writing rules for readers. zlib and libpng keep their upstream
+comments and are skipped, as are the logs (`docs/matching-log.md`, `docs/hard-functions-done.md`,
+`docs/renamed-symbols.md`, `docs/function-index.md`) and the generated `docs/units/`:
+
+```
+python tools/proselint.py                  # everything (all checks but bold-lead)
+python tools/proselint.py src/game/game_3D3290.c docs/game-engine.md
+python tools/proselint.py --list           # the checks and their measured precision
+python tools/proselint.py --count          # hits per check
+python tools/proselint.py --check restates-name,stale-name
+```
+
+Each hit prints as `FILE:LINE: id: text`, and the exit code is 1 when there is one. The checks
+that find most in this tree:
+
+- `restates-name`: a function comment that only repeats the function's name.
+- `stale-name`: a function, data or type name that `docs/renamed-symbols.md` has replaced. A
+  unit-scoped type row, a type some source still defines and a sentence that gives the old name
+  on purpose ("was ...") are not reported; `docs/proposed-names.md` and the rulings keep old names
+  and are not read for it.
+- `bold-lead`: a list whose every item opens with a short bold label. Lists of code terms and
+  lists led by bold sentences are not reported. It runs only with `--check bold-lead` or `--all`:
+  most of the lists it finds are reference lists keyed by topic (build stages, compiler versions),
+  where the label is a judgement call, so use it on what you wrote.
+
+The others look for the common signs in Wikipedia's "Signs of AI writing" that apply to technical
+prose: `empty-todo`, `name-the` (titles of the form "Foo, the bar"), `not-x` (a heading built on a
+contrast with "not", or the shape "not just X but Y"), `canned-heading`, `tagline`, `self-ref`
+(text about the page itself), `filler`, `serves-as`, `intensifier` and `triad`. Code spans and
+short quotations are skipped, and the plain contrast of technical text ("advances the pointer,
+not the offset") is not reported. Rewrite a hit in plain, specific words (comments only in
+sources; the build stays byte-identical), or leave it when the wording is right.
+
 ## Struct views of one object
 
 Each game unit was matched on its own and declared its own partial "view" of the structs it

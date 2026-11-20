@@ -222,7 +222,8 @@ static inline void Board_free(void *p) {
     }
 }
 
-/* Recreates the board. */
+/* Deletes the board at g_board (board_delete) and constructs a new 0x500-byte one there
+ * (board_init; NULL if the allocation fails). */
 void board_recreate(void) {
     void *mem;
     Board *board;
