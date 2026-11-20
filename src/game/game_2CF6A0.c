@@ -5,11 +5,14 @@
 #include "string.h"
 #include "game/stage.h"
 
-/* Event-script opcode handlers for the battle actors' models: placement, motion, animation and
- * the stage entries they are drawn with (docs/game-engine.md, "Event scripts"). Compiled as
- * C++, so the func_XXXXXXXX names are declared extern "C" below. */
+/* Sub-opcodes 13-76 of script_op_actor (jtbl_004155F0), on the battle actors and their models:
+ * colour, position, angles and scale over time, animation clips, parts, owners and cards, and
+ * jumps on an actor's state. Most take an actor code (actor_resolve_code) and act on each actor
+ * it names; many slots are empty handlers. Compiled as C++, so the func_XXXXXXXX names are
+ * declared extern "C" below. */
 
-/* Four bytes a motion opcode passes by address (func_00377CB0, func_00339770). */
+/* The four colour bytes an opcode passes by address to func_00377CB0 (func_00339E10, the colour
+ * change board_set_color uses) and func_00339770; their channel order is not read yet. */
 typedef struct UnkMotionArgs {
     /* 0x0 */ u8 a;
     /* 0x1 */ u8 b;
@@ -70,8 +73,8 @@ s32 script_op_4155F0_73(void); s32 script_op_4155F0_74(void); s32 script_op_4155
 }
 
 #ifdef NON_MATCHING
-/* Starts a motion (op[1..4]: four bytes passed by address, op[5..6] the time, op[7..8] a mode)
- * on each actor op[0] names. */
+/* Changes the colour of each actor op[0] names to the bytes op[1..4] over the time op[5..6] with
+ * the mode op[7..8] (func_00377CB0, which runs func_00339E10 on the actor's stage entry). */
 s32 script_op_4155F0_13(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 code = op[0];
@@ -110,12 +113,15 @@ s32 script_op_4155F0_13(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_13);
 #endif
 
+/* An empty handler: waits for good (returns 0x80). */
 s32 script_op_4155F0_14(void) {
     return 0x80;
 }
 
 #ifdef NON_MATCHING
-/* Passes four bytes (op[1..4]) to the stage entry of each actor op[0] names. */
+/* Passes the four colour bytes op[1..4] to func_00339770 on the stage entry of each actor op[0]
+ * names; func_00339770 compares them with the entry's bytes 0x106-0x109 and stops animations, so
+ * this probably sets the colour at once (not read yet). */
 s32 script_op_4155F0_15(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 code = op[0];
@@ -191,24 +197,26 @@ s32 script_op_4155F0_17(void) {
 /* Copies actor op[1]'s transform and matrix to actor op[0]. */
 s32 script_op_4155F0_18(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    s32 first = op[0];
-    s32 code = op[1];
-    s32 a = actor_resolve_code(first, 0);
-    s32 b = actor_resolve_code(code, 0);
-    UnkActor *dst = &g_board_actors[a];
-    UnkActor *src = &g_board_actors[b];
+    s32 dstCode = op[0];
+    s32 srcCode = op[1];
+    s32 dstIndex = actor_resolve_code(dstCode, 0);
+    s32 srcIndex = actor_resolve_code(srcCode, 0);
+    UnkActor *dst = &g_board_actors[dstIndex];
+    UnkActor *src = &g_board_actors[srcIndex];
 
     UnkActor_copyPose(dst, src);
     g_script_data.pos += 2;
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_19(void) {
     return 1;
 }
 
 #ifdef NON_MATCHING
-/* As script_op_4155F0_16 through func_002B0600 on each actor op[1] names. */
+/* Moves each actor op[1] names by the offset op[2..7] (signed; tenths when op[0] is set) over the
+ * time op[8..9] with the mode op[10..13] (func_002B0600). */
 s32 script_op_4155F0_20(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 code = op[1];
@@ -307,8 +315,13 @@ s32 script_op_count_actors(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_count_actors);
 #endif
 
+/* A stepped opcode (g_script_data.step) that loads a clip file into clip slot op[1] (0x108) of actor
+ * op[0]: it requests file kind op[2], id op[1] + 5 * D_0048FF80[actor].id (func_002B17D0), waits for it
+ * (func_002B1F30) and feeds its data to func_0032A8F0 until that returns below 0, then frees the data.
+ * It skips the load when func_002B16C0 gives at most 0x800 or the slot is already set. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_22);
 
+/* Releases clip slot op[1] of actor op[0] (func_0032B020: its effects, the clip and its entry chains). */
 s32 script_op_4155F0_23(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -317,6 +330,7 @@ s32 script_op_4155F0_23(void) {
     return 1;
 }
 
+/* Makes the selected actor the current one (actor_set_current). */
 s32 script_op_4155F0_24(void) {
     actor_set_current();
     return 1;
@@ -347,6 +361,7 @@ s32 script_op_4155F0_25(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_25);
 #endif
 
+/* An empty handler: waits for good (returns 0x80). */
 s32 script_op_4155F0_26(void) {
     return 0x80;
 }
@@ -390,12 +405,19 @@ s32 script_op_4155F0_27(void) {
     return 1;
 }
 
+/* A stepped opcode that readies actor op[0]'s model for drawing: step 0 collects the geometry under
+ * its stage entry's root at 0xC0 (scene_geometry_collect) and builds the render lists, step 1
+ * prefixes the textures of the entry's stage record (0xF8) and ends the opcode (0x81). The later
+ * steps scan the eight ids of func_0032A880's five slots; step 1's 0x81 seems to leave them unused. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_28);
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_29(void) {
     return 1;
 }
 
+/* Scales each actor op[0] names from op[1..6] to op[7..12] (signed hundredths) over the time
+ * op[13..14] with the mode op[15..18] (func_002B12F0). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_30);
 
 /* Copies actor op[1]'s state (0x134-0x16F) and card data (0x24 bytes) to actor op[0]. */
@@ -412,12 +434,17 @@ s32 script_op_4155F0_31(void) {
     return 1;
 }
 
+/* Gives actor op[0] the card op[1] (actor_set_card, mode 1), first setting info bytes 5 and 6 from
+ * op[4], or when op[4] is 0xFF from the battle card record of op[2] (battle_card_find). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_32);
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_33(void) {
     return 1;
 }
 
+/* Adds a depth-write state (attrlist_add_depth_write_state) to the attribute set at 0xB4, else
+ * 0xC0, of an actor's stage entry. The actor code is read from code[2], not from the operands. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_34);
 
 #ifdef NON_MATCHING
@@ -447,16 +474,19 @@ s32 script_op_4155F0_35(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_35);
 #endif
 
+/* An empty handler: skips its 4 operand bytes. */
 s32 script_op_4155F0_36(void) {
     g_script_data.pos += 4;
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_37(void) {
     return 1;
 }
 
-/* Moves actor op[2]'s stage entry to the position op[2..7] (op[1] set) or to the origin. */
+/* Sets the angles of actor op[2]'s stage entry at once (func_002B0870, time 0): the signed op[2..7]
+ * when op[1] is set (op[2] is both the actor and the low byte of x), else zero. */
 s32 script_op_4155F0_38(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[2], 0)];
@@ -487,6 +517,7 @@ s32 script_op_4155F0_38(void) {
     }
 }
 
+/* An empty handler: skips its 9 operand bytes. */
 s32 script_op_4155F0_39(void) {
     g_script_data.pos += 9;
     return 1;
@@ -520,13 +551,15 @@ s32 script_op_4155F0_40(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_40);
 #endif
 
+/* An empty handler: skips its 3 operand bytes. */
 s32 script_op_4155F0_41(void) {
     g_script_data.pos += 3;
     return 1;
 }
 
-/* Turns actor g_script_data[4] (op[1] of the operands at offset 2) towards its cell's facing:
- * both branches of op[0] do the same. */
+/* Places actor op[1] at actor op[2]'s position, facing op[2]'s heading snapped to a quarter turn
+ * (actor_facing_snap, func_0032D640). The operands are read from code + 2 rather than the
+ * current offset, as in script_op_actor_place; both branches of op[0] do the same. */
 s32 script_op_4155F0_42(void) {
     UnkActor *actor = &g_board_actors[g_script_data.code[4]];
     f32 pos[3];
@@ -571,6 +604,7 @@ s32 script_op_4155F0_43(void) {
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_44(void) {
     return 1;
 }
@@ -598,6 +632,8 @@ s32 script_op_4155F0_45(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_45);
 #endif
 
+/* Calls func_0032E6C0 (op[0] 0xFF) or func_0032E6B0 on op[0]; both are stubs, so the opcode only
+ * skips its operand. */
 s32 script_op_4155F0_46(void) {
     u8 code = g_script_data.code[g_script_data.pos];
 
@@ -610,25 +646,30 @@ s32 script_op_4155F0_46(void) {
     return 1;
 }
 
+/* An empty handler: skips its 3 operand bytes. */
 s32 script_op_4155F0_47(void) {
     g_script_data.pos += 3;
     return 1;
 }
 
+/* An empty handler: skips its 2 operand bytes. */
 s32 script_op_4155F0_48(void) {
     g_script_data.pos += 2;
     return 1;
 }
 
+/* An empty handler: waits for good (returns 0x80). */
 s32 script_op_4155F0_49(void) {
     return 0x80;
 }
 
+/* An empty handler: skips its 2 operand bytes. */
 s32 script_op_4155F0_50(void) {
     g_script_data.pos += 2;
     return 1;
 }
 
+/* An empty handler: skips its operand byte. */
 s32 script_op_4155F0_51(void) {
     g_script_data.pos += 1;
     return 1;
@@ -656,6 +697,7 @@ s32 script_op_4155F0_52(void) {
     return 1;
 }
 
+/* An empty handler: skips its operand byte. */
 s32 script_op_4155F0_53(void) {
     g_script_data.pos += 1;
     return 1;
@@ -682,12 +724,14 @@ s32 script_op_4155F0_54(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_54);
 #endif
 
+/* Resolves actor code op[0] and drops the result: in effect it only skips its operand. */
 s32 script_op_4155F0_55(void) {
     actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     g_script_data.pos += 1;
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_56(void) {
     return 1;
 }
@@ -706,10 +750,13 @@ s32 script_op_4155F0_57(void) {
     return 1;
 }
 
+/* An empty handler: waits for good (returns 0x80). */
 s32 script_op_4155F0_58(void) {
     return 0x80;
 }
 
+/* Sets the speed of actor op[0]'s stage entry and the entries chained to it to op[1..2] / 100
+ * (entry_chain_set_speed). */
 s32 func_002D1800(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
@@ -723,14 +770,17 @@ s32 func_002D1800(void) {
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_60(void) {
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_61(void) {
     return 1;
 }
 
+/* Calls the stub func_0032E430 on actor op[0]: in effect it only skips its operand. */
 s32 script_op_4155F0_62(void) {
     func_0032E430(&g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)]);
     g_script_data.pos += 1;
@@ -756,6 +806,7 @@ s32 script_op_4155F0_63(void) {
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_64(void) {
     return 1;
 }
@@ -789,27 +840,33 @@ s32 script_op_4155F0_66(void) {
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_67(void) {
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_68(void) {
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_69(void) {
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_70(void) {
     return 1;
 }
 
+/* An empty handler: skips its 0x15 operand bytes. */
 s32 script_op_4155F0_71(void) {
     g_script_data.pos += 0x15;
     return 1;
 }
 
+/* Calls the stub func_0032DE10 on actor op[0] when it is in use: in effect it only skips its operand. */
 s32 script_op_4155F0_72(void) {
     UnkActor *actor = &g_board_actors[g_script_data.code[g_script_data.pos]];
 
@@ -867,13 +924,18 @@ s32 script_op_4155F0_73(void) {
     return 1;
 }
 
+/* An empty handler: does nothing and moves on (returns 1). */
 s32 script_op_4155F0_74(void) {
     return 1;
 }
 
+/* Turns actor op[0] to face actor op[1] along the axis of the larger of their x and z distances
+ * (0, 90, -90 or 180 degrees), the shorter way round, keeping its other angles (func_002B0870). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_75);
 
 #ifdef NON_MATCHING
+/* Sets the owner of actors: op[0] 0 clears it (0xFFFF) and 1 sets it to op[2] on each actor op[1]
+ * names; 2 moves every actor of owner op[1] to op[2] and 3 swaps the two (actor_change_owner). */
 s32 script_op_4155F0_76(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i;

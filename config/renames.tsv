@@ -3769,3 +3769,35 @@ script_op_4174A0_28	script_op_item_marks_rebuild	function	read38	asm: clears bit
 script_op_4174A0_30	script_op_menu_parts_take	function	read38	asm: for the three card ids in g_actor_set.menu.values (byte pairs) takes the first free part record (present, kind 1); jumps by op[0..1] when all three got one
 script_op_4174A0_36	script_op_part_list_build	function	read38	asm: allocates g_part_counts, g_part_list, g_part_marks, lists the side's copy's present part records without bit 12, sorts them (sort_run) and resets the menu; jumps when none
 script_op_4594B0_23	script_op_file_actor_model_load	function	read38	asm, multi-step: waits for g_script_file_request, copies its script to g_script_file_copy, makes a stage entry from the file's model for D_00502FF0 and waits on scene_is_built
+# read39, 2026-11-20 (game_2CF6A0: opcodes 13-76 of table 4155F0, on the actors' models and stage entries)
+script_op_4155F0_13	script_op_actor_set_color	function	read39	func_00377CB0 -> func_00339E10 (the colour change of board_set_color) with bytes op[1..4], time op[5..6], mode op[7..8] on each actor of code op[0]
+script_op_4155F0_16	script_op_actor_move_to	function	read39	func_002B03F0 (move to a position) of actor op[1] to the s16 op[2..7] (tenths when op[0] is set), time op[8..9], mode op[10..13]
+script_op_4155F0_17	script_op_actor_wait_idle	function	read39	returns 0x80 until actor_is_idle of actor op[0]
+script_op_4155F0_18	script_op_actor_copy_pose	function	read39	UnkActor_copyPose(actor op[0], actor op[1])
+script_op_4155F0_20	script_op_actors_move_by	function	read39	func_002B0600 (move by an offset) of each actor of code op[1] by the s16 op[2..7] (tenths when op[0] is set), time op[8..9], mode op[10..13]
+script_op_4155F0_22	script_op_actor_clip_load	function	read39	steps: requests file kind op[2], id op[1] + 5 * D_0048FF80[actor].id (func_002B17D0); skipped when func_002B16C0 gives at most 0x800 or clip slot 0x108[op[1]] is set; then waits (func_002B1F30), feeds the data to func_0032A8F0 until it returns < 0, frees it
+script_op_4155F0_23	script_op_actor_clip_release	function	read39	func_0032B020(actor op[0], slot op[1]): removes the slot's effects, clears clip slot op[1] (actor_clip_slot_clear) and stops its entry chains
+script_op_4155F0_24	script_op_actor_set_current	function	read39	only calls actor_set_current (g_current_actor = g_selected_actor)
+script_op_4155F0_25	script_op_jump_by_current_actor	function	read39	table of (actor, s16 offset) entries ended by 0xFF 0xFF; script_jump_table to the entry whose actor is g_current_actor
+script_op_4155F0_27	script_op_actors_set_clip	function	read39	actor_set_clip(entry, op[1]) when op[1] < 11 on the stage entry of each actor of code op[0]
+script_op_4155F0_28	script_op_actor_build_render_lists	function	read39	steps: scene_geometry_collect under actor op[0]'s entry root 0xC0 and scene_build_render_lists, then scene_prefix_textures of the entry's stage record (0xF8)
+script_op_4155F0_30	script_op_actors_scale	function	read39	func_002B12F0 (scale from -> to over time, as script_op_4243C0_6) with op[1..6] and op[7..12] / 100, time op[13..14], mode op[15..18] on each actor of code op[0]
+script_op_4155F0_31	script_op_actor_copy_state	function	read39	memcpy of actor op[1]'s 0x134-0x16F and its 0x24-byte info record into actor op[0]
+script_op_4155F0_32	script_op_actor_set_card	function	read39	actor_set_card(actor op[0], card op[1], mode 1) after setting info bytes 5 and 6 from op[4] or the battle card record of op[2] (battle_card_find)
+script_op_4155F0_34	script_op_actor_add_depth_write	function	read39	attrlist_add_depth_write_state on the igAttrSet at 0xB4 (else 0xC0) of the stage entry of actor code[2]; drops the returned reference
+script_op_4155F0_38	script_op_actor_entry_set_angles	function	read39	func_002B0870 (set angles, as script_op_entry_rotate) at once on actor op[2]'s stage entry: the s16 op[2..7] when op[1] is set, else zero
+script_op_4155F0_40	script_op_actor_move_forward	function	read39	func_002B0600 (move by) of actor op[0] by its func_00377B90 vector (D_00437420 turned by its matrix) times op[1..2], time op[3..4], mode op[5..8]
+script_op_4155F0_42	script_op_actor_place_at_actor	function	read39	func_0032D640 places actor op[1] at actor op[2]'s position facing actor_facing_snap(op[2]); operands read from code + 2, like script_op_actor_place
+script_op_4155F0_43	script_op_actor_facing_changed	function	read39	op[1] set: saves actor_facing_quarter of actor op[0] in D_00493670; else jumps to op[2..3] + 4 when it differs, op[4..5] + 6 when not
+script_op_4155F0_45	script_op_actor_set_heading	function	read39	func_002B0870 (angles over time) of actor op[0] with the y angle op[1..2] degrees, the other two kept from func_002B0730
+script_op_4155F0_52	script_op_actor_jump_on_owner	function	read39	jumps to op[3..4] + 3 when actor op[1]'s info owner is op[2] (op[0] set) or is not (op[0] clear)
+script_op_4155F0_54	script_op_actor_set_alpha_percent	function	read39	actor_set_alpha(actor op[0] or g_current_actor for 0xFF, op[1..2] * 255 / 100)
+func_002D1800	script_op_actor_set_speed	function	read39	entry_chain_set_speed of actor op[0]'s stage entry to op[1..2] / 100
+script_op_4155F0_63	script_op_actor_jump_on_idle	function	read39	jumps to op[2..3] + 4 when actor_is_idle of actor op[0] (op[0] != 0) or when not (op[0] == 0)
+script_op_4155F0_65	script_op_actor_jump_on_frame	function	read39	jumps to op[3..4] + 5 when track_passing_frame of actor op[0]'s entry track and frame op[1..2]
+script_op_4155F0_66	script_op_actor_jump_on_card	function	read39	jumps to op[2..3] + 4 when actor op[0]'s info id is op[1]
+script_op_4155F0_73	script_op_actors_show_part	function	read39	actor_show_part or actor_hide_part (op[2]) of part op[1] on the entry of each actor of code op[0]
+script_op_4155F0_75	script_op_actor_face_actor	function	read39	func_002B0870 turns actor op[0]'s y angle to the axis direction (0, 90, -90, 180 degrees) of actor op[1], the shorter way, time and mode from op[2..7]
+script_op_4155F0_76	script_op_actors_set_owner	function	read39	op[0] 0: owner 0xFFFF, 1: owner op[2] on each actor of code op[1]; 2: actor_change_owner op[1] -> op[2] on all 32, 3: swaps them
+D_00493670	g_script_saved_quarter	data	read39	the actor_facing_quarter script_op_4155F0_43 saves and compares
+UnkMotionArgs	ScriptColorArgs	type	read39	the four colour bytes script_op_4155F0_13 and _15 pass to func_00377CB0 (func_00339E10, as board_set_color) and func_00339770
