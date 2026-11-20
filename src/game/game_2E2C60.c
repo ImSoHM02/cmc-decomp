@@ -607,8 +607,8 @@ s32 script_op_ai_set_kind(void) {
             s32 k = kind;
 
             if (k >= 0x15) {
-                g_battle_state.ai.params[i].byte1 = kind;
-                g_battle_state.ai.params[i].byte5 = 0xFF;
+                g_battle_state.ai.params[i].targetMode = kind;
+                g_battle_state.ai.params[i].target = 0xFF;
             } else {
                 if (k == 3) {
                     s32 old = g_battle_state.ai.params[i].kind;
@@ -712,11 +712,11 @@ s32 script_op_ai_reset(void) {
         AISettings *param = &g_battle_state.ai.params[i];
 
         param->kind = 0;
-        param->byte1 = 0;
+        param->targetMode = 0;
         param->byte2 = 0;
         param->level = 6;
         param->arg = 0;
-        param->byte5 = 0;
+        param->target = 0;
         param->x = 0;
         param->z = 0;
         param->counts = 0;

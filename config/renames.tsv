@@ -4343,3 +4343,16 @@ vfunc54__30igDataPumpFloatLinearInterfaceFv	getValueMetaField__30igDataPumpFloat
 vfunc54__30igDataPumpVec3fLinearInterfaceFv	getValueMetaField__30igDataPumpVec3fLinearInterfaceFv	function	aread1	the same slot 0x54: returns igDataPumpVec3fLinearInterface_k_tmp (the _tmp field)
 vfunc54__30igDataPumpVec4fLinearInterfaceFv	getValueMetaField__30igDataPumpVec4fLinearInterfaceFv	function	aread1	the same slot 0x54: returns igDataPumpVec4fLinearInterface_k_tmp (the _tmp field)
 vfunc54__30igDataPumpVec4fBezierInterfaceFv	getValueMetaField__30igDataPumpVec4fBezierInterfaceFv	function	aread1	the same slot 0x54: returns igDataPumpVec4fBezierInterface_k_tmp (the _tmp field)
+# read43, 2026-11-20 (game_3BC880, second pass: the AI's decision stages and its card-effect helpers)
+func_003BD880	ai_add_effect_moves	function	read43	writes flags-9 moves (0x49, 0xC9-0x3C9 by form) per target of the actor's card effect record; returns the count
+func_003BEF40	ai_test_area_condition	function	read43	jtbl test (cond & 0x3F, bit 7 negates) on actors inside rect (x0,z0)-(x1,z1); the script_op_ai_find_* handlers' only callee
+func_003C52D0	ai_rate_damage_effect	function	read43	battle_effect_damage_list over D_004933B0: damage % per target, other side for, own side against; mode picks sum, best or best slot
+func_003C5680	ai_rate_heal_effect	function	read43	battle_effect_heal_list over D_004933B0: healing % per target, own side for, other against; mode picks sum, best or best slot
+func_003C7610	ai_decide_queued_order	function	read43	pops the next order at D_005097C0 (g_ai_order_count) and returns 0x8000-0xE000 + move or actor by its kind; returns prev when none
+func_003CC6A0	ai_decide_actor_action	function	read43	first stage of script_op_ai_turn: actor + 0x1000/0x2000/0x3000 by the highest of its four scores at 0xDC0, 0xFFFF for none
+func_003CD7E0	ai_choose_attack_move	function	read43	script_op_ai_turn's kind 0x1000: returns a move index whose target and cell go to D_005098F0-D_005098F2
+func_003CDF50	ai_choose_walk_move	function	read43	script_op_ai_turn's kind 0x2000: returns a move index whose cell goes to D_005098F1/D_005098F2
+func_003D1660	ai_choose_effect_targets	function	read43	fills D_004933B0/D_004934D6 and the cell D_004934EF/F0 for the actor's effect, best by ai_rate_*_effect; returns 1 when used
+func_003C7A90	ai_decide_target_attack	function	read43	actors with AISettings targetMode 21+: picks the target into byte 5 by mode, returns 0x8000 + the best attack move on it or prev
+func_003C6040	ai_decide_retreat_move	function	read43	stage 2: walk-only moves of a side's endangered actors (HP < 71%) near a healer, best by threat drop; returns 0x8000 + move or prev
+func_003CABC0	ai_pick_effect_move	function	read43	among func_003BD880's effect moves, the one whose damage-list target is best by mode (0x15A, HP, rank); sets D_004934EF/F0, returns it or -1
