@@ -20172,7 +20172,10 @@ extern "C" void func_00228DB0(igSorter* sorter) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228DB0);
 #endif
 
-/* igSorter's set-up hook; in assembly. */
+/* Set-up hook: for a new sorter (arg 0) clears the sorter (func_00229AA0), disables depth writes
+   in _depthWriteDisable, enables _cullFaceFront in front mode and _cullFaceBack in back mode, and
+   makes the empty render package (its cached state attributes its own) the only entry of
+   _emptyRenderPackageList, with one index in _emptyRenderPackageIndices; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__8igSorterFi);
 
 #ifdef NON_MATCHING
