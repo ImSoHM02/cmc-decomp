@@ -17,56 +17,21 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 - `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17 (same line)
 - `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv`, handoff/rename49.md:18: `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv` and delete their extern "C" bodies: our C emits
 
-### game/game_35A5E0
-- `D_005055C0` -> `g_script_hit_area`, handoff/read40.md:18: - Data: D_005055C0 could be `g_script_hit_area` (board_destroy also frees it); left to game_39B9F0's lane.
-
-### game/game_373860
-- `func_00377660` -> `anim2d_file_queue_alloc`, handoff/read36.md:12: - game_373860.c: func_00377660 -> `anim2d_file_queue_alloc` (calls func_003B8580(g_file_queue, 0x600000, 0)); prototype there names func_003B8580's params `handle, mask, arg2`: should be `queue, size, pool`.
-
 ### types
 - `UnkBattleItem` -> `BattleItem`, handoff/read16.md:12 (same line)
 - `UnkBattlePart` -> `BattlePart`, handoff/read16.md:12 (same line)
-- `UnkBoardColor` -> `BoardColor`, handoff/read23.md:15: - `board.h` `UnkBoardColor` -> `BoardColor` (RGBA bytes, four per quad).
 - `UnkEffect` -> `Effect`, handoff/read42.md:13: game_31DE60/game_32E630 have other `UnkLightSet`s, so unit-scoped rows plus symbol renames. `UnkEffect` -> `Effect`
-- `UnkPose` -> `Pose`, handoff/read41.md:17: - `include/game/stage.h` UnkPose -> `Pose` (transform plus its matrix, func_002AFDA0).
-- `UnkTransform` -> `Transform`, handoff/read41.md:16: - `include/game/actor.h` UnkTransform -> `Transform` (type row; it is used by many units, so not in this lane).
-- `UnkUnitBlock` -> `UnitWave`, handoff/read7.md:13: - layer2d.h UnkUnitBlock -> `UnitWave`, x -> span, y -> amplitude, value -> phase.
 
 ## Field proposals still open
-
-### AISettings
-- `counts` -> `actionBits`, handoff/read31.md:13: - `include/game/ai.h` `AISettings.counts` (0x08) -> `actionBits`: script_op_415E80_0 ORs 1-4 into it, script_op_415E80_7 shifts it by 4. `byte9` -> `listCounts`.
 
 ### BattleMgr
 - `texts` -> `layouts`, handoff/fieldren1.md:9: - read8 `UnkBattleMgr.texts`/`texts2` roles (no names proposed; `texts` -> layouts would chain).
 
-### BattleSound
-- `alt` -> `variant`, handoff/read31.md:14: - `include/game/battle.h` `UnkBattleSound.alt` -> `variant` (0 or 1 from the two setters).
-
-### Board
-- `unkF4` -> `highlightAlpha`, handoff/read50.md:12: - `board.h` Board `unkF4` -> `highlightAlpha` only if confirmed in game (faded 0..255 by the move range and battle steps).
-- 0xF4 -> `highlightAlpha`, handoff/read40.md:16 (open: now unkF4): - board.h `Board` 0xF4 (f32, unkF4 in m2c): `highlightAlpha` (steps 11/12 fade it 0..255 with the highlight).
-
-### PartCounts
-- `unk00` -> `slotted`, handoff/read48.md:11: - shop.h PartCounts: unk00 -> slotted[8], unk08 -> free[8], unk18 -> slottedTotal, unk1A -> freeTotal, unk1C -> markedCount (script_op_parts_count_by_element, script_op_shop_jump_unless_marked).
-- `unk08` -> `free`, handoff/read48.md:11 (same line)
-- `unk18` -> `slottedTotal`, handoff/read48.md:11 (same line)
-- `unk1A` -> `freeTotal`, handoff/read48.md:11 (same line)
-- `unk1C` -> `markedCount`, handoff/read48.md:11 (same line)
-
 ### Type
 - `field` -> `name`, handoff/harvest1.md:4 (check: type not found (folded or renamed)): proposals (`OLD -> NEW`, `could be`), field proposals (`Type.field -> name`, `0xNN ... \`name\``,
 
-### UnkActor
-- `unk158` -> `value`, handoff/read44.md:14: UnkActor.unk158 -> value (price base, func_0039B000, func_00393A40). HitArea.unk01 (local view)
-
 ### UnkSceneAudio
 - `unk08` -> `voiceTimer`, handoff/read26.md:16: Shared-header field proposals: `UnkSceneAudio` (include/game/script.h) `unk08` -> `voiceTimer` once its writer is read.
-
-### UnkUnitBlock
-- `value` -> `phase`, handoff/read7.md:13 (same line)
-- `x` -> `span`, handoff/read7.md:13 (same line)
-- `y` -> `amplitude`, handoff/read7.md:13 (same line)
 
 ## Open targets still open
 
@@ -613,7 +578,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_317E20 (1, 144 bytes)
 - `flag_get_number` 144 B, 65.7%; read3; handoff/read3.md:6
 
-### data labels (111, 0 bytes)
+### data labels (110, 0 bytes)
 - `D_0042B278` 0 B; alch190, rename34, sinit3, ruling rename23, ruling alch457; docs/contributing.md:684
 - `D_0042B270` 0 B; alch202, sinit3, ruling rename23, ruling alch457; docs/contributing.md:684
 - `D_00473000` 0 B; alch212, alch214; handoff/alch214.md:29
@@ -621,7 +586,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00473DF0` 0 B; alch1ddc; handoff/alch1ddc.md:30
 - `D_005051C0` 0 B; bigname2; handoff/bigname2.md:14
 - `D_00490CE8` 0 B; cdraft9; handoff/cdraft9.md:13
-- `D_005055C0` 0 B; fold15; handoff/fold15.md:16
 - `D_0048FF26` 0 B; game34; handoff/game34.md:29
 - `D_00470B30` 0 B; game37, sig30, sig31, sig32; handoff/sig32.md:17
 - `D_0041AB90` 0 B; game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/contributing.md:868
@@ -819,6 +783,7 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/read22.md:15: Other units: `script_op_event_window` (game_2F5850) dispatches the thread opcodes; propose `script_op_thread` once `script_thread_*` is applied. Handbook 3.1's "Event windows" line should be reworded the same way.
 - handoff/read23.md:13: - `board.h` `TileDef.bit1`/`bit2`: AI step passes (ai_add_walk_moves; bit2 for steps with flag 0x80); `TileDef.sub`: the cell kind 1-4 `actor_cell_marker_update` acts on.
 - handoff/read23.md:14: - `board.h` `BoardView.ref5C`: the kind 10 geometry from `func_003654D0`; `ref60`/`ref68`/`ref64`: the debug editor's overlays (flags 0x1000, 0x2000, TileDef bit 3).
+- handoff/read23.md:15: - `board.h` `UnkBoardColor` -> `BoardColor` (RGBA bytes, four per quad).
 - handoff/read23.md:17: - Data `D_00416570`/`D_00416579`/`D_0041658A`: glyph widths of the digit texture rows (split pieces of one table).
 - handoff/read24.md:19: `value` here; rename it to match when script.h's lane takes it.
 - handoff/read25.md:12: Doubt: `UnkOwner` and `UnkListOwner` are the same igAttrSet view; only `UnkListOwner` has a type row (`AttrSetView`); merging them is a code change for a later lane.
@@ -856,6 +821,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 38 lines, 25 closed (renamed, applied or gone), 0 with a pending row, 13 open.
-Field proposals: 68 lines, 51 closed, 0 with a pending row, 17 open or to check.
-Open targets: 3646 mentions, 2637 closed (renamed or matched), 289 commented only, 720 open; 551 distinct functions still open.
+Symbol proposals: 35 lines, 28 closed (renamed, applied or gone), 0 with a pending row, 7 open.
+Field proposals: 68 lines, 65 closed, 0 with a pending row, 3 open or to check.
+Open targets: 3647 mentions, 2639 closed (renamed or matched), 289 commented only, 719 open; 550 distinct functions still open.

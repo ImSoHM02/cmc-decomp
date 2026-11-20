@@ -35,11 +35,11 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/fogset.h`](../../include/game/fogset.h): `FogSet`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 
 ## Globals
@@ -564,3 +564,4 @@ Other sections that name its functions (most functions first):
 
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function

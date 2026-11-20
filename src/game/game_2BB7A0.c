@@ -57,8 +57,8 @@ void anim2d_set_layer(Anim2D *item, u8 value);
 void anim2d_set_sort_key(Anim2D *item, u8 value);
 void anim2d_set_flags(Anim2D *item, u32 bits, s32 mode);
 void func_00375A80(Anim2D *item, s32 arg);
-s32 func_00377660(Anim2DMgr *mgr);
-s32 func_00377690(Anim2DMgr *mgr);
+s32 anim2d_file_queue_alloc(Anim2DMgr *mgr);
+s32 anim2d_file_queue_free(Anim2DMgr *mgr);
 void anim2d_start(Anim2D *item, s32 flag);
 void cam_set_focus_actors(u8 arg);
 void cam_anim_clear_clips(s8 arg);
@@ -482,15 +482,15 @@ s32 script_op_anim2d_wait_var(void) {
     return 1;
 }
 
-/* Waits (0x80) until func_00377660 reports that file_queue_alloc_buffer(g_file_queue, 0x600000, 0)
+/* Waits (0x80) until anim2d_file_queue_alloc reports that file_queue_alloc_buffer(g_file_queue, 0x600000, 0)
  * succeeds. */
 s32 script_op_wait_file_queue_alloc(void) {
-    return func_00377660(g_anim2d) != 0 ? 1 : 0x80;
+    return anim2d_file_queue_alloc(g_anim2d) != 0 ? 1 : 0x80;
 }
 
-/* Waits (0x80) until func_00377690 has shut g_file_queue down (file_queue_free). */
+/* Waits (0x80) until anim2d_file_queue_free has shut g_file_queue down (file_queue_free). */
 s32 script_op_wait_file_queue_free(void) {
-    return func_00377690(g_anim2d) != 0 ? 1 : 0x80;
+    return anim2d_file_queue_free(g_anim2d) != 0 ? 1 : 0x80;
 }
 
 /* Gives resource op[1] of animation op[0] an existing g_layer2d unit or image object, found by

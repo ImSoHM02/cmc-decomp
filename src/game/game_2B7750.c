@@ -36,9 +36,9 @@ void xform_scale_to(void *pose, UnkLayerVec4 *scale, u16 time, u32 mode);
 void xform_move_to(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
 void xform_turn_to_angles(void *pose, UnkLayerVec4 *rot, u16 time, u32 mode);
 void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);
-UnkUnitBlock *layer2d_unit_new_wave(Layer2DUnit *unit);
-void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
-void unit_wave_set_phase(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
+UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit);
+void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
+void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32 mode);
 void layer2d_text_attach(s32 index, u8 *text);
 void layer2d_text_remove(s32 index);
 /* Handlers of the next unit (game_2BB7A0) in script_op_anim2d's table. */
@@ -704,7 +704,7 @@ s32 script_op_layer2d_add_wave(void) {
     u16 y = (g_script_data.code[6] << 8) | g_script_data.code[5];
 
     if (unit != NULL ? true : false) {
-        UnkUnitBlock *block = layer2d_unit_new_wave(unit);
+        UnitWave *block = layer2d_unit_new_wave(unit);
         unit_wave_set_shape(block, x, y, 0, 0, 1);
         unit_wave_set_phase(block, -3.141592f, 3.141592f, frames, 0x10);
     }

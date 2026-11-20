@@ -1,4 +1,4 @@
-/* The transform every stage entry, camera node, 2D unit and actor starts with (UnkTransform:
+/* The transform every stage entry, camera node, 2D unit and actor starts with (Transform:
  * position 0x00, rotation 0x10, scale 0x20, flags 0x30) and its animated setters: set at once
  * (time 0) or moved over a time through anim_start/anim_value_start, with xform_mark_dirty
  * marking the transform dirty (flags bits 0 and 1) on each step. The rotation is kept either

@@ -1959,7 +1959,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_retreat_move);
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6690);
 
 /* Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for func_003C6C40 from the grid at
- * D_005055C0 (the hit area of script_op_hit_area_set) and the elements (actor 0x136: 3, 6, 7)
+ * g_hit_grid (the hit area of script_op_hit_area_set) and the elements (actor 0x136: 3, 6, 7)
  * of the walk moves onto it; -1 marks a cell outside the area. The exact scoring is not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6A80);
 

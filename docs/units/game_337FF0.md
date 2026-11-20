@@ -46,15 +46,14 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkRectF` | 0x10 | A rectangle of floats: right, left, bottom, top (view). |
 | `UnkEntryRef` | 0x18 | (no comment yet) |
 | `UnkRequest` | 0x14 | (no comment yet) |
-| `UnkActor2` |  | (no comment yet) |
+| `UnkActor2` |  | A view of StageEntry (stage.h; same names where the two agree). It stays a view because its matched users treat 0xC8 as a raw pointer they retain and release by hand (actor_set_held_object) where StageEntry has an igRef that stage_entry_delete releases, 0xD4/0xD8 as arrays of eleven objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers (fold16). |
 | `UnkClipObj337` |  | The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. |
 | `UnkMatrixSource337` |  | What gives an actor scene's matrices when it keeps none itself (view). |
 | `UnkVec4f337` |  | (no comment yet) |
 | `UnkVec4f337b` |  | (no comment yet) |
 | `UnkLists337` | 0x8 | Two int lists (game_3239B0's int_list_pair_init makes them); unk4 is the first one's count. |
 | `UnkLightSet337` | 0x100 | (no comment yet) |
-| `UnkOwned33B` |  | An object a request may own (view): two references, then two parts with their own deleting destructors; its base part is destroyed by stage_entry_delete. |
-| `UnkOwnerReq` | 0x18 | A request that owns an object (flag 0x800). |
+| `UnkOwnerReq` | 0x18 | A request that owns a stage entry (flag 0x800). |
 | `UnkStageJob` | 0x8 | A job the loader thread runs for the stage (stage_loader_job_run; view). |
 | `UnkSlotJob` | 0x18 | Job 1's data: an entry slot to drop (view). |
 | `UnkFileJob` | 0x3C | Jobs 2 and 4's data: a file opened by name, and two references (view). |
@@ -64,7 +63,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/actorlists.h`](../../include/game/actorlists.h): no types.
 - [`game/texture.h`](../../include/game/texture.h): `UnkTexture`.
 - [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `UnkSceneNode`, `UnkLitObject`, `EntryLightSet`.
@@ -616,4 +615,4 @@ Other sections that name its functions (most functions first):
 - [2.9 Scene graph and traversal slots (`alchemy_1DDC30`, lane alch9)](../game-engine.md#29-scene-graph-and-traversal-slots-alchemy_1ddc30-lane-alch9): 2 functions
 - [3.3 Game flags and random numbers](../game-engine.md#33-game-flags-and-random-numbers): 2 functions
 - [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 2 functions
-- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions

@@ -793,8 +793,8 @@ s32 script_op_level_up_stats(MsgBuf *pkt) {
         func_0034DFD0_line(pkt, now, later, 3);
     }
     {
-        s32 now = copy->unk158;
-        s32 later = next->unk158;
+        s32 now = copy->value;
+        s32 later = next->value;
 
         func_0034DFD0_line(pkt, now, later, 3);
     }
@@ -1269,11 +1269,11 @@ s32 script_op_player_name(MsgBuf *pkt, MsgBuf *text) {
 #ifdef NON_MATCHING
 s32 script_op_part_counts_money(MsgBuf *pkt) {
     s32 i;
-    msg_buf_put_digits(pkt, g_part_counts->unk18, 3);
-    msg_buf_put_digits(pkt, g_part_counts->unk1A, 4);
+    msg_buf_put_digits(pkt, g_part_counts->slottedTotal, 3);
+    msg_buf_put_digits(pkt, g_part_counts->freeTotal, 4);
     for (i = 0; i < 8; i++) {
-        msg_buf_put_digits(pkt, g_part_counts->unk00[i], 3);
-        msg_buf_put_digits(pkt, g_part_counts->unk08[i], 3);
+        msg_buf_put_digits(pkt, g_part_counts->slotted[i], 3);
+        msg_buf_put_digits(pkt, g_part_counts->free[i], 3);
     }
     pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].unk11];
     pkt->data[pkt->writePos++] = D_00424268[g_battle_state.players[0].unk11];
@@ -1287,10 +1287,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_part_counts_money);
 /* The shop's part counts (g_part_counts): the slotted and the free totals, the byte 0x29, then the count
  * marked for sale from glyph 0x56. func_00353100 writes the same line with 0x38 in the middle. Returns 1. */
 s32 func_003525C0(MsgBuf *pkt) {
-    msg_buf_put_digits(pkt, g_part_counts->unk18, 0x202);
-    msg_buf_put_digits(pkt, g_part_counts->unk1A, 0x204);
+    msg_buf_put_digits(pkt, g_part_counts->slottedTotal, 0x202);
+    msg_buf_put_digits(pkt, g_part_counts->freeTotal, 0x204);
     pkt->data[pkt->writePos++] = 0x29;
-    msg_buf_put_number(pkt, 0x56, g_part_counts->unk1C, 0x203);
+    msg_buf_put_number(pkt, 0x56, g_part_counts->markedCount, 0x203);
     return 1;
 }
 
@@ -1387,10 +1387,10 @@ s32 script_op_money_after_pay(MsgBuf *pkt) {
 
 /* func_003525C0's part-count line with the byte 0x38 between the totals and the marked count. Returns 1. */
 s32 func_00353100(MsgBuf *pkt) {
-    msg_buf_put_digits(pkt, g_part_counts->unk18, 0x202);
-    msg_buf_put_digits(pkt, g_part_counts->unk1A, 0x204);
+    msg_buf_put_digits(pkt, g_part_counts->slottedTotal, 0x202);
+    msg_buf_put_digits(pkt, g_part_counts->freeTotal, 0x204);
     pkt->data[pkt->writePos++] = 0x38;
-    msg_buf_put_number(pkt, 0x56, g_part_counts->unk1C, 0x203);
+    msg_buf_put_number(pkt, 0x56, g_part_counts->markedCount, 0x203);
     return 1;
 }
 

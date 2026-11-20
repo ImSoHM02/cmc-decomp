@@ -271,7 +271,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_40);
 s32 script_op_shop_jump_unless_marked(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    s32 count = g_part_counts->unk1C;
+    s32 count = g_part_counts->markedCount;
 
     if (count > 0) {
         g_script_data.pos += 2;
@@ -328,7 +328,7 @@ s32 script_op_shop_toggle_sell(void) {
     price = actor_card_price((UnkActor *)&temp);
     entry = &g_part_marks[id];
     if (!entry->flags.bit1) {
-        if (g_part_counts->unk1A + g_part_counts->unk18 - g_part_counts->unk1C < 11) {
+        if (g_part_counts->freeTotal + g_part_counts->slottedTotal - g_part_counts->markedCount < 11) {
             snd_channel_play_scaled(3, 0x40, 0, 120.0f);
             g_script_data.pos += (s16)(op[1] << 8 | op[0]);
             __dt__7IntListFv(list, -1);
@@ -336,7 +336,7 @@ s32 script_op_shop_toggle_sell(void) {
         }
         entry->flags.bit1 = 1;
         g_part_marks[id].flags.bit2 = 1;
-        g_part_counts->unk1C++;
+        g_part_counts->markedCount++;
         g_actor_set.menu.amount += price;
         snd_channel_play_scaled(1, 0x40, 0, 120.0f);
         g_script_data.pos += 2;
@@ -344,7 +344,7 @@ s32 script_op_shop_toggle_sell(void) {
     } else {
         entry->flags.bit1 = on;
         g_part_marks[id].flags.bit2 = 1;
-        g_part_counts->unk1C--;
+        g_part_counts->markedCount--;
         g_actor_set.menu.amount -= price;
         snd_channel_play_scaled(2, 0x40, 0, 120.0f);
         g_script_data.pos += 2;
@@ -404,7 +404,7 @@ s32 script_op_menu_jump_unless_moved(void) {
 s32 script_op_jump_if_parts_under_10(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if (flag_test(0x463) != 0 && g_part_counts->unk1C + g_part_counts->unk1A + g_part_counts->unk18 < 10) {
+    if (flag_test(0x463) != 0 && g_part_counts->markedCount + g_part_counts->freeTotal + g_part_counts->slottedTotal < 10) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -480,11 +480,11 @@ s32 script_op_parts_count_by_element(void) {
             CardData *record = &g_card_data[i / 5];
 
             if (g_battle_state.parts[i].flag12) {
-                g_part_counts->unk00[record->element]++;
-                g_part_counts->unk18++;
+                g_part_counts->slotted[record->element]++;
+                g_part_counts->slottedTotal++;
             } else {
-                g_part_counts->unk08[record->element]++;
-                g_part_counts->unk1A++;
+                g_part_counts->free[record->element]++;
+                g_part_counts->freeTotal++;
             }
         }
     }
@@ -1320,7 +1320,7 @@ s32 script_op_jump_on_player_kind(void) {
 s32 script_op_jump_unless_free_parts(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    s32 count = g_part_counts->unk1A;
+    s32 count = g_part_counts->freeTotal;
 
     if (count > 0) {
         g_script_data.pos += 2;

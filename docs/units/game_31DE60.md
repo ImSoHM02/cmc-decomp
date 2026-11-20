@@ -46,7 +46,7 @@ Game headers it includes:
 
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
-- [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnkUnitBlock`, `Layer2DUnit`, `Layer2D`.
+- [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnitWave`, `Layer2DUnit`, `Layer2D`.
 
 ## Globals
 

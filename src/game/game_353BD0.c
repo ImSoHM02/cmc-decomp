@@ -128,11 +128,11 @@ s32 script_op_side_part_counts(MsgBuf *pkt) {
     u8 who;
 
     who = g_battle_state.vars.side;
-    msg_buf_put_digits(pkt, g_part_counts->unk18, 3);
-    msg_buf_put_digits(pkt, g_part_counts->unk1A, 4);
+    msg_buf_put_digits(pkt, g_part_counts->slottedTotal, 3);
+    msg_buf_put_digits(pkt, g_part_counts->freeTotal, 4);
     for (i = 0; i < 8; i++) {
-        msg_buf_put_digits(pkt, g_part_counts->unk00[i], 3);
-        msg_buf_put_digits(pkt, g_part_counts->unk08[i], 3);
+        msg_buf_put_digits(pkt, g_part_counts->slotted[i], 3);
+        msg_buf_put_digits(pkt, g_part_counts->free[i], 3);
     }
     {
         u8 *rec;
@@ -319,7 +319,7 @@ s32 func_003543B0(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, copy->unk13E, 4);
     msg_buf_put_digits(pkt, copy->unk14A, 4);
     msg_buf_put_digits(pkt, copy->unk14C, 4);
-    msg_buf_put_digits(pkt, copy->unk158, 3);
+    msg_buf_put_digits(pkt, copy->value, 3);
     msg_buf_put_digits(pkt, (u16)copy->cost, 3);
     pkt->data[pkt->writePos++] = D_00424280[copy->movePattern];
     msg_buf_put_digits(pkt, (u8)D_004215D0[copy->movePattern], 2);
@@ -532,7 +532,7 @@ s32 script_op_battle_item_status(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, copy->unk13E, 4);
     msg_buf_put_digits(pkt, copy->unk14A, 4);
     msg_buf_put_digits(pkt, copy->unk14C, 4);
-    msg_buf_put_digits(pkt, copy->unk158, 3);
+    msg_buf_put_digits(pkt, copy->value, 3);
     msg_buf_put_digits(pkt, (u16)copy->cost, 3);
     __dt__7IntListFv(tmp.list, -1);
     return 1;

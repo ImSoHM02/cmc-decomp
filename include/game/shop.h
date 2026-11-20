@@ -28,12 +28,12 @@ typedef struct UnkMenuState {
 /* The shop's counts (0x22 bytes, made by game_385700 at g_part_counts): eight byte counts and eight
  * u16 counts, one per kind, then the totals. */
 typedef struct PartCounts {
-    /* 0x00 */ u8 unk00[8];
-    /* 0x08 */ u16 unk08[8];
-    /* 0x18 */ u8 unk18;
+    /* 0x00 */ u8 slotted[8];
+    /* 0x08 */ u16 free[8];
+    /* 0x18 */ u8 slottedTotal;
     /* 0x19 */ char pad19;
-    /* 0x1A */ u16 unk1A;
-    /* 0x1C */ u16 unk1C;
+    /* 0x1A */ u16 freeTotal;
+    /* 0x1C */ u16 markedCount;
     /* 0x1E */ u16 unk1E;
     /* 0x20 */ u16 unk20;
 } PartCounts;

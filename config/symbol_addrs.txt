@@ -12248,3 +12248,6 @@ board_fade_cursor_blockers = 0x0035C240; // type:func
 board_move_highlight_build = 0x00367E90; // type:func
 board_attack_highlight_build = 0x003687C0; // type:func
 battle_screen_points_setup_panel = 0x0034E800; // type:func
+anim2d_file_queue_alloc = 0x00377660; // type:func
+anim2d_file_queue_free = 0x00377690; // type:func
+g_hit_grid = 0x005055C0;

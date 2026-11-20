@@ -239,11 +239,11 @@ void board_recreate(void) {
     g_board = board;
 }
 
-/* Deletes the board and the hit grid at D_005055C0. */
+/* Deletes the board and the hit grid at g_hit_grid. */
 void board_destroy(void) {
-    if (D_005055C0 != NULL) {
-        func_003A5010(D_005055C0, 1);
-        D_005055C0 = NULL;
+    if (g_hit_grid != NULL) {
+        func_003A5010(g_hit_grid, 1);
+        g_hit_grid = NULL;
     }
     board_delete(g_board, 1);
     g_board = NULL;
@@ -324,7 +324,7 @@ Board *board_init(Board *board) {
     board->stageEntries.count = 0;
     board->cellLists = NULL;
     board->unkC8 = -1;
-    board->unkF4 = 0;
+    board->highlightAlpha = 0;
     board->unkFD = 0;
     board->unkF8 = 0;
     board->unkFC = 0;

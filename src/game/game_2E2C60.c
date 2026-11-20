@@ -100,7 +100,7 @@ s32 script_op_nop_4410D0_116(void) {
  * the attacker's card id (the low 10 bits of D_00504090 under flag 0x43A, id + 0x22C under flag 0x481). */
 s32 script_op_battle_sound_from_attacker(void) {
     g_battle_sound.bank = 0x83;
-    g_battle_sound.alt = 0;
+    g_battle_sound.variant = 0;
     if (flag_test(0x43A)) {
         g_battle_sound.sound = (D_00504090 & 0x3FF) + 0x100;
     } else {
@@ -129,7 +129,7 @@ s32 script_op_goto_if_actor_card(void) {
 /* The same as script_op_battle_sound_from_attacker with variant 1. */
 s32 script_op_battle_sound_from_attacker_alt(void) {
     g_battle_sound.bank = 0x83;
-    g_battle_sound.alt = 1;
+    g_battle_sound.variant = 1;
     if (flag_test(0x43A)) {
         g_battle_sound.sound = (D_00504090 & 0x3FF) + 0x100;
     } else {
@@ -727,7 +727,7 @@ s32 script_op_ai_reset(void) {
         param->target = 0;
         param->x = 0;
         param->z = 0;
-        param->counts = 0;
+        param->actionBits = 0;
         param->condCounts = 0;
         param->needA = 0xFF;
         param->needB = 0xFF;
@@ -761,7 +761,7 @@ s32 script_op_415E80_7(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        g_battle_state.ai.params[i].counts <<= 4;
+        g_battle_state.ai.params[i].actionBits <<= 4;
     }
     D_005098AD = D_005098AC;
     D_005098AC = 0;

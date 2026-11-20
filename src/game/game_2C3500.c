@@ -277,7 +277,7 @@ extern "C" s32 script_op_entry_show_part(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_show_part);
 #endif
 
-extern "C" void xform_move_to(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+extern "C" void xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 /* Script opcode: xform_move_to (a move of the pose) towards (op[2..3], op[4..5], op[6..7], 1) over
  * op[8..9] with op[10..11], on every stage entry with the id special_id_get(op[0..1]). */
 extern "C" s32 script_op_entry_move(void) {
@@ -304,7 +304,7 @@ extern "C" s32 script_op_entry_move(void) {
     return 1;
 }
 
-extern "C" void xform_scale_to(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+extern "C" void xform_scale_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 /* Script opcode: xform_scale_to on the pose towards (op[2..3], op[4..5], op[6..7]) / 256 (w 1) over
  * op[8..9] with op[10..11], on every stage entry with the id special_id_get(op[0..1]). */
 extern "C" s32 script_op_entry_scale(void) {
@@ -496,7 +496,7 @@ extern "C" s32 script_op_entry_follow_camera(void) {
 
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
         StageEntry *entry = g_stage->entries[i];
-        entry->follow = (s32 (*)(UnkPose *, StageEntry *))entry_place_at_camera;
+        entry->follow = (s32 (*)(Pose *, StageEntry *))entry_place_at_camera;
         entry->actor = func_002C6460_pack(x, y, z, w);
         entry->pose.t.flags |= 3;
     }
@@ -520,7 +520,7 @@ extern "C" s32 script_op_entry_face_camera(void) {
     case 0:
         for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
             StageEntry *entry = g_stage->entries[i];
-            entry->follow = (s32 (*)(UnkPose *, StageEntry *))entry_face_camera;
+            entry->follow = (s32 (*)(Pose *, StageEntry *))entry_face_camera;
             entry->actor = 0;
             entry->pose.t.flags |= 3;
         }
@@ -528,7 +528,7 @@ extern "C" s32 script_op_entry_face_camera(void) {
     case 1:
         for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
             StageEntry *entry = g_stage->entries[i];
-            entry->follow = (s32 (*)(UnkPose *, StageEntry *))entry_take_camera_heading;
+            entry->follow = (s32 (*)(Pose *, StageEntry *))entry_take_camera_heading;
             entry->actor = 0;
             entry->pose.t.flags |= 3;
         }
@@ -690,17 +690,17 @@ extern "C" s32 script_op_entry_follow_actor(void) {
         StageEntry *entry = g_stage->entries[slot];
         switch (op[3]) {
         case 0:
-            entry->follow = (s32 (*)(UnkPose *, StageEntry *))entry_copy_node_position;
+            entry->follow = (s32 (*)(Pose *, StageEntry *))entry_copy_node_position;
             entry->actor = pair;
             entry->pose.t.flags |= 3;
             break;
         case 1:
-            entry->follow = (s32 (*)(UnkPose *, StageEntry *))entry_copy_node_matrix;
+            entry->follow = (s32 (*)(Pose *, StageEntry *))entry_copy_node_matrix;
             entry->actor = pair;
             entry->pose.t.flags |= 3;
             break;
         case 2:
-            entry->follow = (s32 (*)(UnkPose *, StageEntry *))entry_copy_node_position_heading;
+            entry->follow = (s32 (*)(Pose *, StageEntry *))entry_copy_node_position_heading;
             entry->actor = pair;
             entry->pose.t.flags |= 3;
             break;

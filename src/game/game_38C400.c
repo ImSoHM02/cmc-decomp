@@ -801,7 +801,7 @@ s32 battle_side_items_value(u8 side) {
                 actor->info->id = item->id;
                 actor->info->level = g_battle_state.items[i].level;
                 actor_set_card(actor, item->id, 1);
-                total += actor->unk158;
+                total += actor->value;
             }
         }
     } else {
@@ -1367,7 +1367,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_add_exp);
 /* The actor's value at 0x158 scaled by its card's high nibble at 0x01 (kinds 0 and 3 lower it
  * by a fifth and a tenth, 1 and 5/6 raise it by a quarter and a half), at most 999. */
 extern "C" u16 actor_card_price(UnkActor *actor) {
-    u16 value = actor->unk158;
+    u16 value = actor->value;
 
     switch (g_card_data[actor->info->id].unk01_4) {
     case 0:

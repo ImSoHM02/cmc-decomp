@@ -812,7 +812,7 @@ s32 script_op_416070_5(void) {
         bank = g_script_data.regs[2].b;
     } else if (bank == 0xFE) {
         sound = g_battle_sound.sound;
-        bank = g_battle_sound.alt;
+        bank = g_battle_sound.variant;
     }
     for (i = 0; i < 5; i++) {
         u16 slot = g_snd.channelSounds[i];

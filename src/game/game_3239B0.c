@@ -144,7 +144,7 @@ void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, 
 void effect_update(UnkEffect *effect);
 void xform_turn_to_angles(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
 void xform_move_to(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
-igVec4f *xform_get_angles(UnkTransform *pose);
+igVec4f *xform_get_angles(Transform *pose);
 void actor_sync_entry(UnkActor *actor);
 s32 actor_resolve_code(s32 code, s32 start);
 void __ct__7IntListFv(void *p);

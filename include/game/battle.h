@@ -379,7 +379,7 @@ extern UnkBattleState g_battle_state;
  * script_op_battle_sound_from_attacker stores 0x83 before its zero, in statement order. */
 typedef struct BattleSound {
     /* 0x0 */ u8 bank;
-    /* 0x1 */ u8 alt;
+    /* 0x1 */ u8 variant;
     /* 0x2 */ s16 sound;
 } BattleSound;
 

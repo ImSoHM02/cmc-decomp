@@ -39,12 +39,12 @@ inline UnkWorldPos::UnkWorldPos(const UnkActorVec4 &v) : x(v.x), y(v.y), z(v.z),
 
 /* An actor's position, rotation and scale with a flag word: the current copy at 0x00 and the
  * previous frame's at 0x80 (actors_update). */
-typedef struct UnkTransform {
+typedef struct Transform {
     /* 0x00 */ UnkActorVec4 pos;
     /* 0x10 */ UnkActorVec4 rot;
     /* 0x20 */ UnkActorVec4 scale;
     /* 0x30 */ u32 flags;
-} UnkTransform;
+} Transform;
 
 /* The card data an actor points to at 0x130: entry `index` of the 0x28-byte records at
  * g_battle_state + 0x3A0 (actor_reset). */
@@ -134,15 +134,15 @@ struct UnkActorBase {
     UnkActorBase();
 
     /* 0x000 */ union {
-        UnkTransform cur;
+        Transform cur;
         UnkPlacement place; /* 0x034: the matrix (place.m) */
     };
     /* 0x074 */ u16 entry;
     /* 0x076 */ u16 owner;
     /* 0x078 */ u32 flags;
     /* 0x07C */ char pad07C[4];
-    /* 0x080 */ UnkTransform prev;
-    /* 0x0B4 */ UnkTransform saved; /* script_op_actor_save_pose copies cur here */
+    /* 0x080 */ Transform prev;
+    /* 0x0B4 */ Transform saved; /* script_op_actor_save_pose copies cur here */
     /* 0x0E8 */ igVec4f unkE8; /* D_00437420 turned by the actor's matrix (func_00377B90) */
     /* 0x0F8 */ igVec4f unkF8; /* turned by the matrix of xform_build_matrix (actor_sync_entry) */
     /* 0x108 */ void *unk108[4];
@@ -190,7 +190,7 @@ struct UnkActorBase {
         } fields155;
     };
     /* 0x156 */ u16 unk156;
-    /* 0x158 */ u16 unk158;
+    /* 0x158 */ u16 value;
     /* 0x15A */ s16 unk15A;
     /* 0x15C */ u8 unk15C;
     /* 0x15D */ u8 unk15D;

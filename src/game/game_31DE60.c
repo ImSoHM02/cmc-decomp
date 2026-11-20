@@ -162,10 +162,10 @@ void layer2d_step_model_phases(Layer2D *mgr);
 s32 layer2d_free_slot_below(Layer2D *mgr, s32 count);
 void layer2d_create(void);
 void layer2d_destroy(void);
-UnkUnitBlock *layer2d_unit_new_wave(Layer2DUnit *unit);
-UnkUnitBlock *unit_wave_init(UnkUnitBlock *block);
-void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
-void unit_wave_set_phase(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
+UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit);
+UnitWave *unit_wave_init(UnitWave *block);
+void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
+void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32 mode);
 void colornode_mark_dirty(void *value, ColorChannel *node);
 UnkRGBA *rgba_init(UnkRGBA *color);
 void colornode4_mark_dirty(void *value, ColorChannel *nodes);
@@ -347,9 +347,9 @@ void layer2d_destroy(void) {
 }
 
 /* Gives a unit a new zeroed wave block (unit 0xDC: span, amplitude, phase) and returns it. */
-UnkUnitBlock *layer2d_unit_new_wave(Layer2DUnit *unit) {
-    UnkUnitBlock *mem = (UnkUnitBlock *)operator_new(0x10);
-    UnkUnitBlock *block = mem;
+UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit) {
+    UnitWave *mem = (UnitWave *)operator_new(0x10);
+    UnitWave *block = mem;
     if (mem) {
         block = unit_wave_init(mem);
     }
@@ -368,13 +368,13 @@ UnkUnitBlock *layer2d_unit_new_wave(Layer2DUnit *unit) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", layer2d_draw_wave_unit);
 
 /* Zeroes a wave block and returns it. */
-UnkUnitBlock *unit_wave_init(UnkUnitBlock *block) {
+UnitWave *unit_wave_init(UnitWave *block) {
     memset(block, 0, 0x10);
     return block;
 }
 
 /* Stops the wave block's animations and frees it when `flags` asks (deleting destructor form). */
-UnkUnitBlock *unit_wave_delete(UnkUnitBlock *block, s32 flags) {
+UnitWave *unit_wave_delete(UnitWave *block, s32 flags) {
     if (block) {
         anim_stop_in_range((u32)block, (u32)(block + 1));
         if ((s16)flags > 0) {
@@ -385,19 +385,19 @@ UnkUnitBlock *unit_wave_delete(UnkUnitBlock *block, s32 flags) {
 }
 
 /* Animates the wave's span (block x) and amplitude (block y) and sets `flags` in its flags. */
-void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags) {
+void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags) {
     block->flags |= flags;
-    anim_value_start(&block->x, &x, arg1, 7, arg2);
-    anim_value_start(&block->y, &y, arg1, 7, arg2);
+    anim_value_start(&block->span, &x, arg1, 7, arg2);
+    anim_value_start(&block->amplitude, &y, arg1, 7, arg2);
 }
 
 /* Animates the wave's phase (block value) from `start` to `target` over `frames` (at once when 0). */
-void unit_wave_set_phase(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode) {
-    anim_stop_in_range((u32)&block->value, (u32)(block + 1));
+void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32 mode) {
+    anim_stop_in_range((u32)&block->phase, (u32)(block + 1));
     if (frames == 0) {
-        block->value = target;
+        block->phase = target;
     }
-    anim_start((u32)&block->value, 0, (u32)&start, (u32)&target, 7, 0, mode, frames);
+    anim_start((u32)&block->phase, 0, (u32)&start, (u32)&target, 7, 0, mode, frames);
 }
 
 /* Sets up, colours and shows layer units (layer2d_unit_setup, layer2d_unit_set_color,

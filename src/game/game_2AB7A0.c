@@ -240,18 +240,18 @@ void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
 void func_001DA850(igMatrix44f *m, UnkVec3 *axis, f32 angle);
 void func_001DD370(UnkVec4 *out, const UnkVec4 *in, igMatrix44f *m);
-void xform_reset(UnkPose *pose);
-void xform_build_matrix(UnkPose *pose, igMatrix44f *out);
-void xform_scale_to(UnkPose *pose, f32 *color, s32 arg2, s32 arg3);
-void xform_move_to(UnkPose *pose, StageEntry *target, s32 arg2, s32 arg3);
-UnkVec4 *xform_get_angles(UnkPose *pose);
-void xform_turn_to_angles(UnkPose *pose, UnkVec4 *angles, s32 arg2, s32 arg3);
-void xform_face_direction(UnkPose *pose, UnkVec4 *dir, s32 arg2, s32 arg3);
+void xform_reset(Pose *pose);
+void xform_build_matrix(Pose *pose, igMatrix44f *out);
+void xform_scale_to(Pose *pose, f32 *color, s32 arg2, s32 arg3);
+void xform_move_to(Pose *pose, StageEntry *target, s32 arg2, s32 arg3);
+UnkVec4 *xform_get_angles(Pose *pose);
+void xform_turn_to_angles(Pose *pose, UnkVec4 *angles, s32 arg2, s32 arg3);
+void xform_face_direction(Pose *pose, UnkVec4 *dir, s32 arg2, s32 arg3);
 void actor_set_blend(StageEntry *entry, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
 s32 actor_build_remap(StageEntry *entry, UnkTime *time, s32 arg2);
 void actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
-s32 pose_follow(UnkPose *pose, StageEntry *src);
+s32 pose_follow(Pose *pose, StageEntry *src);
 s32 entry_place_in_frame(StageEntry *entry, s32 slot);
 s32 entry_place_between(StageEntry *entry, s32 pair);
 s32 entry_place_at_camera(StageEntry *entry, s32 packed);
@@ -663,7 +663,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_update);
 #endif
 
 /* Copies a transform member by member (pose_follow, entry_place_in_frame). */
-static inline void UnkTransform_copy(UnkTransform *dst, UnkTransform *src) {
+static inline void UnkTransform_copy(Transform *dst, Transform *src) {
     dst->pos.x = src->pos.x;
     dst->pos.y = src->pos.y;
     dst->pos.z = src->pos.z;
@@ -1360,8 +1360,8 @@ StageEntry *stage_entry_get_next(StageEntry *entry) {
 /* Copies the pose of `src` (a stage entry) to `pose` when `src` has one; 1 if copied, -1 when
  * `src` has none, 0 when `src` is not on the stage. */
 #ifdef NON_MATCHING
-s32 pose_follow(UnkPose *pose, StageEntry *src) {
-    UnkPose scratch; /* constructed, never used */
+s32 pose_follow(Pose *pose, StageEntry *src) {
+    Pose scratch; /* constructed, never used */
     s32 i;
 
     if (src == NULL) {
@@ -1451,7 +1451,7 @@ s32 func_002AE8B0(StageEntry *entry, s32 arg1) {
 /* Puts `entry` in the frame of the entry in `slot`. */
 s32 entry_place_in_frame(StageEntry *entry, s32 slot) {
     igMatrix44f matrix;
-    UnkPose pose;
+    Pose pose;
     StageEntry *other;
     f32 color[4];
 
@@ -1480,7 +1480,7 @@ s32 entry_place_in_frame(StageEntry *entry, s32 slot) {
 #ifdef NON_MATCHING
 s32 entry_place_between(StageEntry *entry, s32 pair) {
     igMatrix44f matrix;
-    UnkPose pose;
+    Pose pose;
     UnkVec4 dir;
     StageEntry *a;
     StageEntry *b;

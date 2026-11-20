@@ -33,13 +33,13 @@ Game headers it includes:
 
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
-- [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnkUnitBlock`, `Layer2DUnit`, `Layer2D`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnitWave`, `Layer2DUnit`, `Layer2D`.
 - [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
 - [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2DInst`, `Anim2DGroupFrame`, `Anim2DGroup`, `Anim2DXform`, `Anim2D`, `Anim2DMgr`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
 
@@ -243,17 +243,17 @@ Listed in `D_00415250`.
 
 `0x2BCEA0`, 48 bytes, C.
 
-Waits (0x80) until func_00377660 reports that file_queue_alloc_buffer(g_file_queue, 0x600000, 0) succeeds.
+Waits (0x80) until anim2d_file_queue_alloc reports that file_queue_alloc_buffer(g_file_queue, 0x600000, 0) succeeds.
 
-Listed in `D_00415250`. Calls in other units [`func_00377660`](game_373860.md#func_00377660).
+Listed in `D_00415250`. Calls in other units [`anim2d_file_queue_alloc`](game_373860.md#anim2d_file_queue_alloc).
 
 ### `script_op_wait_file_queue_free`
 
 `0x2BCED0`, 48 bytes, C.
 
-Waits (0x80) until func_00377690 has shut g_file_queue down (file_queue_free).
+Waits (0x80) until anim2d_file_queue_free has shut g_file_queue down (file_queue_free).
 
-Listed in `D_00415250`. Calls in other units [`func_00377690`](game_373860.md#func_00377690).
+Listed in `D_00415250`. Calls in other units [`anim2d_file_queue_free`](game_373860.md#anim2d_file_queue_free).
 
 ### `script_op_anim2d_borrow_object`
 

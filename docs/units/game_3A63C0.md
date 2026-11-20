@@ -23,8 +23,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `CellIdChoices` | 0x10 | Eight cell ids picked by a script operand's low nibble (g_cell_id_choices, script_op_board_cells_from_grid1). |
-| `UnkValueTable` | 0x208 | The object at D_005055C0: 16-bit values indexed by a script byte from 0x08. |
-| `UnkHitAreaView` | 0x31 | The hit area at D_005055C0 as hit_grid_test_point sees it (game_39B9F0's UnkHitArea): 0x30 is set when the last tested point was inside. |
 | `EntryScale` | 0x10 | The scale script_op_entry_scale_xz passes to xform_scale_from_to: x and z, y fixed at 1. |
 | `UnkCardRange` | 0x4 | A card's 4-byte entry at D_00423AC2, picked by the card record's byte 7. |
 
@@ -32,12 +30,14 @@ Game headers it includes:
 
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
+- [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
+- [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
 
 ## Globals
 
@@ -49,7 +49,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_scene` | `0x486518` | (no comment yet) |
 | `g_snd_queue_count` | `0x49BD87` | A ring of 64 queued commands (g_snd_queue to g_snd_queue_current): count and read pointer. (from `src/game/game_2F9AF0.c`) |
 
-Not named yet (11): `D_00423AC2`, `D_0048FF26`, `D_004933B0`, `D_004934C0`, `D_004934E2`, `D_0049C030`, `D_004FE112`, `D_004FE116`, `D_004FE120`, `D_00500E30`, `D_005055C0`.
+Not named yet (10): `D_00423AC2`, `D_0048FF26`, `D_004933B0`, `D_004934C0`, `D_004934E2`, `D_0049C030`, `D_004FE112`, `D_004FE116`, `D_004FE120`, `D_00500E30`.
 
 ## Functions
 
@@ -417,15 +417,15 @@ Listed in `jtbl_004243C0`. Calls in other units [`board_cell_solid_at`](game_365
 
 `0x3AA5F0`, 208 bytes, C.
 
-Script opcode: with a non-zero operand, replaces the hit area at D_005055C0 with a new (1, 2)-(8, 9) one; with zero, deletes it.
+Script opcode: with a non-zero operand, replaces the hit area at g_hit_grid with a new (1, 2)-(8, 9) one; with zero, deletes it.
 
 Listed in `jtbl_004243C0`. Calls in other units [`__nw__FUi`](runtime.md#__nw__fui), [`hit_area_init`](game_39B9F0.md#hit_area_init), [`func_003A5010`](game_39B9F0.md#func_003a5010).
 
 ### `script_op_hit_area_test_current`
 
-`0x3AA6C0`, 320 bytes, guarded (89.3%).
+`0x3AA6C0`, 320 bytes, guarded (84.2%).
 
-Script step: queues sound command 0x9030085 when the hit area D_005055C0 exists, then waits (0x80) for the sound queue to empty; tests the current actor's snapped cell against the hit area (hit_grid_test_point) and plays sound D_0049C030 when it is inside. Returns 1 when done.
+Script step: queues sound command 0x9030085 when the hit area g_hit_grid exists, then waits (0x80) for the sound queue to empty; tests the current actor's snapped cell against the hit area (hit_grid_test_point) and plays sound D_0049C030 when it is inside. Returns 1 when done.
 
 Listed in `jtbl_004243C0`. Calls in other units [`snd_queue_command`](game_2FC0B0.md#snd_queue_command), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`cell_snap`](game_373860.md#cell_snap), [`hit_grid_test_point`](game_39B9F0.md#hit_grid_test_point).
 
@@ -433,7 +433,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`snd_queue_command`](game_2FC0B
 
 `0x3AA800`, 96 bytes, C.
 
-Script opcode 53: stores the 16-bit op[1..2] as value op[0] of the hit area D_005055C0, when there is one.
+Script opcode 53: stores the 16-bit op[1..2] as value op[0] of the hit area g_hit_grid, when there is one.
 
 Listed in `jtbl_004243C0`.
 
@@ -562,6 +562,7 @@ Other sections that name its functions (most functions first):
 
 - [7.4 The board](../game-engine.md#74-the-board): 5 functions
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 2 functions
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions
 - [7.1 Actors](../game-engine.md#71-actors): 1 function
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function
 - [12. Sound and movies](../game-engine.md#12-sound-and-movies): 1 function

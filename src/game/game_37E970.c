@@ -407,8 +407,8 @@ s32 script_op_stage_values_load(void) {
                 actor->info->exp = ((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].unk2_4;
                 actor->info->bits10.bit3 = 0;
                 actor_set_card(actor, ((UnkBattleState *)g_battle_state_copies.cur[side])->items[i].id, 1);
-                if (actor->unk158 < min) {
-                    min = actor->unk158;
+                if (actor->value < min) {
+                    min = actor->value;
                 }
             }
         }

@@ -51,10 +51,10 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/ai.h`](../../include/game/ai.h): `AIMove`, `AIActionScores`, `BattleAI`, `AISettings`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/ranks.h`](../../include/game/ranks.h): `UnkRanks`.
 
 ## Globals
@@ -1320,7 +1320,7 @@ Called by [`ai_decide_queued_order`](#ai_decide_queued_order). Calls in other un
 
 `0x3C6A80`, 448 bytes, asm.
 
-Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for func_003C6C40 from the grid at D_005055C0 (the hit area of script_op_hit_area_set) and the elements (actor 0x136: 3, 6, 7) of the walk moves onto it; -1 marks a cell outside the area. The exact scoring is not read.
+Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for func_003C6C40 from the grid at g_hit_grid (the hit area of script_op_hit_area_set) and the elements (actor 0x136: 3, 6, 7) of the walk moves onto it; -1 marks a cell outside the area. The exact scoring is not read.
 
 Called by [`func_003C6C40`](#func_003c6c40).
 

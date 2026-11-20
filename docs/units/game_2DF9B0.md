@@ -30,10 +30,10 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
 
@@ -46,7 +46,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
 | `g_script_file_copy` | `0x4FE900` | (no comment yet) |
 
-Not named yet (11): `D_00492459`, `D_0049245A`, `D_0049245B`, `D_0049245C`, `D_0049245D`, `D_0049245E`, `D_0049245F`, `D_004FEAA8`, `jtbl_00415DF0`, `jtbl_00415E00`, `jtbl_004410D0`.
+Not named yet (4): `D_004FEAA8`, `jtbl_00415DF0`, `jtbl_00415E00`, `jtbl_004410D0`.
 
 ## Functions
 
@@ -168,7 +168,7 @@ Listed in `g_script_ops`.
 
 `0x2E0110`, 288 bytes, C.
 
-Starts a battle: clears the turn, the current player, game flags 0x452, 0x180-0x1FF and 0x43E, the 400 records at the end of g_battle_state and the bytes g_side_bonus-D_0049245F; returns 1.
+Starts a battle: clears the turn, the current player, game flags 0x452, 0x180-0x1FF and 0x43E, the 400 records at the end of g_battle_state and the eight bytes of g_side_bonus; returns 1.
 
 Listed in `jtbl_004410D0`. Calls in other units [`flag_clear`](game_317E20.md#flag_clear).
 

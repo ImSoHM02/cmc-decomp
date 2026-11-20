@@ -12,12 +12,12 @@
 
 class igGroup;
 
-typedef struct UnkBoardColor {
+typedef struct BoardColor {
     u8 r;
     u8 g;
     u8 b;
     u8 a;
-} UnkBoardColor;
+} BoardColor;
 
 /* The cell's bit byte at 0x0E. Bits 0 and 1 are two marks that board_move_range_update clears one at a
  * time (the AI's searches: bit 0 reached, bit 1 a cell of the other side's actors); bits 2-3
@@ -146,7 +146,7 @@ typedef struct Board {
     /* 0x0E8 */ igRef<igObject> refE8;
     /* 0x0EC */ igRef<igObject> refEC;
     /* 0x0F0 */ igRef<igObject> refF0;
-    /* 0x0F4 */ f32 unkF4; /* raised 0 to 255 and lowered by script_op_move_range_fade_in and its counterpart (game_2D2310) */
+    /* 0x0F4 */ f32 highlightAlpha; /* raised 0 to 255 and lowered by script_op_move_range_fade_in and its counterpart (game_2D2310) */
     /* 0x0F8 */ s32 unkF8;
     /* 0x0FC */ u8 unkFC;
     /* 0x0FD */ u8 unkFD;

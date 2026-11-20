@@ -44,7 +44,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 |---|---|---|
 | `UnkCardWord` | 0x2 | The word at 0x6 of a card record of the battle state (UnkBattleCard), with its low bits split. |
 | `UnkBattleCardBits` | 0xA | UnkBattleCard with that word (battle_card_set_level). |
-| `UnkHitArea` | 0x32 | The object hit_area_init builds: a rectangle, two more halfwords and a six-by-six grid of cell ids (hit_grid_test_point tests a point against it). Despite the name it is not an item of g_hit_areas; hit_area_list_clear takes this type but clears 0x108 bytes, the size of the list g_hit_areas. |
 | `UnkByteRect` | 0x14 | A rectangle of four bytes at 0x10 (byte_rect_contains tests a point against it). |
 | `UnkBits05221` | 0x1 | (no comment yet) |
 | `UnkMenuFlags` | 0x1 | A flag byte with a three-bit step (view of D_00505222, as game_378090's). |
@@ -53,17 +52,17 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkFlags21` | 0x2 | D_00505221 and D_00505222 are one object (a load after a store into it is repeated: battle_mgr_update_turn); D_00505220 before them may belong to it too. |
 | `UnkPlayerLevel` | 0x1 | The player record's byte at 0x1C as battle_player_timer_update reads it: two flags and a 6-bit level. |
 | `PlayerCharData` | 0xE | A 14-byte record of g_player_char_data (game_38C400's PlayerCharData): a time at 0x9 and three limits from 0xA. |
-| `UnkHitCellIds` | 0x24 | The six-by-six grid cell ids of the hit area's list (hit_grid_cell_highlight copies it to the stack). |
+| `UnkHitCellIds` | 0x24 | The ids of the hit grid's six-by-six cells (hit_grid_cell_highlight copies it to the stack). |
 
 Game headers it includes:
 
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
-- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
-- [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
 
 ## Globals
 
@@ -489,7 +488,7 @@ Called from 1 function in other units (game_35A5E0).
 
 `0x3A4FC0`, 80 bytes, C.
 
-Sets up a hit area: the rectangle, the count in unk08 and unk0A, the list and unk30 cleared. Returns the area.
+Sets up a hit grid: the rectangle, the count in both values, the cells and hit cleared. Returns the area.
 
 Called from 1 function in other units (game_3A63C0).
 
@@ -505,7 +504,7 @@ Called from 2 functions in other units (game_35A5E0, game_3A63C0). Calls in othe
 
 `0x3A5060`, 112 bytes, C.
 
-Clears the grid's unk30 and, when (x, y) lies strictly inside its rectangle, passes the point on to func_003A50D0 with the board's cells.
+Clears the grid's hit flag and, when (x, y) lies strictly inside its rectangle, passes the point on to func_003A50D0 with the board's cells.
 
 Called from 1 function in other units (game_3A63C0). Calls [`func_003A50D0`](#func_003a50d0).
 
@@ -585,6 +584,6 @@ Other sections that name its functions (most functions first):
 
 - [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen): 3 functions
 - [7.4 The board](../game-engine.md#74-the-board): 3 functions
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 3 functions
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 1 function
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 1 function
-- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function

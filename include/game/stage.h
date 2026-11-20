@@ -14,10 +14,10 @@
 
 /* A transform and the matrix built from it (xform_build_matrix): the start of every stage entry,
  * camera node and battle actor (UnkActor_copyPose). */
-typedef struct UnkPose {
-    /* 0x00 */ UnkTransform t;
+typedef struct Pose {
+    /* 0x00 */ Transform t;
     /* 0x34 */ igMatrix44f m;
-} UnkPose;
+} Pose;
 
 /* A camera node (0x2D0 bytes; game_2B2C00 animates them, game_36DCC0 runs the camera
  * states on g_camera). */
@@ -30,7 +30,7 @@ typedef s32 (*UnkCamHandler)(CamNode *cam);
  * and its saved copy at 0x234. cam_pose_copy and cam_state_copy copy one whole: the pose,
  * then the target's four floats, then the distance. */
 typedef struct CamPose {
-    /* 0x00 */ UnkPose pose;
+    /* 0x00 */ Pose pose;
     /* 0x74 */ igVec4f target; /* the look-at point, a 4-vector (cam_move_target_vec4 animates all four) */
     /* 0x84 */ f32 distance; /* from the look-at point (cam_set_distance) */
 } CamPose;
@@ -148,7 +148,7 @@ public:
  * game_337FF0 keeps one view, UnkActor2 (its comment says why); fold16 gave both the same names. */
 typedef struct StageEntry StageEntry;
 struct StageEntry {
-    /* 0x000 */ UnkPose pose;
+    /* 0x000 */ Pose pose;
     /* 0x074 */ char pad074[0x34];
     /* 0x0A8 */ igRef<igObject> refA8;
     /* 0x0AC */ char pad0AC[4];
@@ -180,7 +180,7 @@ struct StageEntry {
     /* 0x106 */ char pad106[6];
     /* 0x10C */ struct EntryLightSet *lights; /* game/light.h; lightset_clear_anims (game_2AB7A0), game_32E630 and game_337FF0 */
     /* 0x110 */ char pad110[8];
-    /* 0x118 */ s32 (*follow)(UnkPose *pose, StageEntry *leader);
+    /* 0x118 */ s32 (*follow)(Pose *pose, StageEntry *leader);
     /* 0x11C */ struct UnkLists337 *lists; /* made by actor_make_lists (game_337FF0) */
     /* 0x120 */ char unk120[4]; /* entry_link_next takes its address */
     /* 0x124 */ StageEntry *prev;

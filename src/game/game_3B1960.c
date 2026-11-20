@@ -1204,7 +1204,7 @@ FileQueue *file_queue_init(FileQueue *queue) {
  * to 0x40) from pool `pool` (clamped to -2 at least; 0 when mem_can_alloc says it will not fit),
  * keeping size and pool at 0x24 and 0x28 and setting state 3. Returns 1, 0 when the allocation
  * fails (pool -1, no buffer), or -1 when flags bit 0 is set or a buffer is already there.
- * The caller func_00377660 asks for 0x600000 bytes from pool 0. mem_alloc_zeroed's allocator
+ * The caller anim2d_file_queue_alloc asks for 0x600000 bytes from pool 0. mem_alloc_zeroed's allocator
  * does not use the pool argument, so what the pool number selects is not confirmed. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", file_queue_alloc_buffer);
 

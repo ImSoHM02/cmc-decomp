@@ -58,7 +58,7 @@ extern s32 g_file_queue;
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
 CellPos cell_pos_from_world(f32 x, f32 z);
 void board_cell_pos(UnkVec3 *out, Board *board, s32 x, s32 y);
-UnkVec4f373 *xform_get_angles(UnkTransform *pose);
+UnkVec4f373 *xform_get_angles(Transform *pose);
 s32 anim2d_res_create_2d(Anim2DRes *rec, s32 a, s32 b);
 s32 anim2d_inst_compare_id(const void *a, const void *b);
 void anim2d_link_insts(Anim2D *item);
@@ -69,7 +69,7 @@ void func_00375A80(Anim2D *item);
 void func_00339E10(void *entry);
 void func_0033A190(void *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_00373860(Anim2D *item, s32 on);
-s32 func_00377660(void);
+s32 anim2d_file_queue_alloc(void);
 void actor_set_flags(UnkActor *actor, u32 mask, s32 mode);
 void board_cell_from_pos(CellPos *out, UnkVec3 *pos);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
@@ -873,12 +873,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_mgr_find_id_flags);
 
 /* 1 when file_queue_alloc_buffer(g_file_queue, 0x600000, 0) is non-zero; what that call tests is not
  * known yet. */
-s32 func_00377660(void) {
+s32 anim2d_file_queue_alloc(void) {
     return file_queue_alloc_buffer(g_file_queue, 0x600000, 0) != 0;
 }
 
 /* Shuts g_file_queue down (file_queue_free); 1 when done, 0 while a read still runs. */
-extern "C" s32 func_00377690(void) {
+extern "C" s32 anim2d_file_queue_free(void) {
     return file_queue_free(g_file_queue) != 0;
 }
 

@@ -361,14 +361,14 @@ s32 script_op_move_range_fade_in(void) {
             return 1;
         }
         board_move_range_show(D_00503230.current);
-        g_board->unkF4 = 0.0f;
+        g_board->highlightAlpha = 0.0f;
         g_script_data.step++;
         break;
     }
     case 1:
-        g_board->unkF4 += 32.0f * g_frame_time;
-        if (!(g_board->unkF4 < 255.0f)) {
-            g_board->unkF4 = 255.0f;
+        g_board->highlightAlpha += 32.0f * g_frame_time;
+        if (!(g_board->highlightAlpha < 255.0f)) {
+            g_board->highlightAlpha = 255.0f;
             return 1;
         }
         break;
@@ -393,9 +393,9 @@ s32 script_op_move_range_fade_out(void) {
         if (actor->info->fields11b.kind == 3) {
             return 1;
         }
-        g_board->unkF4 -= 32.0f * g_frame_time;
-        if (g_board->unkF4 <= 0.0f) {
-            g_board->unkF4 = 0.0f;
+        g_board->highlightAlpha -= 32.0f * g_frame_time;
+        if (g_board->highlightAlpha <= 0.0f) {
+            g_board->highlightAlpha = 0.0f;
             g_script_data.step++;
         }
         g_script_data.step++;
@@ -518,8 +518,8 @@ s32 script_op_actor_copy_transform(void) {
         UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
-            UnkTransform *src = NULL;
-            UnkTransform *dst = NULL;
+            Transform *src = NULL;
+            Transform *dst = NULL;
 
             switch (which & 0xF0) {
             case 0x00:
@@ -1365,19 +1365,19 @@ s32 script_op_card_list_sort(void) {
         actor_add_cell_bonus_at(actor, 0, g_board_marker.cell.x, g_board_marker.cell.z, 0);
         switch (D_004934ED.value) {
         case 0:
-            sort_add(slot, actor->unk158, actor->info->id, actor->info->level);
+            sort_add(slot, actor->value, actor->info->id, actor->info->level);
             break;
         case 1:
-            sort_add(slot, actor->info->level, actor->unk158, actor->info->id);
+            sort_add(slot, actor->info->level, actor->value, actor->info->id);
             break;
         case 2:
-            sort_add(slot, actor->element, actor->unk158, actor->info->id);
+            sort_add(slot, actor->element, actor->value, actor->info->id);
             break;
         case 3:
-            sort_add(slot, actor->unk13E, actor->unk158, actor->info->id);
+            sort_add(slot, actor->unk13E, actor->value, actor->info->id);
             break;
         default:
-            sort_add(slot, actor->cost, actor->unk158, actor->info->id);
+            sort_add(slot, actor->cost, actor->value, actor->info->id);
             break;
         }
     }
@@ -1671,19 +1671,19 @@ s32 script_op_item_list_sort(void) {
         actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
         switch (D_004934ED.value) {
         case 0:
-            sort_add(slot, actor->unk158, actor->info->id, actor->info->level);
+            sort_add(slot, actor->value, actor->info->id, actor->info->level);
             break;
         case 1:
-            sort_add(slot, actor->info->level, actor->unk158, actor->info->id);
+            sort_add(slot, actor->info->level, actor->value, actor->info->id);
             break;
         case 2:
-            sort_add(slot, actor->element, actor->unk158, actor->info->id);
+            sort_add(slot, actor->element, actor->value, actor->info->id);
             break;
         case 3:
-            sort_add(slot, actor->maxHp, actor->unk158, actor->info->id);
+            sort_add(slot, actor->maxHp, actor->value, actor->info->id);
             break;
         default:
-            sort_add(slot, actor->cost, actor->unk158, actor->info->id);
+            sort_add(slot, actor->cost, actor->value, actor->info->id);
             break;
         }
     }
@@ -1753,7 +1753,7 @@ s32 script_op_item_list_toggle(void) {
     actor->info->level = item->level;
     actor->info->owner = side;
     actor_set_card(actor, item->id, 1);
-    total += actor->unk158;
+    total += actor->value;
     for (i = 0; i < 50; i++) {
         if (g_battle_state.items[i].present && g_battle_state.items[i].flag1) {
             count++;
@@ -1822,7 +1822,7 @@ extern "C" {
 extern u16 g_card_model_clip;
 extern s32 g_card_model_entry;
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
-s32 pose_follow(UnkPose *pose, StageEntry *src);
+s32 pose_follow(Pose *pose, StageEntry *src);
 void actor_reapply_state(StageEntry *entry);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(void *list, s32 value);

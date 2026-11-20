@@ -169,7 +169,7 @@ s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s3
 s32 intlist_get(UnkIdList *list, s32 i);
 u32 scene_is_built(StageEntry *entry);
 void actor_reapply_state(StageEntry *entry);
-s32 pose_follow(UnkPose *pose, StageEntry *src);
+s32 pose_follow(Pose *pose, StageEntry *src);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);

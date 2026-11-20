@@ -48,12 +48,12 @@ void func_00366D30(Board *board);
 void func_00366E50(Board *board);
 s32 board_marked_cells_set_id(void *self, s16 id);
 void board_sort_cells_by_height(Board *board, u16 *list, s32 count);
-void board_quad_color_none(UnkBoardColor *c);
-void board_quad_color_green(UnkBoardColor *c);
-void board_quad_color_green2(UnkBoardColor *c);
-void board_quad_color_blue(UnkBoardColor *c);
-void board_quad_color_dark_green(UnkBoardColor *c);
-void board_quad_color_grey(UnkBoardColor *c);
+void board_quad_color_none(BoardColor *c);
+void board_quad_color_green(BoardColor *c);
+void board_quad_color_green2(BoardColor *c);
+void board_quad_color_blue(BoardColor *c);
+void board_quad_color_dark_green(BoardColor *c);
+void board_quad_color_grey(BoardColor *c);
 igRef<igObject> board_flagged_cells_build(Board *board, s32 a, s32 b, s32 c, s32 d, f32 e);
 s32 board_cell_tile_at(Board *board, s32 x, s32 y);
 s32 board_cell_solid_at(Board *board, s32 x, s32 y);
@@ -348,7 +348,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_sort_cells_by_height);
 #endif
 
 /* Fills four vertex colours with 0 (no colour). */
-void board_quad_color_none(UnkBoardColor *c) {
+void board_quad_color_none(BoardColor *c) {
     c[0].r = 0;
     c[0].g = 0;
     c[0].b = 0;
@@ -368,7 +368,7 @@ void board_quad_color_none(UnkBoardColor *c) {
 }
 
 /* Fills four vertex colours with green (0, 0xF0, 0x40, alpha 0x80). */
-void board_quad_color_green(UnkBoardColor *c) {
+void board_quad_color_green(BoardColor *c) {
     c[0].r = 0;
     c[0].g = 0xF0;
     c[0].b = 0x40;
@@ -388,7 +388,7 @@ void board_quad_color_green(UnkBoardColor *c) {
 }
 
 /* Fills four vertex colours with green (0, 0xF0, 0x40, alpha 0x80), the same as board_quad_color_green. */
-void board_quad_color_green2(UnkBoardColor *c) {
+void board_quad_color_green2(BoardColor *c) {
     c[0].r = 0;
     c[0].g = 0xF0;
     c[0].b = 0x40;
@@ -408,7 +408,7 @@ void board_quad_color_green2(UnkBoardColor *c) {
 }
 
 /* Fills four vertex colours with blue (0, 0x40, 0xF0, alpha 0x40). */
-void board_quad_color_blue(UnkBoardColor *c) {
+void board_quad_color_blue(BoardColor *c) {
     c[0].r = 0;
     c[0].g = 0x40;
     c[0].b = 0xF0;
@@ -428,7 +428,7 @@ void board_quad_color_blue(UnkBoardColor *c) {
 }
 
 /* Fills four vertex colours with dark green (0, 0x60, 0, alpha 0x40). */
-void board_quad_color_dark_green(UnkBoardColor *c) {
+void board_quad_color_dark_green(BoardColor *c) {
     c[0].r = 0;
     c[0].g = 0x60;
     c[0].b = 0;
@@ -448,7 +448,7 @@ void board_quad_color_dark_green(UnkBoardColor *c) {
 }
 
 /* Fills four vertex colours with grey (0x60, 0x60, 0x60, alpha 0x20). */
-void board_quad_color_grey(UnkBoardColor *c) {
+void board_quad_color_grey(BoardColor *c) {
     c[0].r = 0x60;
     c[0].g = 0x60;
     c[0].b = 0x60;

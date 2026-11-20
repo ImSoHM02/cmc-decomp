@@ -949,33 +949,33 @@ HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, 
 void func_003A5010(void *p, s32 flags);
 }
 
-/* Script opcode: with a non-zero operand, replaces the hit area at D_005055C0 with a new
+/* Script opcode: with a non-zero operand, replaces the hit area at g_hit_grid with a new
  * (1, 2)-(8, 9) one; with zero, deletes it. */
 extern "C" s32 script_op_hit_area_set(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         HitGrid *area;
         void *mem;
 
-        if (D_005055C0 != NULL) {
-            func_003A5010(D_005055C0, 1);
-            D_005055C0 = NULL;
+        if (g_hit_grid != NULL) {
+            func_003A5010(g_hit_grid, 1);
+            g_hit_grid = NULL;
         }
         mem = operator new(0x32);
         area = (HitGrid *)mem;
         if (mem != NULL) {
             area = hit_area_init((HitGrid *)mem, 1, 2, 8, 9, 0);
         }
-        D_005055C0 = area;
-    } else if (D_005055C0 != NULL) {
-        func_003A5010(D_005055C0, 1);
-        D_005055C0 = NULL;
+        g_hit_grid = area;
+    } else if (g_hit_grid != NULL) {
+        func_003A5010(g_hit_grid, 1);
+        g_hit_grid = NULL;
     }
     g_script_data.pos++;
     return 1;
 }
 
 #ifdef NON_MATCHING
-/* Script step: queues sound command 0x9030085 when the hit area D_005055C0 exists, then waits
+/* Script step: queues sound command 0x9030085 when the hit area g_hit_grid exists, then waits
  * (0x80) for the sound queue to empty; tests the current actor's snapped cell against the hit
  * area (hit_grid_test_point) and plays sound D_0049C030 when it is inside. Returns 1 when done. */
 extern "C" s32 script_op_hit_area_test_current(void) {
@@ -987,7 +987,7 @@ extern "C" s32 script_op_hit_area_test_current(void) {
     x = cell.x;
     z = cell.z;
     if (g_script_data.step == 0) {
-        if (D_005055C0 != NULL) {
+        if (g_hit_grid != NULL) {
             snd_queue_command(0x9030085);
         }
         g_script_data.step++;
@@ -995,8 +995,8 @@ extern "C" s32 script_op_hit_area_test_current(void) {
         if (g_snd_queue_count != 0) {
             return 0x80;
         }
-        hit_grid_test_point(D_005055C0, (s16)x / 10, (s16)z / 10);
-        if (D_005055C0->hit != 0) {
+        hit_grid_test_point(g_hit_grid, (s16)x / 10, (s16)z / 10);
+        if (g_hit_grid->hit != 0) {
             snd_channel_play_scaled(D_0049C030 << 8, 120.0f, 0x40, 0);
         }
         return 1;
@@ -1007,13 +1007,13 @@ extern "C" s32 script_op_hit_area_test_current(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_hit_area_test_current);
 #endif
 
-/* Script opcode 53: stores the 16-bit op[1..2] as value op[0] of the hit area D_005055C0, when
+/* Script opcode 53: stores the 16-bit op[1..2] as value op[0] of the hit area g_hit_grid, when
  * there is one. */
 extern "C" s32 script_op_hit_area_set_value(void) {
     u8 *operand = &g_script_data.code[g_script_data.pos];
 
-    if (D_005055C0 != NULL) {
-        D_005055C0->values[operand[0]] = (operand[2] << 8) | operand[1];
+    if (g_hit_grid != NULL) {
+        g_hit_grid->values[operand[0]] = (operand[2] << 8) | operand[1];
     }
     g_script_data.pos += 3;
     return 1;
@@ -1073,7 +1073,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_grid1_build);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 pose_follow(UnkPose *pose, StageEntry *src);
+extern "C" s32 pose_follow(Pose *pose, StageEntry *src);
 
 /* Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops
  * flag 0x400, moves the actor to the position of its entry's next entry and makes that chain

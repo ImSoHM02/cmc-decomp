@@ -61,7 +61,7 @@ typedef struct AISettings {
                            * choice */
     /* 0x06 */ s8 x; /* the anchor cell (script_op_ai_set_kind_anchor) */
     /* 0x07 */ s8 z;
-    /* 0x08 */ u8 counts; /* script_op_415E80_7 moves the low nibble to the high one */
+    /* 0x08 */ u8 actionBits; /* script_op_415E80_7 moves the low nibble to the high one */
     /* 0x09 */ u8 condCounts; /* the two condition lists' lengths, one nibble each
                                * (script_op_ai_list_add) */
     /* 0x0A */ u8 conds[2][8]; /* the two condition lists (script_op_ai_list_add): a test in

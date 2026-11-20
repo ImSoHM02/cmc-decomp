@@ -72,12 +72,12 @@ typedef struct ColorChannel {
 } ColorChannel;
 
 /* A unit's 0x10-byte value block (layer2d_unit_new_wave makes it; unit_wave_init, unit_wave_delete). */
-typedef struct UnkUnitBlock {
+typedef struct UnitWave {
     /* 0x00 */ u32 flags;
-    /* 0x04 */ f32 x;
-    /* 0x08 */ f32 y;
-    /* 0x0C */ f32 value;
-} UnkUnitBlock;
+    /* 0x04 */ f32 span;
+    /* 0x08 */ f32 amplitude;
+    /* 0x0C */ f32 phase;
+} UnitWave;
 
 /* A 2D unit (0xE0): a pose (game_2AB7A0's functions take it), a sprite of a model, flags. Its
  * first 0xDC bytes are the range anim_find_in_range and anim_stop_in_range take. */
@@ -105,7 +105,7 @@ typedef struct Layer2DUnit {
     /* 0xD4 */ s32 texture; /* the record's texture handle (layer2d_unit_setup) */
     /* 0xD8 */ u8 type;
     /* 0xD9 */ char padD9[3];
-    /* 0xDC */ UnkUnitBlock *block; /* first field after the range */
+    /* 0xDC */ UnitWave *block; /* first field after the range */
 } Layer2DUnit;
 
 /* The 2D layer (0x1904): layer2d_create allocates it, layer2d_init constructs it. */
@@ -140,7 +140,7 @@ void layer2d_sort_units(Layer2D *set, Layer2DUnit **units, s32 count);
 s32 layer2d_free_slot(Layer2D *set);
 
 /* Value blocks and colour channels (game_31DE60). */
-UnkUnitBlock *unit_wave_delete(UnkUnitBlock *block, s32 flags);
+UnitWave *unit_wave_delete(UnitWave *block, s32 flags);
 void colornode_set_color(ColorChannel *channel, UnkRGBA *color, s32 frames, s32 packed);
 void colornode_get_color(ColorChannel *channel, UnkRGBA *out);
 void colornode4_set_color(ColorChannel *channels, UnkRGBA *color, s32 frames, s32 packed);

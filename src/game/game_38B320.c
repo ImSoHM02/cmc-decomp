@@ -321,24 +321,24 @@ extern "C" s32 script_op_459650_33(void) {
         temp.info->bits10.bit3 = 0;
         actor_set_card(&temp, id, 1);
         if (mode < 8) {
-            sort_add(i, 8 - (temp.element + 8 - mode) % 8, temp.unk158, id);
+            sort_add(i, 8 - (temp.element + 8 - mode) % 8, temp.value, id);
         } else {
             switch (mode) {
             case 8:
-                sort_add(i, temp.unk158, id, 0);
+                sort_add(i, temp.value, id, 0);
                 break;
             case 9:
-                sort_add(i, temp.cost, temp.unk158, id);
+                sort_add(i, temp.cost, temp.value, id);
                 break;
             case 10:
-                sort_add(i, temp.unk14A, temp.unk158, id);
+                sort_add(i, temp.unk14A, temp.value, id);
                 break;
             case 11:
-                sort_add(i, temp.unk14C, temp.unk158, id);
+                sort_add(i, temp.unk14C, temp.value, id);
                 break;
             case 12:
             default:
-                sort_add(i, temp.unk13E, temp.unk158, id);
+                sort_add(i, temp.unk13E, temp.value, id);
                 break;
             }
         }

@@ -79,7 +79,7 @@ s32 flag_get_number(s32 a, s32 b);
 void *__ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkTempActor *actor, s32 id, s32 arg);
-void *xform_get_angles(UnkPose *pose);
+void *xform_get_angles(Pose *pose);
 void xform_turn_to_angles(CamNode *cam, void *angles, s32 time, s32 mode);
 void cam_set_distance(CamNode *cam, s32 time, s32 mode, f32 value);
 u8 *msg_get(MsgTable *table, s32 group, s32 kind, s32 arg);
@@ -157,7 +157,7 @@ void board_effect_range_show(u8 index, s32 arg1);
 s32 rand_n(s32 range);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u16 special_id_get(u16 id);
-void xform_move_to(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+void xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 
 /* Script opcode: picks one of the first 50 board cells with flag 0x40 (rand_n) and moves
@@ -543,7 +543,7 @@ s32 script_op_hit_side_jump(void) {
 s32 script_op_target_turn(void) {
     UnkAngleTable table = g_target_turn_angles;
     UnkActor *actor = g_attack.target;
-    igVec4f *src = (igVec4f *)xform_get_angles((UnkPose *)actor);
+    igVec4f *src = (igVec4f *)xform_get_angles((Pose *)actor);
     igVec4f rot;
     s32 index = g_script_data.step;
     f32 y = src->y;
@@ -859,7 +859,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_424610_9);
 extern "C" {
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u16 special_id_get(u16 id);
-void xform_move_to(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+void xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 /* Script opcode: moves every stage entry with the id special_id_get(op[0..1]) at once
  * (xform_move_to) to the centre of the current panel item's area (5 units a cell). */
@@ -909,7 +909,7 @@ s32 script_op_board_cam_zoom(void) {
     cam_pose_copy(&g_camera->saved, &g_camera->cur);
     switch (g_board->cameraMode) {
     case 11:
-        src = (igVec4f *)xform_get_angles((UnkPose *)g_camera);
+        src = (igVec4f *)xform_get_angles((Pose *)g_camera);
         rot.x = src->x;
         rot.y = src->y;
         rot.z = src->z;
@@ -929,7 +929,7 @@ s32 script_op_board_cam_zoom(void) {
         g_board_marker.flags |= 0x10;
         break;
     case 12:
-        src = (igVec4f *)xform_get_angles((UnkPose *)g_camera);
+        src = (igVec4f *)xform_get_angles((Pose *)g_camera);
         rot.x = src->x;
         rot.y = src->y;
         rot.z = src->z;
