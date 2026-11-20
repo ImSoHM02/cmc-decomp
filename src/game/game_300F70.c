@@ -123,6 +123,16 @@ extern "C" s32 snd_cmd_nop_416350_11(void) {
     return 1;
 }
 
+/* Sound command kind 0x0C, a voice (speech; id in the low halfword), in steps at D_0049BE94:
+ * - 0: waits while the driver says a voice is playing (RPC 0x011B0000, as snd_voice_is_playing);
+ *   drops the command when the voices were cancelled (D_0049D6AC) or the id has no file record
+ *   (file_record_exists), else allocates a 0x50000-byte buffer (mem_alloc_zeroed, kept in
+ *   D_0049D69C) and starts reading the record into it (file_record_load);
+ * - 1: once read, queues it for the IOP (snd_load_queue_add with 0x041C0001) and keeps two timers
+ *   from its size (D_0049D6B0, D_0049D6B4);
+ * - 2: when the upload queue is empty and the driver's reply has bit 1 clear, frees the buffer and
+ *   with D_0049D6A8 set sends RPC 0x041A0000 (0x3264, 0xC99), then drops the command.
+ * A cancel at step 1 frees the buffer and drops the command. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301DB0);
 
 /* An empty entry of the sound command table g_snd_cmd_handlers: returns 1 (snd_queue_dispatch ignores it)
@@ -360,6 +370,18 @@ extern "C" s32 snd_cmd_voice_set_volume(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_set_volume);
 #endif
 
+/* Sound command kind 0x15: snd_cmd_song's counterpart for the current voice song g_snd_voice_song,
+ * by byte 1 of the command word.
+ * - 0: stereo bit off (RPC 0x011E0000 with 0) and the four SPU2 voice volumes of its left
+ *   and right voices at half its volume (sceSdRemote);
+ * - 1: stereo bit on (0x011E0000 with 1), the left voice's left volume and the right voice's right
+ *   volume at its volume, the other two at 0;
+ * - 2: toggles its status between 0x81 and 0x84 with RPC 0x04200000 (its index in the voice song
+ *   records sent in D_004FDB70);
+ * - 4: stops it as snd_voice_song_stop does (RPC 0x040F0000, the four IOP blocks at 0x28 freed,
+ *   status 0x80) and sets the status to 0x85.
+ * Any other value does nothing. In every case it then clears the step D_0049BE94 and drops the
+ * command from the ring. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302FC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);

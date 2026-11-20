@@ -309,6 +309,15 @@ s32 script_op_nop_415250_18(void) {
     return 1;
 }
 
+/* Script opcode on the play time of 2D animation item op[0]: sub-op op[1] with a frame number
+ * (s16 op[2..3]) turned into a time by the item's factor at 0x54, while g_script_data step is 0.
+ * - 0 and 3 store it as a target at 0xC8 (anim2d_rewind first when the play time 0x4C is already
+ *   past it), change flag bits (0 clears 0x120000; 3 clears 0x20000 and sets 0x100000) and run
+ *   anim2d_step_keys when the target lies between the play time and the time at 0xC4.
+ * - 1 stores it at 0xC0; 2 stores it at 0xC4 and clears flag 0x20000 when the frame is outside
+ *   0 to the play time.
+ * - 4 rewinds, stores the target at 0xC8, clears 0x100000 and runs anim2d_step_keys.
+ * What the three times do inside anim2d_step_keys is not read, so it keeps its placeholder. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_19);
 
 /* Sets the play speed of animation op[0] (0xA0) to 100 / op[1..2]. */

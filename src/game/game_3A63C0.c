@@ -407,6 +407,15 @@ extern "C" s32 script_op_jump_if_list_at_cursor(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_jump_if_list_at_cursor);
 #endif
 
+/* Script opcode: shows an actor's HP falling after an attack. Operand byte 0 picks the actor and
+ * the loss: non-zero the attacker (g_attack) with the attacker state's u16 at +0xA, zero the
+ * target with the one at +6. Steps run on a frame counter (D_00505600, g_frame_time):
+ * - 0: keeps the old HP (info hp) and the new one, at least 0, and turns the actor's position into
+ *   screen coordinates (640 x 448, less 96 and 32) for the text object at g_battle_mgr 0x0C;
+ * - then puts the text there (msg_get item 0xF), starts a value animation of the HP towards the
+ *   new value over 40 (anim_start, anim_find_value) and redraws while it runs;
+ * - a pad press in 0x6800 or the end of the animation stores the new HP into the info, redraws
+ *   the text and steps over the operand. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_25);
 
 extern "C" s32 func_002AE8B0(StageEntry *entry, s32 arg1);
@@ -1192,6 +1201,15 @@ extern "C" s32 script_op_4243C0_59(void) {
     return 1;
 }
 
+/* Script opcode for one board's mechanism, read from the m2c draft: when g_current_actor (live,
+ * card bit 1 of 0x11) stands on board cell 0x13-0x73, the byte table D_00424500 (copied to the
+ * stack) gives that cell a board entry slot; for a slot with an entry it keeps the slot in
+ * D_0048FDD0, queues sound command 0x09040084 and, the first time (flag 0x180, then set), turns
+ * the camera to the cell (camera_set_state 5, cam_move_target, xform_turn_to_angles_wrapped,
+ * cam_set_distance by row from D_00424568). Then it plays a sound, moves the slot's entry
+ * down 6.25 over 40 (xform_move_by), sets the actor's cell height to -5 and its tile to 0x325, and
+ * redraws the highlights (board_highlight_show). Which board and what the entry is (a floor
+ * piece that sinks) is not checked in game, so it keeps its placeholder. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_60);
 
 /* Script opcode: walks the board's 125 entries and calls func_00339E10 (the colour setter of

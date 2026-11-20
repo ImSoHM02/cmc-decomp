@@ -802,6 +802,16 @@ s32 script_op_424660_35(void) {
  *   the end it stops the entries (stage_entry_stop) and empties the list. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_group_combo_anim);
 
+/* Script opcode: places the model of an actor (operand byte 1, actor_resolve_code) at the spot a
+ * per-card table gives for its card (20-byte rows: card id, x, y, z, scale, as floats, ended by a
+ * negative id), offset by its g_card_model_fit record and scaled by the row's scale times the
+ * record's scale in percent (a matrix through entry_set_object_matrix when actor_build_remap finds
+ * the node, else xform_scale_to).
+ * - Operand byte 0 non-zero: the 35-row table D_00424720; turns the actor to (0, pi, 0) and moves
+ *   it there over the time in operands 2-3. Four operand bytes.
+ * - Byte 0 zero: the 19-row table D_004249E0 (offset x and z the other way); puts the actor 20
+ *   below the spot, raises it to 2 below over the time in operands 2-3 (flags 0x800004) and then
+ *   onto it over the time in operands 4-5 (flag 0x2000). Six operand bytes. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_37);
 
 s32 script_op_nop_424660_38(void) {

@@ -857,6 +857,13 @@ s32 func_0034F110(MsgBuf *pkt) {
     return 1;
 }
 
+/* Message text for the points editor (g_point_alloc, script_op_points_edit): for the player
+ * g_board_marker 0x56 / 2 (first byte: its actor's owner + 10), three rows, each a stat of the
+ * player record (g_battle_state 0x8C8 + 0x54 each) that a nibble raises in tenths of the way to
+ * a cap: 0x1E to 400 by the high nibble of 0x24, 0x20 to 999 by the low nibble of 0x25, 0x1D to 100
+ * by the low nibble of 0x24. Each row shows the value now and with the row's new points
+ * (g_point_alloc +2, +0 and +0xC), text 0x21C when it rises or 0x21D when it stays, and a bar
+ * of ten: 0x32 per nibble step, 0x33 per new point, blanks after. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F160);
 
 /* The byte D_00504180 + 1. Returns 1. */
@@ -904,6 +911,14 @@ s32 script_op_list_sort_key(MsgBuf *pkt) {
     }
 }
 
+/* Message text: the four visible rows of the card list D_004933B0 (count D_004934D6, the window
+ * from D_004934D4 wrapping round, the cursor row D_004934D2). Each row's actor is refreshed first
+ * (owner g_battle_player, card bit 3 cleared, actor_set_card with its own card); the row shows a
+ * mark that differs for the cursor row or a picked actor (0x134 bit 1), its number, its card glyph
+ * (or the owner's byte 0x8D9 of g_battle_state for card 0x115), the element letter, the level,
+ * the values at 0x158, 0x13E and 0x140, and the one-time text 0x216 (picked) or 0x217 when 0x156 is 1, which it then
+ * sets to 2. Empty rows are padded; it ends with g_menu_pick_count and g_menu_pick_max at row
+ * positions from the number of rows, and an arrow pair when the list has more than four cards. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F8D0);
 
 /* A height for the list window by the list's count (g_actor_set.menu.count, D_004934D6): 0x1A0 for four
@@ -1390,6 +1405,13 @@ s32 func_00353100(MsgBuf *pkt) {
     return 1;
 }
 
+/* Message text: the shop's part list g_part_list in rows like script_op_card_list_rows. First the
+ * cursor row + 1 (D_004934D2) and the count D_004934D6, with an arrow pair when there are more
+ * than four; then up to four rows from D_004934D4 (wrapping round), each from a stack actor made of
+ * the part's card at its level (actor_set_card): card number, a cursor mark, the price
+ * (actor_card_price) and the element letter, then the part's g_part_marks entry: bit 1 (marked by
+ * script_op_shop_toggle_sell) shows a mark, and bit 2 shows the text 0x260 or 0x261 (by bit 1) once
+ * and is cleared. Empty rows are padded. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353190);
 
 /* script_op_selected_actor_status's status line for a stack actor made from the listed part g_part_list[menu.index]: card

@@ -224,10 +224,13 @@ typedef struct UnkActorTemp353 {
 } UnkActorTemp353;
 
 #ifdef NON_MATCHING
-/* Message text: the side mark (0x9D/0x9E by g_battle_player), then a stack actor made from the shop's
- * part g_part_list[menu.index] (its level and exp, owner g_battle_player): its number (id / 5 + 30,
- * escaped with 0xF1/0xF2 above 0x80/0x100), table letters, level, exp, four stats and its two
- * elements; a 0xFF0 text and a row of blanks when the slot is 0xFFFF. */
+/* Message text for the part at the list cursor, g_part_list[g_actor_set.menu.index]: the side mark
+ * (0x9D/0x9E by g_battle_player), then from a stack actor made of that part's card (actor_set_card
+ * with its level and exp, owner g_battle_player) its number (id / 5 + 30, escaped with 0xF1/0xF2
+ * above 0x80/0x100), its element glyph and D_00424268 letter, level, exp (blank from level 9),
+ * four stats, cost, and for its move and attack patterns a D_00424280 letter and a two-digit
+ * number (D_004215D0, D_004215F0); a 0xFF0 text and a
+ * row of blanks when the entry is 0xFFFF. */
 s32 func_003543B0(MsgBuf *pkt) {
     UnkActor *copy;
     UnkActorTemp353 tmp;

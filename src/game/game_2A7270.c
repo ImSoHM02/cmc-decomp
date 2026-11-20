@@ -1170,8 +1170,15 @@ extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9CD0);
 #endif
 
-/* Main's per-frame draw: the view step (func_002A8B30), the stage entries' draw passes
- * (func_002ADD50, func_002ADDE0, func_002ADE70), the scene lights and the 2D layer. */
+/* Main's per-frame draw, called after game_frame in main's loop.
+ * - Scene setup: scene_rebuild_traversals, scene_apply_frame_state, the stage's first draw pass
+ *   (func_002ADD50) and stage_lights_build_scene.
+ * - The 2D and light passes: image2d_bank_draw_quads, scene_draw_light_lists, the g_anim2d and
+ *   g_layer2d draws, image2d_bank_queue_draw and scene_lights_draw, then scene_draw_object_lists.
+ * - The view step (func_002A8B30), then the camera nodes (camera_nodes_select, their projections,
+ *   points and screen offsets) with the stage's other passes (func_002ADDE0, func_002ADE70,
+ *   func_002A9CD0), stage_lights_enable_layer, scene_load_matrices and effect_list_update. The
+ *   order inside the camera-node part is not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9E20);
 
 extern "C" {

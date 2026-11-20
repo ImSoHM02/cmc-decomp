@@ -146,7 +146,12 @@ s32 script_op_4243C0_73(void) {
 }
 
 /* Script opcode (asm only): moves the stage entries with the id special_id_get(op[0..1]) (xform_move_to)
- * using the current actor and the board cells; not worked out further. */
+ * to a point on the line through g_current_actor's cell. It looks along the actor's row (left,
+ * then right) and column (one way, then the other) for cells with cell flag 0x80 (the line of a
+ * direction-form effect, see board_mark_effect_direction), takes the ends of the line it finds,
+ * and puts the entries op[2] / op[3] of the way from one end to the other, at 1.25 times the
+ * height of the cell there. Four operand bytes. Which ends it takes is read only from a damaged
+ * m2c draft (unset float registers), so it keeps its placeholder. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_74);
 
 #ifdef NON_MATCHING
