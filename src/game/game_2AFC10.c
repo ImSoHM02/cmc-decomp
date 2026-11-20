@@ -42,13 +42,9 @@ typedef struct XformFloats {
     /* 0x30 */ s32 flags;
 } XformFloats;
 
-typedef struct UnkVec4 {
-    f32 x, y, z, w;
-} UnkVec4;
-
 typedef struct XformQuat {
     /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ UnkVec4 rot; /* angles in, rebuilt as a quaternion by xform_angles_to_quat */
+    /* 0x10 */ igVec4f rot; /* angles in, rebuilt as a quaternion by xform_angles_to_quat */
     /* 0x20 */ char pad20[0x10];
     /* 0x30 */ s32 flags; /* bit 2: rot needs rebuilding */
 } XformQuat;
@@ -56,9 +52,9 @@ typedef struct XformQuat {
 /* Initialised by xform_reset: a vector from D_004373E0, (0, 0, 0, 1), a vector from
  * D_004373F0 and clear flags. */
 typedef struct XformVecs {
-    /* 0x00 */ UnkVec4 a;
-    /* 0x10 */ UnkVec4 b;
-    /* 0x20 */ UnkVec4 c;
+    /* 0x00 */ igVec4f a;
+    /* 0x10 */ igVec4f b;
+    /* 0x20 */ igVec4f c;
     /* 0x30 */ s32 flags;
 } XformVecs;
 
@@ -66,14 +62,14 @@ typedef struct XformVecs {
  * it valid. */
 typedef struct XformAngles {
     /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ UnkVec4 vec;
+    /* 0x10 */ igVec4f vec;
     /* 0x20 */ char pad20[0x10];
     /* 0x30 */ u32 flags;
 } XformAngles;
 
 typedef struct XformRotView {
     /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ UnkVec4 vec;
+    /* 0x10 */ igVec4f vec;
 } XformRotView;
 
 /* An offset table entry: a 31-bit offset and a flag in the top bit. */
@@ -102,10 +98,6 @@ typedef struct FileLoader {
     /* 0x80C */ u32 searchStart; /* the slot the free-slot search starts from */
 } FileLoader;
 
-typedef struct UnkVec3f {
-    f32 x, y, z;
-} UnkVec3f;
-
 extern "C" {
 
 void camera_node_free_points(CamNode *strip);
@@ -119,17 +111,17 @@ extern FileTableEntry *g_archive_tables[32];
 extern s32 *g_archive_unpacked_sizes[];
 extern FileLoader g_file_loader;
 
-void func_001DBF80(UnkVec4 *v, f32 *x, f32 *y, f32 *z);
-UnkVec4 *xform_get_angles(XformAngles *obj);
+void func_001DBF80(igVec4f *v, f32 *x, f32 *y, f32 *z);
+igVec4f *xform_get_angles(XformAngles *obj);
 void xform_mark_dirty(void *value, XformFloats *obj);
 void xform_move_x_to(XformFloats *obj, s32 time, s32 mode, f32 target);
 void xform_move_y_to(XformFloats *obj, s32 time, s32 mode, f32 target);
 void xform_move_z_to(XformFloats *obj, s32 time, s32 mode, f32 target);
 void *xform_get_quat(XformQuat *obj);
-void xform_angles_to_quat(XformQuat *obj, UnkVec4 *angles);
-void func_001DBCE0(UnkVec4 *q, f32 x, f32 y, f32 z);
-void func_001DC3C0(UnkVec4 *out, const UnkVec4 *a, const UnkVec4 *b);
-UnkVec4 *func_002B12D0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w);
+void xform_angles_to_quat(XformQuat *obj, igVec4f *angles);
+void func_001DBCE0(igVec4f *q, f32 x, f32 y, f32 z);
+void func_001DC3C0(igVec4f *out, const igVec4f *a, const igVec4f *b);
+igVec4f *func_002B12D0(igVec4f *v, f32 x, f32 y, f32 z, f32 w);
 void anim_set_elapsed_at(u8 *value, s32 elapsed);
 s32 xform_rot_is_animating(XformRotView *obj);
 s32 file_entry_size(u16 table, u16 index);
@@ -140,7 +132,7 @@ u16 func_002B17B0(s32 slot);
 s32 file_load_take(s32 slot);
 s32 file_load_size(s32 slot);
 void alchemy_set_ini_path(void);
-void cam_move_target_vec4(CamNode *obj, UnkVec4 *target, s32 time, s32 mode);
+void cam_move_target_vec4(CamNode *obj, igVec4f *target, s32 time, s32 mode);
 f32 cam_set_distance(CamNode *obj, s32 time, s32 mode, f32 target);
 f32 cam_add_distance(CamNode *obj, s32 time, s32 mode, f32 delta);
 void camera_node_enable(CamNode *obj, s32 on);
@@ -287,7 +279,7 @@ void anim_node_set_callback(void *anim, void (*callback)(void *, XformFloats *),
 /* Sets the position at once (time 0) or moves it to `target` over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Returns
  * the move (NULL when set at once). */
-extern "C" void *xform_move_to(XformVecs *obj, UnkVec4 *target, s32 time, s32 flags) {
+extern "C" void *xform_move_to(XformVecs *obj, igVec4f *target, s32 time, s32 flags) {
     s32 steps = (u16)((u8)flags + 1);
     s32 mode = (u16)(flags >> 8);
     void *anim;
@@ -332,7 +324,7 @@ void xform_move_z_to(XformFloats *obj, s32 time, s32 mode, f32 target) {
 
 /* Moves the position by `by` at once (time 0) or over `time` in (flags & 0xFF) + 1 steps, mode
  * flags >> 8; stops the running move first unless the mode has 0x1028. */
-extern "C" void xform_move_by(XformVecs *obj, UnkVec4 *by, s32 time, s32 flags) {
+extern "C" void xform_move_by(XformVecs *obj, igVec4f *by, s32 time, s32 flags) {
     s32 steps = (u16)((u8)flags + 1);
     s32 mode = (u16)(flags >> 8);
 
@@ -353,7 +345,7 @@ extern "C" void xform_move_by(XformVecs *obj, UnkVec4 *by, s32 time, s32 flags) 
 
 /* Returns the rotation as Euler angles (w 1), converting the quaternion (func_001DBF80) and
  * setting flags bit 2 when it is not already in that form. */
-UnkVec4 *xform_get_angles(XformAngles *obj) {
+igVec4f *xform_get_angles(XformAngles *obj) {
     f32 x, y, z;
 
     if (obj->flags & 4) {
@@ -388,13 +380,13 @@ void *xform_get_quat(XformQuat *obj) {
 #ifdef NON_MATCHING
 /* Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order
  * (func_001DBCE0, func_001DC3C0), then clears flags bit 2. */
-void xform_angles_to_quat(XformQuat *obj, UnkVec4 *angles) {
-    UnkVec4 q;
-    UnkVec4 qz;
-    UnkVec4 qx;
-    UnkVec4 qy;
-    UnkVec4 *px;
-    UnkVec4 *py;
+void xform_angles_to_quat(XformQuat *obj, igVec4f *angles) {
+    igVec4f q;
+    igVec4f qz;
+    igVec4f qx;
+    igVec4f qy;
+    igVec4f *px;
+    igVec4f *py;
     f32 x;
     f32 y;
     f32 z;
@@ -425,7 +417,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", xform_angles_to_quat);
 /* Sets the rotation at once (time 0, angles to rebuild) or turns it to `target` over `time` in
  * (flags & 0xFF) + 1 steps, mode flags >> 8; stops the running turn first unless the mode has
  * 0x1028. As xform_move_to for obj->rot, with move type 12. */
-extern "C" void xform_turn_to_quat(XformQuat *obj, UnkVec4 *target, s32 time, s32 flags) {
+extern "C" void xform_turn_to_quat(XformQuat *obj, igVec4f *target, s32 time, s32 flags) {
     s32 steps = (u16)((u8)flags + 1);
     s32 mode = (u16)(flags >> 8);
 
@@ -449,12 +441,12 @@ extern "C" void xform_turn_to_quat(XformQuat *obj, UnkVec4 *target, s32 time, s3
 }
 
 extern "C" {
-void math_direction_to_angles(UnkVec4 *out, const UnkVec4 *q);
-void xform_turn_to_angles(XformAngles *obj, UnkVec4 *angles, s32 time, s32 mode);
+void math_direction_to_angles(igVec4f *out, const igVec4f *q);
+void xform_turn_to_angles(XformAngles *obj, igVec4f *angles, s32 time, s32 mode);
 }
 
 /* xform_get_angles's body, inlined in xform_face_direction. */
-static inline UnkVec4 *UnkObj2B0730_vec(XformAngles *obj) {
+static inline igVec4f *UnkObj2B0730_vec(XformAngles *obj) {
     f32 x, y, z;
 
     if (obj->flags & 4) {
@@ -472,10 +464,10 @@ static inline UnkVec4 *UnkObj2B0730_vec(XformAngles *obj) {
 /* Turns the object to face the direction `q`: its look angles (math_direction_to_angles) are
  * set at once (time 0) or turned to over `time` in (flags & 0xFF) + 1 steps, mode flags >> 8
  * (move type 13); a zero vector does nothing. */
-extern "C" void xform_face_direction(XformAngles *obj, UnkVec4 *q, s32 time, s32 flags) {
+extern "C" void xform_face_direction(XformAngles *obj, igVec4f *q, s32 time, s32 flags) {
     s32 steps = (u16)((u8)flags + 1);
     u16 mode = flags >> 8;
-    UnkVec4 n;
+    igVec4f n;
 
     if (sqrtf(q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w) > 0.0f) {
         math_direction_to_angles(&n, q);
@@ -551,16 +543,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", xform_wrap_angles_step);
 #endif
 
 /* Puts obj at from at once, then moves it to to over time (xform_move_to, w = 1). */
-extern "C" void xform_move_from_to(XformVecs *obj, UnkVec3f *from, UnkVec3f *to, s32 time, s32 mode) {
-    UnkVec4 start;
-    UnkVec4 end;
+extern "C" void xform_move_from_to(XformVecs *obj, igVec3f *from, igVec3f *to, s32 time, s32 mode) {
+    igVec4f start;
+    igVec4f end;
 
     xform_move_to(obj, func_002B12D0(&start, from->x, from->y, from->z, 1.0f), 0, 0);
     xform_move_to(obj, func_002B12D0(&end, to->x, to->y, to->z, 1.0f), time, mode);
 }
 
 /* Stores four floats and returns the vector (a twin of vec4_set). */
-UnkVec4 *func_002B12D0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
+igVec4f *func_002B12D0(igVec4f *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
     v->y = y;
     v->z = z;
@@ -569,12 +561,12 @@ UnkVec4 *func_002B12D0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void xform_scale_to(void *obj, UnkVec4 *target, s32 time, s32 mode);
+extern "C" void xform_scale_to(void *obj, igVec4f *target, s32 time, s32 mode);
 
 /* xform_move_from_to for xform_scale_to (the scale), the vectors filled in place. */
-extern "C" void xform_scale_from_to(void *obj, UnkVec3f *from, UnkVec3f *to, s32 time, s32 mode) {
-    UnkVec4 start;
-    UnkVec4 end;
+extern "C" void xform_scale_from_to(void *obj, igVec3f *from, igVec3f *to, s32 time, s32 mode) {
+    igVec4f start;
+    igVec4f end;
 
     start.x = from->x;
     start.y = from->y;
@@ -795,8 +787,8 @@ void alchemy_set_ini_path(void) {
 }
 
 /* Moves the camera's look-at point to the point `v` (w 1) over `time` (cam_move_target_vec4). */
-extern "C" void cam_move_target(CamNode *obj, UnkVec3f *v, s32 time, s32 mode) {
-    UnkVec4 target;
+extern "C" void cam_move_target(CamNode *obj, igVec3f *v, s32 time, s32 mode) {
+    igVec4f target;
     f32 x;
     f32 y;
     f32 z;
@@ -812,7 +804,7 @@ extern "C" void cam_move_target(CamNode *obj, UnkVec3f *v, s32 time, s32 mode) {
 }
 
 /* Moves the camera's look-at point to `target` over `time` (anim_value_start, type 10). */
-void cam_move_target_vec4(CamNode *obj, UnkVec4 *target, s32 time, s32 mode) {
+void cam_move_target_vec4(CamNode *obj, igVec4f *target, s32 time, s32 mode) {
     anim_value_start(&obj->cur.target, target, time, 10, mode);
 }
 

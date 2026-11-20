@@ -56,14 +56,6 @@ public:
     virtual s32 unk54();
 };
 
-typedef struct UnkVec3 {
-    f32 x, y, z;
-} UnkVec3;
-
-typedef struct UnkVec4 {
-    f32 x, y, z, w;
-} UnkVec4;
-
 /* A reference-counted Alchemy object: the count is the low 23 bits of the word at 0x04. */
 typedef struct UnkRefObject {
     /* 0x00 */ void *vtable;
@@ -288,13 +280,13 @@ void *sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
 UnkRefSlot *ref_assign(UnkRefSlot *slot, UnkRefObject *object);
 void func_002AA750(Scene *big, s32 which);
-void trackball_normalize_quat(void *arg0, UnkVec4 *v);
+void trackball_normalize_quat(void *arg0, igVec4f *v);
 void *func_002A8DD0(void *arg0);
 void func_002A8D60(s32 arg0, s32 arg1);
 void math_sin_deg(f32 degrees);
 void math_cos_deg(f32 degrees);
-UnkVec3 *vec3_set(UnkVec3 *v, f32 x, f32 y, f32 z);
-UnkVec4 *vec4_set(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w);
+igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z);
+igVec4f *vec4_set(igVec4f *v, f32 x, f32 y, f32 z, f32 w);
 s32 app_get_window(void);
 s32 func_002A8E10(void);
 u8 app_quit_requested(void);
@@ -648,7 +640,7 @@ void math_cos_deg(f32 degrees) {
     func_001DA430(0.017453292f * degrees);
 }
 
-UnkVec3 *vec3_set(UnkVec3 *v, f32 x, f32 y, f32 z) {
+igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z) {
     v->x = x;
     v->y = y;
     v->z = z;
@@ -660,7 +652,7 @@ void *func_002A8DD0(void *arg0) {
     return arg0;
 }
 
-UnkVec4 *vec4_set(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
+igVec4f *vec4_set(igVec4f *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
     v->y = y;
     v->z = z;
@@ -803,7 +795,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_add_quats);
 
 /* Misses on multiply-add selection and the FPU hazard padding (docs/hard-functions.md). */
 /* Divides each component of v by v's squared length. */
-void trackball_normalize_quat(void *arg0, UnkVec4 *v) {
+void trackball_normalize_quat(void *arg0, igVec4f *v) {
     f32 d = v->x * v->x + v->y * v->y + v->z * v->z + v->w * v->w;
 
     v->x = v->x / d;

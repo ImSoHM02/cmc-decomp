@@ -11,12 +11,6 @@
 #include "game/stage.h"
 extern "C" void anim_stop_in_range(void *value, void *anim);
 extern "C" void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
-typedef struct UnkVec3f300 {
-    f32 x, y, z;
-} UnkVec3f300;
-typedef struct UnkVec4f300 {
-    f32 x, y, z, w;
-} UnkVec4f300;
 typedef struct UnkSlots1400 {
     /* 0x0000 */ char padSlots1400[0x1400];
     /* 0x1400 */ void *slots[1];
@@ -43,7 +37,7 @@ extern u8 D_0049D6BA;
 extern Layer2DText g_layer2d_texts[64];
 extern BattleMgr *g_battle_mgr;
 
-void xform_scale_to(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
+void xform_scale_to(void *item, igVec4f *scale, s32 time, s32 mode);
 void anim_set_callback(void *value, void (*callback)(void *, void *), void *arg);
 s32 snd_cmd_wait_song_ramp(void);
 s32 snd_cmd_wait_voice_set_ramp(void);
@@ -456,12 +450,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_emitter_remove);
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_positional_add);
 
 /* Returns the dot product of the 3-vectors a and b. */
-extern "C" f32 vec3_dot(UnkVec3f300 *a, UnkVec3f300 *b) {
+extern "C" f32 vec3_dot(igVec3f *a, igVec3f *b) {
     return b->x * a->x + b->y * a->y + b->z * a->z;
 }
 
 /* Stores a - b (all four components) in out and returns out. */
-extern "C" UnkVec4f300 *vec4_sub(UnkVec4f300 *out, UnkVec4f300 *a, UnkVec4f300 *b) {
+extern "C" igVec4f *vec4_sub(igVec4f *out, igVec4f *a, igVec4f *b) {
     f32 w = a->w - b->w;
     f32 z = a->z - b->z;
     f32 y = a->y - b->y;
@@ -772,13 +766,13 @@ extern "C" void battle_obj_show(BattleObj *obj, u8 on) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_show);
 #endif
 
-extern "C" void *xform_move_to(void *obj, UnkVec4f300 *target, s32 time, s32 mode);
+extern "C" void *xform_move_to(void *obj, igVec4f *target, s32 time, s32 mode);
 extern "C" void anim_node_set_callback(void *value, void (*callback)(void *, void *), void *arg);
 
 /* Moves obj to (x, y) at depth 318 over time (xform_move_to); battle_obj_on_anim_end runs on the
  * result. */
 extern "C" void battle_obj_move_to(void *obj, s16 x, s16 y, s32 time, s32 mode) {
-    UnkVec4f300 target;
+    igVec4f target;
 
     target.x = x;
     target.y = y;
@@ -851,7 +845,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_free_units);
 
 #ifdef NON_MATCHING
 extern "C" {
-void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, igMatrix44f *m);
+void func_001DD3F0(igVec4f *out, igVec4f *in, igMatrix44f *m);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
 void func_003066B0(BattleObj *obj);
 void battle_obj_run_msg(BattleObj *obj);
@@ -871,8 +865,8 @@ extern "C" void battle_obj_update(BattleObj *obj) {
     }
     if (obj->flags & 0x10) {
         UnkActorVec4 *src = &g_board_actors[obj->actor].cur.pos;
-        UnkVec4f300 pos;
-        UnkVec4f300 target;
+        igVec4f pos;
+        igVec4f target;
 
         pos.x = src->x;
         pos.y = src->y;
@@ -938,7 +932,7 @@ extern "C" void rgba_set(u8 *rgba, u8 r, u8 g, u8 b, u8 a) {
 
 /* Animates item's scale to (x, y, z) over time: builds the vector (x, y, z, 1.0) for xform_scale_to. */
 extern "C" void xform_scale_to_xyz(void *item, s32 time, s32 mode, f32 x, f32 y, f32 z) {
-    UnkVec4f300 scale;
+    igVec4f scale;
 
     scale.x = x;
     scale.y = y;
@@ -980,7 +974,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_set_layer);
 
 /* Animates the object's scale to (x, y, 1) over time; battle_obj_on_anim_end runs when it ends. */
 extern "C" void battle_obj_scale_to(BattleObj *obj, s32 time, s32 mode, f32 x, f32 y) {
-    UnkVec4f300 scale;
+    igVec4f scale;
 
     scale.x = x;
     scale.y = y;

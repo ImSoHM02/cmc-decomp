@@ -23,17 +23,13 @@
 
 /* A screen sprite (sprite_init constructs, sprite_delete deletes): a quad of four vec4
  * corners at 0x38, its size at 0x88, two members at 0xA0 (destructor func_00106D50). */
-typedef struct UnkVec4f {
-    f32 x, y, z, w;
-} UnkVec4f;
-
 typedef struct UnkSprite {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ f32 unk08;
     /* 0x0C */ char pad0C[0x28];
     /* 0x34 */ s32 unk34;
-    /* 0x38 */ UnkVec4f corners[4];
-    /* 0x78 */ UnkVec4f center;
+    /* 0x38 */ igVec4f corners[4];
+    /* 0x78 */ igVec4f center;
     /* 0x88 */ u16 width;
     /* 0x8A */ u16 height;
     /* 0x8C */ u16 texWidth;

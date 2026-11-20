@@ -9,13 +9,6 @@
  * return 1. See docs/game-engine.md, "Event scripts". Compiled as C++, so the func_XXXXXXXX
  * names are declared extern "C" below. */
 
-typedef struct UnkVec4 {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 y;
-    /* 0x08 */ f32 z;
-    /* 0x0C */ f32 w;
-} UnkVec4;
-
 extern "C" {
 /* Views of game_30A050 functions (game/message.h says why): the definitions take s32
  * arguments and return a u8 from battle_find_free_obj. */
@@ -50,7 +43,7 @@ void *file_load_take(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
 s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 file_load_done(s32 handle);
-void xform_move_to(void *obj, UnkVec4 *pos, s32 arg2, s32 arg3);
+void xform_move_to(void *obj, igVec4f *pos, s32 arg2, s32 arg3);
 BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
 s32 battle_mgr_obj_index(BattleMgr *mgr, BattleObj *obj);
@@ -270,7 +263,7 @@ s32 script_op_obj_place_relative(void) {
     f32 y = oy;
     BattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
     BattleObj *base = g_battle_mgr->objs[(u8)script_resolve_ref(ref)];
-    UnkVec4 pos;
+    igVec4f pos;
 
     if (obj != NULL && base != NULL && obj != base) {
         switch (ax) {
@@ -349,7 +342,7 @@ s32 script_op_obj_attach_actor(void) {
     s32 kind;
     s32 x, y, c, d;
     BattleObj *obj;
-    UnkVec4 pos;
+    igVec4f pos;
 
     obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
     kind = actor_resolve_code(op[1], 0);

@@ -21,9 +21,6 @@ typedef struct UnkParented {
     /* 0x34 */ void *parent;
 } UnkParented;
 extern "C" u32 anim2d_inst_array_grow(void ***insts, u32 *count, u32 newCount);
-typedef struct UnkVec4f373 {
-    f32 x, y, z, w;
-} UnkVec4f373;
 typedef struct UnkRefObj {
     /* 0x00 */ char padRef[0x28];
     /* 0x28 */ u16 refs;
@@ -47,18 +44,14 @@ extern "C" s32 file_queue_free(s32 handle);
 
 extern "C" void xform_reset(Anim2DXform *xform);
 
-typedef struct UnkVec3 {
-    f32 x, y, z;
-} UnkVec3;
-
 extern "C" {
 
 extern s32 g_file_queue;
 
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
 CellPos cell_pos_from_world(f32 x, f32 z);
-void board_cell_pos(UnkVec3 *out, Board *board, s32 x, s32 y);
-UnkVec4f373 *xform_get_angles(Transform *pose);
+void board_cell_pos(igVec3f *out, Board *board, s32 x, s32 y);
+igVec4f *xform_get_angles(Transform *pose);
 s32 anim2d_res_create_2d(Anim2DRes *rec, s32 a, s32 b);
 s32 anim2d_inst_compare_id(const void *a, const void *b);
 void anim2d_link_insts(Anim2D *item);
@@ -71,7 +64,7 @@ void func_0033A190(void *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_00373860(Anim2D *item, s32 on);
 s32 anim2d_file_queue_alloc(void);
 void actor_set_flags(UnkActor *actor, u32 mask, s32 mode);
-void board_cell_from_pos(CellPos *out, UnkVec3 *pos);
+void board_cell_from_pos(CellPos *out, igVec3f *pos);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_get_rotation_matrix(UnkActor *actor, igMatrix44f *m);
 void actor_set_alpha(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3);
@@ -925,7 +918,7 @@ extern "C" {
 void xform_build_matrix(UnkActor *actor, igMatrix44f *out);
 void xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 flags);
 void xform_scale_to(StageEntry *entry, UnkActorVec4 *scale, s32 time, s32 flags);
-void xform_turn_to_angles(StageEntry *entry, UnkVec4f373 *angles, s32 time, s32 mode);
+void xform_turn_to_angles(StageEntry *entry, igVec4f *angles, s32 time, s32 mode);
 }
 
 /* Moves the actor's stage entry to the actor: position (offset by unkF8 turned by the actor's
@@ -959,8 +952,8 @@ extern "C" void actor_sync_entry(UnkActor *actor) {
 
 /* The point 0.2 above cell (x, y) of the board, w = 1. The game stores the cell's height in z
  * as well (the z read is of pos.y, as compiled). */
-extern "C" void board_cell_point(UnkVec4f373 *out, s32 x, s32 y) {
-    UnkVec3 pos;
+extern "C" void board_cell_point(igVec4f *out, s32 x, s32 y) {
+    igVec3f pos;
     f32 py;
 
     board_cell_pos(&pos, g_board, x, y);
@@ -972,8 +965,8 @@ extern "C" void board_cell_point(UnkVec4f373 *out, s32 x, s32 y) {
 }
 
 /* The board point under pos (cell pos / 10 in x and z), w = 1. */
-extern "C" UnkVec4f373 *board_point_at(UnkVec4f373 *out, UnkVec3 *pos) {
-    UnkVec3 p;
+extern "C" igVec4f *board_point_at(igVec4f *out, igVec3f *pos) {
+    igVec3f p;
     f32 x;
     f32 y;
     f32 z;
@@ -991,7 +984,7 @@ extern "C" UnkVec4f373 *board_point_at(UnkVec4f373 *out, UnkVec3 *pos) {
 
 #ifdef NON_MATCHING
 /* pos snapped to its cell's centre in x and z (cells of 10) and to steps of 1.25 in y, w = 1. */
-extern "C" void cell_snap(UnkVec4f373 *out, UnkVec3 *pos) {
+extern "C" void cell_snap(igVec4f *out, igVec3f *pos) {
     s32 x = pos->x / 10.0f;
     s32 z = pos->z / 10.0f;
     s32 y = pos->y / 1.25f;
@@ -1005,7 +998,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", cell_snap);
 #endif
 
 /* The board cell of a position (cell_pos_from_world on x and z). */
-void board_cell_from_pos(CellPos *out, UnkVec3 *pos) {
+void board_cell_from_pos(CellPos *out, igVec3f *pos) {
     *out = cell_pos_from_world(pos->x, pos->z);
 }
 
