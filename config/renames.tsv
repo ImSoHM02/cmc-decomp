@@ -5180,3 +5180,16 @@ func_00302FC0	snd_cmd_voice_song	function	bigname7	sound command kind 0x15 (g_sn
 func_00301DB0	snd_cmd_voice_play	function	bigname7	sound command kind 0x0C (g_snd_cmd_handlers entry 12, the voice command script ops queue): waits for the playing voice (RPC 0x011B0000), reads the voice's file record into a 0x50000 buffer and hands it to the IOP with snd_load_queue_add(0x041C0001), then frees the buffer
 func_0034F160	script_op_points_edit_status	function	bigname7	message text of the points editor: for three player stats (0x1E cap 400, 0x20 cap 999, 0x1D cap 100) the value now and with the new points of g_point_alloc (+2, +0, +0xC), a rise mark and a ten-step bar
 func_00337FF0	entry_apply_tint	function	bigname7	track_apply_tint on the entry's track 0xCC, then animates its colour node (0x10C->0x58) to the track's RGBA bytes at 0x40 less the g_scene colour and sets the diffuse of its material attribute at 0xE0 to them
+# aread14, 2026-11-21
+func_0023E8F0	ig_ps2_gs_set_ztst_zmsk	function	aread14	stores the current context's ZTST (D_00474360) and ZMSK (D_00474370), then 0x23DD00 copies them into the TEST and ZBUF register copies; register-field style of ig_ps2_gs_set_fba/dimx
+func_0023F440	ig_ps2_gs_set_scissor	function	aread14	writes the SCISSOR_1/SCISSOR_2 register copies (0x100/0x108) and marks them dirty; igPsx2ScissorExt and setDisplayMode call it
+func_0025F2C0	ig_ps2_vram_find_free_run	function	aread14	walks the GS memory block list for a free run of at least the requested size (exact fit when strict), returns start and size in the out arguments; 0x25F460 uses it
+func_0025F460	ig_ps2_vram_block_place	function	aread14	places a GS memory block: free run from 0x25F2C0, taken with 0x25EEF0; called by 0x25F770 and the slot 0x2A0 paths
+func_00260840	ig_ps2_timer_shutdown	function	aread14	DisableIntc/RemoveIntcHandler 9 and 10, signals every pending alarm, DeleteSema D_0047D888; run by ig_ps2_timer_stop
+func_00260900	ig_ps2_timer_init	function	aread14	sets up Timer 0 (alarms, INTC 9) and Timer 1 (free-running clock, INTC 10) and the 20 alarm nodes; run by ig_ps2_timer_start's first call
+func_00260B90	ig_ps2_timer1_overflow_handler	function	aread14	INTC 10 handler installed by 0x260900: counts Timer 1 overflows into D_0047D778
+func_00260C20	ig_ps2_timer0_alarm_handler	function	aread14	INTC 9 handler installed by 0x260900: takes due alarms off D_0047D880, signals their semaphores, re-arms with 0x261070
+func_00260E50	ig_ps2_timer_get_ticks	function	aread14	*out = T1_COUNT (0x10000800) | overflow count D_0047D778 << 16
+func_00260E70	ig_ps2_timer_get_nanoseconds	function	aread14	the same clock times 10^9 / 9216000; igPsx2LongTimer's slot 0x8C reads it
+func_00260FB0	ig_ps2_alarm_insert	function	aread14	inserts an alarm node into the delta list D_0047D880 (word 4 = delay after the previous node); ig_ps2_alarm_set calls it
+func_00261070	ig_ps2_alarm_arm_timer	function	aread14	splits the first alarm's delay * 576 into 0xFFFF rounds (D_0047D768) and T0_COMP, zeroes T0_COUNT, sets the T0_MODE shadow
