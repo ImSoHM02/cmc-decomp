@@ -2454,14 +2454,20 @@ igMetaObject* igPsx2Semaphore::getClassMeta() {
     return _Meta;
 }
 
+/* igRef<igCallStackTracer>'s destructor (the asm's label): drops the held object's reference,
+   releasing it at zero, and frees the ref itself when the delete flag is positive. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BD20);
 
+/* igRef<igLocationTable>'s destructor (the asm's label), the same shape as the one above. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BDA0);
 
+/* igRef<igCallStackTable>'s destructor (the asm's label), the same shape as the one above. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BE20);
 
+/* igRef<igSemaphore>'s destructor (the asm's label), the same shape as the one above. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BEA0);
 
+/* igRef<igStringObj>'s destructor (the asm's label), the same shape as the one above. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BF20);
 
 /* Registers igResource when needed and returns a new instance made in the given memory pool. */
@@ -3217,6 +3223,8 @@ void igPluginRepository::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* igRef<igObjectStringMap>'s destructor (the asm's label): drops the held object's reference,
+   releasing it at zero, and frees the ref itself when the delete flag is positive. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011E950);
 
 /* Builds a throwaway igObjectStringMap (no pool), reads its vtable pointer at the core's
@@ -13660,6 +13668,8 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
     return true;
 }
 
+/* igRef<UnkPathResolver>'s destructor (the asm's label): drops the held object's reference,
+   releasing it at zero, and frees the ref itself when the delete flag is positive. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D960);
 
 /* Loads the driver database from text already in memory: records name as the database file name
@@ -13715,6 +13725,8 @@ public:
     virtual ~igDriverDatabaseEntry();
 };
 
+/* Frees the parsed database entries: deletes each entry through its deleting destructor (vtable
+   at 0x4, slot 0x8), clears its slot, then drops the list's reference. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DB20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__21igDriverDatabaseEntryFv);
@@ -13768,6 +13780,9 @@ extern "C" int func_0013DF60(igStringObj* string) {
     return 1;
 }
 
+/* Reads one line from file (slot 0x7C, one character at a time) into buffer, stopping at the end
+   of the file, a newline, a carriage return or a NUL, and ends it with a newline and a NUL
+   within size bytes. False only when the file ended before any character was read. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DF90);
 
 /* Reads one line from a text cursor into buf (at most size - 2 characters, then "\n"). */
@@ -14194,8 +14209,12 @@ extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     return false;
 }
 
+/* Constructor of a driver database entry kind holding two igStringObj (at 0x0 and 0x4, both new
+   from the default pool), with its vtable D_00461C28 at 0x8. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F440);
 
+/* That kind's destructor: puts back the vtable D_00461C28, releases both strings and clears
+   them, and frees the object when the delete flag is positive. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F490);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__24igDriverDatabaseSettingsFv);
@@ -21130,6 +21149,8 @@ extern "C" igMemoryPool* func_00159600(int index) {
     return func_001595F0()->vfunc54(index);
 }
 
+/* The pool with the given name, asked of the named pool table (func_001595F0) through its slot
+   0x58. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159640);
 
 /* Returns the name the current named pool table gives pool. */
@@ -21167,6 +21188,8 @@ extern "C" void func_00159760(igMemoryPoolContextInfo* info, igMemoryPoolInfo* i
     func_00161CD0(info->_memoryPoolInfos, item, 0);
 }
 
+/* Empties the info's pool info list (_memoryPoolInfos at 0x14): drops each info's reference,
+   releasing it at zero, clears every slot and sets the count to 0. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159790);
 
 /* The pool info with the given name, or NULL (an unnamed info compares as D_0042F108). */
@@ -21944,6 +21967,9 @@ extern "C" igResult func_0015BD50(igMetaEnum* metaEnum, const char* name, int* v
     return D_0042B278;
 }
 
+/* igMetaEnum's name for a value, the reverse of func_0015BD50: walks the values and returns the
+   name at the first match (func_0013D210), or an empty string ref when the enum has no names or
+   no value matches. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BE60);
 
 /* igMetaEnum's entry count (func_001712D0 walks the names with func_0015BEF0/BF40). */
@@ -22114,6 +22140,9 @@ extern "C" int func_0015C740(igMetaField* field, int offset) {
     return mask & end;
 }
 
+/* Writes one field of object into place for the IGB file: nothing (0) unless the field is
+   _persistent (0x26); otherwise the field's slot 0xC0 on the field's data (object plus _offset)
+   gives the size, returned rounded up to 4 bytes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C780);
 
 /* Reads the object's field from memory placed after a 4-byte word, through slot 0xC4; returns
@@ -23940,6 +23969,8 @@ extern "C" igObject* func_00161F90(igObjectList* list, igMetaField* field, const
     return NULL;
 }
 
+/* The first element whose int field equals value, or NULL (also without a field); the int
+   counterpart of func_00161F90. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162050);
 
 extern "C" int func_00162150(igObjectList* list, igMetaField* field, int value);
@@ -24033,6 +24064,8 @@ void igObjectRefArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F798->vfuncC8(data, count * num);
 }
 
+/* Sets element index of the reference array in object to value: when the field is _refCounted
+   (0x3C) it adds a reference to value and drops the old element's, releasing it at zero. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162460);
 
 /* Reads the _num references of the array one by one as igObjectRefMetaField does; returns the
@@ -24673,6 +24706,8 @@ extern "C" void func_001641A0(const char* format, va_list args) {
     }
 }
 
+/* Flushes the report output: the output file D_00470B10 through its slot 0x78 when one is set,
+   then stdout with fflush. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164260);
 
 /* Flushes the log: the log file D_00470B18 when there is one (slot 0x78), then stderr. */
@@ -25212,6 +25247,7 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
     return -1;
 }
 
+/* Counts the registry's values (list at 0x8) whose section (0x8 in the value) is section. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165FC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166020);
@@ -25741,6 +25777,7 @@ extern "C" int func_00167C40(const char* format, ...) {
     return func_00167ED0(6, format, args);
 }
 
+/* Report at level 1 (func_00167ED0); the version check uses its answer. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167CB0);
 
 /* Sends a printf-style message at report level 2 (func_00167ED0). */
