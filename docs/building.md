@@ -434,10 +434,20 @@ keeps the key; removing or renaming an `INCLUDE_ASM` or editing `config/` change
 mtime, and each C unit's compile, objdiff base and expected object depend on
 `build/split/UNIT.stamp`, a hash of the unit's own asm (`asm/nonmatchings/UNIT`,
 `asm/matchings/UNIT`, `asm/data/UNIT_*`) and of the config files `cc.py` reads
-(`symbol_addrs.txt`, `functions_seed.txt`, `vu1_symbols.txt`, the yaml). The stamp is
+(`functions_seed.txt`, `vu1_symbols.txt`, the yaml). The stamp is
 rewritten only when that hash changes, so a split rebuilds only the units whose asm changed
-(before buildspeed1 it rebuilt all 90). An edit to `config/symbol_addrs.txt` still rebuilds
-every unit.
+(before buildspeed1 it rebuilt all 90).
+
+`config/symbol_addrs.txt` is not in that hash (tools5): every rename edits it. `cc.py` records
+what each compile looks up in the symbol files (a name's address, whether `symbol_addrs.txt`
+has a name, the name at an address) with the answers, in `OBJECT.syms` beside the object;
+`configure.py` answers the same lookups against the current files and writes
+`build/split/UNIT.syms`, on which both compiles of the unit depend, only when an answer
+changed. A rename therefore rebuilds the units whose asm names the symbol and the units whose
+compile looked it up: a rename inside game_33D360 compiled that unit only, every object
+byte-identical to a full rebuild. A unit with no record yet (never compiled since) depends on
+the whole files' hash. The split still reads `symbol_addrs.txt`, so a rename costs a split
+(about 70-100 s of `configure.py`).
 
 Times at idle priority with `-j2` and other lanes running (buildspeed1), for an edit inside
 one game unit: `configure.py --split` then ninja took 84 s and 224 s before; `ok.sh` takes
