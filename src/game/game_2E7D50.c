@@ -29,7 +29,7 @@ extern "C" s32 flag_test(u16 flag);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" void actor_set_clip(StageEntry *entry, s32 arg1);
-extern "C" igRef<UnkObjList> func_00361BA0(void *size);
+extern "C" igRef<UnkObjList> board_grid_make_model(void *size);
 /* A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_state_save copy it
  * whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). */
 typedef struct UnkBattleSave {
@@ -777,11 +777,11 @@ extern "C" s32 script_op_nop_415F10_17(void) {
 }
 
 /* Script opcode: replaces the board's stage entry (slot at 0xD8) with a new one built on
- * func_00361BA0's list for the board's size record. */
+ * board_grid_make_model's list for the board's size record. */
 extern "C" s32 script_op_board_stage_rebuild(void) {
     stage_entry_stop(g_stage, g_board->entrySlot);
     g_board->entrySlot = stage_entry_create_list(g_stage, -1, g_board->boardNumber, 0,
-                                     func_00361BA0(g_board->grids[0]));
+                                     board_grid_make_model(g_board->grids[0]));
     actor_set_clip(g_stage->entries[g_board->entrySlot], 0);
     return 1;
 }

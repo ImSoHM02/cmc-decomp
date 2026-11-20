@@ -109,7 +109,7 @@ s32 script_op_424610_2(void); s32 script_op_hit_area_jump_value(void); s32 scrip
 s32 script_op_panel_call(void); s32 script_op_hit_area_delete(void); s32 script_op_hit_area_select(void); s32 script_op_424610_9(void);
 s32 script_op_hit_area_move_stage_id(void); s32 func_003AE940(void); s32 board_marker_step(void); s32 script_op_board_cam(void);
 s32 script_op_board_cam_zoom(void); s32 script_op_cam_restore(void); s32 script_op_board_cam_forget(void); s32 script_op_board_cam_mode_save(void);
-s32 script_op_board_cam_mode_restore(void); s32 func_003AFC80(void); s32 ray_probe_create(void);
+s32 script_op_board_cam_mode_restore(void); s32 geom_tri_push_sphere(void); s32 ray_probe_create(void);
 s32 script_op_exp(void); s32 script_op_exp_award(void);
 s32 script_op_exp_jump_if_none(void); s32 script_op_exp_jump_if_below_100(void); s32 script_op_exp_commit(void);
 
@@ -1003,13 +1003,13 @@ s32 script_op_board_cam_mode_restore(void) {
  * vec4 corners at `tri`) and returns -1 (out of reach), 0 (contact point outside the triangle) or
  * 1 (pushed); ray_probe_test_geometry calls it for igGeometry triangles.
  * It takes the unit normal of the triangle (func_001DC880, a cross product), the signed distance of
- * `pos` from its plane (vec3_plane_distance) and the move's crossing time t (func_003D7470 with
+ * `pos` from its plane (vec3_plane_distance) and the move's crossing time t (geom_sphere_plane_time with
  * radius - 0.2); it returns -1 when the distance is at least `radius` and t is not in 0..1.
  * The contact point is `pos` dropped onto the plane, or with `swept` set and t in 0..1 the point
  * at t on the move from `prev` dropped onto it; three edge tests (cross products against the
  * normal) decide whether it lies inside the triangle.
  * Inside, `pos` becomes the contact point plus (radius + 0.05) along the normal, keeping its own y. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AFC80);
+INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", geom_tri_push_sphere);
 
 /* Creates the 0xB0-byte ray probe game_init stores in g_ray_probe, with its igRay, igAABox,
  * igIntersectTraversal and igProbe (asm only). */
@@ -1021,7 +1021,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", ray_probe_create);
  *   attribute of the node's list at 0x20 gives a vertex array (0x0C) and a primitive type (0x14):
  *   3 steps three vertices per triangle, 4 (a strip) one.
  * - Each triangle is moved by the matrix (func_001DB8C0) and skipped when two corners are equal or
- *   two edges are parallel (|dot of the unit edges| at least 0.999); the rest go to func_003AFC80
+ *   two edges are parallel (|dot of the unit edges| at least 0.999); the rest go to geom_tri_push_sphere
  *   with the probe's float 0x4C, and a result above 0 is a hit.
  * - On a hit, when the probe has an IntList at 0x00, the node's parents (igNode slots 0x54/0x58)
  *   are climbed to the one two below the root, which is looked up among the board's entries (the

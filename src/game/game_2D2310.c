@@ -176,7 +176,7 @@ s32 script_op_415750_2(void); s32 script_op_actor_move_to_cell(void); s32 script
 s32 script_op_actor_copy_transform(void); s32 script_op_415750_6(void); s32 script_op_415750_7(void); s32 script_op_415750_15(void);
 s32 script_op_actor_list_sort(void); s32 actor_list_cmp_camera_distance(u8 *a, u8 *b); s32 script_op_slot_list_nearest(void);
 s32 script_op_actor_select_next_other(void); s32 script_op_cam_anim_from_actor(void); s32 script_op_actor_entry_set_id(void); s32 script_op_actor_shake(void);
-s32 script_op_actor_second_entry_show(void); s32 script_op_4157B0_10(void); s32 script_op_4157B0_11(void); s32 script_op_card_list_sort(void);
+s32 script_op_actor_second_entry_show(void); s32 script_op_4157B0_10(void); s32 script_op_parts_reset_starting_set(void); s32 script_op_card_list_sort(void);
 s32 script_op_card_list_pick(void); s32 script_op_4157B0_14(void); s32 script_op_actor_card_reload(void); s32 script_op_jump_no_unplaced_cards(void);
 s32 script_op_item_list_sort(void); s32 script_op_item_list_toggle(void); s32 script_op_4157B0_21(void);
 s32 script_op_actor_add_card_model(void); s32 script_op_jump_no_items_selected(void); s32 script_op_attack_pose_save(void);
@@ -1315,7 +1315,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_10);
  * only the first two. Each card of list 9 then has its first present, unslotted part marked
  * slotted and put in the next item slot (id, sub = part number, up to 50). With neither flag set
  * nothing is given. What the two flags stand for is open. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_11);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_parts_reset_starting_set);
 
 /* Fills D_004933B0 with the present card slots of the side whose turn it is (op[0] < 0x80; 0 also
  * rewinds the cursor D_004934D0) and sorts entries 1.. by the key D_004934ED, reading each card's

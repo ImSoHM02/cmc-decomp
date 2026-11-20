@@ -1058,7 +1058,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_mesh_add_wall);
 /* Writes the top face of cell (x, z) at `height`; returns the advanced write pointer. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_mesh_add_top);
 
-/* Builds the geometry of a board grid for func_00361BA0 (game_35A5E0, called with
+/* Builds the geometry of a board grid for board_grid_make_model (game_35A5E0, called with
  * g_board->grids[0]): allocates 0x20F580 bytes and, for every cell of the width x depth grid
  * (16-byte cells, height byte at 0xC scaled by 1.25), a top face (board_mesh_add_top) and a wall
  * (board_mesh_add_wall) toward each neighbour that is lower (height 0 past the edge). */

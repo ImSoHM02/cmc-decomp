@@ -132,7 +132,7 @@ Called by [`ai_build_moves`](#ai_build_moves). Calls in other units [`board_cell
 
 Adds to `out` one move per target of actor `index`'s card effect (its D_0041AB90 record: the type in the low nibble, the target form in bits 1-3 of byte 1; card 0x115 picks its record by level as func_00349300 does): flags 9 on a live actor actor_card_effect_can_target accepts, 0x49 for forms 1-2, and 0xC9/0x1C9/0x2C9/0x3C9 for form 3, one per direction (bits 8-9), with the direction's cell in D_004934EF/D_004934F0. Returns the number added, 0 for card info bit 3. Flag 8 (an effect move) is known only from here and ai_decide_queued_order's order kind 4.
 
-Called by [`ai_count_conds_met`](#ai_count_conds_met), [`ai_decide_queued_order`](#ai_decide_queued_order). Calls in other units [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`func_00364D60`](game_35A5E0.md#func_00364d60), [`actor_card_effect_can_target`](game_38C400.md#actor_card_effect_can_target).
+Called by [`ai_count_conds_met`](#ai_count_conds_met), [`ai_decide_queued_order`](#ai_decide_queued_order). Calls in other units [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`board_effect_direction_update`](game_35A5E0.md#board_effect_direction_update), [`actor_card_effect_can_target`](game_38C400.md#actor_card_effect_can_target).
 
 ### `ai_build_moves`
 
@@ -1258,7 +1258,7 @@ Called from 2 functions in other units (game_2E2C60). Calls [`ai_eval_criterion`
 
 Stage 5 of script_op_ai_turn: scores criteria 48-51 (ai_eval_criterion), then for each actor in ai->actorIds counts the conditions of its two AISettings condition lists that hold (ai_count_conds_met) against needA and needB. A met list 0 returns 0x4000 + actor (the caller then sets up its card effect with ai_choose_effect_targets); a met list 1 is cleared and returns 0x8000 or 0xC000 + actor as modeB's bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it rates each actor's card effect into its criterion 52 (scores[actor][52], the effect pair of the 0xDC0 record) and returns 0: an actor that can use it (actor_can_use_card_effect) with bit 7 of its AISettings level gets its range shown (board_effect_range_show), its targets listed into D_004933B0 (actor_card_effect_list_targets; a card that reads game flag 0x456 is tried with the flag set and clear when func_00395040 gives 70 or more) and the rating of ai_rate_damage_effect (record type 1) or ai_rate_heal_effect (type 2); other types score 0, and an actor that cannot use its effect has criteria 48-52 cleared.
 
-Called from 2 functions in other units (game_2E2C60). Calls [`ai_count_conds_met`](#ai_count_conds_met), [`ai_eval_criterion`](#ai_eval_criterion), [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`func_00364D60`](game_35A5E0.md#func_00364d60), [`actor_can_use_card_effect`](game_38C400.md#actor_can_use_card_effect), [`func_00395040`](game_38C400.md#func_00395040) and 2 more.
+Called from 2 functions in other units (game_2E2C60). Calls [`ai_count_conds_met`](#ai_count_conds_met), [`ai_eval_criterion`](#ai_eval_criterion), [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`board_effect_direction_update`](game_35A5E0.md#board_effect_direction_update), [`actor_can_use_card_effect`](game_38C400.md#actor_can_use_card_effect), [`func_00395040`](game_38C400.md#func_00395040) and 2 more.
 
 ### `ai_rate_damage_effect`
 
@@ -1466,7 +1466,7 @@ Called by [`ai_choose_walk_move`](#ai_choose_walk_move). Calls in other units `f
 
 Sets up actor `index`'s card effect for a decision of kind 0x3000 or 0x4000: fills the target list D_004933B0 (count D_004934D6, cursor D_004934D2) for its effect form and, for the forms with a direction, the cell D_004934EF/D_004934F0, choosing the best target or direction with ai_rate_damage_effect or ai_rate_heal_effect. Returns 1 when the effect is used, else 0.
 
-Called from 1 function in other units (game_2E2C60). Calls [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`func_00364D60`](game_35A5E0.md#func_00364d60), [`actor_card_effect_can_target`](game_38C400.md#actor_card_effect_can_target), [`actor_card_effect_list_targets`](game_38C400.md#actor_card_effect_list_targets).
+Called from 1 function in other units (game_2E2C60). Calls [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`board_effect_direction_update`](game_35A5E0.md#board_effect_direction_update), [`actor_card_effect_can_target`](game_38C400.md#actor_card_effect_can_target), [`actor_card_effect_list_targets`](game_38C400.md#actor_card_effect_list_targets).
 
 ### `ai_reach_map`
 

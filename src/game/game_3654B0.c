@@ -35,7 +35,7 @@ void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
 
 void func_003654B0(void);
 void func_003654C0(void);
-igRef<igObject> func_003654D0(void);
+igRef<igObject> board_make_border(void);
 s32 func_00366360(BoardCell cell);
 s32 func_003663B0(BoardCell cell);
 s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y);
@@ -122,7 +122,7 @@ void func_003654C0(void) {
  * depth states set to 0 and an igGeometry of four quads (vtxwriter_put_quad, 16 vertices), all in the
  * board's colour at 0x50. The quads lie at height 5 and reach 300 units out from each edge of the
  * w x h grid (cells 10 units wide), their ends slanted so they meet at the corners. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003654D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_make_border);
 
 /* For each of the 32 used board actors (g_board_actors) with a second stage entry (actor +0x204), puts that entry
  * at the actor, 0.2 above the cell under it (1.25 per height step); hides it on the board marker's cell and over
@@ -282,13 +282,13 @@ s32 func_00366B80(Board *board, s32 arg1) {
     return 0;
 }
 
-/* Replaces the board's kind 10 scene reference at 0x5C with a new one from func_003654D0. */
+/* Replaces the board's kind 10 scene reference at 0x5C with a new one from board_make_border. */
 void func_00366D30(Board *board) {
     if (board->ref5C != NULL) {
         scene_attrset_remove_node(g_scene, 10, board->ref5C);
         board->ref5C = NULL;
     }
-    board->ref5C = func_003654D0();
+    board->ref5C = board_make_border();
     scene_attrset_add_node(g_scene, 10, board->ref5C);
 }
 

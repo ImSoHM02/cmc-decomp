@@ -538,4 +538,5 @@ Sections of `docs/game-engine.md` that name the unit:
 
 Other sections that name its functions (most functions first):
 
+- [7.4 The board](../game-engine.md#74-the-board): 1 function
 - [8. Cameras](../game-engine.md#8-cameras): 1 function

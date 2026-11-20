@@ -75,14 +75,14 @@ s32 func_0037C660(void);
 void actor_mask_cells(s64 *set, u8 *range, s32 on);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_script_file_request(void); s32 script_op_script_file_run(void); s32 script_op_attack_set_damage(void); s32 script_op_attack_apply_damage(void);
-s32 script_op_shop_open(void); s32 script_op_shop_close(void); s32 script_op_4594B0_38(void); s32 script_op_4594B0_39(void);
+s32 script_op_shop_open(void); s32 script_op_shop_close(void); s32 script_op_shop_list_build(void); s32 script_op_4594B0_39(void);
 s32 script_op_4594B0_40(void); s32 script_op_shop_jump_unless_marked(void); s32 script_op_parts_list_free(void); s32 script_op_shop_toggle_sell(void);
 s32 script_op_shop_sell_marked(void); s32 script_op_menu_jump_unless_moved(void); s32 script_op_jump_if_parts_under_10(void); s32 script_op_jump_if_no_slotted_part(void);
 s32 script_op_parts_menu_open(void); s32 script_op_parts_menu_close(void); s32 script_op_parts_count_by_element(void); s32 script_op_4594B0_51(void);
 s32 script_op_menu_cycle_element(void); s32 script_op_menu_cycle_slot_row(void); s32 script_op_slot_put_part(void); s32 script_op_slot_jump_on_confirm(void);
 s32 script_op_jump_if_side_under_half(void); s32 script_op_jump_if_side_room(void); s32 script_op_jump_on_play_hours(void); s32 script_op_jump_on_slot_card_count(void);
 s32 script_op_jump_on_part_count(void); s32 script_op_jump_on_element_part_count(void); s32 script_op_4594B0_62(void); s32 script_op_4594B0_63(void);
-s32 script_op_card_list_by_element(void); s32 script_op_list_card_to_regs(void); s32 script_op_4594B0_66(void); s32 script_op_actors_save_layout(void);
+s32 script_op_card_list_by_element(void); s32 script_op_list_card_to_regs(void); s32 script_op_card_model_spin(void); s32 script_op_actors_save_layout(void);
 s32 script_op_actors_restore_layout(void); s32 script_op_jump_if_leader_knocked_out(void); s32 script_op_jump_if_one_card_left(void); s32 script_op_menu_jump_if_empty(void);
 s32 script_op_4594B0_72(void); s32 script_op_jump_on_player_kind_mode(void); s32 script_op_jump_on_player_kind(void); s32 script_op_jump_unless_free_parts(void);
 s32 script_op_4594B0_76(void); s32 script_op_card_records_restore(void); s32 script_op_nop_4594B0_78(void); s32 script_op_nop_4594B0_79(void);
@@ -272,7 +272,7 @@ s32 script_op_shop_close(void) {
  * sets the count D_004934D6 and adds every present part record (state + 0xF08) to
  * g_part_counts by that nibble: slotted parts to the byte per nibble and unk18, free ones to the
  * halfword per nibble at 0x08 and unk1A. */
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_38);
+INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_list_build);
 
 /* Not read yet (asm): a shop menu step over g_shop_card_list and the money, with sounds; it moves the
  * script position and D_004934D8. */
@@ -1068,7 +1068,7 @@ s32 script_op_list_card_to_regs(void) {
  * 0xB4 is the record's x and z turned by the yaw (sin, cos) and y, each / 10 * scale / 110, and
  * the actor is scaled by scale / 110 (xform_scale_to). Last the actor turns to the same angles
  * (xform_turn_to_angles). */
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_66);
+INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_card_model_spin);
 
 /* Saves the board layout: for each of the 32 actors, info bit 2 says whether it is in use and its
  * info keeps the cell x and z and the first two values of its int list. */

@@ -535,7 +535,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002D4890` | `script_op_415750_7` | function | game/game_2D2310 | namefill1 |
 | `func_002D4DB0` | `script_op_415750_15` | function | game/game_2D2310 | namefill1 |
 | `func_002D6680` | `script_op_4157B0_10` | function | game/game_2D2310 | namefill1 |
-| `func_002D6A60` | `script_op_4157B0_11` | function | game/game_2D2310 | namefill1 |
 | `func_002D7990` | `script_op_4157B0_14` | function | game/game_2D2310 | namefill1 |
 | `func_002D8DA0` | `script_op_4157B0_21` | function | game/game_2D2310 | namefill1 |
 | `func_002DA3C0` | `script_op_4157B0_30` | function | game/game_2D9980 | namefill1 |
@@ -645,13 +644,11 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00381EE0` | `script_op_4594B0_3` | function | game/game_37E970 | namefill1 |
 | `func_00382760` | `script_op_4594B0_7` | function | game/game_37E970 | namefill1 |
 | `func_00382A80` | `script_op_4594B0_8` | function | game/game_37E970 | namefill1 |
-| `func_00385C50` | `script_op_4594B0_38` | function | game/game_385700 | namefill1 |
 | `func_00386460` | `script_op_4594B0_39` | function | game/game_385700 | namefill1 |
 | `func_00386950` | `script_op_4594B0_40` | function | game/game_385700 | namefill1 |
 | `func_003875F0` | `script_op_4594B0_51` | function | game/game_385700 | namefill1 |
 | `func_00388900` | `script_op_4594B0_62` | function | game/game_385700 | namefill1 |
 | `func_003889F0` | `script_op_4594B0_63` | function | game/game_385700 | namefill1 |
-| `func_00389100` | `script_op_4594B0_66` | function | game/game_385700 | namefill1 |
 | `func_0038A0B0` | `script_op_4594B0_72` | function | game/game_385700 | namefill1 |
 | `func_0038A720` | `script_op_4594B0_76` | function | game/game_385700 | namefill1 |
 | `func_0038B320` | `script_op_459650_15` | function | game/game_38B320 | namefill1 |
@@ -3927,3 +3924,12 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkUnitBlock.value` | `phase` | field | - | read7 |
 | `D_005055C0` | `g_hit_grid` | data | data_46E620 | read40 |
 | `UnkActorBase.unk158` | `value` | field | - | read44 |
+| `script_op_4157B0_11` | `script_op_parts_reset_starting_set` | function | game/game_2D2310 | bigname5 |
+| `func_00363BD0` | `board_mark_effect_direction` | function | game/game_35A5E0 | bigname5 |
+| `func_00364D60` | `board_effect_direction_update` | function | game/game_35A5E0 | bigname5 |
+| `script_op_4594B0_38` | `script_op_shop_list_build` | function | game/game_385700 | bigname5 |
+| `script_op_4594B0_66` | `script_op_card_model_spin` | function | game/game_385700 | bigname5 |
+| `func_00361BA0` | `board_grid_make_model` | function | game/game_35A5E0 | bigname5 |
+| `func_003654D0` | `board_make_border` | function | game/game_3654B0 | bigname5 |
+| `func_003AFC80` | `geom_tri_push_sphere` | function | game/game_3AC190 | bigname5 |
+| `func_003D7470` | `geom_sphere_plane_time` | function | game/game_3D6B00 | bigname5 |

@@ -400,11 +400,11 @@ static inline f32 vec_dot3(igVec4f a, igVec4f b) {
 
 /* Solves the quadratic a^2 t^2 + 2 a c t + c^2 - radius^2 = 0, i.e. (a t + c)^2 = radius^2,
  * with a = dir . (from - to) and c = dir . to - pos . dir (xyz only), and returns the root of
- * smaller magnitude, or 1e8 when a is 0. Its caller is func_003AFC80, which passes a triangle
+ * smaller magnitude, or 1e8 when a is 0. Its caller is geom_tri_push_sphere, which passes a triangle
  * corner (pos), the triangle's unit normal (dir), the sphere's new and old centres (from, to)
  * and its radius: t is where the move from `to` toward `from` comes within `radius` of the
  * plane. */
-extern "C" f32 func_003D7470(igVec4f *pos, igVec4f *dir, igVec4f *from, igVec4f *to, f32 radius) {
+extern "C" f32 geom_sphere_plane_time(igVec4f *pos, igVec4f *dir, igVec4f *from, igVec4f *to, f32 radius) {
     igVec4f e(from->x - to->x, from->y - to->y, from->z - to->z, 0.0f);
     f32 a = vec_dot3(*dir, e);
     f32 aa;
@@ -431,7 +431,7 @@ extern "C" f32 func_003D7470(igVec4f *pos, igVec4f *dir, igVec4f *from, igVec4f 
     return t1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7470);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", geom_sphere_plane_time);
 #endif
 
 /* Sets up a sound stream on an EE ring and an IOP ring, clears the IOP zero buffer and sets the

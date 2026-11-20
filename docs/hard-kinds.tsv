@@ -252,7 +252,7 @@ game/game_35A5E0	board_load,board_clear,board_set_grid,board_show,board_show_par
 game/game_35A5E0	board_entry_link,board_cell_pos,board_highlight_rebuild,board_highlight_show	compiler	28	263
 game/game_35A5E0	board_build_grids,board_add_terrain_bonus	slot		264
 game/game_35A5E0	board_grid_resize	struct		265
-game/game_35A5E0	board_move_range_update,func_00364D60,board_attack_range_update	struct		266
+game/game_35A5E0	board_move_range_update,board_effect_direction_update,board_attack_range_update	struct		266
 game/game_35A5E0	board_effect_range_update	compiler	7	267
 game/game_2AB7A0	stage_find_entry,stage_find_id,memfile_add,memfile_free,stage_update,stage_find_clip,func_002AC750,stage_start_clip,stage_start_clip_data,stage_start_clip_list,func_002ACC40,func_002ADD50,func_002ADE70,stage_entry_create_parts,stage_entry_create_part,stage_entry_stop_chain,pose_follow,stage_clips_loading	struct		268
 game/game_2AB7A0	__ct__5StageFv	compiler	11	269
@@ -832,14 +832,14 @@ game/game_31DE60	scene_draw_command	struct		849
 game/game_35A5E0	board_entry_unlink	struct		850
 game/game_35A5E0	board_clear,board_set_grid,board_grid_delete	struct		851
 game/game_35A5E0	board_clear	struct		852
-game/game_35A5E0	func_00364D60,board_effect_range_update	struct		853
+game/game_35A5E0	board_effect_direction_update,board_effect_range_update	struct		853
 game/game_31DE60	layer2d_draw_units	struct		854
 game/game_36EB00	anim2d_key_run_res,anim2d_key_run_group	struct		855
 game/game_3D3290	card_buffer_free	struct		856
 game/game_35A5E0	board_entry_unlink	struct		857
 game/game_35A5E0	board_clear,board_set_grid,board_grid_delete	struct		858
 game/game_35A5E0	board_clear	struct		859
-game/game_35A5E0	func_00364D60,board_effect_range_update	struct		860
+game/game_35A5E0	board_effect_direction_update,board_effect_range_update	struct		860
 game/game_317E20	mem_can_alloc	struct		861
 game/game_317E20	mem_alloc_zeroed,mem_can_alloc	struct		862
 game/game_317E20	mem_pools_init,mem_set_resource_pool	struct		863

@@ -28,7 +28,7 @@ equiv  game/game_2AB7A0:entry_place_between  4c8aa503e57b  2026-11-06  the same 
 equiv  game/game_35A5E0:board_highlight_rebuild  993ecd50f70b  2026-11-06  the original's dead if (0) addRef on a null reference copied into the return slot (game9)
 equiv  game/game_35A5E0:board_add_terrain_bonus  f2d0d50e14b8  2026-11-06  D_x+6 against the base plus lhu 6: the same address (game9)
 equiv  game/game_35A5E0:board_effect_range_update  f994ca862446  2026-11-06  D_0041AB90+2 against the base plus 2: the same address (game9; cpatch5b) (actor1: re-fingerprinted after Actor_cardId moved to actor.h)
-behav  game/game_35A5E0:func_00364D60  6871d107f41f  2026-11-06  same: a dead argument register at a shorter call (game9) (cpatch7b) (actor1: re-fingerprinted after Actor_cardId moved to actor.h)
+behav  game/game_35A5E0:board_effect_direction_update  6871d107f41f  2026-11-06  same: a dead argument register at a shorter call (game9) (cpatch7b) (actor1: re-fingerprinted after Actor_cardId moved to actor.h)
 equiv  game/game_317E20:scene_build_render_lists  b018e37301b6  2026-11-06  our string literal @185 in .data (the bytes of D_00441910) against D_004418F0/D_00441910 (data not split); the game keeps `(u8)r < 0` (never true) where 2.3 folds it and drops the dead printf calls (mechanism 1); `> 0` on a u8 as `!= 0` (game11) (cpatch7b)
 equiv  game/game_317E20:flag_set_number  deef85837d1d  2026-11-06  mechanism 1: u16 compares as slt after andi in the game, sltu in ours (same for values below 2^16); 0xff is the game's lb/xori/andi mask inversion (flag_clear's row) (game11) (cpatch7b) (cpatch8b)
 equiv  game/game_317E20:flag_inc_number  1dd8e8f169a9  2026-11-06  mechanism 1 as flag_set_number (game11) (cpatch7b)

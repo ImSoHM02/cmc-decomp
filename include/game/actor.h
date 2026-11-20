@@ -290,7 +290,7 @@ inline u16 Actor_cardRecordId(UnkActor *actor) {
 }
 
 /* The same card record, reading `actor->info` again for the level (actor_level_reached,
- * actor_card_mask_allows and actor_set_acted in game_38C400; func_00364D60 and board_effect_range_update in
+ * actor_card_mask_allows and actor_set_acted in game_38C400; board_effect_direction_update and board_effect_range_update in
  * game_35A5E0; game_3AC190). */
 static inline u16 Actor_cardId(UnkActor *actor) {
     u16 id = actor->info->id;

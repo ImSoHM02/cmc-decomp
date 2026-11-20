@@ -334,9 +334,9 @@ Listed in `jtbl_00415F10`.
 
 `0x2F06E0`, 224 bytes, C.
 
-Script opcode: replaces the board's stage entry (slot at 0xD8) with a new one built on func_00361BA0's list for the board's size record.
+Script opcode: replaces the board's stage entry (slot at 0xD8) with a new one built on board_grid_make_model's list for the board's size record.
 
-Listed in `jtbl_00415F10`. Calls in other units `ig_object_release` (Alchemy), [`stage_entry_create_list`](game_2AB7A0.md#stage_entry_create_list), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`actor_set_clip`](game_337FF0.md#actor_set_clip), [`func_00361BA0`](game_35A5E0.md#func_00361ba0).
+Listed in `jtbl_00415F10`. Calls in other units `ig_object_release` (Alchemy), [`stage_entry_create_list`](game_2AB7A0.md#stage_entry_create_list), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`actor_set_clip`](game_337FF0.md#actor_set_clip), [`board_grid_make_model`](game_35A5E0.md#board_grid_make_model).
 
 ### `script_op_nop_415F10_19`
 
