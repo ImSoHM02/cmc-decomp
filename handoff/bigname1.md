@@ -1,6 +1,6 @@
 # bigname1 hand-off (big placeholder functions)
 
-Rows: `config/renames.tsv` block `# bigname1, 2026-11-20` (9 functions, each with a phase comment
+Rows: `config/renames.tsv` block `# bigname1, 2026-11-20` (10 functions, each with a phase comment
 above its INCLUDE_ASM); handbook lines `(bigname1)` in 5.1, 5.3 and 7.4.
 Left, in order:
 - `func_003C8560` (game_3BC880, 8.4 KB, last AI decision stage): returns 0x1000/0x2000/0x3000 +
