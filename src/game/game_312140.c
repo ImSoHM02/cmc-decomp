@@ -720,7 +720,7 @@ extern "C" void datapump_info_move_tree(igDataPumpInfo *dest, UnkRefObject *node
             igAppearance *appearance = ((igActor *)node)->_appearance;
 
             if (appearance != NULL && appearance->_skin != NULL) {
-                datapump_info_move_tree(dest, (UnkRefObject *)appearance->_skin->_skinnedGraph._ptr, src);
+                datapump_info_move_tree(dest, (UnkRefObject *)(igNode *)appearance->_skin->_skinnedGraph, src);
             }
         }
     }
