@@ -126,6 +126,11 @@ s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value); MovieBuffers *movie_buff
  s32 movie_ipu_feed(void *owner);
  s32 board_mesh_add_wall(void); s32 board_mesh_add_top(void); s32 board_grid_build_mesh(void);
 char *text_read_field(char *p, char *out); char *text_next_line(char *p);
+void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
+void light_set_color(s32 index, UnkRGBA *color, s32 frames, s32 packed);
+void light_set_blend(s32 index, u32 bits);
+void light_set_list(s32 index, u32 value, s32 frames, s32 count);
+void light_set_pass(s32 index, s32 value);
 
 }
 
@@ -583,7 +588,38 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA1B0);
 
 /* Messages 0x88-0x8D: when time <= 0, a full-screen 640x448 rectangle in layer msg - 0x88 with
  * the colour packed in value. */
+#ifdef NON_MATCHING
+s32 anim2d_key_msg_screen_rect(s32 msg, u32 value, s32 time, f32 t) {
+    UnkRGBA color;
+    s32 rect[4];
+    s32 layer = msg - 0x88;
+    s32 hi = (u16)(value >> 16);
+    s32 lo = (u16)value;
+    u8 r = (hi & 0xFF) * 255 / 255;
+    u8 g = (lo >> 8 & 0xFF) * 255 / 255;
+    u8 b = (lo & 0xFF) * 255 / 255;
+    u8 a = (hi >> 8 & 0xFF) * 255 / 255;
+
+    if (time <= 0) {
+        color.r = r;
+        color.g = g;
+        color.b = b;
+        color.a = a;
+        rect[3] = 0;
+        rect[1] = 0;
+        rect[2] = 0x280;
+        rect[0] = 0x1C0;
+        light_set_rect(layer, rect, 0, 0);
+        light_set_list(layer, 0x3F, 0, 0);
+        light_set_blend(layer, 0x20000000);
+        light_set_pass(layer, layer);
+        light_set_color(layer, &color, (s32)t, 0);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_screen_rect);
+#endif
 
 s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
