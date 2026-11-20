@@ -815,7 +815,8 @@ Three options change or check the tree (each parses every unit, then exits):
   (the REPEATS column) or `--header`, at the end of its last `extern "C"` block, and deletes the
   file-scope copies that agree with it in units that already include the header, directly or
   through another header. With `--add-include` it adds `#include` after a unit's last include
-  where it is missing (`--no-include` units are left as they are). A copy that disagrees stays
+  where it is missing (`--no-include` units are left as they are; not yet run on the tree, and a
+  header can bring types that clash with a unit's own, so build it). A copy that disagrees stays
   and is listed; if a unit that includes the header has one, the name is not moved (C++ refuses
   two `extern "C"` declarations with different types).
 - `--widths` lists globals with no C definition where a declared scalar or array type agrees with
