@@ -126,7 +126,7 @@ void image_loader_free(igObjectRef *ref0, igObjectRef *ref1, void **buffer);
 void sprite_record_init(SpriteRecord *rec, s32 u, s32 v, s32 w, s32 h, u16 id, s32 texW,
                    s32 texH, s32 index, f32 px, f32 py);
 void sprite_record_get_corners(SpriteRecord *rec, UnkLayerVec4 *out, s32 alignX, s32 alignY);
-void xform_move_to(Layer2DUnit *unit, UnkLayerVec4 *pos, s32 arg2, s32 arg3);
+void *xform_move_to(Layer2DUnit *unit, UnkLayerVec4 *pos, s32 arg2, s32 arg3);
 void xform_scale_to(Layer2DUnit *unit, UnkLayerVec4 *scale, s32 arg2, s32 arg3);
 s32 layer2d_unit_changed_self(Layer2DUnit *unit);
 void layer2d_unit_set_scale(Layer2DUnit *unit, s32 sx, s32 sy);

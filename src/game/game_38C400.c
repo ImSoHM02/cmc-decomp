@@ -124,7 +124,7 @@ bool actor_is_idle(UnkActor *actor);
 s32 func_0036C130(Board *board, s32 id);
 s32 intlist_get(IntList *list, s32 index);
 s32 rand_n(s32 range);
-void xform_move_to(void *pose, void *target, s32 time, s32 flags);
+void *xform_move_to(void *pose, void *target, s32 time, s32 flags);
 void xform_move_y_to(StageEntry *entry, s32 arg1, s32 arg2, f32 y);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
@@ -775,8 +775,8 @@ void actor_set_level(UnkActor *actor, s32 level) {
 #ifdef NON_MATCHING
 extern "C" {
 void *__ct__12UnkActorBaseFv(u8 *object);
-void *__ct__7IntListFv(void *list);
-void __dt__7IntListFv(void *list, s32 flags);
+IntList *__ct__7IntListFv(void *list);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 }
 
 /* The strength of side's items in play: each present, flagged item loaded into a stack actor

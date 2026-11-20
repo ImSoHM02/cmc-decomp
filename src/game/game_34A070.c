@@ -35,7 +35,7 @@ s32 actor_cell_rule_result(UnkActor *actor);
 }
 extern "C" {
 extern u16 D_005051A8;
-void xform_move_to(UnkActor *actor, UnkActor *target, s32 c, s32 d);
+void *xform_move_to(UnkActor *actor, UnkActor *target, s32 c, s32 d);
 }
 extern "C" {
 extern u8 D_00424260[];
@@ -661,8 +661,8 @@ typedef struct UnkActorTemp34A {
 
 extern "C" {
 void *__ct__12UnkActorBaseFv(u8 *object);
-void __ct__7IntListFv(void *list);
-void __dt__7IntListFv(void *list, s32 flags);
+IntList *__ct__7IntListFv(void *list);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_calc_base_stats(UnkActor *actor, s32 arg1);
 s32 actor_level_reached(UnkActor *actor);
 }

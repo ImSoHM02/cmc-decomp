@@ -143,12 +143,12 @@ void anim_stop_in_range(void *start, void *end);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
 void effect_update(UnkEffect *effect);
 void xform_turn_to_angles(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
-void xform_move_to(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
+void *xform_move_to(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
 igVec4f *xform_get_angles(Transform *pose);
 void actor_sync_entry(UnkActor *actor);
 s32 actor_resolve_code(s32 code, s32 start);
-void __ct__7IntListFv(void *p);
-void __dt__7IntListFv(void *p, s32 flags);
+IntList *__ct__7IntListFv(void *p);
+IntList *__dt__7IntListFv(void *p, s32 flags);
 igObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
 void stage_light_make_attrs(Light *light);
 Light *stage_light_init(Light *light, f32 r, f32 g, f32 b);
@@ -1318,7 +1318,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", script_file_load_step);
 extern "C" {
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void actor_clip_slot_clear(UnkActor *actor, s32 slot);
-void actor_effect_remove(UnkActor *actor, s32 slot, s32 index);
+s32 actor_effect_remove(UnkActor *actor, s32 slot, s32 index);
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 }
 /* Releases clip slot slot of the actor: when it is the current slot (0x11C) calls func_00377E30

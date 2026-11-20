@@ -62,7 +62,7 @@ BattleObj *battle_obj_init(BattleObj *obj, s32 msgNum);
 BattleObj *battle_obj_delete(BattleObj *obj, s16 flags);
 void battle_obj_set_layer(BattleObj *owner, s32 layer);
 void battle_obj_free_units(BattleObj *obj);
-void __dt__7IntListFv(void *p, s32 flags);
+IntList *__dt__7IntListFv(void *p, s32 flags);
 void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void battle_obj_update(BattleObj *obj);

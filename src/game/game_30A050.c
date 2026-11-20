@@ -79,7 +79,7 @@ void srand(unsigned int seed);
 void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
 GlyphUnitList *__ct__7IntListFv(GlyphUnitList *list);
-void __dt__7IntListFv(void *list, s32 flags);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 s32 intlist_append(GlyphUnitList *list, s32 index);
 
 }

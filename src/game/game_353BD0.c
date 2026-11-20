@@ -211,8 +211,8 @@ extern u8 D_00424280[];
 extern s8 D_004215D0[];
 extern s8 D_004215F0[];
 void *__ct__12UnkActorBaseFv(u8 *object);
-void __ct__7IntListFv(void *list);
-void __dt__7IntListFv(void *list, s32 flags);
+IntList *__ct__7IntListFv(void *list);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 }
 /* A stack copy of an actor with its own card data (game_34A070's UnkActorTemp34A). */
 typedef struct UnkActorTemp353 {

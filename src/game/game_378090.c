@@ -94,7 +94,7 @@ extern s32 (*jtbl_004174A0[])(void);
 void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
-void snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
+s32 snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
 void flag_set(u16 flag);
@@ -102,11 +102,11 @@ void flag_clear(u16 flag);
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
-void battle_side_start_script(void *self, u8 a, u8 b);
+s32 battle_side_start_script(void *self, u8 a, u8 b);
 void battle_obj_set_msg(BattleObj *obj, s32 arg);
 void battle_obj_clear_texts(BattleObj *obj);
 void battle_obj_load_msg(BattleObj *obj);
-void script_op_ring_text(MsgBuf *a, MsgBuf *b, s32 arg);
+s32 script_op_ring_text(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
 
@@ -760,7 +760,7 @@ extern "C" void scene_light_fade(u8 arg0, u16 arg1);
 extern "C" bool func_002A9B80(void);
 extern "C" {
 extern s32 D_00504120;
-void script_op_ring_text_ids(MsgBuf *a, MsgBuf *b, s32 arg);
+s32 script_op_ring_text_ids(MsgBuf *a, MsgBuf *b, s32 arg);
 void func_003563C0(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 script_op_ring_choice(void);
 }
@@ -989,7 +989,7 @@ typedef struct UnkPadView {
 
 extern "C" {
 s32 snd_queue_command(u32 command);
-void script_op_settings_marks(MsgBuf *a, MsgBuf *b, s32 arg);
+s32 script_op_settings_marks(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 script_op_settings_menu(void);
 }
 extern "C" UnkPadView *g_pad;

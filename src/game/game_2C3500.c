@@ -277,7 +277,7 @@ extern "C" s32 script_op_entry_show_part(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_show_part);
 #endif
 
-extern "C" void xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+extern "C" void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 /* Script opcode: xform_move_to (a move of the pose) towards (op[2..3], op[4..5], op[6..7], 1) over
  * op[8..9] with op[10..11], on every stage entry with the id special_id_get(op[0..1]). */
 extern "C" s32 script_op_entry_move(void) {

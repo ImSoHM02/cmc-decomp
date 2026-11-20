@@ -122,7 +122,7 @@ void anim2d_mgr_load(Anim2DMgr *mgr, s32 handle, u32 *id, s32 arg3);
 s32 file_queue_add(void *driver, UnkSoundReq *req);
 s32 anim2d_res_on_loaded(UnkSoundReq *req);
 s32 anim2d_res_on_loaded_mark(UnkSoundReq *req);
-void file_queue_get_waiting(void *driver, UnkDriverInfo *info, s32 arg2);
+s32 file_queue_get_waiting(void *driver, UnkDriverInfo *info, s32 arg2);
 u32 anim2d_mgr_texture_bytes(Anim2DMgr *mgr);
 s32 anim2d_res_on_loaded_anim(UnkSoundReq *req);
 void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2);

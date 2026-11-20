@@ -39,8 +39,8 @@ void cam_stop_anims(CamNode *cam);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void camera_nodes_select(UnkCamSlots *slots, s32 index);
 void cam_move_target(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
-void cam_set_distance(CamNode *cam, f32 value, u16 time, u16 mode);
-void cam_add_distance(CamNode *cam, u16 time, u16 mode, f32 value);
+f32 cam_set_distance(CamNode *cam, f32 value, u16 time, u16 mode);
+f32 cam_add_distance(CamNode *cam, u16 time, u16 mode, f32 value);
 void camera_node_enable(CamNode *cam, s32 on);
 u32 camera_node_set_flags(CamNode *cam, u32 bits, s32 mask);
 void camera_node_set_fov(CamNode *cam, u16 time, u16 mode, f32 angle);
@@ -249,7 +249,7 @@ s32 script_op_nop_415300_27(void) {
  * g_camera picked by the 16-bit mask there over a time (docs/game-engine.md, game57); returns 1. */
 #ifdef NON_MATCHING
 extern "C" {
-void xform_move_to(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
+void *xform_move_to(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
 igVec4f *xform_get_quat(CamNode *cam);
 void xform_turn_to_quat(CamNode *cam, igVec4f *scale, u16 time, u16 mode);
 void xform_turn_to_angles_wrapped(CamNode *cam, igVec4f *rot, u16 time, u16 mode);

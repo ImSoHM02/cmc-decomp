@@ -923,7 +923,7 @@ void actor_set_flags(UnkActor *actor, u32 mask, s32 mode) {
 
 extern "C" {
 void xform_build_matrix(UnkActor *actor, igMatrix44f *out);
-void xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 flags);
+void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 flags);
 void xform_scale_to(StageEntry *entry, UnkActorVec4 *scale, s32 time, s32 flags);
 void xform_turn_to_angles(StageEntry *entry, UnkVec4f373 *angles, s32 time, s32 mode);
 }

@@ -38,13 +38,13 @@ extern UnkClock D_00503450[];
 
 void func_001DD3F0(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
 void xform_scale_to(Anim2D *item, UnkLayerVec4 *scale, s32 time, s32 mode);
-void xform_move_to(Anim2D *item, UnkLayerVec4 *pos, s32 time, s32 mode);
+void *xform_move_to(Anim2D *item, UnkLayerVec4 *pos, s32 time, s32 mode);
 void xform_move_x_to(void *anim, s32 arg1, s32 arg2, f32 target);
 void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
 void xform_turn_to_angles(Anim2D *item, UnkLayerVec4 *angles, s32 time, s32 mode);
 void cam_move_target(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_move_target_vec4(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
-void cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
+f32 cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void camera_nodes_select(UnkCamSlots *slots, s32 index);

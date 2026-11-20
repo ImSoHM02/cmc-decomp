@@ -73,15 +73,15 @@ extern const UnkAngleTable g_target_turn_angles;
 
 void *__nw__FUi(u32 size);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
-void __ct__12UnkActorBaseFv(UnkTempActor *actor);
-void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
+void *__ct__12UnkActorBaseFv(UnkTempActor *actor);
+s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);
-void *__ct__7IntListFv(void *list);
-void __dt__7IntListFv(void *list, s32 flags);
+IntList *__ct__7IntListFv(void *list);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkTempActor *actor, s32 id, s32 arg);
 void *xform_get_angles(Pose *pose);
 void xform_turn_to_angles(CamNode *cam, void *angles, s32 time, s32 mode);
-void cam_set_distance(CamNode *cam, s32 time, s32 mode, f32 value);
+f32 cam_set_distance(CamNode *cam, s32 time, s32 mode, f32 value);
 u8 *msg_get(MsgTable *table, s32 group, s32 kind, s32 arg);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 void camera_set_state(u8 mode, s32 arg);
@@ -89,7 +89,7 @@ void hit_area_delete(HitArea *item, s32 arg);
 void hit_area_load_actor(HitArea *item);
 void hit_area_store_actor(HitArea *item);
 HitAreaList *hit_area_list_clear(HitAreaList *list);
-void hit_area_list_delete(HitAreaList *list, s32 arg);
+HitAreaList *hit_area_list_delete(HitAreaList *list, s32 arg);
 void hit_area_list_add(HitAreaList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u8 g, s32 h, s32 i);
 void hit_area_list_assign(HitAreaList *list, u8 a, u8 b, u8 *script);
 s32 hit_area_list_find_next(HitAreaList *list, u8 a, s32 *out);
@@ -157,7 +157,7 @@ void board_effect_range_show(u8 index, s32 arg1);
 s32 rand_n(s32 range);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u16 special_id_get(u16 id);
-void xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 
 /* Script opcode: picks one of the first 50 board cells with flag 0x40 (rand_n) and moves
@@ -859,7 +859,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_424610_9);
 extern "C" {
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u16 special_id_get(u16 id);
-void xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 /* Script opcode: moves every stage entry with the id special_id_get(op[0..1]) at once
  * (xform_move_to) to the centre of the current panel item's area (5 units a cell). */
