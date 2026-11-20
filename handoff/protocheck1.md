@@ -3,10 +3,10 @@ units (clang AST, typedefs resolved per unit; cache build/protocheck/) and the o
 docs/building.md "Declarations that disagree", docs/toolchain.md "C linkage hides signature mismatches".
 First run: 455 mismatches ([0] object size/array 15, [1] void vs value 108, [2] param count 33, [3] width/sign 143,
 [4] return type 21, [5] pointer targets 135), 249 repeats. Report: build/protocheck1/report.txt (regenerate it).
-Fixed, 35 prototype lines, return types only where every call ignores the value (byte-identical): cam_pose_copy,
-cam_anim_set_clip, camera_node_delete, camera_node_set_flags, anim_stop_value, battle_fit_target_model,
-anim2d_inst_array_free, clip_tick, snd_voice_stop, snd_sound_stop(_all), snd_queue_command, stage_entry_stop(_chain),
-scene_queue_build, layer2d_unit_free, intlist_append, sprite_delete, lightset_delete, file_queue_add.
+Fixed, 69 prototype lines in 3 commits, return types only where every call in the unit ignores the value
+(byte-identical): 44 functions from cam_pose_copy to vtx_write_rect (the commits list them). Parameters left as
+they were, so most of these symbols still show in the [3]/[5] rows. D_0048FDB4/B8/BC: mostly lw/sw in the asm, with a few
+narrow loads, so 3B1960's s32 is right and 2CB350's u8/u16 reads need a look.
 Top [0] rows are splat labels a unit reads as a scalar where others use the array or record (D_00486672,
 D_0048FF2E, D_00490680, D_004933B0, D_00500E30, D_005051C0): the array is right; the fix rewrites `D = x` as `D[0] = x`.
 g_frame_time is f32 (11 units, game_373860 reads it in float math); game_2B2C00:1255 declares s32 and stores 0: needs a build.
