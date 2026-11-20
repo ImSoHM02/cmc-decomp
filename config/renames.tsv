@@ -4420,3 +4420,7 @@ func_00344260	script_op_opponent_name	function	read46	battle-screen op: element 
 func_0035B070	board_update	function	read46	the board step per frame: only caller game_frame; reruns the reach passes, highlights, shadows and cursor
 func_00360E80	board_grid_init	function	read46	builds the 0x58-byte BoardGrid in mem from a board-file grid block and returns it (board_build_grids after operator_new(0x58)); read2 ruling <type>_init
 func_003613E0	board_grid_init_text	function	read46	builds a BoardGrid from text (text_read_field, text_next_line) and returns it; only caller board_grid_create (debug opcode script_op_415F10_12)
+func_00344CB0	script_op_tile_side_bonuses	function	read46	battle-screen op: board_tile_side_bonus of the cursor cell tile per side, the edited one marked; redrawn by the editor opcode script_op_415F10_13
+func_00345060	script_op_cell_side_values	function	read46	battle-screen op: board_cell_side_value of the cursor cell per side, the edited one marked; redrawn by script_op_415F10_14
+func_00349500	script_op_points_panel	function	read46	battle-screen op: object 1 panel with both players names, glyphs and points (D_004906A8 records); redrawn by script_op_points_add_gain, _add_actor_gain and _pay_cost while counting
+D_004242A0	g_stage_chars	data	read46	five player-character ids per stage (index column + stage * 5 - 5), read by script_op_opponent_name through player_char_data_get and as a message of group 1
