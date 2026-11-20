@@ -6920,6 +6920,9 @@ extern "C" const char* func_001A4290(const char* name) {
     return NULL;
 }
 
+/* Allocates the index data once for numIndices indices of dataSize (2 or 4 bytes each) from
+   _memPool, the object's own pool when unset. Returns the bytes allocated, 0 when the data
+   already exists. */
 int igIndexArray::vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context) {
     if (_indexData != NULL) {
         return 0;
@@ -6940,6 +6943,10 @@ int igIndexArray::vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_G
     return size;
 }
 
+/* Resizes the index data to numIndices of dataSize through slot 0x54, keeping the indices both
+   sizes share, between slots 0x84 and 0x88. It picks the old buffer's width from the new
+   dataSize, so the 16-to-32 and 32-to-16 conversion loops are never reached. Returns slot 0x54's
+   result. */
 int igIndexArray::vfunc58(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context) {
     unsigned int count = _numIndices < numIndices ? _numIndices : numIndices;
     unsigned int* old32 = NULL;
@@ -6979,17 +6986,21 @@ int igIndexArray::vfunc58(unsigned int numIndices, unsigned int usageFlags, IG_G
     return result;
 }
 
+/* Empty in the base class (called after a resize, slot 0x58). */
 void igIndexArray::vfunc88() {
 }
 
+/* Sets 16-bit index index. */
 void igIndexArray::vfunc6C(unsigned int index, unsigned short value) {
     ((unsigned short*)_indexData)[index] = value;
 }
 
+/* Sets 32-bit index index. */
 void igIndexArray::vfunc70(unsigned int index, unsigned int value) {
     ((unsigned int*)_indexData)[index] = value;
 }
 
+/* Sets index index at the array's data size. */
 void igIndexArray::vfunc74(unsigned int index, unsigned int value) {
     switch (_dataSize) {
     case IG_GFX_INDEX_SIZE_32_BIT:
@@ -7001,14 +7012,17 @@ void igIndexArray::vfunc74(unsigned int index, unsigned int value) {
     }
 }
 
+/* Returns 16-bit index index. */
 unsigned short igIndexArray::vfunc78(unsigned int index) {
     return ((unsigned short*)_indexData)[index];
 }
 
+/* Returns 32-bit index index. */
 unsigned int igIndexArray::vfunc7C(unsigned int index) {
     return ((unsigned int*)_indexData)[index];
 }
 
+/* Returns index index at the array's data size. */
 unsigned int igIndexArray::vfunc80(unsigned int index) {
     switch (_dataSize) {
     case IG_GFX_INDEX_SIZE_32_BIT:
@@ -7019,17 +7033,21 @@ unsigned int igIndexArray::vfunc80(unsigned int index) {
     return 0;
 }
 
+/* Lock: returns a pointer to 16-bit index index (released by slot 0x64). */
 unsigned short* igIndexArray::vfunc5C(int mode, unsigned int index, int count) {
     return (unsigned short*)_indexData + index;
 }
 
+/* Lock: returns a pointer to 32-bit index index (released by slot 0x64). */
 unsigned int* igIndexArray::vfunc60(int mode, unsigned int index, int count) {
     return (unsigned int*)_indexData + index;
 }
 
+/* Unlock of a pointer from slot 0x5C or 0x60; nothing to do in the base class. */
 void igIndexArray::vfunc64(void* data, int mode, unsigned int index, int count) {
 }
 
+/* Empty in the base class. */
 void igIndexArray::vfunc68() {
 }
 
@@ -8403,6 +8421,7 @@ int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext);
 #endif
 
+/* Unconfigures the stream and drops its vertex data list. */
 void igVertexStream::vfunc64() {
     _isConfigured = false;
     _vertexDataList = NULL;
@@ -10187,6 +10206,8 @@ int igVisualContextCapabilityManager::vfunc54(int capability) {
     return 0;
 }
 
+/* Sizes the length data for numStrips strips (4 bytes each), reallocating it, or freeing it for
+   0. Returns the bytes. */
 unsigned int igPrimLengthArray::vfunc54(unsigned int numStrips, unsigned int dataSize, int arg) {
     _dataSize = dataSize;
     _numStrips = numStrips;
@@ -10202,18 +10223,22 @@ unsigned int igPrimLengthArray::vfunc54(unsigned int numStrips, unsigned int dat
     return size;
 }
 
+/* Sets strip index's length. */
 void igPrimLengthArray::vfunc60(unsigned int index, unsigned int length) {
     ((unsigned int*)_lengthData)[index] = length;
 }
 
+/* Returns strip index's length. */
 unsigned int igPrimLengthArray::vfunc64(unsigned int index) {
     return ((unsigned int*)_lengthData)[index];
 }
 
+/* Lock: returns a pointer to strip index's length (released by slot 0x5C). */
 unsigned int* igPrimLengthArray::vfunc58(int mode, unsigned int index) {
     return (unsigned int*)_lengthData + index;
 }
 
+/* Unlock; nothing to do in the base class. */
 void igPrimLengthArray::vfunc5C() {
 }
 
@@ -12695,6 +12720,8 @@ void igPsx2DecalExt::vfunc70(unsigned int offset) {
     func_002614B0(offset * _offsetUnits);
 }
 
+/* Undoes the GS-side changes of slot 0x4C: the alpha scaling (func_001A37D0) and, for channel
+   order 0x66, the channel swap (slot 0x80). */
 void igPsx2Image::vfunc48(igMetaObject* meta) {
     func_001A37D0(this);
     if (_order == 0x66) {
@@ -12702,6 +12729,9 @@ void igPsx2Image::vfunc48(igMetaObject* meta) {
     }
 }
 
+/* Prepares the image for the GS: an image in channel order 100 (or 0, taken as 100) has its
+   channels swapped through slot 0x80, then its alpha is scaled (func_001A3B40). Slot 0x48 is the
+   reverse. */
 void igPsx2Image::vfunc4C(igMetaObject* meta) {
     if (_order == 0x64 || _order == 0) {
         _order = 0x64;
@@ -12710,14 +12740,17 @@ void igPsx2Image::vfunc4C(igMetaObject* meta) {
     func_001A3B40(this);
 }
 
+/* Passes to igObject's slot 0x28. */
 void igPsx2Image::vfunc28() {
     igObject::vfunc28();
 }
 
+/* Passes to igMemoryImage's slot 0x2C. */
 void igPsx2Image::vfunc2C() {
     igMemoryImage::vfunc2C();
 }
 
+/* Copies other through igMemoryImage's slot 0x54. */
 void igPsx2Image::vfunc54(igImage* other, bool flag) {
     igMemoryImage::vfunc54(other, flag);
     other->getMeta();
@@ -12828,6 +12861,8 @@ extern const char D_004356A8[];
 extern const char D_004356B0[];
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 
+/* Loads by file extension: ".tga" or ".TGA" through igTgaLoader (taking name as the image's
+   name), ".png" through igFileImagePng (copying the result in). False for any other extension. */
 bool igPsx2Image::vfunc94(const char* name) {
     bool result = false;
     const char* extension = func_001A4290(name);
@@ -12849,6 +12884,8 @@ bool igPsx2Image::vfunc94(const char* name) {
     return result;
 }
 
+/* Reads the body of an image in Alchemy's raw format (after the magic word): size, width,
+   height, depth, a word, the packed channel bits and the pixels. */
 bool igPsx2Image::vfunc98(igFile* file) {
     int skipped;
     unsigned int bits;
@@ -12877,6 +12914,8 @@ bool igPsx2Image::vfunc98(igFile* file) {
     return true;
 }
 
+/* Writes the image in Alchemy's raw format (magic 0x312A57F2), from a copy whose GS alpha
+   scaling is undone. */
 int igPsx2Image::vfunc9C(igFile* file) {
     igRef<igImage> image(igImage::instantiateFromPool(func_00160E30(this)), igTakeOver);
     image->vfunc54(this, true);
@@ -12900,6 +12939,8 @@ int igPsx2Image::vfunc9C(igFile* file) {
     return 1;
 }
 
+/* Reads an image in Alchemy's native format from an open file, then derives the format from the
+   depth and scales the alpha for the GS. */
 bool igPsx2Image::vfuncA8(igFile* file) {
     int imageSize;
     unsigned int depth;
@@ -12938,6 +12979,7 @@ bool igPsx2Image::vfuncA8(igFile* file) {
     return 1;
 }
 
+/* Sets format, width, height and channel order, allocates fresh pixels and copies pixels in. */
 void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
     vfunc70(format);
     vfunc68(x);
@@ -12947,12 +12989,16 @@ void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, u
     memcpy(_pImage, pixels, _imageSize);
 }
 
+/* Channel swap for RGBA_8888_32 pixels; nothing to do on the PS2. */
 void igPsx2ImageConvert::vfunc5C(unsigned char* data, int count, const int* order) {
 }
 
+/* Channel swap for a row of RGB_888_24 pixels; nothing to do on the PS2. */
 void igPsx2ImageConvert::vfunc60(unsigned char* data, int count, const int* order) {
 }
 
+/* Swaps red and blue of count RGBA_5551_16 pixels and moves the one-bit alpha between the low
+   and high bit, in the direction *format (channel order 100 or not) gives. */
 void igPsx2ImageConvert::vfunc64(unsigned char* data, int count, const int* format) {
     if (*format == 100) {
         for (int i = 0; i < count; i++) {
@@ -12978,6 +13024,7 @@ void igPsx2ImageConvert::vfunc64(unsigned char* data, int count, const int* form
     }
 }
 
+/* Reverses the four 4-bit channels of count RGBA_4444_16 pixels (channel order 100 only). */
 void igPsx2ImageConvert::vfunc68(unsigned char* data, int count, const int* format) {
     if (*format == 100) {
         for (int i = 0; i < count; i++) {
@@ -13003,6 +13050,7 @@ void igPsx2ImageConvert::vfunc68(unsigned char* data, int count, const int* form
     }
 }
 
+/* Swaps red and blue of count RGB_565_16 pixels. */
 void igPsx2ImageConvert::vfunc6C(unsigned char* data, int count, const int* order) {
     for (int i = 0; i < count; i++) {
         unsigned int pixel = data[0];
@@ -13014,15 +13062,19 @@ void igPsx2ImageConvert::vfunc6C(unsigned char* data, int count, const int* orde
     }
 }
 
+/* Channel swap for RGB_332_8 pixels; nothing to do on the PS2. */
 void igPsx2ImageConvert::vfunc70(unsigned char* data, int count, const int* order) {
 }
 
+/* Channel swap for LA_88_16 pixels; nothing to do on the PS2. */
 void igPsx2ImageConvert::vfunc74(unsigned char* data, int count, const int* order) {
 }
 
+/* Channel swap for RGBA_2222_8 pixels; nothing to do on the PS2. */
 void igPsx2ImageConvert::vfunc78(unsigned char* data, int count, const int* order) {
 }
 
+/* Swaps the two 4-bit halves of count LA_44_8 pixels. */
 void igPsx2ImageConvert::vfunc7C(unsigned char* data, int count, const int* order) {
     for (int i = 0; i < count; i++) {
         *data = ((*data & 0xF0) >> 4) | ((*data & 0xF) << 4);
@@ -13030,9 +13082,11 @@ void igPsx2ImageConvert::vfunc7C(unsigned char* data, int count, const int* orde
     }
 }
 
+/* Channel swap for RGBA_3328_16 pixels; nothing to do on the PS2. */
 void igPsx2ImageConvert::vfunc80(unsigned char* data, int count, const int* order) {
 }
 
+/* Flips the channel order between 100 and 102; false for any other order. */
 bool igPsx2Image::vfuncAC() {
     bool result = true;
     if (_order == 100) {
@@ -15643,6 +15697,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__19igPsx2Particle
 
 extern long D_00471CD8; /* counts hardware particle updates */
 
+/* Updates particles offset..offset+num at time. Without hardware support the base class does it;
+   with it only the time and range are kept, the array is set up on the first visual context when
+   it has none, and *status is 1 or 2 outside the life span (also 1 while the debug override
+   D_0046EA44 is set). */
 int igPsx2ParticleArray::vfunc68(unsigned int num, unsigned int offset, int* status, float time) {
     if (!_hardwareSupport) {
         return igParticleArray::vfunc68(num, offset, status, time);
@@ -15678,6 +15736,8 @@ int igPsx2ParticleArray::vfunc68(unsigned int num, unsigned int offset, int* sta
     return 1;
 }
 
+/* Draws the particles through the PS2 layer's particle microcode (ig_ps2_particle_draw), or the
+   base class's way without hardware support; nothing outside the life span. */
 void igPsx2ParticleArray::vfunc6C() {
     if (!_hardwareSupport) {
         igParticleArray::vfunc6C();
@@ -15696,6 +15756,7 @@ void igPsx2ParticleArray::vfunc6C() {
     }
 }
 
+/* Appends a particle copied from data after the last one (slot 0x5C); returns its index. */
 unsigned int igPsx2ParticleArray::vfunc58(void* data) {
     vfunc5C(data, _arrayIndex);
     return _arrayIndex - 1;
@@ -15707,6 +15768,8 @@ extern "C" void ig_ps2_particle_get_colors(void* format, int index, float* v0, f
 extern "C" void ig_ps2_particle_get_size(void* format, int index, float* v0, float* v1, float* v2);
 extern "C" void ig_ps2_particle_get_texcoords(void* format, int index, float* v);
 
+/* Returns particle index's data: with hardware support read back from the PS2 particle format
+   into the shared record D_00472130, which slot 0x64 writes back; NULL past the used count. */
 float* igPsx2ParticleArray::vfunc60(unsigned int index) {
     if (!_hardwareSupport) {
         return igParticleArray::vfunc60(index);
@@ -15724,6 +15787,7 @@ float* igPsx2ParticleArray::vfunc60(unsigned int index) {
     return &D_00472130._00.x;
 }
 
+/* Writes particle back to the particle last read through slot 0x60. */
 void igPsx2ParticleArray::vfunc64(const igParticle& particle) {
     igParticle copy(particle);
     vfunc5C(&copy, _currentEditIndex);
@@ -15878,6 +15942,8 @@ void igPsx2ParticleArray::vfunc48(igMetaObject* meta) {
     }
 }
 
+/* Frees the PS2 particle format, waiting for the packet sequence drawing it first when
+   synchronised, then the base class's data. */
 void igPsx2ParticleArray::vfunc2C() {
     if (_ps2ParticleFormat) {
         if (_bSynchronize && _lSequence) {
@@ -18259,6 +18325,7 @@ igMetaObject* igPsx2VertexStream::getMeta() {
     return _Meta;
 }
 
+/* Empty in the base class. */
 void igVertexStream::vfunc5C() {
 }
 
@@ -18464,9 +18531,12 @@ igMetaObject* igVertexStream::getMeta() {
     return _Meta;
 }
 
+/* Empty in the base class. */
 void igVertexStream::vfunc58(igVertexStreamAccess* access) {
 }
 
+/* Configures the stream for a vertex data list, index array and prim length array; false in the
+   base class. */
 bool igVertexStream::vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
     return false;
 }
