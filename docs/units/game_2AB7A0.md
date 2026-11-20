@@ -59,9 +59,10 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `_Meta__12igMemoryFile` | `0x46FAF8` | (no comment yet) |
 | `_Meta__6igFile` | `0x46FF58` | (no comment yet) |
 | `_Meta__9igAttrSet` | `0x473740` | igAttrSet::_Meta (from `src/game/game_317E20.c`) |
+| `g_effect_list` | `0x486520` | (no comment yet) |
 | `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 
-Not named yet (5): `D_00415170`, `D_00437420`, `D_00470B30`, `D_00486520`, `D_004933A8`.
+Not named yet (4): `D_00415170`, `D_00437420`, `D_00470B30`, `D_004933A8`.
 
 ## Functions
 
@@ -311,7 +312,7 @@ Called by [`fader_spawn`](#fader_spawn). Called from 2 functions in other units 
 
 Removes the entry in `slot`, leaving a link to its clip that plays out; 1 if removed.
 
-Called by [`__dt__5StageFv`](#__dt__5stagefv), [`stage_update`](#stage_update). Calls in other units `operator_new` (Alchemy), [`anim_stop_in_range`](game_2B2C00.md#anim_stop_in_range), [`func_00324890`](game_3239B0.md#func_00324890), [`lightset_clear_anims`](game_32E630.md#lightset_clear_anims), [`scene_unlink`](game_32E630.md#scene_unlink), [`actor_request_cancel`](game_337FF0.md#actor_request_cancel) and 4 more.
+Called by [`__dt__5StageFv`](#__dt__5stagefv), [`stage_update`](#stage_update). Calls in other units `operator_new` (Alchemy), [`anim_stop_in_range`](game_2B2C00.md#anim_stop_in_range), [`effect_list_remove_id`](game_3239B0.md#effect_list_remove_id), [`lightset_clear_anims`](game_32E630.md#lightset_clear_anims), [`scene_unlink`](game_32E630.md#scene_unlink), [`actor_request_cancel`](game_337FF0.md#actor_request_cancel) and 4 more.
 
 ### `stage_entry_stop`
 

@@ -531,9 +531,9 @@ Listed in `jtbl_00415410`.
 
 `0x2C32F0`, 160 bytes, C.
 
-Script opcode: removes light op[0] of g_light_set (func_00326140), or with 0xFF all 64 except the one of g_board's current index at 0x40; returns 1.
+Script opcode: removes light op[0] of g_light_set (stage_lights_remove), or with 0xFF all 64 except the one of g_board's current index at 0x40; returns 1.
 
-Listed in `jtbl_00415410`. Calls in other units [`func_00326140`](game_3239B0.md#func_00326140).
+Listed in `jtbl_00415410`. Calls in other units [`stage_lights_remove`](game_3239B0.md#stage_lights_remove).
 
 ### `script_op_set_clear_color`
 
@@ -547,9 +547,9 @@ Listed in `jtbl_00415410`. Calls in other units [`scene_set_clear_color`](game_3
 
 `0x2C3400`, 160 bytes, C.
 
-Script opcode: fades light g_board 0x40 of g_light_set to RGB op[0..2] (func_003255E0), when that light exists; returns 1.
+Script opcode: fades light g_board 0x40 of g_light_set to RGB op[0..2] (stage_light_set_color_rgb), when that light exists; returns 1.
 
-Listed in `jtbl_00415410`. Calls in other units [`func_003255E0`](game_3239B0.md#func_003255e0).
+Listed in `jtbl_00415410`. Calls in other units [`stage_light_set_color_rgb`](game_3239B0.md#stage_light_set_color_rgb).
 
 ### `script_op_415410_9`
 

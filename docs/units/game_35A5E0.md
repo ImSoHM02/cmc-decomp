@@ -135,7 +135,7 @@ Called from 1 function in other units (game_2CB350). Calls [`board_build_grids`]
 
 Clears the board: deletes the objects of g_hit_areas, the cell lists, the stage entries it made, the grids and the references, and releases the references through g_scene.
 
-Called by [`board_delete`](#board_delete). Called from 1 function in other units (game_2CB350). Calls [`board_grid_delete`](#board_grid_delete); in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), `func_002143F0` (Alchemy), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node), [`func_00326140`](game_3239B0.md#func_00326140) and 4 more.
+Called by [`board_delete`](#board_delete). Called from 1 function in other units (game_2CB350). Calls [`board_grid_delete`](#board_grid_delete); in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), `func_002143F0` (Alchemy), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node), [`stage_lights_remove`](game_3239B0.md#stage_lights_remove) and 4 more.
 
 ### `board_name_number`
 
@@ -385,7 +385,7 @@ Called by [`board_clear`](#board_clear). Calls in other units `func_0014F610` (A
 
 Sets light `slot` of the stage light set g_light_set to the grid's light direction and colour.
 
-Called by [`board_build_grids`](#board_build_grids). Called from 1 function in other units (game_2E7D50). Calls in other units [`func_00325D30`](game_3239B0.md#func_00325d30).
+Called by [`board_build_grids`](#board_build_grids). Called from 1 function in other units (game_2E7D50). Calls in other units [`stage_lights_set`](game_3239B0.md#stage_lights_set).
 
 ### `board_grid_resize`
 

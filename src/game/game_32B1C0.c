@@ -48,7 +48,7 @@ void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void __dl__FPv(void *p);
 void __ct__11igMatrix44fFv(void *p);
 void func_002D7760(void);
-s32 func_0032A6F0(UnkActor *actor);
+s32 actor_place(UnkActor *actor);
 s32 actor_cell_index(UnkActor *actor);
 void func_00338EA0(StageEntry *entry, u8 on);
 void xform_scale_to(UnkActor *actor, f32 *color, s32 arg2, s32 arg3);
@@ -531,9 +531,9 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actor_spawn);
 #endif
 
-/* Calls func_0032A6F0 on actor `slot`. */
+/* Calls actor_place on actor `slot`. */
 void func_0032D640(u8 slot) {
-    func_0032A6F0(&g_board_actors[slot]);
+    actor_place(&g_board_actors[slot]);
 }
 
 /* Shows or hides actor `slot` (flag 2) and its stage entry (func_00338EA0) if it is in use. */

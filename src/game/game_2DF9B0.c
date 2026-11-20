@@ -55,7 +55,7 @@ void flag_clear(u16 flag);
 s32 flag_test(u16 flag);
 s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 void actor_dim_if_cannot_act(UnkActor *actor, s32 arg1);
-void func_0032A620(UnkActor *actor);
+void actor_restore_pose(UnkActor *actor);
 void actors_end_turn(void);
 void actor_remove(u8 slot);
 s32 actor_resolve_code(s32 code, s32 start);
@@ -549,9 +549,9 @@ s32 script_op_actor_save_pose(void) {
     return 1;
 }
 
-/* Calls func_0032A620 on the current actor; returns 1. */
+/* Calls actor_restore_pose on the current actor; returns 1. */
 s32 script_op_4410D0_15(void) {
-    func_0032A620(&g_board_actors[D_00503230.current]);
+    actor_restore_pose(&g_board_actors[D_00503230.current]);
     return 1;
 }
 

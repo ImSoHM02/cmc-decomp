@@ -120,17 +120,17 @@ Listed in `jtbl_004155F0`.
 
 `0x2CFFE0`, 624 bytes, asm.
 
-A stepped opcode (g_script_data.step) that loads a clip file into clip slot op[1] (0x108) of actor op[0]: it requests file kind op[2], id op[1] + 5 * D_0048FF80[actor].id (file_load_start), waits for it (file_load_done) and feeds its data to func_0032A8F0 until that returns below 0, then frees the data. It skips the load when file_entry_size gives at most 0x800 or the slot is already set.
+A stepped opcode (g_script_data.step) that loads a clip file into clip slot op[1] (0x108) of actor op[0]: it requests file kind op[2], id op[1] + 5 * D_0048FF80[actor].id (file_load_start), waits for it (file_load_done) and feeds its data to actor_clip_load_step until that returns below 0, then frees the data. It skips the load when file_entry_size gives at most 0x800 or the slot is already set.
 
-Listed in `jtbl_004155F0`. Calls in other units `func_0014F610` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`func_0032A8F0`](game_3239B0.md#func_0032a8f0) and 1 more.
+Listed in `jtbl_004155F0`. Calls in other units `func_0014F610` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`actor_clip_load_step`](game_3239B0.md#actor_clip_load_step) and 1 more.
 
 ### `script_op_actor_clip_release`
 
 `0x2D0250`, 128 bytes, C.
 
-Releases clip slot op[1] of actor op[0] (func_0032B020: its effects, the clip and its entry chains).
+Releases clip slot op[1] of actor op[0] (actor_clip_release: its effects, the clip and its entry chains).
 
-Listed in `jtbl_004155F0`. Calls in other units [`func_0032B020`](game_3239B0.md#func_0032b020), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004155F0`. Calls in other units [`actor_clip_release`](game_3239B0.md#actor_clip_release), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_actor_set_current`
 
@@ -168,9 +168,9 @@ Listed in `jtbl_004155F0`. Calls in other units [`actor_find_by_owner`](game_32B
 
 `0x2D0520`, 496 bytes, asm.
 
-A stepped opcode that readies actor op[0]'s model for drawing: step 0 collects the geometry under its stage entry's root at 0xC0 (scene_geometry_collect) and builds the render lists, step 1 prefixes the textures of the entry's stage record (0xF8) and ends the opcode (0x81). The later steps scan the eight ids of func_0032A880's five slots; step 1's 0x81 seems to leave them unused.
+A stepped opcode that readies actor op[0]'s model for drawing: step 0 collects the geometry under its stage entry's root at 0xC0 (scene_geometry_collect) and builds the render lists, step 1 prefixes the textures of the entry's stage record (0xF8) and ends the opcode (0x81). The later steps scan the eight ids of actor_id_table's five slots; step 1's 0x81 seems to leave them unused.
 
-Listed in `jtbl_004155F0`. Calls in other units [`scene_geometry_collect`](game_317E20.md#scene_geometry_collect), [`scene_build_render_lists`](game_317E20.md#scene_build_render_lists), [`scene_prefix_textures`](game_317E20.md#scene_prefix_textures), [`func_0032A880`](game_3239B0.md#func_0032a880), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004155F0`. Calls in other units [`scene_geometry_collect`](game_317E20.md#scene_geometry_collect), [`scene_build_render_lists`](game_317E20.md#scene_build_render_lists), [`scene_prefix_textures`](game_317E20.md#scene_prefix_textures), [`actor_id_table`](game_3239B0.md#actor_id_table), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_4155F0_29`
 

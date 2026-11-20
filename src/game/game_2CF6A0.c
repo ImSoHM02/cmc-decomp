@@ -38,7 +38,7 @@ s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_resolve_code(s32 code, s32 start);
 bool actor_is_idle(UnkActor *actor);
 void actor_set_clip(StageEntry *entry, s32 anim);
-void func_0032B020(UnkActor *actor, u8 arg1);
+void actor_clip_release(UnkActor *actor, u8 arg1);
 void actor_set_current(void);
 void func_0032E6B0(u8 code);
 void func_0032E6C0(u8 code);
@@ -317,15 +317,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_count_actors);
 
 /* A stepped opcode (g_script_data.step) that loads a clip file into clip slot op[1] (0x108) of actor
  * op[0]: it requests file kind op[2], id op[1] + 5 * D_0048FF80[actor].id (file_load_start), waits for it
- * (file_load_done) and feeds its data to func_0032A8F0 until that returns below 0, then frees the data.
+ * (file_load_done) and feeds its data to actor_clip_load_step until that returns below 0, then frees the data.
  * It skips the load when file_entry_size gives at most 0x800 or the slot is already set. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_actor_clip_load);
 
-/* Releases clip slot op[1] of actor op[0] (func_0032B020: its effects, the clip and its entry chains). */
+/* Releases clip slot op[1] of actor op[0] (actor_clip_release: its effects, the clip and its entry chains). */
 s32 script_op_actor_clip_release(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    func_0032B020(&g_board_actors[actor_resolve_code(op[0], 0)], op[1]);
+    actor_clip_release(&g_board_actors[actor_resolve_code(op[0], 0)], op[1]);
     g_script_data.pos += 2;
     return 1;
 }
@@ -408,7 +408,7 @@ s32 script_op_actors_set_clip(void) {
 /* A stepped opcode that readies actor op[0]'s model for drawing: step 0 collects the geometry under
  * its stage entry's root at 0xC0 (scene_geometry_collect) and builds the render lists, step 1
  * prefixes the textures of the entry's stage record (0xF8) and ends the opcode (0x81). The later
- * steps scan the eight ids of func_0032A880's five slots; step 1's 0x81 seems to leave them unused. */
+ * steps scan the eight ids of actor_id_table's five slots; step 1's 0x81 seems to leave them unused. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_actor_build_render_lists);
 
 /* An empty handler: does nothing and moves on (returns 1). */

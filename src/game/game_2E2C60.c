@@ -53,8 +53,8 @@ extern u8 D_005098EF;
 extern u8 D_005098F0;
 
 s32 flag_test(u16 flag);
-void func_00326970(void);
-void func_00326A50(void);
+void battle_attack_states_reset(void);
+void battle_attack_face_actors(void);
 s32 func_0032C5C0(u16 id, s32 arg1);
 s32 func_0032D150(UnkActor *actor, UnkActor *target);
 s32 func_0032DE20(s32 arg0);
@@ -203,7 +203,7 @@ s32 script_op_attack(void) {
 }
 
 /* Starts an attack: attacker actor code op[0] with attack index op[2], target op[1] with op[3]
- * (0xFF: no counter-attack, mode 2), after clearing both side states (func_00326970); the side
+ * (0xFF: no counter-attack, mode 2), after clearing both side states (battle_attack_states_reset); the side
  * comes from func_0032D150. Returns 1. */
 s32 script_op_attack_setup(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -221,7 +221,7 @@ s32 script_op_attack_setup(void) {
     g_attack.target2 = target;
     attacker->attackIndex = attack;
     target->attackIndex = counter;
-    func_00326970();
+    battle_attack_states_reset();
     g_attack.flags.side = func_0032D150(attacker, target);
     attacker->unk1C5 = 0;
     target->unk1C5 = g_attack.flags.side;
@@ -336,10 +336,10 @@ s32 script_op_attack_call_by_actor(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_attack_call_by_actor);
 #endif
 
-/* Turns the attacker and the target to face each other (func_00326A50; actor code 0x1D too, when
+/* Turns the attacker and the target to face each other (battle_attack_face_actors; actor code 0x1D too, when
  * live). Returns 1. */
 s32 script_op_attack_face_actors(void) {
-    func_00326A50();
+    battle_attack_face_actors();
     return 1;
 }
 

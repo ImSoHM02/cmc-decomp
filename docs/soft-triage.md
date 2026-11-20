@@ -50,7 +50,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `track_set_alpha` | stack `sw` against `sb` | fine | The callee reads one byte (type 1) at that address: the low byte of `alpha` either way. |
 | `script_op_fog_off` | `sq` against four floats | fine | 16 bytes of `D_00493650`. |
 | `actor_step_to_free_cell` | stack store; `v0` | fine | All four neighbours and `dist` staying at 2.56e10 read and equal. |
-| `func_00325D30` | stack spill; lost track | fine | The spill is the inlined `made`; `c.w` goes through the stack in the game. |
+| `stage_lights_set` | stack spill; lost track | fine | The spill is the inlined `made`; `c.w` goes through the stack in the game. |
 | `stage_entry_create_clip_list` | stack spill | fine | Inlined constructor's `this`. |
 | `flag_set_number`, `flag_get_number`, `flag_inc_number`, `flag_dec_number` | narrow parameter | fine | `u16` count. `max` fits in 16 bits for `count <= 16`. |
 | `script_resolve_ref` | switch bias | fine | Jump table in order; `arg` returned unmasked in both. |

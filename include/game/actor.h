@@ -177,7 +177,7 @@ struct UnkActorBase {
         char pad154;
         struct {
             u8 : 4;
-            u8 size : 3; /* board footprint kind: 3 is 4x4, 2/5/6 3x3, 1 2x2 (func_00328830) */
+            u8 size : 3; /* board footprint kind: 3 is 4x4, 2/5/6 3x3, 1 2x2 (board_cursor_hit_test) */
             u8 : 1;
         } fields154;
     };

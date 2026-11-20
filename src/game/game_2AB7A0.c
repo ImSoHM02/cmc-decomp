@@ -206,7 +206,7 @@ void *file_load_take(s32 handle);
 s32 file_load_size(s32 handle);
 s32 file_load_done(s32 handle);
 void anim_stop_in_range(u32 start, u32 end);
-void func_00324890(void *p, s32 slot);
+void effect_list_remove_id(void *p, s32 slot);
 void lightset_clear_anims(void *p);
 void stage_entry_init(StageEntry *entry);
 void scene_unlink(StageEntry *entry);
@@ -219,7 +219,7 @@ void func_00338EA0(StageEntry *entry, s32 arg1);
 void actor_remove_lights(StageEntry *entry);
 StageLink *entryref_init(StageLink *link, s32 slot);
 void func_0033BD10(StageLink *link);
-extern void *D_00486520;
+extern void *g_effect_list;
 extern void *_Meta__9igAttrSet;
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data);
@@ -1081,8 +1081,8 @@ s32 stage_entry_remove(Stage *stage, s32 slot) {
         if (entry->unk10C) {
             lightset_clear_anims(entry->unk10C);
         }
-        if (D_00486520) {
-            func_00324890(D_00486520, slot);
+        if (g_effect_list) {
+            effect_list_remove_id(g_effect_list, slot);
         }
         actor_remove_lights(entry);
         func_00338EA0(entry, 0);

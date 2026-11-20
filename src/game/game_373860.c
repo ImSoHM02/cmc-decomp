@@ -176,7 +176,7 @@ extern "C" {
 extern s32 g_file_queue;
 
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
-UnkShort3 func_00326BD0(f32 x, f32 z);
+UnkShort3 cell_pos_from_world(f32 x, f32 z);
 void board_cell_pos(UnkVec3 *out, Board *board, s32 x, s32 y);
 UnkVec4f373 *xform_get_angles(UnkTransform *pose);
 s32 anim2d_res_create_2d(Anim2DRes *rec, s32 a, s32 b);
@@ -1066,9 +1066,9 @@ extern "C" void cell_snap(UnkVec4f373 *out, UnkVec3 *pos) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", cell_snap);
 #endif
 
-/* The board cell of a position (func_00326BD0 on x and z). */
+/* The board cell of a position (cell_pos_from_world on x and z). */
 void board_cell_from_pos(UnkShort3 *out, UnkVec3 *pos) {
-    *out = func_00326BD0(pos->x, pos->z);
+    *out = cell_pos_from_world(pos->x, pos->z);
 }
 
 #ifdef NON_MATCHING

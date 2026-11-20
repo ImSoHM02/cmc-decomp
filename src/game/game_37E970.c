@@ -1120,7 +1120,7 @@ extern "C" {
 void *func_0014F490(u32 size, s32 arg1);
 u8 *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);
-s32 func_0032A8F0(UnkActor *actor, s32 kind, s32 *key, u8 *data, s32 index, s32 arg5);
+s32 actor_clip_load_step(UnkActor *actor, s32 kind, s32 *key, u8 *data, s32 index, s32 arg5);
 extern UnkActor D_00502FF0;
 extern u8 *D_00504150;
 extern void *g_script_file_copy;
@@ -1128,7 +1128,7 @@ extern u16 D_00504090;
 }
 #ifdef NON_MATCHING
 /* Script opcode: with op[0] clear, loads the file g_script_file_request (step 0-1), copies its first part into
- * g_script_file_copy and runs the rest through func_0032A8F0 for the actor D_00502FF0 until it returns -1
+ * g_script_file_copy and runs the rest through actor_clip_load_step for the actor D_00502FF0 until it returns -1
  * (step 2); with op[0] set, copies g_script_file_copy back to buf1 and calls the script there. */
 s32 script_op_4594B0_15(void) {
     UnkActor *actor = &D_00502FF0;
@@ -1162,10 +1162,10 @@ s32 script_op_4594B0_15(void) {
 
             if (flag_test(0x43A) != 0) {
                 s32 key = D_00504090 | 0x160000;
-                g_script_data.regs[1].w = func_0032A8F0(actor, 3, &key, data + off, g_script_data.regs[1].w, 1);
+                g_script_data.regs[1].w = actor_clip_load_step(actor, 3, &key, data + off, g_script_data.regs[1].w, 1);
             } else {
                 s32 key = actor->info->id | 0x160000;
-                g_script_data.regs[1].w = func_0032A8F0(actor, 3, &key, data + off, g_script_data.regs[1].w, 1);
+                g_script_data.regs[1].w = actor_clip_load_step(actor, 3, &key, data + off, g_script_data.regs[1].w, 1);
             }
             if (g_script_data.regs[1].w == -1) {
                 if (D_00504150 != NULL) {
@@ -1342,7 +1342,7 @@ void *func_0014F490(u32 size, s32 arg1);
 s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
 u8 *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);
-u8 *func_0032A880(UnkActor *actor, s32 kind);
+u8 *actor_id_table(UnkActor *actor, s32 kind);
 u32 scene_is_built(StageEntry *entry);
 extern UnkActor D_00502FF0;
 extern u8 *D_00504158;

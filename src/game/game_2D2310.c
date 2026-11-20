@@ -118,7 +118,7 @@ void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
 extern ActorListCompare g_actor_list_compare;
 extern u8 g_pads;
 extern u8 D_004866A8;
-u8 *func_0032A880(UnkActor *actor, s32 kind);
+u8 *actor_id_table(UnkActor *actor, s32 kind);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 start, u16 count);
 s32 actor_find_by_owner(s32 owner, s32 start);
@@ -1059,7 +1059,7 @@ s32 script_op_cam_anim_from_actor(void) {
         if (kind & 0x80) {
             clip = (Clip *)actor->unk108[kind & 0x7F];
         } else {
-            u8 *list = func_0032A880(actor, kind);
+            u8 *list = actor_id_table(actor, kind);
             s32 entryIndex;
 
             if (kind == 0) {
@@ -1137,7 +1137,7 @@ s32 script_op_actor_entry_set_id(void) {
     if (on) {
         switch (g_script_data.step) {
         case 0: {
-            s32 entryIndex = func_0032A880(&g_board_actors[(u8)actor_resolve_code(code, 0)], kind)[index];
+            s32 entryIndex = actor_id_table(&g_board_actors[(u8)actor_resolve_code(code, 0)], kind)[index];
 
             if (entryIndex != 0xFF) {
                 if (flag_test(0x4AC) == 0) {

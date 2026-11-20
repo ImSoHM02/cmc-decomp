@@ -879,20 +879,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_update);
 #endif
 
 /* Creates the game's systems at start-up (game_init): the scene g_scene, the 2D layer, the
- * battle manager, game_objects_create's objects, the fog set g_fog_set and D_00486520. */
+ * battle manager, game_objects_create's objects, the fog set g_fog_set and g_effect_list. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_systems_create);
 
 extern "C" {
 extern void *g_fog_set;
 extern void *g_layer2d;
-extern void *D_00486520;
+extern void *g_effect_list;
 void __dt__6FogSetFv(void *fog, s32 flags);
 void __dt__8UnkSceneFv(void *scene, s32 flags);
 s32 layer2d_model_release_pending(void *layer);
 void game_objects_delete(void);
 }
 
-/* Deletes the scene, the stage objects (game_objects_delete), the fog set and D_00486520;
+/* Deletes the scene, the stage objects (game_objects_delete), the fog set and g_effect_list;
  * scene_objects_create makes them again. First it clears the scene context's vertex, strip
  * length and index arrays. Returns 1 (and keeps the scene) while the 2D layer still has a model
  * release pending, else 0. The scene's delete is written out: func_002AA750 drops its first
@@ -908,9 +908,9 @@ extern "C" s32 scene_objects_delete(void) {
         __dt__6FogSetFv(g_fog_set, 1);
         g_fog_set = NULL;
     }
-    if (D_00486520 != NULL) {
-        func_0014F780(D_00486520);
-        D_00486520 = NULL;
+    if (g_effect_list != NULL) {
+        func_0014F780(g_effect_list);
+        g_effect_list = NULL;
     }
     game_objects_delete();
     if (g_scene != NULL) {
@@ -928,7 +928,7 @@ extern "C" s32 scene_objects_delete(void) {
     return 0;
 }
 
-/* Makes the scene, the stage objects, the fog set and D_00486520 again after scene_objects_delete. */
+/* Makes the scene, the stage objects, the fog set and g_effect_list again after scene_objects_delete. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_objects_create);
 
 /* Misses: the game keeps the flag word's address in a register for the first update
@@ -1064,13 +1064,13 @@ typedef struct UnkListNode2A {
 extern "C" {
 extern void *g_light_set;
 void func_00207860(igCommonTraversal *traversal, const igMatrix44f *viewMat);
-igNode *func_00326800(void *set, void *child);
-void func_00326840(void *set, void *child);
+igNode *stage_lights_attach_node(void *set, void *child);
+void stage_lights_detach_node(void *set, void *child);
 igNode *fogset_attach_node(void *ref, igNode *node);
 void fogset_detach_node(void *ref, igNode *node);
 }
 
-/* Runs the traversal over the light set's and the fog's copies of node (func_00326800,
+/* Runs the traversal over the light set's and the fog's copies of node (stage_lights_attach_node,
  * fogset_attach_node) with the view matrix, and appends the display list it gives to *out's
  * contents, or makes it *out; then puts the copies back. */
 extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal *traversal,
@@ -1081,7 +1081,7 @@ extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal
     if ((node->list != NULL ? node->list->count : 0) != 0) {
         func_00207860(traversal, viewMat);
         traversal->_nodeSelectProcEnabled = false;
-        root = fogset_attach_node(g_fog_set, func_00326800(g_light_set, node));
+        root = fogset_attach_node(g_fog_set, stage_lights_attach_node(g_light_set, node));
         traversal->vfunc74();
         traversal->apply(root);
         list = traversal->vfunc70();
@@ -1091,7 +1091,7 @@ extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal
             *out = list;
         }
         fogset_detach_node(g_fog_set, root);
-        func_00326840(g_light_set, node);
+        stage_lights_detach_node(g_light_set, node);
     }
 }
 #else

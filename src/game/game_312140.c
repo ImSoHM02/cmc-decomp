@@ -540,7 +540,7 @@ void math_direction_to_angles(igVec4f *out, const igVec4f *direction) {
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", math_direction_to_angles);
 #endif
 
-/* Not read yet (2544 bytes; func_003240D0 calls it). */
+/* Not read yet (2544 bytes; effect_update calls it). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312540);
 
 #ifdef NON_MATCHING

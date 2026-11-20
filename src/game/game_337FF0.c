@@ -996,14 +996,14 @@ s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode) {
 
 #ifdef NON_MATCHING
 /* NonMatching: colouring only, the game has `has` in v1 and the count in v0; see docs/hard-functions.md */
-/* Two int lists (game_3239B0's func_00324FF0 makes them); unk4 is the first one's count. */
+/* Two int lists (game_3239B0's int_list_pair_init makes them); unk4 is the first one's count. */
 typedef struct UnkLists337 {
     /* 0x0 */ void *unk0;
     /* 0x4 */ s32 unk4;
 } UnkLists337;
 
 extern "C" {
-UnkLists337 *func_00325020(UnkLists337 *lists, s32 flags);
+UnkLists337 *int_list_pair_delete(UnkLists337 *lists, s32 flags);
 }
 
 /* Makes the actor's lists from its scene (or unkC0 without one); if they hold anything the
@@ -1013,14 +1013,14 @@ extern "C" void actor_make_lists(UnkActor2 *actor) {
     UnkLists337 *lists = (UnkLists337 *)mem;
 
     if (mem != NULL) {
-        lists = (UnkLists337 *)func_00324FF0(mem, actor->scene ? (void *)actor->scene : actor->unkC0);
+        lists = (UnkLists337 *)int_list_pair_init(mem, actor->scene ? (void *)actor->scene : actor->unkC0);
     }
     actor->lists = lists;
     bool has = actor->lists->unk4 ? 1 : 0;
     if (has) {
         actor_set_blend(actor, 0x40000000);
     } else {
-        func_00325020(actor->lists, 1);
+        int_list_pair_delete(actor->lists, 1);
         actor->lists = NULL;
     }
 }
@@ -1037,9 +1037,9 @@ extern "C" {
 extern UnkLightSet337 *g_light_set;
 extern s64 D_00493380;
 igGroup *func_001E0130(igMemoryPool *pool);
-s32 func_00325CF0(UnkLightSet337 *set);
-s32 func_003260A0(UnkLightSet337 *set, s32 index, igLightAttr *light, igLightStateAttr *state);
-s32 func_00326140(UnkLightSet337 *set, s32 index);
+s32 stage_lights_find_free(UnkLightSet337 *set);
+s32 stage_lights_set_shared(UnkLightSet337 *set, s32 index, igLightAttr *light, igLightStateAttr *state);
+s32 stage_lights_remove(UnkLightSet337 *set, s32 index);
 }
 
 /* Misses on the loop entry (docs/hard-functions.md). */
@@ -1053,8 +1053,8 @@ igObject *actor_scene_add_light_enables(igObject *node, u16 arg) {
         s32 i;
         for (i = 0; i < set->_lightEnables->_count; i++) {
             igLightStateAttr *enable = ((igLightStateAttr **)set->_lightEnables->_data)[i];
-            s32 index = func_00325CF0(g_light_set);
-            func_003260A0(g_light_set, index, enable->_light, enable);
+            s32 index = stage_lights_find_free(g_light_set);
+            stage_lights_set_shared(g_light_set, index, enable->_light, enable);
             g_light_set->lights[index]->tag = arg;
         }
     }
@@ -1124,7 +1124,7 @@ extern "C" void actor_remove_lights(UnkActor2 *actor) {
         for (i = 0; i < 64; i++) {
             Light *light = g_light_set->lights[i];
             if (light != NULL && (light->flags & 4) && light->tag == actor->lightTag) {
-                func_00326140(g_light_set, i);
+                stage_lights_remove(g_light_set, i);
             }
         }
     }
@@ -1238,9 +1238,9 @@ typedef struct UnkFileJob {
 
 extern "C" {
 extern void *D_00470910;
-extern void *D_00486520;
+extern void *g_effect_list;
 void *func_001689F0(void *core, const char *name);
-void func_00324890(void *p, s32 slot);
+void effect_list_remove_id(void *p, s32 slot);
 void func_003339E0(s32 *out, void *data);
 void scene_teardown(s32 value);
 void scene_build(StageEntry *entry);
@@ -1272,8 +1272,8 @@ void stage_loader_job_run(igResult *status, UnkStageJob *job) {
 
         g_stage->entries[slot->slot] = NULL;
         scene_teardown(id);
-        if (D_00486520 != NULL) {
-            func_00324890(D_00486520, slot->slot);
+        if (g_effect_list != NULL) {
+            effect_list_remove_id(g_effect_list, slot->slot);
         }
         slot->flags |= 0x800;
         break;

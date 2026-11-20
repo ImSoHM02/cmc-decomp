@@ -68,17 +68,17 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 `0x2CB350`, 192 bytes, C.
 
-Jumps by the signed 16-bit offset op[1..2] when actor code op[0] resolves to the selected actor g_selected_actor (after a cursor hit test, func_00328830); otherwise skips its 3 bytes.
+Jumps by the signed 16-bit offset op[1..2] when actor code op[0] resolves to the selected actor g_selected_actor (after a cursor hit test, board_cursor_hit_test); otherwise skips its 3 bytes.
 
-Listed in `jtbl_00415500`. Calls in other units [`func_00328830`](game_3239B0.md#func_00328830), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_00415500`. Calls in other units [`board_cursor_hit_test`](game_3239B0.md#board_cursor_hit_test), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_jump_on_cursor`
 
 `0x2CB410`, 272 bytes, C.
 
-Three-way jump on the cursor hit test func_00328830: results 1 and 4 take the offset at op[2..3], 2 the one at op[4..5], anything else the one at op[0..1].
+Three-way jump on the cursor hit test board_cursor_hit_test: results 1 and 4 take the offset at op[2..3], 2 the one at op[4..5], anything else the one at op[0..1].
 
-Listed in `jtbl_00415500`. Calls in other units [`func_00328830`](game_3239B0.md#func_00328830).
+Listed in `jtbl_00415500`. Calls in other units [`board_cursor_hit_test`](game_3239B0.md#board_cursor_hit_test).
 
 ### `script_op_markers_release`
 
@@ -392,7 +392,7 @@ Listed in `jtbl_00415540`.
 
 Applies the current size's colours and floats to the board's object (op[0] == 0).
 
-Listed in `jtbl_00415540`. Calls in other units [`func_003255E0`](game_3239B0.md#func_003255e0), [`func_003257C0`](game_3239B0.md#func_003257c0), [`scene_set_clear_color`](game_3239B0.md#scene_set_clear_color).
+Listed in `jtbl_00415540`. Calls in other units [`stage_light_set_color_rgb`](game_3239B0.md#stage_light_set_color_rgb), [`stage_light_set_direction`](game_3239B0.md#stage_light_set_direction), [`scene_set_clear_color`](game_3239B0.md#scene_set_clear_color).
 
 ### `script_op_415540_38`
 

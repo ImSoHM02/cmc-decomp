@@ -191,7 +191,7 @@ Listed in `jtbl_004243C0`.
 
 Script opcode: moves the marker g_board_markers to the cell of the player in bit 1 of the battle flags (operand 0) or of the other player.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_00326D20`](game_3239B0.md#func_00326d20), [`func_003270B0`](game_3239B0.md#func_003270b0), [`func_00328EF0`](game_3239B0.md#func_00328ef0).
+Listed in `jtbl_004243C0`. Calls in other units [`board_marker_move_to_cell`](game_3239B0.md#board_marker_move_to_cell), [`func_003270B0`](game_3239B0.md#func_003270b0), [`board_marker_move_entries`](game_3239B0.md#board_marker_move_entries).
 
 ### `script_op_4243C0_22`
 
@@ -381,9 +381,9 @@ Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 `0x3A9E90`, 560 bytes, C.
 
-Script opcode: when func_00328830 holds, jumps by the operand's first offset if the target actor (g_selected_actor) belongs to another owner than the current one, is not card 0x115 and stands on a cell with flag 0x40 (counting D_004934E2 up); otherwise jumps by the second offset + 2.
+Script opcode: when board_cursor_hit_test holds, jumps by the operand's first offset if the target actor (g_selected_actor) belongs to another owner than the current one, is not card 0x115 and stands on a cell with flag 0x40 (counting D_004934E2 up); otherwise jumps by the second offset + 2.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_00328830`](game_3239B0.md#func_00328830).
+Listed in `jtbl_004243C0`. Calls in other units [`board_cursor_hit_test`](game_3239B0.md#board_cursor_hit_test).
 
 ### `script_op_jump_unless_list_player`
 

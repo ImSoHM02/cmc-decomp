@@ -159,9 +159,9 @@ Listed in `g_script_ops`.
 
 `0x2E2FE0`, 368 bytes, C.
 
-Starts an attack: attacker actor code op[0] with attack index op[2], target op[1] with op[3] (0xFF: no counter-attack, mode 2), after clearing both side states (func_00326970); the side comes from func_0032D150. Returns 1.
+Starts an attack: attacker actor code op[0] with attack index op[2], target op[1] with op[3] (0xFF: no counter-attack, mode 2), after clearing both side states (battle_attack_states_reset); the side comes from func_0032D150. Returns 1.
 
-Listed in `jtbl_00415E10`. Calls in other units [`func_00326970`](game_3239B0.md#func_00326970), [`func_0032D150`](game_32B1C0.md#func_0032d150), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_00415E10`. Calls in other units [`battle_attack_states_reset`](game_3239B0.md#battle_attack_states_reset), [`func_0032D150`](game_32B1C0.md#func_0032d150), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_415E10_1`
 
@@ -223,9 +223,9 @@ Listed in `jtbl_00415E10`.
 
 `0x2E3480`, 32 bytes, C.
 
-Turns the attacker and the target to face each other (func_00326A50; actor code 0x1D too, when live). Returns 1.
+Turns the attacker and the target to face each other (battle_attack_face_actors; actor code 0x1D too, when live). Returns 1.
 
-Listed in `jtbl_00415E10`. Calls in other units [`func_00326A50`](game_3239B0.md#func_00326a50).
+Listed in `jtbl_00415E10`. Calls in other units [`battle_attack_face_actors`](game_3239B0.md#battle_attack_face_actors).
 
 ### `script_op_415E10_9`
 

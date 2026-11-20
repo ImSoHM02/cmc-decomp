@@ -59,7 +59,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkAnimTarget337` |  | (no comment yet) |
 | `UnkAnim337` | 0x34 | (no comment yet) |
 | `UnkVec4f337b` |  | (no comment yet) |
-| `UnkLists337` | 0x8 | Two int lists (game_3239B0's func_00324FF0 makes them); unk4 is the first one's count. |
+| `UnkLists337` | 0x8 | Two int lists (game_3239B0's int_list_pair_init makes them); unk4 is the first one's count. |
 | `UnkLightSet337` | 0x100 | (no comment yet) |
 | `UnkOwned33B` |  | An object a request may own (view): two references, then two parts with their own deleting destructors; its base part is destroyed by func_00335A00. |
 | `UnkOwnerReq` | 0x18 | A request that owns an object (flag 0x800). |
@@ -86,13 +86,14 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `_Meta__15igLightStateSet` | `0x472FE0` | (no comment yet) |
 | `_Meta__10igLightSet` | `0x472FF0` | (no comment yet) |
 | `g_scene` | `0x486518` | (no comment yet) |
+| `g_effect_list` | `0x486520` | (no comment yet) |
 | `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 | `g_camera_nodes` | `0x4877F0` | (no comment yet) |
 | `g_pool_set` | `0x4FE0B8` | (no comment yet) |
 | `g_image2d_bank` | `0x5032D0` | (no comment yet) |
 | `_Meta__19ssBlendFunctionAttr` | `0x503338` | (no comment yet) |
 
-Not named yet (8): `D_004419E0`, `D_004419E4`, `D_00441A30`, `D_00459180`, `D_00470910`, `D_00470B30`, `D_00486520`, `D_00493380`.
+Not named yet (7): `D_004419E0`, `D_004419E4`, `D_00441A30`, `D_00459180`, `D_00470910`, `D_00470B30`, `D_00493380`.
 
 ## Functions
 
@@ -376,7 +377,7 @@ Called from 1 function in other units (game_38C400). Calls in other units `opera
 
 Makes the actor's lists from its scene (or unkC0 without one); if they hold anything the actor gets flag 0x40000000 (actor_set_blend), else they are freed again.
 
-Called from 2 functions in other units (game_2C3500). Calls [`actor_set_blend`](#actor_set_blend); in other units `operator_new` (Alchemy), [`func_00324FF0`](game_3239B0.md#func_00324ff0), [`func_00325020`](game_3239B0.md#func_00325020).
+Called from 2 functions in other units (game_2C3500). Calls [`actor_set_blend`](#actor_set_blend); in other units `operator_new` (Alchemy), [`int_list_pair_init`](game_3239B0.md#int_list_pair_init), [`int_list_pair_delete`](game_3239B0.md#int_list_pair_delete).
 
 ### `actor_scene_add_light_enables`
 
@@ -384,7 +385,7 @@ Called from 2 functions in other units (game_2C3500). Calls [`actor_set_blend`](
 
 Scene walk callback: for an igLightStateSet, adds each of its light enables to the game's light set and tags the new light with `arg`.
 
-Called by [`func_0033BB80`](#func_0033bb80). Calls in other units [`func_00325CF0`](game_3239B0.md#func_00325cf0), [`func_003260A0`](game_3239B0.md#func_003260a0).
+Called by [`func_0033BB80`](#func_0033bb80). Calls in other units [`stage_lights_find_free`](game_3239B0.md#stage_lights_find_free), [`stage_lights_set_shared`](game_3239B0.md#stage_lights_set_shared).
 
 ### `actor_scene_hang_light_transforms`
 
@@ -408,7 +409,7 @@ Called from 1 function in other units (game_2D2310). Calls [`actor_scene_add_lig
 
 Removes from the game's light set every light of kind bit 2 tagged with the actor's lightTag.
 
-Called from 1 function in other units (game_2AB7A0). Calls in other units [`flag_test`](game_317E20.md#flag_test), [`func_00326140`](game_3239B0.md#func_00326140).
+Called from 1 function in other units (game_2AB7A0). Calls in other units [`flag_test`](game_317E20.md#flag_test), [`stage_lights_remove`](game_3239B0.md#stage_lights_remove).
 
 ### `entryref_init`
 
@@ -448,7 +449,7 @@ Called from 1 function in other units (game_2AB7A0). Calls in other units `func_
 
 The stage's loader-thread job callback (game_objects_create installs it): runs one job with the stage marked busy (unk7618), then sets *status to D_0042B270 (D_0042B278 with no job).
 
-Called from 1 function in other units (game_2AB7A0). Calls [`func_0033C050`](#func_0033c050); in other units `ig_object_release` (Alchemy), `func_001689F0` (Alchemy), [`func_00324890`](game_3239B0.md#func_00324890), [`func_003339E0`](game_32E630.md#func_003339e0), [`scene_teardown`](game_32E630.md#scene_teardown), [`scene_build`](game_32E630.md#scene_build).
+Called from 1 function in other units (game_2AB7A0). Calls [`func_0033C050`](#func_0033c050); in other units `ig_object_release` (Alchemy), `func_001689F0` (Alchemy), [`effect_list_remove_id`](game_3239B0.md#effect_list_remove_id), [`func_003339E0`](game_32E630.md#func_003339e0), [`scene_teardown`](game_32E630.md#scene_teardown), [`scene_build`](game_32E630.md#scene_build).
 
 ### `func_0033C050`
 

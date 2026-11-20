@@ -112,7 +112,7 @@ void entry_chain_track_setup(UnkEntryLink *link, s32 arg1, s32 arg2, f32 r, f32 
 s32 entry_link_flags(void *arg0);
 UnkEntryLink *entry_link_next(void *arg0);
 void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
-void func_00326140(void *arg0, s32 arg1);
+void stage_lights_remove(void *arg0, s32 arg1);
 void intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 index);
 void hit_area_delete(UnkObj3A4780 *obj, s32 flags);
@@ -160,7 +160,7 @@ void board_save_colors(Board *board);
 void board_restore_colors(Board *board);
 void board_grid_set_light(BoardGrid *size, s32 slot);
 void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3);
-void func_00325D30(void *arg0, s32 arg1, void *arg2, void *arg3);
+void stage_lights_set(void *arg0, s32 arg1, void *arg2, void *arg3);
 void actor_fade_color(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
 void func_00363B20(UnkActor *actor, s32 arg1);
 void func_003631A0(UnkActor *actor, s32 arg1);
@@ -461,7 +461,7 @@ void board_clear(Board *board, s32 flags) {
         board->stageEntries.head = NULL;
         board->stageEntries.count = 0;
     }
-    func_00326140(g_light_set, board->lightIndex);
+    stage_lights_remove(g_light_set, board->lightIndex);
     if (board->refE4 != NULL) {
         scene_attrset_remove_node(g_scene, 6, board->refE4);
         for (i = 0; i < (board->refE4->list != NULL ? board->refE4->list->count : 0); i++) {
@@ -1072,7 +1072,7 @@ BoardGrid *board_grid_delete(BoardGrid *size, s32 flags) {
 
 /* Sets light `slot` of the stage light set g_light_set to the grid's light direction and colour. */
 void board_grid_set_light(BoardGrid *size, s32 slot) {
-    func_00325D30(g_light_set, slot, size->lightDir, &size->lightColor);
+    stage_lights_set(g_light_set, slot, size->lightDir, &size->lightColor);
 }
 
 /* Resizes a grid to w x h, keeping the cells that still fit. */

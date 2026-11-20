@@ -105,7 +105,7 @@ extern "C" {
 s32 file_load_done(s32 handle);
 u8 *file_load_take(s32 handle);
 void *func_0014F490(u32 size, s32 arg1);
-s32 func_0032ACF0(UnkActor *actor, s32 kind, s32 *arg, u8 *data, s32 state, u8 *file);
+s32 script_file_load_step(UnkActor *actor, s32 kind, s32 *arg, u8 *data, s32 state, u8 *file);
 extern UnkActor D_00502FF0;
 extern u8 *D_00504160;
 extern void *g_script_file_copy;
@@ -149,7 +149,7 @@ s32 script_op_script_file_run(void) {
 
             data += *(s32 *)data;
             arg = actor->info->id | 0x160000;
-            g_script_data.regs[1].w = func_0032ACF0(actor, 3, &arg, data,
+            g_script_data.regs[1].w = script_file_load_step(actor, 3, &arg, data,
                                                 g_script_data.regs[1].w, D_00504160);
             if (g_script_data.regs[1].w == -1) {
                 release(D_00504160);

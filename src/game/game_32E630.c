@@ -337,7 +337,7 @@ void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
 void scene_lighting_off(UnkScene *scene, UnkSceneList *list);
 s32 attrlist_remove_type(UnkSceneNode *node, void *meta);
 void attrlist_add_material_mode(UnkSceneNode *node, s32 mode);
-igLightStateAttr *func_00325530(Light *light);
+igLightStateAttr *stage_light_off_state(Light *light);
 UnkSceneNode *group_wrap_children(UnkSceneNode *node, igObject *attr);
 extern Light **g_light_set; /* its first word: the light set's lights[0] */
 extern u8 D_00503280;
@@ -1422,9 +1422,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
 #ifdef NON_MATCHING
 /* Turns lighting off on each node of a scene's render list: drops the node's lighting-state
  * attributes, sets mode 3 (attrlist_add_material_mode), and hangs a new light state set "lighting off" on the
- * node's first child, holding the global light's state (func_00325530 on the first light of
+ * node's first child, holding the global light's state (stage_light_off_state on the first light of
  * g_light_set) and the scene's first light's state at 0x38, made on first use and pointed at
- * that light (the inline form of func_00325530). */
+ * that light (the inline form of stage_light_off_state). */
 void scene_lighting_off(UnkScene *scene, UnkSceneList *list) {
     s32 i;
 
@@ -1438,7 +1438,7 @@ void scene_lighting_off(UnkScene *scene, UnkSceneList *list) {
         attrlist_add_material_mode(node, 3);
         set = igLightStateSet::instantiateFromPool(NULL);
         func_0015EC00(set, "lighting off");
-        global = func_00325530(*g_light_set);
+        global = stage_light_off_state(*g_light_set);
         func_00161B00(set->_lightEnables, global);
         light = scene->lights->lights[0];
         if (!light->ref38._ptr) {

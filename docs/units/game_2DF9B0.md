@@ -288,9 +288,9 @@ Listed in `jtbl_004410D0`.
 
 `0x2E0C10`, 64 bytes, C.
 
-Calls func_0032A620 on the current actor; returns 1.
+Calls actor_restore_pose on the current actor; returns 1.
 
-Listed in `jtbl_004410D0`. Calls in other units [`func_0032A620`](game_3239B0.md#func_0032a620).
+Listed in `jtbl_004410D0`. Calls in other units [`actor_restore_pose`](game_3239B0.md#actor_restore_pose).
 
 ### `script_op_4410D0_16`
 

@@ -40,7 +40,7 @@ extern s32 (*jtbl_00415500[])(void);
 extern u16 g_selected_actor;
 
 void memfile_free(void *obj, const char *name);
-void func_0032A620(UnkActor *actor);
+void actor_restore_pose(UnkActor *actor);
 s32 script_op_memfile(void);
 s32 script_op_memfile_load(void);
 s32 script_op_memfile_free(void);
@@ -67,7 +67,7 @@ extern u16 g_cursor_cell_y;
 /* The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per
  * value of the board's lightIndex. */
 extern void **g_light_set;
-void func_003257C0(void *light, f32 x, f32 y, f32 z);
+void stage_light_set_direction(void *light, f32 x, f32 y, f32 z);
 }
 
 /* Script opcode: points the board's light along the operand's three s16 (x, y, z), normalised. */
@@ -82,7 +82,7 @@ extern "C" s32 script_op_light_direction(void) {
     f32 ny = y * inv;
     f32 nx = x * inv;
     if (light) {
-        func_003257C0(light, nx, ny, nz);
+        stage_light_set_direction(light, nx, ny, nz);
     }
     g_script_data.pos += 6;
     return 1;
@@ -548,14 +548,14 @@ extern "C" s32 script_op_entry_face_camera(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_copy);
 
 extern "C" {
-extern void *D_00486520;
-void func_00324890(void *a, s32 slot);
-void func_00324DA0(void *a, s32 slot, s32 c);
-void func_00324E50(void *a, s32 slot, s32 c);
-void func_00324F70(void *a, s32 slot, f32 c);
+extern void *g_effect_list;
+void effect_list_remove_id(void *a, s32 slot);
+void effect_list_set_entry(void *a, s32 slot, s32 c);
+void effect_list_show(void *a, s32 slot, s32 c);
+void effect_list_set_value(void *a, s32 slot, f32 c);
 }
 #ifdef NON_MATCHING
-/* Script opcode: on every stage entry slot with the id special_id_get(op[1]), the D_00486520 call
+/* Script opcode: on every stage entry slot with the id special_id_get(op[1]), the g_effect_list call
  * op[0] picks (script_op_4157B0_48's set, by stage slot): 1 and 2 with op[2], 3 with op[2] as a float. */
 extern "C" s32 script_op_415470_22(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -565,16 +565,16 @@ extern "C" s32 script_op_415470_22(void) {
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
         switch (op[0]) {
         case 1:
-            func_00324DA0(D_00486520, i, op[2]);
+            effect_list_set_entry(g_effect_list, i, op[2]);
             break;
         case 0:
-            func_00324890(D_00486520, i);
+            effect_list_remove_id(g_effect_list, i);
             break;
         case 2:
-            func_00324E50(D_00486520, i, op[2]);
+            effect_list_show(g_effect_list, i, op[2]);
             break;
         case 3:
-            func_00324F70(D_00486520, i, (u32)op[2]);
+            effect_list_set_value(g_effect_list, i, (u32)op[2]);
             break;
         }
     }
@@ -972,16 +972,16 @@ extern "C" s32 script_op_415500_1(void) {
     return 1;
 }
 
-extern "C" void func_00326D20(void *marker, u8 x, u8 z);
-extern "C" void func_00328EF0(s32 index, void *pos, s32 arg2, s32 arg3);
+extern "C" void board_marker_move_to_cell(void *marker, u8 x, u8 z);
+extern "C" void board_marker_move_entries(s32 index, void *pos, s32 arg2, s32 arg3);
 extern "C" StageEntry *g_board_markers[4];
 extern "C" f32 D_004FE940;
 
 /* Script opcode: moves the marker g_board_markers to the middle of the board. */
 extern "C" s32 script_op_marker_to_center(void) {
     BoardGrid *dims = g_board->grids[g_board->gridIndex];
-    func_00326D20(g_board_markers, dims->w / 2, dims->h / 2);
-    func_00328EF0(-1, &D_004FE940, 0, 0);
+    board_marker_move_to_cell(g_board_markers, dims->w / 2, dims->h / 2);
+    board_marker_move_entries(-1, &D_004FE940, 0, 0);
     func_003270B0();
     return 1;
 }
@@ -990,13 +990,13 @@ extern "C" s32 script_op_marker_to_center(void) {
  * camera states and steps the board marker (board_marker_step); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415500_3);
 
-extern "C" s32 func_00328830(void);
+extern "C" s32 board_cursor_hit_test(void);
 
 /* Script opcode: a seven-way jump. The operand after the opcode holds one 16-bit offset per
- * value of func_00328830; pos takes the chosen one plus 2 * (value + 1). */
+ * value of board_cursor_hit_test; pos takes the chosen one plus 2 * (value + 1). */
 extern "C" s32 script_op_switch_on_cursor(void) {
     u8 *op = g_script_data.code + 2;
-    switch (func_00328830()) {
+    switch (board_cursor_hit_test()) {
     case 0:
         g_script_data.pos = (s16)((op[1] << 8) | op[0]);
         g_script_data.pos += 2;
@@ -1066,8 +1066,8 @@ extern "C" s32 script_op_jump_on_cell_flags(void) {
 /* Script opcode: moves the marker g_board_markers to the two operand bytes. */
 extern "C" s32 script_op_marker_to_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_00326D20(g_board_markers, op[0], op[1]);
-    func_00328EF0(-1, &D_004FE940, 0, 0);
+    board_marker_move_to_cell(g_board_markers, op[0], op[1]);
+    board_marker_move_entries(-1, &D_004FE940, 0, 0);
     func_003270B0();
     g_script_data.pos += 2;
     return 1;
@@ -1105,8 +1105,8 @@ extern "C" s32 script_op_415500_10(void) {
     return 1;
 }
 
-/* Script opcode: func_0032A620 on the selected actor (g_selected_actor). Returns 1. */
+/* Script opcode: actor_restore_pose on the selected actor (g_selected_actor). Returns 1. */
 extern "C" s32 script_op_415500_11(void) {
-    func_0032A620(&g_board_actors[g_selected_actor]);
+    actor_restore_pose(&g_board_actors[g_selected_actor]);
     return 1;
 }

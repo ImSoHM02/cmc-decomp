@@ -1276,7 +1276,7 @@ extern "C" void anim_init(void);
 extern "C" void game_systems_create(void);
 extern "C" s32 snd_init(void);
 extern "C" void script_start(s32 which);
-extern "C" void func_00326DF0(void);
+extern "C" void board_marker_reset(void);
 extern "C" void actors_init(void);
 extern "C" void board_recreate(void);
 extern "C" void file_queue_create(void);
@@ -1304,7 +1304,7 @@ extern "C" void game_init(void) {
     snd_init();
     script_start(0);
     script_vars_reset(0);
-    func_00326DF0();
+    board_marker_reset();
     actors_init();
     board_recreate();
     file_queue_create();

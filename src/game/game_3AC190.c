@@ -73,7 +73,7 @@ typedef struct UnkPanelItem {
 /* The 0x108-byte list of board areas at g_hit_areas, created by script_op_hit_areas_init. */
 typedef struct UnkPanelList {
     /* 0x000 */ UnkPanelItem *items[65];
-    /* 0x104 */ s32 current; /* the area the cursor is on (func_00328830) or the script picked */
+    /* 0x104 */ s32 current; /* the area the cursor is on (board_cursor_hit_test) or the script picked */
 } UnkPanelList;
 
 extern "C" {

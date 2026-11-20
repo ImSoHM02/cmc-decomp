@@ -56,7 +56,7 @@ extern FogSet *g_fog_set;
 s32 stage_find_entry(Stage *stage, StageEntry *entry);
 s32 stage_entry_stop(Stage *stage, s32 slot);
 void flag_clear(u16 flag);
-s32 func_00328830(void);
+s32 board_cursor_hit_test(void);
 void actor_remove(s32 arg0);
 s32 actor_resolve_code(s32 code, s32 start);
 StageEntry *actor_stage_entry(UnkActor *actor);
@@ -115,8 +115,8 @@ void xform_move_to(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
 s32 xform_is_animating(UnkCamNode *node);
 void entry_chain_resume(StageEntry *entry);
 void entry_chain_pause(StageEntry *entry);
-void func_003255E0(void *obj, UnkColor *color, s32 arg2, s32 arg3);
-void func_003257C0(void *obj, f32 arg1, f32 arg2, f32 arg3);
+void stage_light_set_color_rgb(void *obj, UnkColor *color, s32 arg2, s32 arg3);
+void stage_light_set_direction(void *obj, f32 arg1, f32 arg2, f32 arg3);
 void scene_set_clear_color(void **set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 void actor_show(u8 slot, s32 on);
@@ -181,12 +181,12 @@ static inline StageEntry *Board_entry(Board *board, s32 i) {
 }
 
 /* Jumps by the signed 16-bit offset op[1..2] when actor code op[0] resolves to the selected
- * actor g_selected_actor (after a cursor hit test, func_00328830); otherwise skips its 3 bytes. */
+ * actor g_selected_actor (after a cursor hit test, board_cursor_hit_test); otherwise skips its 3 bytes. */
 s32 script_op_jump_if_selected(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 actor = actor_resolve_code(op[0], 0);
 
-    func_00328830();
+    board_cursor_hit_test();
     if (actor == g_selected_actor) {
         g_script_data.pos += 1;
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
@@ -196,12 +196,12 @@ s32 script_op_jump_if_selected(void) {
     return 1;
 }
 
-/* Three-way jump on the cursor hit test func_00328830: results 1 and 4 take the offset at
+/* Three-way jump on the cursor hit test board_cursor_hit_test: results 1 and 4 take the offset at
  * op[2..3], 2 the one at op[4..5], anything else the one at op[0..1]. */
 s32 script_op_jump_on_cursor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
-    switch (func_00328830()) {
+    switch (board_cursor_hit_test()) {
     case 1:
     case 4:
         g_script_data.pos = (s16)((op[3] << 8) | op[2]);
@@ -870,9 +870,9 @@ s32 script_op_board_apply_size(void) {
         color.g = size->lightColor.g;
         color.b = size->lightColor.b;
         color.a = size->lightColor.a;
-        func_003255E0(obj, &color, 0, 0);
+        stage_light_set_color_rgb(obj, &color, 0, 0);
         size = g_board->grids[g_board->gridIndex];
-        func_003257C0(obj, size->lightDir[0], size->lightDir[1], size->lightDir[2]);
+        stage_light_set_direction(obj, size->lightDir[0], size->lightDir[1], size->lightDir[2]);
         size = g_board->grids[g_board->gridIndex];
         color2.color.r = size->clearColor.r;
         color2.color.g = size->clearColor.g;

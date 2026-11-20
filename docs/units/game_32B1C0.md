@@ -20,7 +20,7 @@ The functions that other units call, most callers first (the first 15 of 32). Fu
 | [`battle_attack_calc`](#battle_attack_calc) | 9 (game_2DF9B0, game_2E1850, game_2E2C60, game_353BD0 and 3 more) | Works out the attack with the attacker on its own board cell (its position / 10), through battle_attack_calc_at. |
 | [`actor_remove`](#actor_remove) | 8 (game_2CB350, game_2D9980, game_2DF9B0, game_2E2C60 and 1 more) | Removes actor `slot` if it is in use: stops its stage entry chain, the four parts at 0x108, every effect id of its four tables and the entry at 0x204, then empties its id list. |
 | [`actor_spawn`](#actor_spawn) | 7 (game_2CB350, game_2D2310, game_2D9980, game_37E970) | Puts an actor on stage entry `entryIndex` in `slot` (0xFF: the first free one) and returns the slot; the low 7 bits of `flags` are the side, 0x80 keeps the old state. When g_board's 0xD0 is positive ... |
-| [`func_0032D640`](#func_0032d640) | 7 (game_2CB350, game_2CF6A0, game_2D2310, game_2D9980) | Calls func_0032A6F0 on actor `slot`. |
+| [`func_0032D640`](#func_0032d640) | 7 (game_2CB350, game_2CF6A0, game_2D2310, game_2D9980) | Calls actor_place on actor `slot`. |
 | [`battle_attack_roll`](#battle_attack_roll) | 5 (game_2DF9B0, game_2E1850, game_2E2C60, game_353BD0 and 1 more) | The roll half of an attack, called with battle_attack_calc's arguments: battle_attack_roll_hits with the attacker and the target. |
 | [`actor_show`](#actor_show) | 5 (game_2CB350, game_2D2310, game_2D9980, game_2E2C60 and 1 more) | Shows or hides actor `slot` (flag 2) and its stage entry (func_00338EA0) if it is in use. |
 | [`actor_is_idle`](#actor_is_idle) | 5 (game_2CF6A0, game_2DF9B0, game_2E2C60, game_38C400) | True when no animation runs on the actor's transform (xform_is_animating) or on its stage entry. |
@@ -204,9 +204,9 @@ Called from 7 functions in other units (game_2CB350, game_2D2310, game_2D9980, g
 
 `0x32D640`, 32 bytes, C.
 
-Calls func_0032A6F0 on actor `slot`.
+Calls actor_place on actor `slot`.
 
-Called from 7 functions in other units (game_2CB350, game_2CF6A0, game_2D2310, game_2D9980). Calls in other units [`func_0032A6F0`](game_3239B0.md#func_0032a6f0).
+Called from 7 functions in other units (game_2CB350, game_2CF6A0, game_2D2310, game_2D9980). Calls in other units [`actor_place`](game_3239B0.md#actor_place).
 
 ### `actor_show`
 

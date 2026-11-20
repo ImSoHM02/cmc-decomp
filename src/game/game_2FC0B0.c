@@ -96,7 +96,7 @@ typedef struct UnkSceneView {
 extern "C" {
 
 extern UnkSceneView *g_scene;
-extern void *D_00486520;
+extern void *g_effect_list;
 extern u8 g_settings;
 extern f32 D_00493398;
 extern SndSong *g_snd_voice_song;
@@ -135,7 +135,7 @@ void func_002AA630(void *scene, s32 w, s32 h, s32 arg3);
 void func_002AA750(void *scene, s32 which);
 void xform_scale_to(void *pose, igVec4f *scale, s32 time, s32 mode);
 void xform_turn_to_angles(void *pose, igVec4f *angles, s32 time, s32 mode);
-void func_003247F0(void *list, s32 index);
+void effect_list_remove_slot(void *list, s32 index);
 void func_003041B0(void);
 void snd_voice_song_apply_volume(SndSong *volume);
 void snd_cmd_voice_set_volume(void);
@@ -446,9 +446,9 @@ s32 script_op_4162D0_21(void) {
     return 1;
 }
 
-/* Calls func_003247F0 on D_00486520 with the signed byte operand. */
+/* Calls effect_list_remove_slot on g_effect_list with the signed byte operand. */
 s32 script_op_4162D0_22(void) {
-    func_003247F0(D_00486520, (s8)g_script_data.code[g_script_data.pos]);
+    effect_list_remove_slot(g_effect_list, (s8)g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
 }

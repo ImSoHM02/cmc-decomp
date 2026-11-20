@@ -87,7 +87,7 @@ void snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
 extern u16 g_cursor_cell_x;
 extern u16 g_cursor_cell_y;
-s32 func_00328830(void);
+s32 board_cursor_hit_test(void);
 extern u16 g_selected_actor;
 extern u16 D_004934E2;
 extern u16 D_0048FF26;
@@ -342,8 +342,8 @@ s32 script_op_4243C0_20(void) {
     return 1;
 }
 
-extern "C" void func_00326D20(void *marker, u8 x, u8 z);
-extern "C" void func_00328EF0(s32 index, void *pos, s32 arg2, s32 arg3);
+extern "C" void board_marker_move_to_cell(void *marker, u8 x, u8 z);
+extern "C" void board_marker_move_entries(s32 index, void *pos, s32 arg2, s32 arg3);
 extern "C" s32 func_003270B0(void);
 extern "C" f32 D_004FE940;
 
@@ -365,8 +365,8 @@ extern "C" s32 script_op_marker_to_player_cell(void) {
             side = 0;
         }
     }
-    func_00326D20(&g_board_markers, g_battle_state.vars.unk18B[side], g_battle_state.vars.unk18D[side]);
-    func_00328EF0(-1, &D_004FE940, 0, 0);
+    board_marker_move_to_cell(&g_board_markers, g_battle_state.vars.unk18B[side], g_battle_state.vars.unk18D[side]);
+    board_marker_move_entries(-1, &D_004FE940, 0, 0);
     func_003270B0();
     g_script_data.pos++;
     return 1;
@@ -800,14 +800,14 @@ s32 script_op_jump_if_card_type(void) {
     return 1;
 }
 
-/* Script opcode: when func_00328830 holds, jumps by the operand's first offset if the target
+/* Script opcode: when board_cursor_hit_test holds, jumps by the operand's first offset if the target
  * actor (g_selected_actor) belongs to another owner than the current one, is not card 0x115 and stands
  * on a cell with flag 0x40 (counting D_004934E2 up); otherwise jumps by the second offset + 2. */
 extern "C" s32 script_op_jump_if_target_enemy_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *self = &g_board_actors[D_00503230.current];
 
-    if (func_00328830()) {
+    if (board_cursor_hit_test()) {
         UnkActor *target = &g_board_actors[g_selected_actor];
         UnkActorInfo *info = target->info;
 

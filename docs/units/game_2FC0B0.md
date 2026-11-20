@@ -59,6 +59,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_scene` | `0x486518` | (no comment yet) |
+| `g_effect_list` | `0x486520` | (no comment yet) |
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_snd` | `0x49BB80` | (no comment yet) |
 | `g_snd_load_count` | `0x49BD80` | (no comment yet) |
@@ -74,7 +75,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_snd_rpc_buffer` | `0x49D6C0` | (no comment yet) |
 | `g_snd_rpc_client` | `0x49D700` | (no comment yet) |
 
-Not named yet (13): `D_00416350`, `D_00441470`, `D_00486520`, `D_00493398`, `D_0049BF50`, `D_0049C034`, `D_0049D6B8`, `D_004FD740`, `D_004FD780`, `D_004FD850`, `D_004FD8D0`, `D_004FD950`, `D_004FDA10`.
+Not named yet (12): `D_00416350`, `D_00441470`, `D_00493398`, `D_0049BF50`, `D_0049C034`, `D_0049D6B8`, `D_004FD740`, `D_004FD780`, `D_004FD850`, `D_004FD8D0`, `D_004FD950`, `D_004FDA10`.
 
 ## Functions
 
@@ -184,9 +185,9 @@ Listed in `jtbl_004162D0`.
 
 `0x2FC940`, 80 bytes, C.
 
-Calls func_003247F0 on D_00486520 with the signed byte operand.
+Calls effect_list_remove_slot on g_effect_list with the signed byte operand.
 
-Listed in `jtbl_004162D0`. Calls in other units [`func_003247F0`](game_3239B0.md#func_003247f0).
+Listed in `jtbl_004162D0`. Calls in other units [`effect_list_remove_slot`](game_3239B0.md#effect_list_remove_slot).
 
 ### `script_op_4162D0_23`
 

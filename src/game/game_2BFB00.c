@@ -98,14 +98,14 @@ void func_002B4C20(UnkCam *cam, s32 value, s32 arg2, s32 arg3);
 void cam_anim_set_flags(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
-void func_00326140(void **set, s32 index);
+void stage_lights_remove(void **set, s32 index);
 /* The colour as the word scene_set_clear_color takes (game_2CB350's ColorWord). */
 typedef union ColorWord {
     UnkColor color;
     u32 word;
 } ColorWord;
 void scene_set_clear_color(void **set, u32 color);
-void func_003255E0(void *obj, u8 *color, s32 arg2, s32 arg3);
+void stage_light_set_color_rgb(void *obj, u8 *color, s32 arg2, s32 arg3);
 void camera_node_set_points(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
 UnkCamVec *xform_get_angles(void *pose);
 void xform_turn_to_angles(void *pose, UnkCamVec *rot, u16 time, u16 mode);
@@ -1071,17 +1071,17 @@ s32 script_op_415410_5(void) {
     return 1;
 }
 
-/* Script opcode: removes light op[0] of g_light_set (func_00326140), or with 0xFF all 64 except
+/* Script opcode: removes light op[0] of g_light_set (stage_lights_remove), or with 0xFF all 64 except
  * the one of g_board's current index at 0x40; returns 1. */
 s32 script_op_light_remove(void) {
     s32 index = g_script_data.code[g_script_data.pos];
     s32 i = 0;
     if (index != 0xFF) {
-        func_00326140(g_light_set, index);
+        stage_lights_remove(g_light_set, index);
     } else {
         do {
             if (i != g_board->lightIndex) {
-                func_00326140(g_light_set, i);
+                stage_lights_remove(g_light_set, i);
             }
             i++;
         } while (i < 0x40);
@@ -1103,7 +1103,7 @@ s32 script_op_set_clear_color(void) {
     return 1;
 }
 
-/* Script opcode: fades light g_board 0x40 of g_light_set to RGB op[0..2] (func_003255E0), when
+/* Script opcode: fades light g_board 0x40 of g_light_set to RGB op[0..2] (stage_light_set_color_rgb), when
  * that light exists; returns 1. */
 s32 script_op_light_set_color(void) {
     void *obj = g_light_set[g_board->lightIndex];
@@ -1114,7 +1114,7 @@ s32 script_op_light_set_color(void) {
     color[2] = op[2];
     color[3] = 0xFF;
     if (obj != NULL) {
-        func_003255E0(obj, color, 0, 0);
+        stage_light_set_color_rgb(obj, color, 0, 0);
     }
     g_script_data.pos += 3;
     return 1;

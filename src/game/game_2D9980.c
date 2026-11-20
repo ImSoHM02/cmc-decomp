@@ -75,14 +75,14 @@ void *operator_new(u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 extern UnkAttackNames D_00504090;
 extern UnkAngleTable D_004158C0;
-extern void *D_00486520;
+extern void *g_effect_list;
 f32 *xform_get_angles(UnkActor *actor);
 void xform_turn_to_angles(UnkActor *actor, igVec4f *rot, s32 c, s32 d);
 void func_0032D640(s32 id, igVec4f *pos, f32 angle);
-void func_00324890(void *a, u16 b);
-void func_00324DA0(void *a, u16 b, s32 c);
-void func_00324E50(void *a, u16 b, s32 c);
-void func_00324F70(void *a, u16 b, f32 c);
+void effect_list_remove_id(void *a, u16 b);
+void effect_list_set_entry(void *a, u16 b, s32 c);
+void effect_list_show(void *a, u16 b, s32 c);
+void effect_list_set_value(void *a, u16 b, f32 c);
 void anim_stop_in_range(UnkActor *actor, f32 *y);
 s32 anim_update_in_range(UnkActor *actor, f32 *y, s32 c, f32 d);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
@@ -151,7 +151,7 @@ extern f32 D_004FE940;
 extern f32 D_004FE944;
 extern f32 D_004FE948;
 void func_002DBD90(u8 *x, u8 *z);
-void func_00326D20(void *marker, u8 x, u8 z);
+void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 }
 s32 script_op_4157B0_34(void); s32 script_op_4157B0_35(void); s32 script_op_4157B0_36(void); s32 func_002DB680(void);
 s32 script_op_actor_wait_track(void); s32 script_op_4157B0_39(void); s32 script_op_4157B0_40(void); s32 script_op_4157B0_41(void);
@@ -756,7 +756,7 @@ s32 script_op_4157B0_43(void) {
             g_actor_set.menu.unk04 = 0;
             g_actor_set.menu.count = 1;
             func_002DBD90(&x, &z);
-            func_00326D20(g_board_markers, x, z);
+            board_marker_move_to_cell(g_board_markers, x, z);
             pos.x = D_004FE940;
             pos.y = D_004FE944;
             pos.z = D_004FE948;
@@ -862,8 +862,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_46);
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_47);
 
 #ifdef NON_MATCHING
-/* For each present actor op[1] names (as script_op_4157B0_46), calls one of four D_00486520
- * functions on its entry by op[0] (func_00324890, func_00324DA0, func_00324E50, func_00324F70; the
+/* For each present actor op[1] names (as script_op_4157B0_46), calls one of four g_effect_list
+ * functions on its entry by op[0] (effect_list_remove_id, effect_list_set_entry, effect_list_show, effect_list_set_value; the
  * last three with op[2]). */
 s32 script_op_4157B0_48(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -878,16 +878,16 @@ s32 script_op_4157B0_48(void) {
 
             switch (op[0]) {
             case 1:
-                func_00324DA0(D_00486520, entry, op[2]);
+                effect_list_set_entry(g_effect_list, entry, op[2]);
                 break;
             case 0:
-                func_00324890(D_00486520, entry);
+                effect_list_remove_id(g_effect_list, entry);
                 break;
             case 2:
-                func_00324E50(D_00486520, entry, op[2]);
+                effect_list_show(g_effect_list, entry, op[2]);
                 break;
             case 3:
-                func_00324F70(D_00486520, entry, (u32)op[2]);
+                effect_list_set_value(g_effect_list, entry, (u32)op[2]);
                 break;
             }
         }
