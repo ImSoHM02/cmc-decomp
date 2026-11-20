@@ -12894,9 +12894,8 @@ void igDirEntry::setRef(void* arg) {
     _ref = arg;
 }
 
-/* Base body of slot 0x58 (igObjectDirEntry adds a reference to an object argument the
-   declaration lacks): does nothing. */
-void igDirEntry::vfunc58() {
+/* Base body of slot 0x58 (igObjectDirEntry adds a reference to the object): does nothing. */
+void igDirEntry::vfunc58(igObject* object) {
 }
 
 /* Base body of slot 0x5C (igObjectDirEntry releases the object): does nothing. */
@@ -23348,9 +23347,12 @@ void igObjectDirEntry::vfunc6C(igIGBFile* file) {
     }
 }
 
-/* Adds a reference to the object in its first argument, when non-NULL (the declaration takes
-   none; slot 0x5C releases). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__16igObjectDirEntryFv);
+/* Adds a reference to the object it is given (slot 0x5C releases it). */
+void igObjectDirEntry::vfunc58(igObject* object) {
+    if (object) {
+        igObjectRef::addRef(object);
+    }
+}
 
 /* Releases the object it is given. */
 void igObjectDirEntry::vfunc5C(igObject* object) {

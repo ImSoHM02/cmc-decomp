@@ -31,9 +31,9 @@ rom:0x30B8FC reloc:MIPS_NONE symbol:none
 rom:0x31DF5C reloc:MIPS_NONE symbol:none
 
 // g_board_marker (BoardMarker, 0x80 bytes, include/game/board.h): the split labelled its fields
-// D_004FE924-D_004FE970 between the named g_cursor_cell_x/y, g_selected_actor and
-// g_board_marker_flags, so the size attribute alone stops at 0x10; every reference to those
-// labels is written against the object (fold14; build/fold14/relocgen.py in the lane).
+// D_004FE924-D_004FE970 and named some (g_cursor_cell_x/y, g_selected_actor, g_board_marker_flags),
+// so the size attribute alone stops at 0x10; every reference to a label inside it is written
+// against the object (fold14 the D_ labels, fold15 the named ones; build/fold15/relocgen.py in the lane).
 rom:0x1BDD94 reloc:MIPS_HI16 symbol:g_board_marker addend:0x56
 rom:0x1BDD98 reloc:MIPS_LO16 symbol:g_board_marker addend:0x56
 rom:0x1BDDEC reloc:MIPS_HI16 symbol:g_board_marker addend:0x56
