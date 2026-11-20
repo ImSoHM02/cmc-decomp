@@ -1289,25 +1289,25 @@ s32 func_003A55B0(void) {
     return jtbl_004243C0[g_script_data.args[0]]();
 }
 
-/* Step 0 of func_003A55B0's table: sets the board's own stage entry (index at g_board 0xC8) from
+/* Step 0 of func_003A55B0's table: sets the stage entry kept at g_board 0xC8 (unkC8) from
  * op[1], or with op[2] 0 stops it (stage_entry_stop) and sets 0xC8 to -1; 3 bytes, returns 1 when
  * done and 0x80 while waiting.
  * - step 0: creates entry 0x1A0000 | op[1] with bits 0x60000000 (stage_entry_create) into 0xC8;
  * - step 1: once its scene is built (scene_is_built), turns depth writes off in its igAttrSet
  *   (attrlist_add_depth_write_state) and sets its clip (actor_set_clip); on stage 0x31 (battle var
- *   0x146) also clips six of the board entries listed at g_board 0xE0 (items 0, 1, 6, 7, 10 and 11)
+ *   0x146) also clips six of the board's entrySlots (items 0, 1, 6, 7, 10 and 11)
  *   and fades them to alpha 0 over 20 frames (func_0033A190). */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_0);
 
-/* Step 1 of func_003A55B0's table: switches between the board and the board's stage entry
+/* Step 1 of func_003A55B0's table: switches between the board and the stage entry
  * (g_board 0xC8, made by script_op_board_stage_entry_set) by op[0], fading over op[2] frames;
  * 3 bytes, returns 1.
  * - 1: saves the board's colours (board_save_colors), puts the entry at g_current_actor
  *   (xform_move_to), shows it and starts its tracks (entry_chain_track_setup), fades it in and
  *   the board out (func_0033A190, board_set_alpha), sets the camera's near plane to 1.0
  *   (camera_node_set_near), scene_traversal_set_mode2, clips the entry and sets g_board bit 0x10000;
- * - 2: scene traversal modes 1 and 0, hides the board entry 0xD8 and the 0xDC entries listed at
- *   0xE0, keeping in D_005055C8 which were shown (entry byte 0xFE);
+ * - 2: scene traversal modes 1 and 0, hides the board's own entry (entrySlot) and the idCount
+ *   entries of entrySlots, keeping in D_005055C8 which were shown (entry byte 0xFE);
  * - 0: shows those entries again, fades the stage entry out and the board in, near plane 6.0,
  *   board_restore_colors and clears bit 0x10000. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_1);
