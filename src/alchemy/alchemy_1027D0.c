@@ -1,3 +1,10 @@
+/* Visual attributes (handbook 2.5): the render states of Alchemy's scene graph. Each state is an
+   igAttr object (alpha test, blending, culling, depth, fog, lights, material, matrices, textures,
+   viewport, geometry and so on) whose slot 0x58 applies it to a visual context and slot 0x60
+   reads the context's current state back into it. The file also holds the attribute lists, the
+   shared attribute pool that keeps one copy of each equal attribute, the default managers that
+   make an attribute class's default (from the visual context or plain), igTextureInfo (texture
+   names for the IGB writer) and the typed-list and igRef template instances these classes use. */
 #include "common.h"
 #include <math.h>
 /* tools/alchemy_twins.py: begin */
@@ -99,9 +106,11 @@
 
 /* Functions another file names by address, and the module-init function. */
 extern "C" void func_001027D0();
+/* Returns igObjectList's meta object as it is. */
 extern "C" igMetaObject* func_00103700();
 extern "C" void func_00105090();
 extern "C" void func_00105D40();
+/* Returns igObject's meta object as it is. */
 extern "C" igMetaObject* func_00107F30();
 extern "C" void func_00108430();
 extern "C" void func_0010E2C0();
@@ -155,12 +164,16 @@ extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
 #include "alchemy/igModelViewMatrixAttr.h"
 #include "alchemy/igAttrPool.h"
 extern "C" void func_00114520();
+/* Reads the registry flag "enableIgTextureAttrFastApply" (default false) and hands it to
+   0x114110. */
 extern "C" void func_001141C0();
 extern "C" void func_00113150();
 extern "C" void func_001131F0();
 extern "C" void func_0010FC10();
 extern "C" void func_0010FBB0();
 extern "C" void func_0010F290();
+/* Gives a non-abstract class derived from igAttr the next attribute index (the counter at
+   D_0046E804) in its meta `_id`; other classes are left alone. */
 extern "C" void func_0010F340(igMetaObject* meta);
 extern "C" void func_0010EBE0();
 extern "C" void func_00108430();
@@ -192,6 +205,8 @@ extern "C" const char D_00425880[]; /* "_image" */
 extern "C" char D_003ED758[]; /* "__T_IMG " */
 extern "C" const char D_00426358[]; /* "%s%s" */
 extern "C" igMemoryPool* func_00160E30(igObject* object);
+/* Returns the shared attribute pool (D_0046F2B8), creating it in the 0x1523F0 memory pool on
+   first use. */
 extern "C" igAttrPool* func_0010FB20();
 extern "C" igRef<igAttr> func_0010F4F0(igAttrPool* pool, igRef<igAttr> attr);
 extern const float D_004373E0[4];
@@ -219,6 +234,8 @@ static bool sModuleInitialised;
 
 extern "C" void func_0014CB20(igMetaField* field, int value);
 extern "C" void func_0015E080(void (*function)());
+/* Builds a matrix from four rows and returns it by value (the default of the matrix meta fields
+   in the arkRegisterFields functions). */
 extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3);
 extern "C" igMetaEnum* func_00134EA0();
 extern "C" igMetaEnum* func_001916F0();
@@ -251,17 +268,23 @@ extern "C" void func_0013C700(igMetaField* field, double value);
 
 
 
+/* The file's module init, which every arkRegister in the file runs first. Only the flag that
+   makes it run once is left. */
 extern "C" void func_001027D0() {
     if (!sModuleInitialised) {
         sModuleInitialised = true;
     }
 }
 
+/* Registers igVisualContextAttrDefaultManager when needed and returns a new instance made in the
+   given memory pool. */
 igVisualContextAttrDefaultManager* igVisualContextAttrDefaultManager::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igVisualContextAttrDefaultManager*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igVisualContextAttrDefaultManager (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igVisualContextAttrDefaultManager::instantiateVtable() {
     igVisualContextAttrDefaultManager* object = new (0) igVisualContextAttrDefaultManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -269,10 +292,14 @@ void* igVisualContextAttrDefaultManager::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igVisualContextAttrDefaultManager by handing its arkRegister to the meta system
+   (0x15E780). */
 void igVisualContextAttrDefaultManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igVisualContextAttrDefaultManager's meta
+   object (base igAttrDefaultManager, instance size 0xC). */
 igObjectRef igVisualContextAttrDefaultManager::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
     func_001027D0();
@@ -283,6 +310,8 @@ igObjectRef igVisualContextAttrDefaultManager::arkRegister() {
     return list;
 }
 
+/* Returns igVisualContextAttrDefaultManager's meta object, registering the class first when it is
+   not registered yet. */
 igMetaObject* igVisualContextAttrDefaultManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -290,12 +319,16 @@ igMetaObject* igVisualContextAttrDefaultManager::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igAttrDefaultManager's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igAttrDefaultManager::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igVisualContextAttrDefaultManager_k_visualContext;
 
+/* Adds igVisualContextAttrDefaultManager's own meta-fields after the inherited ones:
+   `_visualContext` (object references of igVisualContext). */
 void igVisualContextAttrDefaultManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_visualContext"};
@@ -317,10 +350,13 @@ void igVisualContextAttrDefaultManager::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igVisualAttribute by handing its arkRegister to the meta system (0x15E780). */
 void igVisualAttribute::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igVisualAttribute's meta object (base
+   igAttr, instance size 0xC, abstract). */
 igObjectRef igVisualAttribute::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(true, &_Meta, igAttr::arkRegister, igAttr::getStaticMeta,
@@ -329,6 +365,8 @@ igObjectRef igVisualAttribute::arkRegister() {
     return list;
 }
 
+/* Returns igVisualAttribute's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igVisualAttribute::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -336,10 +374,13 @@ igMetaObject* igVisualAttribute::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igAttr's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igAttr::getStaticMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igViewportAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igViewportAttr::instantiateVtable() {
     igViewportAttr* object = new (0) igViewportAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -347,10 +388,13 @@ void* igViewportAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igViewportAttr by handing its arkRegister to the meta system (0x15E780). */
 void igViewportAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igViewportAttr's meta object (base
+   igVisualAttribute, instance size 0x28; depends on igScissorExt). */
 igObjectRef igViewportAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igScissorExt::registerClass, NULL};
     func_001027D0();
@@ -361,6 +405,8 @@ igObjectRef igViewportAttr::arkRegister() {
     return list;
 }
 
+/* Returns igViewportAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igViewportAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -368,6 +414,8 @@ igMetaObject* igViewportAttr::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igVisualAttribute's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igVisualAttribute::getStaticMeta() {
     return _Meta;
 }
@@ -380,6 +428,8 @@ igMetaField* igViewportAttr_k_scissorExt;
 igMetaField* igViewportAttr_k_nearZ;
 igMetaField* igViewportAttr_k_farZ;
 
+/* Adds igViewportAttr's own meta-fields after the inherited ones: `_x`, `_y`, `_w`, `_h`,
+   `_scissorExt`, `_nearZ`, `_farZ` (object references of igScissorExt). */
 void igViewportAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011EDB0, func_00127010, func_00127010};
     static const char* names[] = {"_x", "_y", "_w", "_h", "_scissorExt", "_nearZ", "_farZ"};
@@ -405,10 +455,18 @@ void igViewportAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Deleting destructor of a counted string (igStringRef): drops one count in the string's header
+   and hands the string back to its pool block (0x16BEE0) at zero, then frees the holder when the
+   flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", __dt__11igStringRefFv);
 
+/* Deleting destructor of the template instance igRef<igUnsignedIntList>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001030C0);
 
+/* Builds a throwaway igVertexBlendStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igVertexBlendStateAttr::instantiateVtable() {
     igVertexBlendStateAttr* object = new (0) igVertexBlendStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -416,10 +474,13 @@ void* igVertexBlendStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igVertexBlendStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igVertexBlendStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igVertexBlendStateAttr's meta object
+   (base igVisualAttribute, instance size 0x10). */
 igObjectRef igVertexBlendStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -429,6 +490,8 @@ igObjectRef igVertexBlendStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igVertexBlendStateAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igVertexBlendStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -438,6 +501,7 @@ igMetaObject* igVertexBlendStateAttr::getClassMeta() {
 
 igMetaField* igVertexBlendStateAttr_k_enabled;
 
+/* Adds igVertexBlendStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igVertexBlendStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -450,11 +514,15 @@ void igVertexBlendStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igVertexBlendMatrixListAttr when needed and returns a new instance made in the given
+   memory pool. */
 igVertexBlendMatrixListAttr* igVertexBlendMatrixListAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igVertexBlendMatrixListAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igVertexBlendMatrixListAttr (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igVertexBlendMatrixListAttr::instantiateVtable() {
     igVertexBlendMatrixListAttr* object = new (0) igVertexBlendMatrixListAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -462,10 +530,13 @@ void* igVertexBlendMatrixListAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igVertexBlendMatrixListAttr by handing its arkRegister to the meta system (0x15E780). */
 void igVertexBlendMatrixListAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igVertexBlendMatrixListAttr's meta object
+   (base igVisualAttribute, instance size 0x9C; depends on igMatrixObjectList). */
 igObjectRef igVertexBlendMatrixListAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMatrixObjectList::registerClass, NULL};
     func_001027D0();
@@ -476,6 +547,8 @@ igObjectRef igVertexBlendMatrixListAttr::arkRegister() {
     return list;
 }
 
+/* Returns igVertexBlendMatrixListAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igVertexBlendMatrixListAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -491,6 +564,10 @@ igMetaField* igVertexBlendMatrixListAttr_k_isSkeletonTransformIdentity;
 igMetaField* igVertexBlendMatrixListAttr_k_isSkeletonTransformSet;
 igMetaField* igVertexBlendMatrixListAttr_k_currentMatrixCount;
 
+/* Adds igVertexBlendMatrixListAttr's own meta-fields after the inherited ones: `_matrixList`,
+   `_skeletonTransform`, `_skeletonInverseTransform`, `_matrixCache`,
+   `_isSkeletonTransformIdentity`, `_isSkeletonTransformSet`, `_currentMatrixCount` (object
+   references of igMatrixObjectList). */
 void igVertexBlendMatrixListAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_0011D500, func_0012FF10, func_0012FF10, func_001252B0};
     static const char* names[] = {"_matrixList", "_skeletonTransform", "_skeletonInverseTransform", "_matrixCache", "_isSkeletonTransformIdentity", "_isSkeletonTransformSet", "_currentMatrixCount"};
@@ -529,15 +606,20 @@ void igVertexBlendMatrixListAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Returns igObjectList's meta object as it is. */
 extern "C" igMetaObject* func_00103700() {
     return igObjectList::_Meta;
 }
 
+/* Registers igVertexBlendMatrixAttr when needed and returns a new instance made in the given
+   memory pool. */
 igVertexBlendMatrixAttr* igVertexBlendMatrixAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igVertexBlendMatrixAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igVertexBlendMatrixAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igVertexBlendMatrixAttr::instantiateVtable() {
     igVertexBlendMatrixAttr* object = new (0) igVertexBlendMatrixAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -545,10 +627,13 @@ void* igVertexBlendMatrixAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igVertexBlendMatrixAttr by handing its arkRegister to the meta system (0x15E780). */
 void igVertexBlendMatrixAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igVertexBlendMatrixAttr's meta object
+   (base igVisualAttribute, instance size 0x50). */
 igObjectRef igVertexBlendMatrixAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -558,6 +643,8 @@ igObjectRef igVertexBlendMatrixAttr::arkRegister() {
     return list;
 }
 
+/* Returns igVertexBlendMatrixAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igVertexBlendMatrixAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -568,6 +655,7 @@ igMetaObject* igVertexBlendMatrixAttr::getClassMeta() {
 igMetaField* igVertexBlendMatrixAttr_k_m;
 igMetaField* igVertexBlendMatrixAttr_k_blendMatID;
 
+/* Adds igVertexBlendMatrixAttr's own meta-fields after the inherited ones: `_m`, `_blendMatID`. */
 void igVertexBlendMatrixAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_00116CD0};
     static const char* names[] = {"_m", "_blendMatID"};
@@ -589,15 +677,20 @@ void igVertexBlendMatrixAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a matrix from four rows and returns it by value (the default of the matrix meta fields
+   in the arkRegisterFields functions). */
 extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3) {
     return igMatrix44f(row0, row1, row2, row3);
 }
 
+/* Registers igTimeAttr when needed and returns a new instance made in the given memory pool. */
 igTimeAttr* igTimeAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igTimeAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igTimeAttr (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igTimeAttr::instantiateVtable() {
     igTimeAttr* object = new (0) igTimeAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -605,10 +698,13 @@ void* igTimeAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTimeAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTimeAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTimeAttr's meta object (base
+   igVisualAttribute, instance size 0x18). */
 igObjectRef igTimeAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -617,6 +713,7 @@ igObjectRef igTimeAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTimeAttr's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igTimeAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -626,6 +723,7 @@ igMetaObject* igTimeAttr::getClassMeta() {
 
 igMetaField* igTimeAttr_k_time;
 
+/* Adds igTimeAttr's own meta-fields after the inherited ones: `_time`. */
 void igTimeAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igLongMetaField::instantiateFromPool};
     static const char* names[] = {"_time"};
@@ -639,6 +737,8 @@ void igTimeAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igTextureUnloadAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureUnloadAttr::instantiateVtable() {
     igTextureUnloadAttr* object = new (0) igTextureUnloadAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -646,10 +746,13 @@ void* igTextureUnloadAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureUnloadAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTextureUnloadAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureUnloadAttr's meta object (base
+   igVisualAttribute, instance size 0x14; depends on igTextureAttr). */
 igObjectRef igTextureUnloadAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igTextureAttr::registerClass, NULL};
     func_001027D0();
@@ -660,6 +763,8 @@ igObjectRef igTextureUnloadAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTextureUnloadAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igTextureUnloadAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -670,6 +775,8 @@ igMetaObject* igTextureUnloadAttr::getClassMeta() {
 igMetaField* igTextureUnloadAttr_k_texture;
 igMetaField* igTextureUnloadAttr_k_unitID;
 
+/* Adds igTextureUnloadAttr's own meta-fields after the inherited ones: `_texture`, `_unitID`
+   (object references of igTextureAttr). */
 void igTextureUnloadAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_001252B0};
     static const char* names[] = {"_texture", "_unitID"};
@@ -692,11 +799,15 @@ void igTextureUnloadAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igTextureStateAttr when needed and returns a new instance made in the given memory
+   pool. */
 igTextureStateAttr* igTextureStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igTextureStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igTextureStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureStateAttr::instantiateVtable() {
     igTextureStateAttr* object = new (0) igTextureStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -704,10 +815,13 @@ void* igTextureStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTextureStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureStateAttr's meta object (base
+   igVisualAttribute, instance size 0x14). */
 igObjectRef igTextureStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -717,6 +831,8 @@ igObjectRef igTextureStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTextureStateAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igTextureStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -727,6 +843,7 @@ igMetaObject* igTextureStateAttr::getClassMeta() {
 igMetaField* igTextureStateAttr_k_enabled;
 igMetaField* igTextureStateAttr_k_unitID;
 
+/* Adds igTextureStateAttr's own meta-fields after the inherited ones: `_enabled`, `_unitID`. */
 void igTextureStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_001252B0};
     static const char* names[] = {"_enabled", "_unitID"};
@@ -742,11 +859,15 @@ void igTextureStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igTextureMatrixStateAttr when needed and returns a new instance made in the given
+   memory pool. */
 igTextureMatrixStateAttr* igTextureMatrixStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igTextureMatrixStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igTextureMatrixStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureMatrixStateAttr::instantiateVtable() {
     igTextureMatrixStateAttr* object = new (0) igTextureMatrixStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -754,10 +875,13 @@ void* igTextureMatrixStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureMatrixStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTextureMatrixStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureMatrixStateAttr's meta object
+   (base igVisualAttribute, instance size 0x14). */
 igObjectRef igTextureMatrixStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -767,6 +891,8 @@ igObjectRef igTextureMatrixStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTextureMatrixStateAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igTextureMatrixStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -777,6 +903,8 @@ igMetaObject* igTextureMatrixStateAttr::getClassMeta() {
 igMetaField* igTextureMatrixStateAttr_k_enabled;
 igMetaField* igTextureMatrixStateAttr_k_unitID;
 
+/* Adds igTextureMatrixStateAttr's own meta-fields after the inherited ones: `_enabled`,
+   `_unitID`. */
 void igTextureMatrixStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_001252B0};
     static const char* names[] = {"_enabled", "_unitID"};
@@ -792,11 +920,15 @@ void igTextureMatrixStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igTextureMatrixAttr when needed and returns a new instance made in the given memory
+   pool. */
 igTextureMatrixAttr* igTextureMatrixAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igTextureMatrixAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igTextureMatrixAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureMatrixAttr::instantiateVtable() {
     igTextureMatrixAttr* object = new (0) igTextureMatrixAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -804,10 +936,13 @@ void* igTextureMatrixAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureMatrixAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTextureMatrixAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureMatrixAttr's meta object (base
+   igVisualAttribute, instance size 0x54). */
 igObjectRef igTextureMatrixAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -817,6 +952,8 @@ igObjectRef igTextureMatrixAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTextureMatrixAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igTextureMatrixAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -829,6 +966,8 @@ igMetaField* igTextureMatrixAttr_k_unitID;
 igMetaField* igTextureMatrixAttr_k_outputElementCount;
 igMetaField* igTextureMatrixAttr_k_isProjective;
 
+/* Adds igTextureMatrixAttr's own meta-fields after the inherited ones: `_m`, `_unitID`,
+   `_outputElementCount`, `_isProjective`. */
 void igTextureMatrixAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_001252B0, func_0011B460, func_0012FF10};
     static const char* names[] = {"_m", "_unitID", "_outputElementCount", "_isProjective"};
@@ -852,6 +991,8 @@ void igTextureMatrixAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igTextureInfo (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureInfo::instantiateVtable() {
     igTextureInfo* object = new (0) igTextureInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -859,10 +1000,13 @@ void* igTextureInfo::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureInfo by handing its arkRegister to the meta system (0x15E780). */
 void igTextureInfo::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureInfo's meta object (base igInfo,
+   instance size 0x18; depends on igTextureList). */
 igObjectRef igTextureInfo::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igTextureList::registerClass, NULL};
     func_001027D0();
@@ -872,6 +1016,7 @@ igObjectRef igTextureInfo::arkRegister() {
     return list;
 }
 
+/* Returns igTextureInfo's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igTextureInfo::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -879,12 +1024,15 @@ igMetaObject* igTextureInfo::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igInfo's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igInfo::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igTextureInfo_k_textureList;
 
+/* Adds igTextureInfo's own meta-fields after the inherited ones: `_textureList` (object
+   references of igTextureList). */
 void igTextureInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_textureList"};
@@ -904,11 +1052,15 @@ void igTextureInfo::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igTextureFunctionAttr when needed and returns a new instance made in the given memory
+   pool. */
 igTextureFunctionAttr* igTextureFunctionAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igTextureFunctionAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igTextureFunctionAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureFunctionAttr::instantiateVtable() {
     igTextureFunctionAttr* object = new (0) igTextureFunctionAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -916,10 +1068,13 @@ void* igTextureFunctionAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureFunctionAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTextureFunctionAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureFunctionAttr's meta object (base
+   igVisualAttribute, instance size 0x28). */
 igObjectRef igTextureFunctionAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -929,6 +1084,8 @@ igObjectRef igTextureFunctionAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTextureFunctionAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igTextureFunctionAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -944,6 +1101,8 @@ igMetaField* igTextureFunctionAttr_k_type;
 igMetaField* igTextureFunctionAttr_k_call_state;
 igMetaField* igTextureFunctionAttr_k_functionType;
 
+/* Adds igTextureFunctionAttr's own meta-fields after the inherited ones: `_mode`, `_unitID`,
+   `_arg0`, `_arg1`, `_type`, `_call_state`, `_functionType`. */
 void igTextureFunctionAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_001252B0, func_00128E30, func_00128E30, func_00128E30, (igMetaFieldFactory)igUnsignedCharMetaField::instantiateFromPool, func_00128E30};
     static const char* names[] = {"_mode", "_unitID", "_arg0", "_arg1", "_type", "_call_state", "_functionType"};
@@ -988,6 +1147,8 @@ void igTextureFunctionAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* igTextureFunctionAttr's arkRegister hook: runs 0x114520, which gives the `_mode` field its
+   enum. */
 void func_00105090() {
     func_00114520();
 }
@@ -1012,6 +1173,8 @@ extern "C" igMetaEnum* func_001050A0() {
     return sApplyTypeMetaEnum;
 }
 
+/* Builds a throwaway igTextureCubeAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureCubeAttr::instantiateVtable() {
     igTextureCubeAttr* object = new (0) igTextureCubeAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1019,10 +1182,13 @@ void* igTextureCubeAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureCubeAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTextureCubeAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureCubeAttr's meta object (base
+   igTextureAttr, instance size 0x68; depends on igImage). */
 igObjectRef igTextureCubeAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igImage::registerClass, NULL};
     func_001027D0();
@@ -1033,6 +1199,8 @@ igObjectRef igTextureCubeAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTextureCubeAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igTextureCubeAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1040,6 +1208,8 @@ igMetaObject* igTextureCubeAttr::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igTextureAttr's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igTextureAttr::getStaticMeta() {
     return _Meta;
 }
@@ -1048,6 +1218,8 @@ igMetaField* igTextureCubeAttr_k_cubeImage;
 igMetaField* igTextureCubeAttr_k_applyType;
 igMetaField* igTextureCubeAttr_k_unused;
 
+/* Adds igTextureCubeAttr's own meta-fields after the inherited ones: `_cubeImage`, `_applyType`,
+   `_unused` (object references of igImage). */
 void igTextureCubeAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igObjectRefArrayMetaField::instantiateFromPool, func_00128E30, func_001252B0};
     static const char* names[] = {"_cubeImage", "_applyType", "_unused"};
@@ -1072,11 +1244,15 @@ void igTextureCubeAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igTextureCoordSourceAttr when needed and returns a new instance made in the given
+   memory pool. */
 igTextureCoordSourceAttr* igTextureCoordSourceAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igTextureCoordSourceAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igTextureCoordSourceAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureCoordSourceAttr::instantiateVtable() {
     igTextureCoordSourceAttr* object = new (0) igTextureCoordSourceAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1084,10 +1260,13 @@ void* igTextureCoordSourceAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureCoordSourceAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTextureCoordSourceAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureCoordSourceAttr's meta object
+   (base igVisualAttribute, instance size 0x18). */
 igObjectRef igTextureCoordSourceAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1097,6 +1276,8 @@ igObjectRef igTextureCoordSourceAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTextureCoordSourceAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igTextureCoordSourceAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1108,6 +1289,8 @@ igMetaField* igTextureCoordSourceAttr_k_mode;
 igMetaField* igTextureCoordSourceAttr_k_texCoordIndex;
 igMetaField* igTextureCoordSourceAttr_k_unitID;
 
+/* Adds igTextureCoordSourceAttr's own meta-fields after the inherited ones: `_mode`,
+   `_texCoordIndex`, `_unitID`. */
 void igTextureCoordSourceAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_001252B0, func_001252B0};
     static const char* names[] = {"_mode", "_texCoordIndex", "_unitID"};
@@ -1128,11 +1311,15 @@ void igTextureCoordSourceAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igTextureBindAttr when needed and returns a new instance made in the given memory
+   pool. */
 igTextureBindAttr* igTextureBindAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igTextureBindAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igTextureBindAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureBindAttr::instantiateVtable() {
     igTextureBindAttr* object = new (0) igTextureBindAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1140,10 +1327,13 @@ void* igTextureBindAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureBindAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTextureBindAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureBindAttr's meta object (base
+   igVisualAttribute, instance size 0x14; depends on igTextureAttr). */
 igObjectRef igTextureBindAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igTextureAttr::registerClass, NULL};
     func_001027D0();
@@ -1154,6 +1344,8 @@ igObjectRef igTextureBindAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTextureBindAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igTextureBindAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1164,6 +1356,8 @@ igMetaObject* igTextureBindAttr::getClassMeta() {
 igMetaField* igTextureBindAttr_k_texture;
 igMetaField* igTextureBindAttr_k_unitID;
 
+/* Adds igTextureBindAttr's own meta-fields after the inherited ones: `_texture`, `_unitID`
+   (object references of igTextureAttr). */
 void igTextureBindAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_001252B0};
     static const char* names[] = {"_texture", "_unitID"};
@@ -1185,15 +1379,20 @@ void igTextureBindAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* igTextureBindAttr's arkRegister hook: runs 0x1141C0, which picks the fast or the normal apply
+   path from the registry. */
 void func_00105D40() {
     func_001141C0();
 }
 
+/* Registers igTextureAttr when needed and returns a new instance made in the given memory pool. */
 igTextureAttr* igTextureAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igTextureAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igTextureAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureAttr::instantiateVtable() {
     igTextureAttr* object = new (0) igTextureAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1201,10 +1400,14 @@ void* igTextureAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTextureAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureAttr's meta object (base
+   igVisualAttribute, instance size 0x48; depends on igImage and igTextureUnloadAttr and
+   igImageMipMapList). */
 igObjectRef igTextureAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igImage::registerClass, igTextureUnloadAttr::registerClass, igImageMipMapList::registerClass, func_00191EC0, NULL};
     func_001027D0();
@@ -1215,6 +1418,7 @@ igObjectRef igTextureAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTextureAttr's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igTextureAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1238,6 +1442,10 @@ igMetaField* igTextureAttr_k_imageMipMaps;
 igMetaField* igTextureAttr_k_vc;
 igMetaField* igTextureAttr_k_videoBuffer;
 
+/* Adds igTextureAttr's own meta-fields after the inherited ones: `_bColor`, `_magFilter`,
+   `_minFilter`, `_wrapS`, `_wrapT`, `_texId`, `_mipmapMode`, `_source`, `_image`, `_paging`,
+   `_tu`, `_imageCount`, `_imageMipMaps`, `_vc`, `_videoBuffer` (object references of igImage,
+   igTextureUnloadAttr, igImageMipMapList, igVisualContext). */
 void igTextureAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00117A90, func_00128E30, func_00128E30, func_00128E30, func_00128E30, func_001252B0, func_00128E30, func_00128E30, func_0011EDB0, func_0012FF10, func_0011EDB0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011D500};
     static const char* names[] = {"_bColor", "_magFilter", "_minFilter", "_wrapS", "_wrapT", "_texId", "_mipmapMode", "_source", "_image", "_paging", "_tu", "_imageCount", "_imageMipMaps", "_vc", "_videoBuffer"};
@@ -1335,6 +1543,8 @@ void igTextureAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igImageMipMapList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igImageMipMapList::instantiateVtable() {
     igImageMipMapList* object = new (0) igImageMipMapList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1342,10 +1552,13 @@ void* igImageMipMapList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igImageMipMapList by handing its arkRegister to the meta system (0x15E780). */
 void igImageMipMapList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igImageMipMapList's meta object (base
+   igObjectList, instance size 0x14; depends on igImage). */
 igObjectRef igImageMipMapList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igImage::registerClass, NULL};
     func_001027D0();
@@ -1355,6 +1568,8 @@ igObjectRef igImageMipMapList::arkRegister() {
     return list;
 }
 
+/* Returns igImageMipMapList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igImageMipMapList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1362,11 +1577,15 @@ igMetaObject* igImageMipMapList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igTexGenMatrixAttr when needed and returns a new instance made in the given memory
+   pool. */
 igTexGenMatrixAttr* igTexGenMatrixAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igTexGenMatrixAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igTexGenMatrixAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTexGenMatrixAttr::instantiateVtable() {
     igTexGenMatrixAttr* object = new (0) igTexGenMatrixAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1374,10 +1593,13 @@ void* igTexGenMatrixAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTexGenMatrixAttr by handing its arkRegister to the meta system (0x15E780). */
 void igTexGenMatrixAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTexGenMatrixAttr's meta object (base
+   igVisualAttribute, instance size 0x50). */
 igObjectRef igTexGenMatrixAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1387,6 +1609,8 @@ igObjectRef igTexGenMatrixAttr::arkRegister() {
     return list;
 }
 
+/* Returns igTexGenMatrixAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igTexGenMatrixAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1397,6 +1621,7 @@ igMetaObject* igTexGenMatrixAttr::getClassMeta() {
 igMetaField* igTexGenMatrixAttr_km;
 igMetaField* igTexGenMatrixAttr_k_unitID;
 
+/* Adds igTexGenMatrixAttr's own meta-fields after the inherited ones: `m`, `_unitID`. */
 void igTexGenMatrixAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_001252B0};
     static const char* names[] = {"m", "_unitID"};
@@ -1418,6 +1643,8 @@ void igTexGenMatrixAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igStencilStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igStencilStateAttr::instantiateVtable() {
     igStencilStateAttr* object = new (0) igStencilStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1425,10 +1652,13 @@ void* igStencilStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStencilStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igStencilStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStencilStateAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igStencilStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1438,6 +1668,8 @@ igObjectRef igStencilStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igStencilStateAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igStencilStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1447,6 +1679,7 @@ igMetaObject* igStencilStateAttr::getClassMeta() {
 
 igMetaField* igStencilStateAttr_k_enabled;
 
+/* Adds igStencilStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igStencilStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -1459,11 +1692,15 @@ void igStencilStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igStencilFunctionAttr when needed and returns a new instance made in the given memory
+   pool. */
 igStencilFunctionAttr* igStencilFunctionAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igStencilFunctionAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igStencilFunctionAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igStencilFunctionAttr::instantiateVtable() {
     igStencilFunctionAttr* object = new (0) igStencilFunctionAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1471,10 +1708,13 @@ void* igStencilFunctionAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igStencilFunctionAttr by handing its arkRegister to the meta system (0x15E780). */
 void igStencilFunctionAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igStencilFunctionAttr's meta object (base
+   igVisualAttribute, instance size 0x28). */
 igObjectRef igStencilFunctionAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1484,6 +1724,8 @@ igObjectRef igStencilFunctionAttr::arkRegister() {
     return list;
 }
 
+/* Returns igStencilFunctionAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igStencilFunctionAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1499,6 +1741,8 @@ igMetaField* igStencilFunctionAttr_k_stenFailOp;
 igMetaField* igStencilFunctionAttr_k_stenPassZPassOp;
 igMetaField* igStencilFunctionAttr_k_stenPassZFailOp;
 
+/* Adds igStencilFunctionAttr's own meta-fields after the inherited ones: `_refVal`, `_func`,
+   `_writeMask`, `_readMask`, `_stenFailOp`, `_stenPassZPassOp`, `_stenPassZFailOp`. */
 void igStencilFunctionAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00117A90, func_00128E30, func_00117A90, func_00117A90, func_00128E30, func_00128E30, func_00128E30};
     static const char* names[] = {"_refVal", "_func", "_writeMask", "_readMask", "_stenFailOp", "_stenPassZPassOp", "_stenPassZFailOp"};
@@ -1543,8 +1787,13 @@ void igStencilFunctionAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Deleting destructor of the template instance igRef<igVertexArray>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106D50);
 
+/* Builds a throwaway igShadeModelAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igShadeModelAttr::instantiateVtable() {
     igShadeModelAttr* object = new (0) igShadeModelAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1552,10 +1801,13 @@ void* igShadeModelAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igShadeModelAttr by handing its arkRegister to the meta system (0x15E780). */
 void igShadeModelAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igShadeModelAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igShadeModelAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1565,6 +1817,8 @@ igObjectRef igShadeModelAttr::arkRegister() {
     return list;
 }
 
+/* Returns igShadeModelAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igShadeModelAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1574,6 +1828,7 @@ igMetaObject* igShadeModelAttr::getClassMeta() {
 
 igMetaField* igShadeModelAttr_k_mode;
 
+/* Adds igShadeModelAttr's own meta-fields after the inherited ones: `_mode`. */
 void igShadeModelAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30};
     static const char* names[] = {"_mode"};
@@ -1591,6 +1846,8 @@ void igShadeModelAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igRenderListAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igRenderListAttr::instantiateVtable() {
     igRenderListAttr* object = new (0) igRenderListAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1598,10 +1855,13 @@ void* igRenderListAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igRenderListAttr by handing its arkRegister to the meta system (0x15E780). */
 void igRenderListAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igRenderListAttr's meta object (base
+   igVisualAttribute, instance size 0x14). */
 igObjectRef igRenderListAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
     func_001027D0();
@@ -1612,6 +1872,8 @@ igObjectRef igRenderListAttr::arkRegister() {
     return list;
 }
 
+/* Returns igRenderListAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igRenderListAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1622,6 +1884,8 @@ igMetaObject* igRenderListAttr::getClassMeta() {
 igMetaField* igRenderListAttr_k_handle;
 igMetaField* igRenderListAttr_k_vc;
 
+/* Adds igRenderListAttr's own meta-fields after the inherited ones: `_handle`, `_vc` (object
+   references of igVisualContext). */
 void igRenderListAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0};
     static const char* names[] = {"_handle", "_vc"};
@@ -1648,11 +1912,15 @@ void igRenderListAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igProjectionMatrixAttr when needed and returns a new instance made in the given
+   memory pool. */
 igProjectionMatrixAttr* igProjectionMatrixAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igProjectionMatrixAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igProjectionMatrixAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igProjectionMatrixAttr::instantiateVtable() {
     igProjectionMatrixAttr* object = new (0) igProjectionMatrixAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1660,10 +1928,13 @@ void* igProjectionMatrixAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igProjectionMatrixAttr by handing its arkRegister to the meta system (0x15E780). */
 void igProjectionMatrixAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igProjectionMatrixAttr's meta object
+   (base igVisualAttribute, instance size 0x4C). */
 igObjectRef igProjectionMatrixAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1673,6 +1944,8 @@ igObjectRef igProjectionMatrixAttr::arkRegister() {
     return list;
 }
 
+/* Returns igProjectionMatrixAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igProjectionMatrixAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1682,6 +1955,7 @@ igMetaObject* igProjectionMatrixAttr::getClassMeta() {
 
 igMetaField* igProjectionMatrixAttr_k_m;
 
+/* Adds igProjectionMatrixAttr's own meta-fields after the inherited ones: `_m`. */
 void igProjectionMatrixAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool};
     static const char* names[] = {"_m"};
@@ -1701,11 +1975,15 @@ void igProjectionMatrixAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igPixelPipelineModeAttr when needed and returns a new instance made in the given
+   memory pool. */
 igPixelPipelineModeAttr* igPixelPipelineModeAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igPixelPipelineModeAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igPixelPipelineModeAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPixelPipelineModeAttr::instantiateVtable() {
     igPixelPipelineModeAttr* object = new (0) igPixelPipelineModeAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1713,10 +1991,13 @@ void* igPixelPipelineModeAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPixelPipelineModeAttr by handing its arkRegister to the meta system (0x15E780). */
 void igPixelPipelineModeAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPixelPipelineModeAttr's meta object
+   (base igVisualAttribute, instance size 0x10). */
 igObjectRef igPixelPipelineModeAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1726,6 +2007,8 @@ igObjectRef igPixelPipelineModeAttr::arkRegister() {
     return list;
 }
 
+/* Returns igPixelPipelineModeAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igPixelPipelineModeAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1735,6 +2018,7 @@ igMetaObject* igPixelPipelineModeAttr::getClassMeta() {
 
 igMetaField* igPixelPipelineModeAttr_k_pipelineMode;
 
+/* Adds igPixelPipelineModeAttr's own meta-fields after the inherited ones: `_pipelineMode`. */
 void igPixelPipelineModeAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30};
     static const char* names[] = {"_pipelineMode"};
@@ -1752,6 +2036,8 @@ void igPixelPipelineModeAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igNormalizeNormalsStateAttr (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igNormalizeNormalsStateAttr::instantiateVtable() {
     igNormalizeNormalsStateAttr* object = new (0) igNormalizeNormalsStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1759,10 +2045,13 @@ void* igNormalizeNormalsStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igNormalizeNormalsStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igNormalizeNormalsStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igNormalizeNormalsStateAttr's meta object
+   (base igVisualAttribute, instance size 0x10). */
 igObjectRef igNormalizeNormalsStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1772,6 +2061,8 @@ igObjectRef igNormalizeNormalsStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igNormalizeNormalsStateAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igNormalizeNormalsStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1781,6 +2072,7 @@ igMetaObject* igNormalizeNormalsStateAttr::getClassMeta() {
 
 igMetaField* igNormalizeNormalsStateAttr_k_enabled;
 
+/* Adds igNormalizeNormalsStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igNormalizeNormalsStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -1793,11 +2085,15 @@ void igNormalizeNormalsStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igMultiPassStateAttr when needed and returns a new instance made in the given memory
+   pool. */
 igMultiPassStateAttr* igMultiPassStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMultiPassStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMultiPassStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMultiPassStateAttr::instantiateVtable() {
     igMultiPassStateAttr* object = new (0) igMultiPassStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1805,10 +2101,13 @@ void* igMultiPassStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMultiPassStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igMultiPassStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMultiPassStateAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igMultiPassStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1818,6 +2117,8 @@ igObjectRef igMultiPassStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igMultiPassStateAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igMultiPassStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1827,6 +2128,7 @@ igMetaObject* igMultiPassStateAttr::getClassMeta() {
 
 igMetaField* igMultiPassStateAttr_k_numPasses;
 
+/* Adds igMultiPassStateAttr's own meta-fields after the inherited ones: `_numPasses`. */
 void igMultiPassStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_numPasses"};
@@ -1839,16 +2141,28 @@ void igMultiPassStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Deleting destructor of the template instance igRef<igVec3fListList>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107DB0);
 
+/* Deleting destructor of the template instance igRef<igPointerList>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107E30);
 
+/* Deleting destructor of the template instance igRef<igFloatList>: drops the held reference (the
+   object is released when its count reaches zero) and frees the holder itself when the flags ask
+   for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107EB0);
 
+/* Returns igObject's meta object as it is. */
 extern "C" igMetaObject* func_00107F30() {
     return igObject::_Meta;
 }
 
+/* Builds a throwaway igModelViewMatrixAttrList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igModelViewMatrixAttrList::instantiateVtable() {
     igModelViewMatrixAttrList* object = new (0) igModelViewMatrixAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1856,10 +2170,13 @@ void* igModelViewMatrixAttrList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igModelViewMatrixAttrList by handing its arkRegister to the meta system (0x15E780). */
 void igModelViewMatrixAttrList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igModelViewMatrixAttrList's meta object
+   (base igObjectList, instance size 0x14; depends on igModelViewMatrixAttr). */
 igObjectRef igModelViewMatrixAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igModelViewMatrixAttr::registerClass, NULL};
     func_001027D0();
@@ -1869,6 +2186,8 @@ igObjectRef igModelViewMatrixAttrList::arkRegister() {
     return list;
 }
 
+/* Returns igModelViewMatrixAttrList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igModelViewMatrixAttrList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1876,11 +2195,15 @@ igMetaObject* igModelViewMatrixAttrList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igModelViewMatrixAttr when needed and returns a new instance made in the given memory
+   pool. */
 igModelViewMatrixAttr* igModelViewMatrixAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igModelViewMatrixAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igModelViewMatrixAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igModelViewMatrixAttr::instantiateVtable() {
     igModelViewMatrixAttr* object = new (0) igModelViewMatrixAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1888,10 +2211,13 @@ void* igModelViewMatrixAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igModelViewMatrixAttr by handing its arkRegister to the meta system (0x15E780). */
 void igModelViewMatrixAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igModelViewMatrixAttr's meta object (base
+   igVisualAttribute, instance size 0x4C). */
 igObjectRef igModelViewMatrixAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1901,6 +2227,8 @@ igObjectRef igModelViewMatrixAttr::arkRegister() {
     return list;
 }
 
+/* Returns igModelViewMatrixAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igModelViewMatrixAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1910,6 +2238,7 @@ igMetaObject* igModelViewMatrixAttr::getClassMeta() {
 
 igMetaField* igModelViewMatrixAttr_k_m;
 
+/* Adds igModelViewMatrixAttr's own meta-fields after the inherited ones: `_m`. */
 void igModelViewMatrixAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool};
     static const char* names[] = {"_m"};
@@ -1930,19 +2259,27 @@ void igModelViewMatrixAttr::arkRegisterFields() {
     func_0015E080(func_00108440);
 }
 
+/* igModelViewMatrixAttr's arkRegister hook: runs 0x113150, which is empty. */
 void func_00108430() {
     func_00113150();
 }
 
+/* Queued on the ark core by igModelViewMatrixAttr's arkRegisterFields (0x15E080; when the core
+   runs that queue is not known): runs 0x1131F0, which drops the shared model-view matrix
+   attribute. */
 void func_00108440() {
     func_001131F0();
 }
 
+/* Registers igMatrixOptStateAttr when needed and returns a new instance made in the given memory
+   pool. */
 igMatrixOptStateAttr* igMatrixOptStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMatrixOptStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMatrixOptStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMatrixOptStateAttr::instantiateVtable() {
     igMatrixOptStateAttr* object = new (0) igMatrixOptStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1950,10 +2287,13 @@ void* igMatrixOptStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMatrixOptStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igMatrixOptStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMatrixOptStateAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igMatrixOptStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -1963,6 +2303,8 @@ igObjectRef igMatrixOptStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igMatrixOptStateAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igMatrixOptStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1972,6 +2314,7 @@ igMetaObject* igMatrixOptStateAttr::getClassMeta() {
 
 igMetaField* igMatrixOptStateAttr_k_enabled;
 
+/* Adds igMatrixOptStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igMatrixOptStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -1985,11 +2328,15 @@ void igMatrixOptStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igMaterialModeAttr when needed and returns a new instance made in the given memory
+   pool. */
 igMaterialModeAttr* igMaterialModeAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMaterialModeAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMaterialModeAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMaterialModeAttr::instantiateVtable() {
     igMaterialModeAttr* object = new (0) igMaterialModeAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1997,10 +2344,13 @@ void* igMaterialModeAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMaterialModeAttr by handing its arkRegister to the meta system (0x15E780). */
 void igMaterialModeAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMaterialModeAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igMaterialModeAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -2010,6 +2360,8 @@ igObjectRef igMaterialModeAttr::arkRegister() {
     return list;
 }
 
+/* Returns igMaterialModeAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMaterialModeAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2019,6 +2371,7 @@ igMetaObject* igMaterialModeAttr::getClassMeta() {
 
 igMetaField* igMaterialModeAttr_k_mode;
 
+/* Adds igMaterialModeAttr's own meta-fields after the inherited ones: `_mode`. */
 void igMaterialModeAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30};
     static const char* names[] = {"_mode"};
@@ -2036,12 +2389,15 @@ void igMaterialModeAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igMaterialAttr when needed and returns a new instance made in the given memory pool. */
 igMaterialAttr* igMaterialAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMaterialAttr*)func_0015D620(_Meta, pool);
 }
 
 #ifdef NON_MATCHING
+/* Builds a throwaway igMaterialAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMaterialAttr::instantiateVtable() {
     igMaterialAttr* object = new (0) igMaterialAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2049,6 +2405,8 @@ void* igMaterialAttr::instantiateVtable() {
     return vtable;
 }
 #else
+/* Builds a throwaway igMaterialAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMaterialAttr::instantiateVtable() {
     igMaterialAttr* object = new (0) igMaterialAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2057,10 +2415,13 @@ void* igMaterialAttr::instantiateVtable() {
 }
 #endif
 
+/* Registers igMaterialAttr by handing its arkRegister to the meta system (0x15E780). */
 void igMaterialAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMaterialAttr's meta object (base
+   igVisualAttribute, instance size 0x54). */
 igObjectRef igMaterialAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister, igVisualAttribute::getStaticMeta, getClassMeta,
@@ -2069,6 +2430,8 @@ igObjectRef igMaterialAttr::arkRegister() {
     return list;
 }
 
+/* Returns igMaterialAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMaterialAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2083,6 +2446,8 @@ igMetaField* igMaterialAttr_k_emission;
 igMetaField* igMaterialAttr_k_specular;
 igMetaField* igMaterialAttr_k_flags;
 
+/* Adds igMaterialAttr's own meta-fields after the inherited ones: `_shininess`, `_diffuse`,
+   `_ambient`, `_emission`, `_specular`, `_flags`. */
 void igMaterialAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00127010, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_00117A90};
     static const char* names[] = {"_shininess", "_diffuse", "_ambient", "_emission", "_specular", "_flags"};
@@ -2124,11 +2489,15 @@ void igMaterialAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igLightingStateAttr when needed and returns a new instance made in the given memory
+   pool. */
 igLightingStateAttr* igLightingStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igLightingStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igLightingStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igLightingStateAttr::instantiateVtable() {
     igLightingStateAttr* object = new (0) igLightingStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2136,10 +2505,13 @@ void* igLightingStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLightingStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igLightingStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLightingStateAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igLightingStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -2149,6 +2521,8 @@ igObjectRef igLightingStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igLightingStateAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igLightingStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2158,6 +2532,7 @@ igMetaObject* igLightingStateAttr::getClassMeta() {
 
 igMetaField* igLightingStateAttr_k_enabled;
 
+/* Adds igLightingStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igLightingStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -2170,6 +2545,8 @@ void igLightingStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igLightStateAttrList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igLightStateAttrList::instantiateVtable() {
     igLightStateAttrList* object = new (0) igLightStateAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2177,10 +2554,13 @@ void* igLightStateAttrList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLightStateAttrList by handing its arkRegister to the meta system (0x15E780). */
 void igLightStateAttrList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLightStateAttrList's meta object (base
+   igObjectList, instance size 0x14; depends on igLightStateAttr). */
 igObjectRef igLightStateAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLightStateAttr::registerClass, NULL};
     func_001027D0();
@@ -2190,6 +2570,8 @@ igObjectRef igLightStateAttrList::arkRegister() {
     return list;
 }
 
+/* Returns igLightStateAttrList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igLightStateAttrList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2197,11 +2579,15 @@ igMetaObject* igLightStateAttrList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igLightStateAttr when needed and returns a new instance made in the given memory
+   pool. */
 igLightStateAttr* igLightStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igLightStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igLightStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igLightStateAttr::instantiateVtable() {
     igLightStateAttr* object = new (0) igLightStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2209,10 +2595,13 @@ void* igLightStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLightStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igLightStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLightStateAttr's meta object (base
+   igVisualAttribute, instance size 0x18; depends on igLightAttr). */
 igObjectRef igLightStateAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLightAttr::registerClass, NULL};
     func_001027D0();
@@ -2223,6 +2612,8 @@ igObjectRef igLightStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igLightStateAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igLightStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2234,6 +2625,8 @@ igMetaField* igLightStateAttr_k_light;
 igMetaField* igLightStateAttr_k_enabled;
 igMetaField* igLightStateAttr_k_internal;
 
+/* Adds igLightStateAttr's own meta-fields after the inherited ones: `_light`, `_enabled`,
+   `_internal` (object references of igLightAttr, igObject). */
 void igLightStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0012FF10, func_0011EDB0};
     static const char* names[] = {"_light", "_enabled", "_internal"};
@@ -2256,6 +2649,8 @@ void igLightStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igLightList (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igLightList::instantiateVtable() {
     igLightList* object = new (0) igLightList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2263,10 +2658,13 @@ void* igLightList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLightList by handing its arkRegister to the meta system (0x15E780). */
 void igLightList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLightList's meta object (base
+   igObjectList, instance size 0x14; depends on igLightAttr). */
 igObjectRef igLightList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLightAttr::registerClass, NULL};
     func_001027D0();
@@ -2276,6 +2674,7 @@ igObjectRef igLightList::arkRegister() {
     return list;
 }
 
+/* Returns igLightList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igLightList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2283,11 +2682,14 @@ igMetaObject* igLightList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igLightAttr when needed and returns a new instance made in the given memory pool. */
 igLightAttr* igLightAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igLightAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igLightAttr (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igLightAttr::instantiateVtable() {
     igLightAttr* object = new (0) igLightAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2295,10 +2697,13 @@ void* igLightAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLightAttr by handing its arkRegister to the meta system (0x15E780). */
 void igLightAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLightAttr's meta object (base
+   igVisualAttribute, instance size 0x94). */
 igObjectRef igLightAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
     func_001027D0();
@@ -2309,6 +2714,7 @@ igObjectRef igLightAttr::arkRegister() {
     return list;
 }
 
+/* Returns igLightAttr's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igLightAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2333,6 +2739,10 @@ igMetaField* igLightAttr_k_vc;
 igMetaField* igLightAttr_k_changed;
 igMetaField* igLightAttr_k_cacheable;
 
+/* Adds igLightAttr's own meta-fields after the inherited ones: `_lightType`, `_lightId`,
+   `_position`, `_ambient`, `_diffuse`, `_specular`, `_direction`, `_falloff`, `_cutoff`,
+   `_attenuation`, `_shininess`, `_cachedPosition`, `_cachedDirection`, `_vc`, `_changed`,
+   `_cacheable` (object references of igVisualContext). */
 void igLightAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_001252B0, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010, func_00127010, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_00127010, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_0011EDB0, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_lightType", "_lightId", "_position", "_ambient", "_diffuse", "_specular", "_direction", "_falloff", "_cutoff", "_attenuation", "_shininess", "_cachedPosition", "_cachedDirection", "_vc", "_changed", "_cacheable"};
@@ -2487,6 +2897,8 @@ extern "C" igMetaEnum* func_00109CE0() {
     return sAttrFlagsMetaEnum;
 }
 
+/* Builds a throwaway igGeometrySetAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igGeometrySetAttr::instantiateVtable() {
     igGeometrySetAttr* object = new (0) igGeometrySetAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2494,10 +2906,13 @@ void* igGeometrySetAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igGeometrySetAttr by handing its arkRegister to the meta system (0x15E780). */
 void igGeometrySetAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igGeometrySetAttr's meta object (base
+   igVisualAttribute, instance size 0x20; depends on igGeometryAttrList). */
 igObjectRef igGeometrySetAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00191EC0, igGeometryAttrList::registerClass, NULL};
     func_001027D0();
@@ -2508,6 +2923,8 @@ igObjectRef igGeometrySetAttr::arkRegister() {
     return list;
 }
 
+/* Returns igGeometrySetAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igGeometrySetAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2521,6 +2938,9 @@ igMetaField* igGeometrySetAttr_k_geometryAttrList;
 igMetaField* igGeometrySetAttr_k_renderListState;
 igMetaField* igGeometrySetAttr_k_drawState;
 
+/* Adds igGeometrySetAttr's own meta-fields after the inherited ones: `_vc`, `_renderListHandle`,
+   `_geometryAttrList`, `_renderListState`, `_drawState` (object references of igVisualContext,
+   igGeometryAttrList). */
 void igGeometrySetAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_001252B0, func_0011EDB0, func_00128E30, func_0012FF10};
     static const char* names[] = {"_vc", "_renderListHandle", "_geometryAttrList", "_renderListState", "_drawState"};
@@ -2562,11 +2982,15 @@ void igGeometrySetAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igGeometryMaskAttr when needed and returns a new instance made in the given memory
+   pool. */
 igGeometryMaskAttr* igGeometryMaskAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igGeometryMaskAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igGeometryMaskAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igGeometryMaskAttr::instantiateVtable() {
     igGeometryMaskAttr* object = new (0) igGeometryMaskAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2574,10 +2998,13 @@ void* igGeometryMaskAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igGeometryMaskAttr by handing its arkRegister to the meta system (0x15E780). */
 void igGeometryMaskAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igGeometryMaskAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igGeometryMaskAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -2587,6 +3014,8 @@ igObjectRef igGeometryMaskAttr::arkRegister() {
     return list;
 }
 
+/* Returns igGeometryMaskAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igGeometryMaskAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2596,6 +3025,7 @@ igMetaObject* igGeometryMaskAttr::getClassMeta() {
 
 igMetaField* igGeometryMaskAttr_k_mask;
 
+/* Adds igGeometryMaskAttr's own meta-fields after the inherited ones: `_mask`. */
 void igGeometryMaskAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00117A90};
     static const char* names[] = {"_mask"};
@@ -2609,12 +3039,23 @@ void igGeometryMaskAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Deleting destructor of the template instance igRef<igPrimLengthArray>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A3D0);
 
+/* Deleting destructor of the template instance igRef<igIndexArray>: drops the held reference (the
+   object is released when its count reaches zero) and frees the holder itself when the flags ask
+   for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A450);
 
+/* Deleting destructor of the template instance igRef<igVertexArray2>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A4D0);
 
+/* Builds a throwaway igGeometryAttr1_5 (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igGeometryAttr1_5::instantiateVtable() {
     igGeometryAttr1_5* object = new (0) igGeometryAttr1_5;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2622,10 +3063,13 @@ void* igGeometryAttr1_5::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igGeometryAttr1_5 by handing its arkRegister to the meta system (0x15E780). */
 void igGeometryAttr1_5::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igGeometryAttr1_5's meta object (base
+   igGeometryAttr, instance size 0x34; depends on igPrimLengthArray). */
 igObjectRef igGeometryAttr1_5::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igPrimLengthArray::registerClass, NULL};
     func_001027D0();
@@ -2636,6 +3080,8 @@ igObjectRef igGeometryAttr1_5::arkRegister() {
     return list;
 }
 
+/* Returns igGeometryAttr1_5's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igGeometryAttr1_5::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2643,12 +3089,16 @@ igMetaObject* igGeometryAttr1_5::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igGeometryAttr's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igGeometryAttr::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igGeometryAttr1_5_k_stripLengths;
 
+/* Adds igGeometryAttr1_5's own meta-fields after the inherited ones: `_stripLengths` (object
+   references of igPrimLengthArray). */
 void igGeometryAttr1_5::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_stripLengths"};
@@ -2667,15 +3117,20 @@ void igGeometryAttr1_5::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igGeometryAttr when needed and returns a new instance made in the given memory pool. */
 igGeometryAttr* igGeometryAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igGeometryAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Registers igGeometryAttr by handing its arkRegister to the meta system (0x15E780). */
 void igGeometryAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igGeometryAttr's meta object (base
+   igVisualAttribute, instance size 0x30, abstract; depends on igVertexArray and igIndexArray and
+   igUnsignedIntList and igVec3fList). */
 igObjectRef igGeometryAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igVertexArray::registerClass, igIndexArray::registerClass, igUnsignedIntList::registerClass, igVec3fList::registerClass, NULL};
     func_001027D0();
@@ -2686,6 +3141,8 @@ igObjectRef igGeometryAttr::arkRegister() {
     return list;
 }
 
+/* Returns igGeometryAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igGeometryAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2703,6 +3160,10 @@ igMetaField* igGeometryAttr_k_handle;
 igMetaField* igGeometryAttr_k_dPds;
 igMetaField* igGeometryAttr_k_dPdt;
 
+/* Adds igGeometryAttr's own meta-fields after the inherited ones: `_vertexArray`, `_indexArray`,
+   `_primType`, `_numPrims`, `_offset`, `_primLengths`, `_handle`, `_dPds`, `_dPdt` (object
+   references of igVertexArray, igIndexArray, igUnsignedIntList, igVec3fList, igVec3fList). Sets
+   the abstract proxy, so that instantiating igGeometryAttr makes a igGeometryAttr1_5. */
 void igGeometryAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_00128E30, func_00117A90, func_00117A90, func_0011EDB0, func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_vertexArray", "_indexArray", "_primType", "_numPrims", "_offset", "_primLengths", "_handle", "_dPds", "_dPdt"};
@@ -2747,11 +3208,15 @@ void igGeometryAttr::arkRegisterFields() {
     _Meta->_abstractProxy = igGeometryAttr1_5::getClassMeta;
 }
 
+/* Registers igGenericAttrDefaultManager when needed and returns a new instance made in the given
+   memory pool. */
 igGenericAttrDefaultManager* igGenericAttrDefaultManager::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igGenericAttrDefaultManager*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igGenericAttrDefaultManager (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igGenericAttrDefaultManager::instantiateVtable() {
     igGenericAttrDefaultManager* object = new (0) igGenericAttrDefaultManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2759,10 +3224,13 @@ void* igGenericAttrDefaultManager::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igGenericAttrDefaultManager by handing its arkRegister to the meta system (0x15E780). */
 void igGenericAttrDefaultManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igGenericAttrDefaultManager's meta object
+   (base igAttrDefaultManager, instance size 0x8). */
 igObjectRef igGenericAttrDefaultManager::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igAttrDefaultManager::arkRegister,
@@ -2772,6 +3240,8 @@ igObjectRef igGenericAttrDefaultManager::arkRegister() {
     return list;
 }
 
+/* Returns igGenericAttrDefaultManager's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igGenericAttrDefaultManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2779,11 +3249,14 @@ igMetaObject* igGenericAttrDefaultManager::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igFogStateAttr when needed and returns a new instance made in the given memory pool. */
 igFogStateAttr* igFogStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igFogStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igFogStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igFogStateAttr::instantiateVtable() {
     igFogStateAttr* object = new (0) igFogStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2791,10 +3264,13 @@ void* igFogStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igFogStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igFogStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igFogStateAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igFogStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -2804,6 +3280,8 @@ igObjectRef igFogStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igFogStateAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igFogStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2813,6 +3291,7 @@ igMetaObject* igFogStateAttr::getClassMeta() {
 
 igMetaField* igFogStateAttr_k_enabled;
 
+/* Adds igFogStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igFogStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -2825,11 +3304,14 @@ void igFogStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igFogAttr when needed and returns a new instance made in the given memory pool. */
 igFogAttr* igFogAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igFogAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igFogAttr (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igFogAttr::instantiateVtable() {
     igFogAttr* object = new (0) igFogAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2837,10 +3319,13 @@ void* igFogAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igFogAttr by handing its arkRegister to the meta system (0x15E780). */
 void igFogAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igFogAttr's meta object (base
+   igVisualAttribute, instance size 0x2C). */
 igObjectRef igFogAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -2849,6 +3334,7 @@ igObjectRef igFogAttr::arkRegister() {
     return list;
 }
 
+/* Returns igFogAttr's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igFogAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2862,6 +3348,8 @@ igMetaField* igFogAttr_k_farVal;
 igMetaField* igFogAttr_k_density;
 igMetaField* igFogAttr_k_color;
 
+/* Adds igFogAttr's own meta-fields after the inherited ones: `_mode`, `_nearVal`, `_farVal`,
+   `_density`, `_color`. */
 void igFogAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_00127010, func_00127010, func_00127010, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool};
     static const char* names[] = {"_mode", "_nearVal", "_farVal", "_density", "_color"};
@@ -2888,6 +3376,8 @@ void igFogAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igDisplayListAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDisplayListAttr::instantiateVtable() {
     igDisplayListAttr* object = new (0) igDisplayListAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2895,10 +3385,13 @@ void* igDisplayListAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDisplayListAttr by handing its arkRegister to the meta system (0x15E780). */
 void igDisplayListAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDisplayListAttr's meta object (base
+   igAttr, instance size 0x10; depends on igNonRefCountedAttrList). */
 igObjectRef igDisplayListAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igNonRefCountedAttrList::registerClass, NULL};
     func_001027D0();
@@ -2908,6 +3401,8 @@ igObjectRef igDisplayListAttr::arkRegister() {
     return list;
 }
 
+/* Returns igDisplayListAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igDisplayListAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2917,6 +3412,8 @@ igMetaObject* igDisplayListAttr::getClassMeta() {
 
 igMetaField* igDisplayListAttr_k_contents;
 
+/* Adds igDisplayListAttr's own meta-fields after the inherited ones: `_contents` (object
+   references of igNonRefCountedAttrList). */
 void igDisplayListAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_contents"};
@@ -2936,11 +3433,15 @@ void igDisplayListAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igDepthWriteStateAttr when needed and returns a new instance made in the given memory
+   pool. */
 igDepthWriteStateAttr* igDepthWriteStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDepthWriteStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDepthWriteStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDepthWriteStateAttr::instantiateVtable() {
     igDepthWriteStateAttr* object = new (0) igDepthWriteStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2948,10 +3449,13 @@ void* igDepthWriteStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDepthWriteStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igDepthWriteStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDepthWriteStateAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igDepthWriteStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -2961,6 +3465,8 @@ igObjectRef igDepthWriteStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igDepthWriteStateAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igDepthWriteStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -2970,6 +3476,7 @@ igMetaObject* igDepthWriteStateAttr::getClassMeta() {
 
 igMetaField* igDepthWriteStateAttr_k_enabled;
 
+/* Adds igDepthWriteStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igDepthWriteStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -2983,11 +3490,15 @@ void igDepthWriteStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igDepthStateAttr when needed and returns a new instance made in the given memory
+   pool. */
 igDepthStateAttr* igDepthStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDepthStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDepthStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDepthStateAttr::instantiateVtable() {
     igDepthStateAttr* object = new (0) igDepthStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -2995,10 +3506,13 @@ void* igDepthStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDepthStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igDepthStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDepthStateAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igDepthStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3008,6 +3522,8 @@ igObjectRef igDepthStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igDepthStateAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igDepthStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3017,6 +3533,7 @@ igMetaObject* igDepthStateAttr::getClassMeta() {
 
 igMetaField* igDepthStateAttr_k_enabled;
 
+/* Adds igDepthStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igDepthStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -3030,11 +3547,14 @@ void igDepthStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igCullFaceAttr when needed and returns a new instance made in the given memory pool. */
 igCullFaceAttr* igCullFaceAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igCullFaceAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igCullFaceAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igCullFaceAttr::instantiateVtable() {
     igCullFaceAttr* object = new (0) igCullFaceAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3042,10 +3562,13 @@ void* igCullFaceAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igCullFaceAttr by handing its arkRegister to the meta system (0x15E780). */
 void igCullFaceAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igCullFaceAttr's meta object (base
+   igVisualAttribute, instance size 0x14). */
 igObjectRef igCullFaceAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3055,6 +3578,8 @@ igObjectRef igCullFaceAttr::arkRegister() {
     return list;
 }
 
+/* Returns igCullFaceAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igCullFaceAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3065,6 +3590,7 @@ igMetaObject* igCullFaceAttr::getClassMeta() {
 igMetaField* igCullFaceAttr_k_enabled;
 igMetaField* igCullFaceAttr_k_mode;
 
+/* Adds igCullFaceAttr's own meta-fields after the inherited ones: `_enabled`, `_mode`. */
 void igCullFaceAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_00128E30};
     static const char* names[] = {"_enabled", "_mode"};
@@ -3082,11 +3608,14 @@ void igCullFaceAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igColorMaskAttr when needed and returns a new instance made in the given memory pool. */
 igColorMaskAttr* igColorMaskAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igColorMaskAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igColorMaskAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igColorMaskAttr::instantiateVtable() {
     igColorMaskAttr* object = new (0) igColorMaskAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3094,10 +3623,13 @@ void* igColorMaskAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igColorMaskAttr by handing its arkRegister to the meta system (0x15E780). */
 void igColorMaskAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igColorMaskAttr's meta object (base
+   igVisualAttribute, instance size 0x14). */
 igObjectRef igColorMaskAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3107,6 +3639,8 @@ igObjectRef igColorMaskAttr::arkRegister() {
     return list;
 }
 
+/* Returns igColorMaskAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igColorMaskAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3120,6 +3654,8 @@ igMetaField* igColorMaskAttr_k_blue;
 igMetaField* igColorMaskAttr_k_alpha;
 igMetaField* igColorMaskAttr_k_unused;
 
+/* Adds igColorMaskAttr's own meta-fields after the inherited ones: `_red`, `_green`, `_blue`,
+   `_alpha`, `_unused`. */
 void igColorMaskAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10, func_00117A90};
     static const char* names[] = {"_red", "_green", "_blue", "_alpha", "_unused"};
@@ -3136,11 +3672,14 @@ void igColorMaskAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igColorAttr when needed and returns a new instance made in the given memory pool. */
 igColorAttr* igColorAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igColorAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igColorAttr (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igColorAttr::instantiateVtable() {
     igColorAttr* object = new (0) igColorAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3148,10 +3687,13 @@ void* igColorAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igColorAttr by handing its arkRegister to the meta system (0x15E780). */
 void igColorAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igColorAttr's meta object (base
+   igVisualAttribute, instance size 0x20). */
 igObjectRef igColorAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3160,6 +3702,7 @@ igObjectRef igColorAttr::arkRegister() {
     return list;
 }
 
+/* Returns igColorAttr's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igColorAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3170,6 +3713,7 @@ igMetaObject* igColorAttr::getClassMeta() {
 igMetaField* igColorAttr_k_color;
 igMetaField* igColorAttr_k_colorPacked;
 
+/* Adds igColorAttr's own meta-fields after the inherited ones: `_color`, `_colorPacked`. */
 void igColorAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_00117A90};
     static const char* names[] = {"_color", "_colorPacked"};
@@ -3197,6 +3741,8 @@ void igColorAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igClippingStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igClippingStateAttr::instantiateVtable() {
     igClippingStateAttr* object = new (0) igClippingStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3204,10 +3750,13 @@ void* igClippingStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igClippingStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igClippingStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igClippingStateAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igClippingStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3217,6 +3766,8 @@ igObjectRef igClippingStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igClippingStateAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igClippingStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3226,6 +3777,7 @@ igMetaObject* igClippingStateAttr::getClassMeta() {
 
 igMetaField* igClippingStateAttr_k_enabled;
 
+/* Adds igClippingStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igClippingStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -3239,6 +3791,8 @@ void igClippingStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igClearAttr (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igClearAttr::instantiateVtable() {
     igClearAttr* object = new (0) igClearAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3246,10 +3800,13 @@ void* igClearAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igClearAttr by handing its arkRegister to the meta system (0x15E780). */
 void igClearAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igClearAttr's meta object (base
+   igVisualAttribute, instance size 0x48). */
 igObjectRef igClearAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3258,6 +3815,7 @@ igObjectRef igClearAttr::arkRegister() {
     return list;
 }
 
+/* Returns igClearAttr's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igClearAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3273,6 +3831,8 @@ igMetaField* igClearAttr_k_stencil;
 igMetaField* igClearAttr_k_colorPacked;
 igMetaField* igClearAttr_k_depthF;
 
+/* Adds igClearAttr's own meta-fields after the inherited ones: `_clearMode`, `_color`, `_accum`,
+   `_depth`, `_stencil`, `_colorPacked`, `_depthF`. */
 void igClearAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00117A90, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igDoubleMetaField::instantiateFromPool, func_00117A90, func_00117A90, func_00127010};
     static const char* names[] = {"_clearMode", "_color", "_accum", "_depth", "_stencil", "_colorPacked", "_depthF"};
@@ -3317,11 +3877,15 @@ void igClearAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igBlendStateAttr when needed and returns a new instance made in the given memory
+   pool. */
 igBlendStateAttr* igBlendStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igBlendStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igBlendStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igBlendStateAttr::instantiateVtable() {
     igBlendStateAttr* object = new (0) igBlendStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3329,10 +3893,13 @@ void* igBlendStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igBlendStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igBlendStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igBlendStateAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igBlendStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3342,6 +3909,8 @@ igObjectRef igBlendStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igBlendStateAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igBlendStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3351,6 +3920,7 @@ igMetaObject* igBlendStateAttr::getClassMeta() {
 
 igMetaField* igBlendStateAttr_k_enabled;
 
+/* Adds igBlendStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igBlendStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -3363,6 +3933,8 @@ void igBlendStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igBlendMatrixPaletteAttrList (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igBlendMatrixPaletteAttrList::instantiateVtable() {
     igBlendMatrixPaletteAttrList* object = new (0) igBlendMatrixPaletteAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3370,10 +3942,14 @@ void* igBlendMatrixPaletteAttrList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igBlendMatrixPaletteAttrList by handing its arkRegister to the meta system
+   (0x15E780). */
 void igBlendMatrixPaletteAttrList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igBlendMatrixPaletteAttrList's meta
+   object (base igObjectList, instance size 0x14; depends on igBlendMatrixPaletteAttr). */
 igObjectRef igBlendMatrixPaletteAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igBlendMatrixPaletteAttr::registerClass, NULL};
     func_001027D0();
@@ -3383,6 +3959,8 @@ igObjectRef igBlendMatrixPaletteAttrList::arkRegister() {
     return list;
 }
 
+/* Returns igBlendMatrixPaletteAttrList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igBlendMatrixPaletteAttrList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3390,11 +3968,15 @@ igMetaObject* igBlendMatrixPaletteAttrList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igBlendMatrixPaletteAttr when needed and returns a new instance made in the given
+   memory pool. */
 igBlendMatrixPaletteAttr* igBlendMatrixPaletteAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igBlendMatrixPaletteAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igBlendMatrixPaletteAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igBlendMatrixPaletteAttr::instantiateVtable() {
     igBlendMatrixPaletteAttr* object = new (0) igBlendMatrixPaletteAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3402,10 +3984,13 @@ void* igBlendMatrixPaletteAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igBlendMatrixPaletteAttr by handing its arkRegister to the meta system (0x15E780). */
 void igBlendMatrixPaletteAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igBlendMatrixPaletteAttr's meta object
+   (base igVisualAttribute, instance size 0x1C). */
 igObjectRef igBlendMatrixPaletteAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3415,6 +4000,8 @@ igObjectRef igBlendMatrixPaletteAttr::arkRegister() {
     return list;
 }
 
+/* Returns igBlendMatrixPaletteAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igBlendMatrixPaletteAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3427,6 +4014,8 @@ igMetaField* igBlendMatrixPaletteAttr_k_matrixIndices;
 igMetaField* igBlendMatrixPaletteAttr_k_currentMatrixCount;
 igMetaField* igBlendMatrixPaletteAttr_k_capacity;
 
+/* Adds igBlendMatrixPaletteAttr's own meta-fields after the inherited ones: `_matrixCache`,
+   `_matrixIndices`, `_currentMatrixCount`, `_capacity`. */
 void igBlendMatrixPaletteAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_00121250, func_00117A90, func_00117A90};
     static const char* names[] = {"_matrixCache", "_matrixIndices", "_currentMatrixCount", "_capacity"};
@@ -3459,11 +4048,15 @@ void igBlendMatrixPaletteAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igBlendMatricesAttr when needed and returns a new instance made in the given memory
+   pool. */
 igBlendMatricesAttr* igBlendMatricesAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igBlendMatricesAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igBlendMatricesAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igBlendMatricesAttr::instantiateVtable() {
     igBlendMatricesAttr* object = new (0) igBlendMatricesAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3471,10 +4064,13 @@ void* igBlendMatricesAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igBlendMatricesAttr by handing its arkRegister to the meta system (0x15E780). */
 void igBlendMatricesAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igBlendMatricesAttr's meta object (base
+   igVisualAttribute, instance size 0x18). */
 igObjectRef igBlendMatricesAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3484,6 +4080,8 @@ igObjectRef igBlendMatricesAttr::arkRegister() {
     return list;
 }
 
+/* Returns igBlendMatricesAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igBlendMatricesAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3495,6 +4093,8 @@ igMetaField* igBlendMatricesAttr_k_matrixCache;
 igMetaField* igBlendMatricesAttr_k_currentMatrixCount;
 igMetaField* igBlendMatricesAttr_k_matrixCacheCapacity;
 
+/* Adds igBlendMatricesAttr's own meta-fields after the inherited ones: `_matrixCache`,
+   `_currentMatrixCount`, `_matrixCacheCapacity`. */
 void igBlendMatricesAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_00117A90, func_00117A90};
     static const char* names[] = {"_matrixCache", "_currentMatrixCount", "_matrixCacheCapacity"};
@@ -3520,12 +4120,16 @@ void igBlendMatricesAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igBlendFunctionAttr when needed and returns a new instance made in the given memory
+   pool. */
 igBlendFunctionAttr* igBlendFunctionAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igBlendFunctionAttr*)func_0015D620(_Meta, pool);
 }
 
 #ifdef NON_MATCHING
+/* Builds a throwaway igBlendFunctionAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igBlendFunctionAttr::instantiateVtable() {
     igBlendFunctionAttr* object = new (0) igBlendFunctionAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3533,6 +4137,8 @@ void* igBlendFunctionAttr::instantiateVtable() {
     return vtable;
 }
 #else
+/* Builds a throwaway igBlendFunctionAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igBlendFunctionAttr::instantiateVtable() {
     igBlendFunctionAttr* object = new (0) igBlendFunctionAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3541,10 +4147,13 @@ void* igBlendFunctionAttr::instantiateVtable() {
 }
 #endif
 
+/* Registers igBlendFunctionAttr by handing its arkRegister to the meta system (0x15E780). */
 void igBlendFunctionAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igBlendFunctionAttr's meta object (base
+   igVisualAttribute, instance size 0x24; depends on igBlendEquationExt). */
 igObjectRef igBlendFunctionAttr::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igBlendEquationExt::registerClass, NULL};
     func_001027D0();
@@ -3554,6 +4163,8 @@ igObjectRef igBlendFunctionAttr::arkRegister() {
     return list;
 }
 
+/* Returns igBlendFunctionAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igBlendFunctionAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3569,6 +4180,9 @@ igMetaField* igBlendFunctionAttr_k_blendConstant;
 igMetaField* igBlendFunctionAttr_k_blendStage;
 igMetaField* igBlendFunctionAttr_k_blendConstantFloat;
 
+/* Adds igBlendFunctionAttr's own meta-fields after the inherited ones: `_src`, `_dst`, `_eq`,
+   `_blendEquationExt`, `_blendConstant`, `_blendStage`, `_blendConstantFloat` (object references
+   of igBlendEquationExt). */
 void igBlendFunctionAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_00128E30, func_00128E30, func_0011EDB0, (igMetaFieldFactory)igUnsignedCharMetaField::instantiateFromPool, func_0011B460, func_00127010};
     static const char* names[] = {"_src", "_dst", "_eq", "_blendEquationExt", "_blendConstant", "_blendStage", "_blendConstantFloat"};
@@ -3612,6 +4226,8 @@ void igBlendFunctionAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igTextureList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igTextureList::instantiateVtable() {
     igTextureList* object = new (0) igTextureList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3619,10 +4235,13 @@ void* igTextureList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igTextureList by handing its arkRegister to the meta system (0x15E780). */
 void igTextureList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igTextureList's meta object (base
+   igObjectList, instance size 0x14; depends on igTextureAttr). */
 igObjectRef igTextureList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igTextureAttr::registerClass, NULL};
     func_001027D0();
@@ -3632,6 +4251,7 @@ igObjectRef igTextureList::arkRegister() {
     return list;
 }
 
+/* Returns igTextureList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igTextureList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3639,11 +4259,15 @@ igMetaObject* igTextureList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igGeometryAttrList when needed and returns a new instance made in the given memory
+   pool. */
 igGeometryAttrList* igGeometryAttrList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igGeometryAttrList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igGeometryAttrList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igGeometryAttrList::instantiateVtable() {
     igGeometryAttrList* object = new (0) igGeometryAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3651,10 +4275,13 @@ void* igGeometryAttrList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igGeometryAttrList by handing its arkRegister to the meta system (0x15E780). */
 void igGeometryAttrList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igGeometryAttrList's meta object (base
+   igObjectList, instance size 0x14; depends on igGeometryAttr). */
 igObjectRef igGeometryAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igGeometryAttr::registerClass, NULL};
     func_001027D0();
@@ -3664,6 +4291,8 @@ igObjectRef igGeometryAttrList::arkRegister() {
     return list;
 }
 
+/* Returns igGeometryAttrList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igGeometryAttrList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3671,11 +4300,14 @@ igMetaObject* igGeometryAttrList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igAttrPool when needed and returns a new instance made in the given memory pool. */
 igAttrPool* igAttrPool::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igAttrPool*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igAttrPool (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igAttrPool::instantiateVtable() {
     igAttrPool* object = new (0) igAttrPool;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3683,10 +4315,13 @@ void* igAttrPool::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igAttrPool by handing its arkRegister to the meta system (0x15E780). */
 void igAttrPool::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igAttrPool's meta object (base igObject,
+   instance size 0x14; depends on igMetaObjectList and igAttrListList). */
 igObjectRef igAttrPool::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMetaObjectList::registerClass, igAttrListList::registerClass, NULL};
     func_001027D0();
@@ -3696,6 +4331,7 @@ igObjectRef igAttrPool::arkRegister() {
     return list;
 }
 
+/* Returns igAttrPool's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igAttrPool::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3707,6 +4343,9 @@ igMetaField* igAttrPool_k_metaList;
 igMetaField* igAttrPool_k_nonSharableMetaList;
 igMetaField* igAttrPool_k_attributeList;
 
+/* Adds igAttrPool's own meta-fields after the inherited ones: `_metaList`,
+   `_nonSharableMetaList`, `_attributeList` (object references of igMetaObjectList,
+   igMetaObjectList, igAttrListList). */
 void igAttrPool::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_metaList", "_nonSharableMetaList", "_attributeList"};
@@ -3739,18 +4378,24 @@ void igAttrPool::arkRegisterFields() {
     func_0015E080(func_0010E2D0);
 }
 
+/* igAttrPool's arkRegister hook: runs 0x10FC10, which is empty. */
 void func_0010E2C0() {
     func_0010FC10();
 }
 
+/* Queued on the ark core by igAttrPool's arkRegisterFields (0x15E080): runs 0x10FBB0, which drops
+   the shared attribute pool. */
 void func_0010E2D0() {
     func_0010FBB0();
 }
 
+/* Registers igAttrDefaultManager by handing its arkRegister to the meta system (0x15E780). */
 void igAttrDefaultManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igAttrDefaultManager's meta object (base
+   igObject, instance size 0x8, abstract). */
 igObjectRef igAttrDefaultManager::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -3758,6 +4403,8 @@ igObjectRef igAttrDefaultManager::arkRegister() {
     return list;
 }
 
+/* Returns igAttrDefaultManager's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igAttrDefaultManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3765,6 +4412,8 @@ igMetaObject* igAttrDefaultManager::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igAttrListList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igAttrListList::instantiateVtable() {
     igAttrListList* object = new (0) igAttrListList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3772,10 +4421,13 @@ void* igAttrListList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igAttrListList by handing its arkRegister to the meta system (0x15E780). */
 void igAttrListList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igAttrListList's meta object (base
+   igObjectList, instance size 0x14; depends on igAttrList). */
 igObjectRef igAttrListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAttrList::registerClass, NULL};
     func_001027D0();
@@ -3785,6 +4437,8 @@ igObjectRef igAttrListList::arkRegister() {
     return list;
 }
 
+/* Returns igAttrListList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igAttrListList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3792,6 +4446,8 @@ igMetaObject* igAttrListList::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igNonRefCountedAttrList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igNonRefCountedAttrList::instantiateVtable() {
     igNonRefCountedAttrList* object = new (0) igNonRefCountedAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3799,10 +4455,13 @@ void* igNonRefCountedAttrList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igNonRefCountedAttrList by handing its arkRegister to the meta system (0x15E780). */
 void igNonRefCountedAttrList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igNonRefCountedAttrList's meta object
+   (base igNonRefCountedObjectList, instance size 0x14; depends on igAttr). */
 igObjectRef igNonRefCountedAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAttr::registerClass, NULL};
     func_001027D0();
@@ -3813,6 +4472,8 @@ igObjectRef igNonRefCountedAttrList::arkRegister() {
     return list;
 }
 
+/* Returns igNonRefCountedAttrList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igNonRefCountedAttrList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3820,15 +4481,20 @@ igMetaObject* igNonRefCountedAttrList::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igNonRefCountedObjectList's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igNonRefCountedObjectList::getStaticMeta() {
     return _Meta;
 }
 
+/* Registers igAttrList when needed and returns a new instance made in the given memory pool. */
 igAttrList* igAttrList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igAttrList*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igAttrList (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igAttrList::instantiateVtable() {
     igAttrList* object = new (0) igAttrList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3836,10 +4502,13 @@ void* igAttrList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igAttrList by handing its arkRegister to the meta system (0x15E780). */
 void igAttrList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igAttrList's meta object (base
+   igObjectList, instance size 0x14; depends on igAttr). */
 igObjectRef igAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAttr::registerClass, NULL};
     func_001027D0();
@@ -3849,6 +4518,7 @@ igObjectRef igAttrList::arkRegister() {
     return list;
 }
 
+/* Returns igAttrList's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igAttrList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3856,10 +4526,13 @@ igMetaObject* igAttrList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igAttr by handing its arkRegister to the meta system (0x15E780). */
 void igAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igAttr's meta object (base igObject,
+   instance size 0xC, abstract). */
 igObjectRef igAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -3868,6 +4541,7 @@ igObjectRef igAttr::arkRegister() {
     return list;
 }
 
+/* Returns igAttr's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3878,6 +4552,7 @@ igMetaObject* igAttr::getClassMeta() {
 igMetaField* igAttr_k_cachedUnitID;
 igMetaField* igAttr_k_cachedAttrIndex;
 
+/* Adds igAttr's own meta-fields after the inherited ones: `_cachedUnitID`, `_cachedAttrIndex`. */
 void igAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011B460, func_0011B460};
     static const char* names[] = {"_cachedUnitID", "_cachedAttrIndex"};
@@ -3894,16 +4569,22 @@ void igAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* igAttr's arkRegister hook: runs the empty 0x10F290, then 0x10F340 over every meta object, which
+   numbers the attribute classes. */
 void func_0010EBE0() {
     func_0010F290();
     func_0015E090(func_0010F340);
 }
 
+/* Registers igAlphaStateAttr when needed and returns a new instance made in the given memory
+   pool. */
 igAlphaStateAttr* igAlphaStateAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igAlphaStateAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igAlphaStateAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igAlphaStateAttr::instantiateVtable() {
     igAlphaStateAttr* object = new (0) igAlphaStateAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3911,10 +4592,13 @@ void* igAlphaStateAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igAlphaStateAttr by handing its arkRegister to the meta system (0x15E780). */
 void igAlphaStateAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igAlphaStateAttr's meta object (base
+   igVisualAttribute, instance size 0x10). */
 igObjectRef igAlphaStateAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3924,6 +4608,8 @@ igObjectRef igAlphaStateAttr::arkRegister() {
     return list;
 }
 
+/* Returns igAlphaStateAttr's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igAlphaStateAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3933,6 +4619,7 @@ igMetaObject* igAlphaStateAttr::getClassMeta() {
 
 igMetaField* igAlphaStateAttr_k_enabled;
 
+/* Adds igAlphaStateAttr's own meta-fields after the inherited ones: `_enabled`. */
 void igAlphaStateAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_enabled"};
@@ -3945,11 +4632,15 @@ void igAlphaStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igAlphaFunctionAttr when needed and returns a new instance made in the given memory
+   pool. */
 igAlphaFunctionAttr* igAlphaFunctionAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igAlphaFunctionAttr*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igAlphaFunctionAttr (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igAlphaFunctionAttr::instantiateVtable() {
     igAlphaFunctionAttr* object = new (0) igAlphaFunctionAttr;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -3957,10 +4648,13 @@ void* igAlphaFunctionAttr::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igAlphaFunctionAttr by handing its arkRegister to the meta system (0x15E780). */
 void igAlphaFunctionAttr::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igAlphaFunctionAttr's meta object (base
+   igVisualAttribute, instance size 0x14). */
 igObjectRef igAlphaFunctionAttr::arkRegister() {
     func_001027D0();
     igObjectRef list = func_0015E830(false, &_Meta, igVisualAttribute::arkRegister,
@@ -3970,6 +4664,8 @@ igObjectRef igAlphaFunctionAttr::arkRegister() {
     return list;
 }
 
+/* Returns igAlphaFunctionAttr's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igAlphaFunctionAttr::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -3980,6 +4676,7 @@ igMetaObject* igAlphaFunctionAttr::getClassMeta() {
 igMetaField* igAlphaFunctionAttr_k_func;
 igMetaField* igAlphaFunctionAttr_k_refValue;
 
+/* Adds igAlphaFunctionAttr's own meta-fields after the inherited ones: `_func`, `_refValue`. */
 void igAlphaFunctionAttr::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_00127010};
     static const char* names[] = {"_func", "_refValue"};
@@ -3997,58 +4694,77 @@ void igAlphaFunctionAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Slot 0x58 (apply): hands `_func` and `_refValue` to the visual context (igPsx2VisualContext's
+   setters, called directly). */
 void igAlphaFunctionAttr::vfunc58(igVisualContext* context) {
     vfunc360__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(context, _func);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc368(_refValue);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setFunc` and
+   `setRefValue`. */
 void igAlphaFunctionAttr::vfunc60(igVisualContext* context) {
     setFunc(context->getAlphaFunc());
     setRefValue(context->getAlphaVal());
 }
 
+/* Stores `_refValue`; the next apply (slot 0x58) hands it to the visual context. */
 void igAlphaFunctionAttr::setRefValue(float refValue) {
     _refValue = refValue;
 }
 
+/* Stores `_func`; the next apply (slot 0x58) hands it to the visual context. */
 void igAlphaFunctionAttr::setFunc(IG_GFX_ALPHA_FUNCTION func) {
     _func = func;
 }
 
+/* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igAlphaStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc358(_enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igAlphaStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getAlphaEnable());
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igAlphaStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Empty (called from igAttr's arkRegister hook). */
 void func_0010F290() {
 }
 
+/* Slot 0x5C: stores the texture or matrix unit the attribute applies to (`_cachedUnitID`). */
 void igAttr::setCachedUnitID(short unitID) {
     _cachedUnitID = unitID;
 }
 
+/* Slot 0x40: igObject's 0x40, then clears `_cachedUnitID` and copies the class's attribute index
+   (meta `_id`) into `_cachedAttrIndex`. */
 void igAttr::vfunc40() {
     igObject::vfunc40();
     _cachedUnitID = 0;
     _cachedAttrIndex = getMeta()->_id;
 }
 
+/* Slot 0x50: returns igAttr's meta object. */
 igMetaObject* igAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x30: igObject's 0x30, then copies the class's attribute index (meta `_id`) into
+   `_cachedAttrIndex`. */
 void igAttr::vfunc30(bool reset) {
     igObject::vfunc30(reset);
     _cachedAttrIndex = getMeta()->_id;
 }
 
+/* Gives a non-abstract class derived from igAttr the next attribute index (the counter at
+   D_0046E804) in its meta `_id`; other classes are left alone. */
 extern "C" void func_0010F340(igMetaObject* meta) {
     if (!igAttr::_Meta || !igAttr::_Meta->isRegistered()) {
         igAttr::registerClass();
@@ -4059,6 +4775,8 @@ extern "C" void func_0010F340(igMetaObject* meta) {
     }
 }
 
+/* Slot 0x54: makes the default attribute of a class and unit through slot 0x58 and returns the
+   attribute pool's shared copy of it. */
 igRef<igAttr> igAttrDefaultManager::vfunc54(igMetaObject* meta, int unitID) {
     igRef<igAttr> attr = vfunc58(meta, unitID);
     igRef<igAttr> result = func_0010F4F0(func_0010FB20(), attr);
@@ -4104,6 +4822,8 @@ extern "C" igRef<igAttr> func_0010F4F0(igAttrPool* pool, igRef<igAttr> attr) {
 
 extern "C" igMemoryPool* func_001523F0();
 
+/* Returns the shared attribute pool (D_0046F2B8), creating it in the 0x1523F0 memory pool on
+   first use. */
 extern "C" igAttrPool* func_0010FB20() {
     if (!D_0046F2B8) {
         D_0046F2B8.instantiate(func_001523F0());
@@ -4111,10 +4831,12 @@ extern "C" igAttrPool* func_0010FB20() {
     return D_0046F2B8;
 }
 
+/* Drops the shared attribute pool (D_0046F2B8). */
 void func_0010FBB0() {
     D_0046F2B8 = NULL;
 }
 
+/* Empty (igAttrPool's arkRegister hook). */
 void func_0010FC10() {
 }
 
@@ -4162,6 +4884,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc30__10igAttrPoolFb);
 /* The context's blend-equation extension, looked up on the first read-back (0x46F2C0). */
 static igBlendEquationExt* sBlendEquationExt;
 
+/* Slot 0x2C: when this is the last live igBlendFunctionAttr, forgets the cached blend-equation
+   extension; then igObject's 0x2C. */
 void igBlendFunctionAttr::vfunc2C() {
     if (!func_0015D920(getMeta(), true)) {
         sBlendEquationExt = NULL;
@@ -4169,10 +4893,13 @@ void igBlendFunctionAttr::vfunc2C() {
     igObject::vfunc2C();
 }
 
+/* Slot 0x50: returns igBlendFunctionAttr's meta object. */
 igMetaObject* igBlendFunctionAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x58 (apply): sets the blend function (`_src`, `_dst`, `_blendConstant`, `_blendStage`)
+   through 0x1BD000, and hands `_eq` to the blend-equation extension when the context has one. */
 void igBlendFunctionAttr::vfunc58(igVisualContext* context) {
     func_001BD000(context, _src, _dst, _blendConstant, _blendStage);
     if (sBlendEquationExt) {
@@ -4181,6 +4908,8 @@ void igBlendFunctionAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x60 (readFromContext): reads the source and destination factors back, and looks up the
+   context's "igBlendEquationExt" the first time. */
 void igBlendFunctionAttr::vfunc60(igVisualContext* context) {
     setSrc(context->vfunc260());
     setDst(context->vfunc268());
@@ -4189,62 +4918,86 @@ void igBlendFunctionAttr::vfunc60(igVisualContext* context) {
     }
 }
 
+/* Stores `_dst`; the next apply (slot 0x58) hands it to the visual context. */
 void igBlendFunctionAttr::setDst(IG_GFX_BLENDING_FUNCTION dst) {
     _dst = dst;
 }
 
+/* Stores `_src`; the next apply (slot 0x58) hands it to the visual context. */
 void igBlendFunctionAttr::setSrc(IG_GFX_BLENDING_FUNCTION src) {
     _src = src;
 }
 
+/* Field callback (the meta field's invariance function): copies `_blendStage` into
+   `_cachedUnitID` whenever the field is set. */
 void igBlendFunctionAttr::blendStageInvariance(igBlendFunctionAttr* attr) {
     attr->_cachedUnitID = attr->_blendStage;
 }
 
+/* Slot 0x5C: the blend stage is the unit; sets `_blendStage` and igAttr's `_cachedUnitID`. */
 void igBlendFunctionAttr::setCachedUnitID(short unitID) {
     _blendStage = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_blendStage`. */
 void igBlendFunctionAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_blendStage);
 }
 
+/* Field callback for `_blendConstantFloat`: stores it as the byte `_blendConstant` (times 128,
+   the GS's 1.0). */
 void igBlendFunctionAttr::blendConstantFloatInvariance(igBlendFunctionAttr* attr) {
     attr->_blendConstant = 128.0f * attr->_blendConstantFloat;
 }
 
+/* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
+   0x16). */
 int igBlendFunctionAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Slot 0x58 (apply): hands `_currentMatrixCount` and `_matrixCache` to the visual context
+   (igPsx2VisualContext's setters, called directly). */
 void igBlendMatricesAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc308(_currentMatrixCount, _matrixCache);
 }
 
+/* Slot 0x60 (readFromContext): empty; igBlendMatricesAttr has nothing to read back from the
+   context. */
 void igBlendMatricesAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x58 (apply): hands `_currentMatrixCount` and `_matrixCache` to the visual context
+   (igPsx2VisualContext's setters, called directly). */
 void igBlendMatrixPaletteAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc308(_currentMatrixCount, _matrixCache);
 }
 
+/* Slot 0x60 (readFromContext): empty; igBlendMatrixPaletteAttr has nothing to read back from the
+   context. */
 void igBlendMatrixPaletteAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igBlendStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc254(_enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igBlendStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getBlendingEnabled());
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igBlendStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x58 (apply): sets the clear depth, colour and stencil, then clears the buffers
+   `_clearMode` names, when it names any. */
 void igClearAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2C8(_depthF);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2BC(_colorPacked);
@@ -4254,6 +5007,8 @@ void igClearAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back into `_stencil`, `_depth`,
+   `_depthF` and `_colorPacked`. */
 void igClearAttr::vfunc60(igVisualContext* context) {
     _stencil = context->getClearStencil();
     float depth = context->getClearDepth();
@@ -4262,52 +5017,67 @@ void igClearAttr::vfunc60(igVisualContext* context) {
     _colorPacked = context->vfunc2C4();
 }
 
+/* Slot 0x28: igObject's 0x28, then packs `_color` into `_colorPacked` and copies `_depth` to
+   `_depthF`. */
 void igClearAttr::vfunc28() {
     igObject::vfunc28();
     _colorPacked = func_001DC8D0(&_color, 1);
     _depthF = _depth;
 }
 
+/* Slot 0x40: igAttr's 0x40, then packs `_color` into `_colorPacked` and copies `_depth` to
+   `_depthF`. */
 void igClearAttr::vfunc40() {
     igAttr::vfunc40();
     _colorPacked = func_001DC8D0(&_color, 1);
     _depthF = _depth;
 }
 
+/* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igClippingStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc370(_enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igClippingStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getClippingEnable());
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igClippingStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x28: igObject's 0x28, then packs `_color` into `_colorPacked`. */
 void igColorAttr::vfunc28() {
     igObject::vfunc28();
     _colorPacked = func_001DC8D0(&_color, 1);
 }
 
+/* Slot 0x40: igAttr's 0x40, then packs `_color` into `_colorPacked`. */
 void igColorAttr::vfunc40() {
     igAttr::vfunc40();
     _colorPacked = func_001DC8D0(&_color, 1);
 }
 
+/* Slot 0x58 (apply): hands `_colorPacked` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igColorAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfuncFC(_colorPacked);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back into `_colorPacked`. */
 void igColorAttr::vfunc60(igVisualContext* context) {
     _colorPacked = context->vfunc104();
 }
 
+/* Field callback for `_color`: packs it into `_colorPacked` (0x1DC8D0). */
 void igColorAttr::colorInvariance(igColorAttr* attr) {
     attr->_colorPacked = func_001DC8D0(&attr->_color, 1);
 }
 
+/* Slot 0x78: sets the four channel write masks. */
 void igColorMaskAttr::vfunc78(bool red, bool green, bool blue, bool alpha) {
     _red = red;
     _green = green;
@@ -4315,10 +5085,13 @@ void igColorMaskAttr::vfunc78(bool red, bool green, bool blue, bool alpha) {
     _alpha = alpha;
 }
 
+/* Slot 0x58 (apply): hands `_red`, `_green`, `_blue` and `_alpha` to the visual context
+   (igPsx2VisualContext's setters, called directly). */
 void igColorMaskAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc378(_red, _green, _blue, _alpha);
 }
 
+/* Slot 0x60 (readFromContext): reads the four channel write masks back from the context. */
 void igColorMaskAttr::vfunc60(igVisualContext* context) {
     bool red, green, blue, alpha;
     context->vfunc37C(&red, &green, &blue, &alpha);
@@ -4328,48 +5101,63 @@ void igColorMaskAttr::vfunc60(igVisualContext* context) {
     _alpha = alpha;
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled` and
+   `setMode`. */
 void igCullFaceAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getCullFaceEnable());
     setMode(context->getCullFaceMode());
 }
 
+/* Stores `_mode`; the next apply (slot 0x58) hands it to the visual context. */
 void igCullFaceAttr::setMode(IG_GFX_CULL_FACE_MODE mode) {
     _mode = mode;
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igCullFaceAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x58 (apply): hands `_enabled` and `_mode` to the visual context (igPsx2VisualContext's
+   setters, called directly). */
 void igCullFaceAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc388(_enabled);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc390(_mode);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igDepthStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getDepthTestEnable());
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igDepthStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igDepthStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc398(_enabled);
 }
 
+/* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igDepthWriteStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3A8(_enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igDepthWriteStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getDepthWrite());
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igDepthWriteStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x58 (apply): applies every attribute in `_contents` in order. */
 void igDisplayListAttr::vfunc58(igVisualContext* context) {
     igNonRefCountedAttrList* contents = _contents;
     igAttr** attr = (igAttr**)contents->_data;
@@ -4379,9 +5167,11 @@ void igDisplayListAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x58 (apply): igAttr's default, which sets nothing. */
 void igAttr::vfunc58(igVisualContext* context) {
 }
 
+/* Slot 0x6C: runs slot 0x6C of every attribute in `_contents`. */
 void igDisplayListAttr::vfunc6C(igVisualContext* context) {
     igNonRefCountedAttrList* contents = _contents;
     igAttr** attr = (igAttr**)contents->_data;
@@ -4391,10 +5181,13 @@ void igDisplayListAttr::vfunc6C(igVisualContext* context) {
     }
 }
 
+/* Slot 0x6C: igAttr's default, which applies the attribute (slot 0x58). */
 void igAttr::vfunc6C(igVisualContext* context) {
     vfunc58(context);
 }
 
+/* Slot 0x58 (apply): hands `_mode`, `_density`, `_color`, `_nearVal` and `_farVal` to the visual
+   context (igPsx2VisualContext's setters, called directly). */
 void igFogAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3C8(_mode);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3C0(_density);
@@ -4403,6 +5196,8 @@ void igFogAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3E0(_farVal);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back into `_mode`, `_density`,
+   `_color`, `_nearVal` and `_farVal`. */
 void igFogAttr::vfunc60(igVisualContext* context) {
     _mode = context->getFogMode();
     _density = context->getFogDensity();
@@ -4414,37 +5209,48 @@ void igFogAttr::vfunc60(igVisualContext* context) {
     _farVal = farVal;
 }
 
+/* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igFogStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3B8(_enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igFogStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getFogEnable());
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igFogStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x58: checks the class derives from igAttr and returns a new attribute of it (0x15D2C0);
+   the unit is not used. */
 igRef<igAttr> igGenericAttrDefaultManager::vfunc58(igMetaObject* meta, int unitID) {
     func_0015DE80(meta, igAttr::_Meta);
     igObjectRef object = func_0015D2C0(meta);
     return (igAttr*)object._ptr;
 }
 
+/* Stores the index array the geometry is drawn with (`_indexArray`). */
 void igGeometryAttr::setIndexArray(igIndexArray* indexArray) {
     _indexArray = indexArray;
 }
 
+/* Slot 0x60 (readFromContext): empty; igGeometryAttr has nothing to read back from the context. */
 void igGeometryAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x84: slot 0x88 over the whole geometry (first and count -1, last flag false). */
 bool igGeometryAttr::vfunc84(void* a, igVec3f* b, igVec3f* c, void* d) {
     int first = -1;
     int count = -1;
     return vfunc88(a, b, c, &first, &count, d, false);
 }
 
+/* Slot 0x68: frees what the vertex array (slot 0xDC) and the index array (slot 0x84) hold in the
+   context. */
 void igGeometryAttr::vfunc68() {
     if (_vertexArray) {
         _vertexArray->vfuncDC();
@@ -4454,9 +5260,11 @@ void igGeometryAttr::vfunc68() {
     }
 }
 
+/* Slot 0x84: empty in igIndexArray. */
 void igIndexArray::vfunc84() {
 }
 
+/* Returns the length of primitive `index` from `_primLengths`, 0 without the array. */
 unsigned int igGeometryAttr::getPrimLength(int index) {
     if (_primLengths) {
         return ((unsigned int*)_primLengths->_data)[index];
@@ -4464,10 +5272,13 @@ unsigned int igGeometryAttr::getPrimLength(int index) {
     return 0;
 }
 
+/* Slot 0x60 (readFromContext): igGeometryAttr's. */
 void igGeometryAttr1_5::vfunc60(igVisualContext* context) {
     igGeometryAttr::vfunc60(context);
 }
 
+/* Slot 0x78: creates the vertex array in the attribute's pool when there is none, then hands the
+   format, count, access and context to its slot 0x58. */
 int igGeometryAttr1_5::vfunc78(unsigned int* format, int count, int access, igVisualContext* context) {
     if (_vertexArray == NULL) {
         _vertexArray = igVertexArray::instantiateFromPool(func_00160E30(this));
@@ -4476,6 +5287,8 @@ int igGeometryAttr1_5::vfunc78(unsigned int* format, int count, int access, igVi
     return _vertexArray->vfunc58(format, count, access, context);
 }
 
+/* Slot 0x4C: after an old igGeometryAttr was read in, rebuilds `_stripLengths` from
+   `_primLengths`. */
 void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
     if (igGeometryAttr::_Meta == meta && _primLengths) {
         if (_stripLengths) {
@@ -4537,6 +5350,8 @@ void igGeometryAttr1_5::vfunc58(igVisualContext* context) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igGeometryAttr1_5FP15igVisualContext);
 #endif
 
+/* Slot 0x94: sets the primitive type, count and offset; strip and fan types (2, 4, 5) get a
+   `_stripLengths` array of at least that many entries. Always true. */
 bool igGeometryAttr1_5::vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
     _primType = primType;
     _numPrims = numPrims;
@@ -4757,6 +5572,7 @@ void igGeometryAttr1_5::vfunc7C(const igMatrix44f* matrix) {
     }
 }
 
+/* Slot 0x98: sets the length of strip `index`, growing `_stripLengths` as needed. */
 void igGeometryAttr1_5::vfunc98(int index, unsigned int length) {
     if (_stripLengths == NULL) {
         _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -4846,6 +5662,8 @@ void igGeometryAttr1_5::vfunc80(igVec3f* min, igVec3f* max) {
     _vertexArray->vfunc68(&lock, 0);
 }
 
+/* Slot 0x40: moves the old `_dPdt` and `_dPds` lists into the vertex array (format bits 0x400000
+   and 0x800000) and drops the lists. */
 void igGeometryAttr1_5::vfunc40() {
     igAttr::vfunc40();
     if (_dPds || _dPdt) {
@@ -4877,6 +5695,8 @@ void igGeometryAttr1_5::vfunc40() {
     }
 }
 
+/* Slot 0x8C: copies a list of vectors into the vertex array's 0x800000 component (slot 0x90),
+   adding that component to the format; fails when the list is longer than the vertex count. */
 #ifdef NON_MATCHING
 igResult igGeometryAttr1_5::vfunc8C(igVec3fList* list) {
     unsigned int count = list->_count;
@@ -4897,6 +5717,8 @@ igResult igGeometryAttr1_5::vfunc8C(igVec3fList* list) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__17igGeometryAttr1_5FP11igVec3fList);
 #endif
 
+/* Slot 0x90: copies a list of vectors into the vertex array's 0x400000 component (slot 0x84),
+   adding that component to the format; fails when the list is longer than the vertex count. */
 #ifdef NON_MATCHING
 igResult igGeometryAttr1_5::vfunc90(igVec3fList* list) {
     unsigned int count = list->_count;
@@ -4917,20 +5739,26 @@ igResult igGeometryAttr1_5::vfunc90(igVec3fList* list) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc90__17igGeometryAttr1_5FP11igVec3fList);
 #endif
 
+/* Slot 0x58 (apply): igAttr's default, which sets nothing. */
 void igVertexArray2::vfunc58() {
 }
 
+/* Slot 0x58 (apply): hands `_mask` to the visual context (igPsx2VisualContext's setters, called
+   directly). */
 void igGeometryMaskAttr::vfunc58(igVisualContext* context) {
     unsigned int mask = _mask;
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc108(&mask);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back into `_mask`. */
 void igGeometryMaskAttr::vfunc60(igVisualContext* context) {
     _mask = context->vfunc10C()._mask;
 }
 
 extern "C" igObject* ig_object_is_of_type(igObject* object, igMetaObject* meta);
 
+/* Records the set's geometry into a new render list of the context (handbook 2.5); returns false
+   and drops to IMMEDIATE when that fails. */
 extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context) {
     bool ok;
     int handle = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2F4();
@@ -4969,10 +5797,13 @@ extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context)
     return ok;
 }
 
+/* Stores the visual context that holds the set's render list (`_vc`). */
 void igGeometrySetAttr::setVc(igVisualContext* vc) {
     _vc = vc;
 }
 
+/* Slot 0x58 (apply): draws the set from its render list (built on first use) when it has one,
+   otherwise applies each geometry attribute; nothing is drawn when `_drawState` is clear. */
 void igGeometrySetAttr::vfunc58(igVisualContext* context) {
     bool drawn = false;
     if (_renderListState) {
@@ -4993,17 +5824,21 @@ void igGeometrySetAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x6C: builds the render list when the set uses one and has none yet, without drawing. */
 void igGeometrySetAttr::vfunc6C(igVisualContext* context) {
     if (_renderListState && _renderListHandle == -1) {
         func_00112170(this, context);
     }
 }
 
+/* Slot 0x2C: frees its context data (slot 0x68), then igObject's 0x2C. */
 void igGeometrySetAttr::vfunc2C() {
     vfunc68();
     igObject::vfunc2C();
 }
 
+/* Slot 0x68: frees each geometry attribute's context data and the render list, then forgets the
+   context. */
 void igGeometrySetAttr::vfunc68() {
     if (_geometryAttrList) {
         for (int i = 0; i < _geometryAttrList->_count; i++) {
@@ -5017,9 +5852,14 @@ void igGeometrySetAttr::vfunc68() {
     _vc = NULL;
 }
 
+/* Slot 0x60 (readFromContext): empty; igGeometrySetAttr has nothing to read back from the
+   context. */
 void igGeometrySetAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x58 (apply): takes a light id of `_lightType` on first use, sends the colours and the
+   type's cone and attenuation when changed or not cacheable, and always the direction and
+   position (handbook 2.5). */
 void igLightAttr::vfunc58(igVisualContext* context) {
     if (_lightId == -1) {
         _lightId = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc128(_lightType);
@@ -5056,6 +5896,8 @@ void igLightAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x68: gives the light id back to the context (slot 0x12C) and resets the attribute to
+   unplaced and changed. */
 void igLightAttr::vfunc68() {
     if (_lightId != -1 && _vc) {
         _vc->vfunc12C(_lightId);
@@ -5066,61 +5908,75 @@ void igLightAttr::vfunc68() {
     _cacheable = true;
 }
 
+/* Slot 0x2C: frees its light (slot 0x68), then igObject's 0x2C. */
 void igLightAttr::vfunc2C() {
     vfunc68();
     igObject::vfunc2C();
 }
 
+/* Slot 0x60 (readFromContext): reads nothing back; marks the light unplaced and changed so the
+   next apply sends it again. */
 void igLightAttr::vfunc60(igVisualContext* context) {
     _lightId = -1;
     _changed = true;
     _cacheable = true;
 }
 
+/* Sets `_diffuse` and marks the light changed. */
 void igLightAttr::setDiffuse(const igVec4f& diffuse) {
     _diffuse = diffuse;
     _changed = true;
 }
 
+/* Sets `_ambient` and marks the light changed. */
 void igLightAttr::setAmbient(const igVec4f& ambient) {
     _ambient = ambient;
     _changed = true;
 }
 
+/* Sets `_specular` and marks the light changed. */
 void igLightAttr::setSpecular(const igVec4f& specular) {
     _specular = specular;
     _changed = true;
 }
 
+/* Sets `_position` and marks the light changed. */
 void igLightAttr::setPosition(const igVec3f& position) {
     _position = position;
     _changed = true;
 }
 
+/* Sets `_direction` and marks the light changed. */
 void igLightAttr::setDirection(const igVec3f& direction) {
     _direction = direction;
     _changed = true;
 }
 
+/* Sets `_cutoff` and marks the light changed. */
 void igLightAttr::setCutoff(float cutoff) {
     _cutoff = cutoff;
     _changed = true;
 }
 
+/* Sets `_falloff` and marks the light changed. */
 void igLightAttr::setFalloff(float falloff) {
     _falloff = falloff;
     _changed = true;
 }
 
+/* Sets `_attenuation` and marks the light changed. */
 void igLightAttr::setAttenuation(const igVec3f& attenuation) {
     _attenuation = attenuation;
     _changed = true;
 }
 
+/* Field callback for every igLightAttr field: marks the light changed. */
 void igLightAttr::markChanged(igLightAttr* attr) {
     attr->_changed = true;
 }
 
+/* Slot 0x58 (apply): applies `_light` first when it has no id yet, then switches that light on or
+   off by `_enabled`. */
 void igLightStateAttr::vfunc58(igVisualContext* context) {
     if (_light) {
         if (_light->_lightId == -1) {
@@ -5130,38 +5986,48 @@ void igLightStateAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x60 (readFromContext): reads back whether `_light`'s id is enabled. */
 void igLightStateAttr::vfunc60(igVisualContext* context) {
     if (_light) {
         setEnabled(context->vfunc134(_light->_lightId));
     }
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igLightStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x6C: forwards to `_light`'s slot 0x6C. */
 void igLightStateAttr::vfunc6C(igVisualContext* context) {
     if (_light) {
         _light->vfunc6C(context);
     }
 }
 
+/* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igLightingStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc120(_enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igLightingStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getLightingEnabled());
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igLightingStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Stores `_shininess`; the next apply (slot 0x58) hands it to the visual context. */
 void igMaterialAttr::setShininess(float shininess) {
     _shininess = shininess;
 }
 
+/* Slot 0x7C: sets `_diffuse` to the colour, each component clamped to the range given by the
+   vectors at D_004373E0 (minimum) and D_004373F0 (maximum). */
 void igMaterialAttr::vfunc7C(const igVec4f& color) {
     _diffuse = color;
     if (_diffuse.x < D_004373E0[0]) _diffuse.x = D_004373E0[0];
@@ -5174,6 +6040,8 @@ void igMaterialAttr::vfunc7C(const igVec4f& color) {
     if (_diffuse.w > D_004373F0[3]) _diffuse.w = D_004373F0[3];
 }
 
+/* Slot 0x88: sets `_specular` to the colour, each component clamped to the range given by the
+   vectors at D_004373E0 (minimum) and D_004373F0 (maximum). */
 void igMaterialAttr::vfunc88(const igVec4f& color) {
     _specular = color;
     if (_specular.x < D_004373E0[0]) _specular.x = D_004373E0[0];
@@ -5186,6 +6054,8 @@ void igMaterialAttr::vfunc88(const igVec4f& color) {
     if (_specular.w > D_004373F0[3]) _specular.w = D_004373F0[3];
 }
 
+/* Slot 0x84: sets `_ambient` to the colour, each component clamped to the range given by the
+   vectors at D_004373E0 (minimum) and D_004373F0 (maximum). */
 void igMaterialAttr::vfunc84(const igVec4f& color) {
     _ambient = color;
     if (_ambient.x < D_004373E0[0]) _ambient.x = D_004373E0[0];
@@ -5198,6 +6068,8 @@ void igMaterialAttr::vfunc84(const igVec4f& color) {
     if (_ambient.w > D_004373F0[3]) _ambient.w = D_004373F0[3];
 }
 
+/* Slot 0x80: sets `_emission` to the colour, each component clamped to the range given by the
+   vectors at D_004373E0 (minimum) and D_004373F0 (maximum). */
 void igMaterialAttr::vfunc80(const igVec4f& color) {
     _emission = color;
     if (_emission.x < D_004373E0[0]) _emission.x = D_004373E0[0];
@@ -5210,10 +6082,13 @@ void igMaterialAttr::vfunc80(const igVec4f& color) {
     if (_emission.w > D_004373F0[3]) _emission.w = D_004373F0[3];
 }
 
+/* Slot 0x58 (apply): sets the material's ambient, diffuse, specular, emission and shininess. */
 void igMaterialAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1B4(_ambient, _diffuse, _specular, _emission, _shininess);
 }
 
+/* Slot 0x60 (readFromContext): reads the four material colours and the shininess back through the
+   clamping setters. */
 void igMaterialAttr::vfunc60(igVisualContext* context) {
     igVec4f color;
     context->vfunc1A0(color);
@@ -5227,33 +6102,44 @@ void igMaterialAttr::vfunc60(igVisualContext* context) {
     setShininess(context->vfunc180());
 }
 
+/* Slot 0x58 (apply): hands `_mode` to the visual context (igPsx2VisualContext's setters, called
+   directly). */
 void igMaterialModeAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc184(_mode);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back into `_mode`. */
 void igMaterialModeAttr::vfunc60(igVisualContext* context) {
     _mode = context->vfunc188();
 }
 
+/* Slot 0x58 (apply): sets the matrix optimisation flag (0x1BD340). */
 void igMatrixOptStateAttr::vfunc58(igVisualContext* context) {
     func_001BD340(context, _enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the matrix optimisation flag back (0x1BD3B0). */
 void igMatrixOptStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(func_001BD3B0(context));
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igMatrixOptStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x58 (apply): hands `_m` to the visual context (igPsx2VisualContext's setters, called
+   directly). */
 void igModelViewMatrixAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(1, &_m);
 }
 
+/* Empty (igModelViewMatrixAttr's arkRegister hook). */
 void func_00113150() {
 }
 
+/* Returns the shared model-view matrix attribute (D_0046F308), creating it in the 0x1523F0 memory
+   pool on first use. */
 extern "C" igModelViewMatrixAttr* func_00113160() {
     if (!D_0046F308) {
         D_0046F308.instantiate(func_001523F0());
@@ -5261,91 +6147,115 @@ extern "C" igModelViewMatrixAttr* func_00113160() {
     return D_0046F308;
 }
 
+/* Drops the shared model-view matrix attribute (D_0046F308). */
 void func_001131F0() {
     D_0046F308 = NULL;
 }
 
+/* Slot 0x60 (readFromContext): reads the model-view matrix (matrix 1) back. */
 void igModelViewMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f m;
     context->vfunc334(1, m);
     setM(m);
 }
 
+/* Stores `_m`; the next apply (slot 0x58) hands it to the visual context. */
 void igModelViewMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
+/* Stores the vertex array's usage flags (`_usageFlags`). */
 void igVertexArray::setUsageFlags(unsigned int arg) {
     _usageFlags = arg;
 }
 
+/* Slot 0x58 (apply): sets the number of passes (0x1BE2B0). */
 void igMultiPassStateAttr::vfunc58(igVisualContext* context) {
     func_001BE2B0(context, _numPasses);
 }
 
+/* Slot 0x60 (readFromContext): reads igPsx2VisualContext's `_bMultiPassNum` back. */
 void igMultiPassStateAttr::vfunc60(igVisualContext* context) {
     setNumPasses(((igPsx2VisualContext*)context)->_bMultiPassNum);
 }
 
+/* Stores `_numPasses`; the next apply (slot 0x58) hands it to the visual context. */
 void igMultiPassStateAttr::setNumPasses(int numPasses) {
     _numPasses = numPasses;
 }
 
+/* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igNormalizeNormalsStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1B8(_enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back into `_enabled`. */
 void igNormalizeNormalsStateAttr::vfunc60(igVisualContext* context) {
     _enabled = context->getNormalizeNormalsState();
 }
 
+/* Returns `_particleLifeEnd`. */
 float igParticleArray::getParticleLifeEnd() {
     return _particleLifeEnd;
 }
 
+/* Slot 0x58 (apply): hands `_pipelineMode` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igPixelPipelineModeAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc23C(_pipelineMode);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back into `_pipelineMode`. */
 void igPixelPipelineModeAttr::vfunc60(igVisualContext* context) {
     _pipelineMode = context->vfunc240();
 }
 
+/* Stores the point-sprite size (`_spriteSize`). */
 void igPointSpriteExt::setSpriteSize(float arg) {
     _spriteSize = arg;
 }
 
+/* Slot 0x58 (apply): hands `_m` to the visual context (igPsx2VisualContext's setters, called
+   directly). */
 void igProjectionMatrixAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(0, &_m);
 }
 
+/* Slot 0x60 (readFromContext): reads the projection matrix (matrix 0) back. */
 void igProjectionMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f m;
     context->vfunc334(0, m);
     setM(m);
 }
 
+/* Stores `_m`; the next apply (slot 0x58) hands it to the visual context. */
 void igProjectionMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
+/* Slot 0xB4: empty in igVisualContext. */
 void igVisualContext::vfuncB4(int id) {
 }
 
+/* Slot 0x58 (apply): draws the render list when the handle is valid. */
 void igRenderListAttr::vfunc58(igVisualContext* context) {
     if (_handle >= 0) {
         ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc304(_handle);
     }
 }
 
+/* Slot 0x60 (readFromContext): empty; igRenderListAttr has nothing to read back from the context. */
 void igRenderListAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x2C: frees the render list (slot 0x68), then igObject's 0x2C. */
 void igRenderListAttr::vfunc2C() {
     vfunc68();
     igObject::vfunc2C();
 }
 
+/* Slot 0x68: gives the render-list handle back to the context and forgets both. */
 void igRenderListAttr::vfunc68() {
     if (_handle != -1) {
         _vc->vfunc2F8(_handle);
@@ -5354,26 +6264,35 @@ void igRenderListAttr::vfunc68() {
     _vc = NULL;
 }
 
+/* Returns `_scissorType`. */
 IG_GFX_SCISSOR_TYPE igVisualContext::getScissorType() {
     return _scissorType;
 }
 
+/* Slot 0x58 (apply): hands `_mode` to the visual context (igPsx2VisualContext's setters, called
+   directly). */
 void igShadeModelAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc380(_mode);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setMode`. */
 void igShadeModelAttr::vfunc60(igVisualContext* context) {
     setMode(context->getShadingMode());
 }
 
+/* Stores `_mode`; the next apply (slot 0x58) hands it to the visual context. */
 void igShadeModelAttr::setMode(IG_GFX_SHADING_MODE mode) {
     _mode = mode;
 }
 
+/* Stores the space the point-sprite size is measured in (`_spriteSizeSpace`). */
 void igPointSpriteExt::setSpriteSizeSpace(IG_GFX_SPRITE_SIZE_SPACE arg) {
     _spriteSizeSpace = arg;
 }
 
+/* Slot 0x58 (apply): hands `_stenFailOp`, `_stenPassZPassOp`, `_stenPassZFailOp`, `_refVal`,
+   `_func`, `_readMask` and `_writeMask` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igStencilFunctionAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc288(_stenFailOp, _stenPassZPassOp, _stenPassZFailOp);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc278(_refVal);
@@ -5382,49 +6301,63 @@ void igStencilFunctionAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc298(_writeMask);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setRefVal` and
+   `setFunc`. */
 void igStencilFunctionAttr::vfunc60(igVisualContext* context) {
     setRefVal(context->getStencilRefVal());
     setFunc(context->getStencilFunc());
 }
 
+/* Stores `_func`; the next apply (slot 0x58) hands it to the visual context. */
 void igStencilFunctionAttr::setFunc(IG_GFX_STENCIL_FUNCTION func) {
     _func = func;
 }
 
+/* Stores `_refVal`; the next apply (slot 0x58) hands it to the visual context. */
 void igStencilFunctionAttr::setRefVal(unsigned int refVal) {
     _refVal = refVal;
 }
 
+/* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igStencilStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc270(_enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igStencilStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->vfunc274());
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igStencilStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
+   whenever the field is set. */
 void igTexGenMatrixAttr::unitIDInvariance(igTexGenMatrixAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTexGenMatrixAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTexGenMatrixAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x58 (apply): loads `m` as the context's matrix 0xE. */
 void igTexGenMatrixAttr::vfunc58(igVisualContext* context) {
     func_001BC9C0((igPsx2VisualContext*)context, 0xE, &m);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's matrix 0xE back into `m`. */
 void igTexGenMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f matrix;
     func_001BCAC0((igPsx2VisualContext*)context, 0xE, &matrix);
@@ -5446,6 +6379,8 @@ const char* getFileName(const char* path) {
     return p;
 }
 
+/* Slot 0x8C: returns a text description of the texture (image file name and fields) allocated
+   from the pool (handbook 2.5). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__13igTextureAttrFiP12igMemoryPool);
 
 extern "C" int sscanf(const char* string, const char* format, ...);
@@ -5477,9 +6412,11 @@ int igTextureAttr::vfunc90(const char* desc) {
     return 0;
 }
 
+/* Slot 0x60 (readFromContext): empty; igTextureAttr has nothing to read back from the context. */
 void igTextureAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x40: an `_imageCount` of 0 becomes 1, then igAttr's 0x40. */
 void igTextureAttr::vfunc40() {
     if (!_imageCount) {
         _imageCount = 1;
@@ -5487,10 +6424,15 @@ void igTextureAttr::vfunc40() {
     igAttr::vfunc40();
 }
 
+/* Slot 0x58 (apply): makes the context's texture from the images when there is no `_texId` yet
+   (still asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__13igTextureAttrFP15igVisualContext);
 
+/* Called with an attribute and two values (0, 0 from 0x114410's mode 2) by three traversal
+   functions; still asm, not read yet. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113D50);
 
+/* Returns the image of a mip level: `_image` for level 0, else `_imageMipMaps[level - 1]`. */
 igImage* igTextureAttr::getImage(int level) {
     if (level == 0) {
         return _image;
@@ -5498,11 +6440,13 @@ igImage* igTextureAttr::getImage(int level) {
     return ((igImage**)_imageMipMaps->_data)[level - 1];
 }
 
+/* Slot 0x2C: frees its texture (slot 0x68), then igObject's 0x2C. */
 void igTextureAttr::vfunc2C() {
     vfunc68();
     igObject::vfunc2C();
 }
 
+/* Slot 0x68: frees `_texId` in the context it was made in and forgets both. */
 void igTextureAttr::vfunc68() {
     if (_texId != -1 && _vc) {
         _vc->freeTexture(_texId);
@@ -5511,29 +6455,38 @@ void igTextureAttr::vfunc68() {
     _vc = NULL;
 }
 
+/* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
+   0x16). */
 int igTextureBindAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Slot 0x60 (readFromContext): empty; igTextureBindAttr has nothing to read back from the
+   context. */
 void igTextureBindAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x68: forwards to `_texture`'s slot 0x68. */
 void igTextureBindAttr::vfunc68() {
     if (_texture) {
         _texture->vfunc68();
     }
 }
 
+/* Slot 0x6C: forwards to `_texture`'s slot 0x6C. */
 void igTextureBindAttr::vfunc6C(igVisualContext* context) {
     if (_texture) {
         _texture->vfunc6C(context);
     }
 }
 
+/* Slot 0x78: binds `_texture`'s id (or -1 for none) to `_unitID` without applying the texture. */
 void igTextureBindAttr::vfunc78(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1F0(_texture ? _texture->_texId : -1, _unitID);
 }
 
+/* Slot 0x58 (apply): applies `_texture` and binds its id to `_unitID`; with no texture it unbinds
+   the unit. */
 void igTextureBindAttr::vfunc58(igVisualContext* context) {
     if (!_texture) {
         ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1F0(-1, _unitID);
@@ -5545,53 +6498,70 @@ void igTextureBindAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
+   whenever the field is set. */
 void igTextureBindAttr::unitIDInvariance(igTextureBindAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureBindAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureBindAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Picks igTextureBindAttr's apply path from the fast-apply flag (one of two pointer-to-member
+   records, handbook 2.3); still asm. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114110);
 
 extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
 extern "C" void func_00114110(bool fastApply);
 
+/* Reads the registry flag "enableIgTextureAttrFastApply" (default false) and hands it to
+   0x114110. */
 extern "C" void func_001141C0() {
     bool fastApply = false;
     func_001668A0(D_00470908->_registry, 7, "enableIgTextureAttrFastApply", &fastApply, false, 0);
     func_00114110(fastApply);
 }
 
+/* Slot 0x58 (apply): hands `_unitID`, `_mode` and `_texCoordIndex` to the visual context
+   (igPsx2VisualContext's setters, called directly). */
 void igTextureCoordSourceAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc24C(_unitID, _mode, _texCoordIndex);
 }
 
+/* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
+   0x16). */
 int igTextureCoordSourceAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
+   whenever the field is set. */
 void igTextureCoordSourceAttr::unitIDInvariance(igTextureCoordSourceAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureCoordSourceAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureCoordSourceAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x60 (readFromContext): reads `_unitID`'s coordinate source and index back. */
 void igTextureCoordSourceAttr::vfunc60(igVisualContext* context) {
     IG_GFX_TEXTURE_COORD_SOURCE mode = _mode;
     int texCoordIndex;
@@ -5600,6 +6570,8 @@ void igTextureCoordSourceAttr::vfunc60(igVisualContext* context) {
     _texCoordIndex = texCoordIndex;
 }
 
+/* Slot 0x58 (apply): settles the apply type first (cube map when the context supports it and
+   there is a first face, else sphere map), then applies as a texture (handbook 2.5). */
 void igTextureCubeAttr::vfunc58(igVisualContext* context) {
     if (_texId < 0) {
         switch (_applyType) {
@@ -5628,10 +6600,12 @@ void igTextureCubeAttr::vfunc58(igVisualContext* context) {
     igTextureAttr::vfunc58(context);
 }
 
+/* Slot 0x2C: igTextureAttr's. */
 void igTextureCubeAttr::vfunc2C() {
     igTextureAttr::vfunc2C();
 }
 
+/* Mode 1 drops the six cube faces; mode 2 calls 0x113D50 on the attribute. */
 extern "C" void func_00114410(igTextureCubeAttr* attr, int mode) {
     if (mode == 1) {
         for (int i = 0; i < 6; i++) {
@@ -5649,15 +6623,19 @@ extern "C" void func_00114410(igTextureCubeAttr* attr, int mode) {
     }
 }
 
+/* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
+   whenever the field is set. */
 void igTextureFunctionAttr::unitIDInvariance(igTextureFunctionAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureFunctionAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureFunctionAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
@@ -5665,10 +6643,13 @@ void igTextureFunctionAttr::vfunc40() {
 
 extern "C" igMetaEnum* func_0019CB40();
 
+/* Gives igTextureFunctionAttr's `_mode` field its enum function (0x19CB40). */
 extern "C" void func_00114520() {
     ((igEnumMetaField*)igTextureFunctionAttr_k_mode)->_getMetaEnumFunction = func_0019CB40;
 }
 
+/* Slot 0x28: igObject's 0x28, then the defaults: texture and previous-stage arguments, a COMBINE2
+   stage on colour and alpha. */
 void igTextureFunctionAttr::vfunc28() {
     igObject::vfunc28();
     _arg0 = IG_MULTITEXTURE_ARGUMENT_TEXTURE;
@@ -5680,6 +6661,8 @@ void igTextureFunctionAttr::vfunc28() {
 /* The context's multitexture extension (0x46F320). */
 static igMultiTextureExt* sMultiTextureExt;
 
+/* Slot 0x2C: when this is the last live igTextureFunctionAttr, forgets the cached multitexture
+   extension; then igObject's 0x2C. */
 void igTextureFunctionAttr::vfunc2C() {
     if (!func_0015D920(getMeta(), true)) {
         sMultiTextureExt = NULL;
@@ -5687,10 +6670,13 @@ void igTextureFunctionAttr::vfunc2C() {
     igObject::vfunc2C();
 }
 
+/* Slot 0x50: returns igTextureFunctionAttr's meta object. */
 igMetaObject* igTextureFunctionAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x60 (readFromContext): reads `_unitID`'s texture function back, and looks up the
+   context's "igMultiTextureExt" the first time. */
 void igTextureFunctionAttr::vfunc60(igVisualContext* context) {
     _mode = context->vfunc248(_unitID);
     if (!sMultiTextureExt) {
@@ -5698,15 +6684,20 @@ void igTextureFunctionAttr::vfunc60(igVisualContext* context) {
     }
 }
 
+/* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
+   0x16). */
 int igTextureFunctionAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Sets `_type` and clears `_call_state`. */
 void igTextureFunctionAttr::setType(TEXTURE_STAGE_TYPE type) {
     _type = type;
     _call_state = 0;
 }
 
+/* Slot 0x58 (apply): sets `_unitID`'s texture function, through the multitexture extension when
+   there is one and `_call_state` is not 2. */
 void igTextureFunctionAttr::vfunc58(igVisualContext* context) {
     if (sMultiTextureExt) {
         TEXTURE_FUNCTION_TYPE functionType = _functionType;
@@ -5723,6 +6714,8 @@ void igTextureFunctionAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x58: finds a texture attribute of `_textureList` by description (its slot 0x90); a name
+   with the image prefix at D_003ED758 returns that attribute's image instead. */
 igObject* igTextureInfo::vfunc58(const char* name) {
     if (strncmp(name, D_003ED758, strlen(D_003ED758)) == 0) {
         name += strlen(D_003ED758);
@@ -5741,6 +6734,8 @@ igObject* igTextureInfo::vfunc58(const char* name) {
     return NULL;
 }
 
+/* Slot 0x54 (the IGB writer's hook): records a known texture attribute, or an image owned by one,
+   under its description (handbook 2.5). */
 bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     bool result = false;
     char* desc;
@@ -5778,6 +6773,8 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
 
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 
+/* Slot 0x5C: returns the texture of `_textureList` with the same description, or adds this one to
+   the list and returns it. */
 igRef<igTextureAttr> igTextureInfo::vfunc5C(igTextureAttr** attr) {
     char* name = (*attr)->vfunc8C(1, g_default_mem_pool);
     igRef<igTextureAttr> texture((igTextureAttr*)vfunc58(name));
@@ -5789,20 +6786,26 @@ igRef<igTextureAttr> igTextureInfo::vfunc5C(igTextureAttr** attr) {
     return texture;
 }
 
+/* Slot 0x58 (apply): hands `_unitID`, `_isProjective` and `_m` to the visual context
+   (igPsx2VisualContext's setters, called directly). */
 void igTextureMatrixAttr::vfunc58(igVisualContext* context) {
     func_001C4F20(context, _unitID, _isProjective);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(_unitID + 2, &_m);
 }
 
+/* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
+   whenever the field is set. */
 void igTextureMatrixAttr::unitIDInvariance(igTextureMatrixAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureMatrixAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureMatrixAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
@@ -5810,6 +6813,8 @@ void igTextureMatrixAttr::setCachedUnitID(short unitID) {
 
 extern "C" bool func_001C4FA0(igVisualContext* context, int unitID);
 
+/* Slot 0x60 (readFromContext): reads the texture matrix of `_unitID` (matrix 2 + unit) and
+   whether it is projective. */
 void igTextureMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f matrix;
     context->vfunc334(_unitID + 2, matrix);
@@ -5817,145 +6822,191 @@ void igTextureMatrixAttr::vfunc60(igVisualContext* context) {
     _isProjective = func_001C4FA0(context, _unitID);
 }
 
+/* Stores `_m`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
+/* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
+   0x16). */
 int igTextureMatrixAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
+   whenever the field is set. */
 void igTextureMatrixStateAttr::unitIDInvariance(igTextureMatrixStateAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x58 (apply): hands `_unitID` and `_enabled` to the visual context (igPsx2VisualContext's
+   setters, called directly). */
 void igTextureMatrixStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc338(_unitID, _enabled);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureMatrixStateAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureMatrixStateAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igTextureMatrixStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->vfunc33C(_unitID));
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureMatrixStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
+   0x16). */
 int igTextureMatrixStateAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
+   whenever the field is set. */
 void igTextureStateAttr::unitIDInvariance(igTextureStateAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x58 (apply): hands `_unitID` and `_enabled` to the visual context (igPsx2VisualContext's
+   setters, called directly). */
 void igTextureStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1C8(_unitID, _enabled);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureStateAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureStateAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igTextureStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->vfunc1CC(_unitID));
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
+   0x16). */
 int igTextureStateAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Slot 0x58 (apply): frees `_texture`'s id in the context when it has one. */
 void igTextureUnloadAttr::vfunc58(igVisualContext* context) {
     if (_texture && _texture->_texId != -1) {
         ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1FC(_texture->_texId);
     }
 }
 
+/* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
+   whenever the field is set. */
 void igTextureUnloadAttr::unitIDInvariance(igTextureUnloadAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureUnloadAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureUnloadAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x60 (readFromContext): empty; igTextureUnloadAttr has nothing to read back from the
+   context. */
 void igTextureUnloadAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
+   0x16). */
 int igTextureUnloadAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Slot 0x58 (apply): sets the context's `_renderingTime` to `_time`. */
 void igTimeAttr::vfunc58(igVisualContext* context) {
     context->_renderingTime = _time;
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back into `_time`. */
 void igTimeAttr::vfunc60(igVisualContext* context) {
     _time = context->_renderingTime;
 }
 
+/* Slot 0x58 (apply): hands `_blendMatID` and `_m` to the visual context (igPsx2VisualContext's
+   setters, called directly). */
 void igVertexBlendMatrixAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(_blendMatID + 10, &_m);
 }
 
+/* Field callback (the meta field's invariance function): copies `_blendMatID` into
+   `_cachedUnitID` whenever the field is set. */
 void igVertexBlendMatrixAttr::blendMatIDInvariance(igVertexBlendMatrixAttr* attr) {
     attr->_cachedUnitID = attr->_blendMatID;
 }
 
+/* Slot 0x5C: sets `_blendMatID` and igAttr's `_cachedUnitID`. */
 void igVertexBlendMatrixAttr::setCachedUnitID(short unitID) {
     _blendMatID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_blendMatID`. */
 void igVertexBlendMatrixAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_blendMatID);
 }
 
+/* Slot 0x60 (readFromContext): reads blend matrix `_blendMatID` (matrix 10 + id) back. */
 void igVertexBlendMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f m;
     context->vfunc334(_blendMatID + 10, m);
     setM(m);
 }
 
+/* Stores `_m`; the next apply (slot 0x58) hands it to the visual context. */
 void igVertexBlendMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
+/* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
+   0xD). */
 int igVertexBlendMatrixAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0xD);
 }
 
+/* True when v is within 1e-6 of 1. */
 static inline bool isNearOne(float v) {
     return v >= 0.999999f && v <= 1.000001f;
 }
 
+/* True when v is within 1e-6 of 0. */
 static inline bool isNearZero(float v) {
     return v >= -1e-6f && v <= 1e-6f;
 }
@@ -5980,6 +7031,8 @@ extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMa
 extern "C" void func_00115310(igVertexBlendMatrixListAttr* attr, igMatrix44f* transform, igMatrix44f* inverse);
 extern igMetaField* igMatrixObject_k_m;
 
+/* Slot 0x58 (apply): fills the matrix cache with each listed matrix (times the skeleton transform
+   unless it is the identity) and loads them as the blend matrices. */
 void igVertexBlendMatrixListAttr::vfunc58(igVisualContext* context) {
     int count = _matrixList->_count;
     if (!_isSkeletonTransformSet) {
@@ -6002,30 +7055,40 @@ void igVertexBlendMatrixListAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc308(count, (igMatrix44f*)_matrixCache);
 }
 
+/* Slot 0x60 (readFromContext): empty; igVertexBlendMatrixListAttr has nothing to read back from
+   the context. */
 void igVertexBlendMatrixListAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x2C: frees the matrix cache, then igObject's 0x2C. */
 void igVertexBlendMatrixListAttr::vfunc2C() {
     func_00160D80(this, _matrixCache);
     igObject::vfunc2C();
 }
 
+/* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
+   called directly). */
 void igVertexBlendStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc340(_enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igVertexBlendStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getVertexBlendingEnabled());
 }
 
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igVertexBlendStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x58 (apply): hands `_x`, `_y`, `_w`, `_h`, `_nearZ` and `_farZ` to the visual context
+   (igPsx2VisualContext's setters, called directly). */
 void igViewportAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2D8(_x, _y, _w, _h, _nearZ, _farZ);
 }
 
+/* Slot 0x60 (readFromContext): reads the viewport rectangle and depth range back. */
 void igViewportAttr::vfunc60(igVisualContext* context) {
     int x, y, w, h;
     float nearZ, farZ;
@@ -6038,6 +7101,8 @@ void igViewportAttr::vfunc60(igVisualContext* context) {
     _farZ = farZ;
 }
 
+/* Slot 0x58: makes an attribute of the class for the unit and fills it from the visual context's
+   current state (slot 0x60); NULL without a class or a context. */
 igRef<igAttr> igVisualContextAttrDefaultManager::vfunc58(igMetaObject* meta, int unitID) {
     if (!meta || !_visualContext) {
         return NULL;
@@ -6051,17 +7116,21 @@ igRef<igAttr> igVisualContextAttrDefaultManager::vfunc58(igMetaObject* meta, int
     return attr;
 }
 
+/* Slot 0x60 (readFromContext): empty; igAttr has nothing to read back from the context. */
 void igAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x50: returns igVisualContextAttrDefaultManager's meta object. */
 igMetaObject* igVisualContextAttrDefaultManager::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igViewportAttr's meta object. */
 igMetaObject* igViewportAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x78: sets the viewport rectangle and depth range. */
 void igViewportAttr::vfunc78(int x, int y, int w, int h, float nearZ, float farZ) {
     _x = x;
     _y = y;
@@ -6071,142 +7140,178 @@ void igViewportAttr::vfunc78(int x, int y, int w, int h, float nearZ, float farZ
     _farZ = farZ;
 }
 
+/* Slot 0x54: empty in igAttr. */
 void igAttr::vfunc54() {
 }
 
+/* Slot 0x64: empty in igAttr. */
 void igAttr::vfunc64() {
 }
 
+/* Slot 0x68: empty in igAttr (nothing held in the context). */
 void igAttr::vfunc68() {
 }
 
+/* Slot 0x70: empty in igAttr. */
 void igAttr::vfunc70() {
 }
 
+/* Slot 0x74: igAttr's answer to the capability check is always 1 (supported). */
 int igAttr::vfunc74(igCapabilityManager* manager) {
     return 1;
 }
 
+/* Slot 0x50: returns igVertexBlendStateAttr's meta object. */
 igMetaObject* igVertexBlendStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igVertexBlendMatrixListAttr's meta object. */
 igMetaObject* igVertexBlendMatrixListAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igVertexBlendMatrixAttr's meta object. */
 igMetaObject* igVertexBlendMatrixAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igTimeAttr's meta object. */
 igMetaObject* igTimeAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igTextureUnloadAttr's meta object. */
 igMetaObject* igTextureUnloadAttr::getMeta() {
     return _Meta;
 }
 
+/* Stores `_texture`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureUnloadAttr::setTexture(igTextureAttr* texture) {
     _texture = texture;
 }
 
+/* Slot 0x50: returns igTextureStateAttr's meta object. */
 igMetaObject* igTextureStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igTextureMatrixStateAttr's meta object. */
 igMetaObject* igTextureMatrixStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igTextureMatrixAttr's meta object. */
 igMetaObject* igTextureMatrixAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igTextureInfo's meta object. */
 igMetaObject* igTextureInfo::getMeta() {
     return _Meta;
 }
 
+/* Returns `_type`. */
 igTextureFunctionAttr::TEXTURE_STAGE_TYPE igTextureFunctionAttr::getType() {
     return _type;
 }
 
+/* Stores `_functionType`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureFunctionAttr::setFunctionType(TEXTURE_FUNCTION_TYPE arg) {
     _functionType = arg;
 }
 
+/* Returns `_functionType`. */
 igTextureFunctionAttr::TEXTURE_FUNCTION_TYPE igTextureFunctionAttr::getFunctionType() {
     return _functionType;
 }
 
+/* Slot 0x50: returns igTextureCubeAttr's meta object. */
 igMetaObject* igTextureCubeAttr::getMeta() {
     return _Meta;
 }
 
+/* Stores `_magFilter`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureAttr::setMagFilter(IG_GFX_TEXTURE_FILTER arg) {
     _magFilter = arg;
 }
 
+/* Stores `_minFilter`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureAttr::setMinFilter(IG_GFX_TEXTURE_FILTER arg) {
     _minFilter = arg;
 }
 
+/* Stores `_wrapS`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureAttr::setWrapS(IG_GFX_TEXTURE_WRAP arg) {
     _wrapS = arg;
 }
 
+/* Stores `_wrapT`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureAttr::setWrapT(IG_GFX_TEXTURE_WRAP arg) {
     _wrapT = arg;
 }
 
+/* Slot 0x88: sets `_vc`, the context that holds the texture. */
 void igTextureAttr::vfunc88(igVisualContext* vc) {
     _vc = vc;
 }
 
+/* Slot 0x50: returns igTextureCoordSourceAttr's meta object. */
 igMetaObject* igTextureCoordSourceAttr::getMeta() {
     return _Meta;
 }
 
+/* Stores `_mode`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureCoordSourceAttr::setMode(IG_GFX_TEXTURE_COORD_SOURCE mode) {
     _mode = mode;
 }
 
+/* Stores `_texCoordIndex`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureCoordSourceAttr::setTexCoordIndex(int arg) {
     _texCoordIndex = arg;
 }
 
+/* Slot 0x50: returns igTextureBindAttr's meta object. */
 igMetaObject* igTextureBindAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x7C: sets `_texture`. */
 void igTextureBindAttr::vfunc7C(igTextureAttr* texture) {
     _texture = texture;
 }
 
+/* Slot 0x50: returns igTextureAttr's meta object. */
 igMetaObject* igTextureAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igTexGenMatrixAttr's meta object. */
 igMetaObject* igTexGenMatrixAttr::getMeta() {
     return _Meta;
 }
 
+/* Stores `m`; the next apply (slot 0x58) hands it to the visual context. */
 void igTexGenMatrixAttr::setM(const igMatrix44f& matrix) {
     m = matrix;
 }
 
+/* Slot 0x50: returns igStencilStateAttr's meta object. */
 igMetaObject* igStencilStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igStencilFunctionAttr's meta object. */
 igMetaObject* igStencilFunctionAttr::getMeta() {
     return _Meta;
 }
 
+/* Returns `_refVal`. */
 unsigned int igStencilFunctionAttr::getRefVal() {
     return _refVal;
 }
 
+/* Slot 0x84: sets the three stencil operations. */
 void igStencilFunctionAttr::vfunc84(IG_GFX_STENCIL_OPERATION stenFailOp, IG_GFX_STENCIL_OPERATION stenPassZPassOp,
                                     IG_GFX_STENCIL_OPERATION stenPassZFailOp) {
     _stenFailOp = stenFailOp;
@@ -6214,6 +7319,7 @@ void igStencilFunctionAttr::vfunc84(IG_GFX_STENCIL_OPERATION stenFailOp, IG_GFX_
     _stenPassZFailOp = stenPassZFailOp;
 }
 
+/* Slot 0x88: returns the three stencil operations through the pointers. */
 void igStencilFunctionAttr::vfunc88(IG_GFX_STENCIL_OPERATION* stenFailOp, IG_GFX_STENCIL_OPERATION* stenPassZPassOp,
                                     IG_GFX_STENCIL_OPERATION* stenPassZFailOp) {
     *stenFailOp = _stenFailOp;
@@ -6221,138 +7327,172 @@ void igStencilFunctionAttr::vfunc88(IG_GFX_STENCIL_OPERATION* stenFailOp, IG_GFX
     *stenPassZFailOp = _stenPassZFailOp;
 }
 
+/* Stores `_readMask`; the next apply (slot 0x58) hands it to the visual context. */
 void igStencilFunctionAttr::setReadMask(unsigned int arg) {
     _readMask = arg;
 }
 
+/* Stores `_writeMask`; the next apply (slot 0x58) hands it to the visual context. */
 void igStencilFunctionAttr::setWriteMask(unsigned int arg) {
     _writeMask = arg;
 }
 
+/* Slot 0x50: returns igShadeModelAttr's meta object. */
 igMetaObject* igShadeModelAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igRenderListAttr's meta object. */
 igMetaObject* igRenderListAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x78: sets `_vc`, the context that holds the render list. */
 void igRenderListAttr::vfunc78(igVisualContext* vc) {
     _vc = vc;
 }
 
+/* Slot 0x50: returns igProjectionMatrixAttr's meta object. */
 igMetaObject* igProjectionMatrixAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igPixelPipelineModeAttr's meta object. */
 igMetaObject* igPixelPipelineModeAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igNormalizeNormalsStateAttr's meta object. */
 igMetaObject* igNormalizeNormalsStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMultiPassStateAttr's meta object. */
 igMetaObject* igMultiPassStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igModelViewMatrixAttr's meta object. */
 igMetaObject* igModelViewMatrixAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMatrixOptStateAttr's meta object. */
 igMetaObject* igMatrixOptStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMaterialModeAttr's meta object. */
 igMetaObject* igMaterialModeAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMaterialAttr's meta object. */
 igMetaObject* igMaterialAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igLightingStateAttr's meta object. */
 igMetaObject* igLightingStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igLightStateAttr's meta object. */
 igMetaObject* igLightStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igLightAttr's meta object. */
 igMetaObject* igLightAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x98: sets `_vc`, the context that holds the light. */
 void igLightAttr::vfunc98(igVisualContext* vc) {
     _vc = vc;
 }
 
+/* Slot 0x50: returns igGeometrySetAttr's meta object. */
 igMetaObject* igGeometrySetAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igGeometryMaskAttr's meta object. */
 igMetaObject* igGeometryMaskAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igGeometryAttr1_5's meta object. */
 igMetaObject* igGeometryAttr1_5::getMeta() {
     return _Meta;
 }
 
+/* Slot 0xA4: returns `_stripLengths`. */
 igRef<igPrimLengthArray> igGeometryAttr1_5::vfuncA4() {
     return _stripLengths;
 }
 
+/* Returns the length of strip `index` from `_stripLengths` (its slot 0x64). */
 unsigned int igGeometryAttr1_5::getPrimLength(int index) {
     return _stripLengths->vfunc64(index);
 }
 
+/* Slot 0x50: returns igGeometryAttr's meta object. */
 igMetaObject* igGeometryAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igGenericAttrDefaultManager's meta object. */
 igMetaObject* igGenericAttrDefaultManager::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igFogStateAttr's meta object. */
 igMetaObject* igFogStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igFogAttr's meta object. */
 igMetaObject* igFogAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDisplayListAttr's meta object. */
 igMetaObject* igDisplayListAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x68: empties `_contents` (the count only). */
 void igDisplayListAttr::vfunc68() {
     _contents->_count = 0;
 }
 
+/* Slot 0x50: returns igDepthWriteStateAttr's meta object. */
 igMetaObject* igDepthWriteStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDepthStateAttr's meta object. */
 igMetaObject* igDepthStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igCullFaceAttr's meta object. */
 igMetaObject* igCullFaceAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igColorMaskAttr's meta object. */
 igMetaObject* igColorMaskAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igColorAttr's meta object. */
 igMetaObject* igColorAttr::getMeta() {
     return _Meta;
 }
 
+/* Sets `_color` and repacks it into `_colorPacked`. */
 void igColorAttr::setColor(const igVec4f& color) {
     _color.x = color.x;
     _color.y = color.y;
@@ -6361,140 +7501,177 @@ void igColorAttr::setColor(const igVec4f& color) {
     colorInvariance(this);
 }
 
+/* Slot 0x50: returns igClippingStateAttr's meta object. */
 igMetaObject* igClippingStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igClearAttr's meta object. */
 igMetaObject* igClearAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igBlendStateAttr's meta object. */
 igMetaObject* igBlendStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igBlendMatrixPaletteAttr's meta object. */
 igMetaObject* igBlendMatrixPaletteAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x40: a `_capacity` of 0 becomes `_currentMatrixCount`. */
 void igBlendMatrixPaletteAttr::vfunc40() {
     if (_capacity == 0) {
         _capacity = _currentMatrixCount;
     }
 }
 
+/* Slot 0x50: returns igBlendMatricesAttr's meta object. */
 igMetaObject* igBlendMatricesAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x40: a `_matrixCacheCapacity` of 0 becomes `_currentMatrixCount`. */
 void igBlendMatricesAttr::vfunc40() {
     if (_matrixCacheCapacity == 0) {
         _matrixCacheCapacity = _currentMatrixCount;
     }
 }
 
+/* Slot 0x50: returns igAttrPool's meta object. */
 igMetaObject* igAttrPool::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igAttrDefaultManager's meta object. */
 igMetaObject* igAttrDefaultManager::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igAlphaStateAttr's meta object. */
 igMetaObject* igAlphaStateAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igAlphaFunctionAttr's meta object. */
 igMetaObject* igAlphaFunctionAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igAttrList's meta object. */
 igMetaObject* igAttrList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x34: runs slot 0x44 (shrinks the storage to the count). */
 void igObjectList::vfunc34() {
     vfunc44();
 }
 
+/* Slot 0x50: returns igObjectList's meta object. */
 igMetaObject* igObjectList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igNonRefCountedAttrList's meta object. */
 igMetaObject* igNonRefCountedAttrList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x34: runs slot 0x44 (shrinks the storage to the count). */
 void igNonRefCountedObjectList::vfunc34() {
     vfunc44();
 }
 
+/* Slot 0x50: returns igNonRefCountedObjectList's meta object. */
 igMetaObject* igNonRefCountedObjectList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x58: the element class, igObject. */
 igMetaObject* igNonRefCountedObjectList::vfunc58() {
     return igObject::_Meta;
 }
 
+/* Slot 0x50: returns igAttrListList's meta object. */
 igMetaObject* igAttrListList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igGeometryAttrList's meta object. */
 igMetaObject* igGeometryAttrList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igTextureList's meta object. */
 igMetaObject* igTextureList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igBlendMatrixPaletteAttrList's meta object. */
 igMetaObject* igBlendMatrixPaletteAttrList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igLightList's meta object. */
 igMetaObject* igLightList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igLightStateAttrList's meta object. */
 igMetaObject* igLightStateAttrList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igModelViewMatrixAttrList's meta object. */
 igMetaObject* igModelViewMatrixAttrList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igVec3fList's meta object. */
 igMetaObject* igVec3fList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataList's meta object. */
 igMetaObject* igDataList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igImageMipMapList's meta object. */
 igMetaObject* igImageMipMapList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igNamedObject's meta object. */
 igMetaObject* igNamedObject::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x58: the element class, igObject. */
 igMetaObject* igObjectList::vfunc58() {
     return igObject::_Meta;
 }
 
+/* Slot 0x50: returns igVisualAttribute's meta object. */
 igMetaObject* igVisualAttribute::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x58 of igTNonRefCountedObjectList<igAttr>: returns the element class's meta object
+   (igAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116460);
 
+/* Slot 0x54 of igTDataList<igVec3f>: returns the element size, 12 bytes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116470);
 
+/* Slot 0x54 of igTDataList<igObject*>: returns the element size, 4 bytes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116480);
 
+/* Binary search of an object list by element address: the index of an equal element, else where
+   the key would be inserted. */
 extern "C" int func_00116490(igTDataList<igObject*>* list, igObject* const& key) {
     int low = 0;
     int high = list->_count - 1;
@@ -6517,40 +7694,74 @@ extern "C" int func_00116490(igTDataList<igObject*>* list, igObject* const& key)
     return low;
 }
 
+/* Slot 0x58 of igTObjectList<igBlendMatrixPaletteAttr>: returns the element class's meta object
+   (igBlendMatrixPaletteAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116530);
 
+/* Slot 0x58 of igTObjectList<igLightStateAttr>: returns the element class's meta object
+   (igLightStateAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116540);
 
+/* Slot 0x58 of igTObjectList<igLightAttr>: returns the element class's meta object (igLightAttr),
+   the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116550);
 
+/* Slot 0x58 of igTObjectList<igModelViewMatrixAttr>: returns the element class's meta object
+   (igModelViewMatrixAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116560);
 
+/* Slot 0x58 of igTObjectList<igTextureAttr>: returns the element class's meta object
+   (igTextureAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116570);
 
+/* Slot 0x58 of igTObjectList<igGeometryAttr>: returns the element class's meta object
+   (igGeometryAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116580);
 
+/* Slot 0x58 of igTObjectList<igImage>: returns the element class's meta object (igImage), the
+   type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116590);
 
+/* Slot 0x58 of igTObjectList<igAttrList>: returns the element class's meta object (igAttrList),
+   the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001165A0);
 
+/* Slot 0x58 of igTObjectList<igAttr>: returns the element class's meta object (igAttr), the type
+   the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001165B0);
 
+/* Slot 0x44 of igTDataList<igVec3f>: shrinks the storage to the element count when the capacity
+   is larger (0x13A370 with 12-byte elements). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001165C0);
 
+/* Deleting destructor of the template instance igRef<igModelViewMatrixAttr>: drops the held
+   reference (the object is released when its count reaches zero) and frees the holder itself when
+   the flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001165F0);
 
+/* Deleting destructor of an igRef<T> instance whose T the label does not name: drops the held
+   reference and frees the holder when the flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116670);
 
+/* Deleting destructor of an igRef<T> instance whose T the label does not name: drops the held
+   reference and frees the holder when the flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001166F0);
 
+/* Deleting destructor of an igRef<T> instance whose T the label does not name: drops the held
+   reference and frees the holder when the flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116770);
 
+/* Deleting destructor of the template instance igRef<igThread>: drops the held reference (the
+   object is released when its count reaches zero) and frees the holder itself when the flags ask
+   for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001167F0);
 
+/* Returns igDataList's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igDataList::getStaticMeta() {
     return _Meta;
 }
 
+/* Slot 0x84: sets `_arg` unless the thread runs (slot 0x78); fails when it does. */
 igResult igThread::vfunc84(void* arg) {
     if (!vfunc78()) {
         _arg = arg;
@@ -6559,6 +7770,7 @@ igResult igThread::vfunc84(void* arg) {
     return D_0042B278;
 }
 
+/* Slot 0x7C: sets `_function` unless the thread runs (slot 0x78); fails when it does. */
 igResult igThread::vfunc7C(void* function) {
     if (!vfunc78()) {
         _function = function;
@@ -6567,4 +7779,6 @@ igResult igThread::vfunc7C(void* function) {
     return D_0042B278;
 }
 
+/* Deleting destructor of an igRef<T> instance whose T the label does not name: drops the held
+   reference and frees the holder when the flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116960);
