@@ -4,6 +4,7 @@
  * quads each frame. Also the ss* blend function attributes' slot functions. */
 #include "common.h"
 #include "game/texture.h"
+#include "game/layer2d.h"
 #include <string.h>
 #include "alchemy/igMetaObject.h"
 #include "alchemy/ssExBlendFunctionAttr.h"
@@ -25,13 +26,6 @@ typedef struct UnkRec33D {
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* A colour with two words (image2d_init sets grey 0xCD, alpha 0x80). */
-typedef struct UnkLightColor {
-    /* 0x0 */ u8 r, g, b, a;
-    /* 0x4 */ s32 unk4;
-    /* 0x8 */ struct UnkLightColor *next; /* a list of colours (colornode_list_changed) */
-} UnkLightColor;
-
 extern "C" void func_0014F780(void *p);
 
 typedef struct UnkLight {
@@ -47,7 +41,7 @@ typedef struct UnkLight {
     /* 0x3E */ u16 rectCount;
     /* 0x40 */ u16 unk40;
     /* 0x42 */ u16 unk42;
-    /* 0x44 */ UnkLightColor slots[4];
+    /* 0x44 */ ColorChannel slots[4];
     /* 0x74 */ struct Image2DRect *entries; /* rectCount of them, 0x6C bytes each */
     /* 0x78 */ s32 unk78;
     /* 0x7C */ char pad7C[4];
@@ -162,7 +156,7 @@ typedef struct UnkDrawState33D {
 
 /* A view of scene.h's Scene (g_scene), the fields used here. Not folded yet: scene.h includes
  * game/layer2d.h, whose ColorChannel prototypes (colornode_set_color, colornode_get_color) clash
- * with this unit's UnkLightColor view of the same channel; fold both together. UnkDrawState33D is
+ * with this unit's ColorChannel view of the same channel; fold both together. UnkDrawState33D is
  * scene.h's DrawCommand (0x14 firstVertex, 0x16 primCount) and 0x18458 is buffers.vertices. */
 typedef struct UnkRenderer33D {
     /* 0x00000 */ char pad00[0x94];
@@ -587,16 +581,16 @@ UnkDrawState33D *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s3
 /* UnkLight's constructor: grey colour slots, then the reset of image2d_reset. Returns the
  * object. */
 extern "C" UnkLight *image2d_init(UnkLight *light) {
-    UnkLightColor *c = light->slots;
-    UnkLightColor *end = light->slots + 4;
+    ColorChannel *c = light->slots;
+    ColorChannel *end = light->slots + 4;
 
     do {
-        c->r = 0xCD;
-        c->g = 0xCD;
-        c->b = 0xCD;
-        c->a = 0x80;
-        c->unk4 = 0;
-        c->next = 0;
+        c->color.r = 0xCD;
+        c->color.g = 0xCD;
+        c->color.b = 0xCD;
+        c->color.a = 0x80;
+        c->bits = 0;
+        c->parent = 0;
         c++;
     } while (c != end);
     light->flags = 0;
@@ -732,11 +726,9 @@ void image2d_set_level(UnkLight *light, s32 level) {
     light->level = level;
 }
 
-extern "C" void colornode_set_color(UnkLightColor *slot, void *color, s32 frames, s32 packed);
-
 /* Sets one of a light's four colour slots (colornode_set_color), or all four when `slot` is out of
  * range, then marks the colours changed (flags 0x40000). */
-extern "C" void image2d_set_color(UnkLight *light, s32 slot, void *color, s32 frames, s32 packed) {
+extern "C" void image2d_set_color(UnkLight *light, s32 slot, UnkRGBA *color, s32 frames, s32 packed) {
     s32 i;
     s32 last;
 
@@ -767,30 +759,30 @@ void image2d_reset(UnkLight *light) {
         light->unk92 = 0;
         light->unk94 = 0.0f;
         light->unk98 = 0.0f;
-        light->slots[0].r = 0xCD;
-        light->slots[0].g = 0xCD;
-        light->slots[0].b = 0xCD;
-        light->slots[0].a = 0x80;
-        light->slots[0].unk4 = 0;
-        light->slots[0].next = 0;
-        light->slots[1].r = 0xCD;
-        light->slots[1].g = 0xCD;
-        light->slots[1].b = 0xCD;
-        light->slots[1].a = 0x80;
-        light->slots[1].unk4 = 0;
-        light->slots[1].next = 0;
-        light->slots[2].r = 0xCD;
-        light->slots[2].g = 0xCD;
-        light->slots[2].b = 0xCD;
-        light->slots[2].a = 0x80;
-        light->slots[2].unk4 = 0;
-        light->slots[2].next = 0;
-        light->slots[3].r = 0xCD;
-        light->slots[3].g = 0xCD;
-        light->slots[3].b = 0xCD;
-        light->slots[3].a = 0x80;
-        light->slots[3].unk4 = 0;
-        light->slots[3].next = 0;
+        light->slots[0].color.r = 0xCD;
+        light->slots[0].color.g = 0xCD;
+        light->slots[0].color.b = 0xCD;
+        light->slots[0].color.a = 0x80;
+        light->slots[0].bits = 0;
+        light->slots[0].parent = 0;
+        light->slots[1].color.r = 0xCD;
+        light->slots[1].color.g = 0xCD;
+        light->slots[1].color.b = 0xCD;
+        light->slots[1].color.a = 0x80;
+        light->slots[1].bits = 0;
+        light->slots[1].parent = 0;
+        light->slots[2].color.r = 0xCD;
+        light->slots[2].color.g = 0xCD;
+        light->slots[2].color.b = 0xCD;
+        light->slots[2].color.a = 0x80;
+        light->slots[2].bits = 0;
+        light->slots[2].parent = 0;
+        light->slots[3].color.r = 0xCD;
+        light->slots[3].color.g = 0xCD;
+        light->slots[3].color.b = 0xCD;
+        light->slots[3].color.a = 0x80;
+        light->slots[3].bits = 0;
+        light->slots[3].parent = 0;
         light->unk80 = 2;
         light->self = light;
         light->unk78 = -1;
@@ -839,7 +831,7 @@ extern "C" void image2d_copy(UnkLight *light, UnkLight *from) {
         light->entries = (Image2DRect *)func_001003A0(operator_new(n * sizeof(Image2DRect) + 0x10), image2d_rect_init,
                                                      image2d_rect_destroy, sizeof(Image2DRect), n);
         light->poseFlags |= 3;
-        light->slots[0].unk4 |= 1;
+        light->slots[0].bits |= 1;
         i = 0;
         for (off = 0; i < light->rectCount; i++) {
             image2d_rect_copy((UnkRectRef33D *)((u8 *)light->entries + off), (UnkRectRef33D *)((u8 *)from->entries + off));
@@ -879,10 +871,9 @@ extern "C" void image2d_rects_dealloc(void *p) {
 
 extern "C" void image2d_run_script(UnkLight *light);
 extern "C" void image2d_update_pose(UnkLight *light);
-extern "C" u32 colornode_changed_bits(UnkLightColor *obj);
-extern "C" u32 colornode_list_changed(UnkLightColor *c);
+extern "C" u32 colornode_changed_bits(ColorChannel *obj);
+extern "C" u32 colornode_list_changed(ColorChannel *c);
 extern "C" void func_0033DD40(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
-extern "C" void colornode_get_color(UnkLightColor *c, u32 *out);
 
 /* Per-frame update of an object in use: script (image2d_run_script), pose (image2d_update_pose), then the
  * colours scaled by their parents passed to each rectangle (func_0033DD40). */
@@ -892,8 +883,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_update);
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", colornode_list_changed);
 
 /* A colour node's change marks: bits 0-1 of its word at 4. */
-extern "C" u32 colornode_changed_bits(UnkLightColor *obj) {
-    return obj->unk4 & 3;
+extern "C" u32 colornode_changed_bits(ColorChannel *obj) {
+    return obj->bits & 3;
 }
 
 /* Updates the object's pose and world matrix (layer2d_matrix_mul, layer2d_unit_world_matrix)
