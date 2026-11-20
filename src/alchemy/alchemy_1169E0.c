@@ -3,7 +3,9 @@
    the memory pools (arena, malloc, stack, alias) with the pool table, memory dictionary and
    event tracker, directories and their entries, the IGB file reader and writer, files and
    media (memory, media and PS2 fio files, the IOP media), strings and string tables, threads,
-   semaphores, queues and timers, the registry and the ark core that starts it all.
+   semaphores, queues and timers, the registry and the ark core that starts it all. Also the
+   debug lookup tables (call stacks, locations, symbols read from the ELF file through
+   igProgramFile), the call-stack tracer, the driver database and the context extensions.
    Handbook 2.1, 2.8, 2.11 and 2.12. */
 #include "common.h"
 #include <ctype.h>
