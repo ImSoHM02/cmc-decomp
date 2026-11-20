@@ -123,6 +123,7 @@ s32 script_op_nop_415ED0_2(void) {
 extern "C" {
 extern u16 D_00486652;
 extern u16 g_script_file_id;
+/* u16 `n` here: the original's declarations of msg_get disagreed (game_30A050 defines it with s32; game/message.h). */
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);

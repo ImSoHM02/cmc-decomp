@@ -68,6 +68,7 @@ void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void battle_obj_update(BattleObj *obj);
 void battle_mgr_update_turn(void);
 void battle_side_script_update(void *arg);
+/* u16 `n` here: the original's declarations of msg_get disagreed (game_30A050 defines it with s32; game/message.h). */
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 void battle_obj_on_anim_end(void *value, void *obj);
 

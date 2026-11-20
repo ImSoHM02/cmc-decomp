@@ -22,6 +22,7 @@ extern "C" {
 s32 battle_find_free_obj(void);
 s32 script_resolve_ref(u8 ref);
 void script_set_ref(s32 arg0, u8 arg1);
+/* u16 `n` here: the original's declarations of msg_get disagreed (game_30A050 defines it with s32; game/message.h). */
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 
 extern u8 g_card_model_slot;
