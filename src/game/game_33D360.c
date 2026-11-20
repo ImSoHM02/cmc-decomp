@@ -63,7 +63,7 @@ typedef struct UnkLight {
     /* 0x9C */ s32 unk9C;
     /* 0xA0 */ f32 wait; /* script wait in frames (image2d_run_script) */
     /* 0xA4 */ u8 *script; /* light script, run by image2d_run_script */
-    /* 0xA8 */ char anim[4]; /* tracked by func_002B6000 */
+    /* 0xA8 */ char anim[4]; /* tracked by anim_stop_in_range */
 
     ~UnkLight();
     void operator delete(void *p) { func_0014F780(p); }
@@ -806,7 +806,7 @@ void image2d_reset(UnkLight *light) {
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_load);
 
 extern "C" {
-void func_002B6000(UnkLight *light, char *anim);
+void anim_stop_in_range(UnkLight *light, char *anim);
 void func_00100110(Image2DRect *array, Image2DRect *(*destructor)(Image2DRect *, s32), void (*dealloc)(void *), s32 sized);
 extern s32 g_image2d_live_count;
 void *func_001003A0(void *block, Image2DRect *(*constructor)(Image2DRect *), Image2DRect *(*destructor)(Image2DRect *, s32), s32 size, s32 count);
@@ -854,7 +854,7 @@ extern "C" void image2d_free(UnkLight *light) {
     s32 off;
 
     if (light->flags & 1) {
-        func_002B6000(light, light->anim);
+        anim_stop_in_range(light, light->anim);
         if (light->entries != NULL) {
             i = 0;
             for (off = 0; i < light->rectCount; i++) {

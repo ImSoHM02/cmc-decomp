@@ -64,7 +64,7 @@ void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **
 
 UnkVec4 *func_002B0730(UnkCamNode *cam);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void func_002B3100(UnkCamNode *cam, UnkCamNode *other);
+void camera_node_copy(UnkCamNode *cam, UnkCamNode *other);
 
 void camera_set_state(s32 mode, u8 index);
 s32 func_0036DEF0(UnkCamNode *cam);
@@ -164,9 +164,9 @@ void camera_set_state(s32 mode, u8 index) {
     }
 }
 
-/* Camera state 6: func_002B3100 with camera node `cam->unk2C0.index` each frame; returns 0. */
+/* Camera state 6: camera_node_copy with camera node `cam->unk2C0.index` each frame; returns 0. */
 s32 func_0036DEF0(UnkCamNode *cam) {
-    func_002B3100(cam, camera_nodes_get(g_camera_nodes, cam->unk2C0.index));
+    camera_node_copy(cam, camera_nodes_get(g_camera_nodes, cam->unk2C0.index));
     return 0;
 }
 

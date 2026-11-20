@@ -261,7 +261,7 @@ void func_0014F610(void *p);
 void func_0014F780(void *p);
 void *func_0014F490(u32 size, s32 arg1);
 void *func_0014F4F0(void *p, u32 size);
-void func_002B6000(u32 start, u32 end);
+void anim_stop_in_range(u32 start, u32 end);
 
 s32 func_0032E630(void);
 s32 func_0032E6B0(void);
@@ -349,7 +349,7 @@ extern void *D_00473B38;
 void track_play_cues(Track *track);
 void snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed);
-void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
+void anim_start(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
 
 extern Stage *g_stage;
 
@@ -585,12 +585,12 @@ void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed) {
     u16 mode = packed >> 8;
 
     if (!(mode & 0x1028)) {
-        func_002B6000((u32)&track->color.a, (u32)(&track->color.a + 1));
+        anim_stop_in_range((u32)&track->color.a, (u32)(&track->color.a + 1));
     }
     if (frames == 0) {
         track->color.a = alpha;
     } else {
-        func_002B4E30(&track->color.a, 0, &track->color.a, &alpha, 1, count, mode | 0x8000, frames);
+        anim_start(&track->color.a, 0, &track->color.a, &alpha, 1, count, mode | 0x8000, frames);
     }
 }
 #else
@@ -655,7 +655,7 @@ void func_003314F0(Track *track, UnkObjRef *ref) {
 void reset__10TimedTrackFv(TimedTrack *track) {
     reset__5TrackFv(track);
     track->target = NULL;
-    func_002B6000((u32)track, (u32)track->unkB8);
+    anim_stop_in_range((u32)track, (u32)track->unkB8);
 }
 
 /* The time in frames (60 a second) from the nanosecond count at 0x68. */
@@ -723,7 +723,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331C80);
 void reset__9AnimTrackFv(AnimTrack *track) {
     reset__5TrackFv(track);
     track->holder = NULL;
-    func_002B6000((u32)track, (u32)&track->unkB0);
+    anim_stop_in_range((u32)track, (u32)&track->unkB0);
 }
 
 /* The animation track's time in frames from the nanosecond count at 0x68 (slot 0xC). */
@@ -1152,7 +1152,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", light_init);
  * reference, then the three references' inline destructors run. */
 UnkLight *light_delete(UnkLight *light, s32 flags) {
     if (light != NULL) {
-        func_002B6000((u32)light, (u32)light->unk3C);
+        anim_stop_in_range((u32)light, (u32)light->unk3C);
         light->ref30 = NULL;
         light->ref38.~igRef();
         light->ref34.~igRef();
@@ -1307,7 +1307,7 @@ void lightset_clear_anims(UnkLightSet *set) {
 
     for (i = 0; i < 2; i++) {
         if (set->lights[i] != NULL) {
-            func_002B6000((u32)set->lights[i], (u32)set->lights[i]->unk3C);
+            anim_stop_in_range((u32)set->lights[i], (u32)set->lights[i]->unk3C);
         }
     }
 }

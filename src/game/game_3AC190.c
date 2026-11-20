@@ -129,7 +129,7 @@ typedef struct UnkAngleTable {
 extern const UnkAngleTable D_004245F0;
 
 void *__nw__FUi(u32 size);
-void func_002B3100(UnkPose *saved, UnkCamNode *cam);
+void camera_node_copy(UnkPose *saved, UnkCamNode *cam);
 void __ct__12UnkActorBaseFv(UnkTempActor *actor);
 void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);
@@ -917,7 +917,7 @@ s32 script_op_424640_0(void) {
     if (g_board_marker_flags & 0x10) {
         return 1;
     }
-    func_002B3100(&g_camera->saved, g_camera);
+    camera_node_copy(&g_camera->saved, g_camera);
     switch (g_board->cameraMode) {
     case 11:
         src = (igVec4f *)func_002B0730((UnkPose *)g_camera);

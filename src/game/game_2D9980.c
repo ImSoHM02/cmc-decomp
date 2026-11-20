@@ -92,9 +92,9 @@ void func_00324890(void *a, u16 b);
 void func_00324DA0(void *a, u16 b, s32 c);
 void func_00324E50(void *a, u16 b, s32 c);
 void func_00324F70(void *a, u16 b, f32 c);
-void func_002B6000(UnkActor *actor, f32 *y);
-s32 func_002B6100(UnkActor *actor, f32 *y, s32 c, f32 d);
-void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+void anim_stop_in_range(UnkActor *actor, f32 *y);
+s32 anim_update_in_range(UnkActor *actor, f32 *y, s32 c, f32 d);
+void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void actor_fade_alpha(UnkActor *actor, s32 b, s32 c, s32 d, s32 e);
 s32 actor_can_pay_cost(UnkActor *actor);
 void actor_dim_if_cannot_act(UnkActor *actor, s32 b);
@@ -403,19 +403,19 @@ s32 script_op_4157B0_32(void) {
 
         for (i = 20; i < 28; i++) {
             actor = &g_board_actors[i];
-            func_002B6000(actor, &actor->cur.pos.y);
-            func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
+            anim_stop_in_range(actor, &actor->cur.pos.y);
+            anim_start((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
             if (g_battle_state.players[side].unk12 + 20 != i) {
                 actor_fade_alpha(actor, 0x63, 0, 0x14, 0);
             }
         }
         actor = &g_board_actors[28];
-        func_002B6000(actor, &actor->cur.pos.y);
-        func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
+        anim_stop_in_range(actor, &actor->cur.pos.y);
+        anim_start((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
         actor_fade_alpha(actor, 0x64, 0, 0x14, 0);
         actor = &g_board_actors[29];
-        func_002B6000(actor, &actor->cur.pos.y);
-        func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
+        anim_stop_in_range(actor, &actor->cur.pos.y);
+        anim_start((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
         g_script_data.step++;
         return 0x80;
     }
@@ -423,7 +423,7 @@ s32 script_op_4157B0_32(void) {
         for (i = 20; i < 30; i++) {
             UnkActor *actor = &g_board_actors[i];
 
-            if (func_002B6100(actor, &actor->cur.pos.y, 0, 0.0f) != 0) {
+            if (anim_update_in_range(actor, &actor->cur.pos.y, 0, 0.0f) != 0) {
                 moving = 1;
             } else {
                 actor->cur.pos.x = 90.0f;
@@ -1055,19 +1055,19 @@ s32 script_op_4157B0_53(void) {
 
         for (i = 20; i < 28; i++) {
             actor = &g_board_actors[i];
-            func_002B6000(actor, &actor->cur.pos.y);
-            func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
+            anim_stop_in_range(actor, &actor->cur.pos.y);
+            anim_start((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
             if (g_battle_state.players[side].unk12 + 20 != i) {
                 actor_fade_alpha(actor, 0x63, 0, 0x14, 0);
             }
         }
         actor = &g_board_actors[28];
-        func_002B6000(actor, &actor->cur.pos.y);
-        func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
+        anim_stop_in_range(actor, &actor->cur.pos.y);
+        anim_start((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
         actor_fade_alpha(actor, 0x64, 0, 0x14, 0);
         actor = &g_board_actors[29];
-        func_002B6000(actor, &actor->cur.pos.y);
-        func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
+        anim_stop_in_range(actor, &actor->cur.pos.y);
+        anim_start((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
         g_script_data.step++;
         return 0x80;
     }
@@ -1075,7 +1075,7 @@ s32 script_op_4157B0_53(void) {
         for (i = 20; i < 30; i++) {
             UnkActor *actor = &g_board_actors[i];
 
-            if (func_002B6100(actor, &actor->cur.pos.y, 0, 0.0f) != 0) {
+            if (anim_update_in_range(actor, &actor->cur.pos.y, 0, 0.0f) != 0) {
                 moving = 1;
             } else {
                 actor->cur.pos.x = 90.0f;
@@ -1334,7 +1334,7 @@ void script_start(s32 which) {
     }
 }
 
-/* The interpreter's run loop, called once a frame (func_002B6C80) and for each thread
+/* The interpreter's run loop, called once a frame (game_frame) and for each thread
  * (script_thread_run). While no instruction is held (op 0xFF) it copies the next g_script_op_sizes[op]
  * bytes into op and args; then it calls handler g_script_ops[op]. A result with bit 0 moves the code
  * past the instruction, one of 0x80 or more ends the loop until the next call. It also advances the
@@ -1487,7 +1487,7 @@ void script_thread_end(ScriptThreads *threads, s32 i) {
 
 /* Runs every script thread once: saves g_script_data, runs script_thread_run on each thread without flag
  * bits 0 or 1 (the current index at 0x3FC), then frees the threads with bit 0 and restores the
- * state. Called once a frame by func_002B6C80. */
+ * state. Called once a frame by game_frame. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_threads_run);
 
 /* Stores `value` in the value word (0x94) of thread i (0xFE: the last created, 0xFF: the current one). */

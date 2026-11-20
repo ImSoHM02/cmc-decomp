@@ -108,18 +108,18 @@ extern s32 (*jtbl_00415410[])(void);
 
 void cam_stop_anims(UnkCam *cam);
 UnkCam *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void func_002B4B90(UnkCamSlots *slots, s32 index);
+void camera_nodes_select(UnkCamSlots *slots, s32 index);
 void cam_move_target(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
 void cam_set_distance(UnkCam *cam, f32 value, u16 time, u16 mode);
 void cam_add_distance(UnkCam *cam, u16 time, u16 mode, f32 value);
 void func_002B2B40(UnkCam *cam, s32 on);
 void func_002B2B70(UnkCam *cam, u32 bits, s32 mask);
-void func_002B2C00(UnkCam *cam, u16 time, u16 mode, f32 angle);
-void func_002B2C70(UnkCam *cam, f32 value);
-void func_002B2C90(UnkCam *cam, f32 value);
-void func_002B2CB0(UnkCam *cam, f32 *xy, u16 time, u16 mode);
-void func_002B30C0(UnkCam *cam, s32 value);
-void func_002B3E70(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
+void camera_node_set_fov(UnkCam *cam, u16 time, u16 mode, f32 angle);
+void camera_node_set_near(UnkCam *cam, f32 value);
+void camera_node_set_far(UnkCam *cam, f32 value);
+void camera_node_move_offset(UnkCam *cam, f32 *xy, u16 time, u16 mode);
+void camera_node_copy_slot(UnkCam *cam, s32 value);
+void camera_node_set_color(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
 void func_002B4C10(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
 void func_002B4C20(UnkCam *cam, s32 value, s32 arg2, s32 arg3);
 void cam_anim_set_flags(u32 value, s32 arg1);
@@ -133,7 +133,7 @@ typedef union ColorWord {
 } ColorWord;
 void scene_set_clear_color(void **set, u32 color);
 void func_003255E0(void *obj, u8 *color, s32 arg2, s32 arg3);
-void func_002B31D0(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
+void camera_node_set_points(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
 UnkCamVec *func_002B0730(void *pose);
 void func_002B0870(void *pose, UnkCamVec *rot, u16 time, u16 mode);
 void func_002B2850(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
@@ -244,7 +244,7 @@ s32 script_op_camera_anim_wait(void) {
         g_script_data.step++;
     } else {
         s32 index = g_script_data.regs[0].w;
-        func_002B4B90(g_camera_nodes, index);
+        camera_nodes_select(g_camera_nodes, index);
     }
     if (g_cam_anims[g_camera_nodes->current].index < count) {
         return 0x80;
@@ -499,23 +499,23 @@ s32 script_op_camera_move_to_state(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_move_to_state);
 #endif
 
-/* Script opcode: calls func_002B30C0(g_camera, op[1]) with camera node op[0] selected, then
+/* Script opcode: calls camera_node_copy_slot(g_camera, op[1]) with camera node op[0] selected, then
  * selects the previous node again; returns 1. */
 s32 script_op_camera_set_on_node(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 value;
     s32 current = g_camera_nodes->current;
     value = op[1];
-    func_002B4B90(g_camera_nodes, op[0]);
-    func_002B30C0(g_camera, value);
-    func_002B4B90(g_camera_nodes, current);
+    camera_nodes_select(g_camera_nodes, op[0]);
+    camera_node_copy_slot(g_camera, value);
+    camera_nodes_select(g_camera_nodes, current);
     g_script_data.pos += 2;
     return 1;
 }
 
-/* Script opcode: selects camera node op[0] (func_002B4B90); returns 1. */
+/* Script opcode: selects camera node op[0] (camera_nodes_select); returns 1. */
 s32 script_op_camera_select_node(void) {
-    func_002B4B90(g_camera_nodes, g_script_data.code[g_script_data.pos]);
+    camera_nodes_select(g_camera_nodes, g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
 }
@@ -527,9 +527,9 @@ s32 script_op_415300_31(void) {
     u8 value;
     s32 current = g_camera_nodes->current;
     value = op[1];
-    func_002B4B90(g_camera_nodes, op[0]);
+    camera_nodes_select(g_camera_nodes, op[0]);
     func_0036D0E0(value);
-    func_002B4B90(g_camera_nodes, current);
+    camera_nodes_select(g_camera_nodes, current);
     g_script_data.pos += 2;
     return 1;
 }
@@ -573,11 +573,11 @@ s32 script_op_camera_set_distance(void) {
 }
 
 /* Script opcode: animates the camera angle at 0x150 to op[0..1] degrees over a time
- * (func_002B2C00). It is the first value of the node's projection (func_002B3060), so probably the
+ * (camera_node_set_fov). It is the first value of the node's projection (camera_node_get_projection), so probably the
  * field of view; returns 1. */
 s32 script_op_camera_set_fov(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_002B2C00(g_camera, (op[3] << 8) | op[2], (op[5] << 8) | op[4],
+    camera_node_set_fov(g_camera, (op[3] << 8) | op[2], (op[5] << 8) | op[4],
                   3.141592f * (s16)((op[1] << 8) | op[0]) / 180.0f);
     g_script_data.pos += 6;
     return 1;
@@ -664,16 +664,16 @@ s32 script_op_camera_anim_speed(void) {
     return 1;
 }
 
-/* Script opcode: sets the camera float at 0x158 (op[2] != 0, func_002B2C90) or 0x154
- * (func_002B2C70) to op[0..1] / 10; both are projection values of the node. Returns 1. */
+/* Script opcode: sets the camera float at 0x158 (op[2] != 0, camera_node_set_far) or 0x154
+ * (camera_node_set_near) to op[0..1] / 10; both are projection values of the node. Returns 1. */
 s32 script_op_415300_44(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 value = (s16)((op[1] << 8) | op[0]);
     value /= 10.0f;
     if (op[2] != 0) {
-        func_002B2C90(g_camera, value);
+        camera_node_set_far(g_camera, value);
     } else {
-        func_002B2C70(g_camera, value);
+        camera_node_set_near(g_camera, value);
     }
     g_script_data.pos += 3;
     return 1;
@@ -812,13 +812,13 @@ s32 script_op_camera_apply_preset(void) {
             f32 angle = preset->angle;
 
             angle = 3.141592f * angle / 180.0f;
-            func_002B2C00(g_camera, 0, 0, angle);
+            camera_node_set_fov(g_camera, 0, 0, angle);
         }
         if (op[1] & 2) {
-            func_002B2C70(g_camera, preset->unk30);
+            camera_node_set_near(g_camera, preset->unk30);
         }
         if (op[1] & 4) {
-            func_002B2C90(g_camera, preset->unk34);
+            camera_node_set_far(g_camera, preset->unk34);
         }
     }
     g_script_data.pos += 2;
@@ -941,15 +941,15 @@ s32 script_op_camera_reset_nodes(void) {
     s32 i;
     s32 current = g_camera_nodes->current;
     for (i = 0; i < 6; i++) {
-        func_002B4B90(g_camera_nodes, i);
-        func_002B31D0(g_camera, 0, 0, 0, 0);
+        camera_nodes_select(g_camera_nodes, i);
+        camera_node_set_points(g_camera, 0, 0, 0, 0);
         func_002B2B70(g_camera, 0x10000, -1);
         func_002B2B40(g_camera, i == 0 ? 1 : 0);
         if (i != 0) {
             camera_set_state(5, 0);
         }
     }
-    func_002B4B90(g_camera_nodes, current);
+    camera_nodes_select(g_camera_nodes, current);
     return 1;
 }
 
@@ -961,7 +961,7 @@ s32 script_op_camera_enable(void) {
 }
 
 /* Script opcode: gives g_camera op[0] 2D points (s16 pairs after a time and a mode) through
- * func_002B31D0, in a temporary buffer; returns 1. The points may be the node's screen region. */
+ * camera_node_set_points, in a temporary buffer; returns 1. The points may be the node's screen region. */
 #ifdef NON_MATCHING
 s32 script_op_camera_set_points(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -977,7 +977,7 @@ s32 script_op_camera_set_points(void) {
         points[i * 2 + 1] = (s16)((src[3] << 8) | src[2]);
         src += 4;
     }
-    func_002B31D0(g_camera, points, count, time, mode);
+    camera_node_set_points(g_camera, points, count, time, mode);
     if (points != NULL) {
         func_0014F610(points);
     }
@@ -1007,7 +1007,7 @@ s32 script_op_camera_set_flags(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_set_flags);
 #endif
 
-/* Script opcode: passes the RGB colour op[0..2] (alpha 0xFF) to func_002B3E70(g_camera);
+/* Script opcode: passes the RGB colour op[0..2] (alpha 0xFF) to camera_node_set_color(g_camera);
  * returns 1. What the colour is for is not known yet. */
 s32 script_op_4153F0_4(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1016,7 +1016,7 @@ s32 script_op_4153F0_4(void) {
     color[1] = op[1];
     color[2] = op[2];
     color[3] = 0xFF;
-    func_002B3E70(g_camera, color, 0, 0);
+    camera_node_set_color(g_camera, color, 0, 0);
     g_script_data.pos += 3;
     return 1;
 }
@@ -1038,7 +1038,7 @@ s32 script_op_4153F0_5(void) {
     return 1;
 }
 
-/* Script opcode: passes two s16 coordinates and a time and mode to func_002B2CB0(g_camera);
+/* Script opcode: passes two s16 coordinates and a time and mode to camera_node_move_offset(g_camera);
  * returns 1. */
 s32 script_op_4153F0_6(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1047,13 +1047,13 @@ s32 script_op_4153F0_6(void) {
     u16 mode = (op[7] << 8) | op[6];
     xy[0] = (s16)((op[1] << 8) | op[0]);
     xy[1] = (s16)((op[3] << 8) | op[2]);
-    func_002B2CB0(g_camera, xy, time, mode);
+    camera_node_move_offset(g_camera, xy, time, mode);
     g_script_data.pos += 8;
     return 1;
 }
 
 /* Script opcode (m2c draft): tests points with line2d_intersect and gives two camera nodes
- * (op[1], op[2]) complementary point lists of 3 to 5 points (func_002B31D0), splitting the screen. */
+ * (op[1], op[2]) complementary point lists of 3 to 5 points (camera_node_set_points), splitting the screen. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_4153F0_7);
 
 /* Script opcode dispatcher: runs handler g_script_subop of jtbl_00415410 and returns its result.

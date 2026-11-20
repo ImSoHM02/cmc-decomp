@@ -516,7 +516,7 @@ extern "C" void actor_reapply_state(UnkActor2 *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_reapply_state);
 #endif
 
-/* Called by script opcode script_op_4155F0_15; stops an animation (func_002B6000); not read
+/* Called by script opcode script_op_4155F0_15; stops an animation (anim_stop_in_range); not read
  * yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339770);
 
@@ -714,7 +714,7 @@ typedef struct UnkVec4f337 {
 extern "C" {
 extern UnkCamSlots *g_camera_nodes;
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-igMatrix44f *func_002B3060(UnkCamNode *cam);
+igMatrix44f *camera_node_get_projection(UnkCamNode *cam);
 void func_001DD3F0(UnkVec4f337 *out, UnkVec4f337 *in, igMatrix44f *m);
 }
 
@@ -739,7 +739,7 @@ extern "C" void camera_node_project(UnkVec4f337 *pos, f32 *out, s32 index, UnkVe
     v.w += offset->w;
     v.w = 1.0f;
     func_001DD3F0(&v, &v, &cam->matrix);
-    func_001DD3F0(&v, &v, func_002B3060(cam));
+    func_001DD3F0(&v, &v, camera_node_get_projection(cam));
     out[0] = 640.0f * (1.0f + v.x / v.z) / 2.0f;
     out[1] = 448.0f * (1.0f - v.y / v.z) / 2.0f;
 }

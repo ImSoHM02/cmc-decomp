@@ -878,7 +878,7 @@ extern "C" f32 *trackball_update(Trackball *cursor, f32 *out) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_update);
 #endif
 
-/* Creates the game's systems at start-up (func_002B6B30): the scene g_scene, the 2D layer, the
+/* Creates the game's systems at start-up (game_init): the scene g_scene, the 2D layer, the
  * battle manager, game_objects_create's objects, the fog set g_fog_set and D_00486520. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_systems_create);
 
@@ -997,7 +997,7 @@ extern void *g_image2d_bank;
 extern void *g_battle_mgr;
 extern void *g_layer2d;
 void anim2d_mgr_update(void *p);
-void func_002B4A40(void *p);
+void camera_nodes_update(void *p);
 void func_003794F0(void *p);
 void stage_update(void *p);
 void image2d_bank_update(void *p);
@@ -1014,7 +1014,7 @@ extern "C" void game_systems_update(void) {
         anim2d_mgr_update(g_anim2d);
     }
     if (g_camera_nodes != NULL) {
-        func_002B4A40(g_camera_nodes);
+        camera_nodes_update(g_camera_nodes);
     }
     if (g_fog_set != NULL) {
         func_003794F0(g_fog_set);
@@ -1249,7 +1249,7 @@ extern "C" void pad_on_button_up(void *ctx, UnkSlotOwner *obj, s32 bit) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pad_on_button_up);
 #endif
 
-/* Per-frame pad update (func_002B6C80): reads each igPsx2Controller's analog and lock state and
+/* Per-frame pad update (game_frame): reads each igPsx2Controller's analog and lock state and
  * runs the vibration motors (setActuator) until the times pad_vibrate stored. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pads_update);
 

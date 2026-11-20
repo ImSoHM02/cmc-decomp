@@ -28,8 +28,8 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 
 | Function | Shape | Verdict | Why |
 |---|---|---|---|
-| `script_op_4157B0_8` | `v0` at return | real, fixed | At step 5 the game advances the script and returns 1 without counting; otherwise counts and returns 0x80. Ours counted always and returned 0. |
-| `script_op_4157B0_12` | store only in the original | real, fixed | `*op == 0` also clears `unk04` and skips the range test; ours left `unk04` and with `count == 0` set `index` to 0xFFFF. |
+| `script_op_actor_shake` | `v0` at return | real, fixed | At step 5 the game advances the script and returns 1 without counting; otherwise counts and returns 0x80. Ours counted always and returned 0. |
+| `script_op_card_list_sort` | store only in the original | real, fixed | `*op == 0` also clears `unk04` and skips the range test; ours left `unk04` and with `count == 0` set `index` to 0xFFFF. |
 | `actor_set_card` | store only in the original | real, fixed | Mode 3 also clears `info->unk14`. |
 | `script_op_424660_0` | `v0` at return | real, fixed, now exact | A handler in `jtbl_00424660`, whose dispatcher returns its value to the script loop: the game returns 1, ours was `void`. `return 1` gives 100%. |
 | `func_002D1800` | load across a call | real, fixed | Script bytes read after `actor_stage_entry` in the game, before it in ours. No callee writes them, so the old order was harmless; the local pins the game's order. |
@@ -39,7 +39,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_sound_stop` | across a call | fine | `op[3]` is read only on the other path; the call breaks out of the loop. |
 | `script_op_board_slot_wait` | leftover `a1` | fine | `track_check_end` takes one argument and its callers leave `a1` unset (`script_op_entry_track_wait`, `func_00378090`). |
 | `cam_anim_step` | one more read of `flags` | fine | Ours duplicates `lw v1,0(s0)` into both arms of the merge; each path reads it once. |
-| `script_op_4157B0_19` | loop; mask; compare 4 | fine | The mask is on a 9-bit field; case 4 merges with `default` in ours. All six calls checked. |
+| `script_op_item_list_sort` | loop; mask; compare 4 | fine | The mask is on a 9-bit field; case 4 merges with `default` in ours. All six calls checked. |
 | `removeDataPump__14igDataPumpInfoFP10igDataPump` | leftover `a2`, `a3` | fine | `ig_object_release` is a release: `this` only, its one virtual is the meta getter. |
 | `func_00333900` | leftover `a1` | fine | The same release. |
 | `cam_anim_get_view` | leftover `a4` at `node_visit_tree` | fine | `node_visit_tree` never reads `t0`; its callback `camera_search_found` takes two arguments. |
@@ -55,7 +55,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `flag_set_number`, `flag_get_number`, `flag_inc_number`, `flag_dec_number` | narrow parameter | fine | `u16` count. `max` fits in 16 bits for `count <= 16`. |
 | `script_resolve_ref` | switch bias | fine | Jump table in order; `arg` returned unmasked in both. |
 | `board_square_colour` | narrow parameter | fine | `x`, `y` are `u8`. |
-| `actor_spawn` and its callers `script_op_actor_add`, `script_op_4155F0_82`, `script_op_4157B0_0` | mask's place | fine | `u8` parameter. |
+| `actor_spawn` and its callers `script_op_actor_add`, `script_op_actors_spawn_from_file`, `script_op_actor_clone` | mask's place | fine | `u8` parameter. |
 | `battle_attack_settle` | `0 < bit` against `bit == 0` | fine | A one-bit field. |
 | `actor_card_mask_allows` | return by `movz` | fine | `mask & (1 << x)`, operands the same. |
 | `script_op_4171B0_4` | lost track | fine | `pageBase` inlined; every mode read. |
@@ -68,15 +68,15 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `actor_resolve_code` | `v0` | fine | The game inlines `actor_find_by_owner`; its asm is the same loop. |
 | `ai_crit16_value` | `v0` | fine | `best` is an `s16`, always sign-extended. |
 | `ai_crit10_score`, `ai_crit26_score`, `ai_crit38_score`, `ai_crit49_score` | `v0` by `movn` | fine | 0 or the score, by the same compare. `ai_crit38_score` and `ai_crit49_score` by shape only. |
-| `script_op_4155F0_81` | `?loop` float | fine | The same wrap as `script_op_camera_store_var`. |
+| `script_op_actor_view_angle` | `?loop` float | fine | The same wrap as `script_op_camera_store_var`. |
 | `script_op_screen_light_setup` | `-1 <u x` | fine | Always false; ours folds the game's dead clamp. |
 | `snd_effect_off`, `snd_set_master_volume` | `?loop` against `or` | fine | `core | 0xB80`; the second by shape only. |
-| `script_op_4157B0_17` | loop `u8` | fine | Counter and bound. |
-| `script_op_4157B0_22` | narrow compare | fine | `value >= 4` wraps to 0, `0` wraps to 4. |
+| `script_op_jump_no_unplaced_cards` | loop `u8` | fine | Counter and bound. |
+| `script_op_list_sort_key_step` | narrow compare | fine | `value >= 4` wraps to 0, `0` wraps to 4. |
 | `snd_voice_cancel_queued`, `script_op_msg_wait` | loop | fine | Ring walk, the same stride and wrap. |
 | `script_op_415250_3` | boolean | fine | `movz`, then the same two tests. |
-| `script_op_4157B0_2` | lost track | fine | `pick` semantics at the end of the walk read, including `pick > 0`. |
-| `script_op_4157B0_1` | walk | fine | All `continue` paths read. |
+| `script_op_cam_anim_from_actor` | lost track | fine | `pick` semantics at the end of the walk read, including `pick > 0`. |
+| `script_op_actor_select_next_other` | walk | fine | All `continue` paths read. |
 | `script_op_4410D0_127` | `?loop` | fine | A `u8` count. |
 | `clip_unlock` | stores only in the original | fine | The game inlines `clip_tick` (row in `hard-functions.md`); ours calls it. |
 | `layer2d_unit_copy` | store only in the original | fine | The game stores the byte at 0xD8 twice; once is the same. |
@@ -112,9 +112,9 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `ai_crit41_score` | `sra` of a merge, `[?]` compare | fine | `Element_affinity`'s `s16` return and the `Bonus_best` loop, read in full. |
 | `msg_buf_put_number`, `msg_buf_put_digits`, `func_0030AC60` | `ret(__udivdi3) eq 0` only in the original | fine | The digit loop is rotated in the game; `UnkTextBuf_putNumber` read in full. The template `D_004FDFD8` is `.bss` and no code writes it, so `{0}` is right. |
 | `msg_buf_put_number_marked`, `msg_buf_put_digits_marked` | the same | fine | `UnkTextBuf_putMarkedNumber` read in full, the mark's two bytes included. |
-| `script_op_415750_5` | lost track | fine | Both switches and the loop tail read. |
+| `script_op_actor_copy_transform` | lost track | fine | Both switches and the loop tail read. |
 | `script_op_415750_15` | a mask's place | fine | `u16` compares of `fptoui`. |
-| `func_002D5220` | `f0 at return` | fine | Comparator's three-way chain read; not a float return. |
+| `actor_list_cmp_camera_distance` | `f0 at return` | fine | Comparator's three-way chain read; not a float return. |
 | `script_op_song_start`, `script_op_416070_31` | `?alt` | fine | All five `snd_queue_command` calls read; ours has the same values in the same order. |
 | `script_op_sound_play` | two calls swapped | fine | `kind >= 0x80` against the game's `kind < 0x80`: the arms are inverted, the values agree. |
 | `script_op_416070_5`, `script_op_msg_load_group`, `script_op_layer2d_load` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |

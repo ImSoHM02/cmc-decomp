@@ -114,10 +114,10 @@ extern u32 g_movie_ring_send;
 void func_0014F780(void *p);
 s32 func_00280270(void *owner, u8 *data, s32 size);
 s32 func_00289DA8(void *p);
-void func_002B2D90(void *node, s32 arg1, s32 arg2, f32 target);
-void func_002B2DC0(void *node, s32 arg1, s32 arg2, f32 target);
-void func_002B3000(void *node, s32 arg1, s32 arg2, f32 target);
-void func_002B3030(void *node, s32 arg1, s32 arg2, f32 target);
+void camera_node_set_offset_x(void *node, s32 arg1, s32 arg2, f32 target);
+void camera_node_set_offset_y(void *node, s32 arg1, s32 arg2, f32 target);
+void camera_node_set_points_offset_x(void *node, s32 arg1, s32 arg2, f32 target);
+void camera_node_set_points_offset_y(void *node, s32 arg1, s32 arg2, f32 target);
 void *camera_nodes_get(void *slots, s32 index);
 void snd_stream_get_space(void *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2);
 void snd_stream_commit(void *stream, s32 size);
@@ -618,7 +618,7 @@ s32 anim2d_key_msg_color(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_color);
 #endif
 
-/* Messages 0x80-0x85: a camera node of g_camera_nodes (msg - 0x80) through func_002B3E70. */
+/* Messages 0x80-0x85: a camera node of g_camera_nodes (msg - 0x80) through camera_node_set_color. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA1B0);
 
 /* Messages 0x88-0x8D: when time <= 0, a full-screen 640x448 rectangle in layer msg - 0x88 with
@@ -631,7 +631,7 @@ s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t) {
     if (time <= 0) {
         void *node = camera_nodes_get(g_camera_nodes, index);
         f32 goal = target;
-        func_002B2D90(node, (s32)t, 0, goal);
+        camera_node_set_offset_x(node, (s32)t, 0, goal);
     }
     return 1;
 }
@@ -642,7 +642,7 @@ s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t) {
     if (time <= 0) {
         void *node = camera_nodes_get(g_camera_nodes, index);
         f32 goal = target;
-        func_002B2DC0(node, (s32)t, 0, goal);
+        camera_node_set_offset_y(node, (s32)t, 0, goal);
     }
     return 1;
 }
@@ -653,7 +653,7 @@ s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t) {
     if (time <= 0) {
         void *node = camera_nodes_get(g_camera_nodes, index);
         f32 goal = target;
-        func_002B3000(node, (s32)t, 0, goal);
+        camera_node_set_points_offset_x(node, (s32)t, 0, goal);
     }
     return 1;
 }
@@ -664,7 +664,7 @@ s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t) {
     if (time <= 0) {
         void *node = camera_nodes_get(g_camera_nodes, index);
         f32 goal = target;
-        func_002B3030(node, (s32)t, 0, goal);
+        camera_node_set_points_offset_y(node, (s32)t, 0, goal);
     }
     return 1;
 }

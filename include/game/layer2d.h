@@ -80,7 +80,7 @@ typedef struct UnkUnitBlock {
 } UnkUnitBlock;
 
 /* A 2D unit (0xE0): a pose (game_2AB7A0's functions take it), a sprite of a model, flags. Its
- * first 0xDC bytes are the range anim_find_in_range and func_002B6000 take. */
+ * first 0xDC bytes are the range anim_find_in_range and anim_stop_in_range take. */
 typedef struct Layer2DUnit {
     /* 0x00 */ UnkLayerVec4 pos;
     /* 0x10 */ UnkLayerVec4 rot;

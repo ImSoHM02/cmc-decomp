@@ -140,10 +140,10 @@ s32 fader_update(Fader *fader);
 s32 func_002AF8A0(Stage *stage);
 void func_002B2B40(UnkCamNode *node, s32 on);
 UnkCamSlots *camera_nodes_init(UnkCamSlots *mem);
-void func_002B49A0(UnkCamSlots *slots, s32 flags);
+void camera_nodes_delete(UnkCamSlots *slots, s32 flags);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void func_002B4AE0(UnkCamSlots *slots, s32 index);
-void func_002B4B90(UnkCamSlots *slots, s32 index);
+void camera_nodes_create(UnkCamSlots *slots, s32 index);
+void camera_nodes_select(UnkCamSlots *slots, s32 index);
 void func_003250B0(void *p);
 void *__ct__11UnkLightSetFv(void *mem);
 void __dt__11UnkLightSetFv(void *p, s32 flags);
@@ -205,7 +205,7 @@ s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 void *func_002B1EA0(s32 handle);
 s32 func_002B1EF0(s32 handle);
 s32 func_002B1F30(s32 handle);
-void func_002B6000(u32 start, u32 end);
+void anim_stop_in_range(u32 start, u32 end);
 void func_00324890(void *p, s32 slot);
 void lightset_clear_anims(void *p);
 void stage_entry_init(StageEntry *entry);
@@ -376,9 +376,9 @@ s32 game_objects_create(void) {
         p = __ct__11UnkLightSetFv(p);
     }
     g_light_set = p;
-    func_002B4AE0(g_camera_nodes, 0);
+    camera_nodes_create(g_camera_nodes, 0);
     func_002B2B40(camera_nodes_get(g_camera_nodes, 0), 1);
-    func_002B4B90(g_camera_nodes, 0);
+    camera_nodes_select(g_camera_nodes, 0);
     return 0;
 }
 
@@ -388,7 +388,7 @@ s32 game_objects_delete(void) {
         g_stage = NULL;
     }
     if (g_camera_nodes) {
-        func_002B49A0(g_camera_nodes, 1);
+        camera_nodes_delete(g_camera_nodes, 1);
         g_camera_nodes = NULL;
     }
     if (g_light_set) {
@@ -1077,7 +1077,7 @@ s32 stage_entry_remove(Stage *stage, s32 slot) {
         if (entry->flags & 0x400) {
             return 0;
         }
-        func_002B6000((u32)entry, (u32)&entry->end);
+        anim_stop_in_range((u32)entry, (u32)&entry->end);
         if (entry->unk10C) {
             lightset_clear_anims(entry->unk10C);
         }

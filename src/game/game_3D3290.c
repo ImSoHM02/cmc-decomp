@@ -747,7 +747,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_sum_write);
 #endif
 
 /* The play-time clock lives in the battle state: 0x182 is its state (0 stopped, 1 running, 2 full
- * at 99:59:59), 0x183-0x185 the hours, minutes and seconds, which func_002B6C80 advances every 30
+ * at 99:59:59), 0x183-0x185 the hours, minutes and seconds, which game_frame advances every 30
  * frames while the state is 1 and script_op_card_save_battle copies to the save entry's bytes 0x0B-0x0D.
  * This one sets the clock to zero and stops it. */
 void card_play_time_reset(void) {

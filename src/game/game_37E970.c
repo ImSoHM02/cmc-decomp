@@ -687,9 +687,9 @@ extern "C" {
 extern UnkPadState *D_00486820;
 extern u8 g_current_actor;
 extern u16 D_00504138;
-void func_002B6000(void *start, void *end);
-void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, s32 mode, f32 time);
-s32 func_002B6100(void *start, void *end, s32 arg2, f32 time);
+void anim_stop_in_range(void *start, void *end);
+void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, s32 mode, f32 time);
+s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time);
 void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_show(UnkBattleObj *obj, s32 arg1);
 void battle_obj_move_to(UnkBattleObj *obj, s32 x, s32 y, s32 arg3, s32 arg4);
@@ -730,19 +730,19 @@ s32 script_op_4594B0_6(void) {
         {
             u32 points = (u32)&g_battle_state.players[owner].unk04;
             f32 time = 40.0f;
-            func_002B4E30(points, 0, points, (u32)&D_00504138, 4, 5, 0, time);
+            anim_start(points, 0, points, (u32)&D_00504138, 4, 5, 0, time);
         }
         g_script_data.step++;
         break;
     default:
         if (D_00486820->pressed & 0x6800) {
-            func_002B6000(&g_battle_state.players[owner].unk04, &g_battle_state.players[owner].unk06);
+            anim_stop_in_range(&g_battle_state.players[owner].unk04, &g_battle_state.players[owner].unk06);
             diff = D_00504138 - g_battle_state.players[owner].unk04;
             if (diff > 20) {
-                func_002B4E30((u32)&g_battle_state.players[owner].unk04, 0, (u32)&g_battle_state.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, 10.0f);
+                anim_start((u32)&g_battle_state.players[owner].unk04, 0, (u32)&g_battle_state.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, 10.0f);
             } else if (diff > 4) {
                 f32 time = 2.0f;
-                func_002B4E30((u32)&g_battle_state.players[owner].unk04, 0, (u32)&g_battle_state.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, time);
+                anim_start((u32)&g_battle_state.players[owner].unk04, 0, (u32)&g_battle_state.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, time);
             } else {
                 g_battle_state.players[owner].unk04 = D_00504138;
                 if (panel != NULL) {
@@ -751,7 +751,7 @@ s32 script_op_4594B0_6(void) {
                 return 0x81;
             }
         }
-        if (func_002B6100(&g_battle_state.players[owner].unk04, &g_battle_state.players[owner].unk06, 0, 0.0f) != 0) {
+        if (anim_update_in_range(&g_battle_state.players[owner].unk04, &g_battle_state.players[owner].unk06, 0, 0.0f) != 0) {
             if (panel != NULL) {
                 UnkPanel_close(panel);
             }
@@ -832,20 +832,20 @@ s32 script_op_4594B0_10(void) {
         }
         {
             u32 points = (u32)&g_battle_state.players[side].unk00;
-            func_002B4E30(points, 0, points, (u32)&D_00504140, 4, 5, 0, 40.0f);
+            anim_start(points, 0, points, (u32)&D_00504140, 4, 5, 0, 40.0f);
         }
         g_script_data.step++;
         break;
     }
     case 1:
         if (D_00486820->pressed & 0x6800) {
-            func_002B6000(&g_battle_state.players[side].unk00, &g_battle_state.players[side].unk02);
+            anim_stop_in_range(&g_battle_state.players[side].unk00, &g_battle_state.players[side].unk02);
             diff = D_00504140 - D_004906A8[side].unk00;
             if (diff > 20) {
-                func_002B4E30((u32)&g_battle_state.players[side].unk00, 0, (u32)&g_battle_state.players[side].unk00, (u32)&D_00504140, 4, 5, 0, 10.0f);
+                anim_start((u32)&g_battle_state.players[side].unk00, 0, (u32)&g_battle_state.players[side].unk00, (u32)&D_00504140, 4, 5, 0, 10.0f);
             } else if (diff > 4) {
                 f32 time = 2.0f;
-                func_002B4E30((u32)&g_battle_state.players[side].unk00, 0, (u32)&g_battle_state.players[side].unk00, (u32)&D_00504140, 4, 5, 0, time);
+                anim_start((u32)&g_battle_state.players[side].unk00, 0, (u32)&g_battle_state.players[side].unk00, (u32)&D_00504140, 4, 5, 0, time);
             } else {
                 D_004906A8[side].unk00 = D_00504140;
                 if (panel != NULL) {
@@ -855,7 +855,7 @@ s32 script_op_4594B0_10(void) {
                 return 0x81;
             }
         }
-        if (func_002B6100(&g_battle_state.players[side].unk00, &g_battle_state.players[side].unk02, 0, 0.0f) != 0) {
+        if (anim_update_in_range(&g_battle_state.players[side].unk00, &g_battle_state.players[side].unk02, 0, 0.0f) != 0) {
             if (panel != NULL) {
                 UnkPanel_close(panel);
             }
@@ -956,17 +956,17 @@ s32 script_op_4594B0_12(void) {
 
             D_00504148 = left;
         }
-        func_002B4E30((u32)&g_battle_state.players[owner].unk00, 0, (u32)&g_battle_state.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 20.0f);
+        anim_start((u32)&g_battle_state.players[owner].unk00, 0, (u32)&g_battle_state.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 20.0f);
         g_script_data.step++;
         break;
     default:
         if (D_00486820->pressed & 0x6800) {
-            func_002B6000(&g_battle_state.players[owner].unk00, &g_battle_state.players[owner].unk02);
+            anim_stop_in_range(&g_battle_state.players[owner].unk00, &g_battle_state.players[owner].unk02);
             diff = D_004906A8[owner].unk00 - D_00504148;
             if (diff > 20) {
-                func_002B4E30((u32)&g_battle_state.players[owner].unk00, 0, (u32)&g_battle_state.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 4.0f);
+                anim_start((u32)&g_battle_state.players[owner].unk00, 0, (u32)&g_battle_state.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 4.0f);
             } else if (diff > 4) {
-                func_002B4E30((u32)&g_battle_state.players[owner].unk00, 0, (u32)&g_battle_state.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 2.0f);
+                anim_start((u32)&g_battle_state.players[owner].unk00, 0, (u32)&g_battle_state.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 2.0f);
             } else {
                 D_004906A8[owner].unk00 = D_00504148;
                 if (panel != NULL) {
@@ -976,7 +976,7 @@ s32 script_op_4594B0_12(void) {
                 return 0x81;
             }
         }
-        if (func_002B6100(&g_battle_state.players[owner].unk00, &g_battle_state.players[owner].unk02, 0, 0.0f) != 0) {
+        if (anim_update_in_range(&g_battle_state.players[owner].unk00, &g_battle_state.players[owner].unk02, 0, 0.0f) != 0) {
             UnkPanel_close(panel);
             break;
         }

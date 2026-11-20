@@ -1,8 +1,8 @@
 /* Animated values and camera nodes. The first part holds the camera nodes (g_camera_nodes): their
  * projection, screen offset and shake, the 2D point strip a node can carry and its per-frame update.
- * The middle holds the tracked-value table D_0048F810 behind anim_value_start: the animated
- * values of the game are nodes there, stepped each frame by func_002B6100. The end holds main, the
- * start-up (class registration, func_002B6B30), the per-frame loop func_002B6C80 and small math
+ * The middle holds the tracked-value table g_anim_heap behind anim_value_start: the animated
+ * values of the game are nodes there, stepped each frame by anim_update_in_range. The end holds main, the
+ * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
 #include <string.h>
@@ -25,7 +25,7 @@ typedef struct UnkVtxUv {
     /* 0x04 */ f32 y;
 } UnkVtxUv;
 
-/* A line strip drawn by func_002B3840: points at 0x17C, count at 0x180, colour at 0x184. */
+/* A line strip drawn by camera_node_write_points: points at 0x17C, count at 0x180, colour at 0x184. */
 typedef struct UnkStrip2B3 {
     /* 0x000 */ char pad000[0x14C];
     /* 0x14C */ u32 flags;
@@ -61,10 +61,10 @@ typedef struct UnkNodeEx {
     /* 0x2D0 */ char unk2D0[0x10];
 } UnkNodeEx;
 
-/* The callback pair of a tracked node (view of UnkTrackNode for func_002B6340). */
+/* The callback pair of a tracked node (view of AnimNode for anim_node_set_callback). */
 typedef struct UnkPair {
     /* 0x00 */ char pad00[0x1C];
-    /* 0x1C */ s32 callback; /* called by func_002B52D0 with the argument below */
+    /* 0x1C */ s32 callback; /* called by anim_node_update with the argument below */
     /* 0x20 */ s32 callbackArg;
 } UnkPair;
 
@@ -75,44 +75,44 @@ typedef struct UnkVec2f {
 extern "C" {
 
 f32 sqrtf(f32 x);
-extern char D_00487810[0x8000];
-/* A tracked value (func_002B6360 sets its callback): the value's address at 0x04. */
-typedef struct UnkTrackNode {
+extern char g_anim_heap_buffer[0x8000];
+/* A tracked value (anim_set_callback sets its callback): the value's address at 0x04. */
+typedef struct AnimNode {
     /* 0x00 */ s16 type; /* indexes g_value_type_sizes */
     /* 0x02 */ char pad02[2];
     /* 0x04 */ void *value;
     /* 0x08 */ char pad08[8];
     /* 0x10 */ u16 bit; /* its bit in the allocation map D_0048F840 */
     /* 0x12 */ char pad12[2];
-    /* 0x14 */ f32 duration; /* func_002B52D0 ends the node when elapsed reaches it */
-    /* 0x18 */ f32 elapsed; /* time run so far: func_002B52D0 adds to it, func_002B6520 sets it */
-} UnkTrackNode;
+    /* 0x14 */ f32 duration; /* anim_node_update ends the node when elapsed reaches it */
+    /* 0x18 */ f32 elapsed; /* time run so far: anim_node_update adds to it, anim_set_elapsed_in_range sets it */
+} AnimNode;
 
-/* An entry of the table D_0048F810 points to (8 bytes each; D_0048F82C is the last index). */
-typedef struct UnkTrackSlot {
-    /* 0x00 */ UnkTrackNode *node;
+/* An entry of the table g_anim_heap points to (8 bytes each; D_0048F82C is the last index). */
+typedef struct AnimSlot {
+    /* 0x00 */ AnimNode *node;
     /* 0x04 */ char pad04[4];
-} UnkTrackSlot;
+} AnimSlot;
 
-/* The track heap (block heap of heap_init, set up by func_002B4C50). */
-typedef struct UnkTrackHeap {
-    /* 0x00 */ UnkTrackSlot *slots;
+/* The track heap (block heap of heap_init, set up by anim_init). */
+typedef struct AnimHeap {
+    /* 0x00 */ AnimSlot *slots;
     /* 0x04 */ char pad04[0x18];
     /* 0x1C */ s32 last;
     /* 0x20 */ char pad20[0x10];
-} UnkTrackHeap;
+} AnimHeap;
 
-extern UnkTrackHeap D_0048F810;
-UnkTrackNode *func_002B5E80(void *value);
+extern AnimHeap g_anim_heap;
+AnimNode *anim_find_value(void *value);
 /* The 0x200-bit allocation map at D_0048F840 + 0xC (also D_0048F84C, 32 halfwords) with its
  * search cursor at + 8 (D_0048F848). */
-typedef struct UnkBitMap {
+typedef struct AnimBitMap {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ s32 cursor;
     /* 0x0C */ u16 bits[32];
-} UnkBitMap;
+} AnimBitMap;
 
-extern UnkBitMap D_0048F840;
+extern AnimBitMap D_0048F840;
 extern s32 D_0048F844;
 
 void heap_init(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg5, s32 arg6);
@@ -123,27 +123,27 @@ void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void func_002AFD20(UnkCamNode *node);
 UnkCamNode *func_002B28F0(UnkCamNode *node);
 void func_002B2A60(UnkCamNode *node, s32 flags);
-void func_002B30C0(UnkCamNode *node, s32 index);
+void camera_node_copy_slot(UnkCamNode *node, s32 index);
 void cam_stop_anims(UnkNodeEx *node);
-UnkCamNode *func_002B4AE0(UnkCamNode **slots, s32 index);
-void func_002B6000(void *obj, void *arg1);
+UnkCamNode *camera_nodes_create(UnkCamNode **slots, s32 index);
+void anim_stop_in_range(void *obj, void *arg1);
 void func_002B7480(igObject *object);
-void func_002B2C70(UnkCamNode *node, f32 value);
-void func_002B2C90(UnkCamNode *node, f32 value);
-void func_002B2D90(UnkCamNode *node, s32 arg1, s32 arg2, f32 target);
+void camera_node_set_near(UnkCamNode *node, f32 value);
+void camera_node_set_far(UnkCamNode *node, f32 value);
+void camera_node_set_offset_x(UnkCamNode *node, s32 arg1, s32 arg2, f32 target);
 UnkCamSlots *camera_nodes_init(UnkCamSlots *slots);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 s32 camera_nodes_find(UnkCamSlots *slots, UnkCamNode *node);
 void func_002B4C10(UnkCamNode *node, const void *target, s32 arg2, s32 arg3);
 void func_002B4C20(UnkCamNode *node, s32 target, s32 arg2, s32 arg3);
-void func_002B6340(UnkPair *pair, s32 callback, s32 arg);
+void anim_node_set_callback(UnkPair *pair, s32 callback, s32 arg);
 s32 next_power_of_two(s32 n);
 
 }
 
-/* Sets the field of view (0x150, the first angle of the projection func_002B3060 builds) at once or
+/* Sets the field of view (0x150, the first angle of the projection camera_node_get_projection builds) at once or
  * over arg1 frames; marks the projection to rebuild (flag 8), and flag 2 when set at once. */
-extern "C" void func_002B2C00(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
+extern "C" void camera_node_set_fov(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
     anim_value_start(&node->unk150, &target, arg1, 7, arg2);
     if (arg1 == 0) {
         node->flags |= 2;
@@ -152,18 +152,18 @@ extern "C" void func_002B2C00(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) 
 }
 
 /* Sets the near plane (0x154) of the projection and marks it to rebuild (flag 8). */
-void func_002B2C70(UnkCamNode *node, f32 value) {
+void camera_node_set_near(UnkCamNode *node, f32 value) {
     node->unk154 = value;
     node->flags |= 8;
 }
 
 /* Sets the far plane (0x158) of the projection and marks it to rebuild (flag 8). */
-void func_002B2C90(UnkCamNode *node, f32 value) {
+void camera_node_set_far(UnkCamNode *node, f32 value) {
     node->unk158 = value;
     node->flags |= 8;
 }
 
-extern "C" void *func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
 /* An object with an animated 2D position at 0x160 (view). */
 typedef struct UnkPos2B2 {
@@ -175,12 +175,12 @@ typedef struct UnkPos2B2 {
 /* Sets the position at once (time 0) or moves it to `pos` over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8 (y with 0x8000); stops the running move first unless the mode has
  * 0x1028. */
-extern "C" void func_002B2CB0(UnkPos2B2 *obj, f32 *pos, s32 time, s32 flags) {
+extern "C" void camera_node_move_offset(UnkPos2B2 *obj, f32 *pos, s32 time, s32 flags) {
     s32 steps = (u16)((u8)flags + 1);
     s32 mode = (u16)(flags >> 8);
 
     if (!(mode & 0x1028)) {
-        func_002B6000(obj->pos, obj->anim);
+        anim_stop_in_range(obj->pos, obj->anim);
     }
     if (time == 0) {
         obj->pos[0] = pos[0];
@@ -188,34 +188,34 @@ extern "C" void func_002B2CB0(UnkPos2B2 *obj, f32 *pos, s32 time, s32 flags) {
     } else {
         u16 count = steps;
 
-        func_002B4E30((u32)&obj->pos[0], 0, (u32)&obj->pos[0], (u32)&pos[0], 7, count, (u16)mode, time);
-        func_002B4E30((u32)&obj->pos[1], 0, (u32)&obj->pos[1], (u32)&pos[1], 7, count, mode | 0x8000, time);
+        anim_start((u32)&obj->pos[0], 0, (u32)&obj->pos[0], (u32)&pos[0], 7, count, (u16)mode, time);
+        anim_start((u32)&obj->pos[1], 0, (u32)&obj->pos[1], (u32)&pos[1], 7, count, mode | 0x8000, time);
     }
 }
 
-/* Animates the screen offset x (0x160) that func_002B2DF0 applies. */
-void func_002B2D90(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
+/* Animates the screen offset x (0x160) that camera_node_apply_screen_offset applies. */
+void camera_node_set_offset_x(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
     anim_value_start(&node->unk160, &target, arg1, 7, arg2);
 }
 
-/* Animates the screen offset y (0x164) that func_002B2DF0 applies. */
-extern "C" void func_002B2DC0(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
+/* Animates the screen offset y (0x164) that camera_node_apply_screen_offset applies. */
+extern "C" void camera_node_set_offset_y(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
     anim_value_start(&node->unk164, &target, arg1, 7, arg2);
 }
 
 extern "C" {
-igVec3f func_002B4710(UnkCamNode *cam);
+igVec3f camera_node_get_shake(UnkCamNode *cam);
 }
 
 /* Sets the GS screen offset of the scene's visual context from the node's offset (0x160/0x164),
- * or from the screen shake func_002B4710 when flag 0x200 is set. */
-extern "C" void func_002B2DF0(UnkCamNode *cam) {
+ * or from the screen shake camera_node_get_shake when flag 0x200 is set. */
+extern "C" void camera_node_apply_screen_offset(UnkCamNode *cam) {
     UnkVec2f offset = *(UnkVec2f *)&cam->unk160;
     igPsx2VisualContext *cast;
     igVisualContext *current;
 
     if (cam->flags & 0x200) {
-        igVec3f shifted = func_002B4710(cam);
+        igVec3f shifted = camera_node_get_shake(cam);
 
         offset.x = shifted.x;
         offset.y = shifted.y;
@@ -231,11 +231,11 @@ extern "C" void func_002B2DF0(UnkCamNode *cam) {
 }
 
 extern "C" {
-void func_002B2F40(void);
+void camera_reset_screen_offset(void);
 }
 
 /* Puts the GS screen offset back at the centre of the screen (0x6C00, 0x7200). */
-extern "C" void func_002B2F40(void) {
+extern "C" void camera_reset_screen_offset(void) {
     igPsx2VisualContext *cast;
     igVisualContext *current;
 
@@ -250,23 +250,23 @@ extern "C" void func_002B2F40(void) {
 }
 
 extern "C" {
-UnkCamNode *func_002B3100(UnkCamNode *node, UnkCamNode *other);
+UnkCamNode *camera_node_copy(UnkCamNode *node, UnkCamNode *other);
 void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 }
 
-/* Animates the x offset (0x168) the point strip is drawn with (func_002B3F50). */
-extern "C" void func_002B3000(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
+/* Animates the x offset (0x168) the point strip is drawn with (camera_node_draw_points). */
+extern "C" void camera_node_set_points_offset_x(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
     anim_value_start(&node->unk168, &target, arg1, 7, arg2);
 }
 
-/* Animates the y offset (0x16C) the point strip is drawn with (func_002B3F50). */
-extern "C" void func_002B3030(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
+/* Animates the y offset (0x16C) the point strip is drawn with (camera_node_draw_points). */
+extern "C" void camera_node_set_points_offset_y(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
     anim_value_start(&node->unk16C, &target, arg1, 7, arg2);
 }
 
 /* Returns the node's projection matrix (0x88), rebuilt with func_001DAB70 from the fov, near,
  * far and aspect (0x150-0x15C) first when flag 8 says it changed. */
-extern "C" igMatrix44f *func_002B3060(UnkCamNode *node) {
+extern "C" igMatrix44f *camera_node_get_projection(UnkCamNode *node) {
     if (node->flags & 8) {
         func_001DAB70(&node->projection, node->unk150, -1.0f, node->unk15C, node->unk154,
                       node->unk158);
@@ -275,13 +275,13 @@ extern "C" igMatrix44f *func_002B3060(UnkCamNode *node) {
     return &node->projection;
 }
 
-/* Copies node `index` of g_camera_nodes into this node (func_002B3100). */
-void func_002B30C0(UnkCamNode *node, s32 index) {
-    func_002B3100(node, camera_nodes_get(g_camera_nodes, index));
+/* Copies node `index` of g_camera_nodes into this node (camera_node_copy). */
+void camera_node_copy_slot(UnkCamNode *node, s32 index) {
+    camera_node_copy(node, camera_nodes_get(g_camera_nodes, index));
 }
 
 /* Copies another node's pose, position and zoom (0x88 bytes, cam_state_copy's fields). */
-UnkCamNode *func_002B3100(UnkCamNode *node, UnkCamNode *other) {
+UnkCamNode *camera_node_copy(UnkCamNode *node, UnkCamNode *other) {
     node->pose.t.pos.x = other->pose.t.pos.x;
     node->pose.t.pos.y = other->pose.t.pos.y;
     node->pose.t.pos.z = other->pose.t.pos.z;
@@ -305,17 +305,17 @@ UnkCamNode *func_002B3100(UnkCamNode *node, UnkCamNode *other) {
 }
 
 /* Gives the node `count` 2D points (script_op_camera_set_points), moving them over `time` with
- * `mode`; NULL and 0 free the old ones (func_002B3760). Allocates the points and a vertex array. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B31D0);
+ * `mode`; NULL and 0 free the old ones (camera_node_free_points). Allocates the points and a vertex array. */
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_set_points);
 
 /* Misses on one mode mask (docs/hard-functions.md). */
 #ifdef NON_MATCHING
-extern "C" void *func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
 /* Sets point `index`'s x at once (time 0) or moves it there over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Marks the
  * strip changed (flag 0x20). */
-extern "C" void func_002B3540(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags, f32 x) {
+extern "C" void camera_node_move_point_x(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags, f32 x) {
     s32 steps = (u16)((u8)flags + 1);
     u16 mode = flags >> 8;
 
@@ -323,18 +323,18 @@ extern "C" void func_002B3540(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags
         return;
     }
     if (!(mode & 0x1028)) {
-        func_002B6000(&strip->points[index].x, &strip->points[index].y);
+        anim_stop_in_range(&strip->points[index].x, &strip->points[index].y);
     }
     if (time == 0) {
         strip->points[index].x = x;
         strip->flags |= 0x20;
     } else {
-        func_002B4E30((u32)&strip->points[index].x, 0, (u32)&strip->points[index].x, (u32)&x, 7, steps, mode | 0x8000, time);
+        anim_start((u32)&strip->points[index].x, 0, (u32)&strip->points[index].x, (u32)&x, 7, steps, mode | 0x8000, time);
         strip->flags |= 0x20;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3540);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_move_point_x);
 #endif
 
 /* Misses on one mode mask (docs/hard-functions.md). */
@@ -342,7 +342,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3540);
 /* Sets point `index`'s y at once (time 0) or moves it there over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Marks the
  * strip changed (flag 0x20). */
-extern "C" void func_002B3650(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags, f32 y) {
+extern "C" void camera_node_move_point_y(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags, f32 y) {
     s32 steps = (u16)((u8)flags + 1);
     u16 mode = flags >> 8;
 
@@ -350,25 +350,25 @@ extern "C" void func_002B3650(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags
         return;
     }
     if (!(mode & 0x1028)) {
-        func_002B6000(&strip->points[index].y, &strip->points[index].y + 1);
+        anim_stop_in_range(&strip->points[index].y, &strip->points[index].y + 1);
     }
     if (time == 0) {
         strip->points[index].y = y;
         strip->flags |= 0x20;
     } else {
-        func_002B4E30((u32)&strip->points[index].y, 0, (u32)&strip->points[index].y, (u32)&y, 7, steps, mode | 0x8000, time);
+        anim_start((u32)&strip->points[index].y, 0, (u32)&strip->points[index].y, (u32)&y, 7, steps, mode | 0x8000, time);
         strip->flags |= 0x20;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3650);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_move_point_y);
 #endif
 
 /* Frees the strip's points (stopping their move first) and drops its two references; clears
  * flag bits 2 and 5. */
-extern "C" void func_002B3760(UnkStrip2B3 *strip) {
+extern "C" void camera_node_free_points(UnkStrip2B3 *strip) {
     if (strip->points) {
-        func_002B6000(strip->points, &strip->points[strip->count]);
+        anim_stop_in_range(strip->points, &strip->points[strip->count]);
         if (strip->points) {
             func_0014F610(strip->points);
         }
@@ -390,14 +390,14 @@ extern "C" {
 void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 void func_001DA850(igMatrix44f *m, const igVec3f *axis, f32 angle);
 igResult func_001DB2E0(igMatrix44f *dst, igMatrix44f *src);
-void func_002B3AD0(UnkCamNode *cam);
+void camera_node_aim(UnkCamNode *cam);
 void func_002B3B80(UnkCamNode *cam);
-void func_002B4890(UnkCamNode *cam);
+void camera_node_apply_shake(UnkCamNode *cam);
 }
 extern igVec3f D_004372F8;
 /* Closes the strip (the point after the last is the first) and writes it into the vertex array at 0x174, in its colour when
  * flag 0x40000 is set, else black. */
-extern "C" void func_002B3840(UnkStrip2B3 *strip) {
+extern "C" void camera_node_write_points(UnkStrip2B3 *strip) {
     VtxColor color;
     UnkVtxUv *points;
     UnkVtxUv *end;
@@ -419,12 +419,12 @@ extern "C" void func_002B3840(UnkStrip2B3 *strip) {
     vtx_write_points_2d(strip->device, 0, strip->points, &color, strip->count + 1, 0, 0.0f);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3840);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_write_points);
 #endif
 
-/* The node's frame: handbook section 13 (gamemid3) describes it; func_002B4A40 calls it for each
+/* The node's frame: handbook section 13 (gamemid3) describes it; camera_nodes_update calls it for each
  * of the six nodes. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B38F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_update);
 
 extern "C" void func_001DC620(igVec3f *out, const igVec3f *v, const igMatrix44f *matrix);
 extern "C" void func_001DAFD0(igMatrix44f *m, igVec3f *eye, igVec3f *dir, igVec3f *up);
@@ -433,7 +433,7 @@ extern igVec3f D_00487800;
 extern igVec3f D_004372F8;
 
 /* Aims the camera node's view matrix from its position along its rotated forward axis. */
-extern "C" void func_002B3AD0(UnkCamNode *cam) {
+extern "C" void camera_node_aim(UnkCamNode *cam) {
     igMatrix44f m;
     igVec3f dir;
     igVec3f eye;
@@ -449,11 +449,11 @@ extern "C" void func_002B3AD0(UnkCamNode *cam) {
     cam->flags &= ~0x10;
 }
 
-/* Mode 5 of func_002B38F0: moves the node (func_002B03F0, math_angles_to_direction and matrix
+/* Mode 5 of camera_node_update: moves the node (func_002B03F0, math_angles_to_direction and matrix
  * work); what the mode is for is not known yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3B80);
 
-extern "C" void *func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
 /* An object with an animated colour at 0x184 (view). */
 typedef struct UnkTint2B3 {
@@ -466,12 +466,12 @@ typedef struct UnkTint2B3 {
 
 /* Sets the colour at once (time 0) or fades it to `color` over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8; stops the running fade first unless the mode has 0x1028. */
-extern "C" void func_002B3E70(UnkTint2B3 *obj, u8 *color, s32 time, s32 flags) {
+extern "C" void camera_node_set_color(UnkTint2B3 *obj, u8 *color, s32 time, s32 flags) {
     s32 steps = (u16)((u8)flags + 1);
     u16 mode = flags >> 8;
 
     if (!(mode & 0x1028)) {
-        func_002B6000(obj->color, obj->anim);
+        anim_stop_in_range(obj->color, obj->anim);
     }
     if (time == 0) {
         obj->color[0] = color[0];
@@ -480,7 +480,7 @@ extern "C" void func_002B3E70(UnkTint2B3 *obj, u8 *color, s32 time, s32 flags) {
         obj->color[3] = color[3];
         obj->flags |= 0x20;
     } else {
-        func_002B4E30((u32)obj->color, 0, (u32)obj->color, (u32)color, 2, steps, mode, time);
+        anim_start((u32)obj->color, 0, (u32)obj->color, (u32)color, 2, steps, mode, time);
         obj->flags |= 0x20;
     }
 }
@@ -493,9 +493,9 @@ void func_002B41A0(UnkCamNode *cam);
 }
 
 /* Draws the camera node's line strip (flag 4): offsets the screen by the node's 0x168/0x16C as
- * func_002B2DF0 does, then draws `count - 2` strip primitives from its vertex array with the
+ * camera_node_apply_screen_offset does, then draws `count - 2` strip primitives from its vertex array with the
  * renderer's states around them. */
-extern "C" void func_002B3F50(UnkCamNode *cam) {
+extern "C" void camera_node_draw_points(UnkCamNode *cam) {
     if (cam->flags & 4) {
         igPsx2VisualContext *cast;
         igVisualContext *current;
@@ -534,17 +534,17 @@ extern "C" void func_002B3F50(UnkCamNode *cam) {
     }
 }
 
-/* Second half of func_002B3F50 (also called by func_002A9E20): works on the node's points with
+/* Second half of camera_node_draw_points (also called by func_002A9E20): works on the node's points with
  * line2d_intersect and vtx_write_points_2d; its purpose is not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B41A0);
 
 /* Returns the screen-shake offset: it swings between 0x190 and 0x19C as the timer at 0x1A8 runs
  * down (handbook 3.6, game53). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4710);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_get_shake);
 
-/* Moves the node's matrix by its shift (func_002B4710). */
-extern "C" void func_002B4890(UnkCamNode *cam) {
-    igVec3f shifted = func_002B4710(cam);
+/* Moves the node's matrix by its shift (camera_node_get_shake). */
+extern "C" void camera_node_apply_shake(UnkCamNode *cam) {
+    igVec3f shifted = camera_node_get_shake(cam);
     igVec3f pos;
 
     func_001DA0D0(&cam->matrix, &pos);
@@ -556,12 +556,12 @@ extern "C" void func_002B4890(UnkCamNode *cam) {
 
 /* Stops every animation inside the node (anim range of the whole node) and clears flags 2 and 0x100. */
 void cam_stop_anims(UnkNodeEx *node) {
-    func_002B6000(node, node->unk2D0);
+    anim_stop_in_range(node, node->unk2D0);
     node->base.flags &= ~0x102;
 }
 
 extern "C" {
-void func_002B38F0(UnkCamNode *node);
+void camera_node_update(UnkCamNode *node);
 }
 /* Empties the six node slots and sets the current number to 0xFFFF; returns the slots. */
 UnkCamSlots *camera_nodes_init(UnkCamSlots *slots) {
@@ -578,7 +578,7 @@ UnkCamSlots *camera_nodes_init(UnkCamSlots *slots) {
 
 /* Destroys every node of the slots (func_002B2A60), then frees the slots when `flag` is
  * positive; returns them. */
-extern "C" UnkCamSlots *func_002B49A0(UnkCamSlots *slots, s16 flag) {
+extern "C" UnkCamSlots *camera_nodes_delete(UnkCamSlots *slots, s16 flag) {
     if (slots != NULL) {
         s32 i;
         for (i = 0; i < 6; i++) {
@@ -595,13 +595,13 @@ extern "C" UnkCamSlots *func_002B49A0(UnkCamSlots *slots, s16 flag) {
 }
 
 /* NonMatching: the game pads the loop's join label after a branch-likely (difference 33's open case); see docs/hard-functions.md */
-/* Draws every node of the slots (func_002B38F0) unless the slots are hidden. */
-extern "C" void func_002B4A40(UnkCamSlots *slots) {
+/* Draws every node of the slots (camera_node_update) unless the slots are hidden. */
+extern "C" void camera_nodes_update(UnkCamSlots *slots) {
     if (!slots->flag) {
         s32 i;
         for (i = 0; i < 6; i++) {
             if (slots->nodes[i] != NULL) {
-                func_002B38F0(slots->nodes[i]);
+                camera_node_update(slots->nodes[i]);
             }
         }
     }
@@ -617,7 +617,7 @@ UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index) {
 
 /* Replaces the node in slot `index` with a new one (`delete slots[i]; slots[i] = new Node;`
  * written out with the calls the compiler makes) and returns it. */
-UnkCamNode *func_002B4AE0(UnkCamNode **slots, s32 index) {
+UnkCamNode *camera_nodes_create(UnkCamNode **slots, s32 index) {
     UnkCamNode **slot = &slots[index];
     UnkCamNode *node;
 
@@ -645,9 +645,9 @@ s32 camera_nodes_find(UnkCamSlots *slots, UnkCamNode *node) {
     return -1;
 }
 
-/* Makes node `index` the camera g_camera (creating it with func_002B4AE0 when the slot is empty
+/* Makes node `index` the camera g_camera (creating it with camera_nodes_create when the slot is empty
  * or out of range), stores `index` as the current number and returns the node. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4B90);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_nodes_select);
 
 /* Animates the second colour at 0x188 (type 2, four bytes); script_op_4153F0_5 sets it with the
  * value at 0x18C. Its use is not known yet. */
@@ -661,19 +661,19 @@ void func_002B4C20(UnkCamNode *node, s32 target, s32 arg2, s32 arg3) {
 }
 
 /* Sets up animation tracking: clears D_0048F840 (the node bit map), sets D_0048F844 to -1 and
- * builds the heap D_0048F810 over the 0x8000 bytes of D_00487810 (heap_init, 0x200 slots). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4C50);
+ * builds the heap g_anim_heap over the 0x8000 bytes of g_anim_heap_buffer (heap_init, 0x200 slots). */
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_init);
 
 #ifdef NON_MATCHING
 extern "C" {
 extern s32 D_0048F848;
 extern u16 D_0048F84C[];
-s32 func_002B4CC0(void);
+s32 anim_bit_alloc(void);
 }
 
 /* Finds the next free bit from the cursor on, wrapping at 0x200 and skipping full halfwords,
  * marks it used and returns it; -1 when every bit is taken. */
-s32 func_002B4CC0(void) {
+s32 anim_bit_alloc(void) {
     s32 n = D_0048F848;
     s32 count = 0x200;
     s32 bit;
@@ -700,7 +700,7 @@ s32 func_002B4CC0(void) {
     return -1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4CC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_bit_alloc);
 #endif
 
 /* Matches, but its jump table is in the data the image keeps as assembly
@@ -734,20 +734,20 @@ void value_read(s32 *dst, void *src, s32 type) {
     }
 }
 
-/* Starts animating a value: allocates a tracked node (func_002B4CC0, heap_alloc) for the value,
+/* Starts animating a value: allocates a tracked node (anim_bit_alloc, heap_alloc) for the value,
  * its start and target, type, step count, mode and time, and returns it. anim_value_start wraps it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4E30);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_start);
 
 /* Steps one tracked node: adds the frame time to its elapsed time (0x18) against its duration
  * (0x14), writes the interpolated value by type (colour types through color_lerp), calls its
  * callback (0x1C, argument 0x20) and frees the node when it ends. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B52D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_node_update);
 
 /* The tracked node of a value's address, or NULL. */
-UnkTrackNode *func_002B5E80(void *value) {
-    UnkTrackSlot *slot = D_0048F810.slots;
+AnimNode *anim_find_value(void *value) {
+    AnimSlot *slot = g_anim_heap.slots;
     s32 i;
-    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+    for (i = 0; i <= g_anim_heap.last; i++, slot++) {
         if (slot->node != NULL && slot->node->value == value) {
             return slot->node;
         }
@@ -757,9 +757,9 @@ UnkTrackNode *func_002B5E80(void *value) {
 
 /* The first tracked node whose value address lies in [start, end), or 0. */
 s32 anim_find_in_range(u32 start, u32 end) {
-    UnkTrackSlot *slot = D_0048F810.slots;
+    AnimSlot *slot = g_anim_heap.slots;
     s32 i;
-    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+    for (i = 0; i <= g_anim_heap.last; i++, slot++) {
         if (slot->node != NULL && (u32)slot->node->value >= start && (u32)slot->node->value < end) {
             return (s32)slot->node;
         }
@@ -769,21 +769,21 @@ s32 anim_find_in_range(u32 start, u32 end) {
 
 extern "C" {
 extern u16 D_0048F84C[];
-void heap_free(UnkTrackHeap *heap, UnkTrackNode *node);
+void heap_free(AnimHeap *heap, AnimNode *node);
 }
 
 /* Stops tracking a value's address: frees its node's bit in the allocation map and removes the
  * node from the heap (heap_free); 1 if it was tracked, else 0. */
-extern "C" s32 func_002B5F50(void *value) {
-    UnkTrackSlot *slot = D_0048F810.slots;
+extern "C" s32 anim_stop_value(void *value) {
+    AnimSlot *slot = g_anim_heap.slots;
     s32 i;
-    for (i = 0; i <= D_0048F810.last; i++, slot++) {
-        UnkTrackNode *node = slot->node;
+    for (i = 0; i <= g_anim_heap.last; i++, slot++) {
+        AnimNode *node = slot->node;
         if (node != NULL && node->value == value) {
             s32 bit = node->bit;
             s32 mask = (u16)~(1 << (bit & 0xF));
             D_0048F84C[bit >> 4] &= mask;
-            heap_free(&D_0048F810, node);
+            heap_free(&g_anim_heap, node);
             return 1;
         }
     }
@@ -792,19 +792,19 @@ extern "C" s32 func_002B5F50(void *value) {
 
 /* Stops every tracked node whose value address lies in [start, end) (interrupts off): frees its
  * bit and its heap block. Returns how many it stopped. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6000);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_stop_in_range);
 
-extern "C" void func_002B52D0(UnkTrackNode *node, s32 arg1, f32 time);
+extern "C" void anim_node_update(AnimNode *node, s32 arg1, f32 time);
 
-/* Calls func_002B52D0 for every tracked node whose value address lies in [start, end) and
+/* Calls anim_node_update for every tracked node whose value address lies in [start, end) and
  * returns how many there were. */
-extern "C" s32 func_002B6100(void *start, void *end, s32 arg2, f32 time) {
-    UnkTrackSlot *slot = D_0048F810.slots;
+extern "C" s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time) {
+    AnimSlot *slot = g_anim_heap.slots;
     s32 i;
     s32 count = 0;
-    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+    for (i = 0; i <= g_anim_heap.last; i++, slot++) {
         if (slot->node != NULL && slot->node->value != NULL && slot->node->value >= start && slot->node->value < end) {
-            func_002B52D0(slot->node, arg2, time);
+            anim_node_update(slot->node, arg2, time);
             count++;
         }
     }
@@ -818,23 +818,23 @@ s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 ar
     s32 mode = (u16)(arg4 >> 8);
 
     if (!(mode & 0x1028)) {
-        func_002B6000(value, (u8 *)value + g_value_type_sizes[type]);
+        anim_stop_in_range(value, (u8 *)value + g_value_type_sizes[type]);
     }
     if (arg2 == 0) {
         memcpy(value, target, g_value_type_sizes[type]);
         return 0;
     }
-    return (s32)func_002B4E30((u32)value, 0, (u32)value, (u32)target, type, count, mode | 0x8000, arg2);
+    return (s32)anim_start((u32)value, 0, (u32)value, (u32)target, type, count, mode | 0x8000, arg2);
 }
 
 #ifdef NON_MATCHING
 /* Whether another tracked node's value address lies inside this node's value
  * (hard-functions.md: the game's loop-padding nop, and slot/start colouring). */
-extern "C" s32 func_002B62B0(UnkTrackNode *node) {
+extern "C" s32 anim_node_overlaps(AnimNode *node) {
     s32 i;
-    UnkTrackSlot *slot = D_0048F810.slots;
+    AnimSlot *slot = g_anim_heap.slots;
     char *end = (char *)node->value + g_value_type_sizes[node->type];
-    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+    for (i = 0; i <= g_anim_heap.last; i++, slot++) {
         if (slot->node == NULL) {
             continue;
         }
@@ -845,11 +845,11 @@ extern "C" s32 func_002B62B0(UnkTrackNode *node) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B62B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_node_overlaps);
 #endif
 
 /* Sets a node's callback and its argument, unless the node is NULL. */
-void func_002B6340(UnkPair *pair, s32 callback, s32 arg) {
+void anim_node_set_callback(UnkPair *pair, s32 callback, s32 arg) {
     if (pair != NULL) {
         pair->callback = callback;
         pair->callbackArg = arg;
@@ -857,18 +857,18 @@ void func_002B6340(UnkPair *pair, s32 callback, s32 arg) {
 }
 
 /* Sets the callback pair (0x1C/0x20) of every tracked node of a value's address. */
-extern "C" void func_002B6360(void *value, s32 callback, s32 arg) {
-    UnkTrackSlot *slot = D_0048F810.slots;
+extern "C" void anim_set_callback(void *value, s32 callback, s32 arg) {
+    AnimSlot *slot = g_anim_heap.slots;
     s32 i;
-    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+    for (i = 0; i <= g_anim_heap.last; i++, slot++) {
         if (slot->node != NULL && slot->node->value == value) {
-            func_002B6340((UnkPair *)slot->node, callback, arg);
+            anim_node_set_callback((UnkPair *)slot->node, callback, arg);
         }
     }
 }
 
 /* Brings a node's target angle (0x34) within half a turn of its start angle (0x30). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B63C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_node_wrap_angle);
 
 #ifdef NON_MATCHING
 /* Angles (view): a start and a target triple in radians. */
@@ -880,7 +880,7 @@ typedef struct UnkAngles {
 
 /* Brings each target angle within half a turn of its start angle (hard-functions.md: the
  * game reloads the constants on every pass). */
-extern "C" void func_002B6480(UnkAngles *a) {
+extern "C" void anim_node_wrap_angles(UnkAngles *a) {
     s32 i;
     for (i = 0; i < 3; i++) {
         f32 to = a->to[i];
@@ -894,22 +894,22 @@ extern "C" void func_002B6480(UnkAngles *a) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6480);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_node_wrap_angles);
 #endif
 
 /* Sets the elapsed time of every tracked node whose value address lies in [start, end). */
-extern "C" void func_002B6520(void *start, void *end, s32 value) {
-    UnkTrackSlot *slot = D_0048F810.slots;
+extern "C" void anim_set_elapsed_in_range(void *start, void *end, s32 value) {
+    AnimSlot *slot = g_anim_heap.slots;
     f32 f = value;
     s32 i;
-    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+    for (i = 0; i <= g_anim_heap.last; i++, slot++) {
         if (slot->node != NULL && slot->node->value >= start && slot->node->value < end) {
             slot->node->elapsed = f;
         }
     }
 }
 
-/* Alchemy class registration at start-up: func_002B6590 registers 177 classes, one call each. */
+/* Alchemy class registration at start-up: app_register_classes registers 177 classes, one call each. */
 extern "C" {
 void registerClass__20igExternalImageEntryFv(void);
 void registerClass__23igVirtualCFuncMetaFieldFv(void);
@@ -1090,7 +1090,7 @@ void registerClass__16igShadeModelAttrFv(void);
 void registerClass__17igCommonTraversalFv(void);
 }
 /* Registers the Alchemy classes the game uses (177 registerClass calls); main calls it first. */
-extern "C" void func_002B6590(void) {
+extern "C" void app_register_classes(void) {
     registerClass__20igExternalImageEntryFv();
     registerClass__23igVirtualCFuncMetaFieldFv();
     registerClass__29igUnsignedShortArrayMetaFieldFv();
@@ -1272,7 +1272,7 @@ extern "C" void func_002B6590(void) {
 
 extern "C" void card_init(void);
 extern "C" void pads_hold_controllers(void *obj, void *object);
-extern "C" void func_002B4C50(void);
+extern "C" void anim_init(void);
 extern "C" void game_systems_create(void);
 extern "C" s32 snd_init(void);
 extern "C" void script_start(s32 which);
@@ -1293,13 +1293,13 @@ extern s32 g_frame_time;
 
 /* Sets up the game's systems, its clock and the option bits. */
 /* Sets up the game once at start: its clock, game_systems_create, animation tracking
- * (func_002B4C50), scripts, sound, actors, the board and the option bits. */
-extern "C" void func_002B6B30(void) {
+ * (anim_init), scripts, sound, actors, the board and the option bits. */
+extern "C" void game_init(void) {
     void *p;
     igLongTimer *timer;
     card_init();
     pads_hold_controllers(g_pads, g_controller_mgr);
-    func_002B4C50();
+    anim_init();
     game_systems_create();
     snd_init();
     script_start(0);
@@ -1328,11 +1328,11 @@ extern "C" void func_002B6B30(void) {
 }
 
 /* One game frame, called by main before the draw func_002A9E20: pads, scripts and script
- * threads, animations (func_002B6100), sound, actors and the play-time clock. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6C80);
+ * threads, animations (anim_update_in_range), sound, actors and the play-time clock. */
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", game_frame);
 
-/* The program entry: registers classes (func_002B6590), makes the window and visual context,
- * runs func_002B6B30 and then func_002B6C80 and the draw each frame until the app quits. */
+/* The program entry: registers classes (app_register_classes), makes the window and visual context,
+ * runs game_init and then game_frame and the draw each frame until the app quits. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", main);
 
 /* Drops a reference to an Alchemy object. */
@@ -1350,22 +1350,22 @@ extern "C" void func_002B74C0(igObjectList *list, int index, igObject *object) {
 
 extern "C" {
 int rand(void);
-extern u16 D_0048FC60[];
-extern s16 D_0048FD28;
+extern u16 g_rand_table[];
+extern s16 g_rand_index;
 }
 
-/* Fills the 97-entry random table at D_0048FC60 with 15-bit values and sets its index to 96. */
-extern "C" void func_002B7580(void) {
+/* Fills the 97-entry random table at g_rand_table with 15-bit values and sets its index to 96. */
+extern "C" void rand_init(void) {
     s32 i;
 
     for (i = 0; i < 0x61; i++) {
-        D_0048FC60[i] = rand() & 0x7FFF;
+        g_rand_table[i] = rand() & 0x7FFF;
     }
-    D_0048FD28 = 0x60;
+    g_rand_index = 0x60;
 }
 
 /* A random number for a range of n (callers pick one of n entries with it), drawn from the
- * shuffled table D_0048FC60 at index D_0048FD28. */
+ * shuffled table g_rand_table at index g_rand_index. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", rand_n);
 
 /* Misses on the loop layout (docs/hard-functions.md). */
@@ -1385,7 +1385,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", next_power_of_two);
 
 #ifdef NON_MATCHING
 /* The largest power of two not above n (0 for n < 1). */
-extern "C" s32 func_002B76D0(s32 n) {
+extern "C" s32 prev_power_of_two(s32 n) {
     s32 p = 1;
 
     for (;;) {
@@ -1398,7 +1398,7 @@ extern "C" s32 func_002B76D0(s32 n) {
     return p;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B76D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", prev_power_of_two);
 #endif
 
 /* Divides v by the length of dir. */

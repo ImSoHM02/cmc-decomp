@@ -68,7 +68,7 @@ typedef struct ScriptMarks {
 extern ScriptMarks g_actor_set;
 
 /* The same object as g_actor_set.menu. game_2D2310 still names it: moving that unit's users moves
- * the registers of its guarded script_op_4157B0_0 (98.16% -> 97.97%; sig32). */
+ * the registers of its guarded script_op_actor_clone (98.16% -> 97.97%; sig32). */
 extern UnkMenuState D_004934D0;
 
 /* A flag byte with a four-bit field from bit 1 (D_004934ED; func_0034F850 sends it). */

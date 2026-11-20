@@ -241,7 +241,7 @@ void func_001B8B90(void *attr, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
 extern u32 g_traversal_masks[11];
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
-s32 func_002B5E80(void *value);
+s32 anim_find_value(void *value);
 void scene_release_traversals(UnkScene *scene);
 void scene_create_traversals(UnkScene *scene);
 }
@@ -257,7 +257,7 @@ static inline igObject *UnkScene_psx2Context(igObject *object) {
 extern "C" {
 
 void *memcpy(void *dst, const void *src, u32 n);
-void func_002B5F50(void *value);
+void anim_stop_value(void *value);
 s32 anim_find_in_range(u32 start, u32 end);
 void light_set_color(s32 index, UnkRGBA *color, s32 frames, s32 packed);
 
@@ -265,10 +265,10 @@ void light_set_color(s32 index, UnkRGBA *color, s32 frames, s32 packed);
 void *memset(void *dst, int c, u32 n);
 void *operator_new(u32 size);
 void func_0014F780(void *p);
-void func_002B6000(u32 start, u32 end);
+void anim_stop_in_range(u32 start, u32 end);
 /* base and target are addresses passed as integers (the game sets a2 and a3 before a1). */
-void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
-void func_002B6360(void *value, void (*callback)(void *, ColorChannel *), void *arg);
+void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+void anim_set_callback(void *value, void (*callback)(void *, ColorChannel *), void *arg);
 
 void layer2d_step_model_phases(Layer2D *mgr);
 s32 layer2d_free_slot_below(Layer2D *mgr, s32 count);
@@ -488,7 +488,7 @@ UnkUnitBlock *unit_wave_init(UnkUnitBlock *block) {
 /* Stops the wave block's animations and frees it when `flags` asks (deleting destructor form). */
 UnkUnitBlock *unit_wave_delete(UnkUnitBlock *block, s32 flags) {
     if (block) {
-        func_002B6000((u32)block, (u32)(block + 1));
+        anim_stop_in_range((u32)block, (u32)(block + 1));
         if ((s16)flags > 0) {
             func_0014F780(block);
         }
@@ -505,11 +505,11 @@ void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, 
 
 /* Animates the wave's phase (block value) from `start` to `target` over `frames` (at once when 0). */
 void unit_wave_set_phase(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode) {
-    func_002B6000((u32)&block->value, (u32)(block + 1));
+    anim_stop_in_range((u32)&block->value, (u32)(block + 1));
     if (frames == 0) {
         block->value = target;
     }
-    func_002B4E30((u32)&block->value, 0, (u32)&start, (u32)&target, 7, 0, mode, frames);
+    anim_start((u32)&block->value, 0, (u32)&start, (u32)&target, 7, 0, mode, frames);
 }
 
 /* Sets up, colours and shows layer units (layer2d_unit_setup, layer2d_unit_set_color,
@@ -529,13 +529,13 @@ void colornode_set_color(ColorChannel *node, UnkRGBA *color, s32 frames, s32 pac
     target.b = color->b;
     target.a = color->a;
     if ((mode & 0x1028) == 0) {
-        func_002B6000((u32)node, (u32)&node->bits);
+        anim_stop_in_range((u32)node, (u32)&node->bits);
     }
     if (frames == 0) {
         node->color = target;
     } else {
-        func_002B4E30((u32)node, 0, (u32)node, (u32)&target, 2, count, mode | 0x8000, frames);
-        func_002B6360(node, colornode_mark_dirty, node);
+        anim_start((u32)node, 0, (u32)node, (u32)&target, 2, count, mode | 0x8000, frames);
+        anim_set_callback(node, colornode_mark_dirty, node);
     }
     node->bits |= 1;
 }
@@ -594,7 +594,7 @@ void colornode4_set_color(ColorChannel *nodes, UnkRGBA *color, s32 frames, s32 p
     s32 mode = (u16)(packed >> 8);
     s32 i;
     if ((mode & 0x1028) == 0) {
-        func_002B6000((u32)nodes, (u32)&nodes[4]);
+        anim_stop_in_range((u32)nodes, (u32)&nodes[4]);
     }
     if (frames == 0) {
         nodes[0].color = *color;
@@ -611,8 +611,8 @@ void colornode4_set_color(ColorChannel *nodes, UnkRGBA *color, s32 frames, s32 p
         to[1] = *color;
         to[2] = *color;
         to[3] = *color;
-        func_002B4E30((u32)nodes, 0, (u32)from, (u32)to, 14, count, mode | 0x8000, frames);
-        func_002B6360(nodes, colornode4_mark_dirty, nodes);
+        anim_start((u32)nodes, 0, (u32)from, (u32)to, 14, count, mode | 0x8000, frames);
+        anim_set_callback(nodes, colornode4_mark_dirty, nodes);
     }
 }
 #else
@@ -626,7 +626,7 @@ void colornode4_set_colors(ColorChannel *nodes, UnkRGBA *colors, s32 frames, s32
     s32 mode = (u16)(packed >> 8);
     s32 i;
     if ((mode & 0x1028) == 0) {
-        func_002B6000((u32)nodes, (u32)&nodes[4]);
+        anim_stop_in_range((u32)nodes, (u32)&nodes[4]);
     }
     if (frames == 0) {
         for (i = 0; i < 4; i++) {
@@ -637,8 +637,8 @@ void colornode4_set_colors(ColorChannel *nodes, UnkRGBA *colors, s32 frames, s32
         for (i = 0; i < 4; i++) {
             from[i] = nodes[i].color;
         }
-        func_002B4E30((u32)nodes, 0, (u32)from, (u32)colors, 14, count, mode | 0x8000, frames);
-        func_002B6360(nodes, colornode4_mark_dirty, nodes);
+        anim_start((u32)nodes, 0, (u32)from, (u32)colors, 14, count, mode | 0x8000, frames);
+        anim_set_callback(nodes, colornode4_mark_dirty, nodes);
     }
 }
 #else
@@ -699,13 +699,13 @@ void light_set_rect(s32 index, s32 *value, s32 frames, s32 packed) {
     count = (u16)((packed & 0xFF) + 1);
     mode = (u16)(packed >> 8);
     if ((mode & 0x1028) == 0) {
-        func_002B6000((u32)light, (u32)light->colors);
+        anim_stop_in_range((u32)light, (u32)light->colors);
     }
     if (frames == 0) {
         memcpy(light, value, 0x10);
         set->flags &= ~0x10000;
     } else {
-        func_002B4E30((u32)light, 0, (u32)light, (u32)value, 9, count, mode | 0x8000, frames);
+        anim_start((u32)light, 0, (u32)light, (u32)value, 9, count, mode | 0x8000, frames);
         set->flags |= 0x10000;
     }
 }
@@ -726,7 +726,7 @@ void light_set_color(s32 index, UnkRGBA *color, s32 frames, s32 packed) {
     count = (u16)((packed & 0xFF) + 1);
     mode = (u16)(packed >> 8);
     if ((mode & 0x1028) == 0) {
-        func_002B6000((u32)light->colors, (u32)&light->flags);
+        anim_stop_in_range((u32)light->colors, (u32)&light->flags);
     }
     if (frames == 0) {
         memcpy(light->colors, color, 4);
@@ -737,7 +737,7 @@ void light_set_color(s32 index, UnkRGBA *color, s32 frames, s32 packed) {
         }
         set->flags &= ~0x10000;
     } else {
-        func_002B4E30((u32)light->colors, 0, (u32)light->colors, (u32)color, 2, count, mode | 0x8000, frames);
+        anim_start((u32)light->colors, 0, (u32)light->colors, (u32)color, 2, count, mode | 0x8000, frames);
         set->flags |= 0x10000;
         g_scene->lights.flags |= 1 << index;
     }
@@ -755,7 +755,7 @@ void light_set_colors(s32 index, UnkRGBA *colors, s32 frames, s32 packed) {
     u16 mode = packed >> 8;
     s32 i;
     if ((mode & 0x1028) == 0) {
-        func_002B6000((u32)light->colors, (u32)&light->flags);
+        anim_stop_in_range((u32)light->colors, (u32)&light->flags);
     }
     if (frames == 0) {
         memcpy(light->colors, colors, 0x10);
@@ -770,7 +770,7 @@ void light_set_colors(s32 index, UnkRGBA *colors, s32 frames, s32 packed) {
             if (i == 3) {
                 mode |= 0x8000;
             }
-            func_002B4E30((u32)&light->colors[i], 0, (u32)&light->colors[i], (u32)&colors[i], 2, count, mode,
+            anim_start((u32)&light->colors[i], 0, (u32)&light->colors[i], (u32)&colors[i], 2, count, mode,
                           frames);
         }
         set->flags |= 0x10000;
@@ -786,7 +786,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_colors);
 void light_set_alpha(s32 index, u8 alpha, s32 frames, s32 packed) {
     UnkLight *light = &g_scene->lights.lights[index];
     UnkRGBA color;
-    func_002B6000((u32)light->colors, (u32)&light->flags);
+    anim_stop_in_range((u32)light->colors, (u32)&light->flags);
     memcpy(&color, light->colors, 4);
     color.a = alpha;
     light_set_color(index, &color, frames, packed);
@@ -810,14 +810,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_blend);
 void light_set_list(s32 index, u32 value, s32 frames, u16 count) {
     UnkLightSet *set = &g_scene->lights;
     UnkLight *light = &set->lights[index];
-    func_002B5F50(&light->list);
+    anim_stop_value(&light->list);
     if (value >= 0x40) {
         value = 0x3F;
     }
     if (frames == 0) {
         light->list = value;
     } else {
-        func_002B4E30((u32)&light->list, 0, (u32)&light->list, (u32)&value, 6, count, 0, frames);
+        anim_start((u32)&light->list, 0, (u32)&light->list, (u32)&value, 6, count, 0, frames);
         set->flags |= 0x10000;
     }
 }
@@ -852,11 +852,11 @@ void scene_lights_reset(void) {
     rect[3] = 0;
     set = &g_scene->lights;
     light = &set->lights[7];
-    func_002B6000((u32)light, (u32)light->colors);
+    anim_stop_in_range((u32)light, (u32)light->colors);
     memcpy(light, rect, 0x10);
     set->flags &= ~0x10000;
     light = &g_scene->lights.lights[7];
-    func_002B5F50(&light->list);
+    anim_stop_value(&light->list);
     light->list = 0x3F;
     light = &g_scene->lights.lights[7];
     light->flags = (light->flags & 0x9FFFFFFF) | 0x20000000;
@@ -1089,7 +1089,7 @@ void scene_apply_frame_state(UnkScene *scene) {
     igVisualContext *renderer = scene->renderer;
     renderer->vfunc2BC(scene->clear.r | (scene->clear.g << 8) | (scene->clear.b << 16) |
                        (scene->clear.a << 24));
-    if (!func_002B5E80(&scene->clear)) {
+    if (!anim_find_value(&scene->clear)) {
         scene->flags18468 &= ~0x80000000;
     }
     renderer->vfunc358(1);
@@ -1341,7 +1341,7 @@ igRef<igVertexArray> scene_new_vertex_array(UnkScene *scene, u32 flags, s32 coun
 }
 
 /* Draws a full-screen quad (640 x 448) in four colours at once. */
-/* `z` goes on to vtx_write_rect unchanged (func_002B3F50 passes 320.0f). */
+/* `z` goes on to vtx_write_rect unchanged (camera_node_draw_points passes 320.0f). */
 #ifdef NON_MATCHING
 void scene_draw_fullscreen_quad(UnkScene *scene, UnkRGBA *colors, f32 z) {
     igVisualContext *renderer = scene->renderer;
@@ -1509,7 +1509,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_reset);
 
 /* Stops a sprite's animations and resets it. */
 void sprite_stop_and_reset(UnkSprite *sprite, s32 arg) {
-    func_002B6000((u32)sprite, (u32)&sprite->unkAC);
+    anim_stop_in_range((u32)sprite, (u32)&sprite->unkAC);
     sprite_reset(sprite, arg);
 }
 

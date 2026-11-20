@@ -115,7 +115,7 @@ equiv  game/game_2D9980:script_op_4157B0_48  7fafc30c7047  2026-11-08  known dif
 equiv  game/game_385700:script_op_4594B0_44  ee16a28763a7  2026-11-08  mechanism 3; x > 99999 is sltu 99999, x in the game and x < 100000 inverted in ours (game25b); with -lc ours loads the item byte at +0x2D8 again for the bitfields where the game reuses its first load; no store in between, the same byte (cpatch8b)
 behav  game/game_385700:script_op_4594B0_44  524d08e3512b  2026-11-08  same compare: the game skips the clamp unless 99999 < x, ours skips it when x < 100000 (game25b) (cpatch8b)
 equiv  game/game_385700:script_op_4594B0_58  82a65b5c292d  2026-11-08  ours masks the byte op[4] with 0xFF before and 0x80 (game25b)
-equiv  game/game_2D2310:script_op_415750_5  c2b786598ca5  2026-11-08  ours masks a byte loaded with lbu with 0xFF where the game passes it as is; no effect (game23b) (cpatch8b)
+equiv  game/game_2D2310:script_op_actor_copy_transform  c2b786598ca5  2026-11-08  ours masks a byte loaded with lbu with 0xFF where the game passes it as is; no effect (game23b) (cpatch8b)
 equiv  game/game_3654B0:cam_anim_clear_clips  3690ba611f33  2026-11-08  known difference 20: ours reads the low word with lw, the game ld plus a built mask and sign extension; same value, little-endian; the store is the same slot (game23b) (cpatch8b)
 equiv  game/game_3654B0:cam_anim_step  76368430b5c8  2026-11-08  the extra read of anim->flags is one load duplicated into both arms of the merge after the NULL/array choice: each path reads it once (softtriage1 read both sides)
 equiv  game/game_3654B0:cam_anim_play  2ed42bcbecb7  2026-11-08  the mask: the game builds 0xFFFFFFFF with ori/dsll/ori, ours loads it; same value (game23b)

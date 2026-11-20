@@ -30,9 +30,9 @@ struct UnkCamNode {
     /* 0x074 */ igVec3f pos;
     /* 0x080 */ f32 unk80;
     /* 0x084 */ f32 unk84;
-    /* 0x088 */ igMatrix44f projection; /* func_002B3060 */
+    /* 0x088 */ igMatrix44f projection; /* camera_node_get_projection */
     /* 0x0C8 */ igMatrix44f matrix; /* game_32B1C0 */
-    /* 0x108 */ igMatrix44f view; /* func_002B38F0: matrix turned half a circle about D_004372F8 */
+    /* 0x108 */ igMatrix44f view; /* camera_node_update: matrix turned half a circle about D_004372F8 */
     /* 0x148 */ s32 mode;
     /* 0x14C */ u32 flags;
     /* 0x150 */ f32 unk150;
@@ -44,14 +44,14 @@ struct UnkCamNode {
     /* 0x168 */ f32 unk168;
     /* 0x16C */ f32 unk16C;
     /* 0x170 */ UnkCamHandler handler;
-    /* 0x174 */ void *device; /* the line strip func_002B38F0 draws (flag 0x20) */
+    /* 0x174 */ void *device; /* the line strip camera_node_update draws (flag 0x20) */
     /* 0x178 */ void *unk178;
     /* 0x17C */ struct UnkVtxUv *points;
     /* 0x180 */ s32 count;
     /* 0x184 */ u8 color[4];
     /* 0x188 */ s32 unk188;
     /* 0x18C */ s32 unk18C;
-    /* 0x190 */ igVec3f unk190; /* func_002B4710: the offset swings between these two */
+    /* 0x190 */ igVec3f unk190; /* camera_node_get_shake: the offset swings between these two */
     /* 0x19C */ igVec3f unk19C;
     /* 0x1A8 */ f32 unk1A8; /* its timer, stepped down by 2 a frame */
     /* 0x1AC */ char pad1AC[0x88];
@@ -70,7 +70,7 @@ struct UnkCamNode {
 
 /* The camera nodes at g_camera_nodes (0x1C bytes; camera_nodes_init constructs them, empty and with
  * no current node): six nodes, the current one's number at 0x18 (also the row of
- * g_cam_anims game_36DCC0 reads). camera_nodes_get returns a node by number, func_002B4AE0
+ * g_cam_anims game_36DCC0 reads). camera_nodes_get returns a node by number, camera_nodes_create
  * replaces one, camera_nodes_find finds one. */
 typedef struct UnkCamSlots {
     /* 0x00 */ UnkCamNode *nodes[6];

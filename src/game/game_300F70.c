@@ -6,8 +6,8 @@
 #include <string.h>
 #include "game/layer2d.h"
 #include "game/message.h"
-extern "C" void func_002B6000(void *value, void *anim);
-extern "C" void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void anim_stop_in_range(void *value, void *anim);
+extern "C" void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 typedef struct UnkVec3f300 {
     f32 x, y, z;
 } UnkVec3f300;
@@ -59,7 +59,7 @@ typedef struct BattleObj {
     /* 0x194 */ MsgBuf list; /* destroyed by battle_obj_delete */
     /* 0x13A4 */ char pad13A4[4];
     /* 0x13A8 */ UnkKeyList keys; /* destroyed by __dt__7IntListFv */
-    /* 0x1470 */ char anim[4]; /* the tracked value's animation (func_002B6000) */
+    /* 0x1470 */ char anim[4]; /* the tracked value's animation (anim_stop_in_range) */
 } BattleObj;
 
 /* A side's 0x78-byte record (game/battle.h's UnkBattleSide). */
@@ -135,7 +135,7 @@ extern Layer2DText g_layer2d_texts[64];
 extern BattleMgr *g_battle_mgr;
 
 void func_002AFF50(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
-void func_002B6360(void *value, void (*callback)(void *, void *), void *arg);
+void anim_set_callback(void *value, void (*callback)(void *, void *), void *arg);
 s32 snd_cmd_wait_song_ramp(void);
 s32 snd_cmd_wait_voice_set_ramp(void);
 void layer2d_text_attach(s32 id, u8 *text);
@@ -770,7 +770,7 @@ BattleObj *battle_obj_delete(BattleObj *obj, s16 flags) {
         while (g_battle_mgr->objs[i] != obj) {
             i++;
         }
-        func_002B6000(obj, obj->anim);
+        anim_stop_in_range(obj, obj->anim);
         msg_window_remove(g_battle_mgr->msgs, i);
         battle_obj_free_units(obj);
         __dt__7IntListFv(&obj->keys, -1);
@@ -817,7 +817,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_show);
 #endif
 
 extern "C" void *func_002B03F0(void *obj, UnkVec4f300 *target, s32 time, s32 mode);
-extern "C" void func_002B6340(void *value, void (*callback)(void *, void *), void *arg);
+extern "C" void anim_node_set_callback(void *value, void (*callback)(void *, void *), void *arg);
 
 /* Moves obj to (x, y) at depth 318 over time (func_002B03F0); battle_obj_on_anim_end runs on the
  * result. */
@@ -828,7 +828,7 @@ extern "C" void battle_obj_move_to(void *obj, s16 x, s16 y, s32 time, s32 mode) 
     target.y = y;
     target.z = 318.0f;
     target.w = 1.0f;
-    func_002B6340(func_002B03F0(obj, &target, time, mode), battle_obj_on_anim_end, obj);
+    anim_node_set_callback(func_002B03F0(obj, &target, time, mode), battle_obj_on_anim_end, obj);
 }
 
 #ifdef NON_MATCHING
@@ -924,7 +924,7 @@ extern "C" {
 extern UnkActor300 g_board_actors[];
 extern UnkCam300 *g_camera;
 void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, void *matrix);
-void *func_002B3060(UnkCam300 *cam);
+void *camera_node_get_projection(UnkCam300 *cam);
 void func_003066B0(BattleObj *obj);
 void func_00306850(BattleObj *obj);
 }
@@ -954,7 +954,7 @@ extern "C" void battle_obj_update(BattleObj *obj) {
         pos.w = src->w;
         pos.w = 1.0f;
         func_001DD3F0(&pos, &pos, g_camera->view);
-        func_001DD3F0(&pos, &pos, func_002B3060(g_camera));
+        func_001DD3F0(&pos, &pos, camera_node_get_projection(g_camera));
         pos.x = 640.0f * (1.0f + 1.2f * pos.x / pos.z) / 2.0f + o->dx;
         pos.y = 448.0f * (1.0f + 1.1f * pos.y / pos.z) / 2.0f + o->dy;
         target.x = pos.x;
@@ -1041,7 +1041,7 @@ extern "C" void battle_obj_scale_to(UnkObj306310 *obj, s32 time, s32 mode, f32 x
     scale.z = 1.0f;
     scale.w = 1.0f;
     func_002AFF50(obj->scale, &scale, time, mode);
-    func_002B6360(obj->anim098, battle_obj_on_anim_end, obj);
+    anim_set_callback(obj->anim098, battle_obj_on_anim_end, obj);
 }
 
 /* Changes the object's flags: mode < 0 assigns bits, mode > 0 sets them, 0 clears them. */
@@ -1061,14 +1061,14 @@ extern "C" void battle_obj_fade_to(UnkObj306310 *obj, u8 value, s32 time, u32 fl
     s32 mode = (u16)(flags >> 8);
 
     if (!(mode & 0x1028)) {
-        func_002B6000(&obj->alpha, obj->animBE);
+        anim_stop_in_range(&obj->alpha, obj->animBE);
     }
     if (time == 0) {
         obj->alpha = value;
         obj->flags |= 4;
     } else {
-        func_002B4E30((u32)&obj->alpha, 0, (u32)&obj->alpha, (u32)&value, 1, steps, mode | 0x8000, time);
-        func_002B6360(&obj->alpha, battle_obj_on_anim_end, obj);
+        anim_start((u32)&obj->alpha, 0, (u32)&obj->alpha, (u32)&value, 1, steps, mode | 0x8000, time);
+        anim_set_callback(&obj->alpha, battle_obj_on_anim_end, obj);
     }
 }
 
@@ -1122,7 +1122,7 @@ extern "C" f32 battle_obj_bottom(BattleObj *obj) {
     return height + battle_obj_top(obj);
 }
 
-/* Animation-end callback (func_002B6340/func_002B6360): marks the object changed. */
+/* Animation-end callback (anim_node_set_callback/anim_set_callback): marks the object changed. */
 extern "C" void battle_obj_on_anim_end(void *value, void *arg) {
     UnkObj306310 *obj = (UnkObj306310 *)arg;
     obj->flags |= 4;

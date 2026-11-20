@@ -11,7 +11,7 @@ typedef struct UnkOptions {
     /* 0x0 */ u8 unk0_0 : 2;
     /* 0x0 */ u8 skipWait : 1;
     /* 0x0 */ u8 unk0_3 : 2;
-    /* 0x0 */ u8 unk0_5 : 1; /* bits 5-7 cleared by func_002B6B30 */
+    /* 0x0 */ u8 unk0_5 : 1; /* bits 5-7 cleared by game_init */
     /* 0x0 */ u8 unk0_6 : 1;
     /* 0x0 */ u8 unk0_7 : 1;
     /* 0x1 */ u8 unk1_0 : 1;
@@ -24,7 +24,7 @@ typedef struct UnkOptions {
     /* 0x2 */ u8 unk2_0 : 5; /* set by script_op_4171B0_14 */
     /* 0x2 */ u8 unk2_5 : 3;
     /* 0x03 */ char pad03[0x15];
-    /* 0x18 */ s32 unk18; /* D_00493388; 0x100 from func_002B6B30 */
+    /* 0x18 */ s32 unk18; /* D_00493388; 0x100 from game_init */
     /* 0x1C */ char pad1C[0xC];
     /* 0x28 */ f32 unk28; /* D_00493398 (game_2FC0B0's step) */
 } UnkOptions;

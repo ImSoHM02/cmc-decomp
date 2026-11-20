@@ -234,7 +234,7 @@ struct UnkActorBase {
 };
 
 /* One of the 32 battle actors at g_board_actors. Its list is a member: the game's local actors
- * (script_op_4157B0_12, script_op_4157B0_19) construct it after UnkActorBase, and script_op_415F10_15 copies it
+ * (script_op_card_list_sort, script_op_item_list_sort) construct it after UnkActorBase, and script_op_415F10_15 copies it
  * through IntList's copy constructor. */
 struct UnkActor : UnkActorBase {
     /* 0x210 */ IntList list;
@@ -337,7 +337,7 @@ extern UnkActorBlock D_00503230;
 
 /* A stack actor (__ct__12UnkActorBaseFv constructs it) with its id list and its own card data
  * behind it, `info` pointed at `infoData` (script_op_424590_7, script_op_4594B0_43, func_00393A40,
- * script_op_4157B0_20). */
+ * script_op_item_list_toggle). */
 typedef struct UnkTempActor {
     /* 0x000 */ igVec4f pos;
     /* 0x010 */ char pad010[0x120];

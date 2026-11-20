@@ -62,9 +62,9 @@ void func_002B0870(Anim2D *item, UnkLayerVec4 *angles, s32 time, s32 mode);
 void cam_move_target(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void func_002B2850(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_set_distance(UnkCamNode *cam, f32 value, s32 time, s32 mode);
-igMatrix44f *func_002B3060(UnkCamNode *cam);
-void func_002B3100(UnkPose *saved, UnkCamNode *cam);
-void func_002B4B90(UnkCamSlots *slots, s32 index);
+igMatrix44f *camera_node_get_projection(UnkCamNode *cam);
+void camera_node_copy(UnkPose *saved, UnkCamNode *cam);
+void camera_nodes_select(UnkCamSlots *slots, s32 index);
 s32 actor_resolve_code(u8 code, s32 start);
 s32 cam_anim_is_done(void);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
@@ -269,7 +269,7 @@ s32 script_op_anim2d_move_to_actor(void) {
     v.z = actor->cur.pos.z;
     v.w = actor->cur.pos.w;
     func_001DD3F0(&v, &v, &g_camera->view);
-    func_001DD3F0(&v, &v, func_002B3060(g_camera));
+    func_001DD3F0(&v, &v, camera_node_get_projection(g_camera));
     v.x = (s16)ox + (640.0f * (1.0f + (1.2f * v.x) / v.z)) / 2.0f;
     v.y = oy + (448.0f * (1.0f + (1.1f * v.y) / v.z)) / 2.0f;
     pos.x = (s32)v.x;
@@ -771,7 +771,7 @@ s32 script_op_415300_4(void) {
         g_script_data.step += 1;
     } else {
         s32 index = g_script_data.regs[0].w;
-        func_002B4B90(g_camera_nodes, index);
+        camera_nodes_select(g_camera_nodes, index);
     }
     if (cam_anim_is_done() != 0) {
         return 1;
@@ -790,7 +790,7 @@ s32 script_op_415300_5(void) {
         g_script_data.step += 1;
     } else {
         s32 index = g_script_data.regs[0].w;
-        func_002B4B90(g_camera_nodes, index);
+        camera_nodes_select(g_camera_nodes, index);
     }
     cur = g_camera_nodes->current;
     a = (f32)(D_00503450[cur].value * 3 / 12500) / 4000.0f;
@@ -933,7 +933,7 @@ s32 script_op_415300_18(void) {
 s32 script_op_cam_save(void) {
     s32 bits = g_script_data.code[g_script_data.pos];
     if (bits == 0xFF) {
-        func_002B3100(&g_camera->saved, g_camera);
+        camera_node_copy(&g_camera->saved, g_camera);
     } else {
         if (bits & 1) {
             UnkCamNode *cam = g_camera;

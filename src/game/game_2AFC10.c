@@ -71,7 +71,7 @@ typedef struct UnkObj2B2B40 {
     /* 0x000 */ char pad000[0x14C];
     /* 0x14C */ u32 flags;
     /* 0x150 */ char pad150[0x30];
-    /* 0x180 */ s32 unk180; /* func_002B2B70 calls func_002B3840 when set */
+    /* 0x180 */ s32 unk180; /* func_002B2B70 calls camera_node_write_points when set */
 } UnkObj2B2B40;
 
 typedef struct UnkObj2B13C0 {
@@ -114,7 +114,7 @@ typedef struct UnkCamStrip {
 
 extern "C" {
 
-void func_002B3760(UnkCamStrip *strip);
+void camera_node_free_points(UnkCamStrip *strip);
 void func_0014F780(void *block);
 
 extern const char *D_00470C98;
@@ -152,8 +152,8 @@ void func_002B2B40(UnkObj2B2B40 *obj, s32 on);
 u32 func_002B2B70(UnkObj2B2B40 *obj, u32 bits, s32 mode);
 UnkCamStrip *func_002B2A60(UnkCamStrip *strip, s32 flags);
 /* Registers `callback(value, arg)` on the animation of the value at `value`. */
-void func_002B6360(void *value, void (*callback)(void *, UnkAnimObj *), UnkAnimObj *arg);
-void func_002B6520(u8 *arg0, u8 *arg1, s32 arg2);
+void anim_set_callback(void *value, void (*callback)(void *, UnkAnimObj *), UnkAnimObj *arg);
+void anim_set_elapsed_in_range(u8 *arg0, u8 *arg1, s32 arg2);
 
 }
 
@@ -221,7 +221,7 @@ extern "C" void func_002B0160(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 x) {
     size = x < 0.0f ? -x : x;
     target = size * sign;
     anim_value_start(&obj->sx, &target, arg1, 7, arg2);
-    func_002B6360(&obj->sx, func_002B0150, obj);
+    anim_set_callback(&obj->sx, func_002B0150, obj);
     obj->flags |= 3;
 }
 #else
@@ -236,7 +236,7 @@ extern "C" void func_002B0210(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 y) {
     f32 target = size * sign;
 
     anim_value_start(value, &target, arg1, 7, arg2);
-    func_002B6360(value, func_002B0150, obj);
+    anim_set_callback(value, func_002B0150, obj);
     obj->flags |= 3;
 }
 #else
@@ -271,9 +271,9 @@ extern "C" void func_002B0360(UnkObj2AFD20 *obj, s32 flip) {
 }
 
 extern "C" {
-void func_002B6000(void *value, void *anim);
-void *func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, u32 mode, f32 time);
-void func_002B6340(void *anim, void (*callback)(void *, UnkAnimObj *), void *arg);
+void anim_stop_in_range(void *value, void *anim);
+void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, u32 mode, f32 time);
+void anim_node_set_callback(void *anim, void (*callback)(void *, UnkAnimObj *), void *arg);
 }
 
 /* Sets the position at once (time 0) or moves it to `target` over `time` in (flags & 0xFF) + 1
@@ -285,7 +285,7 @@ extern "C" void *func_002B03F0(UnkObj2AFD20 *obj, UnkVec4 *target, s32 time, s32
     void *anim;
 
     if (!(mode & 0x1028)) {
-        func_002B6000(obj, &obj->b);
+        anim_stop_in_range(obj, &obj->b);
     }
     if (time == 0) {
         anim = NULL;
@@ -294,8 +294,8 @@ extern "C" void *func_002B03F0(UnkObj2AFD20 *obj, UnkVec4 *target, s32 time, s32
         obj->a.z = target->z;
         obj->a.w = target->w;
     } else {
-        anim = func_002B4E30((u32)obj, 0, (u32)obj, (u32)target, 10, steps, mode | 0x8000, time);
-        func_002B6340(anim, func_002B0150, obj);
+        anim = anim_start((u32)obj, 0, (u32)obj, (u32)target, 10, steps, mode | 0x8000, time);
+        anim_node_set_callback(anim, func_002B0150, obj);
     }
     obj->flags |= 3;
     return anim;
@@ -303,19 +303,19 @@ extern "C" void *func_002B03F0(UnkObj2AFD20 *obj, UnkVec4 *target, s32 time, s32
 
 void func_002B04E0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
     anim_value_start(&obj->x, &target, arg1, 7, arg2);
-    func_002B6360(&obj->x, func_002B0150, obj);
+    anim_set_callback(&obj->x, func_002B0150, obj);
     obj->flags |= 3;
 }
 
 void func_002B0540(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
     anim_value_start(&obj->y, &target, arg1, 7, arg2);
-    func_002B6360(&obj->y, func_002B0150, obj);
+    anim_set_callback(&obj->y, func_002B0150, obj);
     obj->flags |= 3;
 }
 
 void func_002B05A0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
     anim_value_start(&obj->z, &target, arg1, 7, arg2);
-    func_002B6360(&obj->z, func_002B0150, obj);
+    anim_set_callback(&obj->z, func_002B0150, obj);
     obj->flags |= 3;
 }
 
@@ -326,7 +326,7 @@ extern "C" void func_002B0600(UnkObj2AFD20 *obj, UnkVec4 *by, s32 time, s32 flag
     s32 mode = (u16)(flags >> 8);
 
     if (!(mode & 0x1028)) {
-        func_002B6000(obj, &obj->b);
+        anim_stop_in_range(obj, &obj->b);
     }
     if (time == 0) {
         obj->a.x += by->x;
@@ -334,8 +334,8 @@ extern "C" void func_002B0600(UnkObj2AFD20 *obj, UnkVec4 *by, s32 time, s32 flag
         obj->a.z += by->z;
     } else {
         igVec4f target(obj->a.x + by->x, obj->a.y + by->y, obj->a.z + by->z, obj->a.w + by->w);
-        func_002B4E30((u32)obj, 0, (u32)obj, (u32)&target, 10, steps, mode | 0x8000, time);
-        func_002B6360(obj, func_002B0150, (UnkAnimObj *)obj);
+        anim_start((u32)obj, 0, (u32)obj, (u32)&target, 10, steps, mode | 0x8000, time);
+        anim_set_callback(obj, func_002B0150, (UnkAnimObj *)obj);
     }
     obj->flags |= 3;
 }
@@ -411,7 +411,7 @@ extern "C" void func_002B0AE0(UnkObj2B09D0 *obj, UnkVec4 *target, s32 time, s32 
     s32 mode = (u16)(flags >> 8);
 
     if (!(mode & 0x1028)) {
-        func_002B6000(&obj->rot, obj->pad20);
+        anim_stop_in_range(&obj->rot, obj->pad20);
     }
     if (time == 0) {
         obj->rot.x = target->x;
@@ -423,8 +423,8 @@ extern "C" void func_002B0AE0(UnkObj2B09D0 *obj, UnkVec4 *target, s32 time, s32 
         if (obj->flags & 4) {
             func_002B0A10(obj, &obj->rot);
         }
-        func_002B4E30((u32)&obj->rot, 0, (u32)&obj->rot, (u32)target, 12, steps, (u16)mode, time);
-        func_002B6360(&obj->rot, func_002B0150, (UnkAnimObj *)obj);
+        anim_start((u32)&obj->rot, 0, (u32)&obj->rot, (u32)target, 12, steps, (u16)mode, time);
+        anim_set_callback(&obj->rot, func_002B0150, (UnkAnimObj *)obj);
     }
     obj->flags |= 3;
 }
@@ -461,7 +461,7 @@ extern "C" void func_002B0BF0(UnkObj2B0730 *obj, UnkVec4 *q, s32 time, s32 flags
     if (sqrtf(q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w) > 0.0f) {
         math_direction_to_angles(&n, q);
         if (!(mode & 0x1028)) {
-            func_002B6000(&obj->vec, obj->pad20);
+            anim_stop_in_range(&obj->vec, obj->pad20);
         }
         if (time == 0) {
             obj->vec.x = n.x;
@@ -472,8 +472,8 @@ extern "C" void func_002B0BF0(UnkObj2B0730 *obj, UnkVec4 *q, s32 time, s32 flags
             if (!(obj->flags & 4)) {
                 func_002B0870(obj, UnkObj2B0730_vec(obj), 0, 0);
             }
-            func_002B4E30((u32)&obj->vec, 0, (u32)&obj->vec, (u32)&n, 13, steps, mode, time);
-            func_002B6360(&obj->vec, func_002B0150, (UnkAnimObj *)obj);
+            anim_start((u32)&obj->vec, 0, (u32)&obj->vec, (u32)&n, 13, steps, mode, time);
+            anim_set_callback(&obj->vec, func_002B0150, (UnkAnimObj *)obj);
         }
         obj->flags |= 3;
     }
@@ -569,7 +569,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B12F0);
 #endif
 
 void func_002B13A0(u8 *arg0, s32 arg1) {
-    func_002B6520(arg0, arg0 + 1, arg1);
+    anim_set_elapsed_in_range(arg0, arg0 + 1, arg1);
 }
 
 extern "C" s32 func_002B13B0(u8 *arg0) {
@@ -737,7 +737,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B28F0);
  * destructors in reverse order. */
 UnkCamStrip *func_002B2A60(UnkCamStrip *strip, s32 flags) {
     if (strip != NULL) {
-        func_002B3760(strip);
+        camera_node_free_points(strip);
         strip->unk178.~igRef();
         strip->device.~igRef();
         if ((s16)flags > 0) {
@@ -748,7 +748,7 @@ UnkCamStrip *func_002B2A60(UnkCamStrip *strip, s32 flags) {
 }
 
 extern "C" {
-void func_002B3840(UnkObj2B2B40 *obj);
+void camera_node_write_points(UnkObj2B2B40 *obj);
 }
 
 void func_002B2B40(UnkObj2B2B40 *obj, s32 on) {
@@ -772,7 +772,7 @@ u32 func_002B2B70(UnkObj2B2B40 *obj, u32 bits, s32 mode) {
         obj->flags = old & (~bits | 0xFFFF);
     }
     if (obj->unk180 != 0 && (bits & 0xC0000)) {
-        func_002B3840(obj);
+        camera_node_write_points(obj);
     }
     return old;
 }

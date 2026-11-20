@@ -396,7 +396,7 @@ extern "C" void anim2d_copy(Anim2D *item, Anim2D *src) {
 extern "C" {
 void anim2d_free_insts(struct Anim2DLists *anim);
 s32 anim2d_release_battle_obj(struct Anim2DLists *anim);
-void func_002B6000(u32 start, u32 end);
+void anim_stop_in_range(u32 start, u32 end);
 void anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
 s32 anim2d_pass_res(Anim2D *item);
@@ -417,7 +417,7 @@ extern "C" void anim2d_release(Anim2D *item) {
     if (item->flags & 1) {
         anim2d_free_insts((Anim2DLists *)item);
         anim2d_release_battle_obj((Anim2DLists *)item);
-        func_002B6000((u32)item, (u32)(item + 1));
+        anim_stop_in_range((u32)item, (u32)(item + 1));
         if (!(item->flags & 0x4000) && !anim2d_pass_res(item)) {
             if (item->res) {
                 func_00100110(item->res, anim2d_res_delete, anim2d_res_dealloc, 0);
@@ -659,7 +659,7 @@ void anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void func_002B2B40(UnkCamNode *node, s32 on);
-void func_002B31D0(UnkCamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
+void camera_node_set_points(UnkCamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 }
 
 /* Frees the animation's instances (anim2d_inst_array_free), each key and the key array, sets the
@@ -688,7 +688,7 @@ extern "C" void anim2d_free_insts(Anim2DLists *anim) {
             for (n = 0; n < anim->camCount; n++) {
                 if (anim->camUsed[n]) {
                     func_002B2B40(camera_nodes_get(g_camera_nodes, n), n == 0);
-                    func_002B31D0(camera_nodes_get(g_camera_nodes, n), 0, 0, 0, 0);
+                    camera_node_set_points(camera_nodes_get(g_camera_nodes, n), 0, 0, 0, 0);
                 }
             }
         }

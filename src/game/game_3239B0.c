@@ -214,8 +214,8 @@ void *operator_new(u32 size);
 void func_0014F780(void *p);
 void func_00214250(igObject *group, void *child);
 void func_00214590(igObject *group, void *child);
-void func_002B6000(void *start, void *end);
-void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
+void anim_stop_in_range(void *start, void *end);
+void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
 void func_003240D0(UnkEffect *effect);
 void func_002B0870(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
 void func_002B03F0(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
@@ -627,7 +627,7 @@ void func_003256E0(UnkLight *light, igVec4f *color, s32 time, s32 arg3) {
     u16 count = (arg3 & 0xFF) + 1;
     s32 mode = (u16)(arg3 >> 8);
     if (!(mode & 0x1028)) {
-        func_002B6000(light, &light->ambient);
+        anim_stop_in_range(light, &light->ambient);
     }
     if (time == 0) {
         light->diffuse.x = color->x;
@@ -635,7 +635,7 @@ void func_003256E0(UnkLight *light, igVec4f *color, s32 time, s32 arg3) {
         light->diffuse.z = color->z;
         light->diffuse.w = color->w;
     } else {
-        func_002B4E30((u32)light, 0, (u32)light, (u32)color, 0xB, count, mode | 0x8000, (f32)time);
+        anim_start((u32)light, 0, (u32)light, (u32)color, 0xB, count, mode | 0x8000, (f32)time);
     }
     light->flags |= 0x80000001;
 }
@@ -794,7 +794,7 @@ s32 func_00325D30(UnkLightSet *set, s32 index, igVec4f *dir, u8 *color) {
         c.y = (u32)color[1] / 255.0f;
         c.x = (u32)color[0] / 255.0f;
         c.w = 1.0f;
-        func_002B6000(light, &light->ambient);
+        anim_stop_in_range(light, &light->ambient);
         light->diffuse.x = c.x;
         light->diffuse.y = c.y;
         light->diffuse.z = c.z;

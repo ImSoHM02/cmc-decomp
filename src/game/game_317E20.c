@@ -145,7 +145,7 @@ s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, u8 *data, u32 flags);
 /* An animation of the value at `value` from `base` to `*target` (header view: game_32E630
  * declares count and mode u16; the callers here pass them unmasked). */
-void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode,
+void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode,
                    f32 time);
 void *operator_new(u32 size);
 Layer2DModel *layer2d_model_init(Layer2DModel *model, u8 *data, s32 *key, u32 flags);
@@ -184,8 +184,8 @@ void image_copy_rect4(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 
 void image_copy_rect8(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
 void layer2d_model_prefix_textures(Layer2DModel *model, s32 arg1);
 /* Registers `callback(anim, arg)` on the animation of the value at `value` (game_2AFC10). */
-void func_002B6360(void *value, void (*callback)(UnkAnimRef *, Layer2DUnit *), Layer2DUnit *arg);
-void func_002B6000(u32 start, u32 end);
+void anim_set_callback(void *value, void (*callback)(UnkAnimRef *, Layer2DUnit *), Layer2DUnit *arg);
+void anim_stop_in_range(u32 start, u32 end);
 Layer2DModel *layer2d_model_delete(Layer2DModel *model, s32 flags);
 void layer2d_unit_move_offset(Layer2DUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed);
 void layer2d_unit_move_offset_x(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
@@ -1338,7 +1338,7 @@ Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags) {
     if (unit) {
         func_002B03F0(unit, &unit->pos, 0, 0);
         func_002AFF50(unit, &unit->scale, 0, 0);
-        func_002B6000((u32)unit, (u32)&unit->block);
+        anim_stop_in_range((u32)unit, (u32)&unit->block);
         if ((s16)flags > 0) {
             func_0014F780(unit);
         }
@@ -1595,7 +1595,7 @@ void layer2d_unit_set_sprite_id(Layer2DUnit *unit, s32 value) {
 /* Animates the unit's u scroll towards `target`, kept in [0, 1]. */
 void layer2d_unit_scroll_u(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target) {
     anim_value_start(&unit->scrollU, &target, arg1, 7, arg2);
-    func_002B6360(&unit->scrollU, layer2d_scroll_clamp, unit);
+    anim_set_callback(&unit->scrollU, layer2d_scroll_clamp, unit);
     while (unit->scrollU < 0.0f) {
         unit->scrollU += 1.0f;
     }
@@ -1607,7 +1607,7 @@ void layer2d_unit_scroll_u(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target) {
 /* Animates the unit's v scroll towards `target`, kept in [0, 1]. */
 void layer2d_unit_scroll_v(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target) {
     anim_value_start(&unit->scrollV, &target, arg1, 7, arg2);
-    func_002B6360(&unit->scrollV, layer2d_scroll_clamp, unit);
+    anim_set_callback(&unit->scrollV, layer2d_scroll_clamp, unit);
     while (unit->scrollV < 0.0f) {
         unit->scrollV += 1.0f;
     }
@@ -1626,14 +1626,14 @@ void layer2d_unit_move_offset(Layer2DUnit *unit, UnkLayerVec2 offset, s32 frames
     mode = (packed >> 8) & 0xFFFFFF;
 
     if (!(mode & 0x1028)) {
-        func_002B6000((u32)&unit->offset.x, (u32)&unit->texture);
+        anim_stop_in_range((u32)&unit->offset.x, (u32)&unit->texture);
     }
     if (frames == 0) {
         unit->offset.x = offset.x;
         unit->offset.y = offset.y;
     } else {
-        func_002B4E30((u32)&unit->offset.x, 0, (u32)&unit->offset.x, (u32)&offset.x, 7, count, mode, frames);
-        func_002B4E30((u32)&unit->offset.y, 0, (u32)&unit->offset.y, (u32)&offset.y, 7, count, mode | 0x8000, frames);
+        anim_start((u32)&unit->offset.x, 0, (u32)&unit->offset.x, (u32)&offset.x, 7, count, mode, frames);
+        anim_start((u32)&unit->offset.y, 0, (u32)&unit->offset.y, (u32)&offset.y, 7, count, mode | 0x8000, frames);
     }
 }
 
@@ -1905,7 +1905,7 @@ s32 layer2d_unit_free(Layer2D *set, s32 index) {
             if (unit) {
                 func_002B03F0(unit, &unit->pos, 0, 0);
                 func_002AFF50(unit, &unit->scale, 0, 0);
-                func_002B6000((u32)unit, (u32)&unit->block);
+                anim_stop_in_range((u32)unit, (u32)&unit->block);
             }
             func_0014F780(unit);
         }

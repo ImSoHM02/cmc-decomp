@@ -78,7 +78,7 @@ extern s32 (*jtbl_004174A0[])(void);
 
 void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
-void func_002B6360(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
+void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
 void snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
@@ -273,7 +273,7 @@ void func_00379400(FogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y) {
             anim = &fade->fogFar;
         }
         if (anim != 0) {
-            func_002B6360(anim, func_003794E0, fade);
+            anim_set_callback(anim, func_003794E0, fade);
         }
     }
 }
