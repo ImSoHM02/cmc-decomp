@@ -346,7 +346,8 @@ s32 card_cmd_get_info(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_get_info);
 #endif
 
-/* Formats the card. */
+/* Formats the card in the selected port and slot (mcFormat), then waits for it through
+ * card_poll_sync. Returns 2 at once when no port is selected, -2 when mcFormat fails. */
 #ifdef NON_MATCHING
 s32 card_cmd_format(void) {
     switch (g_card_manager.step) {

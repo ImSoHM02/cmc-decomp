@@ -250,6 +250,8 @@ def check_c(path, rel, out):
         if nxt >= len(lines) or nxt - end > 1:
             continue
         code = lines[nxt]
+        if code.startswith("#if") and nxt + 1 < len(lines):
+            code = lines[nxt + 1]  # a guarded body: #ifdef NON_MATCHING, then the definition
         m = INCLUDE_ASM.match(code) or (FUNC_DEF.match(code) if not code.startswith((" ", "\t", "#")) else None)
         if not m:
             continue
