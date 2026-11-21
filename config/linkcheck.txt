@@ -4,3 +4,4 @@
 # reverse), so equiv_check or behav_check on the base object cannot judge it
 # (docs/toolchain.md 5.6; ruling cdraft22). For such a function the merge takes
 # tools/linkcheck.sh's lines over the gates' lines on the base object.
+game/game_2B2C00 camera_node_set_points

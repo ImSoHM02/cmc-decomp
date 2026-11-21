@@ -258,7 +258,69 @@ CamPose *cam_pose_copy(CamPose *dst, CamPose *src) {
  * (flags & 0xFF) + 1 steps with mode flags >> 8 (the last y with 0x8000, and 0x80 once a move
  * started); time 0, a new count or NULL points set them at once (zeroed for NULL) and make the
  * strip's two vertex arrays; count 0 frees them (camera_node_free_points). Sets flags 0x24. */
+#ifdef NON_MATCHING
+extern "C" {
+void camera_node_free_points(CamNode *strip);
+igRef<igVertexArray> scene_new_vertex_array(Scene *scene, u32 flags, s32 count);
+}
+extern "C" void camera_node_set_points(CamNode *node, igVec2f *src, s32 count, s32 time, s32 flags) {
+    u16 steps = (u8)flags + 1;
+    u16 mode = flags >> 8;
+
+    if (count <= 0) {
+        camera_node_free_points(node);
+        return;
+    }
+    if (node->count != 0 && !(mode & 0x1028)) {
+        anim_stop_in_range(node->points, &node->points[node->count]);
+    }
+    if (time == 0 || node->count != count || src == NULL) {
+        s32 size;
+
+        if (node->count != count) {
+            camera_node_free_points(node);
+        }
+        size = (count + 1) * sizeof(igVec2f);
+        if (node->points == NULL) {
+            node->points = (igVec2f *)operator_new(size);
+        }
+        if (src != NULL) {
+            memcpy(node->points, src, size - sizeof(igVec2f));
+        } else {
+            memset(node->points, 0, size - sizeof(igVec2f));
+        }
+        node->count = count;
+        if (node->device == NULL) {
+            node->device = scene_new_vertex_array(g_scene, 3, node->count + 1);
+            node->unk178 = scene_new_vertex_array(g_scene, 3, 4);
+        }
+    } else {
+        s32 i;
+        s32 started = 0;
+
+        for (i = 0; i < count; i++) {
+            u16 frames;
+            igVec2f *to = &node->points[i];
+            igVec2f *from = &src[i];
+            frames = steps;
+
+            started += (s32)anim_start((u32)to, 0, (u32)to,
+                                       (u32)from, 7, frames, mode, time);
+            if (i == count - 1) {
+                mode |= 0x8000;
+                if (started) {
+                    mode |= 0x80;
+                }
+            }
+            started += (s32)anim_start((u32)&node->points[i].y, 0,
+                                       (u32)&node->points[i].y, (u32)&from->y, 7, frames, mode, time);
+        }
+    }
+    node->flags |= 0x24;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_set_points);
+#endif
 
 /* Misses on one mode mask (docs/hard-functions.md). */
 #ifdef NON_MATCHING
