@@ -6,6 +6,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igLightAttr.h"
 #include "alchemy/igLightStateAttr.h"
+#include "alchemy/igAttrSet.h"
 
 /* A light of the game's light set g_light_set (0x48 bytes): the colour animated towards its
  * target and the Alchemy attribute that receives it. Flag 4: the two attributes belong to
@@ -43,19 +44,6 @@ typedef struct EntryLight {
     EntryLight();
 } EntryLight;
 
-/* A view of an igAttrSet as the light set and the scene's render list use it: slot 0x58 is
- * igNode's getParent, 0x20 igAttrSet's _attributes (lightset_remove_light). The parent it
- * returns is used as the same view (group_take_children, group_wrap_children). */
-class UnkSceneNode : public igObject {
-public:
-    virtual void unk54();
-    virtual UnkSceneNode *getParent(s32 index);
-    /* 0x08 */ char pad08[0x18];
-    /* 0x20 */ void *list20;
-};
-
-typedef igRef<UnkSceneNode> UnkNodeRef;
-
 /* An object of the light set with an attribute list at 0x1C (lightset_remove_light). */
 class UnkLitObject : public igObject {
 public:
@@ -69,7 +57,7 @@ public:
  * once both are gone). Not game_3239B0's 64-slot set of g_light_set. */
 typedef struct EntryLightSet {
     /* 0x00 */ igRef<UnkLitObject> refs[11];
-    /* 0x2C */ UnkNodeRef nodes[11];
+    /* 0x2C */ igRef<igAttrSet> nodes[11]; /* their _attributes take the lights' state (lightset_set_light) */
     /* 0x58 */ EntryLight *lights[2];
 } EntryLightSet;
 

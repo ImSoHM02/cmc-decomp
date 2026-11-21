@@ -5862,3 +5862,5 @@ UnkActorTemp@game_378090	TempActor	type	typename7	an Actor with its own ActorInf
 UnkSortActor@game_38B320	TempActor	type	typename7	the same stack actor in script_op_459650_33 (actor.h)
 UnkActorTemp34A@game_34A070	UnkTempActor	type	typename7	the same 0x268-byte stack actor view as actor.h's UnkTempActor (explicit constructor calls; TempActor's comment)
 UnkActorTemp@game_37E970	UnkTempActor	type	typename7	the same stack actor view (script_op_stage_values_load, script_op_part_list_build)
+UnkSceneNode	igAttrSet	type	typename7	light.h's view: 0x20 is igAttrSet's _attributes, slot 0x58 igNode's getParent; parents and func_00337F00's reference are igNode
+UnkNodeRef	igRef<igAttrSet>	type	typename7	EntryLightSet.nodes (func_00337F00's reference is igRef<igNode>)
