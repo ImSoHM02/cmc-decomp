@@ -426,6 +426,20 @@ means the lane is building everything (about 2 to 5 minutes).
 It ends with a `GATES LANE: ...` summary line and `EXIT <code>`; the build's log is
 `build/LANE/gates.log`. `gates.sh LANE --baseline` saves a new `report_start.json`.
 
+The checkers read our functions from the objdiff base objects, which compile every guarded
+draft and leave out the `INCLUDE_ASM` lines of guarded functions. Under `-inline auto` that
+can change what a draft inlines (`docs/toolchain.md` 5.6): `camera_node_set_points` inlines
+a later callee in the base object and calls it in the linked object. `equiv_check.py`,
+`behav_check.py` and `defuse_check.py` therefore take `--object PATH` (with `--unit` and
+`--function`) to read the function from another object. `bash tools/lane/trycheck.sh UNIT
+FUNC [DRAFT]` puts FUNC's draft in bare (its guarded region, or a try.sh block file, through
+`tools/lane/bare.py`), builds the linked object `build/src/UNIT.c.o`, runs the three on it,
+restores the source and rebuilds the object; data addresses come from the last link's map.
+The merge runs `bash tools/linkcheck.sh` after the gates. It does this for every function in
+`config/linkcheck.txt` and ends with `LINKCHECK: N checked, clean C, flagged F` and
+`EXIT <code>`. For a function listed there, its lines decide, not the gates' lines on the
+base object. `python tools/inline_hold_test.py` checks the compiler rule behind it.
+
 For the OK line alone, a lane runs `nice -n 19 bash tools/lane/ok.sh`. It runs
 `configure.py` and then the venv's ninja at `-j2` on `build/SLUS_209.40.ok`, and prints the
 check's line, the number of units compiled and the time of each step (log `build/ok.log`).
