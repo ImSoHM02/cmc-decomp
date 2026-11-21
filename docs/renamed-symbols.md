@@ -4665,3 +4665,10 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc78__11igLongTimerFd` | `setResetSeconds__11igLongTimerFd` | function | alchemy/alchemy_1169E0 | avname5 |
 | `vfunc80__11igLongTimerFv` | `getResetSeconds__11igLongTimerFv` | function | alchemy/alchemy_1169E0 | avname5 |
 | `vfunc8C__15igPsx2LongTimerFv` | `getCurrentTime__15igPsx2LongTimerFv` | function | alchemy/alchemy_1169E0 | avname5 |
+| `UnkActorTemp` | `TempActor` | type | - | typename7 |
+| `UnkSortActor` | `TempActor` | type | - | typename7 |
+| `UnkActorTemp34A` | `UnkTempActor` | type | - | typename7 |
+| `UnkActorTemp` | `UnkTempActor` | type | - | typename7 |
+| `UnkSceneNode` | `igAttrSet` | type | - | typename7 |
+| `UnkCardWord` | `BattleCardWord` | type | - | typename7 |
+| `UnkBattleCardBits` | `BattleCard` | type | - | typename7 |

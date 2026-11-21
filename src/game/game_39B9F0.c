@@ -414,7 +414,7 @@ s32 script_op_pad_edit_element(void) {
         other = g_board_actors;
         for (i = 0; i < 0x20; i++, other++) {
             if (other->flags & 1) {
-                actor_set_card(other, g_battle_state.cards[i].id, 2);
+                actor_set_card(other, g_battle_state.cards[i].word.id, 2);
             }
         }
         g_script_data.pos = (s16)(op[1] << 8 | op[0]);
@@ -430,7 +430,7 @@ s32 script_op_pad_edit_element(void) {
         other = g_board_actors;
         for (i = 0; i < 0x20; i++, other++) {
             if (other->flags & 1) {
-                actor_set_card(other, g_battle_state.cards[i].id, 2);
+                actor_set_card(other, g_battle_state.cards[i].word.id, 2);
             }
         }
         g_script_data.pos = (s16)(op[1] << 8 | op[0]);
