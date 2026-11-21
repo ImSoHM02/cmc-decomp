@@ -1336,7 +1336,7 @@ extern "C" void game_init(void) {
     g_ray_probe = p;
     timer = igLongTimer::instantiateFromPool(NULL);
     D_0048FC50 = timer;
-    timer->vfunc6C();
+    timer->reset();
     D_00493380 = 0;
     D_004933A0 = 0;
     D_004933A8 = 0;

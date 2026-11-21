@@ -12819,7 +12819,7 @@ void igPsx2VisualContext::vfunc2AC() {
     igPsx2ContextNode* node;
     if (_showFrameRate) {
         time = _timer->getElapsedSeconds();
-        _timer->vfunc6C();
+        _timer->reset();
     }
     ig_ps2_flip_request();
     ig_ps2_frame_end();

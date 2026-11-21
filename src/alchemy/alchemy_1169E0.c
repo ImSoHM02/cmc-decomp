@@ -34502,7 +34502,7 @@ void igLongTimer::stop() {
 
 /* Resets the banked time to the reset time; a running timer restarts from the current clock and
    keeps running. */
-void igLongTimer::vfunc6C() {
+void igLongTimer::reset() {
     _additionalTime = _resetTime;
     if (!_isStopped) {
         _startTime = getCurrentTime();

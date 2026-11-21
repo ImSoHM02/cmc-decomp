@@ -19,7 +19,7 @@ public:
     virtual long getElapsedTime() = 0; /* 0x60 */ /* hand: alch9 */
     virtual void start() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
     virtual void stop() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
-    virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
+    virtual void reset() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
     virtual void resetAndStop() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void resetAndStart() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
     virtual void setResetSeconds(double seconds) = 0; /* 0x78 */ /* hand: alch72, 0x7C in ns */

@@ -25,7 +25,7 @@ public:
     virtual double getElapsedSeconds(); /* 0x5C override */ /* hand: alch72 */
     virtual void start(); /* 0x64 override, start */ /* hand: alch72 */
     virtual void stop(); /* 0x68 override, stop */ /* hand: alch72 */
-    virtual void vfunc6C(); /* 0x6C override, reset keeping the state */ /* hand: alch72 */
+    virtual void reset(); /* 0x6C override, reset keeping the state */ /* hand: alch72 */
     virtual void resetAndStart(); /* 0x74 override, reset and start */ /* hand: alch72 */
     virtual void setResetSeconds(double seconds); /* 0x78 override */ /* hand: alch72 */
     virtual double getResetSeconds(); /* 0x80 override */ /* hand: alch72 */

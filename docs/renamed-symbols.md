@@ -4660,6 +4660,7 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc5C__11igLongTimerFv` | `getElapsedSeconds__11igLongTimerFv` | function | alchemy/alchemy_1169E0 | avname5 |
 | `vfunc64__11igLongTimerFv` | `start__11igLongTimerFv` | function | alchemy/alchemy_1169E0 | avname5 |
 | `vfunc68__11igLongTimerFv` | `stop__11igLongTimerFv` | function | alchemy/alchemy_1169E0 | avname5 |
+| `vfunc6C__11igLongTimerFv` | `reset__11igLongTimerFv` | function | alchemy/alchemy_1169E0 | avname5 |
 | `vfunc70__11igLongTimerFv` | `resetAndStop__11igLongTimerFv` | function | alchemy/alchemy_1169E0 | avname5 |
 | `vfunc74__11igLongTimerFv` | `resetAndStart__11igLongTimerFv` | function | alchemy/alchemy_1169E0 | avname5 |
 | `vfunc78__11igLongTimerFd` | `setResetSeconds__11igLongTimerFd` | function | alchemy/alchemy_1169E0 | avname5 |

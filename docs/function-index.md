@@ -3426,7 +3426,7 @@ Totals: 11089 functions (9287 C, 977 guarded, 825 asm); 7974 with a purpose, 222
 | `0x18C1A0` | `getElapsedSeconds__11igLongTimerFv` | C |  | Returns the elapsed time in seconds. |  |
 | `0x18C240` | `start__11igLongTimerFv` | C |  | Starts a stopped timer from the current clock (slot 0x8C), keeping the banked time. |  |
 | `0x18C280` | `stop__11igLongTimerFv` | C |  | Stops a running timer, banking the time since its start. |  |
-| `0x18C2E0` | `vfunc6C__11igLongTimerFv` | C |  |  |  |
+| `0x18C2E0` | `reset__11igLongTimerFv` | C |  |  |  |
 | `0x18C330` | `resetAndStop__11igLongTimerFv` | C |  | Resets the banked time to the reset time and stops the timer. |  |
 | `0x18C350` | `resetAndStart__11igLongTimerFv` | C |  | Resets the banked time to the reset time and starts the timer from the current clock. |  |
 | `0x18C390` | `setResetSeconds__11igLongTimerFd` | C |  | Sets the reset time from seconds (stored in nanoseconds). |  |
