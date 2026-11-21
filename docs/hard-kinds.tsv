@@ -2,47 +2,46 @@
 # Overrides (hand-edited, kept when the file is written again): "override<TAB>FUNCTION<TAB>KIND[<TAB>N]",
 # FUNCTION the first function the row names. A row's own "kind: KIND" Status tag still wins.
 unit	function	kind	difference	line
-alchemy/alchemy_251940 (ps2l19)	ig_ps2_pool_grow	slot		16
-alchemy/alchemy_251940 (ps2l19)	ig_ps2_gs_read_rect	colour		17
-alchemy/alchemy_1911B0	update__15igParticleArrayFUiUiPif	stack		18
-alchemy/alchemy_1027D0	vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb	slot		19
-alchemy/alchemy_1911B0	vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext	type		20
-alchemy/alchemy_1911B0	func_001A0950	colour		21
-alchemy/alchemy_1911B0	vfunc78__16igPointSpriteExtFUiUi	type		22
-alchemy/alchemy_1911B0	vfunc58__7igImageFP7igImageiiUsUs	type		23
-alchemy/alchemy_1C9820	func_001D55A0	stack		24
-alchemy/alchemy_1C9820	func_001D5100	struct		25
-alchemy/alchemy_1027D0	apply__13igTextureAttrFP15igVisualContext	struct		26
-alchemy/alchemy_1911B0	vfunc2F8__19igPsx2VisualContextFi	slot		27
-alchemy/alchemy_1911B0	func_001B6630	slot		28
-alchemy/alchemy_1911B0	func_001C54C0	colour		29
-alchemy/alchemy_1911B0	igPsx2VisualContext::vfunc174	colour		30
-alchemy/alchemy_1C9820	func_001DACB0	stack		31
-alchemy/alchemy_1169E0	func_00166020	colour		32
-alchemy/alchemy_1169E0	func_0016C7D0	slot		33
-alchemy/alchemy_1DDC30	vfunc80__22igTransformSequence1_5FiP11igMatrix44f,vfunc84__22igTransformSequence1_5FiP11igMatrix44f	stack		34
-alchemy/alchemy_1DDC30	vfunc58__28igInterpretedShaderProcessorFP14igSimpleShaderPv	struct		35
-alchemy/alchemy_1911B0	igCapabilityManager::vfunc58	stack		36
-alchemy/alchemy_1169E0	igStackMemoryPool::allocElement	struct		37
-alchemy/alchemy_1DDC30	func_00228D00	struct		38
-alchemy/alchemy_1169E0	func_0013DD90	type		39
-alchemy/alchemy_1169E0	func_00156E70	sched		40
-alchemy/alchemy_1169E0	func_00165FC0	struct		41
-alchemy/alchemy_1169E0	func_0016C120	slot		42
-alchemy/alchemy_1169E0	func_0015BE60	sched		43
-alchemy/alchemy_1169E0	func_00161F10	stack		44
-alchemy/alchemy_1169E0	getc__11igMediaFileFv	colour		45
-alchemy/alchemy_1169E0	func_0013DE50	sched		46
-alchemy/alchemy_1169E0	func_0013A970	struct		47
-alchemy/alchemy_1169E0	vfunc54__13igStringTableFPCc	slot		48
-alchemy/alchemy_1169E0	func_0013A690	slot		49
-alchemy/alchemy_1169E0	func_0013E110	struct		50
-alchemy/alchemy_1169E0	func_00188020	colour		51
-alchemy/alchemy_1169E0	func_00167610	struct		52
-alchemy/alchemy_1169E0	func_00189B90	colour		53
-alchemy/alchemy_1169E0	func_0018AE60	type		54
-alchemy/alchemy_1169E0	vfunc60__16igCallStackTableFPUi	colour		55
-alchemy/alchemy_1169E0	vfunc70__16igCallStackTableFPUii	stack		56
+game/game_2E7D50 (types14)	script_op_show_attack_bonus_stats	struct		17
+alchemy/alchemy_251940 (ps2l19)	ig_ps2_pool_grow	slot		18
+alchemy/alchemy_251940 (ps2l19)	ig_ps2_gs_read_rect	colour		19
+alchemy/alchemy_1911B0	update__15igParticleArrayFUiUiPif	stack		20
+alchemy/alchemy_1027D0	vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb	slot		21
+alchemy/alchemy_1911B0	vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext	type		22
+alchemy/alchemy_1911B0	func_001A0950	colour		23
+alchemy/alchemy_1911B0	vfunc78__16igPointSpriteExtFUiUi	type		24
+alchemy/alchemy_1911B0	vfunc58__7igImageFP7igImageiiUsUs	type		25
+alchemy/alchemy_1C9820	func_001D55A0	stack		26
+alchemy/alchemy_1C9820	func_001D5100	struct		27
+alchemy/alchemy_1027D0	apply__13igTextureAttrFP15igVisualContext	struct		28
+alchemy/alchemy_1911B0	vfunc2F8__19igPsx2VisualContextFi	slot		29
+alchemy/alchemy_1911B0	func_001B6630	slot		30
+alchemy/alchemy_1911B0	func_001C54C0	colour		31
+alchemy/alchemy_1911B0	igPsx2VisualContext::vfunc174	colour		32
+alchemy/alchemy_1C9820	func_001DACB0	stack		33
+alchemy/alchemy_1169E0	func_00166020	colour		34
+alchemy/alchemy_1169E0	func_0016C7D0	slot		35
+alchemy/alchemy_1DDC30	vfunc80__22igTransformSequence1_5FiP11igMatrix44f,vfunc84__22igTransformSequence1_5FiP11igMatrix44f	stack		36
+alchemy/alchemy_1DDC30	vfunc58__28igInterpretedShaderProcessorFP14igSimpleShaderPv	struct		37
+alchemy/alchemy_1911B0	igCapabilityManager::vfunc58	stack		38
+alchemy/alchemy_1169E0	igStackMemoryPool::allocElement	struct		39
+alchemy/alchemy_1DDC30	func_00228D00	struct		40
+alchemy/alchemy_1169E0	func_0013DD90	type		41
+alchemy/alchemy_1169E0	func_00156E70	sched		42
+alchemy/alchemy_1169E0	func_00165FC0	struct		43
+alchemy/alchemy_1169E0	func_0016C120	slot		44
+alchemy/alchemy_1169E0	func_0015BE60	sched		45
+alchemy/alchemy_1169E0	getc__11igMediaFileFv	colour		46
+alchemy/alchemy_1169E0	func_0013DE50	sched		47
+alchemy/alchemy_1169E0	func_0013A970	struct		48
+alchemy/alchemy_1169E0	vfunc54__13igStringTableFPCc	slot		49
+alchemy/alchemy_1169E0	func_0013A690	slot		50
+alchemy/alchemy_1169E0	func_0013E110	struct		51
+alchemy/alchemy_1169E0	func_00188020	colour		52
+alchemy/alchemy_1169E0	func_00167610	struct		53
+alchemy/alchemy_1169E0	func_00189B90	colour		54
+alchemy/alchemy_1169E0	func_0018AE60	type		55
+alchemy/alchemy_1169E0	vfunc60__16igCallStackTableFPUi	colour		56
 game/game_2B7750	line2d_intersect	struct		57
 game/game_2A7270	trackball_add_quats	sched		58
 alchemy/alchemy_1911B0	func_001B84D0	sched		59
@@ -84,7 +83,7 @@ game/game_2D9980	script_op_cursor_save	compiler	20	94
 game/game_2D9980	script_op_actor_assign_card	colour		95
 game/game_2D9980	script_op_actors_refresh_dim	compiler	1	96
 game/game_2D9980	script_op_actor_fade_color,script_op_4158D8_1	sched		97
-game/game_2D9980	script_vars_free,script_thread_find_owner,script_thread_find_same	compiler	3	98
+game/game_2D9980	script_thread_find_owner,script_thread_find_same	compiler	3	98
 game/game_385700	script_op_attack_set_damage	colour		99
 game/game_385700	script_op_attack_apply_damage	type		100
 game/game_385700	script_op_actor_set_pop,script_op_actor_set_jump_if_any	compiler	1	101
@@ -93,602 +92,603 @@ game/game_385700	script_op_actor_set_add_around	compiler	7	103
 game/game_373860	anim2d_mgr_find_free,anim2d_mgr_update	compiler	3	104
 game/game_2B2C00	anim_init	sched		105
 game/game_2FC0B0	func_002FF9E0	colour		106
-game/game_385700	script_op_jump_on_play_hours,script_op_actor_set_count_jump	compiler	9	107
-game/game_385700	script_op_jump_if_side_under_half,script_op_jump_if_side_room,script_op_parts_list_free,script_op_jump_if_no_slotted_part,script_op_parts_count_by_element,script_op_shop_sell_marked,script_op_4594B0_62,script_op_actors_save_layout	compiler	3	108
-game/game_2D9980	script_op_4157B0_49	compiler	24	109
-game/game_2D9980	script_op_actor_place_on_cell,script_op_marked_actors_rotate_z,script_op_actors_effect,script_op_actor_copy_or_remove,script_op_4157B0_35	compiler	7	110
-game/game_2D9980	script_op_4157B0_32,script_op_4157B0_53	struct		111
-alchemy (6 units, twins1, alch4)	instantiateVtable	type		112
-alchemy (6 units, twins1)	instantiateVtable	struct		113
-alchemy (6 units, twins1)	instantiateVtable	type		114
-alchemy (6 units, twins1)	func_	type		115
-alchemy/alchemy_238790	update__10igDataPumpFl	type		116
-alchemy/alchemy_238790	removeDataPump__14igDataPumpInfoFP10igDataPump	stack		117
-alchemy/alchemy_238790	getKeys__16igDataPumpSourceFlPlPiPlPiPl	stack		118
-alchemy/alchemy_238790	0x23DA10,0x23DA20,0x23DA30	type		119
-alchemy/alchemy_238790 (data move)	the	sched		120
-game/game_37E970	script_op_cursor_cell_side_toggle	colour		121
-game/game_37E970	script_op_stage_flags_clear	struct		122
-game/game_37E970	script_op_state_copies_alloc,script_op_state_copies_free	compiler	3	123
-game/game_37E970	script_op_state_restore	colour		124
-game/game_37E970	script_op_flags_merge_saved,script_op_actors_clear_stats	compiler	9	125
-game/game_37E970	script_op_actor_move_card_pos	compiler	21	126
-game/game_37E970	script_next_player,script_op_first_player_turn	colour		127
-game/game_3B8680	file_req_unpack	colour		128
-game/game_3B8680	anim2d_key_msg_color	compiler	15	129
-game/game_3B8680	func_003B9F20	compiler	15	130
-game/game_3B8680	movie_buffers_allocated	slot		131
-game/game_3B8680	movie_video_write	sched		132
-game/game_3B8680	movie_read_for	compiler	9	133
-game/game_2D2310	script_op_actor_move_local	sched		134
-game/game_2D2310	script_op_move_range_fade_in	compiler	25	135
-game/game_2D2310	script_op_move_range_fade_out	compiler	25	136
-game/game_2D2310	actor_list_cmp_slot	struct		137
-game/game_2D2310	script_op_actor_clone	colour		138
-game/game_2D2310	script_op_actor_read_clip	sched		139
-game/game_2D2310	script_op_list_sort_key_step	compiler	1	140
-game/game_2D2310	script_op_actor_view_angle	compiler	7	141
-game/game_2D2310	script_op_actor_turn	struct		142
-game/game_2D2310	script_op_actors_spawn_from_file	colour		143
-game/game_2D2310	script_op_415750_2	compiler	7	144
-game/game_2D2310	script_op_actor_turn_by_pad	compiler	7	145
-game/game_2D2310	script_op_actor_copy_transform	struct		146
-game/game_2D2310	script_op_415750_15	compiler	7	147
-game/game_2D2310	script_op_actor_list_sort	struct		148
-game/game_2D2310	actor_list_cmp_camera_distance	sched		149
-game/game_2D2310	script_op_slot_list_nearest	depends		150
-game/game_2D2310	script_op_actor_select_next_other	struct		151
-game/game_2D2310	script_op_cam_anim_from_actor	compiler	20	152
-game/game_2D2310	script_op_actor_shake	sched		153
-game/game_2D2310	script_op_actor_second_entry_show	struct		154
-game/game_2D2310	script_op_card_list_sort	struct		155
-game/game_2D2310	script_op_card_list_pick	type		156
-game/game_2D2310	script_op_jump_no_unplaced_cards	struct		157
-game/game_2D2310	script_op_item_list_sort	struct		158
-game/game_2D2310	script_op_jump_no_items_selected	struct		159
-game/game_2D2310	script_op_attack_pose_save	struct		160
-game/game_3654B0	board_cells_rect_set_flags	compiler	3	161
-game/game_3654B0	board_marked_cells_raise	struct		162
-game/game_3654B0	board_marked_cells_set_id	compiler	3	163
-game/game_3654B0	board_sort_cells_by_height	compiler	3	164
-game/game_3654B0	board_cell_side_value	sched		165
-game/game_3654B0	board_cell_side_value_add	struct		166
-game/game_3654B0	board_cell_side_value_at	unknown		167
-game/game_3654B0	board_cell_side_value_add_at	unknown		168
-game/game_3654B0	cam_anims_reset	compiler	3	169
-game/game_3654B0	cam_anim_is_done	compiler	9	170
-game/game_3654B0	board_digit_uv	compiler	7	171
-game/game_3654B0	board_hex_digit_uv	compiler	9	172
-game/game_3654B0	cam_anim_set_clip	compiler	20	173
-game/game_3654B0	cam_anim_clear_clips	compiler	20	174
-game/game_3654B0	cam_anim_set_end	compiler	7	175
-game/game_3654B0	cam_anim_step	compiler	20	176
-game/game_3654B0	cam_anim_play	compiler	20	177
-game/game_3654B0	cam_anim_start	compiler	20	178
-game/game_378090	func_00378090	sched		179
-game/game_378090	battle_side_set_color	colour		180
-game/game_378090	script_op_4171B0_5	compiler	24	181
-game/game_378090	script_op_turn_timer_reset	compiler	24	182
-game/game_378090	script_op_actor_menu_skip_flagged	struct		183
-game/game_378090	script_op_attack_set_result_flags	compiler	9	184
-game/game_378090	script_op_battle_screen	struct		185
-game/game_378090	script_op_stage_page_jump	colour		186
-game/game_378090	script_op_roll_chances	colour		187
-game/game_378090	script_op_turn_order_init	struct		188
-game/game_3B1960	script_op_exp_level_up	compiler	1	189
-game/game_3B1960	script_op_money_add_reward	colour		190
-game/game_3B1960	script_op_group_cycle_selected	compiler	1	191
-game/game_2AB7A0	entry_find_free_id	struct		192
-game/game_2B2C00	camera_nodes_find	struct		193
-game/game_2B2C00	next_power_of_two	struct		194
-game/game_317E20	flag_clear	type		195
-game/game_2A7270	func_002AA750	struct		196
-game/game_2A7270	func_002AA810	struct		197
-game/game_2AFC10	file_load_done	struct		198
-game/game_33D360	func_00340630	sched		199
-game/game_373860	actor_cell_index	compiler	7	200
-game/game_2B2C00	prev_power_of_two	struct		201
-game/game_2B2C00	camera_node_apply_screen_offset	type		202
-game/game_39B9F0	hit_area_list_find_next,hit_area_list_find_key	compiler	3	203
-game/game_337FF0	func_0033BB80	sched		204
-game/game_337FF0, game/game_33D360	func_0033C4A0	slot		205
-game/game_340C20	instantiateVtable__21ssExBlendFunctionAttrFv,instantiateVtable__25ssCustomAnimationCombinerFv,instantiateVtable__19ssBlendFunctionAttrFv	type		206
-game/game_2AB7A0	fader_update	compiler	7	207
-game/game_2AB7A0	special_id_get,special_id_set	type		208
-game/game_2AB7A0	func_002AFB60	type		209
-game/game_3D4F40	instantiateVtable__13ParticleArrayFv,instantiateVtable__13ParticleTimerFv,instantiateVtable__12ParticleInfoFv	type		210
-game/game_3D6B00	whole	struct		211
-game/game_3D6B00	snd_stream_get_space,snd_stream_commit,snd_stream_copy,snd_set_master_volume	colour		212
-game/game_3D6B00	sort_alloc,snd_set_input_volume,stream_file_read	sched		213
-game/game_3D6B00	snd_stream_free_blocks,stream_file_open,gfx_build_block_upload	slot		214
-game/game_3D4F40	update__13ParticleArrayFUiUiPif	stack		215
-several	value_read,script_op_memfile,func_002E7D50,alchemy_set_ini_path	struct		216
-game/game_36DCC0, game_36EB00	camera_set_state,anim2d_key_read	struct		217
-game/game_36DCC0	camera_state_follow_marker,func_0036E010	compiler	21	218
-game/game_36DCC0	camera_debug_update	slot		219
-game/game_36DCC0	cam_anim_find_camera	struct		220
-game/game_36EB00	anim2d_key_read_format4,anim2d_key_read_format6	type		221
-game/game_36EB00	anim2d_file_tables_init	struct		222
-game/game_36EB00	anim2d_res_acquire,anim2d_res_request_load	compiler	7	223
-game/game_36EB00	anim2d_res_release,func_00371100,func_003711D0,anim2d_inst_create_2d,anim2d_inst_create_anim,anim2d_inst_apply_key,anim2d_inst_get_corners	compiler	7	224
-game/game_36EB00	anim2d_res_on_loaded,anim2d_res_on_loaded_mark	colour		225
-game/game_36EB00	anim2d_inst_array_grow,anim2d_key_array_grow,anim2d_inst_array_free,anim2d_can_acquire_all	struct		226
-game/game_36EB00	anim2d_key_step	colour		227
-game/game_36EB00	anim2d_inst_find_id,anim2d_inst_find_order	slot		228
-game/game_36EB00	anim2d_key_run_group,anim2d_res_on_loaded_anim	struct		229
-game/game_36EB00	anim2d_key_apply_unit,anim2d_key_apply_image,anim2d_key_apply_anim	compiler	7	230
-game/game_36DCC0	cam_anim_get_view	compiler	7	231
-game/game_341B00	__dt__7IntNodeFv	sched		232
-game/game_341B00	intnode_delete_tail	struct		233
-game/game_341B00	intlist_append,intlist_get	struct		234
-game/game_341B00	func_00342C40	sched		235
-game/game_341B00	func_00342ED0	struct		236
-game/game_341B00	func_00343AF0	type		237
-game/game_341B00	func_00349090,packet_put_box	colour		238
-game/game_341B00	script_op_box	colour		239
-alchemy/alchemy_18D5C0	readPad__16igPsx2ControllerFP18igInterfaceManager	colour		240
-alchemy/alchemy_18D5C0	init__23igPsx2ControllerManagerFP8igWindow	stack		241
+game/game_2FC0B0 (cdraft8, cdraft9)	snd_voice_song_fill	sched		107
+game/game_2FC0B0 (cdraft8)	snd_channel_stop	compiler	15	108
+game/game_2D9980 (cdraft9)	script_op_cards_store_actor_levels	sched		109
+game/game_373860 (cdraft9)	anim2d_step_groups	unknown		110
+game/game_3BC880 (cdraft9)	ai_select_actors	colour		111
+game/game_385700	script_op_jump_on_play_hours,script_op_actor_set_count_jump	compiler	9	112
+game/game_385700	script_op_jump_if_side_under_half,script_op_jump_if_side_room,script_op_parts_list_free,script_op_jump_if_no_slotted_part,script_op_parts_count_by_element,script_op_shop_sell_marked,script_op_4594B0_62,script_op_actors_save_layout	compiler	3	113
+game/game_2D9980	script_op_4157B0_49	compiler	24	114
+game/game_2D9980	script_op_actor_place_on_cell,script_op_marked_actors_rotate_z,script_op_actors_effect,script_op_actor_copy_or_remove,script_op_4157B0_35	compiler	7	115
+game/game_2D9980	script_op_4157B0_32,script_op_4157B0_53	struct		116
+alchemy (6 units, twins1, alch4)	instantiateVtable	type		117
+alchemy (6 units, twins1)	instantiateVtable	struct		118
+alchemy (6 units, twins1)	instantiateVtable	type		119
+alchemy (6 units, twins1)	func_	type		120
+alchemy/alchemy_238790	update__10igDataPumpFl	type		121
+alchemy/alchemy_238790	getKeys__16igDataPumpSourceFlPlPiPlPiPl	stack		122
+alchemy/alchemy_238790	0x23DA10,0x23DA20,0x23DA30	type		123
+alchemy/alchemy_238790 (data move)	the	sched		124
+game/game_37E970	script_op_cursor_cell_side_toggle	colour		125
+game/game_37E970	script_op_stage_flags_clear	struct		126
+game/game_37E970	script_op_state_copies_alloc	compiler	3	127
+game/game_37E970	script_op_state_restore	colour		128
+game/game_37E970	script_op_actors_clear_stats	compiler	9	129
+game/game_37E970	script_op_actor_move_card_pos	compiler	21	130
+game/game_37E970	script_next_player,script_op_first_player_turn	colour		131
+game/game_3B8680	file_req_unpack	colour		132
+game/game_3B8680	anim2d_key_msg_color	compiler	15	133
+game/game_3B8680	func_003B9F20	compiler	15	134
+game/game_3B8680	board_mesh_add_top	slot		135
+game/game_3B8680 (cdraft8)	anim2d_key_msg_screen_rect	compiler	15	136
+game/game_3B8680	movie_buffers_allocated	slot		137
+game/game_3B8680	movie_video_write	sched		138
+game/game_2D2310	script_op_actor_move_local	sched		139
+game/game_2D2310	script_op_move_range_fade_in	compiler	25	140
+game/game_2D2310	script_op_move_range_fade_out	compiler	25	141
+game/game_2D2310	actor_list_cmp_slot	struct		142
+game/game_2D2310	script_op_actor_clone	colour		143
+game/game_2D2310	script_op_actor_read_clip	sched		144
+game/game_2D2310	script_op_actor_view_angle	compiler	7	145
+game/game_2D2310	script_op_actor_turn	struct		146
+game/game_2D2310	script_op_actors_spawn_from_file	colour		147
+game/game_2D2310	script_op_415750_2	compiler	7	148
+game/game_2D2310	script_op_actor_turn_by_pad	compiler	7	149
+game/game_2D2310	script_op_actor_copy_transform	struct		150
+game/game_2D2310	script_op_415750_15	compiler	7	151
+game/game_2D2310	script_op_actor_list_sort	struct		152
+game/game_2D2310	actor_list_cmp_camera_distance	sched		153
+game/game_2D2310	script_op_slot_list_nearest	struct		154
+game/game_2D2310	script_op_actor_select_next_other	struct		155
+game/game_2D2310	script_op_cam_anim_from_actor	compiler	20	156
+game/game_2D2310	script_op_actor_shake	sched		157
+game/game_2D2310	script_op_actor_second_entry_show	struct		158
+game/game_2D2310	script_op_card_list_sort	struct		159
+game/game_2D2310	script_op_card_list_pick	type		160
+game/game_2D2310	script_op_jump_no_unplaced_cards	struct		161
+game/game_2D2310	script_op_item_list_sort	struct		162
+game/game_2D2310	script_op_jump_no_items_selected	struct		163
+game/game_2D2310	script_op_attack_pose_save	struct		164
+game/game_3654B0	board_cells_rect_set_flags	compiler	3	165
+game/game_3654B0	board_marked_cells_raise	struct		166
+game/game_3654B0	board_marked_cells_set_id	compiler	3	167
+game/game_3654B0	board_sort_cells_by_height	compiler	3	168
+game/game_3654B0	board_cell_side_value	sched		169
+game/game_3654B0	board_cell_side_value_add	struct		170
+game/game_3654B0	board_cell_side_value_at	compiler	22	171
+game/game_3654B0	board_cell_side_value_add_at	compiler	22	172
+game/game_3654B0	cam_anims_reset	compiler	3	173
+game/game_3654B0	cam_anim_is_done	compiler	9	174
+game/game_3654B0	board_digit_uv	compiler	7	175
+game/game_3654B0	board_hex_digit_uv	compiler	9	176
+game/game_3654B0	cam_anim_set_clip	compiler	20	177
+game/game_3654B0	cam_anim_clear_clips	compiler	20	178
+game/game_3654B0	cam_anim_set_end	compiler	7	179
+game/game_3654B0	cam_anim_step	compiler	20	180
+game/game_3654B0	cam_anim_play	compiler	20	181
+game/game_3654B0	cam_anim_start	compiler	20	182
+game/game_378090	func_00378090	sched		183
+game/game_378090	battle_side_set_color	colour		184
+game/game_378090	script_op_4171B0_5	compiler	24	185
+game/game_378090	script_op_turn_timer_reset	compiler	24	186
+game/game_378090	script_op_attack_set_result_flags	compiler	9	187
+game/game_378090	script_op_battle_screen	struct		188
+game/game_378090	script_op_stage_page_jump	colour		189
+game/game_378090	script_op_roll_chances	colour		190
+game/game_378090	script_op_turn_order_init	struct		191
+game/game_3B1960	script_op_money_add_reward	colour		192
+game/game_3B1960	script_op_group_cycle_selected	compiler	1	193
+game/game_2AB7A0	entry_find_free_id	struct		194
+game/game_2B2C00	camera_nodes_find	struct		195
+game/game_2B2C00	next_power_of_two	struct		196
+game/game_317E20	flag_clear	type		197
+game/game_2A7270	func_002AA750	struct		198
+game/game_2A7270	func_002AA810	struct		199
+game/game_2AFC10	file_load_done	struct		200
+game/game_33D360	func_00340630	sched		201
+game/game_373860	actor_cell_index	compiler	7	202
+game/game_2B2C00	prev_power_of_two	struct		203
+game/game_2B2C00	camera_node_apply_screen_offset	type		204
+game/game_2B2C00	camera_node_orbit	colour		205
+game/game_39B9F0	hit_area_list_find_key	compiler	3	206
+game/game_337FF0	func_0033BB80	sched		207
+game/game_337FF0, game/game_33D360	func_0033C4A0	slot		208
+game/game_340C20	instantiateVtable__21ssExBlendFunctionAttrFv,instantiateVtable__25ssCustomAnimationCombinerFv,instantiateVtable__19ssBlendFunctionAttrFv	type		209
+game/game_2AB7A0	fader_update	compiler	7	210
+game/game_2AB7A0	special_id_get,special_id_set	type		211
+game/game_2AB7A0	func_002AFB60	type		212
+game/game_3D4F40	instantiateVtable__13ParticleArrayFv,instantiateVtable__13ParticleTimerFv,instantiateVtable__12ParticleInfoFv	struct		213
+game/game_3D6B00	whole	struct		214
+game/game_3D6B00	snd_stream_get_space,snd_stream_commit,snd_stream_copy,snd_set_master_volume	colour		215
+game/game_3D6B00	sort_alloc,snd_set_input_volume,stream_file_read	sched		216
+game/game_3D6B00	snd_stream_free_blocks,stream_file_open,gfx_build_block_upload	slot		217
+game/game_3D4F40	update__13ParticleArrayFUiUiPif	stack		218
+several	value_read,script_op_memfile,func_002E7D50,alchemy_set_ini_path	struct		219
+game/game_36DCC0, game_36EB00	camera_set_state,anim2d_key_read	struct		220
+game/game_36DCC0	camera_state_follow_marker,func_0036E010	compiler	21	221
+game/game_36DCC0	camera_debug_update	slot		222
+game/game_36DCC0	cam_anim_find_camera	struct		223
+game/game_36EB00	anim2d_key_read_format4,anim2d_key_read_format6	type		224
+game/game_36EB00	anim2d_file_tables_init	struct		225
+game/game_36EB00	anim2d_res_acquire,anim2d_res_request_load	compiler	7	226
+game/game_36EB00	anim2d_res_release,func_00371100,func_003711D0,anim2d_inst_create_2d,anim2d_inst_create_anim,anim2d_inst_apply_key,anim2d_inst_get_corners	compiler	7	227
+game/game_36EB00	anim2d_res_on_loaded,anim2d_res_on_loaded_mark	colour		228
+game/game_36EB00	anim2d_inst_array_grow,anim2d_key_array_grow,anim2d_inst_array_free,anim2d_can_acquire_all	struct		229
+game/game_36EB00	anim2d_key_step	colour		230
+game/game_36EB00	anim2d_inst_find_id,anim2d_inst_find_order	slot		231
+game/game_36EB00	anim2d_key_run_group,anim2d_res_on_loaded_anim	struct		232
+game/game_36EB00	anim2d_key_apply_unit,anim2d_key_apply_image,anim2d_key_apply_anim	compiler	7	233
+game/game_36DCC0	cam_anim_get_view	compiler	7	234
+game/game_341B00	__dt__7IntNodeFv	sched		235
+game/game_341B00	intnode_delete_tail	struct		236
+game/game_341B00	intlist_append,intlist_get	struct		237
+game/game_341B00	func_00342C40	sched		238
+game/game_341B00	func_00342ED0	struct		239
+game/game_341B00	func_00343AF0	type		240
+alchemy/alchemy_18D5C0	readPad__16igPsx2ControllerFP18igInterfaceManager	colour		241
 game/game_32B1C0	actor_effect_add,actor_effect_remove	struct		242
 game/game_32B1C0	battle_attack_settle	compiler	24	243
 game/game_32B1C0	battle_attack_calc,battle_attack_roll_hits,actor_resolve_special,actors_update_float	compiler	7	244
-game/game_32B1C0	actors_end_turn,actors_init,actor_reset,actor_spawn,actor_remove,actor_find_free,actors_update	struct		245
+game/game_32B1C0	actors_end_turn,actors_init,actor_reset,actor_spawn,actors_update	struct		245
 game/game_32B1C0	battle_attack_side	sched		246
 game/game_32B1C0	battle_attack_calc_at,board_mark_sides_around,actor_step_to_free_cell	compiler	7	247
-game/game_32E630	battle_card_find,func_0032E6C0,refarray_clear,reset__5TrackFv	struct		248
+game/game_32E630	battle_card_find,refarray_clear,reset__5TrackFv	struct		248
 game/game_32E630	track_check_end	sched		249
 game/game_32E630	track_set_alpha,track_play_cues	type		250
-game/game_32E630	clip_unlock,func_00333900	sched		251
+game/game_32E630	func_00333900	sched		251
 game/game_32E630	track_init,timed_track_init,anim_track_init,clip_start,light_init,stage_entry_init	compiler	11	252
 game/game_32E630	anim_track_create_anim	colour		253
-game/game_32E630	func_0032EF00,track_collect_tint_attrs,gfx_attrs_make_transparent,gfx_attrs_undo_transparent,track_apply_tint,track_apply_colors,timed_track_set_frame_range,timed_track_setup,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,update__9AnimTrackFv,camera_path_compare,clip_set_content,clip_load_data,clip_read_infos,func_003347A0,lightset_init,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,entry_tint_init,scene_lighting_off	struct		254
-game/game_32E630	__dt__5TrackFv	slot		255
-game/game_32E630	scene_build	compiler	11	256
-game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		257
-game/game_3D3290 (`ai_weigh_attack_criteria`: game/game_3BC880)	ai_weigh_attack_criteria,card_save_reset,card_sum_write,card_sum_check	struct		258
-game/game_3D3290 (`board_square_colour`: game/game_3BC880)	board_square_colour,card_play_time_start,card_play_time_stop	type		259
-game/game_3D3290	card_cmd_create	struct		260
-game/game_35A5E0	board_init	compiler	11	261
-game/game_35A5E0	board_load,board_clear,board_set_grid,board_show,board_show_part,board_hide_part,board_set_color,board_set_alpha,board_set_rgb,board_cells_set_flags,board_cells_keep_flags,board_highlight_clear,board_save_colors,board_restore_colors,board_set_grid_color,board_mark_effect_range_all	compiler	28	262
-game/game_35A5E0	board_entry_link,board_cell_pos,board_highlight_rebuild,board_highlight_show	compiler	28	263
-game/game_35A5E0	board_build_grids,board_add_terrain_bonus	slot		264
-game/game_35A5E0	board_grid_resize	struct		265
-game/game_35A5E0	board_move_range_update,board_effect_direction_update,board_attack_range_update	struct		266
-game/game_35A5E0	board_effect_range_update	compiler	7	267
-game/game_2AB7A0	stage_find_entry,stage_find_id,memfile_add,memfile_free,stage_update,stage_find_clip,func_002AC750,stage_start_clip,stage_start_clip_data,stage_start_clip_list,func_002ACC40,func_002ADD50,func_002ADE70,stage_entry_create_parts,stage_entry_create_part,stage_entry_stop_chain,pose_follow,stage_clips_loading	struct		268
-game/game_2AB7A0	__ct__5StageFv	compiler	11	269
-game/game_2AB7A0	entry_copy_node_matrix,entry_copy_node_position,entry_copy_node_position_heading,entry_place_between,entry_place_at_camera	type		270
-game/game_2AB7A0	entry_set_object_matrix,fader_spawn	sched		271
-game/game_2AB7A0	func_002AD130	type		272
-game/game_31DE60	__ct__5SceneFv	compiler	16	273
-game/game_31DE60	layer2d_step_model_phases,layer2d_draw_units,layer2d_find_unit_by_model_id,layer2d_free_slot_below,layer2d_free_slot,layer2d_find_slot_by_model_id,light_set_colors,scene_lights_update,scene_lights_draw,scene_create_traversals,scene_release_traversals,scene_traversals_reset,scene_draw_light_lists,scene_draw_object_lists,sprite_animate_corner_color,sprite_reset,func_00321470	struct		274
-game/game_31DE60	colornode_set_color,colornode4_set_color,colornode4_set_colors	compiler	14	275
-game/game_31DE60	colornode_get_color	compiler	17	276
-game/game_31DE60	light_set_rect,light_set_color,light_set_alpha,light_set_blend,light_set_list,scene_traversal_set_mode0,scene_apply_frame_state,scene_add_quad,scene_draw_fullscreen_quad,sprite_set_size,sprite_multitex_callback	sched		277
-game/game_31DE60	scene_lights_reset	struct		278
-game/game_31DE60	sprite_init	compiler	11	279
-game/game_31DE60	layer2d_draw_unit_batch,layer2d_draw_wave_unit,layer2d_draw_number_pop,func_00320A10,sprite_draw	struct		280
-game/game_3BC880	ai_crit10_score,ai_crit11_score,ai_crit25_score,ai_crit26_score	compiler	7	281
-game/game_3BC880	ai_crit16_value,ai_crit20_score,ai_crit21_score,ai_crit22_score,ai_crit23_value,ai_crit24_score,ai_crit27_score	compiler	7	282
-game/game_3BC880	ai_crit38_score,ai_crit39_score,ai_crit40_score,ai_crit41_score,ai_crit49_score	compiler	7	283
-game/game_3BC880	ai_crit48_score,ai_reset,ai_weigh_criteria	compiler	7	284
-game/game_3BC880	ai_dist_own_master,ai_dist_enemy_master	type		285
-game/game_38C400	actor_cell_rule_result,actor_cell_rule_met	compiler	3	286
-game/game_3A63C0	script_op_jump_if_cursor_cell_free	colour		287
-game/game_3A63C0	script_op_side_tile_effects	type		288
-game/game_3BC880	ai_enemy_attack_moves	sched		289
-game/game_3BC880	ai_terrain_element	compiler	1	290
-game/game_317E20	scene_build_render_lists	type		291
-game/game_317E20	scene_prefix_textures	struct		292
-game/game_317E20	scene_node_set_depth_off	struct		293
-game/game_317E20	scene_node_grow_box	struct		294
-game/game_317E20	flag_set_number,flag_get_number,flag_inc_number,flag_dec_number	type		295
-game/game_317E20	mem_pools_init	sched		296
-game/game_317E20	pool_set_init	compiler	11	297
-game/game_317E20	mem_set_resource_pool	colour		298
-game/game_317E20	image_copy_rect4,image_copy_rect8,layer2d_model_prefix_textures	struct		299
-game/game_317E20	layer2d_model_init	compiler	11	300
-game/game_317E20	layer2d_model_delete	stack		301
-game/game_317E20	layer2d_unit_init,layer2d_unit_copy	struct		302
-game/game_317E20	sprite_record_get_corners	slot		303
-game/game_317E20	layer2d_unit_set_flags	type		304
-game/game_317E20	layer2d_unit_update	colour		305
-game/game_317E20	layer2d_unit_rebuild	stack		306
-game/game_317E20	layer2d_unit_changed	compiler	17	307
-game/game_317E20	layer2d_unit_setup	colour		308
-game/game_317E20	layer2d_unit_set_alpha,layer2d_unit_record_corners,layer2d_unit_get_alpha	struct		309
-game/game_317E20	layer2d_init	struct		310
-game/game_317E20	layer2d_delete,layer2d_model_release_pending,layer2d_unit_create,layer2d_update,layer2d_sort_units,layer2d_draw	struct		311
-game/game_317E20	layer2d_model_release,layer2d_unit_free	type		312
-game/game_2F8650	script_op_obj_move_to	sched		313
-game/game_2F8650	script_op_416100_4	compiler	7	314
-game/game_2F8650	script_op_416100_5	type		315
-game/game_2F8650	script_op_side_copy	struct		316
-game/game_2F8650	script_op_objs_move_by	compiler	7	317
-game/game_2F8650	script_op_obj_fit_window	colour		318
-game/game_2F9AF0	script_op_msg_load_group	type		319
-game/game_2F9AF0	script_op_msg_show	sched		320
-game/game_2F9AF0	script_op_msg_wait	struct		321
-game/game_2F9AF0	script_op_msg_wait_page_end	colour		322
-game/game_2F9AF0	script_op_side_setup	sched		323
-game/game_2F9AF0	script_op_side_var_copy	struct		324
-game/game_2F9AF0	script_op_timer_set,script_op_timer_set_random	sched		325
-game/game_2F9AF0	script_op_textbuf_clear,script_op_textbuf_put_byte,script_op_textbuf_put_u16,script_op_textbuf_put_u32	struct		326
-game/game_2F9AF0	script_op_4162C0_0	colour		327
-game/game_2F9AF0	script_op_scene_light_color	type		328
-game/game_30A050	battle_find_free_obj	struct		330
-game/game_30A050	msg_buf_put_text,msg_buf_put_msg	sched		331
-game/game_30A050	msg_buf_skip_msg,msg_windows_update,msg_glyphs_clear	struct		332
-game/game_30A050	msg_window_init	compiler	11	333
-game/game_30A050	msg_window_set_text	struct		334
-game/game_30A050	msg_window_center_x,msg_window_center_y	compiler	8	335
-game/game_30A050	msg_glyphs_add_unit	colour		336
-game/game_30A050	msg_table_init	type		337
-game/game_30A050	msg_buf_put_number,msg_buf_put_number_marked,msg_buf_put_digits,msg_buf_put_digits_marked,func_0030AC60	struct		338
-game/game_30A050	msg_line_compile	struct		339
-game/game_312140	vtxwriter_put_quad	sched		340
-game/game_312140	attrlist_add_blend_function	colour		341
-game/game_312140	attrlist_remove_type,attrlist_find_type,group_wrap_children,group_take_children,node_tree_anim_duration,node_get_world_matrix	struct		342
-game/game_312140	node_link_blend_materials	struct		343
-game/game_312140	vtx_write_rect	colour		344
-game/game_312140	datapump_info_get_duration	colour		345
-game/game_2D2310	script_op_battle_cards_from_items	compiler	16	346
-game/game_312140	vtx_write_points_2d,vtx_write_points	sched		347
-game/game_30A050	msg_line_length	struct		348
-game/game_2DF9B0	script_op_415E00_1	compiler	7	349
-game/game_2DF9B0	script_op_wait_or_button	colour		350
-game/game_2DF9B0	battle_script_end_turn	struct		351
-game/game_2DF9B0	script_op_jump_on_turn	struct		352
-game/game_2DF9B0	script_op_jump_if_attack_actor	slot		353
-game/game_2DF9B0	script_op_jump_if_attack_pair	slot		354
-game/game_2DF9B0	script_op_jump_on_turn_compare	type		355
-game/game_2DF9B0	script_op_4410D0_8	struct		356
-game/game_2DF9B0	script_op_4410D0_10	colour		357
-game/game_2DF9B0	script_op_jump_on_target_hp	colour		358
-game/game_2DF9B0	script_op_jump_on_actor_hp	colour		359
-game/game_2DF9B0	battle_script_attack	struct		360
-game/game_2DF9B0	script_op_jump_if_current_actor	colour		361
-game/game_2DF9B0	script_op_jump_if_actor_hit	slot		362
-game/game_2E1850	script_op_actors_settle	compiler	7	363
-game/game_2E1850	script_op_actor_find_next	struct		364
-game/game_2E1850	script_op_jump_on_hp_left	slot		365
-game/game_2E1850	script_op_jump_on_survivor	sched		366
-game/game_2E1850	script_op_4410D0_85	struct		367
-game/game_2E1850	script_op_4410D0_94	colour		368
-alchemy/alchemy_1169E0	func_0013A500,func_0013A800	struct		369
-alchemy/alchemy_1169E0	vfunc58__19igPsx2ThreadManagerFP8igThread	colour		370
-alchemy/alchemy_1169E0	func_00146750	struct		371
-alchemy/alchemy_1169E0	addToDirectory__20igMemoryRefMetaFieldFP8igObjectP11igDirectory	slot		372
-alchemy/alchemy_1169E0	valueToString__14igIntMetaFieldFPvi	struct		373
-alchemy/alchemy_1169E0	vfunc160__17igArenaMemoryPoolFP12igMemoryPool,vfunc160__18igMallocMemoryPoolFP12igMemoryPool	struct		374
-alchemy/alchemy_1169E0	printField__17igRawRefMetaFieldFP8igObjectiPCc	slot		375
-alchemy/alchemy_1169E0	vfuncAC__18igMallocMemoryPoolFP16igMemoryPoolInfo	stack		376
-alchemy/alchemy_1027D0	out-of-line	sched		377
-alchemy/alchemy_1027D0	0x116460,0x1165C0	sched		378
-alchemy/alchemy_1027D0	func_00114410	slot		379
-alchemy/alchemy_1027D0	func_00111640	sched		380
-alchemy/alchemy_1911B0	igPsx2VisualContext::vfunc2B8	sched		381
-alchemy/alchemy_1911B0	igVertexArray2Helper::vfuncAC	sched		382
-alchemy/alchemy_1911B0	igVertexArray2Helper::vfuncB0	stack		383
-alchemy/alchemy_1911B0	igPsx2VisualContext::vfunc15C	type		384
-alchemy/alchemy_1911B0	func_001A7C10	colour		385
-alchemy/alchemy_1911B0	func_001B2270	struct		386
-alchemy/alchemy_1027D0	igGeometryAttr1_5::apply	sched		387
-alchemy/alchemy_1027D0	igGeometryAttr1_5::vfunc8C,vfunc90	colour		388
-alchemy/alchemy_1027D0	igGeometryAttr1_5::vfuncA0	sched		389
-alchemy/alchemy_1027D0	igTextureAttr::vfunc8C	sched		390
-alchemy/alchemy_1911B0	igPsx2ImageConvert::vfunc64,vfunc68	colour		391
-alchemy/alchemy_1911B0	igPsx2VertexStream::vfunc58	slot		392
-alchemy/alchemy_1027D0	resetFields__10igAttrPoolFb	struct		393
-alchemy/alchemy_1911B0	vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii	type		394
-alchemy/alchemy_1C9820	0x1C9EF0	sched		395
-alchemy/alchemy_1C9820	func_001C9820	struct		396
-alchemy/alchemy_1C9820	0x1D4A20	type		397
-alchemy/alchemy_1C9820	0x1D7010	sched		398
-alchemy/alchemy_1C9820	arkRegisterFields__7igAABoxFv	struct		399
-alchemy/alchemy_1C9820	not	stack		400
-alchemy/alchemy_1C9820	template	sched		401
-alchemy/alchemy_1DDC30	0x238360,0x238560	sched		402
-alchemy/alchemy_1C9820	func_001D6E20	colour		403
-alchemy/alchemy_1C9820	func_001D7830	struct		404
-alchemy/alchemy_1C9820	func_001D7F90	sched		405
-alchemy/alchemy_1C9820	func_001D41C0	colour		406
-alchemy/alchemy_1911B0	igPsx2VisualContext::vfunc438	struct		407
-alchemy/alchemy_1C9820	func_001D43A0	stack		408
-alchemy/alchemy_1C9820	func_001DBE00	sched		409
-alchemy/alchemy_1C9820	func_001DBCE0	type		410
-alchemy/alchemy_1C9820	func_001D71F0	colour		411
-alchemy/alchemy_1C9820	func_001D6AF0	stack		412
-alchemy/alchemy_1C9820	func_001D4290	type		413
-alchemy/alchemy_1C9820	func_001DBED0	sched		414
-alchemy/alchemy_1C9820	func_001DA0F0	sched		415
-alchemy/alchemy_1C9820	func_001DA530	sched		416
-alchemy/alchemy_1C9820	func_001D4B70	sched		417
-alchemy/alchemy_1C9820	func_001D73B0,func_001D4C60	colour		418
-alchemy/alchemy_1C9820	func_001DB710	struct		419
-alchemy/alchemy_1DDC30	getTimeLong__17igCommonTraversalFv	slot		420
-alchemy/alchemy_1DDC30	setUp__18igAttrStackManagerFi	slot		421
-alchemy/alchemy_1DDC30	vfunc94__10igGeometryFv	struct		422
-alchemy/alchemy_1DDC30	vfunc6C__22igTransformSequence1_5Fv	slot		423
-alchemy/alchemy_1DDC30	0x1E6E60	struct		424
-alchemy/alchemy_1DDC30	readFilePostProcess__22igTransformSequence1_5Fv	colour		425
-alchemy/alchemy_1DDC30	findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding	struct		426
-alchemy/alchemy_1DDC30	func_00231080	colour		427
-alchemy/alchemy_1DDC30	func_001FE720	type		428
-alchemy/alchemy_1DDC30	func_00204FC0	type		429
-game/game_2F5850	script_op_var_add_range	colour		430
-game/game_2F5850	script_op_var_compare	sched		431
-game/game_2F5850	script_op_jump_on_var_mask	struct		432
-game/game_2F5850	script_op_var_scroll_to	sched		433
-game/game_2F5850	func_002F6D40	struct		434
-game/game_2F5850	script_op_song_start,script_op_416070_31	colour		435
-game/game_2F5850	script_op_sound_play	colour		436
-game/game_2F5850	script_op_416070_5,script_op_sound_stop	compiler	3	437
-game/game_2F5850	script_op_sound_play_at,script_op_416070_19	compiler	21	438
-game/game_2F5850	script_op_channel_play	colour		439
-game/game_2F5850	script_op_416070_23,script_op_416070_24	compiler	3	440
-game/game_2F5850	script_op_416070_26	struct		441
-game/game_2F5850	script_op_416070_13	struct		442
-game/game_2F5850	script_op_4160F0_0	compiler	1	443
-game/game_3BC880	ai_crit25_score,ai_crit39_score	colour		444
-game/game_3B1960	script_op_actor_clear_effects	colour		445
-game/game_2CF6A0	script_op_actor_set_color,script_op_4155F0_15	compiler	20	446
-game/game_2CF6A0	script_op_actor_move_to,script_op_actors_move_by	struct		447
-game/game_2CF6A0	script_op_count_actors,script_op_jump_by_current_actor	compiler	3	448
-game/game_2CF6A0	script_op_actors_set_clip,script_op_actors_set_owner	compiler	1	449
-game/game_2CF6A0	script_op_4155F0_35	struct		450
-game/game_2CF6A0	script_op_actor_entry_set_angles	stack		451
-game/game_2CF6A0	script_op_actor_place_at_actor	stack		452
+game/game_32E630	func_0032EF00,track_collect_tint_attrs,gfx_attrs_make_transparent,gfx_attrs_undo_transparent,track_apply_tint,track_apply_colors,timed_track_set_frame_range,timed_track_update,anim_track_start,update__9AnimTrackFv,clip_set_content,clip_read_infos,func_003347A0,lightset_init,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,entry_tint_init,func_00337A60	struct		254
+game/game_32E630	setMode__9AnimTrackFUi	struct		255
+game/game_32E630	timed_track_setup	compiler		256
+game/game_32E630	scene_lighting_off	colour		257
+game/game_32E630	track_apply_colors	colour		258
+game/game_32E630	anim_track_start	colour		259
+game/game_32E630	timed_track_update	compiler		260
+game/game_32E630	__dt__5TrackFv	slot		261
+game/game_32E630	scene_build	compiler	11	262
+game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		263
+game/game_3D3290 (`ai_weigh_attack_criteria`: game/game_3BC880)	ai_weigh_attack_criteria,card_save_reset,card_sum_write,card_sum_check	struct		264
+game/game_3D3290	card_cmd_create	struct		265
+game/game_35A5E0	board_init	compiler	11	266
+game/game_35A5E0	board_load,board_clear,board_set_grid,board_show_part,board_hide_part,board_set_color,board_set_rgb,board_cells_set_flags,board_cells_keep_flags,board_highlight_clear,board_save_colors,board_restore_colors,board_set_grid_color,board_mark_effect_range_all	compiler	28	267
+game/game_35A5E0	board_entry_link,board_cell_pos,board_highlight_rebuild,board_highlight_show	compiler	28	268
+game/game_35A5E0	board_build_grids,board_add_terrain_bonus	slot		269
+game/game_35A5E0	board_grid_resize	struct		270
+game/game_35A5E0	board_move_range_update,board_effect_direction_update,board_attack_range_update	struct		271
+game/game_35A5E0	board_effect_range_update	compiler	7	272
+game/game_2AB7A0	stage_find_entry,stage_find_id,memfile_add,memfile_free,stage_update,stage_find_clip,func_002AC750,stage_start_clip,stage_start_clip_data,stage_start_clip_list,stage_entry_create_parts,stage_entry_create_part,stage_entry_stop_chain,pose_follow,stage_clips_loading	struct		273
+game/game_2AB7A0	__ct__5StageFv	compiler	11	274
+game/game_2AB7A0	entry_copy_node_matrix,entry_copy_node_position,entry_copy_node_position_heading,entry_place_between,entry_place_at_camera	type		275
+game/game_2AB7A0 (typename3)	entry_copy_node_position,entry_copy_node_position_heading	type		276
+game/game_2AB7A0	entry_set_object_matrix,fader_spawn	sched		277
+game/game_2AB7A0	func_002AD130	type		278
+game/game_31DE60	__ct__5SceneFv	compiler	16	279
+game/game_31DE60	layer2d_step_model_phases,layer2d_draw_units,layer2d_find_unit_by_model_id,layer2d_free_slot_below,layer2d_free_slot,layer2d_find_slot_by_model_id,light_set_colors,scene_lights_update,scene_lights_draw,scene_create_traversals,scene_traversals_reset,scene_draw_light_lists,scene_draw_object_lists,sprite_animate_corner_color,sprite_reset,func_00321470	struct		280
+game/game_31DE60	colornode_set_color,colornode4_set_color,colornode4_set_colors	compiler	14	281
+game/game_31DE60	colornode_get_color	compiler	17	282
+game/game_31DE60	light_set_rect,light_set_color,light_set_alpha,light_set_blend,light_set_list,scene_traversal_set_mode0,scene_apply_frame_state,scene_add_quad,scene_draw_fullscreen_quad,sprite_set_size,sprite_multitex_callback	sched		283
+game/game_31DE60	scene_lights_reset	struct		284
+game/game_31DE60	sprite_init	compiler	11	285
+game/game_31DE60	layer2d_draw_unit_batch,layer2d_draw_wave_unit,layer2d_draw_number_pop,func_00320A10,sprite_draw	struct		286
+game/game_3BC880	ai_crit10_score,ai_crit11_score,ai_crit25_score,ai_crit26_score	compiler	7	287
+game/game_3BC880	ai_crit16_value,ai_crit20_score,ai_crit21_score,ai_crit22_score,ai_crit23_value,ai_crit24_score,ai_crit27_score	compiler	7	288
+game/game_3BC880	ai_crit38_score,ai_crit39_score,ai_crit40_score,ai_crit41_score,ai_crit49_score	compiler	7	289
+game/game_3BC880	ai_crit48_score,ai_reset,ai_weigh_criteria	compiler	7	290
+game/game_3BC880	ai_dist_own_master,ai_dist_enemy_master	type		291
+game/game_38C400	actor_cell_rule_result,actor_cell_rule_met	compiler	3	292
+game/game_3A63C0	script_op_jump_if_cursor_cell_free	colour		293
+game/game_3A63C0	script_op_side_tile_effects	type		294
+game/game_3BC880	ai_enemy_attack_moves	sched		295
+game/game_3BC880	ai_terrain_element	compiler	1	296
+game/game_317E20	scene_build_render_lists	type		297
+game/game_317E20	scene_prefix_textures	struct		298
+game/game_317E20	scene_node_set_depth_off	struct		299
+game/game_317E20	scene_node_grow_box	struct		300
+game/game_317E20	flag_set_number,flag_get_number,flag_inc_number,flag_dec_number	type		301
+game/game_317E20	mem_pools_init	sched		302
+game/game_317E20	pool_set_init	compiler	11	303
+game/game_317E20	mem_set_resource_pool	colour		304
+game/game_317E20	image_copy_rect4,image_copy_rect8,layer2d_model_prefix_textures	struct		305
+game/game_317E20	layer2d_model_init	compiler	11	306
+game/game_317E20	layer2d_model_delete	stack		307
+game/game_317E20	layer2d_unit_init,layer2d_unit_copy	struct		308
+game/game_317E20	sprite_record_get_corners	slot		309
+game/game_317E20	layer2d_unit_set_flags	type		310
+game/game_317E20	layer2d_unit_update	colour		311
+game/game_317E20	layer2d_unit_rebuild	stack		312
+game/game_317E20	layer2d_unit_changed	compiler	17	313
+game/game_317E20	layer2d_unit_setup	colour		314
+game/game_317E20	layer2d_unit_set_alpha,layer2d_unit_record_corners,layer2d_unit_get_alpha	struct		315
+game/game_317E20	layer2d_init	struct		316
+game/game_317E20	layer2d_delete,layer2d_model_release_pending,layer2d_unit_create,layer2d_update,layer2d_sort_units,layer2d_draw	struct		317
+game/game_317E20	layer2d_model_release,layer2d_unit_free	type		318
+game/game_2F8650	script_op_obj_move_to	sched		319
+game/game_2F8650	script_op_416100_4	compiler	7	320
+game/game_2F8650	script_op_416100_5	type		321
+game/game_2F8650	script_op_side_copy	struct		322
+game/game_2F8650	script_op_objs_move_by	compiler	7	323
+game/game_2F8650	script_op_obj_fit_window	colour		324
+game/game_2F9AF0	script_op_msg_load_group	type		325
+game/game_2F9AF0	script_op_msg_show	sched		326
+game/game_2F9AF0	script_op_msg_wait	struct		327
+game/game_2F9AF0	script_op_msg_wait_page_end	colour		328
+game/game_2F9AF0	script_op_side_setup	sched		329
+game/game_2F9AF0	script_op_side_var_copy	struct		330
+game/game_2F9AF0	script_op_timer_set,script_op_timer_set_random	sched		331
+game/game_2F9AF0	script_op_textbuf_clear,script_op_textbuf_put_byte,script_op_textbuf_put_u16,script_op_textbuf_put_u32	struct		332
+game/game_2F9AF0	script_op_4162C0_0	colour		333
+game/game_2F9AF0	script_op_scene_light_color	type		334
+game/game_30A050	battle_find_free_obj	struct		335
+game/game_30A050	msg_buf_put_text,msg_buf_put_msg	sched		336
+game/game_30A050	msg_buf_skip_msg,msg_windows_update,msg_glyphs_clear	struct		337
+game/game_30A050	msg_window_init	compiler	11	338
+game/game_30A050	msg_window_set_text	struct		339
+game/game_30A050	msg_window_center_x,msg_window_center_y	compiler	8	340
+game/game_30A050	msg_glyphs_add_unit	colour		341
+game/game_30A050	msg_table_init	type		342
+game/game_30A050	msg_buf_put_number,msg_buf_put_number_marked,msg_buf_put_digits,msg_buf_put_digits_marked,func_0030AC60	compiler	1	343
+game/game_30A050	msg_line_compile	struct		344
+game/game_312140	vtxwriter_put_quad	sched		345
+game/game_312140	attrlist_add_blend_function	colour		346
+game/game_312140	attrlist_remove_type,attrlist_find_type,group_wrap_children,group_take_children,node_tree_anim_duration,node_get_world_matrix	struct		347
+game/game_312140	node_link_blend_materials	struct		348
+game/game_312140	vtx_write_rect	colour		349
+game/game_312140	datapump_info_get_duration	colour		350
+game/game_2D2310	script_op_battle_cards_from_items	compiler	16	351
+game/game_312140	vtx_write_points_2d,vtx_write_points	sched		352
+game/game_30A050	msg_line_length	struct		353
+game/game_2DF9B0	script_op_415E00_1	compiler	7	354
+game/game_2DF9B0	script_op_wait_or_button	colour		355
+game/game_2DF9B0	script_op_jump_on_turn	struct		356
+game/game_2DF9B0	script_op_jump_if_attack_actor	slot		357
+game/game_2DF9B0	script_op_jump_if_attack_pair	slot		358
+game/game_2DF9B0	script_op_jump_on_turn_compare	type		359
+game/game_2DF9B0	script_op_4410D0_8	struct		360
+game/game_2DF9B0	script_op_4410D0_10	colour		361
+game/game_2DF9B0	script_op_jump_on_target_hp	colour		362
+game/game_2DF9B0	script_op_jump_on_actor_hp	colour		363
+game/game_2DF9B0	battle_script_attack	struct		364
+game/game_2DF9B0	script_op_jump_if_current_actor	colour		365
+game/game_2DF9B0	script_op_jump_if_actor_hit	slot		366
+game/game_2E1850	script_op_actors_settle	compiler	7	367
+game/game_2E1850	script_op_actor_find_next	struct		368
+game/game_2E1850	script_op_jump_on_hp_left	slot		369
+game/game_2E1850	script_op_jump_on_survivor	sched		370
+game/game_2E1850	script_op_4410D0_85	struct		371
+game/game_2E1850	script_op_4410D0_94	colour		372
+alchemy/alchemy_1169E0	func_0013A500,func_0013A800	struct		373
+alchemy/alchemy_1169E0	vfunc58__19igPsx2ThreadManagerFP8igThread	colour		374
+alchemy/alchemy_1169E0	func_00146750	struct		375
+alchemy/alchemy_1169E0	addToDirectory__20igMemoryRefMetaFieldFP8igObjectP11igDirectory	slot		376
+alchemy/alchemy_1169E0	valueToString__14igIntMetaFieldFPvi	struct		377
+alchemy/alchemy_1169E0	vfunc160__17igArenaMemoryPoolFP12igMemoryPool,vfunc160__18igMallocMemoryPoolFP12igMemoryPool	struct		378
+alchemy/alchemy_1169E0	printField__17igRawRefMetaFieldFP8igObjectiPCc	slot		379
+alchemy/alchemy_1027D0	out-of-line	sched		380
+alchemy/alchemy_1027D0	0x116460,0x1165C0	sched		381
+alchemy/alchemy_1027D0	func_00114410	slot		382
+alchemy/alchemy_1027D0	func_00111640	sched		383
+alchemy/alchemy_1911B0	igPsx2VisualContext::vfunc2B8	sched		384
+alchemy/alchemy_1911B0	igVertexArray2Helper::vfuncAC	sched		385
+alchemy/alchemy_1911B0	igVertexArray2Helper::vfuncB0	stack		386
+alchemy/alchemy_1911B0	igPsx2VisualContext::vfunc15C	type		387
+alchemy/alchemy_1911B0	func_001A7C10	colour		388
+alchemy/alchemy_1911B0	func_001B2270	struct		389
+alchemy/alchemy_1027D0	igGeometryAttr1_5::apply	sched		390
+alchemy/alchemy_1027D0	igGeometryAttr1_5::vfunc8C,vfunc90	colour		391
+alchemy/alchemy_1027D0	igGeometryAttr1_5::vfuncA0	sched		392
+alchemy/alchemy_1027D0	igTextureAttr::vfunc8C	sched		393
+alchemy/alchemy_1911B0	igPsx2ImageConvert::vfunc64,vfunc68	colour		394
+alchemy/alchemy_1911B0	igPsx2VertexStream::vfunc58	slot		395
+alchemy/alchemy_1027D0	resetFields__10igAttrPoolFb	struct		396
+alchemy/alchemy_1911B0	vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii	type		397
+alchemy/alchemy_1C9820	0x1C9EF0	sched		398
+alchemy/alchemy_1C9820	func_001C9820	struct		399
+alchemy/alchemy_1C9820	0x1D4A20	type		400
+alchemy/alchemy_1C9820	0x1D7010	sched		401
+alchemy/alchemy_1C9820	arkRegisterFields__7igAABoxFv	struct		402
+alchemy/alchemy_1C9820	not	stack		403
+alchemy/alchemy_1C9820	template	sched		404
+alchemy/alchemy_1DDC30	0x238360,0x238560	sched		405
+alchemy/alchemy_1C9820	func_001D6E20	colour		406
+alchemy/alchemy_1C9820	func_001D7830	struct		407
+alchemy/alchemy_1C9820	func_001D7F90	sched		408
+alchemy/alchemy_1C9820	func_001D41C0	colour		409
+alchemy/alchemy_1911B0	igPsx2VisualContext::vfunc438	struct		410
+alchemy/alchemy_1C9820	func_001D43A0	stack		411
+alchemy/alchemy_1C9820	func_001DBE00	sched		412
+alchemy/alchemy_1C9820	func_001DBCE0	type		413
+alchemy/alchemy_1C9820	func_001D71F0	colour		414
+alchemy/alchemy_1C9820	func_001D6AF0	stack		415
+alchemy/alchemy_1C9820	func_001D4290	type		416
+alchemy/alchemy_1C9820	func_001DBED0	sched		417
+alchemy/alchemy_1C9820	func_001DA0F0	sched		418
+alchemy/alchemy_1C9820	func_001DA530	sched		419
+alchemy/alchemy_1C9820	func_001D4B70	sched		420
+alchemy/alchemy_1C9820	func_001D73B0,func_001D4C60	colour		421
+alchemy/alchemy_1C9820	func_001DB710	struct		422
+alchemy/alchemy_1DDC30	getTimeLong__17igCommonTraversalFv	slot		423
+alchemy/alchemy_1DDC30	setUp__18igAttrStackManagerFi	slot		424
+alchemy/alchemy_1DDC30	vfunc94__10igGeometryFv	struct		425
+alchemy/alchemy_1DDC30	vfunc6C__22igTransformSequence1_5Fv	slot		426
+alchemy/alchemy_1DDC30	0x1E6E60	struct		427
+alchemy/alchemy_1DDC30	readFilePostProcess__22igTransformSequence1_5Fv	colour		428
+alchemy/alchemy_1DDC30	findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding	struct		429
+alchemy/alchemy_1DDC30	func_00231080	colour		430
+alchemy/alchemy_1DDC30	func_001FE720	type		431
+alchemy/alchemy_1DDC30	func_00204FC0	type		432
+game/game_2F5850	script_op_var_add_range	colour		433
+game/game_2F5850	script_op_var_compare	sched		434
+game/game_2F5850	script_op_jump_on_var_mask	struct		435
+game/game_2F5850	script_op_var_scroll_to	sched		436
+game/game_2F5850	func_002F6D40	struct		437
+game/game_2F5850	script_op_song_start,script_op_416070_31	colour		438
+game/game_2F5850	script_op_sound_play	colour		439
+game/game_2F5850	script_op_416070_5,script_op_sound_stop	compiler	3	440
+game/game_2F5850	script_op_sound_play_at,script_op_416070_19	compiler	21	441
+game/game_2F5850	script_op_channel_play	colour		442
+game/game_2F5850	script_op_416070_26	struct		443
+game/game_2F5850	script_op_416070_13	struct		444
+game/game_2F5850	script_op_4160F0_0	compiler	1	445
+game/game_3BC880	ai_crit25_score,ai_crit39_score	colour		446
+game/game_3B1960	script_op_actor_clear_effects	colour		447
+game/game_2CF6A0	script_op_actor_set_color,script_op_4155F0_15	compiler	20	448
+game/game_2CF6A0	script_op_actor_move_to,script_op_actors_move_by	struct		449
+game/game_2CF6A0	script_op_count_actors,script_op_jump_by_current_actor	compiler	3	450
+game/game_2CF6A0	script_op_actors_set_clip,script_op_actors_set_owner	compiler	1	451
+game/game_2CF6A0	script_op_4155F0_35	struct		452
 game/game_2CF6A0	script_op_actor_set_alpha_percent	compiler	8	453
 game/game_2CF6A0	script_op_actor_clip_load,script_op_actor_build_render_lists,script_op_actors_scale,script_op_actor_set_card,script_op_actor_add_depth_write,script_op_actor_face_actor	struct		454
-game/game_2CF6A0	script_op_actor_move_forward,script_op_actor_set_heading	compiler	21	455
-alchemy/alchemy_1911B0	func_001A3680	type		456
-alchemy/alchemy_1911B0	func_001A3400	type		457
-alchemy/alchemy_1911B0	func_001A8090	colour		458
-alchemy/alchemy_1911B0	func_001A4030	colour		459
-alchemy/alchemy_1911B0	not	type		460
-alchemy/alchemy_1911B0	igPsx2VertexArray1_1::setColor	sched		461
-alchemy/alchemy_1911B0	func_001BD2E0	colour		462
-alchemy/alchemy_1911B0	vfunc12C__19igPsx2VisualContextFi	struct		463
-alchemy/alchemy_1911B0	func_001A40D0	colour		464
-alchemy/alchemy_1911B0	func_001A5B90	colour		465
-alchemy/alchemy_1911B0	func_001B6840	type		466
-alchemy/alchemy_1911B0	func_001B59A0	struct		467
-alchemy/alchemy_1DDC30	pushTimeLong__17igCommonTraversalFl	stack		468
-alchemy/alchemy_1911B0	pushMatrix__19igPsx2VisualContextFi	stack		469
-alchemy/alchemy_1911B0	vfuncF8__19igPsx2VisualContextFPC7igVec4f	colour		470
-alchemy/alchemy_1911B0	vfunc174__19igPsx2VisualContextFiRC7igVec3f	struct		471
-alchemy/alchemy_1911B0	func_001A2F10	slot		472
-alchemy/alchemy_1911B0	vfunc74__15igVisualContextFv	colour		473
-alchemy/alchemy_1911B0	vfunc54__15igParticleArrayFP16igParticleFormatUiP15igVisualContextff	colour		474
-alchemy/alchemy_1911B0	vfunc54__19igPsx2ParticleArrayFP16igParticleFormatUiP15igVisualContextff	colour		475
-alchemy/alchemy_1911B0	func_001C8800	stack		476
-game/game_2B7750	script_op_layer2d_show,script_op_layer2d_set_record,script_op_layer2d_set_key,script_op_layer2d_set_layer,script_op_layer2d_clear_text,script_op_anim2d_free	colour		477
-game/game_2B7750	script_op_image2d_free_range,script_op_anim2d	compiler	9	478
-game/game_2B7750	script_op_layer2d_load	colour		479
-game/game_2B7750	script_op_layer2d_move,script_op_layer2d_scale,script_op_layer2d_add_wave,script_op_image2d_scale	compiler	21	480
-game/game_2B7750	script_op_layer2d_fade_alpha,script_op_layer2d_fade_color,script_op_image2d_fade_color	compiler	20	481
-game/game_2B7750	script_op_layer2d_free_range,script_op_layer2d_setup,script_op_layer2d_set_text,script_op_layer2d_attach_image2d	sched		482
-game/game_2B7750	script_op_image2d_move	sched		483
-game/game_2B7750	line2d_intersect,heap_get_stats	struct		484
-game/game_2BFB00	script_op_camera_move_target,script_op_415300_40,script_op_415300_41,script_op_camera_shift_target,script_op_4153F0_6	compiler	21	485
-game/game_2BFB00	script_op_camera_anim_wait,script_op_camera_turn_corner,script_op_camera_anim_time,script_op_camera_add_distance,board_cell_index_at,script_op_camera_reset_nodes,script_op_camera_set_flags	compiler	7	486
-game/game_2BFB00	script_op_camera_restore,script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_turn_side,script_op_camera_set_points	compiler	21	487
-game/game_2BFB00	script_op_camera_turn,script_op_camera_shake,script_op_camera_turn_relative_to_actor,script_op_camera_target_actor_cell,board_cell_height_at,script_op_camera_points_split	struct		488
-game/game_2BFB00	script_op_camera_move_to_state	sched		489
-game/game_2BFB00	script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_turn_side,script_op_camera_set_points	compiler	21	490
-game/game_2E2C60	script_op_count_live_actors	compiler	3	491
-game/game_2E2C60	script_op_attack_call_by_actor	compiler	8	492
-game/game_2E2C60	script_op_jump_unless_attack_hit	struct		493
-game/game_2E2C60	script_op_ai_set_kind	compiler	7	494
-game/game_2E2C60	script_op_jump_if_ai_kind	colour		495
-game/game_2E2C60	script_op_ai_reset	compiler	3	496
-game/game_2E2C60	script_op_415E80_7	compiler	16	497
-game/game_2E2C60	script_op_ai_add_order	struct		498
-game/game_2E2C60	script_op_ai_find_in_cell	colour		499
-game/game_2E2C60	script_op_ai_find_in_rect	colour		500
-game/game_2E2C60	script_op_ai_find_near_actor	compiler	7	501
-game/game_2E2C60	script_op_ai_lists_clear	compiler	16	502
-game/game_2E2C60	script_op_goto_if_flag_and_pad_held	struct		503
-game/game_2CB350	script_op_board_slot_show	colour		504
-game/game_2CB350	script_op_415540_8	compiler	3	505
-game/game_2CB350	script_op_board_slot_wait	colour		506
-game/game_2CB350	script_op_fog_off	type		507
-game/game_2CB350	script_op_board_set_color	compiler	20	508
-game/game_2CB350	script_op_board_set_alpha	compiler	20	509
-game/game_2CB350	script_op_board_slots_set_color	compiler	20	510
-game/game_2CB350	script_op_board_slots_set_alpha	compiler	20	511
-game/game_2CB350	script_op_board_slot_clip	colour		512
-game/game_2CB350	script_op_actor_show	compiler	1	513
-game/game_2CB350	script_op_actor_set_alpha	compiler	9	514
-game/game_2CB350	script_op_board_flagged_alpha	compiler	9	515
-game/game_2CB350	script_op_board_slots_show_part	type		516
-game/game_2CB350	script_op_board_cell_effect	sched		517
-game/game_2CB350	script_op_actor_place	struct		518
-game/game_2CB350	script_op_board_slots_link	compiler	9	519
-game/game_2CB350	script_op_board_fill_cells	type		520
-game/game_2CB350	script_op_board_slots_move	compiler	9	521
-game/game_2CB350	script_op_board_slot_add_cells	type		522
-game/game_2CB350	script_op_actor_add	type		523
-game/game_2CB350	script_op_actor_state	colour		524
-game/game_2BB7A0	script_op_anim2d_start,script_op_anim2d_wait_end,script_op_anim2d_enable,script_op_anim2d_set_speed,script_op_4152E0_0	colour		525
-game/game_2BB7A0	script_op_cam_wait_anim,script_op_415300_5	compiler	23	526
-game/game_2BB7A0	script_op_anim2d_move_to_actor,script_op_anim2d_fade_color	compiler	7	527
-game/game_2BB7A0	script_op_anim2d_borrow_object	stack		528
-game/game_2BB7A0	script_op_cam_board_view,script_op_cam_move_target,script_op_cam_move_to_focus	compiler	8	529
-game/game_3AC190	script_op_hit_area_jump_value,script_op_hit_area_mask_actors,script_op_exp_jump_if_none,script_op_exp_jump_if_below_100	slot		530
-game/game_3AC190	script_op_panel_call,script_op_hit_area_delete,script_op_424610_9,script_op_selected_hit	sched		531
-game/game_34A070	func_00351DC0	sched		532
-game/game_3AC190	ray_probe_create	stack		533
-game/game_34A070, game/game_353BD0	script_op_part_counts_money,script_op_side_part_counts	compiler	3	534
-game/game_34A070	textbuf_put_digits5	struct		535
-game/game_353BD0	script_op_element_glyph_ring	struct		536
-game/game_353BD0	shop_put_arrows	compiler	9	537
-game/game_353BD0	func_003597E0	struct		538
-game/game_353BD0	script_op_current_actor_stat_diff,script_op_target_stat_diff	sched		539
-game/game_353BD0	script_op_element_relation,script_op_element_relation_reverse	colour		540
-game/game_353BD0	script_op_attack_preview	colour		541
-game/game_2FC0B0	script_op_screen_light_set_color,script_op_screen_light_set_colors,script_op_screen_light_set_alpha,script_op_screen_light_setup,script_op_4162D0_17	compiler	20	542
-game/game_2FC0B0	script_op_screen_light_set_rect,script_op_4162D0_19,script_op_4162D0_20	slot		543
-game/game_2FC0B0	snd_driver_song_ramp_up,snd_driver_song_ramp_down,snd_voice_song_ramp_up,snd_voice_song_ramp_down	struct		544
-game/game_2FC0B0	snd_rpc_call,snd_driver_song_stop,snd_voice_is_playing,snd_voice_stop,snd_driver_song_play	slot		545
-game/game_2FC0B0	snd_volume_ramps_update,snd_load_queue_add,snd_effect_on,snd_effect_off,snd_voice_song_stop,snd_sound_stop,snd_sound_stop_all,snd_channel_stop_all,snd_voice_cancel_queued	struct		546
-game/game_2FC0B0	func_002FDCB0	sched		547
-game/game_2FC0B0	snd_update,func_002FF9E0,snd_channel_play_scaled	compiler	25	548
-game/game_3239B0	effect_list_remove_slot,effect_list_remove_id,effect_list_update,stage_lights_update,stage_lights_find_free,stage_lights_enable_layer,board_marker_move_entries	struct		549
-game/game_3239B0	int_list_pair_init	compiler	11	550
-game/game_3239B0	stage_light_init_shared,cell_pos_set	sched		551
-game/game_3239B0	stage_light_set_color_rgb,scene_set_clear_color,stage_lights_set	compiler	21	552
-game/game_3239B0	battle_attack_face_actors	struct		553
-game/game_3239B0	board_marker_move_to_cell	sched		554
-game_38C400/game_39B9F0 (game26)	player_char_data_get,card_data_get,card_model_fit_get	compiler	9	555
-game_38C400/game_39B9F0 (game26)	battle_exp_level_scale	compiler	8	556
-game_38C400/game_39B9F0 (game26)	actor_set_card	type		557
-game_38C400/game_39B9F0 (game26)	actor_element_bonus	type		558
-game_38C400/game_39B9F0 (game26)	actor_can_pay_cost	compiler	20	559
-game_38C400/game_39B9F0 (game26)	actor_effect_start	type		560
-game_38C400/game_39B9F0 (game26)	actor_element_variant_id_pct,actor_element_variant_id,actor_card_variant_id	slot		561
-game_38C400/game_39B9F0 (game26)	actor_dim_if_cannot_act,actor_refresh_dim	colour		562
-game_38C400/game_39B9F0 (game26)	battle_item_free,battle_part_free	compiler	20	563
-game_38C400/game_39B9F0 (game26)	actor_add_exp	compiler	1	564
-game_38C400/game_39B9F0 (game26)	script_op_set_attacker_card,script_op_set_target_card	sched		565
-game_38C400/game_39B9F0 (game26)	byte_rect_contains	compiler	9	566
-game_38C400/game_39B9F0 (game26)	hit_area_load_actor	struct		567
-alchemy_251940 (alch94)	ig_ps2_gs_finish_handler	struct		568
-alchemy_246400 (alch97)	func_0024CF30	slot		569
-alchemy_246400 (alch97)	func_0024A260	slot		570
-alchemy_23DC20 (alch97)	ig_ps2_microcode_reset_memory	colour		571
-alchemy_251940 (alch141)	func_00251EF0,func_00251FD0	slot		572
-alchemy_251940 (alch145)	func_00252090	colour		573
-alchemy_251940 (alch145)	func_00252140	colour		574
-alchemy_25BE10 (alch141)	ig_ps2_alarm_insert	slot		575
-alchemy_246400 (alch141)	func_0024D430	sched		576
-alchemy_23DC20 (alch150)	ig_ps2_gs_set_fog_color	slot		577
-alchemy_23DC20 (alch150)	ig_ps2_gs_set_alpha	colour		578
-alchemy_25BE10 (alch150)	func_0025EDC0	sched		579
-alchemy_25BE10 (alch151)	func_0025C070	stack		580
-alchemy_241750 (alch151)	func_00244560	colour		581
-alchemy_23DC20 (alch152)	func_0023FE30	struct		582
-alchemy_246400 (alch172)	func_0024DA70	colour		583
-alchemy_246400 (alch245, alch247, alch251)	func_00246C40	sched		584
-alchemy_241750 (alch251, alch253)	ig_ps2_packet_add_predicate	colour		585
-alchemy_246400 (alch261)	ig_ps2_gs_readback_fifo	stack		586
-alchemy_23DC20 (alch168)	ig_ps2_microcode_upload	struct		587
-alchemy_241750 (alch152)	func_00241C40	sched		588
-alchemy_23DC20 (alch151)	func_002412A0	sched		589
-alchemy_251940 (alch151)	func_002525C0	struct		590
-alchemy/alchemy_1169E0	tell__11igMediaFileFv	slot		591
-alchemy/alchemy_1169E0	func_0017FB50,func_0017FC20	slot		592
-alchemy/alchemy_1169E0	func_00189B90	type		593
-alchemy/alchemy_1169E0	vfunc5C__11igPsx2MediaFiRC11igStringRefi	colour		594
-alchemy/alchemy_1169E0	alloc__17igStackMemoryPoolFUiUs,allocZeroed__17igStackMemoryPoolFUiUi,allocZeroed__17igStackMemoryPoolFUiUiUs	colour		595
-alchemy/alchemy_1169E0	findSymbolIndex__13igSymbolTableFUi	colour		596
-alchemy/alchemy_1169E0	vfunc5C__15igLocationTableFiPUiPciPiPciPi	slot		597
-alchemy/alchemy_1169E0	containsBlock__17igAliasMemoryPoolFPv	stack		598
-alchemy/alchemy_1169E0	printField__17igRawRefMetaFieldFP8igObjectiPCc	type		599
-alchemy/alchemy_1169E0	compare__17igStringMetaFieldFP8igObjectP8igObject	sched		600
-game/game_32E630	pause__9AnimTrackFv,anim_track_last_state	compiler	4	601
-game/game_2A7270	pad_key_down,pad_key_up	compiler	3	602
-game/game_2B2C00	anim_find_value	colour		603
-alchemy/alchemy_1DDC30	tearDown__18igAttrStackManagerFv	stack		604
-alchemy/alchemy_1DDC30	vfunc8C__16igHashedUserInfoFP13igPropertyKey	slot		605
-alchemy/alchemy_1DDC30	vfunc74__19igVertexArrayHelperFP14igGeometryAttr	type		606
-alchemy/alchemy_1DDC30	vfunc54__12igShaderDataFi	slot		607
-alchemy/alchemy_1DDC30	findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding	type		608
-alchemy/alchemy_1DDC30	vfunc94__16igHashedUserInfoFP10igProperty	sched		609
-alchemy/alchemy_1DDC30	func_00231A20	colour		610
-alchemy/alchemy_1DDC30	func_00201D50	stack		611
-alchemy/alchemy_1911B0	func_001B8460,func_001B8740,func_001B87C0,func_001B8900	sched		612
-alchemy/alchemy_1911B0	func_001B8370	slot		613
-alchemy/alchemy_1911B0	func_001C8420	sched		614
-alchemy/alchemy_1911B0	func_0019E3E0,func_0019E6A0	struct		615
-game/game_2BFB00	script_op_camera_target_actor_cell	stack		616
-game/game_3A63C0	script_op_4243C0_36	type		617
-game/game_3A63C0	script_op_switch_card_kind	compiler	1	618
-alchemy/alchemy_1DDC30	vfunc54__12igShaderInfoFP9igIGBFileP8igObject	stack		619
-alchemy/alchemy_1027D0	vfunc54__13igTextureInfoFP9igIGBFileP8igObject	slot		620
-alchemy/alchemy_1911B0	func_001A8930	colour		621
-alchemy/alchemy_1DDC30	func_0022EA60	colour		622
-alchemy/alchemy_1911B0	vfuncF4__16igVertexArray1_1Fv	colour		623
-alchemy/alchemy_1911B0	func_001A75C0	type		624
-alchemy/alchemy_1911B0	vfuncD4__16igVertexArray1_1FiPC7igVec2f	slot		625
-alchemy/alchemy_1911B0	func_001B40C0	colour		626
-alchemy/alchemy_1911B0	func_001B3BE0	struct		627
-alchemy/alchemy_1DDC30	findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding	struct		628
-alchemy/alchemy_1DDC30	removeParent__6igNodeFP6igNode	stack		629
-alchemy/alchemy_1DDC30	vfunc94__10igGeometryFv	struct		630
-alchemy/alchemy_1DDC30	func_001FC970	struct		631
-alchemy/alchemy_1DDC30	func_00200C80	colour		632
-alchemy/alchemy_1911B0	func_001BEC20	type		633
-alchemy/alchemy_1911B0	vfunc420__15igVisualContextFiUi	struct		634
-alchemy/alchemy_1DDC30	func_001FE350	slot		635
-alchemy/alchemy_1DDC30	func_0021D1D0	colour		636
-alchemy/alchemy_1169E0	tell__11igMediaFileFv	slot		637
-alchemy/alchemy_1169E0	constructField__25igObjectRefArrayMetaFieldFP8igObject	colour		638
-alchemy/alchemy_1169E0	ig_arena_memory_pool_check_heap_block	colour		639
-alchemy/alchemy_1169E0	func_0015FAE0	type		640
-alchemy/alchemy_1169E0	func_0016E4E0	struct		641
-game/game_3239B0	board_cell_under	sched		642
-game/game_373860	cell_snap	sched		643
-game/game_38B320	script_op_459650_18	type		644
-game/game_38C400	actor_list_foes_on_cells	colour		645
-game/game_32E630	anim_track_setup	sched		646
-game/game_32E630	timed_track_setup	struct		647
-game/game_3A63C0	script_op_hit_area_test_current	sched		648
-game/game_2B2C00	camera_node_get_shake	colour		649
-game/game_3239B0	effect_list_set_value	struct		650
-game/game_33D360	image2d_bank_step_stages	colour		651
-game/game_373860	func_00376870	colour		652
-game/game_373860	anim2d_mgr_init	struct		653
-game/game_373860	anim2d_mgr_queue_draw	slot		654
-game/game_373860	anim2d_mgr_find_id_flags,actor_clip_slot_clear	colour		655
-game/game_2B2C00	anim_node_overlaps	slot		656
-game/game_2E7D50	script_op_board_clear_heights	struct		657
-game/game_2FC0B0	snd_voice_count_queued	slot		658
-game/game_300F70	snd_cmd_wait_song_ramp	slot		659
-game/game_300F70	snd_cmd_wait_voice_set_ramp	slot		660
-game/game_3B8680	file_queue_drop_all	compiler	33	661
-game/game_39B9F0	script_op_cells_mark_all	struct		662
-game/game_39B9F0	hit_area_list_delete	compiler	33	663
-game/game_2AFC10	xform_scale_from_to	sched		664
-game/game_2E7D50	script_op_card_error_jump	slot		665
-game/game_37E970	script_op_card_marks_clear	slot		666
-game/game_2B2C00	anim_node_wrap_angles	sched		667
-game/game_2AFC10	xform_get_rotation_matrix	sched		668
-game/game_2AFC10	xform_scale_x_to,xform_scale_y_to	colour		669
-game/game_2B2C00	camera_node_write_points	colour		670
-game/game_3239B0	effect_list_set_entry	sched		671
-game/game_3AC190	script_op_hit_waits_clear	compiler	16	672
-game/game_373860	anim2d_alloc_inst	compiler	33	673
-game/game_3B8680	file_queue_get_waiting	compiler	32	674
-game/game_300F70	layer2d_texts_update	compiler	33	675
-game/game_3A63C0	script_op_board_highlight_fade_out	colour		676
-game/game_2AFC10	xform_angles_to_quat	slot		677
-game/game_33D360	image2d_rect_transform	colour		678
-game/game_300F70	battle_obj_init	compiler	11	679
-game/game_3A63C0	script_op_4243C0_10	compiler	33	680
+game/game_2CF6A0	script_op_actor_move_forward	sched		455
+game/game_39B9F0	actor_markers_update_alpha	colour		456
+game/game_2AFC10	file_load_start_at	colour		457
+game/game_312140	datapump_info_move_tree	type		458
+game/game_3BC880	ai_eval_criterion	type		459
+game/game_3BC880	ai_rank_attackers	compiler	16	460
+game/game_3654B0	camera_state_anim	struct		461
+game/game_39B9F0	hit_grid_flood	sched		462
+game/game_353BD0	script_op_part_count_percent	slot		463
+game/game_39B9F0	script_op_pad_pick_card	slot		464
+game/game_2A7270	debugfont_create_texture	sched		465
+game/game_3BC880	ai_pick_enemy	colour		466
+game/game_3B8680	file_queue_compact	type		467
+game/game_2CF6A0	script_op_actor_set_heading	compiler	21	468
+alchemy/alchemy_1911B0	func_001A3680	type		469
+alchemy/alchemy_1911B0	func_001A3400	type		470
+alchemy/alchemy_1911B0	func_001A8090	colour		471
+alchemy/alchemy_1911B0	func_001A4030	colour		472
+alchemy/alchemy_1911B0	not	type		473
+alchemy/alchemy_1911B0	igPsx2VertexArray1_1::setColor	sched		474
+alchemy/alchemy_1911B0	func_001BD2E0	colour		475
+alchemy/alchemy_1911B0	func_001A40D0	colour		476
+alchemy/alchemy_1911B0	func_001A5B90	colour		477
+alchemy/alchemy_1911B0	func_001B6840	type		478
+alchemy/alchemy_1911B0	func_001B59A0	struct		479
+alchemy/alchemy_1911B0	pushMatrix__19igPsx2VisualContextFi	stack		480
+alchemy/alchemy_1911B0	vfuncF8__19igPsx2VisualContextFPC7igVec4f	colour		481
+alchemy/alchemy_1911B0	vfunc174__19igPsx2VisualContextFiRC7igVec3f	struct		482
+alchemy/alchemy_1911B0	func_001A2F10	slot		483
+alchemy/alchemy_1911B0	vfunc74__15igVisualContextFv	colour		484
+alchemy/alchemy_1911B0	vfunc54__15igParticleArrayFP16igParticleFormatUiP15igVisualContextff	colour		485
+alchemy/alchemy_1911B0	vfunc54__19igPsx2ParticleArrayFP16igParticleFormatUiP15igVisualContextff	colour		486
+alchemy/alchemy_1911B0	func_001C8800	stack		487
+game/game_2B7750	script_op_layer2d_show,script_op_layer2d_set_record,script_op_layer2d_set_key,script_op_layer2d_set_layer,script_op_layer2d_clear_text,script_op_anim2d_free	colour		488
+game/game_2B7750	script_op_image2d_free_range,script_op_anim2d	compiler	9	489
+game/game_2B7750	script_op_layer2d_load	colour		490
+game/game_2B7750	script_op_layer2d_move,script_op_layer2d_scale,script_op_layer2d_add_wave,script_op_image2d_scale	compiler	21	491
+game/game_2B7750	script_op_layer2d_fade_alpha,script_op_layer2d_fade_color,script_op_image2d_fade_color	compiler	20	492
+game/game_2B7750	script_op_layer2d_free_range,script_op_layer2d_setup,script_op_layer2d_set_text,script_op_layer2d_attach_image2d	colour		493
+game/game_2B7750	script_op_image2d_move	sched		494
+game/game_2B7750	line2d_intersect,heap_get_stats	struct		495
+game/game_2BFB00	script_op_camera_move_target,script_op_415300_40,script_op_415300_41,script_op_camera_shift_target,script_op_4153F0_6	compiler	21	496
+game/game_2BFB00	script_op_camera_anim_wait,script_op_camera_turn_corner,script_op_camera_anim_time,script_op_camera_add_distance,board_cell_index_at,script_op_camera_set_flags	compiler	7	497
+game/game_2BFB00	script_op_camera_restore,script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_set_points	compiler	21	498
+game/game_2BFB00	script_op_camera_turn,script_op_camera_shake,script_op_camera_turn_relative_to_actor,script_op_camera_target_actor_cell,board_cell_height_at,script_op_camera_points_split	struct		499
+game/game_2BFB00	script_op_camera_move_to_state	sched		500
+game/game_2BFB00	script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_set_points	compiler	21	501
+game/game_2E2C60	script_op_count_live_actors	compiler	3	502
+game/game_2E2C60	script_op_attack_call_by_actor	compiler	8	503
+game/game_2E2C60	script_op_jump_unless_attack_hit	struct		504
+game/game_2E2C60	script_op_ai_set_kind	compiler	7	505
+game/game_2E2C60	script_op_jump_if_ai_kind	colour		506
+game/game_2E2C60	script_op_ai_reset	compiler	3	507
+game/game_2E2C60	script_op_415E80_7	compiler	16	508
+game/game_2E2C60	script_op_ai_add_order	struct		509
+game/game_2E2C60	script_op_ai_find_in_cell	colour		510
+game/game_2E2C60	script_op_ai_find_in_rect	colour		511
+game/game_2E2C60	script_op_ai_find_near_actor	compiler	7	512
+game/game_2E2C60	script_op_ai_lists_clear	compiler	16	513
+game/game_2E2C60	script_op_goto_if_flag_and_pad_held	struct		514
+game/game_2CB350	script_op_board_slot_show	colour		515
+game/game_2CB350	script_op_415540_8	compiler	3	516
+game/game_2CB350	script_op_board_slot_wait	colour		517
+game/game_2CB350	script_op_fog_off	type		518
+game/game_2CB350	script_op_board_set_color	compiler	20	519
+game/game_2CB350	script_op_board_set_alpha	compiler	20	520
+game/game_2CB350	script_op_board_slots_set_color	compiler	20	521
+game/game_2CB350	script_op_board_slots_set_alpha	compiler	20	522
+game/game_2CB350	script_op_board_slot_clip	colour		523
+game/game_2CB350	script_op_actor_show	compiler	1	524
+game/game_2CB350	script_op_actor_set_alpha	compiler	9	525
+game/game_2CB350	script_op_board_flagged_alpha	compiler	9	526
+game/game_2CB350	script_op_board_slots_show_part	type		527
+game/game_2CB350	script_op_board_cell_effect	sched		528
+game/game_2CB350	script_op_actor_place	struct		529
+game/game_2CB350	script_op_board_slots_link	compiler	9	530
+game/game_2CB350	script_op_board_fill_cells	type		531
+game/game_2CB350	script_op_board_slots_move	compiler	9	532
+game/game_2CB350	script_op_board_slot_add_cells	type		533
+game/game_2CB350	script_op_actor_add	type		534
+game/game_2CB350	script_op_actor_state	colour		535
+game/game_2BB7A0	script_op_anim2d_start,script_op_anim2d_wait_end,script_op_anim2d_enable,script_op_anim2d_set_speed,script_op_4152E0_0	colour		536
+game/game_2BB7A0	script_op_cam_wait_anim,script_op_415300_5	compiler	23	537
+game/game_2BB7A0	script_op_anim2d_move_to_actor,script_op_anim2d_fade_color	compiler	7	538
+game/game_2BB7A0	script_op_anim2d_borrow_object	stack		539
+game/game_2BB7A0	script_op_cam_board_view,script_op_cam_move_target,script_op_cam_move_to_focus	compiler	8	540
+game/game_3AC190	script_op_hit_area_jump_value,script_op_hit_area_mask_actors,script_op_exp_jump_if_none,script_op_exp_jump_if_below_100	slot		541
+game/game_3AC190	script_op_panel_call,script_op_hit_area_delete,script_op_424610_9,script_op_selected_hit	sched		542
+game/game_34A070	func_00351DC0	sched		543
+game/game_3AC190	ray_probe_create	stack		544
+game/game_34A070, game/game_353BD0	script_op_part_counts_money,script_op_side_part_counts	compiler	3	545
+game/game_34A070	textbuf_put_digits5	struct		546
+game/game_353BD0	script_op_element_glyph_ring	struct		547
+game/game_353BD0	shop_put_arrows	compiler	9	548
+game/game_353BD0	func_003597E0	struct		549
+game/game_353BD0	script_op_current_actor_stat_diff,script_op_target_stat_diff	sched		550
+game/game_353BD0	script_op_element_relation,script_op_element_relation_reverse	colour		551
+game/game_353BD0	script_op_attack_preview	colour		552
+game/game_2FC0B0	script_op_screen_light_set_color,script_op_screen_light_set_colors,script_op_screen_light_set_alpha,script_op_screen_light_setup,script_op_4162D0_17	colour		553
+game/game_2FC0B0	script_op_screen_light_set_rect,script_op_4162D0_19,script_op_4162D0_20	slot		554
+game/game_2FC0B0	snd_driver_song_ramp_up,snd_driver_song_ramp_down,snd_voice_song_ramp_up,snd_voice_song_ramp_down	sched		555
+game/game_2FC0B0	snd_volume_ramps_update,snd_effect_on,snd_effect_off,snd_voice_song_stop,snd_sound_stop,snd_sound_stop_all,snd_channel_stop_all,snd_voice_cancel_queued	struct		556
+game/game_2FC0B0	func_002FDCB0	sched		557
+game/game_2FC0B0	snd_update,func_002FF9E0,snd_channel_play_scaled	compiler	25	558
+game/game_3239B0	effect_list_remove_slot,effect_list_remove_id,effect_list_update,stage_lights_update,stage_lights_find_free,board_marker_move_entries	struct		559
+game/game_3239B0	int_list_pair_init	compiler	11	560
+game/game_3239B0	stage_light_init_shared,cell_pos_set	sched		561
+game/game_3239B0	stage_light_set_color_rgb,scene_set_clear_color,stage_lights_set	compiler	21	562
+game/game_3239B0	battle_attack_face_actors	sched		563
+game/game_3239B0	board_marker_move_to_cell	sched		564
+game_38C400/game_39B9F0 (game26)	player_char_data_get,card_data_get,card_model_fit_get	compiler	9	565
+game_38C400/game_39B9F0 (game26)	battle_exp_level_scale	compiler	8	566
+game_38C400/game_39B9F0 (game26)	actor_set_card	type		567
+game_38C400/game_39B9F0 (game26)	actor_element_bonus	type		568
+game_38C400/game_39B9F0 (game26)	actor_can_pay_cost	compiler	20	569
+game_38C400/game_39B9F0 (game26)	actor_effect_start	type		570
+game_38C400/game_39B9F0 (game26)	actor_element_variant_id_pct,actor_element_variant_id,actor_card_variant_id	slot		571
+game/game_38C400 (cdraft7)	actor_refresh_dim	type		572
+game_38C400/game_39B9F0 (game26)	battle_item_free,battle_part_free	compiler	20	573
+game_38C400/game_39B9F0 (game26)	actor_add_exp	compiler	1	574
+game_38C400/game_39B9F0 (game26)	script_op_set_attacker_card,script_op_set_target_card	sched		575
+game_38C400/game_39B9F0 (game26)	byte_rect_contains	compiler	9	576
+game_38C400/game_39B9F0 (game26)	hit_area_load_actor	struct		577
+alchemy_251940 (alch94)	ig_ps2_gs_finish_handler	struct		578
+alchemy_246400 (alch97)	func_0024CF30	slot		579
+alchemy_246400 (alch97)	func_0024A260	slot		580
+alchemy_23DC20 (alch97)	ig_ps2_microcode_reset_memory	colour		581
+alchemy_251940 (alch141)	func_00251EF0,func_00251FD0	slot		582
+alchemy_251940 (alch145)	func_00252090	colour		583
+alchemy_251940 (alch145)	func_00252140	colour		584
+alchemy_25BE10 (alch141)	ig_ps2_alarm_insert	slot		585
+alchemy_246400 (alch141)	func_0024D430	sched		586
+alchemy_23DC20 (alch150)	ig_ps2_gs_set_fog_color	slot		587
+alchemy_23DC20 (alch150)	ig_ps2_gs_set_alpha	colour		588
+alchemy_25BE10 (alch150)	func_0025EDC0	sched		589
+alchemy_25BE10 (alch151)	func_0025C070	stack		590
+alchemy_241750 (alch151)	func_00244560	colour		591
+alchemy_23DC20 (alch152)	func_0023FE30	struct		592
+alchemy_246400 (alch172)	func_0024DA70	colour		593
+alchemy_246400 (alch245, alch247, alch251)	func_00246C40	sched		594
+alchemy_241750 (alch251, alch253)	ig_ps2_packet_add_predicate	colour		595
+alchemy_246400 (alch261)	ig_ps2_gs_readback_fifo	stack		596
+alchemy_23DC20 (alch168)	ig_ps2_microcode_upload	struct		597
+alchemy_241750 (alch152)	func_00241C40	sched		598
+alchemy_23DC20 (alch151)	func_002412A0	sched		599
+alchemy_251940 (alch151)	func_002525C0	struct		600
+alchemy/alchemy_1169E0	tell__11igMediaFileFv	slot		601
+alchemy/alchemy_1169E0	func_0017FB50,func_0017FC20	slot		602
+alchemy/alchemy_1169E0	func_00189B90	type		603
+alchemy/alchemy_1169E0	vfunc5C__11igPsx2MediaFiRC11igStringRefi	colour		604
+alchemy/alchemy_1169E0	alloc__17igStackMemoryPoolFUiUs,allocZeroed__17igStackMemoryPoolFUiUi,allocZeroed__17igStackMemoryPoolFUiUiUs	colour		605
+alchemy/alchemy_1169E0	findSymbolIndex__13igSymbolTableFUi	colour		606
+alchemy/alchemy_1169E0	vfunc5C__15igLocationTableFiPUiPciPiPciPi	slot		607
+alchemy/alchemy_1169E0	printField__17igRawRefMetaFieldFP8igObjectiPCc	type		608
+alchemy/alchemy_1169E0	compare__17igStringMetaFieldFP8igObjectP8igObject	sched		609
+game/game_32E630	pause__9AnimTrackFv,anim_track_last_state	compiler	4	610
+game/game_2B2C00	anim_find_value	colour		611
+alchemy/alchemy_1DDC30	vfunc8C__16igHashedUserInfoFP13igPropertyKey	slot		612
+alchemy/alchemy_1DDC30	vfunc74__19igVertexArrayHelperFP14igGeometryAttr	type		613
+alchemy/alchemy_1DDC30	vfunc54__12igShaderDataFi	slot		614
+alchemy/alchemy_1DDC30	findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding	type		615
+alchemy/alchemy_1DDC30	vfunc94__16igHashedUserInfoFP10igProperty	sched		616
+alchemy/alchemy_1DDC30	func_00231A20	colour		617
+alchemy/alchemy_1DDC30	func_00201D50	colour		618
+alchemy/alchemy_1911B0	func_001B8460,func_001B8740,func_001B87C0,func_001B8900	sched		619
+alchemy/alchemy_1911B0	func_001B8370	slot		620
+alchemy/alchemy_1911B0	func_001C8420	sched		621
+alchemy/alchemy_1911B0	func_0019E3E0,func_0019E6A0	struct		622
+game/game_2BFB00	script_op_camera_target_actor_cell	stack		623
+game/game_3A63C0	script_op_4243C0_36	type		624
+game/game_3A63C0	script_op_switch_card_kind	compiler	1	625
+alchemy/alchemy_1027D0	vfunc54__13igTextureInfoFP9igIGBFileP8igObject	slot		626
+alchemy/alchemy_1911B0	func_001A8930	colour		627
+alchemy/alchemy_1DDC30	func_0022EA60	colour		628
+alchemy/alchemy_1911B0	vfuncF4__16igVertexArray1_1Fv	colour		629
+alchemy/alchemy_1911B0	func_001A75C0	type		630
+alchemy/alchemy_1911B0	vfuncD4__16igVertexArray1_1FiPC7igVec2f	slot		631
+alchemy/alchemy_1911B0	func_001B40C0	colour		632
+alchemy/alchemy_1911B0	func_001B3BE0	struct		633
+alchemy/alchemy_1DDC30	findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding	struct		634
+alchemy/alchemy_1DDC30	vfunc94__10igGeometryFv	struct		635
+alchemy/alchemy_1DDC30	func_001FC970	struct		636
+alchemy/alchemy_1DDC30	func_00200C80	colour		637
+alchemy/alchemy_1911B0	func_001BEC20	type		638
+alchemy/alchemy_1911B0	vfunc420__15igVisualContextFiUi	struct		639
+alchemy/alchemy_1DDC30	func_001FE350	slot		640
+alchemy/alchemy_1DDC30	func_0021D1D0	colour		641
+alchemy/alchemy_1169E0	tell__11igMediaFileFv	slot		642
+alchemy/alchemy_1169E0	constructField__25igObjectRefArrayMetaFieldFP8igObject	colour		643
+alchemy/alchemy_1169E0	ig_arena_memory_pool_check_heap_block	colour		644
+alchemy/alchemy_1169E0	func_0015FAE0	type		645
+alchemy/alchemy_1169E0	func_0016E4E0	struct		646
+game/game_3239B0	board_cell_under	sched		647
+game/game_373860	cell_snap	sched		648
+game/game_373860 (cdraft7)	anim2d_start	unknown		649
+game/game_38B320	script_op_459650_18	type		650
+game/game_38C400	actor_list_foes_on_cells	colour		651
+game/game_32E630	anim_track_setup	sched		652
+game/game_32E630	timed_track_setup	struct		653
+game/game_3A63C0	script_op_hit_area_test_current	sched		654
+game/game_2B2C00	camera_node_get_shake	colour		655
+game/game_3239B0	effect_list_set_value	struct		656
+game/game_33D360	image2d_bank_step_stages	colour		657
+game/game_373860	func_00376870	colour		658
+game/game_373860	anim2d_mgr_init	struct		659
+game/game_373860	anim2d_mgr_find_id_flags,actor_clip_slot_clear	colour		660
+game/game_2B2C00	anim_node_overlaps	slot		661
+game/game_2E7D50	script_op_board_clear_heights	struct		662
+game/game_2FC0B0	snd_voice_count_queued	slot		663
+game/game_300F70	snd_cmd_wait_song_ramp	slot		664
+game/game_300F70	snd_cmd_wait_voice_set_ramp	slot		665
+game/game_3B8680	file_queue_drop_all	compiler	33	666
+game/game_39B9F0	script_op_cells_mark_all	struct		667
+game/game_2AFC10	xform_scale_from_to	sched		668
+game/game_2E7D50	script_op_card_error_jump	slot		669
+game/game_37E970	script_op_card_marks_clear	slot		670
+game/game_2B2C00	anim_node_wrap_angles	sched		671
+game/game_2AFC10	xform_get_rotation_matrix	sched		672
+game/game_2AFC10	xform_scale_x_to,xform_scale_y_to	colour		673
+game/game_2B2C00	camera_node_write_points	colour		674
+game/game_3239B0	effect_list_set_entry	sched		675
+game/game_3AC190	script_op_hit_waits_clear	compiler	16	676
+game/game_3A63C0	script_op_board_highlight_fade_out	colour		677
+game/game_2AFC10	xform_angles_to_quat	slot		678
+game/game_33D360	image2d_rect_transform	colour		679
+game/game_300F70	battle_obj_init	compiler	11	680
 game/game_3A63C0	script_op_board_overlays_remove	type		681
-game/game_300F70	battle_obj_delete	slot		682
-game/game_33D360	image2d_free	compiler	3	683
-game/game_3A63C0	script_op_board_rect_block	sched		684
-game/game_2C3500	script_op_entry_set_alpha	compiler	20	685
-game/game_3A63C0	script_op_slot_entry_alpha	compiler	20	686
-game/game_2AFC10	color_fade_to	compiler	20	687
-game/game_2AFC10	xform_build_matrix	struct		688
-game/game_337FF0	actor_scene_add_light_enables	struct		689
-game/game_3B1960	script_op_money_reward_compute	struct		690
-game/game_39B9F0	script_op_items_clear_bit1	compiler	16	691
-game/game_2B2C00	camera_node_move_point_x,camera_node_move_point_y	compiler	19	692
-game/game_2C3500	script_op_entry_stop	compiler	19	693
-game/game_300F70	snd_emitter_remove	type		694
-game/game_2A7270	debugfont_set_glyph_uvs	slot		695
-alchemy/alchemy_1DDC30	func_001FCA40	sched		696
-alchemy/alchemy_1911B0	vfunc10C__19igPsx2VisualContextFv	struct		697
-game/game_3BC880	ai_crit21_score,ai_crit48_score	compiler	4	698
-game/game_3BC880	ai_crit24_score	struct		699
-game/game_3BC880	ai_weigh_attack_criteria	struct		700
-game/game_2AFC10	xform_turn_to_angles	struct		701
-game/game_2C3500	script_op_entry_show_part	compiler	19	702
-game/game_2C3500	script_op_entry_track_wait	slot		703
+game/game_3A63C0	script_op_4243C0_10	compiler	33	682
+game/game_300F70	battle_obj_delete	slot		683
+game/game_33D360	image2d_free	compiler	3	684
+game/game_3A63C0	script_op_board_rect_block	sched		685
+game/game_2C3500	script_op_entry_set_alpha	compiler	20	686
+game/game_3A63C0	script_op_slot_entry_alpha	compiler	20	687
+game/game_2AFC10	color_fade_to	compiler	20	688
+game/game_2AFC10	xform_build_matrix	struct		689
+game/game_337FF0	actor_scene_add_light_enables	struct		690
+game/game_3B1960	script_op_money_reward_compute	struct		691
+game/game_39B9F0	script_op_items_clear_bit1	compiler	16	692
+game/game_2B2C00	camera_node_move_point_x,camera_node_move_point_y	compiler	19	693
+game/game_2C3500	script_op_entry_stop	compiler	19	694
+game/game_300F70	snd_emitter_remove	type		695
+game/game_2A7270	debugfont_set_glyph_uvs	colour		696
+alchemy/alchemy_1DDC30	func_001FCA40	sched		697
+alchemy/alchemy_1911B0	vfunc10C__19igPsx2VisualContextFv	struct		698
+game/game_3BC880	ai_crit21_score,ai_crit48_score	compiler	4	699
+game/game_3BC880	ai_crit24_score	struct		700
+game/game_3BC880	ai_weigh_attack_criteria	struct		701
+game/game_2AFC10	xform_turn_to_angles	struct		702
+game/game_2C3500	script_op_entry_show_part	compiler	19	703
 game/game_3239B0	effect_list_show	compiler	19	704
 game/game_37E970	script_op_side_pick_part	colour		705
 game/game_38C400	actors_clear_marks	slot		706
@@ -760,259 +760,351 @@ alchemy/alchemy_241750 (ps2l6)	`func_00244350()`	struct		772
 alchemy/alchemy_25BE10 (ps2l6)	`ig_ps2_vram_block_free(block)`	type		773
 alchemy/alchemy_25BE10 (ps2l6)	`ig_ps2_timer_init()`	colour		774
 alchemy/alchemy_25BE10 (ps2l6)	`ig_ps2_gs_set_clamp(wms,	type		775
-alchemy/alchemy_1169E0	func_00135790	stack		776
-alchemy/alchemy_1169E0	vfunc64	sched		777
-alchemy/alchemy_251940 (ps2l7)	`ig_ps2_matrix_adjugate(m,	type		778
-alchemy/alchemy_1169E0	func_00148F10	stack		779
-alchemy/alchemy_251940 (ps2l7)	`func_002543B0(mask)`	colour		780
-alchemy/alchemy_251940 (ps2l8)	`func_00254CC0()`	slot		781
-alchemy/alchemy_251940 (ps2l10)	`func_002526D0(Ps2Attr*)`	colour		782
-alchemy/alchemy_251940 (ps2l10)	`ig_ps2_gs_upload_image(int	colour		783
-alchemy/alchemy_251940 (ps2l10)	`func_00252B70(Ps2Attr*)`	slot		784
-alchemy/alchemy_25BE10 (ps2l12)	`ig_ps2_vram_block_bind(Ps2VramBlock*	slot		785
-alchemy/alchemy_1DDC30	func_00225DF0	compiler	107	786
-alchemy/alchemy_1DDC30	func_0020B1A0	colour		787
-alchemy/alchemy_1DDC30	func_00208A10	colour		788
-alchemy/alchemy_1169E0	vfunc90	sched		789
-alchemy/alchemy_1169E0	allocBlocks__18igMallocMemoryPoolFUsPUiPPv	colour		790
-alchemy/alchemy_1169E0	allocBlocks__17igArenaMemoryPoolFUsPUiPPv	slot		791
-game/game_37E970	script_op_stage_flag_count	slot		792
-game/game_39B9F0	script_op_424320_19	compiler	33	793
-game/game_37E970	script_op_file_actor_model_load	sched		794
-game/game_378090	script_op_stage_page_select	colour		795
-game/game_3A63C0	script_op_player_card_flags	type		796
-game/game_3A63C0	script_op_set_attacker_card_value	colour		797
-game/game_3A63C0	script_op_list_fill_roll	type		798
-game/game_3A63C0	script_op_board_rect_raise	slot		799
-game/game_385700	script_op_actor_set_add_side	slot		800
-game/game_312140	node_visit_tree_with_matrix	sched		801
-game/game_373860	anim2d_link_insts	compiler	10	802
-game/game_2E7D50	script_op_415F10_13	compiler	24	803
-game/game_300F70	snd_cmd_voice_set_volume	colour		804
-game/game_2D2310	script_op_item_list_toggle	stack		805
-game/game_3AC190	script_op_4243C0_77	type		806
-game/game_385700	script_op_script_file_run	stack		807
-game/game_38C400	battle_item_take	colour		808
-game/game_38C400	battle_strength_share	stack		809
-game/game_38C400	battle_effect_defeats_any	compiler	33	810
-game/game_385700	script_op_shop_toggle_sell	stack		811
-game/game_33D360	colornode_list_changed	compiler	17	812
-game/game_33D360	texture_free_clut_handles	compiler	3	813
-game/game_300F70	battle_obj_update	slot		814
-game/game_312140	attrlist_find_type_inherited	compiler	17	815
-game/game_3239B0	actor_clip_release	compiler	19	816
-game/game_2AFC10	xform_wrap_angles_step	colour		817
-game/game_33D360	image2d_update	compiler	3	818
-game/game_33D360	image2d_run_script	compiler	19	819
-game/game_2AFC10	xform_turn_to_angles_wrapped	compiler	33	820
-game/game_300F70	func_00303F90	stack		821
-game/game_312140	math_direction_to_angles	colour		822
-game/game_2B7750	heap_move_down	compiler	33	823
-game/game_2A7270	app_on_mouse_move	colour		824
-game/game_3B1960	script_op_group_find_selected	slot		825
-game/game_3D6B00	snd_stream_update	compiler	19	826
-game/game_3B8680	anim2d_key_msg_music	compiler	15	827
-game/game_30A050	msg_glyph_place	slot		828
-game/game_38B320	script_op_459650_32	slot		829
-game/game_341B00	script_op_framed_box	colour		830
-game/game_2F9AF0	script_op_416240_2	sched		831
-game/game_337FF0	actor_switch_clip	colour		832
-game/game_337FF0	camera_node_project	type		833
-game/game_337FF0	shaderbuf_collect	slot		834
-game/game_337FF0	image_rect_is_empty	sched		835
-game/game_337FF0	shaderbuf_restore_transparent	struct		836
-game/game_33D360	func_003406A0	slot		837
-game/game_3A63C0	script_op_board_grid1_build	type		838
-game/game_2C3500	script_op_marker_to_attacker	sched		839
-game/game_2E7D50	script_op_context_restore	sched		840
-game/game_3B1960	script_op_points_apply	sched		841
-game/game_36EB00	anim2d_key_run_res,anim2d_key_run_group	struct		847
-game/game_3D3290	card_buffer_free	struct		848
-game/game_31DE60	scene_draw_command	struct		849
-game/game_35A5E0	board_entry_unlink	struct		850
-game/game_35A5E0	board_clear,board_set_grid,board_grid_delete	struct		851
-game/game_35A5E0	board_clear	struct		852
-game/game_35A5E0	board_effect_direction_update,board_effect_range_update	struct		853
-game/game_31DE60	layer2d_draw_units	struct		854
-game/game_36EB00	anim2d_key_run_res,anim2d_key_run_group	struct		855
-game/game_3D3290	card_buffer_free	struct		856
-game/game_35A5E0	board_entry_unlink	struct		857
-game/game_35A5E0	board_clear,board_set_grid,board_grid_delete	struct		858
-game/game_35A5E0	board_clear	struct		859
-game/game_35A5E0	board_effect_direction_update,board_effect_range_update	struct		860
-game/game_317E20	mem_can_alloc	struct		861
-game/game_317E20	mem_alloc_zeroed,mem_can_alloc	struct		862
-game/game_317E20	mem_pools_init,mem_set_resource_pool	struct		863
-game/game_317E20	layer2d_model_release	struct		864
-game/game_317E20	layer2d_model_delete	struct		865
-game/game_2E7D50	script_op_var	struct		866
-game/game_2E7D50	script_op_msg_load_files	struct		867
-game/game_300F70	battle_obj_free_units	struct		868
-game/game_300F70	layer2d_text_set_active	struct		869
-game/game_300F70	battle_obj_set_layer	struct		870
-game/game_2C3500	script_op_stage	struct		871
-game/game_2A7270	pad_on_button_down,pad_on_button_up	struct		872
-game/game_33D360, game/game_373860	func_00340270,anim2d_mgr_find_id	struct		873
-alchemy_25BE10 (alch247, alch251)	ig_ps2_alarm_arm_timer	struct		879
-alchemy/alchemy_1911B0	igVisualContext::vfunc408	struct		880
-alchemy/alchemy_1C9820	func_001D7600	struct		881
-alchemy/alchemy_1C9820	func_001D63A0	struct		882
-alchemy/alchemy_241750 (ps2l1)	ig_ps2_dma_vif1_handler,ig_ps2_dma_gif_handler	struct		883
-alchemy/alchemy_25BE10 (ps2l1)	ig_ps2_timer1_overflow_handler	struct		884
-alchemy/alchemy_25BE10 (ps2l1)	func_00261A50	struct		885
-alchemy/alchemy_25BE10 (ps2l16)	ig_ps2_viewport_set	struct		886
-alchemy/alchemy_25BE10 (ps2l18)	func_00261BB0	struct		887
-alchemy/alchemy_251940 (ps2l1)	func_002557A0	struct		888
-alchemy/alchemy_1169E0	func_0013B800	struct		889
-alchemy/alchemy_1169E0	containsBlock__17igArenaMemoryPoolFPv	struct		890
-alchemy/alchemy_1169E0	allocBlocks__17igStackMemoryPoolFUsPUiPPv	struct		891
-alchemy/alchemy_1169E0	allocBlocks__17igStackMemoryPoolFUsPUiPPvPUs	struct		892
-alchemy/alchemy_1169E0	func_00168E40	struct		893
-alchemy/alchemy_1169E0	func_00185BA0	struct		894
-alchemy/alchemy_1169E0	func_001679D0	struct		895
-alchemy/alchemy_1169E0	vfunc58__12igPsx2FolderFv,vfunc5C__12igPsx2FolderFv	struct		896
-alchemy/alchemy_1DDC30	readFilePostProcess__7igGroupFv	struct		897
-alchemy/alchemy_1DDC30	func_0020B8F0	struct		898
-alchemy/alchemy_1DDC30	func_00222F90	struct		899
-alchemy/alchemy_1DDC30	func_002194F0	struct		900
-alchemy/alchemy_1DDC30	func_0022AC30	struct		901
-alchemy/alchemy_1DDC30	vfunc54__17igCommonTraversalFP6igNode	struct		902
-alchemy/alchemy_1DDC30	func_00201A90	struct		903
-alchemy/alchemy_1DDC30	func_00214650	struct		904
-alchemy/alchemy_1911B0	func_001B2DE0	struct		905
-alchemy/alchemy_1911B0	vfunc4C__16igVertexArray1_1FP12igMetaObject	struct		906
-alchemy/alchemy_1911B0	vfunc5C__19igPsx2ParticleArrayFPvUi	struct		907
-alchemy/alchemy_1911B0	lock__20igPsx2VertexArray1_1FP17igVertexArrayLocki	struct		908
-alchemy/alchemy_1911B0	func_001A3C90	struct		909
-alchemy/alchemy_1911B0	func_001C7750	struct		910
-alchemy/alchemy_1911B0	func_001A7940	struct		911
-alchemy/alchemy_1169E0	func_0015DCC0	struct		912
-alchemy/alchemy_1169E0	vfunc68__16igCallStackTableFPUi	struct		913
-alchemy/alchemy_1169E0	func_00147840	struct		914
-alchemy/alchemy_1169E0	func_001475F0	struct		915
-alchemy/alchemy_1169E0	vfunc6C__16igMemoryDirEntryFP9igIGBFile	struct		916
-alchemy/alchemy_1DDC30	func_001FCE90	struct		917
-alchemy/alchemy_1DDC30	func_00208140	struct		918
-alchemy/alchemy_1DDC30	func_002082C0	struct		919
-alchemy/alchemy_1DDC30	func_002018D0	struct		920
-alchemy/alchemy_1911B0	igVertexArray2Helper::vfuncD8	struct		921
-alchemy/alchemy_1DDC30	ig_resolve_opened_file_name	struct		922
-alchemy/alchemy_1DDC30	func_00233B80	struct		923
-alchemy/alchemy_1DDC30	func_00220EE0	struct		924
-alchemy/alchemy_1DDC30	vfunc8C__7igActorFP17igCommonTraversal	struct		925
-alchemy/alchemy_1DDC30	func_0021ED20	struct		926
-alchemy/alchemy_1DDC30	func_001FF030	struct		927
-alchemy/alchemy_1DDC30	vfunc60__17igShaderProcessorFP14igSimpleShaderP11igTraversal	struct		928
-alchemy/alchemy_1169E0	func_00147CC0	struct		929
-alchemy/alchemy_1169E0	func_00146EA0	struct		930
-alchemy/alchemy_1DDC30	func_0020A490	struct		931
-alchemy/alchemy_1DDC30	func_00201120	struct		932
-alchemy/alchemy_1DDC30	func_0020E680	struct		933
-alchemy/alchemy_1DDC30	func_0020AD20	struct		934
-alchemy/alchemy_1DDC30	vfunc90	struct		935
-alchemy/alchemy_1DDC30	vfunc7C	struct		936
-alchemy/alchemy_1DDC30	vfunc8C	struct		937
-alchemy/alchemy_1DDC30	func_002211F0	struct		938
-alchemy/alchemy_1DDC30	func_002132F0	struct		939
-alchemy/alchemy_1DDC30	func_0021E480	struct		940
-alchemy/alchemy_1DDC30	getMatrix__22igTransformSequence1_5FR11igMatrix44fl	struct		941
-alchemy/alchemy_1DDC30	vfunc60__22igTransformSequence1_5FP13igQuaternionflPii	struct		942
-alchemy/alchemy_1DDC30	vfunc68__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttrP17igUnsignedIntList	struct		943
-alchemy/alchemy_1DDC30	func_00209FF0	struct		944
-alchemy/alchemy_1DDC30	applyMatrix__15igMorphInstanceFPC11igMatrix44f	struct		945
-alchemy/alchemy_1DDC30	func_00202F60	struct		946
-alchemy/alchemy_1DDC30	func_0021F4D0	struct		947
-alchemy/alchemy_1DDC30	func_00211920	struct		948
-alchemy/alchemy_1911B0	vfunc78__19igPsx2VisualContextFv	struct		949
-alchemy/alchemy_1911B0	vfunc54__11igTgaLoaderFP11igStringObjP7igImage	struct		950
-alchemy/alchemy_1DDC30	func_0021D7D0	struct		951
-alchemy/alchemy_1169E0	vfunc60	struct		952
-alchemy/alchemy_1169E0	vfunc70	struct		953
-alchemy/alchemy_1169E0	vfuncBC	struct		954
-alchemy/alchemy_1169E0	vfunc64	struct		955
-alchemy/alchemy_1169E0	func_0013BA30	struct		956
-alchemy/alchemy_1169E0	func_0014CC20	struct		957
-alchemy/alchemy_1169E0	func_0013DB20	struct		958
-alchemy/alchemy_1169E0	func_0016ED50	struct		959
-alchemy/alchemy_1169E0	ig_arena_memory_pool_trim_arena_block	struct		960
-alchemy/alchemy_1169E0	func_00158190	struct		961
-alchemy/alchemy_1169E0	ig_arena_memory_pool_display_outstanding_allocations_block	struct		962
-alchemy/alchemy_1911B0	vfuncEC	struct		963
-alchemy/alchemy_1DDC30	vfunc54	struct		964
-alchemy/alchemy_1DDC30	func_00203AC0	struct		965
-alchemy/alchemy_1DDC30	func_0020DF70	struct		966
-alchemy/alchemy_1DDC30	func_0020C600	struct		967
-alchemy/alchemy_1DDC30	func_0020CCA0	struct		968
-alchemy/alchemy_1DDC30	func_0020EF40	struct		969
-alchemy/alchemy_1DDC30	vfunc98__19igVertexArrayHelperFP14igGeometryAttrUifff	struct		970
-alchemy/alchemy_1DDC30	func_002218E0	struct		971
-alchemy/alchemy_1DDC30	func_0020EA50	struct		972
-alchemy/alchemy_1DDC30	vfunc70__19igVertexArrayHelperFP10igGeometry	struct		973
-alchemy/alchemy_1DDC30	func_002094E0	struct		974
-alchemy/alchemy_1DDC30	func_0022AA20	struct		975
-alchemy/alchemy_1DDC30	vfuncB0	struct		976
-alchemy/alchemy_1DDC30	func_0020FE20	struct		977
-alchemy/alchemy_1DDC30	func_001FE5F0	struct		978
-alchemy/alchemy_1DDC30	func_001FCC20	struct		979
-alchemy/alchemy_1DDC30	func_002277B0	struct		980
-alchemy/alchemy_1DDC30	func_00213190	struct		981
-alchemy/alchemy_1DDC30	func_00228DB0	struct		982
-alchemy/alchemy_1DDC30	func_00213700	struct		983
-alchemy/alchemy_1169E0	vfuncA8__12igPsx2ThreadFv,vfuncAC__12igPsx2ThreadFv	struct		984
-alchemy/alchemy_1169E0	func_00186160	struct		985
-alchemy/alchemy_1169E0	func_00152580	struct		986
-alchemy/alchemy_1169E0	vfuncC0	struct		987
-alchemy/alchemy_1169E0	func_0015E3E0	struct		988
-alchemy/alchemy_1911B0	func_001C9140	struct		989
-alchemy/alchemy_1169E0	vfunc13C	struct		990
-alchemy/alchemy_1169E0	vfunc58	struct		991
-alchemy/alchemy_1169E0	func_00188C40	struct		992
-alchemy/alchemy_1DDC30	vfunc58	struct		993
-alchemy/alchemy_1DDC30	vfuncAC	struct		994
-alchemy/alchemy_1DDC30	func_00201FF0	struct		995
-alchemy/alchemy_1DDC30	vfuncEC__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f	struct		996
-alchemy/alchemy_1DDC30	vfunc58	struct		997
-alchemy/alchemy_1DDC30	func_002253A0	struct		998
-alchemy/alchemy_1DDC30	func_00203400	struct		999
-alchemy/alchemy_1169E0	func_00168570	struct		1000
-alchemy/alchemy_1169E0	func_00161CD0	struct		1001
-alchemy/alchemy_1169E0	func_0018AD20	struct		1002
-game/game_2D9980	script_op_run_file_script	struct		1003
-game/game_34A070	script_op_status_preview_part	struct		1004
-game/game_2B2C00	camera_node_update	struct		1005
-game/game_3B1960	script_op_424660_32	struct		1006
-game/game_3B1960	script_op_424660_25	struct		1007
-game/game_2CB350	script_op_board_parts_load	struct		1008
-game/game_2FC0B0	snd_voice_song_apply_volume	struct		1009
-game/game_39B9F0	script_op_marker_clip_show	struct		1010
-game/game_37E970	script_op_script_file_call	struct		1011
-game/game_353BD0	script_op_status_preview_side_part	struct		1012
-game/game_2D9980	script_op_actor_create_linked_pair	struct		1013
-game/game_2D9980	script_op_actor_add_linked_entry	struct		1014
-game/game_2FC0B0	snd_cmd_voice_song_play	struct		1015
-game/game_3A63C0	script_op_list_actor_load_card	struct		1016
-game/game_353BD0 (gamebig3)	func_00359380	struct		1017
-game/game_2E7D50	script_op_edit_board_size	struct		1018
-game/game_2E2C60	script_op_attack_each	struct		1019
-game/game_2D2310	script_op_actor_card_reload	struct		1020
-game/game_353BD0 (gamebig6)	script_op_part_list_status	struct		1021
-game/game_2A7270	debugfont_create_quads	struct		1022
-game/game_38C400 (gamebig7)	actor_effect_apply	struct		1023
-game/game_3B1960	script_op_points_edit	struct		1024
-game/game_2E7D50	script_op_battle_init	struct		1025
-game/game_37E970 (gamebig10)	script_op_points_pay_cost	struct		1026
-game/game_378090	script_op_settings_menu	struct		1027
-game/game_378090	script_op_ring_choice	struct		1028
-game/game_2C3500	script_op_entry_set_color	struct		1029
-game/game_2B2C00	camera_nodes_update	struct		1030
-game/game_33D360	__dt__15Image2DBankBaseFv	struct		1031
-game/game_32E630	refarray_copy	struct		1032
-game/game_353BD0	func_00357A50	struct		1033
-game/game_337FF0	actor_fade_color	struct		1034
-game/game_337FF0	shaderbuf_set_transparent	struct		1035
-game/game_38C400	node_cluts_mark_dirty	struct		1036
-game/game_3D6B00	sort_run	struct		1037
-game/game_3BC880	ai_build_moves	struct		1038
-game/game_37E970	script_op_menu_parts_take	struct		1039
-game/game_2FC0B0	snd_voice_songs_stop	struct		1040
-game/game_37E970	script_op_jump_on_slot_count	struct		1041
+alchemy/alchemy_1169E0	vfunc64	sched		776
+alchemy/alchemy_251940 (ps2l7)	`ig_ps2_matrix_adjugate(m,	type		777
+alchemy/alchemy_1169E0	func_00148F10	stack		778
+alchemy/alchemy_251940 (ps2l7)	`func_002543B0(mask)`	colour		779
+alchemy/alchemy_251940 (ps2l8)	`func_00254CC0()`	slot		780
+alchemy/alchemy_251940 (ps2l10)	`func_002526D0(Ps2Attr*)`	colour		781
+alchemy/alchemy_251940 (ps2l10)	`ig_ps2_gs_upload_image(int	colour		782
+alchemy/alchemy_251940 (ps2l10)	`func_00252B70(Ps2Attr*)`	slot		783
+alchemy/alchemy_25BE10 (ps2l12)	`ig_ps2_vram_block_bind(Ps2VramBlock*	slot		784
+alchemy/alchemy_1DDC30	func_00225DF0	compiler	107	785
+alchemy/alchemy_1DDC30	func_0020B1A0	colour		786
+alchemy/alchemy_1DDC30	func_00208A10	colour		787
+alchemy/alchemy_1169E0	vfunc90	sched		788
+alchemy/alchemy_1169E0	allocBlocks__18igMallocMemoryPoolFUsPUiPPv	colour		789
+alchemy/alchemy_1169E0	allocBlocks__17igArenaMemoryPoolFUsPUiPPv	slot		790
+game/game_39B9F0	script_op_424320_19	compiler	33	791
+game/game_37E970	script_op_file_actor_model_load	sched		792
+game/game_378090	script_op_stage_page_select	colour		793
+game/game_3A63C0	script_op_player_card_flags	type		794
+game/game_3A63C0	script_op_set_attacker_card_value	colour		795
+game/game_3A63C0	script_op_list_fill_roll	type		796
+game/game_3A63C0	script_op_board_rect_raise	slot		797
+game/game_385700	script_op_actor_set_add_side	slot		798
+game/game_312140	node_visit_tree_with_matrix	sched		799
+game/game_373860	anim2d_link_insts	compiler	10	800
+game/game_2E7D50	script_op_415F10_13	compiler	24	801
+game/game_300F70	snd_cmd_voice_set_volume	colour		802
+game/game_2D2310	script_op_item_list_toggle	stack		803
+game/game_3AC190	script_op_4243C0_77	type		804
+game/game_385700	script_op_script_file_run	stack		805
+game/game_38C400	battle_item_take	colour		806
+game/game_38C400	battle_strength_share	stack		807
+game/game_38C400	battle_effect_defeats_any	compiler	33	808
+game/game_385700	script_op_shop_toggle_sell	stack		809
+game/game_33D360	colornode_list_changed	compiler	17	810
+game/game_33D360	texture_free_clut_handles	compiler	3	811
+game/game_300F70	battle_obj_update	slot		812
+game/game_312140	attrlist_find_type_inherited	compiler	17	813
+game/game_3239B0	actor_clip_release	compiler	19	814
+game/game_2AFC10	xform_wrap_angles_step	colour		815
+game/game_33D360	image2d_update	compiler	3	816
+game/game_33D360	image2d_run_script	compiler	19	817
+game/game_2AFC10	xform_turn_to_angles_wrapped	compiler	33	818
+game/game_300F70	func_00303F90	stack		819
+game/game_312140	math_direction_to_angles	colour		820
+game/game_2B7750	heap_move_down	compiler	33	821
+game/game_2A7270	app_on_mouse_move	colour		822
+game/game_3B1960	script_op_group_find_selected	slot		823
+game/game_3D6B00	snd_stream_update	compiler	19	824
+game/game_3B8680	anim2d_key_msg_music	compiler	15	825
+game/game_3B8680	anim2d_key_msg_sound	type		826
+game/game_30A050	msg_glyph_place	slot		827
+game/game_341B00	script_op_framed_box	colour		828
+game/game_2F9AF0	script_op_416240_2	sched		829
+game/game_337FF0	actor_switch_clip	colour		830
+game/game_337FF0	camera_node_project	type		831
+game/game_337FF0	shaderbuf_collect	slot		832
+game/game_337FF0	image_rect_is_empty	sched		833
+game/game_337FF0	shaderbuf_restore_transparent	struct		834
+game/game_33D360	func_003406A0	slot		835
+game/game_3A63C0	script_op_board_grid1_build	type		836
+game/game_2C3500	script_op_marker_to_attacker	sched		837
+game/game_2E7D50	script_op_context_restore	sched		838
+game/game_3B1960	script_op_points_apply	sched		839
+game/game_2A7270	scene_light_fade	struct		840
+game/game_341B00	msg_buf_put_clamped_digits	type		841
+game/game_341B00	script_op_cell_side_values	colour		842
+game/game_3D6B00	actor_mask_rect	colour		843
+game/game_3D6B00	geom_sphere_plane_time	stack		844
+game/game_36EB00	anim2d_key_run_res,anim2d_key_run_group	struct		850
+game/game_3D3290	card_buffer_free	struct		851
+game/game_31DE60	scene_draw_command	struct		852
+game/game_35A5E0	board_entry_unlink	struct		853
+game/game_35A5E0	board_clear,board_set_grid,board_grid_delete	struct		854
+game/game_35A5E0	board_clear	struct		855
+game/game_35A5E0	board_effect_direction_update,board_effect_range_update	struct		856
+game/game_31DE60	layer2d_draw_units	struct		857
+game/game_36EB00	anim2d_key_run_res,anim2d_key_run_group	struct		858
+game/game_3D3290	card_buffer_free	struct		859
+game/game_35A5E0	board_entry_unlink	struct		860
+game/game_35A5E0	board_clear,board_set_grid,board_grid_delete	struct		861
+game/game_35A5E0	board_clear	struct		862
+game/game_35A5E0	board_effect_direction_update,board_effect_range_update	struct		863
+game/game_317E20	mem_can_alloc	struct		864
+game/game_317E20	mem_alloc_zeroed,mem_can_alloc	struct		865
+game/game_317E20	mem_pools_init,mem_set_resource_pool	struct		866
+game/game_317E20	layer2d_model_release	struct		867
+game/game_317E20	layer2d_model_delete	struct		868
+game/game_2E7D50	script_op_var	struct		869
+game/game_2E7D50	script_op_msg_load_files	struct		870
+game/game_2E7D50	script_op_var	struct		871
+game/game_300F70	battle_obj_free_units	struct		872
+game/game_300F70	layer2d_text_set_active	struct		873
+game/game_300F70	battle_obj_set_layer	struct		874
+game/game_2C3500	script_op_stage	struct		875
+game/game_2A7270	pad_on_button_down,pad_on_button_up	struct		876
+game/game_33D360, game/game_373860	func_00340270,anim2d_mgr_find_id	struct		877
+alchemy_25BE10 (alch247, alch251)	ig_ps2_alarm_arm_timer	struct		883
+alchemy/alchemy_1911B0	igVisualContext::vfunc408	struct		884
+alchemy/alchemy_1C9820	func_001D7600	struct		885
+alchemy/alchemy_1C9820	func_001D63A0	struct		886
+alchemy/alchemy_241750 (ps2l1)	ig_ps2_dma_vif1_handler,ig_ps2_dma_gif_handler	struct		887
+alchemy/alchemy_25BE10 (ps2l1)	ig_ps2_timer1_overflow_handler	struct		888
+alchemy/alchemy_25BE10 (ps2l1)	func_00261A50	struct		889
+alchemy/alchemy_25BE10 (ps2l16)	ig_ps2_viewport_set	struct		890
+alchemy/alchemy_25BE10 (ps2l18)	func_00261BB0	struct		891
+alchemy/alchemy_251940 (ps2l1)	func_002557A0	struct		892
+alchemy/alchemy_1169E0	func_0013B800	struct		893
+alchemy/alchemy_1169E0	containsBlock__17igArenaMemoryPoolFPv	struct		894
+alchemy/alchemy_1169E0	allocBlocks__17igStackMemoryPoolFUsPUiPPv	struct		895
+alchemy/alchemy_1169E0	allocBlocks__17igStackMemoryPoolFUsPUiPPvPUs	struct		896
+alchemy/alchemy_1169E0	func_00168E40	struct		897
+alchemy/alchemy_1169E0	func_00185BA0	struct		898
+alchemy/alchemy_1169E0	func_001679D0	struct		899
+alchemy/alchemy_1169E0	vfunc58__12igPsx2FolderFv,vfunc5C__12igPsx2FolderFv	struct		900
+alchemy/alchemy_1DDC30	readFilePostProcess__7igGroupFv	struct		901
+alchemy/alchemy_1DDC30	func_0020B8F0	struct		902
+alchemy/alchemy_1DDC30	func_00222F90	struct		903
+alchemy/alchemy_1DDC30	func_002194F0	struct		904
+alchemy/alchemy_1DDC30	func_0022AC30	struct		905
+alchemy/alchemy_1DDC30	vfunc54__17igCommonTraversalFP6igNode	struct		906
+alchemy/alchemy_1DDC30	func_00201A90	struct		907
+alchemy/alchemy_1DDC30	func_00214650	struct		908
+alchemy/alchemy_1911B0	func_001B2DE0	struct		909
+alchemy/alchemy_1911B0	vfunc4C__16igVertexArray1_1FP12igMetaObject	struct		910
+alchemy/alchemy_1911B0	vfunc5C__19igPsx2ParticleArrayFPvUi	struct		911
+alchemy/alchemy_1911B0	lock__20igPsx2VertexArray1_1FP17igVertexArrayLocki	struct		912
+alchemy/alchemy_1911B0	func_001A3C90	struct		913
+alchemy/alchemy_1911B0	func_001C7750	struct		914
+alchemy/alchemy_1911B0	func_001A7940	struct		915
+alchemy/alchemy_1169E0	func_0015DCC0	struct		916
+alchemy/alchemy_1169E0	vfunc68__16igCallStackTableFPUi	struct		917
+alchemy/alchemy_1169E0	func_00147840	struct		918
+alchemy/alchemy_1169E0	func_001475F0	struct		919
+alchemy/alchemy_1169E0	vfunc6C__16igMemoryDirEntryFP9igIGBFile	struct		920
+alchemy/alchemy_1DDC30	func_001FCE90	struct		921
+alchemy/alchemy_1DDC30	func_00208140	struct		922
+alchemy/alchemy_1DDC30	func_002082C0	struct		923
+alchemy/alchemy_1DDC30	func_002018D0	struct		924
+alchemy/alchemy_1911B0	igVertexArray2Helper::vfuncD8	struct		925
+alchemy/alchemy_1DDC30	ig_resolve_opened_file_name	struct		926
+alchemy/alchemy_1DDC30	func_00233B80	struct		927
+alchemy/alchemy_1DDC30	func_00220EE0	struct		928
+alchemy/alchemy_1DDC30	vfunc8C__7igActorFP17igCommonTraversal	struct		929
+alchemy/alchemy_1DDC30	func_0021ED20	struct		930
+alchemy/alchemy_1DDC30	func_001FF030	struct		931
+alchemy/alchemy_1DDC30	vfunc60__17igShaderProcessorFP14igSimpleShaderP11igTraversal	struct		932
+alchemy/alchemy_1169E0	func_00147CC0	struct		933
+alchemy/alchemy_1169E0	func_00146EA0	struct		934
+alchemy/alchemy_1DDC30	func_0020A490	struct		935
+alchemy/alchemy_1DDC30	func_00201120	struct		936
+alchemy/alchemy_1DDC30	func_0020E680	struct		937
+alchemy/alchemy_1DDC30	func_0020AD20	struct		938
+alchemy/alchemy_1DDC30	vfunc90	struct		939
+alchemy/alchemy_1DDC30	vfunc7C	struct		940
+alchemy/alchemy_1DDC30	vfunc8C	struct		941
+alchemy/alchemy_1DDC30	func_002211F0	struct		942
+alchemy/alchemy_1DDC30	func_002132F0	struct		943
+alchemy/alchemy_1DDC30	func_0021E480	struct		944
+alchemy/alchemy_1DDC30	getMatrix__22igTransformSequence1_5FR11igMatrix44fl	struct		945
+alchemy/alchemy_1DDC30	vfunc60__22igTransformSequence1_5FP13igQuaternionflPii	struct		946
+alchemy/alchemy_1DDC30	vfunc68__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttrP17igUnsignedIntList	struct		947
+alchemy/alchemy_1DDC30	func_00209FF0	struct		948
+alchemy/alchemy_1DDC30	applyMatrix__15igMorphInstanceFPC11igMatrix44f	struct		949
+alchemy/alchemy_1DDC30	func_0021F4D0	struct		950
+alchemy/alchemy_1DDC30	func_00211920	struct		951
+alchemy/alchemy_1911B0	vfunc78__19igPsx2VisualContextFv	struct		952
+alchemy/alchemy_1911B0	vfunc54__11igTgaLoaderFP11igStringObjP7igImage	struct		953
+alchemy/alchemy_1DDC30	func_0021D7D0	struct		954
+alchemy/alchemy_1169E0	vfunc60	struct		955
+alchemy/alchemy_1169E0	vfunc70	struct		956
+alchemy/alchemy_1169E0	vfuncBC	struct		957
+alchemy/alchemy_1169E0	vfunc64	struct		958
+alchemy/alchemy_1169E0	func_0013BA30	struct		959
+alchemy/alchemy_1169E0	func_0014CC20	struct		960
+alchemy/alchemy_1169E0	func_0013DB20	struct		961
+alchemy/alchemy_1169E0	func_0016ED50	struct		962
+alchemy/alchemy_1169E0	ig_arena_memory_pool_trim_arena_block	struct		963
+alchemy/alchemy_1169E0	func_00158190	struct		964
+alchemy/alchemy_1169E0	ig_arena_memory_pool_display_outstanding_allocations_block	struct		965
+alchemy/alchemy_1911B0	vfuncEC	struct		966
+alchemy/alchemy_1DDC30	vfunc54	struct		967
+alchemy/alchemy_1DDC30	func_00203AC0	struct		968
+alchemy/alchemy_1DDC30	func_0020DF70	struct		969
+alchemy/alchemy_1DDC30	func_0020C600	struct		970
+alchemy/alchemy_1DDC30	func_0020CCA0	struct		971
+alchemy/alchemy_1DDC30	func_0020EF40	struct		972
+alchemy/alchemy_1DDC30	vfunc98__19igVertexArrayHelperFP14igGeometryAttrUifff	struct		973
+alchemy/alchemy_1DDC30	func_002218E0	struct		974
+alchemy/alchemy_1DDC30	func_0020EA50	struct		975
+alchemy/alchemy_1DDC30	vfunc70__19igVertexArrayHelperFP10igGeometry	struct		976
+alchemy/alchemy_1DDC30	func_002094E0	struct		977
+alchemy/alchemy_1DDC30	func_0022AA20	struct		978
+alchemy/alchemy_1DDC30	vfuncB0	struct		979
+alchemy/alchemy_1DDC30	func_0020FE20	struct		980
+alchemy/alchemy_1DDC30	func_001FE5F0	struct		981
+alchemy/alchemy_1DDC30	func_001FCC20	struct		982
+alchemy/alchemy_1DDC30	func_002277B0	struct		983
+alchemy/alchemy_1DDC30	func_00213190	struct		984
+alchemy/alchemy_1DDC30	func_00228DB0	struct		985
+alchemy/alchemy_1DDC30	func_00213700	struct		986
+alchemy/alchemy_1169E0	vfuncA8__12igPsx2ThreadFv,vfuncAC__12igPsx2ThreadFv	struct		987
+alchemy/alchemy_1169E0	func_00186160	struct		988
+alchemy/alchemy_1169E0	func_00152580	struct		989
+alchemy/alchemy_1169E0	vfuncC0	struct		990
+alchemy/alchemy_1169E0	func_0015E3E0	struct		991
+alchemy/alchemy_1911B0	func_001C9140	struct		992
+alchemy/alchemy_1169E0	vfunc13C	struct		993
+alchemy/alchemy_1169E0	vfunc58	struct		994
+alchemy/alchemy_1169E0	func_00188C40	struct		995
+alchemy/alchemy_1DDC30	vfunc58	struct		996
+alchemy/alchemy_1DDC30	vfuncAC	struct		997
+alchemy/alchemy_1DDC30	func_00201FF0	struct		998
+alchemy/alchemy_1DDC30	vfuncEC__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f	struct		999
+alchemy/alchemy_1DDC30	vfunc58	struct		1000
+alchemy/alchemy_1DDC30	func_002253A0	struct		1001
+alchemy/alchemy_1DDC30	func_00203400	struct		1002
+alchemy/alchemy_1169E0	func_00168570	struct		1003
+alchemy/alchemy_1169E0	func_00161CD0	struct		1004
+alchemy/alchemy_1169E0	func_0018AD20	struct		1005
+game/game_2D9980	script_op_run_file_script	struct		1006
+game/game_34A070	script_op_status_preview_part	struct		1007
+game/game_2B2C00	camera_node_update	struct		1008
+game/game_3B1960	script_op_424660_32	struct		1009
+game/game_3B1960	script_op_424660_25	struct		1010
+game/game_2CB350	script_op_board_parts_load	struct		1011
+game/game_2FC0B0	snd_voice_song_apply_volume	struct		1012
+game/game_39B9F0	script_op_marker_clip_show	struct		1013
+game/game_37E970	script_op_script_file_call	struct		1014
+game/game_353BD0	script_op_status_preview_side_part	struct		1015
+game/game_2D9980	script_op_actor_create_linked_pair	struct		1016
+game/game_2D9980	script_op_actor_add_linked_entry	struct		1017
+game/game_2FC0B0	snd_cmd_voice_song_play	struct		1018
+game/game_3A63C0	script_op_list_actor_load_card	struct		1019
+game/game_353BD0 (gamebig3)	func_00359380	struct		1020
+game/game_2E7D50	script_op_edit_board_size	struct		1021
+game/game_2E2C60	script_op_attack_each	struct		1022
+game/game_2D2310	script_op_actor_card_reload	struct		1023
+game/game_353BD0 (gamebig6)	script_op_part_list_status	struct		1024
+game/game_2A7270	debugfont_create_quads	struct		1025
+game/game_38C400 (gamebig7)	actor_effect_apply	struct		1026
+game/game_3B1960	script_op_points_edit	struct		1027
+game/game_3B1960 (cdraft7)	script_op_side_level_sum	compiler	16	1028
+game/game_2E7D50	script_op_battle_init	struct		1029
+game/game_37E970 (gamebig10)	script_op_points_pay_cost	struct		1030
+game/game_378090	script_op_settings_menu	struct		1031
+game/game_378090	script_op_ring_choice	struct		1032
+game/game_2C3500	script_op_entry_set_color	struct		1033
+game/game_33D360	frees	struct		1034
+game/game_32E630	refarray_copy	struct		1035
+game/game_353BD0	func_00357A50	struct		1036
+game/game_337FF0	actor_fade_color	struct		1037
+game/game_337FF0	shaderbuf_set_transparent	struct		1038
+game/game_3D6B00	sort_run	struct		1039
+game/game_3BC880	ai_build_moves	struct		1040
+game/game_37E970	script_op_menu_parts_take	struct		1041
+game/game_2FC0B0	snd_voice_songs_stop	struct		1042
+game/game_37E970	script_op_jump_on_slot_count	struct		1043
+game/game_337FF0	texture_set_cluts	struct		1044
+game/game_337FF0	actor_build_remap	struct		1045
+game/game_34A070	script_op_player_field_actor_list	struct		1046
+game/game_3AC190	script_op_move_stage_id_random_cell	struct		1047
+game/game_33D360	image2d_bank_update	struct		1048
+game/game_33D360	image2d_texture_bytes	struct		1049
+game/game_337FF0	actor_reapply_state	struct		1050
+game/game_337FF0	actor_make_lists	struct		1051
+game/game_39B9F0	script_op_cells_mark_solid	sched		1052
+game/game_39B9F0	hit_area_list_find_flagged	compiler	32	1053
+game/game_39B9F0	hit_area_list_find_next	colour		1054
+game/game_3A63C0	script_op_4243C0_36	sched		1055
+game/game_373860	anim2d_mgr_find_id	stack		1056
+game/game_39B9F0	hit_area_build	compiler	33	1057
+game/game_3A63C0	script_op_board_rect_from_grid	sched		1058
+game/game_353BD0	func_00358010	sched		1059
+game/game_3A63C0	script_op_actors_detach_nodes	compiler	33	1060
+game/game_2B7750	heap_compact_slots	struct		1061
+game/game_33D360	image2d_bank_draw_quads	struct		1062
+game/game_2B2C00	anim_node_wrap_angle	struct		1063
+game/game_3B8680	movie_ipu_feed	sched		1064
+game/game_37E970	script_op_item_marks_rebuild	compiler	16	1065
+game/game_2A7270	func_002A9CD0	colour		1066
+game/game_2A7270	trackball_update	sched		1067
+game/game_385700	script_op_jump_on_slot_card_count	compiler	9	1068
+game/game_385700	script_op_jump_on_part_count	compiler	9	1069
+game/game_385700	script_op_jump_on_element_part_count	struct		1070
+game/game_3AC190	script_op_hit_waits_mark	colour		1071
+game/game_38C400	battle_effect_heal_list	compiler	16	1072
+game/game_32E630	lightset_remove_light	struct		1073
+game/game_3239B0	__ct__6EffectFi	struct		1074
+game/game_3239B0	__ct__11UnkLightSetFv	struct		1075
+game/game_2C3500	script_op_entry_follow_actor	struct		1076
+game/game_2C3500	entry_chain_set_speed	struct		1077
+game/game_2C3500	script_op_entry_move_to_node	struct		1078
+game/game_2C3500	script_op_entry_place_on_actor	struct		1079
+game/game_2C3500	script_op_entry_copy	struct		1080
+game/game_385700	script_op_parts_list_by_element	struct		1081
+game/game_2B2C00	camera_node_set_points	sched		1082
+game/game_2D2310	script_op_actor_place_at_cursor	colour		1083
+game/game_2D2310	script_op_actor_raise_over_cell	stack		1084
+game/game_37E970	script_op_players_points_init	compiler	22	1085
+game/game_3239B0	board_marker_place_entries	depends		1086
+game/game_37E970	script_op_actors_remove_by_clip	colour		1087
+game/game_39B9F0	script_op_pad_edit_element	struct		1088
+game/game_3A63C0	script_op_board_timer_add_card	struct		1089
+game/game_3A63C0	script_op_jump_if_list_at_cursor	struct		1090
+game/game_2FC0B0	snd_channel_play	sched		1091
+game/game_32E630	lightset_set_light	colour		1092
+game/game_2D9980	script_op_actors_fader	compiler	64	1093
+game/game_35A5E0	board_save_colors	colour		1094
+game/game_39B9F0	script_op_item_pick	struct		1095
+game/game_37E970	script_op_state_save	struct		1096
+game/game_37E970	script_op_scale_matrix_set	struct		1097
+game/game_3A63C0	script_op_4243C0_61	struct		1098
+game/game_39B9F0	hit_grid_cell_highlight	struct		1099
+game/game_35A5E0	board_move_range_show	struct		1100
+game/game_35A5E0	func_00362940	colour		1101
+game/game_2F9AF0	script_op_choice	struct		1102
+game/game_31DE60	layer2d_draw_wave_unit	struct		1103
+game/game_38B320	script_op_shop_card_list_sort	struct		1104
+game/game_3654B0	board_cell_geometry_update	struct		1105
+game/game_337FF0	actor_scene_hang_light_transforms	struct		1106
+game/game_337FF0 (cdraft8)	func_00338EA0	depends		1107
+game/game_3239B0	board_cursor_hit_test	struct		1108
+game/game_385700	script_op_actors_restore_layout	struct		1109
+game/game_385700	script_op_card_list_by_element	struct		1110
+game/game_2D9980	battle_fit_target_model	struct		1111
+game/game_3D6B00	actor_mask_cells	struct		1112
+game/game_3239B0	func_00328AE0	struct		1113
+game/game_38C400	actor_cell_marker_update	stack		1114
+game/game_3AC190	board_marker_step	struct		1115
+game/game_3AC190	board_cursor_pick_actor	struct		1116
+game/game_37E970	script_op_part_list_build	struct		1117
+game/game_378090	func_0037C660	struct		1118
+game/game_3B1960	script_op_menu_actor_toggle_pick	struct		1119
+game/game_2E7D50	script_op_edit_board_grid	sched		1120
+game/game_2AFC10	file_decompress	sched		1121
+game/game_2AFC10	file_init	compiler		1122
+game/game_385700	script_op_shop_buy_marked	sched		1123
+game/game_2AFC10	file_loads_update	sched		1124
+game/game_353BD0	script_op_slot_row_first_half	compiler		1125
+game/game_353BD0	script_op_slot_row_second_half	compiler		1126
+game/game_3B8680	file_queue_update	sched		1127
+game/game_2C3500	script_op_entry_spawn	colour		1128
+game/game_2C3500	script_op_entry_track_setup	sched		1129
+game/game_341B00	script_op_tile_side_bonuses	slot		1130
+game/game_3BC880	ai_rate_damage_effect	sched		1131
+game/game_37E970	script_op_actors_move_to_solid_cells	sched		1132
+game/game_38C400	battle_effect_damage_list	compiler	16	1133
