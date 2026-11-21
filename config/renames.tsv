@@ -6278,3 +6278,5 @@ func_00395040	battle_strength_share	function	bigname14	returns side 0 score * 10
 # cdraft26, 2026-11-22
 D_004877E0	g_cd_read_retry_delay	data	cdraft26	file_loads_update: set to 60 when sceCdRead fails or the finished read reports an error, counted down one a frame before the read is tried again
 D_004877E8	g_cd_read_result	data	cdraft26	file_loads_update: 0 after sceCdRead starts the read, -1 when it fails; state 2 polls sceCdSync only when it is >= 0
+# bigname15, 2026-11-22
+func_002DBD90	board_cell_nearest_free	function	bigname15	marks bit 0 of the cells under the 32 present board actors; when the given cell is marked, replaces it with the nearest (squared distance) unmarked cell that board_cell_solid_at accepts and that has flag 0x200 (g_battle_player 0) or 0x400 (1)
