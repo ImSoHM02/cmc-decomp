@@ -568,8 +568,13 @@ s32 script_op_actor_copy_transform(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_copy_transform);
 #endif
 
-/* Asm step machine that moves the current actor towards a board cell (board_cell_point, cell_snap)
- * with the camera following; not read in detail. */
+/* Script opcode, run in steps (returns 0x80 until the last): step 0 points the camera (time 10)
+ * 0.4 above 1.25 times the height of the cell under the current actor's snapped position
+ * (cell_snap), keeps that cell's centre (board_cell_point) in D_00493770-D_00493778 and the
+ * landing height, the centre's y plus 8, 2 or 4 for op[0] 0, 1 or 2 (else 2), in D_00493780 and
+ * the actor's baseY; steps 1-3 wait; step 4 selects the actor (g_board_marker.selectedActor),
+ * clears flags 0x1010 and unk200, sets 0x800, moves its y there over 0x28 frames (op[0] 2) or
+ * 0x14 (xform_move_y_to), clears D_00493788, skips op[0] and returns 0x81. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_6);
 
 /* Asm step machine like script_op_415750_6, with camera_set_state; not read in detail. */
