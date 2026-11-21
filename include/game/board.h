@@ -190,7 +190,7 @@ typedef struct CellPos {
 
 /* The board markers and cursor at g_board_marker (0x80 bytes: board_marker_reset's memset): the
  * marker stage entries, the cursor cell, its world position (board_marker_set_mode,
- * func_00328AE0) and that position through the camera matrix (board_markers_update), the actor
+ * board_marker_move_to_actor) and that position through the camera matrix (board_markers_update), the actor
  * ids board_cursor_hit_test finds and the stage entry slots of script_op_marker_clip_show.
  * The split once named cell.x/z g_cursor_cell_x/y, selectedActor g_selected_actor and flags
  * g_board_marker_flags; their references are written against the object (fold15). */
@@ -211,7 +211,7 @@ typedef struct BoardMarker {
     /* 0x58 */ u16 id2; /* the actor under the cursor (board_cursor_hit_test), 0xFFFF for none */
     /* 0x5A */ u8 flags; /* board_markers_update: 0x20 the marker entry shown, 1 the cursor entry placed, 2 entries[3] turning */
     /* 0x5B */ s8 stepState; /* 1 once script_op_board_cursor starts a step (while not 0 no new one starts),
-                              * 2 when board_markers_update moves pos, 0 again from func_00328AE0 and
+                              * 2 when board_markers_update moves pos, 0 again from board_marker_move_to_actor and
                               * board_marker_set_mode */
     /* 0x5C */ u16 markCell; /* the debug cell editors' first marked cell (board_cell_index), 0xFFFF for none
                              * (script_op_edit_cell_ids, script_op_edit_cell_heights) */

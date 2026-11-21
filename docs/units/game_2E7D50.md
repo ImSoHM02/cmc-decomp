@@ -259,19 +259,19 @@ Loads board op[0] (0xFF: g_board->unk44, the current one) from file 0x20 + n of 
 
 Listed in `jtbl_00415F10`. Calls in other units `ig_object_release` (Alchemy), [`stage_entry_create_list`](game_2AB7A0.md#stage_entry_create_list), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`scene_set_clear_color`](game_3239B0.md#scene_set_clear_color) and 9 more.
 
-### `script_op_415F10_13`
+### `script_op_edit_tile_side_bonus`
 
 `0x2EEC30`, 960 bytes, guarded (97.7%).
 
-Battle opcode (step g_script_data.step): script_op_415F10_14's twin for the tile values. Step 0 shows tile g_battle_state.vars.unk14E in window 0; step 1 steps the tile (pad 0x800/0x400, wrapping at 64), moves side 0's cursor (0x20/0x80), changes the tile's value under it by one (0x10 up to 100, 0x40 down to 0) and redraws, and leaves on 0x2000.
+Battle opcode (step g_script_data.step), a debug editor of g_tile_side_bonus, the twin of script_op_edit_tile_side_value for g_tile_side_value. Step 0 shows tile g_battle_state.vars.unk14E in window 0; step 1 steps the tile (pad 0x800/0x400, wrapping at 64), moves side 0's cursor over the row's columns (0x20/0x80), changes g_tile_side_bonus[tile][column] by one (0x10 up to 100, 0x40 down to 0) and redraws it and the bonus table (script_op_tile_side_bonuses, object 9), and leaves on 0x2000.
 
 Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`battle_obj_clear_texts`](game_300F70.md#battle_obj_clear_texts), [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear) and 5 more.
 
-### `script_op_415F10_14`
+### `script_op_edit_tile_side_value`
 
 `0x2EEFF0`, 816 bytes, C.
 
-Battle opcode (step g_script_data.step): the level editor of the board cell under the cursor. Step 0 shows the value of entry side 0's cursor in window 0; step 1 moves the cursor (pad 0x20/0x80, wrapping at the side's count), changes the value by one (0x10 up to 100, 0x40 down to 0) and redraws, and leaves on 0x2000. The object index is a local: the game copies the manager pointer (`addu v0, v1, zero`) before loading objs[0], as a zero index in a register.
+Battle opcode (step g_script_data.step), a debug editor of g_tile_side_value for the tile of the board marker's cell (board_cell_tile_at). Step 0 shows the value of entry side 0's cursor in window 0; step 1 moves the cursor over the row's columns (pad 0x20/0x80, wrapping at the side's count), changes g_tile_side_value[tile][column] by one (0x10 up to 100, 0x40 down to 0) and redraws it and the value table (script_op_cell_side_values, object 8), and leaves on 0x2000. The object index is a local: the game copies the manager pointer (`addu v0, v1, zero`) before loading objs[0], as a zero index in a register.
 
 Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`battle_obj_clear_texts`](game_300F70.md#battle_obj_clear_texts), [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear) and 6 more.
 

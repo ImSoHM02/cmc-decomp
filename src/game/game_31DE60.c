@@ -1013,8 +1013,8 @@ void scene_set_blend_mode(Scene *scene, u32 bits) {
     if (blend) {
         s32 mode = (blend >> 29) - 1;
         if (mode != 2) {
-            renderer->vfunc25C(D_004419E0[mode][0]);
-            renderer->vfunc264(D_004419E4[mode][0]);
+            renderer->setBlendSrcMode(D_004419E0[mode][0]);
+            renderer->setBlendDestMode(D_004419E4[mode][0]);
         } else {
             func_001B8B80(attr, 1);
             func_001B8B90(attr, 2, 0, 0, 1, 0x80, 0);

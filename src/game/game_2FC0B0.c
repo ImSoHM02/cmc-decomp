@@ -70,7 +70,7 @@ s32 sceSdRemote(s32 arg, s32 command, ...);
 void *SifAllocIopHeap(s32 size);
 s32 func_00289DA8(void *p);
 
-s32 snd_voice_songs_stream(void); s32 snd_voice_song_fill(SndSong *song); s32 func_002FD830(void);
+s32 snd_voice_songs_stream(void); s32 snd_voice_song_fill(SndSong *song); s32 snd_load_queue_update(void);
 
 s32 snd_init(void);   
 
@@ -650,7 +650,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_song_fill);
  *   (g_snd_load_count less one) when 0x14 is -1 or the size is all sent, else it goes to state 2.
  *   A non-zero command is then sent with snd_rpc_call(command, slot, 1).
  * - Any other state frees the slot. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD830);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_load_queue_update);
 
 /* Adds a load to the first free one of the eight load slots of g_snd (word 0 non-zero marks a
  * used slot) and counts it in g_snd_load_count. Returns 1, or 0 when eight are queued. */
@@ -727,7 +727,7 @@ s32 snd_song_is_playing(s32 group, s32 song) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_init);
 
 /* The sound system's per-frame update: snd_positional_update, the volume ramps (snd_volume_ramps_update), the load
- * work (snd_voice_songs_stream, func_002FD830), one queued command (snd_queue_dispatch), and counts D_0049D6A8's
+ * work (snd_voice_songs_stream, snd_load_queue_update), one queued command (snd_queue_dispatch), and counts D_0049D6A8's
  * float timer down by the frame step. Returns 1. */
 #ifdef NON_MATCHING
 s32 snd_update(void) {
@@ -736,7 +736,7 @@ s32 snd_update(void) {
     snd_positional_update();
     snd_volume_ramps_update();
     snd_voice_songs_stream();
-    func_002FD830();
+    snd_load_queue_update();
     snd_queue_dispatch();
     step = D_00493398;
     if (step > 4.0f) {

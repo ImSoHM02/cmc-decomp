@@ -13,15 +13,15 @@
 class igMedia : public igObject {
 public:
     IG_DECLARE_META(igMedia)
-    virtual int vfunc54() = 0; /* 0x54 allocHandle (avname11), pure (0 in the vtable); igPsx2Media takes a handle index off the free list (alch110) */
-    virtual void vfunc58(int index) = 0; /* 0x58 freeHandle (avname11), pure (0 in the vtable); igPsx2Media puts the index back on the free list (alch110) */
-    virtual igResult vfunc5C(int index, const igStringRef& name, int mode) = 0; /* 0x5C open (avname11), pure (0 in the vtable); igPsx2Media opens the file (alch110) */
-    virtual void vfunc60(void* handle) = 0; /* 0x60 close (avname11), pure (0 in the vtable); igPsx2Media closes the handle (alch107) */
-    virtual int vfunc64(void* handle, const void* buffer, int size) = 0; /* 0x64 write (avname11), pure (0 in the vtable); igPsx2Media writes (alch110) */
-    virtual int vfunc68(void* handle, void* buffer, int size) = 0; /* 0x68 read (avname11), pure (0 in the vtable); igPsx2Media reads and waits (alch113) */
-    virtual void vfunc6C(void* handle, void* buffer, int size, void* callback, int data) = 0; /* 0x6C readAsync (avname11), pure (0 in the vtable); igPsx2Media reads without waiting, calling back when done (alch113) */
-    virtual int vfunc70(void* handle, int offset, int whence) = 0; /* 0x70 seek (avname11), pure (0 in the vtable); igPsx2Media seeks, 0 or -1 (alch110) */
-    virtual int vfunc74(void* handle) = 0; /* 0x74 tell (avname11), pure (0 in the vtable): the handle's position; igMediaFile::tell passes its file handle */ /* hand: alch93 */
+    virtual int allocHandle() = 0; /* 0x54 allocHandle (avname11), pure (0 in the vtable); igPsx2Media takes a handle index off the free list (alch110) */
+    virtual void freeHandle(int index) = 0; /* 0x58 freeHandle (avname11), pure (0 in the vtable); igPsx2Media puts the index back on the free list (alch110) */
+    virtual igResult open(int index, const igStringRef& name, int mode) = 0; /* 0x5C open (avname11), pure (0 in the vtable); igPsx2Media opens the file (alch110) */
+    virtual void close(void* handle) = 0; /* 0x60 close (avname11), pure (0 in the vtable); igPsx2Media closes the handle (alch107) */
+    virtual int write(void* handle, const void* buffer, int size) = 0; /* 0x64 write (avname11), pure (0 in the vtable); igPsx2Media writes (alch110) */
+    virtual int read(void* handle, void* buffer, int size) = 0; /* 0x68 read (avname11), pure (0 in the vtable); igPsx2Media reads and waits (alch113) */
+    virtual void readAsync(void* handle, void* buffer, int size, void* callback, int data) = 0; /* 0x6C readAsync (avname11), pure (0 in the vtable); igPsx2Media reads without waiting, calling back when done (alch113) */
+    virtual int seek(void* handle, int offset, int whence) = 0; /* 0x70 seek (avname11), pure (0 in the vtable); igPsx2Media seeks, 0 or -1 (alch110) */
+    virtual int tell(void* handle) = 0; /* 0x74 tell (avname11), pure (0 in the vtable): the handle's position; igMediaFile::tell passes its file handle */ /* hand: alch93 */
     virtual int vfunc78(const char* name, int length) = 0; /* 0x78 pure: nonzero when the media takes a path whose device prefix is name[0..length) (func_0014DE20); igPsx2Media takes every one */ /* hand: alch10, rename11 */
 };
 

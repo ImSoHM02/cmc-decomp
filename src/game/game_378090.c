@@ -231,7 +231,7 @@ void battle_side_set_sound(u8 side, s32 slot, s16 sound) {
     g_battle_mgr->menus[side]->unk6C[slot] = sound;
 }
 
-/* Plays sound slot `slot` of side record `side` unless it is 0xFFFF; script_op_416240_2 plays
+/* Plays sound slot `slot` of side record `side` unless it is 0xFFFF; script_op_side_list_input plays
  * slot 0 when the list choice is confirmed. */
 void battle_side_play_sound(u8 side, s32 slot) {
     u16 sound = g_battle_mgr->menus[side]->unk6C[slot];
@@ -243,7 +243,7 @@ void battle_side_play_sound(u8 side, s32 slot) {
 /* battle_side_move_cursor, battle_side_move_cursor_wrap and battle_side_move_cursor_paged move side record `side`'s list cursor
  * (WindowMenu at 0x150: count 0x02, unk04 items in view, `columns` per row, cursor 0x0A, its place in
  * the view 0x0C) by the pad's d-pad bits (0x10 up, 0x20 right, 0x40 down, 0x80 left).
- * script_op_416240_2 picks battle_side_move_cursor_wrap when its button mask has 0x20, battle_side_move_cursor_paged when it has
+ * script_op_side_list_input picks battle_side_move_cursor_wrap when its button mask has 0x20, battle_side_move_cursor_paged when it has
  * 0x800, else battle_side_move_cursor.
  * This one moves by a row or an item and scrolls the view by a row when the cursor leaves it; it
  * wraps round at the ends only when the side's object (objs[side]) has byte 0x1466 (up and down) or
@@ -1391,7 +1391,7 @@ s32 script_op_stage_entry_jump_if_flag(void) {
  *   op[7..8] (down).
  * - Else button 0x1000 jumps by op[9..10] and 0x4000 by op[1..2], both clearing bit 1 of
  *   D_0048FF6A; 0x2000 jumps by op[3..4]. */
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_8);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_stage_entry_menu);
 
 /* Sets the current entry vars.unk149 to the operand. */
 s32 script_op_stage_entry_set(void) {

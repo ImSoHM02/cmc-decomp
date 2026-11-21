@@ -101,7 +101,7 @@ public:
     virtual void reset(); /* 0x74 placeholder, signature unknown */
     virtual void deactivate(); /* 0x78 placeholder, signature unknown */
     virtual bool getIsActive(); /* 0x7C override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual igResult vfunc80(bool enable); /* 0x80 */ /* hand: alch20 */ /* hand: rename8 */
+    virtual igResult setAutoLock(bool enable); /* 0x80 */ /* hand: alch20 */ /* hand: rename8 */
     virtual igResult setSize(unsigned long size); /* 0x84 */ /* hand: alch20 */
     virtual unsigned long getSize(); /* 0x88 */ /* hand: alch20 */
     virtual igResult setAlignment(unsigned short alignment); /* 0x8C */ /* hand: alch20 */
@@ -130,7 +130,7 @@ public:
     virtual unsigned int getBlockSize(void* block); /* 0x13C */ /* hand: alch39 */
     virtual bool containsBlock(void* block); /* 0x140 */ /* hand: sig16 */
     virtual void dump(unsigned int a, int b, int c, const char* fileName); /* 0x144 */ /* hand: alch68 args */
-    virtual void vfunc148(const char* title); /* 0x148 (alch236) */
+    virtual void printStatistics(const char* title); /* 0x148 (alch236) */
     virtual igEventTracker* getEventTracker(); /* 0x14C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void setEventTracker(igEventTracker* tracker); /* 0x150 (alch236) */
     virtual int getPoolIndex(); /* 0x154 override; signature from igMemoryPool */ /* hand: toolsfix6 */

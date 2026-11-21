@@ -1273,7 +1273,7 @@ void stage_loader_job_run(igResult *status, UnkStageJob *job) {
 
 /* Calls slot 0xDC of the calling thread's igThread. */
 extern "C" void func_0033C050(void) {
-    D_00470B30->vfunc54()->vfuncDC();
+    D_00470B30->getCurrentThread()->vfuncDC();
 }
 
 #ifdef NON_MATCHING

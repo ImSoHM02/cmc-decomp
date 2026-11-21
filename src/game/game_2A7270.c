@@ -1164,8 +1164,8 @@ extern "C" void func_002AA4B0(Scene *scene, s32 light) {
         }
         scene_set_blend_mode(g_scene, 0);
         g_scene->context->setTexEnable(0, false);
-        g_scene->context->vfunc25C(4);
-        g_scene->context->vfunc264(5);
+        g_scene->context->setBlendSrcMode(4);
+        g_scene->context->setBlendDestMode(5);
         g_scene->context->setDepthTestEnable(true);
         g_scene->context->setClippingEnable(true);
     }

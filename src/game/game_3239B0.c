@@ -1,7 +1,7 @@
 /* The stage lights and the effects list: the light set g_light_set (64 slots, built by
  * __ct__11UnkLightSet), each light's Alchemy attributes and colour animation, and the effects of
  * the stage entries (effect_list_set_entry, effect_list_show). Later in the unit come the scene clear colour
- * (scene_set_clear_color), the board marker that follows an actor's cell (func_00328AE0) and the
+ * (scene_set_clear_color), the board marker that follows an actor's cell (board_marker_move_to_actor) and the
  * cursor hit test on the actors' board footprints (board_cursor_hit_test). Between them sit two attack
  * helpers (battle_attack_states_reset, battle_attack_face_actors) and the board cell helpers; the unit ends with actor
  * pose and clip helpers (actor_restore_pose, actor_id_table, actor_clip_release). */
@@ -163,7 +163,7 @@ s32 stage_lights_build_scene(void);
 
 s32 func_003270B0(void); s32 board_cursor_move_by_pad(void); s32 board_cursor_hit_test(void);
 igVec4f cell_snap(Actor *actor);
-void func_00328AE0(s32 id); BoardCell *board_cell_under(Board *board, UnkWorldPos pos); void board_marker_place_entries(s32 index, s32 place);
+void board_marker_move_to_actor(s32 id); BoardCell *board_cell_under(Board *board, UnkWorldPos pos); void board_marker_place_entries(s32 index, s32 place);
 s32 board_markers_update(void);   
 s32 actor_clip_load_step(void); s32 script_file_load_step(void); void actor_clip_release(Actor *actor, s32 slot);
 void *int_list_pair_delete(void *p, s32 flags);
@@ -1134,7 +1134,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_cursor_hit_test);
 /* Moves the board marker onto actor id's cell (g_board_marker.selectedActor's when it is not
  * 0xFFFF): when the cell changed, stores the cell and its height and puts both marker poses at
  * its centre, 0.4 above the cell. */
-void func_00328AE0(s32 id) {
+void board_marker_move_to_actor(s32 id) {
     if (g_board_marker.selectedActor != 0xFFFF) {
         id = g_board_marker.selectedActor;
     }
@@ -1165,7 +1165,7 @@ void func_00328AE0(s32 id) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328AE0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_marker_move_to_actor);
 #endif
 
 #ifdef NON_MATCHING

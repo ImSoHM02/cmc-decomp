@@ -1332,7 +1332,7 @@ void func_00364D50(u8 index) {
 
 /* Clears cell flag 0x80 and, for a card whose kind (bits 12-14 of its record in D_0041AB90) is
  * 3, runs board_mark_effect_direction on actor `index` twice (0, then 1). Card 0x115 picks its record by
- * level, as func_00349300 does. */
+ * level, as battle_screen_actor_effect_text does. */
 #ifdef NON_MATCHING
 void board_effect_direction_update(u8 index) {
     Actor *actor = &g_board_actors[index];

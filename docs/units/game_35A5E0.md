@@ -525,7 +525,7 @@ Called from 1 function in other units (game_3A63C0). Calls [`board_effect_range_
 
 `0x364D60`, 368 bytes, guarded (85.4%).
 
-Clears cell flag 0x80 and, for a card whose kind (bits 12-14 of its record in D_0041AB90) is 3, runs board_mark_effect_direction on actor `index` twice (0, then 1). Card 0x115 picks its record by level, as func_00349300 does.
+Clears cell flag 0x80 and, for a card whose kind (bits 12-14 of its record in D_0041AB90) is 3, runs board_mark_effect_direction on actor `index` twice (0, then 1). Card 0x115 picks its record by level, as battle_screen_actor_effect_text does.
 
 Called by [`board_update`](#board_update). Called from 3 functions in other units (game_3BC880).
 

@@ -16275,13 +16275,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", readFilePostProcess__7igG
    or -1 when the group refused it. */
 extern "C" int func_00214250(igGroup* group, igNode* child) {
     int count = group->_childList ? group->_childList->_count : 0;
-    if (group->vfunc84(count, child)) {
+    if (group->insertChild(count, child)) {
         return count + 1;
     }
     return -1;
 }
 
-bool igGroup::vfunc84(int index, igNode* child) {
+bool igGroup::insertChild(int index, igNode* child) {
     if (child == NULL) {
         return false;
     }
@@ -17666,7 +17666,7 @@ bool igMorphBase::vfunc54(IG_GFX_DRAW primType, unsigned int numPrims, unsigned 
         if (_stripLengths == NULL) {
             _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
         }
-        _stripLengths->vfunc54(numPrims, 0x20, 0);
+        _stripLengths->configure(numPrims, 0x20, 0);
     }
     return true;
 }
@@ -18372,7 +18372,7 @@ void igNode::vfunc78(igGroup* group) {
     for (i = getParentCount() - 1; i >= 0; i--) {
         igGroup* parent = (igGroup*)getParent(i);
         igNodeList* children = parent->_childList;
-        parent->vfunc84(children->find(this), group);
+        parent->insertChild(children->find(this), group);
         func_00214590(parent, this);
     }
     func_00214250(group, this);
@@ -18601,8 +18601,8 @@ extern "C" void func_002234B0(UnkTransformNode* node) {
         D_00473E98->setTexture(texture);
         igNewRef<igImage> image(NULL);
         func_00113D50(texture, image, 0);
-        image->vfunc68(1);
-        image->vfunc6C(1);
+        image->setPx(1);
+        image->setPy(1);
         image->setFormat(IG_GFX_TEXTURE_FORMAT_RGB_888_24);
         image->vfunc74();
         unsigned char* pixels = image->_pImage;
@@ -20550,7 +20550,7 @@ extern "C" void func_0013A500(igDataList* list, int index, int count, void* item
    sorted place, the time goes into _times at the same index. */
 extern "C" void func_0022B160(UnkTimedSwitch* node, igNode* child, double time) {
     int index = func_0022B3D0(node->_times, time);
-    if (node->vfunc84(index, child)) {
+    if (node->insertChild(index, child)) {
         func_0013A500(node->_times, index, 1, &time, sizeof(double));
     }
 }
@@ -22260,12 +22260,12 @@ void igVertexArrayHelper::vfunc84(igVertexArray* source, igRef<igVertexArray>* v
     (*vertices)->configure(&format, unique->_count, usage, NULL);
     indices->instantiate(func_00160E30(this));
     if (unique->_count < 0x10000) {
-        (*indices)->vfunc54(count, usage, IG_GFX_INDEX_SIZE_16_BIT, NULL);
+        (*indices)->configure(count, usage, IG_GFX_INDEX_SIZE_16_BIT, NULL);
         for (int i = 0; i < count; i++) {
             (*indices)->setIndex16(i, remap->get(i));
         }
     } else {
-        (*indices)->vfunc54(count, usage, IG_GFX_INDEX_SIZE_32_BIT, NULL);
+        (*indices)->configure(count, usage, IG_GFX_INDEX_SIZE_32_BIT, NULL);
         for (int i = 0; i < count; i++) {
             (*indices)->setIndex32(i, remap->get(i));
         }
@@ -22630,7 +22630,7 @@ void igVertexArrayHelper::vfuncB0(igIndexArray* indices) {
         }
         i += 3;
     }
-    indices->vfunc58(remaining, indices->_usageFlags, indices->_dataSize, NULL);
+    indices->reconfigure(remaining, indices->_usageFlags, indices->_dataSize, NULL);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB0__19igVertexArrayHelperFP12igIndexArray);

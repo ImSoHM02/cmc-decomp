@@ -615,12 +615,12 @@ void script_op_tile_side_bonuses(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
 #ifdef NON_MATCHING
 /* Battle opcode (step g_script_data.step), a debug editor of g_tile_side_bonus, the twin of
- * script_op_415F10_14 for g_tile_side_value. Step 0 shows tile g_battle_state.vars.unk14E in
+ * script_op_edit_tile_side_value for g_tile_side_value. Step 0 shows tile g_battle_state.vars.unk14E in
  * window 0; step 1 steps the tile (pad 0x800/0x400, wrapping at 64), moves side 0's cursor over
  * the row's columns (0x20/0x80), changes g_tile_side_bonus[tile][column] by one (0x10 up to 100,
  * 0x40 down to 0) and redraws it and the bonus table (script_op_tile_side_bonuses, object 9), and
  * leaves on 0x2000. */
-extern "C" s32 script_op_415F10_13(void) {
+extern "C" s32 script_op_edit_tile_side_bonus(void) {
     s32 i = 0;
     BattleObj *obj = g_battle_mgr->objs[i];
     WindowMenu *side = g_battle_mgr->menus[0];
@@ -712,7 +712,7 @@ extern "C" s32 script_op_415F10_13(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_13);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_tile_side_bonus);
 #endif
 
 /* Battle opcode (step g_script_data.step), a debug editor of g_tile_side_value for the tile of the
@@ -722,7 +722,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_13);
  * and redraws it and the value table (script_op_cell_side_values, object 8), and leaves on
  * 0x2000. The object index is a local: the game copies the
  * manager pointer (`addu v0, v1, zero`) before loading objs[0], as a zero index in a register. */
-extern "C" s32 script_op_415F10_14(void) {
+extern "C" s32 script_op_edit_tile_side_value(void) {
     s32 i = 0;
     BattleObj *obj = g_battle_mgr->objs[i];
     WindowMenu *side = g_battle_mgr->menus[0];

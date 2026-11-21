@@ -356,7 +356,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_add_attack_moves);
 
 /* Adds to `out` one move per target of actor `index`'s card effect (its D_0041AB90 record: the
  * type in the low nibble, the target form in bits 1-3 of byte 1; card 0x115 picks its record by
- * level as func_00349300 does): flags 9 on a live actor actor_card_effect_can_target accepts, 0x49 for forms
+ * level as battle_screen_actor_effect_text does): flags 9 on a live actor actor_card_effect_can_target accepts, 0x49 for forms
  * 1-2, and 0xC9/0x1C9/0x2C9/0x3C9 for form 3, one per direction (bits 8-9), with the
  * direction's cell in D_004934EF/D_004934F0. Returns the number added, 0 for card info bit 3.
  * Flag 8 (an effect move) is known only from here and ai_decide_queued_order's order kind 4. */

@@ -204,11 +204,11 @@ public:
     virtual void vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex); /* 0x250 */ /* hand: alch5 */
     virtual void setBlendingEnabled(bool enabled); /* 0x254 */ /* hand: igref1 */
     virtual bool getBlendingEnabled(); /* 0x258 */ /* hand: alch5 */
-    virtual void vfunc25C(int arg); /* 0x25C */ /* hand: igref1 */
-    virtual IG_GFX_BLENDING_FUNCTION vfunc260(); /* 0x260 */ /* hand: alch5 */
-    virtual void vfunc264(int arg); /* 0x264 */ /* hand: igref1 */
-    virtual IG_GFX_BLENDING_FUNCTION vfunc268(); /* 0x268 */ /* hand: alch5 */
-    virtual void vfunc26C(int src, int dest); /* 0x26C */ /* hand: alch19 */
+    virtual void setBlendSrcMode(int arg); /* 0x25C */ /* hand: igref1 */
+    virtual IG_GFX_BLENDING_FUNCTION getBlendSrcMode(); /* 0x260 */ /* hand: alch5 */
+    virtual void setBlendDestMode(int arg); /* 0x264 */ /* hand: igref1 */
+    virtual IG_GFX_BLENDING_FUNCTION getBlendDestMode(); /* 0x268 */ /* hand: alch5 */
+    virtual void setBlendFunction(int src, int dest); /* 0x26C */ /* hand: alch19 */
     virtual void vfunc270(bool enabled); /* 0x270 signature from 1027D0's calls */ /* hand: vtab8 (func_001BD910) */
     virtual bool vfunc274(); /* 0x274 */ /* hand: alch5 */
     virtual void setStencilRefVal(int value); /* 0x278 */ /* hand: alch19 */

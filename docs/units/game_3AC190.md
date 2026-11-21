@@ -116,11 +116,15 @@ Script opcode: only fetches message table 11 kind 2 (msg_get) and drops it.
 
 Listed in `jtbl_004243C0`. Calls in other units [`msg_get`](game_30A050.md#msg_get).
 
-### `script_op_4243C0_74`
+### `script_op_move_stage_id_along_line`
 
 `0x3AC280`, 1520 bytes, asm.
 
-Script opcode (asm only): moves the stage entries with the id special_id_get(op[0..1]) (xform_move_to) to a point on the line through g_current_actor's cell. It looks along the actor's row (left, then right) and column (one way, then the other) for cells with cell flag 0x80 (the line of a direction-form effect, see board_mark_effect_direction), takes the ends of the line it finds, and puts the entries op[2] / op[3] of the way from one end to the other, at 1.25 times the height of the cell there. Four operand bytes. Which ends it takes is read only from a damaged m2c draft (unset float registers), so it keeps its placeholder.
+Script opcode: moves the stage entries with the id special_id_get(op[0..1]) (xform_move_to) to the point op[2] / op[3] of the way along the line of cells with flag 0x80 (the line of a direction-form effect, see board_mark_effect_direction) that starts at g_current_actor's cell, at 1.25 times the height of the cell under that point; four operand bytes.
+
+- It looks for flagged cells in the actor's row to the left, then to the right, then in its column towards z 0, then away from it, and takes the first direction with any.
+
+- The line runs from the actor cell's edge on that side (1 or 9 units into the 10-unit cell, centred on the other axis) to the far edge of the farthest flagged cell in that direction; the scan does not stop at an unflagged cell.
 
 Listed in `jtbl_004243C0`. Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`special_id_get`](game_2AB7A0.md#special_id_get), [`xform_move_to`](game_2AFC10.md#xform_move_to).
 
@@ -150,7 +154,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`flag_set`](game_317E20.md#flag
 
 `0x3ACF90`, 816 bytes, guarded (99.2%).
 
-Script opcode: sorts the card of the actor actor_resolve_code(0xFE) by its D_0041AB90 type and sub-type and sets registers 0-2 to 0x83, 0x11 or 0x12, 0; returns 1.
+Script opcode: sorts the card of the actor actor_resolve_code(0xFE) by its D_0041AB90 type and sub-type and sets registers 0-2 to 0x83, 0x11 or 0x12, 0; returns 1. Register 1 is set only for types 6 and 7 (type 7 with sub-type bit 0x20 or 0x40 always 0x11) and keeps its old value for the other types. For type 7 sub-type 5 it is 0x11 when either value of the record's D_00423AC0 pair (index at 0x07) is positive, else 0x12, so 0x11 likely marks an effect that raises a value and 0x12 one that lowers it; not checked against the effect texts, so no name.
 
 Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 

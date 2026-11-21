@@ -105,7 +105,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_side_var_copy` | range test against two compares | fine | `which == 3 \|\| which == 2`, folded by ours. |
 | `light_set_alpha`, `anim_track_create_anim`, `anim2d_key_apply_image` | stack addresses | fine | Two locals in swapped slots. |
 | `sprite_animate_corner_color` | `?alt` | fine | The clamps read in full; `first` and `last` agree. |
-| `func_00349300` | a mask's place | fine | `text` is `u16`; masked at the merge in ours, at the compare in the game. |
+| `battle_screen_actor_effect_text` | a mask's place | fine | `text` is `u16`; masked at the merge in ours, at the compare in the game. |
 | `anim2d_res_on_loaded`, `anim2d_res_on_loaded_mark` | `ltu` against `lt` | fine | Two `u16`s: the game's `slt` on zero-extended values, our compiler's `sltu`. |
 | `actor_level_reached` | `ltu` against `lt` | fine | A byte against a 4-bit field. |
 | `ai_crit22_score` | one compare only in ours | fine | The compare against 0 is the game's own (comment in the C); both `abs` tests read. |

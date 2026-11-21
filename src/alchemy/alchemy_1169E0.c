@@ -10470,7 +10470,7 @@ int igAliasMemoryPool::vfunc6C() {
 /* Turns the allocation lock on (a new igSemaphore from the pool this object came from, set up
    through its slot 0x54; kept when one exists) or off (the old lock is taken once, then gets
    slot 0x58 and is released). Succeeds. */
-igResult igAliasMemoryPool::vfunc80(bool enable) {
+igResult igAliasMemoryPool::setAutoLock(bool enable) {
     if (enable == false) {
         igRef<igSemaphore> lock = _allocationLock;
         _allocationLock = NULL;
@@ -10689,7 +10689,7 @@ unsigned int igAliasMemoryPool::getBlockSize(void* block) {
 
 /* Prints the pool's statistics under an optional title, with its own sizes and the aliased
    pool's name. */
-void igAliasMemoryPool::vfunc148(const char* title) {
+void igAliasMemoryPool::printStatistics(const char* title) {
     if (title && *title) {
         func_00164010(D_004294F0, title);
         func_00164260();
@@ -11396,7 +11396,7 @@ extern "C" void func_00135FF0(igArkCore* core) {
     for (i = 0; i < count; i++) {
         pool = D_00470AB8->_data[i];
         if (pool) {
-            pool->vfunc80(false);
+            pool->setAutoLock(false);
             igEventTracker* tracker = pool->getEventTracker();
             if (tracker) {
                 func_0013FC50(tracker, 0);
@@ -11407,7 +11407,7 @@ extern "C" void func_00135FF0(igArkCore* core) {
     for (i = 0; i < count; i++) {
         pool = D_00470AB0->_data[i];
         if (pool) {
-            pool->vfunc80(false);
+            pool->setAutoLock(false);
             igEventTracker* tracker = pool->getEventTracker();
             if (tracker) {
                 func_0013FC50(tracker, 0);
@@ -18129,11 +18129,11 @@ igResult igMediaFile::open(OpenMode mode) {
         }
         if (_media != previous) {
             if (previous) {
-                previous->vfunc58((int)_fileHandle);
+                previous->freeHandle((int)_fileHandle);
             }
-            _fileHandle = (void*)_media->vfunc54();
+            _fileHandle = (void*)_media->allocHandle();
         }
-        result = _media->vfunc5C((int)_fileHandle, igStringRef(path), _openMode);
+        result = _media->open((int)_fileHandle, igStringRef(path), _openMode);
         if (result == D_0042B270) {
             break;
         }
@@ -18148,18 +18148,18 @@ igResult igMediaFile::open(OpenMode mode) {
             }
         }
         if (_media) {
-            _media->vfunc58((int)_fileHandle);
+            _media->freeHandle((int)_fileHandle);
             _media = NULL;
         }
         return D_0042B278;
     }
-    _media->vfunc70(_fileHandle, 0, 2);
-    _fileSize = _media->vfunc74(_fileHandle);
-    _media->vfunc70(_fileHandle, 0, 0);
+    _media->seek(_fileHandle, 0, 2);
+    _fileSize = _media->tell(_fileHandle);
+    _media->seek(_fileHandle, 0, 0);
     if (!_isBinary) {
         func_0014E750(this, _fileSize);
         if (_fileSize > 0) {
-            int read = _media->vfunc68(_fileHandle, _fBuf, _fileSize);
+            int read = _media->read(_fileHandle, _fBuf, _fileSize);
             if (read != _fileSize) {
                 _fileSize = read;
                 func_0014E750(this, read);
@@ -18184,8 +18184,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", open__11igMediaFileFQ26ig
 void igMediaFile::close() {
     if (_isOpen) {
         flush();
-        _media->vfunc60(_fileHandle);
-        _media->vfunc58((int)_fileHandle);
+        _media->close(_fileHandle);
+        _media->freeHandle((int)_fileHandle);
         _media = NULL;
         _fileHandle = (void*)-1;
         func_00160D80(this, _fBuf);
@@ -18274,10 +18274,10 @@ int igMediaFile::read(void* buffer, int size, int count) {
     }
     bytes = size * count;
     if (_isBinary == true) {
-        int read = _media->vfunc68(_fileHandle, buffer, count * size);
+        int read = _media->read(_fileHandle, buffer, count * size);
         int got = read / size;
         if (read != got * size) {
-            _media->vfunc70(_fileHandle, got * size - read, 1);
+            _media->seek(_fileHandle, got * size - read, 1);
         }
         return got;
     }
@@ -18301,7 +18301,7 @@ int igMediaFile::vfunc68(void* buffer, int count, int (*callback)(int, int), int
         callback(arg, -1);
     }
     if (_isBinary == true) {
-        _media->vfunc6C(_fileHandle, buffer, count, (void*)callback, arg);
+        _media->readAsync(_fileHandle, buffer, count, (void*)callback, arg);
     }
     return callback(arg, read(buffer, 1, count));
 }
@@ -18316,9 +18316,9 @@ int igMediaFile::write(const void* buffer, int size, int count) {
     }
     if (_isBinary == true) {
         if (_openMode == kAppendBinary) {
-            _media->vfunc70(_fileHandle, 0, 2);
+            _media->seek(_fileHandle, 0, 2);
         }
-        return _media->vfunc64(_fileHandle, buffer, count * size) / size;
+        return _media->write(_fileHandle, buffer, count * size) / size;
     }
     bytes = size * count;
     if (_openMode == kAppend) {
@@ -18337,8 +18337,8 @@ int igMediaFile::flush() {
         return 0;
     }
     if (_write) {
-        _media->vfunc70(_fileHandle, 0, 0);
-        _media->vfunc64(_fileHandle, _fBuf, _fileSize);
+        _media->seek(_fileHandle, 0, 0);
+        _media->write(_fileHandle, _fBuf, _fileSize);
     }
     return 0;
 }
@@ -18514,7 +18514,7 @@ int igMediaFile::puts(const char* s) {
 int igMediaFile::seek(int offset, int whence) {
     if (_isBinary) {
         int start = tell();
-        if (_media->vfunc70(_fileHandle, offset, whence)) {
+        if (_media->seek(_fileHandle, offset, whence)) {
             return 0;
         }
         int now = tell();
@@ -19669,7 +19669,7 @@ igResult igMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
 
 /* Prints the pool's statistics: the title line when the title is non-empty, then the values of
    slots 0xB4, 0xB8 and 0xA0 on one line. */
-void igMemoryPool::vfunc148(const char* title) {
+void igMemoryPool::printStatistics(const char* title) {
     if (title && *title) {
         func_00164010(D_004294F0, title);
         func_00164260();
@@ -19986,7 +19986,7 @@ extern "C" unsigned long func_00153DC0() {
 
 /* Base body of slot 0x80 (an option switch the arena pool keeps in _poolOptionFlags): fails
    without doing anything. */
-igResult igMemoryPool::vfunc80(bool enable) {
+igResult igMemoryPool::setAutoLock(bool enable) {
     return D_0042B278;
 }
 
@@ -20361,7 +20361,7 @@ void igNamedPoolTable::vfunc98() {
     for (i = 0; i < 40; i++, record++) {
         if (record->_key != NULL && (record->_key->_refCount & 0x7FFFFF) == 1) {
             if (record->_key->getAllocedBytes()) {
-                record->_key->vfunc148(NULL);
+                record->_key->printStatistics(NULL);
                 if (ig_object_is_of_type(record->_key, igArenaMemoryPool::_Meta)) {
                     func_00170EE0((igArenaMemoryPool*)record->_key);
                 }
@@ -20602,7 +20602,7 @@ void igNamedPoolTable::vfuncC8(int index) {
             record->_key = NULL;
             if ((pool->_refCount & 0x7FFFFF) == 1) {
                 if (pool->getAllocedBytes()) {
-                    pool->vfunc148(NULL);
+                    pool->printStatistics(NULL);
                 }
                 pool->deactivate();
                 if (record->_flags88 & 1) {
@@ -21087,7 +21087,7 @@ void igNamedPoolTable::vfuncF8(const char* title, igMemoryPool* pool) {
         func_00164010(D_004294F0, title);
         func_00164260();
     }
-    pool->vfunc148(NULL);
+    pool->printStatistics(NULL);
     if (first != -1) {
         func_00164010(D_0042AA20, D_003F02C0[first], first);
         func_00164260();
@@ -24954,7 +24954,7 @@ extern "C" void func_00164CA0(igQueue* queue) {
             thread->vfuncA8();
         }
         if (thread->vfunc78()) {
-            D_00470B30->vfunc54()->vfunc58(thread);
+            D_00470B30->getCurrentThread()->vfunc58(thread);
         }
         igObjectRef::release(thread);
     }
@@ -27862,7 +27862,7 @@ igResult igThread::vfuncC4(Priority priority) {
     return D_0042B270;
 }
 
-void igThreadManager::vfunc58(igThread* thread) {
+void igThreadManager::addThread(igThread* thread) {
     thread->_refCount++;
     _sema->vfunc84();
     igNonRefCountedThreadList* list = _threadList;
@@ -27877,7 +27877,7 @@ void igThreadManager::vfunc58(igThread* thread) {
 }
 
 /* Removes a thread from the manager's list, under the semaphore. */
-void igThreadManager::vfunc5C(igThread* thread) {
+void igThreadManager::removeThread(igThread* thread) {
     _sema->vfunc84();
     int index = _threadList->find(thread);
     if (index >= 0) {
@@ -27896,13 +27896,13 @@ extern "C" void func_0016DAA0() {
     igRef<igThread> thread(igThread::instantiateFromPool(func_001523F0()), igTakeOver);
     thread->_isMaster = true;
     thread->vfuncD4();
-    D_00470B30->vfunc58(thread);
+    D_00470B30->addThread(thread);
 }
 
 /* Shuts the thread manager down: drops the calling thread from it, then releases both. */
 extern "C" void func_0016DB50() {
-    igThread* thread = D_00470B30->vfunc54();
-    D_00470B30->vfunc5C(thread);
+    igThread* thread = D_00470B30->getCurrentThread();
+    D_00470B30->removeThread(thread);
     igObjectRef::release(thread);
     igObjectRef::release(D_00470B30);
     D_00470B30 = NULL;
@@ -28616,7 +28616,7 @@ extern "C" char* func_001713F0(char* buffer, int size, int value, igMetaEnum* me
     return buffer;
 }
 
-void igArenaMemoryPool::vfunc148(const char* title) {
+void igArenaMemoryPool::printStatistics(const char* title) {
     char flags[256];
     char checkLevel[64];
     char messageLevel[64];
@@ -28905,7 +28905,7 @@ void igArenaMemoryPool::activate() {
         _isActive = true;
         _poolPreSized = 0;
         if (_poolOptionFlags & 8) {
-            vfunc80(true);
+            setAutoLock(true);
         }
         if (_preSize) {
             freeBlock(allocDefault(16));
@@ -28989,9 +28989,9 @@ int igArenaMemoryPool::vfunc6C() {
 
 extern "C" void ig_arena_memory_pool_set_pool_option_flags(igArenaMemoryPool* pool, int flags);
 
-/* Enables or disables the allocation lock, as igAliasMemoryPool::vfunc80, after setting or
+/* Enables or disables the allocation lock, as igAliasMemoryPool::setAutoLock, after setting or
    clearing pool option 8 through ig_arena_memory_pool_set_pool_option_flags. */
-igResult igArenaMemoryPool::vfunc80(bool enable) {
+igResult igArenaMemoryPool::setAutoLock(bool enable) {
     ig_arena_memory_pool_set_pool_option_flags(this, enable ? _poolOptionFlags | 8 : _poolOptionFlags & ~8);
     if (enable == false) {
         igRef<igSemaphore> lock = _allocationLock;
@@ -30516,10 +30516,10 @@ void igMallocMemoryPool::activate() {
     _isActive = true;
 }
 
-/* Enables or disables the allocation lock, as igAliasMemoryPool::vfunc80; the disable path
+/* Enables or disables the allocation lock, as igAliasMemoryPool::setAutoLock; the disable path
    clears the reference a second time after the lock's calls (its load, release and store are in
    the game's code; ruling codekept1). */
-igResult igMallocMemoryPool::vfunc80(bool enable) {
+igResult igMallocMemoryPool::setAutoLock(bool enable) {
     if (enable == false) {
         igRef<igSemaphore> lock = _allocationLock;
         _allocationLock = NULL;
@@ -30979,7 +30979,7 @@ unsigned int igMallocMemoryPool::getBlockSize(void* block) {
 
 /* Prints the pool's statistics under an optional title: allocated bytes, high-water marks,
    allocation and free counts, the maximum size and the message level. */
-void igMallocMemoryPool::vfunc148(const char* title) {
+void igMallocMemoryPool::printStatistics(const char* title) {
     char buffer[64];
     if (title && *title) {
         func_00164010(D_004294F0, title);
@@ -33521,7 +33521,7 @@ void igPsx2Media::resetFields(bool reset) {
     }
 }
 
-int igPsx2Media::vfunc54() {
+int igPsx2Media::allocHandle() {
     _sema->wait(true);
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
     if (pool->_freeCount == 0) {
@@ -33545,7 +33545,7 @@ int igPsx2Media::vfunc54() {
 
 /* Frees file handle index under the lock: it goes on the pool's free list, which grows by 8 when
    full. */
-void igPsx2Media::vfunc58(int index) {
+void igPsx2Media::freeHandle(int index) {
     _sema->wait(true);
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
     if (index < pool->_capacity && index >= 0) {
@@ -33652,7 +33652,7 @@ extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int comman
 /* Opens a file on the IOP under the lock: handle index gets the device path of name
    (func_00189B90) and the mode, and the path is sent to the file server; fails when the server
    returns a negative descriptor. */
-igResult igPsx2Media::vfunc5C(int index, const igStringRef& name, int mode) {
+igResult igPsx2Media::open(int index, const igStringRef& name, int mode) {
     _sema->wait(true);
     igPsx2MediaHandle* entry = ((igPsx2MediaHandlePool*)_handlePool)->get(index);
     func_00189B90(this, index, name);
@@ -33690,12 +33690,12 @@ igResult igPsx2Media::vfunc5C(int index, const igStringRef& name, int mode) {
     return fd < 0 ? D_0042B278 : D_0042B270;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__11igPsx2MediaFiRC11igStringRefi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", open__11igPsx2MediaFiRC11igStringRefi);
 #endif
 
 extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int command, int value, int* receive, int wait);
 /* Closes a file handle on the IOP (RPC command 3) under the lock. */
-void igPsx2Media::vfunc60(void* handle) {
+void igPsx2Media::close(void* handle) {
     int receive;
     _sema->wait(true);
     func_001893F0(_connection, 3, ((igPsx2MediaHandlePool*)_handlePool)->get((int)handle)->_fd, &receive, 1);
@@ -33706,7 +33706,7 @@ extern "C" void SyncDCache(void* start, void* end);
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
 /* Writes size bytes to a file handle through the IOP under the lock; a buffer that is not
    64-byte aligned is staged through a 32 KB write buffer. */
-int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
+int igPsx2Media::write(void* handle, const void* buffer, int size) {
     _sema->wait(true);
     unsigned int* command = (unsigned int*)_commandBuffer;
     int* receive = (int*)(_commandBuffer + 16);
@@ -33773,7 +33773,7 @@ extern "C" int func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int
 extern "C" int func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int size, void* callback, int command, int data, int* result);
 /* Reads size bytes from a file handle and waits for them: starts the read with the calling
    thread's id to wake, then sleeps until the read completes. Returns the bytes read. */
-int igPsx2Media::vfunc68(void* handle, void* buffer, int size) {
+int igPsx2Media::read(void* handle, void* buffer, int size) {
     int result;
     _sema->wait(true);
     result = 0;
@@ -33785,7 +33785,7 @@ int igPsx2Media::vfunc68(void* handle, void* buffer, int size) {
 
 /* Starts a read of size bytes from a file handle under the lock, calling callback with data when
    it completes. */
-void igPsx2Media::vfunc6C(void* handle, void* buffer, int size, void* callback, int data) {
+void igPsx2Media::readAsync(void* handle, void* buffer, int size, void* callback, int data) {
     _sema->wait(true);
     func_0018A3B0(this, handle, buffer, size, callback, 3, data, NULL);
     _sema->signal();
@@ -33793,7 +33793,7 @@ void igPsx2Media::vfunc6C(void* handle, void* buffer, int size, void* callback, 
 
 /* Seeks a file handle on the IOP (RPC command 4) under the lock; 0, or -1 when the server
    reports an error. */
-int igPsx2Media::vfunc70(void* handle, int offset, int whence) {
+int igPsx2Media::seek(void* handle, int offset, int whence) {
     _sema->wait(true);
     unsigned int* command = (unsigned int*)_commandBuffer;
     int* receive = (int*)(_commandBuffer + 16);
@@ -33808,7 +33808,7 @@ int igPsx2Media::vfunc70(void* handle, int offset, int whence) {
 
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
 /* Returns a file handle's position: a seek by 0 from the current place (RPC command 4). */
-int igPsx2Media::vfunc74(void* handle) {
+int igPsx2Media::tell(void* handle) {
     _sema->wait(true);
     unsigned int* command = (unsigned int*)_commandBuffer;
     int* receive = (int*)(_commandBuffer + 16);
@@ -33918,7 +33918,7 @@ igResult igPsx2Semaphore::wait(bool block) {
     }
     int result;
     if (block) {
-        igPsx2Thread* thread = (igPsx2Thread*)D_00470B30->vfunc54();
+        igPsx2Thread* thread = (igPsx2Thread*)D_00470B30->getCurrentThread();
         func_0018BA60(thread);
         result = WaitSema(_semaID);
         func_0018BAA0(thread);
@@ -34189,7 +34189,7 @@ igResult igPsx2Thread::vfunc70() {
     param.stackSize = _stackSize;
     param.initPriority = _priority / 2;
     param.gpReg = D_00476670;
-    D_00470B30->vfunc58(this);
+    D_00470B30->addThread(this);
     _threadID = CreateThread(&param);
     if (_threadID < 0) {
         _threadID = -1;
@@ -34201,7 +34201,7 @@ igResult igPsx2Thread::vfunc70() {
     _threadDoneSema->create();
     _threadID = StartThread(_threadID, this);
     if (_threadID == -1) {
-        D_00470B30->vfunc5C(this);
+        D_00470B30->removeThread(this);
         _threadDoneSema->destroy();
         return D_0042B278;
     }
@@ -34277,7 +34277,7 @@ extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result) {
 
 /* igPsx2ThreadManager slot 0x54: the calling thread's igThread, found in _threadList by the
    kernel thread id; the thread runs at priority 1 during the search. */
-igThread* igPsx2ThreadManager::vfunc54() {
+igThread* igPsx2ThreadManager::getCurrentThread() {
     int priority;
     igThread* thread;
     int id;
@@ -34295,7 +34295,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BB50);
 #ifdef NON_MATCHING
 /* 10 diffs: registers (id s1 and index s0; the target has id s0 and index s1). See
    docs/hard-functions.md (alch136). */
-void igPsx2ThreadManager::vfunc58(igThread* thread) {
+void igPsx2ThreadManager::addThread(igThread* thread) {
     int priority;
     igNonRefCountedThreadList* list;
     int id;
@@ -34314,11 +34314,11 @@ void igPsx2ThreadManager::vfunc58(igThread* thread) {
     ChangeThreadPriority(id, priority);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__19igPsx2ThreadManagerFP8igThread);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", addThread__19igPsx2ThreadManagerFP8igThread);
 #endif
 
 /* Removes a thread from the manager's list, at raised thread priority. */
-void igPsx2ThreadManager::vfunc5C(igThread* thread) {
+void igPsx2ThreadManager::removeThread(igThread* thread) {
     int priority;
     int id;
     int index;

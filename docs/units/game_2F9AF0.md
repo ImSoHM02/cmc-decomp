@@ -213,11 +213,17 @@ Calls battle_side_set_color for side op[0] with the 16-bit op[1..2], op[3..4] an
 
 Listed in `D_00416240`. Calls in other units [`battle_side_set_color`](game_378090.md#battle_side_set_color).
 
-### `script_op_416240_2`
+### `script_op_side_list_input`
 
 `0x2FA910`, 944 bytes, guarded (97.3%).
 
-Multi-step opcode: marks object op[0] (bit 2 of its flags) on the first step, then follows the pad: op[2..1] says which buttons count. Returns 1 past the operands when the side's value changed or a counted button is held, 0x81 after a jump by op[4..3] or op[6..5].
+Multi-step opcode, the pad step of a side record's list (menus[op[0]]): marks object op[0] (bit 2 of its flags) on the first step, selects the pads by the low five bits of the mask op[2..1] and returns 0x80 each frame until a button it counts is pressed.
+
+- The d-pad moves the cursor (mask 0x20: battle_side_move_cursor_wrap, else 0x800: battle_side_move_cursor_paged, else battle_side_move_cursor); a move returns 1 past the seven operand bytes with 0x20, or with 0x8000 set.
+
+- 0x4000 jumps by op[4..3] with side sound 0 and 0x2000 by op[6..5] with sound 1 (when the jump goes anywhere), both returning 0x81. Under g_script_options.skipWait it sets the position to op[6..5] + 5 at once and returns 1: the game assigns there (sw) where the 0x2000 path adds.
+
+- Mask bits 0x40 / 0x80 return 1 on pressed bit 8 / 1, and 0x100 / 0x200 / 0x400 on the held buttons 0xC00 / 0x300 / 0x9000.
 
 Listed in `D_00416240`. Calls in other units [`pad_select`](game_2A7270.md#pad_select), [`battle_side_play_sound`](game_378090.md#battle_side_play_sound), [`battle_side_move_cursor`](game_378090.md#battle_side_move_cursor), [`battle_side_move_cursor_wrap`](game_378090.md#battle_side_move_cursor_wrap), [`battle_side_move_cursor_paged`](game_378090.md#battle_side_move_cursor_paged).
 

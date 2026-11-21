@@ -1113,8 +1113,8 @@ void func_003406A0(ssExBlendFunctionAttr *self, igVisualContext *context);
    finds the context's "igMultiTextureExt" extension (D_005032E8) on first use, then passes it
    to func_001B8B80 with 0. NonMatching: one argument-move pair and v0/v1; see docs/hard-functions.md */
 void func_003406A0(ssExBlendFunctionAttr *self, igVisualContext *context) {
-    self->setSrc(context->vfunc260());
-    self->setDst(context->vfunc268());
+    self->setSrc(context->getBlendSrcMode());
+    self->setDst(context->getBlendDestMode());
     if (D_005032E8 == NULL) {
         D_005032E8 = context->getExtension(D_00459190);
     }
@@ -1154,7 +1154,7 @@ void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context) {
             func_001B8B90(D_005032E8, 2, 0, 2, 1, alpha, 0);
         } else {
             func_001B8B80(D_005032E8, 0);
-            ((igPsx2VisualContext *)context)->igPsx2VisualContext::vfunc26C(self->_src, self->_dst);
+            ((igPsx2VisualContext *)context)->igPsx2VisualContext::setBlendFunction(self->_src, self->_dst);
         }
     }
 }
@@ -1169,8 +1169,8 @@ void func_00340950(ssBlendFunctionAttr *self, igVisualContext *context);
 /* ssBlendFunctionAttr's 0x60 slot: as ssExBlendFunctionAttr's, with the alpha reset to 1.0
    and its own extension pointer (D_005032F8). NonMatching: as func_003406A0. */
 void func_00340950(ssBlendFunctionAttr *self, igVisualContext *context) {
-    self->setSrc(context->vfunc260());
-    self->setDst(context->vfunc268());
+    self->setSrc(context->getBlendSrcMode());
+    self->setDst(context->getBlendDestMode());
     self->_alpha = 1.0f;
     if (D_005032F8 == NULL) {
         D_005032F8 = context->getExtension(D_004591B0);
@@ -1215,7 +1215,7 @@ void func_00340A10(ssBlendFunctionAttr *self, igVisualContext *context) {
             func_001B8B90(D_005032F8, 2, 0, 2, 1, alpha, 0);
         } else {
             func_001B8B80(D_005032F8, 0);
-            ((igPsx2VisualContext *)context)->igPsx2VisualContext::vfunc26C(self->_src, self->_dst);
+            ((igPsx2VisualContext *)context)->igPsx2VisualContext::setBlendFunction(self->_src, self->_dst);
         }
     }
 }

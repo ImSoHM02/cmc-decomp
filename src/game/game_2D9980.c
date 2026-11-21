@@ -133,7 +133,7 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
 }
 extern "C" {
 extern u8 D_004933B0;
-void func_002DBD90(u8 *x, u8 *z);
+void board_cell_nearest_free(u8 *x, u8 *z);
 void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 }
 s32 script_op_actor_assign_card(void); s32 script_op_4157B0_35(void); s32 script_op_actor_swap_hp_variant(void); s32 battle_fit_target_model(void);
@@ -736,10 +736,10 @@ s32 script_op_4157B0_42(void) {
  *   and that have flag 0x200 (g_battle_player 0) or 0x400 (player 1) the one nearest by squared
  *   distance; a free given cell is kept. The two flags most likely mark each side's own cells
  *   (read38, game_37E970). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DBD90);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", board_cell_nearest_free);
 
 /* For the turn player's first card slot whose card is present and whose actor has flags bit 0 clear,
- * makes it current, moves the two board markers to the cell func_002DBD90 picks from (op[2], op[3])
+ * makes it current, moves the two board markers to the cell board_cell_nearest_free picks from (op[2], op[3])
  * (0xFF: the menu's cell) and returns 0x81; with none left, jumps by op[0..1]. */
 s32 script_op_4157B0_43(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -763,7 +763,7 @@ s32 script_op_4157B0_43(void) {
             g_actor_set.menu.index = 0;
             g_actor_set.menu.unk04 = 0;
             g_actor_set.menu.count = 1;
-            func_002DBD90(&x, &z);
+            board_cell_nearest_free(&x, &z);
             board_marker_move_to_cell(&g_board_marker, x, z);
             pos.x = g_board_marker.pos.x;
             pos.y = g_board_marker.pos.y;

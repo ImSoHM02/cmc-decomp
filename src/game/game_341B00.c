@@ -114,7 +114,7 @@ void func_00343050(MsgBuf *pkt);
 void msg_field_card_slot(MsgBuf *pkt);
 s32 func_00349090(MsgBuf *pkt);
 void func_00347920(MsgBuf *pkt, s32 arg1, Actor *rec);
-s32 func_00349300(MsgBuf *pkt, s32 arg1);
+s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1);
 s32 script_op_framed_box(MsgBuf *pkt, s32 arg1, u8 *ops);
 s32 script_op_box(MsgBuf *pkt, s32 arg1, u8 *ops);
 s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text);
@@ -964,7 +964,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_bonus_stat_diffs
 
 /* Screen op: the side bonuses of the cursor cell's tile (board_tile_side_bonus), one number per
  * side with the edited one marked (msg_buf_put_digits_marked). The board editor opcode
- * script_op_415F10_13 redraws object 9 with it after each change. The tile is vars.unk14E, or 9 / 0x30
+ * script_op_edit_tile_side_bonus redraws object 9 with it after each change. The tile is vars.unk14E, or 9 / 0x30
  * on boards 9 / 0xE when the cursor cell is blocked. Writes 0 when no side has a bonus; else 1, then
  * per side its element glyph, a position from D_00416C60 (the layout row for 1-5 sides) and the
  * bonus in 3 digits, then 0xF0 padding up to five entries (script_op_cell_side_values' layout). */
@@ -1056,7 +1056,7 @@ s32 board_cell_side_value(Board *board, s32 index, s32 side);
 extern s16 D_00416C28[6];
 }
 
-/* Screen op: the side values of the cursor cell (board_cell_side_value; script_op_415F10_14 redraws
+/* Screen op: the side values of the cursor cell (board_cell_side_value; script_op_edit_tile_side_value redraws
  * object 8 with it after each change). Writes 0 when no side is above 0; else 1, then per such side its
  * element glyph, a position from D_00416C28 (the layout row for 1, 2 or 3 sides) and the value in 3
  * digits with msg_buf_put_digits_marked at that position shifted by its digit count; then 0xF0 padding
@@ -1239,7 +1239,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_put_card_effect_t
  * check that the effect is usable (no 0x1FF pair) and it writes the record's halfword 0x0C as it
  * is, without the 0x200 that the range page adds. The same switch on that number writes the power
  * (actor 0x168), the low nibble of the record's byte 0x0B, both or nothing (msg_buf_put_signed_number with
- * 0x4284), then pads with 0x17F to three entries. Its only caller is func_00349300 (battle screen
+ * 0x4284), then pads with 0x17F to three entries. Its only caller is battle_screen_actor_effect_text (battle screen
  * op 23, for the current actor 0xFE); what the two text banks are is open, so no name yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);
 
@@ -1313,7 +1313,7 @@ s32 func_00349090(MsgBuf *pkt) {
  * group 2 at Actor_cardRecordId, the record that gives card 0x115 one name per side and rank; the
  * first of its widths adds 8 except for records 0x1E and 0x21), then that card's effect text ids
  * and numbers through func_00347920. Returns 1. */
-s32 func_00349300(MsgBuf *pkt, s32 arg1) {
+s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1) {
     s32 width;
     s32 text;
     Actor *rec = &g_board_actors[actor_resolve_code(0xFE, 0)];

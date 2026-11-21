@@ -4911,8 +4911,8 @@ void igBlendFunctionAttr::apply(igVisualContext* context) {
 /* Slot 0x60 (readFromContext): reads the source and destination factors back, and looks up the
    context's "igBlendEquationExt" the first time. */
 void igBlendFunctionAttr::readFromContext(igVisualContext* context) {
-    setSrc(context->vfunc260());
-    setDst(context->vfunc268());
+    setSrc(context->getBlendSrcMode());
+    setDst(context->getBlendDestMode());
     if (!sBlendEquationExt) {
         sBlendEquationExt = (igBlendEquationExt*)context->getExtension("igBlendEquationExt");
     }
@@ -5295,7 +5295,7 @@ void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
             igRef<igPrimLengthArray>::release(_stripLengths);
         }
         _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
-        _stripLengths->vfunc54(_primLengths->_count, 0x20, 0);
+        _stripLengths->configure(_primLengths->_count, 0x20, 0);
         for (int i = 0; i < _primLengths->_count; i++) {
             igGeometryAttr1_5::setPrimLength(i, igGeometryAttr::getPrimLength(i));
         }
@@ -5361,7 +5361,7 @@ bool igGeometryAttr1_5::setPrimitives(IG_GFX_DRAW primType, unsigned int numPrim
             _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
         }
         if (_stripLengths->_numStrips < numPrims) {
-            _stripLengths->vfunc54(numPrims, 0x20, 0);
+            _stripLengths->configure(numPrims, 0x20, 0);
         }
     }
     return true;
@@ -5578,7 +5578,7 @@ void igGeometryAttr1_5::setPrimLength(int index, unsigned int length) {
         _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
     }
     if (_stripLengths->_numStrips < index + 1) {
-        _stripLengths->vfunc54(index + 1, 0x20, 0);
+        _stripLengths->configure(index + 1, 0x20, 0);
     }
     _stripLengths->setLength(index, length);
 }

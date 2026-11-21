@@ -19,8 +19,8 @@ class igVisualContext; /* hand: rename10 */
 class igIndexArray : public igObject {
 public:
     IG_DECLARE_META(igIndexArray)
-    virtual int vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x54 configure (avname11): sets the fields, allocates the data, returns its size (0 when already allocated); callers pass a 4th argument (vfunc58, func_00231CC0) */ /* hand: rename10 */
-    virtual int vfunc58(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x58 reconfigure (avname11): drops the data, configures through 0x54 with the same arguments and copies the old indices back (16/32-bit), returning 0x54's result */ /* hand: rename13 */
+    virtual int configure(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x54 configure (avname11): sets the fields, allocates the data, returns its size (0 when already allocated); callers pass a 4th argument (vfunc58, func_00231CC0) */ /* hand: rename10 */
+    virtual int reconfigure(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x58 reconfigure (avname11): drops the data, configures through 0x54 with the same arguments and copies the old indices back (16/32-bit), returning 0x54's result */ /* hand: rename13 */
     virtual unsigned short* lock16(int mode, unsigned int index, int count); /* 0x5C lock16 (avname9): 16-bit lock; count -1 for all (func_002211F0) */ /* hand: alch8, rename37 */
     virtual unsigned int* lock32(int mode, unsigned int index, int count); /* 0x60 lock32 (avname9): 32-bit lock */ /* hand: alch8, rename37 */
     virtual void unlock(void* data, int mode, unsigned int index, int count); /* 0x64 unlock (avname9): unlock of the pointer 0x5C/0x60 returned (func_002211F0) */ /* hand: rename37 */

@@ -133,7 +133,7 @@ Called by [`ai_build_moves`](#ai_build_moves). Calls in other units [`board_cell
 
 `0x3BD880`, 2816 bytes, asm.
 
-Adds to `out` one move per target of actor `index`'s card effect (its D_0041AB90 record: the type in the low nibble, the target form in bits 1-3 of byte 1; card 0x115 picks its record by level as func_00349300 does): flags 9 on a live actor actor_card_effect_can_target accepts, 0x49 for forms 1-2, and 0xC9/0x1C9/0x2C9/0x3C9 for form 3, one per direction (bits 8-9), with the direction's cell in D_004934EF/D_004934F0. Returns the number added, 0 for card info bit 3. Flag 8 (an effect move) is known only from here and ai_decide_queued_order's order kind 4.
+Adds to `out` one move per target of actor `index`'s card effect (its D_0041AB90 record: the type in the low nibble, the target form in bits 1-3 of byte 1; card 0x115 picks its record by level as battle_screen_actor_effect_text does): flags 9 on a live actor actor_card_effect_can_target accepts, 0x49 for forms 1-2, and 0xC9/0x1C9/0x2C9/0x3C9 for form 3, one per direction (bits 8-9), with the direction's cell in D_004934EF/D_004934F0. Returns the number added, 0 for card info bit 3. Flag 8 (an effect move) is known only from here and ai_decide_queued_order's order kind 4.
 
 Called by [`ai_count_conds_met`](#ai_count_conds_met), [`ai_decide_queued_order`](#ai_decide_queued_order). Calls in other units [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`board_effect_direction_update`](game_35A5E0.md#board_effect_direction_update), [`actor_card_effect_can_target`](game_38C400.md#actor_card_effect_can_target).
 

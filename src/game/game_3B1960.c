@@ -655,7 +655,7 @@ extern "C" {
 extern u16 D_005051AC;
 s32 actor_cell_rule_result(Actor *actor);
 void actor_clamp_stats(Actor *actor);
-s32 script_op_424660_25(void);
+s32 script_op_actor_cell_rule_apply(void);
 }
 
 extern "C" {
@@ -667,7 +667,7 @@ void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
 void actor_add_cell_bonus(Actor *actor, s32 arg1);
 void battle_card_remove(u16 actor);
 s32 battle_card_add(u8 actor, u16 id, u8 level, u8 exp);
-s32 script_op_424660_32(void);
+s32 script_op_group_combo_apply(void);
 }
 
 #ifdef NON_MATCHING
@@ -679,7 +679,7 @@ s32 script_op_424660_32(void);
  * - Replaces its card record (battle_card_remove, battle_card_add at level 1); in game mode 2 the
  *   part record's bit 13 in g_battle_state_copies carries over to the new record.
  * - Sets script registers 0-2 to 10, the new card id and the actor's owner. */
-s32 script_op_424660_25(void) {
+s32 script_op_actor_cell_rule_apply(void) {
     Actor *actor;
     u16 id;
     bool found;
@@ -727,7 +727,7 @@ s32 script_op_424660_25(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_25);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_actor_cell_rule_apply);
 #endif
 
 /* Script opcode: clears the operand actor's effect fields and state, then fills script registers
@@ -902,7 +902,7 @@ s32 script_op_jump_by_group_size(void) {
  * are removed and the new card is added in the current actor's slot; in game mode 2 a member's
  * part record bit 13 in g_battle_state_copies carries over. Sets script registers 0-2 to 10, the
  * new card id and the actor's owner; returns 1. */
-s32 script_op_424660_32(void) {
+s32 script_op_group_combo_apply(void) {
     Actor *actor;
     u16 id;
     s32 i;
@@ -950,7 +950,7 @@ s32 script_op_424660_32(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_32);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_group_combo_apply);
 #endif
 
 /* Script opcodes 33, 34, 38 and 39 do nothing and go on (they read no operand). */

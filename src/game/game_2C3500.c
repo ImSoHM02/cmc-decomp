@@ -1331,7 +1331,7 @@ extern "C" s32 script_op_nop_415500_5(void) {
     return 1;
 }
 
-extern "C" void func_00328AE0(s32 index);
+extern "C" void board_marker_move_to_actor(s32 index);
 
 /* Script opcode: makes the actor of a one-byte code (0xFF: the current g_board_marker.selectedActor) the
  * selected one. */
@@ -1340,7 +1340,7 @@ extern "C" s32 script_op_marker_to_actor(void) {
     if (code != 0xFF) {
         g_board_marker.selectedActor = actor_resolve_code(code, 0);
     }
-    func_00328AE0(g_board_marker.selectedActor);
+    board_marker_move_to_actor(g_board_marker.selectedActor);
     func_003270B0();
     g_script_data.pos++;
     return 1;
@@ -1383,9 +1383,9 @@ extern "C" s32 script_op_marker_to_attacker(void) {
 
     g_board_marker.selectedActor = 0xFFFF;
     if (g_script_data.code[g_script_data.pos] != 0) {
-        func_00328AE0(attacker);
+        board_marker_move_to_actor(attacker);
     } else {
-        func_00328AE0(target);
+        board_marker_move_to_actor(target);
     }
     func_003270B0();
     g_script_data.pos++;

@@ -6650,8 +6650,8 @@ extern "C" bool func_001A37D0(igImage* image) {
    buffer unless they already are the image's own, which is then marked local. */
 void igImage::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
     setFormat(format);
-    vfunc68(x);
-    vfunc6C(y);
+    setPx(x);
+    setPy(y);
     setOrder(order);
     if (pixels != _pImage) {
         vfunc74();
@@ -6668,20 +6668,20 @@ void igImage::setOrder(unsigned int arg) {
 }
 
 /* Sets the height. */
-void igImage::vfunc6C(unsigned short y) {
+void igImage::setPy(unsigned short y) {
     _py = y;
 }
 
 /* Sets the width. */
-void igImage::vfunc68(unsigned short x) {
+void igImage::setPx(unsigned short x) {
     _px = x;
 }
 
 /* Like slot 0x8C with channel order 100, then calls slot 0x4C with igImage's meta. */
 extern "C" void func_001A3980(igImage* image, unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned short x, unsigned short y) {
     image->setFormat(format);
-    image->vfunc68(x);
-    image->vfunc6C(y);
+    image->setPx(x);
+    image->setPy(y);
     image->setOrder(100);
     if (pixels != image->_pImage) {
         image->vfunc74();
@@ -6696,8 +6696,8 @@ extern "C" void func_001A3980(igImage* image, unsigned char* pixels, IG_GFX_TEXT
 /* Sets an image's size and format and takes its pixels: copies them unless they already are
    the image's buffer, which is then marked local (alch127). */
 extern "C" void func_001A3A70(igImage* image, unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned short x, unsigned short y) {
-    image->vfunc68(x);
-    image->vfunc6C(y);
+    image->setPx(x);
+    image->setPy(y);
     func_001A19A0(image);
     image->setFormat(format);
     if (pixels != image->_pImage) {
@@ -6966,7 +6966,7 @@ extern "C" const char* func_001A4290(const char* name) {
 /* Allocates the index data once for numIndices indices of dataSize (2 or 4 bytes each) from
    _memPool, the object's own pool when unset. Returns the bytes allocated, 0 when the data
    already exists. */
-int igIndexArray::vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context) {
+int igIndexArray::configure(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context) {
     if (_indexData != NULL) {
         return 0;
     }
@@ -6990,7 +6990,7 @@ int igIndexArray::vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_G
    sizes share, between slots 0x84 and 0x88. It picks the old buffer's width from the new
    dataSize, so the 16-to-32 and 32-to-16 conversion loops are never reached. Returns slot 0x54's
    result. */
-int igIndexArray::vfunc58(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context) {
+int igIndexArray::reconfigure(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context) {
     unsigned int count = _numIndices < numIndices ? _numIndices : numIndices;
     unsigned int* old32 = NULL;
     unsigned short* old16 = NULL;
@@ -7002,7 +7002,7 @@ int igIndexArray::vfunc58(unsigned int numIndices, unsigned int usageFlags, IG_G
     }
     _indexData = NULL;
     _numIndices = 0;
-    int result = vfunc54(numIndices, usageFlags, dataSize, context);
+    int result = configure(numIndices, usageFlags, dataSize, context);
     if (old16 != NULL) {
         if (dataSize == IG_GFX_INDEX_SIZE_16_BIT) {
             memcpy(_indexData, old16, count * 2);
@@ -10057,7 +10057,7 @@ void igVisualContext::vfunc354(int flags) {
     }
     if (flags & 8) {
         setBlendingEnabled(false);
-        vfunc26C(4, 5);
+        setBlendFunction(4, 5);
     }
     if (flags & 0x80) {
         vfunc270(false);
@@ -10321,7 +10321,7 @@ int igVisualContextCapabilityManager::getCapability(int capability) {
 
 /* Sizes the length data for numStrips strips (4 bytes each), reallocating it, or freeing it for
    0. Returns the bytes. */
-unsigned int igPrimLengthArray::vfunc54(unsigned int numStrips, unsigned int dataSize, int arg) {
+unsigned int igPrimLengthArray::configure(unsigned int numStrips, unsigned int dataSize, int arg) {
     _dataSize = dataSize;
     _numStrips = numStrips;
     unsigned int size = _numStrips * 4;
@@ -12882,8 +12882,8 @@ extern "C" void ig_ps2_gs_set_alpha(int a, int b, int c, int d, int fix);
    blend functions are DESTINATION_ALPHA and ONE); 0 (add) leaves the normal setting. */
 void igPsx2BlendEquationExt::vfunc70() {
     if (_equation == 2) {
-        IG_GFX_BLENDING_FUNCTION src = _context->vfunc260();
-        IG_GFX_BLENDING_FUNCTION dst = _context->vfunc268();
+        IG_GFX_BLENDING_FUNCTION src = _context->getBlendSrcMode();
+        IG_GFX_BLENDING_FUNCTION dst = _context->getBlendDestMode();
         if (src == IG_GFX_BLENDING_FUNCTION_DESTINATION_ALPHA && dst == IG_GFX_BLENDING_FUNCTION_ONE) {
             ig_ps2_gs_set_alpha(2, 0, 1, 1, 0);
         } else {
@@ -13167,8 +13167,8 @@ bool igPsx2Image::vfuncA8(igFile* file) {
 /* Sets format, width, height and channel order, allocates fresh pixels and copies pixels in. */
 void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
     setFormat(format);
-    vfunc68(x);
-    vfunc6C(y);
+    setPx(x);
+    setPy(y);
     setOrder(order);
     vfunc74();
     memcpy(_pImage, pixels, _imageSize);
@@ -15227,7 +15227,7 @@ bool igPsx2VisualContext::getBlendingEnabled() {
 }
 
 /* Sets the blend source factor and updates the GS alpha blend (func_001BD130). */
-void igPsx2VisualContext::vfunc25C(int arg) {
+void igPsx2VisualContext::setBlendSrcMode(int arg) {
     if (_blendSrcMode[0] == arg) {
         D_00471F98[0]++;
     }
@@ -15236,7 +15236,7 @@ void igPsx2VisualContext::vfunc25C(int arg) {
 }
 
 /* Sets the blend destination factor and updates the GS alpha blend. */
-void igPsx2VisualContext::vfunc264(int arg) {
+void igPsx2VisualContext::setBlendDestMode(int arg) {
     if (_blendDestMode[0] == arg) {
         D_00471FD8[0]++;
     }
@@ -15245,17 +15245,17 @@ void igPsx2VisualContext::vfunc264(int arg) {
 }
 
 /* Returns the blend source factor. */
-IG_GFX_BLENDING_FUNCTION igPsx2VisualContext::vfunc260() {
+IG_GFX_BLENDING_FUNCTION igPsx2VisualContext::getBlendSrcMode() {
     return (IG_GFX_BLENDING_FUNCTION)_blendSrcMode[0];
 }
 
 /* Returns the blend destination factor. */
-IG_GFX_BLENDING_FUNCTION igPsx2VisualContext::vfunc268() {
+IG_GFX_BLENDING_FUNCTION igPsx2VisualContext::getBlendDestMode() {
     return (IG_GFX_BLENDING_FUNCTION)_blendDestMode[0];
 }
 
 /* Sets both blend factors and updates the GS alpha blend. */
-void igPsx2VisualContext::vfunc26C(int src, int dest) {
+void igPsx2VisualContext::setBlendFunction(int src, int dest) {
     if (_blendSrcMode[0] == src) {
         D_00471F98[0]++;
     }
@@ -18749,7 +18749,7 @@ igMetaObject* igPsx2Image::getMeta() {
 }
 
 /* Sets the depth (component count). */
-void igImage::vfunc84(unsigned short z) {
+void igImage::setPz(unsigned short z) {
     _pz = z;
 }
 
