@@ -69,10 +69,6 @@ void fogset_set_range(FogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
-extern u8 D_0048FDB4;
-extern u16 D_0048FDB8;
-extern u8 D_0048FDBC;
-extern s32 D_0048FDD0;
 extern void **g_light_set;
 void *operator_new(u32 size);
 void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
@@ -984,25 +980,25 @@ s32 script_op_actor_add(void) {
     arg = op[1];
     kind = op[2];
     if (kind == 0xFF && id == 0xFFFF) {
-        kind = D_0048FDB4;
-        id = D_0048FDB8;
-        arg = D_0048FDBC;
+        kind = g_script_data.regs[0].b;
+        id = g_script_data.regs[1].hu;
+        arg = g_script_data.regs[2].b;
     } else if (arg == 1) {
         id += 0x200;
     }
     switch (g_script_data.step) {
     case 0:
-        D_0048FDD0 = stage_entry_create(g_stage, -1, ((u32)kind << 16 | id) & 0x7FFFFFFF, -2, 0, 0, 0);
+        g_script_data.regs[7].w = stage_entry_create(g_stage, -1, ((u32)kind << 16 | id) & 0x7FFFFFFF, -2, 0, 0, 0);
         g_script_data.step += 1;
     case 1:
-        if (scene_is_built(g_stage->entries[D_0048FDD0])) {
-            slot = actor_spawn(slot, D_0048FDD0, arg);
+        if (scene_is_built(g_stage->entries[g_script_data.regs[7].w])) {
+            slot = actor_spawn(slot, g_script_data.regs[7].w, arg);
             g_battle_state.cards[slot].unk8 = id;
-            actor_set_clip(g_stage->entries[D_0048FDD0], 6);
-            actor_set_clip(g_stage->entries[D_0048FDD0], -1);
+            actor_set_clip(g_stage->entries[g_script_data.regs[7].w], 6);
+            actor_set_clip(g_stage->entries[g_script_data.regs[7].w], -1);
             func_00377E30(&g_board_actors[slot], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             if (kind == 10) {
-                StageEntry *entry = g_stage->entries[D_0048FDD0];
+                StageEntry *entry = g_stage->entries[g_script_data.regs[7].w];
                 UnkClipObj *obj = g_stage->clips[entry->clip].ref1C;
 
                 if (obj != NULL) {

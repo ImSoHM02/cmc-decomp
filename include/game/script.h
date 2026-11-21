@@ -12,6 +12,19 @@ typedef union ScriptReg {
     u8 b;
 } ScriptReg;
 
+/* Three blocks of the interpreter state that move whole: a saved thread (ScriptThread) holds them
+ * by value, and script_thread_run copies them in and out of g_script_data through the views
+ * declared below it. */
+typedef struct ScriptStackCopy {
+    u8 *items[16];
+} ScriptStackCopy;
+typedef struct ScriptInstrCopy {
+    u8 bytes[16];
+} ScriptInstrCopy;
+typedef struct ScriptRegsCopy {
+    ScriptReg items[8];
+} ScriptRegsCopy;
+
 /* The event script interpreter's state (docs/game-engine.md, "Event scripts") as one object at
  * g_script_data: a load after a store into it is repeated, which separate labels don't give, and
  * script_thread_new lays a saved thread out the same way. Opcode handlers read their operands at
@@ -52,6 +65,15 @@ extern "C" {
 #endif
 
 extern ScriptState g_script_data;
+/* Views of g_script_data's stack (0x0C), instruction bytes (0x60) and registers (0x74) as blocks,
+ * at the splitter's labels. They are members of g_script_data, not separate globals: the matched
+ * opcodes reach the same bytes as fields (stack[depth], op, args, regs[n]), and the splitter labels
+ * other fields the same way (D_0048FD90 is step). script_thread_run needs the labels because a
+ * member access of g_script_data keeps the block's address in a saved register where the game
+ * re-materialises it (ruling cdraft23). */
+extern ScriptStackCopy D_0048FD4C;
+extern ScriptInstrCopy D_0048FDA0;
+extern ScriptRegsCopy D_0048FDB4;
 /* The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them;
  * a variable can stand for an operand when the opcode's indirect bit is set). */
 extern s32 *g_script_vars;

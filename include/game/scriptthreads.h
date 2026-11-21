@@ -2,24 +2,29 @@
 #define GAME_SCRIPTTHREADS_H
 
 #include "common.h"
+#include "game/script.h"
 
 /* A script thread: a saved interpreter state laid out as g_script_data's first 0x9C bytes, then
  * the script it started with, a copy of the variable blocks and its flags. script_threads_run
- * loads it into g_script_data once a frame (script_thread_run) and saves it back. */
+ * loads it into g_script_data once a frame (script_thread_run) and saves it back, the stack,
+ * instruction bytes and registers as blocks. */
 typedef struct ScriptThread {
     /* 0x000 */ u8 *code;
-    /* 0x004 */ char pad004[0x48];
+    /* 0x004 */ void *buf0;
+    /* 0x008 */ void *buf1;
+    /* 0x00C */ ScriptStackCopy stack;
     /* 0x04C */ u16 depth;
     /* 0x04E */ u16 unk4E;
-    /* 0x050 */ char pad050[4];
+    /* 0x050 */ u16 step;
+    /* 0x052 */ char pad052[2];
     /* 0x054 */ f32 timer2;
-    /* 0x058 */ char pad058[4];
+    /* 0x058 */ f32 timer;
     /* 0x05C */ s32 pos;
-    /* 0x060 */ u8 op;
-    /* 0x061 */ char pad061[0xF];
+    /* 0x060 */ ScriptInstrCopy instr; /* bytes[0] is the opcode (0xFF when new) */
     /* 0x070 */ u8 unk70;
     /* 0x071 */ u8 unk71;
-    /* 0x072 */ char pad072[0x22];
+    /* 0x072 */ char pad072[2];
+    /* 0x074 */ ScriptRegsCopy regs;
     /* 0x094 */ s32 value; /* set by another script (script_thread_set_value) and waited on until
                             * it reaches a number (script_thread_value_reached); what the thread
                             * itself does with it is not known yet */
