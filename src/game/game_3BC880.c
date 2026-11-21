@@ -1997,7 +1997,99 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C45C0);
  * above a share of the 0x158 sum against twice the actor's own, which mode 3 drops to 0 when
  * battle_strength_share's side balance, taken again with the targets that would fall removed (bit 0 of
  * 0x78 cleared for the count), does not move in the actor's favour. */
+#ifdef NON_MATCHING
+extern "C" {
+extern u8 D_004933B0[];
+extern u16 D_004934D6;
+void battle_effect_damage_list(Actor *actor, u8 *targets, s32 count, s16 *damage);
+s32 battle_strength_share(void);
+}
+extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
+    u16 savedFlags[32];
+    s16 damage[32];
+    s16 result;
+    s16 best;
+    s16 value;
+    s32 bestSlot;
+    s32 i;
+    s16 sum;
+
+    battle_effect_damage_list(actor, D_004933B0, D_004934D6, damage);
+    best = 0;
+    value = 0;
+    bestSlot = -1;
+    /* The game never zeroes the percentage sum (`sum`) before this loop. */
+    for (i = 0; i < D_004934D6; i++) {
+        Actor *target = &g_board_actors[D_004933B0[i]];
+        s16 percent = damage[i] * 100 / target->info->unk0E;
+
+        if (actor->info->owner == target->info->owner) {
+            value -= target->value;
+            sum -= percent * 2 / 3;
+        } else {
+            sum += percent;
+            value += target->value;
+            if (best < percent) {
+                best = percent;
+                bestSlot = D_004933B0[i];
+            }
+        }
+    }
+    if (mode == 0) {
+        result = best + sum / D_004934D6;
+        if (result < 0) {
+            result = 0;
+        }
+        if (result > 100) {
+            result = 100;
+        }
+    } else if (mode == 1) {
+        result = best;
+    } else if (mode == 2) {
+        if (bestSlot < 0) {
+            return -1;
+        }
+        result = D_004933B0[bestSlot];
+    } else if (value < 0) {
+        result = 0;
+    } else {
+        result = value * 100 / (actor->value * 2);
+        if (result >= 100) {
+            result = 100;
+        }
+        if (mode == 3) {
+            s32 before = battle_strength_share();
+            s32 after;
+
+            for (i = 0; i < 32; i++) {
+                savedFlags[i] = g_board_actors[i].flags;
+            }
+            for (i = 0; i < D_004934D6; i++) {
+                Actor *target = &g_board_actors[D_004933B0[i]];
+
+                if (target->info->unk0E < damage[i]) {
+                    target->flags &= ~1;
+                }
+            }
+            actor->flags &= ~1;
+            after = battle_strength_share();
+            if (actor->info->owner != 0) {
+                if (after >= before) {
+                    result = 0;
+                }
+            } else if (before >= after) {
+                result = 0;
+            }
+            for (i = 0; i < 32; i++) {
+                g_board_actors[i].flags = savedFlags[i];
+            }
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rate_damage_effect);
+#endif
 
 /* Rates the healing effect of actor `actor`'s card on the targets in D_004933B0 (D_004934D6 of
  * them; battle_effect_heal_list gives the healing): each target's healing in percent of its

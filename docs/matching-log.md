@@ -9255,3 +9255,9 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - ai_rate_damage_effect (game_3BC880): left assembly, draft 211 diff (if/else mode chain); the game's first loop hoists nothing, ours hoists everything; equiv WARN.
 - script_op_pick_least_owned_cards (game_37E970): left assembly, draft 102 diff; the game's `andi 0xFFFF` on the shifted bit before each `or` into a u16 is not reproduced; equiv WARN, behav SOFT.
 - script_op_slot_row_first_half/_second_half (game_353BD0): an `idx++` index gives 172; no spelling for the game's reduced `(first + i) * 4` offset.
+
+## cdraft28
+
+- board_top_view_enter (game_39B9F0): guarded draft, 240 diff (396 words); stack layout (the igRef temporaries sit below the colours in the game), the per-byte colour copy, a dead `sll` copy (difference 19) and the actor loop's colour. A static inline for the colour loops gives 232 (needs a ruling). equiv OK, behav SOFT (stack addresses).
+- ai_rate_damage_effect (game_3BC880): cdraft27's d5 guarded with a gate_known entry (rulings cdraft26, cdraft27); equiv KNOWN, behav OK.
+- script_op_board_slot_track_setup (game_2CB350): guarded draft, 189 diff (253 vs 252 words); `s32 slot` (the game keeps `slot >= 0`) and `s32 rangeEnd` (converted signed); a seventh saved register left. equiv NOTE, behav OK. script_op_entry_track_setup: the row's two Next tries both 152 (kept the switch).
