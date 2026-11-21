@@ -526,7 +526,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002D4890` | `script_op_415750_7` | function | game/game_2D2310 | namefill1 |
 | `func_002D4DB0` | `script_op_415750_15` | function | game/game_2D2310 | namefill1 |
 | `func_002D6680` | `script_op_4157B0_10` | function | game/game_2D2310 | namefill1 |
-| `func_002D7990` | `script_op_4157B0_14` | function | game/game_2D2310 | namefill1 |
 | `func_002D8DA0` | `script_op_4157B0_21` | function | game/game_2D2310 | namefill1 |
 | `func_002DA3C0` | `script_op_4157B0_30` | function | game/game_2D9980 | namefill1 |
 | `func_002DA8E0` | `script_op_4157B0_32` | function | game/game_2D9980 | namefill1 |
@@ -4673,3 +4672,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkSceneNode` | `igAttrSet` | type | - | typename7 |
 | `UnkCardWord` | `BattleCardWord` | type | - | typename7 |
 | `UnkBattleCardBits` | `BattleCard` | type | - | typename7 |
+| `script_op_4157B0_14` | `script_op_actor_place_at_cursor` | function | game/game_2D2310 | cdraft22 |

@@ -168,7 +168,7 @@ s32 script_op_actor_copy_transform(void); s32 script_op_415750_6(void); s32 scri
 s32 script_op_actor_list_sort(void); s32 actor_list_cmp_camera_distance(u8 *a, u8 *b); s32 script_op_slot_list_nearest(void);
 s32 script_op_actor_select_next_other(void); s32 script_op_cam_anim_from_actor(void); s32 script_op_actor_entry_set_id(void); s32 script_op_actor_shake(void);
 s32 script_op_actor_second_entry_show(void); s32 script_op_4157B0_10(void); s32 script_op_parts_reset_starting_set(void); s32 script_op_card_list_sort(void);
-s32 script_op_card_list_pick(void); s32 script_op_4157B0_14(void); s32 script_op_actor_card_reload(void); s32 script_op_jump_no_unplaced_cards(void);
+s32 script_op_card_list_pick(void); s32 script_op_actor_place_at_cursor(void); s32 script_op_actor_card_reload(void); s32 script_op_jump_no_unplaced_cards(void);
 s32 script_op_item_list_sort(void); s32 script_op_item_list_toggle(void); s32 script_op_4157B0_21(void);
 s32 script_op_actor_add_card_model(void); s32 script_op_jump_no_items_selected(void); s32 script_op_attack_pose_save(void);
 
@@ -1494,7 +1494,7 @@ extern u8 D_004934F0;
  * D_004933B0[D_004934D0.index], 1 actor code op[1], 2 that actor with the cursor moved to its
  * own cell (the old cell saved in D_004934EF/D_004934F0), 3 that actor with the saved cell put
  * back. With op[0] & 0x80 the height is raised by 2 and kept in the actor's baseY. */
-s32 script_op_4157B0_14(void) {
+s32 script_op_actor_place_at_cursor(void) {
     u8 slot;
     f32 pos[3];
     s16 angle;
@@ -1552,7 +1552,7 @@ s32 script_op_4157B0_14(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_14);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_place_at_cursor);
 #endif
 
 /* Resets actor op[1]'s card record bits and copies its level and exp back, then re-applies the card
