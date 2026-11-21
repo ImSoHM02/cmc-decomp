@@ -59,20 +59,20 @@ public:
     virtual unsigned long getAllocedBytes() = 0; /* 0xB4 */ /* hand: alch20 */
     virtual unsigned long getAllocedBytesWithOverhead() = 0; /* 0xB8 */ /* hand: alch20 */
     virtual unsigned long vfuncBC() = 0; /* 0xBC */ /* hand: alch20 */
-    virtual void* vfuncC0() = 0; /* 0xC0 */ /* hand: alch20 */
-    virtual void* vfuncC4(unsigned int size) = 0; /* 0xC4 */ /* hand: alch20 */
+    virtual void* vfuncC0() = 0; /* 0xC0 allocElement (avname3): one element, 0xC4 with _elementSize */ /* hand: alch20 */
+    virtual void* vfuncC4(unsigned int size) = 0; /* 0xC4 allocDefault (avname3): size bytes at the pool's own _alignment */ /* hand: alch20 */
     virtual void* alloc(unsigned int size, unsigned short align) = 0; /* 0xC8 */ /* hand: igref1 */
-    virtual void* vfuncCC(unsigned int count, unsigned int size) = 0; /* 0xCC zeroed array */ /* hand: igref1, alch33 */
-    virtual void* vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) = 0; /* 0xD0 zeroed aligned array */ /* hand: igref1, alch33 */
-    virtual void* vfuncD4(void* block, unsigned int size) = 0; /* 0xD4 */ /* hand: alch20 */
-    virtual void* vfuncD8(void* block, unsigned int size, unsigned short alignment) = 0; /* 0xD8 */ /* hand: alch20 */
-    virtual char* vfuncDC(const char* string); /* 0xDC strdup through vfuncC4 */ /* hand: sig7 */
-    virtual char* vfuncE0(const char* string, unsigned short alignment); /* 0xE0 aligned strdup through alloc */ /* hand: sig7 */
-    virtual igResult vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) = 0; /* 0xE4 allocates count blocks of the given sizes into blocks (pure) */ /* hand: alch234 */
-    virtual igResult vfuncE8(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments) = 0; /* 0xE8 as 0xE4 with an alignment per block */ /* hand: alch20 */ /* hand: alch234 */
-    virtual void vfuncEC(unsigned int count, void** blocks) = 0; /* 0xEC free of a block list, pure (0 in the vtable) */ /* hand: igref1; arguments from the overrides (alch226) */
+    virtual void* vfuncCC(unsigned int count, unsigned int size) = 0; /* 0xCC allocZeroed (avname3): count * size bytes through 0xC4, zeroed */ /* hand: igref1, alch33 */
+    virtual void* vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) = 0; /* 0xD0 allocZeroed (avname3): count * size bytes at alignment through 0xC8, zeroed */ /* hand: igref1, alch33 */
+    virtual void* vfuncD4(void* block, unsigned int size) = 0; /* 0xD4 reallocBlock (avname3): block resized to size at the pool's _alignment */ /* hand: alch20 */
+    virtual void* vfuncD8(void* block, unsigned int size, unsigned short alignment) = 0; /* 0xD8 reallocBlock (avname3): block resized to size at alignment */ /* hand: alch20 */
+    virtual char* vfuncDC(const char* string); /* 0xDC duplicateString (avname3): strdup through 0xC4 */ /* hand: sig7 */
+    virtual char* vfuncE0(const char* string, unsigned short alignment); /* 0xE0 duplicateString (avname3): aligned strdup through 0xC8 alloc */ /* hand: sig7 */
+    virtual igResult vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) = 0; /* 0xE4 allocBlocks (avname3): count blocks of the given sizes in one allocation, stored in blocks */ /* hand: alch234 */
+    virtual igResult vfuncE8(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments) = 0; /* 0xE8 allocBlocks (avname3): as 0xE4 with an alignment per block */ /* hand: alch20 */ /* hand: alch234 */
+    virtual void vfuncEC(unsigned int count, void** blocks) = 0; /* 0xEC freeBlocks (avname3): frees a block list 0xE4 allocated in one piece */ /* hand: igref1; arguments from the overrides (alch226) */
     virtual void* vfuncF0(unsigned int size); /* 0xF0 */ /* hand: alch20 */
-    virtual void vfuncF4(void* block) = 0; /* 0xF4 */ /* hand: alch20 */
+    virtual void vfuncF4(void* block) = 0; /* 0xF4 freeBlock (avname3): gives a block back to the pool */ /* hand: alch20 */
     virtual void vfuncF8(igEventRecord* record, unsigned int mask, int depth); /* 0xF8: hands the record to the tracker (vfunc14C slot 0x60) when mask is 0 or shares a bit with func_00152B70's mask */ /* hand: alch234 */
     virtual void* vfuncFC(unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0xFC: vfuncC0 with a type 1 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
     virtual void* vfunc100(unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x100: vfuncC4 with a type 1 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
