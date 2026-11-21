@@ -1,0 +1,9 @@
+# aread13 hand-off (alchemy_1DDC30 readability, big asm bodies)
+
+- Done (comments only, no code changes): the igIniShaderFactory builders func_00215EA0 (one field from "<field>.value/.userValue/.file/.function"), func_00217420 (list form), func_00218DD0 (object from a "type"/"fields"/"const" section), func_00219A80 (shader from "configuration"/"implementation"/"processor"/"passes"); func_002277B0 (pass mask bit), func_00213190/func_00212EC0/func_002132F0 (frustum box test and the cull-code dispatch), func_0020DF70, func_00209DE0 (igAttrSet apply), func_00222F90 (planar shadow matrices), func_002239D0 (render-texture mesh), func_002281E0/func_00228840/func_00228D00/func_0022A750 (sorter output, sort, package fill), func_00205030, igUserInfo's destructor, igSorter::vfunc20, igVertexArrayHelper 0x70/0x94/0xAC.
+- Handbook: one `(aread13)` bullet in 2.13 (the ini shader implementation format). Unit opening comment mentions the ini factory and the sorter.
+- No renames. Candidates: func_00221600 = `__dt__27igRef<18igTextureStateAttr>Fv`, func_00227E90 = `__dt__17igRef<9igAttrSet>Fv` (their asm glabels; the symbol file keeps func_).
+- func_00203AC0 already had a comment above its guarded C body; igVertexArrayHelper 0x68/0x90/0x98/0xB0 and igSorter 0x54 had comments above their `#ifdef NON_MATCHING` bodies.
+- Open, in order: aread9's name candidates (igNode 0x5C/0x68/0x70, igTransformSequence1_5 0x94/0x74/0x78), only with wording evidence; the remaining uncommented heads by uncom.py (many are false positives per aread9).
+- Detail left vague on purpose: func_002239D0's cell counts and the meaning of the border pointer; func_0022A750's branches by geometry attr count (1, 2, other); func_002132F0's difference between codes 1/5 and 4.
+- Scripts in `build/aread13/`: flow.py (aread12's, pointed at this unit), addcom.py (aread12's), s1-s4.txt (specs).
