@@ -339,7 +339,8 @@ extern ActorSelection g_actor_selection;
 /* A view of TempActor for the functions that call its constructors (__ct__9ActorBaseFv,
  * __ct__7IntListFv) and the list's destructor explicitly: `info` pointed at `infoData`
  * (script_op_selected_hit, script_op_shop_toggle_sell, battle_side_items_value,
- * script_op_item_list_toggle, game_34A070's five status opcodes, game_37E970's two). Kept as a
+ * script_op_item_list_toggle, script_op_card_list_sort, script_op_item_list_sort, game_34A070's
+ * five status opcodes, game_37E970's two, game_353BD0's three). Kept as a
  * view while the bare ones only match that way (TempActor's comment). */
 typedef struct UnkTempActor {
     /* 0x000 */ igVec4f pos;

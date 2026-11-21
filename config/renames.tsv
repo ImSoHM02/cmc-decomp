@@ -5936,3 +5936,4 @@ UnkSceneNode	igAttrSet	type	typename7	light.h's view: 0x20 is igAttrSet's _attri
 UnkNodeRef	igRef<igAttrSet>	type	typename7	EntryLightSet.nodes (func_00337F00's reference is igRef<igNode>)	retired: typename7 replaced the type in source (a template instance is not an identifier a row can apply)
 UnkCardWord@game_39B9F0	BattleCardWord	type	typename7	the 16-bit word at BattleCard 0x6 (level:4, flag4, unk6_5, id:9, unk6_15); script_op_set_attacker_card takes its address
 UnkBattleCardBits@game_39B9F0	BattleCard	type	typename7	a copy of BattleCard with the 0x6 word as a member
+UnkActorTemp353@game_353BD0	UnkTempActor	type	typename8	the same 0x268-byte stack actor view as actor.h's UnkTempActor (explicit constructor calls)
