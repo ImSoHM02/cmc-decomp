@@ -56,6 +56,7 @@ import heapq
 import math
 import re
 import struct
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -2295,11 +2296,22 @@ def find_ours(funcs, name):
     return None
 
 
-def iter_gate_functions(report, unit=None, function=None, counts=None):
+def object_arg(args):
+    """The --object option of the checkers: our function read from this object (a trial
+    linked object, tools/lane/trycheck.sh) in place of the unit's objdiff base object. It
+    needs --unit and --function; the objdiff base object can inline a same-unit callee that
+    the linked object calls (docs/toolchain.md 5.6, linkcheck1)."""
+    obj = getattr(args, "object", None)
+    if obj and not (args.unit and args.function):
+        sys.exit("--object needs --unit and --function")
+    return Path(obj).resolve() if obj else None
+
+
+def iter_gate_functions(report, unit=None, function=None, counts=None, obj=None):
     """Yield (unit, name, percent or None, our Func, original Func) for every function
     below 100% in the report (every function without a report) that our objdiff base
-    object defines. counts (a Counter) collects 'exact', 'not decompiled' and 'missing
-    objects'."""
+    object defines (`obj`, a Path: that object instead, object_arg()). counts (a Counter)
+    collects 'exact', 'not decompiled' and 'missing objects'."""
     import json
     counts = counts if counts is not None else Counter()
     pct = {}
@@ -2314,7 +2326,7 @@ def iter_gate_functions(report, unit=None, function=None, counts=None):
         base, target = u.get("base_path"), u.get("target_path")
         if not base or not target:
             continue
-        bp, tp = ROOT / base, ROOT / target
+        bp, tp = obj or ROOT / base, ROOT / target
         if not bp.exists() or not tp.exists():
             counts["missing objects"] += 1
             continue

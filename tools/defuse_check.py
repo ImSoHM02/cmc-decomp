@@ -379,7 +379,8 @@ def run(args):
     counts = Counter()
     known = mipsfn.KnownFindings("defuse", complete=not (args.unit or args.function))
     amap = argmap.load(ctx)
-    for uname, name, p, mine, orig in mipsfn.iter_gate_functions(report, args.unit, args.function, counts):
+    for uname, name, p, mine, orig in mipsfn.iter_gate_functions(report, args.unit, args.function, counts,
+                                                                    mipsfn.object_arg(args)):
         try:
             ctx.pair_locals(mine, orig)
             verdict, items = compare(mine, orig, ctx, amap)
@@ -763,6 +764,7 @@ def main():
     ap.add_argument("--report", help="objdiff report (default: newest build/*/report.json)")
     ap.add_argument("--unit", help="only this unit (alchemy/alchemy_1027F0 or alchemy_1027F0)")
     ap.add_argument("--function", help="only this function")
+    ap.add_argument("--object", help="read our function from this object (a trial linked object, tools/lane/trycheck.sh) instead of the objdiff base object; needs --unit and --function")
     ap.add_argument("--no-detail", action="store_true", help="WARN lines and the summary only")
     ap.add_argument("--selftest", action="store_true", help="run the built-in cases")
     args = ap.parse_args()

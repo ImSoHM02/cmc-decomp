@@ -384,13 +384,14 @@ def run(args):
     ctx = mipsfn.Context(map_locals=True)
     counts = Counter()
     known = mipsfn.KnownFindings("equiv", complete=not (args.unit or args.function))
+    obj = mipsfn.object_arg(args)
     for uname, u in sorted(units.items()):
         if args.unit and args.unit not in (uname, uname.split("/")[-1]):
             continue
         base, target = u.get("base_path"), u.get("target_path")
         if not base or not target:
             continue
-        bp, tp = ROOT / base, ROOT / target
+        bp, tp = obj or ROOT / base, ROOT / target
         if not bp.exists() or not tp.exists():
             counts["missing objects"] += 1
             continue
@@ -931,6 +932,7 @@ def main():
     ap.add_argument("--report", help="objdiff report (default: newest build/*/report.json)")
     ap.add_argument("--unit", help="only this unit (alchemy/alchemy_1027F0 or alchemy_1027F0)")
     ap.add_argument("--function", help="only this function")
+    ap.add_argument("--object", help="read our function from this object (a trial linked object, tools/lane/trycheck.sh) instead of the objdiff base object; needs --unit and --function")
     ap.add_argument("--no-detail", action="store_true", help="WARN lines and the summary only")
     ap.add_argument("--selftest", action="store_true", help="run the built-in cases")
     args = ap.parse_args()

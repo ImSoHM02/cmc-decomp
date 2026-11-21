@@ -1,0 +1,6 @@
+# Guarded functions the merge judges on a trial linked object (tools/linkcheck.sh).
+# One `UNIT FUNC` per line (UNIT as game/game_2B2C00). List a guarded draft here when its
+# objdiff base object inlines a same-unit callee that the linked object calls (or the
+# reverse), so equiv_check or behav_check on the base object cannot judge it
+# (docs/toolchain.md 5.6; ruling cdraft22). For such a function the merge takes
+# tools/linkcheck.sh's lines over the gates' lines on the base object.
