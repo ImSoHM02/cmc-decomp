@@ -5087,7 +5087,7 @@ extern "C" bool func_0019E840(igClut* clut, const char* name) {
     clut->_stride = 4;
     clut->_numEntries = 0x100;
     clut->_fmt = 7;
-    file->vfunc60();
+    file->fclose();
     return true;
 }
 
@@ -5133,7 +5133,7 @@ void igExternalImageEntry::construct() {
 }
 
 /* Reports every capability as 1. */
-int igGenericCapabilityManager::vfunc54(int capability) {
+int igGenericCapabilityManager::getCapability(int capability) {
     return 1;
 }
 
@@ -5975,7 +5975,7 @@ bool igImage::vfuncA8(igFile* file) {
     _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
     _localImage = true;
     file->read(_pImage, 1, _imageSize);
-    file->vfunc60();
+    file->fclose();
     switch (_pz) {
     case 1:
         _pfmt = (IG_GFX_TEXTURE_FORMAT)0;
@@ -6044,7 +6044,7 @@ extern "C" bool func_001A2180(igImage* image, igFile* file) {
         image->_pImage = (unsigned char*)func_00160BE0(image, image->_imageSize, 0x80);
         image->_localImage = true;
         file->read(image->_pImage, 1, image->_imageSize);
-        file->vfunc60();
+        file->fclose();
         image->_pfmt = func_001A3380(image->_pz);
     }
     IG_GFX_TEXTURE_FORMAT format = image->_pfmt;
@@ -6118,7 +6118,7 @@ bool igImage::vfunc7C(const char* name) {
     case 0xF2572A31:
         return func_001A2180(this, file);
     default:
-        file->vfunc60();
+        file->fclose();
         return false;
     }
 }
@@ -7261,8 +7261,8 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
     func_001A6FF0(&lock);
     lock._component = 0;
     lock._access = 0;
-    _internalVertexArray->vfunc64(&lock, 1);
-    _internalVertexArray->vfunc68(&lock, 2);
+    _internalVertexArray->lock(&lock, 1);
+    _internalVertexArray->unlock(&lock, 2);
     if (!_setConstant) {
         if (_pointSpriteInterface) {
             igPointSpriteExt* ext = _pointSpriteInterface;
@@ -7418,7 +7418,7 @@ void igParticleArray::vfunc6C() {
             if (!_primLengthArray) {
                 count = _particleNum - 1;
             } else {
-                count = _primLengthArray->vfunc64(0) - 1;
+                count = _primLengthArray->getLength(0) - 1;
             }
             break;
         case IG_GFX_DRAW_TRIANGLE_STRIP:
@@ -7427,7 +7427,7 @@ void igParticleArray::vfunc6C() {
             if (!_primLengthArray) {
                 count = _particleNum - 2;
             } else {
-                count = _primLengthArray->vfunc64(0) - 2;
+                count = _primLengthArray->getLength(0) - 2;
             }
             break;
         case IG_GFX_DRAW_TRIANGLE_FAN:
@@ -7436,7 +7436,7 @@ void igParticleArray::vfunc6C() {
             if (!_primLengthArray) {
                 count = _particleNum - 2;
             } else {
-                count = _primLengthArray->vfunc64(0) - 2;
+                count = _primLengthArray->getLength(0) - 2;
             }
             break;
         }
@@ -7638,8 +7638,8 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     func_001A6FF0(&lock);
     lock._component = 0;
     lock._access = 0;
-    _vertexArray->vfunc64(&lock, 1);
-    _vertexArray->vfunc68(&lock, 2);
+    _vertexArray->lock(&lock, 1);
+    _vertexArray->unlock(&lock, 2);
     if ((unsigned char)((*_vertexArray->getVertexFormat() & 0x300000) >> 20) == 0) {
         float half = 0.5f * _spriteSize;
         float corners[6][2];
@@ -10044,7 +10044,7 @@ void igVisualContext::vfunc354(int flags) {
     }
     if (flags & 4) {
         int unit;
-        int units = vfunc8C(8);
+        int units = getCapability(8);
         if (units > 0x200) units = 1;
         if (units > 16) units = 16;
         units = units <= 0 ? 1 : units;
@@ -10312,9 +10312,9 @@ void igVisualContext::vfunc350(igMatrix44f& m) {
 }
 
 /* Returns the visual context's value for a capability (slot 0x8C), 0 without a context. */
-int igVisualContextCapabilityManager::vfunc54(int capability) {
+int igVisualContextCapabilityManager::getCapability(int capability) {
     if (_visualContext) {
-        return _visualContext->vfunc8C(capability);
+        return _visualContext->getCapability(capability);
     }
     return 0;
 }
@@ -10337,12 +10337,12 @@ unsigned int igPrimLengthArray::vfunc54(unsigned int numStrips, unsigned int dat
 }
 
 /* Sets strip index's length. */
-void igPrimLengthArray::vfunc60(unsigned int index, unsigned int length) {
+void igPrimLengthArray::setLength(unsigned int index, unsigned int length) {
     ((unsigned int*)_lengthData)[index] = length;
 }
 
 /* Returns strip index's length. */
-unsigned int igPrimLengthArray::vfunc64(unsigned int index) {
+unsigned int igPrimLengthArray::getLength(unsigned int index) {
     return ((unsigned int*)_lengthData)[index];
 }
 
@@ -10422,7 +10422,7 @@ extern "C" bool func_001B0490(igFileImagePng* image, void* png, void* info, void
         }
     }
     if (image->_file) {
-        image->_file->vfunc60();
+        image->_file->fclose();
         igRef<igFile>::release(image->_file);
     }
     image->_file = NULL;
@@ -10773,7 +10773,7 @@ void igTgaLoader::destruct() {
    the run state and returns result. */
 extern "C" bool func_001B1360(igTgaLoader* loader, bool result) {
     if (loader->_file) {
-        loader->_file->vfunc60();
+        loader->_file->fclose();
         loader->_file = NULL;
     }
     func_00160D80(loader, loader->_palette);
@@ -12262,7 +12262,7 @@ void igPsx2VisualContext::vfunc84() {
 
 /* Capability values of the PS2 context (0 gives 640, 1 gives 448, and so on through a 29-case
    switch). */
-int igPsx2VisualContext::vfunc8C(int capability) {
+int igPsx2VisualContext::getCapability(int capability) {
     switch (capability) {
     case 0:
         return 0x280;
@@ -13092,7 +13092,7 @@ bool igPsx2Image::vfunc98(igFile* file) {
     _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
     _localImage = true;
     file->read(_pImage, 1, _imageSize);
-    file->vfunc60();
+    file->fclose();
     _pfmt = func_001A3380(_pz);
     _order = 0x66;
     func_001A3B40(this);
@@ -13119,7 +13119,7 @@ int igPsx2Image::vfunc9C(igFile* file) {
     file->write(&word, 4, 1);
     file->write(&word, 4, 1);
     file->write(image->_pImage, 1, _imageSize);
-    file->vfunc60();
+    file->fclose();
     igRef<igFile>::release(file);
     return 1;
 }
@@ -13145,7 +13145,7 @@ bool igPsx2Image::vfuncA8(igFile* file) {
     _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
     _localImage = true;
     file->read(_pImage, 1, _imageSize);
-    file->vfunc60();
+    file->fclose();
     _pfmt = func_001A3380(_pz);
     func_001A3B40(this);
     IG_GFX_TEXTURE_FORMAT format = _pfmt;
@@ -13892,7 +13892,7 @@ extern "C" void func_001B8FF0(igPsx2VisualContext* context) {
     }
     context->_currentMaterial = material;
     func_001BA280((igPsx2Material*)context->_currentMaterial);
-    D_00471EC0 = context->vfunc8C(9);
+    D_00471EC0 = context->getCapability(9);
     D_00471EC8 = (int*)ig_visual_context_get_internal_memory_pool(context)->allocDefault(D_00471EC0 * sizeof(int));
     for (int i = 0; i < D_00471EC0; i++) {
         D_00471EC8[i] = -1;
@@ -17940,10 +17940,10 @@ igVec2f* igPsx2VertexArray1_1::getTextureCoordPointer(int unit, int index) {
 
 /* Slot 0x64 (lock): fills lock from the array's format and waits for the PS2 packet sequence the
    array was last drawn with (ig_ps2_packet_wait_sequence). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", lock__20igPsx2VertexArray1_1FP17igVertexArrayLocki);
 
 /* Takes a vertex array lock (like slot 0x64); empty on the PS2. */
-void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
+void igPsx2VertexArray1_1::unlock(igVertexArrayLock* lock, int arg) {
 }
 
 /* Waits for the DMA packet sequence still using the data (usage flag 4), frees the blend lists

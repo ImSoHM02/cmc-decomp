@@ -10099,7 +10099,7 @@ extern "C" void func_001DA0D0(const igMatrix44f* matrix, igVec3f* translation);
    returns the matrix getter's result. */
 bool igTransformSource::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
     float m[4][4];
-    bool ok = vfunc54(*(igMatrix44f*)m, time);
+    bool ok = getMatrix(*(igMatrix44f*)m, time);
     func_001DBAC0(q, (const igMatrix44f*)m);
     func_001DA0D0((const igMatrix44f*)m, t);
     return ok;
@@ -10109,7 +10109,7 @@ bool igTransformSource::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
    getter's result. */
 bool igTransformSource::vfunc5C(igQuaternionf* q, long time) {
     float m[4][4];
-    bool ok = vfunc54(*(igMatrix44f*)m, time);
+    bool ok = getMatrix(*(igMatrix44f*)m, time);
     func_001DBAC0(q, (const igMatrix44f*)m);
     return ok;
 }
@@ -10124,7 +10124,7 @@ bool igTransformSource::vfunc68(igQuaternionf* q, igVec3f* t, long time, int* ex
 }
 
 bool igTransformSource::vfunc58(igMatrix44f& m, long time, int* extra, int extra2) {
-    return vfunc54(m, time);
+    return getMatrix(m, time);
 }
 
 /* Like slot 0x5C, but through slot 0x58 with the key search state (extra, extra2) passed on. */
@@ -11483,7 +11483,7 @@ extern "C" void func_00202AD0(igGeometryAttr* attr, igVec3f* min, igVec3f* max) 
     lock._access = 0;
     lock._first = attr->_offset;
     lock._count = 0;
-    attr->_vertexArray->vfunc64(&lock, 0);
+    attr->_vertexArray->lock(&lock, 0);
     for (unsigned int i = 0; i < lock._count; i++) {
         igVec3f* v = (igVec3f*)(lock._data + i * lock._stride);
         if (min->x > v->x) {
@@ -11506,7 +11506,7 @@ extern "C" void func_00202AD0(igGeometryAttr* attr, igVec3f* min, igVec3f* max) 
             max->z = v->z;
         }
     }
-    attr->_vertexArray->vfunc68(&lock, 0);
+    attr->_vertexArray->unlock(&lock, 0);
 }
 
 /* hand: alch309. A view of the attr class with meta D_0046EFE8 (the second attr kind
@@ -11632,15 +11632,15 @@ extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix);
    a target leaves the box as it is. */
 extern "C" bool func_00203180(igAABox* box, igTransform* node, long time) {
     if (!node->_target) {
-        node->vfunc94(time);
+        node->updateMatrix(time);
         func_001D43A0(box, &node->_m);
     }
     return true;
 }
 
-void igTransform::vfunc94(long time) {
+void igTransform::updateMatrix(long time) {
     if (_transformInput) {
-        _transformInput->vfunc54(_m, time);
+        _transformInput->getMatrix(_m, time);
     }
 }
 
@@ -11906,16 +11906,16 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
             igVertexArray* array = ((igGeometryAttr*)attr)->_vertexArray;
             int count = *(int*)((char*)array + 0xC);
             uv0._count = uv1._count = colours._count = positions._count = normals._count = axisV._count = axisU._count = count;
-            array->vfunc64(&uv0, 0);
-            array->vfunc64(&uv1, 1);
-            array->vfunc64(&colours, 1);
-            array->vfunc64(&positions, 0);
-            array->vfunc64(&normals, 0);
+            array->lock(&uv0, 0);
+            array->lock(&uv1, 1);
+            array->lock(&colours, 1);
+            array->lock(&positions, 0);
+            array->lock(&normals, 0);
             if (!(*array->getVertexFormat() & 0x400000) || !(*array->getVertexFormat() & 0x800000)) {
                 return;
             }
-            array->vfunc64(&axisV, 0);
-            array->vfunc64(&axisU, 0);
+            array->lock(&axisV, 0);
+            array->lock(&axisU, 0);
             float level = (float)(unsigned int)*(unsigned char*)(object + 0x48) / 255.0f;
             igVec4f grey;
             grey.w = 1.0f;
@@ -12047,13 +12047,13 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
                     *colour = func_001DC8D0(&c, 1);
                 }
             }
-            array->vfunc68(&uv0, 1);
-            array->vfunc68(&uv1, 0);
-            array->vfunc68(&positions, 1);
-            array->vfunc68(&normals, 1);
-            array->vfunc68(&colours, 0);
-            array->vfunc68(&axisV, 1);
-            array->vfunc68(&axisU, 1);
+            array->unlock(&uv0, 1);
+            array->unlock(&uv1, 0);
+            array->unlock(&positions, 1);
+            array->unlock(&normals, 1);
+            array->unlock(&colours, 0);
+            array->unlock(&axisV, 1);
+            array->unlock(&axisU, 1);
         }
     }
 }
@@ -12835,7 +12835,7 @@ extern igMetaField* igVertexBlendMatrixAttr_k_m;
 extern "C" igObject* func_00208A10(igObject* a, igObject* b) {
     igTransform* transform = (igTransform*)a;
     igCommonTraversal* traversal = (igCommonTraversal*)b;
-    transform->vfunc94(traversal->getTimeLong());
+    transform->updateMatrix(traversal->getTimeLong());
     int target = transform->_target;
     igAttrStackManager* manager = traversal->_attrStack;
     igMatrix44f* prev = NULL;
@@ -13149,7 +13149,7 @@ extern igMetaField* D_00473020;
    runs func_00209660 on it. */
 extern "C" int func_002097B0(igCommonTraversal* traversal, igObject* object) {
     igTransform* transform = (igTransform*)object;
-    transform->vfunc94(traversal->getTimeLong());
+    transform->updateMatrix(traversal->getTimeLong());
     igAttrStackManager* manager = traversal->_attrStack;
     igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
     igMatrix44f* matrix = NULL;
@@ -13700,7 +13700,7 @@ extern "C" igAttr* func_00226590(igShader* shader, int pass, int index);
 extern "C" int func_0020AD20(igCommonTraversal* traversal, igMultiTextureShader* shader) {
     igAttrStackManager* manager = traversal->_attrStack;
     if (!shader->_isOptimized) {
-        shader->_numTextureStages = traversal->_capabilityManager->vfunc54(0x16);
+        shader->_numTextureStages = traversal->_capabilityManager->getCapability(0x16);
         int i;
         int count = shader->_attrLists->_count;
         if (count > 2 && shader->_numTextureStages > 2) {
@@ -14211,7 +14211,7 @@ public:
 extern "C" igObject* func_0020C600(igObject* a, igObject* b) {
     igTransform* transform = (igTransform*)a;
     igCompileTraversal* traversal = (igCompileTraversal*)b;
-    transform->vfunc94(traversal->getTimeLong());
+    transform->updateMatrix(traversal->getTimeLong());
     igModelViewMatrixAttr* mvm;
     int target = transform->_target;
     igAttrStackManager* manager = traversal->_attrStack._ptr;
@@ -15190,7 +15190,7 @@ extern "C" int func_0020EF40(igAttrSet* set, igCommonTraversal* traversal) {
             igModelViewMatrixAttr* attr = ((igModelViewMatrixAttr**)attrs->_data)[attrs->_freeIndex++];
             graph->_instMvmAttrPtr->append(attr);
             if (xform->_source) {
-                xform->_source->vfunc54(mvm->_m, time);
+                xform->_source->getMatrix(mvm->_m, time);
             }
             if (xform->_parentIdx >= 0) {
                 UnkVu0Multiply(&attr->_m, &mvm->_m, &((igModelViewMatrixAttr**)graph->_instMvmAttrPtr->_data)[xform->_parentIdx]->_m);
@@ -15432,7 +15432,7 @@ extern "C" void func_0020FF70(igObject* a, igObject* b) {
             func_002281D0(traversal->_sorter, stack);
             func_00201D50(stack, D_00473CE0);
             func_00201D50(stack, D_00473CE8);
-            if (vc->vfunc8C(0x10)) {
+            if (vc->getCapability(0x10)) {
                 func_00201D50(stack, D_00473D00);
             } else {
                 func_00201D50(stack, D_00473CF8);
@@ -15444,7 +15444,7 @@ extern "C" void func_0020FF70(igObject* a, igObject* b) {
             func_00201E30(stack, D_00473D38);
             func_00201E30(stack, D_00473D20);
             func_00201E30(stack, D_00473CF0);
-            if (vc->vfunc8C(0x10)) {
+            if (vc->getCapability(0x10)) {
                 func_00201E30(stack, D_00473D00);
             } else {
                 func_00201E30(stack, D_00473CF8);
@@ -16211,7 +16211,7 @@ extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix,
         if (func_0015DE80(node->getMeta(), igTransform::_Meta)) {
             igTransform* transform = (igTransform*)node;
             if (transform->_target == 0) {
-                transform->vfunc94(time);
+                transform->updateMatrix(time);
                 func_001D9D70(matrix, &transform->_m);
             }
         } else if (func_0015DE80(node->getMeta(), igTimeTransform::_Meta)) {
@@ -17005,7 +17005,7 @@ extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const c
         file->seek(0, 0);
         char* buffer = (char*)func_00160BA0(factory, size + 1);
         file->read(buffer, size, 1);
-        file->vfunc60();
+        file->fclose();
         buffer[size] = 0;
         func_0016ACE0(text, buffer);
         func_00160D80(factory, buffer);
@@ -17041,7 +17041,7 @@ extern "C" igRef<igStringObj> ig_resolve_opened_file_name(const char* name) {
     if (opened) {
         result.instantiate(NULL, igTakeReference());
         func_0016ACE0(result, file->_fileName._string);
-        file->vfunc60();
+        file->fclose();
     }
     return result;
 }
@@ -17229,7 +17229,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
         lock._access = 0;
         lock._first = 0;
         lock._count = 0;
-        geom->_vertexArray->vfunc64(&lock, 0);
+        geom->_vertexArray->lock(&lock, 0);
         data = lock._data;
         stride = lock._stride;
         if (geom->_indexArray) {
@@ -17282,7 +17282,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
         unsigned int i;
         int k;
         for (i = 0, k = 0; i < numPrims; i++) {
-            int left = lengths ? (int)lengths->vfunc64(i) - 2 : 0;
+            int left = lengths ? (int)lengths->getLength(i) - 2 : 0;
             do {
                 int a = offset + (indices ? indices[k] : k);
                 int b = offset + (indices ? indices[k + 1] : k + 1);
@@ -17307,7 +17307,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
         }
     }
     if (geom) {
-        geom->_vertexArray->vfunc68(&lock, 1);
+        geom->_vertexArray->unlock(&lock, 1);
     }
     if (indices) {
         indexArray->vfunc64(indices, 1, 0, -1);
@@ -17375,7 +17375,7 @@ extern "C" int func_0021E2B0(igTraversal* t, igNode* node) {
             return 0;
         }
     }
-    transform->vfunc94(traversal->getTimeLong());
+    transform->updateMatrix(traversal->getTimeLong());
     func_00161B00(traversal->_nodeStack, transform);
     int result = func_0021D310(traversal, transform);
     if (!result) {
@@ -17514,7 +17514,7 @@ extern igMetaField* igMatrixObject_k_m;
    (copied to its matrix object), then walks its children: a child of the same class
    recursively, any other child under a model-view matrix attr holding the composed matrix. */
 extern "C" void func_0021E930(UnkWorldTransform* node, igCommonTraversal* traversal, igMatrix44f* matrix, long time) {
-    node->vfunc94(time);
+    node->updateMatrix(time);
     igMatrix44f m;
     func_001D9B90(&m, &node->_m, matrix);
     func_001D9B90((igMatrix44f*)((char*)node->_matrixObject + igMatrixObject_k_m->_offset), &node->_world, &m);
@@ -17723,7 +17723,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021FDE0);
 
 /* Returns strip index's length. */
 unsigned int igMorphBase::vfunc5C(unsigned int index) {
-    return _stripLengths->vfunc64(index);
+    return _stripLengths->getLength(index);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", applyMatrix__15igMorphInstanceFPC11igMatrix44f);
@@ -18005,7 +18005,7 @@ extern "C" void func_002211F0(UnkFadeGeometry* geometry, float alpha) {
     }
     geometry->_indices->vfunc64(indices, 0, 0, -1);
     geometry->_lastCount = geometry->_count;
-    attr->vfunc94((IG_GFX_DRAW)3, geometry->_count, 0);
+    attr->setPrimitives((IG_GFX_DRAW)3, geometry->_count, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002211F0);
@@ -19028,7 +19028,7 @@ extern "C" igRef<igGeometryAttr> func_00224B80() {
     unsigned int format = 0;
     format |= 1;
     attr->vfunc78(&format, 6, 0, NULL);
-    attr->vfunc94(IG_GFX_DRAW_TRIANGLES, 2, 0);
+    attr->setPrimitives(IG_GFX_DRAW_TRIANGLES, 2, 0);
     igVec3f verts[6];
     verts[0].set(-1.0f, -1.0f, 0.0f);
     verts[1].set(1.0f, -1.0f, 0.0f);
@@ -19958,7 +19958,7 @@ void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix4
             for (j = 0; j < modifierCount; j++) {
                 igAnimationModifier* modifier = ((igAnimationModifier**)modifiers->_data)[j];
                 if (i == modifier->_boneIndex) {
-                    modifier->_transform->vfunc94(traversal->getTimeLong());
+                    modifier->_transform->updateMatrix(traversal->getTimeLong());
                     igMatrix44f* tm = &modifier->_transform->_m;
                     if (modifier->_type == igAnimationModifier::kOverride) {
                         func_001D9F90(&m, tm);
@@ -21124,7 +21124,7 @@ extern "C" void func_0022D800(igTransformSequence1_5* sequence, long time, int* 
 /* The matrix at time: the time is taken relative to _keyframeTimeOffset and wrapped by the play
    mode (0 and 3 loop, 2 ping-pongs, 1 holds the last key, others the first) when past the
    animation's end; mode 3 past the last key blends the last key into the first. */
-bool igTransformSequence1_5::vfunc54(igMatrix44f& m, long time) {
+bool igTransformSequence1_5::getMatrix(igMatrix44f& m, long time) {
     long first;
     long last;
     igLongList* list;
@@ -21213,7 +21213,7 @@ bool igTransformSequence1_5::vfunc54(igMatrix44f& m, long time) {
    fraction (func_0022D800 for evenly spaced keys, func_0022D670 otherwise) and builds the matrix
    between them (func_0022D270). */
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__22igTransformSequence1_5FR11igMatrix44fl);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMatrix__22igTransformSequence1_5FR11igMatrix44fl);
 #endif
 
 /* Returns the start time: the key frame offset plus the first key's time (0 without keys). */
@@ -21765,7 +21765,7 @@ void igVertexArrayHelper::vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr,
             }
         }
         newAttr->_vertexArray = vertices;
-        newAttr->vfunc94(IG_GFX_DRAW_TRIANGLES, triangles, 0);
+        newAttr->setPrimitives(IG_GFX_DRAW_TRIANGLES, triangles, 0);
         vertices->vfuncB4();
     }
 }
@@ -21820,7 +21820,7 @@ void igVertexArrayHelper::vfunc6C(igGeometryAttr* src, igGeometryAttr* dst, igUn
         }
     }
     dst->_vertexArray = vertices;
-    dst->vfunc94(IG_GFX_DRAW_TRIANGLES, total / 3, 0);
+    dst->setPrimitives(IG_GFX_DRAW_TRIANGLES, total / 3, 0);
     vertices->vfuncB4();
 }
 
@@ -21855,7 +21855,7 @@ void igVertexArrayHelper::vfunc5C(igGeometryAttr* attr, igUnsignedIntList* list)
                 src += length;
                 j++;
             } else {
-                attr->vfunc98(i - j, length);
+                attr->setPrimLength(i - j, length);
                 for (unsigned int k = 0; k < length; k++) {
                     vfunc64(source, vertices, src, dst, &format);
                     dst++;
@@ -21864,7 +21864,7 @@ void igVertexArrayHelper::vfunc5C(igGeometryAttr* attr, igUnsignedIntList* list)
             }
         }
         attr->_vertexArray = vertices;
-        attr->vfunc94(IG_GFX_DRAW_TRIANGLE_STRIP, numPrims, 0);
+        attr->setPrimitives(IG_GFX_DRAW_TRIANGLE_STRIP, numPrims, 0);
         vertices->vfuncB4();
     }
 }
@@ -21906,8 +21906,8 @@ void igVertexArrayHelper::vfunc8C(igGeometryAttr* attr, igRef<igGeometryAttr>* r
     vertices->configure(&format, total, 0, NULL);
     result->instantiate(func_00160E30(this));
     (*result)->_vertexArray = vertices;
-    (*result)->vfunc94(IG_GFX_DRAW_TRIANGLE_STRIP, 1, 0);
-    (*result)->vfunc98(0, total);
+    (*result)->setPrimitives(IG_GFX_DRAW_TRIANGLE_STRIP, 1, 0);
+    (*result)->setPrimLength(0, total);
     bool first = true;
     int dst = 0;
     bool forward = true;
@@ -21985,7 +21985,7 @@ void igVertexArrayHelper::vfunc54(igGeometry* geometry, int limit) {
             }
             if (list->_count > 0) {
                 igRef<igGeometryAttr> split(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
-                split->vfunc94(IG_GFX_DRAW_TRIANGLES, 0, 0);
+                split->setPrimitives(IG_GFX_DRAW_TRIANGLES, 0, 0);
                 vfunc68(attr, split, list);
                 vfunc5C(attr, list);
                 if (attr->_numPrims == 0) {
@@ -22423,7 +22423,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__19igVertexArrayH
    it from the source through slot 0x6C. */
 void igVertexArrayHelper::vfuncA8(igGeometryAttr* source, int count) {
     igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
-    attr->vfunc94(IG_GFX_DRAW_TRIANGLES, count, 0);
+    attr->setPrimitives(IG_GFX_DRAW_TRIANGLES, count, 0);
     unsigned int* format = source->_vertexArray->getVertexFormat();
     attr->vfunc78(format, count * 3, 0, NULL);
     vfunc6C(attr, source, 0);
@@ -22439,7 +22439,7 @@ void igVertexArrayHelper::vfunc98(igGeometryAttr* attr, unsigned int index, floa
         unsigned int total = numVerts + 9;
         unsigned int format = *attr->_vertexArray->getVertexFormat();
         igRef<igGeometryAttr> newAttr(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
-        newAttr->vfunc94(IG_GFX_DRAW_TRIANGLES, 0, 0);
+        newAttr->setPrimitives(IG_GFX_DRAW_TRIANGLES, 0, 0);
         newAttr->vfunc78(&format, 0, 0, 0);
         igRef<igUnsignedIntList> list(igUnsignedIntList::instantiateFromPool(func_00160E30(this)), igTakeOver);
         unsigned int numTris = numVerts / 3;
@@ -22469,7 +22469,7 @@ void igVertexArrayHelper::vfunc98(igGeometryAttr* attr, unsigned int index, floa
         vfunc64(src, dst, index, d++, &format);
         vfunc64(dst, dst, first, d, &format);
         attr->_vertexArray = dst;
-        attr->vfunc94(IG_GFX_DRAW_TRIANGLES, total / 3, 0);
+        attr->setPrimitives(IG_GFX_DRAW_TRIANGLES, total / 3, 0);
         dst->vfuncB4();
     }
 }
@@ -22604,7 +22604,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayH
 void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
     if (attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_offset == 0 && attr->_indexArray) {
         vfuncB0(attr->_indexArray);
-        attr->vfunc94(IG_GFX_DRAW_TRIANGLES, attr->_indexArray->_numIndices / 3, 0);
+        attr->setPrimitives(IG_GFX_DRAW_TRIANGLES, attr->_indexArray->_numIndices / 3, 0);
     }
 }
 
@@ -22809,7 +22809,7 @@ void igPsx2EnvironmentMapShader::vfuncB8(igCapabilityManager* manager) {
         vfuncBC(manager);
         vfuncC4(manager);
         _useRenderPackage = true;
-        int level = manager->vfunc54(0x16);
+        int level = manager->getCapability(0x16);
         if (!_isTransparent && level > 2 && _glossMapTexture) {
             func_00236BE0(this, manager);
         } else if (_glossMapTexture) {
@@ -23241,7 +23241,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", readFilePostProcess__22ig
 
 /* Ignores the key search state and gives the matrix at a time through slot 0x54. */
 bool igTransformSequence::vfunc58(igMatrix44f& m, long time, int* extra, int extra2) {
-    return vfunc54(m, time);
+    return getMatrix(m, time);
 }
 
 /* Sets whether the keys are evenly spaced in time. */
@@ -23490,7 +23490,7 @@ igMetaObject* igMorphBase::getMeta() {
 
 /* Sets strip index's length. */
 void igMorphBase::vfunc58(unsigned int index, unsigned int length) {
-    _stripLengths->vfunc60(index, length);
+    _stripLengths->setLength(index, length);
 }
 
 /* Slot 0x50: returns igLightStateSet's meta object. */

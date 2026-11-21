@@ -15,7 +15,7 @@ class igDriverDatabase; /* hand: rename13 */
 class igCapabilityManager : public igObject {
 public:
     IG_DECLARE_META(igCapabilityManager)
-    virtual int vfunc54(int capability) = 0; /* 0x54 */ /* hand: sig3, forwarded to igVisualContext::vfunc8C; avname6 row: getCapability (a capability's value; 0x16 is the texture stage count) */
+    virtual int getCapability(int capability) = 0; /* 0x54 */ /* hand: sig3, forwarded to igVisualContext::getCapability; avname6 row: getCapability (a capability's value; 0x16 is the texture stage count) */
     virtual void vfunc58(igDriverDatabase* database); /* 0x58 writes each capability's value into the database's section 8 (func_0013C940) */ /* hand: rename13 */
 };
 

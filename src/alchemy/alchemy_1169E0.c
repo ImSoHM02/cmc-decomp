@@ -10475,7 +10475,7 @@ igResult igAliasMemoryPool::vfunc80(bool enable) {
         igRef<igSemaphore> lock = _allocationLock;
         _allocationLock = NULL;
         if (lock) {
-            lock->vfunc7C(true);
+            lock->wait(true);
             lock->destroy();
         }
     } else if (enable == true) { /* the game tests the masked flag a second time */
@@ -10577,21 +10577,21 @@ void* igAliasMemoryPool::allocElement() {
 /* Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. */
 extern "C" void func_001342A0(igAliasMemoryPool* pool) {
     if (pool->_allocationLock) {
-        pool->_allocationLock->vfunc7C(true);
+        pool->_allocationLock->wait(true);
     }
 }
 
 /* Releases the pool's allocation lock (semaphore slot 0x74) when it has one. */
 extern "C" void func_001342E0(igAliasMemoryPool* pool) {
     if (pool->_allocationLock) {
-        pool->_allocationLock->vfunc74();
+        pool->_allocationLock->signal();
     }
 }
 
 /* Releases the pool's allocation lock when it has one and passes result through. */
 extern "C" void* func_00134310(igAliasMemoryPool* pool, void* result) {
     if (pool->_allocationLock) {
-        pool->_allocationLock->vfunc74();
+        pool->_allocationLock->signal();
     }
     return result;
 }
@@ -10728,8 +10728,8 @@ void igAliasMemoryPool::dump(unsigned int a, int b, int c, const char* fileName)
             func_001342E0(this);
             return;
         }
-        file->vfunc74(text);
-        file->vfunc60();
+        file->printf(text);
+        file->fclose();
     } else {
         printf(text);
     }
@@ -13669,7 +13669,7 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
     }
     func_0016ACE0(database->_databaseFileName, file->_fileName._string);
     func_0013DD90(database, database->_databaseFile);
-    database->_databaseFile->vfunc60();
+    database->_databaseFile->fclose();
     database->_databaseFile = NULL;
     return true;
 }
@@ -15904,7 +15904,7 @@ extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::Ope
         ig_file_set_file_name(file->_file, name);
         return file->_file->open(mode);
     }
-    file->_file->vfunc58();
+    file->_file->close();
     file->_file = igRef<igFile>(igFile::instantiateFromPool(file->_temporaryMemoryPool), igTakeOver);
     ig_file_set_file_name(file->_file, name);
     return file->_file->open(mode);
@@ -15913,7 +15913,7 @@ extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::Ope
 /* Closes and drops the IGB file's igFile. */
 extern "C" void func_001469A0(igIGBFile* file) {
     if (file->_file) {
-        file->_file->vfunc58();
+        file->_file->close();
         file->_file = NULL;
     }
 }
@@ -18181,7 +18181,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", open__11igMediaFileFQ26ig
 #endif
 
 /* Close: flushes (slot 0x78), closes and frees the media handle, then drops the buffer. */
-void igMediaFile::vfunc58() {
+void igMediaFile::close() {
     if (_isOpen) {
         flush();
         _media->vfunc60(_fileHandle);
@@ -18237,8 +18237,8 @@ igFile* igMediaFile::open(const char* name, const char* mode) {
 }
 
 /* fclose-style close through slot 0x58. */
-void igMediaFile::vfunc60() {
-    vfunc58();
+void igMediaFile::fclose() {
+    close();
 }
 
 extern "C" void* func_00160C80(igObject* object, void* block, unsigned int size);
@@ -18343,10 +18343,10 @@ int igMediaFile::flush() {
     return 0;
 }
 
-/* Reads from the text buffer at _bufPos like vscanf (igPsx2File::vfunc70's twin): each conversion
+/* Reads from the text buffer at _bufPos like vscanf (igPsx2File::scanf's twin): each conversion
    of the format is run through sscanf on its own with a %n appended (D_0042A088). Returns the
    number of fields assigned, or -1 for a binary file. */
-int igMediaFile::vfunc70(const char* format, ...) {
+int igMediaFile::scanf(const char* format, ...) {
     if (_isBinary) {
         return -1;
     }
@@ -18414,7 +18414,7 @@ int igMediaFile::vfunc70(const char* format, ...) {
 
 /* fprintf into the text buffer at the current place (formatted into a 16 KB stack buffer first,
    the text buffer grown as needed); returns the length, or -1 for a binary file. */
-int igMediaFile::vfunc74(const char* format, ...) {
+int igMediaFile::printf(const char* format, ...) {
     char buffer[0x4000];
     if (_isBinary) {
         return -1;
@@ -18682,7 +18682,7 @@ extern "C" void func_0014F790(void* block) {
         if (showAddress) {                                                       \
             if (digits < 8) {                                                    \
                 if (file) {                                                      \
-                    file->vfunc74("0x%0*x: ", digits,                            \
+                    file->printf("0x%0*x: ", digits,                            \
                                   (unsigned int)memory & mask);  \
                 } else {                                                         \
                     func_00164010("0x%0*x: ", digits,                            \
@@ -18691,7 +18691,7 @@ extern "C" void func_0014F790(void* block) {
                 }                                                                \
             } else {                                                             \
                 if (file) {                                                      \
-                    file->vfunc74("0x%08x: ", memory);                              \
+                    file->printf("0x%08x: ", memory);                              \
                 } else {                                                         \
                     func_00164010("0x%08x: ", memory);                              \
                     func_00164260();                                             \
@@ -18700,7 +18700,7 @@ extern "C" void func_0014F790(void* block) {
         }                                                                        \
         for (i = 0; i < perLine; i++) {                                          \
             if (file) {                                                          \
-                file->vfunc74(format, value);                                    \
+                file->printf(format, value);                                    \
             } else {                                                             \
                 func_00164010(format, value);                                    \
                 func_00164260();                                                 \
@@ -18712,7 +18712,7 @@ extern "C" void func_0014F790(void* block) {
             }                                                                    \
         }                                                                        \
         if (file) {                                                              \
-            file->vfunc74(D_00429A10);                                           \
+            file->printf(D_00429A10);                                           \
         } else {                                                                 \
             func_00164010(D_00429A10);                                           \
             func_00164260();                                                     \
@@ -18764,7 +18764,7 @@ extern "C" void func_0014F7D0(unsigned int width, unsigned int perLine, unsigned
         break;
     }
     if (file) {
-        file->vfunc60();
+        file->fclose();
         igObjectRef::release(file);
     }
 }
@@ -19306,7 +19306,7 @@ igResult igMemoryFile::open(OpenMode mode) {
 }
 
 /* Closes the file (clears _bIsOpen); the data stays with its registration. */
-void igMemoryFile::vfunc58() {
+void igMemoryFile::close() {
     _bIsOpen = false;
 }
 
@@ -19328,8 +19328,8 @@ igFile* igMemoryFile::open(const char* name, const char* mode) {
 }
 
 /* fclose-style close through slot 0x58. */
-void igMemoryFile::vfunc60() {
-    vfunc58();
+void igMemoryFile::fclose() {
+    close();
 }
 
 /* Reads size * count bytes from the current position (fewer at the end of the data) and moves
@@ -19357,12 +19357,12 @@ int igMemoryFile::write(const void* buffer, int size, int count) {
 }
 
 /* Memory files are read-only: printf returns -1. */
-int igMemoryFile::vfunc70(const char* format, ...) {
+int igMemoryFile::scanf(const char* format, ...) {
     return -1;
 }
 
 /* Memory files are read-only: this printf form returns -1 too. */
-int igMemoryFile::vfunc74(const char* format, ...) {
+int igMemoryFile::printf(const char* format, ...) {
     return -1;
 }
 
@@ -25264,7 +25264,7 @@ extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const 
     }
     func_001671A0(registry);
     func_00167270(registry, registry->_registryFile, 1);
-    registry->_registryFile->vfunc60();
+    registry->_registryFile->fclose();
     return true;
 }
 
@@ -26934,11 +26934,11 @@ extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string) {
     int index = 0;
     char* found = NULL;
     if (D_00470B28) {
-        D_00470B28->vfunc7C(true);
+        D_00470B28->wait(true);
     }
     func_0016BAA0(table, string, &found, &index);
     if (D_00470B28) {
-        D_00470B28->vfunc74();
+        D_00470B28->signal();
     }
     return found;
 }
@@ -26947,7 +26947,7 @@ extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string) {
    its buffer node and a reference count of 1. */
 extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferNode* node, char* string) {
     if (D_00470B28) {
-        D_00470B28->vfunc7C(true);
+        D_00470B28->wait(true);
     }
     ((UnkStringPoolEntry*)block)->_node = node;
     ((UnkStringPoolEntry*)block)->_refCount = 1;
@@ -26956,7 +26956,7 @@ extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferN
     func_0016BAA0(table, string, &found, &index);
     func_0016BC10(table, (UnkStringPoolEntry*)block, index);
     if (D_00470B28) {
-        D_00470B28->vfunc74();
+        D_00470B28->signal();
     }
     return block;
 }
@@ -26964,21 +26964,21 @@ extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferN
 /* Removes a pooled string's entry from the sorted table under the pool lock. */
 extern "C" void func_0016B930(UnkStringPoolTable* table, void* block) {
     if (D_00470B28) {
-        D_00470B28->vfunc7C(true);
+        D_00470B28->wait(true);
     }
     int index = 0;
     char* found = NULL;
     func_0016BAA0(table, (char*)block + 8, &found, &index);
     func_0016BBA0(table, index);
     if (D_00470B28) {
-        D_00470B28->vfunc74();
+        D_00470B28->signal();
     }
 }
 
 /* Unlinks a buffer node from the string pool's node chain under the pool lock. */
 extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node) {
     if (D_00470B28) {
-        D_00470B28->vfunc7C(true);
+        D_00470B28->wait(true);
     }
     if (table->_unknown14 > 0) {
         igBufferNode** first = &table->_owner->_first;
@@ -26996,7 +26996,7 @@ extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node) {
         table->_unknown14++;
     }
     if (D_00470B28) {
-        D_00470B28->vfunc74();
+        D_00470B28->signal();
     }
 }
 
@@ -27873,7 +27873,7 @@ void igThreadManager::vfunc58(igThread* thread) {
         func_0013A480(list, index + 1, sizeof(igThread*));
     }
     ((igThread**)list->_data)[index] = thread;
-    _sema->vfunc74();
+    _sema->signal();
 }
 
 /* Removes a thread from the manager's list, under the semaphore. */
@@ -27883,7 +27883,7 @@ void igThreadManager::vfunc5C(igThread* thread) {
     if (index >= 0) {
         func_0013AA20(_threadList, index);
     }
-    _sema->vfunc74();
+    _sema->signal();
 }
 
 void igThreadManager::construct() {
@@ -28997,7 +28997,7 @@ igResult igArenaMemoryPool::vfunc80(bool enable) {
         igRef<igSemaphore> lock = _allocationLock;
         _allocationLock = NULL;
         if (lock) {
-            lock->vfunc7C(true);
+            lock->wait(true);
             lock->destroy();
         }
     } else if (enable == true) { /* the game tests the masked flag a second time */
@@ -29130,21 +29130,21 @@ void* igArenaMemoryPool::allocElement() {
 /* Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. */
 extern "C" void func_0017C3A0(igArenaMemoryPool* pool) {
     if (pool->_allocationLock) {
-        pool->_allocationLock->vfunc7C(true);
+        pool->_allocationLock->wait(true);
     }
 }
 
 /* Releases the pool's allocation lock (semaphore slot 0x74) when it has one. */
 extern "C" void func_0017C3E0(igArenaMemoryPool* pool) {
     if (pool->_allocationLock) {
-        pool->_allocationLock->vfunc74();
+        pool->_allocationLock->signal();
     }
 }
 
 /* Releases the pool's allocation lock when it has one and passes result through. */
 extern "C" void* func_0017C410(igArenaMemoryPool* pool, void* result) {
     if (pool->_allocationLock) {
-        pool->_allocationLock->vfunc74();
+        pool->_allocationLock->signal();
     }
     return result;
 }
@@ -29495,8 +29495,8 @@ void igArenaMemoryPool::dump(unsigned int a, int b, int c, const char* fileName)
             func_0017C3E0(this);
             return;
         }
-        file->vfunc74(text);
-        file->vfunc60();
+        file->printf(text);
+        file->fclose();
     } else {
         printf(text);
     }
@@ -30524,7 +30524,7 @@ igResult igMallocMemoryPool::vfunc80(bool enable) {
         igRef<igSemaphore> lock = _allocationLock;
         _allocationLock = NULL;
         if (lock) {
-            lock->vfunc7C(true);
+            lock->wait(true);
             lock->destroy();
         }
         _allocationLock = NULL; /* the game clears the reference a second time */
@@ -30621,28 +30621,28 @@ void* igMallocMemoryPool::allocElement() {
 /* Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. */
 extern "C" void func_001814F0(igMallocMemoryPool* pool) {
     if (pool->_allocationLock) {
-        pool->_allocationLock->vfunc7C(true);
+        pool->_allocationLock->wait(true);
     }
 }
 
 /* Takes the pool's allocation lock when it has one (same code as func_001814F0). */
 extern "C" void func_00181530(igMallocMemoryPool* pool) {
     if (pool->_allocationLock) {
-        pool->_allocationLock->vfunc7C(true);
+        pool->_allocationLock->wait(true);
     }
 }
 
 /* Releases the pool's allocation lock (semaphore slot 0x74) when it has one. */
 extern "C" void func_00181570(igMallocMemoryPool* pool) {
     if (pool->_allocationLock) {
-        pool->_allocationLock->vfunc74();
+        pool->_allocationLock->signal();
     }
 }
 
 /* Releases the pool's allocation lock when it has one and passes result through. */
 extern "C" void* func_001815A0(igMallocMemoryPool* pool, void* result) {
     if (pool->_allocationLock) {
-        pool->_allocationLock->vfunc74();
+        pool->_allocationLock->signal();
     }
     return result;
 }
@@ -31024,8 +31024,8 @@ void igMallocMemoryPool::dump(unsigned int a, int b, int c, const char* fileName
             func_00181570(this);
             return;
         }
-        file->vfunc74(text);
-        file->vfunc60();
+        file->printf(text);
+        file->fclose();
     } else {
         printf(text);
     }
@@ -31121,7 +31121,7 @@ igResult igProgramFile::vfunc58(const char* fileName) {
 
 /* Closes the file (its slot 0x58) and forgets it. */
 igResult igProgramFile::vfunc5C() {
-    _file->vfunc58();
+    _file->close();
     vfunc54();
     return D_0042B270;
 }
@@ -31764,23 +31764,23 @@ igResult igStandardQueue::vfunc60(void* item, bool wait) {
     while (vfunc6C() && vfunc68() > _maxCapacity) {
         ((igThread**)D_00470B30->_threadList->_data)[0]->vfunc5C(100000000);
     }
-    if (_insertLock->vfunc7C(wait) != D_0042B270) {
+    if (_insertLock->wait(wait) != D_0042B270) {
         return D_0042B278;
     }
     if (vfunc6C()) {
-        if (_removeLock->vfunc7C(wait) != D_0042B270) {
+        if (_removeLock->wait(wait) != D_0042B270) {
             return D_0042B278;
         }
         if (vfunc6C()) {
             unsigned int size = _capacity * 2;
             func_001855F0(this, _maxCapacity < size ? _maxCapacity : size);
         }
-        _removeLock->vfunc74();
+        _removeLock->signal();
     }
     _data[_insertElement] = item;
     _insertElement = (_insertElement + 1) % _capacity;
-    _insertLock->vfunc74();
-    _queueSema->vfunc74();
+    _insertLock->signal();
+    _queueSema->signal();
     return D_0042B270;
 }
 
@@ -31792,15 +31792,15 @@ bool igStandardQueue::vfunc6C() {
 /* Takes the item at the head: waits for (or, without wait, polls) the count semaphore, then
    reads it under the remove lock and moves the head on. */
 igResult igStandardQueue::vfunc64(void** item, bool wait) {
-    if (_queueSema->vfunc7C(wait) != D_0042B270) {
+    if (_queueSema->wait(wait) != D_0042B270) {
         return D_0042B278;
     }
-    if (_removeLock->vfunc7C(wait) != D_0042B270) {
+    if (_removeLock->wait(wait) != D_0042B270) {
         return D_0042B278;
     }
     *item = _data[_removeElement];
     _removeElement = (_removeElement + 1) % _capacity;
-    _removeLock->vfunc74();
+    _removeLock->signal();
     return D_0042B270;
 }
 
@@ -31843,11 +31843,11 @@ igResult igStandardQueue::setCapacity(unsigned int capacity) {
     if (!_data) {
         _capacity = capacity;
     } else {
-        _removeLock->vfunc7C(true);
-        _insertLock->vfunc7C(true);
+        _removeLock->wait(true);
+        _insertLock->wait(true);
         func_001855F0(this, capacity);
-        _insertLock->vfunc74();
-        _removeLock->vfunc74();
+        _insertLock->signal();
+        _removeLock->signal();
     }
     return D_0042B270;
 }
@@ -31864,16 +31864,16 @@ igResult igStandardQueue::setMaxCapacity(unsigned int maxCapacity) {
         _maxCapacity = maxCapacity;
         return D_0042B270;
     }
-    _insertLock->vfunc7C(true);
+    _insertLock->wait(true);
     if (maxCapacity < vfunc68()) {
-        _insertLock->vfunc74();
+        _insertLock->signal();
         return D_0042B278;
     }
-    _removeLock->vfunc7C(true);
+    _removeLock->wait(true);
     func_001855F0(this, maxCapacity);
     _maxCapacity = _capacity;
-    _insertLock->vfunc74();
-    _removeLock->vfunc74();
+    _insertLock->signal();
+    _removeLock->signal();
     return D_0042B270;
 }
 
@@ -32491,7 +32491,7 @@ unsigned int* igPsx2CallStackTracer::vfunc74() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", open__10igPsx2FileFQ26igFile8OpenMode);
 
 /* Closes an open file: flushes it (slot 0x78), closes the fio handle and frees the text buffer. */
-void igPsx2File::vfunc58() {
+void igPsx2File::close() {
     if ((int)_fileHandle >= 0) {
         flush();
         fioClose((int)_fileHandle);
@@ -32535,8 +32535,8 @@ igFile* igPsx2File::open(const char* name, const char* mode) {
 }
 
 /* fclose-style close through slot 0x58. */
-void igPsx2File::vfunc60() {
-    vfunc58();
+void igPsx2File::fclose() {
+    close();
 }
 
 /* Grows the PS2 file's buffer to hold at least size bytes: twice size, or size plus 1 MB above 1
@@ -32628,7 +32628,7 @@ int igPsx2File::flush() {
 /* Reads from the text buffer at _bufPos like vscanf: each conversion of the format is run
    through sscanf on its own with a %n appended (D_0042A088), and _bufPos is moved past what it
    read. Returns the number of fields assigned, or -1 for a binary file. */
-int igPsx2File::vfunc70(const char* format, ...) {
+int igPsx2File::scanf(const char* format, ...) {
     if (_isBinary) {
         return -1;
     }
@@ -32696,7 +32696,7 @@ int igPsx2File::vfunc70(const char* format, ...) {
 
 /* Writes like vprintf into the text buffer at _bufPos (func_001873A0 grows the buffer first
    when the text would reach the end); returns the length written, or -1 for a binary file. */
-int igPsx2File::vfunc74(const char* format, ...) {
+int igPsx2File::printf(const char* format, ...) {
     if (_isBinary) {
         return -1;
     }
@@ -33522,7 +33522,7 @@ void igPsx2Media::resetFields(bool reset) {
 }
 
 int igPsx2Media::vfunc54() {
-    _sema->vfunc7C(true);
+    _sema->wait(true);
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
     if (pool->_freeCount == 0) {
         pool->_handles = (igPsx2MediaHandle*)func_0014F600(pool->_handles, (pool->_capacity + 4) * sizeof(igPsx2MediaHandle));
@@ -33539,14 +33539,14 @@ int igPsx2Media::vfunc54() {
     }
     int index = pool->_free[pool->_freeCount - 1];
     pool->_freeCount--;
-    _sema->vfunc74();
+    _sema->signal();
     return index;
 }
 
 /* Frees file handle index under the lock: it goes on the pool's free list, which grows by 8 when
    full. */
 void igPsx2Media::vfunc58(int index) {
-    _sema->vfunc7C(true);
+    _sema->wait(true);
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
     if (index < pool->_capacity && index >= 0) {
         if (pool->_freeCount >= pool->_freeCapacity) {
@@ -33556,7 +33556,7 @@ void igPsx2Media::vfunc58(int index) {
         pool->_free[pool->_freeCount] = index;
         pool->_freeCount++;
     }
-    _sema->vfunc74();
+    _sema->signal();
 }
 
 #ifdef NON_MATCHING
@@ -33653,7 +33653,7 @@ extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int comman
    (func_00189B90) and the mode, and the path is sent to the file server; fails when the server
    returns a negative descriptor. */
 igResult igPsx2Media::vfunc5C(int index, const igStringRef& name, int mode) {
-    _sema->vfunc7C(true);
+    _sema->wait(true);
     igPsx2MediaHandle* entry = ((igPsx2MediaHandlePool*)_handlePool)->get(index);
     func_00189B90(this, index, name);
     entry->_mode = mode;
@@ -33686,7 +33686,7 @@ igResult igPsx2Media::vfunc5C(int index, const igStringRef& name, int mode) {
     func_00189270(_connection, 2, send, sendSize, receive, 16, 1);
     int fd = *receive;
     entry->_fd = fd;
-    _sema->vfunc74();
+    _sema->signal();
     return fd < 0 ? D_0042B278 : D_0042B270;
 }
 #else
@@ -33697,9 +33697,9 @@ extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int comman
 /* Closes a file handle on the IOP (RPC command 3) under the lock. */
 void igPsx2Media::vfunc60(void* handle) {
     int receive;
-    _sema->vfunc7C(true);
+    _sema->wait(true);
     func_001893F0(_connection, 3, ((igPsx2MediaHandlePool*)_handlePool)->get((int)handle)->_fd, &receive, 1);
-    _sema->vfunc74();
+    _sema->signal();
 }
 
 extern "C" void SyncDCache(void* start, void* end);
@@ -33707,7 +33707,7 @@ extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int comman
 /* Writes size bytes to a file handle through the IOP under the lock; a buffer that is not
    64-byte aligned is staged through a 32 KB write buffer. */
 int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
-    _sema->vfunc7C(true);
+    _sema->wait(true);
     unsigned int* command = (unsigned int*)_commandBuffer;
     int* receive = (int*)(_commandBuffer + 16);
     if ((unsigned int)buffer & 0x3F) {
@@ -33726,16 +33726,16 @@ int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
             func_00189270(_connection, 7, command, 16, receive, 16, 1);
             if (*receive != chunk) {
                 if (*receive < 0) {
-                    _sema->vfunc74();
+                    _sema->signal();
                     return *receive;
                 }
-                _sema->vfunc74();
+                _sema->signal();
                 return *receive + (size - remaining);
             }
             remaining -= chunk;
             buffer = (const unsigned char*)buffer + chunk;
         }
-        _sema->vfunc74();
+        _sema->signal();
         return size;
     }
     command[0] = ((igPsx2MediaHandlePool*)_handlePool)->get((int)handle)->_fd;
@@ -33745,7 +33745,7 @@ int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
     SyncDCache((void*)buffer, (unsigned char*)buffer + size);
     func_00189270(_connection, 7, command, 16, receive, 16, 1);
     int result = *receive;
-    _sema->vfunc74();
+    _sema->signal();
     return result;
 }
 
@@ -33775,10 +33775,10 @@ extern "C" int func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int
    thread's id to wake, then sleeps until the read completes. Returns the bytes read. */
 int igPsx2Media::vfunc68(void* handle, void* buffer, int size) {
     int result;
-    _sema->vfunc7C(true);
+    _sema->wait(true);
     result = 0;
     func_0018A3B0(this, handle, buffer, size, NULL, 3, GetThreadId(), &result);
-    _sema->vfunc74();
+    _sema->signal();
     SleepThread();
     return result;
 }
@@ -33786,15 +33786,15 @@ int igPsx2Media::vfunc68(void* handle, void* buffer, int size) {
 /* Starts a read of size bytes from a file handle under the lock, calling callback with data when
    it completes. */
 void igPsx2Media::vfunc6C(void* handle, void* buffer, int size, void* callback, int data) {
-    _sema->vfunc7C(true);
+    _sema->wait(true);
     func_0018A3B0(this, handle, buffer, size, callback, 3, data, NULL);
-    _sema->vfunc74();
+    _sema->signal();
 }
 
 /* Seeks a file handle on the IOP (RPC command 4) under the lock; 0, or -1 when the server
    reports an error. */
 int igPsx2Media::vfunc70(void* handle, int offset, int whence) {
-    _sema->vfunc7C(true);
+    _sema->wait(true);
     unsigned int* command = (unsigned int*)_commandBuffer;
     int* receive = (int*)(_commandBuffer + 16);
     command[0] = ((igPsx2MediaHandlePool*)_handlePool)->get((int)handle)->_fd;
@@ -33802,14 +33802,14 @@ int igPsx2Media::vfunc70(void* handle, int offset, int whence) {
     command[2] = whence;
     func_00189270(_connection, 4, command, 16, receive, 16, 1);
     int result = *receive;
-    _sema->vfunc74();
+    _sema->signal();
     return result < 0 ? -1 : 0;
 }
 
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
 /* Returns a file handle's position: a seek by 0 from the current place (RPC command 4). */
 int igPsx2Media::vfunc74(void* handle) {
-    _sema->vfunc7C(true);
+    _sema->wait(true);
     unsigned int* command = (unsigned int*)_commandBuffer;
     int* receive = (int*)(_commandBuffer + 16);
     command[0] = ((igPsx2MediaHandlePool*)_handlePool)->get((int)handle)->_fd;
@@ -33817,7 +33817,7 @@ int igPsx2Media::vfunc74(void* handle) {
     command[2] = 1;
     func_00189270(_connection, 4, command, 16, receive, 16, 1);
     int result = *receive;
-    _sema->vfunc74();
+    _sema->signal();
     return result;
 }
 
@@ -33894,7 +33894,7 @@ igResult igPsx2Semaphore::destroy() {
 }
 
 /* Signals the semaphore (SignalSema): the release of a lock. */
-igResult igPsx2Semaphore::vfunc74() {
+igResult igPsx2Semaphore::signal() {
     if (_semaID == -1) {
         return D_0042B278;
     }
@@ -33912,7 +33912,7 @@ igResult igPsx2Semaphore::vfunc78() {
 /* Takes the semaphore: with block set, waits in WaitSema between func_0018BA60 and func_0018BAA0 on
    the current igPsx2Thread; without, only polls (PollSema). Fails on a kernel error or without a
    semaphore. */
-igResult igPsx2Semaphore::vfunc7C(bool block) {
+igResult igPsx2Semaphore::wait(bool block) {
     if (_semaID == -1) {
         return D_0042B278;
     }
@@ -34053,8 +34053,8 @@ extern "C" void ig_ps2_sleep_usec(int usec);
    kernel thread is dormant (status 0x10). */
 igResult igPsx2Thread::vfunc58(igThread* other) {
     igPsx2Thread* thread = (igPsx2Thread*)other;
-    thread->_threadDoneSema->vfunc7C(true);
-    thread->_threadDoneSema->vfunc74();
+    thread->_threadDoneSema->wait(true);
+    thread->_threadDoneSema->signal();
     if (thread->_threadID != -1) {
         while (ReferThreadStatus(thread->_threadID, NULL) != 0x10) {
             ig_ps2_sleep_usec(1);
@@ -34230,9 +34230,9 @@ igResult igPsx2Thread::vfunc9C(bool wait, void** result) {
     if (!_threadDoneSema->vfunc5C()) {
         return D_0042B278;
     }
-    igResult status = _threadDoneSema->vfunc7C(wait);
+    igResult status = _threadDoneSema->wait(wait);
     if (status != D_0042B278) {
-        _threadDoneSema->vfunc74();
+        _threadDoneSema->signal();
         *result = _result;
     }
     return status;

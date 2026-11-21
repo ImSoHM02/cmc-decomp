@@ -552,11 +552,11 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x110B10` | `vfunc78__17igGeometryAttr1_5FPUiiiP15igVisualContext` | C |  |  |  |
 | `0x110C20` | `vfunc4C__17igGeometryAttr1_5FP12igMetaObject` | C |  | A created object is taken over in two spellings the code tells apart (igref3): 25 Alchemy sites store a zero byte (a value-initialised empty tag temporary) in t... | 2.1 |
 | `0x110D90` | `apply__17igGeometryAttr1_5FP15igVisualContext` | guarded 93.6% |  | Draws the geometry: one strip directly, several through the strip lengths (alch285; 65 diffs, scheduling: hard-functions row). |  |
-| `0x110EF0` | `vfunc94__17igGeometryAttr1_5F11IG_GFX_DRAWUiUi` | C |  | Geometry helpers (alch126): igVertexArrayHelper slot 0xA4 takes an igGeometryAttr; for indexed triangles at offset 0 it runs slot 0xB0 on the index array and th... | 2.9 |
+| `0x110EF0` | `setPrimitives__17igGeometryAttr1_5F11IG_GFX_DRAWUiUi` | C |  | Geometry helpers (alch126): igVertexArrayHelper slot 0xA4 takes an igGeometryAttr; for indexed triangles at offset 0 it runs slot 0xB0 on the index array and th... | 2.9 |
 | `0x111030` | `vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb` | guarded 90.5% |  | Ray test over the triangles (primType 3) or triangle strips (4), through the index array when there is one: the first triangle past (*first, *count) that func_0... |  |
 | `0x111640` | `func_00111640` | guarded 96.4% |  | igGeometryAttr1_5 slot 0x7C transforms its positions by the matrix (`func_001DB7E0`, one call when the stride is 12) and its normals and components 7 and 8 by t... | 2.9, 2.13, 17.2 |
 | `0x111760` | `vfunc7C__17igGeometryAttr1_5FPC11igMatrix44f` | C |  | Geometry transform (alch199): igGeometryAttr slot 0x7C (const igMatrix44f* matrix) transforms the attribute's vertex data by the matrix (igGeometryAttr1_5's ... | 2.13 |
-| `0x111910` | `vfunc98__17igGeometryAttr1_5FiUi` | C |  | Slot 0x98: sets the length of strip `index`, growing `_stripLengths` as needed. |  |
+| `0x111910` | `setPrimLength__17igGeometryAttr1_5FiUi` | C |  | Slot 0x98: sets the length of strip `index`, growing `_stripLengths` as needed. |  |
 | `0x111A40` | `vfuncA0__17igGeometryAttr1_5Fv` | guarded 93.7% |  |  |  |
 | `0x111B30` | `vfunc80__17igGeometryAttr1_5FP7igVec3fP7igVec3f` | C |  | Bounding box of the positions: locks component 0 from the attr's offset and widens the box (starting at +-1e20) by each vertex, then stores it to min and max (f... |  |
 | `0x111CC0` | `readFilePostProcess__17igGeometryAttr1_5Fv` | C |  |  |  |
@@ -2288,16 +2288,16 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x14DF50` | `func_0014DF50` | C |  | Forgets the default media D_00470A68 and drops the media list D_00470A80. | 2.8 |
 | `0x14DFB0` | `func_0014DFB0` | C |  | Sets the default media D_00470A68. | 2.8 |
 | `0x14DFC0` | `open__11igMediaFileFQ26igFile8OpenMode` | guarded 96.9% |  | igMediaFile's open (slot 0x54, 0x14DFC0) fails at once when the file is already open. It stores the mode as given (8 included, which it treats as text read: not... | 2.8 |
-| `0x14E430` | `vfunc58__11igMediaFileFv` | C |  | Close: flushes (slot 0x78), closes and frees the media handle, then drops the buffer. |  |
+| `0x14E430` | `close__11igMediaFileFv` | C |  | Close: flushes (slot 0x78), closes and frees the media handle, then drops the buffer. |  |
 | `0x14E4F0` | `open__11igMediaFileFPCcPCc` | C |  |  |  |
-| `0x14E740` | `vfunc60__11igMediaFileFv` | C |  | fclose-style close through slot 0x58. |  |
+| `0x14E740` | `fclose__11igMediaFileFv` | C |  | fclose-style close through slot 0x58. |  |
 | `0x14E750` | `func_0014E750` | C |  | igFile 0x84 is `putc(int c)` and 0x8C `puts(const char* s)`: igMediaFile and igPsx2File return -1 in binary mode, grow the buffer when the place plus the length... | 2.8 |
 | `0x14E7E0` | `read__11igMediaFileFPvii` | guarded 99.1% |  |  |  |
 | `0x14E8F0` | `vfunc68__11igMediaFileFPviPFii_ii` | C |  | Not visible to a player unless a caller relies on the order; evidence: 0x146160 and 0x14E8F0 (rename20). | 15 |
 | `0x14E9B0` | `write__11igMediaFileFPCvii` | C |  |  |  |
 | `0x14EAE0` | `flush__11igMediaFileFv` | C |  | fflush: writes a text file opened for writing back to the media (seek to 0, then the whole text buffer); always returns 0. |  |
-| `0x14EB60` | `vfunc70__11igMediaFileFPCce` | C |  |  |  |
-| `0x14EE30` | `vfunc74__11igMediaFileFPCce` | C |  | fprintf into the text buffer at the current place (formatted into a 16 KB stack buffer first, the text buffer grown as needed); returns the length, or -1 for a... |  |
+| `0x14EB60` | `scanf__11igMediaFileFPCce` | C |  |  |  |
+| `0x14EE30` | `printf__11igMediaFileFPCce` | C |  | fprintf into the text buffer at the current place (formatted into a 16 KB stack buffer first, the text buffer grown as needed); returns the length, or -1 for a... |  |
 | `0x14EF10` | `getc__11igMediaFileFv` | asm |  | getc: a binary file reads one byte from the media (media slot 0x68), a text file takes the byte at the buffer place and moves on; -1 at the end. |  |
 | `0x14EFA0` | `ungetc__11igMediaFileFi` | C |  |  |  |
 | `0x14F000` | `putc__11igMediaFileFi` | C |  | putc into the text buffer at the current place, growing it as needed; -1 for a binary file. |  |
@@ -2356,13 +2356,13 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x151C10` | `func_00151C10` | C |  | igMemoryFile opens only kRead/kReadBinary: func_00151C10(_fileName, &buffer, &size) finds the registered memory file, then _buffer, _iBufferSize, _fi... | 2.8, 2.12 |
 | `0x151C80` | `func_00151C80` | C |  | igMemoryFile is a read-only igFile over memory registered by name: `func_00151B50(name, data, size)` adds an igMemoryFileEntry to `D_00470A88`, `func_00151C10`... | 2.12 |
 | `0x151CD0` | `open__12igMemoryFileFQ26igFile8OpenMode` | C |  | Opens the memory file for reading: looks its name up among the registered memory files and reads from that data, starting at position 0. |  |
-| `0x151DC0` | `vfunc58__12igMemoryFileFv` | C |  | Closes the file (clears _bIsOpen); the data stays with its registration. |  |
+| `0x151DC0` | `close__12igMemoryFileFv` | C |  | Closes the file (clears _bIsOpen); the data stays with its registration. |  |
 | `0x151DD0` | `open__12igMemoryFileFPCcPCc` | C |  | Opens the memory file for reading: looks its name up among the registered memory files and reads from that data, starting at position 0. |  |
-| `0x151EB0` | `vfunc60__12igMemoryFileFv` | C |  | fclose-style close through slot 0x58. |  |
+| `0x151EB0` | `fclose__12igMemoryFileFv` | C |  | fclose-style close through slot 0x58. |  |
 | `0x151EC0` | `read__12igMemoryFileFPvii` | C |  | Reads size * count bytes from the current position (fewer at the end of the data) and moves on; -1 for a closed file. |  |
 | `0x151F60` | `write__12igMemoryFileFPCvii` | C |  | Memory files are read-only: a write returns -1. |  |
-| `0x151F70` | `vfunc70__12igMemoryFileFPCce` | C |  | Memory files are read-only: printf returns -1. |  |
-| `0x151FA0` | `vfunc74__12igMemoryFileFPCce` | C |  | Memory files are read-only: this printf form returns -1 too. |  |
+| `0x151F70` | `scanf__12igMemoryFileFPCce` | C |  | Memory files are read-only: printf returns -1. |  |
+| `0x151FA0` | `printf__12igMemoryFileFPCce` | C |  | Memory files are read-only: this printf form returns -1 too. |  |
 | `0x151FD0` | `flush__12igMemoryFileFv` | C |  | Always 0. |  |
 | `0x151FE0` | `getc__12igMemoryFileFv` | C |  |  |  |
 | `0x152030` | `putc__12igMemoryFileFi` | C |  | Memory files are read-only: putc returns -1. |  |
@@ -3293,15 +3293,15 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x186D30` | `vfunc5C__21igPsx2CallStackTracerFv` | C |  | igPsx2CallStackTracer slot 0x5C: igCallStackTracer's own answer. |  |
 | `0x186D40` | `vfunc74__21igPsx2CallStackTracerFv` | C |  |  |  |
 | `0x186DB0` | `open__10igPsx2FileFQ26igFile8OpenMode` | asm |  |  |  |
-| `0x1870D0` | `vfunc58__10igPsx2FileFv` | C |  | Closes an open file: flushes it (slot 0x78), closes the fio handle and frees the text buffer. |  |
+| `0x1870D0` | `close__10igPsx2FileFv` | C |  | Closes an open file: flushes it (slot 0x78), closes the fio handle and frees the text buffer. |  |
 | `0x187140` | `open__10igPsx2FileFPCcPCc` | C |  |  |  |
-| `0x187390` | `vfunc60__10igPsx2FileFv` | C |  | fclose-style close through slot 0x58. |  |
+| `0x187390` | `fclose__10igPsx2FileFv` | C |  | fclose-style close through slot 0x58. |  |
 | `0x1873A0` | `func_001873A0` | C |  | Grows the PS2 file's buffer to hold at least size bytes: twice size, or size plus 1 MB above 1 MB; also records size as the file size. | 2.8 |
 | `0x187430` | `read__10igPsx2FileFPvii` | C |  |  |  |
 | `0x187550` | `write__10igPsx2FileFPCvii` | C |  |  |  |
 | `0x187660` | `flush__10igPsx2FileFv` | C |  |  |  |
-| `0x1876C0` | `vfunc70__10igPsx2FileFPCce` | C |  |  |  |
-| `0x187990` | `vfunc74__10igPsx2FileFPCce` | C |  | Writes like vprintf into the text buffer at _bufPos (func_001873A0 grows the buffer first when the text would reach the end); returns the length written, or -1... |  |
+| `0x1876C0` | `scanf__10igPsx2FileFPCce` | C |  |  |  |
+| `0x187990` | `printf__10igPsx2FileFPCce` | C |  | Writes like vprintf into the text buffer at _bufPos (func_001873A0 grows the buffer first when the text would reach the end); returns the length written, or -1... |  |
 | `0x187A70` | `getc__10igPsx2FileFv` | C |  | getc: a binary file reads one byte with fioRead, a text file takes the byte at the buffer place and moves on; -1 at the end of the text. |  |
 | `0x187AE0` | `ungetc__10igPsx2FileFi` | C |  |  |  |
 | `0x187B40` | `putc__10igPsx2FileFi` | C |  | putc into the text buffer at the current place, growing it as needed; -1 for a binary file. |  |
@@ -3356,9 +3356,9 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x18A800` | `getCount__15igPsx2SemaphoreFv` | C |  |  |  |
 | `0x18A840` | `create__15igPsx2SemaphoreFv` | C |  | Creates the kernel semaphore from _maxCount and _initCount (fails when one already exists). |  |
 | `0x18A900` | `destroy__15igPsx2SemaphoreFv` | C |  |  |  |
-| `0x18A980` | `vfunc74__15igPsx2SemaphoreFv` | C |  | Signals the semaphore (SignalSema): the release of a lock. |  |
+| `0x18A980` | `signal__15igPsx2SemaphoreFv` | C |  | Signals the semaphore (SignalSema): the release of a lock. |  |
 | `0x18A9F0` | `vfunc78__15igPsx2SemaphoreFv` | C |  | Signals the semaphore from an interrupt handler (iSignalSema). |  |
-| `0x18AA60` | `vfunc7C__15igPsx2SemaphoreFb` | C |  | Psx2 media over IOP RPC (alch99, from the asm of 0x18A6A0 and 0x18AA60): igPsx2Media::vfunc74(handle) (tell) takes _sema with igPsx2Semaphore::vfunc7C(... | 2.1 |
+| `0x18AA60` | `wait__15igPsx2SemaphoreFb` | C |  | Psx2 media over IOP RPC (alch99, from the asm of 0x18A6A0 and 0x18AA60): igPsx2Media::vfunc74(handle) (tell) takes _sema with igPsx2Semaphore::wait(boo... | 2.1 |
 | `0x18AB20` | `vfunc84__15igPsx2SemaphoreFv` | C |  | Waits on the semaphore (WaitSema) without the thread bookkeeping of slot 0x7C. |  |
 | `0x18AB90` | `vfunc80__15igPsx2SemaphoreFv` | C |  | Polls the semaphore from an interrupt handler (iPollSema). |  |
 | `0x18AC00` | `__ct__17UnkPsx2OsServicesFv` | asm |  | D_00470B60 is a lazily set pointer (func_0018ACA0) to a static 8-byte object at 0x470CC8 with its own vtable (0x45E430, base 0x45E850, constructor 0x... | 2.8 |
@@ -4207,7 +4207,7 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x19EA20` | `vfuncA0__20igExternalImageEntryFPv` | C |  | Loads the entry's image: makes an igImage in the entry's pool, reads the file into it (func_0019EAE0) and keeps it as the entry's object; false when the file ca... |  |
 | `0x19EAE0` | `func_0019EAE0` | C |  | Loads the entry's image file into image (slot 0x7C) by its name, and when that fails by the external file path, "/" and the name; returns false when both fail. | 2.7 |
 | `0x19EBE0` | `construct__20igExternalImageEntryFv` | C |  | Runs igExternalDirEntry's slot 0x28, then sets the directory name to D_0042B1F0. |  |
-| `0x19EC20` | `vfunc54__26igGenericCapabilityManagerFi` | C |  | Reports every capability as 1. |  |
+| `0x19EC20` | `getCapability__26igGenericCapabilityManagerFi` | C |  | Reports every capability as 1. |  |
 | `0x19EC30` | `vfunc410__15igVisualContextFi` | C |  |  |  |
 | `0x19ED80` | `func_0019ED80` | C |  | igVisualContext 0x42C finds a custom state collection by name: the key is `func_0019ED80(name)` (the name with every `_` removed, as a pooled string) compared b... | 2.6, 2.13 |
 | `0x19EEB0` | `vfunc41C__15igVisualContextFPP8igObjectUiPCc` | guarded 95.1% |  |  |  |
@@ -4456,10 +4456,10 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x1B01F0` | `vfunc348__15igVisualContextFRC11igMatrix44f` | C |  | Stores the view matrix hint and marks its cached inverse stale. |  |
 | `0x1B0220` | `vfunc34C__15igVisualContextFR11igMatrix44f` | C |  | Copies the view matrix hint into m. |  |
 | `0x1B0230` | `vfunc350__15igVisualContextFR11igMatrix44f` | C |  |  |  |
-| `0x1B0290` | `vfunc54__32igVisualContextCapabilityManagerFi` | C |  | Returns the visual context's value for a capability (slot 0x8C), 0 without a context. |  |
+| `0x1B0290` | `getCapability__32igVisualContextCapabilityManagerFi` | C |  | Returns the visual context's value for a capability (slot 0x8C), 0 without a context. |  |
 | `0x1B02C0` | `vfunc54__17igPrimLengthArrayFUiUii` | C |  |  |  |
-| `0x1B0330` | `vfunc60__17igPrimLengthArrayFUiUi` | C |  | Sets strip index's length. |  |
-| `0x1B0350` | `vfunc64__17igPrimLengthArrayFUi` | C |  | Returns strip index's length. |  |
+| `0x1B0330` | `setLength__17igPrimLengthArrayFUiUi` | C |  | Sets strip index's length. |  |
+| `0x1B0350` | `getLength__17igPrimLengthArrayFUi` | C |  | Returns strip index's length. |  |
 | `0x1B0370` | `vfunc58__17igPrimLengthArrayFiUi` | C |  | Lock: returns a pointer to strip index's length (released by slot 0x5C). |  |
 | `0x1B0380` | `vfunc5C__17igPrimLengthArrayFv` | C |  | Unlock; nothing to do in the base class. |  |
 | `0x1B0390` | `func_001B0390` | C |  | libpng malloc callback of igFileImagePng: allocates size bytes from the pool of the image being read (D_00471EB0). | 2.6 |
@@ -4533,7 +4533,7 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x1B47A0` | `tearDown__19igPsx2VisualContextFv` | C |  |  |  |
 | `0x1B4840` | `vfunc78__19igPsx2VisualContextFv` | guarded 98.8% |  | Opens the PS2 context: runs the driver database step (slot 0x74), picks the first render buffer of type 0-2 when the current one is not, reads its registry sett... | 2.1 |
 | `0x1B5300` | `vfunc84__19igPsx2VisualContextFv` | C |  | Passes to igVisualContext's slot 0x84. |  |
-| `0x1B5310` | `vfunc8C__19igPsx2VisualContextFi` | C |  |  |  |
+| `0x1B5310` | `getCapability__19igPsx2VisualContextFi` | C |  |  |  |
 | `0x1B53F0` | `func_001B53F0` | C |  | `func_001B53F0(context, keep)` deletes every list through slot 0x2F8, last first, and frees the table unless `keep`. | 2.7 |
 | `0x1B5490` | `vfunc2F4__19igPsx2VisualContextFv` | C |  | Makes a display list and returns its handle, growing the pool by 4 when no handle is free. |  |
 | `0x1B5630` | `vfunc2F8__19igPsx2VisualContextFi` | asm |  |  |  |
@@ -4878,8 +4878,8 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x1C60A0` | `setTextureCoord__20igPsx2VertexArray1_1FiiPC7igVec2f` | C |  | Sets texture coordinate index of set unit (_vdata[11 + unit]). |  |
 | `0x1C60D0` | `getTextureCoord__20igPsx2VertexArray1_1FiiP7igVec2f` | C |  | Copies texture coordinate index of set unit out. |  |
 | `0x1C6160` | `getTextureCoordPointer__20igPsx2VertexArray1_1Fii` | C |  | Returns a pointer to texture coordinate index of set unit. |  |
-| `0x1C6180` | `vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki` | asm |  | Slot 0x64 (lock): fills lock from the array's format and waits for the PS2 packet sequence the array was last drawn with (ig_ps2_packet_wait_sequence). |  |
-| `0x1C63F0` | `vfunc68__20igPsx2VertexArray1_1FP17igVertexArrayLocki` | C |  | Takes a vertex array lock (like slot 0x64); empty on the PS2. |  |
+| `0x1C6180` | `lock__20igPsx2VertexArray1_1FP17igVertexArrayLocki` | asm |  | Slot 0x64 (lock): fills lock from the array's format and waits for the PS2 packet sequence the array was last drawn with (ig_ps2_packet_wait_sequence). |  |
+| `0x1C63F0` | `unlock__20igPsx2VertexArray1_1FP17igVertexArrayLocki` | C |  | Takes a vertex array lock (like slot 0x64); empty on the PS2. |  |
 | `0x1C6400` | `vfunc48__20igPsx2VertexArray1_1FP12igMetaObject` | C |  |  |  |
 | `0x1C64B0` | `vfunc4C__20igPsx2VertexArray1_1FP12igMetaObject` | C |  |  |  |
 | `0x1C6570` | `vfunc408__19igPsx2VisualContextFP14igVertexArray2i` | C |  | Binds vertex array 2 array to stream index, unbinding the plain vertex array. |  |
@@ -6442,7 +6442,7 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x202F60` | `func_00202F60` | C |  | hand: alch397, tagref1 (igNewRef). |  |
 | `0x203090` | `func_00203090` | C |  | Otherwise it builds a fresh box from: children (an igGroup, recursing with itself as parent); geometry (`0x203090`, failing into the skinned box); an igTransfor... | 2.9 |
 | `0x203180` | `func_00203180` | C |  | 0x203180 (box, igTransform, time) updates a transform with no _target to the time (slot 0x94) and transforms the box by its _m; it returns true. 0x219A10... | 2.9 |
-| `0x2031E0` | `vfunc94__11igTransformFl` | C |  |  |  |
+| `0x2031E0` | `updateMatrix__11igTransformFl` | C |  |  |  |
 | `0x203220` | `func_00203220` | C |  | Otherwise it builds a fresh box from: children (an igGroup, recursing with itself as parent); geometry (`0x203090`, failing into the skinned box); an igTransfor... | 2.9, 17.2 |
 | `0x203400` | `func_00203400` | guarded 100.0% |  | igBoundingBoxesMaker's walk: a node with a bound adds it to box (a planar shadow shader's stops the walk); otherwise the node's own box and skinned box are buil... | 2.9 |
 | `0x203960` | `func_00203960` | C |  | Returns a new bounding box (no pool) filled by the maker for b (func_002039C0). |  |
@@ -6868,7 +6868,7 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x22D5C0` | `func_0022D5C0` | C |  | The rotation between keys from and to at t, by the rotation interpolation method: 0 holds from, 3 uses func_001DC0A0, others func_001DC2B0. | 2.9 |
 | `0x22D670` | `func_0022D670` | C |  |  |  |
 | `0x22D800` | `func_0022D800` | C |  | Key pair and fraction for time on a sequence whose keys are spaced evenly by the first key's time (in units of 2^18): index0 is the whole number of spacings, in... |  |
-| `0x22D8E0` | `vfunc54__22igTransformSequence1_5FR11igMatrix44fl` | guarded 99.8% |  | The matrix at time: the time is taken relative to _keyframeTimeOffset and wrapped by the play mode (0 and 3 loop, 2 ping-pongs, 1 holds the last key, others the... |  |
+| `0x22D8E0` | `getMatrix__22igTransformSequence1_5FR11igMatrix44fl` | guarded 99.8% |  | The matrix at time: the time is taken relative to _keyframeTimeOffset and wrapped by the play mode (0 and 3 loop, 2 ping-pongs, 1 holds the last key, others the... |  |
 | `0x22DD10` | `vfunc74__22igTransformSequence1_5Fv` | C |  | Returns the start time: the key frame offset plus the first key's time (0 without keys). |  |
 | `0x22DD70` | `vfunc78__22igTransformSequence1_5Fv` | C |  |  |  |
 | `0x22DDD0` | `vfunc64__22igTransformSequence1_5FP13igQuaternionfP7igVec3fl` | C |  |  |  |

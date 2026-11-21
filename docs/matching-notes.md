@@ -343,7 +343,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - **unguard_loop.sh** (tools5): when the image stops matching it puts every guard back, retries several functions one at a time and prints `kept guarded NAME: why` for each left guarded.
 - **Workspace:** copy tool folders, never link them. Scripts in files (`python -` hangs), sources with `newline=""`, no stdlib-like script names.
 - **Refused shortcuts:** compiler forks, register pins, toolchain changes, junk statements. Output-neutral instrumentation is fine.
-- **stdarg (rename4):** `include/stdarg.h`: `va_list` is `char*`; `va_start(ap, last)` is `__builtin_next_arg(last) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8)`; the `>= 8 ? 0 :` order gives the game's `slti v0`/`bnez` (the `< 8 ?` order gives `slti at`/`beqz`). `va_arg(ap, type)` is `(*(type*)(((ap) += 8) - 8))` (alch264, from igPsx2File::vfunc70: the game reads `lw a2,-8(s4)`, the slot start; the old `[-1]` form read `-4` for a 4-byte type, which was also wrong on little-endian).
+- **stdarg (rename4):** `include/stdarg.h`: `va_list` is `char*`; `va_start(ap, last)` is `__builtin_next_arg(last) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8)`; the `>= 8 ? 0 :` order gives the game's `slti v0`/`bnez` (the `< 8 ?` order gives `slti at`/`beqz`). `va_arg(ap, type)` is `(*(type*)(((ap) += 8) - 8))` (alch264, from igPsx2File::scanf: the game reads `lw a2,-8(s4)`, the slot start; the old `[-1]` form read `-4` for a 4-byte type, which was also wrong on little-endian).
 
 ### Finding a twin: tools/similar.py
 Before writing a function from scratch, look for a matched sibling to start from (similar1):

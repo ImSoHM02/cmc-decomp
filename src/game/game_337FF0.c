@@ -1041,7 +1041,7 @@ igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg) {
                         light->group._ptr = ig_transform_instantiate_from_pool(NULL);
                         light->time._ptr = igTimeTransform::instantiateFromPool(NULL);
                         ((igTransform *)light->transform._ptr)->vfunc74();
-                        ((igTransform *)light->transform._ptr)->vfunc94(D_00493380);
+                        ((igTransform *)light->transform._ptr)->updateMatrix(D_00493380);
                         func_00214250((igGroup *)light->group._ptr, (igNode *)light->transform._ptr);
                         func_00214250((igGroup *)light->time._ptr, (igNode *)light->group._ptr);
                     }

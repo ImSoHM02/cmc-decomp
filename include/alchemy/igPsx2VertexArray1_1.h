@@ -29,8 +29,8 @@ public:
     IG_DECLARE_META(igPsx2VertexArray1_1)
     virtual void construct(); /* 0x28 */ /* hand: alch19 */
     virtual int configure(unsigned int* format, int count, int access, igVisualContext* context); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001C58D0) */ /* hand: igref1 */
-    virtual void vfunc64(igVertexArrayLock* lock, int arg); /* 0x64 lock */ /* hand: alch104 */
-    virtual void vfunc68(igVertexArrayLock* lock, int arg); /* 0x68 unlock (empty) */ /* hand: alch104 */
+    virtual void lock(igVertexArrayLock* lock, int arg); /* 0x64 lock */ /* hand: alch104 */
+    virtual void unlock(igVertexArrayLock* lock, int arg); /* 0x68 unlock (empty) */ /* hand: alch104 */
     virtual void setPosition(int index, const igVec3f* value); /* 0x6C hand: alch42 */
     virtual void getPosition(int index, igVec3f* value); /* 0x70 hand: alch42 */
     virtual igVec3f* getPositionPointer(int index); /* 0x74 */ /* hand: alch19 */

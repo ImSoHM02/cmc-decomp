@@ -460,22 +460,22 @@ extern "C" void debugfont_create_quads(DebugFont *view) {
     positions._access = 0;
     positions._first = 0;
     positions._count = 480;
-    view->quads->vfunc64(&positions, 1);
+    view->quads->lock(&positions, 1);
     colors._component = 2;
     colors._access = 0;
     colors._first = 0;
     colors._count = 480;
-    view->quads->vfunc64(&colors, 1);
+    view->quads->lock(&colors, 1);
     normals._component = 1;
     normals._access = 0;
     normals._first = 0;
     normals._count = 480;
-    view->quads->vfunc64(&normals, 1);
+    view->quads->lock(&normals, 1);
     uvs._component = 3;
     uvs._access = 0;
     uvs._first = 0;
     uvs._count = 480;
-    view->quads->vfunc64(&uvs, 1);
+    view->quads->lock(&uvs, 1);
     for (i = 0; i < 480; i += 6) {
         f32 x = (8.0f * i) / 6.0f;
         f32 x8 = x + 8.0f;
@@ -510,10 +510,10 @@ extern "C" void debugfont_create_quads(DebugFont *view) {
         vertexAt<igVec2f>(uvs, i4).set(0.0f, 0.0f);
         vertexAt<igVec2f>(uvs, i5).set(0.0f, 0.0f);
     }
-    view->quads->vfunc68(&positions, 2);
-    view->quads->vfunc68(&colors, 2);
-    view->quads->vfunc68(&normals, 2);
-    view->quads->vfunc68(&uvs, 2);
+    view->quads->unlock(&positions, 2);
+    view->quads->unlock(&colors, 2);
+    view->quads->unlock(&normals, 2);
+    view->quads->unlock(&uvs, 2);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", debugfont_create_quads);

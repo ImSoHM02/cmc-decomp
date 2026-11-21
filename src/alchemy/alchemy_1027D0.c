@@ -4955,7 +4955,7 @@ void igBlendFunctionAttr::blendConstantFloatInvariance(igBlendFunctionAttr* attr
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
 int igBlendFunctionAttr::vfunc74(igCapabilityManager* manager) {
-    return manager->vfunc54(0x16);
+    return manager->getCapability(0x16);
 }
 
 /* Slot 0x58 (apply): hands `_currentMatrixCount` and `_matrixCache` to the visual context
@@ -5297,7 +5297,7 @@ void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
         _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
         _stripLengths->vfunc54(_primLengths->_count, 0x20, 0);
         for (int i = 0; i < _primLengths->_count; i++) {
-            igGeometryAttr1_5::vfunc98(i, igGeometryAttr::getPrimLength(i));
+            igGeometryAttr1_5::setPrimLength(i, igGeometryAttr::getPrimLength(i));
         }
     }
 }
@@ -5332,7 +5332,7 @@ void igGeometryAttr1_5::apply(igVisualContext* context) {
         case 0:
             break;
         case 1:
-            ctx->igPsx2VisualContext::vfunc110(primType, strips->vfunc64(0) - trim, offset);
+            ctx->igPsx2VisualContext::vfunc110(primType, strips->getLength(0) - trim, offset);
             break;
         default:
             ctx->igPsx2VisualContext::vfuncF4(strips);
@@ -5352,7 +5352,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", apply__17igGeometryAttr1_
 
 /* Slot 0x94: sets the primitive type, count and offset; strip and fan types (2, 4, 5) get a
    `_stripLengths` array of at least that many entries. Always true. */
-bool igGeometryAttr1_5::vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
+bool igGeometryAttr1_5::setPrimitives(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
     _primType = primType;
     _numPrims = numPrims;
     _offset = offset;
@@ -5391,7 +5391,7 @@ bool igGeometryAttr1_5::vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int
     lock._access = 0;
     lock._first = _offset;
     lock._count = 0;
-    _vertexArray->vfunc64(&lock, 0);
+    _vertexArray->lock(&lock, 0);
     if (_primType == 3) {
         if (_indexArray) {
             indices = _indexArray->vfunc5C(0, 0, -1);
@@ -5421,7 +5421,7 @@ bool igGeometryAttr1_5::vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int
             indices = _indexArray->vfunc5C(0, 0, -1);
             int base = 0;
             for (i = 0; i < lock._count; i++) {
-                unsigned int length = _stripLengths->vfunc64(i);
+                unsigned int length = _stripLengths->getLength(i);
                 int v0 = base;
                 int v1 = base + 1;
                 for (j = 2; j < length; j++) {
@@ -5451,7 +5451,7 @@ bool igGeometryAttr1_5::vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int
         } else {
             int base = 0;
             for (i = 0; i < lock._count; i++) {
-                unsigned int length = _stripLengths->vfunc64(i);
+                unsigned int length = _stripLengths->getLength(i);
                 int v0 = base;
                 int v1 = base + 1;
                 for (j = 2; j < length; j++) {
@@ -5482,7 +5482,7 @@ bool igGeometryAttr1_5::vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int
     }
     *first = i;
     *count = j;
-    _vertexArray->vfunc68(&lock, 1);
+    _vertexArray->unlock(&lock, 1);
     if (indices) {
         _indexArray->vfunc64(indices, 1, 0, -1);
     }
@@ -5503,7 +5503,7 @@ extern "C" void func_00111640(int component, igVertexArray* vertexArray, igMatri
     func_001A6FF0(&lock);
     lock._component = component;
     lock._access = 0;
-    vertexArray->vfunc64(&lock, 0);
+    vertexArray->lock(&lock, 0);
     igVec3f* v = (igVec3f*)lock._data;
     for (unsigned int i = 0; i < lock._count; i++) {
         func_001DB710(matrix, v, v, 1);
@@ -5520,7 +5520,7 @@ extern "C" void func_00111640(int component, igVertexArray* vertexArray, igMatri
         }
         v = (igVec3f*)((unsigned char*)v + lock._stride);
     }
-    vertexArray->vfunc68(&lock, 0);
+    vertexArray->unlock(&lock, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00111640);
@@ -5546,7 +5546,7 @@ void igGeometryAttr1_5::vfunc7C(const igMatrix44f* matrix) {
         lock._access = 0;
         lock._first = _offset;
         lock._count = 0;
-        _vertexArray->vfunc64(&lock, 0);
+        _vertexArray->lock(&lock, 0);
         if (lock._stride == 12) {
             func_001DB7E0(matrix, (igVec3f*)lock._data, (igVec3f*)lock._data, lock._count);
         } else {
@@ -5556,7 +5556,7 @@ void igGeometryAttr1_5::vfunc7C(const igMatrix44f* matrix) {
                 data += lock._stride;
             }
         }
-        _vertexArray->vfunc68(&lock, 0);
+        _vertexArray->unlock(&lock, 0);
     }
     igMatrix44f normalMatrix;
     func_001DB2E0(&normalMatrix, matrix);
@@ -5573,14 +5573,14 @@ void igGeometryAttr1_5::vfunc7C(const igMatrix44f* matrix) {
 }
 
 /* Slot 0x98: sets the length of strip `index`, growing `_stripLengths` as needed. */
-void igGeometryAttr1_5::vfunc98(int index, unsigned int length) {
+void igGeometryAttr1_5::setPrimLength(int index, unsigned int length) {
     if (_stripLengths == NULL) {
         _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
     }
     if (_stripLengths->_numStrips < index + 1) {
         _stripLengths->vfunc54(index + 1, 0x20, 0);
     }
-    _stripLengths->vfunc60(index, length);
+    _stripLengths->setLength(index, length);
 }
 
 #ifdef NON_MATCHING
@@ -5602,7 +5602,7 @@ int igGeometryAttr1_5::vfuncA0() {
         count = 0;
         if (primType == IG_GFX_DRAW_TRIANGLE_STRIP || primType == IG_GFX_DRAW_TRIANGLE_FAN || primType == IG_GFX_DRAW_LINE_STRIP) {
             for (unsigned int i = 0; i < numPrims; i++) {
-                count += strips->vfunc64(i);
+                count += strips->getLength(i);
             }
         } else if (primType == IG_GFX_DRAW_POINTS) {
             count = numPrims;
@@ -5633,7 +5633,7 @@ void igGeometryAttr1_5::vfunc80(igVec3f* min, igVec3f* max) {
     lock._access = 0;
     lock._first = _offset;
     lock._count = 0;
-    _vertexArray->vfunc64(&lock, 0);
+    _vertexArray->lock(&lock, 0);
     for (unsigned int i = 0; i < lock._count; i++) {
         igVec3f* v = (igVec3f*)(lock._data + i * lock._stride);
         if (minX > v->x) {
@@ -5662,7 +5662,7 @@ void igGeometryAttr1_5::vfunc80(igVec3f* min, igVec3f* max) {
     max->x = maxX;
     max->y = maxY;
     max->z = maxZ;
-    _vertexArray->vfunc68(&lock, 0);
+    _vertexArray->unlock(&lock, 0);
 }
 
 /* Slot 0x40: moves the old `_dPdt` and `_dPds` lists into the vertex array (format bits 0x400000
@@ -6461,7 +6461,7 @@ void igTextureAttr::releaseContextData() {
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
 int igTextureBindAttr::vfunc74(igCapabilityManager* manager) {
-    return manager->vfunc54(0x16);
+    return manager->getCapability(0x16);
 }
 
 /* Slot 0x60 (readFromContext): empty; igTextureBindAttr has nothing to read back from the
@@ -6543,7 +6543,7 @@ void igTextureCoordSourceAttr::apply(igVisualContext* context) {
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
 int igTextureCoordSourceAttr::vfunc74(igCapabilityManager* manager) {
-    return manager->vfunc54(0x16);
+    return manager->getCapability(0x16);
 }
 
 /* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
@@ -6579,7 +6579,7 @@ void igTextureCubeAttr::apply(igVisualContext* context) {
     if (_texId < 0) {
         switch (_applyType) {
         case NOT_SET:
-            if (context->vfunc8C(0x15) && _cubeImage[0]) {
+            if (context->getCapability(0x15) && _cubeImage[0]) {
                 _applyType = CUBE_MAP;
             } else {
                 _applyType = SPHERE_MAP;
@@ -6690,7 +6690,7 @@ void igTextureFunctionAttr::readFromContext(igVisualContext* context) {
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
 int igTextureFunctionAttr::vfunc74(igCapabilityManager* manager) {
-    return manager->vfunc54(0x16);
+    return manager->getCapability(0x16);
 }
 
 /* Sets `_type` and clears `_call_state`. */
@@ -6833,7 +6833,7 @@ void igTextureMatrixAttr::setM(const igMatrix44f& m) {
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
 int igTextureMatrixAttr::vfunc74(igCapabilityManager* manager) {
-    return manager->vfunc54(0x16);
+    return manager->getCapability(0x16);
 }
 
 /* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
@@ -6873,7 +6873,7 @@ void igTextureMatrixStateAttr::setEnabled(bool enabled) {
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
 int igTextureMatrixStateAttr::vfunc74(igCapabilityManager* manager) {
-    return manager->vfunc54(0x16);
+    return manager->getCapability(0x16);
 }
 
 /* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
@@ -6913,7 +6913,7 @@ void igTextureStateAttr::setEnabled(bool enabled) {
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
 int igTextureStateAttr::vfunc74(igCapabilityManager* manager) {
-    return manager->vfunc54(0x16);
+    return manager->getCapability(0x16);
 }
 
 /* Slot 0x58 (apply): frees `_texture`'s id in the context when it has one. */
@@ -6949,7 +6949,7 @@ void igTextureUnloadAttr::readFromContext(igVisualContext* context) {
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
 int igTextureUnloadAttr::vfunc74(igCapabilityManager* manager) {
-    return manager->vfunc54(0x16);
+    return manager->getCapability(0x16);
 }
 
 /* Slot 0x58 (apply): sets the context's `_renderingTime` to `_time`. */
@@ -7001,7 +7001,7 @@ void igVertexBlendMatrixAttr::setM(const igMatrix44f& m) {
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0xD). */
 int igVertexBlendMatrixAttr::vfunc74(igCapabilityManager* manager) {
-    return manager->vfunc54(0xD);
+    return manager->getCapability(0xD);
 }
 
 /* True when v is within 1e-6 of 1. */
@@ -7437,7 +7437,7 @@ igRef<igPrimLengthArray> igGeometryAttr1_5::vfuncA4() {
 
 /* Returns the length of strip `index` from `_stripLengths` (its slot 0x64). */
 unsigned int igGeometryAttr1_5::getPrimLength(int index) {
-    return _stripLengths->vfunc64(index);
+    return _stripLengths->getLength(index);
 }
 
 /* Slot 0x50: returns igGeometryAttr's meta object. */

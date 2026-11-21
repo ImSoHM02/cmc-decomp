@@ -707,7 +707,7 @@ void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 fir
         holder->positionLock._count = count;
         holder->positionLock._component = 0;
         holder->positionLock._access = 0;
-        device->vfunc64(&holder->positionLock, 1);
+        device->lock(&holder->positionLock, 1);
         holder->positions = holder->positionLock._data;
         holder->positionStride = holder->positionLock._stride;
     } else {
@@ -718,7 +718,7 @@ void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 fir
         holder->colorLock._count = count;
         holder->colorLock._component = 2;
         holder->colorLock._access = 0;
-        device->vfunc64(&holder->colorLock, 1);
+        device->lock(&holder->colorLock, 1);
         holder->colors = holder->colorLock._data;
         holder->colorStride = holder->colorLock._stride;
     } else {
@@ -729,7 +729,7 @@ void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 fir
         holder->uvLock._count = count;
         holder->uvLock._component = 3;
         holder->uvLock._access = 0;
-        device->vfunc64(&holder->uvLock, 1);
+        device->lock(&holder->uvLock, 1);
         holder->uvs = holder->uvLock._data;
         holder->uvStride = holder->uvLock._stride;
     } else {
@@ -739,13 +739,13 @@ void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 fir
 
 void vtxwriter_unlock(VtxWriter *holder) {
     if (holder->positions != NULL) {
-        holder->device->vfunc68(&holder->positionLock, 0);
+        holder->device->unlock(&holder->positionLock, 0);
     }
     if (holder->colors != NULL) {
-        holder->device->vfunc68(&holder->colorLock, 0);
+        holder->device->unlock(&holder->colorLock, 0);
     }
     if (holder->uvs != NULL) {
-        holder->device->vfunc68(&holder->uvLock, 0);
+        holder->device->unlock(&holder->uvLock, 0);
     }
 }
 
@@ -998,14 +998,14 @@ void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, Vt
     positionLock._count = count;
     positionLock._component = 0;
     positionLock._access = 0;
-    vertices->vfunc64(&positionLock, 1);
+    vertices->lock(&positionLock, 1);
     colorLock._first = start;
     colorLock._count = count;
     colorLock._component = 2;
     colorLock._access = 0;
     p = positionLock._data;
     stride = positionLock._stride;
-    vertices->vfunc64(&colorLock, 1);
+    vertices->lock(&colorLock, 1);
     c = colorLock._data;
     colorStride = colorLock._stride;
     for (i = 0; i < count; i++) {
@@ -1017,8 +1017,8 @@ void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, Vt
         colors += step;
         c += colorStride;
     }
-    vertices->vfunc68(&positionLock, 0);
-    vertices->vfunc68(&colorLock, 0);
+    vertices->unlock(&positionLock, 0);
+    vertices->unlock(&colorLock, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", vtx_write_points_2d);
@@ -1041,14 +1041,14 @@ void vtx_write_points(igVertexArray *vertices, s32 start, VtxPos *points, VtxCol
     positionLock._count = count;
     positionLock._component = 0;
     positionLock._access = 0;
-    vertices->vfunc64(&positionLock, 1);
+    vertices->lock(&positionLock, 1);
     colorLock._first = start;
     colorLock._count = count;
     colorLock._component = 2;
     colorLock._access = 0;
     p = positionLock._data;
     stride = positionLock._stride;
-    vertices->vfunc64(&colorLock, 1);
+    vertices->lock(&colorLock, 1);
     c = colorLock._data;
     colorStride = colorLock._stride;
     for (i = 0; i < count; i++) {
@@ -1059,8 +1059,8 @@ void vtx_write_points(igVertexArray *vertices, s32 start, VtxPos *points, VtxCol
         colors += step;
         c += colorStride;
     }
-    vertices->vfunc68(&positionLock, 0);
-    vertices->vfunc68(&colorLock, 0);
+    vertices->unlock(&positionLock, 0);
+    vertices->unlock(&colorLock, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", vtx_write_points);
@@ -1084,14 +1084,14 @@ s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colo
     positionLock._count = 4;
     positionLock._component = 0;
     positionLock._access = 0;
-    vertices->vfunc64(&positionLock, 1);
+    vertices->lock(&positionLock, 1);
     colorLock._first = start;
     colorLock._count = 4;
     colorLock._component = 2;
     colorLock._access = 0;
     p = positionLock._data;
     stride = positionLock._stride;
-    vertices->vfunc64(&colorLock, 1);
+    vertices->lock(&colorLock, 1);
     ((f32 *)p)[0] = rect[3];
     ((f32 *)p)[1] = rect[1];
     ((f32 *)p)[2] = z;
@@ -1118,8 +1118,8 @@ s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colo
     c += colorLock._stride;
     colors += step;
     *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
-    vertices->vfunc68(&positionLock, 0);
-    vertices->vfunc68(&colorLock, 0);
+    vertices->unlock(&positionLock, 0);
+    vertices->unlock(&colorLock, 0);
     return 4;
 }
 #else

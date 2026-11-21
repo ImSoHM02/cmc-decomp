@@ -30,8 +30,8 @@ public:
     virtual int configure(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: igref1; sig8: returns the byte size (igPointSpriteExt::vfunc84 sums it) */
     virtual unsigned int* getVertexFormat() = 0; /* 0x5C */ /* hand: alch19; avname5: &_vertexFormat */
     virtual void setUsageFlags(unsigned int arg); /* 0x60 */ /* hand: alch12 */
-    virtual void vfunc64(igVertexArrayLock* lock, int arg) = 0; /* 0x64 lock, pure (0 in the vtable) */ /* hand: alch104; avname5: every caller locks, writes through _data/_stride, then calls 0x68 with the same lock; avname6 row: lock */
-    virtual void vfunc68(igVertexArrayLock* lock, int arg) = 0; /* 0x68 unlock, pure (0 in the vtable) */ /* hand: alch104; avname5: named with 0x64 */
+    virtual void lock(igVertexArrayLock* lock, int arg) = 0; /* 0x64 lock, pure (0 in the vtable) */ /* hand: alch104; avname5: every caller locks, writes through _data/_stride, then calls 0x68 with the same lock; avname6 row: lock */
+    virtual void unlock(igVertexArrayLock* lock, int arg) = 0; /* 0x68 unlock, pure (0 in the vtable) */ /* hand: alch104; avname5: named with 0x64 */
     virtual void setPosition(int index, const igVec3f* value) = 0; /* 0x6C hand: alch42; avname5: positions are _vdata[0] (format bit 0, IG_VERTEX_COMPONENT_POSITION) */
     virtual void getPosition(int index, igVec3f* value) = 0; /* 0x70 hand: alch42 */
     virtual igVec3f* getPositionPointer(int index) = 0; /* 0x74 */ /* hand: alch19 */

@@ -19,13 +19,13 @@ class igPsx2File : public igFile {
 public:
     IG_DECLARE_META(igPsx2File)
     virtual igResult open(OpenMode mode); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00186DB0) */ /* hand: sig7 */
-    virtual void vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001870D0) */
+    virtual void close(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001870D0) */
     virtual igFile* open(const char* name, const char* mode); /* 0x5C open by mode string (func_00187140) */ /* hand: sig13 */
-    virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00187390) */
+    virtual void fclose(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00187390) */
     virtual int read(void* buffer, int size, int count); /* 0x64 read */ /* hand: alch20, alch33 */
     virtual int write(const void* buffer, int size, int count); /* 0x6C write */ /* hand: sig15 */
-    virtual int vfunc70(const char* format, ...); /* 0x70 override; signature from igFile */ /* hand: sig5 */
-    virtual int vfunc74(const char* format, ...); /* 0x74 override; signature from igFile */ /* hand: sig5 */
+    virtual int scanf(const char* format, ...); /* 0x70 override; signature from igFile */ /* hand: sig5 */
+    virtual int printf(const char* format, ...); /* 0x74 override; signature from igFile */ /* hand: sig5 */
     virtual int flush(); /* 0x78 */ /* hand: alch20 */
     virtual int getc(); /* 0x7C getc */ /* (alch120) */
     virtual int ungetc(int c); /* 0x80 override; ungetc(c) (alch123) */

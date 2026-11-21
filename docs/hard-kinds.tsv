@@ -882,7 +882,7 @@ alchemy/alchemy_1DDC30	func_00214650	struct		904
 alchemy/alchemy_1911B0	func_001B2DE0	struct		905
 alchemy/alchemy_1911B0	vfunc4C__16igVertexArray1_1FP12igMetaObject	struct		906
 alchemy/alchemy_1911B0	vfunc5C__19igPsx2ParticleArrayFPvUi	struct		907
-alchemy/alchemy_1911B0	vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki	struct		908
+alchemy/alchemy_1911B0	lock__20igPsx2VertexArray1_1FP17igVertexArrayLocki	struct		908
 alchemy/alchemy_1911B0	func_001A3C90	struct		909
 alchemy/alchemy_1911B0	func_001C7750	struct		910
 alchemy/alchemy_1911B0	func_001A7940	struct		911
@@ -915,7 +915,7 @@ alchemy/alchemy_1DDC30	vfunc8C	struct		937
 alchemy/alchemy_1DDC30	func_002211F0	struct		938
 alchemy/alchemy_1DDC30	func_002132F0	struct		939
 alchemy/alchemy_1DDC30	func_0021E480	struct		940
-alchemy/alchemy_1DDC30	vfunc54__22igTransformSequence1_5FR11igMatrix44fl	struct		941
+alchemy/alchemy_1DDC30	getMatrix__22igTransformSequence1_5FR11igMatrix44fl	struct		941
 alchemy/alchemy_1DDC30	vfunc60__22igTransformSequence1_5FP13igQuaternionflPii	struct		942
 alchemy/alchemy_1DDC30	vfunc68__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttrP17igUnsignedIntList	struct		943
 alchemy/alchemy_1DDC30	func_00209FF0	struct		944

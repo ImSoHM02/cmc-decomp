@@ -25,7 +25,7 @@ public:
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void setM(const igMatrix44f& m); /* 0x8C */ /* hand: alch9 */
     virtual void setTarget(int target); /* 0x90 */ /* hand: alch9 */
-    virtual void vfunc94(long time); /* 0x94 */ /* hand: alch9; avname6 row: updateMatrix (_m from _transformInput's getMatrix at time) */
+    virtual void updateMatrix(long time); /* 0x94 */ /* hand: alch9; avname6 row: updateMatrix (_m from _transformInput's getMatrix at time) */
     igMatrix44f _m; /* 0x20 igMatrix44fMetaField */
     int _target; /* 0x60 igIntMetaField */
     igRef<igVisualAttribute> _mvm; /* 0x64 igObjectRefMetaField (hand: twins1, counted reference) */

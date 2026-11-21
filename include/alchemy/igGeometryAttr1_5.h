@@ -29,8 +29,8 @@ public:
     virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e); /* 0x88 */ /* hand: alch54 */
     virtual igResult vfunc8C(igVec3fList* list); /* 0x8C sets the vertex format bit 0x800000 if unset, then each element through the vertex array's slot 0x90 */ /* hand: rename10 */
     virtual igResult vfunc90(igVec3fList* list); /* 0x90 as 0x8C with bit 0x400000 and slot 0x84 */ /* hand: rename10 */
-    virtual bool vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset); /* 0x94: sets _primType, _numPrims, _offset; strips and fans size _stripLengths, returns true */ /* hand: alch126, igref3 */
-    virtual void vfunc98(int index, unsigned int length); /* 0x98 */ /* hand: sig6 */
+    virtual bool setPrimitives(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset); /* 0x94: sets _primType, _numPrims, _offset; strips and fans size _stripLengths, returns true */ /* hand: alch126, igref3 */
+    virtual void setPrimLength(int index, unsigned int length); /* 0x98 */ /* hand: sig6 */
     virtual unsigned int getPrimLength(int index); /* 0x9C override (0x116150) */ /* hand: alch12, vtab8 */
     virtual int vfuncA0(); /* 0xA0 vertex count: the strip lengths' sum, else by primitive type */ /* hand: rename10 */
     virtual igRef<igPrimLengthArray> vfuncA4(); /* 0xA4 override; signature from igGeometryAttr */ /* hand: alch12 */
