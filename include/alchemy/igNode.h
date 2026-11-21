@@ -33,7 +33,7 @@ public:
     virtual void setFlagBits(int flags, bool on); /* 0x68 sets (on) or clears the given _flags bits */ /* hand: alch9 */
     virtual void setFlags(int arg); /* 0x6C */ /* hand: alch14 */
     virtual int getDefaultFlags(); /* 0x70 the _flags bits slot 0x20 turns on in a new node */ /* hand: alch14 */
-    virtual void vfunc74(); /* 0x74 empty here; igAttrSet, igGeometry, igLightSet and igShader free what their attributes hold in the visual context (igAttr 0x68), igTransform has its transform source drop its state (0x7C) and resets _m; open: the callers */ /* hand: alch9 */
+    virtual void vfunc74(); /* 0x74 empty here; igAttrSet, igGeometry, igLightSet and igShader free what their attributes hold in the visual context (igAttr 0x68), igTransform has its transform source drop its state (0x7C) and resets _m; igCompiledGraph drops its compiled lists, igShader2 and igEnvironmentMapShader2 mark themselves unconfigured, igMultiTextureShader and igPlanarShadowShader empty their per-pass lists. Callers (avname7): the compile traversal before recompiling an igCompiledGraph, igShader2's setUp, igShaderFactory after building a shader, the game on a light's transform. One role in every override (drop what was derived from the node so it is rebuilt), but no name in the binary: left unnamed */ /* hand: alch9 */
     virtual void vfunc78(igGroup* group); /* 0x78 puts group between the node and each parent (the parent's child slot gets group, then the node becomes group's child) */ /* hand: rename45 */
     virtual bool addParent(igNode* parent); /* 0x7C */ /* hand: alch9 */
     virtual bool removeParent(igNode* parent); /* 0x80 */ /* hand: alch9 */
