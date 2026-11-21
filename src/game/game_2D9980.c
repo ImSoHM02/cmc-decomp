@@ -728,8 +728,14 @@ s32 script_op_4157B0_42(void) {
     return 1;
 }
 
-/* Called by script_op_4157B0_43 with a cell (x, z) to update in place; it calls board_cell_solid_at and
- * reads g_board and the turn player's actors. What cell it picks is open. */
+/* Moves the cell (*x, *z) to the nearest free cell with the turn player's side flag when an actor
+ * stands on it; script_op_4157B0_43 places the next card there.
+ * - Clears bit 0 of every cell's bits, then sets it under each of the 32 board actors present
+ *   (flags 0x78 bit 0; cell from the position x and z over 10).
+ * - When the given cell is marked, picks among the unmarked cells that board_cell_solid_at accepts
+ *   and that have flag 0x200 (g_battle_player 0) or 0x400 (player 1) the one nearest by squared
+ *   distance; a free given cell is kept. The two flags most likely mark each side's own cells
+ *   (read38, game_37E970). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DBD90);
 
 /* For the turn player's first card slot whose card is present and whose actor has flags bit 0 clear,

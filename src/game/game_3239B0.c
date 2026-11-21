@@ -1131,8 +1131,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_cursor_hit_test);
 #endif
 
 #ifdef NON_MATCHING
-/* Moves the board marker onto actor id's cell (its own id when one is set): when the cell changed,
- * stores the cell and its height and puts both marker poses at its centre, 0.4 above the cell. */
+/* Moves the board marker onto actor id's cell (g_board_marker.selectedActor's when it is not
+ * 0xFFFF): when the cell changed, stores the cell and its height and puts both marker poses at
+ * its centre, 0.4 above the cell. */
 void func_00328AE0(s32 id) {
     if (g_board_marker.selectedActor != 0xFFFF) {
         id = g_board_marker.selectedActor;

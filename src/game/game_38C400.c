@@ -845,9 +845,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_find_card_combos);
  * tries game flag 0x456 both ways when it is 70 or more.
  * - Per side (slots 0-15, 16-31): the placed members' HP (info 0x08, slots after the leader)
  *   summed and scaled by the leader's HP over its maximum (0x138), plus the members' 0x144 sum.
- * - From that it takes the other side's 0x142 sum times that side's cost percentage: 100, or the
- *   halfword 4 of its BattlePlayer (0x8C8 + side * 0x54) * 100 / its members' 0x140 cost sum
- *   when that sum reaches the halfword. */
+ * - From that it takes the other side's 0x142 sum times that side's cost percentage: 100, or its
+ *   per-turn points gain (BattlePlayer.gain, 0x8C8 + side * 0x54 + 4) * 100 / its members' summed
+ *   Actor.cost when that sum reaches the gain: the share of the side's costs one turn's gain pays. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_strength_share);
 
 /* Shows the mark of an actor's timed effect (info 0x18, the kind actor_effect_apply reads) as a

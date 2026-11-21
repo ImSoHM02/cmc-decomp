@@ -145,13 +145,15 @@ s32 script_op_4243C0_73(void) {
     return 1;
 }
 
-/* Script opcode (asm only): moves the stage entries with the id special_id_get(op[0..1]) (xform_move_to)
- * to a point on the line through g_current_actor's cell. It looks along the actor's row (left,
- * then right) and column (one way, then the other) for cells with cell flag 0x80 (the line of a
- * direction-form effect, see board_mark_effect_direction), takes the ends of the line it finds,
- * and puts the entries op[2] / op[3] of the way from one end to the other, at 1.25 times the
- * height of the cell there. Four operand bytes. Which ends it takes is read only from a damaged
- * m2c draft (unset float registers), so it keeps its placeholder. */
+/* Script opcode: moves the stage entries with the id special_id_get(op[0..1]) (xform_move_to) to
+ * the point op[2] / op[3] of the way along the line of cells with flag 0x80 (the line of a
+ * direction-form effect, see board_mark_effect_direction) that starts at g_current_actor's cell,
+ * at 1.25 times the height of the cell under that point; four operand bytes.
+ * - It looks for flagged cells in the actor's row to the left, then to the right, then in its
+ *   column towards z 0, then away from it, and takes the first direction with any.
+ * - The line runs from the actor cell's edge on that side (1 or 9 units into the 10-unit cell,
+ *   centred on the other axis) to the far edge of the farthest flagged cell in that direction;
+ *   the scan does not stop at an unflagged cell. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_74);
 
 #ifdef NON_MATCHING
@@ -242,7 +244,11 @@ extern UnkCardPair D_00423AC0[];
 
 #ifdef NON_MATCHING
 /* Script opcode: sorts the card of the actor actor_resolve_code(0xFE) by its D_0041AB90 type and
- * sub-type and sets registers 0-2 to 0x83, 0x11 or 0x12, 0; returns 1. */
+ * sub-type and sets registers 0-2 to 0x83, 0x11 or 0x12, 0; returns 1. Register 1 is set only for
+ * types 6 and 7 (type 7 with sub-type bit 0x20 or 0x40 always 0x11) and keeps its old value for
+ * the other types. For type 7 sub-type 5 it is 0x11 when either value of the record's
+ * D_00423AC0 pair (index at 0x07) is positive, else 0x12, so 0x11 likely marks an effect that
+ * raises a value and 0x12 one that lowers it; not checked against the effect texts, so no name. */
 s32 script_op_4243C0_77(void) {
     Actor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
     u8 type;
