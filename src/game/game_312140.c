@@ -1066,7 +1066,11 @@ void vtx_write_points(igVertexArray *vertices, s32 start, VtxPos *points, VtxCol
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", vtx_write_points);
 #endif
 
-/* Writes a textured quad's vertices (uvs with the corners; image2d_rect_draw, sprite_draw); not read in detail yet. */
+/* Writes count vertices from start, like vtx_write_points_2d with texture coordinates: the uv pairs
+ * (component 3), the x/y points at depth z (component 0) and the colours packed RGBA, stepping
+ * colors by step (component 2); each part is locked (igVertexArray slot 0x64), written and
+ * unlocked only when its array is given. image2d_rect_draw (four vertices), sprite_draw and
+ * layer2d_draw_wave_unit call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316A20);
 
 #ifdef NON_MATCHING
