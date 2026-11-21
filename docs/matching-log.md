@@ -9217,3 +9217,11 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - func_002B3B80 (game_2B2C00; proposed camera_node_orbit): guarded at 7 diff (sched); equiv OK, behav OK. Levers: `igQuaternionf turns[3]` (the game keeps `&turns[1]`, `&turns[2]` in s4/s5), matrices by constructor, `offset.x = ...` field stores, `offset.set(...)` for the sum, `-3.141592f`.
 - board_mesh_add_top (game_3B8680): left assembly (equiv WARN): the game inlines the empty igVec3f constructor loop over its 20-corner table, 2.3 calls `__construct_array`. Comment and prototype written; board_mesh_add_wall has the same loop.
 - script_op_entry_place_on_actor (game_2C3500): guarded at 2 diff (sched); equiv OK, behav OK. Levers: `s32 id`, a `slot` local in case 0, `u16 second` then `u16 first` in case 1.
+
+## cdraft21
+
+- script_op_entry_copy (game_2C3500): guarded at 25 diff (colour, op/entry in s1/s0); equiv OK, behav OK. Levers: `u8 code = op[1]` at the top, a `slot` local, `target` before `angles`, `f32 x, z, y`.
+- script_op_4243C0_42 (game_3A63C0): guarded at 20 diff (colour); equiv NOTE, behav OK. Levers: unit-local BoardTimerCard u16 bitfield view, `s32 i = 0` before `actor`.
+- script_op_pad_edit_element (game_39B9F0): guarded at 186 diff (sched); equiv NOTE, behav OK.
+- script_op_4594B0_51 (game_385700): left assembly at 214 diff (loop-invariant hoisting); comment, row and name row written.
+- script_op_entry_place_on_actor, camera_node_orbit: one more try each, unchanged (2, 7).

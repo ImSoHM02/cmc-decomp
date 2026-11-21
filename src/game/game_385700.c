@@ -504,8 +504,11 @@ s32 script_op_parts_count_by_element(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_parts_count_by_element);
 #endif
 
-/* Not read yet (asm): moves the menu cursor over the list g_part_list (D_004934D2, D_004934D6) and
- * jumps by the script. */
+/* Lists into g_part_list, five per row, the free part records (present, bit 12 clear) of every
+ * card whose element is g_actor_set.menu.values[0] (rows padded with 0xFFFF, one empty row when
+ * there are none, then empty rows up to a page of 30), sets menu.count to the length, and with
+ * op[0] keeps menu.index (moved back a page at a time to fit) and its page start in unk04, else
+ * resets the index. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_51);
 
 /* Pad bits 0x400 and 0x800 step menu.values[0] (the element filter, 0-7) down and up, wrapping;

@@ -5857,3 +5857,6 @@ vfunc54__57igTDataList<PFP8igVolumeP8igVolume_19igVolumeContainment>Fv	getElemen
 vfunc54__37igTDataList<PFP8igVolumeP8igVolume_v>Fv	getElementSize__37igTDataList<PFP8igVolumeP8igVolume_v>Fv	function	avname4	override of vfunc54__10igDataListFv (same slot, see its row)
 vfunc54__37igTDataList<PFP8igVolumeP8igVolume_i>Fv	getElementSize__37igTDataList<PFP8igVolumeP8igVolume_i>Fv	function	avname4	override of vfunc54__10igDataListFv (same slot, see its row)
 vfunc54__39igTDataList<PFP11igTraversalP6igNode_i>Fv	getElementSize__39igTDataList<PFP11igTraversalP6igNode_i>Fv	function	avname4	override of vfunc54__10igDataListFv (same slot, see its row)
+# cdraft21, 2026-11-21
+script_op_4594B0_51	script_op_parts_list_by_element	function	cdraft21	lists the free part records of the cards whose element is g_actor_set.menu.values[0] into g_part_list in rows of five, padded with 0xFFFF to a page of 30 rows, sets menu.count and fits menu.index
+script_op_4243C0_42	script_op_board_timer_add_card	function	cdraft21	when actor 0xFE card form has type 6, fills the first free board timer record from it (cell, card, record, power), runs board_timer_step and lists the actor alone in D_004933B0
