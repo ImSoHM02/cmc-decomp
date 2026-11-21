@@ -171,6 +171,27 @@ class Overloads(unittest.TestCase):
                                     ("int n = 0", False, None), ("u32 n", False, None)):
             self.assertEqual(rename.param_sig(params, cl, const), want, params)
 
+    def test_parameter_named_like_new_member(self):
+        # avname5: igSemaphore 0x7C `vfunc7C(bool wait)` -> `wait`, igVertexArray 0x64 -> `lock`
+        head = ("class igSemaphore {\npublic:\n    virtual void vfunc7C(bool wait);\n"
+                "    void lockAll(int lock, int n) { if (lock) n = lock; }\n};\n")
+        syms = ["vfunc7C__11igSemaphoreFb"]
+        out, refused = run(tree(head, "void igSemaphore::vfunc7C(bool wait) {}\n", syms),
+                           rows([("vfunc7C__11igSemaphoreFb", "wait__11igSemaphoreFb")]))
+        self.assertEqual(refused, {})
+        self.assertIn("virtual void wait(bool wait);", out[R / "include" / "t7.h"])
+        _, refused = run(tree(head.replace("vfunc7C", "vfunc64"), "", ["vfunc64__11igSemaphoreFb"]),
+                         rows([("vfunc64__11igSemaphoreFb", "lock__11igSemaphoreFb")]))
+        self.assertEqual(refused, {})
+        # a member that really is called that still counts
+        other = head.replace("    void lockAll", "    void other() { lock(); }\n    void lockAll")
+        _, refused = run(tree(other, "", ["vfunc7C__11igSemaphoreFb"]),
+                         rows([("vfunc7C__11igSemaphoreFb", "lock__11igSemaphoreFb")]))
+        self.assertIn("already has a member lock", refused.get("vfunc7C__11igSemaphoreFb", ""))
+        body = rename.blank_params(head, "lock")
+        self.assertEqual(len(body), len(head))
+        self.assertNotIn("lock)", body)
+
     def test_field_of_new_name(self):
         head = POOL.replace("virtual void* alloc(unsigned int size, unsigned short align);", "int alloc;")
         _, refused = run(tree(head, POOL_SRC, POOL_SYMS[:1]), rows(POOL_ROWS))

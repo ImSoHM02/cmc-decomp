@@ -961,6 +961,40 @@ def param_sig(params, cl, const=False):
     return ("C" if const else "") + "F" + ("".join(out) or "v")
 
 
+PARAM_LIST = re.compile(r"(?<![\w.>:])~?[A-Za-z_]\w*\s*\(([^(){};]*)\)\s*(?:const\b\s*)?(?=[;{:=])")
+
+
+def blank_params(body, name):
+    """body with the parameters called name blanked (avname5: `vfunc7C(bool wait)` beside a new
+    member `wait`): the name in a declaration's or inline body's parameter list, and its uses in
+    that inline body (they are the parameter's). Same length as body."""
+    word = re.compile(r"\b" + re.escape(name) + r"\b")
+    out = list(body)
+    for m in PARAM_LIST.finditer(body):
+        pieces, at = m.group(1).split(","), m.start(1)
+        hit = False
+        for piece in pieces:
+            decl = piece.split("=", 1)[0]
+            toks = re.findall(r"\w+", decl)
+            if len(toks) > 1 and toks[-1] == name:
+                w = list(word.finditer(decl))[-1]
+                out[at + w.start():at + w.end()] = " " * len(name)
+                hit = True
+            at += len(piece) + 1
+        if hit:
+            j = m.end()
+            while j < len(body) and body[j] not in ";{":
+                j += 1
+            if j < len(body) and body[j] == "{":     # the inline body: its uses are the parameter's
+                depth, i = 1, j + 1
+                while depth and i < len(body):
+                    depth += {"{": 1, "}": -1}.get(body[i], 0)
+                    i += 1
+                for w in word.finditer(body, j, i):
+                    out[w.start():w.end()] = " " * len(name)
+    return "".join(out)
+
+
 def overload_clash(cl, k, new_m, sigs, sym_files):
     """Why class k's own `new_m` blocks giving a family of signatures sigs that name, or None
     when the new member is an overload (tools7): every `new_m` k's bodies hold is a member
@@ -982,7 +1016,14 @@ def overload_clash(cl, k, new_m, sigs, sym_files):
     word = re.compile(r"\b" + re.escape(new_m) + r"\b")
     for p, s, e in cl.bodies.get(k, ()):
         body = COMMENT.sub(lambda c: " " * len(c.group(0)), (_TEXTS[p] if p in _TEXTS else rd_cache(p))[s:e])
-        found = list(decl.finditer(body))
+        body = blank_params(body, new_m)
+        # declarations only outside inline bodies: there `lock();` is a call (tools8)
+        flat, depth = [], 0
+        for ch in body:
+            depth += ch == "{"
+            flat.append(ch if depth == 0 or ch in "{}" else " ")
+            depth -= ch == "}" and depth > 0
+        found = list(decl.finditer("".join(flat)))
         if len(found) != len(word.findall(body)):
             return f"{k} already has a member {new_m}"      # a field, an inline body, a call
         for m in found:
