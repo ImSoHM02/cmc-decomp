@@ -82,6 +82,32 @@ class Qualified(unittest.TestCase):
                                "5 igDataList::vfunc44", "6 igNode::vfunc44"])
         self.assertTrue(all(n == "clean" for w, o, n in left))
 
+    def test_check_reports_left_unqualified(self):
+        # tools8: `->old(` / `.old(` / a bare `old(` on an object of a family class
+        head = HEADER.replace("vfunc44", "clean") + "igAttr* getAttr();\nclass igOther { public: void vfunc44(); };\n"
+        src = ("void igAttr::clean() {\n"
+               "    igNode* n = 0;\n"
+               "    n->vfunc44();\n"                    # 3: a local's declared type
+               "    _nodes->vfunc44();\n"               # 4: a member's type (template instance)
+               "    getAttr()->vfunc44();\n"            # 5: a function's return
+               "    vfunc44();\n"                       # 6: bare, this
+               "    igOther o;\n"
+               "    o.vfunc44();\n"                     # 8: another class that declares it
+               "    unknown->vfunc44();\n"              # 9: not typed
+               "}\n")
+        texts = tree(head, src, [s.replace("vfunc44", "clean") for s in FAMILY])
+        left = rename.unqualified_left(rows([(s, s.replace("vfunc44", "clean")) for s in FAMILY], True), texts)
+        got = sorted(w.split(":")[-1] + " " + c for w, c, n in left)
+        self.assertEqual(got, ["3 igNode: n->vfunc44(", "4 igTDataList: _nodes->vfunc44(",
+                               "5 igAttr: getAttr()->vfunc44(", "6 igAttr: vfunc44("])
+        self.assertTrue(all(n == "clean" for w, c, n in left))
+
+    def test_check_unqualified_other_hierarchy(self):
+        texts = tree("class igOther { public: virtual void clean(); };\n" + HEADER.replace("vfunc44", "clean"),
+                     "void f(igOther* o) { o->vfunc44(); }\n", [s.replace("vfunc44", "clean") for s in FAMILY])
+        self.assertEqual(rename.unqualified_left(rows([(s, s.replace("vfunc44", "clean")) for s in FAMILY], True),
+                                                 texts), [])
+
     def test_check_ignores_other_hierarchy(self):
         texts = tree("class igOther { public: virtual void vfunc44(); };\n" + HEADER,
                      "void f(igOther* o) { o->igOther::vfunc44(); }\n", FAMILY)

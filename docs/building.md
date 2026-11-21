@@ -628,7 +628,11 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
 4. `python tools/rename.py --check` lists any applied row's old name still in those files and
    exits 1, and an applied member row's old member left in a qualified call or definition
    (<!-- rename: keep -->`x->igTDataList<igObject*>::vfunc44()`<!-- rename: end --> after slot 0x44 became `clean`, tools7) on a row's
-   class or one derived from it. After merging a lane that wrote code with old names, `--apply` converts them (it is
+   class or one derived from it. It also lists an unqualified call left with the old member
+   (`obj->old(`, `obj.old(`, a bare `old(` in a member function, tools8) when the object's class
+   resolves as the apply step types it (a field typed `igTDataList<...>*` counts as the template)
+   and that class's chain holds a row's class or a base declaring the new member, but no class
+   declaring the old one (such a call names another member). After merging a lane that wrote code with old names, `--apply` converts them (it is
    idempotent). Each run takes well under a minute (renamefast1: the names a file holds are found
    as whole tokens first, and the member and mangled-name patterns run only near a literal hit).
 
