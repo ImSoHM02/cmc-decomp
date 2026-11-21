@@ -88,7 +88,7 @@ s32 func_003597E0(MsgBuf *pkt);
 s32 script_op_element_relation(MsgBuf *pkt);
 s32 script_op_element_relation_reverse(MsgBuf *pkt);
  s32 script_op_part_list_page(void);  s32 script_op_part_list_status(MsgBuf *pkt);
-s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *pkt); s32 script_op_slot_row_first_half(void); s32 script_op_slot_row_second_half(void);
+s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *pkt); s32 script_op_slot_row_first_half(MsgBuf *pkt); s32 script_op_slot_row_second_half(MsgBuf *pkt);
  s32 script_op_ring_text_ids(MsgBuf *pkt); s32 script_op_ring_text_ids_two_before(void); s32 script_op_nop_417200_108(void);
 s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
 s32 func_00357A50(MsgBuf *pkt);  s32 script_op_nop_417200_122(void); s32 script_op_nop_417200_123(void);
