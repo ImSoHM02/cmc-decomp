@@ -321,12 +321,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `trackball_add_quats` 236 B; cdraft2; handoff/cdraft2.md:6
 - `func_002AA810` 52 B, commented; cdraft1, game37, game38, game39, read3; handoff/read3.md:7
 
-### game/game_385700 (4, 2740 bytes)
-- `script_op_element_choice_apply` 1060 B; ruling bigname12; docs/contributing.md:935
-- `script_op_4594B0_40` 728 B, commented; cdraft17, cdraft18, cdraft19, cdraft20, cdraft22, cdraft23, game25; handoff/game25.md:10
-- `script_op_shop_toggle_sell` 712 B, 93.4%; typename7; handoff/typename7.md:10
-- `script_op_4594B0_62` 240 B, 96.7%; read35; handoff/read35.md:7
-
 ### game/game_39B9F0 (1, 2708 bytes)
 - `script_op_attack_test_menu` 2708 B; bigname3; handoff/bigname3.md:13
 
@@ -346,6 +340,11 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00328AE0` 908 B, 90.4%, commented; fold15, game24, read42, worldh1, worldh2; handoff/worldh2.md:11
 - `func_003270B0` 696 B; game24, read42; handoff/read42.md:7
 - `__ct__11UnkLightSetFv` 480 B, 82.5%; ctor1; handoff/ctor1.md:14
+
+### game/game_385700 (3, 2012 bytes)
+- `script_op_element_choice_apply` 1060 B; ruling bigname12; docs/contributing.md:935
+- `script_op_shop_toggle_sell` 712 B, 93.4%; typename7; handoff/typename7.md:10
+- `script_op_4594B0_62` 240 B, 96.7%; read35; handoff/read35.md:7
 
 ### game/game_2FC0B0 (6, 1964 bytes)
 - `func_002FD830` 704 B, commented; game24, read26; handoff/read26.md:6
@@ -371,7 +370,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_424660_13` 232 B, 99.4%; game21, nearmiss2; handoff/nearmiss2.md:18
 
 ### game/game_38B320 (2, 1512 bytes)
-- `script_op_459650_34` 840 B; cdraft20; handoff/cdraft20.md:14
+- `script_op_459650_34` 840 B; cdraft20, cdraft24; handoff/cdraft24.md:14
 - `script_op_459650_33` 672 B, 91.4%; gamefree12, gamefree14; handoff/gamefree14.md:13
 
 ### game/game_36DCC0 (2, 1424 bytes)
@@ -721,4 +720,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 34 lines, 31 closed (renamed, applied or gone), 0 with a pending row, 3 open.
 Field proposals: 70 lines, 65 closed, 0 with a pending row, 5 open or to check.
-Open targets: 3882 mentions, 3001 closed (renamed or matched), 305 commented only, 576 open; 455 distinct functions still open.
+Open targets: 3884 mentions, 3009 closed (renamed or matched), 298 commented only, 577 open; 454 distinct functions still open.

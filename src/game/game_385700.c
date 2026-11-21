@@ -64,7 +64,7 @@ void actor_mask_cells(s64 *set, u8 *range, s32 on);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_script_file_request(void); s32 script_op_script_file_run(void); s32 script_op_attack_set_damage(void); s32 script_op_attack_apply_damage(void);
 s32 script_op_shop_open(void); s32 script_op_shop_close(void); s32 script_op_shop_list_build(void); s32 script_op_shop_toggle_mark(void);
-s32 script_op_4594B0_40(void); s32 script_op_shop_jump_unless_marked(void); s32 script_op_parts_list_free(void); s32 script_op_shop_toggle_sell(void);
+s32 script_op_shop_buy_marked(void); s32 script_op_shop_jump_unless_marked(void); s32 script_op_parts_list_free(void); s32 script_op_shop_toggle_sell(void);
 s32 script_op_shop_sell_marked(void); s32 script_op_menu_jump_unless_moved(void); s32 script_op_jump_if_parts_under_10(void); s32 script_op_jump_if_no_slotted_part(void);
 s32 script_op_parts_menu_open(void); s32 script_op_parts_menu_close(void); s32 script_op_parts_count_by_element(void); s32 script_op_parts_list_by_element(void);
 s32 script_op_menu_cycle_element(void); s32 script_op_menu_cycle_slot_row(void); s32 script_op_slot_put_part(void); s32 script_op_slot_jump_on_confirm(void);
@@ -278,7 +278,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_toggle_mark);
  * part record (state 0xF08, five per card: present, level 1) and, with flag 0x463, also the first
  * free item record (0x2D8, 50) that it marks as slotted; then g_money -= g_shop_marked_total.
  * Returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_40);
+INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_buy_marked);
 
 /* Jumps by op[0..1] when no part is marked for sale (g_part_counts->markedCount), else steps over the offset. */
 s32 script_op_shop_jump_unless_marked(void) {

@@ -619,7 +619,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0037AE80` | `script_op_4171B0_14` | function | game/game_378090 | namefill1 |
 | `func_0037AEF0` | `script_op_4171B0_15` | function | game/game_378090 | namefill1 |
 | `func_0037D170` | `script_op_4174A0_8` | function | game/game_378090 | namefill1 |
-| `func_00386950` | `script_op_4594B0_40` | function | game/game_385700 | namefill1 |
 | `func_00388900` | `script_op_4594B0_62` | function | game/game_385700 | namefill1 |
 | `func_0038A0B0` | `script_op_4594B0_72` | function | game/game_385700 | namefill1 |
 | `func_0038A720` | `script_op_4594B0_76` | function | game/game_385700 | namefill1 |
@@ -4816,3 +4815,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_415750_6` | `script_op_actor_raise_over_cell` | function | game/game_2D2310 | bigname13 |
 | `script_op_415750_7` | `script_op_actor_lower_to_cell` | function | game/game_2D2310 | bigname13 |
 | `script_op_4174A0_29` | `script_op_pick_least_owned_cards` | function | game/game_37E970 | bigname13 |
+| `script_op_4594B0_40` | `script_op_shop_buy_marked` | function | game/game_385700 | cdraft24 |
