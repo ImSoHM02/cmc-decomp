@@ -41,7 +41,9 @@ function, it does not rule it out. Rules, each on the target alone:
        `lb r, X($sp)` (`track_set_alpha`; 2.3 stores `sb` at X+3 and reads `lbu`).
 Tried and dropped (fire on exact functions): 14 as `lbu` at o+3, o+2, o+1, o from one base
 (`script_op_script_select` reads its bytes that way, exact; `colornode_set_color` reads 0..3);
-21 as `mtc1`, `nop`, then an instruction not reading the register (7 exact functions).
+21 as `mtc1`, `nop`, then an instruction not reading the register (7 exact functions); 6 as
+`beqz`/`bnez`, `nop`, `b`, `nop` over to the next label (23); 18 as `slt`/`sltu`, `bnel`/`beql`
+on its result, `andi 0xFF` in the slot (3).
 """
 import argparse
 import re
