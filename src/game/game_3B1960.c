@@ -538,7 +538,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_19);
 s32 script_op_424660_20(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     Actor *actor;
-    g_battle_state.cards[index].flag4 = 1;
+    g_battle_state.cards[index].word.flag4 = 1;
     actor = &g_board_actors[index];
     actor->info->bits10.bit4 = 1;
     if (flag_get_number(0x445, 2) != 2 && index < 16) {
@@ -956,7 +956,7 @@ s32 script_op_424660_35(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     Actor *actor;
     if (index < 16) {
-        g_battle_state.cards[index].flag4 = 1;
+        g_battle_state.cards[index].word.flag4 = 1;
         actor = &g_board_actors[index];
         actor->info->bits10.bit4 = 1;
         if (flag_get_number(0x445, 2) == 0 && index < 16) {
@@ -1147,14 +1147,14 @@ s32 script_op_card_set_level(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[0], 0);
     Actor *actor;
-    g_battle_state.cards[index].level = op[1];
+    g_battle_state.cards[index].word.level = op[1];
     if (g_battle_state.cards[index].exp != 0) {
         g_battle_state.cards[index].exp += op[2];
     } else {
         g_battle_state.cards[index].exp = op[2];
     }
     actor = &g_board_actors[index];
-    actor->info->level = g_battle_state.cards[index].level;
+    actor->info->level = g_battle_state.cards[index].word.level;
     actor->info->exp = g_battle_state.cards[index].exp;
     g_script_data.pos += 3;
     return 1;

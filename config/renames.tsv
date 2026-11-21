@@ -5864,3 +5864,5 @@ UnkActorTemp34A@game_34A070	UnkTempActor	type	typename7	the same 0x268-byte stac
 UnkActorTemp@game_37E970	UnkTempActor	type	typename7	the same stack actor view (script_op_stage_values_load, script_op_part_list_build)
 UnkSceneNode	igAttrSet	type	typename7	light.h's view: 0x20 is igAttrSet's _attributes, slot 0x58 igNode's getParent; parents and func_00337F00's reference are igNode
 UnkNodeRef	igRef<igAttrSet>	type	typename7	EntryLightSet.nodes (func_00337F00's reference is igRef<igNode>)
+UnkCardWord@game_39B9F0	BattleCardWord	type	typename7	the 16-bit word at BattleCard 0x6 (level:4, flag4, unk6_5, id:9, unk6_15); script_op_set_attacker_card takes its address
+UnkBattleCardBits@game_39B9F0	BattleCard	type	typename7	a copy of BattleCard with the 0x6 word as a member

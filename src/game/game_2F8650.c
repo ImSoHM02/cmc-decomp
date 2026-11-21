@@ -579,7 +579,7 @@ s32 script_op_load_card_models(void) {
         g_script_data.step++;
         break;
     case 1:
-        g_card_model_id = g_battle_state.cards[g_card_model_record].id;
+        g_card_model_id = g_battle_state.cards[g_card_model_record].word.id;
         if (!(g_battle_state.cards[g_card_model_record].flags & 1)) {
             g_script_data.step = 4;
             return 0;

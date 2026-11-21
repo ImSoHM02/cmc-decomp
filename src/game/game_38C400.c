@@ -1522,11 +1522,11 @@ s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3) {
 
         g_battle_cards[(u8)index].flags = 1;
         card = &g_battle_state.cards[(u8)index];
-        card->id = id;
-        card->level = level;
+        card->word.id = id;
+        card->word.level = level;
         g_battle_state.cards[(u8)index].exp = arg3;
-        card->flag4 = 0;
-        card->unk6_5 = 0;
+        card->word.flag4 = 0;
+        card->word.unk6_5 = 0;
         g_battle_state.cards[(u8)index].unk4 = battle_item_take(id, level, arg3, 1);
     }
     return index;

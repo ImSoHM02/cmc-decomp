@@ -1356,10 +1356,10 @@ s32 script_op_card_list_sort(void) {
     for (i = 1; i < D_004934D0.count; i++) {
         u8 slot = D_004933B0[i];
 
-        actor->info->level = g_battle_state.cards[slot].level;
+        actor->info->level = g_battle_state.cards[slot].word.level;
         actor->info->owner = g_battle_state.vars.side;
         actor->info->bits10.bit3 = 0;
-        actor_set_card(actor, g_battle_state.cards[slot].id, 0);
+        actor_set_card(actor, g_battle_state.cards[slot].word.id, 0);
         actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
         actor_add_cell_bonus_at(actor, 0, g_board_marker.cell.x, g_board_marker.cell.z, 0);
         switch (D_004934ED.value) {
@@ -1461,7 +1461,7 @@ s32 script_op_card_list_pick(void) {
         actor_set_card(actor, 0x115, 1);
         g_script_data.regs[1].w = actor_card_variant_id(actor, 0x115);
     } else {
-        actor_set_card(actor, g_battle_state.cards[(u8)slot].id, 1);
+        actor_set_card(actor, g_battle_state.cards[(u8)slot].word.id, 1);
         g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
     }
     g_actor_selection.current = slot;
@@ -1489,47 +1489,47 @@ s32 script_op_actor_card_reload(void) {
 
     if (op[0] == 0) {
         if (index == 0 || index == 0x10) {
-            g_battle_state.cards[(u8)index].unk6_5 = 0;
-            g_battle_state.cards[(u8)index].flag4 = 0;
-            actor->info->level = g_battle_state.cards[(u8)index].level;
+            g_battle_state.cards[(u8)index].word.unk6_5 = 0;
+            g_battle_state.cards[(u8)index].word.flag4 = 0;
+            actor->info->level = g_battle_state.cards[(u8)index].word.level;
             actor->info->exp = g_battle_state.cards[(u8)index].exp;
             actor->info->bits10.bit4 = 0;
             actor->info->bits10.bit3 = 0;
             actor->info->fields11b.kind = 0;
         } else {
-            g_battle_state.cards[index].unk6_5 = 1;
-            g_battle_state.cards[index].flag4 = 0;
-            actor->info->level = g_battle_state.cards[index].level;
+            g_battle_state.cards[index].word.unk6_5 = 1;
+            g_battle_state.cards[index].word.flag4 = 0;
+            actor->info->level = g_battle_state.cards[index].word.level;
             actor->info->exp = g_battle_state.cards[index].exp;
             actor->info->bits10.bit4 = 0;
             actor->info->bits10.bit3 = 1;
             actor->info->fields11b.kind = 0;
         }
-        actor_set_card(actor, g_battle_state.cards[(u8)index].id, 1);
+        actor_set_card(actor, g_battle_state.cards[(u8)index].word.id, 1);
     } else if (op[0] == 1) {
         BattleCard *card = &g_battle_state.cards[index];
 
-        card->unk6_5 = 0;
-        card->flag4 = 0;
-        actor->info->level = card->level;
+        card->word.unk6_5 = 0;
+        card->word.flag4 = 0;
+        actor->info->level = card->word.level;
         actor->info->exp = g_battle_state.cards[index].exp;
         actor->info->bits10.bit4 = 0;
         actor->fields155.mode = 3;
         actor->info->bits10.bit3 = 0;
         actor->info->fields11b.kind = D_00503120->fields11b.kind;
-        actor_set_card(actor, card->id, 3);
+        actor_set_card(actor, card->word.id, 3);
     } else if (op[0] == 2) {
         BattleCard *card = &g_battle_state.cards[index];
         s8 count = actor->info->unk15;
         u16 id;
 
-        card->unk6_5 = 1;
-        card->flag4 = 0;
+        card->word.unk6_5 = 1;
+        card->word.flag4 = 0;
         actor->info->bits10.bit4 = 0;
-        actor->info->level = card->level;
+        actor->info->level = card->word.level;
         actor->info->exp = g_battle_state.cards[index].exp;
         actor->info->bits10.bit3 = 1;
-        actor_set_card(actor, card->id, 1);
+        actor_set_card(actor, card->word.id, 1);
         id = actor->info->id;
         if (id == 0x115) {
             u8 level = actor->info->level;
@@ -1547,12 +1547,12 @@ s32 script_op_actor_card_reload(void) {
             id = step + actor->element * 4 + 0x136;
         }
         if (D_0041AB90[id].sub == 1) {
-            card->unk6_5 = 0;
-            card->flag4 = 0;
+            card->word.unk6_5 = 0;
+            card->word.flag4 = 0;
             actor->info->bits10.bit4 = 0;
             actor->fields155.mode = 3;
             actor->info->bits10.bit3 = 0;
-            actor_set_card(actor, card->id, 3);
+            actor_set_card(actor, card->word.id, 3);
         }
         count = count - 1;
         if (count < 0) {
@@ -1564,13 +1564,13 @@ s32 script_op_actor_card_reload(void) {
         BattleCard *card = &g_battle_state.cards[index];
         s8 count = actor->info->unk15;
 
-        card->unk6_5 = 1;
-        card->flag4 = 0;
+        card->word.unk6_5 = 1;
+        card->word.flag4 = 0;
         actor->info->bits10.bit4 = 0;
-        actor->info->level = card->level;
+        actor->info->level = card->word.level;
         actor->info->exp = g_battle_state.cards[index].exp;
         actor->info->bits10.bit3 = 1;
-        actor_set_card(actor, card->id, 1);
+        actor_set_card(actor, card->word.id, 1);
         actor->info->bits10.bit3 = 1;
         actor->info->unk15 = count;
         actor->info->fields11b.kind = D_00503120->fields11b.kind;
@@ -1624,7 +1624,7 @@ s32 script_op_actor_read_card(void) {
     Actor *actor = &g_board_actors[slot];
 
     g_script_data.regs[0].w = 1;
-    g_script_data.regs[1].w = g_battle_state.cards[slot].id;
+    g_script_data.regs[1].w = g_battle_state.cards[slot].word.id;
     actor->info->fields11.state = 0;
     if (slot >= 0x10) {
         g_script_data.regs[1].w += 0x200;
@@ -1833,7 +1833,7 @@ s32 intlist_append(void *list, s32 value);
 s32 script_op_actor_add_card_model(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Actor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
-    CardData *rec = &g_card_data[g_battle_state.cards[actor_resolve_code(op[0], 0)].id];
+    CardData *rec = &g_card_data[g_battle_state.cards[actor_resolve_code(op[0], 0)].word.id];
     StageEntry *leader;
     StageEntry *entry;
 

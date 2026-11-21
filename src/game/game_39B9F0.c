@@ -20,23 +20,6 @@ extern "C" {
 s32 board_tile_solid(void *self, s32 id);
 }
 
-/* The word at 0x6 of a card record of the battle state (BattleCard), with its low bits split. */
-typedef struct UnkCardWord {
-    u16 level : 4;
-    u16 bit4 : 1;
-    u16 bit5 : 1;
-    u16 id : 9;
-    u16 unk15 : 1;
-} UnkCardWord;
-
-/* BattleCard with that word (battle_card_set_level). */
-typedef struct UnkBattleCardBits {
-    /* 0x0 */ u16 flags;
-    /* 0x2 */ char pad2[4];
-    /* 0x6 */ UnkCardWord word;
-    /* 0x8 */ u16 unk8;
-} UnkBattleCardBits;
-
 
 /* A rectangle of four bytes at 0x10 (byte_rect_contains tests a point against it). */
 typedef struct UnkByteRect {
@@ -101,7 +84,7 @@ typedef struct UnkSubScript {
 extern "C" {
 extern s32 (*jtbl_00424320[])(void);
 extern s32 (*jtbl_004243C0[])(void);
-extern UnkBattleCardBits g_battle_cards[];
+extern BattleCard g_battle_cards[];
 extern s32 g_item_pick_id;
 extern u16 D_0050409A;
 extern u16 D_0050409E;
@@ -179,7 +162,7 @@ s32 script_op_board_stage_entry_set(void); s32 script_op_board_stage_entry_switc
 /* Sets the level and byte 3 of battle card slot `index` when the slot is in use; returns `index`. */
 s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3) {
     if (g_battle_cards[(u8)index].flags & 1) {
-        ((UnkBattleCardBits *)&g_battle_state.cards[(u8)index])->word.level = level;
+        g_battle_state.cards[(u8)index].word.level = level;
         g_battle_state.cards[(u8)index].exp = arg3;
     }
     return index;
@@ -638,7 +621,7 @@ s32 script_op_424320_21(void) {
 #ifdef NON_MATCHING
 s32 script_op_set_attacker_card(void) {
     Actor *actor = &D_005002F0;
-    UnkCardWord *word = &((UnkBattleCardBits *)&g_battle_state.cards[11])->word;
+    BattleCardWord *word = &g_battle_state.cards[11].word;
 
     g_script_data.regs[0].w = 1;
     word->level = 1;
@@ -665,7 +648,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_set_attacker_card);
 #ifdef NON_MATCHING
 s32 script_op_set_target_card(void) {
     Actor *actor = &D_00500530;
-    UnkCardWord *word = &((UnkBattleCardBits *)&g_battle_state.cards[12])->word;
+    BattleCardWord *word = &g_battle_state.cards[12].word;
 
     g_script_data.regs[0].w = 1;
     word->level = 1;

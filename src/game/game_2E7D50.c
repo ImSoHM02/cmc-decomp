@@ -316,20 +316,20 @@ extern "C" s32 script_op_actor_create(void) {
     card->flags = 1;
     card->unk2 = 0;
     card->unk4 = 0;
-    card->id = g_script_data.regs[5].w;
-    card->flag4 = 0;
-    card->unk6_5 = 1;
-    card->level = g_script_data.regs[6].w;
+    card->word.id = g_script_data.regs[5].w;
+    card->word.flag4 = 0;
+    card->word.unk6_5 = 1;
+    card->word.level = g_script_data.regs[6].w;
     card->exp = 0;
     D_004934D0.index = 0;
     D_004933B0[D_004934D0.index] = slot;
     g_script_data.regs[0].w = 1;
     actor = &g_board_actors[slot];
     if (slot == 0 || slot == 16) {
-        card->id = 0x115;
+        card->word.id = 0x115;
         g_script_data.regs[1].w = actor_card_variant_id(actor, 0x115);
     } else {
-        actor_set_card(actor, g_battle_state.cards[slot].id, 1);
+        actor_set_card(actor, g_battle_state.cards[slot].word.id, 1);
         g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
     }
     g_script_data.regs[2].w = slot / 16;
