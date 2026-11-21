@@ -98,7 +98,7 @@ void func_00247010(void* positions, void* normals, void* colors, void* texCoords
 /* Reads the EE timer 0 count with its overflow count in the high half (sig26). */
 void ig_ps2_timer_get_ticks(unsigned int* out);
 /* Stores the EE timer 0 count (with its overflow count) in nanoseconds; `long` is 64 bits
-   under this compiler (igPsx2LongTimer::vfunc8C reads the result with ld) (sig27). */
+   under this compiler (igPsx2LongTimer::getCurrentTime reads the result with ld) (sig27). */
 void ig_ps2_timer_get_nanoseconds(long* out);
 /* Turns the colour scaler on or off; when on, queues a GIF packet with the colour (sig26). */
 int func_0023F310(int on, const igVec4f* color);

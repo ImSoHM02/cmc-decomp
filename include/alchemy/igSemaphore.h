@@ -14,14 +14,14 @@ class igSemaphore : public igNamedObject {
 public:
     IG_DECLARE_META(igSemaphore)
     virtual void destruct(); /* 0x2C */ /* hand: alch20 */
-    virtual igResult vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable); igResult from igPsx2Media::resetFields (alch116) */
-    virtual igResult vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
+    virtual igResult create() = 0; /* 0x54 placeholder, pure (0 in the vtable); igResult from igPsx2Media::resetFields (alch116) */
+    virtual igResult destroy() = 0; /* 0x58 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch20 */
     virtual igResult setInitCount(unsigned int initCount) = 0; /* 0x60 pure (0 in the vtable): sets _initCount */ /* hand: alch63 */
     virtual unsigned int getInitCount() = 0; /* 0x64 */ /* hand: alch10 */
     virtual igResult setMaxCount(unsigned int maxCount) = 0; /* 0x68 pure (0 in the vtable): sets _maxCount */ /* hand: alch63 */
     virtual unsigned int getMaxCount() = 0; /* 0x6C */ /* hand: alch10 */
-    virtual unsigned int vfunc70() = 0; /* 0x70 pure (0 in the vtable): current count */ /* hand: alch64 */
+    virtual unsigned int getCount() = 0; /* 0x70 pure (0 in the vtable): current count */ /* hand: alch64 */
     virtual igResult vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult; avname5: SignalSema, the release after 0x7C(true); name (signal) held with 0x7C's */
     virtual igResult vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult; avname5: iSignalSema, 0x74 from an interrupt handler */
     virtual igResult vfunc7C(bool wait) = 0; /* 0x7C pure (0 in the vtable) */ /* hand: alch102 ruled igResult(bool wait); avname5: WaitSema when wait, else PollSema; the name wait waits for rename.py, which counts the parameter `wait` as a member */

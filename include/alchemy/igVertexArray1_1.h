@@ -21,15 +21,15 @@ public:
     virtual int vfuncF4(); /* 0xF4 allocates _vdata[17] and _vdata[18] (format bits 22, 23: 12 bytes per vertex), returns their size */ /* hand: toolsfix4, return type triage2 */
     virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
     virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context); /* 0x54 */ /* hand: alch82 */
-    virtual unsigned int* vfunc5C(); /* 0x5C */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void vfunc84(int index, const igVec3f* value); /* 0x84 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void vfunc88(int index, igVec3f* value); /* 0x88 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual igVec3f* vfunc8C(int index); /* 0x8C */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void vfunc90(int index, const igVec3f* value); /* 0x90 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void vfunc94(int index, igVec3f* value); /* 0x94 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual igVec3f* vfunc98(int index); /* 0x98 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void vfuncAC(int weight, int vertex, float value); /* 0xAC */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual float vfuncB0(int weight, int vertex); /* 0xB0 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual unsigned int* getVertexFormat(); /* 0x5C */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void setBinormal(int index, const igVec3f* value); /* 0x84 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void getBinormal(int index, igVec3f* value); /* 0x88 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual igVec3f* getBinormalPointer(int index); /* 0x8C */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void setTangent(int index, const igVec3f* value); /* 0x90 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void getTangent(int index, igVec3f* value); /* 0x94 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual igVec3f* getTangentPointer(int index); /* 0x98 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void setBlendWeight(int weight, int vertex, float value); /* 0xAC */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual float getBlendWeight(int weight, int vertex); /* 0xB0 */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */ /* vtab7: in both vtables */
     virtual void vfuncB8(int index, int vertex, unsigned char value); /* 0xB8 */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual unsigned char vfuncBC(int index, int vertex); /* 0xBC */ /* hand: alch19 */ /* vtab7: in both vtables */
@@ -37,7 +37,7 @@ public:
     virtual float vfuncD0(int index); /* 0xD0 */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual void vfuncD4(int index, igVec2f value); /* 0xD4 */ /* hand: alch19, rename26 */ /* vtab7: in both vtables */
     virtual void vfuncD8(int index, igVec2f* value); /* 0xD8 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual int vfuncE0(unsigned int* format, int count, int access, igVisualContext* context); /* 0xE0, slot 0x58's arguments (one implementation, no callers seen: provisional) */ /* vtab7: in both vtables */ /* hand: sig14 */
+    virtual int reconfigure(unsigned int* format, int count, int access, igVisualContext* context); /* 0xE0, slot 0x58's arguments (one implementation, no callers seen: provisional) */ /* vtab7: in both vtables */ /* hand: sig14 */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */ /* vtab7: in both vtables */
     virtual void vfuncE8(); /* 0xE8 */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual void vfuncEC(); /* 0xEC */ /* hand: alch19 */ /* vtab7: in both vtables */

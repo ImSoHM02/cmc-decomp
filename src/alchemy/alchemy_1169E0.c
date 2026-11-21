@@ -10476,14 +10476,14 @@ igResult igAliasMemoryPool::vfunc80(bool enable) {
         _allocationLock = NULL;
         if (lock) {
             lock->vfunc7C(true);
-            lock->vfunc58();
+            lock->destroy();
         }
     } else if (enable == true) { /* the game tests the masked flag a second time */
         if (_allocationLock) {
             return D_0042B270;
         }
         igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(this)), igTakeOver);
-        lock->vfunc54();
+        lock->create();
         _allocationLock = lock;
     }
     return D_0042B270;
@@ -11317,7 +11317,7 @@ extern "C" void func_00135790(igArkCore* core) {
     func_00166100(core->_registry, 2, "stringPoolStatisticsLevel", &core->_unknown38C, 0, 0);
     func_001461B0();
     D_00470B38 = igTimer::instantiateFromPool(core->_metaObjectPool);
-    D_00470B38->vfunc64();
+    D_00470B38->start();
     func_00164010("\n%s\n\n", D_003EFFF0);
     func_00164260();
     if (core->_unknown64) {
@@ -14347,14 +14347,14 @@ extern "C" void func_0013FC50(igEventTracker* tracker, int enable) {
     if (enable) {
         if (!tracker->_lock) {
             igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(tracker)), igTakeOver);
-            lock->vfunc54();
+            lock->create();
             tracker->_lock = lock;
         }
     } else if (tracker->_lock) {
         igRef<igSemaphore> lock = tracker->_lock;
         tracker->_lock = NULL;
         if (lock) {
-            lock->vfunc58();
+            lock->destroy();
         }
     }
 }
@@ -17214,7 +17214,7 @@ extern "C" igResult func_0014A960(igIGBFile* file);
    in the order the file's version asks for. */
 int igIGBFile::readFile(const char* fileName) {
     sprintf(D_00470960, D_00429F00, fileName);
-    D_00470B38->vfunc5C();
+    D_00470B38->getElapsedSeconds();
     _validState = false;
     _loadPendingState = true;
     _concreteState = false;
@@ -26913,7 +26913,7 @@ extern "C" void func_0016B740(int create) {
     if (create) {
         if (!D_00470B28) {
             igSemaphore* semaphore = igSemaphore::instantiateFromPool(func_001523F0());
-            semaphore->vfunc54();
+            semaphore->create();
             D_00470B28 = semaphore;
         }
     } else {
@@ -27887,7 +27887,7 @@ void igThreadManager::vfunc5C(igThread* thread) {
 }
 
 void igThreadManager::construct() {
-    _sema->vfunc54();
+    _sema->create();
 }
 
 /* Starts the thread manager: creates it, then registers the calling thread as the master one. */
@@ -28998,14 +28998,14 @@ igResult igArenaMemoryPool::vfunc80(bool enable) {
         _allocationLock = NULL;
         if (lock) {
             lock->vfunc7C(true);
-            lock->vfunc58();
+            lock->destroy();
         }
     } else if (enable == true) { /* the game tests the masked flag a second time */
         if (_allocationLock) {
             return D_0042B270;
         }
         igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(this)), igTakeOver);
-        lock->vfunc54();
+        lock->create();
         _allocationLock = lock;
     }
     return D_0042B270;
@@ -30525,7 +30525,7 @@ igResult igMallocMemoryPool::vfunc80(bool enable) {
         _allocationLock = NULL;
         if (lock) {
             lock->vfunc7C(true);
-            lock->vfunc58();
+            lock->destroy();
         }
         _allocationLock = NULL; /* the game clears the reference a second time */
     } else if (enable == true) { /* the game tests the masked flag a second time */
@@ -30533,7 +30533,7 @@ igResult igMallocMemoryPool::vfunc80(bool enable) {
             return D_0042B270;
         }
         igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(this)), igTakeOver);
-        lock->vfunc54();
+        lock->create();
         _allocationLock = lock;
     }
     return D_0042B270;
@@ -31720,11 +31720,11 @@ void igStackMemoryPool::setPoolIndex(int arg) {
 /* Sets the queue's semaphores up: the insert and remove locks, and the count semaphore (initial
    count 0, no practical maximum) that counts the queued items. */
 void igStandardQueue::construct() {
-    _insertLock->vfunc54();
-    _removeLock->vfunc54();
+    _insertLock->create();
+    _removeLock->create();
     _queueSema->setInitCount(0);
     _queueSema->setMaxCount(0x7FFFFFFF);
-    _queueSema->vfunc54();
+    _queueSema->create();
 }
 
 /* Frees the ring buffer when it exists, then runs igQueue's slot 0x2C. */
@@ -31786,7 +31786,7 @@ igResult igStandardQueue::vfunc60(void* item, bool wait) {
 
 /* True when the ring buffer is full. */
 bool igStandardQueue::vfunc6C() {
-    return _capacity == _queueSema->vfunc70();
+    return _capacity == _queueSema->getCount();
 }
 
 /* Takes the item at the head: waits for (or, without wait, polls) the count semaphore, then
@@ -31806,7 +31806,7 @@ igResult igStandardQueue::vfunc64(void** item, bool wait) {
 
 /* Returns the number of items queued (the count semaphore's count). */
 unsigned int igStandardQueue::vfunc68() {
-    return _queueSema->vfunc70();
+    return _queueSema->getCount();
 }
 
 /* Resizes the ring buffer to capacity slots: copies the queued items to the front of a new
@@ -33337,14 +33337,14 @@ extern "C" void func_00189550(int semaId) {
 }
 
 /* Returns the current clock in nanoseconds (ig_ps2_timer_get_nanoseconds). */
-long igPsx2LongTimer::vfunc8C() {
+long igPsx2LongTimer::getCurrentTime() {
     long value;
     ig_ps2_timer_get_nanoseconds(&value);
     return value;
 }
 
 /* Returns the constant 108 (nanoseconds; igLongTimer's slot 0x54 gives it in seconds). */
-long igPsx2LongTimer::vfunc58() {
+long igPsx2LongTimer::getResolution() {
     return 108;
 }
 
@@ -33508,7 +33508,7 @@ void igPsx2Media::resetFields(bool reset) {
         sceSifAddCmdHandler(4, func_001895B0, NULL);
         EIntr();
         D_00470CA8 = this;
-        _sema->vfunc54();
+        _sema->create();
         if (D_00470C80 == 0) {
             D_0046E9CC = 0;
             if (D_00470CB0 == NULL) {
@@ -33856,7 +33856,7 @@ unsigned int igPsx2Semaphore::getMaxCount() {
 
 /* Returns the semaphore's current count from the kernel (ReferSemaStatus), or the initial count
    before it exists. */
-unsigned int igPsx2Semaphore::vfunc70() {
+unsigned int igPsx2Semaphore::getCount() {
     if (_semaID < 0) {
         return _initCount;
     }
@@ -33866,7 +33866,7 @@ unsigned int igPsx2Semaphore::vfunc70() {
 }
 
 /* Creates the kernel semaphore from _maxCount and _initCount (fails when one already exists). */
-igResult igPsx2Semaphore::vfunc54() {
+igResult igPsx2Semaphore::create() {
     if (_semaID != -1) {
         return D_0042B278;
     }
@@ -33884,7 +33884,7 @@ igResult igPsx2Semaphore::vfunc54() {
 
 /* Deletes the kernel semaphore (DeleteSema) and forgets its id; fails when there is none or on a
    kernel error. */
-igResult igPsx2Semaphore::vfunc58() {
+igResult igPsx2Semaphore::destroy() {
     if (_semaID == -1) {
         return D_0042B278;
     }
@@ -34196,13 +34196,13 @@ igResult igPsx2Thread::vfunc70() {
         return D_0042B278;
     }
     if (_threadDoneSema->vfunc5C()) {
-        _threadDoneSema->vfunc58();
+        _threadDoneSema->destroy();
     }
-    _threadDoneSema->vfunc54();
+    _threadDoneSema->create();
     _threadID = StartThread(_threadID, this);
     if (_threadID == -1) {
         D_00470B30->vfunc5C(this);
-        _threadDoneSema->vfunc58();
+        _threadDoneSema->destroy();
         return D_0042B278;
     }
     return D_0042B270;
@@ -34448,7 +34448,7 @@ bool igPsx2Semaphore::vfunc5C() {
 /* Deletes the kernel semaphore when it exists, then runs igObject's slot 0x2C. */
 void igPsx2Semaphore::destruct() {
     if (vfunc5C()) {
-        vfunc58();
+        destroy();
     }
     igObject::destruct();
 }
@@ -34464,38 +34464,38 @@ igMetaObject* igPsx2LongTimer::getMeta() {
 }
 
 /* Returns slot 0x58's nanosecond value in seconds (igPsx2LongTimer's 0x58 is the constant 108). */
-double igLongTimer::vfunc54() {
-    long ticks = vfunc58();
+double igLongTimer::getResolutionSeconds() {
+    long ticks = getResolution();
     return (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000;
 }
 
 /* Returns the elapsed time in nanoseconds: the time banked so far, plus the time since the last
    start while the timer runs. */
-long igLongTimer::vfunc60() {
+long igLongTimer::getElapsedTime() {
     if (_isStopped) {
         return _additionalTime;
     }
-    return _additionalTime + vfunc8C() - _startTime;
+    return _additionalTime + getCurrentTime() - _startTime;
 }
 
 /* Returns the elapsed time in seconds. */
-double igLongTimer::vfunc5C() {
-    long ticks = vfunc60();
+double igLongTimer::getElapsedSeconds() {
+    long ticks = getElapsedTime();
     return (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000;
 }
 
 /* Starts a stopped timer from the current clock (slot 0x8C), keeping the banked time. */
-void igLongTimer::vfunc64() {
+void igLongTimer::start() {
     if (_isStopped) {
         _isStopped = false;
-        _startTime = vfunc8C();
+        _startTime = getCurrentTime();
     }
 }
 
 /* Stops a running timer, banking the time since its start. */
-void igLongTimer::vfunc68() {
+void igLongTimer::stop() {
     if (!_isStopped) {
-        _additionalTime += vfunc8C() - _startTime;
+        _additionalTime += getCurrentTime() - _startTime;
         _isStopped = true;
     }
 }
@@ -34505,25 +34505,25 @@ void igLongTimer::vfunc68() {
 void igLongTimer::vfunc6C() {
     _additionalTime = _resetTime;
     if (!_isStopped) {
-        _startTime = vfunc8C();
+        _startTime = getCurrentTime();
     }
 }
 
 /* Resets the banked time to the reset time and stops the timer. */
-void igLongTimer::vfunc70() {
+void igLongTimer::resetAndStop() {
     _isStopped = true;
     _additionalTime = _resetTime;
 }
 
 /* Resets the banked time to the reset time and starts the timer from the current clock. */
-void igLongTimer::vfunc74() {
+void igLongTimer::resetAndStart() {
     _isStopped = false;
     _additionalTime = _resetTime;
-    _startTime = vfunc8C();
+    _startTime = getCurrentTime();
 }
 
 /* Sets the reset time from seconds (stored in nanoseconds). */
-void igLongTimer::vfunc78(double seconds) {
+void igLongTimer::setResetSeconds(double seconds) {
     setResetTime(1000000000 * seconds);
 }
 
@@ -34538,7 +34538,7 @@ long igLongTimer::getResetTime() {
 }
 
 /* Returns the reset time in seconds. */
-double igLongTimer::vfunc80() {
+double igLongTimer::getResetSeconds() {
     long ticks = getResetTime();
     return (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000;
 }

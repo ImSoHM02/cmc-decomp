@@ -20,7 +20,7 @@ public:
     virtual void vfunc54(igNode* node); /* 0x54: apply passes its node before func_0022EA60 */ /* hand: alch332 */
     virtual void vfunc58(igNode* node); /* 0x58: apply passes its node (alch144) */
     virtual void apply(igNode* node); /* 0x5C */ /* hand: igref1 */
-    virtual long vfunc60(); /* 0x60 */ /* hand: alch9; avname5: the time, user time (_timeLong) or the global timer's; setTimeLong's getter */
+    virtual long getTimeLong(); /* 0x60 */ /* hand: alch9; avname5: the time, user time (_timeLong) or the global timer's; setTimeLong's getter */
     virtual void setTimeLong(long time); /* 0x64 */ /* hand: alch9 */
     virtual void setUp(int arg); /* 20: func_0022E920 (vtab1) */
     bool _nodeSelectProcEnabled; /* 0x08 igBoolMetaField */

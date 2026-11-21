@@ -5284,7 +5284,7 @@ int igGeometryAttr1_5::vfunc78(unsigned int* format, int count, int access, igVi
         _vertexArray = igVertexArray::instantiateFromPool(func_00160E30(this));
         igRef<igVertexArray>::release(_vertexArray);
     }
-    return _vertexArray->vfunc58(format, count, access, context);
+    return _vertexArray->configure(format, count, access, context);
 }
 
 /* Slot 0x4C: after an old igGeometryAttr was read in, rebuilds `_stripLengths` from
@@ -5538,7 +5538,7 @@ void igGeometryAttr1_5::vfunc7C(const igMatrix44f* matrix) {
     unsigned char* data;
     unsigned int i;
     unsigned int format;
-    format = *_vertexArray->vfunc5C();
+    format = *_vertexArray->getVertexFormat();
     if (format & 1) {
         igVertexArrayLock lock;
         func_001A6FF0(&lock);
@@ -5670,7 +5670,7 @@ void igGeometryAttr1_5::vfunc80(igVec3f* min, igVec3f* max) {
 void igGeometryAttr1_5::readFilePostProcess() {
     igAttr::readFilePostProcess();
     if (_dPds || _dPdt) {
-        unsigned int format = *_vertexArray->vfunc5C();
+        unsigned int format = *_vertexArray->getVertexFormat();
         if (_dPdt) {
             format |= 0x400000;
         } else {
@@ -5682,16 +5682,16 @@ void igGeometryAttr1_5::readFilePostProcess() {
             format &= ~0x800000;
         }
         unsigned int count = _vertexArray->_numVerts;
-        _vertexArray->vfuncE0(&format, count, _vertexArray->_usageFlags, NULL);
+        _vertexArray->reconfigure(&format, count, _vertexArray->_usageFlags, NULL);
         if (_dPdt) {
             for (unsigned int i = 0; i < count; i++) {
-                _vertexArray->vfunc84(i, &((igVec3f*)_dPdt->_data)[i]);
+                _vertexArray->setBinormal(i, &((igVec3f*)_dPdt->_data)[i]);
             }
             _dPdt = NULL;
         }
         if (_dPds) {
             for (unsigned int i = 0; i < count; i++) {
-                _vertexArray->vfunc90(i, &((igVec3f*)_dPds->_data)[i]);
+                _vertexArray->setTangent(i, &((igVec3f*)_dPds->_data)[i]);
             }
             _dPds = NULL;
         }
@@ -5706,13 +5706,13 @@ igResult igGeometryAttr1_5::vfunc8C(igVec3fList* list) {
     if (_vertexArray->_numVerts < count) {
         return D_0042B278;
     }
-    unsigned int format = *_vertexArray->vfunc5C();
+    unsigned int format = *_vertexArray->getVertexFormat();
     if (!(format & 0x800000)) {
         format |= 0x800000;
-        _vertexArray->vfuncE0(&format, _vertexArray->_numVerts, _vertexArray->_usageFlags, NULL);
+        _vertexArray->reconfigure(&format, _vertexArray->_numVerts, _vertexArray->_usageFlags, NULL);
     }
     for (unsigned int i = 0; i < count; i++) {
-        _vertexArray->vfunc90(i, &((igVec3f*)list->_data)[i]);
+        _vertexArray->setTangent(i, &((igVec3f*)list->_data)[i]);
     }
     return D_0042B270;
 }
@@ -5728,13 +5728,13 @@ igResult igGeometryAttr1_5::vfunc90(igVec3fList* list) {
     if (_vertexArray->_numVerts < count) {
         return D_0042B278;
     }
-    unsigned int format = *_vertexArray->vfunc5C();
+    unsigned int format = *_vertexArray->getVertexFormat();
     if (!(format & 0x400000)) {
         format |= 0x400000;
-        _vertexArray->vfuncE0(&format, _vertexArray->_numVerts, _vertexArray->_usageFlags, NULL);
+        _vertexArray->reconfigure(&format, _vertexArray->_numVerts, _vertexArray->_usageFlags, NULL);
     }
     for (unsigned int i = 0; i < count; i++) {
-        _vertexArray->vfunc84(i, &((igVec3f*)list->_data)[i]);
+        _vertexArray->setBinormal(i, &((igVec3f*)list->_data)[i]);
     }
     return D_0042B270;
 }

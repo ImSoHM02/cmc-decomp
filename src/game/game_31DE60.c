@@ -1220,7 +1220,7 @@ igRef<igVertexArray> scene_new_vertex_array(Scene *scene, u32 flags, s32 count) 
         igObjectRef::release(array._ptr);
     }
     array._ptr = igVertexArray::instantiateFromPool(pool);
-    array->vfunc58(&format, count, 6, scene->context);
+    array->configure(&format, count, 6, scene->context);
     return array;
 }
 

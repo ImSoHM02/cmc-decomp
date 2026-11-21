@@ -7167,7 +7167,7 @@ int igParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVi
             _pointSpriteInterface->setSpriteSizeSpace(_particleFormat->_spriteSpace);
             size += _pointSpriteInterface->vfunc84(_internalVertexArray, &vertexFormat, maxNum, 4);
         } else {
-            size += _internalVertexArray->vfunc58(&vertexFormat, maxNum, 4, NULL);
+            size += _internalVertexArray->configure(&vertexFormat, maxNum, 4, NULL);
         }
         if (_updateFunction == NULL) {
             func_001A5B90(this, &vertexFormat);
@@ -7274,17 +7274,17 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
             if (_particleFormat->_color == 1) {
                 igVec4f c(p->_24);
                 if (_pointSpriteInterface) {
-                    _pointSpriteInterface->vfunc90(i, func_001DC8D0(&c, 1));
+                    _pointSpriteInterface->setColor(i, func_001DC8D0(&c, 1));
                 } else {
-                    _internalVertexArray->vfunc9C(i, func_001DC8D0(&c, 1));
+                    _internalVertexArray->setColor(i, func_001DC8D0(&c, 1));
                 }
             }
             if (_particleFormat->_textureCoord == 1) {
                 if (_pointSpriteInterface) {
-                    _pointSpriteInterface->vfuncA0(0, i, &p->_6C);
-                    _pointSpriteInterface->vfuncA0(1, i, &p->_74);
+                    _pointSpriteInterface->setTextureCoord(0, i, &p->_6C);
+                    _pointSpriteInterface->setTextureCoord(1, i, &p->_74);
                 } else {
-                    _internalVertexArray->vfuncC0(0, i, &p->_6C);
+                    _internalVertexArray->setTextureCoord(0, i, &p->_6C);
                 }
             }
             igParticleFormat* format = _particleFormat;
@@ -7322,7 +7322,7 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
                 pos.x = p->_00.x + vel.x + p->_18.x * t2;
                 pos.y = p->_00.y + vel.y + p->_18.y * t2;
                 pos.z = p->_00.z + vel.z + p->_18.z * t2;
-                _pointSpriteInterface->vfunc88(offset, &pos);
+                _pointSpriteInterface->setPosition(offset, &pos);
                 if (_particleFormat->_color >= 2) {
                     igVec4f d;
                     d.x = p->_34.x * time;
@@ -7333,7 +7333,7 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
                     colour.y = p->_24.y + d.y + p->_44.y * t2;
                     colour.z = p->_24.z + d.z + p->_44.z * t2;
                     colour.w = p->_24.w + d.w + p->_44.w * t2;
-                    _pointSpriteInterface->vfunc90(offset, func_001DC8D0(&colour, 1));
+                    _pointSpriteInterface->setColor(offset, func_001DC8D0(&colour, 1));
                 }
                 igParticleFormat* format = _particleFormat;
                 if (format->_height == 0) {
@@ -7362,7 +7362,7 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
                 pos.x = p->_00.x + vel.x + p->_18.x * t2;
                 pos.y = p->_00.y + vel.y + p->_18.y * t2;
                 pos.z = p->_00.z + vel.z + p->_18.z * t2;
-                _internalVertexArray->vfunc6C(offset, &pos);
+                _internalVertexArray->setPosition(offset, &pos);
                 if (_particleFormat->_color >= 2) {
                     igVec4f d;
                     d.x = p->_34.x * time;
@@ -7373,7 +7373,7 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
                     colour.y = p->_24.y + d.y + p->_44.y * t2;
                     colour.z = p->_24.z + d.z + p->_44.z * t2;
                     colour.w = p->_24.w + d.w + p->_44.w * t2;
-                    _internalVertexArray->vfunc9C(offset, func_001DC8D0(&colour, 1));
+                    _internalVertexArray->setColor(offset, func_001DC8D0(&colour, 1));
                 }
             }
         }
@@ -7554,7 +7554,7 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
         spriteFormat |= 0x10000;
     }
     unsigned int vertexCount = count * 6;
-    size = _vertexArray->vfunc58(&spriteFormat, vertexCount, access, NULL);
+    size = _vertexArray->configure(&spriteFormat, vertexCount, access, NULL);
     bytes = count * 12;
     void* positions = g_default_mem_pool->allocDefault(bytes);
     _vertexArray->_vdata[16] = positions;
@@ -7576,18 +7576,18 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
         igVec2f zero;
         zero.x = 0.0f;
         zero.y = 0.0f;
-        _vertexArray->vfuncC0(0, i, &zero);
+        _vertexArray->setTextureCoord(0, i, &zero);
     }
     if ((unsigned char)((*format & 0xF0000) >> 16) == 0) {
         for (i = 0; i < (unsigned int)count; i++) {
             igVec2f zero;
             zero.x = 0.0f;
             zero.y = 0.0f;
-            vfuncA0(0, i, &zero);
+            setTextureCoord(0, i, &zero);
             igVec2f one;
             one.x = 1.0f;
             one.y = 1.0f;
-            vfuncA0(1, i, &one);
+            setTextureCoord(1, i, &one);
         }
     }
     return size;
@@ -7640,7 +7640,7 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     lock._access = 0;
     _vertexArray->vfunc64(&lock, 1);
     _vertexArray->vfunc68(&lock, 2);
-    if ((unsigned char)((*_vertexArray->vfunc5C() & 0x300000) >> 20) == 0) {
+    if ((unsigned char)((*_vertexArray->getVertexFormat() & 0x300000) >> 20) == 0) {
         float half = 0.5f * _spriteSize;
         float corners[6][2];
         new (corners) float[6][2]();
@@ -7663,7 +7663,7 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
             int index;
             if (_spriteSizeSpace == 1) {
                 index = offset + i;
-                vfunc8C(index, &pos);
+                getPosition(index, &pos);
                 igVec4f clip;
                 func_001DD4B0(&clip, &pos, &_modelviewMatrix);
                 float w = 1.0f / clip.w;
@@ -7672,7 +7672,7 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
                 pos.z = -clip.w;
             } else {
                 index = offset + i;
-                vfunc8C(index, &pos);
+                getPosition(index, &pos);
                 func_001DC690(&pos, &pos, &_modelviewMatrix);
             }
             int first = index * 6;
@@ -7682,16 +7682,16 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
                 v.x = corner[0] + pos.x;
                 v.y = corner[1] + pos.y;
                 v.z = pos.z;
-                _vertexArray->vfunc6C(first + j, &v);
+                _vertexArray->setPosition(first + j, &v);
             }
         }
-    } else if ((unsigned char)((*_vertexArray->vfunc5C() & 0x300000) >> 20) == 1) {
+    } else if ((unsigned char)((*_vertexArray->getVertexFormat() & 0x300000) >> 20) == 1) {
         for (int i = 0; i < (int)count; i++) {
             int index = offset + i;
             float size = ((float*)_vertexArray->_vdata[15])[index];
             igVec3f pos;
             if (_spriteSizeSpace == 1) {
-                vfunc8C(index, &pos);
+                getPosition(index, &pos);
                 igVec4f clip;
                 func_001DD4B0(&clip, &pos, &_modelviewMatrix);
                 float w = 1.0f / clip.w;
@@ -7699,7 +7699,7 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
                 pos.y = w * clip.y;
                 pos.z = -clip.w;
             } else {
-                vfunc8C(index, &pos);
+                getPosition(index, &pos);
                 func_001DC690(&pos, &pos, &_modelviewMatrix);
             }
             int first = index * 6;
@@ -7707,29 +7707,29 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
             v[0] = pos[0] - size;
             v[1] = pos[1] + size;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first, &v);
+            _vertexArray->setPosition(first, &v);
             v[0] = pos[0] - size;
             v[1] = pos[1] - size;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first + 1, &v);
+            _vertexArray->setPosition(first + 1, &v);
             v[0] = pos[0] + size;
             v[1] = pos[1] + size;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first + 2, &v);
+            _vertexArray->setPosition(first + 2, &v);
             v[0] = pos[0] + size;
             v[1] = pos[1] - size;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first + 3, &v);
+            _vertexArray->setPosition(first + 3, &v);
             v[0] = pos[0] + size;
             v[1] = pos[1] + size;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first + 4, &v);
+            _vertexArray->setPosition(first + 4, &v);
             v[0] = pos[0] - size;
             v[1] = pos[1] - size;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first + 5, &v);
+            _vertexArray->setPosition(first + 5, &v);
         }
-    } else if ((unsigned char)((*_vertexArray->vfunc5C() & 0x300000) >> 20) == 2) {
+    } else if ((unsigned char)((*_vertexArray->getVertexFormat() & 0x300000) >> 20) == 2) {
         for (int i = 0; i < (int)count; i++) {
             int index = offset + i;
             igVec2f* size = &((igVec2f*)_vertexArray->_vdata[15])[index];
@@ -7737,7 +7737,7 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
             float height = size->y;
             igVec3f pos;
             if (_spriteSizeSpace == 1) {
-                vfunc8C(index, &pos);
+                getPosition(index, &pos);
                 igVec4f clip;
                 func_001DD4B0(&clip, &pos, &_modelviewMatrix);
                 float w = 1.0f / clip.w;
@@ -7745,7 +7745,7 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
                 pos.y = w * clip.y;
                 pos.z = -clip.w;
             } else {
-                vfunc8C(index, &pos);
+                getPosition(index, &pos);
                 func_001DC690(&pos, &pos, &_modelviewMatrix);
             }
             int first = index * 6;
@@ -7753,27 +7753,27 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
             v[0] = pos[0] - width;
             v[1] = pos[1] + height;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first, &v);
+            _vertexArray->setPosition(first, &v);
             v[0] = pos[0] - width;
             v[1] = pos[1] - height;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first + 1, &v);
+            _vertexArray->setPosition(first + 1, &v);
             v[0] = pos[0] + width;
             v[1] = pos[1] + height;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first + 2, &v);
+            _vertexArray->setPosition(first + 2, &v);
             v[0] = pos[0] + width;
             v[1] = pos[1] - height;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first + 3, &v);
+            _vertexArray->setPosition(first + 3, &v);
             v[0] = pos[0] + width;
             v[1] = pos[1] + height;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first + 4, &v);
+            _vertexArray->setPosition(first + 4, &v);
             v[0] = pos[0] - width;
             v[1] = pos[1] - height;
             v[2] = pos[2];
-            _vertexArray->vfunc6C(first + 5, &v);
+            _vertexArray->setPosition(first + 5, &v);
         }
     }
     _context->vfunc110(3, count * 2, offset * 6);
@@ -7834,7 +7834,7 @@ extern "C" void func_001A6970(igPointSpriteExt* ext) {
 }
 
 /* Sets sprite index's centre. */
-void igPointSpriteExt::vfunc88(int index, const igVec3f* value) {
+void igPointSpriteExt::setPosition(int index, const igVec3f* value) {
     igVec3f* positions = (igVec3f*)_vertexArray->_vdata[16];
     igVec3f* entry = positions ? &positions[index] : 0;
     entry->x = value->x;
@@ -7843,7 +7843,7 @@ void igPointSpriteExt::vfunc88(int index, const igVec3f* value) {
 }
 
 /* Copies sprite index's centre out. */
-void igPointSpriteExt::vfunc8C(int index, igVec3f* value) {
+void igPointSpriteExt::getPosition(int index, igVec3f* value) {
     igVec3f* positions = (igVec3f*)_vertexArray->_vdata[16];
     igVec3f* entry = positions ? &positions[index] : 0;
     value->x = entry->x;
@@ -7852,63 +7852,63 @@ void igPointSpriteExt::vfunc8C(int index, igVec3f* value) {
 }
 
 /* Sets sprite index's colour (packed) on all six of its vertices. */
-void igPointSpriteExt::vfunc90(int index, unsigned int color) {
+void igPointSpriteExt::setColor(int index, unsigned int color) {
     for (int i = 0; i < 6; i++) {
-        _vertexArray->vfunc9C(index * 6 + i, color);
+        _vertexArray->setColor(index * 6 + i, color);
     }
 }
 
 /* Sets sprite index's colour (floats) on all six of its vertices. */
-void igPointSpriteExt::vfunc94(int index, const igVec4f* color) {
+void igPointSpriteExt::setColor(int index, const igVec4f* color) {
     for (int i = 0; i < 6; i++) {
-        _vertexArray->vfuncA0(index * 6 + i, color);
+        _vertexArray->setColor(index * 6 + i, color);
     }
 }
 
 /* Returns sprite index's colour packed, from its first vertex. */
-unsigned int igPointSpriteExt::vfunc98(int index) {
-    return _vertexArray->vfuncA4(index * 6);
+unsigned int igPointSpriteExt::getColor(int index) {
+    return _vertexArray->getColor(index * 6);
 }
 
 /* Returns sprite index's colour as floats, from its first vertex. */
-void igPointSpriteExt::vfunc9C(int index, igVec4f* color) {
-    _vertexArray->vfuncA8(index * 6, color);
+void igPointSpriteExt::getColor(int index, igVec4f* color) {
+    _vertexArray->getColor(index * 6, color);
 }
 
 /* Sets sprite index's texture coordinate for corner 0 (first vertex) or corner 1 (fourth
    vertex), and copies the matching coordinate component into the other four vertices. */
-void igPointSpriteExt::vfuncA0(int corner, int index, const igVec2f* value) {
+void igPointSpriteExt::setTextureCoord(int corner, int index, const igVec2f* value) {
     igVec2f coord;
     if (corner == 0) {
-        _vertexArray->vfuncC0(0, index * 6, value);
+        _vertexArray->setTextureCoord(0, index * 6, value);
     } else {
-        _vertexArray->vfuncC0(0, index * 6 + 3, value);
+        _vertexArray->setTextureCoord(0, index * 6 + 3, value);
     }
-    _vertexArray->vfuncC4(0, index * 6 + 1, &coord);
+    _vertexArray->getTextureCoord(0, index * 6 + 1, &coord);
     coord[corner] = (*value)[corner];
-    _vertexArray->vfuncC0(0, index * 6 + 1, &coord);
-    _vertexArray->vfuncC0(0, index * 6 + 5, &coord);
-    _vertexArray->vfuncC4(0, index * 6 + 2, &coord);
+    _vertexArray->setTextureCoord(0, index * 6 + 1, &coord);
+    _vertexArray->setTextureCoord(0, index * 6 + 5, &coord);
+    _vertexArray->getTextureCoord(0, index * 6 + 2, &coord);
     coord[!corner] = (*value)[!corner];
-    _vertexArray->vfuncC0(0, index * 6 + 2, &coord);
-    _vertexArray->vfuncC0(0, index * 6 + 4, &coord);
+    _vertexArray->setTextureCoord(0, index * 6 + 2, &coord);
+    _vertexArray->setTextureCoord(0, index * 6 + 4, &coord);
 }
 
 /* Copies sprite index's texture coordinate for corner 0 or 1 out. */
-void igPointSpriteExt::vfuncA4(int corner, int index, igVec2f* value) {
+void igPointSpriteExt::getTextureCoord(int corner, int index, igVec2f* value) {
     if (corner == 0) {
-        _vertexArray->vfuncC4(0, index * 6, value);
+        _vertexArray->getTextureCoord(0, index * 6, value);
     } else {
-        _vertexArray->vfuncC4(0, index * 6 + 3, value);
+        _vertexArray->getTextureCoord(0, index * 6 + 3, value);
     }
 }
 
 /* Returns a pointer to sprite index's texture coordinate for corner 0 or 1. */
-igVec2f* igPointSpriteExt::vfuncA8(int corner, int index) {
+igVec2f* igPointSpriteExt::getTextureCoordPointer(int corner, int index) {
     if (corner == 0) {
-        return _vertexArray->vfuncC8(0, index * 6);
+        return _vertexArray->getTextureCoordPointer(0, index * 6);
     } else {
-        return _vertexArray->vfuncC8(0, index * 6 + 3);
+        return _vertexArray->getTextureCoordPointer(0, index * 6 + 3);
     }
 }
 
@@ -8022,7 +8022,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A75C0);
 void igVertexArray1_1::vfunc54(unsigned int flags, int count, int access, igVisualContext* context) {
     unsigned int format;
     func_001A75C0(&format, flags);
-    vfunc58(&format, count, access, context);
+    configure(&format, count, access, context);
 }
 
 #ifdef NON_MATCHING
@@ -8080,7 +8080,7 @@ void igVertexArray1_1::vfuncE4() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7940);
 
 /* Returns a pointer to the vertex format word. */
-unsigned int* igVertexArray1_1::vfunc5C() {
+unsigned int* igVertexArray1_1::getVertexFormat() {
     return &_vertexFormat;
 }
 
@@ -8089,20 +8089,20 @@ unsigned int* igVertexArray1_1::vfunc5C() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7C10);
 
 /* Sets blend weight weight of vertex vertex (format bits 4-7 weights per vertex). */
-void igVertexArray1_1::vfuncAC(int weight, int vertex, float value) {
+void igVertexArray1_1::setBlendWeight(int weight, int vertex, float value) {
     float* weights = _blendWeights;
-    weights[weight + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)] = value;
+    weights[weight + vertex * (unsigned char)((*getVertexFormat() & 0xF0) >> 4)] = value;
 }
 
 /* Returns blend weight weight of vertex vertex. */
-float igVertexArray1_1::vfuncB0(int weight, int vertex) {
+float igVertexArray1_1::getBlendWeight(int weight, int vertex) {
     float* weights = _blendWeights;
-    return weights[weight + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)];
+    return weights[weight + vertex * (unsigned char)((*getVertexFormat() & 0xF0) >> 4)];
 }
 
 /* Sets each vertex's last blend weight to 1 minus the others, at least 0 (alch129). */
 void igVertexArray1_1::vfuncB4() {
-    unsigned int count = (unsigned char)((*vfunc5C() & 0xF0) >> 4);
+    unsigned int count = (unsigned char)((*getVertexFormat() & 0xF0) >> 4);
     if (count) {
         float* weights = _blendWeights;
         for (unsigned int v = 0; v < _numVerts; v++) {
@@ -8123,13 +8123,13 @@ void igVertexArray1_1::vfuncB4() {
 /* Sets blend matrix index index of vertex vertex (strided by the weight count, format bits 4-7). */
 void igVertexArray1_1::vfuncB8(int index, int vertex, unsigned char value) {
     unsigned char* indices = _blendIndices;
-    indices[index + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)] = value;
+    indices[index + vertex * (unsigned char)((*getVertexFormat() & 0xF0) >> 4)] = value;
 }
 
 /* Returns blend matrix index index of vertex vertex. */
 unsigned char igVertexArray1_1::vfuncBC(int index, int vertex) {
     unsigned char* indices = _blendIndices;
-    return indices[index + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)];
+    return indices[index + vertex * (unsigned char)((*getVertexFormat() & 0xF0) >> 4)];
 }
 
 /* Sets the one-float element index of _vdata[15] (format bits 20-21 = 1), stored halved. */
@@ -8160,13 +8160,13 @@ extern "C" void func_001A7020(igVertexArray* dst, int dstIndex, igVertexArray* s
 
 /* Makes a new array of count vertices in format and copies over the components it shares with
    this one, for the vertices both have. */
-int igVertexArray1_1::vfuncE0(unsigned int* format, int count, int access, igVisualContext* context) {
+int igVertexArray1_1::reconfigure(unsigned int* format, int count, int access, igVisualContext* context) {
     igRef<igVertexArray1_1> array(igVertexArray1_1::instantiateFromPool(func_00160E30(this)), igTakeOver);
     array->_memPool = _memPool;
-    int result = array->vfunc58(format, count, access, context);
+    int result = array->configure(format, count, access, context);
     unsigned int n = _numVerts < count ? _numVerts : count;
     unsigned int common;
-    func_001AE0F0(&common, format, vfunc5C());
+    func_001AE0F0(&common, format, getVertexFormat());
     for (unsigned int i = 0; i < n; i++) {
         func_001A7020(array, i, this, i, &common);
     }
@@ -8194,7 +8194,7 @@ int igVertexArray1_1::vfuncE0(unsigned int* format, int count, int access, igVis
 }
 
 /* Sets element index of the format bit 22 vector set (_vdata[17]) when the format has it. */
-void igVertexArray1_1::vfunc84(int index, const igVec3f* value) {
+void igVertexArray1_1::setBinormal(int index, const igVec3f* value) {
     if (_vertexFormat & 0x400000) {
         igVec3f* out = &((igVec3f*)_vdata[17])[index];
         out->x = value->x;
@@ -8204,7 +8204,7 @@ void igVertexArray1_1::vfunc84(int index, const igVec3f* value) {
 }
 
 /* Copies element index of the format bit 22 vector set out when the format has it. */
-void igVertexArray1_1::vfunc88(int index, igVec3f* value) {
+void igVertexArray1_1::getBinormal(int index, igVec3f* value) {
     if (_vertexFormat & 0x400000) {
         igVec3f* in = &((igVec3f*)_vdata[17])[index];
         value->x = in->x;
@@ -8214,7 +8214,7 @@ void igVertexArray1_1::vfunc88(int index, igVec3f* value) {
 }
 
 /* Returns a pointer to element index of the format bit 22 vector set, or NULL without it. */
-igVec3f* igVertexArray1_1::vfunc8C(int index) {
+igVec3f* igVertexArray1_1::getBinormalPointer(int index) {
     if (_vertexFormat & 0x400000) {
         return &((igVec3f*)_vdata[17])[index];
     }
@@ -8222,7 +8222,7 @@ igVec3f* igVertexArray1_1::vfunc8C(int index) {
 }
 
 /* Sets element index of the format bit 23 vector set (_vdata[18]) when the format has it. */
-void igVertexArray1_1::vfunc90(int index, const igVec3f* value) {
+void igVertexArray1_1::setTangent(int index, const igVec3f* value) {
     if (_vertexFormat & 0x800000) {
         igVec3f* out = &((igVec3f*)_vdata[18])[index];
         out->x = value->x;
@@ -8232,7 +8232,7 @@ void igVertexArray1_1::vfunc90(int index, const igVec3f* value) {
 }
 
 /* Copies element index of the format bit 23 vector set out when the format has it. */
-void igVertexArray1_1::vfunc94(int index, igVec3f* value) {
+void igVertexArray1_1::getTangent(int index, igVec3f* value) {
     if (_vertexFormat & 0x800000) {
         igVec3f* in = &((igVec3f*)_vdata[18])[index];
         value->x = in->x;
@@ -8242,7 +8242,7 @@ void igVertexArray1_1::vfunc94(int index, igVec3f* value) {
 }
 
 /* Returns a pointer to element index of the format bit 23 vector set, or NULL without it. */
-igVec3f* igVertexArray1_1::vfunc98(int index) {
+igVec3f* igVertexArray1_1::getTangentPointer(int index) {
     if (_vertexFormat & 0x800000) {
         return &((igVec3f*)_vdata[18])[index];
     }
@@ -8264,7 +8264,7 @@ void igVertexArray1_1::vfuncE8() {
 
 /* Allocates _vdata[15] with format bits 20..21 words per vertex; returns the bytes allocated (alch129). */
 int igVertexArray1_1::vfuncF0() {
-    unsigned char words = (*vfunc5C() & 0x300000) >> 20;
+    unsigned char words = (*getVertexFormat() & 0x300000) >> 20;
     int size = 0;
     if (words) {
         int bytes = _numVerts * (words * 4);
@@ -8293,7 +8293,7 @@ void igVertexArray1_1::vfuncEC() {
    _vdata[18] (bit 0x800000); returns their bytes. */
 #ifdef NON_MATCHING
 int igVertexArray1_1::vfuncF4() {
-    unsigned int format = *vfunc5C();
+    unsigned int format = *getVertexFormat();
     int size = 0;
     if (format & 0x400000) {
         void*& buffer = _vdata[17];
@@ -8431,28 +8431,28 @@ int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* 
     unsigned int format = 0;
     helper->vfuncE0(&format);
     unsigned int count = vfunc5C(0);
-    array->vfunc58(&format, count, helper->vfunc64(), context);
+    array->configure(&format, count, helper->vfunc64(), context);
     unsigned int i;
     unsigned int j;
     if (format & 1) {
         for (i = 0; i < count; i++) {
-            array->vfunc6C(i, helper->vfunc70(i));
+            array->setPosition(i, helper->vfunc70(i));
         }
     }
     if (format & 2) {
         for (i = 0; i < count; i++) {
-            array->vfunc78(i, helper->vfunc7C(i));
+            array->setNormal(i, helper->vfunc7C(i));
         }
     }
     if (format & 4) {
         for (i = 0; i < count; i++) {
-            array->vfunc9C(i, helper->vfuncA0(i));
+            array->setColor(i, helper->vfuncA0(i));
         }
     }
     if ((unsigned char)((format & 0xF0) >> 4)) {
         for (i = 0; i < count; i++) {
             for (j = 0; j < (unsigned char)((format & 0xF0) >> 4); j++) {
-                array->vfuncAC(j, i, helper->vfuncAC(j, i));
+                array->setBlendWeight(j, i, helper->vfuncAC(j, i));
             }
         }
     }
@@ -8465,12 +8465,12 @@ int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* 
     }
     if (format & 0x800000) {
         for (i = 0; i < count; i++) {
-            array->vfunc90(i, helper->vfunc94(i));
+            array->setTangent(i, helper->vfunc94(i));
         }
     }
     if (format & 0x400000) {
         for (i = 0; i < count; i++) {
-            array->vfunc84(i, helper->vfunc88(i));
+            array->setBinormal(i, helper->vfunc88(i));
         }
     }
     unsigned char pointSize = (unsigned char)((format & 0x300000) >> 20);
@@ -8490,7 +8490,7 @@ int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* 
     if ((unsigned char)((format & 0xF0000) >> 16)) {
         for (i = 0; i < count; i++) {
             for (j = 0; j < (unsigned char)((format & 0xF0000) >> 16); j++) {
-                array->vfuncC0(j, i, helper->vfuncC0(j, i));
+                array->setTextureCoord(j, i, helper->vfuncC0(j, i));
             }
         }
     }
@@ -9796,7 +9796,7 @@ void igVisualContext::allocateFields(int arg) {
         _listMemoryPool = func_00160E30(this);
     }
     _timer = igTimer::instantiateFromPool(ig_visual_context_get_internal_memory_pool(this));
-    _timer->vfunc74();
+    _timer->resetAndStart();
     _customStates.instantiate(ig_visual_context_get_list_memory_pool(this));
     _customFields.instantiate(ig_visual_context_get_list_memory_pool(this));
 }
@@ -9921,30 +9921,30 @@ igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
     if (source) {
         igVertexArray* copy = igVertexArray::instantiateFromPool(ig_visual_context_get_vertex_memory_pool(this));
         igVertexFormat format;
-        format._value = *source->vfunc5C();
+        format._value = *source->getVertexFormat();
         format._value &= ~0xF0;
         format._value &= ~0xF00;
         int count = source->_numVerts;
-        copy->vfunc58(&format._value, count, source->_usageFlags, this);
+        copy->configure(&format._value, count, source->_usageFlags, this);
         if (format._value & 4) {
             for (int v = 0; v < count; v++) {
-                copy->vfunc9C(v, source->vfuncA4(v));
+                copy->setColor(v, source->getColor(v));
             }
         }
         for (int unit = 0; unit < (unsigned char)((format._value & 0xF0000) >> 16); unit++) {
             for (int v = 0; v < count; v++) {
-                copy->vfuncC0(unit, v, source->vfuncC8(unit, v));
+                copy->setTextureCoord(unit, v, source->getTextureCoordPointer(unit, v));
             }
         }
-        int weights = (unsigned char)((*source->vfunc5C() & 0xF0) >> 4);
+        int weights = (unsigned char)((*source->getVertexFormat() & 0xF0) >> 4);
         for (int i = 0; i < count; i++) {
-            igVec3f* src = source->vfunc74(i);
+            igVec3f* src = source->getPositionPointer(i);
             igVec3f pos;
             pos[0] = (*src)[0];
             pos[1] = (*src)[1];
             pos[2] = (*src)[2];
             for (int w = 0; w < weights; w++) {
-                float weight = source->vfuncB0(w, i);
+                float weight = source->getBlendWeight(w, i);
                 if (weight > 0.0f) {
                     unsigned char index = source->vfuncBC(w, i);
                     igVec3f t;
@@ -9960,7 +9960,7 @@ igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
                     pos[2] += t[2];
                 }
             }
-            copy->vfunc6C(i, &pos);
+            copy->setPosition(i, &pos);
         }
         if (format._value & 2) {
             igMatrix44f* normalMatrices = (igMatrix44f*)operator_new(_blendMatricesCount * sizeof(igMatrix44f));
@@ -9970,13 +9970,13 @@ igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
                 func_001D9A70(matrix);
             }
             for (int i = 0; i < count; i++) {
-                igVec3f* src = source->vfunc80(i);
+                igVec3f* src = source->getNormalPointer(i);
                 igVec3f n;
                 n[0] = (*src)[0];
                 n[1] = (*src)[1];
                 n[2] = (*src)[2];
                 for (int w = 0; w < weights; w++) {
-                    float weight = source->vfuncB0(w, i);
+                    float weight = source->getBlendWeight(w, i);
                     if (weight > 0.0f) {
                         unsigned char index = source->vfuncBC(w, i);
                         igVec3f t;
@@ -9996,7 +9996,7 @@ igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
                 n[0] *= scale;
                 n[1] *= scale;
                 n[2] *= scale;
-                copy->vfunc78(i, &n);
+                copy->setNormal(i, &n);
             }
             func_0014F610(normalMatrices);
         }
@@ -12793,7 +12793,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6840);
 bool igPsx2VisualContext::vfunc2A8() {
     igPsx2ContextNode* node;
     if (_showFrameRate) {
-        _frameStartTime = _timer->vfunc60();
+        _frameStartTime = _timer->getElapsedTime();
     }
     node = _unknown610;
     if (node != NULL) {
@@ -12801,7 +12801,7 @@ bool igPsx2VisualContext::vfunc2A8() {
             if (node->_10) {
                 if (node->_08 == 0) {
                     func_0024CC30(node->_18);
-                    node->_3A8 = _timer->vfunc60();
+                    node->_3A8 = _timer->getElapsedTime();
                 }
                 node->_08--;
             }
@@ -12818,7 +12818,7 @@ void igPsx2VisualContext::vfunc2AC() {
     float time = 0.0f;
     igPsx2ContextNode* node;
     if (_showFrameRate) {
-        time = _timer->vfunc5C();
+        time = _timer->getElapsedSeconds();
         _timer->vfunc6C();
     }
     ig_ps2_flip_request();
@@ -12833,7 +12833,7 @@ void igPsx2VisualContext::vfunc2AC() {
         for (; node != NULL; node = node->_next) {
             if (node->_10 && node->_08 == -node->_04) {
                 func_0024CC30(node->_1E0);
-                node->_3A8 = _timer->vfunc60();
+                node->_3A8 = _timer->getElapsedTime();
                 func_001C1120(this, node);
                 node->_10 = false;
             }
@@ -16239,8 +16239,8 @@ void igPsx2PointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
         igPointSpriteExt::vfunc78(count, offset);
         return;
     }
-    unsigned char colorFormat = (*_vertexArray->vfunc5C() & 0xF0000) >> 16;
-    unsigned char texCoords = (*_vertexArray->vfunc5C() & 0x300000) >> 20;
+    unsigned char colorFormat = (*_vertexArray->getVertexFormat() & 0xF0000) >> 16;
+    unsigned char texCoords = (*_vertexArray->getVertexFormat() & 0x300000) >> 20;
     int program = D_004357D0[texCoords | (colorFormat == 2) << 2];
     if (func_0024D040() != program) {
         func_0024D020(program);
@@ -16291,7 +16291,7 @@ int igPsx2PointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* form
         spriteFormat &= 0xFFF0FFFF;
         spriteFormat |= 0x20000;
     }
-    return vertexArray->vfunc58(&spriteFormat, count, access | 0x10, _context);
+    return vertexArray->configure(&spriteFormat, count, access | 0x10, _context);
 }
 
 bool igPsx2PointSpriteExt::vfuncAC(unsigned int* format) {
@@ -16299,98 +16299,98 @@ bool igPsx2PointSpriteExt::vfuncAC(unsigned int* format) {
 }
 
 /* Sets sprite index's centre (the vertex itself with usage flag 0x10). */
-void igPsx2PointSpriteExt::vfunc88(int index, const igVec3f* value) {
+void igPsx2PointSpriteExt::setPosition(int index, const igVec3f* value) {
     if (_vertexArray->_usageFlags & 0x10) {
-        _vertexArray->vfunc6C(index, value);
+        _vertexArray->setPosition(index, value);
     } else {
-        igPointSpriteExt::vfunc88(index, value);
+        igPointSpriteExt::setPosition(index, value);
     }
 }
 
 /* Copies sprite index's centre out (the vertex itself with usage flag 0x10). */
-void igPsx2PointSpriteExt::vfunc8C(int index, igVec3f* value) {
+void igPsx2PointSpriteExt::getPosition(int index, igVec3f* value) {
     if (_vertexArray->_usageFlags & 0x10) {
-        _vertexArray->vfunc70(index, value);
+        _vertexArray->getPosition(index, value);
     } else {
-        igPointSpriteExt::vfunc8C(index, value);
+        igPointSpriteExt::getPosition(index, value);
     }
 }
 
 /* Sets sprite index's colour (packed); one vertex with usage flag 0x10. */
-void igPsx2PointSpriteExt::vfunc90(int index, unsigned int color) {
+void igPsx2PointSpriteExt::setColor(int index, unsigned int color) {
     if (_vertexArray->_usageFlags & 0x10) {
-        _vertexArray->vfunc9C(index, color);
+        _vertexArray->setColor(index, color);
     } else {
-        igPointSpriteExt::vfunc90(index, color);
+        igPointSpriteExt::setColor(index, color);
     }
 }
 
 /* Sets sprite index's colour (floats); one vertex with usage flag 0x10. */
-void igPsx2PointSpriteExt::vfunc94(int index, const igVec4f* color) {
+void igPsx2PointSpriteExt::setColor(int index, const igVec4f* color) {
     if (_vertexArray->_usageFlags & 0x10) {
-        _vertexArray->vfuncA0(index, color);
+        _vertexArray->setColor(index, color);
     } else {
-        igPointSpriteExt::vfunc94(index, color);
+        igPointSpriteExt::setColor(index, color);
     }
 }
 
 /* Returns sprite index's colour packed. */
-unsigned int igPsx2PointSpriteExt::vfunc98(int index) {
+unsigned int igPsx2PointSpriteExt::getColor(int index) {
     if (_vertexArray->_usageFlags & 0x10) {
-        return _vertexArray->vfuncA4(index);
+        return _vertexArray->getColor(index);
     } else {
-        return igPointSpriteExt::vfunc98(index);
+        return igPointSpriteExt::getColor(index);
     }
 }
 
 /* Returns sprite index's colour as floats. */
-void igPsx2PointSpriteExt::vfunc9C(int index, igVec4f* color) {
+void igPsx2PointSpriteExt::getColor(int index, igVec4f* color) {
     if (_vertexArray->_usageFlags & 0x10) {
-        _vertexArray->vfuncA8(index, color);
+        _vertexArray->getColor(index, color);
     } else {
-        igPointSpriteExt::vfunc9C(index, color);
+        igPointSpriteExt::getColor(index, color);
     }
 }
 
 /* Sets sprite index's texture coordinate for corner 0 or 1; with usage flag 0x10 the two corners
    are texture coordinate sets 0 and 1 of the vertex. */
-void igPsx2PointSpriteExt::vfuncA0(int corner, int index, const igVec2f* value) {
+void igPsx2PointSpriteExt::setTextureCoord(int corner, int index, const igVec2f* value) {
     if (_vertexArray->_usageFlags & 0x10) {
         igVec2f coord0;
         igVec2f coord1;
-        _vertexArray->vfuncC4(0, index, &coord0);
-        _vertexArray->vfuncC4(1, index, &coord1);
+        _vertexArray->getTextureCoord(0, index, &coord0);
+        _vertexArray->getTextureCoord(1, index, &coord1);
         if (corner == 0) {
             coord1.y = value->y;
             coord0.x = value->x;
-            _vertexArray->vfuncC0(0, index, &coord0);
-            _vertexArray->vfuncC0(1, index, &coord1);
+            _vertexArray->setTextureCoord(0, index, &coord0);
+            _vertexArray->setTextureCoord(1, index, &coord1);
         } else {
             coord0.y = value->y;
             coord1.x = value->x;
-            _vertexArray->vfuncC0(0, index, &coord0);
-            _vertexArray->vfuncC0(1, index, &coord1);
+            _vertexArray->setTextureCoord(0, index, &coord0);
+            _vertexArray->setTextureCoord(1, index, &coord1);
         }
     } else {
-        igPointSpriteExt::vfuncA0(corner, index, value);
+        igPointSpriteExt::setTextureCoord(corner, index, value);
     }
 }
 
 /* Copies sprite index's texture coordinate for corner 0 or 1 out. */
-void igPsx2PointSpriteExt::vfuncA4(int corner, int index, igVec2f* value) {
+void igPsx2PointSpriteExt::getTextureCoord(int corner, int index, igVec2f* value) {
     if (_vertexArray->_usageFlags & 0x10) {
-        _vertexArray->vfuncC4(corner, index, value);
+        _vertexArray->getTextureCoord(corner, index, value);
     } else {
-        igPointSpriteExt::vfuncA4(corner, index, value);
+        igPointSpriteExt::getTextureCoord(corner, index, value);
     }
 }
 
 /* Returns a pointer to sprite index's texture coordinate for corner 0 or 1. */
-igVec2f* igPsx2PointSpriteExt::vfuncA8(int corner, int index) {
+igVec2f* igPsx2PointSpriteExt::getTextureCoordPointer(int corner, int index) {
     if (_vertexArray->_usageFlags & 0x10) {
-        return _vertexArray->vfuncC8(corner, index);
+        return _vertexArray->getTextureCoordPointer(corner, index);
     } else {
-        return igPointSpriteExt::vfuncA8(corner, index);
+        return igPointSpriteExt::getTextureCoordPointer(corner, index);
     }
 }
 
@@ -17780,7 +17780,7 @@ extern "C" int func_001A7940(igVertexArray1_1* array);
 /* Configures the array once for count vertices of format: stores the format and usage flags,
    allocates the 19-entry _vdata table and the buffers (func_001A7940), and the blend lists when
    the format has blend weights. Returns the bytes allocated, 0 when already configured. */
-int igPsx2VertexArray1_1::vfunc58(unsigned int* format, int count, int access, igVisualContext* context) {
+int igPsx2VertexArray1_1::configure(unsigned int* format, int count, int access, igVisualContext* context) {
     if (_numVerts) {
         return 0;
     }
@@ -17801,7 +17801,7 @@ int igPsx2VertexArray1_1::vfunc58(unsigned int* format, int count, int access, i
 
 /* Creates a skinned vertex array's blend lists: the wait sequences and blended positions when it has blend units, the blended normals when the format has normals. */
 extern "C" void func_001C5980(igPsx2VertexArray1_1* array) {
-    unsigned int* format = array->vfunc5C();
+    unsigned int* format = array->getVertexFormat();
     unsigned char units = (*format & 0xF0) >> 4;
     if (units > 0) {
         array->_pWaitSeqList.instantiate(func_00160E30(array));
@@ -17830,7 +17830,7 @@ extern "C" void func_001C5AC0(igPsx2VertexArray1_1* array) {
 }
 
 /* Sets position index. */
-void igPsx2VertexArray1_1::vfunc6C(int index, const igVec3f* value) {
+void igPsx2VertexArray1_1::setPosition(int index, const igVec3f* value) {
     igVec3f* entry = &((igVec3f*)_vdata[0])[index];
     entry->x = value->x;
     entry->y = value->y;
@@ -17838,7 +17838,7 @@ void igPsx2VertexArray1_1::vfunc6C(int index, const igVec3f* value) {
 }
 
 /* Copies position index out. */
-void igPsx2VertexArray1_1::vfunc70(int index, igVec3f* value) {
+void igPsx2VertexArray1_1::getPosition(int index, igVec3f* value) {
     igVec3f* entry = &((igVec3f*)_vdata[0])[index];
     value->x = entry->x;
     value->y = entry->y;
@@ -17846,12 +17846,12 @@ void igPsx2VertexArray1_1::vfunc70(int index, igVec3f* value) {
 }
 
 /* Returns a pointer to position index. */
-igVec3f* igPsx2VertexArray1_1::vfunc74(int index) {
+igVec3f* igPsx2VertexArray1_1::getPositionPointer(int index) {
     return &((igVec3f*)_vdata[0])[index];
 }
 
 /* Sets normal index. */
-void igPsx2VertexArray1_1::vfunc78(int index, const igVec3f* value) {
+void igPsx2VertexArray1_1::setNormal(int index, const igVec3f* value) {
     igVec3f* out = &((igVec3f*)_vdata[1])[index];
     out->x = value->x;
     out->y = value->y;
@@ -17859,7 +17859,7 @@ void igPsx2VertexArray1_1::vfunc78(int index, const igVec3f* value) {
 }
 
 /* Copies normal index out. */
-void igPsx2VertexArray1_1::vfunc7C(int index, igVec3f* value) {
+void igPsx2VertexArray1_1::getNormal(int index, igVec3f* value) {
     igVec3f* in = &((igVec3f*)_vdata[1])[index];
     value->x = in->x;
     value->y = in->y;
@@ -17867,17 +17867,17 @@ void igPsx2VertexArray1_1::vfunc7C(int index, igVec3f* value) {
 }
 
 /* Returns a pointer to normal index. */
-igVec3f* igPsx2VertexArray1_1::vfunc80(int index) {
+igVec3f* igPsx2VertexArray1_1::getNormalPointer(int index) {
     return &((igVec3f*)_vdata[1])[index];
 }
 
 /* Sets colour index from a packed colour, alpha halved for the GS. */
-void igPsx2VertexArray1_1::vfunc9C(int index, unsigned int color) {
+void igPsx2VertexArray1_1::setColor(int index, unsigned int color) {
     ((unsigned int*)_vdata[2])[index] = (color & 0xFFFFFF) | (((color >> 1) & 0x7F000000) + (color & 0x1000000));
 }
 
 /* Sets colour index from a float colour, packed with alpha on the GS's 0-0x80 scale. */
-void igPsx2VertexArray1_1::vfuncA0(int index, const igVec4f* color) {
+void igPsx2VertexArray1_1::setColor(int index, const igVec4f* color) {
     float scale = 128.0f;
     float b;
     float g;
@@ -17898,14 +17898,14 @@ void igPsx2VertexArray1_1::vfuncA0(int index, const igVec4f* color) {
 }
 
 /* Returns colour index packed, alpha doubled back to 0-0xFF. */
-unsigned int igPsx2VertexArray1_1::vfuncA4(int index) {
+unsigned int igPsx2VertexArray1_1::getColor(int index) {
     unsigned int color = ((unsigned int*)_vdata[2])[index];
     unsigned int high = (color & 0x80000000) >> 7;
     return (color & 0xFFFFFF) | (high + (((color & 0xFF000000) - high) << 1));
 }
 
 /* Returns colour index as floats, alpha read on the GS scale. */
-void igPsx2VertexArray1_1::vfuncA8(int index, igVec4f* color) {
+void igPsx2VertexArray1_1::getColor(int index, igVec4f* color) {
     unsigned int packed = ((unsigned int*)_vdata[2])[index];
     float scale = ((packed >> 24) > 128) ? 0.007843138f : 0.0078125f;
     color->w = (float)((packed >> 24) & 0xFF) * scale;
@@ -17915,7 +17915,7 @@ void igPsx2VertexArray1_1::vfuncA8(int index, igVec4f* color) {
 }
 
 /* Sets texture coordinate index of set unit (_vdata[11 + unit]). */
-void igPsx2VertexArray1_1::vfuncC0(int unit, int index, const igVec2f* value) {
+void igPsx2VertexArray1_1::setTextureCoord(int unit, int index, const igVec2f* value) {
     int slot = unit + 11;
     igVec2f* entry = &((igVec2f*)_vdata[slot])[index];
     entry->x = value->x;
@@ -17923,9 +17923,9 @@ void igPsx2VertexArray1_1::vfuncC0(int unit, int index, const igVec2f* value) {
 }
 
 /* Copies texture coordinate index of set unit out. */
-void igPsx2VertexArray1_1::vfuncC4(int unit, int index, igVec2f* value) {
-    vfunc5C();
-    vfunc5C();
+void igPsx2VertexArray1_1::getTextureCoord(int unit, int index, igVec2f* value) {
+    getVertexFormat();
+    getVertexFormat();
     int slot = unit + 11;
     igVec2f* entry = &((igVec2f*)_vdata[slot])[index];
     value->x = entry->x;
@@ -17933,7 +17933,7 @@ void igPsx2VertexArray1_1::vfuncC4(int unit, int index, igVec2f* value) {
 }
 
 /* Returns a pointer to texture coordinate index of set unit. */
-igVec2f* igPsx2VertexArray1_1::vfuncC8(int unit, int index) {
+igVec2f* igPsx2VertexArray1_1::getTextureCoordPointer(int unit, int index) {
     int slot = unit + 11;
     return &((igVec2f*)_vdata[slot])[index];
 }
@@ -18517,7 +18517,7 @@ extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendInd
     long sequence;
     *verts = 0;
     *norms = 0;
-    format = array->vfunc5C();
+    format = array->getVertexFormat();
     if (blendIndex == array->_blendIndex) {
         *verts = ((void**)array->_pBlendedVertsList->_data)[array->_lastArrayUsed];
         if (*format & 2) {

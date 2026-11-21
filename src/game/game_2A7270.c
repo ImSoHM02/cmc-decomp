@@ -451,7 +451,7 @@ extern "C" void debugfont_create_quads(DebugFont *view) {
     format |= 4;
     format &= 0xFFF0FFFF;
     format |= 0x10000;
-    view->quads->vfunc58(&format, 480, 4, view->context);
+    view->quads->configure(&format, 480, 4, view->context);
     func_001A6FF0(&positions);
     func_001A6FF0(&normals);
     func_001A6FF0(&colors);

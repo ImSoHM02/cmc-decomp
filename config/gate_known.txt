@@ -62,7 +62,7 @@ equiv  game/game_2CF6A0:script_op_actor_move_to  0990684b8ed8  2026-11-07  our C
 equiv  game/game_2CF6A0:script_op_actors_move_by  be0861b7035d  2026-11-07  our 0.1f literal against D_00415748 (same value); known difference 1 (game16)
 equiv  game/game_2CF6A0:script_op_actor_set_alpha_percent  cc2ef8baf832  2026-11-07  andi 0xFF/0xFFFF on an lbu/lhu value: no effect (game16)
 equiv  game/game_2F5850:script_op_channel_play  ae6b3de6a092  2026-11-07  andi 0xFF/0xFFFF on an lbu/lhu value: no effect (game16) (cpatch7b)
-equiv  alchemy/alchemy_1DDC30:vfunc60__17igCommonTraversalFv  0be420ce0fdb  2026-11-08  the same stack top: the game keeps count - 1 in v1 and loads 0 off data + (count-1)*8; ours folds it to -8 off data + count*8 (alch9, row in hard-functions.md)
+equiv  alchemy/alchemy_1DDC30:getTimeLong__17igCommonTraversalFv  0be420ce0fdb  2026-11-08  the same stack top: the game keeps count - 1 in v1 and loads 0 off data + (count-1)*8; ours folds it to -8 off data + count*8 (alch9, row in hard-functions.md)
 equiv  game/game_2B7750:script_op_layer2d_fade_color  59a20ed6e356  2026-11-08  known difference 20: the alpha byte zero-extended to 64 bits and masked with 0xFF; same value (game17)
 equiv  game/game_2B7750:script_op_layer2d_set_layer  b772ac0f00d6  2026-11-08  known difference 1: the game re-masks the loaded byte (lbu, andi 0xFF) before the sh; same value (game17)
 equiv  game/game_2B7750:script_op_image2d_scale  ad781b6a7ccf  2026-11-08  the index byte: the game's lbu, sign extension, andi 0x7F, andi 0xFF against our lb, andi 0x7F; the low seven bits are the same value (game17) (cpatch7b)

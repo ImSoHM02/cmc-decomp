@@ -44,7 +44,7 @@ public:
     IG_DECLARE_META(igCommonTraversal)
     virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual void tearDown(); /* 0x24 */ /* hand: alch9 */
-    virtual long vfunc60(); /* 0x60 override; signature from igTraversal */
+    virtual long getTimeLong(); /* 0x60 override; signature from igTraversal */
     virtual void setTimeLong(long time); /* 0x64 override; signature from igTraversal */ /* hand: toolsfix6 */
     virtual void vfunc68(igVisualContext* context); /* 0x68 sets the visual context (0x3C) and builds the default and capability managers for it */ /* hand: rename32 */
     virtual void vfunc6C(igSorter* sorter); /* 0x6C */ /* hand: alch121, sets _sorter */

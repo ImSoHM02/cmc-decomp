@@ -18,14 +18,14 @@ class igSkeleton : public igAnimationHierarchy {
 public:
     IG_DECLARE_META(igSkeleton)
     virtual void vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00227920); arguments from igActor::vfunc8C (rename31) */ /* hand: rename32, the local pose matrices (alch362) */
-    virtual int vfunc58(); /* 0x58 */ /* hand: alch9 */
+    virtual int getBoneCount(); /* 0x58 */ /* hand: alch9 */
     virtual int getJointCount(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00237750) */
-    virtual const char* vfunc60(int index); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00237760) */ /* bone name (alch121) */
-    virtual int vfunc64(const char* name); /* 0x64: index of the bone named name, -1 if none (alch147) */
-    virtual int vfunc68(int index); /* 0x68 */ /* hand: alch9 */
-    virtual int vfunc6C(int index, int* iterator); /* 0x6C */ /* hand: alch14 */
-    virtual int vfunc70(int index); /* 0x70 */ /* hand: alch14 */
-    virtual int vfunc74(int index, int n); /* 0x74 hand: twins1, the class's vtable fills this slot (func_00227D60) */ /* signature alch121 */
+    virtual const char* getBoneName(int index); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00237760) */ /* bone name (alch121) */
+    virtual int findBone(const char* name); /* 0x64: index of the bone named name, -1 if none (alch147) */
+    virtual int getBoneParent(int index); /* 0x68 */ /* hand: alch9 */
+    virtual int getNextChild(int index, int* iterator); /* 0x6C */ /* hand: alch14 */
+    virtual int getChildCount(int index); /* 0x70 */ /* hand: alch14 */
+    virtual int getChild(int index, int n); /* 0x74 hand: twins1, the class's vtable fills this slot (func_00227D60) */ /* signature alch121 */
     igRef<igSkeletonBoneInfoList> _boneInfoList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     igMatrix44f* _invJointArray; /* 0x14 igMemoryRefMetaField of igMatrix44fMetaField */
     int _jointCount; /* 0x18 igIntMetaField */

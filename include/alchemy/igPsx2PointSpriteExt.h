@@ -26,15 +26,15 @@ public:
     virtual void vfunc70(); /* 70: func_001BF180 (vtab2) */
     virtual void vfunc74(); /* 74: func_001BF250 (vtab2) */
     virtual int vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access); /* 0x84 override */ /* hand: sig3, sig8 */
-    virtual void vfunc88(int index, const igVec3f* value); /* 0x88 hand: alch42 */
-    virtual void vfunc8C(int index, igVec3f* value); /* 0x8C hand: alch42 */
-    virtual void vfunc90(int index, unsigned int color); /* 0x90 hand: alch42 */
-    virtual void vfunc94(int index, const igVec4f* color); /* 0x94 hand: alch42 */
-    virtual unsigned int vfunc98(int index); /* 0x98 hand: alch42 */
-    virtual void vfunc9C(int index, igVec4f* color); /* 0x9C hand: alch42 */
-    virtual void vfuncA0(int corner, int index, const igVec2f* value); /* 0xA0 hand: alch45 */
-    virtual void vfuncA4(int corner, int index, igVec2f* value); /* 0xA4 hand: alch42 */
-    virtual igVec2f* vfuncA8(int corner, int index); /* 0xA8 hand: alch42 */
+    virtual void setPosition(int index, const igVec3f* value); /* 0x88 hand: alch42 */
+    virtual void getPosition(int index, igVec3f* value); /* 0x8C hand: alch42 */
+    virtual void setColor(int index, unsigned int color); /* 0x90 hand: alch42 */
+    virtual void setColor(int index, const igVec4f* color); /* 0x94 hand: alch42 */
+    virtual unsigned int getColor(int index); /* 0x98 hand: alch42 */
+    virtual void getColor(int index, igVec4f* color); /* 0x9C hand: alch42 */
+    virtual void setTextureCoord(int corner, int index, const igVec2f* value); /* 0xA0 hand: alch45 */
+    virtual void getTextureCoord(int corner, int index, igVec2f* value); /* 0xA4 hand: alch42 */
+    virtual igVec2f* getTextureCoordPointer(int corner, int index); /* 0xA8 hand: alch42 */
     igPsx2VisualContext* _context; /* 0x188 igObjectRefMetaField */
 };
 

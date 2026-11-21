@@ -16,14 +16,14 @@
 class igPsx2Semaphore : public igSemaphore {
 public:
     IG_DECLARE_META(igPsx2Semaphore)
-    virtual igResult vfunc54(); /* 0x54 hand: twins1, alch116 igResult, the class's vtable fills this slot (func_0018A840) */
-    virtual igResult vfunc58(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018A900) */ /* hand: alch63 igResult */
+    virtual igResult create(); /* 0x54 hand: twins1, alch116 igResult, the class's vtable fills this slot (func_0018A840) */
+    virtual igResult destroy(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018A900) */ /* hand: alch63 igResult */
     virtual bool vfunc5C(); /* 0x5C */ /* hand: alch20 */
     virtual igResult setInitCount(unsigned int initCount); /* 0x60 hand: alch63 args; twins1, the class's vtable fills this slot (func_0018A760) */
     virtual unsigned int getInitCount(); /* 0x64 override; signature from igSemaphore */ /* hand: alch10 */
     virtual igResult setMaxCount(unsigned int maxCount); /* 0x68 hand: alch63 args; twins1, the class's vtable fills this slot (func_0018A7B0) */
     virtual unsigned int getMaxCount(); /* 0x6C override; signature from igSemaphore */ /* hand: alch10 */
-    virtual unsigned int vfunc70(); /* 0x70 hand: alch64 unsigned int; twins1, the class's vtable fills this slot (func_0018A800) */
+    virtual unsigned int getCount(); /* 0x70 hand: alch64 unsigned int; twins1, the class's vtable fills this slot (func_0018A800) */
     virtual igResult vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_0018A980) */ /* hand: alch63 igResult */
     virtual igResult vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_0018A9F0) */ /* hand: alch63 igResult */
     virtual igResult vfunc7C(bool wait); /* 0x7C hand: twins1, the class's vtable fills this slot (func_0018AA60) */ /* hand: alch102 ruled igResult(bool wait) */

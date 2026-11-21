@@ -13,21 +13,21 @@
 class igTimer : public igObject {
 public:
     IG_DECLARE_META(igTimer)
-    virtual double vfunc54() = 0; /* 0x54 */ /* hand: alch72, seconds from 0x58; avname5: 0x54-0x8C named on igLongTimer, nanosecond slots plain, double ones ...Seconds; 0x58 is the 108 ns tick of the EE timer (bus clock / 16) */
-    virtual long vfunc58() = 0; /* 0x58 */ /* hand: alch10; long from 0x54 (alch72) */
-    virtual double vfunc5C() = 0; /* 0x5C */ /* hand: alch72, seconds from 0x60 */
-    virtual long vfunc60() = 0; /* 0x60 */ /* hand: alch9 */
-    virtual void vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
-    virtual void vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
+    virtual double getResolutionSeconds() = 0; /* 0x54 */ /* hand: alch72, seconds from 0x58; avname5: 0x54-0x8C named on igLongTimer, nanosecond slots plain, double ones ...Seconds; 0x58 is the 108 ns tick of the EE timer (bus clock / 16) */
+    virtual long getResolution() = 0; /* 0x58 */ /* hand: alch10; long from 0x54 (alch72) */
+    virtual double getElapsedSeconds() = 0; /* 0x5C */ /* hand: alch72, seconds from 0x60 */
+    virtual long getElapsedTime() = 0; /* 0x60 */ /* hand: alch9 */
+    virtual void start() = 0; /* 0x64 placeholder, pure (0 in the vtable) */
+    virtual void stop() = 0; /* 0x68 placeholder, pure (0 in the vtable) */
     virtual void vfunc6C() = 0; /* 0x6C placeholder, pure (0 in the vtable) */
-    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
-    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
-    virtual void vfunc78(double seconds) = 0; /* 0x78 */ /* hand: alch72, 0x7C in ns */
+    virtual void resetAndStop() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
+    virtual void resetAndStart() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
+    virtual void setResetSeconds(double seconds) = 0; /* 0x78 */ /* hand: alch72, 0x7C in ns */
     virtual void setResetTime(long value) = 0; /* 0x7C */ /* hand: alch20 */
-    virtual double vfunc80() = 0; /* 0x80 */ /* hand: alch72, seconds from 0x84 */
+    virtual double getResetSeconds() = 0; /* 0x80 */ /* hand: alch72, seconds from 0x84 */
     virtual long getResetTime() = 0; /* 0x84 */ /* hand: alch20 */
     virtual bool getIsStopped() = 0; /* 0x88 */ /* hand: alch10 */
-    virtual long vfunc8C() = 0; /* 0x8C */ /* hand: alch20 */
+    virtual long getCurrentTime() = 0; /* 0x8C */ /* hand: alch20 */
 };
 
 /* hand: alch9. The system timer, created by func_00135790 (igLongTimer); igTraversal's
