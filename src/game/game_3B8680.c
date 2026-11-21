@@ -125,7 +125,7 @@ s32 func_003BA1B0(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_scree
 s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value); MovieBuffers *movie_buffers_init(MovieBuffers *self);  
  void movie_video_mode_set(igPsx2VideoMode *out); s32 movie_play(void); 
  s32 movie_ipu_feed(void *owner);
- s32 board_mesh_add_wall(void); s32 board_mesh_add_top(void); s32 board_grid_build_mesh(void);
+ s32 board_mesh_add_wall(void); igVec3f *board_mesh_add_top(igVec3f *out, s32 x, s32 z, s32 height); s32 board_grid_build_mesh(void);
 char *text_read_field(char *p, char *out); char *text_next_line(char *p);
 void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
 void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
@@ -1140,7 +1140,9 @@ s32 movie_read_pump(void *owner, s32 wait) {
  * returns the advanced write pointer. The vertex layout (with the u16 values D_00424BB0-D_00424BB4) is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_mesh_add_wall);
 
-/* Writes the top face of cell (x, z) at `height`; returns the advanced write pointer. */
+/* Writes the top face of cell (x, z) at `height` as two triangles (six vertices) into out:
+ * corners 16-19 of a 20-corner unit table (the other 16 are the four walls' corners), scaled by
+ * the cell size D_00424BB0 x D_00424BB4 x D_00424BB2; returns the advanced write pointer. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_mesh_add_top);
 
 /* Builds the geometry of a board grid for board_grid_make_model (game_35A5E0, called with
