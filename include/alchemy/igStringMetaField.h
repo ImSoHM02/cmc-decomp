@@ -30,11 +30,11 @@ public:
     virtual void destruct(); /* 2C: func_0016A180 (vtab2) */
     virtual void construct(); /* 28: func_0016A1B0 (vtab2) */
     virtual igStringRef valueToString(void* value, int arg); /* DC: func_0016A3E0 (vtab2) */
-    virtual int vfuncBC(igObject* object); /* BC: func_0016A4C0 (vtab2) */ /* hand: sig1, size of the field's extra data, 4-aligned */
+    virtual int getMemorySize(igObject* object); /* BC: func_0016A4C0 (vtab2) */ /* hand: sig1, size of the field's extra data, 4-aligned */
     virtual void resetByValue(igObject* object); /* 68: func_0016A870 (vtab2) */
     virtual void copyByValue(igObject* object, void* source); /* 88: func_0016A940 (vtab2) */
     virtual void copyByValueShallow(igObject* object, void* source); /* 90: func_0016A9B0 (vtab2) */
-    virtual int vfuncA8(igObject* object1, igObject* object2); /* A8: func_0016AA20 (vtab2) */
+    virtual int compare(igObject* object1, igObject* object2); /* A8: func_0016AA20 (vtab2) */
     virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* AC: func_0016AAD0 (vtab2) */
     virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* B0: func_0016AB30 (vtab2) */
     virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* B4: func_0016AB90 (vtab2) */

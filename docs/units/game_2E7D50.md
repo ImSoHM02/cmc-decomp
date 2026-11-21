@@ -47,7 +47,7 @@ Game headers it includes:
 - [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkFloat12`, `UnkPlaceF4`, `UnkFloat2`, `UnkShorts4`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
-- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
+- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 
 ## Globals
 

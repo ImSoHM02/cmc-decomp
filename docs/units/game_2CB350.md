@@ -40,7 +40,7 @@ Game headers it includes:
 - [`game/fogset.h`](../../include/game/fogset.h): `FogSet`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
-- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
+- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 - [`game/pad.h`](../../include/game/pad.h): `PadMotor`, `Pad`, `Pads`.
 

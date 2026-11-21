@@ -42,7 +42,7 @@ The C file defines no types of its own.
 Game headers it includes:
 
 - [`game/sound.h`](../../include/game/sound.h): `SndSong`, `SndDriverSong`, `SndLoad`, `SndPositional`, `SndEmitter`, `SndState`.
-- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
+- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/color.h`](../../include/game/color.h): `ColorRGBA`.
 

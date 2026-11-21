@@ -5394,7 +5394,7 @@ bool igGeometryAttr1_5::vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int
     _vertexArray->lock(&lock, 0);
     if (_primType == 3) {
         if (_indexArray) {
-            indices = _indexArray->vfunc5C(0, 0, -1);
+            indices = _indexArray->lock16(0, 0, -1);
             for (j = 0, i = 0; i < lock._count; i++, j += 3) {
                 unsigned short* tri = indices + j;
                 if (func_001D5100((igRay*)a, (igVec3f*)(lock._data + tri[0] * lock._stride),
@@ -5418,7 +5418,7 @@ bool igGeometryAttr1_5::vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int
         }
     } else if (_primType == 4) {
         if (_indexArray) {
-            indices = _indexArray->vfunc5C(0, 0, -1);
+            indices = _indexArray->lock16(0, 0, -1);
             int base = 0;
             for (i = 0; i < lock._count; i++) {
                 unsigned int length = _stripLengths->getLength(i);
@@ -5484,7 +5484,7 @@ bool igGeometryAttr1_5::vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int
     *count = j;
     _vertexArray->unlock(&lock, 1);
     if (indices) {
-        _indexArray->vfunc64(indices, 1, 0, -1);
+        _indexArray->unlock(indices, 1, 0, -1);
     }
     return hit;
 }
@@ -6134,7 +6134,7 @@ void igMatrixOptStateAttr::setEnabled(bool enabled) {
 /* Slot 0x58 (apply): hands `_m` to the visual context (igPsx2VisualContext's setters, called
    directly). */
 void igModelViewMatrixAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(1, &_m);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setMatrix(1, &_m);
 }
 
 /* Empty (igModelViewMatrixAttr's arkRegister hook). */
@@ -6158,7 +6158,7 @@ void func_001131F0() {
 /* Slot 0x60 (readFromContext): reads the model-view matrix (matrix 1) back. */
 void igModelViewMatrixAttr::readFromContext(igVisualContext* context) {
     igMatrix44f m;
-    context->vfunc334(1, m);
+    context->getMatrix(1, m);
     setM(m);
 }
 
@@ -6222,13 +6222,13 @@ void igPointSpriteExt::setSpriteSize(float arg) {
 /* Slot 0x58 (apply): hands `_m` to the visual context (igPsx2VisualContext's setters, called
    directly). */
 void igProjectionMatrixAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(0, &_m);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setMatrix(0, &_m);
 }
 
 /* Slot 0x60 (readFromContext): reads the projection matrix (matrix 0) back. */
 void igProjectionMatrixAttr::readFromContext(igVisualContext* context) {
     igMatrix44f m;
-    context->vfunc334(0, m);
+    context->getMatrix(0, m);
     setM(m);
 }
 
@@ -6793,7 +6793,7 @@ igRef<igTextureAttr> igTextureInfo::vfunc5C(igTextureAttr** attr) {
    (igPsx2VisualContext's setters, called directly). */
 void igTextureMatrixAttr::apply(igVisualContext* context) {
     ig_psx2_visual_context_set_current_texture_projective_state(context, _unitID, _isProjective);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(_unitID + 2, &_m);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setMatrix(_unitID + 2, &_m);
 }
 
 /* Field callback (the meta field's invariance function): copies `_unitID` into `_cachedUnitID`
@@ -6820,7 +6820,7 @@ extern "C" bool ig_psx2_visual_context_get_current_texture_projective_state(igVi
    whether it is projective. */
 void igTextureMatrixAttr::readFromContext(igVisualContext* context) {
     igMatrix44f matrix;
-    context->vfunc334(_unitID + 2, matrix);
+    context->getMatrix(_unitID + 2, matrix);
     setM(matrix);
     _isProjective = ig_psx2_visual_context_get_current_texture_projective_state(context, _unitID);
 }
@@ -6965,7 +6965,7 @@ void igTimeAttr::readFromContext(igVisualContext* context) {
 /* Slot 0x58 (apply): hands `_blendMatID` and `_m` to the visual context (igPsx2VisualContext's
    setters, called directly). */
 void igVertexBlendMatrixAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(_blendMatID + 10, &_m);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setMatrix(_blendMatID + 10, &_m);
 }
 
 /* Field callback (the meta field's invariance function): copies `_blendMatID` into
@@ -6989,7 +6989,7 @@ void igVertexBlendMatrixAttr::readFilePostProcess() {
 /* Slot 0x60 (readFromContext): reads blend matrix `_blendMatID` (matrix 10 + id) back. */
 void igVertexBlendMatrixAttr::readFromContext(igVisualContext* context) {
     igMatrix44f m;
-    context->vfunc334(_blendMatID + 10, m);
+    context->getMatrix(_blendMatID + 10, m);
     setM(m);
 }
 

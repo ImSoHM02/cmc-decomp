@@ -419,7 +419,7 @@ extern "C" igMetaEnum* func_0012AA90();
 extern "C" igMetaEnum* func_0012AA30();
 extern "C" void func_0015C3A0(igMetaField* field, const char* name, igMetaField** slot, int offset, igMetaObject* meta);
 extern "C" void func_00169EA0(igMetaField* field, short value);
-extern "C" igMetaEnum* func_00120B30();
+extern "C" igMetaEnum* getMetaEnum_ResetType();
 extern "C" igMetaEnum* func_00127670();
 extern "C" igMetaEnum* func_001276D0();
 extern "C" igMetaEnum* func_00130AF0();
@@ -3911,7 +3911,7 @@ extern "C" int D_003EE1F0[];
 
 /* Returns the meta enum of igMemoryRefMetaField's _resetMethod field, building it on first use
    (four values). */
-extern "C" igMetaEnum* func_00120B30() {
+extern "C" igMetaEnum* getMetaEnum_ResetType() {
     if (!D_0046F918) {
         D_0046F918 = func_0015BF90(D_00426FC0, D_003EE1E0, D_003EE1F0, 4);
     }
@@ -4176,7 +4176,7 @@ void igMemoryRefMetaField::arkRegisterFields() {
     field3 = (igEnumMetaField*)func_00128E30(func_001523F0());
     func_0015C3A0(field3, "_resetMethod", &igMemoryRefMetaField_k_resetMethod, 0x24, meta);
     func_0013F9F0(field3, &resetMethodDefault);
-    field3->_getMetaEnumFunction = func_00120B30;
+    field3->_getMetaEnumFunction = getMetaEnum_ResetType;
     field3->_externalEnumStorage = &igMemoryRefMetaField_k_resetMethod;
     func_0015DAA0(meta, index, field3);
     func_001375E0(func_0015DB30(meta, first + 4), true);
@@ -10668,7 +10668,7 @@ void igAliasMemoryPool::freeBlock(void* block) {
 /* Returns true when a block was allocated through this pool: a reassignable pool asks the
    aliased pool for the block's owner (slot 0x164) and compares handles, otherwise the global
    memory dictionary is asked. */
-bool igAliasMemoryPool::vfunc140(void* block) {
+bool igAliasMemoryPool::containsBlock(void* block) {
     if (_isReassignable) {
         if (_poolIndex == _aliasedMemoryPool->vfunc164(block)) {
             return true;
@@ -10683,8 +10683,8 @@ bool igAliasMemoryPool::vfunc140(void* block) {
 }
 
 /* Returns a block's size as the aliased pool reads it. */
-unsigned int igAliasMemoryPool::vfunc13C(void* block) {
-    return _aliasedMemoryPool->vfunc13C(block);
+unsigned int igAliasMemoryPool::getBlockSize(void* block) {
+    return _aliasedMemoryPool->getBlockSize(block);
 }
 
 /* Prints the pool's statistics under an optional title, with its own sizes and the aliased
@@ -10768,7 +10768,7 @@ void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short
                 func_001342E0(this);
                 return NULL;
             }
-            int blockSize = vfunc13C(block);
+            int blockSize = getBlockSize(block);
             _allocedBytes -= blockSize;
             _nFrees++;
             if (_isReassignable) {
@@ -10789,7 +10789,7 @@ void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short
         if (block) {
             if (_aliasedMemoryPool) {
                 if (block) { /* the game tests block again here */
-                    int blockSize = vfunc13C(block);
+                    int blockSize = getBlockSize(block);
                     _allocedBytes -= blockSize;
                     _nFrees++;
                 }
@@ -12132,9 +12132,9 @@ unsigned int* igCallStackTracer::vfunc58(int x, int depth) {
 }
 
 /* True when the core context has a symbol table and that table holds symbols (its slot 0x54). */
-bool igCallStackTracer::vfunc5C() {
+bool igCallStackTracer::hasSymbols() {
     igSymbolTable* table = D_00470908->_symbolTable;
-    if (table != NULL && table->vfunc54()) {
+    if (table != NULL && table->getSymbolCount()) {
         return true;
     }
     return false;
@@ -12165,10 +12165,10 @@ extern "C" const char D_004299F0[];
    the rest. */
 igResult igCallStackTracer::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igSymbolTable* table = D_00470908->_symbolTable;
-    if (table != NULL && table->vfunc54()) {
+    if (table != NULL && table->getSymbolCount()) {
         unsigned int start = 0;
         unsigned int size = 0;
-        if (table->vfunc64(key, symbol, symbolSize, &start, &size, file, fileSize, x) == D_0042B270) {
+        if (table->findSymbol(key, symbol, symbolSize, &start, &size, file, fileSize, x) == D_0042B270) {
             *line = key - start;
             return D_0042B270;
         }
@@ -12448,16 +12448,16 @@ void igCompoundMetaField::destructField(igObject* object) {
 }
 
 /* Slot 0x7C on each member field of the object. */
-void igCompoundMetaField::vfunc7C(igObject* object) {
+void igCompoundMetaField::clearReferences(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfunc7C(object);
+        ((igMetaField**)_fieldList->_data)[i]->clearReferences(object);
     }
 }
 
 /* Slot 0x80 on each member field of the object. */
-void igCompoundMetaField::vfunc80(igObject* object) {
+void igCompoundMetaField::releaseReferences(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfunc80(object);
+        ((igMetaField**)_fieldList->_data)[i]->releaseReferences(object);
     }
 }
 
@@ -12490,33 +12490,33 @@ void igCompoundMetaField::vfunc98(igObject* object, void* source) {
 }
 
 /* Prints each member field of the object (slot 0x9C). */
-void igCompoundMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
+void igCompoundMetaField::printField(igObject* object, int recurse, const char* indent) {
     unsigned int count = _fieldList->_count;
     for (unsigned int i = 0; i < count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfunc9C(object, recurse, indent);
+        ((igMetaField**)_fieldList->_data)[i]->printField(object, recurse, indent);
     }
 }
 
 /* Visits the objects held by each member field (slot 0xA0). */
-void igCompoundMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
+void igCompoundMetaField::visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfuncA0(object, function, userData);
+        ((igMetaField**)_fieldList->_data)[i]->visitReferences(object, function, userData);
     }
 }
 
 /* Adds each member field's data to a directory (slot 0xA4) and returns the sum of their results. */
-int igCompoundMetaField::vfuncA4(igObject* object, igDirectory* directory) {
+int igCompoundMetaField::addToDirectory(igObject* object, igDirectory* directory) {
     int sum = 0;
     for (int i = 0; i < _fieldList->_count; i++) {
-        sum += ((igMetaField**)_fieldList->_data)[i]->vfuncA4(object, directory);
+        sum += ((igMetaField**)_fieldList->_data)[i]->addToDirectory(object, directory);
     }
     return sum;
 }
 
 /* Returns -1 when any member field differs between the two objects (slot 0xA8), else 0. */
-int igCompoundMetaField::vfuncA8(igObject* object1, igObject* object2) {
+int igCompoundMetaField::compare(igObject* object1, igObject* object2) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        if (((igMetaField**)_fieldList->_data)[i]->vfuncA8(object1, object2)) {
+        if (((igMetaField**)_fieldList->_data)[i]->compare(object1, object2)) {
             return -1;
         }
     }
@@ -12564,7 +12564,7 @@ bool igCompoundMetaField::vfuncB8(igObject* object1, igObject* object2) {
 }
 
 /* Returns the bytes the compound value's extra data takes in a file, from its member fields. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__19igCompoundMetaFieldFP8igObject);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getMemorySize__19igCompoundMetaFieldFP8igObject);
 
 /* Writes each member field's value to memory at the member's place in the compound; returns the
    total size written. */
@@ -13276,7 +13276,7 @@ extern "C" int func_0013BAF0(igObject* object, igMetaField* field, void* userDat
         return true;
     }
     if (field) {
-        return field->vfuncA4(object, file) == -1;
+        return field->addToDirectory(object, file) == -1;
     }
     if (func_0013BA30(file, object) == true) {
         return true;
@@ -14441,7 +14441,7 @@ void igEventTracker::vfunc54() {
     ig_call_stack_table_set_capacity(_callStacks, 0x10000);
     ig_call_stack_table_set_hash_capacity(_callStacks, 0x1000);
     func_00137640(_callStacks);
-    if (_callStackTracer->vfunc5C()) {
+    if (_callStackTracer->hasSymbols()) {
         ig_location_table_set_capacity(_locations, 0x4000);
         ig_location_table_set_hash_capacity(_locations, 0x4000);
         func_0014D280(_locations);
@@ -14465,7 +14465,7 @@ void igEventTracker::vfunc58() {
         func_0016C540(_annotations);
         func_0016C540(_sourceFileNames);
         func_001376A0(_callStacks);
-        if (_callStackTracer->vfunc5C()) {
+        if (_callStackTracer->hasSymbols()) {
             func_0014D320(_locations);
         }
         _eventRecords->setCount(0, sizeof(char));
@@ -15166,7 +15166,7 @@ void igEventTracker::vfunc8C(const char* name) {
     int i;
     int count = _hashIndex->_count;
     igEventRecord record;
-    if (!_callStackTracer->vfunc5C()) {
+    if (!_callStackTracer->hasSymbols()) {
         return;
     }
     for (i = 0; i < count; i++) {
@@ -15316,7 +15316,7 @@ igResult igEventTracker::vfunc98(unsigned int key, char* symbol, int symbolSize,
     igResult result;
     if (func_0014D3E0(_locations)) {
         result = _locations->vfunc64(key, symbol, symbolSize, line, file, fileSize, x);
-        if (result == D_0042B278 && _callStackTracer->vfunc5C()) {
+        if (result == D_0042B278 && _callStackTracer->hasSymbols()) {
             result = _callStackTracer->vfunc64(key, symbol, symbolSize, line, file, fileSize, x);
             _locations->vfunc6C(key, symbol, *line, file, *x);
             D_00470948++;
@@ -18641,7 +18641,7 @@ extern "C" void func_0014F660(void* block) {
 
 /* Returns the size of a block, asked of the pool that owns it (slot 0x13C). */
 extern "C" unsigned int func_0014F670(void* block) {
-    return func_00152580(block)->vfunc13C(block);
+    return func_00152580(block)->getBlockSize(block);
 }
 
 /* Returns the pool that owns block. */
@@ -19586,13 +19586,13 @@ extern "C" igMemoryPool* func_00152580(void* block) {
     igMemoryPool* pool;
     for (i = D_00470AB8->_count - 1; i >= 0; i--) {
         pool = D_00470AB8->_data[i];
-        if (pool && pool->getIsActive() && pool->vfunc140(block)) {
+        if (pool && pool->getIsActive() && pool->containsBlock(block)) {
             return pool;
         }
     }
     for (i = D_00470AB0->_count - 1; i >= 0; i--) {
         pool = D_00470AB0->_data[i];
-        if (pool && pool->getIsActive() && pool->vfunc140(block)) {
+        if (pool && pool->getIsActive() && pool->containsBlock(block)) {
             return pool;
         }
     }
@@ -21630,7 +21630,7 @@ unsigned short igMemoryRefArrayMetaField::getTypeSize() {
 
 /* Visits the fields of every object in each of the field's memory blocks (object references
    only). */
-void igMemoryRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
+void igMemoryRefArrayMetaField::visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData) {
     if (ig_object_is_of_type(_memType, igObjectRefMetaField::_Meta)) {
         for (int i = 0; i < _num; i++) {
             igObject** memory = ((igObject***)((char*)object + _offset))[i];
@@ -21817,7 +21817,7 @@ void igMemoryRefMetaField::copyByValueShallow(igObject* object, void* source) {
 
 /* Prints the field's block pointer; with recurse, a block of object references prints each
    object it holds. */
-void igMemoryRefMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
+void igMemoryRefMetaField::printField(igObject* object, int recurse, const char* indent) {
     int count;
     igObject** memory = *(igObject***)((char*)object + _offset);
     int i;
@@ -21838,7 +21838,7 @@ void igMemoryRefMetaField::vfunc9C(igObject* object, int recurse, const char* in
 
 /* Visits each object of the field's block when its element type is an object reference: slot
    0x44 on it, then func_00160930 with the visitor. */
-void igMemoryRefMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
+void igMemoryRefMetaField::visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData) {
     if (ig_object_is_of_type(_memType, igObjectRefMetaField::_Meta)) {
         igObject** memory = *(igObject***)((char*)object + _offset);
         if (memory) {
@@ -21880,7 +21880,7 @@ extern "C" int func_0013BF90(igDirectory* directory, void* memory, igMetaField* 
    block of memory references each block it holds too; returns the block's entry index, or -1 for
    a field that is not persistent or a NULL block. */
 #ifdef NON_MATCHING
-int igMemoryRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
+int igMemoryRefMetaField::addToDirectory(igObject* object, igDirectory* directory) {
     int count;
     if (!_persistent) {
         return -1;
@@ -21905,7 +21905,7 @@ int igMemoryRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
     return func_0013BF90(directory, memory, _memType, _alignmentType, 0, 0, true);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__20igMemoryRefMetaFieldFP8igObjectP11igDirectory);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", addToDirectory__20igMemoryRefMetaFieldFP8igObjectP11igDirectory);
 #endif
 
 /* Compare method 0: true when both fields point to the same block. */
@@ -22237,7 +22237,7 @@ int igMetaField::valueToMemory(void* data, void* memory, igDirectory* directory,
 
 /* Returns the bytes the field's value takes in a file, rounded up to 4; 0 for a field that is
    not persistent or only exists at run time. */
-int igMetaField::vfuncBC(igObject* object) {
+int igMetaField::getMemorySize(igObject* object) {
     int size;
     if (!_persistent || _isRunTime) {
         size = 0;
@@ -22388,7 +22388,7 @@ igStringRef igMetaField::valueToString(void* value, int arg) {
 }
 
 /* Base directory hook: -1 for a field that is not persistent, else 0. */
-int igMetaField::vfuncA4(igObject* object, igDirectory* directory) {
+int igMetaField::addToDirectory(igObject* object, igDirectory* directory) {
     return _persistent == false ? -1 : 0;
 }
 
@@ -22455,12 +22455,12 @@ extern "C" bool func_0015CFF0(igMetaField* field, igObject* object1, igObject* o
 
 /* Returns 1 when the field differs between the two objects by its exact compare method, 0 when
    it is alike. */
-int igMetaField::vfuncA8(igObject* object1, igObject* object2) {
+int igMetaField::compare(igObject* object1, igObject* object2) {
     return !func_0015CFF0(this, object1, object2);
 }
 
 /* Base visit: a plain field holds no objects to visit. */
-void igMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
+void igMetaField::visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData) {
 }
 
 /* Base body of slot 0x74: does nothing. */
@@ -22472,16 +22472,16 @@ void igMetaField::destructField(igObject* object) {
 }
 
 /* Base body of slot 0x7C: does nothing. */
-void igMetaField::vfunc7C(igObject* object) {
+void igMetaField::clearReferences(igObject* object) {
 }
 
 /* Base body of slot 0x80: does nothing. */
-void igMetaField::vfunc80(igObject* object) {
+void igMetaField::releaseReferences(igObject* object) {
 }
 
 /* Prints one line for the object's field: the indent (empty when NULL), the field name and its
    value as slot 0xDC writes it. */
-void igMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
+void igMetaField::printField(igObject* object, int recurse, const char* indent) {
     igStringRef value = valueToString((char*)object + _offset, 0);
     if (!indent) {
         indent = &D_0046E83C;
@@ -23276,7 +23276,7 @@ extern "C" void func_0015F6C0(igObject* object) {
         i = igObject::_Meta->_metaFields->_count;
         count = fields->_count;
         for (; i < count; i++) {
-            ((igMetaField*)fields->_data[i])->vfunc7C(object);
+            ((igMetaField*)fields->_data[i])->clearReferences(object);
         }
     }
 }
@@ -23345,7 +23345,7 @@ extern "C" void func_0015FA50(igObject* object) {
     __internalObjectList* fields = object->getMeta()->_metaFields;
     int count = fields->_count;
     for (int i = igObject::_Meta->_metaFields->_count; i < count; i++) {
-        ((igMetaField*)fields->_data[i])->vfunc80(object);
+        ((igMetaField*)fields->_data[i])->releaseReferences(object);
     }
 }
 
@@ -23541,7 +23541,7 @@ extern "C" void func_001602C0(igObject* object, int recurse, const char* indent)
         func_00164010(D_0042ADF0, indent);
         func_00164260();
         for (; i < count; i++) {
-            ((igMetaField*)fields->_data[i])->vfunc9C(object, recurse - 1, buffer);
+            ((igMetaField*)fields->_data[i])->printField(object, recurse - 1, buffer);
         }
         func_00164010(D_0042ADF8, indent);
         func_00164260();
@@ -23653,7 +23653,7 @@ extern "C" void func_00160930(igObject* object, igMetaFieldVisitFunction functio
         for (i = func_0015E070(igObject::_Meta); i < count; i++) {
             field = (igMetaField*)fields->_data[i];
             if (function(object, field, userData) != 1) {
-                field->vfuncA0(object, function, userData);
+                field->visitReferences(object, function, userData);
             }
         }
     }
@@ -24178,7 +24178,7 @@ void igObjectRefArrayMetaField::destructField(igObject* object) {
 
 /* For a persistent field: releases each referenced object when the field is ref-counted, then
    runs igRefMetaField's slot 0x80. */
-void igObjectRefArrayMetaField::vfunc80(igObject* object) {
+void igObjectRefArrayMetaField::releaseReferences(igObject* object) {
     if (_persistent) {
         if (_refCounted) {
             for (int i = 0; i < _num; i++) {
@@ -24188,7 +24188,7 @@ void igObjectRefArrayMetaField::vfunc80(igObject* object) {
                 }
             }
         }
-        igRefMetaField::vfunc80(object);
+        igRefMetaField::releaseReferences(object);
     }
 }
 
@@ -24286,7 +24286,7 @@ unsigned short igObjectRefArrayMetaField::getTypeSize() {
 }
 
 /* Visits each referenced object of the array with the function (func_00160930). */
-void igObjectRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
+void igObjectRefArrayMetaField::visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData) {
     for (int i = 0; i < _num; i++) {
         igObject* ref = ((igObject**)((char*)object + _offset))[i];
         if (ref) {
@@ -24439,14 +24439,14 @@ void igObjectRefMetaField::destructField(igObject* object) {
 
 /* Releases the referenced object when the field is ref-counted, then runs igRefMetaField's slot
    0x80. */
-void igObjectRefMetaField::vfunc80(igObject* object) {
+void igObjectRefMetaField::releaseReferences(igObject* object) {
     if (_refCounted) {
         igObject* ref = *(igObject**)((char*)object + _offset);
         if (ref) {
             igObjectRef::release(ref);
         }
     }
-    igRefMetaField::vfunc80(object);
+    igRefMetaField::releaseReferences(object);
 }
 
 /* Reset method 0: resets the fields of the referenced object itself (func_0015F840), keeping the
@@ -24520,7 +24520,7 @@ void igObjectRefMetaField::copyByReset(igObject* object, void* source) {
 
 /* Prints the field's name and the referenced object's address, then the referenced object itself
    (func_001602C0) when recurse is set. */
-void igObjectRefMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
+void igObjectRefMetaField::printField(igObject* object, int recurse, const char* indent) {
     func_00164010(D_0042AD80, indent, _fieldName._string, *(igObject**)((char*)object + _offset));
     func_00164260();
     if (recurse) {
@@ -24532,7 +24532,7 @@ void igObjectRefMetaField::vfunc9C(igObject* object, int recurse, const char* in
 }
 
 /* Visits the referenced object with the function (func_00160930), when there is one. */
-void igObjectRefMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
+void igObjectRefMetaField::visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData) {
     igObject* ref = *(igObject**)((char*)object + _offset);
     if (ref) {
         func_00160930(ref, function, userData);
@@ -24541,7 +24541,7 @@ void igObjectRefMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction fu
 
 /* Returns the difference of the two reference pointers (0 when both fields refer to the same
    object). */
-int igObjectRefMetaField::vfuncA8(igObject* object1, igObject* object2) {
+int igObjectRefMetaField::compare(igObject* object1, igObject* object2) {
     return *(int*)((char*)object1 + _offset) - *(int*)((char*)object2 + _offset);
 }
 
@@ -25027,13 +25027,13 @@ unsigned short igRawRefMetaField::getTypeSize() {
 
 #ifdef NON_MATCHING
 /* The original loads the pointer into v0 and moves it to a3 in the call's delay slot (row in hard-functions.md). */
-void igRawRefMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
+void igRawRefMetaField::printField(igObject* object, int recurse, const char* indent) {
     void* value = *(void**)((char*)object + _offset);
     func_00164010(D_0042AD80, indent, _fieldName._string, value);
     func_00164260();
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__17igRawRefMetaFieldFP8igObjectiPCc);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", printField__17igRawRefMetaFieldFP8igObjectiPCc);
 #endif
 
 /* hand: alch56, adds an object to a directory as an igDirEntry; returns its index or -1 */
@@ -25041,7 +25041,7 @@ extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, i
 
 /* Adds the pointer the field holds to the directory as an igDirEntry when the field is
    persistent and returns its index; returns -1 for a field that is not saved. */
-int igRawRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
+int igRawRefMetaField::addToDirectory(igObject* object, igDirectory* directory) {
     if (_persistent == true) {
         return func_0013C170(directory, *(void**)((char*)object + _offset), 0, 0);
     }
@@ -25068,13 +25068,13 @@ unsigned short igRefMetaField::getTypeSize() {
 }
 
 /* Zeroes the object's reference without releasing it. */
-void igRefMetaField::vfunc7C(igObject* object) {
+void igRefMetaField::clearReferences(igObject* object) {
     void* field = (char*)object + _offset;
     memset(field, 0, getTypeSize());
 }
 
 /* Zeroes the object's reference without releasing it. */
-void igRefMetaField::vfunc80(igObject* object) {
+void igRefMetaField::releaseReferences(igObject* object) {
     void* field = (char*)object + _offset;
     memset(field, 0, getTypeSize());
 }
@@ -25208,7 +25208,7 @@ int igRefMetaField::vfuncE4(const char* string, void* value, int count, int arg)
 }
 
 /* Returns the difference of the two reference pointers (0 when both refer to the same thing). */
-int igRefMetaField::vfuncA8(igObject* object1, igObject* object2) {
+int igRefMetaField::compare(igObject* object1, igObject* object2) {
     return *(int*)((char*)object1 + _offset) - *(int*)((char*)object2 + _offset);
 }
 
@@ -26528,7 +26528,7 @@ extern "C" void func_0016A420(igMetaField* field, const char* value) {
 
 /* Returns the bytes the object's string takes in a file: a length word plus the characters with
    their terminator, rounded up to 4; 0 for a field that is not persistent. */
-int igStringMetaField::vfuncBC(igObject* object) {
+int igStringMetaField::getMemorySize(igObject* object) {
     if (!_persistent) {
         return 0;
     }
@@ -26594,7 +26594,7 @@ void igStringMetaField::copyByValueShallow(igObject* object, void* source) {
 }
 
 /* Compares the string field of two objects for the differ test of slot 0xA8. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__17igStringMetaFieldFP8igObjectP8igObject);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", compare__17igStringMetaFieldFP8igObjectP8igObject);
 
 /* Does nothing. */
 void igStringMetaField::constructField(igObject* object) {
@@ -27608,13 +27608,13 @@ extern "C" void func_0016CF30(igSymbolTable* table) {
 
 /* Returns the number of symbols; each takes four words (name index, address, size, source file
    index). */
-int igSymbolTable::vfunc54() {
+int igSymbolTable::getSymbolCount() {
     return _symbols->_count / 4;
 }
 
 extern "C" void func_0013A480(igDataList* list, int count, int elementSize);
 /* Sets the number of symbols to count, growing the word list when needed. */
-igResult igSymbolTable::vfunc58(int count) {
+igResult igSymbolTable::setSymbolCount(int count) {
     igUnsignedIntListNoClean* symbols = _symbols;
     int size = count * 4;
     if (size >= 0) {
@@ -27629,7 +27629,7 @@ igResult igSymbolTable::vfunc58(int count) {
 
 /* Copies symbol index out: its name, start address, size and source file name. An index out of
    range clears the outputs and fails. */
-igResult igSymbolTable::vfunc5C(int index, char* name, int nameSize, unsigned int* address, unsigned int* size, char* file, int fileSize) {
+igResult igSymbolTable::getSymbol(int index, char* name, int nameSize, unsigned int* address, unsigned int* size, char* file, int fileSize) {
     igResult result = D_0042B278;
     const char* text;
     if (index >= 0 && index * 4 < _symbols->_count) {
@@ -27668,7 +27668,7 @@ igResult igSymbolTable::vfunc5C(int index, char* name, int nameSize, unsigned in
    index forward from the address's slot; when it meets an empty slot it walks back from the slot
    before the start, since the symbol holding the address may begin in an earlier slot. A symbol
    of size 0 covers its address and the next byte. */
-int igSymbolTable::vfunc60(unsigned int address) {
+int igSymbolTable::findSymbolIndex(unsigned int address) {
     int start = vfunc70(address);
     int index = start;
     igIntListNoClean* hash = _hashIndex;
@@ -27729,12 +27729,12 @@ int igSymbolTable::vfunc60(unsigned int address) {
 
 /* Looks up the symbol holding address and copies its name, start address, size and source file
    out (slot 0x5C); the last output is always 0. Fails when no symbol covers the address. */
-igResult igSymbolTable::vfunc64(unsigned int address, char* name, int nameSize, unsigned int* symbolAddress, unsigned int* size, char* file, int fileSize, int* x) {
-    int index = vfunc60(address);
+igResult igSymbolTable::findSymbol(unsigned int address, char* name, int nameSize, unsigned int* symbolAddress, unsigned int* size, char* file, int fileSize, int* x) {
+    int index = findSymbolIndex(address);
     igResult result = D_0042B278;
     *x = 0;
     if (index != -1) {
-        result = vfunc5C(index, name, nameSize, symbolAddress, size, file, fileSize);
+        result = getSymbol(index, name, nameSize, symbolAddress, size, file, fileSize);
     }
     return result;
 }
@@ -27742,7 +27742,7 @@ igResult igSymbolTable::vfunc64(unsigned int address, char* name, int nameSize, 
 /* Returns the index of the symbol covering address, adding a new symbol with the given details
    when none does. */
 int igSymbolTable::vfunc68(const char* name, unsigned int address, int size, const char* file) {
-    int index = vfunc60(address);
+    int index = findSymbolIndex(address);
     if (index != -1) {
         return index;
     }
@@ -29451,10 +29451,10 @@ void igArenaMemoryPool::freeBlock(void* block) {
 }
 
 /* Returns true when the block lies in this arena. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc140__17igArenaMemoryPoolFPv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", containsBlock__17igArenaMemoryPoolFPv);
 
 /* Returns a block's size, read from its header. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc13C__17igArenaMemoryPoolFPv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getBlockSize__17igArenaMemoryPoolFPv);
 
 extern "C" void ig_arena_memory_pool_set_pool_option_flags(igArenaMemoryPool* pool, int flags) {
     if ((flags & 1) != (pool->_poolOptionFlags & 1) && pool->getIsActive()) {
@@ -30950,7 +30950,7 @@ extern "C" void func_00183590(igMallocMemoryPool* pool, void* block) {
 }
 
 /* Whether block belongs to this pool: the pool index from its header (vfunc164's walk). */
-bool igMallocMemoryPool::vfunc140(void* block) {
+bool igMallocMemoryPool::containsBlock(void* block) {
     igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
     if (header->_isLarge == 1) {
         header = (igMallocBlockHeader*)((char*)block - 12);
@@ -30963,7 +30963,7 @@ bool igMallocMemoryPool::vfunc140(void* block) {
 }
 
 /* Returns a block's size from its header (a large block's header holds 19 more size bits). */
-unsigned int igMallocMemoryPool::vfunc13C(void* block) {
+unsigned int igMallocMemoryPool::getBlockSize(void* block) {
     igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
     if (header->_isLarge == 1) {
         header = (igMallocBlockHeader*)((char*)block - 12);
@@ -31466,7 +31466,7 @@ void* igStackMemoryPool::reallocBlock(void* block, unsigned int size) {
     void* newBlock = size != 0 ? allocDefault(size) : NULL;
     if (block != NULL) {
         if (newBlock != NULL) {
-            unsigned int oldSize = vfunc13C(block);
+            unsigned int oldSize = getBlockSize(block);
             unsigned int copySize = oldSize < size ? oldSize : size;
             if (newBlock != NULL) {
                 memcpy(newBlock, block, copySize);
@@ -31482,7 +31482,7 @@ void* igStackMemoryPool::reallocBlock(void* block, unsigned int size, unsigned s
     void* newBlock = size != 0 ? alloc(size, alignment) : NULL;
     if (block != NULL) {
         if (newBlock != NULL) {
-            unsigned int oldSize = vfunc13C(block);
+            unsigned int oldSize = getBlockSize(block);
             unsigned int copySize = oldSize < size ? oldSize : size;
             if (newBlock != NULL) {
                 memcpy(newBlock, block, copySize);
@@ -31604,8 +31604,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", allocBlocks__17igStackMem
 
 /* Returns the bytes from a block's address to the end of its stack entry, found by walking the
    size-word table down from the top block; 0 for a block outside the pool. */
-unsigned int igStackMemoryPool::vfunc13C(void* block) {
-    if (!vfunc140(block)) {
+unsigned int igStackMemoryPool::getBlockSize(void* block) {
+    if (!containsBlock(block)) {
         return 0;
     }
     unsigned int* header = (unsigned int*)_nextInt + 1;
@@ -31622,7 +31622,7 @@ unsigned int igStackMemoryPool::vfunc13C(void* block) {
 }
 
 /* True when block lies inside the pool's raw memory (_rawMemory, _totalSize bytes). */
-bool igStackMemoryPool::vfunc140(void* block) {
+bool igStackMemoryPool::containsBlock(void* block) {
     return block >= _rawMemory && (unsigned long)block < (unsigned long)_rawMemory + _totalSize;
 }
 
@@ -31661,7 +31661,7 @@ void igStackMemoryPool::freeBlocks(unsigned int count, void** blocks) {
 /* Frees a block of this pool: the top block is popped together with any entries below it already
    marked free; a block lower down only gets its size word marked free (high bit). */
 void igStackMemoryPool::freeBlock(void* block) {
-    if (block != NULL && vfunc140(block)) {
+    if (block != NULL && containsBlock(block)) {
         unsigned int* header = (unsigned int*)_nextInt + 1;
         unsigned int start = _stackPtr - *header;
         if (start <= (unsigned int)block) {
@@ -32469,8 +32469,8 @@ unsigned int* igPsx2CallStackTracer::vfunc58(int x, int depth) {
 }
 
 /* igPsx2CallStackTracer slot 0x5C: igCallStackTracer's own answer. */
-bool igPsx2CallStackTracer::vfunc5C() {
-    return igCallStackTracer::vfunc5C();
+bool igPsx2CallStackTracer::hasSymbols() {
+    return igCallStackTracer::hasSymbols();
 }
 
 /* igPsx2CallStackTracer slot 0x74: appends the one word D_003F06B0 to the tracer's list and

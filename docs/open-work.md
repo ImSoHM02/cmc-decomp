@@ -19,9 +19,6 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 ### BattleMgr
 - `texts` -> `layouts`, handoff/fieldren1.md:9: - read8 `UnkBattleMgr.texts`/`texts2` roles (no names proposed; `texts` -> layouts would chain).
 
-### CardModelFit
-- `pad0` -> `pairScale`, docs/contributing.md:910: Open: (bigname11, 2026-11-21): accepted: the eleven rows; `update__9AnimTrackFv` for slot 0x30 of `__vt__9AnimTrack` (an asm-only member takes its mangled name, ruling read1; the plain-named AnimTrack helpers are C-linka...
-
 ### Type
 - `field` -> `name`, handoff/harvest1.md:4 (check: type not found (folded or renamed)): proposals (`OLD -> NEW`, `could be`), field proposals (`Type.field -> name`, `0xNN ... \`name\``,
 
@@ -161,7 +158,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00164260` 68 B, commented; alch190, aread10; handoff/aread10.md:7
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
 
-### alchemy/alchemy_1911B0 (27, 22520 bytes)
+### alchemy/alchemy_1911B0 (26, 21744 bytes)
 - `func_001C1120` 5256 B, commented; aread11, ruling rename46; docs/contributing.md:701
 - `vfuncEC__20igVertexArray2HelperFiibii` 3944 B, 99.2%; rename40; handoff/rename40.md:20
 - `vfunc90__7igImageFP7igImageb` 1908 B, commented; alch19; handoff/alch19.md:15
@@ -169,7 +166,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_001A2F10` 1124 B, 99.8%; alchnear1; handoff/alchnear1.md:24
 - `func_001C8800` 1060 B, 100.0%; alch19, alchnear1, kdlead1, kdlead2, sig26; handoff/sig26.md:21
 - `func_001C3E40` 1012 B, 99.9%; alch19, alchnear1; handoff/alchnear1.md:22
-- `vfunc318__19igPsx2VisualContextFi` 776 B, 99.7%; ctor5, reread2; handoff/reread2.md:4
 - `func_001A7940` 696 B, commented; aread7; handoff/aread7.md:8
 - `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii` 684 B, 97.5%; alch19; handoff/alch19.md:19
 - `func_001BEC20` 580 B, 99.7%; alch206, alch207, alch208, alch212; handoff/alch212.md:25
@@ -720,5 +716,5 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 ## Closed
 
 Symbol proposals: 34 lines, 31 closed (renamed, applied or gone), 0 with a pending row, 3 open.
-Field proposals: 70 lines, 65 closed, 0 with a pending row, 5 open or to check.
-Open targets: 3890 mentions, 3011 closed (renamed or matched), 298 commented only, 581 open; 456 distinct functions still open.
+Field proposals: 70 lines, 67 closed, 0 with a pending row, 3 open or to check.
+Open targets: 3890 mentions, 3013 closed (renamed or matched), 298 commented only, 579 open; 455 distinct functions still open.

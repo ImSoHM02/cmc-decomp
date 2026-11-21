@@ -249,14 +249,14 @@ public:
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 signature from 1027D0's calls */ /* hand: vtab8 (func_001C86D0) */
     virtual void vfunc310(int matrix, int depth); /* 0x310 */ /* hand: alch122 grows the selected matrix stack (and for 10..13 its inverse-transpose stack) to depth, from its body */
     virtual int vfunc314(int matrix); /* 0x314 */ /* hand: alch118 capacity of the matrix stack the index selects (0, 1, 2, 10..13); 0 otherwise */
-    virtual void vfunc318(int matrix); /* 0x318 (alch124: pushes a copy of the stack top) */
-    virtual void vfunc31C(int matrix); /* 0x31C (alch124: pops the stack) */
-    virtual void vfunc320(int index, const igMatrix44f* matrix); /* 0x320 */ /* hand: igref1, rename13 */
-    virtual void vfunc324(int index, igMatrix44f* matrix); /* 0x324: pushPreMultiply on the selected stack (alch132) */
-    virtual void vfunc328(int index, igMatrix44f* matrix); /* 0x328: pushPostMultiply on the selected stack (alch132) */
-    virtual void vfunc32C(int index, const igMatrix44f* matrix); /* 0x32C: preMultiplyTop on the selected stack, then slot 0x320 */ /* hand: rename29 */
-    virtual void vfunc330(int index, const igMatrix44f* matrix); /* 0x330: postMultiplyTop on the selected stack, then slot 0x320 */ /* hand: rename29 */
-    virtual void vfunc334(int index, igMatrix44f& matrix); /* 0x334 */ /* hand: alch5 */
+    virtual void pushMatrix(int matrix); /* 0x318 (alch124: pushes a copy of the stack top) */
+    virtual void popMatrix(int matrix); /* 0x31C (alch124: pops the stack) */
+    virtual void setMatrix(int index, const igMatrix44f* matrix); /* 0x320 */ /* hand: igref1, rename13 */
+    virtual void pushPreMultiplyMatrix(int index, igMatrix44f* matrix); /* 0x324: pushPreMultiply on the selected stack (alch132) */
+    virtual void pushPostMultiplyMatrix(int index, igMatrix44f* matrix); /* 0x328: pushPostMultiply on the selected stack (alch132) */
+    virtual void preMultiplyMatrix(int index, const igMatrix44f* matrix); /* 0x32C: preMultiplyTop on the selected stack, then slot 0x320 */ /* hand: rename29 */
+    virtual void postMultiplyMatrix(int index, const igMatrix44f* matrix); /* 0x330: postMultiplyTop on the selected stack, then slot 0x320 */ /* hand: rename29 */
+    virtual void getMatrix(int index, igMatrix44f& matrix); /* 0x334 */ /* hand: alch5 */
     virtual void vfunc338(int unitID, bool enabled); /* 0x338 signature from 1027D0's calls */ /* hand: vtab8 (func_001BCB20) */
     virtual bool vfunc33C(int unitID); /* 0x33C */ /* hand: alch5 */
     virtual void setVertexBlendingEnabled(bool begin); /* 0x340 1 before a render list is built, 0 after */ /* hand: igref1 */

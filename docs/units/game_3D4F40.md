@@ -28,7 +28,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkTimeTraversal` |  | The traversal ParticleTimer's traversal function receives (an igCommonTraversal; the slots it calls are placeholders in the generated header, so this view names them). |
 | `UnkTraversalHolder` |  | The object ig_common_traversal_instantiate_from_pool returns: a traversal whose function list is at 0x1C. |
 
 ## Globals

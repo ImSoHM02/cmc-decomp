@@ -1530,7 +1530,7 @@ extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF *rect
     }
     pool = pool_set_get(g_pool_set, -2);
     slot->image.instantiate((igMemoryPool *)pool);
-    slot->image->vfunc70(source->_pfmt);
+    slot->image->setFormat(source->_pfmt);
     slot->image->vfunc58(source, (s32)rect->unkC, (s32)rect->unk4, slot->width, slot->height);
     width = slot->image->_px;
     height = slot->image->_py;

@@ -21,16 +21,16 @@ public:
     IG_DECLARE_META(igIndexArray)
     virtual int vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x54 configure: sets the fields, allocates the data, returns its size (0 when already allocated); callers pass a 4th argument (vfunc58, func_00231CC0) */ /* hand: rename10 */
     virtual int vfunc58(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x58 resize: drops the data, configures through 0x54 with the same arguments and copies the old indices back (16/32-bit), returning 0x54's result */ /* hand: rename13 */
-    virtual unsigned short* vfunc5C(int mode, unsigned int index, int count); /* 0x5C lock16 (avname9): 16-bit lock; count -1 for all (func_002211F0) */ /* hand: alch8, rename37 */
-    virtual unsigned int* vfunc60(int mode, unsigned int index, int count); /* 0x60 lock32 (avname9): 32-bit lock */ /* hand: alch8, rename37 */
-    virtual void vfunc64(void* data, int mode, unsigned int index, int count); /* 0x64 unlock (avname9): unlock of the pointer 0x5C/0x60 returned (func_002211F0) */ /* hand: rename37 */
+    virtual unsigned short* lock16(int mode, unsigned int index, int count); /* 0x5C lock16 (avname9): 16-bit lock; count -1 for all (func_002211F0) */ /* hand: alch8, rename37 */
+    virtual unsigned int* lock32(int mode, unsigned int index, int count); /* 0x60 lock32 (avname9): 32-bit lock */ /* hand: alch8, rename37 */
+    virtual void unlock(void* data, int mode, unsigned int index, int count); /* 0x64 unlock (avname9): unlock of the pointer 0x5C/0x60 returned (func_002211F0) */ /* hand: rename37 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(unsigned int index, unsigned short value); /* 0x6C setIndex16 (avname9) */ /* hand: alch8 */
-    virtual void vfunc70(unsigned int index, unsigned int value); /* 0x70 setIndex32 (avname9) */ /* hand: alch8 */
-    virtual void vfunc74(unsigned int index, unsigned int value); /* 0x74 setIndex (avname9): at _dataSize */ /* hand: alch8 */
-    virtual unsigned short vfunc78(unsigned int index); /* 0x78 getIndex16 (avname9) */ /* hand: alch8 */
-    virtual unsigned int vfunc7C(unsigned int index); /* 0x7C getIndex32 (avname9) */ /* hand: alch8 */
-    virtual unsigned int vfunc80(unsigned int index); /* 0x80 getIndex (avname9): at _dataSize */ /* hand: alch8 */
+    virtual void setIndex16(unsigned int index, unsigned short value); /* 0x6C setIndex16 (avname9) */ /* hand: alch8 */
+    virtual void setIndex32(unsigned int index, unsigned int value); /* 0x70 setIndex32 (avname9) */ /* hand: alch8 */
+    virtual void setIndex(unsigned int index, unsigned int value); /* 0x74 setIndex (avname9): at _dataSize */ /* hand: alch8 */
+    virtual unsigned short getIndex16(unsigned int index); /* 0x78 getIndex16 (avname9) */ /* hand: alch8 */
+    virtual unsigned int getIndex32(unsigned int index); /* 0x7C getIndex32 (avname9) */ /* hand: alch8 */
+    virtual unsigned int getIndex(unsigned int index); /* 0x80 getIndex (avname9): at _dataSize */ /* hand: alch8 */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
     igRef<igMemoryPool> _memPool; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */

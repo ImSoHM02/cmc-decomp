@@ -1106,8 +1106,8 @@ void scene_draw_object_lists(Scene *scene) {
 
 /* Loads the scene's projection (0x00) and view (0x40) matrices into the visual context. */
 void scene_load_matrices(Scene *scene) {
-    scene->context->vfunc320(0, &scene->matrix00);
-    scene->context->vfunc320(1, &scene->matrix40);
+    scene->context->setMatrix(0, &scene->matrix00);
+    scene->context->setMatrix(1, &scene->matrix40);
 }
 
 /* Appends a draw command to light list `list` and marks its light in the light mask. */

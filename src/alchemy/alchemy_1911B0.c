@@ -5757,7 +5757,7 @@ bool igImage::vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source) {
 
 /* Sets the pixel format and, unless it is UNINTERPRETED, the channel bit counts and depth that
    go with it. */
-void igImage::vfunc70(IG_GFX_TEXTURE_FORMAT format) {
+void igImage::setFormat(IG_GFX_TEXTURE_FORMAT format) {
     int imageSize;
     int bytesPerRow;
     unsigned int bitsInt;
@@ -6649,7 +6649,7 @@ extern "C" bool func_001A37D0(igImage* image) {
 /* Sets format, width, height and channel order and takes the pixels: copies them into a fresh
    buffer unless they already are the image's own, which is then marked local. */
 void igImage::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
-    vfunc70(format);
+    setFormat(format);
     vfunc68(x);
     vfunc6C(y);
     setOrder(order);
@@ -6679,7 +6679,7 @@ void igImage::vfunc68(unsigned short x) {
 
 /* Like slot 0x8C with channel order 100, then calls slot 0x4C with igImage's meta. */
 extern "C" void func_001A3980(igImage* image, unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned short x, unsigned short y) {
-    image->vfunc70(format);
+    image->setFormat(format);
     image->vfunc68(x);
     image->vfunc6C(y);
     image->setOrder(100);
@@ -6699,7 +6699,7 @@ extern "C" void func_001A3A70(igImage* image, unsigned char* pixels, IG_GFX_TEXT
     image->vfunc68(x);
     image->vfunc6C(y);
     func_001A19A0(image);
-    image->vfunc70(format);
+    image->setFormat(format);
     if (pixels != image->_pImage) {
         image->vfunc74();
         memcpy(image->_pImage, pixels, image->_imageSize);
@@ -7034,60 +7034,60 @@ void igIndexArray::vfunc88() {
 }
 
 /* Sets 16-bit index index. */
-void igIndexArray::vfunc6C(unsigned int index, unsigned short value) {
+void igIndexArray::setIndex16(unsigned int index, unsigned short value) {
     ((unsigned short*)_indexData)[index] = value;
 }
 
 /* Sets 32-bit index index. */
-void igIndexArray::vfunc70(unsigned int index, unsigned int value) {
+void igIndexArray::setIndex32(unsigned int index, unsigned int value) {
     ((unsigned int*)_indexData)[index] = value;
 }
 
 /* Sets index index at the array's data size. */
-void igIndexArray::vfunc74(unsigned int index, unsigned int value) {
+void igIndexArray::setIndex(unsigned int index, unsigned int value) {
     switch (_dataSize) {
     case IG_GFX_INDEX_SIZE_32_BIT:
-        vfunc70(index, value);
+        setIndex32(index, value);
         break;
     case IG_GFX_INDEX_SIZE_16_BIT:
-        vfunc6C((unsigned short)index, value);
+        setIndex16((unsigned short)index, value);
         break;
     }
 }
 
 /* Returns 16-bit index index. */
-unsigned short igIndexArray::vfunc78(unsigned int index) {
+unsigned short igIndexArray::getIndex16(unsigned int index) {
     return ((unsigned short*)_indexData)[index];
 }
 
 /* Returns 32-bit index index. */
-unsigned int igIndexArray::vfunc7C(unsigned int index) {
+unsigned int igIndexArray::getIndex32(unsigned int index) {
     return ((unsigned int*)_indexData)[index];
 }
 
 /* Returns index index at the array's data size. */
-unsigned int igIndexArray::vfunc80(unsigned int index) {
+unsigned int igIndexArray::getIndex(unsigned int index) {
     switch (_dataSize) {
     case IG_GFX_INDEX_SIZE_32_BIT:
-        return vfunc7C(index);
+        return getIndex32(index);
     case IG_GFX_INDEX_SIZE_16_BIT:
-        return vfunc78((unsigned short)index);
+        return getIndex16((unsigned short)index);
     }
     return 0;
 }
 
 /* Lock: returns a pointer to 16-bit index index (released by slot 0x64). */
-unsigned short* igIndexArray::vfunc5C(int mode, unsigned int index, int count) {
+unsigned short* igIndexArray::lock16(int mode, unsigned int index, int count) {
     return (unsigned short*)_indexData + index;
 }
 
 /* Lock: returns a pointer to 32-bit index index (released by slot 0x64). */
-unsigned int* igIndexArray::vfunc60(int mode, unsigned int index, int count) {
+unsigned int* igIndexArray::lock32(int mode, unsigned int index, int count) {
     return (unsigned int*)_indexData + index;
 }
 
 /* Unlock of a pointer from slot 0x5C or 0x60; nothing to do in the base class. */
-void igIndexArray::vfunc64(void* data, int mode, unsigned int index, int count) {
+void igIndexArray::unlock(void* data, int mode, unsigned int index, int count) {
 }
 
 /* Empty in the base class. */
@@ -7606,12 +7606,12 @@ extern "C" void func_001A6970(igPointSpriteExt* ext);
 void igPointSpriteExt::vfunc70() {
     _inSpriteMode = true;
     _vertexArray = _context->getVertexArray();
-    _context->vfunc334(1, _previousModelview);
-    _context->vfunc320(1, &D_00437160);
+    _context->getMatrix(1, _previousModelview);
+    _context->setMatrix(1, &D_00437160);
     if (_spriteSizeSpace == 1) {
-        _context->vfunc334(0, _previousProjection);
+        _context->getMatrix(0, _previousProjection);
         func_001A6970(this);
-        _context->vfunc320(0, &_orthoMatrix);
+        _context->setMatrix(0, &_orthoMatrix);
     } else {
         func_001D9F90(&_modelviewMatrix, &_previousModelview);
     }
@@ -7621,9 +7621,9 @@ void igPointSpriteExt::vfunc70() {
    in screen space. */
 void igPointSpriteExt::vfunc74() {
     _inSpriteMode = false;
-    _context->vfunc320(1, &_previousModelview);
+    _context->setMatrix(1, &_previousModelview);
     if (_spriteSizeSpace == 1) {
-        _context->vfunc320(0, &_previousProjection);
+        _context->setMatrix(0, &_previousProjection);
     }
     _vertexArray = NULL;
 }
@@ -8101,7 +8101,7 @@ float igVertexArray1_1::getBlendWeight(int weight, int vertex) {
 }
 
 /* Sets each vertex's last blend weight to 1 minus the others, at least 0 (alch129). */
-void igVertexArray1_1::vfuncB4() {
+void igVertexArray1_1::normalizeBlendWeights() {
     unsigned int count = (unsigned char)((*getVertexFormat() & 0xF0) >> 4);
     if (count) {
         float* weights = _blendWeights;
@@ -8170,7 +8170,7 @@ int igVertexArray1_1::reconfigure(unsigned int* format, int count, int access, i
     for (unsigned int i = 0; i < n; i++) {
         func_001A7020(array, i, this, i, &common);
     }
-    array->vfuncB4();
+    array->normalizeBlendWeights();
     array->vfunc48(_Meta);
     vfunc48(_Meta);
     func_001A7C10(this);
@@ -12988,13 +12988,13 @@ bool igPsx2Image::vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source) {
         case IG_GFX_TEXTURE_FORMAT_L_8:
             switch (format) {
             case IG_GFX_TEXTURE_FORMAT_X_8:
-                vfunc70(IG_GFX_TEXTURE_FORMAT_X_8);
+                setFormat(IG_GFX_TEXTURE_FORMAT_X_8);
                 _bitsInt = 0;
                 _bitsIdx = 8;
                 ok = true;
                 break;
             case IG_GFX_TEXTURE_FORMAT_A_8:
-                vfunc70(IG_GFX_TEXTURE_FORMAT_A_8);
+                setFormat(IG_GFX_TEXTURE_FORMAT_A_8);
                 _bitsInt = 0;
                 _bitsAlpha = 8;
                 break;
@@ -13005,13 +13005,13 @@ bool igPsx2Image::vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source) {
         case IG_GFX_TEXTURE_FORMAT_A_8:
             switch (format) {
             case IG_GFX_TEXTURE_FORMAT_X_8:
-                vfunc70(IG_GFX_TEXTURE_FORMAT_X_8);
+                setFormat(IG_GFX_TEXTURE_FORMAT_X_8);
                 _bitsAlpha = 0;
                 _bitsIdx = 8;
                 ok = true;
                 break;
             case IG_GFX_TEXTURE_FORMAT_L_8:
-                vfunc70(IG_GFX_TEXTURE_FORMAT_L_8);
+                setFormat(IG_GFX_TEXTURE_FORMAT_L_8);
                 _bitsAlpha = 0;
                 _bitsInt = 8;
                 break;
@@ -13024,7 +13024,7 @@ bool igPsx2Image::vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source) {
         case IG_GFX_TEXTURE_FORMAT_LA_44_8:
             switch (format) {
             case IG_GFX_TEXTURE_FORMAT_X_8:
-                vfunc70(IG_GFX_TEXTURE_FORMAT_X_8);
+                setFormat(IG_GFX_TEXTURE_FORMAT_X_8);
                 _bitsInt = 0;
                 _bitsAlpha = 0;
                 _bitsIdx = 8;
@@ -13166,7 +13166,7 @@ bool igPsx2Image::vfuncA8(igFile* file) {
 
 /* Sets format, width, height and channel order, allocates fresh pixels and copies pixels in. */
 void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
-    vfunc70(format);
+    setFormat(format);
     vfunc68(x);
     vfunc6C(y);
     setOrder(order);
@@ -14122,7 +14122,7 @@ void igPsx2VisualContext::vfunc15C(int lightId, const igVec3f& direction) {
             light->_70[1] = -direction[1];
             light->_70[2] = -direction[2];
             float matrix[4][4];
-            vfunc334(1, *(igMatrix44f*)matrix);
+            getMatrix(1, *(igMatrix44f*)matrix);
             func_001DC620(&light->_70, &light->_70, (igMatrix44f*)matrix);
             float scale = 1.0f / sqrtf(light->_70.dot(light->_70));
             light->_70[0] *= scale;
@@ -14130,7 +14130,7 @@ void igPsx2VisualContext::vfunc15C(int lightId, const igVec3f& direction) {
             light->_70[2] *= scale;
         } else if (light->_08 == 2) {
             float matrix[4][4];
-            vfunc334(1, *(igMatrix44f*)matrix);
+            getMatrix(1, *(igMatrix44f*)matrix);
             func_001DC620(&light->_70, &direction, (igMatrix44f*)matrix);
             float scale = 1.0f / sqrtf(light->_70.dot(light->_70));
             light->_70.x *= scale;
@@ -14153,7 +14153,7 @@ void igPsx2VisualContext::vfunc154(int lightId, const igVec3f& position) {
         light->_0C.z = position.z;
         if (light->_08) {
             float matrix[4][4];
-            vfunc334(1, *(igMatrix44f*)matrix);
+            getMatrix(1, *(igMatrix44f*)matrix);
             func_001DC690(&light->_7C, &position, (igMatrix44f*)matrix);
         }
         func_001BA250(this, light);
@@ -14653,7 +14653,7 @@ int igPsx2VisualContext::vfunc314(int matrix) {
 
 /* Pushes matrix stack matrix, duplicating its top. */
 #ifdef NON_MATCHING
-void igPsx2VisualContext::vfunc318(int matrix) {
+void igPsx2VisualContext::pushMatrix(int matrix) {
     igMatrixStack* stack;
     switch (matrix) {
     case 0:
@@ -14687,11 +14687,11 @@ void igPsx2VisualContext::vfunc318(int matrix) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc318__19igPsx2VisualContextFi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", pushMatrix__19igPsx2VisualContextFi);
 #endif
 
 /* Pops matrix stack matrix and sends its new top to the PS2 layer. */
-void igPsx2VisualContext::vfunc31C(int matrix) {
+void igPsx2VisualContext::popMatrix(int matrix) {
     switch (matrix) {
     case 0:
         _projMat->_count--;
@@ -14721,7 +14721,7 @@ void igPsx2VisualContext::vfunc31C(int matrix) {
 }
 
 /* Replaces the top of matrix stack index with matrix and sends it to the PS2 layer. */
-void igPsx2VisualContext::vfunc320(int index, const igMatrix44f* matrix) {
+void igPsx2VisualContext::setMatrix(int index, const igMatrix44f* matrix) {
     igMatrixStack* stack;
     switch (index) {
     case 0:
@@ -14827,7 +14827,7 @@ void igPsx2VisualContext::vfunc320(int index, const igMatrix44f* matrix) {
 }
 
 /* Pushes matrix stack index with its top pre-multiplied by matrix, and sends the new top. */
-void igPsx2VisualContext::vfunc324(int index, igMatrix44f* matrix) {
+void igPsx2VisualContext::pushPreMultiplyMatrix(int index, igMatrix44f* matrix) {
     switch (index) {
     case 0:
         _projMat->pushPreMultiply(matrix);
@@ -14897,7 +14897,7 @@ void igPsx2VisualContext::vfunc324(int index, igMatrix44f* matrix) {
 }
 
 /* Pushes matrix stack index with its top post-multiplied by matrix, and sends the new top. */
-void igPsx2VisualContext::vfunc328(int index, igMatrix44f* matrix) {
+void igPsx2VisualContext::pushPostMultiplyMatrix(int index, igMatrix44f* matrix) {
     switch (index) {
     case 0:
         _projMat->pushPostMultiply(matrix);
@@ -14968,76 +14968,76 @@ void igPsx2VisualContext::vfunc328(int index, igMatrix44f* matrix) {
 
 /* Pre-multiplies the top of matrix stack index by matrix in place, then loads it through slot
    0x320. */
-void igPsx2VisualContext::vfunc32C(int index, const igMatrix44f* matrix) {
+void igPsx2VisualContext::preMultiplyMatrix(int index, const igMatrix44f* matrix) {
     switch (index) {
     case 0:
         _projMat->preMultiplyTop(matrix);
-        vfunc320(index, _projMat->getTop());
+        setMatrix(index, _projMat->getTop());
         break;
     case 1:
         _mvMat->preMultiplyTop(matrix);
-        vfunc320(index, _mvMat->getTop());
+        setMatrix(index, _mvMat->getTop());
         break;
     case 2:
         _texMat->preMultiplyTop(matrix);
-        vfunc320(index, _texMat->getTop());
+        setMatrix(index, _texMat->getTop());
         break;
     case 10:
         _blendMat0->preMultiplyTop(matrix);
-        vfunc320(index, _blendMat0->getTop());
+        setMatrix(index, _blendMat0->getTop());
         break;
     case 11:
         _blendMat1->preMultiplyTop(matrix);
-        vfunc320(index, _blendMat1->getTop());
+        setMatrix(index, _blendMat1->getTop());
         break;
     case 12:
         _blendMat2->preMultiplyTop(matrix);
-        vfunc320(index, _blendMat2->getTop());
+        setMatrix(index, _blendMat2->getTop());
         break;
     case 13:
         _blendMat3->preMultiplyTop(matrix);
-        vfunc320(index, _blendMat3->getTop());
+        setMatrix(index, _blendMat3->getTop());
         break;
     }
 }
 
 /* Post-multiplies the top of matrix stack index by matrix in place, then loads it through slot
    0x320. */
-void igPsx2VisualContext::vfunc330(int index, const igMatrix44f* matrix) {
+void igPsx2VisualContext::postMultiplyMatrix(int index, const igMatrix44f* matrix) {
     switch (index) {
     case 0:
         _projMat->postMultiplyTop(matrix);
-        vfunc320(index, _projMat->getTop());
+        setMatrix(index, _projMat->getTop());
         break;
     case 1:
         _mvMat->postMultiplyTop(matrix);
-        vfunc320(index, _mvMat->getTop());
+        setMatrix(index, _mvMat->getTop());
         break;
     case 2:
         _texMat->postMultiplyTop(matrix);
-        vfunc320(index, _texMat->getTop());
+        setMatrix(index, _texMat->getTop());
         break;
     case 10:
         _blendMat0->postMultiplyTop(matrix);
-        vfunc320(index, _blendMat0->getTop());
+        setMatrix(index, _blendMat0->getTop());
         break;
     case 11:
         _blendMat1->postMultiplyTop(matrix);
-        vfunc320(index, _blendMat1->getTop());
+        setMatrix(index, _blendMat1->getTop());
         break;
     case 12:
         _blendMat2->postMultiplyTop(matrix);
-        vfunc320(index, _blendMat2->getTop());
+        setMatrix(index, _blendMat2->getTop());
         break;
     case 13:
         _blendMat3->postMultiplyTop(matrix);
-        vfunc320(index, _blendMat3->getTop());
+        setMatrix(index, _blendMat3->getTop());
         break;
     }
 }
 
 /* Returns the top of matrix stack index. */
-void igPsx2VisualContext::vfunc334(int index, igMatrix44f& matrix) {
+void igPsx2VisualContext::getMatrix(int index, igMatrix44f& matrix) {
     switch (index) {
     case 0:
         matrix = *_projMat->getTop();
@@ -15078,7 +15078,7 @@ extern "C" void func_001BC9C0(igPsx2VisualContext* context, int matrix, igMatrix
         break;
     }
     default:
-        context->vfunc320(matrix, m);
+        context->setMatrix(matrix, m);
         break;
     }
 }
@@ -15090,7 +15090,7 @@ extern "C" void func_001BCAC0(igPsx2VisualContext* context, int index, igMatrix4
         func_001D9F90(matrix, context->_texgenMat->getTop());
         break;
     default:
-        context->vfunc334(index, *matrix);
+        context->getMatrix(index, *matrix);
         break;
     }
 }

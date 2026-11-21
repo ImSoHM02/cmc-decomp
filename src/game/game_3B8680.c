@@ -1090,7 +1090,7 @@ void movie_video_mode_set(igPsx2VideoMode *out) {
     f32 fovY = -0.017453292f;
     f32 nearZ = 1.0f;
     func_001DAB70(&projection, fovX, fovY, 1.25f, nearZ, 100.0f);
-    context->vfunc320(0, &projection);
+    context->setMatrix(0, &projection);
     *(volatile s64 *)0x12000000 = 1;
 }
 

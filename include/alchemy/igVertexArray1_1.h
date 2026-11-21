@@ -30,7 +30,7 @@ public:
     virtual igVec3f* getTangentPointer(int index); /* 0x98 */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual void setBlendWeight(int weight, int vertex, float value); /* 0xAC */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual float getBlendWeight(int weight, int vertex); /* 0xB0 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */ /* vtab7: in both vtables */
+    virtual void normalizeBlendWeights(); /* 0xB4 placeholder, signature unknown */ /* vtab7: in both vtables */
     virtual void vfuncB8(int index, int vertex, unsigned char value); /* 0xB8 */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual unsigned char vfuncBC(int index, int vertex); /* 0xBC */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual void setPointSpriteSize(int index, float value); /* 0xCC */ /* hand: alch19 */ /* vtab7: in both vtables */

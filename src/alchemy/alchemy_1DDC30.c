@@ -17233,7 +17233,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
         data = lock._data;
         stride = lock._stride;
         if (geom->_indexArray) {
-            indices = geom->_indexArray->vfunc5C(0, 0, -1);
+            indices = geom->_indexArray->lock16(0, 0, -1);
             indexArray = geom->_indexArray;
         }
         lengths = geom->vfuncA4();
@@ -17250,7 +17250,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
         data = (unsigned char*)list->_data;
         stride = sizeof(igVec3f);
         if (ig_geometry_attr_get_index_array((igGeometryAttr*)attr2)) {
-            indices = ig_geometry_attr_get_index_array((igGeometryAttr*)attr2)->vfunc5C(0, 0, -1);
+            indices = ig_geometry_attr_get_index_array((igGeometryAttr*)attr2)->lock16(0, 0, -1);
             indexArray = ig_geometry_attr_get_index_array((igGeometryAttr*)attr2);
         }
         lengths = geom->vfuncA4();
@@ -17310,7 +17310,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
         geom->_vertexArray->unlock(&lock, 1);
     }
     if (indices) {
-        indexArray->vfunc64(indices, 1, 0, -1);
+        indexArray->unlock(indices, 1, 0, -1);
     }
     return hit;
 }
@@ -17960,7 +17960,7 @@ extern "C" void func_002211F0(UnkFadeGeometry* geometry, float alpha) {
         return;
     }
     igIndexArray* full = geometry->_lod->_indices;
-    unsigned short* indices = geometry->_indices->vfunc5C(0, 0, -1);
+    unsigned short* indices = geometry->_indices->lock16(0, 0, -1);
     unsigned short* collapseTo = (unsigned short*)geometry->_lod->_collapseTo->_data;
     if (geometry->_lastVertex > geometry->_vertex) {
         unsigned int count = geometry->_count * 3;
@@ -18003,7 +18003,7 @@ extern "C" void func_002211F0(UnkFadeGeometry* geometry, float alpha) {
         func_00202820(geometry->_collapsed);
         geometry->_lastVertex = geometry->_vertex;
     }
-    geometry->_indices->vfunc64(indices, 0, 0, -1);
+    geometry->_indices->unlock(indices, 0, 0, -1);
     geometry->_lastCount = geometry->_count;
     attr->setPrimitives((IG_GFX_DRAW)3, geometry->_count, 0);
 }
@@ -18603,7 +18603,7 @@ extern "C" void func_002234B0(UnkTransformNode* node) {
         func_00113D50(texture, image, 0);
         image->vfunc68(1);
         image->vfunc6C(1);
-        image->vfunc70(IG_GFX_TEXTURE_FORMAT_RGB_888_24);
+        image->setFormat(IG_GFX_TEXTURE_FORMAT_RGB_888_24);
         image->vfunc74();
         unsigned char* pixels = image->_pImage;
         pixels[0] = 0xFF;
@@ -21694,10 +21694,10 @@ void igVertexArrayHelper::vfunc74(igGeometryAttr* attr) {
         igRef<igVertexArray> array(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
         array->configure(format, count, indices->_usageFlags, NULL);
         for (unsigned int i = 0; i < count; i++) {
-            unsigned int index = indices->vfunc80(i);
+            unsigned int index = indices->getIndex(i);
             vfunc64(source, array, index, i, format);
         }
-        array->vfuncB4();
+        array->normalizeBlendWeights();
         attr->_vertexArray = array;
         attr->setIndexArray(NULL);
     }
@@ -21766,7 +21766,7 @@ void igVertexArrayHelper::vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr,
         }
         newAttr->_vertexArray = vertices;
         newAttr->setPrimitives(IG_GFX_DRAW_TRIANGLES, triangles, 0);
-        vertices->vfuncB4();
+        vertices->normalizeBlendWeights();
     }
 }
 #else
@@ -21821,7 +21821,7 @@ void igVertexArrayHelper::vfunc6C(igGeometryAttr* src, igGeometryAttr* dst, igUn
     }
     dst->_vertexArray = vertices;
     dst->setPrimitives(IG_GFX_DRAW_TRIANGLES, total / 3, 0);
-    vertices->vfuncB4();
+    vertices->normalizeBlendWeights();
 }
 
 /* Takes a triangle-list attribute and a sorted list of triangle numbers: copies every triangle
@@ -21865,7 +21865,7 @@ void igVertexArrayHelper::vfunc5C(igGeometryAttr* attr, igUnsignedIntList* list)
         }
         attr->_vertexArray = vertices;
         attr->setPrimitives(IG_GFX_DRAW_TRIANGLE_STRIP, numPrims, 0);
-        vertices->vfuncB4();
+        vertices->normalizeBlendWeights();
     }
 }
 
@@ -22262,18 +22262,18 @@ void igVertexArrayHelper::vfunc84(igVertexArray* source, igRef<igVertexArray>* v
     if (unique->_count < 0x10000) {
         (*indices)->vfunc54(count, usage, IG_GFX_INDEX_SIZE_16_BIT, NULL);
         for (int i = 0; i < count; i++) {
-            (*indices)->vfunc6C(i, remap->get(i));
+            (*indices)->setIndex16(i, remap->get(i));
         }
     } else {
         (*indices)->vfunc54(count, usage, IG_GFX_INDEX_SIZE_32_BIT, NULL);
         for (int i = 0; i < count; i++) {
-            (*indices)->vfunc70(i, remap->get(i));
+            (*indices)->setIndex32(i, remap->get(i));
         }
     }
     for (int i = 0; i < unique->_count; i++) {
         igVertexArrayHelper::vfunc64(source, *vertices, unique->get(i), i, &format);
     }
-    (*vertices)->vfuncB4();
+    (*vertices)->normalizeBlendWeights();
     func_00231980();
 }
 
@@ -22324,7 +22324,7 @@ void igVertexArrayHelper::vfunc7C(igGeometryAttr* attr, unsigned int* format, un
             for (unsigned int i = 0; i < count; i++) {
                 vfunc64(source, array, i, i, &shared);
             }
-            array->vfuncB4();
+            array->normalizeBlendWeights();
             attr->_vertexArray = array;
         }
     }
@@ -22470,7 +22470,7 @@ void igVertexArrayHelper::vfunc98(igGeometryAttr* attr, unsigned int index, floa
         vfunc64(dst, dst, first, d, &format);
         attr->_vertexArray = dst;
         attr->setPrimitives(IG_GFX_DRAW_TRIANGLES, total / 3, 0);
-        dst->vfuncB4();
+        dst->normalizeBlendWeights();
     }
 }
 #else
@@ -22617,15 +22617,15 @@ void igVertexArrayHelper::vfuncB0(igIndexArray* indices) {
     int out = 0;
     int i = 0;
     while (i < count) {
-        unsigned int a = indices->vfunc80(i);
-        unsigned int b = indices->vfunc80(i + 1);
-        unsigned int c = indices->vfunc80(i + 2);
+        unsigned int a = indices->getIndex(i);
+        unsigned int b = indices->getIndex(i + 1);
+        unsigned int c = indices->getIndex(i + 2);
         if (a == b || b == c || a == c) {
             remaining -= 3;
         } else {
-            indices->vfunc74(out, a);
-            indices->vfunc74(out + 1, b);
-            indices->vfunc74(out + 2, c);
+            indices->setIndex(out, a);
+            indices->setIndex(out + 1, b);
+            indices->setIndex(out + 2, c);
             out += 3;
         }
         i += 3;
@@ -22770,7 +22770,7 @@ void igPsx2EnvironmentMapShader::vfuncC4(igCapabilityManager* manager) {
         func_00211920(_envMapTexture);
     }
     if (_glossMapTexture && _glossMapTexture->getImage(0) && _glossMapTexture->getImage(0)->_pfmt == 0) {
-        _glossMapTexture->getImage(0)->vfunc70((IG_GFX_TEXTURE_FORMAT)1);
+        _glossMapTexture->getImage(0)->setFormat((IG_GFX_TEXTURE_FORMAT)1);
     }
     if (_discardUnusedImages) {
         func_00114410(_envMapTexture, 1);

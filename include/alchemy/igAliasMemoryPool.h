@@ -69,8 +69,8 @@ public:
     virtual void freeBlocks(unsigned int count, void** blocks); /* 0xEC free of a block list; signature from the overrides (alch226) */
     virtual void freeBlock(void* block); /* 0xF4 */ /* hand: alch20 */
     virtual int vfunc138(); /* 0x138 override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual unsigned int vfunc13C(void* block); /* 0x13C */ /* hand: alch39 */
-    virtual bool vfunc140(void* block); /* 0x140 */ /* hand: sig16 */
+    virtual unsigned int getBlockSize(void* block); /* 0x13C */ /* hand: alch39 */
+    virtual bool containsBlock(void* block); /* 0x140 */ /* hand: sig16 */
     virtual void dump(unsigned int a, int b, int c, const char* fileName); /* 0x144 */ /* hand: alch68 args */
     virtual void vfunc148(const char* title); /* 0x148 (alch236) */
     virtual igEventTracker* getEventTracker(); /* 0x14C override; signature from igMemoryPool */ /* hand: toolsfix6 */

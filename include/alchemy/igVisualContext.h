@@ -224,14 +224,14 @@ public:
     virtual int getBlendMatricesCount(); /* 0x30C */ /* hand: alch8 */
     virtual void vfunc310(int matrix, int depth) = 0; /* 0x310, pure (0 in the vtable) */ /* hand: igref1; signature alch122 */
     virtual int vfunc314(int matrix) = 0; /* 0x314, pure (0 in the vtable) */ /* hand: igref1; signature alch118 */
-    virtual void vfunc318(int matrix) = 0; /* 0x318 pushMatrix (avname9): pushes matrix stack matrix, duplicating its top; pure (0 in the vtable); (int matrix) alch124 */ /* hand: igref1 */
-    virtual void vfunc31C(int matrix) = 0; /* 0x31C popMatrix (avname9): pops matrix stack matrix; pure (0 in the vtable); (int matrix) alch124 */ /* hand: igref1 */
-    virtual void vfunc320(int index, const igMatrix44f* matrix) = 0; /* 0x320 setMatrix (avname9): replaces the top of matrix stack index (0 projection, 1 model view, 2 texture, 10-13 blend) */ /* hand: igref1, rename13 */
-    virtual void vfunc324(int index, igMatrix44f* matrix) = 0; /* 0x324 pushPreMultiplyMatrix (avname9), pure (0 in the vtable) */ /* hand: igref1, alch132 */
-    virtual void vfunc328(int index, igMatrix44f* matrix) = 0; /* 0x328 pushPostMultiplyMatrix (avname9), pure (0 in the vtable) */ /* hand: igref1, alch132 */
-    virtual void vfunc32C(int index, const igMatrix44f* matrix) = 0; /* 0x32C preMultiplyMatrix (avname9): pre-multiplies the selected matrix stack's top, pure (0 in the vtable) */ /* hand: rename29 */
-    virtual void vfunc330(int index, const igMatrix44f* matrix) = 0; /* 0x330 postMultiplyMatrix (avname9): post-multiplies the selected matrix stack's top, pure (0 in the vtable) */ /* hand: rename29 */
-    virtual void vfunc334(int index, igMatrix44f& matrix) = 0; /* 0x334 getMatrix (avname9): copies the top of matrix stack index */ /* hand: alch5 */
+    virtual void pushMatrix(int matrix) = 0; /* 0x318 pushMatrix (avname9): pushes matrix stack matrix, duplicating its top; pure (0 in the vtable); (int matrix) alch124 */ /* hand: igref1 */
+    virtual void popMatrix(int matrix) = 0; /* 0x31C popMatrix (avname9): pops matrix stack matrix; pure (0 in the vtable); (int matrix) alch124 */ /* hand: igref1 */
+    virtual void setMatrix(int index, const igMatrix44f* matrix) = 0; /* 0x320 setMatrix (avname9): replaces the top of matrix stack index (0 projection, 1 model view, 2 texture, 10-13 blend) */ /* hand: igref1, rename13 */
+    virtual void pushPreMultiplyMatrix(int index, igMatrix44f* matrix) = 0; /* 0x324 pushPreMultiplyMatrix (avname9), pure (0 in the vtable) */ /* hand: igref1, alch132 */
+    virtual void pushPostMultiplyMatrix(int index, igMatrix44f* matrix) = 0; /* 0x328 pushPostMultiplyMatrix (avname9), pure (0 in the vtable) */ /* hand: igref1, alch132 */
+    virtual void preMultiplyMatrix(int index, const igMatrix44f* matrix) = 0; /* 0x32C preMultiplyMatrix (avname9): pre-multiplies the selected matrix stack's top, pure (0 in the vtable) */ /* hand: rename29 */
+    virtual void postMultiplyMatrix(int index, const igMatrix44f* matrix) = 0; /* 0x330 postMultiplyMatrix (avname9): post-multiplies the selected matrix stack's top, pure (0 in the vtable) */ /* hand: rename29 */
+    virtual void getMatrix(int index, igMatrix44f& matrix) = 0; /* 0x334 getMatrix (avname9): copies the top of matrix stack index */ /* hand: alch5 */
     virtual void vfunc338(int unitID, bool enabled) = 0; /* 0x338 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual bool vfunc33C(int unitID) = 0; /* 0x33C */ /* hand: alch5 */
     virtual void setVertexBlendingEnabled(bool begin) = 0; /* 0x340 1 before a render list is built, 0 after */ /* hand: igref1 */

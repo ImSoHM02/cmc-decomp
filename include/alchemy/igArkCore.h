@@ -43,7 +43,7 @@ public:
     igStackMemoryPool* _unknown44; /* 0x44 cleared by func_00134F50; func_00135790 makes it over a block of _unknown48 bytes and hands it to _unknown40 (resource field 0x34) */ /* hand: rename18, alch400 */
     unsigned int _unknown48; /* 0x48 cleared by func_00134F50; registry "resourceTempMemoryPoolSize" (func_00135790, which widens it with lwu) */ /* hand: rename18, alch400 */
     igPluginHelper* _unknown4C; /* 0x4C cleared by func_00134F50; func_00135790 makes it ("Alchemy", "plugins") */ /* hand: rename18, alch400 */
-    igSymbolTable* _symbolTable; /* 0x50 func_00157810 builds it from the executable's ELF file (igElfFile slot 0x68); igCallStackTracer::vfunc5C tests it */ /* hand: alch195 */
+    igSymbolTable* _symbolTable; /* 0x50 func_00157810 builds it from the executable's ELF file (igElfFile slot 0x68); igCallStackTracer::hasSymbols tests it */ /* hand: alch195 */
     igEventTracker* _eventTracker; /* 0x54 func_00135F90 calls its slot 0xB0, then func_0013FE10(tracker, "exitPre") */ /* hand: alch252 */
     igMemoryPool* _unknown58; /* 0x58 cleared by func_00134F50; func_00135FF0 calls its pool slots 0x74 and 0x78, then releases it */ /* hand: rename18, alch436 */
     bool _unknown5C; /* 0x5C cleared by func_00134F50 */ /* hand: rename18 */
