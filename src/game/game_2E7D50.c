@@ -386,7 +386,85 @@ void board_set_grid(Board *board, s32 size);
 }
 /* Debug editor: pad 0x10/0x40 step through the board's grids that exist (index in regs[0],
  * 0..7), shown in window 0; 0x4000 makes that grid current (board_set_grid), 0x2000 leaves. */
+#ifdef NON_MATCHING
+extern "C" s32 D_0048FDB4;
+extern "C" s32 script_op_edit_board_grid(void) {
+    MsgWindow *win = g_battle_mgr->msgs->windows[0];
+    u8 changed = 0;
+    MsgBuf *text;
+
+    switch (g_script_data.step) {
+    case 0: {
+        UnkFlags122 *flags = D_00486818;
+
+        changed = 1;
+        flags->flags = 0x50;
+        flags->unk126 = 10;
+        flags->unk128 = 4;
+        D_0048FDB4 = g_board->gridIndex;
+        g_script_data.step++;
+    }
+    case 1:
+        if (D_00486652 & 0x10) {
+            changed = 1;
+            D_0048FDB4++;
+            if (g_board->grids[D_0048FDB4] == NULL) {
+                do {
+                    D_0048FDB4++;
+                    D_0048FDB4 &= 7;
+                } while (g_board->grids[D_0048FDB4] == NULL);
+            }
+        } else if (D_00486652 & 0x40) {
+            changed = 1;
+            if (D_0048FDB4 == 0) {
+                D_0048FDB4 = 7;
+            } else {
+                D_0048FDB4--;
+            }
+            if (g_board->grids[D_0048FDB4] == NULL) {
+                do {
+                    if (D_0048FDB4 == 0) {
+                        D_0048FDB4 = 7;
+                    } else {
+                        D_0048FDB4--;
+                    }
+                } while (g_board->grids[D_0048FDB4] == NULL);
+            }
+        }
+        if (D_00486652 & 0x4000) {
+            board_set_grid(g_board, D_0048FDB4);
+            g_script_data.step++;
+        } else if (D_00486652 & 0x2000) {
+            g_script_data.step++;
+        } else if (changed) {
+            text = UnkTextBuf_create();
+            msg_window_reset(win);
+            msg_buf_clear(text);
+            msg_buf_clear(&win->buf);
+            text->data[text->writePos++] = 0x13;
+            win->buf.data[win->buf.writePos++] = 0x20;
+            win->buf.data[win->buf.writePos++] = 0x18;
+            msg_buf_put_text(text, msg_get(g_battle_mgr->msgs, 4, 0xEA, NULL));
+            text->data[text->writePos++] = 0x13;
+            win->buf.data[win->buf.writePos++] = 0xA0;
+            win->buf.data[win->buf.writePos++] = 0x18;
+            msg_buf_put_signed_number(text, 0x4102, D_0048FDB4);
+            msg_buf_put_end(text);
+            if (!(win->flags & 0x800000)) {
+                win->speed = 0.0f;
+            }
+            msg_window_set_text(win, text->data);
+            msg_buf_delete(text, 1);
+        }
+        break;
+    case 2:
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_board_grid);
+#endif
 
 #ifdef NON_MATCHING
 /* Battle opcode (step g_script_data.step): the board size editor. Step 0 takes the width and height
