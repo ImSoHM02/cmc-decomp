@@ -19056,7 +19056,7 @@ igMetaObject* igTrackedElementMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the field's type entry D_004714D8 (the file's igTrackedElementMetaField instance,
+/* Returns the field's type field D_004714D8 (the file's igTrackedElementMetaField instance,
    func_00196B20). */
 igMetaField* igTrackedElementMetaField::getTypeField() {
     return D_004714D8;

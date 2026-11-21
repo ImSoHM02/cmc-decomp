@@ -11172,7 +11172,7 @@ extern "C" void func_00135060(igArkCore* core) {
     D_00470AC8->vfuncA4();
 }
 
-/* Returns the int field's type entry D_0046FCC8. */
+/* Returns the int field's type field D_0046FCC8. */
 igMetaField* igIntMetaField::getTypeField() {
     return D_0046FCC8;
 }
@@ -12592,8 +12592,8 @@ int igCompoundMetaField::valueFromMemory(void* data, void* memory, igDirectory* 
     return size;
 }
 
-/* Byte-swaps count compound values in place, member field by member field of the type entry
-   (slot 0x54). */
+/* Byte-swaps count compound values in place, member field by member field of the type field
+   (getTypeField, slot 0x54). */
 void igCompoundMetaField::endianSwap(void* data, int count) {
     char* element = (char*)data;
     igMetaFieldList* list = ((igCompoundMetaField*)getTypeField())->_fieldList;
@@ -12606,7 +12606,7 @@ void igCompoundMetaField::endianSwap(void* data, int count) {
     }
 }
 
-/* Returns the compound field's type entry D_00470438, whose member field list the parsing,
+/* Returns the compound field's type field D_00470438, whose member field list the parsing,
    printing and swapping slots walk. */
 igMetaField* igCompoundMetaField::getTypeField() {
     return D_00470438;
@@ -12623,8 +12623,8 @@ extern "C" char D_00429A30[]; /* scan format; its %n count is where the member v
 extern "C" char D_00429A38[]; /* scan format; its %n count is added to the result (hand: alch296) */
 
 /* Parses a compound value from a string: finds where the values start (scan format D_00429A30),
-   lets each member field of the type entry parse from that same place (the place is not advanced
-   between members), then scans the closing part; returns the two scan counts added. */
+   lets each member field of the type field (getTypeField) parse from that same place (the place
+   is not advanced between members), then scans the closing part; returns the two scan counts added. */
 int igCompoundMetaField::valueFromString(void* value, const char* string, int arg) {
     int end;
     int start = 0;
@@ -21943,7 +21943,7 @@ bool igMemoryRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
 
 /* Reads a memory reference written as a directory index (byte-swapped when swap is set): the
    memory entry's block, or NULL for index -1 or no directory; an untyped field (other than the
-   type entry itself) takes the entry's element type. Returns 4. */
+   type field itself) takes the entry's element type. Returns 4. */
 int igMemoryRefMetaField::valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     void** slot = (void**)data;
     if (directory != NULL && *(int*)memory != -1) {
@@ -22166,7 +22166,7 @@ void igMetaField::vfunc70(igObject* object) {
 void igMetaField::vfunc6C() {
 }
 
-/* Finishes a field's setup: its _typeIndex from the type entry of slot 0x54 (-1 without one),
+/* Finishes a field's setup: its _typeIndex from getTypeField (slot 0x54) (-1 without one),
    its size from slot 0x5C, a default block through slot 0x84, and the field itself stored in its
    global slot when it has one. */
 extern "C" void func_0015C6B0(igMetaField* field) {
@@ -22183,7 +22183,7 @@ extern "C" void func_0015C6B0(igMetaField* field) {
     }
 }
 
-/* Returns the field's type entry, D_00470AF0 for the base class; func_0015C6B0 takes the field's
+/* Returns the field's type field, D_00470AF0 for the base class; func_0015C6B0 takes the field's
    _typeIndex from its _internalIndex. */
 igMetaField* igMetaField::getTypeField() {
     return D_00470AF0;
@@ -26430,7 +26430,7 @@ int igShortMetaField::getTypeAlignment() {
 }
 
 /* Byte-swaps count arrays of _num strings, as that many single strings (through
-   igStringMetaField's type entry, registering that class first when needed). */
+   igStringMetaField's type field, registering that class first when needed). */
 void igStringArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046F588) {
@@ -34688,7 +34688,7 @@ igMetaObject* igVirtualCFuncMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the virtual C function field's type entry D_0046F368. */
+/* Returns the virtual C function field's type field D_0046F368. */
 igMetaField* igVirtualCFuncMetaField::getTypeField() {
     return D_0046F368;
 }
@@ -34698,7 +34698,7 @@ igMetaObject* igUnsignedShortMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the unsigned short field's type entry D_0046F378. */
+/* Returns the unsigned short field's type field D_0046F378. */
 igMetaField* igUnsignedShortMetaField::getTypeField() {
     return D_0046F378;
 }
@@ -34708,7 +34708,7 @@ igMetaObject* igUnsignedShortArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the unsigned short array field's type entry D_0046F388. */
+/* Returns the unsigned short array field's type field D_0046F388. */
 igMetaField* igUnsignedShortArrayMetaField::getTypeField() {
     return D_0046F388;
 }
@@ -34718,7 +34718,7 @@ igMetaObject* igUnsignedLongMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the unsigned long (64-bit) field's type entry D_0046F3A0. */
+/* Returns the unsigned long (64-bit) field's type field D_0046F3A0. */
 igMetaField* igUnsignedLongMetaField::getTypeField() {
     return D_0046F3A0;
 }
@@ -34728,7 +34728,7 @@ igMetaObject* igUnsignedLongArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the unsigned long array field's type entry D_0046F3B0. */
+/* Returns the unsigned long array field's type field D_0046F3B0. */
 igMetaField* igUnsignedLongArrayMetaField::getTypeField() {
     return D_0046F3B0;
 }
@@ -34738,7 +34738,7 @@ igMetaObject* igUnsignedIntMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the unsigned int field's type entry D_0046F3C8. */
+/* Returns the unsigned int field's type field D_0046F3C8. */
 igMetaField* igUnsignedIntMetaField::getTypeField() {
     return D_0046F3C8;
 }
@@ -34748,7 +34748,7 @@ igMetaObject* igUnsignedIntArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the unsigned int array field's type entry D_0046F3D8. */
+/* Returns the unsigned int array field's type field D_0046F3D8. */
 igMetaField* igUnsignedIntArrayMetaField::getTypeField() {
     return D_0046F3D8;
 }
@@ -34758,7 +34758,7 @@ igMetaObject* igUnsignedCharMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the unsigned char field's type entry D_0046F3F0. */
+/* Returns the unsigned char field's type field D_0046F3F0. */
 igMetaField* igUnsignedCharMetaField::getTypeField() {
     return D_0046F3F0;
 }
@@ -34768,7 +34768,7 @@ igMetaObject* igUnsignedCharArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the unsigned char array field's type entry D_0046F400. */
+/* Returns the unsigned char array field's type field D_0046F400. */
 igMetaField* igUnsignedCharArrayMetaField::getTypeField() {
     return D_0046F400;
 }
@@ -34800,7 +34800,7 @@ igMetaObject* igStructMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the struct field's type entry D_0046F510. */
+/* Returns the struct field's type field D_0046F510. */
 igMetaField* igStructMetaField::getTypeField() {
     return D_0046F510;
 }
@@ -34824,7 +34824,7 @@ igMetaObject* igStringMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the string field's type entry D_0046F588. */
+/* Returns the string field's type field D_0046F588. */
 igMetaField* igStringMetaField::getTypeField() {
     return D_0046F588;
 }
@@ -34834,7 +34834,7 @@ igMetaObject* igStringArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the string array field's type entry D_0046F5B0. */
+/* Returns the string array field's type field D_0046F5B0. */
 igMetaField* igStringArrayMetaField::getTypeField() {
     return D_0046F5B0;
 }
@@ -34844,7 +34844,7 @@ igMetaObject* igShortMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the short field's type entry D_0046F5C8. */
+/* Returns the short field's type field D_0046F5C8. */
 igMetaField* igShortMetaField::getTypeField() {
     return D_0046F5C8;
 }
@@ -34854,7 +34854,7 @@ igMetaObject* igShortArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the short array field's type entry D_0046F5D8. */
+/* Returns the short array field's type field D_0046F5D8. */
 igMetaField* igShortArrayMetaField::getTypeField() {
     return D_0046F5D8;
 }
@@ -34869,7 +34869,7 @@ igMetaObject* igRegistry::getMeta() {
     return _Meta;
 }
 
-/* Returns the reference field's type entry D_0046F6D8. */
+/* Returns the reference field's type field D_0046F6D8. */
 igMetaField* igRefMetaField::getTypeField() {
     return D_0046F6D8;
 }
@@ -34879,7 +34879,7 @@ igMetaObject* igRawRefMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the raw reference field's type entry D_0046F6F8. */
+/* Returns the raw reference field's type field D_0046F6F8. */
 igMetaField* igRawRefMetaField::getTypeField() {
     return D_0046F6F8;
 }
@@ -34889,7 +34889,7 @@ igMetaObject* igRawRefArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the raw ref array field's type entry D_0046F708. */
+/* Returns the raw ref array field's type field D_0046F708. */
 igMetaField* igRawRefArrayMetaField::getTypeField() {
     return D_0046F708;
 }
@@ -34909,7 +34909,7 @@ igMetaObject* igObjectRefMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the object reference field's type entry D_0046F798. */
+/* Returns the object reference field's type field D_0046F798. */
 igMetaField* igObjectRefMetaField::getTypeField() {
     return D_0046F798;
 }
@@ -34919,7 +34919,7 @@ igMetaObject* igObjectRefArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the object reference array field's type entry D_0046F7C0. */
+/* Returns the object reference array field's type field D_0046F7C0. */
 igMetaField* igObjectRefArrayMetaField::getTypeField() {
     return D_0046F7C0;
 }
@@ -34934,7 +34934,7 @@ igMetaObject* igMemoryRefMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the memory reference field's type entry D_0046F9E0. */
+/* Returns the memory reference field's type field D_0046F9E0. */
 igMetaField* igMemoryRefMetaField::getTypeField() {
     return D_0046F9E0;
 }
@@ -34944,7 +34944,7 @@ igMetaObject* igMemoryRefArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the memory ref array field's type entry D_0046FA40. */
+/* Returns the memory ref array field's type field D_0046FA40. */
 igMetaField* igMemoryRefArrayMetaField::getTypeField() {
     return D_0046FA40;
 }
@@ -34990,7 +34990,7 @@ igMetaObject* igLongMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the long (64-bit) field's type entry D_0046FC30. */
+/* Returns the long (64-bit) field's type field D_0046FC30. */
 igMetaField* igLongMetaField::getTypeField() {
     return D_0046FC30;
 }
@@ -35000,7 +35000,7 @@ igMetaObject* igLongArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the long array field's type entry D_0046FC40. */
+/* Returns the long array field's type field D_0046FC40. */
 igMetaField* igLongArrayMetaField::getTypeField() {
     return D_0046FC40;
 }
@@ -35025,7 +35025,7 @@ igMetaObject* igIntArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the int array field's type entry D_0046FCD8. */
+/* Returns the int array field's type field D_0046FCD8. */
 igMetaField* igIntArrayMetaField::getTypeField() {
     return D_0046FCD8;
 }
@@ -35053,7 +35053,7 @@ igMetaObject* igFloatMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the float field's type entry D_0046FF28. */
+/* Returns the float field's type field D_0046FF28. */
 igMetaField* igFloatMetaField::getTypeField() {
     return D_0046FF28;
 }
@@ -35063,7 +35063,7 @@ igMetaObject* igFloatArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the float array field's type entry D_0046FF38. */
+/* Returns the float array field's type field D_0046FF38. */
 igMetaField* igFloatArrayMetaField::getTypeField() {
     return D_0046FF38;
 }
@@ -35102,7 +35102,7 @@ igMetaObject* igEnumMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the enum field's type entry D_00470140. */
+/* Returns the enum field's type field D_00470140. */
 igMetaField* igEnumMetaField::getTypeField() {
     return D_00470140;
 }
@@ -35112,7 +35112,7 @@ igMetaObject* igEnumArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the enum array field's type entry D_00470158. */
+/* Returns the enum array field's type field D_00470158. */
 igMetaField* igEnumArrayMetaField::getTypeField() {
     return D_00470158;
 }
@@ -35127,7 +35127,7 @@ igMetaObject* igDoubleMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the double field's type entry D_004701E0. */
+/* Returns the double field's type field D_004701E0. */
 igMetaField* igDoubleMetaField::getTypeField() {
     return D_004701E0;
 }
@@ -35137,7 +35137,7 @@ igMetaObject* igDoubleArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the double array field's type entry D_004701F0. */
+/* Returns the double array field's type field D_004701F0. */
 igMetaField* igDoubleArrayMetaField::getTypeField() {
     return D_004701F0;
 }
@@ -35152,7 +35152,7 @@ igMetaObject* igCharMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the char field's type entry D_00470450. */
+/* Returns the char field's type field D_00470450. */
 igMetaField* igCharMetaField::getTypeField() {
     return D_00470450;
 }
@@ -35162,7 +35162,7 @@ igMetaObject* igCharArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the char array field's type entry D_00470460. */
+/* Returns the char array field's type field D_00470460. */
 igMetaField* igCharArrayMetaField::getTypeField() {
     return D_00470460;
 }
@@ -35182,7 +35182,7 @@ igMetaObject* igBoolMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the bool field's type entry D_004704A8. */
+/* Returns the bool field's type field D_004704A8. */
 igMetaField* igBoolMetaField::getTypeField() {
     return D_004704A8;
 }
@@ -35192,7 +35192,7 @@ igMetaObject* igBoolArrayMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the bool array field's type entry D_004704B8. */
+/* Returns the bool array field's type field D_004704B8. */
 igMetaField* igBoolArrayMetaField::getTypeField() {
     return D_004704B8;
 }
@@ -35236,7 +35236,7 @@ igMetaObject* igMemoryDescriptorMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the memory descriptor field's type entry D_00470788. */
+/* Returns the memory descriptor field's type field D_00470788. */
 igMetaField* igMemoryDescriptorMetaField::getTypeField() {
     return D_00470788;
 }
@@ -35367,7 +35367,7 @@ igMetaObject* igDependencyMetaField::getMeta() {
     return _Meta;
 }
 
-/* Returns the dependency field's type entry D_004702C8. */
+/* Returns the dependency field's type field D_004702C8. */
 igMetaField* igDependencyMetaField::getTypeField() {
     return D_004702C8;
 }

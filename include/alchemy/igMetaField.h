@@ -36,27 +36,27 @@ public:
     virtual unsigned short getTypeSize(); /* 0x5C getTypeSize (avname4): byte size of one value of the field's type, stored in _size */ /* hand: alch6 */
     virtual int vfunc60(); /* 0x60 */ /* hand: alch10; int from the andi of the 0x5C result (alch49) */
     virtual int getTypeAlignment(); /* 0x64 getTypeAlignment (avname4): alignment of the field's type in bytes */ /* hand: alch6 */
-    virtual void vfunc68(igObject* object); /* 0x68 */ /* hand: alch20 */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(igObject* object); /* 0x70 */ /* hand: alch20 */
+    virtual void vfunc68(igObject* object); /* 0x68 resetByValue (avname8): reset method 0, kResetByValue of the binary's ResetType enum (func_00120B30) */ /* hand: alch20 */
+    virtual void vfunc6C(); /* 0x6C resetByNoReset (avname8): reset method 3, kResetByNoReset; empty; signature unknown */
+    virtual void vfunc70(igObject* object); /* 0x70 resetByReference (avname8): reset method 2, kResetByReference (stores the default reference) */ /* hand: alch20 */
     virtual void vfunc74(igObject* object); /* 0x74 */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
     virtual void vfunc78(igObject* object); /* 0x78 clears the field in object (string slots released) */ /* hand: sig11 */
     virtual void vfunc7C(igObject* object); /* 0x7C */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
     virtual void vfunc80(igObject* object); /* 0x80 */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
     virtual void setDefaultValue(const void* value); /* 0x84 setDefaultValue (avname4): sizes _default and copies _size bytes of value into it */ /* hand: alch6 */
-    virtual void vfunc88(igObject* object, void* source); /* 0x88 */ /* hand: alch20 */
-    virtual void vfunc8C(igObject* object, void* source); /* 0x8C */ /* hand: alch20 */
-    virtual void vfunc90(igObject* object, void* source); /* 0x90 */ /* hand: alch20 */
-    virtual void vfunc94(igObject* object, void* source); /* 0x94 */ /* hand: alch46, func_0015C970 dispatches 0x88..0x98 with the same arguments */
-    virtual void vfunc98(igObject* object, void* source); /* 0x98 */ /* hand: alch49, as 0x94: func_0015C970 and igCompoundMetaField's override pass both arguments on */
+    virtual void vfunc88(igObject* object, void* source); /* 0x88 copyByValue (avname8): copy method 0; references get a deep copy of the object */ /* hand: alch20 */
+    virtual void vfunc8C(igObject* object, void* source); /* 0x8C copyByReference (avname8): copy method 1; references refer to the source's object */ /* hand: alch20 */
+    virtual void vfunc90(igObject* object, void* source); /* 0x90 copyByValueShallow (avname8): copy method 2; references get a shallow copy of the object */ /* hand: alch20 */
+    virtual void vfunc94(igObject* object, void* source); /* 0x94 copyByReset (avname8): copy method 3, resets the field instead of copying */ /* hand: alch46, func_0015C970 dispatches 0x88..0x98 with the same arguments */
+    virtual void vfunc98(igObject* object, void* source); /* 0x98 copy method 4: leaves the field alone (every body empty; not named) */ /* hand: alch49, as 0x94: func_0015C970 and igCompoundMetaField's override pass both arguments on */
     virtual void vfunc9C(igObject* object, int recurse, const char* indent); /* 0x9C placeholder, signature unknown */
     virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* 0xA0 placeholder, signature unknown */
     virtual int vfuncA4(igObject* object, igDirectory* directory); /* 0xA4 */ /* hand: alch56, adds the field data to a directory, returns its index or -1 */
     virtual int vfuncA8(igObject* object1, igObject* object2); /* 0xA8 */ /* hand: alch20 */
-    virtual bool vfuncAC(igObject* object1, igObject* object2); /* 0xAC */ /* hand: alch49, 1 when the field is equal in both objects */
-    virtual bool vfuncB0(igObject* object1, igObject* object2); /* 0xB0 */ /* hand: alch49, 1 when the field is equal in both objects */
-    virtual bool vfuncB4(igObject* object1, igObject* object2); /* 0xB4 */ /* hand: alch49, 1 when the field is equal in both objects */
-    virtual bool vfuncB8(igObject* object1, igObject* object2); /* 0xB8 */ /* hand: alch53, 1 when the field is equal in both objects (fourth depth) */
+    virtual bool vfuncAC(igObject* object1, igObject* object2); /* 0xAC isAlikeExactly (avname8): compare method 0; references compare their objects exactly */ /* hand: alch49, 1 when the field is equal in both objects */
+    virtual bool vfuncB0(igObject* object1, igObject* object2); /* 0xB0 isAlikeDeep (avname8): compare method 1; references compare their objects deeply */ /* hand: alch49, 1 when the field is equal in both objects */
+    virtual bool vfuncB4(igObject* object1, igObject* object2); /* 0xB4 isAlikeShallow (avname8): compare method 2; references compare their objects shallowly */ /* hand: alch49, 1 when the field is equal in both objects */
+    virtual bool vfuncB8(igObject* object1, igObject* object2); /* 0xB8 compare method 3: always true, the field is ignored (not named) */ /* hand: alch53, 1 when the field is equal in both objects (fourth depth) */
     virtual int vfuncBC(igObject* object); /* 0xBC */ /* hand: sig1, size of the field's extra data, 4-aligned */
     virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC0 valueToMemory (avname7): writes one value from data into memory for an IGB file */ /* hand: sig1, writes the field's data to memory, returns the size */
     virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC4 valueFromMemory (avname7): reads one value from memory into data */ /* hand: sig1, reads the field's data from memory, returns the size */
