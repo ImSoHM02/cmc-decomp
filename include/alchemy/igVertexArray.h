@@ -50,7 +50,7 @@ public:
     virtual void getColor(int index, igVec4f* color) = 0; /* 0xA8 hand: alch42 */
     virtual void setBlendWeight(int weight, int vertex, float value) = 0; /* 0xAC */ /* hand: alch19 */
     virtual float getBlendWeight(int weight, int vertex) = 0; /* 0xB0 */ /* hand: alch19 */
-    virtual void vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncB4() = 0; /* 0xB4 normalizeBlendWeights (avname9): each vertex's last blend weight becomes 1 minus the others, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual void vfuncB8(int index, int vertex, unsigned char value) = 0; /* 0xB8 */ /* hand: alch19; avname5: blend matrix indices (_blendIndices, IG_VERTEX_COMPONENT_INDEX); not named, since getBlendIndex would read as the accessor of the unrelated _blendIndex field */
     virtual unsigned char vfuncBC(int index, int vertex) = 0; /* 0xBC */ /* hand: alch19 */
     virtual void setTextureCoord(int unit, int index, const igVec2f* value) = 0; /* 0xC0 hand: alch42; avname5: texture coordinates, _vdata[11 + unit] (format bits 16-19, IG_VERTEX_COMPONENT_TEXCOORD) */
