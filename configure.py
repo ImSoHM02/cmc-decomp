@@ -42,7 +42,12 @@ SPLIT_OUTPUTS = ["asm", "assets", "linker", "config/undefined_funcs_auto.txt", "
 # (tools/cc.py, tools/expected.py). build/split/UNIT.stamp holds a hash of them and is
 # rewritten only when it changes (write_unit_stamps): those edges depend on it, not on
 # build/split.stamp, which every split rewrites.
-UNIT_STAMP_CONFIG = ["config/symbol_addrs.txt", "config/functions_seed.txt", "config/vu1_symbols.txt", SPLAT_CFG]
+# config/symbol_addrs.txt is not among them (tools5): every rename edits it. tools/cc.py records
+# what a compile looked up in the symbol files (OUT.syms: names, addresses and their answers)
+# and the compiles depend on build/split/UNIT.syms, those lookups' current answers
+# (write_sym_stamps); tools/expected.py reads only the asm. The split itself still reads the
+# file, so a rename rewrites the asm of the units that name the symbol.
+UNIT_STAMP_CONFIG = ["config/functions_seed.txt", "config/vu1_symbols.txt", SPLAT_CFG]
 UNIT_STAMP_DIR = ROOT / "build" / "split"
 
 AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G 0 -no-pad-sections -Iinclude"
@@ -182,6 +187,45 @@ def write_unit_stamps(units, fallback_ns):
             os.utime(stamp, ns=(fallback_ns, fallback_ns))
 
 
+def write_sym_stamps(units, fallback_ns):
+    """Write build/split/UNIT.syms: the current answers to what the unit's two compiles looked up
+    in the symbol files (their OUT.syms records from tools/cc.py), or the whole symbol files'
+    hash while a record is missing. Rewritten only when its text changes; when every record's
+    answers are still the current ones (the objects already saw them, e.g. a record that first
+    appears), the old mtime is kept so ninja does not rebuild."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import cc
+    table, names = cc.symbol_table(), cc.symbol_addrs_names()
+    whole = hashlib.sha1(b"".join((ROOT / "config" / f).read_bytes() for f in
+                                  ("functions_seed.txt", "vu1_symbols.txt", "symbol_addrs.txt")
+                                  if (ROOT / "config" / f).exists())).hexdigest()
+    rebuilt = 0
+    for unit in units:
+        stamp = UNIT_STAMP_DIR / f"{unit}.syms"
+        recs = [cc.read_sym_reads(ROOT / f"build/src/{unit}.c.o.syms"),
+                cc.read_sym_reads(ROOT / f"build/objdiff/src/{unit}.c.o.syms")]
+        if any(r is None for r in recs):
+            text, current = f"whole {whole}\n", False
+        else:
+            reads = sorted(set().union(*recs), key=str)
+            now = cc.sym_answers(reads, table, names)
+            text = "".join(f"{k}\t{key}\t{now[(k, key)]}\n" for k, key in reads)
+            current = all(str(now[q]) == v for r in recs for q, v in r.items())
+        old = stamp.read_text() if stamp.exists() else None
+        if old == text:
+            continue
+        keep_ns = stamp.stat().st_mtime_ns if old is not None and current else \
+            fallback_ns if old is None else None
+        stamp.parent.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(text)
+        if keep_ns:
+            os.utime(stamp, ns=(keep_ns, keep_ns))
+        else:
+            rebuilt += 1
+    if rebuilt:
+        print(f"symbol lookups changed for {rebuilt} unit(s) (build/split/UNIT.syms)")
+
+
 def unit_ranges():
     """Each unit's name and vram start/end from config/main.yaml's subsegment list."""
     rows = []
@@ -279,10 +323,10 @@ def write_ninja():
             unit = src[len("src/"):-len(".c")]
             cc, flags = compiler_for(src, unit_vram.get(unit))
             mw = [f"  mwcc = {p(TOOLS / 'mwcps2' / cc / 'mwccps2.exe')}", f"  mwccflags = {COMMON_FLAGS} {flags}"]
-            w(f"build {o}: cc {src} | build/split/{unit}.stamp tools/cc.py config/cflags.txt config/warm_files.txt config/stable_units.txt tools/warm_up.c include/mwccgap.inc include/common.h")
+            w(f"build {o}: cc {src} | build/split/{unit}.stamp build/split/{unit}.syms tools/cc.py config/cflags.txt config/warm_files.txt config/stable_units.txt tools/warm_up.c include/mwccgap.inc include/common.h")
             lines.extend(mw)
             w(f"  unit_end = {unit_end[unit]:#x}")
-            w(f"build build/objdiff/{src}.o: cc_base {src} | build/split/{unit}.stamp tools/cc.py config/cflags.txt config/warm_files.txt config/stable_units.txt tools/warm_up.c include/common.h")
+            w(f"build build/objdiff/{src}.o: cc_base {src} | build/split/{unit}.stamp build/split/{unit}.syms tools/cc.py config/cflags.txt config/warm_files.txt config/stable_units.txt tools/warm_up.c include/common.h")
             lines.extend(mw)
             w(f"build build/expected/{unit}.o: expected | build/split/{unit}.stamp tools/expected.py")
             w(f"  unit = {unit}")
@@ -359,6 +403,7 @@ def main():
         print("split is current (build/split.key)")
     c_units = write_ninja()
     write_unit_stamps(c_units, fallback_ns)
+    write_sym_stamps(c_units, fallback_ns)
     write_objdiff()
     print("wrote build.ninja and objdiff.json; now run ninja")
 

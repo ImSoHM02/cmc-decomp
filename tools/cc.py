@@ -25,6 +25,7 @@ than any other (stable_compile).
 """
 import bisect
 import copy
+import hashlib
 import io
 import os
 import pathlib
@@ -253,6 +254,41 @@ def stable_compile(run, o_file, what, once=False):
              f"runs, none {STABLE_LEAD} more often than the others")
 
 
+# mwccgap assembles each INCLUDE_ASM function in its own `as` process (alchemy_1169E0: 162 of
+# them, about half of its 25 s compile). The objects are kept by a hash of everything `as`
+# reads (tools5): the assembler binary, its flags, the macro file and the files it includes,
+# and the function's assembly, so a unit whose asm did not change assembles nothing again.
+AS_CACHE = ROOT / "build" / "ascache"
+
+
+def cached_assemble(assemble_file, asm, path):
+    data = Path(path).read_bytes()
+    exe = Path(asm.as_path).stat()
+    h = hashlib.sha1(repr((Path(asm.as_path).name, exe.st_size, exe.st_mtime_ns, asm.as_march,
+                           asm.as_mabi, asm.as_flags)).encode())
+    inc = asm.macro_inc_path
+    if inc and Path(inc).is_file():
+        text = Path(inc).read_bytes()
+        h.update(b"\0" + text)
+        for m in re.finditer(rb'^\s*\.include\s+"([^"]+)"', text, re.M):
+            q = Path(inc).resolve().parent / m.group(1).decode()
+            h.update(b"\0" + (q.read_bytes() if q.is_file() else b"-"))
+    h.update(b"\0" + data)
+    key = h.hexdigest()
+    f = AS_CACHE / key[:2] / f"{key}.o"
+    if f.is_file():
+        return retry(f.read_bytes)
+    obj = retry_tool(lambda: assemble_file(asm, path))
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_name(f"{key}.{os.getpid()}.tmp")
+    retry(tmp.write_bytes, obj)
+    try:
+        os.replace(tmp, f)
+    except OSError:                 # another compile wrote it first
+        tmp.unlink(missing_ok=True)
+    return obj
+
+
 def retry_tool(run):
     """run() (a compile or assemble step) again while its output says a file was held by
     another process, for RETRY_SECONDS; the step's output is passed on once, at the end."""
@@ -427,7 +463,7 @@ def main():
         gap.Compiler._compile_file = lambda self, c_file, o_file: stable_compile(
             lambda: one_compile(self, c_file, o_file), o_file, src, once)
     assemble_file = gap.Assembler.assemble_file
-    gap.Assembler.assemble_file = lambda self, path: retry_tool(lambda: assemble_file(self, path))
+    gap.Assembler.assemble_file = lambda self, path: cached_assemble(assemble_file, self, path)
     sys.stdin = io.StringIO("")  # mwccgap reads C from stdin unless stdin is empty
     prepared = inline_refs(src)
     sys.argv = [str(MWCCGAP), prepared or src, out, "--mwcc-path", mwcc, "--as-path", as_,
@@ -475,6 +511,7 @@ def write_depfile(mwcc, flags, src, out, env):
             pass
         deps.append(dep.as_posix().replace(" ", "\\ "))
     Path(out + ".d").write_text(f"{out}: {' '.join(deps)}\n", encoding="utf-8")
+    write_sym_reads(out)
 
 
 def count_weak_functions():
@@ -822,11 +859,7 @@ def dead_strip(path, src):
     from mwccgap.elf import Elf, RelocationRecord
     count_weak_functions()
 
-    names = set()
-    for line in SYMBOL_ADDRS.read_text().splitlines():
-        line = line.split("//")[0].strip()
-        if "=" in line:
-            names.add(line.split("=")[0].strip())
+    names = _NameLog(symbol_addrs_names())
     unit = Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]
     unit_funcs = unit_functions(unit)
 
@@ -1064,8 +1097,8 @@ def asm_kind(rel):
     return R_MIPS_GPREL16 if rel.reloc_type == R_MIPS_LITERAL else rel.reloc_type
 
 
-def symbol_addresses():
-    """name -> vram from config/*.txt (name = 0xADDR;), plus the address in splat's own names."""
+def symbol_table():
+    """name -> vram from config/*.txt (name = 0xADDR;), in file order (plain dict)."""
     addrs = {}
     for f in ("functions_seed.txt", "vu1_symbols.txt", "symbol_addrs.txt"):
         p = ROOT / "config" / f
@@ -1077,9 +1110,115 @@ def symbol_addresses():
     return addrs
 
 
+def symbol_addrs_names():
+    """The names config/symbol_addrs.txt defines (dead_strip's view of it)."""
+    names = set()
+    for line in SYMBOL_ADDRS.read_text().splitlines():
+        line = line.split("//")[0].strip()
+        if "=" in line:
+            names.add(line.split("=")[0].strip())
+    return names
+
+
+# What this compile read from the symbol files (tools5): {(kind, key): answer}, kind "n" a
+# name's vram in symbol_table(), "s" a name's presence in symbol_addrs_names(), "a" the first
+# name symbol_table() gives an address. write_depfile() saves it as OUT.syms; configure.py
+# answers the same questions against the current files (sym_answers) and rewrites
+# build/split/UNIT.syms, on which the unit's compiles depend instead of the whole file, only
+# when an answer changed.
+SYM_READS = {}
+
+
+class _ReadLog(dict):
+    """A symbol_table() that records each name looked up, and its answer."""
+    def _log(self, name):
+        SYM_READS.setdefault(("n", name), dict.get(self, name))
+
+    def get(self, name, default=None):
+        self._log(name)
+        return dict.get(self, name, default)
+
+    def __contains__(self, name):
+        self._log(name)
+        return dict.__contains__(self, name)
+
+    def __getitem__(self, name):
+        self._log(name)
+        return dict.__getitem__(self, name)
+
+    def setdefault(self, name, default=None):
+        self._log(name)
+        return dict.setdefault(self, name, default)
+
+
+class _NameLog(set):
+    def __contains__(self, name):
+        hit = set.__contains__(self, name)
+        SYM_READS.setdefault(("s", name), hit)
+        return hit
+
+
+class _AddrLog(dict):
+    def get(self, addr, default=None):
+        SYM_READS.setdefault(("a", addr), dict.get(self, addr))
+        return dict.get(self, addr, default)
+
+
+def symbol_addresses():
+    """name -> vram from config/*.txt (name = 0xADDR;), plus the address in splat's own names.
+    Lookups are recorded in SYM_READS; iterate with names_by_address() instead of items()."""
+    return _ReadLog(symbol_table())
+
+
+def names_by_address(table=None):
+    """vram -> the first name symbol_table() gives it (lookups recorded)."""
+    out = _AddrLog()
+    for n, a in dict.items(table if table is not None else symbol_table()):
+        out.setdefault(a, n)
+    return out
+
+
+def sym_answers(reads, table=None, names=None):
+    """The current answers to recorded reads [(kind, key)], as {(kind, key): answer}."""
+    table = symbol_table() if table is None else table
+    names = symbol_addrs_names() if names is None else names
+    by_addr = {}
+    for n, a in table.items():
+        by_addr.setdefault(a, n)
+    look = {"n": table.get, "s": lambda k: k in names, "a": by_addr.get}
+    return {(k, key): look[k](key) for k, key in reads}
+
+
+def write_sym_reads(out):
+    lines = sorted(f"{k}\t{key:#x}\t{v}" if k == "a" else f"{k}\t{key}\t{v}" for (k, key), v in SYM_READS.items())
+    Path(out + ".syms").write_text("".join(l + "\n" for l in lines), encoding="utf-8")
+
+
+def read_sym_reads(path):
+    """OUT.syms as {(kind, key): answer as text}, or None if missing."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    out = {}
+    for line in text.splitlines():
+        k, key, v = line.split("\t")
+        out[(k, int(key, 16) if k == "a" else key)] = v
+    return out
+
+
+_ASM_REFS = {}
+
+
 def asm_refs(unit, func):
     """The %hi/%lo/%gp_rel operands of one original function, in order:
     [(offset in the function, relocation type, symbol name, addend)], or None if no asm."""
+    if (unit, func) not in _ASM_REFS:    # name_data_refs asks once per pass (tools5)
+        _ASM_REFS[(unit, func)] = _asm_refs(unit, func)
+    return _ASM_REFS[(unit, func)]
+
+
+def _asm_refs(unit, func):
     for d in ("nonmatchings", "matchings"):
         p = ROOT / "asm" / d / unit / f"{func}.s"
         if p.exists():
@@ -1445,9 +1584,7 @@ def split_literal_copies(path, src):
         return
     image = IMAGE.read_bytes()
     addrs = symbol_addresses()
-    by_addr = {}
-    for n, a in addrs.items():
-        by_addr.setdefault(a, n)
+    by_addr = names_by_address(addrs)
     rels = {}
     for r in secs:
         if isinstance(r, RelocationRecord):
@@ -1510,9 +1647,7 @@ def pool_literal_symbols(elf, lits, placement):
     if not lits:
         return
     syms = elf.symtab.symbols
-    by_addr = {}
-    for n, a in symbol_addresses().items():
-        by_addr.setdefault(a, n)
+    by_addr = names_by_address()
     for i in lits:
         name = by_addr.get(placement[i], f"D_{placement[i]:08X}")
         idx = next((k for k, s in enumerate(syms) if s.name == name and s.bind != 0), None)

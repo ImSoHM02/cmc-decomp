@@ -434,10 +434,26 @@ keeps the key; removing or renaming an `INCLUDE_ASM` or editing `config/` change
 mtime, and each C unit's compile, objdiff base and expected object depend on
 `build/split/UNIT.stamp`, a hash of the unit's own asm (`asm/nonmatchings/UNIT`,
 `asm/matchings/UNIT`, `asm/data/UNIT_*`) and of the config files `cc.py` reads
-(`symbol_addrs.txt`, `functions_seed.txt`, `vu1_symbols.txt`, the yaml). The stamp is
+(`functions_seed.txt`, `vu1_symbols.txt`, the yaml). The stamp is
 rewritten only when that hash changes, so a split rebuilds only the units whose asm changed
-(before buildspeed1 it rebuilt all 90). An edit to `config/symbol_addrs.txt` still rebuilds
-every unit.
+(before buildspeed1 it rebuilt all 90).
+
+`config/symbol_addrs.txt` is not in that hash (tools5): every rename edits it. `cc.py` records
+what each compile looks up in the symbol files (a name's address, whether `symbol_addrs.txt`
+has a name, the name at an address) with the answers, in `OBJECT.syms` beside the object;
+`configure.py` answers the same lookups against the current files and writes
+`build/split/UNIT.syms`, on which both compiles of the unit depend, only when an answer
+changed. A rename therefore rebuilds the units whose asm names the symbol and the units whose
+compile looked it up: a rename inside game_33D360 compiled that unit only, every object
+byte-identical to a full rebuild. A unit with no record yet (never compiled since) depends on
+the whole files' hash. The split still reads `symbol_addrs.txt`, so a rename costs a split
+(about 70-100 s of `configure.py`).
+
+mwccgap assembles each `INCLUDE_ASM` function with its own `as` process; `cc.py` keeps the
+objects in `build/ascache/`, keyed by a hash of the assembler, its flags, `include/mwccgap.inc`
+with the files it includes and the function's assembly, so a unit whose asm did not change
+assembles nothing again (alchemy_1169E0 17 s to 12 s; a full rebuild at -j2 83 s to 50 s, every
+object byte-identical). Deleting the folder is always safe.
 
 Times at idle priority with `-j2` and other lanes running (buildspeed1), for an edit inside
 one game unit: `configure.py --split` then ninja took 84 s and 224 s before; `ok.sh` takes
@@ -512,6 +528,16 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    row, when a family class already has the new name, or when a call's object class is unknown
    and other classes declare the same member (a call inside a `#define` body stays unknown).
    The build checks the rest: a call left out or renamed wrongly does not compile.
+
+   `python tools/slotfam.py [--unnamed | --named] [--family SYM]` lists these families as
+   rename.py sees them (tools5, from avname1's scripts): the introducing class and slot
+   (`vfuncXX`, or the `vfuncXX__` row that named it), every symbol with its address, and the
+   calls on an object of a family class per unit (counted per family, not per slot number), or
+   why rename.py would refuse the family. Unnamed families come first, ranked by symbols plus
+   calls; the whole list takes about 40 s (`--no-calls` skips the count).
+   `python tools/slotfam.py --rows OLD NEW --lane L --evidence TEXT >> rows.tsv` writes the rows
+   for OLD's whole family, NEW being the member name (`setFlagBits`): the introducing class's
+   row with the evidence and an "override of ..." row for every override.
 
    A template instance's members take rows in CodeWarrior's mangled form, the arguments inside
    the class length (`getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv` to

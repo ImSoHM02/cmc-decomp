@@ -18,6 +18,13 @@ command line, cached in build/protocheck/), and reports:
   REPEAT    a symbol declared in three or more units and in no header, with the header that
             already declares most symbols of its defining unit, or that defines its types.
 
+`--hoist NAME ... [--header H] [--add-include]` moves a repeated declaration into a header (left
+alone when the header's text already declares it, even if no unit includes the header yet) and
+drops the unit copies that agree. `--add-include` includes the header above the unit's first use of
+the name: after the last top-level `#include` above that use, so a guarded draft that uses it
+early still compiles under `ninja -k 0`. A unit whose include of the header comes after a use gets
+a new include above it (with `--add-include`) or keeps its copy.
+
 Units clang fails on keep the declarations it parsed (clangast.py prints its errors); a
 declaration clang lost is not seen.
 """
@@ -504,15 +511,71 @@ def add_header_decl(header, line):
     src.dirty = True
 
 
-def add_include(path, header):
+def header_declares(header, name):
+    """The header's declaration lines (comments blanked) that name `name`, or []."""
+    code = blank_comments(Src.get(header).lines)
+    return [c.strip() for c in code if re.search(rf"\b{re.escape(name)}\b", c) and c.rstrip().endswith(";")]
+
+
+def blank_comments(lines):
+    """`lines` (None for a deleted line) with comments and strings blanked, one entry per line."""
+    t = "".join("\n" if l is None else l for l in lines)
+    t = re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"', lambda m: re.sub(r"[^\n]", " ", m.group(0)), t, flags=re.S)
+    return t.split("\n")[:len(lines)]
+
+
+def top_level(code):
+    """For each line: True when it starts outside every `#if` block and every brace."""
+    out, pp, brace = [], 0, 0
+    for c in code:
+        out.append(pp == 0 and brace == 0)
+        s = c.strip()
+        if re.match(r"#\s*if", s):
+            pp += 1
+        elif re.match(r"#\s*endif", s):
+            pp -= 1
+        elif not s.startswith("#"):
+            brace += c.count("{") - c.count("}")
+    return out
+
+
+def first_use(src, names):
+    """Index of the first line (comments blanked, deleted lines skipped) that names one of `names`."""
+    pat = re.compile(r"\b(?:" + "|".join(re.escape(n) for n in names) + r")\b")
+    for i, c in enumerate(blank_comments(src.lines)):
+        if src.lines[i] is not None and pat.search(c):
+            return i
+    return len(src.lines)
+
+
+def include_line(src, header):
+    """Index of the unit's first `#include` that reaches `header` (directly or through others)."""
+    for i, l in enumerate(src.lines):
+        m = l and re.match(r'\s*#\s*include\s+"([^"]+)"', l)
+        if m:
+            q = "include/" + m.group(1)
+            if q == header or header in includes(q):
+                return i
+    return None
+
+
+def add_include(path, header, names):
+    """Include `header` above the first use of `names` (decl1: after the unit's last include, a
+    guarded draft above it broke `ninja -k 0`): after the last top-level `#include` above that
+    use, or on the last top-level line before it when no include is above it."""
     src = Src.get(path)
-    inc = [i for i, l in enumerate(src.lines[:120]) if l and l.startswith("#include")]
-    if not inc:
-        return False
-    nl = "\r\n" if src.lines[inc[-1]].endswith("\r\n") else "\n"
-    src.lines.insert(inc[-1] + 1, f'#include "{header[len("include/"):]}"{nl}')
+    top = top_level(blank_comments(src.lines))
+    use = first_use(src, names)
+    inc = [i for i in range(min(use, len(top))) if top[i] and src.lines[i] and src.lines[i].startswith("#include")]
+    if inc:
+        at = inc[-1] + 1
+    else:
+        at = max((i for i in range(min(use + 1, len(top))) if top[i]), default=0)
+    ref = next((l for l in src.lines if l), "\n")
+    nl = "\r\n" if ref.endswith("\r\n") else "\n"
+    src.lines.insert(at, f'#include "{header[len("include/"):]}"{nl}')
     src.dirty = True
-    return True
+    return at
 
 
 def hoist(a, by_sym, records, asm_owner):
@@ -520,7 +583,7 @@ def hoist(a, by_sym, records, asm_owner):
     unit-local copies that agree with it; list the ones that disagree (they stay)."""
     hint_of, def_unit = header_hints(by_sym, records, asm_owner)
     skip, noinc = set(a.skip), set(a.no_include) | set(a.skip)
-    need_inc = set()
+    need_inc = defaultdict(set)
     # A unit that declares a name of the header (or one being hoisted) differently can't include it
     # (C++ refuses two extern "C" declarations with different types): --add-include leaves it alone.
     clash = defaultdict(set)
@@ -585,23 +648,39 @@ def hoist(a, by_sym, records, asm_owner):
         if conflict:
             print(f"{name}: not moved; units that include {header} declare it differently: {' '.join(conflict)}")
             continue
+        held = [] if there else header_declares(header, name)
+        if held:                                # in the header but no unit includes it (clang never saw it)
+            there = True
+            if all(re.sub(r"\s+", " ", h) != line for h in held):
+                print(f"{name}: {header} already declares it as `{held[0]}` (left; check it against: {line})")
         print(f"{name} -> {header}: {line}" + (" (already there)" if there else ""))
         if not there:
             add_header_decl(header, line)
+        dropped = []
         for f, l, has in drop:
             src = Src.get(f)
             if not re.search(rf"\b{re.escape(name)}\b", src.lines[l - 1] or "") or not src.lines[l - 1].rstrip().endswith(";"):
                 print(f"  keep {Path(f).stem}:{l}: not a one-line declaration")
                 continue
+            old, src.lines[l - 1] = src.lines[l - 1], None
+            if has:                             # the include must come before the first use
+                at, use = include_line(src, header), first_use(src, [name])
+                if at is not None and at > use:
+                    if not (a.add_include and Path(f).stem not in noinc):
+                        src.lines[l - 1] = old
+                        print(f"  keep {Path(f).stem}:{l}: {header} is included at line {at + 1}, after a use at {use + 1}")
+                        continue
+                    has = False
             if not has:
-                need_inc.add((f, header))
-            src.lines[l - 1] = None
+                need_inc[(f, header)].add(name)
             src.dirty = True
-        print(f"  dropped {len(drop)}: {' '.join(Path(f).stem for f, l, h in drop)}")
+            dropped.append(f)
+        print(f"  dropped {len(dropped)}: {' '.join(Path(f).stem for f in dropped)}")
         if keep:
             print(f"  kept (disagree, block scope, skipped or no include): {' '.join(keep)}")
-    for f, header in sorted(need_inc):
-        add_include(f, header)
+    for (f, header), names in sorted(need_inc.items()):
+        at = add_include(f, header, sorted(names))
+        print(f"include {header} in {Path(f).stem} at line {at + 1}")
     for src in Src.cache.values():
         src.lines = [x for x in src.lines if x is not None]
         if not a.dry_run:
