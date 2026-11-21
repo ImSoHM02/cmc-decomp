@@ -164,7 +164,7 @@ void *__ct__7igVec3fFv(void *object);
 
 s32 script_op_actor_turn(void); s32 script_op_actor_view_angle(void); s32 script_op_actors_spawn_from_file(void);
 s32 script_op_415750_2(void); s32 script_op_actor_move_to_cell(void); s32 script_op_actor_turn_by_pad(void);
-s32 script_op_actor_copy_transform(void); s32 script_op_415750_6(void); s32 script_op_415750_7(void); s32 script_op_415750_15(void);
+s32 script_op_actor_copy_transform(void); s32 script_op_actor_raise_over_cell(void); s32 script_op_actor_lower_to_cell(void); s32 script_op_415750_15(void);
 s32 script_op_actor_list_sort(void); s32 actor_list_cmp_camera_distance(u8 *a, u8 *b); s32 script_op_slot_list_nearest(void);
 s32 script_op_actor_select_next_other(void); s32 script_op_cam_anim_from_actor(void); s32 script_op_actor_entry_set_id(void); s32 script_op_actor_shake(void);
 s32 script_op_actor_second_entry_show(void); s32 script_op_4157B0_10(void); s32 script_op_parts_reset_starting_set(void); s32 script_op_card_list_sort(void);
@@ -568,7 +568,7 @@ s32 script_op_actor_copy_transform(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_copy_transform);
 #endif
 
-/* Script opcode that lifts the current actor above its cell (script_op_415750_7 lowers it again),
+/* Script opcode that lifts the current actor above its cell (script_op_actor_lower_to_cell lowers it again),
  * run in steps (returns 0x80 until the last): step 0 points the camera (time 10)
  * 0.4 above 1.25 times the height of the cell under the current actor's snapped position
  * (cell_snap), keeps that cell's centre (board_cell_point) in D_00493770-D_00493778 and the
@@ -576,9 +576,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_copy_transform)
  * the actor's baseY; steps 1-3 wait; step 4 selects the actor (g_board_marker.selectedActor),
  * clears flags 0x1010 and unk200, sets 0x800, moves its y there over 0x28 frames (op[0] 2) or
  * 0x14 (xform_move_y_to), clears D_00493788, skips op[0] and returns 0x81. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_6);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_raise_over_cell);
 
-/* Script opcode in steps (0x80 until the last), the way back from script_op_415750_6: it lowers
+/* Script opcode in steps (0x80 until the last), the way back from script_op_actor_raise_over_cell: it lowers
  * the current actor onto the surface of its cell. No operands.
  * - Step 0 points the camera (cam_move_target, time 10) and keeps in D_00493798-D_004937A0 the
  *   actor's x and z with the cell's surface height, 0.4 above 1.25 times the height of the cell
@@ -587,7 +587,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_6);
  * - Step 4 selects the actor (g_board_marker.selectedActor), clears flags 0x1000 and 0x800 and moves its y to that
  *   height over 0x14 frames (xform_move_y_to); step 5 waits 30 frames of g_frame_time and then
  *   sets the y outright; step 6 restores the camera state from 0x46 and returns 0x81. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_7);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_lower_to_cell);
 
 /* Sets flag 0x1000 on the current actor, which makes actors_update_float bob it up and down. Returns 0x81. */
 s32 script_op_actor_set_bobbing(void) {

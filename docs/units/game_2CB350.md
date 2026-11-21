@@ -147,11 +147,15 @@ Loads a stage entry for each piece of a packed table (or, with op[0] zero, drops
 
 Listed in `jtbl_00415540`. Calls in other units `func_0014F610` (Alchemy), [`stage_entry_create_data`](game_2AB7A0.md#stage_entry_create_data), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done) and 5 more.
 
-### `script_op_415540_6`
+### `script_op_board_slot_track_setup`
 
 `0x2CC870`, 1008 bytes, asm.
 
-Board opcode not read yet: it sets track slots of stage entries (entry_chain_track_setup) along their chains (entry_link_flags, entry_link_next).
+Board opcode: sets up and starts the track of the stage entry of board slot op[0] (and of the entry chained after it when that one follows, link flag 2) with the mode op[1].
+
+- op[2] says which optional operands follow: 0x01 an s16 start frame (default 0), 0x02 an s16 fallback for the end time, 0x04 an s16 for the track's 0x90 (default 0), 0x08 an s16 end time (when absent: -2 if mode & 3 and the 0x90 value are 0, else the 0x02 value or -1), 0x10 a byte for the range end and 0x20 an s16 speed in percent (default 100).
+
+- With a valid slot it calls Track::setup (slot 0x24: arg 0, mode, start, 0x90, end time, range end) on the chained entry (entry_chain_track_setup) and on the entry's own track, then sets the speed (entry_chain_set_speed, Track::setSpeed).
 
 Listed in `jtbl_00415540`. Calls in other units [`entry_chain_track_setup`](game_2C3500.md#entry_chain_track_setup), [`entry_link_flags`](game_2C3500.md#entry_link_flags), [`entry_link_next`](game_2C3500.md#entry_link_next), [`entry_chain_set_speed`](game_2C3500.md#entry_chain_set_speed).
 

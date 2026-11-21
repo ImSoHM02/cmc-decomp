@@ -62,7 +62,7 @@ public:
     virtual void setTime(s64 time);
 };
 
-/* The derived track of vtable __vt__10TimedTrack (constructor func_00331340). */
+/* The derived track of vtable __vt__10TimedTrack (constructor timed_track_init). */
 class TimedTrack : public Track {
 public:
     /* 0xA8 */ igRef<TimeTarget> target;
@@ -120,7 +120,7 @@ public:
     AnimHolder();
 };
 
-/* The derived track of vtable __vt__9AnimTrack (constructor func_00331C80). */
+/* The derived track of vtable __vt__9AnimTrack (constructor anim_track_init). */
 class AnimTrack : public Track {
 public:
     /* 0xA8 */ igRef<AnimHolder> holder;
@@ -372,7 +372,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", refarray_copy);
  * a new igDataPumpInfo list at 0x08; then the vtable __vt__5Track, empty references, the node taken
  * into ref0C, two new igAttrLists at 0x30/0x34, speed 1.0, colour 0xFF 0xFF 0xFF 0x80, unk2C -1,
  * no cue lists, and the node's shaders collected into the buffers at 0x54 (shaderbuf_collect). */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EB50);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_init);
 
 #ifdef NON_MATCHING
 /* The base track's destructor: the compiler stores the base vtable, then reset(); the
@@ -558,7 +558,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_play_cues);
 
 /* Constructs a TimedTrack: the base Track (track_init), then the vtable __vt__10TimedTrack, a new
  * igTimeTransform and the length of the node tree's animations (node_tree_anim_duration). */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331340);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", timed_track_init);
 
 /* Sets the track's object reference at 0x10. */
 void func_003314F0(Track *track, igObjectRef *ref) {
@@ -632,7 +632,7 @@ void track_resume(TimedTrack *track) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", timed_track_update);
 
 /* Constructs an AnimTrack: the base Track (track_init), then the vtable __vt__9AnimTrack. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331C80);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_init);
 
 /* The animation track's reset (slot 0x8 of __vt__9AnimTrack): the base reset, drop the holder, and
  * stop the animations on the track itself. */

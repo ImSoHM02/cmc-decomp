@@ -488,7 +488,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0021CA90` | `ig_resolve_opened_file_name` | function | alchemy/alchemy_1DDC30 | tagref2 |
 | `func_002BAAE0` | `script_op_4151F0_12` | function | game/game_2B7750 | namefill1 |
 | `func_002BAB00` | `script_op_4151F0_13` | function | game/game_2B7750 | namefill1 |
-| `func_002BC270` | `script_op_415250_19` | function | game/game_2BB7A0 | namefill1 |
 | `func_002BD3E0` | `script_op_4152E0_0` | function | game/game_2BB7A0 | namefill1 |
 | `func_002BD980` | `script_op_4152E0_2` | function | game/game_2BB7A0 | namefill1 |
 | `func_002BDCB0` | `script_op_4152E0_3` | function | game/game_2BB7A0 | namefill1 |
@@ -506,7 +505,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002C6A70` | `script_op_415470_22` | function | game/game_2C3500 | namefill1 |
 | `func_002C80D0` | `script_op_415500_1` | function | game/game_2C3500 | namefill1 |
 | `func_002CB310` | `script_op_415500_11` | function | game/game_2C3500 | namefill1 |
-| `func_002CC870` | `script_op_415540_6` | function | game/game_2CB350 | namefill1 |
 | `func_002CCDF0` | `script_op_415540_8` | function | game/game_2CB350 | namefill1 |
 | `func_002CCEE0` | `script_op_415540_9` | function | game/game_2CB350 | namefill1 |
 | `func_002CCF20` | `script_op_415540_10` | function | game/game_2CB350 | namefill1 |
@@ -522,8 +520,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002D18F0` | `script_op_4155F0_62` | function | game/game_2CF6A0 | namefill1 |
 | `func_002D1C60` | `script_op_4155F0_72` | function | game/game_2CF6A0 | namefill1 |
 | `func_002D2D90` | `script_op_415750_2` | function | game/game_2D2310 | namefill1 |
-| `func_002D4510` | `script_op_415750_6` | function | game/game_2D2310 | namefill1 |
-| `func_002D4890` | `script_op_415750_7` | function | game/game_2D2310 | namefill1 |
 | `func_002D4DB0` | `script_op_415750_15` | function | game/game_2D2310 | namefill1 |
 | `func_002D6680` | `script_op_4157B0_10` | function | game/game_2D2310 | namefill1 |
 | `func_002D8DA0` | `script_op_4157B0_21` | function | game/game_2D2310 | namefill1 |
@@ -623,7 +619,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0037AE80` | `script_op_4171B0_14` | function | game/game_378090 | namefill1 |
 | `func_0037AEF0` | `script_op_4171B0_15` | function | game/game_378090 | namefill1 |
 | `func_0037D170` | `script_op_4174A0_8` | function | game/game_378090 | namefill1 |
-| `func_0037F3A0` | `script_op_4174A0_29` | function | game/game_37E970 | namefill1 |
 | `func_00386950` | `script_op_4594B0_40` | function | game/game_385700 | namefill1 |
 | `func_00388900` | `script_op_4594B0_62` | function | game/game_385700 | namefill1 |
 | `func_0038A0B0` | `script_op_4594B0_72` | function | game/game_385700 | namefill1 |
@@ -702,8 +697,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003A7460` | `script_op_4243C0_22` | function | game/game_3A63C0 | namefill1 |
 | `func_003A9250` | `script_op_4243C0_35` | function | game/game_3A63C0 | namefill1 |
 | `func_003A9260` | `script_op_4243C0_36` | function | game/game_3A63C0 | namefill1 |
-| `func_003AA860` | `script_op_4243C0_54` | function | game/game_3A63C0 | namefill1 |
-| `func_003AADE0` | `script_op_4243C0_56` | function | game/game_3A63C0 | namefill1 |
 | `func_003AB200` | `script_op_4243C0_59` | function | game/game_3A63C0 | namefill1 |
 | `func_003AB270` | `script_op_4243C0_60` | function | game/game_3A63C0 | namefill1 |
 | `func_003AB870` | `script_op_4243C0_61` | function | game/game_3A63C0 | namefill1 |
@@ -4811,3 +4804,15 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `ScriptStateCopy` | `ScriptThread` | type | - | typename9 |
 | `UnkAngleTable` | `AngleTable` | type | - | typename9 |
 | `UnkVarBlock` | `ScriptVarBlock` | type | - | typename9 |
+| `script_op_415250_19` | `script_op_anim2d_set_play_marks` | function | game/game_2BB7A0 | bigname13 |
+| `script_op_4243C0_54` | `script_op_actors_attach_to_entry_nodes` | function | game/game_3A63C0 | bigname13 |
+| `script_op_4243C0_56` | `script_op_actors_detach_nodes` | function | game/game_3A63C0 | bigname13 |
+| `func_003563C0` | `script_op_ring_text_ids_two_before` | function | game/game_353BD0 | bigname13 |
+| `func_0030AE40` | `msg_buf_put_number_capped` | function | game/game_30A050 | bigname13 |
+| `func_0032EB50` | `track_init` | function | game/game_32E630 | bigname13 |
+| `func_00331340` | `timed_track_init` | function | game/game_32E630 | bigname13 |
+| `func_00331C80` | `anim_track_init` | function | game/game_32E630 | bigname13 |
+| `script_op_415540_6` | `script_op_board_slot_track_setup` | function | game/game_2CB350 | bigname13 |
+| `script_op_415750_6` | `script_op_actor_raise_over_cell` | function | game/game_2D2310 | bigname13 |
+| `script_op_415750_7` | `script_op_actor_lower_to_cell` | function | game/game_2D2310 | bigname13 |
+| `script_op_4174A0_29` | `script_op_pick_least_owned_cards` | function | game/game_37E970 | bigname13 |

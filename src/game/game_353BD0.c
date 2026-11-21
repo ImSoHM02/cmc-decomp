@@ -89,7 +89,7 @@ s32 script_op_element_relation(MsgBuf *pkt);
 s32 script_op_element_relation_reverse(MsgBuf *pkt);
  s32 script_op_part_list_page(void);  s32 script_op_part_list_status(MsgBuf *pkt);
 s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *pkt); s32 script_op_slot_row_first_half(void); s32 script_op_slot_row_second_half(void);
- s32 script_op_ring_text_ids(MsgBuf *pkt); s32 func_003563C0(void); s32 script_op_nop_417200_108(void);
+ s32 script_op_ring_text_ids(MsgBuf *pkt); s32 script_op_ring_text_ids_two_before(void); s32 script_op_nop_417200_108(void);
 s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
 s32 func_00357A50(MsgBuf *pkt);  s32 script_op_nop_417200_122(void); s32 script_op_nop_417200_123(void);
 s32 script_op_nop_417200_124(void); s32 script_op_nop_417200_125(void); s32 script_op_nop_417200_126(void); s32 func_00358010(MsgBuf *pkt);
@@ -676,7 +676,7 @@ s32 script_op_ring_text_ids(MsgBuf *pkt) {
  * 0x320-0x323 take the two table bytes of each of the two entries before it, 0x324/0x325 its own
  * bytes from two other tables, 0x330 a fifth table's byte (0x28-0x2D) and 0x326/0x327 the bytes
  * of the entry after it, all wrapping round the ring (msg_buf_put_u16 code, byte). */
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003563C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_ring_text_ids_two_before);
 
 /* Writes 0 in modes 1 and 2 of switch 0x445; in mode 0, 0 when game flag 0x48B is set, else 1; nothing in
  * mode 3. Returns 1. */

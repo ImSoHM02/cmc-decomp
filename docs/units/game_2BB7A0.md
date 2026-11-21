@@ -179,17 +179,17 @@ Listed in `D_00415250`.
 
 Listed in `D_00415250`.
 
-### `script_op_415250_19`
+### `script_op_anim2d_set_play_marks`
 
 `0x2BC270`, 1664 bytes, asm.
 
-Script opcode on the play time of 2D animation item op[0]: sub-op op[1] with a frame number (s16 op[2..3]) turned into a time by the item's factor at 0x54, while g_script_data step is 0.
+Sets the seek target, stop time or loop start of 2D animation item op[0]: sub-op op[1] with a frame number (s16 op[2..3]) turned into a time by the item's factor at 0x54, while g_script_data step is 0.
 
 - 0 and 3 store it as a target at 0xC8 (anim2d_rewind first when the play time 0x4C is already past it), change flag bits (0 clears 0x120000; 3 clears 0x20000 and sets 0x100000) and run anim2d_step_keys when the target lies between the play time and the time at 0xC4.
 
 - 1 stores it at 0xC0; 2 stores it at 0xC4 and clears flag 0x20000 when the frame is outside 0 to the play time.
 
-- 4 rewinds, stores the target at 0xC8, clears 0x100000 and runs anim2d_step_keys. What the three times do inside anim2d_step_keys is not read, so it keeps its placeholder.
+- 4 rewinds, stores the target at 0xC8, clears 0x100000 and runs anim2d_step_keys. anim2d_step_keys reads 0xC8 as a seek target, 0xC4 as a stop time and 0xC0 as a loop start (its comment says how); a negative time is unset.
 
 Listed in `D_00415250`. Calls in other units [`anim2d_set_flags`](game_373860.md#anim2d_set_flags), [`anim2d_step_keys`](game_373860.md#anim2d_step_keys), [`anim2d_rewind`](game_373860.md#anim2d_rewind).
 

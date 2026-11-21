@@ -69,7 +69,7 @@ void actors_clear_marks(void);
 s32 script_op_cursor_cell_side_toggle(void); s32 script_op_jump_if_player0_first(void); s32 script_op_jump4_menu_side(void); s32 script_op_jump_menu_column(void);
 s32 script_op_player_vars_set(void); s32 script_op_jump_cursor_cell_side(void); s32 script_op_bit1_load(void); s32 script_op_menu_values_reset(void);
 s32 script_op_cam_anim_play_table(void); s32 script_op_card_marks_clear(void); s32 script_op_stage_flags_clear(void); s32 script_op_item_marks_rebuild(void);
-s32 script_op_4174A0_29(void); s32 script_op_menu_parts_take(void); s32 script_op_stage_flag_count(void); s32 script_op_stage_values_load(void);
+s32 script_op_pick_least_owned_cards(void); s32 script_op_menu_parts_take(void); s32 script_op_stage_flag_count(void); s32 script_op_stage_values_load(void);
 s32 script_op_two_player_setup_menu(void); s32 script_op_state_copies_alloc(void); s32 script_op_state_copies_free(void); s32 script_op_part_list_build(void);
 s32 script_op_part_lists_free(void); s32 script_op_side_pick_part(void); s32 script_op_state_restore(void); s32 script_op_state_save(void);
 s32 script_op_jump_if_stage_entry(void); s32 script_op_flags_merge_saved(void); s32 script_op_side_pick_clear(void); s32 script_op_nop_4174A0_44(void);
@@ -265,7 +265,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_item_marks_rebuild);
  *   go to menu.values[0..5] as low and high byte pairs; then it does as 1.
  * - 1, 2 and 3 set menu.index to the first, second or third card id.
  * What the eight cards are (an element order, as bit g_player_element suggests) is not checked. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_29);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_pick_least_owned_cards);
 
 /* Script opcode: for the three card ids in g_actor_set.menu.values (byte pairs) takes the first
  * free part record of the card (present, kind 1), as battle_part_take does. Jumps by op[0..1]

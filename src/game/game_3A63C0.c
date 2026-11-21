@@ -1065,7 +1065,7 @@ extern "C" s32 script_op_hit_area_set_value(void) {
  *   actor's matrix relative to it at 0x178, the slot at 0x1C0 and flag 0x400, and stops the
  *   follow of the actor's entry chain. actor_attached_node_update then carries the actor.
  * - Step 2 skips the operands. script_op_actors_detach_nodes lets them go. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_54);
+INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_actors_attach_to_entry_nodes);
 
 #ifdef NON_MATCHING
 extern "C" {
@@ -1124,7 +1124,7 @@ extern "C" s32 pose_follow(Pose *pose, StageEntry *src);
 /* Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops
  * flag 0x400, moves the actor to the position of its entry's next entry and makes that chain
  * follow the entry again (pose_follow). */
-extern "C" s32 script_op_4243C0_56(void) {
+extern "C" s32 script_op_actors_detach_nodes(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
@@ -1160,7 +1160,7 @@ extern "C" s32 script_op_4243C0_56(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_56);
+INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_actors_detach_nodes);
 #endif
 
 extern "C" {

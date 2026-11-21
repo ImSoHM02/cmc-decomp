@@ -114,7 +114,7 @@ void actor_set_alpha(Actor *actor, u8 arg1, s32 arg2, s32 arg3);
 
 s32 script_op_jump_if_selected(void); s32 script_op_jump_on_cursor(void); s32 script_op_markers_release(void); s32 script_op_select_actor(void);
 s32 script_op_board(void); s32 script_op_nop_415540_0(void); s32 script_op_board_show(void); s32 script_op_board_slot_show(void);
-s32 script_op_board_entry_load(void); s32 script_op_board_load(void); s32 script_op_board_parts_load(void); s32 script_op_415540_6(void);
+s32 script_op_board_entry_load(void); s32 script_op_board_load(void); s32 script_op_board_parts_load(void); s32 script_op_board_slot_track_setup(void);
 s32 script_op_board_slots_link(void); s32 script_op_415540_8(void); s32 script_op_415540_9(void); s32 script_op_415540_10(void);
 s32 script_op_415540_11(void); s32 script_op_board_fill_cells(void); s32 script_op_nop_415540_13(void); s32 script_op_nop_415540_14(void);
 s32 script_op_nop_415540_15(void); s32 script_op_board_new_ref(void); s32 script_op_board_highlight_clear(void); s32 script_op_nop_415540_18(void);
@@ -348,7 +348,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_parts_load);
  * - With a valid slot it calls Track::setup (slot 0x24: arg 0, mode, start, 0x90, end time,
  *   range end) on the chained entry (entry_chain_track_setup) and on the entry's own track, then
  *   sets the speed (entry_chain_set_speed, Track::setSpeed). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_415540_6);
+INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slot_track_setup);
 
 #ifdef NON_MATCHING
 /* Reads a list of board slots ended by 0xFF and gives the entry of each slot the list of the

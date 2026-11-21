@@ -68,7 +68,7 @@ s32 script_op_anim2d_start(void); s32 script_op_anim2d_wait_end(void); s32 scrip
 s32 script_op_nop_415250_6(void); s32 script_op_nop_415250_7(void); s32 script_op_anim2d_set_flags(void); s32 script_op_anim2d_move(void);
 s32 script_op_anim2d_scale(void); s32 script_op_anim2d_rotate(void); s32 script_op_anim2d_set_origin(void); s32 script_op_anim2d_set_sort_key(void);
 s32 script_op_anim2d_set_layer(void); s32 script_op_anim2d_move_to_actor(void); s32 script_op_anim2d_set_parent(void); s32 script_op_anim2d_clear_parent(void);
-s32 script_op_nop_415250_18(void); s32 script_op_415250_19(void); s32 script_op_anim2d_set_speed(void); s32 script_op_anim2d_fade_color(void);
+s32 script_op_nop_415250_18(void); s32 script_op_anim2d_set_play_marks(void); s32 script_op_anim2d_set_speed(void); s32 script_op_anim2d_fade_color(void);
 s32 script_op_anim2d_refresh_battle_obj(void); s32 script_op_nop_415250_23(void); s32 script_op_anim2d_set_var(void); s32 script_op_anim2d_test_var_jump(void);
 s32 script_op_anim2d_wait_var(void); s32 script_op_wait_file_queue_alloc(void); s32 script_op_wait_file_queue_free(void); s32 script_op_anim2d_borrow_object(void);
 s32 script_op_nop_415250_30(void); s32 script_op_nop_415250_31(void); s32 script_op_anim2d_exists_jump(void); s32 script_op_anim2d_test_time_jump(void);
@@ -318,7 +318,7 @@ s32 script_op_nop_415250_18(void) {
  * - 4 rewinds, stores the target at 0xC8, clears 0x100000 and runs anim2d_step_keys.
  * anim2d_step_keys reads 0xC8 as a seek target, 0xC4 as a stop time and 0xC0 as a loop start
  * (its comment says how); a negative time is unset. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_19);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_set_play_marks);
 
 /* Sets the play speed of animation op[0] (0xA0) to 100 / op[1..2]. */
 #ifdef NON_MATCHING

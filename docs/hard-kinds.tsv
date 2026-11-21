@@ -238,7 +238,7 @@ game/game_32E630	battle_card_find,func_0032E6C0,refarray_clear,reset__5TrackFv	s
 game/game_32E630	track_check_end	sched		249
 game/game_32E630	track_set_alpha,track_play_cues	type		250
 game/game_32E630	clip_unlock,func_00333900	sched		251
-game/game_32E630	func_0032EB50,func_00331340,func_00331C80,clip_start,light_init,stage_entry_init	compiler	11	252
+game/game_32E630	track_init,timed_track_init,anim_track_init,clip_start,light_init,stage_entry_init	compiler	11	252
 game/game_32E630	anim_track_create_anim	colour		253
 game/game_32E630	func_0032EF00,track_collect_tint_attrs,gfx_attrs_make_transparent,gfx_attrs_undo_transparent,track_apply_tint,track_apply_colors,timed_track_set_frame_range,timed_track_setup,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,update__9AnimTrackFv,camera_path_compare,clip_set_content,clip_load_data,clip_read_infos,func_003347A0,lightset_init,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,scene_lighting_off	struct		254
 game/game_32E630	__dt__5TrackFv	slot		255

@@ -1378,7 +1378,7 @@ s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_effect_defeats_any);
 #endif
 
-/* Keeps an actor on the board node it stands on (unk1B8, an igTransform that script_op_4243C0_54
+/* Keeps an actor on the board node it stands on (unk1B8, an igTransform that script_op_actors_attach_to_entry_nodes
  * finds with a downward ray probe and stores with the actor's matrix relative to it at 0x178);
  * board_actors_frame_update calls it each frame while unk1B8 is set.
  * - Sets the matrix of the actor's entry and of each entry chained after it (0x128) to the node's

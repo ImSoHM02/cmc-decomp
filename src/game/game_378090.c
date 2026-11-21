@@ -783,7 +783,7 @@ extern "C" bool func_002A9B80(void);
 extern "C" {
 extern s32 D_00504120;
 s32 script_op_ring_text_ids(MsgBuf *a, MsgBuf *b, s32 arg);
-void func_003563C0(MsgBuf *a, MsgBuf *b, s32 arg);
+void script_op_ring_text_ids_two_before(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 script_op_ring_choice(void);
 }
 extern "C" s32 script_op_choice_timed(void);
@@ -919,7 +919,7 @@ s32 script_op_ring_choice(void) {
             g_battle_mgr->menus[0]->chosen = index;
             battle_obj_set_msg(g_battle_mgr->objs[0], 0x31F);
             battle_obj_clear_texts(g_battle_mgr->objs[0]);
-            func_003563C0(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
+            script_op_ring_text_ids_two_before(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
             battle_obj_load_msg(g_battle_mgr->objs[0]);
             g_battle_mgr->objs[0]->flags |= 2;
             g_script_data.step = 10;

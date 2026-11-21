@@ -372,7 +372,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030AC60);
  * 0x80 under 0x100 or 0xF0), with 0x7F, the glyph before a rise (script_op_cell_bonus_stat_diffs),
  * in front under 0x2000. When `mark` is not negative its byte follows every glyph (0xFF after the
  * sign glyph). The card and item list windows and script_op_points_panel call it with mark -1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030AE40);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_buf_put_number_capped);
 
 /* Reads 16 bits, low byte first, at the read position and returns them. */
 u16 msg_buf_get_u16(MsgBuf *buf) {
