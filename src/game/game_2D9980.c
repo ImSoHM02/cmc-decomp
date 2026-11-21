@@ -563,6 +563,18 @@ s32 script_op_4157B0_35(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_35);
 #endif
 
+/* Script opcode (2 bytes, 4 with op[0] 2): swaps actor op[1]'s stage entry for the one of its HP variant (the ids of
+ * actor_card_variant_id_pct, or actor_element_variant_id_pct with info bit 3 of byte 0x10, which add
+ * 0x800 or 2 under 50% HP). The HP percent is info hp over maxHp, after the attacker state's damage
+ * (code 0xFB) or its 0x0A (code 0xFC); game flag 0x49A forces hp 1 and maxHp 100. By op[0]:
+ * - 2: clears D_00493870 and steps 4 when the variant must change (state field of info byte 0x11
+ *   0 and under 50%: D_00493878 = 2; above 0 and 50% or more: 0); else jumps by op[2..3].
+ * - 1: waits for stage_clips_loading, creates the variant's entry (stage_entry_create, id | 0x10000)
+ *   into D_00493870 and puts it in the actor's id list at 0x210; then waits for scene_is_built.
+ * - 0: rebinds the actor to that entry (actor_remove, actor_spawn with its owner | 0x80), moving over
+ *   the object linked at 0x128 (actor_reapply_state, pose_follow), its place and angle, then
+ *   actor_show, actor_set_clip(6), actor_set_card and the info state D_00493878. Returns 0x80 while
+ *   waiting, else 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_36);
 
 /* Fits the model of actor code 0x1E to the attack target's card: unless the target's info has

@@ -1264,8 +1264,10 @@ s32 snd_cmd_voice_song_play(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_cmd_voice_song_play);
 #endif
 
-/* Picks by the song group of D_0049D6A8: snd_cmd_voice_set_volume for a voice song (group below 0x80),
- * snd_cmd_song_volume (the driver song volume) otherwise. */
+/* Sound command kind 0x04, the volume of the loaded song: picks by the song group the loaders keep in
+ * D_0049D6A8 (byte 0x12): snd_cmd_voice_set_volume (kind 0x14) for a voice song (group below 0x80),
+ * snd_cmd_song_volume (kind 0x10, the driver song) otherwise. Kinds 0x04-0x07 all pick this way
+ * between kinds 0x10-0x13 and 0x14-0x17. */
 void func_00300EB0(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         snd_cmd_voice_set_volume();
@@ -1274,8 +1276,9 @@ void func_00300EB0(void) {
     }
 }
 
-/* As func_00300EB0 for another command: snd_cmd_voice_song for voice songs, snd_cmd_song for the
- * driver song. */
+/* Sound command kind 0x05 (stereo off or on, pause toggle, stop by byte 1) for the loaded song, picked
+ * as func_00300EB0 picks: snd_cmd_voice_song (kind 0x15) for a voice song, snd_cmd_song (kind 0x11)
+ * for the driver song. */
 void func_00300EF0(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         snd_cmd_voice_song();
@@ -1284,8 +1287,8 @@ void func_00300EF0(void) {
     }
 }
 
-/* As func_00300EB0 for another command: func_00303620 for voice songs, func_00302900 for the
- * driver song. */
+/* Sound command kind 0x06 for the loaded song, picked as func_00300EB0 picks: func_00303620 (kind
+ * 0x16) for voice songs, func_00302900 (kind 0x12) for the driver song. */
 void func_00300F30(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         func_00303620();

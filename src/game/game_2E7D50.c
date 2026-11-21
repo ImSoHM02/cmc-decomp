@@ -783,6 +783,16 @@ extern "C" s32 script_op_nop_415F10_19(void) {
     return 1;
 }
 
+/* Board editor step (jtbl_00415F10 entry 20): a viewer for the animations of the board's stage
+ * entries (the list at g_board 0xE0, count 0xDC). Returns 1 on pad 0x2000 (leaving it), else
+ * 0x80 (runs again next frame).
+ * - The pad (D_00486652) 0x10 and 0x40 step the entry index D_0049BB00 up and down, by 10 with
+ *   0x800 held, wrapping within 0-199.
+ * - 0x4000 starts the chosen entry's track and that of its linked entry (entry_link_next with
+ *   entry_link_flags bit 1) from the start at speed 1 (entry_chain_track_setup,
+ *   entry_chain_set_speed, the track at 0xCC); 0x1000 sets them to speed 0.
+ * - After a change, window 0 of g_battle_mgr shows the index and a mark of 0x40 while the entry's
+ *   track runs, 8 once it ended or when the index has no entry (track_check_end). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_20);
 
 #ifdef NON_MATCHING
