@@ -463,7 +463,75 @@ s32 script_op_state_copies_free(void) {
 /* Script opcode: builds the part list: allocates g_part_counts, g_part_list and g_part_marks, lists
  * the present part records of the side's copy without bit 12, sorts them (sort_run) on a stack
  * actor's values and resets the menu position and count. Jumps by op[0..1] when there are none. */
+extern "C" {
+void sort_alloc(u16 count);
+void sort_add(u16 key, u16 a, u16 b, u8 c);
+void sort_run(s32 a, s32 b, s32 c);
+void sort_read_u16(u16 *out);
+void sort_free(void);
+extern u8 g_battle_player;
+}
+
+#ifdef NON_MATCHING
+s32 script_op_part_list_build(void) {
+    UnkActorTemp tmp;
+    s32 side;
+    s32 count;
+    s32 i;
+    u8 *op;
+    s32 id;
+    UnkActor *actor;
+
+    side = g_battle_player;
+    count = 0;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__7IntListFv(tmp.list);
+    op = &g_script_data.code[g_script_data.pos];
+    tmp.info = &tmp.infoData;
+    actor = (UnkActor *)&tmp;
+    g_part_counts = (PartCounts *)operator_new(0x22);
+    memset(g_part_counts, 0, 0x22);
+    g_part_list = (u16 *)operator_new(0xAF0);
+    memset(g_part_list, 0, 0xAF0);
+    g_part_marks = (PartMark *)operator_new(0x20D0);
+    memset(g_part_marks, 0, 0x20D0);
+    for (i = 0; i < 0x578; i++) {
+        if (g_battle_state_copies.cur[side]->parts[i].present && !g_battle_state_copies.cur[side]->parts[i].flag12) {
+            g_part_list[count] = i;
+            count++;
+        }
+    }
+    if (count == 0) {
+        g_script_data.pos += (s16)((op[1] << 8) | op[0]);
+        __dt__7IntListFv(tmp.list, -1);
+        return 1;
+    }
+    sort_alloc(count);
+    for (i = 0; i < count; i++) {
+        id = g_part_list[i];
+        actor->info->bits10.bit3 = 0;
+        actor->info->owner = side;
+        actor_set_level(actor, g_battle_state_copies.cur[side]->parts[id].unk0_8);
+        actor->info->exp = g_battle_state_copies.cur[side]->parts[id].unk0_1;
+        actor_set_card(actor, (u16)(id / 5), 1);
+        sort_add(id, actor->element, actor->info->id, actor->info->level);
+    }
+    sort_run(0, 0, 1);
+    sort_read_u16(g_part_list);
+    sort_free();
+    g_actor_set.menu.index = 0;
+    g_actor_set.menu.unk10 = 0;
+    g_actor_set.menu.unk04 = 0;
+    g_actor_set.menu.amount = 0;
+    g_actor_set.menu.count = count;
+    g_script_data.pos += 2;
+    __dt__7IntListFv(tmp.list, -1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_part_list_build);
+#endif
 
 /* Script opcode: frees g_shop_card_list and the part lists and clears their pointers. */
 s32 script_op_part_lists_free(void) {
