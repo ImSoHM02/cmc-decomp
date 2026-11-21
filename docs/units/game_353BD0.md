@@ -32,7 +32,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkActorTemp353` |  | A stack copy of an actor with its own card data (game_34A070's UnkActorTemp34A). |
 | `UnkDigitGlyphs` | 0xA | The ten digit glyphs (script_op_part_count_percent copies it to the stack). |
 
 Game headers it includes:

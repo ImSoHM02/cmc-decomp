@@ -8706,7 +8706,7 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x2D64C0` | `script_op_actor_second_entry_show` | guarded 97.1% |  | Sets (op[0] set) or clears actor flag 0x400 on each actor op[1] names and shows or hides its entry at +0x204 (func_00338EA0), placing it on the actor when shown... |  |
 | `0x2D6680` | `script_op_4157B0_10` | asm |  |  |  |
 | `0x2D6A60` | `script_op_parts_reset_starting_set` | asm |  | Resets the player's card parts and item slots and gives the starting set (returns 1). | 6 |
-| `0x2D7320` | `script_op_card_list_sort` | guarded 80.8% |  | Fills D_004933B0 with the present card slots of the side whose turn it is (op[0] < 0x80; 0 also rewinds the cursor D_004934D0) and sorts entries 1.. | 5.1, 7.1, 7.4 |
+| `0x2D7320` | `script_op_card_list_sort` | guarded 84.6% |  | Fills D_004933B0 with the present card slots of the side whose turn it is (op[0] < 0x80; 0 also rewinds the cursor D_004934D0) and sorts entries 1.. | 5.1, 7.1, 7.4 |
 | `0x2D7760` | `actor_delete` | C |  | Deleting destructor of the 0x240-byte actor (board_actors_destroy): destroys the id list at 0x210 and frees the object when flags > 0. | 4.3, 7.1 |
 | `0x2D77C0` | `__ct__9ActorBaseFv` | C |  | Scripted hits without a monster: `script_op_selected_hit` builds a stack actor (constructor `func_002D77C0`, its list at +0x210, card data right behind it at +0... | 7.1, 5.1 |
 | `0x2D7820` | `__ct__11UnkWorldPosFv` | C |  | It calls out-of-line copies of the empty member constructors: `func_002D7840` for the part at 0 (matrix 0x34), `func_002D7830` for the two transforms at 0x80/0x... | 7.1 |
@@ -8718,7 +8718,7 @@ Totals: 11089 functions (9287 C, 979 guarded, 823 asm); 7974 with a purpose, 222
 | `0x2D83F0` | `script_op_card_list_show` | C |  | Shows the actor of the list slot under the cursor (D_004933B0[D_004934D0.index]). |  |
 | `0x2D8430` | `script_op_jump_no_unplaced_cards` | guarded 81.1% |  | Jumps by op[0..1] when the side has no present card whose actor is not on the board. |  |
 | `0x2D8550` | `script_op_actor_read_card` | C |  | Registers 0-3 = 1, actor op[0]'s card id (+0x200 for side 1), its owner \| 0x80, its slot. |  |
-| `0x2D8660` | `script_op_item_list_sort` | guarded 84.9% |  | script_op_card_list_sort for the 50 battle items: lists the present ones in D_004933B0 and sorts them. | 5.1, 7.1 |
+| `0x2D8660` | `script_op_item_list_sort` | guarded 89.7% |  | script_op_card_list_sort for the 50 battle items: lists the present ones in D_004933B0 and sorts them. | 5.1, 7.1 |
 | `0x2D89C0` | `script_op_item_list_toggle` | guarded 93.3% |  | Selects or unselects (flag1) the item under the list cursor, checking flag 0x476 and the player's count and cost limits, and jumps by one of the operand offsets... | 5.1, 7.1 |
 | `0x2D8DA0` | `script_op_4157B0_21` | asm |  | Asm (896 bytes) on g_battle_state and flag numbers; not read in detail. |  |
 | `0x2D9120` | `script_op_list_sort_key_step` | C |  | Steps the list sort key D_004934ED up (op[0] 0) or down (1), wrapping over 0-4, or resets it. | 5.1 |

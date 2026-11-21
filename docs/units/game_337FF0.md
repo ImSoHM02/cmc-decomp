@@ -63,7 +63,7 @@ Game headers it includes:
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/actorlists.h`](../../include/game/actorlists.h): no types.
 - [`game/texture.h`](../../include/game/texture.h): `Texture`.
-- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `UnkLitObject`, `EntryLightSet`.
+- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`.
 - [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 

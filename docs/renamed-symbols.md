@@ -4698,3 +4698,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc8C__19igPsx2VisualContextFi` | `getCapability__19igPsx2VisualContextFi` | function | alchemy/alchemy_1911B0 | avname6 |
 | `vfunc54__22igTransformSequence1_5FR11igMatrix44fl` | `getMatrix__22igTransformSequence1_5FR11igMatrix44fl` | function | alchemy/alchemy_1DDC30 | avname6 |
 | `vfunc94__11igTransformFl` | `updateMatrix__11igTransformFl` | function | alchemy/alchemy_1DDC30 | avname6 |
+| `UnkActorTemp353` | `UnkTempActor` | type | - | typename8 |
+| `UnkLitObject` | `igLightSet` | type | - | typename8 |

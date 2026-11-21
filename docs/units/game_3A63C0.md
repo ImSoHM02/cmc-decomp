@@ -24,7 +24,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 |---|---|---|
 | `CellIdChoices` | 0x10 | Eight cell ids picked by a script operand's low nibble (g_cell_id_choices, script_op_board_cells_from_grid1). |
 | `EntryScale` | 0x10 | The scale script_op_entry_scale_xz passes to xform_scale_from_to: x and z, y fixed at 1. |
-| `BoardTimerCard` | 0x8 | game_3A63C0's view of a board timer record as a placed card's marker. |
+| `BoardTimerCard` | 0x8 | game_3A63C0's view of a board timer record (board.h BoardTimer) as a placed card's marker. Same bits as BoardTimer (its count is `sub`, bits 11-15), but cellX/cellZ span bits 1-10 and the game reads and writes them as one halfword (lhu/sh at 0xFE), which BoardTimer's u8 fields (unk0_1:7, unk1_0:3) cannot; its other users are not yet checked against the u16 form (typename8). |
 | `UnkCardRange` | 0x4 | A card's 4-byte entry at D_00423AC2, picked by the card record's byte 7. |
 
 Game headers it includes:
