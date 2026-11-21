@@ -11,10 +11,12 @@ set -u
 cd "$(dirname "$0")/../.."
 VENV=build/tools-shared/venv
 if [[ -x "$VENV/Scripts/python.exe" ]]; then
-    PY="$VENV/Scripts/python.exe"; NINJA="$VENV/Scripts/ninja.exe"
+    PY="$VENV/Scripts/python.exe"; NINJA="${NINJA:-$VENV/Scripts/ninja.exe}"
 else
-    PY="$VENV/bin/python"; NINJA="$VENV/bin/ninja"
+    PY="$VENV/bin/python"; NINJA="${NINJA:-$VENV/bin/ninja}"
 fi
+# NINJA overrides the venv's ninja: the main checkout's merge passes NINJA=ninja, the one that
+# wrote its build log (a lane's 1.13 and main's 1.12 do not share a log).
 if [[ $# -lt 2 || $# -gt 3 || ! -f "src/$1.c" ]]; then
     echo "usage: bash tools/lane/trycheck.sh UNIT FUNC [DRAFT]   (src/UNIT.c must exist)"
     exit 2
