@@ -225,8 +225,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_move_stage_id_random_
  * flag 0x4D1. Also resolves actor 0xFB and drops the result.
  * - Variant (type) 7, a timed effect: the flag is set and 0x152 given first; sub-kinds 2, 4 and 8
  *   clear it and give 0x153, and kind 5 does so only when neither of its two D_00423AC0 counts is
- *   above 0. These follow actor_effect_apply's add and take kinds, so the flag most likely says
- *   the effect raises the stats.
+ *   above 0. These follow actor_effect_apply's kinds: the flag is set for the effects that help
+ *   the target (stats added, the cost 0x140 lowered by kind 9) and cleared for those that hurt
+ *   it (stats taken, the cost raised by kind 8).
  * - Variant 6: sub-kinds 1, 4, 5, 8 and 9 set the flag and give 0x160 + the highest bit of the
  *   record's mask; 2, 3, 6 and 7 clear it and give 0x168 + that bit.
  * - Any other variant gives 0x150 and leaves the flag. */
@@ -243,12 +244,17 @@ extern UnkCardPair D_00423AC0[];
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: sorts the card of the actor actor_resolve_code(0xFE) by its D_0041AB90 type and
- * sub-type and sets registers 0-2 to 0x83, 0x11 or 0x12, 0; returns 1. Register 1 is set only for
- * types 6 and 7 (type 7 with sub-type bit 0x20 or 0x40 always 0x11) and keeps its old value for
- * the other types. For type 7 sub-type 5 it is 0x11 when either value of the record's
- * D_00423AC0 pair (index at 0x07) is positive, else 0x12, so 0x11 likely marks an effect that
- * raises a value and 0x12 one that lowers it; not checked against the effect texts, so no name. */
+/* Script opcode: sets registers 0-2 to 0x83, 0x11 or 0x12, 0 by whether the card effect of actor
+ * 0xFE (its D_0041AB90 type and sub-type) helps or hurts its target; returns 1. Also resolves
+ * actor 0xFB and drops the result. Register 1 is set only for types 6 and 7 and keeps its old
+ * value for the other types.
+ * - Type 7, the timed effect script_op_card_effect_result starts with the sub-type as the kind
+ *   actor_effect_apply reads: 0x11 for kinds 1 and 3 (add to 0x142/0x14A or 0x144/0x148/0x14C)
+ *   and 9 (lowers the cost 0x140), 0x12 for 2 and 4 (take from those stats) and 8 (raises the
+ *   cost), and for kind 5 0x11 when either count of its D_00423AC0 pair (record byte 0x07) is
+ *   positive, else 0x12. Sub-type bit 0x20 or 0x40 always gives 0x11.
+ * - Type 6: 0x11 for sub-types 1, 4, 5, 8 and 9, 0x12 for 2, 3, 6 and 7 (what these do is not
+ *   read). script_op_card_effect_classify splits the effects the same way into flag 0x4D1. */
 s32 script_op_4243C0_77(void) {
     Actor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
     u8 type;

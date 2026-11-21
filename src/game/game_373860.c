@@ -1097,7 +1097,15 @@ extern "C" void actor_clip_slot_clear(UnkRefSlots *owner, s32 i) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", actor_clip_slot_clear);
 #endif
 
-/* Called by script_op_actor_add and script_op_actor_state; works on the actor's stage entry
- * chain (entry_chain_track_setup, entry_link_flags, clip_object, actor_set_ref). Not read in
- * detail yet. */
+/* Plays object `index` of the actor's clip slot `slot` (actor 0x108) on its stage entry
+ * (g_stage->entries[actor 0x74]) and keeps slot and index at actor 0x11C and 0x120; nothing
+ * happens unless the clip has flag 2 and not 0x20 at its 0x20.
+ * - The entry chained after it (entry_link_next) is paused while its link has flag 2
+ *   (entry_chain_pause), and the entry's own track (0xCC) gets its vtable slot 0x28 call.
+ * - clip_object(clip, index) becomes the entry's reference 0 (actor_set_ref).
+ * - The chained entry (link flag 2, entry_chain_track_setup) and the entry's track are set up
+ *   with Track::setup (slot 0x24: 0, mode, start, the 0x90 value, end, range end), the end
+ *   taken from the fallback when it is negative and the fallback is not.
+ * script_op_actor_add, script_op_actor_state and the board handlers call it (mostly as slot 0,
+ * index 0); game_3239B0 plays the pair kept at actor 0x124 with it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377E30);

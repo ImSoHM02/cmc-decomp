@@ -1200,8 +1200,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_grid_make_model);
  * board_move_range_update and board_move_range_show. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_mark_move_range);
 
-/* Reads the actor's move pattern (0x152) like board_mark_move_range and sets bits 0 and 1 of a byte
- * it writes through a pointer; what script_op_actor_move_to_cell uses the result for is not read yet. */
+/* Follows the actor's move path back from cell (x, z) and reports its steep ends: *flags gets bit 0
+ * when the first step climbs 4 or more height steps above the actor's cell (the climb in *climb)
+ * and bit 1 when the last step drops 4 or more onto (x, z) (the drop in *drop); 0 for the actor's
+ * own cell or a path longer than 8 cells. The path runs through the steps of the actor's move
+ * pattern (g_range_patterns[actor 0x152], dz turned for an owner other than 0) that board_mark_move_range left in
+ * the cells: the step at cell byte 0x06 and the step it continues at 0x08 (0xFF for the first),
+ * with the heights from cell byte 0x0C. script_op_actor_move_to_cell calls it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00362940);
 
 /* Marks the cells the actor can attack with cell flag 0x10: the same walk as board_mark_move_range

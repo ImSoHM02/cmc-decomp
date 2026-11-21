@@ -488,6 +488,12 @@ extern "C" igVec4f *vec4_sub(igVec4f *out, igVec4f *a, igVec4f *b) {
     return out;
 }
 
+/* The stereo pan (0-127, 64 in the middle) of a sound in direction `dir` for a listener facing
+ * `facing`; snd_positional_update calls it twice. dir's y is cleared in place and the rest
+ * normalised (sqrtf); with d the dot product of facing and dir, p = d to the eighth power (plus
+ * d * (d + p) for a negative d; m2c reading) is 1 straight ahead or behind and 0 to the side; the sign of the cross
+ * product's y (func_001DC880) picks the side: 64 * p, or 64 * (1 - p) + 64, clamped to 0-127.
+ * A sound behind the listener (d < 0) also scales *volume, when given, by 1 + 0.2 * d. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F90);
 
 /* Called by snd_update each frame: works on the positional sounds (g_snd_positional, g_snd_positional_count) and the

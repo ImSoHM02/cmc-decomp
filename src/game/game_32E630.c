@@ -1063,11 +1063,20 @@ void func_00333FB0(Clip *clip, igObjectRef *ref) {
  *   igSceneInfo goes to 0x00; the first igActorInfo (unless flag 0x40000000), else the
  *   "_sceneGraph" field of igSceneInfo with the igAnimationDatabase stored at 0x10, is handed to
  *   clip_set_content (which sorts the camera paths); the scene graph goes to 0x04 and to
- *   func_003347A0, which reads its shaders.
+ *   func_003347A0, which prepares its shaders and blend attributes.
  * - Then func_00168E40 and func_00151C80 on the name, igFile's proxy put back from 0x50, the data
  *   at 0x54 freed when flag 0x10 is set, flags 0x14 cleared and 0x100 set; returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_poll_load);
 
+/* Walks a loaded clip's scene graph from node (clip_poll_load and clip_read_infos hand it the graph)
+ * to prepare it for drawing; returns 0.
+ * - An igSimpleShader (exact type) is set to use the render package (setUseRenderPackage(true),
+ *   slot 0xA0), after its _shaderData is tested as an igShaderData (the result is not used).
+ * - An igActor's skinned graph (_appearance->_skin->_skinnedGraph) is walked first.
+ * - In an igAttrSet, each ssBlendFunctionAttr (exact type) with _haveVertexColor set gets the
+ *   set's igMaterialAttr (attrlist_find_type_inherited) as its counted _linkMaterial, the old
+ *   reference released: what node_link_blend_materials does.
+ * - Then the children of any igGroup (an igActor too) are walked. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003347A0);
 
 /* A light's constructor: its position and two colours, an igLightAttr and two
@@ -1288,6 +1297,14 @@ void scene_unlink(StageEntry *scene) {
     scene->next = NULL;
 }
 
+/* Gives every igBillboard (exact type) under node an igTransform child named "billscale" and adds
+ * it once to the entry's node list at 0x114 (func_00161F10), the list whose transforms
+ * stage_entry_update sets from pose words 0x20-0x2C; scene_build calls it. Returns 0.
+ * - A billboard that already has such a child (exact igTransform, name compared with strcmp)
+ *   adds that one.
+ * - Otherwise a new igTransform (ig_transform_instantiate_from_pool) is named "billscale", takes
+ *   the billboard's children (group_wrap_children) and is appended to the list.
+ * - The children of any igGroup are walked the same way. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003360C0);
 
 /* The scene's built flag (2). */
@@ -1346,7 +1363,7 @@ s32 scene_poll_build(StageEntry *scene) {
  * - Builds the light set at 0x10C when missing (lightset_init with 0xC4 and 0xD4), gives it light 0
  *   at (0, 0, -1) with both colours zero (lightset_set_light) and calls slot 0x78 of the object at
  *   0x34 of light 0 (0x58) with 0.
- * - Without the array at 0xD4: 0x110 takes func_00337F00's render list of the object at 0xC0 (kept
+ * - Without the array at 0xD4: 0x110 takes func_00337F00's list of unlit attribute sets under the object at 0xC0 (kept
  *   only if it is an igNode), and 0xC0 takes the reference that call leaves.
  * - With it: 0x110 is a new igNodeList and each of the array's eleven objects goes through
  *   func_00337F00 (the list it returns is released), its slot keeping the object only if it is
@@ -1366,6 +1383,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", entry_tint_init);
  *   0x00-0x30 are kept at 0x7C-0xAC and the flags at 0xEC for the next frame. Returns 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", stage_entry_update);
 
+/* Walks the scene graph from node and appends to list every igAttrSet that holds a disabled
+ * igLightingStateAttr (_enabled clear), clearing D_00503280 when it finds one (the flag's old value
+ * is put back on return); func_00337F00 passes the scene's flags and hands the list to
+ * scene_lighting_off. Returns node.
+ * - An igAttrSet whose ssBlendFunctionAttr blends (SOURCE_ALPHA, ONE) or (ZERO,
+ *   ONE_MINUS_SOURCE_COLOR) gets a new igLightingStateAttr, set disabled, in its attribute list,
+ *   unless flags has bit 0x04000000 (the new attribute does not put the set on the list).
+ * - An igCompiledGraph has igNode slot 0x74 called (drop what was derived from it).
+ * - The children of any igGroup are walked with the same list and flags. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
 
 #ifdef NON_MATCHING
@@ -1404,9 +1430,10 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_lighting_off);
 #endif
 
-/* Builds a scene's render list for the object in `ref` (func_00337A60 fills it with the
- * scene's flags); when the list's first node is the object itself, `ref` moves on to the
- * object's first parent (igNode's getParent, slot 0x58). */
+/* Lists the attribute sets with lighting disabled under the object in `ref` (func_00337A60 with
+ * the scene's flags) and, when there are any, hangs them under the scene's "lighting off" light
+ * state sets (scene_lighting_off); when the list's first node is the object itself, `ref` moves
+ * on to the object's first parent (igNode's getParent, slot 0x58). Returns the list. */
 igNodeList *func_00337F00(StageEntry *scene, igRef<igNode> *ref) {
     igNode *parent;
     igNodeList *list = ig_node_list_instantiate_from_pool(0);

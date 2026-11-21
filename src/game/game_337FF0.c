@@ -593,7 +593,14 @@ void actor_set_blend(UnkActor2 *actor, s32 flags) {
  * board_entry_set_color and script_op_entry_set_color call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_color);
 
-/* Alpha change of an actor (script_op_board_flagged_alpha, track_set_alpha); not read yet. */
+/* Sets the alpha of stage entry `entry` and of every entry after it in its chain (next, 0x128),
+ * the alpha twin of entry_chain_set_color: `alpha` is scaled by the entry's own alpha byte 0x109
+ * (/ 128) and stored in its track's byte 0x43 (track at 0xCC), at once when `frames` is 0 or
+ * else animated over `frames` (anim_start, count (mode & 0xFF) + 1, flags mode >> 8 | 0x8000; old
+ * animations of the byte stopped with anim_stop_in_range unless the flags have 0x1028). With
+ * lists at 0x11C it also calls func_003250A0 (empty) with alpha / 128. The first two entries
+ * are written out; from the third on it goes through track_set_alpha and calls itself on the
+ * next (entry_link_next). Fades of actors, boards and markers call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
 
 /* entry_chain_set_color without the alpha: sets the red, green and blue of stage entry `entry`
