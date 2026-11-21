@@ -1247,9 +1247,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351DC0);
  * arrows 0x8A 0x8B over four, the cursor row's gaps and tint, the 3 digits at g_card_data 0x0E and
  * the element glyph), for ids from 0x11C: the glyph pair is (id - 0x11C) % 56 + 0x10 and 0x14 and
  * the number id + 0x5E. The mark: bit 2 of byte 2 set draws 0x2A 2 with code 0x260 (bit 1 set) or
- * 0x261 and clears bit 2; else bit 1 draws 0x2A 2 0xFFF0 and no bit draws 0xF0 2 0xFFF0. What the
- * ids from 0x11C are (the last 29 of g_card_data's 313) is not read, so the function keeps its
- * placeholder. */
+ * 0x261 and clears bit 2; else bit 1 draws 0x2A 2 0xFFF0 and no bit draws 0xF0 2 0xFFF0.
+ * The ids from 0x11C are the element choice's entries: script_op_element_choice_apply takes the
+ * entry with bit 1 (this mark) and sets g_player_element to its id - 0x11C, and
+ * script_op_selected_choice_element writes the cursor entry's id - 0x11C. Whether other ids from
+ * 0x11C (g_card_data has 29 records past it) ever reach this list is not checked. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351EA0);
 
 /* Player 0's name (g_battle_state.unk8A0) as text after command 0x3F when switch 0x445 is 2, else the halfword 1.

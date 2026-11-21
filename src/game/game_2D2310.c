@@ -1309,6 +1309,17 @@ s32 script_op_actor_second_entry_show(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_second_entry_show);
 #endif
 
+/* Script opcode (8 operand bytes): moves actors onto the board point under them (board_point_at)
+ * when their height is 1 or more off it. Returns 1.
+ * - op[0] picks the actors as other opcodes do: 0xFF all 32, 0x40-0x7F those of owner op[0] - 0x40
+ *   (actor_find_by_owner), else one code (actor_resolve_code); actors not in use or frozen (0x78
+ *   bits 0 and 0x8000) are skipped.
+ * - op[1..2] is the time in frames, op[3..6] the move flags, op[7] a speed. A height step of 1.25,
+ *   or a time of 0, moves in the given time; any other step takes time * |step| / (1.25 * op[7])
+ *   frames.
+ * - Going up in less than the time, the actor first holds still (xform_move_to 0.01 higher, flag
+ *   0x800000) for the rest of the time and then rises (flags | 0x802000), so it ends on time;
+ *   otherwise it makes one move from where it is (xform_move_from_to). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_10);
 
 /* Resets the player's card parts and item slots and gives the starting set (returns 1).
@@ -1873,7 +1884,14 @@ s32 script_op_item_list_toggle(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_item_list_toggle);
 #endif
 
-/* Asm (896 bytes) on g_battle_state and flag numbers; not read in detail. */
+/* Script opcode: fills the 16 battle cards of side g_battle_player (g_battle_state.cards, 0-15 or
+ * 16-31) from the items selected for battle. Returns 1 and reads no operands.
+ * - Clears the side's 16 records; the first becomes card 0x115, present, and in two-player play
+ *   (game flag 0x445 is 2) takes the level nibble and the exp (byte 3) of the first card of the player's
+ *   g_battle_state_copies entry.
+ * - Then every item of the 50 (BattleItem at 0x2D8) that is present and selected (flag1, set by
+ *   script_op_item_list_toggle) adds a present card in order: the item's id and level, its bits
+ *   4-11 at 0x2 as the exp and the item's index as byte 4 (unk4). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_21);
 
 /* Steps the list sort key D_004934ED up (op[0] 0) or down (1), wrapping over 0-4, or resets it. */

@@ -841,9 +841,13 @@ s32 battle_card_parts_missing(u16 id, u8 side) {
  * Last, every actor in a listed group gets bit 7 of byte 0x134. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_find_card_combos);
 
-/* Returns the first side's share, in percent, of both sides' strength: members' info 0x08 summed
- * and scaled by the leader's, plus 0x144, less the other side's 0x142 sum scaled by a cap
- * percentage from the player record's 0x04 (handbook, gamefresh12). */
+/* Returns side 0's share, in percent, of both sides' strength (at least 1 each); func_003C45C0
+ * tries game flag 0x456 both ways when it is 70 or more.
+ * - Per side (slots 0-15, 16-31): the placed members' HP (info 0x08, slots after the leader)
+ *   summed and scaled by the leader's HP over its maximum (0x138), plus the members' 0x144 sum.
+ * - From that it takes the other side's 0x142 sum times that side's cost percentage: 100, or the
+ *   halfword 4 of its BattlePlayer (0x8C8 + side * 0x54) * 100 / its members' 0x140 cost sum
+ *   when that sum reaches the halfword. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395040);
 
 /* Shows the mark of an actor's timed effect (info 0x18, the kind actor_effect_apply reads) as a
