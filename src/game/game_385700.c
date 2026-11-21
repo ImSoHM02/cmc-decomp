@@ -509,7 +509,67 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_parts_count_by_elemen
  * there are none, then empty rows up to a page of 30), sets menu.count to the length, and with
  * op[0] keeps menu.index (moved back a page at a time to fit) and its page start in unk04, else
  * resets the index. */
+#ifdef NON_MATCHING
+s32 script_op_parts_list_by_element(void) {
+    u8 *op = g_script_data.code + g_script_data.pos;
+    s32 n = 0;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 rows;
+
+    for (i = 0; i < 0x118; i++) {
+        if (g_card_data[i].element == g_actor_set.menu.values[0]) {
+            for (j = 0; j < 5; j++) {
+                if (g_battle_state.parts[i * 5 + j].present && !g_battle_state.parts[i * 5 + j].flag12) {
+                    k = 0;
+                    for (j = 0; j < 5; j++) {
+                        if (g_battle_state.parts[i * 5 + j].present && !g_battle_state.parts[i * 5 + j].flag12) {
+                            g_part_list[n++] = i * 5 + j;
+                            k++;
+                        }
+                    }
+                    for (; k < 5; k++) {
+                        g_part_list[n++] = 0xFFFF;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    if (n == 0) {
+        g_part_list[n++] = 0xFFFF;
+        g_part_list[n++] = 0xFFFF;
+        g_part_list[n++] = 0xFFFF;
+        g_part_list[n++] = 0xFFFF;
+        g_part_list[n++] = 0xFFFF;
+    }
+    rows = n / 5 % 6;
+    if (rows > 0) {
+        for (; rows < 6; rows++) {
+            g_part_list[n++] = 0xFFFF;
+            g_part_list[n++] = 0xFFFF;
+            g_part_list[n++] = 0xFFFF;
+            g_part_list[n++] = 0xFFFF;
+            g_part_list[n++] = 0xFFFF;
+        }
+    }
+    if (op[0] == 0) {
+        g_actor_set.menu.index = 0;
+        g_actor_set.menu.count = n;
+    } else {
+        g_actor_set.menu.count = n;
+        while (g_actor_set.menu.index >= g_actor_set.menu.count) {
+            g_actor_set.menu.index -= 30;
+        }
+        g_actor_set.menu.unk04 = g_actor_set.menu.index / 30 * 30;
+    }
+    g_script_data.pos += 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_parts_list_by_element);
+#endif
 
 /* Pad bits 0x400 and 0x800 step menu.values[0] (the element filter, 0-7) down and up, wrapping;
  * jumps by op[0..1] when it changed. */
