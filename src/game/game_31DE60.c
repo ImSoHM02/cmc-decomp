@@ -6,6 +6,7 @@
 #include "alchemy/igPrimLengthArray.h"
 #include "alchemy/igAttrSet.h"
 #include "alchemy/igFrustCullTraversal.h"
+#include "alchemy/igSorter.h"
 #include "alchemy/igLongTimer.h"
 #include "alchemy/igAlphaStateAttr.h"
 #include "alchemy/igAlphaFunctionAttr.h"
@@ -95,8 +96,8 @@ void anim2d_draw(void *object);
 void layer2d_draw_wave_unit(Layer2DUnit *unit);
 
 void func_00161B00(void *list, void *item);
-void ig_frust_cull_traversal_set_outer_frust_cull_scale(UnkAttr *attr, f32 value);
-void ig_frust_cull_traversal_set_outer_scissor_window_scale(UnkAttr *attr, f32 value);
+bool ig_frust_cull_traversal_set_outer_frust_cull_scale(igFrustCullTraversal *traversal, f32 scale);
+bool ig_frust_cull_traversal_set_outer_scissor_window_scale(igFrustCullTraversal *traversal, f32 scale);
 void func_001EA350(void);
 void func_0010A3D0(void);
 /* __dt__17igRef<9igAttrSet>Fv (0x227E90, alchemy_1DDC30's copy); C can't spell the name. */
@@ -868,23 +869,23 @@ void scene_create_traversals(Scene *scene) {
         }
         if (scene->attrs[i] == NULL) {
             igMemoryPool *pool = g_pool_set->pool;
-            UnkAttrState *state;
+            igSorter *state;
             u32 mask;
             if (scene->attrs[i]._ptr) {
                 igObjectRef::release(scene->attrs[i]._ptr);
             }
-            scene->attrs[i]._ptr = (UnkAttr *)igFrustCullTraversal::instantiateFromPool(pool);
+            scene->attrs[i]._ptr = igFrustCullTraversal::instantiateFromPool(pool);
             scene->attrs[i]->vfunc68(scene->context);
             ig_frust_cull_traversal_set_outer_frust_cull_scale(scene->attrs[i], 1.2f);
             ig_frust_cull_traversal_set_outer_scissor_window_scale(scene->attrs[i], 1.2f);
-            scene->attrs[i]->flagsE4 |= 0x200;
-            state = scene->attrs[i]->state;
+            scene->attrs[i]->_modeMask |= 0x200;
+            state = scene->attrs[i]->_sorter;
             mask = g_traversal_masks[i];
             if (mask) {
-                state->flags |= mask;
-                state->mode = 1;
+                state->_mode |= mask;
+                state->_transparencyDrawMode = 1;
             } else {
-                state->flags &= ~1;
+                state->_mode &= ~1;
             }
         }
         scene->unkF8[i] = 0;
@@ -905,29 +906,29 @@ void scene_release_traversals(Scene *scene) {
 
 /* Applies g_traversal_masks's mask to traversal `index` with mode 1. */
 void scene_traversal_set_mode1(Scene *scene, s32 index) {
-    UnkAttr *attr = scene->attrs[index];
-    UnkAttrState *state;
+    igFrustCullTraversal *attr = scene->attrs[index];
+    igSorter *state;
     index = g_traversal_masks[index];
-    state = attr->state;
+    state = attr->_sorter;
     if (index) {
-        state->flags |= index;
-        state->mode = 1;
+        state->_mode |= index;
+        state->_transparencyDrawMode = 1;
     } else {
-        state->flags &= ~1;
+        state->_mode &= ~1;
     }
 }
 
 /* Applies g_traversal_masks's mask to traversal `index` with mode 2. */
 void scene_traversal_set_mode2(Scene *scene, s32 index) {
-    UnkAttr *attr = scene->attrs[index];
-    UnkAttrState *state;
+    igFrustCullTraversal *attr = scene->attrs[index];
+    igSorter *state;
     index = g_traversal_masks[index];
-    state = attr->state;
+    state = attr->_sorter;
     if (index) {
-        state->flags |= index;
-        state->mode = 2;
+        state->_mode |= index;
+        state->_transparencyDrawMode = 2;
     } else {
-        state->flags &= ~1;
+        state->_mode &= ~1;
     }
 }
 
@@ -936,13 +937,13 @@ void scene_traversal_set_mode2(Scene *scene, s32 index) {
 void scene_traversals_reset(Scene *scene) {
     s32 i;
     for (i = 0; i < 11; i++) {
-        UnkAttrState *state = scene->attrs[i]->state;
+        igSorter *state = scene->attrs[i]->_sorter;
         u32 mask = g_traversal_masks[i];
         if (mask) {
-            state->flags |= mask;
-            state->mode = 1;
+            state->_mode |= mask;
+            state->_transparencyDrawMode = 1;
         } else {
-            state->flags &= ~1;
+            state->_mode &= ~1;
         }
     }
 }
@@ -953,15 +954,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_traversals_reset);
 /* Applies g_traversal_masks's mask to traversal `index` with mode 0. */
 #ifdef NON_MATCHING
 void scene_traversal_set_mode0(Scene *scene, s32 index) {
-    UnkAttr *attr = scene->attrs[index];
+    igFrustCullTraversal *attr = scene->attrs[index];
     u32 mask = g_traversal_masks[index];
-    UnkAttrState *state = attr->state;
+    igSorter *state = attr->_sorter;
     if (mask) {
-        state->flags |= mask;
+        state->_mode |= mask;
     } else {
-        state->flags &= ~1;
+        state->_mode &= ~1;
     }
-    state->mode = 0;
+    state->_transparencyDrawMode = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_traversal_set_mode0);
