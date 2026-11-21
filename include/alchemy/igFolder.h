@@ -17,7 +17,7 @@ class igStringObj; /* hand: rename20 */
 class igFolder : public igObject {
 public:
     IG_DECLARE_META(igFolder)
-    virtual igRef<igStringObj> vfunc54(const char* name); /* 0x54: new string formatted from _folderName and name (D_00429EB8) */ /* hand: rename20 */
+    virtual igRef<igStringObj> vfunc54(const char* name); /* 0x54 getFilePath (avname10): new string "_folderName/name" (D_00429EB8) */ /* hand: rename20 */
     virtual igRef<igStringRefList> vfunc58(); /* 0x58 */ /* hand: alch192, igPsx2Folder fills an igStringRefList from fioDopen */
     virtual igRef<igStringRefList> vfunc5C(); /* 0x5C */ /* hand: alch192, as 0x58 */
     virtual igRef<igStringRefList> vfunc60(); /* 0x60 */ /* hand: alch192, as 0x58 */
