@@ -22,11 +22,11 @@ public:
     virtual igResult setMaxCount(unsigned int maxCount) = 0; /* 0x68 pure (0 in the vtable): sets _maxCount */ /* hand: alch63 */
     virtual unsigned int getMaxCount() = 0; /* 0x6C */ /* hand: alch10 */
     virtual unsigned int vfunc70() = 0; /* 0x70 pure (0 in the vtable): current count */ /* hand: alch64 */
-    virtual igResult vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual igResult vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual igResult vfunc7C(bool wait) = 0; /* 0x7C pure (0 in the vtable) */ /* hand: alch102 ruled igResult(bool wait) */
-    virtual igResult vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual igResult vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
+    virtual igResult vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult; avname5: SignalSema, the release after 0x7C(true); name (signal) held with 0x7C's */
+    virtual igResult vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult; avname5: iSignalSema, 0x74 from an interrupt handler */
+    virtual igResult vfunc7C(bool wait) = 0; /* 0x7C pure (0 in the vtable) */ /* hand: alch102 ruled igResult(bool wait); avname5: WaitSema when wait, else PollSema; the name wait waits for rename.py, which counts the parameter `wait` as a member */
+    virtual igResult vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult; avname5: iPollSema */
+    virtual igResult vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult; avname5: WaitSema without 0x7C's thread bookkeeping */
 };
 
 /* hand: alch228, moved here by alch229 (ruled provisionally). A scoped lock on an igSemaphore:

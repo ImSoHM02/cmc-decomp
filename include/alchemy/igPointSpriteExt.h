@@ -27,7 +27,7 @@ public:
     virtual void setSpriteSize(float arg); /* 0x7C */ /* hand: alch12 */
     virtual void setSpriteSizeSpace(IG_GFX_SPRITE_SIZE_SPACE arg); /* 0x80 */ /* hand: alch12 */
     virtual int vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access); /* 0x84 */ /* hand: sig3; sig8: returns the byte size; igPsx2PointSpriteExt passes them to igVertexArray::vfunc58 */
-    virtual void vfunc88(int index, const igVec3f* value); /* 0x88 hand: alch42 */
+    virtual void vfunc88(int index, const igVec3f* value); /* 0x88 hand: alch42; avname5: 0x88-0xA8 mirror igVertexArray's position, colour and texture-coordinate accessors per sprite */
     virtual void vfunc8C(int index, igVec3f* value); /* 0x8C hand: alch42 */
     virtual void vfunc90(int index, unsigned int color); /* 0x90 hand: alch42 */
     virtual void vfunc94(int index, const igVec4f* color); /* 0x94 hand: alch42 */

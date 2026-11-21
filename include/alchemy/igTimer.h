@@ -13,7 +13,7 @@
 class igTimer : public igObject {
 public:
     IG_DECLARE_META(igTimer)
-    virtual double vfunc54() = 0; /* 0x54 */ /* hand: alch72, seconds from 0x58 */
+    virtual double vfunc54() = 0; /* 0x54 */ /* hand: alch72, seconds from 0x58; avname5: 0x54-0x8C named on igLongTimer, nanosecond slots plain, double ones ...Seconds; 0x58 is the 108 ns tick of the EE timer (bus clock / 16) */
     virtual long vfunc58() = 0; /* 0x58 */ /* hand: alch10; long from 0x54 (alch72) */
     virtual double vfunc5C() = 0; /* 0x5C */ /* hand: alch72, seconds from 0x60 */
     virtual long vfunc60() = 0; /* 0x60 */ /* hand: alch9 */
