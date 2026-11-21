@@ -19356,12 +19356,12 @@ int igMemoryFile::write(const void* buffer, int size, int count) {
     return -1;
 }
 
-/* Memory files are read-only: printf returns -1. */
+/* Memory files have no formatted input: scanf returns -1. */
 int igMemoryFile::scanf(const char* format, ...) {
     return -1;
 }
 
-/* Memory files are read-only: this printf form returns -1 too. */
+/* Memory files are read-only: printf returns -1. */
 int igMemoryFile::printf(const char* format, ...) {
     return -1;
 }

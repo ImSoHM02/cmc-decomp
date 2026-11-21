@@ -39,13 +39,13 @@ public:
     virtual bool trim(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand: alch20, report5 */
     virtual bool vfunc68(); /* 0x68 (func_00152920): ignores this; 1 when any pool in D_00470AB8 or D_00470AB0 answers both 0x7C and 0x64 (alch236) */ /* hand: igref1 */
     virtual int vfunc6C() = 0; /* 0x6C */ /* hand: alch10 */
-    virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc70() = 0; /* 0x70 activate (avname7): clears the statistics and sets _isActive */ /* hand: igref1 */
+    virtual void vfunc74() = 0; /* 0x74 reset (avname7): clears the statistics and empties the pool's memory (stack, arena state) */ /* hand: igref1 */
+    virtual void vfunc78() = 0; /* 0x78 deactivate (avname7): clears _isActive, most pools after a reset */ /* hand: igref1 */
     virtual bool getIsActive() = 0; /* 0x7C */ /* hand: alch10 */
     virtual igResult vfunc80(bool enable); /* 0x80 */ /* hand: alch20 */ /* hand: rename8 */
-    virtual igResult vfunc84(unsigned long size) = 0; /* 0x84 */ /* hand: alch20 */
-    virtual unsigned long vfunc88() = 0; /* 0x88 */ /* hand: alch20 */
+    virtual igResult vfunc84(unsigned long size) = 0; /* 0x84 setSize (avname7): only igMallocMemoryPool stores it; the others fail */ /* hand: alch20 */
+    virtual unsigned long vfunc88() = 0; /* 0x88 getSize (avname7): the pool's size (malloc _size, stack _totalSize, the arena's size, alias 0) */ /* hand: alch20 */
     virtual igResult setAlignment(unsigned short alignment) = 0; /* 0x8C */ /* hand: alch20 */
     virtual unsigned short getAlignment() = 0; /* 0x90 */ /* hand: alch10 */
     virtual igResult setElementSize(unsigned int elementSize) = 0; /* 0x94 */ /* hand: alch20 */
