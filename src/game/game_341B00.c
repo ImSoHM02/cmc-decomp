@@ -1309,7 +1309,10 @@ s32 func_00349090(MsgBuf *pkt) {
     return 1;
 }
 
-/* Card 0x115's name has one message per side and rank (level below 3, 6, 8 or above). */
+/* Battle screen op 23: a box sized to the current actor's (code 0xFE) monster name (message
+ * group 2 at Actor_cardRecordId, the record that gives card 0x115 one name per side and rank; the
+ * first of its widths adds 8 except for records 0x1E and 0x21), then that card's effect text ids
+ * and numbers through func_00347920. Returns 1. */
 s32 func_00349300(MsgBuf *pkt, s32 arg1) {
     s32 width;
     s32 text;
