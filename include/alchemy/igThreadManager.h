@@ -18,9 +18,9 @@ class igThread; /* alch131 */
 class igThreadManager : public igObject {
 public:
     IG_DECLARE_META(igThreadManager)
-    virtual igThread* vfunc54() = 0; /* 0x54 the calling thread's igThread (igPsx2ThreadManager: found in _threadList by GetThreadId) */ /* hand: sig15 */
-    virtual void vfunc58(igThread* thread); /* 0x58 adds a thread to _threadList (alch131) */
-    virtual void vfunc5C(igThread* thread); /* 0x5C removes a thread from _threadList under _sema (no release) */ /* hand: rename14 */
+    virtual igThread* vfunc54() = 0; /* 0x54 getCurrentThread (avname11): the calling thread's igThread (igPsx2ThreadManager: found in _threadList by GetThreadId) */ /* hand: sig15 */
+    virtual void vfunc58(igThread* thread); /* 0x58 addThread (avname11): adds a thread to _threadList with a reference, under _sema (alch131) */
+    virtual void vfunc5C(igThread* thread); /* 0x5C removeThread (avname11): removes a thread from _threadList under _sema (no release) */ /* hand: rename14 */
     virtual void construct(); /* 28: func_0016DA70 (vtab2) */
     igNonRefCountedThreadList* _threadList; /* 0x08 igObjectRefMetaField */
     igSemaphore* _sema; /* 0x0C igObjectRefMetaField */
