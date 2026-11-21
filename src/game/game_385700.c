@@ -273,8 +273,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_list_build);
  *   money would still cover with fewer than five owned (else steps over the operand). */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_toggle_mark);
 
-/* Not read yet (asm): reads the shop card list g_shop_card_list and writes g_money, with game flag
- * counters (flag_get_number, flag_dec_number). */
+/* Buys the marked shop items: for each marked g_shop_card_list entry (unless game flag 0x471)
+ * takes one from its counter flags card * 3 + 0x600 (flag_dec_number), gives the card's first free
+ * part record (state 0xF08, five per card: present, level 1) and, with flag 0x463, also the first
+ * free item record (0x2D8, 50) that it marks as slotted; then g_money -= g_shop_marked_total.
+ * Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_40);
 
 /* Jumps by op[0..1] when no part is marked for sale (g_part_counts->markedCount), else steps over the offset. */
