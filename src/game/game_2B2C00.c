@@ -340,7 +340,7 @@ void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 void func_001DA850(igMatrix44f *m, const igVec3f *axis, f32 angle);
 igResult func_001DB2E0(igMatrix44f *dst, igMatrix44f *src);
 void camera_node_aim(CamNode *cam);
-void func_002B3B80(CamNode *cam);
+void camera_node_orbit(CamNode *cam);
 void camera_node_apply_shake(CamNode *cam);
 }
 extern igVec3f D_004372F8;
@@ -416,7 +416,7 @@ void math_angles_to_direction(igVec4f *out, igVec4f *angles);
  * `distance` behind it by the node's angles, moves the node there (xform_move_to), then builds
  * its matrix: a look-at along the angles' direction, or, when two of the direction's components
  * are zero, the rotation matrix moved to the position, turned half a circle and inverted. */
-extern "C" void func_002B3B80(CamNode *cam) {
+extern "C" void camera_node_orbit(CamNode *cam) {
     igQuaternionf turns[3];
     igQuaternionf q;
     igMatrix44f m;
@@ -471,7 +471,7 @@ extern "C" void func_002B3B80(CamNode *cam) {
     cam->flags &= ~0x10;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3B80);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_orbit);
 #endif
 
 extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);

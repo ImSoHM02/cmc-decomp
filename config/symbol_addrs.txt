@@ -12353,3 +12353,4 @@ ig_ps2_alarm_insert = 0x00260FB0; // type:func
 ig_ps2_alarm_arm_timer = 0x00261070; // type:func
 board_actors_frame_update = 0x00396B30; // type:func
 board_cursor_pick_actor = 0x003AE940; // type:func
+camera_node_orbit = 0x002B3B80; // type:func

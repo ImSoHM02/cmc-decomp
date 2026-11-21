@@ -4391,3 +4391,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc124__12igMemoryPoolFUsPUiPPvPUsUiPCcPCcPCcii` | `allocBlocksTracked__12igMemoryPoolFUsPUiPPvPUsUiPCcPCcPCcii` | function | alchemy/alchemy_1169E0 | avname3 |
 | `vfunc128__12igMemoryPoolFUiPPvUiPCcPCcPCcii` | `freeBlocksTracked__12igMemoryPoolFUiPPvUiPCcPCcPCcii` | function | alchemy/alchemy_1169E0 | avname3 |
 | `script_op_424660_12` | `script_op_side_exp_commit` | function | game/game_3B1960 | cdraft19 |
+| `func_002B3B80` | `camera_node_orbit` | function | game/game_2B2C00 | cdraft20 |
