@@ -964,7 +964,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_bonus_stat_diffs
 
 /* Screen op: the side bonuses of the cursor cell's tile (board_tile_side_bonus), one number per
  * side with the edited one marked (msg_buf_put_digits_marked). The board editor opcode
- * script_op_415F10_13 redraws object 9 with it after each change. */
+ * script_op_415F10_13 redraws object 9 with it after each change. The tile is vars.unk14E, or 9 / 0x30
+ * on boards 9 / 0xE when the cursor cell is blocked. Writes 0 when no side has a bonus; else 1, then
+ * per side its element glyph, a position from D_00416C60 (the layout row for 1-5 sides) and the
+ * bonus in 3 digits, then 0xF0 padding up to five entries (script_op_cell_side_values' layout). */
 #ifdef NON_MATCHING
 extern "C" {
 s32 board_tile_side_bonus(Board *board, s32 tile, s32 side);
