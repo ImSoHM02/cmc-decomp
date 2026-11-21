@@ -114,11 +114,11 @@ public:
     virtual int vfuncD8(int index); /* 0xD8 */ /* hand: alch19 */
     virtual int vfuncDC(int index); /* 0xDC */ /* hand: alch19 */
     virtual float vfuncE0(int index); /* 0xE0 */ /* hand: alch19 */
-    virtual void vfuncE4(igVertexArray* array); /* 0xE4 sets _pVertexArray in igPsx2VisualContext (func_001B5ED0) */ /* hand: igref1 */
-    virtual void vfuncE8(igIndexArray* array); /* 0xE8 */ /* hand: igref1 */
+    virtual void setVertexArray(igVertexArray* array); /* 0xE4 sets _pVertexArray in igPsx2VisualContext (func_001B5ED0) */ /* hand: igref1 */
+    virtual void setIndexArray(igIndexArray* array); /* 0xE8 */ /* hand: igref1 */
     virtual igVertexArray* getVertexArray(); /* 0xEC override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual igIndexArray* getIndexArray(); /* 0xF0 override; signature from igVisualContext */ /* hand: toolsfix6 */
-    virtual void vfuncF4(igPrimLengthArray* array); /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
+    virtual void setStripLengthArray(igPrimLengthArray* array); /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
     virtual void vfuncF8(const igVec4f* color); /* 0xF8 */ /* hand: alch111 sets the current colour */
     virtual void vfuncFC(unsigned int color); /* 0xFC signature from 1027D0's calls */ /* hand: vtab8 (func_001B5CF0) */
     virtual void vfunc100(igVec4f* colour); /* 0x100 the current colour (0x3BC) as four floats scaled from bytes */ /* hand: rename15 */

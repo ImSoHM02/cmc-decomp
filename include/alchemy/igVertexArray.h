@@ -56,10 +56,10 @@ public:
     virtual void setTextureCoord(int unit, int index, const igVec2f* value) = 0; /* 0xC0 hand: alch42; avname5: texture coordinates, _vdata[11 + unit] (format bits 16-19, IG_VERTEX_COMPONENT_TEXCOORD) */
     virtual void getTextureCoord(int unit, int index, igVec2f* value) = 0; /* 0xC4 hand: alch42 */
     virtual igVec2f* getTextureCoordPointer(int unit, int index) = 0; /* 0xC8 */ /* hand: alch19 */
-    virtual void vfuncCC(int index, float value) = 0; /* 0xCC setPointSpriteSize (avname7; 0xD4 the vec2 overload, 0xD0/0xD8 getPointSpriteSize) */ /* hand: alch19; avname5: _vdata[15], format bits 20-21 (IG_VERTEX_COMPONENT_SIZE), the point-sprite size (func_001A6F80); 0xD0-0xD8 its getter and two-float forms, not named yet */
-    virtual float vfuncD0(int index) = 0; /* 0xD0 */ /* hand: alch19 */
-    virtual void vfuncD4(int index, igVec2f value) = 0; /* 0xD4 (by value: every caller passes a fresh copy) */ /* hand: alch19, rename26 */
-    virtual void vfuncD8(int index, igVec2f* value) = 0; /* 0xD8 */ /* hand: alch19 */
+    virtual void setPointSpriteSize(int index, float value) = 0; /* 0xCC setPointSpriteSize (avname7; 0xD4 the vec2 overload, 0xD0/0xD8 getPointSpriteSize) */ /* hand: alch19; avname5: _vdata[15], format bits 20-21 (IG_VERTEX_COMPONENT_SIZE), the point-sprite size (func_001A6F80); 0xD0-0xD8 its getter and two-float forms, not named yet */
+    virtual float getPointSpriteSize(int index) = 0; /* 0xD0 */ /* hand: alch19 */
+    virtual void setPointSpriteSize(int index, igVec2f value) = 0; /* 0xD4 (by value: every caller passes a fresh copy) */ /* hand: alch19, rename26 */
+    virtual void getPointSpriteSize(int index, igVec2f* value) = 0; /* 0xD8 */ /* hand: alch19 */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
     virtual int reconfigure(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0xE0, pure; igVertexArray1_1 rebuilds itself with slot 0x58's arguments and returns its result */ /* hand: sig14 */
     virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */

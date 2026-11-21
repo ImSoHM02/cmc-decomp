@@ -10418,7 +10418,7 @@ void igAliasMemoryPool::setAliasedMemoryPool(igMemoryPool* pool) {
 }
 
 /* Activates the pool: clears the statistics and sets _isActive. */
-void igAliasMemoryPool::vfunc70() {
+void igAliasMemoryPool::activate() {
     _allocedBytes = 0;
     _allocedBytesHigh = 0;
     _nAllocs = 0;
@@ -10428,7 +10428,7 @@ void igAliasMemoryPool::vfunc70() {
 }
 
 /* Resets the pool's statistics. */
-void igAliasMemoryPool::vfunc74() {
+void igAliasMemoryPool::reset() {
     _allocedBytes = 0;
     _allocedBytesHigh = 0;
     _nAllocs = 0;
@@ -10437,8 +10437,8 @@ void igAliasMemoryPool::vfunc74() {
 }
 
 /* Resets the statistics and clears _isActive. */
-void igAliasMemoryPool::vfunc78() {
-    vfunc74();
+void igAliasMemoryPool::deactivate() {
+    reset();
     _isActive = false;
 }
 
@@ -10490,12 +10490,12 @@ igResult igAliasMemoryPool::vfunc80(bool enable) {
 }
 
 /* Not supported by alias pools: fails. */
-igResult igAliasMemoryPool::vfunc84(unsigned long size) {
+igResult igAliasMemoryPool::setSize(unsigned long size) {
     return D_0042B278;
 }
 
 /* Always 0. */
-unsigned long igAliasMemoryPool::vfunc88() {
+unsigned long igAliasMemoryPool::getSize() {
     return 0;
 }
 
@@ -11140,7 +11140,7 @@ extern "C" void func_00135060(igArkCore* core) {
         igCharMetaField::registerClass();
     }
     ((igMemoryRefMetaField*)igMetaField_k_default)->_memType = D_00470450;
-    igMetaField_k_offset->_typeIndex = igMetaField_k_offset->vfunc54()->_internalIndex;
+    igMetaField_k_offset->_typeIndex = igMetaField_k_offset->getTypeField()->_internalIndex;
     core->_poolsReady = true;
     core->_metaObjectCount = core->_metaObjectList->_count;
     core->_metaFieldCount = D_00470AE8->_count;
@@ -11173,7 +11173,7 @@ extern "C" void func_00135060(igArkCore* core) {
 }
 
 /* Returns the int field's type entry D_0046FCC8. */
-igMetaField* igIntMetaField::vfunc54() {
+igMetaField* igIntMetaField::getTypeField() {
     return D_0046FCC8;
 }
 
@@ -11304,14 +11304,14 @@ extern "C" void func_00135790(igArkCore* core) {
         void* block = operator_new(core->_unknown48);
         memset(block, 0, core->_unknown48);
         core->_unknown44->init(block, core->_unknown48, true);
-        core->_unknown44->vfunc84(core->_unknown44->getMaxSize());
+        core->_unknown44->setSize(core->_unknown44->getMaxSize());
         if (core->_unknown70 && core->_unknown71) {
             igEventTracker* tracker = igEventTracker::instantiateFromPool(func_00152170());
             ig_event_tracker_set_capacity(tracker, 0x4000);
             tracker->vfunc54();
             core->_unknown44->setEventTracker(tracker);
         }
-        core->_unknown44->vfunc70();
+        core->_unknown44->activate();
         core->_unknown40->setTemporaryMemoryPool(core->_unknown44);
     }
     func_00166100(core->_registry, 2, "stringPoolStatisticsLevel", &core->_unknown38C, 0, 0);
@@ -11437,7 +11437,7 @@ extern "C" void func_00135FF0(igArkCore* core) {
     igRef<igObject>::release(core->_unknown4C);
     core->_unknown4C = NULL;
     if (core->_unknown44) {
-        core->_unknown44->vfunc78();
+        core->_unknown44->deactivate();
         void* block = core->_unknown44->getRawMemory();
         if (block) {
             core->_unknown44->init(NULL, 0, false);
@@ -11448,14 +11448,14 @@ extern "C" void func_00135FF0(igArkCore* core) {
         core->_unknown44 = NULL;
     }
     if (core->_unknown60) {
-        core->_unknown60->vfunc74();
-        core->_unknown60->vfunc78();
+        core->_unknown60->reset();
+        core->_unknown60->deactivate();
         igRef<igObject>::release(core->_unknown60);
         core->_unknown60 = NULL;
     }
     if (core->_unknown58) {
-        core->_unknown58->vfunc74();
-        core->_unknown58->vfunc78();
+        core->_unknown58->reset();
+        core->_unknown58->deactivate();
         igRef<igObject>::release(core->_unknown58);
         core->_unknown58 = NULL;
     }
@@ -12568,26 +12568,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__19igCompoundMeta
 
 /* Writes each member field's value to memory at the member's place in the compound; returns the
    total size written. */
-int igCompoundMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
+int igCompoundMetaField::valueToMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     int size = 0;
     int count = _fieldList->_count;
     int base = _offset;
     for (int i = 0; i < count; i++) {
         igMetaField* field = ((igMetaField**)_fieldList->_data)[i];
-        size += field->vfuncC0((char*)data + field->_offset - base, (char*)memory + field->_offset - base, directory, swap);
+        size += field->valueToMemory((char*)data + field->_offset - base, (char*)memory + field->_offset - base, directory, swap);
     }
     return size;
 }
 
 /* Reads each member field's value from memory at the member's place in the compound; returns the
    total size read. */
-int igCompoundMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+int igCompoundMetaField::valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     int size = 0;
     int count = _fieldList->_count;
     int base = _offset;
     for (int i = 0; i < count; i++) {
         igMetaField* field = ((igMetaField**)_fieldList->_data)[i];
-        size += field->vfuncC4((char*)data + field->_offset - base, (char*)memory + field->_offset - base, directory, swap);
+        size += field->valueFromMemory((char*)data + field->_offset - base, (char*)memory + field->_offset - base, directory, swap);
     }
     return size;
 }
@@ -12596,7 +12596,7 @@ int igCompoundMetaField::vfuncC4(void* data, void* memory, igDirectory* director
    (slot 0x54). */
 void igCompoundMetaField::endianSwap(void* data, int count) {
     char* element = (char*)data;
-    igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
+    igMetaFieldList* list = ((igCompoundMetaField*)getTypeField())->_fieldList;
     for (int i = 0; i < count; i++) {
         for (int j = 0; j < list->_count; j++) {
             igMetaField* field = ((igMetaField**)list->_data)[j];
@@ -12608,7 +12608,7 @@ void igCompoundMetaField::endianSwap(void* data, int count) {
 
 /* Returns the compound field's type entry D_00470438, whose member field list the parsing,
    printing and swapping slots walk. */
-igMetaField* igCompoundMetaField::vfunc54() {
+igMetaField* igCompoundMetaField::getTypeField() {
     return D_00470438;
 }
 
@@ -12629,7 +12629,7 @@ int igCompoundMetaField::valueFromString(void* value, const char* string, int ar
     int end;
     int start = 0;
     sscanf(string, D_00429A30, &start);
-    igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
+    igMetaFieldList* list = ((igCompoundMetaField*)getTypeField())->_fieldList;
     for (int i = 0; i < list->_count; i++) {
         igMetaField* field = ((igMetaField**)list->_data)[i];
         field->valueFromString((char*)value + field->_offset, string + start, arg);
@@ -12647,7 +12647,7 @@ extern "C" void* func_00160C30(igObject* object, unsigned int count, unsigned in
 igStringRef igCompoundMetaField::valueToString(void* value, int arg) {
     const char* open = D_00429A40;
     const char* close = D_00429A48;
-    igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
+    igMetaFieldList* list = ((igCompoundMetaField*)getTypeField())->_fieldList;
     int count = list->_count;
     igStringRef* strings = (igStringRef*)func_00160C30(this, count, sizeof(igStringRef));
     int length = 9;
@@ -12759,7 +12759,7 @@ igMetaObject* func_0013A0B0(igContext* context, const char* name) {
 /* Returns the context's instance of the extension class named name. A missing one is created
    from the context's pool and kept when its slot 0x68 accepts the context, then its slot 0x6C
    runs; NULL for an unknown name or a refused extension. */
-igContextExt* igContext::vfunc60(const char* name) {
+igContextExt* igContext::getExtension(const char* name) {
     igMetaObject* meta = func_0013A0B0(this, name);
     if (meta == NULL) {
         return NULL;
@@ -19055,7 +19055,7 @@ void igMemoryDirEntry::vfunc94(igIGBFile* file) {
             elements = elements < k ? elements : k;
             dst = chunk + place;
             for (i = 0; i < elements; i++) {
-                type->vfuncC0(src + i * typeSize, dst + i * typeSize, file, file->_endianSwap);
+                type->valueToMemory(src + i * typeSize, dst + i * typeSize, file, file->_endianSwap);
             }
         } else {
             memcpy(chunk + place, src, n);
@@ -19209,7 +19209,7 @@ void igMemoryDirEntry::vfunc78(igIGBFile* file) {
             ((igObjectRefMetaField*)type)->_refCounted = _refCounted;
         }
         for (i = 0; i < count; i++) {
-            type->vfuncC4(data + i * size, data + i * size, file, file->_endianSwap);
+            type->valueFromMemory(data + i * size, data + i * size, file, file->_endianSwap);
         }
         if (isObjectRef) {
             ((igObjectRefMetaField*)type)->_refCounted = saved;
@@ -19935,7 +19935,7 @@ extern "C" igMemoryPool* g_current_mem_pool;
    default pool. */
 extern "C" void func_00153C90(igMemoryPool* pool) {
     pool->vfunc168();
-    pool->vfunc70();
+    pool->activate();
     D_00470AB0 = new igMemoryPoolArray;
     func_0015AAC0(D_00470AB0, pool);
     pool->_countBytes._poolIndex = 0;
@@ -20015,7 +20015,7 @@ igMemoryPool* igNamedPoolTable::vfunc54(int index) {
             this->vfuncC4(index, 1);
             pool = this->_records[index]._key;
             if (pool != NULL && !pool->getIsActive()) {
-                pool->vfunc70();
+                pool->activate();
             }
         }
     }
@@ -20035,7 +20035,7 @@ igMemoryPool* igNamedPoolTable::vfunc58(const char* name) {
                     this->vfuncC4(i, 1);
                     pool = this->_records[i]._key;
                     if (pool != NULL && !pool->getIsActive()) {
-                        pool->vfunc70();
+                        pool->activate();
                     }
                 }
                 return pool;
@@ -20248,8 +20248,8 @@ igResult igNamedPoolTable::vfunc88(int index, igMemoryPoolInfo* info) {
                         record->_object84->_size = ((igArenaMemoryPool*)pool)->getAllocedBytesHighWithOverhead();
                     }
                 }
-                if (pool->vfunc88()) {
-                    record->_object84->_size = pool->vfunc88();
+                if (pool->getSize()) {
+                    record->_object84->_size = pool->getSize();
                 }
             }
             info->_size = record->_object84->_size;
@@ -20342,7 +20342,7 @@ void igNamedPoolTable::vfunc94() {
     igNamedPoolRecord* record = _records;
     for (int i = 0; i < 40; i++, record++) {
         if (record->_key != NULL) {
-            record->_key->vfunc70();
+            record->_key->activate();
         }
     }
     vfunc90(_flags | 8);
@@ -20366,7 +20366,7 @@ void igNamedPoolTable::vfunc98() {
                     func_00170EE0((igArenaMemoryPool*)record->_key);
                 }
             }
-            record->_key->vfunc78();
+            record->_key->deactivate();
         }
     }
     this->vfunc90(this->_flags & ~8);
@@ -20378,7 +20378,7 @@ void igNamedPoolTable::vfunc9C() {
     for (int i = 0; i < 40; i++, record++) {
         igMemoryPool* pool = record->_key;
         if (pool != NULL && (pool->_refCount & 0x7FFFFF) == 1) {
-            pool->vfunc74();
+            pool->reset();
         }
     }
 }
@@ -20604,7 +20604,7 @@ void igNamedPoolTable::vfuncC8(int index) {
                 if (pool->getAllocedBytes()) {
                     pool->vfunc148(NULL);
                 }
-                pool->vfunc78();
+                pool->deactivate();
                 if (record->_flags88 & 1) {
                     record->_flags88 &= ~1;
                     block = pool->getRawMemory();
@@ -20620,7 +20620,7 @@ void igNamedPoolTable::vfuncC8(int index) {
                     record->_flags88 &= ~2;
                     address = pool->getRawMemory();
                     if (address != NULL) {
-                        size = pool->vfunc88();
+                        size = pool->getSize();
                         pool->init(NULL, 0, false);
                         D_00470B60->vfunc2C(address, size);
                     }
@@ -20835,7 +20835,7 @@ igResult igNamedPoolTable::vfuncD8(unsigned int group, int release) {
             if (release) {
                 if (record->_key != NULL) {
                     if (record->_flags8C & 0x2000000) {
-                        record->_key->vfunc74();
+                        record->_key->reset();
                     }
                     if (record->_flags8C & 0x1000000) {
                         this->vfuncC8(i);
@@ -21599,12 +21599,12 @@ void igMemoryRefArrayMetaField::endianSwap(void* data, int count) {
 
 /* Reads the _num elements of the array one by one as igMemoryRefMetaField does; returns the
    bytes used. */
-int igMemoryRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+int igMemoryRefArrayMetaField::valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
     char* start = cur;
     for (int i = 0; i < _num; i++) {
-        cur += igMemoryRefMetaField::vfuncC4(item, cur, directory, swap);
+        cur += igMemoryRefMetaField::valueFromMemory(item, cur, directory, swap);
         item += 4;
     }
     return cur - start;
@@ -21612,12 +21612,12 @@ int igMemoryRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* di
 
 /* Writes the _num elements of the array one by one as igMemoryRefMetaField does; returns the
    bytes written, rounded up to 4. */
-int igMemoryRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
+int igMemoryRefArrayMetaField::valueToMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
     char* start = cur;
     for (int i = 0; i < _num; i++) {
-        cur += igMemoryRefMetaField::vfuncC0(item, cur, directory, swap);
+        cur += igMemoryRefMetaField::valueToMemory(item, cur, directory, swap);
         item += 4;
     }
     return (cur - start + 3) & ~3;
@@ -21944,7 +21944,7 @@ bool igMemoryRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
 /* Reads a memory reference written as a directory index (byte-swapped when swap is set): the
    memory entry's block, or NULL for index -1 or no directory; an untyped field (other than the
    type entry itself) takes the entry's element type. Returns 4. */
-int igMemoryRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+int igMemoryRefMetaField::valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     void** slot = (void**)data;
     if (directory != NULL && *(int*)memory != -1) {
         int index = *(int*)memory;
@@ -22170,7 +22170,7 @@ void igMetaField::vfunc6C() {
    its size from slot 0x5C, a default block through slot 0x84, and the field itself stored in its
    global slot when it has one. */
 extern "C" void func_0015C6B0(igMetaField* field) {
-    igMetaField* base = field->vfunc54();
+    igMetaField* base = field->getTypeField();
     if (base) {
         field->_typeIndex = base->_internalIndex;
     } else {
@@ -22185,7 +22185,7 @@ extern "C" void func_0015C6B0(igMetaField* field) {
 
 /* Returns the field's type entry, D_00470AF0 for the base class; func_0015C6B0 takes the field's
    _typeIndex from its _internalIndex. */
-igMetaField* igMetaField::vfunc54() {
+igMetaField* igMetaField::getTypeField() {
     return D_00470AF0;
 }
 
@@ -22205,19 +22205,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C780);
 /* Reads the object's field from memory placed after a 4-byte word, through slot 0xC4; returns
    the bytes used, the word included, rounded up to 4. */
 extern "C" int func_0015C7D0(igMetaField* field, igObject* object, void* memory, igDirectory* directory, bool swap) {
-    int size = field->vfuncC4((char*)object + field->_offset, (char*)memory + 4, directory, swap) + 4;
+    int size = field->valueFromMemory((char*)object + field->_offset, (char*)memory + 4, directory, swap) + 4;
     return (size + 3) & ~3;
 }
 
 /* Reads the object's field from memory through slot 0xC4; returns the bytes used, rounded up to
    4. */
 extern "C" int func_0015C810(igMetaField* field, igObject* object, void* memory, igDirectory* directory, bool swap) {
-    return (field->vfuncC4((char*)object + field->_offset, memory, directory, swap) + 3) & ~3;
+    return (field->valueFromMemory((char*)object + field->_offset, memory, directory, swap) + 3) & ~3;
 }
 
 /* Reads the field's value: copies _size bytes from memory to data, byte-swapped through slot
    0xC8 when swap is set; returns _size. */
-int igMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+int igMetaField::valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     memcpy(data, memory, _size);
     if (swap) {
         endianSwap(data, 1);
@@ -22227,7 +22227,7 @@ int igMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool 
 
 /* Writes the field's value: copies _size bytes from data to memory, byte-swapped in memory
    through slot 0xC8 when swap is set; returns _size. */
-int igMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
+int igMetaField::valueToMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     memcpy(memory, data, _size);
     if (swap) {
         endianSwap(memory, 1);
@@ -24149,12 +24149,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162460);
 
 /* Reads the _num references of the array one by one as igObjectRefMetaField does; returns the
    bytes used. */
-int igObjectRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+int igObjectRefArrayMetaField::valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
     char* start = cur;
     for (int i = 0; i < _num; i++) {
-        cur += igObjectRefMetaField::vfuncC4(item, cur, directory, swap);
+        cur += igObjectRefMetaField::valueFromMemory(item, cur, directory, swap);
         item += 4;
     }
     return cur - start;
@@ -24269,12 +24269,12 @@ void igObjectRefArrayMetaField::vfunc94(igObject* object, void* source) {
 
 /* Writes the _num references of the array one by one as igObjectRefMetaField does; returns the
    bytes written, rounded up to 4. */
-int igObjectRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
+int igObjectRefArrayMetaField::valueToMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
     char* start = cur;
     for (int i = 0; i < _num; i++) {
-        cur += igObjectRefMetaField::vfuncC0(item, cur, directory, swap);
+        cur += igObjectRefMetaField::valueToMemory(item, cur, directory, swap);
         item += 4;
     }
     return (cur - start + 3) & ~3;
@@ -24393,8 +24393,8 @@ extern "C" void func_00163120(igMetaField* field, igObject* value) {
 
 /* Reads the reference as igRefMetaField does, then counts one reference to the object read when
    the field is ref-counted or destructs; returns the bytes used. */
-int igObjectRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
-    int size = igRefMetaField::vfuncC4(data, memory, directory, swap);
+int igObjectRefMetaField::valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap) {
+    int size = igRefMetaField::valueFromMemory(data, memory, directory, swap);
     if (_refCounted || _destruct) {
         igObject* object = *(igObject**)data;
         if (object != NULL) {
@@ -24991,12 +24991,12 @@ void igRawRefArrayMetaField::endianSwap(void* data, int count) {
 
 /* Reads the _num elements of the array one by one as igRawRefMetaField does; returns the bytes
    used. */
-int igRawRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+int igRawRefArrayMetaField::valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
     char* start = cur;
     for (int i = 0; i < _num; i++) {
-        cur += igRawRefMetaField::vfuncC4(item, cur, directory, swap);
+        cur += igRawRefMetaField::valueFromMemory(item, cur, directory, swap);
         item += 4;
     }
     return cur - start;
@@ -25004,12 +25004,12 @@ int igRawRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* direc
 
 /* Writes the _num elements of the array one by one as igRawRefMetaField does; returns the bytes
    written, rounded up to 4. */
-int igRawRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
+int igRawRefArrayMetaField::valueToMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
     char* start = cur;
     for (int i = 0; i < _num; i++) {
-        cur += igRawRefMetaField::vfuncC0(item, cur, directory, swap);
+        cur += igRawRefMetaField::valueToMemory(item, cur, directory, swap);
         item += 4;
     }
     return (cur - start + 3) & ~3;
@@ -25081,7 +25081,7 @@ void igRefMetaField::vfunc80(igObject* object) {
 
 /* Reads a reference written as a directory index (byte-swapped when swap is set): the entry's
    _ref, or NULL for index -1, a missing entry or no directory. Returns 4. */
-int igRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+int igRefMetaField::valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     void** slot = (void**)data;
     if (directory != NULL && *(int*)memory != -1) {
         int index = *(int*)memory;
@@ -25105,7 +25105,7 @@ int igRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bo
 
 /* Writes a reference as its index in the directory (-1 for NULL), byte-swapped when swap is set;
    returns 4. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__14igRefMetaFieldFPvPvP11igDirectoryb);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToMemory__14igRefMetaFieldFPvPvP11igDirectoryb);
 
 /* Slot 0x50: returns igRefMetaField's meta object. */
 igMetaObject* igRefMetaField::getMeta() {
@@ -26441,12 +26441,12 @@ void igStringArrayMetaField::endianSwap(void* data, int count) {
 
 /* Reads the _num strings of the array one by one as igStringMetaField does; returns the bytes
    used. */
-int igStringArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
+int igStringArrayMetaField::valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
     char* start = cur;
     for (int i = 0; i < _num; i++) {
-        cur += igStringMetaField::vfuncC4(item, cur, directory, swap);
+        cur += igStringMetaField::valueFromMemory(item, cur, directory, swap);
         item += 4;
     }
     return cur - start;
@@ -26454,12 +26454,12 @@ int igStringArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* direc
 
 /* Writes the _num strings of the array one by one as igStringMetaField does; returns the bytes
    written, rounded up to 4. */
-int igStringArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
+int igStringArrayMetaField::valueToMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
     char* start = cur;
     for (int i = 0; i < _num; i++) {
-        cur += igStringMetaField::vfuncC0(item, cur, directory, swap);
+        cur += igStringMetaField::valueToMemory(item, cur, directory, swap);
         item += 4;
     }
     return (cur - start + 3) & ~3;
@@ -26544,11 +26544,11 @@ int igStringMetaField::vfuncBC(igObject* object) {
 
 /* Reads a string value from memory written by slot 0xC0 (a length word, then the characters) and
    returns the bytes used. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__17igStringMetaFieldFPvPvP11igDirectoryb);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueFromMemory__17igStringMetaFieldFPvPvP11igDirectoryb);
 
 /* Writes a string value to memory: its padded length word (byte-swapped when swap is set) and
    the characters padded to 4, or a 0 word for NULL; returns the bytes written. */
-int igStringMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
+int igStringMetaField::valueToMemory(void* data, void* memory, igDirectory* directory, bool swap) {
     char** string = (char**)data;
     char* cur = (char*)memory;
     if (*string != NULL) {
@@ -28629,7 +28629,7 @@ void igArenaMemoryPool::vfunc148(const char* title) {
     int nAllocs = _nAllocs;
     func_00164010(D_0042BFD0, (int)getAllocedBytes(), (int)getAllocedBytesWithOverhead(), (int)getAllocedBytesHigh(), (int)getAllocedBytesHighWithOverhead(),
                   (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)getMaxSize(),
-                  getPreSize(), (int)vfunc88(), getRawMemory(), vfunc198(), vfunc19C(),
+                  getPreSize(), (int)getSize(), getRawMemory(), vfunc198(), vfunc19C(),
                   func_0017C320(this), func_0017C340(this), getPoolIndex(),
                   func_001712D0(flags, sizeof(flags), _poolOptionFlags, func_00130A90()),
                   func_001713F0(checkLevel, sizeof(checkLevel), _heapIntegrityCheckLevel, func_00130B50()),
@@ -28893,7 +28893,7 @@ igResult igArenaMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
 /* Activates the pool: clears the statistics, sets _isActive, turns the allocation lock on when
    option 8 is set, and pre-sizes the arena (allocates and frees 16 bytes) when a pre-size is
    set. Does nothing when already active. */
-void igArenaMemoryPool::vfunc70() {
+void igArenaMemoryPool::activate() {
     if (!_isActive) {
         _allocedBytes = 0;
         _allocedBytesWithOverhead = 0;
@@ -28915,7 +28915,7 @@ void igArenaMemoryPool::vfunc70() {
 
 /* Resets the pool: a fixed arena clears its statistics and zeroes its 0x814-byte arena state; a
    growable one runs func_0017BA70 instead. */
-void igArenaMemoryPool::vfunc74() {
+void igArenaMemoryPool::reset() {
     if (_size != 0) {
         _allocedBytes = 0;
         _allocedBytesWithOverhead = 0;
@@ -28934,10 +28934,10 @@ void igArenaMemoryPool::vfunc74() {
 }
 
 /* Deactivates the pool: clears _isActive and resets it through slot 0x74, when it was active. */
-void igArenaMemoryPool::vfunc78() {
+void igArenaMemoryPool::deactivate() {
     if (_isActive) {
         _isActive = false;
-        vfunc74();
+        reset();
     }
 }
 
@@ -29012,12 +29012,12 @@ igResult igArenaMemoryPool::vfunc80(bool enable) {
 }
 
 /* Not supported by arena pools: fails. */
-igResult igArenaMemoryPool::vfunc84(unsigned long size) {
+igResult igArenaMemoryPool::setSize(unsigned long size) {
     return D_0042B278;
 }
 
 /* Returns the arena state's size word at 0x808 (set to the arena size by init). */
-unsigned long igArenaMemoryPool::vfunc88() {
+unsigned long igArenaMemoryPool::getSize() {
     return _arenaState->_size808;
 }
 
@@ -30504,7 +30504,7 @@ igResult igMallocMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
 }
 
 /* Activates the pool: clears the statistics and the size, and sets _isActive. */
-void igMallocMemoryPool::vfunc70() {
+void igMallocMemoryPool::activate() {
     _allocedBytes = 0;
     _allocedBytesWithOverhead = 0;
     _allocedBytesHigh = 0;
@@ -30540,13 +30540,13 @@ igResult igMallocMemoryPool::vfunc80(bool enable) {
 }
 
 /* Stores the pool size word and succeeds. */
-igResult igMallocMemoryPool::vfunc84(unsigned long size) {
+igResult igMallocMemoryPool::setSize(unsigned long size) {
     _size = size;
     return D_0042B270;
 }
 
 /* Returns the pool size word that slot 0x84 stores. */
-unsigned long igMallocMemoryPool::vfunc88() {
+unsigned long igMallocMemoryPool::getSize() {
     return _size;
 }
 
@@ -31196,7 +31196,7 @@ igResult igStackMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
 
 /* Activates a pool that has its memory: the stack starts empty at the bottom of the block, and
    the size-word table at the last 4-aligned word of it. */
-void igStackMemoryPool::vfunc70() {
+void igStackMemoryPool::activate() {
     if (_rawMemory) {
         _stackPtr = (unsigned int)_rawMemory;
         _nextInt = _stackPtr + _totalSize - 4;
@@ -31207,15 +31207,15 @@ void igStackMemoryPool::vfunc70() {
 
 /* Empties the stack: the stack pointer back to the bottom of the block, the size-word table back
    to its top word. */
-void igStackMemoryPool::vfunc74() {
+void igStackMemoryPool::reset() {
     _stackPtr = (unsigned int)_rawMemory;
     _nextInt = _stackPtr + _totalSize - 4;
     _nextInt -= _nextInt & 3;
 }
 
 /* Empties the stack and clears _isActive. */
-void igStackMemoryPool::vfunc78() {
-    vfunc74();
+void igStackMemoryPool::deactivate() {
+    reset();
     _isActive = false;
 }
 
@@ -31225,12 +31225,12 @@ bool igStackMemoryPool::getIsActive() {
 }
 
 /* Not supported by stack pools: fails. */
-igResult igStackMemoryPool::vfunc84(unsigned long size) {
+igResult igStackMemoryPool::setSize(unsigned long size) {
     return D_0042B278;
 }
 
 /* Returns the size of the pool's memory block. */
-unsigned long igStackMemoryPool::vfunc88() {
+unsigned long igStackMemoryPool::getSize() {
     return _totalSize;
 }
 
@@ -34630,11 +34630,11 @@ void igMallocMemoryPool::destruct() {
 }
 
 /* Does nothing: a malloc pool has no memory of its own to reset. */
-void igMallocMemoryPool::vfunc74() {
+void igMallocMemoryPool::reset() {
 }
 
 /* Deactivates the pool (clears _isActive). */
-void igMallocMemoryPool::vfunc78() {
+void igMallocMemoryPool::deactivate() {
     _isActive = false;
 }
 
@@ -34689,7 +34689,7 @@ igMetaObject* igVirtualCFuncMetaField::getMeta() {
 }
 
 /* Returns the virtual C function field's type entry D_0046F368. */
-igMetaField* igVirtualCFuncMetaField::vfunc54() {
+igMetaField* igVirtualCFuncMetaField::getTypeField() {
     return D_0046F368;
 }
 
@@ -34699,7 +34699,7 @@ igMetaObject* igUnsignedShortMetaField::getMeta() {
 }
 
 /* Returns the unsigned short field's type entry D_0046F378. */
-igMetaField* igUnsignedShortMetaField::vfunc54() {
+igMetaField* igUnsignedShortMetaField::getTypeField() {
     return D_0046F378;
 }
 
@@ -34709,7 +34709,7 @@ igMetaObject* igUnsignedShortArrayMetaField::getMeta() {
 }
 
 /* Returns the unsigned short array field's type entry D_0046F388. */
-igMetaField* igUnsignedShortArrayMetaField::vfunc54() {
+igMetaField* igUnsignedShortArrayMetaField::getTypeField() {
     return D_0046F388;
 }
 
@@ -34719,7 +34719,7 @@ igMetaObject* igUnsignedLongMetaField::getMeta() {
 }
 
 /* Returns the unsigned long (64-bit) field's type entry D_0046F3A0. */
-igMetaField* igUnsignedLongMetaField::vfunc54() {
+igMetaField* igUnsignedLongMetaField::getTypeField() {
     return D_0046F3A0;
 }
 
@@ -34729,7 +34729,7 @@ igMetaObject* igUnsignedLongArrayMetaField::getMeta() {
 }
 
 /* Returns the unsigned long array field's type entry D_0046F3B0. */
-igMetaField* igUnsignedLongArrayMetaField::vfunc54() {
+igMetaField* igUnsignedLongArrayMetaField::getTypeField() {
     return D_0046F3B0;
 }
 
@@ -34739,7 +34739,7 @@ igMetaObject* igUnsignedIntMetaField::getMeta() {
 }
 
 /* Returns the unsigned int field's type entry D_0046F3C8. */
-igMetaField* igUnsignedIntMetaField::vfunc54() {
+igMetaField* igUnsignedIntMetaField::getTypeField() {
     return D_0046F3C8;
 }
 
@@ -34749,7 +34749,7 @@ igMetaObject* igUnsignedIntArrayMetaField::getMeta() {
 }
 
 /* Returns the unsigned int array field's type entry D_0046F3D8. */
-igMetaField* igUnsignedIntArrayMetaField::vfunc54() {
+igMetaField* igUnsignedIntArrayMetaField::getTypeField() {
     return D_0046F3D8;
 }
 
@@ -34759,7 +34759,7 @@ igMetaObject* igUnsignedCharMetaField::getMeta() {
 }
 
 /* Returns the unsigned char field's type entry D_0046F3F0. */
-igMetaField* igUnsignedCharMetaField::vfunc54() {
+igMetaField* igUnsignedCharMetaField::getTypeField() {
     return D_0046F3F0;
 }
 
@@ -34769,7 +34769,7 @@ igMetaObject* igUnsignedCharArrayMetaField::getMeta() {
 }
 
 /* Returns the unsigned char array field's type entry D_0046F400. */
-igMetaField* igUnsignedCharArrayMetaField::vfunc54() {
+igMetaField* igUnsignedCharArrayMetaField::getTypeField() {
     return D_0046F400;
 }
 
@@ -34801,7 +34801,7 @@ igMetaObject* igStructMetaField::getMeta() {
 }
 
 /* Returns the struct field's type entry D_0046F510. */
-igMetaField* igStructMetaField::vfunc54() {
+igMetaField* igStructMetaField::getTypeField() {
     return D_0046F510;
 }
 
@@ -34825,7 +34825,7 @@ igMetaObject* igStringMetaField::getMeta() {
 }
 
 /* Returns the string field's type entry D_0046F588. */
-igMetaField* igStringMetaField::vfunc54() {
+igMetaField* igStringMetaField::getTypeField() {
     return D_0046F588;
 }
 
@@ -34835,7 +34835,7 @@ igMetaObject* igStringArrayMetaField::getMeta() {
 }
 
 /* Returns the string array field's type entry D_0046F5B0. */
-igMetaField* igStringArrayMetaField::vfunc54() {
+igMetaField* igStringArrayMetaField::getTypeField() {
     return D_0046F5B0;
 }
 
@@ -34845,7 +34845,7 @@ igMetaObject* igShortMetaField::getMeta() {
 }
 
 /* Returns the short field's type entry D_0046F5C8. */
-igMetaField* igShortMetaField::vfunc54() {
+igMetaField* igShortMetaField::getTypeField() {
     return D_0046F5C8;
 }
 
@@ -34855,7 +34855,7 @@ igMetaObject* igShortArrayMetaField::getMeta() {
 }
 
 /* Returns the short array field's type entry D_0046F5D8. */
-igMetaField* igShortArrayMetaField::vfunc54() {
+igMetaField* igShortArrayMetaField::getTypeField() {
     return D_0046F5D8;
 }
 
@@ -34870,7 +34870,7 @@ igMetaObject* igRegistry::getMeta() {
 }
 
 /* Returns the reference field's type entry D_0046F6D8. */
-igMetaField* igRefMetaField::vfunc54() {
+igMetaField* igRefMetaField::getTypeField() {
     return D_0046F6D8;
 }
 
@@ -34880,7 +34880,7 @@ igMetaObject* igRawRefMetaField::getMeta() {
 }
 
 /* Returns the raw reference field's type entry D_0046F6F8. */
-igMetaField* igRawRefMetaField::vfunc54() {
+igMetaField* igRawRefMetaField::getTypeField() {
     return D_0046F6F8;
 }
 
@@ -34890,7 +34890,7 @@ igMetaObject* igRawRefArrayMetaField::getMeta() {
 }
 
 /* Returns the raw ref array field's type entry D_0046F708. */
-igMetaField* igRawRefArrayMetaField::vfunc54() {
+igMetaField* igRawRefArrayMetaField::getTypeField() {
     return D_0046F708;
 }
 
@@ -34910,7 +34910,7 @@ igMetaObject* igObjectRefMetaField::getMeta() {
 }
 
 /* Returns the object reference field's type entry D_0046F798. */
-igMetaField* igObjectRefMetaField::vfunc54() {
+igMetaField* igObjectRefMetaField::getTypeField() {
     return D_0046F798;
 }
 
@@ -34920,7 +34920,7 @@ igMetaObject* igObjectRefArrayMetaField::getMeta() {
 }
 
 /* Returns the object reference array field's type entry D_0046F7C0. */
-igMetaField* igObjectRefArrayMetaField::vfunc54() {
+igMetaField* igObjectRefArrayMetaField::getTypeField() {
     return D_0046F7C0;
 }
 
@@ -34935,7 +34935,7 @@ igMetaObject* igMemoryRefMetaField::getMeta() {
 }
 
 /* Returns the memory reference field's type entry D_0046F9E0. */
-igMetaField* igMemoryRefMetaField::vfunc54() {
+igMetaField* igMemoryRefMetaField::getTypeField() {
     return D_0046F9E0;
 }
 
@@ -34945,7 +34945,7 @@ igMetaObject* igMemoryRefArrayMetaField::getMeta() {
 }
 
 /* Returns the memory ref array field's type entry D_0046FA40. */
-igMetaField* igMemoryRefArrayMetaField::vfunc54() {
+igMetaField* igMemoryRefArrayMetaField::getTypeField() {
     return D_0046FA40;
 }
 
@@ -34991,7 +34991,7 @@ igMetaObject* igLongMetaField::getMeta() {
 }
 
 /* Returns the long (64-bit) field's type entry D_0046FC30. */
-igMetaField* igLongMetaField::vfunc54() {
+igMetaField* igLongMetaField::getTypeField() {
     return D_0046FC30;
 }
 
@@ -35001,7 +35001,7 @@ igMetaObject* igLongArrayMetaField::getMeta() {
 }
 
 /* Returns the long array field's type entry D_0046FC40. */
-igMetaField* igLongArrayMetaField::vfunc54() {
+igMetaField* igLongArrayMetaField::getTypeField() {
     return D_0046FC40;
 }
 
@@ -35026,7 +35026,7 @@ igMetaObject* igIntArrayMetaField::getMeta() {
 }
 
 /* Returns the int array field's type entry D_0046FCD8. */
-igMetaField* igIntArrayMetaField::vfunc54() {
+igMetaField* igIntArrayMetaField::getTypeField() {
     return D_0046FCD8;
 }
 
@@ -35054,7 +35054,7 @@ igMetaObject* igFloatMetaField::getMeta() {
 }
 
 /* Returns the float field's type entry D_0046FF28. */
-igMetaField* igFloatMetaField::vfunc54() {
+igMetaField* igFloatMetaField::getTypeField() {
     return D_0046FF28;
 }
 
@@ -35064,7 +35064,7 @@ igMetaObject* igFloatArrayMetaField::getMeta() {
 }
 
 /* Returns the float array field's type entry D_0046FF38. */
-igMetaField* igFloatArrayMetaField::vfunc54() {
+igMetaField* igFloatArrayMetaField::getTypeField() {
     return D_0046FF38;
 }
 
@@ -35103,7 +35103,7 @@ igMetaObject* igEnumMetaField::getMeta() {
 }
 
 /* Returns the enum field's type entry D_00470140. */
-igMetaField* igEnumMetaField::vfunc54() {
+igMetaField* igEnumMetaField::getTypeField() {
     return D_00470140;
 }
 
@@ -35113,7 +35113,7 @@ igMetaObject* igEnumArrayMetaField::getMeta() {
 }
 
 /* Returns the enum array field's type entry D_00470158. */
-igMetaField* igEnumArrayMetaField::vfunc54() {
+igMetaField* igEnumArrayMetaField::getTypeField() {
     return D_00470158;
 }
 
@@ -35128,7 +35128,7 @@ igMetaObject* igDoubleMetaField::getMeta() {
 }
 
 /* Returns the double field's type entry D_004701E0. */
-igMetaField* igDoubleMetaField::vfunc54() {
+igMetaField* igDoubleMetaField::getTypeField() {
     return D_004701E0;
 }
 
@@ -35138,7 +35138,7 @@ igMetaObject* igDoubleArrayMetaField::getMeta() {
 }
 
 /* Returns the double array field's type entry D_004701F0. */
-igMetaField* igDoubleArrayMetaField::vfunc54() {
+igMetaField* igDoubleArrayMetaField::getTypeField() {
     return D_004701F0;
 }
 
@@ -35153,7 +35153,7 @@ igMetaObject* igCharMetaField::getMeta() {
 }
 
 /* Returns the char field's type entry D_00470450. */
-igMetaField* igCharMetaField::vfunc54() {
+igMetaField* igCharMetaField::getTypeField() {
     return D_00470450;
 }
 
@@ -35163,7 +35163,7 @@ igMetaObject* igCharArrayMetaField::getMeta() {
 }
 
 /* Returns the char array field's type entry D_00470460. */
-igMetaField* igCharArrayMetaField::vfunc54() {
+igMetaField* igCharArrayMetaField::getTypeField() {
     return D_00470460;
 }
 
@@ -35183,7 +35183,7 @@ igMetaObject* igBoolMetaField::getMeta() {
 }
 
 /* Returns the bool field's type entry D_004704A8. */
-igMetaField* igBoolMetaField::vfunc54() {
+igMetaField* igBoolMetaField::getTypeField() {
     return D_004704A8;
 }
 
@@ -35193,7 +35193,7 @@ igMetaObject* igBoolArrayMetaField::getMeta() {
 }
 
 /* Returns the bool array field's type entry D_004704B8. */
-igMetaField* igBoolArrayMetaField::vfunc54() {
+igMetaField* igBoolArrayMetaField::getTypeField() {
     return D_004704B8;
 }
 
@@ -35237,7 +35237,7 @@ igMetaObject* igMemoryDescriptorMetaField::getMeta() {
 }
 
 /* Returns the memory descriptor field's type entry D_00470788. */
-igMetaField* igMemoryDescriptorMetaField::vfunc54() {
+igMetaField* igMemoryDescriptorMetaField::getTypeField() {
     return D_00470788;
 }
 
@@ -35368,7 +35368,7 @@ igMetaObject* igDependencyMetaField::getMeta() {
 }
 
 /* Returns the dependency field's type entry D_004702C8. */
-igMetaField* igDependencyMetaField::vfunc54() {
+igMetaField* igDependencyMetaField::getTypeField() {
     return D_004702C8;
 }
 

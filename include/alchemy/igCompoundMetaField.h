@@ -22,7 +22,7 @@ class igMetaFieldList;
 class igCompoundMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igCompoundMetaField)
-    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfunc60(); /* 0x60 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
@@ -48,8 +48,8 @@ public:
     virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_00139450 (vtab2) */
     virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_001394F0 (vtab2) */
     virtual int vfuncBC(igObject* object); /* BC: func_00139630 (vtab2) */ /* hand: sig1, size of the field's extra data, 4-aligned */
-    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_001396C0 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
-    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001397A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
+    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_001396C0 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001397A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual void endianSwapField(igObject* object); /* CC: func_00139960 (vtab2) */
     virtual void construct(); /* 28: func_0012F210 (vtab2) */
     igRef<igMetaFieldList> _fieldList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */

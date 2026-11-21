@@ -15,7 +15,7 @@
 class igStructMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igStructMetaField)
-    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
     virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */
     virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */

@@ -217,13 +217,13 @@ public:
     virtual void* getRawMemory(); /* 0x60 override; signature from igMemoryPool */ /* hand: alch10 */
     virtual bool trim(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand: alch20, report5 */
     virtual int vfunc6C(); /* 0x6C override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void activate(); /* 0x70 placeholder, signature unknown */
+    virtual void reset(); /* 0x74 placeholder, signature unknown */
+    virtual void deactivate(); /* 0x78 placeholder, signature unknown */
     virtual bool getIsActive(); /* 0x7C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc80(bool enable); /* 0x80 */ /* hand: alch20 */ /* hand: rename8 */
-    virtual igResult vfunc84(unsigned long size); /* 0x84 */ /* hand: alch20 */
-    virtual unsigned long vfunc88(); /* 0x88 */ /* hand: alch20 */
+    virtual igResult setSize(unsigned long size); /* 0x84 */ /* hand: alch20 */
+    virtual unsigned long getSize(); /* 0x88 */ /* hand: alch20 */
     virtual igResult setAlignment(unsigned short alignment); /* 0x8C */ /* hand: alch20 */
     virtual unsigned short getAlignment(); /* 0x90 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult setElementSize(unsigned int elementSize); /* 0x94 */ /* hand: alch20 */

@@ -18,7 +18,7 @@ public:
     virtual void endianSwap(void* data, int count); /* 0xC8 */ /* hand: alch6 */
     virtual int getTypeAlignment(); /* 0x64 */ /* hand: alch6 */
     virtual unsigned short getTypeSize(); /* 0x5C */ /* hand: alch6 */
-    virtual igMetaField* vfunc54(); /* 0x54 */ /* hand: alch6 */
+    virtual igMetaField* getTypeField(); /* 0x54 */ /* hand: alch6 */
     virtual igStringRef valueToString(void* value, int arg); /* DC: func_001D7DA0 (vtab2) */
 };
 

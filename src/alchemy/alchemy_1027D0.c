@@ -4914,7 +4914,7 @@ void igBlendFunctionAttr::readFromContext(igVisualContext* context) {
     setSrc(context->vfunc260());
     setDst(context->vfunc268());
     if (!sBlendEquationExt) {
-        sBlendEquationExt = (igBlendEquationExt*)context->vfunc60("igBlendEquationExt");
+        sBlendEquationExt = (igBlendEquationExt*)context->getExtension("igBlendEquationExt");
     }
 }
 
@@ -5306,14 +5306,14 @@ void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
 /* Draws the geometry: one strip directly, several through the strip lengths (alch285; 65 diffs, scheduling: hard-functions row). */
 void igGeometryAttr1_5::apply(igVisualContext* context) {
     igPsx2VisualContext* ctx = (igPsx2VisualContext*)context;
-    ctx->igPsx2VisualContext::vfuncE4(_vertexArray);
+    ctx->igPsx2VisualContext::setVertexArray(_vertexArray);
     igIndexArray* indexArray = _indexArray;
     IG_GFX_DRAW primType = _primType;
     unsigned int numPrims = _numPrims;
     igPrimLengthArray* strips = _stripLengths;
     unsigned int offset = _offset;
     if (indexArray) {
-        ctx->igPsx2VisualContext::vfuncE8(indexArray);
+        ctx->igPsx2VisualContext::setIndexArray(indexArray);
     }
     if (strips) {
         int mode;
@@ -5335,7 +5335,7 @@ void igGeometryAttr1_5::apply(igVisualContext* context) {
             ctx->igPsx2VisualContext::vfunc110(primType, strips->getLength(0) - trim, offset);
             break;
         default:
-            ctx->igPsx2VisualContext::vfuncF4(strips);
+            ctx->igPsx2VisualContext::setStripLengthArray(strips);
             ctx->igPsx2VisualContext::vfunc11C(mode, numPrims, offset, 0);
             break;
         }
@@ -5343,7 +5343,7 @@ void igGeometryAttr1_5::apply(igVisualContext* context) {
         ctx->igPsx2VisualContext::vfunc110(primType, numPrims, offset);
     }
     if (indexArray) {
-        ctx->igPsx2VisualContext::vfuncE8(NULL);
+        ctx->igPsx2VisualContext::setIndexArray(NULL);
     }
 }
 #else
@@ -6683,7 +6683,7 @@ igMetaObject* igTextureFunctionAttr::getMeta() {
 void igTextureFunctionAttr::readFromContext(igVisualContext* context) {
     _mode = context->vfunc248(_unitID);
     if (!sMultiTextureExt) {
-        sMultiTextureExt = (igMultiTextureExt*)context->vfunc60("igMultiTextureExt");
+        sMultiTextureExt = (igMultiTextureExt*)context->getExtension("igMultiTextureExt");
     }
 }
 

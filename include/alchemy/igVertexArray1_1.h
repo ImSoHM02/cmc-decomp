@@ -33,10 +33,10 @@ public:
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */ /* vtab7: in both vtables */
     virtual void vfuncB8(int index, int vertex, unsigned char value); /* 0xB8 */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual unsigned char vfuncBC(int index, int vertex); /* 0xBC */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void vfuncCC(int index, float value); /* 0xCC */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual float vfuncD0(int index); /* 0xD0 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void vfuncD4(int index, igVec2f value); /* 0xD4 */ /* hand: alch19, rename26 */ /* vtab7: in both vtables */
-    virtual void vfuncD8(int index, igVec2f* value); /* 0xD8 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void setPointSpriteSize(int index, float value); /* 0xCC */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual float getPointSpriteSize(int index); /* 0xD0 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void setPointSpriteSize(int index, igVec2f value); /* 0xD4 */ /* hand: alch19, rename26 */ /* vtab7: in both vtables */
+    virtual void getPointSpriteSize(int index, igVec2f* value); /* 0xD8 */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual int reconfigure(unsigned int* format, int count, int access, igVisualContext* context); /* 0xE0, slot 0x58's arguments (one implementation, no callers seen: provisional) */ /* vtab7: in both vtables */ /* hand: sig14 */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */ /* vtab7: in both vtables */
     virtual void vfuncE8(); /* 0xE8 */ /* hand: alch19 */ /* vtab7: in both vtables */

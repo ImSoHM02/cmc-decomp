@@ -20,7 +20,7 @@ public:
     virtual igStringRef valueToString(void* value, int arg); /* 0xDC */ /* hand: alch20 */
     igRefMetaField(); /* 0x11D2C0, out of line (hand: alch13) */
     igRefMetaField(igMetaObject* meta, int flag); /* 0x1657B0 (hand: alch13) */
-    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
     virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */
     virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */
@@ -28,8 +28,8 @@ public:
     virtual igStringRef vfuncE0(void* value, int count, int arg, const char* separator, int width); /* E0: func_00165430 (vtab2) */ /* hand: sig20, provisional (bodies only) */
     virtual int vfuncE4(const char* string, void* value, int count, int arg); /* E4: func_00165660 (vtab2) */ /* hand: sig20, provisional (bodies only) */
     virtual void vfunc80(igObject* object); /* 80: func_00165160 (vtab2) */ /* hand: sig20 */
-    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001651A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
-    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00165250 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001651A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
+    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00165250 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     bool _construct; /* 0x34 igBoolMetaField */
     bool _destruct; /* 0x35 igBoolMetaField */
     unsigned char _pad36[0x2]; /* 0x36 not in the metadata */

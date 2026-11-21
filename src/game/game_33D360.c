@@ -1116,7 +1116,7 @@ void func_003406A0(ssExBlendFunctionAttr *self, igVisualContext *context) {
     self->setSrc(context->vfunc260());
     self->setDst(context->vfunc268());
     if (D_005032E8 == NULL) {
-        D_005032E8 = context->vfunc60(D_00459190);
+        D_005032E8 = context->getExtension(D_00459190);
     }
     func_001B8B80(D_005032E8, 0);
 }
@@ -1173,7 +1173,7 @@ void func_00340950(ssBlendFunctionAttr *self, igVisualContext *context) {
     self->setDst(context->vfunc268());
     self->_alpha = 1.0f;
     if (D_005032F8 == NULL) {
-        D_005032F8 = context->vfunc60(D_004591B0);
+        D_005032F8 = context->getExtension(D_004591B0);
     }
     func_001B8B80(D_005032F8, 0);
 }

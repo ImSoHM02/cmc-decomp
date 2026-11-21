@@ -5412,7 +5412,7 @@ extern "C" void func_0019FC00(igImage* image, const igStringRef& name) {
 /* Copies other's description into the image: size, depth, order, format, name, row bytes and
    channel bits. When flag is set the pixels and CLUT are copied too; with other == this, flag
    makes borrowed pixels a local copy. */
-void igImage::vfunc54(igImage* other, bool flag) {
+void igImage::copy(igImage* other, bool flag) {
     if (other == this) {
         if (!_localImage && flag && _pImage) {
             unsigned char* data = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
@@ -5475,9 +5475,9 @@ void igImage::vfunc58(igImage* source, int x, int y, int width, int height) {
         if (!ok) {
             return;
         }
-        vfunc54(temp, false);
+        copy(temp, false);
     } else {
-        vfunc54(source, false);
+        copy(source, false);
     }
     igImage* src = source;
     if (temp) {
@@ -5548,7 +5548,7 @@ void igImage::vfunc5C(int width, int height, igImage* source) {
     if (!source) {
         source = this;
     } else {
-        vfunc54(source, false);
+        copy(source, false);
     }
     IG_GFX_TEXTURE_FORMAT format = source->_pfmt;
     srcRow = NULL;
@@ -5655,7 +5655,7 @@ extern "C" bool func_001A0950(igImage* image, int format, igImage* source) {
     }
     IG_GFX_TEXTURE_FORMAT oldFormat = source->_pfmt;
     if (oldFormat == format) {
-        image->vfunc54(source, true);
+        image->copy(source, true);
         return true;
     }
     igMetaEnum* formats = func_00191750();
@@ -7162,7 +7162,7 @@ int igParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVi
                 vertexFormat &= ~0x300000;
             }
             if (_pointSpriteInterface == NULL) {
-                _pointSpriteInterface = (igPointSpriteExt*)_context->vfunc60("igPointSpriteExt");
+                _pointSpriteInterface = (igPointSpriteExt*)_context->getExtension("igPointSpriteExt");
             }
             _pointSpriteInterface->setSpriteSizeSpace(_particleFormat->_spriteSpace);
             size += _pointSpriteInterface->vfunc84(_internalVertexArray, &vertexFormat, maxNum, 4);
@@ -7243,7 +7243,7 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
         if (!_context) {
             _context = func_001AFDC0();
             if (_configured && _particleFormat->_spriteType && !_pointSpriteInterface) {
-                _pointSpriteInterface = (igPointSpriteExt*)_context->vfunc60("igPointSpriteExt");
+                _pointSpriteInterface = (igPointSpriteExt*)_context->getExtension("igPointSpriteExt");
             }
         }
         if (_context) {
@@ -7393,7 +7393,7 @@ void igParticleArray::vfunc6C() {
     if (_currentTime > _particleLifeEnd || _currentTime < _particleLifeStart) {
         return;
     }
-    _context->vfuncE4(_internalVertexArray);
+    _context->setVertexArray(_internalVertexArray);
     D_00471CD0 += _particleNum;
     if (_pointSpriteInterface) {
         _pointSpriteInterface->vfunc70();
@@ -7441,13 +7441,13 @@ void igParticleArray::vfunc6C() {
             break;
         }
         if (strip && _primLengthArrayNum > 1) {
-            _context->vfuncF4(_primLengthArray);
+            _context->setStripLengthArray(_primLengthArray);
             _context->vfunc11C(prim, _primLengthArrayNum, _particleOffset, _primLengthArrayOffset);
         } else {
             _context->vfunc110(_particleFormat->_primType, count, _particleOffset);
         }
     }
-    _context->vfuncE4(NULL);
+    _context->setVertexArray(NULL);
 }
 
 /* Sets the prim length array used for strip particles, with its strip count and first entry. */
@@ -7914,12 +7914,12 @@ igVec2f* igPointSpriteExt::getTextureCoordPointer(int corner, int index) {
 
 /* Sets sprite index's size (one float) in the extension's vertex array, slot 0xCC. */
 extern "C" void func_001A6F80(igPointSpriteExt* ext, int index, float size) {
-    ext->_vertexArray->vfuncCC(index, size);
+    ext->_vertexArray->setPointSpriteSize(index, size);
 }
 
 /* Sets sprite index's width and height in the extension's vertex array, slot 0xD4. */
 extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, igVec2f size) {
-    ext->_vertexArray->vfuncD4(index, size);
+    ext->_vertexArray->setPointSpriteSize(index, size);
 }
 
 /* Nothing to convert from older versions. */
@@ -8133,21 +8133,21 @@ unsigned char igVertexArray1_1::vfuncBC(int index, int vertex) {
 }
 
 /* Sets the one-float element index of _vdata[15] (format bits 20-21 = 1), stored halved. */
-void igVertexArray1_1::vfuncCC(int index, float value) {
+void igVertexArray1_1::setPointSpriteSize(int index, float value) {
     ((float*)_vdata[15])[index] = 0.5f * value;
 }
 
 /* Returns the one-float element index of _vdata[15], doubled back. */
-float igVertexArray1_1::vfuncD0(int index) {
+float igVertexArray1_1::getPointSpriteSize(int index) {
     return 2.0f * ((float*)_vdata[15])[index];
 }
 
 /* Sets the two-float element index of _vdata[15] (format bits 20-21 = 2), stored halved like
    slot 0xCC. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD4__16igVertexArray1_1Fi7igVec2f);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", setPointSpriteSize__16igVertexArray1_1Fi7igVec2f);
 
 /* Copies the two-float element index of _vdata[15] out, doubled back. */
-void igVertexArray1_1::vfuncD8(int index, igVec2f* value) {
+void igVertexArray1_1::getPointSpriteSize(int index, igVec2f* value) {
     igVec2f* in = &((igVec2f*)_vdata[15])[index];
     value->x = in->x;
     value->y = in->y;
@@ -8477,13 +8477,13 @@ int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* 
     if (pointSize) {
         if (pointSize == 1) {
             for (i = 0; i < count; i++) {
-                array->vfuncCC(i, helper->vfuncC8(i));
+                array->setPointSpriteSize(i, helper->vfuncC8(i));
             }
         } else if (pointSize == 2) {
             for (i = 0; i < count; i++) {
                 igVec2f value;
                 helper->vfuncD0(i, &value);
-                array->vfuncD4(i, value);
+                array->setPointSpriteSize(i, value);
             }
         }
     }
@@ -10176,11 +10176,11 @@ void igVisualContext::vfunc6C(float time) {
 void igVisualContext::vfunc118(int prim, unsigned int count, unsigned int offset) {
     igIndexArray* indices = getIndexArray();
     if (indices) {
-        vfuncE8(NULL);
+        setIndexArray(NULL);
     }
     vfunc110(prim, count, offset);
     if (indices) {
-        vfuncE8(indices);
+        setIndexArray(indices);
     }
 }
 
@@ -10273,7 +10273,7 @@ void igVisualContext::vfunc408(igVertexArray2* array, int index) {
         if (!ig_vertex_array2_get_internal_buffer(array)) {
             array->vfunc54(0, 0, 0, NULL);
         }
-        vfuncE4((igVertexArray*)(igObject*)ig_vertex_array2_get_internal_buffer(array));
+        setVertexArray((igVertexArray*)(igObject*)ig_vertex_array2_get_internal_buffer(array));
     }
 }
 #else
@@ -10389,8 +10389,8 @@ void igFileImagePng::destruct() {
 }
 
 /* Passes to igFileImage's slot 0x54. */
-void igFileImagePng::vfunc54(igImage* other, bool flag) {
-    igFileImage::vfunc54(other, flag);
+void igFileImagePng::copy(igImage* other, bool flag) {
+    igFileImage::copy(other, flag);
     other->getMeta();
 }
 
@@ -11949,7 +11949,7 @@ void igPsx2VisualContext::setUp(int arg) {
     }
     _pDLists = table;
     _currentDListHandle = -1;
-    _scissoringExt = (igPsx2ScissorExt*)vfunc60(D_004340A0);
+    _scissoringExt = (igPsx2ScissorExt*)getExtension(D_004340A0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", setUp__19igPsx2VisualContextFi);
@@ -12599,7 +12599,7 @@ void igPsx2VisualContext::vfunc108(const unsigned int* mask) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc10C__19igPsx2VisualContextFv);
 
 /* Binds the vertex array to draw from, counting a redundant bind. */
-void igPsx2VisualContext::vfuncE4(igVertexArray* array) {
+void igPsx2VisualContext::setVertexArray(igVertexArray* array) {
     if (_pVertexArray == array) {
         D_00471F30[0]++;
     }
@@ -12615,7 +12615,7 @@ igVertexArray* igPsx2VisualContext::getVertexArray() {
 }
 
 /* Binds the strip length array, counting a redundant bind. */
-void igPsx2VisualContext::vfuncF4(igPrimLengthArray* array) {
+void igPsx2VisualContext::setStripLengthArray(igPrimLengthArray* array) {
     if (_pStripLengthArray == array) {
         D_00471F30[1]++;
     }
@@ -12623,7 +12623,7 @@ void igPsx2VisualContext::vfuncF4(igPrimLengthArray* array) {
 }
 
 /* Binds the index array, counting a redundant bind. */
-void igPsx2VisualContext::vfuncE8(igIndexArray* array) {
+void igPsx2VisualContext::setIndexArray(igIndexArray* array) {
     if (_pIndexArray == array) {
         D_00471F30[2]++;
     }
@@ -12936,8 +12936,8 @@ void igPsx2Image::destruct() {
 }
 
 /* Copies other through igMemoryImage's slot 0x54. */
-void igPsx2Image::vfunc54(igImage* other, bool flag) {
-    igMemoryImage::vfunc54(other, flag);
+void igPsx2Image::copy(igImage* other, bool flag) {
+    igMemoryImage::copy(other, flag);
     other->getMeta();
 }
 
@@ -12982,7 +12982,7 @@ bool igPsx2Image::vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source) {
     }
     if (ok) {
         if (this != source || !_localImage) {
-            vfunc54(source, true);
+            copy(source, true);
         }
         switch (source->_pfmt) {
         case IG_GFX_TEXTURE_FORMAT_L_8:
@@ -13063,7 +13063,7 @@ bool igPsx2Image::vfunc94(const char* name) {
         igRef<igFileImagePng> png(igFileImagePng::instantiateFromPool(func_00160E30(this)), igTakeOver);
         result = png->vfunc7C(name);
         if (result) {
-            vfunc54(png, true);
+            copy(png, true);
         }
     }
     return result;
@@ -13103,7 +13103,7 @@ bool igPsx2Image::vfunc98(igFile* file) {
    scaling is undone. */
 int igPsx2Image::vfunc9C(igFile* file) {
     igRef<igImage> image(igImage::instantiateFromPool(func_00160E30(this)), igTakeOver);
-    image->vfunc54(this, true);
+    image->copy(this, true);
     func_001A37D0(image);
     int word = 0x312A57F2;
     unsigned int bits;
@@ -15140,7 +15140,7 @@ void igPsx2VisualContext::vfunc354(int mask) {
         func_001C5090(this, vfunc248(0), true);
     }
     if (mask & 0x40) {
-        igDecalExt* decal = (igDecalExt*)vfunc60("igDecalExt");
+        igDecalExt* decal = (igDecalExt*)getExtension("igDecalExt");
         if (decal) {
             decal->vfunc70(0);
         }
@@ -17434,14 +17434,14 @@ bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
     }
     if (image->_order != 0x66) {
         temp.instantiate(NULL, igTakeReference());
-        temp->vfunc54(image, true);
+        temp->copy(image, true);
         temp->vfunc80();
     }
     bool resize;
     if (entry->_00 != image->_pfmt) {
         if (temp == NULL) {
             temp.instantiate(ig_visual_context_get_image_memory_pool(this));
-            temp->vfunc54(image, true);
+            temp->copy(image, true);
         }
         if (image->_pfmt == 10) {
             func_001A0950(temp, 5, temp);
@@ -17460,7 +17460,7 @@ bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
     if (resize) {
         if (temp == NULL) {
             temp.instantiate(ig_visual_context_get_image_memory_pool(this));
-            temp->vfunc54(image, true);
+            temp->copy(image, true);
         }
         temp->vfunc5C(entry->_20, entry->_24, temp);
     }
@@ -17987,7 +17987,7 @@ void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
 void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
     _vertexArray2[index] = array;
     if (array) {
-        vfuncE4(NULL);
+        setVertexArray(NULL);
     }
 }
 
@@ -19058,7 +19058,7 @@ igMetaObject* igTrackedElementMetaField::getMeta() {
 
 /* Returns the field's type entry D_004714D8 (the file's igTrackedElementMetaField instance,
    func_00196B20). */
-igMetaField* igTrackedElementMetaField::vfunc54() {
+igMetaField* igTrackedElementMetaField::getTypeField() {
     return D_004714D8;
 }
 

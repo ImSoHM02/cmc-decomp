@@ -13,7 +13,7 @@
 class igEnumArrayMetaField : public igEnumMetaField {
 public:
     IG_DECLARE_META(igEnumArrayMetaField)
-    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
     virtual void endianSwap(void* data, int count); /* 0xC8 override; signature from igMetaField */
     int _num; /* 0x38 igIntMetaField */

@@ -894,9 +894,9 @@ extern "C" s32 scene_objects_delete(void) {
     igVisualContext *context = g_scene->context;
     Scene *scene;
 
-    context->vfuncE4(NULL);
-    context->vfuncF4(NULL);
-    context->vfuncE8(NULL);
+    context->setVertexArray(NULL);
+    context->setStripLengthArray(NULL);
+    context->setIndexArray(NULL);
     if (g_fog_set != NULL) {
         __dt__6FogSetFv(g_fog_set, 1);
         g_fog_set = NULL;

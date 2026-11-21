@@ -14,11 +14,11 @@
 class igRawRefArrayMetaField : public igRawRefMetaField {
 public:
     IG_DECLARE_META(igRawRefArrayMetaField)
-    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
     virtual void endianSwap(void* data, int count); /* 0xC8 override; signature from igMetaField */
-    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_00164EC0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
-    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00164F60 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_00164EC0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
+    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00164F60 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     int _num; /* 0x38 igIntMetaField */
 };
 

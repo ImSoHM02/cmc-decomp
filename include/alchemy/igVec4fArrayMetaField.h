@@ -15,7 +15,7 @@ public:
     IG_DECLARE_META(igVec4fArrayMetaField)
     virtual void endianSwap(void* data, int count); /* 0xC8 */ /* hand: alch6 */
     virtual unsigned short getTypeSize(); /* 0x5C */ /* hand: alch6 */
-    virtual igMetaField* vfunc54(); /* 0x54 */ /* hand: alch6 */
+    virtual igMetaField* getTypeField(); /* 0x54 */ /* hand: alch6 */
     int _num; /* 0x34 igIntMetaField */
 };
 

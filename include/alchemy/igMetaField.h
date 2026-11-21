@@ -31,7 +31,7 @@ public:
     IG_DECLARE_META(igMetaField)
     igMetaField(); /* 0x120B90, out of line (hand: twins1) */
     igMetaField(igMetaObject* meta, int flag); /* 0x15C280 (hand: alch13) */
-    virtual igMetaField* vfunc54(); /* 0x54 getTypeField (avname7): the field class's one instance in the meta-field type list; its _internalIndex is _typeIndex */ /* hand: alch6 */
+    virtual igMetaField* getTypeField(); /* 0x54 getTypeField (avname7): the field class's one instance in the meta-field type list; its _internalIndex is _typeIndex */ /* hand: alch6 */
     virtual void vfunc58(igObject* object, void* value); /* 0x58 hand: alch3, sets the field of object from value (igDataPump::update) */
     virtual unsigned short getTypeSize(); /* 0x5C getTypeSize (avname4): byte size of one value of the field's type, stored in _size */ /* hand: alch6 */
     virtual int vfunc60(); /* 0x60 */ /* hand: alch10; int from the andi of the 0x5C result (alch49) */
@@ -58,8 +58,8 @@ public:
     virtual bool vfuncB4(igObject* object1, igObject* object2); /* 0xB4 */ /* hand: alch49, 1 when the field is equal in both objects */
     virtual bool vfuncB8(igObject* object1, igObject* object2); /* 0xB8 */ /* hand: alch53, 1 when the field is equal in both objects (fourth depth) */
     virtual int vfuncBC(igObject* object); /* 0xBC */ /* hand: sig1, size of the field's extra data, 4-aligned */
-    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC0 valueToMemory (avname7): writes one value from data into memory for an IGB file */ /* hand: sig1, writes the field's data to memory, returns the size */
-    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC4 valueFromMemory (avname7): reads one value from memory into data */ /* hand: sig1, reads the field's data from memory, returns the size */
+    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC0 valueToMemory (avname7): writes one value from data into memory for an IGB file */ /* hand: sig1, writes the field's data to memory, returns the size */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC4 valueFromMemory (avname7): reads one value from memory into data */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual void endianSwap(void* data, int count); /* 0xC8 endianSwap (avname4): byte-swaps count values in place (igIGBFile's _endianSwap) */ /* hand: alch6 */
     virtual void endianSwapField(igObject* object); /* 0xCC endianSwapField (avname4): byte-swaps the field inside object */ /* hand: alch23 */
     virtual int fieldFromString(igObject* object, const char* string, int arg); /* 0xD0 fieldFromString (avname4) */ /* hand: sig1, parses string into the object's field through 0xD8 */

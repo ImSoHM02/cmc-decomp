@@ -231,7 +231,7 @@ void layer2d_draw_units(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort) 
         layer2d_sort_units(mgr, units, count);
     }
     renderer = g_scene->context;
-    renderer->vfuncE4(g_scene->buffers.vertices);
+    renderer->setVertexArray(g_scene->buffers.vertices);
     base = mgr->vertexBase;
     prev = NULL;
     start = 0;
@@ -243,7 +243,7 @@ void layer2d_draw_units(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort) 
         }
         prev = unit;
     }
-    renderer->vfuncE4(g_scene->buffers.vertices);
+    renderer->setVertexArray(g_scene->buffers.vertices);
     layer2d_draw_unit_batch(mgr, &units[start], base, UnkScene_takeVertices((i - start) * 4), i - start);
     mgr->vertexBase += count;
 }
@@ -837,10 +837,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __dt__5SceneFv);
 /* Unbinds the scene's vertex arrays and textures from the visual context. */
 void scene_unbind_arrays(Scene *scene) {
     igVisualContext *renderer = scene->context;
-    renderer->vfuncE4(NULL);
+    renderer->setVertexArray(NULL);
     renderer->vfunc408(0, 0);
-    renderer->vfuncF4(NULL);
-    renderer->vfuncE8(0);
+    renderer->setStripLengthArray(NULL);
+    renderer->setIndexArray(0);
 }
 
 /* Releases and rebuilds the scene's 11 attribute sets and cull traversals. */
@@ -1005,7 +1005,7 @@ void scene_fade_clear_color(Scene *scene, ColorRGBA *target, s32 arg2, s32 arg4)
 /* Applies blend mode `bits` (draw flag bits 29-30; 0 turns blending off) to the visual context. */
 void scene_set_blend_mode(Scene *scene, u32 bits) {
     igVisualContext *renderer = scene->context;
-    void *attr = renderer->vfunc60(D_00441A60);
+    void *attr = renderer->getExtension(D_00441A60);
     u32 blend;
     func_001B8B80(attr, 0);
     blend = bits & 0x60000000;
@@ -1029,8 +1029,8 @@ void scene_set_blend_mode(Scene *scene, u32 bits) {
 #ifdef NON_MATCHING
 u16 scene_draw_light_lists(Scene *scene, s32 light) {
     s32 i;
-    scene->context->vfuncE4(scene->buffers.vertices);
-    scene->context->vfuncF4(scene->vertices1);
+    scene->context->setVertexArray(scene->buffers.vertices);
+    scene->context->setStripLengthArray(scene->vertices1);
     g_scene_blend_bits = 0;
     for (i = 0; i < 64; i++) {
         DrawCommand *cmd;
@@ -1048,10 +1048,10 @@ u16 scene_draw_light_lists(Scene *scene, s32 light) {
         scene->buffer = scene->buffer ? 0 : 1;
         scene->buffers.vertices = scene->buffers.arrays0[scene->buffer];
         scene->vertexCount = 0;
-        scene->context->vfuncE4(scene->buffers.vertices);
+        scene->context->setVertexArray(scene->buffers.vertices);
         scene->vertices1 = scene->buffers.arrays1[scene->buffer];
         scene->count1 = 0;
-        scene->context->vfuncF4(scene->vertices1);
+        scene->context->setStripLengthArray(scene->vertices1);
         scene->cmdCount = 0;
         scene->lightMask = 0;
         scene->vertexCount = 0;
@@ -1235,7 +1235,7 @@ void scene_draw_fullscreen_quad(Scene *scene, ColorRGBA *colors, f32 z) {
     rect[2] = 640.0f;
     rect[3] = 0.0f;
     vtx_write_rect(scene->screenVertices, 0, rect, colors, 0, z);
-    renderer->vfuncE4(scene->screenVertices);
+    renderer->setVertexArray(scene->screenVertices);
     renderer->vfunc110(4, 2, 0);
 }
 #else
@@ -1402,7 +1402,7 @@ s32 sprite_multitex_callback(DrawCommand *state) {
     igVisualContext *renderer = g_scene->context;
     igObjectRef context = UnkScene_psx2Context(renderer);
     void *attr;
-    attr = renderer->vfunc60(D_00441A60);
+    attr = renderer->getExtension(D_00441A60);
     func_001B8B80(attr, 1);
     func_001B8B90(attr, 0, 1, 2, 1, state->unk2C, 0);
     renderer->vfunc1C8(0, 1);

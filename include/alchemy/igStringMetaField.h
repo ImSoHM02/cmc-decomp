@@ -22,7 +22,7 @@ public:
     IG_DECLARE_META(igStringMetaField)
     virtual void endianSwapField(igObject* object); /* 0xCC */ /* hand: alch23 */
     virtual void vfunc74(igObject* object); /* 0x74 */ /* hand: alch10, sig20 */
-    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void vfunc58(igObject* object, void* value); /* 0x58 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void endianSwap(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
@@ -38,8 +38,8 @@ public:
     virtual bool vfuncAC(igObject* object1, igObject* object2); /* AC: func_0016AAD0 (vtab2) */
     virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_0016AB30 (vtab2) */
     virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_0016AB90 (vtab2) */
-    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0016A530 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
-    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_0016A780 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0016A530 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
+    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_0016A780 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     virtual void vfunc78(igObject* object); /* 78: func_0016AA80 (vtab2) */ /* hand: sig11 */
     igStringMetaField(); /* 0x11AB50, out of line (hand: twins1) */
     igStringMetaField(igMetaObject* meta, int flag); /* 0x16ABF0 (hand: alch13) */

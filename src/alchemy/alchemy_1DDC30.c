@@ -21651,17 +21651,17 @@ void igVertexArrayHelper::vfunc9C(igVertexArray* src, igVertexArray* dst, int in
     }
     unsigned char weights = (*format & 0x300000) >> 20;
     if (weights == 1) {
-        float w0 = src->vfuncD0(index0);
-        dst->vfuncCC(dstIndex, w0 + t * (src->vfuncD0(index1) - w0));
+        float w0 = src->getPointSpriteSize(index0);
+        dst->setPointSpriteSize(dstIndex, w0 + t * (src->getPointSpriteSize(index1) - w0));
     } else if (weights == 2) {
         igVec2f a;
         igVec2f b;
         igVec2f v;
-        src->vfuncD8(index0, &a);
-        src->vfuncD8(index1, &b);
+        src->getPointSpriteSize(index0, &a);
+        src->getPointSpriteSize(index1, &b);
         v[0] = a[0] + t * (b[0] - a[0]);
         v[1] = a[1] + t * (b[1] - a[1]);
-        dst->vfuncD4(dstIndex, v);
+        dst->setPointSpriteSize(dstIndex, v);
     }
 }
 
@@ -22077,15 +22077,15 @@ extern "C" int func_00231080(const int* a, const int* b)
     }
     texType = (format & 0x300000) >> 20;
     if (texType == 1) {
-        float sa = va->vfuncD0(ia);
-        float sb = vb->vfuncD0(ib);
+        float sa = va->getPointSpriteSize(ia);
+        float sb = vb->getPointSpriteSize(ib);
         if (sa < sb) return 1;
         if (sa > sb) return -1;
     } else if (texType == 2) {
         igVec2f sa;
         igVec2f sb;
-        va->vfuncD8(ia, &sa);
-        vb->vfuncD8(ib, &sb);
+        va->getPointSpriteSize(ia, &sa);
+        vb->getPointSpriteSize(ib, &sb);
         if (sa[0] < sb[0]) return 1;
         if (sa[0] > sb[0]) return -1;
         if (sa[1] < sb[1]) return 1;

@@ -539,7 +539,7 @@ extern "C" void camera_node_draw_points(CamNode *cam) {
         color[2] = 0x80;
         color[3] = 0;
         scene_draw_fullscreen_quad(g_scene, color, 320.0f);
-        context->vfuncE4(cam->device);
+        context->setVertexArray(cam->device);
         context->vfunc110(5, cam->count - 2, 0);
         context->setDepthTestFunc(3);
         context->setAlphaEnable(true);

@@ -20,7 +20,7 @@ public:
     virtual void destruct(); /* 0x2C override; signature from igObject (func_001B7070) */ /* hand: alch31 */
     virtual void vfunc48(igMetaObject* meta); /* 0x48 override (func_001B6FB0) */ /* hand: sig15 */
     virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
-    virtual void vfunc54(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B7080) */ /* hand: alch34 */
+    virtual void copy(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B7080) */ /* hand: alch34 */
     virtual bool vfuncAC(); /* 0xAC override; signature from igImage */ /* hand: alch8 */
     virtual bool vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source); /* A0: func_001B70C0 (vtab2) */ /* hand: alch322 */
     virtual bool vfunc94(const char* name); /* 94: func_001B7340 (vtab2); TGA through igTgaLoader, PNG through igFileImagePng */ /* hand: sig14 */

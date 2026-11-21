@@ -17,10 +17,10 @@
 class igObjectRefArrayMetaField : public igObjectRefMetaField {
 public:
     IG_DECLARE_META(igObjectRefArrayMetaField)
-    virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
     virtual void endianSwap(void* data, int count); /* 0xC8 override; signature from igMetaField */
-    virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_00162510 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_00162510 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual void vfunc74(igObject* object); /* 74: func_001625B0 (vtab2) */ /* hand: sig20 */
     virtual void vfunc78(igObject* object); /* 78: func_001626C0 (vtab2) */ /* hand: sig11 */
     virtual void vfunc80(igObject* object); /* 80: func_00162760 (vtab2) */ /* hand: sig20 */
@@ -30,7 +30,7 @@ public:
     virtual void vfunc88(igObject* object, void* source); /* 88: func_00162990 (vtab2) */
     virtual void vfunc90(igObject* object, void* source); /* 90: func_00162AB0 (vtab2) */
     virtual void vfunc94(igObject* object, void* source); /* 94: func_00162BD0 (vtab2) */
-    virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00162C50 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
+    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00162C50 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_00162D10 (vtab2) */
     virtual bool vfuncAC(igObject* object1, igObject* object2); /* AC: func_00162DA0 (vtab2) */
     virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_00162E60 (vtab2) */
