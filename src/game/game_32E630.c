@@ -1342,6 +1342,16 @@ s32 scene_poll_build(StageEntry *scene) {
     return 1;
 }
 
+/* Sets a stage entry up for its tint; entry_apply_tint calls it once, while 0x110 is unset.
+ * - Builds the light set at 0x10C when missing (lightset_init with 0xC4 and 0xD4), gives it light 0
+ *   at (0, 0, -1) with both colours zero (lightset_set_light) and calls slot 0x78 of the object at
+ *   0x34 of light 0 (0x58) with 0.
+ * - Without the array at 0xD4: 0x110 takes func_00337F00's render list of the object at 0xC0 (kept
+ *   only if it is an igNode), and 0xC0 takes the reference that call leaves.
+ * - With it: 0x110 is a new igNodeList and each of the array's eleven objects goes through
+ *   func_00337F00 (the list it returns is released), its slot keeping the object only if it is
+ *   an igAttrSet.
+ * entry_apply_tint then animates light 0's colour to the tint. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337180);
 
 /* One frame of a built stage entry and, in turn, the rest of its chain (next, 0x128); stage_update

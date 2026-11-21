@@ -346,6 +346,15 @@ extern "C" s32 script_op_459650_33(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_459650_33);
 #endif
 
+/* Script opcode: sorts the part list g_part_list (u16 part numbers, card = part / 5; count
+ * D_004934D6) by the sort mode of side op[0] as script_op_459650_33 sorts g_shop_card_list, and
+ * writes the order back into g_part_list (sort_read_u16). Returns 1.
+ * - Each part becomes a stack actor of its card (actor_set_card, mode 1), its info bytes 6 and
+ *   5 taken from the part record's bits 1-7 and 8-11 (BattlePart at g_battle_state + 0xF08).
+ * - Keys after the part: modes 0-7 the 0x136 rank from the mode, then actor_card_price and the
+ *   card; mode 8 the price and the card; 9-11 the stats 0x140, 0x14A, 0x14C and 12 and above 0x13E,
+ *   each then the price and the card.
+ * - The list position (D_004934D2, D_004934D4) resets. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_459650_34);
 
 s32 script_op_459650_35(void) {

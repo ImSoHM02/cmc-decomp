@@ -101,8 +101,9 @@ s32 script_op_nop_417200_149(void); s32 script_op_nop_417200_150(void); s32 scri
 
 }
 
-/* Writes the code of the selected list entry (byte 0 of its 6-byte g_shop_card_list row, signed) less 0x11C.
- * Returns 1. */
+/* Writes the element of the element choice entry under the cursor: the low byte of its
+ * g_shop_card_list id less 0x11C, the value script_op_element_choice_apply puts in
+ * g_player_element when that entry is chosen. Returns 1. */
 s32 func_00353BD0(MsgBuf *pkt) {
     s32 code = (s8)g_shop_card_list[D_004933B0[g_actor_set.menu.index] * 6];
     pkt->data[pkt->writePos++] = code - 0x11C;
