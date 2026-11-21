@@ -596,7 +596,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_color);
 /* Alpha change of an actor (script_op_board_flagged_alpha, track_set_alpha); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
 
-/* Called by func_0035EA20; animates the actor like entry_chain_set_color; not read yet. */
+/* entry_chain_set_color without the alpha: sets the red, green and blue of stage entry `entry`
+ * and of every entry after it in its chain (next, 0x128), each scaled by the entry's bytes
+ * 0x106-0x108 (/ 255), into its track's bytes 0x40-0x42, at once when `frames` is 0 or else
+ * animated (anim_start per byte, count (mode & 0xFF) + 1, flags mode >> 8; the old animations of
+ * 0x40-0x43 stopped unless the flags have 0x1028). The lists at 0x11C get the three as floats
+ * with the alpha they already hold (func_00325090). The track's alpha byte is left alone. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
 
 /* Returns the owner of the actor's clip record in g_stage. */

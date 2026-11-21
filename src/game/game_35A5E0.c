@@ -828,7 +828,8 @@ void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3) {
     }
 }
 
-/* Calls func_0033A450 with the same arguments on the board's stage entry and on every entry it made. */
+/* Sets the red, green and blue of the board's stage entry and of every entry it made
+ * (entry_chain_set_rgb), keeping their alpha; board_set_color's three-channel twin. */
 void func_0035EA20(Board *board, s32 arg1, s32 arg2, s32 arg3) {
     s32 i;
 

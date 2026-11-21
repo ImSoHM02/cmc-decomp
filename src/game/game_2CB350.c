@@ -665,8 +665,8 @@ s32 script_op_board_set_alpha(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_set_alpha);
 #endif
 
-/* Passes a colour (op[0..2] as r, g, b) and two 16-bit operands to func_0035EA20, which
- * forwards them to func_0033A450 on the board's stage entry and every entry it made. */
+/* Sets the board's red, green and blue (op[0..2]) and keeps its alpha: board_set_rgb with the
+ * frame count op[3..4] and the animation mode op[5..6]. Returns 1. */
 s32 script_op_415540_28(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 g = op[1];
