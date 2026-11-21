@@ -29,23 +29,23 @@ public:
         kChunkReadMode = 2,
     };
     IG_DECLARE_META(igFile)
-    virtual igResult vfunc54(OpenMode mode) = 0; /* 0x54 open with a mode number (8: the stored mode at 0x14); vfunc5C maps fopen strings to it */ /* hand: sig7 */
-    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
-    virtual igFile* vfunc5C(const char* name, const char* mode) = 0; /* 0x5C fopen-style open: names the file, maps the mode string to an OpenMode for slot 0x54, returns this or NULL (func_0019E840 tests it and closes through 0x60) */ /* hand: sig13 */
-    virtual void vfunc60() = 0; /* 0x60 placeholder, pure (0 in the vtable) */
+    virtual igResult vfunc54(OpenMode mode) = 0; /* 0x54 open (avname4): open with a mode number (8: the stored mode at 0x14); vfunc5C maps fopen strings to it */ /* hand: sig7 */
+    virtual void vfunc58() = 0; /* 0x58 pure; every override closes the file (flush 0x78, then the handle and buffer); avname4: unnamed, since 0x60 is also a close (the fclose-style wrapper that calls 0x58) and the two need different names */
+    virtual igFile* vfunc5C(const char* name, const char* mode) = 0; /* 0x5C open (avname4), fopen-style: names the file, maps the mode string to an OpenMode for slot 0x54, returns this or NULL (func_0019E840 tests it and closes through 0x60) */ /* hand: sig13 */
+    virtual void vfunc60() = 0; /* 0x60 pure; fclose-style close, every override calls 0x58 (avname4: unnamed, see 0x58) */
     virtual int vfunc64(void* buffer, int size, int count) = 0; /* 0x64 read (avname4; fread order): returns items read, -1 if closed */ /* hand: alch20, alch33 */
     virtual int vfunc68(void* buffer, int count, int (*callback)(int, int), int arg); /* 0x68 reads count bytes through slot 0x64 and returns callback(read, arg); igPsx2File and the class at 0x460CE8 inherit it */ /* hand: rename4, rename22 */
     virtual int vfunc6C(const void* buffer, int size, int count) = 0; /* 0x6C write (avname4; fwrite order): igMediaFile/igPsx2File read a1-a3, igPsx2Image::vfunc9C writes its header words as (buffer, 4, 1); -1 if closed */ /* hand: sig15 */
     virtual int vfunc70(const char* format, ...) = 0; /* 0x70, pure (0 in the vtable) */ /* hand: sig5, every override takes a format word and varargs */
     virtual int vfunc74(const char* format, ...) = 0; /* 0x74, pure (0 in the vtable) */ /* hand: sig5, every override takes a format word and varargs */
-    virtual int vfunc78() = 0; /* 0x78 */ /* hand: alch20 */
-    virtual int vfunc7C() = 0; /* 0x7C getc, pure (0 in the vtable) */ /* hand: toolsfix4 */ /* int (alch120) */
-    virtual int vfunc80(int c) = 0; /* 0x80 ungetc(c) (alch123) */
+    virtual int vfunc78() = 0; /* 0x78 flush (avname4): fflush, writes a text file back; 0 */ /* hand: alch20 */
+    virtual int vfunc7C() = 0; /* 0x7C getc (avname4), pure (0 in the vtable) */ /* hand: toolsfix4 */ /* int (alch120) */
+    virtual int vfunc80(int c) = 0; /* 0x80 ungetc(c) (avname4) (alch123) */
     virtual int putc(int c) = 0; /* 0x84 writes the byte c, returns it (unsigned char) or -1 */ /* hand: rename27 */
     virtual char* gets(char* buffer, int size) = 0; /* 0x88 line read, as fgets: up to size - 1 bytes, stops after a newline, terminates; returns buffer or NULL (igMemoryFile: always NULL) */ /* hand: rename14, name rename18 */
     virtual int puts(const char* s) = 0; /* 0x8C writes strlen(s) bytes, returns the length or -1 */ /* hand: rename27 */
-    virtual int vfunc90(int offset, int whence) = 0; /* 0x90 seek: whence 0 set, 1 current, 2 end; pure (0 in the vtable) */ /* hand: rename5 */
-    virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch10 */
+    virtual int vfunc90(int offset, int whence) = 0; /* 0x90 seek (avname4): whence 0 set, 1 current, 2 end; pure (0 in the vtable) */ /* hand: rename5 */
+    virtual int vfunc94() = 0; /* 0x94 tell (avname4): the current position */ /* hand: alch10 */
     virtual void vfunc98(char c); /* 0x98 skips characters through getc (0x7C) up to c or EOF */ /* hand: rename4 */
     virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand: sig11 */
     igStringRef _fileName; /* 0x0C igStringMetaField (hand: twins1, counted string) */
