@@ -565,7 +565,9 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    is `FUiUs`; built-in types, pointers, references, `const` and classes with a body) and none
    of them, nor of the class's `name__...` symbols, has the family's signature. A field of that
    name, an inline body or call in the class body, a typedef'd or template parameter, a default
-   argument or the same signature still refuses the family.
+   argument or the same signature still refuses the family. A parameter with the new name
+   (`vfunc7C(bool wait)` becoming `wait`) and its uses in that inline body are no member
+   (tools8, from avname5).
    The build checks the rest: a call left out or renamed wrongly does not compile, and an
    overload that changes which member a call picks changes the linked bytes.
 
