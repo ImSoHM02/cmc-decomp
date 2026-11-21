@@ -8,7 +8,7 @@
  * tenths, game_37E970), and the card model's scale in hundredths and offset in tenths that
  * battle_fit_target_model applies to monster ids below 0x115 (game_2D9980). */
 typedef struct CardModelFit {
-    /* 0x0 */ char pad0[2];
+    /* 0x0 */ u16 unk0; /* a second scale in percent, read only by script_op_attack_pair_place (game_37E970) */
     /* 0x2 */ s16 x;
     /* 0x4 */ s16 y;
     /* 0x6 */ s16 z;

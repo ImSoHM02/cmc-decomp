@@ -64,28 +64,7 @@ typedef struct DrawCommand {
     /* 0x2D */ char pad2D[3];
 } DrawCommand;
 
-/* The attribute state an UnkAttr points to (0x0C flags, 0x4C mode). */
-typedef struct UnkAttrState {
-    /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ u32 flags;
-    /* 0x10 */ char pad10[0x3C];
-    /* 0x4C */ s32 mode;
-} UnkAttrState;
-
-/* A view of the scene's 11 igFrustCullTraversal objects (Scene 0xC8). */
-class UnkAttr : public igObject {
-public:
-    virtual void vfunc54();
-    virtual void vfunc58();
-    virtual void vfunc5C();
-    virtual void vfunc60();
-    virtual void vfunc64();
-    virtual void vfunc68(igVisualContext *context);
-    /* 0x08 */ char pad08[0x3C];
-    /* 0x44 */ UnkAttrState *state;
-    /* 0x48 */ char pad48[0x9C];
-    /* 0xE4 */ u32 flagsE4;
-};
+class igFrustCullTraversal;
 
 /* The scene object g_scene (0x185E4 bytes, made by game_systems_create): the 2D projection
  * and view matrices, the visual context, the 11 attribute sets and cull traversals (set 9 holds
@@ -104,7 +83,7 @@ typedef struct Scene {
     /* 0x00094 */ igRef<igVisualContext> context;
     /* 0x00098 */ igLongTimer *obj98;
     /* 0x0009C */ igRef<igAttrSet> attrSets[11];
-    /* 0x000C8 */ igRef<UnkAttr> attrs[11];
+    /* 0x000C8 */ igRef<igFrustCullTraversal> attrs[11]; /* the cull traversals */
     /* 0x000F4 */ s32 unkF4;
     /* 0x000F8 */ s32 unkF8[11];
     /* 0x00124 */ igObjectRef ref124;

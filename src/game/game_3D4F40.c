@@ -17,30 +17,10 @@
 #include "alchemy/igTimeAttrPool.h"
 #include "alchemy/igTimeAttr.h"
 #include "alchemy/igTraversalFunctionList.h"
+#include "alchemy/igCommonTraversal.h"
 
 class igMetaEnum;
 class igAttrStackManager;
-
-/* The traversal ParticleTimer's traversal function receives (an igCommonTraversal; the
- * slots it calls are placeholders in the generated header, so this view names them). */
-class UnkTimeTraversal : public igObject {
-public:
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual long getTime(); /* 0x60 */
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void pushTime(long time); /* 0x78 */
-    virtual void popTime(); /* 0x7C */
-    /* 0x08 */ char pad08[0x34 - 0x08];
-    /* 0x34 */ igAttrStackManager *_attrStack;
-    /* 0x38 */ char pad38[0x4C - 0x38];
-    /* 0x4C */ igTimeAttrPool *_timePool;
-};
 
 /* The object ig_common_traversal_instantiate_from_pool returns: a traversal whose function list is at 0x1C. */
 class UnkTraversalHolder : public igObject {
@@ -110,19 +90,19 @@ void resetFields__15igParticleArrayFb(ParticleArray *self);
 UnkTraversalHolder *ig_common_traversal_instantiate_from_pool(int arg);
 void func_00201A90(igAttrStackManager *stack, igTimeAttr *attr);
 void func_00201B60(igAttrStackManager *stack, igTimeAttr *attr);
-int func_00209FF0(UnkTimeTraversal *traversal, ParticleTimer *timer);
+int func_00209FF0(igCommonTraversal *traversal, ParticleTimer *timer);
 void resetFields__6igNodeFb(ParticleTimer *self);
 void func_0022AF20(igObjectPool *pool, igObject *(*instantiate)(void *memoryPool));
 void func_0022EC60(igTraversalFunctionList *list, igMetaObject *meta,
-                   int (*function)(UnkTimeTraversal *, ParticleTimer *));
+                   int (*function)(igCommonTraversal *, ParticleTimer *));
 igTimeAttr *instantiateFromPool__10igTimeAttrFP12igMemoryPool(void *memoryPool);
 void *memset(void *dst, int value, unsigned int size);
 
 void resetFields__12ParticleInfoFb(ParticleInfo *self, bool reset);
 void resetFields__13ParticleTimerFb(ParticleTimer *self);
 void resetFields__13ParticleArrayFb(ParticleArray *self);
-int func_003D69C0(UnkTimeTraversal *traversal, ParticleTimer *timer);
-int func_003D69D0(ParticleTimer *self, UnkTimeTraversal *traversal);
+int func_003D69C0(igCommonTraversal *traversal, ParticleTimer *timer);
+int func_003D69D0(ParticleTimer *self, igCommonTraversal *traversal);
 
 void particle_module_register(void);
 void particle_module_init(void);
@@ -406,15 +386,15 @@ void resetFields__13ParticleArrayFb(ParticleArray *self) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", update__13ParticleArrayFUiUiPif);
 
 /* ParticleTimer's traversal function. */
-int func_003D69C0(UnkTimeTraversal *traversal, ParticleTimer *timer) {
+int func_003D69C0(igCommonTraversal *traversal, ParticleTimer *timer) {
     return func_003D69D0(timer, traversal);
 }
 
 /* Advances the timer to the traversal's time and pushes the elapsed time as a time
  * attribute while the traversal visits the timer's children. NON_MATCHING: the pool test
  * compares into $at where the game uses $v0 (docs/hard-functions.md). */
-int func_003D69D0(ParticleTimer *self, UnkTimeTraversal *traversal) {
-    long now = traversal->getTime();
+int func_003D69D0(ParticleTimer *self, igCommonTraversal *traversal) {
+    long now = traversal->getTimeLong();
     long elapsed;
     igAttrStackManager *stack;
     igTimeAttrPool *pool;
@@ -438,10 +418,10 @@ int func_003D69D0(ParticleTimer *self, UnkTimeTraversal *traversal) {
     index = pool->_freeIndex++;
     attr = ((igTimeAttr **)pool->_data)[index];
     attr->_time = elapsed;
-    traversal->pushTime(elapsed);
+    traversal->vfunc78(elapsed);
     func_00201A90(stack, attr);
     result = func_00209FF0(traversal, self);
     func_00201B60(stack, attr);
-    traversal->popTime();
+    traversal->vfunc7C();
     return result;
 }
