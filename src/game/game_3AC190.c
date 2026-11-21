@@ -244,7 +244,11 @@ extern UnkCardPair D_00423AC0[];
 
 #ifdef NON_MATCHING
 /* Script opcode: sorts the card of the actor actor_resolve_code(0xFE) by its D_0041AB90 type and
- * sub-type and sets registers 0-2 to 0x83, 0x11 or 0x12, 0; returns 1. */
+ * sub-type and sets registers 0-2 to 0x83, 0x11 or 0x12, 0; returns 1. Register 1 is set only for
+ * types 6 and 7 (type 7 with sub-type bit 0x20 or 0x40 always 0x11) and keeps its old value for
+ * the other types. For type 7 sub-type 5 it is 0x11 when either value of the record's
+ * D_00423AC0 pair (index at 0x07) is positive, else 0x12, so 0x11 likely marks an effect that
+ * raises a value and 0x12 one that lowers it; not checked against the effect texts, so no name. */
 s32 script_op_4243C0_77(void) {
     Actor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
     u8 type;
