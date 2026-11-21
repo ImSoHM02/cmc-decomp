@@ -289,7 +289,7 @@ void sort_free(void);
 /* Script opcode: sorts the g_actor_set.menu.count cards of the list g_shop_card_list by a key of the
  * side op[0]'s sort mode (0xFF: mode 0): modes 0-7 rank the card's 0x136 byte from that mode,
  * 8 to 12 pick a stat; writes the order to D_004933B0 and resets the menu position. */
-extern "C" s32 script_op_459650_33(void) {
+extern "C" s32 script_op_shop_card_list_sort(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     TempActor temp;
     u8 mode;
@@ -343,11 +343,11 @@ extern "C" s32 script_op_459650_33(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_459650_33);
+INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_shop_card_list_sort);
 #endif
 
 /* Script opcode: sorts the part list g_part_list (u16 part numbers, card = part / 5; count
- * D_004934D6) by the sort mode of side op[0] as script_op_459650_33 sorts g_shop_card_list, and
+ * D_004934D6) by the sort mode of side op[0] as script_op_shop_card_list_sort sorts g_shop_card_list, and
  * writes the order back into g_part_list (sort_read_u16). Returns 1.
  * - Each part becomes a stack actor of its card (actor_set_card, mode 1), its info bytes 6 and
  *   5 taken from the part record's bits 1-7 and 8-11 (BattlePart at g_battle_state + 0xF08).
@@ -355,7 +355,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_459650_33);
  *   card; mode 8 the price and the card; 9-11 the stats 0x140, 0x14A, 0x14C and 12 and above 0x13E,
  *   each then the price and the card.
  * - The list position (D_004934D2, D_004934D4) resets. */
-INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_459650_34);
+INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_part_list_sort);
 
 s32 script_op_459650_35(void) {
     return 1;

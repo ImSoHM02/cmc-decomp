@@ -1984,7 +1984,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_walk_criteria);
  * 0xDC0 record) and returns 0: an actor that can use it (actor_can_use_card_effect) with bit 7 of its
  * AISettings level gets its range shown (board_effect_range_show), its targets listed into
  * D_004933B0 (actor_card_effect_list_targets; a card that reads game flag 0x456 is tried with the
- * flag set and clear when func_00395040 gives 70 or more) and the rating of ai_rate_damage_effect
+ * flag set and clear when battle_strength_share gives 70 or more) and the rating of ai_rate_damage_effect
  * (record type 1) or ai_rate_heal_effect (type 2); other types score 0, and an actor that cannot
  * use its effect has criteria 48-52 cleared. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C45C0);
@@ -1995,7 +1995,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C45C0);
  * halfwords 0x158 add up the same way. `mode` 0 returns the best percentage plus the mean,
  * clamped to 0-100; 1 the best percentage (at most 100); 2 the best target's slot (or -1); 3 and
  * above a share of the 0x158 sum against twice the actor's own, which mode 3 drops to 0 when
- * func_00395040's side balance, taken again with the targets that would fall removed (bit 0 of
+ * battle_strength_share's side balance, taken again with the targets that would fall removed (bit 0 of
  * 0x78 cleared for the count), does not move in the actor's favour. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rate_damage_effect);
 
@@ -2016,7 +2016,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_dist_enemy_master);
 /* Updates the AI setting kinds of actor `index`'s side for this turn (after the threat map of
  * ai_build_threat_map): for each of its live actors (not card info bit 4) a kind becomes 1 when byte 2 of
  * the setting is 1 and there is threat on the cell read, 3 becomes 0xB, and kinds 2 and 4-7 fall
- * back to 0 when their condition ends (2: no own actor with info bit 3 and func_00395040's share
+ * back to 0 when their condition ends (2: no own actor with info bit 3 and battle_strength_share's share
  * below 30; 4: info 0x08 below the cell's threat less threatCount times 0x144; 5: the other
  * side's live non-master actors under 34 percent of those plus its info-bit-4 ones; 6: at least
  * `arg` own non-master actors with info bit 4; 7: that threat margin at least `arg` percent of
@@ -2364,7 +2364,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_enemy_attack_moves);
 
 /* The first decision stage of script_op_ai_turn: fills each actor's four action scores at 0xDC0
  * (16 bytes per actor; from ai_rank_attackers, ai_enemy_attack_moves, ai_rate_actor_danger,
- * func_00395040 and the table D_00424E00, scaled by the weights D_00509844-D_0050984A) and
+ * battle_strength_share and the table D_00424E00, scaled by the weights D_00509844-D_0050984A) and
  * returns the chosen actor plus 0x1000 (attack), 0x2000 (walk) or 0x3000 (card effect) by the
  * highest of its scores, the actor alone when the first one wins, or 0xFFFF for none. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_actor_action);

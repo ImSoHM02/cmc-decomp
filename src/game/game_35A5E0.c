@@ -138,7 +138,7 @@ void board_show_part(Board *board, s32 part);
 void board_hide_part(Board *board, s32 part);
 void board_set_color(Board *board, ColorRGBA *color, s32 arg2, s32 arg3);
 void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3);
-void func_0035EA20(Board *board, s32 arg1, s32 arg2, s32 arg3);
+void board_set_rgb(Board *board, s32 arg1, s32 arg2, s32 arg3);
 void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 arg3, s32 arg4);
 void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4);
 void board_cells_set_flags(Board *board, u16 mask);
@@ -193,7 +193,7 @@ void actor_show_part(StageEntry *entry, s32 arg1);
 void actor_hide_part(StageEntry *entry, s32 arg1);
 void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 arg2, s32 arg3);
 void func_0033A190(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
-void func_0033A450(StageEntry *entry, s32 arg1, s32 arg2, s32 arg3);
+void entry_chain_set_rgb(StageEntry *entry, s32 arg1, s32 arg2, s32 arg3);
 
 }
 
@@ -830,15 +830,15 @@ void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3) {
 
 /* Sets the red, green and blue of the board's stage entry and of every entry it made
  * (entry_chain_set_rgb), keeping their alpha; board_set_color's three-channel twin. */
-void func_0035EA20(Board *board, s32 arg1, s32 arg2, s32 arg3) {
+void board_set_rgb(Board *board, s32 arg1, s32 arg2, s32 arg3) {
     s32 i;
 
     if (board->entrySlot >= 0) {
-        func_0033A450(Stage_entry(board->entrySlot), arg1, arg2, arg3);
+        entry_chain_set_rgb(Stage_entry(board->entrySlot), arg1, arg2, arg3);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_0033A450(Stage_entry(board->entrySlots[i]), arg1, arg2, arg3);
+            entry_chain_set_rgb(Stage_entry(board->entrySlots[i]), arg1, arg2, arg3);
         }
     }
 }

@@ -801,7 +801,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_pad_pick_card);
 #endif
 
 /* Picks the sub-script battle_side_start_script starts for a side, from the attack state, the turn, game
- * flags, func_00395040's strength share and rand_n; returns through its pointer arguments. The
+ * flags, battle_strength_share's strength share and rand_n; returns through its pointer arguments. The
  * rules are not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", battle_pick_side_script);
 

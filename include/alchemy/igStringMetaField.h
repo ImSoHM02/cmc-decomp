@@ -23,7 +23,7 @@ public:
     virtual void endianSwapField(igObject* object); /* 0xCC */ /* hand: alch23 */
     virtual void constructField(igObject* object); /* 0x74 */ /* hand: alch10, sig20 */
     virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual void vfunc58(igObject* object, void* value); /* 0x58 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual void fieldFromValue(igObject* object, void* value); /* 0x58 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void endianSwap(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */

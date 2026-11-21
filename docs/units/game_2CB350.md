@@ -315,13 +315,13 @@ Sets the board's alpha op[0] with two 16-bit operands, probably a time and a mod
 
 Listed in `jtbl_00415540`. Calls in other units [`board_set_alpha`](game_35A5E0.md#board_set_alpha).
 
-### `script_op_415540_28`
+### `script_op_board_set_rgb`
 
 `0x2CD880`, 160 bytes, C.
 
-Passes a colour (op[0..2] as r, g, b) and two 16-bit operands to func_0035EA20, which forwards them to func_0033A450 on the board's stage entry and every entry it made.
+Sets the board's red, green and blue (op[0..2]) and keeps its alpha: board_set_rgb with the frame count op[3..4] and the animation mode op[5..6]. Returns 1.
 
-Listed in `jtbl_00415540`. Calls in other units [`func_0035EA20`](game_35A5E0.md#func_0035ea20).
+Listed in `jtbl_00415540`. Calls in other units [`board_set_rgb`](game_35A5E0.md#board_set_rgb).
 
 ### `script_op_board_flagged_alpha`
 
@@ -571,3 +571,4 @@ Other sections that name its functions (most functions first):
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function
+- [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets): 1 function

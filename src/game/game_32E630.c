@@ -1091,7 +1091,7 @@ EntryLight *light_delete(EntryLight *light, s32 flags) {
 }
 
 /* The light set's constructor (0x60 bytes; operator_new callers actor_fade_color, actor_fade_to
- * and func_00337180, destructor lightset_delete): constructs the eleven references and nodes
+ * and entry_tint_init, destructor lightset_delete): constructs the eleven references and nodes
  * (__construct_array), then fills them with igLightSet and igLightStateSet objects and
  * group_take_children; returns the set. The roles of its second and third arguments are open.
  * Asm only. */
@@ -1352,7 +1352,7 @@ s32 scene_poll_build(StageEntry *scene) {
  *   func_00337F00 (the list it returns is released), its slot keeping the object only if it is
  *   an igAttrSet.
  * entry_apply_tint then animates light 0's colour to the tint. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337180);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", entry_tint_init);
 
 /* One frame of a built stage entry and, in turn, the rest of its chain (next, 0x128); stage_update
  * calls it on chain heads and removes the entry when it returns -1.

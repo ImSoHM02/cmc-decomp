@@ -56,7 +56,7 @@ void board_show_part(Board *board, s32 arg1);
 void board_hide_part(Board *board, s32 arg1);
 void board_set_color(Board *board, ColorRGBA *color, s32 arg2, s32 arg3);
 void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3);
-void func_0035EA20(Board *board, ColorRGBA *color, s32 arg2, s32 arg3);
+void board_set_rgb(Board *board, ColorRGBA *color, s32 arg2, s32 arg3);
 void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 arg3, s32 arg4);
 void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4);
 void board_highlight_clear(Board *board);
@@ -120,7 +120,7 @@ s32 script_op_415540_11(void); s32 script_op_board_fill_cells(void); s32 script_
 s32 script_op_nop_415540_15(void); s32 script_op_board_new_ref(void); s32 script_op_board_highlight_clear(void); s32 script_op_nop_415540_18(void);
 s32 script_op_board_slot_wait(void); s32 script_op_board_clear(void); s32 script_op_nop_415540_21(void); s32 script_op_nop_415540_22(void);
 s32 script_op_fog_off(void); s32 script_op_nop_415540_24(void); s32 script_op_board_cell_effect(void); s32 script_op_board_set_color(void);
-s32 script_op_board_set_alpha(void); s32 script_op_415540_28(void); s32 script_op_board_flagged_alpha(void); s32 script_op_board_show_part(void);
+s32 script_op_board_set_alpha(void); s32 script_op_board_set_rgb(void); s32 script_op_board_flagged_alpha(void); s32 script_op_board_show_part(void);
 s32 script_op_board_slots_show_part(void); s32 script_op_board_slots_move(void); s32 script_op_board_slots_set_color(void); s32 script_op_board_slots_set_alpha(void);
 s32 script_op_nop_415540_35(void); s32 script_op_nop_415540_36(void); s32 script_op_board_apply_size(void); s32 script_op_nop_415540_38(void);
 s32 script_op_board_highlight(void); s32 script_op_board_set_grid(void); s32 script_op_415540_41(void); s32 script_op_board_slot_clip(void);
@@ -667,7 +667,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_set_alpha);
 
 /* Sets the board's red, green and blue (op[0..2]) and keeps its alpha: board_set_rgb with the
  * frame count op[3..4] and the animation mode op[5..6]. Returns 1. */
-s32 script_op_415540_28(void) {
+s32 script_op_board_set_rgb(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 g = op[1];
     u8 b = op[2];
@@ -679,7 +679,7 @@ s32 script_op_415540_28(void) {
     color.g = g;
     color.b = b;
     color.a = 0x80;
-    func_0035EA20(g_board, &color, arg2, arg3);
+    board_set_rgb(g_board, &color, arg2, arg3);
     g_script_data.pos += 7;
     return 1;
 }

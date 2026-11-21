@@ -5078,7 +5078,7 @@ void igColorAttr::colorInvariance(igColorAttr* attr) {
 }
 
 /* Slot 0x78: sets the four channel write masks. */
-void igColorMaskAttr::vfunc78(bool red, bool green, bool blue, bool alpha) {
+void igColorMaskAttr::setMask(bool red, bool green, bool blue, bool alpha) {
     _red = red;
     _green = green;
     _blue = blue;
@@ -5332,7 +5332,7 @@ void igGeometryAttr1_5::apply(igVisualContext* context) {
         case 0:
             break;
         case 1:
-            ctx->igPsx2VisualContext::vfunc110(primType, strips->getLength(0) - trim, offset);
+            ctx->igPsx2VisualContext::drawPrimitives(primType, strips->getLength(0) - trim, offset);
             break;
         default:
             ctx->igPsx2VisualContext::setStripLengthArray(strips);
@@ -5340,7 +5340,7 @@ void igGeometryAttr1_5::apply(igVisualContext* context) {
             break;
         }
     } else {
-        ctx->igPsx2VisualContext::vfunc110(primType, numPrims, offset);
+        ctx->igPsx2VisualContext::drawPrimitives(primType, numPrims, offset);
     }
     if (indexArray) {
         ctx->igPsx2VisualContext::setIndexArray(NULL);
@@ -6885,7 +6885,7 @@ void igTextureStateAttr::unitIDInvariance(igTextureStateAttr* attr) {
 /* Slot 0x58 (apply): hands `_unitID` and `_enabled` to the visual context (igPsx2VisualContext's
    setters, called directly). */
 void igTextureStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1C8(_unitID, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setTexEnable(_unitID, _enabled);
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
@@ -6902,7 +6902,7 @@ void igTextureStateAttr::setCachedUnitID(short unitID) {
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igTextureStateAttr::readFromContext(igVisualContext* context) {
-    setEnabled(context->vfunc1CC(_unitID));
+    setEnabled(context->getTexEnable(_unitID));
 }
 
 /* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
@@ -7280,7 +7280,7 @@ igMetaObject* igTextureBindAttr::getMeta() {
 }
 
 /* Slot 0x7C: sets `_texture`. */
-void igTextureBindAttr::vfunc7C(igTextureAttr* texture) {
+void igTextureBindAttr::setTexture(igTextureAttr* texture) {
     _texture = texture;
 }
 

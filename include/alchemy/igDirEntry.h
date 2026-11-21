@@ -32,7 +32,7 @@ public:
     virtual void setRef(void* arg); /* 0x54 */ /* hand: alch10 */
     virtual void vfunc58(igObject* object); /* 0x58 igObjectDirEntry adds a reference to the object (aread8, fold15) */
     virtual void vfunc5C(igObject* object); /* 0x5C hand: alch246, igObjectDirEntry releases the object */
-    virtual igDirEntry* vfunc60(igIGBFile* file); /* 0x60 getSharedEntry (avname10): the equal entry from the file's _entryPool that stands for this one, the base itself (alch351) */ /* hand: alch20, rename31 */
+    virtual igDirEntry* getSharedEntry(igIGBFile* file); /* 0x60 getSharedEntry (avname10): the equal entry from the file's _entryPool that stands for this one, the base itself (alch351) */ /* hand: alch20, rename31 */
     virtual void vfunc64(void* ref); /* 0x64 takes the entry's _ref (igObjectDirEntry counts it) */ /* hand: alch358 */
     virtual void vfunc68(igObject* object); /* 0x68 hand: alch246, igObjectDirEntry releases the object */
     virtual void vfunc6C(igIGBFile* file); /* 0x6C (alch133): func_0014A3B0 passes the file */

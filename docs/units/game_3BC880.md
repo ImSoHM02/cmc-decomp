@@ -1261,17 +1261,17 @@ Called from 2 functions in other units (game_2E2C60). Calls [`ai_eval_criterion`
 
 `0x3C45C0`, 3344 bytes, asm.
 
-Stage 5 of script_op_ai_turn: scores criteria 48-51 (ai_eval_criterion), then for each actor in ai->actorIds counts the conditions of its two AISettings condition lists that hold (ai_count_conds_met) against needA and needB. A met list 0 returns 0x4000 + actor (the caller then sets up its card effect with ai_choose_effect_targets); a met list 1 is cleared and returns 0x8000 or 0xC000 + actor as modeB's bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it rates each actor's card effect into its criterion 52 (scores[actor][52], the effect pair of the 0xDC0 record) and returns 0: an actor that can use it (actor_can_use_card_effect) with bit 7 of its AISettings level gets its range shown (board_effect_range_show), its targets listed into D_004933B0 (actor_card_effect_list_targets; a card that reads game flag 0x456 is tried with the flag set and clear when func_00395040 gives 70 or more) and the rating of ai_rate_damage_effect (record type 1) or ai_rate_heal_effect (type 2); other types score 0, and an actor that cannot use its effect has criteria 48-52 cleared.
+Stage 5 of script_op_ai_turn: scores criteria 48-51 (ai_eval_criterion), then for each actor in ai->actorIds counts the conditions of its two AISettings condition lists that hold (ai_count_conds_met) against needA and needB. A met list 0 returns 0x4000 + actor (the caller then sets up its card effect with ai_choose_effect_targets); a met list 1 is cleared and returns 0x8000 or 0xC000 + actor as modeB's bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it rates each actor's card effect into its criterion 52 (scores[actor][52], the effect pair of the 0xDC0 record) and returns 0: an actor that can use it (actor_can_use_card_effect) with bit 7 of its AISettings level gets its range shown (board_effect_range_show), its targets listed into D_004933B0 (actor_card_effect_list_targets; a card that reads game flag 0x456 is tried with the flag set and clear when battle_strength_share gives 70 or more) and the rating of ai_rate_damage_effect (record type 1) or ai_rate_heal_effect (type 2); other types score 0, and an actor that cannot use its effect has criteria 48-52 cleared.
 
-Called from 2 functions in other units (game_2E2C60). Calls [`ai_count_conds_met`](#ai_count_conds_met), [`ai_eval_criterion`](#ai_eval_criterion), [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`board_effect_direction_update`](game_35A5E0.md#board_effect_direction_update), [`actor_can_use_card_effect`](game_38C400.md#actor_can_use_card_effect), [`func_00395040`](game_38C400.md#func_00395040) and 2 more.
+Called from 2 functions in other units (game_2E2C60). Calls [`ai_count_conds_met`](#ai_count_conds_met), [`ai_eval_criterion`](#ai_eval_criterion), [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`board_effect_direction_update`](game_35A5E0.md#board_effect_direction_update), [`actor_can_use_card_effect`](game_38C400.md#actor_can_use_card_effect), [`battle_strength_share`](game_38C400.md#battle_strength_share) and 2 more.
 
 ### `ai_rate_damage_effect`
 
 `0x3C52D0`, 944 bytes, asm.
 
-Rates the damage effect of actor `actor`'s card on the targets in D_004933B0 (D_004934D6 of them; battle_effect_damage_list gives the damage): each target's damage in percent of its info 0x0E counts for the other side and two thirds of it against for its own, and the targets' halfwords 0x158 add up the same way. `mode` 0 returns the best percentage plus the mean, clamped to 0-100; 1 the best percentage (at most 100); 2 the best target's slot (or -1); 3 and above a share of the 0x158 sum against twice the actor's own, which mode 3 drops to 0 when func_00395040's side balance, taken again with the targets that would fall removed (bit 0 of 0x78 cleared for the count), does not move in the actor's favour.
+Rates the damage effect of actor `actor`'s card on the targets in D_004933B0 (D_004934D6 of them; battle_effect_damage_list gives the damage): each target's damage in percent of its info 0x0E counts for the other side and two thirds of it against for its own, and the targets' halfwords 0x158 add up the same way. `mode` 0 returns the best percentage plus the mean, clamped to 0-100; 1 the best percentage (at most 100); 2 the best target's slot (or -1); 3 and above a share of the 0x158 sum against twice the actor's own, which mode 3 drops to 0 when battle_strength_share's side balance, taken again with the targets that would fall removed (bit 0 of 0x78 cleared for the count), does not move in the actor's favour.
 
-Called by [`func_003C45C0`](#func_003c45c0), [`ai_choose_effect_targets`](#ai_choose_effect_targets). Calls in other units [`func_00395040`](game_38C400.md#func_00395040), [`battle_effect_damage_list`](game_38C400.md#battle_effect_damage_list).
+Called by [`func_003C45C0`](#func_003c45c0), [`ai_choose_effect_targets`](#ai_choose_effect_targets). Calls in other units [`battle_strength_share`](game_38C400.md#battle_strength_share), [`battle_effect_damage_list`](game_38C400.md#battle_effect_damage_list).
 
 ### `ai_rate_heal_effect`
 
@@ -1301,9 +1301,9 @@ Called by [`ai_crit27_score`](#ai_crit27_score), [`ai_crit44_value`](#ai_crit44_
 
 `0x3C5A80`, 1472 bytes, asm.
 
-Updates the AI setting kinds of actor `index`'s side for this turn (after the threat map of ai_build_threat_map): for each of its live actors (not card info bit 4) a kind becomes 1 when byte 2 of the setting is 1 and there is threat on the cell read, 3 becomes 0xB, and kinds 2 and 4-7 fall back to 0 when their condition ends (2: no own actor with info bit 3 and func_00395040's share below 30; 4: info 0x08 below the cell's threat less threatCount times 0x144; 5: the other side's live non-master actors under 34 percent of those plus its info-bit-4 ones; 6: at least `arg` own non-master actors with info bit 4; 7: that threat margin at least `arg` percent of info 0x08); kind 9 falls back to 0 when no own actor has kind 8.
+Updates the AI setting kinds of actor `index`'s side for this turn (after the threat map of ai_build_threat_map): for each of its live actors (not card info bit 4) a kind becomes 1 when byte 2 of the setting is 1 and there is threat on the cell read, 3 becomes 0xB, and kinds 2 and 4-7 fall back to 0 when their condition ends (2: no own actor with info bit 3 and battle_strength_share's share below 30; 4: info 0x08 below the cell's threat less threatCount times 0x144; 5: the other side's live non-master actors under 34 percent of those plus its info-bit-4 ones; 6: at least `arg` own non-master actors with info bit 4; 7: that threat margin at least `arg` percent of info 0x08); kind 9 falls back to 0 when no own actor has kind 8.
 
-Called from 2 functions in other units (game_2E2C60). Calls in other units [`func_00395040`](game_38C400.md#func_00395040).
+Called from 2 functions in other units (game_2E2C60). Calls in other units [`battle_strength_share`](game_38C400.md#battle_strength_share).
 
 ### `ai_decide_retreat_move`
 
@@ -1461,9 +1461,9 @@ Called by [`ai_decide_actor_action`](#ai_decide_actor_action). Calls [`ai_reach_
 
 `0x3CC6A0`, 4416 bytes, asm.
 
-The first decision stage of script_op_ai_turn: fills each actor's four action scores at 0xDC0 (16 bytes per actor; from ai_rank_attackers, ai_enemy_attack_moves, ai_rate_actor_danger, func_00395040 and the table D_00424E00, scaled by the weights D_00509844-D_0050984A) and returns the chosen actor plus 0x1000 (attack), 0x2000 (walk) or 0x3000 (card effect) by the highest of its scores, the actor alone when the first one wins, or 0xFFFF for none.
+The first decision stage of script_op_ai_turn: fills each actor's four action scores at 0xDC0 (16 bytes per actor; from ai_rank_attackers, ai_enemy_attack_moves, ai_rate_actor_danger, battle_strength_share and the table D_00424E00, scaled by the weights D_00509844-D_0050984A) and returns the chosen actor plus 0x1000 (attack), 0x2000 (walk) or 0x3000 (card effect) by the highest of its scores, the actor alone when the first one wins, or 0xFFFF for none.
 
-Called from 2 functions in other units (game_2E2C60). Calls [`ai_build_threat_map`](#ai_build_threat_map), [`ai_rank_attackers`](#ai_rank_attackers), [`ai_rate_actor_danger`](#ai_rate_actor_danger), [`ai_enemy_attack_moves`](#ai_enemy_attack_moves); in other units [`func_00395040`](game_38C400.md#func_00395040).
+Called from 2 functions in other units (game_2E2C60). Calls [`ai_build_threat_map`](#ai_build_threat_map), [`ai_rank_attackers`](#ai_rank_attackers), [`ai_rate_actor_danger`](#ai_rate_actor_danger), [`ai_enemy_attack_moves`](#ai_enemy_attack_moves); in other units [`battle_strength_share`](game_38C400.md#battle_strength_share).
 
 ### `ai_choose_attack_move`
 
@@ -1530,3 +1530,4 @@ Other sections that name its functions (most functions first):
 - [7.4 The board](../game-engine.md#74-the-board): 2 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
 - [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen): 1 function
+- [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 1 function

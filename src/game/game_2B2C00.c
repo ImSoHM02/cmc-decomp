@@ -595,14 +595,14 @@ extern "C" void camera_node_draw_points(CamNode *cam) {
         context->setAlphaEnable(false);
         context->setDepthTestFunc(7);
         context->setDepthWrite(true);
-        context->vfunc1C8(0, false);
+        context->setTexEnable(0, false);
         color[0] = 0;
         color[1] = 0;
         color[2] = 0x80;
         color[3] = 0;
         scene_draw_fullscreen_quad(g_scene, color, 320.0f);
         context->setVertexArray(cam->vertices);
-        context->vfunc110(5, cam->count - 2, 0);
+        context->drawPrimitives(5, cam->count - 2, 0);
         context->setDepthTestFunc(3);
         context->setAlphaEnable(true);
         scene_set_blend_mode(g_scene, 0);

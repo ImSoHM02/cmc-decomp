@@ -61,7 +61,7 @@ extern u16 D_00504088;
  * premultiplied side to it, and the field spelling folds 0x8D9 into the load instead (fold18). */
 extern u8 g_player_element[];
 
-s32 func_00353BD0(MsgBuf *pkt);
+s32 script_op_selected_choice_element(MsgBuf *pkt);
 s32 script_op_side_part_counts(MsgBuf *pkt);
 s32 script_op_element_glyph_ring(MsgBuf *pkt);
 s32 script_op_settings_marks(MsgBuf *pkt);
@@ -104,7 +104,7 @@ s32 script_op_nop_417200_149(void); s32 script_op_nop_417200_150(void); s32 scri
 /* Writes the element of the element choice entry under the cursor: the low byte of its
  * g_shop_card_list id less 0x11C, the value script_op_element_choice_apply puts in
  * g_player_element when that entry is chosen. Returns 1. */
-s32 func_00353BD0(MsgBuf *pkt) {
+s32 script_op_selected_choice_element(MsgBuf *pkt) {
     s32 code = (s8)g_shop_card_list[D_004933B0[g_actor_set.menu.index] * 6];
     pkt->data[pkt->writePos++] = code - 0x11C;
     return 1;

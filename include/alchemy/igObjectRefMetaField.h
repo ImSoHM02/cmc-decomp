@@ -24,7 +24,7 @@ public:
     virtual void copyByReference(igObject* object, void* source); /* 0x8C */ /* hand: alch20 */
     virtual void resetByReference(igObject* object); /* 0x70 */ /* hand: alch20 */
     virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual void vfunc58(igObject* object, void* value); /* 0x58 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual void fieldFromValue(igObject* object, void* value); /* 0x58 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void destruct(); /* 2C: func_00162FE0 (vtab2) */
     virtual void construct(); /* 28: func_00163010 (vtab2) */

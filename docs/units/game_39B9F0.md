@@ -306,9 +306,9 @@ Listed in `jtbl_00424320`. Calls in other units [`actor_set_card`](game_38C400.m
 
 `0x39DE40`, 6864 bytes, asm.
 
-Picks the sub-script battle_side_start_script starts for a side, from the attack state, the turn, game flags, func_00395040's strength share and rand_n; returns through its pointer arguments. The rules are not read yet.
+Picks the sub-script battle_side_start_script starts for a side, from the attack state, the turn, game flags, battle_strength_share's strength share and rand_n; returns through its pointer arguments. The rules are not read yet.
 
-Called by [`battle_side_start_script`](#battle_side_start_script), [`battle_side_script_update`](#battle_side_script_update). Calls in other units [`rand_n`](game_2B2C00.md#rand_n), [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`flag_test`](game_317E20.md#flag_test), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_00395040`](game_38C400.md#func_00395040).
+Called by [`battle_side_start_script`](#battle_side_start_script), [`battle_side_script_update`](#battle_side_script_update). Calls in other units [`rand_n`](game_2B2C00.md#rand_n), [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`flag_test`](game_317E20.md#flag_test), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`battle_strength_share`](game_38C400.md#battle_strength_share).
 
 ### `battle_player_timer_update`
 

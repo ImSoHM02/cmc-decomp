@@ -743,7 +743,7 @@ u16 func_002B17B0(s32 slot) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_load_start);
 
 /* Steps the current load slot (searchStart) once a frame (game_frame): state 1 issues its
- * sceCdRead once the drive is ready (after a failure it waits D_004877E0 = 60 frames), 2 polls
+ * sceCdRead once the drive is ready (after a failure it waits g_cd_read_retry_delay = 60 frames), 2 polls
  * sceCdSync and unpacks a packed file with file_decompress (then frees the packed copy), 5 and
  * finished reads become 6, and 6 ends as 7 (kept) or 0 (unk0C clear) and moves on; then it moves
  * searchStart to the next busy slot. Returns 1 when the slot was done or idle (6, 7, 0), else 0. */
@@ -752,8 +752,8 @@ extern "C" {
 extern u8 D_00486FD1;
 extern u8 D_00486FD2;
 extern u32 D_004877DC;
-extern s32 D_004877E0;
-extern s32 D_004877E8;
+extern s32 g_cd_read_retry_delay;
+extern s32 g_cd_read_result;
 s32 sceCdDiskReady(s32 mode);
 s32 printf(const char *format, ...);
 extern char D_00440C80[]; /* "error sceCdRead:%d\n" */
@@ -772,8 +772,8 @@ extern "C" s32 file_loads_update(void) {
         if (sceCdDiskReady(1) != 2) {
             return 0;
         }
-        if (D_004877E0 != 0) {
-            D_004877E0--;
+        if (g_cd_read_retry_delay != 0) {
+            g_cd_read_retry_delay--;
         } else {
             s32 result;
 
@@ -784,24 +784,24 @@ extern "C" s32 file_loads_update(void) {
                 result = 0;
             } else {
                 printf(D_00440C80, sceCdGetError());
-                D_004877E0 = 60;
+                g_cd_read_retry_delay = 60;
                 g_file_loader.unk000 = 0;
                 D_00486FD1 = 1;
                 D_00486FD2 = 0;
                 result = -1;
             }
-            D_004877E8 = result;
+            g_cd_read_result = result;
         }
         break;
     case 2: {
         s32 done = 1;
 
-        if (D_004877E8 >= 0) {
+        if (g_cd_read_result >= 0) {
             if (sceCdSync(1) != 0) {
                 done = 0;
             } else if (sceCdGetError() != 0) {
                 slot->state = 1;
-                D_004877E0 = 60;
+                g_cd_read_retry_delay = 60;
                 g_file_loader.unk000 = 0;
                 D_00486FD1 = 1;
                 D_00486FD2 = 0;

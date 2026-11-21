@@ -171,7 +171,7 @@ void *image2d_slot_init(void *obj);
  * func_002ADD50 runs over the shown entries with a track:
  * - actor_request_anim(-1), then track_apply_tint(track, 0xD4, whether there is no material
  *   attribute at 0xE0);
- * - when the tint's colour is not white (func_00337180 first when 0x110 is unset), or when it is
+ * - when the tint's colour is not white (entry_tint_init first when 0x110 is unset), or when it is
  *   white and 0x110 is set, starts a value animation over 10 (anim_value_start) of the colour
  *   node at 0x10C->0x58 to the tint (rgb / 255, alpha / 128) less the g_scene colour at 0x80;
  * - with a material attribute at 0xE0, sets its diffuse to the tint (and the same colour into
@@ -602,7 +602,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
  * animated (anim_start per byte, count (mode & 0xFF) + 1, flags mode >> 8; the old animations of
  * 0x40-0x43 stopped unless the flags have 0x1028). The lists at 0x11C get the three as floats
  * with the alpha they already hold (func_00325090). The track's alpha byte is left alone. */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_rgb);
 
 /* Returns the owner of the actor's clip record in g_stage. */
 s32 actor_clip_owner(StageEntry *actor) {

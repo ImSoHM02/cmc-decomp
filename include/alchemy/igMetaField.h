@@ -32,7 +32,7 @@ public:
     igMetaField(); /* 0x120B90, out of line (hand: twins1) */
     igMetaField(igMetaObject* meta, int flag); /* 0x15C280 (hand: alch13) */
     virtual igMetaField* getTypeField(); /* 0x54 getTypeField (avname7): the field class's one instance in the meta-field type list; its _internalIndex is _typeIndex */ /* hand: alch6 */
-    virtual void vfunc58(igObject* object, void* value); /* 0x58 fieldFromValue (avname10): sets the field of object from value (igDataPump::update); hand: alch3 */
+    virtual void fieldFromValue(igObject* object, void* value); /* 0x58 fieldFromValue (avname10): sets the field of object from value (igDataPump::update); hand: alch3 */
     virtual unsigned short getTypeSize(); /* 0x5C getTypeSize (avname4): byte size of one value of the field's type, stored in _size */ /* hand: alch6 */
     virtual int vfunc60(); /* 0x60 */ /* hand: alch10; int from the andi of the 0x5C result (alch49) */
     virtual int getTypeAlignment(); /* 0x64 getTypeAlignment (avname4): alignment of the field's type in bytes */ /* hand: alch6 */

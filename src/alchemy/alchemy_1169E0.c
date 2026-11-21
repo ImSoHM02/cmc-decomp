@@ -13007,7 +13007,7 @@ void igDirEntry::vfunc68(igObject* object) {
 }
 
 /* Base body of slot 0x60: returns the entry itself. */
-igDirEntry* igDirEntry::vfunc60(igIGBFile* file) {
+igDirEntry* igDirEntry::getSharedEntry(igIGBFile* file) {
     return this;
 }
 
@@ -13655,13 +13655,13 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
         if (path && strlen(path)) {
             igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
             folder->setFolderName(path);
-            file = database->_databaseFile->open(folder->vfunc54(name._string)->getString(), D_00429AE8);
+            file = database->_databaseFile->open(folder->getFilePath(name._string)->getString(), D_00429AE8);
         }
     }
     if (!file) {
         igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
         folder->setFolderName(func_00135580(D_00470908));
-        file = database->_databaseFile->open(folder->vfunc54(name._string)->getString(), D_00429AE8);
+        file = database->_databaseFile->open(folder->getFilePath(name._string)->getString(), D_00429AE8);
     }
     if (!file) {
         database->_databaseFile = NULL;
@@ -15867,7 +15867,7 @@ int igFloatMetaField::getTypeAlignment() {
 extern "C" void func_0016B0C0(igStringObj* string, const char* format, ...);
 extern const char D_00429EB8[]; /* "%s/%s" */
 /* Returns a new string holding _folderName and name joined with '/'. */
-igRef<igStringObj> igFolder::vfunc54(const char* name) {
+igRef<igStringObj> igFolder::getFilePath(const char* name) {
     igRef<igStringObj> path(igStringObj::instantiateFromPool(func_00160E30(this)), igTakeOver);
     func_0016B0C0(path, D_00429EB8, _folderName._string, name);
     return path;
@@ -16255,7 +16255,7 @@ extern "C" igResult func_00147CC0(igIGBFile* file) {
     int count = file->_count;
     for (int i = 0; i < count; i++) {
         igDirEntry* entry = ((igDirEntry**)file->_data)[i];
-        if (entry == entry->vfunc60(file)) {
+        if (entry == entry->getSharedEntry(file)) {
             file->_uniqueEntryList->insertSorted(entry);
         }
         void* ref = entry->_ref;
@@ -16263,7 +16263,7 @@ extern "C" igResult func_00147CC0(igIGBFile* file) {
         entry->vfunc64(entry->_ref);
         entry->setRef(NULL);
         entry->_index = i;
-        file->setObject(i, entry->vfunc60(file));
+        file->setObject(i, entry->getSharedEntry(file));
     }
     file->_sharedEntries = true;
     return D_0042B270;
@@ -16817,7 +16817,7 @@ extern "C" igResult func_0014A4A0(igIGBFile* file) {
             entry->vfunc64(entry->_ref);
             entry->setRef(NULL);
             entry->_index = i;
-            file->setObject(i, entry->vfunc60(file));
+            file->setObject(i, entry->getSharedEntry(file));
         }
     }
     if (file->_hasCriticalFailure) {
@@ -16828,7 +16828,7 @@ extern "C" igResult func_0014A4A0(igIGBFile* file) {
 
 /* Returns the current place in the file's buffer: in the read chunk when reading, in the object
    buffer when writing. */
-char* igIGBFile::vfunc64() {
+char* igIGBFile::getCurrentPlace() {
     if (_file->_openMode == igFile::kReadBinary) {
         return _chunk + _chunkPlace;
     }
@@ -16838,7 +16838,7 @@ char* igIGBFile::vfunc64() {
 /* Moves the current buffer place to place. When reading it advances the buffer position by the
    same distance and loads the next chunk (func_00149B90) when the next record would run past the
    end of the current one. */
-void igIGBFile::vfunc60(char* place) {
+void igIGBFile::setCurrentPlace(char* place) {
     if (_file->_openMode == igFile::kReadBinary) {
         char* old = _chunk + _chunkPlace;
         _chunkPlace = place - _chunk;
@@ -19100,7 +19100,7 @@ void igMemoryDirEntry::vfunc8C(igIGBFile* file) {
 /* Shares memory entries through the file's entry pool: the pool holds, at the entry class's
    meta index, a list of the entries met so far; an entry of the same memory type index, size
    and counting is returned in place of this one, else this one is added and returned. */
-igDirEntry* igMemoryDirEntry::vfunc60(igIGBFile* file) {
+igDirEntry* igMemoryDirEntry::getSharedEntry(igIGBFile* file) {
     igRef<igObjectList> pool = file->_entryPool;
     if (!pool) {
         return this;
@@ -22491,13 +22491,13 @@ void igMetaField::printField(igObject* object, int recurse, const char* indent) 
 }
 
 /* Sets the object's field: copies _size bytes from value. */
-void igMetaField::vfunc58(igObject* object, void* value) {
+void igMetaField::fieldFromValue(igObject* object, void* value) {
     memcpy((char*)object + _offset, value, _size);
 }
 
 /* Sets the object's field from a data record, reading at source's offset in it (slot 0x58). */
 extern "C" void func_0015D1E0(igMetaField* field, igObject* object, igMetaField* source, char* data) {
-    field->vfunc58(object, data + source->_offset);
+    field->fieldFromValue(object, data + source->_offset);
 }
 
 /* Byte-swaps count values of the field's size in place (nothing for one-byte fields). */
@@ -23761,9 +23761,9 @@ void igObjectDirEntry::destruct() {
     igObject::destruct();
 }
 
-/* Shares object entries through the file's entry pool, as igMemoryDirEntry::vfunc60: an entry
+/* Shares object entries through the file's entry pool, as igMemoryDirEntry::getSharedEntry: an entry
    of the same type meta and name is returned in place of this one, else this one is added. */
-igDirEntry* igObjectDirEntry::vfunc60(igIGBFile* file) {
+igDirEntry* igObjectDirEntry::getSharedEntry(igIGBFile* file) {
     igRef<igObjectList> pool = file->_entryPool;
     if (!pool) {
         return this;
@@ -23836,9 +23836,9 @@ void igObjectDirEntry::setRef(void* arg) {
 extern "C" int func_0015FBB0(igObject* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap);
 /* Writes the entry's object at the file's place (func_0015FBB0) and moves the place past it. */
 void igObjectDirEntry::vfunc90(igIGBFile* file) {
-    char* place = file->vfunc64();
+    char* place = file->getCurrentPlace();
     int size = func_0015FBB0((igObject*)_ref, place, file, file->_metaObjectListInFile, file->_endianSwap);
-    file->vfunc60(place + size);
+    file->setCurrentPlace(place + size);
 }
 
 /* Hands the entry the meta object of its object's write proxy (ig_object_dir_entry_set_type_meta), when the object's
@@ -23890,8 +23890,8 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
                              bool endianSwap); /* hand: rename7, rename30 */
 void igObjectDirEntry::vfunc74(igIGBFile* file) {
     igObject* object = (igObject*)_ref;
-    int size = func_0015FD50(object, file->vfunc64(), file, file->_metaObjectListInFile, file->_endianSwap);
-    file->vfunc60(file->vfunc64() + size);
+    int size = func_0015FD50(object, file->getCurrentPlace(), file, file->_metaObjectListInFile, file->_endianSwap);
+    file->setCurrentPlace(file->getCurrentPlace() + size);
 }
 
 /* Second pass over the entry's object at the file's read place; moves the place past it. */
@@ -23899,8 +23899,8 @@ extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaO
                              bool endianSwap); /* hand: rename8 */
 void igObjectDirEntry::vfunc78(igIGBFile* file) {
     void* object = _ref;
-    int size = func_00160060(object, file->vfunc64(), file, file->_metaObjectListInFile, file->_endianSwap);
-    file->vfunc60(file->vfunc64() + size);
+    int size = func_00160060(object, file->getCurrentPlace(), file, file->_metaObjectListInFile, file->_endianSwap);
+    file->setCurrentPlace(file->getCurrentPlace() + size);
 }
 
 /* Creates the entry's object before its fields are read: finds the type meta (by name when the
@@ -24377,7 +24377,7 @@ extern "C" void func_00163050(igObjectRefMetaField* field, igObject* object, igO
 }
 
 /* Sets the object's field to the object pointer in value (func_00163050). */
-void igObjectRefMetaField::vfunc58(igObject* object, void* value) {
+void igObjectRefMetaField::fieldFromValue(igObject* object, void* value) {
     func_00163050(this, object, *(igObject**)value);
 }
 
@@ -25251,13 +25251,13 @@ extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const 
         if (path && strlen(path)) {
             igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
             folder->setFolderName(path);
-            file = registry->_registryFile->open(folder->vfunc54(name._string)->getString(), D_00429AE8);
+            file = registry->_registryFile->open(folder->getFilePath(name._string)->getString(), D_00429AE8);
         }
     }
     if (!file) {
         igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
         folder->setFolderName(func_00135580(D_00470908));
-        file = registry->_registryFile->open(folder->vfunc54(name._string)->getString(), D_00429AE8);
+        file = registry->_registryFile->open(folder->getFilePath(name._string)->getString(), D_00429AE8);
     }
     if (!file) {
         return false;
@@ -26502,7 +26502,7 @@ int igStringMetaField::valueFromString(void* value, const char* string, int arg)
 }
 
 /* Sets the object's string field from the string pointer in value (func_0016A360). */
-void igStringMetaField::vfunc58(igObject* object, void* value) {
+void igStringMetaField::fieldFromValue(igObject* object, void* value) {
     func_0016A360(this, object, *(char**)value);
 }
 
@@ -28108,7 +28108,7 @@ unsigned short igVirtualCFuncMetaField::getTypeSize() {
 void igVirtualCFuncMetaField::resetByValue(igObject* object) {
     if (object) {
         void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
-        vfunc58(object, (char*)vtable + *(int*)_default);
+        fieldFromValue(object, (char*)vtable + *(int*)_default);
     }
 }
 
@@ -28117,7 +28117,7 @@ void igVirtualCFuncMetaField::resetByValue(igObject* object) {
 void igVirtualCFuncMetaField::resetByReference(igObject* object) {
     if (object) {
         void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
-        vfunc58(object, (char*)vtable + *(int*)_default);
+        fieldFromValue(object, (char*)vtable + *(int*)_default);
     }
 }
 

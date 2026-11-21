@@ -240,7 +240,7 @@ game/game_32E630	track_set_alpha,track_play_cues	type		250
 game/game_32E630	clip_unlock,func_00333900	sched		251
 game/game_32E630	track_init,timed_track_init,anim_track_init,clip_start,light_init,stage_entry_init	compiler	11	252
 game/game_32E630	anim_track_create_anim	colour		253
-game/game_32E630	func_0032EF00,track_collect_tint_attrs,gfx_attrs_make_transparent,gfx_attrs_undo_transparent,track_apply_tint,track_apply_colors,timed_track_set_frame_range,timed_track_setup,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,update__9AnimTrackFv,camera_path_compare,clip_set_content,clip_load_data,clip_read_infos,func_003347A0,lightset_init,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,scene_lighting_off	struct		254
+game/game_32E630	func_0032EF00,track_collect_tint_attrs,gfx_attrs_make_transparent,gfx_attrs_undo_transparent,track_apply_tint,track_apply_colors,timed_track_set_frame_range,timed_track_setup,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,update__9AnimTrackFv,camera_path_compare,clip_set_content,clip_load_data,clip_read_infos,func_003347A0,lightset_init,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,entry_tint_init,scene_lighting_off	struct		254
 game/game_32E630	__dt__5TrackFv	slot		255
 game/game_32E630	scene_build	compiler	11	256
 game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		257
@@ -248,7 +248,7 @@ game/game_3D3290 (`ai_weigh_attack_criteria`: game/game_3BC880)	ai_weigh_attack_
 game/game_3D3290 (`board_square_colour`: game/game_3BC880)	board_square_colour,card_play_time_start,card_play_time_stop	type		259
 game/game_3D3290	card_cmd_create	struct		260
 game/game_35A5E0	board_init	compiler	11	261
-game/game_35A5E0	board_load,board_clear,board_set_grid,board_show,board_show_part,board_hide_part,board_set_color,board_set_alpha,func_0035EA20,board_cells_set_flags,board_cells_keep_flags,board_highlight_clear,board_save_colors,board_restore_colors,board_set_grid_color,board_mark_effect_range_all	compiler	28	262
+game/game_35A5E0	board_load,board_clear,board_set_grid,board_show,board_show_part,board_hide_part,board_set_color,board_set_alpha,board_set_rgb,board_cells_set_flags,board_cells_keep_flags,board_highlight_clear,board_save_colors,board_restore_colors,board_set_grid_color,board_mark_effect_range_all	compiler	28	262
 game/game_35A5E0	board_entry_link,board_cell_pos,board_highlight_rebuild,board_highlight_show	compiler	28	263
 game/game_35A5E0	board_build_grids,board_add_terrain_bonus	slot		264
 game/game_35A5E0	board_grid_resize	struct		265
@@ -331,7 +331,7 @@ game/game_312140	attrlist_remove_type,attrlist_find_type,group_wrap_children,gro
 game/game_312140	node_link_blend_materials	struct		343
 game/game_312140	vtx_write_rect	colour		344
 game/game_312140	datapump_info_get_duration	colour		345
-game/game_2D2310	script_op_4157B0_21	compiler	16	346
+game/game_2D2310	script_op_battle_cards_from_items	compiler	16	346
 game/game_312140	vtx_write_points_2d,vtx_write_points	sched		347
 game/game_30A050	msg_line_length	struct		348
 game/game_2DF9B0	script_op_415E00_1	compiler	7	349
@@ -453,7 +453,7 @@ alchemy/alchemy_1911B0	func_001A40D0	colour		464
 alchemy/alchemy_1911B0	func_001A5B90	colour		465
 alchemy/alchemy_1911B0	func_001B6840	type		466
 alchemy/alchemy_1911B0	func_001B59A0	struct		467
-alchemy/alchemy_1DDC30	vfunc78__17igCommonTraversalFl	stack		468
+alchemy/alchemy_1DDC30	pushTimeLong__17igCommonTraversalFl	stack		468
 alchemy/alchemy_1911B0	pushMatrix__19igPsx2VisualContextFi	stack		469
 alchemy/alchemy_1911B0	vfuncF8__19igPsx2VisualContextFPC7igVec4f	colour		470
 alchemy/alchemy_1911B0	vfunc174__19igPsx2VisualContextFiRC7igVec3f	struct		471
@@ -473,7 +473,7 @@ game/game_2B7750	line2d_intersect,heap_get_stats	struct		484
 game/game_2BFB00	script_op_camera_move_target,script_op_415300_40,script_op_415300_41,script_op_camera_shift_target,script_op_4153F0_6	compiler	21	485
 game/game_2BFB00	script_op_camera_anim_wait,script_op_camera_turn_corner,script_op_camera_anim_time,script_op_camera_add_distance,board_cell_index_at,script_op_camera_reset_nodes,script_op_camera_set_flags	compiler	7	486
 game/game_2BFB00	script_op_camera_restore,script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_turn_side,script_op_camera_set_points	compiler	21	487
-game/game_2BFB00	script_op_camera_turn,script_op_415300_39,script_op_camera_turn_relative_to_actor,script_op_camera_target_actor_cell,board_cell_height_at,script_op_camera_points_split	struct		488
+game/game_2BFB00	script_op_camera_turn,script_op_camera_shake,script_op_camera_turn_relative_to_actor,script_op_camera_target_actor_cell,board_cell_height_at,script_op_camera_points_split	struct		488
 game/game_2BFB00	script_op_camera_move_to_state	sched		489
 game/game_2BFB00	script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_turn_side,script_op_camera_set_points	compiler	21	490
 game/game_2E2C60	script_op_count_live_actors	compiler	3	491
@@ -793,7 +793,7 @@ game/game_2D2310	script_op_item_list_toggle	stack		805
 game/game_3AC190	script_op_4243C0_77	type		806
 game/game_385700	script_op_script_file_run	stack		807
 game/game_38C400	battle_item_take	colour		808
-game/game_38C400	func_00395040	stack		809
+game/game_38C400	battle_strength_share	stack		809
 game/game_38C400	battle_effect_defeats_any	compiler	33	810
 game/game_385700	script_op_shop_toggle_sell	stack		811
 game/game_33D360	colornode_list_changed	compiler	17	812

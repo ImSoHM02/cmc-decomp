@@ -7444,7 +7444,7 @@ void igParticleArray::vfunc6C() {
             _context->setStripLengthArray(_primLengthArray);
             _context->vfunc11C(prim, _primLengthArrayNum, _particleOffset, _primLengthArrayOffset);
         } else {
-            _context->vfunc110(_particleFormat->_primType, count, _particleOffset);
+            _context->drawPrimitives(_particleFormat->_primType, count, _particleOffset);
         }
     }
     _context->setVertexArray(NULL);
@@ -7776,7 +7776,7 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
             _vertexArray->setPosition(first + 5, &v);
         }
     }
-    _context->vfunc110(3, count * 2, offset * 6);
+    _context->drawPrimitives(3, count * 2, offset * 6);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFUiUi);
@@ -10049,7 +10049,7 @@ void igVisualContext::vfunc354(int flags) {
         if (units > 16) units = 16;
         units = units <= 0 ? 1 : units;
         for (unit = 0; unit < units; unit++) {
-            vfunc1C8(unit, false);
+            setTexEnable(unit, false);
             vfunc244(unit, 1);
             vfunc24C(unit, 0, 0);
             vfunc338(unit, false);
@@ -10173,12 +10173,12 @@ void igVisualContext::vfunc6C(float time) {
 
 /* Draws count primitives from vertex offset without indices: unbinds the current index array
    around the slot 0x110 draw and binds it again after. */
-void igVisualContext::vfunc118(int prim, unsigned int count, unsigned int offset) {
+void igVisualContext::drawUnindexedPrimitives(int prim, unsigned int count, unsigned int offset) {
     igIndexArray* indices = getIndexArray();
     if (indices) {
         setIndexArray(NULL);
     }
-    vfunc110(prim, count, offset);
+    drawPrimitives(prim, count, offset);
     if (indices) {
         setIndexArray(indices);
     }
@@ -12653,7 +12653,7 @@ extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence);
 /* Draws count primitives of type prim from offset: points, lines, line strips, triangles,
    strips and fans through the PS2 layer's draw functions, 0x1000 (sprites) with the second
    texture-coordinate set and component 15 in place of the normals. */
-void igPsx2VisualContext::vfunc110(int prim, unsigned int count, unsigned int offset) {
+void igPsx2VisualContext::drawPrimitives(int prim, unsigned int count, unsigned int offset) {
     if (_pVertexArray) {
         char* positions = NULL;
         char* normals = NULL;
@@ -14578,7 +14578,7 @@ extern "C" void func_001BAE20(igPsx2VisualContext* context, void* material) {
 }
 
 /* Grows matrix stack matrix (0 projection, 1 model view, and so on) to hold depth entries. */
-void igPsx2VisualContext::vfunc310(int matrix, int depth) {
+void igPsx2VisualContext::setMatrixStackDepth(int matrix, int depth) {
     switch (matrix) {
     case 0:
         if (depth >= _projMat->_count) {
@@ -14631,7 +14631,7 @@ void igPsx2VisualContext::vfunc310(int matrix, int depth) {
 }
 
 /* Returns the capacity of matrix stack matrix. */
-int igPsx2VisualContext::vfunc314(int matrix) {
+int igPsx2VisualContext::getMatrixStackDepth(int matrix) {
     switch (matrix) {
     case 0:
         return _projMat->_capacity;
@@ -15112,9 +15112,9 @@ void igPsx2VisualContext::vfunc338(int unitID, bool enabled) {
    viewport over the whole display with depth 0 to 1, every state group back to its default (slot
    0x354 with -1) and matrix optimisation on. */
 extern "C" void func_001BCB80(igPsx2VisualContext* context) {
-    context->vfunc310(0, 4);
-    context->vfunc310(1, 4);
-    context->vfunc310(2, 4);
+    context->setMatrixStackDepth(0, 4);
+    context->setMatrixStackDepth(1, 4);
+    context->setMatrixStackDepth(2, 4);
     context->vfunc2D8(0, 0, context->_iDisplayWidth, context->_iDisplayHeight, 0.0f, 1.0f);
     context->vfunc354(-1);
     ig_psx2_visual_context_set_matrix_optimization_enable(context, true);
@@ -16245,7 +16245,7 @@ void igPsx2PointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     if (func_0024D040() != program) {
         func_0024D020(program);
     }
-    _context->vfunc110(0x1000, count, offset);
+    _context->drawPrimitives(0x1000, count, offset);
 }
 
 /* Sets the sprite size and sends half of it to the PS2 layer. */
@@ -16984,7 +16984,7 @@ int igPsx2VisualContext::vfunc22C() {
 }
 
 /* Turns texturing on or off for texture unit unitID (clamped to 15; only units 0-7 are stored). */
-void igPsx2VisualContext::vfunc1C8(int unitID, bool enabled) {
+void igPsx2VisualContext::setTexEnable(int unitID, bool enabled) {
     unitID = unitID < 15 ? unitID : 15;
     if (unitID < 8) {
         if (_texEnable[unitID] == enabled) {
@@ -17005,7 +17005,7 @@ void igPsx2VisualContext::vfunc1C8(int unitID, bool enabled) {
 }
 
 /* Returns whether texturing is on for texture unit unitID. */
-bool igPsx2VisualContext::vfunc1CC(int unitID) {
+bool igPsx2VisualContext::getTexEnable(int unitID) {
     unitID = unitID < 15 ? unitID : 15;
     return _texEnable[unitID];
 }
@@ -18838,7 +18838,7 @@ void igVisualContext::vfunc80() {
 
 /* Draws count primitives from vertex offset through slot 0x110. */
 void igVisualContext::vfunc114(int prim, unsigned int count, unsigned int offset) {
-    vfunc110(prim, count, offset);
+    drawPrimitives(prim, count, offset);
 }
 
 /* Slot 0x50: returns igTgaLoader's meta object. */

@@ -117,7 +117,7 @@ s32 script_op_target_status(void); s32 script_op_nop_417200_42(void); s32 script
 s32 script_op_player_field_actor_list(MsgBuf *pkt); s32 script_op_nop_417200_50(void); s32 script_op_level_up_stats(MsgBuf *pkt);
 s32 battle_screen_points_setup_panel(void); s32 script_op_nop_417200_55(void); s32 script_op_points_edit_status(void); s32 script_op_nop_417200_59(void);
 s32 script_op_nop_417200_63(void); s32 script_op_card_list_rows(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
-s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 func_00351EA0(void);
+s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 script_op_element_choice_list_rows(void);
 s32 script_op_shop_card_list_rows(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
 
 }
@@ -1252,7 +1252,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351DC0);
  * entry with bit 1 (this mark) and sets g_player_element to its id - 0x11C, and
  * script_op_selected_choice_element writes the cursor entry's id - 0x11C. Whether other ids from
  * 0x11C (g_card_data has 29 records past it) ever reach this list is not checked. */
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351EA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_element_choice_list_rows);
 
 /* Player 0's name (g_battle_state.unk8A0) as text after command 0x3F when switch 0x445 is 2, else the halfword 1.
  * Returns 1. */

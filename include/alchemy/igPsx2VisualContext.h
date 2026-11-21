@@ -125,7 +125,7 @@ public:
     virtual unsigned int vfunc104(); /* 0x104 */ /* hand: alch5 */
     virtual void vfunc108(const unsigned int* mask); /* 0x108 */ /* hand: alch19 */
     virtual igVisualMask vfunc10C(); /* 0x10C */ /* hand: alch86 */
-    virtual void vfunc110(int prim, unsigned int count, unsigned int offset); /* 0x110 */ /* hand: igref1, sig17 */
+    virtual void drawPrimitives(int prim, unsigned int count, unsigned int offset); /* 0x110 */ /* hand: igref1, sig17 */
     virtual void vfunc11C(int prim, int stripCount, int offset, int lengthIndex); /* 0x11C */ /* hand: igref1, sig17 */
     virtual void setLightingEnabled(bool enabled); /* 0x120 */ /* hand: igref1 */
     virtual bool getLightingEnabled(); /* 0x124 */ /* hand: alch5 */
@@ -169,8 +169,8 @@ public:
     virtual bool getNormalizeNormalsState(); /* 0x1BC */ /* hand: alch5 */
     virtual void vfunc1C0(void* arg); /* 0x1C0 */ /* hand: igref1 */
     virtual void vfunc1C4(igVec4f& color); /* 0x1C4 */ /* hand: alch19 */
-    virtual void vfunc1C8(int unitID, bool enabled); /* 0x1C8 */ /* hand: igref1 */
-    virtual bool vfunc1CC(int unitID); /* 0x1CC */ /* hand: alch5 */
+    virtual void setTexEnable(int unitID, bool enabled); /* 0x1C8 */ /* hand: igref1 */
+    virtual bool getTexEnable(int unitID); /* 0x1CC */ /* hand: alch5 */
     virtual int vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5); /* 0x1D0 */ /* hand: vtab9 (func_001C30F0) */
     virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4); /* 0x1D4 returns a handle */ /* hand: igref1 */
     virtual void vfunc1D8(); /* 0x1D8 placeholder, signature unknown */
@@ -247,8 +247,8 @@ public:
     virtual bool vfunc300(); /* 0x300 */ /* hand: alch19 */
     virtual bool vfunc304(int handle); /* 0x304 signature from 1027D0's calls */ /* hand: vtab8 (func_001B5880) */
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 signature from 1027D0's calls */ /* hand: vtab8 (func_001C86D0) */
-    virtual void vfunc310(int matrix, int depth); /* 0x310 */ /* hand: alch122 grows the selected matrix stack (and for 10..13 its inverse-transpose stack) to depth, from its body */
-    virtual int vfunc314(int matrix); /* 0x314 */ /* hand: alch118 capacity of the matrix stack the index selects (0, 1, 2, 10..13); 0 otherwise */
+    virtual void setMatrixStackDepth(int matrix, int depth); /* 0x310 */ /* hand: alch122 grows the selected matrix stack (and for 10..13 its inverse-transpose stack) to depth, from its body */
+    virtual int getMatrixStackDepth(int matrix); /* 0x314 */ /* hand: alch118 capacity of the matrix stack the index selects (0, 1, 2, 10..13); 0 otherwise */
     virtual void pushMatrix(int matrix); /* 0x318 (alch124: pushes a copy of the stack top) */
     virtual void popMatrix(int matrix); /* 0x31C (alch124: pops the stack) */
     virtual void setMatrix(int index, const igMatrix44f* matrix); /* 0x320 */ /* hand: igref1, rename13 */

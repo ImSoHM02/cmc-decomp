@@ -167,9 +167,9 @@ s32 script_op_415750_2(void); s32 script_op_actor_move_to_cell(void); s32 script
 s32 script_op_actor_copy_transform(void); s32 script_op_actor_raise_over_cell(void); s32 script_op_actor_lower_to_cell(void); s32 script_op_415750_15(void);
 s32 script_op_actor_list_sort(void); s32 actor_list_cmp_camera_distance(u8 *a, u8 *b); s32 script_op_slot_list_nearest(void);
 s32 script_op_actor_select_next_other(void); s32 script_op_cam_anim_from_actor(void); s32 script_op_actor_entry_set_id(void); s32 script_op_actor_shake(void);
-s32 script_op_actor_second_entry_show(void); s32 script_op_4157B0_10(void); s32 script_op_parts_reset_starting_set(void); s32 script_op_card_list_sort(void);
+s32 script_op_actor_second_entry_show(void); s32 script_op_actors_move_onto_board(void); s32 script_op_parts_reset_starting_set(void); s32 script_op_card_list_sort(void);
 s32 script_op_card_list_pick(void); s32 script_op_actor_place_at_cursor(void); s32 script_op_actor_card_reload(void); s32 script_op_jump_no_unplaced_cards(void);
-s32 script_op_item_list_sort(void); s32 script_op_item_list_toggle(void); s32 script_op_4157B0_21(void);
+s32 script_op_item_list_sort(void); s32 script_op_item_list_toggle(void); s32 script_op_battle_cards_from_items(void);
 s32 script_op_actor_add_card_model(void); s32 script_op_jump_no_items_selected(void); s32 script_op_attack_pose_save(void);
 
 }
@@ -1320,7 +1320,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_second_entry_sh
  * - Going up in less than the time, the actor first holds still (xform_move_to 0.01 higher, flag
  *   0x800000) for the rest of the time and then rises (flags | 0x802000), so it ends on time;
  *   otherwise it makes one move from where it is (xform_move_from_to). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actors_move_onto_board);
 
 /* Resets the player's card parts and item slots and gives the starting set (returns 1).
  * Two card lists come first from the battle manager's message table (msg_get group 9, messages 9
@@ -1892,7 +1892,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_item_list_toggle);
  * - Then every item of the 50 (BattleItem at 0x2D8) that is present and selected (flag1, set by
  *   script_op_item_list_toggle) adds a present card in order: the item's id and level, its bits
  *   4-11 at 0x2 as the exp and the item's index as byte 4 (unk4). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_21);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_battle_cards_from_items);
 
 /* Steps the list sort key D_004934ED up (op[0] 0) or down (1), wrapping over 0-4, or resets it. */
 s32 script_op_list_sort_key_step(void) {

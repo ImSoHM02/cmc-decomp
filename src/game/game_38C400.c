@@ -99,7 +99,7 @@ s32 actor_calc_base_stats(void); void actor_set_card(Actor *actor, s32 id, s32 m
 void xform_scale_to(void *entry, void *scale, s32 a2, s32 a3);
  void actor_effect_apply(Actor *actor); s32 actor_set_acted(Actor *actor, s32 on);
 s32 actor_can_use_card_effect(void); s32 actor_can_evolve(Actor *actor); s32 actor_cell_rule_result(Actor *actor); s32 actor_cell_rule_met(Actor *actor);
-s32 battle_side_items_value(u8 side); s32 battle_card_parts_missing(u16 id, u8 side); s32 battle_find_card_combos(void); s32 func_00395040(void);
+s32 battle_side_items_value(u8 side); s32 battle_card_parts_missing(u16 id, u8 side); s32 battle_find_card_combos(void); s32 battle_strength_share(void);
 s32 actor_effect_mark_update(Actor *actor); s32 actor_cell_marker_update(Actor *actor); void *actor_node_pulse_color(void *node, Actor *actor); UnkNodeColor *node_cluts_mark_dirty(void *node);
 void actor_refresh_dim(Actor *actor); void board_actors_frame_update(void); void actors_clear_marks(void); s32 actor_card_effect_can_target(void);
 s32 actor_card_effect_target_mask(void); s32 actor_card_effect_list_targets(void); s32 actor_card_effect_list_targets_at(void); s32 battle_effect_damage_list(void);
@@ -848,7 +848,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_find_card_combos);
  * - From that it takes the other side's 0x142 sum times that side's cost percentage: 100, or the
  *   halfword 4 of its BattlePlayer (0x8C8 + side * 0x54) * 100 / its members' 0x140 cost sum
  *   when that sum reaches the halfword. */
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395040);
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_strength_share);
 
 /* Shows the mark of an actor's timed effect (info 0x18, the kind actor_effect_apply reads) as a
  * stage entry beside it; board_actors_frame_update calls it per actor. Returns 1 when the mark is placed.

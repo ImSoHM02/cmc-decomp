@@ -236,11 +236,15 @@ Script opcode: stops every running animation of g_camera (cam_stop_anims); retur
 
 Listed in `jtbl_00415300`. Calls in other units [`cam_stop_anims`](game_2B2C00.md#cam_stop_anims).
 
-### `script_op_415300_39`
+### `script_op_camera_shake`
 
 `0x2C1010`, 816 bytes, asm.
 
-Script opcode (m2c draft): sets two per-axis vectors at 0x190 and 0x19C (hundredths, by op[0] bits 0-2), a frame count at 0x1A8 (0xFFFF: -1) and flag 0x100 of g_camera. Possibly a camera shake (amplitude and speed); not confirmed.
+Script opcode: starts a shake of g_camera, the two offsets it swings between (shakeFrom and shakeTo, read by camera_node_get_shake) and its timer. Returns 1.
+
+- op[0] bits 0-2 say which of x, y and z follow; each named axis takes four bytes, two s16 offsets in hundredths (the axes left out are 0). op[1..2] is the timer (0xFFFF: -1, which never runs out).
+
+- op[3] not 0: the view shake (flag 0x100, camera_node_apply_shake from camera_node_update), the first offsets to shakeFrom and the second to shakeTo; op[3] 0: the screen-offset shake (flag 0x200, camera_node_apply_screen_offset) with the two the other way round.
 
 Listed in `jtbl_00415300`.
 

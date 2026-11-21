@@ -65,8 +65,10 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_archive_tables` | `0x415030` | (no comment yet) |
 | `g_archive_unpacked_sizes` | `0x4150B0` | (no comment yet) |
 | `g_file_loader` | `0x486FD0` | (no comment yet) |
+| `g_cd_read_retry_delay` | `0x4877E0` | (no comment yet) |
+| `g_cd_read_result` | `0x4877E8` | (no comment yet) |
 
-Not named yet (21): `D_0040C810`, `D_0040C811`, `D_0040C812`, `D_0040C813`, `D_0040C814`, `D_0040C815`, `D_0040C851`, `D_0040C852`, `D_0040C853`, `D_004373E0`, `D_004373F0`, `D_00440C80`, `D_00440C98`, `D_00470C98`, `D_00486FD1`, `D_00486FD2`, `D_00486FD4`, `D_004877D8`, `D_004877DC`, `D_004877E0`, `D_004877E8`.
+Not named yet (19): `D_0040C810`, `D_0040C811`, `D_0040C812`, `D_0040C813`, `D_0040C814`, `D_0040C815`, `D_0040C851`, `D_0040C852`, `D_0040C853`, `D_004373E0`, `D_004373F0`, `D_00440C80`, `D_00440C98`, `D_00470C98`, `D_00486FD1`, `D_00486FD2`, `D_00486FD4`, `D_004877D8`, `D_004877DC`.
 
 ## Functions
 

@@ -94,9 +94,9 @@ public:
     virtual unsigned int vfunc104() = 0; /* 0x104 */ /* hand: alch5 */
     virtual void vfunc108(const unsigned int* mask) = 0; /* 0x108 */ /* hand: alch19 */
     virtual igVisualMask vfunc10C() = 0; /* 0x10C, pure (0 in the vtable) */ /* hand: igref1, alch86 */
-    virtual void vfunc110(int prim, unsigned int count, unsigned int offset) = 0; /* 0x110 drawPrimitives (avname10): draws count primitives from vertex offset, through the bound index array if any; the base particle draw (0x1A5770) loads both with lw */ /* hand: igref1, sig17 */
+    virtual void drawPrimitives(int prim, unsigned int count, unsigned int offset) = 0; /* 0x110 drawPrimitives (avname10): draws count primitives from vertex offset, through the bound index array if any; the base particle draw (0x1A5770) loads both with lw */ /* hand: igref1, sig17 */
     virtual void vfunc114(int prim, unsigned int count, unsigned int offset); /* 0x114, passes its arguments to 0x110 drawPrimitives (func_001C9460); not named: no override or caller shows how it differs */ /* hand: igref1, sig17 */
-    virtual void vfunc118(int prim, unsigned int count, unsigned int offset); /* 0x118 drawUnindexedPrimitives (avname10): draws through 0x110 with the index array unset (func_001AFD10) */ /* hand: igref1, sig17 */
+    virtual void drawUnindexedPrimitives(int prim, unsigned int count, unsigned int offset); /* 0x118 drawUnindexedPrimitives (avname10): draws through 0x110 with the index array unset (func_001AFD10) */ /* hand: igref1, sig17 */
     virtual void vfunc11C(int prim, int stripCount, int offset, int lengthIndex) = 0; /* 0x11C, stripCount strips from the bound prim-length array starting at entry lengthIndex, vertices from offset (igPsx2VisualContext's override: slt loop bound, offset advanced by each length); offset is int, not unsigned: the base particle draw (0x1A5770) loads the unsigned _particleOffset before stripCount, the conversion order; names provisional */ /* hand: igref1, sig17 */
     virtual void setLightingEnabled(bool enabled) = 0; /* 0x120 */ /* hand: igref1 */
     virtual bool getLightingEnabled() = 0; /* 0x124 */ /* hand: alch5 */
@@ -140,8 +140,8 @@ public:
     virtual bool getNormalizeNormalsState() = 0; /* 0x1BC */ /* hand: alch5 */
     virtual void vfunc1C0(void* arg) = 0; /* 0x1C0 */ /* hand: igref1 */
     virtual void vfunc1C4(igVec4f& color) = 0; /* 0x1C4 */ /* hand: alch19 */
-    virtual void vfunc1C8(int unitID, bool enabled) = 0; /* 0x1C8 setTexEnable (avname10): texturing on or off for unit unitID, stored in igPsx2VisualContext::_texEnable */ /* hand: igref1 */
-    virtual bool vfunc1CC(int unitID) = 0; /* 0x1CC getTexEnable (avname10): _texEnable of unit unitID */ /* hand: alch5 */
+    virtual void setTexEnable(int unitID, bool enabled) = 0; /* 0x1C8 setTexEnable (avname10): texturing on or off for unit unitID, stored in igPsx2VisualContext::_texEnable */ /* hand: igref1 */
+    virtual bool getTexEnable(int unitID) = 0; /* 0x1CC getTexEnable (avname10): _texEnable of unit unitID */ /* hand: alch5 */
     virtual int vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5) = 0; /* 0x1D0 pure (0 in the vtable) */ /* hand: vtab9 */
     virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4) = 0; /* 0x1D4 returns a handle */ /* hand: igref1 */
     virtual void vfunc1D8() = 0; /* 0x1D8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
@@ -222,8 +222,8 @@ public:
     virtual bool vfunc304(int handle) = 0; /* 0x304 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 (0x1AEE00); signature from 1027D0's calls of the Psx2 override */ /* hand: igref1 */
     virtual int getBlendMatricesCount(); /* 0x30C */ /* hand: alch8 */
-    virtual void vfunc310(int matrix, int depth) = 0; /* 0x310 setMatrixStackDepth (avname10): grows matrix stack matrix to hold depth matrices, pure (0 in the vtable) */ /* hand: igref1; signature alch122 */
-    virtual int vfunc314(int matrix) = 0; /* 0x314 getMatrixStackDepth (avname10): the capacity of matrix stack matrix, pure (0 in the vtable) */ /* hand: igref1; signature alch118 */
+    virtual void setMatrixStackDepth(int matrix, int depth) = 0; /* 0x310 setMatrixStackDepth (avname10): grows matrix stack matrix to hold depth matrices, pure (0 in the vtable) */ /* hand: igref1; signature alch122 */
+    virtual int getMatrixStackDepth(int matrix) = 0; /* 0x314 getMatrixStackDepth (avname10): the capacity of matrix stack matrix, pure (0 in the vtable) */ /* hand: igref1; signature alch118 */
     virtual void pushMatrix(int matrix) = 0; /* 0x318 pushMatrix (avname9): pushes matrix stack matrix, duplicating its top; pure (0 in the vtable); (int matrix) alch124 */ /* hand: igref1 */
     virtual void popMatrix(int matrix) = 0; /* 0x31C popMatrix (avname9): pops matrix stack matrix; pure (0 in the vtable); (int matrix) alch124 */ /* hand: igref1 */
     virtual void setMatrix(int index, const igMatrix44f* matrix) = 0; /* 0x320 setMatrix (avname9): replaces the top of matrix stack index (0 projection, 1 model view, 2 texture, 10-13 blend) */ /* hand: igref1, rename13 */

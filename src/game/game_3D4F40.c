@@ -418,10 +418,10 @@ int func_003D69D0(ParticleTimer *self, igCommonTraversal *traversal) {
     index = pool->_freeIndex++;
     attr = ((igTimeAttr **)pool->_data)[index];
     attr->_time = elapsed;
-    traversal->vfunc78(elapsed);
+    traversal->pushTimeLong(elapsed);
     func_00201A90(stack, attr);
     result = func_00209FF0(traversal, self);
     func_00201B60(stack, attr);
-    traversal->vfunc7C();
+    traversal->popTimeLong();
     return result;
 }

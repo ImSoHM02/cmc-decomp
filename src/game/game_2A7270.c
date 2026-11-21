@@ -1163,7 +1163,7 @@ extern "C" void func_002AA4B0(Scene *scene, s32 light) {
             layer2d_step_model_phases(g_layer2d);
         }
         scene_set_blend_mode(g_scene, 0);
-        g_scene->context->vfunc1C8(0, false);
+        g_scene->context->setTexEnable(0, false);
         g_scene->context->vfunc25C(4);
         g_scene->context->vfunc264(5);
         g_scene->context->setDepthTestEnable(true);

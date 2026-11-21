@@ -556,14 +556,14 @@ void scene_draw_command(DrawCommand *state) {
             if (state->unk24 >= 0) {
                 func_001B3F80(context, state->unk24);
             }
-            renderer->vfunc1C8(0, 1);
+            renderer->setTexEnable(0, 1);
         }
     } else {
-        renderer->vfunc1C8(0, 0);
+        renderer->setTexEnable(0, 0);
     }
     if (state->callback == NULL || !state->callback(state)) {
         if (state->prim & 0xFFFF) {
-            renderer->vfunc110(state->prim, state->primCount, state->firstVertex);
+            renderer->drawPrimitives(state->prim, state->primCount, state->firstVertex);
         } else {
             renderer->vfunc11C(state->prim >> 16, state->primCount, state->firstVertex, state->unk18);
         }
@@ -1237,7 +1237,7 @@ void scene_draw_fullscreen_quad(Scene *scene, ColorRGBA *colors, f32 z) {
     rect[3] = 0.0f;
     vtx_write_rect(scene->screenVertices, 0, rect, colors, 0, z);
     renderer->setVertexArray(scene->screenVertices);
-    renderer->vfunc110(4, 2, 0);
+    renderer->drawPrimitives(4, 2, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_draw_fullscreen_quad);
@@ -1406,7 +1406,7 @@ s32 sprite_multitex_callback(DrawCommand *state) {
     attr = renderer->getExtension(D_00441A60);
     func_001B8B80(attr, 1);
     func_001B8B90(attr, 0, 1, 2, 1, state->unk2C, 0);
-    renderer->vfunc1C8(0, 1);
+    renderer->setTexEnable(0, 1);
     func_001C3BE0(context, 0, 0);
     return 0;
 }

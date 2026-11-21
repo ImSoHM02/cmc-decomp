@@ -27,8 +27,8 @@ class igIGBFile : public igDirectory {
 public:
     IG_DECLARE_META(igIGBFile)
     virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */
-    virtual void vfunc60(char* place); /* 0x60 setCurrentPlace (avname10): moves the current buffer place (the read chunk when reading, _objectBufferPlace when writing) (alch125) */
-    virtual char* vfunc64(); /* 0x64 getCurrentPlace (avname10): the current buffer place, in the read chunk when reading, else _objectBufferPlace */ /* hand: alch64 */
+    virtual void setCurrentPlace(char* place); /* 0x60 setCurrentPlace (avname10): moves the current buffer place (the read chunk when reading, _objectBufferPlace when writing) (alch125) */
+    virtual char* getCurrentPlace(); /* 0x64 getCurrentPlace (avname10): the current buffer place, in the read chunk when reading, else _objectBufferPlace */ /* hand: alch64 */
     virtual int vfunc68(const char* fileName); /* 0x68 write the named file: _count on success, 0 on a failure (alch390) */ /* hand: rename39 */
     virtual int readFile(const char* fileName); /* 0x6C read the named file: _count on success, func_0014BC00's -1 on each failure */ /* hand: rename34 */
     virtual igResult vfunc70(); /* 0x70: post-processes the read file */ /* hand: alch93 */

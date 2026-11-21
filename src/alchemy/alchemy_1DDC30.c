@@ -12535,7 +12535,7 @@ void igCommonTraversal::vfunc54(igNode* node) {
     }
     func_00207CB0(this, _viewMat);
     if (_userTimeState) {
-        vfunc78(_timeLong);
+        pushTimeLong(_timeLong);
     }
     long time = getTimeLong();
     _defaultTimeAttr->_time = time;
@@ -12555,7 +12555,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraver
 #endif
 
 /* Pushes a time onto _timeStack; slot 0x60 then answers with it until slot 0x7C pops it. */
-void igCommonTraversal::vfunc78(long time) {
+void igCommonTraversal::pushTimeLong(long time) {
     int index = _timeStack->getCount();
     igLongStack* stack = _timeStack;
     if (index < stack->getCapacity()) {
@@ -12578,7 +12578,7 @@ void igCommonTraversal::vfunc58(igNode* node) {
     int last;
     func_00207D50(this);
     if (_userTimeState) {
-        vfunc7C();
+        popTimeLong();
     }
     attr = _defaultTimeAttr;
     manager = _attrStack;
@@ -12600,7 +12600,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__17igCommonTraver
 #endif
 
 /* Pops the top time off _timeStack (pushed by slot 0x78). */
-void igCommonTraversal::vfunc7C() {
+void igCommonTraversal::popTimeLong() {
     _timeStack->_count--;
 }
 
@@ -13842,12 +13842,12 @@ extern "C" int func_0020B4D0(igTraversal* t, igObject* o) {
     }
     attr = ((igTimeAttr**)pool->_data)[pool->_freeIndex++];
     time = node->vfunc9C(traversal->getTimeLong());
-    traversal->vfunc78(time);
+    traversal->pushTimeLong(time);
     attr->_time = time;
     func_00201A90(stack, attr);
     result = func_0022ED40(traversal, node);
     func_00201B60(stack, attr);
-    traversal->vfunc7C();
+    traversal->popTimeLong();
     if (result == 2) {
         return 2;
     }
@@ -14168,7 +14168,7 @@ void igCompileTraversal::vfunc54(igNode* node) {
         func_00201A90(_attrStack, mvm);
     }
     if (_userTimeState) {
-        vfunc78(_timeLong);
+        pushTimeLong(_timeLong);
     }
     igTraversal::vfunc54(node);
 }
@@ -14181,7 +14181,7 @@ void igCompileTraversal::vfunc58(igNode* node) {
     func_00207D50(this);
     func_002281D0(_sorter, _attrStack);
     if (_userTimeState) {
-        vfunc7C();
+        popTimeLong();
     }
     igTraversal::vfunc58(node);
 }
@@ -15572,7 +15572,7 @@ void igEnvironmentMapShader2::vfuncC4(igCapabilityManager* manager) {
     func_0023DA30(registry, 7, D_0043A860, &value, value, 1);
     _discardUnusedImages = value;
     _envMapTextureBind = igRef<igTextureBindAttr>(igTextureBindAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
-    _envMapTextureBind->vfunc7C(_envMapTexture);
+    _envMapTextureBind->setTexture(_envMapTexture);
     _envMapTextureBind->setCachedUnitID(0);
     _envMapCoordSource = igRef<igTextureCoordSourceAttr>(igTextureCoordSourceAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
     _envMapCoordSource->setMode((IG_GFX_TEXTURE_COORD_SOURCE)2);
@@ -15597,7 +15597,7 @@ void igEnvironmentMapShader2::vfuncC4(igCapabilityManager* manager) {
     }
     if (_glossMapTexture) {
         _glossMapTextureBind = igRef<igTextureBindAttr>(igTextureBindAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
-        _glossMapTextureBind->vfunc7C(_glossMapTexture);
+        _glossMapTextureBind->setTexture(_glossMapTexture);
         _glossMapTextureBind->setCachedUnitID(0);
         if (_diffuseCoordSource && _glossTextureCoordIndex == _diffuseTextureCoordIndex) {
             _glossMapCoordSource = _diffuseCoordSource;
@@ -18598,7 +18598,7 @@ extern "C" void func_002234B0(UnkTransformNode* node) {
     D_00473E98->setCachedUnitID(0);
     {
         igNewRef<igTextureAttr> texture(NULL);
-        D_00473E98->vfunc7C(texture);
+        D_00473E98->setTexture(texture);
         igNewRef<igImage> image(NULL);
         func_00113D50(texture, image, 0);
         image->vfunc68(1);
@@ -18800,7 +18800,7 @@ extern "C" void func_00223E80(UnkTransformNode* node) {
     node->_textureA0->setWrapS(IG_GFX_TEXTURE_WRAP_CLAMP);
     node->_textureA0->setWrapT(IG_GFX_TEXTURE_WRAP_CLAMP);
     node->_attrA4->setCachedUnitID(0);
-    node->_attrA4->vfunc7C(node->_textureA0);
+    node->_attrA4->setTexture(node->_textureA0);
     node->_textureA0->_source = IG_GFX_TEXTURE_SOURCE_BUFFER;
     node->_textureB0->_source = IG_GFX_TEXTURE_SOURCE_BUFFER;
     node->_textureB0->setMagFilter(IG_GFX_TEXTURE_FILTER_LINEAR);
@@ -18808,7 +18808,7 @@ extern "C" void func_00223E80(UnkTransformNode* node) {
     node->_textureB0->setWrapS(IG_GFX_TEXTURE_WRAP_CLAMP);
     node->_textureB0->setWrapT(IG_GFX_TEXTURE_WRAP_CLAMP);
     node->_attrB4->setCachedUnitID(0);
-    node->_attrB4->vfunc7C(node->_textureB0);
+    node->_attrB4->setTexture(node->_textureB0);
     node->_attr98->_unknown18 = true;
     node->_attr98->_unknown14 = -1;
     node->_attr98->_unknown24 = 2;
@@ -19124,9 +19124,9 @@ extern "C" void func_00224CF0() {
     D_00473F30->setCachedUnitID(1);
     D_00473F38->setEnabled(true);
     D_00473F38->setCachedUnitID(2);
-    D_00473F40->vfunc78(false, false, false, false);
-    D_00473F48->vfunc78(false, false, false, true);
-    D_00473F50->vfunc78(true, true, true, false);
+    D_00473F40->setMask(false, false, false, false);
+    D_00473F48->setMask(false, false, false, true);
+    D_00473F50->setMask(true, true, true, false);
     D_00473F58->setEnabled(false);
     D_00473FA8->setEnabled(true);
     D_00473FB0->setSrc(IG_GFX_BLENDING_FUNCTION_SOURCE_ALPHA);
@@ -22740,7 +22740,7 @@ void igPsx2EnvironmentMapShader::vfuncBC(igCapabilityManager* manager) {
     }
     if (!D_00474100) {
         D_00474100.instantiate(func_00160E30(this));
-        D_00474100->vfunc78(false, false, false, true);
+        D_00474100->setMask(false, false, false, true);
     }
 }
 /* Releases and clears the shared attributes, then runs igEnvironmentMapShader2's slot. */
@@ -22871,7 +22871,7 @@ extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
         func_00161B00(pop, D_00474070);
         igRef<igTextureBindAttr> bind(igTextureBindAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
         bind->setCachedUnitID(1);
-        bind->vfunc7C(shader->_diffuseTextureBind->_texture);
+        bind->setTexture(shader->_diffuseTextureBind->_texture);
         func_00161B00(push, bind);
         func_00161B00(pop, bind);
         shader->_diffuseTextureFunc->setCachedUnitID(1);
@@ -23062,7 +23062,7 @@ extern "C" void func_00236BE0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
         func_00161B00(pop, D_00474088);
         igRef<igTextureBindAttr> bind(igTextureBindAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
         bind->setCachedUnitID(2);
-        bind->vfunc7C(shader->_diffuseTextureBind->_texture);
+        bind->setTexture(shader->_diffuseTextureBind->_texture);
         func_00161B00(push, bind);
         func_00161B00(pop, bind);
         shader->_diffuseTextureFunc->setCachedUnitID(2);

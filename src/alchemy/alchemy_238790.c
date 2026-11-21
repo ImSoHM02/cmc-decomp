@@ -1383,7 +1383,7 @@ bool igDataPump::update(long time) {
         return false;
     }
     _dpi->update(time);
-    _destMeta->vfunc58(_destObj, (char*)(igDataPumpInterface*)_dpi + field->_offset);
+    _destMeta->fieldFromValue(_destObj, (char*)(igDataPumpInterface*)_dpi + field->_offset);
     if (!sInvarianceField) {
         sInvarianceField = func_0015DB50(igMetaField::_Meta, "_invarianceFunction");
     }

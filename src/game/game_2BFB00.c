@@ -81,7 +81,7 @@ s32 script_op_camera_restore(void); s32 script_op_camera_anim_flags(void); s32 s
 s32 script_op_nop_415300_24(void); s32 script_op_nop_415300_25(void); s32 script_op_nop_415300_26(void); s32 script_op_nop_415300_27(void);
 s32 script_op_camera_move_to_state(void); s32 script_op_camera_set_on_node(void); s32 script_op_camera_select_node(void); s32 script_op_415300_31(void);
 s32 script_op_nop_415300_32(void); s32 script_op_nop_415300_33(void); s32 script_op_camera_move_target(void); s32 script_op_camera_turn(void);
-s32 script_op_camera_set_distance(void); s32 script_op_camera_set_fov(void); s32 script_op_camera_stop(void); s32 script_op_415300_39(void);
+s32 script_op_camera_set_distance(void); s32 script_op_camera_set_fov(void); s32 script_op_camera_stop(void); s32 script_op_camera_shake(void);
 s32 script_op_415300_40(void); s32 script_op_415300_41(void); s32 script_op_camera_anim_time(void); s32 script_op_camera_anim_speed(void);
 s32 script_op_415300_44(void); s32 script_op_camera_shift_target(void); s32 script_op_camera_mode_store(void); s32 script_op_camera_mode_apply(void);
 s32 script_op_camera_store_var(void); s32 script_op_camera_target_actor(void); s32 script_op_camera_turn_relative_to_actor(void); s32 script_op_camera_apply_preset(void);
@@ -527,7 +527,7 @@ s32 script_op_camera_stop(void) {
  * - op[3] not 0: the view shake (flag 0x100, camera_node_apply_shake from camera_node_update),
  *   the first offsets to shakeFrom and the second to shakeTo; op[3] 0: the screen-offset shake
  *   (flag 0x200, camera_node_apply_screen_offset) with the two the other way round. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_39);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_shake);
 
 /* Script opcode: sets the vector at 0xB0 of the current node's g_cam_anims entry from three s16
  * operands; returns 1. Its use is unknown. */
