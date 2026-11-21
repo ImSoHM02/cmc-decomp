@@ -1240,7 +1240,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_put_card_effect_t
  * is, without the 0x200 that the range page adds. The same switch on that number writes the power
  * (actor 0x168), the low nibble of the record's byte 0x0B, both or nothing (msg_buf_put_signed_number with
  * 0x4284), then pads with 0x17F to three entries. Its only caller is battle_screen_actor_effect_text (battle screen
- * op 23, for the current actor 0xFE); what the two text banks are is open, so no name yet. */
+ * op 23, for the current actor 0xFE). Which message banks the record index and the halfword
+ * 0x0C select in the screen's text drawing (and so what the 0x200 offset means) is not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);
 
 /* Battle screen op 21: picks its card with the same operand sources as battle_screen_card_stats,
