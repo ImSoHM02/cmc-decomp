@@ -749,8 +749,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_load_start);
  * searchStart to the next busy slot. Returns 1 when the slot was done or idle (6, 7, 0), else 0. */
 #ifdef NON_MATCHING
 extern "C" {
+extern u8 D_00486FD1;
+extern u8 D_00486FD2;
+extern u32 D_004877DC;
 extern s32 D_004877E0;
 extern s32 D_004877E8;
+s32 sceCdDiskReady(s32 mode);
+s32 printf(const char *format, ...);
 extern char D_00440C80[]; /* "error sceCdRead:%d\n" */
 s32 sceCdRead(u32 lsn, u32 sectors, void *buf, void *mode);
 s32 sceCdSync(s32 mode);
