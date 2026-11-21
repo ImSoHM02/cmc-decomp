@@ -254,8 +254,10 @@ CamPose *cam_pose_copy(CamPose *dst, CamPose *src) {
     return dst;
 }
 
-/* Gives the node `count` 2D points (script_op_camera_set_points), moving them over `time` with
- * `mode`; NULL and 0 free the old ones (camera_node_free_points). Allocates the points and a vertex array. */
+/* Gives the node `count` 2D points (script_op_camera_set_points), moving them over `time` in
+ * (flags & 0xFF) + 1 steps with mode flags >> 8 (the last y with 0x8000, and 0x80 once a move
+ * started); time 0, a new count or NULL points set them at once (zeroed for NULL) and make the
+ * strip's two vertex arrays; count 0 frees them (camera_node_free_points). Sets flags 0x24. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_set_points);
 
 /* Misses on one mode mask (docs/hard-functions.md). */
