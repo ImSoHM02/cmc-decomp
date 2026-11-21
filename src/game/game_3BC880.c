@@ -2034,11 +2034,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_update_setting_kinds);
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_retreat_move);
 
 /* ai_decide_queued_order's planner for battle vars.unk149 == 0, run when the order queue is empty: for
- * each target of the other side it tries every attack move on it in the scratch actor
- * D_00502FF0 (a copy of the attacker; actor_set_card and actor_recalc_stats_mode-actor_add_cell_bonus_at give a
- * value), then queues the two attacks by two actors of the same card on that target from
- * different cells whose values differ most (two orders at g_ai_orders, D_00509840 reset).
- * Returns g_ai_order_count. Which battle this is has not been checked in game. */
+ * each target of the other side it tries every attack move on it (up to 64) in the scratch actor
+ * D_00502FF0 (a copy of the attacker: actor_set_card, actor_recalc_stats_mode, actor_add_tile_bonus_mode
+ * for D_0048FF2E and actor_add_cell_bonus_at at the move's cell); the value is 400 times its halfword
+ * 0x142 there over its 0x142 before the two bonuses. It then queues the two attacks by two actors
+ * of the same card on that target from different cells whose values differ most (two orders at
+ * g_ai_orders, D_00509840 reset). Returns g_ai_order_count. Which battle this is has not been
+ * checked in game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6690);
 
 /* Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for ai_plan_hit_area_walk from the grid at
@@ -2120,7 +2122,15 @@ s32 board_square_colour(BattleAI *ai, s32 x, s32 y) {
 
 /* ai_decide_queued_order's planner for battle vars.unk149 == 20: scores moves with board_square_colour's
  * checkerboard and the element tables D_00424DD0-D_00424DF0, D_00424BB8 and D_00424BC0, and
- * queues orders at g_ai_orders. Returns g_ai_order_count. */
+ * queues orders at g_ai_orders. Returns g_ai_order_count.
+ * It acts only while the queue is empty and the actor is card 0x115 without bit 0 of its info byte
+ * 0x11. It keeps one counter per element (actor 0x136), raised and lowered over the attack moves
+ * (flags 1 and 4) at the move's cell (the other actors' moves) and at its target's cell, by the
+ * square's colour (board_square_colour), whether the cell's first byte equals the element's entry
+ * of D_00424DD0, and the element pairs D_00424BB8/D_00424BC0. It then queues one of the actor's
+ * walk moves (flags 1 and 2): the one onto the cell of D_00424DE0 (one cell per element) whose
+ * counter is highest and above 0, else one onto either of two fixed cells. How the counters read
+ * as a plan is not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6F30);
 
 /* The decision stage for the orders a battle script queued (8 bytes each at g_ai_orders, the next
@@ -2296,11 +2306,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_exchange_move);
  *   threat percent - the foes' damage percents. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_exchange_move);
 
-/* Scores actor `index` for ai_decide_actor_action (which compares the master's score with 5): for every
- * live actor of the other side an ai_reach_map map of 8 rounds (a func_0014F460 block, freed
- * with func_0014F610) gives the moves it needs to attack the actor's cell, and
- * battle_attack_calc_at the hits it needs to defeat it; when the fewest moves plus hits is
- * under 3, 2 is added to a value worked out first, whose meaning is not read yet. */
+/* Rates how endangered actor `index` is, for ai_decide_actor_action (which compares the master's
+ * score with 5). The score adds:
+ * - 1 when its HP (info 0x08) is below half of 0x138; 1 when its side's live actors (info bit 4
+ *   clear, card 0x115 left out) sum less of 0x142 than the other side's; 1 when its side has fewer
+ *   of them;
+ * - 4 for each such foe nearer (the larger of |dx| and |dz| in cells) than the nearest such ally;
+ * - 2 when a foe needs fewer than 3 moves plus hits to defeat it: for every live actor of the other
+ *   side an ai_reach_map map of 8 rounds (a func_0014F460 block, freed with func_0014F610) gives
+ *   the moves it needs to attack the actor's cell, and battle_attack_calc_at the hits. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CBEB0);
 
 /* The fewest moves after which some live actor of the other side can attack actor `index`'s

@@ -584,7 +584,13 @@ void actor_set_blend(UnkActor2 *actor, s32 flags) {
     }
 }
 
-/* Colour change of an actor (board_set_color, board_entry_set_color call it); not read yet. */
+/* Sets the colour of stage entry `entry` and of every entry after it in its chain (next, 0x128):
+ * `color` (four bytes) is scaled by the entry's own colour bytes at 0x106-0x109 (RGB / 255, alpha
+ * / 128) and stored in its track's bytes 0x40-0x43 (track at 0xCC), at once when `frames` is 0 or
+ * else animated over `frames` (anim_start per byte, count (mode & 0xFF) + 1, flags mode >> 8; old
+ * animations of those bytes stopped with anim_stop_in_range unless the flags have 0x1028). With
+ * lists at 0x11C the colour also goes to them as four floats (func_00325090). board_set_color,
+ * board_entry_set_color and script_op_entry_set_color call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339E10);
 
 /* Alpha change of an actor (script_op_board_flagged_alpha, track_set_alpha); not read yet. */

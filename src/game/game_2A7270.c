@@ -1319,8 +1319,15 @@ u32 pads_set_flags(Pads *obj, u32 mask, s32 mode) {
     return old;
 }
 
-/* Reads the pads for the game (many callers, from scripts to message windows); its exact result
- * is not worked out. */
+/* Points g_pad at the pad slot the caller's mode (`value` & 0x1F) asks for and returns it; game
+ * flag 0x445 picks the two-pad cases.
+ * - 0 slot 0, 1 slot 1; other modes, and the listed ones when 0x445 does not match, slot 0.
+ * - 16: with flag 0x445 at 2, the slot of the player whose turn it is (g_battle_player), which it
+ *   also stores in D_00486988; else slot 0. 17: with 0x445 at 2, the other player's slot.
+ * - 18: with 0x445 at 2, the slot at D_00486830, given both slots' words 0x100 and 0x102 or-ed
+ *   together; else slot 0.
+ * - 19: with 0x445 at 3 slot 1, at 2 slot 0, each also given bit 0x2000 of the other slot's words
+ *   0x100, 0x102 and 0x104. 20: slot 1 with 0x445 at 3, else slot 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AB330);
 
 /* The deleting destructor: the reference at 0x2B8's inline destructor, then the block. */
