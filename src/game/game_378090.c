@@ -155,9 +155,10 @@ s32 script_op_turn_order_page_next(void);
 s32 script_op_turn_order_page_set(void);
 }
 
-/* Per-frame actor step (from actors_update): when the actor has a target cell (unk124) other
- * than its current one (unk11C) and its stage entry's track has ended, calls func_00377E30 with
- * the target cell. What func_00377E30 starts is not known yet. */
+/* Per-frame actor step (from actors_update): when the actor has a next clip object (slot and index
+ * at unk124, both 0 or more) other than the one playing (unk11C, which func_00377E30 sets) and its
+ * stage entry's track has ended, plays it with func_00377E30 (mode 0, range end 3). The x/z
+ * names of the two pairs come from an earlier cell reading; they hold a clip slot and index. */
 #ifdef NON_MATCHING
 void func_00378090(Actor *actor) {
     s32 x = actor->unk124.x;
