@@ -1,6 +1,6 @@
 # bigname16 hand-off (big placeholder functions)
 
-Rows: `config/renames.tsv` block `# bigname16, 2026-11-22` (12 functions, 2 fields). Handbook: the `(bigname16)` lines.
+Rows: `config/renames.tsv` block `# bigname16, 2026-11-22` (13 functions, 2 fields). Handbook: the `(bigname16)` lines.
 Settled: a type 7 card effect's sub-type is `actor_effect_apply`'s kind, so 0x11/0x12 (and flag 0x4D1) mean helps/hurts;
 actor 0x158 `value` is what a card counts against the battle's value limit (`BattlePlayer.unk0C`, rows at D_00424166).
 Header comments to fix (not in this lane's files): `Actor.unk11C`/`unk124` in `include/game/actor.h` say "a board cell";
