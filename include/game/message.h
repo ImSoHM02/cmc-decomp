@@ -88,7 +88,8 @@ typedef struct MsgWindow {
 } MsgWindow;
 
 /* A message group's entry, passed by value (the constructor msg_table_init runs an empty loop
- * over the 64 of them: an inline constructor that does nothing). */
+ * over the 64 of them: an inline constructor that does nothing). The callers of msg_group_load
+ * build it as flag << 24 | group << 16 | file number (game_2F9AF0, game_2E7D50). */
 class MsgGroupInfo {
 public:
     MsgGroupInfo() {}

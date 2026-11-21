@@ -18,17 +18,11 @@
  * func_XXXXXXXX names are declared extern "C" below. */
 
 
-/* A message file's key, passed by value: group and flag bits over the file number (game_30A050
- * takes it as its MsgGroupInfo). */
-typedef union UnkMsgKey {
-    u32 value;
-} UnkMsgKey;
-
 extern "C" {
 /* Views of game/message.h functions (protos1 ruling): game_30A050 defines msg_group_load with
  * (MsgTable *, s32, void *, u32, MsgGroupInfo) and msg_get with an s32 `n`. This unit was compiled
  * against a u16 `n`: with s32 the guarded script_op_msg_show scores lower (ruling protocheck3). */
-bool msg_group_load(MsgTable *msgs, u8 page, void *data, s32 size, UnkMsgKey key);
+bool msg_group_load(MsgTable *msgs, u8 page, void *data, s32 size, MsgGroupInfo key);
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
@@ -132,7 +126,7 @@ s32 script_op_msg_load_group(void) {
     u16 file = (op[3] << 8) | op[2];
     void *data;
     s32 size;
-    UnkMsgKey key;
+    MsgGroupInfo key;
 
     if (file & 0x8000) {
         file = (file & 0x7FFF) + g_battle_state.vars.unk144;
