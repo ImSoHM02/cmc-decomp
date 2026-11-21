@@ -65,11 +65,11 @@ extern UnkPanelFlags g_hit_sides;
 
 
 /* The six angles script_op_target_turn walks through, in degrees. */
-typedef struct UnkAngleTable {
+typedef struct AngleTable {
     f32 v[6];
-} UnkAngleTable;
+} AngleTable;
 
-extern const UnkAngleTable g_target_turn_angles;
+extern const AngleTable g_target_turn_angles;
 
 void *__nw__FUi(u32 size);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
@@ -555,7 +555,7 @@ s32 script_op_hit_side_jump(void) {
 /* Script opcode: turns g_attack.target to g_target_turn_angles[g_script_subop] degrees about z (xform_turn_to_angles),
  * one step a call; waits (0x80) until step 5, then returns 1. */
 s32 script_op_target_turn(void) {
-    UnkAngleTable table = g_target_turn_angles;
+    AngleTable table = g_target_turn_angles;
     Actor *actor = g_attack.target;
     igVec4f *src = (igVec4f *)xform_get_angles((Pose *)actor);
     igVec4f rot;

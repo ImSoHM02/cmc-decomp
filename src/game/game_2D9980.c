@@ -35,10 +35,11 @@ s32 file_load_start(s32 arg0, s32 arg1, u16 arg2);
 s32 file_load_done(s32 handle);
 }
 
-/* One block of script variables, the unit of g_script_vars from g_script_var_blocks. */
-typedef struct UnkAngleTable {
+/* Six angles in degrees, one per step of script_op_marked_actors_rotate_z, copied to the stack whole
+ * (D_004158C0; game_3AC190 has the same shape for g_target_turn_angles). */
+typedef struct AngleTable {
     f32 values[6];
-} UnkAngleTable;
+} AngleTable;
 
 /* The one-object view of three members of the attack's name block. */
 typedef struct UnkAttackNames {
@@ -48,9 +49,10 @@ typedef struct UnkAttackNames {
     /* 0x6 */ u16 unk6;
 } UnkAttackNames;
 
-typedef struct UnkVarBlock {
+/* One block of script variables (11 words), the unit of g_script_vars from g_script_var_blocks. */
+typedef struct ScriptVarBlock {
     s32 words[11];
-} UnkVarBlock;
+} ScriptVarBlock;
 
 extern "C" {
 
@@ -74,7 +76,7 @@ inline void release(void *p) {
 void *operator_new(u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 extern UnkAttackNames D_00504090;
-extern UnkAngleTable D_004158C0;
+extern AngleTable D_004158C0;
 extern void *g_effect_list;
 f32 *xform_get_angles(Actor *actor);
 void xform_turn_to_angles(Actor *actor, igVec4f *rot, s32 c, s32 d);
@@ -1009,7 +1011,7 @@ s32 script_op_actor_clip_slot_set(void) {
 /* Over six steps, sets the third rotation angle of every actor in g_actor_set's mask to the step's
  * angle (degrees) from D_004158C0, keeping the other two; returns 1 after step 5. */
 s32 script_op_marked_actors_rotate_z(void) {
-    UnkAngleTable angles = D_004158C0;
+    AngleTable angles = D_004158C0;
     igVec4f rot;
     s32 i;
 
@@ -1559,7 +1561,7 @@ void script_thread_new(ScriptThreads *threads, s32 i, u8 *code) {
         thread->owner = 0xFF;
         thread->start = code;
         memcpy(thread->vars, g_script_var_blocks, 0xB0);
-        thread->curVars = thread->vars + ((UnkVarBlock *)g_script_vars - (UnkVarBlock *)g_script_var_blocks) * 11;
+        thread->curVars = thread->vars + ((ScriptVarBlock *)g_script_vars - (ScriptVarBlock *)g_script_var_blocks) * 11;
     }
     threads->items[i] = thread;
     threads->last = i;

@@ -5973,3 +5973,5 @@ func_00328FD0	board_marker_place_entries	function	cdraft23	places (arg 2 set) th
 UnkMsgKey	MsgGroupInfo	type	typename9	the key game_2E7D50 and game_2F9AF0 pass to msg_group_load, which game_30A050 defines with message.h MsgGroupInfo
 BoardTimerCard@game_3A63C0	BoardTimer	type	typename9	the same 8-byte board timer record; board.h BoardTimer now has its u16 bit-field layout
 ScriptStateCopy@game_2D9980	ScriptThread	type	typename9	script_thread_run view of the thread head; ScriptThread now holds the stack, instruction and register blocks
+UnkAngleTable	AngleTable	type	typename9	six f32 angles in degrees copied whole to the stack (D_004158C0 in game_2D9980, g_target_turn_angles in game_3AC190)
+UnkVarBlock@game_2D9980	ScriptVarBlock	type	typename9	one 11-word block of script variables (g_script_var_blocks holds four)
