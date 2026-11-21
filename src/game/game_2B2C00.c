@@ -290,8 +290,8 @@ extern "C" void camera_node_set_points(CamNode *node, igVec2f *src, s32 count, s
             memset(node->points, 0, size - sizeof(igVec2f));
         }
         node->count = count;
-        if (node->device == NULL) {
-            node->device = scene_new_vertex_array(g_scene, 3, node->count + 1);
+        if (node->vertices == NULL) {
+            node->vertices = scene_new_vertex_array(g_scene, 3, node->count + 1);
             node->unk178 = scene_new_vertex_array(g_scene, 3, 4);
         }
     } else {
@@ -388,14 +388,14 @@ extern "C" void camera_node_free_points(CamNode *strip) {
         }
         strip->points = NULL;
         strip->count = 0;
-        strip->device = NULL;
+        strip->vertices = NULL;
         strip->unk178 = NULL;
     }
     strip->flags &= ~0x24;
 }
 
 extern "C" {
-void vtx_write_points_2d(void *device, s32 start, igVec2f *points, VtxColor *colors, u32 count,
+void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, VtxColor *colors, u32 count,
                    s32 step, f32 z);
 }
 
@@ -430,7 +430,7 @@ extern "C" void camera_node_write_points(CamNode *strip) {
         color.b = strip->color[2];
         color.a = strip->color[3];
     }
-    vtx_write_points_2d(strip->device, 0, strip->points, &color, strip->count + 1, 0, 0.0f);
+    vtx_write_points_2d(strip->vertices, 0, strip->points, &color, strip->count + 1, 0, 0.0f);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_write_points);
@@ -601,7 +601,7 @@ extern "C" void camera_node_draw_points(CamNode *cam) {
         color[2] = 0x80;
         color[3] = 0;
         scene_draw_fullscreen_quad(g_scene, color, 320.0f);
-        context->setVertexArray(cam->device);
+        context->setVertexArray(cam->vertices);
         context->vfunc110(5, cam->count - 2, 0);
         context->setDepthTestFunc(3);
         context->setAlphaEnable(true);

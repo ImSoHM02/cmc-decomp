@@ -51,8 +51,8 @@ struct CamNode {
     /* 0x160 */ f32 screenOffset[2]; /* x, y: camera_node_apply_screen_offset, camera_node_move_offset */
     /* 0x168 */ f32 pointsOffset[2]; /* x, y: the line strip's screen offset (camera_node_draw_points) */
     /* 0x170 */ UnkCamHandler handler;
-    /* 0x174 */ igRef<igVertexArray> device; /* the line strip's vertex array camera_node_update draws (flag 0x20) */
-    /* 0x178 */ igRef<igObject> unk178; /* camera_node_delete releases both */
+    /* 0x174 */ igRef<igVertexArray> vertices; /* the line strip's vertex array camera_node_update draws (flag 0x20) */
+    /* 0x178 */ igRef<igVertexArray> unk178; /* a second, four-vertex array made with it (camera_node_set_points); camera_node_delete releases both */
     /* 0x17C */ igVec2f *points;
     /* 0x180 */ s32 count;
     /* 0x184 */ u8 color[4];

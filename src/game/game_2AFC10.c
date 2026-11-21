@@ -1036,7 +1036,7 @@ CamNode *camera_node_delete(CamNode *strip, s32 flags) {
     if (strip != NULL) {
         camera_node_free_points(strip);
         strip->unk178.~igRef();
-        strip->device.~igRef();
+        strip->vertices.~igRef();
         if ((s16)flags > 0) {
             func_0014F780(strip);
         }
