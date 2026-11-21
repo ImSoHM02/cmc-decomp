@@ -8574,7 +8574,7 @@ Totals: 11089 functions (9288 C, 981 guarded, 820 asm); 7979 with a purpose, 222
 | `0x2CE320` | `script_op_board_slot_clip` | guarded 93.3% |  | Sets the clip of board slot op[0]'s stage entry to op[1] (actor_set_clip), when the slot holds an entry. | 7.4 |
 | `0x2CE3F0` | `script_op_board_slot_add_cells` | guarded 99.1% |  | Gives the slot's entry a new id list (op[0] bit 7), or adds the id of each cell of a rectangle to the list. |  |
 | `0x2CE580` | `script_op_actor` | C |  | The actor opcode: calls the handler of jtbl_004155F0 that the sub-opcode g_script_subop picks, and returns what it returns. | 7.1, 7.4 |
-| `0x2CE5B0` | `script_op_actor_add` | guarded 94.8% |  | Adds an actor at a new stage entry, then waits for the entry to load. | 7.1, 18 |
+| `0x2CE5B0` | `script_op_actor_add` | guarded 94.9% |  | Adds an actor at a new stage entry, then waits for the entry to load. | 7.1, 18 |
 | `0x2CE860` | `script_op_actor_place` | guarded 92.4% |  | Places the actor op[2] at a position with an angle in degrees, read from the script start. | 7.1 |
 | `0x2CE980` | `script_op_actor_show` | guarded 99.2% |  | Shows (op[1] != 0) or hides the actors of code op[0] (0xFF all 32, 0x40-0x7F all of an owner) that are present and not flagged 0x8000 (actor_show). |  |
 | `0x2CEAA0` | `script_op_actor_snap_to_cell` | C |  | Script opcode: moves the actors of code op[0] (0xFF: all 32) that are on the board and not flagged 0x8000 to where cell_snap puts them, at 1.25 times the height... | 7.4 |
@@ -9240,7 +9240,7 @@ Totals: 11089 functions (9288 C, 981 guarded, 820 asm); 7979 with a purpose, 222
 |---|---|---|---|---|---|
 | `0x2F9AF0` | `script_op_nop_416100_63` | C |  | The game flags fill 0x04-0x143 (flags 0-0x9FF); the `u16` at 0x144 is a message file base (`script_op_nop_416100_63` adds it to file numbers with bit 15 set; 0x... | 5.1 |
 | `0x2F9B00` | `script_op_msg` | C | `script_op_msg` | Sub-opcode dispatchers by `D_0048FDA1` (handbook 3.1) | 4.3 |
-| `0x2F9B30` | `script_op_msg_load_group` | guarded 96.8% |  | Two-step opcode (step D_0048FD90): loads message file op[3..2] of group op[1] and gives it to the message table as page op[0] & 0x7F. A file number with bit 15... | 4.1, 4.3, 5.3 |
+| `0x2F9B30` | `script_op_msg_load_group` | guarded 94.5% |  | Two-step opcode (step D_0048FD90): loads message file op[3..2] of group op[1] and gives it to the message table as page op[0] & 0x7F. A file number with bit 15... | 4.1, 4.3, 5.3 |
 | `0x2F9D20` | `script_op_msg_show` | guarded 65.0% |  | Shows message op[2..1] >> 6 of group op[1] & 0x3F in panel op[0] at (x, y). | 4.1 |
 | `0x2F9E70` | `script_op_msg_clear` | C |  | Clears message panel op[0]'s text buffer. Returns 1. |  |
 | `0x2F9EE0` | `script_op_msg_put_number` | C |  | Adds to panel op[0]'s text: a byte (op[1] 0), a 16-bit value (1) or a 32-bit value (2). |  |
@@ -11037,7 +11037,7 @@ Totals: 11089 functions (9288 C, 981 guarded, 820 asm); 7979 with a purpose, 222
 | `0x3A94C0` | `script_op_branch_if_effect_flags` | C |  | Script opcode: when the chosen menu entry's card number (info unk18) equals the u16 operand, pushes the return position when op[4] is set and jumps by the s16 f... |  |
 | `0x3A95A0` | `script_op_call_if_effect_counter` | C |  | Script opcode: when op[2] is the card value (info unk1C) of the actor at the menu index, pushes the address after the operands and jumps by the signed offset op... | 4.3 |
 | `0x3A9660` | `script_op_effect_damage` | C |  | Script opcode: sets bit 0 of the attacker's flags at D_004FE120 and stores the smaller of the current actor's info 0x1A and 0x08 at D_004FE112 (members of the a... |  |
-| `0x3A96E0` | `script_op_board_timer_add_card` | guarded 99.4% |  |  |  |
+| `0x3A96E0` | `script_op_board_timer_add_card` | guarded 99.5% |  |  |  |
 | `0x3A9A30` | `script_op_jump_if_cursor_cell_free` | guarded 93.9% |  | Script opcode: jumps by op[0..1] when the cursor cell g_board_marker.cell has flag 0x40 and no live actor stands on it; otherwise jumps by op[2..3] past the fir... | 7.4 |
 | `0x3A9BC0` | `script_op_call_if_defeats_any` | C |  | Script opcode: when battle_effect_defeats_any holds for actor 0xFE and the list, calls the signed 16-bit relative target (the return address pushed); else skips... | 5.1 |
 | `0x3A9CC0` | `script_op_jump_if_card_type` | C |  | Script opcode: a jump when the low nibble (op[0] 0) or the next byte (else) of the card record of actor op[1] equals op[2]; id 0x115 is mapped to its level tier... | 5.1 |
@@ -11158,14 +11158,14 @@ Totals: 11089 functions (9288 C, 981 guarded, 820 asm); 7979 with a purpose, 222
 | `0x3B3750` | `script_op_menu_actor_toggle_pick` | guarded 97.3% |  | Actors are picked in a menu by `script_op_menu_actor_toggle_pick`, which toggles bit 1 at 0x134 of the menu actor's record and counts `g_menu_pick_count` agains... | 5.1 |
 | `0x3B3A80` | `script_op_jump_if_pick_count_below_max` | C |  | Script opcode: jumps by the s16 operand while fewer actors are picked (g_menu_pick_count) than the limit g_menu_pick_max allows (script_op_menu_actor_toggle_pic... | 5.1 |
 | `0x3B3AF0` | `script_op_add_marked_actor_parts` | asm |  | Adds the card parts of the actors marked with bit 1 of byte 0x134 to a part collection, then clears that mark on all 32 actors. Adding a part takes the first of... | 5.1, 6 |
-| `0x3B40A0` | `script_op_424660_25` | guarded 95.6% |  | Script opcodes `script_op_424660_32` and `script_op_424660_25` put an actor back to level 1 with a new card id and re-add it (battle_card_add); while game flag... | 8 |
+| `0x3B40A0` | `script_op_424660_25` | guarded 96.7% |  | Script opcodes `script_op_424660_32` and `script_op_424660_25` put an actor back to level 1 with a new card id and re-add it (battle_card_add); while game flag... | 8 |
 | `0x3B43A0` | `script_op_actor_clear_effects` | C |  | Script opcode: clears the operand actor's effect fields and state, then fills script registers 0-3 with 1, its card id (+0x200 on the second side), its owner \|... | 6 |
 | `0x3B44D0` | `script_op_card_store_level` | C |  | Script opcode: writes the operand actor's level and experience back to its card record (battle_card_set_level). |  |
 | `0x3B4550` | `script_op_424660_28` | C |  | Script opcode: calls battle_find_card_combos. |  |
 | `0x3B4570` | `script_op_group_find_selected` | guarded 90.7% |  | Finds the first set of g_actor_groups holding the current actor (g_board_marker.selectedActor): lists the set's actors (actorCount of them, the current one at i... | 5.1 |
 | `0x3B4720` | `script_op_group_cycle_selected` | guarded 98.7% |  | Script opcode: steps through the actors of the group script_op_group_find_selected found: index D_005051AB goes back (op[0] 0) or forward, wrapping at the group... | 5.1 |
 | `0x3B47E0` | `script_op_jump_by_group_size` | C |  | Script opcode: picks one of three s16 jumps by the found group's actor count D_005051AA (2: the first, 3: the second, 5: the third); any other count skips all t... | 5.1 |
-| `0x3B48D0` | `script_op_424660_32` | guarded 97.2% |  | Script opcodes `script_op_424660_32` and `script_op_424660_25` put an actor back to level 1 with a new card id and re-add it (battle_card_add); while game flag... | 8 |
+| `0x3B48D0` | `script_op_424660_32` | guarded 98.3% |  | Script opcodes `script_op_424660_32` and `script_op_424660_25` put an actor back to level 1 with a new card id and re-add it (battle_card_add); while game flag... | 8 |
 | `0x3B4BC0` | `script_op_nop_424660_33` | C |  | Script opcodes 33, 34, 38 and 39 do nothing and go on (they read no operand). |  |
 | `0x3B4BD0` | `script_op_nop_424660_34` | C |  |  |  |
 | `0x3B4BE0` | `script_op_424660_35` | C |  | Script opcode: as script_op_424660_20 for a first-side actor only, the item bit only when flag number 0x445 is 0. | 6 |

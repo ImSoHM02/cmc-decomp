@@ -38,14 +38,14 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `RayProbe` |  | The ray probe state at g_ray_probe. |
 | `HitWait` | 0x10 | The 32 entries of g_hit_waits (bit 0 used, bit 1 done), followed by the u16 g_hit_waits_active. |
 | `UnkPanelFlags` | 0x1 | The flag byte at g_hit_sides. |
-| `UnkAngleTable` | 0x18 | The six angles script_op_target_turn walks through, in degrees. |
+| `AngleTable` | 0x18 | The six angles script_op_target_turn walks through, in degrees. |
 | `UnkCardPair` | 0x4 | Two signed counts per entry of D_00423AC0, indexed by a card record's byte 7. |
 | `UnkCursorPad` | 0x102 | (no comment yet) |
 | `UnkGeomVisit` | 0x50 | The context ray_probe_test_geometry reads: only unkC (a node) is used there. |
 
 Game headers it includes:
 
-- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
+- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.

@@ -33,7 +33,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
+- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
@@ -55,7 +55,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_fog_set` | `0x5040E8` | (no comment yet) |
 
-Not named yet (8): `D_004866A8`, `D_0048FDB4`, `D_0048FDB8`, `D_0048FDBC`, `D_0048FDD0`, `D_00493650`, `jtbl_00415540`, `jtbl_004155F0`.
+Not named yet (4): `D_004866A8`, `D_00493650`, `jtbl_00415540`, `jtbl_004155F0`.
 
 ## Functions
 
@@ -449,7 +449,7 @@ Listed in `g_script_ops`.
 
 ### `script_op_actor_add`
 
-`0x2CE5B0`, 688 bytes, guarded (94.8%).
+`0x2CE5B0`, 688 bytes, guarded (94.9%).
 
 Adds an actor at a new stage entry, then waits for the entry to load.
 

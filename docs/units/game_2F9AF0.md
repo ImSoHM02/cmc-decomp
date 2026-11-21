@@ -25,16 +25,12 @@ Data tables (jump tables, handler tables, vtables) that list its functions, larg
 
 ## Types
 
-Defined in the C file. Size is the end of the last field, from the offset comments (blank when a field's type is not a plain one).
-
-| Type | Size | Comment |
-|---|---|---|
-| `UnkMsgKey` | 0x4 | A message file's key, passed by value: group and flag bits over the file number (game_30A050 takes it as its MsgGroupInfo). |
+The C file defines no types of its own.
 
 Game headers it includes:
 
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
-- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
+- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/pad.h`](../../include/game/pad.h): `PadMotor`, `Pad`, `Pads`.
@@ -77,7 +73,7 @@ Listed in `g_script_ops`.
 
 ### `script_op_msg_load_group`
 
-`0x2F9B30`, 496 bytes, guarded (96.8%).
+`0x2F9B30`, 496 bytes, guarded (94.5%).
 
 Two-step opcode (step D_0048FD90): loads message file op[3..2] of group op[1] and gives it to the message table as page op[0] & 0x7F. A file number with bit 15 set is relative to g_script_file_id. Skipped when bit 5 of D_00493371 is set.
 

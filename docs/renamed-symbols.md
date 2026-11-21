@@ -4806,3 +4806,8 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003555E0` | `script_op_slot_row_first_half` | function | game/game_353BD0 | bigname12 |
 | `func_00355970` | `script_op_slot_row_second_half` | function | game/game_353BD0 | bigname12 |
 | `func_00339E10` | `entry_chain_set_color` | function | game/game_337FF0 | bigname12 |
+| `UnkMsgKey` | `MsgGroupInfo` | type | - | typename9 |
+| `BoardTimerCard` | `BoardTimer` | type | - | typename9 |
+| `ScriptStateCopy` | `ScriptThread` | type | - | typename9 |
+| `UnkAngleTable` | `AngleTable` | type | - | typename9 |
+| `UnkVarBlock` | `ScriptVarBlock` | type | - | typename9 |

@@ -306,7 +306,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_2CB350 (4, 4024 bytes)
 - `script_op_board_load` 2092 B; read46; handoff/read46.md:6
 - `script_op_415540_6` 1008 B, commented; bigname12, game19, read6; handoff/read6.md:8
-- `script_op_actor_add` 684 B, 94.8%; typename6; handoff/typename6.md:15
+- `script_op_actor_add` 684 B, 94.9%; typename6; handoff/typename6.md:15
 - `script_op_415540_8` 240 B, 91.2%, commented; read6; handoff/read6.md:8
 
 ### game/game_3A63C0 (6, 3792 bytes)
@@ -383,8 +383,8 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_4162C0_0` 172 B, 98.8%; read14; handoff/read14.md:8
 
 ### game/game_3B1960 (3, 1752 bytes)
-- `script_op_424660_25` 768 B, 95.6%; gamemid3, nearmiss5, nearmiss7; handoff/nearmiss7.md:21
-- `script_op_424660_32` 752 B, 97.2%; gamemid3, nearmiss5; handoff/nearmiss5.md:16
+- `script_op_424660_25` 768 B, 96.7%; gamemid3, nearmiss5, nearmiss7; handoff/nearmiss7.md:21
+- `script_op_424660_32` 752 B, 98.3%; gamemid3, nearmiss5; handoff/nearmiss5.md:16
 - `script_op_424660_13` 232 B, 99.4%; game21, nearmiss2; handoff/nearmiss2.md:18
 
 ### game/game_38B320 (2, 1512 bytes)

@@ -895,7 +895,7 @@ takes about 30 s; `python tools/clangast.py` prints each unit's remaining clang 
   by token pasting is refused.
 - `--compare` (clangref1): 41 of the 43 field rows give the same spans; for the other two
   `rename.py` refuses on accesses it cannot type (`Card_row(...)->cost` is CardForm's,
-  `key.value` UnkMsgKey's), which clang resolves. Since rentool1 rename.py asks clang about
+  `key.value` MsgGroupInfo's), which clang resolves. Since rentool1 rename.py asks clang about
   those accesses itself: 48 of 48 rows agree (32 with the same spans, 16 whose struct a fold
   removed), `ActorBase.cost` 27 spans and `ScriptState.value` 1.
 - `--layout` checks a `/* 0xNN */` comment against the field it starts and a record's

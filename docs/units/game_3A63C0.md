@@ -24,13 +24,12 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 |---|---|---|
 | `CellIdChoices` | 0x10 | Eight cell ids picked by a script operand's low nibble (g_cell_id_choices, script_op_board_cells_from_grid1). |
 | `EntryScale` | 0x10 | The scale script_op_entry_scale_xz passes to xform_scale_from_to: x and z, y fixed at 1. |
-| `BoardTimerCard` | 0x8 | game_3A63C0's view of a board timer record (board.h BoardTimer) as a placed card's marker. Same bits as BoardTimer (its count is `sub`, bits 11-15), but cellX/cellZ span bits 1-10 and the game reads and writes them as one halfword (lhu/sh at 0xFE), which BoardTimer's u8 fields (unk0_1:7, unk1_0:3) cannot; its other users are not yet checked against the u16 form (typename8). |
 | `UnkCardRange` | 0x4 | A card's 4-byte entry at D_00423AC2, picked by the card record's byte 7. |
 
 Game headers it includes:
 
 - [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
-- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
+- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
@@ -355,7 +354,7 @@ Listed in `jtbl_004243C0`.
 
 ### `script_op_board_timer_add_card`
 
-`0x3A96E0`, 848 bytes, guarded (99.4%); no comment yet.
+`0x3A96E0`, 848 bytes, guarded (99.5%); no comment yet.
 
 Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`board_timer_step`](game_3654B0.md#board_timer_step).
 
