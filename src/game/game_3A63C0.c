@@ -1067,11 +1067,11 @@ extern "C" s32 script_op_hit_area_set_value(void) {
 }
 
 /* Script opcode: attaches every live actor standing on one of the listed stage entries to that
- * entry's node, over several frames (returns 0x80 until done). The operands are entry slots of
- * g_stage ending with 0xFF.
+ * entry's node, over several frames (returns 0x80 until done). The operands are slots of
+ * g_board's entrySlots, ending with 0xFF.
  * - Step 0 clears the slot index D_0048FDB4 and the actor index D_0048FDB8.
- * - Step 1 takes four actors a frame for the current slot, when g_stage's table at 0xE0 gives the
- *   slot an entry (with none it waits; 0xFF ends the list); on board 10 (g_battle_state 0x146)
+ * - Step 1 takes four actors a frame for the current slot, when entrySlots gives the slot a stage
+ *   entry (with none it waits; 0xFF ends the list); on board 10 (g_battle_state 0x146)
  *   only actors on cells for which func_00366360 returns 0. It casts a ray (ray_probe_cast) at
  *   the actor's x and z from height 10 down by 20 against the entry's geometry (0xB4, else
  *   0xC0), walks from the hit up to the first igTransform, stores it at actor 0x1B8, the
