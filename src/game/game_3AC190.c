@@ -340,7 +340,7 @@ extern "C" s32 script_op_board_timers_step(void) {
     g_board_timer_scan++;
     if (g_board_timer_scan <= 0x7F) {
         if (g_board->timers[g_board_timer_scan].used && g_board->timers[g_board_timer_scan].count == 0) {
-            g_script_data.regs[0].w = g_board->timers[g_board_timer_scan].value;
+            g_script_data.regs[0].w = g_board->timers[g_board_timer_scan].record;
             g_board->timers[g_board_timer_scan].used = 0;
             g_script_data.pos += 3;
             return 1;

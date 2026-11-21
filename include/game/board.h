@@ -68,19 +68,19 @@ typedef struct BoardGrid {
     /* 0x54 */ char pad54[4];
 } BoardGrid;
 
-/* An 8-byte timed record of the board (128 at 0xFE): script_op_board_timers_step counts them down
- * and hands the value of the first one at zero to the script (game_3AC190's fields; game_35A5E0
- * clears `used`). script_op_board_timer_add_card (game_3A63C0's BoardTimerCard view) writes bits 1-10
- * as two 5-bit cell fields through one halfword, and halfwords at 2, 4 and 6 (card, record,
- * power); moving these fields to that u16 layout needs each byte-reading user checked first. */
+/* An 8-byte timed record of the board (128 at 0xFE), a placed card's marker:
+ * script_op_board_timer_add_card fills a free one from an actor (its cell, a count from the card
+ * form, the card id, the card record id and the power), script_op_board_timers_step counts them
+ * down and hands the record of the first one at zero to the script, game_35A5E0 clears `used`.
+ * The cell fields are written through one halfword (lhu/sh), so the bit-fields are u16. */
 typedef struct BoardTimer {
-    /* 0x00 */ u8 used : 1;
-    /* 0x00 */ u8 unk0_1 : 7;
-    /* 0x01 */ u8 unk1_0 : 3;
-    /* 0x01 */ u8 count : 5;
-    /* 0x02 */ char pad02[2];
-    /* 0x04 */ u16 value;
-    /* 0x06 */ char pad06[2];
+    /* 0x00 */ u16 used : 1;
+    /* 0x00 */ u16 cellX : 5;
+    /* 0x00 */ u16 cellZ : 5;
+    /* 0x00 */ u16 count : 5;
+    /* 0x02 */ u16 card;
+    /* 0x04 */ u16 record;
+    /* 0x06 */ u16 power;
 } BoardTimer;
 
 /* A counted list of an Alchemy object (count at 0x08). */
