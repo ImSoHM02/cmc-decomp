@@ -17,6 +17,7 @@
 #include "game/blockheap.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/clock.h"
+#include "game/pad.h"
 typedef struct VtxColor {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -1293,7 +1294,6 @@ extern "C" void app_register_classes(void) {
 }
 
 extern "C" void card_init(void);
-extern "C" void pads_hold_controllers(void *obj, void *object);
 extern "C" void anim_init(void);
 extern "C" s32 game_systems_create(void);
 extern "C" s32 snd_init(void);
@@ -1304,8 +1304,8 @@ extern "C" void board_recreate(void);
 extern "C" void file_queue_create(void);
 extern "C" void *operator_new(u32 size);
 extern "C" void *ray_probe_create(void *self);
-extern char g_pads[];
-extern void *g_controller_mgr;
+extern Pads g_pads;
+extern igObject *g_controller_mgr;
 extern void *g_ray_probe;
 extern igLongTimer *D_0048FC50;
 extern s64 D_00493380;
@@ -1319,7 +1319,7 @@ extern "C" void game_init(void) {
     void *p;
     igLongTimer *timer;
     card_init();
-    pads_hold_controllers(g_pads, g_controller_mgr);
+    pads_hold_controllers(&g_pads, g_controller_mgr);
     anim_init();
     game_systems_create();
     snd_init();

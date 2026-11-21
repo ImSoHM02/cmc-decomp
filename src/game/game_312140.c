@@ -24,6 +24,7 @@
 #include "alchemy/igAppearance.h"
 #include "alchemy/igSkin.h"
 #include "game/orient.h"
+#include "alchemy/igMetaField.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -298,7 +299,7 @@ extern s32 D_004419E0[];
 extern s32 D_004419E4[];
 
 UnkRefObject *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 arg);
-s32 ig_object_is_of_type(UnkRefObject *object, void *meta);
+s32 ig_object_is_of_type(igObject *object, void *meta);
 UnkRefObject *attrlist_get(AttrSetView *owner, s32 index);
 UnkRefObject *group_get_child(AttrSetView *owner, s32 index);
 s32 group_child_count(AttrSetView *owner);
@@ -515,12 +516,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_link_blend_materials);
 #endif
 
 #ifdef NON_MATCHING
-/* A meta field (igMetaField view): its object's member at `offset`. */
-class UnkMetaFieldView : public UnkRefObject {
-public:
-    /* 0x08 */ s32 offset;
-};
-
 extern "C" {
 extern void *_Meta__20igObjectRefMetaField;
 extern void *_Meta__15igLongMetaField;
@@ -530,17 +525,17 @@ extern char D_004418A0[]; /* "_dpi" */
 extern char D_004418A8[]; /* "_source" */
 extern char D_004418B0[]; /* "_timeDuration" */
 /* The meta object's field of that name (0x15DB50). */
-UnkMetaFieldView *func_0015DB50(void *meta, const char *name);
+igMetaField *func_0015DB50(void *meta, const char *name);
 }
 
-static inline UnkMetaFieldView *UnkObjectRefField_cast(UnkMetaFieldView *field) {
+static inline igMetaField *UnkObjectRefField_cast(igMetaField *field) {
     if (field != NULL && ig_object_is_of_type(field, _Meta__20igObjectRefMetaField)) {
         return field;
     }
     return NULL;
 }
 
-static inline UnkMetaFieldView *UnkLongField_cast(UnkMetaFieldView *field) {
+static inline igMetaField *UnkLongField_cast(igMetaField *field) {
     if (field != NULL && ig_object_is_of_type(field, _Meta__15igLongMetaField)) {
         return field;
     }
@@ -549,13 +544,13 @@ static inline UnkMetaFieldView *UnkLongField_cast(UnkMetaFieldView *field) {
 
 /* An object's member through its meta field of that name. */
 static inline UnkRefObject *UnkObject_refField(UnkRefObject *object, char *name) {
-    UnkMetaFieldView *field = UnkObjectRefField_cast(func_0015DB50(object->getMeta(), name));
-    return *(UnkRefObject **)((u8 *)object + field->offset);
+    igMetaField *field = UnkObjectRefField_cast(func_0015DB50(object->getMeta(), name));
+    return *(UnkRefObject **)((u8 *)object + field->_offset);
 }
 
 static inline s64 UnkObject_longField(UnkRefObject *object, char *name) {
-    UnkMetaFieldView *field = UnkLongField_cast(func_0015DB50(object->getMeta(), name));
-    return *(s64 *)((u8 *)object + field->offset);
+    igMetaField *field = UnkLongField_cast(func_0015DB50(object->getMeta(), name));
+    return *(s64 *)((u8 *)object + field->_offset);
 }
 
 static inline UnkRefObject *UnkPumpInterface_cast(UnkRefObject *object) {

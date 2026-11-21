@@ -5,6 +5,10 @@
 #include "game/stage.h"
 #include "game/script.h"
 #include "game/flags.h"
+#include "alchemy/igTextureMatrixAttr.h"
+#include "alchemy/igTextureMatrixStateAttr.h"
+#include "alchemy/igLightingStateAttr.h"
+#include "alchemy/igTextureStateAttr.h"
 
 /* The stage (g_stage, 0x7634 bytes; game_objects_create creates it): 320 clips, 256 stage
  * entries and 256 links, and the scene objects it draws with. Also the table of memory
@@ -114,10 +118,10 @@ char *strncpy(char *dst, const char *src, u32 n);
 
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
-UnkStageObj *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 pool);
-UnkStageObj *instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(s32 pool);
-UnkStageObj *instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(s32 pool);
-UnkStageObj *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(s32 pool);
+igTextureStateAttr *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 pool);
+igTextureMatrixStateAttr *instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(s32 pool);
+igTextureMatrixAttr *instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(s32 pool);
+igLightingStateAttr *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(s32 pool);
 StageRenderer *ig_queue_instantiate_from_pool(s32 pool);
 void *operator_new(u32 size);
 void func_0014F780(void *p);
@@ -405,9 +409,9 @@ Stage::Stage() {
     paused = 0;
     obj761C = instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(0);
     obj7620 = instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(0);
-    obj761C->vfunc5C(0);
-    obj7620->vfunc78(1);
-    obj7620->vfunc5C(0);
+    obj761C->setCachedUnitID(0);
+    obj7620->setEnabled(true);
+    obj7620->setCachedUnitID(0);
     obj7628 = ig_transform_instantiate_from_pool(0);
     if (renderer) {
         igObjectRef::release(renderer);
@@ -423,12 +427,12 @@ Stage::Stage() {
         igObjectRef::release(ref762C);
     }
     ref762C._ptr = instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(0);
-    ref762C->vfunc78(0);
+    ref762C->setEnabled(false);
     if (ref7630) {
         igObjectRef::release(ref7630);
     }
     ref7630._ptr = instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(0);
-    ref7630->vfunc78(0);
+    ref7630->setEnabled(false);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", __ct__5StageFv);

@@ -27,6 +27,7 @@
 #include "game/layer2d.h"
 #include "game/battle.h"
 #include "game/flags.h"
+#include "alchemy/igMetaField.h"
 
 /* The 2D layer and the engine glue around it (docs/game-engine.md 3.16): scene helpers that
  * walk Alchemy node trees (geometry lists, render lists, depth attributes, bounds, shaders),
@@ -68,12 +69,6 @@ typedef struct UnkRenderList {
     /* 0x10 */ s32 state; /* -1 until built */
     /* 0x14 */ igAttrList *attributes;
 } UnkRenderList;
-
-/* A meta field's offset in its object. */
-typedef struct UnkMetaFieldView {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ s32 _offset;
-} UnkMetaFieldView;
 
 /* A counted reference made by func_00202E40 and destroyed by func_0010A4D0. */
 typedef struct UnkAttrRef {
@@ -155,7 +150,7 @@ void func_0010A4D0(UnkAttrRef *ref, s32 flags);
 s32 func_001A8930(igObject *object, s32 arg1, s32 arg2);
 u8 func_00112170(UnkRenderList *list, igVisualContext *context);
 /* The meta field giving the geometry's render list (its offset at 0x08). */
-extern UnkMetaFieldView *D_00473D78;
+extern igMetaField *D_00473D78;
 void scene_build_render_lists(void);
 void func_001B3A40(igPsx2VisualContext *context, igObject *object);
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
