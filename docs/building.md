@@ -464,9 +464,13 @@ left out of the comparison: splat uses that set only to mark symbols of the same
 -> 11 s, then the OK build 21 s. A virtual family of 15 rows on top (`slotfam.py --rows
 vfunc30__6igAttrFb ...`<!-- rename: end -->, 25 asm files rewritten, 15 renamed): 8 s. Both times `asm/`,
 `linker/`, `build/split/` and both `undefined_*_auto.txt` were byte-equal to a full split of
-the same inputs. `--split` still splits, and so does undoing a rename (it removes symbol
-lines). The test rows and the family above are quoted between keep markers, so `rename.py --apply`
-leaves them as written ("Renaming symbols", step 2).
+the same inputs. `--split` still splits. Undoing the rename of a seeded `func_` (which removes
+its symbol line) goes in place too (tools7): the name goes back to `func_A` and the seed's
+`func_A` line leaves `undefined_funcs_auto.txt`. <!-- rename: keep -->`func_002A8B30`<!-- rename: end -->
+named and then undone gave `asm/`, `linker/`, `build/split/` and both `undefined_*_auto.txt`
+byte-equal to a full split. A removed data line, or any other removed line, still splits. The
+test rows and the family above are quoted between keep markers, so `rename.py --apply` leaves
+them as written ("Renaming symbols", step 2).
 
 mwccgap assembles each `INCLUDE_ASM` function with its own `as` process; `cc.py` keeps the
 objects in `build/ascache/`, keyed by a hash of the assembler, its flags, `include/mwccgap.inc`

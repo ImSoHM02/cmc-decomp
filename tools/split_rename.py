@@ -15,7 +15,9 @@ A pure rename:
   them are allowed when each gives a name to an address that had a splat name: `NAME = 0xA;
   // type:func` where config/functions_seed.txt has `0xA` as `// type:func` (splat's name was
   func_A), or `NAME = 0xA;` with no attributes for D_A at an address no symbol file names.
-  Full-line comments are ignored (splat ignores them);
+  Full-line comments are ignored (splat ignores them). A removed line is allowed only as the
+  reverse of an added function line (tools7: a rename of a seeded func_A undone): `NAME =
+  0xA; // type:func` with 0xA in the seed, NAME going back to func_A;
 - per src/ file, the defined functions, INCLUDE_ASM and INCLUDE_RODATA calls are the old ones
   with the old names replaced by the new;
 - no new name is a name the old asm already uses, an old name has one line, and a name keeps
@@ -25,7 +27,8 @@ A pure rename:
 In place: each asm/ file is tokenized (`"quoted"` or `[A-Za-z_$][\\w$]*`, as names cannot hold
 `.`) and old names are replaced as whole tokens; asm/nonmatchings and asm/matchings files
 named after an old name are renamed; in config/undefined_*_auto.txt the name before ` = ` is
-replaced. Unchanged files are not written (their mtimes stay, as after configure.py's split).
+replaced (a removed function line's `func_A = 0xA;` leaves undefined_funcs_auto.txt). Unchanged
+files are not written (their mtimes stay, as after configure.py's split).
 """
 import json
 import re
@@ -44,6 +47,7 @@ TOKEN = re.compile(rb'"[^"\n]*"|(?<![\w$.])[A-Za-z_$][\w$]*')
 FUNC_ATTR = "// type:func"
 ADDED_DATA = set()  # D_ names given a new line: splat must have made a symbol there (a dlabel)
 ADDED_FUNC = set()  # addresses of func_ names given a new line (undefined_funcs_auto.txt keeps func_A)
+REMOVED_FUNC = set()  # addresses whose named func line was removed (its func_A line leaves undefined_funcs_auto.txt)
 
 
 class NotRename(Exception):
@@ -90,9 +94,24 @@ def rename_map(old, new):
     if set(old["files"]) != set(new["files"]):
         raise NotRename("the split's input list changed")
     o, n = sym_lines(old["symbols"]), sym_lines(new["symbols"])
+    names = {}
+    # tools7: a line removed (a rename of a splat name undone) gives its address the splat
+    # name back, under the same conditions an added line has to meet the other way
+    naddr = {a for _, a, _ in n}
+    gone = [x for x in o if x[1] not in naddr]
+    if gone:
+        seeded = seed_funcs()
+        for on, oa, orest in gone:
+            if orest == FUNC_ATTR and oa in seeded:
+                names[on] = f"func_{oa:08X}"
+                REMOVED_FUNC.add(oa)
+            else:
+                # a data line: without it splat may label the address another way (or not at
+                # all, or at a reference's offset), so a full split decides
+                raise NotRename(f"symbol line removed: {on}")
+        o = [x for x in o if x[1] in naddr]
     if len(n) < len(o):
         raise NotRename("symbol lines removed")
-    names = {}
     for (on, oa, orest), (nn, na, nrest) in zip(o, n):
         if oa != na or orest != nrest:
             raise NotRename(f"symbol line changed beyond its name: {nn}")
@@ -105,7 +124,7 @@ def rename_map(old, new):
     vu1 = ROOT / "config" / "vu1_symbols.txt"
     other = {a for _, a, _ in sym_lines(vu1.read_text(encoding="utf-8"))} if vu1.exists() else set()
     for nn, na, nrest in n[len(o):]:
-        if na in known:
+        if na in known or na in REMOVED_FUNC:
             raise NotRename(f"added line for an address with a line: {nn}")
         if nrest == FUNC_ATTR:
             seeded = seed_funcs() if seeded is None else seeded
@@ -202,7 +221,10 @@ def apply(names, dry):
             continue
         lines = f.read_bytes().decode("utf-8").splitlines(keepends=True)
         out = []
+        gone = {f"func_{a:08X} = 0x{a:X};\n" for a in REMOVED_FUNC} if f.name == "undefined_funcs_auto.txt" else set()
         for line in lines:
+            if line in gone:
+                continue        # tools7: the seed's func_A was listed only while a line named A
             name, sep, rest = line.partition(" = ")
             keep = name in {f"func_{a:08X}" for a in ADDED_FUNC}  # splat keeps the seed name here
             out.append(names.get(name, name) + sep + rest if sep and not keep else line)
