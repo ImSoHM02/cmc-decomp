@@ -1063,11 +1063,20 @@ void func_00333FB0(Clip *clip, igObjectRef *ref) {
  *   igSceneInfo goes to 0x00; the first igActorInfo (unless flag 0x40000000), else the
  *   "_sceneGraph" field of igSceneInfo with the igAnimationDatabase stored at 0x10, is handed to
  *   clip_set_content (which sorts the camera paths); the scene graph goes to 0x04 and to
- *   func_003347A0, which reads its shaders.
+ *   func_003347A0, which prepares its shaders and blend attributes.
  * - Then func_00168E40 and func_00151C80 on the name, igFile's proxy put back from 0x50, the data
  *   at 0x54 freed when flag 0x10 is set, flags 0x14 cleared and 0x100 set; returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_poll_load);
 
+/* Walks a loaded clip's scene graph from node (clip_poll_load and clip_read_infos hand it the graph)
+ * to prepare it for drawing; returns 0.
+ * - An igSimpleShader (exact type) is set to use the render package (setUseRenderPackage(true),
+ *   slot 0xA0), after its _shaderData is tested as an igShaderData (the result is not used).
+ * - An igActor's skinned graph (_appearance->_skin->_skinnedGraph) is walked first.
+ * - In an igAttrSet, each ssBlendFunctionAttr (exact type) with _haveVertexColor set gets the
+ *   set's igMaterialAttr (attrlist_find_type_inherited) as its counted _linkMaterial, the old
+ *   reference released: what node_link_blend_materials does.
+ * - Then the children of any igGroup (an igActor too) are walked. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003347A0);
 
 /* A light's constructor: its position and two colours, an igLightAttr and two
