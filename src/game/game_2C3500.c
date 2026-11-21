@@ -1079,15 +1079,15 @@ extern "C" s32 script_op_markers_load(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_markers_load);
 #endif
 
-extern "C" void func_00328FD0(s32 a, s32 b);
+extern "C" void board_marker_place_entries(s32 a, s32 b);
 extern "C" s32 func_003270B0(void);
 
-/* Script opcode: func_00328FD0 with the script's signed bytes 2 and 3; refreshes with
+/* Script opcode: board_marker_place_entries with the script's signed bytes 2 and 3; refreshes with
  * func_003270B0 unless they are 2 and 0. */
 extern "C" s32 script_op_415500_1(void) {
     s32 a = (s8)g_script_data.code[2];
     s32 b = (s8)g_script_data.code[3];
-    func_00328FD0(a, b);
+    board_marker_place_entries(a, b);
     g_board_marker.stepState = 0;
     if (a != 2 || b != 0) {
         func_003270B0();

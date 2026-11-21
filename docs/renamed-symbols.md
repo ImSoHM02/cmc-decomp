@@ -625,7 +625,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0037D170` | `script_op_4174A0_8` | function | game/game_378090 | namefill1 |
 | `func_0037F3A0` | `script_op_4174A0_29` | function | game/game_37E970 | namefill1 |
 | `func_00381AC0` | `script_op_4594B0_2` | function | game/game_37E970 | namefill1 |
-| `func_00381EE0` | `script_op_4594B0_3` | function | game/game_37E970 | namefill1 |
 | `func_00386950` | `script_op_4594B0_40` | function | game/game_385700 | namefill1 |
 | `func_00388900` | `script_op_4594B0_62` | function | game/game_385700 | namefill1 |
 | `func_003889F0` | `script_op_4594B0_63` | function | game/game_385700 | namefill1 |
@@ -4700,3 +4699,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc94__11igTransformFl` | `updateMatrix__11igTransformFl` | function | alchemy/alchemy_1DDC30 | avname6 |
 | `UnkActorTemp353` | `UnkTempActor` | type | - | typename8 |
 | `UnkLitObject` | `igLightSet` | type | - | typename8 |
+| `script_op_4594B0_3` | `script_op_players_points_init` | function | game/game_37E970 | cdraft23 |
+| `func_00328FD0` | `board_marker_place_entries` | function | game/game_3239B0 | cdraft23 |
