@@ -90,8 +90,8 @@ public:
     virtual void freeBlockTracked(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x130: vfuncF4 with a type 3 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
     virtual void vfunc134(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x134: same code as 0x130 */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
     virtual int vfunc138() = 0; /* 0x138 */ /* hand: alch10 */
-    virtual unsigned int vfunc13C(void* block) = 0; /* 0x13C a block's size, read from its header */ /* hand: igref1, alch39 */
-    virtual bool vfunc140(void* block) = 0; /* 0x140 true when the block lies in this pool (func_00152580 asks each pool; igStackMemoryPool 0x13C/0xF4 test it first) */ /* hand: igref1, sig16 */
+    virtual unsigned int vfunc13C(void* block) = 0; /* 0x13C getBlockSize (avname9): a block's size, read from its header */ /* hand: igref1, alch39 */
+    virtual bool vfunc140(void* block) = 0; /* 0x140 containsBlock (avname9): true when the block lies in this pool (func_00152580 asks each pool; igStackMemoryPool 0x13C/0xF4 test it first) */ /* hand: igref1, sig16 */
     virtual void dump(unsigned int a, int b, int c, const char* fileName) = 0; /* 0x144 pure (0 in the vtable): dump to a file */ /* hand: alch68 args */ /* hand: igref1 */
     virtual void vfunc148(const char* title); /* 0x148 (func_00152850): prints the statistics under an optional title (alch236) */ /* hand: igref1 */
     virtual igEventTracker* getEventTracker(); /* 0x14C */ /* hand: alch10 */
