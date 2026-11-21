@@ -965,7 +965,88 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_bonus_stat_diffs
 /* Screen op: the side bonuses of the cursor cell's tile (board_tile_side_bonus), one number per
  * side with the edited one marked (msg_buf_put_digits_marked). The board editor opcode
  * script_op_415F10_13 redraws object 9 with it after each change. */
+#ifdef NON_MATCHING
+extern "C" {
+s32 board_tile_side_bonus(Board *board, s32 tile, s32 side);
+extern s16 D_00416C60[15];
+}
+extern "C" s32 script_op_tile_side_bonuses(MsgBuf *pkt) {
+    u8 sides[8];
+    u8 values[8];
+    s32 tile = g_battle_state.vars.unk14E;
+    s32 i;
+    s32 count;
+    s16 mark;
+
+    count = 0;
+    if (g_board != NULL) {
+        if (g_board->cells != NULL) {
+            if (g_battle_state.vars.unk146 == 9) {
+                if (g_board->cells[g_board_marker.cell.x + g_board_marker.cell.z * g_board->grids[g_board->gridIndex]->w].bits.blocked) {
+                    tile = g_battle_state.vars.unk146;
+                }
+            } else if (g_battle_state.vars.unk146 == 0xE) {
+                if (g_board->cells[g_board_marker.cell.x + g_board_marker.cell.z * g_board->grids[g_board->gridIndex]->w].bits.blocked) {
+                    tile = 0x30;
+                }
+            }
+        }
+        for (i = 0; i < 8; i++) {
+            s32 bonus = board_tile_side_bonus(g_board, tile, i);
+
+            if (bonus != 0) {
+                values[count] = bonus;
+                sides[count] = i;
+                count++;
+            }
+        }
+    }
+    if (count == 0) {
+        pkt->data[pkt->writePos++] = 0;
+    } else {
+        pkt->data[pkt->writePos++] = 1;
+        for (i = 0; i < count; i++) {
+            switch (count) {
+            case 1:
+                mark = D_00416C60[0];
+                break;
+            case 2:
+                mark = D_00416C60[1 + i];
+                break;
+            case 3:
+                mark = D_00416C60[3 + i];
+                break;
+            case 4:
+                mark = D_00416C60[6 + i];
+                break;
+            case 5:
+                mark = D_00416C60[10 + i];
+                break;
+            }
+            pkt->data[pkt->writePos++] = g_element_glyph[sides[i]];
+            msg_buf_put_u16(pkt, mark);
+            if (values[i] >= 100) {
+                msg_buf_put_digits_marked(pkt, values[i], 3, mark + 3);
+            } else if (values[i] >= 10) {
+                msg_buf_put_digits_marked(pkt, values[i], 3, mark - 3);
+            } else {
+                msg_buf_put_digits_marked(pkt, values[i], 3, mark - 9);
+            }
+        }
+        for (; i < 5; i++) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            msg_buf_put_u16(pkt, 0);
+            pkt->data[pkt->writePos++] = 0xF0;
+            msg_buf_put_u16(pkt, 0);
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0xF0;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_tile_side_bonuses);
+#endif
 
 extern "C" {
 s32 board_cell_side_value(Board *board, s32 index, s32 side);
