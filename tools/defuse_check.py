@@ -28,6 +28,10 @@ the returned v0/f0. One line per function:
 
 --no-detail prints the WARN and KNOWN lines and the summary only. The exit code is 1 on
 any WARN that config/gate_known.txt does not list (a listed one prints as KNOWN).
+A function config/linkcheck.txt lists is judged by tools/linkcheck.sh on the trial linked
+object (ruling linkcheck1): here it prints as LINKED (with --no-detail only in the
+summary's count), whatever its verdict on the base object, and never sets the exit code.
+With --object (linkcheck.sh's own run) the list is not read.
 """
 import argparse
 import re
@@ -377,7 +381,7 @@ def run(args):
     report = mipsfn.report_path(args.report)
     ctx = mipsfn.Context(map_locals=True)
     counts = Counter()
-    known = mipsfn.KnownFindings("defuse", complete=not (args.unit or args.function))
+    known = mipsfn.KnownFindings("defuse", complete=not (args.unit or args.function), linked=not args.object)
     amap = argmap.load(ctx)
     for uname, name, p, mine, orig in mipsfn.iter_gate_functions(report, args.unit, args.function, counts,
                                                                     mipsfn.object_arg(args)):
@@ -396,7 +400,7 @@ def run(args):
         print(line)
     checked = counts["OK"] + counts["NOTE"] + counts["WARN"] + counts["KNOWN"]
     print(f"defuse_check: {checked} register-only checked, OK {counts['OK']}, NOTE {counts['NOTE']}, "
-          f"WARN {counts['WARN']}, KNOWN {counts['KNOWN']}; {counts['SKIP']} not register-only, {counts['exact']} exact, "
+          f"WARN {counts['WARN']}, KNOWN {counts['KNOWN']}, LINKED {counts['LINKED']}; {counts['SKIP']} not register-only, {counts['exact']} exact, "
           f"{counts['not decompiled']} not decompiled (report {mipsfn.report_label(report)})")
     return 1 if counts["WARN"] or known.errors else 0
 

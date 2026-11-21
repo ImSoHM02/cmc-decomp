@@ -6240,3 +6240,5 @@ vfuncA8__19igCompoundMetaFieldFP8igObjectP8igObject	compare__19igCompoundMetaFie
 vfuncA8__20igObjectRefMetaFieldFP8igObjectP8igObject	compare__20igObjectRefMetaFieldFP8igObjectP8igObject	function	avname9	override of vfuncA8__11igMetaFieldFP8igObjectP8igObject (same slot, see its row)
 vfuncA8__14igRefMetaFieldFP8igObjectP8igObject	compare__14igRefMetaFieldFP8igObjectP8igObject	function	avname9	override of vfuncA8__11igMetaFieldFP8igObjectP8igObject (same slot, see its row)
 vfuncA8__17igStringMetaFieldFP8igObjectP8igObject	compare__17igStringMetaFieldFP8igObjectP8igObject	function	avname9	override of vfuncA8__11igMetaFieldFP8igObjectP8igObject (same slot, see its row)
+# tools9, 2026-11-21
+D_50AB80	_end	data	tools9	crt0's end of .bss: _start (sdk.s) clears .bss from D_0046E800 up to it and passes it to InitHeap (syscall 0x3D) as the heap start; it equals main_BSS_END (0x50AB80), where tools/split.py assigns it in the link script as GNU ld assigns _end (relocscan3)

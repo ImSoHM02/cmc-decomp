@@ -294,6 +294,13 @@ syscall table names) takes `type:alabel` on its line, so the split starts a hand
 there (D_0028B740, D_0028B780, D_0028B880, D_0028B97C). A byte label inside a table C indexes
 folds through a `size:` on the table (`g_bit_masks + 0x2`). A lui/addiu pair the split matched
 across two registers gets `reloc:MIPS_NONE` for both instructions and a ban (D_00200001).
+A jump target inside a hand-written function (`_start`'s .bss-clearing loops, func_002791DC,
+func_00279208, func_00279228) takes `type:label`, so it is a local label in sdk.s and leaves
+`undefined_funcs_auto.txt`. A symbol the linker defines takes `defined:True`, which keeps it
+out of `undefined_syms_auto.txt`; `tools/split.py` then assigns it in `linker/main.ld` right
+after its segment's `SEG_BSS_END = .;` (crt0's `_end` at 0x50AB80, which `_start` clears
+.bss up to and passes to InitHeap; still `D_50AB80` until the merge applies its rename row),
+and stops the split if such a symbol is not at the end of a segment's .bss.
 
 ## Targets
 
@@ -448,7 +455,13 @@ restores the source and rebuilds the object; data addresses come from the last l
 The merge runs `bash tools/linkcheck.sh` after the gates. It does this for every function in
 `config/linkcheck.txt` and ends with `LINKCHECK: N checked, clean C, flagged F` and
 `EXIT <code>`. For a function listed there, its lines decide, not the gates' lines on the
-base object. `python tools/inline_hold_test.py` checks the compiler rule behind it.
+base object: on the base object `equiv_check.py`, `behav_check.py` and `defuse_check.py`
+print it as `LINKED` (counted in their summary lines, hidden by `--no-detail`), never as
+WARN, SOFT or HIT, and it never sets their exit code. Their `--object` runs, which are
+`linkcheck.sh`'s own, do not read the list, so `linkcheck.sh` still exits 1 when its check
+of such a function fails (and also when a checker printed LINKED there).
+`python tools/linkcheck_test.py` tests both sides with a stand-in for `trycheck.sh`, and
+`python tools/inline_hold_test.py` checks the compiler rule behind it.
 
 For the OK line alone, a lane runs `nice -n 19 bash tools/lane/ok.sh`. It runs
 `configure.py` and then the venv's ninja at `-j2` on `build/SLUS_209.40.ok`, and prints the
@@ -486,11 +499,11 @@ The split still reads `symbol_addrs.txt`, but a rename no longer costs a split (
 `split_key.py --dump` saves what the split read (`build/split.inputs.json`), and when the key
 changes `configure.py` first asks `tools/split_rename.py` whether the change is only names:
 every other input byte-equal, the same symbol lines in the same order with the same addresses
-and attributes, new lines only for `func_`/`D_` addresses splat had named (rename.py's added
-lines), and each `src/` file's functions and `INCLUDE_ASM`/`INCLUDE_RODATA` calls the old ones
+and attributes, new lines (anywhere in the file since tools9) only for `func_`/`D_` addresses
+splat had named (rename.py's added lines), and each `src/` file's functions and `INCLUDE_ASM`/`INCLUDE_RODATA` calls the old ones
 with the new names. Then it replaces the names as whole tokens in `asm/` and the split's
-`undefined_*_auto.txt`, renames the files named after them, and writes only the files that
-change. Anything else (a removed line, a new address, a name that changes its quoting or its
+`undefined_*_auto.txt` (and in `linker/main.ld`'s `NAME = .;` lines, tools9), renames the
+files named after them, and writes only the files that change. Anything else (a removed line, a new address, a name that changes its quoting or its
 kind of file name, a C function renamed without a symbol line) prints `not a pure rename
 (...)` and splits. Defined functions that cannot be symbol names (`igFoo::bar`, `*name`) are
 left out of the comparison: splat uses that set only to mark symbols of the same name defined.
