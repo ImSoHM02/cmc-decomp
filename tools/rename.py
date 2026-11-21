@@ -22,7 +22,9 @@ also rewrites the C++ mangled forms (`__ct__8UnkStageFv` -> `__ct__5StageFv`, `P
 docs/hard-functions-done.md, handoff/; docs/proposed-names.md gets "applied (rename.py)" in the
 row instead. It then deletes build/expected/UNIT.o and build/objdiff/src/UNIT.c.o of every unit
 whose asm named an old symbol, and writes docs/renamed-symbols.md from the applied rows. Run
-`python configure.py --split`, the build and tools/fnindex.py after it.
+`python configure.py` (tools6: renamed names need no full split), the build and tools/fnindex.py
+after it. Text between the markers `rename: keep` and `rename: end` (an HTML comment each in
+a .md file) is left as written by --apply and skipped by --check, for quoted examples (tools7).
 
 A row counts as applied once its new name is in config/symbol_addrs.txt (function, data) or a
 word in include/ or src/ (type). --apply is idempotent: it re-applies applied rows too, so code
@@ -1417,6 +1419,43 @@ def qualified_left(applied, texts):
     return out
 
 
+# tools7: text a doc quotes on purpose (a tool's examples of old and new names) sits between
+# these markers, `<!-- rename: keep -->` ... `<!-- rename: end -->` in a .md file (any comment
+# syntax works: only the words are matched); --apply leaves it as written and --check skips it
+KEEP_OPEN, KEEP_CLOSE = "rename: keep", "rename: end"
+
+
+def kept_regions(text):
+    """The (start, end) spans between keep markers; an open marker without an end keeps the rest."""
+    out, pos = [], 0
+    while KEEP_OPEN in text[pos:]:
+        s = text.index(KEEP_OPEN, pos)
+        e = text.find(KEEP_CLOSE, s)
+        e = len(text) if e < 0 else e + len(KEEP_CLOSE)
+        out.append((s, e))
+        pos = e
+    return out
+
+
+def outside_kept(text, fn):
+    """text with fn applied to each part outside the keep markers."""
+    kept = kept_regions(text)
+    if not kept:
+        return fn(text)
+    out, pos = [], 0
+    for s, e in kept:
+        out += [fn(text[pos:s]), text[s:e]]
+        pos = e
+    return "".join(out) + fn(text[pos:])
+
+
+def blank_kept(text):
+    """text with the kept regions' characters blanked (newlines stay, so line numbers hold)."""
+    for s, e in kept_regions(text):
+        text = text[:s] + re.sub(r"[^\n]", " ", text[s:e]) + text[e:]
+    return text
+
+
 def apply_edits(text, spans):
     for s, e, new in sorted(set(spans), reverse=True):
         text = text[:s] + new + text[e:]
@@ -1561,6 +1600,7 @@ def main():
     if args.check or args.list:
         # the rulings in contributing.md keep the names they were written with
         texts = {p: (t.split(chr(10) + "## Rulings" + chr(10), 1)[0] if p.name == "contributing.md" else t) for p, t in texts.items()}
+        texts = {p: blank_kept(t) for p, t in texts.items()}       # and the quoted examples
         applied = [r for r in rows if not r["bad"] and r.get("applied")]
         bad = 0
         if args.list:
@@ -1666,14 +1706,17 @@ def main():
         if p.name == "contributing.md" and RULINGS in t:
             # member and field edits stop at the rulings too
             spans = [sp for sp in spans if sp[0] < t.index(RULINGS)]
+        kept = kept_regions(t)
+        if kept:            # tools7: quoted examples between the keep markers stay as written
+            spans = [sp for sp in spans if not any(s <= sp[0] < e for s, e in kept)]
         t2 = apply_edits(t, spans)
         here = [r for r in todo if in_scope(r, p) and r["kind"] != "field"]
         if p.name == "contributing.md" and RULINGS in t2:
             # the rulings are a dated record: they keep the names they were written with
             head, tail = t2.split(RULINGS, 1)
-            n = replace_all(head, here) + RULINGS + tail
+            n = outside_kept(head, lambda s: replace_all(s, here)) + RULINGS + tail
         else:
-            n = replace_all(t2, here)
+            n = outside_kept(t2, lambda s: replace_all(s, here))
         if p == SYMS:
             n = update_symbol_addrs(n, todo, syms)
             # lines added for function rows may carry a renamed type in their mangled name
@@ -1708,7 +1751,7 @@ def main():
     done = [r for r in rows if not r["bad"] and (r["kind"] == "field" and (r.get("applied") or r in todo) or
             r["kind"] not in ("type", "field") and r["new"] in syms or r["kind"] == "type" and r["new"] in words)]
     write_md(done, syms, ranges)
-    print(f"  wrote docs/renamed-symbols.md ({len(done)} rows); now run configure.py --split, the build, "
+    print(f"  wrote docs/renamed-symbols.md ({len(done)} rows); now run configure.py (a rename needs no --split), the build, "
           "tools/fnindex.py")
     return 0
 

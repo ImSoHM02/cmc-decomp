@@ -151,5 +151,23 @@ class Overloads(unittest.TestCase):
         self.assertIn("already has a member alloc", refused.get(POOL_ROWS[0][0], ""))
 
 
+class Kept(unittest.TestCase):
+    DOC = ("Uses vfunc44 here.\n<!-- rename: keep -->\n`vfunc44__6igAttrFv` to `clean__6igAttrFv`\n"
+           "<!-- rename: end -->\nand vfunc44 again.\n")
+
+    def test_apply_leaves_kept_text(self):
+        r = [{"kind": "function", "old": "vfunc44", "new": "clean", "line": 1}]
+        out = rename.outside_kept(self.DOC, lambda s: rename.replace_all(s, r))
+        self.assertEqual(out, self.DOC.replace("Uses vfunc44", "Uses clean").replace("and vfunc44", "and clean"))
+
+    def test_check_blanks_kept_text(self):
+        out = rename.blank_kept(self.DOC)
+        self.assertEqual(out.count("\n"), self.DOC.count("\n"))
+        self.assertEqual(out.count("vfunc44"), 2)
+
+    def test_unclosed_marker_keeps_the_rest(self):
+        self.assertEqual(rename.kept_regions("a rename: keep b"), [(2, 16)])
+
+
 if __name__ == "__main__":
     unittest.main()
