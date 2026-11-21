@@ -16,6 +16,8 @@
 #include "game/flags.h"
 #include "game/clock.h"
 #include "game/card.h"
+#include "game/scene.h"
+#include "game/track.h"
 extern "C" {
 s32 board_tile_solid(void *self, s32 id);
 }
@@ -148,7 +150,7 @@ s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
 s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
-s32 board_actor_squares_create(void); s32 board_top_view_enter(void); void board_top_view_leave(void);
+igRef<igObject> board_actor_squares_create(s32 mode); void board_top_view_enter(void); void board_top_view_leave(void);
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9);
 void *__nw__FUi(u32 size);
@@ -1079,6 +1081,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", actor_markers_update_alpha);
  * side), u 0-0.5 and v 0.5-1 for the others. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_actor_squares_create);
 
+extern "C" {
+s32 stage_find_id(Stage *stage, s32 id, s32 start);
+void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 frames, s32 arg3);
+void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 arg4);
+void board_highlight_show(Board *board, s32 on);
+void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 arg3);
+void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
+s32 actor_can_pay_cost(Actor *actor);
+}
+
 /* Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft:
  * - sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000
  *   (func_0033A190, by their colour's alpha byte);
@@ -1091,16 +1103,97 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_actor_squares_create);
  *   into 0xF0, list 9) when missing, sets g_board 0xFD, clears bit 3 of D_00505221 and calls
  *   board_highlight_show with g_settings bits 4 and 5.
  * The actors fade out and the squares on their cells stand in for them. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_top_view_enter);
+#ifdef NON_MATCHING
+void board_top_view_enter(void) {
+    ColorRGBA color;
+    ColorRGBA opaque3;
+    ColorRGBA clear3;
+    ColorRGBA opaque4;
+    ColorRGBA clear4;
+    s32 i;
+    s32 slot;
+    StageEntry *entry;
+    Actor *actor;
 
-extern "C" {
-s32 stage_find_id(Stage *stage, s32 id, s32 start);
-void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 frames, s32 arg3);
-void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 arg4);
-void board_highlight_show(Board *board, s32 on);
-void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 arg3);
-s32 actor_can_pay_cost(Actor *actor);
+    flag_set(0x483);
+    flag_set(0x442);
+    for (i = 0; i < g_board->idCount; i++) {
+        slot = g_board->entrySlots[i];
+        entry = slot < 0 ? NULL : g_stage->entries[slot];
+        if (entry != NULL && (entry->flags & 0x80000)) {
+            color = entry->track->color;
+            func_0033A190(entry, 0x80, (0x80 - color.a) * 15 / 128, 0);
+        }
+    }
+    if (flag_test(0x43E) != 0) {
+        opaque3.r = 0xFF;
+        opaque3.g = 0xFF;
+        opaque3.b = 0xFF;
+        opaque3.a = 0xFF;
+        for (slot = stage_find_id(g_stage, 3, 0); slot >= 0; slot = stage_find_id(g_stage, 3, slot + 1)) {
+            entry_chain_set_color(g_stage->entries[slot], &opaque3, 0, 0);
+        }
+        clear3.r = 0xFF;
+        clear3.g = 0xFF;
+        clear3.b = 0xFF;
+        clear3.a = 0;
+        for (slot = stage_find_id(g_stage, 3, 0); slot >= 0; slot = stage_find_id(g_stage, 3, slot + 1)) {
+            entry_chain_set_color(g_stage->entries[slot], &clear3, 30, 0);
+        }
+        if (g_battle_state.vars.unk146 == 6) {
+            opaque4.r = 0xFF;
+            opaque4.g = 0xFF;
+            opaque4.b = 0xFF;
+            opaque4.a = 0xFF;
+            for (slot = stage_find_id(g_stage, 4, 0); slot >= 0; slot = stage_find_id(g_stage, 4, slot + 1)) {
+                entry_chain_set_color(g_stage->entries[slot], &opaque4, 0, 0);
+            }
+            clear4.r = 0xFF;
+            clear4.g = 0xFF;
+            clear4.b = 0xFF;
+            clear4.a = 0;
+            for (slot = stage_find_id(g_stage, 4, 0); slot >= 0; slot = stage_find_id(g_stage, 4, slot + 1)) {
+                entry_chain_set_color(g_stage->entries[slot], &clear4, 30, 0);
+            }
+        }
+    }
+    if (g_battle_state.vars.unk146 == 0x31) {
+        board_entry_set_alpha(g_board, 3, 0, 30, 0);
+        board_entry_set_alpha(g_board, 4, 0, 30, 0);
+        board_entry_set_alpha(g_board, 8, 0, 30, 0);
+    }
+    for (i = 0; i < 32; i++) {
+        actor = &g_board_actors[i];
+        if (actor->flags & 1) {
+            if (actor_can_pay_cost(actor) != 0) {
+                switch (actor->fields155.mode) {
+                case 1:
+                case 2:
+                    actor->fields155.mode = 3;
+                    break;
+                }
+            }
+            actor_set_alpha(actor, 0, 10, 0);
+        }
+    }
+    g_board->unkF8 = 0;
+    g_board->unkFC = 0;
+    if (g_board->refEC._ptr == NULL) {
+        g_board->refEC = board_actor_squares_create(0);
+        scene_attrset_add_node(g_scene, 0xA, g_board->refEC._ptr);
+    }
+    if (g_board->refF0._ptr == NULL) {
+        g_board->refF0 = board_actor_squares_create(1);
+        scene_attrset_add_node(g_scene, 9, g_board->refF0._ptr);
+    }
+    g_board->unkFD = 1;
+    D_00505221.b21.bit3 = 0;
+    board_highlight_show(g_board, (u8)(g_settings.bit4 & g_settings.bit5));
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_top_view_enter);
+#endif
+
 /* Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14), undoing
  * board_top_view_enter: clears flags 0x483 and 0x442; with flag 0x43E set, the stage entries of id 3
  * (and of id 4 when battle var 0x146 is 6) go to white with alpha 0 at once, then to opaque white
