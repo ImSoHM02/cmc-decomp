@@ -103,7 +103,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_bank_load);
 
 /* Sound command kind 0x09 (banks from 0x80): the twin of snd_cmd_bank_load on the second buffer set
  * (D_004FDAA8..D_004FDAC8, jtbl_004416B0), uploading with 0x04170001 and 0x04160001 for driver
- * channel slot + 6 and without the per-sound address table. */
+ * channel slot + 6 and without the per-sound address table. script_op_sound_play queues it for
+ * banks 0x80-0xFF with bank & 0x7F in byte 2; what the second set of banks holds is not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301730);
 
 /* An empty entry of the sound command table g_snd_cmd_handlers: returns 1 (snd_queue_dispatch ignores it)

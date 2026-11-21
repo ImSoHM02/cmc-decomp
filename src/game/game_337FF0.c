@@ -186,8 +186,15 @@ extern "C" void func_00338600(StageEntry *actor) {
 /* Called whenever a stage entry stops or a fader updates (entry_link_next); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
 
-/* Loads a clip for the actor (actor_switch_clip with -1): makes an igGroup and fills the two
- * 11-object tables; not read in detail. */
+/* Splits the actor's model into the scene's 11 attribute-set slots (actor_switch_clip with -1):
+ * returns how many children it moved, 0 telling actor_switch_clip it cannot.
+ * - Empties both 11-entry tables (unkD4, unkD8), or allocates them (0x2C bytes each) the first time.
+ * - For each child of the igGroup at unkBC named "group<N>" (first letter in either case, no
+ *   number counting as 1, N below 10), slot D_00441A30[N]: makes an igAttrSet there in unkD4 once,
+ *   with the attributes of the list at unkC4 + 0x20; the child goes under it, directly, or with
+ *   unkB0 set under an igTransform with that object's matrix (unkB0 + 0x20, slot 0x8C) inside an
+ *   igTimeTransform; it is removed from unkBC (func_00214590) and kept in unkD8[slot].
+ * The sets later go to the scene's slots with scene_attrset_add_node (index = slot). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
 
 extern "C" {
@@ -821,8 +828,12 @@ s32 func_0033AFB0(StageEntry *actor) {
     return 0;
 }
 
-/* Script opcode script_op_4158D8_1's work: starts the actor's light set like actor_fade_to; not
- * read yet. */
+/* actor_fade_color's diffuse twin (script_op_4158D8_1's work): starts light 1 of the actor's light
+ * set (made on first use as there) towards the colour `rgba` (red, green and blue over 255, alpha
+ * over 128) over `time` in colour 0 (anim_value_start kind 0xB); returns 0.
+ * - A new light 1 points along -z and takes the colour as both its colours (actor_fade_color makes
+ *   it black).
+ * - With no time the colour goes to the light attribute at once through slot 0x78 (setDiffuse). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
 extern "C" {
@@ -1433,8 +1444,14 @@ extern "C" s32 image_rect_is_empty(u8 *pixels, s32 bits, s32 pitch, UnkRectI337 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", image_rect_is_empty);
 #endif
 
-/* Cuts an image into rectangles for image2d_load, skipping empty ones (image_rect_is_empty); not
- * read in detail. */
+/* Cuts a w x h image into rectangles for image2d_load, skipping empty parts: returns an array of
+ * 16-byte float rectangles (from mem_alloc_zeroed on g_pool_set) and their number in *count.
+ * - The image is seen as a grid of 64-pixel blocks over the square next_power_of_two(max(w, h));
+ *   a block counts when image_rect_is_empty finds pixels in it (clipped to w and h).
+ * - From each block still marked, the run of marked blocks to the right and the rows below it
+ *   give a rectangle, its sides cut to powers of two (prev_power_of_two), at most 512 and at most
+ *   twice as long as wide; its blocks are unmarked. Each rectangle is stored as row end, row start,
+ *   column end, column start in pixels. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 
 extern "C" {

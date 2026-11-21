@@ -878,6 +878,18 @@ UnkAnimState *anim_track_last_state(AnimTrack *track) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_last_state);
 #endif
 
+/* The animation track's update (slot 0x30 of __vt__9AnimTrack, the place of timed_track_update in
+ * __vt__10TimedTrack): steps the playing time and hands it to the animation. Without a set
+ * animation state (anim_track_last_state's search, calling getTime per state) it does nothing.
+ * - With flag 0x20 and a state after the first, it rebases that state's time (0x40) on the start
+ *   frame (0x90) and does not advance this frame.
+ * - Unless paused (flag 8), ticks (0x68, ns) moves by speed times the frame time D_004933A8,
+ *   forward while the start frame is below endFrame, else backward; at the end (0x80, or back at
+ *   the start) mode flags & 3 decide: 0 moves the start and end on by 0x9C frames (no further
+ *   than the animation's length, state 0x30) and counts 0xA0 up; 1 pauses (slot 0x28) and holds
+ *   ticks just short of endFrame, 0xA0 = 1; modes 2-3 do nothing here.
+ * - Then timeBase = ticks less the clock D_00493380 goes to the state's 0x40, the object at 0x10
+ *   gets the ticks (update__17igDataPumpManagerFl), and track_play_cues plays the sound cues. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003325D0);
 
 /* The clip's constructor (the eight references start empty). */
@@ -990,6 +1002,15 @@ s32 camera_path_compare(igGraphPath **a, igGraphPath **b) {
     return numA > numB;
 }
 
+/* Sets a loaded clip's content (clip_poll_load and func_003339E0 call it with the file's first
+ * igActorInfo, else igSceneInfo's scene graph).
+ * - An igActorInfo (by getMeta): 0x08 takes the first actor of _actorList, 0x10 the
+ *   _animationDatabase, 0x0C and 0x14 the first entries of _combinerList and _appearanceList,
+ *   0x18 and 0x1C the database's first skeleton and skin; the actor gets the database at 0x30
+ *   and loses its 0x0C. Any other object goes to 0x04 and 0x08 is cleared.
+ * - Each animation of the database's _animationList goes into the clip's array at 0x48
+ *   (refarray_set); 0x28 = 0, flag 2 set at 0x20.
+ * - The igSceneInfo at 0x00 has its _cameras sorted by camera_path_compare (func_0013AC80). */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
 
 /* Loads a clip from data in memory: registers the data as a memory file named mdl%08x (keeping

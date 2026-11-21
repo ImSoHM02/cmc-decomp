@@ -825,8 +825,17 @@ s32 script_op_points_add_actor_gain(void) {
  * yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_7);
 
-/* Script opcode (asm): sets matrices D_004FE880/D_004FE8C0 on actor entries like script_op_scale_matrix_set;
- * not read yet. */
+/* Script opcode without operands, returns 1; only while bit 16 of g_board's first word is set it
+ * places actors 31 and 30 for the attacker's (code 0xFC) and target's (0xFB) cards, facing
+ * each other.
+ * - Skips a side whose actor is card 0x115 or has info bit 3 of byte 0x10.
+ * - Scale: halfword 0 of the card's g_card_model_fit record in percent (for the target side and card
+ *   0x48 three tenths of it, and actor 30 is also scaled by 0.3 through xform_scale_to when the
+ *   target's 0x12C is 0x48), built into D_004FE880 (actor 31) or D_004FE8C0 (actor 30) by
+ *   func_001DA270, then given to the actor's entry objects (actor_build_remap,
+ *   entry_set_object_matrix) as script_op_scale_matrix_set does.
+ * - Position (xform_move_to): the record's x, y, 95 - z in tenths for actor 31, and -x, y, z - 95 for
+ *   actor 30 (y times 0.3 for card 0x48). */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_8);
 
 extern "C" {

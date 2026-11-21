@@ -684,8 +684,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_0);
  *   reads the same archive 7 entries into units 0x34-0x43. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_1);
 
+/* Entry 2 of jtbl_004152E0, in steps: loads an image of the second card set of archive 7
+ * (D_FACE.BIN entries 0x200 + card) into g_layer2d unit 0x2A + the owner byte (info + 4) of
+ * g_current_actor (code[2] bit 0x80 set) or of D_00505220 (the attack preview's target); returns
+ * 0x80 while loading.
+ * - 0: the entry is code[3..4], or for 0xFFFF the actor's card + 0x200 (card 0x115 adds its
+ *   player's g_player_element); when the unit exists and D_004935C8[owner] already holds that
+ *   entry it only steps over the operands, else it frees the unit and starts the read
+ *   (file_load_start);
+ * - 1-2: once read, makes the unit with key 0x70000 | entry (layer2d_unit_create), frees the data;
+ * - 3: keeps the entry in D_004935C8[owner] and steps over the operands.
+ * Not named: what picture the second set holds next to the first is open (handbook). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_2);
 
+/* Entry 3 of jtbl_004152E0, in steps: loads the image 0x200 + card of archive 7 into g_layer2d unit
+ * 0x2A + code[2], the card picked by the mode byte code[3]; returns 0x80 while loading.
+ * - 0: mode 0 g_selected_actor's card, 1 actor_cell_rule_result on it, 2 D_005051A8 (owner from
+ *   the selected actor), 3 the g_shop_card_list item at the cursor's D_004933B0 entry, 4-5 the
+ *   cursor's g_part_list entry divided by 5, 6 the cursor's g_part_list entry as a card id (0xFFFF:
+ *   no image, steps over the operands), 7 the cursor index D_004934D2; card 0x115 adds its player's
+ *   g_player_element; then it frees the unit and starts the read (file_load_start);
+ * - 1-2: once read, makes the unit with key 0x70000 | entry (layer2d_unit_create), frees the data;
+ * - 3: steps over the two operand bytes (returns 1).
+ * Its modes follow script_op_4152E0_1, which loads the first set into unit 0x32. Not named, as
+ * entry 2. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_3);
 
 /* Calls handler g_script_data.args[0] (the sub-opcode) of jtbl_004152F0; all four of its handlers
