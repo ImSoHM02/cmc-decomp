@@ -16,7 +16,7 @@ extern "C" UnkActor D_004FEC70[];
  * names are declared extern "C" below. */
 
 extern "C" u16 D_00486652;
-extern "C" void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+extern "C" s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 /* g_point_alloc (view): points the player spreads over three rows of a menu (script_op_points_edit).
  * After a level-up (script_op_points_reset: 3 points) the rows add to the player's nibbles at 0x24
  * and 0x25 (script_op_points_apply); script_op_points_init/_42 use the same state with 200 points,
@@ -68,13 +68,12 @@ extern u8 D_005051AB;
 extern u8 D_005051A3[];
 extern s32 (*jtbl_00424B70[])(void);
 
-s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_find_by_owner(s32 owner, s32 start);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
-void battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
+s32 battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
 void battle_find_card_combos(void);
 void *__nw__FUi(u32 size);
 void file_queue_update(FileQueue *queue);
@@ -489,7 +488,7 @@ void actor_set_card(UnkActor *actor, u32 id, s32 arg2);
 void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
 void actor_add_cell_bonus(UnkActor *actor, s32 arg1);
 void battle_card_remove(u16 actor);
-void battle_card_add(u8 actor, u16 id, u8 level, u8 exp);
+s32 battle_card_add(u8 actor, u16 id, u8 level, u8 exp);
 s32 script_op_424660_32(void);
 }
 

@@ -33,7 +33,7 @@ s32 layer2d_find_unit_by_model_id(Layer2D *set, s32 key);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 /* Pose animations (game_2AFC10): a unit's or a bank entry's pose. */
 void xform_scale_to(void *pose, UnkLayerVec4 *scale, u16 time, u32 mode);
-void xform_move_to(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
+void *xform_move_to(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
 void xform_turn_to_angles(void *pose, UnkLayerVec4 *rot, u16 time, u32 mode);
 void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);
 UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit);

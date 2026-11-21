@@ -29,10 +29,9 @@ void actor_list_foes_on_cells(UnkActor *actor, u8 *list, u16 *count);
 s32 battle_effect_defeats_any(UnkActor *actor, u8 *list, u16 count);
 s32 script_op_jump_unless_list_player(void);
 s32 script_op_call_if_defeats_any(void);
-void xform_move_to(void *a, void *b, s32 c, s32 d);
+void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
 s32 script_op_entry_to_actor(void);
-s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_can_evolve(UnkActor *actor);
 s32 script_op_jump_if_can_evolve(void);
 s32 func_003663B0(BoardCell *cell);
@@ -69,7 +68,7 @@ extern u16 D_0049C030;
 void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 snd_queue_command(s32 command);
-void snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
+s32 snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
 s32 board_cursor_hit_test(void);
 extern u16 D_004934E2;
@@ -954,7 +953,7 @@ extern "C" s32 script_op_jump_unless_cursor_solid(void) {
 
 extern "C" {
 HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
-void func_003A5010(void *p, s32 flags);
+void *func_003A5010(void *p, s32 flags);
 }
 
 /* Script opcode: with a non-zero operand, replaces the hit area at g_hit_grid with a new

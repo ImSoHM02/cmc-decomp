@@ -347,6 +347,9 @@ typedef struct UnkTempActor {
     /* 0x240 */ UnkActorInfo infoData;
 } UnkTempActor;
 
+/* Turns a script actor code into an actor slot (game_32B1C0), -1 for none. */
+s32 actor_resolve_code(s32 code, s32 start);
+
 #ifdef __cplusplus
 }
 #endif

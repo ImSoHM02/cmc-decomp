@@ -123,7 +123,7 @@ IntNode *func_00341B00(IntNode *node, s32 flags);
 IntList *__ct__7IntListFv(IntList *list);
 IntList *__dt__7IntListFv(IntList *list, s32 flags);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
-void func_003A5010(void *p, s32 flags);
+void *func_003A5010(void *p, s32 flags);
 
 void board_recreate(void);
 void board_destroy(void);
@@ -161,7 +161,7 @@ void board_restore_colors(Board *board);
 void board_grid_set_light(BoardGrid *size, s32 slot);
 void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3);
 s32 stage_lights_set(void *arg0, s32 arg1, void *arg2, void *arg3);
-void actor_fade_color(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
+s32 actor_fade_color(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
 void board_mark_effect_range_all(UnkActor *actor, s32 arg1);
 void board_mark_effect_range(UnkActor *actor, s32 arg1);
 void board_effect_range_update(UnkActor *actor);
