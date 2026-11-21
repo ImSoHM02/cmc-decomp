@@ -351,7 +351,7 @@ s32 script_op_jump_by_current_actor(void) {
         n++;
     }
     for (i = 0; i < n; i++, op += 3) {
-        if (D_00503230.current == *op) {
+        if (g_actor_selection.current == *op) {
             return script_jump_table(0, (s16)(i * 3 + 3));
         }
     }
@@ -710,7 +710,7 @@ s32 script_op_actor_set_alpha_percent(void) {
     if (op[0] != 0xFF) {
         actor = &g_board_actors[op[0]];
     } else {
-        actor = &g_board_actors[D_00503230.current];
+        actor = &g_board_actors[g_actor_selection.current];
     }
     if (actor->flags & 1) {
         actor_set_alpha(actor, (s16)((op[2] << 8) | op[1]) * 255 / 100, 0, 0);

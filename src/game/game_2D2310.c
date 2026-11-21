@@ -76,7 +76,7 @@ s32 script_jump_switch(s32 n);
 extern u16 D_00486652;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
-CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 IntList *__ct__7IntListFv(void *list);
 void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
 void actor_add_cell_bonus_at(Actor *actor, s32 arg1, u8 x, u8 z, s32 arg4);
@@ -159,7 +159,7 @@ void *__ct__10UnkFloat12Fv(void *object);
 u8 *__ct__12UnkPlacementFv(u8 *object);
 s32 script_op_card_list_show(void);
 s32 script_op_list_sort_key_step(void);
-void *vec3_init(void *object);
+void *__ct__7igVec3fFv(void *object);
 
 s32 script_op_actor_turn(void); s32 script_op_actor_view_angle(void); s32 script_op_actors_spawn_from_file(void);
 s32 script_op_415750_2(void); s32 script_op_actor_move_to_cell(void); s32 script_op_actor_turn_by_pad(void);
@@ -343,13 +343,13 @@ s32 func_002D2A80(void) {
 s32 script_op_move_range_fade_in(void) {
     switch (g_script_data.step) {
     case 0: {
-        Actor *actor = &g_board_actors[D_00503230.current];
+        Actor *actor = &g_board_actors[g_actor_selection.current];
 
         if (actor->info->fields11b.kind == 3) {
             flag_set(0x493);
             return 1;
         }
-        board_move_range_show(D_00503230.current);
+        board_move_range_show(g_actor_selection.current);
         g_board->highlightAlpha = 0.0f;
         g_script_data.step++;
         break;
@@ -377,7 +377,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_move_range_fade_in);
 s32 script_op_move_range_fade_out(void) {
     switch (g_script_data.step) {
     case 0: {
-        Actor *actor = &g_board_actors[D_00503230.current];
+        Actor *actor = &g_board_actors[g_actor_selection.current];
 
         if (actor->info->fields11b.kind == 3) {
             return 1;
@@ -429,13 +429,13 @@ s32 script_op_415750_2(void) {
             g_script_data.pos += 3;
             return 1;
         }
-        actor = &g_board_actors[D_00503230.current];
+        actor = &g_board_actors[g_actor_selection.current];
         if (actor->info->fields11b.kind == 3 && g_board_marker.cell.x == (s32)(actor->cur.pos.x / 10.0f) && g_board_marker.cell.z == (s32)(actor->cur.pos.z / 10.0f)) {
             g_script_data.pos += 3;
             return 1;
         }
     } else {
-        actor = &g_board_actors[D_00503230.current];
+        actor = &g_board_actors[g_actor_selection.current];
         if (D_005098F1 != (u16)(actor->cur.pos.x / 10.0f) || D_005098F2 != (u16)(actor->cur.pos.z / 10.0f)) {
             g_script_data.pos += 3;
             return 1;
@@ -466,7 +466,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_move_to_cell);
 #ifdef NON_MATCHING
 s32 script_op_actor_turn_by_pad(void) {
     s32 angle;
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
     f32 pos[3];
 
     if (D_00486652 & 0x820) {
@@ -481,7 +481,7 @@ s32 script_op_actor_turn_by_pad(void) {
     pos[0] = actor->cur.pos.x;
     pos[1] = actor->cur.pos.y;
     pos[2] = actor->cur.pos.z;
-    func_0032D640(D_00503230.current, pos, 3.141592f * (angle - angle % 90) / 180.0f);
+    func_0032D640(g_actor_selection.current, pos, 3.141592f * (angle - angle % 90) / 180.0f);
     func_003270B0();
     return 0x81;
 }
@@ -576,7 +576,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_7);
 
 /* Sets flag 0x1000 on the current actor, which makes actors_update_float bob it up and down. Returns 0x81. */
 s32 script_op_actor_set_bobbing(void) {
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
 
     actor->flags |= 0x1000;
     return 0x81;
@@ -805,7 +805,7 @@ s32 script_op_actor_list_next(void) {
             script_vars_switch(1);
             return script_jump_table(0, 2);
         }
-        D_00503230.selected = value;
+        g_actor_selection.selected = value;
         *pos += 1;
         script_vars_switch(1);
     }
@@ -822,7 +822,7 @@ s32 script_op_actor_list_end(void) {
 
 /* Selects actor op[0] (actor_resolve_code) into g_board_marker.selectedActor. */
 s32 script_op_actor_select(void) {
-    D_00503230.selected = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
+    g_actor_selection.selected = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     g_script_data.pos += 1;
     return 1;
 }
@@ -836,11 +836,11 @@ s32 script_op_actor_select_find(void) {
     s32 slot;
 
     if (on) {
-        slot = actor_resolve_code(code, D_00503230.selected + 1);
+        slot = actor_resolve_code(code, g_actor_selection.selected + 1);
     } else {
         slot = actor_resolve_code(code, 0);
     }
-    D_00503230.selected = slot;
+    g_actor_selection.selected = slot;
     if (slot >= 0) {
         return script_jump_table(0, 4);
     }
@@ -860,7 +860,7 @@ s32 script_op_slot_list_nearest(void) {
         break;
     case 1:
         if ((s32)D_004934D0.index < D_004934D0.count) {
-            D_00503230.selected = D_004933B0[D_004934D0.index];
+            g_actor_selection.selected = D_004933B0[D_004934D0.index];
             g_script_data.pos += 3;
         } else {
             g_script_data.pos = (s16)((op[2] << 8) | op[1]);
@@ -1005,14 +1005,14 @@ s32 script_op_actor_select_next_other(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         i = 0;
     } else {
-        i = D_00503230.selected + 1;
+        i = g_actor_selection.selected + 1;
     }
     for (; i < 32; i++) {
         Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && (actor->flags & 2)) {
             if (flag_test(0x49A) != 0) {
-                if (i == D_00503230.current) {
+                if (i == g_actor_selection.current) {
                     continue;
                 }
             } else if (flag_test(0x481) != 0) {
@@ -1026,7 +1026,7 @@ s32 script_op_actor_select_next_other(void) {
             } else if (actor == g_attack.attacker || actor == g_attack.target) {
                 continue;
             }
-            D_00503230.selected = i;
+            g_actor_selection.selected = i;
             g_script_data.pos += 3;
             return 1;
         }
@@ -1463,7 +1463,7 @@ s32 script_op_card_list_pick(void) {
         actor_set_card(actor, g_battle_state.cards[(u8)slot].id, 1);
         g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
     }
-    D_00503230.current = slot;
+    g_actor_selection.current = slot;
     g_script_data.regs[3].w = (u8)slot;
     g_script_data.regs[2].w = g_battle_state.vars.side;
     return 1;
@@ -1944,7 +1944,7 @@ s32 script_op_attack_pose_save(void) {
         D_00493820 = 1;
     }
     if (D_00493848 == 0) {
-        __construct_array(g_attack_saved_angles, (void *)vec3_init, NULL, 0xC, 2);
+        __construct_array(g_attack_saved_angles, (void *)__ct__7igVec3fFv, NULL, 0xC, 2);
         D_00493848 = 1;
     }
     if (g_script_data.code[g_script_data.pos] != 0) {
@@ -1999,7 +1999,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_attack_pose_save);
 
 /* igVec3f's empty constructor emitted out of line (its name would be __ct__7igVec3fFv): the
  * __construct_array of g_attack_saved_angles here and of game_3B1960's array use this one copy. */
-void *vec3_init(void *object) {
+void *__ct__7igVec3fFv(void *object) {
     return object;
 }
 

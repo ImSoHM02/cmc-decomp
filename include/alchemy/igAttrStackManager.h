@@ -22,9 +22,9 @@ class igNonRefCountedAttrList;
 class igAttrStackManager : public igObject {
 public:
     IG_DECLARE_META(igAttrStackManager)
-    virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
+    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual void vfunc54(); /* 0x54 */ /* hand: alch9 */
-    virtual void vfunc24(); /* 24: func_00200440 (vtab2) */
+    virtual void tearDown(); /* 24: func_00200440 (vtab2) */
     inline void push(igAttr* attr); /* hand: alch376, one-attribute push (func_00201A90's body; defined in alchemy_1DDC30.c) */
     inline void pop(igAttr* attr); /* hand: alch376, one-attribute pop (func_00201B60's body) */
     bool _stackChanged; /* 0x08 igBoolMetaField */

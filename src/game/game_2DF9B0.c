@@ -384,13 +384,13 @@ s32 script_op_jump_on_turn_compare(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_jump_on_turn_compare);
 #endif
 
-/* Makes g_board_marker.selectedActor the current actor (D_00503230.current) and jumps when bit 0 of its card
+/* Makes g_board_marker.selectedActor the current actor (g_actor_selection.current) and jumps when bit 0 of its card
  * byte 0x11 is set. */
 s32 script_op_current_from_selected(void) {
     u16 i = g_board_marker.selectedActor;
     Actor *actor;
 
-    D_00503230.current = i;
+    g_actor_selection.current = i;
     actor = &g_board_actors[i];
     if (actor->info->bits11.bit0) {
         g_script_data.pos = (s16)(g_script_data.pos + ((g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos]));
@@ -408,9 +408,9 @@ s32 script_op_4410D0_8(void) {
     Actor *actor;
 
     if (g_script_data.code[g_script_data.pos] == 0xFE) {
-        actor = &g_board_actors[D_00503230.selected];
+        actor = &g_board_actors[g_actor_selection.selected];
     } else {
-        actor = &g_board_actors[D_00503230.current];
+        actor = &g_board_actors[g_actor_selection.current];
     }
     if (flag_test(0x404)) {
         actor_set_acted(actor, 0);
@@ -451,7 +451,7 @@ s32 script_op_4410D0_8(void) {
 
 /* Jumps when bit 1 of the current actor's card byte 0x11 is set. */
 s32 script_op_4410D0_9(void) {
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
 
     if (actor->info->bits11.bit1) {
         g_script_data.pos = (s16)(g_script_data.pos + ((g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos]));
@@ -464,7 +464,7 @@ s32 script_op_4410D0_9(void) {
 /* Sets bit 1 of the current actor's card byte 0x11; returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_10(void) {
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
 
     actor->info->bits11.bit1 = 1;
     return 1;
@@ -477,8 +477,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_10);
 s32 script_op_4410D0_11(void) {
     Actor *actor;
 
-    g_board_marker.selectedActor = D_00503230.current;
-    actor = &g_board_actors[D_00503230.current];
+    g_board_marker.selectedActor = g_actor_selection.current;
+    actor = &g_board_actors[g_actor_selection.current];
     actor->info->bits11.bit1 = 0;
     return 1;
 }
@@ -511,7 +511,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_jump_on_target_hp);
 /* Saves the current actor's position, rotation, scale and flags (cur) into its saved transform,
  * with flags | 3; returns 1. */
 s32 script_op_actor_save_pose(void) {
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
 
     actor->saved.pos.x = actor->cur.pos.x;
     actor->saved.pos.y = actor->cur.pos.y;
@@ -532,7 +532,7 @@ s32 script_op_actor_save_pose(void) {
 
 /* Calls actor_restore_pose on the current actor; returns 1. */
 s32 script_op_4410D0_15(void) {
-    actor_restore_pose(&g_board_actors[D_00503230.current]);
+    actor_restore_pose(&g_board_actors[g_actor_selection.current]);
     return 1;
 }
 
@@ -616,7 +616,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_jump_on_actor_hp);
 
 /* Makes the current actor the selected one; returns 1. */
 s32 script_op_select_current(void) {
-    g_board_marker.selectedActor = D_00503230.current;
+    g_board_marker.selectedActor = g_actor_selection.current;
     return 1;
 }
 
@@ -794,17 +794,17 @@ s32 script_op_nop_4410D0_38(void) {
     return 1;
 }
 
-/* Jumps when op[3] (0xFF: the current actor) is the current actor D_00503230.current. */
+/* Jumps when op[3] (0xFF: the current actor) is the current actor g_actor_selection.current. */
 #ifdef NON_MATCHING
 s32 script_op_jump_if_current_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    s32 slot = (u8)(op[3] == 0xFF ? D_00503230.current : op[3]);
+    s32 slot = (u8)(op[3] == 0xFF ? g_actor_selection.current : op[3]);
 
-    if (op[2] == 0 && (u8)slot != D_00503230.current) {
+    if (op[2] == 0 && (u8)slot != g_actor_selection.current) {
         g_script_data.pos += 4;
         return 1;
     }
-    if ((u8)slot == D_00503230.current) {
+    if ((u8)slot == g_actor_selection.current) {
         g_script_data.pos += ((s16)op[1] << 8) | op[0];
         return 1;
     }

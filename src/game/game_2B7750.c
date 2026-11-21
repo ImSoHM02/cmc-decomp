@@ -89,7 +89,7 @@ void anim2d_mgr_free(Anim2DMgr *mgr, s32 index);
 
 void image2d_set_visible(Image2D *entry, s32 value);
 void image2d_set_level(Image2D *entry, u16 value);
-void image2d_set_color(Image2D *entry, s32 channel, UnkColor *color, u16 frames, u16 packed);
+void image2d_set_color(Image2D *entry, s32 channel, ColorRGBA *color, u16 frames, u16 packed);
 void image2d_set_flags(Image2D *entry, u32 bits, s32 mode);
 s32 image2d_is_animating(Image2D *entry);
 void func_00340150(Image2DBank *bank, s32 index);
@@ -590,7 +590,7 @@ s32 script_op_layer2d_fade_alpha(void) {
 
     if (unit != NULL ? true : false) {
         for (i = 0; i < 4; i++) {
-            UnkColor color = unit->channels[i].color;
+            ColorRGBA color = unit->channels[i].color;
             color.a = alpha;
             layer2d_unit_set_color(unit, i, &color, frames, packed);
         }
@@ -610,7 +610,7 @@ s32 script_op_layer2d_fade_color(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Layer2DUnit **slot = &g_layer2d->units[(u16)(op[0] + 0x20)];
     u8 alpha = op[5];
-    UnkColor color;
+    ColorRGBA color;
 
     if (*slot != NULL ? true : false) {
         color.r = op[2] * 205U / 255;
@@ -979,7 +979,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_scale);
 s32 script_op_image2d_fade_color(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
-    UnkColor color;
+    ColorRGBA color;
 
     color.r = op[2] * 205U / 255;
     color.g = op[3] * 205U / 255;

@@ -63,7 +63,7 @@ cw/runtime	func_00100CA0	colour		73
 cw/runtime	func_00102140	type		74
 alchemy/alchemy_23DC20	ig_ps2_state_enable,func_0024D240	slot		75
 alchemy/alchemy_23DC20	ig_ps2_state_disable	colour		76
-alchemy/alchemy_23DC20 (alch168)	func_0023E8F0	colour		77
+alchemy/alchemy_23DC20 (alch168)	ig_ps2_gs_set_ztst_zmsk	colour		77
 alchemy/alchemy_246400	func_0024A060,ig_ps2_packet_pad16,func_0024D190	struct		78
 alchemy/alchemy_251940	func_00259550	sched		79
 alchemy/alchemy_25BE10	func_0025C230,func_002603A0,func_002603E0	type		80
@@ -240,7 +240,7 @@ game/game_32E630	track_set_alpha,track_play_cues	type		250
 game/game_32E630	clip_unlock,func_00333900	sched		251
 game/game_32E630	func_0032EB50,func_00331340,func_00331C80,clip_start,light_init,stage_entry_init	compiler	11	252
 game/game_32E630	anim_track_create_anim	colour		253
-game/game_32E630	func_0032EF00,track_collect_tint_attrs,gfx_attrs_make_transparent,gfx_attrs_undo_transparent,track_apply_tint,track_apply_colors,timed_track_set_frame_range,timed_track_setup,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,func_003325D0,camera_path_compare,func_00333260,clip_load_data,clip_read_infos,func_003347A0,lightset_init,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,scene_lighting_off	struct		254
+game/game_32E630	func_0032EF00,track_collect_tint_attrs,gfx_attrs_make_transparent,gfx_attrs_undo_transparent,track_apply_tint,track_apply_colors,timed_track_set_frame_range,timed_track_setup,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,update__9AnimTrackFv,camera_path_compare,clip_set_content,clip_load_data,clip_read_infos,func_003347A0,lightset_init,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,scene_lighting_off	struct		254
 game/game_32E630	__dt__5TrackFv	slot		255
 game/game_32E630	scene_build	compiler	11	256
 game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		257
@@ -266,7 +266,7 @@ game/game_31DE60	colornode_get_color	compiler	17	276
 game/game_31DE60	light_set_rect,light_set_color,light_set_alpha,light_set_blend,light_set_list,scene_traversal_set_mode0,scene_apply_frame_state,scene_add_quad,scene_draw_fullscreen_quad,sprite_set_size,sprite_multitex_callback	sched		277
 game/game_31DE60	scene_lights_reset	struct		278
 game/game_31DE60	sprite_init	compiler	11	279
-game/game_31DE60	layer2d_draw_unit_batch,layer2d_draw_wave_unit,func_0031F1A0,func_00320A10,sprite_draw	struct		280
+game/game_31DE60	layer2d_draw_unit_batch,layer2d_draw_wave_unit,layer2d_draw_number_pop,func_00320A10,sprite_draw	struct		280
 game/game_3BC880	ai_crit10_score,ai_crit11_score,ai_crit25_score,ai_crit26_score	compiler	7	281
 game/game_3BC880	ai_crit16_value,ai_crit20_score,ai_crit21_score,ai_crit22_score,ai_crit23_value,ai_crit24_score,ai_crit27_score	compiler	7	282
 game/game_3BC880	ai_crit38_score,ai_crit39_score,ai_crit40_score,ai_crit41_score,ai_crit49_score	compiler	7	283
@@ -406,11 +406,11 @@ alchemy/alchemy_1C9820	func_001D4B70	sched		417
 alchemy/alchemy_1C9820	func_001D73B0,func_001D4C60	colour		418
 alchemy/alchemy_1C9820	func_001DB710	struct		419
 alchemy/alchemy_1DDC30	vfunc60__17igCommonTraversalFv	slot		420
-alchemy/alchemy_1DDC30	vfunc20__18igAttrStackManagerFi	slot		421
+alchemy/alchemy_1DDC30	setUp__18igAttrStackManagerFi	slot		421
 alchemy/alchemy_1DDC30	vfunc94__10igGeometryFv	struct		422
 alchemy/alchemy_1DDC30	vfunc6C__22igTransformSequence1_5Fv	slot		423
 alchemy/alchemy_1DDC30	0x1E6E60	struct		424
-alchemy/alchemy_1DDC30	vfunc40__22igTransformSequence1_5Fv	colour		425
+alchemy/alchemy_1DDC30	readFilePostProcess__22igTransformSequence1_5Fv	colour		425
 alchemy/alchemy_1DDC30	findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding	struct		426
 alchemy/alchemy_1DDC30	func_00231080	colour		427
 alchemy/alchemy_1DDC30	func_001FE720	type		428
@@ -473,7 +473,7 @@ game/game_2B7750	line2d_intersect,heap_get_stats	struct		484
 game/game_2BFB00	script_op_camera_move_target,script_op_415300_40,script_op_415300_41,script_op_camera_shift_target,script_op_4153F0_6	compiler	21	485
 game/game_2BFB00	script_op_camera_anim_wait,script_op_camera_turn_corner,script_op_camera_anim_time,script_op_camera_add_distance,board_cell_index_at,script_op_camera_reset_nodes,script_op_camera_set_flags	compiler	7	486
 game/game_2BFB00	script_op_camera_restore,script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_turn_side,script_op_camera_set_points	compiler	21	487
-game/game_2BFB00	script_op_camera_turn,script_op_415300_39,script_op_camera_turn_relative_to_actor,script_op_camera_target_actor_cell,board_cell_height_at,script_op_4153F0_7	struct		488
+game/game_2BFB00	script_op_camera_turn,script_op_415300_39,script_op_camera_turn_relative_to_actor,script_op_camera_target_actor_cell,board_cell_height_at,script_op_camera_points_split	struct		488
 game/game_2BFB00	script_op_camera_move_to_state	sched		489
 game/game_2BFB00	script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_turn_side,script_op_camera_set_points	compiler	21	490
 game/game_2E2C60	script_op_count_live_actors	compiler	3	491
@@ -560,7 +560,7 @@ alchemy_23DC20 (alch97)	ig_ps2_microcode_reset_memory	colour		571
 alchemy_251940 (alch141)	func_00251EF0,func_00251FD0	slot		572
 alchemy_251940 (alch145)	func_00252090	colour		573
 alchemy_251940 (alch145)	func_00252140	colour		574
-alchemy_25BE10 (alch141)	func_00260FB0	slot		575
+alchemy_25BE10 (alch141)	ig_ps2_alarm_insert	slot		575
 alchemy_246400 (alch141)	func_0024D430	sched		576
 alchemy_23DC20 (alch150)	ig_ps2_gs_set_fog_color	slot		577
 alchemy_23DC20 (alch150)	ig_ps2_gs_set_alpha	colour		578
@@ -589,7 +589,7 @@ alchemy/alchemy_1169E0	vfuncA8__17igStringMetaFieldFP8igObjectP8igObject	sched		
 game/game_32E630	pause__9AnimTrackFv,anim_track_last_state	compiler	4	601
 game/game_2A7270	pad_key_down,pad_key_up	compiler	3	602
 game/game_2B2C00	anim_find_value	colour		603
-alchemy/alchemy_1DDC30	vfunc24__18igAttrStackManagerFv	stack		604
+alchemy/alchemy_1DDC30	tearDown__18igAttrStackManagerFv	stack		604
 alchemy/alchemy_1DDC30	vfunc8C__16igHashedUserInfoFP13igPropertyKey	slot		605
 alchemy/alchemy_1DDC30	vfunc74__19igVertexArrayHelperFP14igGeometryAttr	type		606
 alchemy/alchemy_1DDC30	vfunc54__12igShaderDataFi	slot		607
@@ -715,7 +715,7 @@ game/game_2B7750	heap_find_slot	slot		726
 game/game_2E7D50	script_op_card_load_battle	colour		727
 game/game_2E7D50	script_op_card_save_battle	slot		728
 game/game_2E7D50	script_op_card_scan_files	colour		729
-alchemy/alchemy_25BE10 (ps2l2)	func_0025F2C0	struct		730
+alchemy/alchemy_25BE10 (ps2l2)	ig_ps2_vram_find_free_run	struct		730
 alchemy/alchemy_25BE10 (ps2l2)	ig_ps2_alarm_set	sched		731
 alchemy/alchemy_246400 (ps2l2)	ig_ps2_gs_interrupt_handler	type		732
 alchemy/alchemy_246400 (ps2l3)	ig_ps2_gs_interrupt_init	stack		733
@@ -746,7 +746,7 @@ alchemy/alchemy_1169E0	func_00164420	stack		757
 alchemy/alchemy_1911B0	vfuncAC__20igVertexArray2HelperFii	sched		758
 alchemy/alchemy_1911B0	func_001A7020	type		759
 alchemy/alchemy_1911B0	func_001C3E40	sched		760
-alchemy/alchemy_1911B0	vfunc20__19igPsx2VisualContextFi	stack		761
+alchemy/alchemy_1911B0	setUp__19igPsx2VisualContextFi	stack		761
 alchemy/alchemy_1911B0	vfunc41C__15igVisualContextFPP8igObjectUiPCc	type		762
 alchemy/alchemy_1911B0	vfunc400__19igPsx2VisualContextFv	stack		763
 alchemy/alchemy_1169E0	func_00160060	colour		764
@@ -758,7 +758,7 @@ alchemy/alchemy_1169E0	vfuncF0	colour		769
 alchemy/alchemy_1169E0	vfunc54	slot		770
 alchemy/alchemy_241750 (ps2l6)	`func_00244350()`	struct		772
 alchemy/alchemy_25BE10 (ps2l6)	`ig_ps2_vram_block_free(block)`	type		773
-alchemy/alchemy_25BE10 (ps2l6)	`func_00260900()`	colour		774
+alchemy/alchemy_25BE10 (ps2l6)	`ig_ps2_timer_init()`	colour		774
 alchemy/alchemy_25BE10 (ps2l6)	`ig_ps2_gs_set_clamp(wms,	type		775
 alchemy/alchemy_1169E0	func_00135790	stack		776
 alchemy/alchemy_1169E0	vfunc64	sched		777
@@ -853,12 +853,12 @@ game/game_300F70	battle_obj_set_layer	struct		870
 game/game_2C3500	script_op_stage	struct		871
 game/game_2A7270	pad_on_button_down,pad_on_button_up	struct		872
 game/game_33D360, game/game_373860	func_00340270,anim2d_mgr_find_id	struct		873
-alchemy_25BE10 (alch247, alch251)	func_00261070	struct		879
+alchemy_25BE10 (alch247, alch251)	ig_ps2_alarm_arm_timer	struct		879
 alchemy/alchemy_1911B0	igVisualContext::vfunc408	struct		880
 alchemy/alchemy_1C9820	func_001D7600	struct		881
 alchemy/alchemy_1C9820	func_001D63A0	struct		882
 alchemy/alchemy_241750 (ps2l1)	ig_ps2_dma_vif1_handler,ig_ps2_dma_gif_handler	struct		883
-alchemy/alchemy_25BE10 (ps2l1)	func_00260B90	struct		884
+alchemy/alchemy_25BE10 (ps2l1)	ig_ps2_timer1_overflow_handler	struct		884
 alchemy/alchemy_25BE10 (ps2l1)	func_00261A50	struct		885
 alchemy/alchemy_25BE10 (ps2l16)	ig_ps2_viewport_set	struct		886
 alchemy/alchemy_25BE10 (ps2l18)	func_00261BB0	struct		887
@@ -871,7 +871,7 @@ alchemy/alchemy_1169E0	func_00168E40	struct		893
 alchemy/alchemy_1169E0	func_00185BA0	struct		894
 alchemy/alchemy_1169E0	func_001679D0	struct		895
 alchemy/alchemy_1169E0	vfunc58__12igPsx2FolderFv,vfunc5C__12igPsx2FolderFv	struct		896
-alchemy/alchemy_1DDC30	vfunc40__7igGroupFv	struct		897
+alchemy/alchemy_1DDC30	readFilePostProcess__7igGroupFv	struct		897
 alchemy/alchemy_1DDC30	func_0020B8F0	struct		898
 alchemy/alchemy_1DDC30	func_00222F90	struct		899
 alchemy/alchemy_1DDC30	func_002194F0	struct		900

@@ -22,7 +22,7 @@ extern "C" void func_0014F780(void *p);
  * ambient light, the full-screen light the fades of scene_light_fade use). game_31DE60. */
 typedef struct SceneLight {
     /* 0x00 */ s32 rect[4]; /* bottom, top, right, left */
-    /* 0x10 */ UnkColor colors[4];
+    /* 0x10 */ ColorRGBA colors[4];
     /* 0x20 */ u32 flags;
     /* 0x24 */ u32 list; /* the draw list of its quad, 0-63 */
     /* 0x28 */ s32 pass; /* the light pass its quad is drawn in (draw command 0x00), -1 none */
@@ -130,7 +130,7 @@ typedef struct Scene {
     /* 0x18464 */ u16 lightMask;
     /* 0x18466 */ char pad18466[2];
     /* 0x18468 */ u32 flags18468; /* bit 31: the clear colour is animating */
-    /* 0x1846C */ UnkColor clear;
+    /* 0x1846C */ ColorRGBA clear;
     /* 0x18470 */ s32 unk18470;
     /* 0x18474 */ u32 fadeFlags; /* low byte cleared by game_systems_update, bits set by scene_light_fade */
     /* 0x18478 */ SceneLightSet lights;

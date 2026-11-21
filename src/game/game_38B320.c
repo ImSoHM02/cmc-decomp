@@ -91,11 +91,11 @@ void sort_free(void);
 extern "C" s32 script_op_459650_15(void) {
     u8 *p = &g_script_data.code[g_script_data.pos];
 
-    if ((g_actor_set.mask & 1) && D_00503230.current == 0) {
+    if ((g_actor_set.mask & 1) && g_actor_selection.current == 0) {
         g_script_data.pos += (s16)((p[1] << 8) | p[0]);
         return 1;
     }
-    if ((g_actor_set.mask & 0x10000) && D_00503230.current == 16) {
+    if ((g_actor_set.mask & 0x10000) && g_actor_selection.current == 16) {
         g_script_data.pos += (s16)((p[1] << 8) | p[0]);
         return 1;
     }
@@ -159,7 +159,7 @@ extern "C" s32 script_op_459650_19(void) {
  * owner of the selected actor's card, else steps over the three bytes. */
 extern "C" s32 script_op_459650_20(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    u8 slot = actor_resolve_code(D_00503230.selected, 0);
+    u8 slot = actor_resolve_code(g_actor_selection.selected, 0);
 
     if (op[0] == g_board_actors[slot].info->owner) {
         g_script_data.pos += (u16)((op[2] << 8) | op[1]);
@@ -267,7 +267,7 @@ s32 script_op_459650_32(void) {
     sort_read_u8(D_004933B0);
     sort_free();
     if (*p == 0) {
-        D_00503230.current = D_004933B0[g_actor_set.menu.index];
+        g_actor_selection.current = D_004933B0[g_actor_set.menu.index];
     }
     g_actor_set.menu.count = count;
     g_script_data.pos++;

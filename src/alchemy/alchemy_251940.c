@@ -1638,7 +1638,7 @@ extern "C" void func_0025AF60(Ps2Alarm* alarm, int arg)
     unsigned int now;
     s64 d;
     D_0047D530 = 1;
-    func_00260E50(&now);
+    ig_ps2_timer_get_ticks(&now);
     d = (unsigned int)(now - D_0047D5B0);
     D_0047D5C8 += d;
     D_0047D5C0++;
@@ -1782,7 +1782,7 @@ extern Ps2Fbp D_0047C448;
 extern Ps2Fbp D_0047C450;
 extern int D_0047D750;
 extern "C" void ig_ps2_packet_add_predicate(int a, int (*fn)(s64), s64 c);
-extern "C" void func_00260E50(unsigned int* out);
+extern "C" void ig_ps2_timer_get_ticks(unsigned int* out);
 extern "C" void ig_ps2_gs_priv_write(int reg);
 extern "C" void func_00261580();
 
@@ -1800,11 +1800,11 @@ extern "C" void ig_ps2_frame_end()
         D_0047EC40 |= 4;
         EIntr();
         while (D_0047D548 > D_0047D540 + D_0047D598) {
-            func_00260E50(&start);
+            ig_ps2_timer_get_ticks(&start);
             D_0047A550 = D_0047D560;
             WaitSema(D_0047D560);
             D_0047A550 = -1;
-            func_00260E50(&end);
+            ig_ps2_timer_get_ticks(&end);
             D_0047D750 += end - start;
         }
         D_0047D598 = 2;
@@ -1860,7 +1860,7 @@ static inline void Ps2FlipDone()
         D_0047D540++;
         D_0047D528 = 1;
         D_0047D530 = 0;
-        func_00260E50(&D_0047D5B0);
+        ig_ps2_timer_get_ticks(&D_0047D5B0);
     }
 }
 
@@ -1895,7 +1895,7 @@ extern "C" void ig_ps2_gs_vblank_handler()
                 D_0047C448.fbp = D_0047A4A0 ? D_0047A4A8 : 0;
                 D_0047D528 = 1;
                 D_0047D530 = 0;
-                func_00260E50(&D_0047D5B0);
+                ig_ps2_timer_get_ticks(&D_0047D5B0);
             }
         } else if ((D_0047A4A0 == 1 && (v & 0x2000)) || (D_0047A4A0 == 0 && !(v & 0x2000))) {
             D_0047A4A0 ^= 1;
@@ -1971,11 +1971,11 @@ extern "C" void ig_ps2_gs_signal_wait(unsigned int target)
     D_0047EC40 |= 8;
     EIntr();
     while (D_0047D590 < target) {
-        func_00260E50(&start);
+        ig_ps2_timer_get_ticks(&start);
         D_0047A550 = D_0047D550;
         WaitSema(D_0047D550);
         D_0047A550 = -1;
-        func_00260E50(&end);
+        ig_ps2_timer_get_ticks(&end);
         D_0047D754 += end - start;
     }
     DIntr();

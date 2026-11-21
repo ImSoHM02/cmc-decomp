@@ -21,20 +21,18 @@ Data tables (jump tables, handler tables, vtables) that list its functions, larg
 
 ## Types
 
-Defined in the C file. Size is the end of the last field, from the offset comments (blank when a field's type is not a plain one).
-
-| Type | Size | Comment |
-|---|---|---|
-| `UnkPadState` | 0x104 | The pad state g_pad points to (view): buttons held at 0x100, pressed at 0x102. |
+The C file defines no types of its own.
 
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
+- [`game/clock.h`](../../include/game/clock.h): no types.
+- [`game/pad.h`](../../include/game/pad.h): `PadMotor`, `Pad`, `Pads`.
 
 ## Globals
 
@@ -44,7 +42,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 |---|---|---|
 | `g_pads` | `0x486550` | (no comment yet) |
 | `g_pad` | `0x486810` | (no comment yet) |
-| `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
 | `g_script_file_copy` | `0x4FE900` | (no comment yet) |
 
 Not named yet (4): `D_004FEAA8`, `jtbl_00415DF0`, `jtbl_00415E00`, `jtbl_004410D0`.
@@ -225,7 +222,7 @@ Listed in `jtbl_004410D0`.
 
 `0x2E0630`, 160 bytes, C.
 
-Makes g_board_marker.selectedActor the current actor (D_00503230.current) and jumps when bit 0 of its card byte 0x11 is set.
+Makes g_board_marker.selectedActor the current actor (g_actor_selection.current) and jumps when bit 0 of its card byte 0x11 is set.
 
 Listed in `jtbl_004410D0`.
 
@@ -461,7 +458,7 @@ Listed in `jtbl_004410D0`.
 
 `0x2E1590`, 208 bytes, guarded (91.5%).
 
-Jumps when op[3] (0xFF: the current actor) is the current actor D_00503230.current.
+Jumps when op[3] (0xFF: the current actor) is the current actor g_actor_selection.current.
 
 Listed in `jtbl_004410D0`.
 

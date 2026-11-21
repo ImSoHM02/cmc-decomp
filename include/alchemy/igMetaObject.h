@@ -16,8 +16,8 @@ class igObject;
 class igMetaObject : public igObject {
 public:
     IG_DECLARE_META(igMetaObject) /* hand: twins1 */
-    virtual void vfunc2C(); /* 2C: func_0015E0A0 (vtab2) */
-    virtual void vfunc40(); /* 40: func_0015E340 (vtab2) */
+    virtual void destruct(); /* 2C: func_0015E0A0 (vtab2) */
+    virtual void readFilePostProcess(); /* 40: func_0015E340 (vtab2) */
     igMetaObject(); /* 0x1205F0, out of line (hand: twins1) */
     igMetaObject(igMetaObject* meta, int flag); /* 0x15D470 (hand: alch13) */
     /* hand: alch347. True when this class is not base or one of its subclasses: the negated

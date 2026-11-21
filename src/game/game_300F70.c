@@ -105,7 +105,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_bank_load);
  * (D_004FDAA8..D_004FDAC8, jtbl_004416B0), uploading with 0x04170001 and 0x04160001 for driver
  * channel slot + 6 and without the per-sound address table. script_op_sound_play queues it for
  * banks 0x80-0xFF with bank & 0x7F in byte 2; what the second set of banks holds is not read. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301730);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_bank_load_high);
 
 /* An empty entry of the sound command table g_snd_cmd_handlers: returns 1 (snd_queue_dispatch ignores it)
  * and leaves the command at the ring's read pointer, so a command of this kind would hold the queue. */
@@ -298,7 +298,7 @@ extern "C" s32 snd_cmd_song(void) {
  * - 0x85 (stopped): sends level 0 (RPC 0x04080000), stops it again (RPC 0x01070000,
  *   snd_channel_free(0x80)) and keeps status 0x85.
  * - 0x80/0x84 or after the cases above: clears the step D_0049BE94 and drops the command. Returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302900);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_driver_song_ramp);
 
 #ifdef NON_MATCHING
 /* Drops the command at the read pointer of the queue ring (g_snd_queue-g_snd_queue_current) unless the
@@ -391,14 +391,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_set_volume);
  * here, and snd_cmd_loaded_song calls it for a voice song group. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_song);
 
-/* Sound command kind 0x16: func_00302900 for the current voice song g_snd_voice_song, by its status.
+/* Sound command kind 0x16: snd_cmd_driver_song_ramp for the current voice song g_snd_voice_song, by its status.
  * - 0x81: sets time, target and 0x0C from the command word and the status to 0x83 (down) or 0x82
  *   (up; then D_0049D6BA takes the song's group byte), for snd_voice_song_ramp_up/_down.
  * - 0x82/0x83: keeps the command queued until the ramp ends.
  * - 0x85: sends level 0 (RPC 0x04080000) and stops it as snd_voice_song_stop does (RPC 0x040F0000,
  *   the four IOP blocks at 0x28 freed), status 0x85.
  * - 0x80/0x84 or after the cases above: clears the step D_0049BE94 and drops the command. Returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_song_ramp);
 
 #ifdef NON_MATCHING
 /* snd_cmd_wait_song_ramp for the current volume (g_snd_voice_song): drops the queued command unless its
@@ -930,7 +930,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
  * 3: place the slot's message window, recreating it on a rebuild (msg_window_remove,
  *   msg_window_create).
  * 4, 0x13, 0x17, 0x80: put a message's text (msg_get, msg_buf_put_text, msg_line_length);
- *   0x11/0x15 positions, 0x12 style, 0x14 func_0030B290.
+ *   0x11/0x15 positions, 0x12 style, 0x14 msg_buf_put_signed_number.
  * 7, 8, 0x24, 0x53: unit colour (scaled by 0xCD/255) and flags; 9 the object's 0xB0/0xB2;
  *   0xA, 0xB, 0xC unit flags and visibility; 0xF, 0x19 attach a layer text.
  * 0x10: a message field from g_msg_field_handlers (handbook "message fields").

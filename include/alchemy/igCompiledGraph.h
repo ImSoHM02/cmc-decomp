@@ -35,9 +35,9 @@ public:
         kSkinGraphEncountered = 5,
     };
     IG_DECLARE_META(igCompiledGraph)
-    virtual void vfunc24(); /* 0x24 override; signature from igGroup */
+    virtual void tearDown(); /* 0x24 override; signature from igGroup */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */
-    virtual void vfunc28(); /* 28: func_0020DC00 (vtab2) */
+    virtual void construct(); /* 28: func_0020DC00 (vtab2) */
     igRef<igNonRefCountedAttrList> _compiledList; /* 0x20 igObjectRefMetaField (hand: ctor3, counted reference) */
     igRef<igIntList> _srcMvmAttrIdx; /* 0x24 igObjectRefMetaField (hand: ctor3, counted reference) */
     igRef<igNonRefCountedAttrList> _destMvmAttrPtr; /* 0x28 igObjectRefMetaField (hand: ctor3, counted reference) */

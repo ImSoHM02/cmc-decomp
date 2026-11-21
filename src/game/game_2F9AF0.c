@@ -78,7 +78,7 @@ s32 file_load_done(s32 handle);
 s32 snd_voice_is_playing(void);
 s32 snd_voice_stop(void);
 void window_menu_setup(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
-void battle_side_set_color(u8 side, u16 x, u16 y, UnkColor *color);
+void battle_side_set_color(u8 side, u16 x, u16 y, ColorRGBA *color);
 void battle_side_set_sound(u8 side, s32 channel, u16 value);
 void battle_side_clear(u8 side);
 s32 rand_n(s32 range);
@@ -89,7 +89,7 @@ s32 func_002A9B80(void);
 s32 scene_objects_delete(void);
 void scene_objects_create(void);
 void script_op_nop_415F70_0(void);
-void light_set_color(s32 arg0, UnkColor *color, s32 time, s32 arg3);
+void light_set_color(s32 arg0, ColorRGBA *color, s32 time, s32 arg3);
 void image2d_bank_create(void);
 void image2d_bank_delete(void);
 void anim2d_mgr_create(void);
@@ -463,7 +463,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_side_setup);
  * op[5..8]. Returns 1. */
 s32 script_op_416240_1(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkColor color;
+    ColorRGBA color;
     u8 side = op[0];
     u16 x = (op[2] << 8) | op[1];
     u16 y = (op[4] << 8) | op[3];
@@ -953,7 +953,7 @@ s32 script_op_scene_fade_wait(void) {
 s32 script_op_scene_light_color(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 time = (u16)((op[6] << 8) | op[5]);
-    UnkColor color;
+    ColorRGBA color;
 
     if (op[0] != 0) {
         g_scene->fadeFlags = 0x80;

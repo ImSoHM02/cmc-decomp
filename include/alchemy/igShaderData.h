@@ -21,7 +21,7 @@ public:
     virtual void vfunc54(int count); /* 0x54 */ /* hand: sig12, provisional (body only, no caller found): sets the counts of _attrPushLists, _attrPopLists and _childLists (func_00161BB0) and releases and clears the child-list slots from the old count up */
     virtual void vfunc58(igObject* push, igObject* pop, igObject* child); /* 0x58 */ /* hand: alch14 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc40(); /* 40: func_00226D90 (vtab2) */
+    virtual void readFilePostProcess(); /* 40: func_00226D90 (vtab2) */
     igRef<igAttrListList> _attrPushLists; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igAttrListList> _attrPopLists; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igDataPumpInfo> _dataPumps; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

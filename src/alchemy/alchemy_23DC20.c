@@ -161,14 +161,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", ig_ps2_state_apply);
 /* Sets the current context's depth test function (ZTST) and depth write mask (ZMSK) and copies
    them into the TEST and ZBUF registers with 0x23DD00. */
 #ifdef NON_MATCHING
-extern "C" void func_0023E8F0(int a, int b)
+extern "C" void ig_ps2_gs_set_ztst_zmsk(int a, int b)
 {
     D_00474360[D_0047A9D0] = a;
     D_00474370[D_0047A9D0] = b;
     func_0023DD00();
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023E8F0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", ig_ps2_gs_set_ztst_zmsk);
 #endif
 
 /* Sets the blend equation of the current context's ALPHA register (ALPHA_1 or ALPHA_2: the
@@ -398,7 +398,7 @@ extern "C" int func_0023F310(int on, const igVec4f* color)
 /* Sets the scissor rectangle in SCISSOR_1 and SCISSOR_2 (0x100/0x108 of the register copies)
    and marks them dirty. Called by igPsx2VisualContext's constructor, igPsx2ScissorExt and
    setDisplayMode. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_0023F440);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", ig_ps2_gs_set_scissor);
 
 /* Stores the skinning inputs the blend loops below read: source vertices, matrices, weights,
    matrix indices and the number of weights per vertex. */

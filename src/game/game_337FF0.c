@@ -195,7 +195,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
  *   unkB0 set under an igTransform with that object's matrix (unkB0 + 0x20, slot 0x8C) inside an
  *   igTimeTransform; it is removed from unkBC (func_00214590) and kept in unkD8[slot].
  * The sets later go to the scene's slots with scene_attrset_add_node (index = slot). */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_split_model_groups);
 
 extern "C" {
 s32 func_00214590(void *item, void *list);
@@ -294,13 +294,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_hide_part);
 
 #ifdef NON_MATCHING
 extern "C" {
-s32 func_003387F0(UnkActor2 *actor);
+s32 actor_split_model_groups(UnkActor2 *actor);
 void func_00338EA0(UnkActor2 *actor, s32 arg1);
 s32 actor_switch_clip(UnkActor2 *actor, s32 value);
 }
 
 /* NonMatching: s1/s2 swapped in the release loop; see docs/hard-functions.md */
-/* Switches the actor's clip to `value`: -1 asks func_003387F0 to load one (1 when it cannot);
+/* Switches the actor's clip to `value`: -1 asks actor_split_model_groups to load one (1 when it cannot);
  * any other value releases the 11 objects of each set at unkD4 and unkD8 and frees both
  * tables. A running animation is stopped and restarted round the change. */
 s32 actor_switch_clip(UnkActor2 *actor, s32 value) {
@@ -310,7 +310,7 @@ s32 actor_switch_clip(UnkActor2 *actor, s32 value) {
 
     if (value != actor->clipSlot) {
     if (value == -1) {
-        if (actor->unkD4 == NULL && func_003387F0(actor) == 0) {
+        if (actor->unkD4 == NULL && actor_split_model_groups(actor) == 0) {
             return 1;
         }
     } else if (actor->unkD4 != NULL) {
@@ -691,8 +691,8 @@ extern "C" s32 actor_node_matrix(UnkActor2 *actor, igMatrix44f *out, s32 index) 
 
 #ifdef NON_MATCHING
 extern "C" {
-extern UnkCamSlots *g_camera_nodes;
-CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+extern CamNodes *g_camera_nodes;
+CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
 void func_001DD3F0(igVec4f *out, igVec4f *in, igMatrix44f *m);
 }
@@ -834,7 +834,7 @@ s32 func_0033AFB0(StageEntry *actor) {
  * - A new light 1 points along -z and takes the colour as both its colours (actor_fade_color makes
  *   it black).
  * - With no time the colour goes to the light attribute at once through slot 0x78 (setDiffuse). */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_fade_diffuse);
 
 extern "C" {
 EntryLightSet *lightset_init(void *mem, void *arg1, igObject **objects);
@@ -1452,7 +1452,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", image_rect_is_empty);
  *   give a rectangle, its sides cut to powers of two (prev_power_of_two), at most 512 and at most
  *   twice as long as wide; its blocks are unmarked. Each rectangle is stored as row end, row start,
  *   column end, column start in pixels. */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", image_cut_rects);
 
 extern "C" {
 void texture_clear(Texture *tex);

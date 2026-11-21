@@ -15,7 +15,7 @@
 class igPsx2ParticleArray : public igParticleArray {
 public:
     IG_DECLARE_META(igPsx2ParticleArray)
-    virtual void vfunc2C(); /* 2C: func_001BEFC0 (vtab2) */
+    virtual void destruct(); /* 2C: func_001BEFC0 (vtab2) */
     virtual void vfunc48(igMetaObject* meta); /* 48: func_001BEE70 (vtab2) */ /* hand: sig15 */
     virtual int vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end); /* 54: func_001BE350 (vtab2) */ /* hand: alch156, returns int */
     virtual unsigned int vfunc58(void* data); /* 58: func_001BE750 (vtab2) */

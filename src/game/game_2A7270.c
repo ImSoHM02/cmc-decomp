@@ -835,8 +835,8 @@ extern void *g_effect_list;
 extern "C" s32 game_systems_create(void) {
     Scene *scene;
     SceneLight *light;
-    UnkColor *end;
-    UnkColor *color;
+    ColorRGBA *end;
+    ColorRGBA *color;
     void *fog;
     void *list;
 
@@ -921,15 +921,15 @@ extern "C" s32 scene_objects_delete(void) {
 }
 
 extern "C" {
-void light_set_color(s32 index, UnkColor *color, s32 time, s32 arg3);
+void light_set_color(s32 index, ColorRGBA *color, s32 time, s32 arg3);
 }
 
 /* Makes the scene, the stage objects, the fog set and g_effect_list again after scene_objects_delete. */
 extern "C" void scene_objects_create(void) {
     Scene *scene;
     SceneLight *light;
-    UnkColor *end;
-    UnkColor *color;
+    ColorRGBA *end;
+    ColorRGBA *color;
     void *fog;
     void *list;
 
@@ -975,7 +975,7 @@ extern "C" void scene_objects_create(void) {
  * 0x80; bits 0 and 3 first set the start colour at once (time 0). */
 extern "C" void scene_light_fade(u8 bit, u16 time) {
     SceneLight *light = &g_scene->lights.lights[7];
-    UnkColor color;
+    ColorRGBA color;
     u32 flags;
 
     g_scene->fadeFlags &= ~0xFF;
@@ -983,7 +983,7 @@ extern "C" void scene_light_fade(u8 bit, u16 time) {
     flags = g_scene->fadeFlags;
     if (flags & 0x1F) {
         if (flags & 2) {
-            memcpy(&color, &light->colors[0], sizeof(UnkColor));
+            memcpy(&color, &light->colors[0], sizeof(ColorRGBA));
             color.a = 0;
         } else if (flags & 1) {
             color.r = 0;

@@ -132,7 +132,7 @@ MsgWindow *battle_mgr_get_panel(BattleMgr *mgr, BattleObj *obj);
 void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, u16 c, s32 d);
 void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
-void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
+void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 void scene_light_fade(u8 arg0, u16 arg1);
 bool func_002A9B80(void);
 void script_start(s32 which);
@@ -230,7 +230,7 @@ extern "C" s32 script_op_script_select(void) {
             msg_buf_put_pos(text, 8, 8);
             msg_buf_put_text(text, msg_get(g_battle_mgr->msgs, 4, script + 0xF0, &size));
             msg_buf_put_pos(text, 0xA0, 8);
-            func_0030B290(text, 0x502, file);
+            msg_buf_put_signed_number(text, 0x502, file);
             msg_buf_put_end(text);
             win = battle_mgr_get_panel(g_battle_mgr, obj);
             win->x = 0;
@@ -334,7 +334,7 @@ extern "C" s32 script_op_actor_create(void) {
     }
     g_script_data.regs[2].w = slot / 16;
     g_script_data.regs[3].w = slot;
-    D_00503230.current = slot;
+    g_actor_selection.current = slot;
     return 1;
 }
 
@@ -356,7 +356,7 @@ extern "C" s32 func_002E91D0(void) {
  * window 0; 0x4000 stores it in g_board->unk44 (the board number, see script_op_board_load_number)
  * when op[0] is set, clearing the fog first, else in D_0049B938, and jumps by one of three
  * offsets; 0x2000 jumps by the fourth. What D_0049B938 numbers is not known. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_pick_number);
 
 extern "C" s32 script_op_stall_415F10_1(void) {
     return 0x80;
@@ -377,7 +377,7 @@ extern "C" s32 script_op_nop_415F10_4(void) {
 extern "C" {
 extern u16 g_pad_held;
 extern u16 D_00486652;
-void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
+void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 extern s32 D_0049B948;
 extern s32 D_0049B950;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
@@ -468,7 +468,7 @@ extern "C" s32 script_op_edit_board_size(void) {
             text->data[text->writePos++] = 0x13;
             win->buf.data[win->buf.writePos++] = 0x40;
             win->buf.data[win->buf.writePos++] = 0x18;
-            func_0030B290(text, 0x4102, D_0049B948);
+            msg_buf_put_signed_number(text, 0x4102, D_0049B948);
             text->data[text->writePos++] = 0x13;
             win->buf.data[win->buf.writePos++] = 0xA0;
             win->buf.data[win->buf.writePos++] = 0x18;
@@ -476,7 +476,7 @@ extern "C" s32 script_op_edit_board_size(void) {
             text->data[text->writePos++] = 0x13;
             win->buf.data[win->buf.writePos++] = 0xC0;
             win->buf.data[win->buf.writePos++] = 0x18;
-            func_0030B290(text, 0x4102, D_0049B950);
+            msg_buf_put_signed_number(text, 0x4102, D_0049B950);
             msg_buf_put_end(text);
             if (!(win->flags & 0x800000)) {
                 win->speed = 0.0f;
@@ -527,7 +527,7 @@ extern u8 g_tile_side_value[][8];
 void battle_obj_clear_texts(BattleObj *obj);
 s32 board_cell_tile_at(void *board, u16 x, u16 y);
 void battle_obj_load_msg(BattleObj *obj);
-void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
+void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 void script_op_cell_side_values(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
 
@@ -556,7 +556,7 @@ extern "C" s32 script_op_415F10_13(void) {
         msg_window_reset(win);
         msg_buf_clear(text);
         msg_buf_clear(&win->buf);
-        func_0030B290(text, 0x4102, g_battle_state.vars.unk14E);
+        msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.unk14E);
         msg_buf_put_end(text);
         if (!(win->flags & 0x800000)) {
             win->speed = 0.0f;
@@ -614,7 +614,7 @@ extern "C" s32 script_op_415F10_13(void) {
             msg_window_reset(win);
             msg_buf_clear(text);
             msg_buf_clear(&win->buf);
-            func_0030B290(text, 0x4102, g_battle_state.vars.unk14E);
+            msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.unk14E);
             msg_buf_put_end(text);
             if (!(win->flags & 0x800000)) {
                 win->speed = 0.0f;
@@ -658,7 +658,7 @@ extern "C" s32 script_op_415F10_14(void) {
         msg_window_reset(win);
         msg_buf_clear(text);
         msg_buf_clear(&win->buf);
-        func_0030B290(text, 0x4102, g_battle_state.vars.unk14E);
+        msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.unk14E);
         msg_buf_put_end(text);
         if (!(win->flags & 0x800000)) {
             win->speed = 0.0f;
@@ -703,7 +703,7 @@ extern "C" s32 script_op_415F10_14(void) {
             msg_window_reset(win);
             msg_buf_clear(text);
             msg_buf_clear(&win->buf);
-            func_0030B290(text, 0x4102, g_battle_state.vars.unk14E);
+            msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.unk14E);
             msg_buf_put_end(text);
             if (!(win->flags & 0x800000)) {
                 win->speed = 0.0f;

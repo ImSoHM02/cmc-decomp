@@ -23,7 +23,7 @@ class igDirectory : public igTObjectList<igDirEntry> { /* hand: vtab5, template 
 public:
     IG_DECLARE_META(igDirectory)
     virtual bool vfunc5C(igExternalDirEntry* entry); /* 0x5C resolves an external entry: finds it by _entryName (or _entryIndex when unnamed), passes the found entry's _ref to entry->vfunc54, true when found; provisional, body only */ /* hand: sig19 */
-    virtual void vfunc2C(); /* 2C: func_0013B150 (vtab2) */
+    virtual void destruct(); /* 2C: func_0013B150 (vtab2) */
     igStringRef _name; /* 0x14 igStringMetaField (hand: twins1, counted string) */
     igRef<igDirectoryList> _externalDirectoryList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igInfoList> _infoList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */

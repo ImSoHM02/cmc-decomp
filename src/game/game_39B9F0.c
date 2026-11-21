@@ -165,14 +165,14 @@ s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
 s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
-s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
+s32 board_actor_squares_create(void); s32 board_top_view_enter(void); s32 board_top_view_leave(void);
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9);
 void *__nw__FUi(u32 size);
 void hit_area_delete(HitArea *item, s32 flags); HitAreaList *hit_area_list_delete(HitAreaList *list, s16 flags);
 void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, u8 *script); s32 rand_n(s32 range); extern u8 D_00493378;
 s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out); s32 hit_area_list_find_key(HitAreaList *list, u8 id, s32 *out); s32 hit_area_list_find_flagged(HitAreaList *list); void *func_003A5010(void *obj, s32 flags);
-s32 script_op_4243C0_0(void); s32 script_op_4243C0_1(void); s32 script_op_marker_clip_show(void);
+s32 script_op_board_stage_entry_set(void); s32 script_op_board_stage_entry_switch(void); s32 script_op_marker_clip_show(void);
 
 }
 
@@ -651,7 +651,7 @@ s32 script_op_set_attacker_card(void) {
     g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
     g_attack.attacker = actor;
     g_script_data.regs[2].w = 0;
-    D_00503230.current = 0xB;
+    g_actor_selection.current = 0xB;
     g_board_marker.pos.y += 10.0f;
     g_board_marker.cell.z++;
     return 1;
@@ -678,7 +678,7 @@ s32 script_op_set_target_card(void) {
     g_script_data.regs[1].w = actor_element_variant_id(actor, actor->info->id);
     g_attack.target = actor;
     g_script_data.regs[2].w = 0;
-    D_00503230.current = 0xC;
+    g_actor_selection.current = 0xC;
     return 1;
 }
 #else
@@ -707,7 +707,7 @@ s32 script_op_return(void) {
 extern "C" {
 extern u8 g_current_actor;
 extern u16 D_00505218;
-extern UnkActor D_004FEC70[];
+extern Actor D_004FEC70[];
 }
 
 /* Script opcode: the pad steps the card id D_00505218 down (0x10) or up (0x40) through 0..0x118
@@ -716,7 +716,7 @@ extern UnkActor D_004FEC70[];
  * g_current_actor to 1, sets the card once more and returns 0x81. */
 #ifdef NON_MATCHING
 s32 script_op_pad_pick_card(void) {
-    UnkActor *actor = D_004FEC70;
+    Actor *actor = D_004FEC70;
 
     if (D_00486652 & 0x10) {
         if (D_00505218 > 0) {
@@ -999,7 +999,7 @@ void actor_markers_update_alpha(void) {
                     }
                     if (mode || !(flags & 1)) {
                         if (!anim_find_in_range((u32)&entry->track->color, (u32)(&entry->track->color + 1))) {
-                            UnkColor color = entry->track->color;
+                            ColorRGBA color = entry->track->color;
                             if (color.a > 0) {
                                 func_0033A190(entry, 0, 30, 0);
                             } else {
@@ -1009,13 +1009,13 @@ void actor_markers_update_alpha(void) {
                     } else if (flags & 1) {
                         if (g_board->flags & 0x10000) {
                             if (!anim_find_in_range((u32)&entry->track->color, (u32)(&entry->track->color + 1))) {
-                                UnkColor color = entry->track->color;
+                                ColorRGBA color = entry->track->color;
                                 if (color.a > 0) {
                                     func_0033A190(entry, 0, 30, 0);
                                 }
                             }
                         } else {
-                            UnkColor color = g_stage->entries[actor->entry]->track->color;
+                            ColorRGBA color = g_stage->entries[actor->entry]->track->color;
                             func_0033A190(entry, color.a, 0, 0);
                         }
                     }
@@ -1035,7 +1035,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", actor_markers_update_alpha);
  * height, in grey 0x80, an igGeometry with bounding boxes. The quad takes one quarter of the
  * texture: u and v 0.5-1 for actor 0, u 0.5-1 and v 0-0.5 for actor 16 (the first slot of each
  * side), u 0-0.5 and v 0.5-1 for the others. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3680);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_actor_squares_create);
 
 /* Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft:
  * - sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000
@@ -1045,17 +1045,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3680);
  * - with battle var 0x146 at 0x31, board_entry_set_alpha on board groups 3, 4 and 8 over 30;
  * - for each live actor, sets 0x155 bits 1-3 to 3 when actor_can_pay_cost and they read 1, and
  *   calls actor_set_alpha(actor, 0, 10, 0);
- * - builds the actor squares of func_003A3680 (mode 0 into g_board 0xEC, scene list 0xA; mode 1
+ * - builds the actor squares of board_actor_squares_create (mode 0 into g_board 0xEC, scene list 0xA; mode 1
  *   into 0xF0, list 9) when missing, sets g_board 0xFD, clears bit 3 of D_00505221 and calls
  *   board_highlight_show with g_settings bits 4 and 5.
  * The actors fade out and the squares on their cells stand in for them. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3C30);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_top_view_enter);
 
-/* Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14): undoes func_003A3C30
+/* Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14): undoes board_top_view_enter
  * with flag 0x483 cleared, the stage entries of ids 3 and 4 recoloured back (func_00339E10), board
  * groups 3, 4 and 8 back to alpha 0x80 over 30, each live actor back to alpha 0x80 over 10 (its
  * 0x155 bits by actor_can_pay_cost) and board_highlight_show. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4260);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_top_view_leave);
 
 #ifdef NON_MATCHING
 /* Builds a hit area: clears it, stores the arguments (value and maxValue both arg3) and sets flag 0x100
@@ -1385,7 +1385,7 @@ s32 func_003A55B0(void) {
  *   (attrlist_add_depth_write_state) and sets its clip (actor_set_clip); on stage 0x31 (battle var
  *   0x146) also clips six of the board's entrySlots (items 0, 1, 6, 7, 10 and 11)
  *   and fades them to alpha 0 over 20 frames (func_0033A190). */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_board_stage_entry_set);
 
 /* Step 1 of func_003A55B0's table: switches between the board and the stage entry
  * (g_board 0xC8, made by script_op_board_stage_entry_set) by op[0], fading over op[2] frames;
@@ -1398,7 +1398,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_0);
  *   entries of entrySlots, keeping in D_005055C8 which were shown (entry byte 0xFE);
  * - 0: shows those entries again, fades the stage entry out and the board in, near plane 6.0,
  *   board_restore_colors and clears bit 0x10000. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_board_stage_entry_switch);
 
 /* Script opcode: puts the board marker entries[0] and [1] on actor op[0] (an actor code)
  * at once. Returns 1. */

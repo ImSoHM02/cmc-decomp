@@ -36,7 +36,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkVec3f3D7` |  | (no comment yet) |
 | `SortEntry` | 0x10 | An entry of the table at g_sort_table (sort_add adds one). |
 | `SoundStream` | 0x60 | A sound stream: a small header buffer, then a ring buffer in EE memory (0x30..0x40) copied through SIF DMA to a ring buffer in IOP memory (0x44..0x54), which the SPU2 block transfer plays in a loop. zeroBuf is an IOP buffer of zeros, copied to SPU2 memory 0x4000 on stop. |
 | `GsRegWrite` | 0x10 | One GS register write in a packet (data and register number, as four words). |
@@ -50,7 +49,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
@@ -351,5 +350,6 @@ Other sections that name its functions (most functions first):
 
 - [12. Sound and movies](../game-engine.md#12-sound-and-movies): 11 functions
 - [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 5 functions
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 3 functions
 - [3.4 Math helpers](../game-engine.md#34-math-helpers): 1 function
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 1 function

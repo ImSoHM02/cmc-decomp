@@ -47,7 +47,7 @@ void cam_move_target_vec4(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 f32 cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
-void camera_nodes_select(UnkCamSlots *slots, s32 index);
+void camera_nodes_select(CamNodes *slots, s32 index);
 s32 cam_anim_is_done(void);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 s32 func_00340270(Image2DBank *bank, s32 key);
@@ -72,7 +72,7 @@ s32 script_op_nop_415250_18(void); s32 script_op_415250_19(void); s32 script_op_
 s32 script_op_anim2d_refresh_battle_obj(void); s32 script_op_nop_415250_23(void); s32 script_op_anim2d_set_var(void); s32 script_op_anim2d_test_var_jump(void);
 s32 script_op_anim2d_wait_var(void); s32 script_op_wait_file_queue_alloc(void); s32 script_op_wait_file_queue_free(void); s32 script_op_anim2d_borrow_object(void);
 s32 script_op_nop_415250_30(void); s32 script_op_nop_415250_31(void); s32 script_op_anim2d_exists_jump(void); s32 script_op_anim2d_test_time_jump(void);
-s32 script_op_anim2d_wait_time(void); s32 func_002BD3B0(void); s32 script_op_4152E0_0(void); s32 script_op_4152E0_1(void);
+s32 script_op_anim2d_wait_time(void); s32 func_002BD3B0(void); s32 script_op_4152E0_0(void); s32 script_op_card_image_load(void);
 s32 script_op_4152E0_2(void); s32 script_op_4152E0_3(void); s32 func_002BE190(void); s32 script_op_nop_4152F0_0(void);
 s32 script_op_nop_4152F0_1(void); s32 script_op_nop_4152F0_2(void); s32 script_op_nop_4152F0_3(void); s32 script_op_camera(void);
 s32 script_op_cam_set_state(void); s32 script_op_nop_415300_1(void); s32 script_op_cam_board_view(void); s32 script_op_nop_415300_3(void);
@@ -339,7 +339,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_set_speed);
 /* Fades the colour of animation op[0] to (r, g, b) * 205 / 255 and alpha op[4]. */
 #ifdef NON_MATCHING
 s32 script_op_anim2d_fade_color(void) {
-    UnkColor color;
+    ColorRGBA color;
     u8 *op = g_script_data.code + g_script_data.pos;
     Anim2D *item = g_anim2d->items[op[0]];
     color.r = (u32)(op[1] * 0xCD) / 255;
@@ -682,7 +682,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_0);
  * - 1-2: once read (file_load_done), makes unit 0x32 from it with key 0x70000 | card
  *   (layer2d_unit_create) and frees the data; 3 steps over the byte (returns 1). The loader at 0x2F8650
  *   reads the same archive 7 entries into units 0x34-0x43. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_card_image_load);
 
 /* Entry 2 of jtbl_004152E0, in steps: loads an image of the second card set of archive 7
  * (D_FACE.BIN entries 0x200 + card) into g_layer2d unit 0x2A + the owner byte (info + 4) of
@@ -706,7 +706,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_2);
  *   g_player_element; then it frees the unit and starts the read (file_load_start);
  * - 1-2: once read, makes the unit with key 0x70000 | entry (layer2d_unit_create), frees the data;
  * - 3: steps over the two operand bytes (returns 1).
- * Its modes follow script_op_4152E0_1, which loads the first set into unit 0x32. Not named, as
+ * Its modes follow script_op_card_image_load, which loads the first set into unit 0x32. Not named, as
  * entry 2. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_3);
 
@@ -880,9 +880,9 @@ s32 script_op_cam_anim_start(void) {
  * - Step 0, state 11 -> 12: pitch 10 degrees higher (a fixed pitch and yaw when game flag 0x491 is
  *   set and vars.unk149 is 11), distance 150.
  * - 12 -> 13, the view from above: pitch 90 degrees over the grid's centre at 2.1 times its
- *   longer side, the yaw quarter kept in game flag 0x42E; the marker mode 0 and func_003A3C30.
+ *   longer side, the yaw quarter kept in game flag 0x42E; the marker mode 0 and board_top_view_enter.
  * - 13 -> 14 (then 11): pitch 40 degrees, the yaw from flag 0x42E, the cursor cell as target,
- *   distance 90, the marker mode 1, a fade animation of board 0x50 and func_003A4260.
+ *   distance 90, the marker mode 1, a fade animation of board 0x50 and board_top_view_leave.
  * - Step 1 waits D_004935E0 (adding g_frame_time) to 30, fading board 0x50 from 20 on in state 13;
  *   then 14 sets 11 again (and func_00366E50), 12 keeps it, and 13 hands over to
  *   script_jump_table(0, 2). */

@@ -178,7 +178,7 @@ void stage_lights_release_root(UnkLightSet *set);
 void stage_lights_enable_layer(UnkLightSet *set, s32 layer);
 void *stage_lights_attach_node(UnkLightSet *set, void *child);
 s32 stage_lights_detach_node(UnkLightSet *set, void *child);
-void scene_set_clear_color(UnkLightSet *set, UnkColor color);
+void scene_set_clear_color(UnkLightSet *set, ColorRGBA color);
 void battle_attack_face_actors(void);
 void cell_pos_from_world(CellPos *pos, f32 x, f32 z);
 s32 board_cell_index(s32 x, s32 z);
@@ -874,7 +874,7 @@ s32 stage_lights_detach_node(UnkLightSet *set, void *child) {
 }
 
 #ifdef NON_MATCHING
-void scene_set_clear_color(UnkLightSet *set, UnkColor color) {
+void scene_set_clear_color(UnkLightSet *set, ColorRGBA color) {
     f32 b = (u32)color.b / 255.0f;
     Scene *scene = g_scene;
     scene->clearColor[0] = (u32)color.r / 255.0f;

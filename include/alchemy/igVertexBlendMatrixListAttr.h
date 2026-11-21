@@ -17,7 +17,7 @@ class igMatrixObjectList;
 class igVertexBlendMatrixListAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igVertexBlendMatrixListAttr)
-    virtual void vfunc2C(); /* 0x2C */ /* hand: alch12 */
+    virtual void destruct(); /* 0x2C */ /* hand: alch12 */
     virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     bool _isSkeletonTransformIdentity; /* 0x0C igBoolMetaField */

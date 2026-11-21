@@ -353,12 +353,12 @@ extern "C" s32 script_op_marker_to_player_cell(void) {
     return 1;
 }
 
-/* Script opcode: func_00364D50 with the current actor's index (D_00503230.current), then
+/* Script opcode: func_00364D50 with the current actor's index (g_actor_selection.current), then
  * actor_card_effect_target_mask on that actor with D_004934C0; what the two do is not known yet. */
 extern "C" s32 script_op_4243C0_22(void) {
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
 
-    func_00364D50(D_00503230.current);
+    func_00364D50(g_actor_selection.current);
     actor_card_effect_target_mask(actor, D_004934C0);
     return 1;
 }
@@ -378,7 +378,7 @@ extern "C" void actor_card_effect_list_targets_at(Actor *actor, u8 *list, u16 *c
  * another owner; otherwise by op[2..3] after the operands. */
 extern "C" s32 script_op_jump_if_list_at_cursor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
     u8 attr = D_0041AB90[Actor_cardRecordId(actor)].type;
     u8 owner = actor->info->owner;
     s32 other = 1;
@@ -433,7 +433,7 @@ extern "C" s32 script_op_slot_entry_depth_reset(void) {
  * at the end, a relative jump by the signed 16-bit operand. */
 extern "C" s32 script_op_list_next_target(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
     s32 next = D_004933B0[g_actor_set.menu.index];
 
     if (g_actor_set.menu.index >= g_actor_set.menu.count) {
@@ -482,7 +482,7 @@ void actor_card_effect_list_targets(Actor *actor, u8 *list, u16 *count);
  * and so is 0x45C when its card record has attribute 1 and value 5; then actor_card_effect_list_targets fills
  * the list D_004933B0 for it from an empty one. */
 extern "C" s32 script_op_list_fill_roll(void) {
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
 
     if (rand_n(2) == 0) {
         flag_clear(0x456);
@@ -802,7 +802,7 @@ s32 script_op_jump_if_card_type(void) {
  * on a cell with flag 0x40 (counting D_004934E2 up); otherwise jumps by the second offset + 2. */
 extern "C" s32 script_op_jump_if_target_enemy_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Actor *self = &g_board_actors[D_00503230.current];
+    Actor *self = &g_board_actors[g_actor_selection.current];
 
     if (board_cursor_hit_test()) {
         Actor *target = &g_board_actors[g_board_marker.selectedActor];
@@ -853,23 +853,23 @@ s32 script_op_jump_unless_list_player(void) {
 }
 
 extern "C" Actor D_00500E30[];
-/* Script opcode: saves the actor of operand op[0] as D_00503230's attacker, and the first actor of
+/* Script opcode: saves the actor of operand op[0] as g_actor_selection's attacker, and the first actor of
  * a side as its target: the actor's own side's opposite (D_00500E30 for owner 1, else
  * g_board_actors), or for a card record of value 5 the reverse (D_00500E30 for owner 0). */
 extern "C" s32 script_op_save_attacker_side(void) {
     Actor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
 
-    D_00503230.savedAttacker = actor;
+    g_actor_selection.savedAttacker = actor;
     if (D_0041AB90[Actor_cardRecordId(actor)].sub == 5) {
         if (actor->info->owner == 0) {
-            D_00503230.savedTarget = D_00500E30;
+            g_actor_selection.savedTarget = D_00500E30;
         } else {
-            D_00503230.savedTarget = g_board_actors;
+            g_actor_selection.savedTarget = g_board_actors;
         }
     } else if (actor->info->owner == 1) {
-        D_00503230.savedTarget = D_00500E30;
+        g_actor_selection.savedTarget = D_00500E30;
     } else {
-        D_00503230.savedTarget = g_board_actors;
+        g_actor_selection.savedTarget = g_board_actors;
     }
     g_script_data.pos++;
     return 1;
@@ -986,7 +986,7 @@ extern "C" s32 script_op_hit_area_test_current(void) {
     f32 x;
     f32 z;
 
-    cell_snap(&cell, &g_board_actors[D_00503230.current].cur.pos);
+    cell_snap(&cell, &g_board_actors[g_actor_selection.current].cur.pos);
     x = cell.x;
     z = cell.z;
     if (g_script_data.step == 0) {
@@ -1189,7 +1189,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_side_tile_effects);
 /* Script opcode: runs func_0039AEE0 (mode 0) on the current actor when it is live and its card
  * has bits11 bit 1 set. */
 extern "C" s32 script_op_4243C0_59(void) {
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
     if ((actor->flags & 1) && actor->info->bits11.bit1) {
         func_0039AEE0(actor, 0);
     }

@@ -189,7 +189,7 @@ s32 clip_unlock(Clip *clip);
 igObject *clip_object(Clip *clip, s32 index);
 igObjectRef func_002AD910(RefArray *refs);
 void datapump_info_move_tree(igObject *list, igObject *object, s32 arg2);
-void func_00333260(Clip *clip, igObject *object);
+void clip_set_content(Clip *clip, igObject *object);
 void func_00333FB0(Clip *clip, igObjectRef *ref);
 igObjectRef *func_00335130(igObjectRef *ref);
 igObjectRef *func_00335140(igObjectRef *ref);
@@ -890,7 +890,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_last_state);
  *   ticks just short of endFrame, 0xA0 = 1; modes 2-3 do nothing here.
  * - Then timeBase = ticks less the clock D_00493380 goes to the state's 0x40, the object at 0x10
  *   gets the ticks (update__17igDataPumpManagerFl), and track_play_cues plays the sound cues. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003325D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", update__9AnimTrackFv);
 
 /* The clip's constructor (the eight references start empty). */
 Clip::Clip() {
@@ -980,7 +980,7 @@ igObject *clip_object(Clip *clip, s32 index) {
     return clip->refs->data[index]._ptr;
 }
 
-/* The camera paths' sort order (func_00333260 sorts with it): by the number after "Camera" in
+/* The camera paths' sort order (clip_set_content sorts with it): by the number after "Camera" in
  * the name of each path's last node, a name without the prefix as 0x7FFFFFFF; true when the
  * first path's number is the larger. The second prefix test reads the first path's name again,
  * as the game does. */
@@ -1002,7 +1002,7 @@ s32 camera_path_compare(igGraphPath **a, igGraphPath **b) {
     return numA > numB;
 }
 
-/* Sets a loaded clip's content (clip_poll_load and func_003339E0 call it with the file's first
+/* Sets a loaded clip's content (clip_poll_load and clip_read_infos call it with the file's first
  * igActorInfo, else igSceneInfo's scene graph).
  * - An igActorInfo (by getMeta): 0x08 takes the first actor of _actorList, 0x10 the
  *   _animationDatabase, 0x0C and 0x14 the first entries of _combinerList and _appearanceList,
@@ -1011,7 +1011,7 @@ s32 camera_path_compare(igGraphPath **a, igGraphPath **b) {
  * - Each animation of the database's _animationList goes into the clip's array at 0x48
  *   (refarray_set); 0x28 = 0, flag 2 set at 0x20.
  * - The igSceneInfo at 0x00 has its _cameras sorted by camera_path_compare (func_0013AC80). */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_set_content);
 
 /* Loads a clip from data in memory: registers the data as a memory file named mdl%08x (keeping
  * igFile's abstract proxy at 0x50 and then setting memfile_get_meta), grows the reference array
@@ -1067,7 +1067,7 @@ s32 func_00333900(Clip *clip, igObject *object, s32 arg2) {
         datapump_info_move_tree(func_002AD910(clip->refs)._ptr, object, arg2);
     }
     clip->ref00 = NULL;
-    func_00333260(clip, object);
+    clip_set_content(clip, object);
     return 0;
 }
 #else
@@ -1079,7 +1079,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333900);
  * - igDataPumpInfo pumps into the info kept at 0x08, igActorInfo word 0x1C to 0x30 of its list's
  *   first entry, igSceneInfo to 0x00 (func_001691F0 by the name at 0x38).
  * - The first igActorInfo (unless flag 0x40000000), else igSceneInfo's "_sceneGraph" with the
- *   igAnimationDatabase (func_00333FB0), goes to func_00333260; the scene graph goes to 0x04
+ *   igAnimationDatabase (func_00333FB0), goes to clip_set_content; the scene graph goes to 0x04
  *   and to func_003347A0.
  * - Closes the name (func_00168E40, func_00151C80), puts igFile's proxy back from 0x50, frees the
  *   data when flag 0x10 is set and sets flag 0x100; the job status is D_0042B278. Returns 0. */
@@ -1099,7 +1099,7 @@ void func_00333FB0(Clip *clip, igObjectRef *ref) {
  *   igActorInfo's word 0x1C goes to word 0x30 of the first entry of its list at 0x18, and
  *   igSceneInfo goes to 0x00; the first igActorInfo (unless flag 0x40000000), else the
  *   "_sceneGraph" field of igSceneInfo with the igAnimationDatabase stored at 0x10, is handed to
- *   func_00333260 (which sorts the camera paths); the scene graph goes to 0x04 and to
+ *   clip_set_content (which sorts the camera paths); the scene graph goes to 0x04 and to
  *   func_003347A0, which reads its shaders.
  * - Then func_00168E40 and func_00151C80 on the name, igFile's proxy put back from 0x50, the data
  *   at 0x54 freed when flag 0x10 is set, flags 0x14 cleared and 0x100 set; returns 1. */

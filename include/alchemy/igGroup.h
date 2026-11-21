@@ -17,13 +17,13 @@ class igNodeList;
 class igGroup : public igNode {
 public:
     IG_DECLARE_META(igGroup)
-    virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
+    virtual void tearDown(); /* 0x24 */ /* hand: alch9 */
     virtual bool hasChildren(); /* 0x5C override; signature from igNode */ /* hand: toolsfix6 */
     virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
     virtual void applyMatrix(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand: toolsfix6 */
     virtual bool vfunc84(int index, igNode* child); /* 0x84 */ /* hand: alch9 */
     virtual int vfunc88(); /* 0x88 */ /* hand: alch14 */
-    virtual void vfunc40(); /* 40: func_002140C0 (vtab2) */
+    virtual void readFilePostProcess(); /* 40: func_002140C0 (vtab2) */
     igRef<igNodeList> _childList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
     /* hand: alch336. The child count, 0 without a child list (inlined in func_002143F0, which
        loads _childList again after taking the count). */

@@ -27,7 +27,7 @@ class igPsx2LongList;
 class igPsx2VertexArray1_1 : public igVertexArray1_1 {
 public:
     IG_DECLARE_META(igPsx2VertexArray1_1)
-    virtual void vfunc28(); /* 0x28 */ /* hand: alch19 */
+    virtual void construct(); /* 0x28 */ /* hand: alch19 */
     virtual int vfunc58(unsigned int* format, int count, int access, igVisualContext* context); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001C58D0) */ /* hand: igref1 */
     virtual void vfunc64(igVertexArrayLock* lock, int arg); /* 0x64 lock */ /* hand: alch104 */
     virtual void vfunc68(igVertexArrayLock* lock, int arg); /* 0x68 unlock (empty) */ /* hand: alch104 */
@@ -45,7 +45,7 @@ public:
     virtual void vfuncC4(int unit, int index, igVec2f* value); /* 0xC4 hand: alch42 */
     virtual igVec2f* vfuncC8(int unit, int index); /* 0xC8 */ /* hand: alch19 */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
-    virtual void vfunc2C(); /* 2C: func_001C5840 (vtab2) */
+    virtual void destruct(); /* 2C: func_001C5840 (vtab2) */
     virtual void vfunc48(igMetaObject* meta); /* 48: func_001C6400 (vtab2) */ /* hand: sig15 */
     virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
     igRef<igPointerList> _pBlendedVertsList; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */

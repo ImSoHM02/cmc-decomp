@@ -37,7 +37,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `XformFloats` | 0x34 | An object with three floats animated by anim_value_start; xform_mark_dirty sets its flags when an animation step runs. |
-| `UnkVec4` |  | (no comment yet) |
 | `XformQuat` |  | (no comment yet) |
 | `XformVecs` |  | Initialised by xform_reset: a vector from D_004373E0, (0, 0, 0, 1), a vector from D_004373F0 and clear flags. |
 | `XformAngles` |  | Caches a vector at 0x10 (computed by func_001DBF80 from the data there); flags bit 2 marks it valid. |
@@ -45,7 +44,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `FileTableEntry` | 0x4 | An offset table entry: a 31-bit offset and a flag in the top bit. |
 | `FileLoad` | 0x1C | One of the 64 load slots (0x1C bytes) of g_file_loader, from 0x108. |
 | `FileLoader` | 0x810 | g_file_loader: the 32 archives' disc positions (file_init), then the load slots. |
-| `UnkVec3f` |  | (no comment yet) |
 | `UnkRotObj` |  | An object with a rotation at 0x10 (view of XformVecs; flags bit 2: math_angles_to_quat first). |
 | `UnkAngles2B1` | 0xC | xform_wrap_angles_step's views: an object whose 0x04 points to three Euler angles, and the object whose flags at 0x30 it marks. |
 | `UnkAngleSrc2B1` | 0x8 | (no comment yet) |
@@ -54,7 +52,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/anim.h`](../../include/game/anim.h): no types.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 
 ## Globals
 

@@ -56,7 +56,7 @@ typedef struct UnkVarBlock {
 extern "C" {
 
 s32 actor_fade_color(StageEntry *entry, u8 *color, u16 time, u32 mode);
-void func_0033B010(StageEntry *entry, u8 *color, u16 time, u32 mode);
+void actor_fade_diffuse(StageEntry *entry, u8 *color, u16 time, u32 mode);
 
 extern s32 (*jtbl_004158D8[])(void);
 /* The scripts' file: a table of offsets from its own start. */
@@ -215,13 +215,13 @@ s32 script_op_cursor_save(void) {
 
     if (code == 0) {
         g_battle_state.players[player].unk13 = value;
-        D_00503230.current = value;
+        g_actor_selection.current = value;
     } else if (code == 1) {
         g_battle_state.players[player].element = value;
-        D_00503230.current = value + 10;
+        g_actor_selection.current = value + 10;
     } else if (code == 2) {
         g_battle_state.players[player].unk12 = value;
-        D_00503230.current = value + 20;
+        g_actor_selection.current = value + 20;
     }
     g_script_data.pos += 1;
     return 1;
@@ -507,7 +507,7 @@ s32 script_op_actor_assign_card(void) {
         g_battle_state.cards[(u8)i].flags = 1;
         g_battle_state.cards[(u8)i].id = id;
     }
-    D_00503230.current = i;
+    g_actor_selection.current = i;
     g_script_data.regs[2].w = g_battle_state.vars.side;
     g_script_data.regs[3].w = (u8)i;
     g_script_data.pos += 4;
@@ -1333,8 +1333,8 @@ s32 script_op_4158D8_1(void) {
     sum = op[7] + grid->lightColor.b;
     to[2] = sum >= 0x100 ? 0xFF : sum;
     to[3] = op[8];
-    func_0033B010(g_stage->entries[actor->entry], from, 0, 0);
-    func_0033B010(g_stage->entries[actor->entry], to, time, mode);
+    actor_fade_diffuse(g_stage->entries[actor->entry], from, 0, 0);
+    actor_fade_diffuse(g_stage->entries[actor->entry], to, time, mode);
     g_script_data.pos += 15;
     return 1;
 }

@@ -308,8 +308,8 @@ public:
     virtual int vfunc404(int texture, unsigned char* image); /* 0x404: copies image data into the texture's igImage; 1 when done */ /* hand: alch100 */
     virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand: igref1 */
     virtual igVertexArray* vfunc438(igVertexArray* source); /* 0x438 */ /* hand: alch322 */
-    virtual void vfunc20(int arg); /* 20: func_001B41D0 (vtab2) */
-    virtual void vfunc24(); /* 24: func_001B47A0 (vtab2) */
+    virtual void setUp(int arg); /* 20: func_001B41D0 (vtab2) */
+    virtual void tearDown(); /* 24: func_001B47A0 (vtab2) */
     virtual void vfunc64(igDriverDatabase* database); /* 64: func_001B5A80 (vtab2); sets driver database properties 1-5 (alch242) */
     bool _bTextureColorComponent; /* 0x140 igBoolMetaField */
     bool _current; /* 0x141 igBoolMetaField */

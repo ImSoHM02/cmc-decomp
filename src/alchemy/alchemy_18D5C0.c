@@ -1044,18 +1044,18 @@ void igPsx2Controller::resetState() {
 }
 
 /* igObject's slot 0x28: runs igController's, then resets the pad state. */
-void igPsx2Controller::vfunc28() {
-    igController::vfunc28();
+void igPsx2Controller::construct() {
+    igController::construct();
     resetState();
 }
 
 /* igObject's slot 0x2C: closes the pad port, frees the DMA buffer, then runs igController's. */
-void igPsx2Controller::vfunc2C() {
+void igPsx2Controller::destruct() {
     padPortClose(_port, _slot);
     if (_dmaBuffer) {
         func_0014F610(_dmaBuffer);
     }
-    igController::vfunc2C();
+    igController::destruct();
 }
 
 /* Slot 0x74: copies stick `index`'s position (-1..1) to x and y; leaves them alone for a stick
@@ -1517,7 +1517,7 @@ int igPsx2ControllerManager::getMaxControllers() {
 
 /* igObject's slot 0x24: when this manager opened the pads, clears the flag so that the next init
    opens them again. */
-void igPsx2ControllerManager::vfunc24() {
+void igPsx2ControllerManager::tearDown() {
     if (_validControllerManager) {
         sControllersInitialised = false;
     }

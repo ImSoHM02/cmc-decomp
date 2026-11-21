@@ -1066,7 +1066,7 @@ s32 script_op_status_preview_card(MsgBuf *pkt) {
     tmp.info->exp = 0;
     actor_set_card(copy, id, 0);
     actor_add_tile_bonus(copy, g_battle_state.vars.unk14E, 0);
-    xform_move_to(copy, &g_board_actors[D_00503230.current], 0, 0);
+    xform_move_to(copy, &g_board_actors[g_actor_selection.current], 0, 0);
     actor_add_cell_bonus(copy, 1);
     actor_effect_apply(copy);
     actor_clamp_stats(copy);

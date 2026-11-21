@@ -33,7 +33,7 @@ public:
     virtual int vfunc78(const char* name, int length); /* 0x78 override; signature from igMedia */ /* hand: alch10, rename11 */
     virtual void vfunc08(int arg); /* 08: func_001896C0 (vtab2) */ /* hand: rename11 */
     virtual void vfunc0C(); /* 0C: func_001897A0 (vtab2) */
-    virtual void vfunc20(int arg); /* 20: func_00189800 (vtab2) */
+    virtual void setUp(int arg); /* 20: func_00189800 (vtab2) */
     unsigned char* _headAndTailBuffer; /* 0x08 igMemoryRefMetaField of igUnsignedCharMetaField */
     igRef<igPsx2IopRpcConnection> _connection; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igSemaphore> _sema; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

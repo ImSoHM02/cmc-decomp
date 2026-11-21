@@ -37,8 +37,8 @@ extern s32 (*jtbl_004153F0[])(void);
 extern s32 (*jtbl_00415410[])(void);
 
 void cam_stop_anims(CamNode *cam);
-CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void camera_nodes_select(UnkCamSlots *slots, s32 index);
+CamNode *camera_nodes_get(CamNodes *slots, s32 index);
+void camera_nodes_select(CamNodes *slots, s32 index);
 void cam_move_target(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
 f32 cam_set_distance(CamNode *cam, f32 value, u16 time, u16 mode);
 f32 cam_add_distance(CamNode *cam, u16 time, u16 mode, f32 value);
@@ -58,7 +58,7 @@ void camera_set_state(u8 mode, s32 index);
 s32 stage_lights_remove(void **set, s32 index);
 /* The colour as the word scene_set_clear_color takes (game_2CB350's ColorWord). */
 typedef union ColorWord {
-    UnkColor color;
+    ColorRGBA color;
     u32 word;
 } ColorWord;
 void scene_set_clear_color(void **set, u32 color);
@@ -88,7 +88,7 @@ s32 script_op_camera_store_var(void); s32 script_op_camera_target_actor(void); s
 s32 script_op_camera_turn_side(void); s32 script_op_camera_add_distance(void); s32 script_op_camera_target_actor_cell(void);
 s32 script_op_camera_node(void); s32 script_op_camera_reset_nodes(void); s32 script_op_camera_enable(void); s32 script_op_camera_set_points(void);
 s32 script_op_camera_set_flags(void); s32 script_op_4153F0_4(void); s32 script_op_4153F0_5(void); s32 script_op_4153F0_6(void);
-s32 script_op_4153F0_7(void); s32 script_op_light(void); s32 script_op_stall_415410_0(void); s32 script_op_nop_415410_1(void);
+s32 script_op_camera_points_split(void); s32 script_op_light(void); s32 script_op_stall_415410_0(void); s32 script_op_nop_415410_1(void);
 s32 script_op_nop_415410_2(void); s32 script_op_nop_415410_3(void); s32 script_op_nop_415410_4(void); s32 script_op_nop_415410_5(void);
 s32 script_op_light_remove(void); s32 script_op_set_clear_color(void); s32 script_op_light_set_color(void); s32 script_op_nop_415410_9(void);
 s32 script_op_nop_415410_10(void); s32 script_op_nop_415410_11(void);
@@ -986,7 +986,7 @@ s32 script_op_4153F0_6(void) {
  * - line2d_intersect finds where it crosses the screen's edges (both crossings within the edge);
  *   by which edges it crosses, the parts are polygons of 3 to 5 corners that together cover the
  *   screen, so the nodes' points are most likely their parts of a split screen. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_4153F0_7);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_points_split);
 
 /* Script opcode dispatcher: runs handler g_script_subop of jtbl_00415410 and returns its result.
  * Its live handlers act on the stage lights g_light_set and the clear colour; the others skip

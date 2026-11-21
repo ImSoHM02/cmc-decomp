@@ -19,7 +19,7 @@ The functions that other units call, most callers first. Functions reached only 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
 - `jtbl_00415F80`: 31 functions, [`script_op_card_find_save`](#script_op_card_find_save) to [`script_op_415F80_30`](#script_op_415f80_30)
-- `jtbl_00415F10`: 23 functions, [`script_op_415F10_0`](#script_op_415f10_0) to [`script_op_edit_grid_color`](#script_op_edit_grid_color)
+- `jtbl_00415F10`: 23 functions, [`script_op_edit_pick_number`](#script_op_edit_pick_number) to [`script_op_edit_grid_color`](#script_op_edit_grid_color)
 - `g_script_ops`: 20 functions, [`func_002E7D50`](#func_002e7d50) to [`script_op_var`](#script_op_var)
 - `D_00415ED0`: 3 functions, [`script_op_415ED0_0`](#script_op_415ed0_0) to [`script_op_nop_415ED0_2`](#script_op_nop_415ed0_2)
 - `jtbl_00415F00`: 3 functions, [`script_op_actor_create_menu_reset`](#script_op_actor_create_menu_reset) to [`script_op_actor_create`](#script_op_actor_create)
@@ -42,7 +42,7 @@ Game headers it includes:
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/cardman.h`](../../include/game/cardman.h): `CardManager`, `SaveChecksum`, `CardFile`, `SaveEntry`, `SaveImage`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkFloat12`, `UnkPlaceF4`, `UnkFloat2`, `UnkShorts4`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
@@ -164,13 +164,13 @@ Script opcode 0xFC (debug range): calls handler g_script_data.args[0] of jtbl_00
 
 Listed in `g_script_ops`.
 
-### `script_op_415F10_0`
+### `script_op_edit_pick_number`
 
 `0x2E9200`, 1216 bytes, asm.
 
 Debug editor: pad 0x10/0x40 change a number in 0..99 (by 10 with pad 0x800 held), shown in window 0; 0x4000 stores it in g_board->unk44 (the board number, see script_op_board_load_number) when op[0] is set, clearing the fog first, else in D_0049B938, and jumps by one of three offsets; 0x2000 jumps by the fourth. What D_0049B938 numbers is not known.
 
-Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`func_0030B290`](game_30A050.md#func_0030b290), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 6 more.
+Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`msg_buf_put_signed_number`](game_30A050.md#msg_buf_put_signed_number), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 6 more.
 
 ### `script_op_stall_415F10_1`
 
@@ -202,7 +202,7 @@ Listed in `jtbl_00415F10`.
 
 Debug editor: pad 0x10/0x40 step through the board's grids that exist (index in regs[0], 0..7), shown in window 0; 0x4000 makes that grid current (board_set_grid), 0x2000 leaves.
 
-Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`func_0030B290`](game_30A050.md#func_0030b290), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 5 more.
+Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`msg_buf_put_signed_number`](game_30A050.md#msg_buf_put_signed_number), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 5 more.
 
 ### `script_op_edit_board_size`
 
@@ -210,7 +210,7 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`msg_
 
 Battle opcode (step g_script_data.step): the board size editor. Step 0 takes the width and height of the board's current size into D_0049B948/D_0049B950; step 1 toggles which one the pad changes (0xA0), changes it by one (0x10 up, 0x40 down; ten with 0x800 held, kept in 1..99) and redraws window 0 with both, sets the size on 0x4000 and leaves on 0x2000.
 
-Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`func_0030B290`](game_30A050.md#func_0030b290), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 6 more.
+Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`msg_buf_put_signed_number`](game_30A050.md#msg_buf_put_signed_number), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 6 more.
 
 ### `script_op_edit_grid_light`
 
@@ -282,7 +282,7 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`batt
 
 Debug display: copies the attacker and the target, applies the tile bonus (terrain vars.unk14E, actor_add_tile_bonus) and the cell bonus to the copies and shows their stats next to the live ones in window 0.
 
-Listed in `jtbl_00415F10`. Calls [`__ct__7IntListFRC7IntList`](#__ct__7intlistfrc7intlist), [`__ct__14UnkPlacementExFRC14UnkPlacementEx`](#__ct__14unkplacementexfrc14unkplacementex); in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`func_0030B290`](game_30A050.md#func_0030b290), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 9 more.
+Listed in `jtbl_00415F10`. Calls [`__ct__7IntListFRC7IntList`](#__ct__7intlistfrc7intlist), [`__ct__14UnkPlacementExFRC14UnkPlacementEx`](#__ct__14unkplacementexfrc14unkplacementex); in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`msg_buf_put_signed_number`](game_30A050.md#msg_buf_put_signed_number), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 9 more.
 
 ### `__ct__7IntListFRC7IntList`
 
@@ -320,7 +320,7 @@ Called by [`__ct__12UnkPlacementFRC12UnkPlacement`](#__ct__12unkplacementfrc12un
 
 Debug display: copies g_current_actor, applies the tile bonus (terrain vars.unk14E) and the cell bonus to the copy and shows its maxHp, 0x142 and 0x144 next to the live ones in window 0; returns 1.
 
-Listed in `jtbl_00415F10`. Calls [`__ct__7IntListFRC7IntList`](#__ct__7intlistfrc7intlist), [`__ct__14UnkPlacementExFRC14UnkPlacementEx`](#__ct__14unkplacementexfrc14unkplacementex); in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`func_0030B290`](game_30A050.md#func_0030b290), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 9 more.
+Listed in `jtbl_00415F10`. Calls [`__ct__7IntListFRC7IntList`](#__ct__7intlistfrc7intlist), [`__ct__14UnkPlacementExFRC14UnkPlacementEx`](#__ct__14unkplacementexfrc14unkplacementex); in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`msg_buf_put_signed_number`](game_30A050.md#msg_buf_put_signed_number), [`msg_buf_put_text`](game_30A050.md#msg_buf_put_text) and 9 more.
 
 ### `script_op_nop_415F10_17`
 

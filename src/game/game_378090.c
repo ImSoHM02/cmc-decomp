@@ -437,7 +437,7 @@ s32 script_op_side_sync_menu(void) {
         s->cursor = g_actor_set.menu.values[2];
         s->chosen = g_actor_set.menu.values[2];
     } else if (mode == 6) {
-        D_00503230.current = D_004933B0[g_actor_set.menu.index];
+        g_actor_selection.current = D_004933B0[g_actor_set.menu.index];
     } else if (mode == 7) {
         s16 top = s->cursor;
         s16 first = s->scroll;
@@ -1104,22 +1104,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_song_select_menu);
  * script_op_4594B0_76 jumps when it returns 0 outside two-player mode. What actor 0x158 holds
  * (a sort key of the card lists too) is open, so no name yet. */
 extern "C" {
-void *__ct__12UnkActorBaseFv(u8 *object);
+void *__ct__9ActorBaseFv(u8 *object);
 void __ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
-void actor_set_level(UnkActor *actor, s32 level);
-void actor_set_card(UnkActor *actor, s32 id, s32 arg2);
+void actor_set_level(Actor *actor, s32 level);
+void actor_set_card(Actor *actor, s32 id, s32 arg2);
 extern u8 g_battle_player;
 s32 func_0037C660(void);
 }
-/* func_0037C660's stack actor: the actor (__ct__12UnkActorBaseFv sets it up) and its info record
+/* func_0037C660's stack actor: the actor (__ct__9ActorBaseFv sets it up) and its info record
  * (script_op_stage_values_load's view in game_37E970). */
 typedef struct UnkActorTemp {
     /* 0x000 */ char pad000[0x130];
-    /* 0x130 */ UnkActorInfo *info;
+    /* 0x130 */ ActorInfo *info;
     /* 0x134 */ char pad134[0xDC];
     /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ UnkActorInfo infoData;
+    /* 0x240 */ ActorInfo infoData;
 } UnkActorTemp;
 /* A 6-byte row of the table at D_00424160, one per vars.unk149; func_0037C660 reads the u16 at
  * +6 of the row (the first field of the next). */
@@ -1138,14 +1138,14 @@ s32 func_0037C660(void) {
     s32 side;
     s32 min;
     s32 found;
-    UnkActor *actor;
+    Actor *actor;
     u8 player;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     player = g_battle_player;
     tmp.info = &tmp.infoData;
-    actor = (UnkActor *)&tmp;
+    actor = (Actor *)&tmp;
     min = 999;
     found = 0;
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {

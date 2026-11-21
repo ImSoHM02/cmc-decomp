@@ -23,7 +23,7 @@ public:
         USE_RENDER_LIST_DELETE_ORIGINAL = 2,
     };
     IG_DECLARE_META(igGeometrySetAttr)
-    virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
+    virtual void destruct(); /* 0x2C */ /* hand: alch5 */
     virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void releaseContextData(); /* 0x68 placeholder, signature unknown */

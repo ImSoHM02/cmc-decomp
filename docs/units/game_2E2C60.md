@@ -26,10 +26,10 @@ The C file defines no types of its own.
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`.
 - [`game/ai.h`](../../include/game/ai.h): `AIMove`, `AIActionScores`, `BattleAI`, `AISettings`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/ranks.h`](../../include/game/ranks.h): `UnkRanks`.
+- [`game/ranks.h`](../../include/game/ranks.h): `AIOrders`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 
@@ -231,15 +231,23 @@ Listed in `jtbl_00415E10`. Calls in other units [`battle_attack_face_actors`](ga
 
 `0x2E34A0`, 2416 bytes, asm.
 
-Shows a hit's damage and runs the target's HP down; the step g_script_subop follows a frame counter (D_0049B8D0). The operand picks the damage: the attack state's +0x0A on the attacker, else its +0x06 on the target. Without the hit bit (state 0x14 bit 0) it only steps over the operand. Step 0: keeps the HP (info 0x08) and HP less damage (at least 0), makes twelve 2D layer units at D_0049B8F0 and puts the number over the actor's screen point (camera_node_get_projection, 640 x 448) with a start value D_0049B8E0 by its digit count; func_0031F1A0 draws it each frame with that value, and the number fades out while it goes from 60 to 90. Steps 0xB4-0xBE: the battle object at g_battle_mgr 0x0C moves to that point (battle_obj_move_to) and anim_start runs the HP halfword down to the new value. Step 0xBF: waits for the animation (anim_find_value) or a press of 0x6800, which sets the HP at once; the units are freed and a message (msg_get) shown, returning 0x81 (step 0xC0 does the same once the animation has ended).
+Shows a hit's damage and runs the target's HP down; the step g_script_subop follows a frame counter (D_0049B8D0). The operand picks the damage: the attack state's +0x0A on the attacker, else its +0x06 on the target. Without the hit bit (state 0x14 bit 0) it only steps over the operand. Step 0: keeps the HP (info 0x08) and HP less damage (at least 0), makes twelve 2D layer units at D_0049B8F0 and puts the number over the actor's screen point (camera_node_get_projection, 640 x 448) with a start value D_0049B8E0 by its digit count; layer2d_draw_number_pop draws it each frame with that value, and the number fades out while it goes from 60 to 90. Steps 0xB4-0xBE: the battle object at g_battle_mgr 0x0C moves to that point (battle_obj_move_to) and anim_start runs the HP halfword down to the new value. Step 0xBF: waits for the animation (anim_find_value) or a press of 0x6800, which sets the HP at once; the units are freed and a message (msg_get) shown, returning 0x81 (step 0xC0 does the same once the animation has ended).
 
 Listed in `jtbl_00415E10`. Calls in other units `func_001D9A20` (Alchemy), `func_001DD3F0` (Alchemy), [`func_002AB330`](game_2A7270.md#func_002ab330), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 9 more.
 
-### `script_op_415E10_10`
+### `script_op_actor_remove_effect`
 
 `0x2E3E10`, 1440 bytes, asm.
 
-A multi-step attack opcode (g_script_subop) that builds stage entries and chains (stage_entry_create, entry_chain_track_setup), moves the camera, plays sounds and shows or removes actors. Its role is not worked out yet.
+Removes the actor of code op[0] (actor_resolve_code) behind a stage effect, in steps on g_script_subop; an actor whose info owner is 3 is removed at once (actor_remove). Returns 0x80 while it runs and 1 when the actor is gone (g_script_pos += 2).
+
+- 0-2: creates stage entry 0x300C2 (stage_entry_create, index in D_0049B920) and waits 30 frames (D_0049B928, g_frame_time);
+
+- 3: once the entry's scene is built (scene_is_built 0x12) places it on the actor (entry_place_in_frame at 0x118, the actor's 0x74 at 0x12C) and starts its tracks (entry_chain_track_setup), fades the entries of flag 0x800000 that belong to the actor to alpha 0 over 20 (func_0033A190), hides the actor (actor_show 0, actor flag 0x400 cleared) and its entry at 0x204; plays sound 0x1A, or 0xE01 and goes to step 10 when op[1] is set;
+
+- 10-12 (op[1] only): scene_light_fade(3, 0x12), then turns g_camera back to its saved pose at 0x234 over 14 frames (xform_turn_to_angles, cam_move_target_vec4, cam_set_distance) and recolours the four g_scene sprites at 0x185DC (sprite_animate_corner_color, alpha 0x58);
+
+- 4: once the entry has gone, actor_remove(actor, 0x12).
 
 Listed in `jtbl_00415E10`. Calls in other units [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`entry_place_in_frame`](game_2AB7A0.md#entry_place_in_frame), [`xform_scale_to`](game_2AFC10.md#xform_scale_to), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles) and 14 more.
 
@@ -439,7 +447,7 @@ Listed in `jtbl_00415E80`.
 
 `0x2E6610`, 1056 bytes, asm.
 
-Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80): step 7 asks four choosers in turn (func_003CB3E0, ai_decide_queued_order, ai_decide_target_attack, func_003C8560); with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the percentages D_00509844-D_0050984A, then moves on (0x81).
+Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80): step 7 asks four choosers in turn (ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, func_003C8560); with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the percentages D_00509844-D_0050984A, then moves on (0x81).
 
 Listed in `jtbl_00415E80`. Calls in other units [`ai_create`](game_3BC880.md#ai_create), [`ai_destroy`](game_3BC880.md#ai_destroy), [`ai_build_threat_map`](game_3BC880.md#ai_build_threat_map), [`ai_reset`](game_3BC880.md#ai_reset), [`ai_build_side1_moves`](game_3BC880.md#ai_build_side1_moves), [`ai_weigh_criteria`](game_3BC880.md#ai_weigh_criteria) and 9 more.
 
@@ -553,3 +561,7 @@ Sections of `docs/game-engine.md` that name the unit:
 
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience)
 - [5.2 The battle AI](../game-engine.md#52-the-battle-ai)
+
+Other sections that name its functions (most functions first):
+
+- [10.2 2D animations](../game-engine.md#102-2d-animations): 2 functions

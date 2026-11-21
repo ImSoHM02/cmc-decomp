@@ -113,7 +113,7 @@ void xform_scale_to(void *entry, void *scale, s32 a2, s32 a3);
 s32 actor_can_use_card_effect(void); s32 actor_can_evolve(Actor *actor); s32 actor_cell_rule_result(Actor *actor); s32 actor_cell_rule_met(Actor *actor);
 s32 battle_side_items_value(u8 side); s32 battle_card_parts_missing(u16 id, u8 side); s32 battle_find_card_combos(void); s32 func_00395040(void);
 s32 actor_effect_mark_update(Actor *actor); s32 actor_cell_marker_update(Actor *actor); void *actor_node_pulse_color(void *node, Actor *actor); UnkNodeColor *node_cluts_mark_dirty(void *node);
-void actor_refresh_dim(Actor *actor); void func_00396B30(void); void actors_clear_marks(void); s32 actor_card_effect_can_target(void);
+void actor_refresh_dim(Actor *actor); void board_actors_frame_update(void); void actors_clear_marks(void); s32 actor_card_effect_can_target(void);
 s32 actor_card_effect_target_mask(void); s32 actor_card_effect_list_targets(void); s32 actor_card_effect_list_targets_at(void); s32 battle_effect_damage_list(void);
 s32 battle_effect_heal_list(void); void actor_list_foes_on_cells(Actor *actor, u8 *list, u16 *count); s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count); s32 actor_attached_node_update(Actor *actor);
 s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag);
@@ -683,7 +683,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_cell_rule_met);
 
 /* actor_card_variant_id's id with the HP percent given by the caller: card id + owner << 9, plus 0x800
  * under 50%; the leader card 0x115 takes 0xC00 + its player's bytes 0x12 and 0x13 (plus 0x80).
- * script_op_4157B0_36 passes the result to stage_entry_create, so it is a stage entry id. */
+ * script_op_actor_swap_hp_variant passes the result to stage_entry_create, so it is a stage entry id. */
 s32 actor_card_variant_id_pct(Actor *actor, s32 id, s32 percent) {
     s32 owner = actor->info->owner;
     s32 sound;
@@ -859,7 +859,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_find_card_combos);
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395040);
 
 /* Shows the mark of an actor's timed effect (info 0x18, the kind actor_effect_apply reads) as a
- * stage entry beside it; func_00396B30 calls it per actor. Returns 1 when the mark is placed.
+ * stage entry beside it; board_actors_frame_update calls it per actor. Returns 1 when the mark is placed.
  * - The actor's mark entry is the stage entry with flag 0x800000 whose 0x17E is this actor. When
  *   bit 1 of the actor's 0x78 is clear the entry loses the flag and is stopped (stage_entry_stop).
  *   It loses the flag and fades out (func_0033A190 over 0x14) when the effect kind or its counter
@@ -966,7 +966,7 @@ s32 actor_cell_marker_update(Actor *actor) {
         xform_move_to(entry, actor, 0, 0);
         xform_move_y_to(entry, 0, 0, 0.2f + actor->cur.pos.y);
         func_00338610(entry, 0x200000, 1);
-        UnkColor color = g_stage->entries[actor->entry]->track->color;
+        ColorRGBA color = g_stage->entries[actor->entry]->track->color;
         func_0033A190(entry, color.a, 0, 0);
         entry->actor17C = index;
         return 1;
@@ -1001,7 +1001,7 @@ s32 actor_cell_marker_update(Actor *actor) {
         func_00338610(entry, 0x40000, 1);
         xform_move_to(entry, actor, 0, 0);
         xform_move_y_to(entry, 0, 0, 0.2f + g_board->worldHeight(actor->cur.pos));
-        UnkColor color = g_stage->entries[actor->entry]->track->color;
+        ColorRGBA color = g_stage->entries[actor->entry]->track->color;
         func_0033A190(entry, color.a, 0, 0);
         entry->actor17C = index;
         return 1;
@@ -1080,11 +1080,11 @@ UnkNodeColor *node_cluts_mark_dirty(void *node) {
     return color;
 }
 extern "C" {
-void func_00396840(UnkActor *actor);
+void func_00396840(Actor *actor);
 }
 
-/* Empty; func_00396B30 calls it. */
-void func_00396840(UnkActor *actor) {
+/* Empty; board_actors_frame_update calls it. */
+void func_00396840(Actor *actor) {
 }
 
 /* Dims a live actor that actor_can_act refuses: marks it with bit 2 of info byte 0x11 and fades
@@ -1168,7 +1168,7 @@ extern "C" {
 extern f32 g_frame_time;
 extern void *_Meta__14igSimpleShader;
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
-void func_003174C0(void *node, void *meta, void *(*visit)(void *, UnkActor *), UnkActor *arg);
+void func_003174C0(void *node, void *meta, void *(*visit)(void *, Actor *), Actor *arg);
 }
 
 /* Per-frame update of the 32 board actors. While the board shows marks (g_board flags 1 and 2, not
@@ -1178,8 +1178,8 @@ void func_003174C0(void *node, void *meta, void *(*visit)(void *, UnkActor *), U
  * and, unless g_board 0xFD is set, the colour pulse (func_003174C0 with igSimpleShader's meta and actor_node_pulse_color on
  * its entry's 0xC4 node) while info state bits are set; a live actor flagged 0x20000 has its stage entry moved to its
  * position offset by the saved pose (y lowered by 3) and scaled to its scale. */
-void func_00396B30(void) {
-    UnkActor *actor = g_board_actors;
+void board_actors_frame_update(void) {
+    Actor *actor = g_board_actors;
     s32 i;
     s32 marks = 0;
     u32 flags = g_board->flags;
@@ -1392,7 +1392,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_effect_defeats_any);
 
 /* Keeps an actor on the board node it stands on (unk1B8, an igTransform that script_op_4243C0_54
  * finds with a downward ray probe and stores with the actor's matrix relative to it at 0x178);
- * func_00396B30 calls it each frame while unk1B8 is set.
+ * board_actors_frame_update calls it each frame while unk1B8 is set.
  * - Sets the matrix of the actor's entry and of each entry chained after it (0x128) to the node's
  *   world matrix (node_get_world_matrix) times the relative matrix; with a board entry slot in
  *   unk1C0 (g_board->entrySlots) each also takes that entry's colour (func_00339E10) and an offset

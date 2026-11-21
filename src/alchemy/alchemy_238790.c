@@ -1400,7 +1400,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", update__10igDataPumpFl);
 
 /* Slot 0x40: finds `_destMeta` again from the saved class and field names (the field pointer is
    not persistent, so a loaded pump rebuilds it). Leaves it unchanged when the class is unknown. */
-void igDataPump::vfunc40() {
+void igDataPump::readFilePostProcess() {
     igRef<igMetaObject> meta;
     meta = func_0015E060(_destMetaClassName._string);
     if (meta) {

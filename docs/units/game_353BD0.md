@@ -39,7 +39,7 @@ Game headers it includes:
 
 - [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
@@ -302,23 +302,23 @@ Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_3
 
 `0x357C50`, 144 bytes, C.
 
-Three numbers into the text through func_0030B290 (D_00504078, D_00504080, D_00504088 with tags 0x4584, 0x4585, 0x4584) and a height of D_00504076 * 0x18 + 0x20 into the packet. Returns 1.
+Three numbers into the text through msg_buf_put_signed_number (D_00504078, D_00504080, D_00504088 with tags 0x4584, 0x4585, 0x4584) and a height of D_00504076 * 0x18 + 0x20 into the packet. Returns 1.
 
-Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`func_0030B290`](game_30A050.md#func_0030b290).
+Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_signed_number`](game_30A050.md#msg_buf_put_signed_number).
 
 ### `func_00357CE0`
 
 `0x357CE0`, 160 bytes, C.
 
-Script registers 4, 5 and 6 into the text through func_0030B290, register 5 and a height of register 7 * 0x18 + 0x20 into the packet. func_00357D80 writes registers 0-4 and four values split into hundreds and the rest the same way. Returns 1.
+Script registers 4, 5 and 6 into the text through msg_buf_put_signed_number, register 5 and a height of register 7 * 0x18 + 0x20 into the packet. func_00357D80 writes registers 0-4 and four values split into hundreds and the rest the same way. Returns 1.
 
-Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`func_0030B290`](game_30A050.md#func_0030b290).
+Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_signed_number`](game_30A050.md#msg_buf_put_signed_number).
 
 ### `func_00357D80`
 
 `0x357D80`, 576 bytes, C; no comment yet.
 
-Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`func_0030B290`](game_30A050.md#func_0030b290).
+Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_signed_number`](game_30A050.md#msg_buf_put_signed_number).
 
 ### `script_op_nop_417200_122`
 
@@ -488,7 +488,7 @@ Listed in `g_battle_screen_ops`.
 
 `0x359940`, 528 bytes, guarded (99.1%).
 
-The current actor's (D_00503230.current) stat line after refreshing its stats: owner + 0xA, the code 0x59, the stats at 0x14A and 0x162, then the sign (0x9B below, 0xF0 equal, 0x7F above) and size of the difference, placed right-aligned from x = 0xE0 (owner 0) or 0x48. Returns 1.
+The current actor's (g_actor_selection.current) stat line after refreshing its stats: owner + 0xA, the code 0x59, the stats at 0x14A and 0x162, then the sign (0x9B below, 0xF0 equal, 0x7F above) and size of the difference, placed right-aligned from x = 0xE0 (owner 0) or 0x48. Returns 1.
 
 Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_clamp_stats`](game_38C400.md#actor_clamp_stats), [`actor_add_tile_bonus`](game_38C400.md#actor_add_tile_bonus), [`actor_add_cell_bonus`](game_38C400.md#actor_add_cell_bonus) and 1 more.
 
@@ -504,7 +504,7 @@ Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_3
 
 `0x359E30`, 272 bytes, guarded (89.6%).
 
-The element relation of the current actor (D_00503230.current) to actor D_00505220 through the table D_00416CB0: 0 0 when the table maps the current actor's element to the other's, 0 1 for the other way round, 1 0 for neither. Returns 1.
+The element relation of the current actor (g_actor_selection.current) to actor D_00505220 through the table D_00416CB0: 0 0 when the table maps the current actor's element to the other's, 0 1 for the other way round, 1 0 for neither. Returns 1.
 
 Listed in `g_battle_screen_ops`.
 
@@ -520,7 +520,7 @@ Listed in `g_battle_screen_ops`.
 
 `0x35A050`, 496 bytes, guarded (99.2%).
 
-The attack preview of the current actor (D_00503230.current) on actor D_00505220: the attacker's side, both element glyphs, the values battle_attack_calc and battle_attack_roll give (hit.unk04 twice and the damage, the field layout by the attacker's side), then the target's HP and maximum HP. Returns 1.
+The attack preview of the current actor (g_actor_selection.current) on actor D_00505220: the attacker's side, both element glyphs, the values battle_attack_calc and battle_attack_roll give (hit.unk04 twice and the damage, the field layout by the attacker's side), then the target's HP and maximum HP. Returns 1.
 
 Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_number`](game_30A050.md#msg_buf_put_number), [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`battle_attack_calc`](game_32B1C0.md#battle_attack_calc), [`battle_attack_roll`](game_32B1C0.md#battle_attack_roll).
 

@@ -2,7 +2,7 @@
  * to cells, the board timers), and four sub-opcode tables: scripted hits and their waits
  * (jtbl_00424590), the board's hit areas g_hit_areas (jtbl_00424610), the board camera
  * (jtbl_00424640) and the experience award after an attack (jtbl_00424660). It also holds the ray
- * probe g_ray_probe and the board cursor and marker stepping (func_003AE940, board_marker_step). */
+ * probe g_ray_probe and the board cursor and marker stepping (board_cursor_pick_actor, board_marker_step). */
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -97,7 +97,7 @@ s32 hit_area_list_find_key(HitAreaList *list, u8 a, s32 *out);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_attack_test_setup(void);
 s32 script_op_nop_4243C0_69(void); s32 script_op_nop_4243C0_70(void); s32 script_op_nop_4243C0_71(void); s32 script_op_4243C0_72(void);
-s32 script_op_4243C0_73(void); s32 script_op_4243C0_74(void); s32 script_op_move_stage_id_random_cell(void); s32 script_op_4243C0_76(void);
+s32 script_op_4243C0_73(void); s32 script_op_4243C0_74(void); s32 script_op_move_stage_id_random_cell(void); s32 script_op_card_effect_classify(void);
 s32 script_op_4243C0_77(void); s32 script_op_board_timers_step(void); s32 script_op_nop_4243C0_79(void); s32 script_op_scripted_hit(void);
 s32 script_op_hit_waits_clear(void); s32 script_op_hit_wait_add(void); s32 script_op_hit_waits_join(void); s32 script_op_hit_waits_run(void);
 s32 script_op_hit_waits_mark(void); s32 script_op_hit_side_jump(void); s32 script_op_target_turn(void); s32 script_op_selected_hit(void);
@@ -107,7 +107,7 @@ s32 script_op_nop_424590_16(void); s32 script_op_nop_424590_17(void); s32 script
 s32 script_op_nop_424590_20(void); s32 script_op_hit_area(void); s32 script_op_hit_areas_init(void); s32 script_op_424610_1(void);
 s32 script_op_424610_2(void); s32 script_op_hit_area_jump_value(void); s32 script_op_hit_area_mask_actors(void); s32 script_op_424610_5(void);
 s32 script_op_panel_call(void); s32 script_op_hit_area_delete(void); s32 script_op_hit_area_select(void); s32 script_op_424610_9(void);
-s32 script_op_hit_area_move_stage_id(void); void func_003AE940(u8 mode, f32 t); s32 board_marker_step(void); s32 script_op_board_cam(void);
+s32 script_op_hit_area_move_stage_id(void); void board_cursor_pick_actor(u8 mode, f32 t); s32 board_marker_step(void); s32 script_op_board_cam(void);
 s32 script_op_board_cam_zoom(void); s32 script_op_cam_restore(void); s32 script_op_board_cam_forget(void); s32 script_op_board_cam_mode_save(void);
 s32 script_op_board_cam_mode_restore(void); s32 geom_tri_push_sphere(void); s32 ray_probe_create(void);
 s32 script_op_exp(void); s32 script_op_exp_award(void);
@@ -131,10 +131,10 @@ s32 script_op_nop_4243C0_71(void) {
 }
 
 /* Script opcode: register 0 gets 0x120 plus byte `id * 2 + 1` of message table 11 kind 2, for the
- * card of the current actor D_00503230.current (what the byte means is not known). */
+ * card of the current actor g_actor_selection.current (what the byte means is not known). */
 s32 script_op_4243C0_72(void) {
     u8 *msg = msg_get(g_battle_mgr->msgs, 11, 2, 0);
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
     g_script_data.regs[0].w = msg[actor->info->id * 2 + 1] + 0x120;
     return 1;
 }
@@ -228,7 +228,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_move_stage_id_random_
  * - Variant 6: sub-kinds 1, 4, 5, 8 and 9 set the flag and give 0x160 + the highest bit of the
  *   record's mask; 2, 3, 6 and 7 clear it and give 0x168 + that bit.
  * - Any other variant gives 0x150 and leaves the flag. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_76);
+INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_card_effect_classify);
 
 /* Two signed counts per entry of D_00423AC0, indexed by a card record's byte 7. */
 typedef struct UnkCardPair {
@@ -453,8 +453,8 @@ s32 script_op_hit_waits_run(void) {
                         battle_attack_calc(&g_attack.attackerState, (Actor *)&temp, actor, 0, 0);
                         if (g_attack.attackerState.damage > 0) {
                             g_attack.target = actor;
-                            D_00503230.current = j;
-                            D_00503230.selected = j;
+                            g_actor_selection.current = j;
+                            g_actor_selection.selected = j;
                             g_board_marker.selectedActor = j;
                             if (actor->info->owner == 0) {
                                 g_hit_sides.bit0 = 1;
@@ -574,7 +574,7 @@ s32 script_op_target_turn(void) {
     return 0x80;
 }
 
-/* Script opcode: hits the selected actor D_00503230.selected with a stack actor of card id
+/* Script opcode: hits the selected actor g_actor_selection.selected with a stack actor of card id
  * op[0] + 0x12D (level 1, at the target's position); on damage it becomes the target and current actor. */
 s32 script_op_selected_hit(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -583,7 +583,7 @@ s32 script_op_selected_hit(void) {
     __ct__9ActorBaseFv(&temp);
     __ct__7IntListFv(temp.list);
     temp.info = &temp.infoData;
-    target = &g_board_actors[D_00503230.selected];
+    target = &g_board_actors[g_actor_selection.selected];
     actor_set_card(&temp, *op + 0x12D, 1);
     temp.pos.x = target->cur.pos.x;
     temp.pos.y = target->cur.pos.y;
@@ -593,8 +593,8 @@ s32 script_op_selected_hit(void) {
     battle_attack_calc(&g_attack.attackerState, (Actor *)&temp, target, 0, 0);
     if (g_attack.attackerState.damage > 0) {
         g_attack.target = target;
-        D_00503230.current = D_00503230.selected;
-        g_board_marker.selectedActor = D_00503230.selected;
+        g_actor_selection.current = g_actor_selection.selected;
+        g_board_marker.selectedActor = g_actor_selection.selected;
     }
     g_script_data.pos += 1;
     __dt__7IntListFv(temp.list, -1);
@@ -916,9 +916,9 @@ extern UnkBits8 D_00505222;
  * a hit sets D_00505221 bit 3 (mode 0; mode 1 also D_00505222 bit 4), g_board_marker.selectedActor and
  * clears D_00505222 bit 0. No hit (or the early exit) clears D_00505221 bit 3. */
 #ifdef NON_MATCHING
-void func_003AE940(u8 mode, f32 t) {
+void board_cursor_pick_actor(u8 mode, f32 t) {
     s32 i;
-    UnkActor *actor;
+    Actor *actor;
 
     if (mode != 0 || (g_board->flags & 4) || D_00505221.bit3 == 1 || t > 0.0f || g_board->cameraMode == 0xD ||
         (g_pad->held & 0x5CF1)) {
@@ -951,7 +951,7 @@ void func_003AE940(u8 mode, f32 t) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE940);
+INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", board_cursor_pick_actor);
 #endif
 
 /* Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3). */

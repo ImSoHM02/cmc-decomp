@@ -36,8 +36,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkVec3` | 0xC | (no comment yet) |
-| `UnkVec4` | 0x10 | (no comment yet) |
 | `UnkTime` | 0x4 | (no comment yet) |
 | `UnkGfxContext` |  | What D_00470B30's slot 0x54 returns; only slots 0x58 and 0xD8 are used, the others are placeholders. It is not an igVisualContext: its 0xD8 returns an igResult through a hidden pointer (func_002ABC60), while igPsx2VisualContext's 0xD8 (func_001B3460) takes an index and returns a word (units4). |
 | `UnkColorResult` | 0x4 | The object at D_00470B30 and the chain to a drawable with a virtual setter at 0x5C (func_002AF8A0). |
@@ -47,7 +45,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 
@@ -507,7 +505,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 ### `entry_copy_node_position`
 
-`0x2AF0F0`, 160 bytes, guarded (79.5%).
+`0x2AF0F0`, 160 bytes, guarded (80.4%).
 
 As entry_copy_node_matrix, the position only.
 
@@ -636,5 +634,5 @@ Other sections that name its functions (most functions first):
 - [3.1 Start-up and the main loop](../game-engine.md#31-start-up-and-the-main-loop): 4 functions
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 4 functions
 - [7.2 Tracks and clips](../game-engine.md#72-tracks-and-clips): 3 functions
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 2 functions
 - [3.3 Game flags and random numbers](../game-engine.md#33-game-flags-and-random-numbers): 1 function
-- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 1 function

@@ -123,7 +123,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_stage);
  * stage_entry_create_short when file_entry_size(kind, id) is 0, otherwise by loading the file
  * (file_load_start) into stage_entry_create_parts as script_op_entry_load does; then clip 9 and
  * actor_make_lists once built, freeing the loaded data. Returns 0x80 while waiting. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_stage_entry_load);
 
 /* difference 19: the game keeps the branch-likely slot's original and a nop before the join */
 #ifdef NON_MATCHING
@@ -980,7 +980,7 @@ extern "C" s32 script_op_marker_to_center(void) {
 /* Script opcode run every frame (returns 0x80 to wait) while the player moves the board cursor
  * and the camera; a decision button jumps to one of the operand's 16-bit offsets (returns 0x81).
  * Step 0: clears the step timer (8.0 under a battle-state condition), func_003270B0(0x45F).
- * Step 1: unless flag 0x45F, func_003AE940; two buttons (pad 0x102 bits 0x800/0x400) step the
+ * Step 1: unless flag 0x45F, board_cursor_pick_actor; two buttons (pad 0x102 bits 0x800/0x400) step the
  *   marker (board_marker_step +1/-1), 0x100/0x200 turn the camera 90 degrees over 30 frames
  *   (xform_turn_to_angles, a sound) and go to wait steps 20-23/30-33 (xform_rot_is_animating);
  *   the analog stick (pad 0x132/0x133) moves the camera in camera states 0xB/0xC/0x17/0x18,

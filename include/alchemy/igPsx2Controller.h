@@ -41,8 +41,8 @@ public:
         WAIT_SET_PRESSURE_BUTTONS = 6,
         GET_DATA = 7,
     };
-    void vfunc28(); /* 0x28 igObject's: resets the state after the base's */ /* hand: alch2 */
-    void vfunc2C(); /* 0x2C igObject's: closes the pad port, frees the DMA buffer */ /* hand: alch2 */
+    void construct(); /* 0x28 igObject's: resets the state after the base's */ /* hand: alch2 */
+    void destruct(); /* 0x2C igObject's: closes the pad port, frees the DMA buffer */ /* hand: alch2 */
     virtual void update(igInterfaceManager* manager); /* 0x54 (alch1) */
     virtual int getButtonCount(); /* 0x58 */ /* hand: alch2 */
     virtual void setButtonCount(int count); /* 0x5C */ /* hand: alch2 */

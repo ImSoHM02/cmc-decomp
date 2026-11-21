@@ -41,8 +41,8 @@ extern s32 g_snd_queue_current[];
 extern s32 (*g_snd_cmd_handlers[])(void);
 
 void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
-void light_set_color(s32 index, UnkColor *color, s32 frames, s32 packed);
-void light_set_colors(s32 index, UnkColor *colors, s32 frames, s32 packed);
+void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
+void light_set_colors(s32 index, ColorRGBA *colors, s32 frames, s32 packed);
 void light_set_alpha(s32 index, s32 alpha, s32 frames, s32 packed);
 void light_set_blend(s32 index, u32 bits);
 void light_set_list(s32 index, u32 value, s32 frames, s32 count);
@@ -58,9 +58,9 @@ void snd_cmd_voice_set_volume(void);
 void snd_cmd_song_volume(void);
 void snd_cmd_voice_song(void);
 void snd_cmd_song(void);
-void func_00303620(void);
-void func_00302900(void);
-void sprite_animate_corner_color(void *cursor, s32 index, UnkColor *color, s32 frames, s32 packed);
+void snd_cmd_voice_song_ramp(void);
+void snd_cmd_driver_song_ramp(void);
+void sprite_animate_corner_color(void *cursor, s32 index, ColorRGBA *color, s32 frames, s32 packed);
 s32 snd_channel_free(s32 arg0);
 s32 snd_channel_play(s32 sound, u8 time, u8 volume, u8 pan, u16 delay);
 s32 sceSifCheckStatRpc(void *client);
@@ -70,7 +70,7 @@ s32 sceSdRemote(s32 arg, s32 command, ...);
 void *SifAllocIopHeap(s32 size);
 s32 func_00289DA8(void *p);
 
-s32 func_002FD1B0(void); s32 snd_voice_song_fill(SndSong *song); s32 func_002FD830(void);
+s32 snd_voice_songs_stream(void); s32 snd_voice_song_fill(SndSong *song); s32 func_002FD830(void);
 
 s32 snd_init(void);   
 
@@ -108,7 +108,7 @@ void snd_voice_cancel_queued(void);
 
 void snd_cmd_loaded_song_volume(void);
 void snd_cmd_loaded_song(void);
-void func_00300F30(void);
+void snd_cmd_song_ramp(void);
 s32 script_op_screen_light_set_rect(void);
 s32 script_op_screen_light_set_color(void);
 s32 script_op_screen_light_set_colors(void);
@@ -170,7 +170,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_screen_light_set_rect
 #ifdef NON_MATCHING
 s32 script_op_screen_light_set_color(void) {
     u8 *op = g_script_data.code;
-    UnkColor color;
+    ColorRGBA color;
     color.r = op[3];
     color.g = op[4];
     color.b = op[5];
@@ -188,7 +188,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_screen_light_set_colo
 #ifdef NON_MATCHING
 s32 script_op_screen_light_set_colors(void) {
     u8 *op = g_script_data.code;
-    UnkColor colors[4];
+    ColorRGBA colors[4];
     colors[0].r = op[6];
     colors[0].g = op[7];
     colors[0].b = op[8];
@@ -244,7 +244,7 @@ s32 script_op_nop_4162D0_13(void) {
 s32 script_op_screen_light_setup(void) {
     u8 *op = g_script_data.code;
     s32 rect[4];
-    UnkColor color;
+    ColorRGBA color;
     s16 x = op[3] | (op[4] << 8);
     s16 y = op[5] | (op[6] << 8);
     u16 w = op[7] | (op[8] << 8);
@@ -302,7 +302,7 @@ s32 script_op_4162D0_17(void) {
     if (g_scene->cursor) {
         s32 i;
         for (i = 0; i < 4; i++) {
-            UnkColor color;
+            ColorRGBA color;
             *(s32 *)&color = *(s32 *)((char *)g_scene->cursor + i * 4 + 0x90);
             color.a = alpha;
             sprite_animate_corner_color(g_scene->cursor, i, &color, frames, packed);
@@ -370,7 +370,7 @@ s32 script_op_4162D0_22(void) {
 }
 
 s32 script_op_4162D0_23(void) {
-    UnkColor color;
+    ColorRGBA color;
     s32 rect[4];
     if (g_script_data.code[g_script_data.pos] != 0) {
         color.r = 0x40;
@@ -579,7 +579,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_song_apply_volume);
  *   0x10000 bytes of entry group & 0x7F of archive 0x1B (file_load_start_at, sector 2 * 0x24, into
  *   D_004DD740 + song * 0x10000); at the end of the file it goes on from 0x1C (the loop point) or,
  *   when that is -1, stops reading. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD1B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_songs_stream);
 
 /* Copies a voice song's data into its SPU2 stream buffer in 16-byte ADPCM blocks (left half at the
  * offset, right half 0x10000 above, written through the uncached segment 0x20000000) until the
@@ -717,7 +717,7 @@ s32 snd_song_is_playing(s32 group, s32 song) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_init);
 
 /* The sound system's per-frame update: snd_positional_update, the volume ramps (snd_volume_ramps_update), the load
- * work (func_002FD1B0, func_002FD830), one queued command (snd_queue_dispatch), and counts D_0049D6A8's
+ * work (snd_voice_songs_stream, func_002FD830), one queued command (snd_queue_dispatch), and counts D_0049D6A8's
  * float timer down by the frame step. Returns 1. */
 #ifdef NON_MATCHING
 s32 snd_update(void) {
@@ -725,7 +725,7 @@ s32 snd_update(void) {
     f32 left;
     snd_positional_update();
     snd_volume_ramps_update();
-    func_002FD1B0();
+    snd_voice_songs_stream();
     func_002FD830();
     snd_queue_dispatch();
     step = D_00493398;
@@ -1291,12 +1291,12 @@ void snd_cmd_loaded_song(void) {
     }
 }
 
-/* Sound command kind 0x06 (script_op_song_set_tempo queues it): starts a volume ramp on the loaded
- * song, func_00303620 for a voice song (group below 0x80), func_00302900 for the driver song. */
-void func_00300F30(void) {
+/* Sound command kind 0x06 (script_op_song_volume_ramp queues it): starts a volume ramp on the loaded
+ * song, snd_cmd_voice_song_ramp for a voice song (group below 0x80), snd_cmd_driver_song_ramp for the driver song. */
+void snd_cmd_song_ramp(void) {
     if (D_0049D6A8.songGroup < 0x80) {
-        func_00303620();
+        snd_cmd_voice_song_ramp();
     } else {
-        func_00302900();
+        snd_cmd_driver_song_ramp();
     }
 }

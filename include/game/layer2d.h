@@ -65,7 +65,7 @@ typedef struct Layer2DModel {
  * (layer2d_unit_update); colornode_get_color scales the colour by the parent's (RGB by parent / 205,
  * alpha by parent / 128). */
 typedef struct ColorChannel {
-    /* 0x00 */ UnkColor color;
+    /* 0x00 */ ColorRGBA color;
     /* 0x04 */ u32 bits;
     /* 0x08 */ struct ColorChannel *parent;
 } ColorChannel;
@@ -122,7 +122,7 @@ extern Layer2D *g_layer2d;
 /* Units (game_317E20). */
 void layer2d_unit_set_flags(Layer2DUnit *unit, u32 bits, s32 mode);
 void layer2d_unit_setup(Layer2DUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
-void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, UnkColor *color, s32 frames, s32 packed);
+void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, ColorRGBA *color, s32 frames, s32 packed);
 void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 frames, s32 packed);
 void layer2d_unit_set_sprite_id(Layer2DUnit *unit, s32 value);
 void layer2d_unit_scroll_u(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
@@ -140,10 +140,10 @@ s32 layer2d_free_slot(Layer2D *set);
 
 /* Value blocks and colour channels (game_31DE60). */
 UnitWave *unit_wave_delete(UnitWave *block, s32 flags);
-void colornode_set_color(ColorChannel *channel, UnkColor *color, s32 frames, s32 packed);
-void colornode_get_color(ColorChannel *channel, UnkColor *out);
-void colornode4_set_color(ColorChannel *channels, UnkColor *color, s32 frames, s32 packed);
-void colornode4_set_colors(ColorChannel *channels, UnkColor *colors, s32 frames, s32 packed);
+void colornode_set_color(ColorChannel *channel, ColorRGBA *color, s32 frames, s32 packed);
+void colornode_get_color(ColorChannel *channel, ColorRGBA *out);
+void colornode4_set_color(ColorChannel *channels, ColorRGBA *color, s32 frames, s32 packed);
+void colornode4_set_colors(ColorChannel *channels, ColorRGBA *colors, s32 frames, s32 packed);
 /* Stores `value` at `slot` (a unit's key, a channel word). */
 void store_s32(s32 *slot, s32 value);
 

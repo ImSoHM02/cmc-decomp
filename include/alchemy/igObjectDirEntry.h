@@ -20,7 +20,7 @@ public:
     IG_DECLARE_META(igObjectDirEntry)
     virtual void vfunc84(igIGBFile* file); /* 0x84 */ /* hand: alch20 */
     virtual void setRef(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand: toolsfix6 */
-    virtual void vfunc2C(); /* 2C: func_00160F20 (vtab2) */
+    virtual void destruct(); /* 2C: func_00160F20 (vtab2) */
     virtual igDirEntry* vfunc60(igIGBFile* file); /* 60: func_00160F60 (vtab2) */ /* hand: rename31 */
     virtual void vfunc64(void* ref); /* 64: func_00161350 (vtab2) */ /* hand: alch358 */
     virtual void vfunc68(igObject* object); /* 68: func_00161370 (vtab2; object argument alch246) */

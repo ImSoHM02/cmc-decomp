@@ -74,8 +74,8 @@ extern int D_0047C6C8;
 extern "C" void ig_ps2_packet_flush(int a);
 
 extern int D_0047D890;
-extern "C" void func_00260900();
-extern "C" void func_00260840();
+extern "C" void ig_ps2_timer_init();
+extern "C" void ig_ps2_timer_shutdown();
 
 extern int D_0047D718;
 extern int D_0047D720;
@@ -462,7 +462,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EEF0);
 /* Searches the block list for a free run of GS memory big enough for `req`; returns where it
    starts and the size in the out arguments (strict asks for an exact fit). */
 #ifdef NON_MATCHING
-extern "C" Ps2VramBlock* func_0025F2C0(Ps2VramBlock* req, int* out, int strict, s64* outSize)
+extern "C" Ps2VramBlock* ig_ps2_vram_find_free_run(Ps2VramBlock* req, int* out, int strict, s64* outSize)
 {
     Ps2VramBlock* end = NULL;
     Ps2VramBlock* b = D_0047D6C8;
@@ -504,12 +504,12 @@ extern "C" Ps2VramBlock* func_0025F2C0(Ps2VramBlock* req, int* out, int strict, 
     return b;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F2C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_vram_find_free_run);
 #endif
 
 /* Places a block in GS memory: finds a free run with 0x25F2C0 and takes it with 0x25EEF0 (it
    also calls 0x244ED0, 0x245DA0 and 0x25BBC0, so it can flush and wait for blocks in use). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F460);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_vram_block_place);
 
 extern "C" int DIntr(void);
 extern "C" int EIntr(void);
@@ -733,13 +733,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_vram_block_free);
 extern "C" void ig_ps2_timer_start()
 {
     if (D_0047D890++ == 0) {
-        func_00260900();
+        ig_ps2_timer_init();
     }
 }
 
 /* Timer shutdown: disables and removes the Timer 0 and Timer 1 interrupt handlers (INTC 9 and
    10), wakes every pending alarm by signalling its semaphore, and deletes semaphore D_0047D888. */
-extern "C" void func_00260840()
+extern "C" void ig_ps2_timer_shutdown()
 {
     DisableIntc(9);
     DisableIntc(10);
@@ -756,7 +756,7 @@ extern "C" void func_00260840()
 extern "C" void ig_ps2_timer_stop()
 {
     if (--D_0047D890 == 0) {
-        func_00260840();
+        ig_ps2_timer_shutdown();
     }
 }
 
@@ -778,26 +778,26 @@ struct Ps2TCount { unsigned int COUNT : 16; unsigned int p0 : 16; };
 /* Sets up the EE timers: Timer 0 for the alarms (INTC 9, handler 0x260C20; T0_MODE shadow
    D_0047D780, bus clock / 16), Timer 1 as a free-running clock (INTC 10, handler 0x260B90), the
    pool of 20 alarm nodes at D_0047D790 and the semaphore D_0047D888. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260900);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_timer_init);
 
 /* Timer 1 overflow interrupt handler: counts overflows into D_0047D778, the high part of the
    layer's clock. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260B90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_timer1_overflow_handler);
 
 /* Timer 0 interrupt handler: takes the due alarms off the delta list D_0047D880, signals their
    semaphores and re-arms the timer for the next one (0x261070). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260C20);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_timer0_alarm_handler);
 
 /* Returns in `out` the 32-bit clock: Timer 1's count in the low half and its overflow count in
    the high half (bus clock / 16 ticks). */
-extern "C" void func_00260E50(unsigned int* out)
+extern "C" void ig_ps2_timer_get_ticks(unsigned int* out)
 {
     *out = *(volatile int*)0x10000800 | ((int)D_0047D778 << 16);
 }
 
 /* Returns in `out` the same clock in nanoseconds (ticks * 10^9 / 9216000). igPsx2LongTimer's
    slot 0x8C reads it. */
-extern "C" void func_00260E70(long* out)
+extern "C" void ig_ps2_timer_get_nanoseconds(long* out)
 {
     *out = ((*(volatile unsigned int*)0x10000800 | (D_0047D778 << 16)) * 1000000000) / 9216000;
 }
@@ -821,9 +821,9 @@ extern "C" void ig_ps2_sleep_usec(int usec)
     Ps2SemaParam param = D_003F98D0;
     int sema = CreateSema(&param);
     ig_ps2_alarm_set(sema, usec);
-    func_00260E50(&start);
+    ig_ps2_timer_get_ticks(&start);
     WaitSema(sema);
-    func_00260E50(&end);
+    ig_ps2_timer_get_ticks(&end);
     D_0047D75C += end - start;
     DeleteSema(sema);
 }
@@ -831,7 +831,7 @@ extern "C" void ig_ps2_sleep_usec(int usec)
 /* Inserts alarm node `n` due in `t` ticks into the delta list D_0047D880, where each node's
    word 4 holds its delay after the node before it. */
 #ifdef NON_MATCHING
-extern "C" void func_00260FB0(Ps2Delta* n, int t)
+extern "C" void ig_ps2_alarm_insert(Ps2Delta* n, int t)
 {
     int sum = 0;
     Ps2Delta* prev = NULL;
@@ -866,7 +866,7 @@ extern "C" void func_00260FB0(Ps2Delta* n, int t)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260FB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_alarm_insert);
 #endif
 
 /* Arms Timer 0 for the first alarm of the delta list: its delay times 576 is split into full
@@ -876,7 +876,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260FB0);
 extern Ps2TMode D_0047D770;
 extern int D_0047D768;
 
-extern "C" void func_00261070()
+extern "C" void ig_ps2_alarm_arm_timer()
 {
     Ps2TCount comp;
     Ps2TCount count;
@@ -894,7 +894,7 @@ extern "C" void func_00261070()
     D_0047D770.OVFF = 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261070);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_alarm_arm_timer);
 #endif
 
 /* Arms an alarm that signals semaphore `sema` after `usec` microseconds: takes an alarm node
@@ -1116,11 +1116,11 @@ extern "C" void func_00261B10(int x)
 {
     unsigned int end;
     unsigned int start;
-    func_00260E50(&start);
+    ig_ps2_timer_get_ticks(&start);
     D_0047A550 = D_0047DC10;
     WaitSema(D_0047DC10);
     D_0047A550 = -1;
-    func_00260E50(&end);
+    ig_ps2_timer_get_ticks(&end);
     D_0047DC18 = x;
     D_0047D764 += end - start;
 }

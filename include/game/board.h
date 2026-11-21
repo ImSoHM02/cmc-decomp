@@ -57,14 +57,14 @@ typedef struct BoardGrid {
     /* 0x01 */ u8 h;
     /* 0x02 */ char pad02[2];
     /* 0x04 */ BoardCell *cells; /* copied into g_board->cells when the grid is shown */
-    /* 0x08 */ UnkColor lightColor; /* the light board_grid_set_light sets */
+    /* 0x08 */ ColorRGBA lightColor; /* the light board_grid_set_light sets */
     /* 0x0C */ f32 lightDir[4];
-    /* 0x1C */ UnkColor clearColor; /* scene_set_clear_color when grid 0 loads */
+    /* 0x1C */ ColorRGBA clearColor; /* scene_set_clear_color when grid 0 loads */
     /* 0x20 */ UnkActorVec4 fogColor; /* fogset_set_color, when fogNear > 0 */
     /* 0x30 */ f32 fogNear; /* fogset_set_range */
     /* 0x34 */ f32 fogFar;
     /* 0x38 */ char pad38[0x18];
-    /* 0x50 */ UnkColor color;
+    /* 0x50 */ ColorRGBA color;
     /* 0x54 */ char pad54[4];
 } BoardGrid;
 
@@ -113,7 +113,7 @@ typedef struct Board {
     /* 0x049 */ char pad49[3];
     /* 0x04C */ s32 unk4C;
     /* 0x050 */ u8 unk50[4];
-    /* 0x054 */ UnkColor *savedColors; /* one per entry in ids (board_save_colors) */
+    /* 0x054 */ ColorRGBA *savedColors; /* one per entry in ids (board_save_colors) */
     /* 0x058 */ igRef<igObject> ref58;
     /* 0x05C */ igRef<igObject> ref5C;
     /* 0x060 */ igRef<igObject> ref60;

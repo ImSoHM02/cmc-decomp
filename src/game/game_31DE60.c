@@ -35,7 +35,7 @@ typedef struct Sprite {
     /* 0x8A */ u16 height;
     /* 0x8C */ u16 texWidth;
     /* 0x8E */ u16 texHeight;
-    /* 0x90 */ UnkColor colors[4];
+    /* 0x90 */ ColorRGBA colors[4];
     /* 0xA0 */ igRef<igVertexArray> refs[2];
     /* 0xA8 */ u16 unkA8;
     /* 0xAA */ char padAA[2];
@@ -102,13 +102,13 @@ void func_0010A3D0(void);
 /* __dt__17igRef<9igAttrSet>Fv (0x227E90, alchemy_1DDC30's copy); C can't spell the name. */
 void func_00227E90(void);
 void __construct_array(void *array, void (*ctor)(void), void (*dtor)(void), u32 size, u32 count);
-void color_fade_to(UnkColor *color, s32 arg1, s32 arg2, s32 arg3);
+void color_fade_to(ColorRGBA *color, s32 arg1, s32 arg2, s32 arg3);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00106D50(void);
 void func_001C3BE0(igObject *context, s32 arg1, s32 arg2);
 void sprite_reset(struct Sprite *sprite, s32 arg);
 extern char D_00441A60[];
-s32 vtx_write_rect(void *vertices, u16 start, f32 *rect, UnkColor *colors, s32 arg, f32 z);
+s32 vtx_write_rect(void *vertices, u16 start, f32 *rect, ColorRGBA *colors, s32 arg, f32 z);
 extern s32 D_004419E0[][2];
 extern s32 D_004419E4[][2];
 void func_001B8B80(void *attr, s32 arg);
@@ -134,7 +134,7 @@ extern "C" {
 void *memcpy(void *dst, const void *src, u32 n);
 s32 anim_stop_value(void *value);
 s32 anim_find_in_range(u32 start, u32 end);
-void light_set_color(s32 index, UnkColor *color, s32 frames, s32 packed);
+void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
 
 
 void *memset(void *dst, int c, u32 n);
@@ -154,7 +154,7 @@ UnitWave *unit_wave_init(UnitWave *block);
 void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
 void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32 mode);
 void colornode_mark_dirty(void *value, ColorChannel *node);
-UnkColor *rgba_init(UnkColor *color);
+ColorRGBA *rgba_init(ColorRGBA *color);
 void colornode4_mark_dirty(void *value, ColorChannel *nodes);
 void light_set_rect(s32 index, s32 *value, s32 frames, s32 packed);
 void light_set_alpha(s32 index, u8 alpha, s32 frames, s32 packed);
@@ -177,19 +177,19 @@ void scene_traversal_set_mode0(Scene *scene, s32 index);
 void scene_apply_frame_state(Scene *scene);
 void scene_attrset_add_node(Scene *scene, s32 index, s32 arg);
 void scene_attrset_remove_node(Scene *scene, s32 index, s32 arg);
-void scene_fade_clear_color(Scene *scene, UnkColor *target, s32 arg2, s32 arg4);
+void scene_fade_clear_color(Scene *scene, ColorRGBA *target, s32 arg2, s32 arg4);
 void scene_load_matrices(Scene *scene);
 void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
 void scene_list_push(Scene *scene, s32 list, DrawCommand *cmd);
-DrawCommand *scene_add_quad(Scene *scene, u32 list, s32 index, UnkColor *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z);
-void scene_draw_fullscreen_quad(Scene *scene, UnkColor *colors, f32 z);
+DrawCommand *scene_add_quad(Scene *scene, u32 list, s32 index, ColorRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z);
+void scene_draw_fullscreen_quad(Scene *scene, ColorRGBA *colors, f32 z);
 Sprite *sprite_delete(Sprite *sprite, s32 flags);
 void sprite_stop_and_reset(Sprite *sprite, s32 arg);
 s32 sprite_multitex_callback(DrawCommand *state);
 void sprite_set_size(Sprite *sprite, u32 width, u32 height);
 Layer2DUnit *layer2d_find_unit_by_model_id(Layer2D *mgr, s32 id);
 s32 layer2d_find_slot_by_model_id(Layer2D *mgr, s32 id);
-void light_set_colors(s32 index, UnkColor *colors, s32 frames, s32 packed);
+void light_set_colors(s32 index, ColorRGBA *colors, s32 frames, s32 packed);
 void sprite_animate_corner_color(Sprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
 igRef<igVertexArray> scene_new_vertex_array(Scene *scene, u32 flags, s32 count);
 Sprite *sprite_init(Sprite *sprite, s32 arg);
@@ -397,13 +397,13 @@ void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32
  *   is placed at x - 4, y - 4 and x + 4, y + 4 (xform_move_to, depth 318) and over its first 10
  *   frames shrinks from 4 times its size to 1 (xform_scale_to) while its alpha rises to 0x80
  *   (layer2d_unit_set_color). */
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031F1A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", layer2d_draw_number_pop);
 
 /* Sets one colour node's colour, or animates it over `frames` (packed: count and mode, see
  * the handbook), and marks the node dirty. */
 #ifdef NON_MATCHING
-void colornode_set_color(ColorChannel *node, UnkColor *color, s32 frames, s32 packed) {
-    UnkColor target;
+void colornode_set_color(ColorChannel *node, ColorRGBA *color, s32 frames, s32 packed) {
+    ColorRGBA target;
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
     target.r = color->r;
@@ -433,7 +433,7 @@ void colornode_mark_dirty(void *value, ColorChannel *node) {
 #ifdef NON_MATCHING
 /* The game inlines the recursive call once (its out-of-line constructor call is in the
  * inner copy only); this is that form written out. */
-void colornode_get_color(ColorChannel *node, UnkColor *out) {
+void colornode_get_color(ColorChannel *node, ColorRGBA *out) {
     ColorChannel *parent;
     out->r = node->color.r;
     out->g = node->color.g;
@@ -446,7 +446,7 @@ void colornode_get_color(ColorChannel *node, UnkColor *out) {
         u8 b = parent->color.b;
         u8 a = parent->color.a;
         if (parent->parent) {
-            UnkColor up;
+            ColorRGBA up;
             rgba_init(&up);
             colornode_get_color(parent->parent, &up);
             r = r * up.r / 205;
@@ -465,13 +465,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", colornode_get_color);
 #endif
 
 /* The empty constructor of a 4-byte colour; returns its argument. */
-UnkColor *rgba_init(UnkColor *color) {
+ColorRGBA *rgba_init(ColorRGBA *color) {
     return color;
 }
 
 /* Sets or animates four colour nodes to one colour. */
 #ifdef NON_MATCHING
-void colornode4_set_color(ColorChannel *nodes, UnkColor *color, s32 frames, s32 packed) {
+void colornode4_set_color(ColorChannel *nodes, ColorRGBA *color, s32 frames, s32 packed) {
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
     s32 i;
@@ -484,8 +484,8 @@ void colornode4_set_color(ColorChannel *nodes, UnkColor *color, s32 frames, s32 
         nodes[2].color = *color;
         nodes[3].color = *color;
     } else {
-        UnkColor from[4];
-        UnkColor to[4];
+        ColorRGBA from[4];
+        ColorRGBA to[4];
         for (i = 0; i < 4; i++) {
             from[i] = nodes[i].color;
         }
@@ -503,7 +503,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", colornode4_set_color);
 
 /* Sets or animates four colour nodes to four colours. */
 #ifdef NON_MATCHING
-void colornode4_set_colors(ColorChannel *nodes, UnkColor *colors, s32 frames, s32 packed) {
+void colornode4_set_colors(ColorChannel *nodes, ColorRGBA *colors, s32 frames, s32 packed) {
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
     s32 i;
@@ -515,7 +515,7 @@ void colornode4_set_colors(ColorChannel *nodes, UnkColor *colors, s32 frames, s3
             nodes[i].color = colors[i];
         }
     } else {
-        UnkColor from[4];
+        ColorRGBA from[4];
         for (i = 0; i < 4; i++) {
             from[i] = nodes[i].color;
         }
@@ -597,7 +597,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_rect);
 
 /* Sets or animates light `index`'s colour; alpha 0 turns the light off. */
 #ifdef NON_MATCHING
-void light_set_color(s32 index, UnkColor *color, s32 frames, s32 packed) {
+void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed) {
     SceneLightSet *set;
     s32 count;
     SceneLight *light;
@@ -630,7 +630,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_color);
 
 /* Sets or animates light `index`'s four corner colours; colour 0's alpha 0 turns it off. */
 #ifdef NON_MATCHING
-void light_set_colors(s32 index, UnkColor *colors, s32 frames, s32 packed) {
+void light_set_colors(s32 index, ColorRGBA *colors, s32 frames, s32 packed) {
     SceneLightSet *set = &g_scene->lights;
     SceneLight *light = &set->lights[index];
     s32 count = (u16)((packed & 0xFF) + 1);
@@ -667,7 +667,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_colors);
 #ifdef NON_MATCHING
 void light_set_alpha(s32 index, u8 alpha, s32 frames, s32 packed) {
     SceneLight *light = &g_scene->lights.lights[index];
-    UnkColor color;
+    ColorRGBA color;
     anim_stop_in_range((u32)light->colors, (u32)&light->flags);
     memcpy(&color, light->colors, 4);
     color.a = alpha;
@@ -997,7 +997,7 @@ void scene_attrset_remove_node(Scene *scene, s32 index, s32 arg) {
 }
 
 /* Animates the clear colour towards `target`. */
-void scene_fade_clear_color(Scene *scene, UnkColor *target, s32 arg2, s32 arg4) {
+void scene_fade_clear_color(Scene *scene, ColorRGBA *target, s32 arg2, s32 arg4) {
     anim_value_start(&scene->clear, target, arg2, 2, arg4);
     scene->flags18468 |= 0x80000000;
 }
@@ -1156,7 +1156,7 @@ void scene_list_push(Scene *scene, s32 list, DrawCommand *cmd) {
 
 /* Makes a quad draw command from a rectangle and four colours and pushes it on list `list`. */
 #ifdef NON_MATCHING
-DrawCommand *scene_add_quad(Scene *scene, u32 list, s32 index, UnkColor *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z) {
+DrawCommand *scene_add_quad(Scene *scene, u32 list, s32 index, ColorRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z) {
     void *vertices = scene->buffers.vertices;
     DrawCommand *cmd = &scene->cmds[scene->cmdCount++];
     u16 start;
@@ -1227,7 +1227,7 @@ igRef<igVertexArray> scene_new_vertex_array(Scene *scene, u32 flags, s32 count) 
 /* Draws a full-screen quad (640 x 448) in four colours at once. */
 /* `z` goes on to vtx_write_rect unchanged (camera_node_draw_points passes 320.0f). */
 #ifdef NON_MATCHING
-void scene_draw_fullscreen_quad(Scene *scene, UnkColor *colors, f32 z) {
+void scene_draw_fullscreen_quad(Scene *scene, ColorRGBA *colors, f32 z) {
     igVisualContext *renderer = scene->context;
     f32 rect[4];
     rect[0] = 448.0f;

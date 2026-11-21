@@ -118,7 +118,7 @@ s32 file_queue_get_waiting(FileQueue *q, FileReq *out, s32 n); s32 file_queue_fi
 /* Runs message `msg` of a 2D animation key for item `owner` (key_store_slot sends what it does
  * not store): the handlers below, or a flag change of the item; returns the handler's result or
  * 1. */
- s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_window_flags(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B99D0(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t);
+ s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_window_flags(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_battle_objs_move(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t);
  s32 func_003B9F20(Anim2D *owner, u32 value, u32 arg, s32 time, f32 t); s32 anim2d_key_msg_fade_color(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_color(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t);
 s32 func_003BA1B0(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_screen_rect(s32 msg, u32 value, s32 time, f32 t);  
   s32 anim2d_key_msg_sound(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_music(s32 code, u32 msg, s32 value, f32 t);
@@ -128,7 +128,7 @@ s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value); MovieBuffers *movie_buff
  s32 board_mesh_add_wall(void); s32 board_mesh_add_top(void); s32 board_grid_build_mesh(void);
 char *text_read_field(char *p, char *out); char *text_next_line(char *p);
 void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
-void light_set_color(s32 index, UnkColor *color, s32 frames, s32 packed);
+void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
 void light_set_blend(s32 index, u32 bits);
 void light_set_list(s32 index, u32 value, s32 frames, s32 count);
 void light_set_pass(s32 index, s32 value);
@@ -376,7 +376,7 @@ s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
         }
         break;
     case 2:
-        return func_003B99D0(owner, msg, value, time, t);
+        return anim2d_key_msg_battle_objs_move(owner, msg, value, time, t);
     case 3:
         break;
     case 4:
@@ -520,7 +520,7 @@ s32 anim2d_key_msg_window_flags(Anim2D *owner, s32 msg, u32 value, s32 time, f32
  * (battle_obj_move_to keys from or to x 0x280 or -0x280, side by value bit 3) and with bit 2 shows a
  * message in the battle's message window (msg_get, msg_window_set_text); battle_obj_scale_to and
  * battle_obj_show go with the moves. Nothing while the item has flag 0x200000. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B99D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_battle_objs_move);
 
 s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time) {
     s32 now = time <= 0;
@@ -564,7 +564,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_fade_color);
  * the packed rgba, RGB scaled by 205/255 and alpha by 128/255, over (s32)t frames. */
 #ifdef NON_MATCHING
 s32 anim2d_key_msg_color(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t) {
-    UnkColor color;
+    ColorRGBA color;
     s32 hi = (u16)(rgba >> 16);
     s32 lo = (u16)rgba;
     u8 r = (hi & 0xFF) * 205 / 255;
@@ -592,7 +592,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA1B0);
  * the colour packed in value. */
 #ifdef NON_MATCHING
 s32 anim2d_key_msg_screen_rect(s32 msg, u32 value, s32 time, f32 t) {
-    UnkColor color;
+    ColorRGBA color;
     s32 rect[4];
     s32 layer = msg - 0x88;
     s32 hi = (u16)(value >> 16);

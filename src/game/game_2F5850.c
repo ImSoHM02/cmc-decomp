@@ -63,7 +63,7 @@ s32 script_op_var_read_mem(void); s32 script_op_mem_print_pools(void); s32 scrip
 s32 script_op_thread_end(void); s32 script_op_thread_set_value(void); s32 script_op_thread_wait_value(void); s32 script_op_thread_set_owner(void);
 s32 script_op_thread_wait_owner(void); s32 script_op_thread_end_owner(void); s32 script_op_thread_start_5D(void); s32 script_op_thread_start_5E(void);
 s32 script_op_jump_on_thread_same(void); s32 script_op_416040_10(void); s32 script_op_jump_on_thread(void); s32 func_002F6D40(void);
-s32 script_op_audio(void); s32 script_op_song_start(void); s32 script_op_song_set_tempo(void); s32 script_op_416070_2(void);
+s32 script_op_audio(void); s32 script_op_song_start(void); s32 script_op_song_volume_ramp(void); s32 script_op_416070_2(void);
 s32 script_op_416070_3(void); s32 script_op_sound_play(void); s32 script_op_416070_5(void); s32 script_op_sound_stop(void);
 s32 script_op_416070_7(void); s32 script_op_416070_8(void); s32 script_op_416070_9(void); s32 script_op_voice_play(void);
 s32 script_op_416070_11(void); s32 script_op_416070_12(void); s32 script_op_416070_13(void); s32 script_op_416070_14(void);
@@ -717,8 +717,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_song_start);
 
 /* Queues sound command kind 0x06, a volume ramp of the loaded song: op[0..1] the ramp's length in
  * frames (15 to 0xEF1), op[2] the target level (bits 0-6) and bit 7, which keeps a song ramped down
- * to 0 playing (func_00302900, func_00303620). The name's "tempo" is wrong (bigname10). */
-s32 script_op_song_set_tempo(void) {
+ * to 0 playing (snd_cmd_driver_song_ramp, snd_cmd_voice_song_ramp). The name's "tempo" is wrong (bigname10). */
+s32 script_op_song_volume_ramp(void) {
     u16 tempo = (g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos];
     u8 b = g_script_data.code[g_script_data.pos + 2];
 

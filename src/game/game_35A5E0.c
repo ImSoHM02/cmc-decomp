@@ -136,10 +136,10 @@ void board_set_flags(Board *board, u32 mask, s32 mode);
 void board_show(Board *board, s32 on);
 void board_show_part(Board *board, s32 part);
 void board_hide_part(Board *board, s32 part);
-void board_set_color(Board *board, UnkColor *color, s32 arg2, s32 arg3);
+void board_set_color(Board *board, ColorRGBA *color, s32 arg2, s32 arg3);
 void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3);
 void func_0035EA20(Board *board, s32 arg1, s32 arg2, s32 arg3);
-void board_entry_set_color(Board *board, s32 i, UnkColor *color, s32 arg3, s32 arg4);
+void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 arg3, s32 arg4);
 void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4);
 void board_cells_set_flags(Board *board, u16 mask);
 void board_cells_keep_flags(Board *board, u16 mask);
@@ -153,9 +153,9 @@ igObjectRef board_cell_geometry_update(Board *board, s32 arg1, s32 arg2, f32 arg
 void board_save_colors(Board *board);
 void board_restore_colors(Board *board);
 void board_grid_set_light(BoardGrid *size, s32 slot);
-void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3);
+void board_set_grid_color(Board *board, ColorRGBA color, s32 arg2, s32 arg3);
 s32 stage_lights_set(void *arg0, s32 arg1, void *arg2, void *arg3);
-s32 actor_fade_color(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
+s32 actor_fade_color(StageEntry *entry, ColorRGBA *color, s32 arg2, s32 arg3);
 void board_mark_effect_range_all(Actor *actor, s32 arg1);
 void board_mark_effect_range(Actor *actor, s32 arg1);
 void board_effect_range_update(Actor *actor);
@@ -174,7 +174,7 @@ BoardGrid *board_grid_init_text(void *mem, void *data, s32 arg2, s32 arg3);
 BoardGrid *board_grid_init(void *mem, u8 *data);
 void board_grid_resize(BoardGrid *size, s32 w, s32 h);
 void board_add_terrain_bonus(Board *board);
-void scene_set_clear_color(void *arg0, UnkColor color);
+void scene_set_clear_color(void *arg0, ColorRGBA color);
 void fogset_set_color(DebugFont *view, UnkVec4 *range, s32 arg2, s32 arg3);
 void fogset_set_range(DebugFont *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 s32 board_cell_index_at(Board *board, UnkWorldPos pos);
@@ -191,7 +191,7 @@ void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_00338EA0(StageEntry *entry, s32 on);
 void actor_show_part(StageEntry *entry, s32 arg1);
 void actor_hide_part(StageEntry *entry, s32 arg1);
-void func_00339E10(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
+void func_00339E10(StageEntry *entry, ColorRGBA *color, s32 arg2, s32 arg3);
 void func_0033A190(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
 void func_0033A450(StageEntry *entry, s32 arg1, s32 arg2, s32 arg3);
 
@@ -670,7 +670,7 @@ void board_build_grids(Board *board, u8 *data) {
     void *mem;
     BoardGrid *size;
     UnkVec4 range;
-    UnkColor color;
+    ColorRGBA color;
 
     board->flags |= 1;
     memset(board->grids, 0, sizeof(board->grids));
@@ -801,7 +801,7 @@ void board_hide_part(Board *board, s32 part) {
 }
 
 /* Sets the colour of the board's stage entry and of every entry it made. */
-void board_set_color(Board *board, UnkColor *color, s32 arg2, s32 arg3) {
+void board_set_color(Board *board, ColorRGBA *color, s32 arg2, s32 arg3) {
     s32 i;
 
     if (board->entrySlot >= 0) {
@@ -843,7 +843,7 @@ void func_0035EA20(Board *board, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 /* Sets the colour of the entry the board made at `i`. */
-void board_entry_set_color(Board *board, s32 i, UnkColor *color, s32 arg3, s32 arg4) {
+void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 arg3, s32 arg4) {
     if (Board_isValid(board, i)) {
         func_00339E10(Stage_entry(board->entrySlots[i]), color, arg3, arg4);
     }
@@ -1053,24 +1053,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_add_terrain_bonus);
  * quad per cell of the board's current grid (grids[gridIndex], w * h), at the cell's height times
  * 1.25, coloured 0 (alpha 0); the board keeps it at 0x80 (ref80, use not read).
  * script_op_board_load and script_op_board_load_number call it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035F950);
+INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_cell_quads_create);
 
-/* As func_0035F950 for the attack range: the quads 0.2 above each cell and inset by 1 on each
+/* As board_cell_quads_create for the attack range: the quads 0.2 above each cell and inset by 1 on each
  * side; the board keeps it as attackRangeTemplate (0xBC).
  * script_op_board_load and script_op_board_load_number call it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035FE40);
+INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_attack_range_template_create);
 
-/* As func_0035F950 for the move range: full 10x10 quads 0.1 above each cell; the board keeps it as
+/* As board_cell_quads_create for the move range: full 10x10 quads 0.1 above each cell; the board keeps it as
  * moveRangeTemplate (0xC4).
  * script_op_board_load and script_op_board_load_number call it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00360360);
+INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_move_range_template_create);
 
 /* Builds the board's grid lines into *out, kept at 0x84 (group84): an igAttrSet (blend 0x40000000,
  * no texture, lighting off, a depth write state) with, for each cell of the current grid, a
  * five-vertex line strip (geomattr_create primitive 2) round its 10x10 square at the cell's height
  * times 1.25, in colour 0x60FFFFFF. The other three builders use four-vertex strips (primitive 4).
  * script_op_board_load and script_op_board_load_number call it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00360860);
+INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_grid_lines_create);
 
 /* Saves the colour of every entry the board made (their tracks' colour at 0x40). */
 #ifdef NON_MATCHING
@@ -1164,7 +1164,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_grid_resize);
 
 /* Sets the current grid's colour and the colour of the board's stage entry and of every entry
  * it made. */
-void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3) {
+void board_set_grid_color(Board *board, ColorRGBA color, s32 arg2, s32 arg3) {
     BoardGrid *size = board->grids[board->gridIndex];
     s32 i;
 

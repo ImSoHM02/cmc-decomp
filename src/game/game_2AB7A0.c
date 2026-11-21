@@ -129,11 +129,11 @@ UnkEntryObj *ig_transform_instantiate_from_pool(s32 pool);
 s32 fader_update(Fader *fader);
 s32 func_002AF8A0(Stage *stage);
 void camera_node_enable(CamNode *node, s32 on);
-UnkCamSlots *camera_nodes_init(UnkCamSlots *mem);
-UnkCamSlots *camera_nodes_delete(UnkCamSlots *slots, s32 flags);
-CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-CamNode *camera_nodes_create(UnkCamSlots *slots, s32 index);
-void camera_nodes_select(UnkCamSlots *slots, s32 index);
+CamNodes *camera_nodes_init(CamNodes *mem);
+CamNodes *camera_nodes_delete(CamNodes *slots, s32 flags);
+CamNode *camera_nodes_get(CamNodes *slots, s32 index);
+CamNode *camera_nodes_create(CamNodes *slots, s32 index);
+void camera_nodes_select(CamNodes *slots, s32 index);
 void func_003250B0(void *p);
 void *__ct__11UnkLightSetFv(void *mem);
 void __dt__11UnkLightSetFv(void *p, s32 flags);
@@ -347,7 +347,7 @@ static inline u32 UnkStage_findClip(Stage *stage, s32 owner) {
  * g_light_set. */
 s32 game_objects_create(void) {
     Stage *stage;
-    UnkCamSlots *slots;
+    CamNodes *slots;
     void *p;
 
     stage = (Stage *)operator_new(0x7634);
@@ -355,7 +355,7 @@ s32 game_objects_create(void) {
         stage = __ct__5StageFv(stage);
     }
     g_stage = stage;
-    slots = (UnkCamSlots *)operator_new(0x1C);
+    slots = (CamNodes *)operator_new(0x1C);
     if (slots) {
         slots = camera_nodes_init(slots);
     }

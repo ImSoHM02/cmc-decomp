@@ -105,7 +105,7 @@ public:
     /* 0x34 */ igRef<igAttrList> attrs34; /* more of them; their materials also get an emission of 1 */
     /* 0x38 */ s32 unk38;
     /* 0x3C */ igVec4f *colors; /* one colour per attribute of attrs30, then attrs34 */
-    /* 0x40 */ UnkColor color;
+    /* 0x40 */ ColorRGBA color;
     /* 0x44 */ u16 *cueSounds; /* sound ids, 0xFFFF ends the list */
     /* 0x48 */ u16 *cueFrames; /* the frames the sounds start at */
     /* 0x4C */ u16 cueSoundCount;

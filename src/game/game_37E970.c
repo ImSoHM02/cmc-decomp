@@ -75,8 +75,8 @@ s32 script_op_part_lists_free(void); s32 script_op_side_pick_part(void); s32 scr
 s32 script_op_jump_if_stage_entry(void); s32 script_op_flags_merge_saved(void); s32 script_op_side_pick_clear(void); s32 script_op_nop_4174A0_44(void);
 s32 script_op_nop_4174A0_45(void); s32 script_op_nop_4174A0_46(void); s32 script_op_nop_4174A0_47(void); s32 func_00381930(void);
 s32 script_op_battle_cards_backup(void); s32 script_op_bonus_tile_set(void); s32 script_op_4594B0_2(void); s32 script_op_4594B0_3(void);
-s32 script_op_nop_4594B0_4(void); s32 script_op_player_values_set(void); s32 script_op_points_add_actor_gain(void); s32 script_op_4594B0_7(void);
-s32 script_op_4594B0_8(void); s32 script_op_jump_on_slot_count(void); s32 script_op_points_add_gain(void); s32 script_op_jump_on_cost(void);
+s32 script_op_nop_4594B0_4(void); s32 script_op_player_values_set(void); s32 script_op_points_add_actor_gain(void); s32 script_op_actor_grow_slide_in(void);
+s32 script_op_attack_pair_place(void); s32 script_op_jump_on_slot_count(void); s32 script_op_points_add_gain(void); s32 script_op_jump_on_cost(void);
 s32 script_op_points_pay_cost(void); s32 script_op_jump_if_none_affordable(void); s32 script_op_script_file_load(void); s32 script_op_script_file_call(void);
 s32 script_op_scale_matrix_set(void); s32 script_op_actor_move_card_pos(void); s32 script_next_player(void); s32 script_op_first_player_turn(void);
 s32 script_op_set_player(void); s32 script_op_jump_on_bit1(void); s32 script_op_jump_if_first_player_turn(void); s32 script_op_file_actor_model_load(void);
@@ -478,16 +478,16 @@ s32 script_op_part_list_build(void) {
     s32 i;
     u8 *op;
     s32 id;
-    UnkActor *actor;
+    Actor *actor;
 
     side = g_battle_player;
     count = 0;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     op = &g_script_data.code[g_script_data.pos];
     tmp.info = &tmp.infoData;
-    actor = (UnkActor *)&tmp;
+    actor = (Actor *)&tmp;
     g_part_counts = (PartCounts *)operator_new(0x22);
     memset(g_part_counts, 0, 0x22);
     g_part_list = (u16 *)operator_new(0xAF0);
@@ -891,9 +891,9 @@ extern "C" void xform_scale_to(void *pose, f32 *scale, s32 time, s32 flags);
  * grows over the time op[1..2] to 2.5 with its stage entry (info bit 3 or card 0x115), 0.3 (op[0]
  * clear and actor code 0xFB holds card 0x48) or 1.0, and jumps to z +95 (op[0] set) or -95 to slide
  * back to its place over the same time, 2.5 lower for info bit 3 or cards from 0x120. */
-s32 script_op_4594B0_7(void) {
+s32 script_op_actor_grow_slide_in(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor;
+    Actor *actor;
     u16 time = (op[2] << 8) | op[1];
     f32 x, z, y;
     f32 small[4];
@@ -928,7 +928,7 @@ s32 script_op_4594B0_7(void) {
         big[3] = 1.0f;
         xform_scale_to(actor, big, time, 4);
     } else {
-        UnkActor *other = &g_board_actors[actor_resolve_code(0xFB, 0)];
+        Actor *other = &g_board_actors[actor_resolve_code(0xFB, 0)];
         if (!op[0] && other->info->id == 0x48) {
             mid[0] = 0.3f;
             mid[1] = 0.3f;
@@ -982,7 +982,7 @@ s32 script_op_4594B0_7(void) {
  *   entry_set_object_matrix) as script_op_scale_matrix_set does.
  * - Position (xform_move_to): the record's x, y, 95 - z in tenths for actor 31, and -x, y, z - 95 for
  *   actor 30 (y times 0.3 for card 0x48). */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_8);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_attack_pair_place);
 
 extern "C" {
 extern u16 D_00504140;
@@ -1478,9 +1478,9 @@ extern u16 D_00504090;
  * the actor's card under flag 0x43A) and waits until the scene is built. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_file_actor_model_load);
 
-/* Script opcode: board_move_range_show on the current actor (D_00503230.current). */
+/* Script opcode: board_move_range_show on the current actor (g_actor_selection.current). */
 s32 script_op_move_range_show(void) {
-    board_move_range_show(D_00503230.current);
+    board_move_range_show(g_actor_selection.current);
     return 1;
 }
 
@@ -1553,16 +1553,16 @@ s32 script_op_actors_clear_stats(void) {
     return 1;
 }
 
-/* Script opcode: saves the attack's attacker and target in D_00503230. */
+/* Script opcode: saves the attack's attacker and target in g_actor_selection. */
 s32 script_op_attack_save(void) {
-    D_00503230.savedAttacker = g_attack.attacker;
-    D_00503230.savedTarget = g_attack.target;
+    g_actor_selection.savedAttacker = g_attack.attacker;
+    g_actor_selection.savedTarget = g_attack.target;
     return 1;
 }
 
 /* Script opcode: restores the attack's attacker and target saved by script_op_attack_save. */
 s32 script_op_attack_restore(void) {
-    g_attack.attacker = D_00503230.savedAttacker;
-    g_attack.target = D_00503230.savedTarget;
+    g_attack.attacker = g_actor_selection.savedAttacker;
+    g_attack.target = g_actor_selection.savedTarget;
     return 1;
 }

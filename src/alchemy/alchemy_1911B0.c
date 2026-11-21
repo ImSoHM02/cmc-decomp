@@ -488,7 +488,7 @@ extern "C" void func_001C7C60();
 /* Updates the hardware scissor from the context's scissor box (0x1B34C0). */
 extern "C" void func_001B34C0(igPsx2VisualContext* context);
 /* Sets the hardware scissor box (0x23F440). */
-extern "C" void func_0023F440(int x, int y, int w, int h);
+extern "C" void ig_ps2_gs_set_scissor(int x, int y, int w, int h);
 /* Sets the decal depth offset (0x2614B0). */
 
 static igMetaEnum* sIndexDataSizeMetaEnum;
@@ -3046,7 +3046,7 @@ unsigned short igTrackedElementMetaField::vfunc5C() {
 
 extern "C" void func_00196BD0(igMetaFieldList* list);
 /* Builds the field list of the struct's three fields (func_00196BD0). */
-void igTrackedElementMetaField::vfunc28() {
+void igTrackedElementMetaField::construct() {
     func_00196BD0(_fieldList);
 }
 
@@ -5032,7 +5032,7 @@ extern "C" bool func_0019E6A0(igClut* clut) {
 }
 
 /* Frees the palette entries. */
-void igClut::vfunc2C() {
+void igClut::destruct() {
     if (_pData) {
         func_00160D80(this, _pData);
         _pData = NULL;
@@ -5127,8 +5127,8 @@ extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image) {
 }
 
 /* Runs igExternalDirEntry's slot 0x28, then sets the directory name to D_0042B1F0. */
-void igExternalImageEntry::vfunc28() {
-    igExternalDirEntry::vfunc28();
+void igExternalImageEntry::construct() {
+    igExternalDirEntry::construct();
     ig_external_dir_entry_set_directory_name(this, D_0042B1F0);
 }
 
@@ -6134,7 +6134,7 @@ int igImage::vfunc9C(igFile* file) {
 }
 
 /* Frees the name buffer and the local pixels. */
-void igImage::vfunc2C() {
+void igImage::destruct() {
     if (_pName) {
         func_00160D80(this, _pName);
     }
@@ -6546,8 +6546,8 @@ extern "C" bool func_001A3490(IG_GFX_TEXTURE_FORMAT format) {
 
 /* Calls igObject's slot 0x40, then moves the old char name into _pNameString and frees it, then
    fixes the row padding (func_001A3580). */
-void igImage::vfunc40() {
-    igObject::vfunc40();
+void igImage::readFilePostProcess() {
+    igObject::readFilePostProcess();
     if (_pName) {
         _pNameString = _pName;
         func_00160D80(this, _pName);
@@ -7469,7 +7469,7 @@ unsigned int igParticleArray::getMaxNum() {
 
 /* Frees the particle data and detaches the internal vertex array from the point sprite
    extension. */
-void igParticleArray::vfunc2C() {
+void igParticleArray::destruct() {
     if (_particleArray) {
         func_0014F610(_particleArray);
     }
@@ -7487,7 +7487,7 @@ void igParticleArray::vfunc30(bool reset) {
 
 /* Sets the array up again (slot 0x54) with its stored format, capacity and life span on the
    first visual context, if there is one. */
-void igParticleArray::vfunc40() {
+void igParticleArray::readFilePostProcess() {
     igVisualContext* context = func_001AFDC0();
     if (context) {
         vfunc54(_particleFormat, _maxNum, context, _particleLifeStart, _particleLifeEnd);
@@ -9804,8 +9804,8 @@ void igVisualContext::vfunc08(int arg) {
 /* Setup after construction: appends the context to the global context list D_00471DC8 (made on
    first use) and records its index there, then reads the frame-rate display flags from the
    registry. */
-void igVisualContext::vfunc20(int arg) {
-    igObject::vfunc20(arg);
+void igVisualContext::setUp(int arg) {
+    igObject::setUp(arg);
     if (D_00471DC8 == NULL) {
         D_00471DC8 = igVisualContextList::instantiateFromPool(func_001523F0());
     }
@@ -9829,7 +9829,7 @@ void igVisualContext::vfunc20(int arg) {
 
 /* Teardown: releases the timer and takes the context out of the global context list, freeing the
    list when it becomes empty. */
-void igVisualContext::vfunc24() {
+void igVisualContext::tearDown() {
     igRef<igTimer>::release(_timer);
     int index = D_00471DC8->find(this);
     if (index >= 0) {
@@ -9839,7 +9839,7 @@ void igVisualContext::vfunc24() {
         igObjectRef::release(D_00471DC8);
         D_00471DC8 = NULL;
     }
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Empty in the base class. */
@@ -10384,8 +10384,8 @@ void func_001B0410() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B0420);
 
 /* Passes to igFileImage's slot 0x2C. */
-void igFileImagePng::vfunc2C() {
-    igFileImage::vfunc2C();
+void igFileImagePng::destruct() {
+    igFileImage::destruct();
 }
 
 /* Passes to igFileImage's slot 0x54. */
@@ -10765,8 +10765,8 @@ bool igFileImagePng::vfuncAC() {
 }
 
 /* Passes to igObject's slot 0x2C. */
-void igTgaLoader::vfunc2C() {
-    igObject::vfunc2C();
+void igTgaLoader::destruct() {
+    igObject::destruct();
 }
 
 /* Ends a TGA load: closes the file, frees the palette, the colour-map and row buffers, clears
@@ -11638,11 +11638,11 @@ extern "C" void func_001B34C0(igPsx2VisualContext* context) {
     igPsx2BufEntry* buf = ((igPsx2BufList*)context->_pBufList)->at(context->_currentBuf);
     if (buf) {
         if (context->_scissorType == IG_GFX_SCISSOR_TYPE_EQUALS_VIEWPORT) {
-            func_0023F440(IG_MAX(IG_MIN(context->_iViewportX, buf->_00), 0), IG_MAX(IG_MIN(context->_iViewportY, buf->_04), 0),
+            ig_ps2_gs_set_scissor(IG_MAX(IG_MIN(context->_iViewportX, buf->_00), 0), IG_MAX(IG_MIN(context->_iViewportY, buf->_04), 0),
                           IG_MAX(IG_MIN(context->_iViewportW, buf->_00 - context->_iViewportX), 1),
                           IG_MAX(IG_MIN(context->_iViewportH, buf->_04 - context->_iViewportY), 1));
         } else {
-            func_0023F440(IG_MAX(IG_MIN(context->_scissorX, buf->_00), 0), IG_MAX(IG_MIN(context->_scissorY, buf->_04), 0),
+            ig_ps2_gs_set_scissor(IG_MAX(IG_MIN(context->_scissorX, buf->_00), 0), IG_MAX(IG_MIN(context->_scissorY, buf->_04), 0),
                           IG_MAX(IG_MIN(context->_scissorW, buf->_00 - context->_scissorX), 1),
                           IG_MAX(IG_MIN(context->_scissorH, buf->_04 - context->_scissorY), 1));
         }
@@ -11877,8 +11877,8 @@ extern "C" char D_004340A0[]; /* "igScissorExt" */
 /* Resets the PS2 context: the base reset, the driver lists, one identity matrix on each of the
    twelve stacks, the default video mode and the display-list table (alch373, colour3; 10 diff:
    s1/s2 swapped in the first inlined push only, hard-functions row). */
-void igPsx2VisualContext::vfunc20(int arg) {
-    igVisualContext::vfunc20(arg);
+void igPsx2VisualContext::setUp(int arg) {
+    igVisualContext::setUp(arg);
     _iContextOpen = false;
     func_001B2120(this);
     func_001C2AB0(this);
@@ -11952,12 +11952,12 @@ void igPsx2VisualContext::vfunc20(int arg) {
     _scissoringExt = (igPsx2ScissorExt*)vfunc60(D_004340A0);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc20__19igPsx2VisualContextFi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", setUp__19igPsx2VisualContextFi);
 #endif
 
 /* Teardown: frees the inverse-transpose matrices and the context's PS2 lists and buffers, closes
    the display when it is open, then runs the base teardown. */
-void igPsx2VisualContext::vfunc24() {
+void igPsx2VisualContext::tearDown() {
     if (_inverseTranspose) {
         func_0014F610(_inverseTranspose);
         _inverseTranspose = NULL;
@@ -11971,7 +11971,7 @@ void igPsx2VisualContext::vfunc24() {
     if (_iContextOpen) {
         ig_ps2_display_close();
     }
-    igVisualContext::vfunc24();
+    igVisualContext::tearDown();
 }
 
 #ifdef NON_MATCHING
@@ -12926,13 +12926,13 @@ void igPsx2Image::vfunc4C(igMetaObject* meta) {
 }
 
 /* Passes to igObject's slot 0x28. */
-void igPsx2Image::vfunc28() {
-    igObject::vfunc28();
+void igPsx2Image::construct() {
+    igObject::construct();
 }
 
 /* Passes to igMemoryImage's slot 0x2C. */
-void igPsx2Image::vfunc2C() {
-    igMemoryImage::vfunc2C();
+void igPsx2Image::destruct() {
+    igMemoryImage::destruct();
 }
 
 /* Copies other through igMemoryImage's slot 0x54. */
@@ -13815,13 +13815,13 @@ bool igPsx2ScissorExt::getScissorEnable() {
     return _scissorEnable;
 }
 
-/* Stores the scissor rectangle and sends it to the GS layer (func_0023F440). */
+/* Stores the scissor rectangle and sends it to the GS layer (ig_ps2_gs_set_scissor). */
 void igPsx2ScissorExt::vfunc78(int x, int y, int w, int h) {
     _scissorOrgX = x;
     _scissorOrgY = y;
     _scissorWidth = w;
     _scissorHeight = h;
-    func_0023F440(x, y, w, h);
+    ig_ps2_gs_set_scissor(x, y, w, h);
 }
 
 /* Returns the stored scissor rectangle. */
@@ -15563,14 +15563,14 @@ bool igPsx2VisualContext::getDepthWrite() {
     return _bDepthWrite;
 }
 
-extern "C" void func_0023E8F0(int a, int b);
+extern "C" void ig_ps2_gs_set_ztst_zmsk(int a, int b);
 extern int D_003F3200[];
 /* Sends the depth test function, with depth writes masked off when they are disabled (alch210). */
 extern "C" void func_001BD8A0(igPsx2VisualContext* context) {
     if (context->_bDepthWrite == true) {
-        func_0023E8F0(D_003F3200[context->_depthTestFunc], 0);
+        ig_ps2_gs_set_ztst_zmsk(D_003F3200[context->_depthTestFunc], 0);
     } else {
-        func_0023E8F0(D_003F3200[context->_depthTestFunc], 1);
+        ig_ps2_gs_set_ztst_zmsk(D_003F3200[context->_depthTestFunc], 1);
     }
 }
 
@@ -16216,14 +16216,14 @@ void igPsx2ParticleArray::vfunc48(igMetaObject* meta) {
 
 /* Frees the PS2 particle format, waiting for the packet sequence drawing it first when
    synchronised, then the base class's data. */
-void igPsx2ParticleArray::vfunc2C() {
+void igPsx2ParticleArray::destruct() {
     if (_ps2ParticleFormat) {
         if (_bSynchronize && _lSequence) {
             ig_ps2_packet_wait_sequence(1, _lSequence);
         }
         func_0014F610(_ps2ParticleFormat);
     }
-    igParticleArray::vfunc2C();
+    igParticleArray::destruct();
 }
 
 /* Attaches the extension to a PS2 visual context. */
@@ -17751,13 +17751,13 @@ igMetaObject* igPsx2VisualContext::getMeta() {
 }
 
 /* Passes to igObject's slot 0x28. */
-void igPsx2VertexArray1_1::vfunc28() {
-    igObject::vfunc28();
+void igPsx2VertexArray1_1::construct() {
+    igObject::construct();
 }
 
 /* Frees the vertex data: waits for the DMA packet sequence still using it (usage flag 4), then
    frees the buffers (func_001A7C10) and the _vdata table. */
-void igPsx2VertexArray1_1::vfunc2C() {
+void igPsx2VertexArray1_1::destruct() {
     if (_usageFlags & 4) {
         ig_ps2_packet_wait_sequence(1, _lSequence);
     }
@@ -17768,7 +17768,7 @@ void igPsx2VertexArray1_1::vfunc2C() {
         _numVerts = 0;
     }
     func_001C5AC0(this);
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Empty on the PS2. */
@@ -18333,7 +18333,7 @@ int igPsx2VertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArr
 }
 
 /* Releases the vertex stream's PS2 data (slot 0x58). */
-void igPsx2VertexArray2::vfunc2C() {
+void igPsx2VertexArray2::destruct() {
     vfunc58();
 }
 
@@ -18375,8 +18375,8 @@ void igPsx2VertexStream::vfunc38() {
 
 /* After loading: rebuilds the render list from the saved DMA buffer and its header and marks the
    stream configured. */
-void igPsx2VertexStream::vfunc40() {
-    igObject::vfunc40();
+void igPsx2VertexStream::readFilePostProcess() {
+    igObject::readFilePostProcess();
     if (_dmaBuffer && _dmaBufferStruct) {
         _isConfigured = true;
         _renderListHandle = func_00244E80(_dmaBuffer, _dmaBufferStruct);

@@ -202,7 +202,7 @@ struct ActorBase {
     /* 0x166 */ char pad166[2];
     /* 0x168 */ u16 power;
     /* 0x16A */ char pad16A[2];
-    /* 0x16C */ f32 unk16C; /* grows by g_frame_time each frame while the actor is live (func_00396B30) */
+    /* 0x16C */ f32 unk16C; /* grows by g_frame_time each frame while the actor is live (board_actors_frame_update) */
     /* 0x170 */ UnkActorSkill skills[1];
     /* 0x178 */ char unk178[0x40];
     /* 0x1B8 */ s32 unk1B8;
@@ -323,7 +323,7 @@ extern Actor g_board_actors[32];
 
 /* The 0x18 bytes after the actors (actors_init clears them with the actors), one object:
  * script_op_selected_hit reloads `selected` after a store to the attack block. */
-typedef struct UnkActorBlock {
+typedef struct ActorSelection {
     /* 0x00 */ Actor *savedAttacker;
     /* 0x04 */ Actor *savedTarget;
     /* 0x08 */ u8 unk08;
@@ -332,9 +332,9 @@ typedef struct UnkActorBlock {
     /* 0x0B */ u8 current;  /* the current actor's index */
     /* 0x0C */ char pad0C;
     /* 0x0D */ u8 selected;
-} UnkActorBlock;
+} ActorSelection;
 
-extern UnkActorBlock D_00503230;
+extern ActorSelection g_actor_selection;
 
 /* A stack actor (__ct__9ActorBaseFv constructs it) with its id list and its own card data
  * behind it, `info` pointed at `infoData` (script_op_selected_hit, script_op_shop_toggle_sell, battle_side_items_value,

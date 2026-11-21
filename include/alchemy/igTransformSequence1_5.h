@@ -30,7 +30,7 @@ class igVec3fList;
 class igTransformSequence1_5 : public igTransformSequence {
 public:
     IG_DECLARE_META(igTransformSequence1_5)
-    virtual void vfunc40(); /* hand: alch18 */
+    virtual void readFilePostProcess(); /* hand: alch18 */
     virtual bool vfunc54(igMatrix44f& m, long time); /* 0x54 */ /* hand: alch9 */
     virtual bool vfunc5C(igQuaternionf* q, long time); /* 0x5C */ /* hand: alch62, from func_001FDE50 */
     virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 */ /* hand: alch62, from func_001FDF20 */

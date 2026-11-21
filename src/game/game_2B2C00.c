@@ -86,9 +86,9 @@ void func_002B7480(igObject *object);
 void camera_node_set_near(CamNode *node, f32 value);
 void camera_node_set_far(CamNode *node, f32 value);
 void camera_node_set_offset_x(CamNode *node, s32 arg1, s32 arg2, f32 target);
-UnkCamSlots *camera_nodes_init(UnkCamSlots *slots);
-CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-s32 camera_nodes_find(UnkCamSlots *slots, CamNode *node);
+CamNodes *camera_nodes_init(CamNodes *slots);
+CamNode *camera_nodes_get(CamNodes *slots, s32 index);
+s32 camera_nodes_find(CamNodes *slots, CamNode *node);
 void func_002B4C10(CamNode *node, const void *target, s32 arg2, s32 arg3);
 void func_002B4C20(CamNode *node, s32 target, s32 arg2, s32 arg3);
 void anim_node_set_callback(UnkPair *pair, s32 callback, s32 arg);
@@ -411,7 +411,7 @@ extern "C" void camera_node_set_color(CamNode *obj, u8 *color, s32 time, s32 fla
     u16 mode = flags >> 8;
 
     if (!(mode & 0x1028)) {
-        anim_stop_in_range(obj->color, &obj->color2);
+        anim_stop_in_range(obj->color, &obj->borderColor);
     }
     if (time == 0) {
         obj->color[0] = color[0];
@@ -429,7 +429,7 @@ extern "C" {
 void scene_load_matrices(Scene *renderer);
 void scene_set_blend_mode(Scene *renderer, u32 bits);
 void scene_draw_fullscreen_quad(Scene *renderer, u8 *colors, f32 z);
-void func_002B41A0(CamNode *cam);
+void camera_node_draw_border(CamNode *cam);
 }
 
 /* Draws the camera node's line strip (flag 4): offsets the screen by the node's 0x168/0x16C as
@@ -470,7 +470,7 @@ extern "C" void camera_node_draw_points(CamNode *cam) {
         context->setAlphaEnable(true);
         scene_set_blend_mode(g_scene, 0);
         scene_set_blend_mode(g_scene, 0);
-        func_002B41A0(cam);
+        camera_node_draw_border(cam);
     }
 }
 
@@ -487,7 +487,7 @@ void func_001DA0D0(igMatrix44f *m, igVec3f *out);
  * - each edge's two corners are where the moved edge meets its neighbours' (line2d_intersect), and
  *   the four points go to the vertex array at 0x178 in colour 0x188 at depth 318
  *   (vtx_write_points_2d), drawn as a two-primitive strip with depth test 7. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B41A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_draw_border);
 
 /* Returns the screen-shake offset: it swings between 0x190 and 0x19C as the timer at 0x1A8 runs
  * down (handbook 3.6, game53). */
@@ -515,7 +515,7 @@ extern "C" {
 void camera_node_update(CamNode *node);
 }
 /* Empties the six node slots and sets the current number to 0xFFFF; returns the slots. */
-UnkCamSlots *camera_nodes_init(UnkCamSlots *slots) {
+CamNodes *camera_nodes_init(CamNodes *slots) {
     slots->current = 0xFFFF;
     slots->nodes[0] = NULL;
     slots->nodes[1] = NULL;
@@ -529,7 +529,7 @@ UnkCamSlots *camera_nodes_init(UnkCamSlots *slots) {
 
 /* Destroys every node of the slots (camera_node_delete), then frees the slots when `flag` is
  * positive; returns them. */
-extern "C" UnkCamSlots *camera_nodes_delete(UnkCamSlots *slots, s16 flag) {
+extern "C" CamNodes *camera_nodes_delete(CamNodes *slots, s16 flag) {
     if (slots != NULL) {
         s32 i;
         for (i = 0; i < 6; i++) {
@@ -547,7 +547,7 @@ extern "C" UnkCamSlots *camera_nodes_delete(UnkCamSlots *slots, s16 flag) {
 
 /* NonMatching: the game pads the loop's join label after a branch-likely (difference 33's open case); see docs/hard-functions.md */
 /* Draws every node of the slots (camera_node_update) unless the slots are hidden. */
-extern "C" void camera_nodes_update(UnkCamSlots *slots) {
+extern "C" void camera_nodes_update(CamNodes *slots) {
     if (!slots->flag) {
         s32 i;
         for (i = 0; i < 6; i++) {
@@ -559,7 +559,7 @@ extern "C" void camera_nodes_update(UnkCamSlots *slots) {
 }
 
 /* Returns node `index`, NULL from 6. */
-CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index) {
+CamNode *camera_nodes_get(CamNodes *slots, s32 index) {
     if (index < 6) {
         return slots->nodes[index];
     }
@@ -585,7 +585,7 @@ CamNode *camera_nodes_create(CamNode **slots, s32 index) {
 }
 
 /* Misses on the loop induction variable (docs/hard-functions.md). */
-s32 camera_nodes_find(UnkCamSlots *slots, CamNode *node) {
+s32 camera_nodes_find(CamNodes *slots, CamNode *node) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -603,12 +603,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_nodes_select);
 /* Animates the second colour at 0x188 (type 2, four bytes); script_op_4153F0_5 sets it with the
  * value at 0x18C. Its use is not known yet. */
 void func_002B4C10(CamNode *node, const void *target, s32 arg2, s32 arg3) {
-    anim_value_start(&node->color2, target, arg2, 2, arg3);
+    anim_value_start(&node->borderColor, target, arg2, 2, arg3);
 }
 
 /* Animates the int at 0x18C (type 5); its use is not known yet. */
 void func_002B4C20(CamNode *node, s32 target, s32 arg2, s32 arg3) {
-    anim_value_start(&node->unk18C, &target, arg2, 5, arg3);
+    anim_value_start(&node->borderWidth, &target, arg2, 5, arg3);
 }
 
 /* Sets up animation tracking: clears D_0048F840 (the node bit map), sets D_0048F844 to -1 and

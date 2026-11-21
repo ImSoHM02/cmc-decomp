@@ -24,7 +24,7 @@
  * move list (ai_weigh_attack_criteria).
  *
  * The second half holds the decision stages script_op_ai_turn runs one after another
- * (ai_decide_actor_action, ai_decide_retreat_move, func_003CB3E0, ai_decide_queued_order, ai_decide_target_attack, func_003C8560),
+ * (ai_decide_actor_action, ai_decide_retreat_move, ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, func_003C8560),
  * each passing on its result while it is 0xFFFF or below 0x8000: below 0x8000 it is an actor
  * plus an action kind (0x1000 attack, 0x2000 walk, 0x3000 card effect, which ai_choose_attack_move,
  * ai_choose_walk_move and ai_choose_effect_targets then complete), from 0x8000 a final decision (0x8000 + a move
@@ -444,7 +444,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_count_conds_met);
 
 /* Picks a live actor of the other side for actor `index` by `mode` (low nibble): 0 the side's
  * first slot (its master), 1 the nearest by board distance (cell steps), 2 the one with the lowest
- * rank byte (D_005097C0.ranks, indexed by actor). Actors with info bit 4 are skipped. Writes it to
+ * rank byte (g_ai_orders.ranks, indexed by actor). Actors with info bit 4 are skipped. Writes it to
  * `*out` and returns 1, or returns 0 when there is none or the mode is unknown. */
 #ifdef NON_MATCHING
 extern "C" s32 ai_pick_enemy(BattleAI *ai, u8 index, u8 mode, s8 *out) {
@@ -504,8 +504,8 @@ extern "C" s32 ai_pick_enemy(BattleAI *ai, u8 index, u8 mode, s8 *out) {
             best = 0xFFFF;
             for (; i < end; i++, other++) {
                 if ((other->flags & 1) && !other->info->bits10.bit4) {
-                    if (D_005097C0.ranks[i] < best) {
-                        best = D_005097C0.ranks[i];
+                    if (g_ai_orders.ranks[i] < best) {
+                        best = g_ai_orders.ranks[i];
                         pick = i;
                     }
                 }
@@ -2037,7 +2037,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_retreat_move);
  * each target of the other side it tries every attack move on it in the scratch actor
  * D_00502FF0 (a copy of the attacker; actor_set_card and actor_recalc_stats_mode-actor_add_cell_bonus_at give a
  * value), then queues the two attacks by two actors of the same card on that target from
- * different cells whose values differ most (two orders at D_005097C0, D_00509840 reset).
+ * different cells whose values differ most (two orders at g_ai_orders, D_00509840 reset).
  * Returns g_ai_order_count. Which battle this is has not been checked in game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6690);
 
@@ -2098,7 +2098,7 @@ u16 ai_plan_hit_area_walk(BattleAI *ai, u8 index) {
             }
         }
         if (bestMove != 0xFFFF) {
-            memcpy(&D_005097C0, &ai->moves[bestMove], 8);
+            memcpy(&g_ai_orders, &ai->moves[bestMove], 8);
             D_00509840 = 0;
             g_ai_order_count = 1;
         }
@@ -2120,10 +2120,10 @@ s32 board_square_colour(BattleAI *ai, s32 x, s32 y) {
 
 /* ai_decide_queued_order's planner for battle vars.unk149 == 20: scores moves with board_square_colour's
  * checkerboard and the element tables D_00424DD0-D_00424DF0, D_00424BB8 and D_00424BC0, and
- * queues orders at D_005097C0. Returns g_ai_order_count. */
+ * queues orders at g_ai_orders. Returns g_ai_order_count. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6F30);
 
-/* The decision stage for the orders a battle script queued (8 bytes each at D_005097C0, the next
+/* The decision stage for the orders a battle script queued (8 bytes each at g_ai_orders, the next
  * at D_00509840, g_ai_order_count left; script_op_ai_add_order): first a battle-specific planner
  * may queue one (vars.unk149 0: func_003C6690, 4: ai_plan_hit_area_walk, 20: func_003C6F30), then the
  * next order of a live actor that may act becomes a decision: 0x8000 + the index of the move
@@ -2194,14 +2194,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_pick_effect_move);
 /* Rates every live actor that can attack (not card info bit 4, not card 0x115): the damage it would
  * deal from its cell to each live actor of the other side (battle_attack_calc_at), each capped at
  * that target's halfword 0x138, as a percentage of the targets' summed 0x138, stored at
- * D_005097C0 + 0xEE + index; then numbers the actors 1, 2, ... by that percentage, highest first,
- * at D_005097C0 + 0x10E + index (ai_pick_enemy mode 2 picks the lowest number). */
+ * g_ai_orders + 0xEE + index; then numbers the actors 1, 2, ... by that percentage, highest first,
+ * at g_ai_orders + 0x10E + index (ai_pick_enemy mode 2 picks the lowest number). */
 #ifdef NON_MATCHING
 /* Rates every live actor that can attack (not card info bit 4, not card 0x115): the damage it would
  * deal from its cell to each live actor of the other side (battle_attack_calc_at), each capped at
  * that target's halfword 0x138, as a percentage of the targets' summed 0x138, stored at
- * D_005097C0 + 0xEE + index; then numbers the actors 1, 2, ... by that percentage, highest first,
- * at D_005097C0 + 0x10E + index (ai_pick_enemy mode 2 picks the lowest number). */
+ * g_ai_orders + 0xEE + index; then numbers the actors 1, 2, ... by that percentage, highest first,
+ * at g_ai_orders + 0x10E + index (ai_pick_enemy mode 2 picks the lowest number). */
 extern "C" void ai_rank_attackers(void) {
     AttackSideState hit;
     Actor *actor;
@@ -2216,8 +2216,8 @@ extern "C" void ai_rank_attackers(void) {
     s32 bestIndex;
 
     for (i = 0; i < 32; i++) {
-        D_005097C0.attackShare[i] = 0;
-        D_005097C0.ranks[i] = 0;
+        g_ai_orders.attackShare[i] = 0;
+        g_ai_orders.ranks[i] = 0;
     }
     actor = g_board_actors;
     for (i = 0; i < 32; i++, actor++) {
@@ -2251,17 +2251,17 @@ extern "C" void ai_rank_attackers(void) {
                 total += target->maxHp;
             }
         }
-        D_005097C0.attackShare[i] = dealt * 100 / total;
+        g_ai_orders.attackShare[i] = dealt * 100 / total;
     }
     for (i = 0; i < 32; i++) {
         best = 0;
         for (j = 0; j < 32; j++) {
-            if (D_005097C0.ranks[j] == 0 && best < D_005097C0.attackShare[j]) {
-                best = D_005097C0.attackShare[j];
+            if (g_ai_orders.ranks[j] == 0 && best < g_ai_orders.attackShare[j]) {
+                best = g_ai_orders.attackShare[j];
                 bestIndex = j;
             }
         }
-        D_005097C0.ranks[bestIndex] = i + 1;
+        g_ai_orders.ranks[bestIndex] = i + 1;
     }
 }
 #else
@@ -2279,9 +2279,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rank_attackers);
  *   ai->moves (flag bit 2 clear) to a cell whose threat is below their hp, so only actors
  *   with no safe cell left; the highest rank number is the lowest attackShare.
  * - Then up to three picks over all such actors by rank number alone, each through the chooser. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB3E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_exchange_move);
 
-/* Chooses a move for actor `index` for func_003CB3E0 by what it gains against what the other side
+/* Chooses a move for actor `index` for ai_decide_exchange_move by what it gains against what the other side
  * can answer: returns the index in ai->moves of the best-scored live move of the actor, or 0xFFFF
  * when the best score is below 11500.
  * - Per move: its attack's damage (battle_attack_calc_at) as a percent of the target's hp, and the

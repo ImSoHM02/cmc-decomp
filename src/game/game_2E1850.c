@@ -128,7 +128,7 @@ s32 script_op_actor_find_next(void) {
     for (; g_actor_iter < 32; g_actor_iter++) {
         if ((g_board_actors[g_actor_iter].flags & 1) && (g_board_actors[g_actor_iter].flags & 2) &&
             (u8)owner == g_board_actors[g_actor_iter].info->owner) {
-            D_00503230.selected = g_actor_iter;
+            g_actor_selection.selected = g_actor_iter;
             g_script_data.pos += 4;
             return 1;
         }
@@ -372,7 +372,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", script_op_4410D0_85);
 /* Jumps when the current actor's byte 0x152 equals the operand. */
 s32 script_op_4410D0_86(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
 
     if (actor->movePattern == op[2]) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);

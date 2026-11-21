@@ -7457,7 +7457,7 @@ unsigned short igDependencyMetaField::vfunc5C() {
 }
 
 /* Builds the field's two member fields into its field list (func_0012B170). */
-void igDependencyMetaField::vfunc28() {
+void igDependencyMetaField::construct() {
     func_0012B170(_fieldList);
 }
 
@@ -8752,7 +8752,7 @@ unsigned short igCompoundMetaField::vfunc5C() {
 }
 
 /* Runs the empty func_0012F220 on the member field list. */
-void igCompoundMetaField::vfunc28() {
+void igCompoundMetaField::construct() {
     func_0012F220(_fieldList);
 }
 
@@ -9819,7 +9819,7 @@ unsigned short igMemoryDescriptorMetaField::vfunc5C() {
 }
 
 /* Builds the field's member field into its field list (func_001321B0). */
-void igMemoryDescriptorMetaField::vfunc28() {
+void igMemoryDescriptorMetaField::construct() {
     func_001321B0(_fieldList);
 }
 
@@ -11572,7 +11572,7 @@ extern "C" void func_00136910(igArkCore* core) {
         __internalObjectList* children = ig_meta_object_get_children(meta);
         if (children) {
             children->vfunc44();
-            children->vfunc24();
+            children->tearDown();
             igRef<igObject>::release(meta->_children);
             meta->_children = NULL;
         }
@@ -13063,8 +13063,8 @@ void igDirEntry::vfunc6C(igIGBFile* file) {
 }
 
 /* Runs igObject's slot 0x28, then clears the entry's name. */
-void igDirEntry::vfunc28() {
-    igObject::vfunc28();
+void igDirEntry::construct() {
+    igObject::construct();
     ig_named_object_set_name(this, NULL);
 }
 
@@ -13115,7 +13115,7 @@ extern "C" igInfo* func_0013B940(igDirectory* directory, int index);
 
 /* Releases the external directories from the managing resource and clears every info's
    back pointer to this directory. */
-void igDirectory::vfunc2C() {
+void igDirectory::destruct() {
     int i;
     int count;
     if (_managingResource) {
@@ -13130,7 +13130,7 @@ void igDirectory::vfunc2C() {
             info->_directory = NULL;
         }
     }
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* The directory entry whose referenced object is object, or NULL: a binary search of the sorted
@@ -13532,10 +13532,10 @@ extern "C" char D_00429AC0[];
 
 /* Reads the verbose flag from the registry and fills _currentProperties with 13 empty strings
    (one per database section) after sizing the three property lists. */
-void igDriverDatabase::vfunc28() {
+void igDriverDatabase::construct() {
     int i;
     bool verbose;
-    igObject::vfunc28();
+    igObject::construct();
     func_001668A0(D_00470908->_registry, 2, D_00429AC0, &verbose, _verbose, 1);
     _verbose = verbose;
     func_00161BB0(_currentProperties, 13);
@@ -13548,9 +13548,9 @@ void igDriverDatabase::vfunc28() {
 }
 
 extern "C" void func_0013DA40(igDriverDatabase* database);
-void igDriverDatabase::vfunc2C() {
+void igDriverDatabase::destruct() {
     func_0013DA40(this);
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
@@ -15698,16 +15698,16 @@ bool igExternalDirEntry::vfunc9C(void* userLoadFunction) {
 }
 
 /* Runs igDirEntry's slot 0x28, then makes the entry a global object reference. */
-void igExternalDirEntry::vfunc28() {
-    igDirEntry::vfunc28();
+void igExternalDirEntry::construct() {
+    igDirEntry::construct();
     _resolveMethod = kGlobal;
     _refType = kObjectRef;
 }
 
 /* Drops the entry's object (setRef(NULL)), then runs igObject's slot 0x2C. */
-void igExternalDirEntry::vfunc2C() {
+void igExternalDirEntry::destruct() {
     setRef(NULL);
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Takes the object from the file's external directory and records it at the entry's index. */
@@ -17515,7 +17515,7 @@ __internalObjectList::__internalObjectList(igMetaObject* meta, int flag) : igObj
 
 /* __internalObjectList slot 0x24: frees the pointer block back to the list's pool (slot 0xF4)
    and clears _data; does nothing while the class's meta object is registered. */
-void __internalObjectList::vfunc24() {
+void __internalObjectList::tearDown() {
     if (_Meta != NULL && _Meta->isRegistered()) {
         return;
     }
@@ -19449,12 +19449,12 @@ bool igMemoryPool::vfunc54(unsigned int size, int reason) {
 
 /* Registers the pool in the global pool arrays (func_00152400), which hands it its pool handle
    through slot 0x158. */
-void igMemoryPool::vfunc28() {
+void igMemoryPool::construct() {
     func_00152400(this);
 }
 
 /* Clears the pool's entry in the global pool arrays (func_001524F0). */
-void igMemoryPool::vfunc2C() {
+void igMemoryPool::destruct() {
     func_001524F0(this);
 }
 
@@ -22869,7 +22869,7 @@ extern "C" void func_0015E090(void (*function)(igMetaObject*)) {
 /* igMetaObject slot 0x2C: releases the fields the class owns (those past the parent's field
    count, func_0014CEC0, and the inherited slots it replaced), empties the field list and
    releases the children list. */
-void igMetaObject::vfunc2C() {
+void igMetaObject::destruct() {
     if (_parent) {
         func_0014CEC0(_metaFields, func_0015E070(_parent));
         for (int i = func_0015E070(_parent) - 1; i >= 0; i--) {
@@ -22924,7 +22924,7 @@ extern "C" void func_0015E2E0(igMetaObject* meta) {
 
 /* igMetaObject slot 0x40: adds a reference to the children list, the field list and every field
    the class declares itself (_parentMetaObject is this). */
-void igMetaObject::vfunc40() {
+void igMetaObject::readFilePostProcess() {
     if (_children) {
         _children->_refCount++;
     }
@@ -23053,11 +23053,11 @@ void igObject::vfunc10(igObject* source) {
 
 /* Empty hook run at the end of an object's set-up: with 0 for a new object, with 1 for one just
    read (func_0015F110). */
-void igObject::vfunc20(int arg) {
+void igObject::setUp(int arg) {
 }
 
 /* Empty hook; the ark core's shutdown calls it on each class's child list after slot 0x44. */
-void igObject::vfunc24() {
+void igObject::tearDown() {
 }
 
 /* Empty hook the shallow copy (func_001605A0) calls with the source after copying the fields. */
@@ -23081,11 +23081,11 @@ void igObject::vfunc30(bool reset) {
 
 /* Empty hook run while a new object is set up, before slot 0x20; memory pools use it to register
    themselves. */
-void igObject::vfunc28() {
+void igObject::construct() {
 }
 
 /* Empty hook; memory pools use it to unregister themselves from the global pool arrays. */
-void igObject::vfunc2C() {
+void igObject::destruct() {
 }
 
 /* Empty hook run before an object is written to an IGB file (func_0015FBB0). */
@@ -23098,7 +23098,7 @@ void igObject::vfunc38() {
 }
 
 /* Empty hook; igObjectDirEntry's slot 0x84 calls it on the entry's object. */
-void igObject::vfunc40() {
+void igObject::readFilePostProcess() {
 }
 
 /* Empty hook run after an object's fields have been read from a file. */
@@ -23138,8 +23138,8 @@ extern "C" void func_0015EF40(igObject* object, igMetaObject* meta) {
     func_0015F6C0(object);
     func_0015F790(object);
     func_0015F8E0(object);
-    object->vfunc28();
-    object->vfunc20(0);
+    object->construct();
+    object->setUp(0);
     igMetaObject* objectMeta = object->getMeta();
     if (objectMeta) {
         objectMeta->_instanceCount++;
@@ -23176,7 +23176,7 @@ extern "C" void func_0015F110(void* ref, igMetaObject* meta) {
     }
     object->vfunc08(0);
     object->vfunc30(false);
-    object->vfunc20(1);
+    object->setUp(1);
     igMetaObject* objectMeta = object->getMeta();
     if (objectMeta) {
         objectMeta->_instanceCount++;
@@ -23756,9 +23756,9 @@ extern "C" igObjectRef func_00160E40(igObject* object, int mode) {
 }
 
 /* Drops the entry's object (setRef(NULL)), then runs igObject's slot 0x2C. */
-void igObjectDirEntry::vfunc2C() {
+void igObjectDirEntry::destruct() {
     setRef(NULL);
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Shares object entries through the file's entry pool, as igMemoryDirEntry::vfunc60: an entry
@@ -23882,7 +23882,7 @@ void igObjectDirEntry::vfunc80(bool useTypeMeta) {
 
 /* Runs the entry object's slot 0x40. */
 void igObjectDirEntry::vfunc84(igIGBFile* file) {
-    ((igObject*)_ref)->vfunc40();
+    ((igObject*)_ref)->readFilePostProcess();
 }
 
 /* Reads the entry's object at the file's read place and moves the place past it. */
@@ -24350,14 +24350,14 @@ bool igObjectRefArrayMetaField::vfuncB4(igObject* object1, igObject* object2) {
 }
 
 /* Drops the default object (sets it to NULL), then runs igRefMetaField's slot 0x2C. */
-void igObjectRefMetaField::vfunc2C() {
+void igObjectRefMetaField::destruct() {
     func_00163120(this, 0);
-    igRefMetaField::vfunc2C();
+    igRefMetaField::destruct();
 }
 
 /* Runs igMetaField's slot 0x28, then sizes the default block through slot 0x84. */
-void igObjectRefMetaField::vfunc28() {
-    igMetaField::vfunc28();
+void igObjectRefMetaField::construct() {
+    igMetaField::construct();
     vfunc84(NULL);
 }
 
@@ -24882,7 +24882,7 @@ extern "C" void func_001646F0(igPluginHelper* helper) {
 }
 
 /* Hands every loaded plugin library to the library loader's slot 0x58. */
-void igPluginHelper::vfunc24() {
+void igPluginHelper::tearDown() {
     int count = _loadedPlugins->getCount();
     for (int i = 0; i < count; i++) {
         _libraryLoader->vfunc58(((igLibrary**)_loadedPlugins->_data)[i]);
@@ -24975,7 +24975,7 @@ extern "C" void func_00164CA0(igQueue* queue) {
     }
 }
 
-void igQueue::vfunc2C() {
+void igQueue::destruct() {
     func_00164CA0(this);
 }
 
@@ -25227,8 +25227,8 @@ extern "C" int func_00165800() {
     return 1;
 }
 
-void igRegistry::vfunc28() {
-    igObject::vfunc28();
+void igRegistry::construct() {
+    igObject::construct();
     func_00161BB0(_valueTable, 0x100);
 }
 
@@ -26042,13 +26042,13 @@ extern "C" igDirectory* func_00168400(igResource* resource) {
    _loadThread. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168570);
 
-void igResource::vfunc2C() {
+void igResource::destruct() {
     if (_asyncLoadState == 1) {
         func_00168570(this);
     }
     _alignmentStrings = NULL;
     _alignmentValues = NULL;
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 extern "C" igDirectory* func_00168D40(igResource* resource, igIGBFile* file);
@@ -26483,14 +26483,14 @@ unsigned short igStringArrayMetaField::vfunc5C() {
 }
 
 /* Drops the default string (sets it to NULL), then runs igRefMetaField's slot 0x2C. */
-void igStringMetaField::vfunc2C() {
+void igStringMetaField::destruct() {
     func_0016A420(this, NULL);
-    igRefMetaField::vfunc2C();
+    igRefMetaField::destruct();
 }
 
 /* Runs igMetaField's slot 0x28, then sizes the default block through slot 0x84. */
-void igStringMetaField::vfunc28() {
-    igMetaField::vfunc28();
+void igStringMetaField::construct() {
+    igMetaField::construct();
     vfunc84(NULL);
 }
 
@@ -27282,13 +27282,13 @@ extern "C" void func_0016C2A0(void* block) {
     func_0014F660(block);
 }
 
-void igStringRefList::vfunc2C() {
+void igStringRefList::destruct() {
     int count = _count;
     for (int i = 0; i < count; i++) {
         ((igStringRef*)_data)[i] = (const char*)NULL;
     }
     _count = 0;
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Sets the string list's count: shrinking drops the strings cut off, growing adds NULL strings. */
@@ -27886,7 +27886,7 @@ void igThreadManager::vfunc5C(igThread* thread) {
     _sema->vfunc74();
 }
 
-void igThreadManager::vfunc28() {
+void igThreadManager::construct() {
     _sema->vfunc54();
 }
 
@@ -31719,7 +31719,7 @@ void igStackMemoryPool::setPoolIndex(int arg) {
 
 /* Sets the queue's semaphores up: the insert and remove locks, and the count semaphore (initial
    count 0, no practical maximum) that counts the queued items. */
-void igStandardQueue::vfunc28() {
+void igStandardQueue::construct() {
     _insertLock->vfunc54();
     _removeLock->vfunc54();
     _queueSema->setInitCount(0);
@@ -31728,11 +31728,11 @@ void igStandardQueue::vfunc28() {
 }
 
 /* Frees the ring buffer when it exists, then runs igQueue's slot 0x2C. */
-void igStandardQueue::vfunc2C() {
+void igStandardQueue::destruct() {
     if (vfunc5C()) {
         vfunc58();
     }
-    igQueue::vfunc2C();
+    igQueue::destruct();
 }
 
 /* Allocates the ring buffer of _capacity item pointers from the queue's pool. */
@@ -33232,13 +33232,13 @@ struct SemaParam {
 extern "C" SemaParam D_003F06C0;
 extern "C" int CreateSema(SemaParam* param);
 
-void igPsx2IopRpcConnection::vfunc28() {
+void igPsx2IopRpcConnection::construct() {
     _sifData = func_00160BA0(this, 0x28);
     SemaParam param = D_003F06C0;
     _sema = CreateSema(&param);
 }
 
-void igPsx2IopRpcConnection::vfunc2C() {
+void igPsx2IopRpcConnection::destruct() {
     if (_dataMemory) {
         WaitSema(_sema);
         func_00160D80(this, _dataMemory);
@@ -33336,10 +33336,10 @@ extern "C" void func_00189550(int semaId) {
     iSignalSema(semaId);
 }
 
-/* Returns the current clock in nanoseconds (func_00260E70). */
+/* Returns the current clock in nanoseconds (ig_ps2_timer_get_nanoseconds). */
 long igPsx2LongTimer::vfunc8C() {
     long value;
-    func_00260E70(&value);
+    ig_ps2_timer_get_nanoseconds(&value);
     return value;
 }
 
@@ -33476,8 +33476,8 @@ void igPsx2Media::vfunc0C() {
 }
 
 /* Runs igObject's slot 0x20, then func_0014DFB0 on the media. */
-void igPsx2Media::vfunc20(int arg) {
-    igObject::vfunc20(arg);
+void igPsx2Media::setUp(int arg) {
+    igObject::setUp(arg);
     func_0014DFB0(this);
 }
 
@@ -34034,7 +34034,7 @@ bool igPsx2Thread::vfunc54(igThread* other) {
 
 /* Allocates the thread's stack from its own pool at the alignment of slot 0xA0, then calls slot
    0x60 of the done semaphore with 0. */
-void igPsx2Thread::vfunc28() {
+void igPsx2Thread::construct() {
     unsigned short align = vfuncA0();
     _stack = func_00160BE0(this, _stackSize, align);
     _threadDoneSema->setInitCount(0);
@@ -34376,7 +34376,7 @@ int igPsx2Thread::vfuncA4() {
 }
 
 /* Frees the thread's stack back to the thread's pool unless the user supplied it. */
-void igThread::vfunc2C() {
+void igThread::destruct() {
     if (!_userStack && _stack) {
         func_00160D80(this, _stack);
     }
@@ -34446,11 +34446,11 @@ bool igPsx2Semaphore::vfunc5C() {
 }
 
 /* Deletes the kernel semaphore when it exists, then runs igObject's slot 0x2C. */
-void igPsx2Semaphore::vfunc2C() {
+void igPsx2Semaphore::destruct() {
     if (vfunc5C()) {
         vfunc58();
     }
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Slot 0x50: returns igPsx2Media's meta object. */
@@ -34564,7 +34564,7 @@ igMetaObject* igPsx2File::getMeta() {
 }
 
 /* Starts the file with the global device prefix D_00470C78. */
-void igPsx2File::vfunc28() {
+void igPsx2File::construct() {
     _prefix = D_00470C78;
 }
 
@@ -34617,16 +34617,16 @@ igMetaObject* igMallocMemoryPool::getMeta() {
 }
 
 /* Counts the pool in the live malloc pool count D_0046E9C4, then registers it as the base does. */
-void igMallocMemoryPool::vfunc28() {
+void igMallocMemoryPool::construct() {
     D_0046E9C4++;
-    igMemoryPool::vfunc28();
+    igMemoryPool::construct();
 }
 
 /* Takes the pool off the live malloc pool count D_0046E9C4, then unregisters it as the base
    does. */
-void igMallocMemoryPool::vfunc2C() {
+void igMallocMemoryPool::destruct() {
     D_0046E9C4--;
-    igMemoryPool::vfunc2C();
+    igMemoryPool::destruct();
 }
 
 /* Does nothing: a malloc pool has no memory of its own to reset. */
@@ -34785,7 +34785,7 @@ igMetaObject* igThread::getMeta() {
 
 /* Allocates the thread's stack of _stackSize bytes from the thread's own pool, at the alignment
    of slot 0xA0. */
-void igThread::vfunc28() {
+void igThread::construct() {
     unsigned short align = vfuncA0();
     _stack = func_00160BE0(this, _stackSize, align);
 }
@@ -35227,8 +35227,8 @@ igMetaObject* igSemaphore::getMeta() {
     return _Meta;
 }
 
-void igSemaphore::vfunc2C() {
-    igObject::vfunc2C();
+void igSemaphore::destruct() {
+    igObject::destruct();
 }
 
 /* Slot 0x50: returns igMemoryDescriptorMetaField's meta object. */

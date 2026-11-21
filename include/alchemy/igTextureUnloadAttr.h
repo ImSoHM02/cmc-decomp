@@ -21,7 +21,7 @@ public:
     virtual int vfunc74(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
     virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
     virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void setTexture(igTextureAttr* texture); /* 0x78 */ /* hand: alch12 */
     igTextureAttr* _texture; /* 0x0C igObjectRefMetaField */

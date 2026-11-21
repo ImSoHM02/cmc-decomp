@@ -18,7 +18,7 @@ class igCapabilityManager; /* hand: rename33 */
 class igAttr : public igObject {
 public:
     IG_DECLARE_META(igAttr)
-    virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
     virtual void vfunc30(bool reset); /* 0x30 */ /* hand: alch5 */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void apply(igVisualContext* context); /* 0x58 applies the attribute to the context */ /* hand: igref1 */

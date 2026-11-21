@@ -38,20 +38,20 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkKeyHeader` | 0x1 | A key's header byte: its value type (0-3) and the byte count of its data. |
-| `UnkKeyInfo` | 0x8 | What anim2d_key_read_format3 and anim2d_key_read_format7 read in front of a key's value. |
-| `UnkKeyArg` | 0x8 | What anim2d_key_read_format4 and anim2d_key_read_format6 read in front of a key's value, by key type. |
-| `UnkKey` | 0x14 | A key read from a script stream (anim2d_key_read): format 0-7 picks the reader. |
+| `Anim2DKeyHeader` | 0x1 | A key's header byte: its value type (0-3) and the byte count of its data. |
+| `Anim2DKeyInfo` | 0x8 | What anim2d_key_read_format3 and anim2d_key_read_format7 read in front of a key's value. |
+| `Anim2DKeyArg` | 0x8 | What anim2d_key_read_format4 and anim2d_key_read_format6 read in front of a key's value, by key type. |
+| `Anim2DKey` | 0x14 | A key read from a script stream (anim2d_key_read): format 0-7 picks the reader. |
 | `UnkBuffer` | 0xC | A 0xC-byte object that owns an allocation at 0x08 (func_00370EC0 to func_00370F60). |
-| `UnkSoundReq` | 0x1C | The file request (game_3B8680's FileReq) anim2d_res_acquire and anim2d_res_request_load pass to the file queue g_file_queue: file table and index, the loaded data at 0x0C. |
 | `UnkDriverInfo` | 0x2C | The first loaded request of the file queue, as file_queue_get_waiting copies it (only its priority is read). |
-| `UnkVec4f` |  | (no comment yet) |
 
 Game headers it includes:
 
-- [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnitWave`, `Layer2DUnit`, `Layer2D`.
+- [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `ColorChannel`, `UnitWave`, `Layer2DUnit`, `Layer2D`.
 - [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
 - [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2DInst`, `Anim2DGroupFrame`, `Anim2DGroup`, `Anim2DXform`, `Anim2D`, `Anim2DMgr`.
+- [`game/clock.h`](../../include/game/clock.h): no types.
+- [`game/filequeue.h`](../../include/game/filequeue.h): `FileReq`, `FileQueue`.
 
 ## Globals
 
@@ -59,7 +59,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 
 | Global | Address | Comment |
 |---|---|---|
-| `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
 | `g_anim2d` | `0x503A40` | (no comment yet) |
 | `g_anim2d_res_tables` | `0x503A50` | (no comment yet) |
 | `g_anim2d_res_bases` | `0x503B50` | (no comment yet) |

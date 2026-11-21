@@ -22,7 +22,7 @@
 
 /* The colour as the word scene_set_clear_color takes. */
 typedef union ColorWord {
-    UnkColor color;
+    ColorRGBA color;
     u32 word;
 } ColorWord;
 
@@ -53,10 +53,10 @@ void board_set_grid(Board *board, s32 index);
 void board_show(Board *board, s32 on);
 void board_show_part(Board *board, s32 arg1);
 void board_hide_part(Board *board, s32 arg1);
-void board_set_color(Board *board, UnkColor *color, s32 arg2, s32 arg3);
+void board_set_color(Board *board, ColorRGBA *color, s32 arg2, s32 arg3);
 void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3);
-void func_0035EA20(Board *board, UnkColor *color, s32 arg2, s32 arg3);
-void board_entry_set_color(Board *board, s32 i, UnkColor *color, s32 arg3, s32 arg4);
+void func_0035EA20(Board *board, ColorRGBA *color, s32 arg2, s32 arg3);
+void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 arg3, s32 arg4);
 void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4);
 void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 on);
@@ -91,7 +91,7 @@ void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
 s32 xform_is_animating(CamNode *node);
 void entry_chain_resume(StageEntry *entry);
 void entry_chain_pause(StageEntry *entry);
-void stage_light_set_color_rgb(void *obj, UnkColor *color, s32 arg2, s32 arg3);
+void stage_light_set_color_rgb(void *obj, ColorRGBA *color, s32 arg2, s32 arg3);
 void stage_light_set_direction(void *obj, f32 arg1, f32 arg2, f32 arg3);
 void scene_set_clear_color(void **set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
@@ -634,7 +634,7 @@ s32 script_op_board_set_color(void) {
     u8 a = op[3];
     s32 arg2 = (u16)(op[4] | (op[5] << 8));
     s32 arg3 = (u16)(op[6] | (op[7] << 8));
-    UnkColor color;
+    ColorRGBA color;
 
     color.r = op[0];
     color.g = g;
@@ -669,7 +669,7 @@ s32 script_op_415540_28(void) {
     u8 b = op[2];
     s32 arg2 = (u16)(op[3] | (op[4] << 8));
     s32 arg3 = (u16)(op[5] | (op[6] << 8));
-    UnkColor color;
+    ColorRGBA color;
 
     color.r = op[0];
     color.g = g;
@@ -784,7 +784,7 @@ s32 script_op_board_slots_set_color(void) {
     s32 last = op[1];
     s32 arg2 = (u16)(op[6] | (op[7] << 8));
     s32 arg3 = (u16)(op[8] | (op[9] << 8));
-    UnkColor color;
+    ColorRGBA color;
 
     color.r = op[2];
     color.g = op[3];
@@ -838,7 +838,7 @@ s32 script_op_board_apply_size(void) {
         Board *board = g_board;
         void *obj = g_light_set[board->lightIndex];
         BoardGrid *size = board->grids[board->gridIndex];
-        UnkColor color;
+        ColorRGBA color;
         ColorWord color2;
 
         color.r = size->lightColor.r;

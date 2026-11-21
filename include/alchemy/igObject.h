@@ -32,17 +32,17 @@ public:
        overrides pair up the same way (igVisualContext joins its list in 0x20 and leaves it in
        0x24, igMemoryPool registers in 0x28 and unregisters in 0x2C, igThread allocates its
        stack in 0x28 and frees it in 0x2C). Our names, not Alchemy's (no strings). */
-    virtual void vfunc20(int arg); /* 0x20 setUp: last step of an object's set-up: arg 0 for a new object (func_0015EF40, after 0x28), 1 for one just read (func_0015F110); igVisualContext and igAttrStackManager join their global lists, traversals take their function tables */ /* hand: alch23, igNode's override passes a1 on and tests it */
-    virtual void vfunc24(); /* 0x24 tearDown: the first hook ig_object_release runs (after 0x44, before 0x2C); igVisualContext and igAttrStackManager leave the lists 0x20 joined */
-    virtual void vfunc28(); /* 0x28 construct: run only on a new object (func_0015EF40, after the field defaults, before 0x20(0)); overrides set defaults or derived fields, igMemoryPool registers itself, igThread allocates its stack */
-    virtual void vfunc2C(); /* 0x2C destruct: run by ig_object_release after 0x24, before the fields are freed, on read objects too; overrides drop owned references and context data, igMemoryPool unregisters itself, igThread frees its stack */
+    virtual void setUp(int arg); /* 0x20 setUp: last step of an object's set-up: arg 0 for a new object (func_0015EF40, after 0x28), 1 for one just read (func_0015F110); igVisualContext and igAttrStackManager join their global lists, traversals take their function tables */ /* hand: alch23, igNode's override passes a1 on and tests it */
+    virtual void tearDown(); /* 0x24 tearDown: the first hook ig_object_release runs (after 0x44, before 0x2C); igVisualContext and igAttrStackManager leave the lists 0x20 joined */
+    virtual void construct(); /* 0x28 construct: run only on a new object (func_0015EF40, after the field defaults, before 0x20(0)); overrides set defaults or derived fields, igMemoryPool registers itself, igThread allocates its stack */
+    virtual void destruct(); /* 0x2C destruct: run by ig_object_release after 0x24, before the fields are freed, on read objects too; overrides drop owned references and context data, igMemoryPool unregisters itself, igThread frees its stack */
     /* 0x30 placeholder: ParticleInfo's override clears its curves when `reset` is set and calls
        this one first (hand: alchfix1) */
     virtual void vfunc30(bool reset);
     virtual void vfunc34(); /* 0x34 placeholder, signature unknown */
     virtual void vfunc38(); /* 0x38 placeholder, signature unknown */
     virtual void vfunc3C(); /* 0x3C placeholder, signature unknown */
-    virtual void vfunc40(); /* 0x40 readFilePostProcess (avname2): run on each object of a read IGB file by the file's post-process (igIGBFile 0x70, func_0014BCF0, igObjectDirEntry 0x84), which the file's _readFilePostProcessedState and _autoReadFilePostProcessState gate; overrides derive state from the read fields */
+    virtual void readFilePostProcess(); /* 0x40 readFilePostProcess (avname2): run on each object of a read IGB file by the file's post-process (igIGBFile 0x70, func_0014BCF0, igObjectDirEntry 0x84), which the file's _readFilePostProcessedState and _autoReadFilePostProcessState gate; overrides derive state from the read fields */
     virtual void vfunc44(); /* 0x44 placeholder, signature unknown */
     virtual void vfunc48(igMetaObject* meta); /* 0x48 called with a class _Meta like 0x4C (igVertexArray1_1::vfuncE0 on the new array and on this); no override reads it */ /* hand: sig15 */
     virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: sig3, overrides compare meta with a class _Meta */

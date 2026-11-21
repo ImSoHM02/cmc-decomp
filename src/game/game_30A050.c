@@ -384,7 +384,7 @@ u16 msg_buf_get_u16(MsgBuf *buf) {
  * the first digit. A value too large for the count shows as all '?' with 0x800, else all nines.
  * The alignment is flags & 0x300: 0 writes each leading zero as the code bytes 2, 0, 0x100 keeps
  * the zeros, 0x200 drops them (left-aligned). With 0x80 the end code 0x1F follows. */
-INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030B290);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_buf_put_signed_number);
 
 /* Compiles message bytes `src` (msg_line_compile) and appends the compiled line without its end
  * code. */

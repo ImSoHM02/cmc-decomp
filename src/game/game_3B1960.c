@@ -352,7 +352,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum);
  *   script_op_player_first_actor_level, script_op_player_field_actor_list, battle_obj_load_msg),
  *   returning 0x80; when it has ended, sets each such actor's 0x15C to its share, clears the sum,
  *   refreshes the panels and returns 0x81. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_11);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum_transfer);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_12);
 
@@ -431,7 +431,7 @@ s32 script_op_menu_actor_make_current(void) {
     u8 id = D_004933B0[g_actor_set.menu.index];
     Actor *actor = &g_board_actors[id];
     if (actor->flags & 1) {
-        D_00503230.current = id;
+        g_actor_selection.current = id;
         flag_set(0x4A9);
     } else {
         flag_clear(0x4A9);
@@ -905,7 +905,7 @@ s32 script_op_menu_actor_jump_if_live(void) {
     u8 id = D_004933B0[g_actor_set.menu.index];
     Actor *actor = &g_board_actors[id];
     if (actor->flags & 1) {
-        D_00503230.current = id;
+        g_actor_selection.current = id;
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -1089,16 +1089,16 @@ extern "C" s32 script_op_select_highest_counter(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 best = 0;
 
-    D_00503230.selected = 0xFF;
+    g_actor_selection.selected = 0xFF;
     for (i = 0; i < 32; i++) {
         if (g_board_actors[i].flags & 1) {
             if (best < g_board_actors[i].info->scriptCounter) {
                 best = g_board_actors[i].info->scriptCounter;
-                D_00503230.selected = i;
+                g_actor_selection.selected = i;
             }
         }
     }
-    if (D_00503230.selected == 0xFF) {
+    if (g_actor_selection.selected == 0xFF) {
         g_script_data.pos += 2;
     } else {
         g_script_data.pos = (s16)((op[1] << 8) | op[0]);
@@ -1131,9 +1131,9 @@ extern "C" s32 script_op_actor_set_info_bit7(void) {
     Actor *actor;
 
     if (which == 0xFD) {
-        actor = &g_board_actors[D_00503230.selected];
+        actor = &g_board_actors[g_actor_selection.selected];
     } else if (which == 0xFE) {
-        actor = &g_board_actors[D_00503230.current];
+        actor = &g_board_actors[g_actor_selection.current];
     } else {
         actor = &g_board_actors[which];
     }
@@ -1147,7 +1147,7 @@ extern "C" s32 script_op_actor_set_info_bit7(void) {
 }
 
 /* Script opcode: picks the actor in slots 1-15 (flag bit 0 set, info bit 4 clear) with the
- * lowest byte at D_005097C0.ranks[slot], then skips the 2-byte operand when its info word 8
+ * lowest byte at g_ai_orders.ranks[slot], then skips the 2-byte operand when its info word 8
  * is above 0, else jumps by it. */
 extern "C" s32 script_op_jump_if_top_ranked_down(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1161,8 +1161,8 @@ extern "C" s32 script_op_jump_if_top_ranked_down(void) {
     found = best;
     actor = D_004FEC70;
     for (i = 1; i < 16; i++, actor++) {
-        if ((actor->flags & 1) && !actor->info->bits10.bit4 && best > D_005097C0.ranks[i]) {
-            best = D_005097C0.ranks[i];
+        if ((actor->flags & 1) && !actor->info->bits10.bit4 && best > g_ai_orders.ranks[i]) {
+            best = g_ai_orders.ranks[i];
             found = i;
         }
     }

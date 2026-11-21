@@ -22,7 +22,7 @@ public:
         PORT1 = 2,
         ALL = 65535,
     };
-    void vfunc24(); /* 0x24 igObject's: clears the file's initialised flag of a valid manager */ /* hand: alch2 */
+    void tearDown(); /* 0x24 igObject's: clears the file's initialised flag of a valid manager */ /* hand: alch2 */
     virtual void init(igWindow* window); /* 0x58: loads the IRXs, opens the multitap and every pad port */ /* hand: alch2 */
     virtual int getMaxControllers(); /* 0x5C: 2, 5 with one multitap, 8 with both */ /* hand: alch2 */
     MultitapPort _multitap; /* 0x0C igEnumMetaField enum MultitapPort */

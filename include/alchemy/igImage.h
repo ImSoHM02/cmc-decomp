@@ -22,7 +22,7 @@ class igFile; /* hand: sig14 */
 class igImage : public igObject {
 public:
     IG_DECLARE_META(igImage)
-    virtual void vfunc2C(); /* 0x2C override; signature from igObject (func_001A2750) */ /* hand: alch31 */
+    virtual void destruct(); /* 0x2C override; signature from igObject (func_001A2750) */ /* hand: alch31 */
     virtual void vfunc3C(); /* 0x3C */ /* hand: alch19 */
     virtual void vfunc54(igImage* other, bool flag); /* 0x54 copy from other (other == this makes the pixels local) */ /* hand: alch34 */
     virtual void vfunc58(igImage* source, int x, int y, int width, int height); /* hand: rename35 */ /* 0x58 copies a width x height block of source at (x, y) (game65, from texture_cut_image) */
@@ -47,7 +47,7 @@ public:
     virtual void vfuncA4(int* bytesPerRow); /* 0xA4 hand: alch105, called by func_001A27B0 to adjust the row size; empty in igImage */
     virtual bool vfuncA8(igFile* file); /* 0xA8 (bool: alch325, vfunc7C masks it andi 0xFF) reads the image header words (px/py/format/order through the file's slot 0x64, the pixels into a func_00160BE0 buffer), closes it through 0x60, fills the derived sizes; returns 1 (igPsx2Image also releases the file) */ /* hand: rename24 */
     virtual bool vfuncAC() = 0; /* 0xAC */ /* hand: alch8; bool: alch65, daddiu for the 1 */
-    virtual void vfunc40(); /* 40: func_001A34B0 (vtab2) */
+    virtual void readFilePostProcess(); /* 40: func_001A34B0 (vtab2) */
     unsigned int _px; /* 0x08 igUnsignedIntMetaField */
     unsigned int _py; /* 0x0C igUnsignedIntMetaField */
     unsigned int _pz; /* 0x10 igUnsignedIntMetaField */

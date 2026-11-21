@@ -26,7 +26,7 @@ public:
     IG_DECLARE_META(igSorter)
     virtual igDisplayListAttr* vfunc54(igAttrStackManager* attrStack); /* 0x54 */ /* hand: alch9; alch417: builds _dlist once and returns it */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc20(int arg); /* 20: func_00228ED0 (vtab1) */
+    virtual void setUp(int arg); /* 20: func_00228ED0 (vtab1) */
     igRef<igDisplayListAttr> _dlist; /* 0x08 igObjectRefMetaField (hand: alch47, from igSorter::arkRegisterFields; ctor6, counted reference) */
     /* hand: alch135, from igSorter::arkRegisterFields (names, offsets, metas); ctor6: the 0x2C-0x7C names and igRef types (members instantiateVtable constructs out of line). */
     int _mode; /* 0x0C */

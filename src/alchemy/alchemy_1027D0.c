@@ -4745,8 +4745,8 @@ void igAttr::setCachedUnitID(short unitID) {
 
 /* Slot 0x40: igObject's 0x40, then clears `_cachedUnitID` and copies the class's attribute index
    (meta `_id`) into `_cachedAttrIndex`. */
-void igAttr::vfunc40() {
-    igObject::vfunc40();
+void igAttr::readFilePostProcess() {
+    igObject::readFilePostProcess();
     _cachedUnitID = 0;
     _cachedAttrIndex = getMeta()->_id;
 }
@@ -4886,11 +4886,11 @@ static igBlendEquationExt* sBlendEquationExt;
 
 /* Slot 0x2C: when this is the last live igBlendFunctionAttr, forgets the cached blend-equation
    extension; then igObject's 0x2C. */
-void igBlendFunctionAttr::vfunc2C() {
+void igBlendFunctionAttr::destruct() {
     if (!func_0015D920(getMeta(), true)) {
         sBlendEquationExt = NULL;
     }
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Slot 0x50: returns igBlendFunctionAttr's meta object. */
@@ -4941,8 +4941,8 @@ void igBlendFunctionAttr::setCachedUnitID(short unitID) {
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_blendStage`. */
-void igBlendFunctionAttr::vfunc40() {
-    igAttr::vfunc40();
+void igBlendFunctionAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     igAttr::setCachedUnitID(_blendStage);
 }
 
@@ -5019,16 +5019,16 @@ void igClearAttr::readFromContext(igVisualContext* context) {
 
 /* Slot 0x28: igObject's 0x28, then packs `_color` into `_colorPacked` and copies `_depth` to
    `_depthF`. */
-void igClearAttr::vfunc28() {
-    igObject::vfunc28();
+void igClearAttr::construct() {
+    igObject::construct();
     _colorPacked = func_001DC8D0(&_color, 1);
     _depthF = _depth;
 }
 
 /* Slot 0x40: igAttr's 0x40, then packs `_color` into `_colorPacked` and copies `_depth` to
    `_depthF`. */
-void igClearAttr::vfunc40() {
-    igAttr::vfunc40();
+void igClearAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     _colorPacked = func_001DC8D0(&_color, 1);
     _depthF = _depth;
 }
@@ -5050,14 +5050,14 @@ void igClippingStateAttr::setEnabled(bool enabled) {
 }
 
 /* Slot 0x28: igObject's 0x28, then packs `_color` into `_colorPacked`. */
-void igColorAttr::vfunc28() {
-    igObject::vfunc28();
+void igColorAttr::construct() {
+    igObject::construct();
     _colorPacked = func_001DC8D0(&_color, 1);
 }
 
 /* Slot 0x40: igAttr's 0x40, then packs `_color` into `_colorPacked`. */
-void igColorAttr::vfunc40() {
-    igAttr::vfunc40();
+void igColorAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     _colorPacked = func_001DC8D0(&_color, 1);
 }
 
@@ -5667,8 +5667,8 @@ void igGeometryAttr1_5::vfunc80(igVec3f* min, igVec3f* max) {
 
 /* Slot 0x40: moves the old `_dPdt` and `_dPds` lists into the vertex array (format bits 0x400000
    and 0x800000) and drops the lists. */
-void igGeometryAttr1_5::vfunc40() {
-    igAttr::vfunc40();
+void igGeometryAttr1_5::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     if (_dPds || _dPdt) {
         unsigned int format = *_vertexArray->vfunc5C();
         if (_dPdt) {
@@ -5790,7 +5790,7 @@ extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context)
             it = (igGeometryAttr**)list->_data;
             end = it + list->_count;
             for (; it < end; it++) {
-                (*it)->_vertexArray->vfunc2C();
+                (*it)->_vertexArray->destruct();
             }
         }
     } else {
@@ -5835,9 +5835,9 @@ void igGeometrySetAttr::vfunc6C(igVisualContext* context) {
 }
 
 /* Slot 0x2C: frees its context data (slot 0x68), then igObject's 0x2C. */
-void igGeometrySetAttr::vfunc2C() {
+void igGeometrySetAttr::destruct() {
     releaseContextData();
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Slot 0x68: frees each geometry attribute's context data and the render list, then forgets the
@@ -5912,9 +5912,9 @@ void igLightAttr::releaseContextData() {
 }
 
 /* Slot 0x2C: frees its light (slot 0x68), then igObject's 0x2C. */
-void igLightAttr::vfunc2C() {
+void igLightAttr::destruct() {
     releaseContextData();
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Slot 0x60 (readFromContext): reads nothing back; marks the light unplaced and changed so the
@@ -6253,9 +6253,9 @@ void igRenderListAttr::readFromContext(igVisualContext* context) {
 }
 
 /* Slot 0x2C: frees the render list (slot 0x68), then igObject's 0x2C. */
-void igRenderListAttr::vfunc2C() {
+void igRenderListAttr::destruct() {
     releaseContextData();
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Slot 0x68: gives the render-list handle back to the context and forgets both. */
@@ -6350,8 +6350,8 @@ void igTexGenMatrixAttr::setCachedUnitID(short unitID) {
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
-void igTexGenMatrixAttr::vfunc40() {
-    igAttr::vfunc40();
+void igTexGenMatrixAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     igAttr::setCachedUnitID(_unitID);
 }
 
@@ -6420,11 +6420,11 @@ void igTextureAttr::readFromContext(igVisualContext* context) {
 }
 
 /* Slot 0x40: an `_imageCount` of 0 becomes 1, then igAttr's 0x40. */
-void igTextureAttr::vfunc40() {
+void igTextureAttr::readFilePostProcess() {
     if (!_imageCount) {
         _imageCount = 1;
     }
-    igAttr::vfunc40();
+    igAttr::readFilePostProcess();
 }
 
 /* Slot 0x58 (apply): makes the context's texture from the images when there is no `_texId` yet
@@ -6444,9 +6444,9 @@ igImage* igTextureAttr::getImage(int level) {
 }
 
 /* Slot 0x2C: frees its texture (slot 0x68), then igObject's 0x2C. */
-void igTextureAttr::vfunc2C() {
+void igTextureAttr::destruct() {
     releaseContextData();
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Slot 0x68: frees `_texId` in the context it was made in and forgets both. */
@@ -6508,8 +6508,8 @@ void igTextureBindAttr::unitIDInvariance(igTextureBindAttr* attr) {
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
-void igTextureBindAttr::vfunc40() {
-    igAttr::vfunc40();
+void igTextureBindAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     igAttr::setCachedUnitID(_unitID);
 }
 
@@ -6553,8 +6553,8 @@ void igTextureCoordSourceAttr::unitIDInvariance(igTextureCoordSourceAttr* attr) 
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
-void igTextureCoordSourceAttr::vfunc40() {
-    igAttr::vfunc40();
+void igTextureCoordSourceAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     igAttr::setCachedUnitID(_unitID);
 }
 
@@ -6604,8 +6604,8 @@ void igTextureCubeAttr::apply(igVisualContext* context) {
 }
 
 /* Slot 0x2C: igTextureAttr's. */
-void igTextureCubeAttr::vfunc2C() {
-    igTextureAttr::vfunc2C();
+void igTextureCubeAttr::destruct() {
+    igTextureAttr::destruct();
 }
 
 /* Mode 1 drops the six cube faces; mode 2 calls 0x113D50 on the attribute. */
@@ -6639,8 +6639,8 @@ void igTextureFunctionAttr::setCachedUnitID(short unitID) {
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
-void igTextureFunctionAttr::vfunc40() {
-    igAttr::vfunc40();
+void igTextureFunctionAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     igAttr::setCachedUnitID(_unitID);
 }
 
@@ -6653,8 +6653,8 @@ extern "C" void func_00114520() {
 
 /* Slot 0x28: igObject's 0x28, then the defaults: texture and previous-stage arguments, a COMBINE2
    stage on colour and alpha. */
-void igTextureFunctionAttr::vfunc28() {
-    igObject::vfunc28();
+void igTextureFunctionAttr::construct() {
+    igObject::construct();
     _arg0 = IG_MULTITEXTURE_ARGUMENT_TEXTURE;
     _arg1 = IG_MULTITEXTURE_ARGUMENT_PREV_STAGE_OUTPUT;
     _type = IG_MULTITEXTURE_STAGE_COMBINE2;
@@ -6666,11 +6666,11 @@ static igMultiTextureExt* sMultiTextureExt;
 
 /* Slot 0x2C: when this is the last live igTextureFunctionAttr, forgets the cached multitexture
    extension; then igObject's 0x2C. */
-void igTextureFunctionAttr::vfunc2C() {
+void igTextureFunctionAttr::destruct() {
     if (!func_0015D920(getMeta(), true)) {
         sMultiTextureExt = NULL;
     }
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Slot 0x50: returns igTextureFunctionAttr's meta object. */
@@ -6803,8 +6803,8 @@ void igTextureMatrixAttr::unitIDInvariance(igTextureMatrixAttr* attr) {
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
-void igTextureMatrixAttr::vfunc40() {
-    igAttr::vfunc40();
+void igTextureMatrixAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     igAttr::setCachedUnitID(_unitID);
 }
 
@@ -6849,8 +6849,8 @@ void igTextureMatrixStateAttr::apply(igVisualContext* context) {
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
-void igTextureMatrixStateAttr::vfunc40() {
-    igAttr::vfunc40();
+void igTextureMatrixStateAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     igAttr::setCachedUnitID(_unitID);
 }
 
@@ -6889,8 +6889,8 @@ void igTextureStateAttr::apply(igVisualContext* context) {
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
-void igTextureStateAttr::vfunc40() {
-    igAttr::vfunc40();
+void igTextureStateAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     igAttr::setCachedUnitID(_unitID);
 }
 
@@ -6930,8 +6930,8 @@ void igTextureUnloadAttr::unitIDInvariance(igTextureUnloadAttr* attr) {
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
-void igTextureUnloadAttr::vfunc40() {
-    igAttr::vfunc40();
+void igTextureUnloadAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     igAttr::setCachedUnitID(_unitID);
 }
 
@@ -6981,8 +6981,8 @@ void igVertexBlendMatrixAttr::setCachedUnitID(short unitID) {
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_blendMatID`. */
-void igVertexBlendMatrixAttr::vfunc40() {
-    igAttr::vfunc40();
+void igVertexBlendMatrixAttr::readFilePostProcess() {
+    igAttr::readFilePostProcess();
     igAttr::setCachedUnitID(_blendMatID);
 }
 
@@ -7064,9 +7064,9 @@ void igVertexBlendMatrixListAttr::readFromContext(igVisualContext* context) {
 }
 
 /* Slot 0x2C: frees the matrix cache, then igObject's 0x2C. */
-void igVertexBlendMatrixListAttr::vfunc2C() {
+void igVertexBlendMatrixListAttr::destruct() {
     func_00160D80(this, _matrixCache);
-    igObject::vfunc2C();
+    igObject::destruct();
 }
 
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
@@ -7525,7 +7525,7 @@ igMetaObject* igBlendMatrixPaletteAttr::getMeta() {
 }
 
 /* Slot 0x40: a `_capacity` of 0 becomes `_currentMatrixCount`. */
-void igBlendMatrixPaletteAttr::vfunc40() {
+void igBlendMatrixPaletteAttr::readFilePostProcess() {
     if (_capacity == 0) {
         _capacity = _currentMatrixCount;
     }
@@ -7537,7 +7537,7 @@ igMetaObject* igBlendMatricesAttr::getMeta() {
 }
 
 /* Slot 0x40: a `_matrixCacheCapacity` of 0 becomes `_currentMatrixCount`. */
-void igBlendMatricesAttr::vfunc40() {
+void igBlendMatricesAttr::readFilePostProcess() {
     if (_matrixCacheCapacity == 0) {
         _matrixCacheCapacity = _currentMatrixCount;
     }

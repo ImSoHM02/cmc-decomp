@@ -29,7 +29,7 @@ void func_001DA430(igMatrix44f *m, igVec4f *axis, f32 angle);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 igVec4f *xform_get_angles(Actor *actor);
 igMatrix44f *camera_node_get_projection(CamNode *node);
-CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 class igNode;
 igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, igNode *node, u8 id);
 s32 actor_part_detach(StageEntry *entry, igObject *effect);
@@ -56,7 +56,7 @@ void __dt__7IntNodeFv(void *object, s32 arg1);
 IntList *__ct__7IntListFv(void *ref);
 void func_00378090(Actor *actor);
 void actor_sync_entry(Actor *actor);
-void func_00396B30(void);
+void board_actors_frame_update(void);
 s32 xform_is_animating(Actor *actor);
 s32 anim_find_in_range(u32 start, u32 end);
 void ai_rank_attackers(void);
@@ -747,7 +747,7 @@ void actor_remove(u8 slot) {
 
 /* Makes the selected actor (g_board_marker.selectedActor) the current one. */
 void actor_set_current(void) {
-    D_00503230.current = g_board_marker.selectedActor;
+    g_actor_selection.current = g_board_marker.selectedActor;
 }
 
 /* Stub: does nothing. */
@@ -808,13 +808,13 @@ s32 actor_resolve_special(s32 code) {
         }
         break;
     case 0xFD:
-        return D_00503230.selected;
+        return g_actor_selection.selected;
     case 0xFE:
-        return D_00503230.current;
+        return g_actor_selection.current;
     case 0xF9:
-        return D_00503230.unk08;
+        return g_actor_selection.unk08;
     case 0xFA:
-        return D_00503230.unk09;
+        return g_actor_selection.unk09;
     case 0xF8:
         return g_board_marker.selectedActor;
     case 0xF6:
@@ -836,8 +836,8 @@ s32 actor_resolve_special(s32 code) {
         found = best;
         actor = D_004FEC70;
         for (i = 1; i < 16; i++, actor++) {
-            if ((actor->flags & 1) && !actor->info->bits10.bit4 && best > D_005097C0.ranks[i]) {
-                best = D_005097C0.ranks[i];
+            if ((actor->flags & 1) && !actor->info->bits10.bit4 && best > g_ai_orders.ranks[i]) {
+                best = g_ai_orders.ranks[i];
                 found = i;
             }
         }
@@ -880,7 +880,7 @@ s32 func_0032E430(void) {
 
 /* Per-frame update of the actors: the float (actors_update_float), then for each active actor that
  * is not frozen (0x8000) func_00378090, the copy of the transform to 0x80 and actor_sync_entry;
- * then func_00396B30 when there is a board. */
+ * then board_actors_frame_update when there is a board. */
 #ifdef NON_MATCHING
 void actors_update(void) {
     s32 i;
@@ -897,7 +897,7 @@ void actors_update(void) {
         }
     }
     if (g_board != NULL) {
-        func_00396B30();
+        board_actors_frame_update();
     }
 }
 #else

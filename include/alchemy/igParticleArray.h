@@ -39,7 +39,7 @@ struct igParticle {
 class igParticleArray : public igObject {
 public:
     IG_DECLARE_META(igParticleArray)
-    virtual void vfunc40(); /* 0x40 */ /* hand: alch19 */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch19 */
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual int vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end); /* 0x54: returns the vertex bytes set up (0 when nothing was) */ /* hand: alch19, alch156 */
     virtual unsigned int vfunc58(void* data); /* 0x58 */ /* hand: alch19 */
@@ -57,7 +57,7 @@ public:
     virtual float getParticleLifeStart(); /* 0x88 */ /* hand: alch8 */
     virtual float getParticleLifeEnd(); /* 0x8C */ /* hand: alch12 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void vfunc2C(); /* 2C: func_001A5A90 (vtab1) */
+    virtual void destruct(); /* 2C: func_001A5A90 (vtab1) */
     igRef<igParticleFormat> _particleFormat; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     unsigned int _maxNum; /* 0x0C igUnsignedIntMetaField */
     unsigned int _arrayIndex; /* 0x10 igUnsignedIntMetaField */

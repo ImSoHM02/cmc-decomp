@@ -42,7 +42,7 @@ s32 ig_object_is_of_type(void *object, void *meta);
 void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
 
 igVec4f *xform_get_angles(CamNode *cam);
-CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 
 void camera_set_state(s32 mode, u8 index);

@@ -20,7 +20,7 @@ class igPrimLengthArray;
 class igGeometryAttr1_5 : public igGeometryAttr {
 public:
     IG_DECLARE_META(igGeometryAttr1_5)
-    virtual void vfunc40(); /* 0x40 override; signature from igAttr */ /* hand: toolsfix6 */
+    virtual void readFilePostProcess(); /* 0x40 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual int vfunc78(unsigned int* format, int count, int access, igVisualContext* context); /* 0x78 */ /* hand: sig8 */

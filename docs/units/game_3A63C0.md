@@ -30,8 +30,8 @@ Game headers it includes:
 
 - [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
@@ -192,7 +192,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`board_marker_move_to_cell`](ga
 
 `0x3A7460`, 96 bytes, C.
 
-Script opcode: func_00364D50 with the current actor's index (D_00503230.current), then actor_card_effect_target_mask on that actor with D_004934C0; what the two do is not known yet.
+Script opcode: func_00364D50 with the current actor's index (g_actor_selection.current), then actor_card_effect_target_mask on that actor with D_004934C0; what the two do is not known yet.
 
 Listed in `jtbl_004243C0`. Calls in other units [`func_00364D50`](game_35A5E0.md#func_00364d50), [`actor_card_effect_target_mask`](game_38C400.md#actor_card_effect_target_mask).
 
@@ -402,7 +402,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 `0x3AA1D0`, 352 bytes, C.
 
-Script opcode: saves the actor of operand op[0] as D_00503230's attacker, and the first actor of a side as its target: the actor's own side's opposite (D_00500E30 for owner 1, else g_board_actors), or for a card record of value 5 the reverse (D_00500E30 for owner 0).
+Script opcode: saves the actor of operand op[0] as g_actor_selection's attacker, and the first actor of a side as its target: the actor's own side's opposite (D_00500E30 for owner 1, else g_board_actors), or for a card record of value 5 the reverse (D_00500E30 for owner 0).
 
 Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 

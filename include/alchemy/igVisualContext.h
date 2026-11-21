@@ -298,8 +298,8 @@ public:
     virtual int vfunc434(int field); /* 0x434 */ /* hand: alch19 */
     virtual igVertexArray* vfunc438(igVertexArray* source); /* 0x438 a new igVertexArray copied from source (NULL for none) */ /* hand: alch322 */
     virtual void vfunc08(int arg); /* 08: func_001AE1B0 (vtab4) */ /* hand: rename11 */
-    virtual void vfunc20(int arg); /* 20: func_001AEB70 (vtab2) */
-    virtual void vfunc24(); /* 24: func_001AEC90 (vtab2) */
+    virtual void setUp(int arg); /* 20: func_001AEB70 (vtab2) */
+    virtual void tearDown(); /* 24: func_001AEC90 (vtab2) */
     int _contextIndex; /* 0x14 igIntMetaField */
     igRef<igMemoryPool> _driverDataMemoryPool; /* 0x18 igObjectRefMetaField */ /* hand: ctor5 */
     igRef<igMemoryPool> _vertexMemoryPool; /* 0x1C igObjectRefMetaField */ /* hand: ctor5 */

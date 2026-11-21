@@ -25,7 +25,7 @@ Data tables (jump tables, handler tables, vtables) that list its functions, larg
 
 - `jtbl_00415300`: 35 functions, [`script_op_camera_restore`](#script_op_camera_restore) to [`script_op_camera_target_actor_cell`](#script_op_camera_target_actor_cell)
 - `jtbl_00415410`: 12 functions, [`script_op_stall_415410_0`](#script_op_stall_415410_0) to [`script_op_nop_415410_11`](#script_op_nop_415410_11)
-- `jtbl_004153F0`: 8 functions, [`script_op_camera_reset_nodes`](#script_op_camera_reset_nodes) to [`script_op_4153F0_7`](#script_op_4153f0_7)
+- `jtbl_004153F0`: 8 functions, [`script_op_camera_reset_nodes`](#script_op_camera_reset_nodes) to [`script_op_camera_points_split`](#script_op_camera_points_split)
 - `g_script_ops`: [`script_op_camera_node`](#script_op_camera_node) and [`script_op_light`](#script_op_light)
 
 ## Types
@@ -40,13 +40,13 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/color.h`](../../include/game/color.h): `UnkColor`.
+- [`game/color.h`](../../include/game/color.h): `ColorRGBA`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 
 ## Globals
 
@@ -458,11 +458,15 @@ Script opcode: passes two s16 coordinates and a time and mode to camera_node_mov
 
 Listed in `jtbl_004153F0`. Calls in other units [`camera_node_move_offset`](game_2B2C00.md#camera_node_move_offset).
 
-### `script_op_4153F0_7`
+### `script_op_camera_points_split`
 
 `0x2C2C20`, 1520 bytes, asm.
 
-Script opcode (m2c draft): tests points with line2d_intersect and gives two camera nodes (op[1], op[2]) complementary point lists of 3 to 5 points (camera_node_set_points), splitting the screen.
+Script opcode, 15 bytes: cuts the 640 x 448 screen along a line and gives the two parts to camera nodes op[1] and op[2] as their point lists (camera_node_set_points on g_camera after camera_nodes_select; time op[11..12], mode op[13..14]), then selects the old current node again.
+
+- The line is given by two s16 pairs, op[3..6] and op[7..10]; op[0] set changes the second pair before use (the m2c draft is damaged there).
+
+- line2d_intersect finds where it crosses the screen's edges (both crossings within the edge); by which edges it crosses, the parts are polygons of 3 to 5 corners that together cover the screen, so the nodes' points are most likely their parts of a split screen.
 
 Listed in `jtbl_004153F0`. Calls in other units [`camera_node_set_points`](game_2B2C00.md#camera_node_set_points), [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select), [`line2d_intersect`](game_2B7750.md#line2d_intersect).
 

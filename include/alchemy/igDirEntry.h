@@ -47,7 +47,7 @@ public:
     virtual void vfunc90(igIGBFile* file); /* 0x90 (alch125, corrected by aread8) writes the entry's object at the file's place (func_0015FBB0) and moves the place past it */
     virtual void vfunc94(igIGBFile* file); /* 0x94 (igIGBFile::vfunc80 calls it for each entry; empty here) */ /* hand: rename27 */
     virtual bool vfunc98(); /* 0x98 */ /* hand: alch20, bool: alch308 */
-    virtual void vfunc28(); /* 28: func_0013AF70 (vtab2) */
+    virtual void construct(); /* 28: func_0013AF70 (vtab2) */
     int _index; /* 0x0C igIntMetaField */
     ResolveMethod _resolveMethod; /* 0x10 igEnumMetaField enum ResolveMethod */
     RefType _refType; /* 0x14 igEnumMetaField enum RefType */

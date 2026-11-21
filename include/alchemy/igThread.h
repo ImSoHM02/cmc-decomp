@@ -77,8 +77,8 @@ public:
     virtual void vfuncD4() = 0; /* 0xD4 placeholder, pure (0 in the vtable) */
     virtual igResult vfuncD8(int deferred) = 0; /* 0xD8 pure (0 in the vtable): sets _isDeferred */ /* hand: alch63 */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */
-    virtual void vfunc2C(); /* 2C: func_0018BEA0 (vtab2) */
-    virtual void vfunc28(); /* 28: func_0018C840 (vtab2) */
+    virtual void destruct(); /* 2C: func_0018BEA0 (vtab2) */
+    virtual void construct(); /* 28: func_0018C840 (vtab2) */
     Type _type; /* 0x0C igEnumMetaField enum Type */
     Scope _scope; /* 0x10 igEnumMetaField enum Scope */
     State _state; /* 0x14 igEnumMetaField enum State */

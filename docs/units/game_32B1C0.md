@@ -32,22 +32,19 @@ The functions that other units call, most callers first (the first 15 of 32). Fu
 
 ## Types
 
-Defined in the C file. Size is the end of the last field, from the offset comments (blank when a field's type is not a plain one).
-
-| Type | Size | Comment |
-|---|---|---|
-| `UnkVec4` | 0x10 | (no comment yet) |
+The C file defines no types of its own.
 
 Game headers it includes:
 
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/orient.h`](../../include/game/orient.h): no types.
-- [`game/ranks.h`](../../include/game/ranks.h): `UnkRanks`.
+- [`game/ranks.h`](../../include/game/ranks.h): `AIOrders`.
 - [`game/scriptthreads.h`](../../include/game/scriptthreads.h): `ScriptThread`, `ScriptThreads`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
+- [`game/clock.h`](../../include/game/clock.h): no types.
 
 ## Globals
 
@@ -55,7 +52,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 
 | Global | Address | Comment |
 |---|---|---|
-| `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
 | `g_attack_streak` | `0x503240` | (no comment yet) |
 
 Not named yet (5): `D_004372F8`, `D_00493378`, `D_0049337C`, `D_004FEC70`, `D_005050B8`.
@@ -348,9 +344,9 @@ Called from 1 function in other units (game_2CF6A0).
 
 `0x32E440`, 272 bytes, guarded (53.6%).
 
-Per-frame update of the actors: the float (actors_update_float), then for each active actor that is not frozen (0x8000) func_00378090, the copy of the transform to 0x80 and actor_sync_entry; then func_00396B30 when there is a board.
+Per-frame update of the actors: the float (actors_update_float), then for each active actor that is not frozen (0x8000) func_00378090, the copy of the transform to 0x80 and actor_sync_entry; then board_actors_frame_update when there is a board.
 
-Called from 1 function in other units (game_2B2C00). Calls [`actors_update_float`](#actors_update_float); in other units [`actor_sync_entry`](game_373860.md#actor_sync_entry), [`func_00378090`](game_378090.md#func_00378090), [`func_00396B30`](game_38C400.md#func_00396b30).
+Called from 1 function in other units (game_2B2C00). Calls [`actors_update_float`](#actors_update_float); in other units [`actor_sync_entry`](game_373860.md#actor_sync_entry), [`func_00378090`](game_378090.md#func_00378090), [`board_actors_frame_update`](game_38C400.md#board_actors_frame_update).
 
 ### `board_actors_destroy`
 

@@ -58,7 +58,7 @@ s32 script_op_nop_4410D0_122(void); s32 script_op_nop_4410D0_123(void); s32 scri
 s32 script_op_nop_4410D0_126(void); s32 script_op_count_live_actors(void); s32 script_op_attack(void); s32 script_op_attack_setup(void);
 s32 script_op_nop_415E10_1(void); s32 script_op_nop_415E10_2(void); s32 script_op_stall_415E10_3(void); s32 script_op_nop_415E10_4(void);
 s32 script_op_nop_415E10_5(void); s32 script_op_attack_select(void); s32 script_op_attack_call_by_actor(void); s32 script_op_attack_face_actors(void);
-s32 script_op_attack_show_damage(void); s32 script_op_415E10_10(void); s32 script_op_attack_timer_wait(void); s32 script_op_jump_if_attack_flag0(void);
+s32 script_op_attack_show_damage(void); s32 script_op_actor_remove_effect(void); s32 script_op_attack_timer_wait(void); s32 script_op_jump_if_attack_flag0(void);
 s32 script_op_stall_415E10_13(void); s32 script_op_415E10_14(void); s32 script_op_stall_415E10_15(void); s32 script_op_stall_415E10_16(void);
 s32 script_op_stall_415E10_17(void); s32 script_op_stall_415E10_18(void); s32 script_op_attack_remove_actor(void); s32 script_op_stall_415E10_20(void);
 s32 script_op_attack_each(void); s32 script_op_attack_switch_attr(void); s32 script_op_jump_unless_attack_hit(void); s32 script_op_nop_415E10_24(void);
@@ -265,7 +265,7 @@ s32 script_op_attack_select(void) {
         }
         break;
     case 1:
-        g_attack.attacker = &g_board_actors[D_00503230.current];
+        g_attack.attacker = &g_board_actors[g_actor_selection.current];
         break;
     case 2:
         a = g_attack.attacker;
@@ -338,7 +338,7 @@ s32 script_op_attack_face_actors(void) {
  * the operand.
  * Step 0: keeps the HP (info 0x08) and HP less damage (at least 0), makes twelve 2D layer units at
  * D_0049B8F0 and puts the number over the actor's screen point (camera_node_get_projection,
- * 640 x 448) with a start value D_0049B8E0 by its digit count; func_0031F1A0 draws it each frame
+ * 640 x 448) with a start value D_0049B8E0 by its digit count; layer2d_draw_number_pop draws it each frame
  * with that value, and the number fades out while it goes from 60 to 90.
  * Steps 0xB4-0xBE: the battle object at g_battle_mgr 0x0C moves to that point
  * (battle_obj_move_to) and anim_start runs the HP halfword down to the new value. Step 0xBF: waits
@@ -366,7 +366,7 @@ void *memset(void *p, s32 value, u32 size);
  *   0x234 over 14 frames (xform_turn_to_angles, cam_move_target_vec4, cam_set_distance) and recolours
  *   the four g_scene sprites at 0x185DC (sprite_animate_corner_color, alpha 0x58);
  * - 4: once the entry has gone, actor_remove(actor, 0x12). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_actor_remove_effect);
 
 /* Waits on the attack timer: with op[0] set, returns 0x80 (wait) until g_attack.timer reaches
  * op[1..2]; with op[0] clear, resets the timer. */
@@ -546,7 +546,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_attack_each);
  * chosen attack (func_0032C5C0). */
 s32 script_op_attack_switch_attr(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
     s32 n = (u16)func_0032C5C0(actor->skills[actor->attackIndex].id, 0x11) * 2;
 
     g_script_data.pos += ((s16)op[n + 1] << 8) | op[n];
@@ -735,9 +735,9 @@ s32 script_op_ai_reset(void) {
         param->needB = 0xFF;
         param->modeA = 0;
         param->modeB = 0;
-        D_005097C0.unk8C[i] = 0;
-        D_005097C0.unkAC[i] = 0;
-        D_005097C0.unkCC[i] = 0xFF;
+        g_ai_orders.unk8C[i] = 0;
+        g_ai_orders.unkAC[i] = 0;
+        g_ai_orders.unkCC[i] = 0xFF;
     }
     D_00509844 = 100;
     D_00509846 = 100;
@@ -774,7 +774,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_7);
 #endif
 
 /* Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80):
- * step 7 asks four choosers in turn (func_003CB3E0, ai_decide_queued_order, ai_decide_target_attack, func_003C8560);
+ * step 7 asks four choosers in turn (ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, func_003C8560);
  * with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor
  * and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the
  * percentages D_00509844-D_0050984A, then moves on (0x81). */
@@ -818,7 +818,7 @@ s32 script_op_ai_add_order(void) {
     if (actor < 0x20) {
         u16 n = g_ai_order_count;
 
-        D_005097C0.orders[n][0] = actor;
+        g_ai_orders.orders[n][0] = actor;
         D_005097C1[n * 8] = a;
         D_005097C2[n * 8] = b;
         D_005097C3[n * 8] = c;

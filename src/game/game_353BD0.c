@@ -30,7 +30,7 @@ extern u8 g_battle_player;
 u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
-void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
+void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 
 extern u8 D_004933B0[];
 extern u8 *g_shop_card_list;
@@ -974,42 +974,42 @@ s32 func_00357BF0(MsgBuf *pkt) {
     return 1;
 }
 
-/* Three numbers into the text through func_0030B290 (D_00504078, D_00504080, D_00504088 with tags 0x4584,
+/* Three numbers into the text through msg_buf_put_signed_number (D_00504078, D_00504080, D_00504088 with tags 0x4584,
  * 0x4585, 0x4584) and a height of D_00504076 * 0x18 + 0x20 into the packet. Returns 1. */
 s32 func_00357C50(MsgBuf *pkt, MsgBuf *text) {
-    func_0030B290(text, 0x4584, D_00504078);
-    func_0030B290(text, 0x4585, D_00504080);
-    func_0030B290(text, 0x4584, D_00504088);
+    msg_buf_put_signed_number(text, 0x4584, D_00504078);
+    msg_buf_put_signed_number(text, 0x4585, D_00504080);
+    msg_buf_put_signed_number(text, 0x4584, D_00504088);
     msg_buf_put_u16(pkt, D_00504076 * 0x18 + 0x20);
     return 1;
 }
 
-/* Script registers 4, 5 and 6 into the text through func_0030B290, register 5 and a height of
+/* Script registers 4, 5 and 6 into the text through msg_buf_put_signed_number, register 5 and a height of
  * register 7 * 0x18 + 0x20 into the packet. func_00357D80 writes registers 0-4 and four values split
  * into hundreds and the rest the same way. Returns 1. */
 s32 func_00357CE0(MsgBuf *pkt, MsgBuf *text) {
-    func_0030B290(text, 0x4282, g_script_data.regs[4].w);
-    func_0030B290(text, 0x4283, g_script_data.regs[5].w);
+    msg_buf_put_signed_number(text, 0x4282, g_script_data.regs[4].w);
+    msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[5].w);
     msg_buf_put_u16(pkt, g_script_data.regs[5].w);
-    func_0030B290(text, 0x4281, g_script_data.regs[6].w);
+    msg_buf_put_signed_number(text, 0x4281, g_script_data.regs[6].w);
     msg_buf_put_u16(pkt, g_script_data.regs[7].w * 0x18 + 0x20);
     return 1;
 }
 
 s32 func_00357D80(MsgBuf *pkt, MsgBuf *text) {
-    func_0030B290(text, 0x4282, g_script_data.regs[0].w);
-    func_0030B290(text, 0x4283, g_script_data.regs[1].w);
-    func_0030B290(text, 0x4281, D_00509844 / 100);
-    func_0030B290(text, 0x4182, D_00509844 % 100);
-    func_0030B290(text, 0x4283, g_script_data.regs[2].w);
-    func_0030B290(text, 0x4281, D_00509846 / 100);
-    func_0030B290(text, 0x4182, D_00509846 % 100);
-    func_0030B290(text, 0x4283, g_script_data.regs[3].w);
-    func_0030B290(text, 0x4281, D_00509848 / 100);
-    func_0030B290(text, 0x4182, D_00509848 % 100);
-    func_0030B290(text, 0x4283, g_script_data.regs[4].w);
-    func_0030B290(text, 0x4281, D_0050984A / 100);
-    func_0030B290(text, 0x4182, D_0050984A % 100);
+    msg_buf_put_signed_number(text, 0x4282, g_script_data.regs[0].w);
+    msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[1].w);
+    msg_buf_put_signed_number(text, 0x4281, D_00509844 / 100);
+    msg_buf_put_signed_number(text, 0x4182, D_00509844 % 100);
+    msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[2].w);
+    msg_buf_put_signed_number(text, 0x4281, D_00509846 / 100);
+    msg_buf_put_signed_number(text, 0x4182, D_00509846 % 100);
+    msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[3].w);
+    msg_buf_put_signed_number(text, 0x4281, D_00509848 / 100);
+    msg_buf_put_signed_number(text, 0x4182, D_00509848 % 100);
+    msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[4].w);
+    msg_buf_put_signed_number(text, 0x4281, D_0050984A / 100);
+    msg_buf_put_signed_number(text, 0x4182, D_0050984A % 100);
     msg_buf_put_u16(pkt, g_script_data.regs[7].w * 0x18 + 0x20);
     return 1;
 }
@@ -1341,12 +1341,12 @@ s32 script_op_nop_417200_143(void) {
     return 1;
 }
 
-/* The current actor's (D_00503230.current) stat line after refreshing its stats: owner + 0xA, the code 0x59,
+/* The current actor's (g_actor_selection.current) stat line after refreshing its stats: owner + 0xA, the code 0x59,
  * the stats at 0x14A and 0x162, then the sign (0x9B below, 0xF0 equal, 0x7F above) and size of the
  * difference, placed right-aligned from x = 0xE0 (owner 0) or 0x48. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_current_actor_stat_diff(MsgBuf *pkt) {
-    Actor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[g_actor_selection.current];
     ActorInfo *info = actor->info;
     s32 id = info->id;
     s32 diff; /* the game reads it unset when the card has bit 3 set */
@@ -1452,12 +1452,12 @@ s32 script_op_target_stat_diff(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_target_stat_diff);
 #endif
 
-/* The element relation of the current actor (D_00503230.current) to actor D_00505220 through the table
+/* The element relation of the current actor (g_actor_selection.current) to actor D_00505220 through the table
  * D_00416CB0: 0 0 when the table maps the current actor's element to the other's, 0 1 for the other way
  * round, 1 0 for neither. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_element_relation(MsgBuf *pkt) {
-    Actor *p = &g_board_actors[D_00503230.current];
+    Actor *p = &g_board_actors[g_actor_selection.current];
     Actor *q = &g_board_actors[D_00505220];
     u8 a = p->element;
     u8 b = q->element;
@@ -1481,7 +1481,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_element_relation);
 #ifdef NON_MATCHING
 s32 script_op_element_relation_reverse(MsgBuf *pkt) {
     Actor *p = &g_board_actors[D_00505220];
-    Actor *q = &g_board_actors[D_00503230.current];
+    Actor *q = &g_board_actors[g_actor_selection.current];
     u8 a = p->element;
     u8 b = q->element;
     if (D_00416CB0[a] == b) {
@@ -1500,12 +1500,12 @@ s32 script_op_element_relation_reverse(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_element_relation_reverse);
 #endif
 
-/* The attack preview of the current actor (D_00503230.current) on actor D_00505220: the attacker's side,
+/* The attack preview of the current actor (g_actor_selection.current) on actor D_00505220: the attacker's side,
  * both element glyphs, the values battle_attack_calc and battle_attack_roll give (hit.unk04 twice and
  * the damage, the field layout by the attacker's side), then the target's HP and maximum HP. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_attack_preview(MsgBuf *pkt) {
-    Actor *attacker = &g_board_actors[D_00503230.current];
+    Actor *attacker = &g_board_actors[g_actor_selection.current];
     Actor *target = &g_board_actors[D_00505220];
     AttackSideState hit;
     if (attacker->info->owner == 0) {

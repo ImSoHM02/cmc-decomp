@@ -83,7 +83,7 @@ void func_0036D0E0(void);
 s32 board_actors_update_shadows(void);
 s32 board_highlight_build(void); s32 board_move_highlight_build(void); s32 board_attack_highlight_build(void); s32 board_cell_geometry_update(void);
 s32 board_timer_step(void); s32 board_cell_effect_start(void);
-s32 cam_anim_load_clips(void); s32 func_0036D0F0(CamNode *node, igMatrix44f *m);
+s32 cam_anim_load_clips(void); s32 cam_anim_base_matrix(CamNode *node, igMatrix44f *m);
 s32 camera_state_anim(CamNode *node);
 
 extern s64 D_004933A8;
@@ -101,7 +101,7 @@ s32 cam_anim_play(s32 index, s64 speed, u32 flags);
 s32 cam_anim_start(s32 index);
 s32 clip_tick(Clip *clip, s32 arg1);
 void camera_set_state(s32 a, s32 b);
-s32 camera_nodes_find(UnkCamSlots *slots, CamNode *node);
+s32 camera_nodes_find(CamNodes *slots, CamNode *node);
 s32 func_00213E80(s32 anim);
 s32 node_descend_first_of_type(s32 object, igObject *meta);
 s32 node_tree_anim_duration(s32 object, s32 depth);
@@ -954,7 +954,7 @@ void func_0036D0E0(void) {
  * - Translation: the entry's offset at 0xB0; with a stage entry, turned by the rotation and added
  *   to the entry's position, or to the midpoint of two entries' positions when byte 0x2C1 names a
  *   second one. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036D0F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_base_matrix);
 
 #ifdef NON_MATCHING
 /* Advances `node`'s camera animation by the frame time and speed, looping (flag 1) or stopping at the end or the
@@ -1070,7 +1070,7 @@ s32 cam_anim_start(s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_start);
 #endif
 
-/* The camera state handler that plays a node's animation: steps it (cam_anim_step) and applies it (func_0036D0F0). */
+/* The camera state handler that plays a node's animation: steps it (cam_anim_step) and applies it (cam_anim_base_matrix). */
 extern "C" {
 extern igVec3f D_004372F8;
 void func_00214070(s32 anim, igMatrix44f *m, s64 time);
@@ -1087,7 +1087,7 @@ f32 cam_set_distance(CamNode *node, f32 value, s32 time, s32 mode);
 
 #ifdef NON_MATCHING
 /* The camera state handler that plays a node's animation: the clip's matrix at the play position
- * (func_00214070) times the node's own (func_0036D0F0), inverted, becomes the node's matrix; with
+ * (func_00214070) times the node's own (cam_anim_base_matrix), inverted, becomes the node's matrix; with
  * anim flag 0x10000 the node also moves to the clip's translation, turned half a circle about
  * D_004372F8, at distance 0. Then it steps the animation (cam_anim_step). Returns 0. */
 s32 camera_state_anim(CamNode *node) {
@@ -1111,7 +1111,7 @@ s32 camera_state_anim(CamNode *node) {
     func_00214070(((UnkClipAnim *)g_stage->clips[(s32)(anim->clips[anim->index] & 0xFFFFFFFFLL)].ref00._ptr)
                       ->list->anims[(s32)(((u64)anim->clips[anim->index] >> 32) & 0xFFFFFFFFLL)],
                   &clip, anim->pos);
-    func_0036D0F0(node, &own);
+    cam_anim_base_matrix(node, &own);
     func_001D9B90(&clip, &clip, &own);
     func_001DB2E0(&inverse, &clip);
     node->matrix = inverse;

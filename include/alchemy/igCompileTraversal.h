@@ -22,8 +22,8 @@ class igNonRefCountedTransformList;
 class igCompileTraversal : public igCommonTraversal {
 public:
     IG_DECLARE_META(igCompileTraversal)
-    virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
-    virtual void vfunc24(); /* 0x24 override; signature from igCommonTraversal */
+    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
+    virtual void tearDown(); /* 0x24 override; signature from igCommonTraversal */
     virtual void vfunc54(igNode* node); /* 54: func_0020C350 (vtab2) */ /* hand: alch332 */
     virtual void vfunc58(igNode* node); /* 58: func_0020C540 (vtab2) */ /* node: alch144 */
     virtual void vfunc74(); /* 74: func_0020BDE0 (vtab2) */

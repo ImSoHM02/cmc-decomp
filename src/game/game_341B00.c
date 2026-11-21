@@ -9,7 +9,7 @@
 #include "game/flags.h"
 
 /* Battle-screen file: an int list (0x341B00-intlist_get), then the handlers that fill the
- * battle screens' message buffers. func_00341DC0-func_00343610 are the table g_msg_field_handlers,
+ * battle screens' message buffers. func_00341DC0-msg_field_save_entry_details are the table g_msg_field_handlers,
  * which battle_obj_run_msg calls for message code 0x10 (byte 2 picks the handler) to append a
  * field's bytes; func_00343AF0 on are the first entries of g_battle_screen_ops, which script_op_battle_screen
  * calls by g_script_subop with a battle-screen slot's buffer, its text buffer and the
@@ -468,10 +468,10 @@ void msg_field_cursor_cell(MsgBuf *pkt) {
 /* Field: the element glyph of the current player's first actor (code 0 or 0x10), then the
  * player's byte at 0x14 in 3 digits. */
 void func_00342AD0(MsgBuf *pkt) {
-    s32 player = D_00503230.current == 0 ? 0 : 1;
+    s32 player = g_actor_selection.current == 0 ? 0 : 1;
     Actor *rec;
 
-    if (D_00503230.current == 0) {
+    if (g_actor_selection.current == 0) {
         rec = &g_board_actors[actor_resolve_code(0, 0)];
     } else {
         rec = &g_board_actors[actor_resolve_code(0x10, 0)];
@@ -657,7 +657,7 @@ void msg_buf_put_clamped_digits(MsgBuf *pkt, u16 base, u16 count, u16 value);
 }
 
 /* Writes `value` to `pkt` as `count` decimal digits, most significant first, each as the u16
- * `base` + digit (a message field's number in glyph codes; func_00343610). A value too big for
+ * `base` + digit (a message field's number in glyph codes; msg_field_save_entry_details). A value too big for
  * 1 to 4 digits is clamped to 9, 99, 999 or 9999 (D_00416CA0). */
 extern "C" void msg_buf_put_clamped_digits(MsgBuf *pkt, u16 base, u16 count, u16 value) {
     u8 digits[5];
@@ -725,7 +725,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", msg_buf_put_clamped_digits);
  * MsgBuf at 0x3988, made on first use), the bytes 0x0B-0x0D and the eight from 0x10 as numbers,
  * a code from byte 0x40, codes from byte 0x0F when it is below 0x1A (grouped by fives) and, by
  * byte 0x09 and later bytes, more fixed codes. Which screen shows it is not checked. */
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343610);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", msg_field_save_entry_details);
 
 /* Screen op: on player 0's turn (vars.side 0) a box sized to player 0's name (g_battle_state.unk8A0;
  * it grows with names wider than 0x74 pixels) with the name as its text, on the other side's turn a fixed box with
@@ -1146,7 +1146,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_card_stats);
  * Otherwise it writes the D_0041AB90 record index (card 0x115 mapped by element and level) and
  *   0x200 + the record's halfword 0x0C, then by that text number (a switch over about a hundred
  *   values, 0xC9 among them) the power (actor 0x168), the record's low nibble of byte 0x0B, both,
- *   or nothing to `nums` (func_0030B290 with 0x4284 or 0x4285).
+ *   or nothing to `nums` (msg_buf_put_signed_number with 0x4284 or 0x4285).
  * Pads the packet with 0x17F up to three entries. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_put_card_effect_text);
 
@@ -1154,7 +1154,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_put_card_effect_t
  * shows into `nums`, like battle_screen_put_card_effect_text with two differences: it does not
  * check that the effect is usable (no 0x1FF pair) and it writes the record's halfword 0x0C as it
  * is, without the 0x200 that the range page adds. The same switch on that number writes the power
- * (actor 0x168), the low nibble of the record's byte 0x0B, both or nothing (func_0030B290 with
+ * (actor 0x168), the low nibble of the record's byte 0x0B, both or nothing (msg_buf_put_signed_number with
  * 0x4284), then pads with 0x17F to three entries. Its only caller is func_00349300 (battle screen
  * op 23, for the current actor 0xFE); what the two text banks are is open, so no name yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);

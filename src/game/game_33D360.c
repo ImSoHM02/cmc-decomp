@@ -622,7 +622,7 @@ void image2d_set_level(Image2D *light, s32 level) {
 
 /* Sets one of a light's four colour slots (colornode_set_color), or all four when `slot` is out of
  * range, then marks the colours changed (flags 0x40000). */
-extern "C" void image2d_set_color(Image2D *light, s32 slot, UnkColor *color, s32 frames, s32 packed) {
+extern "C" void image2d_set_color(Image2D *light, s32 slot, ColorRGBA *color, s32 frames, s32 packed) {
     s32 i;
     s32 last;
 
@@ -690,7 +690,7 @@ void image2d_reset(Image2D *light) {
 }
 
 /* Builds an object from an id: loads the image (image_load), cuts it into textured rectangles
- * (func_0033C690, image2d_rect_setup), takes the CLUTs (texture_set_cluts_with_handles, image2d_rect_set_cluts) and counts it
+ * (image_cut_rects, image2d_rect_setup), takes the CLUTs (texture_set_cluts_with_handles, image2d_rect_set_cluts) and counts it
  * in g_image2d_live_count. */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_load);
 
@@ -1087,7 +1087,7 @@ extern "C" void func_00340630(ssExBlendFunctionAttr *self) {
     if (!func_0015D920(self->getMeta(), true)) {
         D_005032E8 = NULL;
     }
-    self->igBlendFunctionAttr::vfunc2C();
+    self->igBlendFunctionAttr::destruct();
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340630);

@@ -29,9 +29,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkColor` |  | (no comment yet) |
 | `UnkMsgKey` | 0x4 | A message file's key, passed by value: group and flag bits over the file number (game_30A050 takes it as its MsgGroupInfo). |
-| `UnkPadState` | 0x104 | (no comment yet) |
 
 Game headers it includes:
 
@@ -39,7 +37,9 @@ Game headers it includes:
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
+- [`game/pad.h`](../../include/game/pad.h): `PadMotor`, `Pad`, `Pads`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
+- [`game/clock.h`](../../include/game/clock.h): no types.
 
 ## Globals
 
@@ -49,7 +49,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 |---|---|---|
 | `g_pads` | `0x486550` | (no comment yet) |
 | `g_pad` | `0x486810` | (no comment yet) |
-| `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
 | `g_script_vars` | `0x4935B0` | The script's variables. |
 | `g_msg_load_handle` | `0x49BB70` | (no comment yet) |
 | `g_msg_page_wait` | `0x49BB78` | (no comment yet) |
@@ -86,7 +85,7 @@ Listed in `jtbl_00416200`. Calls in other units `func_0014F610` (Alchemy), [`fil
 
 ### `script_op_msg_show`
 
-`0x2F9D20`, 336 bytes, guarded (64.3%).
+`0x2F9D20`, 336 bytes, guarded (65.0%).
 
 Shows message op[2..1] >> 6 of group op[1] & 0x3F in panel op[0] at (x, y).
 

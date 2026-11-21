@@ -16,7 +16,7 @@ public:
     IG_DECLARE_META(igTexGenMatrixAttr)
     static void unitIDInvariance(igTexGenMatrixAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
     virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
     virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void readFromContext(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void setM(const igMatrix44f& matrix); /* 0x78 */ /* hand: alch12 */

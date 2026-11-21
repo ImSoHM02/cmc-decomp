@@ -51,7 +51,7 @@ public:
     virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_001396C0 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001397A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual void vfuncCC(igObject* object); /* CC: func_00139960 (vtab2) */
-    virtual void vfunc28(); /* 28: func_0012F210 (vtab2) */
+    virtual void construct(); /* 28: func_0012F210 (vtab2) */
     igRef<igMetaFieldList> _fieldList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 

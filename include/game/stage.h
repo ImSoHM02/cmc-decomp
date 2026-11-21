@@ -54,8 +54,8 @@ struct CamNode {
     /* 0x17C */ igVec2f *points;
     /* 0x180 */ s32 count;
     /* 0x184 */ u8 color[4];
-    /* 0x188 */ s32 color2; /* a second colour (type 2, four bytes; script_op_4153F0_5), use unknown */
-    /* 0x18C */ s32 unk18C;
+    /* 0x188 */ s32 borderColor; /* a second colour (type 2, four bytes; script_op_4153F0_5), use unknown */
+    /* 0x18C */ s32 borderWidth;
     /* 0x190 */ igVec3f shakeFrom; /* camera_node_get_shake: the offset swings between these two */
     /* 0x19C */ igVec3f shakeTo;
     /* 0x1A8 */ f32 shakeTimer; /* stepped down by 2 a frame */
@@ -74,11 +74,11 @@ struct CamNode {
  * no current node): six nodes, the current one's number at 0x18 (also the row of
  * g_cam_anims game_36DCC0 reads). camera_nodes_get returns a node by number, camera_nodes_create
  * replaces one, camera_nodes_find finds one. */
-typedef struct UnkCamSlots {
+typedef struct CamNodes {
     /* 0x00 */ CamNode *nodes[6];
     /* 0x18 */ u16 current;
     /* 0x1A */ u8 flag : 1;
-} UnkCamSlots;
+} CamNodes;
 
 /* A ring of up to 8 fading copies of a stage entry (fader_update). */
 typedef struct FadeSlot {
@@ -203,7 +203,7 @@ struct StageEntry {
     /* 0x174 */ char pad174[8];
     /* 0x17C */ u8 actor17C; /* the board actor a marker entry belongs to (actor_cell_marker_update) */
     /* 0x17D */ char pad17D[1];
-    /* 0x17E */ u8 actor17E; /* the board actor an effect-mark entry (flag 0x800000) belongs to (actor_effect_mark_update, func_00396B30) */
+    /* 0x17E */ u8 actor17E; /* the board actor an effect-mark entry (flag 0x800000) belongs to (actor_effect_mark_update, board_actors_frame_update) */
     /* 0x17F */ char pad17F[5];
     /* 0x184 */ s32 unk184;
     /* 0x188 */ char end[1];
@@ -287,7 +287,7 @@ extern "C" {
 
 extern Stage *g_stage;
 extern MemFile g_memory_files[32];
-extern UnkCamSlots *g_camera_nodes;
+extern CamNodes *g_camera_nodes;
 extern CamNode *g_camera;
 
 }

@@ -164,7 +164,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 - Argument setup ties: two loads before a call with equal deadline and height keep the pre-allocation order; the nop-fill stage may then move the first into the `jal` slot (dumpprof9). Explicit `(void *)` casts on pointer arguments change 2.3's argument order (gamefree11, rpc1; GE 8.2). Many.
 - The nop-fill stage moves a free instruction down into a closing branch's slot unless a later instruction redefines its source; compare `after-postallocation-scheduling` with `after-nop-fill` before blaming the scheduler (game102). Few.
 - Open: the `sceSdRemote` swap (`ori a1` before `addiu a0`) only in the first call of a function; no build reproduces it (kdsched1). The `li 1; movz` flag numbered like an early local (kdsched1). A wrap-to-zero branch that 2.3 turns into `addiu; movz X, zero, at` (difference 34, gamebig12).
-- A store to an address-taken stack local (a struct copied to the stack and then changed field by field) is a memory edge for every later load through a pointer, so the scheduler keeps `actor->field` loads below it. When the game loads all the fields before the first store, read them into `f32` locals first (cdraft17, func_00396B30: `dx`/`dy`/`dz` from the saved pose; a different struct type for the copy (UnkWorldPos) did not help).
+- A store to an address-taken stack local (a struct copied to the stack and then changed field by field) is a memory edge for every later load through a pointer, so the scheduler keeps `actor->field` loads below it. When the game loads all the fields before the first store, read them into `f32` locals first (cdraft17, board_actors_frame_update: `dx`/`dy`/`dz` from the saved pose; a different struct type for the copy (UnkWorldPos) did not help).
 
 ### 5.5 Stack frames
 
@@ -203,7 +203,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 - `multu`/`srl` pointer difference: `((u32)p - (u32)base) / sizeof(T)` (MN 4). Few.
 - The second pipeline (`mult1`, `div1`/`mflo1`): 2.3 never emits it; 2.3.3 and later do (difference 22, kdsurvey1). Many.
 - 64-bit multiply by a constant (muldi1; test files `build/muldi1/mt*.c`, script `mo.sh`): every MWCC PS2 build tried (game build, stock 2.3-991202, 2.3.3, 2.4, 3.0-011126, 3.0b52) expands `x * 1000000000` into the `dsll`/`dsubu`/`daddu` chain whenever the constant is the right operand at code selection, at `-O0` too: a literal on either side (the front end moves it right), `LL`/`L`/`(s64)` spellings, a `const` or `static const` local, a local or inline parameter the optimizer propagates (`s32`, `long`, `u32` or `s64`), `*=` with the literal or a propagated constant on the right, a field or global as the `*=` target, `u64`, and every use context (argument, compare, `-=`, `%`, `>>`, loop). Only two shapes keep `__muldi3`: a constant-valued variable as the left side of `*=` (`k = 1000000000; k *= x;`, also through a modified inline parameter), which passes the constant in `a0` and `x` in `a1`; and a variable the optimizer cannot propagate (two definitions), which keeps the constant in a saved register. The game's calls pass `x` in `a0` and build the constant with `lui`/`ori` into `a1` in the call's slot, next to expanded products by the same constant in the same function; no source shape found gives that (candidate known difference, below). Few (5 game functions).
-- Constant bit-field stores: the game sometimes inserts a constant 1 from a register that already holds 1 for a compare (`andi a2, a3, 1`, or `andi v1,v1,1` then `sll 4` and `sll 3` for two fields), where 2.3 folds the constant (`daddiu a0, zero, 1`, `daddiu a2, zero, 16`); no C spelling found (cdraft17, func_003AE940: plain stores, a `? 0 : 1` ternary and a chained `a = b = 1` tried). A bit-field set from an `if`/`else` of two constant stores gives the game's two `(x & ~m) | (c & 1)` sequences; a boolean `&&` chain as the value is computed into a register first. MWCC reads `t > 0.0f` as `c.le.s t, 0` + `bc1f`.
+- Constant bit-field stores: the game sometimes inserts a constant 1 from a register that already holds 1 for a compare (`andi a2, a3, 1`, or `andi v1,v1,1` then `sll 4` and `sll 3` for two fields), where 2.3 folds the constant (`daddiu a0, zero, 1`, `daddiu a2, zero, 16`); no C spelling found (cdraft17, board_cursor_pick_actor: plain stores, a `? 0 : 1` ternary and a chained `a = b = 1` tried). A bit-field set from an `if`/`else` of two constant stores gives the game's two `(x & ~m) | (c & 1)` sequences; a boolean `&&` chain as the value is computed into a register first. MWCC reads `t > 0.0f` as `c.le.s t, 0` + `bc1f`.
 
 ### 5.9 Loops
 
@@ -250,7 +250,7 @@ Numbers as in MN 2 "Known compiler differences"; rows in HF cite them as `kind: 
 | 34 | wrap-to-zero as `movz` on `$at` | provisional | |
 | 23, 26, 27 | split globals that are one object | not compiler differences: fixed in C with a one-object view | |
 
-Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler` candidate, types17; CO) and `colornode_set_color`'s copy order (compid3). A third candidate: a 64-bit multiply by a constant called through `__muldi3(x, K)` with `K` built by `lui`/`ori` in the call's slot (`timed_track_setup`, `timed_track_update`, `func_003325D0`, `script_op_actors_fader`; section 5.8, muldi1).
+Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler` candidate, types17; CO) and `colornode_set_color`'s copy order (compid3). A third candidate: a 64-bit multiply by a constant called through `__muldi3(x, K)` with `K` built by `lui`/`ori` in the call's slot (`timed_track_setup`, `timed_track_update`, `update__9AnimTrackFv`, `script_op_actors_fader`; section 5.8, muldi1).
 
 ### 5.12 Local initialiser templates
 
@@ -386,7 +386,7 @@ Kept in assembly by owner decision; only what the project met. `sd` callee saves
 ### Parsing CodeWarrior code with clang
 
 clang 18 parses every game and runtime unit as MWCC 2.3 sees it (C++, `-DNON_MATCHING`) with these settings (clangref1):
-- `--target=mips64el-unknown-elf -mabi=n32` gives the PS2's sizes: 4-byte pointers and `long`, 8-byte aligned `long long`, and the 16-byte `__int128` the runtime uses (`mipsel` o32 refuses `__int128`). `sizeof` agrees with the header comments (CamNode 0x2D0, UnkCamSlots 0x1C, StageEntry 0x18C, Actor 0x240).
+- `--target=mips64el-unknown-elf -mabi=n32` gives the PS2's sizes: 4-byte pointers and `long`, 8-byte aligned `long long`, and the 16-byte `__int128` the runtime uses (`mipsel` o32 refuses `__int128`). `sizeof` agrees with the header comments (CamNode 0x2D0, CamNodes 0x1C, StageEntry 0x18C, Actor 0x240).
 - `-std=gnu++14`: C++98 refuses the unions with non-trivial members actor.h has (MWCC takes them), C++17 refuses the runtime's dynamic exception specifications.
 - MWCC takes templates inside `extern "C" { }` (game_3D6B00 includes board.h there); clang refuses. `clangast.py` then includes the refused header first by `-include`, so its guard skips the later include.
 - MWCC's `__abs` intrinsic (stdlib.h's inline `abs`) is declared by `tools/clang_shim.h`. CodeWarrior pragmas only warn.

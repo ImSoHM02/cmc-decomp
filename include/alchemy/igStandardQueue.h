@@ -29,8 +29,8 @@ public:
     virtual unsigned int getCapacity(); /* 0x74 override; signature from igQueue */ /* hand: alch10 */
     virtual igResult setMaxCapacity(unsigned int maxCapacity); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001857F0); sets _maxCapacity (rename44) */
     virtual unsigned int getMaxCapacity(); /* 0x7C override; signature from igQueue */ /* hand: alch10 */
-    virtual void vfunc28(); /* 28: func_001850D0 (vtab2) */
-    virtual void vfunc2C(); /* 2C: func_00185160 (vtab2) */
+    virtual void construct(); /* 28: func_001850D0 (vtab2) */
+    virtual void destruct(); /* 2C: func_00185160 (vtab2) */
     igRef<igSemaphore> _insertLock; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igSemaphore> _removeLock; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igSemaphore> _queueSema; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */

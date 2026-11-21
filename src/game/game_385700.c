@@ -63,7 +63,7 @@ s32 func_0037C660(void);
 void actor_mask_cells(s64 *set, u8 *range, s32 on);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_script_file_request(void); s32 script_op_script_file_run(void); s32 script_op_attack_set_damage(void); s32 script_op_attack_apply_damage(void);
-s32 script_op_shop_open(void); s32 script_op_shop_close(void); s32 script_op_shop_list_build(void); s32 script_op_4594B0_39(void);
+s32 script_op_shop_open(void); s32 script_op_shop_close(void); s32 script_op_shop_list_build(void); s32 script_op_shop_toggle_mark(void);
 s32 script_op_4594B0_40(void); s32 script_op_shop_jump_unless_marked(void); s32 script_op_parts_list_free(void); s32 script_op_shop_toggle_sell(void);
 s32 script_op_shop_sell_marked(void); s32 script_op_menu_jump_unless_moved(void); s32 script_op_jump_if_parts_under_10(void); s32 script_op_jump_if_no_slotted_part(void);
 s32 script_op_parts_menu_open(void); s32 script_op_parts_menu_close(void); s32 script_op_parts_count_by_element(void); s32 script_op_4594B0_51(void);
@@ -256,7 +256,7 @@ s32 script_op_shop_close(void) {
  * of message 8 goes in as many times as its stock (at most 240 entries), and sort_alloc,
  * sort_add (keys: the low nibble of the card's g_card_data byte 1, then its id), sort_run and sort_read_u8 put
  * the sorted order in D_004933B0.
- * In every case it clears the menu fields D_004934D2, D_004934D4, D_004934D8 and D_004934E0,
+ * In every case it clears the menu fields D_004934D2, D_004934D4, g_shop_marked_total and D_004934E0,
  * sets the count D_004934D6 and adds every present part record (state + 0xF08) to
  * g_part_counts by that nibble: slotted parts to the byte per nibble and unk18, free ones to the
  * halfword per nibble at 0x08 and unk1A. */
@@ -264,14 +264,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_list_build);
 
 /* Marks or unmarks the shop item under the cursor (g_shop_card_list entry D_004933B0[D_004934D2],
  * bit 1 of its byte 2), keeping the marked count (g_part_counts 0x1C) and the marked total
- * D_004934D8 (the card's g_card_data halfword 0x0E) up to date; the operand holds three s16 jumps.
+ * g_shop_marked_total (the card's g_card_data halfword 0x0E) up to date; the operand holds three s16 jumps.
  * - marked: unmarks it, sound 2, steps over the 6 bytes;
  * - total plus this price above g_money: sound 3, jumps by op[2..3];
  * - five of this card already owned (part bit 0 of the battle state's 0xF08 records) or marked:
  *   sound 3, jumps by op[0..1];
  * - otherwise marks it with sound 1 and jumps by op[4..5] when no unmarked item is left that the
  *   money would still cover with fewer than five owned (else steps over the operand). */
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_39);
+INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_toggle_mark);
 
 /* Not read yet (asm): reads the shop card list g_shop_card_list and writes g_money, with game flag
  * counters (flag_get_number, flag_dec_number). */
@@ -1563,17 +1563,17 @@ s32 script_op_actor_set_remove_side(void) {
     return 1;
 }
 
-/* Takes the next actor out of the set (from 0 when op[0] is set, else after D_00503230.selected)
- * and selects it in D_00503230.selected. When none is left the position becomes op[1..2] (an
+/* Takes the next actor out of the set (from 0 when op[0] is set, else after g_actor_selection.selected)
+ * and selects it in g_actor_selection.selected. When none is left the position becomes op[1..2] (an
  * absolute offset, unlike the other jumps) plus 3. */
 s32 script_op_actor_set_pop(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i;
 
-    for (i = op[0] != 0 ? 0 : D_00503230.selected + 1; i < 32; i++) {
+    for (i = op[0] != 0 ? 0 : g_actor_selection.selected + 1; i < 32; i++) {
         if (g_actor_set.mask & (1 << i)) {
             g_actor_set.mask &= ~(1 << i);
-            D_00503230.selected = i;
+            g_actor_selection.selected = i;
             break;
         }
     }
