@@ -5186,3 +5186,5 @@ func_00358AF0	script_op_part_count_percent	function	cdraft16	message handler (pk
 # cdraft17, 2026-11-21
 func_00396B30	board_actors_frame_update	function	cdraft17	per frame: stops effect-mark entries (flag 0x800000) of actors no longer live, then per live actor the cell marker (4 per frame), effect mark, attached node, 0x16C timer and colour pulse, and moves/scales the stage entry of actors flagged 0x20000
 func_003AE940	board_cursor_pick_actor	function	cdraft17	sets D_00505222 bit 0 from mode, board flag 4, t, camera mode and pad; then finds the first live board actor 0-26 on the cursor cell, sets g_board_marker.selectedActor and D_00505221 bit 3 (mode 1 also D_00505222 bit 4)
+# cdraft18, 2026-11-21
+script_op_4594B0_7	script_op_actor_grow_slide_in	function	cdraft18	actor of code 0x1F/0x1E (op[0]): xform_scale_to 0.1 at once then to 2.5/0.3/1.0 over op[1..2], xform_move_to z +95/-95 at once then back to its position over op[1..2]

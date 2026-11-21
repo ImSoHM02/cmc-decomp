@@ -892,9 +892,91 @@ s32 script_op_points_add_actor_gain(void) {
     return 0x80;
 }
 
-/* Script opcode (asm): moves actors' entries (xform_scale_to, xform_move_to) by actor code; not read
- * yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_7);
+extern "C" void xform_scale_to(void *pose, f32 *scale, s32 time, s32 flags);
+
+/* Script opcode: brings in the actor of code 0x1F (op[0] set) or 0x1E: it shrinks to 0.1 at once and
+ * grows over the time op[1..2] to 2.5 with its stage entry (info bit 3 or card 0x115), 0.3 (op[0]
+ * clear and actor code 0xFB holds card 0x48) or 1.0, and jumps to z +95 (op[0] set) or -95 to slide
+ * back to its place over the same time, 2.5 lower for info bit 3 or cards from 0x120. */
+s32 script_op_4594B0_7(void) {
+    u8 *op = g_script_data.code + g_script_data.pos;
+    UnkActor *actor;
+    u16 time = (op[2] << 8) | op[1];
+    f32 x, z, y;
+    f32 small[4];
+    f32 entryBig[4];
+    f32 big[4];
+    f32 mid[4];
+    f32 unit[4];
+    f32 away[4];
+    f32 toward[4];
+    f32 pos[4];
+
+    if (op[0]) {
+        actor = &g_board_actors[actor_resolve_code(0x1F, 0)];
+    } else {
+        actor = &g_board_actors[actor_resolve_code(0x1E, 0)];
+    }
+    small[0] = 0.1f;
+    small[1] = 0.1f;
+    small[2] = 0.1f;
+    small[3] = 1.0f;
+    xform_scale_to(actor, small, 0, 0);
+    if (actor->info->bits10.bit3 || actor->info->id == 0x115) {
+        StageEntry *entry = g_stage->entries[actor->entry];
+        entryBig[0] = 2.5f;
+        entryBig[1] = 2.5f;
+        entryBig[2] = 2.5f;
+        entryBig[3] = 1.0f;
+        xform_scale_to(entry, entryBig, time, 4);
+        big[0] = 2.5f;
+        big[1] = 2.5f;
+        big[2] = 2.5f;
+        big[3] = 1.0f;
+        xform_scale_to(actor, big, time, 4);
+    } else {
+        UnkActor *other = &g_board_actors[actor_resolve_code(0xFB, 0)];
+        if (!op[0] && other->info->id == 0x48) {
+            mid[0] = 0.3f;
+            mid[1] = 0.3f;
+            mid[2] = 0.3f;
+            mid[3] = 1.0f;
+            xform_scale_to(actor, mid, time, 4);
+        } else {
+            unit[0] = 1.0f;
+            unit[1] = 1.0f;
+            unit[2] = 1.0f;
+            unit[3] = 1.0f;
+            xform_scale_to(actor, unit, time, 4);
+        }
+    }
+    x = actor->cur.pos.x;
+    z = actor->cur.pos.z;
+    y = actor->cur.pos.y;
+    if (actor->info->bits10.bit3 || actor->info->id >= 0x120) {
+        y -= 2.5f;
+    }
+    if (op[0]) {
+        away[0] = 0.0f;
+        away[1] = 0.0f;
+        away[2] = 95.0f;
+        away[3] = 1.0f;
+        xform_move_to(actor, away, 0, 0);
+    } else {
+        toward[0] = 0.0f;
+        toward[1] = 0.0f;
+        toward[2] = -95.0f;
+        toward[3] = 1.0f;
+        xform_move_to(actor, toward, 0, 0);
+    }
+    pos[0] = x;
+    pos[1] = y;
+    pos[2] = z;
+    pos[3] = 1.0f;
+    xform_move_to(actor, pos, time, 4);
+    g_script_data.pos += 3;
+    return 1;
+}
 
 /* Script opcode (asm): sets matrices D_004FE880/D_004FE8C0 on actor entries like script_op_scale_matrix_set;
  * not read yet. */
