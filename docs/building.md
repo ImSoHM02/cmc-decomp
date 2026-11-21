@@ -457,11 +457,15 @@ lines), and each `src/` file's functions and `INCLUDE_ASM`/`INCLUDE_RODATA` call
 with the new names. Then it replaces the names as whole tokens in `asm/` and the split's
 `undefined_*_auto.txt`, renames the files named after them, and writes only the files that
 change. Anything else (a removed line, a new address, a name that changes its quoting or its
-kind of file name, a C++ member renamed in a class body) prints `not a pure rename (...)` and
-splits. Three test rows (`func_002A8B30`, `layer2d_model_init`, `D_003EC720`):
-`configure.py` 123 s -> 11 s, then the OK build 21 s; `asm/`, `linker/`, `build/split/` and
-both `undefined_*_auto.txt` were byte-equal to a full split of the same inputs. `--split`
-still splits, and so does undoing a rename (it removes symbol lines).
+kind of file name, a C function renamed without a symbol line) prints `not a pure rename
+(...)` and splits. Defined functions that cannot be symbol names (`igFoo::bar`, `*name`) are
+left out of the comparison: splat uses that set only to mark symbols of the same name defined.
+Three test rows (`func_002A8B30`, `layer2d_model_init`, `D_003EC720`): `configure.py` 123 s
+-> 11 s, then the OK build 21 s. A virtual family of 15 rows on top (`slotfam.py --rows
+vfunc30__6igAttrFb ...`, 25 asm files rewritten, 15 renamed): 8 s. Both times `asm/`,
+`linker/`, `build/split/` and both `undefined_*_auto.txt` were byte-equal to a full split of
+the same inputs. `--split` still splits, and so does undoing a rename (it removes symbol
+lines). `rename.py --apply` also rewrites old names in the docs, these examples included.
 
 mwccgap assembles each `INCLUDE_ASM` function with its own `as` process; `cc.py` keeps the
 objects in `build/ascache/`, keyed by a hash of the assembler, its flags, `include/mwccgap.inc`

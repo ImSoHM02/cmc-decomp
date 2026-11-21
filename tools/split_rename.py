@@ -152,11 +152,17 @@ def check_src(old, new, names):
         return "".join(p if i % 2 else word.sub(lambda m: names.get(m.group(0), m.group(0)), p)
                        for i, p in enumerate(parts))
 
+    # splat uses the defined functions only as names to mark symbols defined (symbols.py,
+    # to_mark_as_defined): a C++ source name (`igFoo::bar`, `*name` from a pointer return,
+    # `~igFoo`) equals no symbol name, so such entries are left out on both sides.
+    def named(sets):
+        return [[c for c in sets[0] if not any(ch in c for ch in ":*&~() ")], *sets[1:]]
+
     for path, osets in old["src"].items():
-        moved = []  # get_funcs_defined_in_c keeps a pointer return's `*` on the name: by tokens too
-        for calls in osets:  # defined functions, INCLUDE_ASM calls, INCLUDE_RODATA calls
+        moved = []
+        for calls in named(osets):  # defined functions, INCLUDE_ASM calls, INCLUDE_RODATA calls
             moved.append(sorted({move(c) for c in calls}))
-        if moved != new["src"][path]:
+        if moved != [sorted(set(s)) for s in named(new["src"][path])]:
             raise NotRename(f"{path}: functions or INCLUDE_ASM/INCLUDE_RODATA lines changed beyond names")
 
 
