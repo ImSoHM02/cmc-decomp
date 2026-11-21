@@ -58,6 +58,9 @@ invented_00457078 = 0x00457078; // ignore:true size:0x4
 invented_00457800 = 0x00457800; // ignore:true size:0x4
 invented_00458000 = 0x00458000; // ignore:true size:0x4
 invented_0045843C = 0x0045843C; // ignore:true size:0x4
+// 0x200001 is no address: the split paired sdk.s's lui $t1, 0x20 with an addiu $s3, $s3, 1
+// (config/reloc_addrs.txt, lane relocscan3).
+const_00200001 = 0x00200001; // ignore:true size:0x1
 // Above the program (lane relocscan1): no section lives at or past 16 MB, so a lui/addiu pair or
 // a data word there is a constant: the mask 0x00FFFFFF, the I/O registers (0x10000000), the
 // uncached mirror (0x20000000: snd_voice_song_fill's addiu %lo(D_20000001) was 1), the
