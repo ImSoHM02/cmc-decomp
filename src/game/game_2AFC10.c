@@ -774,9 +774,108 @@ extern "C" s32 file_load_start_at(void *dest, s32 table, u16 index, s32 offset, 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_load_start_at);
 #endif
 
-/* Unpacks `src` into `dest`: flag bytes pick literal bytes or copies from earlier output, an
- * 0xFF flag byte meaning eight literals. Returns the end of the output. */
+/* Unpacks `src` into `dest` (an LZ77 bit stream, docs/game-engine.md section 13): flag bytes read
+ * MSB first, 1 a literal byte, 01 a 2-byte match (13-bit back offset, length 3-9, or a length byte,
+ * 0 ending the data), 00 two more bits and a 1-byte back offset (length 2-5); a 0xFF flag byte read
+ * for literals is followed by eight literals at once. Returns the end of the output. */
+#ifdef NON_MATCHING
+extern "C" u8 *file_decompress(u8 *dest, u8 *src) {
+    u16 flags = 0;
+    u16 bits = 0x80;
+    long len;
+    u8 *from;
+
+    for (;;) {
+        bits <<= 1;
+        if (bits & 0x100) {
+            bits = 1;
+            while ((flags = *src++) == 0xFF) {
+                dest[0] = src[0];
+                dest[1] = src[1];
+                dest[2] = src[2];
+                dest[3] = src[3];
+                dest[4] = src[4];
+                dest[5] = src[5];
+                dest[6] = src[6];
+                dest[7] = src[7];
+                dest += 8;
+                src += 8;
+            }
+        }
+        while ((flags <<= 1) & 0x100) {
+            *dest++ = *src++;
+            bits <<= 1;
+            if (bits & 0x100) {
+                bits = 1;
+                while ((flags = *src++) == 0xFF) {
+                    dest[0] = src[0];
+                    dest[1] = src[1];
+                    dest[2] = src[2];
+                    dest[3] = src[3];
+                    dest[4] = src[4];
+                    dest[5] = src[5];
+                    dest[6] = src[6];
+                    dest[7] = src[7];
+                    dest += 8;
+                    src += 8;
+                }
+            }
+        }
+        bits <<= 1;
+        if (bits & 0x100) {
+            flags = *src++;
+            bits = 1;
+        }
+        flags <<= 1;
+        if (!(flags & 0x100)) {
+            bits <<= 1;
+            if (bits & 0x100) {
+                flags = *src++;
+                bits = 1;
+            }
+            flags <<= 1;
+            len = (flags & 0x100) >> 7;
+            bits <<= 1;
+            if (bits & 0x100) {
+                flags = *src++;
+                bits = 1;
+            }
+            flags <<= 1;
+            len = (len | ((flags & 0x100) >> 8)) + 2;
+            from = dest + (s32)(*src++ | 0xFFFFFF00L);
+            while (len != 0) {
+                len--;
+                *dest++ = *from++;
+            }
+        } else {
+            u32 word = (src[0] << 8) | src[1];
+
+            src += 2;
+            from = dest + (s32)((word >> 3) | 0xFFFFE000L);
+            len = word & 7;
+            if (len != 0) {
+                len += 2;
+                while (len != 0) {
+                    len--;
+                    *dest++ = *from++;
+                }
+            } else {
+                len = *src++;
+                if (len == 0) {
+                    return dest;
+                }
+                len += 1;
+                while (len != 0) {
+                    len--;
+                    *dest++ = *from++;
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_decompress);
+#endif
 
 /* Matches, but its string is in the data the image keeps as assembly (D_00440CA0); it links
  * from C once this unit's data is split. */
