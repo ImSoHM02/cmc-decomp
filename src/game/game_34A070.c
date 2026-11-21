@@ -291,7 +291,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
         font = msg_window_init(mem, 0x140, 0x40);
     }
     if (who == 0) {
-        if ((u16)flag_get_number(0x445, 2) == 2) {
+        if (flag_get_number(0x445, 2) == 2) {
             width = msg_line_width(font, g_battle_state.unk8A0, 0);
         } else {
             width = msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, msg0, 0), 0);
@@ -300,7 +300,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
         pkt->data[pkt->writePos++] = 0x9D;
         pkt->data[pkt->writePos++] = 0x9D;
     } else {
-        if ((u16)flag_get_number(0x445, 2) == 2) {
+        if (flag_get_number(0x445, 2) == 2) {
             width = msg_line_width(font, g_battle_state.players[0].unk2C, 0);
         } else {
             width = msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, msg1, 0), 0);
@@ -325,7 +325,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
     pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[who].element];
     msg_buf_put_digits(pkt, g_battle_state.players[who].gain, 3);
     if (who == 0) {
-        if ((u16)flag_get_number(0x445, 2) == 2) {
+        if (flag_get_number(0x445, 2) == 2) {
             msg_buf_put_u16(pkt, 0x3F);
             msg_buf_put_text(text, g_battle_state.unk8A0);
             text->data[text->writePos++] = 0x1F;
@@ -333,7 +333,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
             msg_buf_put_u16(pkt, msg0);
         }
     } else {
-        if ((u16)flag_get_number(0x445, 2) == 2) {
+        if (flag_get_number(0x445, 2) == 2) {
             msg_buf_put_u16(pkt, 0x3F);
             msg_buf_put_text(text, g_battle_state.players[0].unk2C);
             text->data[text->writePos++] = 0x1F;
@@ -901,7 +901,7 @@ s32 script_op_nop_417200_63(void) {
 
 /* The list's sort key D_004934ED as a byte, or 5 when switch 0x445 is 2. Returns 1. */
 s32 script_op_list_sort_key(MsgBuf *pkt) {
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = 5;
         return 1;
     } else {
@@ -1162,7 +1162,7 @@ s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
             msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0x128);
             msg_buf_put_u16(pkt, 0x70);
             msg_buf_put_u16(pkt, 0x24D);
-            if ((u16)flag_get_number(0x445, 2) == 2) {
+            if (flag_get_number(0x445, 2) == 2) {
                 pkt->data[pkt->writePos++] = 4;
             } else {
                 pkt->data[pkt->writePos++] = 5;
@@ -1188,7 +1188,7 @@ s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
             msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xC8);
             msg_buf_put_u16(pkt, 0x128);
             msg_buf_put_u16(pkt, 0x25D);
-            if ((u16)flag_get_number(0x445, 2) == 2) {
+            if (flag_get_number(0x445, 2) == 2) {
                 pkt->data[pkt->writePos++] = 4;
             } else {
                 pkt->data[pkt->writePos++] = 5;
@@ -1271,7 +1271,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351EA0);
 /* Player 0's name (g_battle_state.unk8A0) as text after command 0x3F when switch 0x445 is 2, else the halfword 1.
  * Returns 1. */
 s32 script_op_player_name(MsgBuf *pkt, MsgBuf *text) {
-    if ((u16)flag_get_number(0x445, 2) == 2) {
+    if (flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
         msg_buf_put_text(text, g_battle_state.unk8A0);
         text->data[text->writePos++] = 0x1F;

@@ -6,6 +6,8 @@
 #include "game/options.h"
 #include "alchemy/igVisualContext.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
+#include "game/clock.h"
 
 /* Event-script opcode handlers for the battle screen, in sub-opcode groups each with its
  * dispatcher (g_script_subop): the message panels (load and free message pages, show text and
@@ -45,7 +47,6 @@ extern u32 g_snd_queue_current[];
 /* The script's variables. */
 extern s32 *g_script_vars;
 extern f32 g_msg_page_wait;
-extern f32 g_frame_time;
 extern u16 D_00486672;
 extern u16 D_00486676;
 extern u16 D_00486678;
@@ -69,7 +70,6 @@ s32 script_op_4162C0_0(void); s32 script_op_4162C0_1(void); s32 script_op_4162C0
 s32 script_op_scene_light_fade(void); s32 script_op_scene_fade_wait(void); s32 script_op_scene_light_color(void); s32 script_op_nop_4162D0_3(void);
 s32 script_op_nop_4162D0_4(void); s32 script_op_nop_4162D0_5(void); s32 script_op_4162D0_6(void); s32 script_op_scene_objects_reload(void);
 
-void func_0014F610(void *p);
 s32 file_entry_size(s32 group, s32 file);
 s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
 void *file_load_take(s32 handle);

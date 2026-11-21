@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/layer2d.h"
 #include "game/battle.h"
+#include "alchemy/igMemoryPool.h"
 
 /* Event-script opcode handlers for the battle screen's objects, the 64 slots of the battle
  * manager g_battle_mgr (create, move, place relative to another, layer, fit the message window,
@@ -15,6 +16,7 @@ extern "C" {
 s32 battle_find_free_obj(void);
 s32 script_resolve_ref(u8 ref);
 void script_set_ref(s32 arg0, u8 arg1);
+/* u16 `n` here: the original's declarations of msg_get disagreed (game_30A050 defines it with s32; game/message.h). */
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 
 extern u8 g_card_model_slot;
@@ -37,7 +39,6 @@ s32 script_op_nop_416100_52(void); s32 script_op_nop_416100_53(void); s32 script
 s32 script_op_nop_416100_56(void); s32 script_op_nop_416100_57(void); s32 script_op_nop_416100_58(void); s32 script_op_nop_416100_59(void);
 s32 script_op_nop_416100_60(void); s32 script_op_nop_416100_61(void); s32 script_op_load_card_models(void);
 
-void func_0014F610(void *p);
 s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
 void *file_load_take(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);

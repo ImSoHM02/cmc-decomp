@@ -4,6 +4,7 @@
 #include "game/image2d.h"
 #include "game/keymgr.h"
 #include "game/blockheap.h"
+#include "alchemy/igMemoryPool.h"
 
 /* A 2D line intersection, a packed colour blend, a block heap (heap_init-heap_get_stats),
  * and four groups of event-script opcodes: script_op_layer2d on the units of the 2D layer
@@ -23,7 +24,6 @@ extern s32 (*jtbl_00415240[])(void);
 
 void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
-void func_0014F610(void *p);
 s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
 void *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);
@@ -31,7 +31,8 @@ s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags
 s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 layer2d_find_unit_by_model_id(Layer2D *set, s32 key);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
-/* Pose animations (game_2AFC10): a unit's or a bank entry's pose. */
+/* Pose animations (game_2AFC10): a unit's or a bank entry's pose. A u16 `time` here: the
+ * original's declarations disagreed (the definitions take s32; an s32 one changes these calls). */
 void xform_scale_to(void *pose, UnkLayerVec4 *scale, u16 time, u32 mode);
 void *xform_move_to(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
 void xform_turn_to_angles(void *pose, UnkLayerVec4 *rot, u16 time, u32 mode);

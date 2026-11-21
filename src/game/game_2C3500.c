@@ -10,6 +10,7 @@
 #include "game/actor.h"
 #include <math.h>
 #include "game/board.h"
+#include "alchemy/igMemoryPool.h"
 extern "C" u16 D_00486652;
 extern "C" s32 stage_find_id(Stage *stage, s32 id, s32 start);
 extern "C" void func_00338EA0(StageEntry *entry, s32 arg1);
@@ -754,7 +755,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_move_to_node);
 #endif
 
 extern "C" {
-void func_0014F610(void *p);
 u32 scene_is_built(StageEntry *entry);
 s32 stage_clips_loading(Stage *stage);
 s32 file_load_start(s32 arg0, u16 arg1, u16 arg2);

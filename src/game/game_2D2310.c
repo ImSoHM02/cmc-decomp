@@ -14,6 +14,8 @@
 #include "game/card.h"
 #include "game/scene.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
+#include "game/clock.h"
 
 /* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): entries 77-82 of
  * the main table jtbl_004155F0 (moving, turning and spawning actors), the whole sub-table
@@ -44,7 +46,6 @@ extern "C" {
 extern s32 (*jtbl_00415750[])(void);
 extern s32 (*jtbl_004157B0[])(void);
 
-extern f32 g_frame_time;
 
 /* A list of slots (cards, items or actors) that the list opcodes fill, sort and walk; its cursor
  * and count are in D_004934D0 (game/shop.h) and its sort key in D_004934ED. */
@@ -104,7 +105,6 @@ void board_cell_from_pos(CellPos *out, void *pos);
 s32 file_load_start(s32 a, s32 b, s32 c);
 s32 file_load_done(s32 handle);
 u8 *file_load_take(s32 index);
-void func_0014F610(void *p);
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
 void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
@@ -1229,7 +1229,7 @@ s32 script_op_actor_shake(void) {
     rot[3] = 1.0f;
     xform_turn_to_angles(actor, rot, 0, 0);
     if (g_script_data.step == 0 && g_settings.bit2) {
-        if ((u16)flag_get_number(0x445, 2) == 2) {
+        if (flag_get_number(0x445, 2) == 2) {
             if (actor->info->owner == 0) {
                 pad_vibrate(&g_pads, 0, 0x0EE6B280, 0xFF);
             } else {

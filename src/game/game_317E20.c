@@ -110,7 +110,6 @@ UnkPoolManager *func_001595F0(void);
 void mem_pools_init(void);
 void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
 void __dl__FPv(void *p);
-void func_0014F610(void *p);
 void mem_print_pools(void);
 PoolSet *pool_set_init(PoolSet *set);
 UnkSlot4 *pool_slot_delete(UnkSlot4 *slot, s32 flags);

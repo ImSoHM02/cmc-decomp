@@ -6,6 +6,7 @@
 #include <string.h>
 #include "game/board.h"
 #include "game/ranks.h"
+#include "alchemy/igMemoryPool.h"
 
 /* The battle AI (docs/game-engine.md, "Battle AI"), 0x3BC880-0x3D3290 (docs/units.md): the
  * entry points that the AI script handlers call (ai_create to ai_choose_effect_targets) and their
@@ -44,7 +45,6 @@ typedef struct ReachCell {
 extern "C" {
 
 void *func_0014F460(size_t size, unsigned short alignment);
-void func_0014F610(void *block);
 void ai_reach_map(BattleAI *ai, u8 index, s32 rounds, s32 blockActors, ReachCell *map);
 extern BattleAI *g_battle_ai;
 void __dl__FPv(void *p);

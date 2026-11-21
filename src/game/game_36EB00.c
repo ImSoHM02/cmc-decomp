@@ -3,6 +3,8 @@
 #include "game/layer2d.h"
 #include "game/image2d.h"
 #include "game/keymgr.h"
+#include "alchemy/igMemoryPool.h"
+#include "game/clock.h"
 
 /* The 2D animation player (read17). An animation (an item of g_anim2d, loaded from a file of
  * table 3) owns a list of resources (Anim2DRes): each is a file that becomes a g_layer2d unit
@@ -110,7 +112,6 @@ UnkBuffer *func_00370EC0(UnkBuffer *buf);
 UnkBuffer *func_00370EF0(UnkBuffer *buf, s32 flags);
 void func_00370F50(UnkBuffer *buf);
 void func_00370F60(UnkBuffer *buf);
-void func_0014F610(void *p);
 s32 image2d_bank_find_free(Image2DBank *bank);
 void image2d_load_or_copy(Image2DBank *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 anim2d_mgr_find_free(Anim2DMgr *mgr);
@@ -165,7 +166,6 @@ void xform_turn_to_angles_wrapped(void *obj, igVec4f *target, s32 time, s32 mode
 void anim2d_link_insts(Anim2D *owner);
 void image2d_set_color(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
 void layer2d_model_prefix_textures(Layer2DModel *record, s32 arg1);
-extern f32 g_frame_time;
 
 void *operator_new(u32 size);
 Anim2DMgr *anim2d_mgr_init(Anim2DMgr *mgr);

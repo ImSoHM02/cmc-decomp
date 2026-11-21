@@ -15,6 +15,8 @@
 #include "alchemy/igLongTimer.h"
 #include "game/options.h"
 #include "game/blockheap.h"
+#include "alchemy/igMemoryPool.h"
+#include "game/clock.h"
 typedef struct VtxColor {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -77,7 +79,6 @@ extern AnimBitMap D_0048F840;
 extern s32 D_0048F844;
 
 void *operator_new(u32 size);
-void func_0014F610(void *p);
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void xform_reset(CamNode *node);
 CamNode *camera_node_init(CamNode *node);
@@ -1243,7 +1244,6 @@ extern igLongTimer *D_0048FC50;
 extern s64 D_00493380;
 extern s32 D_004933A0;
 extern s64 D_004933A8;
-extern f32 g_frame_time;
 
 /* Sets up the game's systems, its clock and the option bits. */
 /* Sets up the game once at start: its clock, game_systems_create, animation tracking

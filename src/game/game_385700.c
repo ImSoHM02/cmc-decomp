@@ -15,6 +15,7 @@
 #include "game/worldpos.h"
 #include "game/board.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
 extern "C" {
 void *xform_move_to(Actor *actor, igVec4f *pos, s32 time, s32 flags);
 void xform_turn_to_angles(Actor *actor, igVec4f *rot, s32 time, s32 flags);
@@ -46,7 +47,6 @@ extern char g_item_records_backup[];
 extern char g_part_records_backup[];
 
 void *operator_new(u32 size);
-void func_0014F610(void *p);
 inline void release(void *p) {
     if (p != NULL) {
         func_0014F610(p);
@@ -1167,7 +1167,7 @@ s32 script_op_jump_if_leader_knocked_out(void) {
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
     }
-    if (kind == 0x81 && (u16)flag_get_number(0x445, 2) == 2 && g_battle_state.vars.side == 1 && side->knockedOut != 0 && target->info->id == 0x115) {
+    if (kind == 0x81 && flag_get_number(0x445, 2) == 2 && g_battle_state.vars.side == 1 && side->knockedOut != 0 && target->info->id == 0x115) {
         g_script_data.pos += 1;
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
@@ -1209,7 +1209,7 @@ s32 script_op_jump_if_one_card_left(void) {
             return 1;
         }
     }
-    if (kind == 0x81 && (flag_get_number(0x445, 2) & 0xFFFF) == 2 && g_battle_state.vars.side == 1 &&
+    if (kind == 0x81 && flag_get_number(0x445, 2) == 2 && g_battle_state.vars.side == 1 &&
         state->knockedOut != 0 && target->info->id != 0x115) {
         count = 0;
         for (i = 1; i < 0xB; i++) {
@@ -1362,7 +1362,7 @@ s32 script_op_jump_unless_free_parts(void) {
 s32 script_op_4594B0_76(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if ((flag_get_number(0x445, 2) & 0xFFFF) != 2 && func_0037C660() == 0) {
+    if (flag_get_number(0x445, 2) != 2 && func_0037C660() == 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {

@@ -10,6 +10,7 @@
 #include "alchemy/igPsx2VisualContext.h"
 #include "game/filequeue.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
 
 /* Three parts of the game: the file request queue g_file_queue that loads the 2D animations'
  * files into one shared buffer (file_queue_free-file_req_unpack); the key messages of the 2D
@@ -56,7 +57,6 @@ extern char D_00459BC0[];
 extern char D_00459BD0[];
 
 void *operator_new(u32 size);
-void func_0014F610(void *p);
 s32 file_unpacked_size(u16 table, u16 index);
 s32 file_decompress(void *p, s32 arg1);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);

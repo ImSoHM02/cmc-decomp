@@ -81,7 +81,7 @@ typedef struct FileTableEntry {
 /* One of the 64 load slots (0x1C bytes) of g_file_loader, from 0x108. */
 typedef struct FileLoad {
     /* 0x00 */ s32 state; /* 0 free, 7 loaded */
-    /* 0x04 */ s32 data;
+    /* 0x04 */ void *data;
     /* 0x08 */ s32 unk08;
     /* 0x0C */ s32 unk0C;
     /* 0x10 */ s32 size;
@@ -129,7 +129,7 @@ s32 file_unpacked_size(u16 table, u16 index);
 s32 func_002B1770(s32 slot);
 u16 func_002B1790(s32 slot);
 u16 func_002B17B0(s32 slot);
-s32 file_load_take(s32 slot);
+void *file_load_take(s32 slot);
 s32 file_load_size(s32 slot);
 void alchemy_set_ini_path(void);
 void cam_move_target_vec4(CamNode *obj, igVec4f *target, s32 time, s32 mode);
@@ -646,11 +646,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_load_start);
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_loads_update);
 
 /* Returns a load's data; a loaded slot (state 7) is freed. 0 for a negative handle. */
-s32 file_load_take(s32 slot) {
+void *file_load_take(s32 slot) {
     FileLoad *s;
 
     if (slot < 0) {
-        return 0;
+        return NULL;
     }
     s = &g_file_loader.slots[slot];
     if (s->state == 7) {
@@ -726,7 +726,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_record_load);
  * the 64 (searching from searchStart) for file `index` of archive `table`, from `offset` bytes into
  * the file and at most `maxSize` bytes of its whole sectors. Returns the slot, -1 when none is free
  * or func_0014F460 fails for a NULL `dest` (its block is not kept), -2 when nothing is left to read. */
-extern "C" s32 file_load_start_at(s32 dest, s32 table, u16 index, s32 offset, u32 maxSize) {
+extern "C" s32 file_load_start_at(void *dest, s32 table, u16 index, s32 offset, u32 maxSize) {
     u32 slot = g_file_loader.searchStart;
     u32 i;
     FileTableEntry *entry;
@@ -755,7 +755,7 @@ extern "C" s32 file_load_start_at(s32 dest, s32 table, u16 index, s32 offset, u3
         g_file_loader.slots[slot].unk08 = 0;
         g_file_loader.slots[slot].size = size;
         if (size != 0) {
-            if (dest == 0 && func_0014F460(size, 0x40) == NULL) {
+            if (dest == NULL && func_0014F460(size, 0x40) == NULL) {
                 return -1;
             }
             g_file_loader.slots[slot].unk0C = 0;

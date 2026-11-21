@@ -11,6 +11,7 @@
 #include "game/scriptthreads.h"
 #include "game/board.h"
 #include "game/flags.h"
+#include "game/clock.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -21,7 +22,6 @@ extern igVec4f D_004372F8;
 extern s16 g_attack_streak[];
 extern u32 D_00493378;
 extern u32 D_0049337C;
-extern f32 g_frame_time;
 extern u8 D_005050B8[];
 extern Actor D_004FEC70[];
 

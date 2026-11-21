@@ -7,6 +7,7 @@
 #include "game/camera.h"
 #include "game/board.h"
 #include "game/stage.h"
+#include "alchemy/igMemoryPool.h"
 
 /* Event-script opcode handlers for the camera: the second half of the jtbl_00415300 table
  * (entries 20-54: restoring, moving, turning and zooming g_camera, its look-at target and
@@ -64,12 +65,12 @@ void scene_set_clear_color(void **set, u32 color);
 void stage_light_set_color_rgb(void *obj, u8 *color, s32 arg2, s32 arg3);
 void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 igVec4f *xform_get_angles(void *pose);
+/* u16 `time` and `mode` here: the original's declarations disagreed (game_2AFC10 defines them with s32). */
 void xform_turn_to_angles(void *pose, igVec4f *rot, u16 time, u16 mode);
 void cam_move_target_vec4(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
 void cam_anim_set_end(f32 value);
 CamPreset *cam_anim_find_camera(s32 slot);
 void *operator_new(u32 size);
-void func_0014F610(void *p);
 void cam_state_copy(CamPose *dst, CamPose *src);
 igVec4f *vec4_copy(igVec4f *dst, igVec4f *src);
 CamPose *pose_copy(CamPose *dst, CamPose *src);
@@ -248,6 +249,7 @@ s32 script_op_nop_415300_27(void) {
  * g_camera picked by the 16-bit mask there over a time (docs/game-engine.md, game57); returns 1. */
 #ifdef NON_MATCHING
 extern "C" {
+/* u16 `time` and `mode` here: the original's declarations disagreed (game_2AFC10 defines them with s32). */
 void *xform_move_to(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
 igVec4f *xform_get_quat(CamNode *cam);
 void xform_turn_to_quat(CamNode *cam, igVec4f *scale, u16 time, u16 mode);

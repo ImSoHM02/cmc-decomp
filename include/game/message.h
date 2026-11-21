@@ -134,7 +134,7 @@ u8 *msg_buf_skip_msg(MsgBuf *buf);
 /* The message table. msg_group_load (copies a group in) and msg_get (msg_get, message `n`
  * of a group) are declared by each unit: game_30A050 defines them with an MsgGroupInfo and an s32
  * `n`; game_2F9AF0 passes a 4-byte union and game_2F8650 and game_2F9AF0 a u16 `n` (protos1
- * ruling). So are battle_find_free_obj, script_resolve_ref and script_set_ref (game_2F8650 narrows to u8). */
+ * ruling; a u16 definition is not byte-identical, decl1). So are battle_find_free_obj, script_resolve_ref and script_set_ref (game_2F8650 narrows to u8). */
 MsgTable *msg_table_init(MsgTable *table);
 MsgTable *msg_table_delete(MsgTable *table, s32 flags);
 MsgWindow *msg_window_create(MsgTable *table, s32 index, s32 width, s32 height);

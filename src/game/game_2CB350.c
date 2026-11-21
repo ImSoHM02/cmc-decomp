@@ -8,6 +8,7 @@
 #include "game/board.h"
 #include "game/scene.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
 
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below.
@@ -106,9 +107,8 @@ s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 i);
 s32 file_load_start(s32 arg0, u16 arg1, u16 arg2);
 s32 file_load_done(s32 handle);
-s32 file_load_take(s32 handle);
+void *file_load_take(s32 handle);
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
-void func_0014F610(void *p);
 s32 func_00366360(BoardCell *cell);
 s32 func_003663B0(BoardCell *cell);
 void board_cell_effect_start(f32 *pos, u8 arg);
@@ -284,7 +284,7 @@ s32 script_op_board_parts_load(void) {
                 break;
             }
             g_script_data.regs[1].w = 0;
-            g_script_data.regs[3].w = file_load_take(g_script_data.regs[0].w);
+            g_script_data.regs[3].w = (s32)file_load_take(g_script_data.regs[0].w);
             g_script_data.step += 1;
         case 2: {
             u8 *data = (u8 *)g_script_data.regs[3].w;
@@ -1195,7 +1195,7 @@ s32 script_op_actor_state(void) {
     }
     if (g_settings.bit2) {
         if (state == 2 && sub == 0) {
-            if ((u16)flag_get_number(0x445, 2) == 2) {
+            if (flag_get_number(0x445, 2) == 2) {
                 if (actor->info->owner == 0) {
                     pad_vibrate(&g_pads, 0, 500000000, 0xFF);
                     pad_vibrate(&g_pads, 1, 500000000, 0xF0);
@@ -1207,7 +1207,7 @@ s32 script_op_actor_state(void) {
                 pad_vibrate(&g_pads, 0, 500000000, 0xFF);
                 pad_vibrate(&g_pads, 1, 500000000, 0xF0);
             }
-        } else if ((u16)flag_get_number(0x445, 2) == 2) {
+        } else if (flag_get_number(0x445, 2) == 2) {
             if (actor->info->owner == 0) {
                 pad_vibrate(&g_pads, 0, 0, 0xFF);
                 pad_vibrate(&g_pads, 1, 0, 0xF0);

@@ -12,6 +12,7 @@
 #include "alchemy/igTextureStateAttr.h"
 #include "game/anim.h"
 #include "game/layer2d.h"
+#include "alchemy/igMemoryPool.h"
 
 /* The 2D scene renderer. It holds the 2D layer g_layer2d (game/layer2d.h): creating it,
  * drawing its units in batches, and the units' animated values and colour channels; then the
@@ -98,7 +99,6 @@ void scene_set_blend_mode(Scene *scene, u32 bits);
 s32 next_power_of_two(s32 n);
 void xform_reset(void *pose);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
-void func_0014F610(void *p);
 void image2d_draw(void *object);
 void anim2d_draw(void *object);
 void layer2d_draw_wave_unit(Layer2DUnit *unit);

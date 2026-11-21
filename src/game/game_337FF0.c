@@ -32,6 +32,7 @@
 #include "alchemy/igMaterialAttr.h"
 #include "alchemy/ssBlendFunctionAttr.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
 
 /* The scene an actor draws into (view): the group its parts hang under. */
 class UnkMatrixSource337;
@@ -145,7 +146,6 @@ extern s32 D_00441A30[];
 extern void *_Meta__15igLightStateSet;
 extern void *_Meta__10igLightSet;
 
-void func_0014F610(void *p);
 void track_apply_colors(void *arg0);
 void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);

@@ -4,6 +4,7 @@
 #include "common.h"
 #include "game/actor.h"
 #include <math.h>
+#include "alchemy/igMemoryPool.h"
 
 extern "C" {
 void actor_mask_sides(u64 *mask, u8 sides, s32 set);
@@ -132,7 +133,6 @@ void actor_mask_cells(s64 *mask, u8 *cells, s32 on);
 extern StreamFile g_stream_file;
 
 void *operator_new(u32 size);
-void func_0014F610(void *p);
 void func_00289DA8(void *p);
 s32 sceSdRemote(s32 arg, s32 command, ...);
 s32 sceSifSetDma(SifDmaData *data, s32 count);

@@ -14,6 +14,7 @@
 #include "game/card.h"
 #include "game/board.h"
 #include "game/flags.h"
+#include "alchemy/igMemoryPool.h"
 typedef struct UnkIdList UnkIdList;
 extern "C" {
 extern u16 D_00493860;
@@ -65,7 +66,6 @@ extern char D_00493890[];
 extern char D_0049A890[];
 
 void *operator_new(u32 size);
-void func_0014F610(void *p);
 void func_0014F780(void *p);
 inline void release(void *p) {
     if (p != NULL) {

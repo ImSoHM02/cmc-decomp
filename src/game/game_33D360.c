@@ -9,9 +9,9 @@
 #include <string.h>
 #include "alchemy/igMetaObject.h"
 #include "alchemy/ssExBlendFunctionAttr.h"
+#include "alchemy/igMemoryPool.h"
 extern "C" void xform_reset(void *pose);
 extern "C" void func_0014F780(void *p);
-extern "C" void func_0014F610(void *p);
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -71,7 +71,6 @@ void image2d_bank_base_init(Image2DBankBase *set, void **items, u16 count);
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B3A40(igPsx2VisualContext *context, int handle);
-void func_0014F610(void *p);
 void texture_free_clut_handles(Texture *set);
 }
 /* Frees the context handles of a texture's CLUT set through the visual context
@@ -112,6 +111,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", texture_free_clut_handles);
 #endif
 
 #include "alchemy/igClut.h"
+#include "game/clock.h"
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 2), takes the first CLUT as current and holds the list, and the handles if given. */
 extern "C" void texture_set_cluts_with_handles(Texture *set, igObjectList **cluts, s32 *handles, s16 count) {
@@ -811,7 +811,6 @@ extern "C" void image2d_draw(Image2D *light) {
 }
 
 #ifdef NON_MATCHING
-extern f32 g_frame_time;
 extern "C" void xform_move_x_to(Image2D *light, s32 arg1, s32 arg2, f32 target);
 extern "C" void xform_move_y_to(Image2D *light, s32 arg1, s32 arg2, f32 target);
 
