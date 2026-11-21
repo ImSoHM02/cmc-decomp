@@ -336,14 +336,23 @@ typedef struct ActorSelection {
 
 extern ActorSelection g_actor_selection;
 
-/* A stack actor (__ct__9ActorBaseFv constructs it) with its id list and its own card data
- * behind it, `info` pointed at `infoData` (script_op_selected_hit, script_op_shop_toggle_sell, battle_side_items_value,
- * script_op_item_list_toggle). */
+/* A view of TempActor for the functions that call its constructors (__ct__9ActorBaseFv,
+ * __ct__7IntListFv) and the list's destructor explicitly: `info` pointed at `infoData`
+ * (script_op_selected_hit, script_op_shop_toggle_sell, battle_side_items_value,
+ * script_op_item_list_toggle, game_34A070's five status opcodes, game_37E970's two). Kept as a
+ * view while the bare ones only match that way (TempActor's comment). */
 typedef struct UnkTempActor {
     /* 0x000 */ igVec4f pos;
     /* 0x010 */ char pad010[0x120];
     /* 0x130 */ ActorInfo *info;
-    /* 0x134 */ char pad134[0xDC];
+    /* 0x134 */ union {
+        u8 state[0x3C]; /* Actor::bits134 on, copied whole (script_op_level_up_stats) */
+        struct {
+            char pad134[0xC];
+            /* 0x140 */ u16 unk140; /* Actor::cost, read unsigned */
+        } stats;
+    };
+    /* 0x170 */ char pad170[0xA0];
     /* 0x210 */ u8 list[0x30];
     /* 0x240 */ ActorInfo infoData;
 } UnkTempActor;
