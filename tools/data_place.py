@@ -280,9 +280,11 @@ def pool_literals(placed):
         syms = b.symbols()
         if not any(s["shndx"] == ib and s["info"] >> 4 == 2 for s in syms):
             sys.exit(f"data_place: {c_obj} {sec}: no weak symbol to resolve to {first[4]}'s copy")
-        for k, s in enumerate(b.sections):
+        # Every relocation of the object, each read once (calling rels() per relocation section
+        # scanned every section again: 15 of the link's 21 s, lane buildspeed1).
+        for s in b.sections:
             if s["type"] == SHT_REL:
-                for _, info in b.rels(s["info"]):
+                for _, info in struct.iter_unpack("<II", b.raw[s["off"]:s["off"] + s["size"] // 8 * 8]):
                     t = syms[info >> 8]
                     if t["shndx"] == ib and t["info"] >> 4 == 0:
                         sys.exit(f"data_place: {c_obj} {sec}: a load still uses a local symbol of the"
