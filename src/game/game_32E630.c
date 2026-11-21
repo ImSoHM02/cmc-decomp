@@ -19,6 +19,11 @@
 #include "alchemy/igColorAttr.h"
 #include "alchemy/igMaterialAttr.h"
 #include "alchemy/igAnimation.h"
+#include "alchemy/igAnimationCombiner.h"
+#include "alchemy/igAnimationHierarchy.h"
+#include "alchemy/igAnimationState.h"
+#include "alchemy/igAnimationStateList.h"
+#include "alchemy/igMemoryRefMetaField.h"
 #include "game/clock.h"
 extern "C" {
 extern igMetaObject *_Meta__6igFile;
@@ -72,51 +77,12 @@ public:
     TimedTrack();
 };
 
-/* The object the track of vtable __vt__9AnimTrack holds at 0xA8 (built by anim_track_create_anim). */
-class UnkAnimNode : public igObject {
-public:
-    virtual void unk54();
-    virtual igObject *unk58();
-    virtual igObject *unk5C();
-};
-
-/* The playback state anim_track_last_state returns for an animation track (an igAnimationState:
- * 0x14 is its _status, 0x38 _timeScale, 0x40 _timeBias). */
-typedef struct UnkAnimState {
-    /* 0x00 */ char pad00[0x14];
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ char pad18[0x20];
-    /* 0x38 */ f32 timeScale;
-    /* 0x3C */ char pad3C[4];
-    /* 0x40 */ s64 timeBias; /* local time = clock scaled by timeScale (units of 2^18) + this */
-} UnkAnimState;
-
-/* The animation's state list (igAnimationCombiner::_animationStateList): a count at 0x08 and
- * the states at 0x10. */
-typedef struct UnkAnimStateList {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ s32 count;
-    /* 0x0C */ char pad0C[4];
-    /* 0x10 */ UnkAnimState **states;
-} UnkAnimStateList;
-
-/* The animation an animation track plays (made by instantiateFromPool__19igAnimationCombinerFP12igMemoryPool). */
-class UnkAnim : public igObject {
-public:
-    /* 0x08 */ char pad08[4];
-    /* 0x0C */ UnkAnimNode *node;
-    /* 0x10 */ char pad10[8];
-    /* 0x18 */ UnkAnimStateList *states;
-};
-
-typedef igRef<UnkAnim> UnkAnimRef;
-
 class AnimHolder : public igObject {
 public:
     /* 0x08 */ char pad08[0x18];
-    /* 0x20 */ UnkAnimRef anim;
-    /* 0x24 */ void *buf24;
-    /* 0x28 */ void *buf28;
+    /* 0x20 */ igRef<igAnimationCombiner> anim;
+    /* 0x24 */ void *buf24; /* memory field D_00473B30, sized by the bone count */
+    /* 0x28 */ void *buf28; /* memory field D_00473B38, sized by the joint count */
     AnimHolder();
 };
 
@@ -133,11 +99,6 @@ public:
 inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
     state->_light = attr;
 }
-
-/* A 4-byte result returned by value (func_0015B640). */
-typedef struct UnkStatus {
-    s32 value;
-} UnkStatus;
 
 extern "C" {
 
@@ -212,9 +173,9 @@ void lightset_clear_anims(EntryLightSet *set);
 StageEntry *stage_entry_delete(StageEntry *scene, s32 flags);
 void pause__9AnimTrackFv(AnimTrack *track);
 void resume__9AnimTrackFv(AnimTrack *track);
-UnkAnimState *anim_track_last_state(AnimTrack *track);
+igAnimationState *anim_track_last_state(AnimTrack *track);
 s32 anim_track_start(AnimTrack *track, s32 index, s64 time, s64 blend);
-bool func_001FF3B0(UnkAnim *combiner, igAnimation *animation, s32 combineMode, s32 transitionMode, s32 status, s32 *priorities, bool nextPriority, s64 blendDuration, f32 startRatio, f32 endRatio, s64 startTime);
+bool func_001FF3B0(igAnimationCombiner *combiner, igAnimation *animation, s32 combineMode, s32 transitionMode, s32 status, s32 *priorities, bool nextPriority, s64 blendDuration, f32 startRatio, f32 endRatio, s64 startTime);
 igNodeList *func_00337F00(StageEntry *scene, igRef<igNode> *ref);
 igNodeList *ig_node_list_instantiate_from_pool(s32 arg0);
 void func_00337A60(igNode *node, igNodeList *list, u32 flags);
@@ -226,12 +187,12 @@ igNode *group_wrap_children(igNode *node, igObject *attr);
 extern Light **g_light_set; /* its first word: the light set's lights[0] */
 extern u8 D_00503280;
 igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2);
-UnkAnim *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(s32 arg0);
-void func_001FDFB0(UnkAnim *anim, s32 arg1);
-void func_001FF4A0(UnkAnim *anim, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-UnkStatus func_0015B640(void *meta, AnimHolder *holder, igObject *object, igMemoryPool *pool);
-extern void *D_00473B30;
-extern void *D_00473B38;
+igAnimationCombiner *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(s32 arg0);
+void func_001FDFB0(igAnimationCombiner *anim, s32 arg1);
+void func_001FF4A0(igAnimationCombiner *anim, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+igResult func_0015B640(igMemoryRefMetaField *field, igObject *object, u32 count, igMemoryPool *pool);
+extern igMemoryRefMetaField *D_00473B30;
+extern igMemoryRefMetaField *D_00473B38;
 void track_play_cues(Track *track);
 s32 snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed);
@@ -728,21 +689,22 @@ void func_00331F30(AnimTrack *track) {
     func_001FECE0(track->holder->anim._ptr);
 }
 
-/* Builds the holder's animation from `arg1`/`arg2`, binds its two outputs and pauses the
- * track (virtual 0x28); returns the new animation. */
+/* Builds the holder's animation combiner from `arg1`/`arg2`, reallocates the holder's two memory
+ * fields (0x24, 0x28) for the hierarchy's bone and joint counts and pauses the track (virtual
+ * 0x28); returns the new combiner. */
 #ifdef NON_MATCHING
 igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2) {
-    UnkAnimRef anim(instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(0), igTakeReference());
-    igObject *out0;
-    igObject *out1;
+    igRef<igAnimationCombiner> anim(instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(0), igTakeReference());
+    s32 boneCount;
+    s32 jointCount;
     AnimHolder *holder;
 
     func_001FDFB0(anim._ptr, arg1);
     func_001FF4A0(anim._ptr, arg2, 0, 4, 1);
     holder = track->holder._ptr;
     holder->anim = anim;
-    out0 = holder->anim->node->unk58();
-    out1 = holder->anim->node->unk5C();
+    boneCount = holder->anim->_animHierarchy->getBoneCount();
+    jointCount = holder->anim->_animHierarchy->getJointCount();
     if (holder->buf24 != NULL) {
         func_0014F610(holder->buf24);
         holder->buf24 = NULL;
@@ -751,8 +713,8 @@ igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2) {
         func_0014F610(holder->buf28);
         holder->buf28 = NULL;
     }
-    func_0015B640(D_00473B30, holder, out0, g_default_mem_pool);
-    func_0015B640(D_00473B38, holder, out1, g_default_mem_pool);
+    func_0015B640(D_00473B30, holder, boneCount, g_default_mem_pool);
+    func_0015B640(D_00473B38, holder, jointCount, g_default_mem_pool);
     track->pause();
     return anim._ptr;
 }
@@ -763,12 +725,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_create_anim);
 #ifdef NON_MATCHING
 /* Sets an animation state's time scale keeping its local time: the bias takes the clock
  * (in units of 2^18) scaled by the old scale less the clock scaled by the new one. */
-inline void state_set_time_scale(UnkAnimState *state, f32 scale) {
+inline void state_set_time_scale(igAnimationState *state, f32 scale) {
     f32 now = (u32)(D_00493380 >> 18);
 
-    state->timeBias += (s64)(now * state->timeScale) << 18;
-    state->timeBias -= (s64)(now * scale) << 18;
-    state->timeScale = scale;
+    state->_timeBias += (s64)(now * state->_timeScale) << 18;
+    state->_timeBias -= (s64)(now * scale) << 18;
+    state->_timeScale = scale;
 }
 
 /* Starts animation `index` of the track's array on its combiner at `time` (blended over
@@ -778,7 +740,7 @@ inline void state_set_time_scale(UnkAnimState *state, f32 scale) {
  * bias keeps the local time) and clears the sound cues; returns 0. */
 s32 anim_track_start(AnimTrack *track, s32 index, s64 time, s64 blend) {
     igAnimation *anim;
-    UnkAnimState *state;
+    igAnimationState *state;
     s32 priority;
 
 
@@ -842,12 +804,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_setup);
 #ifdef NON_MATCHING
 /* Pauses an animation track (vtable 0x28 of __vt__9AnimTrack): every state's status to 1. */
 void pause__9AnimTrackFv(AnimTrack *track) {
-    UnkAnimStateList *list = track->holder->anim->states;
+    igAnimationStateList *list = track->holder->anim->_animationStateList;
     s32 i;
-    for (i = list->count - 1; i >= 0; i--) {
-        UnkAnimState *state = list->states[i];
+    for (i = list->_count - 1; i >= 0; i--) {
+        igAnimationState *state = list->get(i);
         if (state != NULL) {
-            state->unk14 = 1;
+            state->_status = igAnimationState::kPaused;
         }
     }
     track->flags |= 8;
@@ -858,17 +820,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", pause__9AnimTrackFv);
 
 /* Resumes an animation track (vtable 0x2C of __vt__9AnimTrack). */
 void resume__9AnimTrackFv(AnimTrack *track) {
-    anim_track_last_state(track)->unk14 = 0;
+    anim_track_last_state(track)->_status = igAnimationState::kPlaying;
     track->flags &= ~8;
 }
 
 #ifdef NON_MATCHING
 /* The last state of the track's animation that is set, or NULL. */
-UnkAnimState *anim_track_last_state(AnimTrack *track) {
-    UnkAnimStateList *list = track->holder->anim->states;
+igAnimationState *anim_track_last_state(AnimTrack *track) {
+    igAnimationStateList *list = track->holder->anim->_animationStateList;
     s32 i;
-    for (i = list->count - 1; i >= 0; i--) {
-        UnkAnimState *state = list->states[i];
+    for (i = list->_count - 1; i >= 0; i--) {
+        igAnimationState *state = list->get(i);
         if (state != NULL) {
             return state;
         }
