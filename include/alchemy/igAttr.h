@@ -25,8 +25,8 @@ public:
     virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
+    virtual void vfunc68(); /* 0x68 frees what the attribute holds in the visual context (texture id, light id, render list, vertex and index data); empty here; the 0x2C overrides and node slot 0x74 call it */
+    virtual void vfunc6C(igVisualContext* context); /* 0x6C applies the attribute here (slot 0x58); igGeometrySetAttr builds its render list without drawing, igTextureBindAttr, igLightStateAttr and igDisplayListAttr pass it on; open: looks like making the context data ready, callers not read */ /* hand: alch5 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual int vfunc74(igCapabilityManager* manager); /* 0x74 units this attribute needs; func_002006C0 passes igAttrStackManager's _capabilityManager (alch368) */ /* hand: alch7, rename33 */
     short _cachedAttrIndex; /* 0x08 igShortMetaField */
