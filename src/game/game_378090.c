@@ -1107,7 +1107,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_settings_menu);
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_song_select_menu);
 
 /* Returns 1 when at least one of the player's 50 item slots (state + 0x2D8: present, bit 14 clear)
- * holds a card whose scratch actor value 0x158 is within a limit, else 0. For each such slot it
+ * holds a card whose value (actor 0x158) fits the battle's value limit, else 0: whether the
+ * player can take any card into the battle. The limit is the one script_op_item_list_toggle
+ * holds the summed values of the selected cards (battle_side_items_value) to, players[].unk0C,
+ * which script_op_stage_values_load sets from the same table row. For each such slot it
  * sets up a scratch actor with the slot's owner, level (actor_set_level, low nibble of byte 2)
  * and card (actor_set_card with the slot's id) and keeps the smallest 0x158 seen.
  * - Two-player mode (game flag 0x445 reads 2): the slots of g_battle_state_copies.cur[g_battle_player]
@@ -1115,8 +1118,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_song_select_menu);
  * - Otherwise: the slots of g_battle_state and the halfword of the 6-byte table at
  *   D_00424160 + 6 for vars.unk149 (value below it).
  * script_op_two_player_setup_menu asks it before a pad may get ready (0 plays sound 3), and
- * script_op_4594B0_76 jumps when it returns 0 outside two-player mode. What actor 0x158 holds
- * (a sort key of the card lists too) is open, so no name yet. */
+ * script_op_4594B0_76 jumps when it returns 0 outside two-player mode. The table row's halfword
+ * is D_00424166[vars.unk149], the limit script_op_stage_values_load copies into players[0]. */
 extern "C" {
 void actor_set_level(Actor *actor, s32 level);
 void actor_set_card(Actor *actor, s32 id, s32 arg2);
@@ -1124,7 +1127,8 @@ extern u8 g_battle_player;
 s32 func_0037C660(void);
 }
 /* A 6-byte row of the table at D_00424160, one per vars.unk149; func_0037C660 reads the u16 at
- * +6 of the row (the first field of the next). */
+ * +6 of the row (the first field of the next). The rows really start at D_00424166: the value
+ * limit, the points bound and the card count limit script_op_stage_values_load loads. */
 typedef struct UnkStageLimit {
     /* 0x0 */ u16 unk0;
     /* 0x2 */ u16 unk2;
