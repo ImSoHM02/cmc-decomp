@@ -49,7 +49,40 @@ def _get_global_asm_funcs(c_file):
 
 seg_c.CommonSegC.get_global_asm_funcs = staticmethod(_get_global_asm_funcs)
 
+
+def _define_segment_ends(all_segments):
+    """A config/symbol_addrs.txt line with `defined:True` at the end of a top-level segment's
+    .bss (crt0's `_end`, which `_start` clears .bss up to and InitHeap starts at) is assigned
+    in linker/main.ld right after that segment's `SEG_BSS_END = .;`, as GNU ld's own script
+    assigns `_end` after .bss; `defined:True` keeps splat from also writing it as an absolute
+    in undefined_syms_auto.txt. Any other `defined:True` data line stops the split."""
+    from splat.util import options
+    ends = {seg.vram_end: seg.name for seg in all_segments if seg.vram_end is not None}
+    wanted = sorted((s.vram_start, s.name) for s in symbols.all_symbols
+                    if s.user_declared and s.defined and s.type not in {"func", "label", "jtbl_label", "alabel"}
+                    and not any(seg.contains_vram(s.vram_start) for seg in all_segments))
+    path = Path(options.opts.ld_script_path)
+    text = path.read_text(encoding="utf-8")
+    for addr, name in wanted:
+        seg = ends.get(addr)
+        mark = f"        {seg}_BSS_END = .;\n"
+        if seg is None or text.count(mark) != 1:
+            sys.exit(f"tools/split.py: {name} (0x{addr:X}) is `defined:True` but not at the end of a "
+                     "segment's .bss: nothing would define it in the link")
+        text = text.replace(mark, mark + f"        {name} = .;\n")
+    path.write_text(text, encoding="utf-8", newline="\n")  # splat writes LF line ends
+
+
 if __name__ == "__main__":
+    from splat.scripts import split as _split
+    _write_linker_script = _split.write_linker_script
+
+    def _write_linker_script_ends(all_segments):
+        writer = _write_linker_script(all_segments)
+        _define_segment_ends(all_segments)
+        return writer
+
+    _split.write_linker_script = _write_linker_script_ends
     from splat.__main__ import splat_main
     sys.argv = ["splat", "split", *sys.argv[1:]]
     splat_main()

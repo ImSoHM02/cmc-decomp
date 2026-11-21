@@ -6173,3 +6173,5 @@ vfunc74__24igTextureMatrixStateAttrFP19igCapabilityManager	getUnitCount__24igTex
 vfunc74__18igTextureStateAttrFP19igCapabilityManager	getUnitCount__18igTextureStateAttrFP19igCapabilityManager	function	avname8	override of vfunc74__6igAttrFP19igCapabilityManager (same slot, see its row)
 vfunc74__19igTextureUnloadAttrFP19igCapabilityManager	getUnitCount__19igTextureUnloadAttrFP19igCapabilityManager	function	avname8	override of vfunc74__6igAttrFP19igCapabilityManager (same slot, see its row)
 vfunc74__23igVertexBlendMatrixAttrFP19igCapabilityManager	getUnitCount__23igVertexBlendMatrixAttrFP19igCapabilityManager	function	avname8	override of vfunc74__6igAttrFP19igCapabilityManager (same slot, see its row)
+# tools9, 2026-11-21
+D_50AB80	_end	data	tools9	crt0's end of .bss: _start (sdk.s) clears .bss from D_0046E800 up to it and passes it to InitHeap (syscall 0x3D) as the heap start; it equals main_BSS_END (0x50AB80), where tools/split.py assigns it in the link script as GNU ld assigns _end (relocscan3)

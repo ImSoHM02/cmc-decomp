@@ -436,6 +436,15 @@ sceMtapGetConnection = 0x00291390; // type:func size:0x70
 sceMtapChangeThreadPriority = 0x00291400; // type:func size:0x70
 sceMtapGetModVersion = 0x00291470; // type:func size:0x68
 _start = 0x002790B8; // type:func size:0x220
+// _start's three .bss-clearing loops (byte, quadword, byte) are jump targets inside it, not
+// functions; type:label keeps them out of undefined_funcs_auto.txt (lane tools9, relocscan3).
+func_002791DC = 0x002791DC; // type:label
+func_00279208 = 0x00279208; // type:label
+func_00279228 = 0x00279228; // type:label
+// crt0's _end (renames.tsv row, lane tools9): the end of .bss, which _start clears up to and
+// InitHeap (syscall 0x3D) starts the heap at; tools/split.py assigns it after main_BSS_END
+// in linker/main.ld, and defined:True keeps it out of undefined_syms_auto.txt.
+D_50AB80 = 0x0050AB80; // defined:True
 _exit = 0x002792D8; // type:func size:0x8
 _root = 0x002792E0; // type:func size:0x8
 sceGsSyncPath = 0x00279A70; // type:func size:0x318
