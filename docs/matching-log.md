@@ -9248,3 +9248,10 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - script_op_tile_side_bonuses (game_341B00): guarded at 130 diff (slot, as its twin script_op_cell_side_values).
 - script_op_actors_move_to_solid_cells (game_37E970): guarded at 230 diff (loop layout); behav SOFT for maddu against mult/addu, harmless.
 - ai_rate_damage_effect (game_3BC880): left assembly (draft 228 diff, equiv WARN); the game never initialises its percentage sum (game-engine.md 15).
+
+## cdraft27
+
+- board_top_view_leave (game_39B9F0): exact, 247 words (the side range as `i += 16; end += 16;`, its own `slot` for the stage_find_id loops, declsweep's order, a second actor pointer for the alpha loop; unit prototype `void`).
+- ai_rate_damage_effect (game_3BC880): left assembly, draft 211 diff (if/else mode chain); the game's first loop hoists nothing, ours hoists everything; equiv WARN.
+- script_op_pick_least_owned_cards (game_37E970): left assembly, draft 102 diff; the game's `andi 0xFFFF` on the shifted bit before each `or` into a u16 is not reproduced; equiv WARN, behav SOFT.
+- script_op_slot_row_first_half/_second_half (game_353BD0): an `idx++` index gives 172; no spelling for the game's reduced `(first + i) * 4` offset.
