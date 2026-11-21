@@ -3375,8 +3375,8 @@ func_002B6520	anim_set_elapsed_in_range	function	read29	sets the elapsed time (0
 D_0048F810	g_anim_heap	data	read29	block heap of the tracked nodes (anim_init; every anim_* walks its slots)
 D_00487810	g_anim_heap_buffer	data	read29	0x8000 bytes given to heap_init by anim_init (slot table, then nodes from 0x1000)
 UnkTrackNode	AnimNode	type	read29	the tracked node of one animated value (anim_start, anim_node_update)
-UnkTrackSlot	AnimSlot	type	read29	8-byte slot of g_anim_heap pointing to a node
-UnkTrackHeap	AnimHeap	type	read29	view of g_anim_heap (slots, last index)
+UnkTrackSlot	AnimSlot	type	read29	8-byte slot of g_anim_heap pointing to a node	retired: fold20 replaced AnimHeap/AnimSlot with BlockHeap/HeapBlock
+UnkTrackHeap	AnimHeap	type	read29	view of g_anim_heap (slots, last index)	retired: fold20 replaced AnimHeap/AnimSlot with BlockHeap/HeapBlock
 UnkBitMap	AnimBitMap	type	read29	the 0x200-bit node map and its cursor at D_0048F840 (anim_bit_alloc)
 func_002B2C00	camera_node_set_fov	function	read29	animates 0x150, the fov argument of the perspective func_001DAB70 in func_002B3060; script_op_camera_set_fov calls it
 func_002B2C70	camera_node_set_near	function	read29	sets 0x154, the nearZ argument of func_001DAB70, and marks the projection dirty (flag 8)
