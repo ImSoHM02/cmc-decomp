@@ -614,10 +614,12 @@ extern u8 g_tile_side_bonus[][8];
 void script_op_tile_side_bonuses(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
 #ifdef NON_MATCHING
-/* Battle opcode (step g_script_data.step): script_op_415F10_14's twin for the tile values. Step 0 shows
- * tile g_battle_state.vars.unk14E in window 0; step 1 steps the tile (pad 0x800/0x400, wrapping at
- * 64), moves side 0's cursor (0x20/0x80), changes the tile's value under it by one (0x10 up to
- * 100, 0x40 down to 0) and redraws, and leaves on 0x2000. */
+/* Battle opcode (step g_script_data.step), a debug editor of g_tile_side_bonus, the twin of
+ * script_op_415F10_14 for g_tile_side_value. Step 0 shows tile g_battle_state.vars.unk14E in
+ * window 0; step 1 steps the tile (pad 0x800/0x400, wrapping at 64), moves side 0's cursor over
+ * the row's columns (0x20/0x80), changes g_tile_side_bonus[tile][column] by one (0x10 up to 100,
+ * 0x40 down to 0) and redraws it and the bonus table (script_op_tile_side_bonuses, object 9), and
+ * leaves on 0x2000. */
 extern "C" s32 script_op_415F10_13(void) {
     s32 i = 0;
     BattleObj *obj = g_battle_mgr->objs[i];
@@ -713,10 +715,12 @@ extern "C" s32 script_op_415F10_13(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_13);
 #endif
 
-/* Battle opcode (step g_script_data.step): the level editor of the board cell under the cursor.
- * Step 0 shows the value of entry side 0's cursor in window 0; step 1 moves the cursor (pad
- * 0x20/0x80, wrapping at the side's count), changes the value by one (0x10 up to 100, 0x40 down
- * to 0) and redraws, and leaves on 0x2000. The object index is a local: the game copies the
+/* Battle opcode (step g_script_data.step), a debug editor of g_tile_side_value for the tile of the
+ * board marker's cell (board_cell_tile_at). Step 0 shows the value of entry side 0's cursor in
+ * window 0; step 1 moves the cursor over the row's columns (pad 0x20/0x80, wrapping at the
+ * side's count), changes g_tile_side_value[tile][column] by one (0x10 up to 100, 0x40 down to 0)
+ * and redraws it and the value table (script_op_cell_side_values, object 8), and leaves on
+ * 0x2000. The object index is a local: the game copies the
  * manager pointer (`addu v0, v1, zero`) before loading objs[0], as a zero index in a register. */
 extern "C" s32 script_op_415F10_14(void) {
     s32 i = 0;
