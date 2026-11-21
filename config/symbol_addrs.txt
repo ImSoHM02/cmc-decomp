@@ -398,6 +398,17 @@ iGetTLBEntry = 0x0028B3B0; // type:func size:0x10
 ProbeTLBEntry = 0x0028B3C0; // type:func size:0x10
 iProbeTLBEntry = 0x0028B3D0; // type:func size:0x10
 ExpandScratchPad = 0x0028B3E0; // type:func size:0x10
+// Entry points of the SDK's hand-written exception code after func_0028B640 (lane relocscan3):
+// D_0028B740 and D_0028B97C are eret targets loaded into EPC ($14), D_0028B880 the TLB-refill
+// and common exception handler (SetVTLBRefillHandler, SetVCommonHandler)
+// func_0028B178 installs, and D_0028B780 (after nop padding) the handler func_0028B268 sets for
+// syscall 0x54 (D_003FE928). None is reached by fallthrough (eret or syscall before each).
+// type:alabel makes the split start a hand-written function at each and keeps the names out
+// of undefined_syms_auto.txt, which made them absolute symbols in the link.
+D_0028B740 = 0x0028B740; // type:alabel
+D_0028B780 = 0x0028B780; // type:alabel
+D_0028B880 = 0x0028B880; // type:alabel
+D_0028B97C = 0x0028B97C; // type:alabel
 Copy_28BA48 = 0x0028BA48; // type:func size:0x10
 FindAddress = 0x0028BAD0; // type:func size:0x10
 SetSyscall_28BC18 = 0x0028BC18; // type:func size:0x10
