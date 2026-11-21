@@ -5503,3 +5503,5 @@ vfunc40__23igVertexBlendMatrixAttrFv	readFilePostProcess__23igVertexBlendMatrixA
 vfunc40__18igIniShaderFactoryFv	readFilePostProcess__18igIniShaderFactoryFv	function	avname2	override of vfunc40__8igObjectFv (same slot, see its row)
 vfunc40__19igBlendFunctionAttrFv	readFilePostProcess__19igBlendFunctionAttrFv	function	avname2	override of vfunc40__8igObjectFv (same slot, see its row)
 vfunc40__21igTextureFunctionAttrFv	readFilePostProcess__21igTextureFunctionAttrFv	function	avname2	override of vfunc40__8igObjectFv (same slot, see its row)
+# cdraft18, 2026-11-21
+script_op_4594B0_7	script_op_actor_grow_slide_in	function	cdraft18	actor of code 0x1F/0x1E (op[0]): xform_scale_to 0.1 at once then to 2.5/0.3/1.0 over op[1..2], xform_move_to z +95/-95 at once then back to its position over op[1..2]

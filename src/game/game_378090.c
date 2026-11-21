@@ -1103,7 +1103,100 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_song_select_menu);
  * script_op_two_player_setup_menu asks it before a pad may get ready (0 plays sound 3), and
  * script_op_4594B0_76 jumps when it returns 0 outside two-player mode. What actor 0x158 holds
  * (a sort key of the card lists too) is open, so no name yet. */
+extern "C" {
+void *__ct__12UnkActorBaseFv(u8 *object);
+void __ct__7IntListFv(void *list);
+void __dt__7IntListFv(void *list, s32 flags);
+void actor_set_level(UnkActor *actor, s32 level);
+void actor_set_card(UnkActor *actor, s32 id, s32 arg2);
+extern u8 g_battle_player;
+s32 func_0037C660(void);
+}
+/* func_0037C660's stack actor: the actor (__ct__12UnkActorBaseFv sets it up) and its info record
+ * (script_op_stage_values_load's view in game_37E970). */
+typedef struct UnkActorTemp {
+    /* 0x000 */ char pad000[0x130];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ char pad134[0xDC];
+    /* 0x210 */ u8 list[0x30];
+    /* 0x240 */ UnkActorInfo infoData;
+} UnkActorTemp;
+/* A 6-byte row of the table at D_00424160, one per vars.unk149; func_0037C660 reads the u16 at
+ * +6 of the row (the first field of the next). */
+typedef struct UnkStageLimit {
+    /* 0x0 */ u16 unk0;
+    /* 0x2 */ u16 unk2;
+    /* 0x4 */ u16 unk4;
+} UnkStageLimit;
+extern "C" UnkStageLimit D_00424160[];
+
+#ifdef NON_MATCHING
+s32 func_0037C660(void) {
+    UnkActorTemp tmp;
+    s32 result;
+    s32 i;
+    s32 side;
+    s32 min;
+    s32 found;
+    UnkActor *actor;
+    u8 player;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__7IntListFv(tmp.list);
+    player = g_battle_player;
+    tmp.info = &tmp.infoData;
+    actor = (UnkActor *)&tmp;
+    min = 999;
+    found = 0;
+    if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
+        for (side = g_battle_player; side < g_battle_player + 1; side++) {
+            found = 0;
+            for (i = 0; i < 50; i++) {
+                if (g_battle_state_copies.cur[side]->items[i].present && !g_battle_state_copies.cur[side]->items[i].unk0_14) {
+                    actor->info->owner = side;
+                    actor_set_level(actor, g_battle_state_copies.cur[side]->items[i].level);
+                    actor->info->exp = g_battle_state_copies.cur[side]->items[i].unk2_4;
+                    actor->info->bits10.bit3 = 0;
+                    actor_set_card(actor, g_battle_state_copies.cur[side]->items[i].id, 1);
+                    if (actor->value < min) {
+                        min = actor->value;
+                    }
+                    if (g_battle_state.players[0].unk0C >= min) {
+                        found = 1;
+                        break;
+                    }
+                }
+            }
+            if (!found) {
+                result = found != 0;
+                __dt__7IntListFv(tmp.list, -1);
+                return result;
+            }
+        }
+    } else {
+        for (i = 0; i < 50; i++) {
+            if (g_battle_state.items[i].present && !g_battle_state.items[i].unk0_14) {
+                actor->info->owner = player;
+                actor_set_level(actor, g_battle_state.items[i].level);
+                actor->info->bits10.bit3 = 0;
+                actor_set_card(actor, g_battle_state.items[i].id, 1);
+                if (actor->value < min) {
+                    min = actor->value;
+                }
+                if (min < D_00424160[g_battle_state.vars.unk149 + 1].unk0) {
+                    found = 1;
+                    break;
+                }
+            }
+        }
+    }
+    result = found != 0;
+    __dt__7IntListFv(tmp.list, -1);
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037C660);
+#endif
 
 /* Script opcode (pointer at 0x00415B90 in an opcode table): runs sub-opcode args[0] of
  * jtbl_004174A0: stage page and entry select, chance rolls and the shuffled menu. */

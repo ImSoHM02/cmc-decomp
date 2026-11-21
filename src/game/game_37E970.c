@@ -461,7 +461,75 @@ s32 script_op_state_copies_free(void) {
 /* Script opcode: builds the part list: allocates g_part_counts, g_part_list and g_part_marks, lists
  * the present part records of the side's copy without bit 12, sorts them (sort_run) on a stack
  * actor's values and resets the menu position and count. Jumps by op[0..1] when there are none. */
+extern "C" {
+void sort_alloc(u16 count);
+void sort_add(u16 key, u16 a, u16 b, u8 c);
+void sort_run(s32 a, s32 b, s32 c);
+void sort_read_u16(u16 *out);
+void sort_free(void);
+extern u8 g_battle_player;
+}
+
+#ifdef NON_MATCHING
+s32 script_op_part_list_build(void) {
+    UnkActorTemp tmp;
+    s32 side;
+    s32 count;
+    s32 i;
+    u8 *op;
+    s32 id;
+    UnkActor *actor;
+
+    side = g_battle_player;
+    count = 0;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__7IntListFv(tmp.list);
+    op = &g_script_data.code[g_script_data.pos];
+    tmp.info = &tmp.infoData;
+    actor = (UnkActor *)&tmp;
+    g_part_counts = (PartCounts *)operator_new(0x22);
+    memset(g_part_counts, 0, 0x22);
+    g_part_list = (u16 *)operator_new(0xAF0);
+    memset(g_part_list, 0, 0xAF0);
+    g_part_marks = (PartMark *)operator_new(0x20D0);
+    memset(g_part_marks, 0, 0x20D0);
+    for (i = 0; i < 0x578; i++) {
+        if (g_battle_state_copies.cur[side]->parts[i].present && !g_battle_state_copies.cur[side]->parts[i].flag12) {
+            g_part_list[count] = i;
+            count++;
+        }
+    }
+    if (count == 0) {
+        g_script_data.pos += (s16)((op[1] << 8) | op[0]);
+        __dt__7IntListFv(tmp.list, -1);
+        return 1;
+    }
+    sort_alloc(count);
+    for (i = 0; i < count; i++) {
+        id = g_part_list[i];
+        actor->info->bits10.bit3 = 0;
+        actor->info->owner = side;
+        actor_set_level(actor, g_battle_state_copies.cur[side]->parts[id].unk0_8);
+        actor->info->exp = g_battle_state_copies.cur[side]->parts[id].unk0_1;
+        actor_set_card(actor, (u16)(id / 5), 1);
+        sort_add(id, actor->element, actor->info->id, actor->info->level);
+    }
+    sort_run(0, 0, 1);
+    sort_read_u16(g_part_list);
+    sort_free();
+    g_actor_set.menu.index = 0;
+    g_actor_set.menu.unk10 = 0;
+    g_actor_set.menu.unk04 = 0;
+    g_actor_set.menu.amount = 0;
+    g_actor_set.menu.count = count;
+    g_script_data.pos += 2;
+    __dt__7IntListFv(tmp.list, -1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_part_list_build);
+#endif
 
 /* Script opcode: frees g_shop_card_list and the part lists and clears their pointers. */
 s32 script_op_part_lists_free(void) {
@@ -817,9 +885,91 @@ s32 script_op_points_add_actor_gain(void) {
     return 0x80;
 }
 
-/* Script opcode (asm): moves actors' entries (xform_scale_to, xform_move_to) by actor code; not read
- * yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_7);
+extern "C" void xform_scale_to(void *pose, f32 *scale, s32 time, s32 flags);
+
+/* Script opcode: brings in the actor of code 0x1F (op[0] set) or 0x1E: it shrinks to 0.1 at once and
+ * grows over the time op[1..2] to 2.5 with its stage entry (info bit 3 or card 0x115), 0.3 (op[0]
+ * clear and actor code 0xFB holds card 0x48) or 1.0, and jumps to z +95 (op[0] set) or -95 to slide
+ * back to its place over the same time, 2.5 lower for info bit 3 or cards from 0x120. */
+s32 script_op_4594B0_7(void) {
+    u8 *op = g_script_data.code + g_script_data.pos;
+    UnkActor *actor;
+    u16 time = (op[2] << 8) | op[1];
+    f32 x, z, y;
+    f32 small[4];
+    f32 entryBig[4];
+    f32 big[4];
+    f32 mid[4];
+    f32 unit[4];
+    f32 away[4];
+    f32 toward[4];
+    f32 pos[4];
+
+    if (op[0]) {
+        actor = &g_board_actors[actor_resolve_code(0x1F, 0)];
+    } else {
+        actor = &g_board_actors[actor_resolve_code(0x1E, 0)];
+    }
+    small[0] = 0.1f;
+    small[1] = 0.1f;
+    small[2] = 0.1f;
+    small[3] = 1.0f;
+    xform_scale_to(actor, small, 0, 0);
+    if (actor->info->bits10.bit3 || actor->info->id == 0x115) {
+        StageEntry *entry = g_stage->entries[actor->entry];
+        entryBig[0] = 2.5f;
+        entryBig[1] = 2.5f;
+        entryBig[2] = 2.5f;
+        entryBig[3] = 1.0f;
+        xform_scale_to(entry, entryBig, time, 4);
+        big[0] = 2.5f;
+        big[1] = 2.5f;
+        big[2] = 2.5f;
+        big[3] = 1.0f;
+        xform_scale_to(actor, big, time, 4);
+    } else {
+        UnkActor *other = &g_board_actors[actor_resolve_code(0xFB, 0)];
+        if (!op[0] && other->info->id == 0x48) {
+            mid[0] = 0.3f;
+            mid[1] = 0.3f;
+            mid[2] = 0.3f;
+            mid[3] = 1.0f;
+            xform_scale_to(actor, mid, time, 4);
+        } else {
+            unit[0] = 1.0f;
+            unit[1] = 1.0f;
+            unit[2] = 1.0f;
+            unit[3] = 1.0f;
+            xform_scale_to(actor, unit, time, 4);
+        }
+    }
+    x = actor->cur.pos.x;
+    z = actor->cur.pos.z;
+    y = actor->cur.pos.y;
+    if (actor->info->bits10.bit3 || actor->info->id >= 0x120) {
+        y -= 2.5f;
+    }
+    if (op[0]) {
+        away[0] = 0.0f;
+        away[1] = 0.0f;
+        away[2] = 95.0f;
+        away[3] = 1.0f;
+        xform_move_to(actor, away, 0, 0);
+    } else {
+        toward[0] = 0.0f;
+        toward[1] = 0.0f;
+        toward[2] = -95.0f;
+        toward[3] = 1.0f;
+        xform_move_to(actor, toward, 0, 0);
+    }
+    pos[0] = x;
+    pos[1] = y;
+    pos[2] = z;
+    pos[3] = 1.0f;
+    xform_move_to(actor, pos, time, 4);
+    g_script_data.pos += 3;
+    return 1;
+}
 
 /* Script opcode without operands, returns 1; only while bit 16 of g_board's first word is set it
  * places actors 31 and 30 for the attacker's (code 0xFC) and target's (0xFB) cards, facing
