@@ -5966,3 +5966,11 @@ vfunc54__22igTransformSequence1_5FR11igMatrix44fl	getMatrix__22igTransformSequen
 vfunc94__11igTransformFl	updateMatrix__11igTransformFl	function	avname6	igTransform 0x94: refreshes _m from _transformInput's getMatrix at time when there is a source; the traversal pushes and the bounding-box walk call it with the traversal's getTimeLong before reading _m
 UnkActorTemp353@game_353BD0	UnkTempActor	type	typename8	the same 0x268-byte stack actor view as actor.h's UnkTempActor (explicit constructor calls)
 UnkLitObject	igLightSet	type	typename8	light.h EntryLightSet.refs: lightset_init instantiates igLightSet, list at 0x1C is _lights
+# bigname12, 2026-11-21
+func_003C8560	ai_decide_tied_actors	function	bigname12	the last AI decision stage of script_op_ai_turn: serves only AISettings kinds 20 (partner in arg), 8 (group leader) and 9 (group members), returns prev when the side has none (bigname2's comment)
+func_00378830	battle_side_move_cursor_wrap	function	bigname12	script_op_416240_2's cursor mover for mask 0x20: d-pad moves that always wrap round the list or row, one-column lists page by unk04, scroll 0x0E follows
+func_00378C20	battle_side_move_cursor_paged	function	bigname12	script_op_416240_2's cursor mover for mask 0x800: pages of unk04 items, page number cursor / unk04 into byte 1 and the page's first item into scroll
+func_00353ED0	script_op_part_list_page	function	bigname12	entry 95 of the 0x417200 table: writes the 30 g_part_list entries of the cursor's page as card glyph pairs (blank for absent parts) with page number and page count
+script_op_4594B0_2	script_op_duelists_setup	function	bigname12	sets both duelist records' kind (0x38) and fields from the g_player_char_data records op[0] and op[1], clears side 1's cards outside flag 0x445 mode 2
+script_op_4594B0_63	script_op_element_choice_apply	function	bigname12	applies the chosen g_shop_card_list entry (cards 0x11C-0x123): grants the parts of its message-group-9 card list, clears g_money, sets g_player_element to card - 0x11C
+CardModelFit.pad0	pairScale	field	bigname12	halfword 0 of a g_card_model_fit record is the scale in percent script_op_attack_pair_place builds for the attacker and target models (bigname11)

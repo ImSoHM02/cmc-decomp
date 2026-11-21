@@ -745,8 +745,17 @@ s32 script_op_bonus_tile_set(void) {
     return 1;
 }
 
-/* Script opcode (asm, 1056 bytes): sets up the two player records from the operands and game mode
- * 0x445; not read yet. */
+/* Script opcode (two operand bytes): sets up the two duelist records (Duelist, g_battle_state +
+ * 0x8A0 + 0x54 * side) from the g_player_char_data records op[0] and op[1]. Returns 1.
+ * - Player 0 gets kind op[0] at 0x38, the record's byte 8 at 0x45, at 0x3C that byte raised toward
+ *   100 by tenths given by the low nibble of 0x4C, and the record's halfword 0 at 0x4A.
+ * - With game flag 0x445 at 2 (under which script_op_side_player_name shows the typed names)
+ *   player 1 is set the same way from op[0]'s record. Otherwise it takes op[1]'s: 0x39 from the
+ *   low nibble of byte 6, 0x3B and 0x3A from bit fields of bytes 6 and 7 (each taking a second
+ *   field when the first equals player 0's value), halfwords 2, 4 and 0 at 0x48, 0x46 and 0x4A,
+ *   byte 8 at 0x45 and 0x3C; and side 1's cards (cards[16..31]) are cleared to level 1 with no
+ *   experience.
+ * - Both players' 0x3D, 0x40 and the bits of 0x44 are cleared. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_2);
 
 /* Script opcode (asm, 896 bytes): sets the player records' points and bounds; not read yet. */

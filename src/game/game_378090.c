@@ -240,14 +240,28 @@ void battle_side_play_sound(u8 side, s32 slot) {
     }
 }
 
-/* battle_side_move_cursor, func_00378830 and func_00378C20 move side record `side`'s list cursor from
- * the pad (g_pad) with a sound. script_op_416240_2 picks func_00378830 when its button mask has
- * 0x20, func_00378C20 when it has 0x800, else battle_side_move_cursor; how the three layouts differ has
- * not been worked out. */
+/* battle_side_move_cursor, func_00378830 and func_00378C20 move side record `side`'s list cursor
+ * (WindowMenu at 0x150: count 0x02, unk04 items in view, `columns` per row, cursor 0x0A, its place in
+ * the view 0x0C) by the pad's d-pad bits (0x10 up, 0x20 right, 0x40 down, 0x80 left).
+ * script_op_416240_2 picks func_00378830 when its button mask has 0x20, func_00378C20 when it has
+ * 0x800, else battle_side_move_cursor.
+ * This one moves by a row or an item and scrolls the view by a row when the cursor leaves it; it
+ * wraps round at the ends only when the side's object (objs[side]) has byte 0x1466 (up and down) or
+ * 0x1465 (left and right) set. It stores cursor / unk04 in byte 0x01; on a change it sets the
+ * object's flag 4, plays sound slot 2 (0x70) and returns 1, else 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", battle_side_move_cursor);
 
+/* The wrapping layout: up and down move by a row and always wrap round the list (down past the
+ * end goes to cursor % columns), left and right wrap inside the row; a one-column list pages by
+ * unk04 with left and right instead. The view's first row (`scroll`, 0x0E) follows the cursor, and
+ * on a change 0x0C is set again from cursor - scroll and a sound plays (snd_channel_play_scaled). */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378830);
 
+/* The paged layout: the list is shown in pages of unk04 items, and every move wraps (up from the
+ * top row to the column's last item, down past the end to the top, left from the first column to
+ * the row's end, right from the row's end to its start). After the move it stores the page,
+ * cursor / unk04, in byte 0x01 and its first item in `scroll`; on a change it sets the object's flag
+ * 4, plays sound slot 2 and returns 1, else 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378C20);
 
 FogSet::FogSet() {

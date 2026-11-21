@@ -1034,8 +1034,16 @@ s32 script_op_4594B0_62(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_62);
 #endif
 
-/* Not read yet (asm): reads message tables and the card list g_shop_card_list and writes g_money and the
- * player bytes players[0].unk11..unk20, through the table jtbl_00459620. */
+/* Script opcode: applies the chosen entry of g_shop_card_list (the first one with bit 1 of its byte
+ * 2) to player 0. Returns 1. What the screen calls the choice is open; the entries it handles are
+ * cards 0x11C-0x123, one per element.
+ * - Each card id in the u16 list of message group 9, entry card - 0xFC (msg_get on the battle
+ *   message table, ended by 0xFFFF), gets its first absent part of five: the part record is set
+ *   present at level 1 and put in the first free item slot of the 50 (BattleItem, bit 12 of the
+ *   part set as for script_op_slot_put_part).
+ * - Then g_money is cleared, the duelist halfwords 0x48 and 0x46 take halfwords 4 and 0xC of the
+ *   card's g_card_data record, and the switch on the card (jtbl_00459620) sets g_player_element to
+ *   card - 0x11C and 0x3B and 0x3A to a value of 0-7 fixed for each card. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_63);
 
 /* Lists the card ids of message table 9/8 whose element is menu.values[0] into g_part_list (0xFFFF

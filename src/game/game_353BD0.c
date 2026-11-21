@@ -171,6 +171,14 @@ s32 func_00353E80(MsgBuf *pkt) {
     return 1;
 }
 
+/* Message text (entry 95 of the 0x417200 table) of one page of 30 entries of g_part_list, the page
+ * that holds the cursor D_004934D2. Returns 1.
+ * - A frame of 17 glyphs that alternate the colours D_004934E5 + 0x28 and + 0x30.
+ * - Each entry below the count D_004934D6 whose part record (g_battle_state parts[], bit 0
+ *   present) is set as the glyph pair of its card (part / 5: % 56, / 56 + 0x14), else 0x1B 3; the
+ *   gap 0xF0 3 goes before the cursor's entry and after the others.
+ * - The page number (from 1) and the page count (count + 29) / 30, each plus 0xE, then 0x22,
+ *   or 0x23 when g_battle_player is set. */
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00353ED0);
 
 /* Five element glyphs centred on the element in menu value 0 (from two before to two after, wrapping over
