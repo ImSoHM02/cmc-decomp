@@ -5969,3 +5969,99 @@ UnkLitObject	igLightSet	type	typename8	light.h EntryLightSet.refs: lightset_init
 # cdraft23, 2026-11-21
 script_op_4594B0_3	script_op_players_points_init	function	cdraft23	sets both player records' points and gain from unk1E and the unk24_4 nibble and their bounds from the operand (999 with flag 0x477), then clamps gain to its bound
 func_00328FD0	board_marker_place_entries	function	cdraft23	places (arg 2 set) the board marker entry index, or all four for a negative index, at the cursor cell snapped from g_board_marker.pos and sets its flag bit, or clears the bits
+# avname7, 2026-11-21
+vfunc70__17igArenaMemoryPoolFv	activate__17igArenaMemoryPoolFv	function	avname7	igMemoryPool 0x70 (pure): every pool clears its statistics and sets _isActive (igStackMemoryPool only with its memory, igArenaMemoryPool only when inactive); the pair of 0x78, read back by getIsActive (0x7C); the game's pool set calls it after sizing each arena
+vfunc70__17igAliasMemoryPoolFv	activate__17igAliasMemoryPoolFv	function	avname7	override of vfunc70__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc70__18igMallocMemoryPoolFv	activate__18igMallocMemoryPoolFv	function	avname7	override of vfunc70__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc70__17igStackMemoryPoolFv	activate__17igStackMemoryPoolFv	function	avname7	override of vfunc70__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc74__17igArenaMemoryPoolFv	reset__17igArenaMemoryPoolFv	function	avname7	igMemoryPool 0x74 (pure): igAliasMemoryPool clears its statistics, igStackMemoryPool empties the stack, igArenaMemoryPool clears the statistics and its arena state, igMallocMemoryPool has nothing to reset; 0x78 deactivates through it
+vfunc74__17igAliasMemoryPoolFv	reset__17igAliasMemoryPoolFv	function	avname7	override of vfunc74__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc74__17igStackMemoryPoolFv	reset__17igStackMemoryPoolFv	function	avname7	override of vfunc74__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc74__18igMallocMemoryPoolFv	reset__18igMallocMemoryPoolFv	function	avname7	override of vfunc74__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc78__17igArenaMemoryPoolFv	deactivate__17igArenaMemoryPoolFv	function	avname7	igMemoryPool 0x78 (pure): every pool clears _isActive (alias, stack and arena reset through 0x74 first); the ark core's shutdown calls it after 0x74
+vfunc78__17igAliasMemoryPoolFv	deactivate__17igAliasMemoryPoolFv	function	avname7	override of vfunc78__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc78__17igStackMemoryPoolFv	deactivate__17igStackMemoryPoolFv	function	avname7	override of vfunc78__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc78__18igMallocMemoryPoolFv	deactivate__18igMallocMemoryPoolFv	function	avname7	override of vfunc78__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc84__17igArenaMemoryPoolFUl	setSize__17igArenaMemoryPoolFUl	function	avname7	igMemoryPool 0x84 (pure): igMallocMemoryPool stores _size and succeeds; alias, stack and arena pools fail; the game's pool set calls it with each arena's size before 0x70; the pair of 0x88
+vfunc84__17igAliasMemoryPoolFUl	setSize__17igAliasMemoryPoolFUl	function	avname7	override of vfunc84__17igArenaMemoryPoolFUl (same slot, see its row)
+vfunc84__18igMallocMemoryPoolFUl	setSize__18igMallocMemoryPoolFUl	function	avname7	override of vfunc84__17igArenaMemoryPoolFUl (same slot, see its row)
+vfunc84__17igStackMemoryPoolFUl	setSize__17igStackMemoryPoolFUl	function	avname7	override of vfunc84__17igArenaMemoryPoolFUl (same slot, see its row)
+vfunc88__17igArenaMemoryPoolFv	getSize__17igArenaMemoryPoolFv	function	avname7	igMemoryPool 0x88 (pure): igMallocMemoryPool returns _size, igStackMemoryPool _totalSize, igArenaMemoryPool the arena size its init stored, igAliasMemoryPool 0; the pair of 0x84
+vfunc88__17igAliasMemoryPoolFv	getSize__17igAliasMemoryPoolFv	function	avname7	override of vfunc88__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc88__18igMallocMemoryPoolFv	getSize__18igMallocMemoryPoolFv	function	avname7	override of vfunc88__17igArenaMemoryPoolFv (same slot, see its row)
+vfunc88__17igStackMemoryPoolFv	getSize__17igStackMemoryPoolFv	function	avname7	override of vfunc88__17igArenaMemoryPoolFv (same slot, see its row)
+vfuncC0__11igMetaFieldFPvPvP11igDirectoryb	valueToMemory__11igMetaFieldFPvPvP11igDirectoryb	function	avname7	igMetaField 0xC0: writes one value from data into memory for an IGB file (byte-swapped when swap is set; strings as a length word and the characters, references as directory indexes), returns the bytes written; igMemoryDirEntry writes each element of a reference block through it; the pair of 0xC4, in avname4's valueToString style
+vfuncC0__19igCompoundMetaFieldFPvPvP11igDirectoryb	valueToMemory__19igCompoundMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC0__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC0__25igMemoryRefArrayMetaFieldFPvPvP11igDirectoryb	valueToMemory__25igMemoryRefArrayMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC0__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC0__25igObjectRefArrayMetaFieldFPvPvP11igDirectoryb	valueToMemory__25igObjectRefArrayMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC0__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC0__22igRawRefArrayMetaFieldFPvPvP11igDirectoryb	valueToMemory__22igRawRefArrayMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC0__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC0__14igRefMetaFieldFPvPvP11igDirectoryb	valueToMemory__14igRefMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC0__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC0__22igStringArrayMetaFieldFPvPvP11igDirectoryb	valueToMemory__22igStringArrayMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC0__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC0__17igStringMetaFieldFPvPvP11igDirectoryb	valueToMemory__17igStringMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC0__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC4__11igMetaFieldFPvPvP11igDirectoryb	valueFromMemory__11igMetaFieldFPvPvP11igDirectoryb	function	avname7	igMetaField 0xC4: reads one value from memory into data (byte-swapped when swap is set; a memory reference from its directory index), returns the bytes read; func_0015C7D0/func_0015C810 read an object's field through it; the pair of 0xC0
+vfuncC4__19igCompoundMetaFieldFPvPvP11igDirectoryb	valueFromMemory__19igCompoundMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC4__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC4__25igMemoryRefArrayMetaFieldFPvPvP11igDirectoryb	valueFromMemory__25igMemoryRefArrayMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC4__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC4__20igMemoryRefMetaFieldFPvPvP11igDirectoryb	valueFromMemory__20igMemoryRefMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC4__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC4__25igObjectRefArrayMetaFieldFPvPvP11igDirectoryb	valueFromMemory__25igObjectRefArrayMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC4__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC4__20igObjectRefMetaFieldFPvPvP11igDirectoryb	valueFromMemory__20igObjectRefMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC4__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC4__22igRawRefArrayMetaFieldFPvPvP11igDirectoryb	valueFromMemory__22igRawRefArrayMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC4__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC4__14igRefMetaFieldFPvPvP11igDirectoryb	valueFromMemory__14igRefMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC4__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC4__22igStringArrayMetaFieldFPvPvP11igDirectoryb	valueFromMemory__22igStringArrayMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC4__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfuncC4__17igStringMetaFieldFPvPvP11igDirectoryb	valueFromMemory__17igStringMetaFieldFPvPvP11igDirectoryb	function	avname7	override of vfuncC4__11igMetaFieldFPvPvP11igDirectoryb (same slot, see its row)
+vfunc54__11igMetaFieldFv	getTypeField__11igMetaFieldFv	function	avname7	igMetaField 0x54: every field class returns its one registered instance in the meta-field type list D_00470AE8 (func_00116C40 and the like create it once); func_0015C6B0 sets _typeIndex from that instance's _internalIndex, igCompoundMetaField's subclasses take their member list from it
+vfunc54__14igIntMetaFieldFv	getTypeField__14igIntMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__19igCompoundMetaFieldFv	getTypeField__19igCompoundMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__23igVirtualCFuncMetaFieldFv	getTypeField__23igVirtualCFuncMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__24igUnsignedShortMetaFieldFv	getTypeField__24igUnsignedShortMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__29igUnsignedShortArrayMetaFieldFv	getTypeField__29igUnsignedShortArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__23igUnsignedLongMetaFieldFv	getTypeField__23igUnsignedLongMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__28igUnsignedLongArrayMetaFieldFv	getTypeField__28igUnsignedLongArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__22igUnsignedIntMetaFieldFv	getTypeField__22igUnsignedIntMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__27igUnsignedIntArrayMetaFieldFv	getTypeField__27igUnsignedIntArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__23igUnsignedCharMetaFieldFv	getTypeField__23igUnsignedCharMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__28igUnsignedCharArrayMetaFieldFv	getTypeField__28igUnsignedCharArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__17igStructMetaFieldFv	getTypeField__17igStructMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__17igStringMetaFieldFv	getTypeField__17igStringMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__22igStringArrayMetaFieldFv	getTypeField__22igStringArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__16igShortMetaFieldFv	getTypeField__16igShortMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__21igShortArrayMetaFieldFv	getTypeField__21igShortArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__14igRefMetaFieldFv	getTypeField__14igRefMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__17igRawRefMetaFieldFv	getTypeField__17igRawRefMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__22igRawRefArrayMetaFieldFv	getTypeField__22igRawRefArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__20igObjectRefMetaFieldFv	getTypeField__20igObjectRefMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__25igObjectRefArrayMetaFieldFv	getTypeField__25igObjectRefArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__20igMemoryRefMetaFieldFv	getTypeField__20igMemoryRefMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__25igMemoryRefArrayMetaFieldFv	getTypeField__25igMemoryRefArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__15igLongMetaFieldFv	getTypeField__15igLongMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__20igLongArrayMetaFieldFv	getTypeField__20igLongArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__19igIntArrayMetaFieldFv	getTypeField__19igIntArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__16igFloatMetaFieldFv	getTypeField__16igFloatMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__21igFloatArrayMetaFieldFv	getTypeField__21igFloatArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__15igEnumMetaFieldFv	getTypeField__15igEnumMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__20igEnumArrayMetaFieldFv	getTypeField__20igEnumArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__17igDoubleMetaFieldFv	getTypeField__17igDoubleMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__22igDoubleArrayMetaFieldFv	getTypeField__22igDoubleArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__15igCharMetaFieldFv	getTypeField__15igCharMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__20igCharArrayMetaFieldFv	getTypeField__20igCharArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__15igBoolMetaFieldFv	getTypeField__15igBoolMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__20igBoolArrayMetaFieldFv	getTypeField__20igBoolArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__27igMemoryDescriptorMetaFieldFv	getTypeField__27igMemoryDescriptorMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__21igDependencyMetaFieldFv	getTypeField__21igDependencyMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__25igTrackedElementMetaFieldFv	getTypeField__25igTrackedElementMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__17igVec4ucMetaFieldFv	getTypeField__17igVec4ucMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__16igVec4fMetaFieldFv	getTypeField__16igVec4fMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__21igVec4fArrayMetaFieldFv	getTypeField__21igVec4fArrayMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__16igVec3fMetaFieldFv	getTypeField__16igVec3fMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__16igVec2fMetaFieldFv	getTypeField__16igVec2fMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc54__20igMatrix44fMetaFieldFv	getTypeField__20igMatrix44fMetaFieldFv	function	avname7	override of vfunc54__11igMetaFieldFv (same slot, see its row)
+vfunc60__9igContextFPCc	getExtension__9igContextFPCc	function	avname7	igContext 0x60: returns the context's instance of the extension class named name, found in _pExtInstances or created from the context's pool and kept when canAttachToContext accepts it (then attachToContext); NULL for an unknown name or a refused extension
+vfuncE4__19igPsx2VisualContextFP13igVertexArray	setVertexArray__19igPsx2VisualContextFP13igVertexArray	function	avname7	igVisualContext 0xE4 (pure): igPsx2VisualContext binds _pVertexArray (counting a redundant bind); the setter of getVertexArray (0xEC); igGeometryAttr1_5's apply binds its _vertexArray through it before drawing
+vfuncE8__19igPsx2VisualContextFP12igIndexArray	setIndexArray__19igPsx2VisualContextFP12igIndexArray	function	avname7	igVisualContext 0xE8 (pure): igPsx2VisualContext binds _pIndexArray (counting a redundant bind); the setter of getIndexArray (0xF0)
+vfuncF4__19igPsx2VisualContextFP17igPrimLengthArray	setStripLengthArray__19igPsx2VisualContextFP17igPrimLengthArray	function	avname7	igVisualContext 0xF4 (pure): igPsx2VisualContext binds _pStripLengthArray (counting a redundant bind), the binary's field name
+vfuncCC__16igVertexArray1_1Fif	setPointSpriteSize__16igVertexArray1_1Fif	function	avname7	igVertexArray 0xCC (pure): igVertexArray1_1 stores a one-float point-sprite size (format bits 20-21 = 1, IG_VERTEX_COMPONENT_SIZE) halved at element index of _vdata[15]; func_001A6F80 sets igPointSpriteExt sizes through it; the binary names the class field _pointSpriteSize; overload of 0xD4 (ruling avname5)
+vfuncD4__16igVertexArray1_1Fi7igVec2f	setPointSpriteSize__16igVertexArray1_1Fi7igVec2f	function	avname7	igVertexArray 0xD4 (pure): the two-float form of 0xCC (format bits 20-21 = 2), stored halved in _vdata[15]; overload of 0xCC
+vfuncD0__16igVertexArray1_1Fi	getPointSpriteSize__16igVertexArray1_1Fi	function	avname7	igVertexArray 0xD0 (pure): igVertexArray1_1 returns the one-float size of 0xCC, doubled back; overload of 0xD8
+vfuncD8__16igVertexArray1_1FiP7igVec2f	getPointSpriteSize__16igVertexArray1_1FiP7igVec2f	function	avname7	igVertexArray 0xD8 (pure): copies the two-float size of 0xD4 out, doubled back; overload of 0xD0
+vfunc54__7igImageFP7igImageb	copy__7igImageFP7igImageb	function	avname7	igImage 0x54: copies other's size, depth, order, format, name, row bytes and channel bits into the image, and the pixels and CLUT when flag is set (other == this makes borrowed pixels local); func_001A0950 copies an image of the same format through it, igPsx2Image's raw writer copies itself into a temporary image first; igMemoryImage, igFileImagePng and igPsx2Image pass on to their base's
+vfunc54__14igFileImagePngFP7igImageb	copy__14igFileImagePngFP7igImageb	function	avname7	override of vfunc54__7igImageFP7igImageb (same slot, see its row)
+vfunc54__11igPsx2ImageFP7igImageb	copy__11igPsx2ImageFP7igImageb	function	avname7	override of vfunc54__7igImageFP7igImageb (same slot, see its row)

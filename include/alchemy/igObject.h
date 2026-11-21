@@ -45,7 +45,7 @@ public:
     virtual void readFilePostProcess(); /* 0x40 readFilePostProcess (avname2): run on each object of a read IGB file by the file's post-process (igIGBFile 0x70, func_0014BCF0, igObjectDirEntry 0x84), which the file's _readFilePostProcessedState and _autoReadFilePostProcessState gate; overrides derive state from the read fields */
     virtual void clean(); /* 0x44 clean (avname3): the one slot the *ListNoClean classes override (empty); igTDataList trims its storage to the count; run before a copy, a dump, a write and the release */
     virtual void vfunc48(igMetaObject* meta); /* 0x48 called with a class _Meta like 0x4C (igVertexArray1_1::reconfigure on the new array and on this); no override reads it */ /* hand: sig15 */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: sig3, overrides compare meta with a class _Meta */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: sig3, overrides compare meta with a class _Meta; avname7: a fix-up after a read, given the meta the data was read as when that meta has an abstract proxy (func_0013C390, func_0015F110); the 1_5 classes move fields of the older class they replace (igTimeTransform, igGeometryAttr, igTransformSequence), igPsx2Image and igPsx2VertexArray1_1 convert to the GS alpha range. No name in the binary: left unnamed */
     virtual igMetaObject* getMeta(); /* 0x50 */
     /* hand: alch204. True when the object's class is exactly meta (not a subclass); the argument is
        evaluated before the getMeta call, as in func_0022EA60. */
