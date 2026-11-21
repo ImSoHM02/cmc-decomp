@@ -200,19 +200,10 @@ typedef struct StageLink {
     /* 0x14 */ u32 flags;
 } StageLink;
 
-class UnkStageObj : public igObject {
-public:
-    virtual void vfunc54();
-    virtual void vfunc58();
-    virtual void vfunc5C(s32 arg);
-    virtual void vfunc60();
-    virtual void vfunc64();
-    virtual void vfunc68();
-    virtual void vfunc6C();
-    virtual void vfunc70();
-    virtual void vfunc74();
-    virtual void vfunc78(s32 arg);
-};
+class igTextureMatrixAttr;
+class igTextureMatrixStateAttr;
+class igLightingStateAttr;
+class igTextureStateAttr;
 
 /* The stage's renderer (made by ig_queue_instantiate_from_pool). */
 class StageRenderer : public igObject {
@@ -241,12 +232,12 @@ typedef struct Stage {
     /* 0x7614 */ s32 unk7614;
     /* 0x7618 */ u8 unk7618;
     /* 0x7619 */ u8 paused : 1;
-    /* 0x761C */ UnkStageObj *obj761C;
-    /* 0x7620 */ UnkStageObj *obj7620;
+    /* 0x761C */ igTextureMatrixAttr *obj761C;
+    /* 0x7620 */ igTextureMatrixStateAttr *obj7620;
     /* 0x7624 */ igRef<igObject> ref7624;
     /* 0x7628 */ igObject *obj7628;
-    /* 0x762C */ igRef<UnkStageObj> ref762C;
-    /* 0x7630 */ igRef<UnkStageObj> ref7630;
+    /* 0x762C */ igRef<igLightingStateAttr> ref762C;
+    /* 0x7630 */ igRef<igTextureStateAttr> ref7630;
     Stage();
     ~Stage();
     static void *operator new(size_t size) { return operator_new(size); } /* hand: rename6 */
