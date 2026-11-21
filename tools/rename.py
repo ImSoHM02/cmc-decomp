@@ -447,6 +447,7 @@ class Classes:
         self.rets = defaultdict(dict)
         self.pfields, self.cur = defaultdict(dict), None    # a file's own view of a type wins
         self.nested = defaultdict(list)                     # `Owner::field`: nested anonymous bodies
+        self.tparams = {}
         heads_first = sorted(texts.items(), key=lambda kv: kv[0].parts[len(ROOT.parts)] != "include")
         for p, t in heads_first:
             if p.parts[len(ROOT.parts)] not in ("src", "include"):
@@ -472,6 +473,11 @@ class Classes:
                 for f in re.finditer(r"(?:ig\w*Ref<\s*(\w+)\s*>|\b(\w+)\s*\*+)\s*&?\s*(\w+)\s*\(", body):
                     self.rets[name].setdefault(f.group(3), f.group(1) or f.group(2))
                 self._nested(name, p, t, body, m.end())
+                tp = re.match(r"template\s*<([^<>{};]*)>", m.group(0))
+                if tp:                  # tools8: `template <class T>`: the parameters' names
+                    self.tparams.setdefault(name, [x.split()[-1] for x in tp.group(1).split(",") if x.split()])
+        self.texts = {p: t for p, t in texts.items() if p.parts[len(ROOT.parts)] in ("src", "include")}
+        self._scopes = {}
         self.typedef, self.globals, self.declared = {}, {}, set()
         self.file_globals = {}          # id(text) -> the globals that file declares (namefill3)
         for p, t in heads_first:
@@ -525,6 +531,25 @@ class Classes:
                     self.pfields[(syn, id(t))][f.group(3)] = f.group(1) or f.group(2)
             self._nested(f"{owner}::{tail.group(1)}" if tail else owner, p, t, inner, off + m.end())
             pos = i
+
+    def scope_typedefs(self, p):
+        """tools8: {name: what it names} of the `typedef <type> NAME;` lines in p and the files
+        p includes (`#include "x.h"`, followed through), as param_sig spells them."""
+        if p in self._scopes:
+            return self._scopes[p]
+        out, seen, todo = {}, set(), [p]
+        while todo:
+            q = todo.pop()
+            if q in seen or q not in self.texts:
+                continue
+            seen.add(q)
+            t = COMMENT.sub(" ", self.texts[q])
+            for m in re.finditer(r"^\s*typedef\s+([\w\s*&]+?)\s*\b(\w+)\s*;", t, re.M):
+                out.setdefault(m.group(2), m.group(1).strip())
+            for inc in re.findall(r'^\s*#\s*include\s*[<"]([^">]+)[">]', t, re.M):
+                todo += [x for x in self.texts if x.as_posix().endswith("/" + inc)]
+        self._scopes[p] = out
+        return out
 
     def spans(self, c):
         """The body spans of c: a class's, or a nested anonymous struct's (`Owner::field`)."""
@@ -926,15 +951,39 @@ MANGLE_BASE = {"void": "v", "bool": "b", "char": "c", "signed char": "Sc", "unsi
                "float": "f", "double": "d", "wchar_t": "w"}
 
 
-def param_sig(params, cl, const=False):
+def untypedef(prm, tdefs):
+    """prm with its type's typedef names replaced by what they name (tools8: `u32 n` ->
+    `unsigned int n`, followed through chains), or None when a `const` meets a typedef'd
+    pointer (`const igString` is `char* const`, not spelt here)."""
+    for _ in range(6):
+        ids = [m for m in re.finditer(r"[A-Za-z_]\w*", prm) if m.group(0) not in ("const", "struct", "class")]
+        if len(ids) > 1 and " ".join(m.group(0) for m in ids) not in MANGLE_BASE:
+            ids = ids[:-1]                      # the parameter's name stays
+        hit = next((m for m in ids if m.group(0) in tdefs and tdefs[m.group(0)] != m.group(0)), None)
+        if hit is None:
+            return prm
+        val = tdefs[hit.group(0)]
+        if re.search(r"[*&]", val) and re.search(r"\bconst\b", prm):
+            return None
+        prm = prm[:hit.start()] + val + prm[hit.end():]
+    return None
+
+
+def param_sig(params, cl, const=False, tdefs=None, targs=None):
     """The CodeWarrior mangled signature (`FUiUs`, `CFv`) of a declaration's parameter list
-    (`unsigned int size, unsigned short align`), or None for a type it cannot spell (a typedef,
-    a template, a function pointer, a default argument)."""
+    (`unsigned int size, unsigned short align`), or None for a type it cannot spell (a
+    template type, a function pointer, a default argument). tdefs: the typedefs in scope
+    (Classes.scope_typedefs); targs: a template class's parameters as its instance mangles
+    them (`{"T": "P8igObject"}` for `igTDataList<P8igObject>`) (tools8)."""
     out = []
     params = params.strip()
     for prm in ([] if params in ("", "void") else params.split(",")):
         if "=" in prm or "(" in prm or "<" in prm or "[" in prm or "..." in prm:
             return None
+        if tdefs:
+            prm = untypedef(prm, tdefs)
+            if prm is None or "<" in prm or "(" in prm:
+                return None
         toks = re.findall(r"\w+|[*&]", prm)
         quals, words, ptr = "", [], ""
         for i, w in enumerate(toks):
@@ -953,6 +1002,8 @@ def param_sig(params, cl, const=False):
         base = " ".join(words)
         if base in MANGLE_BASE:
             m = MANGLE_BASE[base]
+        elif len(words) == 1 and targs and base in targs:
+            m = targs[base]
         elif len(words) == 1 and base in cl.bodies:
             m = f"{len(base)}{base}"
         else:
@@ -995,13 +1046,28 @@ def blank_params(body, name):
     return "".join(out)
 
 
-def overload_clash(cl, k, new_m, sigs, sym_files):
+def overload_clash(cl, k, new_m, sigs, sym_files, insts=()):
     """Why class k's own `new_m` blocks giving a family of signatures sigs that name, or None
     when the new member is an overload (tools7): every `new_m` k's bodies hold is a member
     function declaration whose signature (spelt from its parameters, param_sig) is known and
     none of those signatures, nor of k's `new_m__<len>k<sig>` symbols, is one of sigs (the
     parameter types of the mangled names differ). A field, an inline call, a parameter type
-    param_sig cannot spell or the same signature is a clash."""
+    param_sig cannot spell or the same signature is a clash. insts: the rows' mangled classes;
+    a template k's parameters are spelt from its one instance among them (tools8)."""
+    targs = None
+    mine = {c for c in insts if class_base(c) == k and "<" in c}
+    if k in cl.tparams and len(mine) == 1:
+        inner, args, depth, cur = next(iter(mine))[len(k) + 1:-1], [], 0, ""
+        for ch in inner:
+            depth += {"<": 1, ">": -1}.get(ch, 0)
+            if ch == "," and depth == 0:
+                args.append(cur)
+                cur = ""
+            else:
+                cur += ch
+        args.append(cur)
+        if len(args) == len(cl.tparams[k]):
+            targs = dict(zip(cl.tparams[k], args))
     have = set()
     pat = re.compile(r"(?<![\w])" + re.escape(new_m) + r"__(\d+)([\w<>,*&]+)")
     for _p, t in sym_files:
@@ -1027,7 +1093,7 @@ def overload_clash(cl, k, new_m, sigs, sym_files):
         if len(found) != len(word.findall(body)):
             return f"{k} already has a member {new_m}"      # a field, an inline body, a call
         for m in found:
-            sig = param_sig(m.group(1), cl, bool(m.group(2)))
+            sig = param_sig(m.group(1), cl, bool(m.group(2)), cl.scope_typedefs(p), targs)
             if sig is None:
                 return f"{k} already has a member {new_m} ({m.group(1).strip()}: signature not known)"
             if sig in sigs:
@@ -1131,7 +1197,8 @@ def member_edits(todo, texts, skip=()):
                     if done and top in cl.chain(k):
                         continue
                     if new_m in cl.words.get(k, ()):
-                        why = why or overload_clash(cl, k, new_m, sigs, sym_files)
+                        why = why or overload_clash(cl, k, new_m, sigs, sym_files,
+                                                    {member_parts(r["old"])[1] for r in f["rows"]})
         hits = []
         unresolved = []
         decl_pat = re.compile(r"(?<![\w.>:])" + re.escape(old_m) + r"(?=\s*\()")

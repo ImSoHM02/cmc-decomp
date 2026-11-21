@@ -465,7 +465,9 @@ symbol per rule, from `config/symbol_addrs.txt`:
 - A template instance keeps `<...>` in the class name with each argument mangled, and the length
   counts the whole bracketed name: `__dt__15igRef<7igImage>Fv` (`igRef<7igImage>` is 15).
 - A typedef is mangled as the type it names (`u32` as `Ui`), and a template parameter as the
-  instance's argument. rename.py does not spell either yet, so it refuses such an overload.
+  instance's argument: `T` in `igTDataList<T>` is `P8igObject` in `igTDataList<P8igObject>`.
+  `param_sig()` follows the typedefs of the class's header and its includes, and takes the
+  template's arguments from the row's instance name.
 
 ## 13. From the GameCube project *(GC)*
 

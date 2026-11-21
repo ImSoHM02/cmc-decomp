@@ -171,6 +171,37 @@ class Overloads(unittest.TestCase):
                                     ("int n = 0", False, None), ("u32 n", False, None)):
             self.assertEqual(rename.param_sig(params, cl, const), want, params)
 
+    def test_typedef_parameters(self):
+        # tools8: typedefs from the headers the class's header includes
+        types = "typedef unsigned int u32;\ntypedef u32 igUnsignedInt;\ntypedef unsigned short u16;\n"
+        for decl, why in (("void* alloc(igUnsignedInt n);", "same signature (FUi)"), ("void* alloc(u16 n);", None)):
+            head = '#include "types.h"\n' + POOL.replace(
+                "    virtual void* alloc(unsigned int size, unsigned short align);\n};\nclass igArena",
+                "    virtual void* alloc(unsigned int size, unsigned short align);\n    " + decl + "\n};\nclass igArena")
+            texts = tree(head, POOL_SRC, POOL_SYMS)
+            texts[R / "include" / "types.h"] = types
+            _, refused = run(texts, rows(POOL_ROWS))
+            if why:
+                self.assertIn(why, refused.get(POOL_ROWS[0][0], ""))
+            else:
+                self.assertEqual(refused, {})
+        # not included: unknown, refused as before
+        texts = tree(POOL.replace("unsigned short align", "u16 align"), POOL_SRC, POOL_SYMS)
+        texts[R / "include" / "types.h"] = types
+        _, refused = run(texts, rows(POOL_ROWS))
+        self.assertIn("signature not known", refused.get(POOL_ROWS[0][0], ""))
+
+    def test_template_parameters(self):
+        # tools8: a template class's parameters from the row's instance name
+        head = "template <class T> class igTList {\npublic:\n    virtual void vfunc50(int n);\n    void add(T item);\n};\n"
+        for inst, why in (("igTList<P8igObject>", None), ("igTList<i>", "same signature (Fi)")):
+            old = f"vfunc50__{len(inst)}{inst}Fi"
+            _, refused = run(tree(head, "", [old]), rows([(old, old.replace("vfunc50", "add"))]))
+            if why:
+                self.assertIn(why, refused.get(old, ""))
+            else:
+                self.assertEqual(refused, {})
+
     def test_parameter_named_like_new_member(self):
         # avname5: igSemaphore 0x7C `vfunc7C(bool wait)` -> `wait`, igVertexArray 0x64 -> `lock`
         head = ("class igSemaphore {\npublic:\n    virtual void vfunc7C(bool wait);\n"

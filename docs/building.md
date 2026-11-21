@@ -562,9 +562,12 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    and goes through (tools7: igMemoryPool's 0xC4 `alloc(size)` beside 0xC8's `alloc(size,
    align)`) when every `name` in that class body is a declaration whose parameter types
    rename.py can spell as CodeWarrior mangles them (`unsigned int size, unsigned short align`
-   is `FUiUs`; built-in types, pointers, references, `const` and classes with a body) and none
-   of them, nor of the class's `name__...` symbols, has the family's signature. A field of that
-   name, an inline body or call in the class body, a typedef'd or template parameter, a default
+   is `FUiUs`; built-in types, pointers, references, `const` and classes with a body; since
+   tools8 also the typedefs of the class's header and the headers it includes, `u32` and
+   `igUnsignedInt` as `Ui`, and a template's parameter as the row's instance argument, `T` as
+   `P8igObject` for `igTDataList<P8igObject>`) and none of them, nor of the class's `name__...`
+   symbols, has the family's signature. A field of that name, an inline body or call in the
+   class body, a template type (`igRef<T>`), a `const` on a typedef'd pointer, a default
    argument or the same signature still refuses the family. A parameter with the new name
    (`vfunc7C(bool wait)` becoming `wait`) and its uses in that inline body are no member
    (tools8, from avname5).
