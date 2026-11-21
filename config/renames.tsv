@@ -5220,6 +5220,15 @@ func_00352650	script_op_shop_card_list_rows	function	bigname8	message text (0x41
 func_003339E0	clip_read_infos	function	bigname8	loader-thread job 3 (stage_loader_job_run): reads an open clip file's igDataPumpInfo, igActorInfo, igSceneInfo and _sceneGraph as clip_poll_load does, closes the name, frees the data (flag 0x10) and sets flag 0x100
 func_003374A0	stage_entry_update	function	bigname8	per-frame update of a built stage entry chain from stage_update: track end handling (flags 0x20000 hide, 0x40000), igTimeTransform times, pose matrix to the igTransform nodes, removal (-1) under flags 0x10000000 and 2, previous pose kept at 0x7C
 script_op_424660_24	script_op_add_marked_actor_parts	function	bigname8	adds a part of each actor marked by bit 1 of 0x134 (first free of the card's five part records, first free of the 50 slots); flag 0x445 == 2 (state copy per side): actor 0 into side g_battle_player's state copy and the other side loses its pick, else actors 16-31 into g_battle_state; clears the marks
+# typename2, 2026-11-21
+UnkRanks	AiOrders	type	typename2	include/game/ranks.h; D_005097C0: the AI's 8-byte orders queued by script_op_ai_add_order (g_ai_order_count), three bytes per actor reset by game_2E2C60, and per actor the attack share and rank ai_rank_attackers writes (ai_pick_enemy mode 2 and script_op_jump_if_top_ranked_down read the rank)
+UnkActorBlock	ActorSelection	type	typename2	include/game/actor.h; D_00503230, the 0x18 bytes after g_board_actors: the current actor's index (every script op on "the current actor" indexes g_board_actors with it), the script-selected actor (script_op_selected_*), the saved attacker and target
+UnkColor	ColorRGBA	type	typename2	include/game/color.h; four bytes r, g, b, a: a track's colour at 0x40, the board's saved colours, the 2D layer's colour channels, the scene's clear colour (layer2d.h's UnkRGBA and game_2F9AF0's copy now use it)
+UnkCamSlots	CamNodes	type	typename2	include/game/stage.h; g_camera_nodes: six CamNode pointers and the current node's number (camera_nodes_init, camera_nodes_get, camera_nodes_create, camera_nodes_find)
+UnkKey	Anim2DKey	type	typename2	game_36EB00 only; a timed key of a 2D animation read from the script stream by anim2d_key_read (format 0-7), sorted by anim2d_key_compare, stepped by anim2d_key_step
+UnkKeyHeader	Anim2DKeyHeader	type	typename2	game_36EB00 only; a 2D animation key's header byte: its value type (5 bits) and data byte count (3 bits)
+UnkKeyInfo	Anim2DKeyInfo	type	typename2	game_36EB00 only; what anim2d_key_read_format3 and _format7 read in front of a key's value
+UnkKeyArg	Anim2DKeyArg	type	typename2	game_36EB00 only; what anim2d_key_read_format4 and _format6 read in front of a key's value, by key type
 # typename1, 2026-11-21
 UnkActor	Actor	type	typename1	one of the 32 battle actors at g_board_actors (0x240 bytes): transform, matrix, entry, owner, card info at 0x130; every actor_ function takes one
 UnkActorBase	ActorBase	type	typename1	the first 0x210 bytes of an actor, the base class with the out-of-line constructor at 0x2D77C0 that the game's stack actors also call
@@ -5356,3 +5365,4 @@ func_00260E50	ig_ps2_timer_get_ticks	function	aread14	*out = T1_COUNT (0x1000080
 func_00260E70	ig_ps2_timer_get_nanoseconds	function	aread14	the same clock times 10^9 / 9216000; igPsx2LongTimer's slot 0x8C reads it
 func_00260FB0	ig_ps2_alarm_insert	function	aread14	inserts an alarm node into the delta list D_0047D880 (word 4 = delay after the previous node); ig_ps2_alarm_set calls it
 func_00261070	ig_ps2_alarm_arm_timer	function	aread14	splits the first alarm's delay * 576 into 0xFFFF rounds (D_0047D768) and T0_COMP, zeroes T0_COUNT, sets the T0_MODE shadow
+vec3_init	__ct__7igVec3fFv	function	typename3	whole body `jr $ra ; move $v0, $a0`: igVec3f's empty inline constructor emitted out of line, the constructor of the 12-byte igVec3f arrays built by __construct_array in game_2D2310 (g_attack_saved_angles) and game_3B1960 (script_op_group_combo_anim); one copy kept by the linker

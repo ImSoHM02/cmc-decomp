@@ -34,13 +34,6 @@ typedef struct ActorListCompare {
     u32 v[2];
 } ActorListCompare;
 
-/* A position with no w (vec3_init is its constructor). */
-typedef struct UnkVec3f {
-    f32 x;
-    f32 y;
-    f32 z;
-} UnkVec3f;
-
 extern "C" {
 /* The dispatchers' handler tables. */
 extern s32 (*jtbl_00415750[])(void);
@@ -97,7 +90,7 @@ extern s32 g_spawn_index;
 extern s32 g_spawn_entry;
 extern igVec4f g_attack_saved_pos[2];
 extern igVec4f g_attack_saved_scale[2];
-extern UnkVec3f g_attack_saved_angles[2];
+extern igVec3f g_attack_saved_angles[2];
 extern s8 D_004937F0;
 extern s8 D_00493820;
 extern s8 D_00493848;
@@ -2004,7 +1997,8 @@ s32 script_op_attack_pose_save(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_attack_pose_save);
 #endif
 
-/* Empty constructor of UnkVec3f, used with __construct_array. */
+/* igVec3f's empty constructor emitted out of line (its name would be __ct__7igVec3fFv): the
+ * __construct_array of g_attack_saved_angles here and of game_3B1960's array use this one copy. */
 void *vec3_init(void *object) {
     return object;
 }

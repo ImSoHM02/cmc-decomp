@@ -11,16 +11,6 @@
  * files at g_memory_files. Its types are in game/stage.h. Compiled as C++ (configure.py), so
  * functions that keep their func_XXXXXXXX names are declared extern "C". */
 
-typedef igRef<igObject> UnkObjRef;
-
-typedef struct UnkVec3 {
-    f32 v[3];
-} UnkVec3;
-
-typedef struct UnkVec4 {
-    f32 v[4];
-} UnkVec4;
-
 typedef struct UnkTime {
     f32 value;
 } UnkTime;
@@ -113,7 +103,7 @@ public:
 extern "C" {
 
 extern void *g_light_set;
-extern const UnkVec4 D_00437420;
+extern const igVec4f D_00437420;
 extern const UnkTime D_00415170;
 extern igMetaObject *_Meta__12igMemoryFile;
 extern igMetaObject *_Meta__6igFile;
@@ -238,15 +228,15 @@ s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 void scene_node_set_depth_off(void);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
-void func_001DA850(igMatrix44f *m, UnkVec3 *axis, f32 angle);
-void func_001DD370(UnkVec4 *out, const UnkVec4 *in, igMatrix44f *m);
+void func_001DA850(igMatrix44f *m, igVec3f *axis, f32 angle);
+void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_reset(Pose *pose);
 void xform_build_matrix(Pose *pose, igMatrix44f *out);
 void xform_scale_to(Pose *pose, f32 *color, s32 arg2, s32 arg3);
 void *xform_move_to(Pose *pose, StageEntry *target, s32 arg2, s32 arg3);
-UnkVec4 *xform_get_angles(Pose *pose);
-void xform_turn_to_angles(Pose *pose, UnkVec4 *angles, s32 arg2, s32 arg3);
-void xform_face_direction(Pose *pose, UnkVec4 *dir, s32 arg2, s32 arg3);
+igVec4f *xform_get_angles(Pose *pose);
+void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 arg2, s32 arg3);
+void xform_face_direction(Pose *pose, igVec4f *dir, s32 arg2, s32 arg3);
 void actor_set_blend(StageEntry *entry, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
 s32 actor_build_remap(StageEntry *entry, UnkTime *time, s32 arg2);
@@ -679,12 +669,12 @@ static inline void UnkTransform_copy(Transform *dst, Transform *src) {
 }
 
 /* Scales a vector to length 1 (twice in entry_place_at_camera). */
-static inline void UnkVec3_normalize(UnkVec3 *v) {
-    f32 inv = 1.0f / sqrtf(v->v[0] * v->v[0] + v->v[1] * v->v[1] + v->v[2] * v->v[2]);
+static inline void UnkVec3_normalize(igVec3f *v) {
+    f32 inv = 1.0f / sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
 
-    v->v[0] *= inv;
-    v->v[1] *= inv;
-    v->v[2] *= inv;
+    v->x *= inv;
+    v->y *= inv;
+    v->z *= inv;
 }
 
 /* A little-endian word of a packed clip set (four copies). */
@@ -1480,7 +1470,7 @@ s32 entry_place_in_frame(StageEntry *entry, s32 slot) {
 s32 entry_place_between(StageEntry *entry, s32 pair) {
     igMatrix44f matrix;
     Pose pose;
-    UnkVec4 dir;
+    igVec4f dir;
     StageEntry *a;
     StageEntry *b;
 
@@ -1492,11 +1482,11 @@ s32 entry_place_between(StageEntry *entry, s32 pair) {
     if (!(a->pose.t.flags & 0xB) && !(b->pose.t.flags & 0xB) && !(entry->pose.t.flags & 0xB)) {
         return -1;
     }
-    dir.v[0] = b->pose.t.pos.x - a->pose.t.pos.x;
-    dir.v[1] = b->pose.t.pos.y - a->pose.t.pos.y;
-    dir.v[2] = b->pose.t.pos.z - a->pose.t.pos.z;
-    dir.v[3] = b->pose.t.pos.w - a->pose.t.pos.w;
-    dir.v[1] = 0;
+    dir.x = b->pose.t.pos.x - a->pose.t.pos.x;
+    dir.y = b->pose.t.pos.y - a->pose.t.pos.y;
+    dir.z = b->pose.t.pos.z - a->pose.t.pos.z;
+    dir.w = b->pose.t.pos.w - a->pose.t.pos.w;
+    dir.y = 0;
     xform_reset(&pose);
     xform_move_to(&pose, a, 0, 0);
     xform_face_direction(&pose, &dir, 0, 0);
@@ -1515,10 +1505,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", entry_place_between);
 #ifdef NON_MATCHING
 s32 entry_place_at_camera(StageEntry *entry, s32 packed) {
     igMatrix44f matrix;
-    UnkVec4 offset;
-    UnkVec4 moved;
-    UnkVec3 axis;
-    UnkVec4 *row;
+    igVec4f offset;
+    igVec4f moved;
+    igVec3f axis;
+    igVec4f *row;
     f32 scale;
     f32 x;
     f32 y;
@@ -1528,52 +1518,52 @@ s32 entry_place_at_camera(StageEntry *entry, s32 packed) {
     u16 lo;
     u16 hi;
 
-    offset.v[0] = 0;
-    offset.v[1] = 0;
-    offset.v[2] = 0;
-    offset.v[3] = 0;
+    offset.x = 0;
+    offset.y = 0;
+    offset.z = 0;
+    offset.w = 0;
     lo = packed & 0xFFFF;
     hi = (packed >> 16) & 0xFFFF;
-    offset.v[0] += (s8)(lo & 0xFF);
-    offset.v[1] += (s8)((lo >> 8) & 0xFF);
-    offset.v[2] += (s8)(hi & 0xFF);
+    offset.x += (s8)(lo & 0xFF);
+    offset.y += (s8)((lo >> 8) & 0xFF);
+    offset.z += (s8)(hi & 0xFF);
     scale = 1.0f + (s8)((hi >> 8) & 0xFF) / 100.0f;
     func_001D9F90(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->cur.pose.m);
-    row = (UnkVec4 *)matrix.m[3];
-    x = row->v[0];
-    y = row->v[1];
-    z = row->v[2];
-    w = row->v[3];
+    row = (igVec4f *)matrix.m[3];
+    x = row->x;
+    y = row->y;
+    z = row->z;
+    w = row->w;
     func_001DD370(&offset, &offset, &matrix);
-    row = (UnkVec4 *)matrix.m[1];
-    axis.v[0] = row->v[0];
-    axis.v[1] = row->v[1];
-    axis.v[2] = row->v[2];
+    row = (igVec4f *)matrix.m[1];
+    axis.x = row->x;
+    axis.y = row->y;
+    axis.z = row->z;
     UnkVec3_normalize(&axis);
     func_001DA850(&matrix, &axis, 3.141592f);
-    moved.v[0] = offset.v[0] + x;
-    moved.v[1] = offset.v[1] + y;
-    moved.v[2] = offset.v[2] + z;
-    moved.v[3] = offset.v[3] + w;
-    row = (UnkVec4 *)matrix.m[3];
-    row->v[0] = moved.v[0];
-    row->v[1] = moved.v[1];
-    row->v[2] = moved.v[2];
-    row->v[3] = moved.v[3];
+    moved.x = offset.x + x;
+    moved.y = offset.y + y;
+    moved.z = offset.z + z;
+    moved.w = offset.w + w;
+    row = (igVec4f *)matrix.m[3];
+    row->x = moved.x;
+    row->y = moved.y;
+    row->z = moved.z;
+    row->w = moved.w;
     for (i = 0; i < 3; i++) {
-        row = (UnkVec4 *)matrix.m[i];
-        axis.v[0] = row->v[0];
-        axis.v[1] = row->v[1];
-        axis.v[2] = row->v[2];
+        row = (igVec4f *)matrix.m[i];
+        axis.x = row->x;
+        axis.y = row->y;
+        axis.z = row->z;
         UnkVec3_normalize(&axis);
         if (scale != 0.0f) {
-            axis.v[0] *= scale;
-            axis.v[1] *= scale;
-            axis.v[2] *= scale;
+            axis.x *= scale;
+            axis.y *= scale;
+            axis.z *= scale;
         }
-        row->v[0] = axis.v[0];
-        row->v[1] = axis.v[1];
-        row->v[2] = axis.v[2];
+        row->x = axis.x;
+        row->y = axis.y;
+        row->z = axis.z;
     }
     func_001D9F90(&entry->pose.m, &matrix);
     return 1;
@@ -1584,16 +1574,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", entry_place_at_camera);
 
 /* Turns `entry` to face the camera. */
 s32 entry_face_camera(StageEntry *entry) {
-    UnkVec4 dir;
+    igVec4f dir;
     igMatrix44f matrix;
-    UnkVec3 axis;
-    UnkVec4 *row;
+    igVec3f axis;
+    igVec4f *row;
 
     func_001D9F90(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->cur.pose.m);
-    row = (UnkVec4 *)matrix.m[1];
-    axis.v[0] = row->v[0];
-    axis.v[1] = row->v[1];
-    axis.v[2] = row->v[2];
+    row = (igVec4f *)matrix.m[1];
+    axis.x = row->x;
+    axis.y = row->y;
+    axis.z = row->z;
     func_001DA850(&matrix, &axis, 3.141592f);
     func_001DD370(&dir, &D_00437420, &matrix);
     xform_face_direction(&entry->pose, &dir, 0, 0);
@@ -1602,15 +1592,15 @@ s32 entry_face_camera(StageEntry *entry) {
 
 /* Gives `entry` the camera's heading turned by pi. */
 s32 entry_take_camera_heading(StageEntry *entry) {
-    f32 heading = xform_get_angles(&g_camera->cur.pose)->v[1];
-    UnkVec4 *src = xform_get_angles(&entry->pose);
-    UnkVec4 angles;
+    f32 heading = xform_get_angles(&g_camera->cur.pose)->y;
+    igVec4f *src = xform_get_angles(&entry->pose);
+    igVec4f angles;
 
-    angles.v[0] = src->v[0];
-    angles.v[1] = src->v[1];
-    angles.v[2] = src->v[2];
-    angles.v[3] = src->v[3];
-    angles.v[1] = 3.141592f + heading;
+    angles.x = src->x;
+    angles.y = src->y;
+    angles.z = src->z;
+    angles.w = src->w;
+    angles.y = 3.141592f + heading;
     xform_turn_to_angles(&entry->pose, &angles, 0, 0);
     return 0;
 }
@@ -1636,7 +1626,7 @@ s32 entry_copy_node_position(StageEntry *entry, s32 pair) {
     igMatrix44f matrix;
 
     actor_node_matrix(src, &matrix, (pair >> 16) & 0xFFFF);
-    *(UnkVec4 *)entry->pose.m.m[3] = *(UnkVec4 *)matrix.m[3];
+    *(igVec4f *)entry->pose.m.m[3] = *(igVec4f *)matrix.m[3];
     return 1;
 }
 #else
@@ -1659,7 +1649,7 @@ s32 entry_copy_node_position_heading(StageEntry *entry, s32 pair) {
     z = matrix.m[3][2];
     w = matrix.m[3][3];
     func_001D9A20(&entry->pose.m);
-    func_001DA4B0(&entry->pose.m, 0.0f, xform_get_angles(&src->pose)->v[1], 0.0f);
+    func_001DA4B0(&entry->pose.m, 0.0f, xform_get_angles(&src->pose)->y, 0.0f);
     entry->pose.m.m[3][0] = x;
     entry->pose.m.m[3][1] = y;
     entry->pose.m.m[3][2] = z;

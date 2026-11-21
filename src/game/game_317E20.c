@@ -38,11 +38,6 @@
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* A counted slot of PoolSet: constructed by pool_slot_init, destroyed by pool_slot_delete. */
-typedef struct UnkSlot4 {
-    /* 0x00 */ igObject *value;
-} UnkSlot4;
-
 /* The pool manager func_001595F0 returns (class unknown). */
 class UnkPoolManager : public igObject {
 public:
@@ -112,7 +107,7 @@ void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count)
 void __dl__FPv(void *p);
 void mem_print_pools(void);
 PoolSet *pool_set_init(PoolSet *set);
-UnkSlot4 *pool_slot_delete(UnkSlot4 *slot, s32 flags);
+igObjectRef *pool_slot_delete(igObjectRef *slot, s32 flags);
 s32 mem_can_alloc(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align);
 void mem_set_resource_pool(igMemoryPool *pool);
 s32 image_load(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
@@ -213,7 +208,7 @@ igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 s32 scene_node_set_found(void *arg0, u8 *found);
 void *scene_node_count(void *arg0, s32 *count);
 s32 bitset_test(u8 *bits, u16 bit);
-UnkSlot4 *pool_slot_init(UnkSlot4 *slot);
+igObjectRef *pool_slot_init(igObjectRef *slot);
 void *pool_set_get(PoolSet *set, s32 index);
 void *mem_alloc_zeroed(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align);
 void pool_set_make_current(PoolSet *set, s32 index);
@@ -751,17 +746,17 @@ PoolSet *pool_set_init(PoolSet *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", pool_set_init);
 #endif
 
-/* UnkSlot4's constructor: an empty slot. Returns the slot. */
-UnkSlot4 *pool_slot_init(UnkSlot4 *slot) {
-    slot->value = 0;
+/* igObjectRef's default constructor emitted out of line (a PoolSet slot): an empty reference. */
+igObjectRef *pool_slot_init(igObjectRef *slot) {
+    slot->_ptr = 0;
     return slot;
 }
 
-/* UnkSlot4's deleting destructor: releases the slot's object. */
-UnkSlot4 *pool_slot_delete(UnkSlot4 *slot, s32 flags) {
+/* igObjectRef's deleting destructor emitted out of line: releases the object it holds. */
+igObjectRef *pool_slot_delete(igObjectRef *slot, s32 flags) {
     if (slot) {
-        if (slot->value) {
-            igObjectRef::release(slot->value);
+        if (slot->_ptr) {
+            igObjectRef::release(slot->_ptr);
         }
         if ((s16)flags > 0) {
             __dl__FPv(slot);
