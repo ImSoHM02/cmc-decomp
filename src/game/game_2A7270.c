@@ -56,24 +56,6 @@ public:
     virtual s32 unk54();
 };
 
-typedef struct UnkVec3 {
-    f32 x, y, z;
-} UnkVec3;
-
-typedef struct UnkVec4 {
-    f32 x, y, z, w;
-} UnkVec4;
-
-/* A reference-counted Alchemy object: the count is the low 23 bits of the word at 0x04. */
-typedef struct UnkRefObject {
-    /* 0x00 */ void *vtable;
-    /* 0x04 */ s32 refCount;
-} UnkRefObject;
-
-typedef struct UnkRefSlot {
-    UnkRefObject *object;
-} UnkRefSlot;
-
 
 extern "C" {
 unsigned int func_001DC8D0(const igVec4f &color, int arg);
@@ -286,15 +268,15 @@ void func_001DAA00(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 n
 void func_001DBAC0(s32 arg0, s32 arg1);
 void *sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
-UnkRefSlot *ref_assign(UnkRefSlot *slot, UnkRefObject *object);
+igObjectRef *ref_assign(igObjectRef *slot, igObject *object);
 void func_002AA750(Scene *big, s32 which);
-void trackball_normalize_quat(void *arg0, UnkVec4 *v);
+void trackball_normalize_quat(void *arg0, igVec4f *v);
 void *func_002A8DD0(void *arg0);
 void func_002A8D60(s32 arg0, s32 arg1);
 void math_sin_deg(f32 degrees);
 void math_cos_deg(f32 degrees);
-UnkVec3 *vec3_set(UnkVec3 *v, f32 x, f32 y, f32 z);
-UnkVec4 *vec4_set(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w);
+igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z);
+igVec4f *vec4_set(igVec4f *v, f32 x, f32 y, f32 z, f32 w);
 s32 app_get_window(void);
 s32 func_002A8E10(void);
 u8 app_quit_requested(void);
@@ -601,20 +583,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", debugfont_set_glyph_uvs);
 
 /* Assigns `object` to a reference slot: takes a reference on the new object and drops the one
  * held on the old (the inlined smart pointer assignment). */
-UnkRefSlot *ref_assign(UnkRefSlot *slot, UnkRefObject *object) {
-    UnkRefObject *old;
+igObjectRef *ref_assign(igObjectRef *slot, igObject *object) {
+    igObject *old;
 
     if (object != NULL) {
-        object->refCount++;
+        object->_refCount++;
     }
-    old = slot->object;
+    old = slot->_ptr;
     if (old != NULL) {
-        old->refCount--;
-        if ((old->refCount & 0x7FFFFF) == 0) {
-            ig_object_release((igObject *)old);
+        old->_refCount--;
+        if ((old->_refCount & 0x7FFFFF) == 0) {
+            ig_object_release(old);
         }
     }
-    slot->object = object;
+    slot->_ptr = object;
     return slot;
 }
 
@@ -648,7 +630,7 @@ void math_cos_deg(f32 degrees) {
     func_001DA430(0.017453292f * degrees);
 }
 
-UnkVec3 *vec3_set(UnkVec3 *v, f32 x, f32 y, f32 z) {
+igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z) {
     v->x = x;
     v->y = y;
     v->z = z;
@@ -660,7 +642,7 @@ void *func_002A8DD0(void *arg0) {
     return arg0;
 }
 
-UnkVec4 *vec4_set(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
+igVec4f *vec4_set(igVec4f *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
     v->y = y;
     v->z = z;
@@ -803,7 +785,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_add_quats);
 
 /* Misses on multiply-add selection and the FPU hazard padding (docs/hard-functions.md). */
 /* Divides each component of v by v's squared length. */
-void trackball_normalize_quat(void *arg0, UnkVec4 *v) {
+void trackball_normalize_quat(void *arg0, igVec4f *v) {
     f32 d = v->x * v->x + v->y * v->y + v->z * v->z + v->w * v->w;
 
     v->x = v->x / d;
@@ -878,8 +860,8 @@ extern void *g_effect_list;
 extern "C" s32 game_systems_create(void) {
     Scene *scene;
     SceneLight *light;
-    UnkRGBA *end;
-    UnkRGBA *color;
+    UnkColor *end;
+    UnkColor *color;
     void *fog;
     void *list;
 
@@ -971,8 +953,8 @@ void light_set_color(s32 index, UnkColor *color, s32 time, s32 arg3);
 extern "C" void scene_objects_create(void) {
     Scene *scene;
     SceneLight *light;
-    UnkRGBA *end;
-    UnkRGBA *color;
+    UnkColor *end;
+    UnkColor *color;
     void *fog;
     void *list;
 
@@ -1214,8 +1196,8 @@ extern "C" void func_002AA4B0(Scene *scene, s32 light) {
 }
 
 /* pads_hold_controllers keeps g_controller_mgr in D_00486808. */
-extern UnkRefObject *g_controller_mgr;
-extern UnkRefObject *D_00486808;
+extern igObject *g_controller_mgr;
+extern igObject *D_00486808;
 
 /* Makes one of the scene's two sprite objects at 0x185DC/0x185E0 (deleting the old one with
  * func_002AA750) and sets its size. */
@@ -1258,17 +1240,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA810);
 /* Holds g_controller_mgr in D_00486808 (the inlined smart pointer assignment) and sets flag 6 of
  * g_pads (pads_set_flags). */
 extern "C" void pads_hold_controllers(void) {
-    UnkRefObject *object = g_controller_mgr;
-    UnkRefObject *old;
+    igObject *object = g_controller_mgr;
+    igObject *old;
 
     if (object != NULL) {
-        object->refCount++;
+        object->_refCount++;
     }
     old = D_00486808;
     if (old != NULL) {
-        old->refCount--;
-        if ((old->refCount & 0x7FFFFF) == 0) {
-            ig_object_release((igObject *)old);
+        old->_refCount--;
+        if ((old->_refCount & 0x7FFFFF) == 0) {
+            ig_object_release(old);
         }
     }
     D_00486808 = object;

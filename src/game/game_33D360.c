@@ -26,10 +26,6 @@ typedef struct UnkRectF33D {
     /* 0xC */ f32 unkC;
 } UnkRectF33D;
 
-typedef struct UnkVec4f33D {
-    f32 x, y, z, w;
-} UnkVec4f33D;
-
 /* An object image2d_rect_reset resets while flags bit 0 is clear (view): a textured rectangle,
  * its bounds and four corners (image2d_rect_setup). */
 typedef struct Image2DRect {
@@ -40,7 +36,7 @@ typedef struct Image2DRect {
     /* 0x10 */ f32 unk10;
     /* 0x14 */ u16 unk14;
     /* 0x16 */ char pad16[2];
-    /* 0x18 */ UnkVec4f33D corners[4];
+    /* 0x18 */ igVec4f corners[4];
     /* 0x58 */ u8 colors[4][4]; /* one RGBA per corner, reset to grey 0xCD with alpha 0x80 */
     /* 0x68 */ Texture *texture;
 } Image2DRect;
@@ -179,7 +175,7 @@ extern "C" Image2DRect *image2d_rect_destroy(Image2DRect *obj, s32 flags) {
 }
 
 /* A corner at the origin with w 1.0. */
-static inline void func_0033D810_corner(UnkVec4f33D *v) {
+static inline void func_0033D810_corner(igVec4f *v) {
     v->x = 0.0f;
     v->y = 0.0f;
     v->z = v->x;
@@ -219,7 +215,7 @@ extern "C" void image2d_rect_reset(Image2DRect *slot) {
 class igImage;
 extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF33D *rect);
 
-static inline void func_0033D8E0_set(UnkVec4f33D *v, f32 x, f32 y, f32 z, f32 w) {
+static inline void func_0033D8E0_set(igVec4f *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
     v->y = y;
     v->z = z;
@@ -521,7 +517,7 @@ extern "C" void image2d_update_pose(Image2D *light);
 
 /* Copies the corner of each entry that sits at a corner of the light's area (0x40 by 0x42) to
  * that corner's slot of out. */
-extern "C" void image2d_get_corners(Image2D *light, UnkVec4f33D *out) {
+extern "C" void image2d_get_corners(Image2D *light, igVec4f *out) {
     Image2DRect *e;
     s32 i;
 
@@ -634,7 +630,7 @@ void image2d_set_level(Image2D *light, s32 level) {
 
 /* Sets one of a light's four colour slots (colornode_set_color), or all four when `slot` is out of
  * range, then marks the colours changed (flags 0x40000). */
-extern "C" void image2d_set_color(Image2D *light, s32 slot, UnkRGBA *color, s32 frames, s32 packed) {
+extern "C" void image2d_set_color(Image2D *light, s32 slot, UnkColor *color, s32 frames, s32 packed) {
     s32 i;
     s32 last;
 

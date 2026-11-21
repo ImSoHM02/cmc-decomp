@@ -15,11 +15,6 @@
  * declared extern "C" here; their definitions below inherit the C linkage. The camera
  * g_camera and its nodes are game/stage.h's CamNode. */
 
-typedef igVec3f UnkVec3;
-
-typedef struct UnkVec4 {
-    f32 x, y, z, w;
-} UnkVec4;
 
 typedef struct UnkNode UnkNode;
 
@@ -40,13 +35,13 @@ struct UnkNode {
 extern "C" {
 
 extern u16 g_pad_held;
-extern UnkVec3 D_004FE9C0;
+extern igVec3f D_004FE9C0;
 extern void *_Meta__8igCamera;
 
 s32 ig_object_is_of_type(void *object, void *meta);
 void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
 
-UnkVec4 *xform_get_angles(CamNode *cam);
+igVec4f *xform_get_angles(CamNode *cam);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 
@@ -65,11 +60,11 @@ s32 camera_debug_update(CamNode *cam);
 s32 camera_search_found(void *object, void **out);
 void *cam_anim_find_camera(s32 index);
 CamAnim *cam_anim_init(CamAnim *entry);
-void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles);
+void cam_anim_get_view(s32 slot, igVec3f *pos, igVec3f *target, igVec4f *angles);
 
 
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
-void func_001DA0D0(igMatrix44f *m, UnkVec3 *out);
+void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_build_matrix(void *entry, igMatrix44f *out);
 UnkNode *node_find_by_name(s32 list, const char *name);
@@ -289,10 +284,10 @@ s32 camera_search_found(void *object, void **out) {
  * "<name>_aim" node), and writes the target's and the record's positions at the entry's time
  * (relative to the stage entry in camera byte 0x2C0 unless it is 0xFF) to `pos` and `target`;
  * `angles` gets the look angles, y turned by pi and kept in [-pi, pi]. */
-void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
+void cam_anim_get_view(s32 slot, igVec3f *pos, igVec3f *target, igVec4f *angles) {
     UnkNode *found = NULL;
     char name[0x100];
-    UnkVec3 v;
+    igVec3f v;
     s32 id = (s32)(g_cam_anims[g_camera_nodes->current].clips[slot] & 0xFFFFFFFFLL);
     Clip *rec;
     UnkNode *node;

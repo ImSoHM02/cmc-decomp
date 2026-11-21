@@ -261,6 +261,7 @@ Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler
 - `memcpy(&local, &src, 4)` stays a call to `memcpy`; no builtin copy.
 - `void *meta = _Meta__X; if (node->getMeta() == meta)` reads the meta before the virtual call into a saved register and compares `bne v0,s3`; `_Meta__X == node->getMeta()` also reads it first but compares `bne s3,v0`; `node->getMeta() == _Meta__X` reads it after the call (datapump_info_move_tree).
 - A u32:31 bitfield used in arithmetic (`entry->offset + offset`, the size difference) is read as `dsll32 1`/`dsrl32 1`; the game also has `and 0x7FFFFFFF` (lui/ori) for a lone read of the same field (file_load_start, file_load_start_at); which C gives the mask form is open.
+- A POD struct of four floats swaps for Alchemy's `igVec4f` (empty inline constructor, member-wise copy constructor and `operator=`) without a byte changing in pointer uses, plain locals and struct members (typename2, 13 game units), but a local of a struct holding an array of them (game_341B00's `Layer2DUnit`, `corners[4]`) makes 2.3 emit `__ct__7igVec4fFv` out of line for the array construction (the image grew by 32 bytes and the unit's emission order moved). Check for such locals and defined globals before swapping a vector type in a shared header.
 
 ## 6. The CodeWarrior runtime
 

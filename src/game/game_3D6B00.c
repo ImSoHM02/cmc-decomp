@@ -2,10 +2,6 @@
  * come actor masks by board area or side and a three-key sort; the full list is in the comment
  * after the includes. */
 #include "common.h"
-typedef struct UnkVec3f3D7 {
-    f32 x, y, z;
-} UnkVec3f3D7;
-
 #include "game/actor.h"
 #include <math.h>
 
@@ -386,7 +382,7 @@ void sort_free(void) {
 }
 
 /* dot(c, a - b): the signed distance of point a from the plane through b with unit normal c. */
-extern "C" f32 vec3_plane_distance(UnkVec3f3D7 *a, UnkVec3f3D7 *b, UnkVec3f3D7 *c) {
+extern "C" f32 vec3_plane_distance(igVec3f *a, igVec3f *b, igVec3f *c) {
     return c->x * (a->x - b->x) + c->y * (a->y - b->y) + c->z * (a->z - b->z);
 }
 

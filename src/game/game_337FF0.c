@@ -683,22 +683,18 @@ extern "C" s32 actor_node_matrix(UnkActor2 *actor, igMatrix44f *out, s32 index) 
 }
 
 #ifdef NON_MATCHING
-typedef struct UnkVec4f337 {
-    f32 x, y, z, w;
-} UnkVec4f337;
-
 extern "C" {
 extern UnkCamSlots *g_camera_nodes;
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
-void func_001DD3F0(UnkVec4f337 *out, UnkVec4f337 *in, igMatrix44f *m);
+void func_001DD3F0(igVec4f *out, igVec4f *in, igMatrix44f *m);
 }
 
 /* NonMatching: 1.0f and 2.0f in each other's FPR; see docs/hard-functions.md */
 /* Projects the point `pos` + `offset` through camera node `index` (0 when negative) onto the
  * 640x448 screen: out[0] and out[1] are its x and y. */
-extern "C" void camera_node_project(UnkVec4f337 *pos, f32 *out, s32 index, UnkVec4f337 *offset) {
-    UnkVec4f337 v;
+extern "C" void camera_node_project(igVec4f *pos, f32 *out, s32 index, igVec4f *offset) {
+    igVec4f v;
     CamNode *cam;
 
     v.x = pos->x;
@@ -829,13 +825,9 @@ s32 func_0033AFB0(StageEntry *actor) {
  * read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
-typedef struct UnkVec4f337b {
-    f32 x, y, z, w;
-} UnkVec4f337b;
-
 extern "C" {
 EntryLightSet *lightset_init(void *mem, void *arg1, igObject **objects);
-s32 lightset_set_light(EntryLightSet *set, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
+s32 lightset_set_light(EntryLightSet *set, s32 arg1, igVec4f *a, igVec4f *b, igVec4f *c);
 s32 anim_value_start(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
 s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode);
 }
@@ -847,7 +839,7 @@ s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode);
 extern "C" s32 actor_fade_color(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
     EntryLight *light;
     void *mem;
-    UnkVec4f337b color;
+    igVec4f color;
 
     if (actor->lights == NULL) {
         if (actor->clipSlot < 0) {
@@ -865,9 +857,9 @@ extern "C" s32 actor_fade_color(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) 
         }
     }
     if (actor->lights->lights[1] == NULL) {
-        UnkVec4f337b a;
-        UnkVec4f337b c;
-        UnkVec4f337b b;
+        igVec4f a;
+        igVec4f c;
+        igVec4f b;
 
         a.x = 0.0f;
         a.y = 0.0f;
@@ -921,9 +913,9 @@ s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode) {
         }
     }
     if (actor->lights->lights[1] == NULL) {
-        UnkVec4f337b a;
-        UnkVec4f337b c;
-        UnkVec4f337b b;
+        igVec4f a;
+        igVec4f c;
+        igVec4f b;
 
         a.x = 0.0f;
         a.y = 0.0f;

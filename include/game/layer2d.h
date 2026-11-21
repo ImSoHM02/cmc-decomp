@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "alchemy/igObject.h"
+#include "game/color.h"
 
 /* The 2D layer g_layer2d (docs/game-engine.md 3.14-3.17): 0x500 unit pointers and 0x140 model
  * pointers. game_317E20 constructs it, frees its units and models and runs its frame;
@@ -11,6 +12,8 @@
 
 class igImage;
 
+/* igVec4f's layout, kept a plain struct: with igVec4f's constructor in Layer2DUnit, the local
+ * Layer2DUnit of game_341B00 makes 2.3 emit __ct__7igVec4fFv out of line (typename2). */
 typedef struct UnkLayerVec4 {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
@@ -57,16 +60,12 @@ typedef struct Layer2DModel {
     /* 0x4E */ u16 heights[4];
 } Layer2DModel;
 
-typedef struct UnkRGBA {
-    u8 r, g, b, a;
-} UnkRGBA;
-
 /* One of a unit's four colour channels (game10's UnkColorNode): colornode_set_color sets one,
  * colornode4_set_color all four; bit 0 of `bits` marks it dirty and is copied into bit 1 each frame
  * (layer2d_unit_update); colornode_get_color scales the colour by the parent's (RGB by parent / 205,
  * alpha by parent / 128). */
 typedef struct ColorChannel {
-    /* 0x00 */ UnkRGBA color;
+    /* 0x00 */ UnkColor color;
     /* 0x04 */ u32 bits;
     /* 0x08 */ struct ColorChannel *parent;
 } ColorChannel;
@@ -123,7 +122,7 @@ extern Layer2D *g_layer2d;
 /* Units (game_317E20). */
 void layer2d_unit_set_flags(Layer2DUnit *unit, u32 bits, s32 mode);
 void layer2d_unit_setup(Layer2DUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
-void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, UnkRGBA *color, s32 frames, s32 packed);
+void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, UnkColor *color, s32 frames, s32 packed);
 void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 frames, s32 packed);
 void layer2d_unit_set_sprite_id(Layer2DUnit *unit, s32 value);
 void layer2d_unit_scroll_u(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
@@ -141,10 +140,10 @@ s32 layer2d_free_slot(Layer2D *set);
 
 /* Value blocks and colour channels (game_31DE60). */
 UnitWave *unit_wave_delete(UnitWave *block, s32 flags);
-void colornode_set_color(ColorChannel *channel, UnkRGBA *color, s32 frames, s32 packed);
-void colornode_get_color(ColorChannel *channel, UnkRGBA *out);
-void colornode4_set_color(ColorChannel *channels, UnkRGBA *color, s32 frames, s32 packed);
-void colornode4_set_colors(ColorChannel *channels, UnkRGBA *colors, s32 frames, s32 packed);
+void colornode_set_color(ColorChannel *channel, UnkColor *color, s32 frames, s32 packed);
+void colornode_get_color(ColorChannel *channel, UnkColor *out);
+void colornode4_set_color(ColorChannel *channels, UnkColor *color, s32 frames, s32 packed);
+void colornode4_set_colors(ColorChannel *channels, UnkColor *colors, s32 frames, s32 packed);
 /* Stores `value` at `slot` (a unit's key, a channel word). */
 void store_s32(s32 *slot, s32 value);
 

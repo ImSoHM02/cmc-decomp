@@ -14,10 +14,6 @@
  * the scene objects). See docs/game-engine.md, "Event scripts". Compiled as C++, so the
  * func_XXXXXXXX names are declared extern "C" below. */
 
-typedef struct UnkColor {
-    u8 r, g, b, a;
-} UnkColor;
-
 
 /* A message file's key, passed by value: group and flag bits over the file number (game_30A050
  * takes it as its MsgGroupInfo). */

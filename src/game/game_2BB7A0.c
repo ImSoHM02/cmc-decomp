@@ -339,7 +339,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_set_speed);
 /* Fades the colour of animation op[0] to (r, g, b) * 205 / 255 and alpha op[4]. */
 #ifdef NON_MATCHING
 s32 script_op_anim2d_fade_color(void) {
-    UnkRGBA color;
+    UnkColor color;
     u8 *op = g_script_data.code + g_script_data.pos;
     Anim2D *item = g_anim2d->items[op[0]];
     color.r = (u32)(op[1] * 0xCD) / 255;

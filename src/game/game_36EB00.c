@@ -77,10 +77,6 @@ typedef struct UnkDriverInfo {
     /* 0x08 */ char pad08[0x24];
 } UnkDriverInfo;
 
-typedef struct UnkVec4f {
-    f32 x, y, z, w;
-} UnkVec4f;
-
 extern "C" {
 
 extern Anim2DMgr *g_anim2d;
@@ -165,7 +161,7 @@ void xform_move_x_to(void *obj, s32 time, s32 mode, f32 target);
 void xform_move_y_to(void *obj, s32 time, s32 mode, f32 target);
 void xform_scale_x_to(void *obj, s32 time, s32 mode, f32 target);
 void xform_scale_y_to(void *obj, s32 time, s32 mode, f32 target);
-void xform_turn_to_angles_wrapped(void *obj, UnkVec4f *target, s32 time, s32 mode);
+void xform_turn_to_angles_wrapped(void *obj, igVec4f *target, s32 time, s32 mode);
 void anim2d_link_insts(Anim2D *owner);
 void image2d_set_color(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
 void layer2d_model_prefix_textures(Layer2DModel *record, s32 arg1);
@@ -577,8 +573,8 @@ s32 key_store_slot(Anim2D *target, u8 type, UnkKeyArg *arg, s8 state, f32 value)
  * animate the values at 0xC4 and 0xC8 by arg.w divided by the record's 0x46 or 0x4E. */
 void anim2d_key_apply_unit(Anim2D *owner, Anim2DInst *voice, Layer2DUnit *entry, u8 type,
                    UnkKeyArg *arg, f32 time) {
-    UnkVec4f target;
-    UnkRGBA colour;
+    igVec4f target;
+    UnkColor colour;
     s32 index;
 
     switch (type) {
@@ -681,7 +677,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_key_apply_unit);
  * store_s32 on the channel when the owner's enable byte allows it. */
 void anim2d_key_apply_image(Anim2D *owner, Anim2DInst *voice, Image2D *chan, u8 type,
                    UnkKeyArg *arg, f32 time) {
-    UnkVec4f target;
+    igVec4f target;
     u8 colour[4];
     u8 grey[4];
     s32 index;
@@ -774,7 +770,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_key_apply_image);
  * at 0x60 to minus the argument. */
 void anim2d_key_apply_anim(Anim2D *owner, Anim2DInst *voice, Anim2D *item, u8 type,
                    UnkKeyArg *arg, f32 time) {
-    UnkVec4f target;
+    igVec4f target;
     s32 index;
 
     switch (type) {
