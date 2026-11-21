@@ -224,7 +224,7 @@ extern "C" void anim2d_init(Anim2D *item) {
 }
 
 /* Loads animation data id *id into an unused item: allocates and fills its data, its resource,
- * sub-animation and group arrays (anim2d_res_construct, func_00370EC0). Only the outline is
+ * sub-animation and group arrays (anim2d_res_construct, __ct__11Anim2DGroupFv). Only the outline is
  * read from the assembly. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_load);
 
@@ -266,7 +266,7 @@ void anim_stop_in_range(u32 start, u32 end);
 u32 anim2d_inst_array_free(void ***insts, u32 *count);
 s32 anim2d_pass_res(Anim2D *item);
 void *anim2d_res_delete(void *sound, s32 flags);
-void *func_00370EF0(void *buf, s32 flags);
+void *__dt__11Anim2DGroupFv(void *buf, s32 flags);
 void anim2d_groups_dealloc(void *p);
 void anim2d_res_dealloc(void *p);
 void func_00100110(void *array, void *(*destructor)(void *, s32), void (*dealloc)(void *), s32 sized);
@@ -291,7 +291,7 @@ extern "C" void anim2d_release(Anim2D *item) {
                 func_00100110(item->subs, anim2d_res_delete, anim2d_res_dealloc, 0);
             }
             if (item->groups) {
-                func_00100110(item->groups, func_00370EF0, anim2d_groups_dealloc, 0);
+                func_00100110(item->groups, __dt__11Anim2DGroupFv, anim2d_groups_dealloc, 0);
             }
         }
         anim2d_inst_array_free(&item->insts, &item->instCount);

@@ -23,13 +23,13 @@ class igCompoundMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igCompoundMetaField)
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual int vfunc60(); /* 0x60 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int vfunc64(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual bool vfuncB8(igObject* object1, igObject* object2); /* B8: func_00139590 (vtab2) */
-    virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int vfuncD8(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_00139AC0 (vtab2) */
+    virtual void endianSwap(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual igStringRef valueToString(void* value, int arg); /* DC: func_00139AC0 (vtab2) */
     virtual void vfunc68(igObject* object); /* 68: func_00138BF0 (vtab2) */
     virtual void vfunc70(igObject* object); /* 70: func_00138C70 (vtab2) */
     virtual void vfunc74(igObject* object); /* 74: func_00138CF0 (vtab2) */ /* hand: sig20 */
@@ -50,7 +50,7 @@ public:
     virtual int vfuncBC(igObject* object); /* BC: func_00139630 (vtab2) */ /* hand: sig1, size of the field's extra data, 4-aligned */
     virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_001396C0 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001397A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
-    virtual void vfuncCC(igObject* object); /* CC: func_00139960 (vtab2) */
+    virtual void endianSwapField(igObject* object); /* CC: func_00139960 (vtab2) */
     virtual void construct(); /* 28: func_0012F210 (vtab2) */
     igRef<igMetaFieldList> _fieldList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
 };

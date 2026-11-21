@@ -11,7 +11,7 @@
 /* First, in this order, so that the typed lists' template instances are instantiated in the
    order the original's tail shows (tmpl1: each template's members come out in reverse order
    of instantiation). The original runs from igTNonRefCountedObjectList<igRenderPackage>
-   (0x238360) through <igNode>, igTDataList<igTraversalFunction>::vfunc54 (0x2383A0) and the
+   (0x238360) through <igNode>, igTDataList<igTraversalFunction>::getElementSize (0x2383A0) and the
    igTObjectList run (0x2383B0-0x238550) to its clean (0x238560). */
 #include "alchemy/igNonRefCountedNodeList.h"
 #include "alchemy/igNonRefCountedTransformList.h"
@@ -16997,14 +16997,14 @@ extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const c
         }
         text.instantiate(func_00160E30(factory));
         igRef<igFile> file(igFile::instantiateFromPool(func_00160E30(factory)), igTakeOver);
-        if (!file->vfunc5C(path->getString(), D_0043AA08)) {
+        if (!file->open(path->getString(), D_0043AA08)) {
             return NULL;
         }
-        file->vfunc90(0, 2);
-        int size = file->vfunc94();
-        file->vfunc90(0, 0);
+        file->seek(0, 2);
+        int size = file->tell();
+        file->seek(0, 0);
         char* buffer = (char*)func_00160BA0(factory, size + 1);
-        file->vfunc64(buffer, size, 1);
+        file->read(buffer, size, 1);
         file->vfunc60();
         buffer[size] = 0;
         func_0016ACE0(text, buffer);
@@ -17037,7 +17037,7 @@ extern "C" igRef<igStringObj> ig_resolve_opened_file_name(const char* name) {
     }
     igNewRef<igFile> file(NULL);
     igRef<igStringObj> result(NULL);
-    igFile* opened = file->vfunc5C(resolver->vfunc54(name)->getString(), D_0043AA10);
+    igFile* opened = file->open(resolver->vfunc54(name)->getString(), D_0043AA10);
     if (opened) {
         result.instantiate(NULL, igTakeReference());
         func_0016ACE0(result, file->_fileName._string);

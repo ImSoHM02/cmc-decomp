@@ -16,7 +16,7 @@
    of instantiation, the igTDataList vfunc44 run in instantiation order). The original runs
    from igTNonRefCountedObjectList<igContext>, <igThread> (0x18D160) through the igTDataList
    vfunc54 run (0x18D180-0x18D220) and the igTObjectList run (0x18D230-0x18D350) to
-   igTDataList<void*>::vfunc44 (0x18D510). */
+   igTDataList<void*>::clean (0x18D510). */
 #include "alchemy/igStringRefList.h"
 #include "alchemy/igCharList.h"
 #include "alchemy/igIntList.h"
@@ -7452,7 +7452,7 @@ extern "C" void func_0012B0C0() {
 }
 
 /* A dependency value takes 8 bytes (two member fields at offsets 0 and 4). */
-unsigned short igDependencyMetaField::vfunc5C() {
+unsigned short igDependencyMetaField::getTypeSize() {
     return 8;
 }
 
@@ -8747,7 +8747,7 @@ extern "C" void func_0012F170() {
 
 /* Placeholder type size of a compound (struct) field: 1; the real size comes from its member
    fields. */
-unsigned short igCompoundMetaField::vfunc5C() {
+unsigned short igCompoundMetaField::getTypeSize() {
     return 1;
 }
 
@@ -9814,7 +9814,7 @@ extern "C" void func_00132100() {
 }
 
 /* A memory descriptor takes 4 bytes (one member field at offset 0). */
-unsigned short igMemoryDescriptorMetaField::vfunc5C() {
+unsigned short igMemoryDescriptorMetaField::getTypeSize() {
     return 4;
 }
 
@@ -10724,7 +10724,7 @@ void igAliasMemoryPool::dump(unsigned int a, int b, int c, const char* fileName)
     const char* text = D_004296D0;
     if (fileName) {
         igRef<igFile> file = igRef<igFile>(igFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
-        if (!file->vfunc5C(fileName, D_00429710)) {
+        if (!file->open(fileName, D_00429710)) {
             func_001342E0(this);
             return;
         }
@@ -11786,16 +11786,16 @@ void igArkCore::operator delete(void* block) {
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igBoolMetaField's slot
    0xC8). */
-void igBoolArrayMetaField::vfuncC8(void* data, int count) {
+void igBoolArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_004704A8) {
         igBoolMetaField::registerClass();
     }
-    D_004704A8->vfuncC8(data, count * num);
+    D_004704A8->endianSwap(data, count * num);
 }
 
 /* The array takes _num bools of 1 byte each. */
-unsigned short igBoolArrayMetaField::vfunc5C() {
+unsigned short igBoolArrayMetaField::getTypeSize() {
     return _num;
 }
 
@@ -11805,7 +11805,7 @@ extern "C" void func_001373B0(igBoolArrayMetaField* field, bool value) {
     bool* data;
     int i;
 
-    field->vfunc84(NULL);
+    field->setDefaultValue(NULL);
     data = (bool*)field->_default;
     for (i = 0; i < field->_num; i++) {
         data[i] = value;
@@ -11815,7 +11815,7 @@ extern "C" void func_001373B0(igBoolArrayMetaField* field, bool value) {
 /* Parses a bool from a string: a number (non-zero is true), else a 4-letter word D_004299D8 for
    true or a 5-letter word D_004299E0 for false, case-insensitive. Returns the characters read, 0
    when nothing matched. */
-int igBoolMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igBoolMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     int number = 0;
     sscanf(string, D_004299D0, &number, &count);
@@ -11835,24 +11835,24 @@ int igBoolMetaField::vfuncD8(void* value, const char* string, int arg) {
 }
 
 /* Returns the bool value as a counted string (asm). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igBoolMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__15igBoolMetaFieldFPvi);
 
 igBoolMetaField::igBoolMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
     _size = 1;
 }
 
 /* A bool value takes 1 byte. */
-unsigned short igBoolMetaField::vfunc5C() {
+unsigned short igBoolMetaField::getTypeSize() {
     return 1;
 }
 
 /* Sets a bool field's default value (slot 0x84). */
 extern "C" void func_001375E0(igMetaField* field, bool value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Bool values are 1-byte aligned. */
-int igBoolMetaField::vfunc64() {
+int igBoolMetaField::getTypeAlignment() {
     return 1;
 }
 
@@ -12348,30 +12348,30 @@ void igCallStackTracer::vfunc70() {
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igCharMetaField's slot
    0xC8). */
-void igCharArrayMetaField::vfuncC8(void* data, int count) {
+void igCharArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
-    D_00470450->vfuncC8(data, count * num);
+    D_00470450->endianSwap(data, count * num);
 }
 
 /* The array takes _num chars of 1 byte each. */
-unsigned short igCharArrayMetaField::vfunc5C() {
+unsigned short igCharArrayMetaField::getTypeSize() {
     return _num;
 }
 
 /* Sets element index of the field's default value block (made first when missing, slot 0x84 with
    NULL) to value. */
 void igCharArrayMetaField::setDefault(int index, char value) {
-    vfunc84(NULL);
+    setDefaultValue(NULL);
     char* data = (char*)_default;
     data[index] = value;
 }
 
 /* Parses a char as a number (sscanf with D_004299D0 and a %n count) and stores its low byte;
    returns the characters read (the value is stored even when nothing matched). */
-int igCharMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igCharMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     int number = 0;
     sscanf(string, D_004299D0, &number, &count);
@@ -12380,24 +12380,24 @@ int igCharMetaField::vfuncD8(void* value, const char* string, int arg) {
 }
 
 /* Returns the char value as a counted string (asm). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igCharMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__15igCharMetaFieldFPvi);
 
 igCharMetaField::igCharMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
     _size = 1;
 }
 
 /* A char value takes 1 byte. */
-unsigned short igCharMetaField::vfunc5C() {
+unsigned short igCharMetaField::getTypeSize() {
     return 1;
 }
 
 /* Sets a char field's default value (slot 0x84). */
 extern "C" void func_00138B10(igMetaField* field, char value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Char values are 1-byte aligned. */
-int igCharMetaField::vfunc64() {
+int igCharMetaField::getTypeAlignment() {
     return 1;
 }
 
@@ -12408,10 +12408,10 @@ int igCompoundMetaField::vfunc60() {
 
 /* Returns the compound field's alignment: the largest alignment among its member fields (0 with
    none). */
-int igCompoundMetaField::vfunc64() {
+int igCompoundMetaField::getTypeAlignment() {
     int alignment = 0;
     for (int i = 0; i < _fieldList->_count; i++) {
-        int fieldAlignment = ((igMetaField**)_fieldList->_data)[i]->vfunc64();
+        int fieldAlignment = ((igMetaField**)_fieldList->_data)[i]->getTypeAlignment();
         if (alignment < fieldAlignment) {
             alignment = fieldAlignment;
         }
@@ -12594,13 +12594,13 @@ int igCompoundMetaField::vfuncC4(void* data, void* memory, igDirectory* director
 
 /* Byte-swaps count compound values in place, member field by member field of the type entry
    (slot 0x54). */
-void igCompoundMetaField::vfuncC8(void* data, int count) {
+void igCompoundMetaField::endianSwap(void* data, int count) {
     char* element = (char*)data;
     igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
     for (int i = 0; i < count; i++) {
         for (int j = 0; j < list->_count; j++) {
             igMetaField* field = ((igMetaField**)list->_data)[j];
-            field->vfuncC8(element + field->_offset, 1);
+            field->endianSwap(element + field->_offset, 1);
         }
         element += _size;
     }
@@ -12613,9 +12613,9 @@ igMetaField* igCompoundMetaField::vfunc54() {
 }
 
 /* Byte-swaps each member field of the object in place. */
-void igCompoundMetaField::vfuncCC(igObject* object) {
+void igCompoundMetaField::endianSwapField(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfuncCC(object);
+        ((igMetaField**)_fieldList->_data)[i]->endianSwapField(object);
     }
 }
 
@@ -12625,14 +12625,14 @@ extern "C" char D_00429A38[]; /* scan format; its %n count is added to the resul
 /* Parses a compound value from a string: finds where the values start (scan format D_00429A30),
    lets each member field of the type entry parse from that same place (the place is not advanced
    between members), then scans the closing part; returns the two scan counts added. */
-int igCompoundMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igCompoundMetaField::valueFromString(void* value, const char* string, int arg) {
     int end;
     int start = 0;
     sscanf(string, D_00429A30, &start);
     igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
     for (int i = 0; i < list->_count; i++) {
         igMetaField* field = ((igMetaField**)list->_data)[i];
-        field->vfuncD8((char*)value + field->_offset, string + start, arg);
+        field->valueFromString((char*)value + field->_offset, string + start, arg);
     }
     sscanf(string, D_00429A38, &end);
     return start + end;
@@ -12644,7 +12644,7 @@ extern "C" void* func_00160C30(igObject* object, unsigned int count, unsigned in
 
 /* The member fields' slot 0xDC strings joined between D_00429A40 and D_00429A48, each followed by
    a space (the 9 is both brackets with their spaces and the terminator). */
-igStringRef igCompoundMetaField::vfuncDC(void* value, int arg) {
+igStringRef igCompoundMetaField::valueToString(void* value, int arg) {
     const char* open = D_00429A40;
     const char* close = D_00429A48;
     igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
@@ -12654,7 +12654,7 @@ igStringRef igCompoundMetaField::vfuncDC(void* value, int arg) {
     int i;
     for (i = 0; i < count; i++) {
         igMetaField* field = ((igMetaField**)list->_data)[i];
-        strings[i] = field->vfuncDC((char*)value + field->_offset, arg);
+        strings[i] = field->valueToString((char*)value + field->_offset, arg);
         length += strlen(strings[i]._string) + 1;
     }
     char* buffer = (char*)func_00160BA0(this, length);
@@ -12798,7 +12798,7 @@ extern "C" igContextExt* func_0013A2D0(igContext* context, igMetaObject* meta) {
     return NULL;
 }
 
-int igDataList::vfunc54() {
+int igDataList::getElementSize() {
     return -1;
 }
 
@@ -12815,7 +12815,7 @@ extern "C" void func_0013A370(igDataList* list, int capacity, unsigned int eleme
         void* oldData = list->_data;
         igMemoryRefMetaField* field =
             (igMemoryRefMetaField*)func_0015DB30(list->getMeta(), igDataList_k_data->_internalIndex);
-        func_0015B640(field, list, capacity * elementSize / field->_memType->vfunc5C(), func_00160E30(list));
+        func_0015B640(field, list, capacity * elementSize / field->_memType->getTypeSize(), func_00160E30(list));
         if (oldData) {
             int n = list->_capacity < capacity ? list->_capacity : capacity;
             memcpy(list->_data, oldData, n * elementSize);
@@ -13489,42 +13489,42 @@ extern "C" int func_0013C590(igDirectory* directory) {
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igDoubleMetaField's
    slot 0xC8). */
-void igDoubleArrayMetaField::vfuncC8(void* data, int count) {
+void igDoubleArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_004701E0) {
         igDoubleMetaField::registerClass();
     }
-    D_004701E0->vfuncC8(data, count * num);
+    D_004701E0->endianSwap(data, count * num);
 }
 
 /* The array takes _num elements of 8 bytes each. */
-unsigned short igDoubleArrayMetaField::vfunc5C() {
+unsigned short igDoubleArrayMetaField::getTypeSize() {
     return _num * 8;
 }
 
 /* Parses one double value from a string (sscanf with D_00429A50 and a %n count); returns the
    characters read, 0 when nothing matched. */
-int igDoubleMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igDoubleMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429A50, value, &count);
     return count;
 }
 
 /* Returns the double value as a counted string (asm). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__17igDoubleMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__17igDoubleMetaFieldFPvi);
 
 /* A double value takes 8 bytes. */
-unsigned short igDoubleMetaField::vfunc5C() {
+unsigned short igDoubleMetaField::getTypeSize() {
     return 8;
 }
 
 /* Sets a double field's default value (slot 0x84). */
 extern "C" void func_0013C700(igMetaField* field, double value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Double values are 8-byte aligned. */
-int igDoubleMetaField::vfunc64() {
+int igDoubleMetaField::getTypeAlignment() {
     return 8;
 }
 
@@ -13647,7 +13647,7 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
         name = D_00429AD8;
     }
     database->_databaseFile.instantiate(func_00160E30(database));
-    igFile* file = database->_databaseFile->vfunc5C(name._string, D_00429AE8);
+    igFile* file = database->_databaseFile->open(name._string, D_00429AE8);
     if (!file) {
         if (!path || !strlen(path)) {
             path = func_00135570(D_00470908);
@@ -13655,13 +13655,13 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
         if (path && strlen(path)) {
             igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
             folder->setFolderName(path);
-            file = database->_databaseFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
+            file = database->_databaseFile->open(folder->vfunc54(name._string)->getString(), D_00429AE8);
         }
     }
     if (!file) {
         igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
         folder->setFolderName(func_00135580(D_00470908));
-        file = database->_databaseFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
+        file = database->_databaseFile->open(folder->vfunc54(name._string)->getString(), D_00429AE8);
     }
     if (!file) {
         database->_databaseFile = NULL;
@@ -14247,16 +14247,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__23igDriverDatabaseS
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igEnumMetaField's slot
    0xC8). */
-void igEnumArrayMetaField::vfuncC8(void* data, int count) {
+void igEnumArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_00470140) {
         igEnumMetaField::registerClass();
     }
-    D_00470140->vfuncC8(data, count * num);
+    D_00470140->endianSwap(data, count * num);
 }
 
 /* The array takes _num elements of 4 bytes each. */
-unsigned short igEnumArrayMetaField::vfunc5C() {
+unsigned short igEnumArrayMetaField::getTypeSize() {
     return _num * 4;
 }
 
@@ -14266,7 +14266,7 @@ extern "C" void func_0013F980(igEnumArrayMetaField* field, int value) {
     int* data;
     int i;
 
-    field->vfunc84(NULL);
+    field->setDefaultValue(NULL);
     data = (int*)field->_default;
     for (i = 0; i < field->_num; i++) {
         data[i] = value;
@@ -14275,13 +14275,13 @@ extern "C" void func_0013F980(igEnumArrayMetaField* field, int value) {
 
 /* Sets an enum field's default value (slot 0x84). */
 extern "C" void func_0013F9F0(igMetaField* field, int* value) {
-    field->vfunc84(value);
+    field->setDefaultValue(value);
 }
 
 extern "C" igResult func_0015BD50(igMetaEnum* metaEnum, const char* name, int* value);
 /* Parses an enum value: a number, or else the name of one of the enum's values. Returns the
    count of characters read. */
-int igEnumMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igEnumMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     int scanned = sscanf(string, D_004299D0, value, &count);
     if ((scanned == 0 || scanned == -1) && string) {
@@ -14296,7 +14296,7 @@ int igEnumMetaField::vfuncD8(void* value, const char* string, int arg) {
 }
 
 /* Turns an enum value into the name the field's meta enum gives it. */
-igStringRef igEnumMetaField::vfuncDC(void* value, int arg) {
+igStringRef igEnumMetaField::valueToString(void* value, int arg) {
     return func_0015BE60(_getMetaEnumFunction(), *(int*)value);
 }
 
@@ -14305,12 +14305,12 @@ igEnumMetaField::igEnumMetaField(igMetaObject* meta, int flag) : igMetaField(met
 }
 
 /* An enum value takes 4 bytes. */
-unsigned short igEnumMetaField::vfunc5C() {
+unsigned short igEnumMetaField::getTypeSize() {
     return 4;
 }
 
 /* Enum values are 4-byte aligned. */
-int igEnumMetaField::vfunc64() {
+int igEnumMetaField::getTypeAlignment() {
     return 4;
 }
 
@@ -15737,7 +15737,7 @@ extern "C" void ig_file_set_file_name(igFile* file, const char* name) {
 void igFile::vfunc98(char c) {
     char ch;
     do {
-        ch = vfunc7C();
+        ch = getc();
     } while (c != ch && ch != -1);
 }
 
@@ -15783,7 +15783,7 @@ extern "C" void func_00146060(const char* path) {
 }
 
 int igFile::vfunc68(void* buffer, int count, int (*callback)(int, int), int arg) {
-    return callback(vfunc64(buffer, 1, count), arg);
+    return callback(read(buffer, 1, count), arg);
 }
 
 extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name,
@@ -15824,43 +15824,43 @@ const char* igMediaFile::vfunc9C(const char* name) {
 }
 
 /* The array takes _num elements of 4 bytes each. */
-unsigned short igFloatArrayMetaField::vfunc5C() {
+unsigned short igFloatArrayMetaField::getTypeSize() {
     return _num * 4;
 }
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igFloatMetaField's
    slot 0xC8). */
-void igFloatArrayMetaField::vfuncC8(void* data, int count) {
+void igFloatArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046FF28) {
         igFloatMetaField::registerClass();
     }
-    D_0046FF28->vfuncC8(data, count * num);
+    D_0046FF28->endianSwap(data, count * num);
 }
 
 /* Parses one float value from a string (sscanf with D_00429EA8 and a %n count); returns the
    characters read, 0 when nothing matched. */
-int igFloatMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igFloatMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429EA8, value, &count);
     return count;
 }
 
 /* Returns the float value as a counted string (asm). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__16igFloatMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__16igFloatMetaFieldFPvi);
 
 /* A float value takes 4 bytes. */
-unsigned short igFloatMetaField::vfunc5C() {
+unsigned short igFloatMetaField::getTypeSize() {
     return 4;
 }
 
 /* Sets a float field's default value (slot 0x84). */
 extern "C" void func_001465F0(igMetaField* field, float value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Float values are 16-byte aligned. */
-int igFloatMetaField::vfunc64() {
+int igFloatMetaField::getTypeAlignment() {
     return 16;
 }
 
@@ -15881,7 +15881,7 @@ extern "C" int func_001466F0(igIGBFile* file, int* header) {
         if (!D_0046FCC8) {
             igIntMetaField::registerClass();
         }
-        D_0046FCC8->vfuncC8(&value, 1);
+        D_0046FCC8->endianSwap(&value, 1);
     }
     return value;
 }
@@ -15894,7 +15894,7 @@ extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::Ope
         return D_0042B278;
     }
     if (name == NULL && file->_file != NULL) {
-        return file->_file->vfunc54(mode);
+        return file->_file->open(mode);
     }
     if (file->_file == NULL && name != NULL) {
         file->_file = igRef<igFile>(igFile::instantiateFromPool(file->_temporaryMemoryPool), igTakeOver);
@@ -15902,12 +15902,12 @@ extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::Ope
             return D_0042B278;
         }
         ig_file_set_file_name(file->_file, name);
-        return file->_file->vfunc54(mode);
+        return file->_file->open(mode);
     }
     file->_file->vfunc58();
     file->_file = igRef<igFile>(igFile::instantiateFromPool(file->_temporaryMemoryPool), igTakeOver);
     ig_file_set_file_name(file->_file, name);
-    return file->_file->vfunc54(mode);
+    return file->_file->open(mode);
 }
 
 /* Closes and drops the IGB file's igFile. */
@@ -16077,12 +16077,12 @@ extern "C" igResult func_00146EA0(igIGBFile* file) {
             }
         }
         if (file->_endianSwap) {
-            shortField->vfuncC8(names, ((int*)persistentCounts->_data)[k] * 3);
+            shortField->endianSwap(names, ((int*)persistentCounts->_data)[k] * 3);
         }
         names = (char*)out;
     }
     if (file->_endianSwap) {
-        file->imf->vfuncC8(file->_metaObjectBuffer, file->_metaObjectCount * 6);
+        file->imf->endianSwap(file->_metaObjectBuffer, file->_metaObjectCount * 6);
     }
     return D_0042B270;
 }
@@ -16118,7 +16118,7 @@ extern "C" igResult func_001473B0(igIGBFile* file) {
         names += ((int*)file->_mfBuf)[k * 3];
     }
     if (file->_endianSwap) {
-        file->imf->vfuncC8(file->_mfBuf, file->_metaFieldCount * 3);
+        file->imf->endianSwap(file->_mfBuf, file->_metaFieldCount * 3);
     }
     return D_0042B270;
 }
@@ -16156,7 +16156,7 @@ extern "C" igResult func_001475F0(igIGBFile* file) {
         names += lengths[j];
     }
     if (file->_endianSwap) {
-        file->imf->vfuncC8(file->_alignmentBuffer, file->_alignmentCount + 3);
+        file->imf->endianSwap(file->_alignmentBuffer, file->_alignmentCount + 3);
     }
     return D_0042B270;
 }
@@ -16191,7 +16191,7 @@ extern "C" igResult func_00147840(igIGBFile* file) {
             place += strlen(place) + 1;
         }
         if (file->_endianSwap) {
-            file->imf->vfuncC8(file->_externalDirectoryBuffer, count + 2);
+            file->imf->endianSwap(file->_externalDirectoryBuffer, count + 2);
         }
     } else {
         file->_hasExternal = false;
@@ -16235,8 +16235,8 @@ extern "C" igResult func_00147B10(igIGBFile* file) {
         ((short*)(file->_indexBuffer + 8))[i] = file->_uniqueEntryList->findSorted(((igDirEntry**)file->_data)[i]);
     }
     if (file->_endianSwap) {
-        file->imf->vfuncC8(file->_indexBuffer, 2);
-        file->smf->vfuncC8(file->_indexBuffer + 8, count);
+        file->imf->endianSwap(file->_indexBuffer, 2);
+        file->smf->endianSwap(file->_indexBuffer + 8, count);
     }
     return D_0042B270;
 }
@@ -16334,9 +16334,9 @@ extern "C" igResult func_00148140(igIGBFile* file) {
     }
     header[11] = version;
     if (file->_endianSwap) {
-        file->imf->vfuncC8(header, 12);
+        file->imf->endianSwap(header, 12);
     }
-    file->_file->vfunc6C(header, 4, 12);
+    file->_file->write(header, 4, 12);
     file->_temporaryMemoryPool->freeBlock(header);
     return D_0042B270;
 }
@@ -16345,26 +16345,26 @@ extern "C" igResult func_00148140(igIGBFile* file) {
    the external directory, entries, the index, the info list place, objects), then slot 0x80;
    fails when every write returned 0. */
 extern "C" igResult func_00148290(igIGBFile* file) {
-    int metaFields = file->_file->vfunc6C(file->_mfBuf, file->_metaFieldBufferSize, 1);
-    int alignments = file->_file->vfunc6C(file->_alignmentBuffer, file->_alignmentBufferSize, 1);
-    int metaObjects = file->_file->vfunc6C(file->_metaObjectBuffer, file->_metaObjectBufferSize, 1);
+    int metaFields = file->_file->write(file->_mfBuf, file->_metaFieldBufferSize, 1);
+    int alignments = file->_file->write(file->_alignmentBuffer, file->_alignmentBufferSize, 1);
+    int metaObjects = file->_file->write(file->_metaObjectBuffer, file->_metaObjectBufferSize, 1);
     if (file->_externalDirectoryBuffer) {
-        file->_file->vfunc6C(file->_externalDirectoryBuffer, file->_externalDirectoryBufferSize, 1);
+        file->_file->write(file->_externalDirectoryBuffer, file->_externalDirectoryBufferSize, 1);
         file->_temporaryMemoryPool->freeBlock(file->_externalDirectoryBuffer);
         file->_externalDirectoryBuffer = NULL;
     }
-    int entries = file->_file->vfunc6C(file->_dirBuf, file->_entryBufferSize, 1);
+    int entries = file->_file->write(file->_dirBuf, file->_entryBufferSize, 1);
     if (file->_endianSwap) {
-        file->imf->vfuncC8(file->_indexBuffer, 2);
+        file->imf->endianSwap(file->_indexBuffer, 2);
     }
-    int indices = file->_file->vfunc6C(file->_indexBuffer, file->_indexBufferSize, 1);
+    int indices = file->_file->write(file->_indexBuffer, file->_indexBufferSize, 1);
     if (file->_infoListPlace > -1) {
         if (file->_endianSwap) {
-            file->imf->vfuncC8((char*)file + igIGBFile_k_infoListPlace->_offset, 1);
+            file->imf->endianSwap((char*)file + igIGBFile_k_infoListPlace->_offset, 1);
         }
-        file->_file->vfunc6C((char*)file + igIGBFile_k_infoListPlace->_offset, 4, 1);
+        file->_file->write((char*)file + igIGBFile_k_infoListPlace->_offset, 4, 1);
     }
-    int objects = file->_file->vfunc6C(file->_objBuf, file->_objectBufferSize, 1);
+    int objects = file->_file->write(file->_objBuf, file->_objectBufferSize, 1);
     int memory = file->vfunc80();
     if (metaObjects + entries + objects + memory + metaFields + alignments + indices == 0) {
         return D_0042B278;
@@ -16553,7 +16553,7 @@ extern "C" igResult ig_igb_file_read_header(igIGBFile* file) {
         return D_0042B278;
     }
     UnkIGBHeader* header = (UnkIGBHeader*)file->_chunk;
-    file->_file->vfunc64(header, 4, 12);
+    file->_file->read(header, 4, 12);
     if (!D_0046FCC8) {
         igIntMetaField::registerClass();
     }
@@ -16563,7 +16563,7 @@ extern "C" igResult ig_igb_file_read_header(igIGBFile* file) {
     }
     file->smf = D_0046F5C8;
     if (header->_magicCookie != file->_magicCookie) {
-        file->imf->vfuncC8(header, 12);
+        file->imf->endianSwap(header, 12);
         if (header->_magicCookie == file->_magicCookie) {
             file->_endianSwap = true;
         }
@@ -16611,7 +16611,7 @@ extern "C" igResult func_00148E60(igIGBFile* file) {
     file->_metaObjectBuffer = file->_chunk;
     ok = true;
     if (file->_metaObjectBufferSize) {
-        ok = file->_file->vfunc64(file->_metaObjectBuffer, file->_metaObjectBufferSize, 1) == 1;
+        ok = file->_file->read(file->_metaObjectBuffer, file->_metaObjectBufferSize, 1) == 1;
     }
     igResult result = D_0042B270;
     if (!ok) {
@@ -16662,7 +16662,7 @@ extern "C" igResult func_00149B90(igIGBFile* file) {
     if (file->_bufferPlace + size + left > file->_bufferSize) {
         size = file->_bufferSize - file->_bufferPlace - left;
     }
-    if (file->_file->vfunc64(file->_chunk + left, size, 1) != 1) {
+    if (file->_file->read(file->_chunk + left, size, 1) != 1) {
         return D_0042B278;
     }
     file->_chunkPlace = 0;
@@ -16694,7 +16694,7 @@ extern "C" igRef<igDirEntry> func_00149C60(igIGBFile* file) {
         if (!D_0046FCC8) {
             igIntMetaField::registerClass();
         }
-        D_0046FCC8->vfuncC8(&index, 1);
+        D_0046FCC8->endianSwap(&index, 1);
     }
     igRef<igDirEntry> entry(igDynamicCast<igDirEntry>(func_0015D750(
         ((igMetaObject**)file->_metaObjectListInFile->_data)[index], file->_temporaryMemoryPool)));
@@ -16744,11 +16744,11 @@ extern "C" igResult func_00149F10(igIGBFile* file) {
    the directory. */
 extern "C" igResult func_0014A140(igIGBFile* file) {
     int count = 0;
-    file->_file->vfunc64(&file->_indexBufferSize, 4, 1);
-    file->_file->vfunc64(&count, 4, 1);
+    file->_file->read(&file->_indexBufferSize, 4, 1);
+    file->_file->read(&count, 4, 1);
     if (file->_endianSwap) {
-        file->imf->vfuncC8(&file->_indexBufferSize, 1);
-        file->imf->vfuncC8(&count, 1);
+        file->imf->endianSwap(&file->_indexBufferSize, 1);
+        file->imf->endianSwap(&count, 1);
     }
     if (func_0014C620(file, 0x1000) == D_0042B278) {
         return D_0042B278;
@@ -16761,9 +16761,9 @@ extern "C" igResult func_0014A140(igIGBFile* file) {
             size = file->_indexBufferSize - read;
         }
         int n = size >> 1;
-        file->_file->vfunc64(file->_chunk, size, 1);
+        file->_file->read(file->_chunk, size, 1);
         if (file->_endianSwap) {
-            file->smf->vfuncC8(file->_chunk, n);
+            file->smf->endianSwap(file->_chunk, n);
         }
         int base = (read - 8) / sizeof(short);
         for (int i = 0; i < n; i++) {
@@ -16875,13 +16875,13 @@ extern "C" igResult func_0014A9B0(igIGBFile* file) {
         return D_0042B278;
     }
     file->_mfBuf = file->_chunk;
-    file->_file->vfunc64(file->_mfBuf, file->_metaFieldBufferSize, 1);
+    file->_file->read(file->_mfBuf, file->_metaFieldBufferSize, 1);
     int* header = (int*)file->_mfBuf;
     list = D_00470AE8;
     int count = list->_count;
     char* name = (char*)header + file->_metaFieldCount * 12;
     if (file->_endianSwap) {
-        file->imf->vfuncC8(header, file->_metaFieldCount * 3);
+        file->imf->endianSwap(header, file->_metaFieldCount * 3);
     }
     file->_metaFieldListInFile = igMetaFieldList::instantiateFromPool(file->_temporaryMemoryPool);
     if (file->_metaFieldCount >= file->_metaFieldListInFile->_count) {
@@ -16921,11 +16921,11 @@ void igIGBFile::resetFields(bool reset) {
 #ifdef NON_MATCHING
 extern "C" igResult func_0014AD20(igIGBFile* file) {
     int header[3];
-    if (file->_file->vfunc64(header, 0xC, 1) != 1) {
+    if (file->_file->read(header, 0xC, 1) != 1) {
         return D_0042B278;
     }
     if (file->_endianSwap) {
-        file->imf->vfuncC8(header, 3);
+        file->imf->endianSwap(header, 3);
     }
     file->_alignmentBufferSize = header[0] - 0xC;
     file->_alignmentCount = header[2];
@@ -16933,12 +16933,12 @@ extern "C" igResult func_0014AD20(igIGBFile* file) {
         return D_0042B270;
     }
     file->_alignmentBuffer = file->_chunk;
-    if (file->_file->vfunc64(file->_alignmentBuffer, file->_alignmentBufferSize, 1) != 1) {
+    if (file->_file->read(file->_alignmentBuffer, file->_alignmentBufferSize, 1) != 1) {
         return D_0042B278;
     }
     int* sizes = (int*)file->_alignmentBuffer;
     if (file->_endianSwap) {
-        file->imf->vfuncC8(sizes, file->_alignmentCount);
+        file->imf->endianSwap(sizes, file->_alignmentCount);
     }
     char* names = (char*)(sizes + file->_alignmentCount);
     igRef<igStringObjList> typeNames(D_00470910->_alignmentStrings);
@@ -17086,11 +17086,11 @@ void igIGBFile::deallocateFields() {
 /* Reads the info list's directory index when the file has one and holds that entry's list. */
 extern "C" igResult func_0014B760(igIGBFile* file) {
     if (file->_hasInfo) {
-        if (file->_file->vfunc64((char*)file + igIGBFile_k_infoListPlace->_offset, 4, 1) != 1) {
+        if (file->_file->read((char*)file + igIGBFile_k_infoListPlace->_offset, 4, 1) != 1) {
             return D_0042B278;
         }
         if (file->_endianSwap) {
-            file->imf->vfuncC8((char*)file + igIGBFile_k_infoListPlace->_offset, 1);
+            file->imf->endianSwap((char*)file + igIGBFile_k_infoListPlace->_offset, 1);
         }
         file->_infoList = (igInfoList*)func_0013B450(file, file->_infoListPlace)->_ref;
     }
@@ -17107,21 +17107,21 @@ extern "C" igDirectory* func_00168720(igResource* resource, const char* name);
 extern "C" igResult func_0014B870(igIGBFile* file) {
     int header[3];
     if (file->_hasExternal) {
-        if (file->_file->vfunc64(header, 0xC, 1) != 1) {
+        if (file->_file->read(header, 0xC, 1) != 1) {
             return D_0042B278;
         }
         if (file->_endianSwap) {
-            file->imf->vfuncC8(header, 3);
+            file->imf->endianSwap(header, 3);
         }
         file->_externalDirectoryBufferSize = header[0] - 0xC;
         int count = header[2];
         file->_externalDirectoryBuffer = (char*)file->_temporaryMemoryPool->alloc(file->_externalDirectoryBufferSize, 0x10);
-        if (file->_file->vfunc64(file->_externalDirectoryBuffer, file->_externalDirectoryBufferSize, 1) != 1) {
+        if (file->_file->read(file->_externalDirectoryBuffer, file->_externalDirectoryBufferSize, 1) != 1) {
             return D_0042B278;
         }
         int* sizes = (int*)file->_externalDirectoryBuffer;
         if (file->_endianSwap) {
-            file->imf->vfuncC8(sizes, count);
+            file->imf->endianSwap(sizes, count);
         }
         char* name = (char*)sizes + count * 4;
         if (!file->_managingResource) {
@@ -17443,16 +17443,16 @@ igObject* igInfo::findObject(const char* name) {
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igIntMetaField's slot
    0xC8). */
-void igIntArrayMetaField::vfuncC8(void* data, int count) {
+void igIntArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046FCC8) {
         igIntMetaField::registerClass();
     }
-    D_0046FCC8->vfuncC8(data, count * num);
+    D_0046FCC8->endianSwap(data, count * num);
 }
 
 /* The array takes _num elements of 4 bytes each. */
-unsigned short igIntArrayMetaField::vfunc5C() {
+unsigned short igIntArrayMetaField::getTypeSize() {
     return _num * 4;
 }
 
@@ -17462,7 +17462,7 @@ extern "C" void func_0014C990(igIntArrayMetaField* field, int value) {
     int* data;
     int i;
 
-    field->vfunc84(NULL);
+    field->setDefaultValue(NULL);
     data = (int*)field->_default;
     for (i = 0; i < field->_num; i++) {
         data[i] = value;
@@ -17471,7 +17471,7 @@ extern "C" void func_0014C990(igIntArrayMetaField* field, int value) {
 
 /* Parses one int value from a string (sscanf with D_004299D0 and a %n count); returns the
    characters read, 0 when nothing matched. */
-int igIntMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igIntMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_004299D0, value, &count);
     return count;
@@ -17479,18 +17479,18 @@ int igIntMetaField::vfuncD8(void* value, const char* string, int arg) {
 
 #ifdef NON_MATCHING
 /* The original keeps the inlined constructor's null test on the buffer address (row in hard-functions.md). */
-igStringRef igIntMetaField::vfuncDC(void* value, int arg) {
+igStringRef igIntMetaField::valueToString(void* value, int arg) {
     char buffer[0x400];
     sprintf(buffer, D_00429A08, *(int*)value);
     return igStringRef(buffer);
 }
 /* Returns the int value as a counted string (asm). */
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__14igIntMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__14igIntMetaFieldFPvi);
 #endif
 
 /* An int value takes 4 bytes. */
-unsigned short igIntMetaField::vfunc5C() {
+unsigned short igIntMetaField::getTypeSize() {
     return 4;
 }
 
@@ -17500,11 +17500,11 @@ igIntMetaField::igIntMetaField(igMetaObject* meta, int flag) : igMetaField(meta,
 
 /* Sets an int field's default value (slot 0x84). */
 extern "C" void func_0014CB20(igMetaField* field, int value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Int values are 4-byte aligned. */
-int igIntMetaField::vfunc64() {
+int igIntMetaField::getTypeAlignment() {
     return 4;
 }
 
@@ -17974,42 +17974,42 @@ void igLocationTable::vfunc78(int capacity) {
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igLongMetaField's slot
    0xC8). */
-void igLongArrayMetaField::vfuncC8(void* data, int count) {
+void igLongArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046FC30) {
         igLongMetaField::registerClass();
     }
-    D_0046FC30->vfuncC8(data, count * num);
+    D_0046FC30->endianSwap(data, count * num);
 }
 
 /* The array takes _num elements of 8 bytes each. */
-unsigned short igLongArrayMetaField::vfunc5C() {
+unsigned short igLongArrayMetaField::getTypeSize() {
     return _num * 8;
 }
 
 /* Parses one long (64-bit) value from a string (sscanf with D_00429FB0 and a %n count); returns
    the characters read, 0 when nothing matched. */
-int igLongMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igLongMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429FB0, value, &count);
     return count;
 }
 
 /* Returns the long (64-bit) value as a counted string (asm). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__15igLongMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__15igLongMetaFieldFPvi);
 
 /* A long (64-bit) value takes 8 bytes. */
-unsigned short igLongMetaField::vfunc5C() {
+unsigned short igLongMetaField::getTypeSize() {
     return 8;
 }
 
 /* Sets a long field's default value (slot 0x84). */
 extern "C" void func_0014DDE0(igMetaField* field, long value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Long (64-bit) values are 8-byte aligned. */
-int igLongMetaField::vfunc64() {
+int igLongMetaField::getTypeAlignment() {
     return 8;
 }
 
@@ -18064,7 +18064,7 @@ extern "C" void func_0014E750(igMediaFile* file, int size);
    search directory (func_001462A0; once for an absolute name) on the media its device prefix
    picks, until the media's open (slot 0x5C) succeeds. Reports a failure at level 6 once, else
    reads the whole of a text file into the buffer. */
-igResult igMediaFile::vfunc54(OpenMode mode) {
+igResult igMediaFile::open(OpenMode mode) {
     if (_isOpen == true) {
         return D_0042B278;
     }
@@ -18177,13 +18177,13 @@ igResult igMediaFile::vfunc54(OpenMode mode) {
 /* Opens the file on its media in a mode (the stored mode for the default); a text file is read
    whole into the text buffer. */
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__11igMediaFileFQ26igFile8OpenMode);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", open__11igMediaFileFQ26igFile8OpenMode);
 #endif
 
 /* Close: flushes (slot 0x78), closes and frees the media handle, then drops the buffer. */
 void igMediaFile::vfunc58() {
     if (_isOpen) {
-        vfunc78();
+        flush();
         _media->vfunc60(_fileHandle);
         _media->vfunc58((int)_fileHandle);
         _media = NULL;
@@ -18211,25 +18211,25 @@ extern "C" char D_0042A080[];
 /* fopen-style open: names the file and maps the mode string (read, write, read-write and append,
    each text or binary) to an open mode for slot 0x54; returns the file, or NULL for an unknown
    mode or a failed open. */
-igFile* igMediaFile::vfunc5C(const char* name, const char* mode) {
+igFile* igMediaFile::open(const char* name, const char* mode) {
     igResult result;
     ig_file_set_file_name(this, name);
     if (strcmp(mode, D_00429AE8) == 0) {
-        result = vfunc54(kRead);
+        result = open(kRead);
     } else if (strcmp(mode, D_0042A038) == 0) {
-        result = vfunc54(kReadBinary);
+        result = open(kReadBinary);
     } else if (strcmp(mode, D_00429710) == 0) {
-        result = vfunc54(kWrite);
+        result = open(kWrite);
     } else if (strcmp(mode, D_0042A040) == 0) {
-        result = vfunc54(kWriteBinary);
+        result = open(kWriteBinary);
     } else if (strcmp(mode, D_0042A048) == 0 || strcmp(mode, D_0042A050) == 0) {
-        result = vfunc54(kReadWrite);
+        result = open(kReadWrite);
     } else if (strcmp(mode, D_0042A058) == 0 || strcmp(mode, D_0042A060) == 0) {
-        result = vfunc54(kReadWriteBinary);
+        result = open(kReadWriteBinary);
     } else if (strcmp(mode, D_0042A068) == 0 || strcmp(mode, D_0042A070) == 0) {
-        result = vfunc54(kAppend);
+        result = open(kAppend);
     } else if (strcmp(mode, D_0042A078) == 0 || strcmp(mode, D_0042A080) == 0) {
-        result = vfunc54(kAppendBinary);
+        result = open(kAppendBinary);
     } else {
         return NULL;
     }
@@ -18266,7 +18266,7 @@ extern "C" void func_0014E750(igMediaFile* file, int size) {
 /* fread: a binary file reads from the media and seeks back over a partial item; a text file
    copies whole items from the text buffer. Returns the items read, or -1 for a closed file. */
 #ifdef NON_MATCHING
-int igMediaFile::vfunc64(void* buffer, int size, int count) {
+int igMediaFile::read(void* buffer, int size, int count) {
     int bytes;
     int items;
     if (!_isOpen) {
@@ -18291,7 +18291,7 @@ int igMediaFile::vfunc64(void* buffer, int size, int count) {
     return items;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__11igMediaFileFPvii);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", read__11igMediaFileFPvii);
 #endif
 
 /* Read with a completion callback: tells the callback about a closed file with -1, starts a
@@ -18303,10 +18303,10 @@ int igMediaFile::vfunc68(void* buffer, int count, int (*callback)(int, int), int
     if (_isBinary == true) {
         _media->vfunc6C(_fileHandle, buffer, count, (void*)callback, arg);
     }
-    return callback(arg, vfunc64(buffer, 1, count));
+    return callback(arg, read(buffer, 1, count));
 }
 
-int igMediaFile::vfunc6C(const void* buffer, int size, int count) {
+int igMediaFile::write(const void* buffer, int size, int count) {
     int bytes;
     if (!_isOpen) {
         return -1;
@@ -18332,7 +18332,7 @@ int igMediaFile::vfunc6C(const void* buffer, int size, int count) {
 
 /* fflush: writes a text file opened for writing back to the media (seek to 0, then the whole
    text buffer); always returns 0. */
-int igMediaFile::vfunc78() {
+int igMediaFile::flush() {
     if (_isBinary) {
         return 0;
     }
@@ -18432,11 +18432,11 @@ int igMediaFile::vfunc74(const char* format, ...) {
 
 /* getc: a binary file reads one byte from the media (media slot 0x68), a text file takes the
    byte at the buffer place and moves on; -1 at the end. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc7C__11igMediaFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getc__11igMediaFileFv);
 
 /* ungetc: steps the text buffer's place back when the byte there is c and returns c; -1 for a
    binary file, at position 0 or when the byte differs. */
-int igMediaFile::vfunc80(int c) {
+int igMediaFile::ungetc(int c) {
     if (_isBinary) {
         return -1;
     }
@@ -18511,13 +18511,13 @@ int igMediaFile::puts(const char* s) {
 
 /* Seek: offset from the start (0), the current place (1) or the end (2); 0, or -1 on a bad
    origin or a media seek that lands elsewhere. Binary files seek through the media. */
-int igMediaFile::vfunc90(int offset, int whence) {
+int igMediaFile::seek(int offset, int whence) {
     if (_isBinary) {
-        int start = vfunc94();
+        int start = tell();
         if (_media->vfunc70(_fileHandle, offset, whence)) {
             return 0;
         }
-        int now = vfunc94();
+        int now = tell();
         switch (whence) {
         case 0:
             return now == offset ? 0 : -1;
@@ -18551,7 +18551,7 @@ int igMediaFile::vfunc90(int offset, int whence) {
 }
 
 /* ftell: the current place (asm; one media call for a binary file). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__11igMediaFileFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", tell__11igMediaFileFv);
 
 /* Allocates size bytes from pool (func_0014F3C0 with a count of 1). */
 extern "C" void* func_0014F3A0(size_t size, igMemoryPool* pool) {
@@ -18732,7 +18732,7 @@ extern "C" void func_0014F7D0(unsigned int width, unsigned int perLine, unsigned
         width = 8;
     }
     if (fileName) {
-        if (!(file = igFile::instantiateFromPool(NULL))->vfunc5C(fileName, "w")) {
+        if (!(file = igFile::instantiateFromPool(NULL))->open(fileName, "w")) {
             return;
         }
     }
@@ -19039,7 +19039,7 @@ void igMemoryDirEntry::vfunc94(igIGBFile* file) {
     char* src;
     int n;
     if (type->isNotOfType(igRefMetaField::_Meta) && file->_endianSwap) {
-        type->vfuncC8(_ref, count);
+        type->endianSwap(_ref, count);
     }
     elements = 0;
     done = 0;
@@ -19065,7 +19065,7 @@ void igMemoryDirEntry::vfunc94(igIGBFile* file) {
         remaining -= n;
         done += n;
         if (remaining == 0) {
-            copied += chunkSize * file->_file->vfunc6C(chunk, chunkSize, 1);
+            copied += chunkSize * file->_file->write(chunk, chunkSize, 1);
             remaining = file->_memoryRefBufferSize - copied;
             remaining = remaining < chunkSize ? remaining : chunkSize;
             chunkSize = remaining;
@@ -19075,13 +19075,13 @@ void igMemoryDirEntry::vfunc94(igIGBFile* file) {
         n = ((place + 3) & ~3) % chunkSize;
         remaining -= n - place;
         if (n < place) {
-            copied += chunkSize * file->_file->vfunc6C(chunk, chunkSize, 1);
+            copied += chunkSize * file->_file->write(chunk, chunkSize, 1);
             remaining = file->_memoryRefBufferSize - copied;
             remaining = remaining < chunkSize ? remaining : chunkSize;
             chunkSize = remaining;
         }
         if (type->isNotOfType(igRefMetaField::_Meta) && file->_endianSwap) {
-            type->vfuncC8(_ref, count);
+            type->endianSwap(_ref, count);
         }
         file->_memoryBytesCopied = copied;
         file->_bytesRemainingInChunk = remaining;
@@ -19152,7 +19152,7 @@ void igMemoryDirEntry::vfunc7C(igIGBFile* file) {
             if (file->_memoryRefBufferSize < chunkSize + copied) {
                 chunkSize = file->_memoryRefBufferSize - copied;
             }
-            copied += chunkSize * file->_file->vfunc64(chunk, chunkSize, 1);
+            copied += chunkSize * file->_file->read(chunk, chunkSize, 1);
             remaining = chunkSize;
         }
         n = size - done;
@@ -19190,7 +19190,7 @@ void igMemoryDirEntry::vfunc78(igIGBFile* file) {
     igMetaField* type = ((igMetaField**)file->_metaFieldListInFile->_data)[_memTypeIndex];
     _memType = type;
     if (type->isNotOfType(igRefMetaField::_Meta) && file->_endianSwap) {
-        type->vfuncC8(_ref, _memSize / type->_size);
+        type->endianSwap(_ref, _memSize / type->_size);
     }
     if (ig_object_is_of_type(type, igRefMetaField::_Meta)) {
         int size;
@@ -19272,7 +19272,7 @@ extern "C" void func_00151C80(const char* name) {
 /* Opens the memory file for reading: looks its name up among the registered memory files and
    reads from that data, starting at position 0. Write and append modes fail, as does an unknown
    name; an open file succeeds at once. */
-igResult igMemoryFile::vfunc54(OpenMode mode) {
+igResult igMemoryFile::open(OpenMode mode) {
     if (_bIsOpen) {
         return D_0042B270;
     }
@@ -19314,13 +19314,13 @@ extern "C" char D_00429AE8[];
 extern "C" char D_0042A038[];
 /* fopen-style open: names the file and opens it for the text or binary read mode string; returns
    the file, or NULL for another mode or a failed open. */
-igFile* igMemoryFile::vfunc5C(const char* name, const char* mode) {
+igFile* igMemoryFile::open(const char* name, const char* mode) {
     bool opened;
     ig_file_set_file_name(this, name);
     if (strcmp(mode, D_00429AE8) == 0) {
-        opened = vfunc54(kRead) == D_0042B270;
+        opened = open(kRead) == D_0042B270;
     } else if (strcmp(mode, D_0042A038) == 0) {
-        opened = vfunc54(kReadBinary) == D_0042B270;
+        opened = open(kReadBinary) == D_0042B270;
     } else {
         return NULL;
     }
@@ -19334,7 +19334,7 @@ void igMemoryFile::vfunc60() {
 
 /* Reads size * count bytes from the current position (fewer at the end of the data) and moves
    on; -1 for a closed file. */
-int igMemoryFile::vfunc64(void* buffer, int size, int count) {
+int igMemoryFile::read(void* buffer, int size, int count) {
     if (!_bIsOpen) {
         return -1;
     }
@@ -19352,7 +19352,7 @@ int igMemoryFile::vfunc64(void* buffer, int size, int count) {
 }
 
 /* Memory files are read-only: a write returns -1. */
-int igMemoryFile::vfunc6C(const void* buffer, int size, int count) {
+int igMemoryFile::write(const void* buffer, int size, int count) {
     return -1;
 }
 
@@ -19367,13 +19367,13 @@ int igMemoryFile::vfunc74(const char* format, ...) {
 }
 
 /* Always 0. */
-int igMemoryFile::vfunc78() {
+int igMemoryFile::flush() {
     return 0;
 }
 
 /* getc: returns the byte at the current position and moves on; -1 at the end of the data or for
    a closed file. */
-int igMemoryFile::vfunc7C() {
+int igMemoryFile::getc() {
     if (!_bIsOpen) {
         return -1;
     }
@@ -19402,7 +19402,7 @@ int igMemoryFile::puts(const char* s) {
 }
 
 /* Seek: whence 0 from the start, 1 from the position, 2 from the end; -1 outside the buffer. */
-int igMemoryFile::vfunc90(int offset, int whence) {
+int igMemoryFile::seek(int offset, int whence) {
     switch (whence) {
     case 0:
         _iSeekPosition = offset;
@@ -19421,12 +19421,12 @@ int igMemoryFile::vfunc90(int offset, int whence) {
 }
 
 /* Returns the current position (ftell). */
-int igMemoryFile::vfunc94() {
+int igMemoryFile::tell() {
     return _iSeekPosition;
 }
 
 /* ungetc is not supported: returns -1. */
-int igMemoryFile::vfunc80(int c) {
+int igMemoryFile::ungetc(int c) {
     return -1;
 }
 
@@ -21589,12 +21589,12 @@ void igMemoryPoolArray::operator delete(void* block) {
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igMemoryRefMetaField's
    slot 0xC8). */
-void igMemoryRefArrayMetaField::vfuncC8(void* data, int count) {
+void igMemoryRefArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046F9E0) {
         igMemoryRefMetaField::registerClass();
     }
-    D_0046F9E0->vfuncC8(data, count * num);
+    D_0046F9E0->endianSwap(data, count * num);
 }
 
 /* Reads the _num elements of the array one by one as igMemoryRefMetaField does; returns the
@@ -21624,7 +21624,7 @@ int igMemoryRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* di
 }
 
 /* The array takes _num elements of 4 bytes each. */
-unsigned short igMemoryRefArrayMetaField::vfunc5C() {
+unsigned short igMemoryRefArrayMetaField::getTypeSize() {
     return _num * 4;
 }
 
@@ -21648,13 +21648,13 @@ void igMemoryRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFuncti
 }
 
 /* A memory reference holds one pointer: 4 bytes. */
-unsigned short igMemoryRefMetaField::vfunc5C() {
+unsigned short igMemoryRefMetaField::getTypeSize() {
     return 4;
 }
 
 /* Sets an int field's default value (slot 0x84). */
 extern "C" void func_0015AEA0(igMetaField* field, int value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 extern "C" igResult func_0015B640(igMemoryRefMetaField* field, igObject* object, unsigned int count,
@@ -21664,7 +21664,7 @@ extern "C" igResult func_0015B640(igMemoryRefMetaField* field, igObject* object,
    named pool when there is one, else from the object's pool. */
 void igMemoryRefMetaField::vfunc74(igObject* object) {
     if (_construct) {
-        unsigned int size = _memType->vfunc5C();
+        unsigned int size = _memType->getTypeSize();
         unsigned int count = (_memSize + size - 1) / size;
         igMemoryPool* pool;
         if (_poolName._string && _poolName._string[0]) {
@@ -21952,7 +21952,7 @@ int igMemoryRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directo
             if (!D_0046FCC8) {
                 igIntMetaField::registerClass();
             }
-            D_0046FCC8->vfuncC8(&index, 1);
+            D_0046FCC8->endianSwap(&index, 1);
         }
         igDirEntry* entry = func_0013B450(directory, index);
         if (entry != NULL) {
@@ -22091,12 +22091,12 @@ igMetaField::igMetaField(igMetaObject* meta, int flag) : igObject(meta, flag) {
 }
 
 /* Base alignment of the field's type (the value func_0015C740 rounds offsets up to): -1. */
-int igMetaField::vfunc64() {
+int igMetaField::getTypeAlignment() {
     return -1;
 }
 
 /* Base size of the field's type in bytes: 0. */
-unsigned short igMetaField::vfunc5C() {
+unsigned short igMetaField::getTypeSize() {
     return 0;
 }
 
@@ -22113,7 +22113,7 @@ extern "C" void* func_00160C30(igObject* object, unsigned int count, unsigned in
 extern "C" void func_00160D30(igObject* object, void* block);
 /* Sets the field's size from slot 0x5C and makes its default block at least that big. */
 extern "C" void func_0015C490(igMetaField* field) {
-    field->_size = field->vfunc5C();
+    field->_size = field->getTypeSize();
     if (field->_default == NULL) {
         field->_default = func_00160C30(field, field->_size, 1);
     } else if (field->_size > (int)func_0014F670(field->_default)) {
@@ -22124,7 +22124,7 @@ extern "C" void func_0015C490(igMetaField* field) {
 
 /* Sets the field's default value: sizes the default block (func_0015C490) and copies _size bytes
    from value into it when value is non-NULL. */
-void igMetaField::vfunc84(const void* value) {
+void igMetaField::setDefaultValue(const void* value) {
     func_0015C490(this);
     if (value) {
         memcpy(_default, value, _size);
@@ -22176,8 +22176,8 @@ extern "C" void func_0015C6B0(igMetaField* field) {
     } else {
         field->_typeIndex = -1;
     }
-    field->_size = field->vfunc5C();
-    field->vfunc84(NULL);
+    field->_size = field->getTypeSize();
+    field->setDefaultValue(NULL);
     if (field->_externalEnumStorage) {
         *(igMetaField**)field->_externalEnumStorage = field;
     }
@@ -22191,7 +22191,7 @@ igMetaField* igMetaField::vfunc54() {
 
 /* Rounds an offset up to the field's alignment (slot 0x64) and returns it. */
 extern "C" int func_0015C740(igMetaField* field, int offset) {
-    int mask = field->vfunc64() - 1;
+    int mask = field->getTypeAlignment() - 1;
     int end = offset + mask;
     mask = ~mask;
     return mask & end;
@@ -22220,7 +22220,7 @@ extern "C" int func_0015C810(igMetaField* field, igObject* object, void* memory,
 int igMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     memcpy(data, memory, _size);
     if (swap) {
-        vfuncC8(data, 1);
+        endianSwap(data, 1);
     }
     return _size;
 }
@@ -22230,7 +22230,7 @@ int igMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool 
 int igMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
     memcpy(memory, data, _size);
     if (swap) {
-        vfuncC8(memory, 1);
+        endianSwap(memory, 1);
     }
     return _size;
 }
@@ -22310,7 +22310,7 @@ void igMetaField::vfunc98(igObject* object, void* source) {
 
 /* Returns the size of one value of the field's type (slot 0x5C) as an int. */
 int igMetaField::vfunc60() {
-    unsigned short size = vfunc5C();
+    unsigned short size = getTypeSize();
     return size;
 }
 
@@ -22327,7 +22327,7 @@ igStringRef igMetaField::vfuncE0(void* value, int count, int arg, const char* se
     length = 0;
     used = 0;
     for (i = 0; i < count; i++) {
-        igStringRef string = vfuncDC(value, arg);
+        igStringRef string = valueToString(value, arg);
         if (string._string) {
             strings[used++] = string;
             length += strlen(string._string);
@@ -22352,7 +22352,7 @@ int igMetaField::vfuncE4(const char* string, void* value, int count, int arg) {
     const char* place = string;
     char* data = (char*)value;
     for (int i = 0; i < count; i++) {
-        int read = vfuncD8(data, place, arg);
+        int read = valueFromString(data, place, arg);
         if (read != 0) {
             place += read;
             data += vfunc60();
@@ -22364,26 +22364,26 @@ int igMetaField::vfuncE4(const char* string, void* value, int count, int arg) {
 }
 
 /* Parses a string into the object's field through slot 0xD8 and returns the characters read. */
-int igMetaField::vfuncD0(igObject* object, const char* string, int arg) {
+int igMetaField::fieldFromString(igObject* object, const char* string, int arg) {
     void* data = (char*)object + _offset;
     if (data != NULL) {
-        return vfuncD8(data, string, arg);
+        return valueFromString(data, string, arg);
     }
     return 0;
 }
 
 /* Returns the object's field as a string, through slot 0xDC. */
-igStringRef igMetaField::vfuncD4(igObject* object, int arg) {
-    return vfuncDC((char*)object + _offset, arg);
+igStringRef igMetaField::fieldToString(igObject* object, int arg) {
+    return valueToString((char*)object + _offset, arg);
 }
 
 /* Base parser: reads nothing into value and returns the whole string's length. */
-int igMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igMetaField::valueFromString(void* value, const char* string, int arg) {
     return strlen(string);
 }
 
 /* Base value-to-string: returns the field's name. */
-igStringRef igMetaField::vfuncDC(void* value, int arg) {
+igStringRef igMetaField::valueToString(void* value, int arg) {
     return igStringRef(_fieldName._string);
 }
 
@@ -22482,7 +22482,7 @@ void igMetaField::vfunc80(igObject* object) {
 /* Prints one line for the object's field: the indent (empty when NULL), the field name and its
    value as slot 0xDC writes it. */
 void igMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
-    igStringRef value = vfuncDC((char*)object + _offset, 0);
+    igStringRef value = valueToString((char*)object + _offset, 0);
     if (!indent) {
         indent = &D_0046E83C;
     }
@@ -22501,7 +22501,7 @@ extern "C" void func_0015D1E0(igMetaField* field, igObject* object, igMetaField*
 }
 
 /* Byte-swaps count values of the field's size in place (nothing for one-byte fields). */
-void igMetaField::vfuncC8(void* data, int count) {
+void igMetaField::endianSwap(void* data, int count) {
     int size = _size;
     int i = 0;
     int j;
@@ -22523,8 +22523,8 @@ void igMetaField::vfuncC8(void* data, int count) {
 }
 
 /* Byte-swaps the object's field in place. */
-void igMetaField::vfuncCC(igObject* object) {
-    vfuncC8((char*)object + _offset, 1);
+void igMetaField::endianSwapField(igObject* object) {
+    endianSwap((char*)object + _offset, 1);
 }
 
 /* Runs igObject's slot 0x3C, then resizes the default block to the field's size (func_0015C490). */
@@ -22740,7 +22740,7 @@ extern "C" void func_0015DCC0(void* object) {
     unsigned short required = 4;
     for (int i = 0; i < count; i++) {
         igMetaField* field = func_0015DB30(meta, i);
-        unsigned short fieldAlignment = field->vfunc64();
+        unsigned short fieldAlignment = field->getTypeAlignment();
         if (required < fieldAlignment) {
             required = fieldAlignment;
         }
@@ -23377,7 +23377,7 @@ extern "C" int func_0015FBB0(igObject* object, char* place, igIGBFile* file, igM
         if (!D_0046FCC8) {
             igIntMetaField::registerClass();
         }
-        D_0046FCC8->vfuncC8(place, 2);
+        D_0046FCC8->endianSwap(place, 2);
     }
     place += 8;
     for (; i < count; i++) {
@@ -23402,7 +23402,7 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
         if (!D_0046FCC8) {
             igIntMetaField::registerClass();
         }
-        D_0046FCC8->vfuncC8(place, 3);
+        D_0046FCC8->endianSwap(place, 3);
     }
     char* data = place + 12;
     int i = func_0015E070(igObject::_Meta);
@@ -23427,7 +23427,7 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
                 if (!D_0046F5C8) {
                     igShortMetaField::registerClass();
                 }
-                D_0046F5C8->vfuncC8(data, 2);
+                D_0046F5C8->endianSwap(data, 2);
             }
             if (i < *(short*)data + runTime) {
                 field->vfunc74((igObject*)object);
@@ -23438,7 +23438,7 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
                     if (!D_0046F5C8) {
                         igShortMetaField::registerClass();
                     }
-                    D_0046F5C8->vfuncC8(data, 2);
+                    D_0046F5C8->endianSwap(data, 2);
                 }
             } else {
                 read++;
@@ -23451,7 +23451,7 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
         if (!D_0046FCC8) {
             igIntMetaField::registerClass();
         }
-        D_0046FCC8->vfuncC8(place, 3);
+        D_0046FCC8->endianSwap(place, 3);
     }
     ((igObject*)object)->readObjectPostProcess();
     return size;
@@ -23480,7 +23480,7 @@ extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaO
         if (!D_0046FCC8) {
             igIntMetaField::registerClass();
         }
-        D_0046FCC8->vfuncC8(place, 2);
+        D_0046FCC8->endianSwap(place, 2);
     }
     igShortList* stored = ((igShortList**)indices->_data)[*(int*)place];
     char* data = place + 8;
@@ -23507,7 +23507,7 @@ extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaO
         if (!D_0046FCC8) {
             igIntMetaField::registerClass();
         }
-        D_0046FCC8->vfuncC8(place, 2);
+        D_0046FCC8->endianSwap(place, 2);
     }
     ((igObject*)object)->readObjectPostProcess();
     return size;
@@ -24135,12 +24135,12 @@ extern "C" void func_00162210(igObjectList* list, igMetaField* field) {
 }
 
 /* Byte-swaps count arrays of _num object references, as that many single references. */
-void igObjectRefArrayMetaField::vfuncC8(void* data, int count) {
+void igObjectRefArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046F798) {
         igObjectRefMetaField::registerClass();
     }
-    D_0046F798->vfuncC8(data, count * num);
+    D_0046F798->endianSwap(data, count * num);
 }
 
 /* Sets element index of the reference array in object to value: when the field is _refCounted
@@ -24281,7 +24281,7 @@ int igObjectRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* di
 }
 
 /* The array's size: _num pointers of 4 bytes. */
-unsigned short igObjectRefArrayMetaField::vfunc5C() {
+unsigned short igObjectRefArrayMetaField::getTypeSize() {
     return _num * 4;
 }
 
@@ -24358,7 +24358,7 @@ void igObjectRefMetaField::destruct() {
 /* Runs igMetaField's slot 0x28, then sizes the default block through slot 0x84. */
 void igObjectRefMetaField::construct() {
     igMetaField::construct();
-    vfunc84(NULL);
+    setDefaultValue(NULL);
 }
 
 /* Stores value in the field of object; counted (value referenced, the old one released) when
@@ -24382,7 +24382,7 @@ void igObjectRefMetaField::vfunc58(igObject* object, void* value) {
 }
 
 /* An object reference holds one pointer: 4 bytes. */
-unsigned short igObjectRefMetaField::vfunc5C() {
+unsigned short igObjectRefMetaField::getTypeSize() {
     return 4;
 }
 
@@ -24743,7 +24743,7 @@ extern "C" void func_00164080(const char* format, va_list args) {
             buffer[sizeof(buffer) - 1] = 0;
             n = sizeof(buffer);
         }
-        D_00470B10->vfunc6C(buffer, n, 1);
+        D_00470B10->write(buffer, n, 1);
         if (D_0046E784) {
             printf(D_004299E8, buffer);
         }
@@ -24776,7 +24776,7 @@ extern "C" void func_001641A0(const char* format, va_list args) {
             buffer[sizeof(buffer) - 1] = 0;
             n = sizeof(buffer);
         }
-        D_00470B18->vfunc6C(buffer, n, 1);
+        D_00470B18->write(buffer, n, 1);
         if (D_0046E78C) {
             fprintf(stderr, D_004299E8, buffer);
         }
@@ -24792,7 +24792,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164260);
 /* Flushes the log: the log file D_00470B18 when there is one (slot 0x78), then stderr. */
 extern "C" void func_001642B0() {
     if (D_00470B18) {
-        D_00470B18->vfunc78();
+        D_00470B18->flush();
     }
     fflush(stderr);
 }
@@ -24981,12 +24981,12 @@ void igQueue::destruct() {
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igRawRefMetaField's
    slot 0xC8). */
-void igRawRefArrayMetaField::vfuncC8(void* data, int count) {
+void igRawRefArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046F6F8) {
         igRawRefMetaField::registerClass();
     }
-    D_0046F6F8->vfuncC8(data, count * num);
+    D_0046F6F8->endianSwap(data, count * num);
 }
 
 /* Reads the _num elements of the array one by one as igRawRefMetaField does; returns the bytes
@@ -25016,12 +25016,12 @@ int igRawRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* direc
 }
 
 /* The array takes _num elements of 4 bytes each. */
-unsigned short igRawRefArrayMetaField::vfunc5C() {
+unsigned short igRawRefArrayMetaField::getTypeSize() {
     return _num * 4;
 }
 
 /* A raw reference takes 4 bytes (one pointer). */
-unsigned short igRawRefMetaField::vfunc5C() {
+unsigned short igRawRefMetaField::getTypeSize() {
     return 4;
 }
 
@@ -25053,30 +25053,30 @@ igRawRefMetaField::igRawRefMetaField(igMetaObject* meta, int flag) : igRefMetaFi
 }
 
 /* References are not parsed from text: reads nothing and returns 0. */
-int igRefMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igRefMetaField::valueFromString(void* value, const char* string, int arg) {
     return 0;
 }
 
 /* References have no text form: returns a NULL string. */
-igStringRef igRefMetaField::vfuncDC(void* value, int arg) {
+igStringRef igRefMetaField::valueToString(void* value, int arg) {
     return igStringRef();
 }
 
 /* A reference holds one pointer: 4 bytes. */
-unsigned short igRefMetaField::vfunc5C() {
+unsigned short igRefMetaField::getTypeSize() {
     return 4;
 }
 
 /* Zeroes the object's reference without releasing it. */
 void igRefMetaField::vfunc7C(igObject* object) {
     void* field = (char*)object + _offset;
-    memset(field, 0, vfunc5C());
+    memset(field, 0, getTypeSize());
 }
 
 /* Zeroes the object's reference without releasing it. */
 void igRefMetaField::vfunc80(igObject* object) {
     void* field = (char*)object + _offset;
-    memset(field, 0, vfunc5C());
+    memset(field, 0, getTypeSize());
 }
 
 /* Reads a reference written as a directory index (byte-swapped when swap is set): the entry's
@@ -25089,7 +25089,7 @@ int igRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bo
             if (!D_0046FCC8) {
                 igIntMetaField::registerClass();
             }
-            D_0046FCC8->vfuncC8(&index, 1);
+            D_0046FCC8->endianSwap(&index, 1);
         }
         igDirEntry* entry = func_0013B450(directory, index);
         if (entry != NULL) {
@@ -25218,7 +25218,7 @@ igRefMetaField::igRefMetaField(igMetaObject* meta, int flag) : igMetaField(meta,
 }
 
 /* A reference is 4-aligned. */
-int igRefMetaField::vfunc64() {
+int igRefMetaField::getTypeAlignment() {
     return 4;
 }
 
@@ -25243,7 +25243,7 @@ extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const 
     if (!name._string || !strlen(name._string)) {
         name = D_004298A8;
     }
-    igFile* file = registry->_registryFile->vfunc5C(name._string, D_00429AE8);
+    igFile* file = registry->_registryFile->open(name._string, D_00429AE8);
     if (!file) {
         if (!path || !strlen(path)) {
             path = func_00135570(D_00470908);
@@ -25251,13 +25251,13 @@ extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const 
         if (path && strlen(path)) {
             igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
             folder->setFolderName(path);
-            file = registry->_registryFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
+            file = registry->_registryFile->open(folder->vfunc54(name._string)->getString(), D_00429AE8);
         }
     }
     if (!file) {
         igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
         folder->setFolderName(func_00135580(D_00470908));
-        file = registry->_registryFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
+        file = registry->_registryFile->open(folder->vfunc54(name._string)->getString(), D_00429AE8);
     }
     if (!file) {
         return false;
@@ -25728,7 +25728,7 @@ extern "C" void func_00167270(igRegistry* registry, igFile* file, int overwrite)
    blanks skipped, '\r' dropped, ';' and "//" start a comment, a '\\' before the newline joins the
    next line; counts the lines read in *line. Returns whether a line was read. */
 extern "C" bool func_00167450(igRegistry* registry, igFile* file, char* buffer, int* line) {
-    int c = file->vfunc7C();
+    int c = file->getc();
     int prev = 0;
     bool comment = false;
     int length = 0;
@@ -25738,13 +25738,13 @@ extern "C" bool func_00167450(igRegistry* registry, igFile* file, char* buffer, 
         while (leading) {
             if (c == ' ' || c == '\t') {
                 prev = c;
-                c = file->vfunc7C();
+                c = file->getc();
             } else {
                 leading = false;
             }
         }
         if (c == '\r') {
-            c = file->vfunc7C();
+            c = file->getc();
             continue;
         }
         if (c != '\n') {
@@ -25772,7 +25772,7 @@ extern "C" bool func_00167450(igRegistry* registry, igFile* file, char* buffer, 
             }
         }
         prev = c;
-        c = file->vfunc7C();
+        c = file->getc();
     }
     if (length > 0 || c != -1) {
         result = true;
@@ -26386,57 +26386,57 @@ extern "C" igObject* func_00169BB0(igResource* resource, const char* name, const
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igShortMetaField's
    slot 0xC8). */
-void igShortArrayMetaField::vfuncC8(void* data, int count) {
+void igShortArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046F5C8) {
         igShortMetaField::registerClass();
     }
-    D_0046F5C8->vfuncC8(data, count * num);
+    D_0046F5C8->endianSwap(data, count * num);
 }
 
 /* The array takes _num elements of 2 bytes each. */
-unsigned short igShortArrayMetaField::vfunc5C() {
+unsigned short igShortArrayMetaField::getTypeSize() {
     return _num * 2;
 }
 
 /* Parses one short value from a string (sscanf with D_0042B280 and a %n count); returns the
    characters read, 0 when nothing matched. */
-int igShortMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igShortMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B280, value, &count);
     return count;
 }
 
 /* Returns the short value as a counted string (asm). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__16igShortMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__16igShortMetaFieldFPvi);
 
 igShortMetaField::igShortMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
     _size = 2;
 }
 
 /* A short value takes 2 bytes. */
-unsigned short igShortMetaField::vfunc5C() {
+unsigned short igShortMetaField::getTypeSize() {
     return 2;
 }
 
 /* Sets a short field's default value (slot 0x84). */
 extern "C" void func_00169EA0(igMetaField* field, short value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Short values are 2-byte aligned. */
-int igShortMetaField::vfunc64() {
+int igShortMetaField::getTypeAlignment() {
     return 2;
 }
 
 /* Byte-swaps count arrays of _num strings, as that many single strings (through
    igStringMetaField's type entry, registering that class first when needed). */
-void igStringArrayMetaField::vfuncC8(void* data, int count) {
+void igStringArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046F588) {
         igStringMetaField::registerClass();
     }
-    D_0046F588->vfuncC8(data, count * num);
+    D_0046F588->endianSwap(data, count * num);
 }
 
 /* Reads the _num strings of the array one by one as igStringMetaField does; returns the bytes
@@ -26478,7 +26478,7 @@ void igStringArrayMetaField::vfunc78(igObject* object) {
 }
 
 /* A string array takes 4 bytes per element: _num string pointers. */
-unsigned short igStringArrayMetaField::vfunc5C() {
+unsigned short igStringArrayMetaField::getTypeSize() {
     return _num * 4;
 }
 
@@ -26491,11 +26491,11 @@ void igStringMetaField::destruct() {
 /* Runs igMetaField's slot 0x28, then sizes the default block through slot 0x84. */
 void igStringMetaField::construct() {
     igMetaField::construct();
-    vfunc84(NULL);
+    setDefaultValue(NULL);
 }
 
 /* Parses a string field: the whole string becomes the counted string value; returns its length. */
-int igStringMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igStringMetaField::valueFromString(void* value, const char* string, int arg) {
     igStringRef* ref = (igStringRef*)value;
     *ref = string;
     return strlen(string);
@@ -26512,12 +26512,12 @@ extern "C" void func_0016A360(igStringMetaField* field, igObject* object, igStri
 }
 
 /* Returns the string value itself, as a new counted reference. */
-igStringRef igStringMetaField::vfuncDC(void* value, int arg) {
+igStringRef igStringMetaField::valueToString(void* value, int arg) {
     return *(igStringRef*)value;
 }
 
 /* A string field holds one pointer: 4 bytes. */
-unsigned short igStringMetaField::vfunc5C() {
+unsigned short igStringMetaField::getTypeSize() {
     return 4;
 }
 
@@ -26559,7 +26559,7 @@ int igStringMetaField::vfuncC0(void* data, void* memory, igDirectory* directory,
             if (!D_0046FCC8) {
                 igIntMetaField::registerClass();
             }
-            D_0046FCC8->vfuncC8(cur, 1);
+            D_0046FCC8->endianSwap(cur, 1);
         }
         cur += 4;
         strcpy(cur, *string);
@@ -26571,11 +26571,11 @@ int igStringMetaField::vfuncC0(void* data, void* memory, igDirectory* directory,
     return cur - (char*)memory;
 }
 
-void igStringMetaField::vfuncC8(void* data, int count) {
+void igStringMetaField::endianSwap(void* data, int count) {
 }
 
 /* A string needs no byte swap: does nothing. */
-void igStringMetaField::vfuncCC(igObject* object) {
+void igStringMetaField::endianSwapField(igObject* object) {
 }
 
 /* Reset method 0: stores the default string into the object's field. */
@@ -27544,22 +27544,22 @@ void igStringTable::vfunc5C(int hashCapacity) {
 }
 
 /* The field takes its own _size bytes. */
-unsigned short igStructMetaField::vfunc5C() {
+unsigned short igStructMetaField::getTypeSize() {
     return _size;
 }
 
 /* Structs have no text form to parse: consumes the whole string and stores nothing. */
-int igStructMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igStructMetaField::valueFromString(void* value, const char* string, int arg) {
     return strlen(string);
 }
 
 /* Structs have no text form: returns the field's name. */
-igStringRef igStructMetaField::vfuncDC(void* value, int arg) {
+igStringRef igStructMetaField::valueToString(void* value, int arg) {
     return igStringRef(_fieldName._string);
 }
 
 /* A struct value is aligned to the field's own _alignment. */
-int igStructMetaField::vfunc64() {
+int igStructMetaField::getTypeAlignment() {
     return _alignment;
 }
 
@@ -27910,22 +27910,22 @@ extern "C" void func_0016DB50() {
 
 /* Byte-swaps count arrays of _num elements as count * _num single values
    (igUnsignedCharMetaField's slot 0xC8). */
-void igUnsignedCharArrayMetaField::vfuncC8(void* data, int count) {
+void igUnsignedCharArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
     }
-    D_0046F3F0->vfuncC8(data, count * num);
+    D_0046F3F0->endianSwap(data, count * num);
 }
 
 /* The array takes _num unsigned chars of 1 byte each. */
-unsigned short igUnsignedCharArrayMetaField::vfunc5C() {
+unsigned short igUnsignedCharArrayMetaField::getTypeSize() {
     return _num;
 }
 
 /* Parses an unsigned char as a number (sscanf with D_0042B2A0 and a %n count) and stores its low
    byte; returns the characters read (the value is stored even when nothing matched). */
-int igUnsignedCharMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igUnsignedCharMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     int number = 0;
     sscanf(string, D_0042B2A0, &number, &count);
@@ -27934,51 +27934,51 @@ int igUnsignedCharMetaField::vfuncD8(void* value, const char* string, int arg) {
 }
 
 /* Returns the unsigned char value as a counted string (asm). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igUnsignedCharMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__23igUnsignedCharMetaFieldFPvi);
 
 /* An unsigned char value takes 1 byte. */
-unsigned short igUnsignedCharMetaField::vfunc5C() {
+unsigned short igUnsignedCharMetaField::getTypeSize() {
     return 1;
 }
 
 /* Sets an unsigned char field's default value (slot 0x84). */
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Unsigned char values are 1-byte aligned. */
-int igUnsignedCharMetaField::vfunc64() {
+int igUnsignedCharMetaField::getTypeAlignment() {
     return 1;
 }
 
 /* Byte-swaps count arrays of _num elements as count * _num single values
    (igUnsignedIntMetaField's slot 0xC8). */
-void igUnsignedIntArrayMetaField::vfuncC8(void* data, int count) {
+void igUnsignedIntArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046F3C8) {
         igUnsignedIntMetaField::registerClass();
     }
-    D_0046F3C8->vfuncC8(data, count * num);
+    D_0046F3C8->endianSwap(data, count * num);
 }
 
 /* The array takes _num elements of 4 bytes each. */
-unsigned short igUnsignedIntArrayMetaField::vfunc5C() {
+unsigned short igUnsignedIntArrayMetaField::getTypeSize() {
     return _num * 4;
 }
 
 /* Parses one unsigned int value from a string (sscanf with D_0042B2A0 and a %n count); returns
    the characters read, 0 when nothing matched. */
-int igUnsignedIntMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igUnsignedIntMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B2A0, value, &count);
     return count;
 }
 
 /* Returns the unsigned int value as a counted string (asm). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__22igUnsignedIntMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__22igUnsignedIntMetaFieldFPvi);
 
 /* An unsigned int value takes 4 bytes. */
-unsigned short igUnsignedIntMetaField::vfunc5C() {
+unsigned short igUnsignedIntMetaField::getTypeSize() {
     return 4;
 }
 
@@ -27988,42 +27988,42 @@ igUnsignedIntMetaField::igUnsignedIntMetaField(igMetaObject* meta, int flag) : i
 
 /* Sets an unsigned int field's default value (slot 0x84). */
 extern "C" void func_0016DF50(igMetaField* field, unsigned int value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Unsigned int values are 4-byte aligned. */
-int igUnsignedIntMetaField::vfunc64() {
+int igUnsignedIntMetaField::getTypeAlignment() {
     return 4;
 }
 
 /* Byte-swaps count arrays of _num elements as count * _num single values
    (igUnsignedLongMetaField's slot 0xC8). */
-void igUnsignedLongArrayMetaField::vfuncC8(void* data, int count) {
+void igUnsignedLongArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046F3A0) {
         igUnsignedLongMetaField::registerClass();
     }
-    D_0046F3A0->vfuncC8(data, count * num);
+    D_0046F3A0->endianSwap(data, count * num);
 }
 
 /* The array takes _num elements of 8 bytes each. */
-unsigned short igUnsignedLongArrayMetaField::vfunc5C() {
+unsigned short igUnsignedLongArrayMetaField::getTypeSize() {
     return _num * 8;
 }
 
 /* Parses one unsigned long (64-bit) value from a string (sscanf with D_00429FB0 and a %n count);
    returns the characters read, 0 when nothing matched. */
-int igUnsignedLongMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igUnsignedLongMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429FB0, value, &count);
     return count;
 }
 
 /* Returns the unsigned long (64-bit) value as a counted string (asm). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igUnsignedLongMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__23igUnsignedLongMetaFieldFPvi);
 
 /* An unsigned long (64-bit) value takes 8 bytes. */
-unsigned short igUnsignedLongMetaField::vfunc5C() {
+unsigned short igUnsignedLongMetaField::getTypeSize() {
     return 8;
 }
 
@@ -28033,48 +28033,48 @@ igUnsignedLongMetaField::igUnsignedLongMetaField(igMetaObject* meta, int flag) :
 
 /* Sets an unsigned long field's default value (slot 0x84). */
 extern "C" void func_0016E130(igMetaField* field, unsigned long value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Unsigned long (64-bit) values are 8-byte aligned. */
-int igUnsignedLongMetaField::vfunc64() {
+int igUnsignedLongMetaField::getTypeAlignment() {
     return 8;
 }
 
 /* Byte-swaps count arrays of _num elements as count * _num single values
    (igUnsignedShortMetaField's slot 0xC8). */
-void igUnsignedShortArrayMetaField::vfuncC8(void* data, int count) {
+void igUnsignedShortArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_0046F378) {
         igUnsignedShortMetaField::registerClass();
     }
-    D_0046F378->vfuncC8(data, count * num);
+    D_0046F378->endianSwap(data, count * num);
 }
 
 /* The array takes _num elements of 2 bytes each. */
-unsigned short igUnsignedShortArrayMetaField::vfunc5C() {
+unsigned short igUnsignedShortArrayMetaField::getTypeSize() {
     return _num * 2;
 }
 
 /* Parses one unsigned short value from a string (sscanf with D_0042B280 and a %n count); returns
    the characters read, 0 when nothing matched. */
-int igUnsignedShortMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igUnsignedShortMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B280, value, &count);
     return count;
 }
 
 /* Returns the unsigned short value as a counted string (asm). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__24igUnsignedShortMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__24igUnsignedShortMetaFieldFPvi);
 
 /* An unsigned short value takes 2 bytes. */
-unsigned short igUnsignedShortMetaField::vfunc5C() {
+unsigned short igUnsignedShortMetaField::getTypeSize() {
     return 2;
 }
 
 /* Sets a meta-field's short value through slot 0x84. */
 extern "C" void func_0016E2D0(igMetaField* field, unsigned short value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 igUnsignedShortMetaField::igUnsignedShortMetaField(igMetaObject* meta, int flag) : igMetaField(meta, flag) {
@@ -28082,23 +28082,23 @@ igUnsignedShortMetaField::igUnsignedShortMetaField(igMetaObject* meta, int flag)
 }
 
 /* Unsigned short values are 2-byte aligned. */
-int igUnsignedShortMetaField::vfunc64() {
+int igUnsignedShortMetaField::getTypeAlignment() {
     return 2;
 }
 
 /* Parses a function pointer from text with the function-pointer scan format into value; returns
    the count of characters read. */
-int igVirtualCFuncMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igVirtualCFuncMetaField::valueFromString(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B2B0, value, &count);
     return count;
 }
 
 /* Turns the stored function pointer into text (still assembly). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igVirtualCFuncMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", valueToString__23igVirtualCFuncMetaFieldFPvi);
 
 /* A virtual C function field takes 4 bytes (one pointer). */
-unsigned short igVirtualCFuncMetaField::vfunc5C() {
+unsigned short igVirtualCFuncMetaField::getTypeSize() {
     return 4;
 }
 
@@ -28122,7 +28122,7 @@ void igVirtualCFuncMetaField::vfunc70(igObject* object) {
 }
 
 /* Virtual C function fields are 4-byte aligned. */
-int igVirtualCFuncMetaField::vfunc64() {
+int igVirtualCFuncMetaField::getTypeAlignment() {
     return 4;
 }
 
@@ -29488,7 +29488,7 @@ void igArenaMemoryPool::dump(unsigned int a, int b, int c, const char* fileName)
     const char* text = D_0042D590;
     if (fileName) {
         igRef<igFile> file = igRef<igFile>(igFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
-        if (!file->vfunc5C(fileName, D_00429710)) {
+        if (!file->open(fileName, D_00429710)) {
             if (_messageLevel >= kWarningMessages) {
                 IG_REPORT_WARNING(D_0046E988, D_0042D5D0, fileName);
             }
@@ -29811,7 +29811,7 @@ igResult igElfFile::vfunc58(const char* fileName) {
     if (igProgramFile::vfunc58(fileName) == D_0042B278) {
         return D_0042B278;
     }
-    if (_file->vfunc64(&_header, sizeof(igElfHeader), 1) != 1) {
+    if (_file->read(&_header, sizeof(igElfHeader), 1) != 1) {
         func_00164010(D_0042DAE0, _fileName._string);
         func_00164260();
         vfunc5C();
@@ -31017,7 +31017,7 @@ void igMallocMemoryPool::dump(unsigned int a, int b, int c, const char* fileName
     const char* text = D_0042E9F0;
     if (fileName) {
         igRef<igFile> file = igRef<igFile>(igFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
-        if (!file->vfunc5C(fileName, D_00429710)) {
+        if (!file->open(fileName, D_00429710)) {
             if (_messageLevel >= 2) {
                 func_00167D20(D_0042EA30, fileName);
             }
@@ -31111,7 +31111,7 @@ igResult igProgramFile::vfunc58(const char* fileName) {
     _fileName = fileName;
     _file.instantiate(func_00160E30(this));
     ig_file_set_file_name(_file, _fileName._string);
-    if (_file->vfunc54(igFile::kReadBinary) == D_0042B278) {
+    if (_file->open(igFile::kReadBinary) == D_0042B278) {
         func_00164010(D_0042EA70, _fileName._string);
         func_00164260();
         return D_0042B278;
@@ -31133,7 +31133,7 @@ extern "C" char D_0042DAE0[];
 /* Reads size bytes at offset of the file into *buffer (allocated when NULL, cleared first); on a
    failed seek, allocation or read, reports it, closes the file and fails. */
 igResult igProgramFile::vfunc60(int offset, int size, void** buffer) {
-    if (_file->vfunc90(offset, 0) == -1) {
+    if (_file->seek(offset, 0) == -1) {
         func_00164010(D_0042EA90, offset, _fileName._string);
         func_00164260();
         vfunc5C();
@@ -31149,7 +31149,7 @@ igResult igProgramFile::vfunc60(int offset, int size, void** buffer) {
         }
     }
     memset(*buffer, 0, size);
-    if (_file->vfunc64(*buffer, size, 1) != 1) {
+    if (_file->read(*buffer, size, 1) != 1) {
         func_00164010(D_0042DAE0, _fileName._string);
         func_00164260();
         vfunc5C();
@@ -32488,12 +32488,12 @@ unsigned int* igPsx2CallStackTracer::vfunc74() {
 
 /* Opens the file through the PS2 file I/O (fio) in a mode; a text file is read whole into the
    text buffer. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__10igPsx2FileFQ26igFile8OpenMode);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", open__10igPsx2FileFQ26igFile8OpenMode);
 
 /* Closes an open file: flushes it (slot 0x78), closes the fio handle and frees the text buffer. */
 void igPsx2File::vfunc58() {
     if ((int)_fileHandle >= 0) {
-        vfunc78();
+        flush();
         fioClose((int)_fileHandle);
         _fileHandle = (void*)-1;
         if (_fBuf != NULL) {
@@ -32509,25 +32509,25 @@ void igPsx2File::vfunc58() {
 /* fopen-style open: names the file and maps the mode string (read, write, read-write and append,
    each text or binary) to an open mode for slot 0x54; returns the file, or NULL for an unknown
    mode or a failed open. */
-igFile* igPsx2File::vfunc5C(const char* name, const char* mode) {
+igFile* igPsx2File::open(const char* name, const char* mode) {
     igResult result;
     ig_file_set_file_name(this, name);
     if (strcmp(mode, D_00429AE8) == 0) {
-        result = vfunc54(kRead);
+        result = open(kRead);
     } else if (strcmp(mode, D_0042A038) == 0) {
-        result = vfunc54(kReadBinary);
+        result = open(kReadBinary);
     } else if (strcmp(mode, D_00429710) == 0) {
-        result = vfunc54(kWrite);
+        result = open(kWrite);
     } else if (strcmp(mode, D_0042A040) == 0) {
-        result = vfunc54(kWriteBinary);
+        result = open(kWriteBinary);
     } else if (strcmp(mode, D_0042A048) == 0 || strcmp(mode, D_0042A050) == 0) {
-        result = vfunc54(kReadWrite);
+        result = open(kReadWrite);
     } else if (strcmp(mode, D_0042A058) == 0 || strcmp(mode, D_0042A060) == 0) {
-        result = vfunc54(kReadWriteBinary);
+        result = open(kReadWriteBinary);
     } else if (strcmp(mode, D_0042A068) == 0 || strcmp(mode, D_0042A070) == 0) {
-        result = vfunc54(kAppend);
+        result = open(kAppend);
     } else if (strcmp(mode, D_0042A078) == 0 || strcmp(mode, D_0042A080) == 0) {
-        result = vfunc54(kAppendBinary);
+        result = open(kAppendBinary);
     } else {
         return NULL;
     }
@@ -32563,11 +32563,11 @@ extern "C" int fioRead(int fd, void* buffer, int size);
 /* Reads count items of size bytes: a binary file reads from the handle (seeking back to just
    after the last whole item on a short read), a text file copies from the buffer at _bufPos,
    cut to the whole items left before _fileSize. Returns the items read, -1 if closed. */
-int igPsx2File::vfunc64(void* buffer, int size, int count) {
+int igPsx2File::read(void* buffer, int size, int count) {
     if ((int)_fileHandle < 0) {
         return -1;
     }
-    int position = vfunc94();
+    int position = tell();
     if (_isBinary == 1) {
         int bytes = fioRead((int)_fileHandle, buffer, count * size);
         count = bytes / size;
@@ -32590,7 +32590,7 @@ extern "C" int fioWrite(int fd, const void* buffer, int size);
 /* Writes count items of size bytes: a binary file writes to the handle (from the end for
    kAppendBinary), a text file copies into the buffer at _bufPos (from _fileSize for kAppend),
    growing it first. Returns the items written, -1 if closed. */
-int igPsx2File::vfunc6C(const void* buffer, int size, int count) {
+int igPsx2File::write(const void* buffer, int size, int count) {
     if ((int)_fileHandle < 0) {
         return -1;
     }
@@ -32616,7 +32616,7 @@ int igPsx2File::vfunc6C(const void* buffer, int size, int count) {
 extern "C" int fioWrite(int fd, const void* buffer, int size);
 /* fflush: writes a text file's whole buffer back from offset 0 (fioLseek, fioWrite); always
    returns 0. */
-int igPsx2File::vfunc78() {
+int igPsx2File::flush() {
     if (_isBinary) {
         return 0;
     }
@@ -32715,7 +32715,7 @@ int igPsx2File::vfunc74(const char* format, ...) {
 extern "C" int fioRead(int fd, void* buffer, int size);
 /* getc: a binary file reads one byte with fioRead, a text file takes the byte at the buffer
    place and moves on; -1 at the end of the text. */
-int igPsx2File::vfunc7C() {
+int igPsx2File::getc() {
     if (_isBinary) {
         int c;
         fioRead((int)_fileHandle, &c, 1);
@@ -32730,7 +32730,7 @@ int igPsx2File::vfunc7C() {
 
 /* ungetc: steps the text buffer's place back when the byte there is c and returns c; -1 for a
    binary file, at position 0 or when the byte differs. */
-int igPsx2File::vfunc80(int c) {
+int igPsx2File::ungetc(int c) {
     if (_isBinary) {
         return -1;
     }
@@ -32806,7 +32806,7 @@ int igPsx2File::puts(const char* s) {
 /* Seeks: whence 0 set, 1 current, 2 end. A binary file seeks through fioLseek (0, or -1 when
    the position reached is not the one asked for; the end seek is not checked); a text file
    moves its buffer position, clamped to 0..file size. -1 for another whence. */
-int igPsx2File::vfunc90(int offset, int whence) {
+int igPsx2File::seek(int offset, int whence) {
     if (_isBinary) {
         switch (whence) {
         case 0: {
@@ -32814,7 +32814,7 @@ int igPsx2File::vfunc90(int offset, int whence) {
             return position == offset ? 0 : -1;
         }
         case 1: {
-            int position = vfunc94();
+            int position = tell();
             return fioLseek((int)_fileHandle, offset, 1) - position == offset ? 0 : -1;
         }
         case 2:
@@ -32845,7 +32845,7 @@ int igPsx2File::vfunc90(int offset, int whence) {
     return 0;
 }
 
-int igPsx2File::vfunc94() {
+int igPsx2File::tell() {
     if (_isBinary) {
         return fioLseek((int)_fileHandle, 0, 1);
     }
@@ -33212,10 +33212,10 @@ extern "C" void func_00188EF0() {
             first->setPrefix(D_00470CA0);
             second->setPrefix(D_00470CA0);
         }
-        if (first->vfunc5C(D_0042F078, D_0042A040)) {
+        if (first->open(D_0042F078, D_0042A040)) {
             func_00163F30(first);
         }
-        if (second->vfunc5C(D_0042F088, D_0042A040)) {
+        if (second->open(D_0042F088, D_0042A040)) {
             func_00163FA0(second);
         }
     }

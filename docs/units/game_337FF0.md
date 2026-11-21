@@ -49,7 +49,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkActor2` |  | A view of StageEntry (stage.h; same names where the two agree). It stays a view because its matched users treat 0xC8 as a raw pointer they retain and release by hand (actor_set_held_object) where StageEntry has an igRef that stage_entry_delete releases, 0xD4/0xD8 as arrays of eleven objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers (fold16). The functions that read none of those take StageEntry * (fold20). |
 | `UnkClipObj337` |  | The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. |
 | `UnkMatrixSource337` |  | What gives an actor scene's matrices when it keeps none itself (view). |
-| `UnkLists337` | 0x8 | Two int lists (game_3239B0's int_list_pair_init makes them); unk4 is the first one's count. |
 | `UnkLightSet337` | 0x100 | (no comment yet) |
 | `UnkOwnerReq` | 0x18 | A request that owns a stage entry (flag 0x800). |
 | `UnkStageJob` | 0x8 | A job the loader thread runs for the stage (stage_loader_job_run; view). |
@@ -61,7 +60,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/actorlists.h`](../../include/game/actorlists.h): no types.
 - [`game/texture.h`](../../include/game/texture.h): `Texture`.
 - [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `UnkSceneNode`, `UnkLitObject`, `EntryLightSet`.

@@ -88,10 +88,10 @@ void anim2d_res_release(Anim2DRes *sound);
 s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 arg2);
 s32 anim2d_res_create_anim(Anim2DRes *sound, u32 *id, s32 arg2);
 void anim2d_res_request_load(Anim2DRes *sound, f32 priority);
-Anim2DGroup *func_00370EC0(Anim2DGroup *buf);
-Anim2DGroup *func_00370EF0(Anim2DGroup *buf, s32 flags);
-void func_00370F50(Anim2DGroup *buf);
-void func_00370F60(Anim2DGroup *buf);
+Anim2DGroup *__ct__11Anim2DGroupFv(Anim2DGroup *buf);
+Anim2DGroup *__dt__11Anim2DGroupFv(Anim2DGroup *buf, s32 flags);
+void anim2d_group_init(Anim2DGroup *buf);
+void anim2d_group_clear(Anim2DGroup *buf);
 s32 image2d_bank_find_free(Image2DBank *bank);
 void image2d_load_or_copy(Image2DBank *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 anim2d_mgr_find_free(Anim2DMgr *mgr);
@@ -1068,15 +1068,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_res_request_load);
 #endif
 
 /* Anim2DGroup's constructor, for the resource's group array (anim2d_load). */
-Anim2DGroup *func_00370EC0(Anim2DGroup *buf) {
-    func_00370F50(buf);
+Anim2DGroup *__ct__11Anim2DGroupFv(Anim2DGroup *buf) {
+    anim2d_group_init(buf);
     return buf;
 }
 
 /* Anim2DGroup's deleting destructor (the destructor anim2d_release's array delete runs). */
-Anim2DGroup *func_00370EF0(Anim2DGroup *buf, s32 flags) {
+Anim2DGroup *__dt__11Anim2DGroupFv(Anim2DGroup *buf, s32 flags) {
     if (buf != NULL) {
-        func_00370F60(buf);
+        anim2d_group_clear(buf);
         if ((s16)flags > 0) {
             func_0014F780(buf);
         }
@@ -1085,14 +1085,14 @@ Anim2DGroup *func_00370EF0(Anim2DGroup *buf, s32 flags) {
 }
 
 /* Empties a group: no length, no frames. */
-void func_00370F50(Anim2DGroup *buf) {
+void anim2d_group_init(Anim2DGroup *buf) {
     buf->length = 0.0f;
     buf->count = 0;
     buf->frames = NULL;
 }
 
 /* Frees a group's frame array and empties it. */
-void func_00370F60(Anim2DGroup *buf) {
+void anim2d_group_clear(Anim2DGroup *buf) {
     if (buf->frames != NULL) {
         func_0014F610(buf->frames);
     }

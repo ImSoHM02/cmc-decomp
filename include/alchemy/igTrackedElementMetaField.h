@@ -14,7 +14,7 @@ class igTrackedElementMetaField : public igCompoundMetaField {
 public:
     IG_DECLARE_META(igTrackedElementMetaField)
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
-    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
+    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
     virtual void construct(); /* 28: func_00196BC0 (vtab2) */
 };
 

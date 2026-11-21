@@ -29,7 +29,7 @@ public:
     IG_DECLARE_META(igDataList)
     /* 0x54 placeholder: -1 here, 4 in the typed lists' template base (an element size?)
        (hand: alchfix1) */
-    virtual int vfunc54(); /* 0x54 getElementSize (avname4): one element's byte size, -1 here, sizeof(T) in igTDataList<T> */
+    virtual int getElementSize(); /* 0x54 getElementSize (avname4): one element's byte size, -1 here, sizeof(T) in igTDataList<T> */
     int _count; /* 0x08 igIntMetaField */
     int _capacity; /* 0x0C igIntMetaField */
     unsigned char* _data; /* 0x10 igMemoryRefMetaField of igUnsignedCharMetaField */
@@ -85,7 +85,7 @@ public:
             func_0013A370(this, _count, elementSize());
         }
     }
-    virtual int vfunc54() { return sizeof(T); } /* 0x54 */
+    virtual int getElementSize() { return sizeof(T); } /* 0x54 */
     /* hand: alch133, alch208. Stores value at index when the list holds that index (inlined in
        igCallStackTracer::vfunc58). igIntList has its own by-value set (alch211), which
        func_001FE350 and igCallStackTable::vfunc70 need; vfunc58 needs this const T& one. */

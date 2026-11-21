@@ -4840,7 +4840,7 @@ void func_0010FBB0() {
 void func_0010FC10() {
 }
 
-/* igTDataList<igObject*>::vfunc44 (include/alchemy/igDataList.h): MWCC emits template members
+/* igTDataList<igObject*>::clean (include/alchemy/igDataList.h): MWCC emits template members
    after the file's functions, the original has it here (end of an original file). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC20);
 

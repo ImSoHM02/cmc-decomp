@@ -109,11 +109,11 @@ typedef struct IntList IntList;
 /* The object at a stage entry's 0x11C (0x20 bytes from operator_new, actor_make_lists): two
  * IntLists built by int_list_pair_init and destroyed by int_list_pair_delete; stage_update
  * passes it to the empty func_003250B0. The rest is not read. */
-typedef struct UnkLists337 {
+typedef struct IntListPair {
     /* 0x00 */ IntList first;
     /* 0x08 */ IntList second;
     /* 0x10 */ char pad10[0x10];
-} UnkLists337;
+} IntListPair;
 
 /* The object at a stage entry's 0xB0, held by reference (game_32E630's entry destructor releases it):
  * a matrix at 0x20 (game_3A63C0). */
@@ -163,7 +163,7 @@ struct StageEntry {
     /* 0x10C */ struct EntryLightSet *lights; /* game/light.h; lightset_clear_anims (game_2AB7A0), game_32E630 and game_337FF0 */
     /* 0x110 */ char pad110[8];
     /* 0x118 */ s32 (*follow)(Pose *pose, StageEntry *leader);
-    /* 0x11C */ UnkLists337 *lists; /* made by actor_make_lists (game_337FF0) */
+    /* 0x11C */ IntListPair *lists; /* made by actor_make_lists (game_337FF0) */
     /* 0x120 */ char unk120[4]; /* entry_link_next takes its address */
     /* 0x124 */ StageEntry *prev;
     /* 0x128 */ StageEntry *next;

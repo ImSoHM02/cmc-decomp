@@ -15,10 +15,10 @@ class igLongMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igLongMetaField)
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
-    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
-    virtual int vfunc64(); /* 0x64 override; signature from igMetaField */
-    virtual int vfuncD8(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */
-    virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_0014DD40 (vtab2) */
+    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
+    virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */
+    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */
+    virtual igStringRef valueToString(void* value, int arg); /* DC: func_0014DD40 (vtab2) */
 };
 
 #endif

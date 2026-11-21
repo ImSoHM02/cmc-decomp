@@ -383,7 +383,7 @@ extern "C" void effect_list_set_value(EffectList *list, s32 id, f32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", effect_list_set_value);
 #endif
 
-/* Builds the two int lists of game_337FF0's UnkLists337 at 0x00 and 0x08; returns p. The second
+/* Builds the two int lists of game_337FF0's IntListPair at 0x00 and 0x08; returns p. The second
  * argument is not used. */
 #ifdef NON_MATCHING
 void *int_list_pair_init(void *p, void *scene) {

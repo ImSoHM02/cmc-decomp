@@ -31,7 +31,7 @@ alchemy/alchemy_1169E0	func_00165FC0	struct		41
 alchemy/alchemy_1169E0	func_0016C120	slot		42
 alchemy/alchemy_1169E0	func_0015BE60	sched		43
 alchemy/alchemy_1169E0	func_00161F10	stack		44
-alchemy/alchemy_1169E0	vfunc7C__11igMediaFileFv	colour		45
+alchemy/alchemy_1169E0	getc__11igMediaFileFv	colour		45
 alchemy/alchemy_1169E0	func_0013DE50	sched		46
 alchemy/alchemy_1169E0	func_0013A970	struct		47
 alchemy/alchemy_1169E0	vfunc54__13igStringTableFPCc	slot		48
@@ -358,7 +358,7 @@ alchemy/alchemy_1169E0	func_0013A500,func_0013A800	struct		369
 alchemy/alchemy_1169E0	vfunc58__19igPsx2ThreadManagerFP8igThread	colour		370
 alchemy/alchemy_1169E0	func_00146750	struct		371
 alchemy/alchemy_1169E0	vfuncA4__20igMemoryRefMetaFieldFP8igObjectP11igDirectory	slot		372
-alchemy/alchemy_1169E0	vfuncDC__14igIntMetaFieldFPvi	struct		373
+alchemy/alchemy_1169E0	valueToString__14igIntMetaFieldFPvi	struct		373
 alchemy/alchemy_1169E0	vfunc160__17igArenaMemoryPoolFP12igMemoryPool,vfunc160__18igMallocMemoryPoolFP12igMemoryPool	struct		374
 alchemy/alchemy_1169E0	vfunc9C__17igRawRefMetaFieldFP8igObjectiPCc	slot		375
 alchemy/alchemy_1169E0	vfuncAC__18igMallocMemoryPoolFP16igMemoryPoolInfo	stack		376
@@ -576,7 +576,7 @@ alchemy_23DC20 (alch168)	ig_ps2_microcode_upload	struct		587
 alchemy_241750 (alch152)	func_00241C40	sched		588
 alchemy_23DC20 (alch151)	func_002412A0	sched		589
 alchemy_251940 (alch151)	func_002525C0	struct		590
-alchemy/alchemy_1169E0	vfunc94__11igMediaFileFv	slot		591
+alchemy/alchemy_1169E0	tell__11igMediaFileFv	slot		591
 alchemy/alchemy_1169E0	func_0017FB50,func_0017FC20	slot		592
 alchemy/alchemy_1169E0	func_00189B90	type		593
 alchemy/alchemy_1169E0	vfunc5C__11igPsx2MediaFiRC11igStringRefi	colour		594
@@ -622,7 +622,7 @@ alchemy/alchemy_1911B0	func_001BEC20	type		633
 alchemy/alchemy_1911B0	vfunc420__15igVisualContextFiUi	struct		634
 alchemy/alchemy_1DDC30	func_001FE350	slot		635
 alchemy/alchemy_1DDC30	func_0021D1D0	colour		636
-alchemy/alchemy_1169E0	vfunc94__11igMediaFileFv	slot		637
+alchemy/alchemy_1169E0	tell__11igMediaFileFv	slot		637
 alchemy/alchemy_1169E0	vfunc74__25igObjectRefArrayMetaFieldFP8igObject	colour		638
 alchemy/alchemy_1169E0	ig_arena_memory_pool_check_heap_block	colour		639
 alchemy/alchemy_1169E0	func_0015FAE0	type		640
@@ -751,7 +751,7 @@ alchemy/alchemy_1911B0	vfunc41C__15igVisualContextFPP8igObjectUiPCc	type		762
 alchemy/alchemy_1911B0	vfunc400__19igPsx2VisualContextFv	stack		763
 alchemy/alchemy_1169E0	func_00160060	colour		764
 alchemy/alchemy_1169E0	func_0016F880	struct		765
-alchemy/alchemy_1169E0	vfunc54__10igPsx2FileFQ26igFile8OpenMode	slot		766
+alchemy/alchemy_1169E0	open__10igPsx2FileFQ26igFile8OpenMode	slot		766
 alchemy/alchemy_1169E0	func_0015E830	slot		767
 alchemy/alchemy_1169E0	func_00173680	slot		768
 alchemy/alchemy_1169E0	vfuncF0	colour		769

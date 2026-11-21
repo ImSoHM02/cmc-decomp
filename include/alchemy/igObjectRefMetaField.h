@@ -25,7 +25,7 @@ public:
     virtual void vfunc70(igObject* object); /* 0x70 */ /* hand: alch20 */
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void vfunc58(igObject* object, void* value); /* 0x58 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void destruct(); /* 2C: func_00162FE0 (vtab2) */
     virtual void construct(); /* 28: func_00163010 (vtab2) */
     virtual void vfunc9C(igObject* object, int recurse, const char* indent); /* 9C: func_00163650 (vtab2) */

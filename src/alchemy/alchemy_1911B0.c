@@ -11,7 +11,7 @@
 #include "common.h"
 /* First, so that igTObjectList<igVertexData> is instantiated before the custom state lists:
    MWCC 3.0b52 emits a template's members at the file's end, in reverse order of instantiation
-   (link1), and the original has igTObjectList<igVertexData>::vfunc58 last (0x1C9810). */
+   (link1), and the original has igTObjectList<igVertexData>::getElementMeta last (0x1C9810). */
 #include "alchemy/igVertexDataList.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
@@ -3040,7 +3040,7 @@ extern "C" void func_00196B20() {
 }
 
 /* The field takes 12 bytes (an enum and two ints). */
-unsigned short igTrackedElementMetaField::vfunc5C() {
+unsigned short igTrackedElementMetaField::getTypeSize() {
     return 12;
 }
 
@@ -5069,14 +5069,14 @@ extern "C" bool func_0019E840(igClut* clut, const char* name) {
         func_00160D80(clut, clut->_pData);
     }
     clut->_pData = NULL;
-    if (!file->vfunc5C(name, D_00434710)) {
+    if (!file->open(name, D_00434710)) {
         return false;
     }
     clut->_pData = (unsigned char*)func_00160BE0(clut, 0x400, 0x80);
     unsigned int i = 0;
     unsigned char* entry = clut->_pData;
     for (; i < 0x100; i++) {
-        file->vfunc64(entry, 1, 3);
+        file->read(entry, 1, 3);
         entry[3] = 0xFF;
         entry += 4;
     }
@@ -5967,14 +5967,14 @@ bool igImage::vfuncA8(igFile* file) {
     unsigned int bitsBlu;
     unsigned int bitsAlpha;
     unsigned int bitsDepth;
-    file->vfunc64(&_imageSize, 4, 1);
-    file->vfunc64(&_pz, 4, 1);
-    file->vfunc64(&_px, 4, 1);
-    file->vfunc64(&_py, 4, 1);
+    file->read(&_imageSize, 4, 1);
+    file->read(&_pz, 4, 1);
+    file->read(&_px, 4, 1);
+    file->read(&_py, 4, 1);
     _ps = 1;
     _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
     _localImage = true;
-    file->vfunc64(_pImage, 1, _imageSize);
+    file->read(_pImage, 1, _imageSize);
     file->vfunc60();
     switch (_pz) {
     case 1:
@@ -6026,12 +6026,12 @@ extern "C" bool func_001A2180(igImage* image, igFile* file) {
     unsigned int bitsAlpha;
     unsigned int bitsDepth;
     if (image->vfunc98(file) == false) {
-        file->vfunc64(&image->_imageSize, 4, 1);
-        file->vfunc64(&image->_px, 4, 1);
-        file->vfunc64(&image->_py, 4, 1);
-        file->vfunc64(&image->_pz, 4, 1);
-        file->vfunc64(&image->_ps, 4, 1);
-        file->vfunc64(&bits, 4, 1);
+        file->read(&image->_imageSize, 4, 1);
+        file->read(&image->_px, 4, 1);
+        file->read(&image->_py, 4, 1);
+        file->read(&image->_pz, 4, 1);
+        file->read(&image->_ps, 4, 1);
+        file->read(&bits, 4, 1);
         image->_bitsRed = bits >> 24 & 0xFF;
         image->_bitsGrn = bits >> 16 & 0xFF;
         image->_bitsBlu = bits >> 8 & 0xFF;
@@ -6039,11 +6039,11 @@ extern "C" bool func_001A2180(igImage* image, igFile* file) {
         image->_bitsDepth = 0;
         image->_bitsIdx = 0;
         image->_bitsInt = 0;
-        file->vfunc64(&skipped, 4, 1);
-        file->vfunc64(&skipped, 4, 1);
+        file->read(&skipped, 4, 1);
+        file->read(&skipped, 4, 1);
         image->_pImage = (unsigned char*)func_00160BE0(image, image->_imageSize, 0x80);
         image->_localImage = true;
-        file->vfunc64(image->_pImage, 1, image->_imageSize);
+        file->read(image->_pImage, 1, image->_imageSize);
         file->vfunc60();
         image->_pfmt = func_001A3380(image->_pz);
     }
@@ -6106,10 +6106,10 @@ bool igImage::vfunc7C(const char* name) {
     }
     igRef<igFile> file(igFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
     unsigned int magic;
-    if (!file->vfunc5C(name, D_00434710)) {
+    if (!file->open(name, D_00434710)) {
         return false;
     }
-    file->vfunc64(&magic, 4, 1);
+    file->read(&magic, 4, 1);
     switch (magic) {
     case 0x1F295FF4:
     case 0xF45F291F:
@@ -10369,7 +10369,7 @@ void func_001B03A0(void* png, void* data) {
 /* libpng read callback of igFileImagePng: reads length bytes from the igFile set as the PNG's io
    pointer. */
 void func_001B03B0(void* png, unsigned char* data, unsigned int length) {
-    ((igFile*)png_get_io_ptr(png))->vfunc64(data, 1, length);
+    ((igFile*)png_get_io_ptr(png))->read(data, 1, length);
 }
 
 /* libpng error callback of igFileImagePng; empty. */
@@ -10597,10 +10597,10 @@ bool igFileImagePng::vfunc7C(const char* name) {
     }
     _pImage = NULL;
     _file = igFile::instantiateFromPool(func_00160E30(this));
-    if (!_file->vfunc5C(name, D_00434710)) {
+    if (!_file->open(name, D_00434710)) {
         return func_001B0490(this, NULL, NULL, NULL, NULL, NULL, false, true);
     }
-    _file->vfunc64(sig, 1, 4);
+    _file->read(sig, 1, 4);
     bool isPng = !png_sig_cmp(sig, 0, 4);
     if (!isPng) {
         return func_001B0490(this, NULL, NULL, NULL, NULL, NULL, false, true);
@@ -10790,7 +10790,7 @@ extern "C" bool func_001B1360(igTgaLoader* loader, bool result) {
 /* Reads up to 1024 bytes of the file into the row buffer; returns 0 at the end of the file, 1
    otherwise. */
 extern "C" int func_001B1420(igTgaLoader* loader) {
-    int count = loader->_file->vfunc64(loader->_tempRow, 1, 0x400);
+    int count = loader->_file->read(loader->_tempRow, 1, 0x400);
     if (count == 0) {
         return 0;
     }
@@ -10958,10 +10958,10 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
     igRef<igFile>::release(_file);
     clut = NULL;
     opaque = 1;
-    if (!_file->vfunc5C(path->getString(), D_00434710)) {
+    if (!_file->open(path->getString(), D_00434710)) {
         return func_001B1360(this, false);
     }
-    _file->vfunc64(&header, 1, sizeof(UnkTgaHeader));
+    _file->read(&header, 1, sizeof(UnkTgaHeader));
     ((unsigned char*)&width)[0] = header.width[0];
     ((unsigned char*)&width)[1] = header.width[1];
     ((unsigned char*)&height)[0] = header.height[0];
@@ -10989,15 +10989,15 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
         _bCount = 0;
         _bType = 0;
     }
-    _file->vfunc90(idLength + 18, 0);
+    _file->seek(idLength + 18, 0);
     if (mapType && mapLength > 0) {
         _palette = (unsigned char*)func_00160BE0(this, mapLength * 4, 0x80);
         int mapSize = mapLength * mapBytes;
         _tempMap = (unsigned char*)func_00160BE0(this, mapSize, 0x80);
         if (mapStart > 0) {
-            _file->vfunc90(mapStart, 1);
+            _file->seek(mapStart, 1);
         }
-        _file->vfunc64(_tempMap, 1, mapSize);
+        _file->read(_tempMap, 1, mapSize);
         unsigned char* src = _tempMap;
         unsigned char* dst = _palette;
         if (flags & 1) {
@@ -11057,13 +11057,13 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
         switch (kind) {
         case 1:
         case 6:
-            _file->vfunc64(line, 1, width);
+            _file->read(line, 1, width);
             break;
         case 2: {
             int i;
             unsigned char* dst;
             unsigned char* src;
-            _file->vfunc64(_tempRow, 1, _sbpr);
+            _file->read(_tempRow, 1, _sbpr);
             src = _tempRow;
             dst = line;
             for (i = 0; i < width; i++) {
@@ -11077,7 +11077,7 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
             unsigned short* p;
             unsigned int v;
             int i;
-            _file->vfunc64(line, 1, _sbpr);
+            _file->read(line, 1, _sbpr);
             p = (unsigned short*)line;
             for (i = 0; i < width; i++) {
                 v = *p;
@@ -11095,7 +11095,7 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
             break;
         }
         case 4: {
-            _file->vfunc64(line, 1, _sbpr);
+            _file->read(line, 1, _sbpr);
             unsigned char* p = line;
             for (int i = 0; i < width; i++) {
                 unsigned char t = p[0];
@@ -11108,7 +11108,7 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
         case 5: {
             unsigned int* p;
             unsigned int v;
-            _file->vfunc64(line, 1, _sbpr);
+            _file->read(line, 1, _sbpr);
             p = (unsigned int*)line;
             for (int i = 0; i < width; i++) {
                 v = *p;
@@ -13074,12 +13074,12 @@ bool igPsx2Image::vfunc94(const char* name) {
 bool igPsx2Image::vfunc98(igFile* file) {
     int skipped;
     unsigned int bits;
-    file->vfunc64(&_imageSize, 4, 1);
-    file->vfunc64(&_px, 4, 1);
-    file->vfunc64(&_py, 4, 1);
-    file->vfunc64(&_pz, 4, 1);
-    file->vfunc64(&_ps, 4, 1);
-    file->vfunc64(&bits, 4, 1);
+    file->read(&_imageSize, 4, 1);
+    file->read(&_px, 4, 1);
+    file->read(&_py, 4, 1);
+    file->read(&_pz, 4, 1);
+    file->read(&_ps, 4, 1);
+    file->read(&bits, 4, 1);
     _bitsRed = bits >> 24 & 0xFF;
     _bitsGrn = bits >> 16 & 0xFF;
     _bitsBlu = bits >> 8 & 0xFF;
@@ -13087,11 +13087,11 @@ bool igPsx2Image::vfunc98(igFile* file) {
     _bitsIdx = 0;
     _bitsInt = 0;
     _bitsDepth = 0;
-    file->vfunc64(&skipped, 4, 1);
-    file->vfunc64(&skipped, 4, 1);
+    file->read(&skipped, 4, 1);
+    file->read(&skipped, 4, 1);
     _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
     _localImage = true;
-    file->vfunc64(_pImage, 1, _imageSize);
+    file->read(_pImage, 1, _imageSize);
     file->vfunc60();
     _pfmt = func_001A3380(_pz);
     _order = 0x66;
@@ -13107,18 +13107,18 @@ int igPsx2Image::vfunc9C(igFile* file) {
     func_001A37D0(image);
     int word = 0x312A57F2;
     unsigned int bits;
-    file->vfunc6C(&word, 4, 1);
-    file->vfunc6C(&_imageSize, 4, 1);
-    file->vfunc6C(&_px, 4, 1);
-    file->vfunc6C(&_py, 4, 1);
-    file->vfunc6C(&_pz, 4, 1);
-    file->vfunc6C(&_ps, 4, 1);
+    file->write(&word, 4, 1);
+    file->write(&_imageSize, 4, 1);
+    file->write(&_px, 4, 1);
+    file->write(&_py, 4, 1);
+    file->write(&_pz, 4, 1);
+    file->write(&_ps, 4, 1);
     bits = _bitsRed << 24 | _bitsGrn << 16 | _bitsBlu << 8 | _bitsAlpha;
-    file->vfunc6C(&bits, 4, 1);
+    file->write(&bits, 4, 1);
     word = 0;
-    file->vfunc6C(&word, 4, 1);
-    file->vfunc6C(&word, 4, 1);
-    file->vfunc6C(image->_pImage, 1, _imageSize);
+    file->write(&word, 4, 1);
+    file->write(&word, 4, 1);
+    file->write(image->_pImage, 1, _imageSize);
     file->vfunc60();
     igRef<igFile>::release(file);
     return 1;
@@ -13137,14 +13137,14 @@ bool igPsx2Image::vfuncA8(igFile* file) {
     unsigned int bitsBlu;
     unsigned int bitsAlpha;
     unsigned int bitsDepth;
-    file->vfunc64(&_imageSize, 4, 1);
-    file->vfunc64(&_pz, 4, 1);
-    file->vfunc64(&_px, 4, 1);
-    file->vfunc64(&_py, 4, 1);
+    file->read(&_imageSize, 4, 1);
+    file->read(&_pz, 4, 1);
+    file->read(&_px, 4, 1);
+    file->read(&_py, 4, 1);
     _ps = 1;
     _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
     _localImage = true;
-    file->vfunc64(_pImage, 1, _imageSize);
+    file->read(_pImage, 1, _imageSize);
     file->vfunc60();
     _pfmt = func_001A3380(_pz);
     func_001A3B40(this);
@@ -18430,7 +18430,7 @@ void igPsx2VertexStream::vfunc58(igVertexStreamAccess* access) {
         igRef<igVertexData> vdata(func_001A8850(_vertexDataList, access->_componentType, access->_componentIndex));
         int elementSize;
         unsigned int size = vdata->_componentSize;
-        elementSize = vdata->_data->vfunc54();
+        elementSize = vdata->_data->getElementSize();
         int stride = elementSize * size;
         access->_data = vdata->_data->_data + access->_first * stride;
         access->_stride = stride;

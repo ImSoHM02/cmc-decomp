@@ -1842,6 +1842,6 @@ igMetaObject* igEventProducer::getMeta() {
     return _Meta;
 }
 
-/* 0x191160 igTObjectList<igController>::vfunc58, 0x191170 <igEventProducer>::vfunc58
-   (include/alchemy/igObjectList.h) and 0x191180 igTDataStack<igObject*>::vfunc44: MWCC emits
+/* 0x191160 igTObjectList<igController>::getElementMeta, 0x191170 <igEventProducer>::vfunc58
+   (include/alchemy/igObjectList.h) and 0x191180 igTDataStack<igObject*>::clean: MWCC emits
    these template members after the file's functions, in this order (lane link1). */

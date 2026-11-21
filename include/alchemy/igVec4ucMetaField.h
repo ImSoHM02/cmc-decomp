@@ -14,11 +14,11 @@
 class igVec4ucMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igVec4ucMetaField)
-    virtual int vfuncD8(void* value, const char* string, int arg); /* 0xD8 */ /* hand: alch6 */
-    virtual int vfunc64(); /* 0x64 */ /* hand: alch6 */
-    virtual unsigned short vfunc5C(); /* 0x5C */ /* hand: alch6 */
+    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 */ /* hand: alch6 */
+    virtual int getTypeAlignment(); /* 0x64 */ /* hand: alch6 */
+    virtual unsigned short getTypeSize(); /* 0x5C */ /* hand: alch6 */
     virtual igMetaField* vfunc54(); /* 0x54 */ /* hand: alch6 */
-    virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_001D7ED0 (vtab2) */
+    virtual igStringRef valueToString(void* value, int arg); /* DC: func_001D7ED0 (vtab2) */
 };
 
 #endif

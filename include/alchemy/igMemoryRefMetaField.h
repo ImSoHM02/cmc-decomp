@@ -20,7 +20,7 @@ class igMemoryRefMetaField : public igRefMetaField {
 public:
     IG_DECLARE_META(igMemoryRefMetaField)
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void vfunc74(igObject* object); /* 74: func_0015AED0 (vtab2) */ /* hand: sig20 */
     virtual void vfunc78(igObject* object); /* 78: func_0015AFA0 (vtab2) */ /* hand: sig11 */
     virtual void vfunc68(igObject* object); /* 68: func_0015B180 (vtab2) */

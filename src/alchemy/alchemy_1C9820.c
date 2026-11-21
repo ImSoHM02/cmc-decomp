@@ -14,8 +14,8 @@
    order the original's tail shows: MWCC 3.0b52 emits every igTDataList vfunc54 in reverse
    order of instantiation, then the igTObjectList members in reverse order of instantiation,
    then every vfunc44 in the vfunc54s' reverse (tmpl1). The original runs from
-   igTDataList<igMatrix44f>::vfunc54 (0x1DD7C0) through igTObjectList<igVec3fList>, <igRay>,
-   <igVolume> (0x1DD8D0-0x1DD8F0) to igTDataList<igMatrix44f>::vfunc44 (0x1DDC00). The
+   igTDataList<igMatrix44f>::getElementSize (0x1DD7C0) through igTObjectList<igVec3fList>, <igRay>,
+   <igVolume> (0x1DD8D0-0x1DD8F0) to igTDataList<igMatrix44f>::clean (0x1DDC00). The
    static lists' addresses (0x472758-0x4727B0) are in the same order as the function lists'
    includes. */
 #include "alchemy/igIntersectionFunctionList.h"
@@ -3600,35 +3600,35 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5100);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D55A0);
 
 /* Each element is _size / 4 floats, handed to igFloatMetaField's instance. */
-void igMatrix44fMetaField::vfuncC8(void* data, int count) {
+void igMatrix44fMetaField::endianSwap(void* data, int count) {
     unsigned int floats = _size / sizeof(float);
     if (!D_0046FF28) {
         igFloatMetaField::registerClass();
     }
-    D_0046FF28->vfuncC8(data, count * floats);
+    D_0046FF28->endianSwap(data, count * floats);
 }
 
 /* Reads the value from a string (0x1D55A0 parses the components). */
-int igMatrix44fMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igMatrix44fMetaField::valueFromString(void* value, const char* string, int arg) {
     return func_001D55A0(string, value, 0x10, 4, true);
 }
 
 /* Slot 0xDC: prints the matrix's sixteen floats with sprintf and returns the text as a pooled
    string. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", vfuncDC__20igMatrix44fMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", valueToString__20igMatrix44fMetaFieldFPvi);
 
 /* Slot 0x5C: the value size, 0x40 bytes. */
-unsigned short igMatrix44fMetaField::vfunc5C() {
+unsigned short igMatrix44fMetaField::getTypeSize() {
     return 0x40;
 }
 
 /* Sets an igMatrix44fMetaField's default value (slot 0x84 copies it). */
 extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f& value) {
-    field->vfunc84(&value);
+    field->setDefaultValue(&value);
 }
 
 /* Slot 0x64: the value alignment, 16 bytes. */
-int igMatrix44fMetaField::vfunc64() {
+int igMatrix44fMetaField::getTypeAlignment() {
     return 0x10;
 }
 
@@ -4322,126 +4322,126 @@ extern "C" void func_001D7980(igSphere* sphere, igVec3f* center) {
 }
 
 /* Each element is _size / 4 floats, handed to igFloatMetaField's instance. */
-void igVec2fMetaField::vfuncC8(void* data, int count) {
+void igVec2fMetaField::endianSwap(void* data, int count) {
     unsigned int floats = _size / sizeof(float);
     if (!D_0046FF28) {
         igFloatMetaField::registerClass();
     }
-    D_0046FF28->vfuncC8(data, count * floats);
+    D_0046FF28->endianSwap(data, count * floats);
 }
 
 /* Reads the value from a string (0x1D55A0 parses the components). */
-int igVec2fMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igVec2fMetaField::valueFromString(void* value, const char* string, int arg) {
     return func_001D55A0(string, value, 2, 4, true);
 }
 
 /* Slot 0xDC: prints the two floats with sprintf and returns the text as a pooled string. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", vfuncDC__16igVec2fMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", valueToString__16igVec2fMetaFieldFPvi);
 
 /* Slot 0x5C: the value size, 8 bytes. */
-unsigned short igVec2fMetaField::vfunc5C() {
+unsigned short igVec2fMetaField::getTypeSize() {
     return 0x8;
 }
 
 /* Slot 0x64: the value alignment, 16 bytes. */
-int igVec2fMetaField::vfunc64() {
+int igVec2fMetaField::getTypeAlignment() {
     return 0x10;
 }
 
 /* Each element is _size / 4 floats, handed to igFloatMetaField's instance. */
-void igVec3fMetaField::vfuncC8(void* data, int count) {
+void igVec3fMetaField::endianSwap(void* data, int count) {
     unsigned int floats = _size / sizeof(float);
     if (!D_0046FF28) {
         igFloatMetaField::registerClass();
     }
-    D_0046FF28->vfuncC8(data, count * floats);
+    D_0046FF28->endianSwap(data, count * floats);
 }
 
 /* Reads the value from a string (0x1D55A0 parses the components). */
-int igVec3fMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igVec3fMetaField::valueFromString(void* value, const char* string, int arg) {
     return func_001D55A0(string, value, 3, 4, true);
 }
 
 /* Slot 0xDC: prints the three floats with sprintf and returns the text as a pooled string. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", vfuncDC__16igVec3fMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", valueToString__16igVec3fMetaFieldFPvi);
 
 /* Slot 0x5C: the value size, 12 bytes. */
-unsigned short igVec3fMetaField::vfunc5C() {
+unsigned short igVec3fMetaField::getTypeSize() {
     return 0xC;
 }
 
 /* Sets an igVec3fMetaField's default value. */
 extern "C" void func_001D7C70(igMetaField* field, const igVec3f* value) {
-    field->vfunc84(value);
+    field->setDefaultValue(value);
 }
 
 /* Slot 0x64: the value alignment, 16 bytes. */
-int igVec3fMetaField::vfunc64() {
+int igVec3fMetaField::getTypeAlignment() {
     return 0x10;
 }
 
 /* Slot 0xC8: passes `count` arrays on to the igVec4f meta-field instance's slot 0xC8 as `count *
    _num` vectors. */
-void igVec4fArrayMetaField::vfuncC8(void* data, int count) {
+void igVec4fArrayMetaField::endianSwap(void* data, int count) {
     int num = _num;
     if (!D_004725A0) {
         igVec4fMetaField::registerClass();
     }
-    D_004725A0->vfuncC8(data, count * num);
+    D_004725A0->endianSwap(data, count * num);
 }
 
 /* Slot 0x5C: the value size, `_num` igVec4fs. */
-unsigned short igVec4fArrayMetaField::vfunc5C() {
+unsigned short igVec4fArrayMetaField::getTypeSize() {
     return _num * sizeof(igVec4f);
 }
 
 /* Each element is _size / 4 floats, handed to igFloatMetaField's instance. */
-void igVec4fMetaField::vfuncC8(void* data, int count) {
+void igVec4fMetaField::endianSwap(void* data, int count) {
     unsigned int floats = _size / sizeof(float);
     if (!D_0046FF28) {
         igFloatMetaField::registerClass();
     }
-    D_0046FF28->vfuncC8(data, count * floats);
+    D_0046FF28->endianSwap(data, count * floats);
 }
 
 /* Reads the value from a string (0x1D55A0 parses the components). */
-int igVec4fMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igVec4fMetaField::valueFromString(void* value, const char* string, int arg) {
     return func_001D55A0(string, value, 4, 4, true);
 }
 
 /* Slot 0xDC: prints the four floats with sprintf and returns the text as a pooled string. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", vfuncDC__16igVec4fMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", valueToString__16igVec4fMetaFieldFPvi);
 
 /* Slot 0x5C: the value size, 16 bytes. */
-unsigned short igVec4fMetaField::vfunc5C() {
+unsigned short igVec4fMetaField::getTypeSize() {
     return 0x10;
 }
 
 /* Sets an igVec4fMetaField's default value. */
 extern "C" void func_001D7E90(igMetaField* field, const igVec4f* value) {
-    field->vfunc84(value);
+    field->setDefaultValue(value);
 }
 
 /* Slot 0x64: the value alignment, 16 bytes. */
-int igVec4fMetaField::vfunc64() {
+int igVec4fMetaField::getTypeAlignment() {
     return 0x10;
 }
 
 /* Reads the value from a string (0x1D55A0 parses the components). */
-int igVec4ucMetaField::vfuncD8(void* value, const char* string, int arg) {
+int igVec4ucMetaField::valueFromString(void* value, const char* string, int arg) {
     return func_001D55A0(string, value, 4, 1, false);
 }
 
 /* Slot 0xDC: prints the four bytes with sprintf and returns the text as a pooled string. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", vfuncDC__17igVec4ucMetaFieldFPvi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", valueToString__17igVec4ucMetaFieldFPvi);
 
 /* Slot 0x5C: the value size, 4 bytes. */
-unsigned short igVec4ucMetaField::vfunc5C() {
+unsigned short igVec4ucMetaField::getTypeSize() {
     return 0x4;
 }
 
 /* Slot 0x64: the value alignment, 1 byte. */
-int igVec4ucMetaField::vfunc64() {
+int igVec4ucMetaField::getTypeAlignment() {
     return 0x1;
 }
 

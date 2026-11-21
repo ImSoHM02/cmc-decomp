@@ -92,7 +92,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00204FC0` 100 B, 97.8%; asweep1; handoff/asweep1.md:20
 - `__ct__7igGroupFv` 92 B, 100.0%; alch212, ctor2; handoff/ctor2.md:22
 
-### alchemy/alchemy_1169E0 (71, 66408 bytes)
+### alchemy/alchemy_1169E0 (68, 65416 bytes)
 - `func_001742A0` 11920 B; aread12; handoff/aread12.md:7
 - `func_00171D80` 6400 B; aread12, sig23; handoff/sig23.md:27
 - `vfunc60__14igEventTrackerFP13igEventRecordi` 4372 B, 99.4%; rename40, rename41; handoff/rename41.md:20
@@ -113,7 +113,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00167610` 868 B, 97.5%; alch252, aread12, nulldef; handoff/nulldef.md:27
 - `func_001689F0` 844 B, 99.1%; alch252, aread12; handoff/aread12.md:7
 - `func_00163C10` 796 B, 99.6%; aread10, aread12; handoff/aread12.md:7
-- `vfunc54__10igPsx2FileFQ26igFile8OpenMode` 788 B, commented; alch252; handoff/alch252.md:27
 - `func_0013EA10` 756 B, commented; aread10; handoff/aread10.md:7
 - `func_0013B4D0` 728 B, 98.8%; aread12; handoff/aread12.md:7
 - `func_00164420` 668 B, 90.3%; aread12, stackalch2; handoff/stackalch2.md:7
@@ -154,7 +153,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_0013DE50` 176 B, commented; aread10; handoff/aread10.md:7
 - `func_00162460` 176 B, commented; aread10; handoff/aread10.md:7
 - `func_0015E780` 168 B, commented; aread12; handoff/aread12.md:7
-- `vfunc7C__11igMediaFileFv` 136 B, commented; alch192; handoff/alch192.md:13
 - `func_00167CB0` 104 B, commented; alch239; handoff/alch239.md:22
 - `func_00162050` 100 B, commented; aread10; handoff/aread10.md:7
 - `ig_object_is_of_type` 84 B; ruling alch308; docs/contributing.md:412
@@ -162,7 +160,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_0013F440` 72 B, commented; aread10; handoff/aread10.md:7
 - `func_0015C780` 72 B, commented; aread10; handoff/aread10.md:7
 - `func_00164260` 68 B, commented; alch190, aread10; handoff/aread10.md:7
-- `vfunc94__11igMediaFileFv` 68 B, commented; alch192; handoff/alch192.md:10
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
 
 ### alchemy/alchemy_1911B0 (27, 22520 bytes)
@@ -322,6 +319,12 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_415300_5` 412 B, 94.9%; nearmiss8, views1; handoff/views1.md:25
 - `script_op_4152E0_0` 112 B, 97.0%; game20, nearmiss6; handoff/nearmiss6.md:17
 
+### game/game_2CB350 (4, 4024 bytes)
+- `script_op_board_load` 2092 B; read46; handoff/read46.md:6
+- `script_op_415540_6` 1008 B, commented; game19, read6; handoff/read6.md:8
+- `script_op_actor_add` 684 B, 94.8%; typename6; handoff/typename6.md:15
+- `script_op_415540_8` 240 B, 91.2%, commented; read6; handoff/read6.md:8
+
 ### game/game_337FF0 (7, 3956 bytes)
 - `func_00339E10` 896 B, commented; read15; handoff/read15.md:5
 - `func_0033A450` 784 B, commented; read4, read15, read46; handoff/read46.md:6
@@ -330,11 +333,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00339770` 464 B, commented; read15, read39; handoff/read39.md:7
 - `func_00338EA0` 364 B, commented; bigname10, cdraft7, cdraft8, cdraft9, cdraft10, cdraft11, read15, read34; handoff/read34.md:6
 - `func_0033C4A0` 280 B, commented; read15; handoff/read15.md:5
-
-### game/game_2CB350 (3, 3340 bytes)
-- `script_op_board_load` 2092 B; read46; handoff/read46.md:6
-- `script_op_415540_6` 1008 B, commented; game19, read6; handoff/read6.md:8
-- `script_op_415540_8` 240 B, 91.2%, commented; read6; handoff/read6.md:8
 
 ### game/game_35A5E0 (2, 3132 bytes)
 - `board_make_entries_from_nodes` 2448 B; bigname6; handoff/bigname6.md:14
@@ -747,4 +745,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 34 lines, 31 closed (renamed, applied or gone), 0 with a pending row, 3 open.
 Field proposals: 70 lines, 65 closed, 0 with a pending row, 5 open or to check.
-Open targets: 3833 mentions, 2899 closed (renamed or matched), 332 commented only, 602 open; 481 distinct functions still open.
+Open targets: 3836 mentions, 2904 closed (renamed or matched), 329 commented only, 603 open; 479 distinct functions still open.
