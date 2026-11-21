@@ -43,7 +43,7 @@ public:
     virtual void vfunc78(igObject* object); /* 0x78 clears the field in object (string slots released) */ /* hand: sig11 */
     virtual void vfunc7C(igObject* object); /* 0x7C */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
     virtual void vfunc80(igObject* object); /* 0x80 */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
-    virtual void vfunc84(const void* value); /* 0x84 */ /* hand: alch6 */
+    virtual void vfunc84(const void* value); /* 0x84 setDefaultValue (avname4): sizes _default and copies _size bytes of value into it */ /* hand: alch6 */
     virtual void vfunc88(igObject* object, void* source); /* 0x88 */ /* hand: alch20 */
     virtual void vfunc8C(igObject* object, void* source); /* 0x8C */ /* hand: alch20 */
     virtual void vfunc90(igObject* object, void* source); /* 0x90 */ /* hand: alch20 */
