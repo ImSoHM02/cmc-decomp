@@ -1104,23 +1104,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_song_select_menu);
  * script_op_4594B0_76 jumps when it returns 0 outside two-player mode. What actor 0x158 holds
  * (a sort key of the card lists too) is open, so no name yet. */
 extern "C" {
-void *__ct__9ActorBaseFv(u8 *object);
-void __ct__7IntListFv(void *list);
-void __dt__7IntListFv(void *list, s32 flags);
 void actor_set_level(Actor *actor, s32 level);
 void actor_set_card(Actor *actor, s32 id, s32 arg2);
 extern u8 g_battle_player;
 s32 func_0037C660(void);
 }
-/* func_0037C660's stack actor: the actor (__ct__9ActorBaseFv sets it up) and its info record
- * (script_op_stage_values_load's view in game_37E970). */
-typedef struct UnkActorTemp {
-    /* 0x000 */ char pad000[0x130];
-    /* 0x130 */ ActorInfo *info;
-    /* 0x134 */ char pad134[0xDC];
-    /* 0x210 */ u8 list[0x30];
+/* func_0037C660's stack actor: the actor part (__ct__9ActorBaseFv), the int list behind it (its
+ * destructor runs at each return) and its info record (script_op_459650_33's UnkSortActor). */
+struct UnkActorTemp : ActorBase {
+    /* 0x210 */ IntList list;
+    /* 0x218 */ char pad218[0x28];
     /* 0x240 */ ActorInfo infoData;
-} UnkActorTemp;
+};
 /* A 6-byte row of the table at D_00424160, one per vars.unk149; func_0037C660 reads the u16 at
  * +6 of the row (the first field of the next). */
 typedef struct UnkStageLimit {
@@ -1133,7 +1128,6 @@ extern "C" UnkStageLimit D_00424160[];
 #ifdef NON_MATCHING
 s32 func_0037C660(void) {
     UnkActorTemp tmp;
-    s32 result;
     s32 i;
     s32 side;
     s32 min;
@@ -1141,8 +1135,6 @@ s32 func_0037C660(void) {
     Actor *actor;
     u8 player;
 
-    __ct__9ActorBaseFv((u8 *)&tmp);
-    __ct__7IntListFv(tmp.list);
     player = g_battle_player;
     tmp.info = &tmp.infoData;
     actor = (Actor *)&tmp;
@@ -1168,9 +1160,7 @@ s32 func_0037C660(void) {
                 }
             }
             if (!found) {
-                result = found != 0;
-                __dt__7IntListFv(tmp.list, -1);
-                return result;
+                return found != 0;
             }
         }
     } else {
@@ -1190,9 +1180,7 @@ s32 func_0037C660(void) {
             }
         }
     }
-    result = found != 0;
-    __dt__7IntListFv(tmp.list, -1);
-    return result;
+    return found != 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037C660);
