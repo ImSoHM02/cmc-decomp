@@ -3443,3 +3443,8 @@ rom:0x2B328C reloc:MIPS_HI16 symbol:g_battle_state_copies addend:0x10
 rom:0x2B3290 reloc:MIPS_LO16 symbol:g_battle_state_copies addend:0x10
 rom:0x2B3E64 reloc:MIPS_HI16 symbol:g_battle_state_copies addend:0x10
 rom:0x2B3E68 reloc:MIPS_LO16 symbol:g_battle_state_copies addend:0x10
+
+// sdk.s 0x293D10/0x293DF4: the split paired lui $t1, 0x20 with a later addiu $s3, $s3, 1 (another
+// register) as %hi/%lo(D_00200001); both are constants (lane relocscan3).
+rom:0x193D90 reloc:MIPS_NONE symbol:none
+rom:0x193E74 reloc:MIPS_NONE symbol:none

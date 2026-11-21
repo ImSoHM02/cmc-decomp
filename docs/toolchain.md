@@ -456,6 +456,16 @@ an object with no label of its own (one the code never names) stays a number. Th
   `size:N` makes spimdisasm start a pad symbol at A+N when nothing else labels it
   (`_addOwnedAutocreatedPad`), and a `type:` sets how the data prints, so those lines change
   more than a name when added or removed.
+- (relocscan3) splat 0.50.1 writes `config/undefined_syms_auto.txt` from every referenced symbol
+  it does not count as defined whose type is not `func`, `label`, `jtbl_label` or `alabel`
+  (`write_undefined_syms_auto` in `scripts/split.py`). spimdisasm's in-function labels
+  (`alabel`, a `%hi`/`%lo` target inside a function) and split labels at unaligned byte offsets
+  count as undefined, so the link script assigns them absolute values that override the object's
+  label. A symbol line with `type:label` prints a local `NAME:` (no `.global`) and stays out of
+  the file; one with `type:alabel` (not a spimdisasm special type) starts a new function at that
+  address (`glabel`, "Handwritten function" in hand-written code), and data words equal to it
+  become references. `reloc:MIPS_NONE` on a `lui` prints the plain immediate; on an `addiu`
+  whose pair stays analysed it prints `(0xVALUE & 0xFFFF)`.
 
 ### CodeWarrior C++ name mangling, as rename.py reads and writes it (tools8)
 
