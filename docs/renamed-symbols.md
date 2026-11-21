@@ -4955,3 +4955,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfuncA8__20igObjectRefMetaFieldFP8igObjectP8igObject` | `compare__20igObjectRefMetaFieldFP8igObjectP8igObject` | function | alchemy/alchemy_1169E0 | avname9 |
 | `vfuncA8__14igRefMetaFieldFP8igObjectP8igObject` | `compare__14igRefMetaFieldFP8igObjectP8igObject` | function | alchemy/alchemy_1169E0 | avname9 |
 | `vfuncA8__17igStringMetaFieldFP8igObjectP8igObject` | `compare__17igStringMetaFieldFP8igObjectP8igObject` | function | alchemy/alchemy_1169E0 | avname9 |
+| `D_50AB80` | `_end` | data | data_46E620 | tools9 |

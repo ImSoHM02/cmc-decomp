@@ -299,7 +299,7 @@ func_00279208, func_00279228) takes `type:label`, so it is a local label in sdk.
 `undefined_funcs_auto.txt`. A symbol the linker defines takes `defined:True`, which keeps it
 out of `undefined_syms_auto.txt`; `tools/split.py` then assigns it in `linker/main.ld` right
 after its segment's `SEG_BSS_END = .;` (crt0's `_end` at 0x50AB80, which `_start` clears
-.bss up to and passes to InitHeap; still `D_50AB80` until the merge applies its rename row),
+.bss up to and passes to InitHeap; still `_end` until the merge applies its rename row),
 and stops the split if such a symbol is not at the end of a segment's .bss.
 
 ## Targets

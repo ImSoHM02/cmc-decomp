@@ -33978,17 +33978,17 @@ extern "C" int func_0018AD10() {
 }
 
 extern "C" char _stack_size[]; /* crt0's link-time stack size (0x30000) */
-extern "C" char D_50AB80[];
+extern "C" char _end[];
 /* The Psx2 memory summary: the base summary (func_00185ED0), then the stack (a local's address
    as its top, crt0's _stack_size below it), the free span between slot 0x30's top and the
-   stack's bottom, the heap start D_50AB80, the scratchpad 0x70000000 and its 16 KB. */
+   stack's bottom, the heap start _end, the scratchpad 0x70000000 and its 16 KB. */
 extern "C" void func_0018AD20(igOsServices* self, int* info) {
     char* stack;
     int size;
     int bottom;
     int top;
     char* heap;
-    heap = D_50AB80;
+    heap = _end;
     stack = (char*)&heap;
     size = (int)_stack_size;
     bottom = (int)stack - size;
