@@ -398,12 +398,71 @@ s32 script_op_nop_424320_7(void) {
  * 0x2D8, four bytes each). Returns 0x81. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_items_clear_bit1);
 
-/* Script opcode, pad-driven: 0x10 and 0x40 raise and lower the first byte of the current actor's
- * player record (players[].unk14, 0..100) and refresh battle object 0; 0x20 and 0x80 step the actor's
- * element (0x136, 0..7), copy it to the player's players[].unk11 and reload every live actor's card
- * (actor_set_card mode 2), then jump by the first operand; 0x2000 jumps by the second. Read from
- * m2c only. */
+/* Script opcode, pad-driven (D_00486652): 0x10 and 0x40 raise and lower the current actor's
+ * player's unk14 (0..100) and refresh battle object 0 (returns 0x80); 0x20 and 0x80 step the
+ * current actor's element up or down (0..7, wrapping), copy it to the player's element and reload
+ * the card of every live board actor (actor_set_card mode 2), then set pos to op[0..1] + 2;
+ * 0x2000 sets pos to op[2..3] + 4. Returns 1 after a jump, else 0x80. */
+#ifdef NON_MATCHING
+extern u8 g_current_actor;
+s32 script_op_pad_edit_element(void) {
+    u8 *op = g_script_data.code + g_script_data.pos;
+    s32 side = g_current_actor ? 1 : 0;
+    Actor *actor = &g_board_actors[g_current_actor];
+    Actor *other;
+    s32 i;
+
+    if (D_00486652 & 0x10) {
+        if (g_battle_state.players[side].unk14 < 100) {
+            g_battle_state.players[side].unk14++;
+        }
+        battle_obj_load_msg(g_battle_mgr->objs[0]);
+        g_battle_mgr->objs[0]->flags |= 2;
+    } else if (D_00486652 & 0x40) {
+        if (g_battle_state.players[side].unk14 > 0) {
+            g_battle_state.players[side].unk14--;
+        }
+        battle_obj_load_msg(g_battle_mgr->objs[0]);
+        g_battle_mgr->objs[0]->flags |= 2;
+    } else if (D_00486652 & 0x20) {
+        actor->element++;
+        actor->element &= 7;
+        g_battle_state.players[side].element = actor->element;
+        other = g_board_actors;
+        for (i = 0; i < 0x20; i++, other++) {
+            if (other->flags & 1) {
+                actor_set_card(other, g_battle_state.cards[i].id, 2);
+            }
+        }
+        g_script_data.pos = (s16)(op[1] << 8 | op[0]);
+        g_script_data.pos += 2;
+        return 1;
+    } else if (D_00486652 & 0x80) {
+        if (actor->element != 0) {
+            actor->element--;
+        } else {
+            actor->element = 7;
+        }
+        g_battle_state.players[side].element = actor->element;
+        other = g_board_actors;
+        for (i = 0; i < 0x20; i++, other++) {
+            if (other->flags & 1) {
+                actor_set_card(other, g_battle_state.cards[i].id, 2);
+            }
+        }
+        g_script_data.pos = (s16)(op[1] << 8 | op[0]);
+        g_script_data.pos += 2;
+        return 1;
+    } else if (D_00486652 & 0x2000) {
+        g_script_data.pos = (s16)(op[3] << 8 | op[2]);
+        g_script_data.pos += 4;
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_pad_edit_element);
+#endif
 
 s32 script_op_nop_424320_10(void) {
     return 1;
