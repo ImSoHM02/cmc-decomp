@@ -460,12 +460,17 @@ change. Anything else (a removed line, a new address, a name that changes its qu
 kind of file name, a C function renamed without a symbol line) prints `not a pure rename
 (...)` and splits. Defined functions that cannot be symbol names (`igFoo::bar`, `*name`) are
 left out of the comparison: splat uses that set only to mark symbols of the same name defined.
-Three test rows (`func_002A8B30`, `layer2d_model_init`, `D_003EC720`): `configure.py` 123 s
+<!-- rename: keep -->Three test rows (`func_002A8B30`, `layer2d_model_init`, `D_003EC720`): `configure.py` 123 s
 -> 11 s, then the OK build 21 s. A virtual family of 15 rows on top (`slotfam.py --rows
-resetFields__6igAttrFb ...`, 25 asm files rewritten, 15 renamed): 8 s. Both times `asm/`,
+vfunc30__6igAttrFb ...`<!-- rename: end -->, 25 asm files rewritten, 15 renamed): 8 s. Both times `asm/`,
 `linker/`, `build/split/` and both `undefined_*_auto.txt` were byte-equal to a full split of
-the same inputs. `--split` still splits, and so does undoing a rename (it removes symbol
-lines). `rename.py --apply` also rewrites old names in the docs, these examples included.
+the same inputs. `--split` still splits. Undoing the rename of a seeded `func_` (which removes
+its symbol line) goes in place too (tools7): the name goes back to `func_A` and the seed's
+`func_A` line leaves `undefined_funcs_auto.txt`. <!-- rename: keep -->`func_002A8B30`<!-- rename: end -->
+named and then undone gave `asm/`, `linker/`, `build/split/` and both `undefined_*_auto.txt`
+byte-equal to a full split. A removed data line, or any other removed line, still splits. The
+test rows and the family above are quoted between keep markers, so `rename.py --apply` leaves
+them as written ("Renaming symbols", step 2).
 
 mwccgap assembles each `INCLUDE_ASM` function with its own `as` process; `cc.py` keeps the
 objects in `build/ascache/`, keyed by a hash of the assembler, its flags, `include/mwccgap.inc`
@@ -520,19 +525,27 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    names as whole words in `config/` (except the generated `functions_seed.txt`,
    `sdk_names.txt`, `alchemy_names.txt` and the split's `undefined_*_auto.txt`), `src/`,
    `include/` and the active docs. A splat name without a line in `symbol_addrs.txt` gets one
-   there. A `type` row rewrites the mangled forms too (`__ct__5StageFv` becomes
-   `__ct__5StageFv`). Logs keep the old names; `docs/proposed-names.md` rows are marked
+   there. A `type` row rewrites the mangled forms too (<!-- rename: keep -->`__ct__8UnkStageFv` becomes
+   `__ct__5StageFv`<!-- rename: end -->). Logs keep the old names; `docs/proposed-names.md` rows are marked
    "applied (rename.py)" and `docs/renamed-symbols.md` is written again. The stale
    `build/expected/` and `build/objdiff/` objects of the units whose asm named an old symbol are
    deleted. `--lane` takes a lane or a block name; `--skip-units` leaves out the rows defined
    in, or named by the C or asm of, units that open lanes are still editing.
 
+   An example a doc quotes on purpose (a tool's old and new names, a test row) goes between
+   two HTML comments, `<!-- rename: keep -->` and `<!-- rename: end -->` (tools7). `--apply`
+   leaves the text between them as written, member edits included, and `--check` skips it;
+   only the words `rename: keep` and `rename: end` are matched, so a C comment works the same
+   in a source file, and an opening marker without an end keeps the rest of the file. This
+   section's examples are kept that way.
+
    A `function` row whose old and new names are the same C++ member mangling with another
-   member name (`getResetTime__11igLongTimerFv` to `getResetTime__11igLongTimerFv`) is renamed in
+   member name (<!-- rename: keep -->`vfunc84__11igLongTimerFv` to `getResetTime__11igLongTimerFv`<!-- rename: end -->) is renamed in
    the source too. A virtual keeps one name across its hierarchy, so the member is renamed in
    every class that declares it below the topmost base that declares it (the family): the
    declarations in the class bodies (headers and unit-local classes), `Class::member`
-   definitions and qualified calls, and the calls `obj->member(` / `obj.member(` / `member(`
+   definitions and qualified calls (`Class<Args>::member` and `x->Base::member(` too, tools7),
+   and the calls `obj->member(` / `obj.member(` / `member(`
    whose object's class is in the family or derives from its top. The object's class comes from
    `this`, a local or parameter declaration (`igRef<T>` and `igRef<T>*` too), a field of the
    enclosing class, a global (the file's own declaration first, then a header's), a cast
@@ -545,7 +558,16 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    rows give it several names, when one of its classes has a `member__...` symbol without a
    row, when a family class already has the new name, or when a call's object class is unknown
    and other classes declare the same member (a call inside a `#define` body stays unknown).
-   The build checks the rest: a call left out or renamed wrongly does not compile.
+   A new name that a family class or a base already gives a member function is an overload
+   and goes through (tools7: igMemoryPool's 0xC4 `alloc(size)` beside 0xC8's `alloc(size,
+   align)`) when every `name` in that class body is a declaration whose parameter types
+   rename.py can spell as CodeWarrior mangles them (`unsigned int size, unsigned short align`
+   is `FUiUs`; built-in types, pointers, references, `const` and classes with a body) and none
+   of them, nor of the class's `name__...` symbols, has the family's signature. A field of that
+   name, an inline body or call in the class body, a typedef'd or template parameter, a default
+   argument or the same signature still refuses the family.
+   The build checks the rest: a call left out or renamed wrongly does not compile, and an
+   overload that changes which member a call picks changes the linked bytes.
 
    `python tools/slotfam.py [--unnamed | --named] [--family SYM]` lists these families as
    rename.py sees them (tools5, from avname1's scripts): the introducing class and slot
@@ -558,8 +580,8 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    row with the evidence and an "override of ..." row for every override.
 
    A template instance's members take rows in CodeWarrior's mangled form, the arguments inside
-   the class length (`getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv` to
-   `getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv`, rentool1). The instance belongs to
+   the class length (<!-- rename: keep -->`vfunc58__35igTNonRefCountedObjectList<6igAttr>Fv` to
+   `getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv`<!-- rename: end -->, rentool1). The instance belongs to
    its template's family (`template <class T> class igTObjectList : public igObjectList {` is a
    class body like any other), so the instances, the template body and its base are renamed
    together, and every instance needs a row. Once a family is applied, its own classes carrying
@@ -600,10 +622,13 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    refuses the row. A text hit clang gives to another field refuses the row. clangref1's two
    rows (`ActorBase.cost`, `ScriptState.value`) apply this way; the first such run parses
    every unit (about 30 s, cached in `build/clangast/`).
-3. `python configure.py --split`, `ninja build/SLUS_209.40.ok` (the OK line), then
+3. `python configure.py` (since tools6 a rename needs no `--split`: `tools/split_rename.py`
+   rewrites `asm/` in place), `ninja build/SLUS_209.40.ok` (the OK line), then
    `python tools/fnindex.py`.
 4. `python tools/rename.py --check` lists any applied row's old name still in those files and
-   exits 1. After merging a lane that wrote code with old names, `--apply` converts them (it is
+   exits 1, and an applied member row's old member left in a qualified call or definition
+   (<!-- rename: keep -->`x->igTDataList<igObject*>::vfunc44()`<!-- rename: end --> after slot 0x44 became `clean`, tools7) on a row's
+   class or one derived from it. After merging a lane that wrote code with old names, `--apply` converts them (it is
    idempotent). Each run takes well under a minute (renamefast1: the names a file holds are found
    as whole tokens first, and the member and mangled-name patterns run only near a literal hit).
 

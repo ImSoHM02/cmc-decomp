@@ -22,7 +22,9 @@ also rewrites the C++ mangled forms (`__ct__8UnkStageFv` -> `__ct__5StageFv`, `P
 docs/hard-functions-done.md, handoff/; docs/proposed-names.md gets "applied (rename.py)" in the
 row instead. It then deletes build/expected/UNIT.o and build/objdiff/src/UNIT.c.o of every unit
 whose asm named an old symbol, and writes docs/renamed-symbols.md from the applied rows. Run
-`python configure.py --split`, the build and tools/fnindex.py after it.
+`python configure.py` (tools6: renamed names need no full split), the build and tools/fnindex.py
+after it. Text between the markers `rename: keep` and `rename: end` (an HTML comment each in
+a .md file) is left as written by --apply and skipped by --check, for quoted examples (tools7).
 
 A row counts as applied once its new name is in config/symbol_addrs.txt (function, data) or a
 word in include/ or src/ (type). --apply is idempotent: it re-applies applied rows too, so code
@@ -849,8 +851,17 @@ def _is_w(c):
     return c.isalnum() or c == "_"          # the regex \w of a str pattern
 
 
+# `Class::member`, `Class<Args>::member` (tools7: `x->igTDataList<igObject*>::vfunc44()`), one
+# level of nested arguments (`igTDataList<igRef<igNode> >`); group 1 is the class or template
+QUAL_ARGS = r"(?:\s*<(?:[^<>;(){}]|<[^<>;(){}]*>)*>)?"
+
+
+def qual_re(old_m):
+    return re.compile(r"\b(\w+)" + QUAL_ARGS + r"\s*::\s*(" + re.escape(old_m) + r")\b")
+
+
 def qual_starts(text, j):
-    """The only start a `\\b(\\w+)\\s*::\\s*NAME` match with NAME at j can have."""
+    """The only start a qual_re(NAME) match with NAME at j can have."""
     k = j
     while k > 0 and text[k - 1].isspace():
         k -= 1
@@ -859,6 +870,18 @@ def qual_starts(text, j):
     k -= 2
     while k > 0 and text[k - 1].isspace():
         k -= 1
+    if k > 0 and text[k - 1] == ">":       # template arguments: back over the balanced <...>
+        depth, i = 0, k - 1
+        while i >= 0:
+            depth += {">": 1, "<": -1}.get(text[i], 0)
+            if depth == 0 or text[i] in ";(){}":
+                break
+            i -= 1
+        if i < 0 or depth:
+            return ()
+        k = i
+        while k > 0 and text[k - 1].isspace():
+            k -= 1
     s = k
     while s > 0 and _is_w(text[s - 1]):
         s -= 1
@@ -892,6 +915,80 @@ def finditer_near(pat, text, at, starts):
                         pos = m.end()
                         break
         j += 1
+
+
+MANGLE_BASE = {"void": "v", "bool": "b", "char": "c", "signed char": "Sc", "unsigned char": "Uc",
+               "short": "s", "unsigned short": "Us", "int": "i", "unsigned int": "Ui", "unsigned": "Ui",
+               "long": "l", "unsigned long": "Ul", "long long": "x", "unsigned long long": "Ux",
+               "float": "f", "double": "d", "wchar_t": "w"}
+
+
+def param_sig(params, cl, const=False):
+    """The CodeWarrior mangled signature (`FUiUs`, `CFv`) of a declaration's parameter list
+    (`unsigned int size, unsigned short align`), or None for a type it cannot spell (a typedef,
+    a template, a function pointer, a default argument)."""
+    out = []
+    params = params.strip()
+    for prm in ([] if params in ("", "void") else params.split(",")):
+        if "=" in prm or "(" in prm or "<" in prm or "[" in prm or "..." in prm:
+            return None
+        toks = re.findall(r"\w+|[*&]", prm)
+        quals, words, ptr = "", [], ""
+        for i, w in enumerate(toks):
+            if w in "*&":
+                ptr = ("P" if w == "*" else "R") + ptr
+            elif w == "const":
+                if words and ptr:
+                    return None                 # `T* const`: not spelt here
+                quals = "C"
+            elif w in ("struct", "class"):
+                continue
+            elif not ptr:
+                words.append(w)
+        if len(words) > 1 and " ".join(words) not in MANGLE_BASE:
+            words = words[:-1]                  # the parameter's name
+        base = " ".join(words)
+        if base in MANGLE_BASE:
+            m = MANGLE_BASE[base]
+        elif len(words) == 1 and base in cl.bodies:
+            m = f"{len(base)}{base}"
+        else:
+            return None
+        out.append(ptr + quals + m)
+    return ("C" if const else "") + "F" + ("".join(out) or "v")
+
+
+def overload_clash(cl, k, new_m, sigs, sym_files):
+    """Why class k's own `new_m` blocks giving a family of signatures sigs that name, or None
+    when the new member is an overload (tools7): every `new_m` k's bodies hold is a member
+    function declaration whose signature (spelt from its parameters, param_sig) is known and
+    none of those signatures, nor of k's `new_m__<len>k<sig>` symbols, is one of sigs (the
+    parameter types of the mangled names differ). A field, an inline call, a parameter type
+    param_sig cannot spell or the same signature is a clash."""
+    have = set()
+    pat = re.compile(r"(?<![\w])" + re.escape(new_m) + r"__(\d+)([\w<>,*&]+)")
+    for _p, t in sym_files:
+        for m in (pat.finditer(t) if new_m + "__" in t else ()):
+            parts = member_parts(m.group(0))
+            if parts and class_base(parts[1]) == k:
+                have.add(parts[2])
+    same = sorted(have & sigs)
+    if same:
+        return f"{k} already has a member {new_m} with the same signature ({same[0]})"
+    decl = re.compile(r"(?<![\w.>:])" + re.escape(new_m) + r"\s*\(([^(){};]*)\)\s*(const\b)?\s*(?:=\s*0\s*)?;")
+    word = re.compile(r"\b" + re.escape(new_m) + r"\b")
+    for p, s, e in cl.bodies.get(k, ()):
+        body = COMMENT.sub(lambda c: " " * len(c.group(0)), (_TEXTS[p] if p in _TEXTS else rd_cache(p))[s:e])
+        found = list(decl.finditer(body))
+        if len(found) != len(word.findall(body)):
+            return f"{k} already has a member {new_m}"      # a field, an inline body, a call
+        for m in found:
+            sig = param_sig(m.group(1), cl, bool(m.group(2)))
+            if sig is None:
+                return f"{k} already has a member {new_m} ({m.group(1).strip()}: signature not known)"
+            if sig in sigs:
+                return f"{k} already has a member {new_m} with the same signature ({sig})"
+    return None
 
 
 def member_edits(todo, texts, skip=()):
@@ -949,12 +1046,13 @@ def member_edits(todo, texts, skip=()):
             # the new name (re-applying converts old-name code merged later); only a base
             # above the family that has it is a clash
             done = any(r.get("applied") for r in f["rows"])
+            sigs = {member_parts(r["old"])[2] for r in f["rows"]}
             for c in members:
                 for k in cl.chain(c):
                     if done and top in cl.chain(k):
                         continue
                     if new_m in cl.words.get(k, ()):
-                        why = why or f"{k} already has a member {new_m}"
+                        why = why or overload_clash(cl, k, new_m, sigs, sym_files)
         hits = []
         unresolved = []
         decl_pat = re.compile(r"(?<![\w.>:])" + re.escape(old_m) + r"(?=\s*\()")
@@ -965,7 +1063,7 @@ def member_edits(todo, texts, skip=()):
                     hits.append((p, s + m.start(), s + m.end()))
                 for m in ():
                     hits.append((p, m.start(), m.end()))
-        qual = re.compile(r"\b(\w+)\s*::\s*(" + re.escape(old_m) + r")\b")
+        qual = qual_re(old_m)
         call = re.compile(r"(->|\.|(?<![\w:>.~]))\s*(" + re.escape(old_m) + r")\s*\(")
         qual_at = re.compile(re.escape(old_m) + r"\b")
         call_at = re.compile(re.escape(old_m) + r"(?=\s*\()")
@@ -1289,6 +1387,75 @@ def field_edits(rows, texts, skip=()):
     return edits, left, refused
 
 
+def qualified_left(applied, texts):
+    """tools7: the qualified calls and definitions (`Class::old`, `Class<Args>::old`,
+    `x->Base::old(`) in src/ and include/ code that still name an applied member row's old
+    member, on a class that is a row's class or derives from one: [(where, old, new)]."""
+    want = defaultdict(dict)                    # old member -> {row class: new member}
+    for r in applied:
+        if r["kind"] != "function":
+            continue
+        a, b = member_parts(r["old"]), member_parts(r["new"])
+        if a and b and a[1:] == b[1:] and a[0] != b[0]:
+            want[a[0]][class_base(a[1])] = b[0]
+    out = []
+    if not want:
+        return out
+    src = {p: t for p, t in texts.items() if p.parts[len(ROOT.parts)] in ("src", "include")}
+    cl = None
+    for old_m, by_class in sorted(want.items()):
+        pat, at = qual_re(old_m), re.compile(re.escape(old_m) + r"\b")
+        for p, t in src.items():
+            if old_m not in tokens(t):
+                continue
+            code = COMMENT.sub(lambda c: " " * len(c.group(0)), t)
+            for m in finditer_near(pat, code, at, qual_starts):
+                if cl is None:
+                    cl = Classes(texts)
+                hit = [k for k in cl.chain(m.group(1)) if k in by_class]
+                if hit:
+                    where = f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start(2)) + 1}"
+                    out.append((where, f"{code[m.start():m.end()]}", by_class[hit[0]]))
+    return out
+
+
+# tools7: text a doc quotes on purpose (a tool's examples of old and new names) sits between
+# these markers, `<!-- rename: keep -->` ... `<!-- rename: end -->` in a .md file (any comment
+# syntax works: only the words are matched); --apply leaves it as written and --check skips it
+KEEP_OPEN, KEEP_CLOSE = "rename: keep", "rename: end"
+
+
+def kept_regions(text):
+    """The (start, end) spans between keep markers; an open marker without an end keeps the rest."""
+    out, pos = [], 0
+    while KEEP_OPEN in text[pos:]:
+        s = text.index(KEEP_OPEN, pos)
+        e = text.find(KEEP_CLOSE, s)
+        e = len(text) if e < 0 else e + len(KEEP_CLOSE)
+        out.append((s, e))
+        pos = e
+    return out
+
+
+def outside_kept(text, fn):
+    """text with fn applied to each part outside the keep markers."""
+    kept = kept_regions(text)
+    if not kept:
+        return fn(text)
+    out, pos = [], 0
+    for s, e in kept:
+        out += [fn(text[pos:s]), text[s:e]]
+        pos = e
+    return "".join(out) + fn(text[pos:])
+
+
+def blank_kept(text):
+    """text with the kept regions' characters blanked (newlines stay, so line numbers hold)."""
+    for s, e in kept_regions(text):
+        text = text[:s] + re.sub(r"[^\n]", " ", text[s:e]) + text[e:]
+    return text
+
+
 def apply_edits(text, spans):
     for s, e, new in sorted(set(spans), reverse=True):
         text = text[:s] + new + text[e:]
@@ -1433,6 +1600,7 @@ def main():
     if args.check or args.list:
         # the rulings in contributing.md keep the names they were written with
         texts = {p: (t.split(chr(10) + "## Rulings" + chr(10), 1)[0] if p.name == "contributing.md" else t) for p, t in texts.items()}
+        texts = {p: blank_kept(t) for p, t in texts.items()}       # and the quoted examples
         applied = [r for r in rows if not r["bad"] and r.get("applied")]
         bad = 0
         if args.list:
@@ -1473,6 +1641,9 @@ def main():
                     for m in mp.finditer(t):
                         print(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start()) + 1}: mangled {r['old']}")
                         bad += 1
+        for where, old, new in qualified_left(applied, texts):
+            print(f"{where}: qualified {old} (member applied as {new})")
+            bad += 1
         print(f"check: {len(applied) + nfield} applied rows ({nfield} field), {bad} old names still present")
         return 1 if bad else 0
 
@@ -1535,14 +1706,17 @@ def main():
         if p.name == "contributing.md" and RULINGS in t:
             # member and field edits stop at the rulings too
             spans = [sp for sp in spans if sp[0] < t.index(RULINGS)]
+        kept = kept_regions(t)
+        if kept:            # tools7: quoted examples between the keep markers stay as written
+            spans = [sp for sp in spans if not any(s <= sp[0] < e for s, e in kept)]
         t2 = apply_edits(t, spans)
         here = [r for r in todo if in_scope(r, p) and r["kind"] != "field"]
         if p.name == "contributing.md" and RULINGS in t2:
             # the rulings are a dated record: they keep the names they were written with
             head, tail = t2.split(RULINGS, 1)
-            n = replace_all(head, here) + RULINGS + tail
+            n = outside_kept(head, lambda s: replace_all(s, here)) + RULINGS + tail
         else:
-            n = replace_all(t2, here)
+            n = outside_kept(t2, lambda s: replace_all(s, here))
         if p == SYMS:
             n = update_symbol_addrs(n, todo, syms)
             # lines added for function rows may carry a renamed type in their mangled name
@@ -1577,7 +1751,7 @@ def main():
     done = [r for r in rows if not r["bad"] and (r["kind"] == "field" and (r.get("applied") or r in todo) or
             r["kind"] not in ("type", "field") and r["new"] in syms or r["kind"] == "type" and r["new"] in words)]
     write_md(done, syms, ranges)
-    print(f"  wrote docs/renamed-symbols.md ({len(done)} rows); now run configure.py --split, the build, "
+    print(f"  wrote docs/renamed-symbols.md ({len(done)} rows); now run configure.py (a rename needs no --split), the build, "
           "tools/fnindex.py")
     return 0
 

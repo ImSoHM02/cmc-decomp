@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""tools/rename_test.py: tests of tools/rename.py's member renaming on small made-up trees.
+
+    python tools/rename_test.py [-v]
+
+Nothing is read from or written to the repository: each test builds {path: text} under ROOT in
+memory and calls rename.py's functions on it (tools7).
+"""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rename  # noqa: E402
+
+R = rename.ROOT
+
+HEADER = """\
+class igObject { public: virtual void vfunc44(); };
+class igDataList : public igObject { public: virtual void vfunc44(); };
+template <class T> class igTDataList : public igDataList { public: virtual void vfunc44(); };
+class igNode : public igObject { public: virtual void vfunc44(); };
+class igAttr : public igObject {
+public:
+    igTDataList<igObject*>* _list;
+    igTDataList<igRef<igNode> >* _nodes;
+    virtual void vfunc44();
+};
+"""
+
+SRC = """\
+void igAttr::vfunc44() {
+    _list->igTDataList<igObject*>::vfunc44();
+    _nodes->igTDataList<igRef<igNode> >::vfunc44();
+    this->igObject::vfunc44();
+    igDataList::vfunc44();
+    ((igNode*)_list)->igNode::vfunc44();
+}
+"""
+
+FAMILY = ["vfunc44__8igObjectFv", "vfunc44__10igDataListFv", "vfunc44__6igNodeFv",
+          "vfunc44__23igTDataList<P8igObject>Fv", "vfunc44__6igAttrFv"]
+
+
+def tree(header, src, syms):
+    return {R / "include" / "t7.h": header, R / "src" / "t7.c": src,
+            R / "config" / "symbol_addrs.txt": "".join(f"{s} = 0x{0x100000 + 16 * i:08X}; // type:func\n"
+                                                      for i, s in enumerate(syms))}
+
+
+def rows(pairs, applied=False):
+    return [{"kind": "function", "old": o, "new": n, "line": i + 1, "applied": applied}
+            for i, (o, n) in enumerate(pairs)]
+
+
+def run(texts, todo):
+    rename._CODE.clear()
+    rename._HEADS.clear()
+    edits, refused = rename.member_edits(todo, texts)
+    return {p: rename.apply_edits(t, edits.get(p, [])) for p, t in texts.items()}, refused
+
+
+class Qualified(unittest.TestCase):
+    def test_qualified_forms(self):
+        texts = tree(HEADER, SRC, FAMILY)
+        out, refused = run(texts, rows([(s, s.replace("vfunc44", "clean")) for s in FAMILY]))
+        self.assertEqual(refused, {})
+        src = out[R / "src" / "t7.c"]
+        self.assertNotIn("vfunc44", src)
+        for form in ("void igAttr::clean()", "_list->igTDataList<igObject*>::clean();",
+                     "_nodes->igTDataList<igRef<igNode> >::clean();", "this->igObject::clean();",
+                     "igDataList::clean();", "->igNode::clean();"):
+            self.assertIn(form, src)
+        self.assertNotIn("vfunc44", out[R / "include" / "t7.h"])
+
+    def test_check_reports_left_qualified(self):
+        texts = tree(HEADER.replace("vfunc44", "clean"), SRC, [s.replace("vfunc44", "clean") for s in FAMILY])
+        left = rename.qualified_left(rows([(s, s.replace("vfunc44", "clean")) for s in FAMILY], True), texts)
+        got = sorted(w.split(":")[-1] + " " + o for w, o, n in left)
+        self.assertEqual(got, ["1 igAttr::vfunc44", "2 igTDataList<igObject*>::vfunc44",
+                               "3 igTDataList<igRef<igNode> >::vfunc44", "4 igObject::vfunc44",
+                               "5 igDataList::vfunc44", "6 igNode::vfunc44"])
+        self.assertTrue(all(n == "clean" for w, o, n in left))
+
+    def test_check_ignores_other_hierarchy(self):
+        texts = tree("class igOther { public: virtual void vfunc44(); };\n" + HEADER,
+                     "void f(igOther* o) { o->igOther::vfunc44(); }\n", FAMILY)
+        left = rename.qualified_left(rows([(s, s.replace("vfunc44", "clean")) for s in FAMILY], True), texts)
+        self.assertEqual(left, [])
+
+
+POOL = """\
+class igMemoryPool {
+public:
+    virtual void* vfuncC4(unsigned int size);
+    virtual void* alloc(unsigned int size, unsigned short align);
+};
+class igArenaMemoryPool : public igMemoryPool {
+public:
+    virtual void* vfuncC4(unsigned int size);
+    virtual void* alloc(unsigned int size, unsigned short align);
+};
+"""
+POOL_SRC = "void* igArenaMemoryPool::vfuncC4(unsigned int size) { return alloc(size, 8); }\n"
+POOL_SYMS = ["vfuncC4__17igArenaMemoryPoolFUi", "alloc__17igArenaMemoryPoolFUiUs", "alloc__12igMemoryPoolFUiUs"]
+POOL_ROWS = [("vfuncC4__17igArenaMemoryPoolFUi", "alloc__17igArenaMemoryPoolFUi")]
+
+
+class Overloads(unittest.TestCase):
+    def test_overload_other_signature(self):
+        out, refused = run(tree(POOL, POOL_SRC, POOL_SYMS), rows(POOL_ROWS))
+        self.assertEqual(refused, {})
+        self.assertIn("void* igArenaMemoryPool::alloc(unsigned int size) { return alloc(size, 8); }",
+                      out[R / "src" / "t7.c"])
+
+    def test_overload_same_signature(self):
+        syms = ["vfuncC4__17igArenaMemoryPoolFUi", "alloc__17igArenaMemoryPoolFUi", "alloc__12igMemoryPoolFUi"]
+        _, refused = run(tree(POOL.replace(", unsigned short align", ""), POOL_SRC, syms), rows(POOL_ROWS))
+        self.assertIn("same signature", refused.get(POOL_ROWS[0][0], ""))
+
+    def test_overload_pure_base_without_symbols(self):
+        # igMemoryPool's slots are pure: no symbols, the signatures come from the declarations
+        out, refused = run(tree(POOL, POOL_SRC, POOL_SYMS[:2]), rows(POOL_ROWS))
+        self.assertEqual(refused, {})
+        head = POOL.replace("alloc(unsigned int size, unsigned short align);\n};\nclass igArena",
+                            "alloc(unsigned int);\n};\nclass igArena")
+        _, refused = run(tree(head, POOL_SRC, POOL_SYMS[:2]), rows(POOL_ROWS))
+        self.assertIn("igMemoryPool already has a member alloc with the same signature (FUi)",
+                      refused.get(POOL_ROWS[0][0], ""))
+
+    def test_overload_unknown_parameter_type(self):
+        # a typedef the spelling does not know: the signature is unknown, so refuse
+        head = POOL.replace("    virtual void* alloc(unsigned int size, unsigned short align);\n};\nclass igArena",
+                            "    virtual void* alloc(unsigned int size, unsigned short align);\n"
+                            "    void* alloc(u32 n);\n};\nclass igArena")
+        _, refused = run(tree(head, POOL_SRC, POOL_SYMS), rows(POOL_ROWS))
+        self.assertIn("signature not known", refused.get(POOL_ROWS[0][0], ""))
+
+    def test_param_sig(self):
+        cl = rename.Classes({R / "include" / "t7.h": POOL})
+        for params, const, want in (("unsigned int size, unsigned short align", False, "FUiUs"),
+                                    ("", True, "CFv"), ("void", False, "Fv"),
+                                    ("const char* s, igMemoryPool* pool", False, "FPCcP12igMemoryPool"),
+                                    ("igMemoryPool& p, unsigned n", False, "FR12igMemoryPoolUi"),
+                                    ("int n = 0", False, None), ("u32 n", False, None)):
+            self.assertEqual(rename.param_sig(params, cl, const), want, params)
+
+    def test_field_of_new_name(self):
+        head = POOL.replace("virtual void* alloc(unsigned int size, unsigned short align);", "int alloc;")
+        _, refused = run(tree(head, POOL_SRC, POOL_SYMS[:1]), rows(POOL_ROWS))
+        self.assertIn("already has a member alloc", refused.get(POOL_ROWS[0][0], ""))
+
+
+class Kept(unittest.TestCase):
+    DOC = ("Uses vfunc44 here.\n<!-- rename: keep -->\n`vfunc44__6igAttrFv` to `clean__6igAttrFv`\n"
+           "<!-- rename: end -->\nand vfunc44 again.\n")
+
+    def test_apply_leaves_kept_text(self):
+        r = [{"kind": "function", "old": "vfunc44", "new": "clean", "line": 1}]
+        out = rename.outside_kept(self.DOC, lambda s: rename.replace_all(s, r))
+        self.assertEqual(out, self.DOC.replace("Uses vfunc44", "Uses clean").replace("and vfunc44", "and clean"))
+
+    def test_check_blanks_kept_text(self):
+        out = rename.blank_kept(self.DOC)
+        self.assertEqual(out.count("\n"), self.DOC.count("\n"))
+        self.assertEqual(out.count("vfunc44"), 2)
+
+    def test_unclosed_marker_keeps_the_rest(self):
+        self.assertEqual(rename.kept_regions("a rename: keep b"), [(2, 16)])
+
+
+if __name__ == "__main__":
+    unittest.main()
