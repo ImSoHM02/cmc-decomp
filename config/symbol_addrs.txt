@@ -8849,24 +8849,13 @@ D_00424E00 = 0x00424E00; // can_reference:False
 // data_43DB24 from 0x43F0C8: packed halfword and byte tables (D_0044D070 is s32[] in game_2D9980.c);
 // their symbol words carry odd addends (D_00407800 + 0x1) or land on 0x00FFFFFF.
 D_0043F0C8 = 0x0043F0C8; // can_reference:False
-D_0044217C = 0x0044217C; // can_reference:False
-D_00443200 = 0x00443200; // can_reference:False
-D_00443280 = 0x00443280; // can_reference:False
-D_00444000 = 0x00444000; // can_reference:False
-D_00444554 = 0x00444554; // can_reference:False
-D_00444800 = 0x00444800; // can_reference:False
-D_0044494C = 0x0044494C; // can_reference:False
-D_00444978 = 0x00444978; // can_reference:False
-D_00449800 = 0x00449800; // can_reference:False
-D_0044D070 = 0x0044D070; // can_reference:False
-D_0044F800 = 0x0044F800; // can_reference:False
-D_0045004C = 0x0045004C; // can_reference:False
-D_00450304 = 0x00450304; // can_reference:False
-D_00451000 = 0x00451000; // can_reference:False
-D_00452000 = 0x00452000; // can_reference:False
-D_00456000 = 0x00456000; // can_reference:False
-D_00457078 = 0x00457078; // can_reference:False
-D_0045843C = 0x0045843C; // can_reference:False
+// Two script blobs (lane relocscan3), each padded to 0x10 with zeros: D_00441AA0 is 16-byte
+// records of self-relative halfword offsets (battle_pick_side_script) and the scripts they reach;
+// D_0044D070 is a table of s32 offsets from its own start and the scripts (script_start, script_run).
+D_00441AA0 = 0x00441AA0; // size:0xB5D0 can_reference:False
+D_0044D070 = 0x0044D070; // size:0xC070 can_reference:False
+// libgcc's __clz_tab (bit lengths of 0..255, lane relocscan3); D_00440820 is a second copy.
+D_00440720 = 0x00440720; // size:0x100
 // The reverse (lane relocscan1): pointers the split left as numbers because their target had no
 // label of its own. The game's .ctor entries (ctor_45BBE8) point at each static initialiser in
 // the .init piece (init_45B6E0); the runtime's vtables (D_0045BC20, D_0045BC30, D_0045BC40)

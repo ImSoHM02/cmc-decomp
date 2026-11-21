@@ -23,6 +23,41 @@ invented_0040C000 = 0x0040C000; // ignore:true size:0x4
 invented_00410000 = 0x00410000; // ignore:true size:0x4
 invented_00411000 = 0x00411000; // ignore:true size:0x4
 invented_00412800 = 0x00412800; // ignore:true size:0x4
+// Labels the split invented from numbers inside data_43DB24's objects (lane relocscan3): inside
+// the SDK's strings (0x43E800 in D_0043E7E0, 0x440000 the NUL of D_0043FFF0, 0x44000C and
+// 0x440010 in D_00440008 and 0x440024 its padding), in jtbl_004401E0 (0x79 entries), in
+// __clz_tab D_00440720, and in the script blobs D_00441AA0 and D_0044D070. 0x44494C ("LID\0")
+// also stops the string "INVALID" at D_0043B0D0 printing a word as a pointer.
+invented_0043E800 = 0x0043E800; // ignore:true size:0x4
+invented_00440000 = 0x00440000; // ignore:true size:0x4
+invented_0044000C = 0x0044000C; // ignore:true size:0x4
+invented_00440010 = 0x00440010; // ignore:true size:0x4
+invented_00440024 = 0x00440024; // ignore:true size:0x4
+invented_00440300 = 0x00440300; // ignore:true size:0x4
+invented_00440800 = 0x00440800; // ignore:true size:0x4
+invented_0044217C = 0x0044217C; // ignore:true size:0x4
+invented_00443200 = 0x00443200; // ignore:true size:0x4
+invented_00443280 = 0x00443280; // ignore:true size:0x4
+invented_00444000 = 0x00444000; // ignore:true size:0x4
+invented_00444554 = 0x00444554; // ignore:true size:0x4
+invented_00444800 = 0x00444800; // ignore:true size:0x4
+invented_0044494C = 0x0044494C; // ignore:true size:0x4
+invented_00444974 = 0x00444974; // ignore:true size:0x4
+invented_00444978 = 0x00444978; // ignore:true size:0x4
+invented_00449800 = 0x00449800; // ignore:true size:0x4
+invented_0044A800 = 0x0044A800; // ignore:true size:0x4
+invented_0044F800 = 0x0044F800; // ignore:true size:0x4
+invented_00450000 = 0x00450000; // ignore:true size:0x4
+invented_0045002C = 0x0045002C; // ignore:true size:0x4
+invented_0045004C = 0x0045004C; // ignore:true size:0x4
+invented_00450304 = 0x00450304; // ignore:true size:0x4
+invented_00451000 = 0x00451000; // ignore:true size:0x4
+invented_00452000 = 0x00452000; // ignore:true size:0x4
+invented_00456000 = 0x00456000; // ignore:true size:0x4
+invented_00457078 = 0x00457078; // ignore:true size:0x4
+invented_00457800 = 0x00457800; // ignore:true size:0x4
+invented_00458000 = 0x00458000; // ignore:true size:0x4
+invented_0045843C = 0x0045843C; // ignore:true size:0x4
 // Above the program (lane relocscan1): no section lives at or past 16 MB, so a lui/addiu pair or
 // a data word there is a constant: the mask 0x00FFFFFF, the I/O registers (0x10000000), the
 // uncached mirror (0x20000000: snd_voice_song_fill's addiu %lo(D_20000001) was 1), the
