@@ -446,8 +446,22 @@ has a name, the name at an address) with the answers, in `OBJECT.syms` beside th
 changed. A rename therefore rebuilds the units whose asm names the symbol and the units whose
 compile looked it up: a rename inside game_33D360 compiled that unit only, every object
 byte-identical to a full rebuild. A unit with no record yet (never compiled since) depends on
-the whole files' hash. The split still reads `symbol_addrs.txt`, so a rename costs a split
-(about 70-100 s of `configure.py`).
+the whole files' hash.
+
+The split still reads `symbol_addrs.txt`, but a rename no longer costs a split (tools6).
+`split_key.py --dump` saves what the split read (`build/split.inputs.json`), and when the key
+changes `configure.py` first asks `tools/split_rename.py` whether the change is only names:
+every other input byte-equal, the same symbol lines in the same order with the same addresses
+and attributes, new lines only for `func_`/`D_` addresses splat had named (rename.py's added
+lines), and each `src/` file's functions and `INCLUDE_ASM`/`INCLUDE_RODATA` calls the old ones
+with the new names. Then it replaces the names as whole tokens in `asm/` and the split's
+`undefined_*_auto.txt`, renames the files named after them, and writes only the files that
+change. Anything else (a removed line, a new address, a name that changes its quoting or its
+kind of file name, a C++ member renamed in a class body) prints `not a pure rename (...)` and
+splits. Three test rows (`func_002A8B30`, `layer2d_model_init`, `D_003EC720`):
+`configure.py` 123 s -> 11 s, then the OK build 21 s; `asm/`, `linker/`, `build/split/` and
+both `undefined_*_auto.txt` were byte-equal to a full split of the same inputs. `--split`
+still splits, and so does undoing a rename (it removes symbol lines).
 
 mwccgap assembles each `INCLUDE_ASM` function with its own `as` process; `cc.py` keeps the
 objects in `build/ascache/`, keyed by a hash of the assembler, its flags, `include/mwccgap.inc`
