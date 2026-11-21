@@ -256,8 +256,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_stage_flags_clear);
  * each present card record whose bit 4 is set (script_op_card_marks_clear clears both). */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_item_marks_rebuild);
 
-/* Script opcode (asm): a menu step using rand_n and msg_get on g_actor_set.menu's values; not
- * read yet. */
+/* Script opcode: picks three cards of the eight in the u16 list of message group 9, entry 0xB
+ * (one per bit 0-7, read with msg_get on the battle message table), preferring the cards the
+ * player has the fewest parts of, and keeps them in g_actor_set.menu. One operand, the sub-op.
+ * - 0 counts each card's present parts (g_battle_state.parts[card * 5 + 0..4]) and three times
+ *   takes, among the cards not yet taken with the lowest count, the one at bit g_player_element,
+ *   else the one at bit D_00416CB0[g_player_element], else one at random (rand_n). The three ids
+ *   go to menu.values[0..5] as low and high byte pairs; then it does as 1.
+ * - 1, 2 and 3 set menu.index to the first, second or third card id.
+ * What the eight cards are (an element order, as bit g_player_element suggests) is not checked. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_29);
 
 /* Script opcode: for the three card ids in g_actor_set.menu.values (byte pairs) takes the first
