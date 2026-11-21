@@ -671,6 +671,14 @@ s32 script_op_424660_32(void);
 }
 
 #ifdef NON_MATCHING
+/* Script opcode: turns the selected actor (g_board_marker.selectedActor) into the result card of
+ * its board cell rule (actor_cell_rule_result, the command menu's entry 0x40) and returns 1.
+ * - Keeps the old cost in D_005051AC (script_op_points_pay_cost's arg 3), makes the actor the new
+ *   card at level 1 with no experience (actor_set_card, the tile and cell bonuses, full HP, its
+ *   effect fields and state cleared, actor_clamp_stats).
+ * - Replaces its card record (battle_card_remove, battle_card_add at level 1); in game mode 2 the
+ *   part record's bit 13 in g_battle_state_copies carries over to the new record.
+ * - Sets script registers 0-2 to 10, the new card id and the actor's owner. */
 s32 script_op_424660_25(void) {
     Actor *actor;
     u16 id;
@@ -887,6 +895,13 @@ s32 script_op_jump_by_group_size(void) {
 }
 
 #ifdef NON_MATCHING
+/* Script opcode: carries out the card combination script_op_group_find_selected found: the
+ * current actor (g_current_actor) becomes card D_005051A8 (g_actor_groups' word at 0x1008) at
+ * level 1 with no experience (actor_set_card, the tile and cell bonuses, full HP, its effect
+ * fields cleared), the card records of all the group's members (D_005051A3, D_005051AA of them)
+ * are removed and the new card is added in the current actor's slot; in game mode 2 a member's
+ * part record bit 13 in g_battle_state_copies carries over. Sets script registers 0-2 to 10, the
+ * new card id and the actor's owner; returns 1. */
 s32 script_op_424660_32(void) {
     Actor *actor;
     u16 id;
