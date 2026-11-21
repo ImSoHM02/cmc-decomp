@@ -348,7 +348,90 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_parts_load);
  * - With a valid slot it calls Track::setup (slot 0x24: arg 0, mode, start, 0x90, end time,
  *   range end) on the chained entry (entry_chain_track_setup) and on the entry's own track, then
  *   sets the speed (entry_chain_set_speed, Track::setSpeed). */
+#ifdef NON_MATCHING
+/* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
+typedef struct EntryLink {
+    /* 0x0 */ s32 flags;
+    /* 0x4 */ char pad4[4];
+    /* 0x8 */ StageEntry *target; /* the next entry (the member at 0x128) */
+} EntryLink;
+
+extern "C" {
+void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+s32 entry_link_flags(EntryLink *link);
+StageEntry *entry_link_next(EntryLink *link);
+void entry_chain_set_speed(StageEntry *entry, f32 speed);
+}
+s32 script_op_board_slot_track_setup(void) {
+    f32 speed = 1.0f;
+    s32 fallback = -1;
+    s32 start = 0;
+    s32 value90 = 0;
+    s32 end = -1;
+    u8 *op = g_script_data.code + g_script_data.pos;
+    s32 slot = op[0];
+    u8 mode = op[1];
+    u8 mask = op[2];
+    s32 rangeEnd;
+    StageEntry *entry;
+
+    g_script_data.pos += 3;
+    rangeEnd = 0;
+    if (mask & 1) {
+        op = g_script_data.code + g_script_data.pos;
+        start = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 2) {
+        op = g_script_data.code + g_script_data.pos;
+        fallback = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 4) {
+        op = g_script_data.code + g_script_data.pos;
+        value90 = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 8) {
+        op = g_script_data.code + g_script_data.pos;
+        end = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 0x10) {
+        rangeEnd = g_script_data.code[g_script_data.pos];
+        g_script_data.pos += 1;
+    }
+    if (mask & 0x20) {
+        op = g_script_data.code + g_script_data.pos;
+        speed = (s16)(op[0] | op[1] << 8) / 100.0f;
+        g_script_data.pos += 2;
+    }
+    if (!(mode & 3) && value90 == 0 && end == -1) {
+        end = -2;
+    }
+    if (fallback != -1 && end == -1) {
+        end = fallback;
+    }
+    if (Board_isValid(g_board, slot)) {
+        entry = Stage_entry(g_board->entrySlots[slot]);
+        if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+            (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+            entry_chain_track_setup(entry_link_next((EntryLink *)entry->unk120), 0, mode, start, value90, end, rangeEnd);
+        }
+        if (entry->track != NULL) {
+            entry->track->setup(0, mode, start, value90, end, rangeEnd);
+        }
+        if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+            (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+            entry_chain_set_speed(entry_link_next((EntryLink *)entry->unk120), speed);
+        }
+        entry->track->setSpeed(speed);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slot_track_setup);
+#endif
 
 #ifdef NON_MATCHING
 /* Reads a list of board slots ended by 0xFF and gives the entry of each slot the list of the
