@@ -2034,11 +2034,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_update_setting_kinds);
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_retreat_move);
 
 /* ai_decide_queued_order's planner for battle vars.unk149 == 0, run when the order queue is empty: for
- * each target of the other side it tries every attack move on it in the scratch actor
- * D_00502FF0 (a copy of the attacker; actor_set_card and actor_recalc_stats_mode-actor_add_cell_bonus_at give a
- * value), then queues the two attacks by two actors of the same card on that target from
- * different cells whose values differ most (two orders at g_ai_orders, D_00509840 reset).
- * Returns g_ai_order_count. Which battle this is has not been checked in game. */
+ * each target of the other side it tries every attack move on it (up to 64) in the scratch actor
+ * D_00502FF0 (a copy of the attacker: actor_set_card, actor_recalc_stats_mode, actor_add_tile_bonus_mode
+ * for D_0048FF2E and actor_add_cell_bonus_at at the move's cell); the value is 400 times its halfword
+ * 0x142 there over its 0x142 before the two bonuses. It then queues the two attacks by two actors
+ * of the same card on that target from different cells whose values differ most (two orders at
+ * g_ai_orders, D_00509840 reset). Returns g_ai_order_count. Which battle this is has not been
+ * checked in game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6690);
 
 /* Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for ai_plan_hit_area_walk from the grid at
