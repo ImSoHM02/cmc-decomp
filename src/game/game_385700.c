@@ -16,6 +16,7 @@
 #include "game/board.h"
 #include "game/flags.h"
 #include "alchemy/igMemoryPool.h"
+#include "game/pad.h"
 extern "C" {
 void *xform_move_to(Actor *actor, igVec4f *pos, s32 time, s32 flags);
 void xform_turn_to_angles(Actor *actor, igVec4f *rot, s32 time, s32 flags);
@@ -28,15 +29,6 @@ extern u8 D_0049D6BB;
 extern "C" {
 u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 }
-/* The record g_part_counts points to (game_34A070's PartCounts). */
-typedef struct UnkFlagsObj UnkFlagsObj;
-
-/* The pad state g_pad points to (view): buttons pressed at 0x102. */
-typedef struct UnkPadState {
-    /* 0x000 */ char pad000[0x102];
-    /* 0x102 */ u16 pressed;
-} UnkPadState;
-
 extern "C" {
 
 extern s32 (*jtbl_00459650[])(void);
@@ -52,8 +44,8 @@ inline void release(void *p) {
         func_0014F610(p);
     }
 }
-extern UnkFlagsObj g_pads;
-extern UnkPadState *g_pad;
+extern Pads g_pads;
+extern Pad *g_pad;
 extern u8 D_005051AA;
 s32 intlist_get(void *list, s32 i);
 void *__ct__9ActorBaseFv(void *object);
@@ -61,7 +53,7 @@ IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
 u16 actor_card_price(Actor *actor);
-void func_002AB330(UnkFlagsObj *obj, u8 value);
+void func_002AB330(Pads *obj, u8 value);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 void *memset(void *p, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);

@@ -13,6 +13,7 @@
 #include "alchemy/igTextureAttr.h"
 #include "alchemy/igTextureBindAttr.h"
 #include "alchemy/igGeometryAttr.h"
+#include "alchemy/igVertexArray.h"
 #include "alchemy/igTransform.h"
 #include "alchemy/igMatrixStack.h"
 #include "alchemy/igDataPumpInfo.h"
@@ -27,51 +28,6 @@
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* A device class called through its vtable. MWCC's vtables start with 8 bytes (RTTI and
- * offset), so the first virtual function is at 0x08; only unk68 is known. */
-struct VtxLock;
-
-class UnkDevice {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void lock(VtxLock *lock, s32 arg); /* 0x64 */
-    virtual void unk68(VtxLock *lock, s32 arg);
-};
-
-/* A lock request on one of a vertex array's streams (the device's slot 0x64 locks it and fills
- * in the data pointer and stride, slot 0x68 unlocks it). */
-typedef struct VtxLock {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 type; /* 0 positions, 2 colours, 3 texture coordinates */
-    /* 0x08 */ s32 first;
-    /* 0x0C */ s32 count;
-    /* 0x10 */ u8 *data;
-    /* 0x14 */ s32 stride;
-    /* 0x18 */ s32 unk18;
-} VtxLock;
-
 typedef struct VtxPos {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
@@ -85,24 +41,19 @@ typedef struct VtxColor {
     /* 0x03 */ u8 a;
 } VtxColor;
 
-typedef struct UnkVtxUv {
-    /* 0x00 */ f32 u;
-    /* 0x04 */ f32 v;
-} UnkVtxUv;
-
 /* A vertex writer: vtxwriter_lock locks the streams of `device`, vtxwriter_put_quad writes a quad,
  * vtxwriter_unlock unlocks them. */
 typedef struct VtxWriter {
-    /* 0x00 */ UnkDevice *device;
+    /* 0x00 */ igVertexArray *device;
     /* 0x04 */ u8 *uvs;
     /* 0x08 */ u8 *positions;
     /* 0x0C */ u8 *colors;
     /* 0x10 */ s32 uvStride;
     /* 0x14 */ s32 positionStride;
     /* 0x18 */ s32 colorStride;
-    /* 0x1C */ VtxLock uvLock;
-    /* 0x38 */ VtxLock positionLock;
-    /* 0x54 */ VtxLock colorLock;
+    /* 0x1C */ igVertexArrayLock uvLock;
+    /* 0x38 */ igVertexArrayLock positionLock;
+    /* 0x54 */ igVertexArrayLock colorLock;
 } VtxWriter;
 
 /* A reference-counted Alchemy object (made by instantiateFromPool__18igTextureStateAttrFP12igMemoryPool, freed by ig_object_release) with
@@ -248,20 +199,11 @@ public:
     /* 0x2C */ igRef<UnkRefObject> material;
 };
 
-/* An Alchemy data list: the count at 0x08, the untyped element array at 0x10 (a typed list
- * casts it to its element type). */
-typedef struct UnkList {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ s32 count;
-    /* 0x0C */ s32 capacity;
-    /* 0x10 */ void *data;
-} UnkList;
-
 /* A node with children (an igGroup: the child list at 0x1C), a view. */
 class UnkGroupView : public UnkRefObject {
 public:
     /* 0x08 */ char pad08[0x14];
-    /* 0x1C */ struct UnkList *children;
+    /* 0x1C */ igDataList *children;
 };
 /* A transform's source, an igTransformSequence (slot 0xFC is its getAnimationDuration), a view. */
 /* A transform's source (slot 0xFC returns a count node_tree_anim_duration takes the maximum of), a view. */
@@ -342,8 +284,8 @@ public:
 
 typedef struct AttrSetView {
     /* 0x00 */ char pad00[0x1C];
-    /* 0x1C */ UnkList *children;
-    /* 0x20 */ UnkList *attributes;
+    /* 0x1C */ igDataList *children;
+    /* 0x20 */ igDataList *attributes;
 } AttrSetView;
 
 extern "C" {
@@ -361,16 +303,15 @@ UnkRefObject *attrlist_get(AttrSetView *owner, s32 index);
 UnkRefObject *group_get_child(AttrSetView *owner, s32 index);
 s32 group_child_count(AttrSetView *owner);
 UnkRefObject *group_cast(UnkRefObject *object);
-UnkRefObject *objlist_get(UnkList *list, s32 index);
+UnkRefObject *objlist_get(igDataList *list, s32 index);
 void func_00161B00(void *arg0, UnkRefObject *object);
-void vtxwriter_lock(VtxWriter *holder, UnkDevice *device, u32 flags, s32 first, s32 count);
+void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 first, s32 count);
 void vtxwriter_unlock(VtxWriter *holder);
-void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, UnkVtxUv *uvs);
+void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, igVec2f *uvs);
 void attrlist_add_texture_state(igAttrSet *owner, s32 arg);
 UnkRefObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
 igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 flags, u32 mode);
-VtxLock *func_001A6FF0(VtxLock *lock);
-s32 vtx_write_rect(UnkDevice *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z);
+s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z);
 igResult func_00161CD0(void *list, UnkRefObject *item, s32 arg);
 void func_00214250(void *group, UnkRefObject *child);
 void func_00214590(void *group, UnkRefObject *child);
@@ -384,10 +325,10 @@ void node_link_blend_materials(UnkRefObject *node);
 s32 node_tree_anim_duration(UnkRefObject *node, s32 depth);
 void node_get_world_matrix(igMatrix44f *out, UnkRefObject *node, s64 frame);
 /* Writes count vertices from start: positions from the x/y points at depth z and colours packed RGBA (stepping colors by step). */
-void vtx_write_points_2d(UnkDevice *vertices, s32 start, UnkVtxUv *points, VtxColor *colors, u32 count,
+void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, VtxColor *colors, u32 count,
                    s32 step, f32 z);
 /* Writes count vertices from start: x/y/z positions and colours packed RGBA (stepping colors by step). */
-void vtx_write_points(UnkDevice *vertices, s32 start, VtxPos *points, VtxColor *colors, u32 count,
+void vtx_write_points(igVertexArray *vertices, s32 start, VtxPos *points, VtxColor *colors, u32 count,
                    s32 step);
 void func_00312140(void);
 igRef<UnkRefObject> attrlist_add_blend_state(igAttrSet *owner, s32 mode);
@@ -420,7 +361,7 @@ static inline s32 UnkGroup_count(UnkGroupView *group) {
     s32 count = 0;
 
     if (group->children != NULL) {
-        count = group->children->count;
+        count = group->children->_count;
     }
     return count;
 }
@@ -565,7 +506,7 @@ void node_link_blend_materials(UnkRefObject *node) {
     group = (UnkGroupView *)UnkGroup_cast(node);
     if (group != NULL) {
         for (i = 0; i < UnkGroup_count(group); i++) {
-            node_link_blend_materials(((UnkRefObject **)group->children->data)[i]);
+            node_link_blend_materials(((UnkRefObject **)group->children->_data)[i]);
         }
     }
 }
@@ -675,7 +616,7 @@ s32 node_tree_anim_duration(UnkRefObject *node, s32 depth) {
     group = (UnkGroupView *)UnkGroup_cast(node);
     if (group != NULL) {
         for (i = 0; i < UnkGroup_count(group); i++) {
-            depth = node_tree_anim_duration(((UnkRefObject **)group->children->data)[i], depth);
+            depth = node_tree_anim_duration(((UnkRefObject **)group->children->_data)[i], depth);
         }
     }
     return depth;
@@ -726,7 +667,7 @@ extern "C" void datapump_info_move_tree(igDataPumpInfo *dest, UnkRefObject *node
     }
     if (ig_object_is_of_type(node, _Meta__7igGroup)) {
         for (i = 0; i < UnkGroup_count((UnkGroupView *)node); i++) {
-            datapump_info_move_tree(dest, ((UnkRefObject **)((UnkGroupView *)node)->children->data)[i], src);
+            datapump_info_move_tree(dest, ((UnkRefObject **)((UnkGroupView *)node)->children->_data)[i], src);
         }
     }
 }
@@ -764,38 +705,38 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_clone_actor);
  * 64-bit key from the list at 0x20 (func_0022B160). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_tree_clone);
 
-void vtxwriter_lock(VtxWriter *holder, UnkDevice *device, u32 flags, s32 first, s32 count) {
+void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 first, s32 count) {
     holder->device = device;
     if (flags & 1) {
-        holder->positionLock.first = first;
-        holder->positionLock.count = count;
-        holder->positionLock.type = 0;
-        holder->positionLock.unk00 = 0;
-        device->lock(&holder->positionLock, 1);
-        holder->positions = holder->positionLock.data;
-        holder->positionStride = holder->positionLock.stride;
+        holder->positionLock._first = first;
+        holder->positionLock._count = count;
+        holder->positionLock._component = 0;
+        holder->positionLock._access = 0;
+        device->vfunc64(&holder->positionLock, 1);
+        holder->positions = holder->positionLock._data;
+        holder->positionStride = holder->positionLock._stride;
     } else {
         holder->positions = NULL;
     }
     if (flags & 2) {
-        holder->colorLock.first = first;
-        holder->colorLock.count = count;
-        holder->colorLock.type = 2;
-        holder->colorLock.unk00 = 0;
-        device->lock(&holder->colorLock, 1);
-        holder->colors = holder->colorLock.data;
-        holder->colorStride = holder->colorLock.stride;
+        holder->colorLock._first = first;
+        holder->colorLock._count = count;
+        holder->colorLock._component = 2;
+        holder->colorLock._access = 0;
+        device->vfunc64(&holder->colorLock, 1);
+        holder->colors = holder->colorLock._data;
+        holder->colorStride = holder->colorLock._stride;
     } else {
         holder->colors = NULL;
     }
     if (flags & 8) {
-        holder->uvLock.first = first;
-        holder->uvLock.count = count;
-        holder->uvLock.type = 3;
-        holder->uvLock.unk00 = 0;
-        device->lock(&holder->uvLock, 1);
-        holder->uvs = holder->uvLock.data;
-        holder->uvStride = holder->uvLock.stride;
+        holder->uvLock._first = first;
+        holder->uvLock._count = count;
+        holder->uvLock._component = 3;
+        holder->uvLock._access = 0;
+        device->vfunc64(&holder->uvLock, 1);
+        holder->uvs = holder->uvLock._data;
+        holder->uvStride = holder->uvLock._stride;
     } else {
         holder->uvs = NULL;
     }
@@ -803,18 +744,18 @@ void vtxwriter_lock(VtxWriter *holder, UnkDevice *device, u32 flags, s32 first, 
 
 void vtxwriter_unlock(VtxWriter *holder) {
     if (holder->positions != NULL) {
-        holder->device->unk68(&holder->positionLock, 0);
+        holder->device->vfunc68(&holder->positionLock, 0);
     }
     if (holder->colors != NULL) {
-        holder->device->unk68(&holder->colorLock, 0);
+        holder->device->vfunc68(&holder->colorLock, 0);
     }
     if (holder->uvs != NULL) {
-        holder->device->unk68(&holder->uvLock, 0);
+        holder->device->vfunc68(&holder->uvLock, 0);
     }
 }
 
 #ifdef NON_MATCHING
-void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, UnkVtxUv *uvs) {
+void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, igVec2f *uvs) {
     *(VtxPos *)holder->positions = positions[0];
     holder->positions += holder->positionStride;
     *(VtxPos *)holder->positions = positions[1];
@@ -838,13 +779,13 @@ void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, 
         holder->colors += holder->colorStride;
     }
     if (holder->uvs != NULL && uvs != NULL) {
-        *(UnkVtxUv *)holder->uvs = uvs[0];
+        *(igVec2f *)holder->uvs = uvs[0];
         holder->uvs += holder->uvStride;
-        *(UnkVtxUv *)holder->uvs = uvs[1];
+        *(igVec2f *)holder->uvs = uvs[1];
         holder->uvs += holder->uvStride;
-        *(UnkVtxUv *)holder->uvs = uvs[2];
+        *(igVec2f *)holder->uvs = uvs[2];
         holder->uvs += holder->uvStride;
-        *(UnkVtxUv *)holder->uvs = uvs[3];
+        *(igVec2f *)holder->uvs = uvs[3];
         holder->uvs += holder->uvStride;
     }
 }
@@ -984,8 +925,8 @@ void attrlist_add_material_mode(igAttrSet *owner, s32 mode) {
 s32 attrlist_remove_type(AttrSetView *owner, void *meta) {
     s32 i;
 
-    for (i = 0; i < owner->attributes->count; i++) {
-        UnkRefObject *item = ((UnkRefObject **)owner->attributes->data)[i];
+    for (i = 0; i < owner->attributes->_count; i++) {
+        UnkRefObject *item = ((UnkRefObject **)owner->attributes->_data)[i];
 
         if (item->getMeta() == meta) {
             func_00161CD0(owner->attributes, item, 0);
@@ -1003,8 +944,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_remove_type);
 UnkRefObject *attrlist_find_type(AttrSetView *owner, void *meta) {
     s32 i;
 
-    for (i = 0; i < owner->attributes->count; i++) {
-        UnkRefObject *item = ((UnkRefObject **)owner->attributes->data)[i];
+    for (i = 0; i < owner->attributes->_count; i++) {
+        UnkRefObject *item = ((UnkRefObject **)owner->attributes->_data)[i];
 
         if (item->getMeta() == meta) {
             return item;
@@ -1021,7 +962,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_find_type_inherited);
 
 /* Returns entry index of owner's attribute list. */
 UnkRefObject *attrlist_get(AttrSetView *owner, s32 index) {
-    return ((UnkRefObject **)owner->attributes->data)[index];
+    return ((UnkRefObject **)owner->attributes->_data)[index];
 }
 
 /* Returns whether the two pointers are equal (attrlist_find_type_inherited's compare). */
@@ -1046,10 +987,10 @@ igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u
 }
 
 #ifdef NON_MATCHING
-void vtx_write_points_2d(UnkDevice *vertices, s32 start, UnkVtxUv *points, VtxColor *colors, u32 count,
+void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, VtxColor *colors, u32 count,
                    s32 step, f32 z) {
-    VtxLock positionLock;
-    VtxLock colorLock;
+    igVertexArrayLock positionLock;
+    igVertexArrayLock colorLock;
     u8 *p;
     s32 stride;
     u8 *c;
@@ -1058,22 +999,22 @@ void vtx_write_points_2d(UnkDevice *vertices, s32 start, UnkVtxUv *points, VtxCo
 
     func_001A6FF0(&positionLock);
     func_001A6FF0(&colorLock);
-    positionLock.first = start;
-    positionLock.count = count;
-    positionLock.type = 0;
-    positionLock.unk00 = 0;
-    vertices->lock(&positionLock, 1);
-    colorLock.first = start;
-    colorLock.count = count;
-    colorLock.type = 2;
-    colorLock.unk00 = 0;
-    p = positionLock.data;
-    stride = positionLock.stride;
-    vertices->lock(&colorLock, 1);
-    c = colorLock.data;
-    colorStride = colorLock.stride;
+    positionLock._first = start;
+    positionLock._count = count;
+    positionLock._component = 0;
+    positionLock._access = 0;
+    vertices->vfunc64(&positionLock, 1);
+    colorLock._first = start;
+    colorLock._count = count;
+    colorLock._component = 2;
+    colorLock._access = 0;
+    p = positionLock._data;
+    stride = positionLock._stride;
+    vertices->vfunc64(&colorLock, 1);
+    c = colorLock._data;
+    colorStride = colorLock._stride;
     for (i = 0; i < count; i++) {
-        *(UnkVtxUv *)p = *points;
+        *(igVec2f *)p = *points;
         ((f32 *)p)[2] = z;
         *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
         points++;
@@ -1081,18 +1022,18 @@ void vtx_write_points_2d(UnkDevice *vertices, s32 start, UnkVtxUv *points, VtxCo
         colors += step;
         c += colorStride;
     }
-    vertices->unk68(&positionLock, 0);
-    vertices->unk68(&colorLock, 0);
+    vertices->vfunc68(&positionLock, 0);
+    vertices->vfunc68(&colorLock, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", vtx_write_points_2d);
 #endif
 
 #ifdef NON_MATCHING
-void vtx_write_points(UnkDevice *vertices, s32 start, VtxPos *points, VtxColor *colors, u32 count,
+void vtx_write_points(igVertexArray *vertices, s32 start, VtxPos *points, VtxColor *colors, u32 count,
                    s32 step) {
-    VtxLock positionLock;
-    VtxLock colorLock;
+    igVertexArrayLock positionLock;
+    igVertexArrayLock colorLock;
     u8 *p;
     s32 stride;
     u8 *c;
@@ -1101,20 +1042,20 @@ void vtx_write_points(UnkDevice *vertices, s32 start, VtxPos *points, VtxColor *
 
     func_001A6FF0(&positionLock);
     func_001A6FF0(&colorLock);
-    positionLock.first = start;
-    positionLock.count = count;
-    positionLock.type = 0;
-    positionLock.unk00 = 0;
-    vertices->lock(&positionLock, 1);
-    colorLock.first = start;
-    colorLock.count = count;
-    colorLock.type = 2;
-    colorLock.unk00 = 0;
-    p = positionLock.data;
-    stride = positionLock.stride;
-    vertices->lock(&colorLock, 1);
-    c = colorLock.data;
-    colorStride = colorLock.stride;
+    positionLock._first = start;
+    positionLock._count = count;
+    positionLock._component = 0;
+    positionLock._access = 0;
+    vertices->vfunc64(&positionLock, 1);
+    colorLock._first = start;
+    colorLock._count = count;
+    colorLock._component = 2;
+    colorLock._access = 0;
+    p = positionLock._data;
+    stride = positionLock._stride;
+    vertices->vfunc64(&colorLock, 1);
+    c = colorLock._data;
+    colorStride = colorLock._stride;
     for (i = 0; i < count; i++) {
         *(VtxPos *)p = *points;
         *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
@@ -1123,8 +1064,8 @@ void vtx_write_points(UnkDevice *vertices, s32 start, VtxPos *points, VtxColor *
         colors += step;
         c += colorStride;
     }
-    vertices->unk68(&positionLock, 0);
-    vertices->unk68(&colorLock, 0);
+    vertices->vfunc68(&positionLock, 0);
+    vertices->vfunc68(&colorLock, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", vtx_write_points);
@@ -1135,55 +1076,55 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316A20);
 
 #ifdef NON_MATCHING
 /* Writes a rectangle's four corners (rect: two y then two x values) at depth z and four packed colours from start; returns 4, the vertex count. */
-s32 vtx_write_rect(UnkDevice *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z) {
-    VtxLock positionLock;
-    VtxLock colorLock;
+s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z) {
+    igVertexArrayLock positionLock;
+    igVertexArrayLock colorLock;
     u8 *p;
     s32 stride;
     u8 *c;
 
     func_001A6FF0(&positionLock);
     func_001A6FF0(&colorLock);
-    positionLock.first = start;
-    positionLock.count = 4;
-    positionLock.type = 0;
-    positionLock.unk00 = 0;
-    vertices->lock(&positionLock, 1);
-    colorLock.first = start;
-    colorLock.count = 4;
-    colorLock.type = 2;
-    colorLock.unk00 = 0;
-    p = positionLock.data;
-    stride = positionLock.stride;
-    vertices->lock(&colorLock, 1);
+    positionLock._first = start;
+    positionLock._count = 4;
+    positionLock._component = 0;
+    positionLock._access = 0;
+    vertices->vfunc64(&positionLock, 1);
+    colorLock._first = start;
+    colorLock._count = 4;
+    colorLock._component = 2;
+    colorLock._access = 0;
+    p = positionLock._data;
+    stride = positionLock._stride;
+    vertices->vfunc64(&colorLock, 1);
     ((f32 *)p)[0] = rect[3];
     ((f32 *)p)[1] = rect[1];
     ((f32 *)p)[2] = z;
-    p += positionLock.stride;
+    p += positionLock._stride;
     ((f32 *)p)[0] = rect[2];
     ((f32 *)p)[1] = rect[1];
     ((f32 *)p)[2] = z;
-    p += positionLock.stride;
+    p += positionLock._stride;
     ((f32 *)p)[0] = rect[3];
     ((f32 *)p)[1] = rect[0];
     ((f32 *)p)[2] = z;
-    p += positionLock.stride;
+    p += positionLock._stride;
     ((f32 *)p)[0] = rect[2];
     ((f32 *)p)[1] = rect[0];
     ((f32 *)p)[2] = z;
-    c = colorLock.data;
+    c = colorLock._data;
     *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
-    c += colorLock.stride;
+    c += colorLock._stride;
     colors += step;
     *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
-    c += colorLock.stride;
+    c += colorLock._stride;
     colors += step;
     *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
-    c += colorLock.stride;
+    c += colorLock._stride;
     colors += step;
     *(u32 *)c = colors->r | (colors->g << 8) | (colors->b << 16) | (colors->a << 24);
-    vertices->unk68(&positionLock, 0);
-    vertices->unk68(&colorLock, 0);
+    vertices->vfunc68(&positionLock, 0);
+    vertices->vfunc68(&colorLock, 0);
     return 4;
 }
 #else
@@ -1197,11 +1138,11 @@ UnkRefObject *group_wrap_children(UnkRefObject *node, UnkRefObject *target) {
     UnkRefObject *dest = UnkGroup_cast(target);
 
     if (group->unk5C()) {
-        s32 count = group->children != NULL ? group->children->count : 0;
+        s32 count = group->children != NULL ? group->children->_count : 0;
         s32 i;
 
         for (i = 0; i < count; i++) {
-            UnkRefObject *child = ((UnkRefObject **)group->children->data)[0];
+            UnkRefObject *child = ((UnkRefObject **)group->children->_data)[0];
 
             func_00214250(dest, child);
             func_00214590(group, child);
@@ -1217,11 +1158,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", group_wrap_children);
 #ifdef NON_MATCHING
 /* Moves every child of source under group; returns group. */
 UnkGroupView *group_take_children(UnkGroupView *group, UnkGroupView *source) {
-    s32 count = source->children != NULL ? source->children->count : 0;
+    s32 count = source->children != NULL ? source->children->_count : 0;
     s32 i;
 
     for (i = 0; i < count; i++) {
-        func_00214250(group, ((UnkRefObject **)source->children->data)[0]);
+        func_00214250(group, ((UnkRefObject **)source->children->_data)[0]);
         {
             func_002143F0(source, 0);
         }
@@ -1237,12 +1178,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_visit_tree);
 
 /* Returns child index of a group (the list at 0x1C). */
 UnkRefObject *group_get_child(AttrSetView *owner, s32 index) {
-    return ((UnkRefObject **)owner->children->data)[index];
+    return ((UnkRefObject **)owner->children->_data)[index];
 }
 
 /* Returns the number of children of a group, 0 without a list. */
 s32 group_child_count(AttrSetView *owner) {
-    return owner->children != NULL ? owner->children->count : 0;
+    return owner->children != NULL ? owner->children->_count : 0;
 }
 
 /* Returns `object` if it is of the type described by _Meta__7igGroup, else NULL. */
@@ -1254,8 +1195,8 @@ UnkRefObject *group_cast(UnkRefObject *object) {
 }
 
 /* Returns element index of an object list. */
-UnkRefObject *objlist_get(UnkList *list, s32 index) {
-    return ((UnkRefObject **)list->data)[index];
+UnkRefObject *objlist_get(igDataList *list, s32 index) {
+    return ((UnkRefObject **)list->_data)[index];
 }
 
 /* Returns the pointer p holds. node_visit_tree and node_find_by_name call it on a group's child list
@@ -1317,7 +1258,7 @@ extern "C" UnkRefObject *node_visit_tree_with_matrix(UnkRefObject *node, void *m
         }
         count = UnkGroup_count(group);
         for (i = 0; i < count; i++) {
-            UnkRefObject *child = ((UnkRefObject **)group->children->data)[i];
+            UnkRefObject *child = ((UnkRefObject **)group->children->_data)[i];
 
             if (meta == NULL || ig_object_is_of_type(child, meta)) {
                 if (visit(child, matrix, arg) == 0) {

@@ -48,15 +48,6 @@ typedef struct UnkPoolHolder {
     /* 0x44 */ igMemoryPool *pool;
 } UnkPoolHolder;
 
-/* One counted reference (func_003213D0 is its deleting destructor). */
-typedef struct UnkRefHolder {
-    igObjectRef ref;
-} UnkRefHolder;
-
-typedef struct UnkSlot4 {
-    /* 0x00 */ s32 value;
-} UnkSlot4;
-
 extern "C" {
 
 igObject *app_get_window(void);
@@ -174,9 +165,9 @@ void scene_lights_update(void);
 void scene_lights_draw(void);
 void scene_lights_reset(void);
 void scene_draw_command(DrawCommand *state);
-UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags);
-UnkSlot4 *func_00321450(UnkSlot4 *slot);
-UnkSlot4 *func_00321460(UnkSlot4 *slot);
+igObjectRef *func_003213D0(igObjectRef *holder, s32 flags);
+igObjectRef *func_00321450(igObjectRef *slot);
+igObjectRef *func_00321460(igObjectRef *slot);
 void scene_unbind_arrays(Scene *scene);
 void scene_rebuild_traversals(Scene *scene);
 void scene_traversal_set_mode1(Scene *scene, s32 index);
@@ -815,11 +806,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_lights_draw);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __ct__5SceneFv);
 
-/* Deleting destructor of one counted reference: releases it and frees the holder when asked. */
-UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags) {
+/* igRef's deleting destructor emitted out of line (the scene's traversal references): releases the
+ * object it holds and frees the reference when asked. */
+igObjectRef *func_003213D0(igObjectRef *holder, s32 flags) {
     if (holder) {
-        if (holder->ref._ptr) {
-            igObjectRef::release(holder->ref._ptr);
+        if (holder->_ptr) {
+            igObjectRef::release(holder->_ptr);
         }
         if ((s16)flags > 0) {
             __dl__FPv(holder);
@@ -828,13 +820,15 @@ UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags) {
     return holder;
 }
 
-UnkSlot4 *func_00321450(UnkSlot4 *slot) {
-    slot->value = 0;
+/* igRef's default constructor emitted out of line (the scene's traversal references): an empty reference. */
+igObjectRef *func_00321450(igObjectRef *slot) {
+    slot->_ptr = 0;
     return slot;
 }
 
-UnkSlot4 *func_00321460(UnkSlot4 *slot) {
-    slot->value = 0;
+/* igRef's default constructor emitted out of line (the scene's attribute-set references): an empty reference. */
+igObjectRef *func_00321460(igObjectRef *slot) {
+    slot->_ptr = 0;
     return slot;
 }
 

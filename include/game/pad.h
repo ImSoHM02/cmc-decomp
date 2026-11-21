@@ -1,0 +1,41 @@
+#ifndef GAME_PAD_H
+#define GAME_PAD_H
+
+#include "common.h"
+#include "alchemy/igObject.h"
+
+/* A vibration motor slot of a pad record: pad_vibrate stores the clock D_00493380 plus a delay in
+ * `time` and the strength in `value`; pads_update drives the actuator until the time passes. */
+typedef struct PadMotor {
+    /* 0x00 */ s64 time;
+    /* 0x08 */ s32 value;
+    /* 0x0C */ char pad0C[4];
+} PadMotor;
+
+/* One player's pad record (0x158 bytes): g_pads holds two, the second at D_004866A8, and g_pad
+ * points at the one whose turn it is. The interface's button callbacks keep their bits at 0x110,
+ * the keyboard's stand-in keys set the two masks at 0x116 and 0x118. */
+typedef struct Pad {
+    /* 0x000 */ char pad000[0x100];
+    /* 0x100 */ u16 held;
+    /* 0x102 */ u16 pressed;
+    /* 0x104 */ char pad104[0xC];
+    /* 0x110 */ u16 unk110;
+    /* 0x112 */ char pad112[4];
+    /* 0x116 */ u16 unk116;
+    /* 0x118 */ u16 unk118;
+    /* 0x11A */ char pad11A[0x1E];
+    /* 0x138 */ PadMotor slots[2];
+} Pad;
+
+/* The object at g_pads: the two pad records, then a value at 0x2B0, the flags pads_set_flags
+ * changes and a reference func_002AB710 (its deleting destructor) releases. */
+typedef struct Pads {
+    /* 0x000 */ Pad pads[2];
+    /* 0x2B0 */ u16 unk2B0;
+    /* 0x2B2 */ char pad2B2[2];
+    /* 0x2B4 */ u32 flags;
+    /* 0x2B8 */ igRef<igObject> ref;
+} Pads;
+
+#endif

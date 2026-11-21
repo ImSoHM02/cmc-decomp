@@ -4,6 +4,7 @@
 #include "game/battle.h"
 #include "string.h"
 #include "game/options.h"
+#include "game/pad.h"
 #include "alchemy/igVisualContext.h"
 #include "game/flags.h"
 #include "alchemy/igMemoryPool.h"
@@ -477,15 +478,9 @@ s32 script_op_416240_1(void) {
 }
 
 #ifdef NON_MATCHING
-typedef struct UnkPadState {
-    /* 0x000 */ char pad000[0x100];
-    /* 0x100 */ u16 held;
-    /* 0x102 */ u16 pressed;
-} UnkPadState;
-typedef struct UnkFlagsObj UnkFlagsObj;
-extern "C" UnkFlagsObj g_pads;
-extern "C" UnkPadState *g_pad;
-extern "C" void func_002AB330(UnkFlagsObj *obj, s32 value);
+extern "C" Pads g_pads;
+extern "C" Pad *g_pad;
+extern "C" void func_002AB330(Pads *obj, s32 value);
 extern "C" void battle_side_play_sound(s32 side, s32 i);
 extern "C" void battle_side_move_cursor(u8 side);
 extern "C" void func_00378830(u8 side);
