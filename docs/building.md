@@ -448,7 +448,13 @@ restores the source and rebuilds the object; data addresses come from the last l
 The merge runs `bash tools/linkcheck.sh` after the gates. It does this for every function in
 `config/linkcheck.txt` and ends with `LINKCHECK: N checked, clean C, flagged F` and
 `EXIT <code>`. For a function listed there, its lines decide, not the gates' lines on the
-base object. `python tools/inline_hold_test.py` checks the compiler rule behind it.
+base object: on the base object `equiv_check.py`, `behav_check.py` and `defuse_check.py`
+print it as `LINKED` (counted in their summary lines, hidden by `--no-detail`), never as
+WARN, SOFT or HIT, and it never sets their exit code. Their `--object` runs, which are
+`linkcheck.sh`'s own, do not read the list, so `linkcheck.sh` still exits 1 when its check
+of such a function fails (and also when a checker printed LINKED there).
+`python tools/linkcheck_test.py` tests both sides with a stand-in for `trycheck.sh`, and
+`python tools/inline_hold_test.py` checks the compiler rule behind it.
 
 For the OK line alone, a lane runs `nice -n 19 bash tools/lane/ok.sh`. It runs
 `configure.py` and then the venv's ninja at `-j2` on `build/SLUS_209.40.ok`, and prints the

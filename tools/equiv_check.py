@@ -19,6 +19,10 @@ count. One line per function:
 any function has a WARN that config/gate_known.txt does not list (a listed one prints as
 KNOWN). Functions the report lists that our object does not define (still
 INCLUDE_ASM) are counted as not decompiled and skipped.
+A function config/linkcheck.txt lists is judged by tools/linkcheck.sh on the trial linked
+object (ruling linkcheck1): here it prints as LINKED (with --no-detail only in the
+summary's count), whatever its verdict on the base object, and never sets the exit code.
+With --object (linkcheck.sh's own run) the list is not read.
 """
 import argparse
 import json
@@ -383,8 +387,8 @@ def run(args):
                 pct[(u["name"], fn["name"])] = float(fn.get("fuzzy_match_percent", 0.0))
     ctx = mipsfn.Context(map_locals=True)
     counts = Counter()
-    known = mipsfn.KnownFindings("equiv", complete=not (args.unit or args.function))
     obj = mipsfn.object_arg(args)
+    known = mipsfn.KnownFindings("equiv", complete=not (args.unit or args.function), linked=obj is None)
     for uname, u in sorted(units.items()):
         if args.unit and args.unit not in (uname, uname.split("/")[-1]):
             continue
@@ -425,7 +429,7 @@ def run(args):
         print(line)
     checked = counts["OK"] + counts["NOTE"] + counts["WARN"] + counts["KNOWN"]
     print(f"equiv_check: {checked} checked, OK {counts['OK']}, NOTE {counts['NOTE']}, "
-          f"WARN {counts['WARN']}, KNOWN {counts['KNOWN']}; {counts['exact']} exact, "
+          f"WARN {counts['WARN']}, KNOWN {counts['KNOWN']}, LINKED {counts['LINKED']}; {counts['exact']} exact, "
           f"{counts['not decompiled']} not decompiled (report {mipsfn.report_label(report)})")
     return 1 if counts["WARN"] or known.errors else 0
 

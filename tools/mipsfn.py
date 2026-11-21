@@ -2352,6 +2352,9 @@ def iter_gate_functions(report, unit=None, function=None, counts=None, obj=None)
 
 KNOWN_PATH = ROOT / "config" / "gate_known.txt"
 KNOWN_GATES = ("equiv", "behav", "defuse", "data")
+LINKCHECK_PATH = ROOT / "config" / "linkcheck.txt"
+LINKED_TAG = ("config/linkcheck.txt lists it: tools/linkcheck.sh judges it on the linked "
+              "object, not this objdiff base object")
 
 
 # The compiler's numbered anonymous labels (@131): an edit to an included header renumbers
@@ -2554,9 +2557,15 @@ class KnownFindings:
     gates, our function's bytes and relocations, so a changed finding or changed code fails
     again. The compiler's anonymous labels (@131) count by the bytes they label, not their
     number, which any edit to an included header changes (ANON_LABEL). A gate prints a listed finding as KNOWN and does not count it as a failure;
-    every failing line carries its fingerprint ([fp ...]) so an entry can be proposed."""
+    every failing line carries its fingerprint ([fp ...]) so an entry can be proposed.
 
-    def __init__(self, gate, complete=True, path=None):
+    A function config/linkcheck.txt lists (`UNIT FUNC` lines, ruling linkcheck1) is judged
+    by tools/linkcheck.sh on the trial linked object, so on the objdiff base object judge()
+    gives it LINKED whatever the verdict there: no WARN, SOFT or HIT, no exit 1. With
+    linked=False (a checker's --object run, which is linkcheck.sh's own check) the list
+    is not read."""
+
+    def __init__(self, gate, complete=True, path=None, linked=True, linked_path=None):
         import hashlib
         self._sha1 = hashlib.sha1
         self.gate, self.complete = gate, complete
@@ -2577,6 +2586,18 @@ class KnownFindings:
                 continue
             if f[0] == gate:
                 self.entries.setdefault(f[1], []).append((f[2], n, f[4]))
+        self.linked = set()  # "UNIT:FUNC" keys of config/linkcheck.txt
+        lpath = Path(linked_path) if linked_path else LINKCHECK_PATH
+        if linked and lpath.exists():
+            for n, raw in enumerate(lpath.read_text(encoding="utf-8").splitlines(), 1):
+                f = raw.split()
+                if not f or f[0].startswith("#"):
+                    continue
+                if len(f) != 2 or "/" not in f[0]:
+                    self.errors.append(f"error: {lpath.as_posix()}:{n}: want UNIT FUNC "
+                                       "(UNIT as game/game_2B2C00)")
+                    continue
+                self.linked.add(f"{f[0]}:{f[1]}")
 
     def _where(self, n):
         try:
@@ -2604,7 +2625,11 @@ class KnownFindings:
         tag names the fingerprint (and the entry) for the printed line. code is code_key()'s
         bytes, legacy code_of()'s (scheme 1; code when not given): an entry may carry
         either scheme's fingerprint, and one still on scheme 1 is printed with its scheme 2
-        fingerprint, which can replace it."""
+        fingerprint, which can replace it. A key config/linkcheck.txt lists gives LINKED,
+        its tag naming the verdict on this object."""
+        if key in self.linked:
+            self.state[key] = "linked"
+            return "LINKED", f" [{verdict} here; {LINKED_TAG}]"
         if verdict != fail:
             self.state.setdefault(key, "pass")
             return verdict, ""
@@ -2670,6 +2695,28 @@ class KnownFindings:
                 bad.append(f"unused entries not named: {fin!r}")
             if KnownFindings("behav", path=path).judge("WARN", "HIT", "u/a:f", items, b"code")[0] != "WARN":
                 bad.append("another gate's verdict changed")
+            lpath = Path(tmp) / "linkcheck.txt"
+            lpath.write_text("# comment\nu/a f\nu/a j\n", encoding="utf-8")
+            for gate, fail in (("equiv", "WARN"), ("behav", "HIT"), ("defuse", "WARN")):
+                k = KnownFindings(gate, path=path, linked_path=lpath)
+                for v0 in (fail, "SOFT", "OK", "SKIP"):
+                    v, tag = k.judge(v0, fail, "u/a:j", items, b"code")
+                    if v != "LINKED" or v0 not in tag or "linkcheck" not in tag:
+                        bad.append(f"{gate}: a linkcheck.txt function with {v0} gives {v}{tag}")
+                if k.judge(fail, fail, "u/a:f", items, b"code")[0] != "LINKED":
+                    bad.append(f"{gate}: a linkcheck.txt function with a known entry is not LINKED")
+                if "u/a:f" in "\n".join(k.finish()) and gate == "equiv":
+                    bad.append("a linkcheck.txt function's entry is named as unused")
+                if k.judge(fail, fail, "u/a:x", items, b"code")[0] != fail:
+                    bad.append(f"{gate}: an unlisted function is LINKED")
+                if gate_line("u/a j", "LINKED", "", items, fail, True) is not None:
+                    bad.append(f"{gate}: --no-detail prints a LINKED line")
+                k = KnownFindings(gate, path=path, linked=False, linked_path=lpath)
+                if k.judge(fail, fail, "u/a:j", items, b"code")[0] != fail:
+                    bad.append(f"{gate}: an --object run (linked=False) still gives LINKED")
+            lpath.write_text("u/a\n", encoding="utf-8")
+            if not KnownFindings("equiv", path=path, linked_path=lpath).errors:
+                bad.append("a malformed linkcheck.txt line is accepted")
             path.write_text(f"equiv u/a:f {fp[:8]} 2026-11-06 short fingerprint\n", encoding="utf-8")
             if not KnownFindings("equiv", path=path).errors:
                 bad.append("a malformed line is accepted")
