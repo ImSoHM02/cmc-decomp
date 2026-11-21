@@ -1109,13 +1109,6 @@ void actor_set_card(Actor *actor, s32 id, s32 arg2);
 extern u8 g_battle_player;
 s32 func_0037C660(void);
 }
-/* func_0037C660's stack actor: the actor part (__ct__9ActorBaseFv), the int list behind it (its
- * destructor runs at each return) and its info record (script_op_459650_33's UnkSortActor). */
-struct UnkActorTemp : ActorBase {
-    /* 0x210 */ IntList list;
-    /* 0x218 */ char pad218[0x28];
-    /* 0x240 */ ActorInfo infoData;
-};
 /* A 6-byte row of the table at D_00424160, one per vars.unk149; func_0037C660 reads the u16 at
  * +6 of the row (the first field of the next). */
 typedef struct UnkStageLimit {
@@ -1127,7 +1120,7 @@ extern "C" UnkStageLimit D_00424160[];
 
 #ifdef NON_MATCHING
 s32 func_0037C660(void) {
-    UnkActorTemp tmp;
+    TempActor tmp;
     s32 i;
     s32 side;
     s32 min;
@@ -1137,7 +1130,7 @@ s32 func_0037C660(void) {
 
     player = g_battle_player;
     tmp.info = &tmp.infoData;
-    actor = (Actor *)&tmp;
+    actor = &tmp;
     min = 999;
     found = 0;
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {

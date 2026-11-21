@@ -1358,9 +1358,9 @@ extern "C" s32 script_op_list_actor_load_card(void) {
 
     actor->info->owner = slot / 16;
 
-    actor->info->level = g_battle_state.cards[(u8)slot].level;
-    actor_set_card(actor, g_battle_state.cards[(u8)slot].id, 1);
-    if (g_battle_state.cards[(u8)slot].id == 0x115) {
+    actor->info->level = g_battle_state.cards[(u8)slot].word.level;
+    actor_set_card(actor, g_battle_state.cards[(u8)slot].word.id, 1);
+    if (g_battle_state.cards[(u8)slot].word.id == 0x115) {
         actor->info->bits10.bit3 = 0;
     } else {
         actor->info->bits10.bit3 = 1;

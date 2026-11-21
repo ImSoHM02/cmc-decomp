@@ -5927,3 +5927,12 @@ vfunc74__11igLongTimerFv	resetAndStart__11igLongTimerFv	function	avname5	igTimer
 vfunc78__11igLongTimerFd	setResetSeconds__11igLongTimerFd	function	avname5	igTimer 0x78 (pure): igLongTimer calls setResetTime with seconds * 1e9; long slots in nanoseconds keep the plain name as getResetTime/setResetTime do, the double forms say Seconds
 vfunc80__11igLongTimerFv	getResetSeconds__11igLongTimerFv	function	avname5	igTimer 0x80 (pure): igLongTimer returns getResetTime in seconds; long slots in nanoseconds keep the plain name as getResetTime/setResetTime do, the double forms say Seconds
 vfunc8C__15igPsx2LongTimerFv	getCurrentTime__15igPsx2LongTimerFv	function	avname5	igTimer 0x8C (pure): igPsx2LongTimer returns the clock in nanoseconds (ig_ps2_timer_get_nanoseconds); start, stop and getElapsedTime read it
+# typename7, 2026-11-21
+UnkActorTemp@game_378090	TempActor	type	typename7	an Actor with its own ActorInfo at 0x240 (0x268 bytes); func_0037C660 constructs it implicitly (actor.h)
+UnkSortActor@game_38B320	TempActor	type	typename7	the same stack actor in script_op_459650_33 (actor.h)
+UnkActorTemp34A@game_34A070	UnkTempActor	type	typename7	the same 0x268-byte stack actor view as actor.h's UnkTempActor (explicit constructor calls; TempActor's comment)
+UnkActorTemp@game_37E970	UnkTempActor	type	typename7	the same stack actor view (script_op_stage_values_load, script_op_part_list_build)
+UnkSceneNode	igAttrSet	type	typename7	light.h's view: 0x20 is igAttrSet's _attributes, slot 0x58 igNode's getParent; parents and func_00337F00's reference are igNode
+UnkNodeRef	igRef<igAttrSet>	type	typename7	EntryLightSet.nodes (func_00337F00's reference is igRef<igNode>)
+UnkCardWord@game_39B9F0	BattleCardWord	type	typename7	the 16-bit word at BattleCard 0x6 (level:4, flag4, unk6_5, id:9, unk6_15); script_op_set_attacker_card takes its address
+UnkBattleCardBits@game_39B9F0	BattleCard	type	typename7	a copy of BattleCard with the 0x6 word as a member

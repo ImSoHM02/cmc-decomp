@@ -344,19 +344,11 @@ IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_set_level(Actor *actor, s32 level);
 void actor_set_card(Actor *actor, s32 id, s32 arg2);
 }
-/* script_op_stage_values_load's stack actor: the actor (__ct__9ActorBaseFv sets it up) and its info record. */
-typedef struct UnkActorTemp {
-    /* 0x000 */ char pad000[0x130];
-    /* 0x130 */ ActorInfo *info;
-    /* 0x134 */ char pad134[0xDC];
-    /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ ActorInfo infoData;
-} UnkActorTemp;
 /* Script opcode: loads player 0's values 0x0C, 0x02 and 0x0E from the D_00424166 tables at
  * vars.unk149 (0x0C capped at 1000), then raises 0x0C to the larger of the two sides' lowest
  * actor 0x158 over their saved items, computed on a stack actor. */
 s32 script_op_stage_values_load(void) {
-    UnkActorTemp tmp;
+    UnkTempActor tmp;
     s32 i;
     s32 side;
     s32 min;
@@ -472,7 +464,7 @@ extern u8 g_battle_player;
 
 #ifdef NON_MATCHING
 s32 script_op_part_list_build(void) {
-    UnkActorTemp tmp;
+    UnkTempActor tmp;
     s32 side;
     s32 count;
     s32 i;

@@ -275,14 +275,6 @@ s32 script_op_459650_32(void) {
 }
 
 #ifdef NON_MATCHING
-/* The stack actor script_op_459650_33 builds to read each listed card's stats: the actor part with the
- * int list behind it (both constructors run, the list's destructor at the end) and its own card
- * data at 0x240. */
-struct UnkSortActor : ActorBase {
-    /* 0x210 */ IntList list;
-    /* 0x218 */ char pad218[0x28];
-    /* 0x240 */ ActorInfo infoData;
-};
 typedef struct UnkCardListItem {
     /* 0x0 */ u16 id;
     /* 0x2 */ char pad2[4];
@@ -299,7 +291,7 @@ void sort_free(void);
  * 8 to 12 pick a stat; writes the order to D_004933B0 and resets the menu position. */
 extern "C" s32 script_op_459650_33(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkSortActor temp;
+    TempActor temp;
     u8 mode;
     s32 i;
 

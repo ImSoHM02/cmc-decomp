@@ -97,6 +97,15 @@ typedef struct UnkBattleAIParams {
     /* 0x80 */ AISettings params[32];
 } UnkBattleAIParams;
 
+/* The 16-bit word at 0x6 of a BattleCard: the card's level and id. */
+typedef struct BattleCardWord {
+    u16 level : 4; /* copied to the actor's level (script_op_card_set_level) */
+    u16 flag4 : 1; /* set by script_op_424660_20 */
+    u16 unk6_5 : 1;
+    u16 id : 9;
+    u16 unk6_15 : 1;
+} BattleCardWord;
+
 /* A 10-byte card record of the battle state (0x198; game_2F8650 reads them). */
 typedef struct BattleCard {
     /* 0x0 */ u16 flags; /* bit 0: present */
@@ -104,11 +113,7 @@ typedef struct BattleCard {
     /* 0x3 */ u8 exp; /* battle_card_add's fourth argument; copied to the actor's exp (script_op_card_set_level) */
     /* 0x4 */ u8 unk4; /* battle_item_take's result, released with battle_item_free */
     /* 0x5 */ char pad5;
-    /* 0x6 */ u16 level : 4; /* copied to the actor's level (script_op_card_set_level) */
-    /* 0x6 */ u16 flag4 : 1; /* set by script_op_424660_20 */
-    /* 0x6 */ u16 unk6_5 : 1;
-    /* 0x6 */ u16 id : 9;
-    /* 0x6 */ u16 unk6_15 : 1;
+    /* 0x6 */ BattleCardWord word; /* its own struct: script_op_set_attacker_card takes its address */
     /* 0x8 */ u16 unk8;
 } BattleCard;
 

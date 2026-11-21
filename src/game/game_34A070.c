@@ -641,22 +641,6 @@ s32 script_op_nop_417200_50(void) {
 }
 
 #include "string.h"
-/* script_op_selected_next_level_change's stack actor: the actor (__ct__9ActorBaseFv sets it up), its list and its info record. */
-typedef struct UnkActorTemp34A {
-    /* 0x000 */ f32 pos[4]; /* the actor's position (script_op_status_preview_cell) */
-    /* 0x010 */ char pad010[0x120];
-    /* 0x130 */ ActorInfo *info;
-    /* 0x134 */ union {
-        u8 state[0x3C];
-        struct {
-            char pad134[0xC];
-            /* 0x140 */ u16 unk140; /* Actor::unk140 */
-        } stats;
-    };
-    /* 0x170 */ char pad170[0xA0];
-    /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ ActorInfo infoData;
-} UnkActorTemp34A;
 
 extern "C" {
 void *__ct__9ActorBaseFv(u8 *object);
@@ -669,7 +653,7 @@ s32 actor_level_reached(Actor *actor);
  * (actor_level_reached is false for it and true for a stack copy one level up) and the low nibble of
  * its card row in D_0041AB90 is nonzero, else 1. Returns 1. */
 s32 script_op_selected_next_level_change(MsgBuf *pkt) {
-    UnkActorTemp34A tmp;
+    UnkTempActor tmp;
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     Actor *copy;
     ActorInfo *info;
@@ -749,8 +733,8 @@ static inline void func_0034DFD0_line(MsgBuf *pkt, s32 now, s32 next, u16 digits
 /* The level-up screen of actor g_board_marker.selectedActor: two stack copies of it recomputed at its level and
  * the next (actor_calc_base_stats), then each stat of the two side by side. */
 s32 script_op_level_up_stats(MsgBuf *pkt) {
-    UnkActorTemp34A tmp;
-    UnkActorTemp34A tmpNext;
+    UnkTempActor tmp;
+    UnkTempActor tmpNext;
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     Actor *copy;
     Actor *next;
@@ -995,7 +979,7 @@ s32 script_op_selected_actor_status(MsgBuf *pkt) {
 /* script_op_selected_actor_status's status line for a level-1 copy of actor g_board_marker.selectedActor at its position, as the
  * card actor_cell_rule_result picks for it (a stack actor). */
 s32 script_op_status_preview_cell(MsgBuf *pkt) {
-    UnkActorTemp34A tmp;
+    UnkTempActor tmp;
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     Actor *copy;
     u16 id;
@@ -1006,10 +990,10 @@ s32 script_op_status_preview_cell(MsgBuf *pkt) {
     copy = (Actor *)&tmp;
     id = actor_cell_rule_result(actor);
     tmp.info = &tmp.infoData;
-    tmp.pos[0] = actor->cur.pos.x;
-    tmp.pos[1] = actor->cur.pos.y;
-    tmp.pos[2] = actor->cur.pos.z;
-    tmp.pos[3] = actor->cur.pos.w;
+    tmp.pos.x = actor->cur.pos.x;
+    tmp.pos.y = actor->cur.pos.y;
+    tmp.pos.z = actor->cur.pos.z;
+    tmp.pos.w = actor->cur.pos.w;
     tmp.info->level = 1;
     tmp.info->exp = 0;
     tmp.info->owner = actor->info->owner;
@@ -1049,7 +1033,7 @@ s32 script_op_status_preview_cell(MsgBuf *pkt) {
 /* script_op_selected_actor_status's status line for a level-1 copy of actor g_board_marker.selectedActor (its state and card record
  * copied as script_op_selected_next_level_change does) as card D_005051A8, aimed at the current actor. */
 s32 script_op_status_preview_card(MsgBuf *pkt) {
-    UnkActorTemp34A tmp;
+    UnkTempActor tmp;
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     Actor *copy;
     s32 id;
@@ -1329,7 +1313,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_shop_card_list_rows);
 /* script_op_selected_actor_status's status line for a level-1 copy of the selected list card, built in a stack
  * actor (script_op_selected_next_level_change's layout); the values here are 0x140, 0x13E, 0x14A and 0x14C. */
 s32 script_op_status_preview_list_card(MsgBuf *pkt) {
-    UnkActorTemp34A tmp;
+    UnkTempActor tmp;
     Actor *actor;
     u16 id;
     s32 n;
@@ -1437,7 +1421,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_part_list_rows);
  * part / 5, level and exp from the part record in g_battle_state.parts, owner 0. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_status_preview_part(MsgBuf *pkt) {
-    UnkActorTemp34A tmp;
+    UnkTempActor tmp;
     Actor *actor;
     s32 id;
     s32 n;

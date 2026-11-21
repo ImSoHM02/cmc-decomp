@@ -195,8 +195,8 @@ s32 scene_set_built(StageEntry *scene);
 s32 scene_poll_build(StageEntry *scene);
 
 EntryLight *light_delete(EntryLight *light, s32 flags);
-void group_take_children(UnkSceneNode *parent, UnkSceneNode *node);
-void func_00214590(UnkSceneNode *parent, igObject *object);
+void group_take_children(igNode *parent, igAttrSet *node);
+void func_00214590(igNode *parent, igObject *object);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00278E10(void);
 void func_00278E90(void);
@@ -215,14 +215,14 @@ void resume__9AnimTrackFv(AnimTrack *track);
 UnkAnimState *anim_track_last_state(AnimTrack *track);
 s32 anim_track_start(AnimTrack *track, s32 index, s64 time, s64 blend);
 bool func_001FF3B0(UnkAnim *combiner, igAnimation *animation, s32 combineMode, s32 transitionMode, s32 status, s32 *priorities, bool nextPriority, s64 blendDuration, f32 startRatio, f32 endRatio, s64 startTime);
-igNodeList *func_00337F00(StageEntry *scene, UnkNodeRef *ref);
+igNodeList *func_00337F00(StageEntry *scene, igRef<igNode> *ref);
 igNodeList *ig_node_list_instantiate_from_pool(s32 arg0);
-void func_00337A60(UnkSceneNode *node, igNodeList *list, u32 flags);
+void func_00337A60(igNode *node, igNodeList *list, u32 flags);
 void scene_lighting_off(StageEntry *scene, igNodeList *list);
-s32 attrlist_remove_type(UnkSceneNode *node, void *meta);
-void attrlist_add_material_mode(UnkSceneNode *node, s32 mode);
+s32 attrlist_remove_type(igAttrSet *node, void *meta);
+void attrlist_add_material_mode(igAttrSet *node, s32 mode);
 igLightStateAttr *stage_light_off_state(Light *light);
-UnkSceneNode *group_wrap_children(UnkSceneNode *node, igObject *attr);
+igNode *group_wrap_children(igNode *node, igObject *attr);
 extern Light **g_light_set; /* its first word: the light set's lights[0] */
 extern u8 D_00503280;
 igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2);
@@ -1146,7 +1146,7 @@ EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags) {
         s32 i;
         for (i = 0; i < 11; i++) {
             if (set->nodes[i] != NULL) {
-                UnkSceneNode *parent = set->nodes[i]->getParent(0);
+                igNode *parent = set->nodes[i]->getParent(0);
                 group_take_children(parent, set->nodes[i]);
                 func_00214590(parent, set->nodes[i]);
                 func_00214590(parent, set->refs[i]);
@@ -1184,11 +1184,11 @@ s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32
         set->lights[index] = light;
         for (i = 0; i < 11; i++) {
             if (set->refs[i] != NULL) {
-                UnkSceneNode *node = set->nodes[i];
+                igAttrSet *node = set->nodes[i];
                 EntryLight *added = set->lights[index];
 
                 func_00161B00(set->refs[i]->list1C, added->ref30);
-                func_00161B00(node->list20, added->ref34);
+                func_00161B00(node->_attributes, added->ref34);
             }
         }
         if (set->lights[index] != NULL) {
@@ -1217,11 +1217,11 @@ s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32
         light->ref30->setAmbient(light->color1);
         for (i = 0; i < 11; i++) {
             if (set->refs[i] != NULL) {
-                UnkSceneNode *node = set->nodes[i];
+                igAttrSet *node = set->nodes[i];
                 EntryLight *added = set->lights[index];
 
                 func_00161B00(set->refs[i]->list1C, added->ref30);
-                func_00161B00(node->list20, added->ref34);
+                func_00161B00(node->_attributes, added->ref34);
             }
         }
         if (set->lights[index] != NULL) {
@@ -1250,7 +1250,7 @@ s32 lightset_remove_light(EntryLightSet *set, s32 index) {
                     setLight(light->ref38._ptr, light->ref30._ptr);
                     light->ref38->setEnabled(true);
                 }
-                func_00161CD0(set->nodes[i]->list20, light->ref38, 0);
+                func_00161CD0(set->nodes[i]->_attributes, light->ref38, 0);
             }
         }
         light_delete(set->lights[index], 1);
@@ -1398,7 +1398,7 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list) {
     s32 i;
 
     for (i = 0; i < list->_count; i++) {
-        UnkSceneNode *node = (UnkSceneNode *)list->get(i);
+        igAttrSet *node = (igAttrSet *)list->get(i);
         igLightStateSet *set;
         EntryLight *light;
         igLightStateAttr *global;
@@ -1427,21 +1427,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_lighting_off);
 /* Builds a scene's render list for the object in `ref` (func_00337A60 fills it with the
  * scene's flags); when the list's first node is the object itself, `ref` moves on to the
  * object's first parent (igNode's getParent, slot 0x58). */
-igNodeList *func_00337F00(StageEntry *scene, UnkNodeRef *ref) {
-    UnkSceneNode *parent;
+igNodeList *func_00337F00(StageEntry *scene, igRef<igNode> *ref) {
+    igNode *parent;
     igNodeList *list = ig_node_list_instantiate_from_pool(0);
 
     D_00503280 = 1;
     func_00337A60(ref->_ptr, list, scene->flags);
     if (list->_count != 0) {
         scene_lighting_off(scene, list);
-        if ((UnkSceneNode *)list->get(0) == ref->_ptr) {
+        if (list->get(0) == ref->_ptr) {
             parent = ref->_ptr->getParent(0);
             if (parent != NULL) {
-                UnkNodeRef::addRef(parent);
+                igRef<igNode>::addRef(parent);
             }
             if (ref->_ptr != NULL) {
-                UnkNodeRef::release(ref->_ptr);
+                igRef<igNode>::release(ref->_ptr);
             }
             ref->_ptr = parent;
         }
