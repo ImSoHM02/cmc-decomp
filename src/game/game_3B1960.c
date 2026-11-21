@@ -662,9 +662,6 @@ extern "C" {
 extern u8 g_current_actor;
 extern u8 g_battle_player;
 extern u16 D_005051A8;
-extern s32 D_0048FDB4;
-extern s32 D_0048FDB8;
-extern s32 D_0048FDBC;
 void actor_set_card(Actor *actor, u32 id, s32 arg2);
 void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
 void actor_add_cell_bonus(Actor *actor, s32 arg1);
@@ -716,9 +713,9 @@ s32 script_op_424660_25(void) {
             state->parts[state->items[k].sub + state->items[k].id * 5].flag13 = 1;
         }
     }
-    D_0048FDB4 = 10;
-    D_0048FDB8 = id;
-    D_0048FDBC = actor->info->owner;
+    g_script_data.regs[0].w = 10;
+    g_script_data.regs[1].w = id;
+    g_script_data.regs[2].w = actor->info->owner;
     return 1;
 }
 #else
@@ -932,9 +929,9 @@ s32 script_op_424660_32(void) {
             state->parts[state->items[k].sub + state->items[k].id * 5].flag13 = 1;
         }
     }
-    D_0048FDB4 = 10;
-    D_0048FDB8 = id;
-    D_0048FDBC = actor->info->owner;
+    g_script_data.regs[0].w = 10;
+    g_script_data.regs[1].w = id;
+    g_script_data.regs[2].w = actor->info->owner;
     return 1;
 }
 #else

@@ -1959,12 +1959,8 @@ extern "C" s32 script_op_play_time_stop(void) {
 }
 
 #ifdef NON_MATCHING
-/* game_2F9AF0's message key, passed by value. */
-typedef union UnkMsgKey {
-    u32 value;
-} UnkMsgKey;
 extern "C" s32 file_entry_size(u16 table, u16 index);
-extern "C" bool msg_group_load(MsgTable *msgs, s32 page, void *data, s32 size, UnkMsgKey key);
+extern "C" bool msg_group_load(MsgTable *msgs, s32 page, void *data, s32 size, MsgGroupInfo key);
 extern "C" s32 D_0049BB40;
 extern "C" s32 D_0049BB48;
 extern "C" s8 D_0049BB50;
@@ -2002,7 +1998,7 @@ extern "C" s32 script_op_msg_load_files(void) {
         if (file_load_done(D_0049BB40)) {
             data = file_load_take(D_0049BB40);
             size = file_entry_size(0xE, g_script_file_id + 0x10);
-            UnkMsgKey key;
+            MsgGroupInfo key;
             key.value = (0xE << 16) | (g_script_file_id + 0x10);
             msg_group_load(g_battle_mgr->msgs, D_0049BB48, data, size, key);
             g_script_data.step++;
@@ -2023,7 +2019,7 @@ extern "C" s32 script_op_msg_load_files(void) {
         if (file_load_done(D_0049BB40)) {
             data = file_load_take(D_0049BB40);
             size = file_entry_size(0xE, g_battle_state.vars.unk16E[D_0049BB48]);
-            UnkMsgKey key;
+            MsgGroupInfo key;
             key.value = (0xE << 16) | g_battle_state.vars.unk16E[D_0049BB48];
             msg_group_load(g_battle_mgr->msgs, D_0049BB48, data, size, key);
             D_0049BB48++;

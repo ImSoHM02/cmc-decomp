@@ -6078,3 +6078,9 @@ func_003C6690	ai_plan_same_card_attacks	function	bigname12	the vars.unk149 0 pla
 func_003555E0	script_op_slot_row_first_half	function	bigname12	entry 102 of the 0x417200 table: the card numbers of item slots 0-4 of the slot cursor row D_004934E6, the column cursor D_004934E7 marked
 func_00355970	script_op_slot_row_second_half	function	bigname12	entry 103: the same for slots 5-9 of the row
 func_00339E10	entry_chain_set_color	function	bigname12	scales the given RGBA by the entry's colour bytes 0x106-0x109 and sets (or animates over frames) its track colour 0x40-0x43, then recurses into next (0x128), like entry_chain_set_speed; board_set_color and script_op_entry_set_color call it
+# typename9, 2026-11-21
+UnkMsgKey	MsgGroupInfo	type	typename9	the key game_2E7D50 and game_2F9AF0 pass to msg_group_load, which game_30A050 defines with message.h MsgGroupInfo
+BoardTimerCard@game_3A63C0	BoardTimer	type	typename9	the same 8-byte board timer record; board.h BoardTimer now has its u16 bit-field layout
+ScriptStateCopy@game_2D9980	ScriptThread	type	typename9	script_thread_run view of the thread head; ScriptThread now holds the stack, instruction and register blocks
+UnkAngleTable	AngleTable	type	typename9	six f32 angles in degrees copied whole to the stack (D_004158C0 in game_2D9980, g_target_turn_angles in game_3AC190)
+UnkVarBlock@game_2D9980	ScriptVarBlock	type	typename9	one 11-word block of script variables (g_script_var_blocks holds four)

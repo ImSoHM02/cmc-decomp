@@ -15,41 +15,6 @@
 #include "game/board.h"
 #include "game/flags.h"
 #include "alchemy/igMemoryPool.h"
-/* The interpreter state as script_thread_run copies it: the call stack, the decoded instruction
- * bytes and the registers move as blocks. */
-typedef struct ScriptStackCopy {
-    u8 *items[16];
-} ScriptStackCopy;
-typedef struct ScriptInstrCopy {
-    u8 bytes[16];
-} ScriptInstrCopy;
-typedef struct ScriptRegsCopy {
-    ScriptReg items[8];
-} ScriptRegsCopy;
-typedef struct ScriptStateCopy {
-    /* 0x00 */ u8 *code;
-    /* 0x04 */ void *buf0;
-    /* 0x08 */ void *buf1;
-    /* 0x0C */ ScriptStackCopy stack;
-    /* 0x4C */ u16 depth;
-    /* 0x4E */ u16 unk4E;
-    /* 0x50 */ u16 step;
-    /* 0x52 */ char pad52[2];
-    /* 0x54 */ f32 timer2;
-    /* 0x58 */ f32 timer;
-    /* 0x5C */ s32 pos;
-    /* 0x60 */ ScriptInstrCopy instr;
-    /* 0x70 */ u8 unk70;
-    /* 0x71 */ u8 unk71;
-    /* 0x72 */ char pad72[2];
-    /* 0x74 */ ScriptRegsCopy regs;
-} ScriptStateCopy;
-extern "C" {
-/* g_script_data's stack (0x0C), instruction bytes (0x60) and registers (0x74) as blocks. */
-extern ScriptStackCopy D_0048FD4C;
-extern ScriptInstrCopy D_0048FDA0;
-extern ScriptRegsCopy D_0048FDB4;
-}
 extern "C" {
 extern u16 D_00493860;
 extern s32 D_00493868;
@@ -70,10 +35,11 @@ s32 file_load_start(s32 arg0, s32 arg1, u16 arg2);
 s32 file_load_done(s32 handle);
 }
 
-/* One block of script variables, the unit of g_script_vars from g_script_var_blocks. */
-typedef struct UnkAngleTable {
+/* Six angles in degrees, one per step of script_op_marked_actors_rotate_z, copied to the stack whole
+ * (D_004158C0; game_3AC190 has the same shape for g_target_turn_angles). */
+typedef struct AngleTable {
     f32 values[6];
-} UnkAngleTable;
+} AngleTable;
 
 /* The one-object view of three members of the attack's name block. */
 typedef struct UnkAttackNames {
@@ -83,9 +49,10 @@ typedef struct UnkAttackNames {
     /* 0x6 */ u16 unk6;
 } UnkAttackNames;
 
-typedef struct UnkVarBlock {
+/* One block of script variables (11 words), the unit of g_script_vars from g_script_var_blocks. */
+typedef struct ScriptVarBlock {
     s32 words[11];
-} UnkVarBlock;
+} ScriptVarBlock;
 
 extern "C" {
 
@@ -109,7 +76,7 @@ inline void release(void *p) {
 void *operator_new(u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 extern UnkAttackNames D_00504090;
-extern UnkAngleTable D_004158C0;
+extern AngleTable D_004158C0;
 extern void *g_effect_list;
 f32 *xform_get_angles(Actor *actor);
 void xform_turn_to_angles(Actor *actor, igVec4f *rot, s32 c, s32 d);
@@ -1044,7 +1011,7 @@ s32 script_op_actor_clip_slot_set(void) {
 /* Over six steps, sets the third rotation angle of every actor in g_actor_set's mask to the step's
  * angle (degrees) from D_004158C0, keeping the other two; returns 1 after step 5. */
 s32 script_op_marked_actors_rotate_z(void) {
-    UnkAngleTable angles = D_004158C0;
+    AngleTable angles = D_004158C0;
     igVec4f rot;
     s32 i;
 
@@ -1518,60 +1485,58 @@ void script_vars_free(void) {
  * The value and owner words (0x94, 0x98) stay out of the copy, and the registers are copied
  * twice each way, once as a block and once word by word, as the game does. */
 void script_thread_run(ScriptThread *thread, ScriptState *parent) {
-    ScriptStateCopy *saved = (ScriptStateCopy *)thread;
-
     if (parent != NULL) {
-        saved->buf0 = parent->buf0;
-        saved->buf1 = parent->buf1;
+        thread->buf0 = parent->buf0;
+        thread->buf1 = parent->buf1;
     }
-    g_script_data.code = saved->code;
-    g_script_data.buf0 = saved->buf0;
-    g_script_data.buf1 = saved->buf1;
-    D_0048FD4C = saved->stack;
-    g_script_data.depth = saved->depth;
-    g_script_data.unk4E = saved->unk4E;
-    g_script_data.step = saved->step;
-    g_script_data.timer2 = saved->timer2;
-    g_script_data.timer = saved->timer;
-    g_script_data.pos = saved->pos;
-    D_0048FDA0 = saved->instr;
-    g_script_data.unk70 = saved->unk70;
-    g_script_data.unk71 = saved->unk71;
-    D_0048FDB4 = saved->regs;
+    g_script_data.code = thread->code;
+    g_script_data.buf0 = thread->buf0;
+    g_script_data.buf1 = thread->buf1;
+    D_0048FD4C = thread->stack;
+    g_script_data.depth = thread->depth;
+    g_script_data.unk4E = thread->unk4E;
+    g_script_data.step = thread->step;
+    g_script_data.timer2 = thread->timer2;
+    g_script_data.timer = thread->timer;
+    g_script_data.pos = thread->pos;
+    D_0048FDA0 = thread->instr;
+    g_script_data.unk70 = thread->unk70;
+    g_script_data.unk71 = thread->unk71;
+    D_0048FDB4 = thread->regs;
     g_script_var_blocks = thread->vars;
     g_script_vars = thread->curVars;
-    g_script_data.regs[0].w = saved->regs.items[0].w;
-    g_script_data.regs[1].w = saved->regs.items[1].w;
-    g_script_data.regs[2].w = saved->regs.items[2].w;
-    g_script_data.regs[3].w = saved->regs.items[3].w;
-    g_script_data.regs[4].w = saved->regs.items[4].w;
-    g_script_data.regs[5].w = saved->regs.items[5].w;
-    g_script_data.regs[6].w = saved->regs.items[6].w;
-    g_script_data.regs[7].w = saved->regs.items[7].w;
+    g_script_data.regs[0].w = thread->regs.items[0].w;
+    g_script_data.regs[1].w = thread->regs.items[1].w;
+    g_script_data.regs[2].w = thread->regs.items[2].w;
+    g_script_data.regs[3].w = thread->regs.items[3].w;
+    g_script_data.regs[4].w = thread->regs.items[4].w;
+    g_script_data.regs[5].w = thread->regs.items[5].w;
+    g_script_data.regs[6].w = thread->regs.items[6].w;
+    g_script_data.regs[7].w = thread->regs.items[7].w;
     script_run();
-    saved->code = g_script_data.code;
-    saved->buf0 = g_script_data.buf0;
-    saved->buf1 = g_script_data.buf1;
-    saved->stack = D_0048FD4C;
-    saved->depth = g_script_data.depth;
-    saved->unk4E = g_script_data.unk4E;
-    saved->step = g_script_data.step;
-    saved->timer2 = g_script_data.timer2;
-    saved->timer = g_script_data.timer;
-    saved->pos = g_script_data.pos;
-    saved->instr = D_0048FDA0;
-    saved->unk70 = g_script_data.unk70;
-    saved->unk71 = g_script_data.unk71;
-    saved->regs = D_0048FDB4;
+    thread->code = g_script_data.code;
+    thread->buf0 = g_script_data.buf0;
+    thread->buf1 = g_script_data.buf1;
+    thread->stack = D_0048FD4C;
+    thread->depth = g_script_data.depth;
+    thread->unk4E = g_script_data.unk4E;
+    thread->step = g_script_data.step;
+    thread->timer2 = g_script_data.timer2;
+    thread->timer = g_script_data.timer;
+    thread->pos = g_script_data.pos;
+    thread->instr = D_0048FDA0;
+    thread->unk70 = g_script_data.unk70;
+    thread->unk71 = g_script_data.unk71;
+    thread->regs = D_0048FDB4;
     thread->curVars = g_script_vars;
-    saved->regs.items[0].w = g_script_data.regs[0].w;
-    saved->regs.items[1].w = g_script_data.regs[1].w;
-    saved->regs.items[2].w = g_script_data.regs[2].w;
-    saved->regs.items[3].w = g_script_data.regs[3].w;
-    saved->regs.items[4].w = g_script_data.regs[4].w;
-    saved->regs.items[5].w = g_script_data.regs[5].w;
-    saved->regs.items[6].w = g_script_data.regs[6].w;
-    saved->regs.items[7].w = g_script_data.regs[7].w;
+    thread->regs.items[0].w = g_script_data.regs[0].w;
+    thread->regs.items[1].w = g_script_data.regs[1].w;
+    thread->regs.items[2].w = g_script_data.regs[2].w;
+    thread->regs.items[3].w = g_script_data.regs[3].w;
+    thread->regs.items[4].w = g_script_data.regs[4].w;
+    thread->regs.items[5].w = g_script_data.regs[5].w;
+    thread->regs.items[6].w = g_script_data.regs[6].w;
+    thread->regs.items[7].w = g_script_data.regs[7].w;
 }
 
 /* Puts a new script thread for `code` in slot i (freeing the old one): an empty interpreter state
@@ -1589,14 +1554,14 @@ void script_thread_new(ScriptThreads *threads, s32 i, u8 *code) {
         thread->pos = 0;
         thread->timer2 = 0;
         thread->depth = 0;
-        thread->op = 0xFF;
+        thread->instr.bytes[0] = 0xFF;
         thread->unk4E = 0;
         thread->unk70 = 0;
         thread->unk71 = 0;
         thread->owner = 0xFF;
         thread->start = code;
         memcpy(thread->vars, g_script_var_blocks, 0xB0);
-        thread->curVars = thread->vars + ((UnkVarBlock *)g_script_vars - (UnkVarBlock *)g_script_var_blocks) * 11;
+        thread->curVars = thread->vars + ((ScriptVarBlock *)g_script_vars - (ScriptVarBlock *)g_script_var_blocks) * 11;
     }
     threads->items[i] = thread;
     threads->last = i;
