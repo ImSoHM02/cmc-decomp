@@ -40,18 +40,6 @@ typedef struct UnkAttrNode {
     /* 0x00 */ char pad00[0x24];
     /* 0x24 */ UnkNodeAttrHolder *holder;
 } UnkAttrNode;
-/* BattleCard with the low bits of its word at 0x6 split (battle_card_add). */
-typedef struct UnkBattleCardBits {
-    /* 0x0 */ u16 flags;
-    /* 0x2 */ char pad2[4];
-    /* 0x6 */ u16 level : 4;
-    /* 0x6 */ u16 bit4 : 1;
-    /* 0x6 */ u16 bit5 : 1;
-    /* 0x6 */ u16 id : 9;
-    /* 0x6 */ u16 unk6_15 : 1;
-    /* 0x8 */ u16 unk8;
-} UnkBattleCardBits;
-
 extern "C" {
 extern PlayerCharData g_player_char_data[31];
 extern u32 D_00493374; /* a frame counter (actor_node_pulse_color) */
@@ -1530,15 +1518,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_part_free);
  * 3, and an item record taken for it (battle_item_take) kept in byte 4. Returns `index`. */
 s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3) {
     if (!(g_battle_cards[(u8)index].flags & 1)) {
-        UnkBattleCardBits *card;
+        BattleCard *card;
 
         g_battle_cards[(u8)index].flags = 1;
-        card = (UnkBattleCardBits *)&g_battle_state.cards[(u8)index];
+        card = &g_battle_state.cards[(u8)index];
         card->id = id;
         card->level = level;
         g_battle_state.cards[(u8)index].exp = arg3;
-        card->bit4 = 0;
-        card->bit5 = 0;
+        card->flag4 = 0;
+        card->unk6_5 = 0;
         g_battle_state.cards[(u8)index].unk4 = battle_item_take(id, level, arg3, 1);
     }
     return index;
