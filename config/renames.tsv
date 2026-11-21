@@ -6240,3 +6240,6 @@ vfuncA8__19igCompoundMetaFieldFP8igObjectP8igObject	compare__19igCompoundMetaFie
 vfuncA8__20igObjectRefMetaFieldFP8igObjectP8igObject	compare__20igObjectRefMetaFieldFP8igObjectP8igObject	function	avname9	override of vfuncA8__11igMetaFieldFP8igObjectP8igObject (same slot, see its row)
 vfuncA8__14igRefMetaFieldFP8igObjectP8igObject	compare__14igRefMetaFieldFP8igObjectP8igObject	function	avname9	override of vfuncA8__11igMetaFieldFP8igObjectP8igObject (same slot, see its row)
 vfuncA8__17igStringMetaFieldFP8igObjectP8igObject	compare__17igStringMetaFieldFP8igObjectP8igObject	function	avname9	override of vfuncA8__11igMetaFieldFP8igObjectP8igObject (same slot, see its row)
+# cdraft26, 2026-11-22
+D_004877E0	g_cd_read_retry_delay	data	cdraft26	file_loads_update: set to 60 when sceCdRead fails or the finished read reports an error, counted down one a frame before the read is tried again
+D_004877E8	g_cd_read_result	data	cdraft26	file_loads_update: 0 after sceCdRead starts the read, -1 when it fails; state 2 polls sceCdSync only when it is >= 0
