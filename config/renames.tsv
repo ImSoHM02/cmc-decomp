@@ -5860,3 +5860,5 @@ vfunc54__39igTDataList<PFP11igTraversalP6igNode_i>Fv	getElementSize__39igTDataLi
 # cdraft21, 2026-11-21
 script_op_4594B0_51	script_op_parts_list_by_element	function	cdraft21	lists the free part records of the cards whose element is g_actor_set.menu.values[0] into g_part_list in rows of five, padded with 0xFFFF to a page of 30 rows, sets menu.count and fits menu.index
 script_op_4243C0_42	script_op_board_timer_add_card	function	cdraft21	when actor 0xFE card form has type 6, fills the first free board timer record from it (cell, card, record, power), runs board_timer_step and lists the actor alone in D_004933B0
+# cdraft22, 2026-11-21
+script_op_4157B0_14	script_op_actor_place_at_cursor	function	cdraft22	puts an actor (card list entry or actor code op[1], cases 2/3 moving the cursor to it and back) at the centre of the cursor cell g_board_marker.cell, at 1.25 times its height, facing its side angle g_battle_state.vars.unk190, through func_0032D640

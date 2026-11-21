@@ -1476,8 +1476,79 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_card_list_pick);
 extern "C" {
 extern ActorInfo *D_00503120;
 }
-/* Asm (880 bytes) on the list D_004933B0 and actor positions (func_0032D640); not read in detail. */
+extern "C" {
+extern u8 D_004934EF;
+extern u8 D_004934F0;
+}
+
+/* Colour only: op and the actor slot in swapped s0/s1 (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* Places an actor on the centre of the cursor cell g_board_marker.cell at 1.25 times the cell's
+ * height and turns it to its side's angle (g_battle_state.vars.unk190, swapped by bits18A.bit1)
+ * through func_0032D640. op[0] & 0x7F picks the actor and the cell: 0 the card list entry
+ * D_004933B0[D_004934D0.index], 1 actor code op[1], 2 that actor with the cursor moved to its
+ * own cell (the old cell saved in D_004934EF/D_004934F0), 3 that actor with the saved cell put
+ * back. With op[0] & 0x80 the height is raised by 2 and kept in the actor's baseY. */
+s32 script_op_4157B0_14(void) {
+    u8 slot;
+    f32 pos[3];
+    s16 angle;
+    u8 *op = g_script_data.code + 2;
+
+    switch (op[0] & 0x7F) {
+    case 0:
+        slot = D_004933B0[D_004934D0.index];
+        break;
+    case 1:
+        slot = actor_resolve_code(op[1], 0);
+        break;
+    case 2: {
+        Actor *actor;
+
+        slot = actor_resolve_code(op[1], 0);
+        actor = &g_board_actors[slot];
+        D_004934EF = g_board_marker.cell.x;
+        D_004934F0 = g_board_marker.cell.z;
+        g_board_marker.cell.x = actor->cur.pos.x / 10.0f;
+        g_board_marker.cell.z = actor->cur.pos.z / 10.0f;
+        break;
+    }
+    case 3:
+        slot = actor_resolve_code(op[1], 0);
+        g_board_marker.cell.x = D_004934EF;
+        g_board_marker.cell.z = D_004934F0;
+        break;
+    }
+    pos[0] = g_board_marker.cell.x * 10 + 5;
+    if (op[0] & 0x80) {
+        Board *board = g_board;
+
+        pos[1] = 2.0f + 1.25f * board->cells[g_board_marker.cell.x + g_board_marker.cell.z * board->grids[board->gridIndex]->w].height;
+        g_board_actors[slot].baseY = pos[1];
+    } else {
+        Board *board = g_board;
+
+        pos[1] = 1.25f * board->cells[g_board_marker.cell.x + g_board_marker.cell.z * board->grids[board->gridIndex]->w].height;
+    }
+    pos[2] = g_board_marker.cell.z * 10 + 5;
+    if (slot < 0x10) {
+        if (g_battle_state.vars.bits18A.bit1 == 0) {
+            angle = g_battle_state.vars.unk190[0];
+        } else {
+            angle = g_battle_state.vars.unk190[1];
+        }
+    } else if (g_battle_state.vars.bits18A.bit1 == 0) {
+        angle = g_battle_state.vars.unk190[1];
+    } else {
+        angle = g_battle_state.vars.unk190[0];
+    }
+    func_0032D640(slot, pos, 3.141592f * angle / 180.0f);
+    g_script_data.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_14);
+#endif
 
 /* Resets actor op[1]'s card record bits and copies its level and exp back, then re-applies the card
  * (actor_set_card) in one of four ways chosen by op[0]. */
