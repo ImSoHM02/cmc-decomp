@@ -1297,6 +1297,14 @@ void scene_unlink(StageEntry *scene) {
     scene->next = NULL;
 }
 
+/* Gives every igBillboard (exact type) under node an igTransform child named "billscale" and adds
+ * it once to the entry's node list at 0x114 (func_00161F10), the list whose transforms
+ * stage_entry_update sets from pose words 0x20-0x2C; scene_build calls it. Returns 0.
+ * - A billboard that already has such a child (exact igTransform, name compared with strcmp)
+ *   adds that one.
+ * - Otherwise a new igTransform (ig_transform_instantiate_from_pool) is named "billscale", takes
+ *   the billboard's children (group_wrap_children) and is appended to the list.
+ * - The children of any igGroup are walked the same way. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003360C0);
 
 /* The scene's built flag (2). */
