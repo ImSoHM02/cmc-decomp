@@ -202,6 +202,17 @@ class Overloads(unittest.TestCase):
             else:
                 self.assertEqual(refused, {})
 
+    def test_parameter_and_comment_in_base(self):
+        # main's merge: vfunc6C__11igLongTimerFv -> reset, igObject has `resetFields(bool reset)`
+        # and a comment naming `reset`; neither is a member
+        head = ("class igObject {\npublic:\n    /* clears its curves when `reset` is set */\n"
+                "    virtual void resetFields(bool reset);\n};\n"
+                "class igLongTimer : public igObject {\npublic:\n    virtual void vfunc6C();\n};\n")
+        out, refused = run(tree(head, "void igLongTimer::vfunc6C() {}\n", ["vfunc6C__11igLongTimerFv"]),
+                           rows([("vfunc6C__11igLongTimerFv", "reset__11igLongTimerFv")]))
+        self.assertEqual(refused, {})
+        self.assertIn("void igLongTimer::reset() {}", out[R / "src" / "t7.c"])
+
     def test_parameter_named_like_new_member(self):
         # avname5: igSemaphore 0x7C `vfunc7C(bool wait)` -> `wait`, igVertexArray 0x64 -> `lock`
         head = ("class igSemaphore {\npublic:\n    virtual void vfunc7C(bool wait);\n"
