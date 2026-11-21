@@ -46,7 +46,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkRectF` | 0x10 | A rectangle of floats: right, left, bottom, top (view). |
 | `UnkEntryRef` | 0x18 | (no comment yet) |
 | `UnkRequest` | 0x14 | (no comment yet) |
-| `UnkActor2` |  | A view of StageEntry (stage.h; same names where the two agree). It stays a view because its matched users treat 0xC8 as a raw pointer they retain and release by hand (actor_set_held_object) where StageEntry has an igRef that stage_entry_delete releases, 0xD4/0xD8 as arrays of eleven objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers (fold16). |
+| `UnkActor2` |  | A view of StageEntry (stage.h; same names where the two agree). It stays a view because its matched users treat 0xC8 as a raw pointer they retain and release by hand (actor_set_held_object) where StageEntry has an igRef that stage_entry_delete releases, 0xD4/0xD8 as arrays of eleven objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers (fold16). The functions that read none of those take StageEntry * (fold20). |
 | `UnkClipObj337` |  | The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. |
 | `UnkMatrixSource337` |  | What gives an actor scene's matrices when it keeps none itself (view). |
 | `UnkVec4f337` |  | (no comment yet) |
@@ -446,7 +446,7 @@ Called from 1 function in other units (game_2AB7A0). Calls in other units `func_
 
 The stage's loader-thread job callback (game_objects_create installs it): runs one job with the stage marked busy (unk7618), then sets *status to D_0042B270 (D_0042B278 with no job).
 
-Called from 1 function in other units (game_2AB7A0). Calls [`func_0033C050`](#func_0033c050); in other units `ig_object_release` (Alchemy), `func_001689F0` (Alchemy), [`effect_list_remove_id`](game_3239B0.md#effect_list_remove_id), [`func_003339E0`](game_32E630.md#func_003339e0), [`scene_teardown`](game_32E630.md#scene_teardown), [`scene_build`](game_32E630.md#scene_build).
+Called from 1 function in other units (game_2AB7A0). Calls [`func_0033C050`](#func_0033c050); in other units `ig_object_release` (Alchemy), `func_001689F0` (Alchemy), [`effect_list_remove_id`](game_3239B0.md#effect_list_remove_id), [`clip_read_infos`](game_32E630.md#clip_read_infos), [`scene_teardown`](game_32E630.md#scene_teardown), [`scene_build`](game_32E630.md#scene_build).
 
 ### `func_0033C050`
 

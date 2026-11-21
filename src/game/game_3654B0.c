@@ -40,7 +40,7 @@ s32 func_00366360(BoardCell cell);
 s32 func_003663B0(BoardCell cell);
 s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y);
 s32 board_edit_overlays_rebuild(Board *board, s32 arg1);
-igRef<igObject> func_00369FD0(Board *board, s32 a, s32 b, f32 c);
+igRef<igObject> board_tile_bit3_outlines_build(Board *board, s32 a, s32 b, f32 c);
 s32 board_cells_rect_set_flags(Board *board, s32 from, s32 to, s32 bits, s32 set);
 s32 board_marked_cells_raise(Board *board, s32 amount);
 s32 func_00366B80(Board *board, s32 arg1);
@@ -147,7 +147,7 @@ s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y) {
 
 /* Removes the board's kind 8 scene references (0x58, 0xB8, 0x60, 0x68, 0x64); unless `arg1` is negative, rebuilds
  * 0x60, 0x68 and 0x58 from the cells flagged 0x1000, 0x2000 and 0x8000 (board_flagged_cells_build) and 0x64 from
- * func_00369FD0, and adds them to g_scene. Used by the debug board editor (script_op_edit_cell_heights). Returns 0. */
+ * board_tile_bit3_outlines_build, and adds them to g_scene. Used by the debug board editor (script_op_edit_cell_heights). Returns 0. */
 s32 board_edit_overlays_rebuild(Board *board, s32 arg1) {
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 8, board->ref58);
@@ -174,7 +174,7 @@ s32 board_edit_overlays_rebuild(Board *board, s32 arg1) {
     }
     board->ref60 = board_flagged_cells_build(g_board, 0x1000, 0, -1, 0x20000000, 0.1f);
     board->ref68 = board_flagged_cells_build(g_board, 0x2000, 0, -1, 0x20000000, 0.1f);
-    board->ref64 = func_00369FD0(g_board, 0, 0x40000000, 0.1f);
+    board->ref64 = board_tile_bit3_outlines_build(g_board, 0, 0x40000000, 0.1f);
     board->ref58 = board_flagged_cells_build(g_board, 0x8000, 0, arg1, 0x40000000, 0.1f);
     scene_attrset_add_node(g_scene, 8, board->ref60);
     scene_attrset_add_node(g_scene, 8, board->ref68);
@@ -609,7 +609,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_geometry_update);
  * - Makes an igGeometry with an attribute list (blend, texture and lighting states) and, per cell,
  *   a grey (0x80808080) strip of five points round its 10 x 10 square at 1.25 times its height
  *   plus the offset argument; board_edit_overlays_rebuild adds it as the editor overlay 0x64. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00369FD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_tile_bit3_outlines_build);
 
 /* Returns the tile number of cell (x, y). */
 s32 board_cell_tile_at(Board *board, s32 x, s32 y) {

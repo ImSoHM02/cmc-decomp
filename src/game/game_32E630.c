@@ -1063,7 +1063,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333900);
  *   and to func_003347A0.
  * - Closes the name (func_00168E40, func_00151C80), puts igFile's proxy back from 0x50, frees the
  *   data when flag 0x10 is set and sets flag 0x100; the job status is D_0042B278. Returns 0. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003339E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_read_infos);
 
 void func_00333FB0(Clip *clip, UnkObjRef *ref) {
     clip->ref10 = *ref;
@@ -1371,7 +1371,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337180);
  * - With flag 0x10000000: a part mask (0xFE) hides the entry, else flag 2 returns -1.
  * - The list at 0x114 gets a matrix of pose words 0x20-0x2C when they changed; then pose words
  *   0x00-0x30 are kept at 0x7C-0xAC and the flags at 0xEC for the next frame. Returns 0. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003374A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", stage_entry_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
 

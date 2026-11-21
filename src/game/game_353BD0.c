@@ -94,7 +94,7 @@ s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *p
 s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
 s32 func_00357A50(MsgBuf *pkt);  s32 script_op_nop_417200_122(void); s32 script_op_nop_417200_123(void);
 s32 script_op_nop_417200_124(void); s32 script_op_nop_417200_125(void); s32 script_op_nop_417200_126(void); s32 func_00358010(MsgBuf *pkt);
-s32 func_003581B0(void); s32 script_op_status_preview_side_part(MsgBuf *pkt); s32 func_00358AF0(MsgBuf *pkt, MsgBuf *num); s32 func_00358D70(void);
+s32 script_op_side_part_list_window(void); s32 script_op_status_preview_side_part(MsgBuf *pkt); s32 script_op_part_count_percent(MsgBuf *pkt, MsgBuf *num); s32 script_op_part_list_full(void);
 s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag); s32 script_op_nop_417200_136(void); s32 script_op_nop_417200_137(void); s32 script_op_nop_417200_138(void);
 s32 script_op_nop_417200_139(void); s32 script_op_nop_417200_140(void); s32 script_op_nop_417200_141(void); s32 script_op_nop_417200_142(void);
 s32 script_op_nop_417200_143(void);   
@@ -1081,7 +1081,7 @@ s32 func_00358160(MsgBuf *pkt) {
  *   0xF0 0x14 goes before the cursor's row (D_004934D2) and after the others.
  * - Missing rows as 1; scroll arrows 0x8A 0x8B when the count is over six.
  * - "cursor + 1 / count" with msg_buf_put_number_marked (style 6 for side 0, 0x11 for side 1). */
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003581B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_side_part_list_window);
 
 #ifdef NON_MATCHING
 /* Message text: a stack actor made from the current player's card part g_part_list[menu.index]
@@ -1147,7 +1147,7 @@ s32 func_00358AD0(MsgBuf *pkt) {
 }
 
 #ifdef NON_MATCHING
-/* The ten digit glyphs (func_00358AF0 copies it to the stack). */
+/* The ten digit glyphs (script_op_part_count_percent copies it to the stack). */
 typedef struct UnkDigitGlyphs {
     u8 glyphs[10];
 } UnkDigitGlyphs;
@@ -1155,7 +1155,7 @@ extern "C" const UnkDigitGlyphs D_00416D38;
 /* Writes the part-count status line: 0xD or 0xE by g_battle_player, then three three-digit numbers
  * (g_part_counts->unk1E * 100 / unk20, unk1E, unk20) formatted in num and copied to pkt through the
  * digit glyph table, 0xF0 bytes kept as they are. Returns 1. */
-s32 func_00358AF0(MsgBuf *pkt, MsgBuf *num) {
+s32 script_op_part_count_percent(MsgBuf *pkt, MsgBuf *num) {
     UnkDigitGlyphs digits = D_00416D38;
     s32 i;
 
@@ -1197,7 +1197,7 @@ s32 func_00358AF0(MsgBuf *pkt, MsgBuf *num) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358AF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_part_count_percent);
 #endif
 
 /* Message text (entry 133 of the 0x417200 table) of the whole list g_part_list, up to 28 entries.
@@ -1209,7 +1209,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358AF0);
  *   entry is 0xFFFF.
  * - Each entry below the count as its card glyph pair (value % 56, value / 56 + 0x14), 0x1B 3 for 0xFFFF, with
  *   the gap 0xF0 3 after it, or before it for the cursor's entry; the rest of the 28 as two gaps. */
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358D70);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_part_list_full);
 
 #ifdef NON_MATCHING
 /* Message text: a row of glyphs in the colour of the menu's first value, its two table letters,

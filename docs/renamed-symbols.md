@@ -492,7 +492,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002BAAE0` | `script_op_4151F0_12` | function | game/game_2B7750 | namefill1 |
 | `func_002BAB00` | `script_op_4151F0_13` | function | game/game_2B7750 | namefill1 |
 | `func_002BC270` | `script_op_415250_19` | function | game/game_2BB7A0 | namefill1 |
-| `func_002BCAA0` | `script_op_415250_22` | function | game/game_2BB7A0 | namefill1 |
 | `func_002BD3E0` | `script_op_4152E0_0` | function | game/game_2BB7A0 | namefill1 |
 | `func_002BD450` | `script_op_4152E0_1` | function | game/game_2BB7A0 | namefill1 |
 | `func_002BD980` | `script_op_4152E0_2` | function | game/game_2BB7A0 | namefill1 |
@@ -747,7 +746,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003B2EC0` | `script_op_424660_19` | function | game/game_3B1960 | namefill1 |
 | `func_003B3080` | `script_op_424660_20` | function | game/game_3B1960 | namefill1 |
 | `func_003B31A0` | `script_op_424660_21` | function | game/game_3B1960 | namefill1 |
-| `func_003B3AF0` | `script_op_424660_24` | function | game/game_3B1960 | namefill1 |
 | `func_003B40A0` | `script_op_424660_25` | function | game/game_3B1960 | namefill1 |
 | `func_003B4550` | `script_op_424660_28` | function | game/game_3B1960 | namefill1 |
 | `func_003B48D0` | `script_op_424660_32` | function | game/game_3B1960 | namefill1 |
@@ -2246,8 +2244,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `D_0048F810` | `g_anim_heap` | data | data_46E620 | read29 |
 | `D_00487810` | `g_anim_heap_buffer` | data | data_46E620 | read29 |
 | `UnkTrackNode` | `AnimNode` | type | - | read29 |
-| `UnkTrackSlot` | `AnimSlot` | type | - | read29 |
-| `UnkTrackHeap` | `AnimHeap` | type | - | read29 |
 | `UnkBitMap` | `AnimBitMap` | type | - | read29 |
 | `func_002B2C00` | `camera_node_set_fov` | function | game/game_2B2C00 | read29 |
 | `func_002B2C70` | `camera_node_set_near` | function | game/game_2B2C00 | read29 |
@@ -3976,3 +3972,15 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00301DB0` | `snd_cmd_voice_play` | function | game/game_300F70 | bigname7 |
 | `func_0034F160` | `script_op_points_edit_status` | function | game/game_34A070 | bigname7 |
 | `func_00337FF0` | `entry_apply_tint` | function | game/game_337FF0 | bigname7 |
+| `func_003A50D0` | `hit_grid_flood` | function | game/game_39B9F0 | cdraft16 |
+| `func_00358AF0` | `script_op_part_count_percent` | function | game/game_353BD0 | cdraft16 |
+| `func_00375A80` | `anim2d_update_battle_obj` | function | game/game_373860 | bigname8 |
+| `script_op_415250_22` | `script_op_anim2d_refresh_battle_obj` | function | game/game_2BB7A0 | bigname8 |
+| `func_00358D70` | `script_op_part_list_full` | function | game/game_353BD0 | bigname8 |
+| `func_003581B0` | `script_op_side_part_list_window` | function | game/game_353BD0 | bigname8 |
+| `func_00369FD0` | `board_tile_bit3_outlines_build` | function | game/game_3654B0 | bigname8 |
+| `func_0033DD40` | `image2d_rect_blend_colors` | function | game/game_33D360 | bigname8 |
+| `func_00352650` | `script_op_shop_card_list_rows` | function | game/game_34A070 | bigname8 |
+| `func_003339E0` | `clip_read_infos` | function | game/game_32E630 | bigname8 |
+| `func_003374A0` | `stage_entry_update` | function | game/game_32E630 | bigname8 |
+| `script_op_424660_24` | `script_op_add_marked_actor_parts` | function | game/game_3B1960 | bigname8 |

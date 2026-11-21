@@ -65,7 +65,7 @@ void anim2d_link_insts(Anim2D *item);
 void anim2d_release(Anim2D *item);
 void anim2d_step_keys(Anim2D *item);
 void anim2d_step_groups(Anim2D *item);
-void func_00375A80(Anim2D *item);
+void anim2d_update_battle_obj(Anim2D *item);
 void func_00339E10(void *entry);
 void func_0033A190(void *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_00373860(Anim2D *item, s32 on);
@@ -512,13 +512,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_step_groups);
  * - Cursor: when the menu menus[obj] has columns, keys 2 and 3 move it to the origin's corner plus
  *   the menu's offsets (0x08, 0x09) and its column and row steps (0x18, 0x1A) times the chosen
  *   item's column and row.
- * - Unless flag 0x1000 (set by script_op_415250_22) forces it, it stops here while the animation's
+ * - Unless flag 0x1000 (set by script_op_anim2d_refresh_battle_obj) forces it, it stops here while the animation's
  *   unit and its link (0x34) are unchanged (layer2d_unit_changed_self, layer2d_unit_changed) and
  *   the object has no flag 4; otherwise it calls the callback at 0xD4, clears the object's flag 4
  *   and the animation's 0x1000, and sets 0x2000. */
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00375A80);
+INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_update_battle_obj);
 
-/* One frame of an active animation: keys, instance order, groups, then func_00375A80. */
+/* One frame of an active animation: keys, instance order, groups, then anim2d_update_battle_obj. */
 extern "C" void anim2d_update(Anim2D *item) {
     u32 f;
 
@@ -529,7 +529,7 @@ extern "C" void anim2d_update(Anim2D *item) {
         anim2d_step_keys(item);
         anim2d_sort_insts(item);
         anim2d_step_groups(item);
-        func_00375A80(item);
+        anim2d_update_battle_obj(item);
     }
 }
 

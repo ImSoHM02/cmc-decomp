@@ -1183,7 +1183,7 @@ extern void *D_00470910;
 extern void *g_effect_list;
 void *func_001689F0(void *core, const char *name);
 void effect_list_remove_id(void *p, s32 slot);
-void func_003339E0(s32 *out, void *data);
+void clip_read_infos(s32 *out, void *data);
 void scene_teardown(s32 value);
 void scene_build(StageEntry *entry);
 void func_0033C050(void);
@@ -1230,7 +1230,7 @@ void stage_loader_job_run(igResult *status, UnkStageJob *job) {
     case 3: {
         s32 result;
 
-        func_003339E0(&result, job->data);
+        clip_read_infos(&result, job->data);
         break;
     }
     case 4: {

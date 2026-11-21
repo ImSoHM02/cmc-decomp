@@ -154,7 +154,7 @@ void hit_area_load_actor(HitArea *area);
 void hit_area_store_actor(HitArea *area);
 HitAreaList *hit_area_list_clear(HitAreaList *list);
 HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
-void func_003A50D0(HitGrid *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
+void hit_grid_flood(HitGrid *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 func_003A55B0(void);
 s32 script_op_markers_to_actor(void);
@@ -1217,11 +1217,11 @@ extern "C" void *func_003A5010(void *obj, s32 flags) {
 }
 
 /* Clears the grid's hit flag and, when (x, y) lies strictly inside its rectangle, passes the point on
- * to func_003A50D0 with the board's cells. */
+ * to hit_grid_flood with the board's cells. */
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y) {
     area->hit = 0;
     if (area->left < x && x < area->right && area->top < y && y < area->bottom) {
-        func_003A50D0(area, x, y, 1, g_board->cells);
+        hit_grid_flood(area, x, y, 1, g_board->cells);
     }
 }
 
@@ -1231,7 +1231,7 @@ void hit_grid_test_point(HitGrid *area, s32 x, s32 y) {
  * grid its cell id names, and the grid's hit flag is set (from hit_grid_test_point, depth 1). */
 #ifdef NON_MATCHING
 extern "C" void hit_grid_cell_highlight(HitGrid *area, s32 x, s32 y);
-void func_003A50D0(HitGrid *area, s32 x, s32 y, s32 depth, BoardCell *cells) {
+void hit_grid_flood(HitGrid *area, s32 x, s32 y, s32 depth, BoardCell *cells) {
     if (depth >= 0 && x >= area->left + 1 && x <= area->right - 1 && y >= area->top + 1 && y <= area->bottom - 1) {
         if (depth != 1) {
             s32 i;
@@ -1262,14 +1262,14 @@ void func_003A50D0(HitGrid *area, s32 x, s32 y, s32 depth, BoardCell *cells) {
             }
             area->hit = 1;
         }
-        func_003A50D0(area, x + 1, y, depth - 1, cells);
-        func_003A50D0(area, x - 1, y, depth - 1, cells);
-        func_003A50D0(area, x, y + 1, depth - 1, cells);
-        func_003A50D0(area, x, y - 1, depth - 1, cells);
+        hit_grid_flood(area, x + 1, y, depth - 1, cells);
+        hit_grid_flood(area, x - 1, y, depth - 1, cells);
+        hit_grid_flood(area, x, y + 1, depth - 1, cells);
+        hit_grid_flood(area, x, y - 1, depth - 1, cells);
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A50D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_grid_flood);
 #endif
 
 

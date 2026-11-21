@@ -119,7 +119,7 @@ s32 script_op_player_field_actor_list(MsgBuf *pkt); s32 script_op_nop_417200_50(
 s32 battle_screen_points_setup_panel(void); s32 script_op_nop_417200_55(void); s32 script_op_points_edit_status(void); s32 script_op_nop_417200_59(void);
 s32 script_op_nop_417200_63(void); s32 script_op_card_list_rows(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
 s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 func_00351EA0(void);
-s32 func_00352650(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
+s32 script_op_shop_card_list_rows(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
 
 }
 
@@ -1317,7 +1317,7 @@ s32 func_003525C0(MsgBuf *pkt) {
  * - When the item's bit 2 (byte 2) says its mark bit 1 changed, the mark 0x2A 2
  *   is drawn in (codes 0x260, 0x261) if bit 1 is set or blanked (0xFFF0) if not, and bit 2 is
  *   cleared. Missing rows are padded up to four. */
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00352650);
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_shop_card_list_rows);
 
 /* script_op_selected_actor_status's status line for a level-1 copy of the selected list card, built in a stack
  * actor (script_op_selected_next_level_change's layout); the values here are 0x140, 0x13E, 0x14A and 0x14C. */

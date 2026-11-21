@@ -339,7 +339,7 @@ extern "C" void image2d_rect_set_cluts(Image2DRect *slot, igRef<igObjectList> va
     }
 }
 extern "C" {
-void func_0033DD40(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
+void image2d_rect_blend_colors(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
 }
 
 #ifdef NON_MATCHING
@@ -400,7 +400,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_transform);
  * - Otherwise each rectangle corner (edges 0x04/0x08 against the second size, 0x0C/0x10 against
  *   the first) takes the bilinear mix of the object's colours at that point, with 0xCD as 1.0 for
  *   red, green and blue and 0x80 for alpha, clamped to those values. */
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DD40);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_blend_colors);
 
 #include "alchemy/igClut.h"
 
@@ -779,10 +779,10 @@ extern "C" void image2d_run_script(Image2D *light);
 extern "C" void image2d_update_pose(Image2D *light);
 extern "C" u32 colornode_changed_bits(ColorChannel *obj);
 extern "C" u32 colornode_list_changed(ColorChannel *c);
-extern "C" void func_0033DD40(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
+extern "C" void image2d_rect_blend_colors(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
 
 /* Per-frame update of an object in use: script (image2d_run_script), pose (image2d_update_pose), then the
- * colours scaled by their parents passed to each rectangle (func_0033DD40). */
+ * colours scaled by their parents passed to each rectangle (image2d_rect_blend_colors). */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_update);
 
 /* Whether any colour node of a list carries a change mark (colornode_changed_bits). */

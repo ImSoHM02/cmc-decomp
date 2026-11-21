@@ -209,13 +209,13 @@ Fades the colour of animation op[0] to (r, g, b) * 205 / 255 and alpha op[4].
 
 Listed in `D_00415250`. Calls in other units [`colornode_set_color`](game_31DE60.md#colornode_set_color).
 
-### `script_op_415250_22`
+### `script_op_anim2d_refresh_battle_obj`
 
 `0x2BCAA0`, 144 bytes, C.
 
-Sets flag 0x1000 of animation op[0] and, when op[1] is not 0, calls func_00375A80 on it; what both do is not known yet.
+Sets flag 0x1000 of animation op[0], which makes anim2d_update_battle_obj run the animation's callback at 0xD4 for its battle object on its next pass, and when op[1] is not 0 runs that pass at once.
 
-Listed in `D_00415250`. Calls in other units [`func_00375A80`](game_373860.md#func_00375a80).
+Listed in `D_00415250`. Calls in other units [`anim2d_update_battle_obj`](game_373860.md#anim2d_update_battle_obj).
 
 ### `script_op_nop_415250_23`
 

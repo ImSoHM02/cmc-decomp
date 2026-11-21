@@ -41,8 +41,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkPair` | 0x24 | The callback pair of a tracked node (view of AnimNode for anim_node_set_callback). |
 | `UnkVec2f` |  | (no comment yet) |
 | `AnimNode` | 0x1C | A tracked value (anim_set_callback sets its callback): the value's address at 0x04. |
-| `AnimSlot` | 0x8 | An entry of the table g_anim_heap points to (8 bytes each; D_0048F82C is the last index). |
-| `AnimHeap` | 0x30 | The track heap (block heap of heap_init, set up by anim_init). |
 | `AnimBitMap` | 0x4C | The 0x200-bit allocation map at D_0048F840 + 0xC (also D_0048F84C, 32 halfwords) with its search cursor at + 8 (D_0048F848). |
 | `UnkAngles` | 0x4C | Angles (view): a start and a target triple in radians. |
 
@@ -53,6 +51,7 @@ Game headers it includes:
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
+- [`game/blockheap.h`](../../include/game/blockheap.h): `HeapBlock`, `BlockHeap`.
 
 ## Globals
 
@@ -63,7 +62,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_controller_mgr` | `0x4864E8` | pads_hold_controllers keeps g_controller_mgr in D_00486808. (from `src/game/game_2A7270.c`) |
 | `g_pads` | `0x486550` | (no comment yet) |
 | `g_anim_heap_buffer` | `0x487810` | (no comment yet) |
-| `g_anim_heap` | `0x48F810` | (no comment yet) |
+| `g_anim_heap` | `0x48F810` | The track heap (set up by anim_init): its blocks hold AnimNodes. |
 | `g_rand_table` | `0x48FC60` | (no comment yet) |
 | `g_rand_index` | `0x48FD28` | (no comment yet) |
 | `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
@@ -595,6 +594,7 @@ Sections of `docs/game-engine.md` that name the unit:
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers)
 - [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen)
 - [8. Cameras](../game-engine.md#8-cameras)
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers)
 
 Other sections that name its functions (most functions first):
 

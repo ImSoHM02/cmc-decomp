@@ -478,7 +478,7 @@ s32 script_op_jump_if_pick_count_below_max(void) {
  *   loses its pick
  *   (its slots holding that part are freed and the part record's bit 0 cleared).
  * - Otherwise: the cards of actors 16-31 go into g_battle_state itself. Returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_24);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_add_marked_actor_parts);
 
 extern "C" {
 extern u16 D_005051AC;

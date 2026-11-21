@@ -157,7 +157,7 @@ void clip_poll_load(Clip *clip);
 u32 scene_is_built(StageEntry *entry);
 s32 scene_queue_build(StageEntry *entry);
 s32 scene_poll_build(StageEntry *entry);
-s32 func_003374A0(StageEntry *entry);
+s32 stage_entry_update(StageEntry *entry);
 void *func_0033BCC0(StageLink *link, s32 arg1);
 s32 request_destroy_owned(StageLink *link);
 void stage_loader_job_run(void);
@@ -640,7 +640,7 @@ void stage_update(Stage *stage) {
             scene_queue_build(entry);
         }
         if (entry->prev == NULL && scene_is_built(entry) && !(entry->flags & 0x10000) &&
-            func_003374A0(entry) < 0 && !removed) {
+            stage_entry_update(entry) < 0 && !removed) {
             removed = stage_entry_remove(stage, i);
         }
     }
@@ -650,7 +650,7 @@ void stage_update(Stage *stage) {
             continue;
         }
         if (scene_is_built(entry) && entry->prev == NULL && (entry->flags & 0x10000) &&
-            func_003374A0(entry) < 0 && !removed) {
+            stage_entry_update(entry) < 0 && !removed) {
             removed = stage_entry_remove(stage, i);
         }
     }

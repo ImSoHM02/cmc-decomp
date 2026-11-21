@@ -62,7 +62,7 @@ s32 script_op_nop_415250_18(void);
 s32 script_op_415250_19(void);
 s32 script_op_anim2d_set_speed(void);
 s32 script_op_anim2d_fade_color(void);
-s32 script_op_415250_22(void);
+s32 script_op_anim2d_refresh_battle_obj(void);
 s32 script_op_nop_415250_23(void);
 s32 script_op_anim2d_set_var(void);
 s32 script_op_anim2d_test_var_jump(void);
@@ -1073,7 +1073,7 @@ s32 script_op_anim2d(void) {
         script_op_anim2d_set_flags, script_op_anim2d_move, script_op_anim2d_scale, script_op_anim2d_rotate,
         script_op_anim2d_set_origin, script_op_anim2d_set_sort_key, script_op_anim2d_set_layer, script_op_anim2d_move_to_actor,
         script_op_anim2d_set_parent, script_op_anim2d_clear_parent, script_op_nop_415250_18, script_op_415250_19,
-        script_op_anim2d_set_speed, script_op_anim2d_fade_color, script_op_415250_22, script_op_nop_415250_23,
+        script_op_anim2d_set_speed, script_op_anim2d_fade_color, script_op_anim2d_refresh_battle_obj, script_op_nop_415250_23,
         script_op_anim2d_set_var, script_op_anim2d_test_var_jump, script_op_anim2d_wait_var, script_op_wait_file_queue_alloc,
         script_op_wait_file_queue_free, script_op_anim2d_borrow_object, script_op_nop_415250_30, script_op_nop_415250_31,
         script_op_anim2d_exists_jump, script_op_anim2d_test_time_jump, script_op_anim2d_wait_time,
