@@ -1187,7 +1187,7 @@ s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32
                 igAttrSet *node = set->nodes[i];
                 EntryLight *added = set->lights[index];
 
-                func_00161B00(set->refs[i]->list1C, added->ref30);
+                func_00161B00(set->refs[i]->_lights, added->ref30);
                 func_00161B00(node->_attributes, added->ref34);
             }
         }
@@ -1220,7 +1220,7 @@ s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32
                 igAttrSet *node = set->nodes[i];
                 EntryLight *added = set->lights[index];
 
-                func_00161B00(set->refs[i]->list1C, added->ref30);
+                func_00161B00(set->refs[i]->_lights, added->ref30);
                 func_00161B00(node->_attributes, added->ref34);
             }
         }
@@ -1243,7 +1243,7 @@ s32 lightset_remove_light(EntryLightSet *set, s32 index) {
         for (i = 0; i < 11; i++) {
             if (set->refs[i] != NULL) {
                 EntryLight *light;
-                func_00161CD0(set->refs[i]->list1C, set->lights[index]->ref30, 0);
+                func_00161CD0(set->refs[i]->_lights, set->lights[index]->ref30, 0);
                 light = set->lights[index];
                 if (!light->ref38._ptr) {
                     light->ref38.instantiate(NULL);
