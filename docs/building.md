@@ -449,6 +449,12 @@ byte-identical to a full rebuild. A unit with no record yet (never compiled sinc
 the whole files' hash. The split still reads `symbol_addrs.txt`, so a rename costs a split
 (about 70-100 s of `configure.py`).
 
+mwccgap assembles each `INCLUDE_ASM` function with its own `as` process; `cc.py` keeps the
+objects in `build/ascache/`, keyed by a hash of the assembler, its flags, `include/mwccgap.inc`
+with the files it includes and the function's assembly, so a unit whose asm did not change
+assembles nothing again (alchemy_1169E0 17 s to 12 s; a full rebuild at -j2 83 s to 50 s, every
+object byte-identical). Deleting the folder is always safe.
+
 Times at idle priority with `-j2` and other lanes running (buildspeed1), for an edit inside
 one game unit: `configure.py --split` then ninja took 84 s and 224 s before; `ok.sh` takes
 4 s and 17 s (19 s when the key changed and the split ran: 97 s). An edit to
