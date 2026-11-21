@@ -7536,7 +7536,7 @@ void igParticleArray::vfunc90() {
 }
 
 /* Attaches the extension to a visual context. */
-void igPointSpriteExt::vfunc6C(igContext* context) {
+void igPointSpriteExt::attachToContext(igContext* context) {
     _context = (igVisualContext*)context;
 }
 
@@ -12461,7 +12461,7 @@ extern "C" void func_001B5B20() {
 }
 
 /* Attaches the extension to its PS2 visual context. */
-void igPsx2DisableExt::vfunc6C(igContext* context) {
+void igPsx2DisableExt::attachToContext(igContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
@@ -12869,7 +12869,7 @@ extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence) {
 }
 
 /* Attaches the extension to its PS2 visual context, the first time only. */
-void igPsx2BlendEquationExt::vfunc6C(igContext* context) {
+void igPsx2BlendEquationExt::attachToContext(igContext* context) {
     if (context != NULL && _context == NULL) {
         _context = (igPsx2VisualContext*)context;
     }
@@ -12895,7 +12895,7 @@ void igPsx2BlendEquationExt::vfunc70() {
 }
 
 /* Attaches the extension to its PS2 visual context. */
-void igPsx2DecalExt::vfunc6C(igContext* context) {
+void igPsx2DecalExt::attachToContext(igContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
@@ -13694,7 +13694,7 @@ extern "C" void func_001B8B00(void* dst, const void* src, int size) {
 }
 
 /* Attaches the extension to its PS2 visual context (called after the extension is added). */
-void igPsx2MultiTextureExt::vfunc6C(igContext* context) {
+void igPsx2MultiTextureExt::attachToContext(igContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
@@ -13790,7 +13790,7 @@ extern "C" void func_001B8BD0(igPsx2MultiTextureExt* ext, int unitID) {
 }
 
 /* Attaches the extension to its PS2 visual context. */
-void igPsx2ScissorExt::vfunc6C(igContext* context) {
+void igPsx2ScissorExt::attachToContext(igContext* context) {
     _context = (igPsx2VisualContext*)context;
 }
 
@@ -16227,8 +16227,8 @@ void igPsx2ParticleArray::vfunc2C() {
 }
 
 /* Attaches the extension to a PS2 visual context. */
-void igPsx2PointSpriteExt::vfunc6C(igContext* context) {
-    igPointSpriteExt::vfunc6C(context);
+void igPsx2PointSpriteExt::attachToContext(igContext* context) {
+    igPointSpriteExt::attachToContext(context);
     _context = (igPsx2VisualContext*)context;
 }
 
@@ -17739,7 +17739,7 @@ void igPsx2VisualContext::vfunc1DC() {
 
 /* Attaches the extension to its PS2 visual context and finds the context's _pDLists and
    _currentDListHandle meta fields by name. */
-void igPsx2UserUCodeExt::vfunc6C(igContext* context) {
+void igPsx2UserUCodeExt::attachToContext(igContext* context) {
     _context = (igPsx2VisualContext*)context;
     _pDLists = (igRawRefMetaField*)func_0015DB50(_context->getMeta(), "_pDLists");
     _currentDListHandle = (igIntMetaField*)func_0015DB50(_context->getMeta(), "_currentDListHandle");

@@ -83,7 +83,7 @@ s32 script_op_nop_415300_32(void); s32 script_op_nop_415300_33(void); s32 script
 s32 script_op_camera_set_distance(void); s32 script_op_camera_set_fov(void); s32 script_op_camera_stop(void); s32 script_op_415300_39(void);
 s32 script_op_415300_40(void); s32 script_op_415300_41(void); s32 script_op_camera_anim_time(void); s32 script_op_camera_anim_speed(void);
 s32 script_op_415300_44(void); s32 script_op_camera_shift_target(void); s32 script_op_camera_mode_store(void); s32 script_op_camera_mode_apply(void);
-s32 script_op_camera_store_var(void); s32 script_op_camera_target_actor(void); s32 script_op_415300_50(void); s32 script_op_camera_apply_preset(void);
+s32 script_op_camera_store_var(void); s32 script_op_camera_target_actor(void); s32 script_op_camera_turn_relative_to_actor(void); s32 script_op_camera_apply_preset(void);
 s32 script_op_camera_turn_side(void); s32 script_op_camera_add_distance(void); s32 script_op_camera_target_actor_cell(void);
 s32 script_op_camera_node(void); s32 script_op_camera_reset_nodes(void); s32 script_op_camera_enable(void); s32 script_op_camera_set_points(void);
 s32 script_op_camera_set_flags(void); s32 script_op_4153F0_4(void); s32 script_op_4153F0_5(void); s32 script_op_4153F0_6(void);
@@ -625,7 +625,7 @@ void cam_set_focus_actors(u8 code) {
         g_camera->unk2C0.indices[0] = g_attack.target->entry;
         break;
     default:
-        UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(code, 0)];
+        Actor *actor = &g_board_actors[(u8)actor_resolve_code(code, 0)];
         g_camera->unk2C0.indices[0] = actor->entry;
         g_camera->unk2C0.indices[1] = 0xFF;
         break;
@@ -708,7 +708,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_store_var);
  * 0.4 higher, over a time (cam_move_target); returns 1. */
 s32 script_op_camera_target_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(op[0], 0)];
+    Actor *actor = &g_board_actors[(u8)actor_resolve_code(op[0], 0)];
     igVec4f pos;
     u16 time = (op[8] << 8) | op[7];
     u16 mode = (op[10] << 8) | op[9];
@@ -727,7 +727,7 @@ s32 script_op_camera_target_actor(void) {
 
 /* Script opcode (m2c draft): turns g_camera (xform_turn_to_angles_wrapped) to angles of op[1..6] in thousandths
  * of a radian taken relative to the rotation of actor op[0] (actor_resolve_code); 11 operand bytes. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_50);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_turn_relative_to_actor);
 
 /* Script opcode: applies the preset of camera slot op[0] (cam_anim_find_camera): by op[1] bits
  * 0-2 the angle at 0x150 (degrees), then the values at 0x154 and 0x158, all at once; returns 1. */
@@ -801,7 +801,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_add_distance);
 /* Script opcode: moves the camera over actor op[0], 0.4 above 1.25 times its board cell's height. */
 s32 script_op_camera_target_actor_cell(void) {
     Board *board;
-    UnkActor *actor;
+    Actor *actor;
     UnkWorldPos pos;
     igVec4f target;
 

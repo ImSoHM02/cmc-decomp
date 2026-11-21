@@ -118,7 +118,7 @@ s32 script_op_459650_17(void) {
 /* Script opcode: sets bit i of g_actor_set for each placed actor i whose cell has the id read
  * from the script (two bytes, low first). */
 extern "C" s32 script_op_459650_18(void) {
-    UnkActor *actor = g_board_actors;
+    Actor *actor = g_board_actors;
     s32 i;
     u8 *p = &g_script_data.code[g_script_data.pos];
     Board *board = g_board;
@@ -139,7 +139,7 @@ extern "C" s32 script_op_459650_18(void) {
 
 /* Sets bit i of g_actor_set for each placed actor i whose cell is not blocked. */
 extern "C" s32 script_op_459650_19(void) {
-    UnkActor *actor = g_board_actors;
+    Actor *actor = g_board_actors;
     s32 i;
     Board *board = g_board;
     BoardCell *cells = board->cells;
@@ -222,7 +222,7 @@ s32 script_op_459650_32(void) {
     u8 start;
     u8 end;
     u8 count;
-    UnkActor *actor;
+    Actor *actor;
 
     if (*p == 0) {
         g_actor_set.menu.index = 0;
@@ -240,7 +240,7 @@ s32 script_op_459650_32(void) {
     actor = &g_board_actors[start];
     for (i = start; i < end; i++, actor++) {
         if (actor->flags & 1) {
-            UnkActorInfo *info = actor->info;
+            ActorInfo *info = actor->info;
             s32 id = info->id;
             s32 special;
 
@@ -278,10 +278,10 @@ s32 script_op_459650_32(void) {
 /* The stack actor script_op_459650_33 builds to read each listed card's stats: the actor part with the
  * int list behind it (both constructors run, the list's destructor at the end) and its own card
  * data at 0x240. */
-struct UnkSortActor : UnkActorBase {
+struct UnkSortActor : ActorBase {
     /* 0x210 */ IntList list;
     /* 0x218 */ char pad218[0x28];
-    /* 0x240 */ UnkActorInfo infoData;
+    /* 0x240 */ ActorInfo infoData;
 };
 typedef struct UnkCardListItem {
     /* 0x0 */ u16 id;
@@ -289,7 +289,7 @@ typedef struct UnkCardListItem {
 } UnkCardListItem;
 extern "C" {
 extern UnkCardListItem *g_shop_card_list;
-void actor_set_card(UnkActorBase *actor, s32 id, s32 arg2);
+void actor_set_card(ActorBase *actor, s32 id, s32 arg2);
 void sort_run(s32 a, s32 b, s32 c);
 void sort_read_u8(u8 *order);
 void sort_free(void);

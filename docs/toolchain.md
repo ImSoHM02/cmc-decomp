@@ -383,7 +383,7 @@ Kept in assembly by owner decision; only what the project met. `sd` callee saves
 ### Parsing CodeWarrior code with clang
 
 clang 18 parses every game and runtime unit as MWCC 2.3 sees it (C++, `-DNON_MATCHING`) with these settings (clangref1):
-- `--target=mips64el-unknown-elf -mabi=n32` gives the PS2's sizes: 4-byte pointers and `long`, 8-byte aligned `long long`, and the 16-byte `__int128` the runtime uses (`mipsel` o32 refuses `__int128`). `sizeof` agrees with the header comments (CamNode 0x2D0, UnkCamSlots 0x1C, StageEntry 0x18C, UnkActor 0x240).
+- `--target=mips64el-unknown-elf -mabi=n32` gives the PS2's sizes: 4-byte pointers and `long`, 8-byte aligned `long long`, and the 16-byte `__int128` the runtime uses (`mipsel` o32 refuses `__int128`). `sizeof` agrees with the header comments (CamNode 0x2D0, UnkCamSlots 0x1C, StageEntry 0x18C, Actor 0x240).
 - `-std=gnu++14`: C++98 refuses the unions with non-trivial members actor.h has (MWCC takes them), C++17 refuses the runtime's dynamic exception specifications.
 - MWCC takes templates inside `extern "C" { }` (game_3D6B00 includes board.h there); clang refuses. `clangast.py` then includes the refused header first by `-include`, so its guard skips the later include.
 - MWCC's `__abs` intrinsic (stdlib.h's inline `abs`) is declared by `tools/clang_shim.h`. CodeWarrior pragmas only warn.

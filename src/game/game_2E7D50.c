@@ -14,9 +14,9 @@
 #include "game/options.h"
 #include "game/placement.h"
 extern "C" u8 D_004933B0[];
-extern "C" void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
-extern "C" s32 actor_card_variant_id(UnkActor *actor, s32 id);
-extern "C" s32 actor_element_variant_id(UnkActor *actor, u16 id);
+extern "C" void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
+extern "C" s32 actor_card_variant_id(Actor *actor, s32 id);
+extern "C" s32 actor_element_variant_id(Actor *actor, u16 id);
 #include "game/card.h"
 #include "game/board.h"
 #include "game/scene.h"
@@ -309,9 +309,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_actor_create_menu_inp
 /* Puts a new card (id regs[5], level regs[6]) in battle slot regs[4] and makes it the current
  * actor: slots 0 and 16 take the fixed id 0x115. regs[1]: the load result; regs[2]: the side. */
 extern "C" s32 script_op_actor_create(void) {
-    UnkActor *actor;
+    Actor *actor;
     s32 slot = g_script_data.regs[4].b;
-    UnkBattleCard *card = &g_battle_state.cards[slot];
+    BattleCard *card = &g_battle_state.cards[slot];
 
     card->flags = 1;
     card->unk2 = 0;
@@ -787,14 +787,14 @@ extern "C" s32 script_op_nop_415F10_19(void) {
 /* Board editor step (jtbl_00415F10 entry 20): a viewer for the animations of the board's stage
  * entries (the list at g_board 0xE0, count 0xDC). Returns 1 on pad 0x2000 (leaving it), else
  * 0x80 (runs again next frame).
- * - The pad (D_00486652) 0x10 and 0x40 step the entry index D_0049BB00 up and down, by 10 with
+ * - The pad (D_00486652) 0x10 and 0x40 step the entry index g_edit_board_entry_index up and down, by 10 with
  *   0x800 held, wrapping within 0-199.
  * - 0x4000 starts the chosen entry's track and that of its linked entry (entry_link_next with
  *   entry_link_flags bit 1) from the start at speed 1 (entry_chain_track_setup,
  *   entry_chain_set_speed, the track at 0xCC); 0x1000 sets them to speed 0.
  * - After a change, window 0 of g_battle_mgr shows the index and a mark of 0x40 while the entry's
  *   track runs, 8 once it ended or when the index has no entry (track_check_end). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_20);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_board_entry_anim);
 
 #ifdef NON_MATCHING
 /* Script opcode: clears the height of every board cell (hard-functions.md: the game copies
@@ -914,10 +914,10 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk13 = 2;
         g_battle_state.players[0].unk12 = 2;
         g_battle_state.players[0].unk0E = 6;
-        g_battle_state.players[0].unk10 = 1;
+        g_battle_state.players[0].character = 1;
         g_battle_state.players[0].money = 0;
         g_battle_state.players[0].unk15 = 0;
-        g_battle_state.players[0].unk18 = 0.0f;
+        g_battle_state.players[0].turnTimer = 0.0f;
         g_battle_state.players[0].bits1C.bit0 = off;
         g_battle_state.players[0].bits1C.bit1 = off;
         g_battle_state.players[0].bits1C.bits2 = off;
@@ -936,10 +936,10 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[1].unk13 = 0;
         g_battle_state.players[1].unk12 = 0;
         g_battle_state.players[1].unk0E = 6;
-        g_battle_state.players[1].unk10 = 0x12;
+        g_battle_state.players[1].character = 0x12;
         g_battle_state.players[1].money = 0;
         g_battle_state.players[1].unk15 = 0;
-        g_battle_state.players[1].unk18 = 0.0f;
+        g_battle_state.players[1].turnTimer = 0.0f;
         g_battle_state.players[1].bits1C.bit0 = off;
         g_battle_state.players[1].bits1C.bit1 = off;
         g_battle_state.players[1].bits1C.bits2 = off;
@@ -1014,10 +1014,10 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk13 = 2;
         g_battle_state.players[0].unk12 = 2;
         g_battle_state.players[0].unk0E = 6;
-        g_battle_state.players[0].unk10 = 1;
+        g_battle_state.players[0].character = 1;
         g_battle_state.players[0].money = 0;
         g_battle_state.players[0].unk15 = 0;
-        g_battle_state.players[0].unk18 = 0.0f;
+        g_battle_state.players[0].turnTimer = 0.0f;
         g_battle_state.players[0].bits1C.bit0 = off;
         g_battle_state.players[0].bits1C.bit1 = off;
         g_battle_state.players[0].bits1C.bits2 = off;
@@ -1036,10 +1036,10 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[1].unk13 = 0;
         g_battle_state.players[1].unk12 = 0;
         g_battle_state.players[1].unk0E = 6;
-        g_battle_state.players[1].unk10 = 0x12;
+        g_battle_state.players[1].character = 0x12;
         g_battle_state.players[1].money = 0;
         g_battle_state.players[1].unk15 = 0;
-        g_battle_state.players[1].unk18 = 0.0f;
+        g_battle_state.players[1].turnTimer = 0.0f;
         g_battle_state.players[1].bits1C.bit0 = off;
         g_battle_state.players[1].bits1C.bit1 = off;
         g_battle_state.players[1].bits1C.bits2 = off;

@@ -44,13 +44,13 @@ void app_request_quit(void);
 void scene_light_fade(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
 s32 script_jump_switch(s32 arg0);
-s32 actor_set_acted(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
-void actor_dim_if_cannot_act(UnkActor *actor, s32 arg1);
-void actor_restore_pose(UnkActor *actor);
+s32 actor_set_acted(Actor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
+void actor_dim_if_cannot_act(Actor *actor, s32 arg1);
+void actor_restore_pose(Actor *actor);
 void actors_end_turn(void);
 void actor_remove(u8 slot);
-bool actor_is_idle(UnkActor *actor);
-void actor_fade_alpha(UnkActor *actor, s32 a, s32 b, s32 c, s32 d);
+bool actor_is_idle(Actor *actor);
+void actor_fade_alpha(Actor *actor, s32 a, s32 b, s32 c, s32 d);
 s32 script_op_pads(void); s32 script_op_415DF0_0(void); s32 script_op_415DF0_1(void); s32 script_op_pads_set_flags(void);
 s32 script_op_vibrate(void); s32 script_op_vibrate_start(void); s32 script_op_415E00_1(void); s32 script_op_jump_if_held(void);
 s32 script_op_jump_if_pressed(void); s32 script_op_wait(void); s32 script_op_wait_button(void); s32 script_op_wait_or_button(void);
@@ -278,7 +278,7 @@ s32 battle_script_begin(void) {
  * to 99 (and vars.unk14C up to 9999 after the first turn); returns 1. */
 s32 battle_script_end_turn(void) {
     u8 i;
-    UnkActor *actor = g_board_actors;
+    Actor *actor = g_board_actors;
 
     for (i = 0; i < 32; i++, actor++) {
         if (actor->unk1F5 > 0) {
@@ -330,9 +330,9 @@ s32 script_op_jump_if_attack_actor(void) {
     s32 sel = op[2];
 
     if (sel & 0x80) {
-        index = ((u32)g_attack.target - (u32)g_board_actors) / sizeof(UnkActor);
+        index = ((u32)g_attack.target - (u32)g_board_actors) / sizeof(Actor);
     } else {
-        index = ((u32)g_attack.attacker - (u32)g_board_actors) / sizeof(UnkActor);
+        index = ((u32)g_attack.attacker - (u32)g_board_actors) / sizeof(Actor);
     }
     if (index == (sel & 0x7F)) {
         g_script_data.pos = (s16)(g_script_data.pos + ((g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos]));
@@ -347,8 +347,8 @@ s32 script_op_jump_if_attack_actor(void) {
 s32 script_op_jump_if_attack_pair(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
-    if (op[2] == (u8)(((u32)g_attack.attacker - (u32)g_board_actors) / sizeof(UnkActor)) &&
-        op[3] == (u8)(((u32)g_attack.target - (u32)g_board_actors) / sizeof(UnkActor))) {
+    if (op[2] == (u8)(((u32)g_attack.attacker - (u32)g_board_actors) / sizeof(Actor)) &&
+        op[3] == (u8)(((u32)g_attack.target - (u32)g_board_actors) / sizeof(Actor))) {
         g_script_data.pos = (s16)(g_script_data.pos + ((op[1] << 8) | op[0]));
         return 1;
     }
@@ -397,7 +397,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_jump_on_turn_compare)
  * byte 0x11 is set. */
 s32 script_op_current_from_selected(void) {
     u16 i = g_board_marker.selectedActor;
-    UnkActor *actor;
+    Actor *actor;
 
     D_00503230.current = i;
     actor = &g_board_actors[i];
@@ -414,7 +414,7 @@ s32 script_op_current_from_selected(void) {
  * and calls actor_dim_if_cannot_act on the player's live actors when bit 0 of the card byte is set. The
  * exact meaning is open. */
 s32 script_op_4410D0_8(void) {
-    UnkActor *actor;
+    Actor *actor;
 
     if (g_script_data.code[g_script_data.pos] == 0xFE) {
         actor = &g_board_actors[D_00503230.selected];
@@ -434,13 +434,13 @@ s32 script_op_4410D0_8(void) {
         g_script_data.pos += 1;
         return 1;
     }
-    g_battle_state.players[g_battle_state.vars.side].unk18 = 0;
+    g_battle_state.players[g_battle_state.vars.side].turnTimer = 0;
     g_battle_state.players[g_battle_state.vars.side].bits1C.bit1 = 0;
     actor_set_acted(actor, 1);
     if (actor->info->bits11.bit0) {
         s32 end;
         s32 i;
-        UnkActor *other;
+        Actor *other;
 
         i = 0;
         end = 16;
@@ -460,7 +460,7 @@ s32 script_op_4410D0_8(void) {
 
 /* Jumps when bit 1 of the current actor's card byte 0x11 is set. */
 s32 script_op_4410D0_9(void) {
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
 
     if (actor->info->bits11.bit1) {
         g_script_data.pos = (s16)(g_script_data.pos + ((g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos]));
@@ -473,7 +473,7 @@ s32 script_op_4410D0_9(void) {
 /* Sets bit 1 of the current actor's card byte 0x11; returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_10(void) {
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
 
     actor->info->bits11.bit1 = 1;
     return 1;
@@ -484,7 +484,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_10);
 
 /* Makes the current actor the selected one and clears bit 1 of its card byte 0x11; returns 1. */
 s32 script_op_4410D0_11(void) {
-    UnkActor *actor;
+    Actor *actor;
 
     g_board_marker.selectedActor = D_00503230.current;
     actor = &g_board_actors[D_00503230.current];
@@ -520,7 +520,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_jump_on_target_hp);
 /* Saves the current actor's position, rotation, scale and flags (cur) into its saved transform,
  * with flags | 3; returns 1. */
 s32 script_op_actor_save_pose(void) {
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
 
     actor->saved.pos.x = actor->cur.pos.x;
     actor->saved.pos.y = actor->cur.pos.y;
@@ -594,7 +594,7 @@ s32 script_op_4410D0_20(void) {
 #ifdef NON_MATCHING
 s32 script_op_jump_on_actor_hp(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     u8 ok = 0;
 
     if (actor->flags & 1) {
@@ -633,7 +633,7 @@ s32 script_op_select_current(void) {
  * 0x81 when removed. */
 s32 script_op_actor_fade_remove(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[op[0]];
+    Actor *actor = &g_board_actors[op[0]];
 
     switch (g_script_data.step) {
     case 0:
@@ -680,7 +680,7 @@ s32 battle_script_attack(void) {
     u8 attackerIndex = actor_resolve_code(op[1], 0);
     u8 targetIndex = actor_resolve_code(op[2], 0);
     u8 i;
-    UnkActor *actor;
+    Actor *actor;
     s32 count = 1;
 
     g_attack.attacker = &g_board_actors[attackerIndex];
@@ -839,8 +839,8 @@ s32 script_op_jump_if_actor_hit(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 code = actor_resolve_code(op[3], 0);
     u32 base = (u32)g_board_actors;
-    u8 target = ((u32)g_attack.target - base) / sizeof(UnkActor);
-    u8 attacker = ((u32)g_attack.attacker - base) / sizeof(UnkActor);
+    u8 target = ((u32)g_attack.target - base) / sizeof(Actor);
+    u8 attacker = ((u32)g_attack.attacker - base) / sizeof(Actor);
 
     if (attacker == code && g_attack.targetState.hit) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);

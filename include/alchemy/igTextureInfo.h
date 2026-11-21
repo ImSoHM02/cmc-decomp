@@ -18,7 +18,7 @@ public:
     IG_DECLARE_META(igTextureInfo)
     virtual igRef<igTextureAttr> vfunc5C(igTextureAttr** attr); /* 0x5C the listed texture of *attr's description (vfunc58), else *attr added to _textureList; returned through a0 */ /* hand: rename17 */
     virtual bool vfunc54(igIGBFile* file, igObject* object); /* 54: func_001148A0 (vtab2) */ /* hand: sig15 */
-    virtual igObject* vfunc58(const char* name); /* 58: func_00114750 (vtab2) (alch139) */
+    virtual igObject* findObject(const char* name); /* 58: func_00114750 (vtab2) (alch139) */
     igRef<igTextureList> _textureList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 

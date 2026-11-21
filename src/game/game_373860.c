@@ -30,7 +30,7 @@ typedef struct UnkRefObj {
 } UnkRefObj;
 typedef struct UnkRefSlots {
     /* 0x000 */ char padRefSlots[0x74];
-    /* 0x074 */ u16 entry; /* the actor's stage entry (UnkActor.entry) */
+    /* 0x074 */ u16 entry; /* the actor's stage entry (Actor.entry) */
     /* 0x076 */ char padRefSlots76[0x108 - 0x76];
     /* 0x108 */ UnkRefObj *slots[1];
 } UnkRefSlots;
@@ -70,12 +70,12 @@ void func_00339E10(void *entry);
 void func_0033A190(void *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_00373860(Anim2D *item, s32 on);
 s32 anim2d_file_queue_alloc(void);
-void actor_set_flags(UnkActor *actor, u32 mask, s32 mode);
+void actor_set_flags(Actor *actor, u32 mask, s32 mode);
 void board_cell_from_pos(CellPos *out, UnkVec3 *pos);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
-void xform_get_rotation_matrix(UnkActor *actor, igMatrix44f *m);
-void actor_set_alpha(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3);
-void func_00377CB0(UnkActor *actor);
+void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);
+void actor_set_alpha(Actor *actor, s32 alpha, s32 arg2, s32 arg3);
+void func_00377CB0(Actor *actor);
 s32 file_queue_alloc_buffer(s32 handle, s32 mask, s32 arg2);
 
 }
@@ -925,7 +925,7 @@ extern "C" void func_003777A0(void) {
 
 /* Sets the flags to `mask` (mode < 0), sets the bits of `mask` (mode > 0) or clears them
  * (mode 0). */
-void actor_set_flags(UnkActor *actor, u32 mask, s32 mode) {
+void actor_set_flags(Actor *actor, u32 mask, s32 mode) {
     if (mode < 0) {
         actor->flags = mask;
     } else if (mode != 0) {
@@ -936,7 +936,7 @@ void actor_set_flags(UnkActor *actor, u32 mask, s32 mode) {
 }
 
 extern "C" {
-void xform_build_matrix(UnkActor *actor, igMatrix44f *out);
+void xform_build_matrix(Actor *actor, igMatrix44f *out);
 void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 flags);
 void xform_scale_to(StageEntry *entry, UnkActorVec4 *scale, s32 time, s32 flags);
 void xform_turn_to_angles(StageEntry *entry, UnkVec4f373 *angles, s32 time, s32 mode);
@@ -944,7 +944,7 @@ void xform_turn_to_angles(StageEntry *entry, UnkVec4f373 *angles, s32 time, s32 
 
 /* Moves the actor's stage entry to the actor: position (offset by unkF8 turned by the actor's
  * matrix when flags bit 16 is set), scale and angles, at once. */
-extern "C" void actor_sync_entry(UnkActor *actor) {
+extern "C" void actor_sync_entry(Actor *actor) {
     u32 flags = actor->flags;
 
     if ((flags & 1) && actor->entry != 0xFFFF) {
@@ -1025,7 +1025,7 @@ void board_cell_from_pos(CellPos *out, UnkVec3 *pos) {
 
 #ifdef NON_MATCHING
 /* The board cell under the actor: x and z in tenths, row-major by the board's width. */
-extern "C" s32 actor_cell_index(UnkActor *actor) {
+extern "C" s32 actor_cell_index(Actor *actor) {
     return (s16)(actor->cur.pos.x / 10.0f)
          + (s16)(actor->cur.pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->w;
 }
@@ -1034,7 +1034,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", actor_cell_index);
 #endif
 
 /* Turns D_00437420 by the actor's matrix into unkE8 and returns it. */
-extern "C" f32 *func_00377B90(UnkActor *actor) {
+extern "C" f32 *func_00377B90(Actor *actor) {
     igMatrix44f m;
     igVec4f v;
 
@@ -1049,23 +1049,23 @@ extern "C" f32 *func_00377B90(UnkActor *actor) {
 
 /* func_0033A190 on the actor's stage entry: alpha and two more operands
  * (script_op_actor_set_alpha). */
-void actor_set_alpha(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3) {
+void actor_set_alpha(Actor *actor, s32 alpha, s32 arg2, s32 arg3) {
     func_0033A190(g_stage->entries[actor->entry], alpha, arg2, arg3);
 }
 
 /* func_0033A190 on the actor's stage entry twice: alpha `first`, then `alpha` with b and c. */
-extern "C" void actor_fade_alpha(UnkActor *actor, s32 first, s32 alpha, s32 b, s32 c) {
+extern "C" void actor_fade_alpha(Actor *actor, s32 first, s32 alpha, s32 b, s32 c) {
     func_0033A190(g_stage->entries[actor->entry], first, 0, 0);
     func_0033A190(g_stage->entries[actor->entry], alpha, b, c);
 }
 
 /* func_00339E10 on the actor's stage entry. */
-void func_00377CB0(UnkActor *actor) {
+void func_00377CB0(Actor *actor) {
     func_00339E10(g_stage->entries[actor->entry]);
 }
 
 /* The quarter (0-3) the actor faces: its heading turned by pi + pi/4, in quarter turns. */
-extern "C" s32 actor_facing_quarter(UnkActor *actor, u8 index) {
+extern "C" s32 actor_facing_quarter(Actor *actor, u8 index) {
     s32 quarter = (0.785398f + (3.141592f + xform_get_angles(&actor->cur)->y)) / 1.570796f;
     if (quarter >= 4) {
         quarter -= 4;

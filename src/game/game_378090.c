@@ -77,7 +77,7 @@ extern char g_side_sub_script[];
 extern u8 g_turn_order_page;
 extern Chance g_chance[2];
 extern u8 D_004933B0[];
-extern UnkActor g_board_actors[];
+extern Actor g_board_actors[];
 extern u8 g_turn_order_tiles[];
 extern u8 D_005051C0;
 extern u8 D_005051C1;
@@ -96,7 +96,7 @@ void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
 s32 snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
-void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
+void func_00377E30(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
 s32 battle_side_start_script(void *self, u8 a, u8 b);
@@ -107,7 +107,7 @@ s32 script_op_ring_text(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
 
-void func_00378090(UnkActor *actor);
+void func_00378090(Actor *actor);
 void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear);
 s32 script_op_side_sync_menu(void);
 s32 script_op_turn_timer_reset(void);
@@ -159,7 +159,7 @@ s32 script_op_turn_order_page_set(void);
  * than its current one (unk11C) and its stage entry's track has ended, calls func_00377E30 with
  * the target cell. What func_00377E30 starts is not known yet. */
 #ifdef NON_MATCHING
-void func_00378090(UnkActor *actor) {
+void func_00378090(Actor *actor) {
     s32 x = actor->unk124.x;
     if (x >= 0) {
         s32 z = actor->unk124.z;
@@ -517,16 +517,16 @@ s32 script_op_turn_timer_reset(void) {
     case 0:
         g_battle_state.players[0].bits1C.bit0 = 1;
         g_battle_state.players[0].bits1C.bit1 = 0;
-        g_battle_state.players[0].unk18 = 0;
+        g_battle_state.players[0].turnTimer = 0;
         break;
     default:
     case 1:
         g_battle_state.players[0].bits1C.bit0 = 0;
         g_battle_state.players[0].bits1C.bit1 = 0;
-        g_battle_state.players[0].unk18 = 0;
+        g_battle_state.players[0].turnTimer = 0;
         g_battle_state.players[1].bits1C.bit0 = 0;
         g_battle_state.players[1].bits1C.bit1 = 0;
-        g_battle_state.players[1].unk18 = 0;
+        g_battle_state.players[1].turnTimer = 0;
         break;
     }
     g_script_data.pos += 1;
@@ -671,7 +671,7 @@ s32 script_op_4171B0_15(void) {
 s32 script_op_attack_set_result_flags(void) {
     AttackSideState *state = &g_attack.attackerState;
     if (state->damage * 100 >= g_attack.target->maxHp * 50 && state->knockedOut == 0) {
-        UnkActorInfo *info = g_attack.target->info;
+        ActorInfo *info = g_attack.target->info;
         if (g_battle_state.vars.side != info->owner) {
             if (info->id == 0x115) {
                 flag_set(0x4D0);
@@ -681,7 +681,7 @@ s32 script_op_attack_set_result_flags(void) {
         }
     }
     if (state->knockedOut != 0) {
-        UnkActorInfo *info = g_attack.target->info;
+        ActorInfo *info = g_attack.target->info;
         if (g_battle_state.vars.side != info->owner) {
             if (info->id == 0x115) {
                 flag_set(0x4CE);

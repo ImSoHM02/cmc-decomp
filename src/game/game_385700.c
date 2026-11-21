@@ -16,8 +16,8 @@
 #include "game/board.h"
 #include "game/flags.h"
 extern "C" {
-void *xform_move_to(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
-void xform_turn_to_angles(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
+void *xform_move_to(Actor *actor, igVec4f *pos, s32 time, s32 flags);
+void xform_turn_to_angles(Actor *actor, igVec4f *rot, s32 time, s32 flags);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(void *list, s32 value);
 extern u16 g_current_song;
@@ -56,11 +56,11 @@ extern UnkFlagsObj g_pads;
 extern UnkPadState *g_pad;
 extern u8 D_005051AA;
 s32 intlist_get(void *list, s32 i);
-void *__ct__12UnkActorBaseFv(void *object);
+void *__ct__9ActorBaseFv(void *object);
 IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
-void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
-u16 actor_card_price(UnkActor *actor);
+void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
+u16 actor_card_price(Actor *actor);
 void func_002AB330(UnkFlagsObj *obj, u8 value);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 void *memset(void *p, s32 value, u32 size);
@@ -100,8 +100,8 @@ extern "C" {
 s32 file_load_done(s32 handle);
 u8 *file_load_take(s32 handle);
 void *func_0014F490(u32 size, s32 arg1);
-s32 script_file_load_step(UnkActor *actor, s32 kind, s32 *arg, u8 *data, s32 state, u8 *file);
-extern UnkActor D_00502FF0;
+s32 script_file_load_step(Actor *actor, s32 kind, s32 *arg, u8 *data, s32 state, u8 *file);
+extern Actor D_00502FF0;
 extern u8 *D_00504160;
 extern void *g_script_file_copy;
 }
@@ -117,7 +117,7 @@ static inline void *scriptBuffer(void) {
 /* Loads a script file (handle g_script_file_request) in steps and runs it on D_00502FF0 (op[0] 0), or calls the
  * script copied to buf1, pushing the return address (op[0] not 0). */
 s32 script_op_script_file_run(void) {
-    UnkActor *actor = &D_00502FF0;
+    Actor *actor = &D_00502FF0;
 
     if (g_script_data.code[g_script_data.pos] == 0) {
         switch (g_script_data.step) {
@@ -177,7 +177,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_script_file_run);
  * 1), at most the value. */
 s32 script_op_attack_set_damage(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *target = g_attack.target;
+    Actor *target = g_attack.target;
 
     switch (op[0]) {
     case 0: {
@@ -204,7 +204,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_attack_set_damage);
 /* Takes the attack's damage (g_attack.attackerState.damage) off the target's hp. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_attack_apply_damage(void) {
-    UnkActorInfo *info = g_attack.target->info;
+    ActorInfo *info = g_attack.target->info;
 
     info->hp -= g_attack.attackerState.damage;
     return 1;
@@ -329,14 +329,14 @@ s32 script_op_shop_toggle_sell(void) {
     s32 on = 0;
     PartMark *entry;
 
-    __ct__12UnkActorBaseFv((u8 *)&temp);
+    __ct__9ActorBaseFv((u8 *)&temp);
     list = temp.list;
     __ct__7IntListFv(list);
     id = g_part_list[g_actor_set.menu.index];
     temp.info = &temp.infoData;
     temp.info->level = g_battle_state.parts[id].unk0_8;
-    actor_set_card((UnkActor *)&temp, id / 5, 1);
-    price = actor_card_price((UnkActor *)&temp);
+    actor_set_card((Actor *)&temp, id / 5, 1);
+    price = actor_card_price((Actor *)&temp);
     entry = &g_part_marks[id];
     if (!entry->flags.bit1) {
         if (g_part_counts->freeTotal + g_part_counts->slottedTotal - g_part_counts->markedCount < 11) {
@@ -574,7 +574,7 @@ s32 script_op_menu_cycle_slot_row(void) {
 #ifdef NON_MATCHING
 s32 script_op_slot_put_part(void) {
     s32 id = g_part_list[g_actor_set.menu.index];
-    UnkBattleItem *item = &g_battle_state.items[g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10];
+    BattleItem *item = &g_battle_state.items[g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10];
     s32 on = 0;
 
     if (item->present) {
@@ -1071,7 +1071,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_card_model_spin);
 #ifdef NON_MATCHING
 s32 script_op_actors_save_layout(void) {
     s32 i;
-    UnkActor *actor;
+    Actor *actor;
 
     for (i = 0; i < 0x20; i++) {
         if ((actor = &g_board_actors[i])->flags & 1) {
@@ -1096,7 +1096,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_actors_save_layout);
 #ifdef NON_MATCHING
 s32 script_op_actors_restore_layout(void) {
     s32 i;
-    UnkActor *actor;
+    Actor *actor;
 
     for (i = 0; i < 0x20; i++) {
         if ((actor = &g_board_actors[i])->info->bits10.bit2) {
@@ -1147,7 +1147,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_actors_restore_layout
 s32 script_op_jump_if_leader_knocked_out(void) {
     u8 *op = g_script_data.code;
     AttackSideState *side;
-    UnkActor *target;
+    Actor *target;
     s32 kind;
 
     op += g_script_data.pos;
@@ -1180,7 +1180,7 @@ s32 script_op_jump_if_one_card_left(void) {
     u8 *op = g_script_data.code;
     s32 kind;
     AttackSideState *state;
-    UnkActor *target;
+    Actor *target;
     s32 i;
     s32 count;
 
@@ -1253,7 +1253,7 @@ s32 script_op_4594B0_72(void) {
 s32 script_op_jump_on_player_kind_mode(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    switch (g_battle_state.players[g_battle_state.vars.side].unk10) {
+    switch (g_battle_state.players[g_battle_state.vars.side].character) {
     case 1:
         switch (D_005051AA) {
         case 2:
@@ -1311,7 +1311,7 @@ s32 script_op_jump_on_player_kind_mode(void) {
 s32 script_op_jump_on_player_kind(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    switch (g_battle_state.players[g_battle_state.vars.side].unk10) {
+    switch (g_battle_state.players[g_battle_state.vars.side].character) {
     case 1:
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
@@ -1494,11 +1494,11 @@ s32 script_op_actor_set_remove_rect(void) {
     return 1;
 }
 
-extern "C" UnkActor D_00500E30[16];
+extern "C" Actor D_00500E30[16];
 
 /* Sets bit `first + n` of the script mask g_actor_set for each of the 16 actors from `actor` whose
  * flags have bit 0 (one side's actors: g_board_actors from 0, D_00500E30 from 16). */
-static inline void markSide(s32 first, UnkActor *actor) {
+static inline void markSide(s32 first, Actor *actor) {
     s32 i;
 
     for (i = first; i < first + 16; i++, actor++) {
@@ -1590,7 +1590,7 @@ s32 script_op_actor_set_pop(void) {
 #ifdef NON_MATCHING
 s32 script_op_actor_set_add_around(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
     u8 range = op[1];
     s32 x = actor->cur.pos.x / 10.0f;
     s32 z = actor->cur.pos.z / 10.0f;

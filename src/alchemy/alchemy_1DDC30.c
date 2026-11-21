@@ -447,7 +447,7 @@ extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
 extern bool D_0046E7A0; /* hand: alch139. The "generateCompileGraphBounds" registry flag */
 extern "C" char D_0043A840[]; /* "generateCompileGraphBounds" (hand: alch139) */
-extern igMetaField* igNamedObject_k_name; /* hand: alch139 (igShaderInfo::vfunc58) */
+extern igMetaField* igNamedObject_k_name; /* hand: alch139 (igShaderInfo::findObject) */
 extern "C" char D_0043AAC8[]; /* "empty" (hand: alch139) */
 /* hand: alch139. Finds the object of list whose string field equals name (0x161F90). */
 extern "C" igObject* func_00161F90(igObjectList* list, igMetaField* field, const char* name);
@@ -10624,7 +10624,7 @@ extern "C" int sscanf(const char* string, const char* format, ...);
 extern "C" igMetaField* D_00473BE0; /* hand: alch368, igAnimation's track-list field, looked up once (vfunc58) */
 extern "C" const char D_0043A760[]; /* hand: alch368, the sscanf format after the track prefix */
 
-igObject* igAnimationDatabase::vfunc58(const char* name) {
+igObject* igAnimationDatabase::findObject(const char* name) {
     if (strcmp(name, _name._string ? _name._string : D_0042F108) == 0) {
         return this;
     }
@@ -10796,7 +10796,7 @@ void igAttrSet::vfunc74() {
     unsigned int count = _attributes->_count;
     unsigned int i;
     for (i = 0; i < count; i++) {
-        ((igAttr**)_attributes->_data)[i]->vfunc68();
+        ((igAttr**)_attributes->_data)[i]->releaseContextData();
     }
 }
 
@@ -11570,7 +11570,7 @@ extern "C" igRef<igVertexArray2> func_00202E40(UnkGeometryAttr2* attr) {
 }
 
 /* hand: alch397. Extends the volume by the attr's vertex bounds; true when the vertex format's
-   bits 4..7 are zero (the kind igGeometry::vfunc64 tests). */
+   bits 4..7 are zero (the kind igGeometry::applyMatrix tests). */
 extern "C" bool func_00202E70(igVolume* volume, igGeometryAttr* attr) {
     igNewRef<igAABox> box(NULL);
     igVec3f min;
@@ -16105,7 +16105,7 @@ void igGeometry::setFlags(int arg) {
 
 /* Sets or clears the given _flags bits, then maps the flags to the geometry set attribute's
    _renderListState as slot 0x40 does. */
-void igGeometry::vfunc68(int flags, bool on) {
+void igGeometry::setFlagBits(int flags, bool on) {
     if (on) {
         _flags |= flags;
     } else {
@@ -16123,7 +16123,7 @@ void igGeometry::vfunc68(int flags, bool on) {
 
 /* Bakes the matrix into the vertices of each geometry attribute whose vertex array has data kind
    0 (format bits 4-7 clear), through the attribute's slot 0x7C. */
-void igGeometry::vfunc64(const igMatrix44f* m) {
+void igGeometry::applyMatrix(const igMatrix44f* m) {
     igAttrList* list = _attributes;
     unsigned int count = list->_count;
     for (unsigned int i = 0; i < count; i++) {
@@ -16147,11 +16147,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
 void igGeometry::vfunc74() {
     unsigned int count = _attributes->_count;
     for (unsigned int i = 0; i < count; i++) {
-        ((igAttr**)_attributes->_data)[i]->vfunc68();
+        ((igAttr**)_attributes->_data)[i]->releaseContextData();
     }
     igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
     if (attr) {
-        attr->vfunc68();
+        attr->releaseContextData();
     }
 }
 
@@ -16344,7 +16344,7 @@ extern "C" int func_00214590(igGroup* group, igNode* child) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214650);
 
 /* Sets the given bits of the node's _flags when on is true and clears them otherwise. */
-void igNode::vfunc68(int flags, bool on) {
+void igNode::setFlagBits(int flags, bool on) {
     if (on) {
         _flags |= flags;
     } else {
@@ -16377,16 +16377,16 @@ bool igNode::vfunc60() {
 }
 
 /* Passes the matrix on to each child's slot 0x64. */
-void igGroup::vfunc64(const igMatrix44f* m) {
+void igGroup::applyMatrix(const igMatrix44f* m) {
     unsigned int count = _childList ? _childList->_count : 0;
     for (unsigned int i = 0; i < count; i++) {
-        ((igNode**)_childList->_data)[i]->vfunc64(m);
+        ((igNode**)_childList->_data)[i]->applyMatrix(m);
     }
 }
 
 /* Base body of slot 0x64 (bake a matrix into the subtree): a plain node holds nothing to
    transform. */
-void igNode::vfunc64(const igMatrix44f* m) {
+void igNode::applyMatrix(const igMatrix44f* m) {
 }
 
 /* Sort callback: orders properties by key. */
@@ -17546,7 +17546,7 @@ extern "C" void func_0021E930(UnkWorldTransform* node, igCommonTraversal* traver
 }
 
 /* Returns the default flag bits of a new light set: 1. */
-int igLightSet::vfunc70() {
+int igLightSet::getDefaultFlags() {
     return 1;
 }
 
@@ -17554,7 +17554,7 @@ int igLightSet::vfunc70() {
 void igLightSet::vfunc20(int arg) {
     igNode::vfunc20(arg);
     if (!arg) {
-        vfunc68(1, true);
+        setFlagBits(1, true);
     }
 }
 
@@ -17564,13 +17564,13 @@ void igLightSet::vfunc74() {
     unsigned int count = _lights->_count;
     unsigned int i;
     for (i = 0; i < count; i++) {
-        ((igLightAttr**)_lights->_data)[i]->vfunc68();
+        ((igLightAttr**)_lights->_data)[i]->releaseContextData();
     }
 }
 
 /* Moves every light of the set by the matrix: the position as a point and the direction as a
    vector, through the light attribute's meta-field offsets. */
-void igLightSet::vfunc64(const igMatrix44f* m) {
+void igLightSet::applyMatrix(const igMatrix44f* m) {
     unsigned int count = _lights->getCount();
     for (unsigned int i = 0; i < count; i++) {
         igLightAttr* light = ((igLightAttr**)_lights->_data)[i];
@@ -17593,7 +17593,7 @@ void igLightStateSet::vfunc74() {
     unsigned int count = _lightEnables->_count;
     unsigned int i;
     for (i = 0; i < count; i++) {
-        ((igLightStateAttr**)_lightEnables->_data)[i]->vfunc68();
+        ((igLightStateAttr**)_lightEnables->_data)[i]->releaseContextData();
     }
 }
 
@@ -17726,7 +17726,7 @@ unsigned int igMorphBase::vfunc5C(unsigned int index) {
     return _stripLengths->vfunc64(index);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__15igMorphInstanceFPC11igMatrix44f);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", applyMatrix__15igMorphInstanceFPC11igMatrix44f);
 
 /* After igGeometry's hook, sets usage flag 4 on the vertex arrays of all its geometry attributes
    (func_00213D90). */
@@ -18354,13 +18354,13 @@ void igNode::vfunc24() {
 void igNode::vfunc20(int arg) {
     igObject::vfunc20(arg);
     if (!arg) {
-        vfunc68(vfunc70(), true);
+        setFlagBits(getDefaultFlags(), true);
     }
 }
 
 /* Returns the default flag bits a new node of this class turns on (slot 0x20): none for a plain
    node. */
-int igNode::vfunc70() {
+int igNode::getDefaultFlags() {
     return 0;
 }
 
@@ -18771,7 +18771,7 @@ extern "C" void func_00223E80(UnkTransformNode* node) {
     int border = 1;
     igRef<igGeometryAttr> attr = func_002239D0(node->_width, node->_height, &border);
     func_00161B00(node->_geometry->_attributes, attr);
-    node->_geometry->vfunc68(4, true);
+    node->_geometry->setFlagBits(4, true);
     node->_attr98->setSize(node->_width, node->_height);
     node->_attrA8->setSize(node->_width, node->_height);
     node->_attrC0->vfunc78(0, 0, node->_width, node->_height, 0.0f, 1.0f);
@@ -19004,11 +19004,11 @@ extern "C" void func_00224A60(UnkTransformNode* node, igObject* traversal) {
 }
 
 /* Returns the scene graph when name is the info's own name, else asks igInfo. */
-igObject* igSceneInfo::vfunc58(const char* name) {
+igObject* igSceneInfo::findObject(const char* name) {
     if (strcmp(name, _name._string) == 0) {
         return _sceneGraph;
     }
-    return igInfo::vfunc58(name);
+    return igInfo::findObject(name);
 }
 
 /* Base body of slot 0x78 (the end time): 0. */
@@ -19561,7 +19561,7 @@ void igShader::vfunc74() {
         igRef<igAttrList> list = ((igAttrList**)_attrLists->_data)[i];
         unsigned int count = list->getCount();
         for (unsigned int j = 0; j < count; j++) {
-            ((igAttr**)list->_data)[j]->vfunc68();
+            ((igAttr**)list->_data)[j]->releaseContextData();
         }
     }
 }
@@ -19790,7 +19790,7 @@ bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
 }
 
 /* Returns the factory with the given name, else the one named D_0043AAC8. */
-igObject* igShaderInfo::vfunc58(const char* name) {
+igObject* igShaderInfo::findObject(const char* name) {
     igObject* found = func_00161F90(_factoryList, igNamedObject_k_name, name);
     if (found) {
         return found;
@@ -20354,13 +20354,13 @@ void igSorter::vfunc58() {
         ((igRenderPackage**)_renderPackagePool->_data)[i]->_theMass->setCount(0, sizeof(igRenderPackage*));
     }
     _renderPackagePool->_freeIndex = 0;
-    _firstAttrs->vfunc68();
-    _transpAttrs->vfunc68();
-    _opaqueAttrs->vfunc68();
-    _lastEmptyRenderPackageAttrs->vfunc68();
-    _firstEmptyRenderPackageAttrs->vfunc68();
-    _lightAttrs->vfunc68();
-    _dlist->vfunc68();
+    _firstAttrs->releaseContextData();
+    _transpAttrs->releaseContextData();
+    _opaqueAttrs->releaseContextData();
+    _lastEmptyRenderPackageAttrs->releaseContextData();
+    _firstEmptyRenderPackageAttrs->releaseContextData();
+    _lightAttrs->releaseContextData();
+    _dlist->releaseContextData();
     func_00229AA0(this);
     _curList->_count = 0;
     _prevList->_count = 0;
@@ -20643,7 +20643,7 @@ long igTimeTransform1_5::vfunc9C(long time) {
 void igTransform::vfunc20(int arg) {
     igGroup::vfunc20(arg);
     if (!arg) {
-        vfunc68(2, true);
+        setFlagBits(2, true);
     }
 }
 
@@ -20666,7 +20666,7 @@ bool igTransformSource::vfunc6C() {
 
 /* Post-multiplies the matrix into _m (func_001D9B90), or hands it to the transform source's slot
    0x70 when one drives the transform. */
-void igTransform::vfunc64(const igMatrix44f* m) {
+void igTransform::applyMatrix(const igMatrix44f* m) {
     if (!_transformInput) {
         func_001D9B90(&_m, &_m, m);
     } else {
@@ -20679,7 +20679,7 @@ void igTransformSource::vfunc70(const igMatrix44f* m) {
 }
 
 /* Returns the default flag bits of a new transform: 2. */
-int igTransform::vfunc70() {
+int igTransform::getDefaultFlags() {
     return 2;
 }
 
@@ -23097,7 +23097,7 @@ bool igEnvironmentMapShader2::vfunc60() {
 }
 
 /* True when the group has at least one child. */
-bool igGroup::vfunc5C() {
+bool igGroup::hasChildren() {
     int count = _childList ? _childList->_count : 0;
     return count > 0;
 }
@@ -23464,7 +23464,7 @@ void igAttrSet::setTrigger(bool trigger) {
 }
 
 /* Base body of slot 0x5C (whether the node has children): a plain node has none. */
-bool igNode::vfunc5C() {
+bool igNode::hasChildren() {
     return false;
 }
 

@@ -1,7 +1,7 @@
 /* Stage actors' looks and the 2D image bank's setup: an actor's clip, parts, blending
  * (igOverrideAttrSet with a blend function and a material), colour and alpha fades, lights
  * taken from its scene, node matrices and screen projection; a track's shader buffers
- * (_isTransparent); the bank singleton g_image2d_bank and the textures (UnkTexture) of its
+ * (_isTransparent); the bank singleton g_image2d_bank and the textures (Texture) of its
  * objects: images cut into rectangles, CLUT sets and their context handles. */
 #include "common.h"
 #include "game/scene.h"
@@ -1446,21 +1446,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", image_rect_is_empty);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 
 extern "C" {
-void texture_clear(UnkTexture *tex);
+void texture_clear(Texture *tex);
 }
 
-UnkTexture::UnkTexture() {
+Texture::Texture() {
     flags = 0;
     texture_clear(this);
 }
 
 /* Counts the texture down (texture_release); the three references are then released. */
-UnkTexture::~UnkTexture() {
+Texture::~Texture() {
     texture_release(this);
 }
 
 /* Clears a binding unless bit 0 of its flags keeps it, releasing its three references. */
-extern "C" void texture_clear(UnkTexture *binding) {
+extern "C" void texture_clear(Texture *binding) {
     if (!(binding->flags & 1)) {
         binding->refs = 0;
         binding->clutCount = 0;
@@ -1481,7 +1481,7 @@ void *pool_set_get(void *set, s32 index);
 }
 
 /* Makes the texture's igImage from a rectangle of the source image. */
-extern "C" void texture_cut_image(UnkTexture *slot, igImage *source, UnkRectF *rect) {
+extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF *rect) {
     void *pool;
     igVisualContext *context;
     unsigned int width;
@@ -1542,7 +1542,7 @@ void texture_free_clut_handles(void);
 
 /* Counts down a kept binding; at 0 frees its texture and image, drops the keep bit and clears it
  * (texture_clear). 0 while it is still counting, else 1. */
-extern "C" s32 texture_release(UnkTexture *binding) {
+extern "C" s32 texture_release(Texture *binding) {
     if (!(binding->flags & 1)) {
         return 1;
     }
@@ -1572,7 +1572,7 @@ void func_001B3E20(igPsx2VisualContext *context, s32 handle, igClut *clut);
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 1), holds the list and takes its first CLUT as current, then makes a context handle for
  * each CLUT (16 or 256 entries by the bit depth) and loads the CLUT into it. */
-extern "C" void texture_set_cluts(UnkTexture *set, igRef<igObjectList> cluts, u16 count) {
+extern "C" void texture_set_cluts(Texture *set, igRef<igObjectList> cluts, u16 count) {
     u32 flags = set->flags;
 
     if ((flags & 1) && !(flags & 6)) {

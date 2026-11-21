@@ -93,8 +93,8 @@ typedef struct UnkBoardData {
     /* 0x00 */ s32 offsets[4];
 } UnkBoardData;
 
-typedef void (*UnkActorStep1)(UnkActor *actor);
-typedef void (*UnkActorStep)(UnkActor *actor, s32 arg1);
+typedef void (*UnkActorStep1)(Actor *actor);
+typedef void (*UnkActorStep)(Actor *actor, s32 arg1);
 
 
 extern "C" {
@@ -163,19 +163,19 @@ void board_grid_set_light(BoardGrid *size, s32 slot);
 void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3);
 s32 stage_lights_set(void *arg0, s32 arg1, void *arg2, void *arg3);
 s32 actor_fade_color(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
-void board_mark_effect_range_all(UnkActor *actor, s32 arg1);
-void board_mark_effect_range(UnkActor *actor, s32 arg1);
-void board_effect_range_update(UnkActor *actor);
+void board_mark_effect_range_all(Actor *actor, s32 arg1);
+void board_mark_effect_range(Actor *actor, s32 arg1);
+void board_effect_range_update(Actor *actor);
 void board_effect_range_show(u8 index, s32 arg1);
 void func_00364D50(u8 index);
 void board_move_range_show(u8 index);
 void board_move_range_update(u8 index);
 void board_effect_direction_update(u8 index);
 void board_attack_range_update(u8 index, u8 mode);
-void board_mark_attack_range(UnkActor *actor);
+void board_mark_attack_range(Actor *actor);
 s32 hit_area_list_find_flagged(HitAreaList *list);
-void board_mark_move_range(UnkActor *actor);
-void board_mark_effect_direction(UnkActor *actor, s32 arg1);
+void board_mark_move_range(Actor *actor);
+void board_mark_effect_direction(Actor *actor, s32 arg1);
 s32 board_tile_solid(Board *board, u16 id);
 BoardGrid *board_grid_init_text(void *mem, void *data, s32 arg2, s32 arg3);
 BoardGrid *board_grid_init(void *mem, u8 *data);
@@ -1207,7 +1207,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_mark_effect_range);
 /* Sets cell flag 0x40 on every cell of the current grid whose id board_tile_solid counts: the
  * effect reach of a card that covers the whole board (card type 0x15 in board_effect_range_update). */
 #ifdef NON_MATCHING
-void board_mark_effect_range_all(UnkActor *actor, s32 arg1) {
+void board_mark_effect_range_all(Actor *actor, s32 arg1) {
     BoardCell *cell = g_board->cells;
     s32 i;
 
@@ -1240,7 +1240,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_mark_effect_direction);
  * flag 4 and rebuilds the board's highlight object at 0xC0 (handed to g_scene as kind 9). */
 #ifdef NON_MATCHING
 void board_move_range_show(u8 index) {
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
     UnkActorStep1 steps[1] = { board_mark_move_range };
     Board *board = g_board;
     BoardCell *cell = board->cells;
@@ -1286,7 +1286,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_move_range_show);
  * board_mark_move_range on actor `index`; the step list is a local copy of the template D_00417150. */
 #ifdef NON_MATCHING
 void board_move_range_update(u8 index) {
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
     UnkActorStep1 steps[1] = { board_mark_move_range };
     BoardCell *cell = g_board->cells;
     s32 i;
@@ -1326,7 +1326,7 @@ void func_00364D50(u8 index) {
  * level, as func_00349300 does. */
 #ifdef NON_MATCHING
 void board_effect_direction_update(u8 index) {
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
     UnkActorStep steps[1] = { board_mark_effect_direction };
     BoardCell *cell = g_board->cells;
     s32 i;
@@ -1351,7 +1351,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_effect_direction_update);
  * second of the template D_00417168 once for a card of type 0x15, else the first with 0 and 1;
  * a card with flag 0x10 also clears flags 0x40/0x80 on the actor's own cell. */
 #ifdef NON_MATCHING
-void board_effect_range_update(UnkActor *actor) {
+void board_effect_range_update(Actor *actor) {
     UnkActorStep steps[2] = { board_mark_effect_range, board_mark_effect_range_all };
     BoardCell *cell = g_board->cells;
     s32 i;
@@ -1394,11 +1394,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_effect_range_update);
  * one. */
 #ifdef NON_MATCHING
 void board_attack_range_update(u8 index, u8 mode) {
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
     UnkActorStep1 steps[1] = { board_mark_attack_range };
     Board *board = g_board;
     BoardCell *cell = board->cells;
-    UnkActor *other;
+    Actor *other;
     s32 i = 0;
 
     if (0 < board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h) {

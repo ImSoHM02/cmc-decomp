@@ -383,7 +383,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_set_volume);
  *   status 0x80) and sets the status to 0x85.
  * Any other value does nothing. In every case it then clears the step D_0049BE94 and drops the
  * command from the ring. snd_cmd_song (the driver song's handler) passes its stereo commands 0 and 1
- * here, and func_00300EF0 calls it for a voice song group. */
+ * here, and snd_cmd_loaded_song calls it for a voice song group. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_song);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);

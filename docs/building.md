@@ -554,7 +554,7 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    references from clang" below): an access clang gives to the field is renamed, one it gives
    to another field is left alone, and only one clang never saw (an `#if 0` block) still
    refuses the row. A text hit clang gives to another field refuses the row. clangref1's two
-   rows (`UnkActorBase.cost`, `ScriptState.value`) apply this way; the first such run parses
+   rows (`ActorBase.cost`, `ScriptState.value`) apply this way; the first such run parses
    every unit (about 30 s, cached in `build/clangast/`).
 3. `python configure.py --split`, `ninja build/SLUS_209.40.ok` (the OK line), then
    `python tools/fnindex.py`.
@@ -795,7 +795,7 @@ takes about 30 s; `python tools/clangast.py` prints each unit's remaining clang 
   `rename.py` refuses on accesses it cannot type (`Card_row(...)->cost` is CardForm's,
   `key.value` UnkMsgKey's), which clang resolves. Since rentool1 rename.py asks clang about
   those accesses itself: 48 of 48 rows agree (32 with the same spans, 16 whose struct a fold
-  removed), `UnkActorBase.cost` 27 spans and `ScriptState.value` 1.
+  removed), `ActorBase.cost` 27 spans and `ScriptState.value` 1.
 - `--layout` checks a `/* 0xNN */` comment against the field it starts and a record's
   `(0xNN bytes ...)` comment against its size. Bit-fields are left out (clang gives the byte of
   the first bit), and polymorphic classes are listed last: clang puts the vtable pointer first.

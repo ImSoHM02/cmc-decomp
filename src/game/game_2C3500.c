@@ -39,7 +39,7 @@ extern s32 (*jtbl_00415500[])(void);
 
 
 s32 memfile_free(void *obj, const char *name);
-void actor_restore_pose(UnkActor *actor);
+void actor_restore_pose(Actor *actor);
 s32 script_op_memfile(void);
 s32 script_op_memfile_load(void);
 s32 script_op_memfile_free(void);
@@ -681,7 +681,7 @@ extern "C" s32 script_op_entry_follow_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot;
     u8 code = op[0];
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     s32 pair = op[2] << 16 | actor->entry;
     u8 id = special_id_get(code);
 
@@ -728,7 +728,7 @@ extern "C" s32 actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 extern "C" s32 script_op_entry_move_to_node(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 code = op[0];
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     igMatrix44f matrix;
     s32 x = (s16)(op[4] << 8 | op[3]) / 10;
     s32 y = (s16)(op[6] << 8 | op[5]) / 10;
@@ -1077,14 +1077,14 @@ extern "C" s32 script_op_marker_to_cell(void) {
 #ifdef NON_MATCHING
 /* The battle's attacker and target (game_2BFB00's g_attack), under the split's names. */
 extern "C" {
-extern UnkActor *g_attack;
-extern UnkActor *D_004FE0E4;
+extern Actor *g_attack;
+extern Actor *D_004FE0E4;
 }
 
 /* Script opcode: selects the attacker (operand nonzero) or the target. */
 extern "C" s32 script_op_marker_to_attacker(void) {
-    u32 attacker = ((u8 *)g_attack - (u8 *)g_board_actors) / sizeof(UnkActor);
-    u32 target = ((u8 *)D_004FE0E4 - (u8 *)g_board_actors) / sizeof(UnkActor);
+    u32 attacker = ((u8 *)g_attack - (u8 *)g_board_actors) / sizeof(Actor);
+    u32 target = ((u8 *)D_004FE0E4 - (u8 *)g_board_actors) / sizeof(Actor);
 
     g_board_marker.selectedActor = 0xFFFF;
     if (g_script_data.code[g_script_data.pos] != 0) {

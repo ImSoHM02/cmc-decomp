@@ -50,7 +50,7 @@ Game headers it includes:
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
+- [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/blockheap.h`](../../include/game/blockheap.h): `HeapBlock`, `BlockHeap`.
 
 ## Globals

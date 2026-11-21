@@ -6,7 +6,7 @@
 #include "game/placement.h"
 
 /* The battle actors (docs/game-engine.md, "Battle actors"): 32 records of 0x240 bytes at
- * g_board_actors, one per monster on the board, each pointing to its card data (UnkActorInfo). */
+ * g_board_actors, one per monster on the board, each pointing to its card data (ActorInfo). */
 
 #ifdef __cplusplus
 class igObject;
@@ -48,7 +48,7 @@ typedef struct Transform {
 
 /* The card data an actor points to at 0x130: entry `index` of the 0x28-byte records at
  * g_battle_state + 0x3A0 (actor_reset). */
-typedef struct UnkActorInfo {
+typedef struct ActorInfo {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 id;
     /* 0x04 */ u8 owner;
@@ -86,7 +86,7 @@ typedef struct UnkActorInfo {
     /* 0x20 */ u16 unk20;
     /* 0x22 */ u16 unk22;
     /* 0x24 */ char pad24[4];
-} UnkActorInfo;
+} ActorInfo;
 
 /* An 8-byte attack record of an actor (0x170): its id and a flag byte (bit 0 set: in use). */
 typedef struct UnkActorSkill {
@@ -128,10 +128,10 @@ typedef struct UnkCellXZ {
 } UnkCellXZ;
 
 /* The part of an actor before its list (0x000-0x210). Its constructor is out of line
- * (__ct__12UnkActorBaseFv, 0x2D77C0, game_2D2310): it calls the members' constructors,
+ * (__ct__9ActorBaseFv, 0x2D77C0, game_2D2310): it calls the members' constructors,
  * including igMatrix44f's for 0x34 and 0x178 (docs/game-engine.md 3.11). */
-struct UnkActorBase {
-    UnkActorBase();
+struct ActorBase {
+    ActorBase();
 
     /* 0x000 */ union {
         Transform cur;
@@ -151,7 +151,7 @@ struct UnkActorBase {
     /* 0x124 */ UnkCellXZ unk124; /* the cell compared with unk11C (game_378090) */
     /* 0x12C */ u8 index;
     /* 0x12D */ char pad12D[3];
-    /* 0x130 */ UnkActorInfo *info;
+    /* 0x130 */ ActorInfo *info;
     /* 0x134 */ union {
         char pad134;
         UnkBits8 bits134;
@@ -234,9 +234,9 @@ struct UnkActorBase {
 };
 
 /* One of the 32 battle actors at g_board_actors. Its list is a member: the game's local actors
- * (script_op_card_list_sort, script_op_item_list_sort) construct it after UnkActorBase, and script_op_show_attack_bonus_stats copies it
+ * (script_op_card_list_sort, script_op_item_list_sort) construct it after ActorBase, and script_op_show_attack_bonus_stats copies it
  * through IntList's copy constructor. */
-struct UnkActor : UnkActorBase {
+struct Actor : ActorBase {
     /* 0x210 */ IntList list;
     /* 0x218 */ union {
         igObject *effects[8];
@@ -247,7 +247,7 @@ struct UnkActor : UnkActorBase {
 };
 
 /* Copies an actor's transform and matrix to another actor (game_2E1850, game_2CF6A0). */
-inline void UnkActor_copyPose(UnkActor *dst, UnkActor *src) {
+inline void UnkActor_copyPose(Actor *dst, Actor *src) {
     dst->cur.pos.x = src->cur.pos.x;
     dst->cur.pos.y = src->cur.pos.y;
     dst->cur.pos.z = src->cur.pos.z;
@@ -267,8 +267,8 @@ inline void UnkActor_copyPose(UnkActor *dst, UnkActor *src) {
 /* An actor's card record: its card id, or for card 0x115 the record 0x136 + 4 * unk136 plus a
  * tier from its level (script_op_switch_card_kind, func_00349300; Actor_cardId below reads `actor->info`
  * twice). */
-inline u16 Actor_cardRecordId(UnkActor *actor) {
-    UnkActorInfo *info = actor->info;
+inline u16 Actor_cardRecordId(Actor *actor) {
+    ActorInfo *info = actor->info;
     u16 id = info->id;
 
     if (id == 0x115) {
@@ -292,7 +292,7 @@ inline u16 Actor_cardRecordId(UnkActor *actor) {
 /* The same card record, reading `actor->info` again for the level (actor_level_reached,
  * actor_card_mask_allows and actor_set_acted in game_38C400; board_effect_direction_update and board_effect_range_update in
  * game_35A5E0; game_3AC190). */
-static inline u16 Actor_cardId(UnkActor *actor) {
+static inline u16 Actor_cardId(Actor *actor) {
     u16 id = actor->info->id;
     s32 level;
     u8 rank;
@@ -318,13 +318,13 @@ extern "C" {
 #endif
 
 /* The 32 actors. */
-extern UnkActor g_board_actors[32];
+extern Actor g_board_actors[32];
 
 /* The 0x18 bytes after the actors (actors_init clears them with the actors), one object:
  * script_op_selected_hit reloads `selected` after a store to the attack block. */
 typedef struct UnkActorBlock {
-    /* 0x00 */ UnkActor *savedAttacker;
-    /* 0x04 */ UnkActor *savedTarget;
+    /* 0x00 */ Actor *savedAttacker;
+    /* 0x04 */ Actor *savedTarget;
     /* 0x08 */ u8 unk08;
     /* 0x09 */ u8 unk09;
     /* 0x0A */ char pad0A;
@@ -335,16 +335,16 @@ typedef struct UnkActorBlock {
 
 extern UnkActorBlock D_00503230;
 
-/* A stack actor (__ct__12UnkActorBaseFv constructs it) with its id list and its own card data
+/* A stack actor (__ct__9ActorBaseFv constructs it) with its id list and its own card data
  * behind it, `info` pointed at `infoData` (script_op_selected_hit, script_op_shop_toggle_sell, battle_side_items_value,
  * script_op_item_list_toggle). */
 typedef struct UnkTempActor {
     /* 0x000 */ igVec4f pos;
     /* 0x010 */ char pad010[0x120];
-    /* 0x130 */ UnkActorInfo *info;
+    /* 0x130 */ ActorInfo *info;
     /* 0x134 */ char pad134[0xDC];
     /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ UnkActorInfo infoData;
+    /* 0x240 */ ActorInfo infoData;
 } UnkTempActor;
 
 /* Turns a script actor code into an actor slot (game_32B1C0), -1 for none. */

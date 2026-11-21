@@ -6,7 +6,7 @@
 /* The shop and menu state at D_004934D0, one object (views1): the list position, its count, a
  * 64-bit amount and a row of small values. It is the tail of g_actor_set (ScriptMarks below);
  * most code reaches it as g_actor_set.menu (sig32). */
-typedef struct UnkMenuState {
+typedef struct MenuState {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u16 index;
@@ -23,7 +23,7 @@ typedef struct UnkMenuState {
     /* 0x1B */ char pad1B[4];
     /* 0x1F */ u8 unk1F;
     /* 0x20 */ u8 unk20;
-} UnkMenuState;
+} MenuState;
 
 /* The shop's counts (0x22 bytes, made by game_385700 at g_part_counts): eight byte counts and eight
  * u16 counts, one per kind, then the totals. */
@@ -62,14 +62,14 @@ extern PartMark *g_part_marks;
  * and test the bits (docs/game-engine.md, "Event scripts"). */
 typedef struct ScriptMarks {
     /* 0x00 */ s64 mask;
-    /* 0x08 */ UnkMenuState menu;
+    /* 0x08 */ MenuState menu;
 } ScriptMarks;
 
 extern ScriptMarks g_actor_set;
 
 /* The same object as g_actor_set.menu. game_2D2310 still names it: moving that unit's users moves
  * the registers of its guarded script_op_actor_clone (98.16% -> 97.97%; sig32). */
-extern UnkMenuState D_004934D0;
+extern MenuState D_004934D0;
 
 /* A flag byte with a four-bit field from bit 1 (D_004934ED; script_op_list_sort_key sends it). */
 typedef struct UnkBoardMode {

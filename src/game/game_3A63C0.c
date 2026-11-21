@@ -25,14 +25,14 @@ s32 script_op_switch_card_kind(void);
 
 extern "C" {
 extern u8 D_004933B0[];
-void actor_list_foes_on_cells(UnkActor *actor, u8 *list, u16 *count);
-s32 battle_effect_defeats_any(UnkActor *actor, u8 *list, u16 count);
+void actor_list_foes_on_cells(Actor *actor, u8 *list, u16 *count);
+s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count);
 s32 script_op_jump_unless_list_player(void);
 s32 script_op_call_if_defeats_any(void);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
 s32 script_op_entry_to_actor(void);
-s32 actor_can_evolve(UnkActor *actor);
+s32 actor_can_evolve(Actor *actor);
 s32 script_op_jump_if_can_evolve(void);
 s32 func_003663B0(BoardCell *cell);
 }
@@ -46,12 +46,12 @@ extern "C" {
 
 extern char D_004934C0[];
 void func_00364D50(u8 index);
-void actor_card_effect_target_mask(UnkActor *actor, char *arg1);
+void actor_card_effect_target_mask(Actor *actor, char *arg1);
 
 void board_set_flags(Board *board, s32 arg1, s32 arg2);
 void board_highlight_clear(Board *board);
 extern void *g_scene;
-void actor_effect_tick(UnkActor *record);
+void actor_effect_tick(Actor *record);
 s32 script_op_4243C0_13(void);
 s32 script_op_4243C0_14(void);
 s32 script_op_board_flag15_set(void);
@@ -70,7 +70,7 @@ void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 snd_queue_command(s32 command);
 s32 snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
-s32 func_0039AEE0(UnkActor *actor, s32 mode);
+s32 func_0039AEE0(Actor *actor, s32 mode);
 s32 board_cursor_hit_test(void);
 extern u16 D_004934E2;
 }
@@ -80,7 +80,7 @@ extern u16 D_004934E2;
 s32 script_op_entry_to_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[1], 0);
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
     u8 slot = op[0];
     StageEntry *entry;
 
@@ -356,7 +356,7 @@ extern "C" s32 script_op_marker_to_player_cell(void) {
 /* Script opcode: func_00364D50 with the current actor's index (D_00503230.current), then
  * actor_card_effect_target_mask on that actor with D_004934C0; what the two do is not known yet. */
 extern "C" s32 script_op_4243C0_22(void) {
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
 
     func_00364D50(D_00503230.current);
     actor_card_effect_target_mask(actor, D_004934C0);
@@ -371,14 +371,14 @@ s32 script_op_board_highlight_reset(void) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void actor_card_effect_list_targets_at(UnkActor *actor, u8 *list, u16 *count, u8 a, u8 b);
+extern "C" void actor_card_effect_list_targets_at(Actor *actor, u8 *list, u16 *count, u8 a, u8 b);
 
 /* Script opcode: fills the list D_004933B0 for the current actor (actor_card_effect_list_targets_at) and jumps by
  * op[0..1] when it is not empty and, for a card record of attribute 1, some listed actor has
  * another owner; otherwise by op[2..3] after the operands. */
 extern "C" s32 script_op_jump_if_list_at_cursor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
     u8 attr = D_0041AB90[Actor_cardRecordId(actor)].type;
     u8 owner = actor->info->owner;
     s32 other = 1;
@@ -433,7 +433,7 @@ extern "C" s32 script_op_slot_entry_depth_reset(void) {
  * at the end, a relative jump by the signed 16-bit operand. */
 extern "C" s32 script_op_list_next_target(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
     s32 next = D_004933B0[g_actor_set.menu.index];
 
     if (g_actor_set.menu.index >= g_actor_set.menu.count) {
@@ -451,7 +451,7 @@ extern "C" s32 script_op_list_next_target(void) {
  * level tier first; the operands are a table of 16-bit offsets indexed by the kind. */
 s32 script_op_switch_card_kind(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
     u16 kind = D_0041AB90[Actor_cardRecordId(actor)].kind;
 
     g_script_data.pos += (s16)(op[kind * 2 + 1] << 8 | kind * 2 + op[kind * 2]);
@@ -474,7 +474,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_card_effect_result);
 
 extern "C" {
 s32 rand_n(s32 range);
-void actor_card_effect_list_targets(UnkActor *actor, u8 *list, u16 *count);
+void actor_card_effect_list_targets(Actor *actor, u8 *list, u16 *count);
 }
 
 #ifdef NON_MATCHING
@@ -482,7 +482,7 @@ void actor_card_effect_list_targets(UnkActor *actor, u8 *list, u16 *count);
  * and so is 0x45C when its card record has attribute 1 and value 5; then actor_card_effect_list_targets fills
  * the list D_004933B0 for it from an empty one. */
 extern "C" s32 script_op_list_fill_roll(void) {
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
 
     if (rand_n(2) == 0) {
         flag_clear(0x456);
@@ -518,7 +518,7 @@ s32 script_op_list_next(void) {
  * table's 0xFFFF end, the jump the index's 16-bit offset. */
 extern "C" s32 script_op_call_switch_card_type(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     u8 value;
     s32 i;
 
@@ -558,7 +558,7 @@ extern "C" s32 script_op_player_card_flags(void);
  * 2 of group 11: 0x49E from bit 7, 0x4A2 unless the low 3 bits are 1, 3 or 4, and the low bits
  * into 0x49F; then the target and flags 0x4A3 and 0x4CA from the card record's kind. */
 s32 script_op_player_card_flags(void) {
-    UnkActor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
     u16 id = actor->info->id;
     u16 kind = D_0041AB90[Actor_cardRecordId(actor)].kind;
     u8 entry = msg_get(g_battle_mgr->msgs, 0xB, 2, NULL)[id * 2];
@@ -609,8 +609,8 @@ extern "C" s32 script_op_4243C0_35(void) {
 #ifdef NON_MATCHING
 /* Script opcode: counts down bit 6 of actor op[0]'s card flags (clears it). */
 extern "C" s32 script_op_4243C0_36(void) {
-    UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
-    UnkActorInfo *info = actor->info;
+    Actor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
+    ActorInfo *info = actor->info;
     u8 n = info->bits10.bit6;
 
     if (n > 0) {
@@ -635,12 +635,12 @@ extern "C" s32 script_op_list_effects_tick(void) {
         g_actor_set.menu.count = 0x20;
     }
     while (g_actor_set.menu.index < g_actor_set.menu.count) {
-        UnkActor *actor;
+        Actor *actor;
 
         g_actor_set.menu.unk12 = 0;
         actor = &g_board_actors[g_actor_set.menu.index];
         if (actor->flags & 1) {
-            UnkActorInfo *info = actor->info;
+            ActorInfo *info = actor->info;
 
             if (info->effectFlags == 0x10) {
                 g_board_marker.selectedActor = g_actor_set.menu.index;
@@ -674,7 +674,7 @@ s32 script_op_list_effect_tick_next(void) {
 extern "C" s32 script_op_branch_if_effect_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 card = (u16)(op[3] << 8 | op[2]);
-    UnkActor *actor = &g_board_actors[g_actor_set.menu.index];
+    Actor *actor = &g_board_actors[g_actor_set.menu.index];
     if (card == actor->info->effectFlags) {
         if (op[4] != 0) {
             g_script_data.stack[g_script_data.depth++] = op + 5;
@@ -691,7 +691,7 @@ extern "C" s32 script_op_branch_if_effect_flags(void) {
  * otherwise skips the three operand bytes. */
 extern "C" s32 script_op_call_if_effect_counter(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[g_actor_set.menu.index];
+    Actor *actor = &g_board_actors[g_actor_set.menu.index];
 
     if (op[2] == actor->info->effectCounter) {
         g_script_data.stack[g_script_data.depth++] = op + 3;
@@ -707,7 +707,7 @@ extern "C" s32 script_op_call_if_effect_counter(void) {
 extern "C" s32 script_op_effect_damage(void) {
     extern UnkBits8 D_004FE120;
     extern s16 D_004FE112;
-    UnkActor *actor = &g_board_actors[g_actor_set.menu.index];
+    Actor *actor = &g_board_actors[g_actor_set.menu.index];
     u16 a;
     u16 b;
 
@@ -731,7 +731,7 @@ extern "C" s32 script_op_jump_if_cursor_cell_free(void) {
     u8 *operand = &g_script_data.code[g_script_data.pos];
     s32 x = g_board_marker.cell.x;
     s32 z = g_board_marker.cell.z;
-    UnkActor *actor;
+    Actor *actor;
     s32 i;
     BoardCell *cell = &g_board->cells[x + z * g_board->grids[g_board->gridIndex]->w];
 
@@ -763,7 +763,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_jump_if_cursor_cell_f
 s32 script_op_call_if_defeats_any(void) {
     s32 index = actor_resolve_code(0xFE, 0);
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
 
     if (battle_effect_defeats_any(actor, D_004933B0, g_actor_set.menu.count)) {
         u8 *ret = g_script_data.code + g_script_data.pos + 2;
@@ -781,7 +781,7 @@ extern "C" s32 script_op_jump_if_card_type(void);
  * record of actor op[1] equals op[2]; id 0x115 is mapped to its level tier first. */
 s32 script_op_jump_if_card_type(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     s32 value;
 
     if (op[0] == 0) {
@@ -802,11 +802,11 @@ s32 script_op_jump_if_card_type(void) {
  * on a cell with flag 0x40 (counting D_004934E2 up); otherwise jumps by the second offset + 2. */
 extern "C" s32 script_op_jump_if_target_enemy_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *self = &g_board_actors[D_00503230.current];
+    Actor *self = &g_board_actors[D_00503230.current];
 
     if (board_cursor_hit_test()) {
-        UnkActor *target = &g_board_actors[g_board_marker.selectedActor];
-        UnkActorInfo *info = target->info;
+        Actor *target = &g_board_actors[g_board_marker.selectedActor];
+        ActorInfo *info = target->info;
 
         if (self->info->owner == info->owner) {
             g_script_data.pos += (s16)((op[3] << 8) | op[2]);
@@ -837,7 +837,7 @@ extern "C" s32 script_op_jump_if_target_enemy_cell(void) {
 s32 script_op_jump_unless_list_player(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(0xFE, 0);
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
 
     if (g_actor_set.menu.unk12 >= 2) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
@@ -852,12 +852,12 @@ s32 script_op_jump_unless_list_player(void) {
     return 1;
 }
 
-extern "C" UnkActor D_00500E30[];
+extern "C" Actor D_00500E30[];
 /* Script opcode: saves the actor of operand op[0] as D_00503230's attacker, and the first actor of
  * a side as its target: the actor's own side's opposite (D_00500E30 for owner 1, else
  * g_board_actors), or for a card record of value 5 the reverse (D_00500E30 for owner 0). */
 extern "C" s32 script_op_save_attacker_side(void) {
-    UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
 
     D_00503230.savedAttacker = actor;
     if (D_0041AB90[Actor_cardRecordId(actor)].sub == 5) {
@@ -883,7 +883,7 @@ typedef struct UnkCardRange {
 
 extern "C" {
 extern UnkCardRange D_00423AC2[];
-extern UnkActor D_00500E30[];
+extern Actor D_00500E30[];
 }
 
 #ifdef NON_MATCHING
@@ -895,11 +895,11 @@ extern "C" s32 script_op_set_attacker_card_value(void) {
     extern UnkBits8 D_004FE120;
     extern s16 D_004FE112;
     extern s16 D_004FE116;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
 
     g_attack.attacker = actor;
     if (D_0041AB90[Actor_cardRecordId(actor)].sub == 6) {
-        UnkActor *target;
+        Actor *target;
         CardForm *def;
         s16 range;
         u16 hp;
@@ -1085,7 +1085,7 @@ extern "C" s32 script_op_4243C0_56(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && actor->unk1B8) {
             StageEntry *entry;
@@ -1155,7 +1155,7 @@ extern "C" s32 script_op_side_tile_effects(void) {
     u8 result;
     s32 played = 0;
     s32 i;
-    UnkActor *actor;
+    Actor *actor;
 
     if (g_script_data.code[g_script_data.pos] == 1) {
         first = last;
@@ -1189,7 +1189,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_side_tile_effects);
 /* Script opcode: runs func_0039AEE0 (mode 0) on the current actor when it is live and its card
  * has bits11 bit 1 set. */
 extern "C" s32 script_op_4243C0_59(void) {
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
     if ((actor->flags & 1) && actor->info->bits11.bit1) {
         func_0039AEE0(actor, 0);
     }
@@ -1302,7 +1302,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_tiles_32B_set);
 #endif
 
 extern "C" {
-void actor_set_card(UnkActor *actor, u16 id, s32 mode);
+void actor_set_card(Actor *actor, u16 id, s32 mode);
 void board_cells_keep_flags(Board *board, s32 arg1);
 void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
 igRef<igObject> board_move_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
@@ -1313,7 +1313,7 @@ igRef<igObject> board_attack_highlight_build(Board *board, s32 arg1, s32 arg2, s
  * the two board objects refC0 and refB8 are built and added to g_scene (kind 9). */
 extern "C" s32 script_op_list_actor_load_card(void) {
     s32 slot = D_004933B0[g_actor_set.menu.index];
-    UnkActor *actor = &g_board_actors[slot];
+    Actor *actor = &g_board_actors[slot];
 
     actor->info->owner = slot / 16;
 

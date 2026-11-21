@@ -41,7 +41,7 @@ s32 stage_find_entry(Stage *stage, StageEntry *entry);
 s32 stage_entry_stop(Stage *stage, s32 slot);
 s32 board_cursor_hit_test(void);
 void actor_remove(s32 arg0);
-StageEntry *actor_stage_entry(UnkActor *actor);
+StageEntry *actor_stage_entry(Actor *actor);
 void func_0032E630(s32 arg0, s32 arg1, s32 arg2);
 s32 track_check_end(Track *track);
 void func_00338610(StageEntry *entry, u32 value, s32 arg);
@@ -85,7 +85,7 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 u32 scene_is_built(StageEntry *entry);
 void board_attack_range_update(u8 index, s32 mode);
 igRef<igObject> board_attack_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
-void func_00377E30(UnkActor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
+void func_00377E30(Actor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
 void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
 s32 xform_is_animating(CamNode *node);
 void entry_chain_resume(StageEntry *entry);
@@ -112,8 +112,8 @@ void func_0014F610(void *p);
 s32 func_00366360(BoardCell *cell);
 s32 func_003663B0(BoardCell *cell);
 void board_cell_effect_start(f32 *pos, u8 arg);
-void actor_set_flags(UnkActor *actor, s32 value, s8 arg);
-void actor_set_alpha(UnkActor *actor, u8 arg1, s32 arg2, s32 arg3);
+void actor_set_flags(Actor *actor, s32 value, s8 arg);
+void actor_set_alpha(Actor *actor, u8 arg1, s32 arg2, s32 arg3);
 
 s32 script_op_jump_if_selected(void); s32 script_op_jump_on_cursor(void); s32 script_op_markers_release(void); s32 script_op_select_actor(void);
 s32 script_op_board(void); s32 script_op_nop_415540_0(void); s32 script_op_board_show(void); s32 script_op_board_slot_show(void);
@@ -481,7 +481,7 @@ s32 script_op_nop_415540_15(void) {
 s32 script_op_board_new_ref(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot;
-    UnkActor *actor;
+    Actor *actor;
     u16 count;
 
     g_script_data.pos = 3;
@@ -1061,7 +1061,7 @@ s32 script_op_actor_show(void) {
         i = actor_resolve_code(code, 0);
     }
     while (i >= 0) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             actor_show(i, on);
@@ -1089,7 +1089,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_actor_show);
 #endif
 
 extern "C" {
-igVec4f cell_snap(UnkActor *actor);
+igVec4f cell_snap(Actor *actor);
 }
 
 /* Script opcode: moves the actors of code op[0] (0xFF: all 32) that are on the board and not
@@ -1108,7 +1108,7 @@ s32 script_op_actor_snap_to_cell(void) {
         i = actor_resolve_code(code, 0);
     }
     while (i >= 0) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             igVec4f target = cell_snap(actor);
@@ -1145,7 +1145,7 @@ s32 script_op_actor_state(void) {
     s32 z;
     s32 w;
     s32 arg3;
-    UnkActor *actor;
+    Actor *actor;
     s32 x;
     s32 arg4;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1234,7 +1234,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_actor_state);
 
 /* Waits (0x80) until the track of actor op[0]'s stage entry is done. */
 s32 script_op_actor_wait(void) {
-    UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
 
     if (track_check_end(g_stage->entries[actor->entry]->track)) {
         g_script_data.pos += 1;
@@ -1259,7 +1259,7 @@ s32 script_op_actor_set_flags(void) {
         i = actor_resolve_code(code, 0);
     }
     while (i >= 0) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             actor_set_flags(actor, value, arg);
@@ -1306,7 +1306,7 @@ s32 script_op_actor_track_run(void) {
         i = actor_resolve_code(code, 0);
     }
     while (i >= 0) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             if (on) {
@@ -1335,7 +1335,7 @@ s32 script_op_actor_track_run(void) {
 }
 
 /* Returns the actor's entry in the stage's entry table (g_stage->entries[actor->entry]). */
-StageEntry *actor_stage_entry(UnkActor *actor) {
+StageEntry *actor_stage_entry(Actor *actor) {
     return g_stage->entries[actor->entry];
 }
 
@@ -1372,7 +1372,7 @@ s32 script_op_actor_set_alpha(void) {
         i = actor_resolve_code(code, 0);
     }
     while (i >= 0) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             actor_set_alpha(actor, arg1, arg2, arg3);

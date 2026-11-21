@@ -249,7 +249,7 @@ s32 script_op_anim2d_move_to_actor(void) {
     UnkLayerVec4 v;
     UnkLayerVec4 pos;
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     s32 time = (u16)(op[6] | (op[7] << 8));
     s32 ox = op[2] | (op[3] << 8);
     s32 value = op[8] | (op[9] << 8) | (op[10] << 16) | (op[11] << 24);

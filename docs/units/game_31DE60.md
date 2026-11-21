@@ -37,7 +37,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `UnkVec4f` |  | A screen sprite (sprite_init constructs, sprite_delete deletes): a quad of four vec4 corners at 0x38, its size at 0x88, two members at 0xA0 (destructor func_00106D50). |
-| `UnkSprite` |  | (no comment yet) |
+| `Sprite` |  | (no comment yet) |
 | `UnkPoolHolder` | 0x48 | The global at g_pool_set: the memory pool new scene objects come from at 0x44. |
 | `UnkRefHolder` |  | One counted reference (func_003213D0 is its deleting destructor). |
 | `UnkSlot4` | 0x4 | (no comment yet) |

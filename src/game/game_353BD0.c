@@ -40,11 +40,11 @@ extern u16 D_00509844;
 extern u16 D_00509846;
 extern u16 D_00509848;
 extern u16 D_0050984A;
-void actor_set_card(UnkActor *actor, s32 id, s32 arg2);
-void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
-void actor_add_cell_bonus(UnkActor *actor, s32 arg1);
-void actor_effect_apply(UnkActor *actor);
-void actor_clamp_stats(UnkActor *actor);
+void actor_set_card(Actor *actor, s32 id, s32 arg2);
+void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
+void actor_add_cell_bonus(Actor *actor, s32 arg1);
+void actor_effect_apply(Actor *actor);
+void actor_clamp_stats(Actor *actor);
 s32 script_op_current_actor_stat_diff(MsgBuf *pkt);
 s32 script_op_target_stat_diff(MsgBuf *pkt);
 s32 script_op_attack_preview(MsgBuf *pkt);
@@ -200,17 +200,17 @@ extern u8 D_00424270[];
 extern u8 D_00424280[];
 extern s8 D_004215D0[];
 extern s8 D_004215F0[];
-void *__ct__12UnkActorBaseFv(u8 *object);
+void *__ct__9ActorBaseFv(u8 *object);
 IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 }
 /* A stack copy of an actor with its own card data (game_34A070's UnkActorTemp34A). */
 typedef struct UnkActorTemp353 {
     /* 0x000 */ char pad000[0x130];
-    /* 0x130 */ UnkActorInfo *info;
+    /* 0x130 */ ActorInfo *info;
     /* 0x134 */ char pad134[0xDC];
     /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ UnkActorInfo infoData;
+    /* 0x240 */ ActorInfo infoData;
 } UnkActorTemp353;
 
 #ifdef NON_MATCHING
@@ -222,19 +222,19 @@ typedef struct UnkActorTemp353 {
  * number (D_004215D0, D_004215F0); a 0xFF0 text and a
  * row of blanks when the entry is 0xFFFF. */
 s32 script_op_part_list_status(MsgBuf *pkt) {
-    UnkActor *copy;
+    Actor *copy;
     UnkActorTemp353 tmp;
-    UnkBattlePart *part;
+    BattlePart *part;
     u8 who;
     s32 id;
     u16 num;
     s32 code;
     s8 n;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     who = g_battle_player;
-    copy = (UnkActor *)&tmp;
+    copy = (Actor *)&tmp;
     if (who == 0) {
         pkt->data[pkt->writePos++] = 0x9D;
     } else {
@@ -455,18 +455,18 @@ s32 func_00355020(MsgBuf *pkt) {
  * state (its card part's level and exp, owner g_battle_player), then its table letters, level, exp,
  * elements, four stats and two more values; a row of blanks when the item is empty. */
 s32 script_op_battle_item_status(MsgBuf *pkt) {
-    UnkActor *copy;
+    Actor *copy;
     UnkActorTemp353 tmp;
-    UnkBattleItem *item;
-    UnkBattlePart *part;
+    BattleItem *item;
+    BattlePart *part;
     u8 who;
     s32 id;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     who = g_battle_player;
     item = &g_battle_state.items[g_actor_set.menu.values[1] * 10 + g_actor_set.menu.values[2]];
-    copy = (UnkActor *)&tmp;
+    copy = (Actor *)&tmp;
     if (!item->present) {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0xF0;
@@ -1094,13 +1094,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_side_part_list_window
  * (level, exp, id / 5), then its side mark, level, exp and four stats, and its table letters. */
 s32 script_op_status_preview_side_part(MsgBuf *pkt) {
     UnkActorTemp353 tmp;
-    UnkActor *copy;
+    Actor *copy;
     s32 side;
     s32 id;
     s8 n;
-    UnkBattlePart *part;
+    BattlePart *part;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     side = g_battle_state.vars.side;
     tmp.info = &tmp.infoData;
@@ -1110,7 +1110,7 @@ s32 script_op_status_preview_side_part(MsgBuf *pkt) {
     tmp.info->exp = part->unk0_1;
     tmp.info->owner = side;
     tmp.info->bits10.bit3 = 0;
-    copy = (UnkActor *)&tmp;
+    copy = (Actor *)&tmp;
     actor_set_card(copy, (u16)(id / 5), 0);
     if (side == 0) {
         pkt->data[pkt->writePos++] = 0x9D;
@@ -1346,8 +1346,8 @@ s32 script_op_nop_417200_143(void) {
  * difference, placed right-aligned from x = 0xE0 (owner 0) or 0x48. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_current_actor_stat_diff(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[D_00503230.current];
-    UnkActorInfo *info = actor->info;
+    Actor *actor = &g_board_actors[D_00503230.current];
+    ActorInfo *info = actor->info;
     s32 id = info->id;
     s32 diff; /* the game reads it unset when the card has bit 3 set */
     s32 x;
@@ -1395,8 +1395,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_current_actor_stat_di
  * record g_card_data[0x116 + byte 0x11 of its own record]. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_target_stat_diff(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[D_00505220];
-    UnkActorInfo *info = actor->info;
+    Actor *actor = &g_board_actors[D_00505220];
+    ActorInfo *info = actor->info;
     u16 id = info->id;
     s32 diff;
     s32 x;
@@ -1457,8 +1457,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_target_stat_diff);
  * round, 1 0 for neither. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_element_relation(MsgBuf *pkt) {
-    UnkActor *p = &g_board_actors[D_00503230.current];
-    UnkActor *q = &g_board_actors[D_00505220];
+    Actor *p = &g_board_actors[D_00503230.current];
+    Actor *q = &g_board_actors[D_00505220];
     u8 a = p->element;
     u8 b = q->element;
     if (D_00416CB0[a] == b) {
@@ -1480,8 +1480,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_element_relation);
 /* script_op_element_relation with the two actors swapped (actor D_00505220 against the current one). Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_element_relation_reverse(MsgBuf *pkt) {
-    UnkActor *p = &g_board_actors[D_00505220];
-    UnkActor *q = &g_board_actors[D_00503230.current];
+    Actor *p = &g_board_actors[D_00505220];
+    Actor *q = &g_board_actors[D_00503230.current];
     u8 a = p->element;
     u8 b = q->element;
     if (D_00416CB0[a] == b) {
@@ -1505,8 +1505,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_element_relation_reve
  * the damage, the field layout by the attacker's side), then the target's HP and maximum HP. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_attack_preview(MsgBuf *pkt) {
-    UnkActor *attacker = &g_board_actors[D_00503230.current];
-    UnkActor *target = &g_board_actors[D_00505220];
+    Actor *attacker = &g_board_actors[D_00503230.current];
+    Actor *target = &g_board_actors[D_00505220];
     AttackSideState hit;
     if (attacker->info->owner == 0) {
         pkt->data[pkt->writePos++] = 0;

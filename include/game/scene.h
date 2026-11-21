@@ -14,7 +14,7 @@ class igAlphaStateAttr;
 class igTextureStateAttr;
 class igPrimLengthArray;
 class igVertexArray;
-struct UnkSprite;
+struct Sprite;
 
 extern "C" void func_0014F780(void *p);
 
@@ -134,8 +134,8 @@ typedef struct Scene {
     /* 0x18470 */ s32 unk18470;
     /* 0x18474 */ u32 fadeFlags; /* low byte cleared by game_systems_update, bits set by scene_light_fade */
     /* 0x18478 */ SceneLightSet lights;
-    /* 0x185DC */ UnkSprite *cursor; /* func_002AA630 makes it, func_002AA750(scene, 0) deletes it */
-    /* 0x185E0 */ UnkSprite *sprite185E0; /* func_002AA750(scene, 1) deletes it */
+    /* 0x185DC */ Sprite *cursor; /* func_002AA630 makes it, func_002AA750(scene, 0) deletes it */
+    /* 0x185E0 */ Sprite *sprite185E0; /* func_002AA750(scene, 1) deletes it */
     Scene(); /* 0x320A10 (__ct__5SceneFv), called by game_systems_create and scene_objects_create */
     ~Scene(); /* 0x321470 (__dt__5SceneFv) */
     static void operator delete(void *object) { func_0014F780(object); }

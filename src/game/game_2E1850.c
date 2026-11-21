@@ -15,7 +15,7 @@ extern "C" {
 extern u8 g_actor_iter;
 
 void actors_end_turn(void);
-void actor_sync_entry(UnkActor *actor);
+void actor_sync_entry(Actor *actor);
 s32 script_op_nop_4410D0_50(void); s32 script_op_actors_settle(void); s32 script_op_nop_4410D0_52(void); s32 script_op_stall_4410D0_53(void);
 s32 script_op_nop_4410D0_54(void); s32 script_op_actors_end_turn(void); s32 script_op_nop_4410D0_56(void); s32 script_op_4410D0_57(void);
 s32 script_op_actor_find_next(void); s32 script_op_4410D0_59(void); s32 script_op_nop_4410D0_60(void); s32 script_op_nop_4410D0_61(void);
@@ -43,7 +43,7 @@ s32 script_op_nop_4410D0_50(void) {
  * call (actor_sync_entry); returns 0x80 while one moved, 0x81 when all are down. */
 #ifdef NON_MATCHING
 s32 script_op_actors_settle(void) {
-    UnkActor *actor;
+    Actor *actor;
     u8 moving = 0;
     s32 i;
 
@@ -101,7 +101,7 @@ s32 script_op_nop_4410D0_56(void) {
 /* Sets the u16 at 0x12 of an actor's card record when op[1] is 0x1E; skips 4 or 2 operand bytes. */
 s32 script_op_4410D0_57(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[op[0]];
+    Actor *actor = &g_board_actors[op[0]];
 
     switch (op[1]) {
     case 0x1E:
@@ -167,7 +167,7 @@ s32 script_op_nop_4410D0_63(void) {
 s32 script_op_jump_on_hp_left(void) {
     s32 left;
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[(u8)actor_resolve_code(op[1], 0)];
     AttackSideState *state = &g_attack.attackerState;
 
     if (op[0] != 0) {
@@ -240,8 +240,8 @@ s32 script_op_nop_4410D0_75(void) {
 s32 script_op_jump_on_survivor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 ok = 0;
-    u8 a = ((u32)g_attack.attacker - (u32)g_board_actors) / sizeof(UnkActor);
-    u8 b = ((u32)g_attack.target - (u32)g_board_actors) / sizeof(UnkActor);
+    u8 a = ((u32)g_attack.attacker - (u32)g_board_actors) / sizeof(Actor);
+    u8 b = ((u32)g_attack.target - (u32)g_board_actors) / sizeof(Actor);
 
     switch (op[2]) {
     case 0:
@@ -341,12 +341,12 @@ s32 script_op_nop_4410D0_84(void) {
 #ifdef NON_MATCHING
 s32 script_op_4410D0_85(void) {
     if (g_battle_state.vars.side < 2) {
-        UnkActor *actor = g_board_actors;
-        UnkPlayer *player = &g_battle_state.players[g_battle_state.vars.side];
+        Actor *actor = g_board_actors;
+        BattlePlayer *player = &g_battle_state.players[g_battle_state.vars.side];
         s32 i;
 
         for (i = 0; i < 32; i++, actor++) {
-            UnkActorInfo *info;
+            ActorInfo *info;
 
             if (!(actor->flags & 1)) {
                 continue;
@@ -372,7 +372,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", script_op_4410D0_85);
 /* Jumps when the current actor's byte 0x152 equals the operand. */
 s32 script_op_4410D0_86(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
 
     if (actor->movePattern == op[2]) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
@@ -449,7 +449,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", script_op_4410D0_94);
  * returns 1. */
 s32 script_op_attack_settle(void) {
     AttackSideState *state;
-    UnkActor *actor;
+    Actor *actor;
 
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
@@ -474,8 +474,8 @@ s32 script_op_nop_4410D0_96(void) {
  * 0x1C4; returns 1. */
 s32 script_op_attack_set_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *dst = &g_board_actors[op[1]];
-    UnkActor *src = &g_board_actors[op[2]];
+    Actor *dst = &g_board_actors[op[1]];
+    Actor *src = &g_board_actors[op[2]];
 
     dst->attackIndex = src->attackIndex;
     if (op[0] == 0) {
