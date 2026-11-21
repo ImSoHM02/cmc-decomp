@@ -533,8 +533,16 @@ s32 script_op_battle_item_status(MsgBuf *pkt) {
     return 1;
 }
 
+/* Message text (entry 102 of the 0x417200 table) of the slot cursor's row (D_004934E6) of the 50
+ * item slots, columns 0-4; func_00355970 (entry 103) writes columns 5-9 the same way. Returns 1.
+ * - A filled slot (BattleItem present) shows its card's number (id + 0x1E, prefix 0xF2 above
+ *   0x100, 0xF1 above 0x80, else 0) and then the colour bytes 7F 7F 7F 80 when the slot's bit 14
+ *   is set, else FF FF FF 80; an empty slot shows 0x19 2 and FF FF FF 80.
+ * - The code 0xFF0 (msg_buf_put_u16) with FF FF FF 80 goes before the slot of the column cursor
+ *   D_004934E7 and after the others. */
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003555E0);
 
+/* Columns 5-9 of the slot cursor's row, as func_003555E0 (entry 103 of the 0x417200 table). */
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00355970);
 
 /* The settings screen's three two-way choices: for bits 0-2 of g_settings (bit 0 the stereo bit, bit 1
