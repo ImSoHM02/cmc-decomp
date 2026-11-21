@@ -5938,3 +5938,5 @@ UnkCardWord@game_39B9F0	BattleCardWord	type	typename7	the 16-bit word at BattleC
 UnkBattleCardBits@game_39B9F0	BattleCard	type	typename7	a copy of BattleCard with the 0x6 word as a member
 # cdraft22, 2026-11-21
 script_op_4157B0_14	script_op_actor_place_at_cursor	function	cdraft22	puts an actor (card list entry or actor code op[1], cases 2/3 moving the cursor to it and back) at the centre of the cursor cell g_board_marker.cell, at 1.25 times its height, facing its side angle g_battle_state.vars.unk190, through func_0032D640
+# cdraft23, 2026-11-21
+script_op_4594B0_3	script_op_players_points_init	function	cdraft23	sets both player records' points and gain from unk1E and the unk24_4 nibble and their bounds from the operand (999 with flag 0x477), then clamps gain to its bound

@@ -749,8 +749,68 @@ s32 script_op_bonus_tile_set(void) {
  * 0x445; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_2);
 
-/* Script opcode (asm, 896 bytes): sets the player records' points and bounds; not read yet. */
+/* Script opcode: starts both players' points and gain at unk1E plus a tenth of (400 - unk1E) per
+ * step of the unk24_4 nibble, with the operand word (op[2..3]) as both bounds (in game mode
+ * flag_get_number(0x445, 2) == 2, the first player's points bound instead); flag 0x477 sets all
+ * eight to 999. The gain is then clamped to its bound (points too) and vars.unk14E set to 1. */
+#ifdef NON_MATCHING
+s32 script_op_4594B0_3(void) {
+    u8 *op = &g_script_data.code[g_script_data.pos];
+    u16 bound = (op[3] << 8) | op[2];
+
+    if (flag_get_number(0x445, 2) == 2) {
+        bound = g_battle_state.players[0].pointsBound;
+        g_battle_state.players[0].points = (u16)g_battle_state.players[0].unk1E
+            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].pointsBound = bound;
+        g_battle_state.players[0].gain = (u16)g_battle_state.players[0].unk1E
+            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].gainBound = bound;
+        g_battle_state.players[1].points = (u16)g_battle_state.players[1].unk1E
+            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].pointsBound = bound;
+        g_battle_state.players[1].gain = (u16)g_battle_state.players[1].unk1E
+            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].gainBound = bound;
+    } else {
+        g_battle_state.players[0].points = (u16)g_battle_state.players[0].unk1E
+            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].pointsBound = bound;
+        g_battle_state.players[0].gain = (u16)g_battle_state.players[0].unk1E
+            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].gainBound = bound;
+        g_battle_state.players[1].points = (u16)g_battle_state.players[1].unk1E
+            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].pointsBound = bound;
+        g_battle_state.players[1].gain = (u16)g_battle_state.players[1].unk1E
+            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].gainBound = bound;
+    }
+    if (flag_test(0x477) != 0) {
+        g_battle_state.players[0].points = 999;
+        g_battle_state.players[0].pointsBound = 999;
+        g_battle_state.players[0].gain = 999;
+        g_battle_state.players[0].gainBound = 999;
+        g_battle_state.players[1].points = 999;
+        g_battle_state.players[1].pointsBound = 999;
+        g_battle_state.players[1].gain = 999;
+        g_battle_state.players[1].gainBound = 999;
+    }
+    if (g_battle_state.players[0].gainBound < g_battle_state.players[0].gain) {
+        g_battle_state.players[0].points = g_battle_state.players[0].gainBound;
+        g_battle_state.players[0].gain = g_battle_state.players[0].gainBound;
+    }
+    if (g_battle_state.players[1].gainBound < g_battle_state.players[1].gain) {
+        g_battle_state.players[1].points = g_battle_state.players[1].gainBound;
+        g_battle_state.players[1].gain = g_battle_state.players[1].gainBound;
+    }
+    g_battle_state.vars.unk14E = 1;
+    g_script_data.pos += 4;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_3);
+#endif
 
 /* Empty script opcode; returns 1. */
 s32 script_op_nop_4594B0_4(void) {
