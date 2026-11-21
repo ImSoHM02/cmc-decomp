@@ -7,6 +7,22 @@ low_memory_2 = 0x00030001; // ignore:true size:0xCFFFF
 // Folded addresses (config/reloc_addrs.txt names the real object): no label of their own.
 fold_003B3960 = 0x003B3960; // ignore:true size:0x4
 fold_003B3970 = 0x003B3970; // ignore:true size:0x4
+// Labels the split invented from numbers inside data_3FE1E4's archive offset tables (lane
+// relocscan2): no code or data names them. 0x407800 also stops D_00450000's packed words
+// (0x00407801, 0x00407803) printing as D_00407800 + 1. 0x410000-0x412800 are inside the 8-byte
+// record table at D_0040C810 (to 0x413050), which has no size because C names its byte labels.
+invented_00403000 = 0x00403000; // ignore:true size:0x4
+invented_00404800 = 0x00404800; // ignore:true size:0x4
+invented_00405000 = 0x00405000; // ignore:true size:0x4
+invented_00406800 = 0x00406800; // ignore:true size:0x4
+invented_00407000 = 0x00407000; // ignore:true size:0x4
+invented_00407800 = 0x00407800; // ignore:true size:0x4
+invented_00408000 = 0x00408000; // ignore:true size:0x4
+invented_00409800 = 0x00409800; // ignore:true size:0x4
+invented_0040C000 = 0x0040C000; // ignore:true size:0x4
+invented_00410000 = 0x00410000; // ignore:true size:0x4
+invented_00411000 = 0x00411000; // ignore:true size:0x4
+invented_00412800 = 0x00412800; // ignore:true size:0x4
 // Above the program (lane relocscan1): no section lives at or past 16 MB, so a lui/addiu pair or
 // a data word there is a constant: the mask 0x00FFFFFF, the I/O registers (0x10000000), the
 // uncached mirror (0x20000000: snd_voice_song_fill's addiu %lo(D_20000001) was 1), the

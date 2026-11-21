@@ -275,6 +275,16 @@ Re-split and check the OK line after each batch. Lane relocscan1 marked 45 numbe
 the 13 static initialisers the game's `.ctor` entries point at and three runtime type records,
 and banned 0x00FFFFFF and 0x10000000 upwards.
 
+A label invented inside a table of numbers (one no code, C file or data word names) goes in two
+steps (lane relocscan2): a `size:` on the table's real start, taken from its users, so the
+analysis makes no label inside it and `can_reference:False` covers the whole table; and an
+`ignore:true size:0x4` line for the invented address in `config/ignored_addrs.txt`, so a word
+elsewhere with that value stays a number. A new size can turn a number elsewhere into
+`table + offset`: diff the data file before and after the split (D_003FE5A8, code stored as data,
+needed `can_reference:False` once D_004027B0 had a size). Where C names byte labels inside the
+table (D_0040C810's records) give no size, which would fold them away; the ban alone is enough. The VU1 microcode's labels come from `tools/vu1_symbols.py`, which writes them
+`can_reference:False`.
+
 ## Targets
 
 | Command | What it does |

@@ -434,7 +434,11 @@ an object with no label of its own (one the code never names) stays a number. Th
 - `can_reference:False` on the object's line in `config/symbol_addrs.txt` (splat's attribute,
   spimdisasm's `allowedToReferenceSymbols`) writes every word of that object as a number. It
   covers one label's extent only, and it does not stop the analysis from inventing labels from
-  the object's words: those labels stay, unreferenced (data_3FE1E4's 0x800-step tables).
+  the object's words: those labels stay, unreferenced (data_3FE1E4's 0x800-step tables). A
+  `size:` on the object does stop them (the analysis skips values inside a sized symbol), and
+  the attribute then covers the whole size; but the size also lets any word elsewhere with a
+  value inside it print as `object + offset` (relocscan2: an instruction word 0x0040282D became
+  `D_004027B0 + 0x7D`). `ignore:true` on the invented address keeps such a word a number.
 - `can_be_referenced:False` on a target symbol stops data words naming it (read in the data
   path's source; not tried here, and not checked for code).
 - `ignore:true size:N` (`config/ignored_addrs.txt`) bans a range for both code and data: no

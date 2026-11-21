@@ -7,7 +7,8 @@ Alchemy keeps a text table of its VU1 programs, `name;offset;` pairs from
 vu1_entry_UCODE_BEGIN to vu1_end_UCODE_END, with byte offsets from the start of the
 microcode block. This turns each distinct vu1_entry_* offset into a splat data
 symbol so the block splits at every program. The microcode stays a data block
-(the owner keeps it in assembly).
+(the owner keeps it in assembly). Every entry is can_reference:False: the words are VU
+instructions, so a value that equals a data address is not a reference (lane relocscan2).
 """
 import re
 from pathlib import Path
@@ -35,9 +36,10 @@ def main():
         if name.startswith("vu1_entry_") and off not in seen and UCODE + off < UCODE_END:
             seen[off] = name
     lines = ["// VU1 microcode entry points, from the game's own entry table (tools/vu1_symbols.py).",
-             "// Where several entries share an offset, the first in the table names it."]
+             "// Where several entries share an offset, the first in the table names it.",
+             "// can_reference:False: the words are VU instructions, never addresses."]
     for off, name in sorted(seen.items()):
-        lines.append(f"{name} = 0x{UCODE + off:08X}; // type:VuMicrocode")
+        lines.append(f"{name} = 0x{UCODE + off:08X}; // type:VuMicrocode can_reference:False")
     OUT.write_text("\n".join(lines) + "\n", newline="\n")
     print(f"{OUT.relative_to(ROOT).as_posix()}: {len(seen)} entry points "
           f"({sum(1 for n, _ in pairs if n.startswith('vu1_entry_'))} names)")
