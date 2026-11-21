@@ -25,6 +25,7 @@ than any other (stable_compile).
 """
 import bisect
 import copy
+import hashlib
 import io
 import os
 import pathlib
@@ -253,6 +254,41 @@ def stable_compile(run, o_file, what, once=False):
              f"runs, none {STABLE_LEAD} more often than the others")
 
 
+# mwccgap assembles each INCLUDE_ASM function in its own `as` process (alchemy_1169E0: 162 of
+# them, about half of its 25 s compile). The objects are kept by a hash of everything `as`
+# reads (tools5): the assembler binary, its flags, the macro file and the files it includes,
+# and the function's assembly, so a unit whose asm did not change assembles nothing again.
+AS_CACHE = ROOT / "build" / "ascache"
+
+
+def cached_assemble(assemble_file, asm, path):
+    data = Path(path).read_bytes()
+    exe = Path(asm.as_path).stat()
+    h = hashlib.sha1(repr((Path(asm.as_path).name, exe.st_size, exe.st_mtime_ns, asm.as_march,
+                           asm.as_mabi, asm.as_flags)).encode())
+    inc = asm.macro_inc_path
+    if inc and Path(inc).is_file():
+        text = Path(inc).read_bytes()
+        h.update(b"\0" + text)
+        for m in re.finditer(rb'^\s*\.include\s+"([^"]+)"', text, re.M):
+            q = Path(inc).resolve().parent / m.group(1).decode()
+            h.update(b"\0" + (q.read_bytes() if q.is_file() else b"-"))
+    h.update(b"\0" + data)
+    key = h.hexdigest()
+    f = AS_CACHE / key[:2] / f"{key}.o"
+    if f.is_file():
+        return retry(f.read_bytes)
+    obj = retry_tool(lambda: assemble_file(asm, path))
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_name(f"{key}.{os.getpid()}.tmp")
+    retry(tmp.write_bytes, obj)
+    try:
+        os.replace(tmp, f)
+    except OSError:                 # another compile wrote it first
+        tmp.unlink(missing_ok=True)
+    return obj
+
+
 def retry_tool(run):
     """run() (a compile or assemble step) again while its output says a file was held by
     another process, for RETRY_SECONDS; the step's output is passed on once, at the end."""
@@ -427,7 +463,7 @@ def main():
         gap.Compiler._compile_file = lambda self, c_file, o_file: stable_compile(
             lambda: one_compile(self, c_file, o_file), o_file, src, once)
     assemble_file = gap.Assembler.assemble_file
-    gap.Assembler.assemble_file = lambda self, path: retry_tool(lambda: assemble_file(self, path))
+    gap.Assembler.assemble_file = lambda self, path: cached_assemble(assemble_file, self, path)
     sys.stdin = io.StringIO("")  # mwccgap reads C from stdin unless stdin is empty
     prepared = inline_refs(src)
     sys.argv = [str(MWCCGAP), prepared or src, out, "--mwcc-path", mwcc, "--as-path", as_,
@@ -1171,9 +1207,18 @@ def read_sym_reads(path):
     return out
 
 
+_ASM_REFS = {}
+
+
 def asm_refs(unit, func):
     """The %hi/%lo/%gp_rel operands of one original function, in order:
     [(offset in the function, relocation type, symbol name, addend)], or None if no asm."""
+    if (unit, func) not in _ASM_REFS:    # name_data_refs asks once per pass (tools5)
+        _ASM_REFS[(unit, func)] = _asm_refs(unit, func)
+    return _ASM_REFS[(unit, func)]
+
+
+def _asm_refs(unit, func):
     for d in ("nonmatchings", "matchings"):
         p = ROOT / "asm" / d / unit / f"{func}.s"
         if p.exists():
