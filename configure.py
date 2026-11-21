@@ -34,6 +34,10 @@ SPLIT_INPUTS = [SPLAT_CFG, "config/symbol_addrs.txt", "config/functions_seed.txt
                 "config/ignored_addrs.txt", "config/reloc_addrs.txt", "tools/split.py", "orig/" + TARGET]
 SPLIT_STAMP = ROOT / "build" / "split.stamp"
 SPLIT_KEY = ROOT / "build" / "split.key"  # split_key() at the last split
+# tools/split_key.py --dump of the inputs the last split (or in-place rename) saw, and of the
+# current ones; tools/split_rename.py compares them.
+SPLIT_INPUTS_OLD = ROOT / "build" / "split.inputs.json"
+SPLIT_INPUTS_NEW = ROOT / "build" / "split.inputs.new.json"
 # What the split writes. A split again keeps the mtime of every file whose bytes are the same
 # as before (keep_split_mtimes), so ninja rebuilds only what the new split changed.
 SPLIT_OUTPUTS = ["asm", "assets", "linker", "config/undefined_funcs_auto.txt", "config/undefined_syms_auto.txt"]
@@ -96,9 +100,24 @@ def split_key():
     file, the function, INCLUDE_ASM and INCLUDE_RODATA names splat takes from it."""
     if not VENV_PY.exists():
         return None
-    r = subprocess.run([str(VENV_PY), "-I", "tools/split_key.py", *SPLIT_INPUTS], cwd=ROOT,
-                       capture_output=True, text=True)
+    SPLIT_INPUTS_NEW.parent.mkdir(parents=True, exist_ok=True)
+    SPLIT_INPUTS_NEW.unlink(missing_ok=True)
+    r = subprocess.run([str(VENV_PY), "-I", "tools/split_key.py", "--dump", str(SPLIT_INPUTS_NEW),
+                        *SPLIT_INPUTS], cwd=ROOT, capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+
+
+def rename_in_place():
+    """When only symbol names changed since the last split, rewrite asm/ in place
+    (tools/split_rename.py, lane tools6: about 5 s instead of the split's 70-100 s).
+    False when the change is anything else, and the caller splits."""
+    if not (SPLIT_INPUTS_OLD.exists() and SPLIT_INPUTS_NEW.exists() and SPLIT_STAMP.exists()
+            and (ROOT / "asm").is_dir()):
+        return False
+    r = subprocess.run([str(VENV_PY), "-I", "tools/split_rename.py", str(SPLIT_INPUTS_OLD),
+                        str(SPLIT_INPUTS_NEW)], cwd=ROOT, capture_output=True, text=True)
+    print((r.stdout.strip() or r.stderr.strip()[-300:]))
+    return r.returncode == 0
 
 
 def split_needed(key):
@@ -395,12 +414,18 @@ def main():
     fallback_ns = SPLIT_STAMP.stat().st_mtime_ns if SPLIT_STAMP.exists() else None
     key = split_key()
     if args.split or split_needed(key):
-        run_split()
         SPLIT_KEY.unlink(missing_ok=True)
+        if args.split or not key or not rename_in_place():
+            SPLIT_INPUTS_OLD.unlink(missing_ok=True)
+            run_split()
         if key:
             SPLIT_KEY.write_text(key + "\n")
+            if SPLIT_INPUTS_NEW.exists():
+                SPLIT_INPUTS_NEW.replace(SPLIT_INPUTS_OLD)
     else:
         print("split is current (build/split.key)")
+        if SPLIT_INPUTS_NEW.exists():  # the same key: these are the inputs asm/ was split from
+            SPLIT_INPUTS_NEW.replace(SPLIT_INPUTS_OLD)
     c_units = write_ninja()
     write_unit_stamps(c_units, fallback_ns)
     write_sym_stamps(c_units, fallback_ns)
