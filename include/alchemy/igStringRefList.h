@@ -15,7 +15,7 @@
 class igStringRefList : public igTDataList<igStringRef> {
 public:
     IG_DECLARE_META(igStringRefList)
-    virtual void vfunc34(); /* 0x34 */ /* hand: alch20 */
+    virtual void writeObjectPreProcess(); /* 0x34 */ /* hand: alch20 */
     virtual void destruct(); /* 2C: func_0016C2B0 (vtab1) */
 };
 

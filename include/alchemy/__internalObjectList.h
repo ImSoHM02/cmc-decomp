@@ -14,7 +14,7 @@ class __internalObjectList : public igObject {
 public:
     IG_DECLARE_META(__internalObjectList)
     virtual void tearDown(); /* 24: func_0014CBC0 (vtab2) */
-    virtual void vfunc44(); /* 44: func_0014CF40 (vtab2) */
+    virtual void clean(); /* 44: func_0014CF40 (vtab2) */
     __internalObjectList(); /* 0x124F90, out of line (hand: twins1) */
     __internalObjectList(igMetaObject* meta, int flag); /* 0x14CB60 (hand: alch13) */
     igObject** _data; /* 0x08 igMemoryRefMetaField of igObjectRefMetaField */

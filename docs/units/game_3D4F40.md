@@ -19,8 +19,8 @@ The functions that other units call, most callers first. Functions reached only 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
 - `__vt__13ParticleArray`: 3 functions, [`getMeta__13ParticleArrayFv`](#getmeta__13particlearrayfv) to [`update__13ParticleArrayFUiUiPif`](#update__13particlearrayfuiuipif)
-- `D_0046E480`: [`getMeta__12ParticleInfoFv`](#getmeta__12particleinfofv) and [`vfunc30__12ParticleInfoFb`](#vfunc30__12particleinfofb)
-- `D_0046E4E0`: [`getMeta__13ParticleTimerFv`](#getmeta__13particletimerfv) and [`vfunc30__13ParticleTimerFb`](#vfunc30__13particletimerfb)
+- `D_0046E480`: [`getMeta__12ParticleInfoFv`](#getmeta__12particleinfofv) and [`resetFields__12ParticleInfoFb`](#resetfields__12particleinfofb)
+- `D_0046E4E0`: [`getMeta__13ParticleTimerFv`](#getmeta__13particletimerfv) and [`resetFields__13ParticleTimerFb`](#resetfields__13particletimerfb)
 
 ## Types
 
@@ -116,7 +116,7 @@ Called by [`arkRegister__13ParticleTimerFv`](#arkregister__13particletimerfv). C
 
 Queues ParticleTimer's registration (arkRegister__13ParticleTimerFv) with func_0015E780.
 
-Called by [`particle_module_register`](#particle_module_register), [`getClassMeta__13ParticleTimerFv`](#getclassmeta__13particletimerfv), [`vfunc30__13ParticleTimerFb`](#vfunc30__13particletimerfb). Calls [`arkRegister__13ParticleTimerFv`](#arkregister__13particletimerfv); in other units `func_0015E780` (Alchemy).
+Called by [`particle_module_register`](#particle_module_register), [`getClassMeta__13ParticleTimerFv`](#getclassmeta__13particletimerfv), [`resetFields__13ParticleTimerFb`](#resetfields__13particletimerfb). Calls [`arkRegister__13ParticleTimerFv`](#arkregister__13particletimerfv); in other units `func_0015E780` (Alchemy).
 
 ### `arkRegister__13ParticleTimerFv`
 
@@ -230,13 +230,13 @@ Called by [`arkRegister__12ParticleInfoFv`](#arkregister__12particleinfofv). Cal
 
 Listed in `D_0046E480`.
 
-### `vfunc30__12ParticleInfoFb`
+### `resetFields__12ParticleInfoFb`
 
-`ParticleInfo::vfunc30`: `0x3D5DD0`, 96 bytes, C.
+`ParticleInfo::resetFields`: `0x3D5DD0`, 96 bytes, C.
 
 ParticleInfo's slot 0x30: the base's, then (when asked) clears the curve points and the control counts.
 
-Listed in `D_0046E480`. Calls in other units `vfunc30__8igObjectFb` (Alchemy).
+Listed in `D_0046E480`. Calls in other units `resetFields__8igObjectFb` (Alchemy).
 
 ### `getMeta__13ParticleTimerFv`
 
@@ -244,13 +244,13 @@ Listed in `D_0046E480`. Calls in other units `vfunc30__8igObjectFb` (Alchemy).
 
 Listed in `D_0046E4E0`.
 
-### `vfunc30__13ParticleTimerFb`
+### `resetFields__13ParticleTimerFb`
 
-`ParticleTimer::vfunc30`: `0x3D5E40`, 176 bytes, C.
+`ParticleTimer::resetFields`: `0x3D5E40`, 176 bytes, C.
 
 ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function func_003D69C0 for ParticleTimer with the traversal ig_common_traversal_instantiate_from_pool returns.
 
-Listed in `D_0046E4E0`. Calls [`registerClass__13ParticleTimerFv`](#registerclass__13particletimerfv), [`func_003D69C0`](#func_003d69c0); in other units `ig_object_release` (Alchemy), `ig_common_traversal_instantiate_from_pool` (Alchemy), `vfunc30__6igNodeFb` (Alchemy), `func_0022EC60` (Alchemy).
+Listed in `D_0046E4E0`. Calls [`registerClass__13ParticleTimerFv`](#registerclass__13particletimerfv), [`func_003D69C0`](#func_003d69c0); in other units `ig_object_release` (Alchemy), `ig_common_traversal_instantiate_from_pool` (Alchemy), `resetFields__6igNodeFb` (Alchemy), `func_0022EC60` (Alchemy).
 
 ### `getMeta__13ParticleArrayFv`
 
@@ -258,13 +258,13 @@ Listed in `D_0046E4E0`. Calls [`registerClass__13ParticleTimerFv`](#registerclas
 
 Listed in `__vt__13ParticleArray`.
 
-### `vfunc30__13ParticleArrayFb`
+### `resetFields__13ParticleArrayFb`
 
-`ParticleArray::vfunc30`: `0x3D5F00`, 48 bytes, C.
+`ParticleArray::resetFields`: `0x3D5F00`, 48 bytes, C.
 
 ParticleArray's slot 0x30: the base's, then the particle data size (0xA0 bytes).
 
-Listed in `__vt__13ParticleArray`. Calls in other units `vfunc30__15igParticleArrayFb` (Alchemy).
+Listed in `__vt__13ParticleArray`. Calls in other units `resetFields__15igParticleArrayFb` (Alchemy).
 
 ### `update__13ParticleArrayFUiUiPif`
 
@@ -286,7 +286,7 @@ Listed in `__vt__13ParticleArray`. Calls in other units `ig_object_release` (Alc
 
 ParticleTimer's traversal function.
 
-Called by [`vfunc30__13ParticleTimerFb`](#vfunc30__13particletimerfb). Calls [`func_003D69D0`](#func_003d69d0).
+Called by [`resetFields__13ParticleTimerFb`](#resetfields__13particletimerfb). Calls [`func_003D69D0`](#func_003d69d0).
 
 ### `func_003D69D0`
 

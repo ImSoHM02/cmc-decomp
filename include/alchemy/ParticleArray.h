@@ -8,11 +8,11 @@
 /* ParticleArray: meta 0x0050A9E0, size 0x5C, registered by arkRegister__13ParticleArrayFv.
    vtable 0x0046E580 (35 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
-     0x30: vfunc30__13ParticleArrayFb  0x50: func_003D5EF0  0x68: update__13ParticleArrayFUiUiPif
+     0x30: resetFields__13ParticleArrayFb  0x50: func_003D5EF0  0x68: update__13ParticleArrayFUiUiPif
 */
 class ParticleArray : public igParticleArray {
 public:
-    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     static igMetaObject* _Meta; /* 0x0050A9E0 (game3) */ /* hand: game3 */
     virtual igMetaObject* getMeta(); /* 0x50, at 0x003D5EF0 (game3) */ /* hand: game3 */
     float _xImageCount; /* 0x50 igFloatMetaField */

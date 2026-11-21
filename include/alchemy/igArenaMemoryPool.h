@@ -211,7 +211,7 @@ public:
         kHeavyChecking = 3,
     };
     IG_DECLARE_META(igArenaMemoryPool)
-    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual igResult init(void* block, unsigned long size, bool arg); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0017BEB0) */ /* hand: igref1; sig1, size and arg from the overrides' sd/sb stores */
     virtual bool getIsAlchemyMemory(); /* 0x5C override; signature from igMemoryPool */ /* hand: alch10 */
     virtual void* getRawMemory(); /* 0x60 override; signature from igMemoryPool */ /* hand: alch10 */
@@ -237,18 +237,18 @@ public:
     virtual unsigned long getAllocedBytes(); /* 0xB4 */ /* hand: alch20 */
     virtual unsigned long getAllocedBytesWithOverhead(); /* 0xB8 */ /* hand: alch20 */
     virtual unsigned long vfuncBC(); /* 0xBC */ /* hand: alch20 */
-    virtual void* vfuncC0(); /* 0xC0 */ /* hand: alch20 */
-    virtual void* vfuncC4(unsigned int size); /* 0xC4 */ /* hand: alch20 */
+    virtual void* allocElement(); /* 0xC0 */ /* hand: alch20 */
+    virtual void* allocDefault(unsigned int size); /* 0xC4 */ /* hand: alch20 */
     virtual void* alloc(unsigned int size, unsigned short align); /* 0xC8 */ /* hand: igref1 */
-    virtual void* vfuncCC(unsigned int count, unsigned int size); /* 0xCC */ /* hand: alch33 */
-    virtual void* vfuncD0(unsigned int count, unsigned int size, unsigned short alignment); /* 0xD0 */ /* hand: alch33 */
-    virtual void* vfuncD4(void* block, unsigned int size); /* 0xD4 */ /* hand: alch20 */
-    virtual void* vfuncD8(void* block, unsigned int size, unsigned short alignment); /* 0xD8 */ /* hand: alch20 */
-    virtual igResult vfuncE4(unsigned short count, unsigned int* sizes, void** blocks); /* hand: alch234 */
-    virtual igResult vfuncE8(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments); /* hand: alch20 */ /* hand: alch234 */
-    virtual void vfuncEC(unsigned int count, void** blocks); /* 0xEC free of a block list; signature from the overrides (alch226) */
+    virtual void* allocZeroed(unsigned int count, unsigned int size); /* 0xCC */ /* hand: alch33 */
+    virtual void* allocZeroed(unsigned int count, unsigned int size, unsigned short alignment); /* 0xD0 */ /* hand: alch33 */
+    virtual void* reallocBlock(void* block, unsigned int size); /* 0xD4 */ /* hand: alch20 */
+    virtual void* reallocBlock(void* block, unsigned int size, unsigned short alignment); /* 0xD8 */ /* hand: alch20 */
+    virtual igResult allocBlocks(unsigned short count, unsigned int* sizes, void** blocks); /* hand: alch234 */
+    virtual igResult allocBlocks(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments); /* hand: alch20 */ /* hand: alch234 */
+    virtual void freeBlocks(unsigned int count, void** blocks); /* 0xEC free of a block list; signature from the overrides (alch226) */
     virtual void* vfuncF0(unsigned int size); /* 0xF0 */ /* hand: alch20 */
-    virtual void vfuncF4(void* block); /* 0xF4 */ /* hand: alch20 */
+    virtual void freeBlock(void* block); /* 0xF4 */ /* hand: alch20 */
     virtual int vfunc138(); /* 0x138 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual unsigned int vfunc13C(void* block); /* 0x13C */ /* hand: alch39 */
     virtual bool vfunc140(void* block); /* 0x140 */ /* hand: sig16 */
@@ -276,8 +276,8 @@ public:
     virtual void* vfunc198(); /* 0x198 */ /* hand: alch63 */
     virtual void* vfunc19C(); /* 0x19C */ /* hand: alch63 */
     virtual void vfunc1A0(void* address, int size); /* 0x1A0 adds [address, address + size] to the arena ranges, a negative size removes it */ /* hand: rename35 */
-    virtual void vfunc08(int arg); /* 08: func_0017E200 (vtab2) */ /* hand: rename11 */
-    virtual void vfunc0C(); /* 0C: func_0017E320 (vtab2) */
+    virtual void allocateFields(int arg); /* 08: func_0017E200 (vtab2) */ /* hand: rename11 */
+    virtual void deallocateFields(); /* 0C: func_0017E320 (vtab2) */
     void* _highestAddress; /* 0x08 igRawRefMetaField */
     struct igArenaState* _arenaState; /* 0x0C igStructMetaField (hand: alch23, a pointer to the arena state: reads at 0x7EC, 0x7F0, 0x808) */
     bool _isActive; /* 0x10 igBoolMetaField */

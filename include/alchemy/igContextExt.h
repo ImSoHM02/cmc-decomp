@@ -13,7 +13,7 @@
 class igContextExt : public igContext {
 public:
     IG_DECLARE_META(igContextExt)
-    virtual int vfunc68(igContext* context); /* 0x68 canAttachToContext (avname3): igContext::vfunc60 drops a new extension when this returns 0, else keeps it and runs 0x6C attachToContext */ /* hand: alch10, rename17 */
+    virtual int canAttachToContext(igContext* context); /* 0x68 canAttachToContext (avname3): igContext::vfunc60 drops a new extension when this returns 0, else keeps it and runs 0x6C attachToContext */ /* hand: alch10, rename17 */
     virtual void attachToContext(igContext* context); /* 0x6C called once after the extension is added; attaches it to the context (overrides store it in _context) */ /* hand: alch10, rename17 */
 };
 

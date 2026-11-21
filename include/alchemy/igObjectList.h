@@ -32,7 +32,7 @@ public:
     /* hand: alchfix1. 0x58: the elements' class (igObject's meta here; the typed lists'
        template returns T::_Meta). 0x34: forwards to slot 0x44. */
     virtual igMetaObject* getElementMeta();
-    void vfunc34();
+    void writeObjectPreProcess();
     /* hand: alch9. Counts object and inserts it at index (igGroup's slot 0x84 stores the
        argument to the stack, counts it from there and passes its address). */
     void insert(int index, igObject* object) {

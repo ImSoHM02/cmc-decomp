@@ -77,10 +77,10 @@ public:
     /* hand: tmpl1, order3. vfunc44 takes the element size from this inlined accessor (same
        code as sizeof(T)); MWCC then emits every vfunc54 copy at a file's tail ahead of every
        vfunc44 copy, in the reverse order, the originals' tail order. Unlike an inlined
-       qualified vfunc54(), a vfunc44 copy emitted mid-unit (igStringRefList::vfunc34) leaves
+       qualified vfunc54(), a vfunc44 copy emitted mid-unit (igStringRefList::writeObjectPreProcess) leaves
        its vfunc54 in its group (docs/matching-log.md "## order1", "## tmpl1", "## order3"). */
     int elementSize() { return sizeof(T); }
-    virtual void vfunc44() { /* 0x44 */
+    virtual void clean() { /* 0x44 */
         if (_count < _capacity) {
             func_0013A370(this, _count, elementSize());
         }
@@ -147,7 +147,7 @@ public:
 
 template <class T> class igTDataStack : public igDataList {
 public:
-    virtual void vfunc44() {
+    virtual void clean() {
         if (_count < _capacity) {
             func_0013A370(this, _count, sizeof(T));
         }

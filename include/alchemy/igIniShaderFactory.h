@@ -19,7 +19,7 @@ class igRegistry;
 class igIniShaderFactory : public igShaderFactory {
 public:
     IG_DECLARE_META(igIniShaderFactory)
-    virtual void vfunc44(); /* hand: alch18 */
+    virtual void clean(); /* hand: alch18 */
     virtual void readFilePostProcess(); /* hand: alch18 */
     virtual void vfunc60(); /* hand: alch18 */
     virtual bool vfunc54(igSimpleShader* shader, igShaderData* data, void* arg); /* 54: func_0021B290 (vtab2) */ /* hand: sig10 */

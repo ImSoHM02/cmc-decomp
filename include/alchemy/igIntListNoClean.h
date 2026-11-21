@@ -13,7 +13,7 @@
 class igIntListNoClean : public igIntList {
 public:
     IG_DECLARE_META(igIntListNoClean)
-    virtual void vfunc44(); /* 0x44 */ /* hand: alch20 */
+    virtual void clean(); /* 0x44 */ /* hand: alch20 */
 };
 
 #endif

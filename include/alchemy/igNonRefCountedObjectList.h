@@ -17,7 +17,7 @@ public:
     IG_DECLARE_META(igNonRefCountedObjectList)
     /* hand: alchfix1. As igObjectList: 0x58 the elements' class, 0x34 forwards to 0x44. */
     virtual igMetaObject* getElementMeta();
-    void vfunc34();
+    void writeObjectPreProcess();
 };
 
 /* hand: alch3. Invented template between igNonRefCountedObjectList and a typed list (twins1 and alch3

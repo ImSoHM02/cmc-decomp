@@ -12,7 +12,7 @@
    order the original's tail shows (tmpl1: each template's members come out in reverse order
    of instantiation). The original runs from igTNonRefCountedObjectList<igRenderPackage>
    (0x238360) through <igNode>, igTDataList<igTraversalFunction>::vfunc54 (0x2383A0) and the
-   igTObjectList run (0x2383B0-0x238550) to its vfunc44 (0x238560). */
+   igTObjectList run (0x2383B0-0x238550) to its clean (0x238560). */
 #include "alchemy/igNonRefCountedNodeList.h"
 #include "alchemy/igNonRefCountedTransformList.h"
 #include "alchemy/igNonRefCountedAttrStackManagerList.h"
@@ -13369,7 +13369,7 @@ extern "C" int func_00209FF0(igTraversal* t, igGeometry* geometry) {
         attr = ((igVertexBlendMatrixListAttr**)pool->_data)[pool->_freeIndex++];
         count = top->_matrixList->_count;
         func_00161BB0(attr->_matrixList, count);
-        attr->_matrixList->igTDataList<igObject*>::vfunc44();
+        attr->_matrixList->igTDataList<igObject*>::clean();
         if (attr->_currentMatrixCount < count) {
             attr->_matrixCache = func_0014F570(attr->_matrixCache, count * sizeof(igMatrix44f), 16);
             attr->_currentMatrixCount = count;
@@ -16874,7 +16874,7 @@ void igIniShaderFactory::readFilePostProcess() {
 }
 
 /* Empties the file cache unless the caching mode is 2. */
-void igIniShaderFactory::vfunc44() {
+void igIniShaderFactory::clean() {
     if (_fileCachingMode != 2) {
         vfunc60();
     }
@@ -17141,8 +17141,8 @@ extern "C" void func_0021CF50(igTraversalFunctionList* list, igMetaObject* meta)
 
 /* After igTraversal's hook, takes a fresh volume list (one volume per registered igVolume class,
    func_001D8EC0) and resets its tables (func_0021D1D0). */
-void igIntersectTraversal::vfunc30(bool reset) {
-    igTraversal::vfunc30(reset);
+void igIntersectTraversal::resetFields(bool reset) {
+    igTraversal::resetFields(reset);
     _volumes = func_001D8EC0(func_00160E30(this));
     func_0021D1D0(this);
 }
@@ -18071,7 +18071,7 @@ extern "C" int func_00221680(igMultiTextureShader* shader, igAttr* texture, igTe
 }
 
 /* Goes back to one texture stage, not optimized. */
-void igMultiTextureShader::vfunc3C() {
+void igMultiTextureShader::readObjectPostProcess() {
     _numTextureStages = 1;
     _isOptimized = false;
 }
@@ -18380,8 +18380,8 @@ void igNode::vfunc78(igGroup* group) {
 
 /* After igObject's hook (fields reset or read), stores the class's meta id in _handle, the index
    the traversals use to find the node's function. */
-void igNode::vfunc30(bool reset) {
-    igObject::vfunc30(reset);
+void igNode::resetFields(bool reset) {
+    igObject::resetFields(reset);
     _handle = getMeta()->_id;
 }
 

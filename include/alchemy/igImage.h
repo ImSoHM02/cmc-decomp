@@ -23,7 +23,7 @@ class igImage : public igObject {
 public:
     IG_DECLARE_META(igImage)
     virtual void destruct(); /* 0x2C override; signature from igObject (func_001A2750) */ /* hand: alch31 */
-    virtual void vfunc3C(); /* 0x3C */ /* hand: alch19 */
+    virtual void readObjectPostProcess(); /* 0x3C */ /* hand: alch19 */
     virtual void vfunc54(igImage* other, bool flag); /* 0x54 copy from other (other == this makes the pixels local) */ /* hand: alch34 */
     virtual void vfunc58(igImage* source, int x, int y, int width, int height); /* hand: rename35 */ /* 0x58 copies a width x height block of source at (x, y) (game65, from texture_cut_image) */
     virtual void vfunc5C(int width, int height, igImage* source); /* 0x5C resamples source (this when NULL) to width x height */ /* hand: rename33 */

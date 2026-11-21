@@ -478,7 +478,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x10F2A0` | `setCachedUnitID__6igAttrFs` | C |  | Slot 0x5C: stores the texture or matrix unit the attribute applies to (`_cachedUnitID`). |  |
 | `0x10F2B0` | `readFilePostProcess__6igAttrFv` | C |  | Slot 0x40: igObject's 0x40, then clears `_cachedUnitID` and copies the class's attribute index (meta `_id`) into `_cachedAttrIndex`. |  |
 | `0x10F2F0` | `getMeta__6igAttrFv` | C |  | Slot 0x50: returns igAttr's meta object. |  |
-| `0x10F300` | `vfunc30__6igAttrFb` | C |  |  |  |
+| `0x10F300` | `resetFields__6igAttrFb` | C |  |  |  |
 | `0x10F340` | `func_0010F340` | C |  | Gives a non-abstract class derived from igAttr the next attribute index (the counter at D_0046E804) in its meta `_id`; other classes are left alone. | 2.5 |
 | `0x10F3C0` | `vfunc54__20igAttrDefaultManagerFP12igMetaObjecti` | C |  |  |  |
 | `0x10F4F0` | `func_0010F4F0` | C |  | Defaults and sharing (aread4): igVisualContextAttrDefaultManager's 0x58 makes an attribute of the class in its own pool, sets the unit (slot 0x5C) and fills it... | 2.5 |
@@ -486,9 +486,9 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x10FB20` | `func_0010FB20` | C |  | Defaults and sharing (aread4): igVisualContextAttrDefaultManager's 0x58 makes an attribute of the class in its own pool, sets the unit (slot 0x5C) and fills it... | 2.5 |
 | `0x10FBB0` | `func_0010FBB0` | C |  | Drops the shared attribute pool (D_0046F2B8). | 2.5 |
 | `0x10FC10` | `func_0010FC10` | C |  | Empty (igAttrPool's arkRegister hook). |  |
-| `0x10FC20` | `vfunc44__23igTDataList<P8igObject>Fv` | asm 100.0% |  |  |  |
-| `0x10FC50` | `func_0010FC50` | C |  | Adds meta to the pool's non-sharable list once (igAttrPool::vfunc30 calls it for four classes). |  |
-| `0x10FC60` | `vfunc30__10igAttrPoolFb` | guarded 99.1% |  | Puts the four attribute classes that are never shared in the pool's non-sharable list. |  |
+| `0x10FC20` | `clean__23igTDataList<P8igObject>Fv` | asm 100.0% |  |  |  |
+| `0x10FC50` | `func_0010FC50` | C |  | Adds meta to the pool's non-sharable list once (igAttrPool::resetFields calls it for four classes). |  |
+| `0x10FC60` | `resetFields__10igAttrPoolFb` | guarded 99.1% |  | Puts the four attribute classes that are never shared in the pool's non-sharable list. |  |
 | `0x10FDB0` | `destruct__19igBlendFunctionAttrFv` | C |  | Slot 0x2C: when this is the last live igBlendFunctionAttr, forgets the cached blend-equation extension; then igObject's 0x2C. |  |
 | `0x10FE00` | `getMeta__19igBlendFunctionAttrFv` | C |  | Slot 0x50: returns igBlendFunctionAttr's meta object. |  |
 | `0x10FE10` | `apply__19igBlendFunctionAttrFP15igVisualContext` | C |  |  |  |
@@ -822,10 +822,10 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x116300` | `getMeta__16igAlphaStateAttrFv` | C |  | Slot 0x50: returns igAlphaStateAttr's meta object. |  |
 | `0x116310` | `getMeta__19igAlphaFunctionAttrFv` | C |  | Slot 0x50: returns igAlphaFunctionAttr's meta object. |  |
 | `0x116320` | `getMeta__10igAttrListFv` | C |  | Slot 0x50: returns igAttrList's meta object. |  |
-| `0x116330` | `vfunc34__12igObjectListFv` | C |  | Slot 0x34: runs slot 0x44 (shrinks the storage to the count). |  |
+| `0x116330` | `writeObjectPreProcess__12igObjectListFv` | C |  | Slot 0x34: runs slot 0x44 (shrinks the storage to the count). |  |
 | `0x116340` | `getMeta__12igObjectListFv` | C |  | Slot 0x50: returns igObjectList's meta object. | 2.1 |
 | `0x116350` | `getMeta__23igNonRefCountedAttrListFv` | C |  | Slot 0x50: returns igNonRefCountedAttrList's meta object. |  |
-| `0x116360` | `vfunc34__25igNonRefCountedObjectListFv` | C |  | Slot 0x34: runs slot 0x44 (shrinks the storage to the count). |  |
+| `0x116360` | `writeObjectPreProcess__25igNonRefCountedObjectListFv` | C |  | Slot 0x34: runs slot 0x44 (shrinks the storage to the count). |  |
 | `0x116370` | `getMeta__25igNonRefCountedObjectListFv` | C |  | Slot 0x50: returns igNonRefCountedObjectList's meta object. | 2.1 |
 | `0x116380` | `getElementMeta__25igNonRefCountedObjectListFv` | C |  | Slot 0x58: the element class, igObject. |  |
 | `0x116390` | `getMeta__14igAttrListListFv` | C |  | Slot 0x50: returns igAttrListList's meta object. |  |
@@ -854,7 +854,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x116590` | `getElementMeta__23igTObjectList<7igImage>Fv` | asm 100.0% |  |  |  |
 | `0x1165A0` | `getElementMeta__27igTObjectList<10igAttrList>Fv` | asm 100.0% |  |  |  |
 | `0x1165B0` | `getElementMeta__22igTObjectList<6igAttr>Fv` | asm 100.0% |  |  |  |
-| `0x1165C0` | `vfunc44__21igTDataList<7igVec3f>Fv` | asm 100.0% |  |  |  |
+| `0x1165C0` | `clean__21igTDataList<7igVec3f>Fv` | asm 100.0% |  |  |  |
 | `0x1165F0` | `__dt__30igRef<21igModelViewMatrixAttr>Fv` | asm |  |  |  |
 | `0x116670` | `func_00116670` | asm |  |  |  |
 | `0x1166F0` | `func_001166F0` | asm |  |  |  |
@@ -1818,20 +1818,20 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x134250` | `vfunc178__17igAliasMemoryPoolFv` | C |  | Returns the high-water mark of the allocated bytes. |  |
 | `0x134260` | `vfunc17C__17igAliasMemoryPoolFv` | C |  | Returns the high-water mark of the allocated bytes (same as slot 0x178). |  |
 | `0x134270` | `vfuncBC__17igAliasMemoryPoolFv` | C |  | Same as slot 0xB0: the bytes left below the maximum size. |  |
-| `0x134280` | `vfuncC0__17igAliasMemoryPoolFv` | C |  | Allocates one element (the pool's element size). |  |
+| `0x134280` | `allocElement__17igAliasMemoryPoolFv` | C |  | Allocates one element (the pool's element size). |  |
 | `0x1342A0` | `func_001342A0` | C |  | Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. |  |
 | `0x1342E0` | `func_001342E0` | C |  | Releases the pool's allocation lock (semaphore slot 0x74) when it has one. |  |
 | `0x134310` | `func_00134310` | C |  | Releases the pool's allocation lock when it has one and passes result through. |  |
-| `0x134350` | `vfuncC4__17igAliasMemoryPoolFUi` | C |  | Allocates size bytes at the default alignment through slot 0x180. |  |
+| `0x134350` | `allocDefault__17igAliasMemoryPoolFUi` | C |  | Allocates size bytes at the default alignment through slot 0x180. |  |
 | `0x134370` | `alloc__17igAliasMemoryPoolFUiUs` | C |  | Allocates size bytes at the given alignment through slot 0x180. |  |
-| `0x134390` | `vfuncCC__17igAliasMemoryPoolFUiUi` | C |  | Allocates a zeroed array of count elements at the default alignment. |  |
-| `0x134400` | `vfuncD0__17igAliasMemoryPoolFUiUiUs` | C |  | Allocates a zeroed, aligned array of count elements. |  |
-| `0x134470` | `vfuncD4__17igAliasMemoryPoolFPvUi` | C |  | Reallocates a block to size bytes at the default alignment through slot 0x180. |  |
-| `0x134490` | `vfuncD8__17igAliasMemoryPoolFPvUiUs` | C |  | Reallocates a block to size bytes at the given alignment through slot 0x180. |  |
-| `0x1344A0` | `vfuncE4__17igAliasMemoryPoolFUsPUiPPv` | C |  |  |  |
-| `0x1344E0` | `vfuncE8__17igAliasMemoryPoolFUsPUiPPvPUs` | C |  |  |  |
-| `0x134520` | `vfuncEC__17igAliasMemoryPoolFUiPPv` | C |  | Passes a block-list free straight to the aliased pool, when there is one. |  |
-| `0x134550` | `vfuncF4__17igAliasMemoryPoolFPv` | C |  | Frees a block through slot 0x180 (size -1). |  |
+| `0x134390` | `allocZeroed__17igAliasMemoryPoolFUiUi` | C |  | Allocates a zeroed array of count elements at the default alignment. |  |
+| `0x134400` | `allocZeroed__17igAliasMemoryPoolFUiUiUs` | C |  | Allocates a zeroed array of count elements at the default alignment. |  |
+| `0x134470` | `reallocBlock__17igAliasMemoryPoolFPvUi` | C |  | Reallocates a block to size bytes at the default alignment through slot 0x180. |  |
+| `0x134490` | `reallocBlock__17igAliasMemoryPoolFPvUiUs` | C |  | Reallocates a block to size bytes at the default alignment through slot 0x180. |  |
+| `0x1344A0` | `allocBlocks__17igAliasMemoryPoolFUsPUiPPv` | C |  |  |  |
+| `0x1344E0` | `allocBlocks__17igAliasMemoryPoolFUsPUiPPvPUs` | C |  |  |  |
+| `0x134520` | `freeBlocks__17igAliasMemoryPoolFUiPPv` | C |  | Passes a block-list free straight to the aliased pool, when there is one. |  |
+| `0x134550` | `freeBlock__17igAliasMemoryPoolFPv` | C |  | Frees a block through slot 0x180 (size -1). |  |
 | `0x134570` | `vfunc140__17igAliasMemoryPoolFPv` | C |  |  |  |
 | `0x134600` | `vfunc13C__17igAliasMemoryPoolFPv` | C |  | Returns a block's size as the aliased pool reads it. |  |
 | `0x134620` | `vfunc148__17igAliasMemoryPoolFPCc` | C |  |  |  |
@@ -1953,7 +1953,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x13A0B0` | `func_0013A0B0` | C |  | Finds the context extension class with the given name in the context's extension info list (built on first use) and returns its meta object, or NULL. |  |
 | `0x13A190` | `vfunc60__9igContextFPCc` | C |  | Returns the context's instance of the extension class named name. A missing one is created from the context's pool and kept when its slot 0x68 accepts the conte... | 2.1 |
 | `0x13A2B0` | `attachToContext__12igContextExtFP9igContext` | C |  |  |  |
-| `0x13A2C0` | `vfunc68__12igContextExtFP9igContext` | C |  |  |  |
+| `0x13A2C0` | `canAttachToContext__12igContextExtFP9igContext` | C |  |  |  |
 | `0x13A2D0` | `func_0013A2D0` | C |  | Returns the context's extension instance that is of type meta, or NULL. |  |
 | `0x13A360` | `vfunc54__10igDataListFv` | C |  |  |  |
 | `0x13A370` | `func_0013A370` | C | `igDataList` | Reallocates the list's _data for capacity elements of elementSize bytes through the _data meta-field (frees it for 0), copying the elements that still fit and f... | 2.1, 2.8 |
@@ -2128,7 +2128,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x144C20` | `vfuncAC__14igEventTrackerFv` | C |  |  |  |
 | `0x144D40` | `vfuncB0__14igEventTrackerFv` | C |  | Calls the call stack tracer's slot 0x6C. |  |
 | `0x144D60` | `vfuncB4__14igEventTrackerFv` | C |  | Calls the call stack tracer's slot 0x70. |  |
-| `0x144D80` | `vfunc30__14igEventTrackerFb` | C |  |  |  |
+| `0x144D80` | `resetFields__14igEventTrackerFb` | C |  |  |  |
 | `0x144F60` | `__ct__13igEventRecordFv` | C |  | The default constructor (0x144F60) zeroes it through `func_00145170`; 0x144FC0 (memory events, type passed in) and 0x145070 (markers, type 13) fill words 0x08-0... | 2.12 |
 | `0x144F90` | `__ct__13igEventRecordFRC13igEventRecord` | C |  |  |  |
 | `0x144FC0` | `__ct__13igEventRecordFiPviiPCcPCcPCcPCcPCci` | C |  | 0x12C 0xF0, 0x130/0x134 0xF4): each calls the plain slot, builds an event record on the stack (`func_00144FC0`, released by `func_00145120(record, -1)`) from th... | 2.8, 2.12 |
@@ -2214,13 +2214,13 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x14A890` | `vfunc60__9igIGBFileFPc` | C |  |  |  |
 | `0x14A960` | `func_0014A960` | C |  | Frees the base path copy. |  |
 | `0x14A9B0` | `func_0014A9B0` | C |  |  |  |
-| `0x14AC00` | `vfunc30__9igIGBFileFb` | C |  | Puts every pool back to the default pool. |  |
+| `0x14AC00` | `resetFields__9igIGBFileFb` | C |  | Puts every pool back to the default pool. |  |
 | `0x14AD20` | `func_0014AD20` | guarded 99.0% |  | dcast2: igIGBFile's alignment table (func_0014AD20, igResult): a header of three ints (byte size including the header, unused, count; endian-swapped through ... | 2.11 |
 | `0x14B0F0` | `ig_igb_file_read_object_buffer` | C |  | Reads the IGB file's object buffer: refills the chunk, then runs each object entry's slots 0x70 and 0x74 (before version 4) or 0x78 (version 4 on) with the file... |  |
 | `0x14B300` | `func_0014B300` | C |  |  |  |
 | `0x14B490` | `func_0014B490` | C |  | Closes the file when the IGB file opened it itself. |  |
 | `0x14B4C0` | `func_0014B4C0` | C |  | Drops the file's load-time tables and buffers (the meta-field list is released twice). | 2.8 |
-| `0x14B660` | `vfunc0C__9igIGBFileFv` | C |  | Hands each entry its object from the reference list, drops the list and releases the base. |  |
+| `0x14B660` | `deallocateFields__9igIGBFileFv` | C |  | Hands each entry its object from the reference list, drops the list and releases the base. |  |
 | `0x14B760` | `func_0014B760` | C |  | Reads the info list's directory index when the file has one and holds that entry's list. |  |
 | `0x14B870` | `func_0014B870` | guarded 99.9% |  |  |  |
 | `0x14BC00` | `func_0014BC00` | C |  |  |  |
@@ -2252,7 +2252,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x14CDB0` | `func_0014CDB0` | C |  |  |  |
 | `0x14CE70` | `ig_internal_object_list_remove` | C |  |  |  |
 | `0x14CEC0` | `func_0014CEC0` | C |  | Releases the list's objects from index count to the end. |  |
-| `0x14CF40` | `vfunc44__20__internalObjectListFv` | C |  |  |  |
+| `0x14CF40` | `clean__20__internalObjectListFv` | C |  |  |  |
 | `0x14CFB0` | `func_0014CFB0` | C |  | Meta-field setup (alch196): `func_0014CFB0(list, object)` appends to an uncounted object list, growing it through `func_0014CC20(list, count)` when the count re... | 2.8 |
 | `0x14D040` | `func_0014D040` | C |  | The string pool (strpool1): counted strings (`igStringRef`) all come from one pool at `D_00470A60`, made on first use (`0x14D240(0x10)` allocates it, `0x14D040`... | 2.5 |
 | `0x14D0F0` | `func_0014D0F0` | C |  | (alch265) The string pool's deleting destructor: its nodes, then its table. | 2.5 |
@@ -2400,26 +2400,26 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x152910` | `trim__12igMemoryPoolFv` | C |  | Base trim: frees nothing and returns false. |  |
 | `0x152920` | `vfunc68__12igMemoryPoolFv` | C |  | Trims every active pool of both global pool arrays, from the last entry down, and returns true when any of them freed something; this pool itself plays no part. |  |
 | `0x152A40` | `vfuncF0__12igMemoryPoolFUi` | C |  | Allocates size bytes through slot 0xC4. |  |
-| `0x152A50` | `vfuncDC__12igMemoryPoolFPCc` | C |  | Duplicates a string into the pool (strlen + 1 bytes through slot 0xC4) and returns the copy. |  |
-| `0x152AB0` | `vfuncE0__12igMemoryPoolFPCcUs` | C |  | Duplicates a string into an aligned block of the pool and returns the copy. |  |
+| `0x152A50` | `duplicateString__12igMemoryPoolFPCc` | C |  | Duplicates a string into the pool (strlen + 1 bytes through slot 0xC4) and returns the copy. |  |
+| `0x152AB0` | `duplicateString__12igMemoryPoolFPCcUs` | C |  | Duplicates a string into the pool (strlen + 1 bytes through slot 0xC4) and returns the copy. |  |
 | `0x152B20` | `getEventTracker__12igMemoryPoolFv` | C |  | Base event tracker getter: a pool without a tracker returns NULL. |  |
 | `0x152B30` | `setEventTracker__12igMemoryPoolFP14igEventTracker` | C |  | Base event tracker setter: keeps nothing and only releases the counted reference it is handed. |  |
 | `0x152B70` | `func_00152B70` | C |  | Sets the global event mask D_003F02B8 that slot 0xF8 tests before reporting an event record. | 2.12 |
 | `0x152B80` | `vfuncF8__12igMemoryPoolFP13igEventRecordUii` | C |  |  |  |
-| `0x152C00` | `vfuncFC__12igMemoryPoolFUiPCcPCcPCcii` | C |  |  |  |
-| `0x152D10` | `vfunc100__12igMemoryPoolFUiUiPCcPCcPCcii` | C |  |  |  |
-| `0x152E10` | `vfunc104__12igMemoryPoolFUiUsUiPCcPCcPCcii` | C |  |  |  |
-| `0x152F10` | `vfunc108__12igMemoryPoolFUiUiUiPCcPCcPCcii` | C |  |  |  |
-| `0x153020` | `vfunc10C__12igMemoryPoolFUiUiUsUiPCcPCcPCcii` | C |  |  |  |
-| `0x153120` | `vfunc110__12igMemoryPoolFPvUiUiPCcPCcPCcii` | C |  |  |  |
-| `0x1532B0` | `vfunc114__12igMemoryPoolFPvUiUsUiPCcPCcPCcii` | C |  |  |  |
-| `0x153420` | `vfunc118__12igMemoryPoolFPCcUiPCcPCcPCcii` | C |  |  |  |
-| `0x153530` | `vfunc11C__12igMemoryPoolFPCcUsUiPCcPCcPCcii` | C |  |  |  |
-| `0x153630` | `vfunc120__12igMemoryPoolFUsPUiPPvUiPCcPCcPCcii` | C |  |  |  |
-| `0x153790` | `vfunc124__12igMemoryPoolFUsPUiPPvPUsUiPCcPCcPCcii` | C |  |  |  |
-| `0x1538D0` | `vfunc128__12igMemoryPoolFUiPPvUiPCcPCcPCcii` | C |  |  |  |
+| `0x152C00` | `allocElementTracked__12igMemoryPoolFUiPCcPCcPCcii` | C |  |  |  |
+| `0x152D10` | `allocDefaultTracked__12igMemoryPoolFUiUiPCcPCcPCcii` | C |  |  |  |
+| `0x152E10` | `allocTracked__12igMemoryPoolFUiUsUiPCcPCcPCcii` | C |  |  |  |
+| `0x152F10` | `allocZeroedTracked__12igMemoryPoolFUiUiUiPCcPCcPCcii` | C |  |  |  |
+| `0x153020` | `allocZeroedTracked__12igMemoryPoolFUiUiUsUiPCcPCcPCcii` | C |  |  |  |
+| `0x153120` | `reallocBlockTracked__12igMemoryPoolFPvUiUiPCcPCcPCcii` | C |  |  |  |
+| `0x1532B0` | `reallocBlockTracked__12igMemoryPoolFPvUiUsUiPCcPCcPCcii` | C |  |  |  |
+| `0x153420` | `duplicateStringTracked__12igMemoryPoolFPCcUiPCcPCcPCcii` | C |  |  |  |
+| `0x153530` | `duplicateStringTracked__12igMemoryPoolFPCcUsUiPCcPCcPCcii` | C |  |  |  |
+| `0x153630` | `allocBlocksTracked__12igMemoryPoolFUsPUiPPvUiPCcPCcPCcii` | C |  |  |  |
+| `0x153790` | `allocBlocksTracked__12igMemoryPoolFUsPUiPPvPUsUiPCcPCcPCcii` | C |  |  |  |
+| `0x1538D0` | `freeBlocksTracked__12igMemoryPoolFUiPPvUiPCcPCcPCcii` | C |  |  |  |
 | `0x153A10` | `vfunc12C__12igMemoryPoolFUiUiPCcPCcPCcii` | C |  |  |  |
-| `0x153B10` | `vfunc130__12igMemoryPoolFPvUiPCcPCcPCcii` | C |  |  |  |
+| `0x153B10` | `freeBlockTracked__12igMemoryPoolFPvUiPCcPCcPCcii` | C |  |  |  |
 | `0x153BD0` | `vfunc134__12igMemoryPoolFPvUiPCcPCcPCcii` | C |  |  |  |
 | `0x153C90` | `func_00153C90` | C |  |  |  |
 | `0x153D40` | `func_00153D40` | C |  |  |  |
@@ -2448,9 +2448,9 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x1558D0` | `vfunc94__16igNamedPoolTableFv` | C |  | Activates every pool in the table (pool slot 0x70) and sets flag 8. |  |
 | `0x155950` | `vfunc98__16igNamedPoolTableFv` | C |  |  |  |
 | `0x155A40` | `vfunc9C__16igNamedPoolTableFv` | C |  | Resets (pool slot 0x74) every pool that only the table still references. |  |
-| `0x155AB0` | `vfunc44__16igNamedPoolTableFv` | C |  |  |  |
-| `0x155B40` | `vfunc30__16igNamedPoolTableFb` | C |  | Empties the records and gives them the default names, then runs igObject's slot 0x30. |  |
-| `0x155BA0` | `vfunc0C__16igNamedPoolTableFv` | C |  |  |  |
+| `0x155AB0` | `clean__16igNamedPoolTableFv` | C |  |  |  |
+| `0x155B40` | `resetFields__16igNamedPoolTableFb` | C |  | Empties the records and gives them the default names, then runs igObject's slot 0x30. |  |
+| `0x155BA0` | `deallocateFields__16igNamedPoolTableFv` | C |  |  |  |
 | `0x155C00` | `vfuncA0__16igNamedPoolTableFv` | C |  | The ark core's word at 0x30 is an igArenaMemoryPool that func_00155C00 creates; func_0015AB70(size) allocates through its slot 0xC4 and func_0015AB90(blo... | 2.8, 2.11 |
 | `0x155DF0` | `vfuncA4__16igNamedPoolTableFv` | C |  | Does nothing. |  |
 | `0x155E00` | `vfuncA8__16igNamedPoolTableFv` | asm |  |  |  |
@@ -2593,7 +2593,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x15D1E0` | `func_0015D1E0` | C |  | Sets the object's field from a data record, reading at source's offset in it (slot 0x58). |  |
 | `0x15D200` | `vfuncC8__11igMetaFieldFPvi` | C |  | Byte-swaps count values of the field's size in place (nothing for one-byte fields). |  |
 | `0x15D270` | `vfuncCC__11igMetaFieldFP8igObject` | C |  | Byte-swaps the object's field in place. |  |
-| `0x15D290` | `vfunc3C__11igMetaFieldFv` | C |  | Runs igObject's slot 0x3C, then resizes the default block to the field's size (func_0015C490). |  |
+| `0x15D290` | `readObjectPostProcess__11igMetaFieldFv` | C |  | Runs igObject's slot 0x3C, then resizes the default block to the field's size (func_0015C490). |  |
 | `0x15D2C0` | `func_0015D2C0` | C |  | The attribute default managers' slot 0x58 is `(meta, unitID)` and returns an `igRef<igAttr>`; the generic manager checks the class is an igAttr and creates one... | 2.5 |
 | `0x15D390` | `func_0015D390` | C |  | func_001D8EC0 makes an igVolumeList with one new instance of each class registered under igVolume (func_0015DEB0 count, func_0015DEE0 the i-th class, fun... | 2.13 |
 | `0x15D470` | `__ct__12igMetaObjectFP12igMetaObjecti` | C |  |  |  |
@@ -2637,22 +2637,22 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x15ED10` | `__ct__8igObjectFv` | C |  | An instance function makes a temporary object (func_0015F4F0(size, 0) is Alchemy's operator new, func_0015ED10 igObject's constructor, func_0015F530 ... | 14 |
 | `0x15ED30` | `__ct__8igObjectFP12igMetaObject` | C |  |  |  |
 | `0x15ED70` | `__ct__8igObjectFP12igMetaObjecti` | C |  | Each level passes both arguments up to `igObject(igMetaObject*, int)` (`0x15ED70`), which ignores them; the meta-field classes set their value size (`_size` at... | 2.1 |
-| `0x15EE20` | `vfunc08__8igObjectFi` | C |  |  |  |
-| `0x15EE30` | `vfunc0C__8igObjectFv` | C |  | Empty hook run when an object is torn down, before func_0015F9B0 clears its fields. | 2.12 |
+| `0x15EE20` | `allocateFields__8igObjectFi` | C |  |  |  |
+| `0x15EE30` | `deallocateFields__8igObjectFv` | C |  | Empty hook run when an object is torn down, before func_0015F9B0 clears its fields. | 2.12 |
 | `0x15EE40` | `vfunc10__8igObjectFP8igObject` | C |  | Empty hook the deep copy (func_001604D0) calls with the source after copying the fields. |  |
 | `0x15EE50` | `setUp__8igObjectFi` | C |  | Empty hook run at the end of an object's set-up: with 0 for a new object, with 1 for one just read (func_0015F110). |  |
 | `0x15EE60` | `tearDown__8igObjectFv` | C |  | Empty hook; the ark core's shutdown calls it on each class's child list after slot 0x44. |  |
 | `0x15EE70` | `vfunc14__8igObjectFP8igObject` | C |  | Empty hook the shallow copy (func_001605A0) calls with the source after copying the fields. |  |
 | `0x15EE80` | `vfunc18__8igObjectFP8igObject` | C |  | Last word of the deep compare (func_00160650) once every field matched: true. |  |
 | `0x15EE90` | `vfunc1C__8igObjectFP8igObject` | C |  | Last word of the shallow compare (func_00160750) once every field matched: true. |  |
-| `0x15EEA0` | `vfunc30__8igObjectFb` | C |  | Empty hook run after the fields are reset to their defaults (true, func_0015F840) and after an object is read (false, func_0015F110). |  |
+| `0x15EEA0` | `resetFields__8igObjectFb` | C |  | Empty hook run after the fields are reset to their defaults (true, func_0015F840) and after an object is read (false, func_0015F110). |  |
 | `0x15EEB0` | `construct__8igObjectFv` | C |  |  |  |
 | `0x15EEC0` | `destruct__8igObjectFv` | C |  | Empty hook; memory pools use it to unregister themselves from the global pool arrays. |  |
-| `0x15EED0` | `vfunc34__8igObjectFv` | C |  | Empty hook run before an object is written to an IGB file (func_0015FBB0). |  |
-| `0x15EEE0` | `vfunc38__8igObjectFv` | C |  |  |  |
+| `0x15EED0` | `writeObjectPreProcess__8igObjectFv` | C |  | Empty hook run before an object is written to an IGB file (func_0015FBB0). |  |
+| `0x15EEE0` | `writeFilePreProcess__8igObjectFv` | C |  |  |  |
 | `0x15EEF0` | `readFilePostProcess__8igObjectFv` | C |  | Empty hook; igObjectDirEntry's slot 0x84 calls it on the entry's object. |  |
-| `0x15EF00` | `vfunc3C__8igObjectFv` | C |  | Empty hook run after an object's fields have been read from a file. |  |
-| `0x15EF10` | `vfunc44__8igObjectFv` | C |  |  |  |
+| `0x15EF00` | `readObjectPostProcess__8igObjectFv` | C |  | Empty hook run after an object's fields have been read from a file. |  |
+| `0x15EF10` | `clean__8igObjectFv` | C |  |  |  |
 | `0x15EF20` | `vfunc48__8igObjectFP12igMetaObject` | C |  |  |  |
 | `0x15EF30` | `vfunc4C__8igObjectFP12igMetaObject` | C |  | Empty hook given the type meta object after a read, when that meta has an abstract proxy. |  |
 | `0x15EF40` | `func_0015EF40` | C |  |  |  |
@@ -3083,23 +3083,23 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x17C340` | `func_0017C340` | C |  | Returns the arena state's word at 0x7F0. | 2.8 |
 | `0x17C350` | `vfunc178__17igArenaMemoryPoolFv` | C |  | Returns the arena's total size: the fixed size, else the bytes taken from the system so far. |  |
 | `0x17C370` | `vfuncBC__17igArenaMemoryPoolFv` | C |  | Same as slot 0xB0: the bytes left below the maximum size, counting block overhead. |  |
-| `0x17C380` | `vfuncC0__17igArenaMemoryPoolFv` | C |  | Allocates one element (the pool's element size). |  |
+| `0x17C380` | `allocElement__17igArenaMemoryPoolFv` | C |  | Allocates one element (the pool's element size). |  |
 | `0x17C3A0` | `func_0017C3A0` | C |  | Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. | 2.11 |
 | `0x17C3E0` | `func_0017C3E0` | C |  | Releases the pool's allocation lock (semaphore slot 0x74) when it has one. | 2.11 |
 | `0x17C410` | `func_0017C410` | C |  | Releases the pool's allocation lock when it has one and passes result through. | 2.11 |
-| `0x17C450` | `vfuncC4__17igArenaMemoryPoolFUi` | C |  | Allocates size bytes at the default alignment through slot 0x184. |  |
+| `0x17C450` | `allocDefault__17igArenaMemoryPoolFUi` | C |  | Allocates size bytes at the default alignment through slot 0x184. |  |
 | `0x17C470` | `alloc__17igArenaMemoryPoolFUiUs` | C |  | Allocates size bytes at the given alignment through slot 0x184. |  |
-| `0x17C490` | `vfuncCC__17igArenaMemoryPoolFUiUi` | C |  |  |  |
-| `0x17C530` | `vfuncD0__17igArenaMemoryPoolFUiUiUs` | C |  |  |  |
-| `0x17C5C0` | `vfuncD4__17igArenaMemoryPoolFPvUi` | C |  | Reallocates a block to size bytes at the default alignment through slot 0x184. |  |
-| `0x17C5E0` | `vfuncD8__17igArenaMemoryPoolFPvUiUs` | C |  | Reallocates a block to size bytes at the given alignment through slot 0x184. |  |
-| `0x17C5F0` | `vfuncE4__17igArenaMemoryPoolFUsPUiPPv` | guarded 97.0% |  |  |  |
-| `0x17CFA0` | `vfuncE8__17igArenaMemoryPoolFUsPUiPPvPUs` | C |  |  |  |
-| `0x17CFB0` | `vfuncEC__17igArenaMemoryPoolFUiPPv` | C |  |  |  |
+| `0x17C490` | `allocZeroed__17igArenaMemoryPoolFUiUi` | C |  |  |  |
+| `0x17C530` | `allocZeroed__17igArenaMemoryPoolFUiUiUs` | C |  |  |  |
+| `0x17C5C0` | `reallocBlock__17igArenaMemoryPoolFPvUi` | C |  | Reallocates a block to size bytes at the default alignment through slot 0x184. |  |
+| `0x17C5E0` | `reallocBlock__17igArenaMemoryPoolFPvUiUs` | C |  | Reallocates a block to size bytes at the default alignment through slot 0x184. |  |
+| `0x17C5F0` | `allocBlocks__17igArenaMemoryPoolFUsPUiPPv` | guarded 97.0% |  |  |  |
+| `0x17CFA0` | `allocBlocks__17igArenaMemoryPoolFUsPUiPPvPUs` | C |  |  |  |
+| `0x17CFB0` | `freeBlocks__17igArenaMemoryPoolFUiPPv` | C |  |  |  |
 | `0x17D010` | `vfuncF0__17igArenaMemoryPoolFUi` | asm |  |  |  |
 | `0x17D630` | `vfunc168__17igArenaMemoryPoolFv` | C |  | Resets the pool: a fresh count word, a cleared 0x814-byte arena state, the statistics and options at their defaults, and the arena's range table (0x200 entries)... |  |
 | `0x17D870` | `vfunc16C__17igArenaMemoryPoolFv` | C |  |  |  |
-| `0x17DA40` | `vfuncF4__17igArenaMemoryPoolFPv` | C |  | Frees a block through slot 0x184 (size -1). |  |
+| `0x17DA40` | `freeBlock__17igArenaMemoryPoolFPv` | C |  | Frees a block through slot 0x184 (size -1). |  |
 | `0x17DA60` | `vfunc140__17igArenaMemoryPoolFPv` | asm |  | Returns true when the block lies in this arena. |  |
 | `0x17DB40` | `vfunc13C__17igArenaMemoryPoolFPv` | asm |  | Returns a block's size, read from its header. |  |
 | `0x17DC50` | `ig_arena_memory_pool_set_pool_option_flags` | C |  |  |  |
@@ -3111,9 +3111,9 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x17DF70` | `vfunc15C__17igArenaMemoryPoolFPvP12igMemoryPool` | C |  |  |  |
 | `0x17E0D0` | `vfunc160__17igArenaMemoryPoolFP12igMemoryPool` | C |  | Whether this pool can take blocks from other. |  |
 | `0x17E140` | `vfunc164__17igArenaMemoryPoolFPv` | C |  | The pool index of a block from its chunk header (index bits times 2), -1 for none; an aligned block (0xAAAAAAAF marker) first steps back by the offset stored be... |  |
-| `0x17E200` | `vfunc08__17igArenaMemoryPoolFi` | C |  |  |  |
-| `0x17E320` | `vfunc0C__17igArenaMemoryPoolFv` | C |  | Shuts the pool down through slot 0x16C, then runs igObject's slot 0x0C. |  |
-| `0x17E360` | `vfunc30__17igArenaMemoryPoolFb` | C |  | Runs igObject's slot 0x30, then sets the pool options to the default flags D_003F0428. |  |
+| `0x17E200` | `allocateFields__17igArenaMemoryPoolFi` | C |  |  |  |
+| `0x17E320` | `deallocateFields__17igArenaMemoryPoolFv` | C |  | Shuts the pool down through slot 0x16C, then runs igObject's slot 0x0C. |  |
+| `0x17E360` | `resetFields__17igArenaMemoryPoolFb` | C |  | Runs igObject's slot 0x30, then sets the pool options to the default flags D_003F0428. |  |
 | `0x17E390` | `vfunc184__17igArenaMemoryPoolFPvUiUs` | asm |  |  |  |
 | `0x17F430` | `vfunc188__17igArenaMemoryPoolFPvi` | C |  | Takes size bytes from the system (OS services slot 0x28) for a growable arena, counts them in _systemAllocated and widens the arena's start and end; a fixed are... |  |
 | `0x17F4E0` | `vfunc18C__17igArenaMemoryPoolFPvi` | C |  | Gives size bytes back to the system (OS services slot 0x2C) for a growable arena and lowers _systemAllocated (not below 0); a fixed arena fails. |  |
@@ -3160,22 +3160,22 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x1814A0` | `getAllocedBytesHigh__18igMallocMemoryPoolFv` | C |  | Returns the high-water mark of the allocated bytes. |  |
 | `0x1814B0` | `getAllocedBytesHighWithOverhead__18igMallocMemoryPoolFv` | C |  | Returns the high-water mark of the allocated bytes with overhead. |  |
 | `0x1814C0` | `vfuncBC__18igMallocMemoryPoolFv` | C |  | Same as slot 0xB0: the bytes left below the maximum size, counting block overhead. |  |
-| `0x1814D0` | `vfuncC0__18igMallocMemoryPoolFv` | C |  | Allocates one element (the pool's element size). |  |
+| `0x1814D0` | `allocElement__18igMallocMemoryPoolFv` | C |  | Allocates one element (the pool's element size). |  |
 | `0x1814F0` | `func_001814F0` | C |  | Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. | 2.11 |
 | `0x181530` | `func_00181530` | C |  | Takes the pool's allocation lock when it has one (same code as func_001814F0). | 2.11 |
 | `0x181570` | `func_00181570` | C |  | Releases the pool's allocation lock (semaphore slot 0x74) when it has one. | 2.11 |
 | `0x1815A0` | `func_001815A0` | C |  | Releases the pool's allocation lock when it has one and passes result through. | 2.11 |
-| `0x1815E0` | `vfuncC4__18igMallocMemoryPoolFUi` | asm |  | Allocates size bytes at the default alignment from the system allocator. |  |
+| `0x1815E0` | `allocDefault__18igMallocMemoryPoolFUi` | asm |  | Allocates size bytes at the default alignment from the system allocator. |  |
 | `0x181A70` | `alloc__18igMallocMemoryPoolFUiUs` | asm |  | Allocates size bytes at the given alignment from the system allocator, asking the out-of- memory callback (slot 0x54, reason 3) whether to retry when it fails. | 2.8 |
-| `0x181FA0` | `vfuncCC__18igMallocMemoryPoolFUiUi` | C |  | Allocates a zeroed array of count elements at the default alignment. |  |
-| `0x182000` | `vfuncD0__18igMallocMemoryPoolFUiUiUs` | C |  | Allocates a zeroed, aligned array of count elements. |  |
-| `0x182060` | `vfuncD4__18igMallocMemoryPoolFPvUi` | asm |  | Reallocates a block to size bytes at the default alignment. |  |
-| `0x182750` | `vfuncD8__18igMallocMemoryPoolFPvUiUs` | C |  |  |  |
-| `0x182830` | `vfuncE4__18igMallocMemoryPoolFUsPUiPPv` | guarded 98.3% |  |  |  |
-| `0x183000` | `vfuncE8__18igMallocMemoryPoolFUsPUiPPvPUs` | C |  |  |  |
-| `0x183010` | `vfuncEC__18igMallocMemoryPoolFUiPPv` | C |  |  |  |
+| `0x181FA0` | `allocZeroed__18igMallocMemoryPoolFUiUi` | C |  | Allocates a zeroed array of count elements at the default alignment. |  |
+| `0x182000` | `allocZeroed__18igMallocMemoryPoolFUiUiUs` | C |  | Allocates a zeroed array of count elements at the default alignment. |  |
+| `0x182060` | `reallocBlock__18igMallocMemoryPoolFPvUi` | asm |  |  |  |
+| `0x182750` | `reallocBlock__18igMallocMemoryPoolFPvUiUs` | C |  |  |  |
+| `0x182830` | `allocBlocks__18igMallocMemoryPoolFUsPUiPPv` | guarded 98.3% |  |  |  |
+| `0x183000` | `allocBlocks__18igMallocMemoryPoolFUsPUiPPvPUs` | C |  |  |  |
+| `0x183010` | `freeBlocks__18igMallocMemoryPoolFUiPPv` | C |  |  |  |
 | `0x183100` | `vfunc168__18igMallocMemoryPoolFv` | C |  | Resets the pool: a fresh count word and the statistics and options at their defaults. |  |
-| `0x183200` | `vfuncF4__18igMallocMemoryPoolFPv` | C |  |  |  |
+| `0x183200` | `freeBlock__18igMallocMemoryPoolFPv` | C |  |  |  |
 | `0x183430` | `func_00183430` | C |  |  |  |
 | `0x183590` | `func_00183590` | C | `freeSharedRecord(void* block)` | Frees a block whose header has _bit29 set (from vfuncF4): the shared record (8 bytes below the header, 10 with _recordShifted, then back by its own offset halfw... |  |
 | `0x183680` | `vfunc140__18igMallocMemoryPoolFPv` | C |  | Whether block belongs to this pool: the pool index from its header (vfunc164's walk). |  |
@@ -3217,19 +3217,19 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x184400` | `getAllocedBytes__17igStackMemoryPoolFv` | C |  | Returns the bytes taken by the blocks on the stack (padding included), summed from the size- word table; 0 for an inactive pool. |  |
 | `0x184450` | `getAllocedBytesWithOverhead__17igStackMemoryPoolFv` | C |  | Returns the bytes in use: the block size less the free bytes of slot 0xBC. |  |
 | `0x184490` | `vfuncBC__17igStackMemoryPoolFv` | C |  | Same as slot 0xB0: the free bytes between the stack pointer and the size-word table. |  |
-| `0x1844C0` | `vfuncC0__17igStackMemoryPoolFv` | guarded 98.8% |  |  |  |
-| `0x184560` | `vfuncC4__17igStackMemoryPoolFUi` | C |  |  |  |
+| `0x1844C0` | `allocElement__17igStackMemoryPoolFv` | guarded 98.8% |  |  |  |
+| `0x184560` | `allocDefault__17igStackMemoryPoolFUi` | C |  |  |  |
 | `0x1845D0` | `alloc__17igStackMemoryPoolFUiUs` | C |  |  |  |
-| `0x184660` | `vfuncCC__17igStackMemoryPoolFUiUi` | C |  | Pushes a zeroed array of count elements (at least 1 byte) at the default alignment. |  |
-| `0x184700` | `vfuncD0__17igStackMemoryPoolFUiUiUs` | C |  |  |  |
-| `0x1847B0` | `vfuncD4__17igStackMemoryPoolFPvUi` | C |  | Reallocates by pushing a new block (none for size 0), copying the smaller of the two sizes into it and freeing the old block; returns the new block. |  |
-| `0x184870` | `vfuncD8__17igStackMemoryPoolFPvUiUs` | C |  | Reallocates as slot 0xD4 does, pushing the new block at the given alignment. |  |
-| `0x184940` | `vfuncE4__17igStackMemoryPoolFUsPUiPPv` | guarded 95.9% |  | Pushes count blocks of the given sizes, each with its own size word, and stores their addresses in blocks; fails when they do not all fit. |  |
-| `0x184AD0` | `vfuncE8__17igStackMemoryPoolFUsPUiPPvPUs` | guarded 99.9% |  | As slot 0xE4, with an alignment per block (each at least the default alignment). |  |
+| `0x184660` | `allocZeroed__17igStackMemoryPoolFUiUi` | C |  | Pushes a zeroed array of count elements (at least 1 byte) at the default alignment. |  |
+| `0x184700` | `allocZeroed__17igStackMemoryPoolFUiUiUs` | C |  | Pushes a zeroed array of count elements (at least 1 byte) at the default alignment. |  |
+| `0x1847B0` | `reallocBlock__17igStackMemoryPoolFPvUi` | C |  | Reallocates by pushing a new block (none for size 0), copying the smaller of the two sizes into it and freeing the old block; returns the new block. |  |
+| `0x184870` | `reallocBlock__17igStackMemoryPoolFPvUiUs` | C |  | Reallocates by pushing a new block (none for size 0), copying the smaller of the two sizes into it and freeing the old block; returns the new block. |  |
+| `0x184940` | `allocBlocks__17igStackMemoryPoolFUsPUiPPv` | guarded 95.9% |  | Pushes count blocks of the given sizes, each with its own size word, and stores their addresses in blocks; fails when they do not all fit. |  |
+| `0x184AD0` | `allocBlocks__17igStackMemoryPoolFUsPUiPPvPUs` | guarded 99.9% |  | Pushes count blocks of the given sizes, each with its own size word, and stores their addresses in blocks; fails when they do not all fit. |  |
 | `0x184CE0` | `vfunc13C__17igStackMemoryPoolFPv` | C |  | Returns the bytes from a block's address to the end of its stack entry, found by walking the size-word table down from the top block; 0 for a block outside the... |  |
 | `0x184D70` | `vfunc140__17igStackMemoryPoolFPv` | C |  | True when block lies inside the pool's raw memory (_rawMemory, _totalSize bytes). |  |
-| `0x184DB0` | `vfuncEC__17igStackMemoryPoolFUiPPv` | C |  |  |  |
-| `0x184ED0` | `vfuncF4__17igStackMemoryPoolFPv` | C |  | Frees a block of this pool: the top block is popped together with any entries below it already marked free; a block lower down only gets its size word marked fr... |  |
+| `0x184DB0` | `freeBlocks__17igStackMemoryPoolFUiPPv` | C |  |  |  |
+| `0x184ED0` | `freeBlock__17igStackMemoryPoolFPv` | C |  | Frees a block of this pool: the top block is popped together with any entries below it already marked free; a block lower down only gets its size word marked fr... |  |
 | `0x184FE0` | `getEventTracker__17igStackMemoryPoolFv` | C |  | Returns the event tracker, without counting a reference. |  |
 | `0x184FF0` | `setEventTracker__17igStackMemoryPoolFP14igEventTracker` | C |  |  |  |
 | `0x185080` | `dump__17igStackMemoryPoolFUiiiPCc` | C |  |  |  |
@@ -3333,10 +3333,10 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x189590` | `func_00189590` | C |  | Marks the PS2 timer as started (D_0046E9C8) and starts it. |  |
 | `0x1895A0` | `func_001895A0` | C |  | Starts the PS2 timer (func_00189590). |  |
 | `0x1895B0` | `func_001895B0` | C |  | igPsx2Media's SIF command handler: copies a read's unaligned head and tail bytes from the media's buffer, or finishes a request (its callback, or the result and... | 2.1 |
-| `0x1896C0` | `vfunc08__11igPsx2MediaFi` | C |  |  |  |
-| `0x1897A0` | `vfunc0C__11igPsx2MediaFv` | C |  | Frees the file handle pool and its two arrays. |  |
+| `0x1896C0` | `allocateFields__11igPsx2MediaFi` | C |  |  |  |
+| `0x1897A0` | `deallocateFields__11igPsx2MediaFv` | C |  | Frees the file handle pool and its two arrays. |  |
 | `0x189800` | `setUp__11igPsx2MediaFi` | C |  | Runs igObject's slot 0x20, then func_0014DFB0 on the media. |  |
-| `0x189830` | `vfunc30__11igPsx2MediaFb` | C |  |  |  |
+| `0x189830` | `resetFields__11igPsx2MediaFb` | C |  |  |  |
 | `0x189980` | `vfunc54__11igPsx2MediaFv` | C |  |  |  |
 | `0x189AC0` | `vfunc58__11igPsx2MediaFi` | C |  |  |  |
 | `0x189B90` | `func_00189B90` | guarded 99.9% |  | Converts name into the device path a media handle opens: a name without a known device prefix (D_003F06E0, the first two being cdrom devices) gets the current d... | 2.1 |
@@ -3439,7 +3439,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x18C4E0` | `getMeta__10igPsx2FileFv` | C |  | Slot 0x50: returns igPsx2File's meta object. |  |
 | `0x18C4F0` | `construct__10igPsx2FileFv` | C |  | Starts the file with the global device prefix D_00470C78. |  |
 | `0x18C590` | `getMeta__21igPsx2CallStackTracerFv` | C |  | Slot 0x50: returns igPsx2CallStackTracer's meta object. |  |
-| `0x18C5A0` | `vfunc44__24igUnsignedIntListNoCleanFv` | C |  |  |  |
+| `0x18C5A0` | `clean__24igUnsignedIntListNoCleanFv` | C |  |  |  |
 | `0x18C5B0` | `getMeta__15igStandardQueueFv` | C |  | Slot 0x50: returns igStandardQueue's meta object. |  |
 | `0x18C5C0` | `getMeta__17igStackMemoryPoolFv` | C |  | Slot 0x50: returns igStackMemoryPool's meta object. |  |
 | `0x18C5D0` | `getIsAlchemyMemory__17igStackMemoryPoolFv` | C |  | Returns _isAlchemyMemory, the flag init was given. |  |
@@ -3487,8 +3487,8 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x18C8A0` | `vfunc54__17igStructMetaFieldFv` | C |  | Returns the struct field's type entry D_0046F510. |  |
 | `0x18C8B0` | `getMeta__13igStringTableFv` | C |  | Slot 0x50: returns igStringTable's meta object. |  |
 | `0x18C8C0` | `getMeta__15igStringRefListFv` | C |  | Slot 0x50: returns igStringRefList's meta object. |  |
-| `0x18C8D0` | `vfunc34__15igStringRefListFv` | C |  |  |  |
-| `0x18C8E0` | `vfunc44__26igTDataList<11igStringRef>Fv` | C |  |  |  |
+| `0x18C8D0` | `writeObjectPreProcess__15igStringRefListFv` | C |  |  |  |
+| `0x18C8E0` | `clean__26igTDataList<11igStringRef>Fv` | C |  |  |  |
 | `0x18C910` | `getMeta__17igStringMetaFieldFv` | C |  | Slot 0x50: returns igStringMetaField's meta object. |  |
 | `0x18C920` | `vfunc54__17igStringMetaFieldFv` | C |  | Returns the string field's type entry D_0046F588. |  |
 | `0x18C930` | `getMeta__22igStringArrayMetaFieldFv` | C |  | Slot 0x50: returns igStringArrayMetaField's meta object. |  |
@@ -3578,10 +3578,10 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x18CEB0` | `getMeta__20igContextExtInfoListFv` | C |  | Slot 0x50: returns igContextExtInfoList's meta object. |  |
 | `0x18CEC0` | `getMeta__16igContextExtListFv` | C |  | Slot 0x50: returns igContextExtList's meta object. |  |
 | `0x18CED0` | `getMeta__17igCharListNoCleanFv` | C |  | Slot 0x50: returns igCharListNoClean's meta object. |  |
-| `0x18CEE0` | `vfunc44__17igCharListNoCleanFv` | C |  |  |  |
+| `0x18CEE0` | `clean__17igCharListNoCleanFv` | C |  |  |  |
 | `0x18CEF0` | `getMeta__10igCharListFv` | C |  | Slot 0x50: returns igCharList's meta object. |  |
 | `0x18CF00` | `getMeta__16igIntListNoCleanFv` | C |  | Slot 0x50: returns igIntListNoClean's meta object. |  |
-| `0x18CF10` | `vfunc44__16igIntListNoCleanFv` | C |  |  |  |
+| `0x18CF10` | `clean__16igIntListNoCleanFv` | C |  |  |  |
 | `0x18CF20` | `getMeta__9igIntListFv` | C |  | Slot 0x50: returns igIntList's meta object. |  |
 | `0x18CF30` | `getMeta__10igLongListFv` | C |  | Slot 0x50: returns igLongList's meta object. |  |
 | `0x18CF40` | `getMeta__24igUnsignedIntListNoCleanFv` | C |  | Slot 0x50: returns igUnsignedIntListNoClean's meta object. |  |
@@ -3650,16 +3650,16 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x18D330` | `getElementMeta__28igTObjectList<11igMetaField>Fv` | C |  |  |  |
 | `0x18D340` | `getElementMeta__29igTObjectList<12igMetaObject>Fv` | C |  |  |  |
 | `0x18D350` | `getElementMeta__28igTObjectList<11igShortList>Fv` | C |  |  |  |
-| `0x18D360` | `vfunc44__14igTDataList<c>Fv` | C |  |  |  |
-| `0x18D390` | `vfunc44__14igTDataList<i>Fv` | C |  |  |  |
-| `0x18D3C0` | `vfunc44__14igTDataList<l>Fv` | C |  |  |  |
-| `0x18D3F0` | `vfunc44__15igTDataList<Ui>Fv` | C |  |  |  |
-| `0x18D420` | `vfunc44__15igTDataList<Us>Fv` | C |  |  |  |
-| `0x18D450` | `vfunc44__14igTDataList<s>Fv` | C |  |  |  |
-| `0x18D480` | `vfunc44__15igTDataList<Uc>Fv` | C |  |  |  |
-| `0x18D4B0` | `vfunc44__14igTDataList<f>Fv` | C |  |  |  |
-| `0x18D4E0` | `vfunc44__14igTDataList<d>Fv` | C |  |  |  |
-| `0x18D510` | `vfunc44__15igTDataList<Pv>Fv` | C |  |  |  |
+| `0x18D360` | `clean__14igTDataList<c>Fv` | C |  |  |  |
+| `0x18D390` | `clean__14igTDataList<i>Fv` | C |  |  |  |
+| `0x18D3C0` | `clean__14igTDataList<l>Fv` | C |  |  |  |
+| `0x18D3F0` | `clean__15igTDataList<Ui>Fv` | C |  |  |  |
+| `0x18D420` | `clean__15igTDataList<Us>Fv` | C |  |  |  |
+| `0x18D450` | `clean__14igTDataList<s>Fv` | C |  |  |  |
+| `0x18D480` | `clean__15igTDataList<Uc>Fv` | C |  |  |  |
+| `0x18D4B0` | `clean__14igTDataList<f>Fv` | C |  |  |  |
+| `0x18D4E0` | `clean__14igTDataList<d>Fv` | C |  |  |  |
+| `0x18D510` | `clean__15igTDataList<Pv>Fv` | C |  |  |  |
 | `0x18D540` | `__dt__20igRef<11igMediaList>Fv` | C |  |  |  |
 
 ## alchemy/alchemy_18D5C0 (0x18D5C0)
@@ -3811,7 +3811,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x191150` | `getMeta__15igEventProducerFv` | C |  | Slot 0x50: returns igEventProducer's meta object. |  |
 | `0x191160` | `getElementMeta__29igTObjectList<12igController>Fv` | C |  |  |  |
 | `0x191170` | `getElementMeta__32igTObjectList<15igEventProducer>Fv` | C |  |  |  |
-| `0x191180` | `vfunc44__24igTDataStack<P8igObject>Fv` | C |  |  |  |
+| `0x191180` | `clean__24igTDataStack<P8igObject>Fv` | C |  |  |  |
 
 ## alchemy/alchemy_1911B0 (0x1911B0)
 
@@ -4253,7 +4253,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x1A3400` | `func_001A3400` | asm |  | Whether format packs or compresses its channels below a byte each: X_4, LA_44_8, RGB_332_8, RGBA_2222_8, the 16-bit RGB and RGBA formats, the DXT formats and th... | 2.7 |
 | `0x1A3490` | `func_001A3490` | C |  | Whether format is the 4-bit CLUT index format X_4. | 2.7 |
 | `0x1A34B0` | `readFilePostProcess__7igImageFv` | C |  | Calls igObject's slot 0x40, then moves the old char name into _pNameString and frees it, then fixes the row padding (func_001A3580). |  |
-| `0x1A3570` | `vfunc3C__7igImageFv` | C |  | Passes to igObject's slot 0x3C. |  |
+| `0x1A3570` | `readObjectPostProcess__7igImageFv` | C |  | Passes to igObject's slot 0x3C. |  |
 | `0x1A3580` | `func_001A3580` | C |  | `0x1A3580` repacks pixel rows to `_bytesPerRow` when it differs from `_imageSize / _py`. | 2.6 |
 | `0x1A3680` | `func_001A3680` | asm | `igImage` | Whether format has an alpha channel: A_8, the LA and RGBA formats and the GameCube tiled RGBA_5553 and LA formats (the DXT formats do not count). | 2.7 |
 | `0x1A36C0` | `func_001A36C0` | C |  | Whether format is UNINTERPRETED (raw data with no derived sizes). | 2.7, 2.13 |
@@ -4305,7 +4305,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x1A5A70` | `getParticleFormat__15igParticleArrayFv` | C |  | Returns the particle format. |  |
 | `0x1A5A80` | `getMaxNum__15igParticleArrayFv` | C |  | Returns the particle capacity. |  |
 | `0x1A5A90` | `destruct__15igParticleArrayFv` | C |  |  |  |
-| `0x1A5B30` | `vfunc30__15igParticleArrayFb` | C |  | Clears the update function, so the next setup picks one again. |  |
+| `0x1A5B30` | `resetFields__15igParticleArrayFb` | C |  | Clears the update function, so the next setup picks one again. |  |
 | `0x1A5B40` | `readFilePostProcess__15igParticleArrayFv` | C |  |  |  |
 | `0x1A5B90` | `func_001A5B90` | guarded 99.4% |  | Picks a particle array's update function from its format (alch129). | 2.6 |
 | `0x1A5C60` | `vfunc90__15igParticleArrayFv` | C |  |  |  |
@@ -4329,7 +4329,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x1A6FE0` | `vfunc4C__20igPrimLengthArray1_1FP12igMetaObject` | C |  | Nothing to convert from older versions. |  |
 | `0x1A6FF0` | `func_001A6FF0` | asm |  | Vertex array locks (alch104): a component of an igVertexArray is read or written through a lock request (igVertexArrayLock, 0x1C bytes, zeroed by func_001A6F... | 2.13 |
 | `0x1A7020` | `func_001A7020` | asm |  | igObject slot 0x48 takes the class meta like slot 0x4C (igVertexArray1_1's 0xE0 calls both with `igVertexArray1_1::_Meta`), and igVertexArray1_1 0xE0 rebuilds t... | 2.7, 2.9 |
-| `0x1A73E0` | `vfunc30__16igVertexArray1_1Fb` | C |  | Resets the object, then takes the object's own memory pool for the vertex buffers. |  |
+| `0x1A73E0` | `resetFields__16igVertexArray1_1Fb` | C |  | Resets the object, then takes the object's own memory pool for the vertex buffers. |  |
 | `0x1A7470` | `func_001A7470` | C |  |  |  |
 | `0x1A74B0` | `func_001A74B0` | C |  | Slot 0x4C (`vfunc4C(igMetaObject* meta)`) is a post-load fix-up: igPsx2VertexArray1_1's calls `0x1A74B0` (grows `_vdata` to 0x4C bytes, 19 pointers, clearing th... | 2.6 |
 | `0x1A7590` | `func_001A7590` | C |  | Counts the set bits of bits. |  |
@@ -4424,7 +4424,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x1ADF00` | `func_001ADF00` | C |  | Whether the vertex data's list class is one of those its component type allows. | 2.6 |
 | `0x1AE030` | `func_001AE030` | asm |  | Writes the union of two vertex formats to out: the OR of the flag bits, with the larger of each count (blend weights, blend indices, texture-coordinate sets). | 2.7, 2.9 |
 | `0x1AE0F0` | `func_001AE0F0` | asm |  | Writes what two vertex formats share to out: the AND of the flag bits, with the smaller of each count (blend weights, blend indices, texture-coordinate sets). | 2.7, 2.9 |
-| `0x1AE1B0` | `vfunc08__15igVisualContextFi` | C |  |  |  |
+| `0x1AE1B0` | `allocateFields__15igVisualContextFi` | C |  |  |  |
 | `0x1AEB70` | `setUp__15igVisualContextFi` | C |  |  |  |
 | `0x1AEC90` | `tearDown__15igVisualContextFv` | C |  |  |  |
 | `0x1AED90` | `vfunc84__15igVisualContextFv` | C |  | Empty in the base class. |  |
@@ -4528,7 +4528,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x1B3E20` | `func_001B3E20` | C |  | Binds an igClut to a CLUT handle: sizes its colour block (16 entries for small CLUTs under _clutOptimization, else 256), waits for the old upload and copies the... | 10.1 |
 | `0x1B3F80` | `func_001B3F80` | C |  | Uploads a CLUT handle's colours to GS memory when it has no block yet or its igClut is dirty, then binds it unless it is already bound (state 5); the bind's res... | 2.5, 2.6 |
 | `0x1B40C0` | `func_001B40C0` | C |  | Frees a CLUT handle: its GS texture and memory node (alch204; s1/s2 swapped, see hard-functions.md). | 2.6 |
-| `0x1B41C0` | `vfunc08__19igPsx2VisualContextFi` | C |  | Passes to igVisualContext's slot 0x08. |  |
+| `0x1B41C0` | `allocateFields__19igPsx2VisualContextFi` | C |  | Passes to igVisualContext's slot 0x08. |  |
 | `0x1B41D0` | `setUp__19igPsx2VisualContextFi` | guarded 99.9% |  |  |  |
 | `0x1B47A0` | `tearDown__19igPsx2VisualContextFv` | C |  |  |  |
 | `0x1B4840` | `vfunc78__19igPsx2VisualContextFv` | guarded 98.8% |  | Opens the PS2 context: runs the driver database step (slot 0x74), picks the first render buffer of type 0-2 when the current one is not, reads its registry sett... | 2.1 |
@@ -4892,7 +4892,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x1C7C20` | `destruct__18igPsx2VertexArray2Fv` | C |  | Releases the vertex stream's PS2 data (slot 0x58). |  |
 | `0x1C7C30` | `vfunc58__18igPsx2VertexArray2Fv` | C |  |  |  |
 | `0x1C7C60` | `func_001C7C60` | C |  | `func_001C7C60` (igPsx2VertexStream's setup) makes the `DMABuffer_PS2` memory type (alignment 0x10) and gives it to the stream's `_dmaBuffer` memory-ref field.... | 2.7 |
-| `0x1C7CF0` | `vfunc38__18igPsx2VertexStreamFv` | C |  |  |  |
+| `0x1C7CF0` | `writeFilePreProcess__18igPsx2VertexStreamFv` | C |  |  |  |
 | `0x1C7D80` | `readFilePostProcess__18igPsx2VertexStreamFv` | C |  |  |  |
 | `0x1C7DE0` | `vfunc60__18igPsx2VertexStreamF25igRef<16igVertexDataList>P12igIndexArrayP17igPrimLengthArrayP15igVisualContext` | asm |  |  |  |
 | `0x1C8410` | `vfunc240__19igPsx2VisualContextFv` | C |  | Returns the pixel pipeline mode. |  |
@@ -5493,23 +5493,23 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x1DD8D0` | `getElementMeta__28igTObjectList<11igVec3fList>Fv` | C |  |  |  |
 | `0x1DD8E0` | `getElementMeta__21igTObjectList<5igRay>Fv` | C |  |  |  |
 | `0x1DD8F0` | `getElementMeta__24igTObjectList<8igVolume>Fv` | C |  |  |  |
-| `0x1DD900` | `vfunc44__37igTDataList<PFP8igVolumeP8igVolume_i>Fv` | C |  |  |  |
-| `0x1DD930` | `vfunc44__37igTDataList<PFP8igVolumeP8igVolume_v>Fv` | C |  |  |  |
-| `0x1DD960` | `vfunc44__57igTDataList<PFP8igVolumeP8igVolume_19igVolumeContainment>Fv` | C |  |  |  |
-| `0x1DD990` | `vfunc44__34igTDataList<PFP8igVolumeP5igRay_b>Fv` | C |  |  |  |
-| `0x1DD9C0` | `vfunc44__34igTDataList<PFP8igVolumeP5igRay_v>Fv` | C |  |  |  |
-| `0x1DD9F0` | `vfunc44__34igTDataList<PFP8igVolumeP5igRay_i>Fv` | C |  |  |  |
-| `0x1DDA20` | `vfunc44__37igTDataList<PFP8igVolumePC7igVec3f_v>Fv` | C |  |  |  |
-| `0x1DDA50` | `vfunc44__37igTDataList<PFP8igVolumePC7igVec3f_i>Fv` | C |  |  |  |
-| `0x1DDA80` | `vfunc44__42igTDataList<PFP8igVolumePC11igMatrix44f_v>Fv` | C |  |  |  |
-| `0x1DDAB0` | `vfunc44__27igTDataList<PFP8igVolume_v>Fv` | C |  |  |  |
-| `0x1DDAE0` | `vfunc44__27igTDataList<PFP8igVolume_b>Fv` | C |  |  |  |
-| `0x1DDB10` | `vfunc44__36igTDataList<PFP8igVolumeP7igVec3f_v>Fv` | C |  |  |  |
-| `0x1DDB40` | `vfunc44__21igTDataList<7igVec2f>Fv` | C |  |  |  |
-| `0x1DDB70` | `vfunc44__21igTDataList<7igVec4f>Fv` | C |  |  |  |
-| `0x1DDBA0` | `vfunc44__22igTDataList<8igVec4uc>Fv` | C |  |  |  |
-| `0x1DDBD0` | `vfunc44__28igTDataList<13igQuaternionf>Fv` | C |  |  |  |
-| `0x1DDC00` | `vfunc44__26igTDataList<11igMatrix44f>Fv` | C |  |  |  |
+| `0x1DD900` | `clean__37igTDataList<PFP8igVolumeP8igVolume_i>Fv` | C |  |  |  |
+| `0x1DD930` | `clean__37igTDataList<PFP8igVolumeP8igVolume_v>Fv` | C |  |  |  |
+| `0x1DD960` | `clean__57igTDataList<PFP8igVolumeP8igVolume_19igVolumeContainment>Fv` | C |  |  |  |
+| `0x1DD990` | `clean__34igTDataList<PFP8igVolumeP5igRay_b>Fv` | C |  |  |  |
+| `0x1DD9C0` | `clean__34igTDataList<PFP8igVolumeP5igRay_v>Fv` | C |  |  |  |
+| `0x1DD9F0` | `clean__34igTDataList<PFP8igVolumeP5igRay_i>Fv` | C |  |  |  |
+| `0x1DDA20` | `clean__37igTDataList<PFP8igVolumePC7igVec3f_v>Fv` | C |  |  |  |
+| `0x1DDA50` | `clean__37igTDataList<PFP8igVolumePC7igVec3f_i>Fv` | C |  |  |  |
+| `0x1DDA80` | `clean__42igTDataList<PFP8igVolumePC11igMatrix44f_v>Fv` | C |  |  |  |
+| `0x1DDAB0` | `clean__27igTDataList<PFP8igVolume_v>Fv` | C |  |  |  |
+| `0x1DDAE0` | `clean__27igTDataList<PFP8igVolume_b>Fv` | C |  |  |  |
+| `0x1DDB10` | `clean__36igTDataList<PFP8igVolumeP7igVec3f_v>Fv` | C |  |  |  |
+| `0x1DDB40` | `clean__21igTDataList<7igVec2f>Fv` | C |  |  |  |
+| `0x1DDB70` | `clean__21igTDataList<7igVec4f>Fv` | C |  |  |  |
+| `0x1DDBA0` | `clean__22igTDataList<8igVec4uc>Fv` | C |  |  |  |
+| `0x1DDBD0` | `clean__28igTDataList<13igQuaternionf>Fv` | C |  |  |  |
+| `0x1DDC00` | `clean__26igTDataList<11igMatrix44f>Fv` | C |  |  |  |
 
 ## alchemy/alchemy_1DDC30 (0x1DDC30)
 
@@ -6666,7 +6666,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x21B450` | `func_0021B450` | C |  | Loads every file a ".file" setting names, through the sections of the database's entries. |  |
 | `0x21B5A0` | `vfunc64__18igIniShaderFactoryFv` | C |  |  |  |
 | `0x21B800` | `readFilePostProcess__18igIniShaderFactoryFv` | C |  | After igObject's hook, empties the file cache unless the caching mode is 2. |  |
-| `0x21B850` | `vfunc44__18igIniShaderFactoryFv` | C |  | Empties the file cache unless the caching mode is 2. |  |
+| `0x21B850` | `clean__18igIniShaderFactoryFv` | C |  | Empties the file cache unless the caching mode is 2. |  |
 | `0x21B890` | `func_0021B890` | C |  | The registry loaded from the file name, through the factory's file cache (the global cache being the cache of the igShaderInfo factory with the same implementat... | 2.13 |
 | `0x21C130` | `func_0021C130` | C |  | Makes a driver database from the named file's text: a copy of the ark core's database that then reads the text; NULL when there is no text or it fails to parse. |  |
 | `0x21C2F0` | `func_0021C2F0` | C |  | The text of the named file, through the factory's file cache (the global cache being the cache of the igShaderInfo factory with the same implementation name), a... |  |
@@ -6680,7 +6680,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x21CED0` | `func_0021CED0` | C |  | Makes igIntersectTraversal's function list D_00473DA0 in the module pool. |  |
 | `0x21CF00` | `func_0021CF00` | C |  | Releases igIntersectTraversal's function list D_00473DA0. |  |
 | `0x21CF50` | `func_0021CF50` | C |  | Fills igIntersectTraversal's function for a new class: the base functions first (func_0022E840), then its own for the node classes it tests. | 2.9 |
-| `0x21D0F0` | `vfunc30__20igIntersectTraversalFb` | C |  | After igTraversal's hook, takes a fresh volume list (one volume per registered igVolume class, func_001D8EC0) and resets its tables (func_0021D1D0). |  |
+| `0x21D0F0` | `resetFields__20igIntersectTraversalFb` | C |  | After igTraversal's hook, takes a fresh volume list (one volume per registered igVolume class, func_001D8EC0) and resets its tables (func_0021D1D0). |  |
 | `0x21D1D0` | `func_0021D1D0` | guarded 99.2% |  | hand: alch155 | 2.9 |
 | `0x21D2F0` | `vfunc54__20igIntersectTraversalFP6igNode` | C |  | Start of an apply: igTraversal's empty step. |  |
 | `0x21D300` | `vfunc58__20igIntersectTraversalFP6igNode` | C |  | End of an apply: igTraversal's empty step. |  |
@@ -6718,7 +6718,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x2211F0` | `func_002211F0` | guarded 94.0% |  | Progressive-mesh LOD step of the fade geometry: alpha picks a triangle count between the data's minimum and maximum; the drawn index list is collapsed (count fa... | 2.9 |
 | `0x221600` | `__dt__27igRef<18igTextureStateAttr>Fv` | asm 100.0% |  |  |  |
 | `0x221680` | `func_00221680` | C |  | takes a fresh blend function and texture function set by 0x221680(shader, texture, function, | 2.13 |
-| `0x2217F0` | `vfunc3C__20igMultiTextureShaderFv` | C |  | Goes back to one texture stage, not optimized. |  |
+| `0x2217F0` | `readObjectPostProcess__20igMultiTextureShaderFv` | C |  | Goes back to one texture stage, not optimized. |  |
 | `0x221800` | `vfunc74__20igMultiTextureShaderFv` | C |  | Resets to one texture stage, not optimized, and empties the platform pass lists first (alch155). |  |
 | `0x2218E0` | `func_002218E0` | guarded 93.4% |  | igMultiTextureShader's traversal callback 0x20AD20 (a function-pointer target; its params are the traversal and the shader), unless _isOptimized, sets _num... | 2.9, 2.13 |
 | `0x2225D0` | `__dt__25igRef<16igAlphaStateAttr>Fv` | asm 100.0% |  |  |  |
@@ -6732,7 +6732,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x2228E0` | `setUp__6igNodeFi` | C |  |  |  |
 | `0x222940` | `getDefaultFlags__6igNodeFv` | C |  |  |  |
 | `0x222950` | `vfunc78__6igNodeFP7igGroup` | C |  |  |  |
-| `0x222A90` | `vfunc30__6igNodeFb` | C |  |  |  |
+| `0x222A90` | `resetFields__6igNodeFb` | C |  |  |  |
 | `0x222AD0` | `readFilePostProcess__6igNodeFv` | C |  | After igObject's hook, stores the class's meta id in _handle, as slot 0x30 does. |  |
 | `0x222B10` | `setUp__20igPlanarShadowShaderFi` | C |  | After igNode's set-up hook, the first instance makes the shadow pass's shared attributes (blend functions, state attributes and stencil test; alch318). |  |
 | `0x222CD0` | `getMeta__20igPlanarShadowShaderFv` | C |  | Slot 0x50: returns igPlanarShadowShader's meta object. |  |
@@ -7144,7 +7144,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x238530` | `getElementMeta__28igTObjectList<11igAttrStack>Fv` | C |  |  |  |
 | `0x238540` | `getElementMeta__27igTObjectList<10igNodeList>Fv` | C |  |  |  |
 | `0x238550` | `getElementMeta__22igTObjectList<6igNode>Fv` | C |  |  |  |
-| `0x238560` | `vfunc44__39igTDataList<PFP11igTraversalP6igNode_i>Fv` | C |  |  |  |
+| `0x238560` | `clean__39igTDataList<PFP11igTraversalP6igNode_i>Fv` | C |  |  |  |
 | `0x238590` | `__dt__24igRef<15igColorMaskAttr>Fv` | C |  |  |  |
 | `0x238610` | `__dt__33igRef<24igTextureMatrixStateAttr>Fv` | C |  |  |  |
 | `0x238690` | `__dt__29igRef<20igAnimationStatePool>Fv` | C |  |  |  |
@@ -7275,7 +7275,7 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x23C430` | `setInterface__10igDataPumpFRC28igRef<19igDataPumpInterface>` | C |  | Sets the interface (`_dpi`) that computes the pumped value. |  |
 | `0x23C4B0` | `update__10igDataPumpFl` | guarded 99.1% |  | `igDataPump::update` reads the value at that field's `_offset` inside the interface. The game's shader factory (`func_00215A90`) makes the same type check befor... | 2.4 |
 | `0x23C660` | `readFilePostProcess__10igDataPumpFv` | C |  |  |  |
-| `0x23C780` | `vfunc34__10igDataPumpFv` | C |  | Slot 0x34: empty. |  |
+| `0x23C780` | `writeObjectPreProcess__10igDataPumpFv` | C |  | Slot 0x34: empty. |  |
 | `0x23C790` | `getValueMetaField__30igDataPumpFloatLinearInterfaceFv` | C |  | Slot 0x54: returns the meta-field of `_tmp`, the float this interface computes. |  |
 | `0x23C7A0` | `setSource__30igDataPumpFloatLinearInterfaceFRC30igRef<21igDataPumpFloatSource>` | C |  | Sets the float source whose keys the interface interpolates. |  |
 | `0x23C820` | `update__30igDataPumpFloatLinearInterfaceFl` | C |  |  |  |
@@ -7331,8 +7331,8 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x23DB90` | `getElementMeta__44igTNonRefCountedObjectList<14igMatrixObject>Fv` | C |  |  |  |
 | `0x23DBA0` | `getElementMeta__27igTObjectList<10igDataPump>Fv` | C |  |  |  |
 | `0x23DBB0` | `getElementMeta__31igTObjectList<14igMatrixObject>Fv` | C |  |  |  |
-| `0x23DBC0` | `vfunc44__15igTDataStack<l>Fv` | C |  |  |  |
-| `0x23DBF0` | `vfunc44__27igTDataStack<11igMatrix44f>Fv` | C |  |  |  |
+| `0x23DBC0` | `clean__15igTDataStack<l>Fv` | C |  |  |  |
+| `0x23DBF0` | `clean__27igTDataStack<11igMatrix44f>Fv` | C |  |  |  |
 
 ## alchemy/alchemy_23DC20 (0x23DC20)
 
@@ -11499,11 +11499,11 @@ Totals: 11089 functions (9286 C, 971 guarded, 832 asm); 7975 with a purpose, 222
 | `0x3D5B80` | `func_003D5B80` | C | `igSceneInfo` | igSceneInfo's meta getter, an out-of-line inline copy. |  |
 | `0x3D5B90` | `arkRegisterFields__12ParticleInfoFv` | C |  | ParticleInfo's fields: the curve points (192 floats) and control counts (32), _lifetime 10.0, _count 10, _texture as an igImage reference, the four enum fields,... |  |
 | `0x3D5DC0` | `getMeta__12ParticleInfoFv` | C |  |  |  |
-| `0x3D5DD0` | `vfunc30__12ParticleInfoFb` | C |  | ParticleInfo's slot 0x30: the base's, then (when asked) clears the curve points and the control counts. |  |
+| `0x3D5DD0` | `resetFields__12ParticleInfoFb` | C |  | ParticleInfo's slot 0x30: the base's, then (when asked) clears the curve points and the control counts. |  |
 | `0x3D5E30` | `getMeta__13ParticleTimerFv` | C |  |  |  |
-| `0x3D5E40` | `vfunc30__13ParticleTimerFb` | C |  | ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function func_003D69C0 for ParticleTimer with the traversal ig_common_traversal_inst... | 9.5 |
+| `0x3D5E40` | `resetFields__13ParticleTimerFb` | C |  | ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function func_003D69C0 for ParticleTimer with the traversal ig_common_traversal_inst... | 9.5 |
 | `0x3D5EF0` | `getMeta__13ParticleArrayFv` | C |  |  |  |
-| `0x3D5F00` | `vfunc30__13ParticleArrayFb` | C |  | ParticleArray's slot 0x30: the base's, then the particle data size (0xA0 bytes). |  |
+| `0x3D5F00` | `resetFields__13ParticleArrayFb` | C |  | ParticleArray's slot 0x30: the base's, then the particle data size (0xA0 bytes). |  |
 | `0x3D5F30` | `update__13ParticleArrayFUiUiPif` | asm |  | ParticleArray's slot 0x68, igParticleArray's (num, offset, status, time) update: writes the point-sprite vertices of particles offset..offset + num - 1 for the... | 9.5 |
 | `0x3D69C0` | `func_003D69C0` | C | `ParticleTimer` | ParticleTimer's traversal function. | 9.5 |
 | `0x3D69D0` | `func_003D69D0` | C | `ParticleTimer` | Advances the timer to the traversal's time and pushes the elapsed time as a time attribute while the traversal visits the timer's children. NON_MATCHING: the po... | 9.5 |

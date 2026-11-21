@@ -297,7 +297,7 @@ public:
     virtual int vfunc430(const char* name); /* 0x430 vfunc42C's twin over _customFields: index of the field whose key is func_0019ED80(name), -1 if none (func_0019F970) */ /* hand: igref1, rename21 */
     virtual int vfunc434(int field); /* 0x434 */ /* hand: alch19 */
     virtual igVertexArray* vfunc438(igVertexArray* source); /* 0x438 a new igVertexArray copied from source (NULL for none) */ /* hand: alch322 */
-    virtual void vfunc08(int arg); /* 08: func_001AE1B0 (vtab4) */ /* hand: rename11 */
+    virtual void allocateFields(int arg); /* 08: func_001AE1B0 (vtab4) */ /* hand: rename11 */
     virtual void setUp(int arg); /* 20: func_001AEB70 (vtab2) */
     virtual void tearDown(); /* 24: func_001AEC90 (vtab2) */
     int _contextIndex; /* 0x14 igIntMetaField */

@@ -23,7 +23,7 @@ public:
     virtual void vfunc58(igNode* node); /* hand: alch18 */ /* node: alch144 */
     virtual void vfunc54(igNode* node); /* hand: alch18 */ /* hand: alch332 */
     virtual void tearDown(); /* 0x24 */ /* hand: alch9 */
-    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual void setUp(int arg); /* 20: func_0021CE30 (vtab1) */
     igRef<igMatrixStack> _matStack; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igNodeList> _nodeStack; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */

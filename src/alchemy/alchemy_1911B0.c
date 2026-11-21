@@ -6557,8 +6557,8 @@ void igImage::readFilePostProcess() {
 }
 
 /* Passes to igObject's slot 0x3C. */
-void igImage::vfunc3C() {
-    igObject::vfunc3C();
+void igImage::readObjectPostProcess() {
+    igObject::readObjectPostProcess();
 }
 
 /* Rederives the image's description and, when the stored row bytes differ from the derived ones,
@@ -6982,7 +6982,7 @@ int igIndexArray::vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_G
     if (_memPool == NULL) {
         _memPool = func_00160E30(this);
     }
-    _indexData = (unsigned char*)_memPool->vfuncC4(size);
+    _indexData = (unsigned char*)_memPool->allocDefault(size);
     return size;
 }
 
@@ -7481,7 +7481,7 @@ void igParticleArray::destruct() {
 }
 
 /* Clears the update function, so the next setup picks one again. */
-void igParticleArray::vfunc30(bool reset) {
+void igParticleArray::resetFields(bool reset) {
     _updateFunction = 0;
 }
 
@@ -7556,7 +7556,7 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
     unsigned int vertexCount = count * 6;
     size = _vertexArray->vfunc58(&spriteFormat, vertexCount, access, NULL);
     bytes = count * 12;
-    void* positions = g_default_mem_pool->vfuncC4(bytes);
+    void* positions = g_default_mem_pool->allocDefault(bytes);
     _vertexArray->_vdata[16] = positions;
     size += bytes;
     unsigned char units = (*format & 0x300000) >> 20;
@@ -7568,7 +7568,7 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
             _vertexArray->_vdata[15] = NULL;
         }
         bytes = count * ((unsigned char)((*format & 0x300000) >> 20) * 4);
-        void* coords = ((igVertexArray1_1*)vertexArray)->_memPool->vfuncC4(bytes);
+        void* coords = ((igVertexArray1_1*)vertexArray)->_memPool->allocDefault(bytes);
         _vertexArray->_vdata[15] = coords;
         size += bytes;
     }
@@ -7936,8 +7936,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6FF0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7020);
 
 /* Resets the object, then takes the object's own memory pool for the vertex buffers. */
-void igVertexArray1_1::vfunc30(bool reset) {
-    igObject::vfunc30(reset);
+void igVertexArray1_1::resetFields(bool reset) {
+    igObject::resetFields(reset);
     _memPool = func_00160E30(this);
 }
 
@@ -8269,7 +8269,7 @@ int igVertexArray1_1::vfuncF0() {
     if (words) {
         int bytes = _numVerts * (words * 4);
         void*& buffer = _vdata[15];
-        buffer = _memPool->vfuncC4(bytes);
+        buffer = _memPool->allocDefault(bytes);
         size += bytes;
     }
     _vdata[16] = NULL;
@@ -8298,13 +8298,13 @@ int igVertexArray1_1::vfuncF4() {
     if (format & 0x400000) {
         void*& buffer = _vdata[17];
         int bytes = _numVerts * 12;
-        buffer = _memPool->vfuncC4(bytes);
+        buffer = _memPool->allocDefault(bytes);
         size += bytes;
     }
     if (format & 0x800000) {
         void*& buffer = _vdata[18];
         int bytes = _numVerts * 12;
-        buffer = _memPool->vfuncC4(bytes);
+        buffer = _memPool->allocDefault(bytes);
         size += bytes;
     }
     return size;
@@ -9741,8 +9741,8 @@ extern "C" igMemoryPool* ig_visual_context_get_list_memory_pool(igVisualContext*
 /* Sets up the context's memory pools: each takes its global override when set, else the
    numbered system pool when it differs from pool 0, else this object's pool; then makes the
    timer and the custom state lists. */
-void igVisualContext::vfunc08(int arg) {
-    igObject::vfunc08(arg);
+void igVisualContext::allocateFields(int arg) {
+    igObject::allocateFields(arg);
     if (D_00471DD0) {
         _driverDataMemoryPool = D_00471DD0;
     } else if (func_00159600(0x11) != func_00159600(0)) {
@@ -11212,8 +11212,8 @@ extern "C" void func_001B2120(igPsx2VisualContext* context) {
             n = 1;
         }
         igMemoryPool* pool = func_0014F6B0(list);
-        list->_data = (igPsx2BufEntry*)pool->vfuncCC(n, sizeof(igPsx2BufEntry));
-        list->_active = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        list->_data = (igPsx2BufEntry*)pool->allocZeroed(n, sizeof(igPsx2BufEntry));
+        list->_active = (unsigned short*)pool->allocZeroed(n, sizeof(unsigned short));
         list->_activeCapacity = n;
         list->_count = n;
         list->_activeCount = n;
@@ -11236,7 +11236,7 @@ extern "C" void func_001B2270(igPsx2VisualContext* context, int keep) {
                 if (list->_activeCount >= list->_activeCapacity) {
                     igMemoryPool* pool = func_0014F6B0(list);
                     list->_activeCapacity += 8;
-                    list->_active = (unsigned short*)pool->vfuncD4(list->_active, list->_activeCapacity * 2);
+                    list->_active = (unsigned short*)pool->reallocBlock(list->_active, list->_activeCapacity * 2);
                 }
                 list->_active[list->_activeCount] = id;
                 list->_activeCount++;
@@ -11270,7 +11270,7 @@ int igPsx2VisualContext::createRenderDestination(igRenderDestinationFormat* form
         memset(list->at(list->_count), 0, 4 * sizeof(igPsx2BufEntry));
         IG_REPORT_WARNING(D_0046EA04, D_00436A80, D_004353A0, list->_count);
         if (list->_activeCapacity < 4) {
-            list->_active = (unsigned short*)func_0014F6B0(list)->vfuncD4(list->_active, 4 * sizeof(unsigned short));
+            list->_active = (unsigned short*)func_0014F6B0(list)->reallocBlock(list->_active, 4 * sizeof(unsigned short));
             list->_activeCapacity = 4;
         }
         for (int i = 0; i < 4; i++) {
@@ -11309,7 +11309,7 @@ void igPsx2VisualContext::vfuncB4(int id) {
         if (list->_activeCount >= list->_activeCapacity) {
             igMemoryPool* pool = func_0014F6B0(list);
             list->_activeCapacity += 8;
-            list->_active = (unsigned short*)pool->vfuncD4(list->_active, list->_activeCapacity * 2);
+            list->_active = (unsigned short*)pool->reallocBlock(list->_active, list->_activeCapacity * 2);
         }
         list->_active[list->_activeCount] = id;
         list->_activeCount++;
@@ -11694,8 +11694,8 @@ extern "C" void func_001B3800(igPsx2VisualContext* context) {
             n = 1;
         }
         igMemoryPool* pool = func_0014F6B0(list);
-        list->_data = (igPsx2ClutSlot*)pool->vfuncCC(n, sizeof(igPsx2ClutSlot));
-        list->_free = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        list->_data = (igPsx2ClutSlot*)pool->allocZeroed(n, sizeof(igPsx2ClutSlot));
+        list->_free = (unsigned short*)pool->allocZeroed(n, sizeof(unsigned short));
         list->_freeCapacity = n;
         list->_count = n;
         list->_freeCount = n;
@@ -11743,7 +11743,7 @@ extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle) {
             if (list->_freeCount >= list->_freeCapacity) {
                 igMemoryPool* pool = func_0014F6B0(list);
                 list->_freeCapacity += 8;
-                list->_free = (unsigned short*)pool->vfuncD4(list->_free, list->_freeCapacity * 2);
+                list->_free = (unsigned short*)pool->reallocBlock(list->_free, list->_freeCapacity * 2);
             }
             list->_free[list->_freeCount] = handle;
             list->_freeCount++;
@@ -11762,7 +11762,7 @@ extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int arg) {
         memset(list->at(list->_count), 0, 4 * sizeof(igPsx2ClutSlot));
         IG_REPORT_WARNING(D_0046EA0C, D_00436A50, D_004353F0, list->_count);
         if (list->_freeCapacity < 4) {
-            list->_free = (unsigned short*)func_0014F6B0(list)->vfuncD4(list->_free, 4 * sizeof(unsigned short));
+            list->_free = (unsigned short*)func_0014F6B0(list)->reallocBlock(list->_free, 4 * sizeof(unsigned short));
             list->_freeCapacity = 4;
         }
         for (int i = 0; i < 4; i++) {
@@ -11862,8 +11862,8 @@ extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
 }
 
 /* Passes to igVisualContext's slot 0x08. */
-void igPsx2VisualContext::vfunc08(int arg) {
-    igVisualContext::vfunc08(arg);
+void igPsx2VisualContext::allocateFields(int arg) {
+    igVisualContext::allocateFields(arg);
 }
 
 #ifdef NON_MATCHING
@@ -11938,8 +11938,8 @@ void igPsx2VisualContext::setUp(int arg) {
             n = 1;
         }
         igMemoryPool* pool = func_0014F6B0(table);
-        table->_entries = (Ps2DListEntry**)pool->vfuncCC(n, sizeof(Ps2DListEntry*));
-        table->_free = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        table->_entries = (Ps2DListEntry**)pool->allocZeroed(n, sizeof(Ps2DListEntry*));
+        table->_free = (unsigned short*)pool->allocZeroed(n, sizeof(unsigned short));
         table->_freeCapacity = n;
         table->_count = n;
         table->_freeCount = n;
@@ -12344,7 +12344,7 @@ int igPsx2VisualContext::vfunc2F4() {
         memset(table->_entries + table->_count, 0, 4 * sizeof(Ps2DListEntry*));
         IG_REPORT_WARNING(D_0046EA14, D_00436A20, D_00435450, table->_count);
         if (table->_freeCapacity < 4) {
-            table->_free = (unsigned short*)func_0014F6B0(table)->vfuncD4(table->_free, 4 * sizeof(unsigned short));
+            table->_free = (unsigned short*)func_0014F6B0(table)->reallocBlock(table->_free, 4 * sizeof(unsigned short));
             table->_freeCapacity = 4;
         }
         for (int i = 0; i < 4; i++) {
@@ -13876,8 +13876,8 @@ extern "C" void func_001B8FF0(igPsx2VisualContext* context) {
             n = 1;
         }
         igMemoryPool* pool = func_0014F6B0(list);
-        list->_data = (igPsx2LightEntry*)pool->vfuncCC(n, sizeof(igPsx2LightEntry));
-        list->_active = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        list->_data = (igPsx2LightEntry*)pool->allocZeroed(n, sizeof(igPsx2LightEntry));
+        list->_active = (unsigned short*)pool->allocZeroed(n, sizeof(unsigned short));
         list->_activeCapacity = n;
         list->_count = n;
         list->_activeCount = n;
@@ -13893,7 +13893,7 @@ extern "C" void func_001B8FF0(igPsx2VisualContext* context) {
     context->_currentMaterial = material;
     func_001BA280((igPsx2Material*)context->_currentMaterial);
     D_00471EC0 = context->vfunc8C(9);
-    D_00471EC8 = (int*)ig_visual_context_get_internal_memory_pool(context)->vfuncC4(D_00471EC0 * sizeof(int));
+    D_00471EC8 = (int*)ig_visual_context_get_internal_memory_pool(context)->allocDefault(D_00471EC0 * sizeof(int));
     for (int i = 0; i < D_00471EC0; i++) {
         D_00471EC8[i] = -1;
     }
@@ -13957,7 +13957,7 @@ int igPsx2VisualContext::vfunc128(IG_GFX_LIGHT_TYPE type) {
         memset(list->at(list->_count), 0, 4 * sizeof(igPsx2LightEntry));
         IG_REPORT_WARNING(D_0046EA20, D_004369F0, D_00435710, list->_count);
         if (list->_activeCapacity < 4) {
-            list->_active = (unsigned short*)func_0014F6B0(list)->vfuncD4(list->_active, 4 * sizeof(unsigned short));
+            list->_active = (unsigned short*)func_0014F6B0(list)->reallocBlock(list->_active, 4 * sizeof(unsigned short));
             list->_activeCapacity = 4;
         }
         for (int i = 0; i < 4; i++) {
@@ -13998,7 +13998,7 @@ void igPsx2VisualContext::vfunc12C(int lightId) {
                 if (list->_activeCount >= list->_activeCapacity) {
                     igMemoryPool* pool = func_0014F6B0(list);
                     list->_activeCapacity += 8;
-                    list->_active = (unsigned short*)pool->vfuncD4(list->_active, list->_activeCapacity * 2);
+                    list->_active = (unsigned short*)pool->reallocBlock(list->_active, list->_activeCapacity * 2);
                 }
                 list->_active[list->_activeCount] = lightId;
                 list->_activeCount++;
@@ -16139,7 +16139,7 @@ extern "C" void ig_ps2_particle_set_texcoords(Ps2ParticleFormat* format, unsigne
    layer's particle data and moves the CPU particles' positions, colours, sizes and texture
    coordinates into it, then frees the CPU particle array. */
 extern "C" int func_001BEC20(igPsx2ParticleArray* array) {
-    array->_ps2ParticleFormat = func_00160E30(array)->vfuncC4(0x3C);
+    array->_ps2ParticleFormat = func_00160E30(array)->allocDefault(0x3C);
     Ps2ParticleFormat* format = (Ps2ParticleFormat*)array->_ps2ParticleFormat;
     format->_position = array->_particleFormat->_position;
     format->_color = array->_particleFormat->_color;
@@ -16201,7 +16201,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BEC20);
 /* Copies the hardware particles back into a software array (alch285). */
 void igPsx2ParticleArray::vfunc48(igMetaObject* meta) {
     if (_hardwareSupport) {
-        float* array = (float*)func_00160E30(this)->vfuncC4(_particleDataSize * _maxNum);
+        float* array = (float*)func_00160E30(this)->allocDefault(_particleDataSize * _maxNum);
         for (unsigned int i = 0; i < _maxNum; i++) {
             igParticle* src = (igParticle*)vfunc60(i);
             igParticle* dst = (igParticle*)((char*)array + i * _particleDataSize);
@@ -16749,7 +16749,7 @@ extern "C" void func_001C1090(igPsx2VisualContext* context, int arg) {
         do {
             next = node->_next;
             igRef<igObject>::release(node->_object);
-            ig_visual_context_get_statistics_memory_pool(context)->vfuncF4(node);
+            ig_visual_context_get_statistics_memory_pool(context)->freeBlock(node);
         } while (next != NULL);
     }
     context->_unknown610 = NULL;
@@ -16787,7 +16787,7 @@ extern "C" void func_001C25B0(igPsx2VisualContext* context) {
     func_0016B000(number, 0, D_004346F8);
     insertString(name, number->_buffer, name->_length, number->_length);
     while ((section = func_00165E70(registry, name->_buffer ? name->_buffer : D_003F0408, 0)) != -1) {
-        igPsx2ContextNode* node = (igPsx2ContextNode*)ig_visual_context_get_statistics_memory_pool(context)->vfuncC4(0x3C0);
+        igPsx2ContextNode* node = (igPsx2ContextNode*)ig_visual_context_get_statistics_memory_pool(context)->allocDefault(0x3C0);
         if (!node) {
             break;
         }
@@ -16881,8 +16881,8 @@ extern "C" void func_001C2AB0(igPsx2VisualContext* context) {
             n = 1;
         }
         igMemoryPool* pool = func_0014F6B0(list);
-        list->_data = (igPsx2TexEntry*)pool->vfuncCC(n, sizeof(igPsx2TexEntry));
-        list->_free = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        list->_data = (igPsx2TexEntry*)pool->allocZeroed(n, sizeof(igPsx2TexEntry));
+        list->_free = (unsigned short*)pool->allocZeroed(n, sizeof(unsigned short));
         list->_freeCapacity = n;
         list->_count = n;
         list->_freeCount = n;
@@ -17383,7 +17383,7 @@ void igPsx2VisualContext::freeTexture(int texture) {
         if (list->_freeCount >= list->_freeCapacity) {
             igMemoryPool* pool = func_0014F6B0(list);
             list->_freeCapacity += 8;
-            list->_free = (unsigned short*)pool->vfuncD4(list->_free, list->_freeCapacity * 2);
+            list->_free = (unsigned short*)pool->reallocBlock(list->_free, list->_freeCapacity * 2);
         }
         list->_free[list->_freeCount] = texture;
         list->_freeCount++;
@@ -17789,7 +17789,7 @@ int igPsx2VertexArray1_1::vfunc58(unsigned int* format, int count, int access, i
     _vertexFormat = *format;
     _vtype = 0;
     _usageFlags = access;
-    _vdata = (void**)func_00160E30(this)->vfuncCC(0x13, 4);
+    _vdata = (void**)func_00160E30(this)->allocZeroed(0x13, 4);
     size += 0x13 * 4;
     size += func_001A7940(this);
     unsigned char units = (*format & 0xF0) >> 4;
@@ -18363,7 +18363,7 @@ extern "C" void func_001C7C60() {
 
 /* Before saving: copies a configured stream's render list into a new 16-aligned DMA buffer (for
    write or write-once access) and keeps the buffer's header. */
-void igPsx2VertexStream::vfunc38() {
+void igPsx2VertexStream::writeFilePreProcess() {
     if (_isConfigured && _renderListHandle) {
         if ((_accessMode == 3 || _accessMode == 2) && !_dmaBuffer) {
             _dmaBuffer = (unsigned char*)func_0014F460(func_00244D50(_renderListHandle), 0x10);
@@ -18558,7 +18558,7 @@ extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendInd
             func_0013A480(seqList, found + 1, 8);
         }
         ((long*)seqList->_data)[found] = D_003F39C0;
-        *verts = func_00160E30(array)->vfuncC4(array->_numVerts * sizeof(igVec3f));
+        *verts = func_00160E30(array)->allocDefault(array->_numVerts * sizeof(igVec3f));
         igPointerList* list = array->_pBlendedVertsList;
         int index = list->getCount();
         if (index < list->getCapacity()) {
@@ -18568,7 +18568,7 @@ extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendInd
         }
         ((void**)list->_data)[index] = *verts;
         if (*format & 2) {
-            *norms = func_00160E30(array)->vfuncC4(array->_numVerts * sizeof(igVec3f));
+            *norms = func_00160E30(array)->allocDefault(array->_numVerts * sizeof(igVec3f));
             igPointerList* normList = array->_pBlendedNormsList;
             int normIndex = normList->getCount();
             if (normIndex < normList->getCapacity()) {

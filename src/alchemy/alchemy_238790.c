@@ -1409,7 +1409,7 @@ void igDataPump::readFilePostProcess() {
 }
 
 /* Slot 0x34: empty. */
-void igDataPump::vfunc34() {
+void igDataPump::writeObjectPreProcess() {
 }
 
 /* Slot 0x54: returns the meta-field of `_tmp`, the float this interface computes. */

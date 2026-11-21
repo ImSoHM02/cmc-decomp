@@ -1100,7 +1100,7 @@ extern "C" void *func_00340680(void) {
 
 /* Passes slot 0x30 on to igObject's own (reset). */
 extern "C" void func_00340690(ssExBlendFunctionAttr *self, bool reset) {
-    self->igObject::vfunc30(reset);
+    self->igObject::resetFields(reset);
 }
 
 #ifdef NON_MATCHING

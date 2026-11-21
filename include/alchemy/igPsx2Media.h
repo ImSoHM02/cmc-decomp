@@ -20,7 +20,7 @@ class igStringObj;
 class igPsx2Media : public igMedia {
 public:
     IG_DECLARE_META(igPsx2Media)
-    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual int vfunc54(); /* 0x54 hand: twins1, alch110, the class's vtable fills this slot (func_00189980) */
     virtual void vfunc58(int index); /* 0x58 hand: twins1, alch110, the class's vtable fills this slot (func_00189AC0) */
     virtual igResult vfunc5C(int index, const igStringRef& name, int mode); /* 0x5C hand: twins1, alch110, the class's vtable fills this slot (func_00189F30) */
@@ -31,8 +31,8 @@ public:
     virtual int vfunc70(void* handle, int offset, int whence); /* 0x70 hand: twins1, alch110, the class's vtable fills this slot (func_0018A5D0) */
     virtual int vfunc74(void* handle); /* 0x74 hand: twins1, alch93, the class's vtable fills this slot (func_0018A6A0) */
     virtual int vfunc78(const char* name, int length); /* 0x78 override; signature from igMedia */ /* hand: alch10, rename11 */
-    virtual void vfunc08(int arg); /* 08: func_001896C0 (vtab2) */ /* hand: rename11 */
-    virtual void vfunc0C(); /* 0C: func_001897A0 (vtab2) */
+    virtual void allocateFields(int arg); /* 08: func_001896C0 (vtab2) */ /* hand: rename11 */
+    virtual void deallocateFields(); /* 0C: func_001897A0 (vtab2) */
     virtual void setUp(int arg); /* 20: func_00189800 (vtab2) */
     unsigned char* _headAndTailBuffer; /* 0x08 igMemoryRefMetaField of igUnsignedCharMetaField */
     igRef<igPsx2IopRpcConnection> _connection; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
@@ -46,7 +46,7 @@ public:
 };
 
 /* hand: sig31. The device mode (0x470C80): 0 reads files from "host0:", any other value from
-   "cdrom0:" (func_00187EB0, igPsx2Media::vfunc30); the game sets 2 with the ALCHEMY.INI path
+   "cdrom0:" (func_00187EB0, igPsx2Media::resetFields); the game sets 2 with the ALCHEMY.INI path
    (alchemy_set_ini_path). */
 extern "C" int D_00470C80;
 

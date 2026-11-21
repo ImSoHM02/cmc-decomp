@@ -106,21 +106,21 @@ igObjectRef arkRegister__11igSceneInfoFv(void);
 igObjectRef ig_geometry_ark_register(void);
 igMetaObject *ig_particle_array_get_static_meta(void);
 igMetaObject *ig_geometry_get_static_meta(void);
-void vfunc30__15igParticleArrayFb(ParticleArray *self);
+void resetFields__15igParticleArrayFb(ParticleArray *self);
 UnkTraversalHolder *ig_common_traversal_instantiate_from_pool(int arg);
 void func_00201A90(igAttrStackManager *stack, igTimeAttr *attr);
 void func_00201B60(igAttrStackManager *stack, igTimeAttr *attr);
 int func_00209FF0(UnkTimeTraversal *traversal, ParticleTimer *timer);
-void vfunc30__6igNodeFb(ParticleTimer *self);
+void resetFields__6igNodeFb(ParticleTimer *self);
 void func_0022AF20(igObjectPool *pool, igObject *(*instantiate)(void *memoryPool));
 void func_0022EC60(igTraversalFunctionList *list, igMetaObject *meta,
                    int (*function)(UnkTimeTraversal *, ParticleTimer *));
 igTimeAttr *instantiateFromPool__10igTimeAttrFP12igMemoryPool(void *memoryPool);
 void *memset(void *dst, int value, unsigned int size);
 
-void vfunc30__12ParticleInfoFb(ParticleInfo *self, bool reset);
-void vfunc30__13ParticleTimerFb(ParticleTimer *self);
-void vfunc30__13ParticleArrayFb(ParticleArray *self);
+void resetFields__12ParticleInfoFb(ParticleInfo *self, bool reset);
+void resetFields__13ParticleTimerFb(ParticleTimer *self);
+void resetFields__13ParticleArrayFb(ParticleArray *self);
 int func_003D69C0(UnkTimeTraversal *traversal, ParticleTimer *timer);
 int func_003D69D0(ParticleTimer *self, UnkTimeTraversal *traversal);
 
@@ -354,8 +354,8 @@ igMetaObject *ParticleInfo::getMeta() {
 
 /* ParticleInfo's slot 0x30: the base's, then (when asked) clears the curve points and the
  * control counts. */
-void vfunc30__12ParticleInfoFb(ParticleInfo *self, bool reset) {
-    self->igSceneInfo::vfunc30(reset);
+void resetFields__12ParticleInfoFb(ParticleInfo *self, bool reset) {
+    self->igSceneInfo::resetFields(reset);
     if (reset) {
         memset(self->_points, 0, sizeof(self->_points));
         memset(self->_numControls, 0, sizeof(self->_numControls));
@@ -368,8 +368,8 @@ igMetaObject *ParticleTimer::getMeta() {
 
 /* ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function
  * func_003D69C0 for ParticleTimer with the traversal ig_common_traversal_instantiate_from_pool returns. */
-void vfunc30__13ParticleTimerFb(ParticleTimer *self) {
-    vfunc30__6igNodeFb(self);
+void resetFields__13ParticleTimerFb(ParticleTimer *self) {
+    resetFields__6igNodeFb(self);
     igRef<UnkTraversalHolder> traversal(ig_common_traversal_instantiate_from_pool(0), igTakeReference());
     igTraversalFunctionList *list = traversal._ptr->_travProcs;
 
@@ -381,8 +381,8 @@ igMetaObject *ParticleArray::getMeta() {
 }
 
 /* ParticleArray's slot 0x30: the base's, then the particle data size (0xA0 bytes). */
-void vfunc30__13ParticleArrayFb(ParticleArray *self) {
-    vfunc30__15igParticleArrayFb(self);
+void resetFields__13ParticleArrayFb(ParticleArray *self) {
+    resetFields__15igParticleArrayFb(self);
     self->_particleDataSize = 0xA0;
 }
 

@@ -53,17 +53,17 @@ public:
     virtual unsigned long getAllocedBytes(); /* 0xB4 */ /* hand: alch20 */
     virtual unsigned long getAllocedBytesWithOverhead(); /* 0xB8 */ /* hand: alch20 */
     virtual unsigned long vfuncBC(); /* 0xBC */ /* hand: alch20 */
-    virtual void* vfuncC0(); /* 0xC0 */ /* hand: alch20 */
-    virtual void* vfuncC4(unsigned int size); /* 0xC4 */ /* hand: alch20 */
+    virtual void* allocElement(); /* 0xC0 */ /* hand: alch20 */
+    virtual void* allocDefault(unsigned int size); /* 0xC4 */ /* hand: alch20 */
     virtual void* alloc(unsigned int size, unsigned short align); /* 0xC8 */ /* hand: igref1 */
-    virtual void* vfuncCC(unsigned int count, unsigned int size); /* 0xCC */ /* hand: alch33 */
-    virtual void* vfuncD0(unsigned int count, unsigned int size, unsigned short alignment); /* 0xD0 */ /* hand: alch33 */
-    virtual void* vfuncD4(void* block, unsigned int size); /* 0xD4 */ /* hand: alch20 */
-    virtual void* vfuncD8(void* block, unsigned int size, unsigned short alignment); /* 0xD8 */ /* hand: alch20 */
-    virtual igResult vfuncE4(unsigned short count, unsigned int* sizes, void** blocks); /* hand: alch234 */
-    virtual igResult vfuncE8(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments); /* hand: alch20 */ /* hand: alch234 */
-    virtual void vfuncEC(unsigned int count, void** blocks); /* 0xEC free of a block list; signature from the overrides (alch226) */
-    virtual void vfuncF4(void* block); /* 0xF4 */ /* hand: alch20 */
+    virtual void* allocZeroed(unsigned int count, unsigned int size); /* 0xCC */ /* hand: alch33 */
+    virtual void* allocZeroed(unsigned int count, unsigned int size, unsigned short alignment); /* 0xD0 */ /* hand: alch33 */
+    virtual void* reallocBlock(void* block, unsigned int size); /* 0xD4 */ /* hand: alch20 */
+    virtual void* reallocBlock(void* block, unsigned int size, unsigned short alignment); /* 0xD8 */ /* hand: alch20 */
+    virtual igResult allocBlocks(unsigned short count, unsigned int* sizes, void** blocks); /* hand: alch234 */
+    virtual igResult allocBlocks(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments); /* hand: alch20 */ /* hand: alch234 */
+    virtual void freeBlocks(unsigned int count, void** blocks); /* 0xEC free of a block list; signature from the overrides (alch226) */
+    virtual void freeBlock(void* block); /* 0xF4 */ /* hand: alch20 */
     virtual int vfunc138(); /* 0x138 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual unsigned int vfunc13C(void* block); /* 0x13C */ /* hand: alch39 */
     virtual bool vfunc140(void* block); /* 0x140 */ /* hand: sig16 */

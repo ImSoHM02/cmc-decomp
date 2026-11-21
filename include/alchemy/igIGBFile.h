@@ -26,7 +26,7 @@ class igObjectList;
 class igIGBFile : public igDirectory {
 public:
     IG_DECLARE_META(igIGBFile)
-    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */
     virtual void vfunc60(char* place); /* 0x60: sets the read place (alch125) */
     virtual char* vfunc64(); /* 0x64: the current read place */ /* hand: alch64 */
     virtual int vfunc68(const char* fileName); /* 0x68 write the named file: _count on success, 0 on a failure (alch390) */ /* hand: rename39 */
@@ -36,7 +36,7 @@ public:
     virtual igResult vfunc78(); /* 0x78: makes the directory concrete */ /* hand: alch80 */
     virtual igResult vfunc7C(); /* 0x7C */ /* hand: alch93 */
     virtual int vfunc80(); /* 0x80 returns 1 (calls each igDirEntry's 0x94 with the file) */ /* hand: rename25 */
-    virtual void vfunc0C(); /* 0C: func_0014B660 (vtab2) */
+    virtual void deallocateFields(); /* 0C: func_0014B660 (vtab2) */
     int _majorVersion; /* 0x44 igIntMetaField */
     int _minorVersion; /* 0x48 igIntMetaField */
     int _chunkPlace; /* 0x4C igIntMetaField */

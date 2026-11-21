@@ -4758,8 +4758,8 @@ igMetaObject* igAttr::getMeta() {
 
 /* Slot 0x30: igObject's 0x30, then copies the class's attribute index (meta `_id`) into
    `_cachedAttrIndex`. */
-void igAttr::vfunc30(bool reset) {
-    igObject::vfunc30(reset);
+void igAttr::resetFields(bool reset) {
+    igObject::resetFields(reset);
     _cachedAttrIndex = getMeta()->_id;
 }
 
@@ -4846,15 +4846,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FC20);
 
 extern "C" int func_00161F10(igObjectList* list, igObject* object);
 
-/* Adds meta to the pool's non-sharable list once (igAttrPool::vfunc30 calls it for four classes). */
+/* Adds meta to the pool's non-sharable list once (igAttrPool::resetFields calls it for four classes). */
 extern "C" void func_0010FC50(igAttrPool* pool, igMetaObject* meta) {
     func_00161F10(pool->_nonSharableMetaList, meta);
 }
 
 #ifdef NON_MATCHING
 /* Puts the four attribute classes that are never shared in the pool's non-sharable list. */
-void igAttrPool::vfunc30(bool reset) {
-    igObject::vfunc30(reset);
+void igAttrPool::resetFields(bool reset) {
+    igObject::resetFields(reset);
     igMetaObject* metas[4];
     new (metas) igMetaObject*[4]();
     if (!igTextureBindAttr::_Meta || !igTextureBindAttr::_Meta->isRegistered()) {
@@ -4878,7 +4878,7 @@ void igAttrPool::vfunc30(bool reset) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc30__10igAttrPoolFb);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", resetFields__10igAttrPoolFb);
 #endif
 
 /* The context's blend-equation extension, looked up on the first read-back (0x46F2C0). */
@@ -6752,7 +6752,7 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
         if (list->find(attr) != -1 || findObject(attrName)) {
             result = func_00145B40(file, this, attrName, object);
         }
-        pool->vfuncF4(attrName);
+        pool->freeBlock(attrName);
     } else {
         igRef<igImage> image(igDynamicCast<igImage>(ref));
         if (D_0046F328 == NULL) {
@@ -6763,11 +6763,11 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
             igRef<igTextureAttr> owner((igTextureAttr*)func_00162050(_textureList, D_0046F328, image));
             if (owner) {
                 desc = owner->vfunc8C(1, pool);
-                name = (char*)pool->vfuncC4(strlen(desc) + 1 + strlen(D_003ED758));
+                name = (char*)pool->allocDefault(strlen(desc) + 1 + strlen(D_003ED758));
                 sprintf(name, D_00426358, D_003ED758, desc);
                 result = func_00145B40(file, this, name, object);
-                pool->vfuncF4(name);
-                pool->vfuncF4(desc);
+                pool->freeBlock(name);
+                pool->freeBlock(desc);
             }
         }
     }
@@ -6785,7 +6785,7 @@ igRef<igTextureAttr> igTextureInfo::vfunc5C(igTextureAttr** attr) {
         func_00161B00(_textureList, *attr);
         texture = *attr;
     }
-    g_default_mem_pool->vfuncF4(name);
+    g_default_mem_pool->freeBlock(name);
     return texture;
 }
 
@@ -7569,8 +7569,8 @@ igMetaObject* igAttrList::getMeta() {
 }
 
 /* Slot 0x34: runs slot 0x44 (shrinks the storage to the count). */
-void igObjectList::vfunc34() {
-    vfunc44();
+void igObjectList::writeObjectPreProcess() {
+    clean();
 }
 
 /* Slot 0x50: returns igObjectList's meta object. */
@@ -7584,8 +7584,8 @@ igMetaObject* igNonRefCountedAttrList::getMeta() {
 }
 
 /* Slot 0x34: runs slot 0x44 (shrinks the storage to the count). */
-void igNonRefCountedObjectList::vfunc34() {
-    vfunc44();
+void igNonRefCountedObjectList::writeObjectPreProcess() {
+    clean();
 }
 
 /* Slot 0x50: returns igNonRefCountedObjectList's meta object. */

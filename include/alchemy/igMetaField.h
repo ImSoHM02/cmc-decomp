@@ -68,7 +68,7 @@ public:
     virtual igStringRef vfuncDC(void* value, int arg); /* 0xDC */ /* hand: alch20 */
     virtual igStringRef vfuncE0(void* value, int count, int arg, const char* separator, int width); /* 0xE0 */ /* hand: sig20, provisional (bodies only): string of count values; separator and width from the igRefMetaField override */
     virtual int vfuncE4(const char* string, void* value, int count, int arg); /* 0xE4 */ /* hand: sig20, provisional (bodies only): parses count values through 0xD8, returns the characters read */
-    virtual void vfunc3C(); /* 3C: func_0015D290 (vtab2) */
+    virtual void readObjectPostProcess(); /* 3C: func_0015D290 (vtab2) */
     int _offset; /* 0x08 igIntMetaField */
     igStringRef _fieldName; /* 0x0C igStringMetaField (hand: twins1, counted string) */
     short _typeIndex; /* 0x10 igShortMetaField */

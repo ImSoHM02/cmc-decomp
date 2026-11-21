@@ -10,11 +10,11 @@ class igImage;
 /* ParticleInfo: meta 0x0050AA40, size 0x3F8, registered by arkRegister__12ParticleInfoFv.
    vtable 0x0046E480 (21 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
-     0x30: vfunc30__12ParticleInfoFb  0x50: func_003D5DC0
+     0x30: resetFields__12ParticleInfoFb  0x50: func_003D5DC0
 */
 class ParticleInfo : public igSceneInfo {
 public:
-    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     static igMetaObject* _Meta; /* 0x0050AA40 (game3) */ /* hand: game3 */
     virtual igMetaObject* getMeta(); /* 0x50, at 0x003D5DC0 (game3) */ /* hand: game3 */
     float _points[192]; /* 0x40 igFloatArrayMetaField */

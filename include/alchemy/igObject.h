@@ -21,8 +21,8 @@ class igMetaEnum;
    named vfuncXX__8igObject...): all empty but 0x18 and 0x1C. */
 class igObject {
 public:
-    virtual void vfunc08(int arg); /* 0x08 allocateFields (avname3): run with 1 after the meta fields' construct pass on a new object (func_0015F790), with 0 on a read one (func_0015F110); overrides allocate what their own fields point to */ /* hand: rename11 */
-    virtual void vfunc0C(); /* 0x0C deallocateFields (avname3): run first by func_0015F9B0, before the meta fields' destruct pass, mirroring 0x08; overrides free what their 0x08 allocated */
+    virtual void allocateFields(int arg); /* 0x08 allocateFields (avname3): run with 1 after the meta fields' construct pass on a new object (func_0015F790), with 0 on a read one (func_0015F110); overrides allocate what their own fields point to */ /* hand: rename11 */
+    virtual void deallocateFields(); /* 0x0C deallocateFields (avname3): run first by func_0015F9B0, before the meta fields' destruct pass, mirroring 0x08; overrides free what their 0x08 allocated */
     virtual void vfunc10(igObject* source); /* 0x10 empty; func_001604D0 (deep copy) calls it with the source after the fields */ /* hand: rename12 */
     virtual void vfunc14(igObject* source); /* 0x14 empty; func_001605A0 (shallow copy) calls it with the source after the fields */ /* hand: rename12 */
     virtual bool vfunc18(igObject* other); /* 0x18 returns true; func_00160650 ends with it after comparing the fields (hand: alchfix1, rename45) */
@@ -38,12 +38,12 @@ public:
     virtual void destruct(); /* 0x2C destruct: run by ig_object_release after 0x24, before the fields are freed, on read objects too; overrides drop owned references and context data, igMemoryPool unregisters itself, igThread frees its stack */
     /* 0x30: ParticleInfo's override clears its curves when `reset` is set and calls
        this one first (hand: alchfix1) */
-    virtual void vfunc30(bool reset); /* 0x30 resetFields (avname3): run with true after the fields are reset to their defaults (func_0015F840, func_0015F8E0), with false after a read (func_0015F110); overrides set the fields the meta does not reset */
-    virtual void vfunc34(); /* 0x34 writeObjectPreProcess (avname3): run by func_0015FBB0 just before an object is written to an IGB file; the lists trim their storage (0x44) */
-    virtual void vfunc38(); /* 0x38 writeFilePreProcess (avname3): run on an object added to an IGB file when the directory's _autoWriteFilePreProcessState is set */
-    virtual void vfunc3C(); /* 0x3C readObjectPostProcess (avname3): run at the end of func_0015FD50 and func_00160060, once the object's fields are read */
+    virtual void resetFields(bool reset); /* 0x30 resetFields (avname3): run with true after the fields are reset to their defaults (func_0015F840, func_0015F8E0), with false after a read (func_0015F110); overrides set the fields the meta does not reset */
+    virtual void writeObjectPreProcess(); /* 0x34 writeObjectPreProcess (avname3): run by func_0015FBB0 just before an object is written to an IGB file; the lists trim their storage (0x44) */
+    virtual void writeFilePreProcess(); /* 0x38 writeFilePreProcess (avname3): run on an object added to an IGB file when the directory's _autoWriteFilePreProcessState is set */
+    virtual void readObjectPostProcess(); /* 0x3C readObjectPostProcess (avname3): run at the end of func_0015FD50 and func_00160060, once the object's fields are read */
     virtual void readFilePostProcess(); /* 0x40 readFilePostProcess (avname2): run on each object of a read IGB file by the file's post-process (igIGBFile 0x70, func_0014BCF0, igObjectDirEntry 0x84), which the file's _readFilePostProcessedState and _autoReadFilePostProcessState gate; overrides derive state from the read fields */
-    virtual void vfunc44(); /* 0x44 clean (avname3): the one slot the *ListNoClean classes override (empty); igTDataList trims its storage to the count; run before a copy, a dump, a write and the release */
+    virtual void clean(); /* 0x44 clean (avname3): the one slot the *ListNoClean classes override (empty); igTDataList trims its storage to the count; run before a copy, a dump, a write and the release */
     virtual void vfunc48(igMetaObject* meta); /* 0x48 called with a class _Meta like 0x4C (igVertexArray1_1::vfuncE0 on the new array and on this); no override reads it */ /* hand: sig15 */
     virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: sig3, overrides compare meta with a class _Meta */
     virtual igMetaObject* getMeta(); /* 0x50 */
@@ -102,7 +102,7 @@ extern const igTakeReference igTakeOver;
    game2): with them one class gives both destructor shapes the binary has. A temporary whose
    address escaped (the register routine's result in every registration function) re-reads the
    pointer before the call; a local keeps it in a register (alch1's arkRegister copies,
-   vfunc30__13ParticleTimerFb). A destructor reading _ptr itself re-reads both under 2.3, and caching _ptr in
+   resetFields__13ParticleTimerFb). A destructor reading _ptr itself re-reads both under 2.3, and caching _ptr in
    a local caches both. The extra inline level needs -inline level=4 for an Alchemy destructor
    chain (instantiateVtable: class, member igRef, release). */
 template <class T> class igRef {
@@ -116,7 +116,7 @@ public:
          set from a creating call (instantiateFromPool, func_0011A840, ig_common_traversal_instantiate_from_pool) is never
          counted. Under 3.0b52 the empty tag is the zero byte Alchemy stores to a stack
          temporary in that call's delay slot (alch2, alchfix1; 25 instantiateFromPool calls,
-         init__23igPsx2ControllerManagerFP8igWindow); 2.3 emits nothing for it (vfunc30__13ParticleTimerFb).
+         init__23igPsx2ControllerManagerFP8igWindow); 2.3 emits nothing for it (resetFields__13ParticleTimerFb).
        The tag is written out at each take-over site: no counted initialisation in the original
        has the zero byte, and no zero-byte one is counted. Not every 3.0b52 take-over site
        stores the byte: func_0016DAA0's instantiateFromPool take-over stores none (ruling

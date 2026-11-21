@@ -24,7 +24,7 @@ public:
     virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch14 */
     virtual void tearDown(); /* 0x24 */ /* hand: alch9 */
-    virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual int getParentCount(); /* 0x54 */ /* hand: alch9 */
     virtual igNode* getParent(int index); /* 0x58 */ /* hand: alch9 */
     virtual bool hasChildren(); /* 0x5C whether the node has children (igGroup: _childList not empty) */ /* hand: alch9 */

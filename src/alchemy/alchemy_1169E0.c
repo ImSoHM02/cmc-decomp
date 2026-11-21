@@ -10570,8 +10570,8 @@ unsigned long igAliasMemoryPool::vfuncBC() {
 }
 
 /* Allocates one element (the pool's element size). */
-void* igAliasMemoryPool::vfuncC0() {
-    return vfuncC4(_elementSize);
+void* igAliasMemoryPool::allocElement() {
+    return allocDefault(_elementSize);
 }
 
 /* Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. */
@@ -10597,7 +10597,7 @@ extern "C" void* func_00134310(igAliasMemoryPool* pool, void* result) {
 }
 
 /* Allocates size bytes at the default alignment through slot 0x180. */
-void* igAliasMemoryPool::vfuncC4(unsigned int size) {
+void* igAliasMemoryPool::allocDefault(unsigned int size) {
     return vfunc180(0, size, _alignment);
 }
 
@@ -10607,7 +10607,7 @@ void* igAliasMemoryPool::alloc(unsigned int size, unsigned short align) {
 }
 
 /* Allocates a zeroed array of count elements at the default alignment. */
-void* igAliasMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
+void* igAliasMemoryPool::allocZeroed(unsigned int count, unsigned int size) {
     unsigned int total = count * size;
     void* block = vfunc180(NULL, total, _alignment);
     if (block != NULL && total != 0) {
@@ -10617,7 +10617,7 @@ void* igAliasMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
 }
 
 /* Allocates a zeroed, aligned array of count elements. */
-void* igAliasMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) {
+void* igAliasMemoryPool::allocZeroed(unsigned int count, unsigned int size, unsigned short alignment) {
     unsigned int total = count * size;
     void* block = vfunc180(NULL, total, alignment);
     if (block != NULL && total != 0) {
@@ -10627,41 +10627,41 @@ void* igAliasMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned
 }
 
 /* Reallocates a block to size bytes at the default alignment through slot 0x180. */
-void* igAliasMemoryPool::vfuncD4(void* block, unsigned int size) {
+void* igAliasMemoryPool::reallocBlock(void* block, unsigned int size) {
     return vfunc180(block, size, _alignment);
 }
 
 /* Reallocates a block to size bytes at the given alignment through slot 0x180. */
-void* igAliasMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
+void* igAliasMemoryPool::reallocBlock(void* block, unsigned int size, unsigned short alignment) {
     return vfunc180(block, size, alignment);
 }
 
 /* Passes a block-list allocation straight to the aliased pool, without counting it here; fails
    without one. */
-igResult igAliasMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
+igResult igAliasMemoryPool::allocBlocks(unsigned short count, unsigned int* sizes, void** blocks) {
     if (_aliasedMemoryPool) {
-        return _aliasedMemoryPool->vfuncE4(count, sizes, blocks);
+        return _aliasedMemoryPool->allocBlocks(count, sizes, blocks);
     }
     return D_0042B278;
 }
 
-igResult igAliasMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, void** blocks,
+igResult igAliasMemoryPool::allocBlocks(unsigned short count, unsigned int* sizes, void** blocks,
                                      unsigned short* alignments) {
     if (_aliasedMemoryPool) {
-        return _aliasedMemoryPool->vfuncE8(count, sizes, blocks, alignments);
+        return _aliasedMemoryPool->allocBlocks(count, sizes, blocks, alignments);
     }
     return D_0042B278;
 }
 
 /* Passes a block-list free straight to the aliased pool, when there is one. */
-void igAliasMemoryPool::vfuncEC(unsigned int count, void** blocks) {
+void igAliasMemoryPool::freeBlocks(unsigned int count, void** blocks) {
     if (_aliasedMemoryPool) {
-        _aliasedMemoryPool->vfuncEC(count, blocks);
+        _aliasedMemoryPool->freeBlocks(count, blocks);
     }
 }
 
 /* Frees a block through slot 0x180 (size -1). */
-void igAliasMemoryPool::vfuncF4(void* block) {
+void igAliasMemoryPool::freeBlock(void* block) {
     vfunc180(block, -1, _alignment);
 }
 
@@ -10776,7 +10776,7 @@ void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short
             } else {
                 func_001523A0(block, this);
             }
-            _aliasedMemoryPool->vfuncF4(block);
+            _aliasedMemoryPool->freeBlock(block);
             break;
         }
         if (_allocedBytes + (int)size > _maxSize) {
@@ -10793,7 +10793,7 @@ void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short
                     _allocedBytes -= blockSize;
                     _nFrees++;
                 }
-                result = _aliasedMemoryPool->vfuncD8(block, size, alignment);
+                result = _aliasedMemoryPool->reallocBlock(block, size, alignment);
             }
         } else if (_aliasedMemoryPool) {
             result = _aliasedMemoryPool->alloc(size, alignment);
@@ -10984,9 +10984,9 @@ struct igNamedPoolRecord {
 class igNamedPoolTable : public igObject {
 public:
     virtual igMetaObject* getMeta(); /* 0x50 returns D_0046FAE8 (alch242) */
-    virtual void vfunc0C();
-    virtual void vfunc30(bool reset);
-    virtual void vfunc44();
+    virtual void deallocateFields();
+    virtual void resetFields(bool reset);
+    virtual void clean();
     virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */ /* func_00154050 */ /* hand: rename47 */
     virtual igMemoryPool* vfunc58(const char* name); /* 0x58 func_00154110 */ /* hand: rename47 */
     virtual void vfunc5C(int index, igMemoryPool* pool); /* 0x5C func_00154220: func_00155C00 passes (0, pool) and (3, pool) (alch331) */ /* hand: rename47 */
@@ -11571,7 +11571,7 @@ extern "C" void func_00136910(igArkCore* core) {
         igMetaObject* meta = (igMetaObject*)core->_metaObjectList->_data[i];
         __internalObjectList* children = ig_meta_object_get_children(meta);
         if (children) {
-            children->vfunc44();
+            children->clean();
             children->tearDown();
             igRef<igObject>::release(meta->_children);
             meta->_children = NULL;
@@ -12768,7 +12768,7 @@ igContextExt* igContext::vfunc60(const char* name) {
     if (ext == NULL) {
         ext = (igContextExt*)func_0015D620(meta, func_00160E30(this));
         if (ext != NULL) {
-            if (!ext->vfunc68(this)) {
+            if (!ext->canAttachToContext(this)) {
                 igObjectRef::release(ext);
                 ext = NULL;
             } else {
@@ -12784,7 +12784,7 @@ igContextExt* igContext::vfunc60(const char* name) {
 void igContextExt::attachToContext(igContext* context) {
 }
 
-int igContextExt::vfunc68(igContext* context) {
+int igContextExt::canAttachToContext(igContext* context) {
     return 1;
 }
 
@@ -13355,10 +13355,10 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
     }
     /* the game tests object again here and before ig_object_dir_entry_set_type_meta */
     if (object) {
-        object->vfunc44();
+        object->clean();
         if (ig_object_is_of_type(dir, igIGBFile::_Meta)) {
             if (dir->_autoWriteFilePreProcessState == true) {
-                object->vfunc38();
+                object->writeFilePreProcess();
             }
             igMetaObject* (*proxy)() = object->getMeta()->_writeProxy;
             if (proxy) {
@@ -15447,7 +15447,7 @@ extern "C" int func_0016C8A0(igStringTable* table, const char* string);
 
 /* Clears the tag and class name, takes the filter flags from the ark core, resets the name table
    and stores the offsets of the event, marker, notification type and notification code names. */
-void igEventTracker::vfunc30(bool reset) {
+void igEventTracker::resetFields(bool reset) {
     int i;
     _eventTag[0] = 0;
     _eventTag[255] = 0;
@@ -16337,7 +16337,7 @@ extern "C" igResult func_00148140(igIGBFile* file) {
         file->imf->vfuncC8(header, 12);
     }
     file->_file->vfunc6C(header, 4, 12);
-    file->_temporaryMemoryPool->vfuncF4(header);
+    file->_temporaryMemoryPool->freeBlock(header);
     return D_0042B270;
 }
 
@@ -16350,7 +16350,7 @@ extern "C" igResult func_00148290(igIGBFile* file) {
     int metaObjects = file->_file->vfunc6C(file->_metaObjectBuffer, file->_metaObjectBufferSize, 1);
     if (file->_externalDirectoryBuffer) {
         file->_file->vfunc6C(file->_externalDirectoryBuffer, file->_externalDirectoryBufferSize, 1);
-        file->_temporaryMemoryPool->vfuncF4(file->_externalDirectoryBuffer);
+        file->_temporaryMemoryPool->freeBlock(file->_externalDirectoryBuffer);
         file->_externalDirectoryBuffer = NULL;
     }
     int entries = file->_file->vfunc6C(file->_dirBuf, file->_entryBufferSize, 1);
@@ -16386,18 +16386,18 @@ extern const char D_00429EC0[];
 
 /* Frees the write buffers and prints the entry count to stderr. */
 extern "C" igResult func_00148500(igIGBFile* file) {
-    file->_temporaryMemoryPool->vfuncF4(file->_metaObjectBuffer);
+    file->_temporaryMemoryPool->freeBlock(file->_metaObjectBuffer);
     file->_metaObjectBuffer = NULL;
-    file->_temporaryMemoryPool->vfuncF4(file->_dirBuf);
+    file->_temporaryMemoryPool->freeBlock(file->_dirBuf);
     file->_dirBuf = NULL;
-    file->_temporaryMemoryPool->vfuncF4(file->_objBuf);
+    file->_temporaryMemoryPool->freeBlock(file->_objBuf);
     file->_objBuf = NULL;
-    file->_temporaryMemoryPool->vfuncF4(file->_mfBuf);
+    file->_temporaryMemoryPool->freeBlock(file->_mfBuf);
     file->_mfBuf = NULL;
-    file->_temporaryMemoryPool->vfuncF4(file->_alignmentBuffer);
+    file->_temporaryMemoryPool->freeBlock(file->_alignmentBuffer);
     file->_alignmentBuffer = NULL;
     if (file->_indexBuffer) {
-        file->_temporaryMemoryPool->vfuncF4(file->_indexBuffer);
+        file->_temporaryMemoryPool->freeBlock(file->_indexBuffer);
     }
     fprintf(stderr, D_00429EC0, file->_count);
     fflush(stderr);
@@ -16631,7 +16631,7 @@ igMetaObject* igMetaField::getMeta() {
    '\' (empty when there is none). */
 extern "C" igResult func_00149AB0(igIGBFile* file) {
     int i;
-    file->_basePath = file->_temporaryMemoryPool->vfuncDC(file->_file->_fileName._string);
+    file->_basePath = file->_temporaryMemoryPool->duplicateString(file->_file->_fileName._string);
     i = strlen(file->_basePath);
     while (--i >= 0) {
         if (file->_basePath[i] == '/' || file->_basePath[i] == '\\') {
@@ -16860,7 +16860,7 @@ void igIGBFile::vfunc60(char* place) {
 
 /* Frees the base path copy. */
 extern "C" igResult func_0014A960(igIGBFile* file) {
-    file->_temporaryMemoryPool->vfuncF4(file->_basePath);
+    file->_temporaryMemoryPool->freeBlock(file->_basePath);
     file->_basePath = 0;
     return D_0042B270;
 }
@@ -16910,7 +16910,7 @@ extern "C" igResult func_0014A9B0(igIGBFile* file) {
 }
 
 /* Puts every pool back to the default pool. */
-void igIGBFile::vfunc30(bool reset) {
+void igIGBFile::resetFields(bool reset) {
     _temporaryMemoryPool = g_default_mem_pool;
     _dataMemoryPool = g_default_mem_pool;
     _objectMemoryPool = g_default_mem_pool;
@@ -17064,12 +17064,12 @@ extern "C" void func_0014B4C0(igIGBFile* file) {
     file->_entryPool = NULL;
     file->_indexBuffer = NULL;
     file->_uniqueEntryList = NULL;
-    file->_temporaryMemoryPool->vfuncF4(file->_chunk);
+    file->_temporaryMemoryPool->freeBlock(file->_chunk);
     file->_chunk = NULL;
 }
 
 /* Hands each entry its object from the reference list, drops the list and releases the base. */
-void igIGBFile::vfunc0C() {
+void igIGBFile::deallocateFields() {
     if (_refList) {
         int i;
         int count;
@@ -17080,7 +17080,7 @@ void igIGBFile::vfunc0C() {
         _refList = NULL;
     }
     _refList = NULL;
-    igDirectory::vfunc0C();
+    igDirectory::deallocateFields();
 }
 
 /* Reads the info list's directory index when the file has one and holds that entry's list. */
@@ -17137,7 +17137,7 @@ extern "C" igResult func_0014B870(igIGBFile* file) {
             func_00161B00(file->_externalDirectoryList, directory);
             name += sizes[i];
         }
-        file->_temporaryMemoryPool->vfuncF4(file->_externalDirectoryBuffer);
+        file->_temporaryMemoryPool->freeBlock(file->_externalDirectoryBuffer);
         file->_externalDirectoryBuffer = NULL;
         igResource* resource = file->_managingResource;
         if (resource) {
@@ -17370,7 +17370,7 @@ int igIGBFile::vfunc80() {
     for (int i = 0; i < _count; i++) {
         func_0013B450(this, i)->vfunc94(this);
     }
-    _temporaryMemoryPool->vfuncF4(_chunk);
+    _temporaryMemoryPool->freeBlock(_chunk);
     _chunk = NULL;
     return 1;
 }
@@ -17382,7 +17382,7 @@ extern "C" igResult func_0014C620(igIGBFile* file, int size) {
         return D_0042B270;
     }
     if (file->_chunk) {
-        file->_temporaryMemoryPool->vfuncF4(file->_chunk);
+        file->_temporaryMemoryPool->freeBlock(file->_chunk);
     }
     file->_chunkSize = file->_forceChunkSize;
     if (file->_chunkSize < 0) {
@@ -17509,7 +17509,7 @@ int igIntMetaField::vfunc64() {
 }
 
 __internalObjectList::__internalObjectList(igMetaObject* meta, int flag) : igObject(meta, flag) {
-    _data = (igObject**)func_00160E30(this)->vfuncC4(0x10);
+    _data = (igObject**)func_00160E30(this)->allocDefault(0x10);
     _count = 0;
 }
 
@@ -17519,7 +17519,7 @@ void __internalObjectList::tearDown() {
     if (_Meta != NULL && _Meta->isRegistered()) {
         return;
     }
-    func_00160E30(this)->vfuncF4(_data);
+    func_00160E30(this)->freeBlock(_data);
     _data = NULL;
 }
 
@@ -17600,7 +17600,7 @@ extern "C" void func_0014CEC0(__internalObjectList* list, int count) {
 
 /* __internalObjectList slot 0x44: clears the unused slots of the pointer block, from _count up
    to its capacity. */
-void __internalObjectList::vfunc44() {
+void __internalObjectList::clean() {
     for (int i = _count; i < (_data ? (int)(func_0014F670(_data) / sizeof(igObject*)) : 0); i++) {
         _data[i] = NULL;
     }
@@ -18560,22 +18560,22 @@ extern "C" void* func_0014F3A0(size_t size, igMemoryPool* pool) {
 
 /* Allocates size bytes from pool (slot 0xC4); the count is not used. */
 extern "C" void* func_0014F3C0(int count, size_t size, igMemoryPool* pool) {
-    return pool->vfuncC4(size);
+    return pool->allocDefault(size);
 }
 
 /* Frees a block to the pool that owns it. */
 extern "C" void func_0014F3E0(void* block) {
-    func_00152580(block)->vfuncF4(block);
+    func_00152580(block)->freeBlock(block);
 }
 
 /* Allocates size bytes from the default pool. */
 extern "C" void* operator_new(size_t size) {
-    return g_default_mem_pool->vfuncC4(size);
+    return g_default_mem_pool->allocDefault(size);
 }
 
 /* Allocates size bytes from pool. */
 extern "C" void* func_0014F440(size_t size, igMemoryPool* pool) {
-    return pool->vfuncC4(size);
+    return pool->allocDefault(size);
 }
 
 /* Allocates size bytes at alignment from the default pool. */
@@ -18585,12 +18585,12 @@ extern "C" void* func_0014F460(size_t size, unsigned short alignment) {
 
 /* Allocates count elements of size bytes from the default pool (slot 0xCC). */
 extern "C" void* func_0014F490(unsigned int count, unsigned int size) {
-    return g_default_mem_pool->vfuncCC(count, size);
+    return g_default_mem_pool->allocZeroed(count, size);
 }
 
 /* Allocates count elements of size bytes at alignment from the default pool (slot 0xD0). */
 extern "C" void* func_0014F4C0(unsigned int count, unsigned int size, unsigned short alignment) {
-    return g_default_mem_pool->vfuncD0(count, size, alignment);
+    return g_default_mem_pool->allocZeroed(count, size, alignment);
 }
 
 /* Reallocates a block to size bytes in the pool that owns it; a NULL block is a new allocation
@@ -18601,7 +18601,7 @@ extern "C" void* func_0014F4F0(void* block, size_t size) {
     }
     igMemoryPool* pool = func_00152580(block);
     if (pool) {
-        return pool->vfuncD4(block, size);
+        return pool->reallocBlock(block, size);
     }
     return NULL;
 }
@@ -18614,7 +18614,7 @@ extern "C" void* func_0014F570(void* block, size_t size, unsigned short alignmen
     }
     igMemoryPool* pool = func_00152580(block);
     if (pool) {
-        return pool->vfuncD8(block, size, alignment);
+        return pool->reallocBlock(block, size, alignment);
     }
     return NULL;
 }
@@ -18629,7 +18629,7 @@ extern "C" void func_0014F610(void* block) {
     if (block) {
         igMemoryPool* pool = func_00152580(block);
         if (pool) {
-            pool->vfuncF4(block);
+            pool->freeBlock(block);
         }
     }
 }
@@ -18670,7 +18670,7 @@ extern "C" void func_0014F780(void* block) {
 
 /* Frees a block to the pool that owns it, without the NULL checks of func_0014F610. */
 extern "C" void func_0014F790(void* block) {
-    func_0014F6B0(block)->vfuncF4(block);
+    func_0014F6B0(block)->freeBlock(block);
 }
 
 /* hand: alch403. Hex dump of memory..memory+size: `width` bytes per value (1..8), `perLine` values
@@ -19705,18 +19705,18 @@ bool igMemoryPool::vfunc68() {
 
 /* Allocates size bytes through slot 0xC4. */
 void* igMemoryPool::vfuncF0(unsigned int size) {
-    return vfuncC4(size);
+    return allocDefault(size);
 }
 
 /* Duplicates a string into the pool (strlen + 1 bytes through slot 0xC4) and returns the copy. */
-char* igMemoryPool::vfuncDC(const char* string) {
-    char* copy = (char*)vfuncC4(strlen(string) + 1);
+char* igMemoryPool::duplicateString(const char* string) {
+    char* copy = (char*)allocDefault(strlen(string) + 1);
     strcpy(copy, string);
     return copy;
 }
 
 /* Duplicates a string into an aligned block of the pool and returns the copy. */
-char* igMemoryPool::vfuncE0(const char* string, unsigned short alignment) {
+char* igMemoryPool::duplicateString(const char* string, unsigned short alignment) {
     char* copy = (char*)alloc(strlen(string) + 1, alignment);
     strcpy(copy, string);
     return copy;
@@ -19755,8 +19755,8 @@ void igMemoryPool::vfuncF8(igEventRecord* record, unsigned int mask, int depth) 
 /* Tracked form of slot 0xC0: allocates a block and, when it succeeds, reports a type 1
    (allocation) event record with the block's size and the pool's alignment through slot 0xF8;
    returns the block. */
-void* igMemoryPool::vfuncFC(unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth) {
-    void* block = vfuncC0();
+void* igMemoryPool::allocElementTracked(unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth) {
+    void* block = allocElement();
     if (block != NULL) {
         igEventRecord record(1, block, func_0014F670(block), getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
@@ -19764,9 +19764,9 @@ void* igMemoryPool::vfuncFC(unsigned int mask, const char* x2C, const char* x38,
     return block;
 }
 
-void* igMemoryPool::vfunc100(unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
+void* igMemoryPool::allocDefaultTracked(unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
                              int depth) {
-    void* block = vfuncC4(size);
+    void* block = allocDefault(size);
     if (block != NULL) {
         igEventRecord record(1, block, size, getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
@@ -19774,7 +19774,7 @@ void* igMemoryPool::vfunc100(unsigned int size, unsigned int mask, const char* x
     return block;
 }
 
-void* igMemoryPool::vfunc104(unsigned int size, unsigned short alignment, unsigned int mask, const char* x2C,
+void* igMemoryPool::allocTracked(unsigned int size, unsigned short alignment, unsigned int mask, const char* x2C,
                              const char* x38, const char* x40, int x44, int depth) {
     void* block = alloc(size, alignment);
     if (block != NULL) {
@@ -19784,9 +19784,9 @@ void* igMemoryPool::vfunc104(unsigned int size, unsigned short alignment, unsign
     return block;
 }
 
-void* igMemoryPool::vfunc108(unsigned int count, unsigned int size, unsigned int mask, const char* x2C, const char* x38,
+void* igMemoryPool::allocZeroedTracked(unsigned int count, unsigned int size, unsigned int mask, const char* x2C, const char* x38,
                              const char* x40, int x44, int depth) {
-    void* block = vfuncCC(count, size);
+    void* block = allocZeroed(count, size);
     if (block != NULL) {
         igEventRecord record(1, block, count * size, getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
@@ -19794,9 +19794,9 @@ void* igMemoryPool::vfunc108(unsigned int count, unsigned int size, unsigned int
     return block;
 }
 
-void* igMemoryPool::vfunc10C(unsigned int count, unsigned int size, unsigned short alignment,
+void* igMemoryPool::allocZeroedTracked(unsigned int count, unsigned int size, unsigned short alignment,
                              unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth) {
-    void* block = vfuncD0(count, size, alignment);
+    void* block = allocZeroed(count, size, alignment);
     if (block != NULL) {
         igEventRecord record(1, block, count * size, alignment, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
@@ -19804,13 +19804,13 @@ void* igMemoryPool::vfunc10C(unsigned int count, unsigned int size, unsigned sho
     return block;
 }
 
-void* igMemoryPool::vfunc110(void* block, unsigned int size, unsigned int mask, const char* x2C, const char* x38,
+void* igMemoryPool::reallocBlockTracked(void* block, unsigned int size, unsigned int mask, const char* x2C, const char* x38,
                              const char* x40, int x44, int depth) {
     if (block != NULL) {
         igEventRecord record(3, block, func_0014F670(block), getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
-    block = vfuncD4(block, size);
+    block = reallocBlock(block, size);
     if (block != NULL) {
         igEventRecord record(1, block, size, getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
@@ -19818,13 +19818,13 @@ void* igMemoryPool::vfunc110(void* block, unsigned int size, unsigned int mask, 
     return block;
 }
 
-void* igMemoryPool::vfunc114(void* block, unsigned int size, unsigned short alignment, unsigned int mask,
+void* igMemoryPool::reallocBlockTracked(void* block, unsigned int size, unsigned short alignment, unsigned int mask,
                              const char* x2C, const char* x38, const char* x40, int x44, int depth) {
     if (block != NULL) {
         igEventRecord record(3, block, func_0014F670(block), 0, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
-    block = vfuncD8(block, size, alignment);
+    block = reallocBlock(block, size, alignment);
     if (block != NULL) {
         igEventRecord record(1, block, size, alignment, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
@@ -19832,9 +19832,9 @@ void* igMemoryPool::vfunc114(void* block, unsigned int size, unsigned short alig
     return block;
 }
 
-char* igMemoryPool::vfunc118(const char* string, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
+char* igMemoryPool::duplicateStringTracked(const char* string, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
                              int depth) {
-    char* copy = vfuncDC(string);
+    char* copy = duplicateString(string);
     if (copy != NULL) {
         igEventRecord record(1, copy, strlen(string) + 1, getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
@@ -19842,9 +19842,9 @@ char* igMemoryPool::vfunc118(const char* string, unsigned int mask, const char* 
     return copy;
 }
 
-char* igMemoryPool::vfunc11C(const char* string, unsigned short alignment, unsigned int mask, const char* x2C,
+char* igMemoryPool::duplicateStringTracked(const char* string, unsigned short alignment, unsigned int mask, const char* x2C,
                              const char* x38, const char* x40, int x44, int depth) {
-    char* copy = vfuncE0(string, alignment);
+    char* copy = duplicateString(string, alignment);
     if (copy != NULL) {
         igEventRecord record(1, copy, strlen(string) + 1, alignment, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
@@ -19852,9 +19852,9 @@ char* igMemoryPool::vfunc11C(const char* string, unsigned short alignment, unsig
     return copy;
 }
 
-igResult igMemoryPool::vfunc120(unsigned short count, unsigned int* sizes, void** blocks,
+igResult igMemoryPool::allocBlocksTracked(unsigned short count, unsigned int* sizes, void** blocks,
                                 unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth) {
-    igResult result = vfuncE4(count, sizes, blocks);
+    igResult result = allocBlocks(count, sizes, blocks);
     if (count && sizes && blocks && result == D_0042B270) {
         void* first = blocks[0];
         unsigned int total = 0;
@@ -19867,10 +19867,10 @@ igResult igMemoryPool::vfunc120(unsigned short count, unsigned int* sizes, void*
     return result;
 }
 
-igResult igMemoryPool::vfunc124(unsigned short count, unsigned int* sizes, void** blocks,
+igResult igMemoryPool::allocBlocksTracked(unsigned short count, unsigned int* sizes, void** blocks,
                                 unsigned short* alignments, unsigned int mask, const char* x2C, const char* x38, const char* x40,
                                 int x44, int depth) {
-    igResult result = vfuncE8(count, sizes, blocks, alignments);
+    igResult result = allocBlocks(count, sizes, blocks, alignments);
     if (count && sizes && blocks && result == D_0042B270) {
         void* first = blocks[0];
         unsigned int total = 0;
@@ -19883,9 +19883,9 @@ igResult igMemoryPool::vfunc124(unsigned short count, unsigned int* sizes, void*
     return result;
 }
 
-void igMemoryPool::vfunc128(unsigned int count, void** blocks, unsigned int mask, const char* x2C, const char* x38,
+void igMemoryPool::freeBlocksTracked(unsigned int count, void** blocks, unsigned int mask, const char* x2C, const char* x38,
                             const char* x40, int x44, int depth) {
-    vfuncEC(count, blocks);
+    freeBlocks(count, blocks);
     if (count != 0 && blocks != NULL) {
         void* first = blocks[0];
         unsigned int total = 0;
@@ -19909,13 +19909,13 @@ void* igMemoryPool::vfunc12C(unsigned int size, unsigned int mask, const char* x
     return block;
 }
 
-void igMemoryPool::vfunc130(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
+void igMemoryPool::freeBlockTracked(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
                             int depth) {
     if (block != NULL) {
         igEventRecord record(3, block, 0, 0, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
-    vfuncF4(block);
+    freeBlock(block);
 }
 
 void igMemoryPool::vfunc134(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
@@ -19924,7 +19924,7 @@ void igMemoryPool::vfunc134(void* block, unsigned int mask, const char* x2C, con
         igEventRecord record(3, block, 0, 0, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
-    vfuncF4(block);
+    freeBlock(block);
 }
 
 extern "C" void func_0015AAC0(igMemoryPoolArray* array, igMemoryPool* pool);
@@ -20385,7 +20385,7 @@ void igNamedPoolTable::vfunc9C() {
 
 /* Shuts the table down: slots 0xBC and 0xD0, slot 0xC8 on each record from the last, then empty
    records with the default names. */
-void igNamedPoolTable::vfunc44() {
+void igNamedPoolTable::clean() {
     vfuncBC();
     vfuncD0();
     for (int i = 39; i >= 0; i--) {
@@ -20396,16 +20396,16 @@ void igNamedPoolTable::vfunc44() {
 }
 
 /* Empties the records and gives them the default names, then runs igObject's slot 0x30. */
-void igNamedPoolTable::vfunc30(bool reset) {
+void igNamedPoolTable::resetFields(bool reset) {
     memset(_records, 0, sizeof(_records));
     vfuncAC();
-    igObject::vfunc30(reset);
+    igObject::resetFields(reset);
 }
 
 /* Runs igObject's slot 0x0C, then slot 0xC8 on each record from the last, and empties the
    records. */
-void igNamedPoolTable::vfunc0C() {
-    igObject::vfunc0C();
+void igNamedPoolTable::deallocateFields() {
+    igObject::deallocateFields();
     for (int i = 39; i >= 0; i--) {
         vfuncC8(i);
     }
@@ -21546,13 +21546,13 @@ void igMemoryPoolInfo::vfunc64() {
 igMemoryPoolArray::igMemoryPoolArray() {
     _capacity = 0x40;
     _count = 0;
-    _data = (igMemoryPool**)D_00470908->_unknown30->vfuncC4(_capacity * sizeof(igMemoryPool*));
+    _data = (igMemoryPool**)D_00470908->_unknown30->allocDefault(_capacity * sizeof(igMemoryPool*));
     memset(_data, 0, _capacity * sizeof(igMemoryPool*));
 }
 
 igMemoryPoolArray::~igMemoryPoolArray() {
     if (_data) {
-        D_00470908->_unknown30->vfuncF4(_data);
+        D_00470908->_unknown30->freeBlock(_data);
     }
 }
 
@@ -21573,18 +21573,18 @@ extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool) {
 extern "C" void func_0015AAC0(igMemoryPoolArray* array, igMemoryPool* pool) {
     if (array->_count >= array->_capacity) {
         array->_capacity += 4;
-        array->_data = (igMemoryPool**)D_00470908->_unknown30->vfuncD4(array->_data, array->_capacity * sizeof(igMemoryPool*));
+        array->_data = (igMemoryPool**)D_00470908->_unknown30->reallocBlock(array->_data, array->_capacity * sizeof(igMemoryPool*));
         memset(array->_data + (array->_capacity - 4), 0, 4 * sizeof(igMemoryPool*));
     }
     array->_data[array->_count++] = pool;
 }
 
 void* igMemoryPoolArray::operator new(size_t size) {
-    return D_00470908->_unknown30->vfuncC4(size);
+    return D_00470908->_unknown30->allocDefault(size);
 }
 
 void igMemoryPoolArray::operator delete(void* block) {
-    D_00470908->_unknown30->vfuncF4(block);
+    D_00470908->_unknown30->freeBlock(block);
 }
 
 /* Byte-swaps count arrays of _num elements as count * _num single values (igMemoryRefMetaField's
@@ -21638,7 +21638,7 @@ void igMemoryRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFuncti
                 int count = func_0014F670(memory) / sizeof(igObject*);
                 for (int j = 0; j < count; j++) {
                     if (memory[j]) {
-                        memory[j]->vfunc44();
+                        memory[j]->clean();
                         func_00160930(memory[j], function, userData);
                     }
                 }
@@ -21845,7 +21845,7 @@ void igMemoryRefMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction fu
             int count = func_0014F670(memory) / sizeof(igObject*);
             for (int i = 0; i < count; i++) {
                 if (memory[i]) {
-                    memory[i]->vfunc44();
+                    memory[i]->clean();
                     func_00160930(memory[i], function, userData);
                 }
             }
@@ -22528,8 +22528,8 @@ void igMetaField::vfuncCC(igObject* object) {
 }
 
 /* Runs igObject's slot 0x3C, then resizes the default block to the field's size (func_0015C490). */
-void igMetaField::vfunc3C() {
-    igObject::vfunc3C();
+void igMetaField::readObjectPostProcess() {
+    igObject::readObjectPostProcess();
     func_0015C490(this);
 }
 
@@ -22626,7 +22626,7 @@ extern "C" igObject* func_0015D750(igMetaObject* meta, igMemoryPool* pool) {
         }
     }
     size = meta->_runTimeSize;
-    object = (igObject*)((char*)pool->vfuncC4(size + meta->_sizeofSize) + size);
+    object = (igObject*)((char*)pool->allocDefault(size + meta->_sizeofSize) + size);
     if (object) {
         func_0015F060(object, meta);
     }
@@ -23040,11 +23040,11 @@ igObject::igObject(igMetaObject* meta, int flag) {
 
 /* Empty hook run while an object is set up: func_0015F790 calls it with 1 for a new object,
    func_0015F110 with 0 for one just read. */
-void igObject::vfunc08(int arg) {
+void igObject::allocateFields(int arg) {
 }
 
 /* Empty hook run when an object is torn down, before func_0015F9B0 clears its fields. */
-void igObject::vfunc0C() {
+void igObject::deallocateFields() {
 }
 
 /* Empty hook the deep copy (func_001604D0) calls with the source after copying the fields. */
@@ -23076,7 +23076,7 @@ bool igObject::vfunc1C(igObject* other) {
 
 /* Empty hook run after the fields are reset to their defaults (true, func_0015F840) and after an
    object is read (false, func_0015F110). */
-void igObject::vfunc30(bool reset) {
+void igObject::resetFields(bool reset) {
 }
 
 /* Empty hook run while a new object is set up, before slot 0x20; memory pools use it to register
@@ -23089,12 +23089,12 @@ void igObject::destruct() {
 }
 
 /* Empty hook run before an object is written to an IGB file (func_0015FBB0). */
-void igObject::vfunc34() {
+void igObject::writeObjectPreProcess() {
 }
 
 /* Empty hook run on an object added to an IGB file whose auto pre-process state is set, before
    it is written. */
-void igObject::vfunc38() {
+void igObject::writeFilePreProcess() {
 }
 
 /* Empty hook; igObjectDirEntry's slot 0x84 calls it on the entry's object. */
@@ -23102,12 +23102,12 @@ void igObject::readFilePostProcess() {
 }
 
 /* Empty hook run after an object's fields have been read from a file. */
-void igObject::vfunc3C() {
+void igObject::readObjectPostProcess() {
 }
 
 /* Empty hook run on an object before it is visited (func_00160930), copied by an object
    reference field's copy method 0 or added to a directory, and by the ark core's shutdown on each class's child list. */
-void igObject::vfunc44() {
+void igObject::clean() {
 }
 
 /* Empty hook given the write proxy's meta object when an object with one is added to an IGB
@@ -23174,8 +23174,8 @@ extern "C" void func_0015F110(void* ref, igMetaObject* meta) {
     if (meta && meta->_abstractProxy) {
         object->vfunc4C(meta);
     }
-    object->vfunc08(0);
-    object->vfunc30(false);
+    object->allocateFields(0);
+    object->resetFields(false);
     object->setUp(1);
     igMetaObject* objectMeta = object->getMeta();
     if (objectMeta) {
@@ -23242,11 +23242,11 @@ void* igObject::operator new(size_t size, int extra, igMemoryPool* pool) {
     if (pool == NULL) {
         pool = g_default_mem_pool;
     }
-    return (char*)pool->vfuncC4(size + extra) + extra;
+    return (char*)pool->allocDefault(size + extra) + extra;
 }
 
 void* igObject::operator new(size_t size, int extra) {
-    return (char*)g_default_mem_pool->vfuncC4(size + extra) + extra;
+    return (char*)g_default_mem_pool->allocDefault(size + extra) + extra;
 }
 
 void igObject::operator delete(void* object) {
@@ -23291,7 +23291,7 @@ extern "C" void func_0015F790(igObject* object) {
     for (; i < count; i++) {
         ((igMetaField*)fields->_data[i])->vfunc74(object);
     }
-    object->vfunc08(1);
+    object->allocateFields(1);
 }
 
 /* Runs func_0015C5E0 on each field the object's class adds to igObject's, then resets it. */
@@ -23304,7 +23304,7 @@ extern "C" void func_0015F840(igObject* object) {
     for (; i < count; i++) {
         func_0015C5E0((igMetaField*)fields->_data[i], object);
     }
-    object->vfunc30(true);
+    object->resetFields(true);
 }
 
 extern "C" void func_0015F840(igObject* object); /* hand: alch39 */
@@ -23323,7 +23323,7 @@ extern "C" void func_0015F8E0(igObject* object) {
             func_0015C5E0(field, object);
         }
     }
-    object->vfunc30(true);
+    object->resetFields(true);
 }
 
 /* Calls slot 0x0C, then clears each field the object's class adds to igObject's (slot 0x78). */
@@ -23331,7 +23331,7 @@ extern "C" void func_0015F9B0(igObject* object) {
     __internalObjectList* fields;
     int count;
     int i;
-    object->vfunc0C();
+    object->deallocateFields();
     fields = object->getMeta()->_metaFields;
     i = igObject::_Meta->_metaFields->_count;
     count = fields->_count;
@@ -23363,7 +23363,7 @@ extern "C" int func_0015FBB0(igObject* object, char* place, igIGBFile* file, igM
     if (!objectMeta->_persistent) {
         return 0;
     }
-    ((igObject*)object)->vfunc34();
+    ((igObject*)object)->writeObjectPreProcess();
     int index = 0;
     igMetaObject* meta = objectMeta->_writeProxy ? objectMeta->_writeProxy() : objectMeta;
     if (metaObjects) {
@@ -23453,7 +23453,7 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
         }
         D_0046FCC8->vfuncC8(place, 3);
     }
-    ((igObject*)object)->vfunc3C();
+    ((igObject*)object)->readObjectPostProcess();
     return size;
 }
 
@@ -23509,7 +23509,7 @@ extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaO
         }
         D_0046FCC8->vfuncC8(place, 2);
     }
-    ((igObject*)object)->vfunc3C();
+    ((igObject*)object)->readObjectPostProcess();
     return size;
 }
 #else
@@ -23535,7 +23535,7 @@ extern "C" void func_001602C0(igObject* object, int recurse, const char* indent)
     if (recurse) {
         buffer = (char*)func_00160BA0(object, (strlen(indent) + 2) * 4);
         sprintf(buffer, D_0042ADE8, indent);
-        object->vfunc44();
+        object->clean();
         count = fields->_count;
         i = igObject::_Meta->_metaFields->_count;
         func_00164010(D_0042ADF0, indent);
@@ -23561,8 +23561,8 @@ extern "C" void func_00160430(igObject* object, igObject* source) {
 /* Deep copy: slot 0x44 on both objects, func_0015CA40 with source on each field the class adds to igObject's, then slot 0x10. */
 extern "C" void func_001604D0(igObject* object, igObject* source) {
     igMetaObject* meta = object->getMeta();
-    object->vfunc44();
-    source->vfunc44();
+    object->clean();
+    source->clean();
     __internalObjectList* fields = meta->_metaFields;
     int count = fields->_count;
     for (int i = func_0015E070(igObject::_Meta); i < count; i++) {
@@ -23647,7 +23647,7 @@ extern "C" void func_00160930(igObject* object, igMetaFieldVisitFunction functio
     int i;
     igMetaField* field;
     if (function(object, NULL, userData) != 1) {
-        object->vfunc44();
+        object->clean();
         fields = object->getMeta()->_metaFields;
         count = fields->_count;
         for (i = func_0015E070(igObject::_Meta); i < count; i++) {
@@ -23695,7 +23695,7 @@ extern "C" igMemoryPool* func_00160E30(igObject* object);
 
 /* Allocates size bytes from the object's pool. */
 extern "C" void* func_00160BA0(igObject* object, unsigned int size) {
-    return func_00160E30(object)->vfuncC4(size);
+    return func_00160E30(object)->allocDefault(size);
 }
 
 /* Allocates size bytes at align from the owner's pool. */
@@ -23705,30 +23705,30 @@ extern "C" void* func_00160BE0(igObject* owner, unsigned int size, unsigned shor
 
 /* Allocates count elements of size bytes from the object's pool. */
 extern "C" void* func_00160C30(igObject* object, unsigned int count, unsigned int size) {
-    return func_00160E30(object)->vfuncCC(count, size);
+    return func_00160E30(object)->allocZeroed(count, size);
 }
 
 /* Reallocates a block to size bytes in the object's pool. */
 extern "C" void* func_00160C80(igObject* object, void* block, unsigned int size) {
-    return func_00160E30(object)->vfuncD4(block, size);
+    return func_00160E30(object)->reallocBlock(block, size);
 }
 
 /* Reallocates a block to size bytes at alignment in the object's pool. */
 extern "C" void* func_00160CD0(igObject* object, void* block, unsigned int size, unsigned short alignment) {
-    return func_00160E30(object)->vfuncD8(block, size, alignment);
+    return func_00160E30(object)->reallocBlock(block, size, alignment);
 }
 
 /* Frees a block through the object's memory pool. */
 extern "C" void func_00160D30(igObject* object, void* block) {
     if (block) {
-        func_00160E30(object)->vfuncF4(block);
+        func_00160E30(object)->freeBlock(block);
     }
 }
 
 /* Frees a block through the object's memory pool (a second copy of 0x160D30). */
 extern "C" void func_00160D80(igObject* object, void* block) {
     if (block) {
-        func_00160E30(object)->vfuncF4(block);
+        func_00160E30(object)->freeBlock(block);
     }
 }
 
@@ -24475,10 +24475,10 @@ void igObjectRefMetaField::vfunc88(igObject* object, void* source) {
     igObject* src = *(igObject**)((char*)source + _offset);
     if (dst || src) {
         if (dst && src) {
-            src->vfunc44();
+            src->clean();
             func_001604D0(dst, src);
         } else if (!dst) {
-            src->vfunc44();
+            src->clean();
             igObject* copy = func_00160A90(src, 1);
             func_00163050(this, object, copy);
             if (!_destruct && copy) {
@@ -26892,7 +26892,7 @@ extern "C" UnkStringPoolTable* func_0016B680(UnkStringPoolTable* table, UnkStrin
     table->_count = 0;
     table->_step = 0;
     table->_size = size;
-    table->_slots = (UnkStringPoolEntry**)owner->_pool->vfuncC4(size * sizeof(void*));
+    table->_slots = (UnkStringPoolEntry**)owner->_pool->allocDefault(size * sizeof(void*));
     table->_unknown14 = 0;
     return table;
 }
@@ -27055,7 +27055,7 @@ extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* ent
 
 /* Allocates size bytes from pool. */
 extern "C" void* func_0016BCE0(size_t size, igMemoryPool* pool) {
-    return pool->vfuncC4(size);
+    return pool->allocDefault(size);
 }
 
 /* Frees a block (func_0014F660). */
@@ -27143,7 +27143,7 @@ extern "C" void func_0016BEE0(void* owner, void* block) {
 
 /* Takes the node's block from the pool; the whole block is one free block ending at its end. */
 extern "C" void func_0016BF50(igBufferNode* node) {
-    node->_buffer = (char*)node->_table->_owner->_pool->vfuncC4(node->_size);
+    node->_buffer = (char*)node->_table->_owner->_pool->allocDefault(node->_size);
     node->_freeList = node->_buffer + node->_size;
     node->_unknown14 = node->_buffer + node->_size;
     unsigned short* end = (unsigned short*)node->_freeList;
@@ -27274,7 +27274,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C120);
 
 /* Allocates size bytes from pool. */
 extern "C" void* func_0016C280(size_t size, igMemoryPool* pool) {
-    return pool->vfuncC4(size);
+    return pool->allocDefault(size);
 }
 
 /* Frees a block (func_0014F660). */
@@ -28908,7 +28908,7 @@ void igArenaMemoryPool::vfunc70() {
             vfunc80(true);
         }
         if (_preSize) {
-            vfuncF4(vfuncC4(16));
+            freeBlock(allocDefault(16));
         }
     }
 }
@@ -29041,7 +29041,7 @@ igResult igArenaMemoryPool::setPreSize(unsigned int size) {
     _preSize = size;
     _poolPreSized = 0;
     if (getIsActive()) {
-        vfuncF4(vfuncC4(0x10));
+        freeBlock(allocDefault(0x10));
     }
     return D_0042B270;
 }
@@ -29123,8 +29123,8 @@ unsigned long igArenaMemoryPool::vfuncBC() {
 }
 
 /* Allocates one element (the pool's element size). */
-void* igArenaMemoryPool::vfuncC0() {
-    return vfuncC4(_elementSize);
+void* igArenaMemoryPool::allocElement() {
+    return allocDefault(_elementSize);
 }
 
 /* Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. */
@@ -29150,7 +29150,7 @@ extern "C" void* func_0017C410(igArenaMemoryPool* pool, void* result) {
 }
 
 /* Allocates size bytes at the default alignment through slot 0x184. */
-void* igArenaMemoryPool::vfuncC4(unsigned int size) {
+void* igArenaMemoryPool::allocDefault(unsigned int size) {
     return vfunc184(0, size, _alignment);
 }
 
@@ -29161,7 +29161,7 @@ void* igArenaMemoryPool::alloc(unsigned int size, unsigned short align) {
 
 /* Allocates an array of count elements at the default alignment, zeroed when pool option 2 is
    set or option 4 is clear. */
-void* igArenaMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
+void* igArenaMemoryPool::allocZeroed(unsigned int count, unsigned int size) {
     unsigned int total = count * size;
     void* block = vfunc184(NULL, total, _alignment);
     if (block != NULL && total != 0) {
@@ -29174,7 +29174,7 @@ void* igArenaMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
 
 /* Allocates an aligned array of count elements, zeroed when pool option 2 is set or option 4 is
    clear. */
-void* igArenaMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) {
+void* igArenaMemoryPool::allocZeroed(unsigned int count, unsigned int size, unsigned short alignment) {
     unsigned int total = count * size;
     void* block = vfunc184(NULL, total, alignment);
     if (block != NULL && total != 0) {
@@ -29186,12 +29186,12 @@ void* igArenaMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned
 }
 
 /* Reallocates a block to size bytes at the default alignment through slot 0x184. */
-void* igArenaMemoryPool::vfuncD4(void* block, unsigned int size) {
+void* igArenaMemoryPool::reallocBlock(void* block, unsigned int size) {
     return vfunc184(block, size, _alignment);
 }
 
 /* Reallocates a block to size bytes at the given alignment through slot 0x184. */
-void* igArenaMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
+void* igArenaMemoryPool::reallocBlock(void* block, unsigned int size, unsigned short alignment) {
     return vfunc184(block, size, alignment);
 }
 
@@ -29210,7 +29210,7 @@ struct UnkArenaGroupRecord {
    record (the offset back to the first record and, in the first, the count) and a block header.
    With pool option 1 each block carries a 12-byte guard (an offset word and a 0xAAAAAAAF marker
    in front, a 0xBBBBBBBF word at the end). */
-igResult igArenaMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
+igResult igArenaMemoryPool::allocBlocks(unsigned short count, unsigned int* sizes, void** blocks) {
     char* raw;
     char* p;
     unsigned int guard;
@@ -29223,12 +29223,12 @@ igResult igArenaMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, v
     }
     total = guard + 4;
     if (_alignment > 8) {
-        unsigned short* alignments = (unsigned short*)vfuncC4(count * 2);
+        unsigned short* alignments = (unsigned short*)allocDefault(count * 2);
         for (unsigned int j = 0; j < count; j++) {
             alignments[j] = _alignment;
         }
-        igResult result = vfuncE8(count, sizes, blocks, alignments);
-        vfuncF4(alignments);
+        igResult result = allocBlocks(count, sizes, blocks, alignments);
+        freeBlock(alignments);
         return result;
     }
     for (i = 0; i < count; i++) {
@@ -29250,7 +29250,7 @@ igResult igArenaMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, v
     raw = NULL;
     while (true) {
         if (_allocedBytes + total <= _maxSize) {
-            raw = (char*)vfuncC4(total);
+            raw = (char*)allocDefault(total);
             if (raw != NULL) {
                 _nAllocs += count;
                 raw += 4;
@@ -29319,17 +29319,17 @@ igResult igArenaMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, v
 }
 /* Allocates count blocks of the given sizes in one piece and stores their addresses in blocks. */
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igArenaMemoryPoolFUsPUiPPv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", allocBlocks__17igArenaMemoryPoolFUsPUiPPv);
 #endif
 
-igResult igArenaMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, void** blocks,
+igResult igArenaMemoryPool::allocBlocks(unsigned short count, unsigned int* sizes, void** blocks,
                                      unsigned short* alignments) {
     return D_0042B278;
 }
 
 /* Frees a block list that slot 0xE4 allocated in one piece: finds the shared record before the
    first block, adds its block count to _nFrees and frees the whole allocation. */
-void igArenaMemoryPool::vfuncEC(unsigned int count, void** blocks) {
+void igArenaMemoryPool::freeBlocks(unsigned int count, void** blocks) {
     void* block = blocks[0];
     igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
     if (header->_isLarge == 1) {
@@ -29343,7 +29343,7 @@ void igArenaMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     }
     unsigned int* raw = (unsigned int*)(record - 4);
     _nFrees += *(unsigned short*)(record + 2);
-    vfuncF4((void*)((int)raw - 4));
+    freeBlock((void*)((int)raw - 4));
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF0__17igArenaMemoryPoolFUi);
@@ -29446,7 +29446,7 @@ void igArenaMemoryPool::vfunc16C() {
 }
 
 /* Frees a block through slot 0x184 (size -1). */
-void igArenaMemoryPool::vfuncF4(void* block) {
+void igArenaMemoryPool::freeBlock(void* block) {
     vfunc184(block, -1, _alignment);
 }
 
@@ -29598,7 +29598,7 @@ int igArenaMemoryPool::vfunc164(void* block) {
 extern "C" bool D_0046E98C;
 /* Gives the pool a cleared 0x814-byte arena state with its range table (0x200 entries), counts
    the pool and passes arg on to igObject's slot. */
-void igArenaMemoryPool::vfunc08(int arg) {
+void igArenaMemoryPool::allocateFields(int arg) {
     _arenaState = (igArenaState*)D_00470B60->vfunc10(0x814);
     memset(_arenaState, 0, 0x814);
     if (!_arenaState->_ranges7E4) {
@@ -29613,18 +29613,18 @@ void igArenaMemoryPool::vfunc08(int arg) {
         _arenaState->_end810 = NULL;
     }
     D_00470B48++;
-    igMemoryPool::vfunc08(arg);
+    igMemoryPool::allocateFields(arg);
 }
 
 /* Shuts the pool down through slot 0x16C, then runs igObject's slot 0x0C. */
-void igArenaMemoryPool::vfunc0C() {
+void igArenaMemoryPool::deallocateFields() {
     vfunc16C();
-    igObject::vfunc0C();
+    igObject::deallocateFields();
 }
 
 /* Runs igObject's slot 0x30, then sets the pool options to the default flags D_003F0428. */
-void igArenaMemoryPool::vfunc30(bool reset) {
-    igObject::vfunc30(reset);
+void igArenaMemoryPool::resetFields(bool reset) {
+    igObject::resetFields(reset);
     _poolOptionFlags = D_003F0428;
 }
 
@@ -30614,8 +30614,8 @@ unsigned long igMallocMemoryPool::vfuncBC() {
 }
 
 /* Allocates one element (the pool's element size). */
-void* igMallocMemoryPool::vfuncC0() {
-    return vfuncC4(_elementSize);
+void* igMallocMemoryPool::allocElement() {
+    return allocDefault(_elementSize);
 }
 
 /* Takes the pool's allocation lock (semaphore slot 0x7C with wait) when it has one. */
@@ -30648,15 +30648,15 @@ extern "C" void* func_001815A0(igMallocMemoryPool* pool, void* result) {
 }
 
 /* Allocates size bytes at the default alignment from the system allocator. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__18igMallocMemoryPoolFUi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", allocDefault__18igMallocMemoryPoolFUi);
 
 /* Allocates size bytes at the given alignment from the system allocator, asking the out-of-
    memory callback (slot 0x54, reason 3) whether to retry when it fails. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", alloc__18igMallocMemoryPoolFUiUs);
 
 /* Allocates a zeroed array of count elements at the default alignment. */
-void* igMallocMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
-    void* block = vfuncC4(count * size);
+void* igMallocMemoryPool::allocZeroed(unsigned int count, unsigned int size) {
+    void* block = allocDefault(count * size);
     if (block != NULL) {
         memset(block, 0, count * size);
     }
@@ -30664,7 +30664,7 @@ void* igMallocMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
 }
 
 /* Allocates a zeroed, aligned array of count elements. */
-void* igMallocMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short alignment) {
+void* igMallocMemoryPool::allocZeroed(unsigned int count, unsigned int size, unsigned short alignment) {
     void* block = alloc(count * size, alignment);
     if (block != NULL) {
         memset(block, 0, count * size);
@@ -30673,12 +30673,12 @@ void* igMallocMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigne
 }
 
 /* Reallocates a block to size bytes at the default alignment. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD4__18igMallocMemoryPoolFPvUi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", reallocBlock__18igMallocMemoryPoolFPvUi);
 
 /* Reallocates a block at the given alignment: allocates the new block, copies the smaller of the
    two sizes and frees the old one; returns the new block (NULL when the allocation failed, with
    the old block kept). */
-void* igMallocMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
+void* igMallocMemoryPool::reallocBlock(void* block, unsigned int size, unsigned short alignment) {
     func_001814F0(this);
     func_00181570(this);
     void* newBlock = alloc(size, alignment);
@@ -30692,7 +30692,7 @@ void* igMallocMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short
     }
     memcpy(newBlock, block, copySize);
     func_00181570(this);
-    vfuncF4(block);
+    freeBlock(block);
     return newBlock;
 }
 
@@ -30706,20 +30706,20 @@ struct UnkMallocGroupRecord {
 
 /* Allocates count blocks of the given sizes in one system allocation, each behind a group
    record, and stores their addresses in blocks. */
-igResult igMallocMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
+igResult igMallocMemoryPool::allocBlocks(unsigned short count, unsigned int* sizes, void** blocks) {
     unsigned int i;
     char* raw;
     unsigned int total;
     func_001814F0(this);
     total = 0;
     if (_alignment > 8) {
-        unsigned short* alignments = (unsigned short*)vfuncC4(count * 2);
+        unsigned short* alignments = (unsigned short*)allocDefault(count * 2);
         for (unsigned int j = 0; j < count; j++) {
             alignments[j] = _alignment;
         }
         func_00181570(this);
-        igResult result = vfuncE8(count, sizes, blocks, alignments);
-        vfuncF4(alignments);
+        igResult result = allocBlocks(count, sizes, blocks, alignments);
+        freeBlock(alignments);
         return result;
     }
     for (i = 0; i < count; i++) {
@@ -30786,10 +30786,10 @@ igResult igMallocMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, 
     return D_0042B270;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__18igMallocMemoryPoolFUsPUiPPv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", allocBlocks__18igMallocMemoryPoolFUsPUiPPv);
 #endif
 
-igResult igMallocMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, void** blocks,
+igResult igMallocMemoryPool::allocBlocks(unsigned short count, unsigned int* sizes, void** blocks,
                                      unsigned short* alignments) {
     return D_0042B278;
 }
@@ -30797,7 +30797,7 @@ igResult igMallocMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, 
 /* Frees a block list that slot 0xE4 allocated in one piece, under the allocation lock: finds the
    shared record before the first block, takes its size off the statistics, adds its block count
    to _nFrees and gives the allocation back to the system allocator. */
-void igMallocMemoryPool::vfuncEC(unsigned int count, void** blocks) {
+void igMallocMemoryPool::freeBlocks(unsigned int count, void** blocks) {
     func_001814F0(this);
     void* block = blocks[0];
     igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
@@ -30844,7 +30844,7 @@ extern "C" void func_00183430(igMallocMemoryPool* pool, void* block);
 /* Frees a block: blocks of another pool (when the pools are ready) are left alone; the two
    flagged kinds go to func_00183590 and func_00183430; the rest updates the statistics and goes
    back to the system. */
-void igMallocMemoryPool::vfuncF4(void* block) {
+void igMallocMemoryPool::freeBlock(void* block) {
     if (!block) {
         return;
     }
@@ -31342,7 +31342,7 @@ static inline void* UnkStackPush(igStackMemoryPool* pool, unsigned int size) {
 
 /* Pushes one element (the pool's element size) as slot 0xC4 does; NULL for an inactive pool or a
    zero element size. */
-void* igStackMemoryPool::vfuncC0() {
+void* igStackMemoryPool::allocElement() {
     if (!_isActive) {
         return NULL;
     }
@@ -31352,13 +31352,13 @@ void* igStackMemoryPool::vfuncC0() {
     return UnkStackPush(this, _elementSize);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__17igStackMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", allocElement__17igStackMemoryPoolFv);
 #endif
 
 /* Pushes a block of size bytes at the default alignment: the padding and size go on the stack,
    the padded size into the size-word table growing down from the top. Returns NULL for size 0 or
    when the stack and the table would cross. */
-void* igStackMemoryPool::vfuncC4(unsigned int size) {
+void* igStackMemoryPool::allocDefault(unsigned int size) {
     if (size == 0) {
         return NULL;
     }
@@ -31405,7 +31405,7 @@ void* igStackMemoryPool::alloc(unsigned int size, unsigned short align) {
 }
 
 /* Pushes a zeroed array of count elements (at least 1 byte) at the default alignment. */
-void* igStackMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
+void* igStackMemoryPool::allocZeroed(unsigned int count, unsigned int size) {
     unsigned int total = count * size;
     if (total == 0) {
         total = 1;
@@ -31432,7 +31432,7 @@ void* igStackMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
 
 /* Pushes a zeroed array of count elements (at least 1 byte) at the larger of the given and the
    default alignment. */
-void* igStackMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short align) {
+void* igStackMemoryPool::allocZeroed(unsigned int count, unsigned int size, unsigned short align) {
     unsigned int total = count * size;
     if (total == 0) {
         total = 1;
@@ -31462,8 +31462,8 @@ void* igStackMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned
 
 /* Reallocates by pushing a new block (none for size 0), copying the smaller of the two sizes
    into it and freeing the old block; returns the new block. */
-void* igStackMemoryPool::vfuncD4(void* block, unsigned int size) {
-    void* newBlock = size != 0 ? vfuncC4(size) : NULL;
+void* igStackMemoryPool::reallocBlock(void* block, unsigned int size) {
+    void* newBlock = size != 0 ? allocDefault(size) : NULL;
     if (block != NULL) {
         if (newBlock != NULL) {
             unsigned int oldSize = vfunc13C(block);
@@ -31472,13 +31472,13 @@ void* igStackMemoryPool::vfuncD4(void* block, unsigned int size) {
                 memcpy(newBlock, block, copySize);
             }
         }
-        vfuncF4(block);
+        freeBlock(block);
     }
     return newBlock;
 }
 
 /* Reallocates as slot 0xD4 does, pushing the new block at the given alignment. */
-void* igStackMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
+void* igStackMemoryPool::reallocBlock(void* block, unsigned int size, unsigned short alignment) {
     void* newBlock = size != 0 ? alloc(size, alignment) : NULL;
     if (block != NULL) {
         if (newBlock != NULL) {
@@ -31488,7 +31488,7 @@ void* igStackMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short 
                 memcpy(newBlock, block, copySize);
             }
         }
-        vfuncF4(block);
+        freeBlock(block);
     }
     return newBlock;
 }
@@ -31496,7 +31496,7 @@ void* igStackMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short 
 /* Pushes count blocks of the given sizes, each with its own size word, and stores their
    addresses in blocks; fails when they do not all fit. */
 #ifdef NON_MATCHING
-igResult igStackMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
+igResult igStackMemoryPool::allocBlocks(unsigned short count, unsigned int* sizes, void** blocks) {
     unsigned int total = 0;
     unsigned int i;
     for (i = 0; i < count; i++) {
@@ -31542,12 +31542,12 @@ igResult igStackMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, v
     return D_0042B278;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igStackMemoryPoolFUsPUiPPv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", allocBlocks__17igStackMemoryPoolFUsPUiPPv);
 #endif
 
 /* As slot 0xE4, with an alignment per block (each at least the default alignment). */
 #ifdef NON_MATCHING
-igResult igStackMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments) {
+igResult igStackMemoryPool::allocBlocks(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments) {
     unsigned int total = 0;
     unsigned int padSum = 0;
     unsigned int i;
@@ -31599,7 +31599,7 @@ igResult igStackMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, v
     return D_0042B278;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE8__17igStackMemoryPoolFUsPUiPPvPUs);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", allocBlocks__17igStackMemoryPoolFUsPUiPPvPUs);
 #endif
 
 /* Returns the bytes from a block's address to the end of its stack entry, found by walking the
@@ -31629,7 +31629,7 @@ bool igStackMemoryPool::vfunc140(void* block) {
 /* Frees a block list: when its last block is the top of the stack, pops the list's entries and
    any entries below already marked free; otherwise marks the list's entries free (the high bit
    of their size words) for a later pop. */
-void igStackMemoryPool::vfuncEC(unsigned int count, void** blocks) {
+void igStackMemoryPool::freeBlocks(unsigned int count, void** blocks) {
     unsigned int* header = (unsigned int*)_nextInt + 1;
     unsigned int last = (unsigned int)blocks[count - 1];
     unsigned int start = _stackPtr - *header;
@@ -31660,7 +31660,7 @@ void igStackMemoryPool::vfuncEC(unsigned int count, void** blocks) {
 
 /* Frees a block of this pool: the top block is popped together with any entries below it already
    marked free; a block lower down only gets its size word marked free (high bit). */
-void igStackMemoryPool::vfuncF4(void* block) {
+void igStackMemoryPool::freeBlock(void* block) {
     if (block != NULL && vfunc140(block)) {
         unsigned int* header = (unsigned int*)_nextInt + 1;
         unsigned int start = _stackPtr - *header;
@@ -33443,8 +33443,8 @@ extern "C" igPsx2Media* D_00470CA8;
 /* Sets the media up: runs igObject's slot 0x08, allocates the 0x80-byte head-and-tail buffer
    (64-aligned, flushed from the data cache) and the 0x90-byte command buffer, and creates the
    file handle pool with room for 8 handles. */
-void igPsx2Media::vfunc08(int arg) {
-    igObject::vfunc08(arg);
+void igPsx2Media::allocateFields(int arg) {
+    igObject::allocateFields(arg);
     _headAndTailBuffer = (unsigned char*)func_00160BE0(this, 0x80, 0x40);
     _commandBuffer = (unsigned char*)func_00160BE0(this, 0x90, 0x10);
     SyncDCache(_headAndTailBuffer, _headAndTailBuffer + 0x80);
@@ -33463,7 +33463,7 @@ void igPsx2Media::vfunc08(int arg) {
 }
 
 /* Frees the file handle pool and its two arrays. */
-void igPsx2Media::vfunc0C() {
+void igPsx2Media::deallocateFields() {
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
     if (pool != NULL) {
         func_0014F610(pool->_handles);
@@ -33472,7 +33472,7 @@ void igPsx2Media::vfunc0C() {
     }
     _handlePool = NULL;
     D_00470CA8 = NULL;
-    igObject::vfunc0C();
+    igObject::deallocateFields();
 }
 
 /* Runs igObject's slot 0x20, then func_0014DFB0 on the media. */
@@ -33498,8 +33498,8 @@ extern "C" igPsx2Media* D_00470CA8;
 /* Connects the media to its IOP file server: loads the two IOP modules (func_00188C40), sends
    the head-and-tail buffer's address over the connection, installs the SIF command handler, sets
    up the lock semaphore and picks the device prefix D_00470CB0 as func_00187EB0 does for files. */
-void igPsx2Media::vfunc30(bool reset) {
-    igObject::vfunc30(reset);
+void igPsx2Media::resetFields(bool reset) {
+    igObject::resetFields(reset);
     if (func_00188C40(D_0042F098, 1, 0, 0) == D_0042B270 && func_00188C40(D_0042F0A8, 2, 0, 0) == D_0042B270) {
         _initialized = true;
         func_001891E0(_connection, 0x12114);
@@ -34347,12 +34347,12 @@ extern "C" void* func_0018BD90(int size, int tag) {
 
 /* Frees a block to the pool for tag. */
 extern "C" void func_0018BDD0(void* block, int tag) {
-    func_0018BD60(tag)->vfuncF4(block);
+    func_0018BD60(tag)->freeBlock(block);
 }
 
 /* Reallocates a block in the memory pool for tag. */
 extern "C" void* func_0018BE10(void* block, unsigned int size, int tag) {
-    return func_0018BD60(tag)->vfuncD8(block, size, 0x10);
+    return func_0018BD60(tag)->reallocBlock(block, size, 0x10);
 }
 
 /* Slot 0x50: returns igPsx2ThreadManager's meta object. */
@@ -34573,7 +34573,7 @@ igMetaObject* igPsx2CallStackTracer::getMeta() {
     return _Meta;
 }
 
-void igUnsignedIntListNoClean::vfunc44() {
+void igUnsignedIntListNoClean::clean() {
 }
 
 /* Slot 0x50: returns igStandardQueue's meta object. */
@@ -34815,8 +34815,8 @@ igMetaObject* igStringRefList::getMeta() {
     return _Meta;
 }
 
-void igStringRefList::vfunc34() {
-    vfunc44();
+void igStringRefList::writeObjectPreProcess() {
+    clean();
 }
 
 /* Slot 0x50: returns igStringMetaField's meta object. */
@@ -35271,7 +35271,7 @@ igMetaObject* igCharListNoClean::getMeta() {
     return _Meta;
 }
 
-void igCharListNoClean::vfunc44() {
+void igCharListNoClean::clean() {
 }
 
 /* Slot 0x50: returns igCharList's meta object. */
@@ -35284,7 +35284,7 @@ igMetaObject* igIntListNoClean::getMeta() {
     return _Meta;
 }
 
-void igIntListNoClean::vfunc44() {
+void igIntListNoClean::clean() {
 }
 
 /* Slot 0x50: returns igIntList's meta object. */

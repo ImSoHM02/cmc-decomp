@@ -15,7 +15,7 @@ class ssExBlendFunctionAttr : public igBlendFunctionAttr {
 public:
     IG_DECLARE_META(ssExBlendFunctionAttr)
     virtual void destruct(); /* 0x2C override; signature from igBlendFunctionAttr */
-    virtual void vfunc30(bool reset); /* 0x30 override; signature from igAttr */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igAttr */
     virtual void apply(igVisualContext* context); /* 0x58 override; signature from igBlendFunctionAttr */
     virtual void readFromContext(igVisualContext* context); /* 0x60 override; signature from igBlendFunctionAttr */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */

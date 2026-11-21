@@ -18,7 +18,7 @@ class igDataPump : public igObject {
 public:
     IG_DECLARE_META(igDataPump)
     virtual void readFilePostProcess(); /* 0x40: 0x23C660, finds _destMeta again from the two names */ /* hand: alch3 */
-    virtual void vfunc34(); /* 0x34: 0x23C780, empty */ /* hand: alch3 */
+    virtual void writeObjectPreProcess(); /* 0x34: 0x23C780, empty */ /* hand: alch3 */
     bool update(long time); /* 0x23C4B0 */ /* hand: alch3 */
     void setInterface(const igRef<igDataPumpInterface>& dpi); /* 0x23C430 */ /* hand: alch3 */
     void setDestination(const igObjectRef& object, const char* fieldName); /* 0x23C250 */ /* hand: alch3 */
