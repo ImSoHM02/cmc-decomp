@@ -186,6 +186,8 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 - An inline defined after an earlier call is emitted only where C calls it out of line; `cc.py` handles callers still in assembly (BU "Inline functions"). Many.
 - Function-local statics get a byte guard (module init); `-sdatathreshold 1` makes both `$gp`-relative (MN 5). Many.
 - A member array whose element class has a constructor, even an empty inline one, is built through `__construct_array` with an out-of-line element constructor, also inside an inlined constructor; 2.3 never writes the element loop inline. The game's scene creators' empty inline loops over the lights' colours (cdraft7) are therefore not member-array construction under this compiler. A class-scope `static void *operator new(u32 size) { return operator_new(size); }` does give `new`'s call to `operator_new` (cdraft11). Few.
+- Under `-inline auto` the objdiff base object can inline a callee defined later: `camera_node_set_points` (game_2B2C00, an `igRef` user) written in C gets `camera_node_free_points`, defined below it, inlined in the base object (no `INCLUDE_ASM` functions) but called in the linked object, where the `INCLUDE_ASM` pieces between them sit; a redeclaration of an unrelated prototype right after the caller did not stop it. The checkers read the base object, so they WARN on such a draft (cdraft22). One.
+- The game keeps a loop-invariant `u16` in a stack slot and copies it into a saved register each pass when the loop body has a local set from it (`u16 frames = steps;`); 2.3 does the same with that local, and without it holds the value in a saved register (camera_node_set_points, cdraft22). One.
 
 ### 5.7 Control flow, switches, branches
 
