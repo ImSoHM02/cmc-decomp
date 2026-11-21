@@ -5,6 +5,7 @@
 #include "string.h"
 #include "game/options.h"
 #include "alchemy/igVisualContext.h"
+#include "game/flags.h"
 
 /* Event-script opcode handlers for the battle screen, in sub-opcode groups each with its
  * dispatcher (g_script_subop): the message panels (load and free message pages, show text and
@@ -28,7 +29,7 @@ extern "C" {
 /* Views of game/message.h functions (protos1 ruling): game_30A050 defines msg_group_load with
  * (MsgTable *, s32, void *, u32, MsgGroupInfo) and msg_get with an s32 `n`. */
 bool msg_group_load(MsgTable *msgs, u8 page, void *data, s32 size, UnkMsgKey key);
-u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
+u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
@@ -78,7 +79,6 @@ void *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);
 s32 snd_voice_is_playing(void);
 s32 snd_voice_stop(void);
-void flag_clear(u16 flag);
 void window_menu_setup(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
 void battle_side_set_color(u8 side, u16 x, u16 y, UnkColor *color);
 void battle_side_set_sound(u8 side, s32 channel, u16 value);

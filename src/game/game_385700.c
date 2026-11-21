@@ -14,8 +14,9 @@
 
 #include "game/worldpos.h"
 #include "game/board.h"
+#include "game/flags.h"
 extern "C" {
-void xform_move_to(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
+void *xform_move_to(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
 void xform_turn_to_angles(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(void *list, s32 value);
@@ -24,7 +25,7 @@ extern u8 D_0049D6BA;
 extern u8 D_0049D6BB;
 }
 extern "C" {
-u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
+u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 }
 /* The record g_part_counts points to (game_34A070's PartCounts). */
 typedef struct UnkFlagsObj UnkFlagsObj;
@@ -54,20 +55,17 @@ inline void release(void *p) {
 extern UnkFlagsObj g_pads;
 extern UnkPadState *g_pad;
 extern u8 D_005051AA;
-void flag_set(u16 flag);
 s32 intlist_get(void *list, s32 i);
 void *__ct__12UnkActorBaseFv(void *object);
-void *__ct__7IntListFv(void *list);
-void __dt__7IntListFv(void *list, s32 flags);
+IntList *__ct__7IntListFv(void *list);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 u16 actor_card_price(UnkActor *actor);
 void func_002AB330(UnkFlagsObj *obj, u8 value);
-void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
+s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 void *memset(void *p, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 s32 file_load_start(s32 a, s32 b, s32 c);
-s32 flag_test(u16 flag);
-s32 flag_get_number(u16 first, u16 count);
 s32 actor_resolve_code(s32 code, s32 start);
 s32 func_0037C660(void);
 void actor_mask_cells(s64 *set, u8 *range, s32 on);

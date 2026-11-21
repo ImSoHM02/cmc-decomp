@@ -13,6 +13,7 @@
 #include "game/stage.h"
 #include "game/card.h"
 #include "game/board.h"
+#include "game/flags.h"
 typedef struct UnkIdList UnkIdList;
 extern "C" {
 extern u16 D_00493860;
@@ -102,9 +103,6 @@ s32 actor_find_by_owner(s32 code, s32 start);
 s32 track_check_end(Track *track);
 s32 func_0033AFB0(StageEntry *entry);
 void actor_refresh_dim(UnkActor *actor);
-void flag_set(u16 flag);
-void flag_clear(u16 flag);
-s32 flag_test(u16 flag);
 void actor_set_card(UnkActor *actor, s32 id, s32 c);
 s32 actor_element_variant_id(UnkActor *actor, s32 id);
 void script_start(s32 which);

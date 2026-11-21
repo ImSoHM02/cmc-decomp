@@ -852,10 +852,15 @@ Three options change or check the tree (each parses every unit, then exits):
   (the REPEATS column) or `--header`, at the end of its last `extern "C"` block, and deletes the
   file-scope copies that agree with it in units that already include the header, directly or
   through another header. With `--add-include` it adds `#include` after a unit's last include
-  where it is missing (`--no-include` units are left as they are; not yet run on the tree, and a
-  header can bring types that clash with a unit's own, so build it). A copy that disagrees stays
-  and is listed; if a unit that includes the header has one, the name is not moved (C++ refuses
-  two `extern "C"` declarations with different types).
+  where it is missing (`--no-include` units are left as they are; a header can bring types that
+  clash with a unit's own, so build it). A copy that disagrees stays and is listed; if a unit that
+  includes the header has one, the name is not moved (C++ refuses two `extern "C"` declarations
+  with different types). `--add-include` also leaves out a unit that declares any name of the
+  header, or of the names being hoisted, differently (`no include in UNIT` lines), and keeps that
+  unit's copies. A name that `--header` already declares is not added again: its agreeing copies
+  are deleted and the header included, so a header written by hand (include/game/flags.h) can be
+  filled from the units this way. A unit that got a name through a header that no longer
+  declares it (a moved declaration) is not found: build, and include the new header there.
 - `--widths` lists globals with no C definition where a declared scalar or array type agrees with
   none of the asm's `%lo`/`%gp_rel` loads and stores of the symbol (width; sign for `lb`/`lh`
   against `lbu`/`lhu`; `lwc1`/`swc1` for `float`; offset 0 for a scalar, a multiple of the element

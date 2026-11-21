@@ -6,6 +6,7 @@
 #include "game/cardman.h"
 #include "game/layer2d.h"
 #include "game/board.h"
+#include "game/flags.h"
 
 /* Battle-screen file: an int list (0x341B00-intlist_get), then the handlers that fill the
  * battle screens' message buffers. func_00341DC0-func_00343610 are the table g_msg_field_handlers,
@@ -70,8 +71,6 @@ extern const s8 D_00424270[];
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
-s32 flag_test(u16 flag);
-s32 flag_get_number(u16 start, u16 count);
 s32 actor_resolve_code(s32 arg0, s32 arg1);
 UnkCardData *player_char_data_get(u8 card);
 s32 board_cell_tile_at(void *board, s32 x, s32 y);

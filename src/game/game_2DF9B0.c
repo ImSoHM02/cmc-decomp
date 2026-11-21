@@ -4,6 +4,7 @@
 #include "game/battle.h"
 #include "game/options.h"
 #include "game/board.h"
+#include "game/flags.h"
 
 /* Event-script opcodes for the pads and the battle (docs/game-engine.md, "Event scripts"): the pad
  * opcode (script_op_pads, on g_pads), the vibration opcode (script_op_vibrate), the button jumps and
@@ -43,8 +44,6 @@ void app_request_quit(void);
 void scene_light_fade(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
 s32 script_jump_switch(s32 arg0);
-void flag_clear(u16 flag);
-s32 flag_test(u16 flag);
 s32 actor_set_acted(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 void actor_dim_if_cannot_act(UnkActor *actor, s32 arg1);
 void actor_restore_pose(UnkActor *actor);

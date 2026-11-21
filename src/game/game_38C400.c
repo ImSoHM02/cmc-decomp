@@ -27,6 +27,7 @@ typedef struct UnkNodeColor {
 #include "alchemy/igTextureAttr.h"
 #include "alchemy/igImage.h"
 #include "alchemy/igClut.h"
+#include "game/flags.h"
 
 /* The node node_cluts_mark_dirty looks under: 0x24 holds an object whose list at 0x8 starts with the
  * node's attribute list. */
@@ -69,8 +70,6 @@ extern CardCellRule g_card_cell_rules[19];
 extern const u8 D_004242F8[];
 extern UnkBattleCard g_battle_cards[];
 
-s32 flag_get_number(u16 first, u16 count);
-s32 flag_test(u16 flag);
 void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 s32 board_cell_side_value(Board *board, s32 index, s32 side);
 s32 func_0036AA70(Board *board, s32 side);

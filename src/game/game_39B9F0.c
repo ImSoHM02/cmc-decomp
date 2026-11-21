@@ -13,6 +13,7 @@
 #include "game/script.h"
 #include "game/stage.h"
 #include "game/hitarea.h"
+#include "game/flags.h"
 extern "C" {
 s32 board_tile_solid(void *self, s32 id);
 }
@@ -69,7 +70,6 @@ typedef struct UnkBits5Top {
 extern "C" {
 extern UnkBits8 g_settings;
 extern UnkBits5Top D_00493372;
-void flag_clear(u16 flag);
 s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 w, s32 h);
 }
@@ -119,8 +119,6 @@ extern UnkFlags21 D_00505221;
 s32 file_entry_size(u16 table, u16 index);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void script_start(s32 arg);
-void flag_set(u16 flag);
-s32 flag_test(u16 flag);
 void __dl__FPv(void *p);
 void actor_reset(UnkActor *actor);
 void actor_set_card(UnkActor *actor, u16 id, s32 mode);
@@ -440,7 +438,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_cells_mark_all);
 
 extern "C" {
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
-u16 flag_get_number(u16 first, u16 count);
 }
 
 /* Script opcode: rebuilds g_battle_mgr->texts[0] as a row of codes, 0x40 for the chosen value
@@ -732,7 +729,6 @@ typedef struct PlayerCharData {
 } PlayerCharData;
 
 extern "C" {
-u16 flag_get_number(u16 first, u16 count);
 extern f32 g_frame_time;
 extern PlayerCharData g_player_char_data[];
 }

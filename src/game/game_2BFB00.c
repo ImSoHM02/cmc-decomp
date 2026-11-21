@@ -253,7 +253,7 @@ igVec4f *xform_get_quat(CamNode *cam);
 void xform_turn_to_quat(CamNode *cam, igVec4f *scale, u16 time, u16 mode);
 void xform_turn_to_angles_wrapped(CamNode *cam, igVec4f *rot, u16 time, u16 mode);
 s32 cam_anim_start(u8 index);
-void camera_state_anim(CamNode *cam);
+s32 camera_state_anim(CamNode *cam);
 void cam_anim_get_view(u8 index, igVec4f *target, igVec4f *pos, igVec4f *rot);
 double sqrt(double x);
 }
