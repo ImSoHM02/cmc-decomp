@@ -171,7 +171,111 @@ s32 file_queue_free(FileQueue *q) {
  * request, starts the next read into the buffer when there is room (file_load_start, after
  * file_queue_compact packs the buffer), and on a finished read marks the request loaded (or removes
  * it if it was dropped) and moves to the next. */
+#ifdef NON_MATCHING
+extern "C" {
+s32 file_load_start(s32 dest, u16 table, u16 index);
+s32 file_load_done(s32 handle);
+extern f32 g_frame_time;
+}
+extern "C" void file_queue_update(FileQueue *q) {
+    FileReq *req = q->items;
+    FileReq *next;
+    s32 done;
+    u32 i;
+    s32 result;
+
+    if (req != NULL && q->buf != 0) {
+        done = 0;
+        if (q->delay <= 0.0f) {
+            for (i = 0; i < q->loadedCount; i++, req++) {
+                if (req->state == 2 && req->callback != NULL) {
+                    result = req->callback(req);
+                    if (result >= 0) {
+                        req->callback = NULL;
+                    }
+                    if (result > 0) {
+                        file_queue_remove(q, i);
+                        q->delay += (f32)(u32)req->size / 32768.0f;
+                    }
+                    done++;
+                    if (done > 0) {
+                        break;
+                    }
+                }
+            }
+        }
+        next = &q->items[q->loadedCount];
+        switch (q->state) {
+        case 0:
+            return;
+        case 1:
+            file_queue_compact(q, 1);
+            if (!(next->flags & 2)) {
+                if ((u32)(q->bufSize - q->bufUsed) < (u32)next->size) {
+                    return;
+                }
+                next->data = q->buf + q->bufUsed;
+                if (next->flags & 1) {
+                    next->handle = file_load_start(next->data, next->table | 0x8000, next->index);
+                } else {
+                    next->handle = file_load_start(next->data, next->table, next->index);
+                }
+                if (next->handle < 0) {
+                    return;
+                }
+            }
+            next->state = 1;
+            q->state = 2;
+            break;
+        case 2: {
+            s32 removed;
+
+            file_queue_compact(q, 1);
+            if (!(next->flags & 2) && file_load_done(next->handle) == 0) {
+                return;
+            }
+            removed = next->state == 3;
+            next->state = 2;
+            if (!removed && next->callback != NULL) {
+                result = next->callback(next);
+                if (result >= 0) {
+                    next->callback = NULL;
+                }
+                if (result > 0) {
+                    removed = 1;
+                    q->delay += (f32)(u32)next->size / 32768.0f;
+                }
+            }
+            if (removed) {
+                file_queue_remove(q, q->loadedCount);
+            } else {
+                q->loadedCount++;
+            }
+            if (q->loadedCount < q->count) {
+                q->state = 1;
+            } else {
+                q->state = 3;
+            }
+            break;
+        }
+        case 3:
+            file_queue_compact(q, 1);
+            if (q->loadedCount == 0 && q->count == 0) {
+                q->state = 0;
+            }
+            break;
+        }
+        if (!(q->delay <= 0.0f)) {
+            q->delay -= g_frame_time;
+        }
+        if (q->delay < 0.0f) {
+            q->delay = 0.0f;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_queue_update);
+#endif
 
 /* Queues a copy of `req` (state 0, its size rounded up to 0x40) after the loaded requests and
  * before the first waiting one of lower priority, growing the queue as needed; marks the queue

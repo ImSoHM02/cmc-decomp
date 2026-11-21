@@ -742,9 +742,132 @@ u16 func_002B17B0(s32 slot) {
  * free (handbook 13.1). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_load_start);
 
-/* Steps the load slots once a frame (game_frame): issues and polls the CD reads (sceCdRead,
- * "error sceCdRead:%d") and unpacks packed files with file_decompress. */
+/* Steps the current load slot (searchStart) once a frame (game_frame): state 1 issues its
+ * sceCdRead once the drive is ready (after a failure it waits D_004877E0 = 60 frames), 2 polls
+ * sceCdSync and unpacks a packed file with file_decompress (then frees the packed copy), 5 and
+ * finished reads become 6, and 6 ends as 7 (kept) or 0 (unk0C clear) and moves on; then it moves
+ * searchStart to the next busy slot. Returns 1 when the slot was done or idle (6, 7, 0), else 0. */
+#ifdef NON_MATCHING
+extern "C" {
+extern u8 D_00486FD1;
+extern u8 D_00486FD2;
+extern u32 D_004877DC;
+extern s32 D_004877E0;
+extern s32 D_004877E8;
+s32 sceCdDiskReady(s32 mode);
+s32 printf(const char *format, ...);
+extern char D_00440C80[]; /* "error sceCdRead:%d\n" */
+s32 sceCdRead(u32 lsn, u32 sectors, void *buf, void *mode);
+s32 sceCdSync(s32 mode);
+s32 sceCdGetError(void);
+void func_0014F610(void *block);
+u8 *file_decompress(u8 *dest, u8 *src);
+}
+extern "C" s32 file_loads_update(void) {
+    u32 cur = D_004877DC;
+    FileLoad *slot = &g_file_loader.slots[cur];
+
+    switch (slot->state) {
+    case 1:
+        if (sceCdDiskReady(1) != 2) {
+            return 0;
+        }
+        if (D_004877E0 != 0) {
+            D_004877E0--;
+        } else {
+            s32 result;
+
+            if (sceCdRead(g_file_loader.lsn[slot->unk14] + (slot->start >> 11),
+                          (u32)(slot->size + 0x7FF) >> 11,
+                          slot->unk08 != 0 ? (void *)slot->unk08 : slot->data, &g_file_loader) != 0) {
+                slot->state++;
+                result = 0;
+            } else {
+                printf(D_00440C80, sceCdGetError());
+                D_004877E0 = 60;
+                g_file_loader.unk000 = 0;
+                D_00486FD1 = 1;
+                D_00486FD2 = 0;
+                result = -1;
+            }
+            D_004877E8 = result;
+        }
+        break;
+    case 2: {
+        s32 done = 1;
+
+        if (D_004877E8 >= 0) {
+            if (sceCdSync(1) != 0) {
+                done = 0;
+            } else if (sceCdGetError() != 0) {
+                slot->state = 1;
+                D_004877E0 = 60;
+                g_file_loader.unk000 = 0;
+                D_00486FD1 = 1;
+                D_00486FD2 = 0;
+                done = 0;
+            } else {
+                done = 1;
+            }
+        }
+        if (done) {
+            if (slot->unk08 != 0) {
+                u8 *end = file_decompress((u8 *)slot->data, (u8 *)slot->unk08);
+
+                if (slot->unk08 != 0) {
+                    func_0014F610((void *)slot->unk08);
+                }
+                slot->size = end - (u8 *)slot->data;
+            }
+            g_file_loader.slots[cur].state = 6;
+        }
+        break;
+    }
+    case 3:
+    case 4:
+        break;
+    case 5:
+        g_file_loader.slots[cur].state = 6;
+        break;
+    }
+    switch (slot->state) {
+    case 6:
+        if (g_file_loader.slots[cur].unk0C != 0) {
+            g_file_loader.slots[cur].state = 7;
+        } else {
+            g_file_loader.slots[cur].state = 0;
+        }
+        if (cur + 1 >= 64) {
+            D_004877DC = 0;
+        } else {
+            D_004877DC = cur + 1;
+        }
+    case 7:
+    case 0: {
+        u32 n = D_004877DC;
+        s32 k;
+
+        for (k = 0; k < 64; k++) {
+            s32 state = g_file_loader.slots[n].state;
+
+            if (state != 7 && state != 0) {
+                D_004877DC = n;
+                return 1;
+            }
+            n++;
+            if (n >= 64) {
+                n = 0;
+            }
+        }
+        D_004877DC = n;
+        return 1;
+    }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_loads_update);
+#endif
 
 /* Returns a load's data; a loaded slot (state 7) is freed. 0 for a negative handle. */
 void *file_load_take(s32 slot) {
