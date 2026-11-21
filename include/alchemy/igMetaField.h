@@ -50,9 +50,9 @@ public:
     virtual void copyByReset(igObject* object, void* source); /* 0x94 copyByReset (avname8): copy method 3, resets the field instead of copying */ /* hand: alch46, func_0015C970 dispatches 0x88..0x98 with the same arguments */
     virtual void vfunc98(igObject* object, void* source); /* 0x98 copy method 4: leaves the field alone (every body empty; not named) */ /* hand: alch49, as 0x94: func_0015C970 and igCompoundMetaField's override pass both arguments on */
     virtual void vfunc9C(igObject* object, int recurse, const char* indent); /* 0x9C printField (avname9): prints the field as "indent name = value"; reference fields print their object when recurse is set */
-    virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* 0xA0 placeholder, signature unknown */
-    virtual int vfuncA4(igObject* object, igDirectory* directory); /* 0xA4 */ /* hand: alch56, adds the field data to a directory, returns its index or -1 */
-    virtual int vfuncA8(igObject* object1, igObject* object2); /* 0xA8 */ /* hand: alch20 */
+    virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* 0xA0 visitReferences (avname9): visits the objects the field refers to */
+    virtual int vfuncA4(igObject* object, igDirectory* directory); /* 0xA4 addToDirectory (avname9) */ /* hand: alch56, adds the field data to a directory, returns its index or -1 */
+    virtual int vfuncA8(igObject* object1, igObject* object2); /* 0xA8 compare (avname9): 0 when the field is alike in both objects */ /* hand: alch20 */
     virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* 0xAC isAlikeExactly (avname8): compare method 0; references compare their objects exactly */ /* hand: alch49, 1 when the field is equal in both objects */
     virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* 0xB0 isAlikeDeep (avname8): compare method 1; references compare their objects deeply */ /* hand: alch49, 1 when the field is equal in both objects */
     virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* 0xB4 isAlikeShallow (avname8): compare method 2; references compare their objects shallowly */ /* hand: alch49, 1 when the field is equal in both objects */
