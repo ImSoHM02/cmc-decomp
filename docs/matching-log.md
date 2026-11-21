@@ -9197,3 +9197,10 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - script_op_pad_pick_card (game_39B9F0): guarded, kind compiler 19 (167 vs 181); equiv NOTE, behav OK.
 - func_003AE940 (game_3AC190): guarded at 90 diff (182 vs 184); the game keeps constant bit-field inserts in a register (`andi a2, a3, 1`) where ours folds them; equiv NOTE, behav OK.
 - script_op_cell_side_values (game_341B00): guarded at 131 diff (180 vs 183); s-registers right from declaration order; equiv NOTE, behav OK.
+
+## cdraft18
+
+- script_op_4594B0_7 (game_37E970, 800 bytes; proposed script_op_actor_grow_slide_in): exact. Levers: op, actor, time declared in s-register order; `f32 x, z, y;` with loads x, z, y; the stage entry read into a block local before the vector stores; one `f32 v[4]` per call.
+- script_op_part_list_build (game_37E970): guarded, kind sched (7 diff, 196 vs 196); equiv OK, behav OK.
+- func_0037C660 (game_378090): guarded at 111 diff (184 vs 187, `s32 found`); the bool form is 35 diff but equiv WARN (mask after the destructor call); equiv NOTE, behav OK.
+- script_op_menu_actor_toggle_pick (game_3B1960): not scored, the false label D_003B3960 inside it (row); left asm.
