@@ -39,10 +39,10 @@ public:
     virtual void vfunc68(igObject* object); /* 0x68 resetByValue (avname8): reset method 0, kResetByValue of the binary's ResetType enum (func_00120B30) */ /* hand: alch20 */
     virtual void vfunc6C(); /* 0x6C resetByNoReset (avname8): reset method 3, kResetByNoReset; empty; signature unknown */
     virtual void vfunc70(igObject* object); /* 0x70 resetByReference (avname8): reset method 2, kResetByReference (stores the default reference) */ /* hand: alch20 */
-    virtual void vfunc74(igObject* object); /* 0x74 */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
-    virtual void vfunc78(igObject* object); /* 0x78 clears the field in object (string slots released) */ /* hand: sig11 */
-    virtual void vfunc7C(igObject* object); /* 0x7C */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
-    virtual void vfunc80(igObject* object); /* 0x80 */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
+    virtual void vfunc74(igObject* object); /* 0x74 constructField (avname8): builds the field in a new object when marked _construct (func_0015F790) */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
+    virtual void vfunc78(igObject* object); /* 0x78 destructField (avname8): releases or frees the field when marked _destruct (func_0015F9B0) */ /* hand: sig11 */
+    virtual void vfunc7C(igObject* object); /* 0x7C not named: igMemoryRefMetaField adds a reference to each object in its block when ref-counted; func_0015F6C0 runs it on every field */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
+    virtual void vfunc80(igObject* object); /* 0x80 not named: the reference fields release their objects when ref-counted; func_0015FA50 runs it on every field */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
     virtual void setDefaultValue(const void* value); /* 0x84 setDefaultValue (avname4): sizes _default and copies _size bytes of value into it */ /* hand: alch6 */
     virtual void vfunc88(igObject* object, void* source); /* 0x88 copyByValue (avname8): copy method 0; references get a deep copy of the object */ /* hand: alch20 */
     virtual void vfunc8C(igObject* object, void* source); /* 0x8C copyByReference (avname8): copy method 1; references refer to the source's object */ /* hand: alch20 */
