@@ -9225,3 +9225,11 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - script_op_pad_edit_element (game_39B9F0): guarded at 186 diff (sched); equiv NOTE, behav OK.
 - script_op_4594B0_51 (game_385700): left assembly at 214 diff (loop-invariant hoisting); comment, row and name row written.
 - script_op_entry_place_on_actor, camera_node_orbit: one more try each, unchanged (2, 7).
+
+## cdraft22
+
+- camera_node_set_points (game_2B2C00): left assembly. Full-build draft at about 20 diff (`build/cdraft22/c7.txt`: byte offset `off` beside `i`, loop-body `u16 frames = steps` declared before `from`); the objdiff base object inlines camera_node_free_points, so equiv_check WARN and behav_check SOFT there. Comment rewritten, row written.
+- script_op_4157B0_14 (game_2D2310): guarded at 24 diff (colour); equiv OK, behav OK. Levers: nested `if (bit1 == 0)` statements for the side angle. Proposed name script_op_actor_place_at_cursor.
+- script_op_parts_list_by_element (game_385700): cdraft21's draft guarded (214 diff); equiv NOTE, behav OK.
+- script_op_415750_6 (game_2D2310): left assembly at 180 diff (draft `build/cdraft22/w1.txt`; the game's 12-byte target copy is dropped by 2.3); comment and row written.
+- script_op_entry_copy, script_op_board_timer_add_card: one try each, no gain (25; 165 with an indexed view).
