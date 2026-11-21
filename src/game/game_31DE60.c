@@ -27,7 +27,7 @@ typedef struct UnkVec4f {
     f32 x, y, z, w;
 } UnkVec4f;
 
-typedef struct UnkSprite {
+typedef struct Sprite {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ f32 unk08;
     /* 0x0C */ char pad0C[0x28];
@@ -43,7 +43,7 @@ typedef struct UnkSprite {
     /* 0xA8 */ u16 unkA8;
     /* 0xAA */ char padAA[2];
     /* 0xAC */ s32 unkAC;
-} UnkSprite;
+} Sprite;
 
 /* The global at g_pool_set: the memory pool new scene objects come from at 0x44. */
 typedef struct UnkPoolHolder {
@@ -119,7 +119,7 @@ void color_fade_to(UnkRGBA *color, s32 arg1, s32 arg2, s32 arg3);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00106D50(void);
 void func_001C3BE0(igObject *context, s32 arg1, s32 arg2);
-void sprite_reset(struct UnkSprite *sprite, s32 arg);
+void sprite_reset(struct Sprite *sprite, s32 arg);
 extern char D_00441A60[];
 s32 vtx_write_rect(void *vertices, u16 start, f32 *rect, UnkRGBA *colors, s32 arg, f32 z);
 extern s32 D_004419E0[][2];
@@ -196,16 +196,16 @@ void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
 void scene_list_push(Scene *scene, s32 list, DrawCommand *cmd);
 DrawCommand *scene_add_quad(Scene *scene, u32 list, s32 index, UnkRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z);
 void scene_draw_fullscreen_quad(Scene *scene, UnkRGBA *colors, f32 z);
-UnkSprite *sprite_delete(UnkSprite *sprite, s32 flags);
-void sprite_stop_and_reset(UnkSprite *sprite, s32 arg);
+Sprite *sprite_delete(Sprite *sprite, s32 flags);
+void sprite_stop_and_reset(Sprite *sprite, s32 arg);
 s32 sprite_multitex_callback(DrawCommand *state);
-void sprite_set_size(UnkSprite *sprite, u32 width, u32 height);
+void sprite_set_size(Sprite *sprite, u32 width, u32 height);
 Layer2DUnit *layer2d_find_unit_by_model_id(Layer2D *mgr, s32 id);
 s32 layer2d_find_slot_by_model_id(Layer2D *mgr, s32 id);
 void light_set_colors(s32 index, UnkRGBA *colors, s32 frames, s32 packed);
-void sprite_animate_corner_color(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
+void sprite_animate_corner_color(Sprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
 igRef<igVertexArray> scene_new_vertex_array(Scene *scene, u32 flags, s32 count);
-UnkSprite *sprite_init(UnkSprite *sprite, s32 arg);
+Sprite *sprite_init(Sprite *sprite, s32 arg);
 u16 scene_draw_light_lists(Scene *scene, s32 light);
 void layer2d_draw_units(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort);
 void scene_draw_object_lists(Scene *scene);
@@ -1247,7 +1247,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_draw_fullscreen_quad);
 
 /* Constructs a screen sprite. */
 #ifdef NON_MATCHING
-UnkSprite *sprite_init(UnkSprite *sprite, s32 arg) {
+Sprite *sprite_init(Sprite *sprite, s32 arg) {
     __construct_array(sprite->refs, func_001EA350, func_00106D50, 4, 2);
     sprite_reset(sprite, arg);
     return sprite;
@@ -1257,7 +1257,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_init);
 #endif
 
 /* Destroys a screen sprite and frees it when `flags` asks. */
-UnkSprite *sprite_delete(UnkSprite *sprite, s32 flags) {
+Sprite *sprite_delete(Sprite *sprite, s32 flags) {
     if (sprite) {
         sprite_stop_and_reset(sprite, 1);
         __destroy_arr(sprite->refs, func_00106D50, 4, 2);
@@ -1270,7 +1270,7 @@ UnkSprite *sprite_delete(UnkSprite *sprite, s32 flags) {
 
 /* Animates one corner colour of a sprite, or all four when `corner` is out of range. */
 #ifdef NON_MATCHING
-void sprite_animate_corner_color(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4) {
+void sprite_animate_corner_color(Sprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4) {
     s32 first;
     s32 last;
     s32 i;
@@ -1297,7 +1297,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_animate_corner_color);
 #endif
 
 #ifdef NON_MATCHING
-void sprite_set_size(UnkSprite *sprite, u32 width, u32 height) {
+void sprite_set_size(Sprite *sprite, u32 width, u32 height) {
     s32 half;
     s32 th;
     s32 tw;
@@ -1342,7 +1342,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_set_size);
 
 /* Resets a sprite (zero size, white transparent corners) and creates its two vertex arrays. */
 #ifdef NON_MATCHING
-void sprite_reset(UnkSprite *sprite, s32 arg) {
+void sprite_reset(Sprite *sprite, s32 arg) {
     s32 i;
     sprite->width = 0;
     sprite->height = 0;
@@ -1395,7 +1395,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_reset);
 #endif
 
 /* Stops a sprite's animations and resets it. */
-void sprite_stop_and_reset(UnkSprite *sprite, s32 arg) {
+void sprite_stop_and_reset(Sprite *sprite, s32 arg) {
     anim_stop_in_range((u32)sprite, (u32)&sprite->unkAC);
     sprite_reset(sprite, arg);
 }

@@ -31,10 +31,10 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
+- [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnitWave`, `Layer2DUnit`, `Layer2D`.
 - [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
@@ -209,13 +209,13 @@ Fades the colour of animation op[0] to (r, g, b) * 205 / 255 and alpha op[4].
 
 Listed in `D_00415250`. Calls in other units [`colornode_set_color`](game_31DE60.md#colornode_set_color).
 
-### `script_op_415250_22`
+### `script_op_anim2d_refresh_battle_obj`
 
 `0x2BCAA0`, 144 bytes, C.
 
-Sets flag 0x1000 of animation op[0] and, when op[1] is not 0, calls func_00375A80 on it; what both do is not known yet.
+Sets flag 0x1000 of animation op[0], which makes anim2d_update_battle_obj run the animation's callback at 0xD4 for its battle object on its next pass, and when op[1] is not 0 runs that pass at once.
 
-Listed in `D_00415250`. Calls in other units [`func_00375A80`](game_373860.md#func_00375a80).
+Listed in `D_00415250`. Calls in other units [`anim2d_update_battle_obj`](game_373860.md#anim2d_update_battle_obj).
 
 ### `script_op_nop_415250_23`
 

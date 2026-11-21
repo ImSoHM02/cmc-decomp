@@ -13,11 +13,12 @@
 #include "game/script.h"
 #include "game/stage.h"
 #include "game/hitarea.h"
+#include "game/flags.h"
 extern "C" {
 s32 board_tile_solid(void *self, s32 id);
 }
 
-/* The word at 0x6 of a card record of the battle state (UnkBattleCard), with its low bits split. */
+/* The word at 0x6 of a card record of the battle state (BattleCard), with its low bits split. */
 typedef struct UnkCardWord {
     u16 level : 4;
     u16 bit4 : 1;
@@ -26,7 +27,7 @@ typedef struct UnkCardWord {
     u16 unk15 : 1;
 } UnkCardWord;
 
-/* UnkBattleCard with that word (battle_card_set_level). */
+/* BattleCard with that word (battle_card_set_level). */
 typedef struct UnkBattleCardBits {
     /* 0x0 */ u16 flags;
     /* 0x2 */ char pad2[4];
@@ -69,8 +70,7 @@ typedef struct UnkBits5Top {
 extern "C" {
 extern UnkBits8 g_settings;
 extern UnkBits5Top D_00493372;
-void flag_clear(u16 flag);
-void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 w, s32 h);
 }
 
@@ -103,11 +103,11 @@ extern UnkBattleCardBits g_battle_cards[];
 extern s32 g_item_pick_id;
 extern u16 D_0050409A;
 extern u16 D_0050409E;
-extern UnkActor D_005002F0;
-extern UnkActor D_00500530;
+extern Actor D_005002F0;
+extern Actor D_00500530;
 
-extern UnkActorInfo *D_00502EE0;
-extern UnkActor D_00502DB0;
+extern ActorInfo *D_00502EE0;
+extern Actor D_00502DB0;
 /* D_00505221 and D_00505222 are one object (a load after a store into it is repeated: battle_mgr_update_turn);
  * D_00505220 before them may belong to it too. */
 typedef struct UnkFlags21 {
@@ -117,15 +117,12 @@ typedef struct UnkFlags21 {
 extern UnkFlags21 D_00505221;
 
 s32 file_entry_size(u16 table, u16 index);
-void xform_move_to(void *a, void *b, s32 c, s32 d);
+void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void script_start(s32 arg);
-void flag_set(u16 flag);
-s32 flag_test(u16 flag);
 void __dl__FPv(void *p);
-void actor_reset(UnkActor *actor);
-s32 actor_resolve_code(u8 code, s32 arg1);
-void actor_set_card(UnkActor *actor, u16 id, s32 mode);
-s32 actor_element_variant_id(UnkActor *actor, u16 id);
+void actor_reset(Actor *actor);
+void actor_set_card(Actor *actor, u16 id, s32 mode);
+s32 actor_element_variant_id(Actor *actor, u16 id);
 s32 script_op_set_attacker_card(void);
 s32 script_op_set_target_card(void);
 s32 battle_pick_side_script(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
@@ -155,7 +152,7 @@ void hit_area_load_actor(HitArea *area);
 void hit_area_store_actor(HitArea *area);
 HitAreaList *hit_area_list_clear(HitAreaList *list);
 HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
-void func_003A50D0(HitGrid *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
+void hit_grid_flood(HitGrid *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 func_003A55B0(void);
 s32 script_op_markers_to_actor(void);
@@ -441,7 +438,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_cells_mark_all);
 
 extern "C" {
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
-u16 flag_get_number(u16 first, u16 count);
 }
 
 /* Script opcode: rebuilds g_battle_mgr->texts[0] as a row of codes, 0x40 for the chosen value
@@ -639,7 +635,7 @@ s32 script_op_424320_21(void) {
  * (the card script_op_attack_test_menu picks), its value from actor_element_variant_id in register 1. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_set_attacker_card(void) {
-    UnkActor *actor = &D_005002F0;
+    Actor *actor = &D_005002F0;
     UnkCardWord *word = &((UnkBattleCardBits *)&g_battle_state.cards[11])->word;
 
     g_script_data.regs[0].w = 1;
@@ -666,7 +662,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_set_attacker_card);
  * Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_set_target_card(void) {
-    UnkActor *actor = &D_00500530;
+    Actor *actor = &D_00500530;
     UnkCardWord *word = &((UnkBattleCardBits *)&g_battle_state.cards[12])->word;
 
     g_script_data.regs[0].w = 1;
@@ -733,7 +729,6 @@ typedef struct PlayerCharData {
 } PlayerCharData;
 
 extern "C" {
-u16 flag_get_number(u16 first, u16 count);
 extern f32 g_frame_time;
 extern PlayerCharData g_player_char_data[];
 }
@@ -755,10 +750,10 @@ void battle_player_timer_update(void) {
         if (i < 2) {
             bits = (UnkPlayerLevel *)&g_battle_state.players[i].bits1C;
             if (bits->on) {
-                rec = &g_player_char_data[g_battle_state.players[1 - i].unk10];
-                g_battle_state.players[i].unk18 += g_frame_time;
-                if (g_battle_state.players[i].unk18 > (f32)(rec->time * 60)) {
-                    g_battle_state.players[i].unk18 = 0.0f;
+                rec = &g_player_char_data[g_battle_state.players[1 - i].character];
+                g_battle_state.players[i].turnTimer += g_frame_time;
+                if (g_battle_state.players[i].turnTimer > (f32)(rec->time * 60)) {
+                    g_battle_state.players[i].turnTimer = 0.0f;
                     if (g_battle_state.players[i].unk15 < 0xFF) {
                         if ((u8)bits->level < 3) {
                             if (g_battle_state.players[i].unk15 < rec->limits[(u8)bits->level]) {
@@ -944,7 +939,7 @@ void actor_markers_update_alpha(void) {
         for (slot = 0; slot < 0x100; slot++) {
             StageEntry *entry = g_stage->entryAt(slot);
             if (entry != NULL && (entry->flags & 0x200000)) {
-                UnkActor *actor = &g_board_actors[entry->actor17C];
+                Actor *actor = &g_board_actors[entry->actor17C];
                 u32 flags;
                 mode &= ~2;
                 flags = actor->flags;
@@ -1060,7 +1055,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", byte_rect_contains);
  * it the area's value as hit points and keeps maxValue (at least 0) in its 0x13E. */
 #ifdef NON_MATCHING
 void hit_area_load_actor(HitArea *area) {
-    UnkActor *actor = &D_00502DB0;
+    Actor *actor = &D_00502DB0;
     s32 value;
 
     actor_reset(actor);
@@ -1218,17 +1213,60 @@ extern "C" void *func_003A5010(void *obj, s32 flags) {
 }
 
 /* Clears the grid's hit flag and, when (x, y) lies strictly inside its rectangle, passes the point on
- * to func_003A50D0 with the board's cells. */
+ * to hit_grid_flood with the board's cells. */
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y) {
     area->hit = 0;
     if (area->left < x && x < area->right && area->top < y && y < area->bottom) {
-        func_003A50D0(area, x, y, 1, g_board->cells);
+        hit_grid_flood(area, x, y, 1, g_board->cells);
     }
 }
 
-/* Highlights the hit grid's cells around a point through hit_grid_cell_highlight (from hit_grid_test_point);
- * not read in detail. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A50D0);
+/* Walks the hit grid from (x, y) to its four neighbours while depth >= 0, inside the grid's rectangle
+ * only. At every depth but 1 a cell with a board actor on it (pos / 10) ends that branch; otherwise
+ * the cell is toggled through hit_grid_cell_highlight, its board cell in cells is copied from the
+ * grid its cell id names, and the grid's hit flag is set (from hit_grid_test_point, depth 1). */
+#ifdef NON_MATCHING
+extern "C" void hit_grid_cell_highlight(HitGrid *area, s32 x, s32 y);
+void hit_grid_flood(HitGrid *area, s32 x, s32 y, s32 depth, BoardCell *cells) {
+    if (depth >= 0 && x >= area->left + 1 && x <= area->right - 1 && y >= area->top + 1 && y <= area->bottom - 1) {
+        if (depth != 1) {
+            s32 i;
+            s32 w = g_board->grids[0]->w;
+
+            for (i = 0; i < 32; i++) {
+                if ((g_board_actors[i].flags & 1) && x == (s32)(g_board_actors[i].cur.pos.x / 10.0f) &&
+                    y == (s32)(g_board_actors[i].cur.pos.z / 10.0f)) {
+                    return;
+                }
+            }
+            hit_grid_cell_highlight(area, x, y);
+            {
+                BoardCell *dst = &cells[x + y * w];
+                BoardGrid *grid = g_board->grids[area->cells[x + (y - 3) * 6 - 2]];
+                BoardCell *src = &grid->cells[x + y * grid->w];
+
+                dst->id = src->id;
+                dst->flags = src->flags;
+                dst->threatCount = src->threatCount;
+                dst->threatActor = src->threatActor;
+                dst->threatDamage = src->threatDamage;
+                dst->unk08 = src->unk08;
+                dst->unk0A = src->unk0A;
+                dst->height = src->height;
+                dst->unk0D = src->unk0D;
+                dst->bits = src->bits;
+            }
+            area->hit = 1;
+        }
+        hit_grid_flood(area, x + 1, y, depth - 1, cells);
+        hit_grid_flood(area, x - 1, y, depth - 1, cells);
+        hit_grid_flood(area, x, y + 1, depth - 1, cells);
+        hit_grid_flood(area, x, y - 1, depth - 1, cells);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_grid_flood);
+#endif
 
 
 #ifdef NON_MATCHING
@@ -1294,7 +1332,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_1);
  * at once. Returns 1. */
 s32 script_op_markers_to_actor(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
 
     if (g_board_marker.entries[0] != NULL) {
         xform_move_to(g_board_marker.entries[0], actor, 0, 0);

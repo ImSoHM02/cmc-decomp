@@ -13,6 +13,7 @@
 #include "game/worldpos.h"
 #include "game/card.h"
 #include "game/scene.h"
+#include "game/flags.h"
 
 /* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): entries 77-82 of
  * the main table jtbl_004155F0 (moving, turning and spawning actors), the whole sub-table
@@ -49,20 +50,18 @@ extern f32 g_frame_time;
  * and count are in D_004934D0 (game/shop.h) and its sort key in D_004934ED. */
 extern u8 D_004933B0[];
 
-s32 actor_resolve_code(s32 code, s32 start);
-f32 func_0032B480(UnkActor *actor, s32 index);
-s32 actor_effect_add(UnkActor *actor, u8 kind, u8 index, s8 arg3);
-s32 actor_effect_remove(UnkActor *actor, u8 kind, u8 index);
+f32 func_0032B480(Actor *actor, s32 index);
+s32 actor_effect_add(Actor *actor, u8 kind, u8 index, s8 arg3);
+s32 actor_effect_remove(Actor *actor, u8 kind, u8 index);
 void actor_show(u8 slot, s32 on);
 s32 actor_clip_owner(StageEntry *entry);
-void flag_set(u16 flag);
 void board_move_range_show(u8 slot);
 void func_0014F780(void *p);
-void __dt__7IntListFv(void *list, s32 flags);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 
-void xform_get_rotation_matrix(UnkActor *actor, igMatrix44f *m);
+void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
-void xform_move_by(UnkActor *actor, igVec4f *pos, u16 time, s32 mode);
+void xform_move_by(Actor *actor, igVec4f *pos, u16 time, s32 mode);
 void board_set_flags(Board *board, s32 arg1, s32 arg2);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
@@ -71,8 +70,8 @@ s32 actor_find_free(s32 start);
 u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 s32 actor_set_clip(StageEntry *entry, s32 anim);
-void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
-void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
+void func_00377E30(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
+void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
 
 extern ShakeAngles g_actor_shake_angles;
 extern u8 D_005098F1;
@@ -84,9 +83,9 @@ extern u16 D_00486652;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void *__ct__7IntListFv(void *list);
-void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
-void actor_add_cell_bonus_at(UnkActor *actor, s32 arg1, u8 x, u8 z, s32 arg4);
+IntList *__ct__7IntListFv(void *list);
+void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
+void actor_add_cell_bonus_at(Actor *actor, s32 arg1, u8 x, u8 z, s32 arg4);
 void sort_alloc(u16 count);
 void sort_add(u8 slot, u16 a, u16 b, u8 c);
 void sort_run(s32 a, s32 b, s32 c);
@@ -112,12 +111,10 @@ void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
 extern ActorListCompare g_actor_list_compare;
 extern u8 g_pads;
 extern u8 D_004866A8;
-u8 *actor_id_table(UnkActor *actor, s32 kind);
-s32 flag_test(u16 flag);
-s32 flag_get_number(u16 start, u16 count);
+u8 *actor_id_table(Actor *actor, s32 kind);
 s32 actor_find_by_owner(s32 owner, s32 start);
-s32 actor_in_attack(UnkActor *actor);
-s32 actor_is_visible(UnkActor *actor);
+s32 actor_in_attack(Actor *actor);
+s32 actor_is_visible(Actor *actor);
 s32 script_vars_alloc(u8 slot, s32 size);
 void *memset(void *dst, s32 value, u32 size);
 void qsort(void *base, u32 count, u32 size, u32 compare);
@@ -127,12 +124,12 @@ s32 rand_n(s32 range);
 void func_00338610(StageEntry *entry, s32 arg1, s32 arg2);
 void func_00338EA0(StageEntry *entry, s32 on);
 void func_0033BB80(StageEntry *entry);
-void xform_move_to(void *a, void *b, s32 c, s32 d);
+void *xform_move_to(void *a, void *b, s32 c, s32 d);
 igVec4f *xform_get_angles(void *pose);
 void xform_turn_to_angles(void *pose, f32 *angles, s32 time, s32 mode);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
-s32 actor_card_variant_id(UnkActor *actor, s32 id);
-s32 actor_element_variant_id(UnkActor *actor, u16 id);
+s32 actor_card_variant_id(Actor *actor, s32 id);
+s32 actor_element_variant_id(Actor *actor, u16 id);
 s32 cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
 s32 cam_anim_clear_clips(s32 a);
 void camera_set_state(s32 a, s32 b);
@@ -163,7 +160,7 @@ s32 script_op_actor_code_resolve(void);
 s32 script_op_nop_4157B0_6(void);
 s32 script_op_actor_read_clip(void);
 void *actor_delete(void *object, s32 flags);
-void *__ct__12UnkActorBaseFv(u8 *object);
+void *__ct__9ActorBaseFv(u8 *object);
 void *__ct__11UnkWorldPosFv(void *object);
 void *__ct__10UnkFloat12Fv(void *object);
 u8 *__ct__12UnkPlacementFv(u8 *object);
@@ -192,7 +189,7 @@ s32 script_op_actor_move_local(void) {
     igMatrix44f m;
     u16 time = (op[9] << 8) | op[8];
     s32 flags = op[10] | (op[11] << 8) | (op[12] << 16) | (op[13] << 24);
-    UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(code, 0)];
+    Actor *actor = &g_board_actors[(u8)actor_resolve_code(code, 0)];
     igVec4f pos;
 
     pos.x = (s16)((op[3] << 8) | op[2]);
@@ -222,7 +219,7 @@ s32 script_op_actor_turn(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 absolute = (u16)(op[4] << 8 | op[3]);
     s32 index = actor_resolve_code(op[0], 0);
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
     StageEntry *entry = g_stage->entries[actor->entry];
     f32 angle = (s16)(op[2] << 8 | op[1]) / 1000.0f;
 
@@ -253,7 +250,7 @@ s32 script_op_nop_4155F0_80(void) {
 #ifdef NON_MATCHING
 s32 script_op_actor_view_angle(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
 
     switch (op[1]) {
     case 0:
@@ -353,7 +350,7 @@ s32 func_002D2A80(void) {
 s32 script_op_move_range_fade_in(void) {
     switch (g_script_data.step) {
     case 0: {
-        UnkActor *actor = &g_board_actors[D_00503230.current];
+        Actor *actor = &g_board_actors[D_00503230.current];
 
         if (actor->info->fields11b.kind == 3) {
             flag_set(0x493);
@@ -387,7 +384,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_move_range_fade_in);
 s32 script_op_move_range_fade_out(void) {
     switch (g_script_data.step) {
     case 0: {
-        UnkActor *actor = &g_board_actors[D_00503230.current];
+        Actor *actor = &g_board_actors[D_00503230.current];
 
         if (actor->info->fields11b.kind == 3) {
             return 1;
@@ -430,7 +427,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_move_range_fade_out);
 #ifdef NON_MATCHING
 s32 script_op_415750_2(void) {
     u8 first = g_script_data.code[g_script_data.pos] != 0 ? 0 : 1;
-    UnkActor *actor;
+    Actor *actor;
 
     if (first) {
         BoardCell *cell = &g_board->cells[g_board_marker.cell.x + g_board_marker.cell.z * g_board->grids[g_board->gridIndex]->w];
@@ -476,7 +473,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_move_to_cell);
 #ifdef NON_MATCHING
 s32 script_op_actor_turn_by_pad(void) {
     s32 angle;
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
     f32 pos[3];
 
     if (D_00486652 & 0x820) {
@@ -514,7 +511,7 @@ s32 script_op_actor_copy_transform(void) {
         i = actor_resolve_code(code, 0);
     }
     while (i >= 0) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             Transform *src = NULL;
@@ -586,7 +583,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_7);
 
 /* Sets flag 0x1000 on the current actor, which makes actors_update_float bob it up and down. Returns 0x81. */
 s32 script_op_actor_set_bobbing(void) {
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
 
     actor->flags |= 0x1000;
     return 0x81;
@@ -619,7 +616,7 @@ s32 script_op_nop_415750_13(void) {
 
 /* Copies g_board_marker.selectedActor's current transform into its saved one and clears unk1F8. */
 s32 script_op_actor_save_transform(void) {
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
 
     actor->saved.pos.x = actor->cur.pos.x;
     actor->saved.pos.y = actor->cur.pos.y;
@@ -642,7 +639,7 @@ s32 script_op_actor_save_transform(void) {
  * pressed, it picks a branch 13, 10/11, 11 or 12 and jumps through script_jump_switch(step - 10). */
 #ifdef NON_MATCHING
 s32 script_op_415750_15(void) {
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
 
     if (g_script_data.step == 0) {
         s32 result = func_0032D6E0();
@@ -722,7 +719,7 @@ s32 script_op_actor_list_sort(void) {
 
     memset(list, 0xFF, 0x20);
     for (i = 0; i < 32; i++) {
-        UnkActor *actor;
+        Actor *actor;
 
         actor = &g_board_actors[i];
 
@@ -770,8 +767,8 @@ s32 actor_list_cmp_camera_distance(u8 *a, u8 *b) {
     f32 camZ = cam->cur.target.z;
     s32 slotA = *a;
     s32 slotB = *b;
-    UnkActor *pa;
-    UnkActor *pb;
+    Actor *pa;
+    Actor *pb;
     f32 da;
     f32 db;
 
@@ -879,7 +876,7 @@ s32 script_op_slot_list_nearest(void) {
         D_004934D0.index++;
         break;
     case 2: {
-        UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+        Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
         s32 i;
 
         for (i = 0; i < D_004934D0.count; i++) {
@@ -888,7 +885,7 @@ s32 script_op_slot_list_nearest(void) {
             s32 j;
 
             for (j = i; j < D_004934D0.count; j++) {
-                UnkActor *other = &g_board_actors[D_004933B0[j]];
+                Actor *other = &g_board_actors[D_004933B0[j]];
 
                 if (actor != other) {
                     CellPos a;
@@ -950,7 +947,7 @@ s32 script_op_actor_clone(void) {
     s32 copyOwner;
     s32 param;
     s32 srcSlot;
-    UnkActor *src;
+    Actor *src;
     StageEntry *entry;
     s32 id;
     s32 unit;
@@ -973,7 +970,7 @@ s32 script_op_actor_clone(void) {
         break;
     case 1:
         if (scene_is_built(g_stage->entries[clip]) != 0) {
-            UnkActor *dst;
+            Actor *dst;
             s32 made;
 
             if ((u8)slot == 0xFF) {
@@ -1018,7 +1015,7 @@ s32 script_op_actor_select_next_other(void) {
         i = D_00503230.selected + 1;
     }
     for (; i < 32; i++) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && (actor->flags & 2)) {
             if (flag_test(0x49A) != 0) {
@@ -1059,7 +1056,7 @@ s32 script_op_cam_anim_from_actor(void) {
     Clip *clip = NULL;
 
     if (on != 0) {
-        UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(op[0], 0)];
+        Actor *actor = &g_board_actors[(u8)actor_resolve_code(op[0], 0)];
 
         if (kind & 0x80) {
             clip = (Clip *)actor->unk108[kind & 0x7F];
@@ -1118,7 +1115,7 @@ s32 script_op_actor_effect(void) {
     s32 index = op[2];
     s8 arg = op[3];
     s32 on = op[4] != 0 ? 1 : 0;
-    UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(code, 0)];
+    Actor *actor = &g_board_actors[(u8)actor_resolve_code(code, 0)];
 
     if ((u8)on) {
         actor_effect_add(actor, kind, index, arg);
@@ -1198,7 +1195,7 @@ s32 script_op_nop_4157B0_6(void) {
 /* Registers 0-2 = op[0], the clip owner of actor op[1]'s entry (low byte when op[0] is 10), the actor's side. */
 s32 script_op_actor_read_clip(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     StageEntry *entry = g_stage->entries[actor->entry];
 
     g_script_data.regs[0].w = op[0];
@@ -1218,7 +1215,7 @@ s32 script_op_actor_read_clip(void) {
 s32 script_op_actor_shake(void) {
     ShakeAngles angles;
     u8 *op;
-    UnkActor *actor;
+    Actor *actor;
     f32 rot[4];
     igVec4f *pos;
 
@@ -1267,7 +1264,7 @@ s32 script_op_actor_second_entry_show(void) {
         i = actor_resolve_code(code, 0);
     }
     while (i >= 0) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             if (op[0] != 0) {
@@ -1323,13 +1320,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_parts_reset_starting_
 #ifdef NON_MATCHING
 s32 script_op_card_list_sort(void) {
     u8 buffer[0x268];
-    UnkActor *actor = (UnkActor *)buffer;
+    Actor *actor = (Actor *)buffer;
     u8 *op;
     u8 i;
 
-    __ct__12UnkActorBaseFv(buffer);
+    __ct__9ActorBaseFv(buffer);
     __ct__7IntListFv(&actor->list);
-    actor->info = (UnkActorInfo *)(buffer + 0x240);
+    actor->info = (ActorInfo *)(buffer + 0x240);
     op = g_script_data.code + g_script_data.pos;
     if (*op < 0x80) {
         u8 count = 0;
@@ -1429,7 +1426,7 @@ void *actor_delete(void *object, s32 flags) {
     return object;
 }
 
-void *__ct__12UnkActorBaseFv(u8 *object) {
+void *__ct__9ActorBaseFv(u8 *object) {
     __ct__12UnkPlacementFv(object);
     __ct__10UnkFloat12Fv(object + 0x80);
     __ct__10UnkFloat12Fv(object + 0xB4);
@@ -1458,7 +1455,7 @@ u8 *__ct__12UnkPlacementFv(u8 *object) {
  * makes it the current actor and fills registers 0-3. */
 #ifdef NON_MATCHING
 s32 script_op_card_list_pick(void) {
-    UnkActor *actor;
+    Actor *actor;
     s32 slot = D_004933B0[D_004934D0.index];
     u8 owner;
 
@@ -1483,7 +1480,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_card_list_pick);
 #endif
 
 extern "C" {
-extern UnkActorInfo *D_00503120;
+extern ActorInfo *D_00503120;
 }
 /* Asm (880 bytes) on the list D_004933B0 and actor positions (func_0032D640); not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_14);
@@ -1494,7 +1491,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_14);
 s32 script_op_actor_card_reload(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = (u8)actor_resolve_code(op[1], 0);
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
 
     if (op[0] == 0) {
         if (index == 0 || index == 0x10) {
@@ -1516,7 +1513,7 @@ s32 script_op_actor_card_reload(void) {
         }
         actor_set_card(actor, g_battle_state.cards[(u8)index].id, 1);
     } else if (op[0] == 1) {
-        UnkBattleCard *card = &g_battle_state.cards[index];
+        BattleCard *card = &g_battle_state.cards[index];
 
         card->unk6_5 = 0;
         card->flag4 = 0;
@@ -1528,7 +1525,7 @@ s32 script_op_actor_card_reload(void) {
         actor->info->fields11b.kind = D_00503120->fields11b.kind;
         actor_set_card(actor, card->id, 3);
     } else if (op[0] == 2) {
-        UnkBattleCard *card = &g_battle_state.cards[index];
+        BattleCard *card = &g_battle_state.cards[index];
         s8 count = actor->info->unk15;
         u16 id;
 
@@ -1570,7 +1567,7 @@ s32 script_op_actor_card_reload(void) {
         actor->info->unk15 = count;
         actor->info->fields11b.kind = D_00503120->fields11b.kind;
     } else if (op[0] == 3) {
-        UnkBattleCard *card = &g_battle_state.cards[index];
+        BattleCard *card = &g_battle_state.cards[index];
         s8 count = actor->info->unk15;
 
         card->unk6_5 = 1;
@@ -1630,7 +1627,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_jump_no_unplaced_card
 /* Registers 0-3 = 1, actor op[0]'s card id (+0x200 for side 1), its owner | 0x80, its slot. */
 s32 script_op_actor_read_card(void) {
     s32 slot = (u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
-    UnkActor *actor = &g_board_actors[slot];
+    Actor *actor = &g_board_actors[slot];
 
     g_script_data.regs[0].w = 1;
     g_script_data.regs[1].w = g_battle_state.cards[slot].id;
@@ -1649,12 +1646,12 @@ s32 script_op_actor_read_card(void) {
 #ifdef NON_MATCHING
 s32 script_op_item_list_sort(void) {
     u8 buffer[0x268];
-    UnkActor *actor = (UnkActor *)buffer;
+    Actor *actor = (Actor *)buffer;
     s32 i;
 
-    __ct__12UnkActorBaseFv(buffer);
+    __ct__9ActorBaseFv(buffer);
     __ct__7IntListFv(&actor->list);
-    actor->info = (UnkActorInfo *)(buffer + 0x240);
+    actor->info = (ActorInfo *)(buffer + 0x240);
     if (g_script_data.code[g_script_data.pos] < 0x80) {
         s32 count = 0;
 
@@ -1732,18 +1729,18 @@ s32 script_op_item_list_toggle(void) {
     u8 side = g_battle_state.vars.side;
     UnkTempActor temp;
     void *list;
-    UnkActor *actor;
-    UnkBattleItem *item;
+    Actor *actor;
+    BattleItem *item;
     s32 count;
     s32 total;
     s32 i;
 
-    __ct__12UnkActorBaseFv((u8 *)&temp);
+    __ct__9ActorBaseFv((u8 *)&temp);
     list = temp.list;
     __ct__7IntListFv(list);
     temp.info = &temp.infoData;
     item = &g_battle_state.items[D_004933B0[D_004934D0.index]];
-    actor = (UnkActor *)&temp;
+    actor = (Actor *)&temp;
     if (item->flag1) {
         item->flag1 = 0;
         g_script_data.pos += 10;
@@ -1841,7 +1838,7 @@ s32 intlist_append(void *list, s32 value);
  * actor's id list to the two entries. */
 s32 script_op_actor_add_card_model(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
     CardData *rec = &g_card_data[g_battle_state.cards[actor_resolve_code(op[0], 0)].id];
     StageEntry *leader;
     StageEntry *entry;

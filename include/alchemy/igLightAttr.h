@@ -23,7 +23,7 @@ public:
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
     virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual void releaseContextData(); /* 0x68 placeholder, signature unknown */
     virtual void setDiffuse(const igVec4f& diffuse); /* 0x78 */ /* hand: alch5 */
     virtual void setAmbient(const igVec4f& ambient); /* 0x7C */ /* hand: alch5 */
     virtual void setSpecular(const igVec4f& specular); /* 0x80 */ /* hand: alch5 */

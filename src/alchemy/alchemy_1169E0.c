@@ -12774,14 +12774,14 @@ igContextExt* igContext::vfunc60(const char* name) {
             } else {
                 func_00161B00(_pExtInstances, ext);
                 igObjectRef::release(ext);
-                ext->vfunc6C(this);
+                ext->attachToContext(this);
             }
         }
     }
     return ext;
 }
 
-void igContextExt::vfunc6C(igContext* context) {
+void igContextExt::attachToContext(igContext* context) {
 }
 
 int igContextExt::vfunc68(igContext* context) {
@@ -15719,7 +15719,7 @@ void igExternalIndexedEntry::vfunc70(igIGBFile* file) {
 void igExternalInfoEntry::vfunc6C(igIGBFile* file) {
     igInfo* info = (igInfo*)func_0013B920(((igDirectory**)file->_externalDirectoryList->_data)[_directoryIndex], _infoName._string);
     if (info) {
-        func_0013B360(file, _index, info->vfunc58(_key._string));
+        func_0013B360(file, _index, info->findObject(_key._string));
     } else {
         func_0013B360(file, _index, NULL);
     }
@@ -17433,7 +17433,7 @@ igMetaObject* igInfo::getMeta() {
     return _Meta;
 }
 
-igObject* igInfo::vfunc58(const char* name) {
+igObject* igInfo::findObject(const char* name) {
     if (!name) {
         return NULL;
     }

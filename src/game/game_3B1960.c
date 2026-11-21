@@ -6,8 +6,9 @@
 #include "game/ranks.h"
 #include "game/filequeue.h"
 #include "game/board.h"
+#include "game/flags.h"
 extern "C" void ai_rank_attackers(void);
-extern "C" UnkActor D_004FEC70[];
+extern "C" Actor D_004FEC70[];
 
 /* Event-script opcode handlers: entries 5-47 of script_op_exp's table jtbl_00424660 (level-ups,
  * the shop and the actor sets) and the table jtbl_00424B70 with its dispatcher script_op_actor_info
@@ -16,7 +17,7 @@ extern "C" UnkActor D_004FEC70[];
  * names are declared extern "C" below. */
 
 extern "C" u16 D_00486652;
-extern "C" void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+extern "C" s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 /* g_point_alloc (view): points the player spreads over three rows of a menu (script_op_points_edit).
  * After a level-up (script_op_points_reset: 3 points) the rows add to the player's nibbles at 0x24
  * and 0x25 (script_op_points_apply); script_op_points_init/_42 use the same state with 200 points,
@@ -55,7 +56,7 @@ typedef struct UnkScreenEntry {
 } UnkScreenEntry;
 
 extern "C" {
-extern UnkActor g_board_actors[];
+extern Actor g_board_actors[];
 extern u8 D_004933B0[];
 extern PointAlloc g_point_alloc;
 extern u16 g_money_reward;
@@ -68,13 +69,8 @@ extern u8 D_005051AB;
 extern u8 D_005051A3[];
 extern s32 (*jtbl_00424B70[])(void);
 
-s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_find_by_owner(s32 owner, s32 start);
-void flag_set(u16 flag);
-void flag_clear(u16 flag);
-s32 flag_test(u16 flag);
-s32 flag_get_number(u16 first, u16 count);
-void battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
+s32 battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
 void battle_find_card_combos(void);
 void *__nw__FUi(u32 size);
 void file_queue_update(FileQueue *queue);
@@ -124,7 +120,7 @@ FileQueue *file_queue_init(FileQueue *queue);
  * the target (1) or the selected actor; flag 0x4C9 ends set when the actor reaches level 9. */
 s32 script_op_exp_level_up(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor;
+    Actor *actor;
     flag_clear(0x4C9);
     if (*op == 0) {
         actor = g_attack.attacker;
@@ -290,8 +286,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_points_edit);
  * script_op_exp_level_up). */
 #ifdef NON_MATCHING
 extern "C" s32 script_op_points_apply(void) {
-    UnkPlayer *player = &g_battle_state.players[(u8)(g_board_marker.selectedActor / 2)];
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+    BattlePlayer *player = &g_battle_state.players[(u8)(g_board_marker.selectedActor / 2)];
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
 
     player->unk24_4 += g_point_alloc.row0Points;
     player->unk25_0 += g_point_alloc.row1Points;
@@ -331,7 +327,7 @@ extern "C" s32 script_op_side_level_sum(void) {
     }
     g_side_level_sum = D_004242E0[g_battle_state.vars.stage];
     for (i = start + 1; i < end; i++) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
         if ((actor->flags & 1) && !actor->info->bits10.bit3) {
             g_side_level_sum += actor->info->level;
             g_side_level_sum += 1;
@@ -365,7 +361,7 @@ extern "C" s32 script_op_424660_13(void) {
         end += 16;
     }
     for (i = start; i < end; i++) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
         if ((actor->flags & 1) && actor->info->exp >= 100) {
             g_board_marker.selectedActor = i;
             g_script_data.pos += 2;
@@ -381,7 +377,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_13);
 
 /* Script opcode: sets the selected actor's experience to 0. */
 s32 script_op_exp_clear(void) {
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     actor->info->exp = 0;
     return 1;
 }
@@ -423,7 +419,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_money_add_reward);
  * flag 0x4A9 when it is live; otherwise clears the flag. */
 s32 script_op_menu_actor_make_current(void) {
     u8 id = D_004933B0[g_actor_set.menu.index];
-    UnkActor *actor = &g_board_actors[id];
+    Actor *actor = &g_board_actors[id];
     if (actor->flags & 1) {
         D_00503230.current = id;
         flag_set(0x4A9);
@@ -439,7 +435,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_19);
  * first side unless flag number 0x445 is 2, bit 14 of its item record. What the bits mean is not known. */
 s32 script_op_424660_20(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
-    UnkActor *actor;
+    Actor *actor;
     g_battle_state.cards[index].flag4 = 1;
     actor = &g_board_actors[index];
     actor->info->bits10.bit4 = 1;
@@ -450,11 +446,24 @@ s32 script_op_424660_20(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_21);
+/* Script opcode (3 bytes): builds the list D_004933B0 of the actors the player may pick (the picks
+ * that script_op_add_marked_actor_parts later turns into parts). op[0] 0 builds it; any other value only sorts the
+ * list again (outside the 0x445 mode) and steps one byte. op[1..2] is the jump taken when there is nothing to pick.
+ * - Game flag 0x445 is 2 (state copy per side): actor 0 takes the other side's pick from
+ *   g_battle_state_copies.picks (0xFFFF jumps): its card (pick / 5, actor_set_card), level and exp
+ *   from that part record (copy + 0xF08); it is marked picked (byte 0x134 bit 1), the list holds
+ *   only it, and g_menu_pick_count and g_menu_pick_max are both 1.
+ * - Otherwise actors 17-31 lose their pick marks and those of owner 1 with info bit 4 set (the bit
+ *   script_op_424660_20 sets; the AI skips such actors) are listed; g_menu_pick_count is 0 and
+ *   g_menu_pick_max is g_battle_pick_max[battle number at g_battle_state + 0x149]. A listed actor gets
+ *   owner 0, info bit 3 cleared and its card again from g_battle_state, then the list is sorted by
+ *   the key D_004934ED (sort_alloc, sort_add, sort_run, sort_read_u8, sort_free) as
+ *   script_op_card_list_sort sorts. The cursor, top and key are reset. Returns 1. */
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_pick_list_build);
 
 /* Script opcode: toggles the pick of the actor chosen in the menu (bit 1 at 0x134 of its record):
  * a picked actor is unpicked and g_menu_pick_count counted down; otherwise it is picked and counted up
- * while g_menu_pick_count is below the limit g_menu_pick_max (script_op_424660_21 sets both), with jumps by the
+ * while g_menu_pick_count is below the limit g_menu_pick_max (script_op_pick_list_build sets both), with jumps by the
  * operands when a group already has five or the limit is reached (asm; the group test is open). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_menu_actor_toggle_pick);
 
@@ -469,12 +478,22 @@ s32 script_op_jump_if_pick_count_below_max(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_24);
+/* Adds the card parts of the actors marked with bit 1 of byte 0x134 to a part collection, then
+ * clears that mark on all 32 actors. Adding a part takes the first of the card's five part records
+ * without bit 0 (state + 0xF08), sets it present with the level (byte 5) and 7-bit value (byte 6)
+ * of the actor's info at 0x130, and puts it in the first free of the 50 slots (state + 0x2D8:
+ * sub, level, card) with the record's slotted bit 4.
+ * - When the two-bit game flag 0x445 is 2 (the mode with a state copy per side): actor 0's card
+ *   goes into the state copy of side g_battle_player (g_battle_state_copies), and the other side
+ *   loses its pick
+ *   (its slots holding that part are freed and the part record's bit 0 cleared).
+ * - Otherwise: the cards of actors 16-31 go into g_battle_state itself. Returns 1. */
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_add_marked_actor_parts);
 
 extern "C" {
 extern u16 D_005051AC;
-s32 actor_cell_rule_result(UnkActor *actor);
-void actor_clamp_stats(UnkActor *actor);
+s32 actor_cell_rule_result(Actor *actor);
+void actor_clamp_stats(Actor *actor);
 s32 script_op_424660_25(void);
 }
 
@@ -485,17 +504,17 @@ extern u16 D_005051A8;
 extern s32 D_0048FDB4;
 extern s32 D_0048FDB8;
 extern s32 D_0048FDBC;
-void actor_set_card(UnkActor *actor, u32 id, s32 arg2);
-void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
-void actor_add_cell_bonus(UnkActor *actor, s32 arg1);
+void actor_set_card(Actor *actor, u32 id, s32 arg2);
+void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
+void actor_add_cell_bonus(Actor *actor, s32 arg1);
 void battle_card_remove(u16 actor);
-void battle_card_add(u8 actor, u16 id, u8 level, u8 exp);
+s32 battle_card_add(u8 actor, u16 id, u8 level, u8 exp);
 s32 script_op_424660_32(void);
 }
 
 #ifdef NON_MATCHING
 s32 script_op_424660_25(void) {
-    UnkActor *actor;
+    Actor *actor;
     u16 id;
     bool found;
     u8 side;
@@ -522,7 +541,7 @@ s32 script_op_424660_25(void) {
     actor_clamp_stats(actor);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
         BattleState *state = g_battle_state_copies.cur[side];
-        UnkBattleItem *item = &state->items[g_battle_state.cards[g_board_marker.selectedActor].unk4];
+        BattleItem *item = &state->items[g_battle_state.cards[g_board_marker.selectedActor].unk4];
         if (item->present && state->parts[item->sub + item->id * 5].flag13) {
             found = true;
         }
@@ -549,7 +568,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_25);
  * 0-3 with 1, its card id (+0x200 on the second side), its owner | 0x80 and its index. */
 s32 script_op_actor_clear_effects(void) {
     s32 index = (u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
     actor->info->bits10.bit6 = 0;
     actor->info->unk16 = 0;
     actor->info->effectFlags = 0;
@@ -572,8 +591,8 @@ s32 script_op_actor_clear_effects(void) {
  * (battle_card_set_level). */
 s32 script_op_card_store_level(void) {
     u8 id = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
-    UnkActor *actor = &g_board_actors[id];
-    UnkActorInfo *info = actor->info;
+    Actor *actor = &g_board_actors[id];
+    ActorInfo *info = actor->info;
     battle_card_set_level(id, info->id, info->level, info->exp);
     g_script_data.pos += 1;
     return 1;
@@ -711,7 +730,7 @@ s32 script_op_jump_by_group_size(void) {
 
 #ifdef NON_MATCHING
 s32 script_op_424660_32(void) {
-    UnkActor *actor;
+    Actor *actor;
     u16 id;
     s32 i;
     bool found;
@@ -774,7 +793,7 @@ s32 script_op_nop_424660_34(void) {
  * number 0x445 is 0. */
 s32 script_op_424660_35(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
-    UnkActor *actor;
+    Actor *actor;
     if (index < 16) {
         g_battle_state.cards[index].flag4 = 1;
         actor = &g_board_actors[index];
@@ -874,7 +893,7 @@ s32 script_op_points_store_player(void) {
 s32 script_op_menu_actor_jump_if_live(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 id = D_004933B0[g_actor_set.menu.index];
-    UnkActor *actor = &g_board_actors[id];
+    Actor *actor = &g_board_actors[id];
     if (actor->flags & 1) {
         D_00503230.current = id;
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
@@ -921,7 +940,7 @@ s32 script_op_jump_if_leader_live(void) {
     if (g_battle_state.vars.side != 0) {
         side += 0x10;
     }
-    UnkActor *actor = &g_board_actors[side];
+    Actor *actor = &g_board_actors[side];
     if (actor->flags & 1) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
@@ -935,7 +954,7 @@ s32 script_op_jump_if_leader_live(void) {
  * unless flag number 0x445 is 2. */
 s32 script_op_jump_if_actor_owned(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
         g_script_data.pos += 3;
         return 1;
@@ -966,7 +985,7 @@ s32 script_op_nop_424B70_0(void) {
 s32 script_op_card_set_level(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[0], 0);
-    UnkActor *actor;
+    Actor *actor;
     g_battle_state.cards[index].level = op[1];
     if (g_battle_state.cards[index].exp != 0) {
         g_battle_state.cards[index].exp += op[2];
@@ -985,8 +1004,8 @@ s32 script_op_actor_set_info_bit5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[0], 0);
     u8 flag = op[1];
-    UnkActor *actor = &g_board_actors[index];
-    UnkActorInfo *info = actor->info;
+    Actor *actor = &g_board_actors[index];
+    ActorInfo *info = actor->info;
     info->bits10.bit5 = flag;
     g_script_data.pos += 2;
     return 1;
@@ -1005,7 +1024,7 @@ extern "C" s32 script_op_actor_counter_change(void) {
         i = actor_resolve_code(op[1], 0);
     }
     while (i >= 0) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             switch (op[0]) {
@@ -1081,14 +1100,25 @@ extern "C" s32 script_op_select_highest_counter(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_select_highest_counter);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424B70_5);
+/* Script opcode (4 bytes): compares the stats of actor op[0] at its previous cell (prev at 0x80) and
+ * at its current one, and jumps by op[2..3] on the change op[1] asks for; otherwise, and when bit 1
+ * of the actor's info byte 0x11 is clear, it steps 4 bytes.
+ * - Two scratch actors copy its bytes 0x134-0x16F and info with its card, owner and level, and get
+ *   their stats as the battle screen does (actor_set_card, actor_recalc_stats_mode,
+ *   actor_add_tile_bonus_mode, actor_add_cell_bonus_at for the cell); the current-cell one also
+ *   keeps the eight flag bytes actor_add_cell_bonus_at writes.
+ * - op[1] 1: jumps when stats 0x13E, 0x142 and 0x144 are each at least as high at the current cell
+ *   and a flag byte has a bit of 0x2A (0x22 for card 0x115); op[1] 2: when each is at least as high
+ *   at the previous cell and a flag byte has a bit of 0x15 (0x11 for card 0x115). What the flag
+ *   bits stand for is not read. Returns 1. */
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_jump_by_move_stat_change);
 
 /* Script opcode: sets (op[1] != 0) or clears info bit 7 of an actor: the selected one (op[0]
  * 0xFD), the current one (0xFE) or actor op[0]. */
 extern "C" s32 script_op_actor_set_info_bit7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 which = op[0];
-    UnkActor *actor;
+    Actor *actor;
 
     if (which == 0xFD) {
         actor = &g_board_actors[D_00503230.selected];
@@ -1112,7 +1142,7 @@ extern "C" s32 script_op_actor_set_info_bit7(void) {
 extern "C" s32 script_op_jump_if_top_ranked_down(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 found;
-    UnkActor *actor;
+    Actor *actor;
     s32 i;
     u16 best;
 
@@ -1137,7 +1167,7 @@ extern "C" s32 script_op_jump_if_top_ranked_down(void) {
 
 /* Script opcode: restores the operand actor's hp to its maximum and clears its state. */
 s32 script_op_actor_heal(void) {
-    UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
     actor->info->hp = actor->maxHp;
     actor->info->fields11.state = 0;
     g_script_data.pos += 1;

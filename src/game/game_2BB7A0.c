@@ -38,17 +38,16 @@ extern UnkClock D_00503450[];
 
 void func_001DD3F0(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
 void xform_scale_to(Anim2D *item, UnkLayerVec4 *scale, s32 time, s32 mode);
-void xform_move_to(Anim2D *item, UnkLayerVec4 *pos, s32 time, s32 mode);
+void *xform_move_to(Anim2D *item, UnkLayerVec4 *pos, s32 time, s32 mode);
 void xform_move_x_to(void *anim, s32 arg1, s32 arg2, f32 target);
 void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
 void xform_turn_to_angles(Anim2D *item, UnkLayerVec4 *angles, s32 time, s32 mode);
 void cam_move_target(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_move_target_vec4(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
-void cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
+f32 cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void camera_nodes_select(UnkCamSlots *slots, s32 index);
-s32 actor_resolve_code(u8 code, s32 start);
 s32 cam_anim_is_done(void);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 s32 func_00340270(Image2DBank *bank, s32 key);
@@ -56,7 +55,7 @@ void func_00373860(Anim2D *item, s32 on);
 void anim2d_set_layer(Anim2D *item, u8 value);
 void anim2d_set_sort_key(Anim2D *item, u8 value);
 void anim2d_set_flags(Anim2D *item, u32 bits, s32 mode);
-void func_00375A80(Anim2D *item, s32 arg);
+void anim2d_update_battle_obj(Anim2D *item, s32 arg);
 s32 anim2d_file_queue_alloc(Anim2DMgr *mgr);
 s32 anim2d_file_queue_free(Anim2DMgr *mgr);
 void anim2d_start(Anim2D *item, s32 flag);
@@ -70,7 +69,7 @@ s32 script_op_nop_415250_6(void); s32 script_op_nop_415250_7(void); s32 script_o
 s32 script_op_anim2d_scale(void); s32 script_op_anim2d_rotate(void); s32 script_op_anim2d_set_origin(void); s32 script_op_anim2d_set_sort_key(void);
 s32 script_op_anim2d_set_layer(void); s32 script_op_anim2d_move_to_actor(void); s32 script_op_anim2d_set_parent(void); s32 script_op_anim2d_clear_parent(void);
 s32 script_op_nop_415250_18(void); s32 script_op_415250_19(void); s32 script_op_anim2d_set_speed(void); s32 script_op_anim2d_fade_color(void);
-s32 script_op_415250_22(void); s32 script_op_nop_415250_23(void); s32 script_op_anim2d_set_var(void); s32 script_op_anim2d_test_var_jump(void);
+s32 script_op_anim2d_refresh_battle_obj(void); s32 script_op_nop_415250_23(void); s32 script_op_anim2d_set_var(void); s32 script_op_anim2d_test_var_jump(void);
 s32 script_op_anim2d_wait_var(void); s32 script_op_wait_file_queue_alloc(void); s32 script_op_wait_file_queue_free(void); s32 script_op_anim2d_borrow_object(void);
 s32 script_op_nop_415250_30(void); s32 script_op_nop_415250_31(void); s32 script_op_anim2d_exists_jump(void); s32 script_op_anim2d_test_time_jump(void);
 s32 script_op_anim2d_wait_time(void); s32 func_002BD3B0(void); s32 script_op_4152E0_0(void); s32 script_op_4152E0_1(void);
@@ -250,7 +249,7 @@ s32 script_op_anim2d_move_to_actor(void) {
     UnkLayerVec4 v;
     UnkLayerVec4 pos;
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     s32 time = (u16)(op[6] | (op[7] << 8));
     s32 ox = op[2] | (op[3] << 8);
     s32 value = op[8] | (op[9] << 8) | (op[10] << 16) | (op[11] << 24);
@@ -355,15 +354,15 @@ s32 script_op_anim2d_fade_color(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_fade_color);
 #endif
 
-/* Sets flag 0x1000 of animation op[0] and, when op[1] is not 0, calls func_00375A80 on it; what
- * both do is not known yet. */
-s32 script_op_415250_22(void) {
+/* Sets flag 0x1000 of animation op[0], which makes anim2d_update_battle_obj run the animation's callback at
+ * 0xD4 for its battle object on its next pass, and when op[1] is not 0 runs that pass at once. */
+s32 script_op_anim2d_refresh_battle_obj(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = op[0];
     s32 on = op[1] != 0 ? 1 : 0;
     g_anim2d->items[index]->flags |= 0x1000;
     if (on) {
-        func_00375A80(g_anim2d->items[index], on);
+        anim2d_update_battle_obj(g_anim2d->items[index], on);
     }
     g_script_data.pos += 2;
     return 1;

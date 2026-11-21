@@ -37,8 +37,9 @@ Game headers it includes:
 
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
+- [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
+- [`game/flags.h`](../../include/game/flags.h): no types.
 
 ## Globals
 
@@ -85,7 +86,7 @@ Listed in `jtbl_00416200`. Calls in other units `func_0014F610` (Alchemy), [`fil
 
 ### `script_op_msg_show`
 
-`0x2F9D20`, 336 bytes, guarded (65.0%).
+`0x2F9D20`, 336 bytes, guarded (64.3%).
 
 Shows message op[2..1] >> 6 of group op[1] & 0x3F in panel op[0] at (x, y).
 

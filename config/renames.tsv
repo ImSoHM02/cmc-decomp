@@ -1795,9 +1795,9 @@ func_00377A30	cell_snap	function	read6	snaps a position to the centre of its boa
 func_0032D660	actor_show	function	read6	shows or hides an actor (flag 2 and its stage entry)
 # read6, 2026-11-20
 g_script_step	g_script_subop	data	read6	g_script_data.args[0], the instruction's first operand byte: copied once when func_002DE070 decodes the instruction and never stored by a handler; it indexes the dispatchers' tables (the step is g_script_data.step, reset to 0 at decode)
-D_004FE966	g_selected_actor	data	read6	set from an actor code by script_op_415500_15, compared by script_op_415500_12; func_00328830 returns another code when the actor under the cursor is this one
+D_004FE966	g_selected_actor	data	read6	set from an actor code by script_op_415500_15, compared by script_op_415500_12; func_00328830 returns another code when the actor under the cursor is this one	retired: fold15 made it g_board_marker.selectedActor (include/game/board.h); the old name is gone
 D_004FE910	g_board_markers	data	read6	the four board-marker stage entries: loaded by script_op_415500_0, released by script_op_415500_14, D_004FE910 + 0x30 is the marker position (camera_state_follow_marker)
-D_004FE96A	g_board_marker_flags	data	read6	bit 0x20 set when script_op_415500_0 has loaded the markers, cleared with them by script_op_415500_14
+D_004FE96A	g_board_marker_flags	data	read6	bit 0x20 set when script_op_415500_0 has loaded the markers, cleared with them by script_op_415500_14	retired: fold15 made it g_board_marker.flags (include/game/board.h); the old name is gone
 UnkScriptState	ScriptState	type	read6	the interpreter's state object at g_script_data (include/game/script.h)
 UnkScriptReg	ScriptReg	type	read6	one of the eight script registers g_script_data.regs, read whole or by byte or halfword
 UnkColorWord	ColorWord	type	read6	a colour seen as the word func_00326870 takes (game_2CB350)
@@ -3375,8 +3375,8 @@ func_002B6520	anim_set_elapsed_in_range	function	read29	sets the elapsed time (0
 D_0048F810	g_anim_heap	data	read29	block heap of the tracked nodes (anim_init; every anim_* walks its slots)
 D_00487810	g_anim_heap_buffer	data	read29	0x8000 bytes given to heap_init by anim_init (slot table, then nodes from 0x1000)
 UnkTrackNode	AnimNode	type	read29	the tracked node of one animated value (anim_start, anim_node_update)
-UnkTrackSlot	AnimSlot	type	read29	8-byte slot of g_anim_heap pointing to a node
-UnkTrackHeap	AnimHeap	type	read29	view of g_anim_heap (slots, last index)
+UnkTrackSlot	AnimSlot	type	read29	8-byte slot of g_anim_heap pointing to a node	retired: fold20 replaced AnimHeap/AnimSlot with BlockHeap/HeapBlock
+UnkTrackHeap	AnimHeap	type	read29	view of g_anim_heap (slots, last index)	retired: fold20 replaced AnimHeap/AnimSlot with BlockHeap/HeapBlock
 UnkBitMap	AnimBitMap	type	read29	the 0x200-bit node map and its cursor at D_0048F840 (anim_bit_alloc)
 func_002B2C00	camera_node_set_fov	function	read29	animates 0x150, the fov argument of the perspective func_001DAB70 in func_002B3060; script_op_camera_set_fov calls it
 func_002B2C70	camera_node_set_near	function	read29	sets 0x154, the nearZ argument of func_001DAB70, and marks the projection dirty (flag 8)
@@ -5180,6 +5180,54 @@ func_00302FC0	snd_cmd_voice_song	function	bigname7	sound command kind 0x15 (g_sn
 func_00301DB0	snd_cmd_voice_play	function	bigname7	sound command kind 0x0C (g_snd_cmd_handlers entry 12, the voice command script ops queue): waits for the playing voice (RPC 0x011B0000), reads the voice's file record into a 0x50000 buffer and hands it to the IOP with snd_load_queue_add(0x041C0001), then frees the buffer
 func_0034F160	script_op_points_edit_status	function	bigname7	message text of the points editor: for three player stats (0x1E cap 400, 0x20 cap 999, 0x1D cap 100) the value now and with the new points of g_point_alloc (+2, +0, +0xC), a rise mark and a ten-step bar
 func_00337FF0	entry_apply_tint	function	bigname7	track_apply_tint on the entry's track 0xCC, then animates its colour node (0x10C->0x58) to the track's RGBA bytes at 0x40 less the g_scene colour and sets the diffuse of its material attribute at 0xE0 to them
+# cdraft16, 2026-11-21
+func_003A50D0	hit_grid_flood	function	cdraft16	walks the hit grid from a point to its four neighbours while depth >= 0 inside the rectangle, toggling each cell (hit_grid_cell_highlight) unless a board actor stands on it at depth other than 1, copying the board cell from the grid the cell id names and setting the hit flag
+func_00358AF0	script_op_part_count_percent	function	cdraft16	message handler (pkt, num): 0xD or 0xE by g_battle_player, then g_part_counts unk1E * 100 / unk20, unk1E and unk20 as three digits each through msg_buf_put_number and the digit glyph table D_00416D38
+# bigname8, 2026-11-21
+func_00375A80	anim2d_update_battle_obj	function	bigname8	slot-mode counterpart of anim2d_release_battle_obj: creates the g_battle_mgr object 0xCC at the corners of instance vars[0] (battle_obj_create/show/move_to/set_layer), fades it to that unit's alpha, moves instance vars[1] to the menu's chosen cell (keys 2, 3), runs the callback at 0xD4 on change or flag 0x1000; called by anim2d_update
+script_op_415250_22	script_op_anim2d_refresh_battle_obj	function	bigname8	sets animation op[0]'s flag 0x1000 (func_00375A80 then runs the 0xD4 callback) and calls func_00375A80 at once when op[1] is set
+func_00358D70	script_op_part_list_full	function	bigname8	message text (0x417200 table entry 133) of all of g_part_list up to 28 entries: frame glyphs in the colour D_004934E5, its two letters, the cursor entry's number (+0x1E, pages 0xF2/0xF1), each entry as (v % 56, v / 56 + 0x14) with the cursor's entry set apart
+func_003581B0	script_op_side_part_list_window	function	bigname8	message text (0x417200 table entry 130): up to six rows of g_part_list for side g_battle_player from top D_004934D4 (stack actor from the side copy's part record, side mark, card glyph pair and number, element glyph, cursor gap), scroll arrows over six, "cursor + 1 / count"
+func_00369FD0	board_tile_bit3_outlines_build	function	bigname8	geometry of grey five-point strips round the cells whose tile has TileDef bit 3 (all cells under game flag 0x42D), at 1.25 x height + offset; the debug editor overlay 0x64 of board_edit_overlays_rebuild
+func_0033DD40	image2d_rect_blend_colors	function	bigname8	sets a rectangle's four corner colours (0x58) to the bilinear mix of the object's four corner colours at its edges over the object size (0x40, 0x42), 0xCD and 0x80 as 1.0 and the clamp; grey when none, a copy when all four are equal
+func_00352650	script_op_shop_card_list_rows	function	bigname8	message text (0x417200 table entry 83): "cursor + 1 / count", arrows, and four rows of g_shop_card_list through D_004933B0 from top D_004934D4 (card glyph pair and number, tint, g_card_data halfword 0x0E, element glyph, the item's mark bit 1 redrawn when bit 2 is set)
+func_003339E0	clip_read_infos	function	bigname8	loader-thread job 3 (stage_loader_job_run): reads an open clip file's igDataPumpInfo, igActorInfo, igSceneInfo and _sceneGraph as clip_poll_load does, closes the name, frees the data (flag 0x10) and sets flag 0x100
+func_003374A0	stage_entry_update	function	bigname8	per-frame update of a built stage entry chain from stage_update: track end handling (flags 0x20000 hide, 0x40000), igTimeTransform times, pose matrix to the igTransform nodes, removal (-1) under flags 0x10000000 and 2, previous pose kept at 0x7C
+script_op_424660_24	script_op_add_marked_actor_parts	function	bigname8	adds a part of each actor marked by bit 1 of 0x134 (first free of the card's five part records, first free of the 50 slots); flag 0x445 == 2 (state copy per side): actor 0 into side g_battle_player's state copy and the other side loses its pick, else actors 16-31 into g_battle_state; clears the marks
+# typename1, 2026-11-21
+UnkActor	Actor	type	typename1	one of the 32 battle actors at g_board_actors (0x240 bytes): transform, matrix, entry, owner, card info at 0x130; every actor_ function takes one
+UnkActorBase	ActorBase	type	typename1	the first 0x210 bytes of an actor, the base class with the out-of-line constructor at 0x2D77C0 that the game's stack actors also call
+UnkActorInfo	ActorInfo	type	typename1	the 0x28-byte record an actor points to at 0x130 (its `info`): card id, owner, level, exp, hp, board x/z; 32 of them at g_battle_state + 0x3A0 (actor_reset)
+UnkPlayer	BattlePlayer	type	typename1	a player record of the battle state (0x54 from 0x8C8, indexed by g_battle_player): points, gain, element, money
+UnkPlayerBits	BattlePlayerBits	type	typename1	the flag byte at BattlePlayer + 0x1C (script_op_battle_init clears bits 2-7)
+UnkDuelist	Duelist	type	typename1	the full 0x54-byte duelist record from g_battle_state + 0x8A0: the name, then the BattlePlayer fields 0x28 on (script_op_battle_init writes both)
+UnkBattleVars	BattleVars	type	typename1	the first 0x198 bytes of the battle state (its `vars` member) that script_op_context_save saves: game flags, stage, round, side, play time
+UnkBattleCard	BattleCard	type	typename1	a 10-byte card record of the battle state (32 at 0x198): present bit, exp, level, 9-bit card id; battle_card_add and battle_card_remove
+UnkBattleItem	BattleItem	type	typename1	a 4-byte item record of the battle state (50 at 0x2D8): present bit, 9-bit id, level; battle_item_take, battle_item_free
+UnkBattlePart	BattlePart	type	typename1	a 2-byte card part record of the battle state (0x578 at 0xF08, five per card): present bit; battle_part_free, script_op_slot_put_part
+UnkTexture	Texture	type	typename1	a texture cut from an image with its CLUTs (0x28): texture_cut_image, texture_set_cluts, texture_release; constructor 0x33CB00, destructor 0x33CB50
+UnkSprite	Sprite	type	typename1	the 0xB0-byte sprite of game_31DE60: corners, size, texture size, colours, two vertex arrays; sprite_init, sprite_reset, sprite_set_size, sprite_delete
+UnkOptions	ScriptOptions	type	typename1	the type of g_script_options: the event scripts' skip-wait and skip-text bits (script_op_msg_wait_page_end, script_op_msg_load_group)
+UnkSettings	Settings	type	typename1	the type of g_settings, the settings byte the settings menu toggles (game_378090: window menu 13 toggles bits 0-2): stereo, voice switch
+UnkMenuState	MenuState	type	typename1	the shop and menu list state at g_actor_set.menu (D_004934D0): list index, count, a 64-bit amount, small values
+UnkPlayer.unk18	turnTimer	field	typename1	the turn timer: battle_player_timer_update adds g_frame_time to it each frame and resets it at the character's time limit (game_39B9F0); game_378090 resets the turn timers
+UnkPlayer.unk10	character	field	typename1	indexes g_player_char_data (battle_player_timer_update reads the other player's character record for its time and limits)
+# bigname9, 2026-11-21
+func_00300EB0	snd_cmd_loaded_song_volume	function	bigname9	sound command kind 0x04 (g_snd_cmd_handlers entry 4): snd_cmd_voice_set_volume (kind 0x14) when the loaded song group (D_0049D6A8 byte 0x12, written by the song loaders) is below 0x80, else snd_cmd_song_volume (kind 0x10)
+func_00300EF0	snd_cmd_loaded_song	function	bigname9	sound command kind 0x05 (entry 5): snd_cmd_voice_song (kind 0x15) for a loaded voice song, snd_cmd_song (kind 0x11) for the driver song, picked by the loaded song group
+func_003D2CD0	ai_path_map	function	bigname9	fills a w*h map per cell with the cell it is best reached from (0xFFFF none) and the cost round<<12 + summed |dx|+|dy|, round by round over the move pattern; called with the start cell 0/0 by func_003C8560 and ai_choose_walk_move
+script_op_424660_21	script_op_pick_list_build	function	bigname9	fills D_004933B0 with the actors 17-31 of owner 1 with info bit 4, sets g_menu_pick_count 0 and g_menu_pick_max from D_004242C0, sorts by D_004934ED; flag 0x445 mode: actor 0 from the other side's g_battle_state_copies pick
+D_004242C0	g_battle_pick_max	data	bigname9	indexed by the battle number (g_battle_state + 0x149) in script_op_424660_21 to give g_menu_pick_max, the pick limit
+script_op_424B70_5	script_op_jump_by_move_stat_change	function	bigname9	builds two scratch copies of actor op[0] with stats at its prev position (0x80/0x88) and its current one (actor_set_card, actor_recalc_stats_mode, actor_add_tile_bonus_mode, actor_add_cell_bonus_at); op[1] 1/2 jumps by op[2..3] when stats 0x13E/0x142/0x144 are not lower at the current/previous cell and a cell-bonus flag byte has 0x2A/0x15
+script_op_4157B0_36	script_op_actor_swap_hp_variant	function	bigname9	op[0] 2 tests whether the actor's HP percent (after the attack damage) crossed 50% against info 0x11 state; 1 creates the stage entry of actor_card_variant_id_pct/actor_element_variant_id_pct; 0 rebinds the actor to it (actor_remove, actor_spawn, actor_set_card) and stores the state
+D_00493870	g_hp_variant_entry	data	bigname9	only user script_op_4157B0_36: the stage entry it creates for the HP variant (stage_entry_create), -1 when none
+D_00493878	g_hp_variant_state	data	bigname9	only user script_op_4157B0_36: 2 or 0 by the HP test, stored into the state bits of info byte 0x11 at the rebind
+script_op_415F10_20	script_op_edit_board_entry_anim	function	bigname9	board editor step (0xFC table): pad 0x10/0x40 pick an index of g_board's entry list (0xE0, mod 200), 0x4000 starts the entry's and its linked entry's tracks (entry_chain_track_setup, entry_chain_set_speed 1), 0x1000 speed 0, window 0 shows the index and track_check_end
+D_0049BB00	g_edit_board_entry_index	data	bigname9	only user script_op_415F10_20: the board entry index it steps with the pad (0-199) and shows
+D_0049BB08	g_edit_board_entry_inited	data	bigname9	only user script_op_415F10_20: set to 1 the first time it runs, when it clears g_edit_board_entry_index
+script_op_415300_50	script_op_camera_turn_relative_to_actor	function	bigname9	turns g_camera (xform_turn_to_angles_wrapped, the shorter way round) to the angles op[1..6] / 1000 less actor op[0]'s angles (xform_get_angles); a camera opcode of jtbl_00415300 beside script_op_camera_turn_side
+func_003CA640	ai_plan_attack_target	function	bigname9	best battle_attack_calc_at damage per attacker/target pair of the side from ai->moves (flags 1|4), tries every one-target-per-attacker combination against the targets' info hp, returns moves[best for index].target or 0xFF; called by ai_choose_attack_move
+func_003CB8F0	ai_choose_exchange_move	function	bigname9	scores each live move of the actor: 10000 + its damage percent of the target hp (battle_attack_calc_at) + the threat percents of the foes' answering attacks - its cell's threat percent - their damage percents to it (ai_select_actors, ai_build_moves, ai_build_threat_map); returns the best move index, 0xFFFF below 11500
 # avname1, 2026-11-21
 vfunc5C__6igNodeFv	hasChildren__6igNodeFv	function	avname1	igNode slot 0x5C: false for a plain node; igGroup's override returns _childList's count > 0 (the only override)
 vfunc5C__7igGroupFv	hasChildren__7igGroupFv	function	avname1	override of vfunc5C__6igNodeFv (same slot, see its row)

@@ -73,23 +73,23 @@ extern const UnkAngleTable g_target_turn_angles;
 
 void *__nw__FUi(u32 size);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
-void __ct__12UnkActorBaseFv(UnkTempActor *actor);
-void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
+void *__ct__9ActorBaseFv(UnkTempActor *actor);
+s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);
-void *__ct__7IntListFv(void *list);
-void __dt__7IntListFv(void *list, s32 flags);
+IntList *__ct__7IntListFv(void *list);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkTempActor *actor, s32 id, s32 arg);
 void *xform_get_angles(Pose *pose);
 void xform_turn_to_angles(CamNode *cam, void *angles, s32 time, s32 mode);
-void cam_set_distance(CamNode *cam, s32 time, s32 mode, f32 value);
-u8 *msg_get(MsgTable *table, s32 group, s32 kind, s32 arg);
+f32 cam_set_distance(CamNode *cam, s32 time, s32 mode, f32 value);
+u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 void camera_set_state(u8 mode, s32 arg);
 void hit_area_delete(HitArea *item, s32 arg);
 void hit_area_load_actor(HitArea *item);
 void hit_area_store_actor(HitArea *item);
 HitAreaList *hit_area_list_clear(HitAreaList *list);
-void hit_area_list_delete(HitAreaList *list, s32 arg);
+HitAreaList *hit_area_list_delete(HitAreaList *list, s32 arg);
 void hit_area_list_add(HitAreaList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u8 g, s32 h, s32 i);
 void hit_area_list_assign(HitAreaList *list, u8 a, u8 b, u8 *script);
 s32 hit_area_list_find_next(HitAreaList *list, u8 a, s32 *out);
@@ -134,7 +134,7 @@ s32 script_op_nop_4243C0_71(void) {
  * card of the current actor D_00503230.current (what the byte means is not known). */
 s32 script_op_4243C0_72(void) {
     u8 *msg = msg_get(g_battle_mgr->msgs, 11, 2, 0);
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
     g_script_data.regs[0].w = msg[actor->info->id * 2 + 1] + 0x120;
     return 1;
 }
@@ -162,7 +162,7 @@ void board_effect_range_show(u8 index, s32 arg1);
 s32 rand_n(s32 range);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u16 special_id_get(u16 id);
-void xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 
 /* Script opcode: picks one of the first 50 board cells with flag 0x40 (rand_n) and moves
@@ -228,14 +228,13 @@ typedef struct UnkCardPair {
 
 extern "C" {
 extern UnkCardPair D_00423AC0[];
-s32 actor_resolve_code(s32 arg0, s32 arg1);
 }
 
 #ifdef NON_MATCHING
 /* Script opcode: sorts the card of the actor actor_resolve_code(0xFE) by its D_0041AB90 type and
  * sub-type and sets registers 0-2 to 0x83, 0x11 or 0x12, 0; returns 1. */
 s32 script_op_4243C0_77(void) {
-    UnkActor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
     u8 type;
     u16 sub;
     u16 pair;
@@ -415,13 +414,13 @@ s32 script_op_hit_waits_run(void) {
     UnkTempActor temp;
     s32 i;
 
-    __ct__12UnkActorBaseFv(&temp);
+    __ct__9ActorBaseFv(&temp);
     __ct__7IntListFv(temp.list);
     temp.info = &temp.infoData;
     for (i = 0; i < 32; i++, e++) {
         if ((e->flags & 1) && !(e->flags & 8)) {
             s32 j;
-            UnkActor *actor;
+            Actor *actor;
             u16 id;
             s32 cellX;
             s32 cellZ;
@@ -441,7 +440,7 @@ s32 script_op_hit_waits_run(void) {
                         temp.pos.z = actor->cur.pos.z;
                         temp.pos.w = actor->cur.pos.w;
                         temp.info->level = 1;
-                        battle_attack_calc(&g_attack.attackerState, (UnkActor *)&temp, actor, 0, 0);
+                        battle_attack_calc(&g_attack.attackerState, (Actor *)&temp, actor, 0, 0);
                         if (g_attack.attackerState.damage > 0) {
                             g_attack.target = actor;
                             D_00503230.current = j;
@@ -476,7 +475,7 @@ s32 script_op_hit_waits_mark(void) {
     u8 id;
     u8 mask;
     HitWait *e;
-    UnkActor *actor;
+    Actor *actor;
     u8 i;
     s32 x;
     s32 z;
@@ -547,7 +546,7 @@ s32 script_op_hit_side_jump(void) {
  * one step a call; waits (0x80) until step 5, then returns 1. */
 s32 script_op_target_turn(void) {
     UnkAngleTable table = g_target_turn_angles;
-    UnkActor *actor = g_attack.target;
+    Actor *actor = g_attack.target;
     igVec4f *src = (igVec4f *)xform_get_angles((Pose *)actor);
     igVec4f rot;
     s32 index = g_script_data.step;
@@ -570,8 +569,8 @@ s32 script_op_target_turn(void) {
 s32 script_op_selected_hit(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkTempActor temp;
-    UnkActor *target;
-    __ct__12UnkActorBaseFv(&temp);
+    Actor *target;
+    __ct__9ActorBaseFv(&temp);
     __ct__7IntListFv(temp.list);
     temp.info = &temp.infoData;
     target = &g_board_actors[D_00503230.selected];
@@ -581,7 +580,7 @@ s32 script_op_selected_hit(void) {
     temp.pos.z = target->cur.pos.z;
     temp.pos.w = target->cur.pos.w;
     temp.info->level = 1;
-    battle_attack_calc(&g_attack.attackerState, (UnkActor *)&temp, target, 0, 0);
+    battle_attack_calc(&g_attack.attackerState, (Actor *)&temp, target, 0, 0);
     if (g_attack.attackerState.damage > 0) {
         g_attack.target = target;
         D_00503230.current = D_00503230.selected;
@@ -864,7 +863,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_424610_9);
 extern "C" {
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u16 special_id_get(u16 id);
-void xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 /* Script opcode: moves every stage entry with the id special_id_get(op[0..1]) at once
  * (xform_move_to) to the centre of the current panel item's area (5 units a cell). */
@@ -1118,7 +1117,7 @@ s32 script_op_attack_test_setup(void) {
 }
 
 extern "C" s32 battle_exp_level_scale(s8 diff, u16 value);
-extern "C" void actor_add_exp(UnkActor *actor, u16 amount);
+extern "C" void actor_add_exp(Actor *actor, u16 amount);
 
 /* Script opcode: the experience award after an attack (op[0] 0 attacker, 1 target, 2 clears the
  * attacker's pending experience); skipped while
@@ -1133,10 +1132,10 @@ s32 script_op_exp_award(void) {
     }
     which = op[0];
     if (which == 0) {
-        UnkActor *actor = g_attack.attacker;
-        UnkActor *other;
-        UnkActorInfo *otherInfo;
-        UnkActorInfo *info;
+        Actor *actor = g_attack.attacker;
+        Actor *other;
+        ActorInfo *otherInfo;
+        ActorInfo *info;
         CardData *card;
         if (actor == NULL) {
             g_script_data.pos += 1;
@@ -1163,8 +1162,8 @@ s32 script_op_exp_award(void) {
         }
         g_board_marker.selectedActor = actor - g_board_actors;
     } else if (which == 1) {
-        UnkActor *other = g_attack.attacker;
-        UnkActor *actor;
+        Actor *other = g_attack.attacker;
+        Actor *actor;
         CardData *card;
         if (other == NULL) {
             g_script_data.pos += 1;
@@ -1189,14 +1188,14 @@ s32 script_op_exp_award(void) {
         }
         g_board_marker.selectedActor = actor - g_board_actors;
     } else if (which == 2) {
-        UnkActor *actor = g_attack.attacker;
+        Actor *actor = g_attack.attacker;
         if (actor == NULL) {
             g_script_data.pos += 1;
             return 1;
         }
         actor->unk15C = 0;
     } else if (which == 2) {
-        UnkActor *actor = g_attack.target;
+        Actor *actor = g_attack.target;
         if (actor == NULL) {
             g_script_data.pos += 1;
             return 1;
@@ -1220,7 +1219,7 @@ s32 script_op_exp_jump_if_none(void) {
     }
     which = op[0];
     if (which == 0) {
-        UnkActor *actor = g_attack.attacker;
+        Actor *actor = g_attack.attacker;
         g_board_marker.selectedActor = actor - g_board_actors;
         if (actor->unk15C == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
@@ -1228,7 +1227,7 @@ s32 script_op_exp_jump_if_none(void) {
             return 1;
         }
     } else if (which == 1) {
-        UnkActor *actor = g_attack.target;
+        Actor *actor = g_attack.target;
         g_board_marker.selectedActor = actor - g_board_actors;
         if (actor->unk15C == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
@@ -1236,7 +1235,7 @@ s32 script_op_exp_jump_if_none(void) {
             return 1;
         }
     } else {
-        UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+        Actor *actor = &g_board_actors[g_board_marker.selectedActor];
         if (actor->unk15C == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 1;
@@ -1250,7 +1249,7 @@ s32 script_op_exp_jump_if_none(void) {
 /* Script opcode: selects the attacker (op[0] 0) or target (1), then jumps by op[1..2] when the
  * selected actor's experience is below 100; else skips 3 bytes. */
 s32 script_op_exp_jump_if_below_100(void) {
-    UnkActor *actor;
+    Actor *actor;
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 which = op[0];
     if (which == 0) {
@@ -1271,7 +1270,7 @@ s32 script_op_exp_jump_if_below_100(void) {
 /* Script opcode: adds the attacker's (op[0] 0), target's (1) or selected actor's pending experience
  * (0x15C) to its card's experience and clears it. */
 s32 script_op_exp_commit(void) {
-    UnkActor *actor;
+    Actor *actor;
     s32 which = g_script_data.code[g_script_data.pos];
     if (which == 0) {
         actor = g_attack.attacker;

@@ -209,7 +209,7 @@ void actor_mask_cells(s64 *mask, u8 *cells, s32 on) {
     u8 *grid = (u8 *)mem_alloc_zeroed(g_pool_set, -2, size->w * size->h, 0x10);
     u8 x = cells[i];
     u8 y = cells[i + 1];
-    UnkActor *actor;
+    Actor *actor;
 
     i += 2;
     while (x != 0xFF || y != 0xFF) {
@@ -259,7 +259,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", actor_mask_rect);
 /* Sets (`set`) or clears in `*mask` the bit of each of the 32 actors whose side bit is in
  * `sides`; setting takes only the actors with flag bit 0. */
 void actor_mask_sides(u64 *mask, u8 sides, s32 set) {
-    UnkActor *actor = g_board_actors;
+    Actor *actor = g_board_actors;
     s32 i;
 
     if (set) {

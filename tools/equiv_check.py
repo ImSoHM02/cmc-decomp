@@ -119,12 +119,22 @@ def compare(ours, orig):
                 note(f"literal {nm} is the original's {match[0]} (same value)")
     o_refs = _rename(o_refs, ren)
     only_o, only_g = set(o_refs) - set(g_refs), set(g_refs) - set(o_refs)
+    # by address (gatefp2): a symbol one side only puts in a base register for its accesses
+    # is not a symbol of its own, and an address accessed through such a base counts as
+    # referenced, so `lhu %lo(D_x+6)` and `addiu b, %lo(D_x); lhu 6(b)` agree. Unless the
+    # two sides then reach the same addresses, the finding stays as it was, spelled as before.
+    o_eff = (set(o_refs) - {_ren(n, ren) for n in ours.basesyms}) | set(_rename(ours.refacc, ren))
+    g_eff = (set(g_refs) - orig.basesyms) | set(orig.refacc)
+    spelled = (only_o | only_g) if o_eff == g_eff else set()
+    if spelled:
+        only_o, only_g = only_o - spelled, only_g - spelled
+        note("the same data addresses spelled through a base register: " + _fmt(sorted(spelled)))
     o_consts, g_consts = ours.consts, orig.consts
     if only_o or only_g:
         warn("data symbols differ: " + "; ".join(
             x for x in (only_g and "original " + _fmt(sorted(only_g)),
                         only_o and "ours " + _fmt(sorted(only_o))) if x))
-    elif o_refs != g_refs:
+    elif o_refs != g_refs and not spelled:
         note("data symbol reference counts differ")
 
     # --- calls
@@ -718,6 +728,35 @@ ASM_CASES = [
     jr    $ra
     nop
 """, "WARN", "memory accesses differ"),
+    # board_add_terrain_bonus: the game puts D_x in a base register and reads 6 off it;
+    # MWCC 2.3 folds the 6 into the %lo. The same address (gatefp2).
+    ("data address through a base register against the folded %lo",
+     """
+    lui   $v1, %hi(D_00400000)
+    addiu $v1, $v1, %lo(D_00400000)
+    addiu $v1, $v1, 2
+    lhu   $v0, 4($v1)
+    jr    $ra
+    nop
+""", """
+    lui   $v1, %hi(D_00400000+6)
+    lhu   $v0, %lo(D_00400000+6)($v1)
+    jr    $ra
+    nop
+""", "NOTE", "spelled through a base register"),
+    ("data address through a base register, the neighbouring field",
+     """
+    lui   $v1, %hi(D_00400000)
+    addiu $v1, $v1, %lo(D_00400000)
+    lhu   $v0, 6($v1)
+    jr    $ra
+    nop
+""", """
+    lui   $v1, %hi(D_00400000+8)
+    lhu   $v0, %lo(D_00400000+8)($v1)
+    jr    $ra
+    nop
+""", "WARN", "data symbols differ"),
     # patterns mipsfn reads as the same operation (toolsfix1)
     ("fptosi call against inline cvt.w.s", mipsfn.pattern_asm("cvt", CVT=".word 0x46006024"),
      mipsfn.pattern_asm("fptosi"), "NOTE", "stack frame"),

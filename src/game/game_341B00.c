@@ -6,6 +6,7 @@
 #include "game/cardman.h"
 #include "game/layer2d.h"
 #include "game/board.h"
+#include "game/flags.h"
 
 /* Battle-screen file: an int list (0x341B00-intlist_get), then the handlers that fill the
  * battle screens' message buffers. func_00341DC0-func_00343610 are the table g_msg_field_handlers,
@@ -32,8 +33,8 @@ Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
 Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
 s32 func_003270B0(void);
 void battle_find_card_combos(void);
-s32 actor_can_use_card_effect(UnkActor *actor);
-s32 actor_cell_rule_met(UnkActor *actor);
+s32 actor_can_use_card_effect(Actor *actor);
+s32 actor_cell_rule_met(Actor *actor);
 }
 extern "C" void func_0014F780(void *p);
 
@@ -70,8 +71,6 @@ extern const s8 D_00424270[];
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
-s32 flag_test(u16 flag);
-s32 flag_get_number(u16 start, u16 count);
 s32 actor_resolve_code(s32 arg0, s32 arg1);
 UnkCardData *player_char_data_get(u8 card);
 s32 board_cell_tile_at(void *board, s32 x, s32 y);
@@ -114,7 +113,7 @@ void func_00342ED0(MsgBuf *pkt, u8 *side);
 void func_00343050(MsgBuf *pkt);
 void msg_field_card_slot(MsgBuf *pkt);
 s32 func_00349090(MsgBuf *pkt);
-void func_00347920(MsgBuf *pkt, s32 arg1, UnkActor *rec);
+void func_00347920(MsgBuf *pkt, s32 arg1, Actor *rec);
 s32 func_00349300(MsgBuf *pkt, s32 arg1);
 s32 script_op_framed_box(MsgBuf *pkt, s32 arg1, u8 *ops);
 s32 script_op_box(MsgBuf *pkt, s32 arg1, u8 *ops);
@@ -278,8 +277,8 @@ void msg_field_panel_size(MsgBuf *pkt) {
  * (0x13-0x17, 0xA5, 0xA6, 0x61) and 0xF0 up to eight. */
 extern "C" void msg_field_command_menu(MsgBuf *pkt) {
     Layer2DUnit unit;
-    UnkActor *actor;
-    UnkActorInfo *info;
+    Actor *actor;
+    ActorInfo *info;
     u8 notMine;
     u8 over;
     s32 i;
@@ -412,7 +411,7 @@ void func_003427A0(MsgBuf *pkt) {
 /* Field: a gauge for the target actor: owner mark 0x22 or 0x24, the bar length
  * (value * 0x1400 / maximum, value at info 0x08, maximum at 0x138), then both in 4 digits. */
 void msg_field_target_gauge(MsgBuf *pkt) {
-    UnkActor *state = g_attack.target;
+    Actor *state = g_attack.target;
 
     if (state->info->owner != 0) {
         pkt->data[pkt->writePos++] = 0x24;
@@ -426,7 +425,7 @@ void msg_field_target_gauge(MsgBuf *pkt) {
 
 /* Field: msg_field_target_gauge's gauge for the attacking actor. */
 void msg_field_attacker_gauge(MsgBuf *pkt) {
-    UnkActor *state = g_attack.attacker;
+    Actor *state = g_attack.attacker;
 
     if (state->info->owner != 0) {
         pkt->data[pkt->writePos++] = 0x24;
@@ -470,7 +469,7 @@ void msg_field_cursor_cell(MsgBuf *pkt) {
  * player's byte at 0x14 in 3 digits. */
 void func_00342AD0(MsgBuf *pkt) {
     s32 player = D_00503230.current == 0 ? 0 : 1;
-    UnkActor *rec;
+    Actor *rec;
 
     if (D_00503230.current == 0) {
         rec = &g_board_actors[actor_resolve_code(0, 0)];
@@ -1056,7 +1055,7 @@ void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos) {
 }
 
 /* Battle screen op 20 (g_battle_screen_ops): writes a card's stats panel into the packet buf,
- * from a scratch actor (UnkActorBase) given the card chosen by operand byte 0; returns 1.
+ * from a scratch actor (ActorBase) given the card chosen by operand byte 0; returns 1.
  * Source: 0/1 a battle-state card list entry (D_004933B0[D_004934D2]), 3 that actor's slot, 4,
  *   11 and others g_current_actor, 5 a g_shop_card_list entry, 6/7/9 the part lists
  *   (g_part_list), 8 entry D_004934E6 * 10 + D_004934E7; actor_set_card sets the card.
@@ -1158,7 +1157,7 @@ s32 func_00349090(MsgBuf *pkt) {
 s32 func_00349300(MsgBuf *pkt, s32 arg1) {
     s32 width;
     s32 text;
-    UnkActor *rec = &g_board_actors[actor_resolve_code(0xFE, 0)];
+    Actor *rec = &g_board_actors[actor_resolve_code(0xFE, 0)];
     MsgWindow *mem;
     MsgWindow *font;
 

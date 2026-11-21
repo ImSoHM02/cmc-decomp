@@ -24,29 +24,30 @@ extern "C" {
 
 extern u8 g_script_saved_quarter;
 
-void func_00377CB0(UnkActor *actor, ScriptColorArgs *args, u16 time, u16 mode);
+void func_00377CB0(Actor *actor, ScriptColorArgs *args, u16 time, u16 mode);
 void func_00339770(StageEntry *entry, ScriptColorArgs *args);
-void xform_move_to(UnkActor *actor, f32 *pos, u16 time, u32 mode);
-void xform_move_by(UnkActor *actor, f32 *pos, u16 time, u32 mode);
+/* game_2AFC10 defines xform_move_to with s32 time and mode; this unit was compiled against u16/u32
+ * (with s32 the guarded script_op_actor_set_heading scores lower; ruling protocheck3). */
+void *xform_move_to(Actor *actor, f32 *pos, u16 time, u32 mode);
+void xform_move_by(Actor *actor, f32 *pos, u16 time, u32 mode);
 void xform_turn_to_angles(void *pose, f32 *rot, u16 time, u32 mode);
-s32 actor_facing_quarter(UnkActor *actor, u8 index);
-void actor_set_alpha(UnkActor *actor, s32 alpha, s32 b, s32 c);
-f32 *func_00377B90(UnkActor *actor);
+s32 actor_facing_quarter(Actor *actor, u8 index);
+void actor_set_alpha(Actor *actor, s32 alpha, s32 b, s32 c);
+f32 *func_00377B90(Actor *actor);
 f32 *xform_get_angles(void *pose);
 
 s32 actor_find_by_owner(s32 owner, s32 start);
-s32 actor_resolve_code(s32 code, s32 start);
-bool actor_is_idle(UnkActor *actor);
+bool actor_is_idle(Actor *actor);
 s32 actor_set_clip(StageEntry *entry, s32 anim);
-void actor_clip_release(UnkActor *actor, u8 arg1);
+void actor_clip_release(Actor *actor, u8 arg1);
 void actor_set_current(void);
 void func_0032E6B0(u8 code);
-void func_0032E6C0(u8 code);
+u8 func_0032E6C0(u8 code);
 void entry_chain_set_speed(s32 handle, u8 arg1, f32 value);
-s32 actor_stage_entry(UnkActor *actor);
-void func_0032E430(UnkActor *actor);
+s32 actor_stage_entry(Actor *actor);
+void func_0032E430(Actor *actor);
 s32 track_passing_frame(void *anim, u8 arg1, f32 frame);
-void func_0032DE10(UnkActor *actor, s32 a, s32 b, s32 c);
+void func_0032DE10(Actor *actor, s32 a, s32 b, s32 c);
 void actor_show_part(StageEntry *entry, u8 part);
 void actor_hide_part(StageEntry *entry, u8 part);
 s32 actor_change_owner(s32 slot, s32 from, s32 to);
@@ -90,7 +91,7 @@ s32 script_op_actor_set_color(void) {
     args.d = op[4];
     mode = op[7] | (op[8] << 8);
     for (i = code == 0xFF ? 0 : actor_resolve_code(code, 0); i >= 0;) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             func_00377CB0(actor, &args, time, mode);
@@ -133,7 +134,7 @@ s32 script_op_4155F0_15(void) {
     args.c = op[3];
     args.d = op[4];
     for (i = code == 0xFF ? 0 : actor_resolve_code(code, 0); i >= 0;) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             func_00339770(g_stage->entries[actor->entry], &args);
@@ -161,7 +162,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_15);
  * op[8..9] with the mode op[10..13]. */
 s32 script_op_actor_move_to(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     f32 pos[4];
     f32 x = (s16)((op[3] << 8) | op[2]);
     f32 y = (s16)((op[5] << 8) | op[4]);
@@ -201,8 +202,8 @@ s32 script_op_actor_copy_pose(void) {
     s32 srcCode = op[1];
     s32 dstIndex = actor_resolve_code(dstCode, 0);
     s32 srcIndex = actor_resolve_code(srcCode, 0);
-    UnkActor *dst = &g_board_actors[dstIndex];
-    UnkActor *src = &g_board_actors[srcIndex];
+    Actor *dst = &g_board_actors[dstIndex];
+    Actor *src = &g_board_actors[srcIndex];
 
     UnkActor_copyPose(dst, src);
     g_script_data.pos += 2;
@@ -236,7 +237,7 @@ s32 script_op_actors_move_by(void) {
     }
     pos[3] = 1.0f;
     for (i = code == 0xFF ? 0 : actor_resolve_code(code, 0); i >= 0;) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             xform_move_by(actor, pos, time, mode);
@@ -263,7 +264,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_actors_move_by);
 /* Counts the live actors of owners 0, 1 and 2 and jumps (absolute offset op[2..3], plus 4)
  * when owner op[0] has at most op[1]. */
 s32 script_op_count_actors(void) {
-    UnkActor *actor = g_board_actors;
+    Actor *actor = g_board_actors;
     s32 n0 = 0;
     s32 n1 = 0;
     s32 n2 = 0;
@@ -381,7 +382,7 @@ s32 script_op_actors_set_clip(void) {
         i = actor_resolve_code(code, 0);
     }
     while (i >= 0) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000) && anim < 11) {
             actor_set_clip(g_stage->entries[actor->entry], anim);
@@ -425,8 +426,8 @@ s32 script_op_actor_copy_state(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 to = actor_resolve_code(op[0], 0);
     u8 from = actor_resolve_code(op[1], 0);
-    UnkActor *dst = &g_board_actors[to];
-    UnkActor *src = &g_board_actors[from];
+    Actor *dst = &g_board_actors[to];
+    Actor *src = &g_board_actors[from];
 
     memcpy(&dst->pad134, &src->pad134, 0x3C);
     memcpy(dst->info, src->info, 0x24);
@@ -453,7 +454,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_actor_add_depth_write
 s32 script_op_4155F0_35(void) {
     s32 n = 0;
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *actor = &g_board_actors[op[0]];
+    Actor *actor = &g_board_actors[op[0]];
 
     if (op[0] != 0) {
         s32 pick = actor->unk1F6;
@@ -489,7 +490,7 @@ s32 script_op_nop_4155F0_37(void) {
  * when op[1] is set (op[2] is both the actor and the low byte of x), else zero. */
 s32 script_op_actor_entry_set_angles(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[2], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[2], 0)];
     f32 pos[4];
 
     if (op[1] != 0) {
@@ -528,7 +529,7 @@ s32 script_op_nop_4155F0_39(void) {
  * op[3..4] with the mode op[5..8]; the offset advances by 4 only (the opcode reads 9 bytes). */
 s32 script_op_actor_move_forward(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
     f32 scale = (u16)((op[2] << 8) | op[1]);
     s32 time = (u16)((op[4] << 8) | op[3]);
     u32 mode = (op[8] << 24) | (op[7] << 16) | (op[6] << 8) | op[5];
@@ -558,7 +559,7 @@ s32 script_op_nop_4155F0_41(void) {
  * (actor_facing_snap, func_0032D640). The operands are read from code + 2 rather than the
  * current offset, as in script_op_actor_place; both branches of op[0] do the same. */
 s32 script_op_actor_place_at_actor(void) {
-    UnkActor *actor = &g_board_actors[g_script_data.code[4]];
+    Actor *actor = &g_board_actors[g_script_data.code[4]];
     f32 pos[3];
     u8 *op;
     f32 angle;
@@ -584,7 +585,7 @@ s32 script_op_actor_place_at_actor(void) {
 s32 script_op_actor_facing_changed(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 index = op[0];
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
 
     if (op[1] != 0) {
         g_script_saved_quarter = actor_facing_quarter(actor, index);
@@ -611,7 +612,7 @@ s32 script_op_nop_4155F0_44(void) {
  * op[5..8], keeping the other two angles of xform_get_angles. */
 s32 script_op_actor_set_heading(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *actor = &g_board_actors[op[0]];
+    Actor *actor = &g_board_actors[op[0]];
     u16 time = (op[4] << 8) | op[3];
     u32 mode = op[5] | (op[6] << 8) | (op[7] << 16) | (op[8] << 24);
     f32 *rot = xform_get_angles(actor);
@@ -677,7 +678,7 @@ s32 script_op_nop_4155F0_51(void) {
 s32 script_op_actor_jump_on_owner(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 index = actor_resolve_code(op[1], 0);
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
     u8 jump = 0;
 
     if (op[2] == actor->info->owner) {
@@ -704,7 +705,7 @@ s32 script_op_nop_4155F0_53(void) {
 /* Fades actor op[0] (0xFF: the current one, g_current_actor) to op[1..2] percent. */
 s32 script_op_actor_set_alpha_percent(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *actor;
+    Actor *actor;
 
     if (op[0] != 0xFF) {
         actor = &g_board_actors[op[0]];
@@ -736,7 +737,7 @@ s32 script_op_nop_4155F0_56(void) {
 /* Sets or clears flag 0x200 of actor op[1]. */
 s32 script_op_4155F0_57(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *actor = &g_board_actors[op[1]];
+    Actor *actor = &g_board_actors[op[1]];
 
     if (op[0] != 0) {
         actor->flags |= 0x200;
@@ -756,7 +757,7 @@ s32 script_op_stall_4155F0_58(void) {
  * (entry_chain_set_speed). */
 s32 script_op_actor_set_speed(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
 
     if (actor->entry != 0xFFFF) {
         s32 handle = actor_stage_entry(actor);
@@ -814,7 +815,7 @@ s32 script_op_actor_jump_on_frame(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     f32 frame = (u16)((op[2] << 8) | op[1]);
     u8 index = op[0];
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
 
     if (track_passing_frame(g_stage->entries[actor->entry]->track, index, frame)) {
         g_script_data.pos = (s16)((op[4] << 8) | op[3]) + 5;
@@ -828,7 +829,7 @@ s32 script_op_actor_jump_on_frame(void) {
 s32 script_op_actor_jump_on_card(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 index = actor_resolve_code(op[0], 0);
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
 
     if (op[1] == actor->info->id) {
         g_script_data.pos = (s16)((op[3] << 8) | op[2]);
@@ -865,7 +866,7 @@ s32 script_op_nop_4155F0_71(void) {
 
 /* Calls the stub func_0032DE10 on actor op[0] when it is in use: in effect it only skips its operand. */
 s32 script_op_4155F0_72(void) {
-    UnkActor *actor = &g_board_actors[g_script_data.code[g_script_data.pos]];
+    Actor *actor = &g_board_actors[g_script_data.code[g_script_data.pos]];
 
     if (!(actor->flags & 1)) {
         g_script_data.pos += 1;
@@ -893,7 +894,7 @@ s32 script_op_actors_show_part(void) {
         i = actor_resolve_code(code, 0);
     }
     while (i >= 0) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000) && actor != NULL && (actor->flags & 1)) {
             if (show) {
@@ -950,7 +951,7 @@ s32 script_op_actors_set_owner(void) {
             i = actor_resolve_code(code, 0);
         }
         while (i >= 0) {
-            UnkActor *actor = &g_board_actors[i];
+            Actor *actor = &g_board_actors[i];
 
             if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
                 switch (mode) {

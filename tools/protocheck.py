@@ -300,6 +300,381 @@ def ret_use(funcs, name):
     return used, total
 
 
+# ---------------------------------------------------------------- headers
+
+def header_hints(by_sym, records, asm_owner):
+    """name -> (header, why): the header declaring most of the defining unit's symbols, else one
+    defining a type in the signature; and name -> defining unit."""
+    hdr_syms = defaultdict(set)
+    def_unit = dict(asm_owner)
+    for name, ds in by_sym.items():
+        for (f, l, _), (d, s, u) in ds.items():
+            if f.startswith("include/"):
+                hdr_syms[f].add(name)
+            if d["def"] and f.startswith("src/"):
+                def_unit[name] = Path(f).stem
+    unit_syms = defaultdict(set)
+    for n, u in def_unit.items():
+        unit_syms[u].add(n)
+
+    def hint_of(name):
+        u = def_unit.get(name)
+        if u:
+            best = max(hdr_syms.items(), key=lambda kv: len(kv[1] & unit_syms[u]), default=(None, set()))
+            if best[0] and best[1] & unit_syms[u]:
+                return best[0], f"declares {len(best[1] & unit_syms[u])} of {u}'s symbols"
+        s = next(iter(by_sym[name].values()))[1]
+        for w in re.findall(r"[A-Za-z_]\w*", s["text"]):
+            if w in records:
+                return records[w], f"defines {w}"
+        return None
+    return hint_of, def_unit
+
+
+def includes(path, seen=None):
+    """Every file `path` includes with "..." (transitively), as paths relative to ROOT."""
+    seen = set() if seen is None else seen
+    p = ROOT / path
+    if not p.exists():
+        return seen
+    for m in re.finditer(r'^\s*#\s*include\s+"([^"]+)"', p.read_text(errors="replace"), re.M):
+        for base in ("include/", path.rsplit("/", 1)[0] + "/"):
+            q = base + m.group(1)
+            if (ROOT / q).exists():
+                if q not in seen:
+                    seen.add(q)
+                    includes(q, seen)
+                break
+    return seen
+
+
+# ---------------------------------------------------------------- source edits
+
+class Src:
+    """A unit's text, edited line by line with its line endings kept."""
+    cache = {}
+
+    @classmethod
+    def get(cls, path):
+        if path not in cls.cache:
+            cls.cache[path] = cls(path)
+        return cls.cache[path]
+
+    def __init__(self, path):
+        self.path = path
+        self.lines = (ROOT / path).read_bytes().decode("utf-8", "surrogateescape").splitlines(keepends=True)
+        self.dirty = False
+
+    def code(self):
+        """The text with comments and strings blanked (same offsets)."""
+        t = "".join(self.lines)
+        return re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"',
+                      lambda m: re.sub(r"[^\n]", " ", m.group(0)), t, flags=re.S)
+
+    def save(self):
+        if self.dirty:
+            (ROOT / self.path).write_bytes("".join(self.lines).encode("utf-8", "surrogateescape"))
+
+
+def value_ignored(src, name, decl_lines):
+    """True when every use of `name` in the unit (outside its declarations) is a call statement."""
+    code = src.code()
+    starts = [0]
+    for l in src.lines:
+        starts.append(starts[-1] + len(l))
+    for m in re.finditer(rf"\b{re.escape(name)}\b", code):
+        line = next(i for i in range(len(starts) - 1) if starts[i + 1] > m.start()) + 1
+        if line in decl_lines:
+            continue
+        before = code[:m.start()].rstrip()
+        if not (before == "" or before[-1] in ";{}:)" or re.search(r"\belse$", before)):
+            return False
+        if before.endswith(")") and re.search(r"\b(?:sizeof|return)\s*\($|\(\s*\w+\s*\*?\s*\)$", before):
+            return False                        # a cast or sizeof, not the end of an if/while/for head
+        i = m.end()
+        while i < len(code) and code[i].isspace():
+            i += 1
+        if i >= len(code) or code[i] != "(":
+            return False                        # the address, not a call
+        depth = 0
+        while i < len(code):
+            depth += {"(": 1, ")": -1}.get(code[i], 0)
+            i += 1
+            if depth == 0:
+                break
+        if code[i:].lstrip()[:1] != ";":
+            return False
+    return True
+
+
+KEYWORDS = {"const", "volatile", "unsigned", "signed", "struct", "union", "class", "enum"} | \
+    {w for k in SCALAR for w in k.split()} | {"void"}
+
+
+def ret_text(d):
+    return re.sub(r"\s+", " ", split_func(d["type"])).strip()
+
+
+def proto_ret_re(name):
+    return re.compile(rf'^(\s*(?:extern\s+"C"\s+|extern\s+)?)((?:[A-Za-z_]\w*\s*)+\**\s*?)(\s*)\b{re.escape(name)}\s*\(')
+
+
+def fix_returns(by_sym, infos, skip, dry):
+    """Give a unit's prototype its C definition's return type where every call in the unit ignores
+    the value (ruling protocheck1). A definition `s32 ()` (a placeholder) is left alone."""
+    done = skipped = 0
+    for name in sorted(by_sym):
+        ds = by_sym[name]
+        defs = [(d, s) for (f, l, k), (d, s, u) in ds.items() if d["def"] and d["kind"] == "func"]
+        if not defs or len({key_of(s) for d, s in defs}) > 1:
+            continue
+        dd, dsig = defs[0]
+        if dsig["ret"] == "int" and not dsig["params"] and not dsig["variadic"]:
+            continue                            # an `s32 ()` placeholder
+        new = ret_text(dd)
+        for (f, l, k), (d, s, u) in sorted(ds.items(), key=lambda kv: kv[0][:2]):
+            if d["def"] or s.get("ret") == dsig["ret"] or not re.match(r"src/game/\w+\.c$", f):
+                continue
+            why = None
+            unit = Path(f).stem
+            if unit in skip:
+                why = "unit skipped"
+            words = set(re.findall(r"[A-Za-z_]\w*", new)) - KEYWORDS
+            info = infos.get(unit, {})
+            if not why and any(w not in info.get("typedefs", {}) and w not in info.get("records", {}) for w in words):
+                why = f"{new!r} not known in the unit"
+            src = Src.get(f)
+            line = src.lines[l - 1]
+            m = proto_ret_re(name).match(line)
+            if not why and (not m or re.search(r"\b(static|inline|typedef)\b", m.group(2))):
+                why = "line not a one-line prototype"
+            decl_lines = {x[1] for x in ds if x[0] == f}
+            if not why and not value_ignored(src, name, decl_lines):
+                why = "a use reads the value"
+            if why:
+                skipped += 1
+                print(f"  keep {name} {unit}:{l}: {why}")
+                continue
+            sep = "" if new.endswith("*") else " "
+            src.lines[l - 1] = m.group(1) + new + sep + line[m.end(3):]
+            src.dirty = True
+            done += 1
+            print(f"  fix  {name} {unit}:{l}: {m.group(2).strip()} -> {new}")
+    if not dry:
+        for s in Src.cache.values():
+            s.save()
+    print(f"protocheck --fix-returns: {done} prototypes {'would change' if dry else 'changed'}, {skipped} kept")
+
+
+def def_signature(d):
+    """The definition's own text from its return type to the closing parenthesis, one line."""
+    src = Src.get(d["file"])
+    text = "".join(src.lines[d["line"] - 1:d["line"] + 8])
+    m = re.search(rf'^\s*(?:extern\s+"C"\s+)?(.*?\b{re.escape(d["name"])}\s*\()', text, re.M)
+    if not m:
+        return None
+    i, depth = m.end() - 1, 0
+    while i < len(text):
+        depth += {"(": 1, ")": -1}.get(text[i], 0)
+        i += 1
+        if depth == 0:
+            break
+    return re.sub(r"\s+", " ", m.group(1) + text[m.end():i]).replace("( ", "(").replace(" )", ")") + ";"
+
+
+def add_header_decl(header, line):
+    src = Src.get(header)
+    opens = [i for i, l in enumerate(src.lines) if re.match(r'\s*extern\s+"C"\s*\{', l)]
+    nl = "\r\n" if src.lines and src.lines[0].endswith("\r\n") else "\n"
+    if opens:
+        depth, close = 0, None
+        for i in range(opens[-1], len(src.lines)):
+            depth += src.lines[i].count("{") - src.lines[i].count("}")
+            if depth == 0:
+                close = i
+                break
+        if re.match(r"\s*#\s*if(def)?\s+(defined\s*\(?\s*)?__cplusplus", src.lines[close - 1]):
+            close -= 1                          # the brace inside `#ifdef __cplusplus`
+        while close - 1 > opens[-1] and not src.lines[close - 1].strip():
+            close -= 1                          # above the blank lines before the brace
+        src.lines.insert(close, line + nl)
+    else:
+        end = max(i for i, l in enumerate(src.lines) if l.startswith("#endif"))
+        src.lines[end:end] = [f'extern "C" {{{nl}', line + nl, f"}}{nl}", nl]
+    src.dirty = True
+
+
+def add_include(path, header):
+    src = Src.get(path)
+    inc = [i for i, l in enumerate(src.lines[:120]) if l and l.startswith("#include")]
+    if not inc:
+        return False
+    nl = "\r\n" if src.lines[inc[-1]].endswith("\r\n") else "\n"
+    src.lines.insert(inc[-1] + 1, f'#include "{header[len("include/"):]}"{nl}')
+    src.dirty = True
+    return True
+
+
+def hoist(a, by_sym, records, asm_owner):
+    """Move a repeated prototype into a header with the definition's signature; delete the
+    unit-local copies that agree with it; list the ones that disagree (they stay)."""
+    hint_of, def_unit = header_hints(by_sym, records, asm_owner)
+    skip, noinc = set(a.skip), set(a.no_include) | set(a.skip)
+    need_inc = set()
+    # A unit that declares a name of the header (or one being hoisted) differently can't include it
+    # (C++ refuses two extern "C" declarations with different types): --add-include leaves it alone.
+    clash = defaultdict(set)
+    for name, ds in by_sym.items():
+        hk = {k[2] for k in ds if a.header and k[0] == a.header}
+        dk = {k[2] for k, (d, s, u) in ds.items() if d["def"]}
+        if not hk and name not in a.hoist:
+            continue
+        want = next(iter(hk or dk or {None}))
+        for (f, l, k), (d, s, u) in ds.items():
+            if want is not None and f.startswith("src/") and not d["def"] and k != want:
+                clash[Path(f).stem].add(name)
+    for unit in sorted(clash):
+        if a.add_include and unit not in noinc:
+            print(f"no include in {unit}: declares {' '.join(sorted(clash[unit]))} differently")
+    noinc |= set(clash)
+    for name in a.hoist:
+        ds = by_sym.get(name)
+        if not ds:
+            print(f"{name}: not declared")
+            continue
+        heads = sorted({k[0] for k in ds if k[0].startswith("include/")})
+        there = heads == [a.header]             # already in --header: only drop copies, add includes
+        if heads and not there:
+            print(f"{name}: already in a header: {heads}")
+            continue
+        defs = [(k, d) for k, (d, s, u) in ds.items() if d["def"]]
+        if defs:
+            want = defs[0][0][2]
+            line = def_signature(defs[0][1])
+        elif len({k[2] for k in ds}) == 1:
+            want = next(iter(ds))[2]
+            d0 = next(iter(ds.values()))[0]
+            line = Src.get(d0["file"]).lines[d0["line"] - 1].strip()
+            line = re.sub(r'^extern\s+"C"\s+', "", line)
+        else:
+            print(f"{name}: no C definition and the declarations disagree")
+            continue
+        if not line or not line.endswith(";"):
+            print(f"{name}: cannot read the definition's signature")
+            continue
+        if ds[next(iter(ds))][0]["kind"] == "obj" and not line.startswith("extern"):
+            line = "extern " + line
+        header = a.header or (hint_of(name) or (None,))[0]
+        if not header:
+            print(f"{name}: no header suggested (give --header)")
+            continue
+        drop, keep, conflict = [], [], []
+        for (f, l, k), (d, s, u) in sorted(ds.items(), key=lambda kv: kv[0][:2]):
+            if d["def"] or not f.startswith("src/"):
+                continue
+            unit = Path(f).stem
+            has = header in includes(f)
+            if k != want:
+                (conflict if has else keep).append(f"{unit}:{l}")
+            elif unit in skip or d["block"]:
+                keep.append(f"{unit}:{l}")
+            elif has or (a.add_include and unit not in noinc):
+                drop.append((f, l, has))
+            else:
+                keep.append(f"{unit}:{l}(no include)")
+        if conflict:
+            print(f"{name}: not moved; units that include {header} declare it differently: {' '.join(conflict)}")
+            continue
+        print(f"{name} -> {header}: {line}" + (" (already there)" if there else ""))
+        if not there:
+            add_header_decl(header, line)
+        for f, l, has in drop:
+            src = Src.get(f)
+            if not re.search(rf"\b{re.escape(name)}\b", src.lines[l - 1] or "") or not src.lines[l - 1].rstrip().endswith(";"):
+                print(f"  keep {Path(f).stem}:{l}: not a one-line declaration")
+                continue
+            if not has:
+                need_inc.add((f, header))
+            src.lines[l - 1] = None
+            src.dirty = True
+        print(f"  dropped {len(drop)}: {' '.join(Path(f).stem for f, l, h in drop)}")
+        if keep:
+            print(f"  kept (disagree, block scope, skipped or no include): {' '.join(keep)}")
+    for f, header in sorted(need_inc):
+        add_include(f, header)
+    for src in Src.cache.values():
+        src.lines = [x for x in src.lines if x is not None]
+        if not a.dry_run:
+            src.save()
+    return 0
+
+
+# ---------------------------------------------------------------- access widths
+
+LOADS = {"lb": (1, "s"), "lbu": (1, "u"), "lh": (2, "s"), "lhu": (2, "u"), "lw": (4, "w"), "lwu": (4, "u"),
+         "lwc1": (4, "f"), "ld": (8, "w"), "ldc1": (8, "f"), "lq": (16, "w"), "lqc2": (16, "w")}
+STORE_W = {"sb": 1, "sh": 2, "sw": 4, "swc1": 4, "sd": 8, "sdc1": 8, "sq": 16, "sqc2": 16}
+
+
+def widths(by_sym, out):
+    """For globals with no C definition: the asm's load and store widths at the symbol (offset 0
+    for a scalar, any offset for an array) against each declared scalar type."""
+    acc = defaultdict(lambda: defaultdict(int))     # name -> {(mnemonic, offset): count}
+    pat = re.compile(r"%(?:lo|gp_rel)\((\w+)(?:\s*\+\s*(0x[0-9A-Fa-f]+|\d+))?\)\(")
+    for f in (ROOT / "asm").glob("*matchings/**/*.s"):
+        for l in f.read_text(errors="replace").splitlines():
+            m = ASM_INSN.match(l)
+            if not m or (m.group(1) not in LOADS and m.group(1) not in STORE_W):
+                continue
+            r = pat.search(m.group(2))
+            if r:
+                acc[r.group(1)][(m.group(1), int(r.group(2) or "0", 0))] += 1
+    lines, checked = [], 0
+    for name in sorted(by_sym):
+        ds = by_sym[name]
+        if any(d["def"] for d, s, u in ds.values()) or ds[next(iter(ds))][0]["kind"] != "obj" or name not in acc:
+            continue
+        seen = acc[name]
+        checked += 1
+        bad = []
+        for (f, l, k), (d, s, u) in sorted(ds.items(), key=lambda kv: kv[0][:2]):
+            base = s["base"]
+            sc = scalar(base) or ((4, 2) if base.endswith("*") else None)
+            if not sc:
+                continue
+            size, kind = sc
+
+            def ok(mn, off):
+                if not s["array"] and off != 0:
+                    return None
+                if s["array"] and off % size:
+                    return None
+                w = STORE_W[mn] if mn in STORE_W else LOADS[mn][0]
+                if s["array"] and w > size:
+                    return None                 # a block copy of the array
+                if mn in STORE_W:
+                    return w == size and (mn not in ("swc1", "sdc1") or kind == 3)
+                k2 = LOADS[mn][1]
+                if w != size:
+                    return False
+                if kind == 3:
+                    return k2 in "fw"           # a float is copied or stored as 0 with lw/sw
+                return k2 == "w" or (k2 == "s") == (kind in (0, 1))
+            verdicts = [ok(mn, off) for (mn, off) in seen]
+            if any(v is not None for v in verdicts) and not any(verdicts):
+                bad.append(f"{Path(f).name}:{l} {s['text']}")
+        if bad:
+            ops = " ".join(f"{mn}{'+' + hex(off) if off else ''}x{n}" for (mn, off), n in sorted(seen.items()))
+            lines.append(f"{name}: asm {ops}\n    no access agrees: " + ", ".join(bad))
+    text = f"ACCESS WIDTHS ({len(lines)} of {checked} asm-only globals the asm loads or stores by name: a declaration no access agrees with)\n" + "\n".join(lines) + "\n"
+    if out:
+        Path(out).write_text(text)
+        print(f"protocheck --widths: {len(lines)} globals -> {out}")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
 # ---------------------------------------------------------------- report
 
 def main(argv):
@@ -308,8 +683,17 @@ def main(argv):
     ap.add_argument("--out")
     ap.add_argument("--sym", nargs="*", default=[])
     ap.add_argument("--min-units", type=int, default=3)
+    ap.add_argument("--fix-returns", action="store_true")
+    ap.add_argument("--hoist", nargs="+", metavar="NAME")
+    ap.add_argument("--header", help="--hoist: this header instead of the suggested one")
+    ap.add_argument("--add-include", action="store_true", help="--hoist: include the header where it is missing")
+    ap.add_argument("--skip", nargs="*", default=[], metavar="UNIT", help="units the fixes leave alone")
+    ap.add_argument("--no-include", nargs="*", default=[], metavar="UNIT", help="units --add-include leaves alone")
+    ap.add_argument("--widths", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
-    srcs = [clangast.unit_source(u) for u in a.units] if a.units else clangast.units()
+    srcs = clangast.units() if a.fix_returns or a.hoist or a.widths or not a.units else \
+        [clangast.unit_source(u) for u in a.units]
 
     infos = [unit_info(s) for s in srcs]
     by_sym = defaultdict(dict)            # name -> {(file, line): (decl, sig, unit)}
@@ -328,6 +712,12 @@ def main(argv):
         for m in re.finditer(r'INCLUDE_ASM\("asm/\w*matchings/[\w/]+/(\w+)",\s*(\w+)\)', f.read_text(errors="replace")):
             asm_owner[m.group(2)] = m.group(1)
     funcs = None
+    if a.fix_returns:
+        return fix_returns(by_sym, {i["unit"]: i for i in infos}, set(a.skip), a.dry_run)
+    if a.hoist:
+        return hoist(a, by_sym, records, asm_owner)
+    if a.widths:
+        return widths(by_sym, a.out)
 
     lines = []
     out = lines.append
@@ -368,19 +758,7 @@ def main(argv):
             out(f"         {locs}")
 
     # repeats
-    hdr_syms = defaultdict(set)
-    for name, ds in by_sym.items():
-        for (f, l, _), (d, s, u) in ds.items():
-            if f.startswith("include/"):
-                hdr_syms[f].add(name)
-    def_unit = dict(asm_owner)
-    for name, ds in by_sym.items():
-        for (f, l, _), (d, s, u) in ds.items():
-            if d["def"] and f.startswith("src/"):
-                def_unit[name] = Path(f).stem
-    unit_syms = defaultdict(set)
-    for n, u in def_unit.items():
-        unit_syms[u].add(n)
+    hint_of, def_unit = header_hints(by_sym, records, asm_owner)
     rep = []
     for name, ds in by_sym.items():
         if a.sym and name not in a.sym:
@@ -391,18 +769,9 @@ def main(argv):
         units = {Path(f).stem for f in files if f.startswith("src/") and not ds[next(k for k in ds if k[0] == f)][0]["def"]}
         if len(units) < a.min_units:
             continue
-        hint = ""
+        h = hint_of(name)
+        hint = f"{h[0]} ({h[1]})" if h else ""
         u = def_unit.get(name)
-        if u:
-            best = max(hdr_syms.items(), key=lambda kv: len(kv[1] & unit_syms[u]), default=(None, set()))
-            if best[0] and best[1] & unit_syms[u]:
-                hint = f"{best[0]} (declares {len(best[1] & unit_syms[u])} of {u}'s symbols)"
-        if not hint:
-            s = next(iter(ds.values()))[1]
-            for w in re.findall(r"[A-Za-z_]\w*", s["text"]):
-                if w in records:
-                    hint = f"{records[w]} (defines {w})"
-                    break
         rep.append((-len(units), name, u or "?", sorted(units), hint or "-"))
     rep.sort()
     out(f"\nREPEATS ({len(rep)}): declared in {a.min_units}+ units, in no header")

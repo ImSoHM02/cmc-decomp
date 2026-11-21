@@ -39,7 +39,7 @@ extern s32 (*jtbl_00415500[])(void);
 
 
 s32 memfile_free(void *obj, const char *name);
-void actor_restore_pose(UnkActor *actor);
+void actor_restore_pose(Actor *actor);
 s32 script_op_memfile(void);
 s32 script_op_memfile_load(void);
 s32 script_op_memfile_free(void);
@@ -277,7 +277,7 @@ extern "C" s32 script_op_entry_show_part(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_show_part);
 #endif
 
-extern "C" void xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+extern "C" void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 /* Script opcode: xform_move_to (a move of the pose) towards (op[2..3], op[4..5], op[6..7], 1) over
  * op[8..9] with op[10..11], on every stage entry with the id special_id_get(op[0..1]). */
 extern "C" s32 script_op_entry_move(void) {
@@ -668,7 +668,6 @@ extern "C" s32 script_op_special_id_assign(void) {
 }
 
 #ifdef NON_MATCHING
-extern "C" s32 actor_resolve_code(s32 code, s32 start);
 extern "C" s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 extern "C" s32 func_003186D0(void);
 extern "C" s32 entry_copy_node_matrix(StageEntry *entry, s32 pair);
@@ -682,7 +681,7 @@ extern "C" s32 script_op_entry_follow_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot;
     u8 code = op[0];
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     s32 pair = op[2] << 16 | actor->entry;
     u8 id = special_id_get(code);
 
@@ -721,7 +720,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_follow_actor);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 actor_resolve_code(s32 code, s32 start);
 extern "C" s32 actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0]) moves (xform_move_to, at
@@ -730,7 +728,7 @@ extern "C" s32 actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 extern "C" s32 script_op_entry_move_to_node(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 code = op[0];
-    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
+    Actor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     igMatrix44f matrix;
     s32 x = (s16)(op[4] << 8 | op[3]) / 10;
     s32 y = (s16)(op[6] << 8 | op[5]) / 10;
@@ -1038,7 +1036,6 @@ extern "C" s32 script_op_nop_415500_5(void) {
     return 1;
 }
 
-extern "C" s32 actor_resolve_code(s32 code, s32 start);
 extern "C" void func_00328AE0(s32 index);
 
 /* Script opcode: makes the actor of a one-byte code (0xFF: the current g_board_marker.selectedActor) the
@@ -1080,14 +1077,14 @@ extern "C" s32 script_op_marker_to_cell(void) {
 #ifdef NON_MATCHING
 /* The battle's attacker and target (game_2BFB00's g_attack), under the split's names. */
 extern "C" {
-extern UnkActor *g_attack;
-extern UnkActor *D_004FE0E4;
+extern Actor *g_attack;
+extern Actor *D_004FE0E4;
 }
 
 /* Script opcode: selects the attacker (operand nonzero) or the target. */
 extern "C" s32 script_op_marker_to_attacker(void) {
-    u32 attacker = ((u8 *)g_attack - (u8 *)g_board_actors) / sizeof(UnkActor);
-    u32 target = ((u8 *)D_004FE0E4 - (u8 *)g_board_actors) / sizeof(UnkActor);
+    u32 attacker = ((u8 *)g_attack - (u8 *)g_board_actors) / sizeof(Actor);
+    u32 target = ((u8 *)D_004FE0E4 - (u8 *)g_board_actors) / sizeof(Actor);
 
     g_board_marker.selectedActor = 0xFFFF;
     if (g_script_data.code[g_script_data.pos] != 0) {

@@ -143,12 +143,11 @@ void anim_stop_in_range(void *start, void *end);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
 void effect_update(UnkEffect *effect);
 void xform_turn_to_angles(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
-void xform_move_to(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
+void *xform_move_to(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
 igVec4f *xform_get_angles(Transform *pose);
-void actor_sync_entry(UnkActor *actor);
-s32 actor_resolve_code(s32 code, s32 start);
-void __ct__7IntListFv(void *p);
-void __dt__7IntListFv(void *p, s32 flags);
+void actor_sync_entry(Actor *actor);
+IntList *__ct__7IntListFv(void *p);
+IntList *__dt__7IntListFv(void *p, s32 flags);
 igObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
 void stage_light_make_attrs(Light *light);
 Light *stage_light_init(Light *light, f32 r, f32 g, f32 b);
@@ -170,10 +169,10 @@ s32 effect_list_add_node(void); void effect_list_set_entry(EffectList *list, s32
 s32 stage_lights_build_scene(void);
 
 s32 func_003270B0(void); s32 board_cursor_move_by_pad(void); s32 board_cursor_hit_test(void);
-igVec4f cell_snap(UnkActor *actor);
+igVec4f cell_snap(Actor *actor);
 void func_00328AE0(s32 id); BoardCell *board_cell_under(Board *board, UnkWorldPos pos); s32 func_00328FD0(void);
 s32 board_markers_update(void);   
-s32 actor_clip_load_step(void); s32 script_file_load_step(void); void actor_clip_release(UnkActor *actor, s32 slot);
+s32 actor_clip_load_step(void); s32 script_file_load_step(void); void actor_clip_release(Actor *actor, s32 slot);
 void *int_list_pair_delete(void *p, s32 flags);
 void func_00325090(void);
 void func_003250A0(void);
@@ -201,9 +200,9 @@ void effect_list_update(EffectList *list);
 s32 stage_lights_find_free(UnkLightSet *set);
 void battle_attack_states_reset(void);
 void board_marker_move_entries(s32 index, igVec3f *pos, s32 arg2, s32 arg3);
-void actor_restore_pose(UnkActor *actor);
-void actor_place(UnkActor *actor, igVec3f *pos, f32 angle);
-u8 *actor_id_table(UnkActor *actor, s32 kind);
+void actor_restore_pose(Actor *actor);
+void actor_place(Actor *actor, igVec3f *pos, f32 angle);
+u8 *actor_id_table(Actor *actor, s32 kind);
 }
 
 /* Builds an effect's drawable: an igGeometry and an igAttrSet with a blend function, its
@@ -915,14 +914,14 @@ void battle_attack_states_reset(void) {
  * use) the way the attacker faces. */
 #ifdef NON_MATCHING
 void battle_attack_face_actors(void) {
-    UnkActor *from = g_attack.attacker;
-    UnkActor *to = g_attack.target;
+    Actor *from = g_attack.attacker;
+    Actor *to = g_attack.target;
     f32 dz = to->cur.pos.z - from->cur.pos.z;
     f32 dx = to->cur.pos.x - from->cur.pos.x;
     f32 dy = 0.0f;
     f32 inv = 1.0f / sqrtf(dz * dz + (dx * dx + dy));
     f32 angle;
-    UnkActor *actor;
+    Actor *actor;
     igVec4f angles;
     igVec4f angles2;
     igVec4f angles3;
@@ -1059,7 +1058,7 @@ s32 board_cursor_hit_test(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if (actor->flags & 1) {
             u16 x = (u32)(actor->cur.pos.x / 10.0f);
@@ -1225,7 +1224,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_markers_update);
 
 /* Puts the actor back at its saved pose: copies it to cur and moves and turns the stage entry
  * there (actor_place). */
-void actor_restore_pose(UnkActor *actor) {
+void actor_restore_pose(Actor *actor) {
     igVec4f *rot;
     igVec3f pos;
     actor->cur.pos.x = actor->saved.pos.x;
@@ -1251,7 +1250,7 @@ void actor_restore_pose(UnkActor *actor) {
 
 /* Moves the actor's stage entry to pos with y angle angle and copies the entry's pose to cur,
  * scaled by the info's size (0x12) / 100; nothing for an actor not in use. */
-void actor_place(UnkActor *actor, igVec3f *pos, f32 angle) {
+void actor_place(Actor *actor, igVec3f *pos, f32 angle) {
     if (actor->flags & 1) {
         StageEntry *entry = g_stage->entries[actor->entry];
         igVec4f p;
@@ -1288,7 +1287,7 @@ void actor_place(UnkActor *actor, igVec3f *pos, f32 angle) {
 }
 
 /* Returns the actor's id table kind (0-4: ids0 to ids4), or NULL. */
-u8 *actor_id_table(UnkActor *actor, s32 kind) {
+u8 *actor_id_table(Actor *actor, s32 kind) {
     switch (kind) {
     case 0:
         return &actor->ids0;
@@ -1316,16 +1315,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", actor_clip_load_step);
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", script_file_load_step);
 
 extern "C" {
-void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
-void actor_clip_slot_clear(UnkActor *actor, s32 slot);
-void actor_effect_remove(UnkActor *actor, s32 slot, s32 index);
+void func_00377E30(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
+void actor_clip_slot_clear(Actor *actor, s32 slot);
+s32 actor_effect_remove(Actor *actor, s32 slot, s32 index);
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 }
 /* Releases clip slot slot of the actor: when it is the current slot (0x11C) calls func_00377E30
  * with the cell at 0x124 (or 0, 0), then stops the slot's effects (actor_effect_remove), clears the clip slot and stops the stage
  * entry chains of id table slot, setting the ids to 0xFF. Slot 0 has one entry, the others 8. */
 #ifdef NON_MATCHING
-void actor_clip_release(UnkActor *actor, s32 slot) {
+void actor_clip_release(Actor *actor, s32 slot) {
     s32 i;
     u8 *ids;
 

@@ -45,10 +45,10 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
+- [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
@@ -198,7 +198,7 @@ Listed in `jtbl_00424590`.
 
 Script opcode: the scripted hit for the wait entries. Each used entry not yet handled (bit 3, set here) looks for the active actor standing on its field cell and runs the attack with the stack actor of id `entry id + 0x12D`; the first hit becomes the current actor. The cells are compared as u8 on both sides (the game masks each operand at the compare).
 
-Listed in `jtbl_00424590`. Calls in other units [`__ct__12UnkActorBaseFv`](game_2D2310.md#__ct__12unkactorbasefv), [`battle_attack_calc`](game_32B1C0.md#battle_attack_calc), [`__ct__7IntListFv`](game_341B00.md#__ct__7intlistfv), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv), [`actor_set_card`](game_38C400.md#actor_set_card).
+Listed in `jtbl_00424590`. Calls in other units [`__ct__9ActorBaseFv`](game_2D2310.md#__ct__9actorbasefv), [`battle_attack_calc`](game_32B1C0.md#battle_attack_calc), [`__ct__7IntListFv`](game_341B00.md#__ct__7intlistfv), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv), [`actor_set_card`](game_38C400.md#actor_set_card).
 
 ### `script_op_hit_waits_mark`
 
@@ -230,7 +230,7 @@ Listed in `jtbl_00424590`. Calls in other units [`xform_get_angles`](game_2AFC10
 
 Script opcode: hits the selected actor D_00503230.selected with a stack actor of card id op[0] + 0x12D (level 1, at the target's position); on damage it becomes the target and current actor.
 
-Listed in `jtbl_00424590`. Calls in other units [`__ct__12UnkActorBaseFv`](game_2D2310.md#__ct__12unkactorbasefv), [`battle_attack_calc`](game_32B1C0.md#battle_attack_calc), [`__ct__7IntListFv`](game_341B00.md#__ct__7intlistfv), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv), [`actor_set_card`](game_38C400.md#actor_set_card).
+Listed in `jtbl_00424590`. Calls in other units [`__ct__9ActorBaseFv`](game_2D2310.md#__ct__9actorbasefv), [`battle_attack_calc`](game_32B1C0.md#battle_attack_calc), [`__ct__7IntListFv`](game_341B00.md#__ct__7intlistfv), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv), [`actor_set_card`](game_38C400.md#actor_set_card).
 
 ### `script_op_nop_424590_8`
 

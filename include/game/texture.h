@@ -13,7 +13,7 @@
  * takes a list and its handles as given (bit 2); texture_free_clut_handles and texture_drop_cluts drop them.
  * texture_release counts it down and frees the texture, the destructor (0x33CB50,
  * deleting) counts it down too. C++ only. */
-struct UnkTexture {
+struct Texture {
     /* 0x00 */ u32 flags; /* bit 0 texture set up, bit 1 CLUT handles made, bit 2 CLUTs given */
     /* 0x04 */ s32 refs;
     /* 0x08 */ u16 clutCount;
@@ -26,17 +26,17 @@ struct UnkTexture {
     /* 0x1C */ igRef<igObjectList> cluts;
     /* 0x20 */ s32 clutHandle; /* the current CLUT's handle, -1 when none */
     /* 0x24 */ s32 *clutHandles;
-    UnkTexture();  /* 0x33CB00 */
-    ~UnkTexture(); /* 0x33CB50, deleting (short flag) */
+    Texture();  /* 0x33CB00 */
+    ~Texture(); /* 0x33CB50, deleting (short flag) */
     static void *operator new(size_t size) { return operator_new(size); }
     static void operator delete(void *object) { func_0014F780(object); }
 };
 
 extern "C" {
-s32 texture_release(UnkTexture *tex);
-void texture_set_cluts(UnkTexture *tex, igRef<igObjectList> cluts, u16 count);
-void texture_set_cluts_with_handles(UnkTexture *tex, igObjectList **cluts, s32 *handles, s16 count);
-void texture_drop_cluts(UnkTexture *tex);
+s32 texture_release(Texture *tex);
+void texture_set_cluts(Texture *tex, igRef<igObjectList> cluts, u16 count);
+void texture_set_cluts_with_handles(Texture *tex, igObjectList **cluts, s32 *handles, s16 count);
+void texture_drop_cluts(Texture *tex);
 }
 
 #endif

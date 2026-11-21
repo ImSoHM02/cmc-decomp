@@ -4,6 +4,7 @@
 #include "alchemy/igMetaObject.h"
 #include "game/stage.h"
 #include "game/script.h"
+#include "game/flags.h"
 
 /* The stage (g_stage, 0x7634 bytes; game_objects_create creates it): 320 clips, 256 stage
  * entries and 256 links, and the scene objects it draws with. Also the table of memory
@@ -142,7 +143,7 @@ void camera_node_enable(CamNode *node, s32 on);
 UnkCamSlots *camera_nodes_init(UnkCamSlots *mem);
 UnkCamSlots *camera_nodes_delete(UnkCamSlots *slots, s32 flags);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void *camera_nodes_create(UnkCamSlots *slots, s32 index);
+CamNode *camera_nodes_create(UnkCamSlots *slots, s32 index);
 void camera_nodes_select(UnkCamSlots *slots, s32 index);
 void func_003250B0(void *p);
 void *__ct__11UnkLightSetFv(void *mem);
@@ -157,8 +158,8 @@ void clip_poll_load(Clip *clip);
 u32 scene_is_built(StageEntry *entry);
 s32 scene_queue_build(StageEntry *entry);
 s32 scene_poll_build(StageEntry *entry);
-s32 func_003374A0(StageEntry *entry);
-void func_0033BCC0(StageLink *link, s32 arg1);
+s32 stage_entry_update(StageEntry *entry);
+void *func_0033BCC0(StageLink *link, s32 arg1);
 s32 request_destroy_owned(StageLink *link);
 void stage_loader_job_run(void);
 
@@ -243,7 +244,7 @@ void func_001DD370(UnkVec4 *out, const UnkVec4 *in, igMatrix44f *m);
 void xform_reset(Pose *pose);
 void xform_build_matrix(Pose *pose, igMatrix44f *out);
 void xform_scale_to(Pose *pose, f32 *color, s32 arg2, s32 arg3);
-void xform_move_to(Pose *pose, StageEntry *target, s32 arg2, s32 arg3);
+void *xform_move_to(Pose *pose, StageEntry *target, s32 arg2, s32 arg3);
 UnkVec4 *xform_get_angles(Pose *pose);
 void xform_turn_to_angles(Pose *pose, UnkVec4 *angles, s32 arg2, s32 arg3);
 void xform_face_direction(Pose *pose, UnkVec4 *dir, s32 arg2, s32 arg3);
@@ -276,7 +277,6 @@ void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 void actor_show_entry(StageEntry *entry, s32 target);
 u16 entry_find_free_id(void);
-s32 flag_test(u16 flag);
 u8 *func_002AFC00(u8 *obj);
 UnkEntryNode *ig_animation_modifier_instantiate_from_pool(s32 pool);
 s32 actor_remap_index(StageEntry *entry, void *arg1);
@@ -640,7 +640,7 @@ void stage_update(Stage *stage) {
             scene_queue_build(entry);
         }
         if (entry->prev == NULL && scene_is_built(entry) && !(entry->flags & 0x10000) &&
-            func_003374A0(entry) < 0 && !removed) {
+            stage_entry_update(entry) < 0 && !removed) {
             removed = stage_entry_remove(stage, i);
         }
     }
@@ -650,7 +650,7 @@ void stage_update(Stage *stage) {
             continue;
         }
         if (scene_is_built(entry) && entry->prev == NULL && (entry->flags & 0x10000) &&
-            func_003374A0(entry) < 0 && !removed) {
+            stage_entry_update(entry) < 0 && !removed) {
             removed = stage_entry_remove(stage, i);
         }
     }

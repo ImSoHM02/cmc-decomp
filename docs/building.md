@@ -477,6 +477,11 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    `actor_can_use_effect` -> `actor_can_use_card_effect` beside bigname1's `actor_can_use_card_effect` row).
    Two live old names given one new name are still refused. `--apply` prints `stale:` lines apart from
    `refused:` ones, so the merge's `grep ^refused` shows only rows that need a fix.
+   A row whose old name a change removed before the row was applied (fold15 made `D_004FE966`
+   and `D_004FE96A` fields of `g_board_marker`) is retired, not deleted, since a deleted row
+   comes back through the union merge: add a last column `retired: why`. `--apply` and `--check`
+   skip it without a word, `--list` prints the reason, and an unmarked copy of the same row
+   (old name, new name and kind) that a merge brings back is retired with it (gatefp2).
 2. `python tools/rename.py --apply [--lane L] [--skip-units U,U] [--dry-run]` replaces the old
    names as whole words in `config/` (except the generated `functions_seed.txt`,
    `sdk_names.txt`, `alchemy_names.txt` and the split's `undefined_*_auto.txt`), `src/`,
@@ -549,7 +554,7 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    references from clang" below): an access clang gives to the field is renamed, one it gives
    to another field is left alone, and only one clang never saw (an `#if 0` block) still
    refuses the row. A text hit clang gives to another field refuses the row. clangref1's two
-   rows (`UnkActorBase.cost`, `ScriptState.value`) apply this way; the first such run parses
+   rows (`ActorBase.cost`, `ScriptState.value`) apply this way; the first such run parses
    every unit (about 30 s, cached in `build/clangast/`).
 3. `python configure.py --split`, `ninja build/SLUS_209.40.ok` (the OK line), then
    `python tools/fnindex.py`.
@@ -562,7 +567,9 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
 itself. The fingerprints in `config/gate_known.txt` write every name the linked build places
 as its address (scheme 2, gatefp1; `tools/README-gates.md`, "Known findings"), so renaming a
 function, a callee or a global, or folding a split label into an object plus an addend, keeps
-an entry KNOWN. A name the build does not place (a local static) is mapped back to its first
+an entry KNOWN. equiv_check also compares data symbols by the address an access reaches through
+a base register holding a known address (gatefp2), so a field written where the game reads a
+label, or the reverse, is a `NOTE` and not a finding to list. A name the build does not place (a local static) is mapped back to its first
 name through the TSV's rows; renamed without a row, or when the C itself changes, the entry
 prints as WARN with a new `[fp ...]`: check the finding is the same and copy the new
 fingerprint. `--tsv FILE` reads the rows from
@@ -788,7 +795,7 @@ takes about 30 s; `python tools/clangast.py` prints each unit's remaining clang 
   `rename.py` refuses on accesses it cannot type (`Card_row(...)->cost` is CardForm's,
   `key.value` UnkMsgKey's), which clang resolves. Since rentool1 rename.py asks clang about
   those accesses itself: 48 of 48 rows agree (32 with the same spans, 16 whose struct a fold
-  removed), `UnkActorBase.cost` 27 spans and `ScriptState.value` 1.
+  removed), `ActorBase.cost` 27 spans and `ScriptState.value` 1.
 - `--layout` checks a `/* 0xNN */` comment against the field it starts and a record's
   `(0xNN bytes ...)` comment against its size. Bit-fields are left out (clang gives the byte of
   the first bit), and polymorphic classes are listed last: clang puts the vtable pointer first.
@@ -827,6 +834,37 @@ A parameter whose type changes width or sign can change the caller's code, so it
 The EE ABI passes float arguments in `$f12`.. whatever their position among the integer ones, so
 a prototype with the float in the wrong place links and runs (game_2BB7A0's `cam_set_distance`);
 fixing it reorders the arguments at every call.
+
+Three options change or check the tree (each parses every unit, then exits):
+
+    python tools/protocheck.py --fix-returns [--dry-run] [--skip UNIT ...]
+    python tools/protocheck.py --hoist NAME ... [--header include/game/x.h] [--add-include]
+                               [--no-include UNIT ...] [--skip UNIT ...] [--dry-run]
+    python tools/protocheck.py --widths [--out FILE]
+
+- `--fix-returns` gives a unit's one-line prototype its C definition's return type where every
+  use of the name in that unit (comments and strings aside) is a call statement whose value is
+  dropped (ruling protocheck1). It keeps the line's other text and line ending, and leaves a
+  prototype alone when the definition is an `s32 ()` placeholder, when the definition's return
+  type names a type the unit doesn't know, or when a use reads the value or takes the address
+  (`keep` lines say which).
+- `--hoist` writes the definition's signature (its own text, one line) into the suggested header
+  (the REPEATS column) or `--header`, at the end of its last `extern "C"` block, and deletes the
+  file-scope copies that agree with it in units that already include the header, directly or
+  through another header. With `--add-include` it adds `#include` after a unit's last include
+  where it is missing (`--no-include` units are left as they are; a header can bring types that
+  clash with a unit's own, so build it). A copy that disagrees stays and is listed; if a unit that
+  includes the header has one, the name is not moved (C++ refuses two `extern "C"` declarations
+  with different types). `--add-include` also leaves out a unit that declares any name of the
+  header, or of the names being hoisted, differently (`no include in UNIT` lines), and keeps that
+  unit's copies. A name that `--header` already declares is not added again: its agreeing copies
+  are deleted and the header included, so a header written by hand (include/game/flags.h) can be
+  filled from the units this way. A unit that got a name through a header that no longer
+  declares it (a moved declaration) is not found: build, and include the new header there.
+- `--widths` lists globals with no C definition where a declared scalar or array type agrees with
+  none of the asm's `%lo`/`%gp_rel` loads and stores of the symbol (width; sign for `lb`/`lh`
+  against `lbu`/`lhu`; `lwc1`/`swc1` for `float`; offset 0 for a scalar, a multiple of the element
+  for an array). Accesses through a register the address was put in first are not seen.
 
 ## Troubleshooting
 

@@ -1,7 +1,7 @@
 /* Stage actors' looks and the 2D image bank's setup: an actor's clip, parts, blending
  * (igOverrideAttrSet with a blend function and a material), colour and alpha fades, lights
  * taken from its scene, node matrices and screen projection; a track's shader buffers
- * (_isTransparent); the bank singleton g_image2d_bank and the textures (UnkTexture) of its
+ * (_isTransparent); the bank singleton g_image2d_bank and the textures (Texture) of its
  * objects: images cut into rectangles, CLUT sets and their context handles. */
 #include "common.h"
 #include "game/scene.h"
@@ -31,6 +31,7 @@
 #include "alchemy/igAttrList.h"
 #include "alchemy/igMaterialAttr.h"
 #include "alchemy/ssBlendFunctionAttr.h"
+#include "game/flags.h"
 
 /* The scene an actor draws into (view): the group its parts hang under. */
 class UnkMatrixSource337;
@@ -101,7 +102,8 @@ typedef struct UnkRequest {
 /* A view of StageEntry (stage.h; same names where the two agree). It stays a view because its
  * matched users treat 0xC8 as a raw pointer they retain and release by hand (actor_set_held_object)
  * where StageEntry has an igRef that stage_entry_delete releases, 0xD4/0xD8 as arrays of eleven
- * objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers (fold16). */
+ * objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers (fold16). The functions
+ * that read none of those take StageEntry * (fold20). */
 typedef struct UnkActor2 {
     /* 0x000 */ s32 unk000;
     /* 0x004 */ char pad004[0xB0];
@@ -146,14 +148,13 @@ extern void *_Meta__10igLightSet;
 void func_0014F610(void *p);
 void track_apply_colors(void *arg0);
 void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
-s32 flag_test(u16 flag);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
-void lightset_remove_light(EntryLightSet *set, s32 arg1);
+s32 lightset_remove_light(EntryLightSet *set, s32 arg1);
 s32 actor_set_clip(UnkActor2 *actor, s32 value);
 void actor_set_clip_by_index(UnkActor2 *arg0, s32 index);
-s32 actor_clip_owner(UnkActor2 *actor);
-s32 actor_remap_index(UnkActor2 *actor, s32 value);
-s32 func_0033AFB0(UnkActor2 *actor);
+s32 actor_clip_owner(StageEntry *actor);
+s32 actor_remap_index(StageEntry *actor, s32 value);
+s32 func_0033AFB0(StageEntry *actor);
 igObject *actor_scene_add_light_enables(igObject *node, u16 arg);
 igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg);
 void func_0033BB80(UnkActor2 *actor);
@@ -178,7 +179,7 @@ void *image2d_slot_init(void *obj);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_apply_tint);
 
 /* Passes the object at the actor's 0xCC to track_apply_colors. */
-extern "C" void func_00338600(UnkActor2 *actor) {
+extern "C" void func_00338600(StageEntry *actor) {
     track_apply_colors(actor->track);
 }
 
@@ -225,7 +226,7 @@ s32 actor_request_cancel(UnkActor2 *actor) {
 #ifdef NON_MATCHING
 extern "C" {
 int func_00214250(igGroup *group, igNode *child);
-s32 scene_attrset_add_node(Scene *scene, s32 index, void *obj);
+void scene_attrset_add_node(Scene *scene, s32 index, void *obj);
 s32 actor_request_cancel(UnkActor2 *actor);
 void actor_request_anim(UnkActor2 *actor, s32 index);
 }
@@ -274,7 +275,7 @@ extern "C" s32 func_00339010(UnkActor2 *actor) {
 }
 
 /* Returns the actor's halfword at 0xFE (the six parts' shown bits, see actor_reapply_state). */
-extern "C" u16 func_00339020(UnkActor2 *actor) {
+extern "C" u16 func_00339020(StageEntry *actor) {
     return actor->unkFE;
 }
 
@@ -586,7 +587,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
 
 /* Returns the owner of the actor's clip record in g_stage. */
-s32 actor_clip_owner(UnkActor2 *actor) {
+s32 actor_clip_owner(StageEntry *actor) {
     Clip *clip = &g_stage->clips[actor->clip];
 
     return clip->owner;
@@ -609,7 +610,7 @@ igRef<UnkClipObj337> func_00332D20(Clip *clip);
 
 /* Makes the actor's remap table: for each of the `count` ids, the index the actor's clip object
  * gives for it (0xFFFF: none). Returns how many ids were found. */
-extern "C" s32 actor_build_remap(UnkActor2 *actor, s32 *ids, s32 count) {
+extern "C" s32 actor_build_remap(StageEntry *actor, s32 *ids, s32 count) {
     s32 found;
     s32 i;
 
@@ -632,7 +633,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_build_remap);
 #endif
 
 /* Maps an index through the actor's remap table, or returns it unchanged when there is none. */
-s32 actor_remap_index(UnkActor2 *actor, s32 value) {
+s32 actor_remap_index(StageEntry *actor, s32 value) {
     if (actor->remap != NULL) {
         return actor->remap[value];
     }
@@ -729,7 +730,7 @@ s32 refarray_set(RefArray *array, s32 index, igRef<igObject> value);
 
 /* Sets reference `index` of the actor's array, filling the array from its clip's first when it
  * is empty. */
-extern "C" s32 actor_set_ref(UnkActor2 *actor, s32 index, igRef<igObject> value) {
+extern "C" s32 actor_set_ref(StageEntry *actor, s32 index, igRef<igObject> value) {
     if (actor->track->count == 0) {
         Clip *clip = &g_stage->clips[actor->clip];
         refarray_copy(actor->track, clip->refs);
@@ -738,7 +739,7 @@ extern "C" s32 actor_set_ref(UnkActor2 *actor, s32 index, igRef<igObject> value)
 }
 
 extern "C" {
-void *image2d_init(void *obj);
+Image2D *image2d_init(void *obj);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_pause(StageEntry *entry);
@@ -747,13 +748,13 @@ void entry_chain_pause(StageEntry *entry);
 /* Copies the current reference of entry `index`'s track into the actor's reference 0, sets the
  * actor's track to that track's time (setFrameRange), runs entry_chain_pause on the linked entry when its
  * link has flag 2, and pauses the actor's track. */
-extern "C" void actor_show_entry(UnkActor2 *actor, s32 index) {
-    UnkActor2 *src = (UnkActor2 *)g_stage->entries[index];
+extern "C" void actor_show_entry(StageEntry *actor, s32 index) {
+    StageEntry *src = g_stage->entries[index];
 
     actor_set_ref(actor, 0, src->track->data[src->track->unk28]);
     actor->track->setFrameRange(0, src->track->getTime(), 0.0f);
-    if (entry_link_next(actor->pad120) && (entry_link_flags(entry_link_next(actor->pad120)->unk120) & 2)) {
-        entry_chain_pause(entry_link_next(actor->pad120));
+    if (entry_link_next(actor->unk120) && (entry_link_flags(entry_link_next(actor->unk120)->unk120) & 2)) {
+        entry_chain_pause(entry_link_next(actor->unk120));
     }
     actor->track->pause();
 }
@@ -813,7 +814,7 @@ extern "C" s32 actor_part_detach(UnkActor2 *actor, UnkActorPart *part) {
 
 /* Removes light 1 from the actor's light set (lightset_remove_light) and deletes the set once
  * both its lights are gone; returns 0. */
-s32 func_0033AFB0(UnkActor2 *actor) {
+s32 func_0033AFB0(StageEntry *actor) {
     if (actor->lights != NULL) {
         lightset_remove_light(actor->lights, 1);
         if (((u32)actor->lights->lights[0] | (u32)actor->lights->lights[1]) == 0) {
@@ -834,8 +835,8 @@ typedef struct UnkVec4f337b {
 
 extern "C" {
 EntryLightSet *lightset_init(void *mem, void *arg1, igObject **objects);
-void lightset_set_light(EntryLightSet *set, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
-void anim_value_start(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
+s32 lightset_set_light(EntryLightSet *set, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
+s32 anim_value_start(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
 s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode);
 }
 
@@ -956,7 +957,7 @@ typedef struct UnkLists337 {
 } UnkLists337;
 
 extern "C" {
-UnkLists337 *int_list_pair_delete(UnkLists337 *lists, s32 flags);
+void *int_list_pair_delete(UnkLists337 *lists, s32 flags);
 }
 
 /* Makes the actor's lists from its scene (or unkC0 without one); if they hold anything the
@@ -1120,9 +1121,9 @@ typedef struct UnkOwnerReq {
 } UnkOwnerReq;
 
 extern "C" {
-void *fader_delete(void *p, s32 flags);
-void __dt__7IntListFv(void *p, s32 flags);
-void *stage_entry_delete(void *p, s32 flags);
+Fader *fader_delete(void *p, s32 flags);
+IntList *__dt__7IntListFv(void *p, s32 flags);
+StageEntry *stage_entry_delete(void *p, s32 flags);
 s32 request_destroy_owned(UnkOwnerReq *req);
 }
 
@@ -1183,7 +1184,7 @@ extern void *D_00470910;
 extern void *g_effect_list;
 void *func_001689F0(void *core, const char *name);
 void effect_list_remove_id(void *p, s32 slot);
-void func_003339E0(s32 *out, void *data);
+void clip_read_infos(s32 *out, void *data);
 void scene_teardown(s32 value);
 void scene_build(StageEntry *entry);
 void func_0033C050(void);
@@ -1230,7 +1231,7 @@ void stage_loader_job_run(igResult *status, UnkStageJob *job) {
     case 3: {
         s32 result;
 
-        func_003339E0(&result, job->data);
+        clip_read_infos(&result, job->data);
         break;
     }
     case 4: {
@@ -1445,21 +1446,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", image_rect_is_empty);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 
 extern "C" {
-void texture_clear(UnkTexture *tex);
+void texture_clear(Texture *tex);
 }
 
-UnkTexture::UnkTexture() {
+Texture::Texture() {
     flags = 0;
     texture_clear(this);
 }
 
 /* Counts the texture down (texture_release); the three references are then released. */
-UnkTexture::~UnkTexture() {
+Texture::~Texture() {
     texture_release(this);
 }
 
 /* Clears a binding unless bit 0 of its flags keeps it, releasing its three references. */
-extern "C" void texture_clear(UnkTexture *binding) {
+extern "C" void texture_clear(Texture *binding) {
     if (!(binding->flags & 1)) {
         binding->refs = 0;
         binding->clutCount = 0;
@@ -1480,7 +1481,7 @@ void *pool_set_get(void *set, s32 index);
 }
 
 /* Makes the texture's igImage from a rectangle of the source image. */
-extern "C" void texture_cut_image(UnkTexture *slot, igImage *source, UnkRectF *rect) {
+extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF *rect) {
     void *pool;
     igVisualContext *context;
     unsigned int width;
@@ -1541,7 +1542,7 @@ void texture_free_clut_handles(void);
 
 /* Counts down a kept binding; at 0 frees its texture and image, drops the keep bit and clears it
  * (texture_clear). 0 while it is still counting, else 1. */
-extern "C" s32 texture_release(UnkTexture *binding) {
+extern "C" s32 texture_release(Texture *binding) {
     if (!(binding->flags & 1)) {
         return 1;
     }
@@ -1571,7 +1572,7 @@ void func_001B3E20(igPsx2VisualContext *context, s32 handle, igClut *clut);
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 1), holds the list and takes its first CLUT as current, then makes a context handle for
  * each CLUT (16 or 256 entries by the bit depth) and loads the CLUT into it. */
-extern "C" void texture_set_cluts(UnkTexture *set, igRef<igObjectList> cluts, u16 count) {
+extern "C" void texture_set_cluts(Texture *set, igRef<igObjectList> cluts, u16 count) {
     u32 flags = set->flags;
 
     if ((flags & 1) && !(flags & 6)) {

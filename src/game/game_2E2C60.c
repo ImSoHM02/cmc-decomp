@@ -5,6 +5,7 @@
 #include "game/battle.h"
 #include "game/ranks.h"
 #include "game/board.h"
+#include "game/flags.h"
 
 /* Event-script opcode handlers for battles: entries 114-127 of the battle opcode's table
  * jtbl_004410D0 (dispatcher script_op_battle; the battle sound and a live-actor count), the whole
@@ -21,7 +22,7 @@ extern s32 (*jtbl_00415E80[])(void);
 
 extern u16 g_pad_held;
 extern u32 D_004FEAA8[];
-extern UnkActor D_00502DB0;
+extern Actor D_00502DB0;
 extern s16 D_00504090;
 extern BattleAI *g_battle_ai;
 extern u8 D_005097C1[];
@@ -41,11 +42,10 @@ extern u8 D_005098EE;
 extern u8 D_005098EF;
 extern u8 D_005098F0;
 
-s32 flag_test(u16 flag);
 void battle_attack_states_reset(void);
 void battle_attack_face_actors(void);
 s32 func_0032C5C0(u16 id, s32 arg1);
-s32 battle_attack_side(UnkActor *actor, UnkActor *target);
+s32 battle_attack_side(Actor *actor, Actor *target);
 s32 func_0032DE20(s32 arg0);
 void actor_remove(s32 arg0);
 s32 actor_resolve_code(s32 code, s32 start);
@@ -108,7 +108,7 @@ s32 script_op_goto_if_actor_card(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[0], 0);
     s32 id = (u16)((op[2] << 8) | op[1]);
-    UnkActor *actor = &g_board_actors[index];
+    Actor *actor = &g_board_actors[index];
 
     if (id == actor->info->id) {
         g_script_data.pos = (s16)((op[4] << 8) | op[3]);
@@ -200,8 +200,8 @@ s32 script_op_attack_setup(void) {
     s32 targetSlot = actor_resolve_code(op[1], 0);
     u8 attack = op[2];
     s32 counter = op[3];
-    UnkActor *attacker = &g_board_actors[attackerSlot];
-    UnkActor *target;
+    Actor *attacker = &g_board_actors[attackerSlot];
+    Actor *target;
 
     g_attack.attacker = attacker;
     target = &g_board_actors[targetSlot];
@@ -253,8 +253,8 @@ s32 script_op_nop_415E10_5(void) {
  * is 0xFFFF), 1 attacker = the current actor, 2 swaps attacker and target (both pairs), 4 target =
  * the selected actor. */
 s32 script_op_attack_select(void) {
-    UnkActor *a;
-    UnkActor *b;
+    Actor *a;
+    Actor *b;
 
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
@@ -298,9 +298,9 @@ s32 script_op_attack_call_by_actor(void) {
     s32 i;
 
     if (op[0]) {
-        index = ((u32)g_attack.attacker - (u32)g_board_actors) / sizeof(UnkActor);
+        index = ((u32)g_attack.attacker - (u32)g_board_actors) / sizeof(Actor);
     } else {
-        index = ((u32)g_attack.target - (u32)g_board_actors) / sizeof(UnkActor);
+        index = ((u32)g_attack.target - (u32)g_board_actors) / sizeof(Actor);
     }
     count = 0;
     i = 0;
@@ -348,7 +348,7 @@ s32 script_op_attack_face_actors(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_attack_show_damage);
 
 extern "C" {
-bool actor_is_idle(UnkActor *actor);
+bool actor_is_idle(Actor *actor);
 void *memcpy(void *dst, const void *src, u32 size);
 void *memset(void *p, s32 value, u32 size);
 }
@@ -422,11 +422,11 @@ s32 script_op_stall_415E10_18(void) {
  * while the step is not 0. */
 s32 script_op_attack_remove_actor(void) {
     s32 i = g_script_data.code[g_script_data.pos];
-    UnkActor *actor;
+    Actor *actor;
 
     if (i == 0xFF) {
         actor = g_attack.target;
-        i = ((u32)actor - (u32)g_board_actors) / sizeof(UnkActor);
+        i = ((u32)actor - (u32)g_board_actors) / sizeof(Actor);
     } else {
         actor = &g_board_actors[i];
     }
@@ -481,8 +481,8 @@ s32 script_op_attack_each(void) {
         }
         return 0;
     case 2: {
-        UnkActor *attacker = g_attack.attacker;
-        UnkActor *target = g_attack.target;
+        Actor *attacker = g_attack.attacker;
+        Actor *target = g_attack.target;
         AttackSideState first;
         AttackSideState second;
         s32 attack;
@@ -535,7 +535,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_attack_each);
  * chosen attack (func_0032C5C0). */
 s32 script_op_attack_switch_attr(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkActor *actor = &g_board_actors[D_00503230.current];
+    Actor *actor = &g_board_actors[D_00503230.current];
     s32 n = (u16)func_0032C5C0(actor->skills[actor->attackIndex].id, 0x11) * 2;
 
     g_script_data.pos += ((s16)op[n + 1] << 8) | op[n];
@@ -600,7 +600,7 @@ s32 script_op_ai_set_kind(void) {
     u8 kind = op[1];
 
     if (i < 0x20) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             s32 k = kind;
@@ -640,7 +640,7 @@ s32 script_op_ai_set_kind_anchor(void) {
     s32 z = (s8)op[3];
 
     if (i < 0x20) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             g_battle_state.ai.params[i].kind = kind;
@@ -660,7 +660,7 @@ s32 script_op_ai_set_kind_arg(void) {
     u8 arg = op[2];
 
     if (i < 0x20) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             g_battle_state.ai.params[i].kind = kind;
@@ -678,7 +678,7 @@ s32 script_op_415E80_4(void) {
     u8 value = op[1];
 
     if (i < 0x20) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             g_battle_state.ai.params[i].byte2 = value;
@@ -784,7 +784,7 @@ s32 script_op_ai_set_level(void) {
     u8 value = op[1];
 
     if (i < 0x20) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             g_battle_state.ai.params[i].level = value;
@@ -966,7 +966,7 @@ s32 script_op_ai_find_near_actor(void) {
     s8 h = size->h;
 
     if (i < 0x20) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             f32 ten = 10.0f;
@@ -1015,7 +1015,7 @@ s32 script_op_ai_lists_clear(void) {
     s32 i = g_script_data.code[g_script_data.pos];
 
     if (i < 0x20) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             s32 j;
@@ -1049,7 +1049,7 @@ s32 script_op_ai_list_add(void) {
     s32 i = code & 0x7F;
 
     if (i < 0x20) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             s32 n;
@@ -1086,7 +1086,7 @@ s32 script_op_ai_list_set_end(void) {
     s32 i = op[0] & 0x7F;
 
     if (i < 0x20) {
-        UnkActor *actor = &g_board_actors[i];
+        Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             s32 o = order;

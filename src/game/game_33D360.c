@@ -42,7 +42,7 @@ typedef struct Image2DRect {
     /* 0x16 */ char pad16[2];
     /* 0x18 */ UnkVec4f33D corners[4];
     /* 0x58 */ u8 colors[4][4]; /* one RGBA per corner, reset to grey 0xCD with alpha 0x80 */
-    /* 0x68 */ UnkTexture *texture;
+    /* 0x68 */ Texture *texture;
 } Image2DRect;
 
 extern "C" {
@@ -76,12 +76,12 @@ extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B3A40(igPsx2VisualContext *context, int handle);
 void func_0014F610(void *p);
-void texture_free_clut_handles(UnkTexture *set);
+void texture_free_clut_handles(Texture *set);
 }
 /* Frees the context handles of a texture's CLUT set through the visual context
  * (igPsx2VisualContext) and drops the set's CLUT references. */
 #ifdef NON_MATCHING
-void texture_free_clut_handles(UnkTexture *set) {
+void texture_free_clut_handles(Texture *set) {
     igPsx2VisualContext *cast;
     igVisualContext *current;
     s32 i;
@@ -118,7 +118,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", texture_free_clut_handles);
 #include "alchemy/igClut.h"
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 2), takes the first CLUT as current and holds the list, and the handles if given. */
-extern "C" void texture_set_cluts_with_handles(UnkTexture *set, igObjectList **cluts, s32 *handles, s16 count) {
+extern "C" void texture_set_cluts_with_handles(Texture *set, igObjectList **cluts, s32 *handles, s16 count) {
     u32 flags = set->flags;
 
     if ((flags & 1) && !(flags & 6)) {
@@ -147,7 +147,7 @@ Image2DRect *image2d_rect_init(Image2DRect *slot);
 }
 
 /* Drops both references and clears flag bit 2 when flag bits 0 and 2 are set. */
-extern "C" void texture_drop_cluts(UnkTexture *obj) {
+extern "C" void texture_drop_cluts(Texture *obj) {
     if ((obj->flags & 1) && (obj->flags & 4)) {
         obj->clutCount = 0;
         obj->clut = NULL;
@@ -217,7 +217,7 @@ extern "C" void image2d_rect_reset(Image2DRect *slot) {
 }
 
 class igImage;
-extern "C" void texture_cut_image(UnkTexture *slot, igImage *source, UnkRectF33D *rect);
+extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF33D *rect);
 
 static inline void func_0033D8E0_set(UnkVec4f33D *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
@@ -229,14 +229,14 @@ static inline void func_0033D8E0_set(UnkVec4f33D *v, f32 x, f32 y, f32 z, f32 w)
 /* Sets a texture's two visual-context modes (0x21C, 0x224) on or off. */
 static inline void func_0033D8E0_mode(Image2DRect *slot, int on) {
     igVisualContext *context = g_scene->context;
-    UnkTexture *tex = slot->texture;
+    Texture *tex = slot->texture;
 
     context->vfunc21C(tex->texture, on);
     context->vfunc224(tex->texture, on);
 }
 
 extern "C" {
-UnkTexture *__ct__10UnkTextureFv(void *mem); /* the constructor called for its return value */
+Texture *__ct__7TextureFv(void *mem); /* the constructor called for its return value */
 }
 
 /* Sets a rectangle up once (flags bit 0): its bounds, four corners and a texture cut from the
@@ -244,7 +244,7 @@ UnkTexture *__ct__10UnkTextureFv(void *mem); /* the constructor called for its r
 extern "C" void image2d_rect_setup(Image2DRect *slot, igImage *image, UnkRectF33D *rect, s32 flags) {
     void *mem;
 
-    UnkTexture *tex;
+    Texture *tex;
 
     if (!(slot->flags & 1)) {
         slot->flags = 1;
@@ -256,10 +256,10 @@ extern "C" void image2d_rect_setup(Image2DRect *slot, igImage *image, UnkRectF33
         func_0033D8E0_set(&slot->corners[1], rect->unk8, rect->unk4, 0.0f, 1.0f);
         func_0033D8E0_set(&slot->corners[2], rect->unkC, rect->unk0, 0.0f, 1.0f);
         func_0033D8E0_set(&slot->corners[3], rect->unk8, rect->unk0, 0.0f, 1.0f);
-        mem = UnkTexture::operator new(sizeof(UnkTexture));
-        tex = (UnkTexture *)mem;
+        mem = Texture::operator new(sizeof(Texture));
+        tex = (Texture *)mem;
         if (mem) {
-            tex = __ct__10UnkTextureFv(mem);
+            tex = __ct__7TextureFv(mem);
         }
         slot->texture = tex;
         texture_cut_image(slot->texture, image, rect);
@@ -339,7 +339,7 @@ extern "C" void image2d_rect_set_cluts(Image2DRect *slot, igRef<igObjectList> va
     }
 }
 extern "C" {
-void func_0033DD40(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
+void image2d_rect_blend_colors(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
 }
 
 #ifdef NON_MATCHING
@@ -393,9 +393,14 @@ extern "C" void image2d_rect_transform(UnkRect33D *rect, igMatrix44f *m, f32 *po
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_transform);
 #endif
 
-/* Per-frame update of one textured rectangle with the object's four colours (image2d_update
- * passes them); the rest of its 1504 bytes is not read yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DD40);
+/* Sets the four corner colours of one textured rectangle from the object's four corner colours
+ * (image2d_update passes them with the object's halfwords 0x40 and 0x42 as its size).
+ * - Only while the rectangle's flags bit 0 is set. No colours: grey 0xCD with alpha 0x80 on all
+ *   four corners; four equal colours: copied as they are.
+ * - Otherwise each rectangle corner (edges 0x04/0x08 against the second size, 0x0C/0x10 against
+ *   the first) takes the bilinear mix of the object's colours at that point, with 0xCD as 1.0 for
+ *   red, green and blue and 0x80 for alpha, clamped to those values. */
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_blend_colors);
 
 #include "alchemy/igClut.h"
 
@@ -405,7 +410,7 @@ typedef struct UnkClutQuad33D {
     /* 0x04 */ char pad04[0x14];
     /* 0x18 */ UnkQuad33D corners[4];
     /* 0x58 */ char unk58[0x10];
-    /* 0x68 */ UnkTexture *cluts;
+    /* 0x68 */ Texture *cluts;
 } UnkClutQuad33D;
 
 extern "C" {
@@ -420,7 +425,7 @@ DrawCommand *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     u16 start;
     f32 uv[8];
     f32 pos[8];
-    UnkTexture *set;
+    Texture *set;
     DrawCommand *cmd;
     Scene *scene;
     void *vertices;
@@ -562,7 +567,7 @@ extern "C" s32 image2d_texture_bytes(Image2D *light) {
     }
     sum = 0;
     for (i = 0; i < light->rectCount; i++) {
-        UnkTexture *tex = light->entries[i].texture;
+        Texture *tex = light->entries[i].texture;
         s32 n = 0;
         if (tex->flags & 1) {
             n = (tex->width * tex->height * tex->depth) >> 3;
@@ -774,10 +779,10 @@ extern "C" void image2d_run_script(Image2D *light);
 extern "C" void image2d_update_pose(Image2D *light);
 extern "C" u32 colornode_changed_bits(ColorChannel *obj);
 extern "C" u32 colornode_list_changed(ColorChannel *c);
-extern "C" void func_0033DD40(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
+extern "C" void image2d_rect_blend_colors(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
 
 /* Per-frame update of an object in use: script (image2d_run_script), pose (image2d_update_pose), then the
- * colours scaled by their parents passed to each rectangle (func_0033DD40). */
+ * colours scaled by their parents passed to each rectangle (image2d_rect_blend_colors). */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_update);
 
 /* Whether any colour node of a list carries a change mark (colornode_changed_bits). */

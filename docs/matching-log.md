@@ -9184,3 +9184,8 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - ai_eval_criterion (game_3BC880): guarded at 176 diff (194 vs 188); u16 parameters, two bubble sorts with `break` on 0xFFFF; an id local in either loop changes nothing. Row.
 - ai_rank_attackers (game_3BC880): guarded at 158 diff (160 vs 174); the game unrolls the clearing loop by 8 (difference 16). UnkRanks gains attackShare at 0xEE and 32 ranks. Row.
 - camera_state_anim (game_3654B0): guarded at 132 diff (156 vs 158); igMatrix44f locals declared after the early returns give the game's constructor calls; `3.141592f` is 0x40490FD8. Row.
+
+## cdraft16
+
+- func_003A50D0 (game_39B9F0): guarded at 121 diff (154 vs 160); field-by-field BoardCell copy and `s32 w` took it from 135; the two branch-over returns (`beqz at` + `b`) have no C lever in three forms.
+- func_00358AF0 (game_353BD0): guarded at 106 diff (154 vs 160); first 0xC0 bytes exact; the game rematerialises 0xF0 in each copy loop and zero-extends the glyph index.

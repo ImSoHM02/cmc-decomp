@@ -26,6 +26,7 @@
 #include "alchemy/igClut.h"
 #include "game/layer2d.h"
 #include "game/battle.h"
+#include "game/flags.h"
 
 /* The 2D layer and the engine glue around it (docs/game-engine.md 3.16): scene helpers that
  * walk Alchemy node trees (geometry lists, render lists, depth attributes, bounds, shaders),
@@ -96,10 +97,6 @@ extern "C" {
 extern u8 g_bit_masks[8];
 /* The game's flags, one bit each (more than the 0x9A bytes the split gives: flags up to 0xA00). */
 extern u8 g_game_flags[];
-void flag_set_number(u16 first, u16 count, u16 value);
-u16 flag_get_number(u16 first, u16 count);
-void flag_inc_number(u16 first, u16 count);
-void flag_dec_number(u16 first, u16 count);
 extern igObject *g_current_mem_pool;
 /* The geometry scene_geometry_collect collects (static initialiser #12). */
 extern igRef<igGeometryList> g_scene_geometry_list;
@@ -126,7 +123,7 @@ void image_loader_free(igObjectRef *ref0, igObjectRef *ref1, void **buffer);
 void sprite_record_init(SpriteRecord *rec, s32 u, s32 v, s32 w, s32 h, u16 id, s32 texW,
                    s32 texH, s32 index, f32 px, f32 py);
 void sprite_record_get_corners(SpriteRecord *rec, UnkLayerVec4 *out, s32 alignX, s32 alignY);
-void xform_move_to(Layer2DUnit *unit, UnkLayerVec4 *pos, s32 arg2, s32 arg3);
+void *xform_move_to(Layer2DUnit *unit, UnkLayerVec4 *pos, s32 arg2, s32 arg3);
 void xform_scale_to(Layer2DUnit *unit, UnkLayerVec4 *scale, s32 arg2, s32 arg3);
 s32 layer2d_unit_changed_self(Layer2DUnit *unit);
 void layer2d_unit_set_scale(Layer2DUnit *unit, s32 sx, s32 sy);
@@ -216,10 +213,6 @@ igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 
 s32 scene_node_set_found(void *arg0, u8 *found);
 void *scene_node_count(void *arg0, s32 *count);
-void flag_set(u16 flag);
-void flag_clear(u16 flag);
-void flag_toggle(u16 flag);
-s32 flag_test(u16 flag);
 s32 bitset_test(u8 *bits, u16 bit);
 UnkSlot4 *pool_slot_init(UnkSlot4 *slot);
 void *pool_set_get(PoolSet *set, s32 index);

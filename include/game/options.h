@@ -7,7 +7,7 @@
  * timed waits (game_2DF9B0, game_2F9AF0); byte 1 bit 5 skips the message text and silences the
  * song and sound opcodes (game_2F5850, game_2F9AF0); script_op_4162C0_0 and script_op_4162C0_1
  * (game_2F9AF0) set and clear bits 3-7 of byte 1. */
-typedef struct UnkOptions {
+typedef struct ScriptOptions {
     /* 0x0 */ u8 unk0_0 : 2;
     /* 0x0 */ u8 skipWait : 1;
     /* 0x0 */ u8 unk0_3 : 2;
@@ -27,12 +27,12 @@ typedef struct UnkOptions {
     /* 0x18 */ s32 unk18; /* D_00493388; 0x100 from game_init */
     /* 0x1C */ char pad1C[0xC];
     /* 0x28 */ f32 unk28; /* D_00493398 (game_2FC0B0's step) */
-} UnkOptions;
+} ScriptOptions;
 
 /* The settings byte at g_settings: bit 0 is the stereo bit of sound command 0x15 and bit 1
  * the voice opcodes' switch (game_2F5850); bits 4 and 5 together re-enable a board highlight
  * (board_highlight_clear, game_35A5E0). */
-typedef struct UnkSettings {
+typedef struct Settings {
     u8 bit0 : 1;
     u8 bit1 : 1;
     u8 bit2 : 1;
@@ -41,14 +41,14 @@ typedef struct UnkSettings {
     u8 bit5 : 1;
     u8 bit6 : 1;
     u8 bit7 : 1;
-} UnkSettings;
+} Settings;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-extern UnkOptions g_script_options;
-extern UnkSettings g_settings;
+extern ScriptOptions g_script_options;
+extern Settings g_settings;
 
 #ifdef __cplusplus
 }

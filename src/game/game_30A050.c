@@ -10,6 +10,7 @@
 #include "game/message.h"
 #include "game/battle.h"
 #include "game/script.h"
+#include "game/flags.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -51,7 +52,6 @@ void *func_0014F460(u32 size, s32 align);
 void func_0014F610(void *p);
 void func_0014F780(void *p);
 s32 file_load_start(void *arg0, s32 arg1, s32 arg2);
-s32 flag_test(u16 flag);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 
 s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, Layer2DUnit *parent, ColorChannel *color);
@@ -72,14 +72,13 @@ void func_002AB330(void *arg0, s32 arg1);
 void snd_voice_cancel_queued(void);
 s32 snd_voice_is_playing(void);
 s32 snd_voice_stop(void);
-void flag_clear(u16 flag);
 
 int rand(void);
 void srand(unsigned int seed);
 void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
 GlyphUnitList *__ct__7IntListFv(GlyphUnitList *list);
-void __dt__7IntListFv(void *list, s32 flags);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 s32 intlist_append(GlyphUnitList *list, s32 index);
 
 }

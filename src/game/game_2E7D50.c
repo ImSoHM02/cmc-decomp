@@ -14,17 +14,16 @@
 #include "game/options.h"
 #include "game/placement.h"
 extern "C" u8 D_004933B0[];
-extern "C" void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
-extern "C" s32 actor_card_variant_id(UnkActor *actor, s32 id);
-extern "C" s32 actor_element_variant_id(UnkActor *actor, u16 id);
+extern "C" void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
+extern "C" s32 actor_card_variant_id(Actor *actor, s32 id);
+extern "C" s32 actor_element_variant_id(Actor *actor, u16 id);
 #include "game/card.h"
 #include "game/board.h"
 #include "game/scene.h"
-extern "C" u64 card_save_time(void);
+extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 flag_get_number(u16 first, u16 count);
 extern "C" void flag_set_number(u16 first, u16 count, u16 value);
-extern "C" s32 flag_test(u16 flag);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" s32 actor_set_clip(StageEntry *entry, s32 arg1);
@@ -76,6 +75,7 @@ extern "C" {
 extern s32 (*jtbl_00415F00[])(void);
 
 s32 script_jump_switch(s32 n);
+s32 flag_test(u16 flag);
 /* The flag setters take an int here (signed compares, no truncation at the call). */
 void flag_set(s32 flag);
 void flag_clear(s32 flag);
@@ -309,9 +309,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_actor_create_menu_inp
 /* Puts a new card (id regs[5], level regs[6]) in battle slot regs[4] and makes it the current
  * actor: slots 0 and 16 take the fixed id 0x115. regs[1]: the load result; regs[2]: the side. */
 extern "C" s32 script_op_actor_create(void) {
-    UnkActor *actor;
+    Actor *actor;
     s32 slot = g_script_data.regs[4].b;
-    UnkBattleCard *card = &g_battle_state.cards[slot];
+    BattleCard *card = &g_battle_state.cards[slot];
 
     card->flags = 1;
     card->unk2 = 0;
@@ -776,7 +776,6 @@ extern "C" s32 script_op_board_stage_rebuild(void) {
 
 /* The game flag functions the opcodes below call. */
 extern "C" {
-s32 flag_test(u16 flag);
 void flag_set_number(u16 first, u16 count, u16 value);
 s32 flag_get_number(u16 first, u16 count);
 }
@@ -785,7 +784,17 @@ extern "C" s32 script_op_nop_415F10_19(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_20);
+/* Board editor step (jtbl_00415F10 entry 20): a viewer for the animations of the board's stage
+ * entries (the list at g_board 0xE0, count 0xDC). Returns 1 on pad 0x2000 (leaving it), else
+ * 0x80 (runs again next frame).
+ * - The pad (D_00486652) 0x10 and 0x40 step the entry index g_edit_board_entry_index up and down, by 10 with
+ *   0x800 held, wrapping within 0-199.
+ * - 0x4000 starts the chosen entry's track and that of its linked entry (entry_link_next with
+ *   entry_link_flags bit 1) from the start at speed 1 (entry_chain_track_setup,
+ *   entry_chain_set_speed, the track at 0xCC); 0x1000 sets them to speed 0.
+ * - After a change, window 0 of g_battle_mgr shows the index and a mark of 0x40 while the entry's
+ *   track runs, 8 once it ended or when the index has no entry (track_check_end). */
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_board_entry_anim);
 
 #ifdef NON_MATCHING
 /* Script opcode: clears the height of every board cell (hard-functions.md: the game copies
@@ -905,10 +914,10 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk13 = 2;
         g_battle_state.players[0].unk12 = 2;
         g_battle_state.players[0].unk0E = 6;
-        g_battle_state.players[0].unk10 = 1;
+        g_battle_state.players[0].character = 1;
         g_battle_state.players[0].money = 0;
         g_battle_state.players[0].unk15 = 0;
-        g_battle_state.players[0].unk18 = 0.0f;
+        g_battle_state.players[0].turnTimer = 0.0f;
         g_battle_state.players[0].bits1C.bit0 = off;
         g_battle_state.players[0].bits1C.bit1 = off;
         g_battle_state.players[0].bits1C.bits2 = off;
@@ -927,10 +936,10 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[1].unk13 = 0;
         g_battle_state.players[1].unk12 = 0;
         g_battle_state.players[1].unk0E = 6;
-        g_battle_state.players[1].unk10 = 0x12;
+        g_battle_state.players[1].character = 0x12;
         g_battle_state.players[1].money = 0;
         g_battle_state.players[1].unk15 = 0;
-        g_battle_state.players[1].unk18 = 0.0f;
+        g_battle_state.players[1].turnTimer = 0.0f;
         g_battle_state.players[1].bits1C.bit0 = off;
         g_battle_state.players[1].bits1C.bit1 = off;
         g_battle_state.players[1].bits1C.bits2 = off;
@@ -1005,10 +1014,10 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].unk13 = 2;
         g_battle_state.players[0].unk12 = 2;
         g_battle_state.players[0].unk0E = 6;
-        g_battle_state.players[0].unk10 = 1;
+        g_battle_state.players[0].character = 1;
         g_battle_state.players[0].money = 0;
         g_battle_state.players[0].unk15 = 0;
-        g_battle_state.players[0].unk18 = 0.0f;
+        g_battle_state.players[0].turnTimer = 0.0f;
         g_battle_state.players[0].bits1C.bit0 = off;
         g_battle_state.players[0].bits1C.bit1 = off;
         g_battle_state.players[0].bits1C.bits2 = off;
@@ -1027,10 +1036,10 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[1].unk13 = 0;
         g_battle_state.players[1].unk12 = 0;
         g_battle_state.players[1].unk0E = 6;
-        g_battle_state.players[1].unk10 = 0x12;
+        g_battle_state.players[1].character = 0x12;
         g_battle_state.players[1].money = 0;
         g_battle_state.players[1].unk15 = 0;
-        g_battle_state.players[1].unk18 = 0.0f;
+        g_battle_state.players[1].turnTimer = 0.0f;
         g_battle_state.players[1].bits1C.bit0 = off;
         g_battle_state.players[1].bits1C.bit1 = off;
         g_battle_state.players[1].bits1C.bits2 = off;
@@ -1529,7 +1538,7 @@ extern "C" s32 script_op_card_load_battle(void) {
         if (card_is_idle()) {
             switch (g_card_manager.error) {
             case 0:
-                memcpy(&g_battle_state, &g_card_buffer->records[g_card_manager.recordIndex % 3], sizeof(UnkCardRecord));
+                memcpy(&g_battle_state, &g_card_buffer->records[g_card_manager.recordIndex % 3], sizeof(BattleState));
                 if (g_battle_state.vars.round == 0xFF) {
                     g_card_manager.error = 5;
                     return 1;
@@ -1570,7 +1579,7 @@ extern "C" s32 script_op_card_scan_files(void) {
     void *pack;
     s32 i;
     s32 off;
-    UnkCardRecord *rec;
+    BattleState *rec;
 
     switch (g_script_data.step) {
     case 0:
@@ -1600,9 +1609,9 @@ extern "C" s32 script_op_card_scan_files(void) {
                 card_queue(7, D_0049BB38);
                 g_card_buffer->sum.sum = 0x9999;
                 g_card_buffer->sum.check = 0x9999;
-                g_card_buffer->records[0].round = 0xFF;
-                g_card_buffer->records[1].round = 0xFF;
-                g_card_buffer->records[2].round = 0xFF;
+                g_card_buffer->records[0].vars.round = 0xFF;
+                g_card_buffer->records[1].vars.round = 0xFF;
+                g_card_buffer->records[2].vars.round = 0xFF;
                 card_queue(9, 0);
                 card_queue(5, 0);
                 g_script_data.step++;
@@ -1641,19 +1650,19 @@ extern "C" s32 script_op_card_scan_files(void) {
         if (card_is_idle()) {
             switch (g_card_manager.error) {
             case 0:
-                for (i = 0, off = 0; i < 3; i++, off += sizeof(UnkCardRecord)) {
+                for (i = 0, off = 0; i < 3; i++, off += sizeof(BattleState)) {
                     u8 *round;
 
                     g_save_image.entries[g_card_manager.recordIndex].status =
-                        card_record_status((UnkCardRecord *)((u8 *)g_card_buffer + off + 8));
+                        card_record_status((BattleState *)((u8 *)g_card_buffer + off + 8));
                     round = &g_save_image.entries[g_card_manager.recordIndex].round;
-                    rec = (UnkCardRecord *)((u8 *)g_card_buffer + off + 8);
-                    g_save_image.entries[g_card_manager.recordIndex].round = rec->round;
-                    g_save_image.entries[g_card_manager.recordIndex].unk09 = rec->unk14A;
-                    g_save_image.entries[g_card_manager.recordIndex].unk0A = rec->unk14B;
-                    g_save_image.entries[g_card_manager.recordIndex].unk0B[0] = rec->unk183;
-                    g_save_image.entries[g_card_manager.recordIndex].unk0B[1] = rec->unk184;
-                    g_save_image.entries[g_card_manager.recordIndex].unk0B[2] = rec->unk185;
+                    rec = (BattleState *)((u8 *)g_card_buffer + off + 8);
+                    g_save_image.entries[g_card_manager.recordIndex].round = rec->vars.round;
+                    g_save_image.entries[g_card_manager.recordIndex].unk09 = rec->vars.unk14A;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0A = rec->vars.unk14B;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0B[0] = rec->vars.playHours;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0B[1] = rec->vars.playMinutes;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0B[2] = rec->vars.playSeconds;
                     if (*round != 0xFE && *round != 0xFD && *round > 99) {
                         *round = 0xFF;
                     }
@@ -1747,7 +1756,7 @@ extern u16 D_004867CA;
 extern u16 D_004867CE;
 extern u16 D_004867D0;
 extern s32 D_0050A25C;
-void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_clear_texts(BattleObj *obj);
 void battle_obj_set_msg(BattleObj *obj, u16 n);
 }
@@ -1884,7 +1893,7 @@ extern "C" {
 extern UnkSlot2F4 D_005099D0[];
 extern s32 D_0050A25C;
 extern s32 D_0050A260;
-void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 }
 
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group);
@@ -1956,7 +1965,7 @@ typedef union UnkMsgKey {
     u32 value;
 } UnkMsgKey;
 extern "C" s32 file_entry_size(u16 table, u16 index);
-extern "C" void msg_group_load(MsgTable *msgs, s32 page, void *data, s32 size, UnkMsgKey key);
+extern "C" bool msg_group_load(MsgTable *msgs, s32 page, void *data, s32 size, UnkMsgKey key);
 extern "C" s32 D_0049BB40;
 extern "C" s32 D_0049BB48;
 extern "C" s8 D_0049BB50;

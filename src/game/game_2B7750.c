@@ -3,6 +3,7 @@
 #include "game/layer2d.h"
 #include "game/image2d.h"
 #include "game/keymgr.h"
+#include "game/blockheap.h"
 
 /* A 2D line intersection, a packed colour blend, a block heap (heap_init-heap_get_stats),
  * and four groups of event-script opcodes: script_op_layer2d on the units of the 2D layer
@@ -14,7 +15,6 @@
 
 extern "C" {
 
-extern s16 g_heap_error;
 extern s32 g_script_layer2d_load;
 
 extern s32 (*jtbl_00415180[])(void);
@@ -33,7 +33,7 @@ s32 layer2d_find_unit_by_model_id(Layer2D *set, s32 key);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 /* Pose animations (game_2AFC10): a unit's or a bank entry's pose. */
 void xform_scale_to(void *pose, UnkLayerVec4 *scale, u16 time, u32 mode);
-void xform_move_to(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
+void *xform_move_to(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
 void xform_turn_to_angles(void *pose, UnkLayerVec4 *rot, u16 time, u32 mode);
 void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);
 UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit);
@@ -62,7 +62,7 @@ s32 script_op_nop_415250_18(void);
 s32 script_op_415250_19(void);
 s32 script_op_anim2d_set_speed(void);
 s32 script_op_anim2d_fade_color(void);
-s32 script_op_415250_22(void);
+s32 script_op_anim2d_refresh_battle_obj(void);
 s32 script_op_nop_415250_23(void);
 s32 script_op_anim2d_set_var(void);
 s32 script_op_anim2d_test_var_jump(void);
@@ -164,29 +164,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_init);
  * the slot table first when it is full), else in the first gap between used blocks; returns its
  * address, or 0 with g_heap_error set (1 no room, 2 table full, 5 past the end). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_alloc);
-
-/* A block of the heap: its data and size (a multiple of 16; 0 data is free). */
-typedef struct HeapBlock {
-    /* 0x0 */ u8 *data;
-    /* 0x4 */ u32 size;
-} HeapBlock;
-
-/* The block heap heap_init sets up (view; 0x2C bytes). */
-typedef struct BlockHeap {
-    /* 0x00 */ HeapBlock *slots;
-    /* 0x04 */ s32 maxSlot;  /* the slot count - 1 */
-    /* 0x08 */ u8 *rawBase; /* the base before alignment */
-    /* 0x0C */ u8 *base;
-    /* 0x10 */ u8 *end;
-    /* 0x14 */ u32 alignAdd;  /* the alignment - 1 (0 for none) */
-    /* 0x18 */ u32 alignMask; /* ~alignAdd */
-    /* 0x1C */ s32 last; /* the last used slot */
-    /* 0x20 */ u8 *top;  /* the end of the last block */
-    /* 0x24 */ s32 unk24; /* only cleared (heap_init's memset of 0x2C bytes) */
-    /* 0x28 */ s32 unk28; /* heap_init sets it to -1 when its last argument is non-zero */
-} BlockHeap;
-
-extern "C" s32 heap_find_slot(BlockHeap *heap, void *data);
 
 #ifdef NON_MATCHING
 /* Packs the used slots of the heap's slot table to its front, in order, and clears the rest;
@@ -1096,7 +1073,7 @@ s32 script_op_anim2d(void) {
         script_op_anim2d_set_flags, script_op_anim2d_move, script_op_anim2d_scale, script_op_anim2d_rotate,
         script_op_anim2d_set_origin, script_op_anim2d_set_sort_key, script_op_anim2d_set_layer, script_op_anim2d_move_to_actor,
         script_op_anim2d_set_parent, script_op_anim2d_clear_parent, script_op_nop_415250_18, script_op_415250_19,
-        script_op_anim2d_set_speed, script_op_anim2d_fade_color, script_op_415250_22, script_op_nop_415250_23,
+        script_op_anim2d_set_speed, script_op_anim2d_fade_color, script_op_anim2d_refresh_battle_obj, script_op_nop_415250_23,
         script_op_anim2d_set_var, script_op_anim2d_test_var_jump, script_op_anim2d_wait_var, script_op_wait_file_queue_alloc,
         script_op_wait_file_queue_free, script_op_anim2d_borrow_object, script_op_nop_415250_30, script_op_nop_415250_31,
         script_op_anim2d_exists_jump, script_op_anim2d_test_time_jump, script_op_anim2d_wait_time,

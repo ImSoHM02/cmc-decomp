@@ -2,6 +2,7 @@
 #define GAME_CARDMAN_H
 
 #include "common.h"
+#include "game/battle.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -47,27 +48,12 @@ typedef struct SaveChecksum {
     /* 0x02 */ u16 check;
 } SaveChecksum;
 
-/* A saved copy of the battle state g_battle_state (script_op_card_load_battle copies one back over it); `round`
- * is the battle state's vars.round, 0xFF marks an empty record. */
-typedef struct UnkCardRecord {
-    /* 0x0000 */ char pad0000[0x14A];
-    /* 0x014A */ u8 unk14A;
-    /* 0x014B */ u8 unk14B;
-    /* 0x014C */ char pad014C[3];
-    /* 0x014F */ u8 round;
-    /* 0x0150 */ char pad0150[0x33];
-    /* 0x0183 */ u8 unk183;
-    /* 0x0184 */ u8 unk184;
-    /* 0x0185 */ u8 unk185;
-    /* 0x0186 */ char pad0186[0x26E2];
-} UnkCardRecord;
-
 /* A card file of three records (/BASLUS-20940/file<n>, record n % 3), read into the 0x7940-byte
  * buffer g_card_buffer. */
 typedef struct CardFile {
     /* 0x0000 */ SaveChecksum sum;
     /* 0x0004 */ char pad0004[4];
-    /* 0x0008 */ UnkCardRecord records[3];
+    /* 0x0008 */ BattleState records[3]; /* saved copies of g_battle_state; vars.round 0xFF marks an empty one */
 } CardFile;
 
 /* The card file buffer, allocated by card_buffer_alloc, freed by card_buffer_free. */
@@ -82,9 +68,9 @@ typedef struct SaveEntry {
     /* 0x06 */ u8 status;
     /* 0x07 */ char pad07;
     /* 0x08 */ u8 round;
-    /* 0x09 */ u8 unk09;
-    /* 0x0A */ u8 unk0A;
-    /* 0x0B */ u8 unk0B[13];
+    /* 0x09 */ u8 unk09; /* the record's vars.unk14A */
+    /* 0x0A */ u8 unk0A; /* its vars.unk14B */
+    /* 0x0B */ u8 unk0B[13]; /* 0-2: the record's play time (vars.playHours, playMinutes, playSeconds) */
     /* 0x18 */ union {
         u8 unk18;
         u8 bytes18[0x28]; /* copied from the battle state's 0x8A0 (script_op_card_save_battle) */
@@ -105,7 +91,7 @@ typedef struct SaveImage {
 extern SaveImage g_save_image;
 
 /* Returns 1 for every record (the record is unused). */
-s32 card_record_status(UnkCardRecord *record);
+s32 card_record_status(BattleState *record);
 
 #ifdef __cplusplus
 }

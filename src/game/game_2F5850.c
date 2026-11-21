@@ -4,6 +4,7 @@
 #include "game/scriptthreads.h"
 #include "game/battle.h"
 #include "game/options.h"
+#include "game/flags.h"
 
 /* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): the script variables
  * (g_script_vars, D_00416000's sub-opcodes), the opcodes that start, end, wait on and test script
@@ -34,24 +35,20 @@ s32 script_thread_find_owner(ScriptThreads *obj, s32 id);
 s32 script_thread_find_same(ScriptThreads *obj, s32 id);
 s32 script_thread_find_free(ScriptThreads *obj, s32 a, s32 b);
 s32 rand_n(s32 range);
-u16 flag_get_number(u16 first, u16 count);
 void mem_print_pools(void);
-s32 actor_resolve_code(s32 code, s32 start);
-void flag_set(u16 flag);
 void func_002FDCB0(s32 arg0);
 s32 snd_song_is_playing(u8 group, u8 song);
 s32 snd_queue_command(u32 command);
 s32 snd_queue_free(void);
 void snd_effect_off(void);
 void snd_channel_free(s32 channel);
-s32 flag_test(u16 flag);
 void snd_sound_play(u32 sound, u8 volume);
 s32 snd_sound_stop(u32 sound);
 s32 snd_sound_stop_all(void);
-void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void snd_channel_stop(s32 sound, u16 time);
 void snd_channel_stop_all(void);
-void func_002FF750(u32 sound, s32 a, u8 b, u8 c, u8 d, u16 e);
+s32 func_002FF750(u32 sound, s32 a, u8 b, u8 c, u8 d, u16 e);
 void func_002FF8B0(void);
 void func_002FF910(void);
 s32 snd_voice_is_playing(void);

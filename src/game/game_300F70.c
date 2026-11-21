@@ -62,7 +62,7 @@ BattleObj *battle_obj_init(BattleObj *obj, s32 msgNum);
 BattleObj *battle_obj_delete(BattleObj *obj, s16 flags);
 void battle_obj_set_layer(BattleObj *owner, s32 layer);
 void battle_obj_free_units(BattleObj *obj);
-void __dt__7IntListFv(void *p, s32 flags);
+IntList *__dt__7IntListFv(void *p, s32 flags);
 void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void battle_obj_update(BattleObj *obj);
@@ -233,8 +233,9 @@ extern "C" s32 snd_cmd_song_volume(void) {
     return 1;
 }
 
-/* Runs the queued song command in byte 1 of the command word g_snd_queue_current: 0 and 1 hand it to
- * snd_cmd_voice_song; 2 toggles the song state g_snd_driver_song_status between 0x81 and 0x84 (driver commands
+/* Runs the queued song command in byte 1 of the command word g_snd_queue_current: 0 and 1 (stereo bit
+ * off and on) are passed to snd_cmd_voice_song, the kind 0x15 handler, which sets the stereo bit and
+ * the voice song's SPU2 volumes and drops the command itself; 2 toggles the song state g_snd_driver_song_status between 0x81 and 0x84 (driver commands
  * 0x0106 and 0x0105); 4 sends 0x0107, calls snd_channel_free(0x80) and sets the state to 0x85. All
  * but 0 and 1 then drop the command. */
 extern "C" s32 snd_cmd_song(void) {
@@ -381,7 +382,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_set_volume);
  * - 4: stops it as snd_voice_song_stop does (RPC 0x040F0000, the four IOP blocks at 0x28 freed,
  *   status 0x80) and sets the status to 0x85.
  * Any other value does nothing. In every case it then clears the step D_0049BE94 and drops the
- * command from the ring. */
+ * command from the ring. snd_cmd_song (the driver song's handler) passes its stereo commands 0 and 1
+ * here, and snd_cmd_loaded_song calls it for a voice song group. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_song);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);

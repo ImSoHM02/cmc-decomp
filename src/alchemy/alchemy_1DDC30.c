@@ -4,7 +4,9 @@
    bindings, skeletons, morphs), the sorter, and the traversals (common, compile, frustum cull,
    intersect) with the per-class function lists they dispatch nodes through. Each traversal
    class has a module start that makes its function list and a class-registration callback that
-   fills a new node class's slot, indexed by the class's meta id kept in igNode::_handle. */
+   fills a new node class's slot, indexed by the class's meta id kept in igNode::_handle. The ini
+   shader factory builds shaders from implementation registry sections (handbook 2.13), and the
+   sorter writes render packages into display lists sorted by bound texture. */
 #include "common.h"
 /* First, in this order, so that the typed lists' template instances are instantiated in the
    order the original's tail shows (tmpl1: each template's members come out in reverse order
@@ -445,7 +447,7 @@ extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
 extern bool D_0046E7A0; /* hand: alch139. The "generateCompileGraphBounds" registry flag */
 extern "C" char D_0043A840[]; /* "generateCompileGraphBounds" (hand: alch139) */
-extern igMetaField* igNamedObject_k_name; /* hand: alch139 (igShaderInfo::vfunc58) */
+extern igMetaField* igNamedObject_k_name; /* hand: alch139 (igShaderInfo::findObject) */
 extern "C" char D_0043AAC8[]; /* "empty" (hand: alch139) */
 /* hand: alch139. Finds the object of list whose string field equals name (0x161F90). */
 extern "C" igObject* func_00161F90(igObjectList* list, igMetaField* field, const char* name);
@@ -2329,6 +2331,8 @@ void igSkeletonBoneInfo::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* igUserInfo's destructor: releases _propertyList, then runs igGroup's part (the child list
+   reference) and igNode's destructor, and frees the object when asked. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __dt__10igUserInfoFv);
 
 /* Returns igUserInfo's meta object as it is, without registering (for subclasses' arkRegister). */
@@ -10620,7 +10624,7 @@ extern "C" int sscanf(const char* string, const char* format, ...);
 extern "C" igMetaField* D_00473BE0; /* hand: alch368, igAnimation's track-list field, looked up once (vfunc58) */
 extern "C" const char D_0043A760[]; /* hand: alch368, the sscanf format after the track prefix */
 
-igObject* igAnimationDatabase::vfunc58(const char* name) {
+igObject* igAnimationDatabase::findObject(const char* name) {
     if (strcmp(name, _name._string ? _name._string : D_0042F108) == 0) {
         return this;
     }
@@ -10792,7 +10796,7 @@ void igAttrSet::vfunc74() {
     unsigned int count = _attributes->_count;
     unsigned int i;
     for (i = 0; i < count; i++) {
-        ((igAttr**)_attributes->_data)[i]->vfunc68();
+        ((igAttr**)_attributes->_data)[i]->releaseContextData();
     }
 }
 
@@ -11566,7 +11570,7 @@ extern "C" igRef<igVertexArray2> func_00202E40(UnkGeometryAttr2* attr) {
 }
 
 /* hand: alch397. Extends the volume by the attr's vertex bounds; true when the vertex format's
-   bits 4..7 are zero (the kind igGeometry::vfunc64 tests). */
+   bits 4..7 are zero (the kind igGeometry::applyMatrix tests). */
 extern "C" bool func_00202E70(igVolume* volume, igGeometryAttr* attr) {
     igNewRef<igAABox> box(NULL);
     igVec3f min;
@@ -12338,6 +12342,11 @@ extern "C" void func_00204FC0(char* object) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204FC0);
 #endif
 
+/* The one-light form of func_00203AC0: when the node's light (0x88) is enabled on the attribute
+   stack (func_002018D0), refreshes the node's light vector at 0x38 (func_00204FC0), then for
+   every geometry attr under the node's list at 0x2C writes each vertex a texture coordinate
+   whose u is the dot product of the normalized vertex normal and the normalized direction to the
+   light (v 0), the vertex arrays locked through slot 0x64 and unlocked through slot 0x68. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205030);
 
 /* The node func_00205700 draws (seen only through slot 0x9C, which takes the same arguments as
@@ -13301,6 +13310,11 @@ extern "C" int func_00209BA0(igCommonTraversal* traversal, igAttrSet* set) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209BA0);
 #endif
 
+/* Applies an attribute set node: pushes each of its _attributes on its stack (refreshing the
+   stack), and when _trigger is set flushes the current state into _flushedAttrs and appends it
+   to the sorter's display list; traverses the children (func_0022ED40), then pops the attributes
+   in reverse order, running each stack's pop callback. Returns 2 when the children returned 2,
+   else 0. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209DE0);
 
 #ifdef NON_MATCHING
@@ -14766,6 +14780,8 @@ void igCompiledGraph::vfunc24() {
     igGroup::vfunc24();
 }
 
+/* Appends the attributes of a display list attribute to the object's list at 0x20, opening
+   nested display list attributes in place. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DF70);
 
 extern "C" bool func_00160750(igObject* object1, igObject* object2);
@@ -15985,10 +16001,19 @@ extern "C" void func_00212E70(igFrustCullTraversal* traversal, igMatrix44f* mode
     traversal->_curProjectionMat = projection;
 }
 
+/* VU0 test of a box (min, max) against the clip planes of a combined matrix (the traversal's
+   _compMat); returns a code from the eight corners' vclipw flags (for example 3, 4 or 5). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212EC0);
 
+/* Frustum test for a bounding box: refreshes _compMat (func_00212E70) when the model-view or
+   projection matrix on top of the attribute stacks is not the one kept, then runs the VU0 box
+   test func_00212EC0 on the box's min and max. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213190);
 
+/* Acts on the frustum test's code for a node (traversal, node, code): 2 skips the node and
+   returns 0; 3 runs the node's function from the D_00473CB0 list at its handle as is; 1, 4 and 5
+   push the clipping state attribute _cd around that call and pop it after. Returns 2 when the
+   node's function returned 2, else 0. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
 
 /* igFrustCullTraversal's function for igNode (registered by 0x212D80): works through
@@ -16080,7 +16105,7 @@ void igGeometry::setFlags(int arg) {
 
 /* Sets or clears the given _flags bits, then maps the flags to the geometry set attribute's
    _renderListState as slot 0x40 does. */
-void igGeometry::vfunc68(int flags, bool on) {
+void igGeometry::setFlagBits(int flags, bool on) {
     if (on) {
         _flags |= flags;
     } else {
@@ -16098,7 +16123,7 @@ void igGeometry::vfunc68(int flags, bool on) {
 
 /* Bakes the matrix into the vertices of each geometry attribute whose vertex array has data kind
    0 (format bits 4-7 clear), through the attribute's slot 0x7C. */
-void igGeometry::vfunc64(const igMatrix44f* m) {
+void igGeometry::applyMatrix(const igMatrix44f* m) {
     igAttrList* list = _attributes;
     unsigned int count = list->_count;
     for (unsigned int i = 0; i < count; i++) {
@@ -16122,11 +16147,11 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
 void igGeometry::vfunc74() {
     unsigned int count = _attributes->_count;
     for (unsigned int i = 0; i < count; i++) {
-        ((igAttr**)_attributes->_data)[i]->vfunc68();
+        ((igAttr**)_attributes->_data)[i]->releaseContextData();
     }
     igGeometrySetAttr* attr = *(igGeometrySetAttr**)((char*)this + D_00473D78->_offset);
     if (attr) {
-        attr->vfunc68();
+        attr->releaseContextData();
     }
 }
 
@@ -16319,7 +16344,7 @@ extern "C" int func_00214590(igGroup* group, igNode* child) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214650);
 
 /* Sets the given bits of the node's _flags when on is true and clears them otherwise. */
-void igNode::vfunc68(int flags, bool on) {
+void igNode::setFlagBits(int flags, bool on) {
     if (on) {
         _flags |= flags;
     } else {
@@ -16352,16 +16377,16 @@ bool igNode::vfunc60() {
 }
 
 /* Passes the matrix on to each child's slot 0x64. */
-void igGroup::vfunc64(const igMatrix44f* m) {
+void igGroup::applyMatrix(const igMatrix44f* m) {
     unsigned int count = _childList ? _childList->_count : 0;
     for (unsigned int i = 0; i < count; i++) {
-        ((igNode**)_childList->_data)[i]->vfunc64(m);
+        ((igNode**)_childList->_data)[i]->applyMatrix(m);
     }
 }
 
 /* Base body of slot 0x64 (bake a matrix into the subtree): a plain node holds nothing to
    transform. */
-void igNode::vfunc64(const igMatrix44f* m) {
+void igNode::applyMatrix(const igMatrix44f* m) {
 }
 
 /* Sort callback: orders properties by key. */
@@ -16583,8 +16608,24 @@ extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igM
 }
 
 
+/* Sets one field of an object built from an implementation section (factory, section, field
+   name, object, meta field, bool* user). Reads the field's keys in that section:
+   "<field>.userValue" names an entry of the shader data's _objectMappings, stored through
+   func_00215A90 (a "<name>_dataPump" entry, when it is an igDataPumpInterface, drives the field)
+   and sets *user; "<field>.value" is parsed by the field's kind: an igDataList fills the list's
+   _data, _count and _capacity from a comma list, an object reference is built from the named
+   section (func_00218DD0), an enum takes its value by name, a string is stored as is, any other
+   field parses the text through slot 0xD0. "<field>.file" stores a resolved file name and
+   "<field>.function" builds a data pump interface from the named section. Ends by running the
+   field's invariance function (func_00214CC0); returns false when a key names something missing
+   or of the wrong class. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215EA0);
 
+/* The list form of func_00215EA0 for one key of a pass section (factory, section, key, list
+   class, names): empties the names list, then builds a list of the given class (igAttrList or
+   igNodeList) from the key's ".userValue", ".value", ".file" and ".function" entries, appending
+   the name each element came from to names. Returns the list as a counted reference, NULL on a
+   failed entry. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00217420);
 
 /* Returns the factory's cached object map; the name is not used. */
@@ -16592,6 +16633,12 @@ extern "C" igObjectStringMap* func_00218DC0(igIniShaderFactory* factory, const c
     return factory->_cachedObjects;
 }
 
+/* Builds the object an implementation section describes (factory, section name, user flag): the
+   class named by "type" is instanced from the factory's pool and each name in "fields" is set
+   through func_00215EA0. When "const" is true (default: no field took a user value), an equal
+   object already in the factory's cache under the section name is returned in place of the new
+   one, else the new one is cached. Returns NULL when the section, the class or a field is
+   missing. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00218DD0);
 
 #ifdef NON_MATCHING
@@ -16696,6 +16743,16 @@ extern "C" void func_00219A10(igIniShaderFactory* factory, igObjectStringMap* ma
     func_001638B0(map, name, shader->_childList);
 }
 
+/* Builds a simple shader from the implementation registry (factory, shader, arg). Resets the
+   shader data (slot 0x5C) and the shader (slot 0x74); merges the "configuration" file's
+   capability values into the registry (func_00219930); puts the shader's child list in
+   _objectMappings as "shader_childList"; then, in the section named by "configuration"'s
+   "implementation" key, makes the processor from the "processor" section (an igShaderProcessor
+   when none), sets "useRenderPackage" (shader slot 0xA0) and the processor (slot 0xAC), sizes
+   the data for the "passes" list, and for each pass enables its bit (func_002277B0) and fills
+   its "pushAttrs", "popAttrs", "attrs" and "childNodes" lists (func_00217420), wiring the
+   processor's reference fields to the lists' elements (func_002194F0). Returns false when a
+   section or list is missing. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219A80);
 
 /* The first string of a string list, counted. */
@@ -17489,7 +17546,7 @@ extern "C" void func_0021E930(UnkWorldTransform* node, igCommonTraversal* traver
 }
 
 /* Returns the default flag bits of a new light set: 1. */
-int igLightSet::vfunc70() {
+int igLightSet::getDefaultFlags() {
     return 1;
 }
 
@@ -17497,7 +17554,7 @@ int igLightSet::vfunc70() {
 void igLightSet::vfunc20(int arg) {
     igNode::vfunc20(arg);
     if (!arg) {
-        vfunc68(1, true);
+        setFlagBits(1, true);
     }
 }
 
@@ -17507,13 +17564,13 @@ void igLightSet::vfunc74() {
     unsigned int count = _lights->_count;
     unsigned int i;
     for (i = 0; i < count; i++) {
-        ((igLightAttr**)_lights->_data)[i]->vfunc68();
+        ((igLightAttr**)_lights->_data)[i]->releaseContextData();
     }
 }
 
 /* Moves every light of the set by the matrix: the position as a point and the direction as a
    vector, through the light attribute's meta-field offsets. */
-void igLightSet::vfunc64(const igMatrix44f* m) {
+void igLightSet::applyMatrix(const igMatrix44f* m) {
     unsigned int count = _lights->getCount();
     for (unsigned int i = 0; i < count; i++) {
         igLightAttr* light = ((igLightAttr**)_lights->_data)[i];
@@ -17536,7 +17593,7 @@ void igLightStateSet::vfunc74() {
     unsigned int count = _lightEnables->_count;
     unsigned int i;
     for (i = 0; i < count; i++) {
-        ((igLightStateAttr**)_lightEnables->_data)[i]->vfunc68();
+        ((igLightStateAttr**)_lightEnables->_data)[i]->releaseContextData();
     }
 }
 
@@ -17669,7 +17726,7 @@ unsigned int igMorphBase::vfunc5C(unsigned int index) {
     return _stripLengths->vfunc64(index);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc64__15igMorphInstanceFPC11igMatrix44f);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", applyMatrix__15igMorphInstanceFPC11igMatrix44f);
 
 /* After igGeometry's hook, sets usage flag 4 on the vertex arrays of all its geometry attributes
    (func_00213D90). */
@@ -17954,6 +18011,8 @@ extern "C" void func_002211F0(UnkFadeGeometry* geometry, float alpha) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002211F0);
 #endif
 
+/* igRef<igTextureStateAttr>'s destructor (the asm label's name): releases the held attribute and
+   frees the reference when asked. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00221600);
 
 /* hand: alch439. igMultiTextureShader's combine-mode test for one texture unit: copies the
@@ -18295,13 +18354,13 @@ void igNode::vfunc24() {
 void igNode::vfunc20(int arg) {
     igObject::vfunc20(arg);
     if (!arg) {
-        vfunc68(vfunc70(), true);
+        setFlagBits(getDefaultFlags(), true);
     }
 }
 
 /* Returns the default flag bits a new node of this class turns on (slot 0x20): none for a plain
    node. */
-int igNode::vfunc70() {
+int igNode::getDefaultFlags() {
     return 0;
 }
 
@@ -18428,6 +18487,11 @@ void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blen
     func_00161B00(_blendmats, blendMat);
 }
 
+/* Rebuilds the shadow matrices: for each light in _lights, the light's homogeneous position
+   (_cachedPosition with w 1 for a point light, else the negated _cachedDirection with w 0)
+   and _shadowPlane give the planar projection matrix (the plane-light dot product on the
+   diagonal minus their outer product), stored in the matching attribute of _mvmList through its
+   slot 0x78. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00222F90);
 
 extern "C" void func_00222F90(igPlanarShadowShader* shader, igCommonTraversal* traversal);
@@ -18593,6 +18657,11 @@ extern "C" void func_002234B0(UnkTransformNode* node) {
     D_00473E90->setMode(IG_GFX_CULL_FACE_MODE_BACK);
 }
 
+/* Makes the geometry attribute func_00223E80 draws the render texture with (width, height,
+   border): a triangle list over the -1..1 square whose cell counts come from the size through
+   ceil (slot 0x94 with IG_GFX_DRAW_TRIANGLES, two per cell); each vertex set through the vertex
+   array's slots 0x6C (a vec3), 0xA0 (a colour) and 0xC0 (texture coordinates). Returns it as a
+   counted reference. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002239D0);
 
 /* type3. A view of an attr class not in the headers: the transform node's objects at 0x98 and
@@ -18702,7 +18771,7 @@ extern "C" void func_00223E80(UnkTransformNode* node) {
     int border = 1;
     igRef<igGeometryAttr> attr = func_002239D0(node->_width, node->_height, &border);
     func_00161B00(node->_geometry->_attributes, attr);
-    node->_geometry->vfunc68(4, true);
+    node->_geometry->setFlagBits(4, true);
     node->_attr98->setSize(node->_width, node->_height);
     node->_attrA8->setSize(node->_width, node->_height);
     node->_attrC0->vfunc78(0, 0, node->_width, node->_height, 0.0f, 1.0f);
@@ -18935,11 +19004,11 @@ extern "C" void func_00224A60(UnkTransformNode* node, igObject* traversal) {
 }
 
 /* Returns the scene graph when name is the info's own name, else asks igInfo. */
-igObject* igSceneInfo::vfunc58(const char* name) {
+igObject* igSceneInfo::findObject(const char* name) {
     if (strcmp(name, _name._string) == 0) {
         return _sceneGraph;
     }
-    return igInfo::vfunc58(name);
+    return igInfo::findObject(name);
 }
 
 /* Base body of slot 0x78 (the end time): 0. */
@@ -19492,7 +19561,7 @@ void igShader::vfunc74() {
         igRef<igAttrList> list = ((igAttrList**)_attrLists->_data)[i];
         unsigned int count = list->getCount();
         for (unsigned int j = 0; j < count; j++) {
-            ((igAttr**)list->_data)[j]->vfunc68();
+            ((igAttr**)list->_data)[j]->releaseContextData();
         }
     }
 }
@@ -19721,7 +19790,7 @@ bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
 }
 
 /* Returns the factory with the given name, else the one named D_0043AAC8. */
-igObject* igShaderInfo::vfunc58(const char* name) {
+igObject* igShaderInfo::findObject(const char* name) {
     igObject* found = func_00161F90(_factoryList, igNamedObject_k_name, name);
     if (found) {
         return found;
@@ -19849,6 +19918,8 @@ void igSimpleShader::vfuncAC(igShaderProcessor* processor) {
     _processor = processor;
 }
 
+/* Sets (enable) or clears pass's bit in the shader's pass mask, first growing the mask to cover
+   the pass with the added bits set. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002277B0);
 
 extern "C" void func_001D9B10(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
@@ -19988,6 +20059,8 @@ extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal) {
     return result;
 }
 
+/* igRef<igAttrSet>'s destructor (the asm label's name): releases the held node and frees the
+   reference when asked. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00227E90);
 
 /* Replaces the set's attribute list (a counted reference). */
@@ -20052,10 +20125,20 @@ extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager) {
     func_00200C80(manager, sorter->_dlist->_contents);
 }
 
+/* Writes a package list into a display list attribute in sorted order (sorter, packages,
+   indices, attrs, attribute stack): each package taken by index (a package's _theMass packages
+   in its place), and when its _cachedStateAttrs differs from the last package's, only the state
+   attributes that changed since the last package go out (igLightStateAttr handled on its own),
+   with _curList and _prevList swapped after each package; then the package's geometry
+   attributes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002281E0);
 
+/* Quicksort step of func_00228D00 over _opaquePackageIndices between two indices, keyed on each
+   package's _sortingCache; calls itself on the two parts. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228840);
 
+/* Sorts _opaquePackageIndices by the packages' _sortingCache (the bound texture): func_00228840
+   for three or more, a swap for two out of order. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228D00);
 
 #ifdef NON_MATCHING
@@ -20096,7 +20179,10 @@ extern "C" void func_00228DB0(igSorter* sorter) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228DB0);
 #endif
 
-/* igSorter's set-up hook; in assembly. */
+/* Set-up hook: for a new sorter (arg 0) clears the sorter (func_00229AA0), disables depth writes
+   in _depthWriteDisable, enables _cullFaceFront in front mode and _cullFaceBack in back mode, and
+   makes the empty render package (its cached state attributes its own) the only entry of
+   _emptyRenderPackageList, with one index in _emptyRenderPackageIndices; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__8igSorterFi);
 
 #ifdef NON_MATCHING
@@ -20268,13 +20354,13 @@ void igSorter::vfunc58() {
         ((igRenderPackage**)_renderPackagePool->_data)[i]->_theMass->setCount(0, sizeof(igRenderPackage*));
     }
     _renderPackagePool->_freeIndex = 0;
-    _firstAttrs->vfunc68();
-    _transpAttrs->vfunc68();
-    _opaqueAttrs->vfunc68();
-    _lastEmptyRenderPackageAttrs->vfunc68();
-    _firstEmptyRenderPackageAttrs->vfunc68();
-    _lightAttrs->vfunc68();
-    _dlist->vfunc68();
+    _firstAttrs->releaseContextData();
+    _transpAttrs->releaseContextData();
+    _opaqueAttrs->releaseContextData();
+    _lastEmptyRenderPackageAttrs->releaseContextData();
+    _firstEmptyRenderPackageAttrs->releaseContextData();
+    _lightAttrs->releaseContextData();
+    _dlist->releaseContextData();
     func_00229AA0(this);
     _curList->_count = 0;
     _prevList->_count = 0;
@@ -20283,6 +20369,10 @@ void igSorter::vfunc58() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00229CC0);
 
+/* Fills a render package for a geometry (package, geometry, attribute stack): the top
+   igTextureBindAttr becomes its _sortingCache, its state attributes come from the root flush
+   (func_00200E80), and _geomAttrs is refilled from the geometry's attributes (through
+   igGeometry's shared igGeometrySetAttr when flag bits 0xC are set). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022A750);
 
 #ifdef NON_MATCHING
@@ -20553,7 +20643,7 @@ long igTimeTransform1_5::vfunc9C(long time) {
 void igTransform::vfunc20(int arg) {
     igGroup::vfunc20(arg);
     if (!arg) {
-        vfunc68(2, true);
+        setFlagBits(2, true);
     }
 }
 
@@ -20576,7 +20666,7 @@ bool igTransformSource::vfunc6C() {
 
 /* Post-multiplies the matrix into _m (func_001D9B90), or hands it to the transform source's slot
    0x70 when one drives the transform. */
-void igTransform::vfunc64(const igMatrix44f* m) {
+void igTransform::applyMatrix(const igMatrix44f* m) {
     if (!_transformInput) {
         func_001D9B90(&_m, &_m, m);
     } else {
@@ -20589,7 +20679,7 @@ void igTransformSource::vfunc70(const igMatrix44f* m) {
 }
 
 /* Returns the default flag bits of a new transform: 2. */
-int igTransform::vfunc70() {
+int igTransform::getDefaultFlags() {
     return 2;
 }
 
@@ -21618,6 +21708,9 @@ void igVertexArrayHelper::vfunc74(igGeometryAttr* attr) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFP14igGeometryAttr);
 #endif
 
+/* Merges a geometry's non-indexed triangle attributes that share a vertex format into one
+   through slot 0x6C (the geometry's meta is checked first), removing the merged ones from its
+   attribute list; in assembly (rename42). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayHelperFP10igGeometry);
 
 #ifdef NON_MATCHING
@@ -22322,6 +22415,8 @@ extern "C" void func_00232640(igVec3f* normal, igVertexArray* array, int i0, int
     func_001DC4E0(normal, &edge1, &edge2);
 }
 
+/* Returns a new line attribute drawing attr's normals (length scales them; angle in degrees,
+   compared through its cosine, unused when negative), or NULL; in assembly (rename42). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__19igVertexArrayHelperFP14igGeometryAttrff);
 
 /* Makes a new triangle-list attribute of count triangles in the source's vertex format and fills
@@ -22444,6 +22539,8 @@ extern "C" void func_00233B80(int i0, int i1, int i2, igVertexArrayLock position
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
 #endif
 
+/* Works on the texture coordinates of one unit of attr (compared with the format's coordinate
+   count), rebuilding its vertex and index arrays; in assembly (rename42). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFP14igGeometryAttri);
 
 #ifdef NON_MATCHING
@@ -23000,7 +23097,7 @@ bool igEnvironmentMapShader2::vfunc60() {
 }
 
 /* True when the group has at least one child. */
-bool igGroup::vfunc5C() {
+bool igGroup::hasChildren() {
     int count = _childList ? _childList->_count : 0;
     return count > 0;
 }
@@ -23367,7 +23464,7 @@ void igAttrSet::setTrigger(bool trigger) {
 }
 
 /* Base body of slot 0x5C (whether the node has children): a plain node has none. */
-bool igNode::vfunc5C() {
+bool igNode::hasChildren() {
     return false;
 }
 

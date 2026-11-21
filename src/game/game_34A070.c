@@ -5,6 +5,7 @@
 #include "game/cardman.h"
 #include "game/card.h"
 #include "game/board.h"
+#include "game/flags.h"
 
 /* Script command handlers of the table at g_battle_screen_ops (docs/units.md): each builds the command
  * packet or the text of a battle screen in its two byte streams and returns 1. This unit has the
@@ -24,18 +25,18 @@ extern u8 D_00424270[];
 extern u8 D_00424280[];
 extern s8 D_004215D0[];
 extern s8 D_004215F0[];
-void actor_set_card(UnkActor *actor, u16 id, s32 arg2);
-void actor_add_tile_bonus(UnkActor *actor, u8 arg1, s32 arg2);
-void actor_add_cell_bonus(UnkActor *actor, s32 arg1);
-void actor_effect_apply(UnkActor *actor);
-void actor_clamp_stats(UnkActor *actor);
+void actor_set_card(Actor *actor, u16 id, s32 arg2);
+void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
+void actor_add_cell_bonus(Actor *actor, s32 arg1);
+void actor_effect_apply(Actor *actor);
+void actor_clamp_stats(Actor *actor);
 }
 extern "C" {
-s32 actor_cell_rule_result(UnkActor *actor);
+s32 actor_cell_rule_result(Actor *actor);
 }
 extern "C" {
 extern u16 D_005051A8;
-void xform_move_to(UnkActor *actor, UnkActor *target, s32 c, s32 d);
+void *xform_move_to(Actor *actor, Actor *target, s32 c, s32 d);
 }
 extern "C" {
 extern u8 D_00424260[];
@@ -53,8 +54,6 @@ extern "C" {
 u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
-s32 flag_get_number(u16 first, u16 count);
-s32 flag_test(u16 flag);
 void *operator_new(u32 size);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
@@ -119,7 +118,7 @@ s32 script_op_player_field_actor_list(MsgBuf *pkt); s32 script_op_nop_417200_50(
 s32 battle_screen_points_setup_panel(void); s32 script_op_nop_417200_55(void); s32 script_op_points_edit_status(void); s32 script_op_nop_417200_59(void);
 s32 script_op_nop_417200_63(void); s32 script_op_card_list_rows(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
 s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 func_00351EA0(void);
-s32 func_00352650(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
+s32 script_op_shop_card_list_rows(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
 
 }
 
@@ -127,10 +126,10 @@ s32 func_00352650(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s3
  * 0x115 the tier name 0x136 + 4 * element + tier), centred at x = 0x140, and the name as text. Returns 1. */
 s32 script_op_attacker_name(MsgBuf *pkt, MsgBuf *text) {
     s32 msg;
-    UnkActor *actor = g_attack.attacker;
+    Actor *actor = g_attack.attacker;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
-    UnkActorInfo *info;
+    ActorInfo *info;
     u16 id;
     s32 width;
     s32 box;
@@ -169,10 +168,10 @@ s32 script_op_attacker_name(MsgBuf *pkt, MsgBuf *text) {
 /* script_op_attacker_name for the attack's target (g_attack.target). Returns 1. */
 s32 script_op_target_name(MsgBuf *pkt, MsgBuf *text) {
     s32 msg;
-    UnkActor *actor = g_attack.target;
+    Actor *actor = g_attack.target;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
-    UnkActorInfo *info;
+    ActorInfo *info;
     u16 id;
     s32 width;
     s32 box;
@@ -211,7 +210,7 @@ s32 script_op_target_name(MsgBuf *pkt, MsgBuf *text) {
 /* A box as wide as message info->unk16 (group 2) of the attack's target, centred at x = 0x140, and that
  * message as text; what unk16 names is not known yet. Returns 1. */
 s32 func_0034A3B0(MsgBuf *pkt, MsgBuf *text) {
-    UnkActor *actor = g_attack.target;
+    Actor *actor = g_attack.target;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     s32 msg;
@@ -236,7 +235,7 @@ s32 func_0034A3B0(MsgBuf *pkt, MsgBuf *text) {
  * followed by 0x404, as wide as the wider line and centred at x = 0x140. Returns 1. */
 s32 func_0034A4F0(MsgBuf *pkt, MsgBuf *text) {
     u16 width1;
-    UnkActor *actor = g_attack.target;
+    Actor *actor = g_attack.target;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     s32 msg;
@@ -282,8 +281,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_item_list_window);
 s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
     s32 who = g_battle_player;
     s32 width;
-    u8 msg0 = g_battle_state.players[0].unk10;
-    u8 msg1 = g_battle_state.players[1].unk10;
+    u8 msg0 = g_battle_state.players[0].character;
+    u8 msg1 = g_battle_state.players[1].character;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     s32 height;
@@ -452,7 +451,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_target_status);
 /* The side mark of actor D_00505220 (0x9D twice for owner 0, 0x9E for the other side), then the glyphs
  * of its element through the tables D_00416CB0 and D_00416CC0. Returns 1. */
 s32 script_op_target_side_elements(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[D_00505220];
+    Actor *actor = &g_board_actors[D_00505220];
     if (actor->info->owner == 0) {
         pkt->data[pkt->writePos++] = 0x9D;
         pkt->data[pkt->writePos++] = 0x9D;
@@ -484,7 +483,7 @@ s32 func_0034D600(MsgBuf *pkt) {
  * set to 2 here). */
 s32 script_op_player_first_actor_level(MsgBuf *pkt) {
     u8 who = g_battle_player;
-    UnkActor *actor = &g_board_actors[who * 16];
+    Actor *actor = &g_board_actors[who * 16];
     u8 value;
 
     if (actor->unk156 > 0) {
@@ -534,7 +533,7 @@ s32 script_op_player_first_actor_level(MsgBuf *pkt) {
  * id / 56 + 20 and as text (id / 156, id % 156), its level and exp line and two blank
  * positions; the rest of the ten rows are padded with 1, 1. */
 s32 script_op_player_field_actor_list(MsgBuf *pkt) {
-    UnkActor *actor;
+    Actor *actor;
     s32 end;
     s32 count;
     s32 i;
@@ -597,7 +596,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_player_field_actor_li
 /* The exp of actor g_board_marker.selectedActor (info->exp + byte 0x15C): an x of 0x1E, 0x14 or 0xE by its digit count,
  * the value and 100. Returns 1. */
 s32 script_op_selected_actor_exp(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     s32 value = (u16)(actor->info->exp + actor->unk15C);
     if (value < 0xA) {
         msg_buf_put_u16(pkt, 0x1E);
@@ -614,7 +613,7 @@ s32 script_op_selected_actor_exp(MsgBuf *pkt) {
 /* Byte 0x15C of actor g_board_marker.selectedActor (the part script_op_selected_actor_exp adds to the exp), with an x of 0x1E, 0x16
  * or 0xE by its digit count. Returns 1. */
 s32 func_0034DC10(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     s32 value = actor->unk15C;
     if (value < 0xA) {
         msg_buf_put_u16(pkt, 0x1E);
@@ -629,7 +628,7 @@ s32 func_0034DC10(MsgBuf *pkt) {
 
 /* Command 3, the card id and the level of actor g_board_marker.selectedActor. Returns 1. */
 s32 script_op_selected_actor_card(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     u16 id = actor->info->id;
     pkt->data[pkt->writePos++] = 3;
     msg_buf_put_u16(pkt, id);
@@ -642,46 +641,46 @@ s32 script_op_nop_417200_50(void) {
 }
 
 #include "string.h"
-/* script_op_selected_next_level_change's stack actor: the actor (__ct__12UnkActorBaseFv sets it up), its list and its info record. */
+/* script_op_selected_next_level_change's stack actor: the actor (__ct__9ActorBaseFv sets it up), its list and its info record. */
 typedef struct UnkActorTemp34A {
     /* 0x000 */ f32 pos[4]; /* the actor's position (script_op_status_preview_cell) */
     /* 0x010 */ char pad010[0x120];
-    /* 0x130 */ UnkActorInfo *info;
+    /* 0x130 */ ActorInfo *info;
     /* 0x134 */ union {
         u8 state[0x3C];
         struct {
             char pad134[0xC];
-            /* 0x140 */ u16 unk140; /* UnkActor::unk140 */
+            /* 0x140 */ u16 unk140; /* Actor::unk140 */
         } stats;
     };
     /* 0x170 */ char pad170[0xA0];
     /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ UnkActorInfo infoData;
+    /* 0x240 */ ActorInfo infoData;
 } UnkActorTemp34A;
 
 extern "C" {
-void *__ct__12UnkActorBaseFv(u8 *object);
-void __ct__7IntListFv(void *list);
-void __dt__7IntListFv(void *list, s32 flags);
-void actor_calc_base_stats(UnkActor *actor, s32 arg1);
-s32 actor_level_reached(UnkActor *actor);
+void *__ct__9ActorBaseFv(u8 *object);
+IntList *__ct__7IntListFv(void *list);
+IntList *__dt__7IntListFv(void *list, s32 flags);
+void actor_calc_base_stats(Actor *actor, s32 arg1);
+s32 actor_level_reached(Actor *actor);
 }
 /* Writes 0 and the card record when actor g_board_marker.selectedActor crosses a level threshold at the next level
  * (actor_level_reached is false for it and true for a stack copy one level up) and the low nibble of
  * its card row in D_0041AB90 is nonzero, else 1. Returns 1. */
 s32 script_op_selected_next_level_change(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
-    UnkActor *copy;
-    UnkActorInfo *info;
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *copy;
+    ActorInfo *info;
     s32 id;
     s32 type;
     u16 record;
     s8 oldLevel;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
-    copy = (UnkActor *)&tmp;
+    copy = (Actor *)&tmp;
     info = actor->info;
     id = info->id;
     if (id == 0x115) {
@@ -723,7 +722,7 @@ s32 script_op_selected_next_level_change(MsgBuf *pkt) {
 /* The bytes level + 2 and level + 3 from actor g_board_marker.selectedActor's info record (what the two codes stand
  * for is not known). Returns 1. */
 s32 func_0034DF70(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     u8 level = actor->info->level;
     pkt->data[pkt->writePos++] = level + 2;
     pkt->data[pkt->writePos++] = level + 3;
@@ -752,17 +751,17 @@ static inline void func_0034DFD0_line(MsgBuf *pkt, s32 now, s32 next, u16 digits
 s32 script_op_level_up_stats(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
     UnkActorTemp34A tmpNext;
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
-    UnkActor *copy;
-    UnkActor *next;
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *copy;
+    Actor *next;
     s8 n;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
-    copy = (UnkActor *)&tmp;
-    __ct__12UnkActorBaseFv((u8 *)&tmpNext);
+    copy = (Actor *)&tmp;
+    __ct__9ActorBaseFv((u8 *)&tmpNext);
     __ct__7IntListFv(tmpNext.list);
-    next = (UnkActor *)&tmpNext;
+    next = (Actor *)&tmpNext;
     tmp.info = &tmp.infoData;
     memcpy(tmp.state, &actor->bits134, 0x3C);
     memcpy(tmp.info, actor->info, 0x24);
@@ -851,7 +850,7 @@ s32 script_op_nop_417200_55(void) {
 /* The byte level + 3 from actor g_board_marker.selectedActor's info record, the second byte func_0034DF70 writes.
  * Returns 1. */
 s32 func_0034F110(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     s32 level = (s8)actor->info->level;
     pkt->data[pkt->writePos++] = level + 3;
     return 1;
@@ -958,7 +957,7 @@ s32 func_0034FFD0(MsgBuf *pkt) {
  * maximum-level text from level 100), the four values at 0x140-0x144 and the card's word 8,
  * then the glyphs of its bytes 0x135, 0x136, 0x152 and 0x153. */
 s32 script_op_selected_actor_status(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     s32 n;
 
     actor_set_card(actor, actor->info->id, 0);
@@ -997,14 +996,14 @@ s32 script_op_selected_actor_status(MsgBuf *pkt) {
  * card actor_cell_rule_result picks for it (a stack actor). */
 s32 script_op_status_preview_cell(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
-    UnkActor *copy;
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *copy;
     u16 id;
     s32 n;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
-    copy = (UnkActor *)&tmp;
+    copy = (Actor *)&tmp;
     id = actor_cell_rule_result(actor);
     tmp.info = &tmp.infoData;
     tmp.pos[0] = actor->cur.pos.x;
@@ -1051,15 +1050,15 @@ s32 script_op_status_preview_cell(MsgBuf *pkt) {
  * copied as script_op_selected_next_level_change does) as card D_005051A8, aimed at the current actor. */
 s32 script_op_status_preview_card(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
-    UnkActor *copy;
+    Actor *actor = &g_board_actors[g_board_marker.selectedActor];
+    Actor *copy;
     s32 id;
     s32 n;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     id = D_005051A8;
-    copy = (UnkActor *)&tmp;
+    copy = (Actor *)&tmp;
     tmp.info = &tmp.infoData;
     memcpy(tmp.state, (u8 *)actor + 0x134, 0x3C);
     memcpy(tmp.info, actor->info, 0x24);
@@ -1259,6 +1258,14 @@ s32 func_00351DC0(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351DC0);
 #endif
 
+/* Message text (entry 79 of the 0x417200 table): the same four rows of g_shop_card_list as
+ * script_op_shop_card_list_rows (top row D_004934D4, cursor D_004934D2, count D_004934D6, "cursor + 1 / count",
+ * arrows 0x8A 0x8B over four, the cursor row's gaps and tint, the 3 digits at g_card_data 0x0E and
+ * the element glyph), for ids from 0x11C: the glyph pair is (id - 0x11C) % 56 + 0x10 and 0x14 and
+ * the number id + 0x5E. The mark: bit 2 of byte 2 set draws 0x2A 2 with code 0x260 (bit 1 set) or
+ * 0x261 and clears bit 2; else bit 1 draws 0x2A 2 0xFFF0 and no bit draws 0xF0 2 0xFFF0. What the
+ * ids from 0x11C are (the last 29 of g_card_data's 313) is not read, so the function keeps its
+ * placeholder. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351EA0);
 
 /* Player 0's name (g_battle_state.unk8A0) as text after command 0x3F when switch 0x445 is 2, else the halfword 1.
@@ -1305,21 +1312,33 @@ s32 func_003525C0(MsgBuf *pkt) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00352650);
+/* Message text (entry 83 of the 0x417200 table): the four visible rows of the shop's card list,
+ * D_004933B0 indexes into g_shop_card_list, from the top row D_004934D4 wrapping by the count
+ * D_004934D6, with the cursor D_004934D2.
+ * - "cursor + 1 / count" (msg_buf_put_digits), then scroll arrows 0x8A 0x8B when the count is
+ *   over four (else 0xF0 0xF0).
+ * - Each row: the card's glyph pair (card % 56, card / 56 + 0x14) with the gap 0xF0 0 before it
+ *   on the cursor's row and after it on the others, its number as card / 156 and card % 156, a
+ *   tint (0xF0 0xF0 0xF0 0x70 on the cursor's row, 0x40 0x40 0x40 0x80 elsewhere), the card's
+ *   value at 0x0E of g_card_data (3 digits) and its element glyph (g_element_glyph of byte 1).
+ * - When the item's bit 2 (byte 2) says its mark bit 1 changed, the mark 0x2A 2
+ *   is drawn in (codes 0x260, 0x261) if bit 1 is set or blanked (0xFFF0) if not, and bit 2 is
+ *   cleared. Missing rows are padded up to four. */
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_shop_card_list_rows);
 
 /* script_op_selected_actor_status's status line for a level-1 copy of the selected list card, built in a stack
  * actor (script_op_selected_next_level_change's layout); the values here are 0x140, 0x13E, 0x14A and 0x14C. */
 s32 script_op_status_preview_list_card(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor;
+    Actor *actor;
     u16 id;
     s32 n;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     tmp.info = &tmp.infoData;
     id = g_shop_card_list[D_004933B0[g_actor_set.menu.index]].id;
-    actor = (UnkActor *)&tmp;
+    actor = (Actor *)&tmp;
     tmp.info->level = 1;
     tmp.info->exp = 0;
     tmp.info->owner = 0;
@@ -1419,11 +1438,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_part_list_rows);
 #ifdef NON_MATCHING
 s32 script_op_status_preview_part(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor;
+    Actor *actor;
     s32 id;
     s32 n;
 
-    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     tmp.info = &tmp.infoData;
     id = g_part_list[g_actor_set.menu.index];
@@ -1431,7 +1450,7 @@ s32 script_op_status_preview_part(MsgBuf *pkt) {
     tmp.info->exp = g_battle_state.parts[id].unk0_1;
     tmp.info->owner = 0;
     tmp.info->bits10.bit3 = 0;
-    actor = (UnkActor *)&tmp;
+    actor = (Actor *)&tmp;
     actor_set_card(actor, id / 5, 1);
     actor_clamp_stats(actor);
     pkt->data[pkt->writePos++] = 0xA;

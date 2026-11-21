@@ -47,16 +47,16 @@ typedef struct AttackFlags {
     u8 bit7 : 1;
 } AttackFlags;
 
-/* The bits at UnkPlayer + 0x1C: script_op_battle_init clears bits 2-7 as one field. */
-typedef struct UnkPlayerBits {
+/* The bits at BattlePlayer + 0x1C: script_op_battle_init clears bits 2-7 as one field. */
+typedef struct BattlePlayerBits {
     u8 bit0 : 1;
     u8 bit1 : 1;
     u8 bits2 : 6;
-} UnkPlayerBits;
+} BattlePlayerBits;
 
 /* A player record of the battle state (0x54 bytes from 0x8C8, indexed by the player
  * g_battle_player; the split named members from 0x8C8 to 0x92D). */
-typedef struct UnkPlayer {
+typedef struct BattlePlayer {
     /* 0x00 */ u16 points;
     /* 0x02 */ u16 pointsBound;
     /* 0x04 */ u16 gain; /* added to the points up to pointsBound (script_op_points_add_gain) */
@@ -66,15 +66,15 @@ typedef struct UnkPlayer {
     /* 0x0C */ u16 unk0C;
     /* 0x0E */ u8 unk0E;
     /* 0x0F */ u8 unk0F;
-    /* 0x10 */ u8 unk10;
+    /* 0x10 */ u8 character;
     /* 0x11 */ u8 element;
     /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
     /* 0x14 */ u8 unk14;
     /* 0x15 */ u8 unk15; /* a count battle_player_timer_update raises up to a limit of g_player_char_data */
     /* 0x16 */ char pad16[2];
-    /* 0x18 */ f32 unk18; /* a timer: battle_player_timer_update adds the frame time g_frame_time */
-    /* 0x1C */ UnkPlayerBits bits1C;
+    /* 0x18 */ f32 turnTimer; /* a timer: battle_player_timer_update adds the frame time g_frame_time */
+    /* 0x1C */ BattlePlayerBits bits1C;
     /* 0x1D */ u8 unk1D;
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
@@ -87,7 +87,7 @@ typedef struct UnkPlayer {
     /* 0x26 */ char pad26[2];
     /* 0x28 */ u32 money;
     /* 0x2C */ u8 unk2C[0x28]; /* a string (game_341B00 measures and copies it) */
-} UnkPlayer;
+} BattlePlayer;
 
 /* The AI settings from 0x948: 0x80 bytes into the player records, so the second player's
  * record and the first actors' settings share bytes (both layouts come from the code; see
@@ -98,7 +98,7 @@ typedef struct UnkBattleAIParams {
 } UnkBattleAIParams;
 
 /* A 10-byte card record of the battle state (0x198; game_2F8650 reads them). */
-typedef struct UnkBattleCard {
+typedef struct BattleCard {
     /* 0x0 */ u16 flags; /* bit 0: present */
     /* 0x2 */ u8 unk2;
     /* 0x3 */ u8 exp; /* battle_card_add's fourth argument; copied to the actor's exp (script_op_card_set_level) */
@@ -110,10 +110,10 @@ typedef struct UnkBattleCard {
     /* 0x6 */ u16 id : 9;
     /* 0x6 */ u16 unk6_15 : 1;
     /* 0x8 */ u16 unk8;
-} UnkBattleCard;
+} BattleCard;
 
 /* A 4-byte record of the battle state (0x2D8, 50 of them; battle_item_free, battle_side_items_value). */
-typedef struct UnkBattleItem {
+typedef struct BattleItem {
     /* 0x0 */ u16 present : 1;
     /* 0x0 */ u16 flag1 : 1;
     /* 0x0 */ u16 sub : 3;
@@ -123,26 +123,26 @@ typedef struct UnkBattleItem {
     /* 0x2 */ u16 level : 4;
     /* 0x2 */ u16 unk2_4 : 8; /* bits 1-7 of the part record (script_op_slot_put_part) */
     /* 0x2 */ u16 unk2_12 : 4;
-} UnkBattleItem;
+} BattleItem;
 
 /* A 2-byte record of the battle state (0xF08, five per card; battle_part_free). */
-typedef struct UnkBattlePart {
+typedef struct BattlePart {
     /* 0x0 */ u16 present : 1;
     /* 0x0 */ u16 unk0_1 : 7;
     /* 0x1 */ u16 unk0_8 : 4;
     /* 0x0 */ u16 flag12 : 1;
     /* 0x0 */ u16 flag13 : 1;
     /* 0x0 */ u16 unk0_14 : 2;
-} UnkBattlePart;
+} BattlePart;
 
 /* A duelist record of the battle state block (0x54 bytes from g_battle_state + 0x8A0, split name
  * the split once named it D_00490680; script_op_battle_init clears both with 0xA8 bytes and writes them field by field). From
- * 0x28 on it is UnkPlayer: the code reads the points and the rest through the `players` view
+ * 0x28 on it is BattlePlayer: the code reads the points and the rest through the `players` view
  * at 0x8C8 + side * 0x54, and the names through this one (game_341B00, game_34A070). */
-typedef struct UnkDuelist {
+typedef struct Duelist {
     /* 0x00 */ u8 name[0x28]; /* ended by 0x1F */
-    /* 0x28 */ s16 unk28; /* UnkPlayer.unk00, the points */
-    /* 0x2A */ s16 unk2A; /* UnkPlayer.unk02 */
+    /* 0x28 */ s16 unk28; /* BattlePlayer.unk00, the points */
+    /* 0x2A */ s16 unk2A; /* BattlePlayer.unk02 */
     /* 0x2C */ char pad2C[0xA];
     /* 0x36 */ u8 unk36;
     /* 0x37 */ char pad37;
@@ -153,7 +153,7 @@ typedef struct UnkDuelist {
     /* 0x3C */ u8 unk3C;
     /* 0x3D */ u8 unk3D;
     /* 0x3E */ char pad3E[2];
-    /* 0x40 */ s32 unk40; /* UnkPlayer.unk18 (stored 0) */
+    /* 0x40 */ s32 unk40; /* BattlePlayer.unk18 (stored 0) */
     /* 0x44 */ u8 unk44_0 : 1;
     /* 0x44 */ u8 unk44_1 : 1;
     /* 0x44 */ u8 unk44_2 : 6;
@@ -167,13 +167,13 @@ typedef struct UnkDuelist {
     /* 0x4D */ u8 unk4D_4 : 2;
     /* 0x4D */ u8 unk4D_6 : 2;
     /* 0x4E */ char pad4E[2];
-    /* 0x50 */ s32 unk50; /* UnkPlayer.money */
-} UnkDuelist;
+    /* 0x50 */ s32 unk50; /* BattlePlayer.money */
+} Duelist;
 
 /* The first 0x198 bytes of the battle state block: what script_op_context_save saves with the script
  * context. Its own struct from 0x0 so the s64 at 0x158 sits 8-aligned (MWCC 2.3 C++ has
  * anonymous unions but no anonymous structs, so the block can't overlay it in place). */
-typedef struct UnkBattleVars {
+typedef struct BattleVars {
     /* 0x0000 */ s32 unk0; /* kept over a restored save (script_op_context_restore) */
     /* 0x0004 */ u8 flags[0x140]; /* the game flags 0-0x9FF, one bit each (g_game_flags; game_317E20) */
     /* 0x0144 */ u16 unk144; /* a message file base (split name g_script_file_id) */
@@ -204,26 +204,26 @@ typedef struct UnkBattleVars {
     /* 0x018D */ u8 unk18D[3];
     /* 0x0190 */ s16 unk190[2]; /* every read is lh */
     /* 0x0194 */ char pad0194[4];
-} UnkBattleVars;
+} BattleVars;
 
 /* The battle state block at g_battle_state (0x2868 bytes): the head (`vars`, game flags from
- * 0x04), the actors' card records from 0x3A0, the two duelist records (UnkDuelist) from 0x8A0
+ * 0x04), the actors' card records from 0x3A0, the two duelist records (Duelist) from 0x8A0
  * and 400 8-byte records from 0x19F8 (battle_script_begin clears them). The code indexes the
  * duelists two ways: their names from 0x8A0 (unk8A0) and everything else from 0x8C8 +
  * side * 0x54, the `players` view, which starts 0x28 into each record. Only a named member
  * could overlay `duelists` at 0x8A0 on `players` (anonymous structs don't compile), so the
  * block keeps `players` and the head of the first record as `unk8A0`. */
 typedef struct BattleState {
-    /* 0x0000 */ UnkBattleVars vars;
-    /* 0x0198 */ UnkBattleCard cards[32];
-    /* 0x02D8 */ UnkBattleItem items[50];
-    /* 0x03A0 */ UnkActorInfo infos[32];
-    /* 0x08A0 */ u8 unk8A0[0x28]; /* the first duelist's name (UnkDuelist.name) */
+    /* 0x0000 */ BattleVars vars;
+    /* 0x0198 */ BattleCard cards[32];
+    /* 0x02D8 */ BattleItem items[50];
+    /* 0x03A0 */ ActorInfo infos[32];
+    /* 0x08A0 */ u8 unk8A0[0x28]; /* the first duelist's name (Duelist.name) */
     /* 0x08C8 */ union {
-        UnkPlayer players[2];
+        BattlePlayer players[2];
         UnkBattleAIParams ai;
     };
-    /* 0x0F08 */ UnkBattlePart parts[0x578];
+    /* 0x0F08 */ BattlePart parts[0x578];
     /* 0x19F8 */ u8 records[0x190][8];
     /* 0x2678 */ char pad2678[0x1F0]; /* the tail no unit reads by name (the copies are 0x2868 bytes: game_37E970's memcpy) */
 } BattleState;
@@ -404,10 +404,10 @@ extern BattleSound g_battle_sound;
  * 0xFC/0xFB), a state block per side, the flags. script_op_attack_setup stores the four actors in order
  * and script_op_attack_select swaps them pair by pair, which separate globals do not give. */
 typedef struct BattleAttack {
-    /* 0x00 */ UnkActor *attacker;
-    /* 0x04 */ UnkActor *target;
-    /* 0x08 */ UnkActor *attacker2;
-    /* 0x0C */ UnkActor *target2;
+    /* 0x00 */ Actor *attacker;
+    /* 0x04 */ Actor *target;
+    /* 0x08 */ Actor *attacker2;
+    /* 0x0C */ Actor *target2;
     /* 0x10 */ char pad10[0x1C];
     /* 0x2C */ AttackSideState attackerState;
     /* 0x48 */ AttackSideState targetState;
@@ -427,14 +427,14 @@ extern BattleAttack g_attack;
 
 
 /* Computes an attack of `actor` on `target` from cell (x, z) into `state`. */
-void battle_attack_calc_at(AttackSideState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4, s16 x,
+void battle_attack_calc_at(AttackSideState *state, Actor *actor, Actor *target, s32 attack, s32 arg4, s16 x,
                    s16 z);
-void battle_attack_settle(AttackSideState *state, UnkActor *actor);
+void battle_attack_settle(AttackSideState *state, Actor *actor);
 /* battle_attack_calc_at from the attacker's own cell. */
-void battle_attack_calc(AttackSideState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4);
+void battle_attack_calc(AttackSideState *state, Actor *actor, Actor *target, s32 attack, s32 arg4);
 /* battle_attack_roll_hits; the callers pass the attack id and 0, which it does not use. */
-void battle_attack_roll(AttackSideState *state, UnkActor *actor, UnkActor *other, s32 attack, s32 arg4);
-void battle_attack_roll_hits(AttackSideState *state, UnkActor *actor, UnkActor *other);
+void battle_attack_roll(AttackSideState *state, Actor *actor, Actor *other, s32 attack, s32 arg4);
+void battle_attack_roll_hits(AttackSideState *state, Actor *actor, Actor *other);
 
 #ifdef __cplusplus
 }

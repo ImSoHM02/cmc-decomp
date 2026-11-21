@@ -148,7 +148,20 @@ For every function under 100% that our object defines, it compares:
   are the same but appear in another address order, it compares the order the control-flow
   graph imposes, so an if/else laid out the other way round is only a `NOTE`;
 - **data symbols** referenced, and constants or data addresses passed in `a0`–`a3` and
-  `f12`–`f15`;
+  `f12`–`f15`. Data symbols compare by the address an access reaches (gatefp2): where a base
+  register holds a known data address (a `%hi`/`%lo` pair, `lui`/`addiu`, a copy of it, or
+  it plus an `addiu` constant), the access counts the address plus its offset, and a symbol
+  the code only puts in a register to access through it is not counted on its own. So the
+  game's `addiu v1, %lo(D_x); lhu 6(v1)` and our `lhu %lo(D_x+6)` agree, as do a field the
+  game reads off its object's base (`D_00502DB0` plus 0x130) and our label at that address
+  (`D_00502EE0`). When both sides then reach the same addresses the difference is the
+  `NOTE` `the same data addresses spelled through a base register`; otherwise the `WARN`
+  lists the names as before. A base the analysis cannot follow (a pointer loaded from
+  memory, a phi in a loop, an indexed walk such as `g_snd[?]+0x32a`) is compared as before.
+  This settled six entries of `config/gate_known.txt` (`board_add_terrain_bonus`,
+  `hit_area_load_actor`, `script_op_set_attacker_card`, `script_op_set_target_card`,
+  `script_op_jump_unless_attack_hit`, `script_op_attack_set_result_flags`); the memory
+  accesses already compared those addresses (`mipsfn` shifts a known base by the offset);
 - **constants**: ALU immediates, values built with `lui`/`ori`/`addiu` where they are
   used, float constants moved into the FPU, shift amounts;
 - **memory accesses** off the stack: load or store, base, offset, width and signedness.

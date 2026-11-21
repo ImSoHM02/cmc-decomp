@@ -50,7 +50,7 @@ void *file_load_take(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
 s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 file_load_done(s32 handle);
-void xform_move_to(void *obj, UnkVec4 *pos, s32 arg2, s32 arg3);
+void *xform_move_to(void *obj, UnkVec4 *pos, s32 arg2, s32 arg3);
 BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
 s32 battle_mgr_obj_index(BattleMgr *mgr, BattleObj *obj);
@@ -65,7 +65,6 @@ void battle_obj_fade_to(BattleObj *obj, u8 a, u16 b, u16 c);
 f32 battle_obj_left(BattleObj *obj);
 f32 battle_obj_top(BattleObj *obj);
 f32 battle_obj_right(BattleObj *obj);
-s32 actor_resolve_code(u8 arg0, s32 arg1);
 
 }
 

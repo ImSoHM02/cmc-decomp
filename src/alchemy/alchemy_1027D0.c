@@ -5251,7 +5251,7 @@ bool igGeometryAttr::vfunc84(void* a, igVec3f* b, igVec3f* c, void* d) {
 
 /* Slot 0x68: frees what the vertex array (slot 0xDC) and the index array (slot 0x84) hold in the
    context. */
-void igGeometryAttr::vfunc68() {
+void igGeometryAttr::releaseContextData() {
     if (_vertexArray) {
         _vertexArray->vfuncDC();
     }
@@ -5833,16 +5833,16 @@ void igGeometrySetAttr::vfunc6C(igVisualContext* context) {
 
 /* Slot 0x2C: frees its context data (slot 0x68), then igObject's 0x2C. */
 void igGeometrySetAttr::vfunc2C() {
-    vfunc68();
+    releaseContextData();
     igObject::vfunc2C();
 }
 
 /* Slot 0x68: frees each geometry attribute's context data and the render list, then forgets the
    context. */
-void igGeometrySetAttr::vfunc68() {
+void igGeometrySetAttr::releaseContextData() {
     if (_geometryAttrList) {
         for (int i = 0; i < _geometryAttrList->_count; i++) {
-            ((igGeometryAttr**)_geometryAttrList->_data)[i]->vfunc68();
+            ((igGeometryAttr**)_geometryAttrList->_data)[i]->releaseContextData();
         }
     }
     if (_renderListHandle != -1) {
@@ -5898,7 +5898,7 @@ void igLightAttr::apply(igVisualContext* context) {
 
 /* Slot 0x68: gives the light id back to the context (slot 0x12C) and resets the attribute to
    unplaced and changed. */
-void igLightAttr::vfunc68() {
+void igLightAttr::releaseContextData() {
     if (_lightId != -1 && _vc) {
         _vc->vfunc12C(_lightId);
     }
@@ -5910,7 +5910,7 @@ void igLightAttr::vfunc68() {
 
 /* Slot 0x2C: frees its light (slot 0x68), then igObject's 0x2C. */
 void igLightAttr::vfunc2C() {
-    vfunc68();
+    releaseContextData();
     igObject::vfunc2C();
 }
 
@@ -6251,12 +6251,12 @@ void igRenderListAttr::readFromContext(igVisualContext* context) {
 
 /* Slot 0x2C: frees the render list (slot 0x68), then igObject's 0x2C. */
 void igRenderListAttr::vfunc2C() {
-    vfunc68();
+    releaseContextData();
     igObject::vfunc2C();
 }
 
 /* Slot 0x68: gives the render-list handle back to the context and forgets both. */
-void igRenderListAttr::vfunc68() {
+void igRenderListAttr::releaseContextData() {
     if (_handle != -1) {
         _vc->vfunc2F8(_handle);
     }
@@ -6442,12 +6442,12 @@ igImage* igTextureAttr::getImage(int level) {
 
 /* Slot 0x2C: frees its texture (slot 0x68), then igObject's 0x2C. */
 void igTextureAttr::vfunc2C() {
-    vfunc68();
+    releaseContextData();
     igObject::vfunc2C();
 }
 
 /* Slot 0x68: frees `_texId` in the context it was made in and forgets both. */
-void igTextureAttr::vfunc68() {
+void igTextureAttr::releaseContextData() {
     if (_texId != -1 && _vc) {
         _vc->freeTexture(_texId);
     }
@@ -6467,9 +6467,9 @@ void igTextureBindAttr::readFromContext(igVisualContext* context) {
 }
 
 /* Slot 0x68: forwards to `_texture`'s slot 0x68. */
-void igTextureBindAttr::vfunc68() {
+void igTextureBindAttr::releaseContextData() {
     if (_texture) {
-        _texture->vfunc68();
+        _texture->releaseContextData();
     }
 }
 
@@ -6716,7 +6716,7 @@ void igTextureFunctionAttr::apply(igVisualContext* context) {
 
 /* Slot 0x58: finds a texture attribute of `_textureList` by description (its slot 0x90); a name
    with the image prefix at D_003ED758 returns that attribute's image instead. */
-igObject* igTextureInfo::vfunc58(const char* name) {
+igObject* igTextureInfo::findObject(const char* name) {
     if (strncmp(name, D_003ED758, strlen(D_003ED758)) == 0) {
         name += strlen(D_003ED758);
         for (int i = 0; i < _textureList->_count; i++) {
@@ -6746,7 +6746,7 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     if (attr) {
         char* attrName = attr->vfunc8C(1, pool);
         igTextureList* list = _textureList;
-        if (list->find(attr) != -1 || vfunc58(attrName)) {
+        if (list->find(attr) != -1 || findObject(attrName)) {
             result = func_00145B40(file, this, attrName, object);
         }
         pool->vfuncF4(attrName);
@@ -6777,7 +6777,7 @@ extern "C" void func_00161B00(igObjectList* list, igObject* object);
    the list and returns it. */
 igRef<igTextureAttr> igTextureInfo::vfunc5C(igTextureAttr** attr) {
     char* name = (*attr)->vfunc8C(1, g_default_mem_pool);
-    igRef<igTextureAttr> texture((igTextureAttr*)vfunc58(name));
+    igRef<igTextureAttr> texture((igTextureAttr*)findObject(name));
     if (!texture) {
         func_00161B00(_textureList, *attr);
         texture = *attr;
@@ -7149,7 +7149,7 @@ void igAttr::vfunc64() {
 }
 
 /* Slot 0x68: empty in igAttr (nothing held in the context). */
-void igAttr::vfunc68() {
+void igAttr::releaseContextData() {
 }
 
 /* Slot 0x70: empty in igAttr. */
@@ -7463,7 +7463,7 @@ igMetaObject* igDisplayListAttr::getMeta() {
 }
 
 /* Slot 0x68: empties `_contents` (the count only). */
-void igDisplayListAttr::vfunc68() {
+void igDisplayListAttr::releaseContextData() {
     _contents->_count = 0;
 }
 
