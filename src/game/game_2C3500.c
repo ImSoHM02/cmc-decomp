@@ -168,9 +168,87 @@ extern "C" s32 script_op_entry_show(void) {
 
 /* Script opcode: on every stage entry with the id special_id_get(op[0..1]) and the entries
  * chained after it, sets the track up (Track slot 0x24, as anim_track_setup) with mode op[2] & 0xF
- * and up to four s16 values and a byte that the bits of op[3] say follow; then func_00338610
- * with the flags op[2] >> 4 picks, as script_op_entry_track_mode. Returns 1. */
+ * and up to four s16 values and a byte that the bits of op[3] say follow (bit 0 the first
+ * value, 0; bit 1 a fallback for the third, used when bit 3 gives none; bit 2 the second, 0;
+ * bit 3 the third, -1; bit 4 the byte, 0); then func_00338610 with the flags op[2] >> 4 picks,
+ * as script_op_entry_track_mode. Returns 1. */
+#ifdef NON_MATCHING
+extern "C" {
+void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+s32 entry_link_flags(EntryLink *link);
+StageEntry *entry_link_next(EntryLink *link);
+void func_00338610(StageEntry *entry, u32 mask, s32 arg2);
+}
+extern "C" s32 script_op_entry_track_setup(void) {
+    s32 i;
+    s32 fallback = -1;
+    u8 mode;
+    s32 r = 0;
+    s32 g = 0;
+    s32 b = -1;
+    s32 a = 0;
+    u8 *op = g_script_data.code + g_script_data.pos;
+    u8 kind = (op[2] & 0xF0) >> 4;
+    u8 mask;
+    u16 id;
+
+    mode = op[2] & 0xF;
+    mask = op[3];
+    id = special_id_get(op[0] | op[1] << 8);
+    g_script_data.pos += 4;
+    if (mask & 1) {
+        op = g_script_data.code + g_script_data.pos;
+        r = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 2) {
+        op = g_script_data.code + g_script_data.pos;
+        fallback = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 4) {
+        op = g_script_data.code + g_script_data.pos;
+        g = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 8) {
+        op = g_script_data.code + g_script_data.pos;
+        b = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 0x10) {
+        a = g_script_data.code[g_script_data.pos];
+        g_script_data.pos += 1;
+    }
+    if (fallback != -1 && b == -1) {
+        b = fallback;
+    }
+    for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+        StageEntry *entry = g_stage->entries[i];
+        if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+            (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+            entry_chain_track_setup(entry_link_next((EntryLink *)entry->unk120), 0, mode, r, g, b, a);
+        }
+        if (entry->track != NULL) {
+            entry->track->setup(0, mode, r, g, b, a);
+        }
+        switch (kind) {
+        case 0:
+            func_00338610(entry, 0x60000, 0);
+            break;
+        case 1:
+            func_00338610(entry, 0x20000, 1);
+            break;
+        case 2:
+            func_00338610(entry, 0x40000, 1);
+            break;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_track_setup);
+#endif
 
 /* Calls Track slot 0x24 (the set-up, as anim_track_setup) with the six arguments on the entry's
  * track and, first, on every entry chained after it while their links have bit 1. */
