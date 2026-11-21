@@ -38,12 +38,12 @@ public:
     /* hand: igref1. Slots 0x64-0x16C from the vtable at 0x460B10; the generator stopped at 0x60; the game calls them through igMemoryPool pointers. */
     virtual bool trim(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand: alch20, report5 */
     virtual bool vfunc68(); /* 0x68 (func_00152920): ignores this; 1 when any pool in D_00470AB8 or D_00470AB0 answers both 0x7C and 0x64 (alch236) */ /* hand: igref1 */
-    virtual int vfunc6C() = 0; /* 0x6C */ /* hand: alch10 */
+    virtual int vfunc6C() = 0; /* 0x6C which global pool array holds the pool: igStackMemoryPool 1 (D_00470AB8), the others 0 (D_00470AB0); func_00152400 registers by it. Not named (avname11): no word in the binary for the second array */ /* hand: alch10 */
     virtual void activate() = 0; /* 0x70 activate (avname7): clears the statistics and sets _isActive */ /* hand: igref1 */
     virtual void reset() = 0; /* 0x74 reset (avname7): clears the statistics and empties the pool's memory (stack, arena state) */ /* hand: igref1 */
     virtual void deactivate() = 0; /* 0x78 deactivate (avname7): clears _isActive, most pools after a reset */ /* hand: igref1 */
     virtual bool getIsActive() = 0; /* 0x7C */ /* hand: alch10 */
-    virtual igResult vfunc80(bool enable); /* 0x80 */ /* hand: alch20 */ /* hand: rename8 */
+    virtual igResult vfunc80(bool enable); /* 0x80 setAutoLock (avname11): turns the allocation lock (_allocationLock) on or off; the arena pool sets its kAutoLock option (ArenaMemoryPoolFlags 8) with it; the base fails */ /* hand: alch20 */ /* hand: rename8 */
     virtual igResult setSize(unsigned long size) = 0; /* 0x84 setSize (avname7): only igMallocMemoryPool stores it; the others fail */ /* hand: alch20 */
     virtual unsigned long getSize() = 0; /* 0x88 getSize (avname7): the pool's size (malloc _size, stack _totalSize, the arena's size, alias 0) */ /* hand: alch20 */
     virtual igResult setAlignment(unsigned short alignment) = 0; /* 0x8C */ /* hand: alch20 */
@@ -93,7 +93,7 @@ public:
     virtual unsigned int getBlockSize(void* block) = 0; /* 0x13C getBlockSize (avname9): a block's size, read from its header */ /* hand: igref1, alch39 */
     virtual bool containsBlock(void* block) = 0; /* 0x140 containsBlock (avname9): true when the block lies in this pool (func_00152580 asks each pool; igStackMemoryPool 0x13C/0xF4 test it first) */ /* hand: igref1, sig16 */
     virtual void dump(unsigned int a, int b, int c, const char* fileName) = 0; /* 0x144 pure (0 in the vtable): dump to a file */ /* hand: alch68 args */ /* hand: igref1 */
-    virtual void vfunc148(const char* title); /* 0x148 (func_00152850): prints the statistics under an optional title (alch236) */ /* hand: igref1 */
+    virtual void vfunc148(const char* title); /* 0x148 printStatistics (avname11; func_00152850): prints the statistics under an optional title (alch236) */ /* hand: igref1 */
     virtual igEventTracker* getEventTracker(); /* 0x14C */ /* hand: alch10 */
     virtual void setEventTracker(igEventTracker* tracker); /* 0x150 (func_00152B30): sets the event tracker; the base only releases it (alch236) */ /* hand: igref1 */
     virtual int getPoolIndex(); /* 0x154 */ /* hand: alch10 */

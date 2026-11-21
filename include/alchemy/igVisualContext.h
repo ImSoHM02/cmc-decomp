@@ -177,11 +177,11 @@ public:
     virtual void vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex) = 0; /* 0x250 */ /* hand: alch5 */
     virtual void setBlendingEnabled(bool enabled) = 0; /* 0x254 */ /* hand: igref1 */
     virtual bool getBlendingEnabled() = 0; /* 0x258 */ /* hand: alch5 */
-    virtual void vfunc25C(int arg) = 0; /* 0x25C */ /* hand: igref1 */
-    virtual IG_GFX_BLENDING_FUNCTION vfunc260() = 0; /* 0x260 */ /* hand: alch5 */
-    virtual void vfunc264(int arg) = 0; /* 0x264 */ /* hand: igref1 */
-    virtual IG_GFX_BLENDING_FUNCTION vfunc268() = 0; /* 0x268 */ /* hand: alch5 */
-    virtual void vfunc26C(int src, int dest) = 0; /* 0x26C */ /* hand: alch19 */
+    virtual void vfunc25C(int arg) = 0; /* 0x25C setBlendSrcMode (avname11): the blend source factor, igPsx2VisualContext's _blendSrcMode[0] */ /* hand: igref1 */
+    virtual IG_GFX_BLENDING_FUNCTION vfunc260() = 0; /* 0x260 getBlendSrcMode (avname11) */ /* hand: alch5 */
+    virtual void vfunc264(int arg) = 0; /* 0x264 setBlendDestMode (avname11): the blend destination factor, _blendDestMode[0] */ /* hand: igref1 */
+    virtual IG_GFX_BLENDING_FUNCTION vfunc268() = 0; /* 0x268 getBlendDestMode (avname11) */ /* hand: alch5 */
+    virtual void vfunc26C(int src, int dest) = 0; /* 0x26C setBlendFunction (avname11): both blend factors at once, as igBlendFunctionAttr applies its _src and _dst */ /* hand: alch19 */
     virtual void vfunc270(bool enabled) = 0; /* 0x270 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual bool vfunc274() = 0; /* 0x274 */ /* hand: alch5 */
     virtual void setStencilRefVal(int value) = 0; /* 0x278 */ /* hand: alch19 */

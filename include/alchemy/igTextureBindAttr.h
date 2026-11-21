@@ -26,7 +26,7 @@ public:
     virtual void releaseContextData(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
-    virtual void vfunc78(igVisualContext* context); /* 0x78 */ /* hand: alch12 */
+    virtual void vfunc78(igVisualContext* context); /* 0x78 binds _texture's id (-1 for none) to _unitID without applying the texture, as apply does after it; no caller; not named (avname11) */ /* hand: alch12 */
     virtual void setTexture(igTextureAttr* texture); /* 0x7C setTexture (avname10): _texture = texture */ /* hand: alch54 */
     igRef<igTextureAttr> _texture; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _unitID; /* 0x10 igIntMetaField */
