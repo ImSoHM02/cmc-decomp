@@ -159,12 +159,12 @@ public:
     virtual bool vfunc208(int texture, igImage* image, int level) = 0; /* 0x208 */ /* hand: alch19 */
     virtual int vfunc20C() = 0; /* 0x20C */ /* hand: alch19 */
     virtual igImage* vfunc210(int texture) = 0; /* 0x210 */ /* hand: alch19; alch281: igImage* */
-    virtual void vfunc214(int texture, int arg1, int arg2) = 0; /* 0x214 */ /* hand: igref1 */
-    virtual void vfunc218(int texture, int* a, int* b) = 0; /* 0x218 */ /* hand: alch19 */
-    virtual void vfunc21C(int texture, int on) = 0; /* 0x21C */ /* hand: igref1 */
-    virtual int vfunc220(int texture) = 0; /* 0x220 */ /* hand: alch19 */
-    virtual void vfunc224(int texture, int on) = 0; /* 0x224 */ /* hand: igref1 */
-    virtual int vfunc228(int texture) = 0; /* 0x228 */ /* hand: alch19 */
+    virtual void vfunc214(int texture, int arg1, int arg2) = 0; /* 0x214 setTextureWrap (avname12): the texture's S and T wrap (IG_GFX_TEXTURE_WRAP), which igPsx2VisualContext feeds to the GS CLAMP register's WMS/WMT */ /* hand: igref1 */
+    virtual void vfunc218(int texture, int* a, int* b) = 0; /* 0x218 getTextureWrap (avname12): the S and T wrap set by 0x214 */ /* hand: alch19 */
+    virtual void vfunc21C(int texture, int on) = 0; /* 0x21C setTextureMinFilter (avname12): the texture's minification filter (IG_GFX_TEXTURE_FILTER), GS TEX1 MMIN on the PS2 */ /* hand: igref1 */
+    virtual int vfunc220(int texture) = 0; /* 0x220 getTextureMinFilter (avname12) */ /* hand: alch19 */
+    virtual void vfunc224(int texture, int on) = 0; /* 0x224 setTextureMagFilter (avname12): the texture's magnification filter (IG_GFX_TEXTURE_FILTER), GS TEX1 MMAG on the PS2 */ /* hand: igref1 */
+    virtual int vfunc228(int texture) = 0; /* 0x228 getTextureMagFilter (avname12) */ /* hand: alch19 */
     virtual int vfunc22C() = 0; /* 0x22C */ /* hand: alch19 */
     virtual void vfunc230(); /* 0x230 placeholder, signature unknown (func_001B0010) */ /* hand: igref1 */
     virtual int vfunc234(); /* 0x234 */ /* hand: alch19 */

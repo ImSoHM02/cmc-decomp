@@ -29,18 +29,18 @@ public:
     virtual void vfunc5C(int width, int height, igImage* source); /* 0x5C resamples source (this when NULL) to width x height */ /* hand: rename33 */
     virtual void vfunc60(igImage* source); /* 0x60 hand: alch73, vfunc90(source or this, func_001A33F0(format)) */
     virtual void vfunc64(unsigned char* image, int size); /* 0x64 */ /* hand: alch19 */
-    virtual void setPx(unsigned short x); /* 0x68 setPx (avname11): stores the width in _px */ /* hand: alch8 */
-    virtual void setPy(unsigned short y); /* 0x6C setPy (avname11): stores the height in _py */ /* hand: alch8 */
+    virtual void setPx(unsigned short x); /* 0x68 setPx (avname11): stores the width in _px; the body masks the argument (andi 0xFFFF) before the word store, so the parameter stays unsigned short (avname12) */ /* hand: alch8 */
+    virtual void setPy(unsigned short y); /* 0x6C setPy (avname11): stores the height in _py; unsigned short kept, the body masks it with andi 0xFFFF (avname12) */ /* hand: alch8 */
     virtual void setFormat(IG_GFX_TEXTURE_FORMAT format); /* 0x70 setFormat (avname9); hand: alch88, sets the format and its bit counts and depth */
-    virtual void vfunc74(); /* 0x74 frees local pixels, completes the description (func_001A19B0) and allocates _imageSize bytes at 128 as the image's own pixels; not named (avname11) */
+    virtual void vfunc74(); /* 0x74 allocImage (avname12): frees local pixels, completes the description (func_001A19B0) and allocates _imageSize bytes at 128 as the image's own pixels */
     virtual void setOrder(unsigned int arg); /* 0x78 */ /* hand: alch8 */
-    virtual bool vfunc7C(const char* name); /* 0x7C load: clears the image, sets the name, then vfunc94(name); igFileImagePng reads a PNG */ /* hand: sig14 */
+    virtual bool vfunc7C(const char* name); /* 0x7C load (avname12): clears the image, sets the name, then 0x94 loadFile(name) and completes the format; igFileImagePng reads a PNG */ /* hand: sig14 */
     virtual bool vfunc80(); /* 0x80 puts the texels in the platform's channel order through igImageConvert; false for a format it can't convert */ /* hand: rename32 */
-    virtual void setPz(unsigned short z); /* 0x84 setPz (avname11): stores the depth in _pz */ /* hand: alch19 */
+    virtual void setPz(unsigned short z); /* 0x84 setPz (avname11): stores the depth in _pz; unsigned short kept, the body masks it with andi 0xFFFF (avname12) */ /* hand: alch19 */
     virtual void vfunc88(int x, int y, const void* src); /* 0x88 */ /* hand: alch19 */
     virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 0x8C sets size, format and order and takes the pixels (alch149) */
     virtual void vfunc90(igImage* source, bool flag); /* 0x90 hand: alch73, from vfunc60 (flag: func_001A33F0 of the format) */
-    virtual bool vfunc94(const char* name); /* 0x94 load from a file name (igPsx2Image: TGA or PNG by extension) */ /* hand: sig14 */
+    virtual bool vfunc94(const char* name); /* 0x94 loadFile (avname12): the reader 0x7C load runs on the named file; false here (igPsx2Image: TGA or PNG by extension) */ /* hand: sig14 */
     virtual bool vfunc98(igFile* file); /* 0x98 read from an open file (bool: alch313, func_001A2180 tests it with andi 0xFF) (igPsx2Image: the words vfunc9C writes, through the file's slot 0x64, then closes it) */ /* hand: sig14 */
     virtual int vfunc9C(igFile* file); /* 0x9C write to an open file (igPsx2Image: header words through the file's slot 0x6C) */ /* hand: sig14 */
     virtual bool vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source); /* 0xA0 converts source to format; false here */ /* hand: alch322 */
