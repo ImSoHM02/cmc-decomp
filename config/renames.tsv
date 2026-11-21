@@ -5643,3 +5643,5 @@ vfuncEC__17igStackMemoryPoolFUiPPv	freeBlocks__17igStackMemoryPoolFUiPPv	functio
 vfunc120__12igMemoryPoolFUsPUiPPvUiPCcPCcPCcii	allocBlocksTracked__12igMemoryPoolFUsPUiPPvUiPCcPCcPCcii	function	avname3	igMemoryPool slot 0x120: 0xE4 allocBlocks with one type 1 event record for the whole list (slot 0xF8)
 vfunc124__12igMemoryPoolFUsPUiPPvPUsUiPCcPCcPCcii	allocBlocksTracked__12igMemoryPoolFUsPUiPPvPUsUiPCcPCcPCcii	function	avname3	igMemoryPool slot 0x124: 0xE8 allocBlocks (aligned) with one type 1 event record for the whole list (slot 0xF8)
 vfunc128__12igMemoryPoolFUiPPvUiPCcPCcPCcii	freeBlocksTracked__12igMemoryPoolFUiPPvUiPCcPCcPCcii	function	avname3	igMemoryPool slot 0x128: 0xEC freeBlocks with one type 3 event record for the whole list (slot 0xF8)
+# cdraft19, 2026-11-21
+script_op_424660_12	script_op_side_exp_commit	function	cdraft19	step 0 adds each live actor's 0x15C share (script_op_side_level_sum_transfer) to its exp; step 1 plays sound 0x700 and refreshes panels 8/9 when the side's first actor has 100 exp or more

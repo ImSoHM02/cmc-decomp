@@ -354,7 +354,99 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum);
  *   refreshes the panels and returns 0x81. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum_transfer);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_12);
+extern "C" {
+extern u8 D_00505630; /* script_op_424660_12's actor index, kept across its steps */
+extern u8 g_battle_player;
+void battle_obj_clear_texts(BattleObj *obj);
+void battle_obj_load_msg(BattleObj *obj);
+s32 script_op_player_first_actor_level(MsgBuf *pkt, MsgBuf *text, s32 arg2);
+s32 script_op_player_field_actor_list(MsgBuf *pkt, MsgBuf *text, s32 arg2);
+s32 script_op_424660_12(void);
+}
+/* Commits the shares script_op_side_level_sum_transfer counted (its byte 0x15C) to the exp of the
+ * active side's actors (slots 0-15, or 16-31 when g_battle_player is set), in steps on
+ * g_script_data.step:
+ * - 0: clears each actor's 0x156 and adds a live actor's 0x15C to its exp (info 0x06);
+ * - 1: from D_00505630 on, the side's first actor (slot 0 or 16) when it is live with 100 exp or
+ *   more plays sound 0x700, gets 0x156 = 1 and refreshes panels 8 and 9 (as in
+ *   script_op_side_level_sum_transfer), then the step goes on; with none it refreshes the panels
+ *   and returns 0x81;
+ * - 2 and 3 count on, 4 goes back to 1. Other steps return 0x80. */
+
+s32 script_op_424660_12(void) {
+    s32 start = 0;
+    BattleObj *level = g_battle_mgr->objs[8];
+    BattleObj *list = g_battle_mgr->objs[9];
+    s32 end = 16;
+    u8 found;
+
+    if (g_battle_player) {
+        start += 16;
+        end += 16;
+    }
+    switch (g_script_data.step) {
+    case 0:
+        for (D_00505630 = start; D_00505630 < end; D_00505630++) {
+            Actor *actor = &g_board_actors[D_00505630];
+            actor->unk156 = 0;
+            if (actor->flags & 1) {
+                actor->info->exp += actor->unk15C;
+                actor->unk15C = 0;
+            }
+        }
+        D_00505630 = start;
+        g_script_data.step++;
+        break;
+    case 1:
+        found = 0;
+        for (; D_00505630 < end; D_00505630++) {
+            Actor *actor = &g_board_actors[D_00505630];
+            if ((actor->flags & 1) && actor->info->exp >= 100 && (D_00505630 == 0 || D_00505630 == 16)) {
+                snd_channel_play_scaled(0x700, 0x40, 0, 120.0f);
+                actor->unk156 = 1;
+                if (level != NULL) {
+                    battle_obj_clear_texts(level);
+                    script_op_player_first_actor_level(g_battle_mgr->texts[8], g_battle_mgr->texts2[8], 0);
+                    battle_obj_load_msg(level);
+                    level->flags |= 2;
+                }
+                if (list != NULL) {
+                    battle_obj_clear_texts(list);
+                    script_op_player_field_actor_list(g_battle_mgr->texts[9], g_battle_mgr->texts2[9], 0);
+                    battle_obj_load_msg(list);
+                    list->flags |= 2;
+                }
+                found = 1;
+                D_00505630++;
+                break;
+            }
+        }
+        if (found) {
+            g_script_data.step++;
+            break;
+        }
+        if (level != NULL) {
+            battle_obj_clear_texts(level);
+            script_op_player_first_actor_level(g_battle_mgr->texts[8], g_battle_mgr->texts2[8], 0);
+            battle_obj_load_msg(level);
+            level->flags |= 2;
+        }
+        if (list != NULL) {
+            battle_obj_clear_texts(list);
+            script_op_player_field_actor_list(g_battle_mgr->texts[9], g_battle_mgr->texts2[9], 0);
+            battle_obj_load_msg(list);
+            list->flags |= 2;
+        }
+        return 0x81;
+    case 4:
+        g_script_data.step = 1;
+        break;
+    default:
+        g_script_data.step++;
+        break;
+    }
+    return 0x80;
+}
 
 #ifdef NON_MATCHING
 /* Script opcode: the first live actor of this side's sixteen with 100 experience or more
@@ -474,8 +566,67 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_pick_list_build);
 /* Script opcode: toggles the pick of the actor chosen in the menu (bit 1 at 0x134 of its record):
  * a picked actor is unpicked and g_menu_pick_count counted down; otherwise it is picked and counted up
  * while g_menu_pick_count is below the limit g_menu_pick_max (script_op_pick_list_build sets both), with jumps by the
- * operands when a group already has five or the limit is reached (asm; the group test is open). */
+ * operands: op[4..5] under game flag 0x476 when the actor's card already has five (its present parts
+ * in g_battle_state.parts[id * 5 ..] plus the picked menu actors of the same card), op[2..3] when
+ * the pick reaches the limit or the menu's count, op[0..1] when the limit was already reached. */
+extern "C" s32 script_op_menu_actor_toggle_pick(void);
+
+#ifdef NON_MATCHING
+s32 script_op_menu_actor_toggle_pick(void) {
+    u8 *op = g_script_data.code + g_script_data.pos;
+    Actor *actor = &g_board_actors[D_004933B0[g_actor_set.menu.index]];
+    s32 count;
+    s32 i;
+    s32 id;
+
+    if (actor->bits134.bit1) {
+        snd_channel_play_scaled(2, 0x40, 0, 120.0f);
+        actor->bits134.bit1 = 0;
+        actor->unk156 = 1;
+        g_menu_pick_count--;
+        g_script_data.pos += 6;
+        return 1;
+    }
+    if (flag_test(0x476)) {
+        count = 0;
+        id = actor->info->id;
+        for (i = id * 5; i < (id + 1) * 5; i++) {
+            if (g_battle_state.parts[i].present) {
+                count++;
+            }
+        }
+        for (i = 0; i < g_actor_set.menu.count; i++) {
+            Actor *other = &g_board_actors[D_004933B0[i]];
+            if (other->bits134.bit1 && other->info->id == id) {
+                count++;
+            }
+        }
+        if (count >= 5) {
+            g_script_data.pos += 4;
+            g_script_data.pos += (s16)((op[5] << 8) | op[4]);
+            return 1;
+        }
+        if (g_menu_pick_count < g_menu_pick_max) {
+            snd_channel_play_scaled(1, 0x40, 0, 120.0f);
+            actor->bits134.bit1 = 1;
+            actor->unk156 = 1;
+            g_menu_pick_count++;
+            if (g_menu_pick_count >= g_menu_pick_max || g_menu_pick_count >= g_actor_set.menu.count) {
+                g_script_data.pos += 2;
+                g_script_data.pos += (s16)((op[3] << 8) | op[2]);
+                return 1;
+            }
+        } else {
+            g_script_data.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+    }
+    g_script_data.pos += 6;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_menu_actor_toggle_pick);
+#endif
 
 /* Script opcode: jumps by the s16 operand while fewer actors are picked (g_menu_pick_count) than the limit
  * g_menu_pick_max allows (script_op_menu_actor_toggle_pick). */

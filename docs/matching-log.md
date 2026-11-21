@@ -9204,3 +9204,10 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - script_op_part_list_build (game_37E970): guarded, kind sched (7 diff, 196 vs 196); equiv OK, behav OK.
 - func_0037C660 (game_378090): guarded at 111 diff (184 vs 187, `s32 found`); the bool form is 35 diff but equiv WARN (mask after the destructor call); equiv NOTE, behav OK.
 - script_op_menu_actor_toggle_pick (game_3B1960): not scored, the false label D_003B3960 inside it (row); left asm.
+
+## cdraft19
+
+- D_003B3960 was a fold: func_001C3100 and freeTexture index `D_003F3960[format - 0x10000]` (4 entries after D_003F3930's 12). Fixed with four `D_003F3960 - 0x40000` lines in config/reloc_addrs.txt, `fold_003B3960` in config/ignored_addrs.txt (the reloc lines alone leave the `alabel`) and a `size:0x10` symbol; freeTexture's C names the real table. OK build byte-identical.
+- script_op_menu_actor_toggle_pick (game_3B1960): scored whole, guarded at 22 diff (colour; `s32 id`, declsweep all 22); equiv OK, behav OK.
+- func_0037C660 (game_378090): automatic `UnkActorTemp : ActorBase { IntList list; ... }` gives both destructor calls; `s32 found` + `return found != 0` fixes the exits; 82 diff (frame: the game holds `&tmp.list` in s8). Guarded; equiv NOTE, behav OK.
+- script_op_424660_12 (game_3B1960, 784 bytes; proposed script_op_side_exp_commit): exact. Lever: `u8 found` (its `= 1` is `daddiu`).

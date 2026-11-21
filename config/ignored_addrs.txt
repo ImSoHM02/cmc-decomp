@@ -5,6 +5,7 @@
 low_memory = 0x00000000; // ignore:true size:0x30000
 low_memory_2 = 0x00030001; // ignore:true size:0xCFFFF
 // Folded addresses (config/reloc_addrs.txt names the real object): no label of their own.
+fold_003B3960 = 0x003B3960; // ignore:true size:0x4
 fold_003B3970 = 0x003B3970; // ignore:true size:0x4
 // Above the program (lane relocscan1): no section lives at or past 16 MB, so a lui/addiu pair or
 // a data word there is a constant: the mask 0x00FFFFFF, the I/O registers (0x10000000), the

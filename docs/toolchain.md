@@ -174,6 +174,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 - A class object passed by value through a member inline taking `const T &` (a converting constructor in the caller) gives the game's conversion temporary plus out-of-line copy; called directly, 2.3 builds the converted object straight into the argument and skips the copy constructor (worldh2, `actor_cell_marker_update`'s `cellAt`). An object built as `T(a, b, c, d)` in an argument is a temporary created before its own arguments are evaluated (worldh2 b3). Few.
 - A 12-byte float struct is 8-aligned; the empty tag struct `igTakeReference` is 4-aligned (kdframe1). Few.
 - An unused stack slot is the unused end of a real object *(GC)*, confirmed in this project's rows (MN 4).
+- An automatic object with a destructor (`-Cpp_exceptions off`): 2.3 calls the destructor (`__dt__...(p, -1)`) once per `return`, with the return value computed into a saved register first (`return found != 0` on an `s32` gives `sltu $s0, $zero, $sN` before the call; `u8`/`bool` add an `andi 0xFF`). Explicit `__dt__` calls in C let the result be read (and masked) after the call (cdraft19, `func_0037C660`). The game keeps a member subobject's address in a saved register for the constructor and destructors where ours recomputes it from `sp` (open). Few.
 
 ### 5.6 Inlining and emission order
 

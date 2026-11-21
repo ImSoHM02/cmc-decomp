@@ -17348,7 +17348,7 @@ void igPsx2VisualContext::vfunc1FC(int texId) {
 }
 
 extern long long D_00472558; /* texture memory in use, bytes (freeTexture subtracts each entry's size) */
-extern int D_003B3960[];
+extern int D_003F3960[]; /* the factor for formats 0x10000-0x10003, after D_003F3930 */
 
 /* Frees texture slot texture: slot 0x1FC first, its CLUT handle when the image's igPsx2Clut is
    unreferenced, its GS blocks for kind 3, its size from the in-use count, its references, then
@@ -17374,7 +17374,7 @@ void igPsx2VisualContext::freeTexture(int texture) {
         D_00472558 += -size;
     }
     if (entry->_00 >= 0x10000) {
-        int size = (D_003B3960[entry->_00] * (entry->_20 * entry->_24)) >> 1;
+        int size = (D_003F3960[entry->_00 - 0x10000] * (entry->_20 * entry->_24)) >> 1;
         D_00472558 += -size;
     }
     func_001C2930(entry);
