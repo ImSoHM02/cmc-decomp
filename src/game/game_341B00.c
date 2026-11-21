@@ -717,7 +717,14 @@ extern "C" void msg_buf_put_clamped_digits(MsgBuf *pkt, u16 base, u16 count, u16
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", msg_buf_put_clamped_digits);
 #endif
 
-/* Field: the last entry of g_msg_field_handlers; builds its text in a new MsgBuf (not studied). */
+/* Field (the last entry of g_msg_field_handlers): the details of one save entry for the battle
+ * manager object code[0], entry (object - 4) + 3 * D_0050A25C of g_save_image's entries, as
+ * msg_field_save_entries numbers them (three per page). It puts fixed codes (0x215 + entry,
+ * 0x22B-0x22D for the entry the object at 0x160 marks, else 0x22E-0x230) and the entry's number;
+ * when the entry is used (byte 0x08 not 0xFF) the text copied at 0x18 (into the object's own
+ * MsgBuf at 0x3988, made on first use), the bytes 0x0B-0x0D and the eight from 0x10 as numbers,
+ * a code from byte 0x40, codes from byte 0x0F when it is below 0x1A (grouped by fives) and, by
+ * byte 0x09 and later bytes, more fixed codes. Which screen shows it is not checked. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343610);
 
 /* Screen op: on player 0's turn (vars.side 0) a box sized to player 0's name (g_battle_state.unk8A0;

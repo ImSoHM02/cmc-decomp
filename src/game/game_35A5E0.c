@@ -1056,12 +1056,27 @@ void board_add_terrain_bonus(Board *board) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_add_terrain_bonus);
 #endif
 
+/* Builds into *out an igAttrSet (blend 0x20000000, no texture, lighting off) holding one 10x10
+ * quad per cell of the board's current grid (grids[gridIndex], w * h), at the cell's height times
+ * 1.25, coloured 0 (alpha 0); the board keeps it at 0x80 (ref80, use not read).
+ * script_op_board_load and script_op_board_load_number call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035F950);
 
+/* As func_0035F950 for the attack range: the quads 0.2 above each cell and inset by 1 on each
+ * side; the board keeps it as attackRangeTemplate (0xBC).
+ * script_op_board_load and script_op_board_load_number call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035FE40);
 
+/* As func_0035F950 for the move range: full 10x10 quads 0.1 above each cell; the board keeps it as
+ * moveRangeTemplate (0xC4).
+ * script_op_board_load and script_op_board_load_number call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00360360);
 
+/* Builds the board's grid lines into *out, kept at 0x84 (group84): an igAttrSet (blend 0x40000000,
+ * no texture, lighting off, a depth write state) with, for each cell of the current grid, a
+ * five-vertex line strip (geomattr_create primitive 2) round its 10x10 square at the cell's height
+ * times 1.25, in colour 0x60FFFFFF. The other three builders use four-vertex strips (primitive 4).
+ * script_op_board_load and script_op_board_load_number call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00360860);
 
 /* Saves the colour of every entry the board made (their tracks' colour at 0x40). */

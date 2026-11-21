@@ -352,9 +352,20 @@ bool actor_is_idle(Actor *actor);
 void *memcpy(void *dst, const void *src, u32 size);
 void *memset(void *p, s32 value, u32 size);
 }
-/* A multi-step attack opcode (g_script_subop) that builds stage entries and chains (stage_entry_create,
- * entry_chain_track_setup), moves the camera, plays sounds and shows or removes actors. Its role is
- * not worked out yet. */
+/* Removes the actor of code op[0] (actor_resolve_code) behind a stage effect, in steps on
+ * g_script_subop; an actor whose info owner is 3 is removed at once (actor_remove). Returns 0x80
+ * while it runs and 1 when the actor is gone (g_script_pos += 2).
+ * - 0-2: creates stage entry 0x300C2 (stage_entry_create, index in D_0049B920) and waits 30 frames
+ *   (D_0049B928, g_frame_time);
+ * - 3: once the entry's scene is built (scene_is_built 0x12) places it on the actor
+ *   (entry_place_in_frame at 0x118, the actor's 0x74 at 0x12C) and starts its tracks
+ *   (entry_chain_track_setup), fades the entries of flag 0x800000 that belong to the actor to
+ *   alpha 0 over 20 (func_0033A190), hides the actor (actor_show 0, actor flag 0x400 cleared) and
+ *   its entry at 0x204; plays sound 0x1A, or 0xE01 and goes to step 10 when op[1] is set;
+ * - 10-12 (op[1] only): scene_light_fade(3, 0x12), then turns g_camera back to its saved pose at
+ *   0x234 over 14 frames (xform_turn_to_angles, cam_move_target_vec4, cam_set_distance) and recolours
+ *   the four g_scene sprites at 0x185DC (sprite_animate_corner_color, alpha 0x58);
+ * - 4: once the entry has gone, actor_remove(actor, 0x12). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_10);
 
 /* Waits on the attack timer: with op[0] set, returns 0x80 (wait) until g_attack.timer reaches

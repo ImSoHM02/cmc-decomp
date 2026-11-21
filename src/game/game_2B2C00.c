@@ -483,8 +483,14 @@ void func_001DA0B0(igMatrix44f *m, igVec3f *in);
 void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 }
 
-/* Second half of camera_node_draw_points (also called by game_draw_frame): works on the node's points with
- * line2d_intersect and vtx_write_points_2d; its purpose is not worked out yet. */
+/* Draws a border along the polygon of the camera node's points when flags 4 and 0x100000 are set
+ * (camera_node_draw_points and game_draw_frame call it), with the screen offset of 0x168.
+ * - copies the points without repeats; fewer than 3 left draws nothing;
+ * - for each edge takes its unit direction (func_002B7700) and moves it out by the width at 0x18C
+ *   along its normal;
+ * - each edge's two corners are where the moved edge meets its neighbours' (line2d_intersect), and
+ *   the four points go to the vertex array at 0x178 in colour 0x188 at depth 318
+ *   (vtx_write_points_2d), drawn as a two-primitive strip with depth test 7. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B41A0);
 
 /* Returns the screen-shake offset: it swings between 0x190 and 0x19C as the timer at 0x1A8 runs

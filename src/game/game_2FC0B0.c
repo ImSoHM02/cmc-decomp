@@ -573,8 +573,19 @@ void snd_voice_song_apply_volume(SndSong *volume) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_song_apply_volume);
 #endif
 
-/* Per-frame work of the sound driver on its queued loads (g_snd 0x000; file reads through
- * func_002B1770, file_load_done, file_load_start_at). Not yet read in detail. */
+/* Streams the two voice songs (g_snd_voice_songs) each frame for snd_update, for each one with a
+ * stream buffer (0x38), a group below 0x80 and a status from 0x80 to 0x85:
+ * - on its frames (song 0 when the frame count D_00493378 % 3 is 0, song 1 when it is 1; masks
+ *   D_00416340), when the half named by 0x13 is filled (bit in 0x11) and the level is not 0, and
+ *   the IOP is ready (RPC 0x040D0000), sends 0x8000 bytes at the stream offset 0x44 and 0x8000
+ *   bytes 0x10000 past it to the two halves of the IOP block at 0x28 + 4 * byte 0x10
+ *   (func_00282EE0, func_00283020, RPC 0x040C0000), then steps
+ *   0x10 (0-3), 0x13 and the stream offset 0x44;
+ * - otherwise fills the half named by 0x12 from the source (snd_voice_song_fill) once the file
+ *   read 0x48 is done (file_load_done), and when the source is used up starts reading the next
+ *   0x10000 bytes of entry group & 0x7F of archive 0x1B (file_load_start_at, sector 2 * 0x24, into
+ *   D_004DD740 + song * 0x10000); at the end of the file it goes on from 0x1C (the loop point) or,
+ *   when that is -1, stops reading. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD1B0);
 
 /* Copies a voice song's data into its SPU2 stream buffer in 16-byte ADPCM blocks (left half at the
@@ -1287,8 +1298,8 @@ void snd_cmd_loaded_song(void) {
     }
 }
 
-/* Sound command kind 0x06 for the loaded song, picked as snd_cmd_loaded_song_volume picks: func_00303620 (kind
- * 0x16) for voice songs, func_00302900 (kind 0x12) for the driver song. */
+/* Sound command kind 0x06 (script_op_song_set_tempo queues it): starts a volume ramp on the loaded
+ * song, func_00303620 for a voice song (group below 0x80), func_00302900 for the driver song. */
 void func_00300F30(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         func_00303620();

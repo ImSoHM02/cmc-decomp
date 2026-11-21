@@ -400,9 +400,16 @@ void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32
     anim_start((u32)&block->phase, 0, (u32)&start, (u32)&target, 7, 0, mode, frames);
 }
 
-/* Sets up, colours and shows layer units (layer2d_unit_setup, layer2d_unit_set_color,
- * layer2d_unit_show) for script op 415E10_9, starting from the table D_00416AE0; asm only, not
- * read further, so unnamed. */
+/* Draws a number with g_layer2d units, two per digit (pairs of unit ids at `units`), digits popping in
+ * one by one; script_op_attack_show_damage calls it each frame for the damage figure.
+ * - arguments: units, x, y, the highest digit's index, the value, the first glyph frame, an RGBA
+ *   colour, an unused byte and the frame count;
+ * - digits run from the highest power of ten (table D_00416AE0: 1, 10, 100, ...) down; leading zeros
+ *   are hidden and the number is moved left by half their glyph widths, so it stays centred;
+ * - the n-th shown digit appears at frame 10 * n: its glyph (first frame + digit, layer2d_unit_setup)
+ *   is placed at x - 4, y - 4 and x + 4, y + 4 (xform_move_to, depth 318) and over its first 10
+ *   frames shrinks from 4 times its size to 1 (xform_scale_to) while its alpha rises to 0x80
+ *   (layer2d_unit_set_color). */
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031F1A0);
 
 /* Sets one colour node's colour, or animates it over `frames` (packed: count and mode, see
