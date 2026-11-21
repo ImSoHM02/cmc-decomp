@@ -6215,3 +6215,13 @@ vfunc140__17igAliasMemoryPoolFPv	containsBlock__17igAliasMemoryPoolFPv	function	
 vfunc140__17igArenaMemoryPoolFPv	containsBlock__17igArenaMemoryPoolFPv	function	avname9	override of vfunc140__17igAliasMemoryPoolFPv (same slot, see its row)
 vfunc140__18igMallocMemoryPoolFPv	containsBlock__18igMallocMemoryPoolFPv	function	avname9	override of vfunc140__17igAliasMemoryPoolFPv (same slot, see its row)
 vfunc140__17igStackMemoryPoolFPv	containsBlock__17igStackMemoryPoolFPv	function	avname9	override of vfunc140__17igAliasMemoryPoolFPv (same slot, see its row)
+vfunc70__7igImageF21IG_GFX_TEXTURE_FORMAT	setFormat__7igImageF21IG_GFX_TEXTURE_FORMAT	function	avname9	igImage 0x70: stores format into _pfmt (the binary's IG_GFX_TEXTURE_FORMAT field) and, unless the format is uninterpreted, the channel bit counts and depth that go with it (func_001A2F10)
+vfunc5C__12igIndexArrayFiUii	lock16__12igIndexArrayFiUii	function	avname9	igIndexArray 0x5C: returns a pointer to 16-bit index index (IG_GFX_INDEX_SIZE_16_BIT), released by 0x64 unlock (func_002211F0 pairs them); 0x60 is the 32-bit form; same parameters, so not overloads
+vfunc60__12igIndexArrayFiUii	lock32__12igIndexArrayFiUii	function	avname9	igIndexArray 0x60: returns a pointer to 32-bit index index (IG_GFX_INDEX_SIZE_32_BIT), released by 0x64 unlock; the 32-bit form of 0x5C lock16
+vfunc64__12igIndexArrayFPviUii	unlock__12igIndexArrayFPviUii	function	avname9	igIndexArray 0x64: unlock of the pointer 0x5C lock16 or 0x60 lock32 returned (func_002211F0), empty in the base; igVertexArray's lock/unlock pair's word
+vfunc6C__12igIndexArrayFUiUs	setIndex16__12igIndexArrayFUiUs	function	avname9	igIndexArray 0x6C: stores a 16-bit index at index; 0x74 setIndex calls it for IG_GFX_INDEX_SIZE_16_BIT
+vfunc70__12igIndexArrayFUiUi	setIndex32__12igIndexArrayFUiUi	function	avname9	igIndexArray 0x70: stores a 32-bit index at index; 0x74 setIndex calls it for IG_GFX_INDEX_SIZE_32_BIT (same signature as 0x74, so not an overload)
+vfunc74__12igIndexArrayFUiUi	setIndex__12igIndexArrayFUiUi	function	avname9	igIndexArray 0x74: stores index index at the array's _dataSize through 0x70 setIndex32 or 0x6C setIndex16
+vfunc78__12igIndexArrayFUi	getIndex16__12igIndexArrayFUi	function	avname9	igIndexArray 0x78: returns 16-bit index index; 0x80 getIndex calls it for IG_GFX_INDEX_SIZE_16_BIT
+vfunc7C__12igIndexArrayFUi	getIndex32__12igIndexArrayFUi	function	avname9	igIndexArray 0x7C: returns 32-bit index index; 0x80 getIndex calls it for IG_GFX_INDEX_SIZE_32_BIT
+vfunc80__12igIndexArrayFUi	getIndex__12igIndexArrayFUi	function	avname9	igIndexArray 0x80: returns index index at the array's _dataSize through 0x7C getIndex32 or 0x78 getIndex16; the vertex-array builders in alchemy_1DDC30 read each index through it
