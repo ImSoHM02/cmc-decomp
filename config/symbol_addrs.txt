@@ -8812,26 +8812,31 @@ g_cell_bonus = 0x004917D8; // size:0xC80
 // Lane relocscan1: tables of numbers whose values happen to equal a function or data address.
 // can_reference:False makes the split write every word of the object as a number
 // (docs/building.md, "Numbers and pointers in data"; tools/reloc_scan.py lists the candidates).
-// data_3FE1E4: tables of 0x800-step values (0x800 is a disc sector; their users are not read yet). D_00409800 held 0x358000 five
-// times as script_op_nop_417200_126. Some labels in them are themselves invented from such numbers.
+// data_3FE1E4: tables of 0x800-step values. From 0x4027B0 they are the archives' offset tables
+// (2 KB sectors; g_archive_tables, g_archive_unpacked_sizes, file_entry_size). D_00409800 held 0x358000 five
+// times as script_op_nop_417200_126. Lane relocscan2: a table holding a label invented from such a
+// number gets its size, to the next table the two pointer arrays name; the invented labels
+// (0x403000 ... 0x412800) are banned in config/ignored_addrs.txt.
+// D_003FE5A8 is 0x330 bytes of MIPS code func_0028B268 copies to 0x80075000 (Copy), not data:
+// once D_004027B0 had a size its `daddu $a1, $v0, $zero` (0x0040282D) printed as D_004027B0 + 0x7D.
+D_003FE5A8 = 0x003FE5A8; // can_reference:False size:0x330
 D_003FE968 = 0x003FE968; // can_reference:False
 D_003FEA38 = 0x003FEA38; // can_reference:False
 D_003FEC18 = 0x003FEC18; // can_reference:False
 D_003FF3E0 = 0x003FF3E0; // can_reference:False
-D_004027B0 = 0x004027B0; // can_reference:False
+D_004027B0 = 0x004027B0; // can_reference:False size:0x3370
 D_00405F30 = 0x00405F30; // can_reference:False
 D_004062C0 = 0x004062C0; // can_reference:False
+D_00406640 = 0x00406640; // can_reference:False size:0x378
 D_00406BD0 = 0x00406BD0; // can_reference:False
-D_00406EF0 = 0x00406EF0; // can_reference:False
-D_00407000 = 0x00407000; // can_reference:False
+D_00406EF0 = 0x00406EF0; // can_reference:False size:0x1010
+D_00407F00 = 0x00407F00; // can_reference:False size:0x210
 D_00408110 = 0x00408110; // can_reference:False
-D_00408DF0 = 0x00408DF0; // can_reference:False
-D_00409800 = 0x00409800; // can_reference:False
+D_00408DF0 = 0x00408DF0; // can_reference:False size:0x2010
 D_0040AE00 = 0x0040AE00; // can_reference:False
 D_0040B3D0 = 0x0040B3D0; // can_reference:False
 D_0040B870 = 0x0040B870; // can_reference:False
-D_0040BB00 = 0x0040BB00; // can_reference:False
-D_00412800 = 0x00412800; // can_reference:False
+D_0040BB00 = 0x0040BB00; // can_reference:False size:0xD10
 D_00413050 = 0x00413050; // can_reference:False
 // The debug font's image data (game_2A7270.c, debugfont).
 D_00401FB0 = 0x00401FB0; // can_reference:False
