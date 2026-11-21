@@ -22,7 +22,7 @@ public:
     virtual bool vfunc64(igQuaternionf* q, igVec3f* t, long time); /* 0x64 */ /* hand: alch62, from func_001FDDE0 */
     virtual bool vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2); /* 0x68 */ /* hand: alch62, from func_001FDEA0 */
     virtual bool vfunc6C(); /* 0x6C */ /* hand: alch9 */
-    virtual void vfunc70(const igMatrix44f* m); /* 0x70 */ /* hand: alch9 */
+    virtual void vfunc70(const igMatrix44f* m); /* 0x70 applyMatrix (avname12): igTransform::applyMatrix hands the matrix here when a source drives the transform; igTransformSequence applies it to every key frame; empty here */ /* hand: alch9 */
     virtual long vfunc74(); /* 0x74 */ /* hand: alch14 */
     virtual long vfunc78(); /* 0x78 */ /* hand: alch14 */
     virtual void vfunc7C(); /* 0x7C */ /* hand: alch9 */
