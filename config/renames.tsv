@@ -5366,3 +5366,6 @@ func_00260E70	ig_ps2_timer_get_nanoseconds	function	aread14	the same clock times
 func_00260FB0	ig_ps2_alarm_insert	function	aread14	inserts an alarm node into the delta list D_0047D880 (word 4 = delay after the previous node); ig_ps2_alarm_set calls it
 func_00261070	ig_ps2_alarm_arm_timer	function	aread14	splits the first alarm's delay * 576 into 0xFFFF rounds (D_0047D768) and T0_COMP, zeroes T0_COUNT, sets the T0_MODE shadow
 vec3_init	__ct__7igVec3fFv	function	typename3	whole body `jr $ra ; move $v0, $a0`: igVec3f's empty inline constructor emitted out of line, the constructor of the 12-byte igVec3f arrays built by __construct_array in game_2D2310 (g_attack_saved_angles) and game_3B1960 (script_op_group_combo_anim); one copy kept by the linker
+# cdraft17, 2026-11-21
+func_00396B30	board_actors_frame_update	function	cdraft17	per frame: stops effect-mark entries (flag 0x800000) of actors no longer live, then per live actor the cell marker (4 per frame), effect mark, attached node, 0x16C timer and colour pulse, and moves/scales the stage entry of actors flagged 0x20000
+func_003AE940	board_cursor_pick_actor	function	cdraft17	sets D_00505222 bit 0 from mode, board flag 4, t, camera mode and pad; then finds the first live board actor 0-26 on the cursor cell, sets g_board_marker.selectedActor and D_00505221 bit 3 (mode 1 also D_00505222 bit 4)

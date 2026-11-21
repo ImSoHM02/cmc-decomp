@@ -107,7 +107,7 @@ s32 script_op_nop_424590_16(void); s32 script_op_nop_424590_17(void); s32 script
 s32 script_op_nop_424590_20(void); s32 script_op_hit_area(void); s32 script_op_hit_areas_init(void); s32 script_op_424610_1(void);
 s32 script_op_424610_2(void); s32 script_op_hit_area_jump_value(void); s32 script_op_hit_area_mask_actors(void); s32 script_op_424610_5(void);
 s32 script_op_panel_call(void); s32 script_op_hit_area_delete(void); s32 script_op_hit_area_select(void); s32 script_op_424610_9(void);
-s32 script_op_hit_area_move_stage_id(void); s32 func_003AE940(void); s32 board_marker_step(void); s32 script_op_board_cam(void);
+s32 script_op_hit_area_move_stage_id(void); void func_003AE940(u8 mode, f32 t); s32 board_marker_step(void); s32 script_op_board_cam(void);
 s32 script_op_board_cam_zoom(void); s32 script_op_cam_restore(void); s32 script_op_board_cam_forget(void); s32 script_op_board_cam_mode_save(void);
 s32 script_op_board_cam_mode_restore(void); s32 geom_tri_push_sphere(void); s32 ray_probe_create(void);
 s32 script_op_exp(void); s32 script_op_exp_award(void);
@@ -899,9 +899,60 @@ extern "C" s32 script_op_hit_area_move_stage_id(void) {
     return 1;
 }
 
-/* Board cursor step (asm only, called by script_op_board_cursor): reads the pad and the cursor cell
- * g_board_marker.cell and sets g_board_marker.selectedActor; not worked out further. */
+typedef struct UnkCursorPad {
+    /* 0x000 */ char pad000[0x100];
+    /* 0x100 */ u16 held;
+} UnkCursorPad;
+extern "C" {
+extern UnkCursorPad *g_pad;
+extern UnkBits8 D_00505221;
+extern UnkBits8 D_00505222;
+}
+
+/* Board cursor actor pick (script_op_board_cursor): bit 0 of D_00505222 is set only for
+ * mode 0 with g_board flag 4 clear, bit 3 of D_00505221 clear, t <= 0, camera mode not 0xD and none of
+ * pad buttons 0x5CF1 held. Unless t > 0, camera mode 0xD or buttons 0xCF1 held, it looks for the first of
+ * board actors 0-26 that is live (flags 1 and 2) on the cursor cell g_board_marker.cell (position / 10);
+ * a hit sets D_00505221 bit 3 (mode 0; mode 1 also D_00505222 bit 4), g_board_marker.selectedActor and
+ * clears D_00505222 bit 0. No hit (or the early exit) clears D_00505221 bit 3. */
+#ifdef NON_MATCHING
+void func_003AE940(u8 mode, f32 t) {
+    s32 i;
+    UnkActor *actor;
+
+    if (mode != 0 || (g_board->flags & 4) || D_00505221.bit3 == 1 || t > 0.0f || g_board->cameraMode == 0xD ||
+        (g_pad->held & 0x5CF1)) {
+        D_00505222.bit0 = 0;
+    } else {
+        D_00505222.bit0 = 1;
+    }
+    if (t > 0.0f || g_board->cameraMode == 0xD || (g_pad->held & 0xCF1)) {
+        D_00505221.bit3 = 0;
+        return;
+    }
+    actor = g_board_actors;
+    for (i = 0; i < 27; i++) {
+        if ((actor->flags & 1) && (actor->flags & 2) && g_board_marker.cell.x == (u8)actor->cur.pos.x / 10 &&
+            g_board_marker.cell.z == (u8)actor->cur.pos.z / 10) {
+            if (mode == 0) {
+                D_00505221.bit3 = 1;
+            } else if (mode == 1) {
+                D_00505222.bit4 = 1;
+                D_00505221.bit3 = 1;
+            }
+            g_board_marker.selectedActor = i;
+            D_00505222.bit0 = 0;
+            break;
+        }
+        actor++;
+    }
+    if (i == 27) {
+        D_00505221.bit3 = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE940);
+#endif
 
 /* Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", board_marker_step);

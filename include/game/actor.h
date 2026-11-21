@@ -201,7 +201,8 @@ struct ActorBase {
     /* 0x164 */ u16 unk164;
     /* 0x166 */ char pad166[2];
     /* 0x168 */ u16 power;
-    /* 0x16A */ char pad16A[6];
+    /* 0x16A */ char pad16A[2];
+    /* 0x16C */ f32 unk16C; /* grows by g_frame_time each frame while the actor is live (func_00396B30) */
     /* 0x170 */ UnkActorSkill skills[1];
     /* 0x178 */ char unk178[0x40];
     /* 0x1B8 */ s32 unk1B8;

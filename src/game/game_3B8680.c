@@ -667,9 +667,93 @@ s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t) {
     return 1;
 }
 
-/* Messages 0x10-0x1C: play and stop sounds (snd_channel_play_scaled, snd_sound_play, snd_sound_stop,
- * snd_channel_stop, snd_queue_command), the sound id from value. */
+extern "C" {
+extern u16 g_sound_channels[5];
+s32 snd_queue_command(u32 command);
+void snd_sound_play(u32 sound, s32 volume);
+s32 snd_sound_stop(u32 sound);
+s32 snd_channel_play_scaled(u32 sound, f32 volume, u8 pan, u16 delay);
+void snd_channel_stop(u32 sound, u16 time);
+}
+
+/* Messages 0x10-0x1C, channel msg - 0x10, the action in the high byte of value's upper half: 0 and 1
+ * play (time 0 or less) or stop the channel's sound g_sound_channels[channel] with velocity value bits 0-7,
+ * pan bits 8-15 and volume bits 16-23 (0xFF: 120); ids from 0x8000 go through snd_channel_play_scaled
+ * (volume / 127) and snd_channel_stop, the rest through snd_sound_play and snd_sound_stop. 0x10 and 0x11
+ * queue command 0x08 (volume byte below 0x80) or 0x09 when time is 0; 0x20 stops the sound. Type 1 and
+ * 0x11 return 0 while g_snd_queue_count is set. */
+#ifdef NON_MATCHING
+s32 anim2d_key_msg_sound(s32 msg, u32 value, s32 time, f32 t) {
+    u8 channel = msg - 0x10;
+    u16 kind = (value >> 16) & 0xFFFF;
+    s32 type = (u8)(kind >> 8);
+    s32 on = time <= 0;
+    s32 first = time == 0;
+
+    switch (type) {
+    case 0:
+    case 1: {
+        u16 sound = g_sound_channels[channel];
+        u8 velocity = value;
+        u8 pan = (u16)value >> 8;
+        u32 volume = (u8)kind;
+
+        if (volume == 0xFF) {
+            volume = 120;
+        }
+        if (on) {
+            if ((type & 1) && g_snd_queue_count != 0) {
+                return 0;
+            }
+            if (sound < 0x8000) {
+                snd_sound_play((sound << 8) | velocity, volume);
+            } else {
+                snd_channel_play_scaled(((sound & 0x7FFF) << 8) | velocity, volume / 127.0f, pan, 0);
+            }
+        } else if (sound < 0x8000) {
+            snd_sound_stop((sound << 8) | velocity);
+        } else {
+            snd_channel_stop((sound << 8) | velocity, 0xFFFF);
+        }
+        break;
+    }
+    case 0x10:
+    case 0x11: {
+        u16 command = value;
+
+        if (on) {
+            if (first) {
+                if ((u8)kind < 0x80) {
+                    snd_queue_command((channel << 16) + 0x08000000 + command);
+                } else {
+                    snd_queue_command((channel << 16) + 0x09000000 + command);
+                }
+            }
+            if ((type & 1) && g_snd_queue_count != 0) {
+                return 0;
+            }
+        }
+        break;
+    }
+    case 0x20: {
+        s8 velocity = (u16)value;
+        u16 sound = g_sound_channels[channel];
+
+        if (on) {
+            if (sound < 0x8000) {
+                snd_sound_stop((sound << 8) | (u8)velocity);
+            } else {
+                snd_channel_stop((sound << 8) | (u8)velocity, 0xFFFF);
+            }
+        }
+        break;
+    }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_sound);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" {

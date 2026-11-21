@@ -96,7 +96,7 @@ u16 actor_card_variant_id(Actor *actor, s32 id);
 s32 actor_element_variant_id_pct(Actor *actor, u16 id, s32 percent);
 u16 actor_element_variant_id(Actor *actor, u16 id);
 void actor_set_level(Actor *actor, s32 level);
-void func_00396840(void);
+void func_00396840(Actor *actor);
 void actor_dim_if_cannot_act(Actor *actor, s32 frames);
 s32 actor_can_act(Actor *actor);
 s32 actor_card_mask_allows(Actor *actor, Actor *other);
@@ -108,14 +108,14 @@ void battle_part_free(s32 index);
 s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3);
 u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag);
 s32 actor_calc_base_stats(void); void actor_set_card(Actor *actor, s32 id, s32 mode);
-void xform_scale_to(void *entry, igVec4f *scale, s32 a2, s32 a3);
+void xform_scale_to(void *entry, void *scale, s32 a2, s32 a3);
  void actor_effect_apply(Actor *actor); s32 actor_set_acted(Actor *actor, s32 on);
 s32 actor_can_use_card_effect(void); s32 actor_can_evolve(Actor *actor); s32 actor_cell_rule_result(Actor *actor); s32 actor_cell_rule_met(Actor *actor);
 s32 battle_side_items_value(u8 side); s32 battle_card_parts_missing(u16 id, u8 side); s32 battle_find_card_combos(void); s32 func_00395040(void);
-s32 actor_effect_mark_update(void); s32 actor_cell_marker_update(Actor *actor); void *actor_node_pulse_color(void *node, Actor *actor); UnkNodeColor *node_cluts_mark_dirty(void *node);
-void actor_refresh_dim(Actor *actor); s32 func_00396B30(void); void actors_clear_marks(void); s32 actor_card_effect_can_target(void);
+s32 actor_effect_mark_update(Actor *actor); s32 actor_cell_marker_update(Actor *actor); void *actor_node_pulse_color(void *node, Actor *actor); UnkNodeColor *node_cluts_mark_dirty(void *node);
+void actor_refresh_dim(Actor *actor); void func_00396B30(void); void actors_clear_marks(void); s32 actor_card_effect_can_target(void);
 s32 actor_card_effect_target_mask(void); s32 actor_card_effect_list_targets(void); s32 actor_card_effect_list_targets_at(void); s32 battle_effect_damage_list(void);
-s32 battle_effect_heal_list(void); void actor_list_foes_on_cells(Actor *actor, u8 *list, u16 *count); s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count); s32 actor_attached_node_update(void);
+s32 battle_effect_heal_list(void); void actor_list_foes_on_cells(Actor *actor, u8 *list, u16 *count); s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count); s32 actor_attached_node_update(Actor *actor);
 s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag);
 
 bool actor_is_idle(Actor *actor);
@@ -1080,11 +1080,11 @@ UnkNodeColor *node_cluts_mark_dirty(void *node) {
     return color;
 }
 extern "C" {
-void func_00396840(void);
+void func_00396840(UnkActor *actor);
 }
 
 /* Empty; func_00396B30 calls it. */
-void func_00396840(void) {
+void func_00396840(UnkActor *actor) {
 }
 
 /* Dims a live actor that actor_can_act refuses: marks it with bit 2 of info byte 0x11 and fades
@@ -1164,10 +1164,68 @@ s32 actor_can_act(Actor *actor) {
     return g_battle_state.players[(u8)owner].points >= (u16)actor->cost;
 }
 
-/* The per-actor visual step of actors_update: scale and position moves, actor_effect_mark_update,
- * actor_cell_marker_update, the colour pulse of actor_node_pulse_color and actor_attached_node_update. Not read in
- * detail. */
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396B30);
+extern "C" {
+extern f32 g_frame_time;
+extern void *_Meta__14igSimpleShader;
+s32 stage_entry_stop_chain(Stage *stage, s32 slot);
+void func_003174C0(void *node, void *meta, void *(*visit)(void *, UnkActor *), UnkActor *arg);
+}
+
+/* Per-frame update of the 32 board actors. While the board shows marks (g_board flags 1 and 2, not
+ * 0x10000) it first stops every effect-mark stage entry (flag 0x800000) whose actor (0x17E) is no longer
+ * live. Then for each live actor not flagged 0x8000: actor_cell_marker_update (at most 4 markers placed
+ * per frame), actor_effect_mark_update, actor_attached_node_update when 0x1B8 is set, the 0x16C timer,
+ * and, unless g_board 0xFD is set, the colour pulse (func_003174C0 with igSimpleShader's meta and actor_node_pulse_color on
+ * its entry's 0xC4 node) while info state bits are set; a live actor flagged 0x20000 has its stage entry moved to its
+ * position offset by the saved pose (y lowered by 3) and scaled to its scale. */
+void func_00396B30(void) {
+    UnkActor *actor = g_board_actors;
+    s32 i;
+    s32 marks = 0;
+    u32 flags = g_board->flags;
+
+    if ((flags & 1) && (flags & 2) && !(flags & 0x10000) && g_stage != NULL) {
+        for (i = 0; i < 256; i++) {
+            StageEntry *entry = g_stage->entries[(u32)i];
+            if (entry != NULL && (entry->flags & 0x800000) && !(g_board_actors[entry->actor17E].flags & 1)) {
+                entry->flags &= ~0x800000;
+                stage_entry_stop_chain(g_stage, i);
+            }
+        }
+    }
+    for (i = 0; i < 32; i++) {
+        if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
+            if (marks < 4) {
+                marks += actor_cell_marker_update(actor);
+            }
+            actor_effect_mark_update(actor);
+            if (actor->unk1B8 != 0) {
+                actor_attached_node_update(actor);
+            }
+            actor->unk16C += g_frame_time;
+            if (g_board->unkFD == 0) {
+                func_00396840(actor);
+                if (actor->info->fields11.state != 0) {
+                    func_003174C0(g_stage->entries[actor->entry]->refC4, _Meta__14igSimpleShader, actor_node_pulse_color, actor);
+                }
+            }
+        }
+        if ((actor->flags & 1) && (actor->flags & 0x20000)) {
+            StageEntry *entry = g_stage->entries[actor->entry];
+            UnkActorVec4 pos = actor->cur.pos;
+            f32 dx = actor->saved.pos.x;
+            f32 dy = actor->saved.pos.y;
+            f32 dz = actor->saved.pos.z;
+
+            pos.x -= dx;
+            pos.y = pos.y + dy - 3.0f;
+            pos.z += dz;
+            xform_move_to(entry, &pos, 0, 0);
+            xform_scale_to(entry, &actor->cur.scale, 0, 0);
+        }
+        actor++;
+    }
+}
 
 #ifdef NON_MATCHING
 /* For each of the 32 actors: a live actor marked with info bit 2 loses the mark and gets the

@@ -967,9 +967,74 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_bonus_stat_diffs
  * script_op_415F10_13 redraws object 9 with it after each change. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_tile_side_bonuses);
 
-/* Screen op: the side values of the cursor cell (board_cell_side_value), one number per side
- * with the edited one marked; script_op_415F10_14 redraws object 8 with it after each change. */
+extern "C" {
+s32 board_cell_side_value(Board *board, s32 index, s32 side);
+extern s16 D_00416C28[6];
+}
+
+/* Screen op: the side values of the cursor cell (board_cell_side_value; script_op_415F10_14 redraws
+ * object 8 with it after each change). Writes 0 when no side is above 0; else 1, then per such side its
+ * element glyph, a position from D_00416C28 (the layout row for 1, 2 or 3 sides) and the value in 3
+ * digits with msg_buf_put_digits_marked at that position shifted by its digit count; then 0xF0 padding
+ * up to three entries. */
+#ifdef NON_MATCHING
+extern "C" void script_op_cell_side_values(MsgBuf *pkt) {
+    u8 sides[8];
+    u8 values[8];
+    s32 cell;
+    s32 i;
+    s32 count;
+    s16 mark;
+
+    count = 0;
+    cell = g_board_marker.cell.x + g_board_marker.cell.z * g_board->grids[g_board->gridIndex]->w;
+
+    for (i = 0; i < 8; i++) {
+        if (board_cell_side_value(g_board, cell, i) > 0) {
+            sides[count] = i;
+            values[count] = board_cell_side_value(g_board, cell, i);
+            count++;
+        }
+    }
+    if (count == 0) {
+        pkt->data[pkt->writePos++] = 0;
+        return;
+    }
+    pkt->data[pkt->writePos++] = 1;
+    for (i = 0; i < count; i++) {
+        switch (count) {
+        case 1:
+            mark = D_00416C28[0];
+            break;
+        case 2:
+            mark = D_00416C28[1 + i];
+            break;
+        case 3:
+            mark = D_00416C28[3 + i];
+            break;
+        }
+        pkt->data[pkt->writePos++] = g_element_glyph[sides[i]];
+        msg_buf_put_u16(pkt, mark);
+        if (values[i] >= 100) {
+            msg_buf_put_digits_marked(pkt, values[i], 3, mark + 3);
+        } else if (values[i] >= 10) {
+            msg_buf_put_digits_marked(pkt, values[i], 3, mark - 3);
+        } else {
+            msg_buf_put_digits_marked(pkt, values[i], 3, mark - 9);
+        }
+    }
+    for (; i < 3; i++) {
+        pkt->data[pkt->writePos++] = 0xF0;
+        msg_buf_put_u16(pkt, 0);
+        pkt->data[pkt->writePos++] = 0xF0;
+        msg_buf_put_u16(pkt, 0);
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_side_values);
+#endif
 
 /* Screen op: the number at 0x02 of the side to play, 3 digits from glyph 0x70. */
 s32 func_00345340(MsgBuf *pkt) {
