@@ -638,8 +638,18 @@ s32 snd_voice_song_fill(SndSong *song) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_song_fill);
 #endif
 
-/* Per-frame work on the queued loads counted by g_snd_load_count, sending driver commands
- * (snd_rpc_call). Not yet read in detail. */
+/* Sends the queued sound loads to the IOP in DMA chunks, one step a call on the frames where the
+ * frame count D_00493378 % 3 is 2 (snd_update calls it each frame). It works on the first used
+ * slot of g_snd.loads (snd_load_queue_add), whose word 0 holds a state in its low halfword and a
+ * driver command in its high one; the other words are the total size (0x04), the bytes sent
+ * (0x08), the EE source (0x0C), the IOP destination (0x10) and a word moved with them (0x14).
+ * - State 2: once sceSifCheckStatRpc finds g_snd_rpc_client idle, adds the last chunk's size to
+ *   0x08, 0x0C and 0x14 and drops to state 1.
+ * - State 1: fills the sceSifDmaData at D_004FD830 (source, destination, size at most 0x10000,
+ *   mode 0), runs FlushCache(0) and sceSifSetDma and waits on sceSifDmaStat; the slot is freed
+ *   (g_snd_load_count less one) when 0x14 is -1 or the size is all sent, else it goes to state 2.
+ *   A non-zero command is then sent with snd_rpc_call(command, slot, 1).
+ * - Any other state frees the slot. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD830);
 
 /* Adds a load to the first free one of the eight load slots of g_snd (word 0 non-zero marks a
