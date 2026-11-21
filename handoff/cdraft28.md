@@ -1,18 +1,18 @@
 # cdraft28 hand-off (2026-11-22)
 
-Guarded: board_top_view_enter (game_39B9F0, 240 diff of 396 words; equiv OK, behav SOFT on
-stack addresses). Unit prototype now `igRef<igObject> board_actor_squares_create(s32 mode)`; the
-leave's extern "C" block moved above the enter; `game/scene.h` and `game/track.h` included.
-Its row (hard-functions.md, last rows) lists the causes: igRef temporaries below the colours,
-per-byte colour copy with `&color.a` in a2, a dead `sll` copy (difference 19), actor loop s0/s1.
-A static inline for the four colour loops fixes the stack (232, `build/cdraft28/e8.txt`, not
-committed): asked for a ruling.
-Guarded: ai_rate_damage_effect (game_3BC880, cdraft27's d5) with a gate_known entry (fp
-4d154d17e898); equiv KNOWN, behav OK.
+Guarded (rows in hard-functions.md, last three rows and 1131):
+- board_top_view_enter (game_39B9F0, 240 diff of 396 words; equiv OK, behav SOFT on stack
+  addresses). Prototype now `igRef<igObject> board_actor_squares_create(s32 mode)`; the leave's
+  extern "C" block moved above the enter; `game/scene.h`, `game/track.h` included. A static
+  inline for the four colour loops fixes the stack (232, `build/cdraft28/e8.txt`, not committed):
+  asked for a ruling. The `Stage_entry` inline changes nothing (the dead `sll` is difference 19).
+- ai_rate_damage_effect (game_3BC880, cdraft27's d5) with a gate_known entry (fp 4d154d17e898).
+- script_op_board_slot_track_setup (game_2CB350, 189 diff; equiv NOTE, behav OK): `s32 slot`,
+  `s32 rangeEnd`, `Board_isValid`. Left: a seventh saved register (mode/fallback colour).
 Open targets, in order:
-1. board_top_view_enter after the helper ruling: the colour copy, then the actor loop's colour.
-2. pick.py from script_op_board_slot_track_setup on (script_threads_run, ai_plan_same_card_attacks,
-   msg_buf_put_number_capped ... follow); not started.
-3. Rows 1125-1131 Next cells (entry_spawn's s0/s1 swap waits on its twin entry_copy, which has
-   no fix yet; entry_track_setup id truncation): not tried.
+1. pick.py after script_op_board_slot_track_setup: script_threads_run, ai_plan_same_card_attacks,
+   msg_buf_put_number_capped, msg_text_height (maybe 19) ...
+2. board_top_view_enter after the helper ruling: then the per-byte colour copy and actor loop.
+3. Row 1129 (entry_track_setup): if/else chain and id-before-mask both 152, the switch stays.
+   Row 1128 (entry_spawn) waits on its twin entry_copy's colour fix.
 Scripts: build/cdraft28/ (t.sh, ins.py, row.py, getblk.py; R = this worktree).

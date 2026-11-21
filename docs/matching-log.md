@@ -9260,3 +9260,4 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 
 - board_top_view_enter (game_39B9F0): guarded draft, 240 diff (396 words); stack layout (the igRef temporaries sit below the colours in the game), the per-byte colour copy, a dead `sll` copy (difference 19) and the actor loop's colour. A static inline for the colour loops gives 232 (needs a ruling). equiv OK, behav SOFT (stack addresses).
 - ai_rate_damage_effect (game_3BC880): cdraft27's d5 guarded with a gate_known entry (rulings cdraft26, cdraft27); equiv KNOWN, behav OK.
+- script_op_board_slot_track_setup (game_2CB350): guarded draft, 189 diff (253 vs 252 words); `s32 slot` (the game keeps `slot >= 0`) and `s32 rangeEnd` (converted signed); a seventh saved register left. equiv NOTE, behav OK. script_op_entry_track_setup: the row's two Next tries both 152 (kept the switch).
