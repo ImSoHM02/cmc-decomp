@@ -11,8 +11,9 @@ reason is printed); asm/ is left alone and configure.py splits.
 A pure rename:
 - every input but config/symbol_addrs.txt has the same bytes, and splat is the same version;
 - config/symbol_addrs.txt has the same symbol lines in the same order, each with the same
-  address and the same text after the `;` (attributes); only names differ. Lines added after
-  them are allowed when each gives a name to an address that had a splat name: `NAME = 0xA;
+  address and the same text after the `;` (attributes), in the same order; only names differ.
+  Lines added among them (anywhere since tools9, at the end before) are allowed when each gives
+  a name to an address that had no line and a splat name: `NAME = 0xA;
   // type:func` where config/functions_seed.txt has `0xA` as `// type:func` (splat's name was
   func_A), or `NAME = 0xA;` with no attributes for D_A at an address no symbol file names.
   Full-line comments are ignored (splat ignores them). A removed line is allowed as the
@@ -32,7 +33,8 @@ A pure rename:
 In place: each asm/ file is tokenized (`"quoted"` or `[A-Za-z_$][\\w$]*`, as names cannot hold
 `.`) and old names are replaced as whole tokens; asm/nonmatchings and asm/matchings files
 named after an old name are renamed; in config/undefined_*_auto.txt the name before ` = ` is
-replaced (a removed function line's `func_A = 0xA;` leaves undefined_funcs_auto.txt). Unchanged
+replaced (a removed function line's `func_A = 0xA;` leaves undefined_funcs_auto.txt), and in
+linker/main.ld the name of a `NAME = .;` line (tools/split.py's `defined:True` symbols). Unchanged
 files are not written (their mtimes stay, as after configure.py's split).
 """
 import json
@@ -55,6 +57,7 @@ ADDED_FUNC = set()  # addresses of func_ names given a new line (undefined_funcs
 NEW_NAMES = set()  # the names of the new symbol lines
 REMOVED_DATA = {}  # name of a removed data line -> (address, declared size or None); apply() checks splat's label
 TEXT = (0x100000, 0x3D8748)  # the code addresses a jump table's words hold
+LD_ASSIGN = re.compile(r"(?m)^(\s+)([A-Za-z_$][\w$]*)( = \.;)$")
 DATA_LINE = re.compile(rb"^\s*/\* [0-9A-F]+ ([0-9A-F]{8})(?: [0-9A-F]+)? \*/")
 
 
@@ -199,7 +202,14 @@ def rename_map(old, new):
         o = [x for x in o if x[1] in naddr]
     if len(n) < len(o):
         raise NotRename("symbol lines removed")
-    for (on, oa, orest), (nn, na, nrest) in zip(o, n):
+    # tools9: an added line can sit anywhere, not only after the old lines: the lines at old
+    # addresses must be the old ones in their order, and the rest are the added ones
+    oaddr = {a for _, a, _ in o}
+    kept = [x for x in n if x[1] in oaddr]
+    added = [x for x in n if x[1] not in oaddr]
+    if len(kept) != len(o):
+        raise NotRename("symbol lines removed, or a second line for an address")
+    for (on, oa, orest), (nn, na, nrest) in zip(o, kept):
         if oa != na or orest != nrest:
             raise NotRename(f"symbol line changed beyond its name: {nn}")
         if on != nn:
@@ -210,7 +220,7 @@ def rename_map(old, new):
     seeded = None
     vu1 = ROOT / "config" / "vu1_symbols.txt"
     other = {a for _, a, _ in sym_lines(vu1.read_text(encoding="utf-8"))} if vu1.exists() else set()
-    for nn, na, nrest in n[len(o):]:
+    for nn, na, nrest in added:
         if na in known or na in REMOVED_FUNC:
             raise NotRename(f"added line for an address with a line: {nn}")
         if nrest == FUNC_ATTR:
@@ -329,6 +339,13 @@ def apply(names, dry):
                 out.insert(at, line)
         if out != lines:
             und.append((f, "".join(out)))
+    # tools9: tools/split.py assigns a `defined:True` symbol in linker/main.ld (`NAME = .;`)
+    ld = ROOT / "linker" / "main.ld"
+    if ld.exists():
+        text = ld.read_bytes().decode("utf-8")
+        new_ld = LD_ASSIGN.sub(lambda m: m.group(1) + names.get(m.group(2), m.group(2)) + m.group(3), text)
+        if new_ld != text:
+            und.append((ld, new_ld))
     if dry:
         return len(writes), len(moves), len(und)
     for f, data in writes:
@@ -350,7 +367,7 @@ def main():
     except NotRename as e:
         print(f"split_rename: not a pure rename ({e})")
         sys.exit(3)
-    print(f"split_rename: {len(names)} names renamed in place: {w} asm files rewritten, {m} renamed, {u} undefined_*_auto files")
+    print(f"split_rename: {len(names)} names renamed in place: {w} asm files rewritten, {m} renamed, {u} undefined_*_auto or linker files")
 
 
 if __name__ == "__main__":
