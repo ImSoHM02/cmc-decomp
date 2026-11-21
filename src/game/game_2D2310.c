@@ -1318,14 +1318,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_parts_reset_starting_
  * stats through a stack actor. */
 #ifdef NON_MATCHING
 s32 script_op_card_list_sort(void) {
-    u8 buffer[0x268];
-    Actor *actor = (Actor *)buffer;
+    UnkTempActor temp;
+    Actor *actor = (Actor *)&temp;
     u8 *op;
     u8 i;
 
-    __ct__9ActorBaseFv(buffer);
-    __ct__7IntListFv(&actor->list);
-    actor->info = (ActorInfo *)(buffer + 0x240);
+    __ct__9ActorBaseFv((u8 *)&temp);
+    __ct__7IntListFv(temp.list);
+    temp.info = &temp.infoData;
     op = g_script_data.code + g_script_data.pos;
     if (*op < 0x80) {
         u8 count = 0;
@@ -1406,7 +1406,7 @@ s32 script_op_card_list_sort(void) {
     sort_read_u8(D_004933B0 + 1);
     sort_free();
     g_script_data.pos += 1;
-    __dt__7IntListFv(&actor->list, -1);
+    __dt__7IntListFv(temp.list, -1);
     return 1;
 }
 #else
@@ -1715,13 +1715,13 @@ s32 script_op_actor_read_card(void) {
 /* script_op_card_list_sort for the 50 battle items: lists the present ones in D_004933B0 and sorts them. */
 #ifdef NON_MATCHING
 s32 script_op_item_list_sort(void) {
-    u8 buffer[0x268];
-    Actor *actor = (Actor *)buffer;
+    UnkTempActor temp;
+    Actor *actor = (Actor *)&temp;
     s32 i;
 
-    __ct__9ActorBaseFv(buffer);
-    __ct__7IntListFv(&actor->list);
-    actor->info = (ActorInfo *)(buffer + 0x240);
+    __ct__9ActorBaseFv((u8 *)&temp);
+    __ct__7IntListFv(temp.list);
+    temp.info = &temp.infoData;
     if (g_script_data.code[g_script_data.pos] < 0x80) {
         s32 count = 0;
 
@@ -1783,7 +1783,7 @@ s32 script_op_item_list_sort(void) {
     sort_read_u8(D_004933B0);
     sort_free();
     g_script_data.pos += 1;
-    __dt__7IntListFv(&actor->list, -1);
+    __dt__7IntListFv(temp.list, -1);
     return 1;
 }
 #else

@@ -70,7 +70,9 @@ typedef struct BoardGrid {
 
 /* An 8-byte timed record of the board (128 at 0xFE): script_op_board_timers_step counts them down
  * and hands the value of the first one at zero to the script (game_3AC190's fields; game_35A5E0
- * clears `used`). */
+ * clears `used`). script_op_board_timer_add_card (game_3A63C0's BoardTimerCard view) writes bits 1-10
+ * as two 5-bit cell fields through one halfword, and halfwords at 2, 4 and 6 (card, record,
+ * power); moving these fields to that u16 layout needs each byte-reading user checked first. */
 typedef struct BoardTimer {
     /* 0x00 */ u8 used : 1;
     /* 0x00 */ u8 unk0_1 : 7;

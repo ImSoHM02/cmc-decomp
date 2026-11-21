@@ -7,6 +7,8 @@
 #include "alchemy/igLightAttr.h"
 #include "alchemy/igLightStateAttr.h"
 #include "alchemy/igAttrSet.h"
+#include "alchemy/igLightSet.h"
+#include "alchemy/igLightList.h"
 
 /* A light of the game's light set g_light_set (0x48 bytes): the colour animated towards its
  * target and the Alchemy attribute that receives it. Flag 4: the two attributes belong to
@@ -44,19 +46,13 @@ typedef struct EntryLight {
     EntryLight();
 } EntryLight;
 
-/* An object of the light set with an attribute list at 0x1C (lightset_remove_light). */
-class UnkLitObject : public igObject {
-public:
-    /* 0x08 */ char pad08[0x14];
-    /* 0x1C */ void *list1C;
-};
-
 /* A stage entry's light set (0x60 bytes, StageEntry.lights; constructor lightset_init,
- * destructor lightset_delete): eleven object references, eleven scene nodes and two lights
+ * destructor lightset_delete): eleven igLightSet nodes (made by lightset_init, their _lights take
+ * each light's igLightAttr), eleven scene nodes and two lights
  * (lightset_set_light makes them, lightset_remove_light drops one; game_337FF0 deletes the set
  * once both are gone). Not game_3239B0's 64-slot set of g_light_set. */
 typedef struct EntryLightSet {
-    /* 0x00 */ igRef<UnkLitObject> refs[11];
+    /* 0x00 */ igRef<igLightSet> refs[11];
     /* 0x2C */ igRef<igAttrSet> nodes[11]; /* their _attributes take the lights' state (lightset_set_light) */
     /* 0x58 */ EntryLight *lights[2];
 } EntryLightSet;

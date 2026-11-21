@@ -727,7 +727,10 @@ extern "C" s32 script_op_effect_damage(void) {
  * card id, the card record id and the power), runs board_timer_step on it, and makes the actor
  * the one entry of the list D_004933B0 (menu.count 1). Returns 1. */
 #ifdef NON_MATCHING
-/* game_3A63C0's view of a board timer record as a placed card's marker. */
+/* game_3A63C0's view of a board timer record (board.h BoardTimer) as a placed card's marker.
+ * Same bits as BoardTimer (its count is `sub`, bits 11-15), but cellX/cellZ span bits 1-10 and
+ * the game reads and writes them as one halfword (lhu/sh at 0xFE), which BoardTimer's u8 fields
+ * (unk0_1:7, unk1_0:3) cannot; its other users are not yet checked against the u16 form (typename8). */
 typedef struct BoardTimerCard {
     /* 0x0 */ u16 used : 1;
     /* 0x0 */ u16 cellX : 5;
