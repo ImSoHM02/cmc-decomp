@@ -37,8 +37,11 @@ function, it does not rule it out. Rules, each on the target alone:
        `b` and its slot, and the branch's own block at an 8-aligned label padded by a `nop`
        (gamefree8's `hit_area_build`; without the padded label the build's compiler leaves the
        slot empty too: `snd_cmd_song`, `movie_read_pump`, `script_op_light_remove`, exact).
+  12   an address-taken byte parameter stored whole and read signed: `sw $aN/$tN, X($sp)`, later
+       `lb r, X($sp)` (`track_set_alpha`; 2.3 stores `sb` at X+3 and reads `lbu`).
 Tried and dropped (fire on exact functions): 14 as `lbu` at o+3, o+2, o+1, o from one base
-(`script_op_script_select` reads its bytes that way, exact; `colornode_set_color` reads 0..3).
+(`script_op_script_select` reads its bytes that way, exact; `colornode_set_color` reads 0..3);
+21 as `mtc1`, `nop`, then an instruction not reading the register (7 exact functions).
 """
 import argparse
 import re
@@ -51,7 +54,7 @@ ASM = ROOT / "asm"
 SRC = ROOT / "src" / "game"
 TSV = ROOT / "build" / "kindscan.tsv"
 KINDS_TSV = ROOT / "docs" / "hard-kinds.tsv"
-DIFFS = ["16", "19", "20", "22", "25", "15", "34", "33b"]
+DIFFS = ["16", "19", "20", "22", "25", "15", "34", "33b", "12"]
 # Advisory rules: the shape is the difference's, but the build's compiler also gives it in an exact
 # function (listed), so a hit marks a function, it does not rule it out. The rest are strict.
 ADVISORY = {"19": {"script_resolve_ref"}}
@@ -319,7 +322,20 @@ def d33b(ins, lab):
     return n
 
 
-RULES = {"16": d16, "19": d19, "20": d20, "22": d22, "25": d25, "15": d15, "34": d34, "33b": d33b}
+ARGREGS = {"$a0", "$a1", "$a2", "$a3", "$t0", "$t1", "$t2", "$t3"}
+
+
+def d12(ins, lab):
+    stored, n = set(), 0
+    for i in ins:
+        if i.op == "sw" and len(i.args) == 2 and i.args[0] in ARGREGS and i.args[1].endswith("($sp)"):
+            stored.add(i.args[1])
+        elif i.op == "lb" and len(i.args) == 2 and i.args[1] in stored:
+            n += 1
+    return n
+
+
+RULES = {"16": d16, "19": d19, "20": d20, "22": d22, "25": d25, "15": d15, "34": d34, "33b": d33b, "12": d12}
 
 
 def scan_file(path):
@@ -387,7 +403,8 @@ SELFTEST = {"16": ["__ct__5StageFv", "ai_crit23_value", "ai_weigh_attack_criteri
             "20": ["script_op_416100_5", "layer2d_unit_set_flags"],
             "15": ["anim2d_key_msg_color"],
             "34": ["script_op_settings_menu", "script_op_ring_choice", "script_op_side1_choice"],
-            "33b": ["hit_area_build"]}
+            "33b": ["hit_area_build"],
+            "12": ["track_set_alpha"]}
 
 
 def main():

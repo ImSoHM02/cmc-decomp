@@ -819,6 +819,28 @@ python tools/openwork.py         # reads build/report.json, else the newest buil
 It takes a few seconds. `--report FILE` names the objdiff report and `--tsv FILE` writes every
 extracted entry with its state, closed ones included, for checking the extraction by hand.
 
+## Picking functions that can be exact
+
+Some targets show an open known compiler difference (matching-notes "Known compiler
+differences") in their assembly alone, so no C can make them exact. `tools/kindscan.py` finds
+those before anyone drafts:
+
+```
+python tools/kindscan.py                # asm and guarded game functions that show one: "UNIT NAME STATE 16:1 ..."
+python tools/kindscan.py NAME...        # these functions, exact ones too
+python tools/kindscan.py --report       # also writes build/kindscan.tsv (every function)
+python tools/kindscan.py --measure      # hits per difference on exact functions and on hard-kinds rows
+python tools/kindscan.py --selftest     # the list's named functions hit; no exact function hits a strict rule
+python tools/pick.py [-n 25] [--all]    # smallest asm-only functions with no row and no log mention
+python tools/hardkind.py --scan         # rows the rules leave `unknown` take the scan's difference
+```
+
+It covers 12, 15, 16, 19, 20, 22, 25, 33b and 34; each rule is in the script's docstring. A
+strict rule fires on none of the 2128 exact functions. `pick.py` leaves out the functions a strict
+rule hits (`--all` lists them, tagged `skip 16:1`). Rule 19 is advisory, because the build's
+compiler leaves the same dead copy in `script_resolve_ref`: `pick.py` keeps those functions and
+tags them `maybe 19:N`. Run `--selftest` after changing a rule.
+
 ## Prose check
 
 `tools/proselint.py` reads the comments of `src/` and `include/` and the Markdown of `docs/` and
