@@ -32,8 +32,8 @@ public:
     virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e) = 0; /* 0x88: ray test over the prims (func_001D5100 per triangle) */ /* hand: alch54 */
     virtual igResult vfunc8C(igVec3fList* list) = 0; /* 0x8C pure: copies a list of igVec3f into the vertex array through its slot 0x90 */ /* hand: toolsfix4, rename10 */
     virtual igResult vfunc90(igVec3fList* list) = 0; /* 0x90 pure: copies a list of igVec3f into the vertex array through its slot 0x84 */ /* hand: toolsfix4, rename10 */
-    virtual bool vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) = 0; /* 0x94 (igGeometryAttr1_5: 0x110EF0) */ /* hand: alch126; igref3: returns true */
-    virtual void vfunc98(int index, unsigned int length) = 0; /* 0x98 sets strip length index (hand: sig6, from igGeometryAttr1_5::vfunc4C) */
+    virtual bool vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) = 0; /* 0x94 (igGeometryAttr1_5: 0x110EF0) */ /* hand: alch126; igref3: returns true; avname6 row: setPrimitives (primType, numPrims, offset) */
+    virtual void vfunc98(int index, unsigned int length) = 0; /* 0x98 sets strip length index (hand: sig6, from igGeometryAttr1_5::vfunc4C); avname6 row: setPrimLength, the setter of 0x9C getPrimLength */
     virtual unsigned int getPrimLength(int index); /* 0x9C (0x110AD0) */ /* hand: alch5, vtab8 */
     virtual int vfuncA0() = 0; /* 0xA0 pure: vertex count the primitives use */ /* hand: toolsfix4, rename10 */
     virtual igRef<igPrimLengthArray> vfuncA4() = 0; /* 0xA4 */ /* hand: alch12 */

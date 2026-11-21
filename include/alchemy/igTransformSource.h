@@ -15,7 +15,7 @@
 class igTransformSource : public igObject {
 public:
     IG_DECLARE_META(igTransformSource)
-    virtual bool vfunc54(igMatrix44f& m, long time) = 0; /* 0x54 */ /* hand: alch9 */
+    virtual bool vfunc54(igMatrix44f& m, long time) = 0; /* 0x54 */ /* hand: alch9; avname6 row: getMatrix (fills m with the matrix at time; igTransformSequence1_5 wraps the time by play mode) */
     virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 */ /* hand: matrix1; extra int* (alch62: 1_5 slot 0x5C passes &_lastTime) */
     virtual bool vfunc5C(igQuaternionf* q, long time); /* 0x5C */ /* hand: alch62, from func_001FDE50 */
     virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 */ /* hand: alch62, from func_001FDF20 */

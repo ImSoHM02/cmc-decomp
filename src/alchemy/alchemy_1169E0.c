@@ -33909,15 +33909,15 @@ igResult igPsx2Semaphore::vfunc78() {
     return iSignalSema(_semaID) >= 0 ? D_0042B270 : D_0042B278;
 }
 
-/* Takes the semaphore: with wait, blocks in WaitSema between func_0018BA60 and func_0018BAA0 on
+/* Takes the semaphore: with block set, waits in WaitSema between func_0018BA60 and func_0018BAA0 on
    the current igPsx2Thread; without, only polls (PollSema). Fails on a kernel error or without a
    semaphore. */
-igResult igPsx2Semaphore::vfunc7C(bool wait) {
+igResult igPsx2Semaphore::vfunc7C(bool block) {
     if (_semaID == -1) {
         return D_0042B278;
     }
     int result;
-    if (wait) {
+    if (block) {
         igPsx2Thread* thread = (igPsx2Thread*)D_00470B30->vfunc54();
         func_0018BA60(thread);
         result = WaitSema(_semaID);
