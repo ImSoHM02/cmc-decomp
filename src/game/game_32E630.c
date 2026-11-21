@@ -13,6 +13,7 @@
 #include "game/battle.h"
 #include "game/stage.h"
 #include "alchemy/igNode.h"
+#include "alchemy/igNodeList.h"
 #include "alchemy/igGraphPath.h"
 #include "alchemy/igMetaObject.h"
 #include "alchemy/igColorAttr.h"
@@ -133,14 +134,6 @@ inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
     state->_light = attr;
 }
 
-/* The node list ig_node_list_instantiate_from_pool makes: a count at 0x08 and the nodes at 0x10. */
-typedef struct UnkSceneList {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ s32 count;
-    /* 0x0C */ char pad0C[4];
-    /* 0x10 */ UnkSceneNode **nodes;
-} UnkSceneList;
-
 /* A 4-byte result returned by value (func_0015B640). */
 typedef struct UnkStatus {
     s32 value;
@@ -222,10 +215,10 @@ void resume__9AnimTrackFv(AnimTrack *track);
 UnkAnimState *anim_track_last_state(AnimTrack *track);
 s32 anim_track_start(AnimTrack *track, s32 index, s64 time, s64 blend);
 bool func_001FF3B0(UnkAnim *combiner, igAnimation *animation, s32 combineMode, s32 transitionMode, s32 status, s32 *priorities, bool nextPriority, s64 blendDuration, f32 startRatio, f32 endRatio, s64 startTime);
-UnkSceneList *func_00337F00(StageEntry *scene, UnkNodeRef *ref);
-UnkSceneList *ig_node_list_instantiate_from_pool(s32 arg0);
-void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
-void scene_lighting_off(StageEntry *scene, UnkSceneList *list);
+igNodeList *func_00337F00(StageEntry *scene, UnkNodeRef *ref);
+igNodeList *ig_node_list_instantiate_from_pool(s32 arg0);
+void func_00337A60(UnkSceneNode *node, igNodeList *list, u32 flags);
+void scene_lighting_off(StageEntry *scene, igNodeList *list);
 s32 attrlist_remove_type(UnkSceneNode *node, void *meta);
 void attrlist_add_material_mode(UnkSceneNode *node, s32 mode);
 igLightStateAttr *stage_light_off_state(Light *light);
@@ -1401,11 +1394,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
  * node's first parent, holding the global light's state (stage_light_off_state on the first light of
  * g_light_set) and the scene's first light's state at 0x38, made on first use and pointed at
  * that light (the inline form of stage_light_off_state). */
-void scene_lighting_off(StageEntry *scene, UnkSceneList *list) {
+void scene_lighting_off(StageEntry *scene, igNodeList *list) {
     s32 i;
 
-    for (i = 0; i < list->count; i++) {
-        UnkSceneNode *node = list->nodes[i];
+    for (i = 0; i < list->_count; i++) {
+        UnkSceneNode *node = (UnkSceneNode *)list->get(i);
         igLightStateSet *set;
         EntryLight *light;
         igLightStateAttr *global;
@@ -1434,15 +1427,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_lighting_off);
 /* Builds a scene's render list for the object in `ref` (func_00337A60 fills it with the
  * scene's flags); when the list's first node is the object itself, `ref` moves on to the
  * object's first parent (igNode's getParent, slot 0x58). */
-UnkSceneList *func_00337F00(StageEntry *scene, UnkNodeRef *ref) {
+igNodeList *func_00337F00(StageEntry *scene, UnkNodeRef *ref) {
     UnkSceneNode *parent;
-    UnkSceneList *list = ig_node_list_instantiate_from_pool(0);
+    igNodeList *list = ig_node_list_instantiate_from_pool(0);
 
     D_00503280 = 1;
     func_00337A60(ref->_ptr, list, scene->flags);
-    if (list->count != 0) {
+    if (list->_count != 0) {
         scene_lighting_off(scene, list);
-        if (list->nodes[0] == ref->_ptr) {
+        if ((UnkSceneNode *)list->get(0) == ref->_ptr) {
             parent = ref->_ptr->getParent(0);
             if (parent != NULL) {
                 UnkNodeRef::addRef(parent);
