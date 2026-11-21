@@ -38,4 +38,8 @@ typedef struct Pads {
     /* 0x2B8 */ igRef<igObject> ref;
 } Pads;
 
+/* game_init passes &g_pads and g_controller_mgr (a0, a1); the body ignores both and reads the
+ * globals, keeping the manager in g_pads.ref (D_00486808). */
+extern "C" void pads_hold_controllers(Pads *pads, igObject *controllers);
+
 #endif

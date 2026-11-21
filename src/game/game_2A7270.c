@@ -1215,7 +1215,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA810);
 
 /* Holds g_controller_mgr in D_00486808 (the inlined smart pointer assignment) and sets flag 6 of
  * g_pads (pads_set_flags). */
-extern "C" void pads_hold_controllers(void) {
+extern "C" void pads_hold_controllers(Pads *pads, igObject *controllers) {
     igObject *object = g_controller_mgr;
     igObject *old;
 
