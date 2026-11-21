@@ -5649,3 +5649,4 @@ script_op_424660_12	script_op_side_exp_commit	function	cdraft19	step 0 adds each
 func_002B3B80	camera_node_orbit	function	cdraft20	camera_node_update mode 5: moves the node to its look-at point plus (0, 0, -distance) turned by its angles (xform_move_to), then aims it along the angles' direction (func_001DAFD0), or builds the matrix from the rotation when two direction components are zero
 # cdraft21, 2026-11-21
 script_op_4594B0_51	script_op_parts_list_by_element	function	cdraft21	lists the free part records of the cards whose element is g_actor_set.menu.values[0] into g_part_list in rows of five, padded with 0xFFFF to a page of 30 rows, sets menu.count and fits menu.index
+script_op_4243C0_42	script_op_board_timer_add_card	function	cdraft21	when actor 0xFE card form has type 6, fills the first free board timer record from it (cell, card, record, power), runs board_timer_step and lists the actor alone in D_004933B0

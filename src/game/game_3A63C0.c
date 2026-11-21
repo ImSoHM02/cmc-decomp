@@ -722,7 +722,48 @@ extern "C" s32 script_op_effect_damage(void) {
     return 1;
 }
 
+/* Script opcode: when the card form of actor code 0xFE's card record has type 6, takes the first
+ * free board timer record (of 128), fills it from the actor (its cell, the form's unk0B_0 * 2, the
+ * card id, the card record id and the power), runs board_timer_step on it, and makes the actor
+ * the one entry of the list D_004933B0 (menu.count 1). Returns 1. */
+#ifdef NON_MATCHING
+/* game_3A63C0's view of a board timer record as a placed card's marker. */
+typedef struct BoardTimerCard {
+    /* 0x0 */ u16 used : 1;
+    /* 0x0 */ u16 cellX : 5;
+    /* 0x0 */ u16 cellZ : 5;
+    /* 0x0 */ u16 sub : 5;
+    /* 0x2 */ u16 card;
+    /* 0x4 */ u16 record;
+    /* 0x6 */ u16 power;
+} BoardTimerCard;
+extern "C" void board_timer_step(Board *board, BoardTimer *timer);
+extern "C" s32 script_op_4243C0_42(void) {
+    s32 i = 0;
+    Actor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
+
+    if (D_0041AB90[Actor_cardRecordId(actor)].type == 6) {
+        for (i = 0; i < 0x80; i++) {
+            if (!g_board->timers[i].used) {
+                ((BoardTimerCard *)&g_board->timers[i])->used = 1;
+                ((BoardTimerCard *)&g_board->timers[i])->cellX = actor->cur.pos.x / 10.0f;
+                ((BoardTimerCard *)&g_board->timers[i])->cellZ = actor->cur.pos.z / 10.0f;
+                ((BoardTimerCard *)&g_board->timers[i])->sub = D_0041AB90[Actor_cardRecordId(actor)].unk0B_0 * 2;
+                ((BoardTimerCard *)&g_board->timers[i])->card = actor->info->id;
+                ((BoardTimerCard *)&g_board->timers[i])->record = Actor_cardRecordId(actor);
+                ((BoardTimerCard *)&g_board->timers[i])->power = actor->power;
+                break;
+            }
+        }
+        board_timer_step(g_board, &g_board->timers[i]);
+        D_004933B0[0] = actor_resolve_code(0xFE, 0);
+        g_actor_set.menu.count = 1;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_42);
+#endif
 
 #ifdef NON_MATCHING
 /* Script opcode: jumps by op[0..1] when the cursor cell g_board_marker.cell has
