@@ -5645,3 +5645,5 @@ vfunc124__12igMemoryPoolFUsPUiPPvPUsUiPCcPCcPCcii	allocBlocksTracked__12igMemory
 vfunc128__12igMemoryPoolFUiPPvUiPCcPCcPCcii	freeBlocksTracked__12igMemoryPoolFUiPPvUiPCcPCcPCcii	function	avname3	igMemoryPool slot 0x128: 0xEC freeBlocks with one type 3 event record for the whole list (slot 0xF8)
 # cdraft19, 2026-11-21
 script_op_424660_12	script_op_side_exp_commit	function	cdraft19	step 0 adds each live actor's 0x15C share (script_op_side_level_sum_transfer) to its exp; step 1 plays sound 0x700 and refreshes panels 8/9 when the side's first actor has 100 exp or more
+# cdraft20, 2026-11-21
+func_002B3B80	camera_node_orbit	function	cdraft20	camera_node_update mode 5: moves the node to its look-at point plus (0, 0, -distance) turned by its angles (xform_move_to), then aims it along the angles' direction (func_001DAFD0), or builds the matrix from the rotation when two direction components are zero

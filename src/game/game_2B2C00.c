@@ -398,9 +398,81 @@ extern "C" void camera_node_aim(CamNode *cam) {
     cam->flags &= ~0x10;
 }
 
-/* Mode 5 of camera_node_update: moves the node (xform_move_to, math_angles_to_direction and matrix
- * work); what the mode is for is not known yet. */
+extern "C" {
+void func_001D9A20(igMatrix44f *matrix);
+igResult func_001DB2E0(igMatrix44f *dst, igMatrix44f *src);
+void func_001D9B90(igMatrix44f *out, const igMatrix44f *a, const igMatrix44f *b);
+void func_001DA0F0(igMatrix44f *matrix, const igVec3f *v);
+void func_001DA810(igMatrix44f *matrix, const igVec3f *axis, f32 angle);
+void func_001DBCE0(igQuaternionf *q, f32 x, f32 y, f32 z);
+void func_001DC3C0(igQuaternionf *out, const igQuaternionf *a, const igQuaternionf *b);
+void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
+void *xform_move_to(CamNode *node, igVec4f *pos, s32 time, s32 mode);
+void math_angles_to_direction(igVec4f *out, igVec4f *angles);
+}
+
+#ifdef NON_MATCHING
+/* Mode 5 of camera_node_update: orbits the node about its look-at point. Turns the point
+ * `distance` behind it by the node's angles, moves the node there (xform_move_to), then builds
+ * its matrix: a look-at along the angles' direction, or, when two of the direction's components
+ * are zero, the rotation matrix moved to the position, turned half a circle and inverted. */
+extern "C" void func_002B3B80(CamNode *cam) {
+    igQuaternionf turns[3];
+    igQuaternionf q;
+    igMatrix44f m;
+    igMatrix44f rot;
+    igVec4f offset;
+    igVec4f dir;
+    igVec4f angles;
+    igVec3f up;
+    igVec3f pos;
+    igVec3f eye;
+    igVec3f look;
+
+    offset.x = 0.0f;
+    offset.y = 0.0f;
+    offset.z = -cam->cur.distance;
+    offset.w = 1.0f;
+    func_001DBCE0(&turns[0], 0.0f, 0.0f, cam->cur.pose.t.rot.z);
+    func_001DBCE0(&turns[1], cam->cur.pose.t.rot.x, 0.0f, 0.0f);
+    func_001DBCE0(&turns[2], 0.0f, cam->cur.pose.t.rot.y, 0.0f);
+    func_001DC3C0(&q, &turns[0], &turns[1]);
+    func_001DC3C0(&q, &q, &turns[2]);
+    func_001DBE00(&q, &rot);
+    func_001DD370(&offset, &offset, &rot);
+    offset.set(offset.x + cam->cur.target.x, offset.y + cam->cur.target.y, offset.z + cam->cur.target.z,
+               offset.w + cam->cur.target.w);
+    xform_move_to(cam, &offset, 0, 0);
+    angles.x = cam->cur.pose.t.rot.x;
+    angles.y = cam->cur.pose.t.rot.y;
+    angles.z = cam->cur.pose.t.rot.z;
+    angles.w = cam->cur.pose.t.rot.w;
+    math_angles_to_direction(&dir, &angles);
+    if ((dir.x == 0.0f && dir.y == 0.0f) || (dir.x == 0.0f && dir.z == 0.0f) ||
+        (dir.y == 0.0f && dir.z == 0.0f)) {
+        func_001D9A20(&m);
+        func_001D9B90(&m, &m, &rot);
+        pos.x = cam->cur.pose.t.pos.x;
+        pos.y = cam->cur.pose.t.pos.y;
+        pos.z = cam->cur.pose.t.pos.z;
+        func_001DA0F0(&m, &pos);
+        func_001DA810(&m, &D_004372F8, -3.141592f);
+        func_001DB2E0(&cam->matrix, &m);
+    } else {
+        func_001DC620(&up, &D_004372F8, &rot);
+        look.x = dir.x;
+        look.y = dir.y;
+        look.z = dir.z;
+        eye.x = cam->cur.pose.t.pos.x;
+        eye.y = cam->cur.pose.t.pos.y;
+        eye.z = cam->cur.pose.t.pos.z;
+        func_001DAFD0(&cam->matrix, &eye, &look, &up);
+    }
+    cam->flags &= ~0x10;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3B80);
+#endif
 
 extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
