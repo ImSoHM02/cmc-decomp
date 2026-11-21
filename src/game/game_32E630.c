@@ -367,6 +367,11 @@ extern "C" void refarray_copy(RefArray *array, RefArray *from) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", refarray_copy);
 #endif
 
+/* (track, node): constructs the base Track for the object `node` refers to (the derived
+ * constructors timed_track_init and anim_track_init call it first). The reference array base gets
+ * a new igDataPumpInfo list at 0x08; then the vtable __vt__5Track, empty references, the node taken
+ * into ref0C, two new igAttrLists at 0x30/0x34, speed 1.0, colour 0xFF 0xFF 0xFF 0x80, unk2C -1,
+ * no cue lists, and the node's shaders collected into the buffers at 0x54 (shaderbuf_collect). */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EB50);
 
 #ifdef NON_MATCHING
@@ -551,6 +556,8 @@ void track_play_cues(Track *track) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_play_cues);
 #endif
 
+/* Constructs a TimedTrack: the base Track (track_init), then the vtable __vt__10TimedTrack, a new
+ * igTimeTransform and the length of the node tree's animations (node_tree_anim_duration). */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331340);
 
 /* Sets the track's object reference at 0x10. */
@@ -624,6 +631,7 @@ void track_resume(TimedTrack *track) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", timed_track_update);
 
+/* Constructs an AnimTrack: the base Track (track_init), then the vtable __vt__9AnimTrack. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331C80);
 
 /* The animation track's reset (slot 0x8 of __vt__9AnimTrack): the base reset, drop the holder, and
