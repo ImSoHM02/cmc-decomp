@@ -148,7 +148,7 @@ s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
 s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
-s32 board_actor_squares_create(void); s32 board_top_view_enter(void); s32 board_top_view_leave(void);
+s32 board_actor_squares_create(void); s32 board_top_view_enter(void); void board_top_view_leave(void);
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9);
 void *__nw__FUi(u32 size);
@@ -1093,11 +1093,97 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_actor_squares_create);
  * The actors fade out and the squares on their cells stand in for them. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_top_view_enter);
 
-/* Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14): undoes board_top_view_enter
- * with flag 0x483 cleared, the stage entries of ids 3 and 4 recoloured back (entry_chain_set_color), board
- * groups 3, 4 and 8 back to alpha 0x80 over 30, each live actor back to alpha 0x80 over 10 (its
- * 0x155 bits by actor_can_pay_cost) and board_highlight_show. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_top_view_leave);
+extern "C" {
+s32 stage_find_id(Stage *stage, s32 id, s32 start);
+void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 frames, s32 arg3);
+void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 arg4);
+void board_highlight_show(Board *board, s32 on);
+void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 arg3);
+s32 actor_can_pay_cost(Actor *actor);
+}
+/* Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14), undoing
+ * board_top_view_enter: clears flags 0x483 and 0x442; with flag 0x43E set, the stage entries of id 3
+ * (and of id 4 when battle var 0x146 is 6) go to white with alpha 0 at once, then to opaque white
+ * over 30 (entry_chain_set_color); with battle var 0x146 at 0x31, board groups 3, 4 and 8 back to
+ * alpha 0x80 over 30; each live actor of the side whose turn it is that can pay its cost
+ * (actor_can_pay_cost) gets 0x155 bits 1-3 set to 1; every live actor back to alpha 0x80 over 10;
+ * g_board 0xFC set to 0xFF when either actor-square list (0xEC, 0xF0) exists; then
+ * board_highlight_show with g_settings bits 4 and 5. */
+void board_top_view_leave(void) {
+    ColorRGBA clear3;
+    ColorRGBA opaque3;
+    ColorRGBA clear4;
+    ColorRGBA opaque4;
+    s32 end;
+    s32 i;
+    Actor *actor;
+    s32 slot;
+    Actor *live;
+
+    i = 0;
+    end = 16;
+
+    flag_clear(0x483);
+    flag_clear(0x442);
+    if (flag_test(0x43E) != 0) {
+        clear3.r = 0xFF;
+        clear3.g = 0xFF;
+        clear3.b = 0xFF;
+        clear3.a = 0;
+        for (slot = stage_find_id(g_stage, 3, 0); slot >= 0; slot = stage_find_id(g_stage, 3, slot + 1)) {
+            entry_chain_set_color(g_stage->entries[slot], &clear3, 0, 0);
+        }
+        opaque3.r = 0xFF;
+        opaque3.g = 0xFF;
+        opaque3.b = 0xFF;
+        opaque3.a = 0xFF;
+        for (slot = stage_find_id(g_stage, 3, 0); slot >= 0; slot = stage_find_id(g_stage, 3, slot + 1)) {
+            entry_chain_set_color(g_stage->entries[slot], &opaque3, 30, 0);
+        }
+        if (g_battle_state.vars.unk146 == 6) {
+            clear4.r = 0xFF;
+            clear4.g = 0xFF;
+            clear4.b = 0xFF;
+            clear4.a = 0;
+            for (slot = stage_find_id(g_stage, 4, 0); slot >= 0; slot = stage_find_id(g_stage, 4, slot + 1)) {
+                entry_chain_set_color(g_stage->entries[slot], &clear4, 0, 0);
+            }
+            opaque4.r = 0xFF;
+            opaque4.g = 0xFF;
+            opaque4.b = 0xFF;
+            opaque4.a = 0xFF;
+            for (slot = stage_find_id(g_stage, 4, 0); slot >= 0; slot = stage_find_id(g_stage, 4, slot + 1)) {
+                entry_chain_set_color(g_stage->entries[slot], &opaque4, 30, 0);
+            }
+        }
+    }
+    if (g_battle_state.vars.unk146 == 0x31) {
+        board_entry_set_alpha(g_board, 3, 0x80, 30, 0);
+        board_entry_set_alpha(g_board, 4, 0x80, 30, 0);
+        board_entry_set_alpha(g_board, 8, 0x80, 30, 0);
+    }
+    if (g_battle_state.vars.side == 1) {
+        i += 16;
+        end += 16;
+    }
+    for (actor = &g_board_actors[i]; i < end; i++, actor++) {
+        if ((actor->flags & 1) && actor_can_pay_cost(actor) != 0) {
+            actor->fields155.mode = 1;
+        }
+    }
+    for (live = g_board_actors, i = 0; i < 32; i++, live++) {
+        if (live->flags & 1) {
+            actor_set_alpha(live, 0x80, 10, 0);
+        }
+    }
+    if (g_board->refEC._ptr != NULL) {
+        g_board->unkFC = 0xFF;
+    }
+    if (g_board->refF0._ptr != NULL) {
+        g_board->unkFC = 0xFF;
+    }
+    board_highlight_show(g_board, (u8)(g_settings.bit4 & g_settings.bit5));
+}
 
 #ifdef NON_MATCHING
 /* Builds a hit area: clears it, stores the arguments (value and maxValue both arg3) and sets flag 0x100
