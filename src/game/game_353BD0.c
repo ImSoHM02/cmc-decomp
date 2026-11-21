@@ -204,14 +204,6 @@ void *__ct__9ActorBaseFv(u8 *object);
 IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 }
-/* A stack copy of an actor with its own card data (game_34A070's UnkActorTemp34A). */
-typedef struct UnkActorTemp353 {
-    /* 0x000 */ char pad000[0x130];
-    /* 0x130 */ ActorInfo *info;
-    /* 0x134 */ char pad134[0xDC];
-    /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ ActorInfo infoData;
-} UnkActorTemp353;
 
 #ifdef NON_MATCHING
 /* Message text for the part at the list cursor, g_part_list[g_actor_set.menu.index]: the side mark
@@ -223,7 +215,7 @@ typedef struct UnkActorTemp353 {
  * row of blanks when the entry is 0xFFFF. */
 s32 script_op_part_list_status(MsgBuf *pkt) {
     Actor *copy;
-    UnkActorTemp353 tmp;
+    UnkTempActor tmp;
     BattlePart *part;
     u8 who;
     s32 id;
@@ -456,7 +448,7 @@ s32 func_00355020(MsgBuf *pkt) {
  * elements, four stats and two more values; a row of blanks when the item is empty. */
 s32 script_op_battle_item_status(MsgBuf *pkt) {
     Actor *copy;
-    UnkActorTemp353 tmp;
+    UnkTempActor tmp;
     BattleItem *item;
     BattlePart *part;
     u8 who;
@@ -1093,7 +1085,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_side_part_list_window
 /* Message text: a stack actor made from the current player's card part g_part_list[menu.index]
  * (level, exp, id / 5), then its side mark, level, exp and four stats, and its table letters. */
 s32 script_op_status_preview_side_part(MsgBuf *pkt) {
-    UnkActorTemp353 tmp;
+    UnkTempActor tmp;
     Actor *copy;
     s32 side;
     s32 id;
