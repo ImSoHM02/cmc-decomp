@@ -723,7 +723,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003AE0F0` | `script_op_424610_2` | function | game/game_3AC190 | namefill1 |
 | `func_003AE3E0` | `script_op_424610_5` | function | game/game_3AC190 | namefill1 |
 | `func_003AE6C0` | `script_op_424610_9` | function | game/game_3AC190 | namefill1 |
-| `func_003B27F0` | `script_op_424660_12` | function | game/game_3B1960 | namefill1 |
 | `func_003B2B00` | `script_op_424660_13` | function | game/game_3B1960 | namefill1 |
 | `func_003B2EC0` | `script_op_424660_19` | function | game/game_3B1960 | namefill1 |
 | `func_003B3080` | `script_op_424660_20` | function | game/game_3B1960 | namefill1 |
@@ -4391,3 +4390,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc120__12igMemoryPoolFUsPUiPPvUiPCcPCcPCcii` | `allocBlocksTracked__12igMemoryPoolFUsPUiPPvUiPCcPCcPCcii` | function | alchemy/alchemy_1169E0 | avname3 |
 | `vfunc124__12igMemoryPoolFUsPUiPPvPUsUiPCcPCcPCcii` | `allocBlocksTracked__12igMemoryPoolFUsPUiPPvPUsUiPCcPCcPCcii` | function | alchemy/alchemy_1169E0 | avname3 |
 | `vfunc128__12igMemoryPoolFUiPPvUiPCcPCcPCcii` | `freeBlocksTracked__12igMemoryPoolFUiPPvUiPCcPCcPCcii` | function | alchemy/alchemy_1169E0 | avname3 |
+| `script_op_424660_12` | `script_op_side_exp_commit` | function | game/game_3B1960 | cdraft19 |

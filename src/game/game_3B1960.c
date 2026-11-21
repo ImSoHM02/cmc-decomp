@@ -355,13 +355,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum);
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum_transfer);
 
 extern "C" {
-extern u8 D_00505630; /* script_op_424660_12's actor index, kept across its steps */
+extern u8 D_00505630; /* script_op_side_exp_commit's actor index, kept across its steps */
 extern u8 g_battle_player;
 void battle_obj_clear_texts(BattleObj *obj);
 void battle_obj_load_msg(BattleObj *obj);
 s32 script_op_player_first_actor_level(MsgBuf *pkt, MsgBuf *text, s32 arg2);
 s32 script_op_player_field_actor_list(MsgBuf *pkt, MsgBuf *text, s32 arg2);
-s32 script_op_424660_12(void);
+s32 script_op_side_exp_commit(void);
 }
 /* Commits the shares script_op_side_level_sum_transfer counted (its byte 0x15C) to the exp of the
  * active side's actors (slots 0-15, or 16-31 when g_battle_player is set), in steps on
@@ -373,7 +373,7 @@ s32 script_op_424660_12(void);
  *   and returns 0x81;
  * - 2 and 3 count on, 4 goes back to 1. Other steps return 0x80. */
 
-s32 script_op_424660_12(void) {
+s32 script_op_side_exp_commit(void) {
     s32 start = 0;
     BattleObj *level = g_battle_mgr->objs[8];
     BattleObj *list = g_battle_mgr->objs[9];
