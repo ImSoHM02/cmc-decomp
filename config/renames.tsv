@@ -6078,3 +6078,5 @@ func_003C6690	ai_plan_same_card_attacks	function	bigname12	the vars.unk149 0 pla
 func_003555E0	script_op_slot_row_first_half	function	bigname12	entry 102 of the 0x417200 table: the card numbers of item slots 0-4 of the slot cursor row D_004934E6, the column cursor D_004934E7 marked
 func_00355970	script_op_slot_row_second_half	function	bigname12	entry 103: the same for slots 5-9 of the row
 func_00339E10	entry_chain_set_color	function	bigname12	scales the given RGBA by the entry's colour bytes 0x106-0x109 and sets (or animates over frames) its track colour 0x40-0x43, then recurses into next (0x128), like entry_chain_set_speed; board_set_color and script_op_entry_set_color call it
+# cdraft24, 2026-11-21
+script_op_4594B0_40	script_op_shop_buy_marked	function	cdraft24	for each marked g_shop_card_list entry gives the card its first free part record (and with flag 0x463 an item record), takes one from its counter flags, then g_money -= g_shop_marked_total; returns 1
