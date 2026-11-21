@@ -92,7 +92,10 @@ typedef struct FileLoad {
 
 /* g_file_loader: the 32 archives' disc positions (file_init), then the load slots. */
 typedef struct FileLoader {
-    /* 0x000 */ char pad000[0x108];
+    /* 0x000 */ u8 unk000; /* file_init: 0; D_00486FD1 (1) and D_00486FD2 (0) follow */
+    /* 0x001 */ char pad001[7];
+    /* 0x008 */ u32 lsn[32]; /* each archive's first sector (sceCdSearchFile), 0 if not found */
+    /* 0x088 */ u32 sizes[32]; /* each archive's size in bytes */
     /* 0x108 */ FileLoad slots[64];
     /* 0x808 */ u32 unk808; /* advanced modulo 64 by each load file_load_start_at starts */
     /* 0x80C */ u32 searchStart; /* the slot the free-slot search starts from */
@@ -601,7 +604,105 @@ s32 xform_rot_is_animating(XformRotView *obj) {
 /* The disc file system's start-up (main): resets the IOP with IOPRP271.IMG (retrying with
  * "iop reset error"), starts the CD, looks up each archive name of g_archive_names as \NAME;1 and
  * keeps its disc position, then clears the 64 load slots. */
+#ifdef NON_MATCHING
+typedef struct CdFile {
+    /* 0x00 */ u32 lsn;
+    /* 0x04 */ u32 size;
+    /* 0x08 */ char name[16];
+    /* 0x18 */ u8 date[8];
+    /* 0x20 */ u32 flag;
+} CdFile;
+
+extern "C" {
+extern u8 D_00486FD1;
+extern u8 D_00486FD2;
+extern s32 D_00486FD4;
+extern u32 D_004877D8;
+extern u32 D_004877DC;
+extern char *g_archive_names[32];
+s32 sceSifInitRpc(s32 mode);
+s32 sceCdInit(s32 mode);
+s32 SifIopReboot(const char *image);
+s32 SifIopSync(void);
+s32 sceCdMmode(s32 media);
+void SifLoadFileExit(void);
+s32 SifInitIopHeap(void);
+void fioExit(void);
+s32 sceCdDiskReady(s32 mode);
+s32 sceCdSearchFile(CdFile *file, const char *name);
+s32 printf(const char *format, ...);
+unsigned int strlen(const char *s);
+}
+extern "C" s32 file_init(void) {
+    CdFile file;
+    char path[0x40];
+    s32 i;
+    s32 n;
+    long j;
+    char *p;
+    char c;
+    s32 found;
+
+    g_file_loader.unk000 = 0;
+    D_00486FD1 = 1;
+    D_00486FD2 = 0;
+    sceSifInitRpc(0);
+    sceCdInit(0);
+    while (!SifIopReboot("cdrom0:\\IRX\\IOPRP271.IMG")) {
+        printf("iop reset error\n");
+    }
+    while (!SifIopSync()) {
+    }
+    sceSifInitRpc(0);
+    sceCdInit(0);
+    sceCdMmode(2);
+    SifLoadFileExit();
+    SifInitIopHeap();
+    fioExit();
+    sceCdDiskReady(0);
+    for (i = 0; i < 32; i++) {
+        if (strlen(g_archive_names[i]) != 0) {
+            p = path;
+            *p++ = '\\';
+            for (j = 0;; j++) {
+                c = g_archive_names[(u16)i][j];
+                if (c == 0) {
+                    break;
+                }
+                *p++ = c;
+            }
+            p[0] = ';';
+            p[1] = '1';
+            p[2] = 0;
+            found = sceCdSearchFile(&file, path);
+            if (found != 0 && found != -1) {
+                g_file_loader.lsn[i] = file.lsn;
+                g_file_loader.sizes[i] = file.size;
+            } else {
+                g_file_loader.lsn[i] = 0;
+                g_file_loader.sizes[i] = 0;
+            }
+        } else {
+            g_file_loader.lsn[i] = 0;
+            g_file_loader.sizes[i] = 0;
+        }
+    }
+    D_00486FD4 = 0;
+    D_004877D8 = 0;
+    D_004877DC = 0;
+    for (n = 0; n < 64; n++) {
+        g_file_loader.slots[n].state = 0;
+        g_file_loader.slots[n].data = NULL;
+        g_file_loader.slots[n].unk0C = 0;
+        g_file_loader.slots[n].unk14 = 0;
+        g_file_loader.slots[n].unk16 = 0;
+        g_file_loader.slots[n].start = 0;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_init);
+#endif
 
 /* Size of file `index` of archive table `table` (the next offset minus its own), rounded up to
  * whole 2 KB sectors. */
