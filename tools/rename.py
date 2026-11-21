@@ -915,6 +915,80 @@ def finditer_near(pat, text, at, starts):
         j += 1
 
 
+MANGLE_BASE = {"void": "v", "bool": "b", "char": "c", "signed char": "Sc", "unsigned char": "Uc",
+               "short": "s", "unsigned short": "Us", "int": "i", "unsigned int": "Ui", "unsigned": "Ui",
+               "long": "l", "unsigned long": "Ul", "long long": "x", "unsigned long long": "Ux",
+               "float": "f", "double": "d", "wchar_t": "w"}
+
+
+def param_sig(params, cl, const=False):
+    """The CodeWarrior mangled signature (`FUiUs`, `CFv`) of a declaration's parameter list
+    (`unsigned int size, unsigned short align`), or None for a type it cannot spell (a typedef,
+    a template, a function pointer, a default argument)."""
+    out = []
+    params = params.strip()
+    for prm in ([] if params in ("", "void") else params.split(",")):
+        if "=" in prm or "(" in prm or "<" in prm or "[" in prm or "..." in prm:
+            return None
+        toks = re.findall(r"\w+|[*&]", prm)
+        quals, words, ptr = "", [], ""
+        for i, w in enumerate(toks):
+            if w in "*&":
+                ptr = ("P" if w == "*" else "R") + ptr
+            elif w == "const":
+                if words and ptr:
+                    return None                 # `T* const`: not spelt here
+                quals = "C"
+            elif w in ("struct", "class"):
+                continue
+            elif not ptr:
+                words.append(w)
+        if len(words) > 1 and " ".join(words) not in MANGLE_BASE:
+            words = words[:-1]                  # the parameter's name
+        base = " ".join(words)
+        if base in MANGLE_BASE:
+            m = MANGLE_BASE[base]
+        elif len(words) == 1 and base in cl.bodies:
+            m = f"{len(base)}{base}"
+        else:
+            return None
+        out.append(ptr + quals + m)
+    return ("C" if const else "") + "F" + ("".join(out) or "v")
+
+
+def overload_clash(cl, k, new_m, sigs, sym_files):
+    """Why class k's own `new_m` blocks giving a family of signatures sigs that name, or None
+    when the new member is an overload (tools7): every `new_m` k's bodies hold is a member
+    function declaration whose signature (spelt from its parameters, param_sig) is known and
+    none of those signatures, nor of k's `new_m__<len>k<sig>` symbols, is one of sigs (the
+    parameter types of the mangled names differ). A field, an inline call, a parameter type
+    param_sig cannot spell or the same signature is a clash."""
+    have = set()
+    pat = re.compile(r"(?<![\w])" + re.escape(new_m) + r"__(\d+)([\w<>,*&]+)")
+    for _p, t in sym_files:
+        for m in (pat.finditer(t) if new_m + "__" in t else ()):
+            parts = member_parts(m.group(0))
+            if parts and class_base(parts[1]) == k:
+                have.add(parts[2])
+    same = sorted(have & sigs)
+    if same:
+        return f"{k} already has a member {new_m} with the same signature ({same[0]})"
+    decl = re.compile(r"(?<![\w.>:])" + re.escape(new_m) + r"\s*\(([^(){};]*)\)\s*(const\b)?\s*(?:=\s*0\s*)?;")
+    word = re.compile(r"\b" + re.escape(new_m) + r"\b")
+    for p, s, e in cl.bodies.get(k, ()):
+        body = COMMENT.sub(lambda c: " " * len(c.group(0)), (_TEXTS[p] if p in _TEXTS else rd_cache(p))[s:e])
+        found = list(decl.finditer(body))
+        if len(found) != len(word.findall(body)):
+            return f"{k} already has a member {new_m}"      # a field, an inline body, a call
+        for m in found:
+            sig = param_sig(m.group(1), cl, bool(m.group(2)))
+            if sig is None:
+                return f"{k} already has a member {new_m} ({m.group(1).strip()}: signature not known)"
+            if sig in sigs:
+                return f"{k} already has a member {new_m} with the same signature ({sig})"
+    return None
+
+
 def member_edits(todo, texts, skip=()):
     """Source-level renames for the rows whose old name is a C++ member (`vfunc84__11igLongTimerFv`
     -> `getResetTime__11igLongTimerFv`): {path: [(start, end, new)]} and the refused rows
@@ -970,12 +1044,13 @@ def member_edits(todo, texts, skip=()):
             # the new name (re-applying converts old-name code merged later); only a base
             # above the family that has it is a clash
             done = any(r.get("applied") for r in f["rows"])
+            sigs = {member_parts(r["old"])[2] for r in f["rows"]}
             for c in members:
                 for k in cl.chain(c):
                     if done and top in cl.chain(k):
                         continue
                     if new_m in cl.words.get(k, ()):
-                        why = why or f"{k} already has a member {new_m}"
+                        why = why or overload_clash(cl, k, new_m, sigs, sym_files)
         hits = []
         unresolved = []
         decl_pat = re.compile(r"(?<![\w.>:])" + re.escape(old_m) + r"(?=\s*\()")

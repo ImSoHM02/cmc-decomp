@@ -118,13 +118,32 @@ class Overloads(unittest.TestCase):
         _, refused = run(tree(POOL.replace(", unsigned short align", ""), POOL_SRC, syms), rows(POOL_ROWS))
         self.assertIn("same signature", refused.get(POOL_ROWS[0][0], ""))
 
-    def test_overload_declaration_without_symbol(self):
-        # a second `alloc` declared without a symbol: its signature is unknown, so refuse
+    def test_overload_pure_base_without_symbols(self):
+        # igMemoryPool's slots are pure: no symbols, the signatures come from the declarations
+        out, refused = run(tree(POOL, POOL_SRC, POOL_SYMS[:2]), rows(POOL_ROWS))
+        self.assertEqual(refused, {})
+        head = POOL.replace("alloc(unsigned int size, unsigned short align);\n};\nclass igArena",
+                            "alloc(unsigned int);\n};\nclass igArena")
+        _, refused = run(tree(head, POOL_SRC, POOL_SYMS[:2]), rows(POOL_ROWS))
+        self.assertIn("igMemoryPool already has a member alloc with the same signature (FUi)",
+                      refused.get(POOL_ROWS[0][0], ""))
+
+    def test_overload_unknown_parameter_type(self):
+        # a typedef the spelling does not know: the signature is unknown, so refuse
         head = POOL.replace("    virtual void* alloc(unsigned int size, unsigned short align);\n};\nclass igArena",
                             "    virtual void* alloc(unsigned int size, unsigned short align);\n"
-                            "    void* alloc(int n);\n};\nclass igArena")
+                            "    void* alloc(u32 n);\n};\nclass igArena")
         _, refused = run(tree(head, POOL_SRC, POOL_SYMS), rows(POOL_ROWS))
-        self.assertIn("already has a member alloc", refused.get(POOL_ROWS[0][0], ""))
+        self.assertIn("signature not known", refused.get(POOL_ROWS[0][0], ""))
+
+    def test_param_sig(self):
+        cl = rename.Classes({R / "include" / "t7.h": POOL})
+        for params, const, want in (("unsigned int size, unsigned short align", False, "FUiUs"),
+                                    ("", True, "CFv"), ("void", False, "Fv"),
+                                    ("const char* s, igMemoryPool* pool", False, "FPCcP12igMemoryPool"),
+                                    ("igMemoryPool& p, unsigned n", False, "FR12igMemoryPoolUi"),
+                                    ("int n = 0", False, None), ("u32 n", False, None)):
+            self.assertEqual(rename.param_sig(params, cl, const), want, params)
 
     def test_field_of_new_name(self):
         head = POOL.replace("virtual void* alloc(unsigned int size, unsigned short align);", "int alloc;")
