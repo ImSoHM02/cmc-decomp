@@ -6,7 +6,7 @@ Done (each byte-identical; check.sh score lines in the commits):
 - battle.h `BattleCardWord` (the 0x6 bit fields) as `BattleCard.word`; every `.level/.id/.flag4/.unk6_*` use goes through `.word.` (7 units); game_39B9F0's `UnkBattleCardBits`/`UnkCardWord` copies gone.
 
 Open, in order:
-1. If the last commit's check showed a score move, see its message.
+1. BattleCardWord moved three guarded scores up (rows updated: linked_pair 98.84, set_attacker/target_card 79.49/85.95); nothing open there.
 2. The guarded TempActor-shaped views (`script_op_item_list_toggle`, `script_op_shop_toggle_sell`, `battle_side_items_value`, `script_op_part_list_build`, `script_op_card_list_sort`'s `u8 buffer[0x268]`): try `TempActor` in each, keep it only if the score does not drop (the bare ones prove the explicit form, so a drop means the view is right).
 3. light.h `UnkLitObject` (list at 0x1C): find its class.
 4. typename6's open.py list from `UnkFloat12` down.
