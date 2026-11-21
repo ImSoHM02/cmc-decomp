@@ -568,7 +568,8 @@ s32 script_op_actor_copy_transform(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_copy_transform);
 #endif
 
-/* Script opcode, run in steps (returns 0x80 until the last): step 0 points the camera (time 10)
+/* Script opcode that lifts the current actor above its cell (script_op_415750_7 lowers it again),
+ * run in steps (returns 0x80 until the last): step 0 points the camera (time 10)
  * 0.4 above 1.25 times the height of the cell under the current actor's snapped position
  * (cell_snap), keeps that cell's centre (board_cell_point) in D_00493770-D_00493778 and the
  * landing height, the centre's y plus 8, 2 or 4 for op[0] 0, 1 or 2 (else 2), in D_00493780 and
@@ -577,7 +578,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_copy_transform)
  * 0x14 (xform_move_y_to), clears D_00493788, skips op[0] and returns 0x81. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_6);
 
-/* Asm step machine like script_op_415750_6, with camera_set_state; not read in detail. */
+/* Script opcode in steps (0x80 until the last), the way back from script_op_415750_6: it lowers
+ * the current actor onto the surface of its cell. No operands.
+ * - Step 0 points the camera (cam_move_target, time 10) and keeps in D_00493798-D_004937A0 the
+ *   actor's x and z with the cell's surface height, 0.4 above 1.25 times the height of the cell
+ *   under the snapped position (cell_snap); it sets g_board's camera state 0x45 to 0x10
+ *   (camera_set_state). Steps 1-3 wait.
+ * - Step 4 selects the actor (g_board_marker.selectedActor), clears flags 0x1000 and 0x800 and moves its y to that
+ *   height over 0x14 frames (xform_move_y_to); step 5 waits 30 frames of g_frame_time and then
+ *   sets the y outright; step 6 restores the camera state from 0x46 and returns 0x81. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_7);
 
 /* Sets flag 0x1000 on the current actor, which makes actors_update_float bob it up and down. Returns 0x81. */

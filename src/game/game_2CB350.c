@@ -339,8 +339,15 @@ s32 script_op_board_parts_load(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_parts_load);
 #endif
 
-/* Board opcode not read yet: it sets track slots of stage entries (entry_chain_track_setup) along their
- * chains (entry_link_flags, entry_link_next). */
+/* Board opcode: sets up and starts the track of the stage entry of board slot op[0] (and of the
+ * entry chained after it when that one follows, link flag 2) with the mode op[1].
+ * - op[2] says which optional operands follow: 0x01 an s16 start frame (default 0), 0x02 an s16
+ *   fallback for the end time, 0x04 an s16 for the track's 0x90 (default 0), 0x08 an s16 end time
+ *   (when absent: -2 if mode & 3 and the 0x90 value are 0, else the 0x02 value or -1), 0x10 a
+ *   byte for the range end and 0x20 an s16 speed in percent (default 100).
+ * - With a valid slot it calls Track::setup (slot 0x24: arg 0, mode, start, 0x90, end time,
+ *   range end) on the chained entry (entry_chain_track_setup) and on the entry's own track, then
+ *   sets the speed (entry_chain_set_speed, Track::setSpeed). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_415540_6);
 
 #ifdef NON_MATCHING

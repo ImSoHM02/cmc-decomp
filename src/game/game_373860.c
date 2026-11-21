@@ -432,7 +432,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_link_insts);
 
 /* One frame of the animation's key stream: advances the play time (0x4C) by the speed, reads
  * the keys due (anim2d_key_read) and runs them on the instances (anim2d_key_step,
- * anim2d_key_run_res, anim2d_key_run_sub). */
+ * anim2d_key_run_res, anim2d_key_run_sub). Three times set by script_op_anim2d_set_play_marks
+ * steer it (a negative one is unset): while the play time is below the seek target 0xC8 the step
+ * loops back and plays on within the same call; at or past the stop time 0xC4 it sets flag
+ * 0x20000, which makes later calls return at once (unless flag 0x8000), and with flag 0x10000 it
+ * then rewinds (anim2d_rewind) with the loop start 0xC0 as the new seek target. It also loops
+ * while flag 0x200000 is set or a button of the halfwords at 0xD8 is pressed or held. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_step_keys);
 
 /* Re-sorts the instances by id (anim2d_inst_compare_id) and relinks their parents, when
