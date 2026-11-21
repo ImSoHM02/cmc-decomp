@@ -140,8 +140,8 @@ public:
     virtual bool getNormalizeNormalsState() = 0; /* 0x1BC */ /* hand: alch5 */
     virtual void vfunc1C0(void* arg) = 0; /* 0x1C0 */ /* hand: igref1 */
     virtual void vfunc1C4(igVec4f& color) = 0; /* 0x1C4 */ /* hand: alch19 */
-    virtual void vfunc1C8(int unitID, bool enabled) = 0; /* 0x1C8 */ /* hand: igref1 */
-    virtual bool vfunc1CC(int unitID) = 0; /* 0x1CC */ /* hand: alch5 */
+    virtual void vfunc1C8(int unitID, bool enabled) = 0; /* 0x1C8 setTexEnable (avname10): texturing on or off for unit unitID, stored in igPsx2VisualContext::_texEnable */ /* hand: igref1 */
+    virtual bool vfunc1CC(int unitID) = 0; /* 0x1CC getTexEnable (avname10): _texEnable of unit unitID */ /* hand: alch5 */
     virtual int vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5) = 0; /* 0x1D0 pure (0 in the vtable) */ /* hand: vtab9 */
     virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4) = 0; /* 0x1D4 returns a handle */ /* hand: igref1 */
     virtual void vfunc1D8() = 0; /* 0x1D8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
