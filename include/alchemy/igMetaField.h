@@ -62,10 +62,10 @@ public:
     virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC4 */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual void vfuncC8(void* data, int count); /* 0xC8 endianSwap (avname4): byte-swaps count values in place (igIGBFile's _endianSwap) */ /* hand: alch6 */
     virtual void vfuncCC(igObject* object); /* 0xCC endianSwapField (avname4): byte-swaps the field inside object */ /* hand: alch23 */
-    virtual int vfuncD0(igObject* object, const char* string, int arg); /* 0xD0 */ /* hand: sig1, parses string into the object's field through 0xD8 */
-    virtual igStringRef vfuncD4(igObject* object, int arg); /* 0xD4 */ /* hand: sig20, vfuncDC on the field of object */
-    virtual int vfuncD8(void* value, const char* string, int arg); /* 0xD8 parses string into value; arg passed through from 0xD0/0xE4 */ /* hand: alch6, rename23 */
-    virtual igStringRef vfuncDC(void* value, int arg); /* 0xDC */ /* hand: alch20 */
+    virtual int vfuncD0(igObject* object, const char* string, int arg); /* 0xD0 fieldFromString (avname4) */ /* hand: sig1, parses string into the object's field through 0xD8 */
+    virtual igStringRef vfuncD4(igObject* object, int arg); /* 0xD4 fieldToString (avname4) */ /* hand: sig20, vfuncDC on the field of object */
+    virtual int vfuncD8(void* value, const char* string, int arg); /* 0xD8 valueFromString (avname4): parses string into value; arg passed through from 0xD0/0xE4 */ /* hand: alch6, rename23 */
+    virtual igStringRef vfuncDC(void* value, int arg); /* 0xDC valueToString (avname4): the value as a string */ /* hand: alch20 */
     virtual igStringRef vfuncE0(void* value, int count, int arg, const char* separator, int width); /* 0xE0 */ /* hand: sig20, provisional (bodies only): string of count values; separator and width from the igRefMetaField override */
     virtual int vfuncE4(const char* string, void* value, int count, int arg); /* 0xE4 */ /* hand: sig20, provisional (bodies only): parses count values through 0xD8, returns the characters read */
     virtual void readObjectPostProcess(); /* 3C: func_0015D290 (vtab2) */
