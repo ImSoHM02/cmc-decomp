@@ -278,7 +278,75 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_toggle_mark);
  * part record (state 0xF08, five per card: present, level 1) and, with flag 0x463, also the first
  * free item record (0x2D8, 50) that it marks as slotted; then g_money -= g_shop_marked_total.
  * Returns 1. */
+#ifdef NON_MATCHING
+/* A 6-byte entry of g_shop_card_list. */
+typedef struct ShopEntry {
+    /* 0x0 */ u16 id;
+    /* 0x2 */ u8 present : 1;
+    /* 0x2 */ u8 marked : 1;
+    /* 0x2 */ u8 unk2_2 : 6;
+    /* 0x3 */ char pad3[3];
+} ShopEntry;
+
+extern "C" {
+extern u16 D_004934D6;
+extern s32 g_shop_marked_total;
+extern s32 g_money;
+}
+
+extern "C" s32 script_op_shop_buy_marked(void) {
+    s32 i;
+    s32 k;
+    s32 j;
+    s32 card;
+    s32 part;
+
+    for (i = 0; i < D_004934D6; i++) {
+        ShopEntry *entry = &((ShopEntry *)g_shop_card_list)[i];
+
+        if (entry->marked != 1) {
+            continue;
+        }
+        card = entry->id;
+        part = card * 5;
+        if (flag_test(0x471) == 0) {
+            s32 flag = card * 3 + 0x600;
+
+            if (flag_get_number(flag, 3) > 0) {
+                flag_dec_number(flag, 3);
+            }
+        }
+        for (k = 0; k < 5; k++, part++) {
+            if (g_battle_state.parts[part].present) {
+                continue;
+            }
+            g_battle_state.parts[part].present = 1;
+            g_battle_state.parts[part].unk0_8 = 1;
+            g_battle_state.parts[part].unk0_1 = 0;
+            g_battle_state.parts[part].flag12 = 0;
+            if (flag_test(0x463) != 0) {
+                for (j = 0; j < 50; j++) {
+                    if (g_battle_state.items[j].present) {
+                        continue;
+                    }
+                    g_battle_state.parts[part].flag12 = 1;
+                    g_battle_state.items[j].present = 1;
+                    g_battle_state.items[j].sub = k;
+                    g_battle_state.items[j].id = part / 5;
+                    g_battle_state.items[j].level = g_battle_state.parts[part].unk0_8;
+                    g_battle_state.items[j].unk2_4 = g_battle_state.parts[part].unk0_1;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+    g_money -= g_shop_marked_total;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_buy_marked);
+#endif
 
 /* Jumps by op[0..1] when no part is marked for sale (g_part_counts->markedCount), else steps over the offset. */
 s32 script_op_shop_jump_unless_marked(void) {
