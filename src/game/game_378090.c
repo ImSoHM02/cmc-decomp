@@ -1381,15 +1381,16 @@ s32 script_op_stage_entry_jump_if_flag(void) {
     }
 }
 
-/* Script opcode: a five-entry pad menu on g_battle_mgr panel op[0] (cursor at the panel's 0x0A,
- * kept at 0x0C), redrawn through pad_select every call; returns 0x80 until something happens.
- * - Down (0x40) and up (0x10) step the cursor round the five entries, skipping entry i whose game
- *   flag 0x340 + 5 * D_0048FF28 - 4 + i is clear (with flags 0x445.. non-zero, 0x320 + ... instead,
- *   or any entry while flag 0x500 is set); a move jumps by op[5..6] (up) or op[7..8] (down).
+/* Script opcode: the pad menu over the five entries of the current stage page (entry = cursor +
+ * stage * 5 - 5, as script_op_stage_entry_from_side), on g_battle_mgr panel op[0] (cursor at the
+ * panel's 0x0A, kept at 0x0C), redrawn through pad_select every call; returns 0x80 until something
+ * happens.
+ * - Down (0x40) and up (0x10) step the cursor round the five entries, skipping the entries whose
+ *   flag is clear, the same flags as script_op_stage_entry_to_side: 0x341 + entry in game mode 0,
+ *   else 0x321 + entry or flag 0x500 (game flags 0x445..); a move jumps by op[5..6] (up) or
+ *   op[7..8] (down).
  * - Else button 0x1000 jumps by op[9..10] and 0x4000 by op[1..2], both clearing bit 1 of
- *   D_0048FF6A; 0x2000 jumps by op[3..4].
- * Not named: what the five flag-gated entries are (D_0048FF28 also picks g_money_reward_bases) is
- * open. */
+ *   D_0048FF6A; 0x2000 jumps by op[3..4]. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_8);
 
 /* Sets the current entry vars.unk149 to the operand. */
