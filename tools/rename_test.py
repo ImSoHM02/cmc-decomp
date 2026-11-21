@@ -82,6 +82,32 @@ class Qualified(unittest.TestCase):
                                "5 igDataList::vfunc44", "6 igNode::vfunc44"])
         self.assertTrue(all(n == "clean" for w, o, n in left))
 
+    def test_check_reports_left_unqualified(self):
+        # tools8: `->old(` / `.old(` / a bare `old(` on an object of a family class
+        head = HEADER.replace("vfunc44", "clean") + "igAttr* getAttr();\nclass igOther { public: void vfunc44(); };\n"
+        src = ("void igAttr::clean() {\n"
+               "    igNode* n = 0;\n"
+               "    n->vfunc44();\n"                    # 3: a local's declared type
+               "    _nodes->vfunc44();\n"               # 4: a member's type (template instance)
+               "    getAttr()->vfunc44();\n"            # 5: a function's return
+               "    vfunc44();\n"                       # 6: bare, this
+               "    igOther o;\n"
+               "    o.vfunc44();\n"                     # 8: another class that declares it
+               "    unknown->vfunc44();\n"              # 9: not typed
+               "}\n")
+        texts = tree(head, src, [s.replace("vfunc44", "clean") for s in FAMILY])
+        left = rename.unqualified_left(rows([(s, s.replace("vfunc44", "clean")) for s in FAMILY], True), texts)
+        got = sorted(w.split(":")[-1] + " " + c for w, c, n in left)
+        self.assertEqual(got, ["3 igNode: n->vfunc44(", "4 igTDataList: _nodes->vfunc44(",
+                               "5 igAttr: getAttr()->vfunc44(", "6 igAttr: vfunc44("])
+        self.assertTrue(all(n == "clean" for w, c, n in left))
+
+    def test_check_unqualified_other_hierarchy(self):
+        texts = tree("class igOther { public: virtual void clean(); };\n" + HEADER.replace("vfunc44", "clean"),
+                     "void f(igOther* o) { o->vfunc44(); }\n", [s.replace("vfunc44", "clean") for s in FAMILY])
+        self.assertEqual(rename.unqualified_left(rows([(s, s.replace("vfunc44", "clean")) for s in FAMILY], True),
+                                                 texts), [])
+
     def test_check_ignores_other_hierarchy(self):
         texts = tree("class igOther { public: virtual void vfunc44(); };\n" + HEADER,
                      "void f(igOther* o) { o->igOther::vfunc44(); }\n", FAMILY)
@@ -144,6 +170,69 @@ class Overloads(unittest.TestCase):
                                     ("igMemoryPool& p, unsigned n", False, "FR12igMemoryPoolUi"),
                                     ("int n = 0", False, None), ("u32 n", False, None)):
             self.assertEqual(rename.param_sig(params, cl, const), want, params)
+
+    def test_typedef_parameters(self):
+        # tools8: typedefs from the headers the class's header includes
+        types = "typedef unsigned int u32;\ntypedef u32 igUnsignedInt;\ntypedef unsigned short u16;\n"
+        for decl, why in (("void* alloc(igUnsignedInt n);", "same signature (FUi)"), ("void* alloc(u16 n);", None)):
+            head = '#include "types.h"\n' + POOL.replace(
+                "    virtual void* alloc(unsigned int size, unsigned short align);\n};\nclass igArena",
+                "    virtual void* alloc(unsigned int size, unsigned short align);\n    " + decl + "\n};\nclass igArena")
+            texts = tree(head, POOL_SRC, POOL_SYMS)
+            texts[R / "include" / "types.h"] = types
+            _, refused = run(texts, rows(POOL_ROWS))
+            if why:
+                self.assertIn(why, refused.get(POOL_ROWS[0][0], ""))
+            else:
+                self.assertEqual(refused, {})
+        # not included: unknown, refused as before
+        texts = tree(POOL.replace("unsigned short align", "u16 align"), POOL_SRC, POOL_SYMS)
+        texts[R / "include" / "types.h"] = types
+        _, refused = run(texts, rows(POOL_ROWS))
+        self.assertIn("signature not known", refused.get(POOL_ROWS[0][0], ""))
+
+    def test_template_parameters(self):
+        # tools8: a template class's parameters from the row's instance name
+        head = "template <class T> class igTList {\npublic:\n    virtual void vfunc50(int n);\n    void add(T item);\n};\n"
+        for inst, why in (("igTList<P8igObject>", None), ("igTList<i>", "same signature (Fi)")):
+            old = f"vfunc50__{len(inst)}{inst}Fi"
+            _, refused = run(tree(head, "", [old]), rows([(old, old.replace("vfunc50", "add"))]))
+            if why:
+                self.assertIn(why, refused.get(old, ""))
+            else:
+                self.assertEqual(refused, {})
+
+    def test_parameter_and_comment_in_base(self):
+        # main's merge: vfunc6C__11igLongTimerFv -> reset, igObject has `resetFields(bool reset)`
+        # and a comment naming `reset`; neither is a member
+        head = ("class igObject {\npublic:\n    /* clears its curves when `reset` is set */\n"
+                "    virtual void resetFields(bool reset);\n};\n"
+                "class igLongTimer : public igObject {\npublic:\n    virtual void vfunc6C();\n};\n")
+        out, refused = run(tree(head, "void igLongTimer::vfunc6C() {}\n", ["vfunc6C__11igLongTimerFv"]),
+                           rows([("vfunc6C__11igLongTimerFv", "reset__11igLongTimerFv")]))
+        self.assertEqual(refused, {})
+        self.assertIn("void igLongTimer::reset() {}", out[R / "src" / "t7.c"])
+
+    def test_parameter_named_like_new_member(self):
+        # avname5: igSemaphore 0x7C `vfunc7C(bool wait)` -> `wait`, igVertexArray 0x64 -> `lock`
+        head = ("class igSemaphore {\npublic:\n    virtual void vfunc7C(bool wait);\n"
+                "    void lockAll(int lock, int n) { if (lock) n = lock; }\n};\n")
+        syms = ["vfunc7C__11igSemaphoreFb"]
+        out, refused = run(tree(head, "void igSemaphore::vfunc7C(bool wait) {}\n", syms),
+                           rows([("vfunc7C__11igSemaphoreFb", "wait__11igSemaphoreFb")]))
+        self.assertEqual(refused, {})
+        self.assertIn("virtual void wait(bool wait);", out[R / "include" / "t7.h"])
+        _, refused = run(tree(head.replace("vfunc7C", "vfunc64"), "", ["vfunc64__11igSemaphoreFb"]),
+                         rows([("vfunc64__11igSemaphoreFb", "lock__11igSemaphoreFb")]))
+        self.assertEqual(refused, {})
+        # a member that really is called that still counts
+        other = head.replace("    void lockAll", "    void other() { lock(); }\n    void lockAll")
+        _, refused = run(tree(other, "", ["vfunc7C__11igSemaphoreFb"]),
+                         rows([("vfunc7C__11igSemaphoreFb", "lock__11igSemaphoreFb")]))
+        self.assertIn("already has a member lock", refused.get("vfunc7C__11igSemaphoreFb", ""))
+        body = rename.blank_params(head, "lock")
+        self.assertEqual(len(body), len(head))
+        self.assertNotIn("lock)", body)
 
     def test_field_of_new_name(self):
         head = POOL.replace("virtual void* alloc(unsigned int size, unsigned short align);", "int alloc;")

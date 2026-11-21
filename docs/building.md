@@ -562,10 +562,15 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    and goes through (tools7: igMemoryPool's 0xC4 `alloc(size)` beside 0xC8's `alloc(size,
    align)`) when every `name` in that class body is a declaration whose parameter types
    rename.py can spell as CodeWarrior mangles them (`unsigned int size, unsigned short align`
-   is `FUiUs`; built-in types, pointers, references, `const` and classes with a body) and none
-   of them, nor of the class's `name__...` symbols, has the family's signature. A field of that
-   name, an inline body or call in the class body, a typedef'd or template parameter, a default
-   argument or the same signature still refuses the family.
+   is `FUiUs`; built-in types, pointers, references, `const` and classes with a body; since
+   tools8 also the typedefs of the class's header and the headers it includes, `u32` and
+   `igUnsignedInt` as `Ui`, and a template's parameter as the row's instance argument, `T` as
+   `P8igObject` for `igTDataList<P8igObject>`) and none of them, nor of the class's `name__...`
+   symbols, has the family's signature. A field of that name, an inline body or call in the
+   class body, a template type (`igRef<T>`), a `const` on a typedef'd pointer, a default
+   argument or the same signature still refuses the family. A parameter with the new name
+   (`vfunc7C(bool wait)` becoming `wait`) and its uses in that inline body are no member
+   (tools8, from avname5).
    The build checks the rest: a call left out or renamed wrongly does not compile, and an
    overload that changes which member a call picks changes the linked bytes.
 
@@ -628,7 +633,11 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
 4. `python tools/rename.py --check` lists any applied row's old name still in those files and
    exits 1, and an applied member row's old member left in a qualified call or definition
    (<!-- rename: keep -->`x->igTDataList<igObject*>::vfunc44()`<!-- rename: end --> after slot 0x44 became `clean`, tools7) on a row's
-   class or one derived from it. After merging a lane that wrote code with old names, `--apply` converts them (it is
+   class or one derived from it. It also lists an unqualified call left with the old member
+   (`obj->old(`, `obj.old(`, a bare `old(` in a member function, tools8) when the object's class
+   resolves as the apply step types it (a field typed `igTDataList<...>*` counts as the template)
+   and that class's chain holds a row's class or a base declaring the new member, but no class
+   declaring the old one (such a call names another member). After merging a lane that wrote code with old names, `--apply` converts them (it is
    idempotent). Each run takes well under a minute (renamefast1: the names a file holds are found
    as whole tokens first, and the member and mangled-name patterns run only near a literal hit).
 

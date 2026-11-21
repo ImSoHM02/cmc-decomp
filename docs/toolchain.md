@@ -441,6 +441,36 @@ an object with no label of its own (one the code never names) stays a number. Th
 - A label line (`D_X = 0xX;`) for a pointer's target makes the pointer a symbol word.
 - A `size:N` on an object's line folds the references inside it into `symbol + offset` only up to the next symbol `config/symbol_addrs.txt` names inside the extent: a named field label (`g_cursor_cell_x` at `g_board_marker + 0x10`) keeps its own references and ends the fold, so the split labels after it stay. Fold those with `MIPS_HI16`/`MIPS_LO16` lines in `config/reloc_addrs.txt` per reference (fold14; `build/fold14/relocgen.py` in that lane writes them from the asm).
 `tools/reloc_scan.py` lists candidates in each direction and the split's out-of-section symbols.
+- Without a symbol line, splat (spimdisasm 1.42.4) labels a data address that code references
+  through `%hi`/`%lo` as `D_<address>`, so removing a plain `NAME = 0xA;` line only renames the
+  label back (tools8: `g_bit_masks` removed, in-place rewrite byte-equal to a full split). A
+  `size:N` makes spimdisasm start a pad symbol at A+N when nothing else labels it
+  (`_addOwnedAutocreatedPad`), and a `type:` sets how the data prints, so those lines change
+  more than a name when added or removed.
+
+### CodeWarrior C++ name mangling, as rename.py reads and writes it (tools8)
+
+A member is `name__<len><Class><sig>`: the member name, two underscores, the class name's length
+in decimal, the class name, then `F` and the parameter codes (`v` for none). `member_parts()`
+splits a symbol this way and `param_sig()` spells the `F...` part from a declaration. One real
+symbol per rule, from `config/symbol_addrs.txt`:
+
+- Class-length prefix: `alloc__17igAliasMemoryPoolFUiUs` (`igAliasMemoryPool` is 17 characters).
+- Built-in types: `i` int, `Ui` unsigned int, `Us` unsigned short, `c` char, `b` bool, `f` float
+  (`vfunc7C__15igPsx2SemaphoreFb`, `getJoystick__16igPsx2ControllerFUsPfPf`).
+- Pointer `P` and reference `R` come before the type and `C` (const) after them:
+  `setName__12igPsx2WindowFPCc` (`const char*`), `vfunc34C__15igVisualContextFR11igMatrix44f`.
+  A class parameter is its length and name, as for the owner
+  (`instantiateFromPool__19ssBlendFunctionAttrFP12igMemoryPool`).
+- A const member function has `CF` in place of `F` (`CFv`). No symbol in this game has one yet,
+  so rename.py takes it from the declaration's trailing `const`.
+- Constructors and destructors are `__ct` and `__dt`: `__ct__8igObjectFv`, `__dt__11igStringRefFv`.
+- A template instance keeps `<...>` in the class name with each argument mangled, and the length
+  counts the whole bracketed name: `__dt__15igRef<7igImage>Fv` (`igRef<7igImage>` is 15).
+- A typedef is mangled as the type it names (`u32` as `Ui`), and a template parameter as the
+  instance's argument: `T` in `igTDataList<T>` is `P8igObject` in `igTDataList<P8igObject>`.
+  `param_sig()` follows the typedefs of the class's header and its includes, and takes the
+  template's arguments from the row's instance name.
 
 ## 13. From the GameCube project *(GC)*
 

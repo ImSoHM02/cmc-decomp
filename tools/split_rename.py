@@ -15,9 +15,14 @@ A pure rename:
   them are allowed when each gives a name to an address that had a splat name: `NAME = 0xA;
   // type:func` where config/functions_seed.txt has `0xA` as `// type:func` (splat's name was
   func_A), or `NAME = 0xA;` with no attributes for D_A at an address no symbol file names.
-  Full-line comments are ignored (splat ignores them). A removed line is allowed only as the
+  Full-line comments are ignored (splat ignores them). A removed line is allowed as the
   reverse of an added function line (tools7: a rename of a seeded func_A undone): `NAME =
-  0xA; // type:func` with 0xA in the seed, NAME going back to func_A;
+  0xA; // type:func` with 0xA in the seed, NAME going back to func_A; or as a data line
+  undone (tools8): `NAME = 0xA;` or `NAME = 0xA; // size:N` at an address no symbol file
+  names and no sized line covers, NAME going back to D_A when the asm shows splat labels A
+  without it (removed_data_check: a code reference to NAME itself, none with an addend, not a
+  jump table, and for a sized line a label at A+N that stays). A typed line falls back (its
+  type sets how splat prints the data);
 - per src/ file, the defined functions, INCLUDE_ASM and INCLUDE_RODATA calls are the old ones
   with the old names replaced by the new;
 - no new name is a name the old asm already uses, an old name has one line, and a name keeps
@@ -47,6 +52,77 @@ TOKEN = re.compile(rb'"[^"\n]*"|(?<![\w$.])[A-Za-z_$][\w$]*')
 FUNC_ATTR = "// type:func"
 ADDED_DATA = set()  # D_ names given a new line: splat must have made a symbol there (a dlabel)
 ADDED_FUNC = set()  # addresses of func_ names given a new line (undefined_funcs_auto.txt keeps func_A)
+NEW_NAMES = set()  # the names of the new symbol lines
+REMOVED_DATA = {}  # name of a removed data line -> (address, declared size or None); apply() checks splat's label
+TEXT = (0x100000, 0x3D8748)  # the code addresses a jump table's words hold
+DATA_LINE = re.compile(rb"^\s*/\* [0-9A-F]+ ([0-9A-F]{8})(?: [0-9A-F]+)? \*/")
+
+
+def removed_data_check(files, sym_names):
+    """tools8: NotRename unless, for each removed data line NAME at A, splat without the line
+    would still label A, as D_A, and print the rest the same. The asm (written with the line)
+    must have one `dlabel NAME`, a code reference `%hi(NAME)`, `%lo(NAME)` or `%gp_rel(NAME)`
+    (so the text analysis makes a symbol at A again; spimdisasm names it D_A), no reference
+    with an addend (`NAME + 0x4`: the line's size kept it on NAME, without it A+4 gets a label
+    of its own), and no `.L` label in its data (a jump table would be jtbl_A). A sized line
+    made spimdisasm start a pad symbol at A+size when nothing else did: the label after NAME
+    must start at A+size and be a symbol line's name or be referenced in the asm, so it stays."""
+    if not REMOVED_DATA:
+        return
+    want = {n.encode(): v for n, v in REMOVED_DATA.items()}
+    alt = b"|".join(re.escape(n) for n in want)
+    ref = re.compile(rb"%(?:hi|lo|gp_rel)\(\s*(" + alt + rb")\s*\)")
+    add = re.compile(rb"(?<![\w$.])(" + alt + rb")\s*[-+]")
+    dlabels, refs, addend, after = {n: 0 for n in want}, set(), set(), {}
+    for f in files:
+        data = f.read_bytes()
+        if not any(n in data for n in want):
+            continue
+        refs |= {m.group(1) for m in ref.finditer(data)}
+        addend |= {m.group(1) for m in add.finditer(data)}
+        lines = data.split(b"\n")
+        for i, line in enumerate(lines):
+            if not (line.startswith(b"dlabel ") and line[7:].strip() in want):
+                continue
+            name = line[7:].strip()
+            dlabels[name] += 1
+            j, words = i + 1, []
+            while j < len(lines) and not lines[j].startswith((b"dlabel ", b"glabel ")):
+                w = re.search(rb"\.word (\.L|0x[0-9A-Fa-f]+|\S+)", lines[j])
+                if w:
+                    words.append(w.group(1))
+                j += 1
+            # a jump table (`.L` labels, or code addresses only: this split prints them raw)
+            # is jtbl_A to splat, not D_A
+            if words and all(x == b".L" or x.startswith(b"0x") and TEXT[0] <= int(x, 16) < TEXT[1]
+                             for x in words):
+                raise NotRename(f"removed data line {name.decode()}: may be a jump table")
+            k = next((x for x in lines[j + 1:j + 3] if DATA_LINE.match(x)), None) if j < len(lines) else None
+            after[name] = (lines[j].split()[1], int(DATA_LINE.match(k).group(1), 16)) if k else None
+    keep = {}                       # labels after sized lines -> referenced outside their own lines
+    for name, (addr, size) in want.items():
+        what = f"removed data line {name.decode()}"
+        if dlabels[name] != 1:
+            raise NotRename(f"{what}: {dlabels[name]} dlabels")
+        if name not in refs:
+            raise NotRename(f"{what}: no code reference, splat may not label 0x{addr:X}")
+        if name in addend:
+            raise NotRename(f"{what}: a reference with an addend")
+        if size is not None:
+            if not after.get(name) or after[name][1] != addr + size:
+                raise NotRename(f"{what}: no label at the end of its size")
+            if after[name][0].decode() not in sym_names:
+                keep[after[name][0]] = False
+    for nxt in keep:
+        word = re.compile(rb"(?<![\w$])" + re.escape(nxt) + rb"(?![\w$])")
+        for f in files:
+            data = f.read_bytes()
+            if nxt in data and any(word.search(x) and not x.startswith((b"dlabel ", b"enddlabel ", b".size "))
+                                   for x in data.split(b"\n")):
+                keep[nxt] = True
+                break
+        if not keep[nxt]:
+            raise NotRename(f"the label {nxt.decode()} after a removed sized line may be its pad")
 REMOVED_FUNC = set()  # addresses whose named func line was removed (its func_A line leaves undefined_funcs_auto.txt)
 
 
@@ -105,10 +181,21 @@ def rename_map(old, new):
             if orest == FUNC_ATTR and oa in seeded:
                 names[on] = f"func_{oa:08X}"
                 REMOVED_FUNC.add(oa)
-            else:
-                # a data line: without it splat may label the address another way (or not at
-                # all, or at a reference's offset), so a full split decides
-                raise NotRename(f"symbol line removed: {on}")
+                continue
+            # tools8: a data line, `NAME = 0xA;` or `NAME = 0xA; // size:0xN`, goes back to
+            # splat's D_A when removed_data_check() finds splat labels A that way without it
+            size = re.fullmatch(r"(?://\s*size:(0x[0-9A-Fa-f]+|\d+))?", orest)
+            if not size:
+                raise NotRename(f"symbol line removed: {on} (its attributes set how splat prints the data)")
+            vu1 = ROOT / "config" / "vu1_symbols.txt"
+            if oa in seeded or vu1.exists() and oa in {a for _, a, _ in sym_lines(vu1.read_text(encoding="utf-8"))}:
+                raise NotRename(f"symbol line removed: {on} (an address another symbol file names)")
+            for nn, na, nrest in n:
+                s = re.search(r"\bsize:(0x[0-9A-Fa-f]+|\d+)", nrest)
+                if s and na < oa < na + int(s.group(1), 0):
+                    raise NotRename(f"symbol line removed: {on} (inside {nn}'s size)")
+            names[on] = f"D_{oa:08X}"
+            REMOVED_DATA[on] = (oa, int(size.group(1), 0) if size.group(1) else None)
         o = [x for x in o if x[1] in naddr]
     if len(n) < len(o):
         raise NotRename("symbol lines removed")
@@ -153,6 +240,7 @@ def rename_map(old, new):
             raise NotRename(f"{a} -> {b} changes the asm quoting")
         if own_file(a) != own_file(b):
             raise NotRename(f"{a} -> {b} changes the kind of file name")
+    NEW_NAMES.update(x for x, _, _ in n)
     return names
 
 
@@ -213,6 +301,7 @@ def apply(names, dry):
             if dest.exists() and dest.name.lower() != f.name.lower():
                 raise NotRename(f"{dest.relative_to(ROOT).as_posix()} exists")
             moves.append((f, dest))
+    removed_data_check(files, NEW_NAMES)
     if labels:
         raise NotRename(f"no dlabel for {sorted(labels)[0]} (a new data line would make a symbol)")
     und = []

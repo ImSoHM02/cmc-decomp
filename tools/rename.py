@@ -402,6 +402,9 @@ def classify(rows, syms, texts):
 # rentool1: the class of a template instance carries its arguments in CodeWarrior's form,
 # `getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv` (the length counts `<6igAttr>`)
 MEMBER = re.compile(r"^([A-Za-z_]\w*?)__(\d+)([A-Za-z_][\w<>,*&]*)$")
+# a field's template arguments, one nested level (`igTDataList<igRef<igNode> >* _nodes;`): the
+# field is typed as the template, whose chain holds the members (tools8)
+TEMPLATE_ARGS = r"(?:<(?:[^<>;{}()]|<[^<>;{}()]*>)*>\s*)?"
 CLASS_HEAD = re.compile(r"^(?:template\s*<[^<>{};]*>\s*)?(?:typedef\s+)?(?:class|struct)\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+)(?:<\s*(\w+)[^>]*>)?)?[^;{()]*\{", re.M)
 ANON_BODY = re.compile(r"\b(?:struct|union)\s*\{")
 ANON_TAIL = re.compile(r"\s*(\w+)\s*(?:\[[^\];]*\]\s*)*;")
@@ -444,6 +447,7 @@ class Classes:
         self.rets = defaultdict(dict)
         self.pfields, self.cur = defaultdict(dict), None    # a file's own view of a type wins
         self.nested = defaultdict(list)                     # `Owner::field`: nested anonymous bodies
+        self.tparams = {}
         heads_first = sorted(texts.items(), key=lambda kv: kv[0].parts[len(ROOT.parts)] != "include")
         for p, t in heads_first:
             if p.parts[len(ROOT.parts)] not in ("src", "include"):
@@ -461,7 +465,7 @@ class Classes:
                 self.decl[name] |= set(re.findall(r"(?<![\w.>:])([A-Za-z_]\w*)\s*\(", body))
                 self.words[name] |= set(re.findall(r"[A-Za-z_]\w*", body))
                 for f in re.finditer(r"(?:^|(?<=[;{}]))\s*(?:const\s+)?(?:class\s+|struct\s+)?(?!return\b|delete\b|goto\b)"
-                                     r"(?:ig\w*Ref<\s*(\w+)\s*>|(\w+)\s*[*\s])"
+                                     r"(?:ig\w*Ref<\s*(\w+)\s*>|(\w+)\s*" + TEMPLATE_ARGS + r"[*\s])"
                                      r"\s*\**\s*(\w+)\s*(?:\[[^\];]*\]\s*)*;", body, re.M):
                     self.fields[name].setdefault(f.group(3), f.group(1) or f.group(2))
                     self.pfields[(name, id(t))][f.group(3)] = f.group(1) or f.group(2)
@@ -469,6 +473,11 @@ class Classes:
                 for f in re.finditer(r"(?:ig\w*Ref<\s*(\w+)\s*>|\b(\w+)\s*\*+)\s*&?\s*(\w+)\s*\(", body):
                     self.rets[name].setdefault(f.group(3), f.group(1) or f.group(2))
                 self._nested(name, p, t, body, m.end())
+                tp = re.match(r"template\s*<([^<>{};]*)>", m.group(0))
+                if tp:                  # tools8: `template <class T>`: the parameters' names
+                    self.tparams.setdefault(name, [x.split()[-1] for x in tp.group(1).split(",") if x.split()])
+        self.texts = {p: t for p, t in texts.items() if p.parts[len(ROOT.parts)] in ("src", "include")}
+        self._scopes = {}
         self.typedef, self.globals, self.declared = {}, {}, set()
         self.file_globals = {}          # id(text) -> the globals that file declares (namefill3)
         for p, t in heads_first:
@@ -522,6 +531,25 @@ class Classes:
                     self.pfields[(syn, id(t))][f.group(3)] = f.group(1) or f.group(2)
             self._nested(f"{owner}::{tail.group(1)}" if tail else owner, p, t, inner, off + m.end())
             pos = i
+
+    def scope_typedefs(self, p):
+        """tools8: {name: what it names} of the `typedef <type> NAME;` lines in p and the files
+        p includes (`#include "x.h"`, followed through), as param_sig spells them."""
+        if p in self._scopes:
+            return self._scopes[p]
+        out, seen, todo = {}, set(), [p]
+        while todo:
+            q = todo.pop()
+            if q in seen or q not in self.texts:
+                continue
+            seen.add(q)
+            t = COMMENT.sub(" ", self.texts[q])
+            for m in re.finditer(r"^\s*typedef\s+([\w\s*&]+?)\s*\b(\w+)\s*;", t, re.M):
+                out.setdefault(m.group(2), m.group(1).strip())
+            for inc in re.findall(r'^\s*#\s*include\s*[<"]([^">]+)[">]', t, re.M):
+                todo += [x for x in self.texts if x.as_posix().endswith("/" + inc)]
+        self._scopes[p] = out
+        return out
 
     def spans(self, c):
         """The body spans of c: a class's, or a nested anonymous struct's (`Owner::field`)."""
@@ -923,15 +951,39 @@ MANGLE_BASE = {"void": "v", "bool": "b", "char": "c", "signed char": "Sc", "unsi
                "float": "f", "double": "d", "wchar_t": "w"}
 
 
-def param_sig(params, cl, const=False):
+def untypedef(prm, tdefs):
+    """prm with its type's typedef names replaced by what they name (tools8: `u32 n` ->
+    `unsigned int n`, followed through chains), or None when a `const` meets a typedef'd
+    pointer (`const igString` is `char* const`, not spelt here)."""
+    for _ in range(6):
+        ids = [m for m in re.finditer(r"[A-Za-z_]\w*", prm) if m.group(0) not in ("const", "struct", "class")]
+        if len(ids) > 1 and " ".join(m.group(0) for m in ids) not in MANGLE_BASE:
+            ids = ids[:-1]                      # the parameter's name stays
+        hit = next((m for m in ids if m.group(0) in tdefs and tdefs[m.group(0)] != m.group(0)), None)
+        if hit is None:
+            return prm
+        val = tdefs[hit.group(0)]
+        if re.search(r"[*&]", val) and re.search(r"\bconst\b", prm):
+            return None
+        prm = prm[:hit.start()] + val + prm[hit.end():]
+    return None
+
+
+def param_sig(params, cl, const=False, tdefs=None, targs=None):
     """The CodeWarrior mangled signature (`FUiUs`, `CFv`) of a declaration's parameter list
-    (`unsigned int size, unsigned short align`), or None for a type it cannot spell (a typedef,
-    a template, a function pointer, a default argument)."""
+    (`unsigned int size, unsigned short align`), or None for a type it cannot spell (a
+    template type, a function pointer, a default argument). tdefs: the typedefs in scope
+    (Classes.scope_typedefs); targs: a template class's parameters as its instance mangles
+    them (`{"T": "P8igObject"}` for `igTDataList<P8igObject>`) (tools8)."""
     out = []
     params = params.strip()
     for prm in ([] if params in ("", "void") else params.split(",")):
         if "=" in prm or "(" in prm or "<" in prm or "[" in prm or "..." in prm:
             return None
+        if tdefs:
+            prm = untypedef(prm, tdefs)
+            if prm is None or "<" in prm or "(" in prm:
+                return None
         toks = re.findall(r"\w+|[*&]", prm)
         quals, words, ptr = "", [], ""
         for i, w in enumerate(toks):
@@ -950,6 +1002,8 @@ def param_sig(params, cl, const=False):
         base = " ".join(words)
         if base in MANGLE_BASE:
             m = MANGLE_BASE[base]
+        elif len(words) == 1 and targs and base in targs:
+            m = targs[base]
         elif len(words) == 1 and base in cl.bodies:
             m = f"{len(base)}{base}"
         else:
@@ -958,13 +1012,62 @@ def param_sig(params, cl, const=False):
     return ("C" if const else "") + "F" + ("".join(out) or "v")
 
 
-def overload_clash(cl, k, new_m, sigs, sym_files):
+PARAM_LIST = re.compile(r"(?<![\w.>:])~?[A-Za-z_]\w*\s*\(([^(){};]*)\)\s*(?:const\b\s*)?(?=[;{:=])")
+
+
+def blank_params(body, name):
+    """body with the parameters called name blanked (avname5: `vfunc7C(bool wait)` beside a new
+    member `wait`): the name in a declaration's or inline body's parameter list, and its uses in
+    that inline body (they are the parameter's). Same length as body."""
+    word = re.compile(r"\b" + re.escape(name) + r"\b")
+    out = list(body)
+    for m in PARAM_LIST.finditer(body):
+        pieces, at = m.group(1).split(","), m.start(1)
+        hit = False
+        for piece in pieces:
+            decl = piece.split("=", 1)[0]
+            toks = re.findall(r"\w+", decl)
+            if len(toks) > 1 and toks[-1] == name:
+                w = list(word.finditer(decl))[-1]
+                out[at + w.start():at + w.end()] = " " * len(name)
+                hit = True
+            at += len(piece) + 1
+        if hit:
+            j = m.end()
+            while j < len(body) and body[j] not in ";{":
+                j += 1
+            if j < len(body) and body[j] == "{":     # the inline body: its uses are the parameter's
+                depth, i = 1, j + 1
+                while depth and i < len(body):
+                    depth += {"{": 1, "}": -1}.get(body[i], 0)
+                    i += 1
+                for w in word.finditer(body, j, i):
+                    out[w.start():w.end()] = " " * len(name)
+    return "".join(out)
+
+
+def overload_clash(cl, k, new_m, sigs, sym_files, insts=()):
     """Why class k's own `new_m` blocks giving a family of signatures sigs that name, or None
     when the new member is an overload (tools7): every `new_m` k's bodies hold is a member
     function declaration whose signature (spelt from its parameters, param_sig) is known and
     none of those signatures, nor of k's `new_m__<len>k<sig>` symbols, is one of sigs (the
     parameter types of the mangled names differ). A field, an inline call, a parameter type
-    param_sig cannot spell or the same signature is a clash."""
+    param_sig cannot spell or the same signature is a clash. insts: the rows' mangled classes;
+    a template k's parameters are spelt from its one instance among them (tools8)."""
+    targs = None
+    mine = {c for c in insts if class_base(c) == k and "<" in c}
+    if k in cl.tparams and len(mine) == 1:
+        inner, args, depth, cur = next(iter(mine))[len(k) + 1:-1], [], 0, ""
+        for ch in inner:
+            depth += {"<": 1, ">": -1}.get(ch, 0)
+            if ch == "," and depth == 0:
+                args.append(cur)
+                cur = ""
+            else:
+                cur += ch
+        args.append(cur)
+        if len(args) == len(cl.tparams[k]):
+            targs = dict(zip(cl.tparams[k], args))
     have = set()
     pat = re.compile(r"(?<![\w])" + re.escape(new_m) + r"__(\d+)([\w<>,*&]+)")
     for _p, t in sym_files:
@@ -979,16 +1082,63 @@ def overload_clash(cl, k, new_m, sigs, sym_files):
     word = re.compile(r"\b" + re.escape(new_m) + r"\b")
     for p, s, e in cl.bodies.get(k, ()):
         body = COMMENT.sub(lambda c: " " * len(c.group(0)), (_TEXTS[p] if p in _TEXTS else rd_cache(p))[s:e])
-        found = list(decl.finditer(body))
+        body = blank_params(body, new_m)
+        # declarations only outside inline bodies: there `lock();` is a call (tools8)
+        flat, depth = [], 0
+        for ch in body:
+            depth += ch == "{"
+            flat.append(ch if depth == 0 or ch in "{}" else " ")
+            depth -= ch == "}" and depth > 0
+        found = list(decl.finditer("".join(flat)))
         if len(found) != len(word.findall(body)):
             return f"{k} already has a member {new_m}"      # a field, an inline body, a call
         for m in found:
-            sig = param_sig(m.group(1), cl, bool(m.group(2)))
+            sig = param_sig(m.group(1), cl, bool(m.group(2)), cl.scope_typedefs(p), targs)
             if sig is None:
                 return f"{k} already has a member {new_m} ({m.group(1).strip()}: signature not known)"
             if sig in sigs:
                 return f"{k} already has a member {new_m} with the same signature ({sig})"
     return None
+
+
+def free_funcs(texts):
+    """{function: the class its return value points to} of the free functions in src/ and include/."""
+    funcs = {}
+    for p, t in texts.items():
+        if p.parts[len(ROOT.parts)] in ("src", "include"):
+            for m in re.finditer(r"^(?:extern\s+\"C\"\s+)?(?:static\s+)?(?:ig\w*Ref<\s*(\w+)\s*>\s*|(\w+)\s*\*\s*)(\w+)\s*\([^;{)]*\)\s*[;{]",
+                                 t, re.M):
+                funcs.setdefault(m.group(3), m.group(1) or m.group(2))
+    return funcs
+
+
+def member_call_re(name):
+    """`obj->name(`, `obj.name(` or a bare `name(`: group 1 the operator (empty when bare), 2 the name."""
+    return re.compile(r"(->|\.|(?<![\w:>.~]))\s*(" + re.escape(name) + r")\s*\(")
+
+
+def call_class(cl, p, t, code, m, funcs, inner_spans):
+    """(True, class) of the object a member_call_re() match m in file p (text t, code its text
+    with comments blanked) calls on: the class of `obj` in `obj->name(` / `obj.name(` (None when
+    it cannot be typed), the enclosing member function's class for a bare `name(`. (False, None)
+    for a bare call that is no member call (a free call, a class-body declaration, `X::name(`)."""
+    if m.group(1) in ("->", "."):
+        cls, fs = enclosing_function(t, m.start(1))
+        if not fs:          # an inline body in a class (igSemaphoreLock's constructor)
+            if p not in inner_spans:
+                inner_spans[p] = [(s, e, c) for c, spans in cl.bodies.items() for (q, s, e) in spans if q == p]
+            inner = [(s, c) for s, e, c in inner_spans[p] if s <= m.start(1) < e]
+            if inner:
+                fs, cls = max(inner)
+        return True, (object_type(cl, t, m.start(1), cls, fs, funcs) if fs else
+                      macro_object_type(cl, t, m.start(1), funcs))
+    pos = m.start(2)
+    if code[max(0, pos - 2):pos] == "::":
+        return False, None
+    cls, fs = enclosing_function(t, pos)
+    if not fs or not cls:
+        return False, None  # a declaration in a class body (handled above) or a free call
+    return True, cls
 
 
 def member_edits(todo, texts, skip=()):
@@ -1001,13 +1151,8 @@ def member_edits(todo, texts, skip=()):
     _TEXTS.clear()
     _TEXTS.update(texts)
     cl = Classes(texts)
-    funcs = {}
-    for p, t in texts.items():
-        if p.parts[len(ROOT.parts)] in ("src", "include"):
-            for m in re.finditer(r"^(?:extern\s+\"C\"\s+)?(?:static\s+)?(?:ig\w*Ref<\s*(\w+)\s*>\s*|(\w+)\s*\*\s*)(\w+)\s*\([^;{)]*\)\s*[;{]",
-                                 t, re.M):
-                funcs.setdefault(m.group(3), m.group(1) or m.group(2))
-    fam = {}                       # (top, old member) -> {"new": set, "classes": set, "rows": []}
+    funcs = free_funcs(texts)
+    fam = {}                      # (top, old member) -> {"new": set, "classes": set, "rows": []}
     refused = {}
     for r in todo:
         if r["kind"] != "function":
@@ -1052,7 +1197,8 @@ def member_edits(todo, texts, skip=()):
                     if done and top in cl.chain(k):
                         continue
                     if new_m in cl.words.get(k, ()):
-                        why = why or overload_clash(cl, k, new_m, sigs, sym_files)
+                        why = why or overload_clash(cl, k, new_m, sigs, sym_files,
+                                                    {member_parts(r["old"])[1] for r in f["rows"]})
         hits = []
         unresolved = []
         decl_pat = re.compile(r"(?<![\w.>:])" + re.escape(old_m) + r"(?=\s*\()")
@@ -1064,7 +1210,7 @@ def member_edits(todo, texts, skip=()):
                 for m in ():
                     hits.append((p, m.start(), m.end()))
         qual = qual_re(old_m)
-        call = re.compile(r"(->|\.|(?<![\w:>.~]))\s*(" + re.escape(old_m) + r")\s*\(")
+        call = member_call_re(old_m)
         qual_at = re.compile(re.escape(old_m) + r"\b")
         call_at = re.compile(re.escape(old_m) + r"(?=\s*\()")
         for p, t in texts.items():
@@ -1080,23 +1226,9 @@ def member_edits(todo, texts, skip=()):
                 pos = m.start(2)
                 if any(h[0] == p and h[1] == pos for h in hits):
                     continue
-                if m.group(1) in ("->", "."):
-                    cls, fs = enclosing_function(t, m.start(1))
-                    if not fs:          # an inline body in a class (igSemaphoreLock's constructor)
-                        if p not in inner_spans:
-                            inner_spans[p] = [(s, e, c) for c, spans in cl.bodies.items() for (q, s, e) in spans if q == p]
-                        inner = [(s, c) for s, e, c in inner_spans[p] if s <= m.start(1) < e]
-                        if inner:
-                            fs, cls = max(inner)
-                    ty = object_type(cl, t, m.start(1), cls, fs, funcs) if fs else \
-                        macro_object_type(cl, t, m.start(1), funcs)
-                else:
-                    if code[max(0, pos - 2):pos] == "::":
-                        continue
-                    cls, fs = enclosing_function(t, pos)
-                    if not fs or not cls:
-                        continue        # a declaration in a class body (handled above) or a free call
-                    ty = cls
+                ok, ty = call_class(cl, p, t, code, m, funcs, inner_spans)
+                if not ok:
+                    continue
                 if ty is not None and not any(cl.declares(k, old_m) for k in cl.chain(ty)):
                     ty = None           # a class that cannot have the member: the object's type is a guess
                 if ty is None:
@@ -1120,7 +1252,7 @@ def member_edits(todo, texts, skip=()):
                 refused[r["old"]] = why
             continue
         if unresolved:
-            code_pat = re.compile(r"(->|\.|(?<![\w:>.~]))\s*(" + re.escape(old_m) + r")\s*\(")
+            code_pat = member_call_re(old_m)
             for p, t in texts.items():
                 if p.parts[len(ROOT.parts)] in ("src", "include") and old_m in tokens(t):
                     for m in code_pat.finditer(t):
@@ -1419,6 +1551,59 @@ def qualified_left(applied, texts):
     return out
 
 
+def unqualified_left(applied, texts):
+    """tools8: the unqualified member calls (`obj->old(`, `obj.old(`, a bare `old(` in a member
+    function) in src/ and include/ code that still name an applied member row's old member, on
+    an object whose class is resolved (declared variable, member or a call's return type, as
+    member_edits types them) and lies in the row's family: the class's chain holds a row's
+    class or a base that declares the new member, and no class of it declares the old one
+    (that call is another member's): [(where, call, new)]."""
+    want = defaultdict(dict)                    # old member -> {family class: new member}
+    rows_of = defaultdict(list)
+    for r in applied:
+        if r["kind"] != "function":
+            continue
+        a, b = member_parts(r["old"]), member_parts(r["new"])
+        if a and b and a[1:] == b[1:] and a[0] != b[0]:
+            rows_of[a[0]].append((class_base(a[1]), b[0]))
+    src = {p: t for p, t in texts.items() if p.parts[len(ROOT.parts)] in ("src", "include")}
+    hot = [m for m in sorted(rows_of) if any(m in tokens(t) for t in src.values())]
+    out = []
+    if not hot:
+        return out
+    _TEXTS.clear()
+    _TEXTS.update(texts)
+    cl = Classes(texts)
+    funcs, inner_spans = free_funcs(texts), {}
+    for old_m in hot:
+        for c, new_m in rows_of[old_m]:
+            want[old_m][c] = new_m
+            for k in cl.chain(c):
+                if cl.declares(k, new_m):
+                    want[old_m].setdefault(k, new_m)
+        call, at = member_call_re(old_m), re.compile(re.escape(old_m) + r"(?=\s*\()")
+        for p, t in src.items():
+            if old_m not in tokens(t):
+                continue
+            code = COMMENT.sub(lambda c: " " * len(c.group(0)), t)
+            for m in finditer_near(call, code, at, call_starts):
+                ok, ty = call_class(cl, p, t, code, m, funcs, inner_spans)
+                if not ok or ty is None:
+                    continue
+                chain = cl.chain(ty)
+                if any(cl.declares(k, old_m) for k in chain):
+                    continue
+                hit = [k for k in chain if k in want[old_m]]
+                if hit:
+                    where = f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start(2)) + 1}"
+                    s = m.start()
+                    if m.group(1):              # the object expression, from the start of its line
+                        s = postfix_start(code, m.start(1), code.rfind("\n", 0, m.start(1)) + 1)
+                        s = m.start() if s is None else s
+                    out.append((where, f"{ty}: {code[s:m.end()].strip()}", want[old_m][hit[0]]))
+    return out
+
+
 # tools7: text a doc quotes on purpose (a tool's examples of old and new names) sits between
 # these markers, `<!-- rename: keep -->` ... `<!-- rename: end -->` in a .md file (any comment
 # syntax works: only the words are matched); --apply leaves it as written and --check skips it
@@ -1643,6 +1828,9 @@ def main():
                         bad += 1
         for where, old, new in qualified_left(applied, texts):
             print(f"{where}: qualified {old} (member applied as {new})")
+            bad += 1
+        for where, call, new in unqualified_left(applied, texts):
+            print(f"{where}: call {call} (member applied as {new})")
             bad += 1
         print(f"check: {len(applied) + nfield} applied rows ({nfield} field), {bad} old names still present")
         return 1 if bad else 0
