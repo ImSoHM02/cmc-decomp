@@ -500,8 +500,22 @@ extern "C" void anim2d_step_groups(Anim2D *item) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_step_groups);
 #endif
 
-/* In slot mode (flag 0x20000000) keeps the animation's g_battle_mgr object (0xCC) in step with
- * the three instances named at 0xD0 (corners, keys 2-5); the rest is not read yet. */
+/* In slot mode (flag 0x20000000), once the play time reaches 1, keeps the animation's g_battle_mgr
+ * object (0xCC, a message window with its menu) in step with three instances whose ids are vars[0..2]
+ * (anim2d_find_inst_order): a frame, a cursor and the cursor's origin.
+ * - No object yet: battle_obj_create at the frame's corners (anim2d_inst_get_corners), shown when
+ *   the frame's unit, image or animation is shown, moved to 0,0 at once, on the animation's layer
+ *   (battle_obj_set_layer), parented (0x34) to the frame's object; the window gets bit 1, the
+ *   animation's colour channel (0xA4) at 0x1A60 and its layer at 0x1A58.
+ * - Frame: scale keys 4 and 5 set to 100 (anim2d_inst_apply_key); the object fades
+ *   (battle_obj_fade_to) to the frame unit's alpha (layer2d_unit_get_alpha), 0x80 for other kinds.
+ * - Cursor: when the menu menus[obj] has columns, keys 2 and 3 move it to the origin's corner plus
+ *   the menu's offsets (0x08, 0x09) and its column and row steps (0x18, 0x1A) times the chosen
+ *   item's column and row.
+ * - Unless flag 0x1000 (set by script_op_415250_22) forces it, it stops here while the animation's
+ *   unit and its link (0x34) are unchanged (layer2d_unit_changed_self, layer2d_unit_changed) and
+ *   the object has no flag 4; otherwise it calls the callback at 0xD4, clears the object's flag 4
+ *   and the animation's 0x1000, and sets 0x2000. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00375A80);
 
 /* One frame of an active animation: keys, instance order, groups, then func_00375A80. */

@@ -604,7 +604,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_flagged_cells_build);
  * alpha 0x80 where func_00366360 holds for the cell or game flag 0x42D is set. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_geometry_update);
 
-/* Builds a geometry over the cells whose tile has TileDef bit 3 (func_0036BF60) and returns it. */
+/* Builds a geometry over the cells whose tile has TileDef bit 3 (func_0036BF60) and returns it.
+ * - Counts those cells of the current grid, or every cell while game flag 0x42D is set.
+ * - Makes an igGeometry with an attribute list (blend, texture and lighting states) and, per cell,
+ *   a grey (0x80808080) strip of five points round its 10 x 10 square at 1.25 times its height
+ *   plus the offset argument; board_edit_overlays_rebuild adds it as the editor overlay 0x64. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00369FD0);
 
 /* Returns the tile number of cell (x, y). */

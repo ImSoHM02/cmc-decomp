@@ -354,8 +354,8 @@ s32 script_op_anim2d_fade_color(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_fade_color);
 #endif
 
-/* Sets flag 0x1000 of animation op[0] and, when op[1] is not 0, calls func_00375A80 on it; what
- * both do is not known yet. */
+/* Sets flag 0x1000 of animation op[0], which makes func_00375A80 run the animation's callback at
+ * 0xD4 for its battle object on its next pass, and when op[1] is not 0 runs that pass at once. */
 s32 script_op_415250_22(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = op[0];

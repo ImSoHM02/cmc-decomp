@@ -1054,6 +1054,15 @@ s32 func_00333900(Clip *clip, igObject *object, s32 arg2) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333900);
 #endif
 
+/* Reads an open clip file's infos on the loader thread (stage_loader_job_run's job type 3, for the
+ * clips the renderer loads); the same steps as the second half of clip_poll_load.
+ * - igDataPumpInfo pumps into the info kept at 0x08, igActorInfo word 0x1C to 0x30 of its list's
+ *   first entry, igSceneInfo to 0x00 (func_001691F0 by the name at 0x38).
+ * - The first igActorInfo (unless flag 0x40000000), else igSceneInfo's "_sceneGraph" with the
+ *   igAnimationDatabase (func_00333FB0), goes to func_00333260; the scene graph goes to 0x04
+ *   and to func_003347A0.
+ * - Closes the name (func_00168E40, func_00151C80), puts igFile's proxy back from 0x50, frees the
+ *   data when flag 0x10 is set and sets flag 0x100; the job status is D_0042B278. Returns 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003339E0);
 
 void func_00333FB0(Clip *clip, UnkObjRef *ref) {
@@ -1352,6 +1361,16 @@ s32 scene_poll_build(StageEntry *scene) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337180);
 
+/* One frame of a built stage entry and, in turn, the rest of its chain (next, 0x128); stage_update
+ * calls it on chain heads and removes the entry when it returns -1.
+ * - Unless flag 0x10000000: when the track (0xCC) plays once (mode 1) and its time plus
+ *   g_frame_time passes its end, flag 0x20000 hides the entry (func_00338EA0 0) and 0x40000 calls
+ *   func_00338610(entry, 0x10000000, 1); the igTimeTransform nodes of its 11 slots get the track
+ *   time less D_00493380; a changed pose (0x30 bits 0-1) rebuilds the matrix at 0x34
+ *   (xform_build_matrix) and passes it to the igTransform nodes, then clears those bits.
+ * - With flag 0x10000000: a part mask (0xFE) hides the entry, else flag 2 returns -1.
+ * - The list at 0x114 gets a matrix of pose words 0x20-0x2C when they changed; then pose words
+ *   0x00-0x30 are kept at 0x7C-0xAC and the flags at 0xEC for the next frame. Returns 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003374A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
