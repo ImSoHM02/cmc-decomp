@@ -59,7 +59,7 @@ public:
     virtual void vfunc80(); /* 0x80 */ /* hand: alch2 */
     virtual void vfunc84(); /* 0x84 */ /* hand: alch2 */
     virtual int vfunc88(); /* 0x88 */ /* hand: alch19 */
-    virtual int vfunc8C(int capability) = 0; /* 0x8C */ /* hand: sig3, 29-case switch in igPsx2VisualContext */
+    virtual int vfunc8C(int capability) = 0; /* 0x8C */ /* hand: sig3, 29-case switch in igPsx2VisualContext; avname6 row: getCapability (igVisualContextCapabilityManager forwards to it) */
     virtual void vfunc90() = 0; /* 0x90 */ /* hand: alch2 */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch19 */
     virtual void vfunc98() = 0; /* 0x98 */ /* hand: alch2 */
