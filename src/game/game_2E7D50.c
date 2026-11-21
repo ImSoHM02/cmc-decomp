@@ -387,7 +387,6 @@ void board_set_grid(Board *board, s32 size);
 /* Debug editor: pad 0x10/0x40 step through the board's grids that exist (index in regs[0],
  * 0..7), shown in window 0; 0x4000 makes that grid current (board_set_grid), 0x2000 leaves. */
 #ifdef NON_MATCHING
-extern "C" s32 D_0048FDB4;
 extern "C" s32 script_op_edit_board_grid(void) {
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
     u8 changed = 0;
@@ -401,38 +400,38 @@ extern "C" s32 script_op_edit_board_grid(void) {
         flags->flags = 0x50;
         flags->unk126 = 10;
         flags->unk128 = 4;
-        D_0048FDB4 = g_board->gridIndex;
+        g_script_data.regs[0].w = g_board->gridIndex;
         g_script_data.step++;
     }
     case 1:
         if (D_00486652 & 0x10) {
             changed = 1;
-            D_0048FDB4++;
-            if (g_board->grids[D_0048FDB4] == NULL) {
+            g_script_data.regs[0].w++;
+            if (g_board->grids[g_script_data.regs[0].w] == NULL) {
                 do {
-                    D_0048FDB4++;
-                    D_0048FDB4 &= 7;
-                } while (g_board->grids[D_0048FDB4] == NULL);
+                    g_script_data.regs[0].w++;
+                    g_script_data.regs[0].w &= 7;
+                } while (g_board->grids[g_script_data.regs[0].w] == NULL);
             }
         } else if (D_00486652 & 0x40) {
             changed = 1;
-            if (D_0048FDB4 == 0) {
-                D_0048FDB4 = 7;
+            if (g_script_data.regs[0].w == 0) {
+                g_script_data.regs[0].w = 7;
             } else {
-                D_0048FDB4--;
+                g_script_data.regs[0].w--;
             }
-            if (g_board->grids[D_0048FDB4] == NULL) {
+            if (g_board->grids[g_script_data.regs[0].w] == NULL) {
                 do {
-                    if (D_0048FDB4 == 0) {
-                        D_0048FDB4 = 7;
+                    if (g_script_data.regs[0].w == 0) {
+                        g_script_data.regs[0].w = 7;
                     } else {
-                        D_0048FDB4--;
+                        g_script_data.regs[0].w--;
                     }
-                } while (g_board->grids[D_0048FDB4] == NULL);
+                } while (g_board->grids[g_script_data.regs[0].w] == NULL);
             }
         }
         if (D_00486652 & 0x4000) {
-            board_set_grid(g_board, D_0048FDB4);
+            board_set_grid(g_board, g_script_data.regs[0].w);
             g_script_data.step++;
         } else if (D_00486652 & 0x2000) {
             g_script_data.step++;
@@ -448,7 +447,7 @@ extern "C" s32 script_op_edit_board_grid(void) {
             text->data[text->writePos++] = 0x13;
             win->buf.data[win->buf.writePos++] = 0xA0;
             win->buf.data[win->buf.writePos++] = 0x18;
-            msg_buf_put_signed_number(text, 0x4102, D_0048FDB4);
+            msg_buf_put_signed_number(text, 0x4102, g_script_data.regs[0].w);
             msg_buf_put_end(text);
             if (!(win->flags & 0x800000)) {
                 win->speed = 0.0f;
