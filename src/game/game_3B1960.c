@@ -474,8 +474,67 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_pick_list_build);
 /* Script opcode: toggles the pick of the actor chosen in the menu (bit 1 at 0x134 of its record):
  * a picked actor is unpicked and g_menu_pick_count counted down; otherwise it is picked and counted up
  * while g_menu_pick_count is below the limit g_menu_pick_max (script_op_pick_list_build sets both), with jumps by the
- * operands when a group already has five or the limit is reached (asm; the group test is open). */
+ * operands: op[4..5] under game flag 0x476 when the actor's card already has five (its present parts
+ * in g_battle_state.parts[id * 5 ..] plus the picked menu actors of the same card), op[2..3] when
+ * the pick reaches the limit or the menu's count, op[0..1] when the limit was already reached. */
+extern "C" s32 script_op_menu_actor_toggle_pick(void);
+
+#ifdef NON_MATCHING
+s32 script_op_menu_actor_toggle_pick(void) {
+    u8 *op = g_script_data.code + g_script_data.pos;
+    Actor *actor = &g_board_actors[D_004933B0[g_actor_set.menu.index]];
+    s32 count;
+    s32 i;
+    s32 id;
+
+    if (actor->bits134.bit1) {
+        snd_channel_play_scaled(2, 0x40, 0, 120.0f);
+        actor->bits134.bit1 = 0;
+        actor->unk156 = 1;
+        g_menu_pick_count--;
+        g_script_data.pos += 6;
+        return 1;
+    }
+    if (flag_test(0x476)) {
+        count = 0;
+        id = actor->info->id;
+        for (i = id * 5; i < (id + 1) * 5; i++) {
+            if (g_battle_state.parts[i].present) {
+                count++;
+            }
+        }
+        for (i = 0; i < g_actor_set.menu.count; i++) {
+            Actor *other = &g_board_actors[D_004933B0[i]];
+            if (other->bits134.bit1 && other->info->id == id) {
+                count++;
+            }
+        }
+        if (count >= 5) {
+            g_script_data.pos += 4;
+            g_script_data.pos += (s16)((op[5] << 8) | op[4]);
+            return 1;
+        }
+        if (g_menu_pick_count < g_menu_pick_max) {
+            snd_channel_play_scaled(1, 0x40, 0, 120.0f);
+            actor->bits134.bit1 = 1;
+            actor->unk156 = 1;
+            g_menu_pick_count++;
+            if (g_menu_pick_count >= g_menu_pick_max || g_menu_pick_count >= g_actor_set.menu.count) {
+                g_script_data.pos += 2;
+                g_script_data.pos += (s16)((op[3] << 8) | op[2]);
+                return 1;
+            }
+        } else {
+            g_script_data.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+    }
+    g_script_data.pos += 6;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_menu_actor_toggle_pick);
+#endif
 
 /* Script opcode: jumps by the s16 operand while fewer actors are picked (g_menu_pick_count) than the limit
  * g_menu_pick_max allows (script_op_menu_actor_toggle_pick). */
