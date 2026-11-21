@@ -8801,6 +8801,9 @@ D_00472380 = 0x00472380; // size:0x1C8
 jtbl_00429FE0 = 0x00429FE0; // size:0x24
 jtbl_004597E0 = 0x004597E0; // size:0x24
 jtbl_00441090 = 0x00441090; // size:0x34
+// cdraft19: igPsx2VisualContext's factor table for formats 0x10000-0x10003, after D_003F3930's 12
+// entries; only folded `- 0x40000` pairs reach it (config/reloc_addrs.txt).
+D_003F3960 = 0x003F3960; // size:0x10
 // Lane split2: the 0xAF0-byte state copied whole between these two (memcpy in game_37E970 and
 // game_385700, memsets of 0xAF0), and the 0xC80-byte board s8[][8] (memsets in script_op_battle_init
 // and script_op_board_timers_step; D_00492000 came from a number in data_3FE1E4's tables).
