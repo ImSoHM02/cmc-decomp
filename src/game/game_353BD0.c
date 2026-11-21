@@ -540,7 +540,72 @@ s32 script_op_battle_item_status(MsgBuf *pkt) {
  *   is set, else FF FF FF 80; an empty slot shows 0x19 2 and FF FF FF 80.
  * - The code 0xFF0 (msg_buf_put_u16) with FF FF FF 80 goes before the slot of the column cursor
  *   D_004934E7 and after the others. */
+#ifdef NON_MATCHING
+extern "C" {
+extern u8 D_004934E6;
+extern u8 D_004934E7;
+}
+extern "C" s32 script_op_slot_row_first_half(MsgBuf *pkt) {
+    s32 column = D_004934E7;
+    s32 first = D_004934E6 * 10;
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        BattleItem *item;
+
+        if (column == i) {
+            msg_buf_put_u16(pkt, 0xFF0);
+            pkt->data[pkt->writePos++] = 0xFF;
+            pkt->data[pkt->writePos++] = 0xFF;
+            pkt->data[pkt->writePos++] = 0xFF;
+            pkt->data[pkt->writePos++] = 0x80;
+        }
+        item = &g_battle_state.items[first + i];
+        if (item->present == 1) {
+            u16 code = (s16)item->id + 0x1E;
+
+            if (code > 0x100) {
+                pkt->data[pkt->writePos++] = 0xF2;
+                pkt->data[pkt->writePos++] = code - 0x100;
+            } else if (code > 0x80) {
+                pkt->data[pkt->writePos++] = 0xF1;
+                pkt->data[pkt->writePos++] = code - 0x80;
+            } else {
+                pkt->data[pkt->writePos++] = 0;
+                pkt->data[pkt->writePos++] = code;
+            }
+            if (item->unk0_14) {
+                pkt->data[pkt->writePos++] = 0x7F;
+                pkt->data[pkt->writePos++] = 0x7F;
+                pkt->data[pkt->writePos++] = 0x7F;
+                pkt->data[pkt->writePos++] = 0x80;
+            } else {
+                pkt->data[pkt->writePos++] = 0xFF;
+                pkt->data[pkt->writePos++] = 0xFF;
+                pkt->data[pkt->writePos++] = 0xFF;
+                pkt->data[pkt->writePos++] = 0x80;
+            }
+        } else {
+            pkt->data[pkt->writePos++] = 0x19;
+            pkt->data[pkt->writePos++] = 2;
+            pkt->data[pkt->writePos++] = 0xFF;
+            pkt->data[pkt->writePos++] = 0xFF;
+            pkt->data[pkt->writePos++] = 0xFF;
+            pkt->data[pkt->writePos++] = 0x80;
+        }
+        if (column != i) {
+            msg_buf_put_u16(pkt, 0xFF0);
+            pkt->data[pkt->writePos++] = 0xFF;
+            pkt->data[pkt->writePos++] = 0xFF;
+            pkt->data[pkt->writePos++] = 0xFF;
+            pkt->data[pkt->writePos++] = 0x80;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_slot_row_first_half);
+#endif
 
 /* Columns 5-9 of the slot cursor's row, as script_op_slot_row_first_half (entry 103 of the 0x417200 table). */
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_slot_row_second_half);
