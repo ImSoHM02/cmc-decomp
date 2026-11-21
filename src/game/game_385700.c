@@ -66,7 +66,7 @@ s32 script_op_script_file_request(void); s32 script_op_script_file_run(void); s3
 s32 script_op_shop_open(void); s32 script_op_shop_close(void); s32 script_op_shop_list_build(void); s32 script_op_shop_toggle_mark(void);
 s32 script_op_4594B0_40(void); s32 script_op_shop_jump_unless_marked(void); s32 script_op_parts_list_free(void); s32 script_op_shop_toggle_sell(void);
 s32 script_op_shop_sell_marked(void); s32 script_op_menu_jump_unless_moved(void); s32 script_op_jump_if_parts_under_10(void); s32 script_op_jump_if_no_slotted_part(void);
-s32 script_op_parts_menu_open(void); s32 script_op_parts_menu_close(void); s32 script_op_parts_count_by_element(void); s32 script_op_4594B0_51(void);
+s32 script_op_parts_menu_open(void); s32 script_op_parts_menu_close(void); s32 script_op_parts_count_by_element(void); s32 script_op_parts_list_by_element(void);
 s32 script_op_menu_cycle_element(void); s32 script_op_menu_cycle_slot_row(void); s32 script_op_slot_put_part(void); s32 script_op_slot_jump_on_confirm(void);
 s32 script_op_jump_if_side_under_half(void); s32 script_op_jump_if_side_room(void); s32 script_op_jump_on_play_hours(void); s32 script_op_jump_on_slot_card_count(void);
 s32 script_op_jump_on_part_count(void); s32 script_op_jump_on_element_part_count(void); s32 script_op_4594B0_62(void); s32 script_op_4594B0_63(void);
@@ -509,7 +509,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_parts_count_by_elemen
  * there are none, then empty rows up to a page of 30), sets menu.count to the length, and with
  * op[0] keeps menu.index (moved back a page at a time to fit) and its page start in unk04, else
  * resets the index. */
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_51);
+INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_parts_list_by_element);
 
 /* Pad bits 0x400 and 0x800 step menu.values[0] (the element filter, 0-7) down and up, wrapping;
  * jumps by op[0..1] when it changed. */

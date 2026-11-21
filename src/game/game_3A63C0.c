@@ -738,7 +738,7 @@ typedef struct BoardTimerCard {
     /* 0x6 */ u16 power;
 } BoardTimerCard;
 extern "C" void board_timer_step(Board *board, BoardTimer *timer);
-extern "C" s32 script_op_4243C0_42(void) {
+extern "C" s32 script_op_board_timer_add_card(void) {
     s32 i = 0;
     Actor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
 
@@ -762,7 +762,7 @@ extern "C" s32 script_op_4243C0_42(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_42);
+INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_timer_add_card);
 #endif
 
 #ifdef NON_MATCHING

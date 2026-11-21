@@ -628,7 +628,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00381AC0` | `script_op_4594B0_2` | function | game/game_37E970 | namefill1 |
 | `func_00381EE0` | `script_op_4594B0_3` | function | game/game_37E970 | namefill1 |
 | `func_00386950` | `script_op_4594B0_40` | function | game/game_385700 | namefill1 |
-| `func_003875F0` | `script_op_4594B0_51` | function | game/game_385700 | namefill1 |
 | `func_00388900` | `script_op_4594B0_62` | function | game/game_385700 | namefill1 |
 | `func_003889F0` | `script_op_4594B0_63` | function | game/game_385700 | namefill1 |
 | `func_0038A0B0` | `script_op_4594B0_72` | function | game/game_385700 | namefill1 |
@@ -707,7 +706,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003A7460` | `script_op_4243C0_22` | function | game/game_3A63C0 | namefill1 |
 | `func_003A9250` | `script_op_4243C0_35` | function | game/game_3A63C0 | namefill1 |
 | `func_003A9260` | `script_op_4243C0_36` | function | game/game_3A63C0 | namefill1 |
-| `func_003A96E0` | `script_op_4243C0_42` | function | game/game_3A63C0 | namefill1 |
 | `func_003AA860` | `script_op_4243C0_54` | function | game/game_3A63C0 | namefill1 |
 | `func_003AADE0` | `script_op_4243C0_56` | function | game/game_3A63C0 | namefill1 |
 | `func_003AB200` | `script_op_4243C0_59` | function | game/game_3A63C0 | namefill1 |
@@ -4600,3 +4598,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc54__37igTDataList<PFP8igVolumeP8igVolume_v>Fv` | `getElementSize__37igTDataList<PFP8igVolumeP8igVolume_v>Fv` | function | alchemy/alchemy_1C9820 | avname4 |
 | `vfunc54__37igTDataList<PFP8igVolumeP8igVolume_i>Fv` | `getElementSize__37igTDataList<PFP8igVolumeP8igVolume_i>Fv` | function | alchemy/alchemy_1C9820 | avname4 |
 | `vfunc54__39igTDataList<PFP11igTraversalP6igNode_i>Fv` | `getElementSize__39igTDataList<PFP11igTraversalP6igNode_i>Fv` | function | alchemy/alchemy_1DDC30 | avname4 |
+| `script_op_4594B0_51` | `script_op_parts_list_by_element` | function | game/game_385700 | cdraft21 |
+| `script_op_4243C0_42` | `script_op_board_timer_add_card` | function | game/game_3A63C0 | cdraft21 |

@@ -243,9 +243,9 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_parts_reset_starting_set` 2232 B; bigname5; handoff/bigname5.md:13
 - `script_op_415750_7` 996 B, commented; game23; handoff/game23.md:8
 - `script_op_4157B0_10` 992 B; game23, read30, read50; handoff/read50.md:7
-- `script_op_415750_6` 892 B, commented; cdraft20, game23; handoff/game23.md:8
+- `script_op_415750_6` 892 B, commented; cdraft20, cdraft21, game23; handoff/game23.md:8
 - `script_op_4157B0_21` 892 B, commented; game23; handoff/game23.md:8
-- `script_op_4157B0_14` 872 B, commented; cdraft20, game23; handoff/game23.md:8
+- `script_op_4157B0_14` 872 B, commented; cdraft20, cdraft21, game23; handoff/game23.md:8
 - `script_op_415750_15` 716 B, 91.6%; fold4, game46, game52, game54, game56, game59, game60, types10, types13; handoff/types13.md:20
 - `script_op_415750_2` 528 B, 99.7%; game57, read30, read50, refit1; handoff/refit1.md:28
 
@@ -297,15 +297,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_3654B0 (1, 5028 bytes)
 - `board_timer_step` 5028 B; read23; handoff/read23.md:8
 
-### game/game_3A63C0 (7, 4636 bytes)
-- `script_op_4243C0_60` 1528 B, commented; bigname9, bigname10, bigname11, read40; handoff/read40.md:7
-- `script_op_4243C0_54` 1012 B; read40; handoff/read40.md:10
-- `script_op_4243C0_42` 844 B; cdraft20, read40; handoff/read40.md:6
-- `script_op_4243C0_61` 504 B, commented; gamefree13, gamefree14, read40; handoff/read40.md:11
-- `script_op_4243C0_56` 344 B, 93.5%; gamefree9, gamefree10; handoff/gamefree10.md:18
-- `script_op_4243C0_10` 248 B, 91.7%; read40; handoff/read40.md:13
-- `script_op_4243C0_36` 156 B, 94.6%; game41, gametwin2, nearmiss8; handoff/nearmiss8.md:17
-
 ### game/game_300F70 (4, 4480 bytes)
 - `snd_cmd_bank_load` 1912 B; bigname6; handoff/bigname6.md:10
 - `snd_cmd_voice_song` 1620 B; bigname7; handoff/bigname7.md:14
@@ -334,6 +325,14 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00338EA0` 364 B, commented; bigname10, cdraft7, cdraft8, cdraft9, cdraft10, cdraft11, read15, read34; handoff/read34.md:6
 - `func_0033C4A0` 280 B, commented; read15; handoff/read15.md:5
 
+### game/game_3A63C0 (6, 3792 bytes)
+- `script_op_4243C0_60` 1528 B, commented; bigname9, bigname10, bigname11, read40; handoff/read40.md:7
+- `script_op_4243C0_54` 1012 B; read40; handoff/read40.md:10
+- `script_op_4243C0_61` 504 B, commented; gamefree13, gamefree14, read40; handoff/read40.md:11
+- `script_op_4243C0_56` 344 B, 93.5%; gamefree9, gamefree10; handoff/gamefree10.md:18
+- `script_op_4243C0_10` 248 B, 91.7%; read40; handoff/read40.md:13
+- `script_op_4243C0_36` 156 B, 94.6%; game41, gametwin2, nearmiss8; handoff/nearmiss8.md:17
+
 ### game/game_35A5E0 (2, 3132 bytes)
 - `board_make_entries_from_nodes` 2448 B; bigname6; handoff/bigname6.md:14
 - `func_00362940` 684 B, commented; cdraft3, cdraft4, cdraft5, cdraft6, read4, read46, tmpl1; handoff/tmpl1.md:8
@@ -359,12 +358,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `trackball_add_quats` 236 B; cdraft2; handoff/cdraft2.md:6
 - `func_002AA810` 52 B, commented; cdraft1, game37, game38, game39, read3; handoff/read3.md:7
 
-### game/game_385700 (4, 2864 bytes)
-- `script_op_4594B0_63` 1060 B, commented; bigname11, game25; handoff/game25.md:10
-- `script_op_4594B0_51` 836 B, commented; cdraft20, game25, gamefresh, views1; handoff/views1.md:16
-- `script_op_4594B0_40` 728 B, commented; cdraft17, cdraft18, cdraft19, cdraft20, game25; handoff/game25.md:10
-- `script_op_4594B0_62` 240 B, 96.7%; read35; handoff/read35.md:7
-
 ### game/game_39B9F0 (1, 2708 bytes)
 - `script_op_attack_test_menu` 2708 B; bigname3; handoff/bigname3.md:13
 
@@ -373,6 +366,11 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `msg_buf_put_number` 484 B, 89.5%; tmpl1; handoff/tmpl1.md:9
 - `func_0030AC60` 472 B, 90.8%; read2; handoff/read2.md:6
 - `msg_table_init` 124 B; cdraft1, cdraft2; handoff/cdraft2.md:6
+
+### game/game_385700 (3, 2028 bytes)
+- `script_op_4594B0_63` 1060 B, commented; bigname11, game25; handoff/game25.md:10
+- `script_op_4594B0_40` 728 B, commented; cdraft17, cdraft18, cdraft19, cdraft20, game25; handoff/game25.md:10
+- `script_op_4594B0_62` 240 B, 96.7%; read35; handoff/read35.md:7
 
 ### game/game_2FC0B0 (6, 1964 bytes)
 - `func_002FD830` 704 B, commented; game24, read26; handoff/read26.md:6
@@ -745,4 +743,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 34 lines, 31 closed (renamed, applied or gone), 0 with a pending row, 3 open.
 Field proposals: 70 lines, 65 closed, 0 with a pending row, 5 open or to check.
-Open targets: 3836 mentions, 2904 closed (renamed or matched), 329 commented only, 603 open; 479 distinct functions still open.
+Open targets: 3839 mentions, 2911 closed (renamed or matched), 327 commented only, 601 open; 477 distinct functions still open.
