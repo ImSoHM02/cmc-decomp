@@ -5208,3 +5208,5 @@ UnkMenuState	MenuState	type	typename1	the shop and menu list state at g_actor_se
 UnkPlayer.unk18	turnTimer	field	typename1	the turn timer: battle_player_timer_update adds g_frame_time to it each frame and resets it at the character's time limit (game_39B9F0); game_378090 resets the turn timers
 UnkPlayer.unk10	character	field	typename1	indexes g_player_char_data (battle_player_timer_update reads the other player's character record for its time and limits)
 vec3_init	__ct__7igVec3fFv	function	typename3	whole body `jr $ra ; move $v0, $a0`: igVec3f's empty inline constructor emitted out of line, the constructor of the 12-byte igVec3f arrays built by __construct_array in game_2D2310 (g_attack_saved_angles) and game_3B1960 (script_op_group_combo_anim); one copy kept by the linker
+# typename5, 2026-11-21
+UnkBits8	Flags8	type	typename5	include/game/actor.h; a byte of eight one-bit flags, bit0-bit7 (the actor's bits at 0x10/0x11/0x134/0x155, the battle's 0x18A and flags2, g_settings in game_2A7270; no one object, so a generic name)
