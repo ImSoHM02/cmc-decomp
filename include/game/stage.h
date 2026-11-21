@@ -4,6 +4,8 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igVertexArray.h"
+#include "alchemy/igTransform.h"
+#include "alchemy/igAnimationModifier.h"
 #include "game/actor.h"
 #include "game/track.h"
 
@@ -99,35 +101,6 @@ typedef struct Fader {
     /* 0x6C */ s32 tail;
 } Fader;
 
-class UnkEntryObj : public igObject {
-public:
-    virtual void vfunc54();
-    virtual void vfunc58();
-    virtual void vfunc5C();
-    virtual void vfunc60();
-    virtual void vfunc64();
-    virtual void vfunc68();
-    virtual void vfunc6C();
-    virtual void vfunc70();
-    virtual void vfunc74();
-    virtual void vfunc78();
-    virtual void vfunc7C();
-    virtual void vfunc80();
-    virtual void vfunc84();
-    virtual void vfunc88();
-    virtual void vfunc8C(igMatrix44f *matrix);
-    char pad08[0x18];
-    igMatrix44f m;
-};
-
-/* The entry's node (made by ig_animation_modifier_instantiate_from_pool), holding its object. */
-class UnkEntryNode : public igObject {
-public:
-    s32 unk08;
-    igRef<UnkEntryObj> object;
-    s32 unk10;
-};
-
 /* The track at a stage entry's 0xCC (game_32E630's Track; game_35A5E0 declares the
  * part it uses) and the int list at 0x170 (game_341B00). */
 class Track;
@@ -193,8 +166,8 @@ struct StageEntry {
     /* 0x134 */ u8 active; /* the render request scene_queue_build posts to the renderer (vfunc60): this byte, then the owner */
     /* 0x135 */ char pad135[3];
     /* 0x138 */ StageEntry *self;
-    /* 0x13C */ igRef<UnkEntryNode> node;
-    /* 0x140 */ igRef<UnkEntryObj> object;
+    /* 0x13C */ igRef<igAnimationModifier> node; /* its bone index from actor_remap_index, driving `object` */
+    /* 0x140 */ igRef<igTransform> object;
     /* 0x144 */ Fader *fader;
     /* 0x148 */ u8 unk148;
     /* 0x14C */ u32 box[8];

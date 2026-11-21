@@ -221,7 +221,8 @@ void trackball_rotation(Trackball *cursor, f32 *q, f32 p1x, f32 p1y, f32 p2x, f3
 f32 trackball_project_to_sphere(Trackball *cursor, f32 r, f32 x, f32 y);
 void trackball_axis_to_quat(Trackball *cursor, f32 phi, f32 *axis, f32 *q);
 
-extern Pad g_pads;
+extern Pads g_pads;
+/* g_pads.pads[1]: the symbol the original code names for the second pad record. */
 extern Pad D_004866A8;
 /* The 16 keys whose bits pad_key_down and pad_key_up set and clear. */
 extern s32 D_00415130[16];
@@ -1229,12 +1230,12 @@ extern "C" void pads_hold_controllers(void) {
         }
     }
     D_00486808 = object;
-    pads_set_flags((Pads *)&g_pads, 6, 1);
+    pads_set_flags(&g_pads, 6, 1);
 }
 
 /* Sets the bit of every entry of D_00415130 equal to key in both masks of g_pads. */
 void pad_key_down(s32 bit, s32 key) {
-    Pad *obj = &g_pads;
+    Pad *obj = &g_pads.pads[0];
     s32 i;
     for (i = 0; i < 16; i++) {
         if (key == D_00415130[i]) {
@@ -1247,7 +1248,7 @@ void pad_key_down(s32 bit, s32 key) {
 
 /* Clears the bit of every entry of D_00415130 equal to key in both masks of g_pads. */
 void pad_key_up(s32 mask, s32 key) {
-    Pad *obj = &g_pads;
+    Pad *obj = &g_pads.pads[0];
     s32 i;
     for (i = 0; i < 16; i++) {
         if (key == D_00415130[i]) {
@@ -1266,7 +1267,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA9C0);
 /* Sets bit (below 16) in the unk110 mask of obj's g_pads entry. */
 extern "C" void pad_on_button_down(void *ctx, UnkSlotOwner *obj, s32 bit) {
     if (bit < 16) {
-        Pad *entry = &g_pads + obj->unk78();
+        Pad *entry = &g_pads.pads[obj->unk78()];
         entry->unk110 |= (1 << bit) & 0xFFFF;
     }
 }
@@ -1278,7 +1279,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pad_on_button_down);
 /* Clears bit (below 16) in the unk110 mask of obj's g_pads entry. */
 extern "C" void pad_on_button_up(void *ctx, UnkSlotOwner *obj, s32 bit) {
     if (bit < 16) {
-        Pad *entry = &g_pads + obj->unk78();
+        Pad *entry = &g_pads.pads[obj->unk78()];
         entry->unk110 &= ~(1 << bit) & 0xFFFF;
     }
 }

@@ -43,12 +43,13 @@ typedef struct EntryLight {
     EntryLight();
 } EntryLight;
 
-/* A scene graph node: virtual 0x58 returns a child; an attribute list at 0x20 (an
- * igAttrSet's _attributes, lightset_remove_light). */
+/* A view of an igAttrSet as the light set and the scene's render list use it: slot 0x58 is
+ * igNode's getParent, 0x20 igAttrSet's _attributes (lightset_remove_light). The parent it
+ * returns is used as the same view (group_take_children, group_wrap_children). */
 class UnkSceneNode : public igObject {
 public:
     virtual void unk54();
-    virtual UnkSceneNode *child(s32 index);
+    virtual UnkSceneNode *getParent(s32 index);
     /* 0x08 */ char pad08[0x18];
     /* 0x20 */ void *list20;
 };

@@ -9,6 +9,7 @@
 #include "game/scene.h"
 #include "game/flags.h"
 #include "alchemy/igMemoryPool.h"
+#include "game/pad.h"
 
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below.
@@ -66,15 +67,15 @@ s32 cam_anim_set_clip(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void fogset_set_color(FogSet *view, igVec4f *range, s32 arg2, s32 arg3);
 void fogset_set_range(FogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 
-extern u8 g_pads;
-extern u8 D_004866A8;
+extern Pads g_pads;
+extern Pad D_004866A8; /* g_pads.pads[1] */
 extern u8 D_0048FDB4;
 extern u16 D_0048FDB8;
 extern u8 D_0048FDBC;
 extern s32 D_0048FDD0;
 extern void **g_light_set;
 void *operator_new(u32 size);
-void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
+void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
 s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 s32 battle_fit_target_model(void);
 s32 node_visit_tree(void *list, void *meta, void *(*callback)(void *), s32 arg);
@@ -1197,27 +1198,27 @@ s32 script_op_actor_state(void) {
         if (state == 2 && sub == 0) {
             if (flag_get_number(0x445, 2) == 2) {
                 if (actor->info->owner == 0) {
-                    pad_vibrate(&g_pads, 0, 500000000, 0xFF);
-                    pad_vibrate(&g_pads, 1, 500000000, 0xF0);
+                    pad_vibrate(&g_pads.pads[0], 0, 500000000, 0xFF);
+                    pad_vibrate(&g_pads.pads[0], 1, 500000000, 0xF0);
                 } else {
                     pad_vibrate(&D_004866A8, 0, 500000000, 0xFF);
                     pad_vibrate(&D_004866A8, 1, 500000000, 0xF0);
                 }
             } else {
-                pad_vibrate(&g_pads, 0, 500000000, 0xFF);
-                pad_vibrate(&g_pads, 1, 500000000, 0xF0);
+                pad_vibrate(&g_pads.pads[0], 0, 500000000, 0xFF);
+                pad_vibrate(&g_pads.pads[0], 1, 500000000, 0xF0);
             }
         } else if (flag_get_number(0x445, 2) == 2) {
             if (actor->info->owner == 0) {
-                pad_vibrate(&g_pads, 0, 0, 0xFF);
-                pad_vibrate(&g_pads, 1, 0, 0xF0);
+                pad_vibrate(&g_pads.pads[0], 0, 0, 0xFF);
+                pad_vibrate(&g_pads.pads[0], 1, 0, 0xF0);
             } else {
                 pad_vibrate(&D_004866A8, 0, 0, 0xFF);
                 pad_vibrate(&D_004866A8, 1, 0, 0xF0);
             }
         } else {
-            pad_vibrate(&g_pads, 0, 0, 0xFF);
-            pad_vibrate(&g_pads, 1, 0, 0xF0);
+            pad_vibrate(&g_pads.pads[0], 0, 0, 0xFF);
+            pad_vibrate(&g_pads.pads[0], 1, 0, 0xF0);
         }
     }
     if (state == 3 && sub == 0 && flag_test(0x4AC)) {

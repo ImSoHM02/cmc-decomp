@@ -16,6 +16,7 @@
 #include "game/flags.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/clock.h"
+#include "game/pad.h"
 
 /* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): entries 77-82 of
  * the main table jtbl_004155F0 (moving, turning and spawning actors), the whole sub-table
@@ -102,8 +103,8 @@ s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *
 void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
 void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
 extern ActorListCompare g_actor_list_compare;
-extern u8 g_pads;
-extern u8 D_004866A8;
+extern Pads g_pads;
+extern Pad D_004866A8; /* g_pads.pads[1] */
 u8 *actor_id_table(Actor *actor, s32 kind);
 s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_in_attack(Actor *actor);
@@ -120,7 +121,7 @@ void func_0033BB80(StageEntry *entry);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 igVec4f *xform_get_angles(void *pose);
 void xform_turn_to_angles(void *pose, f32 *angles, s32 time, s32 mode);
-void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
+void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
 s32 actor_card_variant_id(Actor *actor, s32 id);
 s32 actor_element_variant_id(Actor *actor, u16 id);
 s32 cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
@@ -1224,12 +1225,12 @@ s32 script_op_actor_shake(void) {
     if (g_script_data.step == 0 && g_settings.bit2) {
         if (flag_get_number(0x445, 2) == 2) {
             if (actor->info->owner == 0) {
-                pad_vibrate(&g_pads, 0, 0x0EE6B280, 0xFF);
+                pad_vibrate(&g_pads.pads[0], 0, 0x0EE6B280, 0xFF);
             } else {
                 pad_vibrate(&D_004866A8, 0, 0x0EE6B280, 0xFF);
             }
         } else {
-            pad_vibrate(&g_pads, 0, 0x0EE6B280, 0xFF);
+            pad_vibrate(&g_pads.pads[0], 0, 0x0EE6B280, 0xFF);
         }
     }
     if (g_script_data.step == 5) {

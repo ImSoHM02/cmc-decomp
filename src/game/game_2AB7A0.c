@@ -125,7 +125,7 @@ void func_00151B50(const char *name, void *data, s32 size);
 s32 ig_queue_start_service_thread(StageRenderer *renderer, void *func, s32 arg);
 void func_00164CA0(StageRenderer *renderer);
 void *func_001689F0(void *core, const char *name);
-UnkEntryObj *ig_transform_instantiate_from_pool(s32 pool);
+igTransform *ig_transform_instantiate_from_pool(s32 pool);
 s32 fader_update(Fader *fader);
 s32 func_002AF8A0(Stage *stage);
 void camera_node_enable(CamNode *node, s32 on);
@@ -175,11 +175,11 @@ s32 func_00333900(Clip *clip, UnkObjList *list, igObject *arg2);
 void func_00214590(void *item, UnkObjList *list);
 void stage_load_queued_clip(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
-igRef<UnkEntryObj> *func_002AD030(igRef<UnkEntryObj> *ref, UnkEntryObj *object);
-igRef<UnkEntryNode> *func_002AD0B0(igRef<UnkEntryNode> *ref, UnkEntryNode *object);
+igRef<igTransform> *func_002AD030(igRef<igTransform> *ref, igTransform *object);
+igRef<igAnimationModifier> *func_002AD0B0(igRef<igAnimationModifier> *ref, igAnimationModifier *object);
 void *func_002AD130(void *box);
-igRef<UnkEntryObj> *func_002AD170(igRef<UnkEntryObj> *ref);
-igRef<UnkEntryNode> *func_002AD180(igRef<UnkEntryNode> *ref);
+igRef<igTransform> *func_002AD170(igRef<igTransform> *ref);
+igRef<igAnimationModifier> *func_002AD180(igRef<igAnimationModifier> *ref);
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
 s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s32 source, UnkObjList *list);
@@ -223,7 +223,7 @@ StageEntry *stage_entry_get_next(StageEntry *entry);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 igRef<UnkObjList> func_002AE880(RefArray *array);
 s32 func_002AE8B0(StageEntry *entry, s32 arg1);
-void func_00161B00(void *list, UnkEntryNode *node);
+void func_00161B00(void *list, igAnimationModifier *node);
 s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 void scene_node_set_depth_off(void);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
@@ -267,7 +267,7 @@ void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 void actor_show_entry(StageEntry *entry, s32 target);
 u16 entry_find_free_id(void);
 u8 *func_002AFC00(u8 *obj);
-UnkEntryNode *ig_animation_modifier_instantiate_from_pool(s32 pool);
+igAnimationModifier *ig_animation_modifier_instantiate_from_pool(s32 pool);
 s32 actor_remap_index(StageEntry *entry, void *arg1);
 
 }
@@ -897,28 +897,28 @@ s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s3
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_create);
 #endif
 
-/* Assigns an object to an igRef<UnkEntryObj> (out-of-line inline) and returns the reference. */
-igRef<UnkEntryObj> *func_002AD030(igRef<UnkEntryObj> *ref, UnkEntryObj *object) {
+/* Assigns an object to an igRef<igTransform> (out-of-line inline) and returns the reference. */
+igRef<igTransform> *func_002AD030(igRef<igTransform> *ref, igTransform *object) {
     *ref = object;
     return ref;
 }
 
-/* Assigns a node to an igRef<UnkEntryNode> (out-of-line inline) and returns the reference. */
-igRef<UnkEntryNode> *func_002AD0B0(igRef<UnkEntryNode> *ref, UnkEntryNode *object) {
+/* Assigns a node to an igRef<igAnimationModifier> (out-of-line inline) and returns the reference. */
+igRef<igAnimationModifier> *func_002AD0B0(igRef<igAnimationModifier> *ref, igAnimationModifier *object) {
     *ref = object;
     return ref;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AD130);
 
-/* igRef<UnkEntryObj>'s empty constructor (out-of-line inline). */
-igRef<UnkEntryObj> *func_002AD170(igRef<UnkEntryObj> *ref) {
+/* igRef<igTransform>'s empty constructor (out-of-line inline). */
+igRef<igTransform> *func_002AD170(igRef<igTransform> *ref) {
     ref->_ptr = NULL;
     return ref;
 }
 
-/* igRef<UnkEntryNode>'s empty constructor (out-of-line inline). */
-igRef<UnkEntryNode> *func_002AD180(igRef<UnkEntryNode> *ref) {
+/* igRef<igAnimationModifier>'s empty constructor (out-of-line inline). */
+igRef<igAnimationModifier> *func_002AD180(igRef<igAnimationModifier> *ref) {
     ref->_ptr = NULL;
     return ref;
 }
@@ -1399,8 +1399,8 @@ s32 stage_clips_loading(Stage *stage) {
  * (virtual 0x8C). */
 #ifdef NON_MATCHING
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix) {
-    UnkEntryNode *node;
-    UnkEntryObj *object;
+    igAnimationModifier *node;
+    igTransform *object;
     s32 value;
 
     if (entry->node == NULL) {
@@ -1415,12 +1415,12 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
         object = entry->object;
         value = actor_remap_index(entry, arg1);
         node = entry->node;
-        node->unk08 = value;
-        node->object = object;
-        node->unk10 = 0;
+        node->_boneIndex = value;
+        node->_transform = object;
+        node->_type = igAnimationModifier::kPre;
         func_00161B00(entry->unkB4->unk34, entry->node);
     }
-    entry->object->vfunc8C(matrix);
+    entry->object->setM(*matrix);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", entry_set_object_matrix);
@@ -1740,7 +1740,7 @@ s32 fader_spawn(Fader *fader) {
         time = D_00415170;
         if (entry->unkB4) {
             if (actor_build_remap(entry, &time, 1) > 0) {
-                igMatrix44f matrix(target->object->m);
+                igMatrix44f matrix(target->object->_m);
                 entry_set_object_matrix(entry, NULL, &matrix);
             }
         }

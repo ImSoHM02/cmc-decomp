@@ -1146,14 +1146,14 @@ igObjectRef *func_00335140(igObjectRef *ref) {
 }
 
 /* The light set's deleting destructor written out: each node is detached from its parent
- * (child 0) with its reference and both are released, then the two lights are destroyed
+ * (getParent(0)) with its reference and both are released, then the two lights are destroyed
  * and the two reference arrays' destructors run. */
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags) {
     if (set != NULL) {
         s32 i;
         for (i = 0; i < 11; i++) {
             if (set->nodes[i] != NULL) {
-                UnkSceneNode *parent = set->nodes[i]->child(0);
+                UnkSceneNode *parent = set->nodes[i]->getParent(0);
                 group_take_children(parent, set->nodes[i]);
                 func_00214590(parent, set->nodes[i]);
                 func_00214590(parent, set->refs[i]);
@@ -1398,7 +1398,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
 #ifdef NON_MATCHING
 /* Turns lighting off on each node of a scene's render list: drops the node's lighting-state
  * attributes, sets mode 3 (attrlist_add_material_mode), and hangs a new light state set "lighting off" on the
- * node's first child, holding the global light's state (stage_light_off_state on the first light of
+ * node's first parent, holding the global light's state (stage_light_off_state on the first light of
  * g_light_set) and the scene's first light's state at 0x38, made on first use and pointed at
  * that light (the inline form of stage_light_off_state). */
 void scene_lighting_off(StageEntry *scene, UnkSceneList *list) {
@@ -1423,7 +1423,7 @@ void scene_lighting_off(StageEntry *scene, UnkSceneList *list) {
             light->ref38->setEnabled(true);
         }
         func_00161B00(set->_lightEnables, light->ref38);
-        group_wrap_children(node->child(0), set);
+        group_wrap_children(node->getParent(0), set);
         igRef<igLightStateSet>::release(set);
     }
 }
@@ -1433,9 +1433,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_lighting_off);
 
 /* Builds a scene's render list for the object in `ref` (func_00337A60 fills it with the
  * scene's flags); when the list's first node is the object itself, `ref` moves on to the
- * object's child (virtual 0x58). */
+ * object's first parent (igNode's getParent, slot 0x58). */
 UnkSceneList *func_00337F00(StageEntry *scene, UnkNodeRef *ref) {
-    UnkSceneNode *child;
+    UnkSceneNode *parent;
     UnkSceneList *list = ig_node_list_instantiate_from_pool(0);
 
     D_00503280 = 1;
@@ -1443,14 +1443,14 @@ UnkSceneList *func_00337F00(StageEntry *scene, UnkNodeRef *ref) {
     if (list->count != 0) {
         scene_lighting_off(scene, list);
         if (list->nodes[0] == ref->_ptr) {
-            child = ref->_ptr->child(0);
-            if (child != NULL) {
-                UnkNodeRef::addRef(child);
+            parent = ref->_ptr->getParent(0);
+            if (parent != NULL) {
+                UnkNodeRef::addRef(parent);
             }
             if (ref->_ptr != NULL) {
                 UnkNodeRef::release(ref->_ptr);
             }
-            ref->_ptr = child;
+            ref->_ptr = parent;
         }
     }
     return list;
