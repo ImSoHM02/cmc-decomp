@@ -132,7 +132,7 @@ typedef struct UnkActor2 {
     /* 0x106 */ char pad106[6];
     /* 0x10C */ EntryLightSet *lights;
     /* 0x110 */ char pad110[0xC];
-    /* 0x11C */ struct UnkLists337 *lists; /* made by actor_make_lists */
+    /* 0x11C */ UnkLists337 *lists; /* made by actor_make_lists */
     /* 0x120 */ char pad120[8];
     /* 0x128 */ struct UnkActor2 *next;
 } UnkActor2;
@@ -953,12 +953,6 @@ s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode) {
 
 #ifdef NON_MATCHING
 /* NonMatching: colouring only, the game has `has` in v1 and the count in v0; see docs/hard-functions.md */
-/* Two int lists (game_3239B0's int_list_pair_init makes them); unk4 is the first one's count. */
-typedef struct UnkLists337 {
-    /* 0x0 */ void *unk0;
-    /* 0x4 */ s32 unk4;
-} UnkLists337;
-
 extern "C" {
 void *int_list_pair_delete(UnkLists337 *lists, s32 flags);
 }
@@ -973,7 +967,7 @@ extern "C" void actor_make_lists(UnkActor2 *actor) {
         lists = (UnkLists337 *)int_list_pair_init(mem, actor->scene ? (void *)actor->scene : actor->unkC0);
     }
     actor->lists = lists;
-    bool has = actor->lists->unk4 ? 1 : 0;
+    bool has = actor->lists->first.count ? 1 : 0;
     if (has) {
         actor_set_blend(actor, 0x40000000);
     } else {
