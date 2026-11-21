@@ -5857,3 +5857,6 @@ vfunc54__57igTDataList<PFP8igVolumeP8igVolume_19igVolumeContainment>Fv	getElemen
 vfunc54__37igTDataList<PFP8igVolumeP8igVolume_v>Fv	getElementSize__37igTDataList<PFP8igVolumeP8igVolume_v>Fv	function	avname4	override of vfunc54__10igDataListFv (same slot, see its row)
 vfunc54__37igTDataList<PFP8igVolumeP8igVolume_i>Fv	getElementSize__37igTDataList<PFP8igVolumeP8igVolume_i>Fv	function	avname4	override of vfunc54__10igDataListFv (same slot, see its row)
 vfunc54__39igTDataList<PFP11igTraversalP6igNode_i>Fv	getElementSize__39igTDataList<PFP11igTraversalP6igNode_i>Fv	function	avname4	override of vfunc54__10igDataListFv (same slot, see its row)
+# typename7, 2026-11-21
+UnkActorTemp@game_378090	TempActor	type	typename7	an Actor with its own ActorInfo at 0x240 (0x268 bytes); func_0037C660 constructs it implicitly (actor.h)
+UnkSortActor@game_38B320	TempActor	type	typename7	the same stack actor in script_op_459650_33 (actor.h)

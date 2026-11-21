@@ -348,6 +348,17 @@ typedef struct UnkTempActor {
     /* 0x240 */ ActorInfo infoData;
 } UnkTempActor;
 
+/* A stack actor with its own card record behind it (`info` pointed at `infoData`): battle script
+ * opcodes build one to read a card's stats. Its implicit constructor calls __ct__9ActorBaseFv and
+ * __ct__7IntListFv, its destructor __dt__7IntListFv (flag -1) at each return. 0x268 bytes.
+ * The matched users (game_34A070, game_37E970, game_3AC190) keep the UnkTempActor view below:
+ * there the game holds &list in a saved register of its own from the IntList constructor to the
+ * destructors, while the implicit constructor addresses it from `this` (one saved register and
+ * 16 bytes of frame fewer; typename7). */
+struct TempActor : Actor {
+    /* 0x240 */ ActorInfo infoData;
+};
+
 /* Turns a script actor code into an actor slot (game_32B1C0), -1 for none. */
 s32 actor_resolve_code(s32 code, s32 start);
 
