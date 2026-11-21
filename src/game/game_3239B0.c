@@ -163,7 +163,7 @@ s32 stage_lights_build_scene(void);
 
 s32 func_003270B0(void); s32 board_cursor_move_by_pad(void); s32 board_cursor_hit_test(void);
 igVec4f cell_snap(Actor *actor);
-void func_00328AE0(s32 id); BoardCell *board_cell_under(Board *board, UnkWorldPos pos); s32 func_00328FD0(void);
+void func_00328AE0(s32 id); BoardCell *board_cell_under(Board *board, UnkWorldPos pos); void func_00328FD0(s32 index, s32 place);
 s32 board_markers_update(void);   
 s32 actor_clip_load_step(void); s32 script_file_load_step(void); void actor_clip_release(Actor *actor, s32 slot);
 void *int_list_pair_delete(void *p, s32 flags);
@@ -1202,6 +1202,11 @@ void board_marker_move_entries(s32 index, igVec3f *pos, s32 arg2, s32 arg3) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_marker_move_entries);
 #endif
 
+/* Places (place != 0) or takes off the board marker entry index, or all four when index is
+ * negative: placing snaps the cursor cell to g_board_marker.pos (pos.y to 0.4 + 1.25 times the
+ * cell height) and moves each entry whose flag bit (1, 4, 0, 2 for entries 0-3) is clear to the
+ * cell centre, setting the bit; taking off clears the bits. The game inlines
+ * board_marker_move_entries. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328FD0);
 
 /* Per-frame update of the board markers (game_frame), driven by g_board_marker.flags.

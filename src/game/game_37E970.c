@@ -749,8 +749,68 @@ s32 script_op_bonus_tile_set(void) {
  * 0x445; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_2);
 
-/* Script opcode (asm, 896 bytes): sets the player records' points and bounds; not read yet. */
+/* Script opcode: starts both players' points and gain at unk1E plus a tenth of (400 - unk1E) per
+ * step of the unk24_4 nibble, with the operand word (op[2..3]) as both bounds (in game mode
+ * flag_get_number(0x445, 2) == 2, the first player's points bound instead); flag 0x477 sets all
+ * eight to 999. The gain is then clamped to its bound (points too) and vars.unk14E set to 1. */
+#ifdef NON_MATCHING
+s32 script_op_4594B0_3(void) {
+    u8 *op = &g_script_data.code[g_script_data.pos];
+    u16 bound = (op[3] << 8) | op[2];
+
+    if (flag_get_number(0x445, 2) == 2) {
+        bound = g_battle_state.players[0].pointsBound;
+        g_battle_state.players[0].points = (u16)g_battle_state.players[0].unk1E
+            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].pointsBound = bound;
+        g_battle_state.players[0].gain = (u16)g_battle_state.players[0].unk1E
+            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].gainBound = bound;
+        g_battle_state.players[1].points = (u16)g_battle_state.players[1].unk1E
+            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].pointsBound = bound;
+        g_battle_state.players[1].gain = (u16)g_battle_state.players[1].unk1E
+            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].gainBound = bound;
+    } else {
+        g_battle_state.players[0].points = (u16)g_battle_state.players[0].unk1E
+            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].pointsBound = bound;
+        g_battle_state.players[0].gain = (u16)g_battle_state.players[0].unk1E
+            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].gainBound = bound;
+        g_battle_state.players[1].points = (u16)g_battle_state.players[1].unk1E
+            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].pointsBound = bound;
+        g_battle_state.players[1].gain = (u16)g_battle_state.players[1].unk1E
+            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].gainBound = bound;
+    }
+    if (flag_test(0x477) != 0) {
+        g_battle_state.players[0].points = 999;
+        g_battle_state.players[0].pointsBound = 999;
+        g_battle_state.players[0].gain = 999;
+        g_battle_state.players[0].gainBound = 999;
+        g_battle_state.players[1].points = 999;
+        g_battle_state.players[1].pointsBound = 999;
+        g_battle_state.players[1].gain = 999;
+        g_battle_state.players[1].gainBound = 999;
+    }
+    if (g_battle_state.players[0].gainBound < g_battle_state.players[0].gain) {
+        g_battle_state.players[0].points = g_battle_state.players[0].gainBound;
+        g_battle_state.players[0].gain = g_battle_state.players[0].gainBound;
+    }
+    if (g_battle_state.players[1].gainBound < g_battle_state.players[1].gain) {
+        g_battle_state.players[1].points = g_battle_state.players[1].gainBound;
+        g_battle_state.players[1].gain = g_battle_state.players[1].gainBound;
+    }
+    g_battle_state.vars.unk14E = 1;
+    g_script_data.pos += 4;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_3);
+#endif
 
 /* Empty script opcode; returns 1. */
 s32 script_op_nop_4594B0_4(void) {
@@ -1508,12 +1568,77 @@ s32 script_op_card_value_to_reg(void) {
  * moves with it. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_actors_move_to_solid_cells);
 
-/* Script command (asm, multi-step; m2c draft): step 0 lists in a new 0x40-byte block (D_0048FDBC, count
- * D_0048FDC0) the distinct actor_clip_owner values of the live actors other than codes 0x1C-0x1F; each
- * later frame takes the next listed owner (index D_0048FDB4) and removes every live actor with it except
- * codes 0x1C/0x1D (entry flag 0x02000000, actor_remove, actor flag 0x8000). Returns 0x80 until the list
- * is done, then frees it and returns 1. */
+extern "C" {
+s32 actor_clip_owner(StageEntry *entry);
+void actor_remove(s32 i);
+}
+
+/* Script command (multi-step): step 0 lists in a new 0x40-byte block (register 2, count in
+ * register 3) the distinct actor_clip_owner values of the live actors other than codes 0x1C-0x1F;
+ * each later frame takes the next listed owner (index in register 0) and removes every live actor
+ * with it except codes 0x1C/0x1D (entry flag 0x02000000, actor_remove, actor flag 0x8000). Returns
+ * 0x80 until the list is done, then frees it and returns 1. */
+#ifdef NON_MATCHING
+s32 script_op_actors_remove_by_clip(void) {
+    s32 i;
+    s32 *owners;
+    Actor *actor;
+    StageEntry *entry;
+    u32 j;
+
+    actor_resolve_code(0xFC, 0);
+    actor_resolve_code(0xFB, 0);
+    switch (g_script_data.step) {
+    case 0:
+        g_script_data.regs[0].w = 0;
+        g_script_data.regs[1].w = 0;
+        g_script_data.regs[2].w = (s32)operator_new(0x40);
+        owners = (s32 *)g_script_data.regs[2].w;
+        g_script_data.regs[3].w = 0;
+        for (i = 0; i < 32; i++) {
+            if (i != actor_resolve_code(0x1F, 0) && i != actor_resolve_code(0x1E, 0)
+                && i != actor_resolve_code(0x1D, 0) && i != actor_resolve_code(0x1C, 0)) {
+                actor = &g_board_actors[i];
+                if (actor->flags & 1) {
+                    entry = g_stage->entries[actor->entry];
+                    for (j = 0; j < g_script_data.regs[3].w; j++) {
+                        if (owners[j] == actor_clip_owner(entry)) {
+                            break;
+                        }
+                    }
+                    if (j == g_script_data.regs[3].w) {
+                        owners[g_script_data.regs[3].w++] = actor_clip_owner(entry);
+                    }
+                }
+            }
+        }
+        g_script_data.step++;
+    case 1:
+        owners = (s32 *)g_script_data.regs[2].w;
+        if ((u32)g_script_data.regs[0].w < (u32)g_script_data.regs[3].w) {
+            for (i = 0; i < 32; i++) {
+                actor = &g_board_actors[i];
+                if (i != actor_resolve_code(0x1D, 0) && i != actor_resolve_code(0x1C, 0)
+                    && (actor->flags & 1)) {
+                    entry = g_stage->entries[actor->entry];
+                    if (owners[g_script_data.regs[0].w] == actor_clip_owner(entry)) {
+                        entry->flags |= 0x02000000;
+                        actor_remove((u8)i);
+                        actor->flags |= 0x8000;
+                    }
+                }
+            }
+        } else {
+            Mem_free((void *)g_script_data.regs[2].w);
+            return 1;
+        }
+        g_script_data.regs[0].w++;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_actors_remove_by_clip);
+#endif
 
 /* Script command (asm, multi-step; m2c draft): walks actor slots 0-31 (D_0048FDB4; with op[0] set only
  * codes 0xFC and 0xFB): a live actor not marked 0x8000 gets func_0033A190 on its entry (codes 0x1E, 0x1F,

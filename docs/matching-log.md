@@ -9233,3 +9233,9 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - script_op_parts_list_by_element (game_385700): cdraft21's draft guarded (214 diff); equiv NOTE, behav OK.
 - script_op_415750_6 (game_2D2310): left assembly at 180 diff (draft `build/cdraft22/w1.txt`; the game's 12-byte target copy is dropped by 2.3); comment and row written.
 - script_op_entry_copy, script_op_board_timer_add_card: one try each, no gain (25; 165 with an indexed view).
+
+## cdraft23
+- script_thread_run (game_2D9980, 884 bytes): exact. Lever: the stack, instruction bytes and registers of g_script_data copied as struct blocks through unit-local `extern` sub-block views (D_0048FD4C, D_0048FDA0, D_0048FDB4); the registers are copied twice each way as the game does.
+- script_op_4594B0_3 (game_37E970): guarded at 205 diff (sched: the game keeps player 1's loads across stores); equiv NOTE, behav OK. Proposed name script_op_players_points_init.
+- func_00328FD0 (game_3239B0): left assembly; the game inlines board_marker_move_entries (154 diff with the neighbour `inline`, WARN with a call). Proposed name board_marker_place_entries.
+- script_op_actors_remove_by_clip (game_37E970): guarded at 37 diff (colour); equiv NOTE, behav OK. Lever: the free branch as the `else` with `idx++` after the if (63 to 39), declsweep to 37.
