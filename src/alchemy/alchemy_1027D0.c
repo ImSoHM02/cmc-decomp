@@ -4954,7 +4954,7 @@ void igBlendFunctionAttr::blendConstantFloatInvariance(igBlendFunctionAttr* attr
 
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
-int igBlendFunctionAttr::vfunc74(igCapabilityManager* manager) {
+int igBlendFunctionAttr::getUnitCount(igCapabilityManager* manager) {
     return manager->getCapability(0x16);
 }
 
@@ -6460,7 +6460,7 @@ void igTextureAttr::releaseContextData() {
 
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
-int igTextureBindAttr::vfunc74(igCapabilityManager* manager) {
+int igTextureBindAttr::getUnitCount(igCapabilityManager* manager) {
     return manager->getCapability(0x16);
 }
 
@@ -6542,7 +6542,7 @@ void igTextureCoordSourceAttr::apply(igVisualContext* context) {
 
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
-int igTextureCoordSourceAttr::vfunc74(igCapabilityManager* manager) {
+int igTextureCoordSourceAttr::getUnitCount(igCapabilityManager* manager) {
     return manager->getCapability(0x16);
 }
 
@@ -6689,7 +6689,7 @@ void igTextureFunctionAttr::readFromContext(igVisualContext* context) {
 
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
-int igTextureFunctionAttr::vfunc74(igCapabilityManager* manager) {
+int igTextureFunctionAttr::getUnitCount(igCapabilityManager* manager) {
     return manager->getCapability(0x16);
 }
 
@@ -6832,7 +6832,7 @@ void igTextureMatrixAttr::setM(const igMatrix44f& m) {
 
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
-int igTextureMatrixAttr::vfunc74(igCapabilityManager* manager) {
+int igTextureMatrixAttr::getUnitCount(igCapabilityManager* manager) {
     return manager->getCapability(0x16);
 }
 
@@ -6872,7 +6872,7 @@ void igTextureMatrixStateAttr::setEnabled(bool enabled) {
 
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
-int igTextureMatrixStateAttr::vfunc74(igCapabilityManager* manager) {
+int igTextureMatrixStateAttr::getUnitCount(igCapabilityManager* manager) {
     return manager->getCapability(0x16);
 }
 
@@ -6912,7 +6912,7 @@ void igTextureStateAttr::setEnabled(bool enabled) {
 
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
-int igTextureStateAttr::vfunc74(igCapabilityManager* manager) {
+int igTextureStateAttr::getUnitCount(igCapabilityManager* manager) {
     return manager->getCapability(0x16);
 }
 
@@ -6948,7 +6948,7 @@ void igTextureUnloadAttr::readFromContext(igVisualContext* context) {
 
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0x16). */
-int igTextureUnloadAttr::vfunc74(igCapabilityManager* manager) {
+int igTextureUnloadAttr::getUnitCount(igCapabilityManager* manager) {
     return manager->getCapability(0x16);
 }
 
@@ -7000,7 +7000,7 @@ void igVertexBlendMatrixAttr::setM(const igMatrix44f& m) {
 
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
    0xD). */
-int igVertexBlendMatrixAttr::vfunc74(igCapabilityManager* manager) {
+int igVertexBlendMatrixAttr::getUnitCount(igCapabilityManager* manager) {
     return manager->getCapability(0xD);
 }
 
@@ -7160,7 +7160,7 @@ void igAttr::vfunc70() {
 }
 
 /* Slot 0x74: igAttr's answer to the capability check is always 1 (supported). */
-int igAttr::vfunc74(igCapabilityManager* manager) {
+int igAttr::getUnitCount(igCapabilityManager* manager) {
     return 1;
 }
 

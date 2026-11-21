@@ -10913,7 +10913,7 @@ extern "C" void func_002006C0(igAttrStackManager* stack, igMetaObject* meta) {
         int units = func_002264F0(meta);
         if (units <= 0) {
             igRef<igAttr> attr = stack->_defaultManager->vfunc54(meta, 0);
-            units = attr->vfunc74(stack->_capabilityManager);
+            units = attr->getUnitCount(stack->_capabilityManager);
             if (units <= 0) {
                 units = 1;
             }

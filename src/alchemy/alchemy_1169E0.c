@@ -12420,30 +12420,30 @@ int igCompoundMetaField::getTypeAlignment() {
 }
 
 /* Reset method 0 on each member field of the object. */
-void igCompoundMetaField::vfunc68(igObject* object) {
+void igCompoundMetaField::resetByValue(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfunc68(object);
+        ((igMetaField**)_fieldList->_data)[i]->resetByValue(object);
     }
 }
 
 /* Reset method 2 on each member field of the object. */
-void igCompoundMetaField::vfunc70(igObject* object) {
+void igCompoundMetaField::resetByReference(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfunc70(object);
+        ((igMetaField**)_fieldList->_data)[i]->resetByReference(object);
     }
 }
 
 /* Slot 0x74 on each member field of the object. */
-void igCompoundMetaField::vfunc74(igObject* object) {
+void igCompoundMetaField::constructField(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfunc74(object);
+        ((igMetaField**)_fieldList->_data)[i]->constructField(object);
     }
 }
 
 /* Clears each member field of the object (slot 0x78). */
-void igCompoundMetaField::vfunc78(igObject* object) {
+void igCompoundMetaField::destructField(igObject* object) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfunc78(object);
+        ((igMetaField**)_fieldList->_data)[i]->destructField(object);
     }
 }
 
@@ -12462,23 +12462,23 @@ void igCompoundMetaField::vfunc80(igObject* object) {
 }
 
 /* Copy method 0 on each member field, from source into object. */
-void igCompoundMetaField::vfunc88(igObject* object, void* source) {
+void igCompoundMetaField::copyByValue(igObject* object, void* source) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfunc88(object, source);
+        ((igMetaField**)_fieldList->_data)[i]->copyByValue(object, source);
     }
 }
 
 /* Copy method 1 on each member field, from source into object. */
-void igCompoundMetaField::vfunc8C(igObject* object, void* source) {
+void igCompoundMetaField::copyByReference(igObject* object, void* source) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfunc8C(object, source);
+        ((igMetaField**)_fieldList->_data)[i]->copyByReference(object, source);
     }
 }
 
 /* Copy method 3 (reset) on each member field of the object. */
-void igCompoundMetaField::vfunc94(igObject* object, void* source) {
+void igCompoundMetaField::copyByReset(igObject* object, void* source) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        ((igMetaField**)_fieldList->_data)[i]->vfunc94(object, source);
+        ((igMetaField**)_fieldList->_data)[i]->copyByReset(object, source);
     }
 }
 
@@ -12524,9 +12524,9 @@ int igCompoundMetaField::vfuncA8(igObject* object1, igObject* object2) {
 }
 
 /* Compare method 0: true when every member field is alike in both objects. */
-bool igCompoundMetaField::vfuncAC(igObject* object1, igObject* object2) {
+bool igCompoundMetaField::isAlikeExactly(igObject* object1, igObject* object2) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        if (!((igMetaField**)_fieldList->_data)[i]->vfuncAC(object1, object2)) {
+        if (!((igMetaField**)_fieldList->_data)[i]->isAlikeExactly(object1, object2)) {
             return 0;
         }
     }
@@ -12534,9 +12534,9 @@ bool igCompoundMetaField::vfuncAC(igObject* object1, igObject* object2) {
 }
 
 /* Compare method 1: true when every member field is alike in both objects. */
-bool igCompoundMetaField::vfuncB0(igObject* object1, igObject* object2) {
+bool igCompoundMetaField::isAlikeDeep(igObject* object1, igObject* object2) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        if (!((igMetaField**)_fieldList->_data)[i]->vfuncB0(object1, object2)) {
+        if (!((igMetaField**)_fieldList->_data)[i]->isAlikeDeep(object1, object2)) {
             return 0;
         }
     }
@@ -12544,9 +12544,9 @@ bool igCompoundMetaField::vfuncB0(igObject* object1, igObject* object2) {
 }
 
 /* Compare method 2: true when every member field is alike in both objects. */
-bool igCompoundMetaField::vfuncB4(igObject* object1, igObject* object2) {
+bool igCompoundMetaField::isAlikeShallow(igObject* object1, igObject* object2) {
     for (int i = 0; i < _fieldList->_count; i++) {
-        if (!((igMetaField**)_fieldList->_data)[i]->vfuncB4(object1, object2)) {
+        if (!((igMetaField**)_fieldList->_data)[i]->isAlikeShallow(object1, object2)) {
             return 0;
         }
     }
@@ -21662,7 +21662,7 @@ extern "C" igResult func_0015B640(igMemoryRefMetaField* field, igObject* object,
 
 /* Constructs the field's memory block: _memSize bytes rounded up to whole elements, from the
    named pool when there is one, else from the object's pool. */
-void igMemoryRefMetaField::vfunc74(igObject* object) {
+void igMemoryRefMetaField::constructField(igObject* object) {
     if (_construct) {
         unsigned int size = _memType->getTypeSize();
         unsigned int count = (_memSize + size - 1) / size;
@@ -21681,7 +21681,7 @@ void igMemoryRefMetaField::vfunc74(igObject* object) {
 
 /* Frees the object's memory block when the field is marked _destruct, releasing the objects in
    it first when it holds counted object references (func_0015B0B0), and clears the pointer. */
-void igMemoryRefMetaField::vfunc78(igObject* object) {
+void igMemoryRefMetaField::destructField(igObject* object) {
     if (_destruct) {
         func_0015B0B0(this, object);
         func_0014F610(*(void**)((char*)object + _offset));
@@ -21725,7 +21725,7 @@ extern "C" void func_0015B0B0(igMemoryRefMetaField* field, igObject* object) {
 /* Reset method 0: releases the objects in the block (func_0015B0B0), frees the block when
    _releaseOnReset is set, then stores a duplicate of the default block (or NULL) and counts
    references to its objects (func_0015B000). */
-void igMemoryRefMetaField::vfunc68(igObject* object) {
+void igMemoryRefMetaField::resetByValue(igObject* object) {
     func_0015B0B0(this, object);
     if (_releaseOnReset) {
         void* block = *(void**)((char*)object + _offset);
@@ -21747,7 +21747,7 @@ void igMemoryRefMetaField::vfunc68(igObject* object) {
 /* Copy method 0: releases the objects in the block, frees it when _releaseOnCopy is set, then
    duplicates the source's block; a block of object references gets clones of the objects
    (func_00160A90 mode 1), and a block of memory references duplicates of the blocks. */
-void igMemoryRefMetaField::vfunc88(igObject* object, void* source) {
+void igMemoryRefMetaField::copyByValue(igObject* object, void* source) {
     func_0015B0B0(this, object);
     if (_releaseOnCopy) {
         void* block = *(void**)((char*)object + _offset);
@@ -21796,7 +21796,7 @@ void igMemoryRefMetaField::vfunc88(igObject* object, void* source) {
 
 /* Copy method 2: releases the objects in the block, frees it when _releaseOnCopy is set, then
    stores a duplicate of the source's block and counts references to its objects (func_0015B000). */
-void igMemoryRefMetaField::vfunc90(igObject* object, void* source) {
+void igMemoryRefMetaField::copyByValueShallow(igObject* object, void* source) {
     func_0015B0B0(this, object);
     if (_releaseOnCopy) {
         void* block = *(void**)((char*)object + _offset);
@@ -21909,16 +21909,16 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA4__20igMemoryRefMet
 #endif
 
 /* Compare method 0: true when both fields point to the same block. */
-bool igMemoryRefMetaField::vfuncAC(igObject* object1, igObject* object2) {
+bool igMemoryRefMetaField::isAlikeExactly(igObject* object1, igObject* object2) {
     return *(void**)((char*)object1 + _offset) == *(void**)((char*)object2 + _offset);
 }
 
 /* Compare method 1: a block of object references compares its objects pairwise by the deep
    compare (func_00160650) after checking the block sizes, using the size in bytes as the element
    count; other element types use slot 0xB4. */
-bool igMemoryRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
+bool igMemoryRefMetaField::isAlikeDeep(igObject* object1, igObject* object2) {
     if (!ig_object_is_of_type(_memType, igObjectRefMetaField::_Meta)) {
-        return vfuncB4(object1, object2);
+        return isAlikeShallow(object1, object2);
     }
     int count;
     igObject** field1 = *(igObject***)((char*)object1 + _offset);
@@ -21971,7 +21971,7 @@ int igMemoryRefMetaField::valueFromMemory(void* data, void* memory, igDirectory*
 
 /* Compare method 2: true for the same block, false when only one is NULL or the sizes differ,
    else a byte compare of the two blocks. */
-bool igMemoryRefMetaField::vfuncB4(igObject* object1, igObject* object2) {
+bool igMemoryRefMetaField::isAlikeShallow(igObject* object1, igObject* object2) {
     int size;
     char* field1 = *(char**)((char*)object1 + _offset);
     char* field2 = *(char**)((char*)object2 + _offset);
@@ -22141,29 +22141,29 @@ extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef nam
 extern "C" void func_0015C5E0(igMetaField* field, igObject* object) {
     switch (field->_resetMethod) {
     case 0:
-        field->vfunc68(object);
+        field->resetByValue(object);
         break;
     case 3:
-        field->vfunc6C();
+        field->resetByNoReset();
         break;
     case 2:
-        field->vfunc70(object);
+        field->resetByReference(object);
         break;
     }
 }
 
 /* Reset method 0: copies the default value into the object's field. */
-void igMetaField::vfunc68(igObject* object) {
+void igMetaField::resetByValue(igObject* object) {
     memcpy((char*)object + _offset, _default, _size);
 }
 
 /* Reset method 2: copies the default value into the object's field. */
-void igMetaField::vfunc70(igObject* object) {
+void igMetaField::resetByReference(igObject* object) {
     memcpy((char*)object + _offset, _default, _size);
 }
 
 /* Reset method 3: does nothing. */
-void igMetaField::vfunc6C() {
+void igMetaField::resetByNoReset() {
 }
 
 /* Finishes a field's setup: its _typeIndex from getTypeField (slot 0x54) (-1 without one),
@@ -22252,16 +22252,16 @@ int igMetaField::vfuncBC(igObject* object) {
 extern "C" void func_0015C970(igMetaField* field, igObject* object, void* source, int method) {
     switch (method) {
     case 0:
-        field->vfunc88(object, source);
+        field->copyByValue(object, source);
         break;
     case 1:
-        field->vfunc8C(object, source);
+        field->copyByReference(object, source);
         break;
     case 2:
-        field->vfunc90(object, source);
+        field->copyByValueShallow(object, source);
         break;
     case 3:
-        field->vfunc94(object, source);
+        field->copyByReset(object, source);
         break;
     case 4:
         field->vfunc98(object, source);
@@ -22285,22 +22285,22 @@ extern "C" void func_0015CA50(igMetaField* field, igObject* object, void* source
 }
 
 /* Copy method 0: copies the field's bytes from source into object. */
-void igMetaField::vfunc88(igObject* object, void* source) {
+void igMetaField::copyByValue(igObject* object, void* source) {
     memcpy((char*)object + _offset, (char*)source + _offset, _size);
 }
 
 /* Copy method 2: copies the field's bytes from source into object. */
-void igMetaField::vfunc90(igObject* object, void* source) {
+void igMetaField::copyByValueShallow(igObject* object, void* source) {
     memcpy((char*)object + _offset, (char*)source + _offset, _size);
 }
 
 /* Copy method 1: copies the field's bytes from source into object. */
-void igMetaField::vfunc8C(igObject* object, void* source) {
+void igMetaField::copyByReference(igObject* object, void* source) {
     memcpy((char*)object + _offset, (char*)source + _offset, _size);
 }
 
 /* Copy method 3: resets the object's field instead of copying (func_0015C5E0). */
-void igMetaField::vfunc94(igObject* object, void* source) {
+void igMetaField::copyByReset(igObject* object, void* source) {
     func_0015C5E0(this, object);
 }
 
@@ -22397,11 +22397,11 @@ int igMetaField::vfuncA4(igObject* object, igDirectory* directory) {
 extern "C" bool func_0015CF50(igMetaField* field, igObject* object1, igObject* object2, int method) {
     switch (method) {
     case 0:
-        return field->vfuncAC(object1, object2);
+        return field->isAlikeExactly(object1, object2);
     case 1:
-        return field->vfuncB0(object1, object2);
+        return field->isAlikeDeep(object1, object2);
     case 2:
-        return field->vfuncB4(object1, object2);
+        return field->isAlikeShallow(object1, object2);
     case 3:
         return field->vfuncB8(object1, object2);
     }
@@ -22424,7 +22424,7 @@ extern "C" bool func_0015D010(igMetaField* field, igObject* object1, igObject* o
 }
 
 /* Compare method 0: true when the field's bytes are equal in both objects. */
-bool igMetaField::vfuncAC(igObject* object1, igObject* object2) {
+bool igMetaField::isAlikeExactly(igObject* object1, igObject* object2) {
     unsigned char* field1 = (unsigned char*)object1 + _offset;
     unsigned char* field2 = (unsigned char*)object2 + _offset;
     int size = _size;
@@ -22437,13 +22437,13 @@ bool igMetaField::vfuncAC(igObject* object1, igObject* object2) {
 }
 
 /* Compare method 1: the byte compare of slot 0xAC. */
-bool igMetaField::vfuncB0(igObject* object1, igObject* object2) {
-    return vfuncAC(object1, object2);
+bool igMetaField::isAlikeDeep(igObject* object1, igObject* object2) {
+    return isAlikeExactly(object1, object2);
 }
 
 /* Compare method 2: the byte compare of slot 0xAC. */
-bool igMetaField::vfuncB4(igObject* object1, igObject* object2) {
-    return vfuncAC(object1, object2);
+bool igMetaField::isAlikeShallow(igObject* object1, igObject* object2) {
+    return isAlikeExactly(object1, object2);
 }
 
 /* Compare method 3: always true. */
@@ -22464,11 +22464,11 @@ void igMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, v
 }
 
 /* Base body of slot 0x74: does nothing. */
-void igMetaField::vfunc74(igObject* object) {
+void igMetaField::constructField(igObject* object) {
 }
 
 /* Base body of slot 0x78 (clear the field): does nothing. */
-void igMetaField::vfunc78(igObject* object) {
+void igMetaField::destructField(igObject* object) {
 }
 
 /* Base body of slot 0x7C: does nothing. */
@@ -23289,7 +23289,7 @@ extern "C" void func_0015F790(igObject* object) {
     i = igObject::_Meta->_metaFields->_count;
     count = fields->_count;
     for (; i < count; i++) {
-        ((igMetaField*)fields->_data[i])->vfunc74(object);
+        ((igMetaField*)fields->_data[i])->constructField(object);
     }
     object->allocateFields(1);
 }
@@ -23336,7 +23336,7 @@ extern "C" void func_0015F9B0(igObject* object) {
     i = igObject::_Meta->_metaFields->_count;
     count = fields->_count;
     for (; i < count; i++) {
-        ((igMetaField*)fields->_data[i])->vfunc78(object);
+        ((igMetaField*)fields->_data[i])->destructField(object);
     }
 }
 
@@ -23413,12 +23413,12 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
         igMetaField* field = func_0015DB30(meta, i);
         if (field->_isRunTime) {
             runTime++;
-            field->vfunc74((igObject*)object);
+            field->constructField((igObject*)object);
             if (!ig_object_is_of_type(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
                 func_0015C5E0(field, (igObject*)object);
             }
         } else if (read >= ((int*)place)[2]) {
-            field->vfunc74((igObject*)object);
+            field->constructField((igObject*)object);
             if (!ig_object_is_of_type(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
                 func_0015C5E0(field, (igObject*)object);
             }
@@ -23430,7 +23430,7 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
                 D_0046F5C8->endianSwap(data, 2);
             }
             if (i < *(short*)data + runTime) {
-                field->vfunc74((igObject*)object);
+                field->constructField((igObject*)object);
                 if (!ig_object_is_of_type(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
                     func_0015C5E0(field, (igObject*)object);
                 }
@@ -23492,7 +23492,7 @@ extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaO
     for (; i < count; i++) {
         igMetaField* field = func_0015DB30(meta, i);
         if (i < limit) {
-            field->vfunc74((igObject*)object);
+            field->constructField((igObject*)object);
             if (!ig_object_is_of_type(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
                 func_0015C5E0(field, (igObject*)object);
             }
@@ -24162,10 +24162,10 @@ int igObjectRefArrayMetaField::valueFromMemory(void* data, void* memory, igDirec
 
 /* Constructs the array's referenced objects when the field is marked _construct (the array form
    of igObjectRefMetaField's slot 0x74). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__25igObjectRefArrayMetaFieldFP8igObject);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", constructField__25igObjectRefArrayMetaFieldFP8igObject);
 
 /* Releases each referenced object of the array when the field is marked _destruct. */
-void igObjectRefArrayMetaField::vfunc78(igObject* object) {
+void igObjectRefArrayMetaField::destructField(igObject* object) {
     if (_destruct) {
         for (int i = 0; i < _num; i++) {
             igObject* ref = ((igObject**)((char*)object + _offset))[i];
@@ -24194,7 +24194,7 @@ void igObjectRefArrayMetaField::vfunc80(igObject* object) {
 
 /* Reset method 0: resets the fields of each referenced object (func_0015F840), keeping the
    references. */
-void igObjectRefArrayMetaField::vfunc68(igObject* object) {
+void igObjectRefArrayMetaField::resetByValue(igObject* object) {
     for (int i = 0; i < _num; i++) {
         igObject* ref = ((igObject**)((char*)object + _offset))[i];
         if (ref) {
@@ -24204,23 +24204,23 @@ void igObjectRefArrayMetaField::vfunc68(igObject* object) {
 }
 
 /* Reset method 2: stores the default objects into the array, element by element (func_00162460). */
-void igObjectRefArrayMetaField::vfunc70(igObject* object) {
+void igObjectRefArrayMetaField::resetByReference(igObject* object) {
     for (int i = 0; i < _num; i++) {
         func_00162460(this, object, i, ((igObject**)_default)[i]);
     }
 }
 
 /* Copy method 1: each element refers to the same object as the source's element. */
-void igObjectRefArrayMetaField::vfunc8C(igObject* object, void* source) {
+void igObjectRefArrayMetaField::copyByReference(igObject* object, void* source) {
     for (int i = 0; i < _num; i++) {
         func_00162460(this, object, i, ((igObject**)((char*)source + _offset))[i]);
     }
 }
 
-/* Copies each element from source as igObjectRefMetaField::vfunc88 does (func_001604D0 into
+/* Copies each element from source as igObjectRefMetaField::copyByValue does (func_001604D0 into
    an existing object, a mode 1 clone into an empty slot, release and clear where the source
    is empty); stops at the first element empty on both sides. */
-void igObjectRefArrayMetaField::vfunc88(igObject* object, void* source) {
+void igObjectRefArrayMetaField::copyByValue(igObject* object, void* source) {
     for (int i = 0; i < _num; i++) {
         igObject* dst = ((igObject**)((char*)object + _offset))[i];
         igObject* src = ((igObject**)((char*)source + _offset))[i];
@@ -24239,7 +24239,7 @@ void igObjectRefArrayMetaField::vfunc88(igObject* object, void* source) {
 }
 
 /* vfunc88 with func_001605A0 for an existing object. */
-void igObjectRefArrayMetaField::vfunc90(igObject* object, void* source) {
+void igObjectRefArrayMetaField::copyByValueShallow(igObject* object, void* source) {
     for (int i = 0; i < _num; i++) {
         igObject* dst = ((igObject**)((char*)object + _offset))[i];
         igObject* src = ((igObject**)((char*)source + _offset))[i];
@@ -24258,7 +24258,7 @@ void igObjectRefArrayMetaField::vfunc90(igObject* object, void* source) {
 }
 
 /* Copy method 3: resets the fields of each referenced object (func_0015F840) instead of copying. */
-void igObjectRefArrayMetaField::vfunc94(igObject* object, void* source) {
+void igObjectRefArrayMetaField::copyByReset(igObject* object, void* source) {
     for (int i = 0; i < _num; i++) {
         igObject* ref = ((igObject**)((char*)object + _offset))[i];
         if (ref) {
@@ -24297,7 +24297,7 @@ void igObjectRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFuncti
 
 /* Compare method 0: true when each pair of elements is the same object or alike by the objects'
    exact compare (func_00160850). */
-bool igObjectRefArrayMetaField::vfuncAC(igObject* object1, igObject* object2) {
+bool igObjectRefArrayMetaField::isAlikeExactly(igObject* object1, igObject* object2) {
     for (int i = 0; i < _num; i++) {
         igObject* field1 = ((igObject**)((char*)object1 + _offset))[i];
         igObject* field2 = ((igObject**)((char*)object2 + _offset))[i];
@@ -24315,7 +24315,7 @@ bool igObjectRefArrayMetaField::vfuncAC(igObject* object1, igObject* object2) {
 
 /* Compare method 1: true when each pair of elements is the same object or alike by the deep
    compare (func_00160650). */
-bool igObjectRefArrayMetaField::vfuncB0(igObject* object1, igObject* object2) {
+bool igObjectRefArrayMetaField::isAlikeDeep(igObject* object1, igObject* object2) {
     for (int i = 0; i < _num; i++) {
         igObject* field1 = ((igObject**)((char*)object1 + _offset))[i];
         igObject* field2 = ((igObject**)((char*)object2 + _offset))[i];
@@ -24333,7 +24333,7 @@ bool igObjectRefArrayMetaField::vfuncB0(igObject* object1, igObject* object2) {
 
 /* Compare method 2: true when each pair of elements is the same object or alike by the shallow
    compare (func_00160750). */
-bool igObjectRefArrayMetaField::vfuncB4(igObject* object1, igObject* object2) {
+bool igObjectRefArrayMetaField::isAlikeShallow(igObject* object1, igObject* object2) {
     for (int i = 0; i < _num; i++) {
         igObject* field1 = ((igObject**)((char*)object1 + _offset))[i];
         igObject* field2 = ((igObject**)((char*)object2 + _offset))[i];
@@ -24407,7 +24407,7 @@ int igObjectRefMetaField::valueFromMemory(void* data, void* memory, igDirectory*
 /* Constructs the referenced object when the field is marked _construct: a new instance of
    _metaObject from the pool named by _poolName (the object's own pool when the name is empty or
    unknown), stored through func_00163050. */
-void igObjectRefMetaField::vfunc74(igObject* object) {
+void igObjectRefMetaField::constructField(igObject* object) {
     if (_construct) {
         igMemoryPool* pool;
         if (_poolName._string && _poolName._string[0]) {
@@ -24428,7 +24428,7 @@ void igObjectRefMetaField::vfunc74(igObject* object) {
 
 /* Releases the referenced object when the field is marked _destruct (the pointer itself is left
    in place). */
-void igObjectRefMetaField::vfunc78(igObject* object) {
+void igObjectRefMetaField::destructField(igObject* object) {
     if (_destruct) {
         igObject* ref = *(igObject**)((char*)object + _offset);
         if (ref) {
@@ -24451,7 +24451,7 @@ void igObjectRefMetaField::vfunc80(igObject* object) {
 
 /* Reset method 0: resets the fields of the referenced object itself (func_0015F840), keeping the
    reference. */
-void igObjectRefMetaField::vfunc68(igObject* object) {
+void igObjectRefMetaField::resetByValue(igObject* object) {
     igObject* ref = *(igObject**)((char*)object + _offset);
     if (ref != NULL) {
         func_0015F840(ref);
@@ -24459,18 +24459,18 @@ void igObjectRefMetaField::vfunc68(igObject* object) {
 }
 
 /* Reset method 2: stores the default object into the object's field. */
-void igObjectRefMetaField::vfunc70(igObject* object) {
+void igObjectRefMetaField::resetByReference(igObject* object) {
     func_00163050(this, object, *(igObject**)_default);
 }
 
 /* Copy method 1: the object's field refers to the same object as the source's. */
-void igObjectRefMetaField::vfunc8C(igObject* object, void* source) {
+void igObjectRefMetaField::copyByReference(igObject* object, void* source) {
     func_00163050(this, object, *(igObject**)((char*)source + _offset));
 }
 
 /* Copies the field from source: into the existing object when both are set (func_001604D0),
    as a clone (func_00160A90 mode 1) when only the source is, cleared when only the target is. */
-void igObjectRefMetaField::vfunc88(igObject* object, void* source) {
+void igObjectRefMetaField::copyByValue(igObject* object, void* source) {
     igObject* dst = *(igObject**)((char*)object + _offset);
     igObject* src = *(igObject**)((char*)source + _offset);
     if (dst || src) {
@@ -24491,7 +24491,7 @@ void igObjectRefMetaField::vfunc88(igObject* object, void* source) {
 }
 
 /* vfunc88 with func_001605A0 for the existing object and a mode 0 clone. */
-void igObjectRefMetaField::vfunc90(igObject* object, void* source) {
+void igObjectRefMetaField::copyByValueShallow(igObject* object, void* source) {
     igObject* dst = *(igObject**)((char*)object + _offset);
     igObject* src = *(igObject**)((char*)source + _offset);
     if (dst || src) {
@@ -24511,7 +24511,7 @@ void igObjectRefMetaField::vfunc90(igObject* object, void* source) {
 
 /* Copy method 3: resets the fields of the referenced object itself (func_0015F840) instead of
    copying. */
-void igObjectRefMetaField::vfunc94(igObject* object, void* source) {
+void igObjectRefMetaField::copyByReset(igObject* object, void* source) {
     igObject* ref = *(igObject**)((char*)object + _offset);
     if (ref != NULL) {
         func_0015F840(ref);
@@ -24547,7 +24547,7 @@ int igObjectRefMetaField::vfuncA8(igObject* object1, igObject* object2) {
 
 /* Compare method 0: true for the same object, false when only one is NULL, else the objects'
    exact compare (func_00160850). */
-bool igObjectRefMetaField::vfuncAC(igObject* object1, igObject* object2) {
+bool igObjectRefMetaField::isAlikeExactly(igObject* object1, igObject* object2) {
     igObject* field1 = *(igObject**)((char*)object1 + _offset);
     igObject* field2 = *(igObject**)((char*)object2 + _offset);
     if (field1 == field2) {
@@ -24561,7 +24561,7 @@ bool igObjectRefMetaField::vfuncAC(igObject* object1, igObject* object2) {
 
 /* Compare method 1: true for the same object, false when only one is NULL, else the objects'
    deep compare (func_00160650). */
-bool igObjectRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
+bool igObjectRefMetaField::isAlikeDeep(igObject* object1, igObject* object2) {
     igObject* field1 = *(igObject**)((char*)object1 + _offset);
     igObject* field2 = *(igObject**)((char*)object2 + _offset);
     if (field1 == field2) {
@@ -24575,7 +24575,7 @@ bool igObjectRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
 
 /* Compare method 2: true for the same object, false when only one is NULL, else the objects'
    shallow compare (func_00160750). */
-bool igObjectRefMetaField::vfuncB4(igObject* object1, igObject* object2) {
+bool igObjectRefMetaField::isAlikeShallow(igObject* object1, igObject* object2) {
     igObject* field1 = *(igObject**)((char*)object1 + _offset);
     igObject* field2 = *(igObject**)((char*)object2 + _offset);
     if (field1 == field2) {
@@ -26467,7 +26467,7 @@ int igStringArrayMetaField::valueToMemory(void* data, void* memory, igDirectory*
 
 /* Drops each string of the array (sets it to NULL, releasing its reference) when the field is
    marked _destruct. */
-void igStringArrayMetaField::vfunc78(igObject* object) {
+void igStringArrayMetaField::destructField(igObject* object) {
     if (_destruct) {
         igStringRef* slot = (igStringRef*)((char*)object + _offset);
         for (int i = 0; i < _num; i++) {
@@ -26579,17 +26579,17 @@ void igStringMetaField::endianSwapField(igObject* object) {
 }
 
 /* Reset method 0: stores the default string into the object's field. */
-void igStringMetaField::vfunc68(igObject* object) {
+void igStringMetaField::resetByValue(igObject* object) {
     func_0016A360(this, object, *(char**)_default);
 }
 
 /* Copy method 0: the object's field takes another reference to the source's string. */
-void igStringMetaField::vfunc88(igObject* object, void* source) {
+void igStringMetaField::copyByValue(igObject* object, void* source) {
     func_0016A360(this, object, *(igStringRef*)((char*)source + _offset));
 }
 
 /* Copy method 2: the object's field takes another reference to the source's string. */
-void igStringMetaField::vfunc90(igObject* object, void* source) {
+void igStringMetaField::copyByValueShallow(igObject* object, void* source) {
     func_0016A360(this, object, *(igStringRef*)((char*)source + _offset));
 }
 
@@ -26597,11 +26597,11 @@ void igStringMetaField::vfunc90(igObject* object, void* source) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__17igStringMetaFieldFP8igObjectP8igObject);
 
 /* Does nothing. */
-void igStringMetaField::vfunc74(igObject* object) {
+void igStringMetaField::constructField(igObject* object) {
 }
 
 /* Clears the object's string field (releases its string) when the field is marked _destruct. */
-void igStringMetaField::vfunc78(igObject* object) {
+void igStringMetaField::destructField(igObject* object) {
     if (_destruct) {
         func_0016A360(this, object, igStringRef());
     }
@@ -26609,7 +26609,7 @@ void igStringMetaField::vfunc78(igObject* object) {
 
 /* Compare method 0: true when both strings are the same pointer or equal by strcmp (one NULL:
    false). */
-bool igStringMetaField::vfuncAC(igObject* object1, igObject* object2) {
+bool igStringMetaField::isAlikeExactly(igObject* object1, igObject* object2) {
     const char* field1 = *(const char**)((char*)object1 + _offset);
     const char* field2 = *(const char**)((char*)object2 + _offset);
     if (field1 == field2) {
@@ -26622,7 +26622,7 @@ bool igStringMetaField::vfuncAC(igObject* object1, igObject* object2) {
 }
 
 /* Compare method 1: the string compare of slot 0xAC. */
-bool igStringMetaField::vfuncB0(igObject* object1, igObject* object2) {
+bool igStringMetaField::isAlikeDeep(igObject* object1, igObject* object2) {
     const char* field1 = *(const char**)((char*)object1 + _offset);
     const char* field2 = *(const char**)((char*)object2 + _offset);
     if (field1 == field2) {
@@ -26635,7 +26635,7 @@ bool igStringMetaField::vfuncB0(igObject* object1, igObject* object2) {
 }
 
 /* Compare method 2: the string compare of slot 0xAC. */
-bool igStringMetaField::vfuncB4(igObject* object1, igObject* object2) {
+bool igStringMetaField::isAlikeShallow(igObject* object1, igObject* object2) {
     const char* field1 = *(const char**)((char*)object1 + _offset);
     const char* field2 = *(const char**)((char*)object2 + _offset);
     if (field1 == field2) {
@@ -28105,7 +28105,7 @@ unsigned short igVirtualCFuncMetaField::getTypeSize() {
 /* Reset method 0: points the object's field at the entry of the object's own vtable whose byte
    offset the default value holds, so the field names that virtual function of the object's
    class. */
-void igVirtualCFuncMetaField::vfunc68(igObject* object) {
+void igVirtualCFuncMetaField::resetByValue(igObject* object) {
     if (object) {
         void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
         vfunc58(object, (char*)vtable + *(int*)_default);
@@ -28114,7 +28114,7 @@ void igVirtualCFuncMetaField::vfunc68(igObject* object) {
 
 /* Reset method 2: the same as method 0, the field again takes the object's vtable entry at the
    default offset. */
-void igVirtualCFuncMetaField::vfunc70(igObject* object) {
+void igVirtualCFuncMetaField::resetByReference(igObject* object) {
     if (object) {
         void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
         vfunc58(object, (char*)vtable + *(int*)_default);

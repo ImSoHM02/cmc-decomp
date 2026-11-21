@@ -623,7 +623,7 @@ alchemy/alchemy_1911B0	vfunc420__15igVisualContextFiUi	struct		634
 alchemy/alchemy_1DDC30	func_001FE350	slot		635
 alchemy/alchemy_1DDC30	func_0021D1D0	colour		636
 alchemy/alchemy_1169E0	tell__11igMediaFileFv	slot		637
-alchemy/alchemy_1169E0	vfunc74__25igObjectRefArrayMetaFieldFP8igObject	colour		638
+alchemy/alchemy_1169E0	constructField__25igObjectRefArrayMetaFieldFP8igObject	colour		638
 alchemy/alchemy_1169E0	ig_arena_memory_pool_check_heap_block	colour		639
 alchemy/alchemy_1169E0	func_0015FAE0	type		640
 alchemy/alchemy_1169E0	func_0016E4E0	struct		641

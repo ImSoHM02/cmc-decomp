@@ -21,20 +21,20 @@ public:
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
     virtual void endianSwap(void* data, int count); /* 0xC8 override; signature from igMetaField */
     virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_00162510 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
-    virtual void vfunc74(igObject* object); /* 74: func_001625B0 (vtab2) */ /* hand: sig20 */
-    virtual void vfunc78(igObject* object); /* 78: func_001626C0 (vtab2) */ /* hand: sig11 */
+    virtual void constructField(igObject* object); /* 74: func_001625B0 (vtab2) */ /* hand: sig20 */
+    virtual void destructField(igObject* object); /* 78: func_001626C0 (vtab2) */ /* hand: sig11 */
     virtual void vfunc80(igObject* object); /* 80: func_00162760 (vtab2) */ /* hand: sig20 */
-    virtual void vfunc68(igObject* object); /* 68: func_00162820 (vtab2) */
-    virtual void vfunc70(igObject* object); /* 70: func_001628A0 (vtab2) */
-    virtual void vfunc8C(igObject* object, void* source); /* 8C: func_00162910 (vtab2) */
-    virtual void vfunc88(igObject* object, void* source); /* 88: func_00162990 (vtab2) */
-    virtual void vfunc90(igObject* object, void* source); /* 90: func_00162AB0 (vtab2) */
-    virtual void vfunc94(igObject* object, void* source); /* 94: func_00162BD0 (vtab2) */
+    virtual void resetByValue(igObject* object); /* 68: func_00162820 (vtab2) */
+    virtual void resetByReference(igObject* object); /* 70: func_001628A0 (vtab2) */
+    virtual void copyByReference(igObject* object, void* source); /* 8C: func_00162910 (vtab2) */
+    virtual void copyByValue(igObject* object, void* source); /* 88: func_00162990 (vtab2) */
+    virtual void copyByValueShallow(igObject* object, void* source); /* 90: func_00162AB0 (vtab2) */
+    virtual void copyByReset(igObject* object, void* source); /* 94: func_00162BD0 (vtab2) */
     virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00162C50 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
     virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_00162D10 (vtab2) */
-    virtual bool vfuncAC(igObject* object1, igObject* object2); /* AC: func_00162DA0 (vtab2) */
-    virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_00162E60 (vtab2) */
-    virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_00162F20 (vtab2) */
+    virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* AC: func_00162DA0 (vtab2) */
+    virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* B0: func_00162E60 (vtab2) */
+    virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* B4: func_00162F20 (vtab2) */
     int _num; /* 0x44 igIntMetaField */
 };
 

@@ -21,16 +21,16 @@ public:
     IG_DECLARE_META(igMemoryRefMetaField)
     virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual void vfunc74(igObject* object); /* 74: func_0015AED0 (vtab2) */ /* hand: sig20 */
-    virtual void vfunc78(igObject* object); /* 78: func_0015AFA0 (vtab2) */ /* hand: sig11 */
-    virtual void vfunc68(igObject* object); /* 68: func_0015B180 (vtab2) */
-    virtual void vfunc88(igObject* object, void* source); /* 88: func_0015B210 (vtab2) */
-    virtual void vfunc90(igObject* object, void* source); /* 90: func_0015B3C0 (vtab2) */
+    virtual void constructField(igObject* object); /* 74: func_0015AED0 (vtab2) */ /* hand: sig20 */
+    virtual void destructField(igObject* object); /* 78: func_0015AFA0 (vtab2) */ /* hand: sig11 */
+    virtual void resetByValue(igObject* object); /* 68: func_0015B180 (vtab2) */
+    virtual void copyByValue(igObject* object, void* source); /* 88: func_0015B210 (vtab2) */
+    virtual void copyByValueShallow(igObject* object, void* source); /* 90: func_0015B3C0 (vtab2) */
     virtual void vfunc9C(igObject* object, int recurse, const char* indent); /* 9C: func_0015B460 (vtab2) */
     virtual int vfuncA4(igObject* object, igDirectory* directory); /* A4: func_0015B880 (vtab2) */
-    virtual bool vfuncAC(igObject* object1, igObject* object2); /* AC: func_0015B9F0 (vtab2) */
-    virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_0015BA10 (vtab2) */
-    virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_0015BC10 (vtab2) */
+    virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* AC: func_0015B9F0 (vtab2) */
+    virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* B0: func_0015BA10 (vtab2) */
+    virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* B4: func_0015BC10 (vtab2) */
     virtual void vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_0015B560 (vtab2) */
     virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0015BB30 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
     igMemoryRefMetaField(); /* 0x1212B0, out of line (hand: twins1) */

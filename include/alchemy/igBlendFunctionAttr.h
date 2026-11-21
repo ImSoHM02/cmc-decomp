@@ -26,7 +26,7 @@ public:
     virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
     virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual int vfunc74(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
+    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
     virtual void setSrc(IG_GFX_BLENDING_FUNCTION src); /* 0x78 */ /* hand: alch5 */
     virtual void setDst(IG_GFX_BLENDING_FUNCTION dst); /* 0x7C */ /* hand: alch5 */
     IG_GFX_BLENDING_FUNCTION _src; /* 0x0C igEnumMetaField enum IG_GFX_BLENDING_FUNCTION */

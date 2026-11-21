@@ -25,7 +25,7 @@ public:
     virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void releaseContextData(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
-    virtual int vfunc74(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
+    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
     virtual void vfunc78(igVisualContext* context); /* 0x78 */ /* hand: alch12 */
     virtual void vfunc7C(igTextureAttr* texture); /* 0x7C: _texture = texture */ /* hand: alch54 */
     igRef<igTextureAttr> _texture; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */

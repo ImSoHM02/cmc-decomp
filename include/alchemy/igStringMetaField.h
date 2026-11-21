@@ -21,7 +21,7 @@ class igStringMetaField : public igRefMetaField {
 public:
     IG_DECLARE_META(igStringMetaField)
     virtual void endianSwapField(igObject* object); /* 0xCC */ /* hand: alch23 */
-    virtual void vfunc74(igObject* object); /* 0x74 */ /* hand: alch10, sig20 */
+    virtual void constructField(igObject* object); /* 0x74 */ /* hand: alch10, sig20 */
     virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual void vfunc58(igObject* object, void* value); /* 0x58 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
@@ -31,16 +31,16 @@ public:
     virtual void construct(); /* 28: func_0016A1B0 (vtab2) */
     virtual igStringRef valueToString(void* value, int arg); /* DC: func_0016A3E0 (vtab2) */
     virtual int vfuncBC(igObject* object); /* BC: func_0016A4C0 (vtab2) */ /* hand: sig1, size of the field's extra data, 4-aligned */
-    virtual void vfunc68(igObject* object); /* 68: func_0016A870 (vtab2) */
-    virtual void vfunc88(igObject* object, void* source); /* 88: func_0016A940 (vtab2) */
-    virtual void vfunc90(igObject* object, void* source); /* 90: func_0016A9B0 (vtab2) */
+    virtual void resetByValue(igObject* object); /* 68: func_0016A870 (vtab2) */
+    virtual void copyByValue(igObject* object, void* source); /* 88: func_0016A940 (vtab2) */
+    virtual void copyByValueShallow(igObject* object, void* source); /* 90: func_0016A9B0 (vtab2) */
     virtual int vfuncA8(igObject* object1, igObject* object2); /* A8: func_0016AA20 (vtab2) */
-    virtual bool vfuncAC(igObject* object1, igObject* object2); /* AC: func_0016AAD0 (vtab2) */
-    virtual bool vfuncB0(igObject* object1, igObject* object2); /* B0: func_0016AB30 (vtab2) */
-    virtual bool vfuncB4(igObject* object1, igObject* object2); /* B4: func_0016AB90 (vtab2) */
+    virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* AC: func_0016AAD0 (vtab2) */
+    virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* B0: func_0016AB30 (vtab2) */
+    virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* B4: func_0016AB90 (vtab2) */
     virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0016A530 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
     virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_0016A780 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
-    virtual void vfunc78(igObject* object); /* 78: func_0016AA80 (vtab2) */ /* hand: sig11 */
+    virtual void destructField(igObject* object); /* 78: func_0016AA80 (vtab2) */ /* hand: sig11 */
     igStringMetaField(); /* 0x11AB50, out of line (hand: twins1) */
     igStringMetaField(igMetaObject* meta, int flag); /* 0x16ABF0 (hand: alch13) */
     bool _refCounted; /* 0x38 igBoolMetaField */

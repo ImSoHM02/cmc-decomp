@@ -19,8 +19,8 @@ public:
     virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */
     virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */
     virtual igStringRef valueToString(void* value, int arg); /* DC: func_0016E390 (vtab2) */
-    virtual void vfunc68(igObject* object); /* 68: func_0016E430 (vtab2) */
-    virtual void vfunc70(igObject* object); /* 70: func_0016E480 (vtab2) */
+    virtual void resetByValue(igObject* object); /* 68: func_0016E430 (vtab2) */
+    virtual void resetByReference(igObject* object); /* 70: func_0016E480 (vtab2) */
 };
 
 #endif
