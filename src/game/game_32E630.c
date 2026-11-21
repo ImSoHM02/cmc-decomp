@@ -1355,7 +1355,7 @@ s32 scene_poll_build(StageEntry *scene) {
  * - Builds the light set at 0x10C when missing (lightset_init with 0xC4 and 0xD4), gives it light 0
  *   at (0, 0, -1) with both colours zero (lightset_set_light) and calls slot 0x78 of the object at
  *   0x34 of light 0 (0x58) with 0.
- * - Without the array at 0xD4: 0x110 takes func_00337F00's render list of the object at 0xC0 (kept
+ * - Without the array at 0xD4: 0x110 takes func_00337F00's list of unlit attribute sets under the object at 0xC0 (kept
  *   only if it is an igNode), and 0xC0 takes the reference that call leaves.
  * - With it: 0x110 is a new igNodeList and each of the array's eleven objects goes through
  *   func_00337F00 (the list it returns is released), its slot keeping the object only if it is
@@ -1375,6 +1375,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", entry_tint_init);
  *   0x00-0x30 are kept at 0x7C-0xAC and the flags at 0xEC for the next frame. Returns 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", stage_entry_update);
 
+/* Walks the scene graph from node and appends to list every igAttrSet that holds a disabled
+ * igLightingStateAttr (_enabled clear), clearing D_00503280 when it finds one (the flag's old value
+ * is put back on return); func_00337F00 passes the scene's flags and hands the list to
+ * scene_lighting_off. Returns node.
+ * - An igAttrSet whose ssBlendFunctionAttr blends (SOURCE_ALPHA, ONE) or (ZERO,
+ *   ONE_MINUS_SOURCE_COLOR) gets a new igLightingStateAttr, set disabled, in its attribute list,
+ *   unless flags has bit 0x04000000 (the new attribute does not put the set on the list).
+ * - An igCompiledGraph has igNode slot 0x74 called (drop what was derived from it).
+ * - The children of any igGroup are walked with the same list and flags. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
 
 #ifdef NON_MATCHING
@@ -1413,9 +1422,10 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_lighting_off);
 #endif
 
-/* Builds a scene's render list for the object in `ref` (func_00337A60 fills it with the
- * scene's flags); when the list's first node is the object itself, `ref` moves on to the
- * object's first parent (igNode's getParent, slot 0x58). */
+/* Lists the attribute sets with lighting disabled under the object in `ref` (func_00337A60 with
+ * the scene's flags) and, when there are any, hangs them under the scene's "lighting off" light
+ * state sets (scene_lighting_off); when the list's first node is the object itself, `ref` moves
+ * on to the object's first parent (igNode's getParent, slot 0x58). Returns the list. */
 igNodeList *func_00337F00(StageEntry *scene, igRef<igNode> *ref) {
     igNode *parent;
     igNodeList *list = ig_node_list_instantiate_from_pool(0);
