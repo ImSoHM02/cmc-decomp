@@ -23,6 +23,10 @@ rules: a numbered difference (or `cvt.w.s`, difference 7) in the row's "Left" ce
 "The diff showed" cell; then, in the Left cell, the diff cell and the whole row, a wait, a delay
 slot or `nop`, the stack, registers, order, types, constructs and dependencies; registers count as `colour` only when the same text names no order, slot,
 stack or type. The table's line numbers move as lanes edit rows: write the file again first.
+--scan [TSV] (default build/kindscan.tsv, from tools/kindscan.py --report): a row the rules leave
+`unknown` takes `compiler N` when one of its functions' targets shows a strict open difference
+(N as kindscan names it, 33b included). The file it writes then depends on a build file: run
+tools/kindscan.py --report first, and say so when committing docs/hard-kinds.tsv.
 """
 import argparse
 import re
@@ -154,12 +158,32 @@ def classify(section, c, line, overrides):
     return "unknown", "", "rule"
 
 
-def table():
+def read_scan(path):
+    """function -> first strict difference tools/kindscan.py --report found in its target."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import kindscan
+    out = {}
+    lines = Path(path).read_text(encoding="utf8").splitlines()
+    head = lines[0].split("	")
+    for l in lines[1:]:
+        p = dict(zip(head, l.split("	")))
+        hits = [d for d in kindscan.DIFFS if p.get(d) and d not in kindscan.ADVISORY]
+        if hits and p["state"] != "exact":
+            out[p["function"]] = hits[0]
+    return out
+
+
+def table(scan=None):
     ov = read_overrides()
     out = []
     for n, section, c, l in rows():
         kind, num, how = classify(section, c, l, ov)
-        out.append((c[0], ",".join(functions(c[1])), kind, num, n, how))
+        fns = functions(c[1])
+        if kind == "unknown" and scan:
+            hit = next((scan[f] for f in fns if f in scan), None)
+            if hit:
+                kind, num, how = "compiler", hit, "scan"
+        out.append((c[0], ",".join(fns), kind, num, n, how))
     return out, ov
 
 
@@ -167,8 +191,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--count", action="store_true")
     ap.add_argument("--list", metavar="KIND", choices=KINDS)
+    ap.add_argument("--scan", nargs="?", const=str(ROOT / "build" / "kindscan.tsv"), metavar="TSV")
     a = ap.parse_args()
-    t, ov = table()
+    t, ov = table(read_scan(a.scan) if a.scan else None)
     if a.list:
         for unit, fn, kind, num, n, how in t:
             if kind == a.list:
