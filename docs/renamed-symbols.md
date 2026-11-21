@@ -4259,3 +4259,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc40__19igBlendFunctionAttrFv` | `readFilePostProcess__19igBlendFunctionAttrFv` | function | alchemy/alchemy_1027D0 | avname2 |
 | `vfunc40__21igTextureFunctionAttrFv` | `readFilePostProcess__21igTextureFunctionAttrFv` | function | alchemy/alchemy_1027D0 | avname2 |
 | `script_op_4594B0_7` | `script_op_actor_grow_slide_in` | function | game/game_37E970 | cdraft18 |
+| `UnkBits8` | `Flags8` | type | - | typename5 |
+| `UnkEffect` | `Effect` | type | - | typename5 |

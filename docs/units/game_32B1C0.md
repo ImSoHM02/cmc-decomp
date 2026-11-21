@@ -36,9 +36,9 @@ The C file defines no types of its own.
 
 Game headers it includes:
 
-- [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/orient.h`](../../include/game/orient.h): no types.
 - [`game/ranks.h`](../../include/game/ranks.h): `AIOrders`.
 - [`game/scriptthreads.h`](../../include/game/scriptthreads.h): `ScriptThread`, `ScriptThreads`.

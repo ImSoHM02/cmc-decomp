@@ -772,7 +772,7 @@ one field different names, and the union of the fields by offset with layout con
 The evidence, from the most to the least reliable:
 - one global declared with different types in two units (`extern Board *g_board`), or a cast
   of its address (`(T *)&D_x`). Types declared for two or more globals and at most 8 bytes are
-  value types (`UnkBits8`) and are left out; `static` globals stay in their unit;
+  value types (`Flags8`) and are left out; `static` globals stay in their unit;
 - a note in the comment above a definition, `game_XXXXXX's Name` or `view of Name`, unless it
   names a part (`from 0x0C`, `points to`);
 - pointer fields at one offset of two views already joined (`cells` at 0x30 joins every

@@ -34,7 +34,7 @@ void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 
 extern u8 D_004933B0[];
 extern u8 *g_shop_card_list;
-extern UnkBits8 g_settings;
+extern Flags8 g_settings;
 extern u8 D_0042416A[];
 extern u16 D_00509844;
 extern u16 D_00509846;

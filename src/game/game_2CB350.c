@@ -35,7 +35,7 @@ extern "C" {
 extern s32 (*jtbl_00415540[])(void);
 extern s32 (*jtbl_004155F0[])(void);
 
-extern UnkBits8 g_settings;
+extern Flags8 g_settings;
 extern igVec4f D_00493650;
 extern FogSet *g_fog_set;
 

@@ -226,7 +226,7 @@ extern Pads g_pads;
 extern Pad D_004866A8;
 /* The 16 keys whose bits pad_key_down and pad_key_up set and clear. */
 extern s32 D_00415130[16];
-extern UnkBits8 g_settings;
+extern Flags8 g_settings;
 extern s64 D_00493380;
 
 void ss_module_register(void);

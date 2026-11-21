@@ -57,7 +57,7 @@ struct UnkLightSet {
 
 /* An effect: particle pages, a blend amount and the scene object drawn with (0x403C bytes:
  * effect_list_add_node allocates that and fills the two colours at 0x4034 from the node name). */
-struct UnkEffect {
+struct Effect {
     /* 0x0000 */ char pad0000[0xC];
     /* 0x000C */ igObject *refC;
     /* 0x0010 */ igObject *ref10;
@@ -74,13 +74,13 @@ struct UnkEffect {
     /* 0x4030 */ s32 id;
     /* 0x4034 */ u8 color[4]; /* RGBA from hex digit pairs of the node name (effect_list_add_node); effect_update packs it into a colour word */
     /* 0x4038 */ u8 color2[4]; /* a second RGBA read the same way */
-    UnkEffect(s32 arg); /* 0x323E30 */
+    Effect(s32 arg); /* 0x323E30 */
 };
 
 /* The effects list (g_effect_list): the current stage entry, then 16 slots. */
 typedef struct EffectList {
     /* 0x00 */ s32 entry; /* the stage entry new effects take as their id (effect_list_add_node) */
-    /* 0x04 */ UnkEffect *effects[16];
+    /* 0x04 */ Effect *effects[16];
 } EffectList;
 
 /* Sets the coordinates and reads the cell's height. */
@@ -134,7 +134,7 @@ void func_00214250(igObject *group, void *child);
 void func_00214590(igObject *group, void *child);
 void anim_stop_in_range(void *start, void *end);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
-void effect_update(UnkEffect *effect);
+void effect_update(Effect *effect);
 void xform_turn_to_angles(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
 void *xform_move_to(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
 igVec4f *xform_get_angles(Transform *pose);
@@ -186,7 +186,7 @@ void board_marker_move_to_cell(BoardMarker *marker, u16 x, u16 z);
 void board_marker_reset(void);
 void board_marker_set_mode(s32 arg0);
 void effect_list_clear(void *p);
-UnkEffect *effect_delete(UnkEffect *effect, s32 flags);
+Effect *effect_delete(Effect *effect, s32 flags);
 void effect_list_remove_slot(EffectList *list, s32 index);
 void effect_list_remove_id(EffectList *list, s32 id);
 void effect_list_update(EffectList *list);
@@ -199,16 +199,16 @@ u8 *actor_id_table(Actor *actor, s32 kind);
 }
 
 /* Builds an effect's drawable: an igGeometry and an igAttrSet with a blend function, its
- * vertices written through vtxwriter_lock. __ct__9UnkEffectFi keeps the result at 0x14. */
+ * vertices written through vtxwriter_lock. __ct__6EffectFi keeps the result at 0x14. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", effect_build_geometry);
 
-/* UnkEffect(s32): the draft is in docs/hard-functions.md (ctor1); the two page arrays come out
+/* Effect(s32): the draft is in docs/hard-functions.md (ctor1); the two page arrays come out
  * as __construct_array calls here and as inline empty loops in the game. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__9UnkEffectFi);
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__6EffectFi);
 
 /* Takes the effect's object off g_scene's group, releases its three references and frees it
  * when flags > 0 (the deleting destructor written out); returns effect. */
-UnkEffect *effect_delete(UnkEffect *effect, s32 flags) {
+Effect *effect_delete(Effect *effect, s32 flags) {
     if (effect) {
         func_00214590(g_scene->attrSets[9], effect->ref14._ptr);
         if (effect->ref14._ptr) {
@@ -244,14 +244,14 @@ void effect_list_remove_slot(EffectList *list, s32 index) {
     if (index < 0) {
         s32 i;
         for (i = 0; i < 16; i++) {
-            UnkEffect **slot = &list->effects[i];
+            Effect **slot = &list->effects[i];
             if (*slot) {
                 effect_delete(*slot, 1);
                 *slot = NULL;
             }
         }
     } else {
-        UnkEffect **slot = &list->effects[index];
+        Effect **slot = &list->effects[index];
         if (*slot) {
             effect_delete(*slot, 1);
             *slot = NULL;
@@ -267,7 +267,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", effect_list_remove_slot);
 void effect_list_remove_id(EffectList *list, s32 id) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        UnkEffect **slot = &list->effects[i];
+        Effect **slot = &list->effects[i];
         if (*slot && (*slot)->id == id) {
             effect_delete(*slot, 1);
             *slot = NULL;
@@ -282,7 +282,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", effect_list_remove_id);
 void effect_list_update(EffectList *list) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        UnkEffect *effect = list->effects[i];
+        Effect *effect = list->effects[i];
         if (effect && (effect->flags & 1)) {
             effect_update(effect);
         }
@@ -305,7 +305,7 @@ extern "C" void effect_list_set_entry(EffectList *list, s32 entry, s32 value) {
     list->entry = entry;
     node_visit_tree(g_stage->entries[entry]->unkC0, NULL, effect_list_add_node, &arg);
     for (i = 0; i < 16; i++) {
-        UnkEffect *effect = list->effects[i];
+        Effect *effect = list->effects[i];
         if (effect == NULL) {
             continue;
         }
@@ -327,7 +327,7 @@ extern "C" void effect_list_show(EffectList *list, s32 id, s32 show) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        UnkEffect *effect = list->effects[i];
+        Effect *effect = list->effects[i];
         if (effect == NULL) {
             continue;
         }
@@ -362,7 +362,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", effect_list_show);
 extern "C" void effect_list_set_value(EffectList *list, s32 id, f32 value) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        UnkEffect *effect = list->effects[i];
+        Effect *effect = list->effects[i];
         if (effect == NULL) {
             continue;
         }

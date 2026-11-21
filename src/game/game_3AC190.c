@@ -905,8 +905,8 @@ typedef struct UnkCursorPad {
 } UnkCursorPad;
 extern "C" {
 extern UnkCursorPad *g_pad;
-extern UnkBits8 D_00505221;
-extern UnkBits8 D_00505222;
+extern Flags8 D_00505221;
+extern Flags8 D_00505222;
 }
 
 /* Board cursor actor pick (script_op_board_cursor): bit 0 of D_00505222 is set only for

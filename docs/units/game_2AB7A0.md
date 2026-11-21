@@ -45,7 +45,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 
@@ -223,7 +223,7 @@ Called from 20 functions in other units (game_2C3500, game_2CB350, game_2D2310, 
 
 `0x2AD030`, 128 bytes, C.
 
-Assigns an object to an igRef<UnkEntryObj> (out-of-line inline) and returns the reference.
+Assigns an object to an igRef<igTransform> (out-of-line inline) and returns the reference.
 
 Called by [`stage_entry_create`](#stage_entry_create), [`stage_entry_create_short`](#stage_entry_create_short), [`stage_entry_create_data`](#stage_entry_create_data), [`stage_entry_create_clip_list`](#stage_entry_create_clip_list), [`stage_entry_create_list`](#stage_entry_create_list). Calls in other units `ig_object_release` (Alchemy).
 
@@ -231,7 +231,7 @@ Called by [`stage_entry_create`](#stage_entry_create), [`stage_entry_create_shor
 
 `0x2AD0B0`, 128 bytes, C.
 
-Assigns a node to an igRef<UnkEntryNode> (out-of-line inline) and returns the reference.
+Assigns a node to an igRef<igAnimationModifier> (out-of-line inline) and returns the reference.
 
 Called by [`stage_entry_create`](#stage_entry_create), [`stage_entry_create_short`](#stage_entry_create_short), [`stage_entry_create_data`](#stage_entry_create_data), [`stage_entry_create_clip_list`](#stage_entry_create_clip_list), [`stage_entry_create_list`](#stage_entry_create_list). Calls in other units `ig_object_release` (Alchemy).
 
@@ -245,7 +245,7 @@ Called by [`stage_entry_create`](#stage_entry_create), [`stage_entry_create_shor
 
 `0x2AD170`, 16 bytes, C.
 
-igRef<UnkEntryObj>'s empty constructor (out-of-line inline).
+igRef<igTransform>'s empty constructor (out-of-line inline).
 
 Called by [`stage_entry_create`](#stage_entry_create), [`stage_entry_create_short`](#stage_entry_create_short), [`stage_entry_create_data`](#stage_entry_create_data), [`stage_entry_create_clip_list`](#stage_entry_create_clip_list), [`stage_entry_create_list`](#stage_entry_create_list).
 
@@ -253,7 +253,7 @@ Called by [`stage_entry_create`](#stage_entry_create), [`stage_entry_create_shor
 
 `0x2AD180`, 16 bytes, C.
 
-igRef<UnkEntryNode>'s empty constructor (out-of-line inline).
+igRef<igAnimationModifier>'s empty constructor (out-of-line inline).
 
 Called by [`stage_entry_create`](#stage_entry_create), [`stage_entry_create_short`](#stage_entry_create_short), [`stage_entry_create_data`](#stage_entry_create_data), [`stage_entry_create_clip_list`](#stage_entry_create_clip_list), [`stage_entry_create_list`](#stage_entry_create_list).
 

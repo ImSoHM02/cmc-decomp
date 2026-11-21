@@ -70,7 +70,7 @@ typedef struct UnkBits5Top {
 } UnkBits5Top;
 
 extern "C" {
-extern UnkBits8 g_settings;
+extern Flags8 g_settings;
 extern UnkBits5Top D_00493372;
 s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 w, s32 h);
@@ -92,7 +92,7 @@ typedef struct UnkSubScript {
     /* 0x11 */ u8 unk11;
     /* 0x12 */ char pad12;
     /* 0x13 */ u8 unk13;
-    /* 0x14 */ UnkBits8 bits14;
+    /* 0x14 */ Flags8 bits14;
     /* 0x15 */ u8 unk15;
     /* 0x16 */ char pad16[2];
     /* 0x18 */ s32 unk18;

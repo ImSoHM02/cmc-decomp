@@ -15,7 +15,7 @@ typedef struct igObject igObject;
 #endif
 
 /* Eight one-bit flags in a byte. */
-typedef struct UnkBits8 {
+typedef struct Flags8 {
     u8 bit0 : 1;
     u8 bit1 : 1;
     u8 bit2 : 1;
@@ -24,7 +24,7 @@ typedef struct UnkBits8 {
     u8 bit5 : 1;
     u8 bit6 : 1;
     u8 bit7 : 1;
-} UnkBits8;
+} Flags8;
 
 /* A 4-float vector of the game's own: igVec4f's layout and member-wise copy constructor, but
  * the implicit assignment (a whole-vector assignment in the game, `pos = other->cur.pos` in
@@ -59,9 +59,9 @@ typedef struct ActorInfo {
     /* 0x0A */ u16 unk0A;
     /* 0x0C */ u16 unk0C;
     /* 0x0E */ u16 unk0E;
-    /* 0x10 */ UnkBits8 bits10;
+    /* 0x10 */ Flags8 bits10;
     /* 0x11 */ union {
-        UnkBits8 bits11;
+        Flags8 bits11;
         struct {
             u8 : 3;
             u8 state : 2;
@@ -92,7 +92,7 @@ typedef struct ActorInfo {
 typedef struct UnkActorSkill {
     /* 0x0 */ u16 id;
     /* 0x2 */ char pad2[4];
-    /* 0x6 */ UnkBits8 bits;
+    /* 0x6 */ Flags8 bits;
     /* 0x7 */ char pad7;
 } UnkActorSkill;
 
@@ -154,7 +154,7 @@ struct ActorBase {
     /* 0x130 */ ActorInfo *info;
     /* 0x134 */ union {
         char pad134;
-        UnkBits8 bits134;
+        Flags8 bits134;
     };
     /* 0x135 */ u8 unk135;
     /* 0x136 */ u8 element;
@@ -182,7 +182,7 @@ struct ActorBase {
         } fields154;
     };
     /* 0x155 */ union {
-        UnkBits8 bits155;
+        Flags8 bits155;
         struct {
             u8 : 1;
             u8 mode : 3;

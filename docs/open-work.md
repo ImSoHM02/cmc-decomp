@@ -14,9 +14,6 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 - `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17 (same line)
 - `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv`, handoff/rename49.md:18: `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv` and delete their extern "C" bodies: our C emits
 
-### types
-- `UnkEffect` -> `Effect`, handoff/read42.md:13: game_31DE60/game_32E630 have other `UnkLightSet`s, so unit-scoped rows plus symbol renames. `UnkEffect` -> `Effect`
-
 ## Field proposals still open
 
 ### BattleMgr
@@ -340,13 +337,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_415540_6` 1008 B, commented; game19, read6; handoff/read6.md:8
 - `script_op_415540_8` 240 B, 91.2%, commented; read6; handoff/read6.md:8
 
-### game/game_3239B0 (5, 3300 bytes)
-- `func_00328AE0` 908 B, 90.4%, commented; fold15, game24, read42, worldh1, worldh2; handoff/worldh2.md:11
-- `func_00328FD0` 872 B; game24, read19, read42; handoff/read42.md:7
-- `func_003270B0` 696 B; game24, read42; handoff/read42.md:7
-- `__ct__11UnkLightSetFv` 480 B, 82.5%; ctor1; handoff/ctor1.md:14
-- `__ct__9UnkEffectFi` 344 B; ctor1; handoff/ctor1.md:16
-
 ### game/game_35A5E0 (2, 3132 bytes)
 - `board_make_entries_from_nodes` 2448 B; bigname6; handoff/bigname6.md:14
 - `func_00362940` 684 B, commented; cdraft3, cdraft4, cdraft5, cdraft6, read4, read46, tmpl1; handoff/tmpl1.md:8
@@ -356,6 +346,12 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_002DBD90` 784 B, commented; game25, read22, read51; handoff/read51.md:6
 - `script_op_4158D8_1` 544 B, 73.7%, commented; read22; handoff/read22.md:8
 - `script_op_4157B0_32` 536 B, 84.9%; read51; handoff/read51.md:6
+
+### game/game_3239B0 (4, 2956 bytes)
+- `func_00328AE0` 908 B, 90.4%, commented; fold15, game24, read42, worldh1, worldh2; handoff/worldh2.md:11
+- `func_00328FD0` 872 B; game24, read19, read42; handoff/read42.md:7
+- `func_003270B0` 696 B; game24, read42; handoff/read42.md:7
+- `__ct__11UnkLightSetFv` 480 B, 82.5%; ctor1; handoff/ctor1.md:14
 
 ### game/game_2A7270 (7, 2896 bytes)
 - `func_002AB330` 988 B, commented; read3; handoff/read3.md:6
@@ -729,8 +725,7 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/read39.md:14: - `ScriptColorArgs` fields a-d: channel order not checked; rename once `func_00339E10` is read.
 - handoff/read40.md:17: - `UnkValueTable` (this unit) and game_39B9F0's `UnkHitArea` are views of the same hit area D_005055C0; unify when game_39B9F0 is named (`values` at 0x08).
 - handoff/read42.md:12: - `UnkLightSet` (this unit) -> `StageLightSet`: in the mangled `__ct__11UnkLightSetFv`/`__dt__11UnkLightSetFv`, and
-- handoff/read42.md:14: likewise (`__ct__9UnkEffectFi`).
-- handoff/read42.md:15: - `UnkEffect` is 0x403C bytes: func_00324990 allocates 0x403C and writes bytes 0x4034-0x4037 (the struct stops at 0x4034).
+- handoff/read42.md:13: game_31DE60/game_32E630 have other `UnkLightSet`s, so unit-scoped rows plus symbol renames. `UnkEffect` -> `Effect`
 - handoff/read42.md:17: - `D_00437308` is the default light direction (negated in func_003250C0); `D_004FE940/944/948` are
 - handoff/read46.md:12: - `UnkActor.unk152`/`unk153` (include/game/actor.h): `movePattern`/`attackPattern` (indexes into `g_range_patterns`, handbook read13).
 - handoff/read46.md:14: MsgBuf stays `MsgBuf` (read8's evidence holds; no general byte-stream reader found in game_341B00).
@@ -755,6 +750,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 35 lines, 31 closed (renamed, applied or gone), 0 with a pending row, 4 open.
+Symbol proposals: 34 lines, 31 closed (renamed, applied or gone), 0 with a pending row, 3 open.
 Field proposals: 70 lines, 65 closed, 0 with a pending row, 5 open or to check.
-Open targets: 3821 mentions, 2885 closed (renamed or matched), 331 commented only, 605 open; 486 distinct functions still open.
+Open targets: 3821 mentions, 2886 closed (renamed or matched), 331 commented only, 604 open; 485 distinct functions still open.

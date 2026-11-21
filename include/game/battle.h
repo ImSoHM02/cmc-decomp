@@ -199,7 +199,7 @@ typedef struct BattleVars {
     /* 0x0186 */ u8 unk186;
     /* 0x0187 */ u8 unk187;
     /* 0x0188 */ char pad0188[2];
-    /* 0x018A */ UnkBits8 bits18A; /* bit 0: the first player; bit 1: tested by script_op_jump_on_bit1 */
+    /* 0x018A */ Flags8 bits18A; /* bit 0: the first player; bit 1: tested by script_op_jump_on_bit1 */
     /* 0x018B */ u8 unk18B[2];
     /* 0x018D */ u8 unk18D[3];
     /* 0x0190 */ s16 unk190[2]; /* every read is lh */
@@ -413,7 +413,7 @@ typedef struct BattleAttack {
     /* 0x48 */ AttackSideState targetState;
     /* 0x64 */ s32 timer;
     /* 0x68 */ AttackFlags flags;
-    /* 0x69 */ UnkBits8 flags2;
+    /* 0x69 */ Flags8 flags2;
     /* 0x6A */ u8 unk6A;
     /* 0x6B */ u8 count; /* the actors in order (script_op_attack_each) */
     /* 0x6C */ char pad6C[4];

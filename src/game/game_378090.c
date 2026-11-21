@@ -42,7 +42,7 @@ typedef struct UnkMenuFlags {
 /* Two records of 0x54 bytes (one object with the battle state; g_battle_state + 0x8E0, players[0].unk18 on). */
 typedef struct UnkScriptTimer {
     /* 0x00 */ s32 value;
-    /* 0x04 */ UnkBits8 bits;
+    /* 0x04 */ Flags8 bits;
     /* 0x05 */ char pad05[0x4F];
 } UnkScriptTimer;
 
@@ -71,7 +71,7 @@ inline s32 randomBelow(s32 range) {
 
 extern "C" {
 extern UnkMenuFlags D_00505222;
-extern UnkBits8 D_00505221;
+extern Flags8 D_00505221;
 extern u8 D_00505386;
 extern char g_side_sub_script[];
 extern u8 g_turn_order_page;

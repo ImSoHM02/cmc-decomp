@@ -53,7 +53,7 @@ extern u8 *g_shop_card_list;
 extern s32 g_script_file_request;
 extern u16 D_00504092;
 extern u8 D_005051CD;
-extern UnkBits8 D_005051D1;
+extern Flags8 D_005051D1;
 extern s32 (*jtbl_004594B0[])(void);
 
 void *operator_new(u32 size);

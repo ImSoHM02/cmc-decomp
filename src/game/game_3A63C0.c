@@ -705,7 +705,7 @@ extern "C" s32 script_op_call_if_effect_counter(void) {
 /* Script opcode: sets bit 0 of the attacker's flags at D_004FE120 and stores the smaller of the
  * current actor's info 0x1A and 0x08 at D_004FE112 (members of the attack state D_004FE10C). */
 extern "C" s32 script_op_effect_damage(void) {
-    extern UnkBits8 D_004FE120;
+    extern Flags8 D_004FE120;
     extern s16 D_004FE112;
     Actor *actor = &g_board_actors[g_actor_set.menu.index];
     u16 a;
@@ -892,7 +892,7 @@ extern Actor D_00500E30[];
  * bit 0 of D_004FE120 is set and D_004FE112 gets the record's D_00423AC2 entry, negated, or the
  * target's info 0x08 less its 0x138 when the sum reaches it. */
 extern "C" s32 script_op_set_attacker_card_value(void) {
-    extern UnkBits8 D_004FE120;
+    extern Flags8 D_004FE120;
     extern s16 D_004FE112;
     extern s16 D_004FE116;
     Actor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
