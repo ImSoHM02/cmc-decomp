@@ -604,11 +604,78 @@ extern "C" s32 script_op_entry_face_camera(void) {
     return 1;
 }
 
-/* Script opcode in steps (m2c reading): step 0 creates an entry of the same owner as the first
- * entry with the id op[1] (actor_clip_owner, stage_entry_create), step 1 waits until it is built,
- * shows it, sets up its track, turns it by op[2..3] degrees and moves it to a position or an
- * actor. Returns 0x80 while waiting, 1 when done. */
+/* Script opcode in steps: step 0 creates a stage entry (kept in regs[7]) of the same owner
+ * (actor_clip_owner) as the first entry with the id special_id_get(op[1]); step 1 waits until it
+ * is built, sets clips 9 and -1, func_00338EA0 1, restarts its track and the linked entry's
+ * (setup 0, 1, 0, 0, -1, 0), turns it to op[2..3] degrees about y, func_00338610 0x40020, then
+ * moves it to (op[4..5], op[6..7], op[8..9]) when op[0] is set, else to actor op[4]. Returns 0x80
+ * while waiting, 1 when done. */
+#ifdef NON_MATCHING
+extern "C" {
+s32 actor_clip_owner(StageEntry *entry);
+u32 scene_is_built(StageEntry *entry);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
+}
+extern "C" s32 script_op_entry_copy(void) {
+    StageEntry *entry;
+    u8 *op = g_script_data.code + g_script_data.pos;
+    u8 code = op[1];
+
+    switch (g_script_data.step) {
+    case 0: {
+        u8 id = special_id_get(code);
+        s32 slot = stage_find_id(g_stage, id, 0);
+        g_script_data.regs[7].w =
+            stage_entry_create(g_stage, -1, actor_clip_owner(g_stage->entries[slot]), -2, 0, 0, 0);
+        g_script_data.step++;
+    }
+    case 1:
+        entry = g_stage->entries[g_script_data.regs[7].w];
+        if (scene_is_built(entry)) {
+            f32 angle = 3.141592f * (s16)(op[3] << 8 | op[2]) / 180.0f;
+            UnkActorVec4 target;
+            igVec4f angles;
+            actor_set_clip(entry, 9);
+            actor_set_clip(entry, -1);
+            func_00338EA0(entry, 1);
+            if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+                (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+                entry_chain_track_setup(entry_link_next((EntryLink *)entry->unk120), 0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
+            }
+            if (entry->track != NULL) {
+                entry->track->setup(0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
+            }
+            angles.x = 0.0f;
+            angles.y = angle;
+            angles.z = 0.0f;
+            angles.w = 1.0f;
+            xform_turn_to_angles(&entry->pose, &angles, 0, 0);
+            func_00338610(entry, 0x40020, 1);
+            if (op[0] != 0) {
+                f32 x = (s16)(op[5] << 8 | op[4]);
+                f32 z = (s16)(op[9] << 8 | op[8]);
+                f32 y = (s16)(op[7] << 8 | op[6]);
+                target.x = x;
+                target.y = y;
+                target.z = z;
+                target.w = 1.0f;
+                xform_move_to(&entry->pose, &target, 0, 0);
+                g_script_data.pos += 10;
+                return 1;
+            }
+            xform_move_to(&entry->pose, (UnkActorVec4 *)&g_board_actors[actor_resolve_code(op[4], 0)], 0, 0);
+            g_script_data.pos += 5;
+            return 1;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_copy);
+#endif
 
 extern "C" {
 extern void *g_effect_list;
