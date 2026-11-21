@@ -2124,10 +2124,11 @@ s32 board_square_colour(BattleAI *ai, s32 x, s32 y) {
  * It acts only while the queue is empty and the actor is card 0x115 without bit 0 of its info byte
  * 0x11. It keeps one counter per element (actor 0x136), raised and lowered over the attack moves
  * (flags 1 and 4) at the move's cell (the other actors' moves) and at its target's cell, by the
- * sign func_003C6EB0 gives the move's cell and by the element pairs D_00424BB8/D_00424BC0. It then
- * queues one of the actor's walk moves (flags 1 and 2): the one onto the cell of D_00424DE0 (one
- * cell per element) whose counter is highest and above 0, else one onto either of two fixed
- * cells. How func_003C6EB0 rates a cell and how the counters read as a plan is not worked out. */
+ * square's colour (board_square_colour), whether the cell's first byte equals the element's entry
+ * of D_00424DD0, and the element pairs D_00424BB8/D_00424BC0. It then queues one of the actor's
+ * walk moves (flags 1 and 2): the one onto the cell of D_00424DE0 (one cell per element) whose
+ * counter is highest and above 0, else one onto either of two fixed cells. How the counters read
+ * as a plan is not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6F30);
 
 /* The decision stage for the orders a battle script queued (8 bytes each at g_ai_orders, the next
