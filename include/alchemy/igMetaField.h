@@ -33,9 +33,9 @@ public:
     igMetaField(igMetaObject* meta, int flag); /* 0x15C280 (hand: alch13) */
     virtual igMetaField* vfunc54(); /* 0x54 */ /* hand: alch6 */
     virtual void vfunc58(igObject* object, void* value); /* 0x58 hand: alch3, sets the field of object from value (igDataPump::update) */
-    virtual unsigned short vfunc5C(); /* 0x5C */ /* hand: alch6 */
+    virtual unsigned short vfunc5C(); /* 0x5C getTypeSize (avname4): byte size of one value of the field's type, stored in _size */ /* hand: alch6 */
     virtual int vfunc60(); /* 0x60 */ /* hand: alch10; int from the andi of the 0x5C result (alch49) */
-    virtual int vfunc64(); /* 0x64 */ /* hand: alch6 */
+    virtual int vfunc64(); /* 0x64 getTypeAlignment (avname4): alignment of the field's type in bytes */ /* hand: alch6 */
     virtual void vfunc68(igObject* object); /* 0x68 */ /* hand: alch20 */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(igObject* object); /* 0x70 */ /* hand: alch20 */
@@ -60,8 +60,8 @@ public:
     virtual int vfuncBC(igObject* object); /* 0xBC */ /* hand: sig1, size of the field's extra data, 4-aligned */
     virtual int vfuncC0(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC0 */ /* hand: sig1, writes the field's data to memory, returns the size */
     virtual int vfuncC4(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC4 */ /* hand: sig1, reads the field's data from memory, returns the size */
-    virtual void vfuncC8(void* data, int count); /* 0xC8 */ /* hand: alch6 */
-    virtual void vfuncCC(igObject* object); /* 0xCC */ /* hand: alch23 */
+    virtual void vfuncC8(void* data, int count); /* 0xC8 endianSwap (avname4): byte-swaps count values in place (igIGBFile's _endianSwap) */ /* hand: alch6 */
+    virtual void vfuncCC(igObject* object); /* 0xCC endianSwapField (avname4): byte-swaps the field inside object */ /* hand: alch23 */
     virtual int vfuncD0(igObject* object, const char* string, int arg); /* 0xD0 */ /* hand: sig1, parses string into the object's field through 0xD8 */
     virtual igStringRef vfuncD4(igObject* object, int arg); /* 0xD4 */ /* hand: sig20, vfuncDC on the field of object */
     virtual int vfuncD8(void* value, const char* string, int arg); /* 0xD8 parses string into value; arg passed through from 0xD0/0xE4 */ /* hand: alch6, rename23 */
