@@ -279,11 +279,21 @@ A label invented inside a table of numbers (one no code, C file or data word nam
 steps (lane relocscan2): a `size:` on the table's real start, taken from its users, so the
 analysis makes no label inside it and `can_reference:False` covers the whole table; and an
 `ignore:true size:0x4` line for the invented address in `config/ignored_addrs.txt`, so a word
-elsewhere with that value stays a number. A new size can turn a number elsewhere into
+elsewhere with that value stays a number. Inside a string or a jump table the ban alone is enough
+(lane relocscan3: data_43DB24's SDK strings, jtbl_004401E0); the labels left there without users
+are structural (pads after sized jump tables, a string end, the unreferenced "sc_off" strings).
+A new size can turn a number elsewhere into
 `table + offset`: diff the data file before and after the split (D_003FE5A8, code stored as data,
 needed `can_reference:False` once D_004027B0 had a size). Where C names byte labels inside the
 table (D_0040C810's records) give no size, which would fold them away; the ban alone is enough. The VU1 microcode's labels come from `tools/vu1_symbols.py`, which writes them
 `can_reference:False`.
+
+A label `config/undefined_syms_auto.txt` also lists gets an absolute value from the link script
+(`docs/toolchain.md` 12). An entry point of hand-written code (an eret target, a handler a
+syscall table names) takes `type:alabel` on its line, so the split starts a hand-written function
+there (D_0028B740, D_0028B780, D_0028B880, D_0028B97C). A byte label inside a table C indexes
+folds through a `size:` on the table (`g_bit_masks + 0x2`). A lui/addiu pair the split matched
+across two registers gets `reloc:MIPS_NONE` for both instructions and a ban (D_00200001).
 
 ## Targets
 
