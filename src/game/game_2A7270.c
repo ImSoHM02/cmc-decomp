@@ -1328,7 +1328,7 @@ u32 pads_set_flags(Pads *obj, u32 mask, s32 mode) {
  *   together; else slot 0.
  * - 19: with 0x445 at 3 slot 1, at 2 slot 0, each also given bit 0x2000 of the other slot's words
  *   0x100, 0x102 and 0x104. 20: slot 1 with 0x445 at 3, else slot 0. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AB330);
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pad_select);
 
 /* The deleting destructor: the reference at 0x2B8's inline destructor, then the block. */
 extern "C" Pads *func_002AB710(Pads *obj, s32 flags) {

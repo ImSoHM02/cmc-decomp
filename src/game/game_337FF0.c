@@ -591,12 +591,12 @@ void actor_set_blend(UnkActor2 *actor, s32 flags) {
  * animations of those bytes stopped with anim_stop_in_range unless the flags have 0x1028). With
  * lists at 0x11C the colour also goes to them as four floats (func_00325090). board_set_color,
  * board_entry_set_color and script_op_entry_set_color call it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339E10);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_color);
 
 /* Alpha change of an actor (script_op_board_flagged_alpha, track_set_alpha); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
 
-/* Called by func_0035EA20; animates the actor like func_00339E10; not read yet. */
+/* Called by func_0035EA20; animates the actor like entry_chain_set_color; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
 
 /* Returns the owner of the actor's clip record in g_stage. */

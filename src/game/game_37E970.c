@@ -74,7 +74,7 @@ s32 script_op_two_player_setup_menu(void); s32 script_op_state_copies_alloc(void
 s32 script_op_part_lists_free(void); s32 script_op_side_pick_part(void); s32 script_op_state_restore(void); s32 script_op_state_save(void);
 s32 script_op_jump_if_stage_entry(void); s32 script_op_flags_merge_saved(void); s32 script_op_side_pick_clear(void); s32 script_op_nop_4174A0_44(void);
 s32 script_op_nop_4174A0_45(void); s32 script_op_nop_4174A0_46(void); s32 script_op_nop_4174A0_47(void); s32 func_00381930(void);
-s32 script_op_battle_cards_backup(void); s32 script_op_bonus_tile_set(void); s32 script_op_4594B0_2(void); s32 script_op_players_points_init(void);
+s32 script_op_battle_cards_backup(void); s32 script_op_bonus_tile_set(void); s32 script_op_duelists_setup(void); s32 script_op_players_points_init(void);
 s32 script_op_nop_4594B0_4(void); s32 script_op_player_values_set(void); s32 script_op_points_add_actor_gain(void); s32 script_op_actor_grow_slide_in(void);
 s32 script_op_attack_pair_place(void); s32 script_op_jump_on_slot_count(void); s32 script_op_points_add_gain(void); s32 script_op_jump_on_cost(void);
 s32 script_op_points_pay_cost(void); s32 script_op_jump_if_none_affordable(void); s32 script_op_script_file_load(void); s32 script_op_script_file_call(void);
@@ -756,7 +756,7 @@ s32 script_op_bonus_tile_set(void) {
  *   byte 8 at 0x45 and 0x3C; and side 1's cards (cards[16..31]) are cleared to level 1 with no
  *   experience.
  * - Both players' 0x3D, 0x40 and the bits of 0x44 are cleared. */
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_2);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_duelists_setup);
 
 /* Script opcode: starts both players' points and gain at unk1E plus a tenth of (400 - unk1E) per
  * step of the unk24_4 nibble, with the operand word (op[2..3]) as both bounds (in game mode

@@ -24,7 +24,7 @@
  * move list (ai_weigh_attack_criteria).
  *
  * The second half holds the decision stages script_op_ai_turn runs one after another
- * (ai_decide_actor_action, ai_decide_retreat_move, ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, func_003C8560),
+ * (ai_decide_actor_action, ai_decide_retreat_move, ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, ai_decide_tied_actors),
  * each passing on its result while it is 0xFFFF or below 0x8000: below 0x8000 it is an actor
  * plus an action kind (0x1000 attack, 0x2000 walk, 0x3000 card effect, which ai_choose_attack_move,
  * ai_choose_walk_move and ai_choose_effect_targets then complete), from 0x8000 a final decision (0x8000 + a move
@@ -2041,7 +2041,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_retreat_move);
  * of the same card on that target from different cells whose values differ most (two orders at
  * g_ai_orders, D_00509840 reset). Returns g_ai_order_count. Which battle this is has not been
  * checked in game. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6690);
+INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_plan_same_card_attacks);
 
 /* Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for ai_plan_hit_area_walk from the grid at
  * g_hit_grid (the hit area of script_op_hit_area_set) and the elements (actor 0x136: 3, 6, 7)
@@ -2135,7 +2135,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6F30);
 
 /* The decision stage for the orders a battle script queued (8 bytes each at g_ai_orders, the next
  * at D_00509840, g_ai_order_count left; script_op_ai_add_order): first a battle-specific planner
- * may queue one (vars.unk149 0: func_003C6690, 4: ai_plan_hit_area_walk, 20: func_003C6F30), then the
+ * may queue one (vars.unk149 0: ai_plan_same_card_attacks, 4: ai_plan_hit_area_walk, 20: func_003C6F30), then the
  * next order of a live actor that may act becomes a decision: 0x8000 + the index of the move
  * that equals it for an order without flag 0x20, else by its kind (byte 6) 0x9000 + actor
  * (kind 1, card info bit 3), 0xA000 + the actor's attack move from the order's cell, 0xB000 +
@@ -2179,7 +2179,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_target_attack);
  *   reachable cell with the least threat or stays; one further back walks to the reachable cell
  *   nearest the target. Returns 0x8000 + the move, or `prev`. The exact band test (0x2000 steps
  *   of the reach values) is not read. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C8560);
+INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_tied_actors);
 
 /* Plans the attacks of actor `index`'s whole side and returns the target (AIMove.target) of the
  * move it plans for `index`, 0xFF when none (for ai_choose_attack_move).
@@ -2315,7 +2315,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_exchange_move);
  * - 2 when a foe needs fewer than 3 moves plus hits to defeat it: for every live actor of the other
  *   side an ai_reach_map map of 8 rounds (a func_0014F460 block, freed with func_0014F610) gives
  *   the moves it needs to attack the actor's cell, and battle_attack_calc_at the hits. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CBEB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rate_actor_danger);
 
 /* The fewest moves after which some live actor of the other side can attack actor `index`'s
  * cell (a ai_reach_map map of 8 rounds from each, other actors not blocking), or 0xFFFF when
@@ -2363,7 +2363,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_enemy_attack_moves);
 #endif
 
 /* The first decision stage of script_op_ai_turn: fills each actor's four action scores at 0xDC0
- * (16 bytes per actor; from ai_rank_attackers, ai_enemy_attack_moves, func_003CBEB0,
+ * (16 bytes per actor; from ai_rank_attackers, ai_enemy_attack_moves, ai_rate_actor_danger,
  * func_00395040 and the table D_00424E00, scaled by the weights D_00509844-D_0050984A) and
  * returns the chosen actor plus 0x1000 (attack), 0x2000 (walk) or 0x3000 (card effect) by the
  * highest of its scores, the actor alone when the first one wins, or 0xFFFF for none. */
@@ -2406,7 +2406,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_effect_targets);
  * live actors are 0xFFFE and are not moved through. `ai` is not used. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_reach_map);
 
-/* A variant of ai_reach_map for func_003C8560 and ai_choose_walk_move: fills `map` round by round for
+/* A variant of ai_reach_map for ai_decide_tied_actors and ai_choose_walk_move: fills `map` round by round for
  * actor `index` from its move pattern, the round count kept in the top nibble of each cell's
  * halfword 2; with `mark` set the cells of other live actors become 0xFFFD (own side) or 0xFFFE
  * (other side) first. Each cell is two halfwords: the index of the cell it is best reached from

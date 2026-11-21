@@ -225,7 +225,7 @@ Script opcode: shows an actor's HP falling after an attack. Operand byte 0 picks
 
 - a pad press in 0x6800 or the end of the animation stores the new HP into the info, redraws the text and steps over the operand.
 
-Listed in `jtbl_004243C0`. Calls in other units `func_001D9A20` (Alchemy), `func_001DD3F0` (Alchemy), [`func_002AB330`](game_2A7270.md#func_002ab330), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 5 more.
+Listed in `jtbl_004243C0`. Calls in other units `func_001D9A20` (Alchemy), `func_001DD3F0` (Alchemy), [`pad_select`](game_2A7270.md#pad_select), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 5 more.
 
 ### `script_op_slot_entry_depth_reset`
 
@@ -505,9 +505,9 @@ Listed in `jtbl_004243C0`. Calls in other units [`xform_move_by`](game_2AFC10.md
 
 `0x3AB870`, 512 bytes, asm.
 
-Script opcode: walks the board's 125 entries and calls func_00339E10 (the colour setter of board_set_color) on those over 0x303 cells whose other grid's cell is not 0x325; 10 operand bytes. The exact cell test is not worked out yet.
+Script opcode: walks the board's 125 entries and calls entry_chain_set_color (the colour setter of board_set_color) on those over 0x303 cells whose other grid's cell is not 0x325; 10 operand bytes. The exact cell test is not worked out yet.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_00339E10`](game_337FF0.md#func_00339e10).
+Listed in `jtbl_004243C0`. Calls in other units [`entry_chain_set_color`](game_337FF0.md#entry_chain_set_color).
 
 ### `script_op_board_cells_from_grid1`
 

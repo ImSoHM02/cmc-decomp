@@ -233,7 +233,7 @@ Listed in `jtbl_00415E10`. Calls in other units [`battle_attack_face_actors`](ga
 
 Shows a hit's damage and runs the target's HP down; the step g_script_subop follows a frame counter (D_0049B8D0). The operand picks the damage: the attack state's +0x0A on the attacker, else its +0x06 on the target. Without the hit bit (state 0x14 bit 0) it only steps over the operand. Step 0: keeps the HP (info 0x08) and HP less damage (at least 0), makes twelve 2D layer units at D_0049B8F0 and puts the number over the actor's screen point (camera_node_get_projection, 640 x 448) with a start value D_0049B8E0 by its digit count; layer2d_draw_number_pop draws it each frame with that value, and the number fades out while it goes from 60 to 90. Steps 0xB4-0xBE: the battle object at g_battle_mgr 0x0C moves to that point (battle_obj_move_to) and anim_start runs the HP halfword down to the new value. Step 0xBF: waits for the animation (anim_find_value) or a press of 0x6800, which sets the HP at once; the units are freed and a message (msg_get) shown, returning 0x81 (step 0xC0 does the same once the animation has ended).
 
-Listed in `jtbl_00415E10`. Calls in other units `func_001D9A20` (Alchemy), `func_001DD3F0` (Alchemy), [`func_002AB330`](game_2A7270.md#func_002ab330), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 9 more.
+Listed in `jtbl_00415E10`. Calls in other units `func_001D9A20` (Alchemy), `func_001DD3F0` (Alchemy), [`pad_select`](game_2A7270.md#pad_select), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 9 more.
 
 ### `script_op_actor_remove_effect`
 
@@ -447,7 +447,7 @@ Listed in `jtbl_00415E80`.
 
 `0x2E6610`, 1056 bytes, asm.
 
-Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80): step 7 asks four choosers in turn (ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, func_003C8560); with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the percentages D_00509844-D_0050984A, then moves on (0x81).
+Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80): step 7 asks four choosers in turn (ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, ai_decide_tied_actors); with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the percentages D_00509844-D_0050984A, then moves on (0x81).
 
 Listed in `jtbl_00415E80`. Calls in other units [`ai_create`](game_3BC880.md#ai_create), [`ai_destroy`](game_3BC880.md#ai_destroy), [`ai_build_threat_map`](game_3BC880.md#ai_build_threat_map), [`ai_reset`](game_3BC880.md#ai_reset), [`ai_build_side1_moves`](game_3BC880.md#ai_build_side1_moves), [`ai_weigh_criteria`](game_3BC880.md#ai_weigh_criteria) and 9 more.
 

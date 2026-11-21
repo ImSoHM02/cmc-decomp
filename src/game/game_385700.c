@@ -53,7 +53,7 @@ IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
 u16 actor_card_price(Actor *actor);
-void func_002AB330(Pads *obj, u8 value);
+void pad_select(Pads *obj, u8 value);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 void *memset(void *p, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
@@ -69,7 +69,7 @@ s32 script_op_shop_sell_marked(void); s32 script_op_menu_jump_unless_moved(void)
 s32 script_op_parts_menu_open(void); s32 script_op_parts_menu_close(void); s32 script_op_parts_count_by_element(void); s32 script_op_parts_list_by_element(void);
 s32 script_op_menu_cycle_element(void); s32 script_op_menu_cycle_slot_row(void); s32 script_op_slot_put_part(void); s32 script_op_slot_jump_on_confirm(void);
 s32 script_op_jump_if_side_under_half(void); s32 script_op_jump_if_side_room(void); s32 script_op_jump_on_play_hours(void); s32 script_op_jump_on_slot_card_count(void);
-s32 script_op_jump_on_part_count(void); s32 script_op_jump_on_element_part_count(void); s32 script_op_4594B0_62(void); s32 script_op_4594B0_63(void);
+s32 script_op_jump_on_part_count(void); s32 script_op_jump_on_element_part_count(void); s32 script_op_4594B0_62(void); s32 script_op_element_choice_apply(void);
 s32 script_op_card_list_by_element(void); s32 script_op_list_card_to_regs(void); s32 script_op_card_model_spin(void); s32 script_op_actors_save_layout(void);
 s32 script_op_actors_restore_layout(void); s32 script_op_jump_if_leader_knocked_out(void); s32 script_op_jump_if_one_card_left(void); s32 script_op_menu_jump_if_empty(void);
 s32 script_op_4594B0_72(void); s32 script_op_jump_on_player_kind_mode(void); s32 script_op_jump_on_player_kind(void); s32 script_op_jump_unless_free_parts(void);
@@ -578,7 +578,7 @@ s32 script_op_menu_cycle_element(void) {
     s32 old = g_actor_set.menu.values[0];
     u16 *pressed;
 
-    func_002AB330(&g_pads, 0x10);
+    pad_select(&g_pads, 0x10);
     pressed = &g_pad->pressed;
     if (*pressed & 0x400) {
         s32 cur = g_actor_set.menu.values[0];
@@ -609,7 +609,7 @@ s32 script_op_menu_cycle_element(void) {
 
 /* Pad bits 0x400 and 0x800 step menu.values[1] (the slot row, 0-4) down and up with sound 0. */
 s32 script_op_menu_cycle_slot_row(void) {
-    func_002AB330(&g_pads, 0x10);
+    pad_select(&g_pads, 0x10);
     if (g_pad->pressed & 0x400) {
         s32 cur = g_actor_set.menu.values[1];
 
@@ -668,7 +668,7 @@ s32 script_op_slot_jump_on_confirm(void) {
     s32 index = g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10;
     s32 id = g_part_list[g_actor_set.menu.index];
 
-    func_002AB330(&g_pads, 0x10);
+    pad_select(&g_pads, 0x10);
     if (!(g_pad->pressed & 0x1000)) {
         g_script_data.pos += 3;
         return 1;
@@ -1044,7 +1044,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_62);
  * - Then g_money is cleared, the duelist halfwords 0x48 and 0x46 take halfwords 4 and 0xC of the
  *   card's g_card_data record, and the switch on the card (jtbl_00459620) sets g_player_element to
  *   card - 0x11C and 0x3B and 0x3A to a value of 0-7 fixed for each card. */
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_63);
+INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_element_choice_apply);
 
 /* Lists the card ids of message table 9/8 whose element is menu.values[0] into g_part_list (0xFFFF
  * when no part of the card is owned) and stores the owned and total counts in g_part_counts. op[0] 0

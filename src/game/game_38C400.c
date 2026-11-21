@@ -58,7 +58,7 @@ extern CardCellRule g_card_cell_rules[19];
 extern const u8 D_004242F8[];
 extern BattleCard g_battle_cards[];
 
-void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
+void entry_chain_set_color(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 s32 board_cell_side_value(Board *board, s32 index, s32 side);
 s32 func_0036AA70(Board *board, s32 side);
 
@@ -1092,7 +1092,7 @@ void actor_dim_if_cannot_act(Actor *actor, s32 frames) {
         color[1] = 0xF;
         color[2] = 0xF;
         color[3] = 0x80;
-        func_00339E10(entry, color, frames, 0);
+        entry_chain_set_color(entry, color, frames, 0);
     }
 }
 
@@ -1118,7 +1118,7 @@ void actor_refresh_dim(Actor *actor) {
             color[1] = 0xF;
             color[2] = 0xF;
             color[3] = 0x80;
-            func_00339E10(entry, color, 0x3C, 0);
+            entry_chain_set_color(entry, color, 0x3C, 0);
             return;
         }
     }
@@ -1129,7 +1129,7 @@ void actor_refresh_dim(Actor *actor) {
         color[1] = 0xFF;
         color[2] = 0xFF;
         color[3] = 0x80;
-        func_00339E10(entry, color, 0x3C, 0);
+        entry_chain_set_color(entry, color, 0x3C, 0);
     }
 }
 #else
@@ -1232,7 +1232,7 @@ void actors_clear_marks(void) {
             color[3] = 0x80;
             if ((actor->flags & 1) && !(actor->flags & 0x8000) && actor->info->bits11.bit2) {
                 actor->info->bits11.bit2 = 0;
-                func_00339E10(g_stage->entries[actor->entry], color, 30, 0);
+                entry_chain_set_color(g_stage->entries[actor->entry], color, 30, 0);
             }
         }
         actor_set_acted(actor, 0);
@@ -1383,7 +1383,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_effect_defeats_any);
  * board_actors_frame_update calls it each frame while unk1B8 is set.
  * - Sets the matrix of the actor's entry and of each entry chained after it (0x128) to the node's
  *   world matrix (node_get_world_matrix) times the relative matrix; with a board entry slot in
- *   unk1C0 (g_board->entrySlots) each also takes that entry's colour (func_00339E10) and an offset
+ *   unk1C0 (g_board->entrySlots) each also takes that entry's colour (entry_chain_set_color) and an offset
  *   from it and the current grid's colour bytes 0x1C-0x1F (actor_fade_to).
  * - Sets the entry at unk1BC (actor_spawn makes it from the board's first stage clip) the same way,
  *   0.2 higher. */

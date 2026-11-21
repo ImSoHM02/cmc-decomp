@@ -774,7 +774,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_7);
 #endif
 
 /* Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80):
- * step 7 asks four choosers in turn (ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, func_003C8560);
+ * step 7 asks four choosers in turn (ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, ai_decide_tied_actors);
  * with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor
  * and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the
  * percentages D_00509844-D_0050984A, then moves on (0x81). */

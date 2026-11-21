@@ -240,10 +240,10 @@ void battle_side_play_sound(u8 side, s32 slot) {
     }
 }
 
-/* battle_side_move_cursor, func_00378830 and func_00378C20 move side record `side`'s list cursor
+/* battle_side_move_cursor, battle_side_move_cursor_wrap and battle_side_move_cursor_paged move side record `side`'s list cursor
  * (WindowMenu at 0x150: count 0x02, unk04 items in view, `columns` per row, cursor 0x0A, its place in
  * the view 0x0C) by the pad's d-pad bits (0x10 up, 0x20 right, 0x40 down, 0x80 left).
- * script_op_416240_2 picks func_00378830 when its button mask has 0x20, func_00378C20 when it has
+ * script_op_416240_2 picks battle_side_move_cursor_wrap when its button mask has 0x20, battle_side_move_cursor_paged when it has
  * 0x800, else battle_side_move_cursor.
  * This one moves by a row or an item and scrolls the view by a row when the cursor leaves it; it
  * wraps round at the ends only when the side's object (objs[side]) has byte 0x1466 (up and down) or
@@ -255,14 +255,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", battle_side_move_cursor);
  * end goes to cursor % columns), left and right wrap inside the row; a one-column list pages by
  * unk04 with left and right instead. The view's first row (`scroll`, 0x0E) follows the cursor, and
  * on a change 0x0C is set again from cursor - scroll and a sound plays (snd_channel_play_scaled). */
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378830);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", battle_side_move_cursor_wrap);
 
 /* The paged layout: the list is shown in pages of unk04 items, and every move wraps (up from the
  * top row to the column's last item, down past the end to the top, left from the first column to
  * the row's end, right from the row's end to its start). After the move it stores the page,
  * cursor / unk04, in byte 0x01 and its first item in `scroll`; on a change it sets the object's flag
  * 4, plays sound slot 2 and returns 1, else 0. */
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378C20);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", battle_side_move_cursor_paged);
 
 FogSet::FogSet() {
     fog.instantiate(NULL);
@@ -1016,7 +1016,7 @@ s32 script_op_settings_menu(void);
 }
 extern "C" UnkPadView *g_pad;
 extern "C" u8 g_pads;
-extern "C" void func_002AB330(u8 *obj, u8 value);
+extern "C" void pad_select(u8 *obj, u8 value);
 
 /* Settings menu on window menu 13 (three rows): 0x40A0 toggles g_settings bit 0, 1 or 2
  * of the row (bit 0 also sends sound command 0x15000000 with the bit), 0x10 and 0x40 move the
@@ -1034,7 +1034,7 @@ s32 script_op_settings_menu(void) {
         break;
     case 2:
         rand_n(3);
-        func_002AB330(&g_pads, 0x10);
+        pad_select(&g_pads, 0x10);
         if (g_pad->pressed & 0x2000) {
             g_script_data.step++;
         } else if (g_pad->pressed & 0x40A0) {
@@ -1250,7 +1250,7 @@ s32 script_op_stage_page_select(void) {
     u8 dir = 2;
     s64 *time;
 
-    func_002AB330(&g_pads, 0x12);
+    pad_select(&g_pads, 0x12);
     if (g_pad->pressed & 0x40) {
         side->cursor += 5;
         side->cursor %= 6;
@@ -1382,7 +1382,7 @@ s32 script_op_stage_entry_jump_if_flag(void) {
 }
 
 /* Script opcode: a five-entry pad menu on g_battle_mgr panel op[0] (cursor at the panel's 0x0A,
- * kept at 0x0C), redrawn through func_002AB330 every call; returns 0x80 until something happens.
+ * kept at 0x0C), redrawn through pad_select every call; returns 0x80 until something happens.
  * - Down (0x40) and up (0x10) step the cursor round the five entries, skipping entry i whose game
  *   flag 0x340 + 5 * D_0048FF28 - 4 + i is clear (with flags 0x445.. non-zero, 0x320 + ... instead,
  *   or any entry while flag 0x500 is set); a move jumps by op[5..6] (up) or op[7..8] (down).

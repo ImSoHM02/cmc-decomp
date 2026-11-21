@@ -1251,7 +1251,7 @@ extern "C" s32 script_op_4243C0_59(void) {
  * piece that sinks) is not checked in game, so it keeps its placeholder. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_60);
 
-/* Script opcode: walks the board's 125 entries and calls func_00339E10 (the colour setter of
+/* Script opcode: walks the board's 125 entries and calls entry_chain_set_color (the colour setter of
  * board_set_color) on those over 0x303 cells whose other grid's cell is not 0x325; 10 operand
  * bytes. The exact cell test is not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_61);

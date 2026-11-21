@@ -20,7 +20,7 @@ typedef struct AIMove {
 /* An actor's action scores (16 bytes, from 0xDC0 in BattleAI), one pair per action kind:
  * ai_decide_actor_action sums two groups of the actor's criterion scores into each pair and
  * scales each by 40 or 60 over a weight (D_00509844-D_0050984A), then picks the kind with the
- * best total; func_003C8560 reads them again in the last stage. */
+ * best total; ai_decide_tied_actors reads them again in the last stage. */
 typedef struct AIActionScores {
     /* 0x0 */ s16 none[2];   /* the actor alone, no action kind */
     /* 0x4 */ s16 attack[2]; /* decision 0x1000 */

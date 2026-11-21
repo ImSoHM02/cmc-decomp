@@ -23,7 +23,7 @@ The functions that other units call, most callers first (the first 15 of 22). Fu
 | [`battle_side_script_update`](#battle_side_script_update) | 1 (game_300F70) | Runs one frame of the side's sub-script slot g_side_sub_script (battle_mgr_update calls it while its active byte 0x06 is set): 2D units from a loaded file, a message line and a voice for the side, ... |
 | [`actor_markers_update_alpha`](#actor_markers_update_alpha) | 1 (game_35A5E0) | For board_update (game_35A5E0), after hit_waits_update: fades each actor marker entry (flag 0x200000, its actor at 0x17C) out over 30 frames once no animation runs on its track colour, or stops it ... |
 | [`board_top_view_enter`](#board_top_view_enter) | 1 (game_2BB7A0) | Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft: |
-| [`board_top_view_leave`](#board_top_view_leave) | 1 (game_2BB7A0) | Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14): undoes board_top_view_enter with flag 0x483 cleared, the stage entries of ids 3 and 4 recoloured back (func_00339E10), ... |
+| [`board_top_view_leave`](#board_top_view_leave) | 1 (game_2BB7A0) | Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14): undoes board_top_view_enter with flag 0x483 cleared, the stage entries of ids 3 and 4 recoloured back ... |
 | [`byte_rect_contains`](#byte_rect_contains) | 1 (game_3239B0) | True when (x, y) lies inside the rectangle, edges included. |
 | [`hit_area_load_actor`](#hit_area_load_actor) | 1 (game_3AC190) | Loads hit area `area` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives it the area's value as hit points and keeps maxValue (at least 0) in its 0x13E. |
 | [`hit_area_store_actor`](#hit_area_store_actor) | 1 (game_3AC190) | Stores the stand-in actor's hit points (D_00502EE0, the info of g_board_actors[30]) back in the hit area. |
@@ -382,7 +382,7 @@ Enters the view from above (script_op_board_cam_next_view's state 13), read from
 
 - sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000 (func_0033A190, by their colour's alpha byte);
 
-- with flag 0x43E set, recolours the stage entries of id 3 (and of id 4 when battle var 0x146 is 6) through func_00339E10, white then white with alpha 0 over 30;
+- with flag 0x43E set, recolours the stage entries of id 3 (and of id 4 when battle var 0x146 is 6) through entry_chain_set_color, white then white with alpha 0 over 30;
 
 - with battle var 0x146 at 0x31, board_entry_set_alpha on board groups 3, 4 and 8 over 30;
 
@@ -390,15 +390,15 @@ Enters the view from above (script_op_board_cam_next_view's state 13), read from
 
 - builds the actor squares of board_actor_squares_create (mode 0 into g_board 0xEC, scene list 0xA; mode 1 into 0xF0, list 9) when missing, sets g_board 0xFD, clears bit 3 of D_00505221 and calls board_highlight_show with g_settings bits 4 and 5. The actors fade out and the squares on their cells stand in for them.
 
-Called from 1 function in other units (game_2BB7A0). Calls [`board_actor_squares_create`](#board_actor_squares_create); in other units `ig_object_release` (Alchemy), [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`flag_set`](game_317E20.md#flag_set), [`flag_test`](game_317E20.md#flag_test), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node), [`func_00339E10`](game_337FF0.md#func_00339e10) and 5 more.
+Called from 1 function in other units (game_2BB7A0). Calls [`board_actor_squares_create`](#board_actor_squares_create); in other units `ig_object_release` (Alchemy), [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`flag_set`](game_317E20.md#flag_set), [`flag_test`](game_317E20.md#flag_test), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node), [`entry_chain_set_color`](game_337FF0.md#entry_chain_set_color) and 5 more.
 
 ### `board_top_view_leave`
 
 `0x3A4260`, 992 bytes, asm.
 
-Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14): undoes board_top_view_enter with flag 0x483 cleared, the stage entries of ids 3 and 4 recoloured back (func_00339E10), board groups 3, 4 and 8 back to alpha 0x80 over 30, each live actor back to alpha 0x80 over 10 (its 0x155 bits by actor_can_pay_cost) and board_highlight_show.
+Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14): undoes board_top_view_enter with flag 0x483 cleared, the stage entries of ids 3 and 4 recoloured back (entry_chain_set_color), board groups 3, 4 and 8 back to alpha 0x80 over 30, each live actor back to alpha 0x80 over 10 (its 0x155 bits by actor_can_pay_cost) and board_highlight_show.
 
-Called from 1 function in other units (game_2BB7A0). Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`flag_clear`](game_317E20.md#flag_clear), [`flag_test`](game_317E20.md#flag_test), [`func_00339E10`](game_337FF0.md#func_00339e10), [`board_entry_set_alpha`](game_35A5E0.md#board_entry_set_alpha), [`board_highlight_show`](game_35A5E0.md#board_highlight_show) and 2 more.
+Called from 1 function in other units (game_2BB7A0). Calls in other units [`stage_find_id`](game_2AB7A0.md#stage_find_id), [`flag_clear`](game_317E20.md#flag_clear), [`flag_test`](game_317E20.md#flag_test), [`entry_chain_set_color`](game_337FF0.md#entry_chain_set_color), [`board_entry_set_alpha`](game_35A5E0.md#board_entry_set_alpha), [`board_highlight_show`](game_35A5E0.md#board_highlight_show) and 2 more.
 
 ### `hit_area_build`
 

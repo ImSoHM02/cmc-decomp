@@ -223,7 +223,7 @@ Listed in `D_00416240`. Calls in other units [`battle_side_set_color`](game_3780
 
 Multi-step opcode: marks object op[0] (bit 2 of its flags) on the first step, then follows the pad: op[2..1] says which buttons count. Returns 1 past the operands when the side's value changed or a counted button is held, 0x81 after a jump by op[4..3] or op[6..5].
 
-Listed in `D_00416240`. Calls in other units [`func_002AB330`](game_2A7270.md#func_002ab330), [`battle_side_play_sound`](game_378090.md#battle_side_play_sound), [`battle_side_move_cursor`](game_378090.md#battle_side_move_cursor), [`func_00378830`](game_378090.md#func_00378830), [`func_00378C20`](game_378090.md#func_00378c20).
+Listed in `D_00416240`. Calls in other units [`pad_select`](game_2A7270.md#pad_select), [`battle_side_play_sound`](game_378090.md#battle_side_play_sound), [`battle_side_move_cursor`](game_378090.md#battle_side_move_cursor), [`battle_side_move_cursor_wrap`](game_378090.md#battle_side_move_cursor_wrap), [`battle_side_move_cursor_paged`](game_378090.md#battle_side_move_cursor_paged).
 
 ### `script_op_side_jump_table`
 

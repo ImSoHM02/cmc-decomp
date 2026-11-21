@@ -33,7 +33,7 @@ CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 class igNode;
 igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, igNode *node, u8 id);
 s32 actor_part_detach(StageEntry *entry, igObject *effect);
-void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
+void entry_chain_set_color(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 s32 actor_set_acted(Actor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 int rand(void);
 void *memset(void *dst, int c, u32 n);
@@ -377,7 +377,7 @@ void actors_end_turn(void) {
     color[3] = 0x80;
     for (i = 0; i < 32; i++) {
         if (actor->info->bits11.bit0 && (actor->flags & 1)) {
-            func_00339E10(g_stage->entries[actor->entry], color, 0, 0);
+            entry_chain_set_color(g_stage->entries[actor->entry], color, 0, 0);
         }
         actor_set_acted(actor, 0);
         actor->info->bits11.bit1 = 0;

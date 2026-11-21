@@ -11,7 +11,7 @@
  * it names; many slots are empty handlers. Compiled as C++, so the func_XXXXXXXX names are
  * declared extern "C" below. */
 
-/* The four colour bytes an opcode passes by address to func_00377CB0 (func_00339E10, the colour
+/* The four colour bytes an opcode passes by address to func_00377CB0 (entry_chain_set_color, the colour
  * change board_set_color uses) and func_00339770; their channel order is not read yet. */
 typedef struct ScriptColorArgs {
     /* 0x0 */ u8 a;
@@ -75,7 +75,7 @@ s32 script_op_actors_show_part(void); s32 script_op_nop_4155F0_74(void); s32 scr
 
 #ifdef NON_MATCHING
 /* Changes the colour of each actor op[0] names to the bytes op[1..4] over the time op[5..6] with
- * the mode op[7..8] (func_00377CB0, which runs func_00339E10 on the actor's stage entry). */
+ * the mode op[7..8] (func_00377CB0, which runs entry_chain_set_color on the actor's stage entry). */
 s32 script_op_actor_set_color(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 code = op[0];

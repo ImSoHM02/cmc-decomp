@@ -22,7 +22,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `ScriptColorArgs` | 0x4 | The four colour bytes an opcode passes by address to func_00377CB0 (func_00339E10, the colour change board_set_color uses) and func_00339770; their channel order is not read yet. |
+| `ScriptColorArgs` | 0x4 | The four colour bytes an opcode passes by address to func_00377CB0 (entry_chain_set_color, the colour change board_set_color uses) and func_00339770; their channel order is not read yet. |
 
 Game headers it includes:
 
@@ -47,7 +47,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 `0x2CF6A0`, 368 bytes, guarded (79.0%).
 
-Changes the colour of each actor op[0] names to the bytes op[1..4] over the time op[5..6] with the mode op[7..8] (func_00377CB0, which runs func_00339E10 on the actor's stage entry).
+Changes the colour of each actor op[0] names to the bytes op[1..4] over the time op[5..6] with the mode op[7..8] (func_00377CB0, which runs entry_chain_set_color on the actor's stage entry).
 
 Listed in `jtbl_004155F0`. Calls in other units [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_00377CB0`](game_373860.md#func_00377cb0).
 

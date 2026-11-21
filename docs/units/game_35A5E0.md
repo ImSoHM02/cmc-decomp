@@ -255,7 +255,7 @@ Called from 1 function in other units (game_2CB350). Calls in other units [`acto
 
 Sets the colour of the board's stage entry and of every entry it made.
 
-Called from 1 function in other units (game_2CB350). Calls in other units [`func_00339E10`](game_337FF0.md#func_00339e10).
+Called from 1 function in other units (game_2CB350). Calls in other units [`entry_chain_set_color`](game_337FF0.md#entry_chain_set_color).
 
 ### `board_set_alpha`
 
@@ -279,7 +279,7 @@ Called from 1 function in other units (game_2CB350). Calls in other units [`func
 
 Sets the colour of the entry the board made at `i`.
 
-Called from 1 function in other units (game_2CB350). Calls in other units [`func_00339E10`](game_337FF0.md#func_00339e10).
+Called from 1 function in other units (game_2CB350). Calls in other units [`entry_chain_set_color`](game_337FF0.md#entry_chain_set_color).
 
 ### `board_entry_set_alpha`
 
@@ -383,7 +383,7 @@ Called from 3 functions in other units (game_2E7D50, game_39B9F0).
 
 Restores the colours board_save_colors saved.
 
-Called from 3 functions in other units (game_2E7D50, game_39B9F0). Calls in other units [`func_00339E10`](game_337FF0.md#func_00339e10).
+Called from 3 functions in other units (game_2E7D50, game_39B9F0). Calls in other units [`entry_chain_set_color`](game_337FF0.md#entry_chain_set_color).
 
 ### `board_grid_init`
 
@@ -562,4 +562,5 @@ Other sections that name its functions (most functions first):
 - [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen): 1 function
 - [7.1 Actors](../game-engine.md#71-actors): 1 function
 - [8. Cameras](../game-engine.md#8-cameras): 1 function
+- [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets): 1 function
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 1 function

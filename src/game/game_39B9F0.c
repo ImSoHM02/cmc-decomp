@@ -1083,7 +1083,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_actor_squares_create);
  * - sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000
  *   (func_0033A190, by their colour's alpha byte);
  * - with flag 0x43E set, recolours the stage entries of id 3 (and of id 4 when battle var
- *   0x146 is 6) through func_00339E10, white then white with alpha 0 over 30;
+ *   0x146 is 6) through entry_chain_set_color, white then white with alpha 0 over 30;
  * - with battle var 0x146 at 0x31, board_entry_set_alpha on board groups 3, 4 and 8 over 30;
  * - for each live actor, sets 0x155 bits 1-3 to 3 when actor_can_pay_cost and they read 1, and
  *   calls actor_set_alpha(actor, 0, 10, 0);
@@ -1094,7 +1094,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_actor_squares_create);
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_top_view_enter);
 
 /* Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14): undoes board_top_view_enter
- * with flag 0x483 cleared, the stage entries of ids 3 and 4 recoloured back (func_00339E10), board
+ * with flag 0x483 cleared, the stage entries of ids 3 and 4 recoloured back (entry_chain_set_color), board
  * groups 3, 4 and 8 back to alpha 0x80 over 30, each live actor back to alpha 0x80 over 10 (its
  * 0x155 bits by actor_can_pay_cost) and board_highlight_show. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_top_view_leave);

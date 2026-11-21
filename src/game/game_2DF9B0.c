@@ -29,7 +29,7 @@ extern u32 D_004FEAA8[][0x90];
 u16 func_002AB2D0(Pads *obj, u16 value);
 s32 func_002AB2E0(Pads *obj, u8 a, u8 b);
 u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
-void func_002AB330(Pads *obj, u8 value);
+void pad_select(Pads *obj, u8 value);
 void pad_vibrate(Pads *obj, u8 slot, s64 time, u8 b);
 void app_request_quit(void);
 void scene_light_fade(u8 arg0, u16 arg1);
@@ -140,7 +140,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_415E00_1);
 /* Jumps through the 2-byte table after the opcode (script_jump_table(0, 3)) while any button of a
  * 16-bit mask is held (g_pad->held); returns 1 otherwise. */
 s32 script_op_jump_if_held(void) {
-    func_002AB330(&g_pads, g_script_data.args[4]);
+    pad_select(&g_pads, g_script_data.args[4]);
     if (g_pad->held & (u16)((g_script_data.args[1] << 8) | g_script_data.args[0])) {
         return script_jump_table(0, 3);
     }
@@ -149,7 +149,7 @@ s32 script_op_jump_if_held(void) {
 
 /* Jumps like script_op_jump_if_held when any button of the mask was pressed this frame (g_pad->pressed). */
 s32 script_op_jump_if_pressed(void) {
-    func_002AB330(&g_pads, g_script_data.args[4]);
+    pad_select(&g_pads, g_script_data.args[4]);
     if (g_pad->pressed & (u16)((g_script_data.args[1] << 8) | g_script_data.args[0])) {
         return script_jump_table(0, 3);
     }
@@ -179,7 +179,7 @@ s32 script_op_wait(void) {
 /* Waits until a button of the mask is pressed (0x80 while waiting, 0x81 then); returns 1 at once
  * when the skipWait option is set. */
 s32 script_op_wait_button(void) {
-    func_002AB330(&g_pads, g_script_data.args[2]);
+    pad_select(&g_pads, g_script_data.args[2]);
     if (g_script_options.skipWait) {
         return 1;
     }
@@ -190,7 +190,7 @@ s32 script_op_wait_button(void) {
  * or the skipWait option is set, 0x80 while waiting. */
 #ifdef NON_MATCHING
 s32 script_op_wait_or_button(void) {
-    func_002AB330(&g_pads, g_script_data.args[4]);
+    pad_select(&g_pads, g_script_data.args[4]);
     if (g_script_options.skipWait) {
         return 1;
     }

@@ -480,11 +480,11 @@ s32 script_op_416240_1(void) {
 #ifdef NON_MATCHING
 extern "C" Pads g_pads;
 extern "C" Pad *g_pad;
-extern "C" void func_002AB330(Pads *obj, s32 value);
+extern "C" void pad_select(Pads *obj, s32 value);
 extern "C" void battle_side_play_sound(s32 side, s32 i);
 extern "C" void battle_side_move_cursor(u8 side);
-extern "C" void func_00378830(u8 side);
-extern "C" void func_00378C20(u8 side);
+extern "C" void battle_side_move_cursor_wrap(u8 side);
+extern "C" void battle_side_move_cursor_paged(u8 side);
 /* Multi-step opcode: marks object op[0] (bit 2 of its flags) on the first step, then follows
  * the pad: op[2..1] says which buttons count. Returns 1 past the operands when the side's
  * value changed or a counted button is held, 0x81 after a jump by op[4..3] or op[6..5]. */
@@ -508,7 +508,7 @@ s32 script_op_416240_2(void) {
         obj->flags |= 4;
         g_script_data.step++;
     }
-    func_002AB330(&g_pads, mask & 0x1F);
+    pad_select(&g_pads, mask & 0x1F);
     if (g_script_options.skipWait) {
         g_script_data.pos = (s16)(op[6] << 8 | op[5]);
         g_script_data.pos += 5;
@@ -517,14 +517,14 @@ s32 script_op_416240_2(void) {
     pressed = g_pad->pressed;
     if (pressed & 0xF0) {
         if (mask & 0x20) {
-            func_00378830(side);
+            battle_side_move_cursor_wrap(side);
             if (value != rec->cursor) {
                 g_script_data.pos += 7;
                 return 1;
             }
         } else {
             if (mask & 0x800) {
-                func_00378C20(side);
+                battle_side_move_cursor_paged(side);
             } else {
                 battle_side_move_cursor(side);
             }

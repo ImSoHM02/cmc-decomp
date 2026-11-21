@@ -68,7 +68,7 @@ typedef struct UnkPadView {
 extern UnkPadView *g_pad;
 extern char g_pads[];
 
-void func_002AB330(void *arg0, s32 arg1);
+void pad_select(void *arg0, s32 arg1);
 void snd_voice_cancel_queued(void);
 s32 snd_voice_is_playing(void);
 s32 snd_voice_stop(void);
@@ -770,7 +770,7 @@ s32 msg_window_wait_page(MsgWindow *win, s32 reset) {
     }
     owner = (BattleObj *)mgr->objs[(u8)i];
     if ((win->flags & 0x400000) || win->line2.data[win->line2.start] == 0x1F) {
-        func_002AB330(g_pads, 0x12);
+        pad_select(g_pads, 0x12);
         flag_clear(0x4B4);
         if ((win->flags & 0x400000) || g_script_options.skipText || g_script_options.unk1_4 ||
             ((g_pad->held & 0x800) && win->timer >= 30.0f) ||

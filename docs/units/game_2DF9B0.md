@@ -112,7 +112,7 @@ Listed in `jtbl_00415E00`. Calls in other units [`pad_vibrate`](game_2A7270.md#p
 
 Jumps through the 2-byte table after the opcode (script_jump_table(0, 3)) while any button of a 16-bit mask is held (g_pad->held); returns 1 otherwise.
 
-Listed in `g_script_ops`. Calls in other units [`func_002AB330`](game_2A7270.md#func_002ab330), [`script_jump_table`](game_2D9980.md#script_jump_table).
+Listed in `g_script_ops`. Calls in other units [`pad_select`](game_2A7270.md#pad_select), [`script_jump_table`](game_2D9980.md#script_jump_table).
 
 ### `script_op_jump_if_pressed`
 
@@ -120,7 +120,7 @@ Listed in `g_script_ops`. Calls in other units [`func_002AB330`](game_2A7270.md#
 
 Jumps like script_op_jump_if_held when any button of the mask was pressed this frame (g_pad->pressed).
 
-Listed in `g_script_ops`. Calls in other units [`func_002AB330`](game_2A7270.md#func_002ab330), [`script_jump_table`](game_2D9980.md#script_jump_table).
+Listed in `g_script_ops`. Calls in other units [`pad_select`](game_2A7270.md#pad_select), [`script_jump_table`](game_2D9980.md#script_jump_table).
 
 ### `script_op_wait`
 
@@ -136,7 +136,7 @@ Listed in `g_script_ops`.
 
 Waits until a button of the mask is pressed (0x80 while waiting, 0x81 then); returns 1 at once when the skipWait option is set.
 
-Listed in `g_script_ops`. Calls in other units [`func_002AB330`](game_2A7270.md#func_002ab330).
+Listed in `g_script_ops`. Calls in other units [`pad_select`](game_2A7270.md#pad_select).
 
 ### `script_op_wait_or_button`
 
@@ -144,7 +144,7 @@ Listed in `g_script_ops`. Calls in other units [`func_002AB330`](game_2A7270.md#
 
 Waits a 16-bit time that a press of the mask ends early (0x81); returns 1 when the time runs out or the skipWait option is set, 0x80 while waiting.
 
-Listed in `g_script_ops`. Calls in other units [`func_002AB330`](game_2A7270.md#func_002ab330).
+Listed in `g_script_ops`. Calls in other units [`pad_select`](game_2A7270.md#pad_select).
 
 ### `script_op_quit`
 

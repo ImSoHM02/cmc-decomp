@@ -191,7 +191,7 @@ void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_00338EA0(StageEntry *entry, s32 on);
 void actor_show_part(StageEntry *entry, s32 arg1);
 void actor_hide_part(StageEntry *entry, s32 arg1);
-void func_00339E10(StageEntry *entry, ColorRGBA *color, s32 arg2, s32 arg3);
+void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 arg2, s32 arg3);
 void func_0033A190(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
 void func_0033A450(StageEntry *entry, s32 arg1, s32 arg2, s32 arg3);
 
@@ -805,11 +805,11 @@ void board_set_color(Board *board, ColorRGBA *color, s32 arg2, s32 arg3) {
     s32 i;
 
     if (board->entrySlot >= 0) {
-        func_00339E10(Stage_entry(board->entrySlot), color, arg2, arg3);
+        entry_chain_set_color(Stage_entry(board->entrySlot), color, arg2, arg3);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_00339E10(Stage_entry(board->entrySlots[i]), color, arg2, arg3);
+            entry_chain_set_color(Stage_entry(board->entrySlots[i]), color, arg2, arg3);
         }
     }
 }
@@ -845,7 +845,7 @@ void func_0035EA20(Board *board, s32 arg1, s32 arg2, s32 arg3) {
 /* Sets the colour of the entry the board made at `i`. */
 void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 arg3, s32 arg4) {
     if (Board_isValid(board, i)) {
-        func_00339E10(Stage_entry(board->entrySlots[i]), color, arg3, arg4);
+        entry_chain_set_color(Stage_entry(board->entrySlots[i]), color, arg3, arg4);
     }
 }
 
@@ -1095,7 +1095,7 @@ void board_restore_colors(Board *board) {
 
     for (i = 0; i < board->idCount; i++) {
         if (board->entrySlots[i] >= 0) {
-            func_00339E10(g_stage->entries[board->entrySlots[i]], &board->savedColors[i], 0, 0);
+            entry_chain_set_color(g_stage->entries[board->entrySlots[i]], &board->savedColors[i], 0, 0);
         }
     }
 }

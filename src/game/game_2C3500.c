@@ -342,7 +342,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_rotate);
  * every stage entry with the id special_id_get(op[0..1]). Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_set_alpha);
 
-/* Script opcode: func_00339E10 (colour, as board_set_color) with the four bytes op[2..5] over
+/* Script opcode: entry_chain_set_color (colour, as board_set_color) with the four bytes op[2..5] over
  * op[6..7] with op[8..9] on every stage entry with the id special_id_get(op[0..1]). Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_set_color);
 

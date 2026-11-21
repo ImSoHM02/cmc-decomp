@@ -154,7 +154,7 @@ Called from 2 functions in other units (game_2CB350, game_2E2C60).
 
 End-of-turn reset of all 32 actors: an active actor with info bit 0 of 0x11 gets its colour back to white (alpha 0x80), and every actor's evolve mark (actor_set_acted) and info bit 1 of 0x11 are cleared.
 
-Called from 2 functions in other units (game_2DF9B0, game_2E1850). Calls in other units [`func_00339E10`](game_337FF0.md#func_00339e10), [`actor_set_acted`](game_38C400.md#actor_set_acted).
+Called from 2 functions in other units (game_2DF9B0, game_2E1850). Calls in other units [`entry_chain_set_color`](game_337FF0.md#entry_chain_set_color), [`actor_set_acted`](game_38C400.md#actor_set_acted).
 
 ### `board_mark_sides_around`
 

@@ -266,7 +266,7 @@ extern s64 D_004933A8;
 
 u16 special_id_get(u16 id);
 void special_id_set(u16 id, u16 slot);
-void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
+void entry_chain_set_color(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 void actor_show_entry(StageEntry *entry, s32 target);
 u16 entry_find_free_id(void);
@@ -1807,7 +1807,7 @@ s32 fader_update(Fader *fader) {
                     color[1] = 0x80;
                     color[2] = 0xFF;
                     color[3] = 128.0f;
-                    func_00339E10(entry, color, 0, 0);
+                    entry_chain_set_color(entry, color, 0, 0);
                     fader->tail = next;
                 }
             }

@@ -624,10 +624,8 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0037AEF0` | `script_op_4171B0_15` | function | game/game_378090 | namefill1 |
 | `func_0037D170` | `script_op_4174A0_8` | function | game/game_378090 | namefill1 |
 | `func_0037F3A0` | `script_op_4174A0_29` | function | game/game_37E970 | namefill1 |
-| `func_00381AC0` | `script_op_4594B0_2` | function | game/game_37E970 | namefill1 |
 | `func_00386950` | `script_op_4594B0_40` | function | game/game_385700 | namefill1 |
 | `func_00388900` | `script_op_4594B0_62` | function | game/game_385700 | namefill1 |
-| `func_003889F0` | `script_op_4594B0_63` | function | game/game_385700 | namefill1 |
 | `func_0038A0B0` | `script_op_4594B0_72` | function | game/game_385700 | namefill1 |
 | `func_0038A720` | `script_op_4594B0_76` | function | game/game_385700 | namefill1 |
 | `func_0038B320` | `script_op_459650_15` | function | game/game_38B320 | namefill1 |
@@ -4796,3 +4794,15 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc54__7igImageFP7igImageb` | `copy__7igImageFP7igImageb` | function | alchemy/alchemy_1911B0 | avname7 |
 | `vfunc54__14igFileImagePngFP7igImageb` | `copy__14igFileImagePngFP7igImageb` | function | alchemy/alchemy_1911B0 | avname7 |
 | `vfunc54__11igPsx2ImageFP7igImageb` | `copy__11igPsx2ImageFP7igImageb` | function | alchemy/alchemy_1911B0 | avname7 |
+| `func_003C8560` | `ai_decide_tied_actors` | function | game/game_3BC880 | bigname12 |
+| `func_00378830` | `battle_side_move_cursor_wrap` | function | game/game_378090 | bigname12 |
+| `func_00378C20` | `battle_side_move_cursor_paged` | function | game/game_378090 | bigname12 |
+| `func_00353ED0` | `script_op_part_list_page` | function | game/game_353BD0 | bigname12 |
+| `script_op_4594B0_2` | `script_op_duelists_setup` | function | game/game_37E970 | bigname12 |
+| `script_op_4594B0_63` | `script_op_element_choice_apply` | function | game/game_385700 | bigname12 |
+| `func_003CBEB0` | `ai_rate_actor_danger` | function | game/game_3BC880 | bigname12 |
+| `func_002AB330` | `pad_select` | function | game/game_2A7270 | bigname12 |
+| `func_003C6690` | `ai_plan_same_card_attacks` | function | game/game_3BC880 | bigname12 |
+| `func_003555E0` | `script_op_slot_row_first_half` | function | game/game_353BD0 | bigname12 |
+| `func_00355970` | `script_op_slot_row_second_half` | function | game/game_353BD0 | bigname12 |
+| `func_00339E10` | `entry_chain_set_color` | function | game/game_337FF0 | bigname12 |

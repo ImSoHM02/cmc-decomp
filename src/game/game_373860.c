@@ -61,7 +61,7 @@ void anim2d_release(Anim2D *item);
 void anim2d_step_keys(Anim2D *item);
 void anim2d_step_groups(Anim2D *item);
 void anim2d_update_battle_obj(Anim2D *item);
-void func_00339E10(void *entry);
+void entry_chain_set_color(void *entry);
 void func_0033A190(void *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_00373860(Anim2D *item, s32 on);
 s32 anim2d_file_queue_alloc(void);
@@ -1050,9 +1050,9 @@ extern "C" void actor_fade_alpha(Actor *actor, s32 first, s32 alpha, s32 b, s32 
     func_0033A190(g_stage->entries[actor->entry], alpha, b, c);
 }
 
-/* func_00339E10 on the actor's stage entry. */
+/* entry_chain_set_color on the actor's stage entry. */
 void func_00377CB0(Actor *actor) {
-    func_00339E10(g_stage->entries[actor->entry]);
+    entry_chain_set_color(g_stage->entries[actor->entry]);
 }
 
 /* The quarter (0-3) the actor faces: its heading turned by pi + pi/4, in quarter turns. */
