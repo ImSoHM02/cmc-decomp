@@ -172,6 +172,8 @@ s32 file_queue_free(FileQueue *q) {
  * file_queue_compact packs the buffer), and on a finished read marks the request loaded (or removes
  * it if it was dropped) and moves to the next. */
 #ifdef NON_MATCHING
+/* The queue runs at most this many loaded requests' callbacks a frame. */
+#define FILE_CALLBACKS_PER_FRAME 1
 extern "C" {
 s32 file_load_start(s32 dest, u16 table, u16 index);
 s32 file_load_done(s32 handle);
@@ -197,8 +199,7 @@ extern "C" void file_queue_update(FileQueue *q) {
                         file_queue_remove(q, i);
                         q->delay += (f32)(u32)req->size / 32768.0f;
                     }
-                    done++;
-                    if (done > 0) {
+                    if (++done >= FILE_CALLBACKS_PER_FRAME) {
                         break;
                     }
                 }

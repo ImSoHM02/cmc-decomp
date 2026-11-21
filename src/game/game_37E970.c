@@ -1578,11 +1578,69 @@ s32 script_op_card_value_to_reg(void) {
     return 1;
 }
 
-/* Script opcode (asm; m2c draft): clears bit 0 of every cell's byte 0x0E, sets it on the cells of the live
+/* Script opcode: clears bit 0 of every cell's byte 0x0E, sets it on the cells of the live
  * actors, then moves each live actor whose cell board_cell_solid_at gives 0 to the nearest unmarked cell where
  * it gives more than 0 (squared distance), at the cell's centre and 1.25 times its height byte 0x0C; the bit
  * moves with it. Returns 1. */
+#ifdef NON_MATCHING
+extern "C" {
+s32 board_cell_solid_at(Board *board, s32 x, s32 y);
+}
+extern "C" s32 script_op_actors_move_to_solid_cells(void) {
+    s32 bestX = 0;
+    s32 bestZ = 0;
+    BoardCell *cell = g_board->cells;
+    Actor *actor;
+    s32 i;
+
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h; i++, cell++) {
+        cell->bits.bit0 = 0;
+    }
+    actor = g_board_actors;
+    for (i = 0; i < 32; i++, actor++) {
+        if (actor->flags & 1) {
+            g_board->cells[(s32)(actor->cur.pos.x / 10.0f) +
+                           (s32)(actor->cur.pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->w].bits.bit0 = 1;
+        }
+    }
+    actor = g_board_actors;
+    for (i = 0; i < 32; i++, actor++) {
+        if (actor->flags & 1) {
+            s32 x = actor->cur.pos.x / 10.0f;
+            s32 z = actor->cur.pos.z / 10.0f;
+
+            if (board_cell_solid_at(g_board, x, z) == 0) {
+                s32 best = 9999;
+                BoardCell *c = g_board->cells;
+                s32 cz;
+                s32 cx;
+
+                for (cz = 0; cz < g_board->grids[g_board->gridIndex]->h; cz++) {
+                    for (cx = 0; cx < g_board->grids[g_board->gridIndex]->w; cx++, c++) {
+                        if (!c->bits.bit0 && board_cell_solid_at(g_board, cx, cz) > 0) {
+                            s32 dist = (cx - x) * (cx - x) + (cz - z) * (cz - z);
+
+                            if (dist < best) {
+                                best = dist;
+                                bestX = cx;
+                                bestZ = cz;
+                            }
+                        }
+                    }
+                }
+                g_board->cells[x + z * g_board->grids[g_board->gridIndex]->w].bits.bit0 = 0;
+                g_board->cells[bestX + bestZ * g_board->grids[g_board->gridIndex]->w].bits.bit0 = 1;
+                actor->cur.pos.x = bestX * 10 + 5;
+                actor->cur.pos.y = 1.25f * g_board->cells[bestX + bestZ * g_board->grids[g_board->gridIndex]->w].height;
+                actor->cur.pos.z = bestZ * 10 + 5;
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_actors_move_to_solid_cells);
+#endif
 
 extern "C" {
 s32 actor_clip_owner(StageEntry *entry);

@@ -168,9 +168,87 @@ extern "C" s32 script_op_entry_show(void) {
 
 /* Script opcode: on every stage entry with the id special_id_get(op[0..1]) and the entries
  * chained after it, sets the track up (Track slot 0x24, as anim_track_setup) with mode op[2] & 0xF
- * and up to four s16 values and a byte that the bits of op[3] say follow; then func_00338610
- * with the flags op[2] >> 4 picks, as script_op_entry_track_mode. Returns 1. */
+ * and up to four s16 values and a byte that the bits of op[3] say follow (bit 0 the first
+ * value, 0; bit 1 a fallback for the third, used when bit 3 gives none; bit 2 the second, 0;
+ * bit 3 the third, -1; bit 4 the byte, 0); then func_00338610 with the flags op[2] >> 4 picks,
+ * as script_op_entry_track_mode. Returns 1. */
+#ifdef NON_MATCHING
+extern "C" {
+void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+s32 entry_link_flags(EntryLink *link);
+StageEntry *entry_link_next(EntryLink *link);
+void func_00338610(StageEntry *entry, u32 mask, s32 arg2);
+}
+extern "C" s32 script_op_entry_track_setup(void) {
+    s32 i;
+    s32 fallback = -1;
+    u8 mode;
+    s32 r = 0;
+    s32 g = 0;
+    s32 b = -1;
+    s32 a = 0;
+    u8 *op = g_script_data.code + g_script_data.pos;
+    u8 kind = (op[2] & 0xF0) >> 4;
+    u8 mask;
+    u16 id;
+
+    mode = op[2] & 0xF;
+    mask = op[3];
+    id = special_id_get(op[0] | op[1] << 8);
+    g_script_data.pos += 4;
+    if (mask & 1) {
+        op = g_script_data.code + g_script_data.pos;
+        r = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 2) {
+        op = g_script_data.code + g_script_data.pos;
+        fallback = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 4) {
+        op = g_script_data.code + g_script_data.pos;
+        g = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 8) {
+        op = g_script_data.code + g_script_data.pos;
+        b = (s16)(op[0] | op[1] << 8);
+        g_script_data.pos += 2;
+    }
+    if (mask & 0x10) {
+        a = g_script_data.code[g_script_data.pos];
+        g_script_data.pos += 1;
+    }
+    if (fallback != -1 && b == -1) {
+        b = fallback;
+    }
+    for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+        StageEntry *entry = g_stage->entries[i];
+        if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+            (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+            entry_chain_track_setup(entry_link_next((EntryLink *)entry->unk120), 0, mode, r, g, b, a);
+        }
+        if (entry->track != NULL) {
+            entry->track->setup(0, mode, r, g, b, a);
+        }
+        switch (kind) {
+        case 0:
+            func_00338610(entry, 0x60000, 0);
+            break;
+        case 1:
+            func_00338610(entry, 0x20000, 1);
+            break;
+        case 2:
+            func_00338610(entry, 0x40000, 1);
+            break;
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_track_setup);
+#endif
 
 /* Calls Track slot 0x24 (the set-up, as anim_track_setup) with the six arguments on the entry's
  * track and, first, on every entry chained after it while their links have bit 1. */
@@ -466,11 +544,96 @@ extern "C" s32 script_op_nop_415470_16(void) {
     return 1;
 }
 
-/* Script opcode in steps (m2c reading): step 0 creates a stage entry (stage_entry_create; for
- * an actor's card clip, actor_clip_owner, when op[2] & 0x7F is 7 and op[5] is 0xFC), step 1
- * waits until it is built, gives it id op[0], shows it, sets up its track, turns it by op[3..4]
- * degrees and moves it to a position or to an actor (xform_move_to). Returns 0x80 while waiting. */
+/* Script opcode in steps: when op[0] is 0, op[2] & 0x7F is 7 and op[5] is 0xFC it only skips its 6
+ * bytes. Step 0 takes the board's stage entry op[2] (g_board->stageEntries): kind 1 uses that entry
+ * itself, any other kind creates a new entry of the same owner (stage_entry_create, flags 0x20);
+ * the slot goes in regs[7]. Step 1 (straight after, without waiting) gives the entry id op[1],
+ * shows it, restarts its tracks (setup 0, 1, 0, 0, -1, 0), turns it to op[3..4] degrees about y,
+ * sets func_00338610 flag 0x20000 (kind 1) or clip 9 then -1 and flag 0x40000, then moves it to
+ * (op[5..6], op[7..8], op[9..10]) when op[0] is set, else to actor op[5]. Returns 1; 0x81 on any
+ * other step. */
+#ifdef NON_MATCHING
+extern "C" {
+s32 intlist_get(IntList *list, s32 i);
+s32 actor_clip_owner(StageEntry *entry);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
+void func_00338610(StageEntry *entry, u32 mask, s32 arg2);
+}
+extern "C" s32 script_op_entry_spawn(void) {
+    StageEntry *entry;
+    u8 *op = g_script_data.code + g_script_data.pos;
+    u8 id = op[1];
+
+    switch (g_script_data.step) {
+    case 0: {
+        s32 slot;
+        StageEntry *source;
+
+        if (op[0] == 0 && (op[2] & 0x7F) == 7 && op[5] == 0xFC) {
+            g_script_data.pos += 6;
+            return 1;
+        }
+        slot = intlist_get(&g_board->stageEntries, op[2]);
+        source = g_stage->entries[slot];
+        if (op[2] == 1) {
+            g_script_data.regs[7].w = slot;
+        } else {
+            g_script_data.regs[7].w = stage_entry_create(g_stage, -1, actor_clip_owner(source), -2, 0, 0, 0x20);
+        }
+        g_script_data.step++;
+    }
+    case 1: {
+        f32 angle;
+        UnkActorVec4 target;
+        igVec4f angles;
+
+        entry = g_stage->entries[g_script_data.regs[7].w];
+        entry->id = id;
+        angle = 3.141592f * (s16)(op[4] << 8 | op[3]) / 180.0f;
+        func_00338EA0(entry, 1);
+        if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+            (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+            entry_chain_track_setup(entry_link_next((EntryLink *)entry->unk120), 0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
+        }
+        if (entry->track != NULL) {
+            entry->track->setup(0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
+        }
+        angles.x = 0.0f;
+        angles.y = angle;
+        angles.z = 0.0f;
+        angles.w = 1.0f;
+        xform_turn_to_angles(&entry->pose, &angles, 0, 0);
+        if (op[2] == 1) {
+            func_00338610(entry, 0x20000, 1);
+        } else {
+            actor_set_clip(entry, 9);
+            actor_set_clip(entry, -1);
+            func_00338610(entry, 0x40000, 1);
+        }
+        if (op[0] != 0) {
+            f32 x = (s16)(op[6] << 8 | op[5]);
+            f32 z = (s16)(op[10] << 8 | op[9]);
+            f32 y = (s16)(op[8] << 8 | op[7]);
+            target.x = x;
+            target.y = y;
+            target.z = z;
+            target.w = 1.0f;
+            xform_move_to(&entry->pose, &target, 0, 0);
+            g_script_data.pos += 11;
+            return 1;
+        }
+        xform_move_to(&entry->pose, (UnkActorVec4 *)&g_board_actors[actor_resolve_code(op[5], 0)], 0, 0);
+        g_script_data.pos += 6;
+        return 1;
+    }
+    }
+    return 0x81;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_spawn);
+#endif
 
 /* Script opcode: by op[2], on every stage entry with the id special_id_get(op[0..1]): 2 moves
  * and turns it to actor op[3], 0 makes it follow that actor (entry_place_in_frame), 1 places it

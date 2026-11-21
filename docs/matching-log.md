@@ -9239,3 +9239,12 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - script_op_4594B0_3 (game_37E970): guarded at 205 diff (sched: the game keeps player 1's loads across stores); equiv NOTE, behav OK. Proposed name script_op_players_points_init.
 - func_00328FD0 (game_3239B0): left assembly; the game inlines board_marker_move_entries (154 diff with the neighbour `inline`, WARN with a call). Proposed name board_marker_place_entries.
 - script_op_actors_remove_by_clip (game_37E970): guarded at 37 diff (colour); equiv NOTE, behav OK. Lever: the free branch as the `else` with `idx++` after the if (63 to 39), declsweep to 37.
+
+## cdraft26
+- script_op_slot_row_first_half (game_353BD0): guarded at 69 diff with a gate_known entry for the no-op sign extension of the 9-bit id (ruling cdraft25); the game strength-reduces the item offset, ours does not (toolchain 5.13). script_op_slot_row_second_half left assembly (equiv WARN beyond that).
+- file_queue_update (game_3B8680): the stop as `if (++done >= FILE_CALLBACKS_PER_FRAME) break;`, same code (169). Data names g_cd_read_retry_delay (D_004877E0), g_cd_read_result (D_004877E8).
+- script_op_entry_spawn (game_2C3500): guarded at 34 diff, colour only (op against id/entry in s0/s1, as its twin script_op_entry_copy).
+- script_op_entry_track_setup (game_2C3500): guarded at 150 diff (sched); s32 value locals with (s16) reads and `u8 mode` declared after `fallback` give every s-register.
+- script_op_tile_side_bonuses (game_341B00): guarded at 130 diff (slot, as its twin script_op_cell_side_values).
+- script_op_actors_move_to_solid_cells (game_37E970): guarded at 230 diff (loop layout); behav SOFT for maddu against mult/addu, harmless.
+- ai_rate_damage_effect (game_3BC880): left assembly (draft 228 diff, equiv WARN); the game never initialises its percentage sum (game-engine.md 15).
