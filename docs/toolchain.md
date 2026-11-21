@@ -176,6 +176,8 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 - An unused stack slot is the unused end of a real object *(GC)*, confirmed in this project's rows (MN 4).
 - An automatic object with a destructor (`-Cpp_exceptions off`): 2.3 calls the destructor (`__dt__...(p, -1)`) once per `return`, with the return value computed into a saved register first (`return found != 0` on an `s32` gives `sltu $s0, $zero, $sN` before the call; `u8`/`bool` add an `andi 0xFF`). Explicit `__dt__` calls in C let the result be read (and masked) after the call (cdraft19, `func_0037C660`). The game keeps a member subobject's address in a saved register for the constructor and destructors where ours recomputes it from `sp` (open). Few.
 
+- Addresses of an address-taken local's parts: 2.3 keeps `&a[1]`, `&a[2]` of a local array (and `&v.y`, `&v.z`, `&v.w` of a struct whose fields are stored one by one) in saved registers across calls, while element 0 / the first field folds into `sp`. Separate locals of the same type get no saved registers, which also shrinks the frame by their `sq` slots; a saved register holding `&x[1]` with `&x[0]` from `sp` points to an array (cdraft20, `func_002B3B80`). An inline constructor or `set` with a loaded argument evaluates the load before the stores, plain field stores keep their order. Few.
+
 ### 5.6 Inlining and emission order
 
 - Only a callee defined earlier in the same file is inlined (small1). Many.
