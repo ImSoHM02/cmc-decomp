@@ -475,7 +475,71 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_spawn);
 /* Script opcode: by op[2], on every stage entry with the id special_id_get(op[0..1]): 2 moves
  * and turns it to actor op[3], 0 makes it follow that actor (entry_place_in_frame), 1 places it
  * between actors op[3] and op[4] (entry_place_between); then func_00338610 flag 0x10000. */
+#ifdef NON_MATCHING
+extern "C" {
+igVec4f *xform_get_angles(Pose *pose);
+void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
+s32 entry_place_in_frame(StageEntry *entry, s32 slot);
+s32 entry_place_between(StageEntry *entry, s32 pair);
+}
+extern "C" s32 script_op_entry_place_on_actor(void) {
+    u8 *op = g_script_data.code + g_script_data.pos;
+    u8 mode = op[2];
+    s32 id = special_id_get(op[0] | op[1] << 8);
+    s32 i;
+
+    switch (mode) {
+    case 2: {
+        Actor *actor = &g_board_actors[actor_resolve_code(op[3], 0)];
+        for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+            StageEntry *entry = g_stage->entries[i];
+            if (entry != NULL) {
+                xform_move_to(&entry->pose, (UnkActorVec4 *)actor, 0, 0);
+                xform_turn_to_angles(&entry->pose, xform_get_angles((Pose *)actor), 0, 0);
+            }
+        }
+        g_script_data.pos += 1;
+        break;
+    }
+    case 0: {
+        s32 leader = actor_resolve_code(op[3], 0);
+        for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+            StageEntry *entry = g_stage->entries[i];
+            if (entry != NULL) {
+                s32 slot = g_board_actors[leader].entry;
+                entry->follow = (s32 (*)(Pose *, StageEntry *))entry_place_in_frame;
+                entry->actor = slot;
+                entry->pose.t.flags |= 3;
+                func_00338610(entry, 0x10000, 1);
+            }
+        }
+        g_script_data.pos += 1;
+        break;
+    }
+    case 1: {
+        s32 from = actor_resolve_code(op[3], 0);
+        s32 to = actor_resolve_code(op[4], 0);
+        for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+            StageEntry *entry = g_stage->entries[i];
+            if (entry != NULL) {
+                u16 second = g_board_actors[to].entry;
+                u16 first = g_board_actors[from].entry;
+                entry->follow = (s32 (*)(Pose *, StageEntry *))entry_place_between;
+                entry->actor = first | second << 16;
+                entry->pose.t.flags |= 3;
+                func_00338610(entry, 0x10000, 1);
+            }
+        }
+        g_script_data.pos += 2;
+        break;
+    }
+    }
+    g_script_data.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_place_on_actor);
+#endif
 
 extern "C" s32 entry_place_at_camera(StageEntry *entry, s32 packed);
 

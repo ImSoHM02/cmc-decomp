@@ -9211,3 +9211,9 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - script_op_menu_actor_toggle_pick (game_3B1960): scored whole, guarded at 22 diff (colour; `s32 id`, declsweep all 22); equiv OK, behav OK.
 - func_0037C660 (game_378090): automatic `UnkActorTemp : ActorBase { IntList list; ... }` gives both destructor calls; `s32 found` + `return found != 0` fixes the exits; 82 diff (frame: the game holds `&tmp.list` in s8). Guarded; equiv NOTE, behav OK.
 - script_op_424660_12 (game_3B1960, 784 bytes; proposed script_op_side_exp_commit): exact. Lever: `u8 found` (its `= 1` is `daddiu`).
+
+## cdraft20
+
+- func_002B3B80 (game_2B2C00; proposed camera_node_orbit): guarded at 7 diff (sched); equiv OK, behav OK. Levers: `igQuaternionf turns[3]` (the game keeps `&turns[1]`, `&turns[2]` in s4/s5), matrices by constructor, `offset.x = ...` field stores, `offset.set(...)` for the sum, `-3.141592f`.
+- board_mesh_add_top (game_3B8680): left assembly (equiv WARN): the game inlines the empty igVec3f constructor loop over its 20-corner table, 2.3 calls `__construct_array`. Comment and prototype written; board_mesh_add_wall has the same loop.
+- script_op_entry_place_on_actor (game_2C3500): guarded at 2 diff (sched); equiv OK, behav OK. Levers: `s32 id`, a `slot` local in case 0, `u16 second` then `u16 first` in case 1.
