@@ -1032,6 +1032,15 @@ void board_marker_set_mode(s32 arg0) {
     }
 }
 
+/* While the cursor entry is placed (g_board_marker.flags bit 0), looks for the board actor on the
+ * cursor cell and marks it; marker opcodes of game_2C3500 and handlers in game_2D2310,
+ * game_341B00 and game_3A63C0 call it.
+ * - The first of the 32 actors with flags bits 0 and 1 set, owner (info 0x04) not 3, standing on
+ *   g_board_marker.cell (its position / 10): flags bit 1 set and bit 2 cleared; with a marker entry
+ *   entries[2], that entry moves to the actor (xform_move_to) and turns to its snapped facing
+ *   (actor_facing_snap, xform_turn_to_angles), and pos.y becomes 0.4 + 1.25 * the height of the
+ *   board cell under pos (cell index -1 when pos is off the board).
+ * - No such actor: flags bit 1 cleared and bit 2 set. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
 
 /* Moves the board cursor's position (g_board_marker.pos x and z) from the pad, for the cell
