@@ -849,8 +849,17 @@ def _is_w(c):
     return c.isalnum() or c == "_"          # the regex \w of a str pattern
 
 
+# `Class::member`, `Class<Args>::member` (tools7: `x->igTDataList<igObject*>::vfunc44()`), one
+# level of nested arguments (`igTDataList<igRef<igNode> >`); group 1 is the class or template
+QUAL_ARGS = r"(?:\s*<(?:[^<>;(){}]|<[^<>;(){}]*>)*>)?"
+
+
+def qual_re(old_m):
+    return re.compile(r"\b(\w+)" + QUAL_ARGS + r"\s*::\s*(" + re.escape(old_m) + r")\b")
+
+
 def qual_starts(text, j):
-    """The only start a `\\b(\\w+)\\s*::\\s*NAME` match with NAME at j can have."""
+    """The only start a qual_re(NAME) match with NAME at j can have."""
     k = j
     while k > 0 and text[k - 1].isspace():
         k -= 1
@@ -859,6 +868,18 @@ def qual_starts(text, j):
     k -= 2
     while k > 0 and text[k - 1].isspace():
         k -= 1
+    if k > 0 and text[k - 1] == ">":       # template arguments: back over the balanced <...>
+        depth, i = 0, k - 1
+        while i >= 0:
+            depth += {">": 1, "<": -1}.get(text[i], 0)
+            if depth == 0 or text[i] in ";(){}":
+                break
+            i -= 1
+        if i < 0 or depth:
+            return ()
+        k = i
+        while k > 0 and text[k - 1].isspace():
+            k -= 1
     s = k
     while s > 0 and _is_w(text[s - 1]):
         s -= 1
@@ -965,7 +986,7 @@ def member_edits(todo, texts, skip=()):
                     hits.append((p, s + m.start(), s + m.end()))
                 for m in ():
                     hits.append((p, m.start(), m.end()))
-        qual = re.compile(r"\b(\w+)\s*::\s*(" + re.escape(old_m) + r")\b")
+        qual = qual_re(old_m)
         call = re.compile(r"(->|\.|(?<![\w:>.~]))\s*(" + re.escape(old_m) + r")\s*\(")
         qual_at = re.compile(re.escape(old_m) + r"\b")
         call_at = re.compile(re.escape(old_m) + r"(?=\s*\()")
@@ -1289,6 +1310,38 @@ def field_edits(rows, texts, skip=()):
     return edits, left, refused
 
 
+def qualified_left(applied, texts):
+    """tools7: the qualified calls and definitions (`Class::old`, `Class<Args>::old`,
+    `x->Base::old(`) in src/ and include/ code that still name an applied member row's old
+    member, on a class that is a row's class or derives from one: [(where, old, new)]."""
+    want = defaultdict(dict)                    # old member -> {row class: new member}
+    for r in applied:
+        if r["kind"] != "function":
+            continue
+        a, b = member_parts(r["old"]), member_parts(r["new"])
+        if a and b and a[1:] == b[1:] and a[0] != b[0]:
+            want[a[0]][class_base(a[1])] = b[0]
+    out = []
+    if not want:
+        return out
+    src = {p: t for p, t in texts.items() if p.parts[len(ROOT.parts)] in ("src", "include")}
+    cl = None
+    for old_m, by_class in sorted(want.items()):
+        pat, at = qual_re(old_m), re.compile(re.escape(old_m) + r"\b")
+        for p, t in src.items():
+            if old_m not in tokens(t):
+                continue
+            code = COMMENT.sub(lambda c: " " * len(c.group(0)), t)
+            for m in finditer_near(pat, code, at, qual_starts):
+                if cl is None:
+                    cl = Classes(texts)
+                hit = [k for k in cl.chain(m.group(1)) if k in by_class]
+                if hit:
+                    where = f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start(2)) + 1}"
+                    out.append((where, f"{code[m.start():m.end()]}", by_class[hit[0]]))
+    return out
+
+
 def apply_edits(text, spans):
     for s, e, new in sorted(set(spans), reverse=True):
         text = text[:s] + new + text[e:]
@@ -1473,6 +1526,9 @@ def main():
                     for m in mp.finditer(t):
                         print(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start()) + 1}: mangled {r['old']}")
                         bad += 1
+        for where, old, new in qualified_left(applied, texts):
+            print(f"{where}: qualified {old} (member applied as {new})")
+            bad += 1
         print(f"check: {len(applied) + nfield} applied rows ({nfield} field), {bad} old names still present")
         return 1 if bad else 0
 
