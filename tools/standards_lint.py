@@ -528,6 +528,10 @@ def s16_hits():
 # ---------------------------------------------------------------- diff mode
 
 
+def rule_key(kv):
+    return int(kv[0][1:])
+
+
 def git(*args):
     return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True,
                           encoding="utf-8", errors="replace", check=True).stdout
@@ -705,7 +709,7 @@ def main():
         d = refuse if v == "REFUSE" else count
         d[rule] = d.get(rule, 0) + 1
     if a.count:
-        out = {"refuse": dict(sorted(refuse.items())), "count_hits": dict(sorted(count.items())),
+        out = {"refuse": dict(sorted(refuse.items(), key=rule_key)), "count_hits": dict(sorted(count.items(), key=rule_key)),
                "placeholder_names": len(lint.placeholders), "unk_fields": lint.unk_fields,
                "offset_accesses": count.get("S10", 0),
                "comment_hits": refuse.get("S14", 0),
@@ -721,7 +725,7 @@ def main():
         scope = "lines added since %s" % mb[:8] if a.diff else ("%d files" % (len(srcs) + len(docs)))
         print("STANDARDS: REFUSE %d, COUNT %d (%s; %s)" % (
             sum(refuse.values()), sum(count.values()), scope,
-            ", ".join("%s %d" % kv for kv in sorted(refuse.items())) or "nothing refused"))
+            ", ".join("%s %d" % kv for kv in sorted(refuse.items(), key=rule_key)) or "nothing refused"))
     return 1 if refuse else 0
 
 
