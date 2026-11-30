@@ -9266,3 +9266,11 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 
 - board_top_view_enter (game_39B9F0): the `static inline stage_id_set_color` helper (ruling cdraft28) is in, shared with the exact board_top_view_leave (still byte-identical); `mode == 1 || mode == 2` for the actor test. Guarded, 374 diff lines at 394 of 396 words, every difference after the entry loop a 2-word shift from difference 19; equiv NOTE 96.9%, behav OK (the stack SOFT is gone). The colour copy matches with an `alpha` pointer (needs a ruling, not committed); the actor loop's s0/s1 stay swapped.
 - script_threads_run (game_2D9980): one try, 244 diff, left as assembly with a row (block copies and timers).
+
+## cdraft30
+
+- board_top_view_enter (game_39B9F0): the byte-wise colour copy with `u8 *alpha = &color.a;` (ruling cdraft29, Fakematches row) is in; still guarded at 374 (difference 19 shift); declsweep on the actor loop left every order at 374.
+- script_threads_run (game_2D9980): exact and bare (1004 bytes): the saved state in one local of a unit-local view laid out as the head of ScriptThread, so the stack block sits 4-aligned at 0xDC and 2.3 copies it with word pairs (toolchain.md 5.13).
+- ai_plan_same_card_attacks (game_3BC880): three tries, 187 diff; behav SOFT (a sign test hoisted into a delay slot) needs a soft-triage verdict, so the draft is not committed; row written.
+- msg_buf_put_number_capped (game_30A050): three tries and a declsweep, 117 diff (colour), equiv WARN on the last loop's guard; not committed; row written; comment notes the over-range sign glyph tests the limit.
+- script_op_entry_copy (game_2C3500): one try (`s32 code`), 26; row note.
