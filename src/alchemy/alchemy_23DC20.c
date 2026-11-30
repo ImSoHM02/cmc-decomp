@@ -729,13 +729,13 @@ static inline Ps2ListNode* Ps2ListPop()
 /* Makes a CLUT: takes a list node, keeps `data`, kind, format and mode in it and gives it a GS
    memory block (8x2 of format 13 for kind 0, 16x16 of format 14 for kind 1) that points back at
    it. Returns the node, or NULL for another kind or a mode other than 0, 2 or 10. */
-extern "C" Ps2ListNode* ig_ps2_clut_create(int kind, int arg1, int arg2, void* data)
+extern "C" Ps2ListNode* ig_ps2_clut_create(int kind, int format, int mode, void* data)
 {
     int h;
     int w;
     int psm;
     Ps2ListNode* node;
-    switch (arg2) {
+    switch (mode) {
     case 0:
     case 2:
     case 10:
@@ -759,8 +759,8 @@ extern "C" Ps2ListNode* ig_ps2_clut_create(int kind, int arg1, int arg2, void* d
     node = Ps2ListPop();
     node->_08 = data;
     node->_kind = kind;
-    node->_fmt = arg1;
-    node->_mode = arg2;
+    node->_fmt = format;
+    node->_mode = mode;
     node->_0C = p2LoadTexture((int)node->_08, w, h, psm, 0);
     if (node->_0C != NULL) {
         node->_0C->_2C = node;

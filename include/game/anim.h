@@ -18,7 +18,7 @@ extern u8 g_value_type_sizes[];
 /* Reads a value of type `type` at `src` into `dst`. */
 void value_read(s32 *dst, void *src, s32 type);
 /* Starts animating the value at `value` towards `*target`; `type` is a value type. */
-s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
+s32 anim_value_start(void *value, const void *target, s32 frames, s32 type, s32 mode);
 /* Finds an active animation whose target address lies in [start, end). */
 s32 anim_find_in_range(u32 start, u32 end);
 

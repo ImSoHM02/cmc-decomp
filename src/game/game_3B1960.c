@@ -669,7 +669,7 @@ extern "C" {
 extern u8 g_current_actor;
 extern u8 g_battle_player;
 extern u16 D_005051A8;
-void actor_set_card(Actor *actor, u32 id, s32 arg2);
+void actor_set_card(Actor *actor, u32 id, s32 mode);
 void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
 void actor_add_cell_bonus(Actor *actor, s32 arg1);
 void battle_card_remove(u16 actor);

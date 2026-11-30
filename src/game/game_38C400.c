@@ -58,7 +58,7 @@ extern CardCellRule g_card_cell_rules[19];
 extern const u8 D_004242F8[];
 extern BattleCard g_battle_cards[];
 
-void entry_chain_set_color(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
+void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
 s32 board_cell_side_value(Board *board, s32 index, s32 side);
 s32 func_0036AA70(Board *board, s32 side);
 
@@ -93,7 +93,7 @@ void actor_add_exp(Actor *actor, s32 amount);
 void battle_card_remove(s32 index);
 void battle_item_free(s32 index);
 void battle_part_free(s32 index);
-s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3);
+s32 battle_card_add(s32 index, s32 id, s32 level, u8 exp);
 u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag);
 s32 actor_calc_base_stats(void); void actor_set_card(Actor *actor, s32 id, s32 mode);
 void xform_scale_to(void *entry, void *scale, s32 a2, s32 a3);
@@ -111,15 +111,15 @@ s32 func_0036C130(Board *board, s32 id);
 s32 intlist_get(IntList *list, s32 index);
 s32 rand_n(s32 range);
 void *xform_move_to(void *pose, void *target, s32 time, s32 flags);
-void xform_move_y_to(StageEntry *entry, s32 arg1, s32 arg2, f32 y);
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+void xform_move_y_to(StageEntry *entry, s32 time, s32 mode, f32 y);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
-void entry_show(StageEntry *entry, s32 arg1);
+void entry_show(StageEntry *entry, s32 on);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
-void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
-void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode);
 
 }
 
@@ -1518,9 +1518,9 @@ void battle_part_free(s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_part_free);
 #endif
 
-/* Fills battle card slot `index` when it is free: in use, card `id` at `level`, arg3 kept in byte
+/* Fills battle card slot `index` when it is free: in use, card `id` at `level`, `exp` kept in byte
  * 3, and an item record taken for it (battle_item_take) kept in byte 4. Returns `index`. */
-s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3) {
+s32 battle_card_add(s32 index, s32 id, s32 level, u8 exp) {
     if (!(g_battle_cards[(u8)index].flags & 1)) {
         BattleCard *card;
 
@@ -1528,10 +1528,10 @@ s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3) {
         card = &g_battle_state.cards[(u8)index];
         card->word.id = id;
         card->word.level = level;
-        g_battle_state.cards[(u8)index].exp = arg3;
+        g_battle_state.cards[(u8)index].exp = exp;
         card->word.flag4 = 0;
         card->word.unk6_5 = 0;
-        g_battle_state.cards[(u8)index].unk4 = battle_item_take(id, level, arg3, 1);
+        g_battle_state.cards[(u8)index].unk4 = battle_item_take(id, level, exp, 1);
     }
     return index;
 }

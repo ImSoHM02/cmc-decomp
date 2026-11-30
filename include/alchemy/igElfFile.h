@@ -38,7 +38,7 @@ public:
     virtual igResult vfunc5C(); /* 5C: func_0017FAC0 (hand); igResult through a0, this in a1 */ /* hand */
     virtual igResult vfunc64(); /* 64: func_0017FC60 (hand), read symbols, no arguments (hand) */
     virtual igResult vfunc68(igSymbolTable* table, int flag); /* 68: func_0017FF60 (hand) */ /* hand */
-    virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize, int arg3); /* hand (never read here) */ /* 6C: func_00180430 (hand) */ /* hand: args */
+    virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize, int); /* hand (never read here) */ /* 6C: func_00180430 (hand) */ /* hand: args */
     virtual void vfunc70(); /* 70: func_001809E0 (hand) */
     virtual void vfunc74(); /* 74: func_00180C70 (hand) */
     virtual void vfunc78(); /* 78: func_00180E70 (hand) */

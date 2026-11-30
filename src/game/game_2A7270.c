@@ -246,8 +246,8 @@ void *sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
 igObjectRef *ref_assign(igObjectRef *slot, igObject *object);
 void scene_sprite_delete(Scene *big, s32 which);
-void trackball_normalize_quat(void *arg0, igVec4f *v);
-void *func_002A8DD0(void *arg0);
+void trackball_normalize_quat(void *, igVec4f *v);
+void *func_002A8DD0(void *object);
 void func_002A8D60(s32 arg0, s32 arg1);
 void math_sin_deg(f32 degrees);
 void math_cos_deg(f32 degrees);
@@ -263,14 +263,14 @@ void trackball_press(Trackball *cursor, s32 x, s32 y);
 void trackball_move(Trackball *cursor, s32 x, s32 y);
 void trackball_release(Trackball *cursor, s32 x, s32 y);
 void func_002A9540(UnkRectObj *obj, f32 left, f32 top, f32 right, f32 bottom);
-void pad_key_down(s32 arg0, s32 key);
-void pad_key_up(s32 arg0, s32 key);
+void pad_key_down(s32 bit, s32 key);
+void pad_key_up(s32 mask, s32 key);
 u16 func_002AB2D0(Pads *obj, u16 value);
 u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
 
 /* Window reshape callback (app_init installs it): keeps the new width and height in g_view_input
  * and gives them to the trackball (trackball_set_size). */
-void app_on_reshape(s32 arg0, s32 width, s32 height) {
+void app_on_reshape(s32, s32 width, s32 height) {
     ViewInput *mgr = g_view_input;
 
     mgr->width = width;
@@ -296,7 +296,7 @@ void app_on_key_up(s32 arg0, s32 key) {
 
 /* Pointer-press callback: button 0 starts a trackball drag, button 1 a vertical drag that turns
  * the value at 0x5C (handbook 3.4). */
-void app_on_mouse_press(s32 arg0, UnkEvent *event, s32 mode) {
+void app_on_mouse_press(s32, UnkEvent *event, s32 mode) {
     s32 x = event->x;
     s32 y = event->y;
     ViewInput *mgr = g_view_input;
@@ -317,7 +317,7 @@ void app_on_mouse_press(s32 arg0, UnkEvent *event, s32 mode) {
 }
 
 /* Pointer-release callback: ends the drag that app_on_mouse_press started. */
-void app_on_mouse_release(s32 arg0, UnkEvent *event, s32 mode) {
+void app_on_mouse_release(s32, UnkEvent *event, s32 mode) {
     s32 x = event->x;
     s32 y = event->y;
     ViewInput *mgr = g_view_input;
@@ -378,7 +378,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", app_on_mouse_move);
 
 /* Stick moved: stick 0 sets g_view_input's x and y values (0x64, 0x68) outside a 0.25 dead
  * zone, stick 1 its turn speed (0x60) from y scaled by 0x6C; inside the dead zone they are 0. */
-extern "C" void app_on_stick(s32 arg0, UnkStickDevice *device, u16 stick, f32 x, f32 y) {
+extern "C" void app_on_stick(s32, UnkStickDevice *device, u16 stick, f32 x, f32 y) {
     ViewInput *mgr;
 
     device->unk78();
@@ -614,8 +614,8 @@ igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z) {
 }
 
 /* Returns its argument (an inline constructor left out of line). */
-void *func_002A8DD0(void *arg0) {
-    return arg0;
+void *func_002A8DD0(void *object) {
+    return object;
 }
 
 igVec4f *vec4_set(igVec4f *v, f32 x, f32 y, f32 z, f32 w) {
@@ -761,7 +761,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_add_quats);
 
 /* Misses on multiply-add selection and the FPU hazard padding (docs/hard-functions.md). */
 /* Divides each component of v by v's squared length. */
-void trackball_normalize_quat(void *arg0, igVec4f *v) {
+void trackball_normalize_quat(void *, igVec4f *v) {
     f32 d = v->x * v->x + v->y * v->y + v->z * v->z + v->w * v->w;
 
     v->x = v->x / d;
@@ -922,7 +922,7 @@ extern "C" s32 scene_objects_delete(void) {
 }
 
 extern "C" {
-void light_set_color(s32 index, ColorRGBA *color, s32 time, s32 arg3);
+void light_set_color(s32 index, ColorRGBA *color, s32 time, s32 packed);
 }
 
 /* Makes the scene, the stage objects, the fog set and g_effect_list again after scene_objects_delete. */

@@ -73,7 +73,7 @@ s32 script_op_nop_459710_26(void);
 s32 script_op_nop_459710_27(void);
 s32 script_op_nop_459710_28(void);
 s32 script_op_nop_459710_29(void);
-void actor_mask_sides(void *obj, s32 value, s32 arg2);
+void actor_mask_sides(void *obj, s32 value, s32 set);
 s32 script_op_side_actor_list_sort(void);
 /* The actor sort of game_3D6B00 (sort_alloc opens it for count entries). */
 void sort_alloc(u16 count);
@@ -293,7 +293,7 @@ typedef struct UnkCardListItem {
 } UnkCardListItem;
 extern "C" {
 extern UnkCardListItem *g_shop_card_list;
-void actor_set_card(ActorBase *actor, s32 id, s32 arg2);
+void actor_set_card(ActorBase *actor, s32 id, s32 mode);
 void sort_run(s32 a, s32 b, s32 c);
 void sort_read_u8(u8 *order);
 void sort_free(void);

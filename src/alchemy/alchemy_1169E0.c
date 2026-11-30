@@ -13388,7 +13388,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BF90);
 
 /* Adds a raw-memory entry for memory to the directory (igRawRefMetaField's write path): -1 for
    NULL or memory already entered at its place, else the new entry's index. */
-extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, int arg3) {
+extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, int resolveMethod) {
     int index;
     if (!object) {
         return -1;
@@ -13399,7 +13399,7 @@ extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, i
     }
     igRef<igDirEntry> entry(igDirEntry::instantiateFromPool(func_00160E30(directory)), igTakeOver);
     ig_named_object_set_name(entry, (const char*)name);
-    entry->_resolveMethod = (igDirEntry::ResolveMethod)arg3;
+    entry->_resolveMethod = (igDirEntry::ResolveMethod)resolveMethod;
     entry->_refType = igDirEntry::kRawRef;
     entry->setRef(object);
     entry->_index = index;
@@ -25037,7 +25037,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", printField__17igRawRefMet
 #endif
 
 /* hand: adds an object to a directory as an igDirEntry; returns its index or -1 */
-extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, int arg3);
+extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, int resolveMethod);
 
 /* Adds the pointer the field holds to the directory as an igDirEntry when the field is
    persistent and returns its index; returns -1 for a field that is not saved. */
@@ -30122,7 +30122,7 @@ extern "C" UnkElfOperatorName D_003F0430[];
 /* Demangles a CodeWarrior symbol name into buffer: the plain name before "__", the "Q<n>" qualified
    parts joined with "::" (template arguments through func_001801E0), constructor and destructor
    names from the class name, operator names from D_003F0430. */
-igResult igElfFile::vfunc6C(const char* name, char* buffer, int bufferSize, int arg3) {
+igResult igElfFile::vfunc6C(const char* name, char* buffer, int bufferSize, int) {
     const char* p;
     int length;
     char* start;
@@ -31171,7 +31171,7 @@ igResult igProgramFile::vfunc68(igSymbolTable* table, int flag) {
 
 /* The base program file cannot demangle a symbol name: fails. igElfFile demangles CodeWarrior
    names. */
-igResult igProgramFile::vfunc6C(const char* name, char* buffer, int bufferSize, int arg3) {
+igResult igProgramFile::vfunc6C(const char* name, char* buffer, int bufferSize, int) {
     return D_0042B278;
 }
 

@@ -135,8 +135,8 @@ void func_00214590(igObject *group, void *child);
 void anim_stop_in_range(void *start, void *end);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
 void effect_update(Effect *effect);
-void xform_turn_to_angles(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
-void *xform_move_to(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
+void xform_turn_to_angles(void *pose, igVec4f *angles, s32 time, s32 mode);
+void *xform_move_to(void *pose, igVec4f *pos, s32 time, s32 mode);
 igVec4f *xform_get_angles(Transform *pose);
 void actor_sync_entry(Actor *actor);
 IntList *__ct__7IntListFv(void *p);
@@ -192,7 +192,7 @@ void effect_list_remove_id(EffectList *list, s32 id);
 void effect_list_update(EffectList *list);
 s32 stage_lights_find_free(UnkLightSet *set);
 void battle_attack_states_reset(void);
-void board_marker_move_entries(s32 index, igVec3f *pos, s32 arg2, s32 arg3);
+void board_marker_move_entries(s32 index, igVec3f *pos, s32 time, s32 mode);
 void actor_restore_pose(Actor *actor);
 void actor_place(Actor *actor, igVec3f *pos, f32 angle);
 u8 *actor_id_table(Actor *actor, s32 kind);
@@ -1189,7 +1189,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_cell_under);
 #ifdef NON_MATCHING
 /* Moves the board marker's stage entry index, or all four when index is negative, to pos
  * through xform_move_to (arg2 and arg3 passed on). */
-void board_marker_move_entries(s32 index, igVec3f *pos, s32 arg2, s32 arg3) {
+void board_marker_move_entries(s32 index, igVec3f *pos, s32 time, s32 mode) {
     s32 i;
     s32 last;
     if (index < 0) {
@@ -1204,7 +1204,7 @@ void board_marker_move_entries(s32 index, igVec3f *pos, s32 arg2, s32 arg3) {
         if (entry) {
             igVec4f p;
             setVec4(p, pos->x, pos->y, pos->z, 1.0f);
-            xform_move_to(entry, &p, arg2, arg3);
+            xform_move_to(entry, &p, time, mode);
         }
     }
 }

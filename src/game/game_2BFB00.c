@@ -49,10 +49,10 @@ void camera_node_set_near(CamNode *cam, f32 value);
 void camera_node_set_far(CamNode *cam, f32 value);
 void camera_node_move_offset(CamNode *cam, f32 *xy, u16 time, u16 mode);
 void camera_node_copy_slot(CamNode *cam, s32 value);
-void camera_node_set_color(CamNode *cam, u8 *color, s32 arg2, s32 arg3);
-void camera_node_set_border_color(CamNode *cam, u8 *color, s32 arg2, s32 arg3);
-void camera_node_set_border_width(CamNode *cam, s32 value, s32 arg2, s32 arg3);
-void cam_anim_set_flags(u32 value, s32 arg1);
+void camera_node_set_color(CamNode *cam, u8 *color, s32 time, s32 flags);
+void camera_node_set_border_color(CamNode *cam, u8 *color, s32 frames, s32 mode);
+void camera_node_set_border_width(CamNode *cam, s32 value, s32 frames, s32 mode);
+void cam_anim_set_flags(u32 value, s32 mode);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
 s32 stage_lights_remove(void **set, s32 index);
@@ -62,7 +62,7 @@ typedef union ColorWord {
     u32 word;
 } ColorWord;
 void scene_set_clear_color(void **set, u32 color);
-void stage_light_set_color_rgb(void *obj, u8 *color, s32 arg2, s32 arg3);
+void stage_light_set_color_rgb(void *obj, u8 *color, s32 time, s32 packed);
 void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 igVec4f *xform_get_angles(void *pose);
 /* u16 `time` and `mode` here: the original's declarations disagreed (game_2AFC10 defines them with s32). */

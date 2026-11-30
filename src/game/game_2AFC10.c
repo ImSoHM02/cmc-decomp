@@ -143,7 +143,7 @@ u32 camera_node_set_flags(CamNode *obj, u32 bits, s32 mode);
 CamNode *camera_node_delete(CamNode *strip, s32 flags);
 /* Registers `callback(value, arg)` on the animation of the value at `value`. */
 void anim_set_callback(void *value, void (*callback)(void *, XformFloats *), XformFloats *arg);
-void anim_set_elapsed_in_range(u8 *arg0, u8 *arg1, s32 arg2);
+void anim_set_elapsed_in_range(u8 *start, u8 *end, s32 value);
 
 }
 

@@ -82,16 +82,16 @@ CamNode *camera_node_delete(CamNode *node, s32 flags);
 void camera_node_copy_slot(CamNode *node, s32 index);
 void cam_stop_anims(CamNode *node);
 CamNode *camera_nodes_create(CamNode **slots, s32 index);
-void anim_stop_in_range(void *obj, void *arg1);
+void anim_stop_in_range(void *obj, void *end);
 void func_002B7480(igObject *object);
 void camera_node_set_near(CamNode *node, f32 value);
 void camera_node_set_far(CamNode *node, f32 value);
-void camera_node_set_offset_x(CamNode *node, s32 arg1, s32 arg2, f32 target);
+void camera_node_set_offset_x(CamNode *node, s32 frames, s32 mode, f32 target);
 CamNodes *camera_nodes_init(CamNodes *slots);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 s32 camera_nodes_find(CamNodes *slots, CamNode *node);
-void camera_node_set_border_color(CamNode *node, const void *target, s32 arg2, s32 arg3);
-void camera_node_set_border_width(CamNode *node, s32 target, s32 arg2, s32 arg3);
+void camera_node_set_border_color(CamNode *node, const void *target, s32 frames, s32 mode);
+void camera_node_set_border_width(CamNode *node, s32 target, s32 frames, s32 mode);
 void anim_node_set_callback(UnkPair *pair, s32 callback, s32 arg);
 s32 next_power_of_two(s32 n);
 
@@ -99,9 +99,9 @@ s32 next_power_of_two(s32 n);
 
 /* Sets the field of view (0x150, the first angle of the projection camera_node_get_projection builds) at once or
  * over arg1 frames; marks the projection to rebuild (flag 8), and flag 2 when set at once. */
-extern "C" void camera_node_set_fov(CamNode *node, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&node->fov, &target, arg1, 7, arg2);
-    if (arg1 == 0) {
+extern "C" void camera_node_set_fov(CamNode *node, s32 frames, s32 mode, f32 target) {
+    anim_value_start(&node->fov, &target, frames, 7, mode);
+    if (frames == 0) {
         node->flags |= 2;
     }
     node->flags |= 8;
@@ -143,13 +143,13 @@ extern "C" void camera_node_move_offset(CamNode *obj, f32 *pos, s32 time, s32 fl
 }
 
 /* Animates the screen offset x (0x160) that camera_node_apply_screen_offset applies. */
-void camera_node_set_offset_x(CamNode *node, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&node->screenOffset[0], &target, arg1, 7, arg2);
+void camera_node_set_offset_x(CamNode *node, s32 frames, s32 mode, f32 target) {
+    anim_value_start(&node->screenOffset[0], &target, frames, 7, mode);
 }
 
 /* Animates the screen offset y (0x164) that camera_node_apply_screen_offset applies. */
-extern "C" void camera_node_set_offset_y(CamNode *node, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&node->screenOffset[1], &target, arg1, 7, arg2);
+extern "C" void camera_node_set_offset_y(CamNode *node, s32 frames, s32 mode, f32 target) {
+    anim_value_start(&node->screenOffset[1], &target, frames, 7, mode);
 }
 
 extern "C" {
@@ -204,13 +204,13 @@ void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 }
 
 /* Animates the x offset (0x168) the point strip is drawn with (camera_node_draw_points). */
-extern "C" void camera_node_set_points_offset_x(CamNode *node, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&node->pointsOffset[0], &target, arg1, 7, arg2);
+extern "C" void camera_node_set_points_offset_x(CamNode *node, s32 frames, s32 mode, f32 target) {
+    anim_value_start(&node->pointsOffset[0], &target, frames, 7, mode);
 }
 
 /* Animates the y offset (0x16C) the point strip is drawn with (camera_node_draw_points). */
-extern "C" void camera_node_set_points_offset_y(CamNode *node, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&node->pointsOffset[1], &target, arg1, 7, arg2);
+extern "C" void camera_node_set_points_offset_y(CamNode *node, s32 frames, s32 mode, f32 target) {
+    anim_value_start(&node->pointsOffset[1], &target, frames, 7, mode);
 }
 
 /* Returns the node's projection matrix (0x88), rebuilt with func_001DAB70 from the fov, near,
@@ -739,14 +739,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_nodes_select);
 
 /* Starts the node's border colour (borderColor, 0x188; anim_value_start type 2, four bytes)
  * towards target over arg2, the colour camera_node_draw_border draws the border in. */
-void camera_node_set_border_color(CamNode *node, const void *target, s32 arg2, s32 arg3) {
-    anim_value_start(&node->borderColor, target, arg2, 2, arg3);
+void camera_node_set_border_color(CamNode *node, const void *target, s32 frames, s32 mode) {
+    anim_value_start(&node->borderColor, target, frames, 2, mode);
 }
 
 /* Starts the node's border width (borderWidth, 0x18C; anim_value_start type 5, an int) towards
  * target over arg2: camera_node_draw_border moves each edge of the border out by it. */
-void camera_node_set_border_width(CamNode *node, s32 target, s32 arg2, s32 arg3) {
-    anim_value_start(&node->borderWidth, &target, arg2, 5, arg3);
+void camera_node_set_border_width(CamNode *node, s32 target, s32 frames, s32 mode) {
+    anim_value_start(&node->borderWidth, &target, frames, 5, mode);
 }
 
 /* Sets up animation tracking: clears D_0048F840 (the node bit map), sets D_0048F844 to -1 and
@@ -899,20 +899,21 @@ extern "C" s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time) 
     return count;
 }
 
-/* Starts tracking a value toward target over arg2 frames (type indexes g_value_type_sizes; arg4's low
- * byte is the step count minus one, its high bits the mode); with no frames it copies at once. */
-s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 arg4) {
-    s32 count = (u16)((arg4 & 0xFF) + 1);
-    s32 mode = (u16)(arg4 >> 8);
+/* Starts tracking a value toward target over `frames` frames (type indexes g_value_type_sizes;
+ * `mode`'s low byte is the step count minus one, its high bits the flags); with no frames it
+ * copies at once. */
+s32 anim_value_start(void *value, const void *target, s32 frames, s32 type, s32 mode) {
+    s32 count = (u16)((mode & 0xFF) + 1);
+    s32 flags = (u16)(mode >> 8);
 
-    if (!(mode & 0x1028)) {
+    if (!(flags & 0x1028)) {
         anim_stop_in_range(value, (u8 *)value + g_value_type_sizes[type]);
     }
-    if (arg2 == 0) {
+    if (frames == 0) {
         memcpy(value, target, g_value_type_sizes[type]);
         return 0;
     }
-    return (s32)anim_start((u32)value, 0, (u32)value, (u32)target, type, count, mode | 0x8000, arg2);
+    return (s32)anim_start((u32)value, 0, (u32)value, (u32)target, type, count, flags | 0x8000, frames);
 }
 
 #ifdef NON_MATCHING

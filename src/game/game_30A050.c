@@ -52,8 +52,8 @@ extern void *g_pool_set;
 void *operator_new(u32 size);
 void *func_0014F460(u32 size, s32 align);
 void func_0014F780(void *p);
-s32 file_load_start(void *arg0, s32 arg1, s32 arg2);
-void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
+s32 file_load_start(void *dest, s32 table, s32 index);
+void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 
 s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, Layer2DUnit *parent, ColorChannel *color);
 void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4);
@@ -1422,9 +1422,9 @@ void msg_glyphs_show(GlyphSet *set, u8 on) {
 
 #ifdef NON_MATCHING
 extern "C" {
-void xform_move_x_to(void *anim, s32 arg1, s32 arg2, f32 target);
-void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
-void anim_set_elapsed_at(void *anim, s32 arg1);
+void xform_move_x_to(void *anim, s32 time, s32 mode, f32 target);
+void xform_move_y_to(void *anim, s32 time, s32 mode, f32 target);
+void anim_set_elapsed_at(void *anim, s32 elapsed);
 s32 rand_n(s32 range);
 }
 /* Sets the unit's glyph grid animation: x from x + 12 less a tenth of the set's width over

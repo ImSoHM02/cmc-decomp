@@ -32,11 +32,11 @@ u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
 void pad_select(Pads *obj, u8 value);
 void pad_vibrate(Pads *obj, u8 slot, s64 time, u8 b);
 void app_request_quit(void);
-void scene_light_fade(u8 arg0, u16 arg1);
+void scene_light_fade(u8 bit, u16 time);
 s32 func_002A9B80(void);
 s32 script_jump_switch(s32 arg0);
-s32 actor_set_acted(Actor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
-void actor_dim_if_cannot_act(Actor *actor, s32 arg1);
+s32 actor_set_acted(Actor *actor, s32 on); /* returns the flag it stores (game_38C400) */
+void actor_dim_if_cannot_act(Actor *actor, s32 frames);
 void actor_restore_pose(Actor *actor);
 void actors_end_turn(void);
 void actor_remove(u8 slot);

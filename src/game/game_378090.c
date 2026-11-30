@@ -94,7 +94,7 @@ extern s32 (*jtbl_004174A0[])(void);
 void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
-s32 snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
+s32 snd_channel_play_scaled(u16 sound, s32 pan, s32 delay, f32 volume);
 void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
@@ -117,11 +117,11 @@ s32 script_op_roll_chances(void);
 s32 script_op_turn_order_init(void);
 void *operator_new(u32 size);
 void battle_side_clear(u8 side);
-void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *arg3);
+void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *color);
 void battle_side_set_sound(u8 side, s32 i, s16 v);
 void battle_side_play_sound(u8 side, s32 i);
-void fogset_set_color(FogSet *fade, const FogColor *color, s32 arg2, s32 arg3);
-void fogset_set_range(FogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y);
+void fogset_set_color(FogSet *fade, const FogColor *color, s32 frames, s32 mode);
+void fogset_set_range(FogSet *fade, s32 frames, s32 mode, f32 x, f32 y);
 void fogset_range_done(void *value, FogSet *fade);
 void fogset_apply(FogSet *fade);
 s32 fogset_attach_node(s32 *ref, s32 arg);
@@ -285,12 +285,12 @@ FogSet::~FogSet() {
 }
 
 extern "C" {
-void fogset_set_color(FogSet *fade, const FogColor *color, s32 arg2, s32 arg3);
+void fogset_set_color(FogSet *fade, const FogColor *color, s32 frames, s32 mode);
 }
 
 /* Sets the fog colour: at once (kept at 0x0C and copied into the igFogAttr with alpha 1) when
  * `frames` is 0, else animated there over `frames` with anim_value_start (mode `arg3`). */
-void fogset_set_color(FogSet *fade, const FogColor *color, s32 frames, s32 arg3) {
+void fogset_set_color(FogSet *fade, const FogColor *color, s32 frames, s32 mode) {
     FogColor c = *color;
     if (frames == 0) {
         fade->r = c.r;
@@ -299,14 +299,14 @@ void fogset_set_color(FogSet *fade, const FogColor *color, s32 frames, s32 arg3)
         fade->a = c.a;
         fade->fog->_color.set(c.r, c.g, c.b, 1.0f);
     } else {
-        anim_value_start(&fade->r, &c, frames, 10, arg3);
+        anim_value_start(&fade->r, &c, frames, 10, mode);
     }
 }
 
 /* Sets the fog's near and far distances: at once (also into the igFogAttr) when `frames` is 0,
  * else animated over `frames`, with fogset_range_done called when the animation ends so that
  * fogset_apply copies the values. */
-void fogset_set_range(FogSet *fade, s32 frames, s32 arg2, f32 x, f32 y) {
+void fogset_set_range(FogSet *fade, s32 frames, s32 mode, f32 x, f32 y) {
     f32 *anim;
     if (frames == 0) {
         fade->fogNear = x;
@@ -314,10 +314,10 @@ void fogset_set_range(FogSet *fade, s32 frames, s32 arg2, f32 x, f32 y) {
         fade->fog->setRange(x, y);
     } else {
         anim = 0;
-        if (anim_value_start(&fade->fogNear, &x, frames, 7, arg2) != 0) {
+        if (anim_value_start(&fade->fogNear, &x, frames, 7, mode) != 0) {
             anim = &fade->fogNear;
         }
-        if (anim_value_start(&fade->fogFar, &y, frames, 7, arg2) != 0) {
+        if (anim_value_start(&fade->fogFar, &y, frames, 7, mode) != 0) {
             anim = &fade->fogFar;
         }
         if (anim != 0) {
@@ -777,7 +777,7 @@ s32 script_op_ring_set_cursor(void) {
 extern "C" s32 D_00504110;
 extern "C" s32 D_00504118;
 extern "C" u16 D_00486652;
-extern "C" void scene_light_fade(u8 arg0, u16 arg1);
+extern "C" void scene_light_fade(u8 bit, u16 time);
 extern "C" bool func_002A9B80(void);
 extern "C" {
 extern s32 D_00504120;
@@ -1121,7 +1121,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_song_select_menu);
  * is D_00424166[vars.unk149], the limit script_op_stage_values_load copies into players[0]. */
 extern "C" {
 void actor_set_level(Actor *actor, s32 level);
-void actor_set_card(Actor *actor, s32 id, s32 arg2);
+void actor_set_card(Actor *actor, s32 id, s32 mode);
 extern u8 g_battle_player;
 s32 battle_items_any_within_value_limit(void);
 }

@@ -31,7 +31,7 @@ s32 intlist_append(IntList *list, s32 value);
 extern "C" {
 extern u16 g_script_file_id;
 extern s32 g_script_file_handle;
-s32 file_load_start(s32 arg0, s32 arg1, u16 arg2);
+s32 file_load_start(s32 dest, s32 table, u16 index);
 s32 file_load_done(s32 handle);
 }
 
@@ -128,7 +128,7 @@ extern "C" {
 extern const UnkTime2D9 D_004158B8;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *m, igVec3f *scale);
-s32 actor_build_remap(StageEntry *entry, UnkTime2D9 *time, s32 arg2);
+s32 actor_build_remap(StageEntry *entry, UnkTime2D9 *time, s32 count);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
 extern "C" {
@@ -160,14 +160,14 @@ extern "C" {
 extern UnkSlotSet2D9 *g_pool_set;
 void mem_set_resource_pool(void *slot);
 s32 stage_clips_loading(Stage *stage);
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 intlist_get(IntList *list, s32 i);
 u32 scene_is_built(StageEntry *entry);
 void actor_reapply_state(StageEntry *entry);
 s32 pose_follow(Pose *pose, StageEntry *src);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
-void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 u32 actor_clip_owner(StageEntry *entry);
 s32 actor_set_clip(StageEntry *entry, s32 anim);
 }

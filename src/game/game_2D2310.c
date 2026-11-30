@@ -45,7 +45,7 @@ extern s32 (*jtbl_004157B0[])(void);
  * and count are in D_004934D0 (game/shop.h) and its sort key in D_004934ED. */
 
 f32 func_0032B480(Actor *actor, s32 index);
-s32 actor_effect_add(Actor *actor, u8 kind, u8 index, s8 arg3);
+s32 actor_effect_add(Actor *actor, u8 kind, u8 index, s8 matrixIndex);
 s32 actor_effect_remove(Actor *actor, u8 kind, u8 index);
 void actor_show(u8 slot, s32 on);
 s32 actor_clip_owner(StageEntry *entry);
@@ -56,16 +56,16 @@ IntList *__dt__7IntListFv(void *list, s32 flags);
 void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 void xform_move_by(Actor *actor, igVec4f *pos, u16 time, s32 mode);
-void board_set_flags(Board *board, s32 arg1, s32 arg2);
+void board_set_flags(Board *board, s32 mask, s32 mode);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 actor_find_free(s32 start);
 u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 s32 actor_set_clip(StageEntry *entry, s32 anim);
 void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
-void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
+void actor_set_card(Actor *actor, s32 id, s32 mode);
 
 extern ShakeAngles g_actor_shake_angles;
 extern u8 D_005098F1;
@@ -114,7 +114,7 @@ void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u32 stage_find_clip(Stage *stage, s32 owner);
 s32 rand_n(s32 range);
-void entry_set_flags(StageEntry *entry, s32 arg1, s32 arg2);
+void entry_set_flags(StageEntry *entry, s32 mask, s32 on);
 void entry_show(StageEntry *entry, s32 on);
 void func_0033BB80(StageEntry *entry);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);

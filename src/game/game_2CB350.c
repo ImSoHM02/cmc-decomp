@@ -42,75 +42,75 @@ extern FogSet *g_fog_set;
 s32 stage_find_entry(Stage *stage, StageEntry *entry);
 s32 stage_entry_stop(Stage *stage, s32 slot);
 s32 board_cursor_hit_test(void);
-void actor_remove(s32 arg0);
+void actor_remove(s32 slot);
 StageEntry *actor_stage_entry(Actor *actor);
-void func_0032E630(s32 arg0, s32 arg1, s32 arg2);
+void func_0032E630(s32, s32, s32);
 s32 track_check_end(Track *track);
 void entry_set_flags(StageEntry *entry, u32 value, s32 arg);
-void entry_show(StageEntry *entry, s32 arg1);
-s32 actor_set_clip(StageEntry *entry, s32 arg1);
+void entry_show(StageEntry *entry, s32 on);
+s32 actor_set_clip(StageEntry *entry, s32 anim);
 void board_clear(Board *board, s32 flags);
 void board_set_grid(Board *board, s32 index);
 void board_show(Board *board, s32 on);
-void board_show_part(Board *board, s32 arg1);
-void board_hide_part(Board *board, s32 arg1);
-void board_set_color(Board *board, ColorRGBA *color, s32 arg2, s32 arg3);
-void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3);
-void board_set_rgb(Board *board, ColorRGBA *color, s32 arg2, s32 arg3);
-void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 arg3, s32 arg4);
-void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4);
+void board_show_part(Board *board, s32 part);
+void board_hide_part(Board *board, s32 part);
+void board_set_color(Board *board, ColorRGBA *color, s32 frames, s32 mode);
+void board_set_alpha(Board *board, s32 alpha, s32 frames, s32 mode);
+void board_set_rgb(Board *board, ColorRGBA *color, s32 frames, s32 mode);
+void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 frames, s32 mode);
+void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode);
 void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 on);
-void func_003654B0(s32 arg0);
-void func_003654C0(s32 arg0);
-s32 cam_anim_set_clip(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void fogset_set_color(FogSet *view, igVec4f *range, s32 arg2, s32 arg3);
-void fogset_set_range(FogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
+void func_003654B0(s32);
+void func_003654C0(s32);
+s32 cam_anim_set_clip(s32 index, s32 clipIndex, s32 set, s32);
+void fogset_set_color(FogSet *view, igVec4f *range, s32 frames, s32 mode);
+void fogset_set_range(FogSet *view, s32 frames, s32 mode, f32 fogNear, f32 fogFar);
 
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
 extern void **g_light_set;
 void *operator_new(u32 size);
 void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
-s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 record, s32, s32, s32, s32 flags);
 s32 battle_fit_target_model(void);
 s32 node_visit_tree(void *list, void *meta, void *(*callback)(void *), s32 arg);
 void *scene_node_clear_bound(void *node);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
-u16 func_0032C5C0(u16 id, s32 arg1);
+u16 func_0032C5C0(u16 id, s32);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 u32 scene_is_built(StageEntry *entry);
 void board_attack_range_update(u8 index, s32 mode);
-igRef<igObject> board_attack_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 arg2, s32 arg3, u32 blendFlags, f32 heightOffset);
 void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
-void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
+void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 mode);
 s32 xform_is_animating(CamNode *node);
 void entry_chain_resume(StageEntry *entry);
 void entry_chain_pause(StageEntry *entry);
-void stage_light_set_color_rgb(void *obj, ColorRGBA *color, s32 arg2, s32 arg3);
-void stage_light_set_direction(void *obj, f32 arg1, f32 arg2, f32 arg3);
+void stage_light_set_color_rgb(void *obj, ColorRGBA *color, s32 time, s32 packed);
+void stage_light_set_direction(void *obj, f32 x, f32 y, f32 z);
 void scene_set_clear_color(void **set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 void actor_show(u8 slot, s32 on);
 s32 actor_find_by_owner(s32 owner, s32 start);
 void actor_show_part(StageEntry *entry, u8 part);
 void actor_hide_part(StageEntry *entry, u8 part);
-void entry_chain_set_alpha(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_alpha(StageEntry *entry, u8 alpha, s32 frames, s32 mode);
 void __dt__7IntNodeFv(void *node, s32 flags);
 IntList *__ct__7IntListFv(IntList *list);
 IntList *__dt__7IntListFv(IntList *list, s32 flags);
 s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 i);
-s32 file_load_start(s32 arg0, u16 arg1, u16 arg2);
+s32 file_load_start(s32 dest, u16 table, u16 index);
 s32 file_load_done(s32 handle);
 void *file_load_take(s32 handle);
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
+s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 s32 func_00366360(BoardCell *cell);
 s32 func_003663B0(BoardCell *cell);
 void board_cell_effect_start(f32 *pos, u8 arg);
 void actor_set_flags(Actor *actor, s32 value, s8 arg);
-void actor_set_alpha(Actor *actor, u8 arg1, s32 arg2, s32 arg3);
+void actor_set_alpha(Actor *actor, u8 alpha, s32 frames, s32 mode);
 
 s32 script_op_jump_if_selected(void); s32 script_op_jump_on_cursor(void); s32 script_op_markers_release(void); s32 script_op_select_actor(void);
 s32 script_op_board(void); s32 script_op_nop_415540_0(void); s32 script_op_board_show(void); s32 script_op_board_slot_show(void);
@@ -357,7 +357,7 @@ typedef struct EntryLink {
 } EntryLink;
 
 extern "C" {
-void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 entry_link_flags(EntryLink *link);
 StageEntry *entry_link_next(EntryLink *link);
 void entry_chain_set_speed(StageEntry *entry, f32 speed);
@@ -719,15 +719,15 @@ s32 script_op_board_set_color(void) {
     u8 g = op[1];
     u8 b = op[2];
     u8 a = op[3];
-    s32 arg2 = (u16)(op[4] | (op[5] << 8));
-    s32 arg3 = (u16)(op[6] | (op[7] << 8));
+    s32 frames = (u16)(op[4] | (op[5] << 8));
+    s32 mode = (u16)(op[6] | (op[7] << 8));
     ColorRGBA color;
 
     color.r = op[0];
     color.g = g;
     color.b = b;
     color.a = a;
-    board_set_color(g_board, &color, arg2, arg3);
+    board_set_color(g_board, &color, frames, mode);
     g_script_data.pos += 8;
     return 1;
 }
@@ -754,15 +754,15 @@ s32 script_op_board_set_rgb(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 g = op[1];
     u8 b = op[2];
-    s32 arg2 = (u16)(op[3] | (op[4] << 8));
-    s32 arg3 = (u16)(op[5] | (op[6] << 8));
+    s32 frames = (u16)(op[3] | (op[4] << 8));
+    s32 mode = (u16)(op[5] | (op[6] << 8));
     ColorRGBA color;
 
     color.r = op[0];
     color.g = g;
     color.b = b;
     color.a = 0x80;
-    board_set_rgb(g_board, &color, arg2, arg3);
+    board_set_rgb(g_board, &color, frames, mode);
     g_script_data.pos += 7;
     return 1;
 }
@@ -773,15 +773,15 @@ s32 script_op_board_flagged_alpha(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 count = g_board->idCount;
     u8 alpha = op[0];
-    u16 arg2 = op[1] | (op[2] << 8);
-    u16 arg3 = op[3] | (op[4] << 8);
+    u16 frames = op[1] | (op[2] << 8);
+    u16 mode = op[3] | (op[4] << 8);
     s32 i;
 
     for (i = 0; i < count; i++) {
         StageEntry *entry = Board_entry(g_board, i);
 
         if (entry != NULL && (entry->flags & 0x80000)) {
-            entry_chain_set_alpha(entry, alpha, arg2, arg3);
+            entry_chain_set_alpha(entry, alpha, frames, mode);
         }
     }
     g_script_data.pos += 5;
@@ -840,8 +840,8 @@ s32 script_op_board_slots_move(void) {
     f32 z = (s16)(u16)(op[6] | (op[7] << 8)) / 100.0f;
     s32 last = op[1];
     u8 first = op[0];
-    s32 arg2 = (u16)(op[8] | (op[9] << 8));
-    s32 arg3 = (u16)(op[10] | (op[11] << 8));
+    s32 time = (u16)(op[8] | (op[9] << 8));
+    s32 mode = (u16)(op[10] | (op[11] << 8));
     s32 i;
 
     for (i = first; i <= last; i++) {
@@ -853,7 +853,7 @@ s32 script_op_board_slots_move(void) {
             pos.y = y;
             pos.z = z;
             pos.w = 1.0f;
-            xform_move_to(entry, &pos, arg2, arg3);
+            xform_move_to(entry, &pos, time, mode);
         }
     }
     g_script_data.pos += 12;
@@ -869,8 +869,8 @@ s32 script_op_board_slots_set_color(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     s32 last = op[1];
-    s32 arg2 = (u16)(op[6] | (op[7] << 8));
-    s32 arg3 = (u16)(op[8] | (op[9] << 8));
+    s32 frames = (u16)(op[6] | (op[7] << 8));
+    s32 mode = (u16)(op[8] | (op[9] << 8));
     ColorRGBA color;
 
     color.r = op[2];
@@ -878,7 +878,7 @@ s32 script_op_board_slots_set_color(void) {
     color.b = op[4];
     color.a = op[5];
     for (; i <= last; i++) {
-        board_entry_set_color(g_board, i, &color, arg2, arg3);
+        board_entry_set_color(g_board, i, &color, frames, mode);
     }
     g_script_data.pos += 10;
     return 1;
@@ -894,11 +894,11 @@ s32 script_op_board_slots_set_alpha(void) {
     s32 i = op[0];
     s32 last = op[1];
     u8 alpha = op[2];
-    s32 arg2 = (u16)(op[3] | (op[4] << 8));
-    s32 arg3 = (u16)(op[5] | (op[6] << 8));
+    s32 frames = (u16)(op[3] | (op[4] << 8));
+    s32 mode = (u16)(op[5] | (op[6] << 8));
 
     for (; i <= last; i++) {
-        board_entry_set_alpha(g_board, i, alpha, arg2, arg3);
+        board_entry_set_alpha(g_board, i, alpha, frames, mode);
     }
     g_script_data.pos += 7;
     return 1;
@@ -1448,9 +1448,9 @@ s32 script_op_nop_4155F0_11(void) {
 s32 script_op_actor_set_alpha(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i;
-    u8 arg1 = op[1];
-    u16 arg2 = op[2] | (op[3] << 8);
-    u16 arg3 = op[4] | (op[5] << 8);
+    u8 alpha = op[1];
+    u16 frames = op[2] | (op[3] << 8);
+    u16 mode = op[4] | (op[5] << 8);
     s32 code = op[0];
 
     if (code == 0xFF) {
@@ -1462,7 +1462,7 @@ s32 script_op_actor_set_alpha(void) {
         Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
-            actor_set_alpha(actor, arg1, arg2, arg3);
+            actor_set_alpha(actor, alpha, frames, mode);
         }
         i++;
         if (code == 0xFF) {

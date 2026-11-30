@@ -66,7 +66,7 @@ s32 script_op_scene_light_fade(void); s32 script_op_scene_fade_wait(void); s32 s
 s32 script_op_nop_4162D0_4(void); s32 script_op_nop_4162D0_5(void); s32 script_op_4162D0_6(void); s32 script_op_scene_objects_reload(void);
 
 s32 file_entry_size(s32 group, s32 file);
-s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);
 s32 snd_voice_is_playing(void);
@@ -78,12 +78,12 @@ void battle_side_clear(u8 side);
 s32 rand_n(s32 range);
 void *operator_new(u32 size);
 void battle_obj_load_msg(BattleObj *obj);
-void scene_light_fade(u8 arg0, u16 arg1);
+void scene_light_fade(u8 bit, u16 time);
 s32 func_002A9B80(void);
 s32 scene_objects_delete(void);
 void scene_objects_create(void);
 void script_op_nop_415F70_0(void);
-void light_set_color(s32 arg0, ColorRGBA *color, s32 time, s32 arg3);
+void light_set_color(s32 index, ColorRGBA *color, s32 time, s32 packed);
 void image2d_bank_create(void);
 void image2d_bank_delete(void);
 void anim2d_mgr_create(void);

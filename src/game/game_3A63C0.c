@@ -29,7 +29,7 @@ s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count);
 s32 script_op_jump_unless_list_player(void);
 s32 script_op_call_if_defeats_any(void);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
-void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
+void xform_move_y_to(void *anim, s32 time, s32 mode, f32 target);
 s32 script_op_entry_to_actor(void);
 s32 actor_can_evolve(Actor *actor);
 s32 script_op_jump_if_can_evolve(void);
@@ -47,7 +47,7 @@ extern char D_004934C0[];
 void func_00364D50(u8 index);
 void actor_card_effect_target_mask(Actor *actor, char *arg1);
 
-void board_set_flags(Board *board, s32 arg1, s32 arg2);
+void board_set_flags(Board *board, s32 mask, s32 mode);
 void board_highlight_clear(Board *board);
 extern void *g_scene;
 void actor_effect_tick(Actor *record);
@@ -68,7 +68,7 @@ extern u16 D_0049C030;
 void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 snd_queue_command(s32 command);
-s32 snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
+s32 snd_channel_play_scaled(s32 sound, f32 volume, s32 pan, s32 delay);
 s32 func_0039AEE0(Actor *actor, s32 mode);
 s32 board_cursor_hit_test(void);
 extern u16 D_004934E2;
@@ -324,7 +324,7 @@ s32 script_op_4243C0_20(void) {
 }
 
 extern "C" void board_marker_move_to_cell(void *marker, u8 x, u8 z);
-extern "C" void board_marker_move_entries(s32 index, void *pos, s32 arg2, s32 arg3);
+extern "C" void board_marker_move_entries(s32 index, void *pos, s32 time, s32 mode);
 extern "C" s32 board_cursor_mark_actor(void);
 
 /* Script opcode: moves the marker g_board_marker to the cell of the player in bit 1 of the battle
@@ -417,7 +417,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_jump_if_list_at_curso
  *   the text and steps over the operand. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_actor_hp_drop);
 
-extern "C" s32 func_002AE8B0(StageEntry *entry, s32 arg1);
+extern "C" s32 func_002AE8B0(StageEntry *entry, s32 data);
 
 /* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand, which
  * through scene_node_set_depth_off (flag 0) removes the igDepthStateAttrs of its attribute sets. */
@@ -1345,10 +1345,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_tiles_32B_set);
 
 extern "C" {
 void actor_set_card(Actor *actor, u16 id, s32 mode);
-void board_cells_keep_flags(Board *board, s32 arg1);
+void board_cells_keep_flags(Board *board, s32 mask);
 void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
 igRef<igObject> board_move_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
-igRef<igObject> board_attack_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 arg2, s32 arg3, u32 blendFlags, f32 heightOffset);
 }
 /* Script opcode: the actor in the list slot at the cursor takes owner slot / 16 and the level and
  * card of g_battle_state.cards[slot]; then the board view is switched on (flag 0x100000) and

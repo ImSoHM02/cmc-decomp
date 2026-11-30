@@ -71,7 +71,7 @@ extern const s8 D_00424270[];
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
-s32 actor_resolve_code(s32 arg0, s32 arg1);
+s32 actor_resolve_code(s32 code, s32 start);
 UnkCardData *player_char_data_get(u8 card);
 s32 board_cell_tile_at(void *board, s32 x, s32 y);
 
@@ -116,15 +116,15 @@ s32 func_00349090(MsgBuf *pkt);
 void battle_screen_put_actor_effect_text(MsgBuf *pkt, s32 arg1, Actor *rec);
 s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1);
 s32 script_op_framed_box(MsgBuf *pkt, s32 arg1, u8 *ops);
-s32 script_op_box(MsgBuf *pkt, s32 arg1, u8 *ops);
+s32 script_op_box(MsgBuf *pkt, s32, u8 *ops);
 s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text);
 s32 func_00344110(MsgBuf *pkt);
 s32 script_op_opponent_name(MsgBuf *pkt, MsgBuf *text);
 s32 func_00345340(MsgBuf *pkt);
 s32 script_op_round_number(MsgBuf *pkt);
-void func_003453C0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id);
-void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos);
+void func_003453C0(MsgBuf *pkt, s32, u8 flags, s32 id);
+void func_003455E0(MsgBuf *pkt, s32, u8 flags, s32 id, s32 pos);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 }
@@ -1134,7 +1134,7 @@ s32 script_op_round_number(MsgBuf *pkt) {
 
 /* Three marks from flags (bits 1/0, 3/2 or id 0x115, 5/4): 0x30 with 0x201, 0x39 with
  * 0x202, else 0x5C with 0xFFF0. */
-void func_003453C0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id) {
+void func_003453C0(MsgBuf *pkt, s32, u8 flags, s32 id) {
     if (flags & 2) {
         pkt->data[pkt->writePos++] = 0x30;
         msg_buf_put_u16(pkt, 0x201);
@@ -1171,7 +1171,7 @@ void func_003453C0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id) {
 }
 
 /* func_003453C0 with a position before the first mark. */
-void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos) {
+void func_003455E0(MsgBuf *pkt, s32, u8 flags, s32 id, s32 pos) {
     if (flags & 2) {
         pkt->data[pkt->writePos++] = 0x30;
         msg_buf_put_u16(pkt, pos);
@@ -1405,7 +1405,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_framed_box);
 #endif
 
 /* Script opcode: a box of the operands' size (rounded up to 8) centred on the screen. */
-s32 script_op_box(MsgBuf *pkt, s32 arg1, u8 *ops) {
+s32 script_op_box(MsgBuf *pkt, s32, u8 *ops) {
     s32 x;
     u8 kind;
     s32 width;

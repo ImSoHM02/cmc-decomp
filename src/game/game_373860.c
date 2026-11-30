@@ -62,14 +62,14 @@ void anim2d_step_keys(Anim2D *item);
 void anim2d_step_groups(Anim2D *item);
 void anim2d_update_battle_obj(Anim2D *item);
 void entry_chain_set_color(void *entry);
-void entry_chain_set_alpha(void *entry, s32 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_alpha(void *entry, s32 alpha, s32 frames, s32 mode);
 void func_00373860(Anim2D *item, s32 on);
 s32 anim2d_file_queue_alloc(void);
 void actor_set_flags(Actor *actor, u32 mask, s32 mode);
 void board_cell_from_pos(CellPos *out, igVec3f *pos);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);
-void actor_set_alpha(Actor *actor, s32 alpha, s32 arg2, s32 arg3);
+void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 mode);
 void func_00377CB0(Actor *actor);
 s32 file_queue_alloc_buffer(s32 handle, s32 mask, s32 arg2);
 
@@ -764,7 +764,7 @@ extern "C" Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s16 flags) {
 
 extern "C" s32 anim2d_texture_bytes(struct Anim2D *item, s32 arg1);
 extern "C" void scene_list_push(void *renderer, s32 layer, void *node);
-extern "C" s32 clip_tick(Clip *clip, s32 arg1);
+extern "C" s32 clip_tick(Clip *clip, s32);
 extern "C" void *g_scene;
 
 /* The texture bytes of all 32 animations (anim2d_texture_bytes); anim2d_res_on_loaded keeps it under
@@ -1045,8 +1045,8 @@ extern "C" f32 *func_00377B90(Actor *actor) {
 
 /* entry_chain_set_alpha on the actor's stage entry: alpha and two more operands
  * (script_op_actor_set_alpha). */
-void actor_set_alpha(Actor *actor, s32 alpha, s32 arg2, s32 arg3) {
-    entry_chain_set_alpha(g_stage->entries[actor->entry], alpha, arg2, arg3);
+void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 mode) {
+    entry_chain_set_alpha(g_stage->entries[actor->entry], alpha, frames, mode);
 }
 
 /* entry_chain_set_alpha on the actor's stage entry twice: alpha `first`, then `alpha` with b and c. */

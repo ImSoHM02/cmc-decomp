@@ -15,7 +15,7 @@ extern "C" {
  * arguments and return a u8 from battle_find_free_obj. */
 s32 battle_find_free_obj(void);
 s32 script_resolve_ref(u8 ref);
-void script_set_ref(s32 arg0, u8 arg1);
+void script_set_ref(s32 arg, u8 slot);
 /* u16 `n` here: the original's declarations of msg_get disagreed (game_30A050 defines it with s32; game/message.h). */
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 
@@ -39,12 +39,12 @@ s32 script_op_nop_416100_52(void); s32 script_op_nop_416100_53(void); s32 script
 s32 script_op_nop_416100_56(void); s32 script_op_nop_416100_57(void); s32 script_op_nop_416100_58(void); s32 script_op_nop_416100_59(void);
 s32 script_op_nop_416100_60(void); s32 script_op_nop_416100_61(void); s32 script_op_load_card_models(void);
 
-s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
 s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 file_load_done(s32 handle);
-void *xform_move_to(void *obj, igVec4f *pos, s32 arg2, s32 arg3);
+void *xform_move_to(void *obj, igVec4f *pos, s32 time, s32 mode);
 BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
 s32 battle_mgr_obj_index(BattleMgr *mgr, BattleObj *obj);

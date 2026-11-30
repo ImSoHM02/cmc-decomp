@@ -25,7 +25,7 @@ public:
     virtual igResult vfunc60(int offset, int size, void** buffer); /* 0x60 reads size bytes at offset into a new buffer */ /* hand */
     virtual igResult vfunc64(); /* 0x64 read symbols; igElfFile's vfunc68 passes only this (hand) */ /* hand */
     virtual igResult vfunc68(igSymbolTable* table, int flag); /* 0x68 */ /* hand (igElfFile's override reads a2 and a3) */
-    virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize, int arg3); /* hand (igElfFile vfunc68 passes 0; role not shown) */ /* 0x6C */ /* hand: args from igElfFile's override */
+    virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize, int); /* hand (igElfFile vfunc68 passes 0; role not shown) */ /* 0x6C */ /* hand: args from igElfFile's override */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */

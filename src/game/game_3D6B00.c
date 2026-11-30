@@ -127,7 +127,7 @@ typedef struct StreamFile {
 #include "game/board.h"
 extern "C" {
 extern void *g_pool_set;
-void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
+void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 void actor_mask_cells(s64 *mask, u8 *cells, s32 on);
 }
 extern StreamFile g_stream_file;

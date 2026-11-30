@@ -144,7 +144,7 @@ void __dt__11UnkLightSetFv(void *p, s32 flags);
 void func_00332A90(void);
 void func_00332AD0(void);
 void clip_start(Clip *clip, s32 owner, u32 flags);
-s32 clip_tick(Clip *clip, s32 arg1);
+s32 clip_tick(Clip *clip, s32);
 s32 clip_update(Clip *clip);
 s32 clip_unlock(Clip *clip);
 void clip_poll_load(Clip *clip);
@@ -152,7 +152,7 @@ u32 scene_is_built(StageEntry *entry);
 s32 scene_queue_build(StageEntry *entry);
 s32 scene_poll_build(StageEntry *entry);
 s32 stage_entry_update(StageEntry *entry);
-void *func_0033BCC0(StageLink *link, s32 arg1);
+void *func_0033BCC0(StageLink *link, s32 flags);
 s32 request_destroy_owned(StageLink *link);
 void stage_loader_job_run(void);
 
@@ -172,20 +172,20 @@ void stage_update(Stage *stage);
 u32 stage_find_clip(Stage *stage, s32 owner);
 u32 func_002AC750(Stage *stage, s32 value);
 s32 stage_start_clip(Stage *stage, s32 owner, u32 flags);
-s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *arg3, s32 arg4);
-s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igObject *arg4);
-s32 clip_load_data(Clip *clip, void *arg1, s32 arg2);
-s32 clip_set_content_take_pumps(Clip *clip, igActor *list, igObject *arg2);
+s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *data, s32 size);
+s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igObject *src);
+s32 clip_load_data(Clip *clip, void *data, s32 size);
+s32 clip_set_content_take_pumps(Clip *clip, igActor *list, igObject *src);
 void func_00214590(void *item, igActor *list);
 void stage_load_queued_clip(Stage *stage);
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 igRef<igTransform> *func_002AD030(igRef<igTransform> *ref, igTransform *object);
 igRef<igAnimationModifier> *func_002AD0B0(igRef<igAnimationModifier> *ref, igAnimationModifier *object);
 void *func_002AD130(void *box);
 igRef<igTransform> *func_002AD170(igRef<igTransform> *ref);
 igRef<igAnimationModifier> *func_002AD180(igRef<igAnimationModifier> *ref);
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
+s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s32 source, igActor *list);
 igRef<igActor> func_002AD8E0(Clip *clip);
 igRef<igActor> refarray_get_owner(RefArray *array);
@@ -193,9 +193,9 @@ s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActo
 s32 stage_entry_stop(Stage *stage, s32 slot);
 void func_002ADD50(Stage *stage);
 void func_002ADDE0(Stage *stage);
-void func_002ADE70(Stage *stage, s32 arg1);
+void func_002ADE70(Stage *stage, s32 index);
 s32 stage_clips_loading(Stage *stage);
-s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
 s32 file_load_size(s32 handle);
 s32 file_load_done(s32 handle);
@@ -206,10 +206,10 @@ void stage_entry_init(StageEntry *entry);
 void scene_unlink(StageEntry *entry);
 void entry_apply_tint(StageEntry *entry);
 void func_00338600(StageEntry *entry);
-void entry_set_flags(StageEntry *entry, u32 mask, s32 arg2);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 s32 actor_request_cancel(StageEntry *entry);
-void actor_request_anim(StageEntry *entry, s32 arg1);
-void entry_show(StageEntry *entry, s32 arg1);
+void actor_request_anim(StageEntry *entry, s32 index);
+void entry_show(StageEntry *entry, s32 on);
 void actor_remove_lights(StageEntry *entry);
 StageLink *entryref_init(StageLink *link, s32 slot);
 void func_0033BD10(StageLink *link);
@@ -226,7 +226,7 @@ StageEntry *stage_entry_next(StageEntry *entry);
 StageEntry *stage_entry_get_next(StageEntry *entry);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 igRef<igActor> func_002AE880(RefArray *array);
-s32 func_002AE8B0(StageEntry *entry, s32 arg1);
+s32 func_002AE8B0(StageEntry *entry, s32 data);
 void func_00161B00(void *list, igAnimationModifier *node);
 s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 void scene_node_set_depth_off(void);
@@ -236,14 +236,14 @@ void func_001DA850(igMatrix44f *m, igVec3f *axis, f32 angle);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_reset(Pose *pose);
 void xform_build_matrix(Pose *pose, igMatrix44f *out);
-void xform_scale_to(Pose *pose, f32 *color, s32 arg2, s32 arg3);
-void *xform_move_to(Pose *pose, StageEntry *target, s32 arg2, s32 arg3);
+void xform_scale_to(Pose *pose, f32 *color, s32 time, s32 mode);
+void *xform_move_to(Pose *pose, StageEntry *target, s32 time, s32 mode);
 igVec4f *xform_get_angles(Pose *pose);
-void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 arg2, s32 arg3);
-void xform_face_direction(Pose *pose, igVec4f *dir, s32 arg2, s32 arg3);
+void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
+void xform_face_direction(Pose *pose, igVec4f *dir, s32 time, s32 mode);
 void actor_set_blend(StageEntry *entry, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
-s32 actor_build_remap(StageEntry *entry, UnkTime *time, s32 arg2);
+s32 actor_build_remap(StageEntry *entry, UnkTime *time, s32 count);
 s32 actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 s32 pose_follow(Pose *pose, StageEntry *src);
 s32 entry_place_in_frame(StageEntry *entry, s32 slot);
@@ -266,13 +266,13 @@ extern s64 D_004933A8;
 
 u16 special_id_get(u16 id);
 void special_id_set(u16 id, u16 slot);
-void entry_chain_set_color(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
-void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
+void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode);
 void actor_show_entry(StageEntry *entry, s32 target);
 u16 entry_find_free_id(void);
 u8 *func_002AFC00(u8 *obj);
 igAnimationModifier *ig_animation_modifier_instantiate_from_pool(s32 pool);
-s32 actor_remap_index(StageEntry *entry, void *arg1);
+s32 actor_remap_index(StageEntry *entry, void *value);
 
 }
 
@@ -758,7 +758,7 @@ s32 stage_start_clip(Stage *stage, s32 owner, u32 flags) {
 /* stage_start_clip for a clip given as data and size (stage_entry_create_data): reuses the owner's free
  * clip unless flags has 0x8000000, else takes the first unused clip and queues its load;
  * returns the clip number. */
-s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *arg3, s32 arg4) {
+s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *data, s32 size) {
     u32 i = UnkStage_findClip(stage, owner);
     u32 j;
     Clip *clip;
@@ -781,13 +781,13 @@ s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *arg3, s32 ar
     }
     clip = &stage->clips[j];
     clip_start(clip, owner, flags);
-    clip_load_data(clip, arg3, arg4);
+    clip_load_data(clip, data, size);
     return j;
 }
 
 /* stage_start_clip for a clip given as an object list (stage_entry_create_clip_list, stage_entry_create_list); returns
  * the clip number. */
-s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igObject *arg4) {
+s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igObject *src) {
     u32 i = UnkStage_findClip(stage, owner);
     u32 j;
     s32 k;
@@ -812,7 +812,7 @@ s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igO
     }
     clip = &stage->clips[j];
     clip_start(clip, owner, flags);
-    clip_set_content_take_pumps(clip, list, arg4);
+    clip_set_content_take_pumps(clip, list, src);
     n = list->getParentCount();
     for (k = 0; k < n; k++) {
         func_00214590(list->getParent(0), list);
@@ -873,7 +873,7 @@ void stage_load_queued_clip(Stage *stage) {
 /* Creates a stage entry in `slot` (or the first free slot from 16 when negative) with a
  * clip for `owner`; returns the slot, or -1. */
 #ifdef NON_MATCHING
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags) {
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags) {
     StageEntry *entry;
     u8 shown;
 
@@ -961,7 +961,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_create_short);
 /* Creates an entry in `slot` (or the first free slot from 16) whose clip is loaded from data
  * and size (stage_start_clip_data); returns the slot, or -1. */
 #ifdef NON_MATCHING
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5) {
+s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size) {
     StageEntry *entry;
     u8 shown;
 
@@ -977,7 +977,7 @@ s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *
     }
     entry = UnkStageEntry_new();
     stage->entries[slot] = entry;
-    entry->clip = stage_start_clip_data(stage, owner, flags & 0xC8000040, arg4, arg5);
+    entry->clip = stage_start_clip_data(stage, owner, flags & 0xC8000040, data, size);
     UnkStage_initEntry(stage, entry, flags);
     shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
     if (shown) {
@@ -1140,14 +1140,14 @@ void func_002ADDE0(Stage *stage) {
 }
 
 /* A draw pass over the entries scene_is_built accepts that have a track: actor_request_anim(entry,
- * arg1) on each (game_draw_frame). */
-void func_002ADE70(Stage *stage, s32 arg1) {
+ * index) on each (game_draw_frame). */
+void func_002ADE70(Stage *stage, s32 index) {
     s32 i;
 
     for (i = 0; i < 256; i++) {
         StageEntry *entry = stage->entryAt(i);
         if (entry && scene_is_built(entry) && entry->track) {
-            actor_request_anim(entry, arg1);
+            actor_request_anim(entry, index);
         }
     }
 }

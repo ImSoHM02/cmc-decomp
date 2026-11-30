@@ -58,8 +58,8 @@ extern char D_00459BD0[];
 
 void *operator_new(u32 size);
 s32 file_unpacked_size(u16 table, u16 index);
-s32 file_decompress(void *p, s32 arg1);
-void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
+s32 file_decompress(void *p, s32 src);
+void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 void anim2d_set_flags(void *item, s32 value, s32 arg);
 void *SifAllocIopHeap(s32 size);
 extern u8 g_movie_sound_stream[];
@@ -75,10 +75,10 @@ extern u32 g_movie_ring_send;
 void func_0014F780(void *p);
 s32 func_00280270(void *owner, u8 *data, s32 size);
 s32 func_00289DA8(void *p);
-void camera_node_set_offset_x(void *node, s32 arg1, s32 arg2, f32 target);
-void camera_node_set_offset_y(void *node, s32 arg1, s32 arg2, f32 target);
-void camera_node_set_points_offset_x(void *node, s32 arg1, s32 arg2, f32 target);
-void camera_node_set_points_offset_y(void *node, s32 arg1, s32 arg2, f32 target);
+void camera_node_set_offset_x(void *node, s32 frames, s32 mode, f32 target);
+void camera_node_set_offset_y(void *node, s32 frames, s32 mode, f32 target);
+void camera_node_set_points_offset_x(void *node, s32 frames, s32 mode, f32 target);
+void camera_node_set_points_offset_y(void *node, s32 frames, s32 mode, f32 target);
 void *camera_nodes_get(void *slots, s32 index);
 void snd_stream_get_space(void *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2);
 void snd_stream_commit(void *stream, s32 size);
@@ -461,7 +461,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_req_unpack);
 
 extern "C" {
 extern u8 g_snd_queue_count;
-void scene_light_fade(u8 arg0, u16 arg1);
+void scene_light_fade(u8 bit, u16 time);
 }
 /* Hand the 2D animations' file tables to the queue (anim2d_file_tables_init calls them); both
  * are empty in this build. */

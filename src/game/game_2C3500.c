@@ -13,7 +13,7 @@
 #include "alchemy/igMemoryPool.h"
 extern "C" u16 D_00486652;
 extern "C" s32 stage_find_id(Stage *stage, s32 id, s32 start);
-extern "C" void entry_show(StageEntry *entry, s32 arg1);
+extern "C" void entry_show(StageEntry *entry, s32 on);
 extern "C" u16 special_id_get(u16 id);
 extern "C" {
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
@@ -174,10 +174,10 @@ extern "C" s32 script_op_entry_show(void) {
  * as script_op_entry_track_mode. Returns 1. */
 #ifdef NON_MATCHING
 extern "C" {
-void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 entry_link_flags(EntryLink *link);
 StageEntry *entry_link_next(EntryLink *link);
-void entry_set_flags(StageEntry *entry, u32 mask, s32 arg2);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 }
 extern "C" s32 script_op_entry_track_setup(void) {
     s32 i;
@@ -311,7 +311,7 @@ extern "C" s32 script_op_entry_rename(void) {
     return 1;
 }
 
-extern "C" s32 actor_set_clip(StageEntry *entry, s32 arg1);
+extern "C" s32 actor_set_clip(StageEntry *entry, s32 anim);
 
 /* Script opcode: actor_set_clip(entry, the third operand) on every stage entry with the id
  * special_id_get maps the first (16-bit) operand to, when the third operand is below 11. */
@@ -451,7 +451,7 @@ extern "C" s32 script_op_entry_track_speed(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_set_speed);
 
 extern "C" {
-void entry_set_flags(StageEntry *entry, u32 mask, s32 arg2);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 void entry_chain_set_mode(StageEntry *entry, u32 mode);
 void entry_chain_resume(StageEntry *entry);
 }
@@ -556,10 +556,10 @@ extern "C" s32 script_op_nop_415470_16(void) {
 extern "C" {
 s32 intlist_get(IntList *list, s32 i);
 s32 actor_clip_owner(StageEntry *entry);
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
-void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
-void entry_set_flags(StageEntry *entry, u32 mask, s32 arg2);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 }
 extern "C" s32 script_op_entry_spawn(void) {
     StageEntry *entry;
@@ -777,8 +777,8 @@ extern "C" s32 script_op_entry_face_camera(void) {
 extern "C" {
 s32 actor_clip_owner(StageEntry *entry);
 u32 scene_is_built(StageEntry *entry);
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
-void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
 }
 extern "C" s32 script_op_entry_copy(void) {
@@ -920,7 +920,7 @@ extern "C" s32 script_op_entry_track_wait_unless(void) {
 
 extern "C" {
 u32 scene_is_built(StageEntry *entry);
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 }
 /* Script opcode: creates a stage entry for the owner (op[5] << 24 | op[2] << 16 | op[3..4]) in a
  * free slot (step 0, kept in regs[7]), then once it is ready gives it the id special_id_get(op[0..1])
@@ -1051,7 +1051,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_move_to_node);
 extern "C" {
 u32 scene_is_built(StageEntry *entry);
 s32 stage_clips_loading(Stage *stage);
-s32 file_load_start(s32 arg0, u16 arg1, u16 arg2);
+s32 file_load_start(s32 dest, u16 table, u16 index);
 void *file_load_take(s32 handle);
 s32 file_load_size(s32 handle);
 s32 file_load_done(s32 handle);
@@ -1158,8 +1158,8 @@ s32 script_op_marker(void) {
 extern "C" {
 extern u8 *g_markers_file;
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
-void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
-void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 }
 #ifdef NON_MATCHING
 /* NonMatching (docs/hard-functions.md): a paddub scheduled before two mov.s (6 words); with
@@ -1260,7 +1260,7 @@ extern "C" s32 script_op_415500_1(void) {
 }
 
 extern "C" void board_marker_move_to_cell(void *marker, u8 x, u8 z);
-extern "C" void board_marker_move_entries(s32 index, void *pos, s32 arg2, s32 arg3);
+extern "C" void board_marker_move_entries(s32 index, void *pos, s32 time, s32 mode);
 
 /* Script opcode: moves the marker g_board_marker to the middle of the board. */
 extern "C" s32 script_op_marker_to_center(void) {
