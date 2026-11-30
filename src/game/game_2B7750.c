@@ -24,7 +24,7 @@ extern s32 (*jtbl_00415240[])(void);
 
 void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
-s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);

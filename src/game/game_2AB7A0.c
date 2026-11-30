@@ -178,14 +178,14 @@ s32 clip_load_data(Clip *clip, void *arg1, s32 arg2);
 s32 clip_set_content_take_pumps(Clip *clip, igActor *list, igObject *arg2);
 void func_00214590(void *item, igActor *list);
 void stage_load_queued_clip(Stage *stage);
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 igRef<igTransform> *func_002AD030(igRef<igTransform> *ref, igTransform *object);
 igRef<igAnimationModifier> *func_002AD0B0(igRef<igAnimationModifier> *ref, igAnimationModifier *object);
 void *func_002AD130(void *box);
 igRef<igTransform> *func_002AD170(igRef<igTransform> *ref);
 igRef<igAnimationModifier> *func_002AD180(igRef<igAnimationModifier> *ref);
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
+s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s32 source, igActor *list);
 igRef<igActor> func_002AD8E0(Clip *clip);
 igRef<igActor> refarray_get_owner(RefArray *array);
@@ -195,7 +195,7 @@ void func_002ADD50(Stage *stage);
 void func_002ADDE0(Stage *stage);
 void func_002ADE70(Stage *stage, s32 arg1);
 s32 stage_clips_loading(Stage *stage);
-s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
 s32 file_load_size(s32 handle);
 s32 file_load_done(s32 handle);
@@ -209,7 +209,7 @@ void func_00338600(StageEntry *entry);
 void entry_set_flags(StageEntry *entry, u32 mask, s32 arg2);
 s32 actor_request_cancel(StageEntry *entry);
 void actor_request_anim(StageEntry *entry, s32 arg1);
-void entry_show(StageEntry *entry, s32 arg1);
+void entry_show(StageEntry *entry, s32 on);
 void actor_remove_lights(StageEntry *entry);
 StageLink *entryref_init(StageLink *link, s32 slot);
 void func_0033BD10(StageLink *link);
@@ -237,10 +237,10 @@ void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_reset(Pose *pose);
 void xform_build_matrix(Pose *pose, igMatrix44f *out);
 void xform_scale_to(Pose *pose, f32 *color, s32 arg2, s32 arg3);
-void *xform_move_to(Pose *pose, StageEntry *target, s32 arg2, s32 arg3);
+void *xform_move_to(Pose *pose, StageEntry *target, s32 time, s32 mode);
 igVec4f *xform_get_angles(Pose *pose);
-void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 arg2, s32 arg3);
-void xform_face_direction(Pose *pose, igVec4f *dir, s32 arg2, s32 arg3);
+void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
+void xform_face_direction(Pose *pose, igVec4f *dir, s32 time, s32 mode);
 void actor_set_blend(StageEntry *entry, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
 s32 actor_build_remap(StageEntry *entry, UnkTime *time, s32 arg2);
@@ -266,8 +266,8 @@ extern s64 D_004933A8;
 
 u16 special_id_get(u16 id);
 void special_id_set(u16 id, u16 slot);
-void entry_chain_set_color(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
-void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
+void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode);
 void actor_show_entry(StageEntry *entry, s32 target);
 u16 entry_find_free_id(void);
 u8 *func_002AFC00(u8 *obj);
@@ -873,7 +873,7 @@ void stage_load_queued_clip(Stage *stage) {
 /* Creates a stage entry in `slot` (or the first free slot from 16 when negative) with a
  * clip for `owner`; returns the slot, or -1. */
 #ifdef NON_MATCHING
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags) {
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags) {
     StageEntry *entry;
     u8 shown;
 
@@ -961,7 +961,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_create_short);
 /* Creates an entry in `slot` (or the first free slot from 16) whose clip is loaded from data
  * and size (stage_start_clip_data); returns the slot, or -1. */
 #ifdef NON_MATCHING
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5) {
+s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size) {
     StageEntry *entry;
     u8 shown;
 
@@ -977,7 +977,7 @@ s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *
     }
     entry = UnkStageEntry_new();
     stage->entries[slot] = entry;
-    entry->clip = stage_start_clip_data(stage, owner, flags & 0xC8000040, arg4, arg5);
+    entry->clip = stage_start_clip_data(stage, owner, flags & 0xC8000040, data, size);
     UnkStage_initEntry(stage, entry, flags);
     shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
     if (shown) {

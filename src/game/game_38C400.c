@@ -58,7 +58,7 @@ extern CardCellRule g_card_cell_rules[19];
 extern const u8 D_004242F8[];
 extern BattleCard g_battle_cards[];
 
-void entry_chain_set_color(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
+void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
 s32 board_cell_side_value(Board *board, s32 index, s32 side);
 s32 func_0036AA70(Board *board, s32 side);
 
@@ -112,14 +112,14 @@ s32 intlist_get(IntList *list, s32 index);
 s32 rand_n(s32 range);
 void *xform_move_to(void *pose, void *target, s32 time, s32 flags);
 void xform_move_y_to(StageEntry *entry, s32 arg1, s32 arg2, f32 y);
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
-void entry_show(StageEntry *entry, s32 arg1);
+void entry_show(StageEntry *entry, s32 on);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
-void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
-void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode);
 
 }
 

@@ -899,20 +899,21 @@ extern "C" s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time) 
     return count;
 }
 
-/* Starts tracking a value toward target over arg2 frames (type indexes g_value_type_sizes; arg4's low
- * byte is the step count minus one, its high bits the mode); with no frames it copies at once. */
-s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 arg4) {
-    s32 count = (u16)((arg4 & 0xFF) + 1);
-    s32 mode = (u16)(arg4 >> 8);
+/* Starts tracking a value toward target over `frames` frames (type indexes g_value_type_sizes;
+ * `mode`'s low byte is the step count minus one, its high bits the flags); with no frames it
+ * copies at once. */
+s32 anim_value_start(void *value, const void *target, s32 frames, s32 type, s32 mode) {
+    s32 count = (u16)((mode & 0xFF) + 1);
+    s32 flags = (u16)(mode >> 8);
 
-    if (!(mode & 0x1028)) {
+    if (!(flags & 0x1028)) {
         anim_stop_in_range(value, (u8 *)value + g_value_type_sizes[type]);
     }
-    if (arg2 == 0) {
+    if (frames == 0) {
         memcpy(value, target, g_value_type_sizes[type]);
         return 0;
     }
-    return (s32)anim_start((u32)value, 0, (u32)value, (u32)target, type, count, mode | 0x8000, arg2);
+    return (s32)anim_start((u32)value, 0, (u32)value, (u32)target, type, count, flags | 0x8000, frames);
 }
 
 #ifdef NON_MATCHING

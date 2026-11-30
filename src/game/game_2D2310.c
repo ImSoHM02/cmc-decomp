@@ -59,7 +59,7 @@ void xform_move_by(Actor *actor, igVec4f *pos, u16 time, s32 mode);
 void board_set_flags(Board *board, s32 arg1, s32 arg2);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 actor_find_free(s32 start);
 u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);

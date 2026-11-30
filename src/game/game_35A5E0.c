@@ -100,9 +100,9 @@ extern void *g_scene;
 
 igObjectRef func_002143F0(AttrSetView *owner, s32 index);
 s32 stage_find_id(Stage *stage, const char *name, s32 arg2);
-s32 stage_entry_create_data(Stage *stage, s32 arg1, s32 arg2, u32 flags, void *data, s32 size);
+s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 s32 stage_entry_stop(Stage *stage, s32 id);
-void entry_chain_track_setup(UnkEntryLink *link, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_track_setup(UnkEntryLink *link, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 entry_link_flags(void *arg0);
 UnkEntryLink *entry_link_next(void *arg0);
 void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
@@ -136,16 +136,16 @@ void board_set_flags(Board *board, u32 mask, s32 mode);
 void board_show(Board *board, s32 on);
 void board_show_part(Board *board, s32 part);
 void board_hide_part(Board *board, s32 part);
-void board_set_color(Board *board, ColorRGBA *color, s32 arg2, s32 arg3);
-void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3);
-void board_set_rgb(Board *board, s32 arg1, s32 arg2, s32 arg3);
-void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 arg3, s32 arg4);
-void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4);
+void board_set_color(Board *board, ColorRGBA *color, s32 frames, s32 mode);
+void board_set_alpha(Board *board, s32 alpha, s32 frames, s32 mode);
+void board_set_rgb(Board *board, ColorRGBA *color, s32 frames, s32 mode);
+void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 frames, s32 mode);
+void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode);
 void board_cells_set_flags(Board *board, u16 mask);
 void board_cells_keep_flags(Board *board, u16 mask);
 igObjectRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4);
 igObjectRef board_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5);
-igObjectRef board_move_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igObjectRef board_move_highlight_build(Board *board, s32 mask, s32 arg2, s32 arg3, u32 blendFlags, f32 heightOffset);
 void scene_attrset_add_node(void *arg0, s32 kind, igObject *object);
 void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 show);
@@ -175,8 +175,8 @@ BoardGrid *board_grid_init(void *mem, u8 *data);
 void board_grid_resize(BoardGrid *size, s32 w, s32 h);
 void board_add_terrain_bonus(Board *board);
 void scene_set_clear_color(void *arg0, ColorRGBA color);
-void fogset_set_color(DebugFont *view, UnkVec4 *range, s32 arg2, s32 arg3);
-void fogset_set_range(DebugFont *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
+void fogset_set_color(DebugFont *view, UnkVec4 *range, s32 frames, s32 mode);
+void fogset_set_range(DebugFont *view, s32 frames, s32 mode, f32 fogNear, f32 fogFar);
 s32 board_cell_index_at(Board *board, UnkWorldPos pos);
 extern DebugFont *g_fog_set;
 extern UnkTerrain D_004198EC;
@@ -191,9 +191,9 @@ void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void entry_show(StageEntry *entry, s32 on);
 void actor_show_part(StageEntry *entry, s32 arg1);
 void actor_hide_part(StageEntry *entry, s32 arg1);
-void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 arg2, s32 arg3);
-void entry_chain_set_alpha(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
-void entry_chain_set_rgb(StageEntry *entry, s32 arg1, s32 arg2, s32 arg3);
+void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 frames, s32 mode);
+void entry_chain_set_alpha(StageEntry *entry, u8 alpha, s32 frames, s32 mode);
+void entry_chain_set_rgb(StageEntry *entry, ColorRGBA *color, s32 frames, s32 mode);
 
 }
 
@@ -801,59 +801,59 @@ void board_hide_part(Board *board, s32 part) {
 }
 
 /* Sets the colour of the board's stage entry and of every entry it made. */
-void board_set_color(Board *board, ColorRGBA *color, s32 arg2, s32 arg3) {
+void board_set_color(Board *board, ColorRGBA *color, s32 frames, s32 mode) {
     s32 i;
 
     if (board->entrySlot >= 0) {
-        entry_chain_set_color(Stage_entry(board->entrySlot), color, arg2, arg3);
+        entry_chain_set_color(Stage_entry(board->entrySlot), color, frames, mode);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            entry_chain_set_color(Stage_entry(board->entrySlots[i]), color, arg2, arg3);
+            entry_chain_set_color(Stage_entry(board->entrySlots[i]), color, frames, mode);
         }
     }
 }
 
 /* Sets the alpha of the board's stage entry and of every entry it made. */
-void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3) {
+void board_set_alpha(Board *board, s32 alpha, s32 frames, s32 mode) {
     s32 i;
 
     if (board->entrySlot >= 0) {
-        entry_chain_set_alpha(Stage_entry(board->entrySlot), alpha, arg2, arg3);
+        entry_chain_set_alpha(Stage_entry(board->entrySlot), alpha, frames, mode);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            entry_chain_set_alpha(Stage_entry(board->entrySlots[i]), alpha, arg2, arg3);
+            entry_chain_set_alpha(Stage_entry(board->entrySlots[i]), alpha, frames, mode);
         }
     }
 }
 
 /* Sets the red, green and blue of the board's stage entry and of every entry it made
  * (entry_chain_set_rgb), keeping their alpha; board_set_color's three-channel twin. */
-void board_set_rgb(Board *board, s32 arg1, s32 arg2, s32 arg3) {
+void board_set_rgb(Board *board, ColorRGBA *color, s32 frames, s32 mode) {
     s32 i;
 
     if (board->entrySlot >= 0) {
-        entry_chain_set_rgb(Stage_entry(board->entrySlot), arg1, arg2, arg3);
+        entry_chain_set_rgb(Stage_entry(board->entrySlot), color, frames, mode);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            entry_chain_set_rgb(Stage_entry(board->entrySlots[i]), arg1, arg2, arg3);
+            entry_chain_set_rgb(Stage_entry(board->entrySlots[i]), color, frames, mode);
         }
     }
 }
 
 /* Sets the colour of the entry the board made at `i`. */
-void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 arg3, s32 arg4) {
+void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 frames, s32 mode) {
     if (Board_isValid(board, i)) {
-        entry_chain_set_color(Stage_entry(board->entrySlots[i]), color, arg3, arg4);
+        entry_chain_set_color(Stage_entry(board->entrySlots[i]), color, frames, mode);
     }
 }
 
 /* Sets the alpha of the entry the board made at `i`. */
-void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4) {
+void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode) {
     if (Board_isValid(board, i)) {
-        entry_chain_set_alpha(Stage_entry(board->entrySlots[i]), alpha, arg3, arg4);
+        entry_chain_set_alpha(Stage_entry(board->entrySlots[i]), alpha, frames, mode);
     }
 }
 

@@ -24,7 +24,7 @@ extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActor *list);
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
-extern "C" s32 actor_set_clip(StageEntry *entry, s32 arg1);
+extern "C" s32 actor_set_clip(StageEntry *entry, s32 anim);
 extern "C" igRef<igActor> board_grid_make_model(void *size);
 
 extern "C" s32 card_is_idle(void);
@@ -135,7 +135,7 @@ void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 void scene_light_fade(u8 arg0, u16 arg1);
 bool func_002A9B80(void);
 void script_start(s32 which);
-s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+s32 file_load_start(s32 dest, s32 table, s32 index);
 s32 file_load_done(s32 handle);
 }
 /* Script opcode 0xF5, a debug sound test: pad 0x10/0x40 picks the kind (D_00504076: 0, 1 or 2),
@@ -1645,7 +1645,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_save_battle);
 
 extern "C" {
 extern s32 D_0049BB38;
-s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+s32 file_load_start(s32 dest, s32 table, s32 index);
 s32 file_load_done(s32 handle);
 void *file_load_take(s32 handle);
 void card_sum_write(void *dst, void *src, u32 size);

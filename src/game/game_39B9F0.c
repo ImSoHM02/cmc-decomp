@@ -149,7 +149,7 @@ s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 sc
 s32 script_op_lowest_actor_add_exp(void); s32 script_op_pad_edit_player(void);  
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
 s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
-void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
+void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode); s32 stage_entry_stop(Stage *stage, s32 slot);
 igRef<igObject> board_actor_squares_create(s32 mode); void board_top_view_enter(void); void board_top_view_leave(void);
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9);
@@ -1085,10 +1085,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_actor_squares_create);
 
 extern "C" {
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
-void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 frames, s32 arg3);
-void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 arg4);
+void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 frames, s32 mode);
+void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode);
 void board_highlight_show(Board *board, s32 on);
-void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 arg3);
+void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 mode);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 s32 actor_can_pay_cost(Actor *actor);
 }
@@ -1519,7 +1519,7 @@ extern "C" {
 extern const UnkHitCellIds D_00424390;
 s32 entry_link_flags(void *link);
 StageEntry *entry_link_next(void *link);
-void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 void entry_chain_set_speed(StageEntry *entry, f32 speed);
 }
 /* Tints a stage entry's link (when it has the 2 flag) and its track. */
@@ -1611,13 +1611,13 @@ s32 script_op_board_entry_to_actor(void) {
 }
 
 extern "C" {
-s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 u32 scene_is_built(StageEntry *entry);
-s32 actor_set_clip(StageEntry *entry, s32 arg1);
-void entry_show(StageEntry *entry, s32 arg1);
+s32 actor_set_clip(StageEntry *entry, s32 anim);
+void entry_show(StageEntry *entry, s32 on);
 s32 entry_link_flags(void *link);
 StageEntry *entry_link_next(void *link);
-void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 s32 stage_entry_stop(Stage *stage, s32 slot);
 }

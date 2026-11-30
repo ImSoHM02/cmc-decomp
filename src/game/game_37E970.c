@@ -57,8 +57,8 @@ extern Flags8 D_005051D1;
 extern s32 (*jtbl_004594B0[])(void);
 
 void *operator_new(u32 size);
-s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
-void *xform_move_to(void *pose, f32 *pos, s32 arg2, s32 arg3);
+s32 file_load_start(s32 dest, s32 table, s32 index);
+void *xform_move_to(void *pose, f32 *pos, s32 time, s32 mode);
 s32 bitset_test(u8 *bits, u16 bit);
 s32 actor_resolve_code(s32 code, s32 start);
 void board_move_range_show(u8 slot);

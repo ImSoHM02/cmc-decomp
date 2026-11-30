@@ -62,7 +62,7 @@ typedef union ColorWord {
     u32 word;
 } ColorWord;
 void scene_set_clear_color(void **set, u32 color);
-void stage_light_set_color_rgb(void *obj, u8 *color, s32 arg2, s32 arg3);
+void stage_light_set_color_rgb(void *obj, u8 *color, s32 time, s32 packed);
 void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 igVec4f *xform_get_angles(void *pose);
 /* u16 `time` and `mode` here: the original's declarations disagreed (game_2AFC10 defines them with s32). */

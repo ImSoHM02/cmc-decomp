@@ -66,7 +66,7 @@ s32 script_op_scene_light_fade(void); s32 script_op_scene_fade_wait(void); s32 s
 s32 script_op_nop_4162D0_4(void); s32 script_op_nop_4162D0_5(void); s32 script_op_4162D0_6(void); s32 script_op_scene_objects_reload(void);
 
 s32 file_entry_size(s32 group, s32 file);
-s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
+s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);
 s32 snd_voice_is_playing(void);
