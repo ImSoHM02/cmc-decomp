@@ -944,7 +944,117 @@ s32 msg_text_width(MsgWindow *win, u8 *p) {
 /* Returns the height of a laid-out text: the line-break glyph's height (code 0x1D) times each line's
  * largest glyph scale, summed up to the end code; the window's stream position, scales and mode
  * are put back at the end. msg_window_center_y centres the text with it. */
+#ifdef NON_MATCHING
+s32 msg_text_height(MsgWindow *win, u8 *p) {
+    s32 height;
+    u8 mode = win->mode;
+    f32 scale = win->glyphScale;
+    f32 lineScale = win->lineScale;
+    f32 size;
+    s32 lineHeight;
+    u32 raw;
+
+    win->buf.savedPos = win->buf.readPos;
+    height = 0;
+    msg_table_scale_glyphs(g_battle_mgr->msgs, win);
+    while (1) {
+        s32 c = *p;
+
+        if (c == 0) {
+            return height;
+        }
+        if (c < 0x10) {
+            p += 2;
+            continue;
+        }
+        if (c >= 0x20) {
+            p++;
+            continue;
+        }
+        switch (c) {
+        case 0x10:
+            p += 3;
+            break;
+        case 0x13:
+            p += 5;
+            break;
+        case 0x14:
+        case 0x17:
+            p += 14;
+            break;
+        case 0x18:
+            p += 4;
+            break;
+        case 0x1A:
+            p++;
+            win->buf.readPos++;
+            break;
+        case 0x1C:
+            if (win->mode != 0) {
+                win->glyphScale = 1.0f;
+                win->mode = 0;
+            } else {
+                msg_buf_get_u16(&win->buf);
+                raw = msg_buf_get_u16(&win->buf);
+                size = raw / 10.0f;
+                msg_buf_get_u16(&win->buf);
+                if (win->lineScale < size) {
+                    win->lineScale = size;
+                }
+            }
+            p++;
+            break;
+        case 0x1B:
+            if (win->mode != 0) {
+                win->glyphScale = 1.0f;
+                win->mode = 0;
+            } else {
+                msg_buf_get_u16(&win->buf);
+                msg_buf_get_u16(&win->buf);
+                msg_buf_get_u16(&win->buf);
+                msg_buf_get_u16(&win->buf);
+                raw = msg_buf_get_u16(&win->buf);
+                size = raw / 10.0f;
+                msg_buf_get_u16(&win->buf);
+                win->glyphScale = size;
+                win->mode = 2;
+                if (win->lineScale < size) {
+                    win->lineScale = size;
+                }
+            }
+            p++;
+            break;
+        case 0x16:
+            while ((p[1] << 8 | p[0]) == 0xFFFF) {
+                p++;
+            }
+            break;
+        case 0x1D:
+            p++;
+            lineHeight = g_battle_mgr->msgs->glyphSizes[(win->style & 1) != 0][0x1D][1];
+            size = win->lineScale - 1.0f;
+            win->lineScale = 1.0f;
+            height += (s32)(lineHeight + lineHeight * size);
+            break;
+        case 0x1E:
+        case 0x1F:
+            lineHeight = g_battle_mgr->msgs->glyphSizes[(win->style & 1) != 0][0x1D][1];
+            size = win->lineScale - 1.0f;
+            win->buf.readPos = win->buf.savedPos;
+            win->glyphScale = scale;
+            win->mode = mode;
+            win->lineScale = lineScale;
+            height += (s32)(lineHeight + lineHeight * size);
+            return height;
+        default:
+            p++;
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_text_height);
+#endif
 
 /* The length of a compiled line up to its end code, counting the end. The window's stream
  * position, scale and mode bits are saved first and put back at the end (nothing changes them

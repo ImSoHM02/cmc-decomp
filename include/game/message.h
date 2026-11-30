@@ -140,6 +140,7 @@ u8 *msg_buf_skip_msg(MsgBuf *buf);
 MsgTable *msg_table_init(MsgTable *table);
 MsgTable *msg_table_delete(MsgTable *table, s32 flags);
 MsgWindow *msg_window_create(MsgTable *table, s32 index, s32 width, s32 height);
+void msg_table_scale_glyphs(MsgTable *table, MsgWindow *win);
 void msg_window_remove(MsgTable *table, s32 index);
 void msg_group_free(MsgTable *table, s32 group);
 void msg_windows_update(MsgTable *table);
