@@ -421,8 +421,9 @@ s32 script_op_459710_0(void) {
     return 1;
 }
 
-/* Script opcode: steps the board mode value (D_004934ED) up (op[0] == 0) or down, wrapping
- * within op[1] values. */
+/* Script opcode: steps the list sort key D_004934ED (the key script_op_side_actor_list_sort sorts
+ * by) up (op[0] == 0) or down, wrapping within op[1] values; script_op_list_sort_key_step with
+ * the count as an operand. */
 extern "C" s32 script_op_459710_1(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 next;
