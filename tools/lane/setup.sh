@@ -10,7 +10,8 @@
 #      the files are the same as there (tools/lane/reuse_build.py: only what differs, or
 #      is stale in the main checkout, is split or built again), configures and builds,
 #      and requires the check's OK line;
-#   5. writes build/LANE/gates.sh, which runs tools/lane/gates.sh LANE;
+#   5. writes build/LANE/gates.sh, which runs the standards lint on the lines added since
+#      BASE (tools/standards_lint.py --diff) and then tools/lane/gates.sh LANE;
 #   6. saves the baseline objdiff report as build/LANE/report_start.json.
 #
 # Ends with `SETUP OK` (exit 0) or a `SETUP FAILED` line. Safe to run again.
@@ -117,10 +118,17 @@ took configure
 
 # 5. The gates wrapper.
 mkdir -p "build/$LANE"
+BASE_SHA=$(git rev-parse "$BASE^{commit}")
 cat > "build/$LANE/gates.sh" <<EOF
 #!/usr/bin/env bash
 # Gates for lane $LANE (written by tools/lane/setup.sh; the logic is tools/lane/gates.sh).
-cd "\$(dirname "\$0")/../.." && exec bash tools/lane/gates.sh $LANE "\$@"
+# First the standards lint on the lines the lane adds since its base (its REFUSE lines and
+# the STANDARDS summary), then the gates, whose summary and EXIT stay the last two lines.
+cd "\$(dirname "\$0")/../.." || exit 1
+if [[ "\${1:-}" != "--baseline" && -f tools/standards_lint.py ]]; then
+    python tools/standards_lint.py --diff $BASE_SHA | grep -E '^(REFUSE|STANDARDS)'
+fi
+exec bash tools/lane/gates.sh $LANE "\$@"
 EOF
 
 # 6. First build and the baseline report.

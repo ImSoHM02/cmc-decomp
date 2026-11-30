@@ -5,7 +5,8 @@
 
 Runs `objdiff-cli report generate` over objdiff.json into build/report.json, then
 writes the README's progress section (between the progress markers) and
-progress/*.svg from that report (and, for the readability table, the sources).
+progress/*.svg from that report (and, for the readability table, the sources). The
+section ends with the standards debt from `tools/standards_lint.py --count`.
 
 Three counts per category:
   linked   functions written in C that the byte-identical build links: matched
@@ -238,7 +239,41 @@ def table(parts, total_name):
     return rows
 
 
-def readme_section(cats, regions=None):
+def standards_debt():
+    """The debt counts of tools/standards_lint.py --count, or None when it fails."""
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "standards_lint.py"), "--count"],
+                       capture_output=True, text=True)
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        return None
+
+
+DEBT_ROWS = [
+    ("placeholder_names", "Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct", "S9"),
+    ("unk_fields", "Fields named by offset (`unkXX`)", "S9"),
+    ("offset_accesses", "Fields reached as an offset through a cast pointer", "S10"),
+    ("duplicate_types", "Types defined in more than one file", "S11"),
+    ("local_prototypes_of_header_functions", "Local prototypes of functions a header declares", "S11"),
+    ("prototypes_in_several_units", "Functions whose prototype is repeated in several units", "S11"),
+    ("names_without_source", "Names in `config/symbol_addrs.txt` without a source", "S13"),
+    ("libraries_without_upstream", "Imported libraries without an `UPSTREAM` file", "S16"),
+]
+
+
+def debt_table(debt):
+    refused = ", ".join(f"{rule} {n:,}" for rule, n in debt.get("refuse", {}).items()) or "none"
+    rows = ["Standards debt, counted by `tools/standards_lint.py --count` (rules in",
+            "`docs/contributing.md`). Constructs the standards refuse that are still in the tree: "
+            f"{refused}.", "",
+            "| Debt | Rule | Count |", "|---|---|---:|"]
+    for key, what, rule in DEBT_ROWS:
+        if key in debt:
+            rows.append(f"| {what} | {rule} | {debt[key]:,} |")
+    return rows
+
+
+def readme_section(cats, regions=None, debt=None):
     original, recon = groups(cats)
     t = total("All code", original + recon)
     text = [BEGIN, "",
@@ -268,6 +303,8 @@ def readme_section(cats, regions=None):
                  "(pads left out).", ""]
         text += readability_table(regions)
         text += [""]
+    if debt:
+        text += debt_table(debt) + [""]
     text += [END]
     return "\n".join(text)
 
@@ -415,7 +452,7 @@ def main():
     cats = measure(report, config)
 
     readme = README.read_text()
-    section = readme_section(cats, readability(report, config))
+    section = readme_section(cats, readability(report, config), standards_debt())
     if BEGIN in readme and END in readme:
         readme = readme[:readme.index(BEGIN)] + section + readme[readme.index(END) + len(END):]
     else:

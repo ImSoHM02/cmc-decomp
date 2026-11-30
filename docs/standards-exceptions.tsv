@@ -1,0 +1,36 @@
+# Exceptions the standards lint (tools/standards_lint.py) must allow. One line each, tab-separated.
+# Every line needs a ruling in the ruling log of docs/contributing.md (date and version), and S18 lines a row in docs/hard-functions.md.
+# rule: the rule number (S4, S5, ...). file: repository path. symbol: the function or type, or * for the whole file.
+# match: the exact text the lint flags, or a regex between slashes. reason: the evidence in a few words.
+rule	file	symbol	match	ruling	reason
+S4	src/alchemy/alchemy_241750.c	ig_ps2_dma_vif0_handler	asm("sync");	owner, 2026-11-10	one-line system instruction in compiled code
+S4	src/alchemy/alchemy_241750.c	ig_ps2_dma_vif0_handler	asm("ei");	owner, 2026-11-10	one-line system instruction in compiled code
+S4	src/alchemy/alchemy_241750.c	ig_ps2_packet_add_predicate	asm("mfc0 %0, $12\n\tsrl $6, %0, 16\n\tand %0, %0, $6"	owner, 2026-11-10	mfc0 with the srl/and on $a2 that every function with the sequence shows (alch253)
+S4	src/alchemy/alchemy_241750.c	ig_ps2_packet_add_job	asm("mfc0 %0, $12\n\tsrl $6, %0, 16\n\tand %0, %0, $6"	owner, 2026-11-10	mfc0 with the srl/and on $a2 that every function with the sequence shows (alch253)
+S4	src/alchemy/alchemy_1DDC30.c	UnkVu0Multiply	asm("lqc2 $vf1, 0x0(%0)	owner, 2026-11-11	VU0 macro and COP2 loads C can't express
+S4	src/alchemy/alchemy_1DDC30.c	UnkVu0Multiply	asm("mtsab %0, 0\n\tlq $6	owner, 2026-11-11	128-bit MMI unaligned load (qfsrv) and qmtc2
+S4	src/alchemy/alchemy_1DDC30.c	UnkVu0Multiply	asm("sqc2 $vf9, 0x0(%0)	owner, 2026-11-11	COP2 stores C can't express
+S4	src/alchemy/alchemy_1DDC30.c	UnkVu0Multiply	asm("qmfc2.ni $6, $vf9	owner, 2026-11-11	qmfc2 and MMI word extraction (prot3w, pcpyud)
+S4	src/alchemy/alchemy_1DDC30.c	igTraversal::apply	asm("sd $sp, 0(%0)\n\taddu $sp, %1, $zero"	orchestrator under owner delegation, 2026-11-20	stack switch to the scratchpad
+S4	src/alchemy/alchemy_1DDC30.c	igTraversal::apply	asm("ld $sp, 0(%0)"	orchestrator under owner delegation, 2026-11-20	stack switch back from the scratchpad
+S4	src/alchemy/alchemy_1C9820.c	func_001D9B10	extern "C" asm void func_001D9B10(	owner, standing rule (contributing.md: hand-written assembly may be asm functions)	VU0 matrix routine hand-written in the original
+S4	src/alchemy/alchemy_1C9820.c	func_001D9B90	extern "C" asm void func_001D9B90(	owner, standing rule (contributing.md: hand-written assembly may be asm functions)	VU0 matrix routine hand-written in the original
+S4	src/alchemy/alchemy_1C9820.c	func_001D9D70	extern "C" asm void func_001D9D70(	owner, standing rule (contributing.md: hand-written assembly may be asm functions)	VU0 matrix routine hand-written in the original
+S4	src/alchemy/alchemy_1C9820.c	func_001D9F90	extern "C" asm void func_001D9F90(	owner, standing rule (contributing.md: hand-written assembly may be asm functions)	VU0 matrix routine hand-written in the original
+S4	src/alchemy/alchemy_246400.c	func_002468E0	extern "C" asm void func_002468E0(void)	owner, standing rule (contributing.md: hand-written assembly may be asm functions)	hand-written in the original
+S5	src/alchemy/alchemy_241750.c	D_0047EC40	extern volatile int D_0047EC40;	alch69, alch70, alch71, 2026-11-08	shared between threads; the watchdog re-reads it
+S5	src/alchemy/alchemy_241750.c	D_0047EC48	extern volatile int D_0047EC48;	alch69, alch70, alch71, 2026-11-08	shared between threads; the watchdog re-reads it for its printf
+S5	src/alchemy/alchemy_251940.c	D_0047EC40	extern volatile int D_0047EC40;	alch69, alch70, alch71, 2026-11-08	shared between threads; the watchdog re-reads it
+S5	src/alchemy/alchemy_251940.c	D_0047EC48	extern volatile int D_0047EC48;	alch69, alch70, alch71, 2026-11-08	shared between threads; the watchdog re-reads it for its printf
+S5	src/alchemy/alchemy_261EF0.c	D_0047EC40	extern volatile int D_0047EC40;	alch69, alch70, alch71, 2026-11-08	shared between threads; the watchdog re-reads it
+S5	src/alchemy/alchemy_261EF0.c	D_0047EC48	extern volatile int D_0047EC48;	alch69, alch70, alch71, 2026-11-08	shared between threads; the watchdog re-reads it for its printf
+S5	src/alchemy/alchemy_261EF0.c	D_0047EC50	extern volatile int D_0047EC50;	alch69, alch70, alch71, 2026-11-08	shared between threads (the watchdog's third word; no ruling names it)
+S5	src/alchemy/alchemy_251940.c	D_0047D578	extern volatile s64 D_0047D578;	ps2l18, 2026-11-14	the vsync handler increments it; func_0025B1F0 reloads it
+S5	src/alchemy/alchemy_251940.c	D_0047D580	extern volatile int D_0047D580;	ps2l18, 2026-11-14	set by the vsync handler; func_0025B1F0 reloads it
+S5	src/alchemy/alchemy_251940.c	D_0047D530	extern volatile int D_0047D530;	ps2l14, 2026-11-13	the vblank handler's flip flags
+S5	src/alchemy/alchemy_251940.c	D_0047D528	extern volatile int D_0047D528;	ps2l14, 2026-11-13	the vblank handler's flip flags
+S5	src/alchemy/alchemy_251940.c	D_0047D540	extern volatile s64 D_0047D540;	ps2l13, 2026-11-13	the flip counter the vblank handler increments
+S5	src/alchemy/alchemy_251940.c	D_0047D560	extern volatile int D_0047D560;	ps2l8, 2026-11-12	the vblank semaphore id, signalled by the interrupt handler
+S5	include/alchemy/ps2layer.h	Ps2Thread	volatile signed char _state : 7;	alch91, alch92, vtab7, 2026-11-08	the scheduler re-reads the thread state at every compare
+S5	include/alchemy/ps2layer.h	D_003FCC40	extern volatile int D_003FCC40;	alch69, alch70, alch71, 2026-11-08	polled by 261EF0 while another thread sets it (no ruling names it)
+S5	include/alchemy/ps2layer.h	D_0047D550	extern volatile int D_0047D550;	sig2-sig4, alch150, 2026-11-09	the semaphore id, reloaded around stores
