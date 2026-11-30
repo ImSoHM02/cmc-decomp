@@ -1266,7 +1266,7 @@ StageEntry *stage_entry_delete(StageEntry *scene, s32 flags) {
         scene->refD0.~igRef();
         scene->refC8.~igRef();
         scene->refC4.~igRef();
-        scene->unkC0.~igRef();
+        scene->root.~igRef();
         scene->refBC.~igRef();
         scene->refB8.~igRef();
         scene->model.~igRef();

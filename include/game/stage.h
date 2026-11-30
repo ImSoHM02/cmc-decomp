@@ -139,7 +139,7 @@ struct StageEntry {
     /* 0x0B4 */ igRef<igActor> model; /* the entry's model (scene_build makes it): its _modifierList takes the entry's animation modifier */
     /* 0x0B8 */ igRef<igObject> refB8;
     /* 0x0BC */ igRef<igObject> refBC;
-    /* 0x0C0 */ igRef<igNode> unkC0; /* the entry's scene node (scene_build sets it from its clip's ref04) */
+    /* 0x0C0 */ igRef<igNode> root; /* the entry's scene node (scene_build sets it from its clip's ref04) */
     /* 0x0C4 */ igRef<igAttrSet> refC4; /* made by scene_build; holds the model at 0xB4 or the node at 0xC0 */
     /* 0x0C8 */ igRef<igObject> refC8;
     /* 0x0CC */ Track *track;

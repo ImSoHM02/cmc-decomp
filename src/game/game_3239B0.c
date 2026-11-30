@@ -303,7 +303,7 @@ extern "C" void effect_list_set_entry(EffectList *list, s32 entry, s32 value) {
     s32 i;
 
     list->entry = entry;
-    node_visit_tree(g_stage->entries[entry]->unkC0, NULL, effect_list_add_node, &arg);
+    node_visit_tree(g_stage->entries[entry]->root, NULL, effect_list_add_node, &arg);
     for (i = 0; i < 16; i++) {
         Effect *effect = list->effects[i];
         if (effect == NULL) {
