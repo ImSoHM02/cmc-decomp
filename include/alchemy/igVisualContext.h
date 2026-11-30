@@ -138,8 +138,8 @@ public:
     virtual void vfunc1B4(const igVec4f& ambient, const igVec4f& diffuse, const igVec4f& specular, const igVec4f& emission, float shininess) = 0; /* 0x1B4 placeholder, pure (0 in the vtable) */ /* hand */
     virtual void setNormalizeNormalsState(bool enabled) = 0; /* 0x1B8 placeholder, pure (0 in the vtable) */ /* hand */
     virtual bool getNormalizeNormalsState() = 0; /* 0x1BC */ /* hand */
-    virtual void vfunc1C0(void* arg) = 0; /* 0x1C0 */ /* hand */
-    virtual void vfunc1C4(igVec4f& color) = 0; /* 0x1C4 */ /* hand */
+    virtual void vfunc1C0(void* arg) = 0; /* 0x1C0 setSceneAmbient: the light model's scene ambient colour, which the PS2 lighting setup multiplies with the material ambient and adds to the emission */ /* hand */
+    virtual void vfunc1C4(igVec4f& color) = 0; /* 0x1C4 getSceneAmbient: copies out the colour 0x1C0 stores */ /* hand */
     virtual void setTexEnable(int unitID, bool enabled) = 0; /* 0x1C8 setTexEnable (hand): texturing on or off for unit unitID, stored in igPsx2VisualContext::_texEnable */ /* hand */
     virtual bool getTexEnable(int unitID) = 0; /* 0x1CC getTexEnable (hand): _texEnable of unit unitID */ /* hand */
     virtual int vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5) = 0; /* 0x1D0 pure (0 in the vtable) */ /* hand */
@@ -215,11 +215,11 @@ public:
     virtual void vfunc2E8(int* x, int* y, int* w, int* h) = 0; /* 0x2E8 */ /* hand */
     virtual void vfunc2EC(IG_GFX_SCISSOR_TYPE type) = 0; /* 0x2EC */ /* hand */
     virtual IG_GFX_SCISSOR_TYPE getScissorType(); /* 0x2F0 */ /* hand */
-    virtual int vfunc2F4() = 0; /* 0x2F4 pure (0 in the vtable); returns a render-list handle */ /* hand */
-    virtual void vfunc2F8(int handle) = 0; /* 0x2F8 */ /* hand */
-    virtual void vfunc2FC(int list) = 0; /* 0x2FC */ /* hand */
-    virtual bool vfunc300() = 0; /* 0x300 */ /* hand */
-    virtual bool vfunc304(int handle) = 0; /* 0x304 placeholder, pure (0 in the vtable) */ /* hand */
+    virtual int vfunc2F4() = 0; /* 0x2F4 createRenderList, pure (0 in the vtable): returns a new render-list handle, the value igGeometrySetAttr keeps in _renderListHandle */ /* hand */
+    virtual void vfunc2F8(int handle) = 0; /* 0x2F8 deleteRenderList: frees render list handle */ /* hand */
+    virtual void vfunc2FC(int list) = 0; /* 0x2FC beginRenderList: what is drawn next is recorded into render list list */ /* hand */
+    virtual bool vfunc300() = 0; /* 0x300 endRenderList: stops the recording; true when it had no errors */ /* hand */
+    virtual bool vfunc304(int handle) = 0; /* 0x304 drawRenderList, pure (0 in the vtable): sends the recorded packets of render list handle */ /* hand */
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 (0x1AEE00); signature from 1027D0's calls of the Psx2 override */ /* hand */
     virtual int getBlendMatricesCount(); /* 0x30C */ /* hand */
     virtual void setMatrixStackDepth(int matrix, int depth) = 0; /* 0x310 setMatrixStackDepth (hand): grows matrix stack matrix to hold depth matrices, pure (0 in the vtable) */ /* hand: signature alch122 */
@@ -284,8 +284,8 @@ public:
     virtual void vfunc3FC() = 0; /* 0x3FC placeholder, pure (0 in the vtable) */ /* hand */
     virtual float vfunc400(int which) = 0; /* 0x400 statistics read-out, pure (0 in the vtable) */ /* hand */
     virtual int vfunc404(int texture, unsigned char* image); /* 0x404, returns 0 here (func_001C94C0); igPsx2: load image data into a texture */ /* hand */
-    virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand */
-    virtual igVertexArray2* vfunc40C(int index); /* 0x40C */ /* hand */
+    virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 setVertexArray2: stores array in _vertexArray2[index] */ /* hand */
+    virtual igVertexArray2* vfunc40C(int index); /* 0x40C getVertexArray2: returns _vertexArray2[index] */ /* hand */
     virtual igMetaObject* vfunc410(int index); /* 0x410 meta of field index: 47 built-in cases by jump table, then the custom list at 0x134 (func_0019EC30) */ /* hand */
     virtual int vfunc414(); /* 0x414 */ /* hand */
     virtual int vfunc418(); /* 0x418 */ /* hand */

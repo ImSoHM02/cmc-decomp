@@ -48,7 +48,7 @@ public:
     virtual void setTimeLong(long time); /* 0x64 override; signature from igTraversal */ /* hand */
     virtual void setVisualContext(igVisualContext* context); /* 0x68 setVisualContext (hand): sets the visual context (0x3C) and builds the default and capability managers for it */ /* hand */
     virtual void setSorter(igSorter* sorter); /* 0x6C setSorter (hand) */ /* hand: sets _sorter */
-    virtual igDisplayListAttr* vfunc70(); /* 0x70 returns the sorter's display list (igSorter 0x54 createOutput with _attrStack; not named, avname12); func_0020EA50 passes it to func_0020DF70 */ /* hand */
+    virtual igDisplayListAttr* vfunc70(); /* 0x70 returns the sorter's display list (createOutput: igSorter's createOutput with the traversal's _attrStack); func_0020EA50 passes it to func_0020DF70 */ /* hand */
     virtual void vfunc58(igNode* node); /* 0x58 */ /* hand */ /* node: alch144 */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void pushTimeLong(long time); /* 0x78 pushTimeLong (hand): pushes time on _timeStack, whose top getTimeLong returns */ /* hand */
