@@ -11,7 +11,7 @@ Phase 0 findings, 2026-11-06: the target binary, prior art, tools and compilers.
 | Size | About 11,200 functions, 2.9 MB of code. The game's own code is about 3,290 functions (1.23 MB); the rest is middleware and libraries. |
 | Language | C++ (MW RTTI and exception strings, vtables), much of the game code written in a C style. |
 | Prior art | No public decomp, disassembly, split or port of this game in any region. Importable: only zlib 1.1.3 and libpng 1.0.8 from upstream source. Nothing public for Alchemy or for Sony SDK 2.7. |
-| Learn from | `kira-502/dotr-decomp` (Konami, CodeWarrior PS2, CC0, fully matched main ELF) and its `decomp-kit`; `dreamingmoths/memory-of-alessa` (Konami, MWCC PS2); `2Tie/mh1j`. |
+| Learn from | `kira-502/dotr-decomp` (Konami, CodeWarrior PS2, CC0, fully matched main ELF) and its `decomp-kit`; `2Tie/mh1j`. Not `dreamingmoths/memory-of-alessa` (Konami, MWCC PS2): since 2026-09-26 that project bars AI agents, so this project neither reads nor uses it. |
 | Compilers | Three toolchains (table below). Game code: a Metrowerks CodeWarrior PS2 build close to 3.0–3.0.3 but **not reproduced by any of the 22 builds on decomp.me**. Alchemy: a CodeWarrior build with the 3.0–3.0.3 shape. Sony SDK: Sony's prebuilt ee-gcc. The `.comment` banner names only the linker. Phase 1 confirms by a fingerprint lane. |
 | Tools | splat 0.50.1 (`ps2`, `MWCCPS2` set by hand), mwccgap, binutils-mips-ps2-decompals v0.10, objdiff 3.8.3, m2c (`mipsee-mwcc-c++`), PCSX2 v2.8.2, mwccps2-debugger (needs a profile for our build). Compilers run natively on Windows with the stub licence DLL. |
 | Symbols | None, in any region or demo. Alchemy's reflection data leaves 457 class names and about 1,260 field names as strings. |
