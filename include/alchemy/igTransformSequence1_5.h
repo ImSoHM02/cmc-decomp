@@ -30,58 +30,58 @@ class igVec3fList;
 class igTransformSequence1_5 : public igTransformSequence {
 public:
     IG_DECLARE_META(igTransformSequence1_5)
-    virtual void readFilePostProcess(); /* hand: alch18 */
-    virtual bool getMatrix(igMatrix44f& m, long time); /* 0x54 */ /* hand: alch9 */
-    virtual bool vfunc5C(igQuaternionf* q, long time); /* 0x5C */ /* hand: alch62, from func_001FDE50 */
-    virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 */ /* hand: alch62, from func_001FDF20 */
-    virtual bool vfunc64(igQuaternionf* q, igVec3f* t, long time); /* 0x64 */ /* hand: alch62, from func_001FDDE0 */
-    virtual bool vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2); /* 0x68 */ /* hand: alch62, from func_001FDEA0 */
-    virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand: toolsfix6 */
-    virtual long vfunc74(); /* 0x74 */ /* hand: alch14 */
-    virtual long vfunc78(); /* 0x78 */ /* hand: alch14 */
-    virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 (igTransformSequence) */ /* hand: rename20 */
-    virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 (igTransformSequence) */ /* hand: rename20 */
-    virtual void vfunc88(int index); /* 0x88: removes key frame index from the lists (alch147) */
-    virtual void vfunc8C(int index); /* 0x8C removes key index from the lists at 0x38, 0x08 and 0x3C */ /* hand: rename32 */
-    virtual void vfunc90(int count); /* 0x90 sets the count of _timeListLong and of each driven channel's list (flag bits 1, 2|4, 8) */ /* hand: rename44 */
-    virtual int vfunc94(); /* 0x94 */ /* hand: alch9 */
-    virtual void vfunc98(int index, const igVec3f& value); /* 0x98 */ /* hand: alch14 */
-    virtual int vfunc9C(); /* 0x9C */ /* hand: alch9 */
-    virtual igVec3f* vfuncA0(int index); /* 0xA0 */ /* hand: alch9 */
-    virtual igVec3fList* getXlateList(); /* 0xA4 */ /* hand: alch14 */
-    virtual void vfuncA8(int index, const igQuaternionf& value); /* 0xA8 */ /* hand: alch14 */
-    virtual igQuaternionf* vfuncAC(int index); /* 0xAC */ /* hand: alch9 */
-    virtual void vfuncB4(int index, const igVec3f& value); /* 0xB4 */ /* hand: alch121 */
-    virtual igQuaternionf* vfuncB8(int index); /* 0xB8 */ /* hand: alch9 */
-    virtual void vfuncBC(int index, const igVec3f& value); /* 0xBC */ /* hand: alch14 */
-    virtual igVec3f* vfuncC0(int index); /* 0xC0 */ /* hand: alch9 */
-    virtual bool vfuncCC(igQuaternionf* q, long time); /* 0xCC */ /* hand: alch62 */
-    virtual bool vfuncD0(igQuaternionf* q, igVec3f* t, long time); /* 0xD0 */ /* hand: alch62 */
-    virtual void vfuncD4(int index, long time); /* 0xD4 */ /* hand: alch14 */
-    virtual long vfuncD8(int index); /* 0xD8 */ /* hand: alch9 */
-    virtual void vfuncDC(int channel, int mode); /* 0xDC channel bit 8/4/2/1 tested against the 0x48 mask; mode 2/3 stored and the channel's igVec3fList made or dropped (alch383) */ /* hand: rename38 */
-    virtual void vfuncE0(unsigned char drivenChannels); /* 0xE0 stores _drivenChannels and makes or drops the channel lists (alch394) */ /* hand: rename41 */
-    virtual int vfuncE4(int channel); /* 0xE4 */ /* hand: alch14 */
-    virtual unsigned char getDrivenChannels(); /* 0xE8 */ /* hand: alch9 */
-    virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out); /* 0xEC sets key index's in and out tangents in the list of the driven channel bit (8/4/2/1) */ /* hand: rename45 */
-    virtual void setKeyframeTimeOffset(long offset); /* 0xF0 */ /* hand: alch9 */
-    virtual long getKeyframeTimeOffset(); /* 0xF4 */ /* hand: alch9 */
-    virtual void setAnimationDuration(long duration); /* 0xF8 */ /* hand: alch9 */
-    virtual long getAnimationDuration(); /* 0xFC */ /* hand: alch14 */
+    virtual void readFilePostProcess(); /* hand */
+    virtual bool getMatrix(igMatrix44f& m, long time); /* 0x54 */ /* hand */
+    virtual bool vfunc5C(igQuaternionf* q, long time); /* 0x5C */ /* hand: from func_001FDE50 */
+    virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 */ /* hand: from func_001FDF20 */
+    virtual bool vfunc64(igQuaternionf* q, igVec3f* t, long time); /* 0x64 */ /* hand: from func_001FDDE0 */
+    virtual bool vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2); /* 0x68 */ /* hand: from func_001FDEA0 */
+    virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand */
+    virtual long vfunc74(); /* 0x74 */ /* hand */
+    virtual long vfunc78(); /* 0x78 */ /* hand */
+    virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 (igTransformSequence) */ /* hand */
+    virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 (igTransformSequence) */ /* hand */
+    virtual void vfunc88(int index); /* 0x88: removes key frame index from the lists (hand) */
+    virtual void vfunc8C(int index); /* 0x8C removes key index from the lists at 0x38, 0x08 and 0x3C */ /* hand */
+    virtual void vfunc90(int count); /* 0x90 sets the count of _timeListLong and of each driven channel's list (flag bits 1, 2|4, 8) */ /* hand */
+    virtual int vfunc94(); /* 0x94 */ /* hand */
+    virtual void vfunc98(int index, const igVec3f& value); /* 0x98 */ /* hand */
+    virtual int vfunc9C(); /* 0x9C */ /* hand */
+    virtual igVec3f* vfuncA0(int index); /* 0xA0 */ /* hand */
+    virtual igVec3fList* getXlateList(); /* 0xA4 */ /* hand */
+    virtual void vfuncA8(int index, const igQuaternionf& value); /* 0xA8 */ /* hand */
+    virtual igQuaternionf* vfuncAC(int index); /* 0xAC */ /* hand */
+    virtual void vfuncB4(int index, const igVec3f& value); /* 0xB4 */ /* hand */
+    virtual igQuaternionf* vfuncB8(int index); /* 0xB8 */ /* hand */
+    virtual void vfuncBC(int index, const igVec3f& value); /* 0xBC */ /* hand */
+    virtual igVec3f* vfuncC0(int index); /* 0xC0 */ /* hand */
+    virtual bool vfuncCC(igQuaternionf* q, long time); /* 0xCC */ /* hand */
+    virtual bool vfuncD0(igQuaternionf* q, igVec3f* t, long time); /* 0xD0 */ /* hand */
+    virtual void vfuncD4(int index, long time); /* 0xD4 */ /* hand */
+    virtual long vfuncD8(int index); /* 0xD8 */ /* hand */
+    virtual void vfuncDC(int channel, int mode); /* 0xDC channel bit 8/4/2/1 tested against the 0x48 mask; mode 2/3 stored and the channel's igVec3fList made or dropped (hand) */ /* hand */
+    virtual void vfuncE0(unsigned char drivenChannels); /* 0xE0 stores _drivenChannels and makes or drops the channel lists (hand) */ /* hand */
+    virtual int vfuncE4(int channel); /* 0xE4 */ /* hand */
+    virtual unsigned char getDrivenChannels(); /* 0xE8 */ /* hand */
+    virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out); /* 0xEC sets key index's in and out tangents in the list of the driven channel bit (8/4/2/1) */ /* hand */
+    virtual void setKeyframeTimeOffset(long offset); /* 0xF0 */ /* hand */
+    virtual long getKeyframeTimeOffset(); /* 0xF4 */ /* hand */
+    virtual void setAnimationDuration(long duration); /* 0xF8 */ /* hand */
+    virtual long getAnimationDuration(); /* 0xFC */ /* hand */
     virtual void vfunc100(); /* 0x100 placeholder, signature unknown */
-    virtual void vfunc104(); /* 0x104 */ /* hand: alch9 */
-    virtual void vfunc108(); /* 0x108 */ /* hand: alch9 */
-    virtual int vfunc10C(); /* 0x10C */ /* hand: alch9 */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
-    igRef<igLongList> _timeListLong; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igVec3fList> _interpolationDataTranslation; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igVec3fList> _interpolationDataRotation; /* 0x40 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igVec3fList> _interpolationDataScale; /* 0x44 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void vfunc104(); /* 0x104 */ /* hand */
+    virtual void vfunc108(); /* 0x108 */ /* hand */
+    virtual int vfunc10C(); /* 0x10C */ /* hand */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand */
+    igRef<igLongList> _timeListLong; /* 0x38 igObjectRefMetaField (hand: counted reference) */
+    igRef<igVec3fList> _interpolationDataTranslation; /* 0x3C igObjectRefMetaField (hand: counted reference) */
+    igRef<igVec3fList> _interpolationDataRotation; /* 0x40 igObjectRefMetaField (hand: counted reference) */
+    igRef<igVec3fList> _interpolationDataScale; /* 0x44 igObjectRefMetaField (hand: counted reference) */
     unsigned char _drivenChannels; /* 0x48 igUnsignedCharMetaField */
     unsigned char _interpolationMethod[3]; /* 0x49 igUnsignedCharArrayMetaField */
     long _keyframeTimeOffset; /* 0x50 igLongMetaField */
     long _animationDuration; /* 0x58 igLongMetaField */
-    igRef<igCompressedTransformSequence1_5Data> _compressedDataObject; /* 0x60 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igCompressedTransformSequence1_5Data> _compressedDataObject; /* 0x60 igObjectRefMetaField (hand: counted reference) */
     unsigned char _pad64[0x4]; /* 0x64 not in the metadata */
 };
 

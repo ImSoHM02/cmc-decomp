@@ -27,25 +27,25 @@ class igIGBFile : public igDirectory {
 public:
     IG_DECLARE_META(igIGBFile)
     virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */
-    virtual void setCurrentPlace(char* place); /* 0x60 setCurrentPlace (avname10): moves the current buffer place (the read chunk when reading, _objectBufferPlace when writing) (alch125) */
-    virtual char* getCurrentPlace(); /* 0x64 getCurrentPlace (avname10): the current buffer place, in the read chunk when reading, else _objectBufferPlace */ /* hand: alch64 */
-    virtual int vfunc68(const char* fileName); /* 0x68 write the named file: _count on success, 0 on a failure (alch390) */ /* hand: rename39 */
-    virtual int readFile(const char* fileName); /* 0x6C read the named file: _count on success, func_0014BC00's -1 on each failure */ /* hand: rename34 */
-    virtual igResult vfunc70(); /* 0x70: post-processes the read file */ /* hand: alch93 */
-    virtual igResult vfunc74(); /* 0x74: post-processes the external IGB files, then this one (alch448) */
-    virtual igResult vfunc78(); /* 0x78: makes the directory concrete */ /* hand: alch80 */
-    virtual igResult vfunc7C(); /* 0x7C */ /* hand: alch93 */
-    virtual int vfunc80(); /* 0x80 returns 1 (calls each igDirEntry's 0x94 with the file) */ /* hand: rename25 */
-    virtual void deallocateFields(); /* 0C: func_0014B660 (vtab2) */
+    virtual void setCurrentPlace(char* place); /* 0x60 setCurrentPlace (hand): moves the current buffer place (the read chunk when reading, _objectBufferPlace when writing) (hand) */
+    virtual char* getCurrentPlace(); /* 0x64 getCurrentPlace (hand): the current buffer place, in the read chunk when reading, else _objectBufferPlace */ /* hand */
+    virtual int vfunc68(const char* fileName); /* 0x68 write the named file: _count on success, 0 on a failure (hand) */ /* hand */
+    virtual int readFile(const char* fileName); /* 0x6C read the named file: _count on success, func_0014BC00's -1 on each failure */ /* hand */
+    virtual igResult vfunc70(); /* 0x70: post-processes the read file */ /* hand */
+    virtual igResult vfunc74(); /* 0x74: post-processes the external IGB files, then this one (hand) */
+    virtual igResult vfunc78(); /* 0x78: makes the directory concrete */ /* hand */
+    virtual igResult vfunc7C(); /* 0x7C */ /* hand */
+    virtual int vfunc80(); /* 0x80 returns 1 (calls each igDirEntry's 0x94 with the file) */ /* hand */
+    virtual void deallocateFields(); /* 0C: func_0014B660 (hand) */
     int _majorVersion; /* 0x44 igIntMetaField */
     int _minorVersion; /* 0x48 igIntMetaField */
     int _chunkPlace; /* 0x4C igIntMetaField */
     int _bufferPlace; /* 0x50 igIntMetaField */
     int _bufferSize; /* 0x54 igIntMetaField */
-    igRef<igObjectList> _entryPool; /* 0x58 igObjectRefMetaField (hand: ctor7, counted reference) */
+    igRef<igObjectList> _entryPool; /* 0x58 igObjectRefMetaField (hand: counted reference) */
     int _magicCookie; /* 0x5C igIntMetaField */
     int _magicVersion; /* 0x60 igIntMetaField */
-    igRef<igFile> _file; /* 0x64 igObjectRefMetaField */ /* hand: sig11, counted reference (func_00146750) */
+    igRef<igFile> _file; /* 0x64 igObjectRefMetaField */ /* hand: counted reference (func_00146750) */
     bool _hasTemplates; /* 0x68 igBoolMetaField */
     int _entryCount; /* 0x6C igIntMetaField */
     int _indexBufferSize; /* 0x70 igIntMetaField */
@@ -66,12 +66,12 @@ public:
     char* _dirBuf; /* 0xAC igMemoryRefMetaField of igCharMetaField */
     char* _objBuf; /* 0xB0 igMemoryRefMetaField of igCharMetaField */
     char* _mfBuf; /* 0xB4 igMemoryRefMetaField of igCharMetaField */
-    igRef<igMetaFieldList> _metaFieldListInFile; /* 0xB8 igObjectRefMetaField (hand: ctor7, counted reference) */
-    igRef<igMetaObjectList> _metaObjectListInFile; /* 0xBC igObjectRefMetaField (hand: ctor7, counted reference) */
+    igRef<igMetaFieldList> _metaFieldListInFile; /* 0xB8 igObjectRefMetaField (hand: counted reference) */
+    igRef<igMetaObjectList> _metaObjectListInFile; /* 0xBC igObjectRefMetaField (hand: counted reference) */
     int _autoOpened; /* 0xC0 igIntMetaField */
     char* _basePath; /* 0xC4 igMemoryRefMetaField of igCharMetaField */
-    igRef<igMetaField> imf; /* 0xC8 igObjectRefMetaField (hand: ctor7, counted reference) */
-    igRef<igMetaField> smf; /* 0xCC igObjectRefMetaField (hand: ctor7, counted reference) */
+    igRef<igMetaField> imf; /* 0xC8 igObjectRefMetaField (hand: counted reference) */
+    igRef<igMetaField> smf; /* 0xCC igObjectRefMetaField (hand: counted reference) */
     bool _hasInfo; /* 0xD0 igBoolMetaField */
     bool _hasExternal; /* 0xD1 igBoolMetaField */
     bool _sharedEntries; /* 0xD2 igBoolMetaField */
@@ -80,10 +80,10 @@ public:
     int _infoListPlace; /* 0xD8 igIntMetaField */
     char* _externalDirectoryBuffer; /* 0xDC igMemoryRefMetaField of igCharMetaField */
     int _externalDirectoryBufferSize; /* 0xE0 igIntMetaField */
-    igStringRef _previousResourceFilePath; /* 0xE4 igStringMetaField (hand: ctor7, counted string) */
+    igStringRef _previousResourceFilePath; /* 0xE4 igStringMetaField (hand: counted string) */
     char* _alignmentBuffer; /* 0xE8 igMemoryRefMetaField of igCharMetaField */
     int _alignmentBufferSize; /* 0xEC igIntMetaField */
-    igRef<igIntList> _alignmentListInFile; /* 0xF0 igObjectRefMetaField (hand: ctor7, counted reference) */
+    igRef<igIntList> _alignmentListInFile; /* 0xF0 igObjectRefMetaField (hand: counted reference) */
     int _alignmentCount; /* 0xF4 igIntMetaField */
     char* _objectBufferPlace; /* 0xF8 igMemoryRefMetaField of igCharMetaField */
     int _memoryBufferPlace; /* 0xFC igIntMetaField */
@@ -95,10 +95,10 @@ public:
     bool _autoReadFilePostProcessState; /* 0x111 igBoolMetaField */
     bool _autoWriteFilePostProcessState; /* 0x112 igBoolMetaField */
     bool _readFilePostProcessedState; /* 0x113 igBoolMetaField */
-    igRef<igMemoryPool> _temporaryMemoryPool; /* 0x114 igObjectRefMetaField (hand: ctor7, counted reference) */
-    igRef<igMemoryPool> _dataMemoryPool; /* 0x118 igObjectRefMetaField (hand: ctor7, counted reference) */
-    igRef<igMemoryPool> _objectMemoryPool; /* 0x11C igObjectRefMetaField (hand: ctor7, counted reference) */
-    /* hand: alch356. Pool setters as igResource's (sig31): in func_00168720 the object is the
+    igRef<igMemoryPool> _temporaryMemoryPool; /* 0x114 igObjectRefMetaField (hand: counted reference) */
+    igRef<igMemoryPool> _dataMemoryPool; /* 0x118 igObjectRefMetaField (hand: counted reference) */
+    igRef<igMemoryPool> _objectMemoryPool; /* 0x11C igObjectRefMetaField (hand: counted reference) */
+    /* hand. Pool setters as igResource's (sig31): in func_00168720 the object is the
        base of every access (an igRef assignment addresses the member instead). */
     void setTemporaryMemoryPool(igMemoryPool* pool) {
         if (pool) {

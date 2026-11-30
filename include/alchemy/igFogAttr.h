@@ -13,9 +13,9 @@
 class igFogAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igFogAttr)
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    void setRange(float nearVal, float farVal) { _nearVal = nearVal; _farVal = farVal; } /* hand: rename49 (0x379400, 0x3794F0 load both values before the stores) */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    void setRange(float nearVal, float farVal) { _nearVal = nearVal; _farVal = farVal; } /* hand (0x379400, 0x3794F0 load both values before the stores) */
     IG_GFX_FOG_MODE _mode; /* 0x0C igEnumMetaField enum IG_GFX_FOG_MODE */
     float _nearVal; /* 0x10 igFloatMetaField */
     float _farVal; /* 0x14 igFloatMetaField */

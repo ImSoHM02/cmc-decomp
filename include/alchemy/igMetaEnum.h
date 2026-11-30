@@ -16,9 +16,9 @@ class igStringRefList;
 class igMetaEnum : public igObject {
 public:
     IG_DECLARE_META(igMetaEnum)
-    igStringRef _name; /* 0x08 igStringMetaField (hand: twins1, counted string) */
-    igRef<igStringRefList> _names; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igIntList> _values; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igStringRef _name; /* 0x08 igStringMetaField (hand: counted string) */
+    igRef<igStringRefList> _names; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    igRef<igIntList> _values; /* 0x10 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

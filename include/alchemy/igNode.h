@@ -7,7 +7,7 @@
 
 class igNonRefCountedNodeList;
 class igVolume;
-class igGroup; /* hand: rename45 */
+class igGroup; /* hand */
 
 /* igNode: meta 0x00472DF0, size 0x1C, registered by func_001E8DE0.
    vtable 0x00469800 (31 slots; from factory + getMeta slot).
@@ -21,24 +21,24 @@ class igGroup; /* hand: rename45 */
 class igNode : public igNamedObject {
 public:
     IG_DECLARE_META(igNode)
-    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch14 */
-    virtual void tearDown(); /* 0x24 */ /* hand: alch9 */
-    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    virtual int getParentCount(); /* 0x54 */ /* hand: alch9 */
-    virtual igNode* getParent(int index); /* 0x58 */ /* hand: alch9 */
-    virtual bool hasChildren(); /* 0x5C whether the node has children (igGroup: _childList not empty) */ /* hand: alch9 */
-    virtual bool vfunc60(); /* 0x60 true when the node has at most one parent (igGroup also asks every child; igTransform asks its transform source's 0x6C; igCamera, igActor and igBillboard return false); open: no caller read yet, possibly whether slot 0x64 may bake a matrix into it */ /* hand: alch9 */
-    virtual void applyMatrix(const igMatrix44f* m); /* 0x64 bakes the matrix into what the node holds (igGroup recurses, igGeometry its vertices, igLightSet its lights, igTransform its _m) */ /* hand: alch9 */
-    virtual void setFlagBits(int flags, bool on); /* 0x68 sets (on) or clears the given _flags bits */ /* hand: alch9 */
-    virtual void setFlags(int arg); /* 0x6C */ /* hand: alch14 */
-    virtual int getDefaultFlags(); /* 0x70 the _flags bits slot 0x20 turns on in a new node */ /* hand: alch14 */
-    virtual void vfunc74(); /* 0x74 empty here; igAttrSet, igGeometry, igLightSet and igShader free what their attributes hold in the visual context (igAttr 0x68), igTransform has its transform source drop its state (0x7C) and resets _m; igCompiledGraph drops its compiled lists, igShader2 and igEnvironmentMapShader2 mark themselves unconfigured, igMultiTextureShader and igPlanarShadowShader empty their per-pass lists. Callers (avname7): the compile traversal before recompiling an igCompiledGraph, igShader2's setUp, igShaderFactory after building a shader, the game on a light's transform. One role in every override (drop what was derived from the node so it is rebuilt), but no name in the binary: left unnamed */ /* hand: alch9 */
-    virtual void vfunc78(igGroup* group); /* 0x78 puts group between the node and each parent (the parent's child slot gets group, then the node becomes group's child) */ /* hand: rename45 */
-    virtual bool addParent(igNode* parent); /* 0x7C */ /* hand: alch9 */
-    virtual bool removeParent(igNode* parent); /* 0x80 */ /* hand: alch9 */
-    igRef<igVolume> _bound; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igNonRefCountedNodeList> _parentList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void tearDown(); /* 0x24 */ /* hand */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand */
+    virtual int getParentCount(); /* 0x54 */ /* hand */
+    virtual igNode* getParent(int index); /* 0x58 */ /* hand */
+    virtual bool hasChildren(); /* 0x5C whether the node has children (igGroup: _childList not empty) */ /* hand */
+    virtual bool vfunc60(); /* 0x60 true when the node has at most one parent (igGroup also asks every child; igTransform asks its transform source's 0x6C; igCamera, igActor and igBillboard return false); open: no caller read yet, possibly whether slot 0x64 may bake a matrix into it */ /* hand */
+    virtual void applyMatrix(const igMatrix44f* m); /* 0x64 bakes the matrix into what the node holds (igGroup recurses, igGeometry its vertices, igLightSet its lights, igTransform its _m) */ /* hand */
+    virtual void setFlagBits(int flags, bool on); /* 0x68 sets (on) or clears the given _flags bits */ /* hand */
+    virtual void setFlags(int arg); /* 0x6C */ /* hand */
+    virtual int getDefaultFlags(); /* 0x70 the _flags bits slot 0x20 turns on in a new node */ /* hand */
+    virtual void vfunc74(); /* 0x74 empty here; igAttrSet, igGeometry, igLightSet and igShader free what their attributes hold in the visual context (igAttr 0x68), igTransform has its transform source drop its state (0x7C) and resets _m; igCompiledGraph drops its compiled lists, igShader2 and igEnvironmentMapShader2 mark themselves unconfigured, igMultiTextureShader and igPlanarShadowShader empty their per-pass lists. Callers (hand): the compile traversal before recompiling an igCompiledGraph, igShader2's setUp, igShaderFactory after building a shader, the game on a light's transform. One role in every override (drop what was derived from the node so it is rebuilt), but no name in the binary: left unnamed */ /* hand */
+    virtual void vfunc78(igGroup* group); /* 0x78 puts group between the node and each parent (the parent's child slot gets group, then the node becomes group's child) */ /* hand */
+    virtual bool addParent(igNode* parent); /* 0x7C */ /* hand */
+    virtual bool removeParent(igNode* parent); /* 0x80 */ /* hand */
+    igRef<igVolume> _bound; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    igRef<igNonRefCountedNodeList> _parentList; /* 0x10 igObjectRefMetaField (hand: counted reference) */
     int _flags; /* 0x14 igIntMetaField */
     int _handle; /* 0x18 igIntMetaField */
 };

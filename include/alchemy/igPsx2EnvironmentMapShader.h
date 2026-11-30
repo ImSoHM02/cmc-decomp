@@ -19,18 +19,18 @@ class igTexGenMatrixAttr;
 class igPsx2EnvironmentMapShader : public igEnvironmentMapShader2 {
 public:
     IG_DECLARE_META(igPsx2EnvironmentMapShader)
-    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
-    virtual void vfuncB0(int mode); /* 0xB0 */ /* hand: alch14 */
+    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
+    virtual void vfuncB0(int mode); /* 0xB0 */ /* hand */
     virtual void tearDown(); /* 0x24 override; signature from igGroup */
-    virtual void vfuncBC(igCapabilityManager* manager); /* hand: rename41 */ /* BC: func_00235200 (vtab2) */
-    virtual void vfuncC0(); /* C0: func_00235850 (vtab2) */
-    virtual void vfuncC4(igCapabilityManager* manager); /* hand: rename41 */ /* C4: func_00235B40 (vtab2) */
-    virtual void vfuncC8(igCapabilityManager* manager); /* hand: rename41 */ /* C8: func_00235D20 (vtab2) */
-    virtual void vfuncAC(igTraversal* traversal); /* 0xAC */ /* hand: sig12, copies the traversal matrix at 0xA4 with the translation row reset to (0,0,0,1) into _envMapTexGenMatrix (slot 0x78) */
-    virtual void vfuncB8(igCapabilityManager* manager); /* hand: rename41 */ /* B8: func_00235EA0 (vtab2) */
-    igRef<igBlendFunctionAttr> _envMapBlendFunc; /* 0x70 igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igTexGenMatrixAttr> _envMapTexGenMatrix; /* 0x74 igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igMultiPassStateAttr> _multiPassEnable; /* 0x78 igObjectRefMetaField (hand: ctor3, counted reference) */
+    virtual void vfuncBC(igCapabilityManager* manager); /* hand */ /* BC: func_00235200 (hand) */
+    virtual void vfuncC0(); /* C0: func_00235850 (hand) */
+    virtual void vfuncC4(igCapabilityManager* manager); /* hand */ /* C4: func_00235B40 (hand) */
+    virtual void vfuncC8(igCapabilityManager* manager); /* hand */ /* C8: func_00235D20 (hand) */
+    virtual void vfuncAC(igTraversal* traversal); /* 0xAC */ /* hand: copies the traversal matrix at 0xA4 with the translation row reset to (0,0,0,1) into _envMapTexGenMatrix (slot 0x78) */
+    virtual void vfuncB8(igCapabilityManager* manager); /* hand */ /* B8: func_00235EA0 (hand) */
+    igRef<igBlendFunctionAttr> _envMapBlendFunc; /* 0x70 igObjectRefMetaField (hand: counted reference) */
+    igRef<igTexGenMatrixAttr> _envMapTexGenMatrix; /* 0x74 igObjectRefMetaField (hand: counted reference) */
+    igRef<igMultiPassStateAttr> _multiPassEnable; /* 0x78 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

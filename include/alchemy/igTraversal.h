@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
-class igNode; /* hand: igref1 */
+class igNode; /* hand */
 class igTraversalFunctionList;
 
 /* igTraversal: meta 0x004727D0, size 0x20, registered by func_001DE160.
@@ -17,17 +17,17 @@ class igTraversalFunctionList;
 class igTraversal : public igObject {
 public:
     IG_DECLARE_META(igTraversal)
-    virtual void vfunc54(igNode* node); /* 0x54: apply passes its node before func_0022EA60 */ /* hand: alch332 */
-    virtual void vfunc58(igNode* node); /* 0x58: apply passes its node (alch144) */
-    virtual void apply(igNode* node); /* 0x5C */ /* hand: igref1 */
-    virtual long getTimeLong(); /* 0x60 */ /* hand: alch9; avname5: the time, user time (_timeLong) or the global timer's; setTimeLong's getter */
-    virtual void setTimeLong(long time); /* 0x64 */ /* hand: alch9 */
-    virtual void setUp(int arg); /* 20: func_0022E920 (vtab1) */
+    virtual void vfunc54(igNode* node); /* 0x54: apply passes its node before func_0022EA60 */ /* hand */
+    virtual void vfunc58(igNode* node); /* 0x58: apply passes its node (hand) */
+    virtual void apply(igNode* node); /* 0x5C */ /* hand */
+    virtual long getTimeLong(); /* 0x60 */ /* hand: the time, user time (_timeLong) or the global timer's; setTimeLong's getter */
+    virtual void setTimeLong(long time); /* 0x64 */ /* hand */
+    virtual void setUp(int arg); /* 20: func_0022E920 (hand) */
     bool _nodeSelectProcEnabled; /* 0x08 igBoolMetaField */
     void* _nodeSelectProc; /* 0x0C igRawRefMetaField */
     long _timeLong; /* 0x10 igLongMetaField */
     bool _userTimeState; /* 0x18 igBoolMetaField */
-    igRef<igTraversalFunctionList> _travProcs; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igTraversalFunctionList> _travProcs; /* 0x1C igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

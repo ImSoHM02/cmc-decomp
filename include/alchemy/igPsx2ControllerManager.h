@@ -10,21 +10,21 @@
    Slots this class sets (offset: function):
      0x24: func_001907C0  0x50: func_00190E80  0x58: func_00190380  0x5C: func_00190790
 */
-class igWindow; /* hand: alch2 */
+class igWindow; /* hand */
 
 class igPsx2ControllerManager : public igControllerManager {
 public:
-    IG_DECLARE_META(igPsx2ControllerManager) /* hand edit, alch1 */
-    static igMetaEnum* getMultitapPortMetaEnum(); /* hand edit, alch1 */
+    IG_DECLARE_META(igPsx2ControllerManager) /* hand edit */
+    static igMetaEnum* getMultitapPortMetaEnum(); /* hand edit */
     enum MultitapPort { /* getMetaEnum func_0018EA70 */
         NONE = 0,
         PORT0 = 1,
         PORT1 = 2,
         ALL = 65535,
     };
-    void tearDown(); /* 0x24 igObject's: clears the file's initialised flag of a valid manager */ /* hand: alch2 */
-    virtual void init(igWindow* window); /* 0x58: loads the IRXs, opens the multitap and every pad port */ /* hand: alch2 */
-    virtual int getMaxControllers(); /* 0x5C: 2, 5 with one multitap, 8 with both */ /* hand: alch2 */
+    void tearDown(); /* 0x24 igObject's: clears the file's initialised flag of a valid manager */ /* hand */
+    virtual void init(igWindow* window); /* 0x58: loads the IRXs, opens the multitap and every pad port */ /* hand */
+    virtual int getMaxControllers(); /* 0x5C: 2, 5 with one multitap, 8 with both */ /* hand */
     MultitapPort _multitap; /* 0x0C igEnumMetaField enum MultitapPort */
     bool _validControllerManager; /* 0x10 igBoolMetaField */
     bool _loadIRXs; /* 0x11 igBoolMetaField */

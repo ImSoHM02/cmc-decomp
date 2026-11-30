@@ -17,14 +17,14 @@ class igMatrixObjectList;
 class igVertexBlendMatrixListAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igVertexBlendMatrixListAttr)
-    virtual void destruct(); /* 0x2C */ /* hand: alch12 */
-    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void destruct(); /* 0x2C */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
     bool _isSkeletonTransformIdentity; /* 0x0C igBoolMetaField */
     bool _isSkeletonTransformSet; /* 0x0D igBoolMetaField */
     void* _matrixCache; /* 0x10 igRawRefMetaField */
     int _currentMatrixCount; /* 0x14 igIntMetaField */
-    igRef<igMatrixObjectList> _matrixList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMatrixObjectList> _matrixList; /* 0x18 igObjectRefMetaField (hand: counted reference) */
     igMatrix44f _skeletonTransform; /* 0x1C igMatrix44fMetaField */
     igMatrix44f _skeletonInverseTransform; /* 0x5C igMatrix44fMetaField */
 };

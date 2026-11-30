@@ -17,13 +17,13 @@ class igVisualContext;
 class igRenderListAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igRenderListAttr)
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void destruct(); /* 0x2C */ /* hand: alch5 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void destruct(); /* 0x2C */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
     virtual void releaseContextData(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc78(igVisualContext* vc); /* 0x78: _vc = vc */ /* hand: alch54 */
+    virtual void vfunc78(igVisualContext* vc); /* 0x78: _vc = vc */ /* hand */
     int _handle; /* 0x0C igIntMetaField */
-    igRef<igVisualContext> _vc; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVisualContext> _vc; /* 0x10 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

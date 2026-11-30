@@ -13,9 +13,9 @@
 class igModelViewMatrixAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igModelViewMatrixAttr)
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void setM(const igMatrix44f& m); /* 0x78 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    virtual void setM(const igMatrix44f& m); /* 0x78 */ /* hand */
     igMatrix44f _m; /* 0x0C igMatrix44fMetaField */
 };
 

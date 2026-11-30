@@ -17,14 +17,14 @@ class igStringObjList;
 class igRegistry : public igObject {
 public:
     IG_DECLARE_META(igRegistry)
-    virtual void construct(); /* 28: func_00165810 (vtab1) */
-    igRef<igRegistryValueList> _valueTable; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igFile> _registryFile; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringObjList> _additionalSectionNames; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void construct(); /* 28: func_00165810 (hand) */
+    igRef<igRegistryValueList> _valueTable; /* 0x08 igObjectRefMetaField (hand: counted reference) */
+    igRef<igFile> _registryFile; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringObjList> _additionalSectionNames; /* 0x10 igObjectRefMetaField (hand: counted reference) */
     bool _showQueries; /* 0x14 igBoolMetaField */
     bool _valueNameCaseSensitive; /* 0x15 igBoolMetaField */
     unsigned char _pad16[0x2]; /* 0x16 not in the metadata */
-    /* hand: alch400. The registry file setter as func_00135790 inlines it (the registry is the
+    /* hand. The registry file setter as func_00135790 inlines it (the registry is the
        base of every access, as igResource's pool setters). */
     inline void setRegistryFile(igFile* file); /* defined in alchemy_1169E0.c, where igFile is complete */
 };

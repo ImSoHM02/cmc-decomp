@@ -15,9 +15,9 @@ class igShaderFactoryList;
 class igShaderInfo : public igInfo {
 public:
     IG_DECLARE_META(igShaderInfo)
-    virtual bool vfunc54(igIGBFile* file, igObject* object); /* 54: func_00227060 (vtab2) */ /* hand: sig15 */
-    virtual igObject* findObject(const char* name); /* 58: func_00227140 (vtab2) (alch139) */
-    igRef<igShaderFactoryList> _factoryList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual bool vfunc54(igIGBFile* file, igObject* object); /* 54: func_00227060 (hand) */ /* hand */
+    virtual igObject* findObject(const char* name); /* 58: func_00227140 (hand) (hand) */
+    igRef<igShaderFactoryList> _factoryList; /* 0x14 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

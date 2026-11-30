@@ -20,46 +20,46 @@ public:
     virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 */ /* vtab7: in both vtables */
     virtual bool vfunc5C(igQuaternionf* q, long time) = 0; /* 0x5C, 0 in the vtable */ /* vtab7 */
     virtual bool vfunc64(igQuaternionf* q, igVec3f* t, long time) = 0; /* 0x64, 0 in the vtable */ /* vtab7 */
-    virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand: toolsfix6 */
-    virtual void applyMatrix(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand: toolsfix6 */
-    virtual void vfunc7C(); /* 0x7C override; signature from igTransformSource */ /* hand: toolsfix6 */
-    virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 key frame set, from vfunc70 */ /* hand: toolsfix4, rename20 */
-    virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 key frame get, from vfunc70 */ /* hand: toolsfix4, rename20 */
-    virtual void vfunc88(int index) = 0; /* 0x88 pure (0 in the vtable); index from igTransformSequence1_5 (alch147) */ /* hand: toolsfix4 */
-    virtual void vfunc8C(int index) = 0; /* 0x8C pure (0 in the vtable): removes key index (igTransformSequence1_5) */ /* hand: toolsfix4, rename32 */
-    virtual void vfunc90(int count) = 0; /* 0x90 pure (0 in the vtable): sets the key lists' counts (igTransformSequence1_5) */ /* hand: toolsfix4, rename44 */
-    virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch9 */
-    virtual void vfunc98(int index, const igVec3f& value) = 0; /* 0x98 */ /* hand: alch14 */
-    virtual int vfunc9C() = 0; /* 0x9C */ /* hand: alch9 */
-    virtual igVec3f* vfuncA0(int index) = 0; /* 0xA0 */ /* hand: alch9 */
-    virtual igVec3fList* getXlateList() = 0; /* 0xA4 */ /* hand: alch14 */
-    virtual void vfuncA8(int index, const igQuaternionf& value) = 0; /* 0xA8 */ /* hand: alch14 */
-    virtual igQuaternionf* vfuncAC(int index) = 0; /* 0xAC */ /* hand: alch9 */
-    virtual igQuaternionfList* getQuatList(); /* 0xB0 */ /* hand: alch14 */
-    virtual void vfuncB4(int index, const igVec3f& value) = 0; /* 0xB4, pure (0 in the vtable) */ /* hand: toolsfix4; signature alch121, from igTransformSequence1_5 */
-    virtual igQuaternionf* vfuncB8(int index) = 0; /* 0xB8 */ /* hand: alch9 */
-    virtual void vfuncBC(int index, const igVec3f& value) = 0; /* 0xBC */ /* hand: alch14 */
-    virtual igVec3f* vfuncC0(int index) = 0; /* 0xC0 */ /* hand: alch9 */
-    virtual igVec3fList* getScaleList(); /* 0xC4 */ /* hand: alch14 */
-    virtual void setUniformTimeEnabled(bool uniformTimeEnabled); /* 0xC8 */ /* hand: alch9 */
-    virtual bool vfuncCC(igQuaternionf* q, long time); /* 0xCC */ /* hand: alch62 */
-    virtual bool vfuncD0(igQuaternionf* q, igVec3f* t, long time); /* 0xD0 */ /* hand: alch62 */
-    virtual void vfuncD4(int index, long time) = 0; /* 0xD4 */ /* hand: alch14 */
-    virtual long vfuncD8(int index) = 0; /* 0xD8 */ /* hand: alch9 */
-    virtual void vfuncDC(int channel, int mode) = 0; /* 0xDC pure (0 in the vtable): a driven channel's interpolation mode (igTransformSequence1_5) */ /* hand: toolsfix4, rename38 */
-    virtual void vfuncE0(unsigned char drivenChannels) = 0; /* 0xE0 pure (0 in the vtable): sets the driven-channel mask (igTransformSequence1_5) */ /* hand: toolsfix4, rename41 */
-    virtual int vfuncE4(int channel) = 0; /* 0xE4 */ /* hand: alch14 */
-    virtual unsigned char getDrivenChannels() = 0; /* 0xE8 */ /* hand: alch9 */
-    virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out) = 0; /* 0xEC pure (0 in the vtable): sets a key's in and out tangents (igTransformSequence1_5) */ /* hand: toolsfix4, rename45 */
-    virtual void setKeyframeTimeOffset(long offset) = 0; /* 0xF0 */ /* hand: alch9 */
-    virtual long getKeyframeTimeOffset() = 0; /* 0xF4 */ /* hand: alch9 */
-    virtual void setAnimationDuration(long duration) = 0; /* 0xF8 */ /* hand: alch9 */
-    virtual long getAnimationDuration() = 0; /* 0xFC */ /* hand: alch14 */
-    virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 60: func_00237630 (vtab2) */ /* hand: alch62 */
-    igRef<igVec3fList> _xlateList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igQuaternionfList> _quatList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igVec3fList> _scaleList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igDoubleList> _timeList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand */
+    virtual void applyMatrix(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand */
+    virtual void vfunc7C(); /* 0x7C override; signature from igTransformSource */ /* hand */
+    virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 key frame set, from vfunc70 */ /* hand */
+    virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 key frame get, from vfunc70 */ /* hand */
+    virtual void vfunc88(int index) = 0; /* 0x88 pure (0 in the vtable); index from igTransformSequence1_5 (hand) */ /* hand */
+    virtual void vfunc8C(int index) = 0; /* 0x8C pure (0 in the vtable): removes key index (igTransformSequence1_5) */ /* hand */
+    virtual void vfunc90(int count) = 0; /* 0x90 pure (0 in the vtable): sets the key lists' counts (igTransformSequence1_5) */ /* hand */
+    virtual int vfunc94() = 0; /* 0x94 */ /* hand */
+    virtual void vfunc98(int index, const igVec3f& value) = 0; /* 0x98 */ /* hand */
+    virtual int vfunc9C() = 0; /* 0x9C */ /* hand */
+    virtual igVec3f* vfuncA0(int index) = 0; /* 0xA0 */ /* hand */
+    virtual igVec3fList* getXlateList() = 0; /* 0xA4 */ /* hand */
+    virtual void vfuncA8(int index, const igQuaternionf& value) = 0; /* 0xA8 */ /* hand */
+    virtual igQuaternionf* vfuncAC(int index) = 0; /* 0xAC */ /* hand */
+    virtual igQuaternionfList* getQuatList(); /* 0xB0 */ /* hand */
+    virtual void vfuncB4(int index, const igVec3f& value) = 0; /* 0xB4, pure (0 in the vtable) */ /* hand: signature alch121, from igTransformSequence1_5 */
+    virtual igQuaternionf* vfuncB8(int index) = 0; /* 0xB8 */ /* hand */
+    virtual void vfuncBC(int index, const igVec3f& value) = 0; /* 0xBC */ /* hand */
+    virtual igVec3f* vfuncC0(int index) = 0; /* 0xC0 */ /* hand */
+    virtual igVec3fList* getScaleList(); /* 0xC4 */ /* hand */
+    virtual void setUniformTimeEnabled(bool uniformTimeEnabled); /* 0xC8 */ /* hand */
+    virtual bool vfuncCC(igQuaternionf* q, long time); /* 0xCC */ /* hand */
+    virtual bool vfuncD0(igQuaternionf* q, igVec3f* t, long time); /* 0xD0 */ /* hand */
+    virtual void vfuncD4(int index, long time) = 0; /* 0xD4 */ /* hand */
+    virtual long vfuncD8(int index) = 0; /* 0xD8 */ /* hand */
+    virtual void vfuncDC(int channel, int mode) = 0; /* 0xDC pure (0 in the vtable): a driven channel's interpolation mode (igTransformSequence1_5) */ /* hand */
+    virtual void vfuncE0(unsigned char drivenChannels) = 0; /* 0xE0 pure (0 in the vtable): sets the driven-channel mask (igTransformSequence1_5) */ /* hand */
+    virtual int vfuncE4(int channel) = 0; /* 0xE4 */ /* hand */
+    virtual unsigned char getDrivenChannels() = 0; /* 0xE8 */ /* hand */
+    virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out) = 0; /* 0xEC pure (0 in the vtable): sets a key's in and out tangents (igTransformSequence1_5) */ /* hand */
+    virtual void setKeyframeTimeOffset(long offset) = 0; /* 0xF0 */ /* hand */
+    virtual long getKeyframeTimeOffset() = 0; /* 0xF4 */ /* hand */
+    virtual void setAnimationDuration(long duration) = 0; /* 0xF8 */ /* hand */
+    virtual long getAnimationDuration() = 0; /* 0xFC */ /* hand */
+    virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 60: func_00237630 (hand) */ /* hand */
+    igRef<igVec3fList> _xlateList; /* 0x08 igObjectRefMetaField (hand: counted reference) */
+    igRef<igQuaternionfList> _quatList; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    igRef<igVec3fList> _scaleList; /* 0x10 igObjectRefMetaField (hand: counted reference) */
+    igRef<igDoubleList> _timeList; /* 0x14 igObjectRefMetaField (hand: counted reference) */
     double _startTime; /* 0x18 igDoubleMetaField */
     bool _uniformTimeEnabled; /* 0x20 igBoolMetaField */
     int _playMode; /* 0x24 igEnumMetaField */

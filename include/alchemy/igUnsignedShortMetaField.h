@@ -14,13 +14,13 @@
 class igUnsignedShortMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igUnsignedShortMetaField)
-    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual igStringRef valueToString(void* value, int arg); /* DC: func_0016E230 (vtab2) */
-    igUnsignedShortMetaField(); /* 0x116D30, out of line (hand: twins1) */
-    igUnsignedShortMetaField(igMetaObject* meta, int flag); /* 0x16E300 (hand: alch11) */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand */
+    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand */
+    virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */ /* hand */
+    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */ /* hand */
+    virtual igStringRef valueToString(void* value, int arg); /* DC: func_0016E230 (hand) */
+    igUnsignedShortMetaField(); /* 0x116D30, out of line (hand) */
+    igUnsignedShortMetaField(igMetaObject* meta, int flag); /* 0x16E300 (hand) */
 };
 
 #endif

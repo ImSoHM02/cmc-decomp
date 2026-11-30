@@ -11,17 +11,17 @@
      0x40: func_00115060  0x50: func_00115C70  0x58: func_00115040  0x5C: func_00115090
      0x60: func_001150A0  0x74: func_00115100  0x78: func_001150F0
 */
-class igCapabilityManager; /* hand: rename33 */
+class igCapabilityManager; /* hand */
 class igTextureStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureStateAttr)
-    static void unitIDInvariance(igTextureStateAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
-    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
-    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
-    virtual void setEnabled(bool enabled); /* 0x78 */ /* hand: alch5 */
+    static void unitIDInvariance(igTextureStateAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand */
+    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand */
+    virtual void setEnabled(bool enabled); /* 0x78 */ /* hand */
     bool _enabled; /* 0x0C igBoolMetaField */
     int _unitID; /* 0x10 igIntMetaField */
 };

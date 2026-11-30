@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igVisualAttribute.h"
 
-class igVisualContext; /* hand: sig8 */
+class igVisualContext; /* hand */
 
 class igIndexArray;
 class igUnsignedIntList;
@@ -17,35 +17,35 @@ class igVertexArray;
    Slots this class sets (offset: function):
      0x50: func_00116170
 */
-class igPrimLengthArray; /* hand: alch12 */
+class igPrimLengthArray; /* hand */
 
 class igGeometryAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igGeometryAttr)
-    virtual void readFromContext(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand: toolsfix6 */
-    virtual void releaseContextData(); /* 0x68 override (0x110A60; the vtable holds it, igGeometryAttr1_5 inherits it) */ /* hand: alch90 */
-    void setIndexArray(igIndexArray* indexArray); /* 0x110990 */ /* hand: alch5 */
-    virtual int configureVertexArray(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x78 configureVertexArray (avname12) */ /* hand: sig8, igGeometryAttr1_5 creates its vertex array and passes all four to igVertexArray::configure */
-    virtual void applyMatrix(const igMatrix44f* matrix) = 0; /* 0x7C applyMatrix (avname12), pure; igGeometryAttr1_5 passes the matrix to func_001DB7E0 per vertex, igGeometry::applyMatrix passes its own */ /* hand: alch199 */
-    virtual void vfunc80(igVec3f* min, igVec3f* max) = 0; /* 0x80 pure (0 in the vtable); bounding box (igGeometryAttr1_5) */ /* hand: toolsfix4, rename19 */
-    virtual bool vfunc84(void* a, igVec3f* b, igVec3f* c, void* d); /* 0x84: calls 0x88 with first/count = -1 */ /* hand: alch54 */
-    virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e) = 0; /* 0x88: ray test over the prims (func_001D5100 per triangle) */ /* hand: alch54 */
-    virtual igResult vfunc8C(igVec3fList* list) = 0; /* 0x8C pure: copies a list of igVec3f into the vertex array through its slot 0x90 */ /* hand: toolsfix4, rename10 */
-    virtual igResult vfunc90(igVec3fList* list) = 0; /* 0x90 pure: copies a list of igVec3f into the vertex array through its slot 0x84 */ /* hand: toolsfix4, rename10 */
-    virtual bool setPrimitives(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) = 0; /* 0x94 (igGeometryAttr1_5: 0x110EF0) */ /* hand: alch126; igref3: returns true; avname6 row: setPrimitives (primType, numPrims, offset) */
-    virtual void setPrimLength(int index, unsigned int length) = 0; /* 0x98 sets strip length index (hand: sig6, from igGeometryAttr1_5::vfunc4C); avname6 row: setPrimLength, the setter of 0x9C getPrimLength */
-    virtual unsigned int getPrimLength(int index); /* 0x9C (0x110AD0) */ /* hand: alch5, vtab8 */
-    virtual int vfuncA0() = 0; /* 0xA0 pure: vertex count the primitives use */ /* hand: toolsfix4, rename10 */
-    virtual igRef<igPrimLengthArray> vfuncA4() = 0; /* 0xA4 */ /* hand: alch12 */
-    igRef<igVertexArray> _vertexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igIndexArray> _indexArray; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand */
+    virtual void releaseContextData(); /* 0x68 override (0x110A60; the vtable holds it, igGeometryAttr1_5 inherits it) */ /* hand */
+    void setIndexArray(igIndexArray* indexArray); /* 0x110990 */ /* hand */
+    virtual int configureVertexArray(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x78 configureVertexArray (hand) */ /* hand: igGeometryAttr1_5 creates its vertex array and passes all four to igVertexArray::configure */
+    virtual void applyMatrix(const igMatrix44f* matrix) = 0; /* 0x7C applyMatrix (hand), pure; igGeometryAttr1_5 passes the matrix to func_001DB7E0 per vertex, igGeometry::applyMatrix passes its own */ /* hand */
+    virtual void vfunc80(igVec3f* min, igVec3f* max) = 0; /* 0x80 pure (0 in the vtable); bounding box (igGeometryAttr1_5) */ /* hand */
+    virtual bool vfunc84(void* a, igVec3f* b, igVec3f* c, void* d); /* 0x84: calls 0x88 with first/count = -1 */ /* hand */
+    virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e) = 0; /* 0x88: ray test over the prims (func_001D5100 per triangle) */ /* hand */
+    virtual igResult vfunc8C(igVec3fList* list) = 0; /* 0x8C pure: copies a list of igVec3f into the vertex array through its slot 0x90 */ /* hand */
+    virtual igResult vfunc90(igVec3fList* list) = 0; /* 0x90 pure: copies a list of igVec3f into the vertex array through its slot 0x84 */ /* hand */
+    virtual bool setPrimitives(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) = 0; /* 0x94 (igGeometryAttr1_5: 0x110EF0) */ /* hand: returns true; avname6 row: setPrimitives (primType, numPrims, offset) */
+    virtual void setPrimLength(int index, unsigned int length) = 0; /* 0x98 sets strip length index (hand: from igGeometryAttr1_5::vfunc4C); avname6 row: setPrimLength, the setter of 0x9C getPrimLength */
+    virtual unsigned int getPrimLength(int index); /* 0x9C (0x110AD0) */ /* hand */
+    virtual int vfuncA0() = 0; /* 0xA0 pure: vertex count the primitives use */ /* hand */
+    virtual igRef<igPrimLengthArray> vfuncA4() = 0; /* 0xA4 */ /* hand */
+    igRef<igVertexArray> _vertexArray; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    igRef<igIndexArray> _indexArray; /* 0x10 igObjectRefMetaField (hand: counted reference) */
     IG_GFX_DRAW _primType; /* 0x14 igEnumMetaField enum IG_GFX_DRAW */
     unsigned int _numPrims; /* 0x18 igUnsignedIntMetaField */
     unsigned int _offset; /* 0x1C igUnsignedIntMetaField */
-    igRef<igUnsignedIntList> _primLengths; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igUnsignedIntList> _primLengths; /* 0x20 igObjectRefMetaField (hand: counted reference) */
     int _handle; /* 0x24 igIntMetaField */
-    igRef<igVec3fList> _dPds; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igVec3fList> _dPdt; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVec3fList> _dPds; /* 0x28 igObjectRefMetaField (hand: counted reference) */
+    igRef<igVec3fList> _dPdt; /* 0x2C igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

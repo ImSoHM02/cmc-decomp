@@ -15,13 +15,13 @@ class igDataList;
 class igVertexData : public igNamedObject {
 public:
     IG_DECLARE_META(igVertexData)
-    igRef<igDataList> _data; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igDataList> _data; /* 0x0C igObjectRefMetaField (hand: counted reference) */
     IG_VERTEX_COMPONENT_TYPE _componentType; /* 0x10 igEnumMetaField enum IG_VERTEX_COMPONENT_TYPE */
     unsigned int _componentIndex; /* 0x14 igUnsignedIntMetaField */
     unsigned int _componentSize; /* 0x18 igUnsignedIntMetaField */
     int _userID; /* 0x1C igIntMetaField */
     unsigned int _componentFraction; /* 0x20 igUnsignedIntMetaField */
-    /* hand: alch385. Setter for _data: func_001C8C30 reads the list before the vertex data. */
+    /* hand. Setter for _data: func_001C8C30 reads the list before the vertex data. */
     void setData(igDataList* data) { _data = data; }
 };
 

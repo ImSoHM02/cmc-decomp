@@ -13,7 +13,7 @@
 class igCharListNoClean : public igCharList {
 public:
     IG_DECLARE_META(igCharListNoClean)
-    virtual void clean(); /* 0x44 */ /* hand: alch20 */
+    virtual void clean(); /* 0x44 */ /* hand */
 };
 
 #endif

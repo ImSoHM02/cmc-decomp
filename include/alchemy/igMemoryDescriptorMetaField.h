@@ -15,7 +15,7 @@ public:
     IG_DECLARE_META(igMemoryDescriptorMetaField)
     virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
-    virtual void construct(); /* 28: func_001321A0 (vtab2) */
+    virtual void construct(); /* 28: func_001321A0 (hand) */
 };
 
 #endif

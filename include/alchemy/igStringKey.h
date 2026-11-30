@@ -13,9 +13,9 @@
 class igStringKey : public igPropertyKey {
 public:
     IG_DECLARE_META(igStringKey)
-    virtual bool vfunc54(igPropertyKey* other); /* 0x54 hand: alch38; twins1, the class's vtable fills this slot (func_0022AE40) */
-    virtual int vfunc58(igPropertyKey* other); /* 0x58 hand: alch38; twins1, the class's vtable fills this slot (func_0022AEC0) */
-    igStringRef _value; /* 0x08 igStringMetaField (hand: twins1, counted string) */
+    virtual bool vfunc54(igPropertyKey* other); /* 0x54 hand: the class's vtable fills this slot (func_0022AE40) */
+    virtual int vfunc58(igPropertyKey* other); /* 0x58 hand: the class's vtable fills this slot (func_0022AEC0) */
+    igStringRef _value; /* 0x08 igStringMetaField (hand: counted string) */
 };
 
 #endif

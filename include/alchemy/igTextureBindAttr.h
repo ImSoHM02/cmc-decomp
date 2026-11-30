@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igVisualAttribute.h"
 
-class igCapabilityManager; /* hand: rename33 */
+class igCapabilityManager; /* hand */
 class igTextureAttr;
 
 /* igTextureBindAttr: meta 0x0046ECE0, size 0x14, registered by func_00105B20.
@@ -18,17 +18,17 @@ class igTextureAttr;
 class igTextureBindAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureBindAttr)
-    static void unitIDInvariance(igTextureBindAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
-    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    static void unitIDInvariance(igTextureBindAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
     virtual void releaseContextData(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
-    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
-    virtual void vfunc78(igVisualContext* context); /* 0x78 binds _texture's id (-1 for none) to _unitID without applying the texture, as apply does after it; no caller; not named (avname11) */ /* hand: alch12 */
-    virtual void setTexture(igTextureAttr* texture); /* 0x7C setTexture (avname10): _texture = texture */ /* hand: alch54 */
-    igRef<igTextureAttr> _texture; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand */
+    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand */
+    virtual void vfunc78(igVisualContext* context); /* 0x78 binds _texture's id (-1 for none) to _unitID without applying the texture, as apply does after it; no caller; not named (hand) */ /* hand */
+    virtual void setTexture(igTextureAttr* texture); /* 0x7C setTexture (hand): _texture = texture */ /* hand */
+    igRef<igTextureAttr> _texture; /* 0x0C igObjectRefMetaField (hand: counted reference) */
     int _unitID; /* 0x10 igIntMetaField */
 };
 

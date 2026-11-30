@@ -8,7 +8,7 @@
 class igVolume;
 
 /* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */
-/* hand: sig18. How much of b lies in a (invented name; docs/proposed-names.md). */
+/* hand. How much of b lies in a (invented name; docs/proposed-names.md). */
 enum igVolumeContainment {
     IG_VOLUME_OUTSIDE = 0,
     IG_VOLUME_OVERLAP = 1,

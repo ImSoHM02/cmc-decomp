@@ -20,17 +20,17 @@ class igVertexArray;
 class igMorphInstance : public igGeometry {
 public:
     IG_DECLARE_META(igMorphInstance)
-    virtual void readFilePostProcess(); /* hand: alch18 */
+    virtual void readFilePostProcess(); /* hand */
     virtual void applyMatrix(const igMatrix44f* m); /* 0x64 override; signature from igNode */
-    igRef<igMorphBase> _base; /* 0x2C igObjectRefMetaField (hand: ctor6, counted reference) */
-    igRef<igFloatList> _coef; /* 0x30 igObjectRefMetaField (hand: ctor6, counted reference) */
-    igRef<igFloatList> _oldCoef; /* 0x34 igObjectRefMetaField (hand: ctor6, counted reference) */
-    igRef<igUnsignedCharList> _coefSource; /* 0x38 igObjectRefMetaField (hand: ctor6, counted reference) */
-    igRef<igBitMask> _dirty; /* 0x3C igObjectRefMetaField (hand: ctor6, counted reference) */
-    igRef<igVertexArray> _morphVa; /* 0x40 igObjectRefMetaField (hand: ctor6, counted reference) */
-    igRef<igMorphSequence> _morphSeq; /* 0x44 igObjectRefMetaField (hand: ctor6, counted reference) */
-    igRef<igMorphBase> _privateBase; /* 0x48 igObjectRefMetaField (hand: ctor6, counted reference) */
-    igRef<igBitMask> _dirtyNormal; /* 0x4C igObjectRefMetaField (hand: ctor6, counted reference) */
+    igRef<igMorphBase> _base; /* 0x2C igObjectRefMetaField (hand: counted reference) */
+    igRef<igFloatList> _coef; /* 0x30 igObjectRefMetaField (hand: counted reference) */
+    igRef<igFloatList> _oldCoef; /* 0x34 igObjectRefMetaField (hand: counted reference) */
+    igRef<igUnsignedCharList> _coefSource; /* 0x38 igObjectRefMetaField (hand: counted reference) */
+    igRef<igBitMask> _dirty; /* 0x3C igObjectRefMetaField (hand: counted reference) */
+    igRef<igVertexArray> _morphVa; /* 0x40 igObjectRefMetaField (hand: counted reference) */
+    igRef<igMorphSequence> _morphSeq; /* 0x44 igObjectRefMetaField (hand: counted reference) */
+    igRef<igMorphBase> _privateBase; /* 0x48 igObjectRefMetaField (hand: counted reference) */
+    igRef<igBitMask> _dirtyNormal; /* 0x4C igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

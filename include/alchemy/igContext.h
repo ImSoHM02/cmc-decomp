@@ -7,9 +7,9 @@
 
 class igContextExtInfoList;
 class igContextExtList;
-class igContextExt; /* hand: igref1 */
-class igVisualContext; /* hand: alch23 */
-class igDriverDatabase; /* hand: alch242 */
+class igContextExt; /* hand */
+class igVisualContext; /* hand */
+class igDriverDatabase; /* hand */
 
 /* igContext: meta 0x00470410, size 0x14, abstract, registered by func_0012ED20.
    vtable 0x00461FF0 (24 slots; from getMeta slot).
@@ -20,17 +20,17 @@ class igDriverDatabase; /* hand: alch242 */
 class igContext : public igObject {
 public:
     IG_DECLARE_META(igContext)
-    virtual bool vfunc54(int capability); /* 0x54 */ /* hand: alch7 */
-    virtual int vfunc58(); /* 0x58 */ /* hand: alch10 */
-    virtual igContextExtInfoList* vfunc5C(); /* 0x5C the extension list, built by func_00139D80 on first use; NULL when it has no extensions */ /* hand: alch192 */
-    virtual igContextExt* getExtension(const char* name); /* 0x60 getExtension (avname7): the extension of that name, found or created (func_0013A190) */ /* hand: igref1 */
-    virtual void vfunc64(igDriverDatabase* database); /* 0x64 fills driver database properties (igPsx2VisualContext: five func_0013C8F0 calls) */ /* hand: alch242 */
-    /* hand: rename17. No 0x68/0x6C here: the two zero words after 0x64 in __vt__9igContext are
+    virtual bool vfunc54(int capability); /* 0x54 */ /* hand */
+    virtual int vfunc58(); /* 0x58 */ /* hand */
+    virtual igContextExtInfoList* vfunc5C(); /* 0x5C the extension list, built by func_00139D80 on first use; NULL when it has no extensions */ /* hand */
+    virtual igContextExt* getExtension(const char* name); /* 0x60 getExtension (hand): the extension of that name, found or created (func_0013A190) */ /* hand */
+    virtual void vfunc64(igDriverDatabase* database); /* 0x64 fills driver database properties (igPsx2VisualContext: five func_0013C8F0 calls) */ /* hand */
+    /* hand. No 0x68/0x6C here: the two zero words after 0x64 in __vt__9igContext are
        the 16-byte padding every vtable gets. igContextExt (int (igContext*)) and igVisualContext
        (void (float, float), void (float)) each declare their own 0x68 and 0x6C. */
-    igRef<igContextExtInfoList> _pExtList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igContextExtInfoList> _pExtList; /* 0x08 igObjectRefMetaField (hand: counted reference) */
     int _iNumExts; /* 0x0C igIntMetaField */
-    igRef<igContextExtList> _pExtInstances; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igContextExtList> _pExtInstances; /* 0x10 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

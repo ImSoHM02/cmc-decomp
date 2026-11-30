@@ -18,23 +18,23 @@ class igMetaObject;
 class igObjectDirEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igObjectDirEntry)
-    virtual void vfunc84(igIGBFile* file); /* 0x84 */ /* hand: alch20 */
-    virtual void setRef(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand: toolsfix6 */
-    virtual void destruct(); /* 2C: func_00160F20 (vtab2) */
-    virtual igDirEntry* getSharedEntry(igIGBFile* file); /* 60: func_00160F60 (vtab2) */ /* hand: rename31 */
-    virtual void vfunc64(void* ref); /* 64: func_00161350 (vtab2) */ /* hand: alch358 */
-    virtual void vfunc68(igObject* object); /* 68: func_00161370 (vtab2; object argument alch246) */
-    virtual void vfunc90(igIGBFile* file); /* 90: func_00161590 (vtab2) (alch125) */
-    virtual void vfunc88(igIGBFile* file); /* 88: func_00161600 (vtab2) */
-    virtual void vfunc8C(igIGBFile* file); /* 8C: func_00161660 (vtab2) */
-    virtual void vfunc80(bool useTypeMeta); /* 80: func_001616F0 (vtab2) (alch123) */
-    virtual void vfunc74(igIGBFile* file); /* 74: func_00161760 (vtab2) */ /* hand: rename7 */
-    virtual void vfunc78(igIGBFile* file); /* 78: func_001617E0 (vtab2) */ /* hand: rename8 */
-    virtual void vfunc6C(igIGBFile* file); /* 6C: func_00161860 (vtab2; file argument alch133) */
-    virtual void vfunc58(igObject* object); /* 58: func_001619F0 (vtab2; object argument aread8) */
-    virtual void vfunc5C(igObject* object); /* 5C: func_00161A10 (vtab2; object argument alch246) */
-    igRef<igMetaObject> _typeMeta; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
-    igStringRef _typeMetaName; /* 0x20 igStringMetaField (hand: twins1, counted string) */
+    virtual void vfunc84(igIGBFile* file); /* 0x84 */ /* hand */
+    virtual void setRef(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand */
+    virtual void destruct(); /* 2C: func_00160F20 (hand) */
+    virtual igDirEntry* getSharedEntry(igIGBFile* file); /* 60: func_00160F60 (hand) */ /* hand */
+    virtual void vfunc64(void* ref); /* 64: func_00161350 (hand) */ /* hand */
+    virtual void vfunc68(igObject* object); /* 68: func_00161370 (hand; object argument alch246) */
+    virtual void vfunc90(igIGBFile* file); /* 90: func_00161590 (hand) (hand) */
+    virtual void vfunc88(igIGBFile* file); /* 88: func_00161600 (hand) */
+    virtual void vfunc8C(igIGBFile* file); /* 8C: func_00161660 (hand) */
+    virtual void vfunc80(bool useTypeMeta); /* 80: func_001616F0 (hand) (hand) */
+    virtual void vfunc74(igIGBFile* file); /* 74: func_00161760 (hand) */ /* hand */
+    virtual void vfunc78(igIGBFile* file); /* 78: func_001617E0 (hand) */ /* hand */
+    virtual void vfunc6C(igIGBFile* file); /* 6C: func_00161860 (hand; file argument alch133) */
+    virtual void vfunc58(igObject* object); /* 58: func_001619F0 (hand; object argument aread8) */
+    virtual void vfunc5C(igObject* object); /* 5C: func_00161A10 (hand; object argument alch246) */
+    igRef<igMetaObject> _typeMeta; /* 0x1C igObjectRefMetaField (hand: counted reference) */
+    igStringRef _typeMetaName; /* 0x20 igStringMetaField (hand: counted string) */
     int _majorVersion; /* 0x24 igIntMetaField */
     int _minorVersion; /* 0x28 igIntMetaField */
     int _typeMetaIndex; /* 0x2C igIntMetaField */

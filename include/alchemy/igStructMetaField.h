@@ -19,7 +19,7 @@ public:
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
     virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */
     virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */
-    virtual igStringRef valueToString(void* value, int arg); /* DC: func_0016CE00 (vtab2) */
+    virtual igStringRef valueToString(void* value, int arg); /* DC: func_0016CE00 (hand) */
     int _alignment; /* 0x34 igIntMetaField */
 };
 

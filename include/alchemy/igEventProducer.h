@@ -14,10 +14,10 @@ class igInterfaceManager;
 
 class igEventProducer : public igObject {
 public:
-    IG_DECLARE_META(igEventProducer) /* hand edit, alch1 */
+    IG_DECLARE_META(igEventProducer) /* hand edit */
     virtual void update(igInterfaceManager* manager) = 0; /* 0x54 (alch1: the interface manager's update calls it on every device) */
     /* 0x58-0x5C of the vtable are alignment padding: igWindow, igController and
-       igPsx2ControllerManager give those slots unrelated signatures. */ /* hand: alch2 */
+       igPsx2ControllerManager give those slots unrelated signatures. */ /* hand */
 };
 
 #endif

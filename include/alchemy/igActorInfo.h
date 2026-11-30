@@ -19,11 +19,11 @@ class igAppearanceList;
 class igActorInfo : public igInfo {
 public:
     IG_DECLARE_META(igActorInfo)
-    igRef<igActor> _actor; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igActorList> _actorList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igAnimationDatabase> _animationDatabase; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igAnimationCombinerList> _combinerList; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igAppearanceList> _appearanceList; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igActor> _actor; /* 0x14 igObjectRefMetaField (hand: counted reference) */
+    igRef<igActorList> _actorList; /* 0x18 igObjectRefMetaField (hand: counted reference) */
+    igRef<igAnimationDatabase> _animationDatabase; /* 0x1C igObjectRefMetaField (hand: counted reference) */
+    igRef<igAnimationCombinerList> _combinerList; /* 0x20 igObjectRefMetaField (hand: counted reference) */
+    igRef<igAppearanceList> _appearanceList; /* 0x24 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

@@ -16,8 +16,8 @@ class igPropertyValue;
 class igProperty : public igObject {
 public:
     IG_DECLARE_META(igProperty)
-    igRef<igPropertyKey> _key; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igPropertyValue> _value; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igPropertyKey> _key; /* 0x08 igObjectRefMetaField (hand: counted reference) */
+    igRef<igPropertyValue> _value; /* 0x0C igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

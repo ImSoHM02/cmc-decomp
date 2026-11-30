@@ -19,35 +19,35 @@ class igVisualContext;
 */
 class igPsx2Window : public igWindow {
 public:
-    IG_DECLARE_META(igPsx2Window) /* hand edit, alch1 */
-    virtual void update(igInterfaceManager* manager); /* 0x54 (alch1) */
-    virtual bool open(const char* name, int width, int height); /* 0x58 */ /* hand: alch2 */
-    virtual bool open(); /* 0x5C */ /* hand: alch2 */
-    virtual void close(); /* 0x60 */ /* hand: alch2 */
-    virtual void setName(const char* name); /* 0x64 */ /* hand: alch2 */
-    virtual const char* getName(); /* 0x68 */ /* hand: alch2 */
-    virtual void vfunc6C(); /* 0x6C */ /* hand: alch2 */
-    virtual void getPosition(int* x, int* y); /* 0x70 */ /* hand: alch2 */
-    virtual void vfunc74(); /* 0x74 */ /* hand: alch2 */
-    virtual void vfunc78(int* width, int* height); /* 0x78 */ /* hand: alch2 */
-    virtual void vfunc7C(int* width, int* height); /* 0x7C */ /* hand: alch2 */
-    virtual bool vfunc80(int a, int width, int height, int bpp); /* 0x80 */ /* hand: alch2 */
-    virtual void vfunc84(bool* a, int* width, int* height, int* bpp); /* 0x84 */ /* hand: alch2 */
-    virtual void vfunc88(); /* 0x88 */ /* hand: alch2 */
-    virtual bool vfunc8C(); /* 0x8C */ /* hand: alch2 */
-    virtual igVisualContext* getVisualContext(); /* 0x90 */ /* hand: alch2 */
-    virtual bool setVisualContext(igVisualContext* vc); /* 0x94 */ /* hand: alch2 */
-    virtual igResult vfunc98(); /* 0x98 */ /* hand: alch2 */
-    virtual int vfunc9C(); /* 0x9C */ /* hand: alch2 */
-    virtual int vfuncA0(); /* 0xA0 */ /* hand: alch2 */
-    virtual bool isOpen(); /* 0xA4 */ /* hand: alch2 */
+    IG_DECLARE_META(igPsx2Window) /* hand edit */
+    virtual void update(igInterfaceManager* manager); /* 0x54 (hand) */
+    virtual bool open(const char* name, int width, int height); /* 0x58 */ /* hand */
+    virtual bool open(); /* 0x5C */ /* hand */
+    virtual void close(); /* 0x60 */ /* hand */
+    virtual void setName(const char* name); /* 0x64 */ /* hand */
+    virtual const char* getName(); /* 0x68 */ /* hand */
+    virtual void vfunc6C(); /* 0x6C */ /* hand */
+    virtual void getPosition(int* x, int* y); /* 0x70 */ /* hand */
+    virtual void vfunc74(); /* 0x74 */ /* hand */
+    virtual void vfunc78(int* width, int* height); /* 0x78 */ /* hand */
+    virtual void vfunc7C(int* width, int* height); /* 0x7C */ /* hand */
+    virtual bool vfunc80(int a, int width, int height, int bpp); /* 0x80 */ /* hand */
+    virtual void vfunc84(bool* a, int* width, int* height, int* bpp); /* 0x84 */ /* hand */
+    virtual void vfunc88(); /* 0x88 */ /* hand */
+    virtual bool vfunc8C(); /* 0x8C */ /* hand */
+    virtual igVisualContext* getVisualContext(); /* 0x90 */ /* hand */
+    virtual bool setVisualContext(igVisualContext* vc); /* 0x94 */ /* hand */
+    virtual igResult vfunc98(); /* 0x98 */ /* hand */
+    virtual int vfunc9C(); /* 0x9C */ /* hand */
+    virtual int vfuncA0(); /* 0xA0 */ /* hand */
+    virtual bool isOpen(); /* 0xA4 */ /* hand */
     int _width; /* 0x08 igIntMetaField */
     int _height; /* 0x0C igIntMetaField */
     int _originX; /* 0x10 igIntMetaField */
     int _originY; /* 0x14 igIntMetaField */
-    igRef<igVisualContext> _vc; /* 0x18 igObjectRefMetaField (hand edit, alch1: counted reference) */
+    igRef<igVisualContext> _vc; /* 0x18 igObjectRefMetaField (hand edit: counted reference) */
     bool _controllerEnabled; /* 0x1C igBoolMetaField */
-    igStringRef _winName; /* 0x20 igStringMetaField (hand edit, alch1: counted string) */
+    igStringRef _winName; /* 0x20 igStringMetaField (hand edit: counted string) */
     int _renderDestinationHandle; /* 0x24 igIntMetaField */
     bool _open; /* 0x28 igBoolMetaField */
     int _bpp; /* 0x2C igIntMetaField */

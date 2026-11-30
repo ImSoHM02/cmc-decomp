@@ -5,16 +5,16 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
-class igLibrary; /* hand: sig15 */
+class igLibrary; /* hand */
 
 /* igLibraryLoader: meta 0x0046FC88, size 0x8, abstract, registered by func_00124A90.
    vtable not found (none).
 */
 class igLibraryLoader : public igObject {
 public:
-    IG_DECLARE_META(igLibraryLoader) /* hand: twins1 */
-    virtual void vfunc54() = 0; /* 0x54 placeholder (no vtable in the executable) */ /* hand: sig15 */
-    virtual void vfunc58(igRef<igLibrary> library) = 0; /* 0x58 igPluginHelper::tearDown passes each library of its list; result unused. By value (alch292): the caller builds the counted copy and destroys it after the call, re-reading the pointer before the 23-bit test. Provisional: one caller, no implementation */ /* hand: sig15, alch292 */
+    IG_DECLARE_META(igLibraryLoader) /* hand */
+    virtual void vfunc54() = 0; /* 0x54 placeholder (no vtable in the executable) */ /* hand */
+    virtual void vfunc58(igRef<igLibrary> library) = 0; /* 0x58 igPluginHelper::tearDown passes each library of its list; result unused. By value (hand): the caller builds the counted copy and destroys it after the call, re-reading the pointer before the 23-bit test. Provisional: one caller, no implementation */ /* hand */
 };
 
 #endif

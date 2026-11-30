@@ -19,21 +19,21 @@ class igRegistry;
 class igIniShaderFactory : public igShaderFactory {
 public:
     IG_DECLARE_META(igIniShaderFactory)
-    virtual void clean(); /* hand: alch18 */
-    virtual void readFilePostProcess(); /* hand: alch18 */
-    virtual void vfunc60(); /* hand: alch18 */
-    virtual bool vfunc54(igSimpleShader* shader, igShaderData* data, void* arg); /* 54: func_0021B290 (vtab2) */ /* hand: sig10 */
-    virtual igRef<igStringObj> vfunc58(const char* name); /* 58: func_002158F0 (vtab2) */ /* hand: alch195 */
-    virtual void vfunc64(); /* 64: func_0021B5A0 (vtab2) */
-    igStringRef _implementationName; /* 0x18 igStringMetaField (hand: twins1, counted string) */
-    igRef<igRegistry> _implementation; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igRegistry> _interface; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
-    igStringRef _interfaceFileName; /* 0x24 igStringMetaField (hand: twins1, counted string) */
+    virtual void clean(); /* hand */
+    virtual void readFilePostProcess(); /* hand */
+    virtual void vfunc60(); /* hand */
+    virtual bool vfunc54(igSimpleShader* shader, igShaderData* data, void* arg); /* 54: func_0021B290 (hand) */ /* hand */
+    virtual igRef<igStringObj> vfunc58(const char* name); /* 58: func_002158F0 (hand) */ /* hand */
+    virtual void vfunc64(); /* 64: func_0021B5A0 (hand) */
+    igStringRef _implementationName; /* 0x18 igStringMetaField (hand: counted string) */
+    igRef<igRegistry> _implementation; /* 0x1C igObjectRefMetaField (hand: counted reference) */
+    igRef<igRegistry> _interface; /* 0x20 igObjectRefMetaField (hand: counted reference) */
+    igStringRef _interfaceFileName; /* 0x24 igStringMetaField (hand: counted string) */
     int _interfaceSection; /* 0x28 igIntMetaField */
-    igRef<igMemoryPool> _mp; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igInterpretedShaderData> _data; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igObjectStringMap> _cachedObjects; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igObjectStringMap> _fileCache; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMemoryPool> _mp; /* 0x2C igObjectRefMetaField (hand: counted reference) */
+    igRef<igInterpretedShaderData> _data; /* 0x30 igObjectRefMetaField (hand: counted reference) */
+    igRef<igObjectStringMap> _cachedObjects; /* 0x34 igObjectRefMetaField (hand: counted reference) */
+    igRef<igObjectStringMap> _fileCache; /* 0x38 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

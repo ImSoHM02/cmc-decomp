@@ -6,11 +6,11 @@
 #include "alchemy/igNamedObject.h"
 
 class igVertexDataList;
-class igPrimLengthArray; /* hand: rename21 */
-class igIndexArray; /* hand: alch322 */
-class igVisualContext; /* hand: rename21 */
+class igPrimLengthArray; /* hand */
+class igIndexArray; /* hand */
+class igVisualContext; /* hand */
 
-/* hand: rename16. The record slot 0x58 fills: igPsx2VertexStream's override looks up the
+/* hand. The record slot 0x58 fills: igPsx2VertexStream's override looks up the
    vertex data of _componentType/_componentIndex and stores where element _first starts, the
    elements left after it, and the byte stride (element size times _componentSize). */
 struct igVertexStreamAccess {
@@ -32,14 +32,14 @@ struct igVertexStreamAccess {
 class igVertexStream : public igNamedObject {
 public:
     IG_DECLARE_META(igVertexStream)
-    virtual void* getStream(); /* 0x54 */ /* hand: alch19 */
-    virtual void vfunc58(igVertexStreamAccess* access); /* 0x58 empty here */ /* hand: rename16 */
+    virtual void* getStream(); /* 0x54 */ /* hand */
+    virtual void vfunc58(igVertexStreamAccess* access); /* 0x58 empty here */ /* hand */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual bool vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand: alch322 */ /* 0x60 configures the stream for a vertex data list (igPsx2VertexArray2::vfunc54 passes its count, third and context words); false here. primLengths: _numStrips is read as the count when _primitive has 0x2000 */ /* hand: alch19, rename21 */
+    virtual bool vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand */ /* 0x60 configures the stream for a vertex data list (igPsx2VertexArray2::vfunc54 passes its count, third and context words); false here. primLengths: _numStrips is read as the count when _primitive has 0x2000 */ /* hand */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     void* _stream; /* 0x0C igRawRefMetaField */
     bool _isConfigured; /* 0x10 igBoolMetaField */
-    igRef<igVertexDataList> _vertexDataList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVertexDataList> _vertexDataList; /* 0x14 igObjectRefMetaField (hand: counted reference) */
     IG_VERTEX_ACCESS_MODE _accessMode; /* 0x18 igEnumMetaField enum IG_VERTEX_ACCESS_MODE */
     IG_GFX_DRAW _primitive; /* 0x1C igEnumMetaField enum IG_GFX_DRAW */
     IG_VERTEX_STREAM_COMPILE_MODE _streamMode; /* 0x20 igEnumMetaField enum IG_VERTEX_STREAM_COMPILE_MODE */

@@ -15,15 +15,15 @@
 class igStencilFunctionAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igStencilFunctionAttr)
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void setRefVal(unsigned int refVal); /* 0x78 */ /* hand: alch5 */
-    virtual unsigned int getRefVal(); /* 0x7C */ /* hand: alch12 */
-    virtual void setFunc(IG_GFX_STENCIL_FUNCTION func); /* 0x80 */ /* hand: alch5 */
-    virtual void vfunc84(IG_GFX_STENCIL_OPERATION stenFailOp, IG_GFX_STENCIL_OPERATION stenPassZPassOp, IG_GFX_STENCIL_OPERATION stenPassZFailOp); /* 0x84 */ /* hand: alch12 */
-    virtual void vfunc88(IG_GFX_STENCIL_OPERATION* stenFailOp, IG_GFX_STENCIL_OPERATION* stenPassZPassOp, IG_GFX_STENCIL_OPERATION* stenPassZFailOp); /* 0x88 */ /* hand: alch12 */
-    virtual void setReadMask(unsigned int arg); /* 0x8C */ /* hand: alch12 */
-    virtual void setWriteMask(unsigned int arg); /* 0x90 */ /* hand: alch12 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    virtual void setRefVal(unsigned int refVal); /* 0x78 */ /* hand */
+    virtual unsigned int getRefVal(); /* 0x7C */ /* hand */
+    virtual void setFunc(IG_GFX_STENCIL_FUNCTION func); /* 0x80 */ /* hand */
+    virtual void vfunc84(IG_GFX_STENCIL_OPERATION stenFailOp, IG_GFX_STENCIL_OPERATION stenPassZPassOp, IG_GFX_STENCIL_OPERATION stenPassZFailOp); /* 0x84 */ /* hand */
+    virtual void vfunc88(IG_GFX_STENCIL_OPERATION* stenFailOp, IG_GFX_STENCIL_OPERATION* stenPassZPassOp, IG_GFX_STENCIL_OPERATION* stenPassZFailOp); /* 0x88 */ /* hand */
+    virtual void setReadMask(unsigned int arg); /* 0x8C */ /* hand */
+    virtual void setWriteMask(unsigned int arg); /* 0x90 */ /* hand */
     unsigned int _refVal; /* 0x0C igUnsignedIntMetaField */
     IG_GFX_STENCIL_FUNCTION _func; /* 0x10 igEnumMetaField enum IG_GFX_STENCIL_FUNCTION */
     unsigned int _writeMask; /* 0x14 igUnsignedIntMetaField */

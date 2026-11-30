@@ -13,23 +13,23 @@
 class igSemaphore : public igNamedObject {
 public:
     IG_DECLARE_META(igSemaphore)
-    virtual void destruct(); /* 0x2C */ /* hand: alch20 */
-    virtual igResult create() = 0; /* 0x54 placeholder, pure (0 in the vtable); igResult from igPsx2Media::resetFields (alch116) */
-    virtual igResult destroy() = 0; /* 0x58 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch20 */
-    virtual igResult setInitCount(unsigned int initCount) = 0; /* 0x60 pure (0 in the vtable): sets _initCount */ /* hand: alch63 */
-    virtual unsigned int getInitCount() = 0; /* 0x64 */ /* hand: alch10 */
-    virtual igResult setMaxCount(unsigned int maxCount) = 0; /* 0x68 pure (0 in the vtable): sets _maxCount */ /* hand: alch63 */
-    virtual unsigned int getMaxCount() = 0; /* 0x6C */ /* hand: alch10 */
-    virtual unsigned int getCount() = 0; /* 0x70 pure (0 in the vtable): current count */ /* hand: alch64 */
-    virtual igResult signal() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult; avname5: SignalSema, the release after 0x7C(true); avname6 row: signal */
-    virtual igResult vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult; avname5: iSignalSema, 0x74 from an interrupt handler */
-    virtual igResult wait(bool block) = 0; /* 0x7C pure (0 in the vtable) */ /* hand: alch102 ruled igResult(bool wait); avname5: WaitSema when block is set, else PollSema; avname6 row: wait (ruling avname5) */
-    virtual igResult vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult; avname5: iPollSema */
-    virtual igResult vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult; avname5: WaitSema without 0x7C's thread bookkeeping */
+    virtual void destruct(); /* 0x2C */ /* hand */
+    virtual igResult create() = 0; /* 0x54 placeholder, pure (0 in the vtable); igResult from igPsx2Media::resetFields (hand) */
+    virtual igResult destroy() = 0; /* 0x58 placeholder, pure (0 in the vtable) */ /* hand: igResult */
+    virtual bool vfunc5C() = 0; /* 0x5C */ /* hand */
+    virtual igResult setInitCount(unsigned int initCount) = 0; /* 0x60 pure (0 in the vtable): sets _initCount */ /* hand */
+    virtual unsigned int getInitCount() = 0; /* 0x64 */ /* hand */
+    virtual igResult setMaxCount(unsigned int maxCount) = 0; /* 0x68 pure (0 in the vtable): sets _maxCount */ /* hand */
+    virtual unsigned int getMaxCount() = 0; /* 0x6C */ /* hand */
+    virtual unsigned int getCount() = 0; /* 0x70 pure (0 in the vtable): current count */ /* hand */
+    virtual igResult signal() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: igResult; avname5: SignalSema, the release after 0x7C(true); avname6 row: signal */
+    virtual igResult vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: igResult; avname5: iSignalSema, 0x74 from an interrupt handler */
+    virtual igResult wait(bool block) = 0; /* 0x7C pure (0 in the vtable) */ /* hand: ruled igResult(bool wait); avname5: WaitSema when block is set, else PollSema; avname6 row: wait (ruling avname5) */
+    virtual igResult vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: igResult; avname5: iPollSema */
+    virtual igResult vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */ /* hand: igResult; avname5: WaitSema without 0x7C's thread bookkeeping */
 };
 
-/* hand: alch228, moved here by alch229 (ruled provisionally). A scoped lock on an igSemaphore:
+/* hand: moved here by alch229 (ruled provisionally). A scoped lock on an igSemaphore:
    igEventTracker slots 0x84 and 0x9C copy _lock to the stack, lock it with vfunc7C(true) and
    unlock it with vfunc74() when the scope ends; both calls are skipped for a null semaphore. */
 struct igSemaphoreLock {

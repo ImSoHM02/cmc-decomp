@@ -15,7 +15,7 @@
 class igShortList : public igTDataList<short> {
 public:
     IG_DECLARE_META(igShortList)
-    /* hand: alch410. Appends value, growing the list by one (inlined in func_00148F10; the
+    /* hand. Appends value, growing the list by one (inlined in func_00148F10; the
        count is read through the accessors, so the ++ re-reads it, as reread1). */
     void append(short value) {
         int n = getCount();

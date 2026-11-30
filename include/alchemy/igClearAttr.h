@@ -14,10 +14,10 @@
 class igClearAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igClearAttr)
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
-    virtual void construct(); /* 0x28 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void construct(); /* 0x28 */ /* hand */
     unsigned int _clearMode; /* 0x0C igUnsignedIntMetaField */
     igVec4f _color; /* 0x10 igVec4fMetaField */
     igVec4f _accum; /* 0x20 igVec4fMetaField */

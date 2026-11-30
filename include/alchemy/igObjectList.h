@@ -5,19 +5,19 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igDataList.h"
 
-/* hand: alch9. Inserts count elements from items at index, moving the later ones up (0x13A800,
+/* hand. Inserts count elements from items at index, moving the later ones up (0x13A800,
    name unknown). */
 extern "C" void func_0013A800(igDataList* list, int index, int count, void* items);
-/* hand: sig12. Binary searches of a list sorted with compare (called with pointers to two
+/* hand. Binary searches of a list sorted with compare (called with pointers to two
    elements): the index of an equal element or -1 (0x13AAA0), and the index to insert item at
    (0x13AB90). Prototypes from registers only. */
 extern "C" int func_0013AAA0(igDataList* list, void* item, void* compare);
 extern "C" int func_0013AB90(igDataList* list, void* item, void* compare);
 class igObjectList;
 class igObject;
-/* hand: alch358. Binary search of an object list sorted by address: the index of key, or the
+/* hand. Binary search of an object list sorted by address: the index of key, or the
    index to insert it at (0x116490, name unknown). */
-extern "C" int func_00116490(igTDataList<igObject*>* list, igObject* const& key); /* hand: rename32 */
+extern "C" int func_00116490(igTDataList<igObject*>* list, igObject* const& key); /* hand */
 
 /* igObjectList: meta 0x0046F7D0, size 0x14, registered by ig_object_list_ark_register.
    vtable 0x0045E1B0 (21 slots; from factory + getMeta slot).
@@ -26,14 +26,14 @@ extern "C" int func_00116490(igTDataList<igObject*>* list, igObject* const& key)
      0x34: func_00116330  0x50: func_00116340  0x58: func_00116440
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igObjectList : public igTDataList<igObject*> { /* hand: alch3, template base */
+class igObjectList : public igTDataList<igObject*> { /* hand: template base */
 public:
     IG_DECLARE_META(igObjectList)
-    /* hand: alchfix1. 0x58: the elements' class (igObject's meta here; the typed lists'
+    /* hand. 0x58: the elements' class (igObject's meta here; the typed lists'
        template returns T::_Meta). 0x34: forwards to slot 0x44. */
     virtual igMetaObject* getElementMeta();
     void writeObjectPreProcess();
-    /* hand: alch9. Counts object and inserts it at index (igGroup's slot 0x84 stores the
+    /* hand. Counts object and inserts it at index (igGroup's slot 0x84 stores the
        argument to the stack, counts it from there and passes its address). */
     void insert(int index, igObject* object) {
         if (object) {
@@ -41,7 +41,7 @@ public:
         }
         func_0013A800(this, index, 1, &object);
     }
-    /* hand: alch358 (ruling alch355). Counts object and inserts it at its place in a list kept
+    /* hand (ruling alch355). Counts object and inserts it at its place in a list kept
        sorted by address (func_00147CC0 and func_0014A4A0 build an IGB file's unique-entry
        list): the search and the insert take the parameter's stack slot. alch379: returns the
        index (func_0010F4F0 inserts the attribute pool's new list at the same index). */
@@ -53,7 +53,7 @@ public:
         func_0013A800(this, index, 1, &object);
         return index;
     }
-    /* hand: alch412. The same insert at the place a compare function gives (func_0013AB90),
+    /* hand. The same insert at the place a compare function gives (func_0013AB90),
        for igCommonTraversal's segment override names (func_00208140). */
     int sortedFind(igObject* object, void* compare) {
         return func_0013AAA0(this, &object, compare);
@@ -66,7 +66,7 @@ public:
         func_0013A800(this, index, 1, &object);
         return index;
     }
-    /* hand: alch291 (ruling rename21). Stores object at index, counting the new element and
+    /* hand (ruling rename21). Stores object at index, counting the new element and
        releasing the old one (igVisualContext::vfunc41C and vfunc424). */
     void setObject(int index, igObject* object) {
         if (object) {
@@ -78,7 +78,7 @@ public:
         }
         set(index, object);
     }
-    /* hand: alch353. igTObjectList's removeAt for a plain object list (func_00163C10 removes
+    /* hand. igTObjectList's removeAt for a plain object list (func_00163C10 removes
        from an igObjectStringMap's value list): releases and removes an element; the freed last
        slot is cleared. */
     void removeAt(int index) {
@@ -89,7 +89,7 @@ public:
         func_0013AA20(this, index);
         ((igObject**)_data)[_count] = NULL;
     }
-    /* hand: alch445. The search from start, as igTNonRefCountedObjectList's (alch324): the item
+    /* hand. The search from start, as igTNonRefCountedObjectList's (alch324): the item
        is a by-value parameter whose address goes to the search, so each search stores its own
        copy to the stack (func_00161DD0). */
     int find(igObject* item, int start) {
@@ -105,7 +105,7 @@ public:
     }
 };
 
-/* hand: alch3. Invented template between igObjectList and a typed list (twins1 and alch3
+/* hand. Invented template between igObjectList and a typed list (twins1 and alch3
    rulings): slot 0x58 gives the element class's meta (igMatrixObjectList, igDataPumpList). */
 template <class T> class igTObjectList : public igObjectList {
 public:
@@ -122,7 +122,7 @@ public:
     int insertSorted(T* item, int (*compare)(T**, T**)) {
         return igObjectList::insertSorted(item, (void*)compare);
     }
-    /* hand: sig12, provisional (igHashedUserInfo 0x8C/0x90/0x94): sorted search and unique
+    /* hand: provisional (igHashedUserInfo 0x8C/0x90/0x94): sorted search and unique
        insert. The item is a by-value parameter: the original stores it to the stack just before
        the search, not at entry, and the insert's copy is taken from that slot. alch412: the
        search forwards to igObjectList's, one inline level deeper (func_00208140's frame puts
@@ -136,7 +136,7 @@ public:
             insert(index, item);
         }
     }
-    /* hand: alch171. Index of an element, -1 if absent. The item is a by-value parameter whose
+    /* hand. Index of an element, -1 if absent. The item is a by-value parameter whose
        address goes to the search: the original stores it to the stack after reading the list
        and loads it once before the loop (igShaderInfo 0x54, igDataPumpInfo::removeDataPump). */
     int find(T* item) {
@@ -152,7 +152,7 @@ public:
         }
         return -1;
     }
-    /* hand: alch342. The element at an index (the index is a value: the target keeps its
+    /* hand. The element at an index (the index is a value: the target keeps its
        `addiu -1` and `sll`/`addu` apart from the load, func_002082C0). */
     T* get(int index) {
         return ((T**)_data)[index];
@@ -168,7 +168,7 @@ public:
     }
 };
 
-/* hand: sig25. Sets the list's count: shrinking releases and clears the slots from count up,
+/* hand. Sets the list's count: shrinking releases and clears the slots from count up,
    growing zeroes the new slots (0x161BB0, name unknown). */
 extern "C" void func_00161BB0(igObjectList* list, int count);
 

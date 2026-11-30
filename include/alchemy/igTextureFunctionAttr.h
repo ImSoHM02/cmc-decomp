@@ -12,7 +12,7 @@
      0x58: func_00114690  0x5C: func_001144E0  0x60: func_001145E0  0x74: func_00114660
      0x78: func_00114680  0x7C: func_00115CB0  0x80: func_00115CC0  0x84: func_00115CD0
 */
-class igCapabilityManager; /* hand: rename33 */
+class igCapabilityManager; /* hand */
 class igTextureFunctionAttr : public igVisualAttribute {
 public:
     enum TEXTURE_ARGUMENT { /* getMetaEnum func_00195660 */
@@ -32,18 +32,18 @@ public:
         IG_MULTITEXTURE_STAGE_COMBINE2 = 2,
     };
     IG_DECLARE_META(igTextureFunctionAttr)
-    static void unitIDInvariance(igTextureFunctionAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
-    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void destruct(); /* 0x2C */ /* hand: alch5 */
-    virtual void construct(); /* 0x28 */ /* hand: alch5 */
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
-    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
-    virtual void setType(TEXTURE_STAGE_TYPE type); /* 0x78 */ /* hand: alch5 */
-    virtual TEXTURE_STAGE_TYPE getType(); /* 0x7C */ /* hand: alch12 */
-    virtual void setFunctionType(TEXTURE_FUNCTION_TYPE arg); /* 0x80 */ /* hand: alch12 */
-    virtual TEXTURE_FUNCTION_TYPE getFunctionType(); /* 0x84 */ /* hand: alch12 */
+    static void unitIDInvariance(igTextureFunctionAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand */
+    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    virtual void destruct(); /* 0x2C */ /* hand */
+    virtual void construct(); /* 0x28 */ /* hand */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand */
+    virtual void setType(TEXTURE_STAGE_TYPE type); /* 0x78 */ /* hand */
+    virtual TEXTURE_STAGE_TYPE getType(); /* 0x7C */ /* hand */
+    virtual void setFunctionType(TEXTURE_FUNCTION_TYPE arg); /* 0x80 */ /* hand */
+    virtual TEXTURE_FUNCTION_TYPE getFunctionType(); /* 0x84 */ /* hand */
     int _mode; /* 0x0C igEnumMetaField */
     int _unitID; /* 0x10 igIntMetaField */
     TEXTURE_ARGUMENT _arg0; /* 0x14 igEnumMetaField enum TEXTURE_ARGUMENT */

@@ -17,9 +17,9 @@ public:
     virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
     virtual void endianSwap(void* data, int count); /* 0xC8 override; signature from igMetaField */
-    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0015AC20 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
-    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_0015ACC0 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
-    virtual void visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_0015AD80 (vtab2) */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0015AC20 (hand) */ /* hand: reads the field's data from memory, returns the size */
+    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_0015ACC0 (hand) */ /* hand: writes the field's data to memory, returns the size */
+    virtual void visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_0015AD80 (hand) */
     int _num; /* 0x50 igIntMetaField */
 };
 

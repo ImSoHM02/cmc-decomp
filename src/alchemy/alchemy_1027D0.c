@@ -23,7 +23,7 @@
 #include "alchemy/igAlphaFunctionAttr.h"
 #include "alchemy/igAlphaStateAttr.h"
 #include "alchemy/igAttr.h"
-#include "alchemy/igCapabilityManager.h" /* hand: rename33 */
+#include "alchemy/igCapabilityManager.h" /* hand */
 #include "alchemy/igAttrDefaultManager.h"
 #include "alchemy/igAttrList.h"
 #include "alchemy/igAttrListList.h"

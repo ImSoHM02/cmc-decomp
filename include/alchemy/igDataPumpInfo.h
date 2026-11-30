@@ -6,7 +6,7 @@
 #include "alchemy/igInfo.h"
 
 class igDataPumpList;
-class igDataPump; /* hand: alch3 */
+class igDataPump; /* hand */
 
 /* igDataPumpInfo: meta 0x00474268, size 0x18, registered by func_0023B480.
    vtable 0x0046DB10 (21 slots; from factory + getMeta slot).
@@ -16,11 +16,11 @@ class igDataPump; /* hand: alch3 */
 class igDataPumpInfo : public igInfo {
 public:
     IG_DECLARE_META(igDataPumpInfo)
-    bool addDataPumps(igDataPumpList* list); /* 0x23CA30 */ /* hand: alch3 */
-    bool removeDataPump(igDataPump* pump); /* 0x23C940 */ /* hand: alch3 */
-    bool addDataPump(igDataPump* pump); /* 0x23C920 */ /* hand: alch3 */
-    igDataPumpList* getDataPumpList(); /* 0x23C910 */ /* hand: alch3 */
-    igRef<igDataPumpList> _dataPumpList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    bool addDataPumps(igDataPumpList* list); /* 0x23CA30 */ /* hand */
+    bool removeDataPump(igDataPump* pump); /* 0x23C940 */ /* hand */
+    bool addDataPump(igDataPump* pump); /* 0x23C920 */ /* hand */
+    igDataPumpList* getDataPumpList(); /* 0x23C910 */ /* hand */
+    igRef<igDataPumpList> _dataPumpList; /* 0x14 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

@@ -24,32 +24,32 @@ class igSemaphore;
 class igPsx2Thread : public igThread {
 public:
     IG_DECLARE_META(igPsx2Thread)
-    virtual bool vfunc54(igThread* other); /* 0x54 */ /* hand: alch20 */
-    virtual igResult vfunc58(igThread* other); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0018AF70); join on other's done semaphore (rename30) */
-    virtual igResult vfunc5C(unsigned long long usec); /* 0x5C hand: alch68 args; twins1, the class's vtable fills this slot (func_0018B010) */
-    virtual void vfunc60(void* result); /* 0x60 hand: alch63 args; twins1, the class's vtable fills this slot (func_0018B070) */
-    virtual igResult vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_0018B210) */ /* hand: alch63 igResult */
-    virtual igResult vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_0018B500) */ /* hand: alch63 igResult */
-    virtual igResult vfunc6C(); /* 0x6C hand: alch63 igResult; twins1, the class's vtable fills this slot (func_0018B0A0) */
-    virtual igResult vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018B6B0); alch341 igResult, start */
-    virtual igResult vfunc74(); /* 0x74 hand: alch64 igResult; twins1, the class's vtable fills this slot (func_0018B8B0) */
-    virtual bool vfunc78(); /* 0x78 hand: twins1, alch54 bool, the class's vtable fills this slot (func_0018B860) */
-    virtual igResult vfunc9C(bool wait, void** result); /* 0x9C join: waits on _threadDoneSema, hands back _result */ /* hand: rename20 */
-    virtual int vfuncA0(); /* 0xA0 override; signature from igThread */ /* hand: toolsfix6 */
-    virtual int vfuncA4(); /* 0xA4 override; signature from igThread */ /* hand: toolsfix6 */
-    virtual igResult vfuncA8(); /* 0xA8 */ /* hand: alch64 igResult */
-    virtual igResult vfuncAC(); /* 0xAC */ /* hand: alch445 igResult; same body as 0xA8 */
-    virtual igResult vfuncB0(); /* 0xB0 placeholder, signature unknown */ /* hand: alch63 igResult */
-    virtual igResult vfuncB4(); /* 0xB4 placeholder, signature unknown */ /* hand: alch63 igResult */
-    virtual igResult vfuncB8(); /* 0xB8 placeholder, signature unknown */ /* hand: alch63 igResult */
-    virtual igResult vfuncBC(); /* 0xBC placeholder, signature unknown */ /* hand: alch63 igResult */
-    virtual igResult vfuncC0(Priority priority); /* 0xC0 */ /* hand: alch20 */
-    virtual igResult vfuncC4(Priority priority); /* 0xC4 */ /* hand: alch20 */
+    virtual bool vfunc54(igThread* other); /* 0x54 */ /* hand */
+    virtual igResult vfunc58(igThread* other); /* 0x58 hand: the class's vtable fills this slot (func_0018AF70); join on other's done semaphore */
+    virtual igResult vfunc5C(unsigned long long usec); /* 0x5C hand: args; twins1, the class's vtable fills this slot (func_0018B010) */
+    virtual void vfunc60(void* result); /* 0x60 hand: args; twins1, the class's vtable fills this slot (func_0018B070) */
+    virtual igResult vfunc64(); /* 0x64 hand: the class's vtable fills this slot (func_0018B210) */ /* hand: igResult */
+    virtual igResult vfunc68(); /* 0x68 hand: the class's vtable fills this slot (func_0018B500) */ /* hand: igResult */
+    virtual igResult vfunc6C(); /* 0x6C hand: igResult; twins1, the class's vtable fills this slot (func_0018B0A0) */
+    virtual igResult vfunc70(); /* 0x70 hand: the class's vtable fills this slot (func_0018B6B0); alch341 igResult, start */
+    virtual igResult vfunc74(); /* 0x74 hand: igResult; twins1, the class's vtable fills this slot (func_0018B8B0) */
+    virtual bool vfunc78(); /* 0x78 hand: bool, the class's vtable fills this slot (func_0018B860) */
+    virtual igResult vfunc9C(bool wait, void** result); /* 0x9C join: waits on _threadDoneSema, hands back _result */ /* hand */
+    virtual int vfuncA0(); /* 0xA0 override; signature from igThread */ /* hand */
+    virtual int vfuncA4(); /* 0xA4 override; signature from igThread */ /* hand */
+    virtual igResult vfuncA8(); /* 0xA8 */ /* hand: igResult */
+    virtual igResult vfuncAC(); /* 0xAC */ /* hand: igResult; same body as 0xA8 */
+    virtual igResult vfuncB0(); /* 0xB0 placeholder, signature unknown */ /* hand: igResult */
+    virtual igResult vfuncB4(); /* 0xB4 placeholder, signature unknown */ /* hand: igResult */
+    virtual igResult vfuncB8(); /* 0xB8 placeholder, signature unknown */ /* hand: igResult */
+    virtual igResult vfuncBC(); /* 0xBC placeholder, signature unknown */ /* hand: igResult */
+    virtual igResult vfuncC0(Priority priority); /* 0xC0 */ /* hand */
+    virtual igResult vfuncC4(Priority priority); /* 0xC4 */ /* hand */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
-    virtual igResult vfuncD8(int deferred); /* 0xD8 */ /* hand: alch63 */
+    virtual igResult vfuncD8(int deferred); /* 0xD8 */ /* hand */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
-    virtual void construct(); /* 28: func_0018AED0 (vtab2) */
-    igRef<igSemaphore> _threadDoneSema; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void construct(); /* 28: func_0018AED0 (hand) */
+    igRef<igSemaphore> _threadDoneSema; /* 0x30 igObjectRefMetaField (hand: counted reference) */
     void* _result; /* 0x34 igRawRefMetaField */
     bool _isDeferred; /* 0x38 igBoolMetaField */
     bool _stopRequested; /* 0x39 igBoolMetaField */

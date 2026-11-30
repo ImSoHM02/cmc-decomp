@@ -5,15 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectPool.h"
 
-class igAnimationCombinerBoneInfo; /* hand: sig4 */
+class igAnimationCombinerBoneInfo; /* hand */
 
 /* igAnimationCombinerBoneInfoPool: meta 0x00473908, size 0x20, registered by func_001F7CF0.
    vtable 0x0046AE40 (21 slots; from factory + getMeta slot).
-   Its base igTObjectPool<igAnimationCombinerBoneInfo> (vtable 0x0046AEA0) is the template instance between it and igObjectPool (hand: sig4).
+   Its base igTObjectPool<igAnimationCombinerBoneInfo> (vtable 0x0046AEA0) is the template instance between it and igObjectPool (hand).
    Slots this class sets (offset: function):
      0x50: func_00237EE0
 */
-class igAnimationCombinerBoneInfoPool : public igTObjectPool<igAnimationCombinerBoneInfo> { /* hand: sig4, template base */
+class igAnimationCombinerBoneInfoPool : public igTObjectPool<igAnimationCombinerBoneInfo> { /* hand: template base */
 public:
     IG_DECLARE_META(igAnimationCombinerBoneInfoPool)
 };

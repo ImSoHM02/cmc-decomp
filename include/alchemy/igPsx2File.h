@@ -18,24 +18,24 @@
 class igPsx2File : public igFile {
 public:
     IG_DECLARE_META(igPsx2File)
-    virtual igResult open(OpenMode mode); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00186DB0) */ /* hand: sig7 */
-    virtual void close(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001870D0) */
-    virtual igFile* open(const char* name, const char* mode); /* 0x5C open by mode string (func_00187140) */ /* hand: sig13 */
-    virtual void fclose(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00187390) */
-    virtual int read(void* buffer, int size, int count); /* 0x64 read */ /* hand: alch20, alch33 */
-    virtual int write(const void* buffer, int size, int count); /* 0x6C write */ /* hand: sig15 */
-    virtual int scanf(const char* format, ...); /* 0x70 override; signature from igFile */ /* hand: sig5 */
-    virtual int printf(const char* format, ...); /* 0x74 override; signature from igFile */ /* hand: sig5 */
-    virtual int flush(); /* 0x78 */ /* hand: alch20 */
-    virtual int getc(); /* 0x7C getc */ /* (alch120) */
-    virtual int ungetc(int c); /* 0x80 override; ungetc(c) (alch123) */
-    virtual int putc(int c); /* 0x84 override */ /* hand: rename27 */
-    virtual char* gets(char* buffer, int size); /* 0x88 line read (igFile) */ /* hand: rename14, name rename18 */
-    virtual int puts(const char* s); /* 0x8C override */ /* hand: rename27 */
-    virtual int seek(int offset, int whence); /* 0x90 seek */ /* hand: rename5 */
-    virtual int tell(); /* 0x94 override; signature from igFile */ /* hand: toolsfix6 */
-    virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand: sig11 */
-    virtual void construct(); /* 28: func_0018C4F0 (vtab2) */
+    virtual igResult open(OpenMode mode); /* 0x54 hand: the class's vtable fills this slot (func_00186DB0) */ /* hand */
+    virtual void close(); /* 0x58 hand: the class's vtable fills this slot (func_001870D0) */
+    virtual igFile* open(const char* name, const char* mode); /* 0x5C open by mode string (func_00187140) */ /* hand */
+    virtual void fclose(); /* 0x60 hand: the class's vtable fills this slot (func_00187390) */
+    virtual int read(void* buffer, int size, int count); /* 0x64 read */ /* hand */
+    virtual int write(const void* buffer, int size, int count); /* 0x6C write */ /* hand */
+    virtual int scanf(const char* format, ...); /* 0x70 override; signature from igFile */ /* hand */
+    virtual int printf(const char* format, ...); /* 0x74 override; signature from igFile */ /* hand */
+    virtual int flush(); /* 0x78 */ /* hand */
+    virtual int getc(); /* 0x7C getc */ /* (hand) */
+    virtual int ungetc(int c); /* 0x80 override; ungetc(c) (hand) */
+    virtual int putc(int c); /* 0x84 override */ /* hand */
+    virtual char* gets(char* buffer, int size); /* 0x88 line read (igFile) */ /* hand: name rename18 */
+    virtual int puts(const char* s); /* 0x8C override */ /* hand */
+    virtual int seek(int offset, int whence); /* 0x90 seek */ /* hand */
+    virtual int tell(); /* 0x94 override; signature from igFile */ /* hand */
+    virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand */
+    virtual void construct(); /* 28: func_0018C4F0 (hand) */
     unsigned char* _fBuf; /* 0x2C igMemoryRefMetaField of igUnsignedCharMetaField */
     int _bufSize; /* 0x30 igIntMetaField */
     int _bufPos; /* 0x34 igIntMetaField */
@@ -43,8 +43,8 @@ public:
     int _isBinary; /* 0x3C igIntMetaField */
     int _isOpen; /* 0x40 igIntMetaField */
     void* _stringFile; /* 0x44 igRawRefMetaField */
-    igStringRef _prefix; /* 0x48 igStringMetaField (hand: twins1, counted string) */
-    /* hand: alch353. The prefix store in func_00188EF0 (as igPluginRepository::setLocation). */
+    igStringRef _prefix; /* 0x48 igStringMetaField (hand: counted string) */
+    /* hand. The prefix store in func_00188EF0 (as igPluginRepository::setLocation). */
     void setPrefix(const char* prefix) { _prefix = prefix; }
 };
 

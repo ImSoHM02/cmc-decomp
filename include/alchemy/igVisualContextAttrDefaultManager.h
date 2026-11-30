@@ -15,9 +15,9 @@ class igVisualContext;
 class igVisualContextAttrDefaultManager : public igAttrDefaultManager {
 public:
     IG_DECLARE_META(igVisualContextAttrDefaultManager)
-    virtual igRef<igAttr> vfunc58(igMetaObject* meta, int unitID); /* 0x58 hand: twins1, alch86, rename34 (int), the class's vtable fills this slot (func_001159D0) */
-    igRef<igVisualContext> _visualContext; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
-    void setVisualContext(igVisualContext* context) { _visualContext = context; } /* hand: alch370, field setter (alch5 names) */
+    virtual igRef<igAttr> vfunc58(igMetaObject* meta, int unitID); /* 0x58 hand: the class's vtable fills this slot (func_001159D0) */
+    igRef<igVisualContext> _visualContext; /* 0x08 igObjectRefMetaField (hand: counted reference) */
+    void setVisualContext(igVisualContext* context) { _visualContext = context; } /* hand: field setter (alch5 names) */
 };
 
 #endif

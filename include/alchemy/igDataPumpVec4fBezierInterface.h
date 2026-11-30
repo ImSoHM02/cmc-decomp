@@ -15,11 +15,11 @@ class igDataPumpVec4fSource;
 class igDataPumpVec4fBezierInterface : public igDataPumpInterface {
 public:
     IG_DECLARE_META(igDataPumpVec4fBezierInterface)
-    void setSource(const igRef<igDataPumpVec4fSource>& source); /* 0x23D2F0 */ /* hand: alch3 */
-    virtual igMetaField* getValueMetaField(); /* 0x54 hand: twins1, alch3 (type), the class's vtable fills this slot (func_0023D2E0) */
-    virtual bool update(long time); /* 0x58 hand: twins1, alch3 (type), the class's vtable fills this slot (func_0023D370) */
+    void setSource(const igRef<igDataPumpVec4fSource>& source); /* 0x23D2F0 */ /* hand */
+    virtual igMetaField* getValueMetaField(); /* 0x54 hand: the class's vtable fills this slot (func_0023D2E0) */
+    virtual bool update(long time); /* 0x58 hand: the class's vtable fills this slot (func_0023D370) */
     igVec4f _tmp; /* 0x08 igVec4fMetaField */
-    igRef<igDataPumpVec4fSource> _source; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igDataPumpVec4fSource> _source; /* 0x18 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

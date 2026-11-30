@@ -29,25 +29,25 @@ public:
         kGlobal = 2,
     };
     IG_DECLARE_META(igDirEntry)
-    virtual void setRef(void* arg); /* 0x54 */ /* hand: alch10 */
-    virtual void vfunc58(igObject* object); /* 0x58 igObjectDirEntry adds a reference to the object (aread8, fold15) */
-    virtual void vfunc5C(igObject* object); /* 0x5C hand: alch246, igObjectDirEntry releases the object */
-    virtual igDirEntry* getSharedEntry(igIGBFile* file); /* 0x60 getSharedEntry (avname10): the equal entry from the file's _entryPool that stands for this one, the base itself (alch351) */ /* hand: alch20, rename31 */
-    virtual void vfunc64(void* ref); /* 0x64 takes the entry's _ref (igObjectDirEntry counts it) */ /* hand: alch358 */
-    virtual void vfunc68(igObject* object); /* 0x68 hand: alch246, igObjectDirEntry releases the object */
-    virtual void vfunc6C(igIGBFile* file); /* 0x6C (alch133): func_0014A3B0 passes the file */
-    virtual void vfunc70(igIGBFile* file); /* 0x70 links the entry to its external directory's object */ /* hand: rename6 */
-    virtual void vfunc74(igIGBFile* file); /* 0x74 reads the entry's object from the file, for IGB _magicVersion below 4 (igObjectDirEntry through func_0015FD50, fields in class order; igMemoryDirEntry forwards to 0x78); not named (avname11): the two formats have no word in the binary; avname12: every caller (func_00149C60 for the entries, ig_igb_file_read_object_buffer and func_0014B300 for the slots) switches at _magicVersion 4, so the "version 5" in func_00160060's source comment is wrong */ /* hand: rename7 */
-    virtual void vfunc78(igIGBFile* file); /* 0x78 reads the entry from the file, for _magicVersion 4 on (igObjectDirEntry through func_00160060, the fields listed for the stored class) */ /* hand: rename8 */
-    virtual void vfunc7C(igIGBFile* file); /* 0x7C hand: alch93, callers pass the file */
-    virtual void vfunc80(bool useTypeMeta); /* 0x80 (alch123) */
-    virtual void vfunc84(igIGBFile* file); /* 0x84 hand: alch93, callers pass the file */
-    virtual void vfunc88(igIGBFile* file); /* 0x88 hand: alch93, callers pass the file */
-    virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: alch93, callers pass the file */
-    virtual void vfunc90(igIGBFile* file); /* 0x90 (alch125, corrected by aread8) writes the entry's object at the file's place (func_0015FBB0) and moves the place past it */
-    virtual void vfunc94(igIGBFile* file); /* 0x94 (igIGBFile::vfunc80 calls it for each entry; empty here) */ /* hand: rename27 */
-    virtual bool vfunc98(); /* 0x98 */ /* hand: alch20, bool: alch308 */
-    virtual void construct(); /* 28: func_0013AF70 (vtab2) */
+    virtual void setRef(void* arg); /* 0x54 */ /* hand */
+    virtual void vfunc58(igObject* object); /* 0x58 igObjectDirEntry adds a reference to the object (hand) */
+    virtual void vfunc5C(igObject* object); /* 0x5C hand: igObjectDirEntry releases the object */
+    virtual igDirEntry* getSharedEntry(igIGBFile* file); /* 0x60 getSharedEntry (hand): the equal entry from the file's _entryPool that stands for this one, the base itself (hand) */ /* hand */
+    virtual void vfunc64(void* ref); /* 0x64 takes the entry's _ref (igObjectDirEntry counts it) */ /* hand */
+    virtual void vfunc68(igObject* object); /* 0x68 hand: igObjectDirEntry releases the object */
+    virtual void vfunc6C(igIGBFile* file); /* 0x6C (hand): func_0014A3B0 passes the file */
+    virtual void vfunc70(igIGBFile* file); /* 0x70 links the entry to its external directory's object */ /* hand */
+    virtual void vfunc74(igIGBFile* file); /* 0x74 reads the entry's object from the file, for IGB _magicVersion below 4 (igObjectDirEntry through func_0015FD50, fields in class order; igMemoryDirEntry forwards to 0x78); not named (hand): the two formats have no word in the binary; avname12: every caller (func_00149C60 for the entries, ig_igb_file_read_object_buffer and func_0014B300 for the slots) switches at _magicVersion 4, so the "version 5" in func_00160060's source comment is wrong */ /* hand */
+    virtual void vfunc78(igIGBFile* file); /* 0x78 reads the entry from the file, for _magicVersion 4 on (igObjectDirEntry through func_00160060, the fields listed for the stored class) */ /* hand */
+    virtual void vfunc7C(igIGBFile* file); /* 0x7C hand: callers pass the file */
+    virtual void vfunc80(bool useTypeMeta); /* 0x80 (hand) */
+    virtual void vfunc84(igIGBFile* file); /* 0x84 hand: callers pass the file */
+    virtual void vfunc88(igIGBFile* file); /* 0x88 hand: callers pass the file */
+    virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: callers pass the file */
+    virtual void vfunc90(igIGBFile* file); /* 0x90 (hand, corrected by aread8) writes the entry's object at the file's place (func_0015FBB0) and moves the place past it */
+    virtual void vfunc94(igIGBFile* file); /* 0x94 (igIGBFile::vfunc80 calls it for each entry; empty here) */ /* hand */
+    virtual bool vfunc98(); /* 0x98 */ /* hand: bool: alch308 */
+    virtual void construct(); /* 28: func_0013AF70 (hand) */
     int _index; /* 0x0C igIntMetaField */
     ResolveMethod _resolveMethod; /* 0x10 igEnumMetaField enum ResolveMethod */
     RefType _refType; /* 0x14 igEnumMetaField enum RefType */

@@ -15,10 +15,10 @@ class igAttrList;
 class igAttrSet : public igGroup {
 public:
     IG_DECLARE_META(igAttrSet)
-    virtual void vfunc74(); /* 0x74 */ /* hand: alch14 */
-    virtual void vfunc8C(igAttrList* attributes); /* 0x8C */ /* hand: alch55, sets _attributes */
-    virtual void setTrigger(bool trigger); /* 0x90 */ /* hand: alch9 */
-    igRef<igAttrList> _attributes; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void vfunc74(); /* 0x74 */ /* hand */
+    virtual void vfunc8C(igAttrList* attributes); /* 0x8C */ /* hand: sets _attributes */
+    virtual void setTrigger(bool trigger); /* 0x90 */ /* hand */
+    igRef<igAttrList> _attributes; /* 0x20 igObjectRefMetaField (hand: counted reference) */
     bool _trigger; /* 0x24 igBoolMetaField */
     unsigned char _pad25[0x3]; /* 0x25 not in the metadata */
 };

@@ -3,7 +3,7 @@
 
 #include "alchemy/igObject.h"
 
-/* hand: sig30. The OS services object D_00470B60 points to: the static 8-byte object at 0x470CC8
+/* hand. The OS services object D_00470B60 points to: the static 8-byte object at 0x470CC8
    (vtable 0x45E430, base vtable 0x45E850, constructor 0x18AC00, destructor 0x18AC40), set lazily by
    func_0018ACA0. The name is invented. Slots are typed from their callers only; the placeholders
    keep the vtable layout and have no known caller. */
@@ -37,7 +37,7 @@ public:
     virtual void vfunc6C();                                         /* 0x6C placeholder */
     virtual void vfunc70();                                         /* 0x70 placeholder */
     virtual void vfunc74();                                         /* 0x74 (func_001592A0, after func_00164260) */
-    virtual int vfunc78(int arg);                                   /* 0x78 slot 0x30 calls it with 0; 0 there means -1 (alch240) */
+    virtual int vfunc78(int arg);                                   /* 0x78 slot 0x30 calls it with 0; 0 there means -1 (hand) */
     virtual igResult vfunc7C(void* address, int size);             /* 0x7C slot 0x50 with mode 1 (func_001869F0, alch254) */
     virtual void* vfunc80(unsigned int size);                       /* 0x80 forwards to slot 0x10 */
     virtual void vfunc84(void* block);                              /* 0x84 forwards to slot 0x20 */

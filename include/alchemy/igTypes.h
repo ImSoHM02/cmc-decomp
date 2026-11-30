@@ -2,46 +2,46 @@
 #ifndef ALCHEMY_IGTYPES_H
 #define ALCHEMY_IGTYPES_H
 
-#include <math.h> /* hand: alch112 (sqrtf for igQuaternionf::length) */
+#include <math.h> /* hand (sqrtf for igQuaternionf::length) */
 
 /* Math types named by Alchemy's meta-field classes (igVec3fMetaField...). Their members
    are inferred from the sizes the field offsets show. */
 struct igVec2f {
     float x, y;
-    /* hand: vecops1. As igVec3f's: an empty default constructor and a member-wise copy
+    /* hand. As igVec3f's: an empty default constructor and a member-wise copy
        constructor (0x1BE960, called by igPsx2ParticleArray slot 0x64's record copy). */
     igVec2f() {}
     igVec2f(const igVec2f& other) : x(other.x), y(other.y) {}
-    /* hand: alch153. As igVec3f's (the morph weighted adds 0x1C9EF0, 0x1CA4D0). */
+    /* hand. As igVec3f's (the morph weighted adds 0x1C9EF0, 0x1CA4D0). */
     void set(float a, float b) { x = a; y = b; }
-    /* hand: alch45. Component by index (igPointSpriteExt slot 0xA0, 0x1A6D20, picks the axis by corner). */
+    /* hand. Component by index (igPointSpriteExt slot 0xA0, 0x1A6D20, picks the axis by corner). */
     float& operator[](int i) { return (&x)[i]; }
     const float& operator[](int i) const { return (&x)[i]; }
-    /* hand: vecops1. Member-wise assignment returning *this (alch170 ruling): a record's
+    /* hand. Member-wise assignment returning *this (alch170 ruling): a record's
        implicit assignment calls it out of line (0x1A4CD0, from igParticleArray slot 0x5C). */
     igVec2f& operator=(const igVec2f& o) { x = o.x; y = o.y; return *this; }
 };
-/* hand: alch3. An empty default constructor and a member-wise copy constructor (ruling, alch3):
+/* hand. An empty default constructor and a member-wise copy constructor (ruling, alch3):
    the data pumps' sources return them by value with float-by-float copies (0x23D2A0, 0x23D770). */
 struct igVec3f {
     float x, y, z;
     igVec3f() {}
     igVec3f(const igVec3f& other) : x(other.x), y(other.y), z(other.z) {}
     void set(float a, float b, float c) { x = a; y = b; z = c; }
-    /* hand: alch75. Dot product (0x1D62A0 does not reuse its loads). */
+    /* hand. Dot product (0x1D62A0 does not reuse its loads). */
     float dot(const igVec3f& o) const { return x * o.x + y * o.y + z * o.z; }
-    /* hand: alch6. Component by index (the box-sphere test, 0x1D46C0, walks the axes). */
+    /* hand. Component by index (the box-sphere test, 0x1D46C0, walks the axes). */
     float& operator[](int i) { return (&x)[i]; }
     const float& operator[](int i) const { return (&x)[i]; }
-    /* hand: alch115. Member-wise equality, as igVec4f's (igPsx2VisualContext's light position setter, 0x154). */
+    /* hand. Member-wise equality, as igVec4f's (igPsx2VisualContext's light position setter, 0x154). */
     bool operator==(const igVec3f& other) const {
         return x == other.x && y == other.y && z == other.z;
     }
-    /* hand: vecops1. As igVec2f's (0x1A4D20). */
+    /* hand. As igVec2f's (0x1A4D20). */
     igVec3f& operator=(const igVec3f& o) { x = o.x; y = o.y; z = o.z; return *this; }
-    /* hand: alch348. Member-wise add (the tangent-space sums, 0x233B80). */
+    /* hand. Member-wise add (the tangent-space sums, 0x233B80). */
     igVec3f& operator+=(const igVec3f& o) { x += o.x; y += o.y; z += o.z; return *this; }
-    /* hand: alch468. Scales to unit length (the orientation builder 0x201FF0 writes it out
+    /* hand. Scales to unit length (the orientation builder 0x201FF0 writes it out
        six times: 1 / sqrt of the squared length, then each component). */
     void normalize() {
         float inv = 1.0f / sqrtf(dot(*this));
@@ -55,33 +55,33 @@ struct igVec4f {
     igVec4f() {}
     igVec4f(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
     igVec4f(const igVec4f& other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
-    /* hand: reread3. As igVec3f's (the morph weighted add 0x1CA770). */
+    /* hand. As igVec3f's (the morph weighted add 0x1CA770). */
     void set(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
-    /* hand: alch318. Four-component dot product (igPlanarShadowShader's shadow matrices,
+    /* hand. Four-component dot product (igPlanarShadowShader's shadow matrices,
        0x222F90, read the plane again for it). */
     float dot(const igVec4f& o) const { return x * o.x + y * o.y + z * o.z + w * o.w; }
-    /* hand: alch322. Component access, as igVec2f's and igVec3f's (igVertexArray2Helper's
+    /* hand. Component access, as igVec2f's and igVec3f's (igVertexArray2Helper's
        float setter 0x1AAD90 stores one component of a copied element). */
     float& operator[](int i) { return (&x)[i]; }
     const float& operator[](int i) const { return (&x)[i]; }
-    /* hand: alch82. Member-wise equality: igPsx2VisualContext's material colour setters
+    /* hand. Member-wise equality: igPsx2VisualContext's material colour setters
        (0x1BA360..) compare the four components with a bool kept per step. */
     bool operator==(const igVec4f& other) const {
         return x == other.x && y == other.y && z == other.z && w == other.w;
     }
-    /* hand: vecops1. As igVec2f's (0x1A4CF0). */
+    /* hand. As igVec2f's (0x1A4CF0). */
     igVec4f& operator=(const igVec4f& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
 };
 struct igVec4uc { unsigned char x, y, z, w; };
-struct igQuaternionf { /* hand: alch4 (igQuaternionfList's element; layout inferred) */
+struct igQuaternionf { /* hand (igQuaternionfList's element; layout inferred) */
     float x, y, z, w;
-    /* hand: rename33. As igVec3f's: an empty default constructor and a member-wise copy (ruling rename32). */
+    /* hand. As igVec3f's: an empty default constructor and a member-wise copy (ruling rename32). */
     igQuaternionf() {}
     igQuaternionf(const igQuaternionf& other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
-    /* hand: alch112. Length (the nlerp 0x1DC2B0 reloads the components after its sum). */
+    /* hand. Length (the nlerp 0x1DC2B0 reloads the components after its sum). */
     float length() const { return sqrtf(x * x + y * y + z * z + w * w); }
 };
-/* hand: alchfix1. The default constructor sets the identity through 0x1D9A20 (its only code:
+/* hand. The default constructor sets the identity through 0x1D9A20 (its only code:
    1.0f on the diagonal, zeros elsewhere; Alchemy's makeIdentity, unnamed here). Every
    instantiateVtable of a class with a matrix member calls it, and the game calls it right
    where each of its matrix locals is declared. */
@@ -92,7 +92,7 @@ struct igMatrix44f {
     float m[4][4];
     igMatrix44f() { func_001D9A20(this); }
     igMatrix44f(const igMatrix44f& other) { func_001D9F90(this, &other); }
-    /* hand: alch463. From four rows (func_00103A30 builds the meta fields' identity default with it). */
+    /* hand. From four rows (func_00103A30 builds the meta fields' identity default with it). */
     igMatrix44f(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3) {
         m[0][0] = row0.x; m[0][1] = row0.y; m[0][2] = row0.z; m[0][3] = row0.w;
         m[1][0] = row1.x; m[1][1] = row1.y; m[1][2] = row1.z; m[1][3] = row1.w;

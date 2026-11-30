@@ -10,7 +10,7 @@
 */
 class igCustomState : public igNamedObject {
 public:
-    IG_DECLARE_META(igCustomState) /* hand: twins1 */
+    IG_DECLARE_META(igCustomState) /* hand */
 };
 
 #endif

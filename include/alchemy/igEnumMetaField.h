@@ -14,14 +14,14 @@
 class igEnumMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igEnumMetaField)
-    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual igStringRef valueToString(void* value, int arg); /* DC: func_0013FAC0 (vtab2) */
-    igEnumMetaField(); /* 0x128E90, out of line (hand: twins1) */
-    igEnumMetaField(igMetaObject* meta, int flag); /* 0x13FB10 (hand: alch13) */
-    igMetaEnum* (*_getMetaEnumFunction)(); /* 0x34 igRawRefMetaField */ /* hand: alch194, returns the enum (stores and the 0xDC call) */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand */
+    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand */
+    virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */ /* hand */
+    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */ /* hand */
+    virtual igStringRef valueToString(void* value, int arg); /* DC: func_0013FAC0 (hand) */
+    igEnumMetaField(); /* 0x128E90, out of line (hand) */
+    igEnumMetaField(igMetaObject* meta, int flag); /* 0x13FB10 (hand) */
+    igMetaEnum* (*_getMetaEnumFunction)(); /* 0x34 igRawRefMetaField */ /* hand: returns the enum (stores and the 0xDC call) */
 };
 
 #endif

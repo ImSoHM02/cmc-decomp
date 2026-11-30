@@ -18,12 +18,12 @@ class igObject;
 class igLightStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igLightStateAttr)
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
-    virtual void setEnabled(bool enabled); /* 0x78 */ /* hand: alch5 */
-    igRef<igObject> _internal; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igLightAttr> _light; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand */
+    virtual void setEnabled(bool enabled); /* 0x78 */ /* hand */
+    igRef<igObject> _internal; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    igRef<igLightAttr> _light; /* 0x10 igObjectRefMetaField (hand: counted reference) */
     bool _enabled; /* 0x14 igBoolMetaField */
     unsigned char _pad15[0x3]; /* 0x15 not in the metadata */
 };

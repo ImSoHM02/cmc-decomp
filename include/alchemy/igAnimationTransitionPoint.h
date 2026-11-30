@@ -16,7 +16,7 @@ class igAnimationTransitionPoint : public igObject {
 public:
     IG_DECLARE_META(igAnimationTransitionPoint)
     long _transitionTime; /* 0x08 igLongMetaField */
-    igRef<igAnimationTransitionParams> _transitionParams; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationTransitionParams> _transitionParams; /* 0x10 igObjectRefMetaField (hand: counted reference) */
     unsigned char _pad14[0x4]; /* 0x14 not in the metadata */
 };
 

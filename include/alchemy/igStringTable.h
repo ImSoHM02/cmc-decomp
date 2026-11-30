@@ -16,13 +16,13 @@ class igIntListNoClean;
 class igStringTable : public igObject {
 public:
     IG_DECLARE_META(igStringTable)
-    virtual int vfunc54(const char* string); /* 0x54 hash bucket of a string (_hashIndex count) */ /* hand: rename7 */
-    virtual bool vfunc58(char* string, int offset); /* 0x58 hash insert of a string at offset in _strings; false after a rehash */ /* hand: rename22 */
-    virtual void vfunc5C(int hashCapacity); /* 0x5C sets the hash capacity and rebuilds _hashIndex (alch131) */
+    virtual int vfunc54(const char* string); /* 0x54 hash bucket of a string (_hashIndex count) */ /* hand */
+    virtual bool vfunc58(char* string, int offset); /* 0x58 hash insert of a string at offset in _strings; false after a rehash */ /* hand */
+    virtual void vfunc5C(int hashCapacity); /* 0x5C sets the hash capacity and rebuilds _hashIndex (hand) */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
-    igRef<igCharListNoClean> _strings; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igIntListNoClean> _hashIndex; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igCharListNoClean> _strings; /* 0x10 igObjectRefMetaField (hand: counted reference) */
+    igRef<igIntListNoClean> _hashIndex; /* 0x14 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

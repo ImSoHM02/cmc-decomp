@@ -18,18 +18,18 @@ class igVisualAttribute;
 class igTransform : public igGroup {
 public:
     IG_DECLARE_META(igTransform)
-    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
-    virtual int getDefaultFlags(); /* hand: alch18 */
-    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
-    virtual void applyMatrix(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand: toolsfix6 */
-    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
-    virtual void setM(const igMatrix44f& m); /* 0x8C */ /* hand: alch9 */
-    virtual void setTarget(int target); /* 0x90 */ /* hand: alch9 */
-    virtual void updateMatrix(long time); /* 0x94 */ /* hand: alch9; avname6 row: updateMatrix (_m from _transformInput's getMatrix at time) */
+    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
+    virtual int getDefaultFlags(); /* hand */
+    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand */
+    virtual void applyMatrix(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand */
+    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand */
+    virtual void setM(const igMatrix44f& m); /* 0x8C */ /* hand */
+    virtual void setTarget(int target); /* 0x90 */ /* hand */
+    virtual void updateMatrix(long time); /* 0x94 */ /* hand: row: updateMatrix (_m from _transformInput's getMatrix at time) */
     igMatrix44f _m; /* 0x20 igMatrix44fMetaField */
     int _target; /* 0x60 igIntMetaField */
-    igRef<igVisualAttribute> _mvm; /* 0x64 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igTransformSource> _transformInput; /* 0x68 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVisualAttribute> _mvm; /* 0x64 igObjectRefMetaField (hand: counted reference) */
+    igRef<igTransformSource> _transformInput; /* 0x68 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

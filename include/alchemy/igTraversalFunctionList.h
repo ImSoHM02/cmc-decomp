@@ -5,10 +5,10 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igDataList.h"
 
-class igTraversal; /* hand: sig24 */
-class igNode; /* hand: sig24 */
-/* hand: sig24. The entries of the list: func_0022EC60 stores one per node class (alchemy_1DDC30). */
-typedef int (*igTraversalFunction)(igTraversal* traversal, igNode* node); /* hand: sig24 */
+class igTraversal; /* hand */
+class igNode; /* hand */
+/* hand. The entries of the list: func_0022EC60 stores one per node class (alchemy_1DDC30). */
+typedef int (*igTraversalFunction)(igTraversal* traversal, igNode* node); /* hand */
 
 /* igTraversalFunctionList: meta 0x00472CD0, size 0x14, registered by func_001E6C20.
    vtable 0x0046C510 (20 slots; from factory + getMeta slot).
@@ -16,9 +16,9 @@ typedef int (*igTraversalFunction)(igTraversal* traversal, igNode* node); /* han
    Slots this class sets (offset: function):
      0x50: func_00238190
 */
-/* hand: ctor10. The base with vtable 0x0046C570 is igTDataList<igTraversalFunction>: its slots
+/* hand. The base with vtable 0x0046C570 is igTDataList<igTraversalFunction>: its slots
    0x44 (0x238560) and 0x54 (0x2383A0, returns 4) are the template's, getMeta is igDataList's. */
-class igTraversalFunctionList : public igTDataList<igTraversalFunction> { /* hand: ctor10 */
+class igTraversalFunctionList : public igTDataList<igTraversalFunction> { /* hand */
 public:
     IG_DECLARE_META(igTraversalFunctionList)
 };

@@ -7,7 +7,7 @@
 
 class igAttrListList;
 class igBlendStateAttr;
-class igCapabilityManager; /* hand: rename41 */
+class igCapabilityManager; /* hand */
 class igTextureAttr;
 class igTextureBindAttr;
 class igTextureCoordSourceAttr;
@@ -27,47 +27,47 @@ class igTextureFunctionAttr;
 class igEnvironmentMapShader2 : public igGroup {
 public:
     IG_DECLARE_META(igEnvironmentMapShader2)
-    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
-    virtual void tearDown(); /* 0x24 override; signature from igGroup */ /* hand: toolsfix6 */
-    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
-    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
-    virtual void setEnvMapTexture(igTextureCubeAttr* envMapTexture); /* 0x8C */ /* hand: sig9, setter of the field at 0x20 (slot order follows the fields) */
-    virtual void setDiffuseTextureBind(igTextureBindAttr* diffuseTextureBind); /* 0x90 */ /* hand: alch9 */
-    virtual void setDiffuseTextureCoordIndex(int diffuseTextureCoordIndex); /* 0x94 */ /* hand: alch9 */
-    virtual void setGlossMapTexture(igTextureAttr* glossMapTexture); /* 0x98 */ /* hand: alch9 */
-    virtual void setGlossTextureCoordIndex(int glossTextureCoordIndex); /* 0x9C */ /* hand: alch9 */
-    virtual void setReflectionAmount(float reflectionAmount); /* 0xA0 */ /* hand: alch9 */
-    virtual void setIsTransparent(bool isTransparent); /* 0xA4 */ /* hand: alch9 */
-    virtual void vfuncA8(igTraversal* traversal); /* 0xA8 */ /* hand: alch14 */
-    virtual void vfuncAC(igTraversal* traversal); /* 0xAC */ /* hand: sig12, vfuncA8 passes its traversal; the Psx2 override reads a matrix at its 0xA4 */
-    virtual void vfuncB0(int mode); /* 0xB0 */ /* hand: alch14 */
-    virtual int vfuncB4(); /* 0xB4 */ /* hand: alch14 */
-    virtual void vfuncB8(igCapabilityManager* manager); /* 0xB8 configures the shader: 0xC8, 0xBC and 0xC4 with manager (the Psx2 override queries capability 0x16 through its slot 0x54) */ /* hand: rename41 */
-    virtual void vfuncBC(igCapabilityManager* manager); /* 0xBC creates the shared attributes; 0xB8 passes its manager */ /* hand: rename41 */
+    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
+    virtual void tearDown(); /* 0x24 override; signature from igGroup */ /* hand */
+    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand */
+    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand */
+    virtual void setEnvMapTexture(igTextureCubeAttr* envMapTexture); /* 0x8C */ /* hand: setter of the field at 0x20 (slot order follows the fields) */
+    virtual void setDiffuseTextureBind(igTextureBindAttr* diffuseTextureBind); /* 0x90 */ /* hand */
+    virtual void setDiffuseTextureCoordIndex(int diffuseTextureCoordIndex); /* 0x94 */ /* hand */
+    virtual void setGlossMapTexture(igTextureAttr* glossMapTexture); /* 0x98 */ /* hand */
+    virtual void setGlossTextureCoordIndex(int glossTextureCoordIndex); /* 0x9C */ /* hand */
+    virtual void setReflectionAmount(float reflectionAmount); /* 0xA0 */ /* hand */
+    virtual void setIsTransparent(bool isTransparent); /* 0xA4 */ /* hand */
+    virtual void vfuncA8(igTraversal* traversal); /* 0xA8 */ /* hand */
+    virtual void vfuncAC(igTraversal* traversal); /* 0xAC */ /* hand: vfuncA8 passes its traversal; the Psx2 override reads a matrix at its 0xA4 */
+    virtual void vfuncB0(int mode); /* 0xB0 */ /* hand */
+    virtual int vfuncB4(); /* 0xB4 */ /* hand */
+    virtual void vfuncB8(igCapabilityManager* manager); /* 0xB8 configures the shader: 0xC8, 0xBC and 0xC4 with manager (the Psx2 override queries capability 0x16 through its slot 0x54) */ /* hand */
+    virtual void vfuncBC(igCapabilityManager* manager); /* 0xBC creates the shared attributes; 0xB8 passes its manager */ /* hand */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    virtual void vfuncC4(igCapabilityManager* manager); /* 0xC4 builds the shader's attributes; 0xB8 passes its manager */ /* hand: rename41 */
-    virtual void vfuncC8(igCapabilityManager* manager); /* 0xC8 releases the configured attributes; 0xB8 passes its manager */ /* hand: rename41 */
-    igRef<igTextureCubeAttr> _envMapTexture; /* 0x20 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
-    igRef<igTextureBindAttr> _diffuseTextureBind; /* 0x24 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    virtual void vfuncC4(igCapabilityManager* manager); /* 0xC4 builds the shader's attributes; 0xB8 passes its manager */ /* hand */
+    virtual void vfuncC8(igCapabilityManager* manager); /* 0xC8 releases the configured attributes; 0xB8 passes its manager */ /* hand */
+    igRef<igTextureCubeAttr> _envMapTexture; /* 0x20 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igTextureBindAttr> _diffuseTextureBind; /* 0x24 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
     int _diffuseTextureCoordIndex; /* 0x28 igIntMetaField */
     float _reflectionAmount; /* 0x2C igFloatMetaField */
     bool _isTransparent; /* 0x30 igBoolMetaField */
-    igRef<igTextureAttr> _glossMapTexture; /* 0x34 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igTextureAttr> _glossMapTexture; /* 0x34 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
     int _glossTextureCoordIndex; /* 0x38 igIntMetaField */
     bool _configured; /* 0x3C igBoolMetaField */
-    igRef<igAttrListList> _attrPushLists; /* 0x40 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
-    igRef<igAttrListList> _attrPopLists; /* 0x44 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igAttrListList> _attrPushLists; /* 0x40 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igAttrListList> _attrPopLists; /* 0x44 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
     bool _useRenderPackage; /* 0x48 igBoolMetaField */
     bool _discardUnusedImages; /* 0x49 igBoolMetaField */
-    igRef<igTextureBindAttr> _envMapTextureBind; /* 0x4C igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
-    igRef<igTextureCoordSourceAttr> _envMapCoordSource; /* 0x50 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
-    igRef<igTextureFunctionAttr> _envMapTextureFunc; /* 0x54 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
-    igRef<igTextureCoordSourceAttr> _diffuseCoordSource; /* 0x58 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
-    igRef<igTextureFunctionAttr> _diffuseTextureFunc; /* 0x5C igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
-    igRef<igBlendStateAttr> _diffuseBlendState; /* 0x60 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
-    igRef<igTextureBindAttr> _glossMapTextureBind; /* 0x64 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
-    igRef<igTextureCoordSourceAttr> _glossMapCoordSource; /* 0x68 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
-    igRef<igTextureFunctionAttr> _glossMapTextureFunc; /* 0x6C igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igTextureBindAttr> _envMapTextureBind; /* 0x4C igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igTextureCoordSourceAttr> _envMapCoordSource; /* 0x50 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igTextureFunctionAttr> _envMapTextureFunc; /* 0x54 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igTextureCoordSourceAttr> _diffuseCoordSource; /* 0x58 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igTextureFunctionAttr> _diffuseTextureFunc; /* 0x5C igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igBlendStateAttr> _diffuseBlendState; /* 0x60 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igTextureBindAttr> _glossMapTextureBind; /* 0x64 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igTextureCoordSourceAttr> _glossMapCoordSource; /* 0x68 igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
+    igRef<igTextureFunctionAttr> _glossMapTextureFunc; /* 0x6C igObjectRefMetaField (hand: counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
 };
 
 #endif

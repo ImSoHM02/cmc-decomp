@@ -16,18 +16,18 @@
 class igPsx2Image : public igMemoryImage {
 public:
     IG_DECLARE_META(igPsx2Image)
-    virtual void construct(); /* 0x28 */ /* hand: alch19 */
-    virtual void destruct(); /* 0x2C override; signature from igObject (func_001B7070) */ /* hand: alch31 */
-    virtual void vfunc48(igMetaObject* meta); /* 0x48 override (func_001B6FB0) */ /* hand: sig15 */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
-    virtual void copy(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B7080) */ /* hand: alch34 */
-    virtual bool vfuncAC(); /* 0xAC override; signature from igImage */ /* hand: alch8 */
-    virtual bool vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source); /* A0: func_001B70C0 (vtab2) */ /* hand: alch322 */
-    virtual bool loadFile(const char* name); /* 94: func_001B7340 (vtab2); TGA through igTgaLoader, PNG through igFileImagePng */ /* hand: sig14 */
-    virtual bool vfunc98(igFile* file); /* 98: func_001B75D0 (vtab2) */ /* hand: sig14 */
-    virtual int vfunc9C(igFile* file); /* 9C: func_001B7790 (vtab2) */ /* hand: sig14 */
-    virtual bool vfuncA8(igFile* file); /* A8: func_001B79C0 (vtab2) */ /* hand: rename24 */
-    virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 8C: func_001B7B80 (vtab2); always copies the pixels (alch149) */
+    virtual void construct(); /* 0x28 */ /* hand */
+    virtual void destruct(); /* 0x2C override; signature from igObject (func_001B7070) */ /* hand */
+    virtual void vfunc48(igMetaObject* meta); /* 0x48 override (func_001B6FB0) */ /* hand */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand */
+    virtual void copy(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B7080) */ /* hand */
+    virtual bool vfuncAC(); /* 0xAC override; signature from igImage */ /* hand */
+    virtual bool vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source); /* A0: func_001B70C0 (hand) */ /* hand */
+    virtual bool loadFile(const char* name); /* 94: func_001B7340 (hand); TGA through igTgaLoader, PNG through igFileImagePng */ /* hand */
+    virtual bool vfunc98(igFile* file); /* 98: func_001B75D0 (hand) */ /* hand */
+    virtual int vfunc9C(igFile* file); /* 9C: func_001B7790 (hand) */ /* hand */
+    virtual bool vfuncA8(igFile* file); /* A8: func_001B79C0 (hand) */ /* hand */
+    virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 8C: func_001B7B80 (hand); always copies the pixels (hand) */
 };
 
 #endif

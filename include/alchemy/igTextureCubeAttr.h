@@ -20,9 +20,9 @@ public:
         SPHERE_MAP = 2,
     };
     IG_DECLARE_META(igTextureCubeAttr)
-    virtual void destruct(); /* 0x2C */ /* hand: alch5 */
-    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
-    igRef<igImage> _cubeImage[6]; /* 0x48 igObjectRefArrayMetaField (hand: ctor8, counted references) */
+    virtual void destruct(); /* 0x2C */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand */
+    igRef<igImage> _cubeImage[6]; /* 0x48 igObjectRefArrayMetaField (hand: counted references) */
     ApplyType _applyType; /* 0x60 igEnumMetaField enum ApplyType */
     int _unused; /* 0x64 igIntMetaField */
 };

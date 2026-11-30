@@ -15,8 +15,8 @@ class igMetaObject;
 class igContextExtInfo : public igObject {
 public:
     IG_DECLARE_META(igContextExtInfo)
-    igRef<igMetaObject> _pMeta; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
-    igStringRef _pName; /* 0x0C igStringMetaField (hand: twins1, counted string) */
+    igRef<igMetaObject> _pMeta; /* 0x08 igObjectRefMetaField (hand: counted reference) */
+    igStringRef _pName; /* 0x0C igStringMetaField (hand: counted string) */
     char* _pVendorName; /* 0x10 igMemoryRefMetaField of igCharMetaField */
 };
 

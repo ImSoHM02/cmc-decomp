@@ -16,11 +16,11 @@ class igFile;
 class igFileImagePng : public igFileImage {
 public:
     IG_DECLARE_META(igFileImagePng)
-    virtual void destruct(); /* 0x2C override; signature from igObject (func_001B0430) */ /* hand: alch31 */
-    virtual void copy(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B0440) */ /* hand: alch34 */
-    virtual bool vfuncAC(); /* 0xAC override; signature from igImage */ /* hand: alch8 */
-    virtual bool load(const char* name); /* 7C: func_001B08E0 (vtab2); igPsx2Image::loadFile tests the byte result */ /* hand: sig14 */
-    igRef<igFile> _file; /* 0x5C igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void destruct(); /* 0x2C override; signature from igObject (func_001B0430) */ /* hand */
+    virtual void copy(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B0440) */ /* hand */
+    virtual bool vfuncAC(); /* 0xAC override; signature from igImage */ /* hand */
+    virtual bool load(const char* name); /* 7C: func_001B08E0 (hand); igPsx2Image::loadFile tests the byte result */ /* hand */
+    igRef<igFile> _file; /* 0x5C igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

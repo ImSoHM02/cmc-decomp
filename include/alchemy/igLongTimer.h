@@ -16,19 +16,19 @@
 class igLongTimer : public igTimer {
 public:
     IG_DECLARE_META(igLongTimer)
-    virtual void resetAndStop(); /* 0x70 */ /* hand: alch20 */
-    virtual long getResetTime(); /* 0x84 */ /* hand: alch20 */
-    virtual void setResetTime(long value); /* 0x7C */ /* hand: alch20 */
+    virtual void resetAndStop(); /* 0x70 */ /* hand */
+    virtual long getResetTime(); /* 0x84 */ /* hand */
+    virtual void setResetTime(long value); /* 0x7C */ /* hand */
     virtual long getElapsedTime(); /* 0x60 override; signature from igTimer */
     virtual bool getIsStopped(); /* 0x88 override; signature from igTimer */
-    virtual double getResolutionSeconds(); /* 0x54 override */ /* hand: alch72 */
-    virtual double getElapsedSeconds(); /* 0x5C override */ /* hand: alch72 */
-    virtual void start(); /* 0x64 override, start */ /* hand: alch72 */
-    virtual void stop(); /* 0x68 override, stop */ /* hand: alch72 */
-    virtual void reset(); /* 0x6C override, reset keeping the state */ /* hand: alch72 */
-    virtual void resetAndStart(); /* 0x74 override, reset and start */ /* hand: alch72 */
-    virtual void setResetSeconds(double seconds); /* 0x78 override */ /* hand: alch72 */
-    virtual double getResetSeconds(); /* 0x80 override */ /* hand: alch72 */
+    virtual double getResolutionSeconds(); /* 0x54 override */ /* hand */
+    virtual double getElapsedSeconds(); /* 0x5C override */ /* hand */
+    virtual void start(); /* 0x64 override, start */ /* hand */
+    virtual void stop(); /* 0x68 override, stop */ /* hand */
+    virtual void reset(); /* 0x6C override, reset keeping the state */ /* hand */
+    virtual void resetAndStart(); /* 0x74 override, reset and start */ /* hand */
+    virtual void setResetSeconds(double seconds); /* 0x78 override */ /* hand */
+    virtual double getResetSeconds(); /* 0x80 override */ /* hand */
     long _startTime; /* 0x08 igLongMetaField */
     long _additionalTime; /* 0x10 igLongMetaField */
     long _resetTime; /* 0x18 igLongMetaField */

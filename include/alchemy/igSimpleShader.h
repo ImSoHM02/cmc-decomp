@@ -20,16 +20,16 @@ class igShaderProcessor;
 class igSimpleShader : public igShader2 {
 public:
     IG_DECLARE_META(igSimpleShader)
-    virtual bool vfunc8C(); /* 0x8C override; signature from igShader2 */ /* hand: toolsfix6 */
-    virtual bool vfunc90(void* arg); /* 0x90 (func_002274D0): runs _processor's 0x58 with arg, stores the result in 0x21 and returns it */ /* hand: rename22 */
-    virtual void vfunc94(igTraversal* traversal); /* 0x94 */ /* hand: alch14 */
-    virtual int vfunc98(igTraversal* traversal); /* 0x98 */ /* hand: alch14; alch460: returns the processor's result */
-    virtual void vfuncA8(igShaderData* shaderData); /* 0xA8 */ /* hand: alch55 */
-    virtual void vfuncAC(igShaderProcessor* processor); /* 0xAC */ /* hand: alch55 */
-    igRef<igShaderData> _shaderData; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igShaderProcessor> _processor; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igBitMask> _passMask; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igDataPumpManager> _dataPumpManager; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual bool vfunc8C(); /* 0x8C override; signature from igShader2 */ /* hand */
+    virtual bool vfunc90(void* arg); /* 0x90 (func_002274D0): runs _processor's 0x58 with arg, stores the result in 0x21 and returns it */ /* hand */
+    virtual void vfunc94(igTraversal* traversal); /* 0x94 */ /* hand */
+    virtual int vfunc98(igTraversal* traversal); /* 0x98 */ /* hand: returns the processor's result */
+    virtual void vfuncA8(igShaderData* shaderData); /* 0xA8 */ /* hand */
+    virtual void vfuncAC(igShaderProcessor* processor); /* 0xAC */ /* hand */
+    igRef<igShaderData> _shaderData; /* 0x24 igObjectRefMetaField (hand: counted reference) */
+    igRef<igShaderProcessor> _processor; /* 0x28 igObjectRefMetaField (hand: counted reference) */
+    igRef<igBitMask> _passMask; /* 0x2C igObjectRefMetaField (hand: counted reference) */
+    igRef<igDataPumpManager> _dataPumpManager; /* 0x30 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

@@ -19,15 +19,15 @@ class igCommonTraversal;
 class igActor : public igGroup {
 public:
     IG_DECLARE_META(igActor)
-    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
-    virtual int vfunc8C(igCommonTraversal* traversal); /* 0x8C hand: alch44, the traversal apply at 0x2091E0 forwards to it */
-    inline void updateHierarchy(igCommonTraversal* traversal, igMatrix44f* localPose); /* hand: rename32 */ /* hand: alch360, the hierarchy update inlined in vfunc8C (defined in alchemy_1DDC30.c) */
-    igRef<igAnimationSystem> _animationSystem; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand */
+    virtual int vfunc8C(igCommonTraversal* traversal); /* 0x8C hand: the traversal apply at 0x2091E0 forwards to it */
+    inline void updateHierarchy(igCommonTraversal* traversal, igMatrix44f* localPose); /* hand */ /* hand: the hierarchy update inlined in vfunc8C (defined in alchemy_1DDC30.c) */
+    igRef<igAnimationSystem> _animationSystem; /* 0x20 igObjectRefMetaField (hand: counted reference) */
     igMatrix44f* _boneMatrixCacheArray; /* 0x24 igMemoryRefMetaField of igMatrix44fMetaField */
     igMatrix44f* _blendMatrixCacheArray; /* 0x28 igMemoryRefMetaField of igMatrix44fMetaField */
-    igRef<igAppearance> _appearance; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igAnimationDatabase> _animationDatabase; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igAnimationModifierList> _modifierList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAppearance> _appearance; /* 0x2C igObjectRefMetaField (hand: counted reference) */
+    igRef<igAnimationDatabase> _animationDatabase; /* 0x30 igObjectRefMetaField (hand: counted reference) */
+    igRef<igAnimationModifierList> _modifierList; /* 0x34 igObjectRefMetaField (hand: counted reference) */
     igMatrix44f _transform; /* 0x38 igMatrix44fMetaField */
     bool _forceActorCacheUse; /* 0x78 igBoolMetaField */
     bool _actorCacheUsed; /* 0x79 igBoolMetaField */

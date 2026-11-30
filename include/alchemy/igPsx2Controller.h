@@ -21,8 +21,8 @@ struct igPsx2PadData;
 
 class igPsx2Controller : public igController {
 public:
-    IG_DECLARE_META(igPsx2Controller) /* hand edit, alch1 */
-    static igMetaEnum* getControllerPhaseMetaEnum(); /* hand edit, alch1 */
+    IG_DECLARE_META(igPsx2Controller) /* hand edit */
+    static igMetaEnum* getControllerPhaseMetaEnum(); /* hand edit */
     void setAnalogState(bool analog); /* alch1: also restarts the set-up phases */
     void resetState(); /* alch1 */
     void readPad(igInterfaceManager* manager); /* alch1: padRead, then the manager's handlers */
@@ -41,29 +41,29 @@ public:
         WAIT_SET_PRESSURE_BUTTONS = 6,
         GET_DATA = 7,
     };
-    void construct(); /* 0x28 igObject's: resets the state after the base's */ /* hand: alch2 */
-    void destruct(); /* 0x2C igObject's: closes the pad port, frees the DMA buffer */ /* hand: alch2 */
-    virtual void update(igInterfaceManager* manager); /* 0x54 (alch1) */
-    virtual int getButtonCount(); /* 0x58 */ /* hand: alch2 */
-    virtual void setButtonCount(int count); /* 0x5C */ /* hand: alch2 */
-    virtual unsigned short getJoystickCount(); /* 0x60 */ /* hand: alch2 */
-    virtual void setJoystickCount(unsigned short count); /* 0x64 */ /* hand: alch2 */
-    virtual bool getButton(int button); /* 0x68 */ /* hand: alch2 */
-    virtual float getButtonPressure(int button); /* 0x6C */ /* hand: alch2 */
-    virtual unsigned short getButtons(); /* 0x70 */ /* hand: alch2 */
-    virtual void getJoystick(unsigned short index, float* x, float* y); /* 0x74 */ /* hand: alch2 */
-    virtual unsigned short getId(); /* 0x78 */ /* hand: alch2 */
-    virtual void setId(unsigned short id); /* 0x7C */ /* hand: alch2 */
-    virtual bool isConnected(); /* 0x80 */ /* hand: alch2 */
-    virtual igWindow* getAttachedWindow(); /* 0x84 */ /* hand: alch2 */
-    virtual void setAttachedWindow(igWindow* window); /* 0x88 */ /* hand: alch2 */
-    virtual void setActuatorLevel(int index, float level); /* 0x8C */ /* hand: alch2 */
+    void construct(); /* 0x28 igObject's: resets the state after the base's */ /* hand */
+    void destruct(); /* 0x2C igObject's: closes the pad port, frees the DMA buffer */ /* hand */
+    virtual void update(igInterfaceManager* manager); /* 0x54 (hand) */
+    virtual int getButtonCount(); /* 0x58 */ /* hand */
+    virtual void setButtonCount(int count); /* 0x5C */ /* hand */
+    virtual unsigned short getJoystickCount(); /* 0x60 */ /* hand */
+    virtual void setJoystickCount(unsigned short count); /* 0x64 */ /* hand */
+    virtual bool getButton(int button); /* 0x68 */ /* hand */
+    virtual float getButtonPressure(int button); /* 0x6C */ /* hand */
+    virtual unsigned short getButtons(); /* 0x70 */ /* hand */
+    virtual void getJoystick(unsigned short index, float* x, float* y); /* 0x74 */ /* hand */
+    virtual unsigned short getId(); /* 0x78 */ /* hand */
+    virtual void setId(unsigned short id); /* 0x7C */ /* hand */
+    virtual bool isConnected(); /* 0x80 */ /* hand */
+    virtual igWindow* getAttachedWindow(); /* 0x84 */ /* hand */
+    virtual void setAttachedWindow(igWindow* window); /* 0x88 */ /* hand */
+    virtual void setActuatorLevel(int index, float level); /* 0x8C */ /* hand */
     unsigned short _id; /* 0x10 igUnsignedShortMetaField */
     unsigned short _curr_id; /* 0x12 igUnsignedShortMetaField */
     unsigned short _term_id; /* 0x14 igUnsignedShortMetaField */
     int _buttonCount; /* 0x18 igIntMetaField */
     unsigned short _joyCount; /* 0x1C igUnsignedShortMetaField */
-    igRef<igWindow> _attachedWindow; /* 0x20 igObjectRefMetaField (hand edit, alch1: counted reference) */
+    igRef<igWindow> _attachedWindow; /* 0x20 igObjectRefMetaField (hand edit: counted reference) */
     float _x[2]; /* 0x24 igFloatArrayMetaField */
     float _y[2]; /* 0x2C igFloatArrayMetaField */
     bool _connected; /* 0x34 igBoolMetaField */

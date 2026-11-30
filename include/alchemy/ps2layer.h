@@ -57,7 +57,7 @@ extern volatile int D_0047D550;
 /* The completed draw count (from p2readGSPrivRegister in the interrupt handler); 251940 waits
    until it reaches its target, an unsigned compare (sig28). */
 extern unsigned int D_0047D590;
-/* CLUT upload kinds by mode, and the size argument func_001B3F80 passes with them (alch282). */
+/* CLUT upload kinds by mode, and the size argument func_001B3F80 passes with them (hand). */
 extern int D_003F31A0[];
 extern int D_003F31AC;
 
@@ -82,7 +82,7 @@ void func_0023F750(void* source, void* matrices, float* weights, unsigned char* 
    over count vertices into dest and returns count; 4 also adds count to a 64-bit total.
    The callers pass the matrix count in a3, which the body does not read (sig27). */
 int func_0023FCC0(int count, int weightCount, void* dest, int matrixCount);
-/* Sets the blend matrix palette (data, count of matrices) for the next upload (sig26). */
+/* Sets the blend matrix palette (data, count of matrices) for the next upload (hand). */
 void func_0023FE00(void* data, int count);
 void ig_ps2_gs_signal_wait(unsigned int target);
 /* Asm (0x24D4D0). Sends count GS registers of the current context, given by their ids
@@ -90,23 +90,23 @@ void ig_ps2_gs_signal_wait(unsigned int target);
    byte from D_0047C4F0), in GIF packets of up to 16 (sig27). */
 void func_0024D4D0(int count, const int* regs);
 /* Sets texture unit unit's coordinate pointer for the next draw (D_0047A960[unit]);
-   func_001C7050 passes each pass's coordinates (rename28). */ /* hand: rename28 */
+   func_001C7050 passes each pass's coordinates (rename28). */ /* hand */
 void func_00246FF0(int unit, void* texCoords);
 /* Sets the draw arrays for the next draw: positions, normals, colours and unit 0's
-   texture coordinates (func_001B6630) (rename28). */ /* hand: rename28 */
+   texture coordinates (func_001B6630) (rename28). */ /* hand */
 void func_00247010(void* positions, void* normals, void* colors, void* texCoords);
-/* Reads the EE timer 0 count with its overflow count in the high half (sig26). */
+/* Reads the EE timer 0 count with its overflow count in the high half (hand). */
 void ig_ps2_timer_get_ticks(unsigned int* out);
 /* Stores the EE timer 0 count (with its overflow count) in nanoseconds; `long` is 64 bits
    under this compiler (igPsx2LongTimer::getCurrentTime reads the result with ld) (sig27). */
 void ig_ps2_timer_get_nanoseconds(long* out);
-/* Turns the colour scaler on or off; when on, queues a GIF packet with the colour (sig26). */
+/* Turns the colour scaler on or off; when on, queues a GIF packet with the colour (hand). */
 int func_0023F310(int on, const igVec4f* color);
-/* Light slot index takes the light record (flag 8 at 0x7C marks it dirty) (sig26). */
+/* Light slot index takes the light record (flag 8 at 0x7C marks it dirty) (hand). */
 void ig_ps2_light_set(int index, void* light);
-/* Copies the 16-byte ambient colour (sig26). */
+/* Copies the 16-byte ambient colour (hand). */
 void func_0024E740(const igVec4f* color);
-/* Slot index takes the record (flag 2 at 0x44 marks it dirty) (sig26). */
+/* Slot index takes the record (flag 2 at 0x44 marks it dirty) (hand). */
 void func_0024E780(int index, void* record);
 /* Asm (0x258E80). The callers pass a small id and the address of a state word or
    list (sig26). */
@@ -116,18 +116,18 @@ void func_002614B0(int value);
    and frame-buffer areas. p2LoadTexture takes one and records the size and format;
    ig_ps2_vram_block_free frees it and merges its area back into the free list (sig28). */
 Ps2VramBlock* p2LoadTexture(int arg0, int w, int h, int z, int kind);
-/* Stores clut as the block's CLUT block (word 0x24) (rename26). */ /* hand: rename26 */
+/* Stores clut as the block's CLUT block (word 0x24) (hand). */ /* hand */
 void func_00260390(Ps2VramBlock* block, Ps2VramBlock* clut);
 /* Ends a render list: the handle is igPsx2VertexStream's int field (the 241750 node it
-   casts back); waits for it, then frees the node chain (rename26). */ /* hand: rename26 */
+   casts back); waits for it, then frees the node chain (rename26). */ /* hand */
 void func_00244D00(int handle);
 void ig_ps2_vram_block_free(Ps2VramBlock* block);
 /* Returns the block's 64-bit word 0x00: the draw sequence that last used it, which
    igPsx2VisualContext waits for (ig_ps2_packet_wait_sequence(2, ...)) before freeing it (sig27, sig28). */
 s64 func_0025EEE0(Ps2VramBlock* block);
-/* Called by 1911B0 on a type-3 texture entry's blocks (sig27). */
+/* Called by 1911B0 on a type-3 texture entry's blocks (hand). */
 void func_00260450(Ps2VramBlock* block);
-/* GS memory list nodes (23DC20): word 0xC holds the block (sig28). */
+/* GS memory list nodes (23DC20): word 0xC holds the block (hand). */
 Ps2VramBlock* ig_ps2_clut_get_block(Ps2ListNode* node);
 void ig_ps2_clut_free(Ps2ListNode* node);
 /* Resets the GS frame setup; igPsx2VisualContext::vfuncB8 calls it when leaving a kind-2
@@ -138,11 +138,11 @@ void func_0025EDC0();
 void func_0025EA10(Ps2VramBlock* block, int arg1);
 /* Takes a GS memory list node of a kind for data (1911B0's CLUT upload, alch282). */
 Ps2ListNode* ig_ps2_clut_create(int kind, int arg1, int arg2, void* data);
-/* Called on a CLUT block before func_001B3F80 refills it (alch282). */
+/* Called on a CLUT block before func_001B3F80 refills it (hand). */
 void func_002603A0(Ps2VramBlock* block);
-/* Binds the block for drawing; func_001B3F80 tests the result for nonzero (alch282). */
+/* Binds the block for drawing; func_001B3F80 tests the result for nonzero (hand). */
 int func_0025F770(Ps2VramBlock** block, int arg1, int arg2);
-/* Called in this order at the end of igPsx2VisualContext::vfunc2AC's frame (rename17). */ /* hand: rename19 */
+/* Called in this order at the end of igPsx2VisualContext::vfunc2AC's frame (hand). */ /* hand */
 void ig_ps2_flip_request();
 void ig_ps2_frame_end();
 }

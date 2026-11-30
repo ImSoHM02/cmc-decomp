@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igDataList.h"
 
-/* hand: alch3. igMatrix44f routines (0x1D9xxx, alchemy_1C9820; names unknown): copy, multiply in
+/* hand. igMatrix44f routines (0x1D9xxx, alchemy_1C9820; names unknown): copy, multiply in
    place by another matrix, and out = a * b. Grows a list's capacity to hold count elements of
    elementSize bytes (0x13A480). */
 extern "C" void func_001D9F90(igMatrix44f* dst, const igMatrix44f* src);
@@ -20,10 +20,10 @@ extern "C" void func_0013A480(igDataList* list, int count, int elementSize);
      0x50: func_0023DB70
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igMatrixStack : public igTDataStack<igMatrix44f> { /* hand: alch3, template base */
+class igMatrixStack : public igTDataStack<igMatrix44f> { /* hand: template base */
 public:
     IG_DECLARE_META(igMatrixStack)
-    /* hand: alch3. Role names (the original's are unknown); the matrices are igMatrix44f
+    /* hand. Role names (the original's are unknown); the matrices are igMatrix44f
        elements of _data, the top one last. */
     igMatrix44f* getTop() { return &((igMatrix44f*)_data)[_count - 1]; }
     /* Pushes a copy of m; returns its index. (alch132: getCount()/getCapacity() where the

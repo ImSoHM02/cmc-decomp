@@ -260,7 +260,7 @@ extern "C" void func_00133540();
 extern "C" void func_00133C00();
 extern "C" igObjectRef func_0015F280();
 /* tools/alchemy_twins.py: end */
-/* hand: alch23. Module functions of this unit named by address; signatures read from the code. */
+/* hand. Module functions of this unit named by address; signatures read from the code. */
 extern "C" void* malloc(size_t size);
 extern "C" void* calloc(size_t count, size_t size);
 extern "C" void* realloc(void* block, size_t size);
@@ -273,23 +273,23 @@ extern "C" igMemoryFileEntryList* D_00470A88;
 extern "C" void func_00145170(void* block);
 extern "C" void func_0015E1E0(igMetaObject* meta, igMetaField* field);
 extern "C" void func_0015E2E0(igMetaObject* meta);
-/* hand: alch23 end */
-/* hand: alch20. Module functions of this unit named by address; signatures read from the code. */
+/* hand end */
+/* hand. Module functions of this unit named by address; signatures read from the code. */
 #include <string.h>
 #include <stdio.h>
-extern "C" char D_00429A08[]; /* "%d" (hand: alch57) */
-extern "C" char D_004299D0[]; /* the integer scan format, with a %n count (hand: alch64) */
-extern "C" char D_00429A50[]; /* the double scan format (hand: alch64) */
-extern "C" char D_00429EA8[]; /* the float scan format (hand: alch64) */
-extern "C" char D_00429FB0[]; /* the long scan format (hand: alch64) */
-extern "C" char D_0042B280[]; /* the short scan format (hand: alch64) */
-extern "C" char D_0042B2A0[]; /* the unsigned scan format (hand: alch64) */
-extern "C" char D_0042B2B0[]; /* the function-pointer scan format (hand: alch64) */
-extern "C" char D_004299D8[]; /* the 4-letter true word (hand: alch64) */
-extern "C" char D_004299E0[]; /* the 5-letter false word (hand: alch64) */
-extern "C" int strncasecmp(const char* a, const char* b, size_t length); /* hand: alch64 */
-extern "C" int sscanf(const char* string, const char* format, ...); /* hand: alch64 */
-/* The field printer (alch57): a printf to the log, then a flush. */ /* hand: alch57 */
+extern "C" char D_00429A08[]; /* "%d" (hand) */
+extern "C" char D_004299D0[]; /* the integer scan format, with a %n count (hand) */
+extern "C" char D_00429A50[]; /* the double scan format (hand) */
+extern "C" char D_00429EA8[]; /* the float scan format (hand) */
+extern "C" char D_00429FB0[]; /* the long scan format (hand) */
+extern "C" char D_0042B280[]; /* the short scan format (hand) */
+extern "C" char D_0042B2A0[]; /* the unsigned scan format (hand) */
+extern "C" char D_0042B2B0[]; /* the function-pointer scan format (hand) */
+extern "C" char D_004299D8[]; /* the 4-letter true word (hand) */
+extern "C" char D_004299E0[]; /* the 5-letter false word (hand) */
+extern "C" int strncasecmp(const char* a, const char* b, size_t length); /* hand */
+extern "C" int sscanf(const char* string, const char* format, ...); /* hand */
+/* The field printer (alch57): a printf to the log, then a flush. */ /* hand */
 extern "C" void func_00164010(const char* format, ...);
 extern "C" void func_00164260();
 extern "C" char D_0042AD80[]; /* the reference line format (indent, name, pointer) */
@@ -297,7 +297,7 @@ extern "C" void func_001602C0(igObject* object, int recurse, const char* indent)
 extern "C" char D_0042AD90[]; /* the field line format (indent, name, value) */
 extern "C" char D_0046E83C; /* the default indent: a zero word in .sbss read as an empty string */
 extern "C" bool ig_object_is_of_type(igObject* object, igMetaObject* meta);
-inline bool igObject::isNotOfType(igMetaObject* meta) { return !ig_object_is_of_type(this, meta); } /* hand: isof1 */
+inline bool igObject::isNotOfType(igMetaObject* meta) { return !ig_object_is_of_type(this, meta); } /* hand */
 extern "C" bool func_00160650(igObject* object1, igObject* object2);
 extern "C" bool func_00160750(igObject* object1, igObject* object2);
 extern "C" bool func_00160850(igObject* object1, igObject* object2);
@@ -331,7 +331,7 @@ extern "C" igMetaField* D_004704A8;
 extern "C" igMetaField* D_004704B8;
 extern "C" igMetaField* D_00470788;
 extern "C" igMetaField* D_00470AF0;
-/* hand: alch20 end */
+/* hand end */
 /* alch13: declarations for the generated field setups. */
 extern "C" igMetaField* D_0046F378;
 extern "C" igMetaField* D_0046F3C8;
@@ -505,7 +505,7 @@ extern "C" igThreadManager* D_00470B30;
 extern "C" void func_0018BB50(igThreadManager* manager, igPsx2Thread* thread);
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
-#include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
+#include "alchemy/igMemoryFile.h" /* hand (its slots are here) */
 #include "alchemy/igReport.h"
 #include "alchemy/placement.h"
 extern "C" void func_0014D150(UnkStringPool* pool);
@@ -561,15 +561,15 @@ extern "C" char* func_001713F0(char* buffer, int size, int value, igMetaEnum* me
 extern "C" char D_0042E820[];
 extern "C" char D_004294F0[];
 extern "C" char D_0042A150[];
-/* hand: alch236. The two pool lists slot 0x68 walks: data at 0, count at 4. */
+/* hand. The two pool lists slot 0x68 walks: data at 0, count at 4. */
 struct igMemoryPoolArray {
-    static void* operator new(size_t size); /* 0x15AB70: from igArkCore's _unknown30 pool */ /* hand: rename11 */
-    igMemoryPoolArray(); /* 0x15A980: capacity 64, cleared */ /* hand: rename11 */
-    ~igMemoryPoolArray(); /* 0x15A9F0: frees _data through igArkCore's _unknown30 pool */ /* hand: rename12 */
-    static void operator delete(void* block); /* 0x15AB90: into igArkCore's _unknown30 pool */ /* hand: rename12 */
+    static void* operator new(size_t size); /* 0x15AB70: from igArkCore's _unknown30 pool */ /* hand */
+    igMemoryPoolArray(); /* 0x15A980: capacity 64, cleared */ /* hand */
+    ~igMemoryPoolArray(); /* 0x15A9F0: frees _data through igArkCore's _unknown30 pool */ /* hand */
+    static void operator delete(void* block); /* 0x15AB90: into igArkCore's _unknown30 pool */ /* hand */
     igMemoryPool** _data;
     int _count;
-    int _capacity; /* 0x08 64 from func_0015A980 */ /* hand: alch266 */
+    int _capacity; /* 0x08 64 from func_0015A980 */ /* hand */
 };
 extern "C" igMemoryPoolArray* D_00470AB8;
 extern "C" igMemoryPoolArray* D_00470AB0;
@@ -586,7 +586,7 @@ extern "C" void func_0014CEC0(__internalObjectList* list, int count);
 extern "C" void func_0016C390(igStringRefList* list, int count);
 extern "C" char D_0042E0B0[];
 extern "C" void func_00180CF0(igElfFile* file, int index, unsigned char* section);
-extern "C" int D_003F02A0; /* the empty slot igLocationTable::vfunc78 fills _hashIndex with (hand: alch220) */
+extern "C" int D_003F02A0; /* the empty slot igLocationTable::vfunc78 fills _hashIndex with (hand) */
 struct igLocation {
     unsigned int key;
     int symbol;
@@ -598,8 +598,8 @@ extern "C" int iChangeThreadPriority(int id, int priority);
 extern "C" int PollSema(int semaId);
 extern "C" void func_0018BA60(igPsx2Thread* thread);
 extern "C" void func_0018BAA0(igPsx2Thread* thread);
-extern "C" unsigned int D_003F02B0; /* the empty key igMemoryDictionary::vfunc80 fills the new entries with (hand: alch215) */
-extern "C" unsigned int D_003F02A8; /* the empty key igMemoryDictionary::vfunc64 fills with (hand: alch215) */
+extern "C" unsigned int D_003F02B0; /* the empty key igMemoryDictionary::vfunc80 fills the new entries with (hand) */
+extern "C" unsigned int D_003F02A8; /* the empty key igMemoryDictionary::vfunc64 fills with (hand) */
 extern "C" bool D_0046E92C;
 extern "C" char D_0042CA80[];
 extern "C" void func_00177EE0(igArenaMemoryPool* pool);
@@ -627,7 +627,7 @@ extern "C" char D_0042B470[];
 extern "C" bool D_0046E988;
 extern "C" char D_0042D590[];
 extern "C" char D_0042D5D0[];
-extern "C" void func_00159590(const char* title, igMemoryPool* pool); /* hand: rename47 */
+extern "C" void func_00159590(const char* title, igMemoryPool* pool); /* hand */
 extern "C" void func_0016F880(igArenaMemoryPool* pool, igArenaChunk* chunk, unsigned int request);
 extern "C" char D_0042B410[];
 extern "C" char D_0042B8D0[];
@@ -10987,53 +10987,53 @@ public:
     virtual void deallocateFields();
     virtual void resetFields(bool reset);
     virtual void clean();
-    virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */ /* func_00154050 */ /* hand: rename47 */
-    virtual igMemoryPool* vfunc58(const char* name); /* 0x58 func_00154110 */ /* hand: rename47 */
-    virtual void vfunc5C(int index, igMemoryPool* pool); /* 0x5C func_00154220: func_00155C00 passes (0, pool) and (3, pool) (alch331) */ /* hand: rename47 */
+    virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */ /* func_00154050 */ /* hand */
+    virtual igMemoryPool* vfunc58(const char* name); /* 0x58 func_00154110 */ /* hand */
+    virtual void vfunc5C(int index, igMemoryPool* pool); /* 0x5C func_00154220: func_00155C00 passes (0, pool) and (3, pool) (alch331) */ /* hand */
     virtual const char* vfunc60(int index); /* 0x60 */
     virtual const char* vfunc64(igMemoryPool* key); /* 0x64 */
     virtual void vfunc68(int index, const char* name); /* 0x68 (alch128) */
     virtual int vfunc6C(const char* name); /* 0x6C (alch128) */
-    virtual int vfunc70(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920; alch442) */ /* func_00154480 */ /* hand: rename47 */
+    virtual int vfunc70(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920; alch442) */ /* func_00154480 */ /* hand */
     virtual int vfunc74(igMemoryPool* key); /* 0x74 */
-    virtual igResult vfunc78(igRegistry* registry, const char* section); /* 0x78 func_001545E0 */ /* hand: rename47 */
-    virtual igResult vfunc7C(igRegistry* registry, int section); /* 0x7C func_001546F0 */ /* hand: rename47 */
-    virtual igResult vfunc80(igMemoryPoolContextInfo* contextInfo); /* 0x80 func_00154800 */ /* hand: rename47 */
-    virtual igResult vfunc84(igMemoryPoolContextInfo* info, int apply); /* 0x84 func_00154920 (func_001545E0 passes the table's context info and 1; alch462) */ /* hand: rename47 */
+    virtual igResult vfunc78(igRegistry* registry, const char* section); /* 0x78 func_001545E0 */ /* hand */
+    virtual igResult vfunc7C(igRegistry* registry, int section); /* 0x7C func_001546F0 */ /* hand */
+    virtual igResult vfunc80(igMemoryPoolContextInfo* contextInfo); /* 0x80 func_00154800 */ /* hand */
+    virtual igResult vfunc84(igMemoryPoolContextInfo* info, int apply); /* 0x84 func_00154920 (func_001545E0 passes the table's context info and 1; alch462) */ /* hand */
     virtual igResult vfunc88(int index, igMemoryPoolInfo* info); /* 0x88 copies record index's pool info into info (alch387) */
     virtual igResult vfunc8C(int index, igMemoryPoolInfo* info, int apply); /* 0x8C sets record index (-1 appends) from info; apply makes its pool through slot 0xC4 (alch387) */
     virtual void vfunc90(int flags); /* 0x90 (alch128) */
     virtual void vfunc94(); /* 0x94 (alch128) */
-    virtual void vfunc98(); /* 0x98 func_00155950 */ /* hand: rename47 */
+    virtual void vfunc98(); /* 0x98 func_00155950 */ /* hand */
     virtual void vfunc9C(); /* 0x9C (alch128) */
-    virtual void vfuncA0(); /* 0xA0 func_00155C00 */ /* hand: rename47 */
-    virtual void vfuncA4(); /* 0xA4 func_00155DF0 */ /* hand: rename47 */
-    virtual void vfuncA8(); /* 0xA8 func_00155E00; void() confirmed (alch472: no argument read, no result; callers pass only this) */ /* hand: rename47 */
-    virtual void vfuncAC(); /* 0xAC func_00155F20 */ /* hand: rename47 */
-    virtual igResult vfuncB0(); /* 0xB0 returns a result (func_00135790 passes a result slot; alch400) */ /* func_00155FA0 */ /* hand: rename47 */
-    virtual void vfuncB4(); /* 0xB4 func_001567F0 */ /* hand: rename47 */
-    virtual igResult vfuncB8(igRegistry* registry, const char* section); /* 0xB8 func_001568F0 */ /* hand: rename47 */
-    virtual void vfuncBC(); /* 0xBC func_00156E70; void() confirmed by its matched body (alch472) */ /* hand: rename47 */
-    virtual igResult vfuncC0(); /* 0xC0 func_00156F00 */ /* hand: rename47 */
-    virtual igResult vfuncC4(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */ /* func_00156F10 */ /* hand: rename47 */
-    virtual void vfuncC8(int index); /* 0xC8: called for each record */ /* func_001575E0 */ /* hand: rename47 */
-    virtual void vfuncCC(); /* 0xCC func_00157810; void() confirmed (alch472: a1-a3 written before read, no result on every path) */ /* hand: rename47 */
-    virtual void vfuncD0(); /* 0xD0 func_00158190 */ /* hand: rename47 */
-    virtual void vfuncD4(); /* 0xD4 func_001585E0 */ /* hand: rename47 */
-    virtual igResult vfuncD8(unsigned int group, int release); /* 0xD8 func_00158780 */ /* hand: rename47 */
-    virtual void vfuncDC(const char* name); /* 0xDC func_001588D0 */ /* hand: rename47 */
-    virtual void vfuncE0(const char* name, const char** previous, int count); /* 0xE0 func_001589D0 */ /* hand: rename47 */
-    virtual void vfuncE4(const char** names, int count); /* 0xE4 func_00158B10 */ /* hand: rename47 */
-    virtual void vfuncE8(const char* name); /* 0xE8 func_00158C30 */ /* hand: rename47 */
-    virtual void vfuncEC(const char* name, const char** previous, int count); /* 0xEC func_00158D30 */ /* hand: rename47 */
-    virtual void vfuncF0(const char** names, int count); /* 0xF0 func_00158E70 */ /* hand: rename47 */
-    virtual void vfuncF4(int id, int x18, const char* x1C); /* 0xF4 func_00158F90 */ /* hand: rename47 */
-    virtual void vfuncF8(const char* title, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */ /* func_00159130 */ /* hand: rename47 */
-    virtual void vfuncFC(const char* title); /* 0xFC: func_00159590 without one (alch257) */ /* func_001592A0 */ /* hand: rename47 */
-    virtual ~igNamedPoolTable(); /* 0x100 0x153F90 (func_00136910 deletes the table after slot 0xA8) */ /* hand: rename46 */
-    igNamedPoolTable(); /* 0x153EF0 */ /* hand: rename46 */
-    static void* operator new(size_t size); /* 0x159510 igObject's operator new once the pools are ready, else malloc */ /* hand: rename46 */
-    static void operator delete(void* block); /* 0x159550 */ /* hand: rename46 */
+    virtual void vfuncA0(); /* 0xA0 func_00155C00 */ /* hand */
+    virtual void vfuncA4(); /* 0xA4 func_00155DF0 */ /* hand */
+    virtual void vfuncA8(); /* 0xA8 func_00155E00; void() confirmed (alch472: no argument read, no result; callers pass only this) */ /* hand */
+    virtual void vfuncAC(); /* 0xAC func_00155F20 */ /* hand */
+    virtual igResult vfuncB0(); /* 0xB0 returns a result (func_00135790 passes a result slot; alch400) */ /* func_00155FA0 */ /* hand */
+    virtual void vfuncB4(); /* 0xB4 func_001567F0 */ /* hand */
+    virtual igResult vfuncB8(igRegistry* registry, const char* section); /* 0xB8 func_001568F0 */ /* hand */
+    virtual void vfuncBC(); /* 0xBC func_00156E70; void() confirmed by its matched body (alch472) */ /* hand */
+    virtual igResult vfuncC0(); /* 0xC0 func_00156F00 */ /* hand */
+    virtual igResult vfuncC4(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */ /* func_00156F10 */ /* hand */
+    virtual void vfuncC8(int index); /* 0xC8: called for each record */ /* func_001575E0 */ /* hand */
+    virtual void vfuncCC(); /* 0xCC func_00157810; void() confirmed (alch472: a1-a3 written before read, no result on every path) */ /* hand */
+    virtual void vfuncD0(); /* 0xD0 func_00158190 */ /* hand */
+    virtual void vfuncD4(); /* 0xD4 func_001585E0 */ /* hand */
+    virtual igResult vfuncD8(unsigned int group, int release); /* 0xD8 func_00158780 */ /* hand */
+    virtual void vfuncDC(const char* name); /* 0xDC func_001588D0 */ /* hand */
+    virtual void vfuncE0(const char* name, const char** previous, int count); /* 0xE0 func_001589D0 */ /* hand */
+    virtual void vfuncE4(const char** names, int count); /* 0xE4 func_00158B10 */ /* hand */
+    virtual void vfuncE8(const char* name); /* 0xE8 func_00158C30 */ /* hand */
+    virtual void vfuncEC(const char* name, const char** previous, int count); /* 0xEC func_00158D30 */ /* hand */
+    virtual void vfuncF0(const char** names, int count); /* 0xF0 func_00158E70 */ /* hand */
+    virtual void vfuncF4(int id, int x18, const char* x1C); /* 0xF4 func_00158F90 */ /* hand */
+    virtual void vfuncF8(const char* title, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */ /* func_00159130 */ /* hand */
+    virtual void vfuncFC(const char* title); /* 0xFC: func_00159590 without one (alch257) */ /* func_001592A0 */ /* hand */
+    virtual ~igNamedPoolTable(); /* 0x100 0x153F90 (func_00136910 deletes the table after slot 0xA8) */ /* hand */
+    igNamedPoolTable(); /* 0x153EF0 */ /* hand */
+    static void* operator new(size_t size); /* 0x159510 igObject's operator new once the pools are ready, else malloc */ /* hand */
+    static void operator delete(void* block); /* 0x159550 */ /* hand */
 
     int _unknown08;
     int _flags; /* 0x0C (alch128): slot 0x90 sets it, slot 0x94 sets bit 3 */
@@ -11202,7 +11202,7 @@ extern "C" void func_00135590(igArkCore* core) {
     core->_unknown398 = D_004298A0;
 }
 
-/* hand: alch400. The registry file setter as func_00135790 inlines it (the registry is the base of
+/* hand. The registry file setter as func_00135790 inlines it (the registry is the base of
    every access, as igResource's pool setters); here because igFile is incomplete in igRegistry.h. */
 inline void igRegistry::setRegistryFile(igFile* file) {
     if (file) {
@@ -11246,7 +11246,7 @@ extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capa
 extern "C" void func_0016C4E0(igStringTable* table);
 extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name);
 extern "C" void func_001681C0(igResource* resource, igDirectory* directory);
-/* hand: tagref1 (igNewRef). The ark core's second init stage: loads the registry, then creates
+/* hand (igNewRef). The ark core's second init stage: loads the registry, then creates
    the media, driver database, plugin helper, system resource and directory, timer and class
    string table. */
 extern "C" void func_00135790(igArkCore* core) {
@@ -12619,8 +12619,8 @@ void igCompoundMetaField::endianSwapField(igObject* object) {
     }
 }
 
-extern "C" char D_00429A30[]; /* scan format; its %n count is where the member values start (hand: alch296) */
-extern "C" char D_00429A38[]; /* scan format; its %n count is added to the result (hand: alch296) */
+extern "C" char D_00429A30[]; /* scan format; its %n count is where the member values start (hand) */
+extern "C" char D_00429A38[]; /* scan format; its %n count is added to the result (hand) */
 
 /* Parses a compound value from a string: finds where the values start (scan format D_00429A30),
    lets each member field of the type field (getTypeField) parse from that same place (the place
@@ -14173,7 +14173,7 @@ extern "C" bool func_0013EFD0(igDriverDatabase* database, int type, const char* 
     return result;
 }
 
-extern "C" int strcasecmp(const char* a, const char* b); /* hand: rename8 */
+extern "C" int strcasecmp(const char* a, const char* b); /* hand */
 /* Compares a name with a pattern: 0 equal, 1 pattern is a prefix of the name, 2 different. */
 extern "C" bool func_0013F270(void* unused, const char* name, int mode, const char* pattern) {
     switch (mode) {
@@ -14501,7 +14501,7 @@ extern "C" int func_00145200(igEventRecord* record, int i);
 extern "C" int func_00145270(igEventRecord* record, int i);
 extern "C" const char* func_001452E0(igEventRecord* record, int i);
 
-/* hand: alch421. The encoder's 7-bit groups, written low group first with bit 7 set on every
+/* hand. The encoder's 7-bit groups, written low group first with bit 7 set on every
    byte but the last: unsigned values stop at zero, signed ones (PUT_SIGNED) at 0 or -1 and add a
    byte when the last one's bit 6 does not carry the sign. The decoder is slot 0x64. */
 #define PUT_UNSIGNED(v) \
@@ -16527,7 +16527,7 @@ extern "C" igResult ig_igb_file_open_for_read(igIGBFile* file, const char* name)
 
 extern "C" igResult func_0014C620(igIGBFile* file, int size);
 
-/* The IGB file header's 12 words as ig_igb_file_read_header reads them (hand: alch349). */
+/* The IGB file header's 12 words as ig_igb_file_read_header reads them (hand). */
 struct UnkIGBHeader {
     int _entryBufferSize;      /* 0x00 */
     int _entryCount;           /* 0x04 */
@@ -18673,7 +18673,7 @@ extern "C" void func_0014F790(void* block) {
     func_0014F6B0(block)->freeBlock(block);
 }
 
-/* hand: alch403. Hex dump of memory..memory+size: `width` bytes per value (1..8), `perLine` values
+/* hand. Hex dump of memory..memory+size: `width` bytes per value (1..8), `perLine` values
    per line, each line led by its address in `digits` hex digits (none for 0); to the file
    `fileName` when given, else to the report stream. One loop per width (a macro). */
 #define DUMP_WIDTH(format, value, step)                                          \
@@ -21873,7 +21873,7 @@ extern "C" void func_0015B730(igMemoryRefMetaField* field, const char* name) {
     }
 }
 
-/* hand: alch56, adds a memory block to a directory as an igMemoryDirEntry; returns its index or -1 */
+/* hand: adds a memory block to a directory as an igMemoryDirEntry; returns its index or -1 */
 extern "C" int func_0013BF90(igDirectory* directory, void* memory, igMetaField* type, int alignment, int arg4, int arg5, bool refCounted);
 
 /* Adds the object's memory block to a directory as a memory entry (func_0013BF90), and for a
@@ -22100,7 +22100,7 @@ unsigned short igMetaField::getTypeSize() {
     return 0;
 }
 
-extern "C" void func_0015C490(igMetaField* field); /* hand: alch39; moved up by sig11 */
+extern "C" void func_0015C490(igMetaField* field); /* hand: moved up by sig11 */
 extern "C" void func_0015C3A0(igMetaField* field, const char* name, igMetaField** slot, int offset, igMetaObject* meta) {
     ig_meta_field_set_field_name(field, name);
     field->_externalEnumStorage = slot;
@@ -23307,7 +23307,7 @@ extern "C" void func_0015F840(igObject* object) {
     object->resetFields(true);
 }
 
-extern "C" void func_0015F840(igObject* object); /* hand: alch39 */
+extern "C" void func_0015F840(igObject* object); /* hand */
 
 /* Runs func_0015C5E0 on each field the object's class adds to igObject's, except reference
    fields that construct their object, then resets it. */
@@ -23887,7 +23887,7 @@ void igObjectDirEntry::vfunc84(igIGBFile* file) {
 
 /* Reads the entry's object at the file's read place and moves the place past it. */
 extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
-                             bool endianSwap); /* hand: rename7, rename30 */
+                             bool endianSwap); /* hand */
 void igObjectDirEntry::vfunc74(igIGBFile* file) {
     igObject* object = (igObject*)_ref;
     int size = func_0015FD50(object, file->getCurrentPlace(), file, file->_metaObjectListInFile, file->_endianSwap);
@@ -23896,7 +23896,7 @@ void igObjectDirEntry::vfunc74(igIGBFile* file) {
 
 /* Second pass over the entry's object at the file's read place; moves the place past it. */
 extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
-                             bool endianSwap); /* hand: rename8 */
+                             bool endianSwap); /* hand */
 void igObjectDirEntry::vfunc78(igIGBFile* file) {
     void* object = _ref;
     int size = func_00160060(object, file->getCurrentPlace(), file, file->_metaObjectListInFile, file->_endianSwap);
@@ -25036,7 +25036,7 @@ void igRawRefMetaField::printField(igObject* object, int recurse, const char* in
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", printField__17igRawRefMetaFieldFP8igObjectiPCc);
 #endif
 
-/* hand: alch56, adds an object to a directory as an igDirEntry; returns its index or -1 */
+/* hand: adds an object to a directory as an igDirEntry; returns its index or -1 */
 extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, int arg3);
 
 /* Adds the pointer the field holds to the directory as an igDirEntry when the field is
@@ -26224,7 +26224,7 @@ extern "C" igInfo* func_001691F0(igResource* resource, const char* name, const c
     return NULL;
 }
 
-inline bool igMetaObject::isNotSubclassOf(igMetaObject* base) { return !func_0015DE80(this, base); } /* hand: alch347 */
+inline bool igMetaObject::isNotSubclassOf(igMetaObject* base) { return !func_0015DE80(this, base); } /* hand */
 
 /* The object an info of the directory holds in an object-reference field: NULL when the info is
    not in the directory's info list or the field is not one of its class's. */
@@ -31320,7 +31320,7 @@ unsigned long igStackMemoryPool::vfuncBC() {
 }
 
 #ifdef NON_MATCHING
-/* hand: alch455. vfuncC4's body, inlined in vfuncC0 (which pushes one _elementSize block). */
+/* hand. vfuncC4's body, inlined in vfuncC0 (which pushes one _elementSize block). */
 static inline void* UnkStackPush(igStackMemoryPool* pool, unsigned int size) {
     if (size == 0) {
         return NULL;
@@ -34063,7 +34063,7 @@ igResult igPsx2Thread::vfunc58(igThread* other) {
     return D_0042B270;
 }
 
-extern "C" unsigned char D_0046E9C8; /* set once the kernel thread layer is up (hand: alch68) */
+extern "C" unsigned char D_0046E9C8; /* set once the kernel thread layer is up (hand) */
 extern "C" void ig_ps2_sleep_usec(int usec);
 
 /* Sleeps through ig_ps2_sleep_usec, passing usec / 1000000, once the kernel thread layer is up

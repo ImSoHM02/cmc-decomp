@@ -19,13 +19,13 @@ class igSkinList;
 class igAnimationDatabase : public igInfo {
 public:
     IG_DECLARE_META(igAnimationDatabase)
-    virtual bool vfunc54(igIGBFile* file, igObject* object); /* 54: func_001FFA50 (vtab2) */ /* hand: sig15 */
-    virtual igObject* findObject(const char* name); /* 58: func_001FF4D0 (vtab2) (alch139) */
-    igRef<igSkeletonList> _skeletonList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igAnimationList> _animationList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igSkinList> _skinList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igAppearanceList> _appearanceList; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igAnimationCombinerList> _combinerList; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual bool vfunc54(igIGBFile* file, igObject* object); /* 54: func_001FFA50 (hand) */ /* hand */
+    virtual igObject* findObject(const char* name); /* 58: func_001FF4D0 (hand) (hand) */
+    igRef<igSkeletonList> _skeletonList; /* 0x14 igObjectRefMetaField (hand: counted reference) */
+    igRef<igAnimationList> _animationList; /* 0x18 igObjectRefMetaField (hand: counted reference) */
+    igRef<igSkinList> _skinList; /* 0x1C igObjectRefMetaField (hand: counted reference) */
+    igRef<igAppearanceList> _appearanceList; /* 0x20 igObjectRefMetaField (hand: counted reference) */
+    igRef<igAnimationCombinerList> _combinerList; /* 0x24 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

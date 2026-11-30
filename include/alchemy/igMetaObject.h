@@ -15,12 +15,12 @@ class igObject;
 */
 class igMetaObject : public igObject {
 public:
-    IG_DECLARE_META(igMetaObject) /* hand: twins1 */
-    virtual void destruct(); /* 2C: func_0015E0A0 (vtab2) */
-    virtual void readFilePostProcess(); /* 40: func_0015E340 (vtab2) */
-    igMetaObject(); /* 0x1205F0, out of line (hand: twins1) */
-    igMetaObject(igMetaObject* meta, int flag); /* 0x15D470 (hand: alch13) */
-    /* hand: alch347. True when this class is not base or one of its subclasses: the negated
+    IG_DECLARE_META(igMetaObject) /* hand */
+    virtual void destruct(); /* 2C: func_0015E0A0 (hand) */
+    virtual void readFilePostProcess(); /* 40: func_0015E340 (hand) */
+    igMetaObject(); /* 0x1205F0, out of line (hand) */
+    igMetaObject(igMetaObject* meta, int flag); /* 0x15D470 (hand) */
+    /* hand. True when this class is not base or one of its subclasses: the negated
        func_0015DE80 (parent walk), defined inline in the unit that uses it like
        igObject::isNotOfType (the negation gives the original's `sltu; xori 1` test). */
     inline bool isNotSubclassOf(igMetaObject* base);
@@ -32,7 +32,7 @@ public:
     bool _volatile; /* 0x18 igBoolMetaField */
     bool _persistent; /* 0x19 igBoolMetaField */
     bool _abstractState; /* 0x1A igBoolMetaField */
-    igStringRef _name; /* 0x1C igStringMetaField (hand: twins1, counted string) */
+    igStringRef _name; /* 0x1C igStringMetaField (hand: counted string) */
     int _runTimeSize; /* 0x20 igIntMetaField */
     int _validity; /* 0x24 igIntMetaField */
     __internalObjectList* _metaFields; /* 0x28 igObjectRefMetaField */
@@ -40,8 +40,8 @@ public:
     __internalObjectList* _instances; /* 0x30 igObjectRefMetaField */
     __internalObjectList* _children; /* 0x34 igObjectRefMetaField */
     igMetaObject* _parent; /* 0x38 igObjectRefMetaField */
-    igMetaObject* (*_abstractProxy)(); /* 0x3C igRawRefMetaField: the class meta abstract instances are made as (func_0015D750 calls it) */ /* hand: rename46 */
-    igMetaObject* (*_writeProxy)(); /* 0x40 igRawRefMetaField (hand: alch96, the class meta to write instances as; called by igObjectDirEntry 0x88/0x8C) */
+    igMetaObject* (*_abstractProxy)(); /* 0x3C igRawRefMetaField: the class meta abstract instances are made as (func_0015D750 calls it) */ /* hand */
+    igMetaObject* (*_writeProxy)(); /* 0x40 igRawRefMetaField (hand: the class meta to write instances as; called by igObjectDirEntry 0x88/0x8C) */
     igObject* _templateObject; /* 0x44 igObjectRefMetaField */
     int _sizeofSize; /* 0x48 igIntMetaField */
     void* _setupFunction; /* 0x4C igRawRefMetaField */
@@ -50,9 +50,9 @@ public:
     void* _getMetaObjectFunction; /* 0x58 igRawRefMetaField */
     unsigned short _requiredAlignment; /* 0x5C igUnsignedShortMetaField */
     void* _vTablePointer; /* 0x60 igRawRefMetaField */
-    igStringRef _poolName; /* 0x64 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _poolName; /* 0x64 igStringMetaField (hand: counted string) */
 
-    /* Hand edits (lane alch1). */
+    /* Hand edits. */
     bool isRegistered() { return (_validity & 4) ? true : false; }
 };
 
@@ -64,7 +64,7 @@ typedef igObjectRef (*igArkRegisterFunction)();
 typedef igMetaObject* (*igGetMetaFunction)();
 typedef void (*igRegisterClassFunction)();
 typedef igMetaField* (*igMetaFieldFactory)(igMemoryPool* pool);
-/* hand: alchfix1. A class's instance function (igMetaObject::_instanceFunction): allocates
+/* hand. A class's instance function (igMetaObject::_instanceFunction): allocates
    the object in the pool (the default pool when null) and constructs it (func_00116D70 for
    igUnsignedShortMetaField). */
 typedef igObject* (*igInstanceFunction)(igMemoryPool* pool);
@@ -94,10 +94,10 @@ extern "C" void func_0015E780(igArkRegisterFunction registerFunction);
 /* Creates an instance of a registered class in a pool (0x15D620). */
 extern "C" igObject* func_0015D620(igMetaObject* meta, igMemoryPool* pool);
 /* Creates an instance like func_0015D620 and returns it as a counted reference by value
-   (0x15D390; func_001D8EC0) (rename28). */ /* hand: rename28 */
+   (0x15D390; func_001D8EC0) (rename28). */ /* hand */
 extern "C" igObjectRef func_0015D390(igMetaObject* meta, igMemoryPool* pool);
 
-/* hand: sig25. Hands function to the ark core (func_00136FE0 on D_00470908), which calls it
+/* hand. Hands function to the ark core (func_00136FE0 on D_00470908), which calls it
    for registered metas (0x15E090, name unknown). */
 extern "C" void func_0015E090(void (*function)(igMetaObject* meta));
 

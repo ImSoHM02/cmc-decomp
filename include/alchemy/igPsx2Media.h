@@ -20,32 +20,32 @@ class igStringObj;
 class igPsx2Media : public igMedia {
 public:
     IG_DECLARE_META(igPsx2Media)
-    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    virtual int allocHandle(); /* 0x54 hand: twins1, alch110, the class's vtable fills this slot (func_00189980) */
-    virtual void freeHandle(int index); /* 0x58 hand: twins1, alch110, the class's vtable fills this slot (func_00189AC0) */
-    virtual igResult open(int index, const igStringRef& name, int mode); /* 0x5C hand: twins1, alch110, the class's vtable fills this slot (func_00189F30) */
-    virtual void close(void* handle); /* 0x60 hand: twins1, alch107, the class's vtable fills this slot (func_0018A0F0) */
-    virtual int write(void* handle, const void* buffer, int size); /* 0x64 hand: twins1, alch110, the class's vtable fills this slot (func_0018A180) */
-    virtual int read(void* handle, void* buffer, int size); /* 0x68 hand: twins1, alch113, the class's vtable fills this slot (func_0018A470) */
-    virtual void readAsync(void* handle, void* buffer, int size, void* callback, int data); /* 0x6C hand: twins1, alch113, the class's vtable fills this slot (func_0018A520) */
-    virtual int seek(void* handle, int offset, int whence); /* 0x70 hand: twins1, alch110, the class's vtable fills this slot (func_0018A5D0) */
-    virtual int tell(void* handle); /* 0x74 hand: twins1, alch93, the class's vtable fills this slot (func_0018A6A0) */
-    virtual int vfunc78(const char* name, int length); /* 0x78 override; signature from igMedia */ /* hand: alch10, rename11 */
-    virtual void allocateFields(int arg); /* 08: func_001896C0 (vtab2) */ /* hand: rename11 */
-    virtual void deallocateFields(); /* 0C: func_001897A0 (vtab2) */
-    virtual void setUp(int arg); /* 20: func_00189800 (vtab2) */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand */
+    virtual int allocHandle(); /* 0x54 hand: the class's vtable fills this slot (func_00189980) */
+    virtual void freeHandle(int index); /* 0x58 hand: the class's vtable fills this slot (func_00189AC0) */
+    virtual igResult open(int index, const igStringRef& name, int mode); /* 0x5C hand: the class's vtable fills this slot (func_00189F30) */
+    virtual void close(void* handle); /* 0x60 hand: the class's vtable fills this slot (func_0018A0F0) */
+    virtual int write(void* handle, const void* buffer, int size); /* 0x64 hand: the class's vtable fills this slot (func_0018A180) */
+    virtual int read(void* handle, void* buffer, int size); /* 0x68 hand: the class's vtable fills this slot (func_0018A470) */
+    virtual void readAsync(void* handle, void* buffer, int size, void* callback, int data); /* 0x6C hand: the class's vtable fills this slot (func_0018A520) */
+    virtual int seek(void* handle, int offset, int whence); /* 0x70 hand: the class's vtable fills this slot (func_0018A5D0) */
+    virtual int tell(void* handle); /* 0x74 hand: the class's vtable fills this slot (func_0018A6A0) */
+    virtual int vfunc78(const char* name, int length); /* 0x78 override; signature from igMedia */ /* hand */
+    virtual void allocateFields(int arg); /* 08: func_001896C0 (hand) */ /* hand */
+    virtual void deallocateFields(); /* 0C: func_001897A0 (hand) */
+    virtual void setUp(int arg); /* 20: func_00189800 (hand) */
     unsigned char* _headAndTailBuffer; /* 0x08 igMemoryRefMetaField of igUnsignedCharMetaField */
-    igRef<igPsx2IopRpcConnection> _connection; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igSemaphore> _sema; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igPsx2IopRpcConnection> _connection; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    igRef<igSemaphore> _sema; /* 0x10 igObjectRefMetaField (hand: counted reference) */
     unsigned char* _commandBuffer; /* 0x14 igMemoryRefMetaField of igUnsignedCharMetaField */
     unsigned char* _writeBuffer; /* 0x18 igMemoryRefMetaField of igUnsignedCharMetaField */
     void* _handlePool; /* 0x1C igRawRefMetaField */
-    igRef<igStringObj> _conversionString; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringObj> _conversionString; /* 0x20 igObjectRefMetaField (hand: counted reference) */
     bool _initialized; /* 0x24 igBoolMetaField */
     unsigned char _pad25[0x3]; /* 0x25 not in the metadata */
 };
 
-/* hand: sig31. The device mode (0x470C80): 0 reads files from "host0:", any other value from
+/* hand. The device mode (0x470C80): 0 reads files from "host0:", any other value from
    "cdrom0:" (func_00187EB0, igPsx2Media::resetFields); the game sets 2 with the ALCHEMY.INI path
    (alchemy_set_ini_path). */
 extern "C" int D_00470C80;

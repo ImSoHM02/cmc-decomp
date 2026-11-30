@@ -12,20 +12,20 @@
      0x34: func_00116360  0x50: func_00116370  0x58: func_00116380
    Overrides the inherited field _data (re-typed by the field setup).
 */
-class igNonRefCountedObjectList : public igTDataList<igObject*> { /* hand: alch3, template base */
+class igNonRefCountedObjectList : public igTDataList<igObject*> { /* hand: template base */
 public:
     IG_DECLARE_META(igNonRefCountedObjectList)
-    /* hand: alchfix1. As igObjectList: 0x58 the elements' class, 0x34 forwards to 0x44. */
+    /* hand. As igObjectList: 0x58 the elements' class, 0x34 forwards to 0x44. */
     virtual igMetaObject* getElementMeta();
     void writeObjectPreProcess();
 };
 
-/* hand: alch3. Invented template between igNonRefCountedObjectList and a typed list (twins1 and alch3
+/* hand. Invented template between igNonRefCountedObjectList and a typed list (twins1 and alch3
    rulings): slot 0x58 gives the element class's meta (igNonRefCountedMatrixObjectList). */
 template <class T> class igTNonRefCountedObjectList : public igNonRefCountedObjectList {
 public:
     virtual igMetaObject* getElementMeta() { return T::_Meta; }
-    /* hand: alch279. As igTObjectList's find (alch171): the item's address goes to the search,
+    /* hand. As igTObjectList's find (alch171): the item's address goes to the search,
        the count is read once (igVisualContext 0x24 looks itself up in D_00471DC8). */
     int find(T* item) {
         return find(&item);
@@ -40,7 +40,7 @@ public:
         }
         return -1;
     }
-    /* hand: alch324. The search from start (func_0020E4A0): as find above, the item's address
+    /* hand. The search from start (func_0020E4A0): as find above, the item's address
        goes to the search, so each search stores its copy to the stack. */
     int find(T* item, int start) {
         return find(&item, start);
@@ -53,7 +53,7 @@ public:
         }
         return -1;
     }
-    /* hand: alch339. Binary search by address (func_002018D0 looks a
+    /* hand. Binary search by address (func_002018D0 looks a
        light attribute up in igAttrStackManager::_lightAttrAddrs): the index, or -1. */
     int findSorted(T* item) {
         return findSorted(&item);
@@ -61,7 +61,7 @@ public:
     int findSorted(T* const* item) {
         return igTDataList<igObject*>::findSorted(*item);
     }
-    /* hand: alch417. Appends item, growing the list by one (igSorter::createOutput's display-list
+    /* hand. Appends item, growing the list by one (igSorter::createOutput's display-list
        appends; the count is read through the accessor, as igShortList::append). */
     void append(T* item) {
         int n = getCount();

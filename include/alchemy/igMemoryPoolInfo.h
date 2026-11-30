@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igInfo.h"
 
-class igRegistry; /* hand: alch331 */
+class igRegistry; /* hand */
 
 /* igMemoryPoolInfo: meta 0x0046FA58, size 0x50, registered by func_00122090.
    vtable 0x00460920 (24 slots; from factory + getMeta slot).
@@ -15,36 +15,36 @@ class igRegistry; /* hand: alch331 */
 class igMemoryPoolInfo : public igInfo {
 public:
     IG_DECLARE_META(igMemoryPoolInfo)
-    virtual igResult vfunc5C(igRegistry* registry, const char* section); /* 0x5C finds the section by name (func_00165E70; NULL or empty for the default) and calls 0x60; registry NULL for the default */ /* hand: alch331 */
-    virtual igResult vfunc60(igRegistry* registry, int section); /* 0x60 reads the info from that registry section (registry NULL for the default) */ /* hand: alch331 */
+    virtual igResult vfunc5C(igRegistry* registry, const char* section); /* 0x5C finds the section by name (func_00165E70; NULL or empty for the default) and calls 0x60; registry NULL for the default */ /* hand */
+    virtual igResult vfunc60(igRegistry* registry, int section); /* 0x60 reads the info from that registry section (registry NULL for the default) */ /* hand */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    igStringRef _handleName; /* 0x14 igStringMetaField (hand: twins1, counted string) */
-    igStringRef _aliasedTo; /* 0x18 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _handleName; /* 0x14 igStringMetaField (hand: counted string) */
+    igStringRef _aliasedTo; /* 0x18 igStringMetaField (hand: counted string) */
     int _size; /* 0x1C igIntMetaField */
     int _maxSize; /* 0x20 igIntMetaField */
     int _address; /* 0x24 igIntMetaField */
-    igStringRef _class; /* 0x28 igStringMetaField (hand: twins1, counted string) */
-    igStringRef _arenaType; /* 0x2C igStringMetaField (hand: twins1, counted string) */
-    igStringRef _source; /* 0x30 igStringMetaField (hand: twins1, counted string) */
-    igStringRef _scope; /* 0x34 igStringMetaField (hand: twins1, counted string) */
-    igStringRef _debugOptions; /* 0x38 igStringMetaField (hand: twins1, counted string) */
-    igStringRef _releaseOptions; /* 0x3C igStringMetaField (hand: twins1, counted string) */
-    igStringRef _debugChecking; /* 0x40 igStringMetaField (hand: twins1, counted string) */
-    igStringRef _releaseChecking; /* 0x44 igStringMetaField (hand: twins1, counted string) */
-    igStringRef _debugMessages; /* 0x48 igStringMetaField (hand: twins1, counted string) */
-    igStringRef _releaseMessages; /* 0x4C igStringMetaField (hand: twins1, counted string) */
-    /* Field setters (alch388: func_00155180 keeps the info pointer and stores at the field's offset). */ /* hand: alch388 */
-    void setAliasedTo(const char* value) { _aliasedTo = value; } /* hand: alch388 */
-    void setClass(const char* value) { _class = value; } /* hand: alch388 */
-    void setArenaType(const char* value) { _arenaType = value; } /* hand: alch388 */
-    void setSource(const char* value) { _source = value; } /* hand: alch388 */
-    void setScope(const char* value) { _scope = value; } /* hand: alch388 */
-    void setDebugOptions(const char* value) { _debugOptions = value; } /* hand: alch388 */
-    void setReleaseOptions(const char* value) { _releaseOptions = value; } /* hand: alch388 */
-    void setDebugChecking(const char* value) { _debugChecking = value; } /* hand: alch388 */
-    void setReleaseChecking(const char* value) { _releaseChecking = value; } /* hand: alch388 */
-    void setDebugMessages(const char* value) { _debugMessages = value; } /* hand: alch388 */
-    void setReleaseMessages(const char* value) { _releaseMessages = value; } /* hand: alch388 */
+    igStringRef _class; /* 0x28 igStringMetaField (hand: counted string) */
+    igStringRef _arenaType; /* 0x2C igStringMetaField (hand: counted string) */
+    igStringRef _source; /* 0x30 igStringMetaField (hand: counted string) */
+    igStringRef _scope; /* 0x34 igStringMetaField (hand: counted string) */
+    igStringRef _debugOptions; /* 0x38 igStringMetaField (hand: counted string) */
+    igStringRef _releaseOptions; /* 0x3C igStringMetaField (hand: counted string) */
+    igStringRef _debugChecking; /* 0x40 igStringMetaField (hand: counted string) */
+    igStringRef _releaseChecking; /* 0x44 igStringMetaField (hand: counted string) */
+    igStringRef _debugMessages; /* 0x48 igStringMetaField (hand: counted string) */
+    igStringRef _releaseMessages; /* 0x4C igStringMetaField (hand: counted string) */
+    /* Field setters (alch388: func_00155180 keeps the info pointer and stores at the field's offset). */ /* hand */
+    void setAliasedTo(const char* value) { _aliasedTo = value; } /* hand */
+    void setClass(const char* value) { _class = value; } /* hand */
+    void setArenaType(const char* value) { _arenaType = value; } /* hand */
+    void setSource(const char* value) { _source = value; } /* hand */
+    void setScope(const char* value) { _scope = value; } /* hand */
+    void setDebugOptions(const char* value) { _debugOptions = value; } /* hand */
+    void setReleaseOptions(const char* value) { _releaseOptions = value; } /* hand */
+    void setDebugChecking(const char* value) { _debugChecking = value; } /* hand */
+    void setReleaseChecking(const char* value) { _releaseChecking = value; } /* hand */
+    void setDebugMessages(const char* value) { _debugMessages = value; } /* hand */
+    void setReleaseMessages(const char* value) { _releaseMessages = value; } /* hand */
 };
 
 #endif

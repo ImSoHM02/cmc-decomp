@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
-class igDriverDatabase; /* hand: rename13 */
+class igDriverDatabase; /* hand */
 
 /* igCapabilityManager: meta 0x00471590, size 0x8, abstract, registered by func_001986F0.
    vtable 0x00466720 (21 slots; from getMeta slot).
@@ -15,8 +15,8 @@ class igDriverDatabase; /* hand: rename13 */
 class igCapabilityManager : public igObject {
 public:
     IG_DECLARE_META(igCapabilityManager)
-    virtual int getCapability(int capability) = 0; /* 0x54 */ /* hand: sig3, forwarded to igVisualContext::getCapability; avname6 row: getCapability (a capability's value; 0x16 is the texture stage count) */
-    virtual void vfunc58(igDriverDatabase* database); /* 0x58 writes each capability's value into the database's section 8 (func_0013C940) */ /* hand: rename13 */
+    virtual int getCapability(int capability) = 0; /* 0x54 */ /* hand: forwarded to igVisualContext::getCapability; avname6 row: getCapability (a capability's value; 0x16 is the texture stage count) */
+    virtual void vfunc58(igDriverDatabase* database); /* 0x58 writes each capability's value into the database's section 8 (func_0013C940) */ /* hand */
 };
 
 #endif

@@ -27,30 +27,30 @@ class igPsx2LongList;
 class igPsx2VertexArray1_1 : public igVertexArray1_1 {
 public:
     IG_DECLARE_META(igPsx2VertexArray1_1)
-    virtual void construct(); /* 0x28 */ /* hand: alch19 */
-    virtual int configure(unsigned int* format, int count, int access, igVisualContext* context); /* 0x58 hand: twins1, the class's vtable fills this slot (func_001C58D0) */ /* hand: igref1 */
-    virtual void lock(igVertexArrayLock* lock, int arg); /* 0x64 lock */ /* hand: alch104 */
-    virtual void unlock(igVertexArrayLock* lock, int arg); /* 0x68 unlock (empty) */ /* hand: alch104 */
-    virtual void setPosition(int index, const igVec3f* value); /* 0x6C hand: alch42 */
-    virtual void getPosition(int index, igVec3f* value); /* 0x70 hand: alch42 */
-    virtual igVec3f* getPositionPointer(int index); /* 0x74 */ /* hand: alch19 */
+    virtual void construct(); /* 0x28 */ /* hand */
+    virtual int configure(unsigned int* format, int count, int access, igVisualContext* context); /* 0x58 hand: the class's vtable fills this slot (func_001C58D0) */ /* hand */
+    virtual void lock(igVertexArrayLock* lock, int arg); /* 0x64 lock */ /* hand */
+    virtual void unlock(igVertexArrayLock* lock, int arg); /* 0x68 unlock (empty) */ /* hand */
+    virtual void setPosition(int index, const igVec3f* value); /* 0x6C hand */
+    virtual void getPosition(int index, igVec3f* value); /* 0x70 hand */
+    virtual igVec3f* getPositionPointer(int index); /* 0x74 */ /* hand */
     virtual void setNormal(int index, const igVec3f* value); /* 0x78 */
     virtual void getNormal(int index, igVec3f* value); /* 0x7C */
-    virtual igVec3f* getNormalPointer(int index); /* 0x80 */ /* hand: alch19 */
-    virtual void setColor(int index, unsigned int color); /* 0x9C hand: alch42 */
-    virtual void setColor(int index, const igVec4f* color); /* 0xA0 hand: alch42 */
-    virtual unsigned int getColor(int index); /* 0xA4 hand: alch42 */
-    virtual void getColor(int index, igVec4f* color); /* 0xA8 hand: alch42 */
-    virtual void setTextureCoord(int unit, int index, const igVec2f* value); /* 0xC0 hand: alch42 */
-    virtual void getTextureCoord(int unit, int index, igVec2f* value); /* 0xC4 hand: alch42 */
-    virtual igVec2f* getTextureCoordPointer(int unit, int index); /* 0xC8 */ /* hand: alch19 */
+    virtual igVec3f* getNormalPointer(int index); /* 0x80 */ /* hand */
+    virtual void setColor(int index, unsigned int color); /* 0x9C hand */
+    virtual void setColor(int index, const igVec4f* color); /* 0xA0 hand */
+    virtual unsigned int getColor(int index); /* 0xA4 hand */
+    virtual void getColor(int index, igVec4f* color); /* 0xA8 hand */
+    virtual void setTextureCoord(int unit, int index, const igVec2f* value); /* 0xC0 hand */
+    virtual void getTextureCoord(int unit, int index, igVec2f* value); /* 0xC4 hand */
+    virtual igVec2f* getTextureCoordPointer(int unit, int index); /* 0xC8 */ /* hand */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
-    virtual void destruct(); /* 2C: func_001C5840 (vtab2) */
-    virtual void vfunc48(igMetaObject* meta); /* 48: func_001C6400 (vtab2) */ /* hand: sig15 */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
-    igRef<igPointerList> _pBlendedVertsList; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igPointerList> _pBlendedNormsList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igPsx2LongList> _pWaitSeqList; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void destruct(); /* 2C: func_001C5840 (hand) */
+    virtual void vfunc48(igMetaObject* meta); /* 48: func_001C6400 (hand) */ /* hand */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand */
+    igRef<igPointerList> _pBlendedVertsList; /* 0x30 igObjectRefMetaField (hand: counted reference) */
+    igRef<igPointerList> _pBlendedNormsList; /* 0x34 igObjectRefMetaField (hand: counted reference) */
+    igRef<igPsx2LongList> _pWaitSeqList; /* 0x38 igObjectRefMetaField (hand: counted reference) */
     int _lastArrayUsed; /* 0x3C igIntMetaField */
     long _lSequence; /* 0x40 igLongMetaField */
     int _textureCoordCompiled[16]; /* 0x48 igIntArrayMetaField */

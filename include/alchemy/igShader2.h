@@ -18,17 +18,17 @@ class igShaderProcessor;
 class igShader2 : public igGroup {
 public:
     IG_DECLARE_META(igShader2)
-    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
-    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
-    virtual bool vfunc8C(); /* 0x8C */ /* hand: alch9 */
-    virtual bool vfunc90(void* arg) = 0; /* 0x90 pure (0 in the vtable); igSimpleShader configures through its processor */ /* hand: rename22 */
-    virtual void vfunc94(igTraversal* traversal); /* 0x94 */ /* hand: alch14 */
-    virtual int vfunc98(igTraversal* traversal) = 0; /* 0x98 */ /* hand: alch14; alch460: returns the traversal result (func_0020B5F0 returns it) */
-    virtual bool getIsTransparent(); /* 0x9C */ /* hand: alch14 */
-    virtual void setUseRenderPackage(bool useRenderPackage); /* 0xA0 */ /* hand: alch9 */
-    virtual bool getUseRenderPackage(); /* 0xA4 */ /* hand: alch9 */
-    virtual void vfuncA8(igShaderData* shaderData) = 0; /* 0xA8 */ /* hand: alch55, igSimpleShader's override sets _shaderData */
-    virtual void vfuncAC(igShaderProcessor* processor) = 0; /* 0xAC pure (0 in the vtable) */ /* hand: alch55, igSimpleShader's override sets _processor */
+    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
+    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand */
+    virtual bool vfunc8C(); /* 0x8C */ /* hand */
+    virtual bool vfunc90(void* arg) = 0; /* 0x90 pure (0 in the vtable); igSimpleShader configures through its processor */ /* hand */
+    virtual void vfunc94(igTraversal* traversal); /* 0x94 */ /* hand */
+    virtual int vfunc98(igTraversal* traversal) = 0; /* 0x98 */ /* hand: returns the traversal result (func_0020B5F0 returns it) */
+    virtual bool getIsTransparent(); /* 0x9C */ /* hand */
+    virtual void setUseRenderPackage(bool useRenderPackage); /* 0xA0 */ /* hand */
+    virtual bool getUseRenderPackage(); /* 0xA4 */ /* hand */
+    virtual void vfuncA8(igShaderData* shaderData) = 0; /* 0xA8 */ /* hand: igSimpleShader's override sets _shaderData */
+    virtual void vfuncAC(igShaderProcessor* processor) = 0; /* 0xAC pure (0 in the vtable) */ /* hand: igSimpleShader's override sets _processor */
     bool _isTransparent; /* 0x20 igBoolMetaField */
     bool _configured; /* 0x21 igBoolMetaField */
     bool _useRenderPackage; /* 0x22 igBoolMetaField */

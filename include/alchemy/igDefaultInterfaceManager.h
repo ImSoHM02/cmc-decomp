@@ -19,7 +19,7 @@ class igController;
 
 class igDefaultInterfaceManager : public igInterfaceManager {
 public:
-    IG_DECLARE_META(igDefaultInterfaceManager) /* hand edit, alch1 */
+    IG_DECLARE_META(igDefaultInterfaceManager) /* hand edit */
     virtual void mouseMotion(igWindow* source, int a); /* 0x60 (alch1: calls _mouseMotionFunction) */
     virtual void mouseButtonDown(igWindow* source, int a, int b); /* 0x64 (alch1: calls _mouseButtonDownFunction) */
     virtual void mouseButtonUp(igWindow* source, int a, int b); /* 0x68 (alch1: calls _mouseButtonUpFunction) */
