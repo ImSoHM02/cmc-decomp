@@ -373,6 +373,7 @@ extern "C" s32 script_op_part_list_sort(void) {
     UnkTempActor temp;
     Actor *actor;
     s32 i;
+    s32 card;
     u8 mode;
 
     op = g_script_data.code + g_script_data.pos;
@@ -388,7 +389,6 @@ extern "C" s32 script_op_part_list_sort(void) {
     sort_alloc(g_actor_set.menu.count);
     for (i = 0; i < g_actor_set.menu.count; i++) {
         s32 part;
-        s32 card;
         BattlePart *rec;
 
         part = g_part_list[i];
