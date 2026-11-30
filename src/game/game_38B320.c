@@ -85,7 +85,7 @@ void sort_free(void);
 }
 
 /* Script opcode: jumps by the signed 16-bit offset read from the script (low byte first) when
- * mark bit 0 is set and actor 0 is the current one, or mark bit 16 and actor 16; otherwise
+ * the current actor is a leader (actor 0 or 16) whose bit is set in g_actor_set.mask; otherwise
  * steps over the offset. */
 extern "C" s32 script_op_459650_15(void) {
     u8 *p = &g_script_data.code[g_script_data.pos];
@@ -102,12 +102,15 @@ extern "C" s32 script_op_459650_15(void) {
     return 1;
 }
 
+/* Sets in g_actor_set.mask the bits of the actors in use whose side bit is in op[0]
+ * (actor_mask_sides). */
 extern "C" s32 script_op_459650_16(void) {
     actor_mask_sides(&g_actor_set, g_script_data.code[g_script_data.pos], 1);
     g_script_data.pos++;
     return 1;
 }
 
+/* Clears in g_actor_set.mask the bits of the actors whose side bit is in op[0] (actor_mask_sides). */
 s32 script_op_459650_17(void) {
     actor_mask_sides(&g_actor_set.mask, g_script_data.code[g_script_data.pos], 0);
     g_script_data.pos++;

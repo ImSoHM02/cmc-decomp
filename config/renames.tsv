@@ -6424,3 +6424,8 @@ script_op_416070_24	script_op_voice_song_status_wait	function	bigname18	REASONED
 script_op_416070_25	script_op_channel_free	function	bigname18	CALLS; snd_channel_stop(channel's id, 0xFFFF: at once) then snd_channel_free on channel op[0] & 0x7F; returns 0x81
 func_00333900	clip_set_content_take_pumps	function	bigname18	CALLS; datapump_info_move_tree into the info the clip's reference array owns (when given a source info), then clip_set_content; only caller stage_start_clip_list
 func_002AD910	refarray_get_owner	function	bigname18	REASONED; returns array->owner as an igRef copy and nothing else
+script_op_459650_15	script_op_jump_if_leader_masked	function	bigname18	REASONED; jumps when g_actor_selection.current is 0 with mask bit 0 or 16 with mask bit 16 of g_actor_set (actors 0 and 16 are the leaders), as script_op_jump_if_leader_selected tests the selected one
+script_op_459650_16	script_op_actors_mask_sides	function	bigname18	CALLS; actor_mask_sides(&g_actor_set, op[0], 1) and nothing else
+script_op_459650_17	script_op_actors_unmask_sides	function	bigname18	CALLS; actor_mask_sides(&g_actor_set.mask, op[0], 0) and nothing else
+script_op_459650_18	script_op_actors_mask_cell_id	function	bigname18	REASONED; sets mask bit i for each actor in use whose board cell (position / 10) has the id op[0..1]
+script_op_459650_19	script_op_actors_mask_unblocked_cell	function	bigname18	REASONED; sets mask bit i for each actor in use whose board cell (position / 10) has bits.blocked clear
