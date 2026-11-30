@@ -5,6 +5,8 @@
 #include "game/orient.h"
 #include "game/camera.h"
 #include "game/board.h"
+#include "game/scenegraph.h"
+#include "alchemy/igNode.h"
 
 /* The camera's states: camera_set_state picks a mode or a per-frame handler for g_camera (the
  * handlers below, one per state, ease it towards the board marker or run the debug camera), and
@@ -15,22 +17,6 @@
  * declared extern "C" here; their definitions below inherit the C linkage. The camera
  * g_camera and its nodes are game/stage.h's CamNode. */
 
-
-typedef struct UnkNode UnkNode;
-
-/* The vtable of the Alchemy node cam_anim_get_view looks up (MWCC's 8-byte header, then the
- * virtual functions). */
-typedef struct UnkNodeVtbl {
-    /* 0x00 */ void *pad00[22];
-    /* 0x58 */ UnkNode *(*getChild)(UnkNode *node, s32 index);
-} UnkNodeVtbl;
-
-/* An Alchemy node with a name at 0x08. */
-struct UnkNode {
-    /* 0x00 */ UnkNodeVtbl *vtbl;
-    /* 0x04 */ s32 refCount;
-    /* 0x08 */ const char *name;
-};
 
 extern "C" {
 
@@ -67,8 +53,7 @@ void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_build_matrix(void *entry, igMatrix44f *out);
-UnkNode *node_find_by_name(s32 list, const char *name);
-igMatrix44f node_get_world_matrix(UnkNode *node, s32 time);
+igNode *node_find_by_name(s32 list, const char *name);
 
 }
 
@@ -286,13 +271,13 @@ s32 camera_search_found(void *object, void **out) {
  * (relative to the stage entry in camera byte 0x2C0 unless it is 0xFF) to `pos` and `target`;
  * `angles` gets the look angles, y turned by pi and kept in [-pi, pi]. */
 void cam_anim_get_view(s32 slot, igVec3f *pos, igVec3f *target, igVec4f *angles) {
-    UnkNode *found = NULL;
+    igNode *found = NULL;
     char name[0x100];
     igVec3f v;
     s32 id = (s32)(g_cam_anims[g_camera_nodes->current].clips[slot] & 0xFFFFFFFFLL);
     Clip *rec;
-    UnkNode *node;
-    UnkNode *child;
+    igNode *node;
+    igNode *child;
     const char *s;
     char *p;
     u8 index;
@@ -307,15 +292,15 @@ void cam_anim_get_view(s32 slot, igVec3f *pos, igVec3f *target, igVec4f *angles)
         return;
     }
     memset(name, 0, sizeof(name));
-    s = found->name != NULL ? found->name : "";
+    s = found->_name._string != NULL ? found->_name._string : "";
     memcpy(name, s, strlen(s));
     p = name + strlen(name);
     memcpy(p, ".Target", strlen(".Target"));
     node = node_find_by_name((s32)rec->ref04._ptr, name);
     if (node == NULL) {
-        child = found->vtbl->getChild(found, 0);
+        child = found->getParent(0);
         memset(name, 0, sizeof(name));
-        s = child->name != NULL ? child->name : "";
+        s = child->_name._string != NULL ? child->_name._string : "";
         memcpy(name, s, strlen(s));
         p = name + strlen(name);
         memcpy(p, "_aim", strlen("_aim"));
@@ -326,7 +311,7 @@ void cam_anim_get_view(s32 slot, igVec3f *pos, igVec3f *target, igVec4f *angles)
     }
     igMatrix44f m;
     index = g_camera->unk2C0.index;
-    m = node_get_world_matrix(node, (f32)(g_cam_anims[g_camera_nodes->current].pos * 3 / 12500) / 4000.0f);
+    m = node_get_world_matrix(node, (s32)((f32)(g_cam_anims[g_camera_nodes->current].pos * 3 / 12500) / 4000.0f));
     if (index != 0xFF) {
         entry = g_stage->entries[index];
         igMatrix44f rel0;
@@ -337,7 +322,7 @@ void cam_anim_get_view(s32 slot, igVec3f *pos, igVec3f *target, igVec4f *angles)
     pos->x = v.x;
     pos->y = v.y;
     pos->z = v.z;
-    m = node_get_world_matrix(found, (f32)(g_cam_anims[g_camera_nodes->current].pos * 3 / 12500) / 4000.0f);
+    m = node_get_world_matrix(found, (s32)((f32)(g_cam_anims[g_camera_nodes->current].pos * 3 / 12500) / 4000.0f));
     if (index != 0xFF) {
         entry = g_stage->entries[index];
         igMatrix44f rel1;
