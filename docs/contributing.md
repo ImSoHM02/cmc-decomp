@@ -179,7 +179,11 @@ A matching decompilation is only useful if people can read it, so names and note
 
 ## Rulings
 
-The orchestrator's rulings on constructs, flags and tooling, one dated line each. They bind every lane; a lane that wants one changed brings new evidence.
+The ruling log: the orchestrator's rulings on constructs, flags and tooling, one dated line each, oldest first. They bind every lane; a lane that wants one changed brings new evidence.
+
+**Standards version 1 (2026-12-01).** The numbered standards S1-S19 above took effect on that date. The lines before it were made under the earlier unnumbered rules; they keep their wording, carry no rule numbers, and keep the symbol names they were written with (`tools/rename.py` leaves this section as it is).
+
+A new ruling is one line at the end: who made it and when, the rule it applies, the ruling, and the reason. For example: `- (LANE, 2026-12-02; S6): accepted: ... Reason: ...`. A ruling that changes what a rule refuses, counts or accepts adds the new version to its parenthesis (`S7; version 2`), and the version in "Rulings and the standards version" above changes with it. An earlier line is never edited: a later ruling that replaces it says which one it replaces.
 
 - (2026-11-06): one compiler build for the whole game region. No switching builds per function or file to win a match, and no further compiler patches without the owner. Per-file flags (e.g. `-sdatathreshold N`) are allowed only with evidence in that file's own code (`$gp` small-data use, as in 340C60 and 3D4F70), recorded in `config/cflags.txt`. A function that misses on one of compid2's known mechanisms (loops, narrow unsigned compares, mul/madd selection, short-loop padding, epilogue scheduling) goes NonMatching with its row naming the mechanism.
 - (zlib1): libpng's two `pngconf.h` edits (`png_uint_32`/`png_int_32` as `int`; `PNG_READ_INTERLACING_SUPPORTED` commented out) are accepted: 1.0.8 tells integrators to edit that file, the evidence is struct offsets and absent functions, and each edit is marked as the licence requires. Build-side emulation of the original linker (dead-stripping unreferenced sections, 8-byte data alignment, 16-byte function padding) is accepted: it changes layout, not codegen, and the byte-identical build checks it.
