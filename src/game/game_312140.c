@@ -16,6 +16,10 @@
 #include "alchemy/igTextureStateAttr.h"
 #include "alchemy/igGroup.h"
 #include "alchemy/igNodeList.h"
+#include "alchemy/igObjectRefMetaField.h"
+#include "alchemy/igLongMetaField.h"
+#include "alchemy/igDataPumpVec4fLinearInterface.h"
+#include "alchemy/igDataPumpSource.h"
 #include "alchemy/igGeometryAttr.h"
 #include "alchemy/igVertexArray.h"
 #include "alchemy/igTransform.h"
@@ -307,10 +311,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_link_blend_materials);
 
 #ifdef NON_MATCHING
 extern "C" {
-extern void *_Meta__20igObjectRefMetaField;
-extern void *_Meta__15igLongMetaField;
-extern void *_Meta__30igDataPumpVec4fLinearInterface;
-extern void *_Meta__16igDataPumpSource;
 extern char D_004418A0[]; /* "_dpi" */
 extern char D_004418A8[]; /* "_source" */
 extern char D_004418B0[]; /* "_timeDuration" */
@@ -318,43 +318,15 @@ extern char D_004418B0[]; /* "_timeDuration" */
 igMetaField *func_0015DB50(void *meta, const char *name);
 }
 
-static inline igMetaField *UnkObjectRefField_cast(igMetaField *field) {
-    if (field != NULL && ig_object_is_of_type(field, _Meta__20igObjectRefMetaField)) {
-        return field;
-    }
-    return NULL;
-}
-
-static inline igMetaField *UnkLongField_cast(igMetaField *field) {
-    if (field != NULL && ig_object_is_of_type(field, _Meta__15igLongMetaField)) {
-        return field;
-    }
-    return NULL;
-}
-
 /* An object's member through its meta field of that name. */
-static inline igObject *UnkObject_refField(igObject *object, char *name) {
-    igMetaField *field = UnkObjectRefField_cast(func_0015DB50(object->getMeta(), name));
+static inline igObject *object_ref_field(igObject *object, char *name) {
+    igMetaField *field = igDynamicCast<igObjectRefMetaField>(func_0015DB50(object->getMeta(), name));
     return *(igObject **)((u8 *)object + field->_offset);
 }
 
-static inline s64 UnkObject_longField(igObject *object, char *name) {
-    igMetaField *field = UnkLongField_cast(func_0015DB50(object->getMeta(), name));
+static inline s64 object_long_field(igObject *object, char *name) {
+    igMetaField *field = igDynamicCast<igLongMetaField>(func_0015DB50(object->getMeta(), name));
     return *(s64 *)((u8 *)object + field->_offset);
-}
-
-static inline igObject *UnkPumpInterface_cast(igObject *object) {
-    if (object != NULL && ig_object_is_of_type(object, _Meta__30igDataPumpVec4fLinearInterface)) {
-        return object;
-    }
-    return NULL;
-}
-
-static inline igObject *UnkPumpSource_cast(igObject *object) {
-    if (object != NULL && ig_object_is_of_type(object, _Meta__16igDataPumpSource)) {
-        return object;
-    }
-    return NULL;
 }
 
 /* The time duration of the last data pump's source: each pump's "_dpi" interface, its
@@ -366,10 +338,11 @@ extern "C" s64 datapump_info_get_duration(igDataPumpInfo *info) {
 
     for (i = 0; i < list->getCount(); i++) {
         igDataPump *pump = list->get(i);
-        igObject *dpi = UnkPumpInterface_cast(UnkObject_refField(pump, D_004418A0));
-        igObject *source = UnkPumpSource_cast(UnkObject_refField(dpi, D_004418A8));
+        igDataPumpVec4fLinearInterface *dpi =
+            igDynamicCast<igDataPumpVec4fLinearInterface>(object_ref_field(pump, D_004418A0));
+        igDataPumpSource *source = igDynamicCast<igDataPumpSource>(object_ref_field(dpi, D_004418A8));
 
-        duration = UnkObject_longField(source, D_004418B0);
+        duration = object_long_field(source, D_004418B0);
     }
     return duration;
 }
