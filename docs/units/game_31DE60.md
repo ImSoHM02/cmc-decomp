@@ -621,10 +621,10 @@ Sections of `docs/game-engine.md` that name the unit:
 Other sections that name its functions (most functions first):
 
 - [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 31 functions
+- [10.2 2D animations](../game-engine.md#102-2d-animations): 3 functions
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 3 functions
 - [7.4 The board](../game-engine.md#74-the-board): 2 functions
 - [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets): 2 functions
-- [10.2 2D animations](../game-engine.md#102-2d-animations): 2 functions
 - [10.3 The image bank](../game-engine.md#103-the-image-bank): 2 functions
 - [2.9 Scene graph and traversal slots (`alchemy_1DDC30`, lane alch9)](../game-engine.md#29-scene-graph-and-traversal-slots-alchemy_1ddc30-lane-alch9): 1 function
 - [2.13 Alchemy rendering: visual contexts, shaders and traversals](../game-engine.md#213-alchemy-rendering-visual-contexts-shaders-and-traversals): 1 function

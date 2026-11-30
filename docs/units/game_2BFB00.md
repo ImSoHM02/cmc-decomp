@@ -446,13 +446,13 @@ Script opcode: passes the RGB colour op[0..2] (alpha 0xFF) to camera_node_set_co
 
 Listed in `jtbl_004153F0`. Calls in other units [`camera_node_set_color`](game_2B2C00.md#camera_node_set_color).
 
-### `script_op_4153F0_5`
+### `script_op_camera_set_border`
 
 `0x2C2AB0`, 160 bytes, C.
 
-Script opcode: sets g_camera's colour at 0x188 to RGB op[0..2] and the value at 0x18C to op[3] (func_002B4C10, func_002B4C20); returns 1.
+Script opcode: sets g_camera's border colour to RGB op[0..2] (alpha 0xFF) and its border width to op[3] at once (camera_node_set_border_color, camera_node_set_border_width); returns 1.
 
-Listed in `jtbl_004153F0`. Calls in other units [`func_002B4C10`](game_2B2C00.md#func_002b4c10), [`func_002B4C20`](game_2B2C00.md#func_002b4c20).
+Listed in `jtbl_004153F0`. Calls in other units [`camera_node_set_border_color`](game_2B2C00.md#camera_node_set_border_color), [`camera_node_set_border_width`](game_2B2C00.md#camera_node_set_border_width).
 
 ### `script_op_camera_move_offset`
 

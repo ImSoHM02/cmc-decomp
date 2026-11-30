@@ -57,7 +57,7 @@ struct CamNode {
     /* 0x17C */ igVec2f *points;
     /* 0x180 */ s32 count;
     /* 0x184 */ u8 color[4];
-    /* 0x188 */ s32 borderColor; /* a second colour (type 2, four bytes; script_op_4153F0_5), use unknown */
+    /* 0x188 */ s32 borderColor; /* a second colour (type 2, four bytes; script_op_camera_set_border), use unknown */
     /* 0x18C */ s32 borderWidth;
     /* 0x190 */ igVec3f shakeFrom; /* camera_node_get_shake: the offset swings between these two */
     /* 0x19C */ igVec3f shakeTo;

@@ -352,7 +352,7 @@ Script opcode: passes the list g_hit_areas and ten operands (two 16-bit) to hit_
 
 Listed in `jtbl_00424610`. Calls in other units [`hit_area_list_add`](game_39B9F0.md#hit_area_list_add).
 
-### `script_op_424610_2`
+### `script_op_hit_area_actor_load_store`
 
 `0x3AE0F0`, 144 bytes, C.
 
@@ -376,7 +376,7 @@ Script opcode: marks the current area grown by op[0] cells, clamped to the board
 
 Listed in `jtbl_00424610`. Calls in other units [`actor_mask_rect`](game_3D6B00.md#actor_mask_rect).
 
-### `script_op_424610_5`
+### `script_op_hit_area_assign`
 
 `0x3AE3E0`, 144 bytes, C.
 

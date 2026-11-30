@@ -90,8 +90,8 @@ void camera_node_set_offset_x(CamNode *node, s32 arg1, s32 arg2, f32 target);
 CamNodes *camera_nodes_init(CamNodes *slots);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 s32 camera_nodes_find(CamNodes *slots, CamNode *node);
-void func_002B4C10(CamNode *node, const void *target, s32 arg2, s32 arg3);
-void func_002B4C20(CamNode *node, s32 target, s32 arg2, s32 arg3);
+void camera_node_set_border_color(CamNode *node, const void *target, s32 arg2, s32 arg3);
+void camera_node_set_border_width(CamNode *node, s32 target, s32 arg2, s32 arg3);
 void anim_node_set_callback(UnkPair *pair, s32 callback, s32 arg);
 s32 next_power_of_two(s32 n);
 
@@ -739,13 +739,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_nodes_select);
 
 /* Starts the node's border colour (borderColor, 0x188; anim_value_start type 2, four bytes)
  * towards target over arg2, the colour camera_node_draw_border draws the border in. */
-void func_002B4C10(CamNode *node, const void *target, s32 arg2, s32 arg3) {
+void camera_node_set_border_color(CamNode *node, const void *target, s32 arg2, s32 arg3) {
     anim_value_start(&node->borderColor, target, arg2, 2, arg3);
 }
 
 /* Starts the node's border width (borderWidth, 0x18C; anim_value_start type 5, an int) towards
  * target over arg2: camera_node_draw_border moves each edge of the border out by it. */
-void func_002B4C20(CamNode *node, s32 target, s32 arg2, s32 arg3) {
+void camera_node_set_border_width(CamNode *node, s32 target, s32 arg2, s32 arg3) {
     anim_value_start(&node->borderWidth, &target, arg2, 5, arg3);
 }
 

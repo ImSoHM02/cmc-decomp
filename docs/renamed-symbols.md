@@ -498,7 +498,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002C1340` | `script_op_415300_40` | function | game/game_2BFB00 | namefill1 | only reference: entry 40 of jtbl_00415300, indexed by g_script_step in func_002BE200 |
 | `func_002C1410` | `script_op_415300_41` | function | game/game_2BFB00 | namefill1 | only reference: entry 41 of jtbl_00415300, indexed by g_script_step in func_002BE200 |
 | `func_002C2A30` | `script_op_4153F0_4` | function | game/game_2BFB00 | namefill1 | only reference: entry 4 of jtbl_004153F0, indexed by g_script_step in func_002C26E0 |
-| `func_002C2AB0` | `script_op_4153F0_5` | function | game/game_2BFB00 | namefill1 | only reference: entry 5 of jtbl_004153F0, indexed by g_script_step in func_002C26E0 |
 | `func_002C80D0` | `script_op_415500_1` | function | game/game_2C3500 | namefill1 | only reference: entry 1 of jtbl_00415500, indexed by g_script_step in func_002C7CA0 |
 | `func_002CB310` | `script_op_415500_11` | function | game/game_2C3500 | namefill1 | only reference: entry 11 of jtbl_00415500, indexed by g_script_step in func_002C7CA0 |
 | `func_002CCEE0` | `script_op_415540_9` | function | game/game_2CB350 | namefill1 | only reference: entry 9 of jtbl_00415540, indexed by g_script_step in func_002CB610 |
@@ -513,7 +512,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002D18F0` | `script_op_4155F0_62` | function | game/game_2CF6A0 | namefill1 | only reference: entry 62 of jtbl_004155F0, indexed by g_script_step in func_002CE580 |
 | `func_002D1C60` | `script_op_4155F0_72` | function | game/game_2CF6A0 | namefill1 | only reference: entry 72 of jtbl_004155F0, indexed by g_script_step in func_002CE580 |
 | `func_002D2D90` | `script_op_415750_2` | function | game/game_2D2310 | namefill1 | only reference: entry 2 of jtbl_00415750, indexed by g_script_step in func_002D2A80 |
-| `func_002D4DB0` | `script_op_415750_15` | function | game/game_2D2310 | namefill1 | only reference: entry 15 of jtbl_00415750, indexed by g_script_step in func_002D2A80 |
 | `func_002DA3C0` | `script_op_4157B0_30` | function | game/game_2D9980 | namefill1 | only reference: entry 30 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
 | `func_002DA8E0` | `script_op_4157B0_32` | function | game/game_2D9980 | namefill1 | only reference: entry 32 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
 | `func_002DAB00` | `script_op_4157B0_33` | function | game/game_2D9980 | namefill1 | only reference: entry 33 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
@@ -523,12 +521,10 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002DBCD0` | `script_op_4157B0_42` | function | game/game_2D9980 | namefill1 | only reference: entry 42 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
 | `func_002DCB40` | `script_op_4157B0_49` | function | game/game_2D9980 | namefill1 | only reference: entry 49 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
 | `func_002DD1C0` | `script_op_4157B0_53` | function | game/game_2D9980 | namefill1 | only reference: entry 53 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
-| `func_002DDCF0` | `script_op_4158D8_1` | function | game/game_2D9980 | namefill1 | only reference: entry 1 of jtbl_004158D8, indexed by g_script_step in func_002DDAA0 |
 | `func_002DDF10` | `script_op_4158D8_2` | function | game/game_2D9980 | namefill1 | only reference: entry 2 of jtbl_004158D8, indexed by g_script_step in func_002DDAA0 |
 | `func_002DF9E0` | `script_op_415DF0_0` | function | game/game_2DF9B0 | namefill1 | only reference: entry 0 of jtbl_00415DF0, indexed by g_script_step in func_002DF9B0 |
 | `func_002DFA20` | `script_op_415DF0_1` | function | game/game_2DF9B0 | namefill1 | only reference: entry 1 of jtbl_00415DF0, indexed by g_script_step in func_002DF9B0 |
 | `func_002DFBE0` | `script_op_415E00_1` | function | game/game_2DF9B0 | namefill1 | only reference: entry 1 of jtbl_00415E00, indexed by g_script_step in func_002DFB10 |
-| `func_002E06D0` | `script_op_4410D0_8` | function | game/game_2DF9B0 | namefill1 | only reference: entry 8 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E0930` | `script_op_4410D0_9` | function | game/game_2DF9B0 | namefill1 | only reference: entry 9 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E09D0` | `script_op_4410D0_10` | function | game/game_2DF9B0 | namefill1 | only reference: entry 10 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E0A20` | `script_op_4410D0_11` | function | game/game_2DF9B0 | namefill1 | only reference: entry 11 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
@@ -544,7 +540,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002E1C20` | `script_op_4410D0_59` | function | game/game_2E1850 | namefill1 | only reference: entry 59 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E1E30` | `script_op_4410D0_74` | function | game/game_2E1850 | namefill1 | only reference: entry 74 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E2230` | `script_op_4410D0_85` | function | game/game_2E1850 | namefill1 | only reference: entry 85 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
-| `func_002E2340` | `script_op_4410D0_86` | function | game/game_2E1850 | namefill1 | only reference: entry 86 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E2440` | `script_op_4410D0_94` | function | game/game_2E1850 | namefill1 | only reference: entry 94 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E26F0` | `script_op_4410D0_102` | function | game/game_2E1850 | namefill1 | only reference: entry 102 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E2710` | `script_op_4410D0_103` | function | game/game_2E1850 | namefill1 | only reference: entry 103 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
@@ -558,23 +553,10 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002F6BF0` | `script_op_416040_10` | function | game/game_2F5850 | namefill1 | only reference: entry 10 of D_00416040, indexed by g_script_step in func_002F6640 |
 | `func_002F7050` | `script_op_416070_2` | function | game/game_2F5850 | namefill1 | only reference: entry 2 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
 | `func_002F70C0` | `script_op_416070_3` | function | game/game_2F5850 | namefill1 | only reference: entry 3 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F72B0` | `script_op_416070_5` | function | game/game_2F5850 | namefill1 | only reference: entry 5 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F7570` | `script_op_416070_7` | function | game/game_2F5850 | namefill1 | only reference: entry 7 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
 | `func_002F75A0` | `script_op_416070_8` | function | game/game_2F5850 | namefill1 | only reference: entry 8 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
 | `func_002F75C0` | `script_op_416070_9` | function | game/game_2F5850 | namefill1 | only reference: entry 9 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
 | `func_002F76B0` | `script_op_416070_11` | function | game/game_2F5850 | namefill1 | only reference: entry 11 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F77D0` | `script_op_416070_12` | function | game/game_2F5850 | namefill1 | only reference: entry 12 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F79D0` | `script_op_416070_14` | function | game/game_2F5850 | namefill1 | only reference: entry 14 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F7A30` | `script_op_416070_15` | function | game/game_2F5850 | namefill1 | only reference: entry 15 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F7A50` | `script_op_416070_16` | function | game/game_2F5850 | namefill1 | only reference: entry 16 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
 | `func_002F7A70` | `script_op_416070_17` | function | game/game_2F5850 | namefill1 | only reference: entry 17 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F7C10` | `script_op_416070_19` | function | game/game_2F5850 | namefill1 | only reference: entry 19 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F7D10` | `script_op_416070_20` | function | game/game_2F5850 | namefill1 | only reference: entry 20 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F7F00` | `script_op_416070_23` | function | game/game_2F5850 | namefill1 | only reference: entry 23 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F7F90` | `script_op_416070_24` | function | game/game_2F5850 | namefill1 | only reference: entry 24 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F8020` | `script_op_416070_25` | function | game/game_2F5850 | namefill1 | only reference: entry 25 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F80B0` | `script_op_416070_26` | function | game/game_2F5850 | namefill1 | only reference: entry 26 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
-| `func_002F8190` | `script_op_416070_27` | function | game/game_2F5850 | namefill1 | only reference: entry 27 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
 | `func_002F8270` | `script_op_416070_30` | function | game/game_2F5850 | namefill1 | only reference: entry 30 of jtbl_00416070, indexed by g_script_step in func_002F6DD0 |
 | `func_002F8870` | `script_op_416100_2` | function | game/game_2F8650 | namefill1 | only reference: entry 2 of jtbl_00416100, indexed by g_script_step in func_002F8620 |
 | `func_002F8950` | `script_op_416100_4` | function | game/game_2F8650 | namefill1 | only reference: entry 4 of jtbl_00416100, indexed by g_script_step in func_002F8620 |
@@ -587,12 +569,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002FBC00` | `script_op_4162C0_1` | function | game/game_2F9AF0 | namefill1 | only reference: entry 1 of jtbl_004162C0, indexed by g_script_step in func_002FBB20 |
 | `func_002FBC70` | `script_op_4162C0_2` | function | game/game_2F9AF0 | namefill1 | only reference: entry 2 of jtbl_004162C0, indexed by g_script_step in func_002FBB20 |
 | `func_002FBF30` | `script_op_4162D0_6` | function | game/game_2F9AF0 | namefill1 | only reference: entry 6 of jtbl_004162D0, indexed by g_script_step in func_002FBD00 |
-| `func_002FC590` | `script_op_4162D0_16` | function | game/game_2FC0B0 | namefill1 | only reference: entry 16 of jtbl_004162D0, indexed by g_script_step in func_002FBD00 |
-| `func_002FC610` | `script_op_4162D0_17` | function | game/game_2FC0B0 | namefill1 | only reference: entry 17 of jtbl_004162D0, indexed by g_script_step in func_002FBD00 |
-| `func_002FC750` | `script_op_4162D0_19` | function | game/game_2FC0B0 | namefill1 | only reference: entry 19 of jtbl_004162D0, indexed by g_script_step in func_002FBD00 |
-| `func_002FC860` | `script_op_4162D0_20` | function | game/game_2FC0B0 | namefill1 | only reference: entry 20 of jtbl_004162D0, indexed by g_script_step in func_002FBD00 |
-| `func_002FC940` | `script_op_4162D0_22` | function | game/game_2FC0B0 | namefill1 | only reference: entry 22 of jtbl_004162D0, indexed by g_script_step in func_002FBD00 |
-| `func_002FC990` | `script_op_4162D0_23` | function | game/game_2FC0B0 | namefill1 | only reference: entry 23 of jtbl_004162D0, indexed by g_script_step in func_002FBD00 |
 | `func_003796D0` | `script_op_4171B0_3` | function | game/game_378090 | namefill1 | only reference: entry 3 of jtbl_004171B0, indexed by g_script_step in func_003795D0 |
 | `func_00379990` | `script_op_4171B0_5` | function | game/game_378090 | namefill1 | only reference: entry 5 of jtbl_004171B0, indexed by g_script_step in func_003795D0 |
 | `func_00379A70` | `script_op_4171B0_6` | function | game/game_378090 | namefill1 | only reference: entry 6 of jtbl_004171B0, indexed by g_script_step in func_003795D0 |
@@ -602,64 +578,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00388900` | `script_op_4594B0_62` | function | game/game_385700 | namefill1 | only reference: entry 62 of jtbl_004594B0, indexed by g_script_step in func_00381930 |
 | `func_0038A0B0` | `script_op_4594B0_72` | function | game/game_385700 | namefill1 | only reference: entry 72 of jtbl_004594B0, indexed by g_script_step in func_00381930 |
 | `func_0038A720` | `script_op_4594B0_76` | function | game/game_385700 | namefill1 | only reference: entry 76 of jtbl_004594B0, indexed by g_script_step in func_00381930 |
-| `func_0038B320` | `script_op_459650_15` | function | game/game_38B320 | namefill1 | only reference: entry 15 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B400` | `script_op_459650_16` | function | game/game_38B320 | namefill1 | only reference: entry 16 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B460` | `script_op_459650_17` | function | game/game_38B320 | namefill1 | only reference: entry 17 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B4C0` | `script_op_459650_18` | function | game/game_38B320 | namefill1 | only reference: entry 18 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B5C0` | `script_op_459650_19` | function | game/game_38B320 | namefill1 | only reference: entry 19 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B760` | `script_op_459650_21` | function | game/game_38B320 | namefill1 | only reference: entry 21 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B770` | `script_op_459650_22` | function | game/game_38B320 | namefill1 | only reference: entry 22 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B780` | `script_op_459650_23` | function | game/game_38B320 | namefill1 | only reference: entry 23 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B790` | `script_op_459650_24` | function | game/game_38B320 | namefill1 | only reference: entry 24 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B7A0` | `script_op_459650_25` | function | game/game_38B320 | namefill1 | only reference: entry 25 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B7B0` | `script_op_459650_26` | function | game/game_38B320 | namefill1 | only reference: entry 26 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B7C0` | `script_op_459650_27` | function | game/game_38B320 | namefill1 | only reference: entry 27 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B7D0` | `script_op_459650_28` | function | game/game_38B320 | namefill1 | only reference: entry 28 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B7E0` | `script_op_459650_29` | function | game/game_38B320 | namefill1 | only reference: entry 29 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B7F0` | `script_op_459650_30` | function | game/game_38B320 | namefill1 | only reference: entry 30 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038B800` | `script_op_459650_31` | function | game/game_38B320 | namefill1 | only reference: entry 31 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C030` | `script_op_459650_35` | function | game/game_38B320 | namefill1 | only reference: entry 35 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C040` | `script_op_459650_36` | function | game/game_38B320 | namefill1 | only reference: entry 36 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C050` | `script_op_459650_37` | function | game/game_38B320 | namefill1 | only reference: entry 37 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C060` | `script_op_459650_38` | function | game/game_38B320 | namefill1 | only reference: entry 38 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C070` | `script_op_459650_39` | function | game/game_38B320 | namefill1 | only reference: entry 39 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C080` | `script_op_459650_40` | function | game/game_38B320 | namefill1 | only reference: entry 40 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C090` | `script_op_459650_41` | function | game/game_38B320 | namefill1 | only reference: entry 41 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C0A0` | `script_op_459650_42` | function | game/game_38B320 | namefill1 | only reference: entry 42 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C0B0` | `script_op_459650_43` | function | game/game_38B320 | namefill1 | only reference: entry 43 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C0C0` | `script_op_459650_44` | function | game/game_38B320 | namefill1 | only reference: entry 44 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C0D0` | `script_op_459650_45` | function | game/game_38B320 | namefill1 | only reference: entry 45 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C0E0` | `script_op_459650_46` | function | game/game_38B320 | namefill1 | only reference: entry 46 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C0F0` | `script_op_459650_47` | function | game/game_38B320 | namefill1 | only reference: entry 47 of jtbl_00459650, indexed by g_script_step in func_0038A860 |
-| `func_0038C130` | `script_op_459710_0` | function | game/game_38B320 | namefill1 | only reference: entry 0 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C240` | `script_op_459710_2` | function | game/game_38B320 | namefill1 | only reference: entry 2 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C250` | `script_op_459710_3` | function | game/game_38B320 | namefill1 | only reference: entry 3 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C260` | `script_op_459710_4` | function | game/game_38B320 | namefill1 | only reference: entry 4 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C270` | `script_op_459710_5` | function | game/game_38B320 | namefill1 | only reference: entry 5 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C280` | `script_op_459710_6` | function | game/game_38B320 | namefill1 | only reference: entry 6 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C290` | `script_op_459710_7` | function | game/game_38B320 | namefill1 | only reference: entry 7 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C2A0` | `script_op_459710_8` | function | game/game_38B320 | namefill1 | only reference: entry 8 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C2B0` | `script_op_459710_9` | function | game/game_38B320 | namefill1 | only reference: entry 9 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C2C0` | `script_op_459710_10` | function | game/game_38B320 | namefill1 | only reference: entry 10 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C2D0` | `script_op_459710_11` | function | game/game_38B320 | namefill1 | only reference: entry 11 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C2E0` | `script_op_459710_12` | function | game/game_38B320 | namefill1 | only reference: entry 12 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C2F0` | `script_op_459710_13` | function | game/game_38B320 | namefill1 | only reference: entry 13 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C300` | `script_op_459710_14` | function | game/game_38B320 | namefill1 | only reference: entry 14 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C310` | `script_op_459710_15` | function | game/game_38B320 | namefill1 | only reference: entry 15 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C320` | `script_op_459710_16` | function | game/game_38B320 | namefill1 | only reference: entry 16 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C330` | `script_op_459710_17` | function | game/game_38B320 | namefill1 | only reference: entry 17 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C340` | `script_op_459710_18` | function | game/game_38B320 | namefill1 | only reference: entry 18 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C350` | `script_op_459710_19` | function | game/game_38B320 | namefill1 | only reference: entry 19 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C360` | `script_op_459710_20` | function | game/game_38B320 | namefill1 | only reference: entry 20 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C370` | `script_op_459710_21` | function | game/game_38B320 | namefill1 | only reference: entry 21 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C380` | `script_op_459710_22` | function | game/game_38B320 | namefill1 | only reference: entry 22 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C390` | `script_op_459710_23` | function | game/game_38B320 | namefill1 | only reference: entry 23 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C3A0` | `script_op_459710_24` | function | game/game_38B320 | namefill1 | only reference: entry 24 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C3B0` | `script_op_459710_25` | function | game/game_38B320 | namefill1 | only reference: entry 25 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C3C0` | `script_op_459710_26` | function | game/game_38B320 | namefill1 | only reference: entry 26 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C3D0` | `script_op_459710_27` | function | game/game_38B320 | namefill1 | only reference: entry 27 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C3E0` | `script_op_459710_28` | function | game/game_38B320 | namefill1 | only reference: entry 28 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
-| `func_0038C3F0` | `script_op_459710_29` | function | game/game_38B320 | namefill1 | only reference: entry 29 of jtbl_00459710, indexed by g_script_step in func_0038C100 |
 | `func_0039D8A0` | `script_op_424320_21` | function | game/game_39B9F0 | namefill1 | only reference: entry 21 of jtbl_00424320, indexed by g_script_step in func_0039BAB0 |
 | `func_003A6A50` | `script_op_4243C0_10` | function | game/game_3A63C0 | namefill1 | only reference: entry 10 of jtbl_004243C0, indexed by g_script_step in func_003A55B0 |
 | `func_003A71E0` | `script_op_4243C0_13` | function | game/game_3A63C0 | namefill1 | only reference: entry 13 of jtbl_004243C0, indexed by g_script_step in func_003A55B0 |
@@ -677,10 +595,7 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003AC180` | `script_op_4243C0_68` | function | game/game_3A63C0 | namefill1 | only reference: entry 68 of jtbl_004243C0, indexed by g_script_step in func_003A55B0 |
 | `func_003AC1C0` | `script_op_4243C0_72` | function | game/game_3AC190 | namefill1 | only reference: entry 72 of jtbl_004243C0, indexed by g_script_step in func_003A55B0 |
 | `func_003AC240` | `script_op_4243C0_73` | function | game/game_3AC190 | namefill1 | only reference: entry 73 of jtbl_004243C0, indexed by g_script_step in func_003A55B0 |
-| `func_003AE0F0` | `script_op_424610_2` | function | game/game_3AC190 | namefill1 | only reference: entry 2 of jtbl_00424610, indexed by g_script_step in func_003ADFA0 |
-| `func_003AE3E0` | `script_op_424610_5` | function | game/game_3AC190 | namefill1 | only reference: entry 5 of jtbl_00424610, indexed by g_script_step in func_003ADFA0 |
 | `func_003AE6C0` | `script_op_424610_9` | function | game/game_3AC190 | namefill1 | only reference: entry 9 of jtbl_00424610, indexed by g_script_step in func_003ADFA0 |
-| `func_003B2B00` | `script_op_424660_13` | function | game/game_3B1960 | namefill1 | only reference: entry 13 of jtbl_00424660, indexed by g_script_step in func_003B1040 |
 | `func_003B2EC0` | `script_op_424660_19` | function | game/game_3B1960 | namefill1 | only reference: entry 19 of jtbl_00424660, indexed by g_script_step in func_003B1040 |
 | `func_003B3080` | `script_op_424660_20` | function | game/game_3B1960 | namefill1 | only reference: entry 20 of jtbl_00424660, indexed by g_script_step in func_003B1040 |
 | `func_003B4550` | `script_op_424660_28` | function | game/game_3B1960 | namefill1 | only reference: entry 28 of jtbl_00424660, indexed by g_script_step in func_003B1040 |
@@ -5103,3 +5018,98 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc58__8igSorterFv` | `reset__8igSorterFv` | function | alchemy/alchemy_1DDC30 | avname13 | REASONED; igSorter 0x58 readies the sorter for a new frame: closes the compound package, empties the package and ... |
 | `vfunc198__17igArenaMemoryPoolFv` | `getArenaStart__17igArenaMemoryPoolFv` | function | alchemy/alchemy_1169E0 | avname13 | REASONED; igArenaMemoryPool 0x198 returns the first address of the arena memory: the raw block, else the lowest address ... |
 | `vfunc19C__17igArenaMemoryPoolFv` | `getArenaEnd__17igArenaMemoryPoolFv` | function | alchemy/alchemy_1169E0 | avname13 | REASONED; igArenaMemoryPool 0x19C returns the address past the arena memory: the raw block plus _size, else the highest ... |
+| `script_op_416070_5` | `script_op_sound_play_if_loaded` | function | game/game_2F5850 | bigname18 | CALLS; snd_sound_play (plain channel) or snd_channel_play_scaled (bit 15, streamed) at volume op[3], only when one of ... |
+| `script_op_416070_26` | `script_op_voice_song_select` | function | game/game_2F5850 | bigname18 | CALLS; queues kind 0x18, entry 0x18 of g_snd_cmd_handlers being snd_cmd_select_voice_set, with op[0] & 0x7F, then kind ... |
+| `script_op_416070_27` | `script_op_song_volume_ramp_kind` | function | game/game_2F5850 | bigname18 | CALLS; queues kind 0x12 (snd_cmd_driver_song_ramp) for op[3] 0, else 0x16 (snd_cmd_voice_song_ramp), with the length ... |
+| `func_003174C0` | `node_visit_tree_exact_children` | function | game/game_312140 | bigname18 | REASONED; calls visit on the group's direct children whose getMeta (vtable 0x50) equals meta, then node_visit_tree ... |
+| `script_op_4410D0_8` | `script_op_actor_mark_acted` | function | game/game_2DF9B0 | bigname18 | CALLS; actor_set_acted(actor, 1) on the current (or 0xFE selected) actor, then actor_dim_if_cannot_act on the side's ... |
+| `script_op_415750_15` | `script_op_actor_move_pad_choice` | function | game/game_2D2310 | bigname18 | REASONED; on the buttons just pressed (D_00486652) branches by script_jump_switch while g_board_marker.selectedActor is ... |
+| `func_00371100` | `anim2d_inst_set_sort_key` | function | game/game_36EB00 | bigname18 | CALLS; stores the value in the key of the instance's g_layer2d unit (kind 0) or image2d entry (kind 1) ... |
+| `func_003711D0` | `anim2d_inst_set_color_parent` | function | game/game_36EB00 | bigname18 | REASONED; writes the value into ColorChannel.parent of the four channels of the instance's g_layer2d unit or image2d ... |
+| `script_op_4158D8_1` | `script_op_actor_fade_diffuse` | function | game/game_2D9980 | bigname18 | CALLS; actor_fade_diffuse twice on actor op[0]'s entry (op[1..4] at once, op[5..8] over op[9..10]), as ... |
+| `script_op_416070_7` | `script_op_sound_stop_all` | function | game/game_2F5850 | bigname18 | CALLS; snd_sound_stop_all and snd_channel_stop_all and nothing else |
+| `script_op_416070_12` | `script_op_voice_wait` | function | game/game_2F5850 | bigname18 | CALLS; returns 0x80 while g_snd_queue_count is not 0 or snd_voice_is_playing, else 1 |
+| `script_op_416070_14` | `script_op_sound_queue_delay` | function | game/game_2F5850 | bigname18 | CALLS; queues kind 0x0F with op[0..1]; entry 0x0F of g_snd_cmd_handlers is snd_cmd_wait, which counts that value down ... |
+| `script_op_416070_15` | `script_op_sound_queue_wait` | function | game/game_2F5850 | bigname18 | REASONED; returns 0x80 while g_snd_queue_count is not 0, else 1 |
+| `script_op_416070_16` | `script_op_sound_queue_ramp_wait` | function | game/game_2F5850 | bigname18 | CALLS; queues kind 0x07 alone; entry 7 of g_snd_cmd_handlers is snd_cmd_wait_ramp, which holds the queue while the ... |
+| `script_op_416070_19` | `script_op_sound_emitter_add` | function | game/game_2F5850 | bigname18 | CALLS; snd_emitter_add with the operand sound, bank, position and ranges, nothing else |
+| `script_op_416070_20` | `script_op_sound_emitter_remove` | function | game/game_2F5850 | bigname18 | CALLS; snd_emitter_remove with the operand sound and bank, nothing else |
+| `script_op_416070_23` | `script_op_driver_song_status_wait` | function | game/game_2F5850 | bigname18 | REASONED; returns 0x80 until g_snd_driver_song_status equals one of the 0xFF-terminated operand bytes, then steps over ... |
+| `script_op_416070_24` | `script_op_voice_song_status_wait` | function | game/game_2F5850 | bigname18 | REASONED; script_op_driver_song_status_wait's twin on g_snd_voice_song->status |
+| `script_op_416070_25` | `script_op_channel_free` | function | game/game_2F5850 | bigname18 | CALLS; snd_channel_stop(channel's id, 0xFFFF: at once) then snd_channel_free on channel op[0] & 0x7F; returns 0x81 |
+| `func_00333900` | `clip_set_content_take_pumps` | function | game/game_32E630 | bigname18 | CALLS; datapump_info_move_tree into the info the clip's reference array owns (when given a source info), then ... |
+| `func_002AD910` | `refarray_get_owner` | function | game/game_2AB7A0 | bigname18 | REASONED; returns array->owner as an igRef copy and nothing else |
+| `script_op_459650_15` | `script_op_jump_if_leader_masked` | function | game/game_38B320 | bigname18 | REASONED; jumps when g_actor_selection.current is 0 with mask bit 0 or 16 with mask bit 16 of g_actor_set (actors 0 and ... |
+| `script_op_459650_16` | `script_op_actors_mask_sides` | function | game/game_38B320 | bigname18 | CALLS; actor_mask_sides(&g_actor_set, op[0], 1) and nothing else |
+| `script_op_459650_17` | `script_op_actors_unmask_sides` | function | game/game_38B320 | bigname18 | CALLS; actor_mask_sides(&g_actor_set.mask, op[0], 0) and nothing else |
+| `script_op_459650_18` | `script_op_actors_mask_cell_id` | function | game/game_38B320 | bigname18 | REASONED; sets mask bit i for each actor in use whose board cell (position / 10) has the id op[0..1] |
+| `script_op_459650_19` | `script_op_actors_mask_unblocked_cell` | function | game/game_38B320 | bigname18 | REASONED; sets mask bit i for each actor in use whose board cell (position / 10) has bits.blocked clear |
+| `func_002E1800` | `script_op_nop_4410D0_46` | function | game/game_2DF9B0 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 46 of jtbl_004410D0 ... |
+| `script_op_459650_21` | `script_op_nop_459650_21` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 21 of jtbl_00459650 ... |
+| `script_op_459650_22` | `script_op_nop_459650_22` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 22 of jtbl_00459650 ... |
+| `script_op_459650_23` | `script_op_nop_459650_23` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 23 of jtbl_00459650 ... |
+| `script_op_459650_24` | `script_op_nop_459650_24` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 24 of jtbl_00459650 ... |
+| `script_op_459650_25` | `script_op_nop_459650_25` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 25 of jtbl_00459650 ... |
+| `script_op_459650_26` | `script_op_nop_459650_26` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 26 of jtbl_00459650 ... |
+| `script_op_459650_27` | `script_op_nop_459650_27` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 27 of jtbl_00459650 ... |
+| `script_op_459650_28` | `script_op_nop_459650_28` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 28 of jtbl_00459650 ... |
+| `script_op_459650_29` | `script_op_nop_459650_29` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 29 of jtbl_00459650 ... |
+| `script_op_459650_30` | `script_op_nop_459650_30` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 30 of jtbl_00459650 ... |
+| `script_op_459650_31` | `script_op_nop_459650_31` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 31 of jtbl_00459650 ... |
+| `script_op_459650_35` | `script_op_nop_459650_35` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 35 of jtbl_00459650 ... |
+| `script_op_459650_36` | `script_op_nop_459650_36` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 36 of jtbl_00459650 ... |
+| `script_op_459650_37` | `script_op_nop_459650_37` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 37 of jtbl_00459650 ... |
+| `script_op_459650_38` | `script_op_nop_459650_38` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 38 of jtbl_00459650 ... |
+| `script_op_459650_39` | `script_op_nop_459650_39` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 39 of jtbl_00459650 ... |
+| `script_op_459650_40` | `script_op_nop_459650_40` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 40 of jtbl_00459650 ... |
+| `script_op_459650_41` | `script_op_nop_459650_41` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 41 of jtbl_00459650 ... |
+| `script_op_459650_42` | `script_op_nop_459650_42` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 42 of jtbl_00459650 ... |
+| `script_op_459650_43` | `script_op_nop_459650_43` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 43 of jtbl_00459650 ... |
+| `script_op_459650_44` | `script_op_nop_459650_44` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 44 of jtbl_00459650 ... |
+| `script_op_459650_45` | `script_op_nop_459650_45` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 45 of jtbl_00459650 ... |
+| `script_op_459650_46` | `script_op_nop_459650_46` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 46 of jtbl_00459650 ... |
+| `script_op_459650_47` | `script_op_nop_459650_47` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 47 of jtbl_00459650 ... |
+| `script_op_459710_0` | `script_op_nop_459710_0` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 0 of jtbl_00459710, called ... |
+| `script_op_459710_10` | `script_op_nop_459710_10` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 10 of jtbl_00459710 ... |
+| `script_op_459710_11` | `script_op_nop_459710_11` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 11 of jtbl_00459710 ... |
+| `script_op_459710_12` | `script_op_nop_459710_12` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 12 of jtbl_00459710 ... |
+| `script_op_459710_13` | `script_op_nop_459710_13` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 13 of jtbl_00459710 ... |
+| `script_op_459710_14` | `script_op_nop_459710_14` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 14 of jtbl_00459710 ... |
+| `script_op_459710_15` | `script_op_nop_459710_15` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 15 of jtbl_00459710 ... |
+| `script_op_459710_16` | `script_op_nop_459710_16` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 16 of jtbl_00459710 ... |
+| `script_op_459710_17` | `script_op_nop_459710_17` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 17 of jtbl_00459710 ... |
+| `script_op_459710_18` | `script_op_nop_459710_18` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 18 of jtbl_00459710 ... |
+| `script_op_459710_19` | `script_op_nop_459710_19` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 19 of jtbl_00459710 ... |
+| `script_op_459710_2` | `script_op_nop_459710_2` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 2 of jtbl_00459710, called ... |
+| `script_op_459710_20` | `script_op_nop_459710_20` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 20 of jtbl_00459710 ... |
+| `script_op_459710_21` | `script_op_nop_459710_21` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 21 of jtbl_00459710 ... |
+| `script_op_459710_22` | `script_op_nop_459710_22` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 22 of jtbl_00459710 ... |
+| `script_op_459710_23` | `script_op_nop_459710_23` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 23 of jtbl_00459710 ... |
+| `script_op_459710_24` | `script_op_nop_459710_24` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 24 of jtbl_00459710 ... |
+| `script_op_459710_25` | `script_op_nop_459710_25` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 25 of jtbl_00459710 ... |
+| `script_op_459710_26` | `script_op_nop_459710_26` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 26 of jtbl_00459710 ... |
+| `script_op_459710_27` | `script_op_nop_459710_27` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 27 of jtbl_00459710 ... |
+| `script_op_459710_28` | `script_op_nop_459710_28` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 28 of jtbl_00459710 ... |
+| `script_op_459710_29` | `script_op_nop_459710_29` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 29 of jtbl_00459710 ... |
+| `script_op_459710_3` | `script_op_nop_459710_3` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 3 of jtbl_00459710, called ... |
+| `script_op_459710_4` | `script_op_nop_459710_4` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 4 of jtbl_00459710, called ... |
+| `script_op_459710_5` | `script_op_nop_459710_5` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 5 of jtbl_00459710, called ... |
+| `script_op_459710_6` | `script_op_nop_459710_6` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 6 of jtbl_00459710, called ... |
+| `script_op_459710_7` | `script_op_nop_459710_7` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 7 of jtbl_00459710, called ... |
+| `script_op_459710_8` | `script_op_nop_459710_8` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 8 of jtbl_00459710, called ... |
+| `script_op_459710_9` | `script_op_nop_459710_9` | function | game/game_38B320 | bigname18 | REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 9 of jtbl_00459710, called ... |
+| `script_op_424660_13` | `script_op_select_actor_to_level_up` | function | game/game_3B1960 | bigname18 | REASONED; selects the first live actor of the turn side with info exp >= 100, the amount script_op_exp_level_up turns ... |
+| `script_op_4410D0_86` | `script_op_jump_if_move_pattern` | function | game/game_2E1850 | bigname18 | REASONED; jumps by op[0..1] when g_board_actors[current].movePattern equals op[2], else skips 3 bytes |
+| `script_op_424610_2` | `script_op_hit_area_actor_load_store` | function | game/game_3AC190 | bigname18 | CALLS; hit_area_load_actor (op[0] set) or hit_area_store_actor (clear) on the current hit area of g_hit_areas, nothing ... |
+| `script_op_424610_5` | `script_op_hit_area_assign` | function | game/game_3AC190 | bigname18 | CALLS; hit_area_list_assign(g_hit_areas, op[0], op[1], script at op + 2 + op[2..5]) and nothing else |
+| `func_002B4C10` | `camera_node_set_border_color` | function | game/game_2B2C00 | bigname18 | REASONED; anim_value_start on CamNode.borderColor (type 2, four bytes), the colour camera_node_draw_border uses; the ... |
+| `func_002B4C20` | `camera_node_set_border_width` | function | game/game_2B2C00 | bigname18 | REASONED; anim_value_start on CamNode.borderWidth (type 5), the distance camera_node_draw_border moves each edge out |
+| `script_op_4153F0_5` | `script_op_camera_set_border` | function | game/game_2BFB00 | bigname18 | CALLS; camera_node_set_border_color(g_camera, op[0..2] with alpha 0xFF, 0, 0) and ... |
+| `script_op_4162D0_16` | `script_op_screen_sprite_toggle` | function | game/game_2FC0B0 | bigname18 | CALLS; func_002AA630(g_scene, 0x280, 0x1C0, 0) makes sprite slot 0 (0x185DC) at 640 x 448, the whole screen, when op[0] ... |
+| `script_op_4162D0_17` | `script_op_screen_sprite_fade_alpha` | function | game/game_2FC0B0 | bigname18 | CALLS; sprite_animate_corner_color on the four corners of g_scene 0x185DC with their own RGB and alpha op[0] |
+| `script_op_4162D0_19` | `script_op_screen_sprite_scale` | function | game/game_2FC0B0 | bigname18 | CALLS; xform_scale_to on g_scene 0x185DC with x and y op[0..3] / 256 |
+| `script_op_4162D0_20` | `script_op_screen_sprite_turn` | function | game/game_2FC0B0 | bigname18 | CALLS; xform_turn_to_angles on g_scene 0x185DC with z op[0..1] / 1000 |
+| `func_002AA630` | `scene_sprite_create` | function | game/game_2A7270 | bigname18 | CALLS; deletes slot which (0x185DC or 0x185E0) with func_002AA750, then operator_new, sprite_init and ... |
+| `func_002AA750` | `scene_sprite_delete` | function | game/game_2A7270 | bigname18 | CALLS; sprite_delete(sprite, 1) on slot which (0x185DC or 0x185E0) and clears it |
+| `script_op_4162D0_22` | `script_op_effect_remove` | function | game/game_2FC0B0 | bigname18 | CALLS; effect_list_remove_slot(g_effect_list, (s8)op[0]) and nothing else (a negative slot removes every effect) |
+| `script_op_4162D0_23` | `script_op_screen_light_grey_toggle` | function | game/game_2FC0B0 | bigname18 | REASONED; op[0] set: light_set_color(0, grey 0x40 alpha 0xFF), light_set_list(0, 0x30), light_set_rect(0, 0..640 x ... |

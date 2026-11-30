@@ -47,7 +47,7 @@ s32 script_op_vibrate(void); s32 script_op_vibrate_start(void); s32 script_op_41
 s32 script_op_jump_if_pressed(void); s32 script_op_wait(void); s32 script_op_wait_button(void); s32 script_op_wait_or_button(void);
 s32 script_op_quit(void); s32 script_op_battle(void); s32 battle_script_begin(void); s32 battle_script_end_turn(void);
 s32 script_op_next_player(void); s32 script_op_jump_on_turn(void); s32 script_op_jump_if_attack_actor(void); s32 script_op_jump_if_attack_pair(void);
-s32 script_op_jump_on_turn_compare(void); s32 script_op_current_from_selected(void); s32 script_op_4410D0_8(void); s32 script_op_4410D0_9(void);
+s32 script_op_jump_on_turn_compare(void); s32 script_op_current_from_selected(void); s32 script_op_actor_mark_acted(void); s32 script_op_4410D0_9(void);
 s32 script_op_4410D0_10(void); s32 script_op_4410D0_11(void); s32 script_op_nop_4410D0_12(void); s32 script_op_jump_on_target_hp(void);
 s32 script_op_actor_save_pose(void); s32 script_op_4410D0_15(void); s32 script_op_nop_4410D0_16(void); s32 script_op_nop_4410D0_17(void);
 s32 script_op_nop_4410D0_18(void); s32 script_op_actors_remove_all(void); s32 script_op_4410D0_20(void); s32 script_op_jump_on_actor_hp(void);
@@ -57,7 +57,7 @@ s32 script_op_stall_4410D0_30(void); s32 script_op_4410D0_31(void); s32 script_o
 s32 script_op_4410D0_34(void); s32 script_op_4410D0_35(void); s32 script_op_nop_4410D0_36(void); s32 script_op_nop_4410D0_37(void);
 s32 script_op_nop_4410D0_38(void); s32 script_op_jump_if_current_actor(void); s32 script_op_nop_4410D0_40(void); s32 script_op_nop_4410D0_41(void);
 s32 script_op_jump_if_actor_hit(void); s32 script_op_nop_4410D0_43(void); s32 script_op_nop_4410D0_44(void); s32 script_op_nop_4410D0_45(void);
-s32 func_002E1800(void); s32 script_op_nop_4410D0_47(void); s32 script_op_nop_4410D0_48(void); s32 script_op_nop_4410D0_49(void);
+s32 script_op_nop_4410D0_46(void); s32 script_op_nop_4410D0_47(void); s32 script_op_nop_4410D0_48(void); s32 script_op_nop_4410D0_49(void);
 
 }
 
@@ -406,7 +406,7 @@ s32 script_op_current_from_selected(void) {
  * - Otherwise: the turn player's turnTimer and bit 1 of its byte 0x1C are cleared, actor_set_acted(actor, 1),
  *   and when that leaves bit 0 of the card byte set, actor_dim_if_cannot_act greys the side's actors
  *   that can no longer act. What flags 0x404 and 0x84 stand for is open. Takes 1 byte. */
-s32 script_op_4410D0_8(void) {
+s32 script_op_actor_mark_acted(void) {
     Actor *actor;
 
     if (g_script_data.code[g_script_data.pos] == 0xFE) {
@@ -862,7 +862,7 @@ s32 script_op_nop_4410D0_45(void) {
     return 1;
 }
 
-s32 func_002E1800(void) {
+s32 script_op_nop_4410D0_46(void) {
     return 1;
 }
 

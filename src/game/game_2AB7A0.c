@@ -175,7 +175,7 @@ s32 stage_start_clip(Stage *stage, s32 owner, u32 flags);
 s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *arg3, s32 arg4);
 s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igObject *arg4);
 s32 clip_load_data(Clip *clip, void *arg1, s32 arg2);
-s32 func_00333900(Clip *clip, igActor *list, igObject *arg2);
+s32 clip_set_content_take_pumps(Clip *clip, igActor *list, igObject *arg2);
 void func_00214590(void *item, igActor *list);
 void stage_load_queued_clip(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
@@ -188,7 +188,7 @@ s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
 s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s32 source, igActor *list);
 igRef<igActor> func_002AD8E0(Clip *clip);
-igRef<igActor> func_002AD910(RefArray *array);
+igRef<igActor> refarray_get_owner(RefArray *array);
 s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActor *list);
 s32 stage_entry_stop(Stage *stage, s32 slot);
 void func_002ADD50(Stage *stage);
@@ -812,7 +812,7 @@ s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igO
     }
     clip = &stage->clips[j];
     clip_start(clip, owner, flags);
-    func_00333900(clip, list, arg4);
+    clip_set_content_take_pumps(clip, list, arg4);
     n = list->getParentCount();
     for (k = 0; k < n; k++) {
         func_00214590(list->getParent(0), list);
@@ -1020,13 +1020,13 @@ s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_create_clip_list);
 #endif
 
-/* Returns a copy of the owner reference of a clip's reference array (through func_002AD910). */
+/* Returns a copy of the owner reference of a clip's reference array (through refarray_get_owner). */
 igRef<igActor> func_002AD8E0(Clip *clip) {
-    return func_002AD910(clip->refs);
+    return refarray_get_owner(clip->refs);
 }
 
 /* Returns a copy of the owner reference of a clip's reference array. */
-igRef<igActor> func_002AD910(RefArray *array) {
+igRef<igActor> refarray_get_owner(RefArray *array) {
     return array->owner;
 }
 

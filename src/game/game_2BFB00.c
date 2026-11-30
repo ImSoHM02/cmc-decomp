@@ -50,8 +50,8 @@ void camera_node_set_far(CamNode *cam, f32 value);
 void camera_node_move_offset(CamNode *cam, f32 *xy, u16 time, u16 mode);
 void camera_node_copy_slot(CamNode *cam, s32 value);
 void camera_node_set_color(CamNode *cam, u8 *color, s32 arg2, s32 arg3);
-void func_002B4C10(CamNode *cam, u8 *color, s32 arg2, s32 arg3);
-void func_002B4C20(CamNode *cam, s32 value, s32 arg2, s32 arg3);
+void camera_node_set_border_color(CamNode *cam, u8 *color, s32 arg2, s32 arg3);
+void camera_node_set_border_width(CamNode *cam, s32 value, s32 arg2, s32 arg3);
 void cam_anim_set_flags(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
@@ -87,7 +87,7 @@ s32 script_op_camera_set_near_far(void); s32 script_op_camera_shift_target(void)
 s32 script_op_camera_store_var(void); s32 script_op_camera_target_actor(void); s32 script_op_camera_turn_relative_to_actor(void); s32 script_op_camera_apply_preset(void);
 s32 script_op_camera_turn_side(void); s32 script_op_camera_add_distance(void); s32 script_op_camera_target_actor_cell(void);
 s32 script_op_camera_node(void); s32 script_op_camera_reset_nodes(void); s32 script_op_camera_enable(void); s32 script_op_camera_set_points(void);
-s32 script_op_camera_set_flags(void); s32 script_op_4153F0_4(void); s32 script_op_4153F0_5(void); s32 script_op_camera_move_offset(void);
+s32 script_op_camera_set_flags(void); s32 script_op_4153F0_4(void); s32 script_op_camera_set_border(void); s32 script_op_camera_move_offset(void);
 s32 script_op_camera_points_split(void); s32 script_op_light(void); s32 script_op_stall_415410_0(void); s32 script_op_nop_415410_1(void);
 s32 script_op_nop_415410_2(void); s32 script_op_nop_415410_3(void); s32 script_op_nop_415410_4(void); s32 script_op_nop_415410_5(void);
 s32 script_op_light_remove(void); s32 script_op_set_clear_color(void); s32 script_op_light_set_color(void); s32 script_op_nop_415410_9(void);
@@ -953,8 +953,8 @@ s32 script_op_4153F0_4(void) {
 }
 
 /* Script opcode: sets g_camera's border colour to RGB op[0..2] (alpha 0xFF) and its border width
- * to op[3] at once (func_002B4C10, func_002B4C20); returns 1. */
-s32 script_op_4153F0_5(void) {
+ * to op[3] at once (camera_node_set_border_color, camera_node_set_border_width); returns 1. */
+s32 script_op_camera_set_border(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 color[4];
     s32 value;
@@ -963,8 +963,8 @@ s32 script_op_4153F0_5(void) {
     color[2] = op[2];
     color[3] = 0xFF;
     value = op[3];
-    func_002B4C10(g_camera, color, 0, 0);
-    func_002B4C20(g_camera, value, 0, 0);
+    camera_node_set_border_color(g_camera, color, 0, 0);
+    camera_node_set_border_width(g_camera, value, 0, 0);
     g_script_data.pos += 4;
     return 1;
 }

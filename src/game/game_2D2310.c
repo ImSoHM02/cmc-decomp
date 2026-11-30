@@ -163,7 +163,7 @@ void *__ct__7igVec3fFv(void *object);
 
 s32 script_op_actor_turn(void); s32 script_op_actor_view_angle(void); s32 script_op_actors_spawn_from_file(void);
 s32 script_op_415750_2(void); s32 script_op_actor_move_to_cell(void); s32 script_op_actor_turn_by_pad(void);
-s32 script_op_actor_copy_transform(void); s32 script_op_actor_raise_over_cell(void); s32 script_op_actor_lower_to_cell(void); s32 script_op_415750_15(void);
+s32 script_op_actor_copy_transform(void); s32 script_op_actor_raise_over_cell(void); s32 script_op_actor_lower_to_cell(void); s32 script_op_actor_move_pad_choice(void);
 s32 script_op_actor_list_sort(void); s32 actor_list_cmp_camera_distance(u8 *a, u8 *b); s32 script_op_slot_list_nearest(void);
 s32 script_op_actor_select_next_other(void); s32 script_op_cam_anim_from_actor(void); s32 script_op_actor_entry_set_id(void); s32 script_op_actor_shake(void);
 s32 script_op_actor_second_entry_show(void); s32 script_op_actors_move_onto_board(void); s32 script_op_parts_reset_starting_set(void); s32 script_op_card_list_sort(void);
@@ -651,7 +651,7 @@ s32 script_op_actor_save_transform(void) {
  * - func_0032D6E0 above 0 gives branch 3 and below 0 one actor_step_to_free_cell step, but that
  *   function is a stub returning -1, so branch 3 never happens. */
 #ifdef NON_MATCHING
-s32 script_op_415750_15(void) {
+s32 script_op_actor_move_pad_choice(void) {
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];
 
     if (g_script_data.step == 0) {
@@ -710,7 +710,7 @@ s32 script_op_415750_15(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_15);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_move_pad_choice);
 #endif
 
 /* Lists the present actors (op[0] bit 0 drops those in an attack, bit 1 keeps visible ones) in a

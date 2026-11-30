@@ -566,3 +566,4 @@ Other sections that name its functions (most functions first):
 
 - [10.2 2D animations](../game-engine.md#102-2d-animations): 2 functions
 - [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen): 1 function
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 1 function

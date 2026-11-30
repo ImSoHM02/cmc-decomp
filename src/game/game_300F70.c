@@ -453,7 +453,7 @@ extern "C" s32 snd_cmd_select_voice_set(void) {
     return 1;
 }
 
-/* Adds a positional sound emitter for script_op_416070_19: takes the first free slot (id -1) of the
+/* Adds a positional sound emitter for script_op_sound_emitter_add: takes the first free slot (id -1) of the
  * 128 0x20-byte slots at g_snd + 0xA9C and stores the position (w set to 1.0), the sound id, two bytes
  * and two floats (the script's near and far range), then clears the slot's bit at g_snd + 0x1A9C. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_emitter_add);

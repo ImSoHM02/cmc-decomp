@@ -41,12 +41,12 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `cam_anim_step` | one more read of `flags` | fine | Ours duplicates `lw v1,0(s0)` into both arms of the merge; each path reads it once. |
 | `script_op_item_list_sort` | loop; mask; compare 4 | fine | The mask is on a 9-bit field; case 4 merges with `default` in ours. All six calls checked. |
 | `removeDataPump__14igDataPumpInfoFP10igDataPump` | leftover `a2`, `a3` | fine | `ig_object_release` is a release: `this` only, its one virtual is the meta getter. |
-| `func_00333900` | leftover `a1` | fine | The same release. |
+| `clip_set_content_take_pumps` | leftover `a1` | fine | The same release. |
 | `cam_anim_get_view` | leftover `a4` at `node_visit_tree` | fine | `node_visit_tree` never reads `t0`; its callback `camera_search_found` takes two arguments. |
 | `entry_place_between` | stack addresses; four stack stores | fine | `dir` at another slot; the four differences and `dir.v[1] = 0` are the game's, operand for operand. |
 | `entry_place_at_camera` | stack; spill of `a0`; lost track | fine | The whole body read: same offsets, `scale`, and the normalise inlined. |
-| `script_op_actor_fade_color`, `script_op_4158D8_1` | stack bytes | fine | `from` and `to` swap slots; saturation the same. |
-| `script_op_4162D0_17` | stack bytes against a word | fine | Ours copies the colour as a word, then sets `a`; the game copies four bytes. |
+| `script_op_actor_fade_color`, `script_op_actor_fade_diffuse` | stack bytes | fine | `from` and `to` swap slots; saturation the same. |
+| `script_op_screen_sprite_fade_alpha` | stack bytes against a word | fine | Ours copies the colour as a word, then sets `a`; the game copies four bytes. |
 | `track_set_alpha` | stack `sw` against `sb` | fine | The callee reads one byte (type 1) at that address: the low byte of `alpha` either way. |
 | `script_op_fog_off` | `sq` against four floats | fine | 16 bytes of `D_00493650`. |
 | `actor_step_to_free_cell` | stack store; `v0` | fine | All four neighbours and `dist` staying at 2.56e10 read and equal. |
@@ -101,7 +101,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `layer2d_unit_create` | `*slot` lost track | fine | The game keeps the allocation and ours stores the constructor's return, but `layer2d_unit_init` returns `this`. |
 | `card_sum_write`, `card_sum_check` | `?loop`, `?alt` | fine | Sum loop unrolled by 8; the sign-extended `xor` and the 0/1 return read. |
 | `script_op_jump_on_turn` | walk one side | fine | Assembly read: `op` is re-read per pass in both. |
-| `script_op_song_volume_ramp`, `script_op_416070_27` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
+| `script_op_song_volume_ramp`, `script_op_song_volume_ramp_kind` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
 | `script_op_side_var_copy` | range test against two compares | fine | `which == 3 \|\| which == 2`, folded by ours. |
 | `light_set_alpha`, `anim_track_create_anim`, `anim2d_key_apply_image` | stack addresses | fine | Two locals in swapped slots. |
 | `sprite_animate_corner_color` | `?alt` | fine | The clamps read in full; `first` and `last` agree. |
@@ -113,11 +113,11 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `msg_buf_put_number`, `msg_buf_put_digits`, `func_0030AC60` | `ret(__udivdi3) eq 0` only in the original | fine | The digit loop is rotated in the game; `UnkTextBuf_putNumber` read in full. The template `D_004FDFD8` is `.bss` and no code writes it, so `{0}` is right. |
 | `msg_buf_put_number_marked`, `msg_buf_put_digits_marked` | the same | fine | `UnkTextBuf_putMarkedNumber` read in full, the mark's two bytes included. |
 | `script_op_actor_copy_transform` | lost track | fine | Both switches and the loop tail read. |
-| `script_op_415750_15` | a mask's place | fine | `u16` compares of `fptoui`. |
+| `script_op_actor_move_pad_choice` | a mask's place | fine | `u16` compares of `fptoui`. |
 | `actor_list_cmp_camera_distance` | `f0 at return` | fine | Comparator's three-way chain read; not a float return. |
 | `script_op_song_start`, `script_op_song_restart` | `?alt` | fine | All five `snd_queue_command` calls read; ours has the same values in the same order. |
 | `script_op_sound_play` | two calls swapped | fine | `kind >= 0x80` against the game's `kind < 0x80`: the arms are inverted, the values agree. |
-| `script_op_416070_5`, `script_op_msg_load_group`, `script_op_layer2d_load` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
+| `script_op_sound_play_if_loaded`, `script_op_msg_load_group`, `script_op_layer2d_load` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
 | `stage_entry_create_parts` | `?alt` | fine | The same masked id on both sides. |
 | `group_wrap_children`, `group_take_children` | ternary count | fine | Assembly's branch is our `movz`. |
 | `layer2d_unit_rebuild` | `?alt` | fine | `dirty`, the two constructors and the row move read in full. |
@@ -125,7 +125,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `vtx_write_points_2d`, `vtx_write_points`, `vtx_write_rect` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments (`vtx_write_points` by the finding and its twin). |
 | `board_move_range_update`, `board_effect_range_update` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one (`board_effect_range_update` by the finding and its twin). |
 | `stage_find_id`, `stage_entry_stop_chain`, `pose_follow`, `next_power_of_two` | a compare on one side | fine | Loop shape only; `stage_entry_stop_chain` read in full (14 calls on both sides). |
-| `script_op_layer2d_rotate`, `script_op_layer2d_move`, `script_op_layer2d_scale`, `script_op_415300_41`, `script_op_4162D0_19`, `script_op_4162D0_20`, `ai_crit11_score`, `ai_crit25_score`, `ai_crit39_score`, `ai_crit40_score` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
+| `script_op_layer2d_rotate`, `script_op_layer2d_move`, `script_op_layer2d_scale`, `script_op_415300_41`, `script_op_screen_sprite_scale`, `script_op_screen_sprite_turn`, `ai_crit11_score`, `ai_crit25_score`, `ai_crit39_score`, `ai_crit40_score` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
 | `script_op_camera_set_points` | a2 at `operator_new` | fine | A leftover register. |
 | `script_op_camera_anim_time`, `track_set_frame` | `__divdi3` arguments | fine | The game's shifts multiply by exactly 1000000000; a2 and a3 are the 60. |
 | `script_op_board_slots_move`, `battle_obj_bottom` | `f0 at return` | fine | Assembly read; `battle_obj_bottom` really returns the float. |

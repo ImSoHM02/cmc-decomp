@@ -47,8 +47,8 @@ void light_set_alpha(s32 index, s32 alpha, s32 frames, s32 packed);
 void light_set_blend(s32 index, u32 bits);
 void light_set_list(s32 index, u32 value, s32 frames, s32 count);
 void light_set_pass(s32 index, s32 value);
-void func_002AA630(void *scene, s32 w, s32 h, s32 arg3);
-void func_002AA750(void *scene, s32 which);
+void scene_sprite_create(void *scene, s32 w, s32 h, s32 arg3);
+void scene_sprite_delete(void *scene, s32 which);
 void xform_scale_to(void *pose, igVec4f *scale, s32 time, s32 mode);
 void xform_turn_to_angles(void *pose, igVec4f *angles, s32 time, s32 mode);
 void effect_list_remove_slot(void *list, s32 index);
@@ -117,14 +117,14 @@ s32 script_op_screen_light_set_blend(void);
 s32 script_op_nop_4162D0_13(void);
 s32 script_op_screen_light_setup(void);
 s32 script_op_screen_light_set_pass(void);
-s32 script_op_4162D0_16(void);
-s32 script_op_4162D0_17(void);
+s32 script_op_screen_sprite_toggle(void);
+s32 script_op_screen_sprite_fade_alpha(void);
 s32 script_op_nop_4162D0_18(void);
-s32 script_op_4162D0_19(void);
-s32 script_op_4162D0_20(void);
+s32 script_op_screen_sprite_scale(void);
+s32 script_op_screen_sprite_turn(void);
 s32 script_op_nop_4162D0_21(void);
-s32 script_op_4162D0_22(void);
-s32 script_op_4162D0_23(void);
+s32 script_op_effect_remove(void);
+s32 script_op_screen_light_grey_toggle(void);
 s32 snd_volume_ramps_update(void);
 s32 snd_driver_song_ramp_up(void);
 s32 snd_driver_song_ramp_down(void);
@@ -283,24 +283,24 @@ s32 script_op_screen_light_set_pass(void) {
     return 1;
 }
 
-/* With op[0] set, makes the scene's first sprite (g_scene 0x185DC, func_002AA630 slot 0) at
- * 640 x 448, the whole screen; with op[0] clear, deletes it (func_002AA750). Opcodes 17, 19 and
+/* With op[0] set, makes the scene's first sprite (g_scene 0x185DC, scene_sprite_create slot 0) at
+ * 640 x 448, the whole screen; with op[0] clear, deletes it (scene_sprite_delete). Opcodes 17, 19 and
  * 20 of this table fade, scale and turn that sprite. */
-s32 script_op_4162D0_16(void) {
+s32 script_op_screen_sprite_toggle(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
-        func_002AA630(g_scene, 0x280, 0x1C0, 0);
+        scene_sprite_create(g_scene, 0x280, 0x1C0, 0);
     } else {
-        func_002AA750(g_scene, 0);
+        scene_sprite_delete(g_scene, 0);
     }
     g_script_data.pos += 1;
     return 1;
 }
 
 /* Fades the alpha of the screen sprite's four corner colours (g_scene 0x185DC, made by
- * script_op_4162D0_16) to op[0] over op[1..2] frames with the mode op[3..4], keeping their RGB
+ * script_op_screen_sprite_toggle) to op[0] over op[1..2] frames with the mode op[3..4], keeping their RGB
  * (sprite_animate_corner_color); nothing without the sprite. */
 #ifdef NON_MATCHING
-s32 script_op_4162D0_17(void) {
+s32 script_op_screen_sprite_fade_alpha(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 alpha = op[0];
     u16 frames = op[1] | (op[2] << 8);
@@ -318,7 +318,7 @@ s32 script_op_4162D0_17(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_17);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_screen_sprite_fade_alpha);
 #endif
 
 s32 script_op_nop_4162D0_18(void) {
@@ -328,7 +328,7 @@ s32 script_op_nop_4162D0_18(void) {
 /* Scales the screen sprite (g_scene 0x185DC) to x op[0..1] / 256 and y op[2..3] / 256 over the
  * time op[4..5] with the mode op[6..7] (xform_scale_to); nothing without the sprite. */
 #ifdef NON_MATCHING
-s32 script_op_4162D0_19(void) {
+s32 script_op_screen_sprite_scale(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     void *overlay = g_scene->overlay;
     s16 y = op[2] | (op[3] << 8);
@@ -344,13 +344,13 @@ s32 script_op_4162D0_19(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_19);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_screen_sprite_scale);
 #endif
 
 /* Turns the screen sprite (g_scene 0x185DC) about z to op[0..1] / 1000 over the time op[2..3]
  * with the mode op[4..5] (xform_turn_to_angles); nothing without the sprite. */
 #ifdef NON_MATCHING
-s32 script_op_4162D0_20(void) {
+s32 script_op_screen_sprite_turn(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     void *overlay = g_scene->overlay;
     if (overlay) {
@@ -365,7 +365,7 @@ s32 script_op_4162D0_20(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_20);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_screen_sprite_turn);
 #endif
 
 s32 script_op_nop_4162D0_21(void) {
@@ -374,7 +374,7 @@ s32 script_op_nop_4162D0_21(void) {
 
 /* Deletes the effect in slot op[0] of g_effect_list, or every effect when op[0] is negative
  * (effect_list_remove_slot with the signed byte). */
-s32 script_op_4162D0_22(void) {
+s32 script_op_effect_remove(void) {
     effect_list_remove_slot(g_effect_list, (s8)g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
@@ -383,7 +383,7 @@ s32 script_op_4162D0_22(void) {
 /* With op[0] set, gives screen light 0 the grey 0x40 (alpha 0xFF), the list value 0x30 and the
  * whole 640 x 448 screen as its rectangle; with op[0] clear, makes its colour 0 (all channels).
  * Its look depends on light 0's blend, which this opcode leaves as it is. */
-s32 script_op_4162D0_23(void) {
+s32 script_op_screen_light_grey_toggle(void) {
     ColorRGBA color;
     s32 rect[4];
     if (g_script_data.code[g_script_data.pos] != 0) {

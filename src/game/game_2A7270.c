@@ -245,7 +245,7 @@ void func_001DBAC0(s32 arg0, s32 arg1);
 void *sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
 igObjectRef *ref_assign(igObjectRef *slot, igObject *object);
-void func_002AA750(Scene *big, s32 which);
+void scene_sprite_delete(Scene *big, s32 which);
 void trackball_normalize_quat(void *arg0, igVec4f *v);
 void *func_002A8DD0(void *arg0);
 void func_002A8D60(s32 arg0, s32 arg1);
@@ -888,7 +888,7 @@ s32 game_objects_delete(void);
 /* Deletes the scene, the stage objects (game_objects_delete), the fog set and g_effect_list;
  * scene_objects_create makes them again. First it clears the scene context's vertex, strip
  * length and index arrays. Returns 1 (and keeps the scene) while the 2D layer still has a model
- * release pending, else 0. The scene's delete is written out: func_002AA750 drops its first
+ * release pending, else 0. The scene's delete is written out: scene_sprite_delete drops its first
  * sprite object, then UnkScene's destructor and operator delete. */
 extern "C" s32 scene_objects_delete(void) {
     igVisualContext *context = g_scene->context;
@@ -912,7 +912,7 @@ extern "C" s32 scene_objects_delete(void) {
         }
         scene = g_scene;
         if (scene != NULL) {
-            func_002AA750(scene, 0);
+            scene_sprite_delete(scene, 0);
             __dt__5SceneFv(scene, 0);
             func_0014F780(scene);
         }
@@ -1176,14 +1176,14 @@ extern igObject *g_controller_mgr;
 extern igObject *D_00486808;
 
 /* Makes one of the scene's two sprite objects at 0x185DC/0x185E0 (deleting the old one with
- * func_002AA750) and sets its size. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA630);
+ * scene_sprite_delete) and sets its size. */
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_sprite_create);
 
 /* Misses: the game loads the pointer through a computed field address (docs/hard-functions.md). */
 #ifdef NON_MATCHING
 /* Deletes one of the two objects at 0x185DC/0x185E0 (`delete p; p = NULL;` written out with
  * the deleting destructor's call). */
-void func_002AA750(Scene *big, s32 which) {
+void scene_sprite_delete(Scene *big, s32 which) {
     if (which == 0) {
         if (big->overlay != NULL) {
             sprite_delete(big->overlay, 1);
@@ -1197,7 +1197,7 @@ void func_002AA750(Scene *big, s32 which) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA750);
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_sprite_delete);
 #endif
 
 /* Asks for vibration: motor `index` of a pad record runs at strength `value` until the clock

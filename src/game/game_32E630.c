@@ -141,7 +141,7 @@ s32 clip_release(Clip *clip, s32 arg1);
 s32 clip_update(Clip *clip);
 s32 clip_unlock(Clip *clip);
 igObject *clip_object(Clip *clip, s32 index);
-igObjectRef func_002AD910(RefArray *refs);
+igObjectRef refarray_get_owner(RefArray *refs);
 void datapump_info_move_tree(igObject *list, igObject *object, s32 arg2);
 void clip_set_content(Clip *clip, igObject *object);
 void func_00333FB0(Clip *clip, igObjectRef *ref);
@@ -1021,7 +1021,7 @@ extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
 }
 
 extern "C" {
-s32 func_00333900(Clip *clip, igObject *object, s32 arg2);
+s32 clip_set_content_take_pumps(Clip *clip, igObject *object, s32 arg2);
 }
 
 /* Makes object the content of a clip that stage_start_clip_list builds from an object list: with a
@@ -1029,16 +1029,16 @@ s32 func_00333900(Clip *clip, igObject *object, s32 arg2);
  * the clip's reference array owns (datapump_info_move_tree), then clears 0x00 and calls
  * clip_set_content. Returns 0. */
 #ifdef NON_MATCHING
-s32 func_00333900(Clip *clip, igObject *object, s32 arg2) {
+s32 clip_set_content_take_pumps(Clip *clip, igObject *object, s32 arg2) {
     if (arg2 != 0) {
-        datapump_info_move_tree(func_002AD910(clip->refs)._ptr, object, arg2);
+        datapump_info_move_tree(refarray_get_owner(clip->refs)._ptr, object, arg2);
     }
     clip->ref00 = NULL;
     clip_set_content(clip, object);
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333900);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_set_content_take_pumps);
 #endif
 
 /* Reads an open clip file's infos on the loader thread (stage_loader_job_run's job type 3, for the

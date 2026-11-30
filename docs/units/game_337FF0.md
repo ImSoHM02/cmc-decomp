@@ -350,7 +350,7 @@ Called from 1 function in other units (game_2D9980). Calls in other units [`ligh
 
 `0x33B010`, 1152 bytes, asm.
 
-actor_fade_color's diffuse twin (script_op_4158D8_1's work): starts light 1 of the actor's light set (made on first use as there) towards the colour `rgba` (red, green and blue over 255, alpha over 128) over `time` in colour 0 (anim_value_start kind 0xB); returns 0.
+actor_fade_color's diffuse twin (script_op_actor_fade_diffuse's work): starts light 1 of the actor's light set (made on first use as there) towards the colour `rgba` (red, green and blue over 255, alpha over 128) over `time` in colour 0 (anim_value_start kind 0xB); returns 0.
 
 - A new light 1 points along -z and takes the colour as both its colours (actor_fade_color makes it black).
 
@@ -404,7 +404,7 @@ Called by [`func_0033BB80`](#func_0033bb80). Calls in other units `ig_transform_
 
 Misses on the order of the argument loads (docs/hard-functions.md).
 
-Called from 1 function in other units (game_2D2310). Calls [`actor_scene_add_light_enables`](#actor_scene_add_light_enables), [`actor_scene_hang_light_transforms`](#actor_scene_hang_light_transforms); in other units [`func_003174C0`](game_312140.md#func_003174c0), [`flag_test`](game_317E20.md#flag_test).
+Called from 1 function in other units (game_2D2310). Calls [`actor_scene_add_light_enables`](#actor_scene_add_light_enables), [`actor_scene_hang_light_transforms`](#actor_scene_hang_light_transforms); in other units [`node_visit_tree_exact_children`](game_312140.md#node_visit_tree_exact_children), [`flag_test`](game_317E20.md#flag_test).
 
 ### `actor_remove_lights`
 

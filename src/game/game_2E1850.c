@@ -25,7 +25,7 @@ s32 script_op_nop_4410D0_70(void); s32 script_op_nop_4410D0_71(void); s32 script
 s32 script_op_4410D0_74(void); s32 script_op_nop_4410D0_75(void); s32 script_op_jump_on_survivor(void); s32 script_op_nop_4410D0_77(void);
 s32 script_op_jump_on_player(void); s32 script_op_nop_4410D0_79(void); s32 script_op_nop_4410D0_80(void); s32 script_op_jump_if_selected_index(void);
 s32 script_op_nop_4410D0_82(void); s32 script_op_nop_4410D0_83(void); s32 script_op_nop_4410D0_84(void); s32 script_op_4410D0_85(void);
-s32 script_op_4410D0_86(void); s32 script_op_nop_4410D0_87(void); s32 script_op_nop_4410D0_88(void); s32 script_op_nop_4410D0_89(void);
+s32 script_op_jump_if_move_pattern(void); s32 script_op_nop_4410D0_87(void); s32 script_op_nop_4410D0_88(void); s32 script_op_nop_4410D0_89(void);
 s32 script_op_nop_4410D0_90(void); s32 script_op_nop_4410D0_91(void); s32 script_op_nop_4410D0_92(void); s32 script_op_nop_4410D0_93(void);
 s32 script_op_4410D0_94(void); s32 script_op_attack_settle(void); s32 script_op_nop_4410D0_96(void); s32 script_op_attack_set_actor(void);
 s32 script_op_nop_4410D0_98(void); s32 script_op_nop_4410D0_99(void); s32 script_op_nop_4410D0_100(void); s32 script_op_nop_4410D0_101(void);
@@ -371,7 +371,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", script_op_4410D0_85);
 
 /* Jumps by op[0..1] when the current actor's move pattern (movePattern, byte 0x152) is op[2];
  * else steps over the 3 operand bytes. */
-s32 script_op_4410D0_86(void) {
+s32 script_op_jump_if_move_pattern(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Actor *actor = &g_board_actors[g_actor_selection.current];
 

@@ -103,8 +103,8 @@ s32 file_queue_get_waiting(void *driver, UnkDriverInfo *info, s32 arg2);
 u32 anim2d_mgr_texture_bytes(Anim2DMgr *mgr);
 s32 anim2d_res_on_loaded_anim(FileReq *req);
 void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2);
-void func_00371100(Anim2DInst *voice, s32 arg1);
-void func_003711D0(Anim2DInst *voice, s32 value);
+void anim2d_inst_set_sort_key(Anim2DInst *voice, s32 arg1);
+void anim2d_inst_set_color_parent(Anim2DInst *voice, s32 value);
 s32 anim2d_inst_create_2d(Anim2DInst *voice, Anim2DRes *sound);
 s32 anim2d_inst_create_anim(Anim2DInst *voice, Anim2DRes *sound);
 void image2d_get_corners(void *arg, f32 *out);
@@ -1138,7 +1138,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_inst_get_corners);
 /* Writes a sort key into the object of an active instance: the key field of its g_layer2d unit
  * (kind 0) or image2d entry (kind 1), or anim2d_set_sort_key on a nested animation (kind 2). */
 #ifdef NON_MATCHING
-void func_00371100(Anim2DInst *voice, s32 arg1) {
+void anim2d_inst_set_sort_key(Anim2DInst *voice, s32 arg1) {
     u32 handle;
 
     if ((voice->flags & 1) && (handle = voice->index) != 0xFFFF) {
@@ -1156,14 +1156,14 @@ void func_00371100(Anim2DInst *voice, s32 arg1) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371100);
+INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_inst_set_sort_key);
 #endif
 
 /* Points the colour channels of an active instance's object at a parent channel, whose colour
  * then scales theirs (colornode_get_color): all four channels of its g_layer2d unit (kind 0) or
  * image2d entry (kind 1), the one channel of a nested animation (kind 2). anim2d_step_keys calls it. */
 #ifdef NON_MATCHING
-void func_003711D0(Anim2DInst *voice, s32 value) {
+void anim2d_inst_set_color_parent(Anim2DInst *voice, s32 value) {
     u32 handle;
 
     if ((voice->flags & 1) && (handle = voice->index) != 0xFFFF) {
@@ -1187,7 +1187,7 @@ void func_003711D0(Anim2DInst *voice, s32 value) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003711D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_inst_set_color_parent);
 #endif
 
 /* Starts a voice on a copy of a playing kind 0 or kind 1 sound. */

@@ -141,7 +141,7 @@ s32 script_op_4157B0_42(void); s32 script_op_select_unplaced_card(void); s32 scr
 s32 script_op_menu_cell_from_leader(void); s32 script_op_actors_refresh_dim(void); s32 script_op_actors_fader(void); s32 script_op_actors_effect(void);
 s32 script_op_4157B0_49(void); s32 script_op_actor_clip_slot_set(void); s32 script_op_marked_actors_rotate_z(void); s32 script_op_cards_store_actor_levels(void);
 s32 script_op_4157B0_53(void); s32 script_op_actor_flag_set(void); s32 script_op_jump_if_leader_flag(void); s32 script_op_actor_card_restore(void);
-s32 script_op_actor_create_linked_pair(void); s32 script_op_actor_color(void); s32 script_op_actor_fade_color(void); s32 script_op_4158D8_1(void);
+s32 script_op_actor_create_linked_pair(void); s32 script_op_actor_color(void); s32 script_op_actor_fade_color(void); s32 script_op_actor_fade_diffuse(void);
 s32 script_op_4158D8_2(void); s32 script_run(void); 
 void script_thread_run(ScriptThread *thread, ScriptState *parent);
 void script_threads_run(ScriptThreads *threads);
@@ -1317,7 +1317,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_fade_color);
  * entry (actor_fade_diffuse) to op[1..4] at once, then fades it to op[5..8] over the time
  * op[9..10] with the mode op[11..14]. Red, green and blue are offset by the current grid's
  * lightColor and saturate at 0xFF; alpha is taken as it is. Takes 15 bytes. */
-s32 script_op_4158D8_1(void) {
+s32 script_op_actor_fade_diffuse(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 from[4];
     u8 to[4];
@@ -1348,7 +1348,7 @@ s32 script_op_4158D8_1(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4158D8_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_fade_diffuse);
 #endif
 
 /* Calls func_0033AFB0 on actor op[0]'s entry (another colour call of the same group; its effect is

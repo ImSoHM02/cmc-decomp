@@ -78,7 +78,7 @@ extern ScriptRegsCopy D_0048FDB4;
  * a variable can stand for an operand when the opcode's indirect bit is set). */
 extern s32 *g_script_vars;
 /* One object in the game (its stores keep source order, which separate globals do not). Words 0
- * and 4 are set together by the voice opcodes (script_op_voice_play, script_op_416070_11, script_op_416070_12,
+ * and 4 are set together by the voice opcodes (script_op_voice_play, script_op_416070_11, script_op_voice_wait,
  * script_op_msg_wait) and read by snd_cmd_voice_play; the floats are written there and read by
  * layer2d_text_update. The two bytes are the battle's own song, which song 0xFF/0xFF plays. */
 typedef struct UnkSceneAudio {

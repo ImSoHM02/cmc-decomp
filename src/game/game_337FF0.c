@@ -147,7 +147,7 @@ extern void *_Meta__15igLightStateSet;
 extern void *_Meta__10igLightSet;
 
 void track_apply_colors(void *arg0);
-void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
+void node_visit_tree_exact_children(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
 s32 lightset_remove_light(EntryLightSet *set, s32 arg1);
 s32 actor_set_clip(UnkActor2 *actor, s32 value);
@@ -854,7 +854,7 @@ s32 func_0033AFB0(StageEntry *actor) {
     return 0;
 }
 
-/* actor_fade_color's diffuse twin (script_op_4158D8_1's work): starts light 1 of the actor's light
+/* actor_fade_color's diffuse twin (script_op_actor_fade_diffuse's work): starts light 1 of the actor's light
  * set (made on first use as there) towards the colour `rgba` (red, green and blue over 255, alpha
  * over 128) over `time` in colour 0 (anim_value_start kind 0xB); returns 0.
  * - A new light 1 points along -z and takes the colour as both its colours (actor_fade_color makes
@@ -1085,8 +1085,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_scene_hang_light_transfor
 #ifdef NON_MATCHING
 void func_0033BB80(UnkActor2 *actor) {
     if (!flag_test(0x443)) {
-        func_003174C0(actor->unkC0, _Meta__15igLightStateSet, actor_scene_add_light_enables, actor->slot);
-        func_003174C0(actor->unkC0, _Meta__10igLightSet, actor_scene_hang_light_transforms, actor->slot);
+        node_visit_tree_exact_children(actor->unkC0, _Meta__15igLightStateSet, actor_scene_add_light_enables, actor->slot);
+        node_visit_tree_exact_children(actor->unkC0, _Meta__10igLightSet, actor_scene_hang_light_transforms, actor->slot);
     }
 }
 #else

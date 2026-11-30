@@ -105,7 +105,7 @@ s32 script_op_nop_424590_8(void); s32 script_op_nop_424590_9(void); s32 script_o
 s32 script_op_nop_424590_12(void); s32 script_op_nop_424590_13(void); s32 script_op_nop_424590_14(void); s32 script_op_nop_424590_15(void);
 s32 script_op_nop_424590_16(void); s32 script_op_nop_424590_17(void); s32 script_op_nop_424590_18(void); s32 script_op_nop_424590_19(void);
 s32 script_op_nop_424590_20(void); s32 script_op_hit_area(void); s32 script_op_hit_areas_init(void); s32 script_op_hit_area_add(void);
-s32 script_op_424610_2(void); s32 script_op_hit_area_jump_value(void); s32 script_op_hit_area_mask_actors(void); s32 script_op_424610_5(void);
+s32 script_op_hit_area_actor_load_store(void); s32 script_op_hit_area_jump_value(void); s32 script_op_hit_area_mask_actors(void); s32 script_op_hit_area_assign(void);
 s32 script_op_panel_call(void); s32 script_op_hit_area_delete(void); s32 script_op_hit_area_select(void); s32 script_op_424610_9(void);
 s32 script_op_hit_area_move_stage_id(void); void board_cursor_pick_actor(u8 mode, f32 t); s32 board_marker_step(void); s32 script_op_board_cam(void);
 s32 script_op_board_cam_zoom(void); s32 script_op_cam_restore(void); s32 script_op_board_cam_forget(void); s32 script_op_board_cam_mode_save(void);
@@ -702,7 +702,7 @@ static inline StageEntry *UnkPanelList_entry(s32 index) {
 }
 
 /* Script opcode: calls hit_area_load_actor (op[0] set) or hit_area_store_actor (clear) on the current area. */
-s32 script_op_424610_2(void) {
+s32 script_op_hit_area_actor_load_store(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (g_hit_areas != NULL) {
         HitArea *item = g_hit_areas->items[g_hit_areas->current];
@@ -794,7 +794,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_hit_area_mask_actors)
 
 /* Script opcode: passes op[0], op[1] and the script at op + 2 + the 32-bit offset op[2..5] to
  * hit_area_list_assign on g_hit_areas; 6 operand bytes. */
-s32 script_op_424610_5(void) {
+s32 script_op_hit_area_assign(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     hit_area_list_assign(g_hit_areas, op[0], op[1], op + ((op[5] << 24) | (op[4] << 16) | (op[3] << 8) | op[2]) + 2);
     g_script_data.pos += 6;

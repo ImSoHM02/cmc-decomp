@@ -17,62 +17,62 @@ extern "C" {
 /* Handlers of func_0038C100, one per state. */
 extern s32 (*jtbl_00459710[])(void);
 
-s32 script_op_459650_17(void);
+s32 script_op_actors_unmask_sides(void);
 s32 func_0038C100(void);
 /* return-1 stubs */
-s32 script_op_459650_21(void);
-s32 script_op_459650_22(void);
-s32 script_op_459650_23(void);
-s32 script_op_459650_24(void);
-s32 script_op_459650_25(void);
-s32 script_op_459650_26(void);
-s32 script_op_459650_27(void);
-s32 script_op_459650_28(void);
-s32 script_op_459650_29(void);
-s32 script_op_459650_30(void);
-s32 script_op_459650_31(void);
-s32 script_op_459650_35(void);
-s32 script_op_459650_36(void);
-s32 script_op_459650_37(void);
-s32 script_op_459650_38(void);
-s32 script_op_459650_39(void);
-s32 script_op_459650_40(void);
-s32 script_op_459650_41(void);
-s32 script_op_459650_42(void);
-s32 script_op_459650_43(void);
-s32 script_op_459650_44(void);
-s32 script_op_459650_45(void);
-s32 script_op_459650_46(void);
-s32 script_op_459650_47(void);
-s32 script_op_459710_0(void);
-s32 script_op_459710_2(void);
-s32 script_op_459710_3(void);
-s32 script_op_459710_4(void);
-s32 script_op_459710_5(void);
-s32 script_op_459710_6(void);
-s32 script_op_459710_7(void);
-s32 script_op_459710_8(void);
-s32 script_op_459710_9(void);
-s32 script_op_459710_10(void);
-s32 script_op_459710_11(void);
-s32 script_op_459710_12(void);
-s32 script_op_459710_13(void);
-s32 script_op_459710_14(void);
-s32 script_op_459710_15(void);
-s32 script_op_459710_16(void);
-s32 script_op_459710_17(void);
-s32 script_op_459710_18(void);
-s32 script_op_459710_19(void);
-s32 script_op_459710_20(void);
-s32 script_op_459710_21(void);
-s32 script_op_459710_22(void);
-s32 script_op_459710_23(void);
-s32 script_op_459710_24(void);
-s32 script_op_459710_25(void);
-s32 script_op_459710_26(void);
-s32 script_op_459710_27(void);
-s32 script_op_459710_28(void);
-s32 script_op_459710_29(void);
+s32 script_op_nop_459650_21(void);
+s32 script_op_nop_459650_22(void);
+s32 script_op_nop_459650_23(void);
+s32 script_op_nop_459650_24(void);
+s32 script_op_nop_459650_25(void);
+s32 script_op_nop_459650_26(void);
+s32 script_op_nop_459650_27(void);
+s32 script_op_nop_459650_28(void);
+s32 script_op_nop_459650_29(void);
+s32 script_op_nop_459650_30(void);
+s32 script_op_nop_459650_31(void);
+s32 script_op_nop_459650_35(void);
+s32 script_op_nop_459650_36(void);
+s32 script_op_nop_459650_37(void);
+s32 script_op_nop_459650_38(void);
+s32 script_op_nop_459650_39(void);
+s32 script_op_nop_459650_40(void);
+s32 script_op_nop_459650_41(void);
+s32 script_op_nop_459650_42(void);
+s32 script_op_nop_459650_43(void);
+s32 script_op_nop_459650_44(void);
+s32 script_op_nop_459650_45(void);
+s32 script_op_nop_459650_46(void);
+s32 script_op_nop_459650_47(void);
+s32 script_op_nop_459710_0(void);
+s32 script_op_nop_459710_2(void);
+s32 script_op_nop_459710_3(void);
+s32 script_op_nop_459710_4(void);
+s32 script_op_nop_459710_5(void);
+s32 script_op_nop_459710_6(void);
+s32 script_op_nop_459710_7(void);
+s32 script_op_nop_459710_8(void);
+s32 script_op_nop_459710_9(void);
+s32 script_op_nop_459710_10(void);
+s32 script_op_nop_459710_11(void);
+s32 script_op_nop_459710_12(void);
+s32 script_op_nop_459710_13(void);
+s32 script_op_nop_459710_14(void);
+s32 script_op_nop_459710_15(void);
+s32 script_op_nop_459710_16(void);
+s32 script_op_nop_459710_17(void);
+s32 script_op_nop_459710_18(void);
+s32 script_op_nop_459710_19(void);
+s32 script_op_nop_459710_20(void);
+s32 script_op_nop_459710_21(void);
+s32 script_op_nop_459710_22(void);
+s32 script_op_nop_459710_23(void);
+s32 script_op_nop_459710_24(void);
+s32 script_op_nop_459710_25(void);
+s32 script_op_nop_459710_26(void);
+s32 script_op_nop_459710_27(void);
+s32 script_op_nop_459710_28(void);
+s32 script_op_nop_459710_29(void);
 void actor_mask_sides(void *obj, s32 value, s32 arg2);
 s32 script_op_side_actor_list_sort(void);
 /* The actor sort of game_3D6B00 (sort_alloc opens it for count entries). */
@@ -87,7 +87,7 @@ void sort_free(void);
 /* Script opcode: jumps by the signed 16-bit offset read from the script (low byte first) when
  * the current actor is a leader (actor 0 or 16) whose bit is set in g_actor_set.mask; otherwise
  * steps over the offset. */
-extern "C" s32 script_op_459650_15(void) {
+extern "C" s32 script_op_jump_if_leader_masked(void) {
     u8 *p = &g_script_data.code[g_script_data.pos];
 
     if ((g_actor_set.mask & 1) && g_actor_selection.current == 0) {
@@ -104,14 +104,14 @@ extern "C" s32 script_op_459650_15(void) {
 
 /* Sets in g_actor_set.mask the bits of the actors in use whose side bit is in op[0]
  * (actor_mask_sides). */
-extern "C" s32 script_op_459650_16(void) {
+extern "C" s32 script_op_actors_mask_sides(void) {
     actor_mask_sides(&g_actor_set, g_script_data.code[g_script_data.pos], 1);
     g_script_data.pos++;
     return 1;
 }
 
 /* Clears in g_actor_set.mask the bits of the actors whose side bit is in op[0] (actor_mask_sides). */
-s32 script_op_459650_17(void) {
+s32 script_op_actors_unmask_sides(void) {
     actor_mask_sides(&g_actor_set.mask, g_script_data.code[g_script_data.pos], 0);
     g_script_data.pos++;
     return 1;
@@ -119,7 +119,7 @@ s32 script_op_459650_17(void) {
 
 /* Script opcode: sets bit i of g_actor_set for each placed actor i whose cell has the id read
  * from the script (two bytes, low first). */
-extern "C" s32 script_op_459650_18(void) {
+extern "C" s32 script_op_actors_mask_cell_id(void) {
     Actor *actor = g_board_actors;
     s32 i;
     u8 *p = &g_script_data.code[g_script_data.pos];
@@ -140,7 +140,7 @@ extern "C" s32 script_op_459650_18(void) {
 }
 
 /* Sets bit i of g_actor_set for each placed actor i whose cell is not blocked. */
-extern "C" s32 script_op_459650_19(void) {
+extern "C" s32 script_op_actors_mask_unblocked_cell(void) {
     Actor *actor = g_board_actors;
     s32 i;
     Board *board = g_board;
@@ -172,47 +172,47 @@ extern "C" s32 script_op_jump_if_selected_owner(void) {
     return 1;
 }
 
-s32 script_op_459650_21(void) {
+s32 script_op_nop_459650_21(void) {
     return 1;
 }
 
-s32 script_op_459650_22(void) {
+s32 script_op_nop_459650_22(void) {
     return 1;
 }
 
-s32 script_op_459650_23(void) {
+s32 script_op_nop_459650_23(void) {
     return 1;
 }
 
-s32 script_op_459650_24(void) {
+s32 script_op_nop_459650_24(void) {
     return 1;
 }
 
-s32 script_op_459650_25(void) {
+s32 script_op_nop_459650_25(void) {
     return 1;
 }
 
-s32 script_op_459650_26(void) {
+s32 script_op_nop_459650_26(void) {
     return 1;
 }
 
-s32 script_op_459650_27(void) {
+s32 script_op_nop_459650_27(void) {
     return 1;
 }
 
-s32 script_op_459650_28(void) {
+s32 script_op_nop_459650_28(void) {
     return 1;
 }
 
-s32 script_op_459650_29(void) {
+s32 script_op_nop_459650_29(void) {
     return 1;
 }
 
-s32 script_op_459650_30(void) {
+s32 script_op_nop_459650_30(void) {
     return 1;
 }
 
-s32 script_op_459650_31(void) {
+s32 script_op_nop_459650_31(void) {
     return 1;
 }
 
@@ -363,55 +363,55 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_shop_card_list_sort);
  * - The list position (D_004934D2, D_004934D4) resets. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_part_list_sort);
 
-s32 script_op_459650_35(void) {
+s32 script_op_nop_459650_35(void) {
     return 1;
 }
 
-s32 script_op_459650_36(void) {
+s32 script_op_nop_459650_36(void) {
     return 1;
 }
 
-s32 script_op_459650_37(void) {
+s32 script_op_nop_459650_37(void) {
     return 1;
 }
 
-s32 script_op_459650_38(void) {
+s32 script_op_nop_459650_38(void) {
     return 1;
 }
 
-s32 script_op_459650_39(void) {
+s32 script_op_nop_459650_39(void) {
     return 1;
 }
 
-s32 script_op_459650_40(void) {
+s32 script_op_nop_459650_40(void) {
     return 1;
 }
 
-s32 script_op_459650_41(void) {
+s32 script_op_nop_459650_41(void) {
     return 1;
 }
 
-s32 script_op_459650_42(void) {
+s32 script_op_nop_459650_42(void) {
     return 1;
 }
 
-s32 script_op_459650_43(void) {
+s32 script_op_nop_459650_43(void) {
     return 1;
 }
 
-s32 script_op_459650_44(void) {
+s32 script_op_nop_459650_44(void) {
     return 1;
 }
 
-s32 script_op_459650_45(void) {
+s32 script_op_nop_459650_45(void) {
     return 1;
 }
 
-s32 script_op_459650_46(void) {
+s32 script_op_nop_459650_46(void) {
     return 1;
 }
 
-s32 script_op_459650_47(void) {
+s32 script_op_nop_459650_47(void) {
     return 1;
 }
 
@@ -419,7 +419,7 @@ s32 func_0038C100(void) {
     return jtbl_00459710[g_script_data.args[0]]();
 }
 
-s32 script_op_459710_0(void) {
+s32 script_op_nop_459710_0(void) {
     return 1;
 }
 
@@ -449,114 +449,114 @@ extern "C" s32 script_op_list_sort_key_cycle(void) {
     return 1;
 }
 
-s32 script_op_459710_2(void) {
+s32 script_op_nop_459710_2(void) {
     return 1;
 }
 
-s32 script_op_459710_3(void) {
+s32 script_op_nop_459710_3(void) {
     return 1;
 }
 
-s32 script_op_459710_4(void) {
+s32 script_op_nop_459710_4(void) {
     return 1;
 }
 
-s32 script_op_459710_5(void) {
+s32 script_op_nop_459710_5(void) {
     return 1;
 }
 
-s32 script_op_459710_6(void) {
+s32 script_op_nop_459710_6(void) {
     return 1;
 }
 
-s32 script_op_459710_7(void) {
+s32 script_op_nop_459710_7(void) {
     return 1;
 }
 
-s32 script_op_459710_8(void) {
+s32 script_op_nop_459710_8(void) {
     return 1;
 }
 
-s32 script_op_459710_9(void) {
+s32 script_op_nop_459710_9(void) {
     return 1;
 }
 
-s32 script_op_459710_10(void) {
+s32 script_op_nop_459710_10(void) {
     return 1;
 }
 
-s32 script_op_459710_11(void) {
+s32 script_op_nop_459710_11(void) {
     return 1;
 }
 
-s32 script_op_459710_12(void) {
+s32 script_op_nop_459710_12(void) {
     return 1;
 }
 
-s32 script_op_459710_13(void) {
+s32 script_op_nop_459710_13(void) {
     return 1;
 }
 
-s32 script_op_459710_14(void) {
+s32 script_op_nop_459710_14(void) {
     return 1;
 }
 
-s32 script_op_459710_15(void) {
+s32 script_op_nop_459710_15(void) {
     return 1;
 }
 
-s32 script_op_459710_16(void) {
+s32 script_op_nop_459710_16(void) {
     return 1;
 }
 
-s32 script_op_459710_17(void) {
+s32 script_op_nop_459710_17(void) {
     return 1;
 }
 
-s32 script_op_459710_18(void) {
+s32 script_op_nop_459710_18(void) {
     return 1;
 }
 
-s32 script_op_459710_19(void) {
+s32 script_op_nop_459710_19(void) {
     return 1;
 }
 
-s32 script_op_459710_20(void) {
+s32 script_op_nop_459710_20(void) {
     return 1;
 }
 
-s32 script_op_459710_21(void) {
+s32 script_op_nop_459710_21(void) {
     return 1;
 }
 
-s32 script_op_459710_22(void) {
+s32 script_op_nop_459710_22(void) {
     return 1;
 }
 
-s32 script_op_459710_23(void) {
+s32 script_op_nop_459710_23(void) {
     return 1;
 }
 
-s32 script_op_459710_24(void) {
+s32 script_op_nop_459710_24(void) {
     return 1;
 }
 
-s32 script_op_459710_25(void) {
+s32 script_op_nop_459710_25(void) {
     return 1;
 }
 
-s32 script_op_459710_26(void) {
+s32 script_op_nop_459710_26(void) {
     return 1;
 }
 
-s32 script_op_459710_27(void) {
+s32 script_op_nop_459710_27(void) {
     return 1;
 }
 
-s32 script_op_459710_28(void) {
+s32 script_op_nop_459710_28(void) {
     return 1;
 }
 
-s32 script_op_459710_29(void) {
+s32 script_op_nop_459710_29(void) {
     return 1;
 }

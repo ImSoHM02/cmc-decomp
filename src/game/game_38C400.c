@@ -1160,14 +1160,14 @@ extern "C" {
 extern f32 g_frame_time;
 extern void *_Meta__14igSimpleShader;
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
-void func_003174C0(void *node, void *meta, void *(*visit)(void *, Actor *), Actor *arg);
+void node_visit_tree_exact_children(void *node, void *meta, void *(*visit)(void *, Actor *), Actor *arg);
 }
 
 /* Per-frame update of the 32 board actors. While the board shows marks (g_board flags 1 and 2, not
  * 0x10000) it first stops every effect-mark stage entry (flag 0x800000) whose actor (0x17E) is no longer
  * live. Then for each live actor not flagged 0x8000: actor_cell_marker_update (at most 4 markers placed
  * per frame), actor_effect_mark_update, actor_attached_node_update when 0x1B8 is set, the 0x16C timer,
- * and, unless g_board 0xFD is set, the colour pulse (func_003174C0 with igSimpleShader's meta and actor_node_pulse_color on
+ * and, unless g_board 0xFD is set, the colour pulse (node_visit_tree_exact_children with igSimpleShader's meta and actor_node_pulse_color on
  * its entry's 0xC4 node) while info state bits are set; a live actor flagged 0x20000 has its stage entry moved to its
  * position offset by the saved pose (y lowered by 3) and scaled to its scale. */
 void board_actors_frame_update(void) {
@@ -1198,7 +1198,7 @@ void board_actors_frame_update(void) {
             if (g_board->unkFD == 0) {
                 func_00396840(actor);
                 if (actor->info->fields11.state != 0) {
-                    func_003174C0(g_stage->entries[actor->entry]->refC4, _Meta__14igSimpleShader, actor_node_pulse_color, actor);
+                    node_visit_tree_exact_children(g_stage->entries[actor->entry]->refC4, _Meta__14igSimpleShader, actor_node_pulse_color, actor);
                 }
             }
         }

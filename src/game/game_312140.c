@@ -548,7 +548,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_copy_node_pumps);
 /* NonMatching: the igAttrSet loop keeps &_attributes in a register; see docs/hard-functions.md */
 /* Moves from igDataPumpInfo src to dest every data pump whose _destObj is node, then does the same for
  * the nodes below it: an igAttrSet's attributes, an igActor's skinned graph (its appearance's skin) and
- * a group's children (func_00333900 is the caller). */
+ * a group's children (clip_set_content_take_pumps is the caller). */
 extern "C" void datapump_info_move_tree(igDataPumpInfo *dest, UnkRefObject *node, igDataPumpInfo *src) {
     s32 i;
     igDataPumpList *list = src->getDataPumpList();
@@ -1124,7 +1124,7 @@ void *func_003174B0(void **p) {
  * subtypes), then node_visit_tree(child, meta, visit, arg) on every child, so the levels below take
  * subtypes too; returns NULL as soon as either gives 0, else node. Callers pass the light sets of
  * an actor's scene and the simple shaders of a stage entry. */
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003174C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_visit_tree_exact_children);
 
 /* Returns the first node below group node whose name is name (strcmp), searching each child, its children
  * and their subtrees in turn; NULL when there is none (m2c draft; cam_anim_get_view is the caller). */

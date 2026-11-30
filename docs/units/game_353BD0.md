@@ -563,5 +563,5 @@ Sections of `docs/game-engine.md` that name the unit:
 
 Other sections that name its functions (most functions first):
 
-- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 3 functions
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 4 functions
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 1 function

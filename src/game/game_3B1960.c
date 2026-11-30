@@ -452,7 +452,7 @@ s32 script_op_side_exp_commit(void) {
  * is a level's worth (script_op_exp_level_up), becomes g_board_marker.selectedActor and the
  * script goes on; with none it jumps by the operand (hard-functions.md: the offset and actor
  * registers swap). */
-extern "C" s32 script_op_424660_13(void) {
+extern "C" s32 script_op_select_actor_to_level_up(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 start = 0;
     s32 end = 16;
@@ -474,7 +474,7 @@ extern "C" s32 script_op_424660_13(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_13);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_select_actor_to_level_up);
 #endif
 
 /* Script opcode: sets the selected actor's experience to 0. */
