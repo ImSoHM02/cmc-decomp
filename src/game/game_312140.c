@@ -13,6 +13,7 @@
 #include "alchemy/igMaterialModeAttr.h"
 #include "alchemy/igTextureAttr.h"
 #include "alchemy/igTextureBindAttr.h"
+#include "alchemy/igTextureStateAttr.h"
 #include "alchemy/igGeometryAttr.h"
 #include "alchemy/igVertexArray.h"
 #include "alchemy/igTransform.h"
@@ -145,47 +146,6 @@ public:
     /* 0x00 */ u32 value;
 };
 
-/* igGeometryAttr's slots 0x78 (make the vertex array) and 0x94 (set the primitives), a view. */
-class UnkGeometryAttr {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void configure(UnkVertexFormat *format, s32 vertexCount, s32 arg2, void *context); /* 0x78 */
-    virtual void unk7C();
-    virtual void unk80();
-    virtual void unk84();
-    virtual void unk88();
-    virtual void unk8C();
-    virtual void unk90();
-    virtual void setPrimitives(s32 primitive, s32 count, s32 first); /* 0x94 */
-};
-
 /* ssBlendFunctionAttr with its counted material reference at 0x2C (node_link_blend_materials), a view. */
 class UnkBlendFunctionView : public UnkRefObject {
 public:
@@ -216,7 +176,6 @@ extern void *_Meta__14igMaterialAttr;
 extern s32 D_004419E0[];
 extern s32 D_004419E4[];
 
-UnkRefObject *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 arg);
 s32 ig_object_is_of_type(igObject *object, void *meta);
 UnkRefObject *attrlist_get(AttrSetView *owner, s32 index);
 UnkRefObject *group_get_child(AttrSetView *owner, s32 index);
@@ -227,7 +186,7 @@ void func_00161B00(void *list, igObject *object);
 void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 first, s32 count);
 void vtxwriter_unlock(VtxWriter *holder);
 void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, igVec2f *uvs);
-void attrlist_add_texture_state(igAttrSet *owner, s32 arg);
+void attrlist_add_texture_state(igAttrSet *owner, bool enabled);
 igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 flags, u32 mode);
 s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z);
 igResult func_00161CD0(void *list, UnkRefObject *item, s32 arg);
@@ -257,7 +216,7 @@ void attrlist_add_depth_state(igAttrSet *owner, bool enabled);
 igRef<igCullFaceAttr> attrlist_add_cull_face(igAttrSet *owner);
 void attrlist_add_material_mode(igAttrSet *owner, IG_GFX_MATERIAL_COMPONENT mode);
 s32 func_00316530(void *a, void *b);
-igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u32 flags);
+igRef<igGeometryAttr> geomattr_create(IG_GFX_DRAW primitive, u32 count, s32 vertexCount, u32 flags);
 void *func_003174A0(void **p);
 void *func_003174B0(void **p);
 void *func_00317880(void **p);
@@ -744,14 +703,12 @@ igRef<igBlendStateAttr> attrlist_add_blend_state(igAttrSet *owner, bool enabled)
     return attr;
 }
 
-/* The compiler also emits igRef<UnkRefObject>'s destructor out of line
- * (__dt__21igRef<12UnkRefObject>Fv); the original linker dead-stripped it, and tools/cc.py
- * does too. */
-void attrlist_add_texture_state(igAttrSet *owner, s32 arg) {
-    igRef<UnkRefObject> ref(instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(0), igTakeReference());
+/* Makes an igTextureStateAttr (texturing on or off) and adds it to owner's attribute list. */
+void attrlist_add_texture_state(igAttrSet *owner, bool enabled) {
+    igRef<igTextureStateAttr> state(igTextureStateAttr::instantiateFromPool(NULL), igTakeReference());
 
-    ref->unk78(arg);
-    func_00161B00(owner->_attributes._ptr, ref._ptr);
+    state->setEnabled(enabled);
+    func_00161B00(owner->_attributes._ptr, state._ptr);
 }
 
 /* Makes an igTextureAttr for image index image and adds an igTextureBindAttr for it to owner's attribute list; returns the texture attr (none for image -1). */
@@ -762,10 +719,9 @@ igRef<igTextureAttr> attrlist_add_texture_bind(igAttrSet *owner, s32 image) {
         texture.instantiate(NULL);
         texture->_texId = image;
         {
-            igRef<UnkRefObject> bind((UnkRefObject *)igTextureBindAttr::instantiateFromPool(NULL),
-                                     igTakeReference());
+            igRef<igTextureBindAttr> bind(igTextureBindAttr::instantiateFromPool(NULL), igTakeReference());
 
-            bind->unk7C(texture._ptr);
+            bind->setTexture(texture._ptr);
             func_00161B00(owner->_attributes._ptr, bind._ptr);
         }
     }
@@ -876,9 +832,8 @@ s32 func_00316530(void *a, void *b) {
 }
 
 /* Makes an igGeometryAttr for count primitives of the given type over vertexCount vertices, with the vertex format of flags (1 positions, 2 colours, 4 normals, 8 one uv set), in the scene's visual context; returns it. */
-igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u32 flags) {
-    igRef<UnkRefObject> attr((UnkRefObject *)igGeometryAttr::instantiateFromPool(NULL),
-                             igTakeReference());
+igRef<igGeometryAttr> geomattr_create(IG_GFX_DRAW primitive, u32 count, s32 vertexCount, u32 flags) {
+    igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(NULL), igTakeReference());
     UnkVertexFormat format;
 
     format.value = 0;
@@ -886,8 +841,8 @@ igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u
     format.setColors((flags & 2) ? true : false);
     format.setNormals((flags & 4) ? true : false);
     format.setUvSets((flags & 8) ? 1 : 0);
-    ((UnkGeometryAttr *)attr._ptr)->configure(&format, vertexCount, 4, g_scene->context);
-    ((UnkGeometryAttr *)attr._ptr)->setPrimitives(primitive, count, 0);
+    attr->configureVertexArray(&format.value, vertexCount, 4, g_scene->context);
+    attr->setPrimitives(primitive, count, 0);
     return attr;
 }
 
