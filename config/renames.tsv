@@ -6391,3 +6391,4 @@ script_op_459650_20	script_op_jump_if_selected_owner	function	bigname17	REASONED
 func_002B74C0	objlist_set	function	bigname17	REASONED; its body is igObjectList::setObject(index, object) out of line (count the new object, release the old); the setter twin of objlist_get
 script_op_415540_8	script_op_board_slots_set_flags	function	bigname17	CALLS; func_00338610 (entry_set_flags) with mask op[3..6] and on op[2] on the stage entries of board slots op[0]..op[1]; named like script_op_board_slots_set_color
 script_op_416100_5	script_op_obj_fade_to	function	bigname17	CALLS; battle_obj_fade_to on object op[0] with op[1] and the 16-bit op[2..3], op[4..5] and nothing else
+func_0036E010	camera_state_follow_saved_marker	function	bigname17	REASONED; camera states 23/24 ease the target towards D_004FE9C0 as camera_state_follow_marker does towards g_board_marker.pos; D_004FE9C0 is written only by script_op_board_cursor, from the marker position (g_board_marker + 0x30)
