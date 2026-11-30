@@ -7,6 +7,7 @@
 #include "game/board.h"
 #include "game/shop.h"
 #include "game/ranks.h"
+#include "game/hitarea.h"
 #include "alchemy/igMemoryPool.h"
 
 /* The battle AI (docs/game-engine.md, "Battle AI"), 0x3BC880-0x3D3290 (docs/units.md): the
@@ -2232,10 +2233,68 @@ u16 ai_plan_same_card_attacks(BattleAI *ai, u8 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_plan_same_card_attacks);
 #endif
 
-/* Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for ai_plan_hit_area_walk from the grid at
- * g_hit_grid (the hit area of script_op_hit_area_set) and the elements (actor 0x136: 3, 6, 7)
- * of the walk moves onto it; -1 marks a cell outside the area. The exact scoring is not read. */
+extern "C" {
+s16 ai_hit_area_cell_score(BattleAI *ai, u8 index, u8 x, u8 z);
+}
+
+/* Scores the cell (x, z) for ai_plan_hit_area_walk from the walk moves (flags 1 and 2) of the
+ * actors other than `index` onto it. A cell of the 6 x 6 area x 2-7, z 3-8 gets a side from its
+ * flag in g_hit_grid (the hit area of script_op_hit_area_set) and its row: rows z 3-5 are side 1
+ * when flagged and side 0 when not, rows z 6-8 the other way round. Each such move adds 1 for a
+ * mover of element 3 on side 0 or element 7 on side 1 and takes 1 for element 7 on side 0 or
+ * element 6 on side 1. A cell outside the area scores 0. */
+#ifdef NON_MATCHING
+s16 ai_hit_area_cell_score(BattleAI *ai, u8 index, u8 x, u8 z) {
+    HitGrid *grid = g_hit_grid;
+    s32 row = z - 3;
+    s8 side;
+    s16 score;
+    AIMove *move;
+    s32 i;
+    s32 element;
+
+    if (row < 0 || row >= 6 || x - 2 < 0 || x - 2 >= 6) {
+        side = -1;
+    } else if (grid->cells[(z - 3) * 6 + x - 2] == 0) {
+        if (row < 3) {
+            side = 0;
+        } else {
+            side = 1;
+        }
+    } else {
+        if (row < 3) {
+            side = 1;
+        } else {
+            side = 0;
+        }
+    }
+    score = 0;
+    if (side >= 0) {
+        move = ai->moves;
+        for (i = 0; i < ai->moveCount; i++, move++) {
+            if ((move->flags & 1) && (move->flags & 2) && move->actor != index && move->x == x &&
+                move->z == z) {
+                element = g_board_actors[move->actor].element;
+                if (element == 3 && side == 0) {
+                    score++;
+                }
+                if (element == 7 && side == 1) {
+                    score++;
+                }
+                if (element == 7 && side == 0) {
+                    score--;
+                }
+                if (element == 6 && side == 1) {
+                    score--;
+                }
+            }
+        }
+    }
+    return score;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_hit_area_cell_score);
+#endif
 
 /* ai_decide_queued_order's planner for battle vars.unk149 == 4: when the order queue is empty, picks the
  * walk move (flags 1 and 2) whose four neighbouring cells score highest by ai_hit_area_cell_score (plus 2
