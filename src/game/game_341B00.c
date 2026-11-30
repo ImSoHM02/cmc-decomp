@@ -31,7 +31,7 @@ extern u8 g_battle_player;
 
 Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
 Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
-s32 func_003270B0(void);
+s32 board_cursor_mark_actor(void);
 void battle_find_card_combos(void);
 s32 actor_can_use_card_effect(Actor *actor);
 s32 actor_cell_rule_met(Actor *actor);
@@ -113,7 +113,7 @@ void func_00342ED0(MsgBuf *pkt, u8 *side);
 void func_00343050(MsgBuf *pkt);
 void msg_field_card_slot(MsgBuf *pkt);
 s32 func_00349090(MsgBuf *pkt);
-void func_00347920(MsgBuf *pkt, s32 arg1, Actor *rec);
+void battle_screen_put_actor_effect_text(MsgBuf *pkt, s32 arg1, Actor *rec);
 s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1);
 s32 script_op_framed_box(MsgBuf *pkt, s32 arg1, u8 *ops);
 s32 script_op_box(MsgBuf *pkt, s32 arg1, u8 *ops);
@@ -289,7 +289,7 @@ extern "C" void msg_field_command_menu(MsgBuf *pkt) {
     notMine = g_battle_player == actor->info->owner ? 0 : 1;
     g_command_menu_entries = 0;
     g_command_menu_count = 0;
-    func_003270B0();
+    board_cursor_mark_actor();
     info = actor->info;
     if ((u16)actor->cost > g_battle_state.players[info->owner].points) {
         over = 1;
@@ -482,9 +482,9 @@ void func_00342AD0(MsgBuf *pkt) {
 
 /* Field: three numbers of player 0 (0x0E, 0x02, 0x0C). */
 void func_00342BC0(MsgBuf *pkt) {
-    msg_buf_put_u32(pkt, g_battle_state.players[0].unk0E);
+    msg_buf_put_u32(pkt, g_battle_state.players[0].cardLimit);
     msg_buf_put_u32(pkt, g_battle_state.players[0].pointsBound);
-    msg_buf_put_u32(pkt, g_battle_state.players[0].unk0C);
+    msg_buf_put_u32(pkt, g_battle_state.players[0].valueLimit);
 }
 
 /* Field: the number at 0x02 of the side to play. */
@@ -1242,7 +1242,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_put_card_effect_t
  * 0x4284), then pads with 0x17F to three entries. Its only caller is battle_screen_actor_effect_text (battle screen
  * op 23, for the current actor 0xFE). Which message banks the record index and the halfword
  * 0x0C select in the screen's text drawing (and so what the 0x200 offset means) is not read. */
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", battle_screen_put_actor_effect_text);
 
 /* Battle screen op 21: picks its card with the same operand sources as battle_screen_card_stats,
  * builds a scratch actor from it with the same bonuses, and writes the card's range panel; returns
@@ -1313,7 +1313,7 @@ s32 func_00349090(MsgBuf *pkt) {
 /* Battle screen op 23: a box sized to the current actor's (code 0xFE) monster name (message
  * group 2 at Actor_cardRecordId, the record that gives card 0x115 one name per side and rank; the
  * first of its widths adds 8 except for records 0x1E and 0x21), then that card's effect text ids
- * and numbers through func_00347920. Returns 1. */
+ * and numbers through battle_screen_put_actor_effect_text. Returns 1. */
 s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1) {
     s32 width;
     s32 text;
@@ -1337,7 +1337,7 @@ s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1) {
     msg_buf_put_u16(pkt, (width << 8) / 8);
     msg_buf_put_u16(pkt, width + 8);
     msg_buf_put_u16(pkt, width);
-    func_00347920(pkt, arg1, rec);
+    battle_screen_put_actor_effect_text(pkt, arg1, rec);
     msg_window_delete(font, 1);
     return 1;
 }

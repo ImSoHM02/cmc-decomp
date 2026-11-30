@@ -324,7 +324,7 @@ Listed in `jtbl_00415540`. Calls in other units [`board_set_rgb`](game_35A5E0.md
 
 Sets the alpha of every stage entry of the board that has flag 0x80000.
 
-Listed in `jtbl_00415540`. Calls in other units [`func_0033A190`](game_337FF0.md#func_0033a190).
+Listed in `jtbl_00415540`. Calls in other units [`entry_chain_set_alpha`](game_337FF0.md#entry_chain_set_alpha).
 
 ### `script_op_board_show_part`
 
@@ -484,7 +484,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`xform_move_to`](game_2AFC10.md
 
 Changes an actor's state and pose from an operand mask; the fades depend on the state and flag 0x445.
 
-Listed in `jtbl_004155F0`. Calls in other units [`pad_vibrate`](game_2A7270.md#pad_vibrate), [`battle_fit_target_model`](game_2D9980.md#battle_fit_target_model), [`flag_test`](game_317E20.md#flag_test), [`flag_get_number`](game_317E20.md#flag_get_number), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_00377E30`](game_373860.md#func_00377e30).
+Listed in `jtbl_004155F0`. Calls in other units [`pad_vibrate`](game_2A7270.md#pad_vibrate), [`battle_fit_target_model`](game_2D9980.md#battle_fit_target_model), [`flag_test`](game_317E20.md#flag_test), [`flag_get_number`](game_317E20.md#flag_get_number), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`actor_play_clip_object`](game_373860.md#actor_play_clip_object).
 
 ### `script_op_actor_wait`
 

@@ -119,7 +119,7 @@ StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 void func_00338610(StageEntry *entry, u32 mask, s32 on);
-void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 
 }
 
@@ -854,7 +854,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_strength_share);
  * stage entry beside it; board_actors_frame_update calls it per actor. Returns 1 when the mark is placed.
  * - The actor's mark entry is the stage entry with flag 0x800000 whose 0x17E is this actor. When
  *   bit 1 of the actor's 0x78 is clear the entry loses the flag and is stopped (stage_entry_stop).
- *   It loses the flag and fades out (func_0033A190 over 0x14) when the effect kind or its counter
+ *   It loses the flag and fades out (entry_chain_set_alpha over 0x14) when the effect kind or its counter
  *   (0x1C) is 0 without info 0x10 bit 6, when g_board flag 1 or 2 is clear or 0x10000 set, in
  *   camera state 13, or with game flag 0x4AC or 0x4D8.
  * - Otherwise the kind picks a clip (2, 3, 4, 9, 8 to 1-5; 10 and 11 to 0xA; 16, 0x20 and 0x40 to
@@ -959,7 +959,7 @@ s32 actor_cell_marker_update(Actor *actor) {
         xform_move_y_to(entry, 0, 0, 0.2f + actor->cur.pos.y);
         func_00338610(entry, 0x200000, 1);
         ColorRGBA color = g_stage->entries[actor->entry]->track->color;
-        func_0033A190(entry, color.a, 0, 0);
+        entry_chain_set_alpha(entry, color.a, 0, 0);
         entry->actor17C = index;
         return 1;
     }
@@ -994,7 +994,7 @@ s32 actor_cell_marker_update(Actor *actor) {
         xform_move_to(entry, actor, 0, 0);
         xform_move_y_to(entry, 0, 0, 0.2f + g_board->worldHeight(actor->cur.pos));
         ColorRGBA color = g_stage->entries[actor->entry]->track->color;
-        func_0033A190(entry, color.a, 0, 0);
+        entry_chain_set_alpha(entry, color.a, 0, 0);
         entry->actor17C = index;
         return 1;
     }

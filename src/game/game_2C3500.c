@@ -416,7 +416,7 @@ extern "C" s32 script_op_entry_scale(void) {
  * stage entry with the id special_id_get(op[0..1]). Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_rotate);
 
-/* Script opcode: func_0033A190 (alpha, as board_set_alpha) op[2] over op[3..4] with op[5..6] on
+/* Script opcode: entry_chain_set_alpha (alpha, as board_set_alpha) op[2] over op[3..4] with op[5..6] on
  * every stage entry with the id special_id_get(op[0..1]). Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_set_alpha);
 
@@ -887,7 +887,7 @@ extern "C" s32 script_op_415470_22(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_22);
 #endif
 
-/* Script opcode in steps (m2c reading): fades the entries with an id in (func_0033A190 alpha 0,
+/* Script opcode in steps (m2c reading): fades the entries with an id in (entry_chain_set_alpha alpha 0,
  * then 0x80 over a time), waits for their animations (anim_find_in_range), holds for a time
  * counted in D_0048FDB8 with g_frame_time, then fades them out the same way. Returns 0x80 while
  * it runs. */
@@ -1158,7 +1158,7 @@ s32 script_op_marker(void) {
 extern "C" {
 extern u8 *g_markers_file;
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
-void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 }
 #ifdef NON_MATCHING
@@ -1208,7 +1208,7 @@ extern "C" s32 script_op_markers_load(void) {
 
             if (g_script_data.regs[1].w == 1) {
                 func_00338EA0(g_board_marker.entries[g_script_data.regs[1].w], 1);
-                func_0033A190(g_board_marker.entries[g_script_data.regs[1].w], 1, 0, 0);
+                entry_chain_set_alpha(g_board_marker.entries[g_script_data.regs[1].w], 1, 0, 0);
             } else {
                 actor_set_clip(g_board_marker.entries[g_script_data.regs[1].w], 9);
             }
@@ -1243,17 +1243,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_markers_load);
 #endif
 
 extern "C" void board_marker_place_entries(s32 a, s32 b);
-extern "C" s32 func_003270B0(void);
+extern "C" s32 board_cursor_mark_actor(void);
 
 /* Script opcode: board_marker_place_entries with the script's signed bytes 2 and 3; refreshes with
- * func_003270B0 unless they are 2 and 0. */
+ * board_cursor_mark_actor unless they are 2 and 0. */
 extern "C" s32 script_op_415500_1(void) {
     s32 a = (s8)g_script_data.code[2];
     s32 b = (s8)g_script_data.code[3];
     board_marker_place_entries(a, b);
     g_board_marker.stepState = 0;
     if (a != 2 || b != 0) {
-        func_003270B0();
+        board_cursor_mark_actor();
     }
     g_script_data.pos += 2;
     return 1;
@@ -1267,13 +1267,13 @@ extern "C" s32 script_op_marker_to_center(void) {
     BoardGrid *dims = g_board->grids[g_board->gridIndex];
     board_marker_move_to_cell(&g_board_marker, dims->w / 2, dims->h / 2);
     board_marker_move_entries(-1, &g_board_marker.pos, 0, 0);
-    func_003270B0();
+    board_cursor_mark_actor();
     return 1;
 }
 
 /* Script opcode run every frame (returns 0x80 to wait) while the player moves the board cursor
  * and the camera; a decision button jumps to one of the operand's 16-bit offsets (returns 0x81).
- * Step 0: clears the step timer (8.0 under a battle-state condition), func_003270B0(0x45F).
+ * Step 0: clears the step timer (8.0 under a battle-state condition), board_cursor_mark_actor(0x45F).
  * Step 1: unless flag 0x45F, board_cursor_pick_actor; two buttons (pad 0x102 bits 0x800/0x400) step the
  *   marker (board_marker_step +1/-1), 0x100/0x200 turn the camera 90 degrees over 30 frames
  *   (xform_turn_to_angles, a sound) and go to wait steps 20-23/30-33 (xform_rot_is_animating);
@@ -1341,7 +1341,7 @@ extern "C" s32 script_op_marker_to_actor(void) {
         g_board_marker.selectedActor = actor_resolve_code(code, 0);
     }
     board_marker_move_to_actor(g_board_marker.selectedActor);
-    func_003270B0();
+    board_cursor_mark_actor();
     g_script_data.pos++;
     return 1;
 }
@@ -1364,7 +1364,7 @@ extern "C" s32 script_op_marker_to_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     board_marker_move_to_cell(&g_board_marker, op[0], op[1]);
     board_marker_move_entries(-1, &g_board_marker.pos, 0, 0);
-    func_003270B0();
+    board_cursor_mark_actor();
     g_script_data.pos += 2;
     return 1;
 }
@@ -1387,7 +1387,7 @@ extern "C" s32 script_op_marker_to_attacker(void) {
     } else {
         board_marker_move_to_actor(target);
     }
-    func_003270B0();
+    board_cursor_mark_actor();
     g_script_data.pos++;
     return 1;
 }

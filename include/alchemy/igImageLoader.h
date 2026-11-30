@@ -16,7 +16,7 @@ class igImage; /* hand: sig15 */
 class igImageLoader : public igImageUtils {
 public:
     IG_DECLARE_META(igImageLoader)
-    virtual bool vfunc54(igStringObj* path, igImage* image) = 0; /* 0x54 load path into image (igTgaLoader, called by igPsx2Image::vfunc94); provisional */ /* hand: sig15 */
+    virtual bool vfunc54(igStringObj* path, igImage* image) = 0; /* 0x54 load path into image (igTgaLoader, called by igPsx2Image::loadFile); provisional */ /* hand: sig15 */
 };
 
 #endif

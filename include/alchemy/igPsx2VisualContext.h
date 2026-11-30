@@ -188,12 +188,12 @@ public:
     virtual bool vfunc208(int texture, igImage* image, int level); /* 0x208 */ /* hand: alch19 */
     virtual int vfunc20C(); /* 0x20C */ /* hand: alch19 */
     virtual igImage* vfunc210(int texture); /* 0x210 */ /* hand: alch19; alch281: the texture record's image reference at 0x30 */
-    virtual void vfunc214(int texture, int arg1, int arg2); /* 0x214 */ /* hand: igref1 */
-    virtual void vfunc218(int texture, int* a, int* b); /* 0x218 */ /* hand: alch19 */
-    virtual void vfunc21C(int texture, int on); /* 0x21C */ /* hand: igref1 */
-    virtual int vfunc220(int texture); /* 0x220 */ /* hand: alch19 */
-    virtual void vfunc224(int texture, int on); /* 0x224 */ /* hand: igref1 */
-    virtual int vfunc228(int texture); /* 0x228 */ /* hand: alch19 */
+    virtual void setTextureWrap(int texture, int arg1, int arg2); /* 0x214 */ /* hand: igref1 */
+    virtual void getTextureWrap(int texture, int* a, int* b); /* 0x218 */ /* hand: alch19 */
+    virtual void setTextureMinFilter(int texture, int on); /* 0x21C */ /* hand: igref1 */
+    virtual int getTextureMinFilter(int texture); /* 0x220 */ /* hand: alch19 */
+    virtual void setTextureMagFilter(int texture, int on); /* 0x224 */ /* hand: igref1 */
+    virtual int getTextureMagFilter(int texture); /* 0x228 */ /* hand: alch19 */
     virtual int vfunc22C(); /* 0x22C */ /* hand: alch19 */
     virtual void setDitherState(bool on); /* 0x238 */ /* hand: alch19 */
     virtual void vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode); /* 0x23C signature from 1027D0's calls */ /* hand: vtab8 (func_001BE190) */

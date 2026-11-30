@@ -15782,7 +15782,7 @@ extern "C" void func_00146060(const char* path) {
     }
 }
 
-int igFile::vfunc68(void* buffer, int count, int (*callback)(int, int), int arg) {
+int igFile::readAsync(void* buffer, int count, int (*callback)(int, int), int arg) {
     return callback(read(buffer, 1, count), arg);
 }
 
@@ -18296,7 +18296,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", read__11igMediaFileFPvii)
 
 /* Read with a completion callback: tells the callback about a closed file with -1, starts a
    media read for binary files, then reads through slot 0x64 and passes the count on. */
-int igMediaFile::vfunc68(void* buffer, int count, int (*callback)(int, int), int arg) {
+int igMediaFile::readAsync(void* buffer, int count, int (*callback)(int, int), int arg) {
     if (!_isOpen) {
         callback(arg, -1);
     }
@@ -23458,7 +23458,7 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
 }
 
 #ifdef NON_MATCHING
-/* Reads an object from place (version 5 and later): swaps the header when endianSwap, then reads
+/* Reads an object from place (IGB _magicVersion 4 and later): swaps the header when endianSwap, then reads
    the fields listed for the object's stored class (the file's per-object field index lists),
    resetting the other fields. Returns the object's size from the header. */
 /* The index of the next field stored in the file, the class's field count after the last one. */

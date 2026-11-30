@@ -147,7 +147,7 @@ struct ActorBase {
     /* 0x0F8 */ igVec4f unkF8; /* turned by the matrix of xform_build_matrix (actor_sync_entry) */
     /* 0x108 */ void *unk108[4];
     /* 0x118 */ s32 unk118;
-    /* 0x11C */ UnkCellXZ unk11C; /* a board cell (func_00377E30) */
+    /* 0x11C */ UnkCellXZ unk11C; /* a board cell (actor_play_clip_object) */
     /* 0x124 */ UnkCellXZ unk124; /* the cell compared with unk11C (game_378090) */
     /* 0x12C */ u8 index;
     /* 0x12D */ char pad12D[3];

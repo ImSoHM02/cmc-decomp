@@ -366,7 +366,7 @@ Called by [`actor_markers_update_alpha`](#actor_markers_update_alpha). Calls in 
 
 For board_update (game_35A5E0), after hit_waits_update: fades each actor marker entry (flag 0x200000, its actor at 0x17C) out over 30 frames once no animation runs on its track colour, or stops it when already transparent; a marker whose actor has flag 1 (and none of 0x5800) keeps its actor's entry alpha while board flags 1 and 2 are set and 0x10000 is clear. Actors with flag 0x8000 are skipped.
 
-Called from 1 function in other units (game_35A5E0). Calls [`hit_waits_update`](#hit_waits_update); in other units [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`anim_find_in_range`](game_2B2C00.md#anim_find_in_range), [`func_0033A190`](game_337FF0.md#func_0033a190).
+Called from 1 function in other units (game_35A5E0). Calls [`hit_waits_update`](#hit_waits_update); in other units [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`anim_find_in_range`](game_2B2C00.md#anim_find_in_range), [`entry_chain_set_alpha`](game_337FF0.md#entry_chain_set_alpha).
 
 ### `board_actor_squares_create`
 
@@ -382,7 +382,7 @@ Called by [`board_top_view_enter`](#board_top_view_enter). Calls in other units 
 
 Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft:
 
-- sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000 (func_0033A190, by their colour's alpha byte);
+- sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000 (entry_chain_set_alpha, by their colour's alpha byte);
 
 - with flag 0x43E set, recolours the stage entries of id 3 (and of id 4 when battle var 0x146 is 6) through entry_chain_set_color, white then white with alpha 0 over 30;
 
@@ -550,7 +550,7 @@ Step 0 of func_003A55B0's table: sets the stage entry kept at g_board 0xC8 (unkC
 
 - step 0: creates entry 0x1A0000 \| op[1] with bits 0x60000000 (stage_entry_create) into 0xC8;
 
-- step 1: once its scene is built (scene_is_built), turns depth writes off in its igAttrSet (attrlist_add_depth_write_state) and sets its clip (actor_set_clip); on stage 0x31 (battle var 0x146) also clips six of the board's entrySlots (items 0, 1, 6, 7, 10 and 11) and fades them to alpha 0 over 20 frames (func_0033A190).
+- step 1: once its scene is built (scene_is_built), turns depth writes off in its igAttrSet (attrlist_add_depth_write_state) and sets its clip (actor_set_clip); on stage 0x31 (battle var 0x146) also clips six of the board's entrySlots (items 0, 1, 6, 7, 10 and 11) and fades them to alpha 0 over 20 frames (entry_chain_set_alpha).
 
 Listed in `jtbl_004243C0`. Calls in other units `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`attrlist_add_depth_write_state`](game_312140.md#attrlist_add_depth_write_state), [`scene_is_built`](game_32E630.md#scene_is_built) and 2 more.
 
@@ -560,7 +560,7 @@ Listed in `jtbl_004243C0`. Calls in other units `ig_object_release` (Alchemy), `
 
 Step 1 of func_003A55B0's table: switches between the board and the stage entry (g_board 0xC8, made by script_op_board_stage_entry_set) by op[0], fading over op[2] frames; 3 bytes, returns 1.
 
-- 1: saves the board's colours (board_save_colors), puts the entry at g_current_actor (xform_move_to), shows it and starts its tracks (entry_chain_track_setup), fades it in and the board out (func_0033A190, board_set_alpha), sets the camera's near plane to 1.0 (camera_node_set_near), scene_traversal_set_mode2, clips the entry and sets g_board bit 0x10000;
+- 1: saves the board's colours (board_save_colors), puts the entry at g_current_actor (xform_move_to), shows it and starts its tracks (entry_chain_track_setup), fades it in and the board out (entry_chain_set_alpha, board_set_alpha), sets the camera's near plane to 1.0 (camera_node_set_near), scene_traversal_set_mode2, clips the entry and sets g_board bit 0x10000;
 
 - 2: scene traversal modes 1 and 0, hides the board's own entry (entrySlot) and the idCount entries of entrySlots, keeping in D_005055C8 which were shown (entry byte 0xFE);
 

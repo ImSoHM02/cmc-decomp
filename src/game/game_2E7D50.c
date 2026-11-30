@@ -994,7 +994,7 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].element = 1;
         g_battle_state.players[0].unk13 = 2;
         g_battle_state.players[0].unk12 = 2;
-        g_battle_state.players[0].unk0E = 6;
+        g_battle_state.players[0].cardLimit = 6;
         g_battle_state.players[0].character = 1;
         g_battle_state.players[0].money = 0;
         g_battle_state.players[0].unk15 = 0;
@@ -1016,7 +1016,7 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[1].element = 0;
         g_battle_state.players[1].unk13 = 0;
         g_battle_state.players[1].unk12 = 0;
-        g_battle_state.players[1].unk0E = 6;
+        g_battle_state.players[1].cardLimit = 6;
         g_battle_state.players[1].character = 0x12;
         g_battle_state.players[1].money = 0;
         g_battle_state.players[1].unk15 = 0;
@@ -1094,7 +1094,7 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].element = 1;
         g_battle_state.players[0].unk13 = 2;
         g_battle_state.players[0].unk12 = 2;
-        g_battle_state.players[0].unk0E = 6;
+        g_battle_state.players[0].cardLimit = 6;
         g_battle_state.players[0].character = 1;
         g_battle_state.players[0].money = 0;
         g_battle_state.players[0].unk15 = 0;
@@ -1116,7 +1116,7 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[1].element = 0;
         g_battle_state.players[1].unk13 = 0;
         g_battle_state.players[1].unk12 = 0;
-        g_battle_state.players[1].unk0E = 6;
+        g_battle_state.players[1].cardLimit = 6;
         g_battle_state.players[1].character = 0x12;
         g_battle_state.players[1].money = 0;
         g_battle_state.players[1].unk15 = 0;

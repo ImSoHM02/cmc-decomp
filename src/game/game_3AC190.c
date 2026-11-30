@@ -98,7 +98,7 @@ void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_attack_test_setup(void);
 s32 script_op_nop_4243C0_69(void); s32 script_op_nop_4243C0_70(void); s32 script_op_nop_4243C0_71(void); s32 script_op_4243C0_72(void);
 s32 script_op_4243C0_73(void); s32 script_op_move_stage_id_along_line(void); s32 script_op_move_stage_id_random_cell(void); s32 script_op_card_effect_classify(void);
-s32 script_op_4243C0_77(void); s32 script_op_board_timers_step(void); s32 script_op_nop_4243C0_79(void); s32 script_op_scripted_hit(void);
+s32 script_op_card_effect_buff_regs(void); s32 script_op_board_timers_step(void); s32 script_op_nop_4243C0_79(void); s32 script_op_scripted_hit(void);
 s32 script_op_hit_waits_clear(void); s32 script_op_hit_wait_add(void); s32 script_op_hit_waits_join(void); s32 script_op_hit_waits_run(void);
 s32 script_op_hit_waits_mark(void); s32 script_op_hit_side_jump(void); s32 script_op_target_turn(void); s32 script_op_selected_hit(void);
 s32 script_op_nop_424590_8(void); s32 script_op_nop_424590_9(void); s32 script_op_nop_424590_10(void); s32 script_op_nop_424590_11(void);
@@ -255,7 +255,7 @@ extern UnkCardPair D_00423AC0[];
  *   positive, else 0x12. Sub-type bit 0x20 or 0x40 always gives 0x11.
  * - Type 6: 0x11 for sub-types 1, 4, 5, 8 and 9, 0x12 for 2, 3, 6 and 7 (what these do is not
  *   read). script_op_card_effect_classify splits the effects the same way into flag 0x4D1. */
-s32 script_op_4243C0_77(void) {
+s32 script_op_card_effect_buff_regs(void) {
     Actor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
     u8 type;
     u16 sub;
@@ -318,7 +318,7 @@ s32 script_op_4243C0_77(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_77);
+INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_card_effect_buff_regs);
 #endif
 
 extern "C" {

@@ -5111,13 +5111,13 @@ extern "C" char D_00434718[]; /* "/" */
 /* Loads the entry's image file into image (slot 0x7C) by its name, and when that fails by the
    external file path, "/" and the name; returns false when both fail. */
 extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image) {
-    if (!image->vfunc7C(entry->_entryName._string)) {
+    if (!image->load(entry->_entryName._string)) {
         const char* name = entry->_entryName._string;
         char* path = (char*)func_00160BA0(entry, strlen(entry->_externalFilePath._string) + strlen(D_00434718) + strlen(name) + 1);
         strcpy(path, entry->_externalFilePath._string);
         strcat(path, D_00434718);
         strcat(path, entry->_entryName._string);
-        if (!image->vfunc7C(path)) {
+        if (!image->load(path)) {
             func_00160D80(entry, path);
             return false;
         }
@@ -5865,7 +5865,7 @@ extern "C" void func_001A19B0(igImage* image) {
 
 /* Rederives the image's size from its description and allocates a fresh local pixel buffer of
    that size, freeing the old local one. */
-void igImage::vfunc74() {
+void igImage::allocImage() {
     if (_pImage && _localImage) {
         func_0014F610(_pImage);
         _pImage = NULL;
@@ -6070,7 +6070,7 @@ bool igImage::vfunc98(igFile* file) {
 /* Loads the image from a file: frees the pixels, clears the channel bits, takes the name, then
    tries vfunc94 (by extension); failing that, reads the file's first word and loads the Alchemy
    image formats by their magic (either byte order), through vfuncA8 or func_001A2180. */
-bool igImage::vfunc7C(const char* name) {
+bool igImage::load(const char* name) {
     if (_pImage && _localImage) {
         func_0014F610(_pImage);
     }
@@ -6083,7 +6083,7 @@ bool igImage::vfunc7C(const char* name) {
     _bitsAlpha = 0;
     _bitsDepth = 0;
     func_0019FC00(this, igStringRef(name));
-    if (vfunc94(name) == true) {
+    if (loadFile(name) == true) {
         if (_pfmt < 0) {
             _pfmt = func_001A3380(_pz);
             unsigned int bitsInt;
@@ -6124,7 +6124,7 @@ bool igImage::vfunc7C(const char* name) {
 }
 
 /* Loads by file extension; false in the base class (igPsx2Image overrides it). */
-bool igImage::vfunc94(const char* name) {
+bool igImage::loadFile(const char* name) {
     return false;
 }
 
@@ -6654,7 +6654,7 @@ void igImage::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsig
     setPy(y);
     setOrder(order);
     if (pixels != _pImage) {
-        vfunc74();
+        allocImage();
         memcpy(_pImage, pixels, _imageSize);
     } else {
         _localImage = true;
@@ -6684,7 +6684,7 @@ extern "C" void func_001A3980(igImage* image, unsigned char* pixels, IG_GFX_TEXT
     image->setPy(y);
     image->setOrder(100);
     if (pixels != image->_pImage) {
-        image->vfunc74();
+        image->allocImage();
         memcpy(image->_pImage, pixels, image->_imageSize);
     } else {
         image->_localImage = true;
@@ -6701,7 +6701,7 @@ extern "C" void func_001A3A70(igImage* image, unsigned char* pixels, IG_GFX_TEXT
     func_001A19A0(image);
     image->setFormat(format);
     if (pixels != image->_pImage) {
-        image->vfunc74();
+        image->allocImage();
         memcpy(image->_pImage, pixels, image->_imageSize);
     } else {
         image->_localImage = true;
@@ -10550,7 +10550,7 @@ extern "C" bool func_001B1240(igFileImagePng* image, void* png, void* info);
    palette (at most 16 entries for a low-depth palette image) into the CLUT, picks the texture
    format, then reads the rows bottom up, through an igImageConvert row converter for the
    formats that need one. */
-bool igFileImagePng::vfunc7C(const char* name) {
+bool igFileImagePng::load(const char* name) {
     unsigned int y;
     bool lowDepth = false;
     void* png;
@@ -13048,7 +13048,7 @@ extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 
 /* Loads by file extension: ".tga" or ".TGA" through igTgaLoader (taking name as the image's
    name), ".png" through igFileImagePng (copying the result in). False for any other extension. */
-bool igPsx2Image::vfunc94(const char* name) {
+bool igPsx2Image::loadFile(const char* name) {
     bool result = false;
     const char* extension = func_001A4290(name);
     if (extension && (!strcmp(extension, D_00435698) || !strcmp(extension, D_004356A0))) {
@@ -13061,7 +13061,7 @@ bool igPsx2Image::vfunc94(const char* name) {
     }
     if (extension && (!strcmp(extension, D_004356A8) || !strcmp(extension, D_004356B0))) {
         igRef<igFileImagePng> png(igFileImagePng::instantiateFromPool(func_00160E30(this)), igTakeOver);
-        result = png->vfunc7C(name);
+        result = png->load(name);
         if (result) {
             copy(png, true);
         }
@@ -13170,7 +13170,7 @@ void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, u
     setPx(x);
     setPy(y);
     setOrder(order);
-    vfunc74();
+    allocImage();
     memcpy(_pImage, pixels, _imageSize);
 }
 
@@ -17512,7 +17512,7 @@ int igPsx2VisualContext::vfunc20C() {
 }
 
 /* Sets texture entry word 0x04 (read back by slot 0x220) and marks the entry's state changed. */
-void igPsx2VisualContext::vfunc21C(int texture, int on) {
+void igPsx2VisualContext::setTextureMinFilter(int texture, int on) {
     if (((igPsx2TexList*)_pTexList)->at(texture)->_04 == on) {
         D_00472098++;
     }
@@ -17521,7 +17521,7 @@ void igPsx2VisualContext::vfunc21C(int texture, int on) {
 }
 
 /* Sets texture entry word 0x08 (read back by slot 0x228) and marks the entry's state changed. */
-void igPsx2VisualContext::vfunc224(int texture, int on) {
+void igPsx2VisualContext::setTextureMagFilter(int texture, int on) {
     if (((igPsx2TexList*)_pTexList)->at(texture)->_08 == on) {
         D_0047209C++;
     }
@@ -17530,18 +17530,18 @@ void igPsx2VisualContext::vfunc224(int texture, int on) {
 }
 
 /* Returns texture entry word 0x04 (set by slot 0x21C). */
-int igPsx2VisualContext::vfunc220(int texture) {
+int igPsx2VisualContext::getTextureMinFilter(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_04;
 }
 
 /* Returns texture entry word 0x08 (set by slot 0x224). */
-int igPsx2VisualContext::vfunc228(int texture) {
+int igPsx2VisualContext::getTextureMagFilter(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_08;
 }
 
 /* Sets texture entry words 0x0C and 0x10 (read back by slot 0x218) and marks the entry's state
    changed. */
-void igPsx2VisualContext::vfunc214(int texture, int arg1, int arg2) {
+void igPsx2VisualContext::setTextureWrap(int texture, int arg1, int arg2) {
     if (((igPsx2TexList*)_pTexList)->at(texture)->_0C == arg1) {
         D_004720A4++;
     }
@@ -17554,7 +17554,7 @@ void igPsx2VisualContext::vfunc214(int texture, int arg1, int arg2) {
 }
 
 /* Returns texture entry words 0x0C and 0x10 (set by slot 0x214). */
-void igPsx2VisualContext::vfunc218(int texture, int* a, int* b) {
+void igPsx2VisualContext::getTextureWrap(int texture, int* a, int* b) {
     *a = ((igPsx2TexList*)_pTexList)->at(texture)->_0C;
     *b = ((igPsx2TexList*)_pTexList)->at(texture)->_10;
 }

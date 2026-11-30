@@ -161,7 +161,7 @@ s32 effect_list_add_node(void); void effect_list_set_entry(EffectList *list, s32
 
 s32 stage_lights_build_scene(void);
 
-s32 func_003270B0(void); s32 board_cursor_move_by_pad(void); s32 board_cursor_hit_test(void);
+s32 board_cursor_mark_actor(void); s32 board_cursor_move_by_pad(void); s32 board_cursor_hit_test(void);
 igVec4f cell_snap(Actor *actor);
 void board_marker_move_to_actor(s32 id); BoardCell *board_cell_under(Board *board, UnkWorldPos pos); void board_marker_place_entries(s32 index, s32 place);
 s32 board_markers_update(void);   
@@ -411,7 +411,7 @@ void *int_list_pair_delete(void *p, s32 flags) {
 void func_00325090(void) {
 }
 
-/* Does nothing; func_0033A190 calls it. */
+/* Does nothing; entry_chain_set_alpha calls it. */
 void func_003250A0(void) {
 }
 
@@ -1041,7 +1041,7 @@ void board_marker_set_mode(s32 arg0) {
  *   (actor_facing_snap, xform_turn_to_angles), and pos.y becomes 0.4 + 1.25 * the height of the
  *   board cell under pos (cell index -1 when pos is off the board).
  * - No such actor: flags bit 1 cleared and bit 2 set. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_cursor_mark_actor);
 
 /* Moves the board cursor's position (g_board_marker.pos x and z) from the pad, for the cell
  * editors (script_op_edit_cell_heights/ids).
@@ -1323,12 +1323,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", actor_clip_load_step);
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", script_file_load_step);
 
 extern "C" {
-void func_00377E30(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
+void actor_play_clip_object(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void actor_clip_slot_clear(Actor *actor, s32 slot);
 s32 actor_effect_remove(Actor *actor, s32 slot, s32 index);
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 }
-/* Releases clip slot slot of the actor: when it is the current slot (0x11C) calls func_00377E30
+/* Releases clip slot slot of the actor: when it is the current slot (0x11C) calls actor_play_clip_object
  * with the cell at 0x124 (or 0, 0), then stops the slot's effects (actor_effect_remove), clears the clip slot and stops the stage
  * entry chains of id table slot, setting the ids to 0xFF. Slot 0 has one entry, the others 8. */
 #ifdef NON_MATCHING
@@ -1358,9 +1358,9 @@ void actor_clip_release(Actor *actor, s32 slot) {
     }
     if (actor->unk11C.x == slot) {
         if (actor->unk124.x >= 0 && actor->unk124.z >= 0) {
-            func_00377E30(actor, actor->unk124.x, actor->unk124.z, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
+            actor_play_clip_object(actor, actor->unk124.x, actor->unk124.z, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
         } else {
-            func_00377E30(actor, 0, 0, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
+            actor_play_clip_object(actor, 0, 0, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
         }
         actor->unk1D0 = 0;
     }

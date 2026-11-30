@@ -1111,13 +1111,13 @@ Layer2DModel *layer2d_model_init(Layer2DModel *model, u8 *data, s32 *key, u32 fl
     igVisualContext *context = g_scene->context;
     for (i = 0; i < model->textureCount; i++) {
         if (flags & 2) {
-            context->vfunc21C(model->textures[i], 1);
-            context->vfunc224(model->textures[i], 1);
+            context->setTextureMinFilter(model->textures[i], 1);
+            context->setTextureMagFilter(model->textures[i], 1);
         } else {
-            context->vfunc21C(model->textures[i], 0);
-            context->vfunc224(model->textures[i], 0);
+            context->setTextureMinFilter(model->textures[i], 0);
+            context->setTextureMagFilter(model->textures[i], 0);
         }
-        context->vfunc214(model->textures[i], 0, 0);
+        context->setTextureWrap(model->textures[i], 0, 0);
     }
     return model;
 }
@@ -1186,7 +1186,7 @@ void layer2d_model_prefix_textures(Layer2DModel *model, s32 arg1) {
     s32 i;
 
     for (i = 0; i < model->textureCount; i++) {
-        context->vfunc214(model->textures[i], arg1, arg1);
+        context->setTextureWrap(model->textures[i], arg1, arg1);
     }
 }
 #else

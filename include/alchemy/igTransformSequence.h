@@ -21,7 +21,7 @@ public:
     virtual bool vfunc5C(igQuaternionf* q, long time) = 0; /* 0x5C, 0 in the vtable */ /* vtab7 */
     virtual bool vfunc64(igQuaternionf* q, igVec3f* t, long time) = 0; /* 0x64, 0 in the vtable */ /* vtab7 */
     virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand: toolsfix6 */
-    virtual void vfunc70(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand: toolsfix6 */
+    virtual void applyMatrix(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand: toolsfix6 */
     virtual void vfunc7C(); /* 0x7C override; signature from igTransformSource */ /* hand: toolsfix6 */
     virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 key frame set, from vfunc70 */ /* hand: toolsfix4, rename20 */
     virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 key frame get, from vfunc70 */ /* hand: toolsfix4, rename20 */

@@ -63,8 +63,8 @@ typedef struct BattlePlayer {
     /* 0x06 */ u16 gainBound; /* the upper bound of gain (script_op_points_add_actor_gain) */
     /* 0x08 */ s16 unk08; /* set with unk0A by script_op_player_values_set */
     /* 0x0A */ s16 unk0A;
-    /* 0x0C */ u16 unk0C;
-    /* 0x0E */ u8 unk0E;
+    /* 0x0C */ u16 valueLimit;
+    /* 0x0E */ u8 cardLimit;
     /* 0x0F */ u8 unk0F;
     /* 0x10 */ u8 character;
     /* 0x11 */ u8 element;

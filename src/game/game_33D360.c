@@ -227,8 +227,8 @@ static inline void func_0033D8E0_mode(Image2DRect *slot, int on) {
     igVisualContext *context = g_scene->context;
     Texture *tex = slot->texture;
 
-    context->vfunc21C(tex->texture, on);
-    context->vfunc224(tex->texture, on);
+    context->setTextureMinFilter(tex->texture, on);
+    context->setTextureMagFilter(tex->texture, on);
 }
 
 extern "C" {
@@ -392,7 +392,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_blend_colors);
 
 #include "alchemy/igClut.h"
 
-/* A textured quad: four corners, a 0x10-byte block passed to func_00316A20, its CLUT set. */
+/* A textured quad: four corners, a 0x10-byte block passed to vtx_write_textured_points_2d, its CLUT set. */
 typedef struct UnkClutQuad33D {
     /* 0x00 */ u32 flags;
     /* 0x04 */ char pad04[0x14];
@@ -402,7 +402,7 @@ typedef struct UnkClutQuad33D {
 } UnkClutQuad33D;
 
 extern "C" {
-void func_00316A20(void *vertices, u16 start, f32 *uv, f32 *pos, void *arg4, s32 count, s32 arg6, f32 z);
+void vtx_write_textured_points_2d(void *vertices, u16 start, f32 *uv, f32 *pos, void *arg4, s32 count, s32 arg6, f32 z);
 void store_s32(s32 *slot, s32 value);
 void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
 DrawCommand *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags);
@@ -441,7 +441,7 @@ DrawCommand *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     uv[7] = 1.0f;
     pos[6] = quad->corners[3].x;
     pos[7] = quad->corners[3].y;
-    func_00316A20(vertices, start, uv, pos, quad->unk58, 4, 1, quad->corners[0].z);
+    vtx_write_textured_points_2d(vertices, start, uv, pos, quad->unk58, 4, 1, quad->corners[0].z);
     set = quad->cluts;
     if ((set->flags & 6) && clut >= 0 && clut < set->clutCount) {
         igObject *object = ((igObject **)set->cluts->_data)[clut];

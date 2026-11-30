@@ -985,7 +985,7 @@ s32 script_op_424660_35(void) {
  * Steps 0-2: makes eight stage entries of id 0x300A6 per member (stage_entry_create, kept in the
  *   IntList D_00505650) and waits until their scenes are built (scene_is_built).
  * Step 4: puts each member's entries on it, 5 units towards the camera (xform_move_to), with
- *   falling alphas (func_0033A190: (8 - k) * 16 over 120) and sets the timer D_00505658 to 90.
+ *   falling alphas (entry_chain_set_alpha: (8 - k) * 16 over 120) and sets the timer D_00505658 to 90.
  * Step 5: fades the members out (actor_set_alpha to 0 over 30) and works out from the entries'
  *   centre a circle per member (centre D_005056A0, radius D_00505680, start angle D_00505660).
  * Steps 6-8: turns the entries along those circles each frame (g_frame_time), moves the camera

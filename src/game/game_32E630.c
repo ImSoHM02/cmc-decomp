@@ -178,7 +178,7 @@ s32 anim_track_start(AnimTrack *track, s32 index, s64 time, s64 blend);
 bool func_001FF3B0(igAnimationCombiner *combiner, igAnimation *animation, s32 combineMode, s32 transitionMode, s32 status, s32 *priorities, bool nextPriority, s64 blendDuration, f32 startRatio, f32 endRatio, s64 startTime);
 igNodeList *func_00337F00(StageEntry *scene, igRef<igNode> *ref);
 igNodeList *ig_node_list_instantiate_from_pool(s32 arg0);
-void func_00337A60(igNode *node, igNodeList *list, u32 flags);
+void node_tree_find_unlit_sets(igNode *node, igNodeList *list, u32 flags);
 void scene_lighting_off(StageEntry *scene, igNodeList *list);
 s32 attrlist_remove_type(igAttrSet *node, void *meta);
 void attrlist_add_material_mode(igAttrSet *node, s32 mode);
@@ -1043,7 +1043,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333900);
  *   first entry, igSceneInfo to 0x00 (func_001691F0 by the name at 0x38).
  * - The first igActorInfo (unless flag 0x40000000), else igSceneInfo's "_sceneGraph" with the
  *   igAnimationDatabase (func_00333FB0), goes to clip_set_content; the scene graph goes to 0x04
- *   and to func_003347A0.
+ *   and to node_tree_prepare_shaders_blends.
  * - Closes the name (func_00168E40, func_00151C80), puts igFile's proxy back from 0x50, frees the
  *   data when flag 0x10 is set and sets flag 0x100; the job status is D_0042B278. Returns 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_read_infos);
@@ -1063,7 +1063,7 @@ void func_00333FB0(Clip *clip, igObjectRef *ref) {
  *   igSceneInfo goes to 0x00; the first igActorInfo (unless flag 0x40000000), else the
  *   "_sceneGraph" field of igSceneInfo with the igAnimationDatabase stored at 0x10, is handed to
  *   clip_set_content (which sorts the camera paths); the scene graph goes to 0x04 and to
- *   func_003347A0, which prepares its shaders and blend attributes.
+ *   node_tree_prepare_shaders_blends, which prepares its shaders and blend attributes.
  * - Then func_00168E40 and func_00151C80 on the name, igFile's proxy put back from 0x50, the data
  *   at 0x54 freed when flag 0x10 is set, flags 0x14 cleared and 0x100 set; returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_poll_load);
@@ -1077,7 +1077,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_poll_load);
  *   set's igMaterialAttr (attrlist_find_type_inherited) as its counted _linkMaterial, the old
  *   reference released: what node_link_blend_materials does.
  * - Then the children of any igGroup (an igActor too) are walked. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003347A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", node_tree_prepare_shaders_blends);
 
 /* A light's constructor: its position and two colours, an igLightAttr and two
  * igLightStateAttrs. Asm only. */
@@ -1305,7 +1305,7 @@ void scene_unlink(StageEntry *scene) {
  * - Otherwise a new igTransform (ig_transform_instantiate_from_pool) is named "billscale", takes
  *   the billboard's children (group_wrap_children) and is appended to the list.
  * - The children of any igGroup are walked the same way. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003360C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", entry_add_billboard_scales);
 
 /* The scene's built flag (2). */
 u32 scene_is_built(StageEntry *scene) {
@@ -1392,7 +1392,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", stage_entry_update);
  *   unless flags has bit 0x04000000 (the new attribute does not put the set on the list).
  * - An igCompiledGraph has igNode slot 0x74 called (drop what was derived from it).
  * - The children of any igGroup are walked with the same list and flags. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", node_tree_find_unlit_sets);
 
 #ifdef NON_MATCHING
 /* Turns lighting off on each node of a scene's render list: drops the node's lighting-state
@@ -1430,7 +1430,7 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_lighting_off);
 #endif
 
-/* Lists the attribute sets with lighting disabled under the object in `ref` (func_00337A60 with
+/* Lists the attribute sets with lighting disabled under the object in `ref` (node_tree_find_unlit_sets with
  * the scene's flags) and, when there are any, hangs them under the scene's "lighting off" light
  * state sets (scene_lighting_off); when the list's first node is the object itself, `ref` moves
  * on to the object's first parent (igNode's getParent, slot 0x58). Returns the list. */
@@ -1439,7 +1439,7 @@ igNodeList *func_00337F00(StageEntry *scene, igRef<igNode> *ref) {
     igNodeList *list = ig_node_list_instantiate_from_pool(0);
 
     D_00503280 = 1;
-    func_00337A60(ref->_ptr, list, scene->flags);
+    node_tree_find_unlit_sets(ref->_ptr, list, scene->flags);
     if (list->_count != 0) {
         scene_lighting_off(scene, list);
         if (list->get(0) == ref->_ptr) {

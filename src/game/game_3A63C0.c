@@ -130,7 +130,7 @@ extern "C" s32 script_op_entry_scale_xz(void) {
     return 1;
 }
 
-/* Script opcode: two func_0033A190 calls (the alpha setter board_set_alpha uses) on stage entry
+/* Script opcode: two entry_chain_set_alpha calls (the alpha setter board_set_alpha uses) on stage entry
  * op[0] (0xFF: the first of g_board_marker), the first with op[1], the second with op[2] and the
  * 16-bit op[3..4] and op[5..6] (likely a fade's time and mode); 7 operand bytes. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_slot_entry_alpha);
@@ -326,7 +326,7 @@ s32 script_op_4243C0_20(void) {
 
 extern "C" void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 extern "C" void board_marker_move_entries(s32 index, void *pos, s32 arg2, s32 arg3);
-extern "C" s32 func_003270B0(void);
+extern "C" s32 board_cursor_mark_actor(void);
 
 /* Script opcode: moves the marker g_board_marker to the cell of the player in bit 1 of the battle
  * flags (operand 0) or of the other player. */
@@ -348,7 +348,7 @@ extern "C" s32 script_op_marker_to_player_cell(void) {
     }
     board_marker_move_to_cell(&g_board_marker, g_battle_state.vars.unk18B[side], g_battle_state.vars.unk18D[side]);
     board_marker_move_entries(-1, &g_board_marker.pos, 0, 0);
-    func_003270B0();
+    board_cursor_mark_actor();
     g_script_data.pos++;
     return 1;
 }

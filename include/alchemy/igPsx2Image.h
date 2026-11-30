@@ -23,7 +23,7 @@ public:
     virtual void copy(igImage* other, bool flag); /* 0x54 override; signature from igImage (func_001B7080) */ /* hand: alch34 */
     virtual bool vfuncAC(); /* 0xAC override; signature from igImage */ /* hand: alch8 */
     virtual bool vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source); /* A0: func_001B70C0 (vtab2) */ /* hand: alch322 */
-    virtual bool vfunc94(const char* name); /* 94: func_001B7340 (vtab2); TGA through igTgaLoader, PNG through igFileImagePng */ /* hand: sig14 */
+    virtual bool loadFile(const char* name); /* 94: func_001B7340 (vtab2); TGA through igTgaLoader, PNG through igFileImagePng */ /* hand: sig14 */
     virtual bool vfunc98(igFile* file); /* 98: func_001B75D0 (vtab2) */ /* hand: sig14 */
     virtual int vfunc9C(igFile* file); /* 9C: func_001B7790 (vtab2) */ /* hand: sig14 */
     virtual bool vfuncA8(igFile* file); /* A8: func_001B79C0 (vtab2) */ /* hand: rename24 */

@@ -96,7 +96,7 @@ void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
 s32 snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
-void func_00377E30(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
+void actor_play_clip_object(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
 s32 battle_side_start_script(void *self, u8 a, u8 b);
@@ -107,7 +107,7 @@ s32 script_op_ring_text(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
 
-void func_00378090(Actor *actor);
+void actor_play_next_clip_object(Actor *actor);
 void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear);
 s32 script_op_side_sync_menu(void);
 s32 script_op_turn_timer_reset(void);
@@ -156,23 +156,23 @@ s32 script_op_turn_order_page_set(void);
 }
 
 /* Per-frame actor step (from actors_update): when the actor has a next clip object (slot and index
- * at unk124, both 0 or more) other than the one playing (unk11C, which func_00377E30 sets) and its
- * stage entry's track has ended, plays it with func_00377E30 (mode 0, range end 3). The x/z
+ * at unk124, both 0 or more) other than the one playing (unk11C, which actor_play_clip_object sets) and its
+ * stage entry's track has ended, plays it with actor_play_clip_object (mode 0, range end 3). The x/z
  * names of the two pairs come from an earlier cell reading; they hold a clip slot and index. */
 #ifdef NON_MATCHING
-void func_00378090(Actor *actor) {
+void actor_play_next_clip_object(Actor *actor) {
     s32 x = actor->unk124.x;
     if (x >= 0) {
         s32 z = actor->unk124.z;
         if (z >= 0 && (actor->unk11C.x != x || actor->unk11C.z != z)) {
             if (track_check_end(g_stage->entries[actor->entry]->track) != 0) {
-                func_00377E30(actor, actor->unk124.x, actor->unk124.z, 3, 0, 0.0f, -1.0f, 0.0f, -1.0f);
+                actor_play_clip_object(actor, actor->unk124.x, actor->unk124.z, 3, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             }
         }
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378090);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", actor_play_next_clip_object);
 #endif
 
 /* Sets up the list on side record `side` (optionally cleared first): entry count, rows and
@@ -1125,9 +1125,9 @@ extern "C" {
 void actor_set_level(Actor *actor, s32 level);
 void actor_set_card(Actor *actor, s32 id, s32 arg2);
 extern u8 g_battle_player;
-s32 func_0037C660(void);
+s32 battle_items_any_within_value_limit(void);
 }
-/* A 6-byte row of the table at D_00424160, one per vars.unk149; func_0037C660 reads the u16 at
+/* A 6-byte row of the table at D_00424160, one per vars.unk149; battle_items_any_within_value_limit reads the u16 at
  * +6 of the row (the first field of the next). The rows really start at D_00424166: the value
  * limit, the points bound and the card count limit script_op_stage_values_load loads. */
 typedef struct UnkStageLimit {
@@ -1138,7 +1138,7 @@ typedef struct UnkStageLimit {
 extern "C" UnkStageLimit D_00424160[];
 
 #ifdef NON_MATCHING
-s32 func_0037C660(void) {
+s32 battle_items_any_within_value_limit(void) {
     TempActor tmp;
     s32 i;
     s32 side;
@@ -1165,7 +1165,7 @@ s32 func_0037C660(void) {
                     if (actor->value < min) {
                         min = actor->value;
                     }
-                    if (g_battle_state.players[0].unk0C >= min) {
+                    if (g_battle_state.players[0].valueLimit >= min) {
                         found = 1;
                         break;
                     }
@@ -1195,7 +1195,7 @@ s32 func_0037C660(void) {
     return found != 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037C660);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", battle_items_any_within_value_limit);
 #endif
 
 /* Script opcode (pointer at 0x00415B90 in an opcode table): runs sub-opcode args[0] of

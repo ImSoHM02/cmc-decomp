@@ -54,7 +54,7 @@ void actor_clip_slot_clear(Actor *actor, s32 index);
 s32 stage_entry_stop(Stage *stage, s32 id);
 void __dt__7IntNodeFv(void *object, s32 arg1);
 IntList *__ct__7IntListFv(void *ref);
-void func_00378090(Actor *actor);
+void actor_play_next_clip_object(Actor *actor);
 void actor_sync_entry(Actor *actor);
 void board_actors_frame_update(void);
 s32 xform_is_animating(Actor *actor);
@@ -879,7 +879,7 @@ s32 func_0032E430(void) {
 }
 
 /* Per-frame update of the actors: the float (actors_update_float), then for each active actor that
- * is not frozen (0x8000) func_00378090, the copy of the transform to 0x80 and actor_sync_entry;
+ * is not frozen (0x8000) actor_play_next_clip_object, the copy of the transform to 0x80 and actor_sync_entry;
  * then board_actors_frame_update when there is a board. */
 #ifdef NON_MATCHING
 void actors_update(void) {
@@ -890,7 +890,7 @@ void actors_update(void) {
     for (i = 0; i < 32; i++) {
         actor = &g_board_actors[i];
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
-            func_00378090(actor);
+            actor_play_next_clip_object(actor);
             actor->prev = actor->cur;
             actor->prev.flags |= 3;
             actor_sync_entry(actor);

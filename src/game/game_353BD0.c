@@ -904,14 +904,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", shop_put_arrows);
 s32 func_003575E0(MsgBuf *pkt) {
     s32 value;
     shop_put_cursor(pkt, 0);
-    value = g_battle_state.players[0].unk0C;
+    value = g_battle_state.players[0].valueLimit;
     if (value < 0x3E8) {
         pkt->data[pkt->writePos++] = 0;
-        msg_buf_put_number(pkt, 6, g_battle_state.players[0].unk0C, 3);
+        msg_buf_put_number(pkt, 6, g_battle_state.players[0].valueLimit, 3);
     } else {
         pkt->data[pkt->writePos++] = 1;
     }
-    shop_put_arrows(pkt, 0, g_battle_state.players[0].unk0C);
+    shop_put_arrows(pkt, 0, g_battle_state.players[0].valueLimit);
     if (g_actor_set.menu.values[2] == 1) {
         if (g_actor_set.menu.values[0] == 0) {
             pkt->data[pkt->writePos++] = 0;
@@ -957,8 +957,8 @@ s32 func_00357730(MsgBuf *pkt) {
  * Returns 1. */
 s32 func_00357840(MsgBuf *pkt) {
     shop_put_cursor(pkt, 2);
-    msg_buf_put_number(pkt, 6, g_battle_state.players[0].unk0E, 3);
-    shop_put_arrows(pkt, 2, g_battle_state.players[0].unk0E);
+    msg_buf_put_number(pkt, 6, g_battle_state.players[0].cardLimit, 3);
+    shop_put_arrows(pkt, 2, g_battle_state.players[0].cardLimit);
     if (g_actor_set.menu.values[2] == 1) {
         if (g_actor_set.menu.values[0] == 2) {
             pkt->data[pkt->writePos++] = 0;

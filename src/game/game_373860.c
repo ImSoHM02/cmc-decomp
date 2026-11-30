@@ -62,7 +62,7 @@ void anim2d_step_keys(Anim2D *item);
 void anim2d_step_groups(Anim2D *item);
 void anim2d_update_battle_obj(Anim2D *item);
 void entry_chain_set_color(void *entry);
-void func_0033A190(void *entry, s32 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_alpha(void *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_00373860(Anim2D *item, s32 on);
 s32 anim2d_file_queue_alloc(void);
 void actor_set_flags(Actor *actor, u32 mask, s32 mode);
@@ -1043,16 +1043,16 @@ extern "C" f32 *func_00377B90(Actor *actor) {
     return &actor->unkE8.x;
 }
 
-/* func_0033A190 on the actor's stage entry: alpha and two more operands
+/* entry_chain_set_alpha on the actor's stage entry: alpha and two more operands
  * (script_op_actor_set_alpha). */
 void actor_set_alpha(Actor *actor, s32 alpha, s32 arg2, s32 arg3) {
-    func_0033A190(g_stage->entries[actor->entry], alpha, arg2, arg3);
+    entry_chain_set_alpha(g_stage->entries[actor->entry], alpha, arg2, arg3);
 }
 
-/* func_0033A190 on the actor's stage entry twice: alpha `first`, then `alpha` with b and c. */
+/* entry_chain_set_alpha on the actor's stage entry twice: alpha `first`, then `alpha` with b and c. */
 extern "C" void actor_fade_alpha(Actor *actor, s32 first, s32 alpha, s32 b, s32 c) {
-    func_0033A190(g_stage->entries[actor->entry], first, 0, 0);
-    func_0033A190(g_stage->entries[actor->entry], alpha, b, c);
+    entry_chain_set_alpha(g_stage->entries[actor->entry], first, 0, 0);
+    entry_chain_set_alpha(g_stage->entries[actor->entry], alpha, b, c);
 }
 
 /* entry_chain_set_color on the actor's stage entry. */
@@ -1108,4 +1108,4 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", actor_clip_slot_clear);
  *   taken from the fallback when it is negative and the fallback is not.
  * script_op_actor_add, script_op_actor_state and the board handlers call it (mostly as slot 0,
  * index 0); game_3239B0 plays the pair kept at actor 0x124 with it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377E30);
+INCLUDE_ASM("asm/nonmatchings/game/game_373860", actor_play_clip_object);

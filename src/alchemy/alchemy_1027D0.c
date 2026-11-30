@@ -5279,7 +5279,7 @@ void igGeometryAttr1_5::readFromContext(igVisualContext* context) {
 
 /* Slot 0x78: creates the vertex array in the attribute's pool when there is none, then hands the
    format, count, access and context to its slot 0x58. */
-int igGeometryAttr1_5::vfunc78(unsigned int* format, int count, int access, igVisualContext* context) {
+int igGeometryAttr1_5::configureVertexArray(unsigned int* format, int count, int access, igVisualContext* context) {
     if (_vertexArray == NULL) {
         _vertexArray = igVertexArray::instantiateFromPool(func_00160E30(this));
         igRef<igVertexArray>::release(_vertexArray);
@@ -5534,7 +5534,7 @@ extern "C" void func_001D9A70(igMatrix44f* matrix);
 /* Transforms the positions by the matrix (one call when they are packed, else one per vertex
    through the lock's stride), then normals and the components 7 and 8 by its inverse
    transpose. */
-void igGeometryAttr1_5::vfunc7C(const igMatrix44f* matrix) {
+void igGeometryAttr1_5::applyMatrix(const igMatrix44f* matrix) {
     unsigned char* data;
     unsigned int i;
     unsigned int format;

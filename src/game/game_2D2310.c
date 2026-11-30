@@ -65,7 +65,7 @@ s32 actor_find_free(s32 start);
 u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 s32 actor_set_clip(StageEntry *entry, s32 anim);
-void func_00377E30(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
+void actor_play_clip_object(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
 
 extern ShakeAngles g_actor_shake_angles;
@@ -76,7 +76,7 @@ s32 actor_step_to_free_cell(u8 slot, f32 range);
 s32 script_jump_switch(s32 n);
 extern u16 D_00486652;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
-s32 func_003270B0(void);
+s32 board_cursor_mark_actor(void);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 IntList *__ct__7IntListFv(void *list);
 void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
@@ -319,7 +319,7 @@ s32 script_op_actors_spawn_from_file(void) {
             actor_spawn(base + g_spawn_index, g_spawn_entry, flags);
             actor_set_clip(g_stage->entries[g_spawn_entry], 6);
             actor_set_clip(g_stage->entries[g_spawn_entry], -1);
-            func_00377E30(&g_board_actors[base + g_spawn_index], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
+            actor_play_clip_object(&g_board_actors[base + g_spawn_index], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             g_script_data.step = 2;
             g_spawn_index++;
         }
@@ -451,7 +451,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_2);
 /* Script opcode, run in steps: moves the current actor (g_current_actor) in an arc
  * to a cell, the cursor cell when its operand byte is 0, else the cell in D_005098F1/D_005098F2;
  * at the end restores the camera state and skips the operand (returns 0x81).
- * 0: start and target positions and cell heights; func_00362940 fills D_00493748-D_00493760
+ * 0: start and target positions and cell heights; board_move_path_steep_ends fills D_00493748-D_00493760
  *   for the actor's move pattern.
  * 4: camera state 0x10, actor flag 0x4000, the landing kind from board_cell_kind; with bit 0 of
  *   D_00493748 the top of the arc is 10 above 1.25 * (start height + D_00493750).
@@ -483,7 +483,7 @@ s32 script_op_actor_turn_by_pad(void) {
     pos[1] = actor->cur.pos.y;
     pos[2] = actor->cur.pos.z;
     func_0032D640(g_actor_selection.current, pos, 3.141592f * (angle - angle % 90) / 180.0f);
-    func_003270B0();
+    board_cursor_mark_actor();
     return 0x81;
 }
 #else
@@ -683,7 +683,7 @@ s32 script_op_415750_15(void) {
                 idle = actor->unk11C.z == 0;
             }
             if (idle) {
-                func_00377E30(actor, 0, 0, 0xF, 0, 0.0f, -1.0f, 0.0f, -1.0f);
+                actor_play_clip_object(actor, 0, 0, 0xF, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             }
             g_script_data.step = 11;
         } else if (D_00486652 & 0x300) {
@@ -990,7 +990,7 @@ s32 script_op_actor_clone(void) {
             dst->unk1FA = (u8)srcSlot;
             actor_set_clip(g_stage->entries[clip], 6);
             actor_set_clip(g_stage->entries[clip], -1);
-            func_00377E30(dst, 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
+            actor_play_clip_object(dst, 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             dst->unk124.x = 0;
             dst->unk124.z = 0;
             g_battle_state.cards[(u8)made].unk8 = id;
@@ -1854,8 +1854,8 @@ s32 script_op_item_list_toggle(void) {
             count++;
         }
     }
-    if (count < g_battle_state.players[side].unk0E) {
-        if (g_battle_state.players[side].unk0C < total) {
+    if (count < g_battle_state.players[side].cardLimit) {
+        if (g_battle_state.players[side].valueLimit < total) {
             g_script_data.pos += (s16)((op[1] << 8) | op[0]);
             __dt__7IntListFv(list, -1);
         } else if (item->unk0_14) {
@@ -1864,7 +1864,7 @@ s32 script_op_item_list_toggle(void) {
             __dt__7IntListFv(list, -1);
         } else {
             item->flag1 = 1;
-            if (count + 1 == g_battle_state.players[side].unk0E) {
+            if (count + 1 == g_battle_state.players[side].cardLimit) {
                 g_script_data.pos += (s16)((op[5] << 8) | op[4]);
                 g_script_data.pos += 4;
                 __dt__7IntListFv(list, -1);

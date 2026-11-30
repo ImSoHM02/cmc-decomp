@@ -61,7 +61,7 @@ public:
     int findSorted(T* const* item) {
         return igTDataList<igObject*>::findSorted(*item);
     }
-    /* hand: alch417. Appends item, growing the list by one (igSorter::vfunc54's display-list
+    /* hand: alch417. Appends item, growing the list by one (igSorter::createOutput's display-list
        appends; the count is read through the accessor, as igShortList::append). */
     void append(T* item) {
         int n = getCount();

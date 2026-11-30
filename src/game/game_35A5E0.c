@@ -192,7 +192,7 @@ void func_00338EA0(StageEntry *entry, s32 on);
 void actor_show_part(StageEntry *entry, s32 arg1);
 void actor_hide_part(StageEntry *entry, s32 arg1);
 void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 arg2, s32 arg3);
-void func_0033A190(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_alpha(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
 void entry_chain_set_rgb(StageEntry *entry, s32 arg1, s32 arg2, s32 arg3);
 
 }
@@ -384,7 +384,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_update);
  *   beyond the camera to the cursor cell's point (2.0 above the cell) tested against the entry's
  *   box at 0x14C (func_001D9780). A marked entry also marks the entries of its list at 0x16C.
  *   Game flag 0x442 turns the marking off.
- * - Every "_O" entry (flag 0x80000, byte 0xFE set) then fades by func_0033A190: marked (or all
+ * - Every "_O" entry (flag 0x80000, byte 0xFE set) then fades by entry_chain_set_alpha: marked (or all
  *   with game flag 0x4A5) to alpha 0, the rest back to 0x80, over its distance * 15 / 128 (0 when
  *   board flag 0x40000 asks for at once). Board flag 0x40000 is cleared at the end. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_fade_cursor_blockers);
@@ -819,11 +819,11 @@ void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3) {
     s32 i;
 
     if (board->entrySlot >= 0) {
-        func_0033A190(Stage_entry(board->entrySlot), alpha, arg2, arg3);
+        entry_chain_set_alpha(Stage_entry(board->entrySlot), alpha, arg2, arg3);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_0033A190(Stage_entry(board->entrySlots[i]), alpha, arg2, arg3);
+            entry_chain_set_alpha(Stage_entry(board->entrySlots[i]), alpha, arg2, arg3);
         }
     }
 }
@@ -853,7 +853,7 @@ void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 arg3, s32 
 /* Sets the alpha of the entry the board made at `i`. */
 void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4) {
     if (Board_isValid(board, i)) {
-        func_0033A190(Stage_entry(board->entrySlots[i]), alpha, arg3, arg4);
+        entry_chain_set_alpha(Stage_entry(board->entrySlots[i]), alpha, arg3, arg4);
     }
 }
 
@@ -1207,7 +1207,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_mark_move_range);
  * pattern (g_range_patterns[actor 0x152], dz turned for an owner other than 0) that board_mark_move_range left in
  * the cells: the step at cell byte 0x06 and the step it continues at 0x08 (0xFF for the first),
  * with the heights from cell byte 0x0C. script_op_actor_move_to_cell calls it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00362940);
+INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_move_path_steep_ends);
 
 /* Marks the cells the actor can attack with cell flag 0x10: the same walk as board_mark_move_range
  * over its attack pattern (g_range_patterns[actor 0x153]). Called through board_attack_range_update. */

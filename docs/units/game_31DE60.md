@@ -145,9 +145,9 @@ Called from 1 function in other units (game_2B7750). Calls [`unit_wave_init`](#u
 
 `0x31EC60`, 896 bytes, asm.
 
-Draws a wave unit (draw type 1) as a triangle strip of width + 1 columns, each moved by amplitude * sin(phase + i * span / (n - 1)) (block 0x08, 0x0C, 0x04): two temporary arrays of positions and texture coordinates go to the scene vertices with the unit colours (func_00316A20), then a strip command is appended to the list of the unit layer. Asm only (hard-functions row).
+Draws a wave unit (draw type 1) as a triangle strip of width + 1 columns, each moved by amplitude * sin(phase + i * span / (n - 1)) (block 0x08, 0x0C, 0x04): two temporary arrays of positions and texture coordinates go to the scene vertices with the unit colours (vtx_write_textured_points_2d), then a strip command is appended to the list of the unit layer. Asm only (hard-functions row).
 
-Called by [`scene_draw_object_lists`](#scene_draw_object_lists). Calls [`scene_list_append`](#scene_list_append); in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), [`func_00316A20`](game_312140.md#func_00316a20).
+Called by [`scene_draw_object_lists`](#scene_draw_object_lists). Calls [`scene_list_append`](#scene_list_append); in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), [`vtx_write_textured_points_2d`](game_312140.md#vtx_write_textured_points_2d).
 
 ### `unit_wave_init`
 

@@ -601,7 +601,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_color);
  * lists at 0x11C it also calls func_003250A0 (empty) with alpha / 128. The first two entries
  * are written out; from the third on it goes through track_set_alpha and calls itself on the
  * next (entry_link_next). Fades of actors, boards and markers call it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_alpha);
 
 /* entry_chain_set_color without the alpha: sets the red, green and blue of stage entry `entry`
  * and of every entry after it in its chain (next, 0x128), each scaled by the entry's bytes
@@ -1552,9 +1552,9 @@ extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF *rect
     texture = slot->texture;
     g_scene->context->loadTexture(texture, image);
     context = g_scene->context;
-    context->vfunc21C(slot->texture, 0);
-    context->vfunc224(slot->texture, 0);
-    context->vfunc214(slot->texture, 0, 0);
+    context->setTextureMinFilter(slot->texture, 0);
+    context->setTextureMagFilter(slot->texture, 0);
+    context->setTextureWrap(slot->texture, 0, 0);
 }
 
 extern "C" {

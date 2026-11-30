@@ -37,7 +37,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_camera_turn_corner` | across a call; stack stores | fine | Exclusive paths; the y load is overwritten, and the corner constants are stored once the branch is taken. Same bits. |
 | `script_op_camera_store_var` | across a call; `?loop`; `f0` | fine | `unk84` is read in the other case of the switch. |
 | `script_op_sound_stop` | across a call | fine | `op[3]` is read only on the other path; the call breaks out of the loop. |
-| `script_op_board_slot_wait` | leftover `a1` | fine | `track_check_end` takes one argument and its callers leave `a1` unset (`script_op_entry_track_wait`, `func_00378090`). |
+| `script_op_board_slot_wait` | leftover `a1` | fine | `track_check_end` takes one argument and its callers leave `a1` unset (`script_op_entry_track_wait`, `actor_play_next_clip_object`). |
 | `cam_anim_step` | one more read of `flags` | fine | Ours duplicates `lw v1,0(s0)` into both arms of the merge; each path reads it once. |
 | `script_op_item_list_sort` | loop; mask; compare 4 | fine | The mask is on a 9-bit field; case 4 merges with `default` in ours. All six calls checked. |
 | `removeDataPump__14igDataPumpInfoFP10igDataPump` | leftover `a2`, `a3` | fine | `ig_object_release` is a release: `this` only, its one virtual is the meta getter. |

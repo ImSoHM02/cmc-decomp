@@ -478,7 +478,7 @@ extern igVertexArray* D_00474018; /* hand: alch87. The vertex array func_0023108
 extern igVertexArray* D_0047401C; /* hand: alch87. The vertex array func_00231080 reads the second index from */
 extern igIntList* D_00474020; /* hand: alch87. The vertex index list func_00231760 maps its keys through */
 extern "C" int func_00231080(const int* a, const int* b); /* hand: alch87. Compares two vertices attribute by attribute */
-extern igRenderPackageList* D_00473FB8; /* hand: alch84. The list igSorter::vfunc54 sorts */
+extern igRenderPackageList* D_00473FB8; /* hand: alch84. The list igSorter::createOutput sorts */
 extern bool g_use_scratchpad_for_traversal; /* hand: alch84. The "useScratchPadForTraversal" registry flag */
 extern "C" char D_0042F108[]; /* "" for an unnamed track (hand: alch81) */
 
@@ -12420,7 +12420,7 @@ void igCommonTraversal::tearDown() {
 
 /* Returns the sorter's display list for the traversal's attribute stacks (sorter slot 0x54). */
 igDisplayListAttr* igCommonTraversal::vfunc70() {
-    return _sorter->vfunc54(_attrStack);
+    return _sorter->createOutput(_attrStack);
 }
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
@@ -12467,7 +12467,7 @@ extern "C" void func_002078B0(igCommonTraversal* traversal, igAttrDefaultManager
 /* hand: alch370. Sets the visual context; with none, holds new generic default and capability
    managers, else creates the managers still missing for that context; hands changed managers
    to the attribute stack (func_002078B0). */
-void igCommonTraversal::vfunc68(igVisualContext* context) {
+void igCommonTraversal::setVisualContext(igVisualContext* context) {
     bool changed;
     _vc = context;
     changed = false;
@@ -14966,7 +14966,7 @@ extern "C" igCompiledGraph::igCompileError func_0020EA50(igCompiledGraph* graph,
         graph->vfunc74();
     }
     igCompileTraversal* traversal = igCompileTraversal::instantiateFromPool(NULL);
-    traversal->vfunc68(context);
+    traversal->setVisualContext(context);
     graph->_matOptStateAttr = (igMatrixOptStateAttr*)func_00160A90(traversal->_matrixOptimization, 0);
     igObjectRef::release(graph->_matOptStateAttr);
     igMatrix44f m;
@@ -16132,7 +16132,7 @@ void igGeometry::applyMatrix(const igMatrix44f* m) {
             igGeometryAttr* attr = (igGeometryAttr*)item;
             unsigned char kind = (*attr->_vertexArray->getVertexFormat() & 0xF0) >> 4;
             if (!kind) {
-                attr->vfunc7C(m);
+                attr->applyMatrix(m);
             }
         }
     }
@@ -18604,7 +18604,7 @@ extern "C" void func_002234B0(UnkTransformNode* node) {
         image->setPx(1);
         image->setPy(1);
         image->setFormat(IG_GFX_TEXTURE_FORMAT_RGB_888_24);
-        image->vfunc74();
+        image->allocImage();
         unsigned char* pixels = image->_pImage;
         pixels[0] = 0xFF;
         pixels[1] = 0xFF;
@@ -19027,7 +19027,7 @@ extern "C" igRef<igGeometryAttr> func_00224B80() {
     igNewRef<igGeometryAttr> attr(NULL);
     unsigned int format = 0;
     format |= 1;
-    attr->vfunc78(&format, 6, 0, NULL);
+    attr->configureVertexArray(&format, 6, 0, NULL);
     attr->setPrimitives(IG_GFX_DRAW_TRIANGLES, 2, 0);
     igVec3f verts[6];
     verts[0].set(-1.0f, -1.0f, 0.0f);
@@ -20191,7 +20191,7 @@ extern "C" void func_00228D00(igSorter* sorter);
 extern "C" void func_00228DB0(igSorter* sorter);
 extern "C" void func_002281E0(igSorter* sorter, igRenderPackageList* packages, igIntList* indices,
                               igDisplayListAttr* attrs, igAttrStackManager* manager);
-igDisplayListAttr* igSorter::vfunc54(igAttrStackManager* attrStack) {
+igDisplayListAttr* igSorter::createOutput(igAttrStackManager* attrStack) {
     if (_outputCreated) {
         return _dlist;
     }
@@ -20312,7 +20312,7 @@ igDisplayListAttr* igSorter::vfunc54(igAttrStackManager* attrStack) {
     return _dlist;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__8igSorterFP18igAttrStackManager);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", createOutput__8igSorterFP18igAttrStackManager);
 #endif
 
 /* Appends the sorter's light attributes and first attributes to its display list contents. */
@@ -20670,12 +20670,12 @@ void igTransform::applyMatrix(const igMatrix44f* m) {
     if (!_transformInput) {
         func_001D9B90(&_m, &_m, m);
     } else {
-        _transformInput->vfunc70(m);
+        _transformInput->applyMatrix(m);
     }
 }
 
 /* Base body of slot 0x70 (take a matrix from the transform it drives): ignores it. */
-void igTransformSource::vfunc70(const igMatrix44f* m) {
+void igTransformSource::applyMatrix(const igMatrix44f* m) {
 }
 
 /* Returns the default flag bits of a new transform: 2. */
@@ -20756,7 +20756,7 @@ bool igTransformSequence::vfunc6C() {
 }
 
 /* Applies m to every key frame and clears the centre of rotation. */
-void igTransformSequence::vfunc70(const igMatrix44f* m) {
+void igTransformSequence::applyMatrix(const igMatrix44f* m) {
     int count = vfunc94();
     for (int i = 0; i < count; i++) {
         igMatrix44f key;
@@ -22425,7 +22425,7 @@ void igVertexArrayHelper::vfuncA8(igGeometryAttr* source, int count) {
     igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
     attr->setPrimitives(IG_GFX_DRAW_TRIANGLES, count, 0);
     unsigned int* format = source->_vertexArray->getVertexFormat();
-    attr->vfunc78(format, count * 3, 0, NULL);
+    attr->configureVertexArray(format, count * 3, 0, NULL);
     vfunc6C(attr, source, 0);
 }
 
@@ -22440,7 +22440,7 @@ void igVertexArrayHelper::vfunc98(igGeometryAttr* attr, unsigned int index, floa
         unsigned int format = *attr->_vertexArray->getVertexFormat();
         igRef<igGeometryAttr> newAttr(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
         newAttr->setPrimitives(IG_GFX_DRAW_TRIANGLES, 0, 0);
-        newAttr->vfunc78(&format, 0, 0, 0);
+        newAttr->configureVertexArray(&format, 0, 0, 0);
         igRef<igUnsignedIntList> list(igUnsignedIntList::instantiateFromPool(func_00160E30(this)), igTakeOver);
         unsigned int numTris = numVerts / 3;
         list->setCount(numTris, 4);
@@ -23539,7 +23539,7 @@ igMetaObject* igFrustCullTraversal::getMeta() {
 }
 
 /* Sets the traversal's sorter (a counted reference). */
-void igCommonTraversal::vfunc6C(igSorter* sorter) {
+void igCommonTraversal::setSorter(igSorter* sorter) {
     _sorter = sorter;
 }
 

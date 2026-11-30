@@ -351,7 +351,7 @@ UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit) {
 /* Draws a wave unit (draw type 1) as a triangle strip of width + 1 columns, each moved by
  * amplitude * sin(phase + i * span / (n - 1)) (block 0x08, 0x0C, 0x04): two temporary arrays of
  * positions and texture coordinates go to the scene vertices with the unit colours
- * (func_00316A20), then a strip command is appended to the list of the unit layer. Asm only
+ * (vtx_write_textured_points_2d), then a strip command is appended to the list of the unit layer. Asm only
  * (hard-functions row). */
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", layer2d_draw_wave_unit);
 
@@ -875,7 +875,7 @@ void scene_create_traversals(Scene *scene) {
                 igObjectRef::release(scene->attrs[i]._ptr);
             }
             scene->attrs[i]._ptr = igFrustCullTraversal::instantiateFromPool(pool);
-            scene->attrs[i]->vfunc68(scene->context);
+            scene->attrs[i]->setVisualContext(scene->context);
             ig_frust_cull_traversal_set_outer_frust_cull_scale(scene->attrs[i], 1.2f);
             ig_frust_cull_traversal_set_outer_scissor_window_scale(scene->attrs[i], 1.2f);
             scene->attrs[i]->_modeMask |= 0x200;

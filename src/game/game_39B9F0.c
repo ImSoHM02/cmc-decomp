@@ -149,7 +149,7 @@ s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 sc
 s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);  
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
 s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
-void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
+void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
 igRef<igObject> board_actor_squares_create(s32 mode); void board_top_view_enter(void); void board_top_view_leave(void);
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9);
@@ -614,11 +614,11 @@ s32 script_op_pad_edit_player(void) {
     } else if (D_00486652 & 0x20) {
         switch (side->cursor) {
         case 0:
-            g_battle_state.players[0].unk0E += (step & 0xFF);
-            if (g_battle_state.players[0].unk0E > 15) {
-                g_battle_state.players[0].unk0E = 15;
+            g_battle_state.players[0].cardLimit += (step & 0xFF);
+            if (g_battle_state.players[0].cardLimit > 15) {
+                g_battle_state.players[0].cardLimit = 15;
             }
-            g_battle_state.players[1].unk0E = g_battle_state.players[0].unk0E;
+            g_battle_state.players[1].cardLimit = g_battle_state.players[0].cardLimit;
             break;
         case 1:
             g_battle_state.players[0].pointsBound += (step & 0xFFFF);
@@ -628,11 +628,11 @@ s32 script_op_pad_edit_player(void) {
             g_battle_state.players[1].pointsBound = g_battle_state.players[0].pointsBound;
             break;
         case 2:
-            g_battle_state.players[0].unk0C += (step & 0xFFFF);
-            if (g_battle_state.players[0].unk0C > 999) {
-                g_battle_state.players[0].unk0C = 15;
+            g_battle_state.players[0].valueLimit += (step & 0xFFFF);
+            if (g_battle_state.players[0].valueLimit > 999) {
+                g_battle_state.players[0].valueLimit = 15;
             }
-            g_battle_state.players[1].unk0C = g_battle_state.players[0].unk0C;
+            g_battle_state.players[1].valueLimit = g_battle_state.players[0].valueLimit;
             break;
         }
         battle_obj_load_msg(obj);
@@ -640,12 +640,12 @@ s32 script_op_pad_edit_player(void) {
     } else if (D_00486652 & 0x80) {
         switch (side->cursor) {
         case 0:
-            if (g_battle_state.players[0].unk0E >= step) {
-                g_battle_state.players[0].unk0E -= (step & 0xFF);
+            if (g_battle_state.players[0].cardLimit >= step) {
+                g_battle_state.players[0].cardLimit -= (step & 0xFF);
             } else {
-                g_battle_state.players[0].unk0E = 0;
+                g_battle_state.players[0].cardLimit = 0;
             }
-            g_battle_state.players[1].unk0E = g_battle_state.players[0].unk0E;
+            g_battle_state.players[1].cardLimit = g_battle_state.players[0].cardLimit;
             break;
         case 1:
             if (g_battle_state.players[0].pointsBound >= step) {
@@ -656,12 +656,12 @@ s32 script_op_pad_edit_player(void) {
             g_battle_state.players[1].pointsBound = g_battle_state.players[0].pointsBound;
             break;
         case 2:
-            if (g_battle_state.players[0].unk0C >= step) {
-                g_battle_state.players[0].unk0C -= (step & 0xFFFF);
+            if (g_battle_state.players[0].valueLimit >= step) {
+                g_battle_state.players[0].valueLimit -= (step & 0xFFFF);
             } else {
-                g_battle_state.players[0].unk0C = 0;
+                g_battle_state.players[0].valueLimit = 0;
             }
-            g_battle_state.players[1].unk0C = g_battle_state.players[0].unk0C;
+            g_battle_state.players[1].valueLimit = g_battle_state.players[0].valueLimit;
             break;
         }
         battle_obj_load_msg(obj);
@@ -1045,7 +1045,7 @@ void actor_markers_update_alpha(void) {
                         if (!anim_find_in_range((u32)&entry->track->color, (u32)(&entry->track->color + 1))) {
                             ColorRGBA color = entry->track->color;
                             if (color.a > 0) {
-                                func_0033A190(entry, 0, 30, 0);
+                                entry_chain_set_alpha(entry, 0, 30, 0);
                             } else {
                                 stage_entry_stop(g_stage, slot);
                             }
@@ -1055,12 +1055,12 @@ void actor_markers_update_alpha(void) {
                             if (!anim_find_in_range((u32)&entry->track->color, (u32)(&entry->track->color + 1))) {
                                 ColorRGBA color = entry->track->color;
                                 if (color.a > 0) {
-                                    func_0033A190(entry, 0, 30, 0);
+                                    entry_chain_set_alpha(entry, 0, 30, 0);
                                 }
                             }
                         } else {
                             ColorRGBA color = g_stage->entries[actor->entry]->track->color;
-                            func_0033A190(entry, color.a, 0, 0);
+                            entry_chain_set_alpha(entry, color.a, 0, 0);
                         }
                     }
                 }
@@ -1093,7 +1093,7 @@ s32 actor_can_pay_cost(Actor *actor);
 
 /* Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft:
  * - sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000
- *   (func_0033A190, by their colour's alpha byte);
+ *   (entry_chain_set_alpha, by their colour's alpha byte);
  * - with flag 0x43E set, recolours the stage entries of id 3 (and of id 4 when battle var
  *   0x146 is 6) through entry_chain_set_color, white then white with alpha 0 over 30;
  * - with battle var 0x146 at 0x31, board_entry_set_alpha on board groups 3, 4 and 8 over 30;
@@ -1122,7 +1122,7 @@ void board_top_view_enter(void) {
         entry = slot < 0 ? NULL : g_stage->entries[slot];
         if (entry != NULL && (entry->flags & 0x80000)) {
             color = entry->track->color;
-            func_0033A190(entry, 0x80, (0x80 - color.a) * 15 / 128, 0);
+            entry_chain_set_alpha(entry, 0x80, (0x80 - color.a) * 15 / 128, 0);
         }
     }
     if (flag_test(0x43E) != 0) {
@@ -1605,7 +1605,7 @@ s32 func_003A55B0(void) {
  * - step 1: once its scene is built (scene_is_built), turns depth writes off in its igAttrSet
  *   (attrlist_add_depth_write_state) and sets its clip (actor_set_clip); on stage 0x31 (battle var
  *   0x146) also clips six of the board's entrySlots (items 0, 1, 6, 7, 10 and 11)
- *   and fades them to alpha 0 over 20 frames (func_0033A190). */
+ *   and fades them to alpha 0 over 20 frames (entry_chain_set_alpha). */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_board_stage_entry_set);
 
 /* Step 1 of func_003A55B0's table: switches between the board and the stage entry
@@ -1613,7 +1613,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_board_stage_entry_set
  * 3 bytes, returns 1.
  * - 1: saves the board's colours (board_save_colors), puts the entry at g_current_actor
  *   (xform_move_to), shows it and starts its tracks (entry_chain_track_setup), fades it in and
- *   the board out (func_0033A190, board_set_alpha), sets the camera's near plane to 1.0
+ *   the board out (entry_chain_set_alpha, board_set_alpha), sets the camera's near plane to 1.0
  *   (camera_node_set_near), scene_traversal_set_mode2, clips the entry and sets g_board bit 0x10000;
  * - 2: scene traversal modes 1 and 0, hides the board's own entry (entrySlot) and the idCount
  *   entries of entrySlots, keeping in D_005055C8 which were shown (entry byte 0xFE);

@@ -76,9 +76,9 @@ Listed in `jtbl_004243C0`. Calls in other units [`xform_scale_from_to`](game_2AF
 
 `0x3A6600`, 288 bytes, asm.
 
-Script opcode: two func_0033A190 calls (the alpha setter board_set_alpha uses) on stage entry op[0] (0xFF: the first of g_board_marker), the first with op[1], the second with op[2] and the 16-bit op[3..4] and op[5..6] (likely a fade's time and mode); 7 operand bytes.
+Script opcode: two entry_chain_set_alpha calls (the alpha setter board_set_alpha uses) on stage entry op[0] (0xFF: the first of g_board_marker), the first with op[1], the second with op[2] and the 16-bit op[3..4] and op[5..6] (likely a fade's time and mode); 7 operand bytes.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_0033A190`](game_337FF0.md#func_0033a190).
+Listed in `jtbl_004243C0`. Calls in other units [`entry_chain_set_alpha`](game_337FF0.md#entry_chain_set_alpha).
 
 ### `script_op_board_rect_from_grid`
 
@@ -186,7 +186,7 @@ Listed in `jtbl_004243C0`.
 
 Script opcode: moves the marker g_board_marker to the cell of the player in bit 1 of the battle flags (operand 0) or of the other player.
 
-Listed in `jtbl_004243C0`. Calls in other units [`board_marker_move_to_cell`](game_3239B0.md#board_marker_move_to_cell), [`func_003270B0`](game_3239B0.md#func_003270b0), [`board_marker_move_entries`](game_3239B0.md#board_marker_move_entries).
+Listed in `jtbl_004243C0`. Calls in other units [`board_marker_move_to_cell`](game_3239B0.md#board_marker_move_to_cell), [`board_cursor_mark_actor`](game_3239B0.md#board_cursor_mark_actor), [`board_marker_move_entries`](game_3239B0.md#board_marker_move_entries).
 
 ### `script_op_4243C0_22`
 

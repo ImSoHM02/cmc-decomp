@@ -83,7 +83,7 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 u32 scene_is_built(StageEntry *entry);
 void board_attack_range_update(u8 index, s32 mode);
 igRef<igObject> board_attack_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
-void func_00377E30(Actor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
+void actor_play_clip_object(Actor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
 void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
 s32 xform_is_animating(CamNode *node);
 void entry_chain_resume(StageEntry *entry);
@@ -96,7 +96,7 @@ void actor_show(u8 slot, s32 on);
 s32 actor_find_by_owner(s32 owner, s32 start);
 void actor_show_part(StageEntry *entry, u8 part);
 void actor_hide_part(StageEntry *entry, u8 part);
-void func_0033A190(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
+void entry_chain_set_alpha(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
 void __dt__7IntNodeFv(void *node, s32 flags);
 IntList *__ct__7IntListFv(IntList *list);
 IntList *__dt__7IntListFv(IntList *list, s32 flags);
@@ -781,7 +781,7 @@ s32 script_op_board_flagged_alpha(void) {
         StageEntry *entry = Board_entry(g_board, i);
 
         if (entry != NULL && (entry->flags & 0x80000)) {
-            func_0033A190(entry, alpha, arg2, arg3);
+            entry_chain_set_alpha(entry, alpha, arg2, arg3);
         }
     }
     g_script_data.pos += 5;
@@ -1086,7 +1086,7 @@ s32 script_op_actor_add(void) {
             g_battle_state.cards[slot].unk8 = id;
             actor_set_clip(g_stage->entries[g_script_data.regs[7].w], 6);
             actor_set_clip(g_stage->entries[g_script_data.regs[7].w], -1);
-            func_00377E30(&g_board_actors[slot], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
+            actor_play_clip_object(&g_board_actors[slot], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             if (kind == 10) {
                 StageEntry *entry = g_stage->entries[g_script_data.regs[7].w];
                 UnkClipObj *obj = g_stage->clips[entry->clip].ref1C;
@@ -1311,7 +1311,7 @@ s32 script_op_actor_state(void) {
         battle_fit_target_model();
     }
     if (actor->flags & 1) {
-        func_00377E30(actor, state, sub, arg3, arg4, x, y, z, w);
+        actor_play_clip_object(actor, state, sub, arg3, arg4, x, y, z, w);
     }
     return 1;
 }

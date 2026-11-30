@@ -1071,7 +1071,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", vtx_write_points);
  * colors by step (component 2); each part is locked (igVertexArray slot 0x64), written and
  * unlocked only when its array is given. image2d_rect_draw (four vertices), sprite_draw and
  * layer2d_draw_wave_unit call it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316A20);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", vtx_write_textured_points_2d);
 
 #ifdef NON_MATCHING
 /* Writes a rectangle's four corners (rect: two y then two x values) at depth z and four packed colours from start; returns 4, the vertex count. */

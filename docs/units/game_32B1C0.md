@@ -344,9 +344,9 @@ Called from 1 function in other units (game_2CF6A0).
 
 `0x32E440`, 272 bytes, guarded (53.6%).
 
-Per-frame update of the actors: the float (actors_update_float), then for each active actor that is not frozen (0x8000) func_00378090, the copy of the transform to 0x80 and actor_sync_entry; then board_actors_frame_update when there is a board.
+Per-frame update of the actors: the float (actors_update_float), then for each active actor that is not frozen (0x8000) actor_play_next_clip_object, the copy of the transform to 0x80 and actor_sync_entry; then board_actors_frame_update when there is a board.
 
-Called from 1 function in other units (game_2B2C00). Calls [`actors_update_float`](#actors_update_float); in other units [`actor_sync_entry`](game_373860.md#actor_sync_entry), [`func_00378090`](game_378090.md#func_00378090), [`board_actors_frame_update`](game_38C400.md#board_actors_frame_update).
+Called from 1 function in other units (game_2B2C00). Calls [`actors_update_float`](#actors_update_float); in other units [`actor_sync_entry`](game_373860.md#actor_sync_entry), [`actor_play_next_clip_object`](game_378090.md#actor_play_next_clip_object), [`board_actors_frame_update`](game_38C400.md#board_actors_frame_update).
 
 ### `board_actors_destroy`
 

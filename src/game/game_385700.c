@@ -59,7 +59,7 @@ void *memset(void *p, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 s32 file_load_start(s32 a, s32 b, s32 c);
 s32 actor_resolve_code(s32 code, s32 start);
-s32 func_0037C660(void);
+s32 battle_items_any_within_value_limit(void);
 void actor_mask_cells(s64 *set, u8 *range, s32 on);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_script_file_request(void); s32 script_op_script_file_run(void); s32 script_op_attack_set_damage(void); s32 script_op_attack_apply_damage(void);
@@ -1492,11 +1492,11 @@ s32 script_op_jump_unless_free_parts(void) {
     return 1;
 }
 
-/* Jumps by op[0..1] when game flags 0x445.. do not read 2 and func_0037C660 returns 0. */
+/* Jumps by op[0..1] when game flags 0x445.. do not read 2 and battle_items_any_within_value_limit returns 0. */
 s32 script_op_4594B0_76(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if (flag_get_number(0x445, 2) != 2 && func_0037C660() == 0) {
+    if (flag_get_number(0x445, 2) != 2 && battle_items_any_within_value_limit() == 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {

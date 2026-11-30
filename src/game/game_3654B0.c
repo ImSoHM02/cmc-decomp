@@ -126,7 +126,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_make_border);
 
 /* For each of the 32 used board actors (g_board_actors) with a second stage entry (actor +0x204), puts that entry
  * at the actor, 0.2 above the cell under it (1.25 per height step); hides it on the board marker's cell and over
- * cells whose tile kind is set, and passes func_0033A190 a value that falls as the actor rises above the cell.
+ * cells whose tile kind is set, and passes entry_chain_set_alpha a value that falls as the actor rises above the cell.
  * Most likely the actors' drop shadows; the entry's role is not confirmed in game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_actors_update_shadows);
 

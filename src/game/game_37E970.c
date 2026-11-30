@@ -372,12 +372,12 @@ s32 script_op_stage_values_load(void) {
     D_004934EB = 0;
     D_004934EC = 0;
     tmp.info = &tmp.infoData;
-    g_battle_state.players[0].unk0C = D_00424166[g_battle_state.vars.unk149].unk0;
+    g_battle_state.players[0].valueLimit = D_00424166[g_battle_state.vars.unk149].unk0;
     g_battle_state.players[0].pointsBound = D_00424168[g_battle_state.vars.unk149].unk0;
-    g_battle_state.players[0].unk0E = D_0042416A[g_battle_state.vars.unk149].unk0;
+    g_battle_state.players[0].cardLimit = D_0042416A[g_battle_state.vars.unk149].unk0;
     actor = (Actor *)&tmp;
-    if (g_battle_state.players[0].unk0C > 1000) {
-        g_battle_state.players[0].unk0C = 1000;
+    if (g_battle_state.players[0].valueLimit > 1000) {
+        g_battle_state.players[0].valueLimit = 1000;
     }
     g_battle_state_copies.picks[0] = 0xFFFF;
     g_battle_state_copies.picks[1] = 0xFFFF;
@@ -400,8 +400,8 @@ s32 script_op_stage_values_load(void) {
             g_battle_state_copies.lowestValue = min;
         }
     }
-    if (g_battle_state_copies.lowestValue > g_battle_state.players[0].unk0C) {
-        g_battle_state.players[0].unk0C = g_battle_state_copies.lowestValue;
+    if (g_battle_state_copies.lowestValue > g_battle_state.players[0].valueLimit) {
+        g_battle_state.players[0].valueLimit = g_battle_state_copies.lowestValue;
     }
     __dt__7IntListFv(tmp.list, -1);
     return 1;
@@ -414,7 +414,7 @@ s32 script_op_stage_values_load(void) {
  *   D_004934E8: 0 browsing, 1 editing, 2 ready).
  * Bit 0x4000 on rows 0-2 starts editing (sound 1); on row 3 it makes that pad's player
  *   g_battle_player and goes to offset 2. Bit 0x2000 goes to offset 1 (sound 2), or leaves the
- *   editing and ready states. Bit 8 sets g_battle_player and asks func_0037C660: 0 plays sound 3
+ *   editing and ready states. Bit 8 sets g_battle_player and asks battle_items_any_within_value_limit: 0 plays sound 3
  *   and goes to offset 3, else the pad is ready.
  * Editing: bits 0x80/0x20 lower or raise the row's value by 1, by 10 from the tenth step in a
  *   row and by 100 from the twentieth (counters D_004934E9-D_004934EC; row 2 always by 1): row 0 the halfword at 0x0C (D_00493364 to 1000), row 1 the
@@ -724,8 +724,8 @@ s32 func_00381930(void) {
 s32 script_op_battle_cards_backup(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (flag_get_number(0x445, 2) != 2) {
-        g_battle_state.players[0].unk0E = *op;
-        g_battle_state.players[1].unk0E = *op;
+        g_battle_state.players[0].cardLimit = *op;
+        g_battle_state.players[1].cardLimit = *op;
     }
     memcpy(g_card_records_backup, g_battle_state.cards, 0x140);
     memcpy(g_item_records_backup, g_battle_state.items, 0xC8);
@@ -846,22 +846,22 @@ s32 script_op_player_values_set(void) {
         g_battle_state.players[0].unk0A = 0;
         g_battle_state.players[1].unk08 = 0;
         g_battle_state.players[1].unk0A = 0;
-        if (g_battle_state.players[0].unk0C > 999) {
-            g_battle_state.players[0].unk0C = 0x7FFF;
+        if (g_battle_state.players[0].valueLimit > 999) {
+            g_battle_state.players[0].valueLimit = 0x7FFF;
         }
-        if (g_battle_state.players[1].unk0C > 999) {
-            g_battle_state.players[1].unk0C = 0x7FFF;
+        if (g_battle_state.players[1].valueLimit > 999) {
+            g_battle_state.players[1].valueLimit = 0x7FFF;
         }
     } else {
         g_battle_state.players[0].unk08 = 0;
         g_battle_state.players[0].unk0A = (op[1] << 8) | op[0];
-        g_battle_state.players[0].unk0C = (op[3] << 8) | op[2];
+        g_battle_state.players[0].valueLimit = (op[3] << 8) | op[2];
         g_battle_state.players[1].unk08 = 0;
         g_battle_state.players[1].unk0A = (op[1] << 8) | op[0];
-        g_battle_state.players[1].unk0C = (op[3] << 8) | op[2];
+        g_battle_state.players[1].valueLimit = (op[3] << 8) | op[2];
     }
     if (flag_test(0x472) != 0) {
-        g_battle_state.players[0].unk0C = 999;
+        g_battle_state.players[0].valueLimit = 999;
     }
     g_script_data.pos += 4;
     return 1;
@@ -1715,7 +1715,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_actors_remove_by_clip
 #endif
 
 /* Script command (asm, multi-step; m2c draft): walks actor slots 0-31 (D_0048FDB4; with op[0] set only
- * codes 0xFC and 0xFB): a live actor not marked 0x8000 gets func_0033A190 on its entry (codes 0x1E, 0x1F,
+ * codes 0xFC and 0xFB): a live actor not marked 0x8000 gets entry_chain_set_alpha on its entry (codes 0x1E, 0x1F,
  * 0xFC, 0xFB excepted); one removed by script_op_actors_remove_by_clip (0x8000) gets two stage entries again from its
  * id list at 0x210 (stage_entry_create, waiting on scene_is_built), linked as a pair, then actor_spawn and
  * actor_show. Returns 0 per skipped slot, 0x80 while loading, 1 after slot 31. */
