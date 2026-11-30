@@ -4662,10 +4662,10 @@ Totals: 11089 functions (9290 C, 1002 guarded, 797 asm); 8011 with a purpose, 22
 | `0x1BA430` | `getMaterialDiffuse__19igPsx2VisualContextFR7igVec4f` | C |  | Returns the current material's diffuse colour. |  |
 | `0x1BA460` | `setMaterialAmbient__19igPsx2VisualContextFRC7igVec4f` | C |  | Sets the current material's ambient colour. |  |
 | `0x1BA530` | `getMaterialAmbient__19igPsx2VisualContextFR7igVec4f` | C |  | Returns the current material's ambient colour. |  |
-| `0x1BA560` | `setMaterialEmission__19igPsx2VisualContextFRC7igVec4f` | C |  | Sets the current material's specular colour. |  |
-| `0x1BA630` | `getMaterialEmission__19igPsx2VisualContextFR7igVec4f` | C |  | Returns the current material's specular colour. |  |
-| `0x1BA660` | `setMaterialSpecular__19igPsx2VisualContextFRC7igVec4f` | C |  | Sets the current material's emission colour. |  |
-| `0x1BA7A0` | `getMaterialSpecular__19igPsx2VisualContextFR7igVec4f` | C |  | Returns the current material's emission colour. |  |
+| `0x1BA560` | `setMaterialEmission__19igPsx2VisualContextFRC7igVec4f` | C |  | Sets the current material's emission colour. |  |
+| `0x1BA630` | `getMaterialEmission__19igPsx2VisualContextFR7igVec4f` | C |  | Returns the current material's emission colour. |  |
+| `0x1BA660` | `setMaterialSpecular__19igPsx2VisualContextFRC7igVec4f` | C |  | Sets the current material's specular colour. |  |
+| `0x1BA7A0` | `getMaterialSpecular__19igPsx2VisualContextFR7igVec4f` | C |  | Returns the current material's specular colour. |  |
 | `0x1BA7D0` | `setMaterialShininess__19igPsx2VisualContextFf` | C |  | Sets the current material's shininess and sends the material to the PS2 layer. |  |
 | `0x1BA810` | `getMaterialShininess__19igPsx2VisualContextFv` | C |  | Returns the current material's shininess. |  |
 | `0x1BA820` | `setMaterial__19igPsx2VisualContextFRC7igVec4fRC7igVec4fRC7igVec4fRC7igVec4ff` | C |  |  |  |
@@ -10799,7 +10799,7 @@ Totals: 11089 functions (9290 C, 1002 guarded, 797 asm); 8011 with a purpose, 22
 | `0x38B4C0` | `script_op_actors_mask_cell_id` | C |  | Script opcode: sets bit i of g_actor_set for each placed actor i whose cell has the id read from the script (two bytes, low first). | 7.4 |
 | `0x38B5C0` | `script_op_actors_mask_unblocked_cell` | C |  | Sets bit i of g_actor_set for each placed actor i whose cell is not blocked. | 7.4 |
 | `0x38B690` | `script_op_jump_if_selected_owner` | C |  | Script opcode: jumps by the two-byte offset after its first byte when that byte is the owner of the selected actor's card, else steps over the three bytes. |  |
-| `0x38B760` | `script_op_nop_459650_21` | C |  | `game_38B320` holds 53 handlers that only return 1 (`script_op_nop_459650_21` and on): opcodes with nothing to do, probably compiled-out ones. (game1) | 4.1 |
+| `0x38B760` | `script_op_nop_459650_21` | C |  | `game_38B320` holds 53 handlers that only return 1 (`script_op_nop_459650_21` and on): opcodes with nothing to do, probably compiled-out ones. (game1) [likely] | 4.1 |
 | `0x38B770` | `script_op_nop_459650_22` | C |  |  |  |
 | `0x38B780` | `script_op_nop_459650_23` | C |  |  |  |
 | `0x38B790` | `script_op_nop_459650_24` | C |  |  |  |

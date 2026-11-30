@@ -29,7 +29,7 @@ zlib, libpng and Alchemy are compiled with the CodeWarrior build their code was 
 
 The game and the CodeWarrior runtime were built with a CodeWarrior build that is not
 public. Their functions are matched with the reconstructed compiler, the public
-2.3-991202 build with four byte patches and two passes ported from 2.3.3-000906
+2.3-991202 build patched as `docs/toolchain.md` section 1 states
 (`tools/mwcc_patch`), so they are counted apart.
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
@@ -53,7 +53,7 @@ part's `src/` and `include/` folders; fields are the declarations with an offset
 | CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 
 Standards debt, counted by `tools/standards_lint.py --count` (rules in
-`docs/contributing.md`). Constructs the standards refuse that are still in the tree: S6 1, S9 687, S14 1,403.
+`docs/contributing.md`). Constructs the standards refuse that are still in the tree: S6 1, S9 687, S14 1,388.
 
 | Debt | Rule | Count |
 |---|---|---:|

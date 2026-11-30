@@ -722,7 +722,7 @@ game/game_2C3500	script_op_entry_track_mode	compiler	33	734
 game/game_2C3500	script_op_entry_load	sched		735
 game/game_2C3500	script_op_markers_load	sched		736
 game/game_36EB00	anim2d_key_run_res,anim2d_key_run_sub	struct		737
-alchemy/alchemy_1169E0	vfunc60__17igCallStackTracerFUiPcPci,vfunc64__17igCallStackTracerFUiPciPiPciPi,getMeta__12igMemoryFileFv,getMeta__6igFileFv	unknown		738
+alchemy/alchemy_1169E0	vfunc60__17igCallStackTracerFUiPcPci,findSymbol__17igCallStackTracerFUiPciPiPciPi,getMeta__12igMemoryFileFv,getMeta__6igFileFv	unknown		738
 game/game_39B9F0	battle_player_timer_update	slot		739
 game/game_378090	script_op_side1_choice	struct		740
 game/game_385700	script_op_slot_put_part	struct		741
