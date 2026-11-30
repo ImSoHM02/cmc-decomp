@@ -7,7 +7,14 @@ with the stub that `tools/download_tools.py` installs.
 
 ## You need
 
-- Python 3.12 or later (3.12 is what the tools were tested with).
+- Windows (tested on Windows 10, x64). The CodeWarrior compilers and the linker are Windows
+  programs run natively, and the emulator launcher is a Windows PowerShell 5.1 script.
+- Python 3.12 or later (3.12 is what the tools were tested with), as `python` on the PATH.
+- Git for Windows, with its `bash`: `tools/lane/*.sh`, `tools/linkcheck.sh` and the gates are
+  bash scripts, and the commands in these docs use forward slashes.
+- 7-Zip's `7z` on the PATH, for the debugger step of `tools/download_tools.py` (GDB comes as a
+  `.7z`; `--only venv binutils objdiff mwccgap mwcps2` skips it) and for
+  `tools/emu/fetch_pcsx2.py`.
 - Your own copy of the game: a `.zso` or `.iso` of *Yu-Gi-Oh! Capsule Monster Coliseum*
   (USA, SLUS-20940). Nothing from the game is in this repository.
 - About 400 MB of disk for the tools, the split and the build.

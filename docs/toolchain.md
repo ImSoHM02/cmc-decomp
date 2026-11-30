@@ -1,6 +1,6 @@
 # Toolchain reference
 
-How the compilers, libraries and tools of this project behave, by tool. The evidence logs stay where they are; each fact points to them in brackets as (lane; doc "section"). Doc names are short: CI `docs/compiler-id.md`, MN `docs/matching-notes.md`, CO `docs/contributing.md` "Rulings", GE `docs/game-engine.md`, BU `docs/building.md`, GR `tools/README-gates.md`, ML `docs/matching-log.md` (search it with `grep -n "## LANE"`), HF `docs/hard-functions.md`, MP `tools/mwcc_patch/README.md`. Confidence: **many** means verified on many functions or a full build, **few** means seen once or on a handful, **hyp** means a hypothesis. Facts marked *(GC)* come from the owner's earlier GameCube project (MWCC GC 1.2.5n to 1.3.2, PowerPC; `.claude/playbooks/lessons.md`) and are unproven here.
+How the compilers, libraries and tools of this project behave, by tool. The evidence logs stay where they are; each fact points to them in brackets as (lane; doc "section"). Doc names are short: CI `docs/compiler-id.md`, MN `docs/matching-notes.md`, CO `docs/contributing.md` "Rulings", GE `docs/game-engine.md`, BU `docs/building.md`, GR `tools/README-gates.md`, ML `docs/matching-log.md` (search it with `grep -n "## LANE"`), HF `docs/hard-functions.md`, MP `tools/mwcc_patch/README.md`. Confidence: **many** means verified on many functions or a full build, **few** means seen once or on a handful, **hyp** means a hypothesis. Facts marked *(GC)* come from the owner's earlier GameCube project (MWCC GC 1.2.5n to 1.3.2, PowerPC; its notes are not in this repository, and section 13 holds what is used from them) and are unproven here.
 
 ## 1. Regions and builds
 
@@ -505,7 +505,7 @@ symbol per rule, from `config/symbol_addrs.txt`:
 
 ## 13. From the GameCube project *(GC)*
 
-Kinds of rule to look for in MWCC PS2, from `.claude/playbooks/lessons.md`; none is checked here unless the line says so.
+Kinds of rule to look for in MWCC PS2, copied from the notes of the owner's GameCube project (which stay outside this repository); none is checked here unless the line says so.
 - Read-only pool order reveals the inline mode (`deferred` reverses it).
 - Three or more objects of one section defined earlier share one base anchor.
 - `.rodata` order: file-scope aggregates, local templates at parse time, literals in code order, the int-to-float constant last; `.bss` uninitialised globals in reverse definition order, zero-initialised scalars first.
