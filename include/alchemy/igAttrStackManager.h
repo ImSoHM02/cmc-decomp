@@ -23,7 +23,7 @@ class igAttrStackManager : public igObject {
 public:
     IG_DECLARE_META(igAttrStackManager)
     virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
-    virtual void vfunc54(); /* 0x54 */ /* hand */
+    virtual void vfunc54(); /* 0x54 reset: empties every attribute stack and the update lists */ /* hand */
     virtual void tearDown(); /* 24: func_00200440 (hand) */
     inline void push(igAttr* attr); /* hand: one-attribute push (func_00201A90's body; defined in alchemy_1DDC30.c) */
     inline void pop(igAttr* attr); /* hand: one-attribute pop (func_00201B60's body) */
