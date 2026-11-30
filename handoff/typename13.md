@@ -14,6 +14,4 @@ Open, in order:
    0xDC/0xE0 typed refs (StageEntry igRef<igObject>). Needs a ruling on raw `_ptr` use of an igRef member before the swap.
 3. UnkLayerVec4 (kept by ruling typename2); cross-unit prototypes of group_wrap_children/group_take_children/node_get_world_matrix
    in game_32E630, game_337FF0, game_36DCC0 and game_3AC190 still differ from game_312140's.
-Scripts: build/typename13/ (check.sh, fd.py UNIT FUNC... compares a function's disassembly, ed.py FILE SPEC exact replacements,
-cut.py, addrows.py). Guarded scores moved: hard-functions rows of game_312140 (attrlist_find_type, node_link_blend_materials,
-datapump_info_move_tree).
+Scripts: build/typename13/ (check.sh, fd.py UNIT FUNC..., ed.py FILE SPEC, cut.py, addrows.py).
