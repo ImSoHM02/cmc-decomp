@@ -17,15 +17,15 @@ class igMetaField;
 class igMemoryDirEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igMemoryDirEntry)
-    virtual void vfunc74(igIGBFile* file); /* 0x74 */ /* hand: alch20, rename7 */
-    virtual bool vfunc98(); /* 0x98 */ /* hand: alch20, bool: alch308 */
-    virtual void vfunc80(bool useTypeMeta); /* 0x80 (alch123) */
-    virtual void vfunc6C(igIGBFile* file); /* 6C: func_00150F00 (vtab2; file argument alch133) */
-    virtual void vfunc94(igIGBFile* file); /* 0x94 override */ /* hand: rename27 */
-    virtual void vfunc8C(igIGBFile* file); /* 8C: func_001513E0 (vtab2) */
-    virtual igDirEntry* getSharedEntry(igIGBFile* file); /* 60: func_00151410 (vtab2) */ /* hand: rename31 */
-    virtual void vfunc7C(igIGBFile* file); /* 7C: func_001517D0 (vtab2) */
-    virtual void vfunc78(igIGBFile* file); /* 78: func_00151950 (vtab2) */ /* hand: rename8 */
+    virtual void vfunc74(igIGBFile* file); /* 0x74 */ /* hand */
+    virtual bool vfunc98(); /* 0x98 */ /* hand: bool: alch308 */
+    virtual void vfunc80(bool useTypeMeta); /* 0x80 (hand) */
+    virtual void vfunc6C(igIGBFile* file); /* 6C: func_00150F00 (hand; file argument alch133) */
+    virtual void vfunc94(igIGBFile* file); /* 0x94 override */ /* hand */
+    virtual void vfunc8C(igIGBFile* file); /* 8C: func_001513E0 (hand) */
+    virtual igDirEntry* getSharedEntry(igIGBFile* file); /* 60: func_00151410 (hand) */ /* hand */
+    virtual void vfunc7C(igIGBFile* file); /* 7C: func_001517D0 (hand) */
+    virtual void vfunc78(igIGBFile* file); /* 78: func_00151950 (hand) */ /* hand */
     int _memSize; /* 0x1C igIntMetaField */
     int _memTypeSize; /* 0x20 igIntMetaField */
     igMetaField* _memType; /* 0x24 igObjectRefMetaField */

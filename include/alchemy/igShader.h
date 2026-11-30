@@ -18,15 +18,15 @@ class igModelViewMatrixAttrList;
 class igShader : public igGroup {
 public:
     IG_DECLARE_META(igShader)
-    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
-    virtual int vfunc88(); /* hand: alch18 */
-    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
-    igRef<igAttrListList> _attrLists; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
+    virtual int vfunc88(); /* hand */
+    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand */
+    igRef<igAttrListList> _attrLists; /* 0x20 igObjectRefMetaField (hand: counted reference) */
     int _defaultPass; /* 0x24 igIntMetaField */
     bool _passInherit; /* 0x28 igBoolMetaField */
-    igRef<igMatrix44fList> _transformList; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igModelViewMatrixAttrList> _mvmList; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igBitMask> _passMask; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMatrix44fList> _transformList; /* 0x2C igObjectRefMetaField (hand: counted reference) */
+    igRef<igModelViewMatrixAttrList> _mvmList; /* 0x30 igObjectRefMetaField (hand: counted reference) */
+    igRef<igBitMask> _passMask; /* 0x34 igObjectRefMetaField (hand: counted reference) */
     int _childMode; /* 0x38 igEnumMetaField */
 };
 

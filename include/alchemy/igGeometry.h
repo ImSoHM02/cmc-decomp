@@ -17,14 +17,14 @@ class igRenderListAttr;
 class igGeometry : public igAttrSet {
 public:
     IG_DECLARE_META(igGeometry)
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch14 */
-    virtual int vfunc88(); /* hand: alch18 */
-    virtual void applyMatrix(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand: toolsfix6 */
-    virtual void setFlagBits(int flags, bool on); /* 0x68 override; signature from igNode */ /* hand: toolsfix6 */
-    virtual void vfunc74(); /* 0x74 */ /* hand: alch14 */
-    virtual unsigned int vfunc94(); /* 0x94 */ /* hand: alch121, triangle count */
-    virtual void setFlags(int arg); /* 6C: func_00213AB0 (vtab2) */
-    igRef<igRenderListAttr> _renderList; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual int vfunc88(); /* hand */
+    virtual void applyMatrix(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand */
+    virtual void setFlagBits(int flags, bool on); /* 0x68 override; signature from igNode */ /* hand */
+    virtual void vfunc74(); /* 0x74 */ /* hand */
+    virtual unsigned int vfunc94(); /* 0x94 */ /* hand: triangle count */
+    virtual void setFlags(int arg); /* 6C: func_00213AB0 (hand) */
+    igRef<igRenderListAttr> _renderList; /* 0x28 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

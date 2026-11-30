@@ -13,10 +13,10 @@
 class igScissorExt : public igContextExt {
 public:
     IG_DECLARE_META(igScissorExt)
-    virtual void setScissorEnable(bool enable) = 0; /* 0x70 pure (0 in the vtable) */ /* hand: alch82 */
-    virtual bool getScissorEnable() = 0; /* 0x74 */ /* hand: alch8 */
-    virtual void vfunc78(int x, int y, int w, int h) = 0; /* 0x78 */ /* hand: alch8 */
-    virtual void vfunc7C(int* x, int* y, int* w, int* h) = 0; /* 0x7C */ /* hand: alch8 */
+    virtual void setScissorEnable(bool enable) = 0; /* 0x70 pure (0 in the vtable) */ /* hand */
+    virtual bool getScissorEnable() = 0; /* 0x74 */ /* hand */
+    virtual void vfunc78(int x, int y, int w, int h) = 0; /* 0x78 */ /* hand */
+    virtual void vfunc7C(int* x, int* y, int* w, int* h) = 0; /* 0x7C */ /* hand */
 };
 
 #endif

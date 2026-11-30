@@ -22,37 +22,37 @@ class igMetaFieldList;
 class igCompoundMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igCompoundMetaField)
-    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int vfunc60(); /* 0x60 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual bool vfuncB8(igObject* object1, igObject* object2); /* B8: func_00139590 (vtab2) */
-    virtual void endianSwap(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual igStringRef valueToString(void* value, int arg); /* DC: func_00139AC0 (vtab2) */
-    virtual void resetByValue(igObject* object); /* 68: func_00138BF0 (vtab2) */
-    virtual void resetByReference(igObject* object); /* 70: func_00138C70 (vtab2) */
-    virtual void constructField(igObject* object); /* 74: func_00138CF0 (vtab2) */ /* hand: sig20 */
-    virtual void destructField(igObject* object); /* 78: func_00138D70 (vtab2) */ /* hand: sig11 */
-    virtual void clearReferences(igObject* object); /* 7C: func_00138DF0 (vtab2) */ /* hand: sig20 */
-    virtual void releaseReferences(igObject* object); /* 80: func_00138E70 (vtab2) */ /* hand: sig20 */
-    virtual void copyByValue(igObject* object, void* source); /* 88: func_00138EF0 (vtab2) */
-    virtual void copyByReference(igObject* object, void* source); /* 8C: func_00138F80 (vtab2) */
-    virtual void copyByReset(igObject* object, void* source); /* 94: func_00139010 (vtab2) */
-    virtual void vfunc98(igObject* object, void* source); /* 98: func_001390A0 (vtab2) */
-    virtual void printField(igObject* object, int recurse, const char* indent); /* 9C: func_00139130 (vtab2) */
-    virtual void visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_001391D0 (vtab2) */
-    virtual int addToDirectory(igObject* object, igDirectory* directory); /* A4: func_00139270 (vtab2) */
-    virtual int compare(igObject* object1, igObject* object2); /* A8: func_00139310 (vtab2) */
-    virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* AC: func_001393B0 (vtab2) */
-    virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* B0: func_00139450 (vtab2) */
-    virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* B4: func_001394F0 (vtab2) */
-    virtual int getMemorySize(igObject* object); /* BC: func_00139630 (vtab2) */ /* hand: sig1, size of the field's extra data, 4-aligned */
-    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_001396C0 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
-    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001397A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
-    virtual void endianSwapField(igObject* object); /* CC: func_00139960 (vtab2) */
-    virtual void construct(); /* 28: func_0012F210 (vtab2) */
-    igRef<igMetaFieldList> _fieldList; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand */
+    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand */
+    virtual int vfunc60(); /* 0x60 override; signature from igMetaField */ /* hand */
+    virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */ /* hand */
+    virtual bool vfuncB8(igObject* object1, igObject* object2); /* B8: func_00139590 (hand) */
+    virtual void endianSwap(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand */
+    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */ /* hand */
+    virtual igStringRef valueToString(void* value, int arg); /* DC: func_00139AC0 (hand) */
+    virtual void resetByValue(igObject* object); /* 68: func_00138BF0 (hand) */
+    virtual void resetByReference(igObject* object); /* 70: func_00138C70 (hand) */
+    virtual void constructField(igObject* object); /* 74: func_00138CF0 (hand) */ /* hand */
+    virtual void destructField(igObject* object); /* 78: func_00138D70 (hand) */ /* hand */
+    virtual void clearReferences(igObject* object); /* 7C: func_00138DF0 (hand) */ /* hand */
+    virtual void releaseReferences(igObject* object); /* 80: func_00138E70 (hand) */ /* hand */
+    virtual void copyByValue(igObject* object, void* source); /* 88: func_00138EF0 (hand) */
+    virtual void copyByReference(igObject* object, void* source); /* 8C: func_00138F80 (hand) */
+    virtual void copyByReset(igObject* object, void* source); /* 94: func_00139010 (hand) */
+    virtual void vfunc98(igObject* object, void* source); /* 98: func_001390A0 (hand) */
+    virtual void printField(igObject* object, int recurse, const char* indent); /* 9C: func_00139130 (hand) */
+    virtual void visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_001391D0 (hand) */
+    virtual int addToDirectory(igObject* object, igDirectory* directory); /* A4: func_00139270 (hand) */
+    virtual int compare(igObject* object1, igObject* object2); /* A8: func_00139310 (hand) */
+    virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* AC: func_001393B0 (hand) */
+    virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* B0: func_00139450 (hand) */
+    virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* B4: func_001394F0 (hand) */
+    virtual int getMemorySize(igObject* object); /* BC: func_00139630 (hand) */ /* hand: size of the field's extra data, 4-aligned */
+    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_001396C0 (hand) */ /* hand: writes the field's data to memory, returns the size */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001397A0 (hand) */ /* hand: reads the field's data from memory, returns the size */
+    virtual void endianSwapField(igObject* object); /* CC: func_00139960 (hand) */
+    virtual void construct(); /* 28: func_0012F210 (hand) */
+    igRef<igMetaFieldList> _fieldList; /* 0x34 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

@@ -1,0 +1,14 @@
+# The source format (S15), for clang-format 19.1.7 (docs/compiler-id.md). It applies to the
+# files a change touches in src/ and include/, not to the imported zlib and libpng files.
+# Chosen as the style that changes the existing code least: LLVM with 4-space indents, no
+# column limit (line breaks stay where they are), the pointer side each file already uses,
+# and trailing comments left where they are.
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 0
+DerivePointerAlignment: true
+AlignTrailingComments:
+  Kind: Leave
+# Include order can change code and data order.
+SortIncludes: Never
+ReflowComments: false

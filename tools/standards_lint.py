@@ -46,6 +46,11 @@ LIBRARIES = {"zlib": ("src/zlib/", "include/zlib.h", "include/zconf.h"),
 DOC_FILES = ("README.md", "CREDITS.md")
 # Append-only logs: each entry is opened by its lane, so lane IDs there are log anchors.
 LOG_DOCS = ("docs/matching-log.md", "docs/hard-functions-done.md")
+# Docs the tools write from data (rename.py, openwork.py, fnindex.py, hardkind.py, the unit
+# pages): out of S14's scope, since a lane ID there comes from the rows they are written from.
+GENERATED_DOCS = ("docs/renamed-symbols.md", "docs/open-work.md", "docs/function-index.md",
+                  "docs/hard-kinds.tsv")
+GENERATED_DOC_DIRS = ("docs/units/",)
 EXCEPTIONS = "docs/standards-exceptions.tsv"
 
 # ---------------------------------------------------------------- patterns
@@ -164,7 +169,12 @@ def doc_files():
     for d, dirs, files in os.walk(os.path.join(ROOT, "docs")):
         dirs.sort()
         out += [rel(os.path.join(d, f)) for f in sorted(files) if f.endswith(".md")]
-    return out
+    return [f for f in out if not generated_doc(f)]
+
+
+def generated_doc(f):
+    """A doc the tools write from data (S14 is checked where the data is written)."""
+    return f in GENERATED_DOCS or f.startswith(GENERATED_DOC_DIRS)
 
 
 def split_c(text):
@@ -260,6 +270,11 @@ class Lint:
         self.lanes = lane_ids() if lanes is None else lanes
         self.re_lane = (re.compile(r"(?<![\w-])(%s)(?![\w])" % "|".join(sorted(map(re.escape, self.lanes),
                         key=len, reverse=True))) if self.lanes else None)
+        self.every = False  # record every lane ID and S9 construct of a line, not the first
+        # --diff: (file, line) -> the old versions of a changed line (the hunk's removed lines;
+        # the one at the same place when the hunk replaces as many lines as it removes)
+        self.old = {}
+        self._old_hits = {}
         self.placeholders = set()
         self.unk_fields = 0
         self.defs = {}    # name -> [(file, line, kind)]
@@ -274,9 +289,32 @@ class Lint:
         return False
 
     def hit(self, verdict, rule, f, ln, text, what, fix_key=None):
+        """Record a hit; False when an exception allows it or (--diff) the line's old version
+        had the same hit (the same lane ID, construct or name), so the change did not add it."""
         if self.excepted(rule, f, text):
-            return
-        self.hits.append((verdict, rule, f, ln, text.strip()[:120], what or FIXES[fix_key or rule]))
+            return False
+        what = what or FIXES[fix_key or rule]
+        if (f, ln) in self.old and (verdict, rule, what) in self.old_hits(f, ln):
+            return False
+        self.hits.append((verdict, rule, f, ln, text.strip()[:120], what))
+        return True
+
+    def old_hits(self, f, ln):
+        """The hits of a changed line's old versions, each read on its own (a C line both as
+        code and as comment text, since its comment context is not known)."""
+        key = (f, ln)
+        if key not in self._old_hits:
+            sub = Lint(lanes=self.lanes, exceptions=[])
+            sub.every = True
+            for raw in self.old[key]:
+                if f.endswith(SRC_EXT):
+                    code, comm = split_c(raw)
+                    sub.c_line(f, ln, code[0], comm[0], raw)
+                    sub.comment(f, ln, raw, source=True)
+                else:
+                    sub.comment(f, ln, raw, source=False, log=f in LOG_DOCS, credits=f in DOC_FILES)
+            self._old_hits[key] = {(h[0], h[1], h[5]) for h in sub.hits}
+        return self._old_hits[key]
 
     # One line of C: code (comments and literals blanked) and its comment text.
     def c_line(self, f, ln, code, comm, raw):
@@ -302,10 +340,10 @@ class Lint:
         m = RE_SELF_ASSIGN.search(code)
         if m:
             self.hit("REFUSE", "S6", f, ln, raw, "self-assignment of %s: " % m.group(1) + FIXES["S6"])
-        for rx, what in S9_REFUSED:
-            m = rx.search(code)
-            if m:
-                self.hit("REFUSE", "S9", f, ln, raw, "%s `%s`: %s" % (what, m.group(0).strip(), FIXES["S9"]))
+        # One hit per line: the first construct that is recorded (with --diff, the first that
+        # the line's old version did not have).
+        for what in ["%s `%s`" % (what, m.group(0).strip()) for rx, what in S9_REFUSED for m in rx.finditer(code)]:
+            if self.hit("REFUSE", "S9", f, ln, raw, what + ": " + FIXES["S9"]) and not self.every:
                 break
         names = set(RE_PLACEHOLDER.findall(code))
         if names:
@@ -330,22 +368,32 @@ class Lint:
         if m:
             self.hit("REFUSE", "S14", f, ln, comm, "e-mail address: " + FIXES["S14"])
         if self.re_lane and not log:
+            # One hit per line: the first lane ID that is not an anchor (and, with --diff, that
+            # the line's old version did not have); `every` records them all (old_hits).
             for m in self.re_lane.finditer(comm):
                 if source or not self.anchor(comm, m.start(), m.end()):
-                    self.hit("REFUSE", "S14", f, ln, comm, "lane ID %s: %s" % (m.group(1), FIXES["S14"]))
-                    break
+                    if self.hit("REFUSE", "S14", f, ln, comm, "lane ID %s: %s" % (m.group(1), FIXES["S14"])) \
+                            and not self.every:
+                        break
 
     def anchor(self, line, a, b):
         """A lane ID used as a log anchor in a doc: after `log:`, in a parenthesised group of
-        lane IDs and dates, alone in a table cell, or in a heading."""
+        lane IDs and dates, alone in a table cell, or in a heading; or a ruling's anchor after
+        the word ruling (`ruling lint1`, `rulings alch69, alch70 and alch71`; ruling lint1)."""
         if line.lstrip().startswith("#"):
             return True
         if re.search(r"\blog:\s*(?:[\w-]+,\s*)*$", line[:a]):
+            return True
+        if re.search(r"\b[Rr]ulings?:?\s+`?(?:[\w-]+`?(?:,\s*|\s+and\s+)`?)*$", line[:a]):
             return True
         lo, hi = line.rfind("(", 0, a), line.find(")", b)
         if lo >= 0 and hi >= 0 and ")" not in line[lo:a]:
             parts = [p for p in re.split(r"[,;/\s]+|\band\b", line[lo + 1:hi]) if p]
             if all(self.lane_like(p) or RE_DATE.match(p) or p == "log:" for p in parts):
+                return True
+            # a ruling line's opening "(LANE, DATE; Sn; version N)" (ruling lint1)
+            if re.match(r"\s*-\s*$", line[:lo]) and all(
+                    self.lane_like(p) or RE_DATE.match(p) or re.fullmatch(r"S\d+|version|\d+", p) for p in parts):
                 return True
         lo, hi = line.rfind("|", 0, a), line.find("|", b)
         if lo >= 0 and hi >= 0:
@@ -552,17 +600,32 @@ def git(*args):
                           encoding="utf-8", errors="replace", check=True).stdout
 
 
-def added_lines(base):
+def added_lines(base, old=None):
+    """(merge base, {file: the line numbers the branch adds or changes}). With `old` (a dict),
+    also fills old[(file, line)] with the old versions of each changed line: the removed line
+    at the same place when its hunk removes as many lines as it adds, else all the hunk's
+    removed lines."""
     mb = git("merge-base", base, "HEAD").strip()
     out = {}
     cur = None
+    hunk = None  # [new start, removed count, added count, removed lines, added so far]
     for line in git("diff", "-U0", "--no-color", "--no-renames", mb, "--").splitlines():
-        if line.startswith("+++ "):
+        if line.startswith("diff --git "):
+            cur = hunk = None
+        elif line.startswith("+++ ") and hunk is None:
             cur = line[6:] if line.startswith("+++ b/") else None
         elif line.startswith("@@") and cur:
-            m = re.match(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@", line)
-            start, count = int(m.group(1)), int(m.group(2) or "1")
+            m = re.match(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
+            start, count = int(m.group(2)), int(m.group(3) or "1")
             out.setdefault(cur, set()).update(range(start, start + count))
+            hunk = [start, int(m.group(1) or "1"), count, [], 0]
+        elif hunk is not None and cur and line.startswith("-"):
+            hunk[3].append(line[1:])
+        elif hunk is not None and cur and line.startswith("+") and hunk[4] < hunk[2]:
+            i = hunk[4]
+            hunk[4] += 1
+            if old is not None and hunk[3]:
+                old[(cur, hunk[0] + i)] = [hunk[3][i]] if hunk[1] == hunk[2] else hunk[3]
     for f in git("ls-files", "--others", "--exclude-standard", "--", "src", "include", "docs").splitlines():
         p = os.path.join(ROOT, f)
         out[f] = set(range(1, read(p).count("\n") + 2))
@@ -625,6 +688,11 @@ SELFTEST = [
     (None, "doc", "## alch26 (2026-11-08)"),
     (None, "doc", "Matched the flip handler (alch91, alch92)."),
     ("REFUSE S14", "doc", "accepted under the alch80 ruling for the thread state"),
+    (None, "doc", "covered by ruling alch80 (the thread state)"),
+    (None, "doc", "the rulings alch91 and alch92 apply; ruling `sig28`"),
+    (None, "doc", "- (alch80, 2026-12-01; S7; version 2): accepted: the shift pair."),
+    ("REFUSE S14", "doc", "the pair (alch80, 2026-12-01; S7) as alch91 wrote it"),
+    ("REFUSE S14", "doc", "ruling alch80 holds; alch91 tried the order"),
     ("REFUSE S14", "doc", "builds go in F:/dcw/review"),
     (None, "doc", "m2c drafts live in build/tools-shared/m2c/."),
     (None, "doc", "- `Type@unit.field` (or `Type.field@unit`) is that unit's own view only."),  # building.md
@@ -674,7 +742,38 @@ def selftest():
     if set(v) != {("addr", 0x100), ("name", "c")}:
         bad += 1
         print("FAIL: S12 %s" % sorted(v))
-    n = len(SELFTEST) + 3
+    # --diff: a changed line is refused only for what its old version did not have.
+    diff_cases = [
+        # (file, old versions, new line, expected hits as (rule, lane or None))
+        ("docs/x.md", ["| `f` | colour (sig28) | alch80 tried |"],
+         "| `f` | kind: colour; equivalence: static (sig28) | alch80 tried |", []),
+        ("docs/x.md", ["alch80 tried the order"], "alch80 and alch91 tried the order", [("S14", "alch91")]),
+        ("src/x.c", ["void f(void* arg0) { /* alch80 */"], "void f(void* arg0) { /* hand */", []),
+        ("src/x.c", ["    /* hand: alch80 */"], "    /* hand: alch91 */", [("S14", "alch91")]),
+        ("src/x.c", ["int x; /* sig28 */"], "void f(void* arg0) { /* sig28 */", [("S9", None)]),
+        # a parameter's type changes on a line that already had arg4 and arg2 (game_2AB7A0.c)
+        ("src/x.c", ["void f(s32 arg4, s32 arg2) {"], "void f(Actor* arg4, s32 arg2) {", []),
+        ("src/x.c", ["void f(s32 arg4) {"], "void f(s32 arg4, s32 arg5) {", [("S9", None)]),
+    ]
+    for f, olds, new, want in diff_cases:
+        lint = Lint(lanes=lanes, exceptions=[])
+        lint.old = {(f, 1): olds}
+        if f.endswith(".c"):
+            code, comm = split_c(new)
+            lint.c_line(f, 1, code[0], comm[0], new)
+        else:
+            lint.comment(f, 1, new, source=False)
+        got = sorted((h[1], re.search(r"lane ID (\S+):", h[5]).group(1) if "lane ID" in h[5] else None)
+                     for h in lint.hits if h[0] == "REFUSE")
+        if got != sorted(want):
+            bad += 1
+            print("FAIL: --diff %r after %r: want %s, got %s" % (new, olds, want, got))
+    # Generated docs are out of S14's scope.
+    if [f for f in ("docs/renamed-symbols.md", "docs/units/game_2A7270.md", "docs/open-work.md")
+            if not generated_doc(f)] or generated_doc("docs/hard-functions.md"):
+        bad += 1
+        print("FAIL: generated docs")
+    n = len(SELFTEST) + 4 + len(diff_cases)
     print("SELFTEST %s: %d of %d cases" % ("OK" if not bad else "FAILED", n - bad, n))
     return 1 if bad else 0
 
@@ -694,14 +793,16 @@ def main():
         return selftest()
 
     keep = None
+    old = {}
     if a.diff:
-        mb, keep = added_lines(a.diff)
+        mb, keep = added_lines(a.diff, old)
     srcs, docs = source_files(), doc_files()
     if a.files:
         want = {f.replace("\\", "/") for f in a.files}
         srcs = [f for f in srcs if f in want]
         docs = [f for f in docs if f in want]
     lint = Lint()
+    lint.old = old
     for f in srcs:
         if keep is None or f in keep:
             lint.c_file(f, None if keep is None else keep.get(f, set()))

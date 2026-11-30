@@ -15,15 +15,15 @@
 class igPsx2ParticleArray : public igParticleArray {
 public:
     IG_DECLARE_META(igPsx2ParticleArray)
-    virtual void destruct(); /* 2C: func_001BEFC0 (vtab2) */
-    virtual void vfunc48(igMetaObject* meta); /* 48: func_001BEE70 (vtab2) */ /* hand: sig15 */
-    virtual int vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end); /* 54: func_001BE350 (vtab2) */ /* hand: alch156, returns int */
-    virtual unsigned int vfunc58(void* data); /* 58: func_001BE750 (vtab2) */
-    virtual void vfunc5C(void* data, unsigned int count); /* 5C: func_001BE9D0 (vtab2) */
-    virtual float* vfunc60(unsigned int index); /* 60: func_001BE790 (vtab2) */
-    virtual void vfunc64(const igParticle& particle); /* 64: func_001BE890 (vtab2) */ /* hand: vecops1 */
-    virtual int update(unsigned int num, unsigned int offset, int* status, float time); /* 68: func_001BE570 (vtab2), igParticleArray::update when 0x50 is clear */ /* hand: rename15 */
-    virtual void vfunc6C(); /* 6C: func_001BE690 (vtab2) */
+    virtual void destruct(); /* 2C: func_001BEFC0 (hand) */
+    virtual void vfunc48(igMetaObject* meta); /* 48: func_001BEE70 (hand) */ /* hand */
+    virtual int vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end); /* 54: func_001BE350 (hand) */ /* hand: returns int */
+    virtual unsigned int vfunc58(void* data); /* 58: func_001BE750 (hand) */
+    virtual void vfunc5C(void* data, unsigned int count); /* 5C: func_001BE9D0 (hand) */
+    virtual float* vfunc60(unsigned int index); /* 60: func_001BE790 (hand) */
+    virtual void vfunc64(const igParticle& particle); /* 64: func_001BE890 (hand) */ /* hand */
+    virtual int update(unsigned int num, unsigned int offset, int* status, float time); /* 68: func_001BE570 (hand), igParticleArray::update when 0x50 is clear */ /* hand */
+    virtual void vfunc6C(); /* 6C: func_001BE690 (hand) */
     bool _hardwareSupport; /* 0x50 igBoolMetaField */
     unsigned int _currentEditIndex; /* 0x54 igUnsignedIntMetaField */
     void* _ps2ParticleFormat; /* 0x58 igRawRefMetaField */

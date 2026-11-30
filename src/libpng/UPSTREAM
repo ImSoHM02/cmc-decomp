@@ -1,0 +1,40 @@
+libpng 1.0.8
+
+Source project: libpng, the PNG reference library (http://www.libpng.org/pub/png/libpng.html).
+Release: libpng 1.0.8 (24 July 2000), https://download.sourceforge.net/libpng/libpng-1.0.8.tar.gz
+Licence: the libpng licence, in LICENSE (the release's copyright notice). CREDITS.md lists it.
+Imported: commit 87e6d36e (2026-11-06), the files below from the release's top folder;
+LICENSE followed in commit 96bd37f4. The build defines are in docs/compiler-id.md,
+"libpng configuration".
+
+Checksums of the files as imported (SHA-256; paths relative to this folder):
+
+sha256 24274e5faba3d5484330965adf95295b9dd3829d6bf412a4fec35d8f6d1ea9f8  LICENSE
+sha256 681fa20434fb53b521f9c3b2367a9d2de9bc1dbbc660a7b594597eab048cfe41  png.c
+sha256 e2cce579c7eea826d0d6f0641090580157f1bd51a042d5922d3a02bc3ded0592  png.h
+sha256 12ea27381ba297bd5780ef1ae7ecd99f4ca83dd56886504f9a413b3b338caf5e  pngconf.h
+sha256 383dec1b155ef4173e5aea29a42ae3968dbde4f2d76e749a123ed0111b377ced  pngerror.c
+sha256 2279a1bb96047c5c5487ae4b404053ca6c32b6dc7ce27a17542f30a65e1fbfb3  pngget.c
+sha256 4a82d53dfee798fc27acd6ef8edcaf1d7d915f0d1fbbb5fcd1ebd491b9881e8e  pngmem.c
+sha256 ef0167021b384468efa0cf77df6770af6755902c13afa8df16a921848725e26a  pngread.c
+sha256 6ad569e9b6f4957f236a6c9d7ea6a5d66306fff2fab220f01df43c907aaa96e0  pngrio.c
+sha256 430572bcae3cd1c4551d38a5fd2b7c64dd26a22d65b50583fea9e96b2b3766c9  pngrtran.c
+sha256 7c415b2337f87eeb9a9bbee2b96ec58f778ce301a37661f680c74b8973bb7288  pngrutil.c
+sha256 0b3735e97ddd864ad2cacb6f250f204d5d71070862174fb5a9661d3b7860ea08  pngset.c
+sha256 a48b40abf9b41955c46920e0c4896fa027b9c03fca96eff59691a6ebeea12cbc  pngtrans.c
+sha256 bdfb04fa3a0010a27381085f565fe6f3993bd4022f9446a77241db1876c97b53  pngwrite.c
+
+The checksums are of the files with the import's changes (the list below), so they are not
+the release's own checksums. The release's other files are not imported (among them the
+progressive reader pngpread.c, the write files pngwio.c, pngwtran.c and pngwutil.c, and
+pngtest.c): the game links none of their code.
+
+Local changes (one line per change, with its reason; all in the import commit):
+- every file except LICENSE: a first line naming the project, the file and the release URL,
+  as S16 asks.
+- pngconf.h: png_uint_32 and png_int_32 are int, not long. long is 64 bits with this
+  compiler, and the game's png_struct fields are 32-bit (transformations at 0x30, lw/sw);
+  libpng's own comment asks for this change on 64-bit systems. Marked in the file.
+- pngconf.h: the PNG_READ_INTERLACING_SUPPORTED define is commented out. The game has no
+  png_do_read_interlace and its png_read_row is 784 bytes, not 1544; 1.0.8 sets the define
+  unconditionally and says to change that line. Marked in the file.

@@ -9,7 +9,7 @@ class igMetaObject;
 class igMetaField;
 class igDirectory;
 
-/* hand: alch53, the visitor of slot 0xA0 (func_00160930); returning 1 stops the walk */
+/* hand: the visitor of slot 0xA0 (func_00160930); returning 1 stops the walk */
 typedef int (*igMetaFieldVisitFunction)(igObject* object, igMetaField* field, void* userData);
 
 /* igMetaField: meta 0x0046F920, size 0x34, abstract, registered by func_00120BE0.
@@ -29,48 +29,48 @@ typedef int (*igMetaFieldVisitFunction)(igObject* object, igMetaField* field, vo
 class igMetaField : public igObject {
 public:
     IG_DECLARE_META(igMetaField)
-    igMetaField(); /* 0x120B90, out of line (hand: twins1) */
-    igMetaField(igMetaObject* meta, int flag); /* 0x15C280 (hand: alch13) */
-    virtual igMetaField* getTypeField(); /* 0x54 getTypeField (avname7): the field class's one instance in the meta-field type list; its _internalIndex is _typeIndex */ /* hand: alch6 */
-    virtual void fieldFromValue(igObject* object, void* value); /* 0x58 fieldFromValue (avname10): sets the field of object from value (igDataPump::update); hand: alch3 */
-    virtual unsigned short getTypeSize(); /* 0x5C getTypeSize (avname4): byte size of one value of the field's type, stored in _size */ /* hand: alch6 */
-    virtual int vfunc60(); /* 0x60 */ /* hand: alch10; int from the andi of the 0x5C result (alch49) */
-    virtual int getTypeAlignment(); /* 0x64 getTypeAlignment (avname4): alignment of the field's type in bytes */ /* hand: alch6 */
-    virtual void resetByValue(igObject* object); /* 0x68 resetByValue (avname8): reset method 0, kResetByValue of the binary's ResetType enum (getMetaEnum_ResetType) */ /* hand: alch20 */
-    virtual void resetByNoReset(); /* 0x6C resetByNoReset (avname8): reset method 3, kResetByNoReset; empty; signature unknown */
-    virtual void resetByReference(igObject* object); /* 0x70 resetByReference (avname8): reset method 2, kResetByReference (stores the default reference) */ /* hand: alch20 */
-    virtual void constructField(igObject* object); /* 0x74 constructField (avname8): builds the field in a new object when marked _construct (func_0015F790) */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
-    virtual void destructField(igObject* object); /* 0x78 destructField (avname8): releases or frees the field when marked _destruct (func_0015F9B0) */ /* hand: sig11 */
-    virtual void clearReferences(igObject* object); /* 0x7C clearReferences (avname9): func_0015F6C0 runs it on each field when an object is made, before constructField; igRefMetaField zeroes the reference */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
-    virtual void releaseReferences(igObject* object); /* 0x80 releaseReferences (avname9): func_0015FA50 runs it on each field when an object is freed; the reference fields release their objects when ref-counted, then zero them */ /* hand: sig20, from the overrides (field reset/release/clear of object) */
-    virtual void setDefaultValue(const void* value); /* 0x84 setDefaultValue (avname4): sizes _default and copies _size bytes of value into it */ /* hand: alch6 */
-    virtual void copyByValue(igObject* object, void* source); /* 0x88 copyByValue (avname8): copy method 0; references get a deep copy of the object */ /* hand: alch20 */
-    virtual void copyByReference(igObject* object, void* source); /* 0x8C copyByReference (avname8): copy method 1; references refer to the source's object */ /* hand: alch20 */
-    virtual void copyByValueShallow(igObject* object, void* source); /* 0x90 copyByValueShallow (avname8): copy method 2; references get a shallow copy of the object */ /* hand: alch20 */
-    virtual void copyByReset(igObject* object, void* source); /* 0x94 copyByReset (avname8): copy method 3, resets the field instead of copying */ /* hand: alch46, func_0015C970 dispatches 0x88..0x98 with the same arguments */
-    virtual void vfunc98(igObject* object, void* source); /* 0x98 copy method 4: leaves the field alone (every body empty; not named) */ /* hand: alch49, as 0x94: func_0015C970 and igCompoundMetaField's override pass both arguments on */
-    virtual void printField(igObject* object, int recurse, const char* indent); /* 0x9C printField (avname9): prints the field as "indent name = value"; reference fields print their object when recurse is set */
-    virtual void visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData); /* 0xA0 visitReferences (avname9): visits the objects the field refers to */
-    virtual int addToDirectory(igObject* object, igDirectory* directory); /* 0xA4 addToDirectory (avname9) */ /* hand: alch56, adds the field data to a directory, returns its index or -1 */
-    virtual int compare(igObject* object1, igObject* object2); /* 0xA8 compare (avname9): 0 when the field is alike in both objects */ /* hand: alch20 */
-    virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* 0xAC isAlikeExactly (avname8): compare method 0; references compare their objects exactly */ /* hand: alch49, 1 when the field is equal in both objects */
-    virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* 0xB0 isAlikeDeep (avname8): compare method 1; references compare their objects deeply */ /* hand: alch49, 1 when the field is equal in both objects */
-    virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* 0xB4 isAlikeShallow (avname8): compare method 2; references compare their objects shallowly */ /* hand: alch49, 1 when the field is equal in both objects */
-    virtual bool vfuncB8(igObject* object1, igObject* object2); /* 0xB8 compare method 3: always true, the field is ignored (not named) */ /* hand: alch53, 1 when the field is equal in both objects (fourth depth) */
-    virtual int getMemorySize(igObject* object); /* 0xBC getMemorySize (avname9): the bytes valueToMemory writes for the field, 4-aligned, 0 when not persistent */ /* hand: sig1, size of the field's extra data, 4-aligned */
-    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC0 valueToMemory (avname7): writes one value from data into memory for an IGB file */ /* hand: sig1, writes the field's data to memory, returns the size */
-    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC4 valueFromMemory (avname7): reads one value from memory into data */ /* hand: sig1, reads the field's data from memory, returns the size */
-    virtual void endianSwap(void* data, int count); /* 0xC8 endianSwap (avname4): byte-swaps count values in place (igIGBFile's _endianSwap) */ /* hand: alch6 */
-    virtual void endianSwapField(igObject* object); /* 0xCC endianSwapField (avname4): byte-swaps the field inside object */ /* hand: alch23 */
-    virtual int fieldFromString(igObject* object, const char* string, int arg); /* 0xD0 fieldFromString (avname4) */ /* hand: sig1, parses string into the object's field through 0xD8 */
-    virtual igStringRef fieldToString(igObject* object, int arg); /* 0xD4 fieldToString (avname4) */ /* hand: sig20, vfuncDC on the field of object */
-    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 valueFromString (avname4): parses string into value; arg passed through from 0xD0/0xE4 */ /* hand: alch6, rename23 */
-    virtual igStringRef valueToString(void* value, int arg); /* 0xDC valueToString (avname4): the value as a string */ /* hand: alch20 */
-    virtual igStringRef vfuncE0(void* value, int count, int arg, const char* separator, int width); /* 0xE0 */ /* hand: sig20, provisional (bodies only): string of count values; separator and width from the igRefMetaField override */
-    virtual int vfuncE4(const char* string, void* value, int count, int arg); /* 0xE4 */ /* hand: sig20, provisional (bodies only): parses count values through 0xD8, returns the characters read */
-    virtual void readObjectPostProcess(); /* 3C: func_0015D290 (vtab2) */
+    igMetaField(); /* 0x120B90, out of line (hand) */
+    igMetaField(igMetaObject* meta, int flag); /* 0x15C280 (hand) */
+    virtual igMetaField* getTypeField(); /* 0x54 getTypeField (hand): the field class's one instance in the meta-field type list; its _internalIndex is _typeIndex */ /* hand */
+    virtual void fieldFromValue(igObject* object, void* value); /* 0x58 fieldFromValue: sets the field of object from value (igDataPump::update); hand */
+    virtual unsigned short getTypeSize(); /* 0x5C getTypeSize (hand): byte size of one value of the field's type, stored in _size */ /* hand */
+    virtual int vfunc60(); /* 0x60 */ /* hand: int from the andi of the 0x5C result */
+    virtual int getTypeAlignment(); /* 0x64 getTypeAlignment (hand): alignment of the field's type in bytes */ /* hand */
+    virtual void resetByValue(igObject* object); /* 0x68 resetByValue (hand): reset method 0, kResetByValue of the binary's ResetType enum (getMetaEnum_ResetType) */ /* hand */
+    virtual void resetByNoReset(); /* 0x6C resetByNoReset (hand): reset method 3, kResetByNoReset; empty; signature unknown */
+    virtual void resetByReference(igObject* object); /* 0x70 resetByReference (hand): reset method 2, kResetByReference (stores the default reference) */ /* hand */
+    virtual void constructField(igObject* object); /* 0x74 constructField (hand): builds the field in a new object when marked _construct (func_0015F790) */ /* hand: from the overrides (field reset/release/clear of object) */
+    virtual void destructField(igObject* object); /* 0x78 destructField (hand): releases or frees the field when marked _destruct (func_0015F9B0) */ /* hand */
+    virtual void clearReferences(igObject* object); /* 0x7C clearReferences (hand): func_0015F6C0 runs it on each field when an object is made, before constructField; igRefMetaField zeroes the reference */ /* hand: from the overrides (field reset/release/clear of object) */
+    virtual void releaseReferences(igObject* object); /* 0x80 releaseReferences (hand): func_0015FA50 runs it on each field when an object is freed; the reference fields release their objects when ref-counted, then zero them */ /* hand: from the overrides (field reset/release/clear of object) */
+    virtual void setDefaultValue(const void* value); /* 0x84 setDefaultValue (hand): sizes _default and copies _size bytes of value into it */ /* hand */
+    virtual void copyByValue(igObject* object, void* source); /* 0x88 copyByValue (hand): copy method 0; references get a deep copy of the object */ /* hand */
+    virtual void copyByReference(igObject* object, void* source); /* 0x8C copyByReference (hand): copy method 1; references refer to the source's object */ /* hand */
+    virtual void copyByValueShallow(igObject* object, void* source); /* 0x90 copyByValueShallow (hand): copy method 2; references get a shallow copy of the object */ /* hand */
+    virtual void copyByReset(igObject* object, void* source); /* 0x94 copyByReset (hand): copy method 3, resets the field instead of copying */ /* hand: func_0015C970 dispatches 0x88..0x98 with the same arguments */
+    virtual void vfunc98(igObject* object, void* source); /* 0x98 copy method 4: leaves the field alone (every body empty; not named) */ /* hand: as 0x94: func_0015C970 and igCompoundMetaField's override pass both arguments on */
+    virtual void printField(igObject* object, int recurse, const char* indent); /* 0x9C printField (hand): prints the field as "indent name = value"; reference fields print their object when recurse is set */
+    virtual void visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData); /* 0xA0 visitReferences (hand): visits the objects the field refers to */
+    virtual int addToDirectory(igObject* object, igDirectory* directory); /* 0xA4 addToDirectory (hand) */ /* hand: adds the field data to a directory, returns its index or -1 */
+    virtual int compare(igObject* object1, igObject* object2); /* 0xA8 compare (hand): 0 when the field is alike in both objects */ /* hand */
+    virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* 0xAC isAlikeExactly (hand): compare method 0; references compare their objects exactly */ /* hand: 1 when the field is equal in both objects */
+    virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* 0xB0 isAlikeDeep (hand): compare method 1; references compare their objects deeply */ /* hand: 1 when the field is equal in both objects */
+    virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* 0xB4 isAlikeShallow (hand): compare method 2; references compare their objects shallowly */ /* hand: 1 when the field is equal in both objects */
+    virtual bool vfuncB8(igObject* object1, igObject* object2); /* 0xB8 compare method 3: always true, the field is ignored (not named) */ /* hand: 1 when the field is equal in both objects (fourth depth) */
+    virtual int getMemorySize(igObject* object); /* 0xBC getMemorySize (hand): the bytes valueToMemory writes for the field, 4-aligned, 0 when not persistent */ /* hand: size of the field's extra data, 4-aligned */
+    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC0 valueToMemory (hand): writes one value from data into memory for an IGB file */ /* hand: writes the field's data to memory, returns the size */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* 0xC4 valueFromMemory (hand): reads one value from memory into data */ /* hand: reads the field's data from memory, returns the size */
+    virtual void endianSwap(void* data, int count); /* 0xC8 endianSwap (hand): byte-swaps count values in place (igIGBFile's _endianSwap) */ /* hand */
+    virtual void endianSwapField(igObject* object); /* 0xCC endianSwapField (hand): byte-swaps the field inside object */ /* hand */
+    virtual int fieldFromString(igObject* object, const char* string, int arg); /* 0xD0 fieldFromString (hand) */ /* hand: parses string into the object's field through 0xD8 */
+    virtual igStringRef fieldToString(igObject* object, int arg); /* 0xD4 fieldToString (hand) */ /* hand: vfuncDC on the field of object */
+    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 valueFromString (hand): parses string into value; arg passed through from 0xD0/0xE4 */ /* hand */
+    virtual igStringRef valueToString(void* value, int arg); /* 0xDC valueToString (hand): the value as a string */ /* hand */
+    virtual igStringRef vfuncE0(void* value, int count, int arg, const char* separator, int width); /* 0xE0 */ /* hand: provisional (bodies only): string of count values; separator and width from the igRefMetaField override */
+    virtual int vfuncE4(const char* string, void* value, int count, int arg); /* 0xE4 */ /* hand: provisional (bodies only): parses count values through 0xD8, returns the characters read */
+    virtual void readObjectPostProcess(); /* 3C: func_0015D290 (hand) */
     int _offset; /* 0x08 igIntMetaField */
-    igStringRef _fieldName; /* 0x0C igStringMetaField (hand: twins1, counted string) */
+    igStringRef _fieldName; /* 0x0C igStringMetaField (hand: counted string) */
     short _typeIndex; /* 0x10 igShortMetaField */
     short _internalIndex; /* 0x12 igShortMetaField */
     unsigned short _size; /* 0x14 igUnsignedShortMetaField */

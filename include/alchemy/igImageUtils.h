@@ -13,7 +13,7 @@
 class igImageUtils : public igObject {
 public:
     IG_DECLARE_META(igImageUtils)
-    /* hand: sig15. The vtable (0x466F00) ends with getMeta at 0x50; the zero words after it are
+    /* hand. The vtable (0x466F00) ends with getMeta at 0x50; the zero words after it are
        padding to 16 bytes. Slot 0x54 is declared separately in igImageLoader and igImageConvert. */
 };
 

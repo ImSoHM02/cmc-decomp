@@ -114,20 +114,20 @@ extern "C" void func_00196B20();
 extern "C" void func_0019AF70();
 extern "C" igMetaObject* ig_particle_array_get_static_meta();
 /* tools/alchemy_twins.py: end */
-#include "alchemy/igCharMetaField.h" /* hand: alch19 */
-#include "alchemy/igStructMetaField.h" /* hand: alch19 */
-#include "alchemy/igUnsignedIntArrayMetaField.h" /* hand: alch19 */
-#include "alchemy/igUnsignedCharMetaField.h" /* hand: alch19 */
-#include "alchemy/igRawRefMetaField.h" /* hand: alch19 */
-#include "alchemy/igMetaObject.h" /* hand: alch19 */
-#include "alchemy/igMemoryRefMetaField.h" /* hand: alch19 */
-#include "alchemy/igMatrix44fMetaField.h" /* hand: alch19 */
+#include "alchemy/igCharMetaField.h" /* hand */
+#include "alchemy/igStructMetaField.h" /* hand */
+#include "alchemy/igUnsignedIntArrayMetaField.h" /* hand */
+#include "alchemy/igUnsignedCharMetaField.h" /* hand */
+#include "alchemy/igRawRefMetaField.h" /* hand */
+#include "alchemy/igMetaObject.h" /* hand */
+#include "alchemy/igMemoryRefMetaField.h" /* hand */
+#include "alchemy/igMatrix44fMetaField.h" /* hand */
 #include "alchemy/igVec4fMetaField.h"
-#include "alchemy/igLongMetaField.h" /* hand: alch19 */
-#include "alchemy/igIntMetaField.h" /* hand: alch19 */
-#include "alchemy/igIntArrayMetaField.h" /* hand: alch19 */
-#include "alchemy/igFloatMetaField.h" /* hand: alch19 */
-/* hand: alch19. Module functions of this unit named by address; signatures read from the code. */
+#include "alchemy/igLongMetaField.h" /* hand */
+#include "alchemy/igIntMetaField.h" /* hand */
+#include "alchemy/igIntArrayMetaField.h" /* hand */
+#include "alchemy/igFloatMetaField.h" /* hand */
+/* hand. Module functions of this unit named by address; signatures read from the code. */
 extern igMetaField* D_00472648;
 extern "C" void func_0014DDE0(igMetaField* field, long value);
 extern "C" void func_001375E0(igMetaField* field, bool value);
@@ -193,7 +193,7 @@ extern "C" void* func_00244D90(int handle);
 extern "C" igVisualContext* func_001AFDC0();
 extern "C" void func_0014F610(void* data);
 extern "C" void func_001A19B0(igImage* image);
-extern "C" void* func_00160CD0(void* owner, void* data, int size, int align); /* hand: alch73, resizes owner-pool memory */
+extern "C" void* func_00160CD0(void* owner, void* data, int size, int align); /* hand: resizes owner-pool memory */
 extern "C" bool func_001A33F0(IG_GFX_TEXTURE_FORMAT format);
 extern "C" void* memcpy(void* dst, const void* src, unsigned int size);
 extern "C" void func_001BA250(igPsx2VisualContext* context, igPsx2LightEntry* light);
@@ -251,11 +251,11 @@ extern "C" void func_001B0400();
 extern "C" void func_001B0410();
 extern "C" bool func_001A37D0(igImage* image);
 extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650 of the CLUT (alch127) */
-/* hand: alch19 end */
-#include "alchemy/igTextureFunctionAttr.h" /* hand: alch8 (its enums' meta getters are here) */
-#include "alchemy/igObjectRefMetaField.h" /* hand: alch8 */
-#include "alchemy/igEnumMetaField.h" /* hand: alch8 */
-#include "alchemy/__internalObjectList.h" /* hand: alch8 */
+/* hand end */
+#include "alchemy/igTextureFunctionAttr.h" /* hand (its enums' meta getters are here) */
+#include "alchemy/igObjectRefMetaField.h" /* hand */
+#include "alchemy/igEnumMetaField.h" /* hand */
+#include "alchemy/__internalObjectList.h" /* hand */
 #include <string.h>
 #include "alchemy/igResource.h"
 #include "alchemy/igVec4fList.h"
@@ -301,7 +301,7 @@ struct igPsx2ClutList {
 };
 extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle);
 extern "C" void func_0024CC30(void* arg);
-struct igPsx2ContextNode { char _pad00[4]; int _04; int _08; igObject* _object; bool _10; char _pad11[7]; char _18[0x1C8]; char _1E0[0x1C8]; long _3A8; char _pad3B0[8]; igPsx2ContextNode* _next; }; /* hand: alch176. List node at igPsx2VisualContext 0x610, at least 0x3BC bytes, freed through the context's memory pool (func_001C1090) */
+struct igPsx2ContextNode { char _pad00[4]; int _04; int _08; igObject* _object; bool _10; char _pad11[7]; char _18[0x1C8]; char _1E0[0x1C8]; long _3A8; char _pad3B0[8]; igPsx2ContextNode* _next; }; /* hand. List node at igPsx2VisualContext 0x610, at least 0x3BC bytes, freed through the context's memory pool (func_001C1090) */
 extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep);
 extern "C" void func_00243B90(int* w, int* h, int* x, int* y);
 extern int (*D_003F38C0[])[5]; /* GS alpha-blend settings per source mode, per destination mode: a, b, c, d, fix (-2: the unit's blend constant) */
@@ -343,7 +343,7 @@ extern "C" short* func_002441D0(int kind);
 extern igMetaObject* D_004726F8; /* a list class's meta: 3 bytes per component (alch127) */
 extern "C" void func_0014F780(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
-/* hand: alch124. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
+/* hand. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
 struct Ps2DList : igDataList { short** packets() { return (short**)_data; } }; /* alch124: igDataList layout, GS packet pointers */
 struct Ps2DListEntry {
     Ps2DListEntry() : _list(NULL), _04(0) {}
@@ -375,7 +375,7 @@ extern "C" igMemoryPool* func_0014F6B0(void* owner);
 extern int D_00471F84; /* counts redundant material modes */
 extern "C" void func_00250B00(int mode);
 extern "C" void ig_ps2_viewport_set(int x, int y, int w, int h, float nearZ, float farZ);
-/* hand: alch118. The PS2 driver's per-texture-unit draw state (0x1C0 bytes each), its current
+/* hand. The PS2 driver's per-texture-unit draw state (0x1C0 bytes each), its current
    unit index and the pointer to the current unit's state (alchemy_23DC20.c). */
 struct Ps2UnitState { char _000[0x1C0]; };
 extern int D_0047A9D0;
@@ -5882,7 +5882,7 @@ void igImage::vfunc88(int x, int y, const void* src) {
     memcpy(_pImage + (y * _bytesPerRow + bytes * x), src, bytes);
 }
 
-/* hand: rename32. Puts the texels in the platform's channel order through the image converter's slot for
+/* hand. Puts the texels in the platform's channel order through the image converter's slot for
    the pixel format; the Gamecube tiled formats and RGBA 5553 go through func_001A19A0 instead, and the
    compressed and 8-bit alpha or luminance formats need nothing. False for a format it can't handle,
    else true or the result of slot 0xAC. */
@@ -9416,7 +9416,7 @@ void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
 }
 
 #ifdef NON_MATCHING
-/* hand: alch416. One quantize step of vfuncEC: value scaled to a fixed-point int, appended to the
+/* hand. One quantize step of vfuncEC: value scaled to a fixed-point int, appended to the
    one list made for the size and sign, then the rounding error kept when larger. */
 #define QUANTIZE(value) \
     { \

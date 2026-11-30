@@ -14,15 +14,15 @@
 class igMatrix44fMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igMatrix44fMetaField)
-    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 */ /* hand: alch6 */
-    virtual void endianSwap(void* data, int count); /* 0xC8 */ /* hand: alch6 */
-    virtual int getTypeAlignment(); /* 0x64 */ /* hand: alch6 */
-    virtual unsigned short getTypeSize(); /* 0x5C */ /* hand: alch6 */
-    virtual igMetaField* getTypeField(); /* 0x54 */ /* hand: alch6 */
-    virtual igStringRef valueToString(void* value, int arg); /* DC: func_001D5B70 (vtab2) */
+    virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 */ /* hand */
+    virtual void endianSwap(void* data, int count); /* 0xC8 */ /* hand */
+    virtual int getTypeAlignment(); /* 0x64 */ /* hand */
+    virtual unsigned short getTypeSize(); /* 0x5C */ /* hand */
+    virtual igMetaField* getTypeField(); /* 0x54 */ /* hand */
+    virtual igStringRef valueToString(void* value, int arg); /* DC: func_001D5B70 (hand) */
 };
 
-/* hand: sig25. Sets an igMatrix44fMetaField's default value (slot 0x84 copies it; 0x1D5D70,
+/* hand. Sets an igMatrix44fMetaField's default value (slot 0x84 copies it; 0x1D5D70,
    name unknown). The callers pass a returned temporary. */
 extern "C" void func_001D5D70(igMetaField* field, const igMatrix44f& value);
 

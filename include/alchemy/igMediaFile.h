@@ -19,24 +19,24 @@ class igMedia;
 class igMediaFile : public igFile {
 public:
     IG_DECLARE_META(igMediaFile)
-    virtual igResult open(OpenMode mode); /* 0x54 hand: twins1, the class's vtable fills this slot (func_0014DFC0) */ /* hand: sig7 */
-    virtual void close(); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0014E430) */
-    virtual igFile* open(const char* name, const char* mode); /* 0x5C open by mode string (func_0014E4F0) */ /* hand: sig13 */
-    virtual void fclose(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_0014E740) */
-    virtual int read(void* buffer, int size, int count); /* 0x64 read */ /* hand: alch20, alch33 */
-    virtual int readAsync(void* buffer, int count, int (*callback)(int, int), int arg); /* 0x68 read with a callback: callback(arg, -1) when closed, the media's 0x6C for binary files, then callback(arg, read) */ /* hand: rename4, rename22 */
-    virtual int write(const void* buffer, int size, int count); /* 0x6C write */ /* hand: sig15 */
-    virtual int scanf(const char* format, ...); /* 0x70 override; signature from igFile */ /* hand: sig5 */
-    virtual int printf(const char* format, ...); /* 0x74 override; signature from igFile */ /* hand: sig5 */
-    virtual int flush(); /* 0x78 */ /* hand: alch20 */
-    virtual int getc(); /* 0x7C getc */ /* (alch120) */
-    virtual int ungetc(int c); /* 0x80 override; ungetc(c) (alch123) */
-    virtual int putc(int c); /* 0x84 override */ /* hand: rename27 */
-    virtual char* gets(char* buffer, int size); /* 0x88 line read (igFile) */ /* hand: rename14, name rename18 */
-    virtual int puts(const char* s); /* 0x8C override */ /* hand: rename27 */
-    virtual int seek(int offset, int whence); /* 0x90 seek */ /* hand: rename5 */
-    virtual int tell(); /* 0x94 override; signature from igFile */ /* hand: toolsfix6 */
-    virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand: sig11 */
+    virtual igResult open(OpenMode mode); /* 0x54 hand: the class's vtable fills this slot (func_0014DFC0) */ /* hand */
+    virtual void close(); /* 0x58 hand: the class's vtable fills this slot (func_0014E430) */
+    virtual igFile* open(const char* name, const char* mode); /* 0x5C open by mode string (func_0014E4F0) */ /* hand */
+    virtual void fclose(); /* 0x60 hand: the class's vtable fills this slot (func_0014E740) */
+    virtual int read(void* buffer, int size, int count); /* 0x64 read */ /* hand */
+    virtual int readAsync(void* buffer, int count, int (*callback)(int, int), int arg); /* 0x68 read with a callback: callback(arg, -1) when closed, the media's 0x6C for binary files, then callback(arg, read) */ /* hand */
+    virtual int write(const void* buffer, int size, int count); /* 0x6C write */ /* hand */
+    virtual int scanf(const char* format, ...); /* 0x70 override; signature from igFile */ /* hand */
+    virtual int printf(const char* format, ...); /* 0x74 override; signature from igFile */ /* hand */
+    virtual int flush(); /* 0x78 */ /* hand */
+    virtual int getc(); /* 0x7C getc */ /* (hand) */
+    virtual int ungetc(int c); /* 0x80 override; ungetc(c) (hand) */
+    virtual int putc(int c); /* 0x84 override */ /* hand */
+    virtual char* gets(char* buffer, int size); /* 0x88 line read (igFile) */ /* hand: name rename18 */
+    virtual int puts(const char* s); /* 0x8C override */ /* hand */
+    virtual int seek(int offset, int whence); /* 0x90 seek */ /* hand */
+    virtual int tell(); /* 0x94 override; signature from igFile */ /* hand */
+    virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand */
     bool _isBinary; /* 0x2C igBoolMetaField */
     bool _isOpen; /* 0x2D igBoolMetaField */
     bool _write; /* 0x2E igBoolMetaField */
@@ -45,7 +45,7 @@ public:
     int _fileSize; /* 0x34 igIntMetaField */
     int _bufPos; /* 0x38 igIntMetaField */
     unsigned char* _fBuf; /* 0x3C igMemoryRefMetaField of igUnsignedCharMetaField */
-    igRef<igMedia> _media; /* 0x40 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMedia> _media; /* 0x40 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

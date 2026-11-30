@@ -100,9 +100,9 @@ extern "C" void func_001D1020();
 extern "C" void func_001D1270();
 extern "C" void func_001D3FA0();
 /* tools/alchemy_twins.py: end */
-#include "alchemy/igMetaObject.h" /* hand: alch19 */
-#include "alchemy/igMemoryRefMetaField.h" /* hand: alch66 */
-/* hand: alch19. Module functions of this unit named by address; signatures read from the code. */
+#include "alchemy/igMetaObject.h" /* hand */
+#include "alchemy/igMemoryRefMetaField.h" /* hand */
+/* hand. Module functions of this unit named by address; signatures read from the code. */
 extern "C" void func_001D9840(igVolume* volume, const igVec3f* point);
 extern "C" void func_001DA530(igMatrix44f* matrix, const igVec3f* axis, float angle);
 extern "C" void func_001DA6A0(igMatrix44f* matrix, float x, float y, float z);
@@ -111,7 +111,7 @@ extern "C" void func_001D9D70(igMatrix44f* m, const igMatrix44f* other);
 extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
 extern const float D_00437430[4];
 extern const float D_004372C8[3];
-/* hand: alch48. Routines stored in function pointers by 0x1D8170 and 0x1D83D0; arguments of 0x1D80B0 and 0x1D81A0 read by alch70. */
+/* hand. Routines stored in function pointers by 0x1D8170 and 0x1D83D0; arguments of 0x1D80B0 and 0x1D81A0 read by alch70. */
 extern "C" void func_001D7F90(float* src, unsigned int count, float* weights, unsigned char* indices, unsigned int influences, igMatrix44f* matrices, char* dst, int dstStride);
 extern "C" void func_001D80B0(float* src, unsigned int count, float* weights, unsigned char* indices, int indexStride, igMatrix44f* matrices, char* dst, int dstStride);
 extern "C" void func_001D81A0(float* base, float** targets, float* weights, unsigned int count, unsigned int targetCount, float* dst, int dstStride);
@@ -125,16 +125,16 @@ extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 extern "C" void func_001DB3E0(igMatrix44f* self, const igMatrix44f* src, float adjoint[4][4]);
 extern "C" float func_001DB640(const igMatrix44f* m);
-/* hand: alch19 end */
-#include "alchemy/__internalObjectList.h" /* hand: alch6 */
-#include "alchemy/igEnumMetaField.h" /* hand: alch6 */
-#include "alchemy/igFloatMetaField.h" /* hand: alch6 */
+/* hand end */
+#include "alchemy/__internalObjectList.h" /* hand */
+#include "alchemy/igEnumMetaField.h" /* hand */
+#include "alchemy/igFloatMetaField.h" /* hand */
 extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix);
 extern "C" IG_MATH_SPATIAL_REGION func_001DC520(const igVec3f* v);
 extern "C" void func_001D5FB0(igPlane* plane, const igMatrix44f* matrix);
 extern "C" void func_001D6E20(igSphere* sphere, const igMatrix44f* matrix);
-extern "C" void func_001DC690(igVec3f* dst, const igVec3f* src, const igMatrix44f* matrix); /* hand: reread3 */
-/* hand: alch6. The volume function tables (created by func_001D8400): one entry per volume
+extern "C" void func_001DC690(igVec3f* dst, const igVec3f* src, const igMatrix44f* matrix); /* hand */
+/* hand. The volume function tables (created by func_001D8400): one entry per volume
    class (igMetaObject::_id), or per pair of classes for the two-volume ones. Element types
    from the entries the file registers; the return of the ray-intersection entries is unknown. */
 class igVolume;
@@ -198,7 +198,7 @@ extern "C" igMetaField* D_004725C8; /* igVec3fMetaField */
 extern "C" igMetaField* D_004725D8; /* igVec2fMetaField */
 extern "C" igMetaField* D_00472648; /* igMatrix44fMetaField */
 
-/* hand: alch6. The vertex record the morph and blend loops (0x1C9820-0x1CEFFF) walk with a
+/* hand. The vertex record the morph and blend loops (0x1C9820-0x1CEFFF) walk with a
    stride: each getter returns one attribute's components, the weighted adds work on float
    arrays of 1 to 4 components. Attribute roles unknown; named by offset. */
 struct UnkMorphVertex {

@@ -7,7 +7,7 @@
 #include "alchemy/igDirEntry.h"
 
 class igDirectoryList;
-class igExternalDirEntry; /* hand: sig19 */
+class igExternalDirEntry; /* hand */
 class igInfoList;
 class igPointerList;
 class igResource;
@@ -19,34 +19,34 @@ class igShortListList;
    Slots this class sets (offset: function):
      0x2C: func_0013B150  0x50: func_0018CD40  0x5C: func_0013C4F0
 */
-class igDirectory : public igTObjectList<igDirEntry> { /* hand: vtab5, template base at 0x00463BE0 (slot 0x58: getElementMeta__27igTObjectList<10igDirEntry>Fv) */
+class igDirectory : public igTObjectList<igDirEntry> { /* hand: template base at 0x00463BE0 (slot 0x58: getElementMeta__27igTObjectList<10igDirEntry>Fv) */
 public:
     IG_DECLARE_META(igDirectory)
-    virtual bool vfunc5C(igExternalDirEntry* entry); /* 0x5C resolves an external entry: finds it by _entryName (or _entryIndex when unnamed), passes the found entry's _ref to entry->vfunc54, true when found; provisional, body only */ /* hand: sig19 */
-    virtual void destruct(); /* 2C: func_0013B150 (vtab2) */
-    igStringRef _name; /* 0x14 igStringMetaField (hand: twins1, counted string) */
-    igRef<igDirectoryList> _externalDirectoryList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igInfoList> _infoList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual bool vfunc5C(igExternalDirEntry* entry); /* 0x5C resolves an external entry: finds it by _entryName (or _entryIndex when unnamed), passes the found entry's _ref to entry->vfunc54, true when found; provisional, body only */ /* hand */
+    virtual void destruct(); /* 2C: func_0013B150 (hand) */
+    igStringRef _name; /* 0x14 igStringMetaField (hand: counted string) */
+    igRef<igDirectoryList> _externalDirectoryList; /* 0x18 igObjectRefMetaField (hand: counted reference) */
+    igRef<igInfoList> _infoList; /* 0x1C igObjectRefMetaField (hand: counted reference) */
     igResource* _managingResource; /* 0x20 igObjectRefMetaField */
     bool _sharingState; /* 0x24 igBoolMetaField */
     bool _trackUniqueEntries; /* 0x25 igBoolMetaField */
-    igRef<igDirectory> _uniqueEntryList; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igPointerList> _refList; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igDirectory> _uniqueEntryList; /* 0x28 igObjectRefMetaField (hand: counted reference) */
+    igRef<igPointerList> _refList; /* 0x2C igObjectRefMetaField (hand: counted reference) */
     bool _loadPendingState; /* 0x30 igBoolMetaField */
     bool _validState; /* 0x31 igBoolMetaField */
     bool _compatibleState; /* 0x32 igBoolMetaField */
     int _loadedRefCount; /* 0x34 igIntMetaField */
     bool _concreteState; /* 0x38 igBoolMetaField */
-    igRef<igShortListList> _metaFieldPerObjectIndices; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igShortListList> _metaFieldPerObjectIndices; /* 0x3C igObjectRefMetaField (hand: counted reference) */
     bool _autoWriteFilePreProcessState; /* 0x40 igBoolMetaField */
     unsigned char _pad41[0x3]; /* 0x41 not in the metadata */
-    /* hand: alch356. The name store in func_00168720 (as igPsx2File::setPrefix): the object
+    /* hand. The name store in func_00168720 (as igPsx2File::setPrefix): the object
        stays the base register. */
     void setName(const char* name) { _name = name; }
 };
 
 class igInfo;
-/* hand: sig25. Appends info to the directory's _infoList (func_00161B00) and sets
+/* hand. Appends info to the directory's _infoList (func_00161B00) and sets
    info->_directory (0x13B8E0, name unknown). */
 extern "C" void func_0013B8E0(igDirectory* directory, igInfo* info);
 

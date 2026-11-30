@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igProgramFile.h"
 
-/* hand: alch96. The ELF32 file header as igElfFile reads it (52 bytes, the standard layout). */
+/* hand. The ELF32 file header as igElfFile reads it (52 bytes, the standard layout). */
 struct igElfHeader {
     unsigned char e_ident[16];
     unsigned short e_type;
@@ -33,16 +33,16 @@ struct igElfHeader {
 class igElfFile : public igProgramFile {
 public:
     IG_DECLARE_META(igElfFile)
-    virtual void vfunc54(); /* 54: func_0017F7A0 (vtab2) */
-    virtual igResult vfunc58(const char* fileName); /* 58: func_0017F800 (vtab2); reads the ELF headers after igProgramFile's open */ /* hand: alch359 */
-    virtual igResult vfunc5C(); /* 5C: func_0017FAC0 (vtab2); igResult through a0, this in a1 */ /* hand: rename4 */
-    virtual igResult vfunc64(); /* 64: func_0017FC60 (vtab2), read symbols, no arguments (alch359, rename32) */
-    virtual igResult vfunc68(igSymbolTable* table, int flag); /* 68: func_0017FF60 (vtab2) */ /* hand: rename34 */
-    virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize, int arg3); /* hand: rename35 (never read here) */ /* 6C: func_00180430 (vtab2) */ /* hand: alch68 args */
-    virtual void vfunc70(); /* 70: func_001809E0 (vtab2) */
-    virtual void vfunc74(); /* 74: func_00180C70 (vtab2) */
-    virtual void vfunc78(); /* 78: func_00180E70 (vtab2) */
-    igElfHeader _header; /* 0x10 igStructMetaField (hand: alch96, the ELF32 file header) */
+    virtual void vfunc54(); /* 54: func_0017F7A0 (hand) */
+    virtual igResult vfunc58(const char* fileName); /* 58: func_0017F800 (hand); reads the ELF headers after igProgramFile's open */ /* hand */
+    virtual igResult vfunc5C(); /* 5C: func_0017FAC0 (hand); igResult through a0, this in a1 */ /* hand */
+    virtual igResult vfunc64(); /* 64: func_0017FC60 (hand), read symbols, no arguments (hand) */
+    virtual igResult vfunc68(igSymbolTable* table, int flag); /* 68: func_0017FF60 (hand) */ /* hand */
+    virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize, int arg3); /* hand (never read here) */ /* 6C: func_00180430 (hand) */ /* hand: args */
+    virtual void vfunc70(); /* 70: func_001809E0 (hand) */
+    virtual void vfunc74(); /* 74: func_00180C70 (hand) */
+    virtual void vfunc78(); /* 78: func_00180E70 (hand) */
+    igElfHeader _header; /* 0x10 igStructMetaField (hand: the ELF32 file header) */
     int _sectionHeaderStringTableSize; /* 0x44 igIntMetaField */
     unsigned char* _sectionHeaderStringTable; /* 0x48 igStructMetaField (pointer, alch91) */
     int _sectionHeaderCount; /* 0x4C igIntMetaField */

@@ -11,17 +11,17 @@
      0x40: func_00114E50  0x50: func_00115C90  0x58: func_00114DF0  0x5C: func_00114E80
      0x60: func_00114E90  0x74: func_00114F20  0x78: func_00114F10
 */
-class igCapabilityManager; /* hand: rename33 */
+class igCapabilityManager; /* hand */
 class igTextureMatrixAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureMatrixAttr)
-    static void unitIDInvariance(igTextureMatrixAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
-    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
-    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand: toolsfix6 */
-    virtual void setM(const igMatrix44f& m); /* 0x78 */ /* hand: alch5 */
+    static void unitIDInvariance(igTextureMatrixAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand */
+    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand */
+    virtual void setM(const igMatrix44f& m); /* 0x78 */ /* hand */
     igMatrix44f _m; /* 0x0C igMatrix44fMetaField */
     int _unitID; /* 0x4C igIntMetaField */
     short _outputElementCount; /* 0x50 igShortMetaField */

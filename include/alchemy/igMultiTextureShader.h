@@ -15,12 +15,12 @@ class igAttrListList;
 class igMultiTextureShader : public igShader {
 public:
     IG_DECLARE_META(igMultiTextureShader)
-    virtual void readObjectPostProcess(); /* 0x3C */ /* hand: alch14 */
-    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
+    virtual void readObjectPostProcess(); /* 0x3C */ /* hand */
+    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand */
     unsigned short _numTextureStages; /* 0x3C igUnsignedShortMetaField */
     unsigned short _numTotalPasses; /* 0x3E igUnsignedShortMetaField */
     bool _isOptimized; /* 0x40 igBoolMetaField */
-    igRef<igAttrListList> _platformAttrLists; /* 0x44 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAttrListList> _platformAttrLists; /* 0x44 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

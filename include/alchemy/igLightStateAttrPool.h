@@ -5,15 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectPool.h"
 
-class igLightStateAttr; /* hand: sig4 */
+class igLightStateAttr; /* hand */
 
 /* igLightStateAttrPool: meta 0x00472CC8, size 0x20, registered by func_001E6A20.
    vtable 0x0046C5D0 (21 slots; from factory + getMeta slot).
-   Its base igTObjectPool<igLightStateAttr> (vtable 0x0046C630) is the template instance between it and igObjectPool (hand: sig4).
+   Its base igTObjectPool<igLightStateAttr> (vtable 0x0046C630) is the template instance between it and igObjectPool (hand).
    Slots this class sets (offset: function):
      0x50: func_002381A0
 */
-class igLightStateAttrPool : public igTObjectPool<igLightStateAttr> { /* hand: sig4, template base */
+class igLightStateAttrPool : public igTObjectPool<igLightStateAttr> { /* hand: template base */
 public:
     IG_DECLARE_META(igLightStateAttrPool)
 };

@@ -6,7 +6,7 @@
 #include "alchemy/igObject.h"
 
 class igMemoryPool;
-class igVisualContext; /* hand: rename10 */
+class igVisualContext; /* hand */
 
 /* igIndexArray: meta 0x004713C0, size 0x1C, abstract, registered by func_00195B30.
    vtable 0x00466470 (33 slots; from getMeta slot).
@@ -19,21 +19,21 @@ class igVisualContext; /* hand: rename10 */
 class igIndexArray : public igObject {
 public:
     IG_DECLARE_META(igIndexArray)
-    virtual int configure(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x54 configure (avname11): sets the fields, allocates the data, returns its size (0 when already allocated); callers pass a 4th argument (vfunc58, func_00231CC0) */ /* hand: rename10 */
-    virtual int reconfigure(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x58 reconfigure (avname11): drops the data, configures through 0x54 with the same arguments and copies the old indices back (16/32-bit), returning 0x54's result */ /* hand: rename13 */
-    virtual unsigned short* lock16(int mode, unsigned int index, int count); /* 0x5C lock16 (avname9): 16-bit lock; count -1 for all (func_002211F0) */ /* hand: alch8, rename37 */
-    virtual unsigned int* lock32(int mode, unsigned int index, int count); /* 0x60 lock32 (avname9): 32-bit lock */ /* hand: alch8, rename37 */
-    virtual void unlock(void* data, int mode, unsigned int index, int count); /* 0x64 unlock (avname9): unlock of the pointer 0x5C/0x60 returned (func_002211F0) */ /* hand: rename37 */
+    virtual int configure(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x54 configure (hand): sets the fields, allocates the data, returns its size (0 when already allocated); callers pass a 4th argument (vfunc58, func_00231CC0) */ /* hand */
+    virtual int reconfigure(unsigned int numIndices, unsigned int usageFlags, IG_GFX_INDEX_DATA_SIZE dataSize, igVisualContext* context); /* 0x58 reconfigure (hand): drops the data, configures through 0x54 with the same arguments and copies the old indices back (16/32-bit), returning 0x54's result */ /* hand */
+    virtual unsigned short* lock16(int mode, unsigned int index, int count); /* 0x5C lock16 (hand): 16-bit lock; count -1 for all (func_002211F0) */ /* hand */
+    virtual unsigned int* lock32(int mode, unsigned int index, int count); /* 0x60 lock32 (hand): 32-bit lock */ /* hand */
+    virtual void unlock(void* data, int mode, unsigned int index, int count); /* 0x64 unlock (hand): unlock of the pointer 0x5C/0x60 returned (func_002211F0) */ /* hand */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void setIndex16(unsigned int index, unsigned short value); /* 0x6C setIndex16 (avname9) */ /* hand: alch8 */
-    virtual void setIndex32(unsigned int index, unsigned int value); /* 0x70 setIndex32 (avname9) */ /* hand: alch8 */
-    virtual void setIndex(unsigned int index, unsigned int value); /* 0x74 setIndex (avname9): at _dataSize */ /* hand: alch8 */
-    virtual unsigned short getIndex16(unsigned int index); /* 0x78 getIndex16 (avname9) */ /* hand: alch8 */
-    virtual unsigned int getIndex32(unsigned int index); /* 0x7C getIndex32 (avname9) */ /* hand: alch8 */
-    virtual unsigned int getIndex(unsigned int index); /* 0x80 getIndex (avname9): at _dataSize */ /* hand: alch8 */
+    virtual void setIndex16(unsigned int index, unsigned short value); /* 0x6C setIndex16 (hand) */ /* hand */
+    virtual void setIndex32(unsigned int index, unsigned int value); /* 0x70 setIndex32 (hand) */ /* hand */
+    virtual void setIndex(unsigned int index, unsigned int value); /* 0x74 setIndex (hand): at _dataSize */ /* hand */
+    virtual unsigned short getIndex16(unsigned int index); /* 0x78 getIndex16 (hand) */ /* hand */
+    virtual unsigned int getIndex32(unsigned int index); /* 0x7C getIndex32 (hand) */ /* hand */
+    virtual unsigned int getIndex(unsigned int index); /* 0x80 getIndex (hand): at _dataSize */ /* hand */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    igRef<igMemoryPool> _memPool; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMemoryPool> _memPool; /* 0x08 igObjectRefMetaField (hand: counted reference) */
     unsigned char* _indexData; /* 0x0C igMemoryRefMetaField of igUnsignedCharMetaField */
     unsigned int _numIndices; /* 0x10 igUnsignedIntMetaField */
     IG_GFX_INDEX_DATA_SIZE _dataSize; /* 0x14 igEnumMetaField enum IG_GFX_INDEX_DATA_SIZE */

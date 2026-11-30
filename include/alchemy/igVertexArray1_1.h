@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igVertexArray.h"
 
-#include "alchemy/igMemoryPool.h" /* hand: ctor9 (the inline constructor destroys _memPool on unwind) */
+#include "alchemy/igMemoryPool.h" /* hand (the inline constructor destroys _memPool on unwind) */
 
 /* igVertexArray1_1: meta 0x00471158, size 0x30, abstract, registered by func_001937C0.
    vtable 0x004661B0 (20 slots; from getMeta slot).
@@ -15,34 +15,34 @@
 class igVertexArray1_1 : public igVertexArray {
 public:
     IG_DECLARE_META(igVertexArray1_1)
-    igVertexArray1_1() { _vertexFormat = 0; } /* hand: ctor9 (instantiateVtable__20igPsx2VertexArray1_1Fv stores 0 at 0x1C) */
-    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    virtual int vfuncF0(); /* 0xF0 allocates _vdata[15] (format bits 20..21 words per vertex), returns its size */ /* hand: toolsfix4, return type alch129 */
-    virtual int vfuncF4(); /* 0xF4 allocates _vdata[17] and _vdata[18] (format bits 22, 23: 12 bytes per vertex), returns their size */ /* hand: toolsfix4, return type triage2 */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
-    virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context); /* 0x54 */ /* hand: alch82 */
-    virtual unsigned int* getVertexFormat(); /* 0x5C */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void setBinormal(int index, const igVec3f* value); /* 0x84 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void getBinormal(int index, igVec3f* value); /* 0x88 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual igVec3f* getBinormalPointer(int index); /* 0x8C */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void setTangent(int index, const igVec3f* value); /* 0x90 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void getTangent(int index, igVec3f* value); /* 0x94 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual igVec3f* getTangentPointer(int index); /* 0x98 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void setBlendWeight(int weight, int vertex, float value); /* 0xAC */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual float getBlendWeight(int weight, int vertex); /* 0xB0 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    igVertexArray1_1() { _vertexFormat = 0; } /* hand (instantiateVtable__20igPsx2VertexArray1_1Fv stores 0 at 0x1C) */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand */
+    virtual int vfuncF0(); /* 0xF0 allocates _vdata[15] (format bits 20..21 words per vertex), returns its size */ /* hand: return type alch129 */
+    virtual int vfuncF4(); /* 0xF4 allocates _vdata[17] and _vdata[18] (format bits 22, 23: 12 bytes per vertex), returns their size */ /* hand: return type triage2 */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand */
+    virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context); /* 0x54 */ /* hand */
+    virtual unsigned int* getVertexFormat(); /* 0x5C */ /* hand */ /* vtab7: in both vtables */
+    virtual void setBinormal(int index, const igVec3f* value); /* 0x84 */ /* hand */ /* vtab7: in both vtables */
+    virtual void getBinormal(int index, igVec3f* value); /* 0x88 */ /* hand */ /* vtab7: in both vtables */
+    virtual igVec3f* getBinormalPointer(int index); /* 0x8C */ /* hand */ /* vtab7: in both vtables */
+    virtual void setTangent(int index, const igVec3f* value); /* 0x90 */ /* hand */ /* vtab7: in both vtables */
+    virtual void getTangent(int index, igVec3f* value); /* 0x94 */ /* hand */ /* vtab7: in both vtables */
+    virtual igVec3f* getTangentPointer(int index); /* 0x98 */ /* hand */ /* vtab7: in both vtables */
+    virtual void setBlendWeight(int weight, int vertex, float value); /* 0xAC */ /* hand */ /* vtab7: in both vtables */
+    virtual float getBlendWeight(int weight, int vertex); /* 0xB0 */ /* hand */ /* vtab7: in both vtables */
     virtual void normalizeBlendWeights(); /* 0xB4 placeholder, signature unknown */ /* vtab7: in both vtables */
-    virtual void vfuncB8(int index, int vertex, unsigned char value); /* 0xB8 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual unsigned char vfuncBC(int index, int vertex); /* 0xBC */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void setPointSpriteSize(int index, float value); /* 0xCC */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual float getPointSpriteSize(int index); /* 0xD0 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void setPointSpriteSize(int index, igVec2f value); /* 0xD4 */ /* hand: alch19, rename26 */ /* vtab7: in both vtables */
-    virtual void getPointSpriteSize(int index, igVec2f* value); /* 0xD8 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual int reconfigure(unsigned int* format, int count, int access, igVisualContext* context); /* 0xE0, slot 0x58's arguments (one implementation, no callers seen: provisional) */ /* vtab7: in both vtables */ /* hand: sig14 */
+    virtual void vfuncB8(int index, int vertex, unsigned char value); /* 0xB8 */ /* hand */ /* vtab7: in both vtables */
+    virtual unsigned char vfuncBC(int index, int vertex); /* 0xBC */ /* hand */ /* vtab7: in both vtables */
+    virtual void setPointSpriteSize(int index, float value); /* 0xCC */ /* hand */ /* vtab7: in both vtables */
+    virtual float getPointSpriteSize(int index); /* 0xD0 */ /* hand */ /* vtab7: in both vtables */
+    virtual void setPointSpriteSize(int index, igVec2f value); /* 0xD4 */ /* hand */ /* vtab7: in both vtables */
+    virtual void getPointSpriteSize(int index, igVec2f* value); /* 0xD8 */ /* hand */ /* vtab7: in both vtables */
+    virtual int reconfigure(unsigned int* format, int count, int access, igVisualContext* context); /* 0xE0, slot 0x58's arguments (one implementation, no callers seen: provisional) */ /* vtab7: in both vtables */ /* hand */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */ /* vtab7: in both vtables */
-    virtual void vfuncE8(); /* 0xE8 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void vfuncEC(); /* 0xEC */ /* hand: alch19 */ /* vtab7: in both vtables */
-    igRef<igMemoryPool> _memPool; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
-    unsigned int _vertexFormat; /* 0x1C igStructMetaField (hand: alch31, the 32-bit vertex format) */
+    virtual void vfuncE8(); /* 0xE8 */ /* hand */ /* vtab7: in both vtables */
+    virtual void vfuncEC(); /* 0xEC */ /* hand */ /* vtab7: in both vtables */
+    igRef<igMemoryPool> _memPool; /* 0x18 igObjectRefMetaField (hand: counted reference) */
+    unsigned int _vertexFormat; /* 0x1C igStructMetaField (hand: the 32-bit vertex format) */
     float* _blendWeights; /* 0x20 igMemoryRefMetaField of igFloatMetaField */
     unsigned char* _blendIndices; /* 0x24 igMemoryRefMetaField of igUnsignedCharMetaField */
     unsigned int _blendIndex; /* 0x28 igUnsignedIntMetaField */

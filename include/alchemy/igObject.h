@@ -17,60 +17,60 @@ class igMetaEnum;
      0x38: func_0015EEE0  0x3C: func_0015EF00  0x40: func_0015EEF0  0x44: func_0015EF10
      0x48: func_0015EF20  0x4C: func_0015EF30  0x50: func_0013B7B0
 */
-/* hand: alchfix1. The slot functions are igObject's own (0x15EE20-0x15EF30 in alchemy_1169E0,
+/* hand. The slot functions are igObject's own (0x15EE20-0x15EF30 in alchemy_1169E0,
    named vfuncXX__8igObject...): all empty but 0x18 and 0x1C. */
 class igObject {
 public:
-    virtual void allocateFields(int arg); /* 0x08 allocateFields (avname3): run with 1 after the meta fields' construct pass on a new object (func_0015F790), with 0 on a read one (func_0015F110); overrides allocate what their own fields point to */ /* hand: rename11 */
-    virtual void deallocateFields(); /* 0x0C deallocateFields (avname3): run first by func_0015F9B0, before the meta fields' destruct pass, mirroring 0x08; overrides free what their 0x08 allocated */
-    virtual void vfunc10(igObject* source); /* 0x10 empty; func_001604D0 (deep copy) calls it with the source after the fields */ /* hand: rename12 */
-    virtual void vfunc14(igObject* source); /* 0x14 empty; func_001605A0 (shallow copy) calls it with the source after the fields */ /* hand: rename12 */
-    virtual bool vfunc18(igObject* other); /* 0x18 returns true; func_00160650 ends with it after comparing the fields (hand: alchfix1, rename45) */
-    virtual bool vfunc1C(igObject* other); /* 0x1C returns true; func_00160750 ends with it after comparing the fields (hand: alchfix1, rename45) */
+    virtual void allocateFields(int arg); /* 0x08 allocateFields (hand): run with 1 after the meta fields' construct pass on a new object (func_0015F790), with 0 on a read one (func_0015F110); overrides allocate what their own fields point to */ /* hand */
+    virtual void deallocateFields(); /* 0x0C deallocateFields (hand): run first by func_0015F9B0, before the meta fields' destruct pass, mirroring 0x08; overrides free what their 0x08 allocated */
+    virtual void vfunc10(igObject* source); /* 0x10 empty; func_001604D0 (deep copy) calls it with the source after the fields */ /* hand */
+    virtual void vfunc14(igObject* source); /* 0x14 empty; func_001605A0 (shallow copy) calls it with the source after the fields */ /* hand */
+    virtual bool vfunc18(igObject* other); /* 0x18 returns true; func_00160650 ends with it after comparing the fields (hand) */
+    virtual bool vfunc1C(igObject* other); /* 0x1C returns true; func_00160750 ends with it after comparing the fields (hand) */
     /* Life-cycle hooks (avname2): func_0015EF40 builds a new object in the order 0x08(1), 0x28,
        0x20(0); ig_object_release undoes it in the mirror order 0x24, 0x2C, 0x0C, and the
        overrides pair up the same way (igVisualContext joins its list in 0x20 and leaves it in
        0x24, igMemoryPool registers in 0x28 and unregisters in 0x2C, igThread allocates its
        stack in 0x28 and frees it in 0x2C). Our names, not Alchemy's (no strings). */
-    virtual void setUp(int arg); /* 0x20 setUp: last step of an object's set-up: arg 0 for a new object (func_0015EF40, after 0x28), 1 for one just read (func_0015F110); igVisualContext and igAttrStackManager join their global lists, traversals take their function tables */ /* hand: alch23, igNode's override passes a1 on and tests it */
+    virtual void setUp(int arg); /* 0x20 setUp: last step of an object's set-up: arg 0 for a new object (func_0015EF40, after 0x28), 1 for one just read (func_0015F110); igVisualContext and igAttrStackManager join their global lists, traversals take their function tables */ /* hand: igNode's override passes a1 on and tests it */
     virtual void tearDown(); /* 0x24 tearDown: the first hook ig_object_release runs (after 0x44, before 0x2C); igVisualContext and igAttrStackManager leave the lists 0x20 joined */
     virtual void construct(); /* 0x28 construct: run only on a new object (func_0015EF40, after the field defaults, before 0x20(0)); overrides set defaults or derived fields, igMemoryPool registers itself, igThread allocates its stack */
     virtual void destruct(); /* 0x2C destruct: run by ig_object_release after 0x24, before the fields are freed, on read objects too; overrides drop owned references and context data, igMemoryPool unregisters itself, igThread frees its stack */
     /* 0x30: ParticleInfo's override clears its curves when `reset` is set and calls
-       this one first (hand: alchfix1) */
-    virtual void resetFields(bool reset); /* 0x30 resetFields (avname3): run with true after the fields are reset to their defaults (func_0015F840, func_0015F8E0), with false after a read (func_0015F110); overrides set the fields the meta does not reset */
-    virtual void writeObjectPreProcess(); /* 0x34 writeObjectPreProcess (avname3): run by func_0015FBB0 just before an object is written to an IGB file; the lists trim their storage (0x44) */
-    virtual void writeFilePreProcess(); /* 0x38 writeFilePreProcess (avname3): run on an object added to an IGB file when the directory's _autoWriteFilePreProcessState is set */
-    virtual void readObjectPostProcess(); /* 0x3C readObjectPostProcess (avname3): run at the end of func_0015FD50 and func_00160060, once the object's fields are read */
-    virtual void readFilePostProcess(); /* 0x40 readFilePostProcess (avname2): run on each object of a read IGB file by the file's post-process (igIGBFile 0x70, func_0014BCF0, igObjectDirEntry 0x84), which the file's _readFilePostProcessedState and _autoReadFilePostProcessState gate; overrides derive state from the read fields */
+       this one first (hand) */
+    virtual void resetFields(bool reset); /* 0x30 resetFields (hand): run with true after the fields are reset to their defaults (func_0015F840, func_0015F8E0), with false after a read (func_0015F110); overrides set the fields the meta does not reset */
+    virtual void writeObjectPreProcess(); /* 0x34 writeObjectPreProcess (hand): run by func_0015FBB0 just before an object is written to an IGB file; the lists trim their storage (0x44) */
+    virtual void writeFilePreProcess(); /* 0x38 writeFilePreProcess (hand): run on an object added to an IGB file when the directory's _autoWriteFilePreProcessState is set */
+    virtual void readObjectPostProcess(); /* 0x3C readObjectPostProcess (hand): run at the end of func_0015FD50 and func_00160060, once the object's fields are read */
+    virtual void readFilePostProcess(); /* 0x40 readFilePostProcess (hand): run on each object of a read IGB file by the file's post-process (igIGBFile 0x70, func_0014BCF0, igObjectDirEntry 0x84), which the file's _readFilePostProcessedState and _autoReadFilePostProcessState gate; overrides derive state from the read fields */
     virtual void clean(); /* 0x44 clean (avname3): the one slot the *ListNoClean classes override (empty); igTDataList trims its storage to the count; run before a copy, a dump, a write and the release */
-    virtual void vfunc48(igMetaObject* meta); /* 0x48 called with a class _Meta like 0x4C (igVertexArray1_1::reconfigure on the new array and on this); no override reads it */ /* hand: sig15 */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: sig3, overrides compare meta with a class _Meta; avname7: a fix-up after a read, given the meta the data was read as when that meta has an abstract proxy (func_0013C390, func_0015F110); the 1_5 classes move fields of the older class they replace (igTimeTransform, igGeometryAttr, igTransformSequence), igPsx2Image and igPsx2VertexArray1_1 convert to the GS alpha range. No name in the binary: left unnamed */
+    virtual void vfunc48(igMetaObject* meta); /* 0x48 called with a class _Meta like 0x4C (igVertexArray1_1::reconfigure on the new array and on this); no override reads it */ /* hand */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: overrides compare meta with a class _Meta; avname7: a fix-up after a read, given the meta the data was read as when that meta has an abstract proxy (func_0013C390, func_0015F110); the 1_5 classes move fields of the older class they replace (igTimeTransform, igGeometryAttr, igTransformSequence), igPsx2Image and igPsx2VertexArray1_1 convert to the GS alpha range. No name in the binary: left unnamed */
     virtual igMetaObject* getMeta(); /* 0x50 */
-    /* hand: alch204. True when the object's class is exactly meta (not a subclass); the argument is
+    /* hand. True when the object's class is exactly meta (not a subclass); the argument is
        evaluated before the getMeta call, as in func_0022EA60. */
     bool hasMeta(igMetaObject* meta) { return getMeta() == meta; }
-    /* hand: isof1 (needs a ruling). True when the object is not an instance of meta: the negated
+    /* hand (needs a ruling). True when the object is not an instance of meta: the negated
        ig_object_is_of_type (meta walk) result. Defined inline in the unit that uses it (the walk's return
        type is declared per unit); the inlined negation gives the original's `sltu; xori 1` test,
        which `!ig_object_is_of_type(...)` at the call site folds into a `bnez`. */
     inline bool isNotOfType(igMetaObject* meta);
-    /* Hand edits (lane alch1). */
+    /* Hand edits. */
     static igMetaObject* _Meta; /* 0x00470AF8 */
     igObject(); /* 0x15ED10 */
-    igObject(igMetaObject* meta); /* 0x15ED30: ignores meta, sets its own (hand: alch17) */
-    igObject(igMetaObject* meta, int flag); /* 0x15ED70 (hand: alch13) */
+    igObject(igMetaObject* meta); /* 0x15ED30: ignores meta, sets its own (hand) */
+    igObject(igMetaObject* meta, int flag); /* 0x15ED70 (hand) */
     static void* operator new(size_t size, int extra); /* 0x15F4F0: extra bytes before the object, default pool */
-    static void* operator new(size_t size, int extra, igMemoryPool* pool); /* 0x15F4A0: extra bytes before the object (hand: alch11) */
+    static void* operator new(size_t size, int extra, igMemoryPool* pool); /* 0x15F4A0: extra bytes before the object (hand) */
     static void operator delete(void* object); /* 0x15F530 */
     /* vptr at 0x00 */
     union {
         int _refCount; /* 0x04 not in the metadata: the reference count (inferred) */
         struct {
             unsigned char _countLow[3];
-            unsigned char _poolIndex; /* 0x07 the pool index, the top byte of the count word (hand: alch192) */
+            unsigned char _poolIndex; /* 0x07 the pool index, the top byte of the count word (hand) */
         } _countBytes;
-        /* hand: ctor12. The count word as the two-argument constructor sets it: a 23-bit count,
+        /* hand. The count word as the two-argument constructor sets it: a 23-bit count,
            a flag (cleared) and the pool index. */
         struct {
             unsigned int _count : 23;
@@ -85,10 +85,10 @@ public:
 /* Frees an object whose reference count dropped to zero (0x15F5D0, name unknown). */
 extern "C" void ig_object_release(igObject* object);
 
-/* hand: alchfix1. Empty tag of igRef's taking constructor (alch2's proposal; passed explicitly
+/* hand. Empty tag of igRef's taking constructor (alch2's proposal; passed explicitly
    since igref1). */
 struct igTakeReference {};
-/* hand: igref3. A declared tag object, as std::nothrow: passing it to igRef's taking constructor
+/* hand. A declared tag object, as std::nothrow: passing it to igRef's taking constructor
    copies no byte under 3.0b52 (an empty struct), so it is never defined or referenced. The
    tagless take-over sites (vfunc4C__17igGeometryAttr1_5FP12igMetaObject, vfunc74__15igVisualContextFv,
    func_00146750) use it; the 25 sites with the zero byte in the call's delay slot are a
@@ -108,7 +108,7 @@ extern const igTakeReference igTakeOver;
 template <class T> class igRef {
 public:
     igRef() : _ptr(NULL) {}
-    /* hand: igref1. Two constructors from a pointer, from a survey of the original's code:
+    /* hand. Two constructors from a pointer, from a survey of the original's code:
        - igRef(T*) adds a reference: a local set from a getter's or a cast's pointer is stored,
          re-read and counted (update__10igDataPumpFl after slot 0x54, scene_node_set_depth_off after a
          ig_object_is_of_type cast, the game's visual-context getters).
@@ -120,7 +120,7 @@ public:
        The tag is written out at each take-over site: no counted initialisation in the original
        has the zero byte, and no zero-byte one is counted. Not every 3.0b52 take-over site
        stores the byte: func_0016DAA0's instantiateFromPool take-over stores none (ruling
-       alch283). */ /* hand: rename18 */
+       alch283). */ /* hand */
     igRef(T* object) : _ptr(object) {
         if (_ptr) {
             addRef(_ptr);
@@ -139,7 +139,7 @@ public:
         _ptr = object;
         return *this;
     }
-    /* hand: igref2. Releases the held object, then holds a new instance from the pool without
+    /* hand. Releases the held object, then holds a new instance from the pool without
        counting it (the creating call hands over its reference). The original releases before
        the creating call, after the pool argument is computed, then stores the result: 70 such
        sites in Alchemy and 27 in the game (23 instantiateFromPool, 4 ssBlendFunctionAttr::instantiateFromPool (0x341600), the game's
@@ -151,7 +151,7 @@ public:
         }
         _ptr = T::instantiateFromPool(pool);
     }
-    /* hand: alch385 (ruling alch384). instantiate with the take-over tag: the sites that store
+    /* hand (ruling alch384). instantiate with the take-over tag: the sites that store
        the 3.0b52 zero byte before the release and the creating call (func_001C8C30,
        igPsx2VisualContext vfunc208). */
     void instantiate(igMemoryPool* pool, igTakeReference) {
@@ -160,7 +160,7 @@ public:
         }
         _ptr = T::instantiateFromPool(pool);
     }
-    /* hand: alch370 (ruling rename32). As instantiate, but holds a new instance of the subclass U
+    /* hand (ruling rename32). As instantiate, but holds a new instance of the subclass U
        in a base-typed field (igCommonTraversal vfunc68's generic managers). */
     template <class U> void instantiateAs(igMemoryPool* pool) {
         if (_ptr) {
@@ -203,7 +203,7 @@ public:
 
 typedef igRef<igObject> igObjectRef;
 
-/* hand: tagref1. A reference that holds a new instance from the pool: its constructor makes
+/* hand. A reference that holds a new instance from the pool: its constructor makes
    the creating call and takes the reference over with the tag as its own temporary, so 3.0b52
    places the tag's zero byte after the caller's temporaries (stack-slot order, kdframe1;
    init__23igPsx2ControllerManagerFP8igWindow, func_00202F60, func_00135790). A derived class
@@ -219,7 +219,7 @@ public:
     }
 };
 
-/* hand: dcast1 (ruled after dslot2). Checked downcast: the object when it is an instance of T
+/* hand (ruled after dslot2). Checked downcast: the object when it is an instance of T
    (ig_object_is_of_type, the meta walk at 0x160B00, returns 1 or 0), else NULL. The if/return form
    gives the original's store in each arm and no branch-to-`b` block (a ternary makes one,
    and 3.0b52's branch optimiser then turns off every delay-slot pull in the function).
@@ -236,15 +236,15 @@ template <class T> inline T* igDynamicCast(igObject* object) {
    sit in alchemy_1169E0's .rodata: D_0042B270 success, D_0042B278 failure (alch1). */
 class igResult {
 public:
-    igResult() {} /* hand: sig13 (a result local assigned in each branch, igMediaFile::open) */
+    igResult() {} /* hand (a result local assigned in each branch, igMediaFile::open) */
     igResult(const igResult& other) : _code(other._code) {}
     igResult(int code) : _code(code) {}
-    bool operator==(const igResult& other) const { return _code == other._code; } /* hand: alch2 */
-    bool operator!=(const igResult& other) const { return _code != other._code; } /* hand: alch227 */
+    bool operator==(const igResult& other) const { return _code == other._code; } /* hand */
+    bool operator!=(const igResult& other) const { return _code != other._code; } /* hand */
     int _code;
 };
-extern "C" const igResult D_0042B270; /* hand: rename23 */
-extern "C" const igResult D_0042B278; /* the ark initialiser ig_ark_init stores 0 and 1 into both */ /* hand: rename23 */
+extern "C" const igResult D_0042B270; /* hand */
+extern "C" const igResult D_0042B278; /* the ark initialiser ig_ark_init stores 0 and 1 into both */ /* hand */
 
 /* Frees a counted string's block: (owner, block), the owner being the header's first word
    (0x16BEE0, probably a member function of the owner). */
@@ -253,23 +253,23 @@ extern "C" void func_0016BEE0(void* owner, void* block);
 /* Counted string (igStringMetaField members). The characters follow an 8-byte header: a
    word passed to func_0016BEE0 on release, then the count. Every use is inlined. */
 /* The counted strings' pool (0x10 bytes; class name unknown), created on first use: operator new
-   0x14D240, constructor 0x14D040; 0x14D190 returns a counted copy of a string. */ /* hand: alch2 */
-extern "C" void* func_0014D240(size_t size); /* hand: alch2 */
-extern "C" void* func_0014D040(void* pool); /* hand: alch2 */
-extern "C" char* func_0014D190(void* pool, const char* string); /* hand: alch2 */
-extern "C" void* D_00470A60; /* hand: alch2 */
+   0x14D240, constructor 0x14D040; 0x14D190 returns a counted copy of a string. */ /* hand */
+extern "C" void* func_0014D240(size_t size); /* hand */
+extern "C" void* func_0014D040(void* pool); /* hand */
+extern "C" char* func_0014D190(void* pool, const char* string); /* hand */
+extern "C" void* D_00470A60; /* hand */
 
 class igStringRef {
 public:
     igStringRef() : _string(NULL) {}
-    /* Shares the string and counts the reference (alch110). */ /* hand: alch110 */
+    /* Shares the string and counts the reference (hand). */ /* hand */
     igStringRef(const igStringRef& other) {
         _string = other._string;
         if (_string) {
             ((int*)_string)[-1]++;
         }
     }
-    /* A counted copy from the pool, or null for a null string (meta-field slot 0xDC; alch57). */ /* hand: alch57 */
+    /* A counted copy from the pool, or null for a null string (meta-field slot 0xDC; alch57). */ /* hand */
     igStringRef(const char* string) {
         char* copy;
         if (!string) {
@@ -294,7 +294,7 @@ public:
             }
         }
     }
-    /* Takes a counted copy from the pool, then releases the old string (alch2). */ /* hand: alch2 */
+    /* Takes a counted copy from the pool, then releases the old string (hand). */ /* hand */
     igStringRef& operator=(const char* string) {
         if (!D_00470A60) {
             void* pool = func_0014D240(0x10);
@@ -313,7 +313,7 @@ public:
         _string = copy;
         return *this;
     }
-    /* Counts the new reference, releases the old string, then shares the new one (alch196). */ /* hand: alch196 */
+    /* Counts the new reference, releases the old string, then shares the new one (hand). */ /* hand */
     igStringRef& operator=(const igStringRef& other) {
         if (other._string) {
             ((int*)other._string)[-1]++;
@@ -327,7 +327,7 @@ public:
         _string = other._string;
         return *this;
     }
-    /* hand: alch330. The characters (an inline call: its result is held in a register when
+    /* hand. The characters (an inline call: its result is held in a register when
        passed to another inline, func_001664F0). */
     char* getString() const { return _string; }
     char* _string;
@@ -350,7 +350,7 @@ public:                                                      \
     static name* instantiateFromPool(igMemoryPool* pool);    \
     virtual igMetaObject* getMeta(); /* 0x50 */
 
-/* hand: sig25. Memory through the object's pool (func_00160E30 finds it): allocate size bytes
+/* hand. Memory through the object's pool (func_00160E30 finds it): allocate size bytes
    (pool slot 0xC4), allocate size bytes aligned to align (igMemoryPool::alloc), and free a block
    when it is not NULL (slot 0xF4; 0x160D30 is a second copy). Names unknown. */
 extern "C" {

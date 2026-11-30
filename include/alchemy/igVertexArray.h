@@ -5,8 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
-class igVisualContext; /* hand: igref1 */
-/* A lock request on one of a vertex array's components (hand: alch104). func_001A6FF0 zeroes it;
+class igVisualContext; /* hand */
+/* A lock request on one of a vertex array's components (hand). func_001A6FF0 zeroes it;
    slot 0x64 locks (fills data and stride, and count when 0), slot 0x68 unlocks. */
 struct igVertexArrayLock {
     int _access;             /* 0x00 */
@@ -26,45 +26,45 @@ extern "C" igVertexArrayLock* func_001A6FF0(igVertexArrayLock* lock);
 class igVertexArray : public igObject {
 public:
     IG_DECLARE_META(igVertexArray)
-    virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context) = 0; /* 0x54 pure (0 in the vtable) */ /* hand: alch82, from func_001A76A0; avname5: 0x58 from an old-style vertex type (func_001A75C0); a configure overload would be hidden by igPsx2VertexArray1_1, which overrides only 0x58, and the flags' meaning is not proven, so not named */
-    virtual int configure(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: igref1; sig8: returns the byte size (igPointSpriteExt::vfunc84 sums it) */
-    virtual unsigned int* getVertexFormat() = 0; /* 0x5C */ /* hand: alch19; avname5: &_vertexFormat */
-    virtual void setUsageFlags(unsigned int arg); /* 0x60 */ /* hand: alch12 */
-    virtual void lock(igVertexArrayLock* lock, int arg) = 0; /* 0x64 lock, pure (0 in the vtable) */ /* hand: alch104; avname5: every caller locks, writes through _data/_stride, then calls 0x68 with the same lock; avname6 row: lock */
-    virtual void unlock(igVertexArrayLock* lock, int arg) = 0; /* 0x68 unlock, pure (0 in the vtable) */ /* hand: alch104; avname5: named with 0x64 */
-    virtual void setPosition(int index, const igVec3f* value) = 0; /* 0x6C hand: alch42; avname5: positions are _vdata[0] (format bit 0, IG_VERTEX_COMPONENT_POSITION) */
-    virtual void getPosition(int index, igVec3f* value) = 0; /* 0x70 hand: alch42 */
-    virtual igVec3f* getPositionPointer(int index) = 0; /* 0x74 */ /* hand: alch19 */
+    virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context) = 0; /* 0x54 pure (0 in the vtable) */ /* hand: from func_001A76A0; avname5: 0x58 from an old-style vertex type (func_001A75C0); a configure overload would be hidden by igPsx2VertexArray1_1, which overrides only 0x58, and the flags' meaning is not proven, so not named */
+    virtual int configure(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: returns the byte size (igPointSpriteExt::vfunc84 sums it) */
+    virtual unsigned int* getVertexFormat() = 0; /* 0x5C */ /* hand: &_vertexFormat */
+    virtual void setUsageFlags(unsigned int arg); /* 0x60 */ /* hand */
+    virtual void lock(igVertexArrayLock* lock, int arg) = 0; /* 0x64 lock, pure (0 in the vtable) */ /* hand: every caller locks, writes through _data/_stride, then calls 0x68 with the same lock; avname6 row: lock */
+    virtual void unlock(igVertexArrayLock* lock, int arg) = 0; /* 0x68 unlock, pure (0 in the vtable) */ /* hand: named with 0x64 */
+    virtual void setPosition(int index, const igVec3f* value) = 0; /* 0x6C hand: positions are _vdata[0] (format bit 0, IG_VERTEX_COMPONENT_POSITION) */
+    virtual void getPosition(int index, igVec3f* value) = 0; /* 0x70 hand */
+    virtual igVec3f* getPositionPointer(int index) = 0; /* 0x74 */ /* hand */
     virtual void setNormal(int index, const igVec3f* value) = 0; /* 0x78 */ /* avname5: normals, _vdata[1] (format bit 1, IG_VERTEX_COMPONENT_NORMAL) */
     virtual void getNormal(int index, igVec3f* value) = 0; /* 0x7C */ /* avname5: normals, _vdata[1] */
-    virtual igVec3f* getNormalPointer(int index) = 0; /* 0x80 */ /* hand: alch19 */
-    virtual void setBinormal(int index, const igVec3f* value) = 0; /* 0x84 */ /* hand: alch19; avname5: binormals, _vdata[17] (format bit 22, IG_VERTEX_COMPONENT_BINORMAL) */
-    virtual void getBinormal(int index, igVec3f* value) = 0; /* 0x88 */ /* hand: alch19 */
-    virtual igVec3f* getBinormalPointer(int index) = 0; /* 0x8C */ /* hand: alch19 */
-    virtual void setTangent(int index, const igVec3f* value) = 0; /* 0x90 */ /* hand: alch19; avname5: tangents, _vdata[18] (format bit 23, IG_VERTEX_COMPONENT_TANGENT) */
-    virtual void getTangent(int index, igVec3f* value) = 0; /* 0x94 */ /* hand: alch19 */
-    virtual igVec3f* getTangentPointer(int index) = 0; /* 0x98 */ /* hand: alch19 */
-    virtual void setColor(int index, unsigned int color) = 0; /* 0x9C hand: alch42; avname5: colours, _vdata[2] (format bit 2, IG_VERTEX_COMPONENT_COLOR); 0xA0-0xA8 the float and getter forms */
-    virtual void setColor(int index, const igVec4f* color) = 0; /* 0xA0 hand: alch42 */
-    virtual unsigned int getColor(int index) = 0; /* 0xA4 hand: alch42 */
-    virtual void getColor(int index, igVec4f* color) = 0; /* 0xA8 hand: alch42 */
-    virtual void setBlendWeight(int weight, int vertex, float value) = 0; /* 0xAC */ /* hand: alch19 */
-    virtual float getBlendWeight(int weight, int vertex) = 0; /* 0xB0 */ /* hand: alch19 */
-    virtual void normalizeBlendWeights() = 0; /* 0xB4 normalizeBlendWeights (avname9): each vertex's last blend weight becomes 1 minus the others, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncB8(int index, int vertex, unsigned char value) = 0; /* 0xB8 */ /* hand: alch19; avname5: blend matrix indices (_blendIndices, IG_VERTEX_COMPONENT_INDEX); not named, since getBlendIndex would read as the accessor of the unrelated _blendIndex field */
-    virtual unsigned char vfuncBC(int index, int vertex) = 0; /* 0xBC */ /* hand: alch19 */
-    virtual void setTextureCoord(int unit, int index, const igVec2f* value) = 0; /* 0xC0 hand: alch42; avname5: texture coordinates, _vdata[11 + unit] (format bits 16-19, IG_VERTEX_COMPONENT_TEXCOORD) */
-    virtual void getTextureCoord(int unit, int index, igVec2f* value) = 0; /* 0xC4 hand: alch42 */
-    virtual igVec2f* getTextureCoordPointer(int unit, int index) = 0; /* 0xC8 */ /* hand: alch19 */
-    virtual void setPointSpriteSize(int index, float value) = 0; /* 0xCC setPointSpriteSize (avname7; 0xD4 the vec2 overload, 0xD0/0xD8 getPointSpriteSize) */ /* hand: alch19; avname5: _vdata[15], format bits 20-21 (IG_VERTEX_COMPONENT_SIZE), the point-sprite size (func_001A6F80); 0xD0-0xD8 its getter and two-float forms, not named yet */
-    virtual float getPointSpriteSize(int index) = 0; /* 0xD0 */ /* hand: alch19 */
-    virtual void setPointSpriteSize(int index, igVec2f value) = 0; /* 0xD4 (by value: every caller passes a fresh copy) */ /* hand: alch19, rename26 */
-    virtual void getPointSpriteSize(int index, igVec2f* value) = 0; /* 0xD8 */ /* hand: alch19 */
-    virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual int reconfigure(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0xE0, pure; igVertexArray1_1 rebuilds itself with slot 0x58's arguments and returns its result */ /* hand: sig14 */
-    virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
-    virtual void vfuncE8() = 0; /* 0xE8 */ /* hand: alch19 */
-    virtual void vfuncEC() = 0; /* 0xEC */ /* hand: alch19 */
+    virtual igVec3f* getNormalPointer(int index) = 0; /* 0x80 */ /* hand */
+    virtual void setBinormal(int index, const igVec3f* value) = 0; /* 0x84 */ /* hand: binormals, _vdata[17] (format bit 22, IG_VERTEX_COMPONENT_BINORMAL) */
+    virtual void getBinormal(int index, igVec3f* value) = 0; /* 0x88 */ /* hand */
+    virtual igVec3f* getBinormalPointer(int index) = 0; /* 0x8C */ /* hand */
+    virtual void setTangent(int index, const igVec3f* value) = 0; /* 0x90 */ /* hand: tangents, _vdata[18] (format bit 23, IG_VERTEX_COMPONENT_TANGENT) */
+    virtual void getTangent(int index, igVec3f* value) = 0; /* 0x94 */ /* hand */
+    virtual igVec3f* getTangentPointer(int index) = 0; /* 0x98 */ /* hand */
+    virtual void setColor(int index, unsigned int color) = 0; /* 0x9C hand: colours, _vdata[2] (format bit 2, IG_VERTEX_COMPONENT_COLOR); 0xA0-0xA8 the float and getter forms */
+    virtual void setColor(int index, const igVec4f* color) = 0; /* 0xA0 hand */
+    virtual unsigned int getColor(int index) = 0; /* 0xA4 hand */
+    virtual void getColor(int index, igVec4f* color) = 0; /* 0xA8 hand */
+    virtual void setBlendWeight(int weight, int vertex, float value) = 0; /* 0xAC */ /* hand */
+    virtual float getBlendWeight(int weight, int vertex) = 0; /* 0xB0 */ /* hand */
+    virtual void normalizeBlendWeights() = 0; /* 0xB4 normalizeBlendWeights (hand): each vertex's last blend weight becomes 1 minus the others, pure (0 in the vtable) */ /* hand */
+    virtual void vfuncB8(int index, int vertex, unsigned char value) = 0; /* 0xB8 */ /* hand: blend matrix indices (_blendIndices, IG_VERTEX_COMPONENT_INDEX); not named, since getBlendIndex would read as the accessor of the unrelated _blendIndex field */
+    virtual unsigned char vfuncBC(int index, int vertex) = 0; /* 0xBC */ /* hand */
+    virtual void setTextureCoord(int unit, int index, const igVec2f* value) = 0; /* 0xC0 hand: texture coordinates, _vdata[11 + unit] (format bits 16-19, IG_VERTEX_COMPONENT_TEXCOORD) */
+    virtual void getTextureCoord(int unit, int index, igVec2f* value) = 0; /* 0xC4 hand */
+    virtual igVec2f* getTextureCoordPointer(int unit, int index) = 0; /* 0xC8 */ /* hand */
+    virtual void setPointSpriteSize(int index, float value) = 0; /* 0xCC setPointSpriteSize (hand; 0xD4 the vec2 overload, 0xD0/0xD8 getPointSpriteSize) */ /* hand: _vdata[15], format bits 20-21 (IG_VERTEX_COMPONENT_SIZE), the point-sprite size (func_001A6F80); 0xD0-0xD8 its getter and two-float forms, not named yet */
+    virtual float getPointSpriteSize(int index) = 0; /* 0xD0 */ /* hand */
+    virtual void setPointSpriteSize(int index, igVec2f value) = 0; /* 0xD4 (by value: every caller passes a fresh copy) */ /* hand */
+    virtual void getPointSpriteSize(int index, igVec2f* value) = 0; /* 0xD8 */ /* hand */
+    virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */ /* hand */
+    virtual int reconfigure(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0xE0, pure; igVertexArray1_1 rebuilds itself with slot 0x58's arguments and returns its result */ /* hand */
+    virtual void vfuncE4() = 0; /* 0xE4 placeholder, pure (0 in the vtable) */ /* hand */
+    virtual void vfuncE8() = 0; /* 0xE8 */ /* hand */
+    virtual void vfuncEC() = 0; /* 0xEC */ /* hand */
     void** _vdata; /* 0x08 igMemoryRefMetaField of igMemoryRefMetaField */
     unsigned int _numVerts; /* 0x0C igUnsignedIntMetaField */
     unsigned int _vtype; /* 0x10 igUnsignedIntMetaField */

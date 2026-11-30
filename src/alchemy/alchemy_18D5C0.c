@@ -6,7 +6,7 @@
    an optional callback. The meta boilerplate of the eleven classes comes first. */
 #include "common.h"
 #include "alchemy/igArkCore.h"
-#include "alchemy/igIntMetaField.h" /* hand: alch17 */
+#include "alchemy/igIntMetaField.h" /* hand */
 #include "alchemy/igObjectRefMetaField.h"
 #include "alchemy/igMemoryRefMetaField.h"
 #include "alchemy/igEnumMetaField.h"
@@ -1426,7 +1426,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", readPad__16igPsx2Controll
 /* Set once the pads are opened (0x46E9D4). */
 static bool sControllersInitialised;
 
-/* hand: tagref1, tagref2 (`_multitap` read into a loop local). Opens the pads once: loads the
+/* hand (`_multitap` read into a loop local). Opens the pads once: loads the
    IOP modules, reads the "supportMultitap" registry value, opens the multitap ports, then makes
    one igPsx2Controller per open slot. */
 void igPsx2ControllerManager::init(igWindow* window) {

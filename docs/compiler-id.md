@@ -18,6 +18,10 @@ Differences 20 (64-bit zero-extension: 2.3's peephole; a shift spelling gives it
 
 No flag change makes zlib match with any build except 3.0b38. For the game code, no flag, pragma or option in any public build produces the game's idiom set (see "Ruled out"), so flags cannot close that blocker either. It needs a different compiler build.
 
+## Source formatter
+
+The formatter is **clang-format 19.1.7** (`pip install clang-format==19.1.7`), with the repository's `.clang-format`: LLVM style with `IndentWidth: 4`, `ColumnLimit: 0`, `DerivePointerAlignment: true`, trailing comments left in place, `SortIncludes: Never` and `ReflowComments: false`. Other versions format differently, so only this one is used. On five units (`game_2D2310`, `game_3BC880`, `alchemy_18D5C0`, `alchemy_241750`, `runtime`; 7,992 lines) it changes 185 lines, against 4,586 to 5,088 for the plain LLVM, Google, Chromium, Mozilla and GNU styles, 901 for WebKit and 1,844 for Microsoft. What it still changes: one-line `struct` definitions (clang-format 19 and 20 have no option that keeps them), several declarations on one line, and long initializer lists, which it puts one entry per line. clang-format 20.1.8 with the same file changes 200 lines.
+
 ## Method
 
 `tools/compiler_fp/fp.py` compiles a source file with every build and flag set, takes each function from the object (MWCC emits one `.text` section per function), masks the bits that the object's relocations fill in, and compares the words against the original at the mapped address. Its README has the commands. The lane's scripts, maps and candidate C are kept outside the repository (`build/tools-shared/worker_tools/compid1/`, gitignored).

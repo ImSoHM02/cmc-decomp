@@ -34,11 +34,11 @@ public:
         kEaseInReplaceAll = 5,
     };
     IG_DECLARE_META(igAnimationState)
-    igRef<igAnimation> _animation; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimation> _animation; /* 0x08 igObjectRefMetaField (hand: counted reference) */
     CombineMode _combineMode; /* 0x0C igEnumMetaField enum CombineMode */
     TransitionMode _transitionMode; /* 0x10 igEnumMetaField enum TransitionMode */
     Status _status; /* 0x14 igEnumMetaField enum Status */
-    igRef<igAnimationState> _baseState; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationState> _baseState; /* 0x18 igObjectRefMetaField (hand: counted reference) */
     bool _new; /* 0x1C igBoolMetaField */
     float _currentBlendRatio; /* 0x20 igFloatMetaField */
     long _localTime; /* 0x28 igLongMetaField */
@@ -52,7 +52,7 @@ public:
     long _animationStartTime; /* 0x60 igLongMetaField */
     long _cachedCycleTime; /* 0x68 igLongMetaField */
     unsigned long _cachedCycleNumber; /* 0x70 igUnsignedLongMetaField */
-    igRef<igAnimationState> _cycleMatchTargetState; /* 0x78 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationState> _cycleMatchTargetState; /* 0x78 igObjectRefMetaField (hand: counted reference) */
     bool _isCycleMatchTarget; /* 0x7C igBoolMetaField */
     bool _cycleMatchDisable; /* 0x7D igBoolMetaField */
     bool _manualCycleMatch; /* 0x7E igBoolMetaField */

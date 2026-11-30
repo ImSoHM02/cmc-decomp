@@ -18,14 +18,14 @@ class igTextureList;
 class igSceneInfo : public igInfo {
 public:
     IG_DECLARE_META(igSceneInfo)
-    virtual igObject* findObject(const char* name); /* 58: func_00224B10 (vtab1) (alch139) */
-    igRef<igNode> _sceneGraph; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igTextureList> _textures; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igGraphPathList> _cameras; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual igObject* findObject(const char* name); /* 58: func_00224B10 (hand) (hand) */
+    igRef<igNode> _sceneGraph; /* 0x14 igObjectRefMetaField (hand: counted reference) */
+    igRef<igTextureList> _textures; /* 0x18 igObjectRefMetaField (hand: counted reference) */
+    igRef<igGraphPathList> _cameras; /* 0x1C igObjectRefMetaField (hand: counted reference) */
     long _animationBegin; /* 0x20 igLongMetaField */
     long _animationEnd; /* 0x28 igLongMetaField */
     igVec3f _upVector; /* 0x30 igVec3fMetaField */
-    igRef<igNodeList> _sceneGraphList; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igNodeList> _sceneGraphList; /* 0x3C igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

@@ -23,20 +23,20 @@ public:
         IGNORE_SETTING = 1,
     };
     IG_DECLARE_META(igDriverDatabase)
-    virtual void construct(); /* 28: func_0013C740 (vtab2) */
-    virtual void destruct(); /* 2C: func_0013C8C0 (vtab2) */
-    igRef<igStringObjList> _currentProperties; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringRefListList> _subPropertyNames; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringRefListList> _subPropertyValues; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igRegistry> _overrideSource; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void construct(); /* 28: func_0013C740 (hand) */
+    virtual void destruct(); /* 2C: func_0013C8C0 (hand) */
+    igRef<igStringObjList> _currentProperties; /* 0x08 igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringRefListList> _subPropertyNames; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringRefListList> _subPropertyValues; /* 0x10 igObjectRefMetaField (hand: counted reference) */
+    igRef<igRegistry> _overrideSource; /* 0x14 igObjectRefMetaField (hand: counted reference) */
     int _overrideSourceSection; /* 0x18 igIntMetaField */
     SECTION_OVERRIDE_MODE _overrideMode; /* 0x1C igEnumMetaField enum SECTION_OVERRIDE_MODE */
-    igRef<igFile> _databaseFile; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringObj> _databaseFileName; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringObj> _rawDatabase; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igFile> _databaseFile; /* 0x20 igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringObj> _databaseFileName; /* 0x24 igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringObj> _rawDatabase; /* 0x28 igObjectRefMetaField (hand: counted reference) */
     int _currentLine; /* 0x2C igIntMetaField */
     bool _verbose; /* 0x30 igBoolMetaField */
-    const char* _dbIndex; /* 0x34 igRawRefMetaField (hand: alch258, the parse cursor in _rawDatabase) */
+    const char* _dbIndex; /* 0x34 igRawRefMetaField (hand: the parse cursor in _rawDatabase) */
 };
 
 #endif

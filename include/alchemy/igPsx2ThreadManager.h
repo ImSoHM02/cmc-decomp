@@ -13,9 +13,9 @@
 class igPsx2ThreadManager : public igThreadManager {
 public:
     IG_DECLARE_META(igPsx2ThreadManager)
-    virtual igThread* getCurrentThread(); /* 0x54 (func_0018BAD0) */ /* hand: sig15 */
-    virtual void addThread(igThread* thread); /* 0x58 adds a thread to _threadList (alch131) */
-    virtual void removeThread(igThread* thread); /* 0x5C removes a thread from _threadList at priority 1 */ /* hand: rename14 */
+    virtual igThread* getCurrentThread(); /* 0x54 (func_0018BAD0) */ /* hand */
+    virtual void addThread(igThread* thread); /* 0x58 adds a thread to _threadList (hand) */
+    virtual void removeThread(igThread* thread); /* 0x5C removes a thread from _threadList at priority 1 */ /* hand */
 };
 
 #endif

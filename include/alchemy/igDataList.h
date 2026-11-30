@@ -6,16 +6,16 @@
 #include "alchemy/igObject.h"
 
 class igDataList;
-/* hand: tmpl1. Declared first, in this order: MWCC 3.0b52 emits a file's template members by
+/* hand. Declared first, in this order: MWCC 3.0b52 emits a file's template members by
    class template in reverse order of first declaration, and the originals' tails have
    igTNonRefCountedObjectList, then igTDataList's vfunc54, then igTObjectList, then
    igTDataStack (1027D0, 1C9820, 18D5C0, 238790; docs/matching-log.md "## tmpl1"). */
 template <class T> class igTDataStack;
 template <class T> class igTObjectList;
-/* hand: alch3. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
+/* hand. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
    name unknown). */
 extern "C" void func_0013A370(igDataList* list, int capacity, unsigned int elementSize);
-/* hand: alch131. Sets _count to count, growing _data (doubling from 4, then steps of 0x400
+/* hand. Sets _count to count, growing _data (doubling from 4, then steps of 0x400
    elements) when count passes the capacity (0x13A480, name unknown). */
 extern "C" void func_0013A480(igDataList* list, int count, int elementSize);
 
@@ -28,19 +28,19 @@ class igDataList : public igObject {
 public:
     IG_DECLARE_META(igDataList)
     /* 0x54 placeholder: -1 here, 4 in the typed lists' template base (an element size?)
-       (hand: alchfix1) */
-    virtual int getElementSize(); /* 0x54 getElementSize (avname4): one element's byte size, -1 here, sizeof(T) in igTDataList<T> */
+       (hand) */
+    virtual int getElementSize(); /* 0x54 getElementSize (hand): one element's byte size, -1 here, sizeof(T) in igTDataList<T> */
     int _count; /* 0x08 igIntMetaField */
     int _capacity; /* 0x0C igIntMetaField */
     unsigned char* _data; /* 0x10 igMemoryRefMetaField of igUnsignedCharMetaField */
-    /* hand: reread1. Const accessors: a read through one is not merged with a direct read of
+    /* hand. Const accessors: a read through one is not merged with a direct read of
        the field (the appends' re-read of _count, docs/matching-log.md "## reread1"). */
     int getCount() const { return _count; }
     int getCapacity() const { return _capacity; }
-    /* hand: alch238. Same rule for _data (igMemoryDictionary 0x70 reads it once through this
+    /* hand. Same rule for _data (igMemoryDictionary 0x70 reads it once through this
        and re-reads the field at the wrap). */
     unsigned char* getData() const { return _data; }
-    /* hand: alch131. Inlined in the slots that resize or empty a list (setCount(0) then
+    /* hand. Inlined in the slots that resize or empty a list (setCount(0) then
        setCapacity(0) empties one); a negative count is ignored. */
     void setCount(int count, int elementSize) {
         if (count >= 0) {
@@ -58,23 +58,23 @@ public:
     }
 };
 
-/* hand: alch3. Removes element index, moving the later ones down (0x13AA20, name unknown). */
+/* hand. Removes element index, moving the later ones down (0x13AA20, name unknown). */
 extern "C" void func_0013AA20(igDataList* list, int index);
 
-/* hand: alch3. Invented templates for the unregistered typed bases between igDataList and its
+/* hand. Invented templates for the unregistered typed bases between igDataList and its
    typed subclasses (twins1 ruling): each instance has its own vtable in the unit that needs it.
    igTDataList<T> sets slots 0x44 and 0x54 (igObjectList's base, 0x0045E210: func_0010FC20 and
    func_00116480); igTDataStack<T> sets slot 0x44 only, which trims the capacity to the count
    (igLongStack, igMatrixStack, igNonRefCountedObjectStack). */
-/* hand: alch4. The members: 0x44 trims the capacity to the count, 0x54 the element size
+/* hand. The members: 0x44 trims the capacity to the count, 0x54 the element size
    (0x10FC20 and 0x116480 exact for igObject*). MWCC emits an instance's members and vtable,
    weak, after a file's functions, in every file that needs them; the original linker kept
    the first copy (docs/game-engine.md 2.1). */
 template <class T> class igTDataList : public igDataList {
 public:
-    /* hand: alch352. Element index, no bounds test (func_00220EE0's Bezier control values). */
+    /* hand. Element index, no bounds test (func_00220EE0's Bezier control values). */
     T& get(int index) { return ((T*)_data)[index]; }
-    /* hand: tmpl1, order3. vfunc44 takes the element size from this inlined accessor (same
+    /* hand. vfunc44 takes the element size from this inlined accessor (same
        code as sizeof(T)); MWCC then emits every vfunc54 copy at a file's tail ahead of every
        vfunc44 copy, in the reverse order, the originals' tail order. Unlike an inlined
        qualified vfunc54(), a vfunc44 copy emitted mid-unit (igStringRefList::writeObjectPreProcess) leaves
@@ -86,7 +86,7 @@ public:
         }
     }
     virtual int getElementSize() { return sizeof(T); } /* 0x54 */
-    /* hand: alch133, alch208. Stores value at index when the list holds that index (inlined in
+    /* hand. Stores value at index when the list holds that index (inlined in
        igCallStackTracer::vfunc58). igIntList has its own by-value set (alch211), which
        func_001FE350 and igCallStackTable::vfunc70 need; vfunc58 needs this const T& one. */
     void set(int index, const T& value) {
@@ -95,7 +95,7 @@ public:
             ((T*)_data)[index] = value;
         }
     }
-    /* hand: alch416. Appends value, growing the list by one, the count read through the
+    /* hand. Appends value, growing the list by one, the count read through the
        accessors (reread1); the const T& parameter puts the converted value in its own
        register before the count is read (igVertexArray2Helper vfuncEC). */
     void append(const T& value) {
@@ -107,7 +107,7 @@ public:
         }
         ((T*)_data)[n] = value;
     }
-    /* hand: alch267 (refs1 ruling). Index of the first element equal to v at or after start,
+    /* hand (refs1 ruling). Index of the first element equal to v at or after start,
        -1 when absent. Inlined in func_0013AE30. */
     int find(const T& v, int start) {
         for (int i = start; i < _count; i++) {
@@ -117,7 +117,7 @@ public:
         }
         return -1;
     }
-    /* hand: alch339. Binary search of a list kept sorted by value: the index of v, or -1
+    /* hand. Binary search of a list kept sorted by value: the index of v, or -1
        (func_002018D0, through igTNonRefCountedObjectList::findSorted). */
     int findSorted(T v) {
         return findSorted(&v);
@@ -152,7 +152,7 @@ public:
             func_0013A370(this, _count, sizeof(T));
         }
     }
-    /* Removes the top element and returns a copy of it (alch124). */
+    /* Removes the top element and returns a copy of it (hand). */
     T pop() {
         _count--;
         return ((T*)_data)[_count];

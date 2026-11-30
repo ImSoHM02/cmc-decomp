@@ -1,0 +1,39 @@
+zlib 1.1.3
+
+Source project: zlib, by Jean-loup Gailly and Mark Adler (https://zlib.net/).
+Release: zlib 1.1.3 (9 July 1998), https://zlib.net/fossils/zlib-1.1.3.tar.gz
+Licence: the zlib licence; the notice is at the top of include/zlib.h. CREDITS.md lists it.
+Imported: commit de3a06d9 (2026-11-06), the files below from the release's top folder,
+built file by file as described in docs/compiler-id.md.
+
+Checksums of the files as imported (SHA-256; paths relative to this folder):
+
+sha256 ecb6d800a9877c652e462484b2071cb34c23513e8539fc67e0b6d8da7fa81353  adler32.c
+sha256 822b79241d4c739e900f5f84b0592ab2072bddb5185c9d67a0f5de803dedc0b3  crc32.c
+sha256 d051bb12b7678c782a5096d6da570aba3e0e0c9e30aaa043afb82b95b052efa0  deflate.c
+sha256 2b1719cbae4790cad71d5bc83c1fa852aec4d70ece6cdab2ca913db20d25e5b2  deflate.h
+sha256 3b6ad2c016e38f185ab67991274824e7d56de9f0dddcb82009454d2d991cb13c  infblock.c
+sha256 39655c8387bff34b206dbd88763cf51195a1ea21da1b73e158f9a1ce013deaf4  infblock.h
+sha256 b88d7eb4daa0f0b5451da7a0b5001c3a109b6def5c3dcf3b6c7ac1e21d744d31  infcodes.c
+sha256 b65d42a38cf0ee678dc34aca4a47bc3bba596f8f3bb0b1f15c8aeca6443e43fe  infcodes.h
+sha256 c9f0aa43b9ed4e963feee06f07e87c825a6902242e781cabd1b429ee3ee51e97  inffast.c
+sha256 ee0aab7e679d6b586cc821995329b8a5e62e372acad2d3cb109cfbbb9eb0c873  inffast.h
+sha256 5eee419a755de627244cfec5ba81268c26d32396ee742726450237f10c578d57  inffixed.h
+sha256 acaaa2716df0863bc6a127e578e8beb1d276c87f133e1dee9354683427159582  inflate.c
+sha256 ed68a8893698af1644f60c2adf7c292d4fde43e4329548ce99a5278f13caf467  inftrees.c
+sha256 4a40e0a077b26b80ebbaab2221b3198f9ea99f813fafab5e362bec1cd6ffeabf  inftrees.h
+sha256 36444a674251f6ab55dadadd9995b1f1484ef9fb498c18b9be142c4f644c8be6  infutil.c
+sha256 67406fb0388dad12ad8cf5c15c28b879e51b552dc1af5f5d754001bf2adab1ab  infutil.h
+sha256 10818a624e0f6f7e462209e2a3c3645b1fe93b9afe7012df03bbfb4846dfe083  zutil.c
+sha256 18d1962171734b69d4bdd4bb40dd96295676ea83001260c03348b44385bdaf10  zutil.h
+sha256 888e28bb9aecaf3ee6576cf5303a35539ee075b8f98708ecf8e52389143c5cbf  ../../include/zlib.h
+sha256 25987710c26e342dab4d987e86940e80c0ecec3030d6002c644b872f877471b8  ../../include/zconf.h
+
+The checksums are of the files with the import's one change (the first item below), so they
+are not the release's own checksums. The release's other files are not imported (among them
+gzio.c, compress.c, uncompr.c, trees.c, the examples and the makefiles): the game links none
+of their code.
+
+Local changes (one line per change, with its reason):
+- every file: a first line naming the project, the file and the release URL, as S16 asks
+  (in the import commit).

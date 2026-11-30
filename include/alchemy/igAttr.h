@@ -5,8 +5,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
-class igVisualContext; /* hand: igref1 */
-class igCapabilityManager; /* hand: rename33 */
+class igVisualContext; /* hand */
+class igCapabilityManager; /* hand */
 
 /* igAttr: meta 0x0046F268, size 0xC, abstract, registered by func_0010EA10.
    vtable 0x0045D730 (28 slots; from getMeta slot).
@@ -18,17 +18,17 @@ class igCapabilityManager; /* hand: rename33 */
 class igAttr : public igObject {
 public:
     IG_DECLARE_META(igAttr)
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
-    virtual void resetFields(bool reset); /* 0x30 */ /* hand: alch5 */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void resetFields(bool reset); /* 0x30 */ /* hand */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void apply(igVisualContext* context); /* 0x58 applies the attribute to the context */ /* hand: igref1 */
-    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 applies the attribute to the context */ /* hand */
+    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
     virtual void releaseContextData(); /* 0x68 frees what the attribute holds in the visual context (texture id, light id, render list, vertex and index data); empty here; the 0x2C overrides and node slot 0x74 call it */
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C applies the attribute here (slot 0x58); igGeometrySetAttr builds its render list without drawing, igTextureBindAttr, igLightStateAttr and igDisplayListAttr pass it on; open: looks like making the context data ready, callers not read */ /* hand: alch5 */
+    virtual void vfunc6C(igVisualContext* context); /* 0x6C applies the attribute here (slot 0x58); igGeometrySetAttr builds its render list without drawing, igTextureBindAttr, igLightStateAttr and igDisplayListAttr pass it on; open: looks like making the context data ready, callers not read */ /* hand */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 getUnitCount (avname8): how many units the class has (one attribute stack each); func_002006C0 passes igAttrStackManager's _capabilityManager (alch368) */ /* hand: alch7, rename33 */
+    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 getUnitCount (hand): how many units the class has (one attribute stack each); func_002006C0 passes igAttrStackManager's _capabilityManager (hand) */ /* hand */
     short _cachedAttrIndex; /* 0x08 igShortMetaField */
     short _cachedUnitID; /* 0x0A igShortMetaField */
 };

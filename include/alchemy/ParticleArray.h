@@ -12,9 +12,9 @@
 */
 class ParticleArray : public igParticleArray {
 public:
-    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    static igMetaObject* _Meta; /* 0x0050A9E0 (game3) */ /* hand: game3 */
-    virtual igMetaObject* getMeta(); /* 0x50, at 0x003D5EF0 (game3) */ /* hand: game3 */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand */
+    static igMetaObject* _Meta; /* 0x0050A9E0 (hand) */ /* hand */
+    virtual igMetaObject* getMeta(); /* 0x50, at 0x003D5EF0 (hand) */ /* hand */
     float _xImageCount; /* 0x50 igFloatMetaField */
     float _yImageCount; /* 0x54 igFloatMetaField */
     bool _loopTime; /* 0x58 igBoolMetaField */

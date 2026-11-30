@@ -6,7 +6,7 @@
 #include "alchemy/igNamedObject.h"
 
 class igVertexArray2;
-class igVertexArray; /* hand: rename30 */
+class igVertexArray; /* hand */
 
 /* igVertexArray2Helper: meta 0x00471098, size 0x10, registered by func_001925D0.
    vtable 0x00465FF0 (58 slots; from factory + getMeta slot).
@@ -25,47 +25,47 @@ class igVertexArray; /* hand: rename30 */
 class igVertexArray2Helper : public igNamedObject {
 public:
     IG_DECLARE_META(igVertexArray2Helper)
-    virtual int vfunc54(unsigned int* format, int count); /* 0x54 builds a new igVertexArray2 with the data lists format asks for, count entries each; returns count, or 0 when one is already set */ /* hand: rename40 */
-    virtual int vfunc58(); /* 0x58 */ /* hand: alch19 */
-    virtual int vfunc5C(); /* 0x5C */ /* hand: alch19 */
-    virtual void vfunc60(unsigned int flags); /* 0x60 */ /* hand: sig10, the body tests bit 0 of a1 */
-    virtual int vfunc64(); /* 0x64 */ /* hand: alch19 */
-    virtual void vfunc68(int index, const igVec3f* value); /* 0x68 hand: alch69, sets an igVec3fList element of a vertex data kind */
-    virtual void vfunc6C(int index, igVec3f* out); /* 0x6C hand: alch69, copies out an igVec3fList element of a vertex data kind */
-    virtual igVec3f* vfunc70(int index); /* 0x70 hand: alch65, an igVec3fList element of a vertex data kind */
-    virtual void vfunc74(int index, const igVec3f* value); /* 0x74 hand: alch69, sets an igVec3fList element of a vertex data kind */
-    virtual void vfunc78(int index, igVec3f* out); /* 0x78 hand: alch69, copies out an igVec3fList element of a vertex data kind */
-    virtual igVec3f* vfunc7C(int index); /* 0x7C hand: alch65, an igVec3fList element of a vertex data kind */
-    virtual void vfunc80(int index, const igVec3f* value); /* 0x80 hand: alch69, sets an igVec3fList element of a vertex data kind */
-    virtual void vfunc84(int index, igVec3f* out); /* 0x84 hand: alch69, copies out an igVec3fList element of a vertex data kind */
-    virtual igVec3f* vfunc88(int index); /* 0x88 hand: alch65, an igVec3fList element of a vertex data kind */
-    virtual void vfunc8C(int index, const igVec3f* value); /* 0x8C hand: alch69, sets an igVec3fList element of a vertex data kind */
-    virtual void vfunc90(int index, igVec3f* out); /* 0x90 hand: alch69, copies out an igVec3fList element of a vertex data kind */
-    virtual igVec3f* vfunc94(int index); /* 0x94 hand: alch65, an igVec3fList element of a vertex data kind */
-    virtual void vfunc98(int index, igVec4uc colour); /* 0x98 sets a colour of kind 2: the word in an igUnsignedIntList, the four bytes in an igVec4ucList */ /* hand: rename13 */
-    virtual void vfunc9C(int index, const igVec4f* colour); /* 0x9C as 0x98 with the colour packed by func_001DC8D0(colour, 1) */ /* hand: rename13 */
-    virtual unsigned int vfuncA0(int index); /* 0xA0 hand: alch69, a colour of kind 2 (igUnsignedIntList or igVec4ucList) */
-    virtual void vfuncA4(int index, igVec4f* colour); /* 0xA4 hand: alch185, rename15; vfuncA0's colour unpacked by func_001DCC60(colour, 1, packed) */
-    virtual void vfuncA8(int component, int index, float value); /* 0xA8 stores a float component of vertex index's blend weight (component kind 5); vfuncAC's setter twin */ /* hand: alch322 */
-    virtual float vfuncAC(int component, int index); /* 0xAC float component of vertex index's blend weight (kind 5; igFloatList, igVec2f/3f/4fList data); 0.0f otherwise; vfuncB4's float twin */ /* hand: rename19 */
-    virtual void vfuncB0(int component, int index, unsigned char value); /* 0xB0 stores a byte component of vertex index's blend index (component kind 6); vfuncB4's setter twin */ /* hand: rename24 */
-    virtual unsigned char vfuncB4(int component, int index); /* 0xB4 byte component of vertex index's blend index (kind 6; igUnsignedCharList by _componentSize, 3-byte, igVec4ucList data) */ /* hand: rename17 */
-    virtual void vfuncB8(int unit, int index, const igVec2f* value); /* 0xB8 hand: alch69, sets an igVec2fList element of kind 4 (texture coordinates) */
-    virtual void vfuncBC(int unit, int index, igVec2f* out); /* 0xBC hand: alch69, copies out an igVec2fList element of kind 4 */
-    virtual igVec2f* vfuncC0(int unit, int index); /* 0xC0 hand: alch69, an igVec2fList element of kind 4 */
-    virtual void vfuncC4(int index, float value); /* 0xC4 hand: alch69, sets an igFloatList element of kind 9 */
-    virtual float vfuncC8(int index); /* 0xC8 hand: alch69, an igFloatList element of kind 9 */
-    virtual void vfuncCC(int index, const igVec2f* value); /* 0xCC hand: alch69, sets an igVec2fList element of kind 9 */
-    virtual void vfuncD0(int index, igVec2f* out); /* 0xD0 hand: alch69, copies out an igVec2fList element of kind 9 */
+    virtual int vfunc54(unsigned int* format, int count); /* 0x54 builds a new igVertexArray2 with the data lists format asks for, count entries each; returns count, or 0 when one is already set */ /* hand */
+    virtual int vfunc58(); /* 0x58 */ /* hand */
+    virtual int vfunc5C(); /* 0x5C */ /* hand */
+    virtual void vfunc60(unsigned int flags); /* 0x60 */ /* hand: the body tests bit 0 of a1 */
+    virtual int vfunc64(); /* 0x64 */ /* hand */
+    virtual void vfunc68(int index, const igVec3f* value); /* 0x68 hand: sets an igVec3fList element of a vertex data kind */
+    virtual void vfunc6C(int index, igVec3f* out); /* 0x6C hand: copies out an igVec3fList element of a vertex data kind */
+    virtual igVec3f* vfunc70(int index); /* 0x70 hand: an igVec3fList element of a vertex data kind */
+    virtual void vfunc74(int index, const igVec3f* value); /* 0x74 hand: sets an igVec3fList element of a vertex data kind */
+    virtual void vfunc78(int index, igVec3f* out); /* 0x78 hand: copies out an igVec3fList element of a vertex data kind */
+    virtual igVec3f* vfunc7C(int index); /* 0x7C hand: an igVec3fList element of a vertex data kind */
+    virtual void vfunc80(int index, const igVec3f* value); /* 0x80 hand: sets an igVec3fList element of a vertex data kind */
+    virtual void vfunc84(int index, igVec3f* out); /* 0x84 hand: copies out an igVec3fList element of a vertex data kind */
+    virtual igVec3f* vfunc88(int index); /* 0x88 hand: an igVec3fList element of a vertex data kind */
+    virtual void vfunc8C(int index, const igVec3f* value); /* 0x8C hand: sets an igVec3fList element of a vertex data kind */
+    virtual void vfunc90(int index, igVec3f* out); /* 0x90 hand: copies out an igVec3fList element of a vertex data kind */
+    virtual igVec3f* vfunc94(int index); /* 0x94 hand: an igVec3fList element of a vertex data kind */
+    virtual void vfunc98(int index, igVec4uc colour); /* 0x98 sets a colour of kind 2: the word in an igUnsignedIntList, the four bytes in an igVec4ucList */ /* hand */
+    virtual void vfunc9C(int index, const igVec4f* colour); /* 0x9C as 0x98 with the colour packed by func_001DC8D0(colour, 1) */ /* hand */
+    virtual unsigned int vfuncA0(int index); /* 0xA0 hand: a colour of kind 2 (igUnsignedIntList or igVec4ucList) */
+    virtual void vfuncA4(int index, igVec4f* colour); /* 0xA4 hand: vfuncA0's colour unpacked by func_001DCC60(colour, 1, packed) */
+    virtual void vfuncA8(int component, int index, float value); /* 0xA8 stores a float component of vertex index's blend weight (component kind 5); vfuncAC's setter twin */ /* hand */
+    virtual float vfuncAC(int component, int index); /* 0xAC float component of vertex index's blend weight (kind 5; igFloatList, igVec2f/3f/4fList data); 0.0f otherwise; vfuncB4's float twin */ /* hand */
+    virtual void vfuncB0(int component, int index, unsigned char value); /* 0xB0 stores a byte component of vertex index's blend index (component kind 6); vfuncB4's setter twin */ /* hand */
+    virtual unsigned char vfuncB4(int component, int index); /* 0xB4 byte component of vertex index's blend index (kind 6; igUnsignedCharList by _componentSize, 3-byte, igVec4ucList data) */ /* hand */
+    virtual void vfuncB8(int unit, int index, const igVec2f* value); /* 0xB8 hand: sets an igVec2fList element of kind 4 (texture coordinates) */
+    virtual void vfuncBC(int unit, int index, igVec2f* out); /* 0xBC hand: copies out an igVec2fList element of kind 4 */
+    virtual igVec2f* vfuncC0(int unit, int index); /* 0xC0 hand: an igVec2fList element of kind 4 */
+    virtual void vfuncC4(int index, float value); /* 0xC4 hand: sets an igFloatList element of kind 9 */
+    virtual float vfuncC8(int index); /* 0xC8 hand: an igFloatList element of kind 9 */
+    virtual void vfuncCC(int index, const igVec2f* value); /* 0xCC hand: sets an igVec2fList element of kind 9 */
+    virtual void vfuncD0(int index, igVec2f* out); /* 0xD0 hand: copies out an igVec2fList element of kind 9 */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
-    virtual void vfuncD8(int dstIndex, igVertexArray* source, int srcIndex, unsigned int* format); /* 0xD8 copies the format's components of source's vertex srcIndex into vertex dstIndex */ /* hand: rename30 */
-    virtual int vfuncDC(); /* 0xDC */ /* hand: alch19 */
-    virtual void vfuncE0(unsigned int* format); /* 0xE0 fills the vertex format word from the data sets */ /* hand: alch322 */
-    virtual void vfuncE4(int kind, float* result, int index); /* 0xE4 smallest component of vertex data kind (func_001A8930) */ /* hand: rename33 */
-    virtual void vfuncE8(int kind, float* result, int index); /* 0xE8 largest component, as 0xE4 */ /* hand: rename33 */
-    virtual float vfuncEC(int kind, int size, bool isSigned, int shift, int index); /* 0xEC quantizes vertex data kind (func_001A8930) into a char/short list of size bytes, signed or not, shift fraction bits; returns a float (f21) */ /* hand: rename40 */
-    igRef<igVertexArray2> _vertexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    /* hand: alch384. Setter for _vertexArray: igVertexArray2 vfunc54 keeps the helper as the base. */
+    virtual void vfuncD8(int dstIndex, igVertexArray* source, int srcIndex, unsigned int* format); /* 0xD8 copies the format's components of source's vertex srcIndex into vertex dstIndex */ /* hand */
+    virtual int vfuncDC(); /* 0xDC */ /* hand */
+    virtual void vfuncE0(unsigned int* format); /* 0xE0 fills the vertex format word from the data sets */ /* hand */
+    virtual void vfuncE4(int kind, float* result, int index); /* 0xE4 smallest component of vertex data kind (func_001A8930) */ /* hand */
+    virtual void vfuncE8(int kind, float* result, int index); /* 0xE8 largest component, as 0xE4 */ /* hand */
+    virtual float vfuncEC(int kind, int size, bool isSigned, int shift, int index); /* 0xEC quantizes vertex data kind (func_001A8930) into a char/short list of size bytes, signed or not, shift fraction bits; returns a float (f21) */ /* hand */
+    igRef<igVertexArray2> _vertexArray; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    /* hand. Setter for _vertexArray: igVertexArray2 vfunc54 keeps the helper as the base. */
     void setVertexArray(igVertexArray2* vertexArray) { _vertexArray = vertexArray; }
 };
 

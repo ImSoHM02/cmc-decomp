@@ -47,15 +47,15 @@
 #include "alchemy/igActorList.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
-#include "alchemy/igDriverDatabase.h" /* hand: alch321 */
-#include "alchemy/igImage.h" /* hand: alch324 */
-#include "alchemy/igObjectList.h" /* hand: alch321 */
-#include "alchemy/igResource.h" /* hand: sig31 */
-#include "alchemy/igIntMetaField.h" /* hand: alch17 */
-#include "alchemy/igIntObject.h" /* hand: nulldef6 */
-#include "alchemy/igFloatObject.h" /* hand: nulldef6 */
-#include "alchemy/igBoolObject.h" /* hand: nulldef6 */
-#include "alchemy/igRegistryValue.h" /* hand: nulldef6 */
+#include "alchemy/igDriverDatabase.h" /* hand */
+#include "alchemy/igImage.h" /* hand */
+#include "alchemy/igObjectList.h" /* hand */
+#include "alchemy/igResource.h" /* hand */
+#include "alchemy/igIntMetaField.h" /* hand */
+#include "alchemy/igIntObject.h" /* hand */
+#include "alchemy/igFloatObject.h" /* hand */
+#include "alchemy/igBoolObject.h" /* hand */
+#include "alchemy/igRegistryValue.h" /* hand */
 #include "alchemy/igAABox.h"
 #include "alchemy/igActor.h"
 #include "alchemy/igActorInfo.h"
@@ -112,7 +112,7 @@
 #include "alchemy/igClearAttr.h"
 #include "alchemy/igClippingStateAttr.h"
 #include "alchemy/igColorAttr.h"
-#include "alchemy/igColorMaskAttr.h" /* hand: alch352 */
+#include "alchemy/igColorMaskAttr.h" /* hand */
 #include "alchemy/igCommonTraversal.h"
 #include "alchemy/igCompileTraversal.h"
 #include "alchemy/igCompiledGraph.h"
@@ -141,13 +141,13 @@
 #include "alchemy/igInfo.h"
 #include "alchemy/igIniShaderFactory.h"
 #include "alchemy/igIntList.h"
-#include "alchemy/igLightingStateAttr.h" /* hand: alch318 */
-#include "alchemy/igTextureStateAttr.h" /* hand: alch318 */
+#include "alchemy/igLightingStateAttr.h" /* hand */
+#include "alchemy/igTextureStateAttr.h" /* hand */
 #include "alchemy/igAlphaFunctionAttr.h"
-#include "alchemy/igAlphaStateAttr.h" /* hand: alch318 */
-#include "alchemy/igGeometryMaskAttr.h" /* hand: alch318 */
-#include "alchemy/igStencilFunctionAttr.h" /* hand: alch318 */
-#include "alchemy/igMath.h" /* hand: alch318 (igFabs) */
+#include "alchemy/igAlphaStateAttr.h" /* hand */
+#include "alchemy/igGeometryMaskAttr.h" /* hand */
+#include "alchemy/igStencilFunctionAttr.h" /* hand */
+#include "alchemy/igMath.h" /* hand (igFabs) */
 #include "alchemy/igIntListList.h"
 #include "alchemy/igInterpretedShader.h"
 #include "alchemy/igInterpretedShaderData.h"
@@ -194,7 +194,7 @@
 #include "alchemy/igObjectPool.h"
 #include "alchemy/igObjectStringMap.h"
 #include "alchemy/igOverrideAttrSet.h"
-#include "alchemy/igPixelPipelineModeAttr.h" /* hand: alch352 */
+#include "alchemy/igPixelPipelineModeAttr.h" /* hand */
 #include "alchemy/igPlanarShadowShader.h"
 #include "alchemy/igPrimLengthArray.h"
 #include "alchemy/igProbe.h"
@@ -240,7 +240,7 @@
 #include "alchemy/igTextureFunctionAttr.h"
 #include "alchemy/igTextureMatrixAttr.h"
 #include "alchemy/igTextureMatrixAttrPool.h"
-#include "alchemy/igTextureMatrixStateAttr.h" /* hand: alch352 */
+#include "alchemy/igTextureMatrixStateAttr.h" /* hand */
 #include "alchemy/igTimeAttr.h"
 #include "alchemy/igTimeAttrPool.h"
 #include "alchemy/igTimeTransform.h"
@@ -268,7 +268,7 @@
 #include "alchemy/igVertexBlendMatrixAttrPool.h"
 #include "alchemy/igVertexBlendMatrixListAttr.h"
 #include "alchemy/igVertexBlendMatrixListAttrPool.h"
-#include "alchemy/igViewportAttr.h" /* hand: type3 */
+#include "alchemy/igViewportAttr.h" /* hand */
 #include "alchemy/igVisualAttribute.h"
 #include "alchemy/igVolume.h"
 #include "alchemy/igVolumeList.h"
@@ -291,10 +291,10 @@ extern "C" void func_001F2050();
 extern "C" void func_001F36F0();
 extern "C" void func_001F5080();
 /* tools/alchemy_twins.py: end */
-#include "alchemy/igGeometryAttr.h" /* hand: alch121 (igGeometry::vfunc94) */
-#include "alchemy/igGeometryAttr1_5.h" /* hand: alch406 (func_0021D7D0) */
-#include "alchemy/igGroup.h" /* hand: alch19 */
-/* hand: alch22. Module functions of this unit named by address; signatures read from the code. */
+#include "alchemy/igGeometryAttr.h" /* hand (igGeometry::vfunc94) */
+#include "alchemy/igGeometryAttr1_5.h" /* hand (func_0021D7D0) */
+#include "alchemy/igGroup.h" /* hand */
+/* hand. Module functions of this unit named by address; signatures read from the code. */
 struct UnkTransformNode;
 extern "C" void func_00224A60(UnkTransformNode* node, igObject* traversal);
 extern "C" void func_0020FF70(igObject* a, igObject* b);
@@ -318,62 +318,62 @@ extern "C" void func_00200570(igMetaObject* meta);
 #include "alchemy/igLightAttr.h"
 extern "C" bool ig_object_is_of_type(igObject* object, igMetaObject* meta);
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" const char* D_003F0408; /* the string used when a counted string is empty (hand: alch47) */
-extern const float D_004372C8[3]; /* the zero vector (hand: alch55, also alchemy_1C9820) */
-extern const igMatrix44f D_00437160; /* the identity matrix (hand: alch206) */
-extern "C" int func_0022EA60(igTraversal* traversal, igNode* node); /* hand: alch47, traverses node (0x22EA60) */
+extern "C" const char* D_003F0408; /* the string used when a counted string is empty (hand) */
+extern const float D_004372C8[3]; /* the zero vector (hand: also alchemy_1C9820) */
+extern const igMatrix44f D_00437160; /* the identity matrix (hand) */
+extern "C" int func_0022EA60(igTraversal* traversal, igNode* node); /* hand: traverses node (0x22EA60) */
 extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instance, long time);
-extern "C" void func_0021F4D0(igMorphInstance* instance); /* hand: alch47 */
-extern "C" int func_00226460(); /* hand: alch47, registers on first call (0x226460) */
-extern "C" float D_003F6878; /* hand: alch47, 1 / igFrustCullTraversal::_outerFrustCullScale */
-extern "C" float D_003F6880; /* hand: alch47, 1 / igFrustCullTraversal::_outerScissorWindowScale */
+extern "C" void func_0021F4D0(igMorphInstance* instance); /* hand */
+extern "C" int func_00226460(); /* hand: registers on first call (0x226460) */
+extern "C" float D_003F6878; /* hand: 1 / igFrustCullTraversal::_outerFrustCullScale */
+extern "C" float D_003F6880; /* hand: 1 / igFrustCullTraversal::_outerScissorWindowScale */
 extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on);
 extern "C" void func_00201D50(igAttrStackManager* stack, igAttr* attr);
 extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr);
-extern "C" void func_00201A90(igAttrStackManager* stack, igAttr* attr); /* hand: alch278, pushes any attribute (func_00207CB0 passes a model-view matrix) */
+extern "C" void func_00201A90(igAttrStackManager* stack, igAttr* attr); /* hand: pushes any attribute (func_00207CB0 passes a model-view matrix) */
 extern "C" void func_00201B60(igAttrStackManager* stack, igAttr* attr); /* pops what func_00201A90 pushed */
 extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00205700(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00223150(igPlanarShadowShader* shader, igCommonTraversal* traversal);
-extern "C" void func_00202750(igBitMask* mask); /* hand: alch32 */
-extern igNonRefCountedAttrStackManagerList* D_00473C00; /* hand: alch32 */
-extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a); /* hand: alch32 */
-/* hand: alch22 end */
-#include "alchemy/igMetaEnum.h" /* hand: alch16 */
-#include "alchemy/igUnsignedCharMetaField.h" /* hand: alch16 */
-#include "alchemy/igUnsignedCharArrayMetaField.h" /* hand: alch16 */
-#include "alchemy/igRenderListAttr.h" /* hand: alch16 */
-#include "alchemy/__internalObjectList.h" /* hand: alch16 */
-#include "alchemy/igVisualContext.h" /* hand: alch16 */
-#include "alchemy/igGenericAttrDefaultManager.h" /* hand: alch370 */
-#include "alchemy/igGenericCapabilityManager.h" /* hand: alch370 */
-#include "alchemy/igVisualContextAttrDefaultManager.h" /* hand: alch370 */
-#include "alchemy/igVisualContextCapabilityManager.h" /* hand: alch370 */
-#include "alchemy/igMetaObject.h" /* hand: alch16 */
-#include "alchemy/igMetaField.h" /* hand: alch16 */
-#include "alchemy/igMemoryRefMetaField.h" /* hand: alch16 */
-#include "alchemy/igMemoryPool.h" /* hand: alch16 */
-#include "alchemy/igEnumMetaField.h" /* hand: alch16 */
-#include "alchemy/igDoubleMetaField.h" /* hand: alch16 */
-#include "alchemy/igVec4fMetaField.h" /* hand: alch14 */
-#include "alchemy/igVec3fMetaField.h" /* hand: alch14 */
-#include "alchemy/igMatrix44fMetaField.h" /* hand: alch14 */
-#include "alchemy/igLongMetaField.h" /* hand: alch14 */
-#include "alchemy/igObjectRefMetaField.h" /* hand: alch14 */
-#include "alchemy/igTimer.h" /* hand: alch9 */
-#include "alchemy/igSceneInfo.h" /* hand: names2 */
-#include "alchemy/igRenderListAttr.h" /* hand: names2 */
-#include "alchemy/igCamera.h" /* hand: names2 */
-#include "alchemy/igLightSet.h" /* hand: names2 */
-#include "alchemy/igLightStateSet.h" /* hand: names2 */
-#include "alchemy/igLightStateAttrList.h" /* hand: names2 */
-#include "alchemy/igTextureList.h" /* hand: names2 */
-#include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
-#include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
+extern "C" void func_00202750(igBitMask* mask); /* hand */
+extern igNonRefCountedAttrStackManagerList* D_00473C00; /* hand */
+extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a); /* hand */
+/* hand end */
+#include "alchemy/igMetaEnum.h" /* hand */
+#include "alchemy/igUnsignedCharMetaField.h" /* hand */
+#include "alchemy/igUnsignedCharArrayMetaField.h" /* hand */
+#include "alchemy/igRenderListAttr.h" /* hand */
+#include "alchemy/__internalObjectList.h" /* hand */
+#include "alchemy/igVisualContext.h" /* hand */
+#include "alchemy/igGenericAttrDefaultManager.h" /* hand */
+#include "alchemy/igGenericCapabilityManager.h" /* hand */
+#include "alchemy/igVisualContextAttrDefaultManager.h" /* hand */
+#include "alchemy/igVisualContextCapabilityManager.h" /* hand */
+#include "alchemy/igMetaObject.h" /* hand */
+#include "alchemy/igMetaField.h" /* hand */
+#include "alchemy/igMemoryRefMetaField.h" /* hand */
+#include "alchemy/igMemoryPool.h" /* hand */
+#include "alchemy/igEnumMetaField.h" /* hand */
+#include "alchemy/igDoubleMetaField.h" /* hand */
+#include "alchemy/igVec4fMetaField.h" /* hand */
+#include "alchemy/igVec3fMetaField.h" /* hand */
+#include "alchemy/igMatrix44fMetaField.h" /* hand */
+#include "alchemy/igLongMetaField.h" /* hand */
+#include "alchemy/igObjectRefMetaField.h" /* hand */
+#include "alchemy/igTimer.h" /* hand */
+#include "alchemy/igSceneInfo.h" /* hand */
+#include "alchemy/igRenderListAttr.h" /* hand */
+#include "alchemy/igCamera.h" /* hand */
+#include "alchemy/igLightSet.h" /* hand */
+#include "alchemy/igLightStateSet.h" /* hand */
+#include "alchemy/igLightStateAttrList.h" /* hand */
+#include "alchemy/igTextureList.h" /* hand */
+#include "alchemy/igVertexBlendStateAttr.h" /* hand */
+#include "alchemy/igStringRefList.h" /* hand (func_0021B260) */
 #include <stdio.h> /* dcast2 */
-#include <string.h> /* hand: alch368 */
-#include "alchemy/igDataPump.h" /* hand: alch368 */
-#include "alchemy/igDataPumpInterface.h" /* hand: alch368 */
+#include <string.h> /* hand */
+#include "alchemy/igDataPump.h" /* hand */
+#include "alchemy/igDataPumpInterface.h" /* hand */
 #include "alchemy/igAnimation.h" /* dcast2 */
 #include "alchemy/igAnimationList.h" /* dcast2 */
 #include "alchemy/igAnimationTrack.h" /* dcast2 */
@@ -383,8 +383,8 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/placement.h"
 extern "C" void func_0013B7C0(igDirectory* directory, const char* name);
 extern "C" bool func_00213EF0(igGraphPath* path);
-extern igIntList** D_00474028; /* hand: alch208. 9991 buckets of vertex indices, hashed by position (func_002317C0) */
-extern "C" int func_0013A770(igDataList* list, void* item, void* compare, int start); /* hand: alch208. Index of the element compare calls equal, -1 if none */
+extern igIntList** D_00474028; /* hand. 9991 buckets of vertex indices, hashed by position (func_002317C0) */
+extern "C" int func_0013A770(igDataList* list, void* item, void* compare, int start); /* hand. Index of the element compare calls equal, -1 if none */
 extern "C" void* operator_new(size_t size);
 extern igMetaField* D_00473D78;
 extern "C" int func_0020D830(igTraversal* traversal, igNode* node);
@@ -418,9 +418,9 @@ extern "C" int func_0022ED30(igTraversal* traversal, igNode* node);
 extern "C" int func_00213700(igTraversal* traversal, igNode* node);
 extern "C" int func_00213800(igTraversal* traversal, igNode* node);
 extern "C" void* memset(void* dst, int c, unsigned int n);
-extern "C" const char D_0043A8C0[]; /* hand: alch195, the empty default string */
-extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload); /* hand: alch195, loads _interface unless loaded and !reload */
-extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a); /* hand: alch195, as in alchemy_18D5C0 */
+extern "C" const char D_0043A8C0[]; /* hand: the empty default string */
+extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload); /* hand: loads _interface unless loaded and !reload */
+extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a); /* hand: as in alchemy_18D5C0 */
 extern "C" bool func_001FF840(igAnimationDatabase* database, igObjectList* list, igIGBFile* file, igObject* object); /* dcast2: one list's entries against object */
 extern "C" int func_0013BC80(igDirectory* directory, igMetaField* field, igObject* value); /* dcast2: index of the entry whose field holds value */
 extern igMetaField* igDirEntry_k_ref;
@@ -428,41 +428,41 @@ extern "C" igMetaField* D_00473BE8; /* dcast2: igAnimation's track-list field, l
 extern "C" const char D_0043A3B0[];
 extern "C" const char D_0043A768[];
 extern "C" const char D_0043A758[];
-extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object); /* hand: alch171 (alch165) */
-extern "C" igProperty* func_00214940(igHashedUserInfo* info); /* hand: sig12, creates _searchProperty on first use and returns it */
-extern igMetaField* igLightAttr_k_position; /* hand: alch155 */
-extern igMetaField* igLightAttr_k_direction; /* hand: alch155 */
-extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix); /* hand: alch155 */
-extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix); /* hand: alch155 */
-extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand: alch155 */
-extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand: alch155 */
-extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand: alch155 */
+extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object); /* hand (alch165) */
+extern "C" igProperty* func_00214940(igHashedUserInfo* info); /* hand: creates _searchProperty on first use and returns it */
+extern igMetaField* igLightAttr_k_position; /* hand */
+extern igMetaField* igLightAttr_k_direction; /* hand */
+extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix); /* hand */
+extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix); /* hand */
+extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand */
+extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand */
+extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand */
 extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key); /* sig25: the directory named key (its result goes to func_0013B8E0) */
 extern "C" const char D_0043AAD0[];
 extern "C" const char D_0042B208[];
 extern "C" void func_00211920(igTextureCubeAttr* texture);
 extern "C" int strcasecmp(const char* a, const char* b);
 extern "C" void func_0013A690(igDataList* list, int index, int elementSize);
-/* hand: alch139. Reads a bool from the registry into value, defaultValue when unset. */
+/* hand. Reads a bool from the registry into value, defaultValue when unset. */
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
-extern bool D_0046E7A0; /* hand: alch139. The "generateCompileGraphBounds" registry flag */
-extern "C" char D_0043A840[]; /* "generateCompileGraphBounds" (hand: alch139) */
-extern igMetaField* igNamedObject_k_name; /* hand: alch139 (igShaderInfo::findObject) */
-extern "C" char D_0043AAC8[]; /* "empty" (hand: alch139) */
-/* hand: alch139. Finds the object of list whose string field equals name (0x161F90). */
+extern bool D_0046E7A0; /* hand. The "generateCompileGraphBounds" registry flag */
+extern "C" char D_0043A840[]; /* "generateCompileGraphBounds" (hand) */
+extern igMetaField* igNamedObject_k_name; /* hand (igShaderInfo::findObject) */
+extern "C" char D_0043AAC8[]; /* "empty" (hand) */
+/* hand. Finds the object of list whose string field equals name (0x161F90). */
 extern "C" igObject* func_00161F90(igObjectList* list, igMetaField* field, const char* name);
-extern "C" int func_0015D920(igMetaObject* meta, bool recursive); /* hand: alch139 */
+extern "C" int func_0015D920(igMetaObject* meta, bool recursive); /* hand */
 extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
-inline bool igObject::isNotOfType(igMetaObject* meta) { return !ig_object_is_of_type(this, meta); } /* hand: isof1 */
-inline bool igMetaObject::isNotSubclassOf(igMetaObject* base) { return !func_0015DE80(this, base); } /* hand: alch347 */
+inline bool igObject::isNotOfType(igMetaObject* meta) { return !ig_object_is_of_type(this, meta); } /* hand */
+inline bool igMetaObject::isNotSubclassOf(igMetaObject* base) { return !func_0015DE80(this, base); } /* hand */
 extern "C" igMemoryPool* func_00160E30(igObject* object);
-extern "C" void func_001604D0(igObject* object, igObject* source); /* hand: alch321 */
-extern "C" bool func_0013D9E0(igDriverDatabase* database, char* text, const char* name); /* hand: alch321 */
-extern "C" void func_001D97D0(igVolume* a, igVolume* b); /* hand: alch321 (ExtendBy through the volume class's table) */
-extern "C" int func_0013AE30(igStringRefList* list, igStringRef value, int start); /* hand: alch321 (an igStringRefList find, by value) */
-extern "C" igStringRef func_0013D210(igStringRefList* list, int index); /* hand: alch321 */
-extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name); /* hand: alch321 */
-extern "C" void func_00163050(igObjectRefMetaField* field, igObject* object, igObject* value); /* hand: alch321 */
+extern "C" void func_001604D0(igObject* object, igObject* source); /* hand */
+extern "C" bool func_0013D9E0(igDriverDatabase* database, char* text, const char* name); /* hand */
+extern "C" void func_001D97D0(igVolume* a, igVolume* b); /* hand (ExtendBy through the volume class's table) */
+extern "C" int func_0013AE30(igStringRefList* list, igStringRef value, int start); /* hand (an igStringRefList find, by value) */
+extern "C" igStringRef func_0013D210(igStringRefList* list, int index); /* hand */
+extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name); /* hand */
+extern "C" void func_00163050(igObjectRefMetaField* field, igObject* object, igObject* value); /* hand */
 extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va);
 extern igMetaField* D_00473030;
 extern "C" int func_00209FF0(igTraversal* traversal, igGeometry* geometry);
@@ -474,15 +474,15 @@ igRef<igAnimationStatePool> D_00473BD8;
 extern "C" void func_0022AF20(igObjectPool* pool, igObject* (*instantiate)(igMemoryPool* memoryPool));
 extern "C" int func_001FCA40(igAnimationBinding* binding, int bone);
 extern "C" void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* info, int bone);
-extern igVertexArray* D_00474018; /* hand: alch87. The vertex array func_00231080 reads the first index from */
-extern igVertexArray* D_0047401C; /* hand: alch87. The vertex array func_00231080 reads the second index from */
-extern igIntList* D_00474020; /* hand: alch87. The vertex index list func_00231760 maps its keys through */
-extern "C" int func_00231080(const int* a, const int* b); /* hand: alch87. Compares two vertices attribute by attribute */
-extern igRenderPackageList* D_00473FB8; /* hand: alch84. The list igSorter::createOutput sorts */
-extern bool g_use_scratchpad_for_traversal; /* hand: alch84. The "useScratchPadForTraversal" registry flag */
-extern "C" char D_0042F108[]; /* "" for an unnamed track (hand: alch81) */
+extern igVertexArray* D_00474018; /* hand. The vertex array func_00231080 reads the first index from */
+extern igVertexArray* D_0047401C; /* hand. The vertex array func_00231080 reads the second index from */
+extern igIntList* D_00474020; /* hand. The vertex index list func_00231760 maps its keys through */
+extern "C" int func_00231080(const int* a, const int* b); /* hand. Compares two vertices attribute by attribute */
+extern igRenderPackageList* D_00473FB8; /* hand. The list igSorter::createOutput sorts */
+extern bool g_use_scratchpad_for_traversal; /* hand. The "useScratchPadForTraversal" registry flag */
+extern "C" char D_0042F108[]; /* "" for an unnamed track (hand) */
 
-/* hand: alch14. Module functions of this unit named by address; signatures read from the code. */
+/* hand. Module functions of this unit named by address; signatures read from the code. */
 extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0022E9B0();
 extern "C" void func_001DE3B0();
@@ -577,9 +577,9 @@ extern "C" igMetaField* ig_unsigned_char_array_meta_field_instantiate_from_pool(
 extern "C" igMetaEnum* func_001F39F0();
 extern igMetaField* D_004725A0;
 extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values, int count);
-/* hand: alch14 end */
+/* hand end */
 
-/* hand: alch9. Unnamed non-virtual routines of this unit, called on the object they take. */
+/* hand. Unnamed non-virtual routines of this unit, called on the object they take. */
 extern "C" {
 bool func_001FECE0(igAnimationCombiner* combiner);
 void func_00200290(igAttrStack* stack);
@@ -9834,7 +9834,7 @@ extern "C" void func_001FCB80() {
 }
 
 #ifdef NON_MATCHING
-/* hand: alch441. For each bone, walks the bone's infos from the top down to its base entry; past
+/* hand. For each bone, walks the bone's infos from the top down to its base entry; past
    state's own info, the first info (above the best priority found so far) whose animation is
    the base animation of one of state's animation's transitions becomes the best. Returns that
    info's animation state and stores the transition in *transition. */
@@ -9903,7 +9903,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCC20);
 
 extern "C" void func_001FE500(igAnimationCombiner* combiner);
 
-/* hand: alch459. For each bone of an igAnimationCombiner, marks finished every animation state
+/* hand. For each bone of an igAnimationCombiner, marks finished every animation state
    below state's own info (walking the infos from the top down); then resets state's combine mode,
    drops its base state and calls func_001FE500. */
 extern "C" void func_001FCD90(igAnimationCombiner* combiner, igAnimationState* state) {
@@ -10182,7 +10182,7 @@ extern "C" void func_001FDFB0(igAnimationCombiner* combiner, igAnimationHierarch
     }
 }
 
-/* hand: alch437. After the base slot: every bone info with a transform source that does
+/* hand. After the base slot: every bone info with a transform source that does
    not use the animation's translation takes the hierarchy's bone translation as its
    constant one; then the bone and blend matrix arrays are allocated when missing. */
 void igAnimationCombiner::readFilePostProcess() {
@@ -10280,7 +10280,7 @@ extern "C" void func_001FE500(igAnimationCombiner* combiner) {
 }
 
 #ifdef NON_MATCHING
-/* hand: alch443. Walks each bone's info list from the back; once the info of the given state has
+/* hand. Walks each bone's info list from the back; once the info of the given state has
    been passed, every earlier info's state that cycle-matches to it drops that target. */
 extern "C" bool func_001FE5F0(igAnimationCombiner* combiner, igAnimationState* state) {
     int boneCount = combiner->_animHierarchy->getBoneCount();
@@ -10621,8 +10621,8 @@ extern "C" bool func_001FF4A0(igAnimationCombiner* combiner, igAnimation* animat
 }
 
 extern "C" int sscanf(const char* string, const char* format, ...);
-extern "C" igMetaField* D_00473BE0; /* hand: alch368, igAnimation's track-list field, looked up once (vfunc58) */
-extern "C" const char D_0043A760[]; /* hand: alch368, the sscanf format after the track prefix */
+extern "C" igMetaField* D_00473BE0; /* hand: igAnimation's track-list field, looked up once (vfunc58) */
+extern "C" const char D_0043A760[]; /* hand: the sscanf format after the track prefix */
 
 igObject* igAnimationDatabase::findObject(const char* name) {
     if (strcmp(name, _name._string ? _name._string : D_0042F108) == 0) {
@@ -10730,9 +10730,9 @@ bool igAnimationDatabase::vfunc54(igIGBFile* file, igObject* object) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject);
 #endif
 
-extern "C" long D_003F6730; /* hand: alch292, the time of the last conversion */
-extern "C" float D_003F6738; /* hand: alch292, the time scale of the last conversion */
-extern "C" long D_00473BF0; /* hand: alch292, the last converted time */
+extern "C" long D_003F6730; /* hand: the time of the last conversion */
+extern "C" float D_003F6738; /* hand: the time scale of the last conversion */
+extern "C" long D_00473BF0; /* hand: the last converted time */
 
 /* Sets the state's local time from a global time: the time scaled by _timeScale (in units of
    2^18), cached for the last time and scale, plus _timeBias. */
@@ -10983,7 +10983,7 @@ extern "C" void func_00200A30(igAttrStackManager* stack, igMetaObject* meta, igA
 }
 
 #ifdef NON_MATCHING
-/* hand: alch208. Appends to list the light attributes waiting for an update (when the manager
+/* hand. Appends to list the light attributes waiting for an update (when the manager
    has the simple light manager) and the current attribute of each stack in the incremental
    update list that changed since the last incremental flush, then empties both update lists. */
 void func_00200C80(igAttrStackManager* manager, igNonRefCountedAttrList* list) {
@@ -11509,7 +11509,7 @@ extern "C" void func_00202AD0(igGeometryAttr* attr, igVec3f* min, igVec3f* max) 
     attr->_vertexArray->unlock(&lock, 0);
 }
 
-/* hand: alch309. A view of the attr class with meta D_0046EFE8 (the second attr kind
+/* hand. A view of the attr class with meta D_0046EFE8 (the second attr kind
    func_0020CCA0 sizes; name unknown): an igVertexArray2 at 0x0C, a first vertex at 0x20 and
    a vertex count at slot 0x88. */
 struct UnkGeometryAttr2 : public igVisualAttribute {
@@ -11519,10 +11519,10 @@ struct UnkGeometryAttr2 : public igVisualAttribute {
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual unsigned int vfunc88(); /* 0x88 vertex count */
     igRef<igVertexArray2> _vertexArray; /* 0x0C */
-    igRef<igIndexArray> _indexArray; /* 0x10 (ig_geometry_attr_get_index_array reads it; hand: alch406) */
+    igRef<igIndexArray> _indexArray; /* 0x10 (ig_geometry_attr_get_index_array reads it; hand) */
     unsigned char _unknown14[4];
-    IG_GFX_DRAW _primType; /* 0x18 (func_0021D7D0; hand: alch406) */
-    unsigned int _numPrims; /* 0x1C (func_0021D7D0; hand: alch406) */
+    IG_GFX_DRAW _primType; /* 0x18 (func_0021D7D0; hand) */
+    unsigned int _numPrims; /* 0x1C (func_0021D7D0; hand) */
     unsigned int _offset; /* 0x20 */
     unsigned int getOffset() { return _offset; }
 };
@@ -11569,7 +11569,7 @@ extern "C" igRef<igVertexArray2> func_00202E40(UnkGeometryAttr2* attr) {
     return attr->_vertexArray;
 }
 
-/* hand: alch397. Extends the volume by the attr's vertex bounds; true when the vertex format's
+/* hand. Extends the volume by the attr's vertex bounds; true when the vertex format's
    bits 4..7 are zero (the kind igGeometry::applyMatrix tests). */
 extern "C" bool func_00202E70(igVolume* volume, igGeometryAttr* attr) {
     igNewRef<igAABox> box(NULL);
@@ -11582,7 +11582,7 @@ extern "C" bool func_00202E70(igVolume* volume, igGeometryAttr* attr) {
     unsigned char kind = (*attr->_vertexArray->getVertexFormat() & 0xF0) >> 4;
     return kind <= 0;
 }
-/* hand: alch397, tagref1 (igNewRef). func_00202E70's twin for an igVertexArray2 attr: extends
+/* hand (igNewRef). func_00202E70's twin for an igVertexArray2 attr: extends
    the volume by its vertex bounds; true when the array has no kind-5 data. */
 extern "C" bool func_00202F60(igVolume* volume, UnkGeometryAttr2* attr) {
     igNewRef<igAABox> box(NULL);
@@ -11816,7 +11816,7 @@ extern "C" void func_001DCC60(igVec4f* colour, int arg, unsigned int packed);
 extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
 extern "C" unsigned char func_00204BB0(char* object, int index);
 extern const float D_004373F0[4];
-/* hand: alch420. A view of the object at 0x0C4 of func_00203AC0's node (class unknown): slot
+/* hand. A view of the object at 0x0C4 of func_00203AC0's node (class unknown): slot
    0x54 fills a matrix from the traversal's slot 0x60 value. */
 struct UnkLightSpace : public igObject {
     virtual void vfunc54(igMatrix44f* matrix, long arg); /* 0x54 */
@@ -12464,7 +12464,7 @@ extern "C" void func_002078B0(igCommonTraversal* traversal, igAttrDefaultManager
     func_00200A30(traversal->_attrStack, igAttr::_Meta, traversal->_defaultManager, traversal->_capabilityManager);
 }
 
-/* hand: alch370. Sets the visual context; with none, holds new generic default and capability
+/* hand. Sets the visual context; with none, holds new generic default and capability
    managers, else creates the managers still missing for that context; hands changed managers
    to the attribute stack (func_002078B0). */
 void igCommonTraversal::setVisualContext(igVisualContext* context) {
@@ -12953,7 +12953,7 @@ extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, i
    vertex blend matrix target - 1); returns the traversal's result. */
 extern "C" int func_00209080(igObject* unused, igTransform* transform, igCommonTraversal* traversal) {
     int result;
-    igAttrStackManager* manager = traversal->_attrStack._ptr; /* hand: ctor2, the held pointer read directly: operator T*() moves manager from s2 to s0 */
+    igAttrStackManager* manager = traversal->_attrStack._ptr; /* hand: the held pointer read directly: operator T*() moves manager from s2 to s0 */
     int target = transform->_target;
     result = func_0022ED40(traversal, transform);
     int unit = 0;
@@ -13004,7 +13004,7 @@ extern "C" int func_002094C0(int* value);
 extern "C" int func_002094D0(int* value);
 extern "C" void func_00209470(int unused, igCommonTraversal* traversal);
 
-/* hand: alch360. The hierarchy update of igActor::vfunc8C (an inline member, ruling alch357), skipped when the actor cache is off and the
+/* hand. The hierarchy update of igActor::vfunc8C (an inline member, ruling alch357), skipped when the actor cache is off and the
    animation system reports the hierarchy up to date. */
 inline void igActor::updateHierarchy(igCommonTraversal* traversal, igMatrix44f* localPose) {
     if (!_actorCacheUsed) {
@@ -13079,7 +13079,7 @@ extern "C" int func_002094D0(int* value) {
 }
 
 #ifdef NON_MATCHING
-/* hand: alch437. Pushes the actor's bone and blend matrix palettes and the blend palette
+/* hand. Pushes the actor's bone and blend matrix palettes and the blend palette
    length onto the traversal's palette lists (func_00209470 pops them; the lists are typed
    as transform lists but hold the matrix arrays). 32 diffs, registers only: in each append
    the target colours the count above the list (hard-functions row). */
@@ -13106,7 +13106,7 @@ extern "C" void func_002094E0(igActor* actor, igCommonTraversal* traversal) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002094E0);
 #endif
 
-/* hand: alch312. A view of the igTransform subclass with meta D_00473000 (name unknown;
+/* hand. A view of the igTransform subclass with meta D_00473000 (name unknown;
    func_0020CBA0 is its common-traversal callback): a world matrix at 0x6C and an
    igMatrixObject at 0xAC that receives it. */
 struct UnkWorldTransform : public igTransform {
@@ -13428,7 +13428,7 @@ extern "C" int func_00209FF0(igTraversal* t, igGeometry* geometry) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209FF0);
 #endif
 
-/* hand: alch376. igAttrStackManager's one-attribute push and pop (ruling alch372): the bodies
+/* hand. igAttrStackManager's one-attribute push and pop (ruling alch372): the bodies
    of func_00201A90 and func_00201B60, which the compiler also emits out of line. */
 inline void igAttrStackManager::push(igAttr* attr) {
     int index = attr->_cachedUnitID + _attrStackIndexTable[attr->_cachedAttrIndex];
@@ -13454,7 +13454,7 @@ inline void igAttrStackManager::pop(igAttr* attr) {
 extern "C" igMatrix44f* func_002265C0(igShader* shader, int pass);
 extern "C" igModelViewMatrixAttr* func_002265E0(igShader* shader, int pass);
 extern "C" bool func_00226600(igShader* shader, unsigned int pass);
-/* hand: alch368. Draws a multi-pass shader: for each enabled pass pushes the pass's model-view
+/* hand. Draws a multi-pass shader: for each enabled pass pushes the pass's model-view
    matrix (set from the pass transform times the current model-view top) and its attributes,
    traverses the children by the child mode (all of them, or the one for the pass) and pops
    them again, or after the last pass when the passes inherit. */
@@ -13550,7 +13550,7 @@ extern "C" void func_0020A800(igObject* a, igObject* b) {
 
 extern "C" void func_0022AA20(igSorter* sorter, igLightSet* set, igAttrStackManager* manager);
 
-/* hand: alch437. igLightSet's common-traversal callback: hands the set to func_0022AA20
+/* hand. igLightSet's common-traversal callback: hands the set to func_0022AA20
    with the sorter, then caches every light's position (and the direction of directional
    and spot lights) in eye space, through the model-view top times the inverse view. */
 extern "C" int func_0020A850(igCommonTraversal* traversal, igLightSet* set) {
@@ -13691,7 +13691,7 @@ extern "C" int func_0020ACC0(igTraversal* t, igObject* o) {
 #ifdef NON_MATCHING
 extern "C" void func_002218E0(igMultiTextureShader* shader);
 extern "C" igAttr* func_00226590(igShader* shader, int pass, int index);
-/* hand: alch372. igMultiTextureShader traversal: unless optimised, sets the shader's texture
+/* hand. igMultiTextureShader traversal: unless optimised, sets the shader's texture
    stage count from capability 0x16 (down to 2 when a pass past the second has a texture function
    mode of 1, 4 or 2) and calls func_002218E0; then, with more than one platform pass, pushes the
    traversal's matrix optimisation attr, and for each platform pass pushes its attributes,
@@ -13780,7 +13780,7 @@ extern "C" int func_0020B310(igObject* a, igObject* b) {
     return 0;
 }
 
-/* hand: alch437. igTransformRecorder's common-traversal callback: records the model-view
+/* hand. igTransformRecorder's common-traversal callback: records the model-view
    top times the inverse view (slot 0x8C) and the model-view top itself (slot 0x90), then
    traverses the node; 2 from the traversal passes through, anything else gives 0. */
 extern "C" int func_0020B340(igCommonTraversal* traversal, igTransformRecorder* recorder) {
@@ -14009,7 +14009,7 @@ extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
 struct UnkTimedSwitch;
 extern "C" igNode* func_0022B1E0(UnkTimedSwitch* node, double time);
 
-/* hand: alch441. The timed group's callback: traverses the child shown at the traversal's time in
+/* hand. The timed group's callback: traverses the child shown at the traversal's time in
    seconds (func_0022B1E0), or returns 0 when there is none. */
 extern "C" int func_0020BB60(igTraversal* traversal, UnkTimedSwitch* node) {
     long ticks = traversal->getTimeLong();
@@ -14898,7 +14898,7 @@ extern "C" void func_0020E4A0(igCompiledGraph* graph, igCompileTraversal* traver
 }
 
 #ifdef NON_MATCHING
-/* hand: alch372. Builds the graph's blend records: each vertex-blend matrix list attr of the
+/* hand. Builds the graph's blend records: each vertex-blend matrix list attr of the
    compiled list is replaced by a new blend matrix palette attr whose indices are its matrices'
    places in the traversal's matrix object list (0 when absent), each palette attr already in the
    list gets a record of its own, and each matrix-optimisation state attr is replaced by the
@@ -15330,7 +15330,7 @@ extern "C" void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float
                               float farZ);
 extern "C" void func_0020FE20(igObject* object);
 #ifdef NON_MATCHING
-/* hand: alch443. Fills the missing one of the two field-of-view angles from the other and the
+/* hand. Fills the missing one of the two field-of-view angles from the other and the
    aspect, then builds the two perspective projections into D_00473D10 (far plane pushed out by the
    scale) and D_00473D18. */
 extern "C" void func_0020FE20(igObject* object) {
@@ -15513,15 +15513,15 @@ igMetaObject* igEnvironmentMapShader2::getMeta() {
     return _Meta;
 }
 
-/* hand: alch397. The attributes all environment-map shaders share, created by slot 0xBC and
+/* hand. The attributes all environment-map shaders share, created by slot 0xBC and
    released by slot 0xC0. The first three are plain pointers (stored without a count, released
    by hand), the alpha state a counted igRef. */
-extern igTextureStateAttr* D_00473D40; /* texturing enabled, unit 0 (hand: alch370, alch397) */
+extern igTextureStateAttr* D_00473D40; /* texturing enabled, unit 0 (hand) */
 extern igBlendStateAttr* D_00473D48; /* blending enabled: a transparent shader's blend state */
 extern igBlendStateAttr* D_00473D50; /* blending disabled: an opaque shader's blend state */
 igRef<igAlphaStateAttr> D_00473D68(NULL); /* alpha test disabled */
 
-/* hand: alch397. Creates the shared attributes on first use. */
+/* hand. Creates the shared attributes on first use. */
 void igEnvironmentMapShader2::vfuncBC(igCapabilityManager* manager) {
     if (!D_00473D40) {
         D_00473D40 = igTextureStateAttr::instantiateFromPool(func_00160E30(this));
@@ -15542,7 +15542,7 @@ void igEnvironmentMapShader2::vfuncBC(igCapabilityManager* manager) {
     }
 }
 
-/* hand: alch397. Releases the shared attributes. */
+/* hand. Releases the shared attributes. */
 void igEnvironmentMapShader2::vfuncC0() {
     if (D_00473D40) {
         igObjectRef::release(D_00473D40);
@@ -15559,9 +15559,9 @@ void igEnvironmentMapShader2::vfuncC0() {
     D_00473D68 = NULL;
 }
 
-extern "C" char D_0043A860[]; /* the registry key of the discard-unused-images option (hand: alch397) */
+extern "C" char D_0043A860[]; /* the registry key of the discard-unused-images option (hand) */
 
-/* hand: alch397. Configures the shader: reads the discard-unused-images option (default true)
+/* hand. Configures the shader: reads the discard-unused-images option (default true)
    and creates its own attributes: the environment-map bind, coordinate source (mode 2) and
    function (mode 2) on unit 0; with a diffuse texture bind, the diffuse coordinate source (mode 0)
    and function (mode 1) and the shared blend state chosen by _isTransparent; with a gloss map,
@@ -15763,7 +15763,7 @@ void igEnvironmentMapShader2::setIsTransparent(bool isTransparent) {
 
 extern "C" void func_00114410(igTextureCubeAttr* attr, int mode);
 
-/* hand: alch423. Releases and rebuilds the shader's attributes; with an environment map, builds
+/* hand. Releases and rebuilds the shader's attributes; with an environment map, builds
    one attribute list (appended to both the push and pop lists) holding the coordinate source,
    the shared texturing state, the bind and the function, after setting the map's apply type to
    the sphere map (with no image: the map's default image, discarded when unused). */
@@ -15805,7 +15805,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00211920);
    helper func_00212650; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212190);
 
-/* hand: alch439. The dominant axis of v and its sign: 0/1 for -x/+x, 2/3 for -y/+y, 4/5 for
+/* hand. The dominant axis of v and its sign: 0/1 for -x/+x, 2/3 for -y/+y, 4/5 for
    -z/+z; -1 when no component is strictly largest or the largest one is zero. */
 extern "C" int func_00212650(const igVec3f* v) {
     float a[3];
@@ -16021,7 +16021,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
 
 
-/* hand: alch79. igFrustCullTraversal's function for igPlanarShadowShader (registered by
+/* hand. igFrustCullTraversal's function for igPlanarShadowShader (registered by
    func_00212D80): runs the D_00473CB0 list's function at the node's _handle. */
 extern "C" int func_00213800(igTraversal* traversal, igNode* node) {
     igPlanarShadowShader* shader = (igPlanarShadowShader*)node;
@@ -16058,7 +16058,7 @@ extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef nam
 extern "C" void func_0015E2B0(igMetaObject* meta, igMetaField* field);
 extern "C" char D_0043A890[];
 
-/* hand: alch441. Adds igGeometry's static igGeometrySetAttr reference field (slot D_00473D78,
+/* hand. Adds igGeometry's static igGeometrySetAttr reference field (slot D_00473D78,
    constructed with the object, not persistent), once. */
 extern "C" void func_002138D0() {
     if (!D_00473D78) {
@@ -16569,8 +16569,8 @@ igRef<igStringObj> igIniShaderFactory::vfunc58(const char* name) {
 }
 
 extern "C" void func_0015D1E0(igMetaField* field, igObject* object, igMetaField* source, char* data);
-extern "C" const char D_00437958[]; /* hand: alch368, the source field's name looked up on the value's meta */
-/* hand: alch368. Sets object's field from value (a reference field directly, after a type check,
+extern "C" const char D_00437958[]; /* hand: the source field's name looked up on the value's meta */
+/* hand. Sets object's field from value (a reference field directly, after a type check,
    else through the value's field named D_00437958), then, given an interface, adds a data pump
    driving that field to the factory's shader data (creating its pump info on first use). */
 extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igMetaField* field, igObject* value,
@@ -17671,10 +17671,10 @@ bool igMorphBase::vfunc54(IG_GFX_DRAW primType, unsigned int numPrims, unsigned 
     return true;
 }
 
-extern float D_003F6888; /* hand: alch370, a new coefficient's initial value */
-extern float D_003F6890; /* hand: alch370, a new old-coefficient's initial value */
-extern unsigned char D_0046E7A8; /* hand: alch370, a new coefficient source's initial value */
-/* hand: alch370. Creates the morph instance's coefficient lists on first use (one entry per
+extern float D_003F6888; /* hand: a new coefficient's initial value */
+extern float D_003F6890; /* hand: a new old-coefficient's initial value */
+extern unsigned char D_0046E7A8; /* hand: a new coefficient source's initial value */
+/* hand. Creates the morph instance's coefficient lists on first use (one entry per
    base coefficient, set to their initial values), then tells whether any of the first count
    coefficients differs from its old value. */
 extern "C" bool func_0021F110(igMorphInstance* instance, int count) {
@@ -18015,7 +18015,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002211F0);
    frees the reference when asked. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00221600);
 
-/* hand: alch439. igMultiTextureShader's combine-mode test for one texture unit: copies the
+/* hand. igMultiTextureShader's combine-mode test for one texture unit: copies the
    unit's mode into function, then turns the modes the platform can't combine in one pass into
    blending (function back to mode 0, blend's factors or equation set). Returns the pass kind
    (9 for a pass of its own); with query set, the kind is returned without touching anything
@@ -18103,7 +18103,7 @@ extern "C" void func_00161B60(void* list, void* other);
 extern "C" int func_00221680(igMultiTextureShader* shader, igAttr* texture, igTextureFunctionAttr* function,
                              igBlendFunctionAttr* blend, bool query);
 extern igMetaObject* D_0046EE78;
-/* hand: alch428. igMultiTextureShader optimiser: gathers the attributes of every pass from the
+/* hand. igMultiTextureShader optimiser: gathers the attributes of every pass from the
    last pass without a texture on into one list, makes one platform attribute list per pass, and
    packs the texture units (four attributes each, plus an optional fifth of meta D_0046EE78) into
    the platform lists: as many units as the shader has texture stages into the first, then one
@@ -18700,7 +18700,7 @@ struct UnkTextureTargetAttr : public igAttr {
     virtual void vfunc78(igTextureAttr* texture); /* 0x78 */
 };
 
-/* hand: alch254, alch286, alch315. A view of the node class with meta D_00472D58 (its
+/* hand. A view of the node class with meta D_00472D58 (its
    traversal callback is func_0020B170) and of the object at its 0xC8 (both classes unknown);
    only the fields the functions here touch. */
 struct UnkTransformSource {
@@ -19021,7 +19021,7 @@ long igTransformSource::vfunc74() {
     return 0;
 }
 
-/* hand: alch439. A new position-only geometry attr holding two triangles that cover the unit
+/* hand. A new position-only geometry attr holding two triangles that cover the unit
    square from (-1, -1) to (1, 1) in the z = 0 plane. */
 extern "C" igRef<igGeometryAttr> func_00224B80() {
     igNewRef<igGeometryAttr> attr(NULL);
@@ -19598,7 +19598,7 @@ bool igShader2::vfunc8C() {
 }
 
 #ifdef NON_MATCHING
-/* hand: alch159. Sets the pass count of the three per-pass lists and releases and clears the new child-list
+/* hand. Sets the pass count of the three per-pass lists and releases and clears the new child-list
    slots. NON_MATCHING: the target's loop entry test sits after the body as its own block (row). */
 void igShaderData::vfunc54(int count) {
     func_00161BB0(_attrPushLists, count);
@@ -20142,7 +20142,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228840);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228D00);
 
 #ifdef NON_MATCHING
-/* hand: alch459 (from alch456's draft). Sorts the opaque package indices by the packages' sorting
+/* hand (from alch456's draft). Sorts the opaque package indices by the packages' sorting
    caches (ascending): a bubble sort whose next pass starts one before the first swap of the last. */
 extern "C" void func_00228DB0(igSorter* sorter) {
     int start;
@@ -20337,7 +20337,7 @@ extern "C" void func_00229AA0(igSorter* sorter) {
     ((igAttr**)list2->_data)[index2] = attr2;
 }
 
-/* hand: alch441. Resets the sorter for a new frame: closes the compound package, empties the
+/* hand. Resets the sorter for a new frame: closes the compound package, empties the
    package lists and each pooled package's _theMass, returns the pool's packages, empties the
    attr lists (vfunc68), then func_00229AA0 and the index lists. */
 void igSorter::vfunc58() {
@@ -20376,7 +20376,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00229CC0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022A750);
 
 #ifdef NON_MATCHING
-/* hand: alch437. Adds the current model-view attribute (NULL on an empty stack), then the
+/* hand. Adds the current model-view attribute (NULL on an empty stack), then the
    set's lights, to the sorter's light attribute list (igLightSet's traversal, 0x20A850).
    10 diffs: the append's list and count colours swapped (hard-functions row). */
 extern "C" void func_0022AA20(igSorter* sorter, igLightSet* set, igAttrStackManager* manager) {
@@ -20395,7 +20395,7 @@ extern "C" void func_0022AA20(igSorter* sorter, igLightSet* set, igAttrStackMana
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AA20);
 #endif
 
-/* hand: alch459. Opens igSorter's compound package: counts the nesting and, on the first open,
+/* hand. Opens igSorter's compound package: counts the nesting and, on the first open,
    records the transparent and first flags, takes a package from the render package pool as
    _compoundPackage and empties its _theMass. */
 extern "C" void func_0022AB20(igSorter* sorter, bool transparent, bool first) {
@@ -20787,7 +20787,7 @@ extern "C" unsigned int func_0022BAE0(unsigned long dividend, unsigned long divi
     return D_00473FE8;
 }
 
-/* hand: alch459. When flag 2 of vfuncE8 is set, flips each key quaternion that points nearly
+/* hand. When flag 2 of vfuncE8 is set, flips each key quaternion that points nearly
    opposite to the one before it (dot product below -0.99999). */
 void igTransformSequence1_5::vfunc100() {
     int count;
@@ -20856,7 +20856,7 @@ void igTransformSequence1_5::setKeyframeTimeOffset(long offset) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5FiP11igMatrix44f);
 
 extern "C" void func_0013A500(igDataList* list, int index, int count, void* items, int size);
-/* hand: rename32. Removes key index: its time, and for each driven channel its value and the two
+/* hand. Removes key index: its time, and for each driven channel its value and the two
    interpolation values (2 * index and 2 * index + 1) when that list is there. */
 void igTransformSequence1_5::vfunc8C(int index) {
     long time = _timeListLong->get(index);
@@ -20979,7 +20979,7 @@ int igTransformSequence1_5::vfuncE4(int channel) {
     }
 }
 
-/* hand: rename41. Sets the driven-channel mask (bit 2 and bit 4 together are refused): a newly
+/* hand. Sets the driven-channel mask (bit 2 and bit 4 together are refused): a newly
    driven channel gets its key list sized from _timeListLong, an undriven one drops it, and the
    interpolation data lists are always dropped. */
 void igTransformSequence1_5::vfuncE0(unsigned char drivenChannels) {
@@ -21512,14 +21512,14 @@ void igTraversal::vfunc54(igNode* node) {
 void igTraversal::vfunc58(igNode* node) {
 }
 
-/* hand: tagref1. The traversal depth: the scratchpad stack is entered at the outermost apply. */
+/* hand. The traversal depth: the scratchpad stack is entered at the outermost apply. */
 extern int g_traversal_depth;
-/* hand: tagref1. The game stack pointer saved while a traversal runs on the scratchpad. */
+/* hand. The game stack pointer saved while a traversal runs on the scratchpad. */
 extern long g_traversal_saved_sp;
-/* hand: tagref1. The node of the running scratchpad traversal. */
+/* hand. The node of the running scratchpad traversal. */
 extern igNode* g_traversal_node;
 
-/* hand: tagref1 (ruling: orchestrator, owner delegation, 2026-11-20). Traverses node, on the
+/* hand (ruling: orchestrator, owner delegation, 2026-11-20). Traverses node, on the
    scratchpad stack (0x70003FE0 down) when the "useScratchPadForTraversal" flag is set. */
 void igTraversal::apply(igNode* node) {
     if (g_use_scratchpad_for_traversal) {
@@ -21568,7 +21568,7 @@ extern "C" int func_0022ED30(igTraversal* traversal, igNode* node) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022ED40);
 
-/* hand: alch161. True when the vertex format other has every component of format: the flag bits
+/* hand. True when the vertex format other has every component of format: the flag bits
    1, 2 and 4, and counts in bits 20-21, 4-7, 8-11 and 16-19 no smaller. */
 bool igVertexArrayHelper::vfunc80(unsigned int* format, unsigned int* other) {
     unsigned int value = *format;
@@ -21682,7 +21682,7 @@ void igVertexArrayHelper::vfunc78(igGeometry* geometry) {
 }
 
 #ifdef NON_MATCHING
-/* hand: alch159. Rebuilds an indexed attribute as plain vertices: a new vertex array in the source's format
+/* hand. Rebuilds an indexed attribute as plain vertices: a new vertex array in the source's format
    with one vertex per index (slot 0x64 copies vertex index[i] to i), then drops the index array.
    NON_MATCHING: the target tests indices with bnez around a `b` to the epilogue (row). */
 void igVertexArrayHelper::vfunc74(igGeometryAttr* attr) {
@@ -22130,7 +22130,7 @@ extern "C" int func_00231760(const void* a, const void* b)
     return func_00231080(&ka, &kb);
 }
 
-/* hand: alch208. The index of a vertex equal to the one at list[index] (func_00231080 compares
+/* hand. The index of a vertex equal to the one at list[index] (func_00231080 compares
    them), found through a position hash; a vertex not seen before is added and keeps its index. */
 extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va) {
     int i;
@@ -22212,7 +22212,7 @@ extern "C" int func_00231A20(int value, igIntList* list, igVertexArray* arg) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231A20);
 #endif
 
-/* hand: alch161. Gives each non-indexed geometry attribute an index array: slot 0x84 builds the
+/* hand. Gives each non-indexed geometry attribute an index array: slot 0x84 builds the
    indexed vertex array and its indices from the attribute's vertices. */
 void igVertexArrayHelper::vfunc88(igGeometry* geometry) {
     igAttrList* attributes = geometry->_attributes;
@@ -22239,7 +22239,7 @@ void igVertexArrayHelper::vfunc88(igGeometry* geometry) {
 
 extern "C" int func_00231A20(int value, igIntList* list, igVertexArray* arg);
 
-/* hand: alch378. Builds an indexed copy of source: func_00231A20 maps each vertex to the first
+/* hand. Builds an indexed copy of source: func_00231A20 maps each vertex to the first
    equal one (the unique list), the new vertex array holds the unique vertices and the index
    array 16-bit indices when fewer than 0x10000 remain, 32-bit ones otherwise. */
 void igVertexArrayHelper::vfunc84(igVertexArray* source, igRef<igVertexArray>* vertices, igRef<igIndexArray>* indices) {
@@ -22544,7 +22544,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFP14igGeometryAttri);
 
 #ifdef NON_MATCHING
-/* hand: alch378. Non-indexed triangles only (slot 0x74 drops the index array first): a copy of
+/* hand. Non-indexed triangles only (slot 0x74 drops the index array first): a copy of
    the vertex array with normals added (format bit 2), each triangle's three vertices given the
    unit normal of its face (cross product of the two edges from the first position). An array
    that already has normals is left alone. */
@@ -22609,7 +22609,7 @@ void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
 }
 
 #ifdef NON_MATCHING
-/* hand: alch443. Drops the degenerate triangles of an index list: each triangle with two equal
+/* hand. Drops the degenerate triangles of an index list: each triangle with two equal
    indices is skipped, the rest are packed to the front, then the list is resized. */
 void igVertexArrayHelper::vfuncB0(igIndexArray* indices) {
     int count = indices->_numIndices;
@@ -22636,7 +22636,7 @@ void igVertexArrayHelper::vfuncB0(igIndexArray* indices) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB0__19igVertexArrayHelperFP12igIndexArray);
 #endif
 
-/* hand: alch163. Splits each indexed triangle attribute of the geometry with slot 0xA4. */
+/* hand. Splits each indexed triangle attribute of the geometry with slot 0xA4. */
 void igVertexArrayHelper::vfuncA0(igGeometry* geometry) {
     for (int i = 0; i < geometry->_attributes->_count; i++) {
         igAttr* object = ((igAttr**)geometry->_attributes->_data)[i];
@@ -22685,7 +22685,7 @@ igRef<igColorMaskAttr> D_00474100(NULL);
 igRef<igPixelPipelineModeAttr> D_00474118(NULL);
 igRef<igBlendFunctionAttr> D_00474130(NULL);
 
-/* hand: alch397. Creates the base shader's shared attributes, then the PS2 passes' own shared
+/* hand. Creates the base shader's shared attributes, then the PS2 passes' own shared
    attributes on first use. */
 void igPsx2EnvironmentMapShader::vfuncBC(igCapabilityManager* manager) {
     igEnvironmentMapShader2::vfuncBC(manager);
@@ -22800,7 +22800,7 @@ extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
 extern "C" void func_00236790(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager);
 extern "C" void func_00236BE0(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager);
 
-/* hand: rename41. Releases and rebuilds the shader's attributes, then picks the PS2 pass builder
+/* hand. Releases and rebuilds the shader's attributes, then picks the PS2 pass builder
    by transparency, the gloss map and the manager's capability 0x16 level. */
 void igPsx2EnvironmentMapShader::vfuncB8(igCapabilityManager* manager) {
     vfuncC8(manager);
@@ -22886,7 +22886,7 @@ extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
     }
 }
 
-/* hand: alch370. Builds the PS2 environment-map shader's two passes: a push and a pop attribute
+/* hand. Builds the PS2 environment-map shader's two passes: a push and a pop attribute
    list for each, appended to _attrPushLists/_attrPopLists, filled with the shared and the shader's
    own attributes (the diffuse ones only with a diffuse texture bind); a reflection amount other
    than 1 (clamped to 0..1) sets the blend function to mode 11 with a constant of 128 * amount. */

@@ -14,14 +14,14 @@ class igEventProducerList;
 */
 class igWindow;
 class igController;
-class igEventProducer; /* hand: alch2 */
+class igEventProducer; /* hand */
 
 class igInterfaceManager : public igObject {
 public:
-    IG_DECLARE_META(igInterfaceManager) /* hand edit, alch1 */
+    IG_DECLARE_META(igInterfaceManager) /* hand edit */
     virtual void update(); /* 0x54 (alch1: updates every device) */
-    virtual void addDevice(igEventProducer* device); /* 0x58: appends to _devices */ /* hand: alch2 */
-    virtual void removeAllDevices(); /* 0x5C: releases and clears _devices */ /* hand: alch2 */
+    virtual void addDevice(igEventProducer* device); /* 0x58: appends to _devices */ /* hand */
+    virtual void removeAllDevices(); /* 0x5C: releases and clears _devices */ /* hand */
     virtual void mouseMotion(igWindow* source, int a) = 0; /* 0x60 (alch1: pure, 0 in the vtable) */
     virtual void mouseButtonDown(igWindow* source, int a, int b) = 0; /* 0x64 (alch1: pure, 0 in the vtable) */
     virtual void mouseButtonUp(igWindow* source, int a, int b) = 0; /* 0x68 (alch1: pure, 0 in the vtable) */
@@ -38,7 +38,7 @@ public:
     virtual void controllerPointOfView(igWindow* window, igController* controller, int a) = 0; /* 0x94 (alch1: from igPsx2Controller's read; floats, if any, unknown) */
     virtual void keyDown(igWindow* source, int a) = 0; /* 0x98 (alch1: pure, 0 in the vtable) */
     virtual void keyUp(igWindow* source, int a) = 0; /* 0x9C (alch1: pure, 0 in the vtable) */
-    igRef<igEventProducerList> _devices; /* 0x08 igObjectRefMetaField (hand edit, alch1: a counted reference, released by the destructor) */
+    igRef<igEventProducerList> _devices; /* 0x08 igObjectRefMetaField (hand edit: a counted reference, released by the destructor) */
 };
 
 #endif

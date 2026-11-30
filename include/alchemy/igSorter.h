@@ -5,14 +5,14 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
-class igAttrStackManager; /* hand: alch9 */
+class igAttrStackManager; /* hand */
 class igCullFaceAttr;
 class igDepthWriteStateAttr;
 class igDisplayListAttr;
 class igGeometry;
 class igIntList;
 class igNonRefCountedAttrList;
-class igRenderPackage; /* hand: ctor6 */
+class igRenderPackage; /* hand */
 class igRenderPackageList;
 class igRenderPackagePool;
 
@@ -24,11 +24,11 @@ class igRenderPackagePool;
 class igSorter : public igObject {
 public:
     IG_DECLARE_META(igSorter)
-    virtual igDisplayListAttr* createOutput(igAttrStackManager* attrStack); /* 0x54 createOutput (avname12, from the reflected _outputCreated) */ /* hand: alch9; alch417: builds _dlist once and returns it */
+    virtual igDisplayListAttr* createOutput(igAttrStackManager* attrStack); /* 0x54 createOutput (hand, from the reflected _outputCreated) */ /* hand: builds _dlist once and returns it */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void setUp(int arg); /* 20: func_00228ED0 (vtab1) */
-    igRef<igDisplayListAttr> _dlist; /* 0x08 igObjectRefMetaField (hand: alch47, from igSorter::arkRegisterFields; ctor6, counted reference) */
-    /* hand: alch135, from igSorter::arkRegisterFields (names, offsets, metas); ctor6: the 0x2C-0x7C names and igRef types (members instantiateVtable constructs out of line). */
+    virtual void setUp(int arg); /* 20: func_00228ED0 (hand) */
+    igRef<igDisplayListAttr> _dlist; /* 0x08 igObjectRefMetaField (hand: from igSorter::arkRegisterFields; ctor6, counted reference) */
+    /* hand: from igSorter::arkRegisterFields (names, offsets, metas); ctor6: the 0x2C-0x7C names and igRef types (members instantiateVtable constructs out of line). */
     int _mode; /* 0x0C */
     igRef<igRenderPackagePool> _renderPackagePool; /* 0x10 */
     igRef<igNonRefCountedAttrList> _tmpAttrs; /* 0x14 */
@@ -51,7 +51,7 @@ public:
     igRef<igIntList> _emptyRenderPackageIndices; /* 0x58 */
     igRef<igDisplayListAttr> _lastEmptyRenderPackageAttrs; /* 0x5C */
     igRef<igDisplayListAttr> _firstEmptyRenderPackageAttrs; /* 0x60 */
-    igRef<igGeometry> _emptyGeometry; /* 0x64 (hand: alch207, 24th name of arkRegisterFields; its _attributes in func_002280E0) */
+    igRef<igGeometry> _emptyGeometry; /* 0x64 (hand: 24th name of arkRegisterFields; its _attributes in func_002280E0) */
     igRef<igIntList> _curList; /* 0x68 */
     igRef<igIntList> _prevList; /* 0x6C */
     bool _isCompoundPackageOpen; /* 0x70 */

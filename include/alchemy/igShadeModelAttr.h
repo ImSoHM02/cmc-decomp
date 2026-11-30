@@ -13,9 +13,9 @@
 class igShadeModelAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igShadeModelAttr)
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void setMode(IG_GFX_SHADING_MODE mode); /* 0x78 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    virtual void setMode(IG_GFX_SHADING_MODE mode); /* 0x78 */ /* hand */
     IG_GFX_SHADING_MODE _mode; /* 0x0C igEnumMetaField enum IG_GFX_SHADING_MODE */
 };
 

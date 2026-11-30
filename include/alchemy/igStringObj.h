@@ -10,13 +10,13 @@
    Slots this class sets (offset: function):
      0x50: func_0018D120
 */
-/* hand: alch321. The string used when a counted string is empty (alch47). */
+/* hand. The string used when a counted string is empty. */
 extern "C" const char* D_003F0408;
 
 class igStringObj : public igObject {
 public:
     IG_DECLARE_META(igStringObj)
-    /* hand: alch321. The text, or the shared empty string when there is no buffer. Written as
+    /* hand. The text, or the shared empty string when there is no buffer. Written as
        an argument (func_0021C130), its branch comes after the earlier arguments' loads. */
     char* getString() {
         char* buffer = _buffer;

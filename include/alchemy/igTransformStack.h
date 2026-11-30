@@ -5,15 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igNonRefCountedObjectStack.h"
 
-class igTransform; /* hand: sig4 */
+class igTransform; /* hand */
 
 /* igTransformStack: meta 0x004728F8, size 0x14, registered by func_001E0000.
    vtable 0x0046D570 (20 slots; from factory + getMeta slot).
-   Its base igTNonRefCountedObjectStack<igTransform> (vtable 0x0046D5D0) is the template instance between it and igNonRefCountedObjectStack (hand: sig4).
+   Its base igTNonRefCountedObjectStack<igTransform> (vtable 0x0046D5D0) is the template instance between it and igNonRefCountedObjectStack (hand).
    Slots this class sets (offset: function):
      0x50: func_00238320
 */
-class igTransformStack : public igTNonRefCountedObjectStack<igTransform> { /* hand: sig4, template base */
+class igTransformStack : public igTNonRefCountedObjectStack<igTransform> { /* hand: template base */
 public:
     IG_DECLARE_META(igTransformStack)
 };

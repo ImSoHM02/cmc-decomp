@@ -13,9 +13,9 @@
 class igBlendMatrixPaletteAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igBlendMatrixPaletteAttr)
-    virtual void readFilePostProcess(); /* 0x40 override; signature from igAttr */ /* hand: toolsfix6 */
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void readFilePostProcess(); /* 0x40 override; signature from igAttr */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
     igMatrix44f* _matrixCache; /* 0x0C igMemoryRefMetaField of igMatrix44fMetaField */
     unsigned int* _matrixIndices; /* 0x10 igMemoryRefMetaField of igUnsignedIntMetaField */
     unsigned int _currentMatrixCount; /* 0x14 igUnsignedIntMetaField */

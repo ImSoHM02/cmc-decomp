@@ -16,8 +16,8 @@ class igObjectList;
 class igObjectStringMap : public igObject {
 public:
     IG_DECLARE_META(igObjectStringMap)
-    igRef<igNamedObjectList> _names; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igObjectList> _data; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igNamedObjectList> _names; /* 0x08 igObjectRefMetaField (hand: counted reference) */
+    igRef<igObjectList> _data; /* 0x0C igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

@@ -16,9 +16,9 @@ class igCustomState;
 class igCustomStateCollection : public igTObjectList<igCustomState> {
 public:
     IG_DECLARE_META(igCustomStateCollection)
-    igStringRef _name; /* 0x14 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _name; /* 0x14 igStringMetaField (hand: counted string) */
     unsigned int _flags; /* 0x18 igUnsignedIntMetaField */
-    /* hand: alch373. Takes a pooled copy of name (igVisualContext::vfunc41C keeps the object
+    /* hand. Takes a pooled copy of name (igVisualContext::vfunc41C keeps the object
        and the string in registers before the pool test). */
     void setName(const char* name) { _name = name; }
 };

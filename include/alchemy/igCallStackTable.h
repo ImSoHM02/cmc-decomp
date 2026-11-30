@@ -18,20 +18,20 @@ class igUnsignedIntListNoClean;
 class igCallStackTable : public igObject {
 public:
     IG_DECLARE_META(igCallStackTable)
-    virtual int vfunc54(); /* 0x54: counts the zero words in _callStacks */ /* hand: alch68 */
-    virtual igResult vfunc58(int count); /* 0x58 keeps the first count call stacks (alch131) */
-    virtual unsigned int* vfunc5C(int index); /* 0x5C: the call stack starting at index */ /* hand: alch68 */
-    /* hand: sig22. stack is a zero-terminated list of return addresses, as vfunc5C returns. */
+    virtual int vfunc54(); /* 0x54: counts the zero words in _callStacks */ /* hand */
+    virtual igResult vfunc58(int count); /* 0x58 keeps the first count call stacks (hand) */
+    virtual unsigned int* vfunc5C(int index); /* 0x5C: the call stack starting at index */ /* hand */
+    /* hand. stack is a zero-terminated list of return addresses, as vfunc5C returns. */
     virtual int vfunc60(unsigned int* stack); /* 0x60: appends stack, returns its index (and hashes it when indexed) */
     virtual int vfunc64(unsigned int* stack); /* 0x64: vfunc68, else vfunc60 */
     virtual int vfunc68(unsigned int* stack); /* 0x68: the index of an equal stored stack, or -1 */
     virtual unsigned int vfunc6C(unsigned int* stack); /* 0x6C: hash, the word sum modulo _hashIndex's count */
     virtual bool vfunc70(unsigned int* stack, int index); /* 0x70: enters index in _hashIndex; false (after a rehash to twice the capacity) when no slot is free */
-    virtual void vfunc74(int hashCapacity); /* 0x74: sets _hashCapacity and rebuilds _hashIndex */ /* hand: alch68 */
+    virtual void vfunc74(int hashCapacity); /* 0x74: sets _hashCapacity and rebuilds _hashIndex */ /* hand */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
-    igRef<igUnsignedIntListNoClean> _callStacks; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igIntListNoClean> _hashIndex; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igUnsignedIntListNoClean> _callStacks; /* 0x10 igObjectRefMetaField (hand: counted reference) */
+    igRef<igIntListNoClean> _hashIndex; /* 0x14 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

@@ -10,7 +10,7 @@
 */
 class igLibrary : public igObject {
 public:
-    IG_DECLARE_META(igLibrary) /* hand: twins1 */
+    IG_DECLARE_META(igLibrary) /* hand */
     void* _registerFunction; /* 0x08 igRawRefMetaField */
 };
 

@@ -37,22 +37,22 @@ public:
     IG_DECLARE_META(igCompiledGraph)
     virtual void tearDown(); /* 0x24 override; signature from igGroup */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */
-    virtual void construct(); /* 28: func_0020DC00 (vtab2) */
-    igRef<igNonRefCountedAttrList> _compiledList; /* 0x20 igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igIntList> _srcMvmAttrIdx; /* 0x24 igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igNonRefCountedAttrList> _destMvmAttrPtr; /* 0x28 igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igNonRefCountedAttrList> _instMvmAttrPtr; /* 0x2C igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igBlendListRecordList> _bRecList; /* 0x30 igObjectRefMetaField (hand: ctor3, counted reference) */
+    virtual void construct(); /* 28: func_0020DC00 (hand) */
+    igRef<igNonRefCountedAttrList> _compiledList; /* 0x20 igObjectRefMetaField (hand: counted reference) */
+    igRef<igIntList> _srcMvmAttrIdx; /* 0x24 igObjectRefMetaField (hand: counted reference) */
+    igRef<igNonRefCountedAttrList> _destMvmAttrPtr; /* 0x28 igObjectRefMetaField (hand: counted reference) */
+    igRef<igNonRefCountedAttrList> _instMvmAttrPtr; /* 0x2C igObjectRefMetaField (hand: counted reference) */
+    igRef<igBlendListRecordList> _bRecList; /* 0x30 igObjectRefMetaField (hand: counted reference) */
     PriorStateUsage _priorStateUsage; /* 0x34 igEnumMetaField enum PriorStateUsage */
-    igRef<igNonRefCountedAttrList> _destRestoreAttrPtr; /* 0x38 igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igNonRefCountedAttrList> _restoreAttrs; /* 0x3C igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igAttrList> _dupDefaultAttrs; /* 0x40 igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igModelViewMatrixAttrList> _mvmList; /* 0x44 igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igCompiledTransformList> _xformInfoList; /* 0x48 igObjectRefMetaField (hand: ctor3, counted reference) */
+    igRef<igNonRefCountedAttrList> _destRestoreAttrPtr; /* 0x38 igObjectRefMetaField (hand: counted reference) */
+    igRef<igNonRefCountedAttrList> _restoreAttrs; /* 0x3C igObjectRefMetaField (hand: counted reference) */
+    igRef<igAttrList> _dupDefaultAttrs; /* 0x40 igObjectRefMetaField (hand: counted reference) */
+    igRef<igModelViewMatrixAttrList> _mvmList; /* 0x44 igObjectRefMetaField (hand: counted reference) */
+    igRef<igCompiledTransformList> _xformInfoList; /* 0x48 igObjectRefMetaField (hand: counted reference) */
     int _moCount; /* 0x4C igIntMetaField */
     igCompileError _lastCompileResult; /* 0x50 igEnumMetaField enum igCompileError */
-    igRef<igMatrixOptStateAttr> _matOptStateAttr; /* 0x54 igObjectRefMetaField (hand: ctor3, counted reference) */
-    igRef<igEnvironmentMapShader2List> _environmentShader2List; /* 0x58 igObjectRefMetaField (hand: ctor3, counted reference) */
+    igRef<igMatrixOptStateAttr> _matOptStateAttr; /* 0x54 igObjectRefMetaField (hand: counted reference) */
+    igRef<igEnvironmentMapShader2List> _environmentShader2List; /* 0x58 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

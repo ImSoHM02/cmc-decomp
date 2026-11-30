@@ -5,15 +5,15 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectPool.h"
 
-class igTextureMatrixAttr; /* hand: sig4 */
+class igTextureMatrixAttr; /* hand */
 
 /* igTextureMatrixAttrPool: meta 0x00472C90, size 0x20, registered by func_001E5C90.
    vtable 0x0046CB10 (21 slots; from factory + getMeta slot).
-   Its base igTObjectPool<igTextureMatrixAttr> (vtable 0x0046CB70) is the template instance between it and igObjectPool (hand: sig4).
+   Its base igTObjectPool<igTextureMatrixAttr> (vtable 0x0046CB70) is the template instance between it and igObjectPool (hand).
    Slots this class sets (offset: function):
      0x50: func_00238210
 */
-class igTextureMatrixAttrPool : public igTObjectPool<igTextureMatrixAttr> { /* hand: sig4, template base */
+class igTextureMatrixAttrPool : public igTObjectPool<igTextureMatrixAttr> { /* hand: template base */
 public:
     IG_DECLARE_META(igTextureMatrixAttrPool)
 };

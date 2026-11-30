@@ -5,9 +5,9 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igNamedObject.h"
 
-class igCommonTraversal; /* hand: rename31 */
-class igActor; /* hand: rename31 */
-class igAnimationModifierList; /* hand: rename31 */
+class igCommonTraversal; /* hand */
+class igActor; /* hand */
+class igAnimationModifierList; /* hand */
 
 /* igAnimationHierarchy: meta 0x00473898, size 0x10, abstract, registered by func_001F6E50.
    vtable 0x0046CF10 (19 slots; from getMeta slot).
@@ -17,15 +17,15 @@ class igAnimationModifierList; /* hand: rename31 */
 class igAnimationHierarchy : public igNamedObject {
 public:
     IG_DECLARE_META(igAnimationHierarchy)
-    virtual void vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) = 0; /* 0x54 pure (0 in the vtable); igActor::vfunc8C passes these (alch348) */ /* hand: rename31 */ /* hand: rename32, the local pose matrices (alch362) */
-    virtual int getBoneCount() = 0; /* 0x58 */ /* hand: alch9; avname5: 0x58-0x74 igSkeleton's bone queries over _boneInfoList (count, name, find by name, parent, child walk) */
-    virtual int getJointCount() = 0; /* 0x5C */ /* hand: alch14 */
-    virtual const char* getBoneName(int index) = 0; /* 0x60, pure (0 in the vtable) */ /* hand: alch121, from igSkeleton */
-    virtual int findBone(const char* name) = 0; /* 0x64 pure (0 in the vtable); bone index by name, from igSkeleton (alch147) */
-    virtual int getBoneParent(int index) = 0; /* 0x68 */ /* hand: alch9 */
-    virtual int getNextChild(int index, int* iterator) = 0; /* 0x6C */ /* hand: alch14 */
-    virtual int getChildCount(int index) = 0; /* 0x70 */ /* hand: alch14 */
-    virtual int getChild(int index, int n) = 0; /* 0x74, pure (0 in the vtable) */ /* hand: alch121, from igSkeleton */
+    virtual void vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) = 0; /* 0x54 pure (0 in the vtable); igActor::vfunc8C passes these (hand) */ /* hand */ /* hand: the local pose matrices */
+    virtual int getBoneCount() = 0; /* 0x58 */ /* hand: 0x58-0x74 igSkeleton's bone queries over _boneInfoList (count, name, find by name, parent, child walk) */
+    virtual int getJointCount() = 0; /* 0x5C */ /* hand */
+    virtual const char* getBoneName(int index) = 0; /* 0x60, pure (0 in the vtable) */ /* hand: from igSkeleton */
+    virtual int findBone(const char* name) = 0; /* 0x64 pure (0 in the vtable); bone index by name, from igSkeleton (hand) */
+    virtual int getBoneParent(int index) = 0; /* 0x68 */ /* hand */
+    virtual int getNextChild(int index, int* iterator) = 0; /* 0x6C */ /* hand */
+    virtual int getChildCount(int index) = 0; /* 0x70 */ /* hand */
+    virtual int getChild(int index, int n) = 0; /* 0x74, pure (0 in the vtable) */ /* hand: from igSkeleton */
     igVec3f* _boneTranslationArray; /* 0x0C igMemoryRefMetaField of igVec3fMetaField */
 };
 

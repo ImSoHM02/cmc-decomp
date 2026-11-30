@@ -20,18 +20,18 @@ class igVolumeList;
 class igIntersectTraversal : public igTraversal {
 public:
     IG_DECLARE_META(igIntersectTraversal)
-    virtual void vfunc58(igNode* node); /* hand: alch18 */ /* node: alch144 */
-    virtual void vfunc54(igNode* node); /* hand: alch18 */ /* hand: alch332 */
-    virtual void tearDown(); /* 0x24 */ /* hand: alch9 */
-    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    virtual void setUp(int arg); /* 20: func_0021CE30 (vtab1) */
-    igRef<igMatrixStack> _matStack; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igNodeList> _nodeStack; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igProbe> _probe; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void vfunc58(igNode* node); /* hand */ /* node: alch144 */
+    virtual void vfunc54(igNode* node); /* hand */ /* hand */
+    virtual void tearDown(); /* 0x24 */ /* hand */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand */
+    virtual void setUp(int arg); /* 20: func_0021CE30 (hand) */
+    igRef<igMatrixStack> _matStack; /* 0x20 igObjectRefMetaField (hand: counted reference) */
+    igRef<igNodeList> _nodeStack; /* 0x24 igObjectRefMetaField (hand: counted reference) */
+    igRef<igProbe> _probe; /* 0x28 igObjectRefMetaField (hand: counted reference) */
     int _mode; /* 0x2C igIntMetaField */
     void* _hitProc; /* 0x30 igRawRefMetaField */
-    igRef<igVolumeList> _volumes; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igRay> _ray; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVolumeList> _volumes; /* 0x34 igObjectRefMetaField (hand: counted reference) */
+    igRef<igRay> _ray; /* 0x38 igObjectRefMetaField (hand: counted reference) */
     unsigned char _pad3C[0x4]; /* 0x3C not in the metadata */
 };
 

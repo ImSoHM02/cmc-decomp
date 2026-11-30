@@ -19,30 +19,30 @@ class igMetaField;
 class igMemoryRefMetaField : public igRefMetaField {
 public:
     IG_DECLARE_META(igMemoryRefMetaField)
-    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual void constructField(igObject* object); /* 74: func_0015AED0 (vtab2) */ /* hand: sig20 */
-    virtual void destructField(igObject* object); /* 78: func_0015AFA0 (vtab2) */ /* hand: sig11 */
-    virtual void resetByValue(igObject* object); /* 68: func_0015B180 (vtab2) */
-    virtual void copyByValue(igObject* object, void* source); /* 88: func_0015B210 (vtab2) */
-    virtual void copyByValueShallow(igObject* object, void* source); /* 90: func_0015B3C0 (vtab2) */
-    virtual void printField(igObject* object, int recurse, const char* indent); /* 9C: func_0015B460 (vtab2) */
-    virtual int addToDirectory(igObject* object, igDirectory* directory); /* A4: func_0015B880 (vtab2) */
-    virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* AC: func_0015B9F0 (vtab2) */
-    virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* B0: func_0015BA10 (vtab2) */
-    virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* B4: func_0015BC10 (vtab2) */
-    virtual void visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_0015B560 (vtab2) */
-    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0015BB30 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
-    igMemoryRefMetaField(); /* 0x1212B0, out of line (hand: twins1) */
-    igMemoryRefMetaField(igMetaObject* meta, int flag); /* 0x15BCE0 (hand: alch13) */
+    virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */ /* hand */
+    virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */ /* hand */
+    virtual void constructField(igObject* object); /* 74: func_0015AED0 (hand) */ /* hand */
+    virtual void destructField(igObject* object); /* 78: func_0015AFA0 (hand) */ /* hand */
+    virtual void resetByValue(igObject* object); /* 68: func_0015B180 (hand) */
+    virtual void copyByValue(igObject* object, void* source); /* 88: func_0015B210 (hand) */
+    virtual void copyByValueShallow(igObject* object, void* source); /* 90: func_0015B3C0 (hand) */
+    virtual void printField(igObject* object, int recurse, const char* indent); /* 9C: func_0015B460 (hand) */
+    virtual int addToDirectory(igObject* object, igDirectory* directory); /* A4: func_0015B880 (hand) */
+    virtual bool isAlikeExactly(igObject* object1, igObject* object2); /* AC: func_0015B9F0 (hand) */
+    virtual bool isAlikeDeep(igObject* object1, igObject* object2); /* B0: func_0015BA10 (hand) */
+    virtual bool isAlikeShallow(igObject* object1, igObject* object2); /* B4: func_0015BC10 (hand) */
+    virtual void visitReferences(igObject* object, igMetaFieldVisitFunction function, void* userData); /* A0: func_0015B560 (hand) */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_0015BB30 (hand) */ /* hand: reads the field's data from memory, returns the size */
+    igMemoryRefMetaField(); /* 0x1212B0, out of line (hand) */
+    igMemoryRefMetaField(igMetaObject* meta, int flag); /* 0x15BCE0 (hand) */
     int _memSize; /* 0x38 igIntMetaField */
     igMetaField* _memType; /* 0x3C igObjectRefMetaField */
     bool _releaseOnCopy; /* 0x40 igBoolMetaField */
     bool _releaseOnReset; /* 0x41 igBoolMetaField */
     bool _refCounted; /* 0x42 igBoolMetaField */
     int _alignmentType; /* 0x44 igIntMetaField */
-    igRef<igMetaField> _memTypeRef; /* 0x48 igObjectRefMetaField (hand: alch13, counted: the default constructor clears it) */
-    igStringRef _poolName; /* 0x4C igStringMetaField (hand: alch13, counted string) */
+    igRef<igMetaField> _memTypeRef; /* 0x48 igObjectRefMetaField (hand: counted: the default constructor clears it) */
+    igStringRef _poolName; /* 0x4C igStringMetaField (hand: counted string) */
 };
 
 #endif

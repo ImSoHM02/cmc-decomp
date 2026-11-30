@@ -20,7 +20,7 @@ class igVisualContext;
      0x74: func_001A5A80  0x78: func_001A5A70  0x7C: func_001C92B0  0x80: func_001C92C0
      0x84: func_001C92D0  0x88: func_001C92E0  0x8C: func_00113360  0x90: func_001A5C60
 */
-/* hand: alch169. One particle record (0x7C bytes; layout from the member copies in slots 0x5C
+/* hand. One particle record (0x7C bytes; layout from the member copies in slots 0x5C
    and 0x64, 0x1A4BE0 and 0x1BE890; the members' meaning is not known yet). */
 struct igParticle {
     igVec3f _00;
@@ -39,26 +39,26 @@ struct igParticle {
 class igParticleArray : public igObject {
 public:
     IG_DECLARE_META(igParticleArray)
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch19 */
-    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
-    virtual int vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end); /* 0x54: returns the vertex bytes set up (0 when nothing was) */ /* hand: alch19, alch156 */
-    virtual unsigned int vfunc58(void* data); /* 0x58 */ /* hand: alch19 */
-    virtual void vfunc5C(void* data, unsigned int count); /* 0x5C */ /* hand: alch19 */
-    virtual float* vfunc60(unsigned int index); /* 0x60 */ /* hand: alch19 */
-    virtual void vfunc64(const igParticle& particle); /* 0x64: a particle record (the Psx2 override stores a copy at its edit index) */ /* hand: alch19, vecops1 */
-    virtual int update(unsigned int num, unsigned int offset, int* status, float time); /* 0x68 stores time at 0x1C, num/offset at 0x38/0x34; *status 1 or 2 when time is outside 0x14..0x18 */ /* hand: rename15 */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand */
+    virtual int vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end); /* 0x54: returns the vertex bytes set up (0 when nothing was) */ /* hand */
+    virtual unsigned int vfunc58(void* data); /* 0x58 */ /* hand */
+    virtual void vfunc5C(void* data, unsigned int count); /* 0x5C */ /* hand */
+    virtual float* vfunc60(unsigned int index); /* 0x60 */ /* hand */
+    virtual void vfunc64(const igParticle& particle); /* 0x64: a particle record (the Psx2 override stores a copy at its edit index) */ /* hand */
+    virtual int update(unsigned int num, unsigned int offset, int* status, float time); /* 0x68 stores time at 0x1C, num/offset at 0x38/0x34; *status 1 or 2 when time is outside 0x14..0x18 */ /* hand */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
-    virtual void vfunc70(igPrimLengthArray* array, int num, int offset); /* 0x70 */ /* hand: alch82 */
-    virtual unsigned int getMaxNum(); /* 0x74 */ /* hand: alch19 */
-    virtual igParticleFormat* getParticleFormat(); /* 0x78 */ /* hand: alch19 */
-    virtual float getCurrentTime(); /* 0x7C */ /* hand: alch8 */
-    virtual void setParticleLifeStart(float arg); /* 0x80 */ /* hand: alch8 */
-    virtual void setParticleLifeEnd(float arg); /* 0x84 */ /* hand: alch8 */
-    virtual float getParticleLifeStart(); /* 0x88 */ /* hand: alch8 */
-    virtual float getParticleLifeEnd(); /* 0x8C */ /* hand: alch12 */
+    virtual void vfunc70(igPrimLengthArray* array, int num, int offset); /* 0x70 */ /* hand */
+    virtual unsigned int getMaxNum(); /* 0x74 */ /* hand */
+    virtual igParticleFormat* getParticleFormat(); /* 0x78 */ /* hand */
+    virtual float getCurrentTime(); /* 0x7C */ /* hand */
+    virtual void setParticleLifeStart(float arg); /* 0x80 */ /* hand */
+    virtual void setParticleLifeEnd(float arg); /* 0x84 */ /* hand */
+    virtual float getParticleLifeStart(); /* 0x88 */ /* hand */
+    virtual float getParticleLifeEnd(); /* 0x8C */ /* hand */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
-    virtual void destruct(); /* 2C: func_001A5A90 (vtab1) */
-    igRef<igParticleFormat> _particleFormat; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void destruct(); /* 2C: func_001A5A90 (hand) */
+    igRef<igParticleFormat> _particleFormat; /* 0x08 igObjectRefMetaField (hand: counted reference) */
     unsigned int _maxNum; /* 0x0C igUnsignedIntMetaField */
     unsigned int _arrayIndex; /* 0x10 igUnsignedIntMetaField */
     float _particleLifeStart; /* 0x14 igFloatMetaField */
@@ -66,14 +66,14 @@ public:
     float _currentTime; /* 0x1C igFloatMetaField */
     unsigned int _particleDataSize; /* 0x20 igUnsignedIntMetaField */
     float* _particleArray; /* 0x24 igMemoryRefMetaField of igFloatMetaField */
-    igRef<igVertexArray> _internalVertexArray; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igVisualContext> _context; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igPointSpriteExt> _pointSpriteInterface; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVertexArray> _internalVertexArray; /* 0x28 igObjectRefMetaField (hand: counted reference) */
+    igRef<igVisualContext> _context; /* 0x2C igObjectRefMetaField (hand: counted reference) */
+    igRef<igPointSpriteExt> _pointSpriteInterface; /* 0x30 igObjectRefMetaField (hand: counted reference) */
     unsigned int _particleOffset; /* 0x34 igUnsignedIntMetaField */
     unsigned int _particleNum; /* 0x38 igUnsignedIntMetaField */
     int _primLengthArrayNum; /* 0x3C igIntMetaField */
     int _primLengthArrayOffset; /* 0x40 igIntMetaField */
-    igRef<igPrimLengthArray> _primLengthArray; /* 0x44 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igPrimLengthArray> _primLengthArray; /* 0x44 igObjectRefMetaField (hand: counted reference) */
     bool _setConstant; /* 0x48 igBoolMetaField */
     bool _configured; /* 0x49 igBoolMetaField */
     void* _updateFunction; /* 0x4C igRawRefMetaField */

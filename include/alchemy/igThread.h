@@ -42,43 +42,43 @@ public:
         kSystem = 1,
     };
     IG_DECLARE_META(igThread)
-    virtual bool vfunc54(igThread* other) = 0; /* 0x54 */ /* hand: alch20 */
-    virtual igResult vfunc58(igThread* other) = 0; /* 0x58 pure (0 in the vtable): waits for other to finish (a join) */ /* hand: rename30 */
-    virtual igResult vfunc5C(unsigned long long usec) = 0; /* 0x5C pure (0 in the vtable): sleep */ /* hand: alch68 */
-    virtual void vfunc60(void* result) = 0; /* 0x60 pure (0 in the vtable): exit with a result */ /* hand: alch63 */
-    virtual igResult vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual igResult vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual igResult vfunc6C() = 0; /* 0x6C pure (0 in the vtable); igPsx2Thread returns D_0042B270 */ /* hand: alch63 */
-    virtual igResult vfunc70() = 0; /* 0x70 pure (0 in the vtable): start (igPsx2Thread creates and starts the kernel thread) */ /* hand: alch341 igResult */
-    virtual igResult vfunc74() = 0; /* 0x74 pure (0 in the vtable) */ /* hand: alch64 igResult */
-    virtual bool vfunc78() = 0; /* 0x78: running test (callers branch on it) */ /* hand: alch54 */
-    virtual igResult vfunc7C(void* function); /* 0x7C: sets _function unless running */ /* hand: alch54 */
-    virtual void* getFunction(); /* 0x80 */ /* hand: alch10 */
-    virtual igResult vfunc84(void* arg); /* 0x84: sets _arg unless running */ /* hand: alch54 */
-    virtual void* getArg(); /* 0x88 */ /* hand: alch10 */
-    virtual igResult vfunc8C(void* stack, unsigned int stackSize); /* 0x8C: sets a user stack (16-byte aligned) unless running */ /* hand: rename20 */
-    virtual void* getStack(); /* 0x90 */ /* hand: alch10 */
-    virtual igResult vfunc94(unsigned int stackSize); /* 0x94: allocates a stack of stackSize (16-byte aligned) unless running */ /* hand: rename27 */
-    virtual unsigned int getStackSize(); /* 0x98 */ /* hand: alch10 */
-    virtual igResult vfunc9C(bool wait, void** result) = 0; /* 0x9C pure (0 in the vtable): join, from igPsx2Thread */ /* hand: rename20 */
-    virtual int vfuncA0() = 0; /* 0xA0 */ /* hand: alch10 */
-    virtual int vfuncA4() = 0; /* 0xA4 */ /* hand: alch10 */
-    virtual igResult vfuncA8() = 0; /* 0xA8 pure (0 in the vtable) */ /* hand: alch64 igResult */
-    virtual igResult vfuncAC() = 0; /* 0xAC pure (0 in the vtable) */ /* hand: alch445 igResult, as 0xA8 */
-    virtual igResult vfuncB0() = 0; /* 0xB0 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual igResult vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual igResult vfuncB8() = 0; /* 0xB8 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual igResult vfuncBC() = 0; /* 0xBC placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
-    virtual igResult vfuncC0(Priority priority); /* 0xC0 */ /* hand: alch20 */
-    virtual igResult vfuncC4(Priority priority); /* 0xC4 */ /* hand: alch20 */
-    virtual igResult vfuncC8(); /* 0xC8 */ /* hand: alch20 */
-    virtual igResult vfuncCC(); /* 0xCC */ /* hand: alch20 */
-    virtual igResult vfuncD0(); /* 0xD0 */ /* hand: alch20 */
+    virtual bool vfunc54(igThread* other) = 0; /* 0x54 */ /* hand */
+    virtual igResult vfunc58(igThread* other) = 0; /* 0x58 pure (0 in the vtable): waits for other to finish (a join) */ /* hand */
+    virtual igResult vfunc5C(unsigned long long usec) = 0; /* 0x5C pure (0 in the vtable): sleep */ /* hand */
+    virtual void vfunc60(void* result) = 0; /* 0x60 pure (0 in the vtable): exit with a result */ /* hand */
+    virtual igResult vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */ /* hand: igResult */
+    virtual igResult vfunc68() = 0; /* 0x68 placeholder, pure (0 in the vtable) */ /* hand: igResult */
+    virtual igResult vfunc6C() = 0; /* 0x6C pure (0 in the vtable); igPsx2Thread returns D_0042B270 */ /* hand */
+    virtual igResult vfunc70() = 0; /* 0x70 pure (0 in the vtable): start (igPsx2Thread creates and starts the kernel thread) */ /* hand: igResult */
+    virtual igResult vfunc74() = 0; /* 0x74 pure (0 in the vtable) */ /* hand: igResult */
+    virtual bool vfunc78() = 0; /* 0x78: running test (callers branch on it) */ /* hand */
+    virtual igResult vfunc7C(void* function); /* 0x7C: sets _function unless running */ /* hand */
+    virtual void* getFunction(); /* 0x80 */ /* hand */
+    virtual igResult vfunc84(void* arg); /* 0x84: sets _arg unless running */ /* hand */
+    virtual void* getArg(); /* 0x88 */ /* hand */
+    virtual igResult vfunc8C(void* stack, unsigned int stackSize); /* 0x8C: sets a user stack (16-byte aligned) unless running */ /* hand */
+    virtual void* getStack(); /* 0x90 */ /* hand */
+    virtual igResult vfunc94(unsigned int stackSize); /* 0x94: allocates a stack of stackSize (16-byte aligned) unless running */ /* hand */
+    virtual unsigned int getStackSize(); /* 0x98 */ /* hand */
+    virtual igResult vfunc9C(bool wait, void** result) = 0; /* 0x9C pure (0 in the vtable): join, from igPsx2Thread */ /* hand */
+    virtual int vfuncA0() = 0; /* 0xA0 */ /* hand */
+    virtual int vfuncA4() = 0; /* 0xA4 */ /* hand */
+    virtual igResult vfuncA8() = 0; /* 0xA8 pure (0 in the vtable) */ /* hand: igResult */
+    virtual igResult vfuncAC() = 0; /* 0xAC pure (0 in the vtable) */ /* hand: igResult, as 0xA8 */
+    virtual igResult vfuncB0() = 0; /* 0xB0 placeholder, pure (0 in the vtable) */ /* hand: igResult */
+    virtual igResult vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: igResult */
+    virtual igResult vfuncB8() = 0; /* 0xB8 placeholder, pure (0 in the vtable) */ /* hand: igResult */
+    virtual igResult vfuncBC() = 0; /* 0xBC placeholder, pure (0 in the vtable) */ /* hand: igResult */
+    virtual igResult vfuncC0(Priority priority); /* 0xC0 */ /* hand */
+    virtual igResult vfuncC4(Priority priority); /* 0xC4 */ /* hand */
+    virtual igResult vfuncC8(); /* 0xC8 */ /* hand */
+    virtual igResult vfuncCC(); /* 0xCC */ /* hand */
+    virtual igResult vfuncD0(); /* 0xD0 */ /* hand */
     virtual void vfuncD4() = 0; /* 0xD4 placeholder, pure (0 in the vtable) */
-    virtual igResult vfuncD8(int deferred) = 0; /* 0xD8 pure (0 in the vtable): sets _isDeferred */ /* hand: alch63 */
+    virtual igResult vfuncD8(int deferred) = 0; /* 0xD8 pure (0 in the vtable): sets _isDeferred */ /* hand */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */
-    virtual void destruct(); /* 2C: func_0018BEA0 (vtab2) */
-    virtual void construct(); /* 28: func_0018C840 (vtab2) */
+    virtual void destruct(); /* 2C: func_0018BEA0 (hand) */
+    virtual void construct(); /* 28: func_0018C840 (hand) */
     Type _type; /* 0x0C igEnumMetaField enum Type */
     Scope _scope; /* 0x10 igEnumMetaField enum Scope */
     State _state; /* 0x14 igEnumMetaField enum State */

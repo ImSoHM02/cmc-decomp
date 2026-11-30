@@ -17,14 +17,14 @@ class igScissorExt;
 class igViewportAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igViewportAttr)
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void vfunc78(int x, int y, int w, int h, float nearZ, float farZ); /* 0x78 */ /* hand: alch12 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    virtual void vfunc78(int x, int y, int w, int h, float nearZ, float farZ); /* 0x78 */ /* hand */
     int _x; /* 0x0C igIntMetaField */
     int _y; /* 0x10 igIntMetaField */
     int _w; /* 0x14 igIntMetaField */
     int _h; /* 0x18 igIntMetaField */
-    igRef<igScissorExt> _scissorExt; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igScissorExt> _scissorExt; /* 0x1C igObjectRefMetaField (hand: counted reference) */
     float _nearZ; /* 0x20 igFloatMetaField */
     float _farZ; /* 0x24 igFloatMetaField */
 };

@@ -17,11 +17,11 @@ class igPluginRepositoryList;
 class igPluginHelper : public igObject {
 public:
     IG_DECLARE_META(igPluginHelper)
-    virtual void tearDown(); /* 24: func_00164970 (vtab1) */
-    igStringRef _pluginExtension; /* 0x08 igStringMetaField (hand: twins1, counted string) */
-    igRef<igPluginRepositoryList> _repositoryList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igLibraryLoader> _libraryLoader; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igLibraryList> _loadedPlugins; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void tearDown(); /* 24: func_00164970 (hand) */
+    igStringRef _pluginExtension; /* 0x08 igStringMetaField (hand: counted string) */
+    igRef<igPluginRepositoryList> _repositoryList; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    igRef<igLibraryLoader> _libraryLoader; /* 0x10 igObjectRefMetaField (hand: counted reference) */
+    igRef<igLibraryList> _loadedPlugins; /* 0x14 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

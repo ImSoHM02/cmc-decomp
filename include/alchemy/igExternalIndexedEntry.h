@@ -15,12 +15,12 @@ class igMetaObject;
 class igExternalIndexedEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igExternalIndexedEntry)
-    virtual void vfunc70(igIGBFile* file); /* 70: func_00145A40 (vtab2) */ /* hand: rename6 */
+    virtual void vfunc70(igIGBFile* file); /* 70: func_00145A40 (hand) */ /* hand */
     int _directoryIndex; /* 0x1C igIntMetaField */
     int _entryIndex; /* 0x20 igIntMetaField */
-    igRef<igMetaObject> _entryType; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMetaObject> _entryType; /* 0x24 igObjectRefMetaField (hand: counted reference) */
     int _entryTypeIndex; /* 0x28 igIntMetaField */
-    igRef<igMetaObject> _objectType; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMetaObject> _objectType; /* 0x2C igObjectRefMetaField (hand: counted reference) */
     int _objectTypeIndex; /* 0x30 igIntMetaField */
 };
 

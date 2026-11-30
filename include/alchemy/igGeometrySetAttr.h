@@ -23,15 +23,15 @@ public:
         USE_RENDER_LIST_DELETE_ORIGINAL = 2,
     };
     IG_DECLARE_META(igGeometrySetAttr)
-    virtual void destruct(); /* 0x2C */ /* hand: alch5 */
-    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void destruct(); /* 0x2C */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
     virtual void releaseContextData(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
-    virtual void setVc(igVisualContext* vc); /* 0x78 */ /* hand: alch5 */
-    igRef<igVisualContext> _vc; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand */
+    virtual void setVc(igVisualContext* vc); /* 0x78 */ /* hand */
+    igRef<igVisualContext> _vc; /* 0x0C igObjectRefMetaField (hand: counted reference) */
     int _renderListHandle; /* 0x10 igIntMetaField */
-    igRef<igGeometryAttrList> _geometryAttrList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igGeometryAttrList> _geometryAttrList; /* 0x14 igObjectRefMetaField (hand: counted reference) */
     ATTR_FLAGS _renderListState; /* 0x18 igEnumMetaField enum ATTR_FLAGS */
     bool _drawState; /* 0x1C igBoolMetaField */
     unsigned char _pad1D[0x3]; /* 0x1D not in the metadata */

@@ -15,9 +15,9 @@ class igVisualContext;
 class igVisualContextCapabilityManager : public igCapabilityManager {
 public:
     IG_DECLARE_META(igVisualContextCapabilityManager)
-    virtual int getCapability(int capability); /* 0x54 override; signature from igCapabilityManager */ /* hand: sig3 */
-    igRef<igVisualContext> _visualContext; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
-    void setVisualContext(igVisualContext* context) { _visualContext = context; } /* hand: alch370, field setter (alch5 names) */
+    virtual int getCapability(int capability); /* 0x54 override; signature from igCapabilityManager */ /* hand */
+    igRef<igVisualContext> _visualContext; /* 0x08 igObjectRefMetaField (hand: counted reference) */
+    void setVisualContext(igVisualContext* context) { _visualContext = context; } /* hand: field setter (alch5 names) */
 };
 
 #endif

@@ -4,9 +4,9 @@
 
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
-class igEventTracker; /* hand: alch10 */
-class igEventRecord; /* hand: alch234 */
-class igMemoryPoolInfo; /* hand: alch41 */
+class igEventTracker; /* hand */
+class igEventRecord; /* hand */
+class igMemoryPoolInfo; /* hand */
 
 /* igMemoryPool: meta 0x0046FAF0, size 0x8, abstract, registered by func_00122600.
    vtable 0x00460B10 (20 slots; from getMeta slot).
@@ -22,95 +22,95 @@ public:
         kNotifications = 3,
     };
     IG_DECLARE_META(igMemoryPool)
-    igMemoryPool(); /* 0x1225B0, out of line (hand: alch13) */
-    /* hand: ctor10. Pools come from the system heap (malloc/free); the pool argument is unused. */
+    igMemoryPool(); /* 0x1225B0, out of line (hand) */
+    /* hand. Pools come from the system heap (malloc/free); the pool argument is unused. */
     static void* operator new(size_t size, int extra, igMemoryPool* pool); /* 0x1520F0 */
     static void operator delete(void* object); /* 0x152100 */
-    virtual void construct(); /* 28: func_00152150 (vtab4) */
-    virtual void destruct(); /* 2C: func_00152160 (vtab4) */
+    virtual void construct(); /* 28: func_00152150 (hand) */
+    virtual void destruct(); /* 2C: func_00152160 (hand) */
     /* 0x54: alloc__18igMallocMemoryPoolFUiUs calls it with the size and 3 when the system allocation
        fails and retries while it returns true; the body defers to the D_00470A90 hook, else returns
-       reason == 4. (hand: sig23) */
+       reason == 4. (hand) */
     virtual bool vfunc54(unsigned int size, int reason);
-    virtual igResult init(void* block, unsigned long size, bool arg) = 0; /* 0x58 */ /* hand: igref1; sig1, size and arg from the overrides' sd/sb stores */
-    virtual bool getIsAlchemyMemory() = 0; /* 0x5C */ /* hand: alch10 */
-    virtual void* getRawMemory() = 0; /* 0x60 */ /* hand: alch10 */
-    /* hand: igref1. Slots 0x64-0x16C from the vtable at 0x460B10; the generator stopped at 0x60; the game calls them through igMemoryPool pointers. */
-    virtual bool trim(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand: alch20, report5 */
-    virtual bool vfunc68(); /* 0x68 (func_00152920): ignores this; 1 when any pool in D_00470AB8 or D_00470AB0 answers both 0x7C and 0x64 (alch236) */ /* hand: igref1 */
-    virtual int vfunc6C() = 0; /* 0x6C which global pool array holds the pool: igStackMemoryPool 1 (D_00470AB8), the others 0 (D_00470AB0); func_00152400 registers by it. Not named (avname11): no word in the binary for the second array */ /* hand: alch10 */
-    virtual void activate() = 0; /* 0x70 activate (avname7): clears the statistics and sets _isActive */ /* hand: igref1 */
-    virtual void reset() = 0; /* 0x74 reset (avname7): clears the statistics and empties the pool's memory (stack, arena state) */ /* hand: igref1 */
-    virtual void deactivate() = 0; /* 0x78 deactivate (avname7): clears _isActive, most pools after a reset */ /* hand: igref1 */
-    virtual bool getIsActive() = 0; /* 0x7C */ /* hand: alch10 */
-    virtual igResult setAutoLock(bool enable); /* 0x80 setAutoLock (avname11): turns the allocation lock (_allocationLock) on or off; the arena pool sets its kAutoLock option (ArenaMemoryPoolFlags 8) with it; the base fails */ /* hand: alch20 */ /* hand: rename8 */
-    virtual igResult setSize(unsigned long size) = 0; /* 0x84 setSize (avname7): only igMallocMemoryPool stores it; the others fail */ /* hand: alch20 */
-    virtual unsigned long getSize() = 0; /* 0x88 getSize (avname7): the pool's size (malloc _size, stack _totalSize, the arena's size, alias 0) */ /* hand: alch20 */
-    virtual igResult setAlignment(unsigned short alignment) = 0; /* 0x8C */ /* hand: alch20 */
-    virtual unsigned short getAlignment() = 0; /* 0x90 */ /* hand: alch10 */
-    virtual igResult setElementSize(unsigned int elementSize) = 0; /* 0x94 */ /* hand: alch20 */
-    virtual unsigned int getElementSize() = 0; /* 0x98 */ /* hand: alch10 */
-    virtual igResult setMaxSize(unsigned long size) = 0; /* 0x9C */ /* hand: alch20 */
-    virtual unsigned long getMaxSize() = 0; /* 0xA0 */ /* hand: alch20 */
-    virtual igResult setPreSize(unsigned int size); /* 0xA4 */ /* hand: igref1 */
-    virtual unsigned int getPreSize(); /* 0xA8 */ /* hand: alch10 */
-    virtual igResult vfuncAC(igMemoryPoolInfo* info); /* 0xAC configures the pool from its info (func_00152800) */ /* hand: igref1, alch41 */
-    virtual unsigned long vfuncB0() = 0; /* 0xB0 */ /* hand: alch20 */
-    virtual unsigned long getAllocedBytes() = 0; /* 0xB4 */ /* hand: alch20 */
-    virtual unsigned long getAllocedBytesWithOverhead() = 0; /* 0xB8 */ /* hand: alch20 */
-    virtual unsigned long vfuncBC() = 0; /* 0xBC */ /* hand: alch20 */
-    virtual void* allocElement() = 0; /* 0xC0 allocElement (avname3): one element, 0xC4 with _elementSize */ /* hand: alch20 */
-    virtual void* allocDefault(unsigned int size) = 0; /* 0xC4 allocDefault (avname3): size bytes at the pool's own _alignment */ /* hand: alch20 */
-    virtual void* alloc(unsigned int size, unsigned short align) = 0; /* 0xC8 */ /* hand: igref1 */
-    virtual void* allocZeroed(unsigned int count, unsigned int size) = 0; /* 0xCC allocZeroed (avname3): count * size bytes through 0xC4, zeroed */ /* hand: igref1, alch33 */
-    virtual void* allocZeroed(unsigned int count, unsigned int size, unsigned short alignment) = 0; /* 0xD0 allocZeroed (avname3): count * size bytes at alignment through 0xC8, zeroed */ /* hand: igref1, alch33 */
-    virtual void* reallocBlock(void* block, unsigned int size) = 0; /* 0xD4 reallocBlock (avname3): block resized to size at the pool's _alignment */ /* hand: alch20 */
-    virtual void* reallocBlock(void* block, unsigned int size, unsigned short alignment) = 0; /* 0xD8 reallocBlock (avname3): block resized to size at alignment */ /* hand: alch20 */
-    virtual char* duplicateString(const char* string); /* 0xDC duplicateString (avname3): strdup through 0xC4 */ /* hand: sig7 */
-    virtual char* duplicateString(const char* string, unsigned short alignment); /* 0xE0 duplicateString (avname3): aligned strdup through 0xC8 alloc */ /* hand: sig7 */
-    virtual igResult allocBlocks(unsigned short count, unsigned int* sizes, void** blocks) = 0; /* 0xE4 allocBlocks (avname3): count blocks of the given sizes in one allocation, stored in blocks */ /* hand: alch234 */
-    virtual igResult allocBlocks(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments) = 0; /* 0xE8 allocBlocks (avname3): as 0xE4 with an alignment per block */ /* hand: alch20 */ /* hand: alch234 */
-    virtual void freeBlocks(unsigned int count, void** blocks) = 0; /* 0xEC freeBlocks (avname3): frees a block list 0xE4 allocated in one piece */ /* hand: igref1; arguments from the overrides (alch226) */
-    virtual void* vfuncF0(unsigned int size); /* 0xF0 */ /* hand: alch20 */ /* avname4, unnamed: here size through allocDefault (0xC4); igArenaMemoryPool's override (asm) takes size + 12 bytes straight from igOsServices 0x10 and writes an arena block header into it, under the pool's byte limit (the "refused request" report), retrying after its slot 0x54; no caller in C or asm, so which allocations take this path is open */
-    virtual void freeBlock(void* block) = 0; /* 0xF4 freeBlock (avname3): gives a block back to the pool */ /* hand: alch20 */
-    virtual void vfuncF8(igEventRecord* record, unsigned int mask, int depth); /* 0xF8: hands the record to the tracker (vfunc14C slot 0x60) when mask is 0 or shares a bit with func_00152B70's mask */ /* hand: alch234 */
-    virtual void* allocElementTracked(unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0xFC: vfuncC0 with a type 1 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual void* allocDefaultTracked(unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x100: vfuncC4 with a type 1 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual void* allocTracked(unsigned int size, unsigned short alignment, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x104: alloc with a type 1 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual void* allocZeroedTracked(unsigned int count, unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x108: vfuncCC with a type 1 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual void* allocZeroedTracked(unsigned int count, unsigned int size, unsigned short alignment, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x10C: vfuncD0 with a type 1 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual void* reallocBlockTracked(void* block, unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x110: vfuncD4 with type 3 (old block) and type 1 event records */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual void* reallocBlockTracked(void* block, unsigned int size, unsigned short alignment, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x114: vfuncD8 with type 3 and type 1 event records */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual char* duplicateStringTracked(const char* string, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x118: vfuncDC with a type 1 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual char* duplicateStringTracked(const char* string, unsigned short alignment, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x11C: vfuncE0 with a type 1 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual igResult allocBlocksTracked(unsigned short count, unsigned int* sizes, void** blocks, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x120: vfuncE4 with one type 1 event record for the whole list */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual igResult allocBlocksTracked(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x124: vfuncE8 with one type 1 event record for the whole list */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual void freeBlocksTracked(unsigned int count, void** blocks, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x128: vfuncEC with one type 3 event record for the whole list */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual void* vfunc12C(unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x12C: vfuncF0 with a type 1 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual void freeBlockTracked(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x130: vfuncF4 with a type 3 event record */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual void vfunc134(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x134: same code as 0x130 */ /* hand: alch234 */ /* hand: rename43 (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
-    virtual int vfunc138() = 0; /* 0x138 */ /* hand: alch10 */
-    virtual unsigned int getBlockSize(void* block) = 0; /* 0x13C getBlockSize (avname9): a block's size, read from its header */ /* hand: igref1, alch39 */
-    virtual bool containsBlock(void* block) = 0; /* 0x140 containsBlock (avname9): true when the block lies in this pool (func_00152580 asks each pool; igStackMemoryPool 0x13C/0xF4 test it first) */ /* hand: igref1, sig16 */
-    virtual void dump(unsigned int a, int b, int c, const char* fileName) = 0; /* 0x144 pure (0 in the vtable): dump to a file */ /* hand: alch68 args */ /* hand: igref1 */
-    virtual void printStatistics(const char* title); /* 0x148 printStatistics (avname11; func_00152850): prints the statistics under an optional title (alch236) */ /* hand: igref1 */
-    virtual igEventTracker* getEventTracker(); /* 0x14C */ /* hand: alch10 */
-    virtual void setEventTracker(igEventTracker* tracker); /* 0x150 (func_00152B30): sets the event tracker; the base only releases it (alch236) */ /* hand: igref1 */
-    virtual int getPoolIndex(); /* 0x154 */ /* hand: alch10 */
-    virtual void setPoolIndex(int arg); /* 0x158 */ /* hand: alch10 */
-    virtual igResult vfunc15C(void* block, igMemoryPool* pool); /* 0x15C */ /* hand: alch20, rename31 */
-    virtual bool vfunc160(igMemoryPool* other); /* 0x160 (alch123); bool: overrides return 0/1, igAliasMemoryPool::setAliasedMemoryPool stores it as a byte */ /* hand: rename9 */
-    virtual int vfunc164(void* block); /* 0x164 pool index of a block, -1 if none */ /* hand: alch20, rename7 */
-    virtual void vfunc168(); /* 0x168 placeholder, signature unknown (func_00153DA0) */ /* hand: igref1 */
-    virtual void vfunc16C(); /* 0x16C placeholder, signature unknown (func_00153DB0) */ /* hand: igref1 */
+    virtual igResult init(void* block, unsigned long size, bool arg) = 0; /* 0x58 */ /* hand: size and arg from the overrides' sd/sb stores */
+    virtual bool getIsAlchemyMemory() = 0; /* 0x5C */ /* hand */
+    virtual void* getRawMemory() = 0; /* 0x60 */ /* hand */
+    /* hand. Slots 0x64-0x16C from the vtable at 0x460B10; the generator stopped at 0x60; the game calls them through igMemoryPool pointers. */
+    virtual bool trim(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand */
+    virtual bool vfunc68(); /* 0x68 (func_00152920): ignores this; 1 when any pool in D_00470AB8 or D_00470AB0 answers both 0x7C and 0x64 (hand) */ /* hand */
+    virtual int vfunc6C() = 0; /* 0x6C which global pool array holds the pool: igStackMemoryPool 1 (D_00470AB8), the others 0 (D_00470AB0); func_00152400 registers by it. Not named (hand): no word in the binary for the second array */ /* hand */
+    virtual void activate() = 0; /* 0x70 activate (hand): clears the statistics and sets _isActive */ /* hand */
+    virtual void reset() = 0; /* 0x74 reset (hand): clears the statistics and empties the pool's memory (stack, arena state) */ /* hand */
+    virtual void deactivate() = 0; /* 0x78 deactivate (hand): clears _isActive, most pools after a reset */ /* hand */
+    virtual bool getIsActive() = 0; /* 0x7C */ /* hand */
+    virtual igResult setAutoLock(bool enable); /* 0x80 setAutoLock (hand): turns the allocation lock (_allocationLock) on or off; the arena pool sets its kAutoLock option (ArenaMemoryPoolFlags 8) with it; the base fails */ /* hand */ /* hand */
+    virtual igResult setSize(unsigned long size) = 0; /* 0x84 setSize (hand): only igMallocMemoryPool stores it; the others fail */ /* hand */
+    virtual unsigned long getSize() = 0; /* 0x88 getSize (hand): the pool's size (malloc _size, stack _totalSize, the arena's size, alias 0) */ /* hand */
+    virtual igResult setAlignment(unsigned short alignment) = 0; /* 0x8C */ /* hand */
+    virtual unsigned short getAlignment() = 0; /* 0x90 */ /* hand */
+    virtual igResult setElementSize(unsigned int elementSize) = 0; /* 0x94 */ /* hand */
+    virtual unsigned int getElementSize() = 0; /* 0x98 */ /* hand */
+    virtual igResult setMaxSize(unsigned long size) = 0; /* 0x9C */ /* hand */
+    virtual unsigned long getMaxSize() = 0; /* 0xA0 */ /* hand */
+    virtual igResult setPreSize(unsigned int size); /* 0xA4 */ /* hand */
+    virtual unsigned int getPreSize(); /* 0xA8 */ /* hand */
+    virtual igResult vfuncAC(igMemoryPoolInfo* info); /* 0xAC configures the pool from its info (func_00152800) */ /* hand */
+    virtual unsigned long vfuncB0() = 0; /* 0xB0 */ /* hand */
+    virtual unsigned long getAllocedBytes() = 0; /* 0xB4 */ /* hand */
+    virtual unsigned long getAllocedBytesWithOverhead() = 0; /* 0xB8 */ /* hand */
+    virtual unsigned long vfuncBC() = 0; /* 0xBC */ /* hand */
+    virtual void* allocElement() = 0; /* 0xC0 allocElement (hand): one element, 0xC4 with _elementSize */ /* hand */
+    virtual void* allocDefault(unsigned int size) = 0; /* 0xC4 allocDefault (hand): size bytes at the pool's own _alignment */ /* hand */
+    virtual void* alloc(unsigned int size, unsigned short align) = 0; /* 0xC8 */ /* hand */
+    virtual void* allocZeroed(unsigned int count, unsigned int size) = 0; /* 0xCC allocZeroed (avname3): count * size bytes through 0xC4, zeroed */ /* hand */
+    virtual void* allocZeroed(unsigned int count, unsigned int size, unsigned short alignment) = 0; /* 0xD0 allocZeroed (avname3): count * size bytes at alignment through 0xC8, zeroed */ /* hand */
+    virtual void* reallocBlock(void* block, unsigned int size) = 0; /* 0xD4 reallocBlock (hand): block resized to size at the pool's _alignment */ /* hand */
+    virtual void* reallocBlock(void* block, unsigned int size, unsigned short alignment) = 0; /* 0xD8 reallocBlock (hand): block resized to size at alignment */ /* hand */
+    virtual char* duplicateString(const char* string); /* 0xDC duplicateString (hand): strdup through 0xC4 */ /* hand */
+    virtual char* duplicateString(const char* string, unsigned short alignment); /* 0xE0 duplicateString (hand): aligned strdup through 0xC8 alloc */ /* hand */
+    virtual igResult allocBlocks(unsigned short count, unsigned int* sizes, void** blocks) = 0; /* 0xE4 allocBlocks (hand): count blocks of the given sizes in one allocation, stored in blocks */ /* hand */
+    virtual igResult allocBlocks(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments) = 0; /* 0xE8 allocBlocks (hand): as 0xE4 with an alignment per block */ /* hand */ /* hand */
+    virtual void freeBlocks(unsigned int count, void** blocks) = 0; /* 0xEC freeBlocks (hand): frees a block list 0xE4 allocated in one piece */ /* hand: arguments from the overrides */
+    virtual void* vfuncF0(unsigned int size); /* 0xF0 */ /* hand */ /* avname4, unnamed: here size through allocDefault (0xC4); igArenaMemoryPool's override (asm) takes size + 12 bytes straight from igOsServices 0x10 and writes an arena block header into it, under the pool's byte limit (the "refused request" report), retrying after its slot 0x54; no caller in C or asm, so which allocations take this path is open */
+    virtual void freeBlock(void* block) = 0; /* 0xF4 freeBlock (hand): gives a block back to the pool */ /* hand */
+    virtual void vfuncF8(igEventRecord* record, unsigned int mask, int depth); /* 0xF8: hands the record to the tracker (vfunc14C slot 0x60) when mask is 0 or shares a bit with func_00152B70's mask */ /* hand */
+    virtual void* allocElementTracked(unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0xFC: vfuncC0 with a type 1 event record */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual void* allocDefaultTracked(unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x100: vfuncC4 with a type 1 event record */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual void* allocTracked(unsigned int size, unsigned short alignment, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x104: alloc with a type 1 event record */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual void* allocZeroedTracked(unsigned int count, unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x108: vfuncCC with a type 1 event record */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual void* allocZeroedTracked(unsigned int count, unsigned int size, unsigned short alignment, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x10C: vfuncD0 with a type 1 event record */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual void* reallocBlockTracked(void* block, unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x110: vfuncD4 with type 3 (old block) and type 1 event records */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual void* reallocBlockTracked(void* block, unsigned int size, unsigned short alignment, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x114: vfuncD8 with type 3 and type 1 event records */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual char* duplicateStringTracked(const char* string, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x118: vfuncDC with a type 1 event record */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual char* duplicateStringTracked(const char* string, unsigned short alignment, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x11C: vfuncE0 with a type 1 event record */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual igResult allocBlocksTracked(unsigned short count, unsigned int* sizes, void** blocks, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x120: vfuncE4 with one type 1 event record for the whole list */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual igResult allocBlocksTracked(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x124: vfuncE8 with one type 1 event record for the whole list */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual void freeBlocksTracked(unsigned int count, void** blocks, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x128: vfuncEC with one type 3 event record for the whole list */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual void* vfunc12C(unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x12C: vfuncF0 with a type 1 event record */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual void freeBlockTracked(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x130: vfuncF4 with a type 3 event record */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual void vfunc134(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0x134: same code as 0x130 */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */
+    virtual int vfunc138() = 0; /* 0x138 */ /* hand */
+    virtual unsigned int getBlockSize(void* block) = 0; /* 0x13C getBlockSize (hand): a block's size, read from its header */ /* hand */
+    virtual bool containsBlock(void* block) = 0; /* 0x140 containsBlock (hand): true when the block lies in this pool (func_00152580 asks each pool; igStackMemoryPool 0x13C/0xF4 test it first) */ /* hand */
+    virtual void dump(unsigned int a, int b, int c, const char* fileName) = 0; /* 0x144 pure (0 in the vtable): dump to a file */ /* hand: args */ /* hand */
+    virtual void printStatistics(const char* title); /* 0x148 printStatistics (hand; func_00152850): prints the statistics under an optional title (hand) */ /* hand */
+    virtual igEventTracker* getEventTracker(); /* 0x14C */ /* hand */
+    virtual void setEventTracker(igEventTracker* tracker); /* 0x150 (func_00152B30): sets the event tracker; the base only releases it (hand) */ /* hand */
+    virtual int getPoolIndex(); /* 0x154 */ /* hand */
+    virtual void setPoolIndex(int arg); /* 0x158 */ /* hand */
+    virtual igResult vfunc15C(void* block, igMemoryPool* pool); /* 0x15C */ /* hand */
+    virtual bool vfunc160(igMemoryPool* other); /* 0x160 (hand); bool: overrides return 0/1, igAliasMemoryPool::setAliasedMemoryPool stores it as a byte */ /* hand */
+    virtual int vfunc164(void* block); /* 0x164 pool index of a block, -1 if none */ /* hand */
+    virtual void vfunc168(); /* 0x168 placeholder, signature unknown (func_00153DA0) */ /* hand */
+    virtual void vfunc16C(); /* 0x16C placeholder, signature unknown (func_00153DB0) */ /* hand */
 };
 
-/* hand: sig26. Allocate from and free to the memory pool of a tag (func_0018BD60), with
+/* hand. Allocate from and free to the memory pool of a tag (func_0018BD60), with
    16-byte alignment (0x18BD90, 0x18BDD0, names unknown). */
 extern "C" void* func_0018BD90(int size, int tag);
 extern "C" void func_0018BDD0(void* block, int tag);
 
-/* hand: sig31. The current memory pool (0x470AA0): allocations without an explicit pool go here
+/* hand. The current memory pool (0x470AA0): allocations without an explicit pool go here
    (slot 0xC4/0xC8/0xCC/0xD0 wrappers in alchemy_1169E0). */
 extern "C" igMemoryPool* g_default_mem_pool;
 

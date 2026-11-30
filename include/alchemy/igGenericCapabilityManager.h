@@ -13,7 +13,7 @@
 class igGenericCapabilityManager : public igCapabilityManager {
 public:
     IG_DECLARE_META(igGenericCapabilityManager)
-    virtual int getCapability(int capability); /* 0x54 override; signature from igCapabilityManager */ /* hand: sig3 */
+    virtual int getCapability(int capability); /* 0x54 override; signature from igCapabilityManager */ /* hand */
 };
 
 #endif

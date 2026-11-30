@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
 
-class igMetaField; /* hand: alch3 */
+class igMetaField; /* hand */
 
 /* igDataPumpInterface: meta 0x00474260, size 0x8, abstract, registered by func_0023B1E0.
    vtable 0x0046DCF0 (19 slots; from getMeta slot).
@@ -15,8 +15,8 @@ class igMetaField; /* hand: alch3 */
 class igDataPumpInterface : public igObject {
 public:
     IG_DECLARE_META(igDataPumpInterface)
-    virtual igMetaField* getValueMetaField() = 0; /* 0x54 hand: alch3, the field the interface computes (its _tmp) */
-    virtual bool update(long time) = 0; /* 0x58 hand: alch3, computes the value at a time */
+    virtual igMetaField* getValueMetaField() = 0; /* 0x54 hand: the field the interface computes (its _tmp) */
+    virtual bool update(long time) = 0; /* 0x58 hand: computes the value at a time */
 };
 
 #endif

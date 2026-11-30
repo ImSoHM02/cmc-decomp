@@ -13,51 +13,51 @@ class igLocationTable;
 class igSemaphore;
 class igStringTable;
 
-extern "C" void func_0014F780(void* block); /* hand: alch227 */
-extern "C" void func_00145170(void* block); /* hand: alch227 */
+extern "C" void func_0014F780(void* block); /* hand */
+extern "C" void func_00145170(void* block); /* hand */
 
-/* hand: alch227. The 0x90-byte event record that igEventTracker decodes from _eventRecords
+/* hand. The 0x90-byte event record that igEventTracker decodes from _eventRecords
    (slot 0x64) and encodes; no meta of its own, name proposed. Built on the stack by slots 0x78-0x8C,
    0x9C and 0xA4 (default constructor 0x144F60, cleared by func_00145170) and by the memory pools'
    event slots (constructors 0x144FC0 and 0x145070); destructor 0x145120 is empty. */
 class igEventRecord {
 public:
     igEventRecord();
-    /* hand: alch233. 0x144FC0, from the memory pools' event slots (0xFC-0x134): type 1/3,
+    /* hand. 0x144FC0, from the memory pools' event slots (0xFC-0x134): type 1/3,
        the block, its size (func_0014F670), the pool's alignment (vfunc90), then the caller's arguments. */
     igEventRecord(int type, void* memory, int size, int alignment, const char* x2C, const char* name,
-                  const char* x34, const char* x38, const char* x40, int x44); /* hand: rename43 (strings) */
-    /* hand: alch233. 0x145070, type 13 (marker) records, from func_00158F90. */
+                  const char* x34, const char* x38, const char* x40, int x44); /* hand (strings) */
+    /* hand. 0x145070, type 13 (marker) records, from func_00158F90. */
     igEventRecord(int markerId, int x18, const char* x1C, const char* x2C, const char* name,
-                  const char* x34, const char* x38, const char* x40, int x44); /* hand: rename43 (strings) */
-    /* hand: rename40. 0x144F90, a 0x90-byte copy; igEventTracker 0x60 and 0x90 copy-construct a local record (alch410). */
+                  const char* x34, const char* x38, const char* x40, int x44); /* hand (strings) */
+    /* hand. 0x144F90, a 0x90-byte copy; igEventTracker 0x60 and 0x90 copy-construct a local record. */
     igEventRecord(const igEventRecord& other);
     ~igEventRecord();
     static void operator delete(void* object) { func_0014F780(object); }
-    /* hand: alch230. The type tests of slots 0x84, 0x88 and 0xA4 load _type twice; read once
+    /* hand. The type tests of slots 0x84, 0x88 and 0xA4 load _type twice; read once
        through this accessor and once as the field, MWCC keeps both loads as the target does. */
     int getType() const { return _type; }
     int getSize() const { return _size; }
     int _type; /* 0x00 event type: 1 kMemoryAllocation .. 13 kMarker (0x145070 stores 13) */
-    int _x04; /* 0x04 record index, compared by 0x78 with its first..last range */ /* hand: alch232 */
-    void* _memory; /* 0x08 the block (0x144FC0) */ /* hand: alch233 */
-    int _size; /* 0x0C summed by 0x7C for types 6 and 8 */ /* hand: alch231 */
-    int _x10; /* 0x10 the pool's alignment (vfunc90) */ /* hand: alch233 */
-    int _x14; /* 0x14 marker id of a type 13 record (0x78) */ /* hand: alch232 */
-    int _x18; /* 0x18 set by 0x145070 */ /* hand: alch233 */
-    const char* _x1C; /* 0x1C set by 0x145070; a string (0x60 writes it through the string table) */ /* hand: alch233, rename43 */
-    int _x20; /* 0x20 decoded by 0x64 (flag 0x1000) */ /* hand: alch405 */
-    int _x24; /* 0x24 decoded by 0x64 (flag 0x2000) */ /* hand: alch405 */
-    const char* _x28; /* 0x28 an _annotations string, decoded by 0x64 (flag 0x4000) */ /* hand: alch405 */
-    const char* _x2C; /* 0x2C set by both constructors; a string (0x60) */ /* hand: alch233, rename43 */
-    const char* _name; /* 0x30 compared by 0x7C */ /* hand: alch231 */
-    const char* _x34; /* 0x34 set by both constructors; a string (0x60) */ /* hand: alch233, rename43 */
-    const char* _x38; /* 0x38 set by both constructors; a string (0x60) */ /* hand: alch233, rename43 */
-    const char* _x3C; /* 0x3C a _groups string, decoded by 0x64 (flag 0x100) */ /* hand: alch405 */
-    const char* _x40; /* 0x40 cleared by 0x8C; a string (0x60) */ /* hand: alch231, rename43 */
-    int _x44; /* 0x44 cleared by 0x8C */ /* hand: alch231 */
-    unsigned int* _callStack; /* 0x48 null-ended code addresses (0x8C passes each to vfunc98) */ /* hand: alch231 */
-    /* hand: alch239. 16 argument slots; two bits each in _argTypes say what a slot holds
+    int _x04; /* 0x04 record index, compared by 0x78 with its first..last range */ /* hand */
+    void* _memory; /* 0x08 the block (0x144FC0) */ /* hand */
+    int _size; /* 0x0C summed by 0x7C for types 6 and 8 */ /* hand */
+    int _x10; /* 0x10 the pool's alignment (vfunc90) */ /* hand */
+    int _x14; /* 0x14 marker id of a type 13 record (0x78) */ /* hand */
+    int _x18; /* 0x18 set by 0x145070 */ /* hand */
+    const char* _x1C; /* 0x1C set by 0x145070; a string (0x60 writes it through the string table) */ /* hand */
+    int _x20; /* 0x20 decoded by 0x64 (flag 0x1000) */ /* hand */
+    int _x24; /* 0x24 decoded by 0x64 (flag 0x2000) */ /* hand */
+    const char* _x28; /* 0x28 an _annotations string, decoded by 0x64 (flag 0x4000) */ /* hand */
+    const char* _x2C; /* 0x2C set by both constructors; a string (0x60) */ /* hand */
+    const char* _name; /* 0x30 compared by 0x7C */ /* hand */
+    const char* _x34; /* 0x34 set by both constructors; a string (0x60) */ /* hand */
+    const char* _x38; /* 0x38 set by both constructors; a string (0x60) */ /* hand */
+    const char* _x3C; /* 0x3C a _groups string, decoded by 0x64 (flag 0x100) */ /* hand */
+    const char* _x40; /* 0x40 cleared by 0x8C; a string (0x60) */ /* hand */
+    int _x44; /* 0x44 cleared by 0x8C */ /* hand */
+    unsigned int* _callStack; /* 0x48 null-ended code addresses (0x8C passes each to vfunc98) */ /* hand */
+    /* hand. 16 argument slots; two bits each in _argTypes say what a slot holds
        (0 empty, 1 and 2 an int, 3 a string), set and read by 0x145180-0x145300. */
     unsigned int _argTypes; /* 0x4C */
     union {
@@ -81,36 +81,36 @@ public:
 class igEventTracker : public igObject {
 public:
     IG_DECLARE_META(igEventTracker)
-    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
+    virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand */
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual int vfunc60(igEventRecord* record, int value); /* 0x60: encodes record into _eventRecords and returns its offset; 0x8C passes a record it marked type 3 and -1 */ /* hand: alch231, rename40 */
-    virtual igResult vfunc64(int offset, igEventRecord* record); /* 0x64 decodes the record at offset in _eventRecords */ /* hand: alch227, from 0x9C and 0xA4 */
-    virtual igResult vfunc68(int offset, int* value); /* 0x68: reads a 7-bit packed value from _eventRecords */ /* hand: alch80 */
-    virtual igResult vfunc6C(int offset, int* value); /* 0x6C */ /* hand: sig1, a packed length (fails at 32 or more), a type byte checked against D_003F0008, packed flags; bit 0 set: value = the next 4 bytes */
-    virtual igResult vfunc70(int offset, int* size); /* 0x70 recovers the size of the record at offset (0x60 calls it for type 3/8 records) */ /* hand: rename40 */
-    virtual int vfunc74(int value); /* 0x74 hash probe: the record offset whose vfunc6C value is value, -1 if none */ /* hand: alch220 */
-    virtual void vfunc78(int first, int last, int* count, int* typeCounts, int* otherCount, unsigned int* allocated, unsigned int* freed, unsigned int* current, unsigned int* peak, unsigned int* largest, unsigned int* mark1Current, int mark1, int mark1Hit, unsigned int* mark2Current, int mark2, int mark2Hit); /* 0x78: memory statistics over records first..last (-1: _count - 1): record count, per-type counts (typeCounts may be null, 32 entries), allocated (type 1) and freed (type 3) totals, current and peak use, largest allocation, current use at the mark1Hit-th and mark2Hit-th marker (type 13) with ids mark1 and mark2 (-1: the last one); then otherCount counts the hashed records in range that are not of type 2, 3, 7 or 8 */ /* hand: alch232 */
-    virtual void vfunc7C(int first, int last, const char* name, int* count6, int* count8, int* size6, int* size8); /* 0x7C: from record index first to last (-1: _count - 1), counts the records of type 6 and 8 whose _name is name and sums their _size */ /* hand: alch231 */
-    virtual int vfunc80(int index); /* 0x80: the next record index, -1 at the end */ /* hand: alch80 */
-    virtual int vfunc84(); /* 0x84: the number of live records (not of type 3, 8, 2 or 7) */ /* hand: alch228 */
-    virtual int vfunc88(int* index); /* 0x88: from *index on, the offset of the next live record (not of type 3, 8, 2 or 7), *index moved past it; -1 at the end */ /* hand: alch229 */
-    virtual void vfunc8C(const char* name); /* 0x8C: marks type 3 every live record whose call stack has a symbol containing name (not D_00429D10) */ /* hand: alch231; return type unknown */
-    virtual char* vfunc90(igEventRecord* record, char* buffer, int size); /* 0x90 formats a record into buffer (0x9C passes _formatBuffer, 0x2003) and returns buffer (alch426) */ /* hand: alch227, rename40 */
-    virtual igResult vfunc94(unsigned int key, char* name, char* buffer, int size); /* 0x94 looks key up (vfunc98, 0xFF-byte symbol and file buffers) and formats it through _callStackTracer's 0x68; returns vfunc98's result */ /* hand: rename23 */
-    virtual igResult vfunc98(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x98: _locations->vfunc64 with the same arguments, falling back on _callStackTracer */ /* hand: alch231 */
-    virtual void vfunc9C(int offset); /* 0x9C: formats the record at offset (vfunc64, vfunc90) into _formatBuffer and prints it in 0x80-byte pieces under _lock */ /* hand: alch80, alch229 */
-    virtual void vfuncA0(); /* 0xA0: vfunc9C on every record */ /* hand: alch80 */
+    virtual int vfunc60(igEventRecord* record, int value); /* 0x60: encodes record into _eventRecords and returns its offset; 0x8C passes a record it marked type 3 and -1 */ /* hand */
+    virtual igResult vfunc64(int offset, igEventRecord* record); /* 0x64 decodes the record at offset in _eventRecords */ /* hand: from 0x9C and 0xA4 */
+    virtual igResult vfunc68(int offset, int* value); /* 0x68: reads a 7-bit packed value from _eventRecords */ /* hand */
+    virtual igResult vfunc6C(int offset, int* value); /* 0x6C */ /* hand: a packed length (fails at 32 or more), a type byte checked against D_003F0008, packed flags; bit 0 set: value = the next 4 bytes */
+    virtual igResult vfunc70(int offset, int* size); /* 0x70 recovers the size of the record at offset (0x60 calls it for type 3/8 records) */ /* hand */
+    virtual int vfunc74(int value); /* 0x74 hash probe: the record offset whose vfunc6C value is value, -1 if none */ /* hand */
+    virtual void vfunc78(int first, int last, int* count, int* typeCounts, int* otherCount, unsigned int* allocated, unsigned int* freed, unsigned int* current, unsigned int* peak, unsigned int* largest, unsigned int* mark1Current, int mark1, int mark1Hit, unsigned int* mark2Current, int mark2, int mark2Hit); /* 0x78: memory statistics over records first..last (-1: _count - 1): record count, per-type counts (typeCounts may be null, 32 entries), allocated (type 1) and freed (type 3) totals, current and peak use, largest allocation, current use at the mark1Hit-th and mark2Hit-th marker (type 13) with ids mark1 and mark2 (-1: the last one); then otherCount counts the hashed records in range that are not of type 2, 3, 7 or 8 */ /* hand */
+    virtual void vfunc7C(int first, int last, const char* name, int* count6, int* count8, int* size6, int* size8); /* 0x7C: from record index first to last (-1: _count - 1), counts the records of type 6 and 8 whose _name is name and sums their _size */ /* hand */
+    virtual int vfunc80(int index); /* 0x80: the next record index, -1 at the end */ /* hand */
+    virtual int vfunc84(); /* 0x84: the number of live records (not of type 3, 8, 2 or 7) */ /* hand */
+    virtual int vfunc88(int* index); /* 0x88: from *index on, the offset of the next live record (not of type 3, 8, 2 or 7), *index moved past it; -1 at the end */ /* hand */
+    virtual void vfunc8C(const char* name); /* 0x8C: marks type 3 every live record whose call stack has a symbol containing name (not D_00429D10) */ /* hand: return type unknown */
+    virtual char* vfunc90(igEventRecord* record, char* buffer, int size); /* 0x90 formats a record into buffer (0x9C passes _formatBuffer, 0x2003) and returns buffer (hand) */ /* hand */
+    virtual igResult vfunc94(unsigned int key, char* name, char* buffer, int size); /* 0x94 looks key up (vfunc98, 0xFF-byte symbol and file buffers) and formats it through _callStackTracer's 0x68; returns vfunc98's result */ /* hand */
+    virtual igResult vfunc98(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x98: _locations->vfunc64 with the same arguments, falling back on _callStackTracer */ /* hand */
+    virtual void vfunc9C(int offset); /* 0x9C: formats the record at offset (vfunc64, vfunc90) into _formatBuffer and prints it in 0x80-byte pieces under _lock */ /* hand */
+    virtual void vfuncA0(); /* 0xA0: vfunc9C on every record */ /* hand */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
-    virtual igResult vfuncA8(const char* name); /* 0xA8 (func_00136720 passes D_004299B0) */ /* hand: rename25 */
+    virtual igResult vfuncA8(const char* name); /* 0xA8 (func_00136720 passes D_004299B0) */ /* hand */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
-    virtual unsigned int vfuncB8(unsigned int hash); /* 0xB8: hash modulo the _hashIndex count */ /* hand: alch80 */
-    virtual void vfuncBC(int value, int offset); /* 0xBC */ /* hand: sig1, vfuncC0 calls it for each record where vfunc6C succeeds */
-    virtual void vfuncC0(int size); /* 0xC0 */ /* hand: sig1, rebuilds _hashIndex with size buckets */
-    igRef<igSemaphore> _lock; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual unsigned int vfuncB8(unsigned int hash); /* 0xB8: hash modulo the _hashIndex count */ /* hand */
+    virtual void vfuncBC(int value, int offset); /* 0xBC */ /* hand: vfuncC0 calls it for each record where vfunc6C succeeds */
+    virtual void vfuncC0(int size); /* 0xC0 */ /* hand: rebuilds _hashIndex with size buckets */
+    igRef<igSemaphore> _lock; /* 0x08 igObjectRefMetaField (hand: counted reference) */
     int _flags; /* 0x0C igIntMetaField */
     unsigned int _eventTypeFilterFlags; /* 0x10 igUnsignedIntMetaField */
     unsigned int _markerTypeFilterFlags; /* 0x14 igUnsignedIntMetaField */
@@ -119,18 +119,18 @@ public:
     int _capacity; /* 0x20 igIntMetaField */
     int _count; /* 0x24 igIntMetaField */
     int _detachAllocationsCounter; /* 0x28 igIntMetaField */
-    igRef<igStringTable> _names; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringTable> _groups; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringTable> _classNames; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringTable> _memberNames; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringTable> _annotations; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringTable> _sourceFileNames; /* 0x40 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igCallStackTable> _callStacks; /* 0x44 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igLocationTable> _locations; /* 0x48 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igCharListNoClean> _eventRecords; /* 0x4C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igIntListNoClean> _hashIndex; /* 0x50 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringTable> _names; /* 0x2C igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringTable> _groups; /* 0x30 igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringTable> _classNames; /* 0x34 igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringTable> _memberNames; /* 0x38 igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringTable> _annotations; /* 0x3C igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringTable> _sourceFileNames; /* 0x40 igObjectRefMetaField (hand: counted reference) */
+    igRef<igCallStackTable> _callStacks; /* 0x44 igObjectRefMetaField (hand: counted reference) */
+    igRef<igLocationTable> _locations; /* 0x48 igObjectRefMetaField (hand: counted reference) */
+    igRef<igCharListNoClean> _eventRecords; /* 0x4C igObjectRefMetaField (hand: counted reference) */
+    igRef<igIntListNoClean> _hashIndex; /* 0x50 igObjectRefMetaField (hand: counted reference) */
     unsigned int _codeReferenceAddress; /* 0x54 igUnsignedIntMetaField */
-    igRef<igCallStackTracer> _callStackTracer; /* 0x58 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igCallStackTracer> _callStackTracer; /* 0x58 igObjectRefMetaField (hand: counted reference) */
     int _eventFormatOffsets[32]; /* 0x5C igIntArrayMetaField */
     const char* _defaultMemoryEventFormat; /* 0xDC igStringMetaField */
     int _eventTypeNameOffsets[32]; /* 0xE0 igIntArrayMetaField */
@@ -142,14 +142,14 @@ public:
     int _eventTagOffset; /* 0x2424 igIntMetaField */
     char _eventClassName[256]; /* 0x2428 igCharArrayMetaField */
     int _eventClassNameOffset; /* 0x2528 igIntMetaField */
-    /* hand: alch133. Flag test, a bool (andi, sltu) in vfunc58, written with a ternary. */
+    /* hand. Flag test, a bool (andi, sltu) in vfunc58, written with a ternary. */
     bool isFlagSet(int mask) const { return (_flags & mask) ? true : false; }
-    /* hand: alch320. Filter tests, bools (andi/and, sltu) in func_00158F90. */
+    /* hand. Filter tests, bools (andi/and, sltu) in func_00158F90. */
     bool isEventTypeOn(int type) const { return (_eventTypeFilterFlags & (1 << type)) ? true : false; }
     bool isMarkerTypeOn(int id) const { return (_markerTypeFilterFlags & (1 << id)) ? true : false; }
-    /* hand: alch421. Notification filter test, a bool (and, sltu) in slot 0x60. */
+    /* hand. Notification filter test, a bool (and, sltu) in slot 0x60. */
     bool isNotificationTypeOn(int type) const { return (_notificationTypeFilterFlags & (1 << type)) ? true : false; }
-    /* hand: alch421. Counter test, a bool (sltu) in slot 0x60 before it re-encodes a type 1/6 record as 2/7. */
+    /* hand. Counter test, a bool (sltu) in slot 0x60 before it re-encodes a type 1/6 record as 2/7. */
     bool isDetachingAllocations() const { return _detachAllocationsCounter ? true : false; }
 };
 

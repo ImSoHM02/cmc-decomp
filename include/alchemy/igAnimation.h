@@ -20,20 +20,20 @@ class igBitMask;
 class igAnimation : public igNamedObject {
 public:
     IG_DECLARE_META(igAnimation)
-    /* hand: alch81. Track index by name (-1 if absent); the binding for a hierarchy (its
+    /* hand. Track index by name (-1 if absent); the binding for a hierarchy (its
        index, or -1 and NULL); that binding's bind count, made by createBinding if absent. */
     int getTrackIndex(const char* name);
     int createBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding);
     int getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding);
     int findBinding(igAnimationHierarchy* hierarchy, igAnimationBinding** binding);
     int _priority; /* 0x0C igIntMetaField */
-    igRef<igAnimationBindingList> _bindingList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igAnimationTrackList> _trackList; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igAnimationTransitionDefinitionList> _transitionList; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igAnimationBindingList> _bindingList; /* 0x10 igObjectRefMetaField (hand: counted reference) */
+    igRef<igAnimationTrackList> _trackList; /* 0x14 igObjectRefMetaField (hand: counted reference) */
+    igRef<igAnimationTransitionDefinitionList> _transitionList; /* 0x18 igObjectRefMetaField (hand: counted reference) */
     long _keyFrameTimeOffset; /* 0x20 igLongMetaField */
     long _startTime; /* 0x28 igLongMetaField */
     long _duration; /* 0x30 igLongMetaField */
-    igRef<igBitMask> _useAnimationTransBoolArray; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igBitMask> _useAnimationTransBoolArray; /* 0x38 igObjectRefMetaField (hand: counted reference) */
     unsigned char _pad3C[0x4]; /* 0x3C not in the metadata */
 };
 

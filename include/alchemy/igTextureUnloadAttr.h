@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igVisualAttribute.h"
 
-class igCapabilityManager; /* hand: rename33 */
+class igCapabilityManager; /* hand */
 class igTextureAttr;
 
 /* igTextureUnloadAttr: meta 0x0046EBD8, size 0x14, registered by func_00103DE0.
@@ -17,13 +17,13 @@ class igTextureAttr;
 class igTextureUnloadAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureUnloadAttr)
-    static void unitIDInvariance(igTextureUnloadAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
-    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
-    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
-    virtual void setTexture(igTextureAttr* texture); /* 0x78 */ /* hand: alch12 */
+    static void unitIDInvariance(igTextureUnloadAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand */
+    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand */
+    virtual void setTexture(igTextureAttr* texture); /* 0x78 */ /* hand */
     igTextureAttr* _texture; /* 0x0C igObjectRefMetaField */
     int _unitID; /* 0x10 igIntMetaField */
 };

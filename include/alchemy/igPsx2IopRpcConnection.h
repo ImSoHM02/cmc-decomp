@@ -13,8 +13,8 @@
 class igPsx2IopRpcConnection : public igObject {
 public:
     IG_DECLARE_META(igPsx2IopRpcConnection)
-    virtual void construct(); /* 28: func_00189140 (vtab2) */
-    virtual void destruct(); /* 2C: func_00189190 (vtab2) */
+    virtual void construct(); /* 28: func_00189140 (hand) */
+    virtual void destruct(); /* 2C: func_00189190 (hand) */
     void* _sifData; /* 0x08 igRawRefMetaField */
     void* _dataMemory; /* 0x0C igRawRefMetaField */
     int _sema; /* 0x10 igIntMetaField */

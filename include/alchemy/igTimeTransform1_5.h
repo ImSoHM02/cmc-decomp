@@ -14,12 +14,12 @@
 class igTimeTransform1_5 : public igTimeTransform {
 public:
     IG_DECLARE_META(igTimeTransform1_5)
-    virtual void setScaleFloat(float scale); /* 0x8C */ /* hand: alch9 */
-    virtual float getScaleFloat(); /* 0x90 */ /* hand: alch9 */
-    virtual void setBiasLong(long bias); /* 0x94 */ /* hand: alch9 */
-    virtual long getBiasLong(); /* 0x98 */ /* hand: alch14 */
-    virtual long vfunc9C(long time); /* 0x9C */ /* hand: alch14 */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand: sig3 */
+    virtual void setScaleFloat(float scale); /* 0x8C */ /* hand */
+    virtual float getScaleFloat(); /* 0x90 */ /* hand */
+    virtual void setBiasLong(long bias); /* 0x94 */ /* hand */
+    virtual long getBiasLong(); /* 0x98 */ /* hand */
+    virtual long vfunc9C(long time); /* 0x9C */ /* hand */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand */
     float _scaleFloat; /* 0x30 igFloatMetaField */
     long _biasLong; /* 0x38 igLongMetaField */
 };

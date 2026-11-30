@@ -9,7 +9,7 @@ class igAttrDefaultManager;
 class igAttrStackManager;
 class igBlendMatricesAttrPool;
 class igCapabilityManager;
-class igDisplayListAttr; /* hand: rename42 */
+class igDisplayListAttr; /* hand */
 class igIntList;
 class igLongStack;
 class igMatrixObjectPool;
@@ -42,50 +42,50 @@ class igVisualContext;
 class igCommonTraversal : public igTraversal {
 public:
     IG_DECLARE_META(igCommonTraversal)
-    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
-    virtual void tearDown(); /* 0x24 */ /* hand: alch9 */
+    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
+    virtual void tearDown(); /* 0x24 */ /* hand */
     virtual long getTimeLong(); /* 0x60 override; signature from igTraversal */
-    virtual void setTimeLong(long time); /* 0x64 override; signature from igTraversal */ /* hand: toolsfix6 */
-    virtual void setVisualContext(igVisualContext* context); /* 0x68 setVisualContext (avname12): sets the visual context (0x3C) and builds the default and capability managers for it */ /* hand: rename32 */
-    virtual void setSorter(igSorter* sorter); /* 0x6C setSorter (avname12) */ /* hand: alch121, sets _sorter */
-    virtual igDisplayListAttr* vfunc70(); /* 0x70 returns the sorter's display list (igSorter 0x54 createOutput with _attrStack; not named, avname12); func_0020EA50 passes it to func_0020DF70 */ /* hand: alch9, rename42 */
-    virtual void vfunc58(igNode* node); /* 0x58 */ /* hand: alch22 */ /* node: alch144 */
+    virtual void setTimeLong(long time); /* 0x64 override; signature from igTraversal */ /* hand */
+    virtual void setVisualContext(igVisualContext* context); /* 0x68 setVisualContext (hand): sets the visual context (0x3C) and builds the default and capability managers for it */ /* hand */
+    virtual void setSorter(igSorter* sorter); /* 0x6C setSorter (hand) */ /* hand: sets _sorter */
+    virtual igDisplayListAttr* vfunc70(); /* 0x70 returns the sorter's display list (igSorter 0x54 createOutput with _attrStack; not named, avname12); func_0020EA50 passes it to func_0020DF70 */ /* hand */
+    virtual void vfunc58(igNode* node); /* 0x58 */ /* hand */ /* node: alch144 */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void pushTimeLong(long time); /* 0x78 pushTimeLong (avname10): pushes time on _timeStack, whose top getTimeLong returns */ /* hand: alch9 */
-    virtual void popTimeLong(); /* 0x7C popTimeLong (avname10): pops _timeStack */ /* hand: alch9 */
-    virtual void vfunc54(igNode* node); /* 54: func_00207D60 (vtab2) */ /* hand: alch332 */
-    igRef<igCapabilityManager> _capabilityManager; /* 0x20 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igAttrDefaultManager> _defaultManager; /* 0x24 igObjectRefMetaField (hand: ctor2, counted reference) */
+    virtual void pushTimeLong(long time); /* 0x78 pushTimeLong (hand): pushes time on _timeStack, whose top getTimeLong returns */ /* hand */
+    virtual void popTimeLong(); /* 0x7C popTimeLong (hand): pops _timeStack */ /* hand */
+    virtual void vfunc54(igNode* node); /* 54: func_00207D60 (hand) */ /* hand */
+    igRef<igCapabilityManager> _capabilityManager; /* 0x20 igObjectRefMetaField (hand: counted reference) */
+    igRef<igAttrDefaultManager> _defaultManager; /* 0x24 igObjectRefMetaField (hand: counted reference) */
     long _timeLongBuf; /* 0x28 igLongMetaField */
     bool _timeBuffered; /* 0x30 igBoolMetaField */
     bool _jointGraphRootTraversed; /* 0x31 igBoolMetaField */
-    igRef<igAttrStackManager> _attrStack; /* 0x34 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igTransformStack> _transformStack; /* 0x38 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igVisualContext> _vc; /* 0x3C igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igNonRefCountedAttrList> _flushedAttrs; /* 0x40 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igSorter> _sorter; /* 0x44 igObjectRefMetaField (hand: alch121, counted reference, from vfunc6C) */
-    igRef<igModelViewMatrixAttrPool> _matrixPool; /* 0x48 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igTimeAttrPool> _timePool; /* 0x4C igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igVertexBlendMatrixAttrPool> _blendMatrixPool; /* 0x50 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igTextureMatrixAttrPool> _texMatPool; /* 0x54 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igVertexBlendMatrixListAttrPool> _vertexBlendMatListPool; /* 0x58 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igMatrixObjectPool> _matrixObjectPool; /* 0x5C igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igProjectionMatrixAttrPool> _projectionMatrixPool; /* 0x60 igObjectRefMetaField (hand: ctor2, counted reference) */
+    igRef<igAttrStackManager> _attrStack; /* 0x34 igObjectRefMetaField (hand: counted reference) */
+    igRef<igTransformStack> _transformStack; /* 0x38 igObjectRefMetaField (hand: counted reference) */
+    igRef<igVisualContext> _vc; /* 0x3C igObjectRefMetaField (hand: counted reference) */
+    igRef<igNonRefCountedAttrList> _flushedAttrs; /* 0x40 igObjectRefMetaField (hand: counted reference) */
+    igRef<igSorter> _sorter; /* 0x44 igObjectRefMetaField (hand: counted reference, from vfunc6C) */
+    igRef<igModelViewMatrixAttrPool> _matrixPool; /* 0x48 igObjectRefMetaField (hand: counted reference) */
+    igRef<igTimeAttrPool> _timePool; /* 0x4C igObjectRefMetaField (hand: counted reference) */
+    igRef<igVertexBlendMatrixAttrPool> _blendMatrixPool; /* 0x50 igObjectRefMetaField (hand: counted reference) */
+    igRef<igTextureMatrixAttrPool> _texMatPool; /* 0x54 igObjectRefMetaField (hand: counted reference) */
+    igRef<igVertexBlendMatrixListAttrPool> _vertexBlendMatListPool; /* 0x58 igObjectRefMetaField (hand: counted reference) */
+    igRef<igMatrixObjectPool> _matrixObjectPool; /* 0x5C igObjectRefMetaField (hand: counted reference) */
+    igRef<igProjectionMatrixAttrPool> _projectionMatrixPool; /* 0x60 igObjectRefMetaField (hand: counted reference) */
     igMatrix44f _viewMat; /* 0x64 igMatrix44fMetaField */
     igMatrix44f _viewMatInv; /* 0xA4 igMatrix44fMetaField */
     int _modeMask; /* 0xE4 igIntMetaField */
-    igRef<igMatrixOptStateAttr> _matrixOptimization; /* 0xE8 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igNormalizeNormalsStateAttr> _normalizeNormalsEnable; /* 0xEC igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igLongStack> _timeStack; /* 0xF0 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igNonRefCountedMatrixObjectList> _matrixObjectList; /* 0xF4 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igNonRefCountedTransformList> _boneMatrixPaletteList; /* 0xF8 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igNonRefCountedTransformList> _blendMatrixPaletteList; /* 0xFC igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igIntList> _blendMatrixPaletteLengths; /* 0x100 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igStringObjList> _segmentOverrideNames; /* 0x104 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igNodeListList> _segmentOverrideStacks; /* 0x108 igObjectRefMetaField (hand: ctor2, counted reference) */
-    igRef<igBlendMatricesAttrPool> _blendMatricesAttrPool; /* 0x10C igObjectRefMetaField (hand: ctor2, counted reference) */
+    igRef<igMatrixOptStateAttr> _matrixOptimization; /* 0xE8 igObjectRefMetaField (hand: counted reference) */
+    igRef<igNormalizeNormalsStateAttr> _normalizeNormalsEnable; /* 0xEC igObjectRefMetaField (hand: counted reference) */
+    igRef<igLongStack> _timeStack; /* 0xF0 igObjectRefMetaField (hand: counted reference) */
+    igRef<igNonRefCountedMatrixObjectList> _matrixObjectList; /* 0xF4 igObjectRefMetaField (hand: counted reference) */
+    igRef<igNonRefCountedTransformList> _boneMatrixPaletteList; /* 0xF8 igObjectRefMetaField (hand: counted reference) */
+    igRef<igNonRefCountedTransformList> _blendMatrixPaletteList; /* 0xFC igObjectRefMetaField (hand: counted reference) */
+    igRef<igIntList> _blendMatrixPaletteLengths; /* 0x100 igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringObjList> _segmentOverrideNames; /* 0x104 igObjectRefMetaField (hand: counted reference) */
+    igRef<igNodeListList> _segmentOverrideStacks; /* 0x108 igObjectRefMetaField (hand: counted reference) */
+    igRef<igBlendMatricesAttrPool> _blendMatricesAttrPool; /* 0x10C igObjectRefMetaField (hand: counted reference) */
     igMatrix44f _projMat; /* 0x110 igMatrix44fMetaField */
-    igRef<igTimeAttr> _defaultTimeAttr; /* 0x150 igObjectRefMetaField (hand: ctor2, counted reference) */
+    igRef<igTimeAttr> _defaultTimeAttr; /* 0x150 igObjectRefMetaField (hand: counted reference) */
     int _jointChainCount; /* 0x154 igIntMetaField */
     igMatrix44f _jointMvmBase; /* 0x158 igMatrix44fMetaField */
     igMatrix44f _jointMvmInverseBase; /* 0x198 igMatrix44fMetaField */

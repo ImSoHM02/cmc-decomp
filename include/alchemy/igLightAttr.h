@@ -19,20 +19,20 @@ class igVisualContext;
 class igLightAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igLightAttr)
-    static void markChanged(igLightAttr* attr); /* field callback of every light field (igMetaField 0x30) */ /* hand: alch7 */
-    virtual void destruct(); /* 0x2C */ /* hand: alch5 */
-    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    static void markChanged(igLightAttr* attr); /* field callback of every light field (igMetaField 0x30) */ /* hand */
+    virtual void destruct(); /* 0x2C */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
     virtual void releaseContextData(); /* 0x68 placeholder, signature unknown */
-    virtual void setDiffuse(const igVec4f& diffuse); /* 0x78 */ /* hand: alch5 */
-    virtual void setAmbient(const igVec4f& ambient); /* 0x7C */ /* hand: alch5 */
-    virtual void setSpecular(const igVec4f& specular); /* 0x80 */ /* hand: alch5 */
-    virtual void setPosition(const igVec3f& position); /* 0x84 */ /* hand: alch5 */
-    virtual void setDirection(const igVec3f& direction); /* 0x88 */ /* hand: alch5 */
-    virtual void setCutoff(float cutoff); /* 0x8C */ /* hand: alch5 */
-    virtual void setFalloff(float falloff); /* 0x90 */ /* hand: alch5 */
-    virtual void setAttenuation(const igVec3f& attenuation); /* 0x94 */ /* hand: alch5 */
-    virtual void vfunc98(igVisualContext* vc); /* 0x98: _vc = vc */ /* hand: alch54 */
+    virtual void setDiffuse(const igVec4f& diffuse); /* 0x78 */ /* hand */
+    virtual void setAmbient(const igVec4f& ambient); /* 0x7C */ /* hand */
+    virtual void setSpecular(const igVec4f& specular); /* 0x80 */ /* hand */
+    virtual void setPosition(const igVec3f& position); /* 0x84 */ /* hand */
+    virtual void setDirection(const igVec3f& direction); /* 0x88 */ /* hand */
+    virtual void setCutoff(float cutoff); /* 0x8C */ /* hand */
+    virtual void setFalloff(float falloff); /* 0x90 */ /* hand */
+    virtual void setAttenuation(const igVec3f& attenuation); /* 0x94 */ /* hand */
+    virtual void vfunc98(igVisualContext* vc); /* 0x98: _vc = vc */ /* hand */
     IG_GFX_LIGHT_TYPE _lightType; /* 0x0C igEnumMetaField enum IG_GFX_LIGHT_TYPE */
     int _lightId; /* 0x10 igIntMetaField */
     igVec3f _position; /* 0x14 igVec3fMetaField */
@@ -46,7 +46,7 @@ public:
     float _shininess; /* 0x70 igFloatMetaField */
     igVec3f _cachedPosition; /* 0x74 igVec3fMetaField */
     igVec3f _cachedDirection; /* 0x80 igVec3fMetaField */
-    igRef<igVisualContext> _vc; /* 0x8C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igVisualContext> _vc; /* 0x8C igObjectRefMetaField (hand: counted reference) */
     bool _changed; /* 0x90 igBoolMetaField */
     bool _cacheable; /* 0x91 igBoolMetaField */
     unsigned char _pad92[0x2]; /* 0x92 not in the metadata */

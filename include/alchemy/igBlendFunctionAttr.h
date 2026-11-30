@@ -5,7 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igVisualAttribute.h"
 
-class igCapabilityManager; /* hand: rename33 */
+class igCapabilityManager; /* hand */
 class igBlendEquationExt;
 
 /* igBlendFunctionAttr: meta 0x0046F1D8, size 0x24, registered by func_0010D690.
@@ -19,20 +19,20 @@ class igBlendEquationExt;
 class igBlendFunctionAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igBlendFunctionAttr)
-    static void blendConstantFloatInvariance(igBlendFunctionAttr* attr); /* field callback of _blendConstantFloat (igMetaField 0x30) */ /* hand: alch7 */
-    static void blendStageInvariance(igBlendFunctionAttr* attr); /* field callback of _blendStage (igMetaField 0x30) */ /* hand: alch7 */
-    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void destruct(); /* 0x2C */ /* hand: alch5 */
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
-    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
-    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
-    virtual void setSrc(IG_GFX_BLENDING_FUNCTION src); /* 0x78 */ /* hand: alch5 */
-    virtual void setDst(IG_GFX_BLENDING_FUNCTION dst); /* 0x7C */ /* hand: alch5 */
+    static void blendConstantFloatInvariance(igBlendFunctionAttr* attr); /* field callback of _blendConstantFloat (igMetaField 0x30) */ /* hand */
+    static void blendStageInvariance(igBlendFunctionAttr* attr); /* field callback of _blendStage (igMetaField 0x30) */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
+    virtual void destruct(); /* 0x2C */ /* hand */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
+    virtual int getUnitCount(igCapabilityManager* manager); /* 0x74 */ /* hand */
+    virtual void setSrc(IG_GFX_BLENDING_FUNCTION src); /* 0x78 */ /* hand */
+    virtual void setDst(IG_GFX_BLENDING_FUNCTION dst); /* 0x7C */ /* hand */
     IG_GFX_BLENDING_FUNCTION _src; /* 0x0C igEnumMetaField enum IG_GFX_BLENDING_FUNCTION */
     IG_GFX_BLENDING_FUNCTION _dst; /* 0x10 igEnumMetaField enum IG_GFX_BLENDING_FUNCTION */
     int _eq; /* 0x14 igEnumMetaField */
-    igRef<igBlendEquationExt> _blendEquationExt; /* 0x18 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igBlendEquationExt> _blendEquationExt; /* 0x18 igObjectRefMetaField (hand: counted reference) */
     unsigned char _blendConstant; /* 0x1C igUnsignedCharMetaField */
     short _blendStage; /* 0x1E igShortMetaField */
     float _blendConstantFloat; /* 0x20 igFloatMetaField */

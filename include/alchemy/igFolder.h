@@ -6,7 +6,7 @@
 #include "alchemy/igObject.h"
 
 class igStringRefList;
-class igStringObj; /* hand: rename20 */
+class igStringObj; /* hand */
 
 /* igFolder: meta 0x0046FF10, size 0xC, registered by func_00126E00.
    vtable 0x00461480 (23 slots; from factory + getMeta slot).
@@ -17,12 +17,12 @@ class igStringObj; /* hand: rename20 */
 class igFolder : public igObject {
 public:
     IG_DECLARE_META(igFolder)
-    virtual igRef<igStringObj> getFilePath(const char* name); /* 0x54 getFilePath (avname10): new string "_folderName/name" (D_00429EB8) */ /* hand: rename20 */
-    virtual igRef<igStringRefList> vfunc58(); /* 0x58 */ /* hand: alch192, igPsx2Folder fills an igStringRefList from fioDopen */
-    virtual igRef<igStringRefList> vfunc5C(); /* 0x5C */ /* hand: alch192, as 0x58 */
-    virtual igRef<igStringRefList> vfunc60(); /* 0x60 */ /* hand: alch192, as 0x58 */
-    void setFolderName(const char* name) { _folderName = name; } /* hand: alch371 */
-    igStringRef _folderName; /* 0x08 igStringMetaField (hand: twins1, counted string) */
+    virtual igRef<igStringObj> getFilePath(const char* name); /* 0x54 getFilePath (hand): new string "_folderName/name" (D_00429EB8) */ /* hand */
+    virtual igRef<igStringRefList> vfunc58(); /* 0x58 */ /* hand: igPsx2Folder fills an igStringRefList from fioDopen */
+    virtual igRef<igStringRefList> vfunc5C(); /* 0x5C */ /* hand: as 0x58 */
+    virtual igRef<igStringRefList> vfunc60(); /* 0x60 */ /* hand: as 0x58 */
+    void setFolderName(const char* name) { _folderName = name; } /* hand */
+    igStringRef _folderName; /* 0x08 igStringMetaField (hand: counted string) */
 };
 
 #endif

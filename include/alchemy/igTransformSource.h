@@ -15,17 +15,17 @@
 class igTransformSource : public igObject {
 public:
     IG_DECLARE_META(igTransformSource)
-    virtual bool getMatrix(igMatrix44f& m, long time) = 0; /* 0x54 */ /* hand: alch9; avname6 row: getMatrix (fills m with the matrix at time; igTransformSequence1_5 wraps the time by play mode) */
-    virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 */ /* hand: matrix1; extra int* (alch62: 1_5 slot 0x5C passes &_lastTime) */
-    virtual bool vfunc5C(igQuaternionf* q, long time); /* 0x5C */ /* hand: alch62, from func_001FDE50 */
-    virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 */ /* hand: alch62, from func_001FDF20 */
-    virtual bool vfunc64(igQuaternionf* q, igVec3f* t, long time); /* 0x64 */ /* hand: alch62, from func_001FDDE0 */
-    virtual bool vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2); /* 0x68 */ /* hand: alch62, from func_001FDEA0 */
-    virtual bool vfunc6C(); /* 0x6C */ /* hand: alch9 */
-    virtual void applyMatrix(const igMatrix44f* m); /* 0x70 applyMatrix (avname12): igTransform::applyMatrix hands the matrix here when a source drives the transform; igTransformSequence applies it to every key frame; empty here */ /* hand: alch9 */
-    virtual long vfunc74(); /* 0x74 */ /* hand: alch14 */
-    virtual long vfunc78(); /* 0x78 */ /* hand: alch14 */
-    virtual void vfunc7C(); /* 0x7C */ /* hand: alch9 */
+    virtual bool getMatrix(igMatrix44f& m, long time) = 0; /* 0x54 */ /* hand: row: getMatrix (fills m with the matrix at time; igTransformSequence1_5 wraps the time by play mode) */
+    virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 */ /* hand: extra int* (alch62: 1_5 slot 0x5C passes &_lastTime) */
+    virtual bool vfunc5C(igQuaternionf* q, long time); /* 0x5C */ /* hand: from func_001FDE50 */
+    virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 */ /* hand: from func_001FDF20 */
+    virtual bool vfunc64(igQuaternionf* q, igVec3f* t, long time); /* 0x64 */ /* hand: from func_001FDDE0 */
+    virtual bool vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2); /* 0x68 */ /* hand: from func_001FDEA0 */
+    virtual bool vfunc6C(); /* 0x6C */ /* hand */
+    virtual void applyMatrix(const igMatrix44f* m); /* 0x70 applyMatrix (hand): igTransform::applyMatrix hands the matrix here when a source drives the transform; igTransformSequence applies it to every key frame; empty here */ /* hand */
+    virtual long vfunc74(); /* 0x74 */ /* hand */
+    virtual long vfunc78(); /* 0x78 */ /* hand */
+    virtual void vfunc7C(); /* 0x7C */ /* hand */
 };
 
 #endif

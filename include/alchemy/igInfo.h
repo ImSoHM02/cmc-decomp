@@ -6,7 +6,7 @@
 #include "alchemy/igNamedObject.h"
 
 class igDirectory;
-class igIGBFile; /* hand: sig15 */
+class igIGBFile; /* hand */
 
 /* igInfo: meta 0x0046FCF0, size 0x14, registered by func_00125C90.
    vtable 0x00461390 (21 slots; from factory + getMeta slot).
@@ -16,8 +16,8 @@ class igIGBFile; /* hand: sig15 */
 class igInfo : public igNamedObject {
 public:
     IG_DECLARE_META(igInfo)
-    virtual bool vfunc54(igIGBFile* file, igObject* object); /* 0x54 if object is held by one of this info's reference fields, add it to file under the field's name (func_00145B40) and return true; igShaderInfo/igTextureInfo override. Provisional: bodies only */ /* hand: sig15 */
-    virtual igObject* findObject(const char* name); /* 0x58: the object the info holds under name, or NULL: here the reference field called name (alch139); igSceneInfo, igTextureInfo and igAnimationDatabase search their own lists */
+    virtual bool vfunc54(igIGBFile* file, igObject* object); /* 0x54 if object is held by one of this info's reference fields, add it to file under the field's name (func_00145B40) and return true; igShaderInfo/igTextureInfo override. Provisional: bodies only */ /* hand */
+    virtual igObject* findObject(const char* name); /* 0x58: the object the info holds under name, or NULL: here the reference field called name (hand); igSceneInfo, igTextureInfo and igAnimationDatabase search their own lists */
     igDirectory* _directory; /* 0x0C igObjectRefMetaField */
     bool _resolveState; /* 0x10 igBoolMetaField */
     unsigned char _pad11[0x3]; /* 0x11 not in the metadata */

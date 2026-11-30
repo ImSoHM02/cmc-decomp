@@ -6,8 +6,8 @@
 #include "alchemy/igGroup.h"
 
 class igPropertyList;
-class igProperty; /* hand: sig12 */
-class igPropertyKey; /* hand: sig12 */
+class igProperty; /* hand */
+class igPropertyKey; /* hand */
 
 /* igUserInfo: meta 0x004727C0, size 0x24, abstract, registered by func_001DDE40.
    vtable 0x0046CD50 (33 slots; from getMeta slot).
@@ -17,10 +17,10 @@ class igPropertyKey; /* hand: sig12 */
 class igUserInfo : public igGroup {
 public:
     IG_DECLARE_META(igUserInfo)
-    virtual igProperty* vfunc8C(igPropertyKey* key) = 0; /* 0x8C pure (0 in the vtable) */ /* hand: sig12, from igHashedUserInfo's override: the property with this key or NULL */
-    virtual igResult vfunc90(igPropertyKey* key) = 0; /* 0x90 pure (0 in the vtable) */ /* hand: sig12, removes the property with this key */
-    virtual igResult vfunc94(igProperty* property) = 0; /* 0x94 pure (0 in the vtable) */ /* hand: sig12, adds the property in key order unless the key is there */
-    igRef<igPropertyList> _propertyList; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual igProperty* vfunc8C(igPropertyKey* key) = 0; /* 0x8C pure (0 in the vtable) */ /* hand: from igHashedUserInfo's override: the property with this key or NULL */
+    virtual igResult vfunc90(igPropertyKey* key) = 0; /* 0x90 pure (0 in the vtable) */ /* hand: removes the property with this key */
+    virtual igResult vfunc94(igProperty* property) = 0; /* 0x94 pure (0 in the vtable) */ /* hand: adds the property in key order unless the key is there */
+    igRef<igPropertyList> _propertyList; /* 0x20 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

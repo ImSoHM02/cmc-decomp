@@ -19,25 +19,25 @@ class igUnsignedIntListNoClean;
 class igSymbolTable : public igObject {
 public:
     IG_DECLARE_META(igSymbolTable)
-    virtual int getSymbolCount(); /* 0x54 getSymbolCount (avname9): _symbols->_count / 4 */ /* hand: alch20 */
-    virtual igResult setSymbolCount(int count); /* 0x58 setSymbolCount (avname9): sets the symbol count (alch123) */
-    virtual igResult getSymbol(int index, char* name, int nameSize, unsigned int* address, unsigned int* size, char* file, int fileSize); /* 0x5C getSymbol (avname9): copies symbol index out (name, address, size, source file name); zeroes the outputs and returns D_0042B278 when out of range; provisional, body only */ /* hand: sig19 */
-    virtual int findSymbolIndex(unsigned int address); /* 0x60 findSymbolIndex (avname9): index of the symbol whose range holds address (hash probe through vfunc70), -1 if none; provisional, body only */ /* hand: sig16 */
-    virtual igResult findSymbol(unsigned int address, char* name, int nameSize, unsigned int* symbolAddress, unsigned int* size, char* file, int fileSize, int* x); /* 0x64 findSymbol (avname9): zeroes *x, finds the symbol holding address (vfunc60) and copies it out through vfunc5C; D_0042B278 when absent */ /* hand: rename23 */
-    virtual int vfunc68(const char* name, unsigned int address, int size, const char* file); /* 0x68 index of the symbol at address (vfunc60), else adds it through vfunc6C */ /* hand: rename9, rename36 (int size: both bodies store it into an int record) */
-    virtual int vfunc6C(const char* name, unsigned int address, int size, const char* file); /* 0x6C appends a symbol record (name index, address, size, file index), returns its index */ /* hand: rename9, rename36 (int size: both bodies store it into an int record) */
-    virtual int vfunc70(unsigned int address); /* 0x70 hash index of an address (alch123) */
-    virtual bool vfunc74(unsigned int address, unsigned int size, int index); /* 0x74 add: stores index in the first empty bucket from vfunc70(address), rehashes through vfunc78 when the probe fails; size unused */ /* hand: rename11 */
-    virtual void vfunc78(int capacity); /* 0x78 rehash with a capacity, as igLocationTable's */ /* hand: rename9 */
+    virtual int getSymbolCount(); /* 0x54 getSymbolCount (hand): _symbols->_count / 4 */ /* hand */
+    virtual igResult setSymbolCount(int count); /* 0x58 setSymbolCount (hand): sets the symbol count (hand) */
+    virtual igResult getSymbol(int index, char* name, int nameSize, unsigned int* address, unsigned int* size, char* file, int fileSize); /* 0x5C getSymbol (hand): copies symbol index out (name, address, size, source file name); zeroes the outputs and returns D_0042B278 when out of range; provisional, body only */ /* hand */
+    virtual int findSymbolIndex(unsigned int address); /* 0x60 findSymbolIndex (hand): index of the symbol whose range holds address (hash probe through vfunc70), -1 if none; provisional, body only */ /* hand */
+    virtual igResult findSymbol(unsigned int address, char* name, int nameSize, unsigned int* symbolAddress, unsigned int* size, char* file, int fileSize, int* x); /* 0x64 findSymbol (avname9): zeroes *x, finds the symbol holding address (vfunc60) and copies it out through vfunc5C; D_0042B278 when absent */ /* hand */
+    virtual int vfunc68(const char* name, unsigned int address, int size, const char* file); /* 0x68 index of the symbol at address (vfunc60), else adds it through vfunc6C */ /* hand (int size: both bodies store it into an int record) */
+    virtual int vfunc6C(const char* name, unsigned int address, int size, const char* file); /* 0x6C appends a symbol record (name index, address, size, file index), returns its index */ /* hand (int size: both bodies store it into an int record) */
+    virtual int vfunc70(unsigned int address); /* 0x70 hash index of an address (hand) */
+    virtual bool vfunc74(unsigned int address, unsigned int size, int index); /* 0x74 add: stores index in the first empty bucket from vfunc70(address), rehashes through vfunc78 when the probe fails; size unused */ /* hand */
+    virtual void vfunc78(int capacity); /* 0x78 rehash with a capacity, as igLocationTable's */ /* hand */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
     unsigned int _lowAddress; /* 0x10 igUnsignedIntMetaField */
     unsigned int _highAddress; /* 0x14 igUnsignedIntMetaField */
     unsigned int _hashIncrement; /* 0x18 igUnsignedIntMetaField */
-    igRef<igUnsignedIntListNoClean> _symbols; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igIntListNoClean> _hashIndex; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringTable> _symbolNames; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igStringTable> _sourceFileNames; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igUnsignedIntListNoClean> _symbols; /* 0x1C igObjectRefMetaField (hand: counted reference) */
+    igRef<igIntListNoClean> _hashIndex; /* 0x20 igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringTable> _symbolNames; /* 0x24 igObjectRefMetaField (hand: counted reference) */
+    igRef<igStringTable> _sourceFileNames; /* 0x28 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

@@ -18,9 +18,9 @@ public:
         APPLICATION_BASE = 2,
     };
     IG_DECLARE_META(igPluginRepository)
-    igStringRef _location; /* 0x0C igStringMetaField (hand: twins1, counted string) */
+    igStringRef _location; /* 0x0C igStringMetaField (hand: counted string) */
     LOCATION_TYPE _locationType; /* 0x10 igEnumMetaField enum LOCATION_TYPE */
-    /* hand: alch160. The location store in func_00164300 (sig13 ruling). */
+    /* hand. The location store in func_00164300 (sig13 ruling). */
     void setLocation(const char* location) { _location = location; }
 };
 

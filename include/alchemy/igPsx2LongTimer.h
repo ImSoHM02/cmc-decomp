@@ -16,8 +16,8 @@
 class igPsx2LongTimer : public igLongTimer {
 public:
     IG_DECLARE_META(igPsx2LongTimer)
-    virtual long getResolution(); /* 0x58 override; signature from igTimer */ /* hand: alch10 */
-    virtual long getCurrentTime(); /* 0x8C */ /* hand: alch20 */
+    virtual long getResolution(); /* 0x58 override; signature from igTimer */ /* hand */
+    virtual long getCurrentTime(); /* 0x8C */ /* hand */
 };
 
 #endif

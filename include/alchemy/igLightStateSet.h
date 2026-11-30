@@ -15,9 +15,9 @@ class igLightStateAttrList;
 class igLightStateSet : public igGroup {
 public:
     IG_DECLARE_META(igLightStateSet)
-    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
-    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
-    igRef<igLightStateAttrList> _lightEnables; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
+    virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand */
+    igRef<igLightStateAttrList> _lightEnables; /* 0x20 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

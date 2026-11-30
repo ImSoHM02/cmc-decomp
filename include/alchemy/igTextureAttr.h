@@ -22,20 +22,20 @@ class igVisualContext;
 class igTextureAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureAttr)
-    igImage* getImage(int level); /* 0x113E80: _image for level 0, else a mipmap */ /* hand: alch5 */
-    virtual void readFilePostProcess(); /* 0x40 */ /* hand: alch5 */
-    virtual void destruct(); /* 0x2C */ /* hand: alch5 */
-    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
-    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    igImage* getImage(int level); /* 0x113E80: _image for level 0, else a mipmap */ /* hand */
+    virtual void readFilePostProcess(); /* 0x40 */ /* hand */
+    virtual void destruct(); /* 0x2C */ /* hand */
+    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
     virtual void releaseContextData(); /* 0x68 placeholder, signature unknown */
-    virtual void setMagFilter(IG_GFX_TEXTURE_FILTER arg); /* 0x78 */ /* hand: alch12 */
-    virtual void setMinFilter(IG_GFX_TEXTURE_FILTER arg); /* 0x7C */ /* hand: alch12 */
-    virtual void setWrapS(IG_GFX_TEXTURE_WRAP arg); /* 0x80 */ /* hand: alch12 */
-    virtual void setWrapT(IG_GFX_TEXTURE_WRAP arg); /* 0x84 */ /* hand: alch12 */
-    virtual void vfunc88(igVisualContext* vc); /* 0x88: _vc = vc */ /* hand: alch54 */
-    virtual char* vfunc8C(int unused, igMemoryPool* pool); /* 0x8C: sprintf description of the attr, copied into pool (g_default_mem_pool when NULL); unused never read, the one caller passes 1 */ /* hand: alch175 */
-    virtual int vfunc90(const char* name); /* 0x90 parses name with sscanf (9 fields) and compares them with the image; nonzero when they match */ /* hand: rename15 */
-    igRef<igVisualContext> _vc; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual void setMagFilter(IG_GFX_TEXTURE_FILTER arg); /* 0x78 */ /* hand */
+    virtual void setMinFilter(IG_GFX_TEXTURE_FILTER arg); /* 0x7C */ /* hand */
+    virtual void setWrapS(IG_GFX_TEXTURE_WRAP arg); /* 0x80 */ /* hand */
+    virtual void setWrapT(IG_GFX_TEXTURE_WRAP arg); /* 0x84 */ /* hand */
+    virtual void vfunc88(igVisualContext* vc); /* 0x88: _vc = vc */ /* hand */
+    virtual char* vfunc8C(int unused, igMemoryPool* pool); /* 0x8C: sprintf description of the attr, copied into pool (g_default_mem_pool when NULL); unused never read, the one caller passes 1 */ /* hand */
+    virtual int vfunc90(const char* name); /* 0x90 parses name with sscanf (9 fields) and compares them with the image; nonzero when they match */ /* hand */
+    igRef<igVisualContext> _vc; /* 0x0C igObjectRefMetaField (hand: counted reference) */
     unsigned int _bColor; /* 0x10 igUnsignedIntMetaField */
     IG_GFX_TEXTURE_FILTER _magFilter; /* 0x14 igEnumMetaField enum IG_GFX_TEXTURE_FILTER */
     IG_GFX_TEXTURE_FILTER _minFilter; /* 0x18 igEnumMetaField enum IG_GFX_TEXTURE_FILTER */
@@ -44,11 +44,11 @@ public:
     int _texId; /* 0x24 igIntMetaField */
     IG_GFX_TEXTURE_MODE _mipmapMode; /* 0x28 igEnumMetaField enum IG_GFX_TEXTURE_MODE */
     IG_GFX_TEXTURE_SOURCE _source; /* 0x2C igEnumMetaField enum IG_GFX_TEXTURE_SOURCE */
-    igRef<igImage> _image; /* 0x30 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igImage> _image; /* 0x30 igObjectRefMetaField (hand: counted reference) */
     bool _paging; /* 0x34 igBoolMetaField */
-    igRef<igTextureUnloadAttr> _tu; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igTextureUnloadAttr> _tu; /* 0x38 igObjectRefMetaField (hand: counted reference) */
     int _imageCount; /* 0x3C igIntMetaField */
-    igRef<igImageMipMapList> _imageMipMaps; /* 0x40 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igImageMipMapList> _imageMipMaps; /* 0x40 igObjectRefMetaField (hand: counted reference) */
     void* _videoBuffer; /* 0x44 igRawRefMetaField */
 };
 

@@ -15,10 +15,10 @@ class igProperty;
 class igHashedUserInfo : public igUserInfo {
 public:
     IG_DECLARE_META(igHashedUserInfo)
-    virtual igProperty* vfunc8C(igPropertyKey* key); /* 0x8C */ /* hand: sig12, binary search of _propertyList with _searchProperty as the probe; signature from the body only (no caller found) */
-    virtual igResult vfunc90(igPropertyKey* key); /* 0x90 */ /* hand: sig12, the same search, then removes the hit (D_0042B278 when absent); body only */
-    virtual igResult vfunc94(igProperty* property); /* 0x94 */ /* hand: sig12, inserts at the sorted position unless an equal key is there; body only */
-    igRef<igProperty> _searchProperty; /* 0x24 igObjectRefMetaField (hand: twins1, counted reference) */
+    virtual igProperty* vfunc8C(igPropertyKey* key); /* 0x8C */ /* hand: binary search of _propertyList with _searchProperty as the probe; signature from the body only (no caller found) */
+    virtual igResult vfunc90(igPropertyKey* key); /* 0x90 */ /* hand: the same search, then removes the hit (D_0042B278 when absent); body only */
+    virtual igResult vfunc94(igProperty* property); /* 0x94 */ /* hand: inserts at the sorted position unless an equal key is there; body only */
+    igRef<igProperty> _searchProperty; /* 0x24 igObjectRefMetaField (hand: counted reference) */
 };
 
 #endif

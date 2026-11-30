@@ -13,13 +13,13 @@
 class __internalObjectList : public igObject {
 public:
     IG_DECLARE_META(__internalObjectList)
-    virtual void tearDown(); /* 24: func_0014CBC0 (vtab2) */
-    virtual void clean(); /* 44: func_0014CF40 (vtab2) */
-    __internalObjectList(); /* 0x124F90, out of line (hand: twins1) */
-    __internalObjectList(igMetaObject* meta, int flag); /* 0x14CB60 (hand: alch13) */
+    virtual void tearDown(); /* 24: func_0014CBC0 (hand) */
+    virtual void clean(); /* 44: func_0014CF40 (hand) */
+    __internalObjectList(); /* 0x124F90, out of line (hand) */
+    __internalObjectList(igMetaObject* meta, int flag); /* 0x14CB60 (hand) */
     igObject** _data; /* 0x08 igMemoryRefMetaField of igObjectRefMetaField */
     int _count; /* 0x0C igIntMetaField */
-    /* hand: alch3. Index of an object in the list, -1 if absent (inlined in the typed lists'
+    /* hand. Index of an object in the list, -1 if absent (inlined in the typed lists'
        arkRegisterFields, alchemy_238790). */
     int indexOf(igObject* object) {
         igObject** data = _data;

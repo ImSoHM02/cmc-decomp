@@ -6,10 +6,10 @@
 #include "alchemy/igObject.h"
 
 class igVertexArray;
-class igGeometryAttr; /* hand: alch126 */
-class igIndexArray; /* hand: alch126 */
-class igGeometry; /* hand: sig12 */
-class igUnsignedIntList; /* hand: rename39 */
+class igGeometryAttr; /* hand */
+class igIndexArray; /* hand */
+class igGeometry; /* hand */
+class igUnsignedIntList; /* hand */
 
 /* igVertexArrayHelper: meta 0x004727B8, size 0x8, registered by func_001DDD10.
    vtable 0x00468DB0 (43 slots; from factory + getMeta slot).
@@ -25,30 +25,30 @@ class igUnsignedIntList; /* hand: rename39 */
 class igVertexArrayHelper : public igObject {
 public:
     IG_DECLARE_META(igVertexArrayHelper)
-    virtual void vfunc54(igGeometry* geometry, int limit); /* 0x54 splits geometry's non-indexed triangle-strip attributes into triangle attributes through slots 0x68 and 0x5C (alch391) */ /* hand: alch14, rename39 */
-    virtual void vfunc58(igGeometry* geometry); /* 0x58 slot 0x54 with no limit */ /* hand: alch14, rename39 */
-    virtual void vfunc5C(igGeometryAttr* attr, igUnsignedIntList* list); /* 0x5C rebuilds attr's vertex array without the strips in list (alch391) */ /* hand: rename39 */
+    virtual void vfunc54(igGeometry* geometry, int limit); /* 0x54 splits geometry's non-indexed triangle-strip attributes into triangle attributes through slots 0x68 and 0x5C (hand) */ /* hand */
+    virtual void vfunc58(igGeometry* geometry); /* 0x58 slot 0x54 with no limit */ /* hand */
+    virtual void vfunc5C(igGeometryAttr* attr, igUnsignedIntList* list); /* 0x5C rebuilds attr's vertex array without the strips in list (hand) */ /* hand */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
-    virtual void vfunc64(igVertexArray* src, igVertexArray* dst, int srcIndex, int dstIndex, unsigned int* format); /* 0x64 hand: alch79, forwards to func_001A7020 */
-    virtual void vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr, igUnsignedIntList* list); /* 0x68 copies attr's strips in list into newAttr as triangles (alch391) */ /* hand: rename39 */
-    virtual void vfunc6C(igGeometryAttr* src, igGeometryAttr* dst, igUnsignedIntList* list); /* 0x6C appends src's triangles (those list names, or all) to dst (alch466) */ /* hand: sig10, from the vfuncA8 call; the body reads a1-a3; list: rename42 (0x98 passes an igUnsignedIntList, 0xA8 and 0x70 pass 0) */
-    virtual void vfunc70(igGeometry* geometry); /* 0x70 merges geometry's non-indexed triangle attributes of one vertex format through slot 0x6C (tests igGeometry's meta) */ /* hand: rename42 */
-    virtual void vfunc74(igGeometryAttr* attr); /* 0x74 */ /* hand: sig12, provisional (body only): reads attr->_vertexArray and _indexArray */
-    virtual void vfunc78(igGeometry* geometry); /* 0x78 */ /* hand: sig12, provisional (body only, no caller found): slot 0x74 on each igGeometryAttr in geometry->_attributes */
-    virtual void vfunc7C(igGeometryAttr* attr, unsigned int* format, unsigned int* other); /* 0x7C rebuilds attr's vertex array in a format merged from its own, other and format (func_001AE0F0, func_001AE030), copying each vertex through slot 0x64 */ /* hand: rename38 */
-    virtual bool vfunc80(unsigned int* format, unsigned int* other); /* 0x80 */ /* hand: alch161, provisional (body only, no caller found): true when other has every component of format (flag bits 1/2/4, counts not smaller) */
-    virtual void vfunc84(igVertexArray* source, igRef<igVertexArray>* vertices, igRef<igIndexArray>* indices); /* 0x84 */ /* hand: alch161, from the vfunc88 call: builds an indexed copy of source */
-    virtual void vfunc88(igGeometry* geometry); /* 0x88 */ /* hand: alch161, provisional (body only, no caller found): slot 0x84 on each non-indexed igGeometryAttr of geometry->_attributes */
-    virtual void vfunc8C(igGeometryAttr* attr, igRef<igGeometryAttr>* result); /* 0x8C sets result to attr, or to a rebuilt attr when attr has more than one primitive */ /* hand: rename43 (INCLUDE_ASM on func_00230700: the mangled name holds '<') */
-    virtual void vfunc90(igGeometryAttr* attr); /* 0x90: rebuilds attr's triangle vertex array with per-triangle normals */ /* hand: rename34 */
-    virtual igGeometryAttr* vfunc94(igGeometryAttr* attr, float length, float angle); /* 0x94 returns a new line attr built from attr's normals (length scales them; angle in degrees, unused when negative) or NULL */ /* hand: rename42 */
-    virtual void vfunc98(igGeometryAttr* attr, unsigned int index, float t0, float t1, float t2); /* 0x98 splits triangle index / 3 at t0, t1, t2 along its edges through slots 0x6C, 0xA8 and 0x9C */ /* hand: rename42 */
-    virtual void vfunc9C(igVertexArray* src, igVertexArray* dst, int index0, int index1, int dstIndex, unsigned int* format, float t); /* 0x9C interpolates src vertices index0 and index1 by t into dst's dstIndex, per format component */ /* hand: rename38 */
-    virtual void vfuncA0(igGeometry* geometry); /* 0xA0 */ /* hand: alch163, provisional (body only, no caller found): slot 0xA4 on each indexed triangle igGeometryAttr of geometry->_attributes */
-    virtual void vfuncA4(igGeometryAttr* attr); /* 0xA4: indexed triangles at offset 0: vfuncB0 on the indices, then attr->vfunc94 */ /* hand: alch126 */
-    virtual void vfuncA8(igGeometryAttr* source, int count); /* 0xA8 */ /* hand: sig10, creates a triangle igGeometryAttr of count triangles in the format of source and hands both to slot 0x6C */
-    virtual void vfuncAC(igGeometryAttr* attr, int unit); /* 0xAC works on attr's texture coordinates of unit (compared with the format's coordinate count) */ /* hand: rename42 */
-    virtual void vfuncB0(igIndexArray* indices); /* 0xB0 */ /* hand: alch126 */
+    virtual void vfunc64(igVertexArray* src, igVertexArray* dst, int srcIndex, int dstIndex, unsigned int* format); /* 0x64 hand: forwards to func_001A7020 */
+    virtual void vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr, igUnsignedIntList* list); /* 0x68 copies attr's strips in list into newAttr as triangles (hand) */ /* hand */
+    virtual void vfunc6C(igGeometryAttr* src, igGeometryAttr* dst, igUnsignedIntList* list); /* 0x6C appends src's triangles (those list names, or all) to dst (hand) */ /* hand: from the vfuncA8 call; the body reads a1-a3; list: rename42 (0x98 passes an igUnsignedIntList, 0xA8 and 0x70 pass 0) */
+    virtual void vfunc70(igGeometry* geometry); /* 0x70 merges geometry's non-indexed triangle attributes of one vertex format through slot 0x6C (tests igGeometry's meta) */ /* hand */
+    virtual void vfunc74(igGeometryAttr* attr); /* 0x74 */ /* hand: provisional (body only): reads attr->_vertexArray and _indexArray */
+    virtual void vfunc78(igGeometry* geometry); /* 0x78 */ /* hand: provisional (body only, no caller found): slot 0x74 on each igGeometryAttr in geometry->_attributes */
+    virtual void vfunc7C(igGeometryAttr* attr, unsigned int* format, unsigned int* other); /* 0x7C rebuilds attr's vertex array in a format merged from its own, other and format (func_001AE0F0, func_001AE030), copying each vertex through slot 0x64 */ /* hand */
+    virtual bool vfunc80(unsigned int* format, unsigned int* other); /* 0x80 */ /* hand: provisional (body only, no caller found): true when other has every component of format (flag bits 1/2/4, counts not smaller) */
+    virtual void vfunc84(igVertexArray* source, igRef<igVertexArray>* vertices, igRef<igIndexArray>* indices); /* 0x84 */ /* hand: from the vfunc88 call: builds an indexed copy of source */
+    virtual void vfunc88(igGeometry* geometry); /* 0x88 */ /* hand: provisional (body only, no caller found): slot 0x84 on each non-indexed igGeometryAttr of geometry->_attributes */
+    virtual void vfunc8C(igGeometryAttr* attr, igRef<igGeometryAttr>* result); /* 0x8C sets result to attr, or to a rebuilt attr when attr has more than one primitive */ /* hand (INCLUDE_ASM on func_00230700: the mangled name holds '<') */
+    virtual void vfunc90(igGeometryAttr* attr); /* 0x90: rebuilds attr's triangle vertex array with per-triangle normals */ /* hand */
+    virtual igGeometryAttr* vfunc94(igGeometryAttr* attr, float length, float angle); /* 0x94 returns a new line attr built from attr's normals (length scales them; angle in degrees, unused when negative) or NULL */ /* hand */
+    virtual void vfunc98(igGeometryAttr* attr, unsigned int index, float t0, float t1, float t2); /* 0x98 splits triangle index / 3 at t0, t1, t2 along its edges through slots 0x6C, 0xA8 and 0x9C */ /* hand */
+    virtual void vfunc9C(igVertexArray* src, igVertexArray* dst, int index0, int index1, int dstIndex, unsigned int* format, float t); /* 0x9C interpolates src vertices index0 and index1 by t into dst's dstIndex, per format component */ /* hand */
+    virtual void vfuncA0(igGeometry* geometry); /* 0xA0 */ /* hand: provisional (body only, no caller found): slot 0xA4 on each indexed triangle igGeometryAttr of geometry->_attributes */
+    virtual void vfuncA4(igGeometryAttr* attr); /* 0xA4: indexed triangles at offset 0: vfuncB0 on the indices, then attr->vfunc94 */ /* hand */
+    virtual void vfuncA8(igGeometryAttr* source, int count); /* 0xA8 */ /* hand: creates a triangle igGeometryAttr of count triangles in the format of source and hands both to slot 0x6C */
+    virtual void vfuncAC(igGeometryAttr* attr, int unit); /* 0xAC works on attr's texture coordinates of unit (compared with the format's coordinate count) */ /* hand */
+    virtual void vfuncB0(igIndexArray* indices); /* 0xB0 */ /* hand */
 };
 
 #endif

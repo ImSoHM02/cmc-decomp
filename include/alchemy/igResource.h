@@ -4,7 +4,7 @@
 
 #include "alchemy/igTypes.h"
 #include "alchemy/igObject.h"
-#include "alchemy/igMemoryPool.h" /* hand: sig31 */
+#include "alchemy/igMemoryPool.h" /* hand */
 
 class igDirectory;
 class igDirectoryList;
@@ -22,26 +22,26 @@ class igThread;
 class igResource : public igObject {
 public:
     IG_DECLARE_META(igResource)
-    virtual void destruct(); /* 2C: func_00168670 (vtab1) */
-    igRef<igDirectory> _imageDirectory; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igDirectoryList> _directoryList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
-    igStringRef _relativeFilePath; /* 0x10 igStringMetaField (hand: twins1, counted string) */
-    igStringRef _absoluteFilePath; /* 0x14 igStringMetaField (hand: twins1, counted string) */
+    virtual void destruct(); /* 2C: func_00168670 (hand) */
+    igRef<igDirectory> _imageDirectory; /* 0x08 igObjectRefMetaField (hand: counted reference) */
+    igRef<igDirectoryList> _directoryList; /* 0x0C igObjectRefMetaField (hand: counted reference) */
+    igStringRef _relativeFilePath; /* 0x10 igStringMetaField (hand: counted string) */
+    igStringRef _absoluteFilePath; /* 0x14 igStringMetaField (hand: counted string) */
     bool _asyncLoadState; /* 0x18 igBoolMetaField */
-    igRef<igQueue> _loadQueue; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igThread> _loadThread; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igQueue> _loadQueue; /* 0x1C igObjectRefMetaField (hand: counted reference) */
+    igRef<igThread> _loadThread; /* 0x20 igObjectRefMetaField (hand: counted reference) */
     bool _autoCompatibility; /* 0x24 igBoolMetaField */
-    igRef<igStringObjList> _alignmentStrings; /* 0x28 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igIntList> _alignmentValues; /* 0x2C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igStringObjList> _alignmentStrings; /* 0x28 igObjectRefMetaField (hand: counted reference) */
+    igRef<igIntList> _alignmentValues; /* 0x2C igObjectRefMetaField (hand: counted reference) */
     bool _postProcessAsyncronousFilesState; /* 0x30 igBoolMetaField */
-    igRef<igMemoryPool> _temporaryMemoryPool; /* 0x34 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igMemoryPool> _dataMemoryPool; /* 0x38 igObjectRefMetaField (hand: twins1, counted reference) */
-    igRef<igMemoryPool> _objectMemoryPool; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
+    igRef<igMemoryPool> _temporaryMemoryPool; /* 0x34 igObjectRefMetaField (hand: counted reference) */
+    igRef<igMemoryPool> _dataMemoryPool; /* 0x38 igObjectRefMetaField (hand: counted reference) */
+    igRef<igMemoryPool> _objectMemoryPool; /* 0x3C igObjectRefMetaField (hand: counted reference) */
     bool _IGBSharingState; /* 0x40 igBoolMetaField */
     int _IGBChunkSize; /* 0x44 igIntMetaField */
-    /* hand: sig31. Pool setters as the game inlines them (mem_pools_init, mem_set_resource_pool): the
+    /* hand. Pool setters as the game inlines them (mem_pools_init, mem_set_resource_pool): the
        object is the base of every access (an igRef assignment addresses the member instead). */
-    void setTemporaryMemoryPool(igMemoryPool* pool) { /* hand: sig31 */
+    void setTemporaryMemoryPool(igMemoryPool* pool) { /* hand */
         if (pool) {
             igObjectRef::addRef(pool);
         }
@@ -50,7 +50,7 @@ public:
         }
         _temporaryMemoryPool._ptr = pool;
     }
-    void setDataMemoryPool(igMemoryPool* pool) { /* hand: sig31 */
+    void setDataMemoryPool(igMemoryPool* pool) { /* hand */
         if (pool) {
             igObjectRef::addRef(pool);
         }
@@ -59,7 +59,7 @@ public:
         }
         _dataMemoryPool._ptr = pool;
     }
-    void setObjectMemoryPool(igMemoryPool* pool) { /* hand: sig31 */
+    void setObjectMemoryPool(igMemoryPool* pool) { /* hand */
         if (pool) {
             igObjectRef::addRef(pool);
         }
@@ -70,7 +70,7 @@ public:
     }
 };
 
-/* hand: sig31. The resource manager (0x470910): file and directory lookups, the alignment
+/* hand. The resource manager (0x470910): file and directory lookups, the alignment
    tables and the pools new files load into. */
 extern "C" igResource* D_00470910;
 

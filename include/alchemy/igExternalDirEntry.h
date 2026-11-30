@@ -14,16 +14,16 @@
 class igExternalDirEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igExternalDirEntry)
-    virtual void setRef(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand: toolsfix6 */
-    virtual bool vfunc9C(void* userLoadFunction); /* 0x9C: the file's _userLoadFunction, called with this (hand: alch225); returns 1/0 (alch355) */
-    virtual bool vfuncA0(void* load); /* 0xA0 */ /* hand: alch274, returns sltu/1 (bool); takes the user load function (alch351, rename31) */
-    virtual void vfunc6C(igIGBFile* file); /* 6C: func_001453C0 (vtab2; file argument alch133) */
-    virtual void destruct(); /* 2C: func_00145A00 (vtab2) */
-    virtual void construct(); /* 28: func_001459D0 (vtab2) */
-    igStringRef _directoryName; /* 0x1C igStringMetaField (hand: twins1, counted string) */
-    igStringRef _entryName; /* 0x20 igStringMetaField (hand: twins1, counted string) */
+    virtual void setRef(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand */
+    virtual bool vfunc9C(void* userLoadFunction); /* 0x9C: the file's _userLoadFunction, called with this (hand); returns 1/0 */
+    virtual bool vfuncA0(void* load); /* 0xA0 */ /* hand: returns sltu/1 (bool); takes the user load function */
+    virtual void vfunc6C(igIGBFile* file); /* 6C: func_001453C0 (hand; file argument alch133) */
+    virtual void destruct(); /* 2C: func_00145A00 (hand) */
+    virtual void construct(); /* 28: func_001459D0 (hand) */
+    igStringRef _directoryName; /* 0x1C igStringMetaField (hand: counted string) */
+    igStringRef _entryName; /* 0x20 igStringMetaField (hand: counted string) */
     int _entryIndex; /* 0x24 igIntMetaField */
-    igStringRef _externalFilePath; /* 0x28 igStringMetaField (hand: twins1, counted string) */
+    igStringRef _externalFilePath; /* 0x28 igStringMetaField (hand: counted string) */
 };
 
 #endif

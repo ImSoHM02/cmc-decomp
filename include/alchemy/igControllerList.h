@@ -4,7 +4,7 @@
 
 #include "alchemy/igTypes.h"
 #include "alchemy/igObjectList.h"
-#include "alchemy/igController.h" /* hand: alch4 */
+#include "alchemy/igController.h" /* hand */
 
 /* igControllerList: meta 0x00470CF8, size 0x14, registered by func_0018DE10.
    vtable 0x00464BA0 (21 slots; from factory + getMeta slot).
@@ -12,9 +12,9 @@
    Slots this class sets (offset: function):
      0x50: func_00191120
 */
-class igControllerList : public igTObjectList<igController> { /* hand: alch4 */
+class igControllerList : public igTObjectList<igController> { /* hand */
 public:
-    IG_DECLARE_META(igControllerList) /* hand edit, alch1 */
+    IG_DECLARE_META(igControllerList) /* hand edit */
 };
 
 #endif

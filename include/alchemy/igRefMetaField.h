@@ -16,20 +16,20 @@
 class igRefMetaField : public igMetaField {
 public:
     IG_DECLARE_META(igRefMetaField)
-    virtual int compare(igObject* object1, igObject* object2); /* 0xA8 */ /* hand: alch20 */
-    virtual igStringRef valueToString(void* value, int arg); /* 0xDC */ /* hand: alch20 */
-    igRefMetaField(); /* 0x11D2C0, out of line (hand: alch13) */
-    igRefMetaField(igMetaObject* meta, int flag); /* 0x1657B0 (hand: alch13) */
+    virtual int compare(igObject* object1, igObject* object2); /* 0xA8 */ /* hand */
+    virtual igStringRef valueToString(void* value, int arg); /* 0xDC */ /* hand */
+    igRefMetaField(); /* 0x11D2C0, out of line (hand) */
+    igRefMetaField(igMetaObject* meta, int flag); /* 0x1657B0 (hand) */
     virtual igMetaField* getTypeField(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short getTypeSize(); /* 0x5C override; signature from igMetaField */
     virtual int getTypeAlignment(); /* 0x64 override; signature from igMetaField */
     virtual int valueFromString(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */
-    virtual void clearReferences(igObject* object); /* 7C: func_00165120 (vtab2) */ /* hand: sig20 */
-    virtual igStringRef vfuncE0(void* value, int count, int arg, const char* separator, int width); /* E0: func_00165430 (vtab2) */ /* hand: sig20, provisional (bodies only) */
-    virtual int vfuncE4(const char* string, void* value, int count, int arg); /* E4: func_00165660 (vtab2) */ /* hand: sig20, provisional (bodies only) */
-    virtual void releaseReferences(igObject* object); /* 80: func_00165160 (vtab2) */ /* hand: sig20 */
-    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001651A0 (vtab2) */ /* hand: sig1, reads the field's data from memory, returns the size */
-    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00165250 (vtab2) */ /* hand: sig1, writes the field's data to memory, returns the size */
+    virtual void clearReferences(igObject* object); /* 7C: func_00165120 (hand) */ /* hand */
+    virtual igStringRef vfuncE0(void* value, int count, int arg, const char* separator, int width); /* E0: func_00165430 (hand) */ /* hand: provisional (bodies only) */
+    virtual int vfuncE4(const char* string, void* value, int count, int arg); /* E4: func_00165660 (hand) */ /* hand: provisional (bodies only) */
+    virtual void releaseReferences(igObject* object); /* 80: func_00165160 (hand) */ /* hand */
+    virtual int valueFromMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C4: func_001651A0 (hand) */ /* hand: reads the field's data from memory, returns the size */
+    virtual int valueToMemory(void* data, void* memory, igDirectory* directory, bool swap); /* C0: func_00165250 (hand) */ /* hand: writes the field's data to memory, returns the size */
     bool _construct; /* 0x34 igBoolMetaField */
     bool _destruct; /* 0x35 igBoolMetaField */
     unsigned char _pad36[0x2]; /* 0x36 not in the metadata */

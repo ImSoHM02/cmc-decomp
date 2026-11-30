@@ -14,10 +14,10 @@
 class igClut : public igObject {
 public:
     IG_DECLARE_META(igClut)
-    virtual void destruct(); /* 0x2C */ /* hand: alch19 */
-    virtual bool vfunc54(const char* name); /* 0x54 */ /* hand: alch85, loads by file extension */
-    virtual bool vfunc58(int format, unsigned int count, void* data); /* 0x58 configure through 0x5C, then func_0019E650 */ /* hand: alch19, rename10 */
-    virtual bool vfunc5C(int format, unsigned int count, void* data); /* 0x5C configure: format, entry count, data copied in (or zeroed) */ /* hand: alch19, rename10 */
+    virtual void destruct(); /* 0x2C */ /* hand */
+    virtual bool vfunc54(const char* name); /* 0x54 */ /* hand: loads by file extension */
+    virtual bool vfunc58(int format, unsigned int count, void* data); /* 0x58 configure through 0x5C, then func_0019E650 */ /* hand */
+    virtual bool vfunc5C(int format, unsigned int count, void* data); /* 0x5C configure: format, entry count, data copied in (or zeroed) */ /* hand */
     int _fmt; /* 0x08 igEnumMetaField */
     unsigned int _numEntries; /* 0x0C igUnsignedIntMetaField */
     int _stride; /* 0x10 igIntMetaField */

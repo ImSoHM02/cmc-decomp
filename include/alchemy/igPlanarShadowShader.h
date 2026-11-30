@@ -23,20 +23,20 @@ class igPlanarShadowShader : public igAttrSet {
 public:
     IG_DECLARE_META(igPlanarShadowShader)
     virtual void tearDown(); /* 0x24 override; signature from igGroup */
-    virtual void vfunc74(); /* 0x74 */ /* hand: alch14 */
-    virtual void vfunc94(igObject* geom, igObject* mat, igObject* blendMat); /* 0x94 */ /* hand: alch14 */
-    virtual void setUp(int arg); /* 20: func_00222B10 (vtab2) */
-    igRef<igLightList> _lights; /* 0x28 igObjectRefMetaField (hand: ctor1, counted reference) */
-    igRef<igModelViewMatrixAttrList> _mvmList; /* 0x2C igObjectRefMetaField (hand: ctor1, counted reference) */
+    virtual void vfunc74(); /* 0x74 */ /* hand */
+    virtual void vfunc94(igObject* geom, igObject* mat, igObject* blendMat); /* 0x94 */ /* hand */
+    virtual void setUp(int arg); /* 20: func_00222B10 (hand) */
+    igRef<igLightList> _lights; /* 0x28 igObjectRefMetaField (hand: counted reference) */
+    igRef<igModelViewMatrixAttrList> _mvmList; /* 0x2C igObjectRefMetaField (hand: counted reference) */
     igVec4f _shadowPlane; /* 0x30 igVec4fMetaField */
     igVec4f _shadowColor; /* 0x40 igVec4fMetaField */
-    igRef<igModelViewMatrixAttrList> _mats; /* 0x50 igObjectRefMetaField (hand: ctor1, counted reference) */
-    igRef<igGeometryList> _geoms; /* 0x54 igObjectRefMetaField (hand: ctor1, counted reference) */
-    igRef<igAttrList> _blendmats; /* 0x58 igObjectRefMetaField (hand: ctor1, counted reference) */
-    igRef<igVolume> _savedBounds; /* 0x5C igObjectRefMetaField (hand: ctor1, counted reference) */
-    igRef<igVolume> _unused; /* 0x60 igObjectRefMetaField (hand: ctor1, counted reference) */
-    igRef<igColorAttr> _shadowColorAttr; /* 0x64 igObjectRefMetaField (hand: ctor1, counted reference) */
-    igRef<igStencilStateAttr> _stencilState; /* 0x68 igObjectRefMetaField (hand: ctor1, counted reference) */
+    igRef<igModelViewMatrixAttrList> _mats; /* 0x50 igObjectRefMetaField (hand: counted reference) */
+    igRef<igGeometryList> _geoms; /* 0x54 igObjectRefMetaField (hand: counted reference) */
+    igRef<igAttrList> _blendmats; /* 0x58 igObjectRefMetaField (hand: counted reference) */
+    igRef<igVolume> _savedBounds; /* 0x5C igObjectRefMetaField (hand: counted reference) */
+    igRef<igVolume> _unused; /* 0x60 igObjectRefMetaField (hand: counted reference) */
+    igRef<igColorAttr> _shadowColorAttr; /* 0x64 igObjectRefMetaField (hand: counted reference) */
+    igRef<igStencilStateAttr> _stencilState; /* 0x68 igObjectRefMetaField (hand: counted reference) */
     bool _shadowUseBlend; /* 0x6C igBoolMetaField */
     bool _shadowUseStencil; /* 0x6D igBoolMetaField */
     unsigned char _pad6E[0x2]; /* 0x6E not in the metadata */
