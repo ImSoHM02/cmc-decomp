@@ -10101,3 +10101,19 @@ Rows of `docs/hard-functions.md` as they were before the table went back to its 
 ## typename13
 
 Types only, in game_312140: `UnkRefObject`, `UnkValueAttr`, `UnkGroupView` and `AttrSetView` gave way to igNode, igGroup, igAttrSet, igGeometryAttr, igTextureStateAttr, igTextureBindAttr and ssBlendFunctionAttr; casts go through `igDynamicCast` except `group_cast`, whose written-out check keeps the game's `beqz` (the shared inline gives `beqzl`). Nine matched functions stayed exact. Guarded scores under the real types: `attrlist_find_type` 68.37 -> 67.91, `datapump_info_move_tree` 97.50 -> 96.89, `node_link_blend_materials` 96.54 -> 97.18, `node_tree_anim_duration` 96.47 -> 97.24, `datapump_info_get_duration` 98.24 -> 98.52; equiv_check and behav_check gave no WARN or HIT on any of them.
+
+## docs6, 2026-12-01: digest lines moved word for word
+Lines moved from `docs/matching-notes.md` when it went over its 25 KB cap again, under the digest's own section headings. The digest keeps each one's opening, ending in `(log)`; items 26 and 27 were in it twice, whole and cut, and keep only their cut copies.
+
+### Known compiler differences, 2.3-991202-ra_sd
+1. **Mostly closed by `promote_cmp` (cpatch6):** narrow compares. 2.3 compared two operands of one narrow type, or a narrow operand and a fitting constant, without the integer promotions (`sltu`/`sltiu` on a `u8`/`u16`, no re-extension of a parameter); the game promotes as 2.3.3 does, and the build's compiler does too (`compiler-id.md` "Difference 1 (cpatch6)"). C fitted to 2.3's rule needs re-fitting: compare an `int` local (`s32 c = p[i];`) or parameter where a `u8`/`u16`/`s8` one gets a new `andi` or `dsll32`/`dsra32`, write `if (x)` for `if (x != 0)` on a narrow local. Left: `script_op_actors_mask_cell_id`'s second `andi 0xFFFF` (no spelling found, 2.3.3 folds it too) and the switch-bias half (a switch bias as two `addi`), not looked at.
+26. **Not a difference:** `g_battle_player` and `D_004906C0` are one object, and a load after a store into an object repeats (`script_op_actor_mark_acted`, which still misses on its loop).
+27. **Not a difference:** `D_0049D6A8` and `D_0049D6AC` are one object; a real struct gives the order (`script_op_voice_wait`).
+
+### Finding a twin: tools/similar.py
+Before writing a function from scratch, look for a matched sibling to start from (similar1):
+
+    python tools/similar.py FUNC [-n 5] [--window]     # closest matched functions of FUNC's region
+    python tools/similar.py --index                    # build/similar_index.txt, every untried or guarded game function
+
+The score is 0-100: above about 60 the best match is usually a real sibling, under 40 rarely. (log)

@@ -1,6 +1,6 @@
 # Matching notes (digest)
 
-Levers, one line each. A line ending in "(log)" was cut short to keep the digest under its cap: its full text is in `docs/matching-log.md` under the same section heading (log: docs5-notes). For other detail, grep the log for the function or phrase.
+Levers, one line each. A line ending in "(log)" was cut short to keep the digest under its cap: its full text is in `docs/matching-log.md` under the same section heading (log: docs5-notes, docs6). For other detail, grep the log for the function or phrase.
 
 Compiler, SDK and tool behaviour, by tool: `docs/toolchain.md`.
 
@@ -35,7 +35,7 @@ Flags per region and file: the box at the top of `docs/compiler-id.md` ... (log)
 - Game inline setting: the default; `level=2..8` give the same objects, others lose functions ... (log)
 
 ### Known compiler differences, 2.3-991202-ra_sd
-1. **Mostly closed by `promote_cmp` (cpatch6):** narrow compares. 2.3 compared two operands of one narrow type, or a narrow operand and a fitting constant, without the integer promotions (`sltu`/`sltiu` on a `u8`/`u16`, no re-extension of a parameter); the game promotes as 2.3.3 does, and the build's compiler does too (`compiler-id.md` "Difference 1 (cpatch6)"). C fitted to 2.3's rule needs re-fitting: compare an `int` local (`s32 c = p[i];`) or parameter where a `u8`/`u16`/`s8` one gets a new `andi` or `dsll32`/`dsra32`, write `if (x)` for `if (x != 0)` on a narrow local. Left: `script_op_actors_mask_cell_id`'s second `andi 0xFFFF` (no spelling found, 2.3.3 folds it too) and the switch-bias half (a switch bias as two `addi`), not looked at.
+1. **Mostly closed by `promote_cmp` (cpatch6):** narrow compares. (log)
 No C spelling gives these: a function missing only on them goes `NonMatching` ... (log)
 1. **Mostly closed by `promote_cmp`:** narrow compares. 2.3 compared two operands of one ... (log)
 2. **Closed by `usefloatacc`:** float multiply-add, 2.3 `mula.s`/`madda.s`, the game `mul.s` ... (log)
@@ -56,8 +56,6 @@ No C spelling gives these: a function missing only on them goes `NonMatching` ..
 17. Recursion inlined 5-6 levels (`layer2d_unit_world_matrix`, `layer2d_unit_changed`) ... (log)
 18. `a || b` as a value: `sltu; bnel; andi 0xFF` per operand. (log)
 19. The original instruction kept after a branch-likely slot fill (`sprite_record_get_corners`).
-26. **Not a difference:** `g_battle_player` and `D_004906C0` are one object, and a load after a store into an object repeats (`script_op_actor_mark_acted`, which still misses on its loop).
-27. **Not a difference:** `D_0049D6A8` and `D_0049D6AC` are one object; a real struct gives the order (`script_op_voice_wait`).
 20. A loaded byte zero-extended to 64 bits (`dsll32`/`dsrl32 0`) before use ... (log)
 21. `nop`s after `mtc1` and between `div.s` and a call ... (log)
 22. The second pipeline: `div1`/`mflo1` (`script_op_obj_fit_window`) ... (log)
@@ -318,9 +316,4 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 - **stdarg:** `include/stdarg.h`: `va_list` is `char*` ... (log)
 
 ### Finding a twin: tools/similar.py
-Before writing a function from scratch, look for a matched sibling to start from (similar1):
-
-    python tools/similar.py FUNC [-n 5] [--window]     # closest matched functions of FUNC's region
-    python tools/similar.py --index                    # build/similar_index.txt, every untried or guarded game function
-
-The score is 0-100: above about 60 the best match is usually a real sibling, under 40 rarely. (log)
+Before writing a function from scratch, look for a matched sibling to start from: `python tools/similar.py FUNC`. (log)
