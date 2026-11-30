@@ -448,9 +448,10 @@ s32 script_op_side_exp_commit(void) {
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: the first live actor of this side's sixteen with 100 experience or more
- * becomes g_board_marker.selectedActor and the script goes on; with none it jumps by the operand
- * (hard-functions.md: the offset and actor registers swap). */
+/* Script opcode: the first live actor of this side's sixteen with 100 experience or more, which
+ * is a level's worth (script_op_exp_level_up), becomes g_board_marker.selectedActor and the
+ * script goes on; with none it jumps by the operand (hard-functions.md: the offset and actor
+ * registers swap). */
 extern "C" s32 script_op_424660_13(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 start = 0;

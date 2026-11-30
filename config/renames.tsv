@@ -6483,3 +6483,4 @@ script_op_459710_6	script_op_nop_459710_6	function	bigname18	REASONED; whole bod
 script_op_459710_7	script_op_nop_459710_7	function	bigname18	REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 7 of jtbl_00459710, called by func_0038C100 (ruling read18)
 script_op_459710_8	script_op_nop_459710_8	function	bigname18	REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 8 of jtbl_00459710, called by func_0038C100 (ruling read18)
 script_op_459710_9	script_op_nop_459710_9	function	bigname18	REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 9 of jtbl_00459710, called by func_0038C100 (ruling read18)
+script_op_424660_13	script_op_select_actor_to_level_up	function	bigname18	REASONED; selects the first live actor of the turn side with info exp >= 100, the amount script_op_exp_level_up turns into one level, and jumps when there is none
