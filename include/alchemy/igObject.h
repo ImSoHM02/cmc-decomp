@@ -27,7 +27,7 @@ public:
     virtual void vfunc14(igObject* source); /* 0x14 empty; func_001605A0 (shallow copy) calls it with the source after the fields */ /* hand */
     virtual bool vfunc18(igObject* other); /* 0x18 returns true; func_00160650 ends with it after comparing the fields (hand) */
     virtual bool vfunc1C(igObject* other); /* 0x1C returns true; func_00160750 ends with it after comparing the fields (hand) */
-    /* Life-cycle hooks (avname2): func_0015EF40 builds a new object in the order 0x08(1), 0x28,
+    /* Life-cycle hooks: func_0015EF40 builds a new object in the order 0x08(1), 0x28,
        0x20(0); ig_object_release undoes it in the mirror order 0x24, 0x2C, 0x0C, and the
        overrides pair up the same way (igVisualContext joins its list in 0x20 and leaves it in
        0x24, igMemoryPool registers in 0x28 and unregisters in 0x2C, igThread allocates its
@@ -43,9 +43,9 @@ public:
     virtual void writeFilePreProcess(); /* 0x38 writeFilePreProcess (hand): run on an object added to an IGB file when the directory's _autoWriteFilePreProcessState is set */
     virtual void readObjectPostProcess(); /* 0x3C readObjectPostProcess (hand): run at the end of func_0015FD50 and func_00160060, once the object's fields are read */
     virtual void readFilePostProcess(); /* 0x40 readFilePostProcess (hand): run on each object of a read IGB file by the file's post-process (igIGBFile 0x70, func_0014BCF0, igObjectDirEntry 0x84), which the file's _readFilePostProcessedState and _autoReadFilePostProcessState gate; overrides derive state from the read fields */
-    virtual void clean(); /* 0x44 clean (avname3): the one slot the *ListNoClean classes override (empty); igTDataList trims its storage to the count; run before a copy, a dump, a write and the release */
+    virtual void clean(); /* 0x44 clean: the one slot the *ListNoClean classes override (empty); igTDataList trims its storage to the count; run before a copy, a dump, a write and the release */
     virtual void vfunc48(igMetaObject* meta); /* 0x48 called with a class _Meta like 0x4C (igVertexArray1_1::reconfigure on the new array and on this); no override reads it */ /* hand */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: overrides compare meta with a class _Meta; avname7: a fix-up after a read, given the meta the data was read as when that meta has an abstract proxy (func_0013C390, func_0015F110); the 1_5 classes move fields of the older class they replace (igTimeTransform, igGeometryAttr, igTransformSequence), igPsx2Image and igPsx2VertexArray1_1 convert to the GS alpha range. No name in the binary: left unnamed */
+    virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: overrides compare meta with a class _Meta; a fix-up after a read, given the meta the data was read as when that meta has an abstract proxy (func_0013C390, func_0015F110); the 1_5 classes move fields of the older class they replace (igTimeTransform, igGeometryAttr, igTransformSequence), igPsx2Image and igPsx2VertexArray1_1 convert to the GS alpha range. No name in the binary: left unnamed */
     virtual igMetaObject* getMeta(); /* 0x50 */
     /* hand. True when the object's class is exactly meta (not a subclass); the argument is
        evaluated before the getMeta call, as in func_0022EA60. */
@@ -80,13 +80,13 @@ public:
     };
 };
 
-/* Hand edits below (lane alch1). */
+/* Hand edits below. */
 
 /* Frees an object whose reference count dropped to zero (0x15F5D0, name unknown). */
 extern "C" void ig_object_release(igObject* object);
 
-/* hand. Empty tag of igRef's taking constructor (alch2's proposal; passed explicitly
-   since igref1). */
+/* hand. Empty tag of igRef's taking constructor passed explicitly
+   at each take-over site. */
 struct igTakeReference {};
 /* hand. A declared tag object, as std::nothrow: passing it to igRef's taking constructor
    copies no byte under 3.0b52 (an empty struct), so it is never defined or referenced. The
@@ -98,10 +98,10 @@ extern const igTakeReference igTakeOver;
 /* Counted reference to an igObject, for Alchemy and the game alike. Every use is inlined: the
    copy adds one to the count at +4, the destructor takes one off and frees the object when the
    low 23 bits reach zero (dsll32/dsrl32 by 9).
-   The count changes through static helpers that take the object as an argument (unify1, after
-   game2): with them one class gives both destructor shapes the binary has. A temporary whose
+   The count changes through static helpers that take the object as an argument;
+   with them one class gives both destructor shapes the binary has. A temporary whose
    address escaped (the register routine's result in every registration function) re-reads the
-   pointer before the call; a local keeps it in a register (alch1's arkRegister copies,
+   pointer before the call; a local keeps it in a register (the arkRegister copies,
    resetFields__13ParticleTimerFb). A destructor reading _ptr itself re-reads both under 2.3, and caching _ptr in
    a local caches both. The extra inline level needs -inline level=4 for an Alchemy destructor
    chain (instantiateVtable: class, member igRef, release). */
@@ -115,7 +115,7 @@ public:
        - igRef(T*, igTakeReference) takes over a reference the callee already holds: a local
          set from a creating call (instantiateFromPool, func_0011A840, ig_common_traversal_instantiate_from_pool) is never
          counted. Under 3.0b52 the empty tag is the zero byte Alchemy stores to a stack
-         temporary in that call's delay slot (alch2, alchfix1; 25 instantiateFromPool calls,
+         temporary in that call's delay slot (25 instantiateFromPool calls,
          init__23igPsx2ControllerManagerFP8igWindow); 2.3 emits nothing for it (resetFields__13ParticleTimerFb).
        The tag is written out at each take-over site: no counted initialisation in the original
        has the zero byte, and no zero-byte one is counted. Not every 3.0b52 take-over site
@@ -143,7 +143,7 @@ public:
        counting it (the creating call hands over its reference). The original releases before
        the creating call, after the pool argument is computed, then stores the result: 70 such
        sites in Alchemy and 27 in the game (23 instantiateFromPool, 4 ssBlendFunctionAttr::instantiateFromPool (0x341600), the game's
-       ssBlendFunctionAttr one), build/tools-shared/worker_tools/igref2/survey_rel.py. An
+       ssBlendFunctionAttr one). An
        assignment cannot give that order: its argument, the creating call, would run first. */
     void instantiate(igMemoryPool* pool) {
         if (_ptr) {
@@ -160,7 +160,7 @@ public:
         }
         _ptr = T::instantiateFromPool(pool);
     }
-    /* hand (ruling rename32). As instantiate, but holds a new instance of the subclass U
+    /* hand. As instantiate, but holds a new instance of the subclass U
        in a base-typed field (igCommonTraversal vfunc68's generic managers). */
     template <class U> void instantiateAs(igMemoryPool* pool) {
         if (_ptr) {
@@ -174,7 +174,7 @@ public:
         }
     }
     /* hand: game5fix. Adds the new reference before releasing the old one (game_32E630's
-       setters, after game5). */
+       setters, after). */
     igRef& operator=(const igRef& other) {
         T* object = other._ptr;
         if (object) {
@@ -208,7 +208,7 @@ typedef igRef<igObject> igObjectRef;
    places the tag's zero byte after the caller's temporaries (stack-slot order, kdframe1;
    init__23igPsx2ControllerManagerFP8igWindow, func_00202F60, func_00135790). A derived class
    because the constructor must pass the tag to igRef's taking constructor (no delegating
-   constructors), and a maker returning igRef by value is not inlined (stackalch1). */
+   constructors), and a maker returning igRef by value is not inlined. */
 template <class T> class igNewRef : public igRef<T> {
 public:
     explicit igNewRef(igMemoryPool* pool)
@@ -219,7 +219,7 @@ public:
     }
 };
 
-/* hand (ruled after dslot2). Checked downcast: the object when it is an instance of T
+/* hand (ruled after). Checked downcast: the object when it is an instance of T
    (ig_object_is_of_type, the meta walk at 0x160B00, returns 1 or 0), else NULL. The if/return form
    gives the original's store in each arm and no branch-to-`b` block (a ternary makes one,
    and 3.0b52's branch optimiser then turns off every delay-slot pull in the function).
@@ -233,7 +233,7 @@ template <class T> inline T* igDynamicCast(igObject* object) {
 }
 
 /* A result code returned by value (4 bytes through a hidden pointer); the two constants
-   sit in alchemy_1169E0's .rodata: D_0042B270 success, D_0042B278 failure (alch1). */
+   sit in alchemy_1169E0's .rodata: D_0042B270 success, D_0042B278 failure. */
 class igResult {
 public:
     igResult() {} /* hand (a result local assigned in each branch, igMediaFile::open) */
@@ -269,7 +269,7 @@ public:
             ((int*)_string)[-1]++;
         }
     }
-    /* A counted copy from the pool, or null for a null string (meta-field slot 0xDC; alch57). */ /* hand */
+    /* A counted copy from the pool, or null for a null string (meta-field slot 0xDC). */ /* hand */
     igStringRef(const char* string) {
         char* copy;
         if (!string) {
@@ -333,7 +333,7 @@ public:
     char* _string;
 };
 
-/* The static members of a registered class (role names, not the original's; lane alch1).
+/* The static members of a registered class (role names, not the original's).
    getStaticMeta returns _Meta without registering; registerClass runs arkRegister through
    func_0015E780; arkRegister builds the igMetaObject; arkRegisterFields is its field-setup
    callback; instantiateVtable builds a temporary instance and returns its vtable; getMeta

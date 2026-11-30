@@ -20,12 +20,11 @@ public:
     void writeObjectPreProcess();
 };
 
-/* hand. Invented template between igNonRefCountedObjectList and a typed list (twins1 and alch3
-   rulings): slot 0x58 gives the element class's meta (igNonRefCountedMatrixObjectList). */
+/* hand. Invented template between igNonRefCountedObjectList and a typed list: slot 0x58 gives the element class's meta (igNonRefCountedMatrixObjectList). */
 template <class T> class igTNonRefCountedObjectList : public igNonRefCountedObjectList {
 public:
     virtual igMetaObject* getElementMeta() { return T::_Meta; }
-    /* hand. As igTObjectList's find (alch171): the item's address goes to the search,
+    /* hand. As igTObjectList's find: the item's address goes to the search,
        the count is read once (igVisualContext 0x24 looks itself up in D_00471DC8). */
     int find(T* item) {
         return find(&item);

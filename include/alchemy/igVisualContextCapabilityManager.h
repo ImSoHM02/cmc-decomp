@@ -17,7 +17,7 @@ public:
     IG_DECLARE_META(igVisualContextCapabilityManager)
     virtual int getCapability(int capability); /* 0x54 override; signature from igCapabilityManager */ /* hand */
     igRef<igVisualContext> _visualContext; /* 0x08 igObjectRefMetaField (hand: counted reference) */
-    void setVisualContext(igVisualContext* context) { _visualContext = context; } /* hand: field setter (alch5 names) */
+    void setVisualContext(igVisualContext* context) { _visualContext = context; } /* hand: field setter */
 };
 
 #endif

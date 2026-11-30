@@ -30,8 +30,8 @@ public:
     virtual void vfunc80(bool useTypeMeta); /* 80: func_001616F0 (hand) (hand) */
     virtual void vfunc74(igIGBFile* file); /* 74: func_00161760 (hand) */ /* hand */
     virtual void vfunc78(igIGBFile* file); /* 78: func_001617E0 (hand) */ /* hand */
-    virtual void vfunc6C(igIGBFile* file); /* 6C: func_00161860 (hand; file argument alch133) */
-    virtual void vfunc58(igObject* object); /* 58: func_001619F0 (hand; object argument aread8) */
+    virtual void vfunc6C(igIGBFile* file); /* 6C: func_00161860 (hand; file argument) */
+    virtual void vfunc58(igObject* object); /* 58: func_001619F0 (hand; object argument) */
     virtual void vfunc5C(igObject* object); /* 5C: func_00161A10 (hand; object argument alch246) */
     igRef<igMetaObject> _typeMeta; /* 0x1C igObjectRefMetaField (hand: counted reference) */
     igStringRef _typeMetaName; /* 0x20 igStringMetaField (hand: counted string) */

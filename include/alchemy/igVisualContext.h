@@ -59,7 +59,7 @@ public:
     virtual void vfunc80(); /* 0x80 */ /* hand */
     virtual void vfunc84(); /* 0x84 */ /* hand */
     virtual int vfunc88(); /* 0x88 */ /* hand */
-    virtual int getCapability(int capability) = 0; /* 0x8C */ /* hand: 29-case switch in igPsx2VisualContext; avname6 row: getCapability (igVisualContextCapabilityManager forwards to it) */
+    virtual int getCapability(int capability) = 0; /* 0x8C */ /* hand: 29-case switch in igPsx2VisualContext; name: getCapability (igVisualContextCapabilityManager forwards to it) */
     virtual void vfunc90() = 0; /* 0x90 */ /* hand */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand */
     virtual void vfunc98() = 0; /* 0x98 */ /* hand */
@@ -69,7 +69,7 @@ public:
     virtual void vfuncA8() = 0; /* 0xA8 */ /* hand */
     virtual int vfuncAC() = 0; /* 0xAC */ /* hand */
     virtual int createRenderDestination(igRenderDestinationFormat* format) = 0; /* 0xB0 */ /* hand */
-    virtual void vfuncB4(int id); /* 0xB4 */ /* hand: (int id) alch124 */
+    virtual void vfuncB4(int id); /* 0xB4 */ /* hand: (int id) */
     virtual void vfuncB8(int id) = 0; /* 0xB8 */ /* hand */
     virtual void vfuncBC(int index, int* handle) = 0; /* 0xBC index stored to _368; *handle -1 makes one */ /* hand */
     virtual int getRenderDestination() = 0; /* 0xC0 */ /* hand */
@@ -105,11 +105,11 @@ public:
     virtual bool vfunc130(int lightId, bool enabled) = 0; /* 0x130 returns whether the light is in the wanted state (hand), pure (0 in the vtable) */ /* hand */
     virtual bool vfunc134(int lightId) = 0; /* 0x134 */ /* hand */
     virtual int vfunc138(int lightId) = 0; /* 0x138 */ /* hand */
-    virtual void vfunc13C(int lightId, const igVec4f& color) = 0; /* 0x13C, pure (0 in the vtable) */ /* hand: signature alch122 */
+    virtual void vfunc13C(int lightId, const igVec4f& color) = 0; /* 0x13C, pure (0 in the vtable) */ /* hand: signature */
     virtual void vfunc140(int lightId, igVec4f& color) = 0; /* 0x140 */ /* hand */
-    virtual void vfunc144(int lightId, const igVec4f& color) = 0; /* 0x144, pure (0 in the vtable) */ /* hand: signature alch122 */
+    virtual void vfunc144(int lightId, const igVec4f& color) = 0; /* 0x144, pure (0 in the vtable) */ /* hand: signature */
     virtual void vfunc148(int lightId, igVec4f& color) = 0; /* 0x148 */ /* hand */
-    virtual void vfunc14C(int lightId, const igVec4f& color) = 0; /* 0x14C, pure (0 in the vtable) */ /* hand: signature alch122 */
+    virtual void vfunc14C(int lightId, const igVec4f& color) = 0; /* 0x14C, pure (0 in the vtable) */ /* hand: signature */
     virtual void vfunc150(int lightId, igVec4f& color) = 0; /* 0x150 */ /* hand */
     virtual void vfunc154(int lightId, const igVec3f& position) = 0; /* 0x154 pure (0 in the vtable) */ /* hand */
     virtual void vfunc158(int lightId, igVec3f& position) = 0; /* 0x158 */ /* hand */
@@ -125,13 +125,13 @@ public:
     virtual float getMaterialShininess() = 0; /* 0x180 getMaterialShininess */ /* hand */
     virtual void setMaterialMode(unsigned int mode) = 0; /* 0x184 setMaterialMode, pure (0 in the vtable): igMaterialModeAttr's _mode */ /* hand */
     virtual IG_GFX_MATERIAL_COMPONENT getMaterialMode() = 0; /* 0x188 getMaterialMode */ /* hand */
-    virtual void setMaterialDiffuse(const igVec4f& color) = 0; /* 0x18C setMaterialDiffuse: pure (0 in the vtable) */ /* hand: argument: alch82 */
+    virtual void setMaterialDiffuse(const igVec4f& color) = 0; /* 0x18C setMaterialDiffuse: pure (0 in the vtable) */ /* hand: argument */
     virtual void getMaterialDiffuse(igVec4f& color) = 0; /* 0x190 getMaterialDiffuse */ /* hand */
-    virtual void setMaterialEmission(const igVec4f& color) = 0; /* 0x194 setMaterialEmission (igMaterialAttr reads the emission back through 0x198): pure (0 in the vtable) */ /* hand: argument: alch82 */
+    virtual void setMaterialEmission(const igVec4f& color) = 0; /* 0x194 setMaterialEmission (igMaterialAttr reads the emission back through 0x198): pure (0 in the vtable) */ /* hand: argument */
     virtual void getMaterialEmission(igVec4f& color) = 0; /* 0x198 getMaterialEmission */ /* hand */
-    virtual void setMaterialAmbient(const igVec4f& color) = 0; /* 0x19C setMaterialAmbient: pure (0 in the vtable) */ /* hand: argument: alch82 */
+    virtual void setMaterialAmbient(const igVec4f& color) = 0; /* 0x19C setMaterialAmbient: pure (0 in the vtable) */ /* hand: argument */
     virtual void getMaterialAmbient(igVec4f& color) = 0; /* 0x1A0 getMaterialAmbient */ /* hand */
-    virtual void setMaterialSpecular(const igVec4f& color) = 0; /* 0x1A4 setMaterialSpecular (igMaterialAttr reads the specular back through 0x1A8; a colour that is not black also sets the specular-on bit): pure (0 in the vtable) */ /* hand: argument: alch82 */
+    virtual void setMaterialSpecular(const igVec4f& color) = 0; /* 0x1A4 setMaterialSpecular (igMaterialAttr reads the specular back through 0x1A8; a colour that is not black also sets the specular-on bit): pure (0 in the vtable) */ /* hand: argument */
     virtual void getMaterialSpecular(igVec4f& color) = 0; /* 0x1A8 getMaterialSpecular */ /* hand */
     virtual void setMaterialSpecularState(bool on) = 0; /* 0x1AC */ /* hand */
     virtual bool getMaterialSpecularState() = 0; /* 0x1B0 */ /* hand */
@@ -171,7 +171,7 @@ public:
     virtual void setDitherState(bool on); /* 0x238 */ /* hand */
     virtual void vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode); /* 0x23C (0x1B0030, empty); signature from 1027D0's calls of the Psx2 override */ /* hand */
     virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 */ /* hand */
-    virtual void vfunc244(int unitID, int function) = 0; /* 0x244 pure (0 in the vtable) */ /* hand: arguments: alch65 */
+    virtual void vfunc244(int unitID, int function) = 0; /* 0x244 pure (0 in the vtable) */ /* hand: arguments */
     virtual int vfunc248(int unitID) = 0; /* 0x248 */ /* hand */
     virtual void vfunc24C(int unitID, unsigned int mode, int texCoordIndex) = 0; /* 0x24C placeholder, pure (0 in the vtable) */ /* hand */
     virtual void vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex) = 0; /* 0x250 */ /* hand */
@@ -222,10 +222,10 @@ public:
     virtual bool drawRenderList(int handle) = 0; /* 0x304 drawRenderList, pure (0 in the vtable): sends the recorded packets of render list handle */ /* hand */
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 (0x1AEE00); signature from 1027D0's calls of the Psx2 override */ /* hand */
     virtual int getBlendMatricesCount(); /* 0x30C */ /* hand */
-    virtual void setMatrixStackDepth(int matrix, int depth) = 0; /* 0x310 setMatrixStackDepth (hand): grows matrix stack matrix to hold depth matrices, pure (0 in the vtable) */ /* hand: signature alch122 */
-    virtual int getMatrixStackDepth(int matrix) = 0; /* 0x314 getMatrixStackDepth (hand): the capacity of matrix stack matrix, pure (0 in the vtable) */ /* hand: signature alch118 */
-    virtual void pushMatrix(int matrix) = 0; /* 0x318 pushMatrix (hand): pushes matrix stack matrix, duplicating its top; pure (0 in the vtable); (int matrix) alch124 */ /* hand */
-    virtual void popMatrix(int matrix) = 0; /* 0x31C popMatrix (hand): pops matrix stack matrix; pure (0 in the vtable); (int matrix) alch124 */ /* hand */
+    virtual void setMatrixStackDepth(int matrix, int depth) = 0; /* 0x310 setMatrixStackDepth (hand): grows matrix stack matrix to hold depth matrices, pure (0 in the vtable) */ /* hand: signature */
+    virtual int getMatrixStackDepth(int matrix) = 0; /* 0x314 getMatrixStackDepth (hand): the capacity of matrix stack matrix, pure (0 in the vtable) */ /* hand: signature */
+    virtual void pushMatrix(int matrix) = 0; /* 0x318 pushMatrix (hand): pushes matrix stack matrix, duplicating its top; pure (0 in the vtable); (int matrix) */ /* hand */
+    virtual void popMatrix(int matrix) = 0; /* 0x31C popMatrix (hand): pops matrix stack matrix; pure (0 in the vtable); (int matrix) */ /* hand */
     virtual void setMatrix(int index, const igMatrix44f* matrix) = 0; /* 0x320 setMatrix (hand): replaces the top of matrix stack index (0 projection, 1 model view, 2 texture, 10-13 blend) */ /* hand */
     virtual void pushPreMultiplyMatrix(int index, igMatrix44f* matrix) = 0; /* 0x324 pushPreMultiplyMatrix (hand), pure (0 in the vtable) */ /* hand */
     virtual void pushPostMultiplyMatrix(int index, igMatrix44f* matrix) = 0; /* 0x328 pushPostMultiplyMatrix (hand), pure (0 in the vtable) */ /* hand */
@@ -290,7 +290,7 @@ public:
     virtual int vfunc414(); /* 0x414 */ /* hand */
     virtual int vfunc418(); /* 0x418 */ /* hand */
     virtual int vfunc41C(igObject** objects, unsigned int count, const char* name); /* 0x41C makes an igCustomStateCollection keyed by func_0019ED80(name) holding the count objects, stores it in _customStates (appended when the key is new), adds an igCustomStateField per igVec4f/igMatrix44f meta field of objects[0]; returns the collection index (func_0019EEB0) */ /* hand */
-    virtual igCustomState* vfunc420(int collectionIndex, unsigned int stateIndex); /* 0x420 custom state by collection and index (func_0019F450, alch212) */
+    virtual igCustomState* vfunc420(int collectionIndex, unsigned int stateIndex); /* 0x420 custom state by collection and index (func_0019F450) */
     virtual igResult vfunc424(int index); /* 0x424 drops custom state collection index and the custom fields bound to it (func_0019F4C0); returned through a0 */ /* hand */
     virtual void vfunc428(); /* 0x428 placeholder, signature unknown (func_0019F670) */ /* hand */
     virtual int vfunc42C(const char* name); /* 0x42C index of the custom state collection whose key is func_0019ED80(name), -1 if none (func_0019F7D0) */ /* hand */

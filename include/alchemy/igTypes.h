@@ -17,11 +17,11 @@ struct igVec2f {
     /* hand. Component by index (igPointSpriteExt slot 0xA0, 0x1A6D20, picks the axis by corner). */
     float& operator[](int i) { return (&x)[i]; }
     const float& operator[](int i) const { return (&x)[i]; }
-    /* hand. Member-wise assignment returning *this (alch170 ruling): a record's
+    /* hand. Member-wise assignment returning *this: a record's
        implicit assignment calls it out of line (0x1A4CD0, from igParticleArray slot 0x5C). */
     igVec2f& operator=(const igVec2f& o) { x = o.x; y = o.y; return *this; }
 };
-/* hand. An empty default constructor and a member-wise copy constructor (ruling, alch3):
+/* hand. An empty default constructor and a member-wise copy constructor:
    the data pumps' sources return them by value with float-by-float copies (0x23D2A0, 0x23D770). */
 struct igVec3f {
     float x, y, z;
@@ -75,7 +75,7 @@ struct igVec4f {
 struct igVec4uc { unsigned char x, y, z, w; };
 struct igQuaternionf { /* hand (igQuaternionfList's element; layout inferred) */
     float x, y, z, w;
-    /* hand. As igVec3f's: an empty default constructor and a member-wise copy (ruling rename32). */
+    /* hand. As igVec3f's: an empty default constructor and a member-wise copy. */
     igQuaternionf() {}
     igQuaternionf(const igQuaternionf& other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
     /* hand. Length (the nlerp 0x1DC2B0 reloads the components after its sum). */

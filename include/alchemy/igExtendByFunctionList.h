@@ -7,7 +7,7 @@
 
 class igVolume;
 
-/* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */
+/* The table's element: a volume operation (docs/game-engine.md 2.6). */
 typedef void (*igExtendByFunction)(igVolume* a, igVolume* b);
 
 /* igExtendByFunctionList: meta 0x004726A0, size 0x14, registered by func_001D2730.

@@ -7,7 +7,7 @@
 
 class igVolume;
 
-/* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */
+/* The table's element: a volume operation (docs/game-engine.md 2.6). */
 typedef bool (*igIsEmptyFunction)(igVolume* volume);
 
 /* igIsEmptyFunctionList: meta 0x00472658, size 0x14, registered by func_001D15C0.

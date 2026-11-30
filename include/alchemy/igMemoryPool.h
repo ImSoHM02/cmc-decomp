@@ -62,8 +62,8 @@ public:
     virtual void* allocElement() = 0; /* 0xC0 allocElement (hand): one element, 0xC4 with _elementSize */ /* hand */
     virtual void* allocDefault(unsigned int size) = 0; /* 0xC4 allocDefault (hand): size bytes at the pool's own _alignment */ /* hand */
     virtual void* alloc(unsigned int size, unsigned short align) = 0; /* 0xC8 */ /* hand */
-    virtual void* allocZeroed(unsigned int count, unsigned int size) = 0; /* 0xCC allocZeroed (avname3): count * size bytes through 0xC4, zeroed */ /* hand */
-    virtual void* allocZeroed(unsigned int count, unsigned int size, unsigned short alignment) = 0; /* 0xD0 allocZeroed (avname3): count * size bytes at alignment through 0xC8, zeroed */ /* hand */
+    virtual void* allocZeroed(unsigned int count, unsigned int size) = 0; /* 0xCC allocZeroed: count * size bytes through 0xC4, zeroed */ /* hand */
+    virtual void* allocZeroed(unsigned int count, unsigned int size, unsigned short alignment) = 0; /* 0xD0 allocZeroed: count * size bytes at alignment through 0xC8, zeroed */ /* hand */
     virtual void* reallocBlock(void* block, unsigned int size) = 0; /* 0xD4 reallocBlock (hand): block resized to size at the pool's _alignment */ /* hand */
     virtual void* reallocBlock(void* block, unsigned int size, unsigned short alignment) = 0; /* 0xD8 reallocBlock (hand): block resized to size at alignment */ /* hand */
     virtual char* duplicateString(const char* string); /* 0xDC duplicateString (hand): strdup through 0xC4 */ /* hand */
@@ -71,7 +71,7 @@ public:
     virtual igResult allocBlocks(unsigned short count, unsigned int* sizes, void** blocks) = 0; /* 0xE4 allocBlocks (hand): count blocks of the given sizes in one allocation, stored in blocks */ /* hand */
     virtual igResult allocBlocks(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments) = 0; /* 0xE8 allocBlocks (hand): as 0xE4 with an alignment per block */ /* hand */ /* hand */
     virtual void freeBlocks(unsigned int count, void** blocks) = 0; /* 0xEC freeBlocks (hand): frees a block list 0xE4 allocated in one piece */ /* hand: arguments from the overrides */
-    virtual void* vfuncF0(unsigned int size); /* 0xF0 */ /* hand */ /* avname4, unnamed: here size through allocDefault (0xC4); igArenaMemoryPool's override (asm) takes size + 12 bytes straight from igOsServices 0x10 and writes an arena block header into it, under the pool's byte limit (the "refused request" report), retrying after its slot 0x54; no caller in C or asm, so which allocations take this path is open */
+    virtual void* vfuncF0(unsigned int size); /* 0xF0 */ /* hand */ /* unnamed: here size through allocDefault (0xC4); igArenaMemoryPool's override (asm) takes size + 12 bytes straight from igOsServices 0x10 and writes an arena block header into it, under the pool's byte limit (the "refused request" report), retrying after its slot 0x54; no caller in C or asm, so which allocations take this path is open */
     virtual void freeBlock(void* block) = 0; /* 0xF4 freeBlock (hand): gives a block back to the pool */ /* hand */
     virtual void vfuncF8(igEventRecord* record, unsigned int mask, int depth); /* 0xF8: hands the record to the tracker (vfunc14C slot 0x60) when mask is 0 or shares a bit with func_00152B70's mask */ /* hand */
     virtual void* allocElementTracked(unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth); /* 0xFC: vfuncC0 with a type 1 event record */ /* hand */ /* hand (strings: igEventTracker 0x60 writes the record's 0x2C, 0x38, 0x40 as strings) */

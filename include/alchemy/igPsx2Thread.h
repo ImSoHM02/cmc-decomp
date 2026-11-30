@@ -26,13 +26,13 @@ public:
     IG_DECLARE_META(igPsx2Thread)
     virtual bool vfunc54(igThread* other); /* 0x54 */ /* hand */
     virtual igResult vfunc58(igThread* other); /* 0x58 hand: the class's vtable fills this slot (func_0018AF70); join on other's done semaphore */
-    virtual igResult vfunc5C(unsigned long long usec); /* 0x5C hand: args; twins1, the class's vtable fills this slot (func_0018B010) */
-    virtual void vfunc60(void* result); /* 0x60 hand: args; twins1, the class's vtable fills this slot (func_0018B070) */
+    virtual igResult vfunc5C(unsigned long long usec); /* 0x5C hand: args, the class's vtable fills this slot (func_0018B010) */
+    virtual void vfunc60(void* result); /* 0x60 hand: args, the class's vtable fills this slot (func_0018B070) */
     virtual igResult vfunc64(); /* 0x64 hand: the class's vtable fills this slot (func_0018B210) */ /* hand: igResult */
     virtual igResult vfunc68(); /* 0x68 hand: the class's vtable fills this slot (func_0018B500) */ /* hand: igResult */
-    virtual igResult vfunc6C(); /* 0x6C hand: igResult; twins1, the class's vtable fills this slot (func_0018B0A0) */
+    virtual igResult vfunc6C(); /* 0x6C hand: igResult, the class's vtable fills this slot (func_0018B0A0) */
     virtual igResult vfunc70(); /* 0x70 hand: the class's vtable fills this slot (func_0018B6B0); alch341 igResult, start */
-    virtual igResult vfunc74(); /* 0x74 hand: igResult; twins1, the class's vtable fills this slot (func_0018B8B0) */
+    virtual igResult vfunc74(); /* 0x74 hand: igResult, the class's vtable fills this slot (func_0018B8B0) */
     virtual bool isRunning(); /* 0x78 hand: bool, the class's vtable fills this slot (func_0018B860) */
     virtual igResult vfunc9C(bool wait, void** result); /* 0x9C join: waits on _threadDoneSema, hands back _result */ /* hand */
     virtual int vfuncA0(); /* 0xA0 override; signature from igThread */ /* hand */

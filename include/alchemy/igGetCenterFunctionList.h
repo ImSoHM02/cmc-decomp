@@ -7,7 +7,7 @@
 
 class igVolume;
 
-/* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */
+/* The table's element: a volume operation (docs/game-engine.md 2.6). */
 typedef void (*igGetCenterFunction)(igVolume* volume, igVec3f* center);
 
 /* igGetCenterFunctionList: meta 0x00472650, size 0x14, registered by func_001D13D0.

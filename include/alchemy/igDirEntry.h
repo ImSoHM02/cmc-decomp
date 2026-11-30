@@ -37,14 +37,14 @@ public:
     virtual void vfunc68(igObject* object); /* 0x68 hand: igObjectDirEntry releases the object */
     virtual void vfunc6C(igIGBFile* file); /* 0x6C (hand): func_0014A3B0 passes the file */
     virtual void vfunc70(igIGBFile* file); /* 0x70 links the entry to its external directory's object */ /* hand */
-    virtual void vfunc74(igIGBFile* file); /* 0x74 reads the entry's object from the file, for IGB _magicVersion below 4 (igObjectDirEntry through func_0015FD50, fields in class order; igMemoryDirEntry forwards to 0x78); not named (hand): the two formats have no word in the binary; avname12: every caller (func_00149C60 for the entries, ig_igb_file_read_object_buffer and func_0014B300 for the slots) switches at _magicVersion 4, so the "version 5" in func_00160060's source comment is wrong */ /* hand */
+    virtual void vfunc74(igIGBFile* file); /* 0x74 reads the entry's object from the file, for IGB _magicVersion below 4 (igObjectDirEntry through func_0015FD50, fields in class order; igMemoryDirEntry forwards to 0x78); not named (hand): the two formats have no word in the binary; every caller (func_00149C60 for the entries, ig_igb_file_read_object_buffer and func_0014B300 for the slots) switches at _magicVersion 4, so the "version 5" in func_00160060's source comment is wrong */ /* hand */
     virtual void vfunc78(igIGBFile* file); /* 0x78 reads the entry from the file, for _magicVersion 4 on (igObjectDirEntry through func_00160060, the fields listed for the stored class) */ /* hand */
     virtual void vfunc7C(igIGBFile* file); /* 0x7C hand: callers pass the file */
     virtual void vfunc80(bool useTypeMeta); /* 0x80 (hand) */
     virtual void vfunc84(igIGBFile* file); /* 0x84 hand: callers pass the file */
     virtual void vfunc88(igIGBFile* file); /* 0x88 hand: callers pass the file */
     virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: callers pass the file */
-    virtual void vfunc90(igIGBFile* file); /* 0x90 (hand, corrected by aread8) writes the entry's object at the file's place (func_0015FBB0) and moves the place past it */
+    virtual void vfunc90(igIGBFile* file); /* 0x90 (hand, corrected) writes the entry's object at the file's place (func_0015FBB0) and moves the place past it */
     virtual void vfunc94(igIGBFile* file); /* 0x94 (igIGBFile::vfunc80 calls it for each entry; empty here) */ /* hand */
     virtual bool vfunc98(); /* 0x98 */ /* hand: bool: alch308 */
     virtual void construct(); /* 28: func_0013AF70 (hand) */
