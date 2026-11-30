@@ -13,6 +13,13 @@
 #include "alchemy/igMaterialModeAttr.h"
 #include "alchemy/igTextureAttr.h"
 #include "alchemy/igTextureBindAttr.h"
+#include "alchemy/igTextureStateAttr.h"
+#include "alchemy/igGroup.h"
+#include "alchemy/igNodeList.h"
+#include "alchemy/igObjectRefMetaField.h"
+#include "alchemy/igLongMetaField.h"
+#include "alchemy/igDataPumpVec4fLinearInterface.h"
+#include "alchemy/igDataPumpSource.h"
 #include "alchemy/igGeometryAttr.h"
 #include "alchemy/igVertexArray.h"
 #include "alchemy/igTransform.h"
@@ -59,59 +66,6 @@ typedef struct VtxWriter {
     /* 0x54 */ igVertexArrayLock colorLock;
 } VtxWriter;
 
-/* A reference-counted Alchemy object (made by instantiateFromPool__18igTextureStateAttrFP12igMemoryPool, freed by ig_object_release) with
- * the slots after igObject's that this unit calls; held through igRef. */
-class UnkRefObject : public igObject {
-public:
-    virtual s32 unk54(); /* a node's parent count */
-    virtual UnkRefObject *unk58(s32 index); /* a node's parent */
-    virtual s32 unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void unk78(s32 arg);
-    virtual void unk7C(void *arg);
-};
-
-/* Attributes whose slot 0x7C takes a value (ssBlendFunctionAttr; igCullFaceAttr's is setEnabled) where
- * igTextureBindAttr's takes the texture. */
-class UnkValueAttr {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void unk78(s32 arg);
-    virtual void unk7C(s32 value);
-};
-
 /* The vertex format word igGeometryAttr's slot 0x78 takes (geomattr_create): bit 0 positions,
  * bit 1 normals, bit 2 colours, bits 16-19 the number of texture coordinate sets. */
 class UnkVertexFormat {
@@ -145,67 +99,15 @@ public:
     /* 0x00 */ u32 value;
 };
 
-/* igGeometryAttr's slots 0x78 (make the vertex array) and 0x94 (set the primitives), a view. */
-class UnkGeometryAttr {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void configure(UnkVertexFormat *format, s32 vertexCount, s32 arg2, void *context); /* 0x78 */
-    virtual void unk7C();
-    virtual void unk80();
-    virtual void unk84();
-    virtual void unk88();
-    virtual void unk8C();
-    virtual void unk90();
-    virtual void setPrimitives(s32 primitive, s32 count, s32 first); /* 0x94 */
-};
-
 /* ssBlendFunctionAttr with its counted material reference at 0x2C (node_link_blend_materials), a view. */
-class UnkBlendFunctionView : public UnkRefObject {
+class UnkBlendFunctionView : public igObject {
 public:
     /* 0x08 */ char pad08[0x20];
     /* 0x28 */ u8 haveVertexColor;
     /* 0x29 */ char pad29[3];
-    /* 0x2C */ igRef<UnkRefObject> material;
+    /* 0x2C */ igRef<igAttr> material;
 };
 
-/* A node with children (an igGroup: the child list at 0x1C), a view. */
-class UnkGroupView : public UnkRefObject {
-public:
-    /* 0x08 */ char pad08[0x14];
-    /* 0x1C */ igDataList *children;
-};
-typedef struct AttrSetView {
-    /* 0x00 */ char pad00[0x1C];
-    /* 0x1C */ igDataList *children;
-    /* 0x20 */ igDataList *attributes;
-} AttrSetView;
 
 extern "C" {
 
@@ -213,35 +115,34 @@ extern void *_Meta__7igGroup;
 extern void *_Meta__9igAttrSet;
 extern void *_Meta__19ssBlendFunctionAttr;
 extern void *_Meta__14igMaterialAttr;
-extern s32 D_004419E0[];
-extern s32 D_004419E4[];
+extern IG_GFX_BLENDING_FUNCTION D_004419E0[];
+extern IG_GFX_BLENDING_FUNCTION D_004419E4[];
 
-UnkRefObject *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 arg);
 s32 ig_object_is_of_type(igObject *object, void *meta);
-UnkRefObject *attrlist_get(AttrSetView *owner, s32 index);
-UnkRefObject *group_get_child(AttrSetView *owner, s32 index);
-s32 group_child_count(AttrSetView *owner);
-UnkRefObject *group_cast(UnkRefObject *object);
-UnkRefObject *objlist_get(igDataList *list, s32 index);
+igAttr *attrlist_get(igAttrSet *owner, s32 index);
+igNode *group_get_child(igGroup *group, s32 index);
+s32 group_child_count(igGroup *group);
+igGroup *group_cast(igObject *object);
+igObject *objlist_get(igDataList *list, s32 index);
 void func_00161B00(void *list, igObject *object);
 void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 first, s32 count);
 void vtxwriter_unlock(VtxWriter *holder);
 void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, igVec2f *uvs);
-void attrlist_add_texture_state(igAttrSet *owner, s32 arg);
+void attrlist_add_texture_state(igAttrSet *owner, bool enabled);
 igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 flags, u32 mode);
 s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z);
-igResult func_00161CD0(void *list, UnkRefObject *item, s32 arg);
-void func_00214250(void *group, UnkRefObject *child);
-void func_00214590(void *group, UnkRefObject *child);
-igRef<UnkRefObject> func_002143F0(UnkGroupView *group, s32 index);
-s32 attrlist_remove_type(AttrSetView *owner, void *meta);
-UnkRefObject *attrlist_find_type(AttrSetView *owner, void *meta);
-UnkRefObject *group_wrap_children(UnkRefObject *node, UnkRefObject *target);
-UnkGroupView *group_take_children(UnkGroupView *group, UnkGroupView *source);
-UnkRefObject *attrlist_find_type_inherited(AttrSetView *owner, void *meta);
-void node_link_blend_materials(UnkRefObject *node);
-long node_tree_anim_duration(UnkRefObject *node, long depth);
-void node_get_world_matrix(igMatrix44f *out, UnkRefObject *node, s64 frame);
+igResult func_00161CD0(void *list, igObject *item, s32 arg);
+void func_00214250(igGroup *group, igNode *child);
+void func_00214590(igGroup *group, igNode *child);
+igRef<igNode> func_002143F0(igGroup *group, s32 index);
+s32 attrlist_remove_type(igAttrSet *owner, void *meta);
+igAttr *attrlist_find_type(igAttrSet *owner, void *meta);
+igNode *group_wrap_children(igNode *node, igNode *target);
+igGroup *group_take_children(igGroup *group, igGroup *source);
+igAttr *attrlist_find_type_inherited(igNode *node, void *meta);
+void node_link_blend_materials(igNode *node);
+long node_tree_anim_duration(igNode *node, long depth);
+void node_get_world_matrix(igMatrix44f *out, igNode *node, s64 frame);
 /* Writes count vertices from start: positions from the x/y points at depth z and colours packed RGBA (stepping colors by step). */
 void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, VtxColor *colors, u32 count,
                    s32 step, f32 z);
@@ -257,45 +158,21 @@ void attrlist_add_depth_state(igAttrSet *owner, bool enabled);
 igRef<igCullFaceAttr> attrlist_add_cull_face(igAttrSet *owner);
 void attrlist_add_material_mode(igAttrSet *owner, IG_GFX_MATERIAL_COMPONENT mode);
 s32 func_00316530(void *a, void *b);
-igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u32 flags);
+igRef<igGeometryAttr> geomattr_create(IG_GFX_DRAW primitive, u32 count, s32 vertexCount, u32 flags);
 void *func_003174A0(void **p);
 void *func_003174B0(void **p);
 void *func_00317880(void **p);
 
 }
 
-/* Inline type tests, one per class (the game repeats them in group_wrap_children, node_link_blend_materials,
- * node_tree_anim_duration and more; the meta is read after the null test). group_cast is the
- * out-of-line one of igGroup (_Meta__7igGroup). */
-static inline UnkRefObject *UnkGroup_cast(UnkRefObject *object) {
-    if (object != NULL && ig_object_is_of_type(object, _Meta__7igGroup)) {
-        return object;
-    }
-    return NULL;
-}
-
-/* The child count (the game reads it again on every pass). */
-static inline s32 UnkGroup_count(UnkGroupView *group) {
+/* The child count, in the if form (the game reads it again on every pass). */
+static inline s32 group_count(igGroup *group) {
     s32 count = 0;
 
-    if (group->children != NULL) {
-        count = group->children->_count;
+    if (group->_childList != NULL) {
+        count = group->_childList->_count;
     }
     return count;
-}
-
-static inline UnkRefObject *UnkAttrSet_cast(UnkRefObject *object) {
-    if (object != NULL && ig_object_is_of_type(object, _Meta__9igAttrSet)) {
-        return object;
-    }
-    return NULL;
-}
-
-static inline UnkRefObject *UnkTransform_cast(UnkRefObject *object) {
-    if (object != NULL && ig_object_is_of_type(object, igTransform::_Meta)) {
-        return object;
-    }
-    return NULL;
 }
 
 /* An empty function; msg_glyphs_add_glyph calls it (role unknown). */
@@ -404,27 +281,27 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", effect_trail_curve);
 
 #ifdef NON_MATCHING
 /* Walks the tree under node: in each igAttrSet whose ssBlendFunctionAttr has _haveVertexColor set, links the set's igMaterialAttr (attrlist_find_type_inherited) as the blend's _linkMaterial. */
-void node_link_blend_materials(UnkRefObject *node) {
+void node_link_blend_materials(igNode *node) {
     void *meta = _Meta__9igAttrSet;
-    UnkGroupView *group;
+    igGroup *group;
     s32 i;
 
     if (meta == node->getMeta()) {
-        AttrSetView *set = (AttrSetView *)UnkAttrSet_cast(node);
+        igAttrSet *set = igDynamicCast<igAttrSet>(node);
         UnkBlendFunctionView *attr = (UnkBlendFunctionView *)attrlist_find_type(set, _Meta__19ssBlendFunctionAttr);
 
         if (attr != NULL && attr->haveVertexColor) {
-            UnkRefObject *material = attrlist_find_type_inherited(set, _Meta__14igMaterialAttr);
+            igAttr *material = attrlist_find_type_inherited(set, _Meta__14igMaterialAttr);
 
             if (material != NULL) {
                 attr->material = material;
             }
         }
     }
-    group = (UnkGroupView *)UnkGroup_cast(node);
+    group = igDynamicCast<igGroup>(node);
     if (group != NULL) {
-        for (i = 0; i < UnkGroup_count(group); i++) {
-            node_link_blend_materials(((UnkRefObject **)group->children->_data)[i]);
+        for (i = 0; i < group_count(group); i++) {
+            node_link_blend_materials(group->_childList->get(i));
         }
     }
 }
@@ -434,10 +311,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_link_blend_materials);
 
 #ifdef NON_MATCHING
 extern "C" {
-extern void *_Meta__20igObjectRefMetaField;
-extern void *_Meta__15igLongMetaField;
-extern void *_Meta__30igDataPumpVec4fLinearInterface;
-extern void *_Meta__16igDataPumpSource;
 extern char D_004418A0[]; /* "_dpi" */
 extern char D_004418A8[]; /* "_source" */
 extern char D_004418B0[]; /* "_timeDuration" */
@@ -445,43 +318,15 @@ extern char D_004418B0[]; /* "_timeDuration" */
 igMetaField *func_0015DB50(void *meta, const char *name);
 }
 
-static inline igMetaField *UnkObjectRefField_cast(igMetaField *field) {
-    if (field != NULL && ig_object_is_of_type(field, _Meta__20igObjectRefMetaField)) {
-        return field;
-    }
-    return NULL;
-}
-
-static inline igMetaField *UnkLongField_cast(igMetaField *field) {
-    if (field != NULL && ig_object_is_of_type(field, _Meta__15igLongMetaField)) {
-        return field;
-    }
-    return NULL;
-}
-
 /* An object's member through its meta field of that name. */
-static inline UnkRefObject *UnkObject_refField(UnkRefObject *object, char *name) {
-    igMetaField *field = UnkObjectRefField_cast(func_0015DB50(object->getMeta(), name));
-    return *(UnkRefObject **)((u8 *)object + field->_offset);
+static inline igObject *object_ref_field(igObject *object, char *name) {
+    igMetaField *field = igDynamicCast<igObjectRefMetaField>(func_0015DB50(object->getMeta(), name));
+    return *(igObject **)((u8 *)object + field->_offset);
 }
 
-static inline s64 UnkObject_longField(UnkRefObject *object, char *name) {
-    igMetaField *field = UnkLongField_cast(func_0015DB50(object->getMeta(), name));
+static inline s64 object_long_field(igObject *object, char *name) {
+    igMetaField *field = igDynamicCast<igLongMetaField>(func_0015DB50(object->getMeta(), name));
     return *(s64 *)((u8 *)object + field->_offset);
-}
-
-static inline UnkRefObject *UnkPumpInterface_cast(UnkRefObject *object) {
-    if (object != NULL && ig_object_is_of_type(object, _Meta__30igDataPumpVec4fLinearInterface)) {
-        return object;
-    }
-    return NULL;
-}
-
-static inline UnkRefObject *UnkPumpSource_cast(UnkRefObject *object) {
-    if (object != NULL && ig_object_is_of_type(object, _Meta__16igDataPumpSource)) {
-        return object;
-    }
-    return NULL;
 }
 
 /* The time duration of the last data pump's source: each pump's "_dpi" interface, its
@@ -492,11 +337,12 @@ extern "C" s64 datapump_info_get_duration(igDataPumpInfo *info) {
     s32 i;
 
     for (i = 0; i < list->getCount(); i++) {
-        UnkRefObject *pump = (UnkRefObject *)list->get(i);
-        UnkRefObject *dpi = UnkPumpInterface_cast(UnkObject_refField(pump, D_004418A0));
-        UnkRefObject *source = UnkPumpSource_cast(UnkObject_refField(dpi, D_004418A8));
+        igDataPump *pump = list->get(i);
+        igDataPumpVec4fLinearInterface *dpi =
+            igDynamicCast<igDataPumpVec4fLinearInterface>(object_ref_field(pump, D_004418A0));
+        igDataPumpSource *source = igDynamicCast<igDataPumpSource>(object_ref_field(dpi, D_004418A8));
 
-        duration = UnkObject_longField(source, D_004418B0);
+        duration = object_long_field(source, D_004418B0);
     }
     return duration;
 }
@@ -507,13 +353,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_get_duration);
 #ifdef NON_MATCHING
 /* Returns the longest getAnimationDuration of the igTransformSequences driving the igTransforms under node,
  * or depth when that is larger (callers pass 0); cam_anim_play and cam_anim_start store it as the length. */
-long node_tree_anim_duration(UnkRefObject *node, long depth) {
+long node_tree_anim_duration(igNode *node, long depth) {
     void *meta = igTransform::_Meta;
-    UnkGroupView *group;
+    igGroup *group;
     s32 i;
 
     if (node->getMeta() == meta) {
-        igTransform *transform = (igTransform *)UnkTransform_cast(node);
+        igTransform *transform = igDynamicCast<igTransform>(node);
         igTransformSource *source = transform->_transformInput;
 
         if (source != NULL) {
@@ -525,10 +371,10 @@ long node_tree_anim_duration(UnkRefObject *node, long depth) {
             }
         }
     }
-    group = (UnkGroupView *)UnkGroup_cast(node);
+    group = igDynamicCast<igGroup>(node);
     if (group != NULL) {
-        for (i = 0; i < UnkGroup_count(group); i++) {
-            depth = node_tree_anim_duration(((UnkRefObject **)group->children->_data)[i], depth);
+        for (i = 0; i < group_count(group); i++) {
+            depth = node_tree_anim_duration(group->_childList->get(i), depth);
         }
     }
     return depth;
@@ -549,7 +395,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_copy_node_pumps);
 /* Moves from igDataPumpInfo src to dest every data pump whose _destObj is node, then does the same for
  * the nodes below it: an igAttrSet's attributes, an igActor's skinned graph (its appearance's skin) and
  * a group's children (clip_set_content_take_pumps is the caller). */
-extern "C" void datapump_info_move_tree(igDataPumpInfo *dest, UnkRefObject *node, igDataPumpInfo *src) {
+extern "C" void datapump_info_move_tree(igDataPumpInfo *dest, igNode *node, igDataPumpInfo *src) {
     s32 i;
     igDataPumpList *list = src->getDataPumpList();
     void *meta;
@@ -565,7 +411,7 @@ extern "C" void datapump_info_move_tree(igDataPumpInfo *dest, UnkRefObject *node
     meta = _Meta__9igAttrSet;
     if (node->getMeta() == meta) {
         for (i = 0; i < ((igAttrSet *)node)->_attributes->getCount(); i++) {
-            datapump_info_move_tree(dest, (UnkRefObject *)((igAttrSet *)node)->_attributes->get(i), src);
+            datapump_info_move_tree(dest, (igNode *)((igAttrSet *)node)->_attributes->get(i), src);
         }
     } else {
         meta = igActor::_Meta;
@@ -573,13 +419,13 @@ extern "C" void datapump_info_move_tree(igDataPumpInfo *dest, UnkRefObject *node
             igAppearance *appearance = ((igActor *)node)->_appearance;
 
             if (appearance != NULL && appearance->_skin != NULL) {
-                datapump_info_move_tree(dest, (UnkRefObject *)(igNode *)appearance->_skin->_skinnedGraph, src);
+                datapump_info_move_tree(dest, (igNode *)appearance->_skin->_skinnedGraph, src);
             }
         }
     }
     if (ig_object_is_of_type(node, _Meta__7igGroup)) {
-        for (i = 0; i < UnkGroup_count((UnkGroupView *)node); i++) {
-            datapump_info_move_tree(dest, ((UnkRefObject **)((UnkGroupView *)node)->children->_data)[i], src);
+        for (i = 0; i < group_count((igGroup *)node); i++) {
+            datapump_info_move_tree(dest, ((igGroup *)node)->_childList->get(i), src);
         }
     }
 }
@@ -720,8 +566,8 @@ igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 fla
             func_00161B00(owner->_attributes._ptr, blend._ptr);
         }
         function.instantiate(NULL);
-        ((UnkRefObject *)function._ptr)->unk78(D_004419E0[index * 2]);
-        ((UnkValueAttr *)function._ptr)->unk7C(D_004419E4[index * 2]);
+        function->setSrc(D_004419E0[index * 2]);
+        function->setDst(D_004419E4[index * 2]);
         function->_haveVertexColor = false;
         func_00161B00(owner->_attributes._ptr, function._ptr);
     } else if (mode & 1) {
@@ -744,14 +590,12 @@ igRef<igBlendStateAttr> attrlist_add_blend_state(igAttrSet *owner, bool enabled)
     return attr;
 }
 
-/* The compiler also emits igRef<UnkRefObject>'s destructor out of line
- * (__dt__21igRef<12UnkRefObject>Fv); the original linker dead-stripped it, and tools/cc.py
- * does too. */
-void attrlist_add_texture_state(igAttrSet *owner, s32 arg) {
-    igRef<UnkRefObject> ref(instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(0), igTakeReference());
+/* Makes an igTextureStateAttr (texturing on or off) and adds it to owner's attribute list. */
+void attrlist_add_texture_state(igAttrSet *owner, bool enabled) {
+    igRef<igTextureStateAttr> state(igTextureStateAttr::instantiateFromPool(NULL), igTakeReference());
 
-    ref->unk78(arg);
-    func_00161B00(owner->_attributes._ptr, ref._ptr);
+    state->setEnabled(enabled);
+    func_00161B00(owner->_attributes._ptr, state._ptr);
 }
 
 /* Makes an igTextureAttr for image index image and adds an igTextureBindAttr for it to owner's attribute list; returns the texture attr (none for image -1). */
@@ -762,10 +606,9 @@ igRef<igTextureAttr> attrlist_add_texture_bind(igAttrSet *owner, s32 image) {
         texture.instantiate(NULL);
         texture->_texId = image;
         {
-            igRef<UnkRefObject> bind((UnkRefObject *)igTextureBindAttr::instantiateFromPool(NULL),
-                                     igTakeReference());
+            igRef<igTextureBindAttr> bind(igTextureBindAttr::instantiateFromPool(NULL), igTakeReference());
 
-            bind->unk7C(texture._ptr);
+            bind->setTexture(texture._ptr);
             func_00161B00(owner->_attributes._ptr, bind._ptr);
         }
     }
@@ -827,14 +670,14 @@ void attrlist_add_material_mode(igAttrSet *owner, IG_GFX_MATERIAL_COMPONENT mode
 
 #ifdef NON_MATCHING
 /* Removes the first attribute of type meta from owner's attribute list; returns 1, or 0 when there is none. */
-s32 attrlist_remove_type(AttrSetView *owner, void *meta) {
+s32 attrlist_remove_type(igAttrSet *owner, void *meta) {
     s32 i;
 
-    for (i = 0; i < owner->attributes->_count; i++) {
-        UnkRefObject *item = ((UnkRefObject **)owner->attributes->_data)[i];
+    for (i = 0; i < owner->_attributes->_count; i++) {
+        igAttr *item = owner->_attributes->get(i);
 
         if (item->getMeta() == meta) {
-            func_00161CD0(owner->attributes, item, 0);
+            func_00161CD0(owner->_attributes._ptr, item, 0);
             return 1;
         }
     }
@@ -846,11 +689,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_remove_type);
 
 #ifdef NON_MATCHING
 /* Returns the first attribute of type meta in owner's attribute list, or NULL. */
-UnkRefObject *attrlist_find_type(AttrSetView *owner, void *meta) {
+igAttr *attrlist_find_type(igAttrSet *owner, void *meta) {
     s32 i;
 
-    for (i = 0; i < owner->attributes->_count; i++) {
-        UnkRefObject *item = ((UnkRefObject **)owner->attributes->_data)[i];
+    for (i = 0; i < owner->_attributes->_count; i++) {
+        igAttr *item = owner->_attributes->get(i);
 
         if (item->getMeta() == meta) {
             return item;
@@ -866,8 +709,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_find_type);
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_find_type_inherited);
 
 /* Returns entry index of owner's attribute list. */
-UnkRefObject *attrlist_get(AttrSetView *owner, s32 index) {
-    return ((UnkRefObject **)owner->attributes->_data)[index];
+igAttr *attrlist_get(igAttrSet *owner, s32 index) {
+    return owner->_attributes->get(index);
 }
 
 /* Returns whether the two pointers are equal (attrlist_find_type_inherited's compare). */
@@ -876,9 +719,8 @@ s32 func_00316530(void *a, void *b) {
 }
 
 /* Makes an igGeometryAttr for count primitives of the given type over vertexCount vertices, with the vertex format of flags (1 positions, 2 colours, 4 normals, 8 one uv set), in the scene's visual context; returns it. */
-igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u32 flags) {
-    igRef<UnkRefObject> attr((UnkRefObject *)igGeometryAttr::instantiateFromPool(NULL),
-                             igTakeReference());
+igRef<igGeometryAttr> geomattr_create(IG_GFX_DRAW primitive, u32 count, s32 vertexCount, u32 flags) {
+    igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(NULL), igTakeReference());
     UnkVertexFormat format;
 
     format.value = 0;
@@ -886,8 +728,8 @@ igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u
     format.setColors((flags & 2) ? true : false);
     format.setNormals((flags & 4) ? true : false);
     format.setUvSets((flags & 8) ? 1 : 0);
-    ((UnkGeometryAttr *)attr._ptr)->configure(&format, vertexCount, 4, g_scene->context);
-    ((UnkGeometryAttr *)attr._ptr)->setPrimitives(primitive, count, 0);
+    attr->configureVertexArray(&format.value, vertexCount, 4, g_scene->context);
+    attr->setPrimitives(primitive, count, 0);
     return attr;
 }
 
@@ -1042,16 +884,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", vtx_write_rect);
 
 #ifdef NON_MATCHING
 /* Moves every child of group node under group target, then adds target as node's child; returns node. */
-UnkRefObject *group_wrap_children(UnkRefObject *node, UnkRefObject *target) {
-    UnkGroupView *group = (UnkGroupView *)UnkGroup_cast(node);
-    UnkRefObject *dest = UnkGroup_cast(target);
+igNode *group_wrap_children(igNode *node, igNode *target) {
+    igGroup *group = igDynamicCast<igGroup>(node);
+    igGroup *dest = igDynamicCast<igGroup>(target);
 
-    if (group->unk5C()) {
-        s32 count = group->children != NULL ? group->children->_count : 0;
+    if (group->hasChildren()) {
+        s32 count = group->getChildCount();
         s32 i;
 
         for (i = 0; i < count; i++) {
-            UnkRefObject *child = ((UnkRefObject **)group->children->_data)[0];
+            igNode *child = group->_childList->get(0);
 
             func_00214250(dest, child);
             func_00214590(group, child);
@@ -1066,12 +908,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", group_wrap_children);
 
 #ifdef NON_MATCHING
 /* Moves every child of source under group; returns group. */
-UnkGroupView *group_take_children(UnkGroupView *group, UnkGroupView *source) {
-    s32 count = source->children != NULL ? source->children->_count : 0;
+igGroup *group_take_children(igGroup *group, igGroup *source) {
+    s32 count = source->getChildCount();
     s32 i;
 
     for (i = 0; i < count; i++) {
-        func_00214250(group, ((UnkRefObject **)source->children->_data)[0]);
+        func_00214250(group, source->_childList->get(0));
         {
             func_002143F0(source, 0);
         }
@@ -1086,26 +928,27 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", group_take_children);
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_visit_tree);
 
 /* Returns child index of a group (the list at 0x1C). */
-UnkRefObject *group_get_child(AttrSetView *owner, s32 index) {
-    return ((UnkRefObject **)owner->children->_data)[index];
+igNode *group_get_child(igGroup *group, s32 index) {
+    return group->_childList->get(index);
 }
 
 /* Returns the number of children of a group, 0 without a list. */
-s32 group_child_count(AttrSetView *owner) {
-    return owner->children != NULL ? owner->children->_count : 0;
+s32 group_child_count(igGroup *group) {
+    return group->getChildCount();
 }
 
-/* Returns `object` if it is of the type described by _Meta__7igGroup, else NULL. */
-UnkRefObject *group_cast(UnkRefObject *object) {
+/* Returns object when it is an igGroup, else NULL. Written out: igDynamicCast's inlined return
+ * makes a branch-likely here where the game has a plain branch. */
+igGroup *group_cast(igObject *object) {
     if (object != NULL && ig_object_is_of_type(object, _Meta__7igGroup)) {
-        return object;
+        return (igGroup *)object;
     }
     return NULL;
 }
 
 /* Returns element index of an object list. */
-UnkRefObject *objlist_get(igDataList *list, s32 index) {
-    return ((UnkRefObject **)list->_data)[index];
+igObject *objlist_get(igDataList *list, s32 index) {
+    return ((igObject **)list->_data)[index];
 }
 
 /* Returns the pointer p holds. node_visit_tree and node_find_by_name call it on a group's child list
@@ -1154,22 +997,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_descend_first_of_type);
 /* Walks the scene graph under `node` depth first: `visit` is called with each child of type
  * `meta` (any child when it is NULL) and the world matrix `matrix` (the transforms on the way
  * multiplied in). Returns NULL as soon as `visit` returns 0, else `node`. */
-extern "C" UnkRefObject *node_visit_tree_with_matrix(UnkRefObject *node, void *meta,
-                                       s32 (*visit)(UnkRefObject *, igMatrix44f *, s32),
-                                       igMatrix44f *matrix, s32 arg) {
-    UnkGroupView *group = (UnkGroupView *)UnkGroup_cast(node);
+extern "C" igNode *node_visit_tree_with_matrix(igNode *node, void *meta, s32 (*visit)(igNode *, igMatrix44f *, s32),
+                                               igMatrix44f *matrix, s32 arg) {
+    igGroup *group = igDynamicCast<igGroup>(node);
 
     if (group != NULL) {
-        igTransform *transform = (igTransform *)UnkTransform_cast(node);
+        igTransform *transform = igDynamicCast<igTransform>(node);
         s32 count;
         s32 i;
 
         if (transform != NULL) {
             func_001D9B90(matrix, &transform->_m, matrix);
         }
-        count = UnkGroup_count(group);
+        count = group_count(group);
         for (i = 0; i < count; i++) {
-            UnkRefObject *child = ((UnkRefObject **)group->children->_data)[i];
+            igNode *child = group->_childList->get(i);
 
             if (meta == NULL || ig_object_is_of_type(child, meta)) {
                 if (visit(child, matrix, arg) == 0) {
@@ -1190,7 +1032,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_visit_tree_with_matrix);
 
 #ifdef NON_MATCHING
 /* Builds node's world matrix in out: the igTransform matrices from node up through its first parents (slot 0x58), each taken from its animation source at frame (60 per second) when frame >= 0. */
-void node_get_world_matrix(igMatrix44f *out, UnkRefObject *node, s64 frame) {
+void node_get_world_matrix(igMatrix44f *out, igNode *node, s64 frame) {
     igMatrix44f world;
     igMatrix44f local;
 
@@ -1212,8 +1054,8 @@ void node_get_world_matrix(igMatrix44f *out, UnkRefObject *node, s64 frame) {
             }
             func_001D9B90(&world, &world, &local);
         }
-        if (node->unk54() > 0) {
-            node = node->unk58(0);
+        if (node->getParentCount() > 0) {
+            node = node->getParent(0);
         } else {
             node = NULL;
         }
