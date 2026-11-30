@@ -45,7 +45,8 @@ This is the interface the runner will have; none of it runs yet.
 
 The runner starts the emulator only through the project's launcher, `tools/emu/launch.ps1` (its README is `tools/emu/README.md`). The launcher already keeps the run inside the project's rules: a scratch user dir, the display window minimized on monitor 2 without focus, sound off, no controller input, PINE on 127.0.0.1 only, one instance at a time, and the emulator in a job object that ends with the launcher. A scenario run uses:
 
-- `-Scratch F:/dcw/work/<task>/emu` (or the runner's own scratch folder), cleared by the launcher;
+- `-Scratch <work>/emu`, `<work>` being the runner's own scratch folder outside the repository, cleared by the launcher;
+- `-Bios` from `DC_EMU_BIOS` (the launcher reads that variable when `-Bios` is not given);
 - `-Game` from `DC_GAME_IMAGE`, and `-Elf <our ELF>` for our build, with the disc still mounted;
 - `-Seconds` from the latest probe plus a margin;
 - the probes through PINE on 127.0.0.1 (`-PineSlot`). PINE reads memory by address, which the runner takes from the ELF's map.

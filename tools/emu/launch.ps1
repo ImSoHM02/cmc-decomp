@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Scratch,
     [Parameter(Mandatory = $true)][string]$Game,
     [Parameter(Mandatory = $true)][int]$Seconds,
-    [string]$Bios = 'F:/Projects/DC/BIOS/ps2-0200a-20040614.bin',
+    [string]$Bios = $env:DC_EMU_BIOS,
     [string]$Elf = '',
     [int[]]$ShotAt = @(),
     [int]$WindowX = 2080,
@@ -233,6 +233,7 @@ if (-not $Pcsx2) {
     }
 }
 if (-not $Pcsx2 -or -not (Test-Path -LiteralPath $Pcsx2)) { throw 'pcsx2-qt.exe not found: run tools/emu/fetch_pcsx2.py or pass -Pcsx2' }
+if (-not $Bios) { throw 'no BIOS: pass -Bios <file> or set DC_EMU_BIOS' }
 foreach ($p in @($Game, $Bios)) { if (-not (Test-Path -LiteralPath $p)) { throw "missing: $p" } }
 if ($Elf -and -not (Test-Path -LiteralPath $Elf)) { throw "missing: $Elf" }
 $template = Join-Path $here 'PCSX2.ini.template'

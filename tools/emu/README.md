@@ -28,7 +28,7 @@ From Windows PowerShell 5.1:
 | `-Scratch <dir>` | Scratch folder. The launcher clears `PCSX2/`, `bios/` and `shots/` in it, then writes everything there. |
 | `-Game <file>` | Disc image (`.iso`, `.zso`, ...). |
 | `-Seconds <n>` | Run time. The launcher then ends the emulator. |
-| `-Bios <file>` | BIOS dump, copied into `<scratch>/bios/` for the run. The script's default is a path on the machine it was written on, so pass `-Bios <bios>` on any other. |
+| `-Bios <file>` | BIOS dump, copied into `<scratch>/bios/` for the run. Without `-Bios` the launcher takes the environment variable `DC_EMU_BIOS`, and stops if neither is set. |
 | `-Elf <file>` | Boot this ELF instead of the disc's own (passed as `-elf`), with the disc still mounted. |
 | `-ShotAt <s,...>` | Seconds after start at which to save an in-app screenshot. Turns on PINE. |
 | `-WindowX`, `-WindowY` | Position stored for the display window. Default 2080,100; must be on a secondary monitor or the launcher refuses to start ("Monitors"). |
