@@ -932,6 +932,10 @@ s32 script_op_416070_12(void) {
     return snd_voice_is_playing() != 0 ? 0x80 : 1;
 }
 
+/* Cancels the voices: step 0 sets the two voice words of D_0049D6A8 to 0 and 1, turns every queued
+ * voice command (kind 0x0C) after the one at the read position into 0x0F, stops the playing voice
+ * (snd_voice_stop when snd_voice_is_playing) and waits a frame (0x80); step 1 waits until no voice
+ * command is left in the queue. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_13);
 
 s32 script_op_416070_14(void) {

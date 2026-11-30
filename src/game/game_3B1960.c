@@ -531,6 +531,9 @@ s32 script_op_menu_actor_make_current(void) {
     return 1;
 }
 
+/* Script opcode: clears flag4 in the card records of the first side's 16 actors and bit 14
+ * (unk0_14) in all 50 item records, the two marks script_op_424660_20 sets one actor at a time;
+ * the actors' info bit 4 is left as it is. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_19);
 
 /* Script opcode: sets flag4 of the operand actor's card record and its info bit 4, and, for the
