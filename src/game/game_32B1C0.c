@@ -505,10 +505,10 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
     actor->unk137 = 3;
     actor->info->unk12 = 100;
     actor->unk108[0] = &g_stage->clips[entry->clip];
-    actor->unk11C.x = 0;
-    actor->unk11C.z = 0;
-    actor->unk124.x = -1;
-    actor->unk124.z = -1;
+    actor->clip.slot = 0;
+    actor->clip.index = 0;
+    actor->nextClip.slot = -1;
+    actor->nextClip.index = -1;
     color[0] = 1.0f;
     color[1] = 1.0f;
     color[2] = 1.0f;

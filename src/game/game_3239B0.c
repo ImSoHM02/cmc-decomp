@@ -1323,7 +1323,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", actor_clip_load_step);
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", script_file_load_step);
 
 extern "C" {
-void actor_play_clip_object(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
+void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void actor_clip_slot_clear(Actor *actor, s32 slot);
 s32 actor_effect_remove(Actor *actor, s32 slot, s32 index);
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
@@ -1356,9 +1356,9 @@ void actor_clip_release(Actor *actor, s32 slot) {
         ids = NULL;
         break;
     }
-    if (actor->unk11C.x == slot) {
-        if (actor->unk124.x >= 0 && actor->unk124.z >= 0) {
-            actor_play_clip_object(actor, actor->unk124.x, actor->unk124.z, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
+    if (actor->clip.slot == slot) {
+        if (actor->nextClip.slot >= 0 && actor->nextClip.index >= 0) {
+            actor_play_clip_object(actor, actor->nextClip.slot, actor->nextClip.index, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
         } else {
             actor_play_clip_object(actor, 0, 0, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
         }

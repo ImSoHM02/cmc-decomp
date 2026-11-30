@@ -65,7 +65,7 @@ s32 actor_find_free(s32 start);
 u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 s32 actor_set_clip(StageEntry *entry, s32 anim);
-void actor_play_clip_object(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
+void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
 
 extern ShakeAngles g_actor_shake_angles;
@@ -677,10 +677,10 @@ s32 script_op_415750_15(void) {
                 actor->unk1F8 = 0;
             }
         } else if (D_00486652 & 0x2000) {
-            s32 idle = actor->unk11C.x == 0;
+            s32 idle = actor->clip.slot == 0;
 
             if (idle) {
-                idle = actor->unk11C.z == 0;
+                idle = actor->clip.index == 0;
             }
             if (idle) {
                 actor_play_clip_object(actor, 0, 0, 0xF, 0, 0.0f, -1.0f, 0.0f, -1.0f);
@@ -991,8 +991,8 @@ s32 script_op_actor_clone(void) {
             actor_set_clip(g_stage->entries[clip], 6);
             actor_set_clip(g_stage->entries[clip], -1);
             actor_play_clip_object(dst, 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
-            dst->unk124.x = 0;
-            dst->unk124.z = 0;
+            dst->nextClip.slot = 0;
+            dst->nextClip.index = 0;
             g_battle_state.cards[(u8)made].unk8 = id;
             actor_set_card(dst, made, 1);
             dst->attackIndex = src->attackIndex;
