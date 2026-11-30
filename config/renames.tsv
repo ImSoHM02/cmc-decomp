@@ -6487,3 +6487,6 @@ script_op_424660_13	script_op_select_actor_to_level_up	function	bigname18	REASON
 script_op_4410D0_86	script_op_jump_if_move_pattern	function	bigname18	REASONED; jumps by op[0..1] when g_board_actors[current].movePattern equals op[2], else skips 3 bytes
 script_op_424610_2	script_op_hit_area_actor_load_store	function	bigname18	CALLS; hit_area_load_actor (op[0] set) or hit_area_store_actor (clear) on the current hit area of g_hit_areas, nothing else
 script_op_424610_5	script_op_hit_area_assign	function	bigname18	CALLS; hit_area_list_assign(g_hit_areas, op[0], op[1], script at op + 2 + op[2..5]) and nothing else
+func_002B4C10	camera_node_set_border_color	function	bigname18	REASONED; anim_value_start on CamNode.borderColor (type 2, four bytes), the colour camera_node_draw_border uses; the twin of camera_node_set_color
+func_002B4C20	camera_node_set_border_width	function	bigname18	REASONED; anim_value_start on CamNode.borderWidth (type 5), the distance camera_node_draw_border moves each edge out
+script_op_4153F0_5	script_op_camera_set_border	function	bigname18	CALLS; camera_node_set_border_color(g_camera, op[0..2] with alpha 0xFF, 0, 0) and camera_node_set_border_width(g_camera, op[3], 0, 0)
