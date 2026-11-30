@@ -83,6 +83,21 @@ void ai_eval_criterion(BattleAI *ai, u16 criterion, u16 flags);
 void ai_reset(BattleAI *ai);
 void ai_build_side1_moves(BattleAI *ai);
 s32 ai_weigh_criteria(BattleAI *ai);
+/* The stages script_op_ai_pick_actor runs one per frame: ai_create allocates g_battle_ai and
+ * ai_destroy frees it; the deciders return a choice (an actor, 0x8000 + a move index, or 0xFFFF)
+ * or `prev` when they have none of their own. ai_build_threat_map never reads its third argument. */
+void ai_create(void);
+void ai_destroy(void);
+void ai_build_threat_map(BattleAI *ai, s32 index, s32 unused);
+s32 ai_weigh_attack_criteria(BattleAI *ai);
+s32 ai_weigh_walk_criteria(BattleAI *ai);
+s32 func_003C45C0(BattleAI *ai);
+void ai_update_setting_kinds(BattleAI *ai, s32 index);
+s32 ai_decide_actor_action(BattleAI *ai);
+s32 ai_decide_exchange_move(BattleAI *ai, s32 index, u16 prev);
+s32 ai_decide_queued_order(BattleAI *ai, s32 side, u16 prev);
+s32 ai_decide_target_attack(BattleAI *ai, s32 side, u16 prev);
+s32 ai_decide_tied_actors(BattleAI *ai, s32 index, u16 prev);
 
 #ifdef __cplusplus
 }
