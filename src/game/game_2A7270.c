@@ -1080,7 +1080,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_systems_update);
 #endif
 
 #ifdef NON_MATCHING
-/* A node of func_002A9CD0's second argument (view): a list at 0x1C whose count is read. */
+/* The attribute set func_002A9CD0 takes (Scene.attrSets[i], an igAttrSet): its child list at 0x1C, whose count is read. */
 typedef struct UnkCountList2A {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ s32 count;
@@ -1100,9 +1100,12 @@ igNode *fogset_attach_node(void *ref, igNode *node);
 s32 fogset_detach_node(void *ref, igNode *node);
 }
 
-/* Runs the traversal over the light set's and the fog's copies of node (stage_lights_attach_node,
- * fogset_attach_node) with the view matrix, and appends the display list it gives to *out's
- * contents, or makes it *out; then puts the copies back. */
+/* Turns one of the scene's attribute sets into display lists: when the set has children, runs its
+ * cull traversal (with the view matrix) over the set hung under the light set and the fog
+ * (stage_lights_attach_node, fogset_attach_node), appends the display list the traversal gives to
+ * *out's contents, or makes it *out, then takes the set out from under them again.
+ * game_draw_frame calls it for sets 0-9 and for set 10, each when its bit of unkF4 is set, with
+ * attrSets[i] and attrs[i] and one display list for the frame. */
 extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal *traversal,
                               const igMatrix44f *viewMat, igDisplayListAttr **out) {
     igNode *root;
