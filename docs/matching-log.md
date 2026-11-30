@@ -9274,3 +9274,16 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - ai_plan_same_card_attacks (game_3BC880): three tries, 187 diff; behav SOFT (a sign test hoisted into a delay slot) needs a soft-triage verdict, so the draft is not committed; row written.
 - msg_buf_put_number_capped (game_30A050): three tries and a declsweep, 117 diff (colour), equiv WARN on the last loop's guard; not committed; row written; comment notes the over-range sign glyph tests the limit.
 - script_op_entry_copy (game_2C3500): one try (`s32 code`), 26; row note.
+
+## cdraft31
+
+- ai_plan_same_card_attacks (game_3BC880): cdraft30's 187-diff draft in guarded; its behav SOFT (the `abs` sign
+  test in the x compare's delay slot) read in docs/soft-triage.md as the same value on every path.
+- msg_buf_put_number_capped (game_30A050): prototype in include/game/message.h. `flags & 0x800` in the over-range
+  loop (46) and the locals declared digits, mode, n, width, limit (34). The WARN is that loop's invariants, which
+  ours hoists and the game recomputes, not the last loop (its guard is in ours too). Not committed; row updated.
+- msg_text_height (game_30A050): new draft from the m2c output and msg_line_length, three tries: 196 diff, the rest
+  is the dead branch-likely copy, a merged `p++` block, one prologue tie and an FPR swap. equiv WARN on those
+  blocks; not committed; row written.
+- ai_hit_area_cell_score (game_3BC880): guarded draft, 82 diff (the side by conditional moves, the `index` mask);
+  equiv NOTE, behav SOFT of the "mask's place" shape. Comment rewritten with the scoring; handbook 5.2.
