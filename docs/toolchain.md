@@ -288,6 +288,8 @@ Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler
 
 - (cdraft29, board_top_view_enter) `if (v == 1 || v == 2)` on a bitfield tests `beq 1` then `bne 2`; a `switch` with `case 1: case 2:` tests `beq 2`, `beq 1`, then `b` past the body.
 
+- (cdraft30, script_threads_run) 2.3 places every aggregate local at a 16-aligned stack offset, and copies a struct assignment between 16-aligned places with `lq`/`sq`. A struct member at a 4-aligned offset inside a local struct is copied as the struct's own alignment allows: a 64-byte 4-aligned block with a two-word loop (8 passes of `lw`/`lw`/`sw`/`sw`), a 16-byte byte array with a two-byte loop, a 32-byte block of words unrolled through `lwc1`/`swc1`. Scalar members of such a local are stored through an address computed first (`addiu v1,sp,N; sh a0,0(v1)`), and `f32` members stay in memory across calls. So a game frame whose saved blocks start at a 4-aligned offset (0xDC) comes from one struct local with the bytes before them as members (here a view of the 0x00-0x93 head of ScriptThread at 0xD0), not from separate locals.
+
 ## 6. The CodeWarrior runtime
 
 - Built by a compiler between 2.3-991202 and 2.3.3: `paddub` moves, branch-likely, `sd $ra`, and 2.3.3's handling of points 29 and 30 (cwrt2, cwrt3; CI "Remaining differences"). Few (9 sampled, 8 exact with the reconstruction).
