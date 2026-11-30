@@ -273,8 +273,8 @@ public:
     virtual igResult vfunc18C(void* address, int size); /* 0x18C unmaps pages through igOsServices 0x2C; D_0042B278 when _size is set */ /* hand */
     virtual void vfunc190(); /* 0x190 */ /* hand. Tail call to igOsServices slot 0x30, a0 only */
     virtual void vfunc194(); /* 0x194 placeholder, signature unknown */
-    virtual void* vfunc198(); /* 0x198 */ /* hand */
-    virtual void* vfunc19C(); /* 0x19C */ /* hand */
+    virtual void* vfunc198(); /* 0x198 getArenaStart: first address of the arena memory (the raw block, else the lowest mapped address) */ /* hand */
+    virtual void* vfunc19C(); /* 0x19C getArenaEnd: address past the arena memory */ /* hand */
     virtual void vfunc1A0(void* address, int size); /* 0x1A0 adds [address, address + size] to the arena ranges, a negative size removes it */ /* hand */
     virtual void allocateFields(int arg); /* 08: func_0017E200 (hand) */ /* hand */
     virtual void deallocateFields(); /* 0C: func_0017E320 (hand) */
