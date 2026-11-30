@@ -10030,17 +10030,17 @@ void igVisualContext::vfunc354(int flags) {
     if (flags & 2) {
         igVec4f white(1.0f, 1.0f, 1.0f, 1.0f);
         vfuncF8(&white);
-        vfunc17C(0.0f);
+        setMaterialShininess(0.0f);
         igVec4f diffuse(1.0f, 1.0f, 1.0f, 1.0f);
-        vfunc18C(diffuse);
-        igVec4f specular(0.0f, 0.0f, 0.0f, 1.0f);
-        vfunc194(specular);
-        igVec4f ambient(0.0f, 0.0f, 0.0f, 1.0f);
-        vfunc19C(ambient);
+        setMaterialDiffuse(diffuse);
         igVec4f emission(0.0f, 0.0f, 0.0f, 1.0f);
-        vfunc1A4(emission);
+        setMaterialEmission(emission);
+        igVec4f ambient(0.0f, 0.0f, 0.0f, 1.0f);
+        setMaterialAmbient(ambient);
+        igVec4f specular(0.0f, 0.0f, 0.0f, 1.0f);
+        setMaterialSpecular(specular);
         setMaterialSpecularState(true);
-        vfunc184(0);
+        setMaterialMode(0);
     }
     if (flags & 4) {
         int unit;
@@ -12442,7 +12442,7 @@ extern "C" char D_004355E8[];
 extern "C" char D_004355F0[];
 extern "C" char D_004355F8[];
 /* Driver database properties 1-5: "psx2", "1.0", "sony", "psx2", "1.0". */
-void igPsx2VisualContext::vfunc64(igDriverDatabase* database) {
+void igPsx2VisualContext::fillDriverDatabase(igDriverDatabase* database) {
     func_0013C8F0(database, 1, D_004355E8);
     func_0013C8F0(database, 2, D_004355F0);
     func_0013C8F0(database, 3, D_004355F8);
@@ -14324,7 +14324,7 @@ extern "C" void func_001BA280(igPsx2Material* material) {
 }
 
 /* Sets the current material's diffuse colour. */
-void igPsx2VisualContext::vfunc18C(const igVec4f& color) {
+void igPsx2VisualContext::setMaterialDiffuse(const igVec4f& color) {
     if (((igPsx2Material*)_currentMaterial)->_14 == color) {
         D_00471F68++;
     }
@@ -14337,7 +14337,7 @@ void igPsx2VisualContext::vfunc18C(const igVec4f& color) {
 }
 
 /* Returns the current material's diffuse colour. */
-void igPsx2VisualContext::vfunc190(igVec4f& color) {
+void igPsx2VisualContext::getMaterialDiffuse(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;
     color.x = material->_14.x;
     color.y = material->_14.y;
@@ -14346,7 +14346,7 @@ void igPsx2VisualContext::vfunc190(igVec4f& color) {
 }
 
 /* Sets the current material's ambient colour. */
-void igPsx2VisualContext::vfunc19C(const igVec4f& color) {
+void igPsx2VisualContext::setMaterialAmbient(const igVec4f& color) {
     if (((igPsx2Material*)_currentMaterial)->_04 == color) {
         D_00471F6C++;
     }
@@ -14359,7 +14359,7 @@ void igPsx2VisualContext::vfunc19C(const igVec4f& color) {
 }
 
 /* Returns the current material's ambient colour. */
-void igPsx2VisualContext::vfunc1A0(igVec4f& color) {
+void igPsx2VisualContext::getMaterialAmbient(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;
     color.x = material->_04.x;
     color.y = material->_04.y;
@@ -14367,8 +14367,8 @@ void igPsx2VisualContext::vfunc1A0(igVec4f& color) {
     color.w = material->_04.w;
 }
 
-/* Sets the current material's specular colour. */
-void igPsx2VisualContext::vfunc194(const igVec4f& color) {
+/* Sets the current material's emission colour. */
+void igPsx2VisualContext::setMaterialEmission(const igVec4f& color) {
     if (((igPsx2Material*)_currentMaterial)->_34 == color) {
         D_00471F70++;
     }
@@ -14380,8 +14380,8 @@ void igPsx2VisualContext::vfunc194(const igVec4f& color) {
     func_001BAE20(this, _currentMaterial);
 }
 
-/* Returns the current material's specular colour. */
-void igPsx2VisualContext::vfunc198(igVec4f& color) {
+/* Returns the current material's emission colour. */
+void igPsx2VisualContext::getMaterialEmission(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;
     color.x = material->_34.x;
     color.y = material->_34.y;
@@ -14389,8 +14389,8 @@ void igPsx2VisualContext::vfunc198(igVec4f& color) {
     color.w = material->_34.w;
 }
 
-/* Sets the current material's emission colour. */
-void igPsx2VisualContext::vfunc1A4(const igVec4f& color) {
+/* Sets the current material's specular colour. */
+void igPsx2VisualContext::setMaterialSpecular(const igVec4f& color) {
     if (((igPsx2Material*)_currentMaterial)->_24 == color) {
         D_00471F74++;
     }
@@ -14413,8 +14413,8 @@ void igPsx2VisualContext::vfunc1A4(const igVec4f& color) {
     func_001BAE20(this, _currentMaterial);
 }
 
-/* Returns the current material's emission colour. */
-void igPsx2VisualContext::vfunc1A8(igVec4f& color) {
+/* Returns the current material's specular colour. */
+void igPsx2VisualContext::getMaterialSpecular(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;
     color.x = material->_24.x;
     color.y = material->_24.y;
@@ -14423,7 +14423,7 @@ void igPsx2VisualContext::vfunc1A8(igVec4f& color) {
 }
 
 /* Sets the current material's shininess and sends the material to the PS2 layer. */
-void igPsx2VisualContext::vfunc17C(float value) {
+void igPsx2VisualContext::setMaterialShininess(float value) {
     if (((igPsx2Material*)_currentMaterial)->_44 == value) {
         D_00471F78++;
     }
@@ -14432,13 +14432,13 @@ void igPsx2VisualContext::vfunc17C(float value) {
 }
 
 /* Returns the current material's shininess. */
-float igPsx2VisualContext::vfunc180() {
+float igPsx2VisualContext::getMaterialShininess() {
     return ((igPsx2Material*)_currentMaterial)->_44;
 }
 
 /* Sets the whole current material at once (ambient, diffuse, specular, emission, shininess) and
    sends it to the PS2 layer. */
-void igPsx2VisualContext::vfunc1B4(const igVec4f& ambient, const igVec4f& diffuse, const igVec4f& specular, const igVec4f& emission, float shininess) {
+void igPsx2VisualContext::setMaterial(const igVec4f& ambient, const igVec4f& diffuse, const igVec4f& specular, const igVec4f& emission, float shininess) {
     if (((igPsx2Material*)_currentMaterial)->_14 == diffuse) {
         D_00471F68++;
     }
@@ -14507,7 +14507,7 @@ void igPsx2VisualContext::setMaterialSpecularState(bool on) {
 }
 
 /* Sets which material component follows the vertex colour (IG_GFX_MATERIAL_COMPONENT). */
-void igPsx2VisualContext::vfunc184(unsigned int mode) {
+void igPsx2VisualContext::setMaterialMode(unsigned int mode) {
     if (((igPsx2Material*)_currentMaterial)->_4C == mode) {
         D_00471F84++;
     }
@@ -14541,7 +14541,7 @@ void igPsx2VisualContext::vfunc184(unsigned int mode) {
 }
 
 /* Returns which material component follows the vertex colour. */
-IG_GFX_MATERIAL_COMPONENT igPsx2VisualContext::vfunc188() {
+IG_GFX_MATERIAL_COMPONENT igPsx2VisualContext::getMaterialMode() {
     return ((igPsx2Material*)_currentMaterial)->_4C;
 }
 
