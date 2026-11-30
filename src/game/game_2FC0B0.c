@@ -372,13 +372,17 @@ s32 script_op_nop_4162D0_21(void) {
     return 1;
 }
 
-/* Calls effect_list_remove_slot on g_effect_list with the signed byte operand. */
+/* Deletes the effect in slot op[0] of g_effect_list, or every effect when op[0] is negative
+ * (effect_list_remove_slot with the signed byte). */
 s32 script_op_4162D0_22(void) {
     effect_list_remove_slot(g_effect_list, (s8)g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
 }
 
+/* With op[0] set, gives screen light 0 the grey 0x40 (alpha 0xFF), the list value 0x30 and the
+ * whole 640 x 448 screen as its rectangle; with op[0] clear, makes its colour 0 (all channels).
+ * Its look depends on light 0's blend, which this opcode leaves as it is. */
 s32 script_op_4162D0_23(void) {
     ColorRGBA color;
     s32 rect[4];

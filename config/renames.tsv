@@ -6496,3 +6496,5 @@ script_op_4162D0_19	script_op_screen_sprite_scale	function	bigname18	CALLS; xfor
 script_op_4162D0_20	script_op_screen_sprite_turn	function	bigname18	CALLS; xform_turn_to_angles on g_scene 0x185DC with z op[0..1] / 1000
 func_002AA630	scene_sprite_create	function	bigname18	CALLS; deletes slot which (0x185DC or 0x185E0) with func_002AA750, then operator_new, sprite_init and sprite_set_size(width, height) into it
 func_002AA750	scene_sprite_delete	function	bigname18	CALLS; sprite_delete(sprite, 1) on slot which (0x185DC or 0x185E0) and clears it
+script_op_4162D0_22	script_op_effect_remove	function	bigname18	CALLS; effect_list_remove_slot(g_effect_list, (s8)op[0]) and nothing else (a negative slot removes every effect)
+script_op_4162D0_23	script_op_screen_light_grey_toggle	function	bigname18	REASONED; op[0] set: light_set_color(0, grey 0x40 alpha 0xFF), light_set_list(0, 0x30), light_set_rect(0, 0..640 x 0..448); clear: light_set_color(0, all 0)
