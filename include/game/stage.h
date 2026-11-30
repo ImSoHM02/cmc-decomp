@@ -127,8 +127,8 @@ public:
 /* A stage entry (a scene object, 0x188 bytes; stage_entry_init constructs its base): flags at
  * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. The twelve references from 0xA8 to
  * 0xE8 are the ones game_32E630's entry destructor (stage_entry_delete) releases one by one; the
- * other units read 0xB0, 0xB4 and 0xC0 through `operator T *`. game_32E630 uses this type since fold10;
- * game_337FF0 keeps one view, UnkActor2 (its comment says why); fold16 gave both the same names. */
+ * other units read 0xB0, 0xB4 and 0xC0 through `operator T *`. game_32E630 uses this type;
+ * game_337FF0 keeps one view, UnkActor2 (its comment says why), with the same field names. */
 typedef struct StageEntry StageEntry;
 struct StageEntry {
     /* 0x000 */ Pose pose;
@@ -253,7 +253,7 @@ typedef struct MemFile {
     /* 0x00 */ char name[0x20];
     /* 0x20 */ void *data;
     /* 0x24 */ void *file;
-    /* 0x28 */ igMetaObject *(*proxy)(); /* igFile's saved abstract proxy */ /* hand: rename46 */
+    /* 0x28 */ igMetaObject *(*proxy)(); /* igFile's saved abstract proxy */ /* hand */
     /* 0x2C */ u8 loaded : 1;
 } MemFile;
 

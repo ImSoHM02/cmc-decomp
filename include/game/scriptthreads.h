@@ -57,7 +57,7 @@ extern ScriptThreads *g_script_threads;
  * result as a word, so it is declared s32 (u8 makes them mask it again). */
 s32 script_thread_get_owner(ScriptThreads *threads, u8 i);
 
-/* hand: types8. game_2D9980: puts a new thread for `code` in slot `i` (releasing the old one,
+/* hand: game_2D9980: puts a new thread for `code` in slot `i` (releasing the old one,
  * copying the variables) and makes it the last created. */
 void script_thread_new(ScriptThreads *threads, s32 i, u8 *code);
 /* Ends thread `i` (0xFE: the last created, 0xFF: the current one) by setting bit 0 of its flags. */

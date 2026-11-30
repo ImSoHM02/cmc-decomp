@@ -7,7 +7,7 @@
 #include "alchemy/igObjectList.h"
 #include "game/track.h"
 
-/* A texture cut from an image with its CLUTs (0x28 bytes; game_337FF0, game_33D360; types9).
+/* A texture cut from an image with its CLUTs (0x28 bytes; game_337FF0, game_33D360).
  * image2d_rect_setup makes one with new; texture_cut_image cuts the texture
  * into it; texture_set_cluts makes context handles for a CLUT list (flags bit 1), texture_set_cluts_with_handles
  * takes a list and its handles as given (bit 2); texture_free_clut_handles and texture_drop_cluts drop them.

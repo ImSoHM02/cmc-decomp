@@ -70,7 +70,7 @@ extern ScriptState g_script_data;
  * opcodes reach the same bytes as fields (stack[depth], op, args, regs[n]), and the splitter labels
  * other fields the same way (D_0048FD90 is step). script_thread_run needs the labels because a
  * member access of g_script_data keeps the block's address in a saved register where the game
- * re-materialises it (ruling cdraft23). */
+ * re-materialises it. */
 extern ScriptStackCopy D_0048FD4C;
 extern ScriptInstrCopy D_0048FDA0;
 extern ScriptRegsCopy D_0048FDB4;
@@ -92,7 +92,7 @@ typedef struct UnkSceneAudio {
 } UnkSceneAudio;
 extern UnkSceneAudio D_0049D6A8;
 
-/* hand: types8. game_2D9980's script helpers; the definitions' asm compares and uses the
+/* hand: game_2D9980's script helpers; the definitions' asm compares and uses the
  * arguments as words (no byte mask), so `mode` is s32 where two units had u8. */
 /* Branches through the operand table at `base`: entry `n` (two bytes, little-endian) is the
  * offset from that entry. Returns 1. */

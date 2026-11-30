@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-/* The shop and menu state at D_004934D0, one object (views1): the list position, its count, a
+/* The shop and menu state at D_004934D0, one object: the list position, its count, a
  * 64-bit amount and a row of small values. It is the tail of g_actor_set (ScriptMarks below);
- * most code reaches it as g_actor_set.menu (sig32). */
+ * most code reaches it as g_actor_set.menu. */
 typedef struct MenuState {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
@@ -58,7 +58,7 @@ extern PartMark *g_part_marks;
 
 /* A set of actors, one bit each (the bits above 31 stay clear), followed by the menu state
  * D_004934D0 at +8: script_op_actor_set_next reaches the counter through this object, so its store may
- * alias the mask and the game reloads the mask every pass (hoist1, game60). Event scripts set
+ * alias the mask and the game reloads the mask every pass. Event scripts set
  * and test the bits (docs/game-engine.md, "Event scripts"). */
 typedef struct ScriptMarks {
     /* 0x00 */ s64 mask;
@@ -79,7 +79,7 @@ typedef struct MenuList {
 extern MenuList g_menu_list;
 
 /* The same object as g_actor_set.menu. game_2D2310 still names it: moving that unit's users moves
- * the registers of its guarded script_op_actor_clone (98.16% -> 97.97%; sig32). */
+ * the registers of its guarded script_op_actor_clone (98.16% -> 97.97%). */
 extern MenuState D_004934D0;
 
 /* A flag byte with a four-bit field from bit 1 (D_004934ED; script_op_list_sort_key sends it). */
