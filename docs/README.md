@@ -1,0 +1,27 @@
+# Documentation map
+
+The top-level README says what the project is and how far it has got. To build it against your own copy of the game, start with `building.md`. After that:
+
+| To | Read |
+|---|---|
+| set up the tools, build, check the bytes, run objdiff, rename symbols | `building.md` |
+| learn the rules a change must follow | `contributing.md`: standards S1-S19, the naming style, and the ruling log at its end |
+| find out why the lint allows something | `standards-exceptions.tsv` |
+| start matching | `matching-notes.md`, then the rows for your functions in `hard-functions.md` |
+| read the full story of a unit or a lever | `matching-log.md` |
+| see the functions a lane could not match, and the fakematch list | `hard-functions.md`; `hard-kinds.tsv` gives each row's kind of difference, and `hard-functions-done.md` keeps the rows whose function has since become exact |
+| see what lanes left open | `open-work.md` (generated from `../handoff/` and the rulings) |
+| learn how the game works, and how sure we are of each fact | `game-engine.md` (the handbook), including its corrections |
+| see the types and the evidence for their layouts | `game-structs.md`; for Alchemy's classes, `alchemy-classes.md` (generated from the executable's type data) |
+| see the compilers and flags, and the evidence for them | `compiler-id.md`; `compiler-study-kd22.md` is one study of two compiler differences |
+| look up how a compiler, SDK, library or tool behaves | `toolchain.md` |
+| see the target build, its hash and the Phase 0 findings | `recon.md` |
+| see where the executable is cut into units, and the evidence for each cut | `units.md`; `recut-study.md` tests proposed cuts in the large Alchemy units |
+| read what one unit holds, function by function | `units/` (generated, one page per unit; `units/README.md` is the index) |
+| find a function by address, with its state and purpose | `function-index.md` (generated) |
+| propose a name, or find where an old name went | `proposed-names.md`, `renamed-symbols.md` and `../config/renames.tsv` |
+| skip a `behav_check` SOFT finding someone has already read | `soft-triage.md` |
+| check behaviour in an emulator | `../tests/behaviour/`, one folder per scenario with its own README |
+| see where imported code came from | `../CREDITS.md`, and the first line of each file in `../src/zlib/` and `../src/libpng/` |
+
+Everything needed to continue the work should be in this repository. If you needed something that isn't here, please open an issue.
