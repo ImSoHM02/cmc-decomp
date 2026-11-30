@@ -9275,6 +9275,22 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - msg_buf_put_number_capped (game_30A050): three tries and a declsweep, 117 diff (colour), equiv WARN on the last loop's guard; not committed; row written; comment notes the over-range sign glyph tests the limit.
 - script_op_entry_copy (game_2C3500): one try (`s32 code`), 26; row note.
 
+## cdraft32
+
+- msg_buf_put_number_capped (game_30A050): the over-range loop as a `while` with `i++` last: 34, the same hoisting.
+  cdraft31's 34-diff draft in guarded with a gate_known entry (fingerprint 646f0b286268) and a soft-triage line.
+- msg_text_height (game_30A050): the scale reads through a `u32 raw` local (`raw / 10.0f`), same 196 as the cast;
+  guarded with a gate_known entry (a936ae19f014, the unreachable `addiu` before the 0x16 loop) and a soft-triage
+  line. msg_table_scale_glyphs' prototype now in include/game/message.h. msg_line_length with the same spellings:
+  82 against 80, not kept.
+- ai_hit_area_cell_score (game_3BC880): the side as one nested ternary, 82 to 80 (still `movn`/`movz`); operand
+  order for the `index` mask: no change.
+- script_op_part_list_sort (game_38B320): new guarded draft, 136 diff (equiv NOTE, behav OK): UnkTempActor with
+  explicit constructor calls, `s32 part`, `s32 card`, `default: case 12:`. What is left: the game's dead
+  `paddub a0` copies in the switch (difference 19) and colouring.
+- script_op_actors_move_onto_board (game_2D2310): new guarded draft, 119 diff (equiv NOTE, behav SOFT stack slots,
+  triaged): `(s32)` conversion of the frame count, igVec3f copy constructor for `from`, declsweep order.
+
 ## cdraft31
 
 - ai_plan_same_card_attacks (game_3BC880): cdraft30's 187-diff draft in guarded; its behav SOFT (the `abs` sign

@@ -82,7 +82,7 @@ void sort_run(s32 a, s32 b, s32 c);
 void sort_read_u8(u8 *out);
 void sort_read_u16(u16 *out);
 void sort_free(void);
-void actor_set_card(ActorBase *actor, s32 id, s32 arg2);
+void actor_set_card(ActorBase *actor, s32 id, s32 mode);
 u16 actor_card_price(Actor *actor);
 void *__ct__9ActorBaseFv(u8 *object);
 IntList *__ct__7IntListFv(void *list);

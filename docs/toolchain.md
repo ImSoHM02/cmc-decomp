@@ -294,6 +294,12 @@ Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler
 
 - `msg_text_height`: The order of a store and a byte load through another pointer follows the source (the compiler assumes they may alias): the game loads the glyph height before storing `lineScale` and `readPos`, so those stores come after the read in the C. Two `p++; break;` blocks with the same code (a `default` and an `else`) are merged by 2.3 and kept apart by the game. (log: cdraft31)
 
+- `msg_text_height`: A `u16` call result stored to a `u32` local and then converted (`raw / 10.0f`) gives the same `andi 0xFFFF` and unsigned sequence as the `(u32)` cast on the call (196 diff both), so the local spells the game's mask without a widening cast.
+
+- `script_op_part_list_sort`: In a `switch`, `case 12: default:` on one body drops the test for 12 (it is the default anyway); `default: case 12:` keeps a `beq` on 12 whose target is the shared body, which is what the game has. Separate bodies for 12 and the default are not merged by 2.3 (an extra call pair), where the game jumps into the default's body one word in.
+
+- `script_op_actors_move_onto_board`: Storing a float expression to a `u16` calls `fptoui` (and keeps values live across it in saved float registers); `(s32)` of the expression gives the game's inline `cvt.w.s` and `andi 0xFFFF`. Building an `igVec3f` by its copy constructor from a vector in memory loads and stores x, y, z one by one with no reuse of an earlier load of the same member, where `set(p.x, p.y, p.z)` lets 2.3 reuse a `p.y` already in a register.
+
 - `msg_buf_put_number_capped`: Testing the `u16` parameter (`flags & 0x800`) in one loop where the rest of the function tests its masked `s32` copy changed no instruction there (2.3 reads the copy in both), but moved every saved register of the function to the game's assignment (117 to 46 diff). (log: cdraft31)
 
 ## 6. The CodeWarrior runtime
