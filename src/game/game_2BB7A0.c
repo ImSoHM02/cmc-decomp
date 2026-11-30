@@ -885,7 +885,7 @@ s32 script_op_cam_anim_start(void) {
  * - 13 -> 14 (then 11): pitch 40 degrees, the yaw from flag 0x42E, the cursor cell as target,
  *   distance 90, the marker mode 1, a fade animation of board 0x50 and board_top_view_leave.
  * - Step 1 waits D_004935E0 (adding g_frame_time) to 30, fading board 0x50 from 20 on in state 13;
- *   then 14 sets 11 again (and func_00366E50), 12 keeps it, and 13 hands over to
+ *   then 14 sets 11 again (and board_border_hide), 12 keeps it, and 13 hands over to
  *   script_jump_table(0, 2). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_board_cam_next_view);
 

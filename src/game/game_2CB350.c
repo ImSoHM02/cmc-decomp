@@ -46,8 +46,8 @@ void actor_remove(s32 arg0);
 StageEntry *actor_stage_entry(Actor *actor);
 void func_0032E630(s32 arg0, s32 arg1, s32 arg2);
 s32 track_check_end(Track *track);
-void func_00338610(StageEntry *entry, u32 value, s32 arg);
-void func_00338EA0(StageEntry *entry, s32 arg1);
+void entry_set_flags(StageEntry *entry, u32 value, s32 arg);
+void entry_show(StageEntry *entry, s32 arg1);
 s32 actor_set_clip(StageEntry *entry, s32 arg1);
 void board_clear(Board *board, s32 flags);
 void board_set_grid(Board *board, s32 index);
@@ -115,7 +115,7 @@ void actor_set_alpha(Actor *actor, u8 arg1, s32 arg2, s32 arg3);
 s32 script_op_jump_if_selected(void); s32 script_op_jump_on_cursor(void); s32 script_op_markers_release(void); s32 script_op_select_actor(void);
 s32 script_op_board(void); s32 script_op_nop_415540_0(void); s32 script_op_board_show(void); s32 script_op_board_slot_show(void);
 s32 script_op_board_entry_load(void); s32 script_op_board_load(void); s32 script_op_board_parts_load(void); s32 script_op_board_slot_track_setup(void);
-s32 script_op_board_slots_link(void); s32 script_op_415540_8(void); s32 script_op_415540_9(void); s32 script_op_415540_10(void);
+s32 script_op_board_slots_link(void); s32 script_op_board_slots_set_flags(void); s32 script_op_415540_9(void); s32 script_op_415540_10(void);
 s32 script_op_415540_11(void); s32 script_op_board_fill_cells(void); s32 script_op_nop_415540_13(void); s32 script_op_nop_415540_14(void);
 s32 script_op_nop_415540_15(void); s32 script_op_board_new_ref(void); s32 script_op_board_highlight_clear(void); s32 script_op_nop_415540_18(void);
 s32 script_op_board_slot_wait(void); s32 script_op_board_clear(void); s32 script_op_nop_415540_21(void); s32 script_op_nop_415540_22(void);
@@ -239,7 +239,7 @@ s32 script_op_board_slot_show(void) {
     Board *board = g_board;
 
     if (Board_isValid(board, i)) {
-        func_00338EA0(Stage_entry(board->entrySlots[i]), on);
+        entry_show(Stage_entry(board->entrySlots[i]), on);
     }
     g_script_data.pos += 2;
     return 1;
@@ -482,8 +482,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slots_link);
 #endif
 
 #ifdef NON_MATCHING
-/* Calls func_00338610 on the stage entries of board slots op[0]..op[1]. */
-s32 script_op_415540_8(void) {
+/* Calls entry_set_flags on the stage entries of board slots op[0]..op[1]. */
+s32 script_op_board_slots_set_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u32 value = op[3] | (op[4] << 8) | (op[5] << 16) | (op[6] << 24);
     s32 last = op[1];
@@ -492,13 +492,13 @@ s32 script_op_415540_8(void) {
     s32 k;
 
     for (k = i; k <= last; k++) {
-        func_00338610(g_stage->entries[g_board->entrySlots[k]], value, arg);
+        entry_set_flags(g_stage->entries[g_board->entrySlots[k]], value, arg);
     }
     g_script_data.pos += 7;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_415540_8);
+INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slots_set_flags);
 #endif
 
 /* Sets the board byte 0x46 to op[0]; what the byte does is not known yet. */

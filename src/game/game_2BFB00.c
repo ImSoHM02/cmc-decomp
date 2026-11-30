@@ -83,11 +83,11 @@ s32 script_op_camera_move_to_state(void); s32 script_op_camera_set_on_node(void)
 s32 script_op_nop_415300_32(void); s32 script_op_nop_415300_33(void); s32 script_op_camera_move_target(void); s32 script_op_camera_turn(void);
 s32 script_op_camera_set_distance(void); s32 script_op_camera_set_fov(void); s32 script_op_camera_stop(void); s32 script_op_camera_shake(void);
 s32 script_op_415300_40(void); s32 script_op_415300_41(void); s32 script_op_camera_anim_time(void); s32 script_op_camera_anim_speed(void);
-s32 script_op_415300_44(void); s32 script_op_camera_shift_target(void); s32 script_op_camera_mode_store(void); s32 script_op_camera_mode_apply(void);
+s32 script_op_camera_set_near_far(void); s32 script_op_camera_shift_target(void); s32 script_op_camera_mode_store(void); s32 script_op_camera_mode_apply(void);
 s32 script_op_camera_store_var(void); s32 script_op_camera_target_actor(void); s32 script_op_camera_turn_relative_to_actor(void); s32 script_op_camera_apply_preset(void);
 s32 script_op_camera_turn_side(void); s32 script_op_camera_add_distance(void); s32 script_op_camera_target_actor_cell(void);
 s32 script_op_camera_node(void); s32 script_op_camera_reset_nodes(void); s32 script_op_camera_enable(void); s32 script_op_camera_set_points(void);
-s32 script_op_camera_set_flags(void); s32 script_op_4153F0_4(void); s32 script_op_4153F0_5(void); s32 script_op_4153F0_6(void);
+s32 script_op_camera_set_flags(void); s32 script_op_4153F0_4(void); s32 script_op_4153F0_5(void); s32 script_op_camera_move_offset(void);
 s32 script_op_camera_points_split(void); s32 script_op_light(void); s32 script_op_stall_415410_0(void); s32 script_op_nop_415410_1(void);
 s32 script_op_nop_415410_2(void); s32 script_op_nop_415410_3(void); s32 script_op_nop_415410_4(void); s32 script_op_nop_415410_5(void);
 s32 script_op_light_remove(void); s32 script_op_set_clear_color(void); s32 script_op_light_set_color(void); s32 script_op_nop_415410_9(void);
@@ -601,7 +601,7 @@ s32 script_op_camera_anim_speed(void) {
 
 /* Script opcode: sets the camera float at 0x158 (op[2] != 0, camera_node_set_far) or 0x154
  * (camera_node_set_near) to op[0..1] / 10; both are projection values of the node. Returns 1. */
-s32 script_op_415300_44(void) {
+s32 script_op_camera_set_near_far(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 value = (s16)((op[1] << 8) | op[0]);
     value /= 10.0f;
@@ -971,7 +971,7 @@ s32 script_op_4153F0_5(void) {
 
 /* Script opcode: passes two s16 coordinates and a time and mode to camera_node_move_offset(g_camera);
  * returns 1. */
-s32 script_op_4153F0_6(void) {
+s32 script_op_camera_move_offset(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 xy[2];
     u16 time = (op[5] << 8) | op[4];

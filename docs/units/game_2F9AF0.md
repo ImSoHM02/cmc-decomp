@@ -205,7 +205,7 @@ Sets up side op[0]'s display from op[1..11] and resets its five channels.
 
 Listed in `D_00416240`. Calls in other units [`window_menu_setup`](game_378090.md#window_menu_setup), [`battle_side_set_sound`](game_378090.md#battle_side_set_sound).
 
-### `script_op_416240_1`
+### `script_op_side_set_color`
 
 `0x2FA870`, 160 bytes, C.
 

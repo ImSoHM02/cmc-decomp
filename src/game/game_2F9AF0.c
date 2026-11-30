@@ -53,7 +53,7 @@ s32 script_op_msg_clear(void); s32 script_op_msg_put_number(void); s32 script_op
 s32 script_op_msg_move(void); s32 script_op_msg_reset(void); s32 script_op_msg_free_group(void); s32 script_op_nop_416200_9(void);
 s32 script_op_nop_416200_10(void); s32 script_op_nop_416200_11(void); s32 script_op_nop_416200_12(void); s32 script_op_nop_416200_13(void);
 s32 script_op_msg_wait_page_end(void); s32 script_op_nop_416200_15(void); s32 script_op_side(void); s32 script_op_side_setup(void);
-s32 script_op_416240_1(void); s32 script_op_side_list_input(void); s32 script_op_side_jump_table(void); s32 script_op_side_clear(void);
+s32 script_op_side_set_color(void); s32 script_op_side_list_input(void); s32 script_op_side_jump_table(void); s32 script_op_side_clear(void);
 s32 script_op_side_set_channels(void); s32 script_op_side_var_copy(void); s32 script_op_416240_7(void); s32 script_op_timer(void);
 s32 script_op_choice(void); s32 script_op_timer_set(void); s32 script_op_timer_wait(void); s32 script_op_timer_jump_if_nonneg(void);
 s32 script_op_timer_jump_if_below(void); s32 script_op_timer_set_random(void); s32 func_002FB5F0(void); s32 script_op_textbuf_clear(void);
@@ -420,7 +420,7 @@ s32 script_op_nop_416200_15(void) {
  * D_00416240, which is in the data the image keeps as assembly. */
 s32 script_op_side(void) {
     s32 (*handlers[8])(void) = {
-        script_op_side_setup, script_op_416240_1, script_op_side_list_input, script_op_side_jump_table,
+        script_op_side_setup, script_op_side_set_color, script_op_side_list_input, script_op_side_jump_table,
         script_op_side_clear, script_op_side_set_channels, script_op_side_var_copy, script_op_416240_7,
     };
 
@@ -455,7 +455,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_side_setup);
 
 /* Calls battle_side_set_color for side op[0] with the 16-bit op[1..2], op[3..4] and the colour
  * op[5..8]. Returns 1. */
-s32 script_op_416240_1(void) {
+s32 script_op_side_set_color(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     ColorRGBA color;
     u8 side = op[0];

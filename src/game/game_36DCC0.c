@@ -51,7 +51,7 @@ s32 func_0036DF30(CamNode *cam);
 s32 func_0036DF40(CamNode *cam);
 s32 func_0036DF50(CamNode *cam);
 s32 camera_state_follow_marker(CamNode *cam);
-s32 func_0036E010(CamNode *cam);
+s32 camera_state_follow_saved_marker(CamNode *cam);
 s32 func_0036E0B0(CamNode *cam);
 s32 camera_state_wait_11(CamNode *cam);
 s32 camera_state_wait_12(CamNode *cam);
@@ -138,7 +138,7 @@ void camera_set_state(s32 mode, u8 index) {
         break;
     case 23:
     case 24:
-        g_camera->handler = func_0036E010;
+        g_camera->handler = camera_state_follow_saved_marker;
         break;
     }
 }
@@ -184,14 +184,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", camera_state_follow_marker);
  * the board marker's position that only script_op_board_cursor writes; camera_state_follow_marker
  * without the marker flag test. Returns 5. */
 #ifdef NON_MATCHING
-s32 func_0036E010(CamNode *cam) {
+s32 camera_state_follow_saved_marker(CamNode *cam) {
     cam->cur.target.x += 60.0f * ((D_004FE9C0.x - cam->cur.target.x) / 4.0f) / 30.0f;
     cam->cur.target.y += 60.0f * ((D_004FE9C0.y - cam->cur.target.y) / 32.0f) / 30.0f;
     cam->cur.target.z += 60.0f * ((D_004FE9C0.z - cam->cur.target.z) / 4.0f) / 30.0f;
     return 5;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036E010);
+INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", camera_state_follow_saved_marker);
 #endif
 
 /* Camera state 13: does nothing; returns 5. */

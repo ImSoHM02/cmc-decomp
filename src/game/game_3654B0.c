@@ -43,9 +43,9 @@ s32 board_edit_overlays_rebuild(Board *board, s32 arg1);
 igRef<igObject> board_tile_bit3_outlines_build(Board *board, s32 a, s32 b, f32 c);
 s32 board_cells_rect_set_flags(Board *board, s32 from, s32 to, s32 bits, s32 set);
 s32 board_marked_cells_raise(Board *board, s32 amount);
-s32 func_00366B80(Board *board, s32 arg1);
-void func_00366D30(Board *board);
-void func_00366E50(Board *board);
+s32 board_flagged_cells_show(Board *board, s32 arg1);
+void board_border_show(Board *board);
+void board_border_hide(Board *board);
 s32 board_marked_cells_set_id(void *self, s16 id);
 void board_sort_cells_by_height(Board *board, u16 *list, s32 count);
 void board_quad_color_none(BoardColor *c);
@@ -266,7 +266,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_marked_cells_raise);
 /* Swaps the board's kind 9 reference at 0x58 for a new one from the cells flagged 0x4000 (board_flagged_cells_build), or only
  * removes it (and 0xB8) when `arg1` is -1. Returns 0. The cell id editor (script_op_edit_cell_ids)
  * shows and hides its marked-cell overlay with it. */
-s32 func_00366B80(Board *board, s32 arg1) {
+s32 board_flagged_cells_show(Board *board, s32 arg1) {
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
@@ -284,7 +284,7 @@ s32 func_00366B80(Board *board, s32 arg1) {
 }
 
 /* Replaces the board's kind 10 scene reference at 0x5C with a new one from board_make_border. */
-void func_00366D30(Board *board) {
+void board_border_show(Board *board) {
     if (board->ref5C != NULL) {
         scene_attrset_remove_node(g_scene, 10, board->ref5C);
         board->ref5C = NULL;
@@ -294,7 +294,7 @@ void func_00366D30(Board *board) {
 }
 
 /* Removes the board's kind 10 scene reference at 0x5C. */
-void func_00366E50(Board *board) {
+void board_border_hide(Board *board) {
     if (board->ref5C != NULL) {
         scene_attrset_remove_node(g_scene, 10, board->ref5C);
         board->ref5C = NULL;

@@ -146,7 +146,7 @@ s32 script_op_markers_to_actor(void);
 s32 script_op_board_entry_to_actor(void);
 s32 script_op_cells_mark_solid(void); s32 script_op_pad_edit_points(void); s32 script_op_item_pick(void); s32 script_op_items_clear_bit1(void);
 s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 script_op_option_marks_text(void); s32 script_op_attack_test_menu(void);
-s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);  
+s32 script_op_lowest_actor_add_exp(void); s32 script_op_pad_edit_player(void);  
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
 s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
 void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
@@ -580,7 +580,7 @@ s32 script_op_nop_424320_18(void) {
  * (actor_add_exp with 100), makes it the selected actor and calls the script at op[0..1], pushing
  * the return position on the script stack D_0048FD4C; with none found it sets every live actor's
  * level to 1 and waits. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_19);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_lowest_actor_add_exp);
 
 /* Script opcode: edits three values of player 0 with the pad (docs/game-engine.md, "Pad-driven
  * value setters"), copying each to player 1; returns 1 once 0x4000 is pressed. */
@@ -1608,7 +1608,7 @@ extern "C" {
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 u32 scene_is_built(StageEntry *entry);
 s32 actor_set_clip(StageEntry *entry, s32 arg1);
-void func_00338EA0(StageEntry *entry, s32 arg1);
+void entry_show(StageEntry *entry, s32 arg1);
 s32 entry_link_flags(void *link);
 StageEntry *entry_link_next(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
@@ -1633,7 +1633,7 @@ s32 script_op_marker_clip_show(void) {
             entry = g_stage->entries[g_board_marker.slots[op[1]]];
             if (scene_is_built(entry)) {
                 actor_set_clip(entry, 2);
-                func_00338EA0(entry, 1);
+                entry_show(entry, 1);
                 if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
                     entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
                 }

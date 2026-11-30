@@ -137,7 +137,7 @@ void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 }
 s32 script_op_actor_assign_card(void); s32 script_op_4157B0_35(void); s32 script_op_actor_swap_hp_variant(void); s32 battle_fit_target_model(void);
 s32 script_op_actor_wait_track(void); s32 script_op_4157B0_39(void); s32 script_op_4157B0_40(void); s32 script_op_actor_copy_or_remove(void);
-s32 script_op_4157B0_42(void); s32 script_op_4157B0_43(void); s32 script_op_actor_place_on_cell(void);
+s32 script_op_4157B0_42(void); s32 script_op_select_unplaced_card(void); s32 script_op_actor_place_on_cell(void);
 s32 script_op_menu_cell_from_leader(void); s32 script_op_actors_refresh_dim(void); s32 script_op_actors_fader(void); s32 script_op_actors_effect(void);
 s32 script_op_4157B0_49(void); s32 script_op_actor_clip_slot_set(void); s32 script_op_marked_actors_rotate_z(void); s32 script_op_cards_store_actor_levels(void);
 s32 script_op_4157B0_53(void); s32 script_op_actor_flag_set(void); s32 script_op_jump_if_leader_flag(void); s32 script_op_actor_card_restore(void);
@@ -728,7 +728,7 @@ s32 script_op_4157B0_42(void) {
 }
 
 /* Moves the cell (*x, *z) to the nearest free cell with the turn player's side flag when an actor
- * stands on it; script_op_4157B0_43 places the next card there.
+ * stands on it; script_op_select_unplaced_card places the next card there.
  * - Clears bit 0 of every cell's bits, then sets it under each of the 32 board actors present
  *   (flags 0x78 bit 0; cell from the position x and z over 10).
  * - When the given cell is marked, picks among the unmarked cells that board_cell_solid_at accepts
@@ -742,7 +742,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", board_cell_nearest_free);
  * list D_004933B0 (menu count 1), moves the two board markers to the cell board_cell_nearest_free
  * picks from (op[2], op[3]) (0xFF: the menu's cell) and returns 0x81; with none left, jumps by
  * op[0..1]. */
-s32 script_op_4157B0_43(void) {
+s32 script_op_select_unplaced_card(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = 0;
     s32 last = 0x10;
@@ -822,7 +822,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_place_on_cell);
 #endif
 
 /* Stores the turn player's leader's cell (position / 10) in the menu's cell bytes 0x1F and 0x20,
- * which script_op_4157B0_43 starts from. */
+ * which script_op_select_unplaced_card starts from. */
 s32 script_op_menu_cell_from_leader(void) {
     u8 i = 0;
     Actor *actor;

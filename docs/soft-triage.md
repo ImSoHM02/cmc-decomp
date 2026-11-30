@@ -115,7 +115,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_actor_copy_transform` | lost track | fine | Both switches and the loop tail read. |
 | `script_op_415750_15` | a mask's place | fine | `u16` compares of `fptoui`. |
 | `actor_list_cmp_camera_distance` | `f0 at return` | fine | Comparator's three-way chain read; not a float return. |
-| `script_op_song_start`, `script_op_416070_31` | `?alt` | fine | All five `snd_queue_command` calls read; ours has the same values in the same order. |
+| `script_op_song_start`, `script_op_song_restart` | `?alt` | fine | All five `snd_queue_command` calls read; ours has the same values in the same order. |
 | `script_op_sound_play` | two calls swapped | fine | `kind >= 0x80` against the game's `kind < 0x80`: the arms are inverted, the values agree. |
 | `script_op_416070_5`, `script_op_msg_load_group`, `script_op_layer2d_load` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
 | `stage_entry_create_parts` | `?alt` | fine | The same masked id on both sides. |

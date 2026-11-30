@@ -65,7 +65,7 @@ struct Image2D {
 struct Image2DSlot : Image2D {
 };
 
-/* The bank singleton g_image2d_bank (0x102C bytes; func_0033C4A0 constructs it): 24 entries and a
+/* The bank singleton g_image2d_bank (0x102C bytes; image2d_bank_init constructs it): 24 entries and a
  * pointer to each, which the base's items point at. */
 struct Image2DBank : Image2DBankBase {
     /* 0x00C */ Image2DSlot entries[0x18];

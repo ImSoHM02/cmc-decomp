@@ -317,7 +317,7 @@ Called by [`__dt__5StageFv`](#__dt__5stagefv), [`stage_update`](#stage_update). 
 
 `0x2ADCC0`, 144 bytes, C; no comment yet.
 
-Called by [`stage_entry_stop_chain`](#stage_entry_stop_chain). Called from 11 functions in other units (game_2CB350, game_2E7D50, game_32B1C0, game_35A5E0 and 3 more). Calls in other units [`func_00338610`](game_337FF0.md#func_00338610).
+Called by [`stage_entry_stop_chain`](#stage_entry_stop_chain). Called from 11 functions in other units (game_2CB350, game_2E7D50, game_32B1C0, game_35A5E0 and 3 more). Calls in other units [`entry_set_flags`](game_337FF0.md#entry_set_flags).
 
 ### `func_002ADD50`
 
@@ -365,7 +365,7 @@ Called from 1 function in other units (game_2C3500). Calls [`stage_entry_create_
 
 Stops the entry in `slot` and the chain of entries linked after it (0x128): their clips finish at their next wait.
 
-Called from 6 functions in other units (game_2C3500, game_2E7D50, game_3239B0, game_32B1C0 and 1 more). Calls [`stage_find_entry`](#stage_find_entry), [`stage_entry_stop`](#stage_entry_stop), [`clip_set_flags`](#clip_set_flags), [`clip_get_wait`](#clip_get_wait), [`stage_get_clip`](#stage_get_clip), [`stage_entry_clip`](#stage_entry_clip), [`stage_entry_next`](#stage_entry_next), [`stage_entry_get_next`](#stage_entry_get_next); in other units [`func_00338610`](game_337FF0.md#func_00338610).
+Called from 6 functions in other units (game_2C3500, game_2E7D50, game_3239B0, game_32B1C0 and 1 more). Calls [`stage_find_entry`](#stage_find_entry), [`stage_entry_stop`](#stage_entry_stop), [`clip_set_flags`](#clip_set_flags), [`clip_get_wait`](#clip_get_wait), [`stage_get_clip`](#stage_get_clip), [`stage_entry_clip`](#stage_entry_clip), [`stage_entry_next`](#stage_entry_next), [`stage_entry_get_next`](#stage_entry_get_next); in other units [`entry_set_flags`](game_337FF0.md#entry_set_flags).
 
 ### `clip_set_flags`
 
@@ -533,7 +533,7 @@ Called from 1 function in other units (game_2D9980).
 
 Fader's deleting destructor: stops every live copy.
 
-Called from 2 functions in other units (game_2D9980, game_337FF0). Calls in other units `func_0014F780` (Alchemy), [`func_00338610`](game_337FF0.md#func_00338610).
+Called from 2 functions in other units (game_2D9980, game_337FF0). Calls in other units `func_0014F780` (Alchemy), [`entry_set_flags`](game_337FF0.md#entry_set_flags).
 
 ### `fader_set_target`
 
@@ -563,7 +563,7 @@ Called by [`fader_update`](#fader_update). Calls [`stage_entry_create_list`](#st
 
 `0x2AF500`, 928 bytes, guarded (77.7%); no comment yet.
 
-Called by [`stage_update`](#stage_update). Calls [`fader_spawn`](#fader_spawn); in other units [`xform_scale_to`](game_2AFC10.md#xform_scale_to), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`func_00338610`](game_337FF0.md#func_00338610), [`func_00338EA0`](game_337FF0.md#func_00338ea0) and 4 more.
+Called by [`stage_update`](#stage_update). Calls [`fader_spawn`](#fader_spawn); in other units [`xform_scale_to`](game_2AFC10.md#xform_scale_to), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`entry_set_flags`](game_337FF0.md#entry_set_flags), [`entry_show`](game_337FF0.md#entry_show) and 4 more.
 
 ### `func_002AF8A0`
 

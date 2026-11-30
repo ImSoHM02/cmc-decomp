@@ -473,7 +473,7 @@ Script opcode (two steps): moves the board camera on to its next view, by the ca
 
 - 13 -> 14 (then 11): pitch 40 degrees, the yaw from flag 0x42E, the cursor cell as target, distance 90, the marker mode 1, a fade animation of board 0x50 and board_top_view_leave.
 
-- Step 1 waits D_004935E0 (adding g_frame_time) to 30, fading board 0x50 from 20 on in state 13; then 14 sets 11 again (and func_00366E50), 12 keeps it, and 13 hands over to script_jump_table(0, 2).
+- Step 1 waits D_004935E0 (adding g_frame_time) to 30, fading board 0x50 from 20 on in state 13; then 14 sets 11 again (and board_border_hide), 12 keeps it, and 13 hands over to script_jump_table(0, 2).
 
 Listed in `jtbl_00415300`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_move_target_vec4`](game_2AFC10.md#cam_move_target_vec4), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 10 more.
 

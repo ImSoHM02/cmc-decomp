@@ -1429,7 +1429,7 @@ void func_002B7480(igObject *object) {
 }
 
 /* Stores object at index in list, counting it and releasing the old element. */
-extern "C" void func_002B74C0(igObjectList *list, int index, igObject *object) {
+extern "C" void objlist_set(igObjectList *list, int index, igObject *object) {
     list->setObject(index, object);
 }
 

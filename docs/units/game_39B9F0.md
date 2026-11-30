@@ -242,11 +242,11 @@ Script opcode: steps over its one operand byte. Returns 1.
 
 Listed in `jtbl_00424320`.
 
-### `script_op_424320_19`
+### `script_op_lowest_actor_add_exp`
 
 `0x39D3D0`, 432 bytes, asm.
 
-Script opcode: waits 60 frames, then picks the live board actor (not 0 or 16) with the lowest level (info byte 5) and gives it experience through actor_add_exp, using the script stack D_0048FD4C; with none found it sets every live actor's level to 1. Read from m2c only.
+Script opcode: waits 60 frames (the step counter), then picks the live board actor (not the leaders 0 and 16) with the lowest level (info byte 5) and fills its experience counter (actor_add_exp with 100), makes it the selected actor and calls the script at op[0..1], pushing the return position on the script stack D_0048FD4C; with none found it sets every live actor's level to 1 and waits.
 
 Listed in `jtbl_00424320`. Calls in other units [`actor_add_exp`](game_38C400.md#actor_add_exp).
 

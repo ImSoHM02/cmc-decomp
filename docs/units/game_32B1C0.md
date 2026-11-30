@@ -22,7 +22,7 @@ The functions that other units call, most callers first (the first 15 of 32). Fu
 | [`actor_spawn`](#actor_spawn) | 7 (game_2CB350, game_2D2310, game_2D9980, game_37E970) | Puts an actor on stage entry `entryIndex` in `slot` (0xFF: the first free one) and returns the slot; the low 7 bits of `flags` are the side, 0x80 keeps the old state. When g_board's 0xD0 is positive ... |
 | [`func_0032D640`](#func_0032d640) | 7 (game_2CB350, game_2CF6A0, game_2D2310, game_2D9980) | Calls actor_place on actor `slot`. |
 | [`battle_attack_roll`](#battle_attack_roll) | 5 (game_2DF9B0, game_2E1850, game_2E2C60, game_353BD0 and 1 more) | The roll half of an attack, called with battle_attack_calc's arguments: battle_attack_roll_hits with the attacker and the target. |
-| [`actor_show`](#actor_show) | 5 (game_2CB350, game_2D2310, game_2D9980, game_2E2C60 and 1 more) | Shows or hides actor `slot` (flag 2) and its stage entry (func_00338EA0) if it is in use. |
+| [`actor_show`](#actor_show) | 5 (game_2CB350, game_2D2310, game_2D9980, game_2E2C60 and 1 more) | Shows or hides actor `slot` (flag 2) and its stage entry (entry_show) if it is in use. |
 | [`actor_is_idle`](#actor_is_idle) | 5 (game_2CF6A0, game_2DF9B0, game_2E2C60, game_38C400) | True when no animation runs on the actor's transform (xform_is_animating) or on its stage entry. |
 | [`actor_effect_remove`](#actor_effect_remove) | 2 (game_2D2310, game_3239B0) | Stops the effect whose id is entry `index` of the actor's id table `kind` (actor_part_detach) and frees its slot; returns the slot, or -1. |
 | [`func_0032C5C0`](#func_0032c5c0) | 2 (game_2CB350, game_2E2C60) | Stub: returns 0. |
@@ -208,9 +208,9 @@ Called from 7 functions in other units (game_2CB350, game_2CF6A0, game_2D2310, g
 
 `0x32D660`, 128 bytes, C.
 
-Shows or hides actor `slot` (flag 2) and its stage entry (func_00338EA0) if it is in use.
+Shows or hides actor `slot` (flag 2) and its stage entry (entry_show) if it is in use.
 
-Called from 5 functions in other units (game_2CB350, game_2D2310, game_2D9980, game_2E2C60 and 1 more). Calls in other units [`func_00338EA0`](game_337FF0.md#func_00338ea0).
+Called from 5 functions in other units (game_2CB350, game_2D2310, game_2D9980, game_2E2C60 and 1 more). Calls in other units [`entry_show`](game_337FF0.md#entry_show).
 
 ### `func_0032D6E0`
 
@@ -381,7 +381,7 @@ Sections of `docs/game-engine.md` that name the unit:
 Other sections that name its functions (most functions first):
 
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 11 functions
-- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 4 functions
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 5 functions
 - [7.4 The board](../game-engine.md#74-the-board): 4 functions
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 3 functions
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 2 functions

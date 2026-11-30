@@ -74,7 +74,7 @@ s32 script_op_459710_27(void);
 s32 script_op_459710_28(void);
 s32 script_op_459710_29(void);
 void actor_mask_sides(void *obj, s32 value, s32 arg2);
-s32 script_op_459650_32(void);
+s32 script_op_side_actor_list_sort(void);
 /* The actor sort of game_3D6B00 (sort_alloc opens it for count entries). */
 void sort_alloc(u16 count);
 void sort_add(u16 id, s32 key0, s32 key1, s32 key2);
@@ -156,7 +156,7 @@ extern "C" s32 script_op_459650_19(void) {
 
 /* Script opcode: jumps by the two-byte offset after its first byte when that byte is the
  * owner of the selected actor's card, else steps over the three bytes. */
-extern "C" s32 script_op_459650_20(void) {
+extern "C" s32 script_op_jump_if_selected_owner(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 slot = actor_resolve_code(g_actor_selection.selected, 0);
 
@@ -219,7 +219,7 @@ s32 script_op_459650_31(void) {
  *   list's first actor.
  * - The key picks the sort value: 0 level, 1 element (8 minus it), 2 maximum HP, 3 and up cost;
  *   card 0x115 sorts in its own group (sort_add's second value). */
-s32 script_op_459650_32(void) {
+s32 script_op_side_actor_list_sort(void) {
     u8 *p = &g_script_data.code[g_script_data.pos];
     u8 i;
     u8 start;
@@ -423,7 +423,7 @@ s32 script_op_459710_0(void) {
 /* Script opcode: steps the list sort key D_004934ED (the key script_op_side_actor_list_sort sorts
  * by) up (op[0] == 0) or down, wrapping within op[1] values; script_op_list_sort_key_step with
  * the count as an operand. */
-extern "C" s32 script_op_459710_1(void) {
+extern "C" s32 script_op_list_sort_key_cycle(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 next;
 

@@ -12,7 +12,7 @@
  * declared extern "C" below. */
 
 /* The four colour bytes an opcode passes by address to func_00377CB0 (entry_chain_set_color, the colour
- * change board_set_color uses) and func_00339770; func_00339770 stores them in the entry's bytes
+ * change board_set_color uses) and entry_chain_set_own_color; entry_chain_set_own_color stores them in the entry's bytes
  * 0x106-0x109, which scale the track's red, green, blue and alpha (0x40-0x43) in that order. */
 typedef struct ScriptColorArgs {
     /* 0x0 */ u8 a;
@@ -26,7 +26,7 @@ extern "C" {
 extern u8 g_script_saved_quarter;
 
 void func_00377CB0(Actor *actor, ScriptColorArgs *args, u16 time, u16 mode);
-void func_00339770(StageEntry *entry, ScriptColorArgs *args);
+void entry_chain_set_own_color(StageEntry *entry, ScriptColorArgs *args);
 /* game_2AFC10 defines xform_move_to with s32 time and mode; this unit was compiled against u16/u32
  * (with s32 the guarded script_op_actor_set_heading scores lower; ruling protocheck3). */
 void *xform_move_to(Actor *actor, f32 *pos, u16 time, u32 mode);
@@ -55,7 +55,7 @@ s32 actor_change_owner(s32 slot, s32 from, s32 to);
 f32 actor_facing_snap(u8 slot);
 void func_0032DFF0(u8 cell, f32 *pos);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
-s32 script_op_actor_set_color(void); s32 script_op_stall_4155F0_14(void); s32 script_op_4155F0_15(void); s32 script_op_actor_move_to(void);
+s32 script_op_actor_set_color(void); s32 script_op_stall_4155F0_14(void); s32 script_op_actor_set_own_color(void); s32 script_op_actor_move_to(void);
 s32 script_op_actor_wait_idle(void); s32 script_op_actor_copy_pose(void); s32 script_op_nop_4155F0_19(void); s32 script_op_actors_move_by(void);
 s32 script_op_count_actors(void); s32 script_op_actor_clip_load(void); s32 script_op_actor_clip_release(void); s32 script_op_actor_set_current(void);
 s32 script_op_jump_by_current_actor(void); s32 script_op_stall_4155F0_26(void); s32 script_op_actors_set_clip(void); s32 script_op_actor_build_render_lists(void);
@@ -122,9 +122,9 @@ s32 script_op_stall_4155F0_14(void) {
 
 #ifdef NON_MATCHING
 /* Gives the stage entry of each actor op[0] names (0xFF: all 32; live, without flags 0x8000) the
- * own colour op[1..4] (red, green, blue, alpha) through func_00339770, which rescales the shown
+ * own colour op[1..4] (red, green, blue, alpha) through entry_chain_set_own_color, which rescales the shown
  * colour to it at once. */
-s32 script_op_4155F0_15(void) {
+s32 script_op_actor_set_own_color(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 code = op[0];
     ScriptColorArgs args;
@@ -138,7 +138,7 @@ s32 script_op_4155F0_15(void) {
         Actor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
-            func_00339770(g_stage->entries[actor->entry], &args);
+            entry_chain_set_own_color(g_stage->entries[actor->entry], &args);
         }
         i++;
         if (code == 0xFF) {
@@ -155,7 +155,7 @@ s32 script_op_4155F0_15(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_15);
+INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_actor_set_own_color);
 #endif
 
 #ifdef NON_MATCHING

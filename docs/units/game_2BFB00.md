@@ -280,7 +280,7 @@ Script opcode: sets the current camera animation's speed (0xA8) to op[0..1] * 10
 
 Listed in `jtbl_00415300`.
 
-### `script_op_415300_44`
+### `script_op_camera_set_near_far`
 
 `0x2C1690`, 160 bytes, C.
 
@@ -454,7 +454,7 @@ Script opcode: sets g_camera's colour at 0x188 to RGB op[0..2] and the value at 
 
 Listed in `jtbl_004153F0`. Calls in other units [`func_002B4C10`](game_2B2C00.md#func_002b4c10), [`func_002B4C20`](game_2B2C00.md#func_002b4c20).
 
-### `script_op_4153F0_6`
+### `script_op_camera_move_offset`
 
 `0x2C2B50`, 208 bytes, C.
 

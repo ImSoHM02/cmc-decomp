@@ -65,7 +65,7 @@ s32 script_op_side_part_counts(MsgBuf *pkt);
 s32 script_op_element_glyph_ring(MsgBuf *pkt);
 s32 script_op_settings_marks(MsgBuf *pkt);
 s32 func_003575E0(MsgBuf *pkt);
-s32 func_00357D80(MsgBuf *pkt, MsgBuf *text);
+s32 script_op_ai_tuning_text(MsgBuf *pkt, MsgBuf *text);
 s32 func_00353C30(MsgBuf *pkt);
 s32 script_op_side_player_name(MsgBuf *pkt, MsgBuf *text);
 s32 func_00353E80(MsgBuf *pkt);
@@ -91,7 +91,7 @@ s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *p
  s32 script_op_ring_text_ids(MsgBuf *pkt); s32 script_op_ring_text_ids_two_before(void); s32 script_op_nop_417200_108(void);
 s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
 s32 func_00357A50(MsgBuf *pkt);  s32 script_op_nop_417200_122(void); s32 script_op_nop_417200_123(void);
-s32 script_op_nop_417200_124(void); s32 script_op_nop_417200_125(void); s32 script_op_nop_417200_126(void); s32 func_00358010(MsgBuf *pkt);
+s32 script_op_nop_417200_124(void); s32 script_op_nop_417200_125(void); s32 script_op_nop_417200_126(void); s32 script_op_song_list_text(MsgBuf *pkt);
 s32 script_op_side_part_list_window(void); s32 script_op_status_preview_side_part(MsgBuf *pkt); s32 script_op_part_count_percent(MsgBuf *pkt, MsgBuf *num); s32 script_op_part_list_full(void);
 s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag); s32 script_op_nop_417200_136(void); s32 script_op_nop_417200_137(void); s32 script_op_nop_417200_138(void);
 s32 script_op_nop_417200_139(void); s32 script_op_nop_417200_140(void); s32 script_op_nop_417200_141(void); s32 script_op_nop_417200_142(void);
@@ -1058,7 +1058,7 @@ s32 func_00357C50(MsgBuf *pkt, MsgBuf *text) {
 }
 
 /* Script registers 4, 5 and 6 into the text through msg_buf_put_signed_number, register 5 and a height of
- * register 7 * 0x18 + 0x20 into the packet. func_00357D80 writes registers 0-4 and four values split
+ * register 7 * 0x18 + 0x20 into the packet. script_op_ai_tuning_text writes registers 0-4 and four values split
  * into hundreds and the rest the same way. Returns 1. */
 s32 func_00357CE0(MsgBuf *pkt, MsgBuf *text) {
     msg_buf_put_signed_number(text, 0x4282, g_script_data.regs[4].w);
@@ -1072,7 +1072,7 @@ s32 func_00357CE0(MsgBuf *pkt, MsgBuf *text) {
 /* Text of script_op_ai_tuning_menu's screen: register 0 (the actor), then each of the four scaled
  * AI scores (registers 1-4) with its percentage D_00509844-D_0050984A split into hundreds and the
  * rest (100 shows as 1 and 00); the packet gets the cursor height from the row in register 7. */
-s32 func_00357D80(MsgBuf *pkt, MsgBuf *text) {
+s32 script_op_ai_tuning_text(MsgBuf *pkt, MsgBuf *text) {
     msg_buf_put_signed_number(text, 0x4282, g_script_data.regs[0].w);
     msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[1].w);
     msg_buf_put_signed_number(text, 0x4281, D_00509844 / 100);
@@ -1116,7 +1116,7 @@ s32 script_op_nop_417200_126(void) {
  * group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number
  * and a 0xD. These are the 51 songs of script_op_song_select_menu, which redraws this list as its
  * cursor moves and reads the chosen song's group from the same 3-byte entries. */
-s32 func_00358010(MsgBuf *pkt) {
+s32 script_op_song_list_text(MsgBuf *pkt) {
     WindowMenu *side = g_battle_mgr->menus[2];
     u8 *names = msg_get(g_battle_mgr->msgs, 0xB, 1, 0);
     s32 pos = 0;
@@ -1142,7 +1142,7 @@ s32 func_00358010(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358010);
+INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_song_list_text);
 #endif
 
 /* Writes 0x20 for side 0 (g_battle_state.vars.side), 0x21 for side 1. Returns 1. */

@@ -114,11 +114,11 @@ void *xform_move_to(void *pose, void *target, s32 time, s32 flags);
 void xform_move_y_to(StageEntry *entry, s32 arg1, s32 arg2, f32 y);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
-void func_00338EA0(StageEntry *entry, s32 arg1);
+void entry_show(StageEntry *entry, s32 arg1);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-void func_00338610(StageEntry *entry, u32 mask, s32 on);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 
 }
@@ -947,17 +947,17 @@ s32 actor_cell_marker_update(Actor *actor) {
         if (i == 256) {
             entry = g_stage->entries[stage_entry_create(g_stage, -1, actor_clip_owner(g_stage->entries[list]), -2, 0, 0, 0x20)];
         }
-        func_00338EA0(entry, 1);
+        entry_show(entry, 1);
         if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
             entry_chain_track_setup(entry_link_next(entry->unk120), 0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
         }
         if (entry->track != NULL) {
             entry->track->setup(0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
         }
-        func_00338610(entry, 0x20000, 1);
+        entry_set_flags(entry, 0x20000, 1);
         xform_move_to(entry, actor, 0, 0);
         xform_move_y_to(entry, 0, 0, 0.2f + actor->cur.pos.y);
-        func_00338610(entry, 0x200000, 1);
+        entry_set_flags(entry, 0x200000, 1);
         ColorRGBA color = g_stage->entries[actor->entry]->track->color;
         entry_chain_set_alpha(entry, color.a, 0, 0);
         entry->actor17C = index;
@@ -982,15 +982,15 @@ s32 actor_cell_marker_update(Actor *actor) {
         igVec4f high(x, g_board->worldHeight(actor->cur.pos), z, 1.0f);
         xform_move_to(actor, &high, 58, 0xA004);
         entry = g_stage->entries[stage_entry_create(g_stage, -1, actor_clip_owner(g_stage->entries[list]), -2, 0, 0, 0x20)];
-        func_00338EA0(entry, 1);
+        entry_show(entry, 1);
         if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
             entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
         }
         if (entry->track != NULL) {
             entry->track->setup(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
         }
-        func_00338610(entry, 0x200000, 1);
-        func_00338610(entry, 0x40000, 1);
+        entry_set_flags(entry, 0x200000, 1);
+        entry_set_flags(entry, 0x40000, 1);
         xform_move_to(entry, actor, 0, 0);
         xform_move_y_to(entry, 0, 0, 0.2f + g_board->worldHeight(actor->cur.pos));
         ColorRGBA color = g_stage->entries[actor->entry]->track->color;

@@ -114,8 +114,8 @@ void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u32 stage_find_clip(Stage *stage, s32 owner);
 s32 rand_n(s32 range);
-void func_00338610(StageEntry *entry, s32 arg1, s32 arg2);
-void func_00338EA0(StageEntry *entry, s32 on);
+void entry_set_flags(StageEntry *entry, s32 arg1, s32 arg2);
+void entry_show(StageEntry *entry, s32 on);
 void func_0033BB80(StageEntry *entry);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 igVec4f *xform_get_angles(void *pose);
@@ -1152,7 +1152,7 @@ s32 script_op_actor_entry_set_id(void) {
                 if (flag_test(0x4AC) == 0) {
                     entryIndex = stage_entry_create(g_stage, -1, actor_clip_owner(g_stage->entries[entryIndex]), -2, 0, 0, 0x20000000);
                 } else {
-                    func_00338610(g_stage->entries[entryIndex], 0x01000000, 1);
+                    entry_set_flags(g_stage->entries[entryIndex], 0x01000000, 1);
                 }
             }
             if (entryIndex == 0xFF) {
@@ -1258,7 +1258,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_shake);
 #endif
 
 /* Sets (op[0] set) or clears actor flag 0x400 on each actor op[1] names and shows or hides its entry
- * at +0x204 (func_00338EA0), placing it on the actor when shown. */
+ * at +0x204 (entry_show), placing it on the actor when shown. */
 #ifdef NON_MATCHING
 s32 script_op_actor_second_entry_show(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1280,13 +1280,13 @@ s32 script_op_actor_second_entry_show(void) {
 
                     actor->flags |= 0x400;
                     entry = g_stage->entries[actor->unk204];
-                    func_00338EA0(entry, 1);
+                    entry_show(entry, 1);
                     xform_move_to(entry, actor, 0, 0);
                 }
             } else if (actor->flags & 1) {
                 actor->flags &= ~0x400;
                 if (actor->unk204 >= 0) {
-                    func_00338EA0(g_stage->entries[actor->unk204], 0);
+                    entry_show(g_stage->entries[actor->unk204], 0);
                 }
             }
         }

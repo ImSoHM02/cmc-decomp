@@ -1220,7 +1220,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_marker_move_entries);
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_marker_place_entries);
 
 /* Per-frame update of the board markers (game_frame), driven by g_board_marker.flags.
- * Flag 0x20: shows or hides the entry at g_board_marker (func_00338EA0, flag 1).
+ * Flag 0x20: shows or hides the entry at g_board_marker (entry_show, flag 1).
  * Flag 1 (camera state not 0xD): puts the cursor entry (entries[1]) at the cursor position 1.0
  *   above a height blended from the four cells around it (1.25 per step); a neighbour that
  *   func_0036A670 rejects snaps the position to the cell centre unless flag 0x42D is set.

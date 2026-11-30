@@ -122,7 +122,7 @@ Listed in `jtbl_00415540`. Calls in other units [`board_show`](game_35A5E0.md#bo
 
 Shows or hides the stage entry of board slot op[0].
 
-Listed in `jtbl_00415540`. Calls in other units [`func_00338EA0`](game_337FF0.md#func_00338ea0).
+Listed in `jtbl_00415540`. Calls in other units [`entry_show`](game_337FF0.md#entry_show).
 
 ### `script_op_board_entry_load`
 
@@ -162,13 +162,13 @@ Reads a list of board slots ended by 0xFF and gives the entry of each slot the l
 
 Listed in `jtbl_00415540`. Calls in other units `operator_new` (Alchemy), [`__dt__7IntNodeFv`](game_341B00.md#__dt__7intnodefv), [`__ct__7IntListFv`](game_341B00.md#__ct__7intlistfv), [`intlist_append`](game_341B00.md#intlist_append).
 
-### `script_op_415540_8`
+### `script_op_board_slots_set_flags`
 
 `0x2CCDF0`, 240 bytes, guarded (91.2%).
 
-Calls func_00338610 on the stage entries of board slots op[0]..op[1].
+Calls entry_set_flags on the stage entries of board slots op[0]..op[1].
 
-Listed in `jtbl_00415540`. Calls in other units [`func_00338610`](game_337FF0.md#func_00338610).
+Listed in `jtbl_00415540`. Calls in other units [`entry_set_flags`](game_337FF0.md#entry_set_flags).
 
 ### `script_op_415540_9`
 

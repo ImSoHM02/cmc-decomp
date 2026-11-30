@@ -344,7 +344,7 @@ Script opcode: op[0] set creates the area list g_hit_areas (0x108 bytes, hit_are
 
 Listed in `jtbl_00424610`. Calls in other units [`__nw__FUi`](runtime.md#__nw__fui), [`hit_area_list_clear`](game_39B9F0.md#hit_area_list_clear), [`hit_area_list_delete`](game_39B9F0.md#hit_area_list_delete).
 
-### `script_op_424610_1`
+### `script_op_hit_area_add`
 
 `0x3AE050`, 160 bytes, C.
 
@@ -396,9 +396,9 @@ Listed in `jtbl_00424610`.
 
 `0x3AE500`, 272 bytes, guarded (95.9%).
 
-Script opcode: deletes the current area (hit_area_delete) and clears its slot; with op[0] set it first calls func_00338EA0(entry, 0) on the area's stage entry.
+Script opcode: deletes the current area (hit_area_delete) and clears its slot; with op[0] set it first calls entry_show(entry, 0) on the area's stage entry.
 
-Listed in `jtbl_00424610`. Calls in other units [`func_00338EA0`](game_337FF0.md#func_00338ea0), [`hit_area_delete`](game_39B9F0.md#hit_area_delete).
+Listed in `jtbl_00424610`. Calls in other units [`entry_show`](game_337FF0.md#entry_show), [`hit_area_delete`](game_39B9F0.md#hit_area_delete).
 
 ### `script_op_hit_area_select`
 
@@ -412,9 +412,9 @@ Listed in `jtbl_00424610`. Calls in other units [`hit_area_list_find_next`](game
 
 `0x3AE6C0`, 256 bytes, guarded (77.1%).
 
-Script opcode: calls func_00338EA0 on the current area's stage entry with 1 when op[0] is set, else 0.
+Script opcode: calls entry_show on the current area's stage entry with 1 when op[0] is set, else 0.
 
-Listed in `jtbl_00424610`. Calls in other units [`func_00338EA0`](game_337FF0.md#func_00338ea0).
+Listed in `jtbl_00424610`. Calls in other units [`entry_show`](game_337FF0.md#entry_show).
 
 ### `script_op_hit_area_move_stage_id`
 

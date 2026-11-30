@@ -10,7 +10,7 @@ In short: 15 and 25 are one mechanism, the IR common-subexpression pass of 2.4/3
 
 ### What the game does
 
-`script_op_board_set_alpha`, `script_op_416100_5` and the other script ops: `lbu a1`, `dsll32 a1, a1, 0`, `dsrl32 a1, a1, 0`, `andi a1, a1, 0xFF`, the byte passed on as a `u8` argument. `layer2d_unit_set_flags` (mode < 0): `lw v1, 0x48(s1)`, `dsll32`, `dsrl32`, `sw v1, 0x48(s1)`. `color_fade_to` re-reads byte 3 the same way before storing it. Every one of these is a 32-bit unsigned value converted to a 64-bit type (`long` is 64 bits in MWCC PS2) and back.
+`script_op_board_set_alpha`, `script_op_obj_fade_to` and the other script ops: `lbu a1`, `dsll32 a1, a1, 0`, `dsrl32 a1, a1, 0`, `andi a1, a1, 0xFF`, the byte passed on as a `u8` argument. `layer2d_unit_set_flags` (mode < 0): `lw v1, 0x48(s1)`, `dsll32`, `dsrl32`, `sw v1, 0x48(s1)`. `color_fade_to` re-reads byte 3 the same way before storing it. Every one of these is a 32-bit unsigned value converted to a 64-bit type (`long` is 64 bits in MWCC PS2) and back.
 
 ### Which builds emit it
 
@@ -30,7 +30,7 @@ The game does have `lwu` (`script_op_money_after_pay`, exact: `lwu` of `g_money`
 Writing the zero-extension as shifts gives the game's code on the current compiler, because the peephole only knows the `zext` macro:
 
 - `(u8)(((unsigned long)op[0] << 32) >> 32)` (the cast because the in-tree prototype takes `s32`) makes `script_op_board_set_alpha` exact in the objdiff base object (try.sh, guarded block);
-- `u8 a = ((unsigned long)op[1] << 32) >> 32;` with `u16 b`, `u16 c` locals makes `script_op_416100_5` exact in the base object;
+- `u8 a = ((unsigned long)op[1] << 32) >> 32;` with `u16 b`, `u16 c` locals makes `script_op_obj_fade_to` exact in the base object;
 - `unsigned long t = (s32)u->flags; t = (t << 32) >> 32; u->flags = t;` gives `layer2d_unit_set_flags`'s `lw`, `dsll32`, `dsrl32`, `sw` in a probe (a plain `unsigned long t = u->flags` gives `lwu`).
 
 The shift pair is a no-op on the value, written to get the instructions, so it sits close to the refused no-op casts; the orchestrator rules on it. If it is refused, these functions stay guarded with `kind: compiler 20`.
@@ -39,7 +39,7 @@ The shift pair is a no-op on the value, written to get the instructions, so it s
 
 - **Size**: the change would remove a rule, not add one: skip the `zext 0x20` folds in `0x49ed50` (a branch or a table entry, probably a few bytes once found). Not located in this lane.
 - **Risk**: high. The rule fires on every 32-to-64-bit conversion in the game code, and exact functions such as `script_op_money_after_pay` show `lwu`, so the game's compiler did fold some of them. Removing the rule blindly would break exact functions. The game's own boundary between the two cases is not known.
-- **Would unblock** (kindscan, difference 20 in 24 functions): 21 functions (6,736 bytes) show nothing else, among them `script_op_board_set_alpha`, `script_op_board_set_color`, `script_op_actor_set_alpha`, `script_op_416100_5`, `layer2d_unit_set_flags`, `script_op_screen_light_set_colors` and `color_fade_to`. 3 (17,200 bytes) show 22 or 25 as well (`script_op_layer2d_fade_color`, `layer2d_text_update`, `battle_obj_run_msg`).
+- **Would unblock** (kindscan, difference 20 in 24 functions): 21 functions (6,736 bytes) show nothing else, among them `script_op_board_set_alpha`, `script_op_board_set_color`, `script_op_actor_set_alpha`, `script_op_obj_fade_to`, `layer2d_unit_set_flags`, `script_op_screen_light_set_colors` and `color_fade_to`. 3 (17,200 bytes) show 22 or 25 as well (`script_op_layer2d_fade_color`, `layer2d_text_update`, `battle_obj_run_msg`).
 
 ## Differences 15 and 25: constants as common subexpressions
 

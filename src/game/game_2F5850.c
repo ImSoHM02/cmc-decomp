@@ -66,12 +66,12 @@ s32 script_op_jump_on_thread_same(void); s32 script_op_416040_10(void); s32 scri
 s32 script_op_audio(void); s32 script_op_song_start(void); s32 script_op_song_volume_ramp(void); s32 script_op_416070_2(void);
 s32 script_op_416070_3(void); s32 script_op_sound_play(void); s32 script_op_416070_5(void); s32 script_op_sound_stop(void);
 s32 script_op_416070_7(void); s32 script_op_416070_8(void); s32 script_op_416070_9(void); s32 script_op_voice_play(void);
-s32 script_op_416070_11(void); s32 script_op_416070_12(void); s32 script_op_416070_13(void); s32 script_op_416070_14(void);
+s32 script_op_416070_11(void); s32 script_op_416070_12(void); s32 script_op_voice_cancel(void); s32 script_op_416070_14(void);
 s32 script_op_416070_15(void); s32 script_op_416070_16(void); s32 script_op_416070_17(void); s32 script_op_sound_play_at(void);
 s32 script_op_416070_19(void); s32 script_op_416070_20(void); s32 script_op_channel_play(void); s32 script_op_channel_stop(void);
 s32 script_op_416070_23(void); s32 script_op_416070_24(void); s32 script_op_416070_25(void); s32 script_op_416070_26(void);
 s32 script_op_416070_27(void); s32 script_op_nop_416070_28(void); s32 script_op_nop_416070_29(void); s32 script_op_416070_30(void);
-s32 script_op_416070_31(void); s32 func_002F8440(void); s32 script_op_4160F0_0(void); s32 script_op_battle_obj(void);
+s32 script_op_song_restart(void); s32 func_002F8440(void); s32 script_op_attack_song_start(void); s32 script_op_battle_obj(void);
 
 }
 
@@ -936,7 +936,7 @@ s32 script_op_416070_12(void) {
  * voice command (kind 0x0C) after the one at the read position into 0x0F, stops the playing voice
  * (snd_voice_stop when snd_voice_is_playing) and waits a frame (0x80); step 1 waits until no voice
  * command is left in the queue. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_13);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_voice_cancel);
 
 s32 script_op_416070_14(void) {
     snd_queue_command((u16)(g_script_data.code[g_script_data.pos] + (g_script_data.code[g_script_data.pos + 1] << 8)) + 0x0F000000);
@@ -1175,7 +1175,7 @@ s32 script_op_416070_30(void) {
 
 #ifdef NON_MATCHING
 /* As script_op_song_start without the check that the song already plays, with a shorter fade. */
-s32 script_op_416070_31(void) {
+s32 script_op_song_restart(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 song = op[1];
     u8 volume = op[2];
@@ -1212,10 +1212,10 @@ s32 script_op_416070_31(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_31);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_song_restart);
 #endif
 
-/* Calls the handler for the current sub-opcode from jtbl_004160F0 (entry 0 is script_op_4160F0_0,
+/* Calls the handler for the current sub-opcode from jtbl_004160F0 (entry 0 is script_op_attack_song_start,
  * a battle song start). */
 s32 func_002F8440(void) {
     return jtbl_004160F0[g_script_data.args[0]]();
@@ -1225,7 +1225,7 @@ s32 func_002F8440(void) {
  * before turn 5 and 0x32/0x33 after, the odd one when the attacker's owner is not 0. The song
  * number is never set (the original's bug, docs/game-engine.md section 7): it is whatever the
  * register held. op[0] picks the start without (0) or with a volume command. */
-s32 script_op_4160F0_0(void) {
+s32 script_op_attack_song_start(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 song;
     u8 group;

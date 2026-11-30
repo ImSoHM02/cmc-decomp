@@ -23,8 +23,8 @@ extern u8 g_card_model_slot;
 extern u8 g_card_model_record;
 extern u16 g_card_model_id;
 s32 script_op_obj_create(void); s32 script_op_obj_move_to(void); s32 script_op_416100_2(void); s32 script_op_obj_delete(void);
-s32 script_op_416100_4(void); s32 script_op_416100_5(void); s32 script_op_416100_6(void); s32 script_op_obj_set_layer(void);
-s32 script_op_side_copy(void); s32 script_op_objs_move_by(void); s32 script_op_416100_10(void); s32 script_op_obj_place_relative(void);
+s32 script_op_416100_4(void); s32 script_op_obj_fade_to(void); s32 script_op_416100_6(void); s32 script_op_obj_set_layer(void);
+s32 script_op_side_copy(void); s32 script_op_objs_move_by(void); s32 script_op_obj_set_flags(void); s32 script_op_obj_place_relative(void);
 s32 script_op_obj_fit_window(void); s32 script_op_obj_find_free(void); s32 script_op_obj_attach_actor(void); s32 script_op_nop_416100_15(void);
 s32 script_op_nop_416100_16(void); s32 script_op_nop_416100_17(void); s32 script_op_nop_416100_18(void); s32 script_op_nop_416100_19(void);
 s32 script_op_nop_416100_20(void); s32 script_op_nop_416100_21(void); s32 script_op_nop_416100_22(void); s32 script_op_nop_416100_23(void);
@@ -51,7 +51,7 @@ s32 battle_mgr_obj_index(BattleMgr *mgr, BattleObj *obj);
 void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, u16 c, s32 d);
 void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
-void func_003066B0(BattleObj *obj);
+void battle_obj_apply_position(BattleObj *obj);
 void battle_obj_set_layer(BattleObj *obj, u8 a);
 void battle_obj_scale_to(BattleObj *obj, u16 a, s32 b, f32 x, f32 y);
 void battle_obj_set_flags(BattleObj *obj, s32 a, s32 b);
@@ -143,7 +143,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_4);
 
 /* Calls battle_obj_fade_to on object op[0] with op[1] and the 16-bit op[2..3], op[4..5]. Returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_416100_5(void) {
+s32 script_op_obj_fade_to(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 a = (u64)op[1];
     s32 b = (u16)(op[2] | (op[3] << 8));
@@ -157,7 +157,7 @@ s32 script_op_416100_5(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_5);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_obj_fade_to);
 #endif
 
 /* Sets bit 2 of object op[0]'s flags. Returns 1. */
@@ -235,8 +235,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_objs_move_by);
 #endif
 
 /* Calls battle_obj_set_flags on object op[0] with op[1..2] << 16 and the signed op[3], then
- * func_003066B0. Returns 1. */
-s32 script_op_416100_10(void) {
+ * battle_obj_apply_position. Returns 1. */
+s32 script_op_obj_set_flags(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 a = (u16)(op[1] | (op[2] << 8)) << 16;
     s32 b = (s8)op[3];
@@ -244,7 +244,7 @@ s32 script_op_416100_10(void) {
 
     if (obj != NULL) {
         battle_obj_set_flags(obj, a, b);
-        func_003066B0(obj);
+        battle_obj_apply_position(obj);
     }
     g_script_data.pos += 4;
     return 1;

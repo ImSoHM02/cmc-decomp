@@ -873,13 +873,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_free_units);
 extern "C" {
 void func_001DD3F0(igVec4f *out, igVec4f *in, igMatrix44f *m);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
-void func_003066B0(BattleObj *obj);
+void battle_obj_apply_position(BattleObj *obj);
 void battle_obj_run_msg(BattleObj *obj);
 }
 
 /* Per-frame update of a message object: flag 8 reloads its message (flags 4 and 2 set), flag 16
  * moves it to the screen position of its actor (projected with the camera, plus its offset),
- * then flag 1 or 2 runs func_003066B0 and, with flag 4 or 2 after it, battle_obj_run_msg. */
+ * then flag 1 or 2 runs battle_obj_apply_position and, with flag 4 or 2 after it, battle_obj_run_msg. */
 extern "C" void battle_obj_update(BattleObj *obj) {
     if (obj->flags & 8) {
         s32 size;
@@ -910,7 +910,7 @@ extern "C" void battle_obj_update(BattleObj *obj) {
         xform_move_to(obj, &target, 0, 0);
     }
     if (obj->flags & 1 || obj->flags & 2) {
-        func_003066B0(obj);
+        battle_obj_apply_position(obj);
         if (obj->flags & 4 || obj->flags & 2) {
             battle_obj_run_msg(obj);
         }
@@ -921,11 +921,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_update);
 #endif
 
 /* Moves an object to its position halfwords 0xB0/0xB2 (x, y; battle_obj_update and
- * script_op_416100_10 call it): the transform at 0x78 to (x, y) and the units' parent at 0x40 to
+ * script_op_obj_set_flags call it): the transform at 0x78 to (x, y) and the units' parent at 0x40 to
  * (-x, -y), less half the width or height of the object's window (the manager's window of the
  * same index) when flags 0x10000 or 0x20000 centre it; each axis through xform_move_x_to or
  * xform_move_y_to only when it changed. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_apply_position);
 
 /* Runs the codes of an object's message (obj 0x1A4, set by battle_obj_set_msg) when flag 2 or 4
  * is set, building its 2D units and its message window's text, then clears both flags.

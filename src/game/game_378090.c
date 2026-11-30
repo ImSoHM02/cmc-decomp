@@ -212,7 +212,7 @@ void battle_side_clear(u8 side) {
 }
 
 /* Stores two 16-bit values at 0x14/0x16 and the four colour bytes at 0x1C of side record
- * `side` (script_op_416240_1 passes them from its operands). What 0x14/0x16 mean is open. */
+ * `side` (script_op_side_set_color passes them from its operands). What 0x14/0x16 mean is open. */
 #ifdef NON_MATCHING
 void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *color) {
     WindowMenu *rec = g_battle_mgr->menus[side];
@@ -1098,7 +1098,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_settings_menu);
 /* Script step 5 of jtbl_00417480: a song choice from a list of 51, four to a row, the cursor at
  * 0xA/0xC of the menu record at g_battle_mgr 0x158. The pad moves it one step inside its row of
  * four (pad 0x10 back, 0x40 forward, wrapping in the row) or a row at a time (0x400 back, 0x800
- * forward), redrawing the list (func_00358010) and playing the cursor sound. A confirm (0x4000)
+ * forward), redrawing the list (script_op_song_list_text) and playing the cursor sound. A confirm (0x4000)
  * plays the confirm sound, turns every queued song command (kinds 0x00-0x03 in g_snd_queue) into
  * 0x0F, sets the song group D_0049D6BA from the first byte of the row's 3-byte entry in the
  * table msg_get gives for item 0xB of the manager's messages at 0x3884, and the song D_0049D6BB to 0, and jumps by the s16 operand; a cancel

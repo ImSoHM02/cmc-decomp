@@ -1265,7 +1265,7 @@ void pad_key_up(s32 mask, s32 key) {
  * for stick 0 or 0x136/0x137 for the other. With bit 3 of the Pads flags (D_00486804) the mapping
  * is straight; without it a dead zone of 64 around the centre is cut out and the rest doubled.
  * The vertical axis is inverted. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA9C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pads_store_stick);
 
 #ifdef NON_MATCHING
 /* Sets bit (below 16) in the unk110 mask of obj's g_pads entry. */

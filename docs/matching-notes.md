@@ -55,8 +55,8 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 17. Recursion inlined 5-6 levels (`layer2d_unit_world_matrix`, `layer2d_unit_changed`), the bottom-up inliner too. `layer2d_unit_world_matrix` matches with `-inline level=5`; `layer2d_unit_changed` can't, 2.3 won't inline it at any depth.
 18. `a || b` as a value: `sltu; bnel; andi 0xFF` per operand. With calls as operands 2.3 gives `li 1`.
 19. The original instruction kept after a branch-likely slot fill (`sprite_record_get_corners`).
-20. A loaded byte zero-extended to 64 bits (`dsll32`/`dsrl32 0`) before use (`script_op_416100_5`, `layer2d_unit_set_flags`).
-21. `nop`s after `mtc1` and between `div.s` and a call (`script_op_416100_4`; recheck it: `script_op_timer_set`'s `nop` went under a one-object view). Between `div.s` and a call: `dividefix`, as 5 (cpatch3). After `mtc1` in `func_0036E010`: open; 2.3.3 doesn't give it and 2.4 does.
+20. A loaded byte zero-extended to 64 bits (`dsll32`/`dsrl32 0`) before use (`script_op_obj_fade_to`, `layer2d_unit_set_flags`).
+21. `nop`s after `mtc1` and between `div.s` and a call (`script_op_416100_4`; recheck it: `script_op_timer_set`'s `nop` went under a one-object view). Between `div.s` and a call: `dividefix`, as 5 (cpatch3). After `mtc1` in `camera_state_follow_saved_marker`: open; 2.3.3 doesn't give it and 2.4 does.
 22. The second pipeline: `div1`/`mflo1` (`script_op_obj_fit_window`), `mult1` (`board_cell_side_value_at`, `board_cell_side_value_add_at`, `colornode_get_color`).
 23. **Not a difference:** `g_script_timer` and `g_script_pos` are one object; a real struct gives the order (`script_op_timer_set`).
 24. A constant reused from a case compare's register (`andi a0, v1, 1`, `script_op_4410D0_94`). (tried: log)

@@ -22,7 +22,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `ScriptColorArgs` | 0x4 | The four colour bytes an opcode passes by address to func_00377CB0 (entry_chain_set_color, the colour change board_set_color uses) and func_00339770; their channel order is not read yet. |
+| `ScriptColorArgs` | 0x4 | The four colour bytes an opcode passes by address to func_00377CB0 (entry_chain_set_color, the colour change board_set_color uses) and entry_chain_set_own_color; entry_chain_set_own_color stores them in the entry's bytes 0x106-0x109, which scale the track's red, green, blue and alpha (0x40-0x43) in that order. |
 
 Game headers it includes:
 
@@ -59,13 +59,13 @@ An empty handler: waits for good (returns 0x80).
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_15`
+### `script_op_actor_set_own_color`
 
 `0x2CF820`, 336 bytes, guarded (87.2%).
 
-Passes the four colour bytes op[1..4] to func_00339770 on the stage entry of each actor op[0] names; func_00339770 compares them with the entry's bytes 0x106-0x109 and stops animations, so this probably sets the colour at once (not read yet).
+Gives the stage entry of each actor op[0] names (0xFF: all 32; live, without flags 0x8000) the own colour op[1..4] (red, green, blue, alpha) through entry_chain_set_own_color, which rescales the shown colour to it at once.
 
-Listed in `jtbl_004155F0`. Calls in other units [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_00339770`](game_337FF0.md#func_00339770).
+Listed in `jtbl_004155F0`. Calls in other units [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`entry_chain_set_own_color`](game_337FF0.md#entry_chain_set_own_color).
 
 ### `script_op_actor_move_to`
 
@@ -564,3 +564,4 @@ Sections of `docs/game-engine.md` that name the unit:
 Other sections that name its functions (most functions first):
 
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 6 functions
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function

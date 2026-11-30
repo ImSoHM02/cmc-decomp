@@ -206,10 +206,10 @@ void stage_entry_init(StageEntry *entry);
 void scene_unlink(StageEntry *entry);
 void entry_apply_tint(StageEntry *entry);
 void func_00338600(StageEntry *entry);
-void func_00338610(StageEntry *entry, u32 mask, s32 arg2);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 arg2);
 s32 actor_request_cancel(StageEntry *entry);
 void actor_request_anim(StageEntry *entry, s32 arg1);
-void func_00338EA0(StageEntry *entry, s32 arg1);
+void entry_show(StageEntry *entry, s32 arg1);
 void actor_remove_lights(StageEntry *entry);
 StageLink *entryref_init(StageLink *link, s32 slot);
 void func_0033BD10(StageLink *link);
@@ -695,7 +695,7 @@ static inline void UnkStage_stopEntry(Stage *stage, s32 slot) {
     if (slot >= 0) {
         entry = stage->entries[slot];
         if (entry) {
-            func_00338610(entry, 0x10000000, 1);
+            entry_set_flags(entry, 0x10000000, 1);
             clip = &g_stage->clips[entry->clip];
             if (clip->wait == 1) {
                 clip->flags |= 0x400;
@@ -1078,7 +1078,7 @@ s32 stage_entry_remove(Stage *stage, s32 slot) {
             effect_list_remove_id(g_effect_list, slot);
         }
         actor_remove_lights(entry);
-        func_00338EA0(entry, 0);
+        entry_show(entry, 0);
         actor_request_cancel(entry);
         scene_unlink(entry);
         entry->flags |= 0x400;
@@ -1104,7 +1104,7 @@ s32 stage_entry_stop(Stage *stage, s32 slot) {
     }
     entry = stage->entries[slot];
     if (entry) {
-        func_00338610(entry, 0x10000000, 1);
+        entry_set_flags(entry, 0x10000000, 1);
         clip = &g_stage->clips[entry->clip];
         if (clip->wait == 1) {
             clip->flags |= 0x400;
@@ -1304,7 +1304,7 @@ s32 stage_entry_stop_chain(Stage *stage, s32 slot) {
         if (i >= 0) {
             entry = stage->entries[i];
             if (entry) {
-                func_00338610(entry, 0x10000000, 1);
+                entry_set_flags(entry, 0x10000000, 1);
                 clip = stage_get_clip(g_stage, stage_entry_clip(entry));
                 if (clip_get_wait(clip) == 1) {
                     clip_set_flags(clip, 0x400);
@@ -1762,7 +1762,7 @@ static inline void releaseEntry(s32 id) {
         if (entry != NULL) {
             Clip *record;
 
-            func_00338610(entry, 0x10000000, 1);
+            entry_set_flags(entry, 0x10000000, 1);
             record = &g_stage->clips[entry->clip];
             if (record->wait == 1) {
                 record->flags |= 0x400;
@@ -1798,7 +1798,7 @@ s32 fader_update(Fader *fader) {
                     u8 color[4];
 
                     actor_show_entry(entry, fader->target);
-                    func_00338EA0(entry, 1);
+                    entry_show(entry, 1);
                     xform_move_to(&entry->pose, target, 0, 0);
                     xform_turn_to_angles(&entry->pose, xform_get_angles(&target->pose), 0, 0);
                     xform_scale_to(&entry->pose, &target->pose.t.scale.x, 0, 0);

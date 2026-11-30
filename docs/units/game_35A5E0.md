@@ -123,7 +123,7 @@ Called from 1 function in other units (game_2B2C00). Calls [`board_fade_cursor_b
 
 Fades out the board entries that stand between the camera and the cursor cell and fades the others back in; board_update calls it each frame.
 
-- Clears entry flag 0x100000 (func_00338610) on every board entry, then, when the board has the "_O" group at 0xE4 (board_make_entries_from_nodes), marks the entries in the way with it: by the entry's list at 0x170 (packed cell x, cell y and a bit per camera quarter turn, the quarter from g_camera's yaw), by the board's per-cell lists (layer quarter + 4, + 8 more in camera state 0xC) when board flag 0x20000 is set, or else by an igRay in g_ray_probe 0x50 from beyond the camera to the cursor cell's point (2.0 above the cell) tested against the entry's box at 0x14C (func_001D9780). A marked entry also marks the entries of its list at 0x16C. Game flag 0x442 turns the marking off.
+- Clears entry flag 0x100000 (entry_set_flags) on every board entry, then, when the board has the "_O" group at 0xE4 (board_make_entries_from_nodes), marks the entries in the way with it: by the entry's list at 0x170 (packed cell x, cell y and a bit per camera quarter turn, the quarter from g_camera's yaw), by the board's per-cell lists (layer quarter + 4, + 8 more in camera state 0xC) when board flag 0x20000 is set, or else by an igRay in g_ray_probe 0x50 from beyond the camera to the cursor cell's point (2.0 above the cell) tested against the entry's box at 0x14C (func_001D9780). A marked entry also marks the entries of its list at 0x16C. Game flag 0x442 turns the marking off.
 
 - Every "_O" entry (flag 0x80000, byte 0xFE set) then fades by entry_chain_set_alpha: marked (or all with game flag 0x4A5) to alpha 0, the rest back to 0x80, over its distance * 15 / 128 (0 when board flag 0x40000 asks for at once). Board flag 0x40000 is cleared at the end.
 
@@ -231,7 +231,7 @@ Called from 6 functions in other units (game_2D2310, game_3A63C0).
 
 Shows or hides the board's stage entry and every entry it made.
 
-Called from 3 functions in other units (game_2CB350). Calls in other units [`func_00338EA0`](game_337FF0.md#func_00338ea0).
+Called from 3 functions in other units (game_2CB350). Calls in other units [`entry_show`](game_337FF0.md#entry_show).
 
 ### `board_show_part`
 

@@ -188,7 +188,7 @@ BoardGrid *board_grid_delete(BoardGrid *size, s32 flags);
 
 extern void *g_pool_set;
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
-void func_00338EA0(StageEntry *entry, s32 on);
+void entry_show(StageEntry *entry, s32 on);
 void actor_show_part(StageEntry *entry, s32 arg1);
 void actor_hide_part(StageEntry *entry, s32 arg1);
 void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 arg2, s32 arg3);
@@ -376,7 +376,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_update);
 
 /* Fades out the board entries that stand between the camera and the cursor cell and fades the
  * others back in; board_update calls it each frame.
- * - Clears entry flag 0x100000 (func_00338610) on every board entry, then, when the board has the
+ * - Clears entry flag 0x100000 (entry_set_flags) on every board entry, then, when the board has the
  *   "_O" group at 0xE4 (board_make_entries_from_nodes), marks the entries in the way with it:
  *   by the entry's list at 0x170 (packed cell x, cell y and a bit per camera quarter turn, the
  *   quarter from g_camera's yaw), by the board's per-cell lists (layer quarter + 4, + 8 more in
@@ -762,11 +762,11 @@ void board_show(Board *board, s32 on) {
         board->flags &= ~2;
     }
     if (board->entrySlot >= 0) {
-        func_00338EA0(Stage_entry(board->entrySlot), on);
+        entry_show(Stage_entry(board->entrySlot), on);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_00338EA0(Stage_entry(board->entrySlots[i]), on);
+            entry_show(Stage_entry(board->entrySlots[i]), on);
         }
     }
 }

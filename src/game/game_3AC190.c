@@ -83,7 +83,7 @@ void *xform_get_angles(Pose *pose);
 void xform_turn_to_angles(CamNode *cam, void *angles, s32 time, s32 mode);
 f32 cam_set_distance(CamNode *cam, s32 time, s32 mode, f32 value);
 u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
-void func_00338EA0(StageEntry *entry, s32 arg1);
+void entry_show(StageEntry *entry, s32 arg1);
 void camera_set_state(u8 mode, s32 arg);
 void hit_area_delete(HitArea *item, s32 arg);
 void hit_area_load_actor(HitArea *item);
@@ -104,7 +104,7 @@ s32 script_op_hit_waits_mark(void); s32 script_op_hit_side_jump(void); s32 scrip
 s32 script_op_nop_424590_8(void); s32 script_op_nop_424590_9(void); s32 script_op_nop_424590_10(void); s32 script_op_nop_424590_11(void);
 s32 script_op_nop_424590_12(void); s32 script_op_nop_424590_13(void); s32 script_op_nop_424590_14(void); s32 script_op_nop_424590_15(void);
 s32 script_op_nop_424590_16(void); s32 script_op_nop_424590_17(void); s32 script_op_nop_424590_18(void); s32 script_op_nop_424590_19(void);
-s32 script_op_nop_424590_20(void); s32 script_op_hit_area(void); s32 script_op_hit_areas_init(void); s32 script_op_424610_1(void);
+s32 script_op_nop_424590_20(void); s32 script_op_hit_area(void); s32 script_op_hit_areas_init(void); s32 script_op_hit_area_add(void);
 s32 script_op_424610_2(void); s32 script_op_hit_area_jump_value(void); s32 script_op_hit_area_mask_actors(void); s32 script_op_424610_5(void);
 s32 script_op_panel_call(void); s32 script_op_hit_area_delete(void); s32 script_op_hit_area_select(void); s32 script_op_424610_9(void);
 s32 script_op_hit_area_move_stage_id(void); void board_cursor_pick_actor(u8 mode, f32 t); s32 board_marker_step(void); s32 script_op_board_cam(void);
@@ -688,7 +688,7 @@ s32 script_op_hit_areas_init(void) {
 
 /* Script opcode: passes the list g_hit_areas and ten operands (two 16-bit) to hit_area_list_add, which
  * is likely the area adder; 11 operand bytes. */
-s32 script_op_424610_1(void) {
+s32 script_op_hit_area_add(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     hit_area_list_add(g_hit_areas, op[0], op[1], (u16)((op[3] << 8) | op[2]), op[6], op[7], op[8], op[9], (u16)((op[5] << 8) | op[4]), op[10]);
     g_script_data.pos += 11;
@@ -817,11 +817,11 @@ s32 script_op_panel_call(void) {
 
 #ifdef NON_MATCHING
 /* Script opcode: deletes the current area (hit_area_delete) and clears its slot; with op[0] set it
- * first calls func_00338EA0(entry, 0) on the area's stage entry. */
+ * first calls entry_show(entry, 0) on the area's stage entry. */
 s32 script_op_hit_area_delete(void) {
     HitArea **slot;
     if (g_script_data.code[g_script_data.pos] != 0) {
-        func_00338EA0(UnkPanelList_entry(g_hit_areas->items[g_hit_areas->current]->entrySlot), 0);
+        entry_show(UnkPanelList_entry(g_hit_areas->items[g_hit_areas->current]->entrySlot), 0);
         slot = &g_hit_areas->items[g_hit_areas->current];
         if (*slot != NULL) {
             hit_area_delete(*slot, 1);
@@ -866,14 +866,14 @@ s32 script_op_hit_area_select(void) {
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: calls func_00338EA0 on the current area's stage entry with 1 when op[0] is set,
+/* Script opcode: calls entry_show on the current area's stage entry with 1 when op[0] is set,
  * else 0. */
 s32 script_op_424610_9(void) {
     HitArea *item = g_hit_areas->items[g_hit_areas->current];
     if (g_script_data.code[g_script_data.pos] != 0) {
-        func_00338EA0(UnkPanelList_entry(item->entrySlot), 1);
+        entry_show(UnkPanelList_entry(item->entrySlot), 1);
     } else {
-        func_00338EA0(UnkPanelList_entry(item->entrySlot), 0);
+        entry_show(UnkPanelList_entry(item->entrySlot), 0);
     }
     g_script_data.pos += 1;
     return 1;

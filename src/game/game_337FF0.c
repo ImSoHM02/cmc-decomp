@@ -162,7 +162,7 @@ UnkEntryRef *entryref_init(UnkEntryRef *ref, s32 index);
 void func_0033BD10(UnkRequest *request);
 void shaderbuf_free(ShaderBuffers *buffers);
 void image2d_bank_create(void);
-Image2DBank *func_0033C4A0(Image2DBank *singleton);
+Image2DBank *image2d_bank_init(Image2DBank *singleton);
 void *image2d_slot_init(void *obj);
 
 }
@@ -187,7 +187,7 @@ extern "C" void func_00338600(StageEntry *actor) {
  * a stage entry and of the entries chained after it (next, 0x128, then entry_link_next); a
  * negative `on` leaves them. Callers pass 0x10000000 when an entry stops, 0x20000/0x40000 from
  * the script opcodes. */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_set_flags);
 
 /* Splits the actor's model into the scene's 11 attribute-set slots (actor_switch_clip with -1):
  * returns how many children it moved, 0 telling actor_switch_clip it cannot.
@@ -279,7 +279,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_request_anim);
  * entry_link_next): shown sets all six part bits at 0xFE (0x3F), hidden clears them, first taking
  * back a pending request at 0xB0 (actor_request_cancel) when any part was shown. actor_show
  * passes its `on` here. */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338EA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_show);
 
 /* Returns the actor's first word. */
 extern "C" s32 func_00339010(UnkActor2 *actor) {
@@ -300,7 +300,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_hide_part);
 #ifdef NON_MATCHING
 extern "C" {
 s32 actor_split_model_groups(UnkActor2 *actor);
-void func_00338EA0(UnkActor2 *actor, s32 arg1);
+void entry_show(UnkActor2 *actor, s32 arg1);
 s32 actor_switch_clip(UnkActor2 *actor, s32 value);
 }
 
@@ -349,9 +349,9 @@ s32 actor_switch_clip(UnkActor2 *actor, s32 value) {
         actor->unkD8 = NULL;
     }
     if (actor->unkFE != 0) {
-        func_00338EA0(actor, 0);
+        entry_show(actor, 0);
         actor->clipSlot = value;
-        func_00338EA0(actor, 1);
+        entry_show(actor, 1);
     } else {
         actor->clipSlot = value;
     }
@@ -364,7 +364,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_switch_clip);
 
 extern "C" {
 s32 func_00214590(void *item, void *list);
-void func_00338EA0(UnkActor2 *actor, s32 arg1);
+void entry_show(UnkActor2 *actor, s32 arg1);
 s32 actor_switch_clip(UnkActor2 *actor, s32 value);
 void shaderbuf_collect(ShaderBuffers *buffers, void *arg1);
 }
@@ -385,7 +385,7 @@ s32 actor_set_clip(UnkActor2 *actor, s32 value) {
         func_00214590(actor->heldObject, actor->unkC0);
         restart = false;
         if (actor->unkFE != 0) {
-            func_00338EA0(actor, 0);
+            entry_show(actor, 0);
             restart = true;
         }
         old = actor->heldObject;
@@ -399,7 +399,7 @@ s32 actor_set_clip(UnkActor2 *actor, s32 value) {
         actor->clipSlot = 0xB;
         actor_switch_clip(actor, value);
         if (restart) {
-            func_00338EA0(actor, 1);
+            entry_show(actor, 1);
         }
     } else {
         actor_switch_clip(actor, value);
@@ -430,7 +430,7 @@ void actor_set_clip_by_index(UnkActor2 *arg0, s32 index) {
 
 extern "C" {
 s32 func_00214590(void *item, void *list);
-void func_00338EA0(UnkActor2 *actor, s32 arg1);
+void entry_show(UnkActor2 *actor, s32 arg1);
 s32 actor_set_held_object(UnkActor2 *actor, igObject *obj);
 }
 
@@ -453,7 +453,7 @@ s32 actor_set_held_object(UnkActor2 *actor, igObject *obj) {
             actor->heldObject = NULL;
         }
         if (actor->unkFE != 0) {
-            func_00338EA0(actor, 0);
+            entry_show(actor, 0);
             restart = true;
         }
         if (obj != NULL) {
@@ -469,14 +469,14 @@ s32 actor_set_held_object(UnkActor2 *actor, igObject *obj) {
         actor->heldObject = obj;
         actor->clipSlot = 0xB;
         if (restart) {
-            func_00338EA0(actor, 1);
+            entry_show(actor, 1);
         }
     }
     return 0;
 }
 
 extern "C" {
-void func_00338610(UnkActor2 *actor, u32 mask, s32 arg2);
+void entry_set_flags(UnkActor2 *actor, u32 mask, s32 arg2);
 void actor_show_part(UnkActor2 *actor, s32 part);
 void actor_hide_part(UnkActor2 *actor, s32 part);
 }
@@ -485,12 +485,12 @@ void actor_hide_part(UnkActor2 *actor, s32 part);
 /* NonMatching: the game copies the else arm's `move a0` into the branch slot and keeps the
  * original (slot filler in copy mode), and loads flagsF0 before saving the actor; see
  * docs/hard-functions.md */
-/* Applies the actor's state again: its flags (func_00338610), its clip (actor_set_clip) and
+/* Applies the actor's state again: its flags (entry_set_flags), its clip (actor_set_clip) and
  * each of its six parts, shown (actor_show_part) or hidden (actor_hide_part) by unkFE's bits. */
 extern "C" void actor_reapply_state(UnkActor2 *actor) {
     s32 i;
 
-    func_00338610(actor, actor->flags, -1);
+    entry_set_flags(actor, actor->flags, -1);
     actor_set_clip(actor, actor->clipSlot);
     for (i = 0; i < 6; i++) {
         if (actor->unkFE & (1 << i)) {
@@ -508,8 +508,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_reapply_state);
  * the four bytes at `color`, keeping the colour they scale: the track's bytes 0x40-0x43 are divided
  * by the old bytes and multiplied by the new ones (RGB over 255, alpha over 128), after their
  * running animations are stopped (anim_stop_in_range); then the same for the next entry of the
- * chain (0x128). script_op_4155F0_15 calls it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339770);
+ * chain (0x128). script_op_actor_set_own_color calls it. */
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_own_color);
 
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
@@ -1407,7 +1407,7 @@ void image2d_bank_create(void) {
     if (g_image2d_bank == NULL) {
         p = (Image2DBank *)operator_new(sizeof(Image2DBank));
         if (p != NULL) {
-            p = func_0033C4A0(p);
+            p = image2d_bank_init(p);
         }
         g_image2d_bank = p;
     }
@@ -1415,7 +1415,7 @@ void image2d_bank_create(void) {
 
 /* Constructs the bank singleton: its base (func_0033FF40), the 24 slots (image2d_slot_init) and a
  * pointer to each (image2d_bank_base_init sets up its bitset). */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C4A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", image2d_bank_init);
 
 /* The compiler-made constructor of a bank slot: image2d_init. Returns the slot. */
 void *image2d_slot_init(void *obj) {

@@ -44,7 +44,7 @@ void __ct__11igMatrix44fFv(void *p);
 void actor_delete(void);
 void actor_place(Actor *actor);
 s32 actor_cell_index(Actor *actor);
-void func_00338EA0(StageEntry *entry, u8 on);
+void entry_show(StageEntry *entry, u8 on);
 void xform_scale_to(Actor *actor, f32 *color, s32 arg2, s32 arg3);
 s32 intlist_get(void *list, s32 arg1);
 s32 actor_clip_owner(StageEntry *entry);
@@ -534,7 +534,7 @@ void func_0032D640(u8 slot) {
     actor_place(&g_board_actors[slot]);
 }
 
-/* Shows or hides actor `slot` (flag 2) and its stage entry (func_00338EA0) if it is in use. */
+/* Shows or hides actor `slot` (flag 2) and its stage entry (entry_show) if it is in use. */
 void actor_show(u8 slot, s32 on) {
     Actor *actor = &g_board_actors[slot];
 
@@ -544,7 +544,7 @@ void actor_show(u8 slot, s32 on) {
         } else {
             actor->flags &= ~2;
         }
-        func_00338EA0(g_stage->entries[actor->entry], on);
+        entry_show(g_stage->entries[actor->entry], on);
     }
 }
 
