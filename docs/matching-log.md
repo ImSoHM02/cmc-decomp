@@ -9275,6 +9275,19 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - msg_buf_put_number_capped (game_30A050): three tries and a declsweep, 117 diff (colour), equiv WARN on the last loop's guard; not committed; row written; comment notes the over-range sign glyph tests the limit.
 - script_op_entry_copy (game_2C3500): one try (`s32 code`), 26; row note.
 
+## cdraft33
+
+- script_op_actors_move_onto_board (game_2D2310): 119 to 13. The operands read as time, flags, code, speed (106);
+  `hold` declared first in the block and filled member by member (102); `s32 moveTime = (u16)(s32)(...)` and
+  `(u16)(time - moveTime)` for the first move (29); `u8 speed` before `s32 i` (13). Behav SOFT gone (the frame
+  slots agree), its soft-triage line removed. Left: the `ground` to `target` copy (the game loads x, z, y first).
+- script_op_part_list_sort (game_38B320): declsweep with split initialisers, `s32 card` at function level: 132.
+- script_op_actors_attach_to_entry_nodes (game_3A63C0): new guarded draft, 48 diff (equiv OK, behav OK); unit-local
+  `UnkRayProbeHit` view; `Board::cellAt` for the board-10 cell test; the step advance in the else of `slot != 0xFF`.
+  Left: the actor loop's colouring and one alignment nop in the geometry pick.
+- msg_line_width (game_30A050): new guarded draft, 190 diff (equiv NOTE, behav SOFT triaged as msg_text_height's):
+  `if (c < 0x20) switch ... else` the glyph width. Left: label alignment (6 words).
+
 ## cdraft32
 
 - msg_buf_put_number_capped (game_30A050): the over-range loop as a `while` with `i++` last: 34, the same hoisting.

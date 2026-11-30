@@ -1333,14 +1333,14 @@ s32 script_op_actors_move_onto_board(void) {
     s32 code;
     u16 time;
     u32 flags;
-    s32 i;
     u8 speed;
+    s32 i;
 
     op = g_script_data.code + g_script_data.pos;
-    code = op[0];
-    speed = op[7];
     time = op[2] << 8 | op[1];
     flags = op[6] << 24 | op[5] << 16 | op[4] << 8 | op[3];
+    code = op[0];
+    speed = op[7];
 
     if (code == 0xFF) {
         i = 0;
@@ -1353,6 +1353,7 @@ s32 script_op_actors_move_onto_board(void) {
         actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
+            igVec4f hold;
             igVec4f ground;
             igVec3f target;
             f32 step;
@@ -1362,18 +1363,21 @@ s32 script_op_actors_move_onto_board(void) {
             step = target.y - actor->cur.pos.y;
             if (step <= -1.0f || step >= 1.0f) {
                 if (step != 1.25f && time != 0) {
-                    u16 moveTime;
+                    s32 moveTime;
 
                     if (step < 0.0f) {
                         step *= -1.0f;
                     }
-                    moveTime = (s32)(time * (step / (1.25f * speed)));
+                    moveTime = (u16)(s32)(time * (step / (1.25f * speed)));
                     if (moveTime < time && target.y > actor->cur.pos.y) {
-                        igVec4f hold(actor->cur.pos.x, actor->cur.pos.y, actor->cur.pos.z, actor->cur.pos.w);
                         igVec4f dest;
 
+                        hold.x = actor->cur.pos.x;
+                        hold.y = actor->cur.pos.y;
+                        hold.z = actor->cur.pos.z;
+                        hold.w = actor->cur.pos.w;
                         hold.y += 0.01f;
-                        xform_move_to(actor, &hold, time - moveTime, flags | 0x800000);
+                        xform_move_to(actor, &hold, (u16)(time - moveTime), flags | 0x800000);
                         dest.set(target.x, target.y, target.z, 1.0f);
                         xform_move_to(actor, &dest, moveTime, flags | 0x802000);
                     } else {
