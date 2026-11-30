@@ -16,13 +16,13 @@ class igQueue : public igObject {
 public:
     IG_DECLARE_META(igQueue)
     virtual void destruct(); /* 0x2C */ /* hand */
-    virtual void vfunc54() = 0; /* 0x54 placeholder, pure (0 in the vtable) */
-    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
-    virtual bool vfunc5C() = 0; /* 0x5C */ /* hand */
-    virtual igResult vfunc60(void* item, bool wait) = 0; /* 0x60 pure (0 in the vtable): insert an item, waiting when full (hand) */ /* hand */
-    virtual igResult vfunc64(void** item, bool wait) = 0; /* 0x64 pure (0 in the vtable): take an item, waiting on the semaphore when wait */ /* hand */
-    virtual unsigned int vfunc68() = 0; /* 0x68 pure (0 in the vtable): item count (hand) */ /* hand */
-    virtual bool vfunc6C() = 0; /* 0x6C pure (0 in the vtable): full, igStandardQueue compares the semaphore count with the capacity */ /* hand */
+    virtual void vfunc54() = 0; /* 0x54 create, pure (0 in the vtable): makes the queue storage */
+    virtual void vfunc58() = 0; /* 0x58 destroy, pure (0 in the vtable): frees the queue storage */
+    virtual bool vfunc5C() = 0; /* 0x5C isCreated: true while the queue storage exists */ /* hand */
+    virtual igResult vfunc60(void* item, bool wait) = 0; /* 0x60 insert, pure (0 in the vtable): insert an item, waiting when full (hand) */ /* hand */
+    virtual igResult vfunc64(void** item, bool wait) = 0; /* 0x64 remove, pure (0 in the vtable): take an item, waiting on the semaphore when wait */ /* hand */
+    virtual unsigned int vfunc68() = 0; /* 0x68 getCount, pure (0 in the vtable): item count (hand) */ /* hand */
+    virtual bool vfunc6C() = 0; /* 0x6C isFull, pure (0 in the vtable): full, igStandardQueue compares the semaphore count with the capacity */ /* hand */
     virtual igResult setCapacity(unsigned int capacity) = 0; /* 0x70 pure (0 in the vtable): sets the capacity (igStandardQueue resizes the ring buffer; failure above the maximum or below the item count) */ /* hand */
     virtual unsigned int getCapacity() = 0; /* 0x74 */ /* hand */
     virtual igResult setMaxCapacity(unsigned int maxCapacity) = 0; /* 0x78 pure (0 in the vtable): sets the maximum capacity (igStandardQueue shrinks the buffer to it) */ /* hand */

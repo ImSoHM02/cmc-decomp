@@ -16,8 +16,8 @@ class igMetaObject;
 class igAttrDefaultManager : public igObject {
 public:
     IG_DECLARE_META(igAttrDefaultManager)
-    virtual igRef<igAttr> vfunc54(igMetaObject* meta, int unitID); /* 0x54 */ /* hand (slot 0x58's result through func_0010F4F0), rename34 (func_002006C0 passes its loop index unextended) */
-    /* 0x58 pure (0 in the vtable): an attribute of the given class (alch86: the generic and
+    virtual igRef<igAttr> vfunc54(igMetaObject* meta, int unitID); /* 0x54 getDefaultAttr: the default attribute of a class and unit from 0x58, as the attribute pool's shared copy */ /* hand (slot 0x58's result through func_0010F4F0), rename34 (func_002006C0 passes its loop index unextended) */
+    /* 0x58 createDefaultAttr, pure (0 in the vtable): a new attribute of the given class (alch86: the generic and
        visual-context managers take (meta, unitID); unitID is an int: slot 0x54 passes it unextended and
        0x1159D0 narrows it to a short only for its own call) */ /* hand */
     virtual igRef<igAttr> vfunc58(igMetaObject* meta, int unitID) = 0;

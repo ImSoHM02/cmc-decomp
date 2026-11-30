@@ -24,7 +24,7 @@ public:
     virtual int vfunc58(); /* 0x58 */ /* hand */
     virtual igContextExtInfoList* vfunc5C(); /* 0x5C the extension list, built by func_00139D80 on first use; NULL when it has no extensions */ /* hand */
     virtual igContextExt* getExtension(const char* name); /* 0x60 getExtension (hand): the extension of that name, found or created (func_0013A190) */ /* hand */
-    virtual void vfunc64(igDriverDatabase* database); /* 0x64 fills driver database properties (igPsx2VisualContext: five func_0013C8F0 calls) */ /* hand */
+    virtual void vfunc64(igDriverDatabase* database); /* 0x64 fillDriverDatabase: adds the context's own driver database properties (igPsx2VisualContext: five func_0013C8F0 calls) */ /* hand */
     /* hand. No 0x68/0x6C here: the two zero words after 0x64 in __vt__9igContext are
        the 16-byte padding every vtable gets. igContextExt (int (igContext*)) and igVisualContext
        (void (float, float), void (float)) each declare their own 0x68 and 0x6C. */

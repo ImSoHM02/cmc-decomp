@@ -17,8 +17,8 @@ class igTraversalFunctionList;
 class igTraversal : public igObject {
 public:
     IG_DECLARE_META(igTraversal)
-    virtual void vfunc54(igNode* node); /* 0x54: apply passes its node before func_0022EA60 */ /* hand */
-    virtual void vfunc58(igNode* node); /* 0x58: apply passes its node (hand) */
+    virtual void vfunc54(igNode* node); /* 0x54 beginApply: apply passes its node before the walk (func_0022EA60); derived traversals push their starting state here */ /* hand */
+    virtual void vfunc58(igNode* node); /* 0x58 endApply: apply passes its node after the walk; derived traversals pop what beginApply pushed (hand) */
     virtual void apply(igNode* node); /* 0x5C */ /* hand */
     virtual long getTimeLong(); /* 0x60 */ /* hand: the time, user time (_timeLong) or the global timer's; setTimeLong's getter */
     virtual void setTimeLong(long time); /* 0x64 */ /* hand */
