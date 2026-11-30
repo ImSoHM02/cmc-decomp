@@ -1157,7 +1157,7 @@ extern s16 D_005051AC;
 }
 
 /* The card record of id `id`: all 159 reads of D_0041AB90 in the game add the field offset at
- * the load, never to the symbol (needs a ruling, gamebig10). */
+ * the load, never to the symbol (needs a ruling). */
 static inline CardForm *Card_row(u16 id) {
     return &D_0041AB90[id];
 }
@@ -1714,7 +1714,7 @@ s32 script_op_actors_remove_by_clip(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_actors_remove_by_clip);
 #endif
 
-/* Script command (asm, multi-step; m2c draft): walks actor slots 0-31 (D_0048FDB4; with op[0] set only
+/* Script command (asm, multi-step; unverified): walks actor slots 0-31 (D_0048FDB4; with op[0] set only
  * codes 0xFC and 0xFB): a live actor not marked 0x8000 gets entry_chain_set_alpha on its entry (codes 0x1E, 0x1F,
  * 0xFC, 0xFB excepted); one removed by script_op_actors_remove_by_clip (0x8000) gets two stage entries again from its
  * id list at 0x210 (stage_entry_create, waiting on scene_is_built), linked as a pair, then actor_spawn and

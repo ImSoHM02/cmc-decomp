@@ -30,8 +30,8 @@ public:
     virtual igWindow* getAttachedWindow() = 0; /* 0x84 */ /* hand */
     virtual void setAttachedWindow(igWindow* window) = 0; /* 0x88 */ /* hand */
     virtual void setActuatorLevel(int index, float level) = 0; /* 0x8C */ /* hand */
-    int getButtonMapping(int button); /* alch1: _buttonMap[button] */
-    int findButtonMapping(int mapped); /* alch1: index of a value in _buttonMap[32], or -1 */
+    int getButtonMapping(int button); /* _buttonMap[button] */
+    int findButtonMapping(int mapped); /* index of a value in _buttonMap[32], or -1 */
     int* _buttonMap; /* 0x08 igMemoryRefMetaField of igIntMetaField */
     bool _isMapped; /* 0x0C igBoolMetaField */
     unsigned char _pad0D[0x3]; /* 0x0D not in the metadata */

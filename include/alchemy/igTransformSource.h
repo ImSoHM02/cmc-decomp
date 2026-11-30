@@ -16,7 +16,7 @@ class igTransformSource : public igObject {
 public:
     IG_DECLARE_META(igTransformSource)
     virtual bool getMatrix(igMatrix44f& m, long time) = 0; /* 0x54 */ /* hand: row: getMatrix (fills m with the matrix at time; igTransformSequence1_5 wraps the time by play mode) */
-    virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 the matrix at time with a caller-held key search state (extra, extra2), which this class and igTransformSequence ignore */ /* hand: extra int* (alch62: 1_5 slot 0x5C passes &_lastTime) */
+    virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 the matrix at time with a caller-held key search state (extra, extra2), which this class and igTransformSequence ignore */ /* hand: extra int* (1_5 slot 0x5C passes &_lastTime) */
     virtual bool getRotation(igQuaternionf* q, long time); /* 0x5C getRotation: the rotation at time */ /* hand: from func_001FDE50 */
     virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 the rotation at time with the key search state of 0x58 (igTransformSequence1_5 resumes from *extra) */ /* hand: from func_001FDF20 */
     virtual bool getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time); /* 0x64 getRotationAndTranslation: the rotation and translation at time */ /* hand: from func_001FDDE0 */

@@ -684,7 +684,7 @@ extern "C" void ig_ps2_render_list_free_chain(Ps2Node18* node)
     ig_ps2_render_list_node_free(node);
 }
 
-/* Releases a render-list handle (the int igPsx2VertexStream keeps, alch165): passes word 0 to
+/* Releases a render-list handle (the int igPsx2VertexStream keeps): passes word 0 to
    0x246550(1, ...) and frees the chain when bit 1 of byte 0x1C says it owns it. */
 extern "C" void func_00244D00(int handle)
 {

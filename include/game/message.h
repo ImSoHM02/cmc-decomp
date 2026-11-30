@@ -116,7 +116,7 @@ MsgBuf *msg_buf_init(MsgBuf *buf);
 MsgBuf *msg_buf_delete(MsgBuf *buf, s32 flags);
 void msg_buf_clear(MsgBuf *buf);
 /* msg_buf_put_u16 (puts 16 bits) is declared by each unit: the definition takes an s32, its
- * callers a u16 (protos1 ruling). */
+ * callers a u16. */
 void msg_buf_put_u32(MsgBuf *buf, u64 value);
 void msg_buf_put_number(MsgBuf *buf, s8 base, u64 value, u16 flags);
 void msg_buf_put_number_marked(MsgBuf *buf, s8 base, u64 value, u16 flags, u16 mark);
@@ -135,8 +135,8 @@ u8 *msg_buf_skip_msg(MsgBuf *buf);
 
 /* The message table. msg_group_load (copies a group in) and msg_get (msg_get, message `n`
  * of a group) are declared by each unit: game_30A050 defines them with an MsgGroupInfo and an s32
- * `n`; game_2F9AF0 passes a 4-byte union and game_2F8650 and game_2F9AF0 a u16 `n` (protos1
- * ruling; a u16 definition is not byte-identical, decl1). So are battle_find_free_obj, script_resolve_ref and script_set_ref (game_2F8650 narrows to u8). */
+ * `n`; game_2F9AF0 passes a 4-byte union and game_2F8650 and game_2F9AF0 a u16 `n` (a u16
+ * definition is not byte-identical). So are battle_find_free_obj, script_resolve_ref and script_set_ref (game_2F8650 narrows to u8). */
 MsgTable *msg_table_init(MsgTable *table);
 MsgTable *msg_table_delete(MsgTable *table, s32 flags);
 MsgWindow *msg_window_create(MsgTable *table, s32 index, s32 width, s32 height);
@@ -183,7 +183,7 @@ void *operator_new(u32 size);
 
 }
 
-/* A new byte stream: `new MsgBuf` written out (game1 ruling; shared by game_39B9F0 and
+/* A new byte stream: `new MsgBuf` written out (shared by game_39B9F0 and
  * game_2E7D50, ruling gamefresh11). */
 static inline MsgBuf *UnkTextBuf_create(void) {
     MsgBuf *buf = (MsgBuf *)operator_new(0x1210);

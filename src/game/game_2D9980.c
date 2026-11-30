@@ -201,7 +201,7 @@ s32 script_op_actor_ring_place(void) {
 }
 
 /* Points g_pad at the turn player's pad and turns that player's ring of eight actors (see
- * script_op_actor_ring_place) by 45 degrees from the pad, over several steps; handbook 3.1, gamenear3. */
+ * script_op_actor_ring_place) by 45 degrees from the pad, over several steps; handbook 3.1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_ring_turn);
 
 #ifdef NON_MATCHING
@@ -737,7 +737,7 @@ s32 script_op_4157B0_42(void) {
  * - When the given cell is marked, picks among the unmarked cells that board_cell_solid_at accepts
  *   and that have flag 0x200 (g_battle_player 0) or 0x400 (player 1) the one nearest by squared
  *   distance; a free given cell is kept. The two flags most likely mark each side's own cells
- *   (read38, game_37E970). */
+ *   (game_37E970). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", board_cell_nearest_free);
 
 /* Picks the turn player's next card that has no actor on the board yet: for the first card slot

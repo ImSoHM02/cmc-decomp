@@ -8,7 +8,7 @@
 class igRay;
 class igVolume;
 
-/* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */
+/* The table's element: a volume operation (docs/game-engine.md 2.6). */
 typedef void (*igExtendByRayFunction)(igVolume* volume, igRay* ray);
 
 /* igExtendByRayFunctionList: meta 0x00472688, size 0x14, registered by func_001D2160.

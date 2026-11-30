@@ -27,8 +27,8 @@ public:
     virtual igDisplayListAttr* createOutput(igAttrStackManager* attrStack); /* 0x54 createOutput (hand, from the reflected _outputCreated) */ /* hand: builds _dlist once and returns it */
     virtual void reset(); /* 0x58 reset: empties the packages and attribute lists for a new frame and clears _outputCreated */
     virtual void setUp(int arg); /* 20: func_00228ED0 (hand) */
-    igRef<igDisplayListAttr> _dlist; /* 0x08 igObjectRefMetaField (hand: from igSorter::arkRegisterFields; ctor6, counted reference) */
-    /* hand: from igSorter::arkRegisterFields (names, offsets, metas); ctor6: the 0x2C-0x7C names and igRef types (members instantiateVtable constructs out of line). */
+    igRef<igDisplayListAttr> _dlist; /* 0x08 igObjectRefMetaField (hand: from igSorter::arkRegisterFields, counted reference) */
+    /* hand: from igSorter::arkRegisterFields (names, offsets, metas); the 0x2C-0x7C names and igRef types (members instantiateVtable constructs out of line). */
     int _mode; /* 0x0C */
     igRef<igRenderPackagePool> _renderPackagePool; /* 0x10 */
     igRef<igNonRefCountedAttrList> _tmpAttrs; /* 0x14 */

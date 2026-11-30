@@ -1108,7 +1108,7 @@ static inline void stage_id_set_color(s32 id, u8 alpha, s32 frames) {
     }
 }
 
-/* Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft:
+/* Enters the view from above (script_op_board_cam_next_view's state 13), unverified:
  * - sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000
  *   (entry_chain_set_alpha, by their colour's alpha byte);
  * - with flag 0x43E set, recolours the stage entries of id 3 (and of id 4 when battle var

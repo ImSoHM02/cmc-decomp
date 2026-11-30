@@ -248,7 +248,7 @@ s32 script_op_board_slot_show(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slot_show);
 #endif
 
-/* Multi-step, read from the m2c draft only: with op[0] bit 7 clear it creates a stage entry for
+/* Multi-step (unverified: no matching body yet): with op[0] bit 7 clear it creates a stage entry for
  * board entry n = op[0] & 0x7F (file op[2..3] of group op[1], kept in the board's word array at
  * 0x8C), waits for it, links it to the board under id 0x64 + n (board_entry_link) and shows the
  * board, hiding again the entries that were hidden; with bit 7 set it unlinks it

@@ -26,8 +26,8 @@ public:
     /* hand. Role names (the original's are unknown); the matrices are igMatrix44f
        elements of _data, the top one last. */
     igMatrix44f* getTop() { return &((igMatrix44f*)_data)[_count - 1]; }
-    /* Pushes a copy of m; returns its index. (alch132: getCount()/getCapacity() where the
-       original reads _count once, _count where it reads it again; matching-log "## reread1".) */
+    /* Pushes a copy of m; returns its index. (getCount()/getCapacity() where the
+       original reads _count once, _count where it reads it again; docs/matching-log.md.) */
     int push(const igMatrix44f* m) {
         int index = getCount();
         if (index < getCapacity()) {

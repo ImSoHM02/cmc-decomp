@@ -44,13 +44,13 @@ public:
     virtual void vfunc78(); /* 78: func_00180E70 (hand) */
     igElfHeader _header; /* 0x10 igStructMetaField (hand: the ELF32 file header) */
     int _sectionHeaderStringTableSize; /* 0x44 igIntMetaField */
-    unsigned char* _sectionHeaderStringTable; /* 0x48 igStructMetaField (pointer, alch91) */
+    unsigned char* _sectionHeaderStringTable; /* 0x48 igStructMetaField (pointer) */
     int _sectionHeaderCount; /* 0x4C igIntMetaField */
-    unsigned char* _sectionHeaders; /* 0x50 igStructMetaField (pointer, alch91) */
+    unsigned char* _sectionHeaders; /* 0x50 igStructMetaField (pointer) */
     int _symbolStringTableSize; /* 0x54 igIntMetaField */
-    unsigned char* _symbolStringTable; /* 0x58 igStructMetaField (pointer, alch91) */
+    unsigned char* _symbolStringTable; /* 0x58 igStructMetaField (pointer) */
     int _symbolCount; /* 0x5C igIntMetaField */
-    unsigned char* _symbols; /* 0x60 igStructMetaField (pointer, alch91) */
+    unsigned char* _symbols; /* 0x60 igStructMetaField (pointer) */
 };
 
 #endif

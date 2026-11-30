@@ -8,7 +8,7 @@
 class igRay;
 class igVolume;
 
-/* The table's element: a volume operation (docs/game-engine.md 2.6, lane alch6). */
+/* The table's element: a volume operation (docs/game-engine.md 2.6). */
 typedef int (*igContainsRayFunction)(igVolume* volume, igRay* ray);
 
 /* igContainsRayFunctionList: meta 0x00472680, size 0x14, registered by func_001D1F70.

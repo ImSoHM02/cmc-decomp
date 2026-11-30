@@ -104,8 +104,8 @@ typedef struct UnkRequest {
 /* A view of StageEntry (stage.h; same names where the two agree). It stays a view because its
  * matched users treat 0xC8 as a raw pointer they retain and release by hand (actor_set_held_object)
  * where StageEntry has an igRef that stage_entry_delete releases, 0xD4/0xD8 as arrays of eleven
- * objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers (fold16). The functions
- * that read none of those take StageEntry * (fold20). */
+ * objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers. The functions
+ * that read none of those take StageEntry *. */
 typedef struct UnkActor2 {
     /* 0x000 */ s32 unk000;
     /* 0x004 */ char pad004[0xB0];

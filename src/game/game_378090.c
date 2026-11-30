@@ -491,7 +491,7 @@ s32 script_op_4171B0_6(void) {
 
 /* Script opcode with a sub-op byte (0-13) around the attack preview's target D_00505220 and the
  * bits of D_00505221 (bit 3 and a 3-bit value); the conditional ones jump by the s16 after the
- * sub-op or step 3 bytes on. Mixed, so it keeps its placeholder (ruling read45).
+ * sub-op or step 3 bytes on. Mixed, so it keeps its placeholder.
  * - 0/1 set and clear bit 3; 2 waits (0x80) while bit 3 or the value is set, clearing bit 3;
  *   3 jumps when both are set and clears them; 4 jumps when bit 3 is set, 6 when it is clear; 5 sets the
  *   value to 1 and clears bit 3.

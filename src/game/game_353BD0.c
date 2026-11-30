@@ -28,7 +28,7 @@ extern u8 D_00416D18[];
 extern u8 g_battle_player;
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
 u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
-/* View: game_30A050 defines it with an s32 value (protos1 ruling). */
+/* View: game_30A050 defines it with an s32 value. */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 
@@ -57,7 +57,7 @@ extern u16 D_00504078;
 extern s32 D_00504080;
 extern u16 D_00504088;
 /* g_battle_state.players[0].unk11 under its split name: script_op_side_colour_name adds a
- * premultiplied side to it, and the field spelling folds 0x8D9 into the load instead (fold18). */
+ * premultiplied side to it, and the field spelling folds 0x8D9 into the load instead. */
 extern u8 g_player_element[];
 
 s32 script_op_selected_choice_element(MsgBuf *pkt);

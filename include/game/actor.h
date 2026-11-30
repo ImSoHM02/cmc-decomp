@@ -28,7 +28,7 @@ typedef struct Flags8 {
 
 /* A 4-float vector of the game's own: igVec4f's layout and member-wise copy constructor, but
  * the implicit assignment (a whole-vector assignment in the game, `pos = other->cur.pos` in
- * game_35A5E0, does not compile as a call of igVec4f's member-wise operator=; vecops1). */
+ * game_35A5E0, does not compile as a call of igVec4f's member-wise operator=). */
 typedef struct UnkActorVec4 {
     f32 x, y, z, w;
     UnkActorVec4() {}
@@ -366,7 +366,7 @@ typedef struct UnkTempActor {
  * The matched users (game_34A070, game_37E970, game_3AC190) keep the UnkTempActor view below:
  * there the game holds &list in a saved register of its own from the IntList constructor to the
  * destructors, while the implicit constructor addresses it from `this` (one saved register and
- * 16 bytes of frame fewer; typename7). */
+ * 16 bytes of frame fewer). */
 struct TempActor : Actor {
     /* 0x240 */ ActorInfo infoData;
 };

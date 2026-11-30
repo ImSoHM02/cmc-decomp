@@ -19,12 +19,12 @@
 
 
 extern "C" {
-/* Views of game/message.h functions (protos1 ruling): game_30A050 defines msg_group_load with
+/* Views of game/message.h functions: game_30A050 defines msg_group_load with
  * (MsgTable *, s32, void *, u32, MsgGroupInfo) and msg_get with an s32 `n`. This unit was compiled
- * against a u16 `n`: with s32 the guarded script_op_msg_show scores lower (ruling protocheck3). */
+ * against a u16 `n`: with s32 the guarded script_op_msg_show scores lower. */
 bool msg_group_load(MsgTable *msgs, u8 page, void *data, s32 size, MsgGroupInfo key);
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-/* View: game_30A050 defines it with an s32 value (protos1 ruling). */
+/* View: game_30A050 defines it with an s32 value. */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
 /* Handlers of the multi-step opcodes, one per step (g_script_subop). */
@@ -91,7 +91,7 @@ void anim2d_mgr_destroy(void);
 
 }
 
-/* Side i's text buffer, created on first use (`new` written out, game1 ruling). */
+/* Side i's text buffer, created on first use (`new` written out). */
 inline MsgBuf *UnkBattleMgr_text(s32 i) {
     MsgBuf *text = g_battle_mgr->texts[i];
 

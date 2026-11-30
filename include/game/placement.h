@@ -7,7 +7,7 @@
 
 /* game_2E7D50's placements. All four copy constructors are out of line in game_2E7D50 and copy
  * member by member. The game's were most likely implicit; they are written here as explicit
- * member-initialiser copies because MWCC inlines an implicit one into its user (ruling types13).
+ * member-initialiser copies because MWCC inlines an implicit one into its user.
  * C++ only. */
 
 /* A 16-byte float vector of its own class (copied member-wise, not through Vec4). */

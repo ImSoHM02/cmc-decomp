@@ -9,7 +9,7 @@
 #include <math.h>
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
-/* tmpl4: the igTObjectList instances in the original's order (they are emitted in reverse:
+/* the igTObjectList instances in the original's order (they are emitted in reverse:
    BlendMatrixPalette ... Attr, 0x116530-0x1165B0). */
 #include "alchemy/igAttrList.h"
 #include "alchemy/igAttrListList.h"
@@ -120,7 +120,6 @@ extern "C" igObjectRef func_0015F280();
 extern "C" void ig_visual_context_register_class();
 /* tools/alchemy_twins.py: end */
 
-/* alch5 */
 #include "alchemy/igBlendFunctionAttr.h"
 #include "alchemy/igMaterialAttr.h"
 #include "alchemy/igEnumMetaField.h"
@@ -154,7 +153,6 @@ extern "C" int func_0015D920(igMetaObject* meta, bool recursive);
 /* Packs a colour into a 32-bit value (alchemy_1C9820). */
 extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
 
-/* alch12 */
 #include "alchemy/igPsx2VertexArray1_1.h"
 #include "alchemy/igParticleArray.h"
 #include "alchemy/igPointSpriteExt.h"
@@ -183,7 +181,6 @@ extern "C" void func_0010E2D0();
 extern igRef<igAttrPool> D_0046F2B8;
 extern igRef<igModelViewMatrixAttr> D_0046F308;
 
-/* alch7 */
 #include "alchemy/igBlendEquationExt.h"
 #include "alchemy/igMultiTextureExt.h"
 #include "alchemy/igPsx2VisualContext.h"
@@ -194,13 +191,13 @@ extern igRef<igModelViewMatrixAttr> D_0046F308;
 #include "alchemy/igVec3fMetaField.h"
 #include "alchemy/igDoubleMetaField.h"
 #include <string.h>
-#include "alchemy/igMemoryPool.h" /* alch175 */
-#include <stdio.h> /* alch175 */
-#include "alchemy/placement.h" /* clear3 */
-extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object); /* alch175 (alch165) */
-extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name); /* alch175 */
-extern "C" igObject* func_00162050(igDataList* list, igMetaField* field, igObject* value); /* alch175: the list's first object whose field holds value */
-extern "C" igMetaField* D_0046F328; /* alch175: igTextureAttr's "_image" field, looked up once */
+#include "alchemy/igMemoryPool.h"
+#include <stdio.h>
+#include "alchemy/placement.h"
+extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object);
+extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
+extern "C" igObject* func_00162050(igDataList* list, igMetaField* field, igObject* value); /* the list's first object whose field holds value */
+extern "C" igMetaField* D_0046F328; /* igTextureAttr's "_image" field, looked up once */
 extern "C" const char D_00425880[]; /* "_image" */
 extern "C" char D_003ED758[]; /* "__T_IMG " */
 extern "C" const char D_00426358[]; /* "%s%s" */
@@ -220,8 +217,8 @@ extern "C" igMetaField* func_0011B460(igMemoryPool* pool); /* makes an igShortMe
 extern "C" void func_00169EA0(igMetaField* field, short value); /* a short field's default */
 extern "C" igMetaEnum* func_00191510(); /* IG_GFX_TEXTURE_COORD_SOURCE */
 
-/* alch7: igPsx2VisualContext's implementations (alchemy_1911B0), which the attributes' apply
-   slots (0x58) call directly; as `extern "C"` calls on the context (alch5's ruling). The ones
+/* igPsx2VisualContext's implementations (alchemy_1911B0), which the attributes' apply
+   slots (0x58) call directly; as `extern "C"` calls on the context. The ones
    with a body in C are declared in igPsx2VisualContext.h. */
 extern "C" {
 /* vtab10: kept by mangled name. As a member call the enum argument is loaded after the
@@ -5494,7 +5491,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc88__17igGeometryAttr
 
 #ifdef NON_MATCHING
 /* Transforms one vec3 component of a vertex array (1 normals) by a matrix and normalizes each.
-   alch434: 8 diffs, the sum's order only (the target is one unfused tree; written as one
+   Not matching yet: only the sum's order differs (the target is one unfused tree; written as one
    expression MWCC fuses it into adda.s/madd.s); see hard-functions.md. */
 extern "C" void func_001DB710(igMatrix44f* matrix, igVec3f* dst, igVec3f* src, int count);
 

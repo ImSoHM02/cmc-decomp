@@ -966,7 +966,7 @@ void board_cursor_pick_actor(u8 mode, f32 t) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", board_cursor_pick_actor);
 #endif
 
-/* Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3). */
+/* Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", board_marker_step);
 
 /* Script opcode: runs the board-camera handler jtbl_00424640[g_script_subop] and returns its result. */
@@ -1164,7 +1164,7 @@ extern "C" u8 ray_probe_cast(igVec3f *origin, igVec3f *direction, igNode *node, 
 
 /* Declared next to its one user. MWCC holds back the code of a function that uses a class
    template's members (ray_probe_cast's igRef) until the next file-scope declaration that is not
-   a function definition, so this one also keeps ray_probe_cast in its place (game55). */
+   a function definition, so this one also keeps ray_probe_cast in its place. */
 extern s32 (*jtbl_00424660[])(void);
 
 /* Script opcode: runs the experience handler jtbl_00424660[g_script_subop] and returns its result. */

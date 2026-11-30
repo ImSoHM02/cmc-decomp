@@ -11,7 +11,7 @@
 extern "C" {
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
 u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
-/* View: game_30A050 defines it with an s32 value (protos1 ruling). */
+/* View: game_30A050 defines it with an s32 value. */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
 

@@ -1,4 +1,4 @@
-/* Hand-written (lane alch1): the ark core is not a registered class. Its fields are named from
+/* Hand-written: the ark core is not a registered class. Its fields are named from
    their uses; the rest of the layout is unknown. */
 #ifndef ALCHEMY_IGARKCORE_H
 #define ALCHEMY_IGARKCORE_H

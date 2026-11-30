@@ -71,7 +71,7 @@ typedef igObject* (*igInstanceFunction)(igMemoryPool* pool);
 
 /* The register routine (0x15E830); its arguments are named in docs/alchemy-classes.md.
    setupFunction: run once the class is registered (ssCustomAnimationCombiner's func_003415E0
-   creates the class's static object; unify1). dependencies: registerClass functions of the
+   creates the class's static object). dependencies: registerClass functions of the
    classes to register first, null-terminated (no count is passed). */
 extern "C" igObjectRef func_0015E830(bool abstractState, igMetaObject** meta,
                                      igArkRegisterFunction parentRegister,

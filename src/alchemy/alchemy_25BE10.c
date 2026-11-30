@@ -691,7 +691,7 @@ extern "C" void func_00260420(int bit)
 }
 
 /* Update pass: when block `t` is pending (byte 0x48) and not busy, queues its upload and those of
-   the marked slots in state 2 or 3, then clears the mask (handbook alch92). */
+   the marked slots in state 2 or 3, then clears the mask (handbook). */
 extern "C" void func_00260450(Ps2VramBlock* t)
 {
     unsigned int mask;
@@ -726,7 +726,7 @@ extern "C" void func_00260580(int value)
 }
 
 /* Frees a block: unlinks it, merges its area with free neighbours and returns the record; it
-   also schedules 0x246460 at the block's release time (handbook ps2l6, sig28). */
+   also schedules 0x246460 at the block's release time (handbook ps2l6). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_vram_block_free);
 
 /* Starts the layer's timers on the first of nested calls (count D_0047D890): 0x260900. */

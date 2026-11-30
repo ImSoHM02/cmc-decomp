@@ -7,7 +7,7 @@
 
 class igNonRefCountedThreadList;
 class igSemaphore;
-class igThread; /* alch131 */
+class igThread;
 
 /* igThreadManager: meta 0x0046F418, size 0x10, abstract, registered by func_00118A40.
    vtable 0x0045F770 (22 slots; from getMeta slot).

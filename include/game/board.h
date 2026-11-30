@@ -193,7 +193,7 @@ typedef struct CellPos {
  * board_marker_move_to_actor) and that position through the camera matrix (board_markers_update), the actor
  * ids board_cursor_hit_test finds and the stage entry slots of script_op_marker_clip_show.
  * The split once named cell.x/z g_cursor_cell_x/y, selectedActor g_selected_actor and flags
- * g_board_marker_flags; their references are written against the object (fold15). */
+ * g_board_marker_flags; their references are written against the object. */
 typedef struct BoardMarker {
     /* 0x00 */ StageEntry *entries[4]; /* 0 the marker, 1 the cursor entry, 2 and 3 the entries
                                         * board_markers_update shows with flag 2 */

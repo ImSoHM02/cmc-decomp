@@ -717,7 +717,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_song_start);
 
 /* Queues sound command kind 0x06, a volume ramp of the loaded song: op[0..1] the ramp's length in
  * frames (15 to 0xEF1), op[2] the target level (bits 0-6) and bit 7, which keeps a song ramped down
- * to 0 playing (snd_cmd_driver_song_ramp, snd_cmd_voice_song_ramp). The name's "tempo" is wrong (bigname10). */
+ * to 0 playing (snd_cmd_driver_song_ramp, snd_cmd_voice_song_ramp). The name's "tempo" is wrong. */
 s32 script_op_song_volume_ramp(void) {
     u16 tempo = (g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos];
     u8 b = g_script_data.code[g_script_data.pos + 2];

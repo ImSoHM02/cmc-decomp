@@ -20,7 +20,7 @@ inline float igFabs(float x) {
     return u.f;
 }
 
-/* Determinants in the form of Richard Carling's "Matrix Inversion", Graphics Gems I (1990); see CREDITS.md (alch112): the 4x4 determinant 0x1DB640 expands
+/* Determinants in the form of Richard Carling's "Matrix Inversion", Graphics Gems I (1990); see CREDITS.md: the 4x4 determinant 0x1DB640 expands
    row 0 through 3x3 determinants of columns, each through 2x2 ones (a * d - b * c). */
 inline float igDet2x2(float a, float b, float c, float d) {
     return a * d - b * c;

@@ -2123,7 +2123,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_update_setting_kinds);
  * actor_can_use_card_effect) and each such actor its effect can take (board_effect_range_show, actor_card_effect_can_target), it
  * collects that actor's walk moves without an attack onto cells the effect reaches, and picks
  * the move whose cell threat is lowest against that need. Returns 0x8000 + its move index, or
- * `prev`. The cell test sits in a part m2c could not render; it is read here as "in reach". */
+ * `prev`. The cell test is not read from the asm yet; it is taken here as "in reach". */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_retreat_move);
 
 /* ai_decide_queued_order's planner for battle vars.unk149 == 0, run when the order queue is empty: for

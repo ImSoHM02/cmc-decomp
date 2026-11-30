@@ -436,7 +436,7 @@ extern "C" void camera_node_write_points(CamNode *strip) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_write_points);
 #endif
 
-/* The node's frame: handbook section 13 (gamemid3) describes it; camera_nodes_update calls it for each
+/* The node's frame: handbook section 13 describes it; camera_nodes_update calls it for each
  * of the six nodes. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_update);
 
@@ -627,7 +627,7 @@ void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_draw_border);
 
 /* Returns the screen-shake offset: it swings between 0x190 and 0x19C as the timer at 0x1A8 runs
- * down (handbook 3.6, game53). */
+ * down (handbook 3.6). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_get_shake);
 
 /* Moves the node's matrix by its shift (camera_node_get_shake). */

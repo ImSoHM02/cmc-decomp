@@ -10,8 +10,8 @@
    when the GS path needs skinned copies. */
 #include "common.h"
 /* First, so that igTObjectList<igVertexData> is instantiated before the custom state lists:
-   MWCC 3.0b52 emits a template's members at the file's end, in reverse order of instantiation
-   (link1), and the original has igTObjectList<igVertexData>::getElementMeta last (0x1C9810). */
+   MWCC 3.0b52 emits a template's members at the file's end, in reverse order of instantiation, and the original
+   has igTObjectList<igVertexData>::getElementMeta last (0x1C9810). */
 #include "alchemy/igVertexDataList.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
@@ -145,10 +145,10 @@ extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
 extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
-struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _20; int _24; Ps2VramBlock* _28; int _2C; }; /* 0x30 bytes, read from the accessors; _24 a texture id or -1 (alch124); _28/_2C go to func_0025EA10 for kind 2 (rename16) */
-struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2BufEntry* at(int index) { return &_data[index]; } };
-struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; float _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; int _6C; igVec3f _70; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114); _70 the normalised eye-space direction toward the light (rename28) */
-struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of deleted (free) light slots; vfunc12C pushes on it (alch122, alch281) */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2LightEntry* at(int index) { return &_data[index]; } };
+struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _20; int _24; Ps2VramBlock* _28; int _2C; }; /* 0x30 bytes, read from the accessors; _24 a texture id or -1; _28/_2C go to func_0025EA10 for kind 2 */
+struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2BufEntry* at(int index) { return &_data[index]; } };
+struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; float _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; int _6C; igVec3f _70; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed; _7C eye-space position; _70 the normalised eye-space direction toward the light */
+struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of deleted (free) light slots; vfunc12C pushes on it */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2LightEntry* at(int index) { return &_data[index]; } };
 struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; int _18; int _1C; unsigned int _20; unsigned int _24; int _28; int _2C; igRef<igImage> _30; igRef<igImage> _34; igRef<igImage>* _38; unsigned int _3C; char _pad40[8]; Ps2VramBlock** _48; Ps2VramBlock* _4C; bool _50; bool _51; char _pad52[2]; int _54; int _58; int _5C; int _60; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes; func_001C2820 resets one, func_001C2930 frees its references (alch281) */
 struct igPsx2TexList { unsigned short _count; unsigned short _freeCapacity; unsigned short _freeCount; unsigned short* _free; igPsx2TexEntry* _data; /* _free: ids of freed texture slots, as igPsx2ClutList (alch295) */ bool isUsed(int texture) { if (texture < _count && texture >= 0) { for (int i = 0; i < _freeCount; i++) { if (texture == _free[i]) { return false; } } return true; } return false; } igPsx2TexEntry* at(int index) { return &_data[index]; } };
 struct igPsx2Material { int _00; igVec4f _04; igVec4f _14; igVec4f _24; igVec4f _34; float _44; int _48; IG_GFX_MATERIAL_COMPONENT _4C; igVec4f _50; };
@@ -213,19 +213,19 @@ extern int D_0047205C;
 extern int D_003F31E0[];
 extern int D_003F31C0[];
 extern "C" void ig_ps2_gs_set_alpha_test(int func, int ref, int arg);
-extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int function, bool colorComponent); /* alch65; bool from the body (alch167) */
-extern int D_004356C0[]; /* alch65: stage type to texture function */
-extern unsigned int D_00471F30[]; /* alch65: 126 redundant-set counters; unsigned (vfunc400 converts them, alch369) */
-extern igMetaObject* D_00471DC0[]; /* alch65 */
-extern const char D_0042B1F0[]; /* alch65 */
-extern "C" void ig_external_dir_entry_set_directory_name(igExternalDirEntry* entry, const char* name); /* alch65 */
-extern int D_003F3900[]; /* alch65 */
-extern int D_003F3970[]; /* alch65 */
-extern "C" int func_00244D50(int handle); /* alch65 */
-extern "C" int func_00244DA0(int handle, unsigned char* dst); /* alch65 */
-extern "C" unsigned char* func_00244E30(int handle); /* alch65 */
+extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int function, bool colorComponent); /* bool from the body */
+extern int D_004356C0[]; /* stage type to texture function */
+extern unsigned int D_00471F30[]; /* 126 redundant-set counters; unsigned (vfunc400 converts them) */
+extern igMetaObject* D_00471DC0[];
+extern const char D_0042B1F0[];
+extern "C" void ig_external_dir_entry_set_directory_name(igExternalDirEntry* entry, const char* name);
+extern int D_003F3900[];
+extern int D_003F3970[];
+extern "C" int func_00244D50(int handle);
+extern "C" int func_00244DA0(int handle, unsigned char* dst);
+extern "C" unsigned char* func_00244E30(int handle);
 extern "C" void* func_0014F460(int size, int align);
-extern "C" bool ig_object_is_of_type(igObject* object, igMetaObject* meta); /* alch65 */
+extern "C" bool ig_object_is_of_type(igObject* object, igMetaObject* meta);
 extern int D_00472070;
 extern int D_00471F7C;
 extern "C" void* func_00160C80(void* owner, void* data, unsigned int size);
@@ -250,7 +250,7 @@ extern "C" void func_001B03B0(void* png, unsigned char* data, unsigned int lengt
 extern "C" void func_001B0400();
 extern "C" void func_001B0410();
 extern "C" bool func_001A37D0(igImage* image);
-extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650 of the CLUT (alch127) */
+extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650 of the CLUT */
 /* hand end */
 #include "alchemy/igTextureFunctionAttr.h" /* hand (its enums' meta getters are here) */
 #include "alchemy/igObjectRefMetaField.h" /* hand */
@@ -278,7 +278,7 @@ extern "C" void* func_0014F600(void* block, size_t size);
 extern "C" char D_00436A50[]; /* ">> internal list [%s] extpanded %d\n" */
 extern "C" char D_004353F0[]; /* "IG_GFX_VC_CLUT_ARRAY_SIZE" */
 extern "C" bool D_0046EA0C;
-struct igPsx2ClutSlot { int _00; igRef<igClut> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList (alch127); word 0x4 the handle's igClut (alch282: its _clutDirty and _pData in func_001B3F80); word 0x8 is the GS memory node, word 0x10 a heap block */
+struct igPsx2ClutSlot { int _00; igRef<igClut> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList; word 0x4 the handle's igClut (its _clutDirty and _pData in func_001B3F80); word 0x8 is the GS memory node, word 0x10 a heap block */
 /* The CLUT pool: same header as igPsx2MediaHandlePool; a handle is in use when it is in range and not on the free list. */
 struct igPsx2ClutList {
     unsigned short _count;
@@ -331,20 +331,20 @@ extern "C" void func_001D9A70(igMatrix44f* matrix);
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
 extern const char D_004350F0[]; /* "showFrameRate" */
 extern const char D_00435100[]; /* "commandLineFrameRate" */
-struct igParticleUpdateTable { void* _functions[2][3][3][2]; }; /* update functions by position, colour, width and texture coordinate kind (alch129) */
+struct igParticleUpdateTable { void* _functions[2][3][3][2]; }; /* update functions by position, colour, width and texture coordinate kind */
 extern igParticleUpdateTable D_003F30A0;
-extern igVisualContextList* D_00471DC8; /* the visual contexts (alch132; was igObjectList*); func_001AFDC0 returns its first visual context (alch129) */
+extern igVisualContextList* D_00471DC8; /* the visual contexts (was igObjectList*); func_001AFDC0 returns its first visual context */
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" bool func_001ADF00(igVertexArray2* array, igVertexData* data);
-/* A particle record of 0x7C bytes (D_00472130 is one; ig_ps2_particle_get_positions fills its first three vectors) (alch129). */
+/* A particle record of 0x7C bytes (D_00472130 is one; ig_ps2_particle_get_positions fills its first three vectors). */
 struct igPsx2Particle { igVec3f _00; igVec3f _0C; igVec3f _18; float _24; float _28; float _2C; float _30; float _34; float _38; float _3C; float _40; float _44; float _48; float _4C; float _50; float _54; float _58; float _5C; float _60; float _64; float _68; float _6C; float _70; float _74; float _78; };
-extern int D_003F31B0[]; /* render-list mode to packet kind (alch124) */
+extern int D_003F31B0[]; /* render-list mode to packet kind */
 extern "C" short* func_002441D0(int kind);
-extern igMetaObject* D_004726F8; /* a list class's meta: 3 bytes per component (alch127) */
+extern igMetaObject* D_004726F8; /* a list class's meta: 3 bytes per component */
 extern "C" void func_0014F780(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
 /* hand. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
-struct Ps2DList : igDataList { short** packets() { return (short**)_data; } }; /* alch124: igDataList layout, GS packet pointers */
+struct Ps2DList : igDataList { short** packets() { return (short**)_data; } }; /* igDataList layout, GS packet pointers */
 struct Ps2DListEntry {
     Ps2DListEntry() : _list(NULL), _04(0) {}
     static void* operator new(size_t size, igMemoryPool* pool) { return func_0014F440(size, pool); }
@@ -357,7 +357,7 @@ extern "C" char D_00436A20[]; /* ">> internal list [%s] extpanded %d" (a second 
 extern "C" char D_00435450[]; /* "IG_GFX_VC_RENDERLIST_ARRAY_SIZE" */
 extern "C" bool D_0046EA14;
 extern "C" int func_001BF7D0(igPsx2VisualContext* context, char** positions, char** normals, short* packet, int handle);
-extern "C" int func_00244690(short* packet); /* returns the packet's short at 0x30 widened (alch124: the callers here do not sign-extend) */
+extern "C" int func_00244690(short* packet); /* returns the packet's short at 0x30 widened (the callers here do not sign-extend) */
 extern "C" void func_002446B0(short* packet);
 extern "C" void func_0023FD90(int a, int b);
 extern int D_004720EC[]; /* counts redundant texture coordinate source sets, per unit */
@@ -398,12 +398,12 @@ extern int D_00472048;
 extern int D_00472068;
 extern "C" void ig_ps2_gs_set_fog_color(float red, float green, float blue);
 extern "C" int ig_ps2_state_is_enabled(int state);
-extern "C" bool D_0046EA34; /* forces face culling off when set (alch108) */
+extern "C" bool D_0046EA34; /* forces face culling off when set */
 extern int D_00472014;
 extern int D_00472018;
-extern int D_003F31F8[]; /* IG_GFX_CULL_FACE_MODE to the device cull state (alch108) */
-extern "C" bool D_0046EA2C; /* forces alpha test off when set (alch108) */
-extern "C" bool D_0046EA38; /* forces depth test off when set (alch108) */
+extern int D_003F31F8[]; /* IG_GFX_CULL_FACE_MODE to the device cull state */
+extern "C" bool D_0046EA2C; /* forces alpha test off when set */
+extern "C" bool D_0046EA38; /* forces depth test off when set */
 extern int D_00471FFC;
 extern int D_0047201C;
 extern long D_00471F20;
@@ -412,13 +412,13 @@ extern int D_00472040;
 extern int D_00472044;
 extern int D_0047204C;
 extern int D_00472050;
-extern int D_003F31F0[]; /* 1 for the shading modes that turn state 0x11 off (alch108) */
-extern int D_003F3220[]; /* IG_GFX_FOG_MODE to the device fog mode (alch108) */
-extern "C" bool D_0046EA3C; /* forces fog off when set (alch108) */
-extern "C" bool D_0046EA24; /* forces blending off when set (alch108) */
-extern "C" bool D_0046EA30; /* forces clipping off when set (alch108) */
-extern "C" bool D_0046EA28; /* forces vertex blending off when set (alch108) */
-extern "C" bool D_0046EA18; /* forces lighting off when set (alch108) */
+extern int D_003F31F0[]; /* 1 for the shading modes that turn state 0x11 off */
+extern int D_003F3220[]; /* IG_GFX_FOG_MODE to the device fog mode */
+extern "C" bool D_0046EA3C; /* forces fog off when set */
+extern "C" bool D_0046EA24; /* forces blending off when set */
+extern "C" bool D_0046EA30; /* forces clipping off when set */
+extern "C" bool D_0046EA28; /* forces vertex blending off when set */
+extern "C" bool D_0046EA18; /* forces lighting off when set */
 extern int D_0047203C;
 extern int D_00471F94;
 extern long D_00471F28;
@@ -4981,7 +4981,7 @@ extern "C" int func_0019E490(int format, int count, int* size, int* stride) {
     return *size;
 }
 
-/* Copies src's palette settings into clut, and its entries too when copyData is set (alch182). */
+/* Copies src's palette settings into clut, and its entries too when copyData is set. */
 extern "C" void func_0019E5A0(igClut* clut, igClut* src, bool copyData) {
     if (clut != src) {
         if (clut->_pData != NULL) {
@@ -6694,7 +6694,7 @@ extern "C" void func_001A3980(igImage* image, unsigned char* pixels, IG_GFX_TEXT
 }
 
 /* Sets an image's size and format and takes its pixels: copies them unless they already are
-   the image's buffer, which is then marked local (alch127). */
+   the image's buffer, which is then marked local. */
 extern "C" void func_001A3A70(igImage* image, unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned short x, unsigned short y) {
     image->setPx(x);
     image->setPy(y);
@@ -6725,7 +6725,7 @@ extern "C" bool func_001A3B40(igImage* image) {
 }
 
 /* Copies a compressed image's 16-byte blocks out in 2x2 groups: two blocks of a block row, then
-   the two below them (alch182; called by func_001A3C90 when _compressed is set). */
+   the two below them (called by func_001A3C90 when _compressed is set). */
 extern "C" void func_001A3BE0(igImage* image, long* dst) {
     int blocksX = (int)image->_px >> 2;
     int blocksY = (int)image->_py >> 2;
@@ -6889,7 +6889,7 @@ extern "C" void func_001A40B0(void* dst, const void* src, int size) {
 }
 
 #ifdef NON_MATCHING
-/* Unpacks count 4-bit pixels from src into bytes at dst, from the end, so dst may be src (alch129). */
+/* Unpacks count 4-bit pixels from src into bytes at dst, from the end, so dst may be src. */
 extern "C" void func_001A40D0(unsigned char* dst, unsigned char* src, int count) {
     dst = dst + count - 1;
     int i = 0;
@@ -7094,7 +7094,7 @@ void igIndexArray::unlock(void* data, int mode, unsigned int index, int count) {
 void igIndexArray::vfunc68() {
 }
 
-/* Clears a particle record; the two scales at 0x74 and 0x78 start at 1 (alch129). */
+/* Clears a particle record; the two scales at 0x74 and 0x78 start at 1. */
 extern "C" void func_001A4720(igPsx2Particle* p) {
     p->_00.x = 0.0f; p->_00.y = 0.0f; p->_00.z = 0.0f;
     p->_0C.x = 0.0f; p->_0C.y = 0.0f; p->_0C.z = 0.0f;
@@ -7108,7 +7108,7 @@ extern "C" void func_001A4720(igPsx2Particle* p) {
 }
 
 #ifdef NON_MATCHING
-/* Sets the array up for maxNum particles; returns the vertex bytes (alch156; 8 diffs, registers: hard-functions row). */
+/* Sets the array up for maxNum particles; returns the vertex bytes (registers differ: docs/hard-functions.md). */
 extern "C" void func_00160A30(igObject* dst, igObject* src, int deep);
 extern "C" void* operator_new(size_t size);
 extern "C" void func_001A5B90(igParticleArray* array, unsigned int* format);
@@ -7495,7 +7495,7 @@ void igParticleArray::readFilePostProcess() {
 }
 
 #ifdef NON_MATCHING
-/* Picks a particle array's update function from its format (alch129). */
+/* Picks a particle array's update function from its format. */
 extern "C" void func_001A5B90(igParticleArray* array, unsigned int* format) {
     int texCoord = (unsigned char)((*format & 0x300000) >> 20) - 1;
     int position = array->_particleFormat->_position - 2;
@@ -7596,7 +7596,7 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii);
 #endif
 
-extern const igMatrix44f D_00437160; /* the identity matrix (alch206) */
+extern const igMatrix44f D_00437160; /* the identity matrix */
 extern "C" void func_001A6970(igPointSpriteExt* ext);
 
 /* Begins sprite drawing: takes the context's vertex array and saves the model view matrix,
@@ -8100,7 +8100,7 @@ float igVertexArray1_1::getBlendWeight(int weight, int vertex) {
     return weights[weight + vertex * (unsigned char)((*getVertexFormat() & 0xF0) >> 4)];
 }
 
-/* Sets each vertex's last blend weight to 1 minus the others, at least 0 (alch129). */
+/* Sets each vertex's last blend weight to 1 minus the others, at least 0. */
 void igVertexArray1_1::normalizeBlendWeights() {
     unsigned int count = (unsigned char)((*getVertexFormat() & 0xF0) >> 4);
     if (count) {
@@ -8262,7 +8262,7 @@ void igVertexArray1_1::vfuncE8() {
     }
 }
 
-/* Allocates _vdata[15] with format bits 20..21 words per vertex; returns the bytes allocated (alch129). */
+/* Allocates _vdata[15] with format bits 20..21 words per vertex; returns the bytes allocated. */
 int igVertexArray1_1::vfuncF0() {
     unsigned char words = (*getVertexFormat() & 0x300000) >> 20;
     int size = 0;
@@ -8383,7 +8383,7 @@ void* func_001A8930(igVertexArray2* array, int kind, int index)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8930);
 #endif
 
-/* Collects the vertex data of an array that func_001ADF00 accepts into list (alch129). */
+/* Collects the vertex data of an array that func_001ADF00 accepts into list. */
 extern "C" void func_001A8A10(igVertexArray2* array, igRef<igVertexDataList> list) {
     func_00161BB0(list, 0);
     for (int i = 0; i < array->_objList->_count; i++) {
@@ -8508,7 +8508,7 @@ void igVertexStream::vfunc64() {
 }
 
 /* Builds the helper's igVertexArray2 for count vertices of the vertex format word, one
-   igVertexData per part the format names (handbook 2.7, rename40). Returns count, or 0 when the
+   igVertexData per part the format names (handbook 2.7). Returns count, or 0 when the
    array already exists. */
 int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
     if (_vertexArray) {
@@ -9152,7 +9152,7 @@ extern "C" int func_001ABF80(void* entry) {
     return 0;
 }
 
-/* The byte count of a colour data set's components (alch127). */
+/* The byte count of a colour data set's components. */
 extern "C" int func_001AC0D0(void* entry) {
     igVertexData* data = (igVertexData*)entry;
     if (igUnsignedCharList::_Meta == data->_data->getMeta()) {
@@ -10184,7 +10184,7 @@ void igVisualContext::drawUnindexedPrimitives(int prim, unsigned int count, unsi
     }
 }
 
-/* Returns the first visual context in D_00471DC8, or NULL (alch129). */
+/* Returns the first visual context in D_00471DC8, or NULL. */
 extern "C" igVisualContext* func_001AFDC0() {
     igVisualContext* context = NULL;
     if (D_00471DC8) {
@@ -10280,7 +10280,7 @@ void igVisualContext::setVertexArray2(igVertexArray2* array, int index) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", setVertexArray2__15igVisualContextFP14igVertexArray2i);
 #endif
 
-/* Returns a counted reference to a vertex array's internal buffer (alch127). */
+/* Returns a counted reference to a vertex array's internal buffer. */
 extern "C" igRef<igObject> ig_vertex_array2_get_internal_buffer(igVertexArray2* array) {
     return array->_internalBuffer;
 }
@@ -11633,7 +11633,7 @@ float igPsx2VisualContext::vfuncE0(int index) {
 /* Min/max macros: the target evaluates the inner minimum twice, as a macro expansion does. */
 #define IG_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define IG_MAX(a, b) ((a) > (b) ? (a) : (b))
-/* Sets the hardware scissor from the viewport or the scissor box, clamped to the current buffer (alch210). */
+/* Sets the hardware scissor from the viewport or the scissor box, clamped to the current buffer. */
 extern "C" void func_001B34C0(igPsx2VisualContext* context) {
     igPsx2BufEntry* buf = ((igPsx2BufList*)context->_pBufList)->at(context->_currentBuf);
     if (buf) {
@@ -11674,7 +11674,7 @@ void igPsx2VisualContext::vfunc2EC(IG_GFX_SCISSOR_TYPE type) {
     func_001B34C0(this);
 }
 
-/* Clears a CLUT entry, dropping its reference (alch127). */
+/* Clears a CLUT entry, dropping its reference. */
 extern "C" void func_001B37A0(igPsx2ClutSlot* entry) {
     entry->_04 = NULL;
     entry->_node = NULL;
@@ -11782,7 +11782,7 @@ extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int arg) {
     return index;
 }
 
-/* Copies a CLUT: 16 entries for mode 0, 256 entries for mode 1 with bits 3 and 4 of the index swapped (alch129). */
+/* Copies a CLUT: 16 entries for mode 0, 256 entries for mode 1 with bits 3 and 4 of the index swapped. */
 extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned int* dst, unsigned int* src) {
     switch (mode) {
     case 0:
@@ -11845,7 +11845,7 @@ extern "C" bool func_001B3F80(igPsx2VisualContext* context, int handle) {
     return result;
 }
 
-/* Frees a CLUT handle: its GS texture and memory node (alch204; s1/s2 swapped, see hard-functions.md). */
+/* Frees a CLUT handle: its GS texture and memory node (s1/s2 swapped, see hard-functions.md). */
 extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
     igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
     if (list->isUsed(handle)) {
@@ -13985,7 +13985,7 @@ int igPsx2VisualContext::vfunc128(IG_GFX_LIGHT_TYPE type) {
     return index;
 }
 
-/* Marks a light id free again (pushes it on the list's free ids), first switching the light off if it is on. The two light tests are both kept by the target (ruling alchnear1). */
+/* Marks a light id free again (pushes it on the list's free ids), first switching the light off if it is on. The two light tests are both kept by the target. */
 void igPsx2VisualContext::vfunc12C(int lightId) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
@@ -15083,7 +15083,7 @@ extern "C" void func_001BC9C0(igPsx2VisualContext* context, int matrix, igMatrix
     }
 }
 
-/* Reads a matrix: the texgen matrix from its stack, the others through slot 0x334 (alch210). */
+/* Reads a matrix: the texgen matrix from its stack, the others through slot 0x334. */
 extern "C" void func_001BCAC0(igPsx2VisualContext* context, int index, igMatrix44f* matrix) {
     switch (index) {
     case 14:
@@ -15565,7 +15565,7 @@ bool igPsx2VisualContext::getDepthWrite() {
 
 extern "C" void ig_ps2_gs_set_ztst_zmsk(int a, int b);
 extern int D_003F3200[];
-/* Sends the depth test function, with depth writes masked off when they are disabled (alch210). */
+/* Sends the depth test function, with depth writes masked off when they are disabled. */
 extern "C" void func_001BD8A0(igPsx2VisualContext* context) {
     if (context->_bDepthWrite == true) {
         ig_ps2_gs_set_ztst_zmsk(D_003F3200[context->_depthTestFunc], 0);
@@ -15936,7 +15936,7 @@ extern "C" void ig_psx2_visual_context_set_multi_pass_num(igVisualContext* visua
 }
 
 #ifdef NON_MATCHING
-/* Hardware particle set-up, or the base's for formats the PS2 path does not draw (alch156; 11 diffs, registers: hard-functions row). */
+/* Hardware particle set-up, or the base's for formats the PS2 path does not draw (registers differ: docs/hard-functions.md). */
 extern "C" void func_00160A30(igObject* dst, igObject* src, int deep);
 extern "C" int func_001BEC20(igPsx2ParticleArray* array);
 int igPsx2ParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end) {
@@ -16114,7 +16114,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__19igPsx2Particle
 #endif
 
 #ifdef NON_MATCHING
-/* PS2 particle buffer set-up (alch210; 8 diffs: v0/v1 swapped on the two igParticleFormat two-field tests, hard-functions row). */
+/* PS2 particle buffer set-up (v0/v1 swapped on the two igParticleFormat two-field tests: docs/hard-functions.md). */
 /* The PS2 layer's particle buffer description (0x3C bytes, filled here; the layer sizes and fills the buffer). */
 struct Ps2ParticleFormat {
     unsigned int _maxNum; /* 0x00 */
@@ -18397,7 +18397,7 @@ IG_GFX_PIXEL_PIPELINE_MODE igPsx2VisualContext::vfunc240() {
 
 #ifdef NON_MATCHING
 /* Converts the alpha byte of each colour in src into dst for a GS range: 0x80 halves it with
-   rounding, 0xFF doubles it (alch177). The caller passes both lists by value (addRef, release
+   rounding, 0xFF doubles it. The caller passes both lists by value (addRef, release
    after). */
 extern "C" void func_001C8420(igRef<igUnsignedIntList> src, igRef<igUnsignedIntList> dst, int range) {
     for (unsigned int i = 0; i < src->getCount(); i++) {

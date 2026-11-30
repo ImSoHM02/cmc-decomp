@@ -19,7 +19,7 @@ public:
     virtual void vfunc24();                                         /* 0x24 placeholder */
     virtual void* vfunc28(void* address, int size);                 /* 0x28 map pages; -1 on failure (igArenaMemoryPool 0x188, func_00156F10) */
     virtual igResult vfunc2C(void* address, int size);              /* 0x2C unmap pages (igArenaMemoryPool 0x18C, func_001575E0) */
-    virtual int vfunc30();                                          /* 0x30 slot 0x78 with 0, -1 when that gives 0; igArenaMemoryPool 0x190's tail call; avname6: read as the heap's current top (break): 0x78 acts like sbrk (func_00185D60 shrinks the top with 0x78(-size)), but 0x78's body is not in C yet, so unnamed */
+    virtual int vfunc30();                                          /* 0x30 slot 0x78 with 0, -1 when that gives 0; igArenaMemoryPool 0x190's tail call; read as the heap's current top (break): 0x78 acts like sbrk (func_00185D60 shrinks the top with 0x78(-size)), but 0x78's body is not in C yet, so unnamed */
     virtual void vfunc34();                                         /* 0x34 placeholder */
     virtual int vfunc38();                                          /* 0x38 page size: callers mask with ~(size - 1) */
     virtual void vfunc3C();                                         /* 0x3C placeholder */

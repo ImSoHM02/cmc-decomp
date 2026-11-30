@@ -1413,5 +1413,5 @@ s32 sprite_multitex_callback(DrawCommand *state) {
 
 /* Draws one screen sprite: transforms its corners when 0x30 has any of bits 0xB, writes its four
  * vertices, then queues a quad on list 63 with sprite_multitex_callback as callback when it has no vertex
- * array of its own (0xA0), else draws it at once (asm only; from the m2c draft). */
+ * array of its own (0xA0), else draws it at once (asm only; unverified). */
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_draw);

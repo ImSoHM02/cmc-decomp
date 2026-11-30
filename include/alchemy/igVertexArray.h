@@ -26,17 +26,17 @@ extern "C" igVertexArrayLock* func_001A6FF0(igVertexArrayLock* lock);
 class igVertexArray : public igObject {
 public:
     IG_DECLARE_META(igVertexArray)
-    virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context) = 0; /* 0x54 pure (0 in the vtable) */ /* hand: from func_001A76A0; avname5: 0x58 from an old-style vertex type (func_001A75C0); a configure overload would be hidden by igPsx2VertexArray1_1, which overrides only 0x58, and the flags' meaning is not proven, so not named */
+    virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context) = 0; /* 0x54 pure (0 in the vtable) */ /* hand: from func_001A76A0; 0x58 from an old-style vertex type (func_001A75C0); a configure overload would be hidden by igPsx2VertexArray1_1, which overrides only 0x58, and the flags' meaning is not proven, so not named */
     virtual int configure(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: returns the byte size (igPointSpriteExt::vfunc84 sums it) */
     virtual unsigned int* getVertexFormat() = 0; /* 0x5C */ /* hand: &_vertexFormat */
     virtual void setUsageFlags(unsigned int arg); /* 0x60 */ /* hand */
-    virtual void lock(igVertexArrayLock* lock, int arg) = 0; /* 0x64 lock, pure (0 in the vtable) */ /* hand: every caller locks, writes through _data/_stride, then calls 0x68 with the same lock; avname6 row: lock */
+    virtual void lock(igVertexArrayLock* lock, int arg) = 0; /* 0x64 lock, pure (0 in the vtable) */ /* hand: every caller locks, writes through _data/_stride, then calls 0x68 with the same lock; name: lock */
     virtual void unlock(igVertexArrayLock* lock, int arg) = 0; /* 0x68 unlock, pure (0 in the vtable) */ /* hand: named with 0x64 */
     virtual void setPosition(int index, const igVec3f* value) = 0; /* 0x6C hand: positions are _vdata[0] (format bit 0, IG_VERTEX_COMPONENT_POSITION) */
     virtual void getPosition(int index, igVec3f* value) = 0; /* 0x70 hand */
     virtual igVec3f* getPositionPointer(int index) = 0; /* 0x74 */ /* hand */
-    virtual void setNormal(int index, const igVec3f* value) = 0; /* 0x78 */ /* avname5: normals, _vdata[1] (format bit 1, IG_VERTEX_COMPONENT_NORMAL) */
-    virtual void getNormal(int index, igVec3f* value) = 0; /* 0x7C */ /* avname5: normals, _vdata[1] */
+    virtual void setNormal(int index, const igVec3f* value) = 0; /* 0x78 */ /* normals, _vdata[1] (format bit 1, IG_VERTEX_COMPONENT_NORMAL) */
+    virtual void getNormal(int index, igVec3f* value) = 0; /* 0x7C */ /* normals, _vdata[1] */
     virtual igVec3f* getNormalPointer(int index) = 0; /* 0x80 */ /* hand */
     virtual void setBinormal(int index, const igVec3f* value) = 0; /* 0x84 */ /* hand: binormals, _vdata[17] (format bit 22, IG_VERTEX_COMPONENT_BINORMAL) */
     virtual void getBinormal(int index, igVec3f* value) = 0; /* 0x88 */ /* hand */

@@ -12,7 +12,7 @@ struct igPsx2VideoMode {
 };
 
 struct igPsx2ContextNode; /* hand (func_001C1090) */
-struct Ps2VramBlock; /* hand (ps2layer.h) */
+struct Ps2VramBlock; /* hand (the PS2 layer header declares it) */
 class igIndexArray;
 class igIntList;
 class igMatrixStack;
@@ -102,7 +102,7 @@ public:
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual int vfuncAC(); /* 0xAC */ /* hand */
     virtual int createRenderDestination(igRenderDestinationFormat* format); /* 0xB0 (hand: was vfuncB0: a new slot past the base's) */
-    virtual void vfuncB4(int id); /* 0xB4 (alch124: frees the buffer entry id) */
+    virtual void vfuncB4(int id); /* 0xB4 (frees the buffer entry id) */
     virtual void vfuncB8(int id); /* 0xB8 makes render buffer id current (0x368), resetting the scissor when the buffer kind changes */ /* hand */
     virtual void vfuncBC(int index, int* handle); /* 0xBC */ /* hand */
     virtual int getRenderDestination(); /* 0xC0 (hand: was vfuncC0) */
@@ -131,7 +131,7 @@ public:
     virtual bool getLightingEnabled(); /* 0x124 */ /* hand */
     virtual int vfunc128(IG_GFX_LIGHT_TYPE type); /* 0x128 takes a free light record (growing the pool by 4), clears it, stores the type, returns its id */ /* hand */
     virtual void vfunc12C(int lightId); /* 0x12C */ /* hand */
-    virtual bool vfunc130(int lightId, bool enabled); /* alch122: bool, true when the light ends in the wanted state (false: no free hardware slot) */ /* 0x130 signature from 1027D0's calls */ /* hand (func_001B9650) */
+    virtual bool vfunc130(int lightId, bool enabled); /* bool, true when the light ends in the wanted state (false: no free hardware slot) */ /* 0x130 signature from 1027D0's calls */ /* hand (func_001B9650) */
     virtual bool vfunc134(int lightId); /* 0x134 */ /* hand */
     virtual int vfunc138(int lightId); /* 0x138 */ /* hand */
     virtual void vfunc13C(int lightId, const igVec4f& color); /* 0x13C */ /* hand: light colour setter (_2C), from its body */
@@ -249,8 +249,8 @@ public:
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 signature from 1027D0's calls */ /* hand (func_001C86D0) */
     virtual void setMatrixStackDepth(int matrix, int depth); /* 0x310 */ /* hand: grows the selected matrix stack (and for 10..13 its inverse-transpose stack) to depth, from its body */
     virtual int getMatrixStackDepth(int matrix); /* 0x314 */ /* hand: capacity of the matrix stack the index selects (0, 1, 2, 10..13); 0 otherwise */
-    virtual void pushMatrix(int matrix); /* 0x318 (alch124: pushes a copy of the stack top) */
-    virtual void popMatrix(int matrix); /* 0x31C (alch124: pops the stack) */
+    virtual void pushMatrix(int matrix); /* 0x318 (pushes a copy of the stack top) */
+    virtual void popMatrix(int matrix); /* 0x31C (pops the stack) */
     virtual void setMatrix(int index, const igMatrix44f* matrix); /* 0x320 */ /* hand */
     virtual void pushPreMultiplyMatrix(int index, igMatrix44f* matrix); /* 0x324: pushPreMultiply on the selected stack (hand) */
     virtual void pushPostMultiplyMatrix(int index, igMatrix44f* matrix); /* 0x328: pushPostMultiply on the selected stack (hand) */
@@ -457,7 +457,7 @@ public:
     bool _alphaBlendingControl; /* 0x600 igBoolMetaField */
     bool _alphaBlendingCorrection; /* 0x601 igBoolMetaField */
     unsigned long _ditherMatrix; /* 0x608 igUnsignedLongMetaField */
-    igPsx2ContextNode* _unknown610; /* 0x610 not in the metadata; hand: func_001C1050 zeroes it; alch176: list head, func_001C1090 frees it */
+    igPsx2ContextNode* _unknown610; /* 0x610 not in the metadata; hand: func_001C1050 zeroes it; list head, func_001C1090 frees it */
     unsigned char _pad614[0x4]; /* 0x614 not in the metadata */
 };
 
@@ -465,10 +465,10 @@ public:
    slots (alchemy_1027D0) call directly with the generic context; each body casts.
    ig_psx2_visual_context_get_matrix_optimization_enable is called from igMatrixOptStateAttr::readFromContext and reads _matrixOptimizationEnable.
    An enum field passed to an `unsigned int` (or `int` from `short`) parameter is loaded before
-   the context moves to a0: the conversion is the evidence for those parameter types (alch7). */
+   the context moves to a0: the conversion is the evidence for those parameter types. */
 extern "C" {
 /* A cast to igVisualContext* in the body moves the context from s2 to s1 or drops it for
-   &_texgenMat (sig24), so its caller (igTexGenMatrixAttr::apply) casts. */
+   &_texgenMat, so its caller (igTexGenMatrixAttr::apply) casts. */
 void func_001BC9C0(igPsx2VisualContext* context, int matrix, igMatrix44f* m);
 void func_001BCAC0(igPsx2VisualContext* context, int type, igMatrix44f* matrix);
 void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,

@@ -17,7 +17,7 @@ public:
     IG_DECLARE_META(igWindow) /* hand edit */
     virtual bool open(const char* name, int width, int height) = 0; /* 0x58: opens with a name and size */ /* hand */
     virtual bool open() = 0; /* 0x5C: open(_winName, _width, _height) */ /* hand */
-    virtual void close() = 0; /* 0x60: alch1: windowClose's default action */ /* hand */
+    virtual void close() = 0; /* 0x60: windowClose's default action */ /* hand */
     virtual void setName(const char* name) = 0; /* 0x64 */ /* hand */
     virtual const char* getName() = 0; /* 0x68 */ /* hand */
     virtual void vfunc6C() = 0; /* 0x6C: placeholder; empty in igPsx2Window */ /* hand */
@@ -30,7 +30,7 @@ public:
     virtual void vfunc88() = 0; /* 0x88: placeholder; empty in igPsx2Window */ /* hand */
     virtual bool vfunc8C() = 0; /* 0x8C: placeholder; true in igPsx2Window */ /* hand */
     virtual igVisualContext* getVisualContext() = 0; /* 0x90 */ /* hand */
-    virtual bool setVisualContext(igVisualContext* vc) = 0; /* 0x94: alch1 */ /* hand */
+    virtual bool setVisualContext(igVisualContext* vc) = 0; /* 0x94 */ /* hand */
     virtual igResult vfunc98() = 0; /* 0x98: placeholder; failure in igPsx2Window */ /* hand */
     virtual int vfunc9C() = 0; /* 0x9C: placeholder; 0 in igPsx2Window */ /* hand */
     virtual int vfuncA0() = 0; /* 0xA0: placeholder; 0 in igPsx2Window */ /* hand */

@@ -17,7 +17,7 @@ public:
     virtual void setRef(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand */
     virtual bool vfunc9C(void* userLoadFunction); /* 0x9C: the file's _userLoadFunction, called with this (hand); returns 1/0 */
     virtual bool vfuncA0(void* load); /* 0xA0 */ /* hand: returns sltu/1 (bool); takes the user load function */
-    virtual void vfunc6C(igIGBFile* file); /* 6C: func_001453C0 (hand; file argument alch133) */
+    virtual void vfunc6C(igIGBFile* file); /* 6C: func_001453C0 (hand; file argument) */
     virtual void destruct(); /* 2C: func_00145A00 (hand) */
     virtual void construct(); /* 28: func_001459D0 (hand) */
     igStringRef _directoryName; /* 0x1C igStringMetaField (hand: counted string) */

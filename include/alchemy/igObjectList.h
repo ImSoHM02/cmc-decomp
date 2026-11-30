@@ -105,8 +105,7 @@ public:
     }
 };
 
-/* hand. Invented template between igObjectList and a typed list (twins1 and alch3
-   rulings): slot 0x58 gives the element class's meta (igMatrixObjectList, igDataPumpList). */
+/* hand. Invented template between igObjectList and a typed list: slot 0x58 gives the element class's meta (igMatrixObjectList, igDataPumpList). */
 template <class T> class igTObjectList : public igObjectList {
 public:
     virtual igMetaObject* getElementMeta() { return T::_Meta; }

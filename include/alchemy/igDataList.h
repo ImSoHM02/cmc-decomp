@@ -9,7 +9,7 @@ class igDataList;
 /* hand. Declared first, in this order: MWCC 3.0b52 emits a file's template members by
    class template in reverse order of first declaration, and the originals' tails have
    igTNonRefCountedObjectList, then igTDataList's vfunc54, then igTObjectList, then
-   igTDataStack (1027D0, 1C9820, 18D5C0, 238790; docs/matching-log.md "## tmpl1"). */
+   igTDataStack (1027D0, 1C9820, 18D5C0, 238790; docs/matching-log.md). */
 template <class T> class igTDataStack;
 template <class T> class igTObjectList;
 /* hand. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
@@ -34,7 +34,7 @@ public:
     int _capacity; /* 0x0C igIntMetaField */
     unsigned char* _data; /* 0x10 igMemoryRefMetaField of igUnsignedCharMetaField */
     /* hand. Const accessors: a read through one is not merged with a direct read of
-       the field (the appends' re-read of _count, docs/matching-log.md "## reread1"). */
+       the field (the appends' re-read of _count, docs/matching-log.md). */
     int getCount() const { return _count; }
     int getCapacity() const { return _capacity; }
     /* hand. Same rule for _data (igMemoryDictionary 0x70 reads it once through this
@@ -62,7 +62,7 @@ public:
 extern "C" void func_0013AA20(igDataList* list, int index);
 
 /* hand. Invented templates for the unregistered typed bases between igDataList and its
-   typed subclasses (twins1 ruling): each instance has its own vtable in the unit that needs it.
+   typed subclasses: each instance has its own vtable in the unit that needs it.
    igTDataList<T> sets slots 0x44 and 0x54 (igObjectList's base, 0x0045E210: func_0010FC20 and
    func_00116480); igTDataStack<T> sets slot 0x44 only, which trims the capacity to the count
    (igLongStack, igMatrixStack, igNonRefCountedObjectStack). */
@@ -78,7 +78,7 @@ public:
        code as sizeof(T)); MWCC then emits every vfunc54 copy at a file's tail ahead of every
        vfunc44 copy, in the reverse order, the originals' tail order. Unlike an inlined
        qualified vfunc54(), a vfunc44 copy emitted mid-unit (igStringRefList::writeObjectPreProcess) leaves
-       its vfunc54 in its group (docs/matching-log.md "## order1", "## tmpl1", "## order3"). */
+       its vfunc54 in its group (docs/matching-log.md). */
     int elementSize() { return sizeof(T); }
     virtual void clean() { /* 0x44 */
         if (_count < _capacity) {
@@ -87,7 +87,7 @@ public:
     }
     virtual int getElementSize() { return sizeof(T); } /* 0x54 */
     /* hand. Stores value at index when the list holds that index (inlined in
-       igCallStackTracer::getCallStack). igIntList has its own by-value set (alch211), which
+       igCallStackTracer::getCallStack). igIntList has its own by-value set, which
        func_001FE350 and igCallStackTable::vfunc70 need; vfunc58 needs this const T& one. */
     void set(int index, const T& value) {
         int count = getCount();
@@ -96,7 +96,7 @@ public:
         }
     }
     /* hand. Appends value, growing the list by one, the count read through the
-       accessors (reread1); the const T& parameter puts the converted value in its own
+       accessors; the const T& parameter puts the converted value in its own
        register before the count is read (igVertexArray2Helper vfuncEC). */
     void append(const T& value) {
         int n = getCount();

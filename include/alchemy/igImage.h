@@ -46,7 +46,7 @@ public:
     virtual bool vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source); /* 0xA0 converts source to format; false here */ /* hand */
     virtual void vfuncA4(int* bytesPerRow); /* 0xA4 hand: called by func_001A27B0 to adjust the row size; empty in igImage */
     virtual bool vfuncA8(igFile* file); /* 0xA8 (bool: alch325, vfunc7C masks it andi 0xFF) reads the image header words (px/py/format/order through the file's slot 0x64, the pixels into a func_00160BE0 buffer), closes it through 0x60, fills the derived sizes; returns 1 (igPsx2Image also releases the file) */ /* hand */
-    virtual bool vfuncAC() = 0; /* 0xAC */ /* hand: bool: alch65, daddiu for the 1 */
+    virtual bool vfuncAC() = 0; /* 0xAC */ /* hand: bool: daddiu for the 1 */
     virtual void readFilePostProcess(); /* 40: func_001A34B0 (hand) */
     unsigned int _px; /* 0x08 igUnsignedIntMetaField */
     unsigned int _py; /* 0x0C igUnsignedIntMetaField */

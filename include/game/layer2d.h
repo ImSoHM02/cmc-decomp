@@ -13,7 +13,7 @@
 class igImage;
 
 /* igVec4f's layout, kept a plain struct: with igVec4f's constructor in Layer2DUnit, the local
- * Layer2DUnit of game_341B00 makes 2.3 emit __ct__7igVec4fFv out of line (typename2). */
+ * Layer2DUnit of game_341B00 makes 2.3 emit __ct__7igVec4fFv out of line. */
 typedef struct UnkLayerVec4 {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
@@ -60,7 +60,7 @@ typedef struct Layer2DModel {
     /* 0x4E */ u16 heights[4];
 } Layer2DModel;
 
-/* One of a unit's four colour channels (game10's UnkColorNode): colornode_set_color sets one,
+/* One of a unit's four colour channels (formerly UnkColorNode): colornode_set_color sets one,
  * colornode4_set_color all four; bit 0 of `bits` marks it dirty and is copied into bit 1 each frame
  * (layer2d_unit_update); colornode_get_color scales the colour by the parent's (RGB by parent / 205,
  * alpha by parent / 128). */
@@ -132,7 +132,7 @@ void layer2d_unit_record_corners(Layer2DUnit *unit, UnkLayerVec4 *out);
 void layer2d_unit_show(Layer2DUnit *unit, s32 on);
 
 /* The layer (game_317E20, game_31DE60). layer2d_unit_create and layer2d_unit_free stay declared in
- * their units (docs/matching-log.md, protos1). */
+ * their units (docs/matching-log.md). */
 Layer2D *layer2d_init(Layer2D *set);
 Layer2D *layer2d_delete(Layer2D *set, s32 flags);
 void layer2d_sort_units(Layer2D *set, Layer2DUnit **units, s32 count);

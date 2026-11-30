@@ -9,7 +9,7 @@
    sorter writes render packages into display lists sorted by bound texture. */
 #include "common.h"
 /* First, in this order, so that the typed lists' template instances are instantiated in the
-   order the original's tail shows (tmpl1: each template's members come out in reverse order
+   order the original's tail shows (each template's members come out in reverse order
    of instantiation). The original runs from igTNonRefCountedObjectList<igRenderPackage>
    (0x238360) through <igNode>, igTDataList<igTraversalFunction>::getElementSize (0x2383A0) and the
    igTObjectList run (0x2383B0-0x238550) to its clean (0x238560). */
@@ -370,15 +370,15 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igTextureList.h" /* hand */
 #include "alchemy/igVertexBlendStateAttr.h" /* hand */
 #include "alchemy/igStringRefList.h" /* hand (func_0021B260) */
-#include <stdio.h> /* dcast2 */
+#include <stdio.h>
 #include <string.h> /* hand */
 #include "alchemy/igDataPump.h" /* hand */
 #include "alchemy/igDataPumpInterface.h" /* hand */
-#include "alchemy/igAnimation.h" /* dcast2 */
-#include "alchemy/igAnimationList.h" /* dcast2 */
-#include "alchemy/igAnimationTrack.h" /* dcast2 */
-#include "alchemy/igAnimationTrackList.h" /* dcast2 */
-#include "alchemy/igDirectory.h" /* dcast2 */
+#include "alchemy/igAnimation.h"
+#include "alchemy/igAnimationList.h"
+#include "alchemy/igAnimationTrack.h"
+#include "alchemy/igAnimationTrackList.h"
+#include "alchemy/igDirectory.h"
 #include "alchemy/igGeometrySetAttr.h"
 #include "alchemy/placement.h"
 extern "C" void func_0013B7C0(igDirectory* directory, const char* name);
@@ -421,14 +421,14 @@ extern "C" void* memset(void* dst, int c, unsigned int n);
 extern "C" const char D_0043A8C0[]; /* hand: the empty default string */
 extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload); /* hand: loads _interface unless loaded and !reload */
 extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a); /* hand: as in alchemy_18D5C0 */
-extern "C" bool func_001FF840(igAnimationDatabase* database, igObjectList* list, igIGBFile* file, igObject* object); /* dcast2: one list's entries against object */
-extern "C" int func_0013BC80(igDirectory* directory, igMetaField* field, igObject* value); /* dcast2: index of the entry whose field holds value */
+extern "C" bool func_001FF840(igAnimationDatabase* database, igObjectList* list, igIGBFile* file, igObject* object); /* one list's entries against object */
+extern "C" int func_0013BC80(igDirectory* directory, igMetaField* field, igObject* value); /* index of the entry whose field holds value */
 extern igMetaField* igDirEntry_k_ref;
-extern "C" igMetaField* D_00473BE8; /* dcast2: igAnimation's track-list field, looked up once */
+extern "C" igMetaField* D_00473BE8; /* igAnimation's track-list field, looked up once */
 extern "C" const char D_0043A3B0[];
 extern "C" const char D_0043A768[];
 extern "C" const char D_0043A758[];
-extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object); /* hand (alch165) */
+extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object); /* hand */
 extern "C" igProperty* func_00214940(igHashedUserInfo* info); /* hand: creates _searchProperty on first use and returns it */
 extern igMetaField* igLightAttr_k_position; /* hand */
 extern igMetaField* igLightAttr_k_direction; /* hand */
@@ -437,7 +437,7 @@ extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f*
 extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand */
 extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand */
 extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand */
-extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key); /* sig25: the directory named key (its result goes to func_0013B8E0) */
+extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key); /* the directory named key (its result goes to func_0013B8E0) */
 extern "C" const char D_0043AAD0[];
 extern "C" const char D_0042B208[];
 extern "C" void func_00211920(igTextureCubeAttr* texture);
@@ -9712,7 +9712,7 @@ int igAnimation::getBinding(igAnimationHierarchy* hierarchy, igAnimationBinding*
 }
 
 /* Looks up the binding kept for the hierarchy in _bindingList, skipping bindings whose 0x18
-   field is set (alch81); in assembly. */
+   field is set; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", findBinding__11igAnimationFP20igAnimationHierarchyPP18igAnimationBinding);
 
 /* Stops driving the scale channel (bit 8) and drops its key list. */
@@ -9776,7 +9776,7 @@ unsigned char igTransformSequence1_5::getDrivenChannels() {
 }
 
 /* Attaches a hierarchy to an animation binding and allocates one track index per bone; false
-   when the hierarchy has no bones or the binding already has one (alch206). */
+   when the hierarchy has no bones or the binding already has one. */
 #ifdef NON_MATCHING
 extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy) {
     int count = hierarchy->getBoneCount();
@@ -10213,7 +10213,7 @@ void igAnimationCombiner::readFilePostProcess() {
 }
 
 /* Inserts a bone info into the bone's list sorted by priority and moves the bone's base entry to
-   match, an override above it becoming the new base (alch208). */
+   match, an override above it becoming the new base. */
 void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* info, int bone) {
     igAnimationCombinerBoneInfoList* list =
         ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
@@ -12757,8 +12757,8 @@ extern "C" int func_002087A0(igCommonTraversal* traversal, igGeometry* node) {
 }
 
 /* View of the geometry class whose common-traversal callback is func_00208830 (name unknown):
-   a fade by the distance of its centre from the eye. Invented names (alch324, rename37). */
-/* Its progressive-mesh data at 0x2C, as func_002211F0 reads it (invented names, rename37). */
+   a fade by the distance of its centre from the eye. Invented names. */
+/* Its progressive-mesh data at 0x2C, as func_002211F0 reads it (invented names). */
 struct UnkLodData {
     unsigned char _unknown00[0xC];
     igIndexArray* _indices; /* 0x0C: the full-detail triangle list */
@@ -16425,7 +16425,7 @@ igResult igHashedUserInfo::vfunc90(igPropertyKey* key) {
 }
 
 #ifdef NON_MATCHING
-/* sig12: near miss (35 diffs): count and index swap s0/s2, and the insert's copy is scheduled
+/* Not matching yet: count and index swap s0/s2, and the insert's copy is scheduled
    differently (docs/hard-functions.md). */
 igResult igHashedUserInfo::vfunc94(igProperty* property) {
     igPropertyList* list = _propertyList;
@@ -17028,7 +17028,7 @@ igRef<UnkPathResolver> D_00473D98(NULL);
 extern "C" char D_0043AA10[];
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 /* The opened name of a file: the resolver's path for name, opened with "r"; NULL when there is
-   no resolver or the open fails. Draft (tagref2): igNewRef and the tagged instantiate give the
+   no resolver or the open fails. Draft: igNewRef and the tagged instantiate give the
    target's frame; only the two tag bytes are swapped (row). */
 extern "C" igRef<igStringObj> ig_resolve_opened_file_name(const char* name) {
     UnkPathResolver* resolver = D_00473D98;
@@ -17148,7 +17148,7 @@ void igIntersectTraversal::resetFields(bool reset) {
 }
 
 #ifdef NON_MATCHING
-/* alch206: registers only, the matrix stack and the pushed index swap s1/s2; see hard-functions.md. */
+/* registers only, the matrix stack and the pushed index swap s1/s2; see hard-functions.md. */
 extern "C" void func_0021D1D0(igIntersectTraversal* traversal) {
     traversal->_matStack->_count = 0;
     traversal->_matStack->push(&D_00437160);
@@ -17736,7 +17736,7 @@ void igMorphInstance::readFilePostProcess() {
 }
 
 /* View of the node class whose meta is D_00472EF8 (no field metadata; its traversal callback is
-   func_002087A0). Invented name (alch252). */
+   func_002087A0). Invented name. */
 struct UnkMorphNode {
     unsigned char _unknown00[0x2C];
     igFloatList* _coef; /* 0x2C */
@@ -17941,7 +17941,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220EE0);
 #ifdef NON_MATCHING
 /* Progressive-mesh LOD step of the fade geometry: alpha picks a triangle count between the data's
    minimum and maximum; the drawn index list is collapsed (count falling) or rebuilt from the
-   full-detail list (count rising) and the primitive count set on attribute 0 (rename37). */
+   full-detail list (count rising) and the primitive count set on attribute 0. */
 extern "C" void func_002211F0(UnkFadeGeometry* geometry, float alpha) {
     igGeometryAttr* attr = ((igGeometryAttr**)geometry->_attributes->_data)[0];
     unsigned int minCount = geometry->_lod->_minCount;
@@ -18076,8 +18076,7 @@ void igMultiTextureShader::readObjectPostProcess() {
     _isOptimized = false;
 }
 
-/* Resets to one texture stage, not optimized, and empties the platform pass lists first
-   (alch155). */
+/* Resets to one texture stage, not optimized, and empties the platform pass lists first. */
 void igMultiTextureShader::vfunc74() {
     _numTextureStages = 1;
     _isOptimized = false;
@@ -19734,7 +19733,7 @@ void igShaderData::readFilePostProcess() {
 
 /* Builds a shader: a new attribute list from the factory's pool becomes the shader data's only
    push and pop list (after slot 0x5C resets it), then the shader is marked unconfigured; returns
-   true (sig10). */
+   true. */
 bool igShaderFactory::vfunc54(igSimpleShader* shader, igShaderData* data, void* arg) {
     igShaderData* shaderData = shader->_shaderData;
     igRef<igAttrList> list(igAttrList::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -21703,14 +21702,14 @@ void igVertexArrayHelper::vfunc74(igGeometryAttr* attr) {
     }
 }
 /* Turns an indexed geometry attribute into plain vertices: vertex index[i] is copied to i in a
-   new array, which replaces the old one, and the index array is dropped (alch159); in assembly. */
+   new array, which replaces the old one, and the index array is dropped; in assembly. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFP14igGeometryAttr);
 #endif
 
 /* Merges a geometry's non-indexed triangle attributes that share a vertex format into one
    through slot 0x6C (the geometry's meta is checked first), removing the merged ones from its
-   attribute list; in assembly (rename42). */
+   attribute list; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayHelperFP10igGeometry);
 
 #ifdef NON_MATCHING
@@ -21825,8 +21824,8 @@ void igVertexArrayHelper::vfunc6C(igGeometryAttr* src, igGeometryAttr* dst, igUn
 }
 
 /* Takes a triangle-list attribute and a sorted list of triangle numbers: copies every triangle
-   not in the list into a new vertex array and sets the attribute to the remaining triangles
-   (alch163); in assembly. */
+   not in the list into a new vertex array and sets the attribute to the remaining triangles;
+   in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__19igVertexArrayHelperFv);
 
 /* Removes the strips in list (ascending strip indices) from attr's non-indexed triangle strips:
@@ -22285,7 +22284,7 @@ void igVertexArrayHelper::vfunc58(igGeometry* geometry) {
 extern "C" void func_001AE0F0(unsigned int* out, const unsigned int* format, const unsigned int* other);
 extern "C" void func_001AE030(unsigned int* out, const unsigned int* format, const unsigned int* other);
 
-/* Min/max macros: the target evaluates the inner minimum twice, as a macro expansion does (alch210). */
+/* Min/max macros: the target evaluates the inner minimum twice, as a macro expansion does. */
 #define IG_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define IG_MAX(a, b) ((a) > (b) ? (a) : (b))
 
@@ -22330,7 +22329,7 @@ void igVertexArrayHelper::vfunc7C(igGeometryAttr* attr, unsigned int* format, un
     }
 }
 /* Rebuilds an attribute's vertex array in a format merged from its own and the two given format
-   words (rename38); in assembly. */
+   words; in assembly. */
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__19igVertexArrayHelperFP14igGeometryAttrPUiPUi);
 #endif
@@ -22416,7 +22415,7 @@ extern "C" void func_00232640(igVec3f* normal, igVertexArray* array, int i0, int
 }
 
 /* Returns a new line attribute drawing attr's normals (length scales them; angle in degrees,
-   compared through its cosine, unused when negative), or NULL; in assembly (rename42). */
+   compared through its cosine, unused when negative), or NULL; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__19igVertexArrayHelperFP14igGeometryAttrff);
 
 /* Makes a new triangle-list attribute of count triangles in the source's vertex format and fills
@@ -22540,7 +22539,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
 #endif
 
 /* Works on the texture coordinates of one unit of attr (compared with the format's coordinate
-   count), rebuilding its vertex and index arrays; in assembly (rename42). */
+   count), rebuilding its vertex and index arrays; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFP14igGeometryAttri);
 
 #ifdef NON_MATCHING

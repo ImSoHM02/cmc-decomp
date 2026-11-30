@@ -20,12 +20,12 @@ public:
        func_001B8840-style routines or NULL; order is not read). Provisional: one implementation;
        the converters' own pointer types differ, so the type is generic. */ /* hand */
     virtual igImageConvertFunc vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) = 0;
-    virtual igImageConvertFunc vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) = 0; /* 0x58 pure; alch88: can convert, from func_001A0890 and igPsx2ImageConvert; alch325: returns the converter, NULL when none */
+    virtual igImageConvertFunc vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) = 0; /* 0x58 pure; can convert, from func_001A0890 and igPsx2ImageConvert; returns the converter, NULL when none */
     virtual void vfunc5C(unsigned char* data, int count, const int* order) = 0; /* 0x5C pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (hand) */ /* hand */
     virtual void vfunc60(unsigned char* data, int count, const int* order) = 0; /* 0x60 pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (hand) */ /* hand */
     virtual void vfunc64(unsigned char* data, int count, const int* format) = 0; /* 0x64 pure (0 in the vtable): swaps 16-bit texels in place, two ways chosen by *format == 100 */ /* hand */
     virtual void vfunc68(unsigned char* data, int count, const int* format) = 0; /* 0x68 pure (0 in the vtable): as 0x64 for 4-bit-per-channel texels */ /* hand */
-    virtual void vfunc6C(unsigned char* data, int count, const int* order) = 0; /* 0x6C pure (0 in the vtable); alch73: signature from igPsx2ImageConvert; order from igImage::vfunc80 (hand) */ /* hand */
+    virtual void vfunc6C(unsigned char* data, int count, const int* order) = 0; /* 0x6C pure (0 in the vtable); signature from igPsx2ImageConvert; order from igImage::vfunc80 (hand) */ /* hand */
     virtual void vfunc70(unsigned char* data, int count, const int* order) = 0; /* 0x70 pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (hand) */ /* hand */
     virtual void vfunc74(unsigned char* data, int count, const int* order) = 0; /* 0x74 pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (hand) */ /* hand */
     virtual void vfunc78(unsigned char* data, int count, const int* order) = 0; /* 0x78 pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (hand) */ /* hand */

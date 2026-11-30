@@ -202,7 +202,7 @@ u8 *actor_id_table(Actor *actor, s32 kind);
  * vertices written through vtxwriter_lock. __ct__6EffectFi keeps the result at 0x14. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", effect_build_geometry);
 
-/* Effect(s32): the draft is in docs/hard-functions.md (ctor1); the two page arrays come out
+/* Effect(s32): the draft is in docs/hard-functions.md; the two page arrays come out
  * as __construct_array calls here and as inline empty loops in the game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__6EffectFi);
 
@@ -292,7 +292,7 @@ void effect_list_update(EffectList *list) {
 /* The node_visit_tree callback of effect_list_set_entry: for a scene node whose name has one of two
  * three-letter prefixes it makes an effect in the first free slot of g_effect_list (once, keeping
  * the slot in *arg), stores bytes read from hex digit pairs of the name at 0x4034-0x4037, gives
- * it an igTransformRecorder and wraps the node's children (group_wrap_children); m2c draft only. */
+ * it an igTransformRecorder and wraps the node's children (group_wrap_children); unverified. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", effect_list_add_node);
 
 #ifdef NON_MATCHING
@@ -821,7 +821,7 @@ void stage_lights_update(UnkLightSet *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", stage_lights_update);
 #endif
 
-/* Rebuilds the light set's scene objects from its lights (m2c draft): lists every light in the
+/* Rebuilds the light set's scene objects from its lights (unverified: no matching body yet): lists every light in the
  * active array (0x100, count 0x200), puts the type-0 lights (and type-1 ones without a transform)
  * in a new igLightSet, gathers every active light's state attribute in a new igLightStateSet (0x20C)
  * and makes a new root (0x204) holding the lighting state, the igLightSet group, the transforms

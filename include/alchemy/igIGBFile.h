@@ -98,7 +98,7 @@ public:
     igRef<igMemoryPool> _temporaryMemoryPool; /* 0x114 igObjectRefMetaField (hand: counted reference) */
     igRef<igMemoryPool> _dataMemoryPool; /* 0x118 igObjectRefMetaField (hand: counted reference) */
     igRef<igMemoryPool> _objectMemoryPool; /* 0x11C igObjectRefMetaField (hand: counted reference) */
-    /* hand. Pool setters as igResource's (sig31): in func_00168720 the object is the
+    /* hand. Pool setters as igResource's: in func_00168720 the object is the
        base of every access (an igRef assignment addresses the member instead). */
     void setTemporaryMemoryPool(igMemoryPool* pool) {
         if (pool) {
