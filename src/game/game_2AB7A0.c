@@ -1435,10 +1435,10 @@ igRef<igActor> func_002AE880(RefArray *array) {
     return array->owner;
 }
 
-/* Searches the entry's object at 0xC0 for an igAttrSet through node_visit_tree with the callback
- * scene_node_set_depth_off (the meaning of the search is not worked out). */
-s32 func_002AE8B0(StageEntry *entry, s32 arg1) {
-    return node_visit_tree(entry->root, _Meta__9igAttrSet, (void *)scene_node_set_depth_off, arg1);
+/* Searches the entry's root node for an igAttrSet through node_visit_tree with the callback
+ * scene_node_set_depth_off and its data (the meaning of the search is not worked out). */
+s32 func_002AE8B0(StageEntry *entry, s32 data) {
+    return node_visit_tree(entry->root, _Meta__9igAttrSet, (void *)scene_node_set_depth_off, data);
 }
 
 /* Puts `entry` in the frame of the entry in `slot`. */
