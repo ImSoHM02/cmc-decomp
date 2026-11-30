@@ -626,7 +626,7 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    class body, a template type (`igRef<T>`), a `const` on a typedef'd pointer, a default
    argument or the same signature still refuses the family. A parameter with the new name
    (`vfunc7C(bool wait)` becoming `wait`) and its uses in that inline body are no member
-   (tools8, from avname5).
+   (from avname5). log: tools8
    The build checks the rest: a call left out or renamed wrongly does not compile, and an
    overload that changes which member a call picks changes the linked bytes.
 
