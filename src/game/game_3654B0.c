@@ -99,7 +99,7 @@ void cam_anim_set_end(f32 seconds);
 void cam_anim_step(CamNode *node);
 s32 cam_anim_play(s32 index, s64 speed, u32 flags);
 s32 cam_anim_start(s32 index);
-s32 clip_tick(Clip *clip, s32 arg1);
+s32 clip_tick(Clip *clip, s32);
 void camera_set_state(s32 a, s32 b);
 s32 camera_nodes_find(CamNodes *slots, CamNode *node);
 s32 func_00213E80(s32 anim);

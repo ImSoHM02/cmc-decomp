@@ -144,7 +144,7 @@ void __dt__11UnkLightSetFv(void *p, s32 flags);
 void func_00332A90(void);
 void func_00332AD0(void);
 void clip_start(Clip *clip, s32 owner, u32 flags);
-s32 clip_tick(Clip *clip, s32 arg1);
+s32 clip_tick(Clip *clip, s32);
 s32 clip_update(Clip *clip);
 s32 clip_unlock(Clip *clip);
 void clip_poll_load(Clip *clip);

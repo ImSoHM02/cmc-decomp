@@ -61,7 +61,7 @@ s32 xform_is_animating(Actor *actor);
 s32 anim_find_in_range(u32 start, u32 end);
 void ai_rank_attackers(void);
 
-s32 actor_effect_add(Actor *actor, s32 kind, s32 index, s32 arg3);
+s32 actor_effect_add(Actor *actor, s32 kind, s32 index, s32 matrixIndex);
 s32 actor_effect_remove(Actor *actor, s32 kind, s32 index);
 f32 func_0032B480(Actor *actor, s32 index);
 s32 actor_in_attack(Actor *actor);
@@ -119,7 +119,7 @@ static inline u8 *UnkActor_ids(Actor *actor, s32 kind) {
  * object from actor_bone_select_add on the actor's stage entry); returns the slot, or -1 when the id
  * is empty or all eight slots are taken. */
 #ifdef NON_MATCHING
-s32 actor_effect_add(Actor *actor, s32 kind, s32 index, s32 arg3) {
+s32 actor_effect_add(Actor *actor, s32 kind, s32 index, s32 matrixIndex) {
     u8 id = UnkActor_ids(actor, kind)[index];
     s32 i;
     StageEntry *entry;
@@ -139,7 +139,7 @@ s32 actor_effect_add(Actor *actor, s32 kind, s32 index, s32 arg3) {
     entry = g_stage->entries[id];
     actor->effectIds.v[i] = id;
     clip = (igNode *)g_stage->clips[entry->clip].ref04._ptr;
-    actor->effects[i] = actor_bone_select_add(g_stage->entries[actor->entry], arg3, clip, id)._ptr;
+    actor->effects[i] = actor_bone_select_add(g_stage->entries[actor->entry], matrixIndex, clip, id)._ptr;
     return i;
 }
 #else
@@ -291,7 +291,7 @@ void battle_attack_calc(AttackSideState *state, Actor *actor, Actor *target, s32
 
 /* The roll half of an attack, called with battle_attack_calc's arguments: battle_attack_roll_hits with the
  * attacker and the target. */
-void battle_attack_roll(AttackSideState *state, Actor *actor, Actor *other, s32 attack, s32 arg4) {
+void battle_attack_roll(AttackSideState *state, Actor *actor, Actor *other, s32 attack, s32) {
     battle_attack_roll_hits(state, actor, other);
 }
 

@@ -136,8 +136,8 @@ f32 setSpeed__9AnimTrackFf(Track *track, f32 speed);
 void func_00331F30(AnimTrack *track);
 void func_001FECE0(igObject *anim);
 igObjectRef func_00332D20(Clip *clip);
-s32 clip_tick(Clip *clip, s32 arg1);
-s32 clip_release(Clip *clip, s32 arg1);
+s32 clip_tick(Clip *clip, s32);
+s32 clip_release(Clip *clip, s32);
 s32 clip_update(Clip *clip);
 s32 clip_unlock(Clip *clip);
 igObject *clip_object(Clip *clip, s32 index);
@@ -177,7 +177,7 @@ igAnimationState *anim_track_last_state(AnimTrack *track);
 s32 anim_track_start(AnimTrack *track, s32 index, s64 time, s64 blend);
 bool func_001FF3B0(igAnimationCombiner *combiner, igAnimation *animation, s32 combineMode, s32 transitionMode, s32 status, s32 *priorities, bool nextPriority, s64 blendDuration, f32 startRatio, f32 endRatio, s64 startTime);
 igNodeList *entry_find_unlit_sets(StageEntry *scene, igRef<igNode> *ref);
-igNodeList *ig_node_list_instantiate_from_pool(s32 arg0);
+igNodeList *ig_node_list_instantiate_from_pool(igMemoryPool *pool);
 void node_tree_find_unlit_sets(igNode *node, igNodeList *list, u32 flags);
 void scene_lighting_off(StageEntry *scene, igNodeList *list);
 s32 attrlist_remove_type(igAttrSet *node, void *meta);
@@ -187,7 +187,7 @@ igNode *group_wrap_children(igNode *node, igObject *attr);
 extern Light **g_light_set; /* its first word: the light set's lights[0] */
 extern u8 D_00503280;
 igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2);
-igAnimationCombiner *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(s32 arg0);
+igAnimationCombiner *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(igMemoryPool *pool);
 void func_001FDFB0(igAnimationCombiner *anim, s32 arg1);
 void func_001FF4A0(igAnimationCombiner *anim, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 igResult func_0015B640(igMemoryRefMetaField *field, igObject *object, u32 count, igMemoryPool *pool);
@@ -878,7 +878,7 @@ igObjectRef func_00332D20(Clip *clip) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_start);
 
 /* Counts the clip's wait down; at zero it is marked finished (0x800). */
-inline s32 clip_tick(Clip *clip, s32 arg1) {
+inline s32 clip_tick(Clip *clip, s32) {
     if (clip->wait != 0) {
         clip->wait--;
     }
@@ -889,7 +889,7 @@ inline s32 clip_tick(Clip *clip, s32 arg1) {
 }
 
 /* Releases everything the clip holds unless it still waits or is locked (bit 31). */
-s32 clip_release(Clip *clip, s32 arg1) {
+s32 clip_release(Clip *clip, s32) {
     if (clip->wait == 0 && !(clip->flags & 0x80000000)) {
         clip->ref00 = NULL;
         clip->ref08 = NULL;

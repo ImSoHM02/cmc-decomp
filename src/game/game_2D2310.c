@@ -45,7 +45,7 @@ extern s32 (*jtbl_004157B0[])(void);
  * and count are in D_004934D0 (game/shop.h) and its sort key in D_004934ED. */
 
 f32 func_0032B480(Actor *actor, s32 index);
-s32 actor_effect_add(Actor *actor, u8 kind, u8 index, s8 arg3);
+s32 actor_effect_add(Actor *actor, u8 kind, u8 index, s8 matrixIndex);
 s32 actor_effect_remove(Actor *actor, u8 kind, u8 index);
 void actor_show(u8 slot, s32 on);
 s32 actor_clip_owner(StageEntry *entry);

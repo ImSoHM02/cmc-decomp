@@ -82,7 +82,7 @@ CamNode *camera_node_delete(CamNode *node, s32 flags);
 void camera_node_copy_slot(CamNode *node, s32 index);
 void cam_stop_anims(CamNode *node);
 CamNode *camera_nodes_create(CamNode **slots, s32 index);
-void anim_stop_in_range(void *obj, void *arg1);
+void anim_stop_in_range(void *obj, void *end);
 void func_002B7480(igObject *object);
 void camera_node_set_near(CamNode *node, f32 value);
 void camera_node_set_far(CamNode *node, f32 value);
