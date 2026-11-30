@@ -18,13 +18,13 @@ class igSemaphore;
 class igStandardQueue : public igQueue {
 public:
     IG_DECLARE_META(igStandardQueue)
-    virtual void vfunc54(); /* 0x54 hand: the class's vtable fills this slot (func_001851B0) */
-    virtual void vfunc58(); /* 0x58 hand: the class's vtable fills this slot (func_001851E0) */
-    virtual bool vfunc5C(); /* 0x5C */ /* hand */
-    virtual igResult vfunc60(void* item, bool wait); /* 0x60 hand: the class's vtable fills this slot (func_00185220); insert */
-    virtual igResult vfunc64(void** item, bool wait); /* 0x64 hand: the class's vtable fills this slot (func_001854B0) */
-    virtual unsigned int vfunc68(); /* 0x68 hand: the class's vtable fills this slot (func_001855D0); the semaphore's count */
-    virtual bool vfunc6C(); /* 0x6C hand: the class's vtable fills this slot (func_00185470); bool */
+    virtual void create(); /* 0x54 hand: the class's vtable fills this slot (func_001851B0) */
+    virtual void destroy(); /* 0x58 hand: the class's vtable fills this slot (func_001851E0) */
+    virtual bool isCreated(); /* 0x5C */ /* hand */
+    virtual igResult insert(void* item, bool wait); /* 0x60 hand: the class's vtable fills this slot (func_00185220); insert */
+    virtual igResult remove(void** item, bool wait); /* 0x64 hand: the class's vtable fills this slot (func_001854B0) */
+    virtual unsigned int getCount(); /* 0x68 hand: the class's vtable fills this slot (func_001855D0); the semaphore's count */
+    virtual bool isFull(); /* 0x6C hand: the class's vtable fills this slot (func_00185470); bool */
     virtual igResult setCapacity(unsigned int capacity); /* 0x70 hand: the class's vtable fills this slot (func_001856E0); sets _capacity */
     virtual unsigned int getCapacity(); /* 0x74 override; signature from igQueue */ /* hand */
     virtual igResult setMaxCapacity(unsigned int maxCapacity); /* 0x78 hand: the class's vtable fills this slot (func_001857F0); sets _maxCapacity */

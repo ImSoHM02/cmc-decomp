@@ -1141,7 +1141,7 @@ void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context) {
         }
     } else {
         igVec4f color;
-        context->vfunc190(color);
+        context->getMaterialDiffuse(color);
         s32 alpha = (u8)(128.0f * color.w);
         if (self->_src == 4 && self->_dst == 5) {
             func_001B8B80(D_005032E8, 1);

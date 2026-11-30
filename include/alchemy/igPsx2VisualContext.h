@@ -150,21 +150,21 @@ public:
     virtual float vfunc170(); /* 0x170 */ /* hand */
     virtual void vfunc174(int lightId, const igVec3f& attenuation); /* 0x174 */ /* hand */
     virtual void vfunc178(int lightId, igVec3f& attenuation); /* 0x178 */ /* hand */
-    virtual void vfunc17C(float value); /* 0x17C */ /* hand */
-    virtual float vfunc180(); /* 0x180 */ /* hand */
-    virtual void vfunc184(unsigned int mode); /* 0x184 signature from 1027D0's calls */ /* hand (func_001BAC20) */
-    virtual IG_GFX_MATERIAL_COMPONENT vfunc188(); /* 0x188 */ /* hand */
-    virtual void vfunc18C(const igVec4f& color); /* 0x18C */ /* hand: sets a material colour */
-    virtual void vfunc190(igVec4f& color); /* 0x190 */ /* hand */
-    virtual void vfunc194(const igVec4f& color); /* 0x194 */ /* hand: sets a material colour */
-    virtual void vfunc198(igVec4f& color); /* 0x198 */ /* hand */
-    virtual void vfunc19C(const igVec4f& color); /* 0x19C */ /* hand: sets a material colour */
-    virtual void vfunc1A0(igVec4f& color); /* 0x1A0 */ /* hand */
-    virtual void vfunc1A4(const igVec4f& color); /* 0x1A4 */ /* hand: sets a material colour */
-    virtual void vfunc1A8(igVec4f& color); /* 0x1A8 */ /* hand */
+    virtual void setMaterialShininess(float value); /* 0x17C */ /* hand */
+    virtual float getMaterialShininess(); /* 0x180 */ /* hand */
+    virtual void setMaterialMode(unsigned int mode); /* 0x184 signature from 1027D0's calls */ /* hand (func_001BAC20) */
+    virtual IG_GFX_MATERIAL_COMPONENT getMaterialMode(); /* 0x188 */ /* hand */
+    virtual void setMaterialDiffuse(const igVec4f& color); /* 0x18C */ /* hand: sets a material colour */
+    virtual void getMaterialDiffuse(igVec4f& color); /* 0x190 */ /* hand */
+    virtual void setMaterialEmission(const igVec4f& color); /* 0x194 */ /* hand: sets a material colour */
+    virtual void getMaterialEmission(igVec4f& color); /* 0x198 */ /* hand */
+    virtual void setMaterialAmbient(const igVec4f& color); /* 0x19C */ /* hand: sets a material colour */
+    virtual void getMaterialAmbient(igVec4f& color); /* 0x1A0 */ /* hand */
+    virtual void setMaterialSpecular(const igVec4f& color); /* 0x1A4 */ /* hand: sets a material colour */
+    virtual void getMaterialSpecular(igVec4f& color); /* 0x1A8 */ /* hand */
     virtual void setMaterialSpecularState(bool on); /* 0x1AC */ /* hand */
     virtual bool getMaterialSpecularState(); /* 0x1B0 override; signature from igVisualContext */ /* hand */
-    virtual void vfunc1B4(const igVec4f& ambient, const igVec4f& diffuse, const igVec4f& specular, const igVec4f& emission, float shininess); /* 0x1B4 signature from 1027D0's calls */ /* hand (func_001BA820) */
+    virtual void setMaterial(const igVec4f& ambient, const igVec4f& diffuse, const igVec4f& specular, const igVec4f& emission, float shininess); /* 0x1B4 signature from 1027D0's calls */ /* hand (func_001BA820) */
     virtual void setNormalizeNormalsState(bool enabled); /* 0x1B8 signature from 1027D0's calls */ /* hand (func_001BCDF0) */
     virtual bool getNormalizeNormalsState(); /* 0x1BC */ /* hand */
     virtual void setSceneAmbient(void* arg); /* 0x1C0 */ /* hand */
@@ -310,7 +310,7 @@ public:
     virtual igVertexArray* vfunc438(igVertexArray* source); /* 0x438 */ /* hand */
     virtual void setUp(int arg); /* 20: func_001B41D0 (hand) */
     virtual void tearDown(); /* 24: func_001B47A0 (hand) */
-    virtual void vfunc64(igDriverDatabase* database); /* 64: func_001B5A80 (hand); sets driver database properties 1-5 (hand) */
+    virtual void fillDriverDatabase(igDriverDatabase* database); /* 64: func_001B5A80 (hand); sets driver database properties 1-5 (hand) */
     bool _bTextureColorComponent; /* 0x140 igBoolMetaField */
     bool _current; /* 0x141 igBoolMetaField */
     bool _iContextOpen; /* 0x142 igBoolMetaField */

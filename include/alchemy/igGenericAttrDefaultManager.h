@@ -13,7 +13,7 @@
 class igGenericAttrDefaultManager : public igAttrDefaultManager {
 public:
     IG_DECLARE_META(igGenericAttrDefaultManager)
-    virtual igRef<igAttr> vfunc58(igMetaObject* meta, int unitID); /* 0x58 hand: the class's vtable fills this slot (func_001108E0) */
+    virtual igRef<igAttr> createDefaultAttr(igMetaObject* meta, int unitID); /* 0x58 hand: the class's vtable fills this slot (func_001108E0) */
 };
 
 #endif

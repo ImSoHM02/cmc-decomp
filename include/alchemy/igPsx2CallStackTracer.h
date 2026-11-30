@@ -14,7 +14,7 @@ class igPsx2CallStackTracer : public igCallStackTracer {
 public:
     IG_DECLARE_META(igPsx2CallStackTracer)
     virtual unsigned int* vfunc74(); /* 0x74 pushes D_003F06B0, returns _data (hand) */
-    virtual unsigned int* vfunc58(int x, int depth); /* hand */ /* 58: func_00186CC0 (hand); pushes D_003F06A8, returns _data (hand) */
+    virtual unsigned int* getCallStack(int x, int depth); /* hand */ /* 58: func_00186CC0 (hand); pushes D_003F06A8, returns _data (hand) */
     virtual bool hasSymbols(); /* 5C: func_00186D30 (hand) */
 };
 

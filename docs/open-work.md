@@ -92,10 +92,9 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00204FC0` 100 B, 97.8%; asweep1; handoff/asweep1.md:20
 - `__ct__7igGroupFv` 92 B, 100.0%; alch212, ctor2; handoff/ctor2.md:22
 
-### alchemy/alchemy_1169E0 (65, 63124 bytes)
+### alchemy/alchemy_1169E0 (64, 58752 bytes)
 - `func_001742A0` 11920 B; aread12; handoff/aread12.md:7
 - `func_00171D80` 6400 B; aread12, sig23; handoff/sig23.md:27
-- `vfunc60__14igEventTrackerFP13igEventRecordi` 4372 B, 99.4%; rename40, rename41; handoff/rename41.md:20
 - `func_00177130` 3504 B; aread12; handoff/aread12.md:7
 - `func_0016FEC0` 3468 B; aread12; handoff/aread12.md:7
 - `func_00148F10` 2952 B; aread12, ruling alch410; docs/rulings.md:486
@@ -658,4 +657,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
 Field proposals: 71 lines, 68 closed, 0 with a pending row, 3 open or to check.
-Open targets: 3964 mentions, 3205 closed (renamed or matched), 227 commented only, 532 open; 409 distinct functions still open.
+Open targets: 3964 mentions, 3207 closed (renamed or matched), 227 commented only, 530 open; 408 distinct functions still open.

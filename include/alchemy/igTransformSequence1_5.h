@@ -32,9 +32,9 @@ public:
     IG_DECLARE_META(igTransformSequence1_5)
     virtual void readFilePostProcess(); /* hand */
     virtual bool getMatrix(igMatrix44f& m, long time); /* 0x54 */ /* hand */
-    virtual bool vfunc5C(igQuaternionf* q, long time); /* 0x5C */ /* hand: from func_001FDE50 */
+    virtual bool getRotation(igQuaternionf* q, long time); /* 0x5C */ /* hand: from func_001FDE50 */
     virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 */ /* hand: from func_001FDF20 */
-    virtual bool vfunc64(igQuaternionf* q, igVec3f* t, long time); /* 0x64 */ /* hand: from func_001FDDE0 */
+    virtual bool getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time); /* 0x64 */ /* hand: from func_001FDDE0 */
     virtual bool vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2); /* 0x68 */ /* hand: from func_001FDEA0 */
     virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand */
     virtual long vfunc74(); /* 0x74 */ /* hand */

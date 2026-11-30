@@ -16,7 +16,7 @@ public:
     virtual void destruct(); /* 0x2C */ /* hand */
     virtual igResult create() = 0; /* 0x54 placeholder, pure (0 in the vtable); igResult from igPsx2Media::resetFields (hand) */
     virtual igResult destroy() = 0; /* 0x58 placeholder, pure (0 in the vtable) */ /* hand: igResult */
-    virtual bool vfunc5C() = 0; /* 0x5C isCreated: true from create until destroy (the kernel semaphore exists) */ /* hand */
+    virtual bool isCreated() = 0; /* 0x5C isCreated: true from create until destroy (the kernel semaphore exists) */ /* hand */
     virtual igResult setInitCount(unsigned int initCount) = 0; /* 0x60 pure (0 in the vtable): sets _initCount */ /* hand */
     virtual unsigned int getInitCount() = 0; /* 0x64 */ /* hand */
     virtual igResult setMaxCount(unsigned int maxCount) = 0; /* 0x68 pure (0 in the vtable): sets _maxCount */ /* hand */

@@ -24,7 +24,7 @@ template <class T> class igTNonRefCountedObjectStack : public igNonRefCountedObj
 public:
     /* hand. Pushes item, growing the stack by one when it is full. As the lists'
        find (alch324), the item's address goes to the push, so its copy goes to the stack frame
-       and is re-read for the store (func_00201A90 and igCommonTraversal::vfunc54). */
+       and is re-read for the store (func_00201A90 and igCommonTraversal::beginApply). */
     void push(T* item) {
         push(&item);
     }

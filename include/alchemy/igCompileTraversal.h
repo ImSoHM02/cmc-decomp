@@ -24,8 +24,8 @@ public:
     IG_DECLARE_META(igCompileTraversal)
     virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
     virtual void tearDown(); /* 0x24 override; signature from igCommonTraversal */
-    virtual void vfunc54(igNode* node); /* 54: func_0020C350 (hand) */ /* hand */
-    virtual void vfunc58(igNode* node); /* 58: func_0020C540 (hand) */ /* node: alch144 */
+    virtual void beginApply(igNode* node); /* 54: func_0020C350 (hand) */ /* hand */
+    virtual void endApply(igNode* node); /* 58: func_0020C540 (hand) */ /* node: alch144 */
     virtual void reset(); /* 74: func_0020BDE0 (hand) */
     igRef<igModelViewMatrixAttrList> _mvmList; /* 0x1D8 igObjectRefMetaField (hand: counted reference) */
     igRef<igCompiledTransformList> _xformInfoList; /* 0x1DC igObjectRefMetaField (hand: counted reference) */

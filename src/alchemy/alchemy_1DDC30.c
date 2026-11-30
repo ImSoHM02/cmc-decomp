@@ -10020,9 +10020,9 @@ igMatrix44f* igAnimationCombiner::vfunc58(igCommonTraversal* traversal, igActor*
                 state->_new = false;
                 if (info->_transformSource && status == igAnimationState::kPlaying) {
                     if (!info->_useAnimationTranslation) {
-                        info->_transformSource->vfunc5C((igQuaternionf*)&info->_constantQuaternion, state->_localTime);
+                        info->_transformSource->getRotation((igQuaternionf*)&info->_constantQuaternion, state->_localTime);
                     } else {
-                        info->_transformSource->vfunc64((igQuaternionf*)&info->_constantQuaternion, &info->_constantTranslation, state->_localTime);
+                        info->_transformSource->getRotationAndTranslation((igQuaternionf*)&info->_constantQuaternion, &info->_constantTranslation, state->_localTime);
                     }
                     reflect = info->_reflect;
                     if (reflect != -1) {
@@ -10045,9 +10045,9 @@ igMatrix44f* igAnimationCombiner::vfunc58(igCommonTraversal* traversal, igActor*
                     if (other->_transformSource) {
                         if (status == igAnimationState::kPlaying || (state->_new && status == igAnimationState::kPaused)) {
                             if (!other->_useAnimationTranslation) {
-                                other->_transformSource->vfunc5C((igQuaternionf*)&other->_constantQuaternion, state->_localTime);
+                                other->_transformSource->getRotation((igQuaternionf*)&other->_constantQuaternion, state->_localTime);
                             } else {
-                                other->_transformSource->vfunc64((igQuaternionf*)&other->_constantQuaternion, &other->_constantTranslation, state->_localTime);
+                                other->_transformSource->getRotationAndTranslation((igQuaternionf*)&other->_constantQuaternion, &other->_constantTranslation, state->_localTime);
                             }
                             reflect = other->_reflect;
                             if (reflect != -1) {
@@ -10097,7 +10097,7 @@ extern "C" void func_001DA0D0(const igMatrix44f* matrix, igVec3f* translation);
 
 /* Takes the matrix at a time (slot 0x54) apart into a rotation quaternion and a translation;
    returns the matrix getter's result. */
-bool igTransformSource::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
+bool igTransformSource::getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time) {
     float m[4][4];
     bool ok = getMatrix(*(igMatrix44f*)m, time);
     func_001DBAC0(q, (const igMatrix44f*)m);
@@ -10107,7 +10107,7 @@ bool igTransformSource::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
 
 /* Takes the rotation quaternion out of the matrix at a time (slot 0x54); returns the matrix
    getter's result. */
-bool igTransformSource::vfunc5C(igQuaternionf* q, long time) {
+bool igTransformSource::getRotation(igQuaternionf* q, long time) {
     float m[4][4];
     bool ok = getMatrix(*(igMatrix44f*)m, time);
     func_001DBAC0(q, (const igMatrix44f*)m);
@@ -10912,7 +10912,7 @@ extern "C" void func_002006C0(igAttrStackManager* stack, igMetaObject* meta) {
         }
         int units = func_002264F0(meta);
         if (units <= 0) {
-            igRef<igAttr> attr = stack->_defaultManager->vfunc54(meta, 0);
+            igRef<igAttr> attr = stack->_defaultManager->getDefaultAttr(meta, 0);
             units = attr->getUnitCount(stack->_capabilityManager);
             if (units <= 0) {
                 units = 1;
@@ -10925,7 +10925,7 @@ extern "C" void func_002006C0(igAttrStackManager* stack, igMetaObject* meta) {
         stack->_attrStackIndexTable[id] = first;
         stack->_numAttrStacks = total;
         for (int i = 0; i < units; i++, first++) {
-            igRef<igAttr> def = stack->_defaultManager->vfunc54(meta, i);
+            igRef<igAttr> def = stack->_defaultManager->getDefaultAttr(meta, i);
             igRef<igAttrStack> attrStack(igAttrStack::instantiateFromPool(func_00160E30(stack)), igTakeOver);
             attrStack->_default = def;
             attrStack->_popProc = NULL;
@@ -12518,7 +12518,7 @@ extern "C" void func_00207D50(igCommonTraversal* traversal) {
 /* Starts a traversal: with a visual context, applies the clear and projection-matrix
    attributes' defaults to it; pushes the view matrix, the user time when one is set, and the
    default time attribute stamped with the current time. */
-void igCommonTraversal::vfunc54(igNode* node) {
+void igCommonTraversal::beginApply(igNode* node) {
     if (_vc) {
         if (!igClearAttr::_Meta || !igClearAttr::_Meta->isRegistered()) {
             igClearAttr::registerClass();
@@ -12545,13 +12545,13 @@ void igCommonTraversal::vfunc54(igNode* node) {
     igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
     stack->push(attr);
     func_00201EF0(manager, stack, index);
-    igTraversal::vfunc54(node);
+    igTraversal::beginApply(node);
 }
 /* Starts an apply (slot 0x54), in assembly: like igCompileTraversal's, it works from the clear
    and projection-matrix attributes, pushes a model-view matrix (func_00207CB0) and refreshes an
    attribute stack (func_00201EF0), then runs igTraversal's empty body. */
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFP6igNode);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", beginApply__17igCommonTraversalFP6igNode);
 #endif
 
 /* Pushes a time onto _timeStack; slot 0x60 then answers with it until slot 0x7C pops it. */
@@ -12570,7 +12570,7 @@ void igCommonTraversal::pushTimeLong(long time) {
 /* Ends a traversal: pops the model-view matrix, the user time when one is set, and the default
    time attribute (the inline pop written out, as vfunc54 writes its push), then runs the base
    traversal's end. */
-void igCommonTraversal::vfunc58(igNode* node) {
+void igCommonTraversal::endApply(igNode* node) {
     igAttrStackManager* manager;
     int index;
     igAttrStack* stack;
@@ -12591,12 +12591,12 @@ void igCommonTraversal::vfunc58(igNode* node) {
     }
     stack->_count--;
     func_00201EF0(manager, stack, index);
-    igTraversal::vfunc58(node);
+    igTraversal::endApply(node);
 }
 /* Ends an apply (slot 0x58), in assembly: pops the model-view matrix (func_00207D50), refreshes
    an attribute stack (func_00201EF0) and runs igTraversal's empty body. */
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__17igCommonTraversalFP6igNode);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", endApply__17igCommonTraversalFP6igNode);
 #endif
 
 /* Pops the top time off _timeStack (pushed by slot 0x78). */
@@ -14147,7 +14147,7 @@ extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta)
 /* Starts a compile: clears the visual context through the clear attribute's default, then
    pushes a fresh model-view matrix (the view matrix, an identity camera) with its root
    compiled-transform record (no source, no parent, bone 0) and sets the next bone index to 1. */
-void igCompileTraversal::vfunc54(igNode* node) {
+void igCompileTraversal::beginApply(igNode* node) {
     if (_vc) {
         igAttrStackManager* manager = _attrStack;
         igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igClearAttr::_Meta->_id]];
@@ -14170,20 +14170,20 @@ void igCompileTraversal::vfunc54(igNode* node) {
     if (_userTimeState) {
         pushTimeLong(_timeLong);
     }
-    igTraversal::vfunc54(node);
+    igTraversal::beginApply(node);
 }
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
 
 /* Ends a compile: pops the model-view matrix (func_00207D50), fills the sorter's display list
    from the attribute stacks (func_002281D0) and pops the user time when one was pushed. */
-void igCompileTraversal::vfunc58(igNode* node) {
+void igCompileTraversal::endApply(igNode* node) {
     func_00207D50(this);
     func_002281D0(_sorter, _attrStack);
     if (_userTimeState) {
         popTimeLong();
     }
-    igTraversal::vfunc58(node);
+    igTraversal::endApply(node);
 }
 
 /* igCompileTraversal's function for igTransform: pushes the transform's matrix and its compiled-
@@ -15988,8 +15988,8 @@ extern "C" void func_00212D80(igTraversalFunctionList* list, igMetaObject* meta)
 }
 
 /* End of an apply: igCommonTraversal's step. */
-void igFrustCullTraversal::vfunc58(igNode* node) {
-    igCommonTraversal::vfunc58(node);
+void igFrustCullTraversal::endApply(igNode* node) {
+    igCommonTraversal::endApply(node);
 }
 
 
@@ -17171,13 +17171,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D1D0);
 #endif
 
 /* Start of an apply: igTraversal's empty step. */
-void igIntersectTraversal::vfunc54(igNode* node) {
-    igTraversal::vfunc54(node);
+void igIntersectTraversal::beginApply(igNode* node) {
+    igTraversal::beginApply(node);
 }
 
 /* End of an apply: igTraversal's empty step. */
-void igIntersectTraversal::vfunc58(igNode* node) {
-    igTraversal::vfunc58(node);
+void igIntersectTraversal::endApply(igNode* node) {
+    igTraversal::endApply(node);
 }
 
 /* igIntersectTraversal's geometry test: ray-tests each geometry attribute of the node
@@ -21235,7 +21235,7 @@ long igTransformSequence1_5::vfunc78() {
 
 /* Gives the rotation and translation at a time through slot 0x68, resuming the key search from
    the sequence's own _lastTime. */
-bool igTransformSequence1_5::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
+bool igTransformSequence1_5::getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time) {
     return vfunc68(q, t, time, &_lastTime, 0);
 }
 
@@ -21340,7 +21340,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__22igTransformSeq
 
 /* Gives the rotation at a time through slot 0x60, resuming the key search from the sequence's
    own _lastTime. */
-bool igTransformSequence1_5::vfunc5C(igQuaternionf* q, long time) {
+bool igTransformSequence1_5::getRotation(igQuaternionf* q, long time) {
     return vfunc60(q, time, &_lastTime, 0);
 }
 
@@ -21505,11 +21505,11 @@ extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
 }
 
 /* Base body of slot 0x54, run by apply before the walk: empty. */
-void igTraversal::vfunc54(igNode* node) {
+void igTraversal::beginApply(igNode* node) {
 }
 
 /* Base body of slot 0x58, run by apply after the walk: empty. */
-void igTraversal::vfunc58(igNode* node) {
+void igTraversal::endApply(igNode* node) {
 }
 
 /* hand. The traversal depth: the scratchpad stack is entered at the outermost apply. */
@@ -21528,17 +21528,17 @@ void igTraversal::apply(igNode* node) {
             asm("sd $sp, 0(%0)\n\taddu $sp, %1, $zero" : : "r"(&g_traversal_saved_sp), "r"(0x70003FE0));
         }
         g_traversal_depth++;
-        vfunc54(g_traversal_node);
+        beginApply(g_traversal_node);
         func_0022EA60(this, g_traversal_node);
-        vfunc58(g_traversal_node);
+        endApply(g_traversal_node);
         g_traversal_depth--;
         if (g_traversal_depth == 0) {
             asm("ld $sp, 0(%0)" : : "r"(&g_traversal_saved_sp));
         }
     } else {
-        vfunc54(node);
+        beginApply(node);
         func_0022EA60(this, node);
-        vfunc58(node);
+        endApply(node);
     }
 }
 
@@ -23135,13 +23135,13 @@ igMetaObject* igTransformSequence1_5::getMeta() {
 
 /* Forwards to slot 0x5C (rotation at a time). */
 bool igTransformSequence1_5::vfuncCC(igQuaternionf* q, long time) {
-    return vfunc5C(q, time);
+    return getRotation(q, time);
 }
 
 
 /* Forwards to slot 0x64 (rotation and translation at a time). */
 bool igTransformSequence1_5::vfuncD0(igQuaternionf* q, igVec3f* t, long time) {
-    return vfunc64(q, t, time);
+    return getRotationAndTranslation(q, t, time);
 }
 
 /* Removes key frame index from the time list and from each driven channel's key list. */
@@ -23272,13 +23272,13 @@ bool igTransformSequence::vfunc60(igQuaternionf* q, long time, int* extra, int e
 
 /* Forwards to slot 0x5C (rotation at a time). */
 bool igTransformSequence::vfuncCC(igQuaternionf* q, long time) {
-    return vfunc5C(q, time);
+    return getRotation(q, time);
 }
 
 
 /* Forwards to slot 0x64 (rotation and translation at a time). */
 bool igTransformSequence::vfuncD0(igQuaternionf* q, igVec3f* t, long time) {
-    return vfunc64(q, t, time);
+    return getRotationAndTranslation(q, t, time);
 }
 
 /* Copies m into the transform's matrix _m. */

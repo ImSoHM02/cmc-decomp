@@ -17,9 +17,9 @@ class igMemoryPoolInfoList;
 class igMemoryPoolContextInfo : public igInfo {
 public:
     IG_DECLARE_META(igMemoryPoolContextInfo)
-    virtual igResult vfunc5C(igRegistry* registry, const char* section); /* 0x5C readFromRegistry by section name: finds the section by name (func_00165E70; NULL or empty for the default) and calls 0x60; registry NULL for the default */ /* hand */
-    virtual igResult vfunc60(igRegistry* registry, int section); /* 0x60 readFromRegistry by section index: reads the info from that registry section (registry NULL for the default) */ /* hand */
-    virtual void vfunc64(); /* 0x64 print: prints the info's name, then each pool info */
+    virtual igResult readFromRegistry(igRegistry* registry, const char* section); /* 0x5C readFromRegistry by section name: finds the section by name (func_00165E70; NULL or empty for the default) and calls 0x60; registry NULL for the default */ /* hand */
+    virtual igResult readFromRegistry(igRegistry* registry, int section); /* 0x60 readFromRegistry by section index: reads the info from that registry section (registry NULL for the default) */ /* hand */
+    virtual void print(); /* 0x64 print: prints the info's name, then each pool info */
     igRef<igMemoryPoolInfoList> _memoryPoolInfos; /* 0x14 igObjectRefMetaField (hand: counted reference) */
 };
 

@@ -10994,7 +10994,7 @@ public:
     virtual const char* getPoolName(igMemoryPool* key); /* 0x64 */
     virtual void setPoolName(int index, const char* name); /* 0x68 (alch128) */
     virtual int getPoolIndex(const char* name); /* 0x6C (alch128) */
-    virtual int vfunc70(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920; alch442) */ /* func_00154480 */ /* hand */
+    virtual int getHandleIndex(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920; alch442) */ /* func_00154480 */ /* hand */
     virtual int getPoolIndex(igMemoryPool* key); /* 0x74 */
     virtual igResult vfunc78(igRegistry* registry, const char* section); /* 0x78 func_001545E0 */ /* hand */
     virtual igResult vfunc7C(igRegistry* registry, int section); /* 0x7C func_001546F0 */ /* hand */
@@ -11028,8 +11028,8 @@ public:
     virtual void vfuncEC(const char* name, const char** previous, int count); /* 0xEC func_00158D30 */ /* hand */
     virtual void vfuncF0(const char** names, int count); /* 0xF0 func_00158E70 */ /* hand */
     virtual void vfuncF4(int id, int x18, const char* x1C); /* 0xF4 func_00158F90 */ /* hand */
-    virtual void vfuncF8(const char* title, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */ /* func_00159130 */ /* hand */
-    virtual void vfuncFC(const char* title); /* 0xFC: func_00159590 without one (alch257) */ /* func_001592A0 */ /* hand */
+    virtual void printPoolStatistics(const char* title, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */ /* func_00159130 */ /* hand */
+    virtual void printStatistics(const char* title); /* 0xFC: func_00159590 without one (alch257) */ /* func_001592A0 */ /* hand */
     virtual ~igNamedPoolTable(); /* 0x100 0x153F90 (func_00136910 deletes the table after slot 0xA8) */ /* hand */
     igNamedPoolTable(); /* 0x153EF0 */ /* hand */
     static void* operator new(size_t size); /* 0x159510 igObject's operator new once the pools are ready, else malloc */ /* hand */
@@ -11495,7 +11495,7 @@ extern "C" void func_00136720(igArkCore* core) {
         if (pool) {
             igEventTracker* tracker = pool->getEventTracker();
             if (tracker) {
-                tracker->vfuncA8(D_004299B0);
+                tracker->writeFile(D_004299B0);
             }
         }
         func_001671A0(registry);
@@ -12125,7 +12125,7 @@ void igCallStackTable::vfunc74(int hashCapacity) {
 
 /* The base tracer cannot walk the stack: it returns its own list holding one zero word, an empty
    call stack. */
-unsigned int* igCallStackTracer::vfunc58(int x, int depth) {
+unsigned int* igCallStackTracer::getCallStack(int x, int depth) {
     setCount(1, sizeof(unsigned int));
     set(0, D_003F0000);
     return (unsigned int*)_data;
@@ -12148,7 +12148,7 @@ igResult igCallStackTracer::vfunc60(unsigned int key, char* name, char* buffer, 
     char file[0x100];
     int line;
     int x;
-    igResult result = vfunc64(key, symbol, 0xFF, &line, file, 0xFF, &x);
+    igResult result = findSymbol(key, symbol, 0xFF, &line, file, 0xFF, &x);
     vfunc68(key, symbol, line, file, x, name, buffer, size);
     return result;
 }
@@ -12163,7 +12163,7 @@ extern "C" const char D_004299F0[];
    from the symbol's start, the source file and the line (the last argument, printed by format
    letter l). Without a match it writes the address as hex text in place of the name and zeroes
    the rest. */
-igResult igCallStackTracer::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
+igResult igCallStackTracer::findSymbol(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igSymbolTable* table = D_00470908->_symbolTable;
     if (table != NULL && table->getSymbolCount()) {
         unsigned int start = 0;
@@ -12186,7 +12186,7 @@ igResult igCallStackTracer::vfunc64(unsigned int key, char* symbol, int symbolSi
     return D_0042B278;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__17igCallStackTracerFUiPciPiPciPi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", findSymbol__17igCallStackTracerFUiPciPiPciPi);
 #endif
 
 extern "C" char* D_00470930;
@@ -13626,13 +13626,13 @@ extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list) {
         return;
     }
     for (int i = 0; i < list->_count; i++) {
-        ((igContext**)list->_data)[i]->vfunc64(database);
+        ((igContext**)list->_data)[i]->fillDriverDatabase(database);
     }
 }
 
 /* Does nothing in the base context; derived contexts read their settings from the driver
    database. */
-void igContext::vfunc64(igDriverDatabase* database) {
+void igContext::fillDriverDatabase(igDriverDatabase* database) {
 }
 
 extern "C" void func_0013DD90(igDriverDatabase* database, igFile* file);
@@ -14543,7 +14543,7 @@ extern "C" const char* func_001452E0(igEventRecord* record, int i);
 
 /* Adds an event record to the tracker's record buffer when its type is switched on (a marker,
    type 13, also needs its marker type on); a switched-off type returns -1. */
-int igEventTracker::vfunc60(igEventRecord* record, int value) {
+int igEventTracker::addEventRecord(igEventRecord* record, int value) {
     unsigned int type = record->_type;
     if (!isEventTypeOn(type)) {
         return -1;
@@ -14621,7 +14621,7 @@ int igEventTracker::vfunc60(igEventRecord* record, int value) {
         file = func_0016C8A0(_sourceFileNames, s);
     }
     if (value != -1) {
-        unsigned int* trace = _callStackTracer->vfunc58(D_003F0010, value + 1);
+        unsigned int* trace = _callStackTracer->getCallStack(D_003F0010, value + 1);
         stack = _callStacks->vfunc64(trace);
         if (stack != -1) {
             flags |= 0x20;
@@ -14846,19 +14846,19 @@ int igEventTracker::vfunc60(igEventRecord* record, int value) {
         } else {
             copy._type = 7;
         }
-        vfunc60(&copy, value + 1);
+        addEventRecord(&copy, value + 1);
     }
     return offset;
 }
 #undef PUT_UNSIGNED
 #undef PUT_SIGNED
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__14igEventTrackerFP13igEventRecordi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", addEventRecord__14igEventTrackerFP13igEventRecordi);
 #endif
 
 /* Decodes the record at a byte offset of the record buffer into an igEventRecord; fails for a
    bad record. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__14igEventTrackerFiP13igEventRecord);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getEventRecord__14igEventTrackerFiP13igEventRecord);
 
 /* Reads the record type at a byte offset (a 7-bit varint with the high bit as continuation);
    fails for a type of 32 or more. */
@@ -14960,7 +14960,7 @@ void igEventTracker::vfunc78(int first, int last, int* count, int* typeCounts, i
         offset = vfunc80(offset);
     }
     do {
-        if (vfunc64(offset, &record) != D_0042B270) {
+        if (getEventRecord(offset, &record) != D_0042B270) {
             break;
         }
         type = record._type;
@@ -15018,7 +15018,7 @@ void igEventTracker::vfunc78(int first, int last, int* count, int* typeCounts, i
         if (at == -1) {
             continue;
         }
-        if (vfunc64(at, &record) == D_0042B278) {
+        if (getEventRecord(at, &record) == D_0042B278) {
             continue;
         }
         if (record._x04 < first || record._x04 > last) {
@@ -15048,7 +15048,7 @@ void igEventTracker::vfunc7C(int first, int last, const char* name, int* count6,
         offset = vfunc80(offset);
     }
     do {
-        if (vfunc64(offset, &record) != D_0042B270) {
+        if (getEventRecord(offset, &record) != D_0042B270) {
             break;
         }
         if (record._name && *record._name && !strcmp(record._name, name)) {
@@ -15126,7 +15126,7 @@ int igEventTracker::vfunc84() {
     int live = 0;
     for (i = 0; i < count; i++) {
         int offset = ((int*)_hashIndex->_data)[i];
-        if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
+        if (offset != -1 && getEventRecord(offset, &record) != D_0042B278) {
             int type = record.getType();
             if (record._type != 3 && type != 8 && type != 2 && type != 7) {
                 live++;
@@ -15145,7 +15145,7 @@ int igEventTracker::vfunc88(int* index) {
     igEventRecord record;
     for (; *index < count; (*index)++) {
         offset = ((int*)_hashIndex->_data)[*index];
-        if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
+        if (offset != -1 && getEventRecord(offset, &record) != D_0042B278) {
             int type = record.getType();
             if (record._type != 3 && type != 8 && type != 2 && type != 7) {
                 (*index)++;
@@ -15171,7 +15171,7 @@ void igEventTracker::vfunc8C(const char* name) {
     }
     for (i = 0; i < count; i++) {
         int offset = ((int*)_hashIndex->_data)[i];
-        if (offset != -1 && vfunc64(offset, &record) != D_0042B278 && record._type != 3) {
+        if (offset != -1 && getEventRecord(offset, &record) != D_0042B278 && record._type != 3) {
             if (!record._callStack) {
                 continue;
             }
@@ -15187,7 +15187,7 @@ void igEventTracker::vfunc8C(const char* name) {
                     record._type = 3;
                     record._x40 = 0;
                     record._x44 = 0;
-                    vfunc60(&record, -1);
+                    addEventRecord(&record, -1);
                 }
             }
         }
@@ -15317,14 +15317,14 @@ igResult igEventTracker::vfunc98(unsigned int key, char* symbol, int symbolSize,
     if (func_0014D3E0(_locations)) {
         result = _locations->vfunc64(key, symbol, symbolSize, line, file, fileSize, x);
         if (result == D_0042B278 && _callStackTracer->hasSymbols()) {
-            result = _callStackTracer->vfunc64(key, symbol, symbolSize, line, file, fileSize, x);
+            result = _callStackTracer->findSymbol(key, symbol, symbolSize, line, file, fileSize, x);
             _locations->vfunc6C(key, symbol, *line, file, *x);
             D_00470948++;
         } else {
             D_00470950++;
         }
     } else {
-        result = _callStackTracer->vfunc64(key, symbol, symbolSize, line, file, fileSize, x);
+        result = _callStackTracer->findSymbol(key, symbol, symbolSize, line, file, fileSize, x);
         D_00470948++;
     }
     D_00470940++;
@@ -15335,7 +15335,7 @@ igResult igEventTracker::vfunc98(unsigned int key, char* symbol, int symbolSize,
    the lock in 128-byte pieces. */
 void igEventTracker::vfunc9C(int offset) {
     igEventRecord record;
-    if (vfunc64(offset, &record) != D_0042B270) {
+    if (getEventRecord(offset, &record) != D_0042B270) {
         return;
     }
     vfunc90(&record, _formatBuffer, 0x2003);
@@ -15367,7 +15367,7 @@ void igEventTracker::vfuncA4() {
     igEventRecord record;
     for (i = 0; i < count; i++) {
         int offset = ((int*)_hashIndex->_data)[i];
-        if (offset != -1 && vfunc64(offset, &record) != D_0042B278) {
+        if (offset != -1 && getEventRecord(offset, &record) != D_0042B278) {
             int type = record.getType();
             if (record._type != 3 && type != 8 && type != 2 && type != 7) {
                 vfunc9C(offset);
@@ -15379,7 +15379,7 @@ void igEventTracker::vfuncA4() {
 extern "C" const char* D_003F0038;
 /* Saves the tracker to an IGB file of that name, with tracking paused (flag 2) meanwhile; slot
    0xAC runs first unless flag 4 is set. Returns the write's result. */
-igResult igEventTracker::vfuncA8(const char* name) {
+igResult igEventTracker::writeFile(const char* name) {
     bool locked = isFlagSet(2);
     igResult result;
     _flags |= 2;
@@ -19747,7 +19747,7 @@ void igMemoryPool::vfuncF8(igEventRecord* record, unsigned int mask, int depth) 
     if (mask == 0 || (mask & D_003F02B8) != 0) {
         igEventTracker* tracker = getEventTracker();
         if (tracker != NULL) {
-            tracker->vfunc60(record, depth + 1);
+            tracker->addEventRecord(record, depth + 1);
         }
     }
 }
@@ -20117,7 +20117,7 @@ extern "C" const char D_0042A358[]; /* "kIGMemoryPool" */
 extern "C" const char* D_003F02C0[];
 /* The record index for name, past a D_0042A340 (19 characters) or D_0042A358 (13) prefix:
    first by the records' names, then by the default handle names D_003F02C0; -1 if none. */
-int igNamedPoolTable::vfunc70(const char* name) {
+int igNamedPoolTable::getHandleIndex(const char* name) {
     int i;
     if (name != NULL && name[0] != 0) {
         if (strncmp(name, D_0042A340, 0x13) == 0) {
@@ -20160,7 +20160,7 @@ igResult igNamedPoolTable::vfunc78(igRegistry* registry, const char* section) {
     if (registry == NULL) {
         registry = D_00470908->_registry;
     }
-    igResult result = this->_contextInfo->vfunc5C(registry, section);
+    igResult result = this->_contextInfo->readFromRegistry(registry, section);
     if (result == D_0042B270) {
         result = this->vfunc84(this->_contextInfo, 1);
     }
@@ -20175,7 +20175,7 @@ igResult igNamedPoolTable::vfunc7C(igRegistry* registry, int section) {
     if (registry == NULL) {
         registry = D_00470908->_registry;
     }
-    igResult result = this->_contextInfo->vfunc60(registry, section);
+    igResult result = this->_contextInfo->readFromRegistry(registry, section);
     if (result == D_0042B270) {
         result = this->vfunc84(this->_contextInfo, 1);
     }
@@ -20221,7 +20221,7 @@ igResult igNamedPoolTable::vfunc84(igMemoryPoolContextInfo* info, int apply) {
     }
     for (i = 0; i < count; i++) {
         if ((item = func_001596D0(info, i)) != NULL) {
-            if (this->vfunc8C(this->vfunc70(item->_handleName._string), item, apply) == D_0042B278) {
+            if (this->vfunc8C(this->getHandleIndex(item->_handleName._string), item, apply) == D_0042B278) {
                 result = D_0042B278;
             }
         }
@@ -20481,7 +20481,7 @@ void igNamedPoolTable::vfuncB4() {
     }
     this->vfuncD0();
     if (D_00470908->_unknown73) {
-        this->vfuncFC(0);
+        this->printStatistics(0);
     }
     func_00152180(NULL);
     for (i = 39; i >= 0; i--) {
@@ -20552,7 +20552,7 @@ igResult igNamedPoolTable::vfuncB8(igRegistry* registry, const char* section) {
         record++;
     }
     if (registry && section && *section) {
-        this->_contextInfo->vfunc5C(registry, section);
+        this->_contextInfo->readFromRegistry(registry, section);
     }
     return D_0042B270;
 }
@@ -20813,7 +20813,7 @@ void igNamedPoolTable::vfuncD4() {
                         sprintf(name, D_0042A9F8, this->getPoolName(i));
                     }
                     if (ig_event_tracker_get_count(tracker)) {
-                        tracker->vfuncA8(name);
+                        tracker->writeFile(name);
                     }
                 }
             }
@@ -21049,7 +21049,7 @@ void igNamedPoolTable::vfuncF4(int id, int x18, const char* x1C) {
                 }
                 if (!seen && tracker && tracker->isEventTypeOn(13) && tracker->isMarkerTypeOn(id)) {
                     igEventRecord record(id, x18, x1C, NULL, NULL, NULL, NULL, NULL, 0);
-                    tracker->vfunc60(&record, -1);
+                    tracker->addEventRecord(&record, -1);
                 }
             }
         }
@@ -21063,7 +21063,7 @@ extern "C" char D_0042AA20[];
 /* igNamedPoolTable slot 0xF8: prints each record that holds pool under title (default
    D_0042AA00), the title alone when none does, then the pool's statistics and the first
    record's default name. */
-void igNamedPoolTable::vfuncF8(const char* title, igMemoryPool* pool) {
+void igNamedPoolTable::printPoolStatistics(const char* title, igMemoryPool* pool) {
     igMetaObject* meta;
     int i;
     int found = 0;
@@ -21103,7 +21103,7 @@ extern "C" char D_0042AA60[];
 
 /* igNamedPoolTable slot 0xFC: prints title (default D_0042AA60), then each record's pool once
    through slot 0xF8, then D_00429A10, and runs the OS services' slot 0x74. */
-void igNamedPoolTable::vfuncFC(const char* title) {
+void igNamedPoolTable::printStatistics(const char* title) {
     int i;
     int j;
     int seen;
@@ -21123,7 +21123,7 @@ void igNamedPoolTable::vfuncFC(const char* title) {
                 }
             }
             if (!seen) {
-                this->vfuncF8(0, pool);
+                this->printPoolStatistics(0, pool);
             }
         }
     }
@@ -21190,9 +21190,9 @@ void igNamedPoolTable::operator delete(void* block) {
    every record's pool when pool is NULL (slot 0xFC). */
 extern "C" void func_00159590(const char* title, igMemoryPool* pool) {
     if (pool) {
-        D_00470AC8->vfuncF8(title, pool);
+        D_00470AC8->printPoolStatistics(title, pool);
     } else {
-        D_00470AC8->vfuncFC(title);
+        D_00470AC8->printStatistics(title);
     }
 }
 
@@ -21308,8 +21308,8 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
 
 /* Reads the context info from the registry section called section (the default section's name
    when NULL or empty). The target keeps a counted string reference it never fills (released at
-   each return), as igMemoryPoolInfo::vfunc5C uses for the section name. */
-igResult igMemoryPoolContextInfo::vfunc5C(igRegistry* registry, const char* section) {
+   each return), as igMemoryPoolInfo::readFromRegistry uses for the section name. */
+igResult igMemoryPoolContextInfo::readFromRegistry(igRegistry* registry, const char* section) {
     igRef<igStringObj> name;
     if (!registry) {
         registry = D_00470908->_registry;
@@ -21324,7 +21324,7 @@ igResult igMemoryPoolContextInfo::vfunc5C(igRegistry* registry, const char* sect
     if (index == -1) {
         return D_0042B278;
     }
-    if (vfunc60(registry, index) == D_0042B270) {
+    if (readFromRegistry(registry, index) == D_0042B270) {
         return D_0042B270;
     }
     return D_0042B278;
@@ -21337,7 +21337,7 @@ extern "C" igMemoryPoolInfo* func_00159910(igMemoryPoolContextInfo* info, const 
 
 /* Reads each pool info named in the registry section (the default section when -1): a value
    names the info's own section, read through the info's slot 0x5C; a new info is added. */
-igResult igMemoryPoolContextInfo::vfunc60(igRegistry* registry, int section) {
+igResult igMemoryPoolContextInfo::readFromRegistry(igRegistry* registry, int section) {
     if (!registry) {
         registry = D_00470908->_registry;
     }
@@ -21370,7 +21370,7 @@ igResult igMemoryPoolContextInfo::vfunc60(igRegistry* registry, int section) {
             } else {
                 created = false;
             }
-            if (info->vfunc5C(registry, value->getString()) == D_0042B270) {
+            if (info->readFromRegistry(registry, value->getString()) == D_0042B270) {
                 if (!info->getName() || !*info->getName()) {
                     ig_named_object_set_name(info, key->getString());
                 }
@@ -21390,7 +21390,7 @@ igResult igMemoryPoolContextInfo::vfunc60(igRegistry* registry, int section) {
     return D_0042B270;
 }
 
-void igMemoryPoolContextInfo::vfunc64() {
+void igMemoryPoolContextInfo::print() {
     int count = func_001596C0(this);
     func_00164010(D_0042AA90, _name._string ? _name._string : D_0042F108);
     func_00164260();
@@ -21399,7 +21399,7 @@ void igMemoryPoolContextInfo::vfunc64() {
         if ((info = func_001596D0(this, i)) != NULL) {
             func_00164010(D_00429A10);
             func_00164260();
-            info->vfunc64();
+            info->print();
         }
     }
 }
@@ -21410,7 +21410,7 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
 /* Reads the pool info from the registry section called section; with no name, from the section
    the default section names under this info's name. Fails when the registry or a section is
    missing. */
-igResult igMemoryPoolInfo::vfunc5C(igRegistry* registry, const char* section) {
+igResult igMemoryPoolInfo::readFromRegistry(igRegistry* registry, const char* section) {
     int index = -1;
     igRef<igStringObj> name;
     if (!registry) {
@@ -21436,7 +21436,7 @@ igResult igMemoryPoolInfo::vfunc5C(igRegistry* registry, const char* section) {
             return D_0042B278;
         }
     }
-    if (vfunc60(registry, index) == D_0042B270) {
+    if (readFromRegistry(registry, index) == D_0042B270) {
         return D_0042B270;
     }
     return D_0042B278;
@@ -21465,7 +21465,7 @@ extern "C" const char* D_003F03D8;
 extern "C" const char* D_003F03E0;
 
 /* Reads each field from the registry section, keeping the current value as the default. */
-igResult igMemoryPoolInfo::vfunc60(igRegistry* registry, int section) {
+igResult igMemoryPoolInfo::readFromRegistry(igRegistry* registry, int section) {
     if (!registry) {
         registry = D_00470908->_registry;
     }
@@ -21508,7 +21508,7 @@ extern "C" char D_0042AD20[];
 extern "C" char D_0042AD40[];
 extern "C" char D_0042AD60[];
 /* Prints the info, one line per field (a string field without a value as D_00427ED0). */
-void igMemoryPoolInfo::vfunc64() {
+void igMemoryPoolInfo::print() {
     func_00164010(D_0042AB70, getName() ? getName() : D_00427ED0);
     func_00164260();
     func_00164010(D_0042AB90, _handleName._string ? _handleName._string : D_00427ED0);
@@ -24901,9 +24901,9 @@ extern "C" int func_00164A40(igQueueThreadArgs* args) {
     igResult (*handler)(void* item) = args->handler;
     func_0014F610(args);
     void* item;
-    queue->vfunc64(&item, true);
+    queue->remove(&item, true);
     while (handler(item) == D_0042B270) {
-        queue->vfunc64(&item, true);
+        queue->remove(&item, true);
     }
     return 0;
 }
@@ -24917,17 +24917,17 @@ extern "C" igThread* ig_queue_start_service_thread(igQueue* queue, igResult (*ha
     args->handler = handler;
     args->queue = queue;
     igThread* thread = igThread::instantiateFromPool(func_00160E30(queue));
-    thread->vfunc7C((void*)func_00164A40);
-    thread->vfunc84(args);
-    thread->vfunc94(stackSize);
+    thread->setFunction((void*)func_00164A40);
+    thread->setArg(args);
+    thread->setStackSize(stackSize);
     if (thread->vfunc70() == D_0042B270) {
         func_00161B00(queue->_serviceThreads, thread);
     }
     return thread;
 }
 
-igResult igThread::vfunc94(unsigned int stackSize) {
-    if (!vfunc78()) {
+igResult igThread::setStackSize(unsigned int stackSize) {
+    if (!isRunning()) {
         if (stackSize & 0xF) {
             return D_0042B278;
         }
@@ -24950,10 +24950,10 @@ extern "C" void func_00164CA0(igQueue* queue) {
     int i;
     for (i = 0; i < count; i++) {
         igThread* thread = ((igThread**)queue->_serviceThreads->_data)[i];
-        if (thread->vfunc78()) {
+        if (thread->isRunning()) {
             thread->vfuncA8();
         }
-        if (thread->vfunc78()) {
+        if (thread->isRunning()) {
             D_00470B30->getCurrentThread()->vfunc58(thread);
         }
         igObjectRef::release(thread);
@@ -26121,7 +26121,7 @@ extern "C" igDirectory* func_001689F0(igResource* resource, const char* name) {
         return func_00168D40(resource, file);
     }
     file->_loadedRefCount++;
-    resource->_loadQueue->vfunc60(file, true);
+    resource->_loadQueue->insert(file, true);
     return file;
 }
 #else
@@ -31729,25 +31729,25 @@ void igStandardQueue::construct() {
 
 /* Frees the ring buffer when it exists, then runs igQueue's slot 0x2C. */
 void igStandardQueue::destruct() {
-    if (vfunc5C()) {
-        vfunc58();
+    if (isCreated()) {
+        destroy();
     }
     igQueue::destruct();
 }
 
 /* Allocates the ring buffer of _capacity item pointers from the queue's pool. */
-void igStandardQueue::vfunc54() {
+void igStandardQueue::create() {
     _data = (void**)func_00160BA0(this, _capacity * sizeof(void*));
 }
 
 /* Frees the ring buffer. */
-void igStandardQueue::vfunc58() {
+void igStandardQueue::destroy() {
     func_00160D80(this, _data);
     _data = 0;
 }
 
 /* True once the ring buffer exists. */
-bool igStandardQueue::vfunc5C() {
+bool igStandardQueue::isCreated() {
     return _data != 0;
 }
 
@@ -31757,21 +31757,21 @@ extern "C" void func_001855F0(igStandardQueue* queue, unsigned int capacity);
    buffer grows (up to twice, within the maximum capacity) under the remove lock; past the
    maximum the call fails without wait, or keeps sleeping through the first listed thread's slot
    0x5C (argument 100000000) until there is room. */
-igResult igStandardQueue::vfunc60(void* item, bool wait) {
-    if (vfunc6C() && vfunc68() > _maxCapacity && !wait) {
+igResult igStandardQueue::insert(void* item, bool wait) {
+    if (isFull() && getCount() > _maxCapacity && !wait) {
         return D_0042B278;
     }
-    while (vfunc6C() && vfunc68() > _maxCapacity) {
+    while (isFull() && getCount() > _maxCapacity) {
         ((igThread**)D_00470B30->_threadList->_data)[0]->vfunc5C(100000000);
     }
     if (_insertLock->wait(wait) != D_0042B270) {
         return D_0042B278;
     }
-    if (vfunc6C()) {
+    if (isFull()) {
         if (_removeLock->wait(wait) != D_0042B270) {
             return D_0042B278;
         }
-        if (vfunc6C()) {
+        if (isFull()) {
             unsigned int size = _capacity * 2;
             func_001855F0(this, _maxCapacity < size ? _maxCapacity : size);
         }
@@ -31785,13 +31785,13 @@ igResult igStandardQueue::vfunc60(void* item, bool wait) {
 }
 
 /* True when the ring buffer is full. */
-bool igStandardQueue::vfunc6C() {
+bool igStandardQueue::isFull() {
     return _capacity == _queueSema->getCount();
 }
 
 /* Takes the item at the head: waits for (or, without wait, polls) the count semaphore, then
    reads it under the remove lock and moves the head on. */
-igResult igStandardQueue::vfunc64(void** item, bool wait) {
+igResult igStandardQueue::remove(void** item, bool wait) {
     if (_queueSema->wait(wait) != D_0042B270) {
         return D_0042B278;
     }
@@ -31805,7 +31805,7 @@ igResult igStandardQueue::vfunc64(void** item, bool wait) {
 }
 
 /* Returns the number of items queued (the count semaphore's count). */
-unsigned int igStandardQueue::vfunc68() {
+unsigned int igStandardQueue::getCount() {
     return _queueSema->getCount();
 }
 
@@ -31829,7 +31829,7 @@ extern "C" void func_001855F0(igStandardQueue* queue, unsigned int capacity) {
     }
     func_00160D80(queue, queue->_data);
     queue->_data = data;
-    queue->_insertElement = queue->vfunc68();
+    queue->_insertElement = queue->getCount();
     queue->_removeElement = 0;
     queue->_capacity = capacity;
 }
@@ -31837,7 +31837,7 @@ extern "C" void func_001855F0(igStandardQueue* queue, unsigned int capacity) {
 /* Sets the capacity: fails above the maximum or below the queued count; with a buffer, both
    locks are held while func_001855F0 resizes it. */
 igResult igStandardQueue::setCapacity(unsigned int capacity) {
-    if (capacity > _maxCapacity || capacity < vfunc68()) {
+    if (capacity > _maxCapacity || capacity < getCount()) {
         return D_0042B278;
     }
     if (!_data) {
@@ -31865,7 +31865,7 @@ igResult igStandardQueue::setMaxCapacity(unsigned int maxCapacity) {
         return D_0042B270;
     }
     _insertLock->wait(true);
-    if (maxCapacity < vfunc68()) {
+    if (maxCapacity < getCount()) {
         _insertLock->signal();
         return D_0042B278;
     }
@@ -32457,7 +32457,7 @@ extern "C" void func_00186C90() {
 
 /* igPsx2CallStackTracer slot 0x58: appends the one word D_003F06A8 to the tracer's list and
    returns the list's data; the arguments are not used. */
-unsigned int* igPsx2CallStackTracer::vfunc58(int x, int depth) {
+unsigned int* igPsx2CallStackTracer::getCallStack(int x, int depth) {
     int index = getCount();
     if (index < getCapacity()) {
         _count++;
@@ -34177,7 +34177,7 @@ igResult igPsx2Thread::vfunc70() {
     if (!_function) {
         return D_0042B278;
     }
-    if (vfunc78()) {
+    if (isRunning()) {
         return D_0042B278;
     }
     _isDeferred = true;
@@ -34195,7 +34195,7 @@ igResult igPsx2Thread::vfunc70() {
         _threadID = -1;
         return D_0042B278;
     }
-    if (_threadDoneSema->vfunc5C()) {
+    if (_threadDoneSema->isCreated()) {
         _threadDoneSema->destroy();
     }
     _threadDoneSema->create();
@@ -34208,7 +34208,7 @@ igResult igPsx2Thread::vfunc70() {
     return D_0042B270;
 }
 
-bool igPsx2Thread::vfunc78() {
+bool igPsx2Thread::isRunning() {
     bool running = false;
     if (_threadID != -1 && (ReferThreadStatus(_threadID, NULL) & 0xF)) {
         running = true;
@@ -34219,7 +34219,7 @@ bool igPsx2Thread::vfunc78() {
 /* Stops a running thread through slot 0xA8; fails for the master thread or a thread that is not
    running. */
 igResult igPsx2Thread::vfunc74() {
-    if (!_isMaster && vfunc78()) {
+    if (!_isMaster && isRunning()) {
         return vfuncA8();
     }
     return D_0042B278;
@@ -34227,7 +34227,7 @@ igResult igPsx2Thread::vfunc74() {
 
 /* Join: waits on _threadDoneSema and hands back the thread's result. */
 igResult igPsx2Thread::vfunc9C(bool wait, void** result) {
-    if (!_threadDoneSema->vfunc5C()) {
+    if (!_threadDoneSema->isCreated()) {
         return D_0042B278;
     }
     igResult status = _threadDoneSema->wait(wait);
@@ -34394,8 +34394,8 @@ void* igThread::getArg() {
 
 /* Sets a caller-owned stack (16-byte aligned) unless the thread is running; frees the old
    stack when the thread allocated it. */
-igResult igThread::vfunc8C(void* stack, unsigned int stackSize) {
-    if (!vfunc78()) {
+igResult igThread::setStack(void* stack, unsigned int stackSize) {
+    if (!isRunning()) {
         if ((unsigned int)stack & 0xF) {
             return D_0042B278;
         }
@@ -34441,13 +34441,13 @@ igMetaObject* igPsx2Semaphore::getMeta() {
 }
 
 /* True once the kernel semaphore exists. */
-bool igPsx2Semaphore::vfunc5C() {
+bool igPsx2Semaphore::isCreated() {
     return _semaID != -1;
 }
 
 /* Deletes the kernel semaphore when it exists, then runs igObject's slot 0x2C. */
 void igPsx2Semaphore::destruct() {
-    if (vfunc5C()) {
+    if (isCreated()) {
         destroy();
     }
     igObject::destruct();

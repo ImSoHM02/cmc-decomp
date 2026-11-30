@@ -4777,8 +4777,8 @@ extern "C" void func_0010F340(igMetaObject* meta) {
 
 /* Slot 0x54: makes the default attribute of a class and unit through slot 0x58 and returns the
    attribute pool's shared copy of it. */
-igRef<igAttr> igAttrDefaultManager::vfunc54(igMetaObject* meta, int unitID) {
-    igRef<igAttr> attr = vfunc58(meta, unitID);
+igRef<igAttr> igAttrDefaultManager::getDefaultAttr(igMetaObject* meta, int unitID) {
+    igRef<igAttr> attr = createDefaultAttr(meta, unitID);
     igRef<igAttr> result = func_0010F4F0(func_0010FB20(), attr);
     return result;
 }
@@ -5227,7 +5227,7 @@ void igFogStateAttr::setEnabled(bool enabled) {
 
 /* Slot 0x58: checks the class derives from igAttr and returns a new attribute of it (0x15D2C0);
    the unit is not used. */
-igRef<igAttr> igGenericAttrDefaultManager::vfunc58(igMetaObject* meta, int unitID) {
+igRef<igAttr> igGenericAttrDefaultManager::createDefaultAttr(igMetaObject* meta, int unitID) {
     func_0015DE80(meta, igAttr::_Meta);
     igObjectRef object = func_0015D2C0(meta);
     return (igAttr*)object._ptr;
@@ -6087,33 +6087,33 @@ void igMaterialAttr::setEmission(const igVec4f& color) {
 
 /* Slot 0x58 (apply): sets the material's ambient, diffuse, specular, emission and shininess. */
 void igMaterialAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1B4(_ambient, _diffuse, _specular, _emission, _shininess);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setMaterial(_ambient, _diffuse, _specular, _emission, _shininess);
 }
 
 /* Slot 0x60 (readFromContext): reads the four material colours and the shininess back through the
    clamping setters. */
 void igMaterialAttr::readFromContext(igVisualContext* context) {
     igVec4f color;
-    context->vfunc1A0(color);
+    context->getMaterialAmbient(color);
     setAmbient(color);
-    context->vfunc190(color);
+    context->getMaterialDiffuse(color);
     setDiffuse(color);
-    context->vfunc1A8(color);
+    context->getMaterialSpecular(color);
     setSpecular(color);
-    context->vfunc198(color);
+    context->getMaterialEmission(color);
     setEmission(color);
-    setShininess(context->vfunc180());
+    setShininess(context->getMaterialShininess());
 }
 
 /* Slot 0x58 (apply): hands `_mode` to the visual context (igPsx2VisualContext's setters, called
    directly). */
 void igMaterialModeAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc184(_mode);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setMaterialMode(_mode);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back into `_mode`. */
 void igMaterialModeAttr::readFromContext(igVisualContext* context) {
-    _mode = context->vfunc188();
+    _mode = context->getMaterialMode();
 }
 
 /* Slot 0x58 (apply): sets the matrix optimisation flag (0x1BD340). */
@@ -7106,7 +7106,7 @@ void igViewportAttr::readFromContext(igVisualContext* context) {
 
 /* Slot 0x58: makes an attribute of the class for the unit and fills it from the visual context's
    current state (slot 0x60); NULL without a class or a context. */
-igRef<igAttr> igVisualContextAttrDefaultManager::vfunc58(igMetaObject* meta, int unitID) {
+igRef<igAttr> igVisualContextAttrDefaultManager::createDefaultAttr(igMetaObject* meta, int unitID) {
     if (!meta || !_visualContext) {
         return NULL;
     }
@@ -7765,8 +7765,8 @@ igMetaObject* igDataList::getStaticMeta() {
 }
 
 /* Slot 0x84: sets `_arg` unless the thread runs (slot 0x78); fails when it does. */
-igResult igThread::vfunc84(void* arg) {
-    if (!vfunc78()) {
+igResult igThread::setArg(void* arg) {
+    if (!isRunning()) {
         _arg = arg;
         return D_0042B270;
     }
@@ -7774,8 +7774,8 @@ igResult igThread::vfunc84(void* arg) {
 }
 
 /* Slot 0x7C: sets `_function` unless the thread runs (slot 0x78); fails when it does. */
-igResult igThread::vfunc7C(void* function) {
-    if (!vfunc78()) {
+igResult igThread::setFunction(void* function) {
+    if (!isRunning()) {
         _function = function;
         return D_0042B270;
     }
