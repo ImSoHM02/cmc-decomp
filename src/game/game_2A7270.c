@@ -270,7 +270,7 @@ u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
 
 /* Window reshape callback (app_init installs it): keeps the new width and height in g_view_input
  * and gives them to the trackball (trackball_set_size). */
-void app_on_reshape(s32 arg0, s32 width, s32 height) {
+void app_on_reshape(s32, s32 width, s32 height) {
     ViewInput *mgr = g_view_input;
 
     mgr->width = width;
@@ -296,7 +296,7 @@ void app_on_key_up(s32 arg0, s32 key) {
 
 /* Pointer-press callback: button 0 starts a trackball drag, button 1 a vertical drag that turns
  * the value at 0x5C (handbook 3.4). */
-void app_on_mouse_press(s32 arg0, UnkEvent *event, s32 mode) {
+void app_on_mouse_press(s32, UnkEvent *event, s32 mode) {
     s32 x = event->x;
     s32 y = event->y;
     ViewInput *mgr = g_view_input;
@@ -317,7 +317,7 @@ void app_on_mouse_press(s32 arg0, UnkEvent *event, s32 mode) {
 }
 
 /* Pointer-release callback: ends the drag that app_on_mouse_press started. */
-void app_on_mouse_release(s32 arg0, UnkEvent *event, s32 mode) {
+void app_on_mouse_release(s32, UnkEvent *event, s32 mode) {
     s32 x = event->x;
     s32 y = event->y;
     ViewInput *mgr = g_view_input;
@@ -378,7 +378,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", app_on_mouse_move);
 
 /* Stick moved: stick 0 sets g_view_input's x and y values (0x64, 0x68) outside a 0.25 dead
  * zone, stick 1 its turn speed (0x60) from y scaled by 0x6C; inside the dead zone they are 0. */
-extern "C" void app_on_stick(s32 arg0, UnkStickDevice *device, u16 stick, f32 x, f32 y) {
+extern "C" void app_on_stick(s32, UnkStickDevice *device, u16 stick, f32 x, f32 y) {
     ViewInput *mgr;
 
     device->unk78();
