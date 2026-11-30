@@ -150,10 +150,10 @@ public:
     virtual int vfunc1E4() = 0; /* 0x1E4 */ /* hand */
     virtual void vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e) = 0; /* 0x1E8 */ /* hand */
     virtual void vfunc1EC() = 0; /* 0x1EC placeholder, pure (0 in the vtable) */ /* hand */
-    virtual bool vfunc1F0(int texture, int arg2) = 0; /* 0x1F0 binds a texture; true on success */ /* hand */
-    virtual void vfunc1F4(int texture) = 0; /* 0x1F4 */ /* hand */
+    virtual bool vfunc1F0(int texture, int arg2) = 0; /* 0x1F0 bindTexture: binds texture slot texture to texture unit arg2 (texture -1 unbinds the unit); true on success */ /* hand */
+    virtual void vfunc1F4(int texture) = 0; /* 0x1F4 bindTexture: the bind on unit 0 */ /* hand */
     virtual int getCurrentTex() = 0; /* 0x1F8 */ /* hand */
-    virtual void vfunc1FC(int texId) = 0; /* 0x1FC placeholder, pure (0 in the vtable) */ /* hand */
+    virtual void vfunc1FC(int texId) = 0; /* 0x1FC unloadTexture: frees the texture's VRAM and CLUT blocks (igTextureUnloadAttr), pure (0 in the vtable) */ /* hand */
     virtual void freeTexture(int texture) = 0; /* 0x200 */ /* hand */
     virtual bool loadTexture(int texture, igImage* image) = 0; /* 0x204 */ /* hand */
     virtual bool vfunc208(int texture, igImage* image, int level) = 0; /* 0x208 */ /* hand */
@@ -220,7 +220,7 @@ public:
     virtual void beginRenderList(int list) = 0; /* 0x2FC beginRenderList: what is drawn next is recorded into render list list */ /* hand */
     virtual bool endRenderList() = 0; /* 0x300 endRenderList: stops the recording; true when it had no errors */ /* hand */
     virtual bool drawRenderList(int handle) = 0; /* 0x304 drawRenderList, pure (0 in the vtable): sends the recorded packets of render list handle */ /* hand */
-    virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 (0x1AEE00); signature from 1027D0's calls of the Psx2 override */ /* hand */
+    virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 setBlendMatrices: stores _blendMatricesCount and _blendMatrices and rebuilds their inverse transposes (0x1AEE00); signature from 1027D0's calls of the Psx2 override */ /* hand */
     virtual int getBlendMatricesCount(); /* 0x30C */ /* hand */
     virtual void setMatrixStackDepth(int matrix, int depth) = 0; /* 0x310 setMatrixStackDepth (hand): grows matrix stack matrix to hold depth matrices, pure (0 in the vtable) */ /* hand: signature */
     virtual int getMatrixStackDepth(int matrix) = 0; /* 0x314 getMatrixStackDepth (hand): the capacity of matrix stack matrix, pure (0 in the vtable) */ /* hand: signature */
