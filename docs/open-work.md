@@ -51,8 +51,8 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00205030` 1600 B, commented; alch1ddc, alch1ddc_large, aread9; handoff/aread9.md:9
 - `func_00203400` 1368 B, 100.0%; alch212, alch1ddc, alch1ddc_large, alchnear1, tagref2; handoff/tagref2.md:6
 - `vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject` 1324 B, 99.9%; alch14, sig15; handoff/sig15.md:18
-- `func_002253A0` 1296 B; alch210, alch1ddc, alch1ddc_large, ruling alch468; docs/contributing.md:793
-- `func_00201FF0` 1296 B, 97.8%; alch1ddc, alch1ddc_large, ruling alch468; docs/contributing.md:793
+- `func_002253A0` 1296 B; alch210, alch1ddc, alch1ddc_large, ruling alch468; docs/contributing.md:816
+- `func_00201FF0` 1296 B, 97.8%; alch1ddc, alch1ddc_large, ruling alch468; docs/contributing.md:816
 - `func_0020C600` 1284 B, 99.8%; alch1ddc, alchnear1; handoff/alchnear1.md:23
 - `func_0020EA50` 1256 B, 97.2%; alch1ddc, rename42; handoff/rename42.md:23
 - `func_00228840` 1208 B, commented; aread9; handoff/aread9.md:9
@@ -61,24 +61,24 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00209FF0` 1172 B, 97.5%; colour, rename38, rename39; handoff/rename39.md:27
 - `func_002132F0` 1040 B, commented; aread9, aread13; handoff/aread13.md:8
 - `func_002211F0` 1028 B, 94.0%; rename37; handoff/rename37.md:23
-- `func_0020A490` 880 B, 99.2%; ruling alch368; docs/contributing.md:591
+- `func_0020A490` 880 B, 99.2%; ruling alch368; docs/contributing.md:614
 - `func_0022D270` 848 B; alch1ddc_large; handoff/alch1ddc_large.md:31
 - `func_00220EE0` 772 B, 99.5%; alch241; handoff/alch241.md:26
-- `func_00212EC0` 720 B, commented; aread9, ruling alch348; docs/contributing.md:564
-- `func_0022A750` 712 B, commented; aread9, aread13, ruling alch348; docs/contributing.md:564
-- `func_00207370` 664 B; alch198, alch201, ruling alch348; docs/contributing.md:564
+- `func_00212EC0` 720 B, commented; aread9, ruling alch348; docs/contributing.md:587
+- `func_0022A750` 712 B, commented; aread9, aread13, ruling alch348; docs/contributing.md:587
+- `func_00207370` 664 B; alch198, alch201, ruling alch348; docs/contributing.md:587
 - `func_00202500` 588 B; alch1ddc_large; handoff/alch1ddc_large.md:31
 - `func_00209DE0` 528 B, commented; aread9; handoff/aread9.md:9
 - `func_00200C80` 484 B, 95.2%, commented; alch206, alch207, alch208, alch210, alch212, alch214; handoff/alch214.md:30
 - `func_00222F90` 448 B, commented; aread9; handoff/aread9.md:9
-- `func_00208140` 384 B, 98.9%; ruling nulldef5; docs/contributing.md:565
+- `func_00208140` 384 B, 98.9%; ruling nulldef5; docs/contributing.md:588
 - `func_002277B0` 368 B, commented; aread9; handoff/aread9.md:9
 - `func_0020B1A0` 364 B, 98.1%; alch1ddc; handoff/alch1ddc.md:32
 - `func_00213190` 352 B, commented; aread9; handoff/aread9.md:9
-- `func_0020FE20` 308 B, 76.5%; ruling alch443; docs/contributing.md:763
-- `func_001FE5F0` 300 B, 98.5%; ruling alch443; docs/contributing.md:763
+- `func_0020FE20` 308 B, 76.5%; ruling alch443; docs/contributing.md:786
+- `func_001FE5F0` 300 B, 98.5%; ruling alch443; docs/contributing.md:786
 - `func_0021D1D0` 276 B, 99.2%; alch206, alch207, alch208, alch210, alch212, alch214; handoff/alch214.md:30
-- `func_00228DB0` 276 B, 96.7%; ruling alch459; docs/contributing.md:781
+- `func_00228DB0` 276 B, 96.7%; ruling alch459; docs/contributing.md:804
 - `func_0020DF70` 244 B, commented; aread9; handoff/aread9.md:9
 - `func_00201D50` 216 B, 99.4%; stackalch1, stackalch2, tagref2; handoff/tagref2.md:5
 - `func_001FC970` 200 B, 98.0%; alch206, alch207, alch208, alch210; handoff/alch210.md:28
@@ -98,7 +98,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `vfunc60__14igEventTrackerFP13igEventRecordi` 4372 B, 99.4%; rename40, rename41; handoff/rename41.md:20
 - `func_00177130` 3504 B; aread12; handoff/aread12.md:7
 - `func_0016FEC0` 3468 B; aread12; handoff/aread12.md:7
-- `func_00148F10` 2952 B; aread12, ruling alch410; docs/contributing.md:664
+- `func_00148F10` 2952 B; aread12, ruling alch410; docs/contributing.md:687
 - `vfuncCC__16igNamedPoolTableFv` 2416 B, commented; alch1169lo; handoff/alch1169lo.md:22
 - `vfuncB0__16igNamedPoolTableFv` 2120 B, commented; alch1169lo; handoff/alch1169lo.md:21
 - `vfuncC4__16igNamedPoolTableFii` 1732 B, commented; alch1169lo, sig22, sig23; handoff/sig23.md:26
@@ -108,7 +108,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_0016E4E0` 1260 B, 98.4%; sig23; handoff/sig23.md:26
 - `ig_arena_memory_pool_check_heap_block` 1032 B; namefill4; handoff/namefill4.md:7
 - `func_0014AD20` 968 B, 99.0%; alch14, dslot1, nulldef; handoff/nulldef.md:29
-- `func_0015E830` 964 B; aread12, ctor9, ruling twins1; docs/contributing.md:202
+- `func_0015E830` 964 B; aread12, ctor9, ruling twins1; docs/contributing.md:225
 - `func_00189B90` 916 B, 99.9%; alchnear1; handoff/alchnear1.md:21
 - `func_00167610` 868 B, 97.5%; alch252, aread12, nulldef; handoff/nulldef.md:27
 - `func_001689F0` 844 B, 99.1%; alch252, aread12; handoff/aread12.md:7
@@ -126,34 +126,34 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00185BA0` 448 B; aread12; handoff/aread12.md:7
 - `func_0015DCC0` 444 B, 98.1%; aread10; handoff/aread10.md:7
 - `func_0016C120` 340 B, 96.2%; aread12; handoff/aread12.md:7
-- `__dt__24igDriverDatabaseSettingsFv` 328 B; ruling alch448; docs/contributing.md:770
+- `__dt__24igDriverDatabaseSettingsFv` 328 B; ruling alch448; docs/contributing.md:793
 - `func_0015D620` 300 B, commented; aread10; handoff/aread10.md:7
-- `func_0015E3E0` 296 B, 95.5%; aread10, ruling alch455; docs/contributing.md:779
-- `func_00152580` 292 B, 99.2%; ruling alch455; docs/contributing.md:779
+- `func_0015E3E0` 296 B, 95.5%; aread10, ruling alch455; docs/contributing.md:802
+- `func_00152580` 292 B, 99.2%; ruling alch455; docs/contributing.md:802
 - `vfuncA8__16igNamedPoolTableFv` 288 B, commented; alch1169lo; handoff/alch1169lo.md:21
-- `func_00186160` 288 B, 99.2%; ruling alch453; docs/contributing.md:776
+- `func_00186160` 288 B, 99.2%; ruling alch453; docs/contributing.md:799
 - `func_0013B210` 256 B, commented; aread10; handoff/aread10.md:7
 - `func_00161CD0` 248 B, commented; aread10, gamefree3; handoff/gamefree3.md:12
-- `func_00168570` 248 B, commented; ruling sig13; docs/contributing.md:354
+- `func_00168570` 248 B, commented; ruling sig13; docs/contributing.md:377
 - `ig_object_release` 240 B; avname1; handoff/avname1.md:13
 - `vfunc60__16igCallStackTableFPUi` 236 B, 86.1%; sig22, sig23; handoff/sig23.md:29
 - `func_0013A500` 232 B, commented; alch241; handoff/alch241.md:27
-- `func_0013DB20` 232 B, commented; alch1169lower, aread10, ruling alch457; docs/contributing.md:782
+- `func_0013DB20` 232 B, commented; alch1169lower, aread10, ruling alch457; docs/contributing.md:805
 - `func_0014CC20` 232 B, 99.7%; alch1169lower; handoff/alch1169lower.md:20
-- `func_0015B640` 228 B; alch191, fold8, sig31, sig32, ruling alch457; docs/contributing.md:782
+- `func_0015B640` 228 B; alch191, fold8, sig31, sig32, ruling alch457; docs/contributing.md:805
 - `func_0013B360` 228 B, commented; aread10; handoff/aread10.md:7
 - `func_0013DF90` 220 B, commented; aread10; handoff/aread10.md:7
 - `func_0013A800` 220 B, commented; reread2; handoff/reread2.md:6
 - `func_00145DC0` 204 B; alch11, aread12; handoff/aread12.md:7
-- `func_0016C7D0` 204 B, commented; ruling rename23; docs/contributing.md:489
+- `func_0016C7D0` 204 B, commented; ruling rename23; docs/contributing.md:512
 - `func_0013DD90` 184 B, commented; aread10; handoff/aread10.md:7
-- `func_0013F490` 180 B, commented; alch1169lower, aread10, ruling alch457; docs/contributing.md:782
+- `func_0013F490` 180 B, commented; alch1169lower, aread10, ruling alch457; docs/contributing.md:805
 - `func_0013DE50` 176 B, commented; aread10; handoff/aread10.md:7
 - `func_00162460` 176 B, commented; aread10; handoff/aread10.md:7
 - `func_0015E780` 168 B, commented; aread12; handoff/aread12.md:7
 - `func_00167CB0` 104 B, commented; alch239; handoff/alch239.md:22
 - `func_00162050` 100 B, commented; aread10; handoff/aread10.md:7
-- `ig_object_is_of_type` 84 B; ruling alch308; docs/contributing.md:510
+- `ig_object_is_of_type` 84 B; ruling alch308; docs/contributing.md:533
 - `func_00185940` 76 B, commented; names1; handoff/names1.md:5
 - `func_0013F440` 72 B, commented; aread10; handoff/aread10.md:7
 - `func_0015C780` 72 B, commented; aread10; handoff/aread10.md:7
@@ -161,10 +161,10 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
 
 ### alchemy/alchemy_1911B0 (26, 21744 bytes)
-- `func_001C1120` 5256 B, commented; aread11, ruling rename46; docs/contributing.md:799
+- `func_001C1120` 5256 B, commented; aread11, ruling rename46; docs/contributing.md:822
 - `vfuncEC__20igVertexArray2HelperFiibii` 3944 B, 99.2%; rename40; handoff/rename40.md:20
 - `vfunc90__7igImageFP7igImageb` 1908 B, commented; alch19; handoff/alch19.md:15
-- `func_001A0950` 1800 B, 99.3%; alch279, ruling alch379; docs/contributing.md:607
+- `func_001A0950` 1800 B, 99.3%; alch279, ruling alch379; docs/contributing.md:630
 - `func_001A2F10` 1124 B, 99.8%; alchnear1; handoff/alchnear1.md:24
 - `func_001C8800` 1060 B, 100.0%; alch19, alchnear1, kdlead1, kdlead2, sig26; handoff/sig26.md:21
 - `func_001C3E40` 1012 B, 99.9%; alch19, alchnear1; handoff/alchnear1.md:22
@@ -197,22 +197,22 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `intnode_delete_tail` 192 B; cdraft2; handoff/cdraft2.md:6
 
 ### game/game_38C400 (4, 9672 bytes)
-- `actor_can_use_card_effect` 6008 B; ruling bigname1; docs/contributing.md:966
+- `actor_can_use_card_effect` 6008 B; ruling bigname1; docs/contributing.md:989
 - `actor_cell_marker_update` 2664 B, 85.0%; worldh3; handoff/worldh3.md:12
 - `battle_strength_share` 712 B; bigname14; handoff/bigname14.md:15
 - `battle_side_items_value` 288 B, 93.5%; typename7; handoff/typename7.md:10
 
 ### game/game_3BC880 (5, 8788 bytes)
 - `func_003C45C0` 3336 B, commented; bigname4, bigname5, bigname6, bigname7, bigname11, bigname16, read10, read13, read43; handoff/read43.md:10
-- `ai_add_effect_moves` 2804 B; ruling bigname1; docs/contributing.md:966
+- `ai_add_effect_moves` 2804 B; ruling bigname1; docs/contributing.md:989
 - `func_003C6F30` 1752 B, commented; bigname6, bigname9, bigname10, bigname11, bigname16, read43; handoff/read43.md:13
-- `ai_crit16_value` 480 B, 85.5%; ruling read10; docs/contributing.md:915
+- `ai_crit16_value` 480 B, 85.5%; ruling read10; docs/contributing.md:938
 - `ai_select_actors` 416 B, 80.0%; cdraft7, cdraft8, cdraft9; handoff/cdraft9.md:7
 
 ### game/game_32E630 (7, 7336 bytes)
 - `scene_build` 3432 B; bigname2, read25; handoff/read25.md:7
 - `stage_entry_update` 1460 B; bigname8; handoff/bigname8.md:11
-- `update__9AnimTrackFv` 1204 B; ruling bigname11; docs/contributing.md:1008
+- `update__9AnimTrackFv` 1204 B; ruling bigname11; docs/contributing.md:1031
 - `timed_track_update` 740 B; muldi1; handoff/muldi1.md:5
 - `func_00333900` 216 B, 98.3%; game33; handoff/game33.md:19
 - `clip_start` 200 B; cdraft2, cdraft3; handoff/cdraft3.md:6
@@ -220,12 +220,12 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 
 ### game/game_3AC190 (4, 7320 bytes)
 - `board_marker_step` 3048 B; worldh3; handoff/worldh3.md:4
-- `ray_probe_test_geometry` 2404 B; bigname4, ruling bigname6; docs/contributing.md:988
+- `ray_probe_test_geometry` 2404 B; bigname4, ruling bigname6; docs/contributing.md:1011
 - `geom_tri_push_sphere` 1620 B; bigname5; handoff/bigname5.md:9
 - `script_op_424610_9` 248 B, 77.1%, commented; game20; handoff/game20.md:6
 
 ### alchemy/alchemy_246400 (2, 7312 bytes)
-- `func_0024A720` 6840 B, commented; ruling ps2l5; docs/contributing.md:628
+- `func_0024A720` 6840 B, commented; ruling ps2l5; docs/contributing.md:651
 - `func_0024D4D0` 472 B, commented; sig25, sig26; handoff/sig26.md:25
 
 ### alchemy/alchemy_1C9820 (13, 6516 bytes)
@@ -247,7 +247,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_two_player_setup_menu` 4052 B; bigname2, bigname3; handoff/bigname3.md:12
 - `script_op_attack_pair_place` 1140 B; bigname11; handoff/bigname11.md:15
 - `script_op_part_list_build` 784 B, 98.0%; typename7; handoff/typename7.md:10
-- `script_op_side_pick_part` 304 B, 77.8%; ruling fold20; docs/contributing.md:997
+- `script_op_side_pick_part` 304 B, 77.8%; ruling fold20; docs/contributing.md:1020
 
 ### game/game_2D2310 (5, 5556 bytes)
 - `script_op_parts_reset_starting_set` 2232 B; bigname5; handoff/bigname5.md:13
@@ -269,7 +269,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00357A50` 412 B, 95.5%, commented; game22, nearmiss7; handoff/nearmiss7.md:22
 
 ### game/game_378090 (2, 3056 bytes)
-- `script_op_4171B0_7` 1876 B, commented; bigname5, bigname6, bigname7, bigname11, bigname12, bigname13, bigname14, bigname15, bigname16, game21, gamebig12, read33, ruling bigname6; docs/contributing.md:988
+- `script_op_4171B0_7` 1876 B, commented; bigname5, bigname6, bigname7, bigname11, bigname12, bigname13, bigname14, bigname15, bigname16, game21, gamebig12, read33, ruling bigname6; docs/contributing.md:1011
 - `battle_side_move_cursor` 1180 B; bigname11, read33; handoff/read33.md:6
 
 ### game/game_2CB350 (2, 2776 bytes)
@@ -301,7 +301,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_4243C0_36` 156 B, 94.6%; game41, gametwin2, nearmiss8; handoff/nearmiss8.md:17
 
 ### game/game_2A7270 (6, 2384 bytes)
-- `pad_select` 988 B; ruling bigname12; docs/contributing.md:1033
+- `pad_select` 988 B; ruling bigname12; docs/contributing.md:1056
 - `func_002A8B30` 504 B, commented; cdraft11, read3; handoff/read3.md:7
 - `func_002A9CD0` 324 B, 96.6%; gamefree7, gamefree9; handoff/gamefree9.md:16
 - `func_002AA630` 280 B, commented; cdraft1; handoff/cdraft1.md:7
@@ -309,12 +309,12 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_002AA810` 52 B, commented; cdraft1, game37, game38, game39, read3; handoff/read3.md:7
 
 ### game/game_385700 (3, 2012 bytes)
-- `script_op_element_choice_apply` 1060 B; ruling bigname12; docs/contributing.md:1033
+- `script_op_element_choice_apply` 1060 B; ruling bigname12; docs/contributing.md:1056
 - `script_op_shop_toggle_sell` 712 B, 93.4%; typename7; handoff/typename7.md:10
 - `script_op_4594B0_62` 240 B, 96.7%; read35; handoff/read35.md:7
 
 ### game/game_2BFB00 (3, 1952 bytes)
-- `script_op_camera_points_split` 1516 B; ruling bigname11; docs/contributing.md:1008
+- `script_op_camera_points_split` 1516 B; ruling bigname11; docs/contributing.md:1031
 - `script_op_415300_41` 228 B, 57.8%; game31, game32, refit33; handoff/refit33.md:16
 - `script_op_415300_40` 208 B, 36.3%; game31, game32, refit33; handoff/refit33.md:16
 
@@ -373,8 +373,8 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### cw/runtime (5, 656 bytes)
 - `__construct_array` 292 B, 99.6%; cdraft1, cdraft20, ctor1, ctor7; handoff/ctor7.md:20
 - `__destroy_arr` 108 B, 92.6%; ctor5, ctor7, game40, game63, gamefree3; handoff/gamefree3.md:18
-- `func_001005F0` 96 B, 100.0%; ruling alch123; docs/contributing.md:327
-- `func_00101370` 96 B, 100.0%; ruling alch123; docs/contributing.md:327
+- `func_001005F0` 96 B, 100.0%; ruling alch123; docs/contributing.md:350
+- `func_00101370` 96 B, 100.0%; ruling alch123; docs/contributing.md:350
 - `__dl__FPv` 64 B, 37.5%; names1; handoff/names1.md:4
 
 ### game/game_3D6B00 (2, 652 bytes)
@@ -435,15 +435,15 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `flag_get_number` 144 B, 65.7%; read3; handoff/read3.md:6
 
 ### data labels (107, 0 bytes)
-- `D_0042B278` 0 B; alch190, rename34, sinit3, ruling rename23, ruling alch457; docs/contributing.md:782
-- `D_0042B270` 0 B; alch202, sinit3, ruling rename23, ruling alch457; docs/contributing.md:782
+- `D_0042B278` 0 B; alch190, rename34, sinit3, ruling rename23, ruling alch457; docs/contributing.md:805
+- `D_0042B270` 0 B; alch202, sinit3, ruling rename23, ruling alch457; docs/contributing.md:805
 - `D_00473000` 0 B; alch212, alch214; handoff/alch214.md:29
-- `D_00473CA8` 0 B; alch241, ruling alch465; docs/contributing.md:789
+- `D_00473CA8` 0 B; alch241, ruling alch465; docs/contributing.md:812
 - `D_00473DF0` 0 B; alch1ddc; handoff/alch1ddc.md:30
 - `D_005051C0` 0 B; bigname2; handoff/bigname2.md:14
-- `D_0049D6BA` 0 B; bigname7, bigname8, bigname9, ruling alch123; docs/contributing.md:327
+- `D_0049D6BA` 0 B; bigname7, bigname8, bigname9, ruling alch123; docs/contributing.md:350
 - `D_0049D6BB` 0 B; bigname8, bigname9; handoff/bigname9.md:12
-- `D_0049D6A8` 0 B; bigname9, read26, ruling game16; docs/contributing.md:223
+- `D_0049D6A8` 0 B; bigname9, read26, ruling game16; docs/contributing.md:246
 - `D_00424500` 0 B; bigname15, bigname16; handoff/bigname16.md:11
 - `D_00424160` 0 B; bigname15; handoff/bigname15.md:12
 - `D_004934E5` 0 B; bigname16; handoff/bigname16.md:9
@@ -451,13 +451,13 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_004906A8` 0 B; fold17, gamebig7, read46, types6; handoff/types6.md:21
 - `D_0048FF6A` 0 B; fold17; handoff/fold17.md:18
 - `D_00470B30` 0 B; game37, sig30, sig31, sig32; handoff/sig32.md:17
-- `D_0041AB90` 0 B; game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/contributing.md:966
+- `D_0041AB90` 0 B; game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/contributing.md:989
 - `D_004934D0` 0 B; game59, game60, sig32; handoff/sig32.md:12
 - `D_00423AC0` 0 B; gamebig2; handoff/gamebig2.md:19
 - `D_00486652` 0 B; gamebig2, gamebig5; handoff/gamebig5.md:21
 - `D_00504148` 0 B; gamebig7; handoff/gamebig7.md:21
 - `D_0048FD90` 0 B; gamebig8; handoff/gamebig8.md:20
-- `D_0048FF38` 0 B; gamebig9, ruling gamebig9; docs/contributing.md:829
+- `D_0048FF38` 0 B; gamebig9, ruling gamebig9; docs/contributing.md:852
 - `D_00505220` 0 B; gamebig12; handoff/gamebig12.md:19
 - `D_00505221` 0 B; gamebig12, read33, read37; handoff/read37.md:20
 - `D_00424390` 0 B; gamefree13; handoff/gamefree13.md:16
@@ -520,28 +520,28 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00493398` 0 B; views1; handoff/views1.md:17
 - `D_004933A8` 0 B; views1; handoff/views1.md:18
 - `D_0048FF2E` 0 B; views1; handoff/views1.md:28
-- `D_0049D6AC` 0 B; ruling game16; docs/contributing.md:223
-- `D_00500530` 0 B; ruling game26; docs/contributing.md:244
-- `D_0046E83C` 0 B; ruling alch57; docs/contributing.md:296
-- `D_00470A80` 0 B; ruling alch190; docs/contributing.md:370
-- `D_00462520` 0 B; ruling rename23; docs/contributing.md:489
-- `D_00470908` 0 B; ruling rename23; docs/contributing.md:489
-- `D_003F0408` 0 B; ruling nulldef4; docs/contributing.md:560
-- `D_00471E40` 0 B; ruling alch369; docs/contributing.md:593
-- `D_00471F30` 0 B; ruling alch369; docs/contributing.md:593
-- `D_004742F0` 0 B; ruling ps2l5; docs/contributing.md:628
-- `D_0047A8D8` 0 B; ruling ps2l5; docs/contributing.md:628
-- `D_0047A8E0` 0 B; ruling ps2l5; docs/contributing.md:628
-- `D_0047A9D0` 0 B; ruling ps2l5; docs/contributing.md:628
-- `D_00435310` 0 B; ruling alch398; docs/contributing.md:647
-- `D_00471DD0` 0 B; ruling alch398; docs/contributing.md:647
-- `D_00471E08` 0 B; ruling alch398; docs/contributing.md:647
-- `D_00472758` 0 B; ruling tmpl1; docs/contributing.md:695
-- `D_004727B0` 0 B; ruling tmpl1; docs/contributing.md:695
-- `D_0047D540` 0 B; ruling ps2l13; docs/contributing.md:741
-- `D_00473D10` 0 B; ruling alch443; docs/contributing.md:763
-- `D_00473D18` 0 B; ruling alch443; docs/contributing.md:763
-- `D_00470AC8` 0 B; ruling rename46; docs/contributing.md:799
+- `D_0049D6AC` 0 B; ruling game16; docs/contributing.md:246
+- `D_00500530` 0 B; ruling game26; docs/contributing.md:267
+- `D_0046E83C` 0 B; ruling alch57; docs/contributing.md:319
+- `D_00470A80` 0 B; ruling alch190; docs/contributing.md:393
+- `D_00462520` 0 B; ruling rename23; docs/contributing.md:512
+- `D_00470908` 0 B; ruling rename23; docs/contributing.md:512
+- `D_003F0408` 0 B; ruling nulldef4; docs/contributing.md:583
+- `D_00471E40` 0 B; ruling alch369; docs/contributing.md:616
+- `D_00471F30` 0 B; ruling alch369; docs/contributing.md:616
+- `D_004742F0` 0 B; ruling ps2l5; docs/contributing.md:651
+- `D_0047A8D8` 0 B; ruling ps2l5; docs/contributing.md:651
+- `D_0047A8E0` 0 B; ruling ps2l5; docs/contributing.md:651
+- `D_0047A9D0` 0 B; ruling ps2l5; docs/contributing.md:651
+- `D_00435310` 0 B; ruling alch398; docs/contributing.md:670
+- `D_00471DD0` 0 B; ruling alch398; docs/contributing.md:670
+- `D_00471E08` 0 B; ruling alch398; docs/contributing.md:670
+- `D_00472758` 0 B; ruling tmpl1; docs/contributing.md:718
+- `D_004727B0` 0 B; ruling tmpl1; docs/contributing.md:718
+- `D_0047D540` 0 B; ruling ps2l13; docs/contributing.md:764
+- `D_00473D10` 0 B; ruling alch443; docs/contributing.md:786
+- `D_00473D18` 0 B; ruling alch443; docs/contributing.md:786
+- `D_00470AC8` 0 B; ruling rename46; docs/contributing.md:822
 
 ## Proposal lines not parsed
 
