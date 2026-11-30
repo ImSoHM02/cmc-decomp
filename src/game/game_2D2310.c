@@ -642,8 +642,14 @@ s32 script_op_actor_save_transform(void) {
     return 1;
 }
 
-/* Pad step for the selected actor: on func_0032D6E0 > 0, or buttons 0x4000, 0x2000 or 0x300 just
- * pressed, it picks a branch 13, 10/11, 11 or 12 and jumps through script_jump_switch(step - 10). */
+/* Pad choice while the selected actor (g_board_marker.selectedActor) is being moved; on step 0 it
+ * picks a branch from the buttons just pressed (D_00486652) and jumps through
+ * script_jump_switch(step - 10):
+ * - 0x4000 on a cell without the occupied mark (cell bit 0): branch 0 after actor_step_to_free_cell
+ *   has settled the actor, or branch 1 when its cell (position / 10) is still the saved one;
+ * - 0x2000: branch 1, first starting clip 0 when no clip plays; 0x300: branch 2;
+ * - func_0032D6E0 above 0 gives branch 3 and below 0 one actor_step_to_free_cell step, but that
+ *   function is a stub returning -1, so branch 3 never happens. */
 #ifdef NON_MATCHING
 s32 script_op_415750_15(void) {
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];

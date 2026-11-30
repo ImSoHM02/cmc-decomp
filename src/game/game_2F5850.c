@@ -791,8 +791,11 @@ s32 script_op_sound_play(void) {
 }
 
 #ifdef NON_MATCHING
-/* Plays sound op[0..1] of bank op[2] (0xFF: the script's, 0xFE: the battle's) at volume op[3]
- * on the channels that hold it. */
+/* Plays sound op[0..1] of bank op[2] (0xFF: the script's, 0xFE: the battle's) at volume op[3],
+ * but only when one of the five sound channels holds it (g_snd.channelSounds, filled by the bank
+ * loads): a plain channel starts it as a sound effect (snd_sound_play) and stops the search, a
+ * streamed one (bit 15) plays it there scaled to op[3] / 127 with op[4] and op[5]
+ * (snd_channel_play_scaled). Does nothing while the script skips (skipText); takes 6 bytes. */
 s32 script_op_416070_5(void) {
     u8 *op = g_script_data.pos + g_script_data.code;
     u8 bank = op[2];
@@ -865,6 +868,7 @@ s32 script_op_sound_stop(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_sound_stop);
 #endif
 
+/* Stops every sound effect (snd_sound_stop_all) and every sound channel (snd_channel_stop_all). */
 s32 script_op_416070_7(void) {
     snd_sound_stop_all();
     snd_channel_stop_all();
@@ -923,6 +927,8 @@ s32 script_op_416070_11(void) {
     return 1;
 }
 
+/* Sets the two voice words of D_0049D6A8 to 1 and 0, then waits (0x80) while the sound queue holds
+ * commands or a voice plays (snd_voice_is_playing). */
 s32 script_op_416070_12(void) {
     D_0049D6A8.unk00 = 1;
     D_0049D6A8.unk04 = 0;
@@ -938,16 +944,21 @@ s32 script_op_416070_12(void) {
  * command is left in the queue. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_voice_cancel);
 
+/* Queues sound command kind 0x0F (snd_cmd_wait) with op[0..1] as its count, a delay that holds
+ * the commands queued after it. */
 s32 script_op_416070_14(void) {
     snd_queue_command((u16)(g_script_data.code[g_script_data.pos] + (g_script_data.code[g_script_data.pos + 1] << 8)) + 0x0F000000);
     g_script_data.pos += 2;
     return 1;
 }
 
+/* Waits (0x80) until the sound command queue is empty. */
 s32 script_op_416070_15(void) {
     return g_snd_queue_count != 0 ? 0x80 : 1;
 }
 
+/* Queues sound command kind 0x07 (snd_cmd_wait_ramp), which holds the commands after it while the
+ * loaded song's volume ramp runs. */
 s32 script_op_416070_16(void) {
     snd_queue_command(0x07000000);
     return 1;
@@ -986,6 +997,8 @@ s32 script_op_sound_play_at(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_sound_play_at);
 #endif
 
+/* Adds a sound emitter (snd_emitter_add): sound op[2..3] of bank op[4] at the position op[5..10]
+ * (signed), with the bytes op[11] and op[12] and the two ranges op[13..14] and op[15..16]. */
 #ifdef NON_MATCHING
 s32 script_op_416070_19(void) {
     f32 pos[4];
@@ -1009,6 +1022,7 @@ s32 script_op_416070_19(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_19);
 #endif
 
+/* Removes the sound emitters of sound op[2..3] of bank op[4] (snd_emitter_remove). */
 s32 script_op_416070_20(void) {
     u32 sound = g_script_data.code[3] << 8;
     sound = g_script_data.code[2] | sound;
@@ -1106,6 +1120,8 @@ s32 script_op_416070_24(void) {
     return 1;
 }
 
+/* Stops sound channel op[0] & 0x7F at once (snd_channel_stop with time 0xFFFF, the id taken
+ * without its stream bit) and frees its buffers (snd_channel_free); returns 0x81. */
 s32 script_op_416070_25(void) {
     s8 code = g_script_data.code[g_script_data.pos];
     s32 channel = code & 0x7F;
@@ -1116,6 +1132,9 @@ s32 script_op_416070_25(void) {
     return 0x81;
 }
 
+/* Makes voice song op[0] & 0x7F the current one: queues sound command kind 0x18
+ * (snd_cmd_select_voice_set), then kind 0x15 with the stereo bit of g_settings, which sets the
+ * selected song's volumes; with bit 7 of op[0] it waits (0x80) until the queue is empty. */
 #ifdef NON_MATCHING
 s32 script_op_416070_26(void) {
     u8 code = g_script_data.code[g_script_data.pos];
@@ -1139,6 +1158,9 @@ s32 script_op_416070_26(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_26);
 #endif
 
+/* Queues a song volume ramp on the song kind op[3] names instead of the loaded song's group:
+ * kind 0x12 (snd_cmd_driver_song_ramp) for 0, kind 0x16 (snd_cmd_voice_song_ramp) otherwise,
+ * with op[0..1] the length in frames (15 to 0xEF1) and op[2] the target level and keep bit. */
 s32 script_op_416070_27(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u16 tempo = (op[1] << 8) | op[0];

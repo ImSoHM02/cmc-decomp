@@ -283,6 +283,9 @@ s32 script_op_screen_light_set_pass(void) {
     return 1;
 }
 
+/* With op[0] set, makes the scene's first sprite (g_scene 0x185DC, func_002AA630 slot 0) at
+ * 640 x 448, the whole screen; with op[0] clear, deletes it (func_002AA750). Opcodes 17, 19 and
+ * 20 of this table fade, scale and turn that sprite. */
 s32 script_op_4162D0_16(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         func_002AA630(g_scene, 0x280, 0x1C0, 0);
@@ -293,6 +296,9 @@ s32 script_op_4162D0_16(void) {
     return 1;
 }
 
+/* Fades the alpha of the screen sprite's four corner colours (g_scene 0x185DC, made by
+ * script_op_4162D0_16) to op[0] over op[1..2] frames with the mode op[3..4], keeping their RGB
+ * (sprite_animate_corner_color); nothing without the sprite. */
 #ifdef NON_MATCHING
 s32 script_op_4162D0_17(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -319,6 +325,8 @@ s32 script_op_nop_4162D0_18(void) {
     return 1;
 }
 
+/* Scales the screen sprite (g_scene 0x185DC) to x op[0..1] / 256 and y op[2..3] / 256 over the
+ * time op[4..5] with the mode op[6..7] (xform_scale_to); nothing without the sprite. */
 #ifdef NON_MATCHING
 s32 script_op_4162D0_19(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -339,6 +347,8 @@ s32 script_op_4162D0_19(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_19);
 #endif
 
+/* Turns the screen sprite (g_scene 0x185DC) about z to op[0..1] / 1000 over the time op[2..3]
+ * with the mode op[4..5] (xform_turn_to_angles); nothing without the sprite. */
 #ifdef NON_MATCHING
 s32 script_op_4162D0_20(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -362,13 +372,17 @@ s32 script_op_nop_4162D0_21(void) {
     return 1;
 }
 
-/* Calls effect_list_remove_slot on g_effect_list with the signed byte operand. */
+/* Deletes the effect in slot op[0] of g_effect_list, or every effect when op[0] is negative
+ * (effect_list_remove_slot with the signed byte). */
 s32 script_op_4162D0_22(void) {
     effect_list_remove_slot(g_effect_list, (s8)g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
 }
 
+/* With op[0] set, gives screen light 0 the grey 0x40 (alpha 0xFF), the list value 0x30 and the
+ * whole 640 x 448 screen as its rectangle; with op[0] clear, makes its colour 0 (all channels).
+ * Its look depends on light 0's blend, which this opcode leaves as it is. */
 s32 script_op_4162D0_23(void) {
     ColorRGBA color;
     s32 rect[4];

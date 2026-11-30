@@ -1135,6 +1135,8 @@ void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_inst_get_corners);
 #endif
 
+/* Writes a sort key into the object of an active instance: the key field of its g_layer2d unit
+ * (kind 0) or image2d entry (kind 1), or anim2d_set_sort_key on a nested animation (kind 2). */
 #ifdef NON_MATCHING
 void func_00371100(Anim2DInst *voice, s32 arg1) {
     u32 handle;
@@ -1157,6 +1159,9 @@ void func_00371100(Anim2DInst *voice, s32 arg1) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371100);
 #endif
 
+/* Points the colour channels of an active instance's object at a parent channel, whose colour
+ * then scales theirs (colornode_get_color): all four channels of its g_layer2d unit (kind 0) or
+ * image2d entry (kind 1), the one channel of a nested animation (kind 2). anim2d_step_keys calls it. */
 #ifdef NON_MATCHING
 void func_003711D0(Anim2DInst *voice, s32 value) {
     u32 handle;

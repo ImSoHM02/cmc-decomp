@@ -369,7 +369,8 @@ s32 script_op_4410D0_85(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", script_op_4410D0_85);
 #endif
 
-/* Jumps when the current actor's byte 0x152 equals the operand. */
+/* Jumps by op[0..1] when the current actor's move pattern (movePattern, byte 0x152) is op[2];
+ * else steps over the 3 operand bytes. */
 s32 script_op_4410D0_86(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Actor *actor = &g_board_actors[g_actor_selection.current];

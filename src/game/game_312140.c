@@ -1120,8 +1120,10 @@ void *func_003174B0(void **p) {
     return *p;
 }
 
-/* Calls visit(child, arg) on each child of group node whose meta is exactly meta, and node_visit_tree(child,
- * meta, visit, arg) on every child; returns NULL as soon as either gives 0, else node (m2c draft). */
+/* Calls visit(child, arg) on each child of group node whose meta is exactly meta (getMeta, no
+ * subtypes), then node_visit_tree(child, meta, visit, arg) on every child, so the levels below take
+ * subtypes too; returns NULL as soon as either gives 0, else node. Callers pass the light sets of
+ * an actor's scene and the simple shaders of a stage entry. */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003174C0);
 
 /* Returns the first node below group node whose name is name (strcmp), searching each child, its children

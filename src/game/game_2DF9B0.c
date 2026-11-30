@@ -400,10 +400,12 @@ s32 script_op_current_from_selected(void) {
     return 1;
 }
 
-/* Ends the current actor's action (0xFE: the selected actor's) through actor_set_acted, clearing bit
- * 1 of its card byte 0x11 when flag 0x404 or 0x84 is set; otherwise also resets the player's 0x18
- * and calls actor_dim_if_cannot_act on the player's live actors when bit 0 of the card byte is set. The
- * exact meaning is open. */
+/* Marks the current actor (op[0] 0xFE: the selected one) as having acted for the turn.
+ * - Game flag 0x404, or flag 0x84 (cleared here, so it works once): actor_set_acted(actor, 0) and
+ *   bit 1 of its card byte 0x11 cleared instead, so the actor stays free to act.
+ * - Otherwise: the turn player's turnTimer and bit 1 of its byte 0x1C are cleared, actor_set_acted(actor, 1),
+ *   and when that leaves bit 0 of the card byte set, actor_dim_if_cannot_act greys the side's actors
+ *   that can no longer act. What flags 0x404 and 0x84 stand for is open. Takes 1 byte. */
 s32 script_op_4410D0_8(void) {
     Actor *actor;
 

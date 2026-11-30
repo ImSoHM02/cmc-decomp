@@ -1024,6 +1024,10 @@ extern "C" {
 s32 func_00333900(Clip *clip, igObject *object, s32 arg2);
 }
 
+/* Makes object the content of a clip that stage_start_clip_list builds from an object list: with a
+ * data pump info (arg2) it first moves the pumps aimed at object's tree from that info into the one
+ * the clip's reference array owns (datapump_info_move_tree), then clears 0x00 and calls
+ * clip_set_content. Returns 0. */
 #ifdef NON_MATCHING
 s32 func_00333900(Clip *clip, igObject *object, s32 arg2) {
     if (arg2 != 0) {

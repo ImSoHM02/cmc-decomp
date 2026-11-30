@@ -952,8 +952,8 @@ s32 script_op_4153F0_4(void) {
     return 1;
 }
 
-/* Script opcode: sets g_camera's colour at 0x188 to RGB op[0..2] and the value at 0x18C to op[3]
- * (func_002B4C10, func_002B4C20); returns 1. */
+/* Script opcode: sets g_camera's border colour to RGB op[0..2] (alpha 0xFF) and its border width
+ * to op[3] at once (func_002B4C10, func_002B4C20); returns 1. */
 s32 script_op_4153F0_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 color[4];
