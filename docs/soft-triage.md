@@ -138,6 +138,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `init__23igPsx2ControllerManagerFP8igWindow` | stack address | fine | Two locals in swapped slots. |
 | `script_op_objs_move_by` | `lt` against `ltu`, `?loop` | real, fixed | The game's loop counter is an `s32` that indexes through a `u8`: with `last` 0xFF ours never ended. Other items: `fptosi` calls. |
 | `ai_plan_same_card_attacks` | `values[i] - values[j]` compared `lt 0` only in ours | fine | The `slt` is `abs`'s sign test feeding a `movz`, not a branch. Ours computes `subu s2` before the x compare and puts `slt v0,s2,zero` in that `bne`'s delay slot, repeating it on the z compare's fall-through, so both paths reach `neg`/`movz` with the sign of the same difference. The game computes `subu s4` in the x compare's delay slot and again on the fall-through, then `slt v1,s4,zero` after the merge. Same value on every path, and `best` is set from the same `abs`. |
+| `msg_buf_put_number_capped` | `and(a2,0xff) eq 0` and `?loop eq 0` only in the original | fine | The over-range loop's `flags & 0x800` test: the game recomputes `andi v1,s0,0x800` in the back branch's delay slot and tests it with `beqz` at the body's head, ours tests the same mask hoisted into `t0` before the loop; `s0` is not written in the loop. Both enter at the `slt i,width` test after a `b`. |
 
 `script_op_msg_wait` and `script_op_4157B0_53` are now read against the whole assembly (softtriage2): every return status, the
 ring-buffer walk and the actor offsets agree.

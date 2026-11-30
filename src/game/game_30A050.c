@@ -373,7 +373,105 @@ INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030AC60);
  * 0x80 under 0x100 or 0xF0), with 0x7F, the glyph before a rise (script_op_cell_bonus_stat_diffs),
  * in front under 0x2000. When `mark` is not negative its byte follows every glyph (0xFF after the
  * sign glyph). The card and item list windows and script_op_points_panel call it with mark -1. */
+#ifdef NON_MATCHING
+void msg_buf_put_number_capped(MsgBuf *buf, s64 value, u16 flags, s32 mark) {
+    u8 digits[10] = {0};
+    s32 mode = flags;
+    s32 n = 0;
+    u8 width = flags;
+    s32 limit = 1;
+    s32 i;
+
+    for (i = 0; i < width; i++) {
+        limit *= 10;
+    }
+    if (value <= -limit || value >= limit) {
+        /* The sign glyph is chosen by the sign of the limit, not of the value, so it is always
+         * the rise glyph 0x7F. */
+        if (mode & 0x2000) {
+            if (limit < 0) {
+                buf->data[buf->writePos++] = 0x9B;
+                if (mark >= 0) {
+                    buf->data[buf->writePos++] = 0xFF;
+                }
+            }
+            if (limit > 0) {
+                buf->data[buf->writePos++] = 0x7F;
+                if (mark >= 0) {
+                    buf->data[buf->writePos++] = 0xFF;
+                }
+            }
+        }
+        for (i = 0; i < width; i++) {
+            if (flags & 0x800) {
+                buf->data[buf->writePos++] = 0x9B;
+                if (mark >= 0) {
+                    buf->data[buf->writePos++] = 0xFF;
+                }
+            } else {
+                buf->data[buf->writePos++] = 0x89;
+                if (mark >= 0) {
+                    buf->data[buf->writePos++] = mark;
+                }
+            }
+        }
+        return;
+    }
+    if (value == 0) {
+        digits[n++] = 0x80;
+    } else {
+        while (value != 0) {
+            s8 digit = (u64)value % 10;
+
+            digits[n++] = 0x80 + digit;
+            value = (u64)value / 10;
+        }
+    }
+    if (mode & 0x200) {
+        s32 count = 0;
+
+        for (n--; n >= 0; n--) {
+            buf->data[buf->writePos++] = digits[n];
+            if (mark >= 0) {
+                buf->data[buf->writePos++] = mark;
+            }
+            count++;
+        }
+        for (; count < width; count++) {
+            buf->data[buf->writePos++] = 0xF0;
+            if (mark >= 0) {
+                buf->data[buf->writePos++] = mark;
+            }
+        }
+        return;
+    }
+    if (mode & 0x2000) {
+        digits[n++] = 0x7F;
+    }
+    if (mode & 0x100) {
+        for (; n < width; n++) {
+            digits[n] = 0x80;
+        }
+    } else {
+        for (; n < width; n++) {
+            digits[n] = 0xF0;
+        }
+    }
+    for (i = width - 1; i >= 0; i--) {
+        u8 glyph = digits[i];
+
+        buf->data[buf->writePos++] = glyph;
+        if (mark >= 0 && glyph != 0x7F) {
+            buf->data[buf->writePos++] = mark;
+        }
+        if (mark >= 0 && glyph == 0x7F) {
+            buf->data[buf->writePos++] = 0xFF;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_buf_put_number_capped);
+#endif
 
 /* Reads 16 bits, low byte first, at the read position and returns them. */
 u16 msg_buf_get_u16(MsgBuf *buf) {
