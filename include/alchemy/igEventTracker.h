@@ -85,8 +85,8 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual int vfunc60(igEventRecord* record, int value); /* 0x60: encodes record into _eventRecords and returns its offset; 0x8C passes a record it marked type 3 and -1 */ /* hand */
-    virtual igResult vfunc64(int offset, igEventRecord* record); /* 0x64 decodes the record at offset in _eventRecords */ /* hand: from 0x9C and 0xA4 */
+    virtual int vfunc60(igEventRecord* record, int value); /* 0x60 addEventRecord: encodes record into _eventRecords and returns its offset; 0x8C passes a record it marked type 3 and -1 */ /* hand */
+    virtual igResult vfunc64(int offset, igEventRecord* record); /* 0x64 getEventRecord: decodes the record at offset in _eventRecords */ /* hand: from 0x9C and 0xA4 */
     virtual igResult vfunc68(int offset, int* value); /* 0x68: reads a 7-bit packed value from _eventRecords */ /* hand */
     virtual igResult vfunc6C(int offset, int* value); /* 0x6C */ /* hand: a packed length (fails at 32 or more), a type byte checked against D_003F0008, packed flags; bit 0 set: value = the next 4 bytes */
     virtual igResult vfunc70(int offset, int* size); /* 0x70 recovers the size of the record at offset (0x60 calls it for type 3/8 records) */ /* hand */
@@ -103,7 +103,7 @@ public:
     virtual void vfunc9C(int offset); /* 0x9C: formats the record at offset (vfunc64, vfunc90) into _formatBuffer and prints it in 0x80-byte pieces under _lock */ /* hand */
     virtual void vfuncA0(); /* 0xA0: vfunc9C on every record */ /* hand */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
-    virtual igResult vfuncA8(const char* name); /* 0xA8 (func_00136720 passes D_004299B0) */ /* hand */
+    virtual igResult vfuncA8(const char* name); /* 0xA8 writeFile: writes the tracker to the named IGB file with tracking paused (func_00136720 passes D_004299B0) */ /* hand */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
