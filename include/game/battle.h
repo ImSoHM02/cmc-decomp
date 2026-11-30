@@ -123,7 +123,7 @@ typedef struct BattleItem {
     /* 0x0 */ u16 flag1 : 1;
     /* 0x0 */ u16 sub : 3;
     /* 0x0 */ u16 id : 9;
-    /* 0x0 */ u16 unk0_14 : 1;
+    /* 0x0 */ u16 unk0_14 : 1; /* set: the item is out of use (not selectable, drawn grey, left out of the value-limit checks) */
     /* 0x0 */ u16 unk0_15 : 1;
     /* 0x2 */ u16 level : 4;
     /* 0x2 */ u16 unk2_4 : 8; /* bits 1-7 of the part record (script_op_slot_put_part) */

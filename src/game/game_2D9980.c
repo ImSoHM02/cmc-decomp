@@ -247,8 +247,10 @@ s32 script_op_cursor_restore(void) {
     return 1;
 }
 
-/* Fills registers 0-2 with 1, 0x400 + op[1] + 8 * the player's stat unk13, and the player; the
- * values' use is open. */
+/* Registers 0-2 = 1, the leader's file id 0x400 + 8 * the turn player's unk13 + op[1], and the
+ * player. script_op_4157B0_49 forms the leaders' id the same way with unk12 in place of op[1].
+ * The registers are the (group, id, owner) that script_op_actor_add and
+ * script_op_actors_spawn_from_file take when their own operands are all ones. */
 s32 script_op_4157B0_30(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 player = g_battle_state.vars.side;
@@ -416,7 +418,8 @@ s32 script_op_4157B0_32(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_32);
 #endif
 
-/* Fills registers 0-2 for actor op[1]: op[0], an id for its card (bit 3 cards 0x120 + 5 * the
+/* Registers 0-2 for actor op[1], in the (group, id, owner) form script_op_actor_add takes from
+ * them: op[0], an id for its card (bit 3 cards 0x120 + 5 * the
  * record's low nibble + byte 0x11, card 0x115 0x180 + the nibble, else the card id; for the attacker
  * under flag 0x43A or with op[0] == 10 the id from D_00504090/file_entry_check_small) and its owner. */
 s32 script_op_4157B0_33(void) {
@@ -657,8 +660,8 @@ s32 script_op_4157B0_39(void) {
     return 1;
 }
 
-/* Fills registers 0-2 with 1, 0x190 + the turn player's stat unk13, and the player. Takes no
- * operands. */
+/* Fills registers 0-2 with 1, 0x190 + the turn player's stat unk13, and the player (the group, id and
+ * owner script_op_actor_add reads; see script_op_4157B0_30). Takes no operands. */
 s32 script_op_4157B0_40(void) {
     u8 player;
 
@@ -932,7 +935,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actors_effect);
 #endif
 
 #ifdef NON_MATCHING
-/* Fills registers 0-3 for actor op[0] as script_op_actor_card_restore does (card restored, actor_card_variant_id
+/* Registers 0-3 (group, id, owner, slot; the form script_op_actor_add takes) for actor op[0] as
+ * script_op_actor_card_restore fills them (card restored, actor_card_variant_id
  * or actor_element_variant_id by the D_0041AB90 record's bit), with a stat-based value for the leaders 0 and
  * 0x10 instead. */
 s32 script_op_4157B0_49(void) {

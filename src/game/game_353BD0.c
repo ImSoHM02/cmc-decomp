@@ -897,7 +897,7 @@ void shop_put_arrows(MsgBuf *pkt, s32 which, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", shop_put_arrows);
 #endif
 
-/* Row 0 of a four-row number menu (shop_put_cursor/shop_put_arrows): players[0].unk0C (digits below 1000,
+/* Row 0 of a four-row number menu (shop_put_cursor/shop_put_arrows): players[0].valueLimit (digits below 1000,
  * else flag 1; arrows between g_battle_state_copies.lowestValue and 1000), then 1 while another row is being edited, else 0.
  * Returns 1. */
 s32 func_003575E0(MsgBuf *pkt) {
@@ -929,7 +929,7 @@ s32 func_003575E0(MsgBuf *pkt) {
     return 1;
 }
 
-/* Row 1 of func_003575E0's menu: players[0].unk02 (100 to 999). Returns 1. */
+/* Row 1 of func_003575E0's menu: players[0].pointsBound (100 to 999). Returns 1. */
 s32 func_00357730(MsgBuf *pkt) {
     shop_put_cursor(pkt, 1);
     msg_buf_put_number(pkt, 6, g_battle_state.players[0].pointsBound, 3);
@@ -952,7 +952,7 @@ s32 func_00357730(MsgBuf *pkt) {
     return 1;
 }
 
-/* Row 2 of func_003575E0's menu: players[0].unk0E (1 to the limit in D_0042416A by vars.unk149).
+/* Row 2 of func_003575E0's menu: players[0].cardLimit (1 to the limit in D_0042416A by vars.unk149).
  * Returns 1. */
 s32 func_00357840(MsgBuf *pkt) {
     shop_put_cursor(pkt, 2);

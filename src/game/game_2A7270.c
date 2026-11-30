@@ -581,9 +581,14 @@ extern "C" void *func_002A8B20(void *p) {
     return p;
 }
 
-/* Per-frame view step called by game_draw_frame: builds a view matrix from the trackball rotation
- * (trackball_update), the stick values of g_view_input and the frame time. The exact roles of its
- * matrices are not worked out. */
+/* Per-frame step of the trackball view g_view_input, called by game_draw_frame; writes the view
+ * matrix to its argument and returns it.
+ * - Takes the cursor's rotation (trackball_update) as a rotation matrix at g_view_input + 0x0C.
+ * - Stick 0 (0x64, 0x68) turns the view about the y and x axes by up to 200 / 3 times the frame time
+ *   in degrees, scaled by the deflection, and composes that turn into the cursor's rotation
+ *   (trackball_add_quats, then written back).
+ * - Stick 1 (0x60) changes the distance at 0x5C, and the matrix is moved along z by it before it
+ *   is copied out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8B30);
 
 /* Copies a matrix (func_001D9F90) and returns the destination. */
@@ -1080,7 +1085,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_systems_update);
 #endif
 
 #ifdef NON_MATCHING
-/* A node of func_002A9CD0's second argument (view): a list at 0x1C whose count is read. */
+/* The attribute set func_002A9CD0 takes (Scene.attrSets[i], an igAttrSet): its child list at 0x1C, whose count is read. */
 typedef struct UnkCountList2A {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ s32 count;
@@ -1100,9 +1105,12 @@ igNode *fogset_attach_node(void *ref, igNode *node);
 s32 fogset_detach_node(void *ref, igNode *node);
 }
 
-/* Runs the traversal over the light set's and the fog's copies of node (stage_lights_attach_node,
- * fogset_attach_node) with the view matrix, and appends the display list it gives to *out's
- * contents, or makes it *out; then puts the copies back. */
+/* Turns one of the scene's attribute sets into display lists: when the set has children, runs its
+ * cull traversal (with the view matrix) over the set hung under the light set and the fog
+ * (stage_lights_attach_node, fogset_attach_node), appends the display list the traversal gives to
+ * *out's contents, or makes it *out, then takes the set out from under them again.
+ * game_draw_frame calls it for sets 0-9 and for set 10, each when its bit of unkF4 is set, with
+ * attrSets[i] and attrs[i] and one display list for the frame. */
 extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal *traversal,
                               const igMatrix44f *viewMat, igDisplayListAttr **out) {
     igNode *root;
