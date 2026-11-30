@@ -1070,6 +1070,9 @@ s32 func_00357CE0(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* Text of script_op_ai_tuning_menu's screen: register 0 (the actor), then each of the four scaled
+ * AI scores (registers 1-4) with its percentage D_00509844-D_0050984A split into hundreds and the
+ * rest (100 shows as 1 and 00); the packet gets the cursor height from the row in register 7. */
 s32 func_00357D80(MsgBuf *pkt, MsgBuf *text) {
     msg_buf_put_signed_number(text, 0x4282, g_script_data.regs[0].w);
     msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[1].w);

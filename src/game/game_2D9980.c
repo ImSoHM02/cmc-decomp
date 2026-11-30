@@ -738,9 +738,11 @@ s32 script_op_4157B0_42(void) {
  *   (read38, game_37E970). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", board_cell_nearest_free);
 
-/* For the turn player's first card slot whose card is present and whose actor has flags bit 0 clear,
- * makes it current, moves the two board markers to the cell board_cell_nearest_free picks from (op[2], op[3])
- * (0xFF: the menu's cell) and returns 0x81; with none left, jumps by op[0..1]. */
+/* Picks the turn player's next card that has no actor on the board yet: for the first card slot
+ * whose card is present and whose actor has flags bit 0 clear, it makes that slot the one-entry
+ * list D_004933B0 (menu count 1), moves the two board markers to the cell board_cell_nearest_free
+ * picks from (op[2], op[3]) (0xFF: the menu's cell) and returns 0x81; with none left, jumps by
+ * op[0..1]. */
 s32 script_op_4157B0_43(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = 0;

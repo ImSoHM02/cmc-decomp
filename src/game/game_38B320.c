@@ -214,8 +214,12 @@ s32 script_op_459650_31(void) {
     return 1;
 }
 
-/* Script opcode: sorts the placed actors of the side whose turn it is (16 slots each) by the
- * board mode's key, writes the order to D_004933B0 and stores the count. */
+/* Script opcode: sorts the placed actors of the side whose turn it is (16 slots each) into the
+ * list D_004933B0 and stores their count as the menu's.
+ * - op[0] 0 first rewinds the menu and resets the sort key D_004934ED, and afterwards selects the
+ *   list's first actor.
+ * - The key picks the sort value: 0 level, 1 element (8 minus it), 2 maximum HP, 3 and up cost;
+ *   card 0x115 sorts in its own group (sort_add's second value). */
 s32 script_op_459650_32(void) {
     u8 *p = &g_script_data.code[g_script_data.pos];
     u8 i;
