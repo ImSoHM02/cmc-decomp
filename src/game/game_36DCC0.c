@@ -180,8 +180,9 @@ s32 camera_state_follow_marker(CamNode *cam) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", camera_state_follow_marker);
 #endif
 
-/* Camera states 23 and 24: eases the position towards D_004FE9C0 (y eight times slower);
- * returns 5. */
+/* Camera states 23 and 24: eases the position towards D_004FE9C0 (y eight times slower), a copy of
+ * the board marker's position that only script_op_board_cursor writes; camera_state_follow_marker
+ * without the marker flag test. Returns 5. */
 #ifdef NON_MATCHING
 s32 func_0036E010(CamNode *cam) {
     cam->cur.target.x += 60.0f * ((D_004FE9C0.x - cam->cur.target.x) / 4.0f) / 30.0f;

@@ -920,8 +920,11 @@ extern "C" void battle_obj_update(BattleObj *obj) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_update);
 #endif
 
-/* Part of the object update (asm; battle_obj_update and script_op_416100_10): reads the manager and
- * animates through xform_move_x_to/xform_move_y_to. Open. */
+/* Moves an object to its position halfwords 0xB0/0xB2 (x, y; battle_obj_update and
+ * script_op_416100_10 call it): the transform at 0x78 to (x, y) and the units' parent at 0x40 to
+ * (-x, -y), less half the width or height of the object's window (the manager's window of the
+ * same index) when flags 0x10000 or 0x20000 centre it; each axis through xform_move_x_to or
+ * xform_move_y_to only when it changed. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
 
 /* Runs the codes of an object's message (obj 0x1A4, set by battle_obj_set_msg) when flag 2 or 4

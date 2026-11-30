@@ -264,7 +264,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_marked_cells_raise);
 #endif
 
 /* Swaps the board's kind 9 reference at 0x58 for a new one from the cells flagged 0x4000 (board_flagged_cells_build), or only
- * removes it (and 0xB8) when `arg1` is -1. Returns 0. */
+ * removes it (and 0xB8) when `arg1` is -1. Returns 0. The cell id editor (script_op_edit_cell_ids)
+ * shows and hides its marked-cell overlay with it. */
 s32 func_00366B80(Board *board, s32 arg1) {
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 9, board->ref58);

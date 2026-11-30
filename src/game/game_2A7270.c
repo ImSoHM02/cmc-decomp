@@ -1259,8 +1259,12 @@ void pad_key_up(s32 mask, s32 key) {
     }
 }
 
-/* The interface manager's stick callback (stored at 0x24 by app_init); passes the stick to
- * app_on_stick (the rest, around D_00486804 and g_pads, is not worked out). */
+/* The interface manager's stick callback (stored at 0x24 by app_init): after app_on_stick it turns
+ * the stick's two floats (-1 to 1) into pad bytes 0-255 centred on 0x80 and stores them in the
+ * record of the controller's pad (g_pads, index from the controller's slot 0x78) at 0x134/0x135
+ * for stick 0 or 0x136/0x137 for the other. With bit 3 of the Pads flags (D_00486804) the mapping
+ * is straight; without it a dead zone of 64 around the centre is cut out and the rest doubled.
+ * The vertical axis is inverted. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA9C0);
 
 #ifdef NON_MATCHING

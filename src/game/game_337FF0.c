@@ -183,7 +183,10 @@ extern "C" void func_00338600(StageEntry *actor) {
     track_apply_colors(actor->track);
 }
 
-/* Called whenever a stage entry stops or a fader updates (entry_link_next); not read yet. */
+/* Sets (on > 0) or clears (on 0) the bits of `mask` that fall in 0x7FFF0000 in the flags (0xF0) of
+ * a stage entry and of the entries chained after it (next, 0x128, then entry_link_next); a
+ * negative `on` leaves them. Callers pass 0x10000000 when an entry stops, 0x20000/0x40000 from
+ * the script opcodes. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
 
 /* Splits the actor's model into the scene's 11 attribute-set slots (actor_switch_clip with -1):
@@ -272,8 +275,10 @@ void actor_request_anim(UnkActor2 *actor, s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_request_anim);
 #endif
 
-/* Called when a stage entry is removed, shown (board_show) or updated; takes back a pending
- * request (actor_request_cancel); not read in detail. */
+/* Shows or hides a stage entry and the entries chained after it (next, 0x128, then
+ * entry_link_next): shown sets all six part bits at 0xFE (0x3F), hidden clears them, first taking
+ * back a pending request at 0xB0 (actor_request_cancel) when any part was shown. actor_show
+ * passes its `on` here. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338EA0);
 
 /* Returns the actor's first word. */
@@ -499,8 +504,11 @@ extern "C" void actor_reapply_state(UnkActor2 *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_reapply_state);
 #endif
 
-/* Called by script opcode script_op_4155F0_15; stops an animation (anim_stop_in_range); not read
- * yet. */
+/* Replaces the entry's own colour bytes 0x106-0x109 (the scale entry_chain_set_color applies) with
+ * the four bytes at `color`, keeping the colour they scale: the track's bytes 0x40-0x43 are divided
+ * by the old bytes and multiplied by the new ones (RGB over 255, alpha over 128), after their
+ * running animations are stopped (anim_stop_in_range); then the same for the next entry of the
+ * chain (0x128). script_op_4155F0_15 calls it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339770);
 
 extern "C" {

@@ -575,9 +575,11 @@ s32 script_op_nop_424320_18(void) {
     return 1;
 }
 
-/* Script opcode: waits 60 frames, then picks the live board actor (not 0 or 16) with the lowest
- * level (info byte 5) and gives it experience through actor_add_exp, using the script stack
- * D_0048FD4C; with none found it sets every live actor's level to 1. Read from m2c only. */
+/* Script opcode: waits 60 frames (the step counter), then picks the live board actor (not the
+ * leaders 0 and 16) with the lowest level (info byte 5) and fills its experience counter
+ * (actor_add_exp with 100), makes it the selected actor and calls the script at op[0..1], pushing
+ * the return position on the script stack D_0048FD4C; with none found it sets every live actor's
+ * level to 1 and waits. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_19);
 
 /* Script opcode: edits three values of player 0 with the pad (docs/game-engine.md, "Pad-driven

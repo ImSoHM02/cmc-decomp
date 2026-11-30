@@ -1069,6 +1069,9 @@ s32 func_00357CE0(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* Text of script_op_ai_tuning_menu's screen: register 0 (the actor), then each of the four scaled
+ * AI scores (registers 1-4) with its percentage D_00509844-D_0050984A split into hundreds and the
+ * rest (100 shows as 1 and 00); the packet gets the cursor height from the row in register 7. */
 s32 func_00357D80(MsgBuf *pkt, MsgBuf *text) {
     msg_buf_put_signed_number(text, 0x4282, g_script_data.regs[0].w);
     msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[1].w);
@@ -1111,7 +1114,8 @@ s32 script_op_nop_417200_126(void) {
 #ifdef NON_MATCHING
 /* Text code: writes the four 2-byte names of the current page (menu 2's cursor / 4) from message
  * group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number
- * and a 0xD. */
+ * and a 0xD. These are the 51 songs of script_op_song_select_menu, which redraws this list as its
+ * cursor moves and reads the chosen song's group from the same 3-byte entries. */
 s32 func_00358010(MsgBuf *pkt) {
     WindowMenu *side = g_battle_mgr->menus[2];
     u8 *names = msg_get(g_battle_mgr->msgs, 0xB, 1, 0);
