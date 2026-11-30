@@ -6419,3 +6419,6 @@ script_op_416070_15	script_op_sound_queue_wait	function	bigname18	REASONED; retu
 script_op_416070_16	script_op_sound_queue_ramp_wait	function	bigname18	CALLS; queues kind 0x07 alone; entry 7 of g_snd_cmd_handlers is snd_cmd_wait_ramp, which holds the queue while the loaded song ramps
 script_op_416070_19	script_op_sound_emitter_add	function	bigname18	CALLS; snd_emitter_add with the operand sound, bank, position and ranges, nothing else
 script_op_416070_20	script_op_sound_emitter_remove	function	bigname18	CALLS; snd_emitter_remove with the operand sound and bank, nothing else
+script_op_416070_23	script_op_driver_song_status_wait	function	bigname18	REASONED; returns 0x80 until g_snd_driver_song_status equals one of the 0xFF-terminated operand bytes, then steps over the list
+script_op_416070_24	script_op_voice_song_status_wait	function	bigname18	REASONED; script_op_driver_song_status_wait's twin on g_snd_voice_song->status
+script_op_416070_25	script_op_channel_free	function	bigname18	CALLS; snd_channel_stop(channel's id, 0xFFFF: at once) then snd_channel_free on channel op[0] & 0x7F; returns 0x81

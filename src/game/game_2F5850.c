@@ -1120,6 +1120,8 @@ s32 script_op_416070_24(void) {
     return 1;
 }
 
+/* Stops sound channel op[0] & 0x7F at once (snd_channel_stop with time 0xFFFF, the id taken
+ * without its stream bit) and frees its buffers (snd_channel_free); returns 0x81. */
 s32 script_op_416070_25(void) {
     s8 code = g_script_data.code[g_script_data.pos];
     s32 channel = code & 0x7F;
