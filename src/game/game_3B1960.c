@@ -969,8 +969,8 @@ s32 script_op_nop_424660_34(void) {
     return 1;
 }
 
-/* Script opcode: as script_op_424660_20 for a first-side actor only, the item bit only when flag
- * number 0x445 is 0. */
+/* Script opcode: as script_op_424660_20 (marks the actor's card) for a first-side actor only, the
+ * item bit only when flag number 0x445 is 0. */
 s32 script_op_424660_35(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     Actor *actor;
