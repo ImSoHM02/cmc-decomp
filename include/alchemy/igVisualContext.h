@@ -100,27 +100,27 @@ public:
     virtual void vfunc11C(int prim, int stripCount, int offset, int lengthIndex) = 0; /* 0x11C, stripCount strips from the bound prim-length array starting at entry lengthIndex, vertices from offset (igPsx2VisualContext's override: slt loop bound, offset advanced by each length); offset is int, not unsigned: the base particle draw (0x1A5770) loads the unsigned _particleOffset before stripCount, the conversion order; names provisional */ /* hand */
     virtual void setLightingEnabled(bool enabled) = 0; /* 0x120 */ /* hand */
     virtual bool getLightingEnabled() = 0; /* 0x124 */ /* hand */
-    virtual int vfunc128(IG_GFX_LIGHT_TYPE type) = 0; /* 0x128 creates a light of the type, returns its id */ /* hand */
-    virtual void vfunc12C(int lightId) = 0; /* 0x12C */ /* hand */
-    virtual bool vfunc130(int lightId, bool enabled) = 0; /* 0x130 returns whether the light is in the wanted state (hand), pure (0 in the vtable) */ /* hand */
-    virtual bool vfunc134(int lightId) = 0; /* 0x134 */ /* hand */
-    virtual int vfunc138(int lightId) = 0; /* 0x138 */ /* hand */
-    virtual void vfunc13C(int lightId, const igVec4f& color) = 0; /* 0x13C, pure (0 in the vtable) */ /* hand: signature */
-    virtual void vfunc140(int lightId, igVec4f& color) = 0; /* 0x140 */ /* hand */
-    virtual void vfunc144(int lightId, const igVec4f& color) = 0; /* 0x144, pure (0 in the vtable) */ /* hand: signature */
-    virtual void vfunc148(int lightId, igVec4f& color) = 0; /* 0x148 */ /* hand */
-    virtual void vfunc14C(int lightId, const igVec4f& color) = 0; /* 0x14C, pure (0 in the vtable) */ /* hand: signature */
-    virtual void vfunc150(int lightId, igVec4f& color) = 0; /* 0x150 */ /* hand */
-    virtual void vfunc154(int lightId, const igVec3f& position) = 0; /* 0x154 pure (0 in the vtable) */ /* hand */
-    virtual void vfunc158(int lightId, igVec3f& position) = 0; /* 0x158 */ /* hand */
-    virtual void vfunc15C(int lightId, const igVec3f& direction) = 0; /* 0x15C sets a light's direction */ /* hand */
-    virtual void vfunc160(int lightId, igVec3f& direction) = 0; /* 0x160 */ /* hand */
-    virtual void vfunc164(int lightId, float cutoff) = 0; /* 0x164 pure (0 in the vtable) */ /* hand: signature from igPsx2VisualContext */
-    virtual float vfunc168(int lightId) = 0; /* 0x168 */ /* hand */
-    virtual void vfunc16C(int lightId, float value) = 0; /* 0x16C */ /* hand */
-    virtual float vfunc170() = 0; /* 0x170 */ /* hand */
-    virtual void vfunc174(int lightId, const igVec3f& attenuation) = 0; /* 0x174 pure (0 in the vtable) */ /* hand */
-    virtual void vfunc178(int lightId, igVec3f& attenuation) = 0; /* 0x178 */ /* hand */
+    virtual int vfunc128(IG_GFX_LIGHT_TYPE type) = 0; /* 0x128 createLight: takes a free light entry of the type and returns its id (igLightAttr's _lightId) */ /* hand */
+    virtual void vfunc12C(int lightId) = 0; /* 0x12C deleteLight: switches the light off and gives its id back */ /* hand */
+    virtual bool vfunc130(int lightId, bool enabled) = 0; /* 0x130 setLightEnabled: switches the light on or off; true when it ends in that state (igLightStateAttr's _enabled), pure (0 in the vtable) */ /* hand */
+    virtual bool vfunc134(int lightId) = 0; /* 0x134 getLightEnabled: whether the light is on */ /* hand */
+    virtual int vfunc138(int lightId) = 0; /* 0x138 getLightType: the IG_GFX_LIGHT_TYPE the light was created with */ /* hand */
+    virtual void vfunc13C(int lightId, const igVec4f& color) = 0; /* 0x13C setLightDiffuse, pure (0 in the vtable) */ /* hand: signature */
+    virtual void vfunc140(int lightId, igVec4f& color) = 0; /* 0x140 getLightDiffuse */ /* hand */
+    virtual void vfunc144(int lightId, const igVec4f& color) = 0; /* 0x144 setLightAmbient, pure (0 in the vtable) */ /* hand: signature */
+    virtual void vfunc148(int lightId, igVec4f& color) = 0; /* 0x148 getLightAmbient */ /* hand */
+    virtual void vfunc14C(int lightId, const igVec4f& color) = 0; /* 0x14C setLightSpecular: a colour that is not black also sets the light's specular bit, pure (0 in the vtable) */ /* hand: signature */
+    virtual void vfunc150(int lightId, igVec4f& color) = 0; /* 0x150 getLightSpecular */ /* hand */
+    virtual void vfunc154(int lightId, const igVec3f& position) = 0; /* 0x154 setLightPosition; pure (0 in the vtable) */ /* hand */
+    virtual void vfunc158(int lightId, igVec3f& position) = 0; /* 0x158 getLightPosition */ /* hand */
+    virtual void vfunc15C(int lightId, const igVec3f& direction) = 0; /* 0x15C setLightDirection; sets a light's direction */ /* hand */
+    virtual void vfunc160(int lightId, igVec3f& direction) = 0; /* 0x160 getLightDirection */ /* hand */
+    virtual void vfunc164(int lightId, float cutoff) = 0; /* 0x164 setLightCutoff: the spot cutoff angle; pure (0 in the vtable) */ /* hand: signature from igPsx2VisualContext */
+    virtual float vfunc168(int lightId) = 0; /* 0x168 getLightCutoff */ /* hand */
+    virtual void vfunc16C(int lightId, float value) = 0; /* 0x16C setLightFalloff: the spot falloff (igLightAttr's _falloff; the PS2 context keeps it times 128) */ /* hand */
+    virtual float vfunc170() = 0; /* 0x170 unnamed: takes no light id and returns 0 in igPsx2VisualContext; where the falloff getter would sit, but nothing proves it is one */ /* hand */
+    virtual void vfunc174(int lightId, const igVec3f& attenuation) = 0; /* 0x174 setLightAttenuation: constant, linear and quadratic factors; pure (0 in the vtable) */ /* hand */
+    virtual void vfunc178(int lightId, igVec3f& attenuation) = 0; /* 0x178 getLightAttenuation */ /* hand */
     virtual void setMaterialShininess(float value) = 0; /* 0x17C setMaterialShininess: the current material's shininess */ /* hand */
     virtual float getMaterialShininess() = 0; /* 0x180 getMaterialShininess */ /* hand */
     virtual void setMaterialMode(unsigned int mode) = 0; /* 0x184 setMaterialMode, pure (0 in the vtable): igMaterialModeAttr's _mode */ /* hand */
@@ -169,8 +169,8 @@ public:
     virtual void vfunc230(); /* 0x230 placeholder, signature unknown (func_001B0010) */ /* hand */
     virtual int vfunc234(); /* 0x234 */ /* hand */
     virtual void setDitherState(bool on); /* 0x238 */ /* hand */
-    virtual void vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode); /* 0x23C (0x1B0030, empty); signature from 1027D0's calls of the Psx2 override */ /* hand */
-    virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 */ /* hand */
+    virtual void vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode); /* 0x23C setPixelPipelineMode: igPixelPipelineModeAttr's _pipelineMode (0x1B0030, empty); signature from 1027D0's calls of the Psx2 override */ /* hand */
+    virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 getPixelPipelineMode */ /* hand */
     virtual void vfunc244(int unitID, int function) = 0; /* 0x244 pure (0 in the vtable) */ /* hand: arguments */
     virtual int vfunc248(int unitID) = 0; /* 0x248 */ /* hand */
     virtual void vfunc24C(int unitID, unsigned int mode, int texCoordIndex) = 0; /* 0x24C placeholder, pure (0 in the vtable) */ /* hand */
@@ -208,12 +208,12 @@ public:
     virtual float getClearDepth() = 0; /* 0x2CC */ /* hand */
     virtual void setClearStencil(unsigned int arg) = 0; /* 0x2D0 */ /* hand */
     virtual unsigned int getClearStencil() = 0; /* 0x2D4 */ /* hand */
-    virtual void vfunc2D8(int x, int y, int w, int h, float nearZ, float farZ) = 0; /* 0x2D8 placeholder, pure (0 in the vtable) */ /* hand */
-    virtual void vfunc2DC(int* x, int* y, int* w, int* h) = 0; /* 0x2DC */ /* hand */
-    virtual void vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ, float* farZ) = 0; /* 0x2E0 */ /* hand */
-    virtual void vfunc2E4(int x, int y, int w, int h) = 0; /* 0x2E4 */ /* hand */
-    virtual void vfunc2E8(int* x, int* y, int* w, int* h) = 0; /* 0x2E8 */ /* hand */
-    virtual void vfunc2EC(IG_GFX_SCISSOR_TYPE type) = 0; /* 0x2EC */ /* hand */
+    virtual void vfunc2D8(int x, int y, int w, int h, float nearZ, float farZ) = 0; /* 0x2D8 setViewport: rectangle and depth range (igViewportAttr's fields), pure (0 in the vtable) */ /* hand */
+    virtual void vfunc2DC(int* x, int* y, int* w, int* h) = 0; /* 0x2DC getViewport: the rectangle only */ /* hand */
+    virtual void vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ, float* farZ) = 0; /* 0x2E0 getViewport: the rectangle and depth range */ /* hand */
+    virtual void vfunc2E4(int x, int y, int w, int h) = 0; /* 0x2E4 setScissor: the scissor box, used while the scissor type is IG_GFX_SCISSOR_TYPE_INDEPENDENT */ /* hand */
+    virtual void vfunc2E8(int* x, int* y, int* w, int* h) = 0; /* 0x2E8 getScissor */ /* hand */
+    virtual void vfunc2EC(IG_GFX_SCISSOR_TYPE type) = 0; /* 0x2EC setScissorType: also updates the hardware scissor */ /* hand */
     virtual IG_GFX_SCISSOR_TYPE getScissorType(); /* 0x2F0 */ /* hand */
     virtual int createRenderList() = 0; /* 0x2F4 createRenderList, pure (0 in the vtable): returns a new render-list handle, the value igGeometrySetAttr keeps in _renderListHandle */ /* hand */
     virtual void deleteRenderList(int handle) = 0; /* 0x2F8 deleteRenderList: frees render list handle */ /* hand */
