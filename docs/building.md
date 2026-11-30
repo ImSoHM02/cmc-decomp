@@ -877,6 +877,28 @@ short quotations are skipped, and the plain contrast of technical text ("advance
 not the offset") is not reported. Rewrite a hit in plain, specific words (comments only in
 sources; the build stays byte-identical), or leave it when the wording is right.
 
+## Standards lint
+
+`tools/standards_lint.py` checks the parts of the standards in `docs/contributing.md` that a
+pattern can find. Each hit prints as `REFUSE` or `COUNT`, its rule, the file and line, the text and
+the fix. It reads `src/` and `include/` (zlib and libpng only for S16), the Markdown docs for S14,
+`config/symbol_addrs.txt` and `build/main.map` for S12, and `config/renames.tsv` for S13:
+
+```
+python tools/standards_lint.py --selftest
+python tools/standards_lint.py --diff main --no-detail   # only the lines this branch adds
+python tools/standards_lint.py --files src/game/game_2B7750.c
+python tools/standards_lint.py --count                   # debt counts as JSON (the README's table)
+```
+
+`--diff` is the gate: a lane's `build/LANE/gates.sh` and `tools/lane/ok.sh` run it against the
+lane's base, and a merge runs `--diff <merge base> --no-detail`. With no option it reads the whole
+tree, where the refused constructs that came before the standards are listed too; `--count` keeps
+them as debt. An exception the rulings accept is a line of `docs/standards-exceptions.tsv` (rule,
+file, symbol, the text it allows, the ruling, the reason). In docs a lane ID is allowed only as a
+log anchor: after `log:`, in a bracket of lane IDs and dates, alone in a table cell, in a heading,
+and anywhere in the two logs (`docs/matching-log.md`, `docs/hard-functions-done.md`).
+
 ## Struct views of one object
 
 Each game unit was matched on its own and declared its own partial "view" of the structs it
