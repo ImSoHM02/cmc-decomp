@@ -1725,19 +1725,39 @@ def mark_proposed(rows):
     return n
 
 
+WHY_MAX = 120
+
+
+def why(evidence):
+    """The Why cell: the evidence's first sentence, cut to WHY_MAX characters at a word end
+    (and before an unclosed backtick), `|` escaped for the table."""
+    t = " ".join((evidence or "").split())
+    m = re.match(r"(.+?[.!?])(?=\s+[A-Z`(]|$)", t)
+    if m:
+        t = m.group(1)
+    if len(t) > WHY_MAX:
+        t = t[:WHY_MAX].rsplit(" ", 1)[0]
+        if t.count("`") % 2:
+            t = t[:t.rfind("`")].rstrip()
+        t = t.rstrip(" ,;:(") + " ..."
+    return t.replace("|", "\\|") or "-"
+
+
 def write_md(rows, syms, ranges):
     out = ["# Renamed symbols", "",
            "Written by `tools/rename.py` from the applied rows of `config/renames.tsv` (do not edit).",
            "Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep the old names; "
-           "search this table for them.", "",
-           "| Old | New | Kind | Unit | Lane |", "|---|---|---|---|---|"]
+           "search this table for them. Why is the first sentence of the row's evidence column, cut to "
+           f"{WHY_MAX} characters; the row in `config/renames.tsv` has the rest.", "",
+           "| Old | New | Kind | Unit | Lane | Why |", "|---|---|---|---|---|---|"]
     for r in rows:
         if r["kind"] in ("type", "field"):
             unit = "-"
         else:
             a = syms.get(r["new"])
             unit = unit_of(a, ranges) if a is not None else "-"
-        out.append(f"| `{r['old']}` | `{r['new']}` | {r['kind']} | {unit or '-'} | {r['lane'] or '-'} |")
+        out.append(f"| `{r['old']}` | `{r['new']}` | {r['kind']} | {unit or '-'} | {r['lane'] or '-'} "
+                   f"| {why(r.get('evidence'))} |")
     wr(OUT_MD, "\n".join(out) + "\n")
 
 
