@@ -22,6 +22,9 @@ grouped by unit (the units of config/main.yaml). Columns:
 - Handbook: the docs/game-engine.md sections whose text names the function, by its symbol,
   its demangled Class::method, func_XXXXXXXX or its address (0x...).
 
+The totals also split the guarded functions by the equivalence level their
+docs/hard-functions.md row names (tools/hardkind.py's level(): runtime, static, or none).
+
 Standard library only, deterministic (no dates, sorted output), a few seconds.
 """
 import json
@@ -33,6 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import guarded  # noqa: E402
+import hardkind  # noqa: E402
 
 CODE_END = 0x3D8748
 SDK_START, SDK_END = 0x2790B8, 0x2A7270
@@ -196,6 +200,20 @@ class Source:
         return _first_sentence(text) if text else ""
 
 
+def equivalence_levels():
+    """{function name: "static" or "runtime"} from the Status cells of docs/hard-functions.md
+    (tools/hardkind.py reads the rows and the tag); runtime wins when two rows name a function."""
+    out = {}
+    for _, _, c, _ in hardkind.rows():
+        lv = hardkind.level(c[-1])
+        if not lv:
+            continue
+        for f in hardkind.functions(c[1]):
+            if out.get(f) != "runtime":
+                out[f] = lv[0]
+    return out
+
+
 def proposed_names():
     """({old name: (proposed, evidence)}, {address: (proposed, evidence)}) of unapplied rows."""
     by_name, by_addr = {}, {}
@@ -293,7 +311,9 @@ def main(argv):
                  for u in json.loads((ROOT / "objdiff.json").read_text())["units"]}
 
     rows_by_unit = []
-    counts = dict(functions=0, purpose=0, proposed=0, handbook=0, C=0, guarded=0, asm=0)
+    levels = equivalence_levels()
+    counts = dict(functions=0, purpose=0, proposed=0, handbook=0, C=0, guarded=0, asm=0,
+                  static=0, runtime=0, unchecked=0)
     for unit, start, is_c in units():
         funcs = functions(unit, is_c)
         if not funcs:
@@ -316,6 +336,11 @@ def main(argv):
             else:
                 state = "C"
             counts[state] += 1
+            if state == "guarded":
+                # The row may name the function by its label, its INCLUDE_ASM name or its address.
+                lv = levels.get(name) or levels.get(f"func_{vram:08X}") or next(
+                    (levels[g] for g in guards if linked.get(g) == vram and g in levels), "unchecked")
+                counts[lv] += 1
             if state != "C" and (unit, name) in scores:
                 state += f" {scores[(unit, name)]:.1f}%"
             prop = prop_name.get(name) or prop_addr.get(vram)
@@ -359,7 +384,9 @@ def main(argv):
            "`docs/game-engine.md` that names it. Handbook lists the handbook sections that name "
            "the function or its address.", "",
            "Totals: {functions} functions ({C} C, {guarded} guarded, {asm} asm); {purpose} with a "
-           "purpose, {proposed} with a proposed name, {handbook} named in the handbook.".format(**counts),
+           "purpose, {proposed} with a proposed name, {handbook} named in the handbook. Guarded "
+           "bodies by equivalence level (`docs/hard-functions.md`): {runtime} runtime, {static} "
+           "static, {unchecked} without a level.".format(**counts),
            ""]
     for unit, start, rows in rows_by_unit:
         out += [f"## {unit} (0x{start:06X})", "",
@@ -370,6 +397,8 @@ def main(argv):
           f" in {time.time() - t0:.1f}s")
     print("functions {functions}  C {C}  guarded {guarded}  asm {asm}  with a purpose {purpose}  "
           "with a proposed name {proposed}  documented in the handbook {handbook}".format(**counts))
+    print("guarded by equivalence level: runtime {runtime}  static {static}  "
+          "without a level {unchecked}".format(**counts))
 
 
 if __name__ == "__main__":

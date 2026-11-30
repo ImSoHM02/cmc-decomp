@@ -1,7 +1,15 @@
 # How the game works (handbook)
 
 Rules:
-- Facts only, each with its evidence: a function name, an address, a file offset, or an emulator run with its settings. Say "probably" where it is an inference.
+- Facts only, each with its evidence: a function name, an address, a file offset, or an emulator run (a scenario in `tests/behaviour/`, or the run's settings).
+- Each fact ends with how sure we are, in brackets:
+  - `[confirmed]`: the evidence shows it directly. Matched or equivalence-checked code does exactly this, and a claim about what the player sees has also been seen in an emulator run.
+  - `[likely]`: the code supports it, but the meaning is our reading: an inferred purpose, the role of an unnamed field, a name chosen from what the code does.
+  - `[guess]`: a lead that nobody has checked yet.
+- Facts written before 2026-12-01 carry no tag. Read an untagged fact as `[likely]` until someone checks it and tags it; a lane that checks one adds the tag in the same commit.
+- Facts are about the target build, SLUS-20940.
+- Decompiler output (m2c, Ghidra) is a draft and never evidence of what the original source said. Its names, types and loop shapes become facts only once matched code, an equivalence-checked body or a run supports them.
+- A fact found wrong is fixed in place, and the old belief moves to section 19 with what disproved it. Evidence that disagrees and can't be settled yet goes in section 20, with both claims kept apart.
 - Keep sections numbered. Other docs cite them as "handbook 3.6". A new section takes the next free number in its chapter and a line in the contents list below.
 - When a section passes about 30 KB, give it a short summary at its top and keep the details below.
 
@@ -66,6 +74,8 @@ Contents:
   - [17.2 Codegen rules verified on this codebase](#172-codegen-rules-verified-on-this-codebase)
   - [17.3 The libraries' place in the game](#173-the-libraries-place-in-the-game)
 - [18. Earlier section numbers](#18-earlier-section-numbers)
+- [19. Corrections](#19-corrections)
+- [20. Open conflicts](#20-open-conflicts)
 
 ## 1. Overview
 - PlayStation 2, Emotion Engine (R5900). One main executable, `SLUS_209.40`, linked 2004-08-06; no overlays or code modules on the disc (the `D_*.BIN` archives hold data only). Recon: `docs/recon.md`.
@@ -1295,3 +1305,22 @@ Source comments and older reports cite the numbers this handbook had before 2026
 - (fold19) The board cursor's step (script_op_board_cursor, `g_board_marker`): under marker flag 0x10 the x and z of `D_00493638`/`D_00493640` go to `dir`; a component past +-0.5 gives a step of -1 or 1 on that axis, `to` becomes the cell plus the step and, when `stepState` is 0, it becomes 1 and `from` takes the current cell. board_markers_update sets `stepState` to 2 when it moves `pos`; board_marker_move_to_actor, board_marker_set_mode and script_op_415500_1 clear it. The debug cell editors (script_op_edit_cell_ids/_heights) keep their first marked cell's index (board_cell_index) in `markCell`, 0xFFFF for none.
 - (cdraft16, `game_39B9F0`) `hit_grid_flood` (proposed `hit_grid_flood`) spreads from the tested point to its four neighbours while its depth (1 from `hit_grid_test_point`) is not negative, inside the grid's rectangle only: at depth 0 (and 2 and up) a cell with a live board actor on it (actor position / 10) stops that branch; otherwise the cell is toggled by `hit_grid_cell_highlight`, its board cell is copied field by field from `g_board->grids[cell id]` into the cells passed in (the board's own), and `hit` is set. At depth 1 the cell itself is passed over. In `game_353BD0`, `script_op_part_count_percent` (proposed `script_op_part_count_percent`) writes `g_part_counts` 0x1E * 100 / 0x20, 0x1E and 0x20 as three digits each through a ten-glyph table (`D_00416D38`), after 0xD or 0xE for the player.
 - (fold20) The block heap is `BlockHeap` in `include/game/blockheap.h` with `HeapBlock` (data, size) and the heap functions' prototypes; `g_anim_heap` (game_2B2C00) is one, its blocks holding `AnimNode`s read as `(AnimNode *)slot->data`. The card file's records are `BattleState`s (`CardFile.records`, cardman.h): `script_op_card_scan_files` copies their `vars.round`, `vars.unk14A`/`unk14B` and the play time `vars.playHours`/`playMinutes`/`playSeconds` into the save entry's 0x08, 0x09-0x0A and 0x0B-0x0D.
+
+## 19. Corrections
+Beliefs that turned out wrong. They stay here so nobody spends time on them again; the fact itself is fixed in its own section. Newest first. "Not recorded" means the lane that held the belief left no reason for it.
+
+| Section | What we believed | Why it seemed right | What disproved it | Date |
+|---|---|---|---|---|
+| 2.8, 2.11 | The IGB object reader `func_00160060` (alchemy_1169E0) serves files of version 5 and later; its comment said so. | Not recorded. | Its only caller, the directory entry reader `func_00149C60`, picks `func_0015FD50` when `_magicVersion < 4` and `func_00160060` otherwise; the meta-object records grow at version 4 as well (2.11, `func_00148F10`). The comment was fixed in 8429bb7c. | 2026-12-01 |
+| 7.1, 9.3 | Actor words 0x11C/0x120 and 0x124/0x128 are board cell coordinates, typed `UnkCellXZ { s32 x, z; }` (types16, matching-log "types16"). | The pairs are used in game_378090, a board unit. | `actor_play_clip_object` stores the clip slot and object index there, the pair playing at 0x11C and the next pair at 0x124, which `actor_play_next_clip_object` plays when the track ends; (0, 0) is what `game_2D2310` treats as idle (bigname16). The field names still say x/z until a type lane renames them. | 2026-11-22 |
+| 10, 10.2 | The system in `game_36EB00` is a sound driver (early lanes). | Not recorded. | Its keys, read from a byte stream, move, scale, turn, colour and time 2D instances loaded through the file request queue: it is the 2D animation player (read17). | 2026-11-20 |
+| 4.2 | `g_script_threads` holds event windows (game16). | Not recorded. | Each slot is a saved interpreter state (`ScriptThread`) that `script_threads_run` runs once a frame through `script_run` (read22, read24). | 2026-11-20 |
+| 7.1 | The game never constructs its stack actors, so the actor type (now `Actor`) needs no constructors (the actor1 brief). | Not recorded. | `script_op_stage_values_load`, `script_op_shop_toggle_sell`, `script_op_selected_hit` and the game_2D2310 callers call `func_002D77C0` (the constructor without its list); it and the full constructor `actor_init` build the `igMatrix44f` members at 0x34 and 0x178 (actor1, matching-log "actor1"). | 2026-11-13 |
+| 2.11 | `func_0014A4A0` calls the sorted insert `func_00116490` (a hand-off note). | It shares the rebuild and per-entry tail of `func_00147CC0`, which does call it. | The function has no call to `func_00116490` and matched without one (alch358, matching-log "alch358"). | 2026-11-12 |
+| 2.10 | `0x260450(block)` is a thread wake-up (alch92's first reading). | Not recorded. | It is an update pass over the GS memory blocks: state byte 0x46, pending byte 0x48, then `0x25F640(block)` (sig28). | 2026-11-09 |
+
+## 20. Open conflicts
+Evidence that disagrees, kept apart until a check settles it. None recorded yet.
+
+| Section | One claim, with its evidence | The other claim, with its evidence | What would settle it |
+|---|---|---|---|

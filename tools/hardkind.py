@@ -27,6 +27,9 @@ stack or type. The table's line numbers move as lanes edit rows: write the file 
 `unknown` takes `compiler N` when one of its functions' targets shows a strict open difference
 (N as kindscan names it, 33b included). The file it writes then depends on a build file: run
 tools/kindscan.py --report first, and say so when committing docs/hard-kinds.tsv.
+A guarded row's "equivalence: static" or "equivalence: runtime (SCENARIO)" tag in its Status
+cell (after the kind tag) is left out before the kind is read; level() returns it, and
+tools/fnindex.py uses that to count the guarded functions by level.
 """
 import argparse
 import re
@@ -65,6 +68,9 @@ STRUCT = re.compile(r"\bloops?\b|unroll|\bswitch\b|jump table|\binline|\bruling\
 DEPENDS = re.compile(r"(?<![-\w])(waits?|waiting)(?![-\w])|\bdepends on\b|\bblocked\b|\bheld by\b|"
                      r"\bneeds? `?\w+`? (typed|renamed|matched|exact)", re.I)
 ON = re.compile(r"func_[0-9A-F]{8}|__\w+F|\brenam|\btyped\b|\bmatched\b|\bmerge", re.I)  # what it waits on
+# A guarded row's equivalence level in its Status cell: "equivalence: static" or
+# "equivalence: runtime (tests/behaviour/NAME)", with the separator after it.
+LEVEL = re.compile(r"\bequivalence:\s*(static|runtime)\b(?:\s*\(([^)]*)\))?\s*[;,.]?\s*")
 
 
 def compiler(t):
@@ -133,7 +139,18 @@ def rows():
         yield n, section, c, l
 
 
+def level(status):
+    """The equivalence level a Status cell names: ("static", ""), ("runtime", SCENARIO) or None."""
+    m = LEVEL.search(status)
+    if not m:
+        return None
+    return m.group(1), (m.group(2) or "").strip()
+
+
 def classify(section, c, line, overrides):
+    # The equivalence tag says nothing about the kind: read the row without it.
+    c = c[:-1] + [LEVEL.sub("", c[-1]).strip()]
+    line = LEVEL.sub("", line)
     funcs = functions(c[1])
     status = c[-1]
     m = re.match(r"kind:\s*(\w+)(?:\s+(\d+))?", status)

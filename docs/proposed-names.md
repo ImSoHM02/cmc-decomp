@@ -3,9 +3,30 @@
 Names that workers propose while matching wait here for a batch rename pass by the orchestrator. Renaming per lane causes merge conflicts everywhere.
 
 Rules:
-- One row per symbol. The evidence is what the function does or what the data holds (calls, strings, the fields it uses), not a guess from its neighbours.
-- Use the project's naming style: `unit_verb_object` for functions (for example `map_unit_move`), `g_` for globals, types in PascalCase.
-- A batch rename updates the symbol files, sources, headers and docs in one commit. Then the done rows move to `docs/renamed-symbols.md`, so old names in the logs stay searchable.
+- One row per symbol, with a source tag from the list below and the evidence: what the function does or what the data holds (calls, strings, the fields it uses). A guess from the neighbours is not evidence.
+- Names the binary or a released library gives (reflected class and field names, enum names, compiler names, runtime and SDK names) are used exactly as they appear. Names we make up follow the project's naming style (`docs/contributing.md` "Naming"): `system_verb_object` for game functions (for example `board_cell_height`), `g_` for globals, types in PascalCase.
+- A batch rename updates the symbol files, sources, headers and docs in one commit. Then the done rows move to `docs/renamed-symbols.md`, so old names in the logs stay searchable. When a rename corrects a name we gave earlier, its evidence says what showed the old name was wrong.
+- Symbols defined in `lib/` (zlib, libpng) keep their upstream names and need no row.
+
+## Source tags
+
+Strongest first. Only legitimately released material is a source; never leaked builds, symbols or source code.
+
+| Tag | Source |
+|---|---|
+| `META` | Alchemy's reflection data in the executable: a class's meta-object name, a meta-field's name, an enum's names and values (`igParticleArray`, `_setConstant`, `IG_GFX_TEXTURE_FORMAT_X_8`). |
+| `STR:"<text>"` | A string in the executable: a file or module path (`cdrom0:\IRX\MCSERV.IRX;1`), a log or error message, a debug menu label, a format string. |
+| `CXX` | A name the C++ compiler itself gives from a known class and the argument types the code shows: `__ct__`, `__dt__`, `__vt__`, `__as__` and other mangled member names (`update__15igParticleArrayFUiUiPif`). |
+| `CWRT` | The names of CodeWarrior's runtime library, which compiled code calls by name (`__destroy_arr`, `__construct_array`). |
+| `SDK:<library>` | A Sony library function or structure, by the library's released headers or documentation or by matching the library code (`SDK:libcdvd` for `sceCdStRead`). |
+| `DOC:<where>` | Public research by the game's modders or other players: credit the author in `CREDITS.md`. |
+| `CALLS` | Named from the call graph: what calls the function and what it calls (an opcode table entry, a constructor's caller, a destructor pair). |
+| `RUN:<scenario>` | Named from what the game does when the code runs: an emulator run, named by its scenario in `tests/behaviour/` or its settings. |
+| `REASONED` | Named from what the code does: the fields it reads and writes, the values it computes. The evidence says how. |
+
+The evidence column of `config/renames.tsv` carries the tag from now on, as the first word of the cell, then `; ` and the evidence (`REASONED; adds a signed 16-bit operand to the script offset`, `STR:"cdrom0:\IRX\MCSERV.IRX;1"; loads the memory card modules, then mcInit`). A row with more than one source gives the strongest tag first and the others in the evidence. The rows written before 2026-12-01 have no tag; read them as `REASONED` until a lane that checks one adds it. New rows of the table below start their Evidence cell the same way.
+
+## Proposed
 
 | Old | Proposed | Kind | Evidence | Lane |
 |---|---|---|---|---|
