@@ -1052,19 +1052,126 @@ extern "C" s32 script_op_hit_area_set_value(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+#include "alchemy/igMatrixStack.h"
+
+extern "C" {
+s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
+u8 ray_probe_cast(igVec3f *origin, igVec3f *direction, void *node, f32 radius, s32 (*visit)(s32, s32));
+s32 func_003B0DD0(s32 node, s32 arg1);
+void xform_build_matrix(Actor *actor, igMatrix44f *out);
+igResult func_001DB2E0(igMatrix44f *dst, const igMatrix44f *src);
+}
+
+/* The ray probe at g_ray_probe as this opcode reads it: the hit list it clears before the cast,
+ * and the hit node with its world matrix the cast leaves behind. */
+typedef struct UnkRayProbeHit {
+    /* 0x00 */ void *hits;
+    /* 0x04 */ char pad04[0x58];
+    /* 0x5C */ igMatrix44f matrix;
+    /* 0x9C */ igNode *node;
+} UnkRayProbeHit;
+extern "C" UnkRayProbeHit *g_ray_probe;
+
 /* Script opcode: attaches every live actor standing on one of the listed stage entries to that
  * entry's node, over several frames (returns 0x80 until done). The operands are slots of
  * g_board's entrySlots, ending with 0xFF.
- * - Step 0 clears the slot index D_0048FDB4 and the actor index D_0048FDB8.
+ * - Step 0 clears the slot index (register 0) and the actor index (register 1).
  * - Step 1 takes four actors a frame for the current slot, when entrySlots gives the slot a stage
- *   entry (with none it waits; 0xFF ends the list); on board 10 (g_battle_state 0x146)
- *   only actors on cells for which func_00366360 returns 0. It casts a ray (ray_probe_cast) at
- *   the actor's x and z from height 10 down by 20 against the entry's geometry (0xB4, else
- *   0xC0), walks from the hit up to the first igTransform, stores it at actor 0x1B8, the
- *   actor's matrix relative to it at 0x178, the slot at 0x1C0 and flag 0x400, and stops the
- *   follow of the actor's entry chain. actor_attached_node_update then carries the actor.
- * - Step 2 skips the operands. script_op_actors_detach_nodes lets them go. */
+ *   entry (with none it waits; 0xFF ends the list); on board 10 (vars.unk146) only actors on
+ *   cells for which func_00366360 returns 0. It casts a ray (ray_probe_cast) at the actor's x and
+ *   z from height 10 down by 20 against the entry's model, else its root node, walks from the
+ *   hit up to the first igTransform, stores it at actor 0x1B8, the actor's matrix relative to
+ *   the hit's world matrix at 0x178, the slot at 0x1C0 and flag 0x400, and stops the follow of
+ *   the actor's entry chain. actor_attached_node_update then carries the actor.
+ * - Step 2 skips the operands. script_op_actors_detach_nodes lets them go.
+ * NonMatching: register colouring and one alignment nop; see docs/hard-functions.md */
+extern "C" s32 script_op_actors_attach_to_entry_nodes(void) {
+    u8 *op = g_script_data.code + g_script_data.pos;
+
+    switch (g_script_data.step) {
+    case 0:
+        g_script_data.regs[0].w = 0;
+        g_script_data.regs[1].w = 0;
+        g_script_data.step++;
+        break;
+    case 1: {
+        u8 slot = op[g_script_data.regs[0].w];
+
+        if (slot != 0xFF) {
+            if (g_board->entrySlots[slot] >= 0) {
+                u32 i = g_script_data.regs[1].w;
+
+                if (i < 32) {
+                    for (; i < g_script_data.regs[1].w + 4; i++) {
+                        Actor *actor = &g_board_actors[i];
+                        StageEntry *entry;
+                        StageEntry *follower;
+                        void *geometry;
+                        igVec3f origin;
+                        igVec3f direction;
+
+                        if (!(actor->flags & 1)) {
+                            continue;
+                        }
+                        if (g_battle_state.vars.unk146 == 10 && func_00366360(g_board->cellAt(actor->cur.pos))) {
+                            continue;
+                        }
+                        entry = g_stage->entries[g_board->entrySlots[op[g_script_data.regs[0].w]]];
+                        origin.set(actor->cur.pos.x, 10.0f, actor->cur.pos.z);
+                        direction.set(0.0f, -20.0f, 0.0f);
+                        g_ray_probe->hits = NULL;
+                        if (entry->model) {
+                            geometry = entry->model;
+                        } else {
+                            geometry = entry->root;
+                        }
+                        if (ray_probe_cast(&origin, &direction, geometry, 3.0f, func_003B0DD0)) {
+                            igNode *node = g_ray_probe->node;
+                            igTransform *transform = NULL;
+                            igMatrix44f world;
+                            igMatrix44f inverse;
+
+                            while (node->getParentCount()) {
+                                transform = igDynamicCast<igTransform>(node);
+                                if (transform != NULL) {
+                                    break;
+                                }
+                                node = node->getParent(0);
+                            }
+                            actor->unk1B8 = (s32)transform;
+                            xform_build_matrix(actor, &world);
+                            func_001DB2E0(&inverse, &g_ray_probe->matrix);
+                            func_001D9B90((igMatrix44f *)actor->unk178, &world, &inverse);
+                            actor->flags |= 0x400;
+                            actor->unk1C0 = op[g_script_data.regs[0].w];
+                            for (follower = g_stage->entries[actor->entry]->next; follower; follower = follower->next) {
+                                follower->follow = NULL;
+                                follower->leader = NULL;
+                                follower->pose.t.flags |= 3;
+                            }
+                        }
+                    }
+                    g_script_data.regs[1].w += 4;
+                } else {
+                    g_script_data.regs[1].w = 0;
+                    g_script_data.regs[0].w++;
+                }
+            }
+        } else {
+            g_script_data.step++;
+        }
+        break;
+    }
+    case 2:
+        g_script_data.pos += g_script_data.regs[0].w + 1;
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_actors_attach_to_entry_nodes);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" {
