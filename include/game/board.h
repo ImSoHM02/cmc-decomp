@@ -157,11 +157,11 @@ typedef struct Board {
     Board();
 
     /* World height of the cell under pos: board_cell_height_at's step count times 1.25. */
-    inline f32 worldHeight(const UnkWorldPos &pos);
+    inline f32 worldHeight(const Vec4 &pos);
     /* The cell under pos (board_cell_index_at). */
-    inline BoardCell *cellAt(const UnkWorldPos &pos);
+    inline BoardCell *cellAt(const Vec4 &pos);
     /* The cell under pos, worked out from pos in place (board_cell_under). */
-    inline BoardCell *cellUnder(const UnkWorldPos &pos);
+    inline BoardCell *cellUnder(const Vec4 &pos);
 } Board;
 
 /* Tile definitions: g_tile_defs[(id & 0xFF) + g_tile_set_first[id >> 8]]; a cell's id names its tile set
@@ -232,15 +232,15 @@ extern s8 g_side_bonus[];
  * kept at 0 or above; 0 when the tile gives none. The board is unused (game_3654B0). */
 s32 board_tile_side_bonus(Board *board, s32 tile, s32 side);
 /* The index of the board cell under pos (game_2BFB00). */
-s32 board_cell_index_at(Board *board, UnkWorldPos pos);
+s32 board_cell_index_at(Board *board, Vec4 pos);
 /* The height step of the board cell under pos (game_2BFB00). */
-s8 board_cell_height_at(Board *board, UnkWorldPos pos);
+s8 board_cell_height_at(Board *board, Vec4 pos);
 /* The board cell under pos (game_3239B0). */
-BoardCell *board_cell_under(Board *board, UnkWorldPos pos);
+BoardCell *board_cell_under(Board *board, Vec4 pos);
 }
 
-inline f32 Board::worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
-inline BoardCell *Board::cellAt(const UnkWorldPos &pos) { return &cells[board_cell_index_at(this, pos)]; }
-inline BoardCell *Board::cellUnder(const UnkWorldPos &pos) { return board_cell_under(this, pos); }
+inline f32 Board::worldHeight(const Vec4 &pos) { return 1.25f * board_cell_height_at(this, pos); }
+inline BoardCell *Board::cellAt(const Vec4 &pos) { return &cells[board_cell_index_at(this, pos)]; }
+inline BoardCell *Board::cellUnder(const Vec4 &pos) { return board_cell_under(this, pos); }
 
 #endif

@@ -163,7 +163,7 @@ s32 stage_lights_build_scene(void);
 
 s32 board_cursor_mark_actor(void); s32 board_cursor_move_by_pad(void); s32 board_cursor_hit_test(void);
 igVec4f cell_snap(Actor *actor);
-void board_marker_move_to_actor(s32 id); BoardCell *board_cell_under(Board *board, UnkWorldPos pos); void board_marker_place_entries(s32 index, s32 place);
+void board_marker_move_to_actor(s32 id); BoardCell *board_cell_under(Board *board, Vec4 pos); void board_marker_place_entries(s32 index, s32 place);
 s32 board_markers_update(void);   
 s32 actor_clip_load_step(void); s32 script_file_load_step(void); void actor_clip_release(Actor *actor, s32 slot);
 void *int_list_pair_delete(void *p, s32 flags);
@@ -1179,7 +1179,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_marker_move_to_actor);
 
 #ifdef NON_MATCHING
 /* The board cell under pos: cells are 10 units, rows grids[gridIndex]->w wide. */
-BoardCell *board_cell_under(Board *board, UnkWorldPos pos) {
+BoardCell *board_cell_under(Board *board, Vec4 pos) {
     return &board->cells[(s32)pos.x / 10 + (s32)pos.z / 10 * board->grids[board->gridIndex]->w];
 }
 #else

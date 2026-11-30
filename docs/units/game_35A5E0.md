@@ -543,7 +543,7 @@ Called from 1 function in other units (game_3654B0).
 
 Clears cell flag 0x10 and, unless the actor's card has bit 3 of 0x10 set (mode 2 ignores it) or byte 0x135 is 0, resets every cell's byte 0x05 to 0xFF and bits 0-1, runs board_mark_attack_range on the actor and sets bit 0 of 0x155 when an active actor of another side (or any side with game flag 0x43D) stands on a cell with flag 0x10, or hit_area_list_find_flagged reports one.
 
-Called by [`board_update`](#board_update). Called from 2 functions in other units (game_2CB350, game_378090). Calls in other units [`board_cell_index_at`](game_2BFB00.md#board_cell_index_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos), [`flag_test`](game_317E20.md#flag_test), [`hit_area_list_find_flagged`](game_39B9F0.md#hit_area_list_find_flagged).
+Called by [`board_update`](#board_update). Called from 2 functions in other units (game_2CB350, game_378090). Calls in other units [`board_cell_index_at`](game_2BFB00.md#board_cell_index_at), [`__ct__4Vec4FRC4Vec4`](game_2BFB00.md#__ct__4vec4frc4vec4), [`flag_test`](game_317E20.md#flag_test), [`hit_area_list_find_flagged`](game_39B9F0.md#hit_area_list_find_flagged).
 
 ## In the handbook
 

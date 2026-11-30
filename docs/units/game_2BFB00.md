@@ -14,7 +14,7 @@ The functions that other units call, most callers first. Functions reached only 
 
 | Function | Callers outside | Comment |
 |---|---|---|
-| [`__ct__11UnkWorldPosFRC11UnkWorldPos`](#__ct__11unkworldposfrc11unkworldpos) | 14 (game_2CB350, game_2D2310, game_2E7D50, game_3239B0 and 8 more) | (no comment yet) |
+| [`__ct__4Vec4FRC4Vec4`](#__ct__4vec4frc4vec4) | 14 (game_2CB350, game_2D2310, game_2E7D50, game_3239B0 and 8 more) | (no comment yet) |
 | [`board_cell_index_at`](#board_cell_index_at) | 8 (game_2D2310, game_35A5E0, game_3654B0, game_378090 and 3 more) | Returns the index of g_board's cell under a world position: x / 10 + z / 10 times the width of the current grid. |
 | [`board_cell_height_at`](#board_cell_height_at) | 6 (game_2CB350, game_3239B0, game_3654B0, game_385700 and 2 more) | The height of the board cell under a position. |
 | [`cam_state_copy`](#cam_state_copy) | 4 (game_2E7D50) | Copies a camera pose: the transform (pose_copy), the look-at target and the distance. |
@@ -43,7 +43,7 @@ Game headers it includes:
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/color.h`](../../include/game/color.h): `ColorRGBA`.
-- [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
+- [`game/worldpos.h`](../../include/game/worldpos.h): `Vec4`.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
@@ -374,7 +374,7 @@ Listed in `jtbl_00415300`. Calls in other units [`cam_add_distance`](game_2AFC10
 
 Script opcode: moves the camera over actor op[0], 0.4 above 1.25 times its board cell's height.
 
-Listed in `jtbl_00415300`. Calls [`board_cell_height_at`](#board_cell_height_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](#__ct__11unkworldposfrc11unkworldpos); in other units [`cam_move_target`](game_2AFC10.md#cam_move_target), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_00415300`. Calls [`board_cell_height_at`](#board_cell_height_at), [`__ct__4Vec4FRC4Vec4`](#__ct__4vec4frc4vec4); in other units [`cam_move_target`](game_2AFC10.md#cam_move_target), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `board_cell_height_at`
 
@@ -382,7 +382,7 @@ Listed in `jtbl_00415300`. Calls [`board_cell_height_at`](#board_cell_height_at)
 
 The height of the board cell under a position.
 
-Called by [`script_op_camera_target_actor_cell`](#script_op_camera_target_actor_cell). Called from 6 functions in other units (game_2CB350, game_3239B0, game_3654B0, game_385700 and 2 more). Calls [`board_cell_index_at`](#board_cell_index_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](#__ct__11unkworldposfrc11unkworldpos).
+Called by [`script_op_camera_target_actor_cell`](#script_op_camera_target_actor_cell). Called from 6 functions in other units (game_2CB350, game_3239B0, game_3654B0, game_385700 and 2 more). Calls [`board_cell_index_at`](#board_cell_index_at), [`__ct__4Vec4FRC4Vec4`](#__ct__4vec4frc4vec4).
 
 ### `board_cell_index_at`
 
@@ -392,9 +392,9 @@ Returns the index of g_board's cell under a world position: x / 10 + z / 10 time
 
 Called by [`board_cell_height_at`](#board_cell_height_at). Called from 8 functions in other units (game_2D2310, game_35A5E0, game_3654B0, game_378090 and 3 more).
 
-### `__ct__11UnkWorldPosFRC11UnkWorldPos`
+### `__ct__4Vec4FRC4Vec4`
 
-`UnkWorldPos::UnkWorldPos`: `0x2C26B0`, 48 bytes, C; no comment yet.
+`Vec4::Vec4`: `0x2C26B0`, 48 bytes, C; no comment yet.
 
 Called by [`script_op_camera_target_actor_cell`](#script_op_camera_target_actor_cell), [`board_cell_height_at`](#board_cell_height_at). Called from 14 functions in other units (game_2CB350, game_2D2310, game_2E7D50, game_3239B0 and 8 more).
 

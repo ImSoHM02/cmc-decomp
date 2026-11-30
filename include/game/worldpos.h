@@ -8,14 +8,14 @@
  * a cell index). Converted inline from an igVec4f; its copy constructor is out of line
  * (game_2BFB00), so passing one by value copies it through that call. The actors' positions,
  * the camera's board lookups and game_2E7D50's placements use it. C++ only. */
-class UnkWorldPos {
+class Vec4 {
 public:
     f32 x, y, z, w;
-    UnkWorldPos() {}
-    UnkWorldPos(const igVec4f &v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
+    Vec4() {}
+    Vec4(const igVec4f &v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
     /* From an actor's position, member-wise (defined in game/actor.h). */
-    inline UnkWorldPos(const struct UnkActorVec4 &v);
-    UnkWorldPos(const UnkWorldPos &other);
+    inline Vec4(const struct UnkActorVec4 &v);
+    Vec4(const Vec4 &other);
 };
 
 #endif

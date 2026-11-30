@@ -1173,7 +1173,7 @@ extern "C" s32 script_op_actors_mask_bad_cell(void) {
     for (i = 0; i < 32; i++) {
         if (g_board_actors[i].flags & 1) {
             Board *board = g_board;
-            UnkWorldPos pos;
+            Vec4 pos;
 
             pos.x = g_board_actors[i].cur.pos.x;
             pos.y = g_board_actors[i].cur.pos.y;

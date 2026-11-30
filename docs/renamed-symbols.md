@@ -5113,3 +5113,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002AA750` | `scene_sprite_delete` | function | game/game_2A7270 | bigname18 | CALLS; sprite_delete(sprite, 1) on slot which (0x185DC or 0x185E0) and clears it |
 | `script_op_4162D0_22` | `script_op_effect_remove` | function | game/game_2FC0B0 | bigname18 | CALLS; effect_list_remove_slot(g_effect_list, (s8)op[0]) and nothing else (a negative slot removes every effect) |
 | `script_op_4162D0_23` | `script_op_screen_light_grey_toggle` | function | game/game_2FC0B0 | bigname18 | REASONED; op[0] set: light_set_color(0, grey 0x40 alpha 0xFF), light_set_list(0, 0x30), light_set_rect(0, 0..640 x ... |
+| `UnkWorldPos` | `Vec4` | type | - | typename13 | REASONED; a 16-byte four-float class of the game's own, with out-of-line default and copy constructors (0x2D7820 ... |
+| `UnkVertexFormat` | `VertexFormat` | type | - | typename13 | CALLS; the vertex format word igGeometryAttr::configureVertexArray takes as `unsigned int *` ... |

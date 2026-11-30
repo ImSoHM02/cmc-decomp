@@ -27,7 +27,7 @@ typedef union ColorWord {
     u32 word;
 } ColorWord;
 
-extern "C" s8 board_cell_height_at(Board *board, UnkWorldPos pos);
+extern "C" s8 board_cell_height_at(Board *board, Vec4 pos);
 
 
 extern "C" {

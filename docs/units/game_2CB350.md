@@ -39,7 +39,7 @@ Game headers it includes:
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/fogset.h`](../../include/game/fogset.h): `FogSet`.
-- [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
+- [`game/worldpos.h`](../../include/game/worldpos.h): `Vec4`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
@@ -476,7 +476,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`actor_show`](game_32B1C0.md#ac
 
 Script opcode: moves the actors of code op[0] (0xFF: all 32) that are on the board and not flagged 0x8000 to where cell_snap puts them, at 1.25 times the height of the cell there (xform_move_to, time op[1..2], flags op[3..6]).
 
-Listed in `jtbl_004155F0`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`board_cell_height_at`](game_2BFB00.md#board_cell_height_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos), [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`cell_snap`](game_373860.md#cell_snap).
+Listed in `jtbl_004155F0`. Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`board_cell_height_at`](game_2BFB00.md#board_cell_height_at), [`__ct__4Vec4FRC4Vec4`](game_2BFB00.md#__ct__4vec4frc4vec4), [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`cell_snap`](game_373860.md#cell_snap).
 
 ### `script_op_actor_state`
 

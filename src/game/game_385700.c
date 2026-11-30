@@ -1250,7 +1250,7 @@ s32 script_op_actors_restore_layout(void) {
             pos.z = actor->info->z * 10 + 5;
             pos.y = 0.0f;
             Board *board = g_board;
-            UnkWorldPos copy(pos);
+            Vec4 copy(pos);
             pos.y = 1.25f * board_cell_height_at(board, copy);
             xform_move_to(actor, &pos, 0, 0);
             igVec4f rot;

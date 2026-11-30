@@ -129,7 +129,7 @@ Called by [`ai_build_moves`](#ai_build_moves). Calls in other units [`board_tile
 
 Adds an attack move to `out` for each target the actor can attack from (x, z): its attack pattern g_range_patterns[byte 0x153] marks the cells in range (flag 0x40 steps); a live actor of the other side in range gives flags 5 (target = its index), a range cell whose tile id has bit 0x100 gives flags 0x15 (target = that cell's number among such cells); flag 2 is added when `from` (the index of the walk move it starts from) is not 0. None for card 0x115 or card info bit 3. Returns the number added.
 
-Called by [`ai_build_moves`](#ai_build_moves). Calls in other units [`board_cell_index_at`](game_2BFB00.md#board_cell_index_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos), [`board_tile_solid`](game_3654B0.md#board_tile_solid), [`func_0036BF10`](game_3654B0.md#func_0036bf10).
+Called by [`ai_build_moves`](#ai_build_moves). Calls in other units [`board_cell_index_at`](game_2BFB00.md#board_cell_index_at), [`__ct__4Vec4FRC4Vec4`](game_2BFB00.md#__ct__4vec4frc4vec4), [`board_tile_solid`](game_3654B0.md#board_tile_solid), [`func_0036BF10`](game_3654B0.md#func_0036bf10).
 
 ### `ai_add_effect_moves`
 

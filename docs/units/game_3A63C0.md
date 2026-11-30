@@ -34,7 +34,7 @@ Game headers it includes:
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/worldpos.h`](../../include/game/worldpos.h): `UnkWorldPos`.
+- [`game/worldpos.h`](../../include/game/worldpos.h): `Vec4`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
@@ -482,7 +482,7 @@ Listed in `jtbl_004243C0`. Calls in other units `func_001D9F90` (Alchemy), [`pos
 
 Script opcode: marks every actor in use whose board cell func_00366360 rejects.
 
-Listed in `jtbl_004243C0`. Calls in other units [`board_cell_index_at`](game_2BFB00.md#board_cell_index_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos), [`func_00366360`](game_3654B0.md#func_00366360).
+Listed in `jtbl_004243C0`. Calls in other units [`board_cell_index_at`](game_2BFB00.md#board_cell_index_at), [`__ct__4Vec4FRC4Vec4`](game_2BFB00.md#__ct__4vec4frc4vec4), [`func_00366360`](game_3654B0.md#func_00366360).
 
 ### `script_op_side_tile_effects`
 

@@ -154,7 +154,7 @@ s32 script_op_nop_4157B0_6(void);
 s32 script_op_actor_read_clip(void);
 void *actor_delete(void *object, s32 flags);
 void *__ct__9ActorBaseFv(u8 *object);
-void *__ct__11UnkWorldPosFv(void *object);
+void *__ct__4Vec4Fv(void *object);
 void *__ct__10UnkFloat12Fv(void *object);
 u8 *__ct__12UnkPlacementFv(u8 *object);
 s32 script_op_card_list_show(void);
@@ -661,7 +661,7 @@ s32 script_op_actor_move_pad_choice(void) {
             g_script_data.step = 13;
         } else if (D_00486652 & 0x4000) {
             Board *board = g_board;
-            UnkWorldPos pos;
+            Vec4 pos;
 
             pos.x = actor->cur.pos.x;
             pos.y = actor->cur.pos.y;
@@ -1454,15 +1454,15 @@ void *__ct__9ActorBaseFv(u8 *object) {
     __ct__12UnkPlacementFv(object);
     __ct__10UnkFloat12Fv(object + 0x80);
     __ct__10UnkFloat12Fv(object + 0xB4);
-    __ct__11UnkWorldPosFv(object + 0xE8);
-    __ct__11UnkWorldPosFv(object + 0xF8);
+    __ct__4Vec4Fv(object + 0xE8);
+    __ct__4Vec4Fv(object + 0xF8);
     func_001D9A20((igMatrix44f *)(object + 0x178));
     *(s32 *)(object + 0x1C0) = -1;
     *(s32 *)(object + 0x1B8) = 0;
     return object;
 }
 
-void *__ct__11UnkWorldPosFv(void *object) {
+void *__ct__4Vec4Fv(void *object) {
     return object;
 }
 
@@ -2045,11 +2045,11 @@ s32 script_op_attack_pose_save(void) {
     f32 rot2[4];
 
     if (D_004937F0 == 0) {
-        __construct_array(g_attack_saved_pos, (void *)__ct__11UnkWorldPosFv, NULL, 0x10, 2);
+        __construct_array(g_attack_saved_pos, (void *)__ct__4Vec4Fv, NULL, 0x10, 2);
         D_004937F0 = 1;
     }
     if (D_00493820 == 0) {
-        __construct_array(g_attack_saved_scale, (void *)__ct__11UnkWorldPosFv, NULL, 0x10, 2);
+        __construct_array(g_attack_saved_scale, (void *)__ct__4Vec4Fv, NULL, 0x10, 2);
         D_00493820 = 1;
     }
     if (D_00493848 == 0) {

@@ -293,7 +293,7 @@ Called by [`script_op_show_attack_bonus_stats`](#script_op_show_attack_bonus_sta
 
 `UnkPlacementEx::UnkPlacementEx`: `0x2EFEC0`, 336 bytes, C; no comment yet.
 
-Called by [`script_op_show_attack_bonus_stats`](#script_op_show_attack_bonus_stats), [`script_op_show_actor_bonus_stats`](#script_op_show_actor_bonus_stats). Calls [`__ct__10UnkFloat12FRC10UnkFloat12`](#__ct__10unkfloat12frc10unkfloat12), [`__ct__12UnkPlacementFRC12UnkPlacement`](#__ct__12unkplacementfrc12unkplacement); in other units `func_001D9F90` (Alchemy), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos).
+Called by [`script_op_show_attack_bonus_stats`](#script_op_show_attack_bonus_stats), [`script_op_show_actor_bonus_stats`](#script_op_show_actor_bonus_stats). Calls [`__ct__10UnkFloat12FRC10UnkFloat12`](#__ct__10unkfloat12frc10unkfloat12), [`__ct__12UnkPlacementFRC12UnkPlacement`](#__ct__12unkplacementfrc12unkplacement); in other units `func_001D9F90` (Alchemy), [`__ct__4Vec4FRC4Vec4`](game_2BFB00.md#__ct__4vec4frc4vec4).
 
 ### `__ct__10UnkFloat12FRC10UnkFloat12`
 
@@ -305,7 +305,7 @@ Called by [`__ct__14UnkPlacementExFRC14UnkPlacementEx`](#__ct__14unkplacementexf
 
 `UnkPlacement::UnkPlacement`: `0x2F0080`, 96 bytes, C; no comment yet.
 
-Called by [`__ct__14UnkPlacementExFRC14UnkPlacementEx`](#__ct__14unkplacementexfrc14unkplacementex). Calls [`__ct__11UnkPlaceVecFRC11UnkPlaceVec`](#__ct__11unkplacevecfrc11unkplacevec); in other units `func_001D9F90` (Alchemy), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos).
+Called by [`__ct__14UnkPlacementExFRC14UnkPlacementEx`](#__ct__14unkplacementexfrc14unkplacementex). Calls [`__ct__11UnkPlaceVecFRC11UnkPlaceVec`](#__ct__11unkplacevecfrc11unkplacevec); in other units `func_001D9F90` (Alchemy), [`__ct__4Vec4FRC4Vec4`](game_2BFB00.md#__ct__4vec4frc4vec4).
 
 ### `__ct__11UnkPlaceVecFRC11UnkPlaceVec`
 

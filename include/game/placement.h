@@ -10,7 +10,7 @@
  * member-initialiser copies because MWCC inlines an implicit one into its user (ruling types13).
  * C++ only. */
 
-/* A 16-byte float vector of its own class (copied member-wise, not through UnkWorldPos). */
+/* A 16-byte float vector of its own class (copied member-wise, not through Vec4). */
 class UnkPlaceVec {
 public:
     f32 x, y, z, w;
@@ -46,9 +46,9 @@ typedef struct UnkWords15 {
 /* Three vectors, a word and a matrix (0x74 bytes). */
 class UnkPlacement {
 public:
-    /* 0x00 */ UnkWorldPos a;
+    /* 0x00 */ Vec4 a;
     /* 0x10 */ UnkPlaceVec b;
-    /* 0x20 */ UnkWorldPos c;
+    /* 0x20 */ Vec4 c;
     /* 0x30 */ s32 flags;
     /* 0x34 */ igMatrix44f m;
     UnkPlacement() {}
@@ -65,8 +65,8 @@ public:
     /* 0x07C */ s32 unk7C;
     /* 0x080 */ UnkFloat12 f0;
     /* 0x0B4 */ UnkFloat12 f1;
-    /* 0x0E8 */ UnkWorldPos v0;
-    /* 0x0F8 */ UnkWorldPos v1;
+    /* 0x0E8 */ Vec4 v0;
+    /* 0x0F8 */ Vec4 v1;
     /* 0x108 */ UnkPlaceF4 unk108;
     /* 0x118 */ f32 unk118;
     /* 0x11C */ UnkFloat2 unk11C;

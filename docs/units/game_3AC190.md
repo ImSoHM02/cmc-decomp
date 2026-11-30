@@ -438,7 +438,7 @@ Called from 1 function in other units (game_2C3500).
 
 Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3).
 
-Called from 1 function in other units (game_2C3500). Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`board_cell_height_at`](game_2BFB00.md#board_cell_height_at), [`__ct__11UnkWorldPosFRC11UnkWorldPos`](game_2BFB00.md#__ct__11unkworldposfrc11unkworldpos), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`msg_get`](game_30A050.md#msg_get), [`flag_test`](game_317E20.md#flag_test) and 4 more.
+Called from 1 function in other units (game_2C3500). Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`board_cell_height_at`](game_2BFB00.md#board_cell_height_at), [`__ct__4Vec4FRC4Vec4`](game_2BFB00.md#__ct__4vec4frc4vec4), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`msg_get`](game_30A050.md#msg_get), [`flag_test`](game_317E20.md#flag_test) and 4 more.
 
 ### `script_op_board_cam`
 

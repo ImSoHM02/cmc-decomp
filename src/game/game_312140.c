@@ -68,7 +68,7 @@ typedef struct VtxWriter {
 
 /* The vertex format word igGeometryAttr's slot 0x78 takes (geomattr_create): bit 0 positions,
  * bit 1 normals, bit 2 colours, bits 16-19 the number of texture coordinate sets. */
-class UnkVertexFormat {
+class VertexFormat {
 public:
     void setPositions(bool on) {
         if (on) {
@@ -721,7 +721,7 @@ s32 func_00316530(void *a, void *b) {
 /* Makes an igGeometryAttr for count primitives of the given type over vertexCount vertices, with the vertex format of flags (1 positions, 2 colours, 4 normals, 8 one uv set), in the scene's visual context; returns it. */
 igRef<igGeometryAttr> geomattr_create(IG_GFX_DRAW primitive, u32 count, s32 vertexCount, u32 flags) {
     igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(NULL), igTakeReference());
-    UnkVertexFormat format;
+    VertexFormat format;
 
     format.value = 0;
     format.setPositions((flags & 1) ? true : false);

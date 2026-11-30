@@ -74,8 +74,8 @@ void *operator_new(u32 size);
 void cam_state_copy(CamPose *dst, CamPose *src);
 igVec4f *vec4_copy(igVec4f *dst, igVec4f *src);
 CamPose *pose_copy(CamPose *dst, CamPose *src);
-s32 board_cell_index_at(Board *board, UnkWorldPos pos);
-s8 board_cell_height_at(Board *board, UnkWorldPos pos);
+s32 board_cell_index_at(Board *board, Vec4 pos);
+s8 board_cell_height_at(Board *board, Vec4 pos);
 void cam_set_focus_actors(u8 code);
 s32 script_op_camera_restore(void); s32 script_op_camera_anim_flags(void); s32 script_op_camera_anim_wait(void); s32 script_op_camera_turn_corner(void);
 s32 script_op_nop_415300_24(void); s32 script_op_nop_415300_25(void); s32 script_op_nop_415300_26(void); s32 script_op_nop_415300_27(void);
@@ -809,7 +809,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_add_distance);
 s32 script_op_camera_target_actor_cell(void) {
     Board *board;
     Actor *actor;
-    UnkWorldPos pos;
+    Vec4 pos;
     igVec4f target;
 
     actor = &g_board_actors[(u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
@@ -830,8 +830,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_target_actor_c
 #endif
 
 /* The height of the board cell under a position. */
-s8 board_cell_height_at(Board *board, UnkWorldPos pos) {
-    UnkWorldPos copy;
+s8 board_cell_height_at(Board *board, Vec4 pos) {
+    Vec4 copy;
 
     copy.x = pos.x;
     copy.y = pos.y;
@@ -844,7 +844,7 @@ s8 board_cell_height_at(Board *board, UnkWorldPos pos) {
 /* Returns the index of g_board's cell under a world position: x / 10 + z / 10 times the width of
  * the current grid. */
 #ifdef NON_MATCHING
-s32 board_cell_index_at(Board *board, UnkWorldPos pos) {
+s32 board_cell_index_at(Board *board, Vec4 pos) {
     s32 x = pos.x;
     s32 z = pos.z;
     return x / 10 + z / 10 * board->grids[board->gridIndex]->w;
@@ -853,7 +853,7 @@ s32 board_cell_index_at(Board *board, UnkWorldPos pos) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", board_cell_index_at);
 #endif
 
-UnkWorldPos::UnkWorldPos(const UnkWorldPos &other) {
+Vec4::Vec4(const Vec4 &other) {
     x = other.x;
     y = other.y;
     z = other.z;

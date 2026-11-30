@@ -177,7 +177,7 @@ void board_add_terrain_bonus(Board *board);
 void scene_set_clear_color(void *arg0, ColorRGBA color);
 void fogset_set_color(DebugFont *view, UnkVec4 *range, s32 arg2, s32 arg3);
 void fogset_set_range(DebugFont *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
-s32 board_cell_index_at(Board *board, UnkWorldPos pos);
+s32 board_cell_index_at(Board *board, Vec4 pos);
 extern DebugFont *g_fog_set;
 extern UnkTerrain D_004198EC;
 extern UnkTerrain D_00419908;
@@ -1447,7 +1447,7 @@ void board_attack_range_update(u8 index, u8 mode) {
             continue;
         }
         if (actor->info->owner != other->info->owner || flag_test(0x43D)) {
-            UnkWorldPos pos(other->cur.pos);
+            Vec4 pos(other->cur.pos);
 
             board = g_board;
             if (board->cells[board_cell_index_at(board, pos)].flags & 0x10) {

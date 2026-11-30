@@ -35,7 +35,7 @@ typedef struct UnkActorVec4 {
     UnkActorVec4(const UnkActorVec4 &other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
 } UnkActorVec4;
 
-inline UnkWorldPos::UnkWorldPos(const UnkActorVec4 &v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
+inline Vec4::Vec4(const UnkActorVec4 &v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
 
 /* An actor's position, rotation and scale with a flag word: the current copy at 0x00 and the
  * previous frame's at 0x80 (actors_update). */

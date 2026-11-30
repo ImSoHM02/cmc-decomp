@@ -8427,7 +8427,7 @@ Totals: 11089 functions (9290 C, 998 guarded, 801 asm); 8008 with a purpose, 221
 | `0x2C24B0` | `script_op_camera_target_actor_cell` | guarded 99.9% |  | Script opcode: moves the camera over actor op[0], 0.4 above 1.25 times its board cell's height. | 6, 7.4, 8 |
 | `0x2C25C0` | `board_cell_height_at` | C |  | The height of the board cell under a position. | 6, 7.4, 8 |
 | `0x2C2630` | `board_cell_index_at` | guarded 89.7% |  | Returns the index of g_board's cell under a world position: x / 10 + z / 10 times the width of the current grid. | 6 |
-| `0x2C26B0` | `__ct__11UnkWorldPosFRC11UnkWorldPos` | C |  |  |  |
+| `0x2C26B0` | `__ct__4Vec4FRC4Vec4` | C |  |  |  |
 | `0x2C26E0` | `script_op_camera_node` | C |  | Script opcode dispatcher: runs handler g_script_subop of jtbl_004153F0 (the camera node opcodes script_op_4153F0_*) and returns its result. |  |
 | `0x2C2710` | `script_op_camera_reset_nodes` | C |  | Script opcode: resets all six camera nodes (no points, flags 0x10000, switched on only for node 0, the others in camera state 5) and selects the previous node a... | 8 |
 | `0x2C27E0` | `script_op_camera_enable` | C |  | Script opcode: switches g_camera on or off by op[0] (camera_node_enable); returns 1. |  |
@@ -8709,7 +8709,7 @@ Totals: 11089 functions (9290 C, 998 guarded, 801 asm); 8008 with a purpose, 221
 | `0x2D7320` | `script_op_card_list_sort` | guarded 84.6% |  | Fills g_menu_list with the present card slots of the side whose turn it is (op[0] < 0x80; 0 also rewinds the cursor D_004934D0) and sorts entries 1.. | 5.1, 7.1, 7.4 |
 | `0x2D7760` | `actor_delete` | C |  | Deleting destructor of the 0x240-byte actor (board_actors_destroy): destroys the id list at 0x210 and frees the object when flags > 0. | 4.3, 7.1 |
 | `0x2D77C0` | `__ct__9ActorBaseFv` | C |  | Scripted hits without a monster: `script_op_selected_hit` builds a stack actor (constructor `func_002D77C0`, its list at +0x210, card data right behind it at +0... | 7.1, 5.1, 19 |
-| `0x2D7820` | `__ct__11UnkWorldPosFv` | C |  | It calls out-of-line copies of the empty member constructors: `func_002D7840` for the part at 0 (matrix 0x34), `func_002D7830` for the two transforms at 0x80/0x... | 7.1 |
+| `0x2D7820` | `__ct__4Vec4Fv` | C |  | It calls out-of-line copies of the empty member constructors: `func_002D7840` for the part at 0 (matrix 0x34), `func_002D7830` for the two transforms at 0x80/0x... | 7.1 |
 | `0x2D7830` | `__ct__10UnkFloat12Fv` | C |  | It calls out-of-line copies of the empty member constructors: `func_002D7840` for the part at 0 (matrix 0x34), `func_002D7830` for the two transforms at 0x80/0x... | 7.1 |
 | `0x2D7840` | `__ct__12UnkPlacementFv` | C |  | It calls out-of-line copies of the empty member constructors: `func_002D7840` for the part at 0 (matrix 0x34), `func_002D7830` for the two transforms at 0x80/0x... | 7.1 |
 | `0x2D7870` | `script_op_card_list_pick` | guarded 91.5% |  | Puts the card of list entry D_004934D0.index on its actor (id 0x115 for the leader slots 0 and 16), makes it the current actor and fills registers 0-3. |  |
@@ -9518,11 +9518,11 @@ Totals: 11089 functions (9290 C, 998 guarded, 801 asm); 8008 with a purpose, 221
 | `0x312150` | `math_angles_to_direction` | C |  | `math_angles_to_direction(out, angles)` transforms the 4-float constant `D_004FE090` by the three angles' rotation matrix (`0x1DA4B0`, `0x1DD370`) and scales it... | 3.4, 8 |
 | `0x312240` | `math_direction_to_angles` | guarded 98.6% |  | Look angles of a direction: pitch from the asin of y over the length; yaw from the acos of the direction's xz part (normalised, projected on the unit direction)... | 3.4 |
 | `0x312540` | `effect_trail_curve` | asm |  | Fills out with a smooth curve through the count points (16 bytes apart) of points: steps vec3s per segment, count - 1 segments; returns the number written. effe... |  |
-| `0x312F30` | `node_link_blend_materials` | guarded 96.5% |  | Walks the tree under node: in each igAttrSet whose ssBlendFunctionAttr has _haveVertexColor set, links the set's igMaterialAttr (attrlist_find_type_inherited) a... | 7.2, 14 |
-| `0x3130B0` | `datapump_info_get_duration` | guarded 98.2% |  | `datapump_info_get_duration` (game_312140) returns the `_timeDuration` (64-bit) of the last data pump in an `igDataPumpInfo`'s list, reached by name through the... | 9.4 |
-| `0x3132A0` | `node_tree_anim_duration` | guarded 96.5% |  | Returns the longest getAnimationDuration of the igTransformSequences driving the igTransforms under node, or depth when that is larger (callers pass 0); cam_ani... | 8, 9.4 |
+| `0x312F30` | `node_link_blend_materials` | guarded 97.2% |  | Walks the tree under node: in each igAttrSet whose ssBlendFunctionAttr has _haveVertexColor set, links the set's igMaterialAttr (attrlist_find_type_inherited) a... | 7.2, 14 |
+| `0x3130B0` | `datapump_info_get_duration` | guarded 98.5% |  | `datapump_info_get_duration` (game_312140) returns the `_timeDuration` (64-bit) of the last data pump in an `igDataPumpInfo`'s list, reached by name through the... | 9.4 |
+| `0x3132A0` | `node_tree_anim_duration` | guarded 97.2% |  | Returns the longest getAnimationDuration of the igTransformSequences driving the igTransforms under node, or depth when that is larger (callers pass 0); cam_ani... | 8, 9.4 |
 | `0x3133E0` | `datapump_info_copy_node_pumps` | asm |  | node_tree_clone's pump copy: for each data pump in the pump info src (arg1) whose _destObj is the old node (arg0), makes a new igDataPump that drives the same _... | 9.4 |
-| `0x313AC0` | `datapump_info_move_tree` | guarded 97.5% |  | Moves from igDataPumpInfo src to dest every data pump whose _destObj is node, then does the same for the nodes below it: an igAttrSet's attributes, an igActor's... | 9.4 |
+| `0x313AC0` | `datapump_info_move_tree` | guarded 96.9% |  | Moves from igDataPumpInfo src to dest every data pump whose _destObj is node, then does the same for the nodes below it: an igAttrSet's attributes, an igActor's... | 9.4 |
 | `0x313CF0` | `node_clone_simple_shader` | asm |  | node_tree_clone's copy of an igSimpleShader (arg1) into the new one (arg0): a new igShaderData with the old one's pass count (slot 0x54), and for each pass new... |  |
 | `0x314330` | `node_clone_actor` | asm |  | Fills dest, the copy node_tree_clone made of the igActor src: a new igAnimationCombiner, igAppearance and igSkin, the skin's graph (src 0x2C) copied with node_t... | 9.4 |
 | `0x3147C0` | `node_tree_clone` | asm |  | Copies the scene graph under node into *out (scene_build's copy of a clip's graph); returns 0. | 7.2, 9.4 |
@@ -9531,7 +9531,7 @@ Totals: 11089 functions (9290 C, 998 guarded, 801 asm); 8008 with a purpose, 221
 | `0x3155B0` | `vtxwriter_put_quad` | guarded 87.8% |  | A vertex writer (`VtxWriter`): `vtxwriter_lock(writer, array, flags, first, count)` locks the streams of a vertex array through its slot 0x64 (flag 1 positions,... | 9.4 |
 | `0x315820` | `attrlist_add_blend_function` | C |  | Makes an ssBlendFunctionAttr from flag bits 29-30 (src/dst pair from D_004419E0) and adds it to owner's attribute list, with a blend state on when mode bit 0 is... | 9.4 |
 | `0x315A60` | `attrlist_add_blend_state` | C |  | Makes an igBlendStateAttr (on or off), adds it to owner's attribute list when owner is given, and returns it. | 9.4 |
-| `0x315B30` | `attrlist_add_texture_state` | C |  | The compiler also emits igRef<UnkRefObject>'s destructor out of line (__dt__21igRef<12UnkRefObject>Fv); the original linker dead-stripped it, and tools/cc.py do... | 9.4 |
+| `0x315B30` | `attrlist_add_texture_state` | C |  | Makes an igTextureStateAttr (texturing on or off) and adds it to owner's attribute list. | 9.4 |
 | `0x315BC0` | `attrlist_add_texture_bind` | C |  | Makes an igTextureAttr for image index image and adds an igTextureBindAttr for it to owner's attribute list; returns the texture attr (none for image -1). | 9.4 |
 | `0x315D10` | `attrlist_add_lighting_state` | C |  | Makes an igLightingStateAttr (on or off) and adds it to owner's attribute list when owner is given. | 9.4 |
 | `0x315DB0` | `attrlist_add_depth_write_state` | C |  | Makes an igDepthWriteStateAttr (on or off), adds it to owner's attribute list when owner is given, and returns it. | 9.4 |
@@ -9539,7 +9539,7 @@ Totals: 11089 functions (9290 C, 998 guarded, 801 asm); 8008 with a purpose, 221
 | `0x315F20` | `attrlist_add_cull_face` | C |  | Makes an igCullFaceAttr that culls back faces, adds it to owner's attribute list when owner is given, and returns it. | 9.4 |
 | `0x315FF0` | `attrlist_add_material_mode` | C |  | Makes an igMaterialModeAttr with mode and adds it to owner's attribute list when owner is given. | 9.4 |
 | `0x316080` | `attrlist_remove_type` | guarded 75.5% |  | Removes the first attribute of type meta from owner's attribute list; returns 1, or 0 when there is none. | 9.4 |
-| `0x316140` | `attrlist_find_type` | guarded 68.4% |  | Returns the first attribute of type meta in owner's attribute list, or NULL. | 7.1, 9.4 |
+| `0x316140` | `attrlist_find_type` | guarded 67.9% |  | Returns the first attribute of type meta in owner's attribute list, or NULL. | 7.1, 9.4 |
 | `0x3161F0` | `attrlist_find_type_inherited` | asm |  | Returns the first attribute of type meta in node's attribute list when node is an igAttrSet, else looks in its first parent (slot 0x58), and so on up the tree;... |  |
 | `0x316510` | `attrlist_get` | C |  | Returns entry index of owner's attribute list. | 9.1 |
 | `0x316530` | `func_00316530` | C |  | Returns whether the two pointers are equal (attrlist_find_type_inherited's compare). |  |
@@ -9553,7 +9553,7 @@ Totals: 11089 functions (9290 C, 998 guarded, 801 asm); 8008 with a purpose, 221
 | `0x3170D0` | `node_visit_tree` | asm |  | Walks the group tree under node depth first, calling visit(child, arg) on each child of type meta (any child when meta is NULL); returns NULL as soon as visit r... | 8, 9.4, 18 |
 | `0x3173F0` | `group_get_child` | C |  | Returns child index of a group (the list at 0x1C). | 9.1 |
 | `0x317410` | `group_child_count` | C |  | Returns the number of children of a group, 0 without a list. | 9.1 |
-| `0x317430` | `group_cast` | C |  | Returns `object` if it is of the type described by _Meta__7igGroup, else NULL. | 9.1 |
+| `0x317430` | `group_cast` | C |  | Returns object when it is an igGroup, else NULL. Written out: igDynamicCast's inlined return makes a branch-likely here where the game has a plain branch. | 9.1 |
 | `0x317480` | `objlist_get` | C |  | Returns element index of an object list. | 9.1 |
 | `0x3174A0` | `func_003174A0` | C |  | Returns the pointer p holds. node_visit_tree and node_find_by_name call it on a group's child list reference (0x1C) to get the list; likely an inline reference... |  |
 | `0x3174B0` | `func_003174B0` | C |  | Returns the pointer p holds; the same two callers use it to test a group's child list reference (0x1C) for NULL before reading the list. |  |
