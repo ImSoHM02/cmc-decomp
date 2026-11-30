@@ -1313,8 +1313,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_fade_color);
 #endif
 
 #ifdef NON_MATCHING
-/* Sets the tint of actor op[0]'s entry: to op[1..4] at once, then to op[5..8] over the time
- * op[9..10] with the mode op[11..14]. Colours are offset by the current grid's and saturate. */
+/* The diffuse twin of script_op_actor_fade_color: sets the diffuse light colour of actor op[0]'s
+ * entry (actor_fade_diffuse) to op[1..4] at once, then fades it to op[5..8] over the time
+ * op[9..10] with the mode op[11..14]. Red, green and blue are offset by the current grid's
+ * lightColor and saturate at 0xFF; alpha is taken as it is. Takes 15 bytes. */
 s32 script_op_4158D8_1(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 from[4];
