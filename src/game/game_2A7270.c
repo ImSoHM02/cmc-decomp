@@ -581,9 +581,14 @@ extern "C" void *func_002A8B20(void *p) {
     return p;
 }
 
-/* Per-frame view step called by game_draw_frame: builds a view matrix from the trackball rotation
- * (trackball_update), the stick values of g_view_input and the frame time. The exact roles of its
- * matrices are not worked out. */
+/* Per-frame step of the trackball view g_view_input, called by game_draw_frame; writes the view
+ * matrix to its argument and returns it.
+ * - Takes the cursor's rotation (trackball_update) as a rotation matrix at g_view_input + 0x0C.
+ * - Stick 0 (0x64, 0x68) turns the view about the y and x axes by up to 200 / 3 times the frame time
+ *   in degrees, scaled by the deflection, and composes that turn into the cursor's rotation
+ *   (trackball_add_quats, then written back).
+ * - Stick 1 (0x60) changes the distance at 0x5C, and the matrix is moved along z by it before it
+ *   is copied out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8B30);
 
 /* Copies a matrix (func_001D9F90) and returns the destination. */
