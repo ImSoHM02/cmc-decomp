@@ -11,4 +11,4 @@
 1. 34 guarded functions have no row that `hardkind.functions()` reads as naming them (names inside a row's description, names written with argument lists, rows 275 and 776 among them): give them rows or fix the Function cells, then mark them `static`.
 2. `tools/behaviour_run.py`, a NON_MATCHING link target in `configure.py`, and the launcher's input playback, timed memory reads and `-Scenario` option.
 3. Retag the handbook's untagged facts, and backfill renames.tsv tags (debt lanes).
-4. The brief's "`D_005033A0` called the stage" correction has no record in the handbook, matching log or renames.tsv; it is left out of section 19.
+4. The brief's correction "`g_board` was once called the stage" has no record in the handbook, the matching log or renames.tsv, so section 19 leaves it out.
