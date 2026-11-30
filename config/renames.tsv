@@ -6490,3 +6490,9 @@ script_op_424610_5	script_op_hit_area_assign	function	bigname18	CALLS; hit_area_
 func_002B4C10	camera_node_set_border_color	function	bigname18	REASONED; anim_value_start on CamNode.borderColor (type 2, four bytes), the colour camera_node_draw_border uses; the twin of camera_node_set_color
 func_002B4C20	camera_node_set_border_width	function	bigname18	REASONED; anim_value_start on CamNode.borderWidth (type 5), the distance camera_node_draw_border moves each edge out
 script_op_4153F0_5	script_op_camera_set_border	function	bigname18	CALLS; camera_node_set_border_color(g_camera, op[0..2] with alpha 0xFF, 0, 0) and camera_node_set_border_width(g_camera, op[3], 0, 0)
+script_op_4162D0_16	script_op_screen_sprite_toggle	function	bigname18	CALLS; func_002AA630(g_scene, 0x280, 0x1C0, 0) makes sprite slot 0 (0x185DC) at 640 x 448, the whole screen, when op[0] is set; func_002AA750(g_scene, 0) deletes it otherwise
+script_op_4162D0_17	script_op_screen_sprite_fade_alpha	function	bigname18	CALLS; sprite_animate_corner_color on the four corners of g_scene 0x185DC with their own RGB and alpha op[0]
+script_op_4162D0_19	script_op_screen_sprite_scale	function	bigname18	CALLS; xform_scale_to on g_scene 0x185DC with x and y op[0..3] / 256
+script_op_4162D0_20	script_op_screen_sprite_turn	function	bigname18	CALLS; xform_turn_to_angles on g_scene 0x185DC with z op[0..1] / 1000
+func_002AA630	scene_sprite_create	function	bigname18	CALLS; deletes slot which (0x185DC or 0x185E0) with func_002AA750, then operator_new, sprite_init and sprite_set_size(width, height) into it
+func_002AA750	scene_sprite_delete	function	bigname18	CALLS; sprite_delete(sprite, 1) on slot which (0x185DC or 0x185E0) and clears it
