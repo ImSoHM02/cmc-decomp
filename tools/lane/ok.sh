@@ -7,7 +7,9 @@
 # asm changed rebuild. Then builds build/SLUS_209.40.ok with the venv's ninja at -j2 and
 # prints the check's line. It uses the venv's ninja on purpose: an older ninja on the PATH
 # (1.12) finds the venv ninja's version 7 build log "too new", deletes it, and then rebuilds
-# every object. Prints the time of each step; exits with ninja's code.
+# every object. Then the standards lint on the lines the branch adds since its merge base
+# with main (tools/standards_lint.py --diff). Prints the time of each step; exits with
+# ninja's code.
 set -u -o pipefail
 cd "$(dirname "$0")/../.."
 VENV=build/tools-shared/venv
@@ -24,5 +26,11 @@ rc=$?
 t2=$(date +%s)
 grep -c '^\[.*\] CC src/' build/ok.log | sed 's/^/compiled units: /'
 tail -1 build/ok.log
+# The standards lint on the lines this branch adds since it left main (or since $LINT_BASE):
+# its REFUSE lines and the STANDARDS summary. It does not change the exit code.
+lint_base="${LINT_BASE:-$(git merge-base HEAD main 2> /dev/null)}"
+if [[ -n "$lint_base" && -f tools/standards_lint.py ]]; then
+    "$PY" tools/standards_lint.py --diff "$lint_base" | grep -E '^(REFUSE|STANDARDS)'
+fi
 echo "OK.SH: configure $((t1 - t0)) s, ninja $((t2 - t1)) s, exit $rc (log build/ok.log)"
 exit $rc
