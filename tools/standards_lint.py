@@ -121,10 +121,11 @@ RE_TOOL = re.compile(r"(?<![\w-])(?:%s)(?![\w-])" % CODE_TOOLS)
 RE_PATH = re.compile(r"(?<![\w/])[A-Za-z]:[\\/](?=[\w.])|(?<![\w])/(?:home|Users|mnt/[a-z])/\w")
 RE_EMAIL = re.compile(r"\b[\w.+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[A-Za-z]\b")
 RE_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-# The handbook's facts are its bullets; each new one ends with its confidence tag.
+# The handbook's facts are its bullets; each new one ends with its confidence tag, alone
+# (`[likely]`) or with its evidence (`[likely: the opcode's body]`).
 HANDBOOK = "docs/game-engine.md"
 RE_BULLET = re.compile(r"^\s*[-*]\s+\S")
-RE_CONFIDENCE = re.compile(r"\[(?:confirmed|likely|guess)\]")
+RE_CONFIDENCE = re.compile(r"\[(?:confirmed|likely|guess)(?:\]|:)")
 
 FIXES = {
     "S4": "write it as C; an owner-approved exception is a line of docs/standards-exceptions.tsv",
@@ -791,6 +792,8 @@ def selftest():
         # (file, old versions, line, --diff, refused)
         ("docs/game-engine.md", [], "- `script_run` steps one thread (0x2C0F10).", True, True),
         ("docs/game-engine.md", [], "- `script_run` steps one thread (0x2C0F10). [likely]", True, False),
+        ("docs/game-engine.md", [], "- `script_run` steps one thread. [likely: its body]", True, False),
+        ("docs/game-engine.md", [], "- the likely owner [guessed from the name]", True, True),
         ("docs/game-engine.md", [], "  * a sub-fact read from the matched body [confirmed]", True, False),
         ("docs/game-engine.md", [], "  * a sub-fact with no tag", True, True),
         ("docs/game-engine.md", [], "| 0x10 | `flags` | a table row |", True, False),
