@@ -6366,3 +6366,5 @@ vfunc54__8igSorterFP18igAttrStackManager	createOutput__8igSorterFP18igAttrStackM
 UnkCellXZ	ActorClip	type	typename11	REASONED a clip slot and an index in it, the pair actor_play_clip_object takes and keeps at actor 0x11C
 Actor.unk11C	clip	field	typename11	REASONED actor_play_clip_object stores the slot and index it plays here; actor_play_next_clip_object and clip_slot release compare against it
 Actor.unk124	nextClip	field	typename11	REASONED actor_play_next_clip_object plays this pair once the playing track ends, when both are 0 or more; the actor init sets -1, -1
+UnkTransformView@game_312140	igTransform	type	typename11	RTTI the view's matrix at 0x20 and source at 0x68 are igTransform's _m and _transformInput; the unit tests _Meta__11igTransform before using it
+UnkSourceView@game_312140	igTransformSource	type	typename11	RTTI igTransform::_transformInput is an igRef<igTransformSource>; slot 0x54 is getMatrix, 0xFC igTransformSequence::getAnimationDuration
