@@ -5074,3 +5074,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00358010` | `script_op_song_list_text` | function | game/game_353BD0 | bigname17 | CALLS; script_op_song_select_menu calls it on every cursor move and both read the 3-byte song entries of message group ... |
 | `script_op_416070_31` | `script_op_song_restart` | function | game/game_2F5850 | bigname17 | REASONED; the body of script_op_song_start (same operands, heard flag, kind 0x00-0x03 starts and volume) without its ... |
 | `script_op_459710_1` | `script_op_list_sort_key_cycle` | function | game/game_38B320 | bigname17 | REASONED; steps D_004934ED (the sort key script_op_side_actor_list_sort and script_op_list_sort_key_step use) up or ... |
+| `D_004933B0` | `g_menu_list` | data | data_46E620 | typename12 | REASONED; the MenuList (shop.h) the card, actor and shop list opcodes fill and sort (script_op_card_list_sort ... |

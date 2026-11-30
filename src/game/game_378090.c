@@ -450,7 +450,7 @@ s32 script_op_side_sync_menu(void) {
         s->cursor = g_actor_set.menu.values[2];
         s->chosen = g_actor_set.menu.values[2];
     } else if (mode == 6) {
-        g_actor_selection.current = D_004933B0.entries[g_actor_set.menu.index];
+        g_actor_selection.current = g_menu_list.entries[g_actor_set.menu.index];
     } else if (mode == 7) {
         s16 top = s->cursor;
         s16 first = s->scroll;
@@ -499,7 +499,7 @@ s32 script_op_4171B0_6(void) {
  *   with D_00505386 clear, then clears game flag 0x474 (flag_clear); 8 makes the selected actor
  *   the target.
  * - 9 jumps unless board_cursor_hit_test (with jtbl_00459470) returns 1, 2 or 4.
- * - 10 makes the actor of card list row D_004934D2 (D_004933B0.entries) the target and copies the
+ * - 10 makes the actor of card list row D_004934D2 (g_menu_list.entries) the target and copies the
  *   player's card entry (g_battle_state, 10 bytes per actor at 0x19E: 9-bit card id and low
  *   nibble) into its record at 0x130, with record bit 3 set unless the card is 0x115.
  * - 11 steps on when the target is on another side than g_current_actor and either switch 0x445
@@ -633,7 +633,7 @@ s32 script_op_side_cursor_from_value(void) {
     return 1;
 }
 
-/* Moves the actor menu's index forward (wrapping) to the first actor of the order D_004933B0
+/* Moves the actor menu's index forward (wrapping) to the first actor of the order g_menu_list
  * without flags bit 0, keeping it when every one has the bit, then keeps it inside the five
  * visible rows (scroll at menu.unk04; 0 when there are fewer than six). */
 s32 script_op_actor_menu_skip_flagged(void) {
@@ -641,7 +641,7 @@ s32 script_op_actor_menu_skip_flagged(void) {
     s32 i;
     for (i = 0; i < g_actor_set.menu.count; i++) {
         g_actor_set.menu.index %= g_actor_set.menu.count;
-        if (!(g_board_actors[D_004933B0.entries[g_actor_set.menu.index]].flags & 1)) {
+        if (!(g_board_actors[g_menu_list.entries[g_actor_set.menu.index]].flags & 1)) {
             break;
         }
         g_actor_set.menu.index += 1;

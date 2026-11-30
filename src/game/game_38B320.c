@@ -214,7 +214,7 @@ s32 script_op_459650_31(void) {
 }
 
 /* Script opcode: sorts the placed actors of the side whose turn it is (16 slots each) into the
- * list D_004933B0 and stores their count as the menu's.
+ * list g_menu_list and stores their count as the menu's.
  * - op[0] 0 first rewinds the menu and resets the sort key D_004934ED, and afterwards selects the
  *   list's first actor.
  * - The key picks the sort value: 0 level, 1 element (8 minus it), 2 maximum HP, 3 and up cost;
@@ -267,10 +267,10 @@ s32 script_op_side_actor_list_sort(void) {
         }
     }
     sort_run(1, 1, 0);
-    sort_read_u8(D_004933B0.entries);
+    sort_read_u8(g_menu_list.entries);
     sort_free();
     if (*p == 0) {
-        g_actor_selection.current = D_004933B0.entries[g_actor_set.menu.index];
+        g_actor_selection.current = g_menu_list.entries[g_actor_set.menu.index];
     }
     g_actor_set.menu.count = count;
     g_script_data.pos++;
@@ -291,7 +291,7 @@ void sort_free(void);
 }
 /* Script opcode: sorts the g_actor_set.menu.count cards of the list g_shop_card_list by a key of the
  * side op[0]'s sort mode (0xFF: mode 0): modes 0-7 rank the card's 0x136 byte from that mode,
- * 8 to 12 pick a stat; writes the order to D_004933B0 and resets the menu position. */
+ * 8 to 12 pick a stat; writes the order to g_menu_list and resets the menu position. */
 extern "C" s32 script_op_shop_card_list_sort(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     TempActor temp;
@@ -340,7 +340,7 @@ extern "C" s32 script_op_shop_card_list_sort(void) {
     g_actor_set.menu.index = 0;
     g_actor_set.menu.unk04 = 0;
     sort_run(1, 0, 0);
-    sort_read_u8(D_004933B0.entries);
+    sort_read_u8(g_menu_list.entries);
     sort_free();
     g_script_data.pos++;
     return 1;

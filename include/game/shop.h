@@ -67,16 +67,16 @@ typedef struct ScriptMarks {
 
 extern ScriptMarks g_actor_set;
 
-/* The list the menus and scripts walk (D_004933B0): actor slots, card list rows or battle items,
+/* The list the menus and scripts walk (g_menu_list): actor slots, card list rows or battle items,
  * one byte each, followed by g_actor_set, whose menu state is the list's cursor (index) and length
- * (count). One object: code reaches the menu values from D_004933B0 + 0x135, and g_actor_set sits
+ * (count). One object: code reaches the menu values from g_menu_list + 0x135, and g_actor_set sits
  * 0x118 bytes in. */
 typedef struct MenuList {
     /* 0x000 */ u8 entries[0x118];
     /* 0x118 */ ScriptMarks marks;
 } MenuList;
 
-extern MenuList D_004933B0;
+extern MenuList g_menu_list;
 
 /* The same object as g_actor_set.menu. game_2D2310 still names it: moving that unit's users moves
  * the registers of its guarded script_op_actor_clone (98.16% -> 97.97%; sig32). */

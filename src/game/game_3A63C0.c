@@ -1,6 +1,6 @@
 /* Battle script steps 5-68 of jtbl_004243C0 (dispatched by func_003A55B0 in game_39B9F0): steps
  * that edit the board's cells and grids (heights, ids, flag bits, tile swaps), move or fade stage
- * entries by script slot, walk the actor list D_004933B0 with its cursor g_actor_set.menu.index,
+ * entries by script slot, walk the actor list g_menu_list with its cursor g_actor_set.menu.index,
  * branch on card records (D_0041AB90) and actor effects, and set up the attacker and target. */
 #include "common.h"
 #include "game/shop.h"
@@ -372,7 +372,7 @@ s32 script_op_board_highlight_reset(void) {
 #ifdef NON_MATCHING
 extern "C" void actor_card_effect_list_targets_at(Actor *actor, u8 *list, u16 *count, u8 a, u8 b);
 
-/* Script opcode: fills the list D_004933B0 for the current actor (actor_card_effect_list_targets_at) and jumps by
+/* Script opcode: fills the list g_menu_list for the current actor (actor_card_effect_list_targets_at) and jumps by
  * op[0..1] when it is not empty and, for a card record of attribute 1, some listed actor has
  * another owner; otherwise by op[2..3] after the operands. */
 extern "C" s32 script_op_jump_if_list_at_cursor(void) {
@@ -384,12 +384,12 @@ extern "C" s32 script_op_jump_if_list_at_cursor(void) {
 
     g_actor_set.menu.index = 0;
     g_actor_set.menu.count = 0;
-    actor_card_effect_list_targets_at(actor, D_004933B0.entries, &g_actor_set.menu.count, g_board_marker.cell.x, g_board_marker.cell.z);
+    actor_card_effect_list_targets_at(actor, g_menu_list.entries, &g_actor_set.menu.count, g_board_marker.cell.x, g_board_marker.cell.z);
     if (attr == 1) {
         s32 i;
         other = 0;
         for (i = 0; i < g_actor_set.menu.count; i++) {
-            if (owner != g_board_actors[D_004933B0.entries[i]].info->owner) {
+            if (owner != g_board_actors[g_menu_list.entries[i]].info->owner) {
                 other = 1;
             }
         }
@@ -427,13 +427,13 @@ extern "C" s32 script_op_slot_entry_depth_reset(void) {
     return 1;
 }
 
-/* Script opcode: steps through the actor list D_004933B0. While entries are left, the current
+/* Script opcode: steps through the actor list g_menu_list. While entries are left, the current
  * actor becomes the attacker and the next listed one the target (past the two-byte operand);
  * at the end, a relative jump by the signed 16-bit operand. */
 extern "C" s32 script_op_list_next_target(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Actor *actor = &g_board_actors[g_actor_selection.current];
-    s32 next = D_004933B0.entries[g_actor_set.menu.index];
+    s32 next = g_menu_list.entries[g_actor_set.menu.index];
 
     if (g_actor_set.menu.index >= g_actor_set.menu.count) {
         g_script_data.pos += (s16)(op[1] << 8 | op[0]);
@@ -479,7 +479,7 @@ void actor_card_effect_list_targets(Actor *actor, u8 *list, u16 *count);
 #ifdef NON_MATCHING
 /* Script opcode: for the current actor, flag 0x456 is set or cleared at random (rand_n(2)),
  * and so is 0x45C when its card record has attribute 1 and value 5; then actor_card_effect_list_targets fills
- * the list D_004933B0 for it from an empty one. */
+ * the list g_menu_list for it from an empty one. */
 extern "C" s32 script_op_list_fill_roll(void) {
     Actor *actor = &g_board_actors[g_actor_selection.current];
 
@@ -499,14 +499,14 @@ extern "C" s32 script_op_list_fill_roll(void) {
     }
     g_actor_set.menu.index = 0;
     g_actor_set.menu.count = 0;
-    actor_card_effect_list_targets(actor, D_004933B0.entries, &g_actor_set.menu.count);
+    actor_card_effect_list_targets(actor, g_menu_list.entries, &g_actor_set.menu.count);
     return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_list_fill_roll);
 #endif
 
-/* Script opcode: moves the cursor of the actor list D_004933B0 (g_actor_set.menu.index) on. */
+/* Script opcode: moves the cursor of the actor list g_menu_list (g_actor_set.menu.index) on. */
 s32 script_op_list_next(void) {
     g_actor_set.menu.index++;
     return 1;
@@ -583,7 +583,7 @@ s32 script_op_player_card_flags(void) {
         g_attack.target = &g_board_actors[actor_resolve_code(0xF8, 0)];
         flag_set(0x4A3);
     } else {
-        g_attack.target = &g_board_actors[D_004933B0.entries[0]];
+        g_attack.target = &g_board_actors[g_menu_list.entries[0]];
         flag_clear(0x4A3);
     }
     switch (kind) {
@@ -724,7 +724,7 @@ extern "C" s32 script_op_effect_damage(void) {
 /* Script opcode: when the card form of actor code 0xFE's card record has type 6, takes the first
  * free board timer record (of 128), fills it from the actor (its cell, the form's unk0B_0 * 2, the
  * card id, the card record id and the power), runs board_timer_step on it, and makes the actor
- * the one entry of the list D_004933B0 (menu.count 1). Returns 1. */
+ * the one entry of the list g_menu_list (menu.count 1). Returns 1. */
 #ifdef NON_MATCHING
 extern "C" void board_timer_step(Board *board, BoardTimer *timer);
 extern "C" s32 script_op_board_timer_add_card(void) {
@@ -745,7 +745,7 @@ extern "C" s32 script_op_board_timer_add_card(void) {
             }
         }
         board_timer_step(g_board, &g_board->timers[i]);
-        D_004933B0.entries[0] = actor_resolve_code(0xFE, 0);
+        g_menu_list.entries[0] = actor_resolve_code(0xFE, 0);
         g_actor_set.menu.count = 1;
     }
     return 1;
@@ -795,7 +795,7 @@ s32 script_op_call_if_defeats_any(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Actor *actor = &g_board_actors[index];
 
-    if (battle_effect_defeats_any(actor, D_004933B0.entries, g_actor_set.menu.count)) {
+    if (battle_effect_defeats_any(actor, g_menu_list.entries, g_actor_set.menu.count)) {
         u8 *ret = g_script_data.code + g_script_data.pos + 2;
 
         g_script_data.stack[g_script_data.depth++] = ret;
@@ -873,7 +873,7 @@ s32 script_op_jump_unless_list_player(void) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    actor_list_foes_on_cells(actor, D_004933B0.entries, &g_actor_set.menu.count);
+    actor_list_foes_on_cells(actor, g_menu_list.entries, &g_actor_set.menu.count);
     if (g_actor_set.menu.count == 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
@@ -1354,7 +1354,7 @@ igRef<igObject> board_attack_highlight_build(Board *board, s32 arg1, s32 arg2, s
  * card of g_battle_state.cards[slot]; then the board view is switched on (flag 0x100000) and
  * the two board objects refC0 and refB8 are built and added to g_scene (kind 9). */
 extern "C" s32 script_op_list_actor_load_card(void) {
-    s32 slot = D_004933B0.entries[g_actor_set.menu.index];
+    s32 slot = g_menu_list.entries[g_actor_set.menu.index];
     Actor *actor = &g_board_actors[slot];
 
     actor->info->owner = slot / 16;

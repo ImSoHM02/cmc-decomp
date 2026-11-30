@@ -12428,3 +12428,4 @@ board_border_hide = 0x00366E50; // type:func
 objlist_set = 0x002B74C0; // type:func
 camera_state_follow_saved_marker = 0x0036E010; // type:func
 script_op_song_list_text = 0x00358010; // type:func
+g_menu_list = 0x004933B0;

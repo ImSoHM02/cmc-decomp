@@ -30,7 +30,7 @@
  * plus an action kind (0x1000 attack, 0x2000 walk, 0x3000 card effect, which ai_choose_attack_move,
  * ai_choose_walk_move and ai_choose_effect_targets then complete), from 0x8000 a final decision (0x8000 + a move
  * index, 0x9000-0xE000 + an actor or move). The card-effect helpers rate an effect's targets
- * (ai_rate_damage_effect, ai_rate_heal_effect) in the shared target list D_004933B0.
+ * (ai_rate_damage_effect, ai_rate_heal_effect) in the shared target list g_menu_list.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -1984,13 +1984,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_walk_criteria);
  * rates each actor's card effect into its criterion 52 (scores[actor][52], the effect pair of the
  * 0xDC0 record) and returns 0: an actor that can use it (actor_can_use_card_effect) with bit 7 of its
  * AISettings level gets its range shown (board_effect_range_show), its targets listed into
- * D_004933B0 (actor_card_effect_list_targets; a card that reads game flag 0x456 is tried with the
+ * g_menu_list (actor_card_effect_list_targets; a card that reads game flag 0x456 is tried with the
  * flag set and clear when battle_strength_share gives 70 or more) and the rating of ai_rate_damage_effect
  * (record type 1) or ai_rate_heal_effect (type 2); other types score 0, and an actor that cannot
  * use its effect has criteria 48-52 cleared. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C45C0);
 
-/* Rates the damage effect of actor `actor`'s card on the targets in D_004933B0 (D_004934D6 of
+/* Rates the damage effect of actor `actor`'s card on the targets in g_menu_list (D_004934D6 of
  * them; battle_effect_damage_list gives the damage): each target's damage in percent of its info
  * 0x0E counts for the other side and two thirds of it against for its own, and the targets'
  * halfwords 0x158 add up the same way. `mode` 0 returns the best percentage plus the mean,
@@ -2014,13 +2014,13 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
     s32 i;
     s16 sum;
 
-    battle_effect_damage_list(actor, D_004933B0.entries, D_004934D6, damage);
+    battle_effect_damage_list(actor, g_menu_list.entries, D_004934D6, damage);
     best = 0;
     value = 0;
     bestSlot = -1;
     /* The game never zeroes the percentage sum (`sum`) before this loop. */
     for (i = 0; i < D_004934D6; i++) {
-        Actor *target = &g_board_actors[D_004933B0.entries[i]];
+        Actor *target = &g_board_actors[g_menu_list.entries[i]];
         s16 percent = damage[i] * 100 / target->info->unk0E;
 
         if (actor->info->owner == target->info->owner) {
@@ -2031,7 +2031,7 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
             value += target->value;
             if (best < percent) {
                 best = percent;
-                bestSlot = D_004933B0.entries[i];
+                bestSlot = g_menu_list.entries[i];
             }
         }
     }
@@ -2049,7 +2049,7 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
         if (bestSlot < 0) {
             return -1;
         }
-        result = D_004933B0.entries[bestSlot];
+        result = g_menu_list.entries[bestSlot];
     } else if (value < 0) {
         result = 0;
     } else {
@@ -2065,7 +2065,7 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
                 savedFlags[i] = g_board_actors[i].flags;
             }
             for (i = 0; i < D_004934D6; i++) {
-                Actor *target = &g_board_actors[D_004933B0.entries[i]];
+                Actor *target = &g_board_actors[g_menu_list.entries[i]];
 
                 if (target->info->unk0E < damage[i]) {
                     target->flags &= ~1;
@@ -2091,7 +2091,7 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rate_damage_effect);
 #endif
 
-/* Rates the healing effect of actor `actor`'s card on the targets in D_004933B0 (D_004934D6 of
+/* Rates the healing effect of actor `actor`'s card on the targets in g_menu_list (D_004934D6 of
  * them; battle_effect_heal_list gives the healing): each target's healing in percent of its
  * halfword 0x13E counts for its own side and two thirds of it against for the other. `mode` 0
  * returns the best percentage plus twice the mean, 1 twice the best (both at most 100), anything
@@ -2286,7 +2286,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_tied_actors);
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_plan_attack_target);
 
 /* Picks which of the `count` effect moves at `moves` (ai_add_effect_moves) actor `index` uses, by
- * `mode` (the order's byte 2): each move's targets go into D_004933B0 (count D_004934D6,
+ * `mode` (the order's byte 2): each move's targets go into g_menu_list (count D_004934D6,
  * battle_effect_damage_list), and the move holding the best target wins, 1 and 2 the highest
  * halfword 0x15A (1 only once some total reaches 100), 3 the lowest HP (info 0x0E), 4 the one
  * ai_rank_attackers numbers first. Stores that move's cell in D_004934EF/D_004934F0 and
@@ -2486,7 +2486,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_walk_move);
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_best_walk_move);
 
 /* Sets up actor `index`'s card effect for a decision of kind 0x3000 or 0x4000: fills the target
- * list D_004933B0 (count D_004934D6, cursor D_004934D2) for its effect form and, for the
+ * list g_menu_list (count D_004934D6, cursor D_004934D2) for its effect form and, for the
  * forms with a direction, the cell D_004934EF/D_004934F0, choosing the best target or direction
  * with ai_rate_damage_effect or ai_rate_heal_effect. Returns 1 when the effect is used, else 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_effect_targets);

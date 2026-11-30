@@ -10,7 +10,7 @@ The battle AI (docs/game-engine.md, "Battle AI"), 0x3BC880-0x3D3290 (docs/units.
 
 Criterion k has the value handler g_ai_value_funcs[k] and the score handler g_ai_score_funcs[k]; only 0-14, 16, 18-27, 32-41, 44 and 48-51 do anything, the rest return 0. Most score handlers first read the actor's AI level (Actor_level) and give a fixed score or none below it. Criteria 0-15 weigh the actor itself (ai_weigh_criteria), 16-29 its attack moves in the move list (ai_weigh_attack_criteria).
 
-The second half holds the decision stages script_op_ai_turn runs one after another (ai_decide_actor_action, ai_decide_retreat_move, ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, ai_decide_tied_actors), each passing on its result while it is 0xFFFF or below 0x8000: below 0x8000 it is an actor plus an action kind (0x1000 attack, 0x2000 walk, 0x3000 card effect, which ai_choose_attack_move, ai_choose_walk_move and ai_choose_effect_targets then complete), from 0x8000 a final decision (0x8000 + a move index, 0x9000-0xE000 + an actor or move). The card-effect helpers rate an effect's targets (ai_rate_damage_effect, ai_rate_heal_effect) in the shared target list D_004933B0.
+The second half holds the decision stages script_op_ai_turn runs one after another (ai_decide_actor_action, ai_decide_retreat_move, ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, ai_decide_tied_actors), each passing on its result while it is 0xFFFF or below 0x8000: below 0x8000 it is an actor plus an action kind (0x1000 attack, 0x2000 walk, 0x3000 card effect, which ai_choose_attack_move, ai_choose_walk_move and ai_choose_effect_targets then complete), from 0x8000 a final decision (0x8000 + a move index, 0x9000-0xE000 + an actor or move). The card-effect helpers rate an effect's targets (ai_rate_damage_effect, ai_rate_heal_effect) in the shared target list g_menu_list.
 
 Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are declared extern "C" here; their definitions below inherit the C linkage.
 
@@ -1262,7 +1262,7 @@ Called from 2 functions in other units (game_2E2C60). Calls [`ai_eval_criterion`
 
 `0x3C45C0`, 3344 bytes, asm.
 
-Stage 5 of script_op_ai_turn: scores criteria 48-51 (ai_eval_criterion), then for each actor in ai->actorIds counts the conditions of its two AISettings condition lists that hold (ai_count_conds_met) against needA and needB. A met list 0 returns 0x4000 + actor (the caller then sets up its card effect with ai_choose_effect_targets); a met list 1 is cleared and returns 0x8000 or 0xC000 + actor as modeB's bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it rates each actor's card effect into its criterion 52 (scores[actor][52], the effect pair of the 0xDC0 record) and returns 0: an actor that can use it (actor_can_use_card_effect) with bit 7 of its AISettings level gets its range shown (board_effect_range_show), its targets listed into D_004933B0 (actor_card_effect_list_targets; a card that reads game flag 0x456 is tried with the flag set and clear when battle_strength_share gives 70 or more) and the rating of ai_rate_damage_effect (record type 1) or ai_rate_heal_effect (type 2); other types score 0, and an actor that cannot use its effect has criteria 48-52 cleared.
+Stage 5 of script_op_ai_turn: scores criteria 48-51 (ai_eval_criterion), then for each actor in ai->actorIds counts the conditions of its two AISettings condition lists that hold (ai_count_conds_met) against needA and needB. A met list 0 returns 0x4000 + actor (the caller then sets up its card effect with ai_choose_effect_targets); a met list 1 is cleared and returns 0x8000 or 0xC000 + actor as modeB's bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it rates each actor's card effect into its criterion 52 (scores[actor][52], the effect pair of the 0xDC0 record) and returns 0: an actor that can use it (actor_can_use_card_effect) with bit 7 of its AISettings level gets its range shown (board_effect_range_show), its targets listed into g_menu_list (actor_card_effect_list_targets; a card that reads game flag 0x456 is tried with the flag set and clear when battle_strength_share gives 70 or more) and the rating of ai_rate_damage_effect (record type 1) or ai_rate_heal_effect (type 2); other types score 0, and an actor that cannot use its effect has criteria 48-52 cleared.
 
 Called from 2 functions in other units (game_2E2C60). Calls [`ai_count_conds_met`](#ai_count_conds_met), [`ai_eval_criterion`](#ai_eval_criterion), [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`board_effect_direction_update`](game_35A5E0.md#board_effect_direction_update), [`actor_can_use_card_effect`](game_38C400.md#actor_can_use_card_effect), [`battle_strength_share`](game_38C400.md#battle_strength_share) and 2 more.
 
@@ -1276,7 +1276,7 @@ Called by [`func_003C45C0`](#func_003c45c0), [`ai_choose_effect_targets`](#ai_ch
 
 `0x3C5680`, 512 bytes, asm.
 
-Rates the healing effect of actor `actor`'s card on the targets in D_004933B0 (D_004934D6 of them; battle_effect_heal_list gives the healing): each target's healing in percent of its halfword 0x13E counts for its own side and two thirds of it against for the other. `mode` 0 returns the best percentage plus twice the mean, 1 twice the best (both at most 100), anything else the best target's slot or -1.
+Rates the healing effect of actor `actor`'s card on the targets in g_menu_list (D_004934D6 of them; battle_effect_heal_list gives the healing): each target's healing in percent of its halfword 0x13E counts for its own side and two thirds of it against for the other. `mode` 0 returns the best percentage plus twice the mean, 1 twice the best (both at most 100), anything else the best target's slot or -1.
 
 Called by [`func_003C45C0`](#func_003c45c0), [`ai_choose_effect_targets`](#ai_choose_effect_targets). Calls in other units [`battle_effect_heal_list`](game_38C400.md#battle_effect_heal_list).
 
@@ -1394,7 +1394,7 @@ Called by [`ai_choose_attack_move`](#ai_choose_attack_move). Calls in other unit
 
 `0x3CABC0`, 1376 bytes, asm.
 
-Picks which of the `count` effect moves at `moves` (ai_add_effect_moves) actor `index` uses, by `mode` (the order's byte 2): each move's targets go into D_004933B0 (count D_004934D6, battle_effect_damage_list), and the move holding the best target wins, 1 and 2 the highest halfword 0x15A (1 only once some total reaches 100), 3 the lowest HP (info 0x0E), 4 the one ai_rank_attackers numbers first. Stores that move's cell in D_004934EF/D_004934F0 and returns its index, or -1 when none fits.
+Picks which of the `count` effect moves at `moves` (ai_add_effect_moves) actor `index` uses, by `mode` (the order's byte 2): each move's targets go into g_menu_list (count D_004934D6, battle_effect_damage_list), and the move holding the best target wins, 1 and 2 the highest halfword 0x15A (1 only once some total reaches 100), 3 the lowest HP (info 0x0E), 4 the one ai_rank_attackers numbers first. Stores that move's cell in D_004934EF/D_004934F0 and returns its index, or -1 when none fits.
 
 Called by [`ai_decide_queued_order`](#ai_decide_queued_order). Calls in other units [`battle_effect_damage_list`](game_38C400.md#battle_effect_damage_list).
 
@@ -1492,7 +1492,7 @@ Called by [`ai_choose_walk_move`](#ai_choose_walk_move). Calls in other units `f
 
 `0x3D1660`, 3632 bytes, asm.
 
-Sets up actor `index`'s card effect for a decision of kind 0x3000 or 0x4000: fills the target list D_004933B0 (count D_004934D6, cursor D_004934D2) for its effect form and, for the forms with a direction, the cell D_004934EF/D_004934F0, choosing the best target or direction with ai_rate_damage_effect or ai_rate_heal_effect. Returns 1 when the effect is used, else 0.
+Sets up actor `index`'s card effect for a decision of kind 0x3000 or 0x4000: fills the target list g_menu_list (count D_004934D6, cursor D_004934D2) for its effect form and, for the forms with a direction, the cell D_004934EF/D_004934F0, choosing the best target or direction with ai_rate_damage_effect or ai_rate_heal_effect. Returns 1 when the effect is used, else 0.
 
 Called from 1 function in other units (game_2E2C60). Calls [`ai_rate_damage_effect`](#ai_rate_damage_effect), [`ai_rate_heal_effect`](#ai_rate_heal_effect); in other units [`board_effect_range_show`](game_35A5E0.md#board_effect_range_show), [`board_effect_direction_update`](game_35A5E0.md#board_effect_direction_update), [`actor_card_effect_can_target`](game_38C400.md#actor_card_effect_can_target), [`actor_card_effect_list_targets`](game_38C400.md#actor_card_effect_list_targets).
 

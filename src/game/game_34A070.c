@@ -269,7 +269,7 @@ s32 func_0034A6D0(MsgBuf *pkt) {
     return 1;
 }
 
-/* The part list window: like script_op_card_list_window over the list D_004933B0 with the same cursor, top row, count
+/* The part list window: like script_op_card_list_window over the list g_menu_list with the same cursor, top row, count
  * and sort key, but each row is a stack actor built from part slot n of player g_battle_player's record
  * (actor_set_card, actor_add_tile_bonus), with a mark from the slot's bit at g_battle_state + 0x2D8 + 4n. Which
  * screen shows it is not confirmed. Returns 1. */
@@ -349,7 +349,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
-/* The card list window (list D_004933B0, cursor D_004934D2, top row D_004934D4, count D_004934D6, sort
+/* The card list window (list g_menu_list, cursor D_004934D2, top row D_004934D4, count D_004934D6, sort
  * key D_004934ED): the sort key, a height for up to five rows, "cursor + 1 / count" in digits, then the
  * visible rows from the top row (wrapping) with mark 0x6F for an actor that actor_can_act allows, its
  * level, card id and stats. Returns 1. */
@@ -893,7 +893,7 @@ s32 script_op_list_sort_key(MsgBuf *pkt) {
     }
 }
 
-/* Message text: the four visible rows of the card list D_004933B0 (count D_004934D6, the window
+/* Message text: the four visible rows of the card list g_menu_list (count D_004934D6, the window
  * from D_004934D4 wrapping round, the cursor row D_004934D2). Each row's actor is refreshed first
  * (owner g_battle_player, card bit 3 cleared, actor_set_card with its own card); the row shows a
  * mark that differs for the cursor row or a picked actor (0x134 bit 1), its number, its card glyph
@@ -1219,13 +1219,13 @@ s32 script_op_player_points_gain(MsgBuf *pkt) {
     return 1;
 }
 
-/* The selected card list entry (g_shop_card_list by D_004933B0.entries[menu.index]): the byte 0, the low byte of
+/* The selected card list entry (g_shop_card_list by g_menu_list.entries[menu.index]): the byte 0, the low byte of
  * its card id less 0xFE, then words 0x0C (three digits), 0x04 and 0x08 (four digits) of its g_card_data
  * record. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00351DC0(MsgBuf *pkt) {
     CardData *card;
-    u16 id = g_shop_card_list[D_004933B0.entries[g_actor_set.menu.index]].id;
+    u16 id = g_shop_card_list[g_menu_list.entries[g_actor_set.menu.index]].id;
     pkt->data[pkt->writePos++] = 0;
     card = &g_card_data[id];
     {
@@ -1298,7 +1298,7 @@ s32 func_003525C0(MsgBuf *pkt) {
 }
 
 /* Message text (entry 83 of the 0x417200 table): the four visible rows of the shop's card list,
- * D_004933B0 indexes into g_shop_card_list, from the top row D_004934D4 wrapping by the count
+ * g_menu_list indexes into g_shop_card_list, from the top row D_004934D4 wrapping by the count
  * D_004934D6, with the cursor D_004934D2.
  * - "cursor + 1 / count" (msg_buf_put_digits), then scroll arrows 0x8A 0x8B when the count is
  *   over four (else 0xF0 0xF0).
@@ -1322,7 +1322,7 @@ s32 script_op_status_preview_list_card(MsgBuf *pkt) {
     __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     tmp.info = &tmp.infoData;
-    id = g_shop_card_list[D_004933B0.entries[g_actor_set.menu.index]].id;
+    id = g_shop_card_list[g_menu_list.entries[g_actor_set.menu.index]].id;
     actor = (Actor *)&tmp;
     tmp.info->level = 1;
     tmp.info->exp = 0;

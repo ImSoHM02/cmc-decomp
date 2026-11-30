@@ -701,7 +701,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_2);
 /* Entry 3 of jtbl_004152E0, in steps: loads the image 0x200 + card of archive 7 into g_layer2d unit
  * 0x2A + code[2], the card picked by the mode byte code[3]; returns 0x80 while loading.
  * - 0: mode 0 g_selected_actor's card, 1 actor_cell_rule_result on it, 2 D_005051A8 (owner from
- *   the selected actor), 3 the g_shop_card_list item at the cursor's D_004933B0 entry, 4-5 the
+ *   the selected actor), 3 the g_shop_card_list item at the cursor's g_menu_list entry, 4-5 the
  *   cursor's g_part_list entry divided by 5, 6 the cursor's g_part_list entry as a card id (0xFFFF:
  *   no image, steps over the operands), 7 the cursor index D_004934D2; card 0x115 adds its player's
  *   g_player_element; then it frees the unit and starts the read (file_load_start);

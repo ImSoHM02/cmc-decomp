@@ -28,7 +28,7 @@ The functions that other units call, most callers first (the first 15 of 46). Fu
 | [`game_objects_create`](#game_objects_create) | 2 (game_2A7270) | The game's object creation at boot: the stage, the camera slots and the object at g_light_set. |
 | [`stage_start_clip_data`](#stage_start_clip_data) | 2 (game_3239B0, game_3654B0) | stage_start_clip for a clip given as data and size (stage_entry_create_data): reuses the owner's free clip unless flags has 0x8000000, else takes the first unused clip and queues its load; returns ... |
 | [`stage_entry_create_list`](#stage_entry_create_list) | 2 (game_2E7D50) | Creates an entry in `slot` (or the first free slot from 16) whose clip is built from an object list (stage_start_clip_list); returns the slot, or -1. |
-| [`func_002AE8B0`](#func_002ae8b0) | 2 (game_39B9F0, game_3A63C0) | Searches the entry's object at 0xC0 for an igAttrSet through node_visit_tree with the callback scene_node_set_depth_off (the meaning of the search is not worked out). |
+| [`func_002AE8B0`](#func_002ae8b0) | 2 (game_39B9F0, game_3A63C0) | Searches the entry's root node for an igAttrSet through node_visit_tree with the callback scene_node_set_depth_off and its data (the meaning of the search is not worked out). |
 
 ## Types
 
@@ -451,7 +451,7 @@ Called from 1 function in other units (game_32E630).
 
 `0x2AE8B0`, 32 bytes, C.
 
-Searches the entry's object at 0xC0 for an igAttrSet through node_visit_tree with the callback scene_node_set_depth_off (the meaning of the search is not worked out).
+Searches the entry's root node for an igAttrSet through node_visit_tree with the callback scene_node_set_depth_off and its data (the meaning of the search is not worked out).
 
 Called from 2 functions in other units (game_39B9F0, game_3A63C0). Calls in other units [`node_visit_tree`](game_312140.md#node_visit_tree), [`scene_node_set_depth_off`](game_317E20.md#scene_node_set_depth_off).
 

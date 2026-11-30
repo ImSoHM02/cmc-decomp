@@ -487,7 +487,7 @@ s32 script_op_exp_clear(void) {
  * or 0x10 with flag 0x15D set. */
 extern "C" s32 script_op_jump_if_menu_leader_flagged(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    s32 id = D_004933B0.entries[g_actor_set.menu.index];
+    s32 id = g_menu_list.entries[g_actor_set.menu.index];
     if ((id == 0 && flag_test(0x15C)) || (id == 0x10 && flag_test(0x15D))) {
         g_script_data.pos += (s16)(op[1] << 8 | op[0]);
         return 1;
@@ -516,10 +516,10 @@ s32 script_op_money_add_reward(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_money_add_reward);
 #endif
 
-/* Script opcode: makes the actor chosen in the menu (D_004933B0.entries) the current one and sets
+/* Script opcode: makes the actor chosen in the menu (g_menu_list.entries) the current one and sets
  * flag 0x4A9 when it is live; otherwise clears the flag. */
 s32 script_op_menu_actor_make_current(void) {
-    u8 id = D_004933B0.entries[g_actor_set.menu.index];
+    u8 id = g_menu_list.entries[g_actor_set.menu.index];
     Actor *actor = &g_board_actors[id];
     if (actor->flags & 1) {
         g_actor_selection.current = id;
@@ -550,7 +550,7 @@ s32 script_op_424660_20(void) {
     return 1;
 }
 
-/* Script opcode (3 bytes): builds the list D_004933B0 of the actors the player may pick (the picks
+/* Script opcode (3 bytes): builds the list g_menu_list of the actors the player may pick (the picks
  * that script_op_add_marked_actor_parts later turns into parts). op[0] 0 builds it; any other value only sorts the
  * list again (outside the 0x445 mode) and steps one byte. op[1..2] is the jump taken when there is nothing to pick.
  * - Game flag 0x445 is 2 (state copy per side): actor 0 takes the other side's pick from
@@ -576,7 +576,7 @@ extern "C" s32 script_op_menu_actor_toggle_pick(void);
 #ifdef NON_MATCHING
 s32 script_op_menu_actor_toggle_pick(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Actor *actor = &g_board_actors[D_004933B0.entries[g_actor_set.menu.index]];
+    Actor *actor = &g_board_actors[g_menu_list.entries[g_actor_set.menu.index]];
     s32 count;
     s32 i;
     s32 id;
@@ -598,7 +598,7 @@ s32 script_op_menu_actor_toggle_pick(void) {
             }
         }
         for (i = 0; i < g_actor_set.menu.count; i++) {
-            Actor *other = &g_board_actors[D_004933B0.entries[i]];
+            Actor *other = &g_board_actors[g_menu_list.entries[i]];
             if (other->bits134.bit1 && other->info->id == id) {
                 count++;
             }
@@ -1067,7 +1067,7 @@ s32 script_op_points_store_player(void) {
  * by the s16 operand; otherwise goes on. */
 s32 script_op_menu_actor_jump_if_live(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    u8 id = D_004933B0.entries[g_actor_set.menu.index];
+    u8 id = g_menu_list.entries[g_actor_set.menu.index];
     Actor *actor = &g_board_actors[id];
     if (actor->flags & 1) {
         g_actor_selection.current = id;

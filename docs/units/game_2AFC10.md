@@ -533,5 +533,5 @@ Other sections that name its functions (most functions first):
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 4 functions
 - [7.1 Actors](../game-engine.md#71-actors): 4 functions
 - [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images): 4 functions
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 2 functions
 - [9.2 Screen lights and fades](../game-engine.md#92-screen-lights-and-fades): 2 functions
-- [10.3 The image bank](../game-engine.md#103-the-image-bank): 2 functions

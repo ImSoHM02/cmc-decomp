@@ -378,7 +378,7 @@ Called by [`board_top_view_enter`](#board_top_view_enter). Calls in other units 
 
 ### `board_top_view_enter`
 
-`0x3A3C30`, 1584 bytes, guarded (97.7%).
+`0x3A3C30`, 1584 bytes, guarded (99.3%).
 
 Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft:
 

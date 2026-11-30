@@ -434,7 +434,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_317E20 (1, 144 bytes)
 - `flag_get_number` 144 B, 65.7%; read3; handoff/read3.md:6
 
-### data labels (107, 0 bytes)
+### data labels (106, 0 bytes)
 - `D_0042B278` 0 B; alch190, rename34, sinit3, ruling rename23, ruling alch457; docs/contributing.md:805
 - `D_0042B270` 0 B; alch202, sinit3, ruling rename23, ruling alch457; docs/contributing.md:805
 - `D_00473000` 0 B; alch212, alch214; handoff/alch214.md:29
@@ -477,7 +477,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00416AE0` 0 B; read7; handoff/read7.md:7
 - `D_0050A260` 0 B; read11; handoff/read11.md:11
 - `D_004FEAA8` 0 B; read12; handoff/read12.md:7
-- `D_004933B0` 0 B; read13, read40, typename11, views1; handoff/views1.md:18
 - `D_00486672` 0 B; read14, read36; handoff/read36.md:8
 - `D_004242F8` 0 B; read16; handoff/read16.md:5
 - `D_00424BB0` 0 B; read20; handoff/read20.md:9
@@ -673,6 +672,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 35 lines, 31 closed (renamed, applied or gone), 0 with a pending row, 4 open.
+Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
 Field proposals: 71 lines, 68 closed, 0 with a pending row, 3 open or to check.
-Open targets: 3944 mentions, 3159 closed (renamed or matched), 238 commented only, 547 open; 421 distinct functions still open.
+Open targets: 3946 mentions, 3165 closed (renamed or matched), 238 commented only, 543 open; 420 distinct functions still open.

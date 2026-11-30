@@ -321,7 +321,7 @@ extern "C" s32 script_op_actor_create(void) {
     card->word.level = g_script_data.regs[6].w;
     card->exp = 0;
     D_004934D0.index = 0;
-    D_004933B0.entries[D_004934D0.index] = slot;
+    g_menu_list.entries[D_004934D0.index] = slot;
     g_script_data.regs[0].w = 1;
     actor = &g_board_actors[slot];
     if (slot == 0 || slot == 16) {
