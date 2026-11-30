@@ -1112,9 +1112,9 @@ extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal
         func_00207860(traversal, viewMat);
         traversal->_nodeSelectProcEnabled = false;
         root = fogset_attach_node(g_fog_set, stage_lights_attach_node(g_light_set, node));
-        traversal->vfunc74();
+        traversal->reset();
         traversal->apply(root);
-        list = traversal->vfunc70();
+        list = traversal->createOutput();
         if (*out != NULL) {
             (*out)->_contents->append(list);
         } else {

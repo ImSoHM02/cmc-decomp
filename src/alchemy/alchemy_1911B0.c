@@ -10025,7 +10025,7 @@ void igVisualContext::vfunc354(int flags) {
         setLightingEnabled(false);
         setNormalizeNormalsState(false);
         igVec4f zero(0.0f, 0.0f, 0.0f, 0.0f);
-        vfunc1C0(&zero);
+        setSceneAmbient(&zero);
     }
     if (flags & 2) {
         igVec4f white(1.0f, 1.0f, 1.0f, 1.0f);
@@ -10104,9 +10104,9 @@ void igVisualContext::vfunc354(int flags) {
         setRenderMode(mode);
         setDitherState(false);
         vfunc2EC(IG_GFX_SCISSOR_TYPE_EQUALS_VIEWPORT);
-        vfunc408(NULL, 0);
+        setVertexArray2(NULL, 0);
         for (int i = 1; i < 16; i++) {
-            vfunc408(NULL, i);
+            setVertexArray2(NULL, i);
         }
     }
 }
@@ -10267,7 +10267,7 @@ extern "C" igRef<igObject> ig_vertex_array2_get_internal_buffer(igVertexArray2* 
 
 /* NonMatching: the first temporary's release uses the held s0 where the target re-reads the
    slot (3 instructions); see docs/hard-functions.md. */
-void igVisualContext::vfunc408(igVertexArray2* array, int index) {
+void igVisualContext::setVertexArray2(igVertexArray2* array, int index) {
     _vertexArray2[index] = array;
     if (array) {
         if (!ig_vertex_array2_get_internal_buffer(array)) {
@@ -10277,7 +10277,7 @@ void igVisualContext::vfunc408(igVertexArray2* array, int index) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc408__15igVisualContextFP14igVertexArray2i);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", setVertexArray2__15igVisualContextFP14igVertexArray2i);
 #endif
 
 /* Returns a counted reference to a vertex array's internal buffer (alch127). */
@@ -10286,7 +10286,7 @@ extern "C" igRef<igObject> ig_vertex_array2_get_internal_buffer(igVertexArray2* 
 }
 
 /* Returns the vertex array 2 bound to stream index (set by slot 0x408). */
-igVertexArray2* igVisualContext::vfunc40C(int index) {
+igVertexArray2* igVisualContext::getVertexArray2(int index) {
     return _vertexArray2[index];
 }
 
@@ -12323,7 +12323,7 @@ int igPsx2VisualContext::getCapability(int capability) {
    list table too and clears _pDLists. */
 extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
     for (int i = ((Ps2DListTable*)context->_pDLists)->_count - 1; i > -1; i--) {
-        context->vfunc2F8(i);
+        context->deleteRenderList(i);
     }
     if (!keep) {
         Ps2DListTable* table = (Ps2DListTable*)context->_pDLists;
@@ -12337,7 +12337,7 @@ extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
 }
 
 /* Makes a display list and returns its handle, growing the pool by 4 when no handle is free. */
-int igPsx2VisualContext::vfunc2F4() {
+int igPsx2VisualContext::createRenderList() {
     Ps2DListTable* table = (Ps2DListTable*)_pDLists;
     if (table->_freeCount <= 0) {
         table->_entries = (Ps2DListEntry**)func_0014F600(table->_entries, (table->_count + 4) * sizeof(Ps2DListEntry*));
@@ -12365,11 +12365,11 @@ int igPsx2VisualContext::vfunc2F4() {
 
 /* Deletes display list handle: frees its render list (func_00244D00), releases its object, frees
    the entry and puts the handle back on the free list. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2F8__19igPsx2VisualContextFi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", deleteRenderList__19igPsx2VisualContextFi);
 
 /* Starts recording display list handle list, loading identity blend matrices when fewer than 16
    are set. */
-void igPsx2VisualContext::vfunc2FC(int list) {
+void igPsx2VisualContext::beginRenderList(int list) {
     _currentDListHandle = list;
     if (_blendMatricesCount < 16) {
         func_0023FE00(0, 16);
@@ -12378,7 +12378,7 @@ void igPsx2VisualContext::vfunc2FC(int list) {
 
 /* Ends display list recording, loading the current blend matrices. True when the list recorded
    without errors. */
-bool igPsx2VisualContext::vfunc300() {
+bool igPsx2VisualContext::endRenderList() {
     if (_blendMatricesCount > 0) {
         func_0023FE00(_blendMatrices, _blendMatricesCount);
     }
@@ -12387,7 +12387,7 @@ bool igPsx2VisualContext::vfunc300() {
 }
 
 /* Draws display list handle; false when the draw reports result 1 or 3. */
-bool igPsx2VisualContext::vfunc304(int handle) {
+bool igPsx2VisualContext::drawRenderList(int handle) {
     Ps2DList* list = ((Ps2DListTable*)_pDLists)->_entries[handle]->_list;
     if (list->_count > 0) {
         int result = func_001BF7D0(this, 0, 0, list->packets()[0], handle);
@@ -12605,7 +12605,7 @@ void igPsx2VisualContext::setVertexArray(igVertexArray* array) {
     }
     _pVertexArray = (igPsx2VertexArray1_1*)array;
     if (array) {
-        vfunc408(NULL, 0);
+        setVertexArray2(NULL, 0);
     }
 }
 
@@ -14547,7 +14547,7 @@ IG_GFX_MATERIAL_COMPONENT igPsx2VisualContext::vfunc188() {
 
 /* Sets the colour at material word 0x50, reset with the lighting group by slot 0x354 (probably
    the global ambient colour). */
-void igPsx2VisualContext::vfunc1C0(void* arg) {
+void igPsx2VisualContext::setSceneAmbient(void* arg) {
     const igVec4f& color = *(const igVec4f*)arg;
     if (((igPsx2Material*)_currentMaterial)->_50 == color) {
         D_00471F88++;
@@ -14561,7 +14561,7 @@ void igPsx2VisualContext::vfunc1C0(void* arg) {
 }
 
 /* Returns the colour at material word 0x50 (set by slot 0x1C0). */
-void igPsx2VisualContext::vfunc1C4(igVec4f& color) {
+void igPsx2VisualContext::getSceneAmbient(igVec4f& color) {
     igPsx2Material* material = (igPsx2Material*)_currentMaterial;
     color.x = material->_50.x;
     color.y = material->_50.y;
@@ -17984,7 +17984,7 @@ void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
 }
 
 /* Binds vertex array 2 array to stream index, unbinding the plain vertex array. */
-void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
+void igPsx2VisualContext::setVertexArray2(igVertexArray2* array, int index) {
     _vertexArray2[index] = array;
     if (array) {
         setVertexArray(NULL);
@@ -18327,7 +18327,7 @@ int igPsx2VertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArr
     igRef<igVertexDataList> list(igVertexDataList::instantiateFromPool(func_00160E30(this)), igTakeOver);
     func_001A8A10(this, list);
     stream->_primitive = (IG_GFX_DRAW)prim;
-    context->vfunc408(this, 0);
+    context->setVertexArray2(this, 0);
     int result = stream->vfunc60(list, indices, primLengths, context);
     return result;
 }

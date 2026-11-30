@@ -10987,15 +10987,15 @@ public:
     virtual void deallocateFields();
     virtual void resetFields(bool reset);
     virtual void clean();
-    virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */ /* func_00154050 */ /* hand */
-    virtual igMemoryPool* vfunc58(const char* name); /* 0x58 func_00154110 */ /* hand */
-    virtual void vfunc5C(int index, igMemoryPool* pool); /* 0x5C func_00154220: func_00155C00 passes (0, pool) and (3, pool) (alch331) */ /* hand */
-    virtual const char* vfunc60(int index); /* 0x60 */
-    virtual const char* vfunc64(igMemoryPool* key); /* 0x64 */
-    virtual void vfunc68(int index, const char* name); /* 0x68 (alch128) */
-    virtual int vfunc6C(const char* name); /* 0x6C (alch128) */
+    virtual igMemoryPool* getPool(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */ /* func_00154050 */ /* hand */
+    virtual igMemoryPool* getPool(const char* name); /* 0x58 func_00154110 */ /* hand */
+    virtual void setPool(int index, igMemoryPool* pool); /* 0x5C func_00154220: func_00155C00 passes (0, pool) and (3, pool) (alch331) */ /* hand */
+    virtual const char* getPoolName(int index); /* 0x60 */
+    virtual const char* getPoolName(igMemoryPool* key); /* 0x64 */
+    virtual void setPoolName(int index, const char* name); /* 0x68 (alch128) */
+    virtual int getPoolIndex(const char* name); /* 0x6C (alch128) */
     virtual int vfunc70(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920; alch442) */ /* func_00154480 */ /* hand */
-    virtual int vfunc74(igMemoryPool* key); /* 0x74 */
+    virtual int getPoolIndex(igMemoryPool* key); /* 0x74 */
     virtual igResult vfunc78(igRegistry* registry, const char* section); /* 0x78 func_001545E0 */ /* hand */
     virtual igResult vfunc7C(igRegistry* registry, int section); /* 0x7C func_001546F0 */ /* hand */
     virtual igResult vfunc80(igMemoryPoolContextInfo* contextInfo); /* 0x80 func_00154800 */ /* hand */
@@ -11015,8 +11015,8 @@ public:
     virtual igResult vfuncB8(igRegistry* registry, const char* section); /* 0xB8 func_001568F0 */ /* hand */
     virtual void vfuncBC(); /* 0xBC func_00156E70; void() confirmed by its matched body (alch472) */ /* hand */
     virtual igResult vfuncC0(); /* 0xC0 func_00156F00 */ /* hand */
-    virtual igResult vfuncC4(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */ /* func_00156F10 */ /* hand */
-    virtual void vfuncC8(int index); /* 0xC8: called for each record */ /* func_001575E0 */ /* hand */
+    virtual igResult createPool(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */ /* func_00156F10 */ /* hand */
+    virtual void releasePool(int index); /* 0xC8: called for each record */ /* func_001575E0 */ /* hand */
     virtual void vfuncCC(); /* 0xCC func_00157810; void() confirmed (alch472: a1-a3 written before read, no result on every path) */ /* hand */
     virtual void vfuncD0(); /* 0xD0 func_00158190 */ /* hand */
     virtual void vfuncD4(); /* 0xD4 func_001585E0 */ /* hand */
@@ -20007,12 +20007,12 @@ igNamedPoolTable::~igNamedPoolTable() {
 
 /* The pool of record index, made through slot 0xC4 when the record asks for it (bit 26); NULL
    past the 40 records. */
-igMemoryPool* igNamedPoolTable::vfunc54(int index) {
+igMemoryPool* igNamedPoolTable::getPool(int index) {
     igMemoryPool* pool = NULL;
     if (index >= 0 && index < 40) {
         pool = this->_records[index]._key;
         if (pool == NULL && (this->_records[index]._flags8C & 0x4000000)) {
-            this->vfuncC4(index, 1);
+            this->createPool(index, 1);
             pool = this->_records[index]._key;
             if (pool != NULL && !pool->getIsActive()) {
                 pool->activate();
@@ -20024,7 +20024,7 @@ igMemoryPool* igNamedPoolTable::vfunc54(int index) {
 
 /* The pool of the record named name, made through slot 0xC4 when the record asks for it
    (bit 26); NULL for a null or empty name or when no record has that name. */
-igMemoryPool* igNamedPoolTable::vfunc58(const char* name) {
+igMemoryPool* igNamedPoolTable::getPool(const char* name) {
     igMemoryPool* pool;
     int i;
     if (name != NULL && name[0] != 0) {
@@ -20032,7 +20032,7 @@ igMemoryPool* igNamedPoolTable::vfunc58(const char* name) {
             if (strcmp(this->_records[i]._name, name) == 0) {
                 pool = this->_records[i]._key;
                 if (pool == NULL && (this->_records[i]._flags8C & 0x4000000)) {
-                    this->vfuncC4(i, 1);
+                    this->createPool(i, 1);
                     pool = this->_records[i]._key;
                     if (pool != NULL && !pool->getIsActive()) {
                         pool->activate();
@@ -20047,13 +20047,13 @@ igMemoryPool* igNamedPoolTable::vfunc58(const char* name) {
 
 /* Sets record index's pool (counted), letting slot 0xC8 drop the old one first; the table's
    used count grows past index. */
-void igNamedPoolTable::vfunc5C(int index, igMemoryPool* pool) {
+void igNamedPoolTable::setPool(int index, igMemoryPool* pool) {
     if (index >= 0 && index < 40) {
         if (this->_records[index]._key != NULL && this->_records[index]._key == pool) {
             return;
         }
         if (this->_records[index]._key != NULL) {
-            this->vfuncC8(index);
+            this->releasePool(index);
         }
         this->_records[index]._key = pool;
         if (pool != NULL) {
@@ -20067,7 +20067,7 @@ void igNamedPoolTable::vfunc5C(int index, igMemoryPool* pool) {
 
 /* Returns the name of pool record index (0 to 39), or the default string D_00427ED0 out of
    range. */
-const char* igNamedPoolTable::vfunc60(int index) {
+const char* igNamedPoolTable::getPoolName(int index) {
     if (index >= 0 && index < 40) {
         return _records[index]._name;
     }
@@ -20076,7 +20076,7 @@ const char* igNamedPoolTable::vfunc60(int index) {
 
 /* Returns the name of the record holding a pool, or the default string D_00427ED0 when none
    does. */
-const char* igNamedPoolTable::vfunc64(igMemoryPool* key) {
+const char* igNamedPoolTable::getPoolName(igMemoryPool* key) {
     if (key != NULL) {
         for (int i = 0; i < 40; i++) {
             if (_records[i]._key == key) {
@@ -20089,7 +20089,7 @@ const char* igNamedPoolTable::vfunc64(igMemoryPool* key) {
 
 /* Renames pool record index (up to 127 characters), and its igMemoryPoolInfo at word 0x84 when
    it has one. */
-void igNamedPoolTable::vfunc68(int index, const char* name) {
+void igNamedPoolTable::setPoolName(int index, const char* name) {
     if (index >= 0 && index < 40) {
         igNamedPoolRecord* record = &_records[index];
         strncpy(record->_name, name, 0x7F);
@@ -20101,7 +20101,7 @@ void igNamedPoolTable::vfunc68(int index, const char* name) {
 }
 
 /* Returns the index of the record with that name, or -1 (also for a NULL or empty name). */
-int igNamedPoolTable::vfunc6C(const char* name) {
+int igNamedPoolTable::getPoolIndex(const char* name) {
     if (name != NULL && name[0] != 0) {
         for (int i = 0; i < 40; i++) {
             if (strcmp(_records[i]._name, name) == 0) {
@@ -20140,7 +20140,7 @@ int igNamedPoolTable::vfunc70(const char* name) {
 }
 
 /* Returns the index of the record holding a pool, or -1. */
-int igNamedPoolTable::vfunc74(igMemoryPool* key) {
+int igNamedPoolTable::getPoolIndex(igMemoryPool* key) {
     if (key != NULL) {
         for (int i = 0; i < 40; i++) {
             if (key == _records[i]._key) {
@@ -20322,7 +20322,7 @@ igResult igNamedPoolTable::vfunc8C(int index, igMemoryPoolInfo* info, int create
             record->_object84->setReleaseMessages(info->_releaseMessages._string);
         }
         if (create) {
-            if (this->vfuncC4(index, 0) == D_0042B278) {
+            if (this->createPool(index, 0) == D_0042B278) {
                 result = D_0042B278;
             }
         }
@@ -20389,7 +20389,7 @@ void igNamedPoolTable::clean() {
     vfuncBC();
     vfuncD0();
     for (int i = 39; i >= 0; i--) {
-        vfuncC8(i);
+        releasePool(i);
     }
     memset(_records, 0, sizeof(_records));
     vfuncAC();
@@ -20407,7 +20407,7 @@ void igNamedPoolTable::resetFields(bool reset) {
 void igNamedPoolTable::deallocateFields() {
     igObject::deallocateFields();
     for (int i = 39; i >= 0; i--) {
-        vfuncC8(i);
+        releasePool(i);
     }
     memset(_records, 0, sizeof(_records));
 }
@@ -20436,8 +20436,8 @@ void igNamedPoolTable::vfuncA0() {
     }
     func_00153C90(D_00470908->_unknown30);
     D_00470908->_metaObjectPool = D_00470908->_unknown30;
-    this->vfunc5C(0, D_00470908->_unknown30);
-    this->vfunc5C(3, D_00470908->_metaObjectPool);
+    this->setPool(0, D_00470908->_unknown30);
+    this->setPool(3, D_00470908->_metaObjectPool);
 }
 
 /* Does nothing. */
@@ -20487,7 +20487,7 @@ void igNamedPoolTable::vfuncB4() {
     for (i = 39; i >= 0; i--) {
         igMemoryPool* pool = this->_records[i]._key;
         if (pool && pool != arena && pool != metaPool) {
-            this->vfuncC8(i);
+            this->releasePool(i);
         }
     }
 }
@@ -20515,7 +20515,7 @@ igResult igNamedPoolTable::vfuncB8(igRegistry* registry, const char* section) {
     this->_contextInfo.instantiate(func_00159600(3));
     for (i = 0; i < 24; i++) {
         info = igMemoryPoolInfo::instantiateFromPool(func_00159600(3));
-        ig_named_object_set_name(info, this->vfunc60(i));
+        ig_named_object_set_name(info, this->getPoolName(i));
         info->_handleName = D_003F02C0[i];
         switch (i) {
         case 5: {
@@ -20583,11 +20583,11 @@ igResult igNamedPoolTable::vfuncC0() {
    the last argument forces it. The pool is then made or aliased (igAliasMemoryPool) by the
    info's arena type (Dynamic, Fixed) and memory source (SystemMemory, Low, High, Virtual,
    HighSpeed, Raw, Custom). Fails (D_0042B278) when the record has no info. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__16igNamedPoolTableFii);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", createPool__16igNamedPoolTableFii);
 
 /* igNamedPoolTable slot 0xC8: takes record index's pool out of the table; when the table held its
    last reference, the pool is shut down and its block freed (bit 0 of _flags88) or unmapped (bit 1). */
-void igNamedPoolTable::vfuncC8(int index) {
+void igNamedPoolTable::releasePool(int index) {
     igNamedPoolRecord* record;
     igMemoryPool* pool;
     igMemoryPool* owner;
@@ -20810,7 +20810,7 @@ void igNamedPoolTable::vfuncD4() {
                         name[0] = 0;
                     }
                     if (!name[0]) {
-                        sprintf(name, D_0042A9F8, this->vfunc60(i));
+                        sprintf(name, D_0042A9F8, this->getPoolName(i));
                     }
                     if (ig_event_tracker_get_count(tracker)) {
                         tracker->vfuncA8(name);
@@ -20838,11 +20838,11 @@ igResult igNamedPoolTable::vfuncD8(unsigned int group, int release) {
                         record->_key->reset();
                     }
                     if (record->_flags8C & 0x1000000) {
-                        this->vfuncC8(i);
+                        this->releasePool(i);
                     }
                 }
             } else if (record->_flags8C & 0x1000000) {
-                if (this->vfuncC4(i, 1) == D_0042B278) {
+                if (this->createPool(i, 1) == D_0042B278) {
                     result = D_0042B278;
                 }
             }
@@ -21075,7 +21075,7 @@ void igNamedPoolTable::vfuncF8(const char* title, igMemoryPool* pool) {
     for (i = 0; i < 40; i++) {
         if (pool == this->_records[i]._key) {
             meta = pool->getMeta();
-            func_00164010(D_0042AA10, title, this->vfunc60(i), meta->_name._string);
+            func_00164010(D_0042AA10, title, this->getPoolName(i), meta->_name._string);
             func_00164260();
             found++;
             if (found == 1) {
@@ -21203,7 +21203,7 @@ extern "C" igNamedPoolTable* func_001595F0() {
 
 /* Returns the pool at index in the current named pool table. */
 extern "C" igMemoryPool* func_00159600(int index) {
-    return func_001595F0()->vfunc54(index);
+    return func_001595F0()->getPool(index);
 }
 
 /* The pool with the given name, asked of the named pool table (func_001595F0) through its slot
@@ -21212,7 +21212,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159640);
 
 /* Returns the name the current named pool table gives pool. */
 extern "C" const char* func_00159680(igMemoryPool* pool) {
-    return func_001595F0()->vfunc64(pool);
+    return func_001595F0()->getPoolName(pool);
 }
 
 /* Returns the number of pool infos in the context info. */
@@ -28197,8 +28197,8 @@ extern "C" void func_0016E9D0(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     }
     size = (size + 3) & ~3;
     total = size + (chunk->_extraWords + 1) * 4;
-    end = (igArenaChunk*)pool->vfunc19C();
-    start = (igArenaChunk*)pool->vfunc198();
+    end = (igArenaChunk*)pool->getArenaEnd();
+    start = (igArenaChunk*)pool->getArenaStart();
     if (!(chunk->_isLarge == 1 ? chunk->_isFree : 0)) {
         if (chunk != state->_top2C) {
             if (state->_flags7E0 & 1) {
@@ -28414,8 +28414,8 @@ extern "C" void func_0016F880(igArenaMemoryPool* pool, igArenaChunk* chunk, unsi
     }
     size = (size + 3) & ~3;
     total = size + (chunk->_extraWords + 1) * 4;
-    end = (igArenaChunk*)pool->vfunc19C();
-    start = (igArenaChunk*)pool->vfunc198();
+    end = (igArenaChunk*)pool->getArenaEnd();
+    start = (igArenaChunk*)pool->getArenaStart();
     if (!(chunk->_isLarge == 1 ? chunk->_isFree : 0)) {
         if (chunk != state->_top2C) {
             if (state->_flags7E0 & 1) {
@@ -28629,7 +28629,7 @@ void igArenaMemoryPool::printStatistics(const char* title) {
     int nAllocs = _nAllocs;
     func_00164010(D_0042BFD0, (int)getAllocedBytes(), (int)getAllocedBytesWithOverhead(), (int)getAllocedBytesHigh(), (int)getAllocedBytesHighWithOverhead(),
                   (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)getMaxSize(),
-                  getPreSize(), (int)getSize(), getRawMemory(), vfunc198(), vfunc19C(),
+                  getPreSize(), (int)getSize(), getRawMemory(), getArenaStart(), getArenaEnd(),
                   func_0017C320(this), func_0017C340(this), getPoolIndex(),
                   func_001712D0(flags, sizeof(flags), _poolOptionFlags, func_00130A90()),
                   func_001713F0(checkLevel, sizeof(checkLevel), _heapIntegrityCheckLevel, func_00130B50()),
@@ -29677,7 +29677,7 @@ void igArenaMemoryPool::vfunc194() {
 
 /* Returns the start of the arena's memory: the raw block, else the lowest address taken from the
    system. */
-void* igArenaMemoryPool::vfunc198() {
+void* igArenaMemoryPool::getArenaStart() {
     if (_rawMemory) {
         return _rawMemory;
     }
@@ -29686,7 +29686,7 @@ void* igArenaMemoryPool::vfunc198() {
 
 /* Returns the end of the arena's memory: the raw block plus its size, else the highest address
    taken from the system. */
-void* igArenaMemoryPool::vfunc19C() {
+void* igArenaMemoryPool::getArenaEnd() {
     if (_rawMemory) {
         return (char*)_rawMemory + _size;
     }

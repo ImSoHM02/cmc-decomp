@@ -627,3 +627,4 @@ Other sections that name its functions (most functions first):
 - [10.2 2D animations](../game-engine.md#102-2d-animations): 2 functions
 - [10.3 The image bank](../game-engine.md#103-the-image-bank): 2 functions
 - [2.9 Scene graph and traversal slots (`alchemy_1DDC30`, lane alch9)](../game-engine.md#29-scene-graph-and-traversal-slots-alchemy_1ddc30-lane-alch9): 1 function
+- [2.13 Alchemy rendering: visual contexts, shaders and traversals](../game-engine.md#213-alchemy-rendering-visual-contexts-shaders-and-traversals): 1 function

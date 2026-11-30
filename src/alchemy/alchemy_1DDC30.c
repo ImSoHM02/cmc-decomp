@@ -10814,7 +10814,7 @@ extern "C" void func_00200290(igAttrStack* stack) {
 /* Empties every attribute stack (func_00200290), the incremental and root update lists and the
    light updates, and gives every light-disable attribute back to its pool; nothing when the
    manager has no stacks. */
-void igAttrStackManager::vfunc54() {
+void igAttrStackManager::reset() {
     if (_numAttrStacks > 0) {
         for (int i = 0; i < _numAttrStacks; i++) {
             func_00200290(((igAttrStack**)_attrStacks->_data)[i]);
@@ -10944,7 +10944,7 @@ extern "C" void func_00200A30(igAttrStackManager* stack, igMetaObject* meta, igA
                               igCapabilityManager* capabilities) {
     stack->_defaultManager = defaults;
     stack->_capabilityManager = capabilities;
-    stack->vfunc54();
+    stack->reset();
     {
         igObjectList* list = stack->_attrDefaults;
         int n = list->_count;
@@ -12419,7 +12419,7 @@ void igCommonTraversal::tearDown() {
 }
 
 /* Returns the sorter's display list for the traversal's attribute stacks (sorter slot 0x54). */
-igDisplayListAttr* igCommonTraversal::vfunc70() {
+igDisplayListAttr* igCommonTraversal::createOutput() {
     return _sorter->createOutput(_attrStack);
 }
 
@@ -12427,13 +12427,13 @@ extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
 /* Resets the traversal for a new pass: opens the sorter's output unless it is already created,
    resets the attribute stack and the sorter, and empties the attribute pools and the palette
    lists. */
-void igCommonTraversal::vfunc74() {
+void igCommonTraversal::reset() {
     if (!_sorter->_outputCreated) {
         func_002281D0(_sorter, _attrStack);
     }
     _timeBuffered = false;
-    _attrStack->vfunc54();
-    _sorter->vfunc58();
+    _attrStack->reset();
+    _sorter->reset();
     _matrixPool->_freeIndex = 0;
     _blendMatrixPool->_freeIndex = 0;
     _texMatPool->_freeIndex = 0;
@@ -14048,7 +14048,7 @@ void igCompileTraversal::setUp(int arg) {
 
 /* Resets the compile state: releases and empties the model-view, compiled-transform and
    blend-palette lists, empties the transform list and clears _containsShader and _isSkin. */
-void igCompileTraversal::vfunc74() {
+void igCompileTraversal::reset() {
     {
         igObjectList* list = (igObjectList*)_mvmList._ptr;
         int count = list->_count;
@@ -14102,7 +14102,7 @@ void igCompileTraversal::vfunc74() {
 /* Shutdown hook: igCommonTraversal's, then slot 0x74. */
 void igCompileTraversal::tearDown() {
     igCommonTraversal::tearDown();
-    vfunc74();
+    reset();
 }
 
 /* Fills igCompileTraversal's function for a new class: the common functions first
@@ -14987,7 +14987,7 @@ extern "C" igCompiledGraph::igCompileError func_0020EA50(igCompiledGraph* graph,
     }
     func_00207860(traversal, &m);
     traversal->apply(group);
-    igDisplayListAttr* list = traversal->vfunc70();
+    igDisplayListAttr* list = traversal->createOutput();
     igObjectRef::release(group);
     if (traversal->_containsShader) {
         igObjectRef::release(traversal);
@@ -15952,8 +15952,8 @@ void func_00212C50() {
 }
 
 /* After igCommonTraversal's slot 0x74, forgets the current model-view and projection matrices. */
-void igFrustCullTraversal::vfunc74() {
-    igCommonTraversal::vfunc74();
+void igFrustCullTraversal::reset() {
+    igCommonTraversal::reset();
     _curMVMat = NULL;
     _curProjectionMat = NULL;
 }
@@ -20340,7 +20340,7 @@ extern "C" void func_00229AA0(igSorter* sorter) {
 /* hand. Resets the sorter for a new frame: closes the compound package, empties the
    package lists and each pooled package's _theMass, returns the pool's packages, empties the
    attr lists (vfunc68), then func_00229AA0 and the index lists. */
-void igSorter::vfunc58() {
+void igSorter::reset() {
     int i;
 
     if (_isCompoundPackageOpen) {

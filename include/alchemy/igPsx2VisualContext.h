@@ -167,8 +167,8 @@ public:
     virtual void vfunc1B4(const igVec4f& ambient, const igVec4f& diffuse, const igVec4f& specular, const igVec4f& emission, float shininess); /* 0x1B4 signature from 1027D0's calls */ /* hand (func_001BA820) */
     virtual void setNormalizeNormalsState(bool enabled); /* 0x1B8 signature from 1027D0's calls */ /* hand (func_001BCDF0) */
     virtual bool getNormalizeNormalsState(); /* 0x1BC */ /* hand */
-    virtual void vfunc1C0(void* arg); /* 0x1C0 */ /* hand */
-    virtual void vfunc1C4(igVec4f& color); /* 0x1C4 */ /* hand */
+    virtual void setSceneAmbient(void* arg); /* 0x1C0 */ /* hand */
+    virtual void getSceneAmbient(igVec4f& color); /* 0x1C4 */ /* hand */
     virtual void setTexEnable(int unitID, bool enabled); /* 0x1C8 */ /* hand */
     virtual bool getTexEnable(int unitID); /* 0x1CC */ /* hand */
     virtual int vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5); /* 0x1D0 */ /* hand (func_001C30F0) */
@@ -241,11 +241,11 @@ public:
     virtual void vfunc2E4(int x, int y, int w, int h); /* 0x2E4 override; signature from igVisualContext */ /* hand */
     virtual void vfunc2E8(int* x, int* y, int* w, int* h); /* 0x2E8 override; signature from igVisualContext */ /* hand */
     virtual void vfunc2EC(IG_GFX_SCISSOR_TYPE type); /* 0x2EC override; signature from igVisualContext */ /* hand */
-    virtual int vfunc2F4(); /* 0x2F4 returns a render-list handle, < 0 on failure */ /* hand (func_00112170) */
-    virtual void vfunc2F8(int handle); /* 0x2F8 */ /* hand */
-    virtual void vfunc2FC(int list); /* 0x2FC */ /* hand */
-    virtual bool vfunc300(); /* 0x300 */ /* hand */
-    virtual bool vfunc304(int handle); /* 0x304 signature from 1027D0's calls */ /* hand (func_001B5880) */
+    virtual int createRenderList(); /* 0x2F4 returns a render-list handle, < 0 on failure */ /* hand (func_00112170) */
+    virtual void deleteRenderList(int handle); /* 0x2F8 */ /* hand */
+    virtual void beginRenderList(int list); /* 0x2FC */ /* hand */
+    virtual bool endRenderList(); /* 0x300 */ /* hand */
+    virtual bool drawRenderList(int handle); /* 0x304 signature from 1027D0's calls */ /* hand (func_001B5880) */
     virtual void vfunc308(unsigned int count, igMatrix44f* matrices); /* 0x308 signature from 1027D0's calls */ /* hand (func_001C86D0) */
     virtual void setMatrixStackDepth(int matrix, int depth); /* 0x310 */ /* hand: grows the selected matrix stack (and for 10..13 its inverse-transpose stack) to depth, from its body */
     virtual int getMatrixStackDepth(int matrix); /* 0x314 */ /* hand: capacity of the matrix stack the index selects (0, 1, 2, 10..13); 0 otherwise */
@@ -306,7 +306,7 @@ public:
     virtual void vfunc3FC(); /* 0x3FC placeholder, signature unknown */
     virtual float vfunc400(int which); /* 0x400 statistics read-out (hand) */ /* hand */
     virtual int vfunc404(int texture, unsigned char* image); /* 0x404: copies image data into the texture's igImage; 1 when done */ /* hand */
-    virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand */
+    virtual void setVertexArray2(igVertexArray2* array, int index); /* 0x408 */ /* hand */
     virtual igVertexArray* vfunc438(igVertexArray* source); /* 0x438 */ /* hand */
     virtual void setUp(int arg); /* 20: func_001B41D0 (hand) */
     virtual void tearDown(); /* 24: func_001B47A0 (hand) */

@@ -92,7 +92,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00204FC0` 100 B, 97.8%; asweep1; handoff/asweep1.md:20
 - `__ct__7igGroupFv` 92 B, 100.0%; alch212, ctor2; handoff/ctor2.md:22
 
-### alchemy/alchemy_1169E0 (66, 64856 bytes)
+### alchemy/alchemy_1169E0 (65, 63124 bytes)
 - `func_001742A0` 11920 B; aread12; handoff/aread12.md:7
 - `func_00171D80` 6400 B; aread12, sig23; handoff/sig23.md:27
 - `vfunc60__14igEventTrackerFP13igEventRecordi` 4372 B, 99.4%; rename40, rename41; handoff/rename41.md:20
@@ -101,7 +101,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00148F10` 2952 B; aread12, ruling alch410; docs/contributing.md:687
 - `vfuncCC__16igNamedPoolTableFv` 2416 B, commented; alch1169lo; handoff/alch1169lo.md:22
 - `vfuncB0__16igNamedPoolTableFv` 2120 B, commented; alch1169lo; handoff/alch1169lo.md:21
-- `vfuncC4__16igNamedPoolTableFii` 1732 B, commented; alch1169lo, sig22, sig23; handoff/sig23.md:26
 - `func_0016ED50` 1704 B, 95.3%; alch1169lower; handoff/alch1169lower.md:19
 - `func_0013C940` 1448 B; aread10, aread12; handoff/aread12.md:7
 - `alloc__18igMallocMemoryPoolFUiUs` 1320 B; sig22; handoff/sig22.md:19
@@ -160,7 +159,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00164260` 68 B, commented; alch190, aread10; handoff/aread10.md:7
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
 
-### alchemy/alchemy_1911B0 (26, 21744 bytes)
+### alchemy/alchemy_1911B0 (25, 21412 bytes)
 - `func_001C1120` 5256 B, commented; aread11, ruling rename46; docs/contributing.md:822
 - `vfuncEC__20igVertexArray2HelperFiibii` 3944 B, 99.2%; rename40; handoff/rename40.md:20
 - `vfunc90__7igImageFP7igImageb` 1908 B, commented; alch19; handoff/alch19.md:15
@@ -174,7 +173,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `vfunc4C__16igVertexArray1_1FP12igMetaObject` 544 B, 90.6%; alch19; handoff/alch19.md:18
 - `vfunc74__15igVisualContextFv` 424 B, 99.0%; asweep1, igref3; handoff/igref3.md:21
 - `func_001A7C10` 396 B, commented; aread7; handoff/aread7.md:8
-- `vfunc408__15igVisualContextFP14igVertexArray2i` 332 B, 99.2%; alch19; handoff/alch19.md:22
 - `func_001C9140` 252 B, 95.4%; alchsmall, aread7; handoff/aread7.md:8
 - `func_001A75C0` 224 B, 88.7%; alch19, alch198, alch199, alch202, aread7; handoff/aread7.md:8
 - `func_001A8930` 220 B, 95.5%; alch198, alch199, aread7; handoff/aread7.md:8
@@ -674,4 +672,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
 Field proposals: 71 lines, 68 closed, 0 with a pending row, 3 open or to check.
-Open targets: 3946 mentions, 3165 closed (renamed or matched), 238 commented only, 543 open; 420 distinct functions still open.
+Open targets: 3946 mentions, 3169 closed (renamed or matched), 235 commented only, 542 open; 418 distinct functions still open.

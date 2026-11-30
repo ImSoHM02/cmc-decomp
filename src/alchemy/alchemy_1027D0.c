@@ -5764,12 +5764,12 @@ extern "C" igObject* ig_object_is_of_type(igObject* object, igMetaObject* meta);
    and drops to IMMEDIATE when that fails. */
 extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context) {
     bool ok;
-    int handle = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2F4();
+    int handle = ((igPsx2VisualContext*)context)->igPsx2VisualContext::createRenderList();
     if (handle < 0) {
         attr->_renderListState = igGeometrySetAttr::IMMEDIATE;
         return false;
     }
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2FC(handle);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::beginRenderList(handle);
     ok = true;
     igGeometryAttrList* list = attr->_geometryAttrList;
     igGeometryAttr** it = (igGeometryAttr**)list->_data;
@@ -5781,7 +5781,7 @@ extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context)
         }
         (*it)->apply(context);
     }
-    bool closed = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc300();
+    bool closed = ((igPsx2VisualContext*)context)->igPsx2VisualContext::endRenderList();
     if (closed && ok) {
         attr->setVc(context);
         attr->_renderListHandle = handle;
@@ -5794,7 +5794,7 @@ extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context)
             }
         }
     } else {
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2F8(handle);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::deleteRenderList(handle);
         attr->_renderListState = igGeometrySetAttr::IMMEDIATE;
     }
     return ok;
@@ -5814,7 +5814,7 @@ void igGeometrySetAttr::apply(igVisualContext* context) {
             drawn = func_00112170(this, context);
         }
         if (_renderListHandle >= 0 && _drawState) {
-            drawn = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc304(_renderListHandle);
+            drawn = ((igPsx2VisualContext*)context)->igPsx2VisualContext::drawRenderList(_renderListHandle);
         }
     }
     if (!drawn && _drawState) {
@@ -5849,7 +5849,7 @@ void igGeometrySetAttr::releaseContextData() {
         }
     }
     if (_renderListHandle != -1) {
-        _vc->vfunc2F8(_renderListHandle);
+        _vc->deleteRenderList(_renderListHandle);
     }
     _renderListHandle = -1;
     _vc = NULL;
@@ -6244,7 +6244,7 @@ void igVisualContext::vfuncB4(int id) {
 /* Slot 0x58 (apply): draws the render list when the handle is valid. */
 void igRenderListAttr::apply(igVisualContext* context) {
     if (_handle >= 0) {
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc304(_handle);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::drawRenderList(_handle);
     }
 }
 
@@ -6261,7 +6261,7 @@ void igRenderListAttr::destruct() {
 /* Slot 0x68: gives the render-list handle back to the context and forgets both. */
 void igRenderListAttr::releaseContextData() {
     if (_handle != -1) {
-        _vc->vfunc2F8(_handle);
+        _vc->deleteRenderList(_handle);
     }
     _handle = -1;
     _vc = NULL;

@@ -839,7 +839,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __dt__5SceneFv);
 void scene_unbind_arrays(Scene *scene) {
     igVisualContext *renderer = scene->context;
     renderer->setVertexArray(NULL);
-    renderer->vfunc408(0, 0);
+    renderer->setVertexArray2(0, 0);
     renderer->setStripLengthArray(NULL);
     renderer->setIndexArray(0);
 }
@@ -981,7 +981,7 @@ void scene_apply_frame_state(Scene *scene) {
     renderer->setAlphaEnable(1);
     renderer->setAlphaVal(0.015625f);
     renderer->setLightingEnabled(0);
-    renderer->vfunc1C0(scene->clearColor);
+    renderer->setSceneAmbient(scene->clearColor);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_apply_frame_state);

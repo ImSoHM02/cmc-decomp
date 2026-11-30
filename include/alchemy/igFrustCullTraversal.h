@@ -18,7 +18,7 @@ public:
     IG_DECLARE_META(igFrustCullTraversal)
     virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
     virtual void vfunc58(igNode* node); /* hand */ /* node: alch144 */
-    virtual void vfunc74(); /* hand */
+    virtual void reset(); /* hand */
     igRef<igAABox> _boundingBox; /* 0x1D8 igObjectRefMetaField (hand: counted reference) */
     igMatrix44f _compMat; /* 0x1DC igMatrix44fMetaField */
     void* _curMVMat; /* 0x21C igRawRefMetaField */
