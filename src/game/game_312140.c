@@ -133,8 +133,6 @@ void attrlist_add_texture_state(igAttrSet *owner, bool enabled);
 igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 flags, u32 mode);
 s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z);
 igResult func_00161CD0(void *list, igObject *item, s32 arg);
-void func_00214250(igGroup *group, igNode *child);
-void func_00214590(igGroup *group, igNode *child);
 igRef<igNode> func_002143F0(igGroup *group, s32 index);
 s32 attrlist_remove_type(igAttrSet *owner, void *meta);
 igAttr *attrlist_find_type(igAttrSet *owner, void *meta);

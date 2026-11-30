@@ -19,6 +19,12 @@ igMatrix44f node_get_world_matrix(igNode *node, s64 frame);
 /* Walks the scene graph under node depth first, calling visit on each child of type meta (any when NULL) with its world matrix. */
 igNode *node_visit_tree_with_matrix(igNode *node, void *meta, s32 (*visit)(igNode *, igMatrix44f *, s32), igMatrix44f *matrix,
                                     s32 arg);
+
+/* Alchemy's group helpers (alchemy_1DDC30), called by the game. */
+/* Appends child to group's children; returns the new child count, or -1 when the group refused it. */
+int func_00214250(igGroup *group, igNode *child);
+/* Removes child from group; returns its former index, or -1 when the group does not hold it. */
+int func_00214590(igGroup *group, igNode *child);
 }
 
 #endif

@@ -6,6 +6,7 @@
  * helpers (battle_attack_states_reset, battle_attack_face_actors) and the board cell helpers; the unit ends with actor
  * pose and clip helpers (actor_restore_pose, actor_id_table, actor_clip_release). */
 #include "common.h"
+#include "game/scenegraph.h"
 #include "game/scene.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igTypes.h"
@@ -44,7 +45,7 @@ struct UnkLightSet {
     /* 0x000 */ Light *lights[64];
     /* 0x100 */ Light *active[64];
     /* 0x200 */ s32 activeCount;
-    /* 0x204 */ igRef<igObject> root;
+    /* 0x204 */ igRef<igNode> root;
     /* 0x208 */ igRef<igLightingStateAttr> lighting;
     /* 0x20C */ igRef<igLightStateSet> stateSet;
     /* 0x210 */ s32 unk210;
@@ -61,7 +62,7 @@ struct Effect {
     /* 0x0000 */ char pad0000[0xC];
     /* 0x000C */ igObject *refC;
     /* 0x0010 */ igObject *ref10;
-    /* 0x0014 */ igRef<igObject> ref14;
+    /* 0x0014 */ igRef<igNode> ref14;
     /* 0x0018 */ igVec4f unk18[512];
     /* 0x2018 */ igVec4f unk2018[512];
     /* 0x4018 */ s16 unk4018;
@@ -130,8 +131,6 @@ f32 sqrtf(f32 x);
 f32 acosf(f32 x);
 void *operator_new(u32 size);
 void func_0014F780(void *p);
-void func_00214250(igObject *group, void *child);
-void func_00214590(igObject *group, void *child);
 void anim_stop_in_range(void *start, void *end);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
 void effect_update(Effect *effect);
@@ -176,8 +175,8 @@ void stage_lights_update(UnkLightSet *set);
 igRef<igObject> stage_light_get_transform(Light *light);
 void stage_lights_release_root(UnkLightSet *set);
 void stage_lights_enable_layer(UnkLightSet *set, s32 layer);
-void *stage_lights_attach_node(UnkLightSet *set, void *child);
-s32 stage_lights_detach_node(UnkLightSet *set, void *child);
+igNode *stage_lights_attach_node(UnkLightSet *set, igNode *child);
+s32 stage_lights_detach_node(UnkLightSet *set, igNode *child);
 void scene_set_clear_color(UnkLightSet *set, ColorRGBA color);
 void battle_attack_face_actors(void);
 void cell_pos_from_world(CellPos *pos, f32 x, f32 z);
@@ -666,7 +665,7 @@ UnkLightSet::UnkLightSet() {
     for (i = 0; i < 64; i++) {
         lights[i] = NULL;
     }
-    root = (igObject *)NULL;
+    root = (igNode *)NULL;
     stateSet.instantiate(NULL);
     lighting.instantiate(NULL);
     lighting->setEnabled(true);
@@ -836,7 +835,7 @@ igRef<igObject> stage_light_get_transform(Light *light) {
 
 /* Drops the set's root node and light state set (0x204, 0x20C). */
 void stage_lights_release_root(UnkLightSet *set) {
-    set->root = (igObject *)NULL;
+    set->root = (igNode *)NULL;
     set->stateSet = (igLightStateSet *)NULL;
 }
 
@@ -857,7 +856,7 @@ void stage_lights_enable_layer(UnkLightSet *set, s32 layer) {
 
 /* Hangs child under the light state set and returns the root above it, so a traversal of the
  * root sees the lights; without a root it returns child. */
-void *stage_lights_attach_node(UnkLightSet *set, void *child) {
+igNode *stage_lights_attach_node(UnkLightSet *set, igNode *child) {
     if (set->root._ptr) {
         func_00214250(set->stateSet._ptr, child);
         child = set->root._ptr;
@@ -866,7 +865,7 @@ void *stage_lights_attach_node(UnkLightSet *set, void *child) {
 }
 
 /* Takes child off the light state set again (stage_lights_attach_node's pair); returns 0. */
-s32 stage_lights_detach_node(UnkLightSet *set, void *child) {
+s32 stage_lights_detach_node(UnkLightSet *set, igNode *child) {
     if (set->root._ptr) {
         func_00214590(set->stateSet._ptr, child);
     }

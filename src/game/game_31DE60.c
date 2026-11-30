@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scenegraph.h"
 #include "game/scene.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igPsx2VisualContext.h"
@@ -115,8 +116,6 @@ extern s32 D_004419E4[][2];
 void func_001B8B80(void *attr, s32 arg);
 void func_001B8B90(void *attr, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern u32 g_traversal_masks[11];
-void func_00214250(void *object, s32 arg);
-void func_00214590(void *object, s32 arg);
 s32 anim_find_value(void *value);
 void scene_release_traversals(Scene *scene);
 void scene_create_traversals(Scene *scene);
@@ -176,8 +175,8 @@ void scene_traversal_set_mode2(Scene *scene, s32 index);
 void scene_traversals_reset(Scene *scene);
 void scene_traversal_set_mode0(Scene *scene, s32 index);
 void scene_apply_frame_state(Scene *scene);
-void scene_attrset_add_node(Scene *scene, s32 index, s32 arg);
-void scene_attrset_remove_node(Scene *scene, s32 index, s32 arg);
+void scene_attrset_add_node(Scene *scene, s32 index, igNode *node);
+int scene_attrset_remove_node(Scene *scene, s32 index, igNode *node);
 void scene_fade_clear_color(Scene *scene, ColorRGBA *target, s32 frames, s32 mode);
 void scene_load_matrices(Scene *scene);
 void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
@@ -987,14 +986,14 @@ void scene_apply_frame_state(Scene *scene) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_apply_frame_state);
 #endif
 
-/* Adds a node to attribute set `index` (func_00214250; likely igGroup's append). */
-void scene_attrset_add_node(Scene *scene, s32 index, s32 arg) {
-    func_00214250(scene->attrSets[index], arg);
+/* Appends a node to attribute set `index` (func_00214250). */
+void scene_attrset_add_node(Scene *scene, s32 index, igNode *node) {
+    func_00214250(scene->attrSets[index], node);
 }
 
 /* Removes a node from attribute set `index` (func_00214590, igGroup's remove by pointer). */
-void scene_attrset_remove_node(Scene *scene, s32 index, s32 arg) {
-    func_00214590(scene->attrSets[index], arg);
+int scene_attrset_remove_node(Scene *scene, s32 index, igNode *node) {
+    return func_00214590(scene->attrSets[index], node);
 }
 
 /* Animates the clear colour towards `target`. */

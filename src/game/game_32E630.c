@@ -158,7 +158,6 @@ s32 scene_set_built(StageEntry *scene);
 s32 scene_poll_build(StageEntry *scene);
 
 EntryLight *light_delete(EntryLight *light, s32 flags);
-void func_00214590(igNode *parent, igObject *object);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00278E10(void);
 void func_00278E90(void);

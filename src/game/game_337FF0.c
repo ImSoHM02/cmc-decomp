@@ -152,8 +152,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_set_flags);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_split_model_groups);
 
 extern "C" {
-s32 func_00214590(void *item, void *list);
-s32 scene_attrset_remove_node(Scene *scene, s32 index, void *obj);
+int scene_attrset_remove_node(Scene *scene, s32 index, igNode *node);
 s32 actor_request_cancel(StageEntry *actor);
 }
 
@@ -185,8 +184,7 @@ s32 actor_request_cancel(StageEntry *actor) {
 }
 
 extern "C" {
-int func_00214250(igGroup *group, igNode *child);
-void scene_attrset_add_node(Scene *scene, s32 index, void *obj);
+void scene_attrset_add_node(Scene *scene, s32 index, igNode *node);
 s32 actor_request_cancel(StageEntry *actor);
 void actor_request_anim(StageEntry *actor, s32 index);
 }
@@ -201,7 +199,7 @@ void actor_request_anim(StageEntry *actor, s32 index) {
         if ((index < 0 && actor->unkFE != 0) || (index >= 0 && (actor->unkFE & (1 << index)))) {
             if (!(actor->flags & 4)) {
                 if (actor->heldObject != NULL) {
-                    func_00214250((igGroup *)actor->heldObject._ptr, actor->root);
+                    func_00214250(actor->heldObject, actor->root);
                 } else if (actor->clipSlot >= 0) {
                     scene_attrset_add_node(g_scene, actor->clipSlot, actor->root);
                 } else {
@@ -256,9 +254,9 @@ s32 actor_switch_clip(StageEntry *actor, s32 value);
  * any other value releases the 11 objects of each set at unkD4 and unkD8 and frees both
  * tables. A running animation is stopped and restarted round the change. */
 s32 actor_switch_clip(StageEntry *actor, s32 value) {
-    igObject **slot;
+    igNode **slot;
     s32 i;
-    igObject *old;
+    igNode *old;
 
     if (value != actor->clipSlot) {
     if (value == -1) {
@@ -310,7 +308,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_switch_clip);
 #endif
 
 extern "C" {
-s32 func_00214590(void *item, void *list);
 void entry_show(StageEntry *actor, s32 on);
 s32 actor_switch_clip(StageEntry *actor, s32 value);
 void shaderbuf_collect(ShaderBuffers *buffers, void *list);
@@ -368,14 +365,13 @@ void actor_set_clip_by_index(StageEntry *actor, s32 index) {
 }
 
 extern "C" {
-s32 func_00214590(void *item, void *list);
 void entry_show(StageEntry *actor, s32 on);
-s32 actor_set_held_object(StageEntry *actor, igObject *obj);
+s32 actor_set_held_object(StageEntry *actor, igGroup *obj);
 }
 
 /* Swaps the object held at heldObject: the old one is taken off the list at root and released, the
  * new one referenced; a running animation (unkFE) is stopped first and restarted after. */
-s32 actor_set_held_object(StageEntry *actor, igObject *obj) {
+s32 actor_set_held_object(StageEntry *actor, igGroup *obj) {
     bool restart = false;
 
     if (actor->heldObject != obj) {
@@ -698,7 +694,6 @@ extern "C" void actor_show_entry(StageEntry *actor, s32 index) {
 }
 
 extern "C" {
-int func_00214250(igGroup *group, igNode *child);
 void func_002001D0(void *list, igObject *object);
 }
 
@@ -772,7 +767,7 @@ s32 func_0033AFB0(StageEntry *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_fade_diffuse);
 
 extern "C" {
-EntryLightSet *lightset_init(void *mem, void *arg1, igObject **objects);
+EntryLightSet *lightset_init(void *mem, void *arg1, igNode **objects);
 s32 lightset_set_light(EntryLightSet *set, s32 index, igVec4f *a, igVec4f *b, igVec4f *c);
 s32 anim_value_start(void *value, void *target, s32 frames, s32 kind, s32 mode);
 s32 actor_fade_to(StageEntry *actor, void *target, s32 time, s32 mode);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scenegraph.h"
 #include "game/options.h"
 #include "game/shop.h"
 #include "game/script.h"
@@ -96,8 +97,6 @@ void *memcpy(void *dst, const void *src, u32 size);
 void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
 s32 snd_channel_play_scaled(u16 sound, s32 pan, s32 delay, f32 volume);
 void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
-void func_00214250(void *object, s32 arg);
-void func_00214590(void *object, s32 arg);
 s32 battle_side_start_script(void *self, u8 a, u8 b);
 void battle_obj_set_msg(BattleObj *obj, s32 arg);
 void battle_obj_clear_texts(BattleObj *obj);
@@ -345,7 +344,7 @@ void fogset_apply(FogSet *fade) {
  * returns the set as the new root, or returns `node` when there is no set (attr_set_cull_to_display_list). */
 s32 fogset_attach_node(s32 *ref, s32 node) {
     if (*ref != 0) {
-        func_00214250((void *)*ref, node);
+        func_00214250((igGroup *)*ref, (igNode *)node);
         node = *ref;
     }
     return node;
@@ -357,7 +356,7 @@ s32 fogset_detach_node(s32 *ref) {
     s32 v = 0;
     if (*ref != 0) {
         v = **(s32 **)(*(s32 *)(*ref + 0x1C) + 0x10);
-        func_00214590((void *)*ref, v);
+        func_00214590((igGroup *)*ref, (igNode *)v);
     }
     return v;
 }

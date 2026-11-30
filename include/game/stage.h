@@ -143,11 +143,11 @@ struct StageEntry {
     /* 0x0BC */ igRef<igObject> refBC;
     /* 0x0C0 */ igRef<igNode> root; /* the entry's scene node (scene_build sets it from its clip's ref04) */
     /* 0x0C4 */ igRef<igAttrSet> refC4; /* made by scene_build; holds the model at 0xB4 or the node at 0xC0 */
-    /* 0x0C8 */ igRef<igObject> heldObject; /* the object actor_set_held_object puts under the node at 0xC0 */
+    /* 0x0C8 */ igRef<igGroup> heldObject; /* a group the node at 0xC0 goes under while a flag-4 request is in (actor_request_anim) */
     /* 0x0CC */ Track *track;
     /* 0x0D0 */ igRef<igObject> refD0;
-    /* 0x0D4 */ igObject **unkD4; /* 11 attribute sets, one per clip slot (actor_split_model_groups) */
-    /* 0x0D8 */ igObject **unkD8; /* the 11 children taken under them (actor_switch_clip releases both) */
+    /* 0x0D4 */ igNode **unkD4; /* 11 attribute sets, one per clip slot (actor_split_model_groups) */
+    /* 0x0D8 */ igNode **unkD8; /* the 11 children taken under them (actor_switch_clip releases both) */
     /* 0x0DC */ igRef<igOverrideAttrSet> attrs; /* made by actor_set_blend; holds the blend function and material */
     /* 0x0E0 */ igRef<igMaterialAttr> material; /* actor_set_blend */
     /* 0x0E4 */ igRef<igObject> refE4;
