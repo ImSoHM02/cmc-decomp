@@ -284,6 +284,10 @@ Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler
 
 - (cdraft28, script_op_board_slot_track_setup) A `u8` local passed to an `f32` parameter converts as unsigned (`bltz`, then `srl 1`/`andi 1`/`or`, `cvt.s.w`, `add.s` doubling); the game's plain `cvt.s.w` of a byte operand means the local was `s32`. A `u8` from `lbu` passed as an `s32` parameter to an inline with an `i >= 0` test has the test folded away; the game keeps it, so the local was `s32`.
 
+- (cdraft29, board_top_view_enter) A 4-byte struct copy (`color = entry->track->color`) loads all four bytes, then stores them through a base register (`addiu t0,sp,N`). The game's interleaved `lbu`/`sb` per byte at fixed `sp` offsets, with byte 3 stored and re-read through an address register computed before the copy, comes from member-wise stores where byte 3 is written and read through a pointer taken first (`u8 *alpha = &color.a; ... *alpha = src->a; ... *alpha`): 2.3 does not forward a store through a pointer to a local into the following load. The same shape is in `actor_markers_update_alpha`.
+
+- (cdraft29, board_top_view_enter) `if (v == 1 || v == 2)` on a bitfield tests `beq 1` then `bne 2`; a `switch` with `case 1: case 2:` tests `beq 2`, `beq 1`, then `b` past the body.
+
 ## 6. The CodeWarrior runtime
 
 - Built by a compiler between 2.3-991202 and 2.3.3: `paddub` moves, branch-likely, `sd $ra`, and 2.3.3's handling of points 29 and 30 (cwrt2, cwrt3; CI "Remaining differences"). Few (9 sampled, 8 exact with the reconstruction).

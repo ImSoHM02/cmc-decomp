@@ -1091,6 +1091,21 @@ void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 s32 actor_can_pay_cost(Actor *actor);
 }
 
+/* Sets every stage entry of the given id (stage_find_id) to white with the given alpha over the
+ * given number of frames (entry_chain_set_color). */
+static inline void stage_id_set_color(s32 id, u8 alpha, s32 frames) {
+    ColorRGBA white;
+    s32 slot;
+
+    white.r = 0xFF;
+    white.g = 0xFF;
+    white.b = 0xFF;
+    white.a = alpha;
+    for (slot = stage_find_id(g_stage, id, 0); slot >= 0; slot = stage_find_id(g_stage, id, slot + 1)) {
+        entry_chain_set_color(g_stage->entries[slot], &white, frames, 0);
+    }
+}
+
 /* Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft:
  * - sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000
  *   (entry_chain_set_alpha, by their colour's alpha byte);
@@ -1106,10 +1121,6 @@ s32 actor_can_pay_cost(Actor *actor);
 #ifdef NON_MATCHING
 void board_top_view_enter(void) {
     ColorRGBA color;
-    ColorRGBA opaque3;
-    ColorRGBA clear3;
-    ColorRGBA opaque4;
-    ColorRGBA clear4;
     s32 i;
     s32 slot;
     StageEntry *entry;
@@ -1126,35 +1137,11 @@ void board_top_view_enter(void) {
         }
     }
     if (flag_test(0x43E) != 0) {
-        opaque3.r = 0xFF;
-        opaque3.g = 0xFF;
-        opaque3.b = 0xFF;
-        opaque3.a = 0xFF;
-        for (slot = stage_find_id(g_stage, 3, 0); slot >= 0; slot = stage_find_id(g_stage, 3, slot + 1)) {
-            entry_chain_set_color(g_stage->entries[slot], &opaque3, 0, 0);
-        }
-        clear3.r = 0xFF;
-        clear3.g = 0xFF;
-        clear3.b = 0xFF;
-        clear3.a = 0;
-        for (slot = stage_find_id(g_stage, 3, 0); slot >= 0; slot = stage_find_id(g_stage, 3, slot + 1)) {
-            entry_chain_set_color(g_stage->entries[slot], &clear3, 30, 0);
-        }
+        stage_id_set_color(3, 0xFF, 0);
+        stage_id_set_color(3, 0, 30);
         if (g_battle_state.vars.unk146 == 6) {
-            opaque4.r = 0xFF;
-            opaque4.g = 0xFF;
-            opaque4.b = 0xFF;
-            opaque4.a = 0xFF;
-            for (slot = stage_find_id(g_stage, 4, 0); slot >= 0; slot = stage_find_id(g_stage, 4, slot + 1)) {
-                entry_chain_set_color(g_stage->entries[slot], &opaque4, 0, 0);
-            }
-            clear4.r = 0xFF;
-            clear4.g = 0xFF;
-            clear4.b = 0xFF;
-            clear4.a = 0;
-            for (slot = stage_find_id(g_stage, 4, 0); slot >= 0; slot = stage_find_id(g_stage, 4, slot + 1)) {
-                entry_chain_set_color(g_stage->entries[slot], &clear4, 30, 0);
-            }
+            stage_id_set_color(4, 0xFF, 0);
+            stage_id_set_color(4, 0, 30);
         }
     }
     if (g_battle_state.vars.unk146 == 0x31) {
@@ -1166,11 +1153,8 @@ void board_top_view_enter(void) {
         actor = &g_board_actors[i];
         if (actor->flags & 1) {
             if (actor_can_pay_cost(actor) != 0) {
-                switch (actor->fields155.mode) {
-                case 1:
-                case 2:
+                if (actor->fields155.mode == 1 || actor->fields155.mode == 2) {
                     actor->fields155.mode = 3;
-                    break;
                 }
             }
             actor_set_alpha(actor, 0, 10, 0);
@@ -1203,14 +1187,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_top_view_enter);
  * g_board 0xFC set to 0xFF when either actor-square list (0xEC, 0xF0) exists; then
  * board_highlight_show with g_settings bits 4 and 5. */
 void board_top_view_leave(void) {
-    ColorRGBA clear3;
-    ColorRGBA opaque3;
-    ColorRGBA clear4;
-    ColorRGBA opaque4;
     s32 end;
     s32 i;
     Actor *actor;
-    s32 slot;
     Actor *live;
 
     i = 0;
@@ -1219,35 +1198,11 @@ void board_top_view_leave(void) {
     flag_clear(0x483);
     flag_clear(0x442);
     if (flag_test(0x43E) != 0) {
-        clear3.r = 0xFF;
-        clear3.g = 0xFF;
-        clear3.b = 0xFF;
-        clear3.a = 0;
-        for (slot = stage_find_id(g_stage, 3, 0); slot >= 0; slot = stage_find_id(g_stage, 3, slot + 1)) {
-            entry_chain_set_color(g_stage->entries[slot], &clear3, 0, 0);
-        }
-        opaque3.r = 0xFF;
-        opaque3.g = 0xFF;
-        opaque3.b = 0xFF;
-        opaque3.a = 0xFF;
-        for (slot = stage_find_id(g_stage, 3, 0); slot >= 0; slot = stage_find_id(g_stage, 3, slot + 1)) {
-            entry_chain_set_color(g_stage->entries[slot], &opaque3, 30, 0);
-        }
+        stage_id_set_color(3, 0, 0);
+        stage_id_set_color(3, 0xFF, 30);
         if (g_battle_state.vars.unk146 == 6) {
-            clear4.r = 0xFF;
-            clear4.g = 0xFF;
-            clear4.b = 0xFF;
-            clear4.a = 0;
-            for (slot = stage_find_id(g_stage, 4, 0); slot >= 0; slot = stage_find_id(g_stage, 4, slot + 1)) {
-                entry_chain_set_color(g_stage->entries[slot], &clear4, 0, 0);
-            }
-            opaque4.r = 0xFF;
-            opaque4.g = 0xFF;
-            opaque4.b = 0xFF;
-            opaque4.a = 0xFF;
-            for (slot = stage_find_id(g_stage, 4, 0); slot >= 0; slot = stage_find_id(g_stage, 4, slot + 1)) {
-                entry_chain_set_color(g_stage->entries[slot], &opaque4, 30, 0);
-            }
+            stage_id_set_color(4, 0, 0);
+            stage_id_set_color(4, 0xFF, 30);
         }
     }
     if (g_battle_state.vars.unk146 == 0x31) {

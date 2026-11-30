@@ -145,7 +145,7 @@ s32 script_op_4157B0_53(void); s32 script_op_actor_flag_set(void); s32 script_op
 s32 script_op_actor_create_linked_pair(void); s32 script_op_actor_color(void); s32 script_op_actor_fade_color(void); s32 script_op_4158D8_1(void);
 s32 script_op_4158D8_2(void); s32 script_run(void); 
 void script_thread_run(ScriptThread *thread, ScriptState *parent);
-s32 script_threads_run(void); 
+void script_threads_run(ScriptThreads *threads);
 
 s32 script_op_halt(void); s32 script_op_goto(void); s32 script_op_goto_far(void); s32 script_op_call(void);
 s32 script_op_call_return(void); s32 script_op_call_drop(void); s32 script_op_run_file_script(void); s32 script_op_run_script(void);
