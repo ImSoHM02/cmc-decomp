@@ -17,7 +17,7 @@ The functions that other units call, most callers first (the first 15 of 44). Fu
 | [`anim_stop_in_range`](#anim_stop_in_range) | 46 (game_2AB7A0, game_2AFC10, game_2D9980, game_2E2C60 and 10 more) | Stops every tracked node whose value address lies in [start, end) (interrupts off): frees its bit and its heap block. Returns how many it stopped. |
 | [`anim_start`](#anim_start) | 33 (game_2AFC10, game_2BB7A0, game_2D2310, game_2D9980 and 10 more) | Starts animating a value: allocates a tracked node (anim_bit_alloc, heap_alloc) for the value, its start and target, type, step count, mode and time, and returns it. anim_value_start wraps it. |
 | [`rand_n`](#rand_n) | 24 (game_2D2310, game_2E7D50, game_2F5850, game_2F9AF0 and 8 more) | A random number for a range of n (callers pick one of n entries with it), drawn from the shuffled table g_rand_table at index g_rand_index. |
-| [`anim_value_start`](#anim_value_start) | 22 (game_2AFC10, game_317E20, game_31DE60, game_32E630 and 2 more) | Starts tracking a value toward target over arg2 frames (type indexes g_value_type_sizes; arg4's low byte is the step count minus one, its high bits the mode); with no frames it copies at once. |
+| [`anim_value_start`](#anim_value_start) | 22 (game_2AFC10, game_317E20, game_31DE60, game_32E630 and 2 more) | Starts tracking a value toward target over `frames` frames (type indexes g_value_type_sizes; `mode`'s low byte is the step count minus one, its high bits the flags); with no frames it copies at once. |
 | [`anim_set_callback`](#anim_set_callback) | 18 (game_2AFC10, game_300F70, game_317E20, game_31DE60 and 1 more) | Sets the callback pair (0x1C/0x20) of every tracked node of a value's address. |
 | [`camera_nodes_get`](#camera_nodes_get) | 16 (game_2AB7A0, game_2BFB00, game_2D2310, game_32B1C0 and 4 more) | Returns node `index`, NULL from 6. |
 | [`camera_nodes_select`](#camera_nodes_select) | 11 (game_2A7270, game_2AB7A0, game_2BB7A0, game_2BFB00) | Makes node `index` the camera g_camera (creating it with camera_nodes_create when the slot is empty or out of range), stores `index` as the current number and returns the node. |
@@ -450,7 +450,7 @@ Called by [`anim_start`](#anim_start), [`game_frame`](#game_frame). Called from 
 
 `0x2B61D0`, 224 bytes, C.
 
-Starts tracking a value toward target over arg2 frames (type indexes g_value_type_sizes; arg4's low byte is the step count minus one, its high bits the mode); with no frames it copies at once.
+Starts tracking a value toward target over `frames` frames (type indexes g_value_type_sizes; `mode`'s low byte is the step count minus one, its high bits the flags); with no frames it copies at once.
 
 Called by [`camera_node_set_fov`](#camera_node_set_fov), [`camera_node_set_offset_x`](#camera_node_set_offset_x), [`camera_node_set_offset_y`](#camera_node_set_offset_y), [`camera_node_set_points_offset_x`](#camera_node_set_points_offset_x), [`camera_node_set_points_offset_y`](#camera_node_set_points_offset_y), [`camera_node_set_border_color`](#camera_node_set_border_color), [`camera_node_set_border_width`](#camera_node_set_border_width). Called from 22 functions in other units (game_2AFC10, game_317E20, game_31DE60, game_32E630 and 2 more). Calls [`anim_start`](#anim_start), [`anim_stop_in_range`](#anim_stop_in_range).
 

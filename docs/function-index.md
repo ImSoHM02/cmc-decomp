@@ -8077,7 +8077,7 @@ Totals: 11089 functions (9290 C, 1002 guarded, 797 asm); 8011 with a purpose, 22
 | `0x2ADCC0` | `stage_entry_stop` | C |  | With op[0] clear it releases every listed entry (`stage_entry_stop`) and empties the list (pos += 1). | 7.4 |
 | `0x2ADD50` | `func_002ADD50` | C |  | A draw pass over the shown entries (flag 2, not 0x10000000) that have a track: entry_apply_tint on each (game_draw_frame). |  |
 | `0x2ADDE0` | `func_002ADDE0` | C |  | A draw pass over the entries scene_is_built accepts (not 0x10000000) that have a track: func_00338600 on each (game_draw_frame). |  |
-| `0x2ADE70` | `func_002ADE70` | C |  | A draw pass over the entries scene_is_built accepts that have a track: actor_request_anim(entry, arg1) on each (game_draw_frame). |  |
+| `0x2ADE70` | `func_002ADE70` | C |  | A draw pass over the entries scene_is_built accepts that have a track: actor_request_anim(entry, index) on each (game_draw_frame). |  |
 | `0x2ADF00` | `stage_entry_create_parts` | guarded 78.6% |  | Creates one entry per part of a packed clip set: `data` holds pairs of little-endian offsets (start and end of each part, relative to the pair), ended by a zero... | 7.3 |
 | `0x2AE180` | `stage_entry_create_part` | guarded 87.2% |  | Creates the entry for part `*index` of a packed clip set (see stage_entry_create_parts) and advances `*index`; returns its slot, or -1. | 7.3, 13.1 |
 | `0x2AE340` | `stage_entry_stop_chain` | guarded 92.1% |  | Stops the entry in `slot` and the chain of entries linked after it (0x128): their clips finish at their next wait. |  |
@@ -8225,7 +8225,7 @@ Totals: 11089 functions (9290 C, 1002 guarded, 797 asm); 8011 with a purpose, 22
 | `0x2B5F50` | `anim_stop_value` | C |  | Stops tracking a value's address: frees its node's bit in the allocation map and removes the node from the heap (heap_free); 1 if it was tracked, else 0. | 10.4 |
 | `0x2B6000` | `anim_stop_in_range` | asm |  | Stops every tracked node whose value address lies in [start, end) (interrupts off): frees its bit and its heap block. Returns how many it stopped. | 7.3, 8, 9.3, 10.1, 10.4 |
 | `0x2B6100` | `anim_update_in_range` | C |  | Calls anim_node_update for every tracked node whose value address lies in [start, end) and returns how many there were. | 10.4 |
-| `0x2B61D0` | `anim_value_start` | C |  | Starts tracking a value toward target over arg2 frames (type indexes g_value_type_sizes; arg4's low byte is the step count minus one, its high bits the mode); w... | 8, 10.4 |
+| `0x2B61D0` | `anim_value_start` | C |  | Starts tracking a value toward target over `frames` frames (type indexes g_value_type_sizes; `mode`'s low byte is the step count minus one, its high bits the fl... | 8, 10.4 |
 | `0x2B62B0` | `anim_node_overlaps` | guarded 99.0% |  | Whether another tracked node's value address lies inside this node's value (hard-functions.md: the game's loop-padding nop, and slot/start colouring). |  |
 | `0x2B6340` | `anim_node_set_callback` | C |  | Sets a node's callback and its argument, unless the node is NULL. |  |
 | `0x2B6360` | `anim_set_callback` | C |  | Sets the callback pair (0x1C/0x20) of every tracked node of a value's address. | 5.3, 10.4 |
@@ -9898,7 +9898,7 @@ Totals: 11089 functions (9290 C, 1002 guarded, 797 asm); 8011 with a purpose, 22
 | `0x333160` | `camera_path_compare` | C |  | The camera paths' sort order (clip_set_content sorts with it): by the number after "Camera" in the name of each path's last node, a name without the prefix as 0... | 8 |
 | `0x333260` | `clip_set_content` | asm |  | Sets a loaded clip's content (clip_poll_load and clip_read_infos call it with the file's first igActorInfo, else igSceneInfo's scene graph). | 8 |
 | `0x3336F0` | `clip_load_data` | C |  | Loads a clip from data in memory: registers the data as a memory file named mdl%08x (keeping igFile's abstract proxy at 0x50 and then setting memfile_get_meta),... | 7.2, 7.3 |
-| `0x333900` | `clip_set_content_take_pumps` | guarded 98.3% |  | Makes object the content of a clip that stage_start_clip_list builds from an object list: with a data pump info (arg2) it first moves the pumps aimed at object'... |  |
+| `0x333900` | `clip_set_content_take_pumps` | guarded 98.3% |  | Makes object the content of a clip that stage_start_clip_list builds from an object list: with a data pump info (`src`) it first moves the pumps aimed at object... |  |
 | `0x3339E0` | `clip_read_infos` | asm |  | Reads an open clip file's infos on the loader thread (stage_loader_job_run's job type 3, for the clips the renderer loads); the same steps as the second half of... | 7.2, 7.3 |
 | `0x333FB0` | `func_00333FB0` | C |  |  |  |
 | `0x334030` | `clip_poll_load` | asm |  | Polls a clip's load (stage_update calls it every frame for all 320 clips; clip_load_data calls it once a memory file is open): returns 1 when it finished the cl... | 7.2, 7.3 |
@@ -10479,7 +10479,7 @@ Totals: 11089 functions (9290 C, 1002 guarded, 797 asm); 8011 with a purpose, 22
 | `0x370690` | `anim2d_res_construct` | C |  | Constructor of a resource: cleared by anim2d_res_clear. | 10.2 |
 | `0x3706C0` | `anim2d_res_delete` | C |  | Deleting destructor of a resource: frees its object (anim2d_res_release), then the resource itself when flags is positive. | 10.2 |
 | `0x370720` | `anim2d_res_acquire` | guarded 94.2% |  | Takes a use of the resource: when it has no object yet, finds its loaded file in the queue g_file_queue (kinds 0 and 1 map the id through g_anim2d_res_tables/g_... | 10.2 |
-| `0x370970` | `anim2d_res_texture_bytes` | C |  | Returns the texture bytes of the resource's object (0 when it has none): a unit's model size, an image object's textures, a nested animation's total unless arg1... |  |
+| `0x370970` | `anim2d_res_texture_bytes` | C |  | Returns the texture bytes of the resource's object (0 when it has none): a unit's model size, an image object's textures, a nested animation's total unless ski... |  |
 | `0x370A60` | `anim2d_res_clear` | C |  | Empties a resource: file id 0, kind 0xFF, no object, count 0. |  |
 | `0x370A90` | `anim2d_res_release` | guarded 89.9% |  | Frees the resource's object (a g_layer2d unit, an image object or an animation) unless it is borrowed (flags bit 1), then clears the slot and the count. |  |
 | `0x370B50` | `anim2d_res_create_2d` | C |  | Creates the resource's object from the loaded file `id` (data `arg2`): an image object of g_image2d_bank (kind 1) when mode bit 1 is set, else a g_layer2d unit... | 18 |
@@ -10923,7 +10923,7 @@ Totals: 11089 functions (9290 C, 1002 guarded, 797 asm); 8011 with a purpose, 22
 | `0x39B130` | `battle_card_remove` | C |  | Removes battle card slot `index` when it is in use: frees its item record (unk4 of g_battle_state.cards) through battle_item_free and clears the slot's flags. | 5.1 |
 | `0x39B190` | `battle_item_free` | guarded 85.2% |  | Frees item record `index` (the active player's saved copy while game flag 0x445 reads 2, else the live one) and the part record it holds (battle_part_free). | 5.1 |
 | `0x39B2B0` | `battle_part_free` | guarded 79.0% |  | Frees part record `index` (the active player's saved copy while game flag 0x445 reads 2, else the live one). | 5.1 |
-| `0x39B390` | `battle_card_add` | C |  | Fills battle card slot `index` when it is free: in use, card `id` at `level`, arg3 kept in byte 3, and an item record taken for it (battle_item_take) kept in by... | 5.1, 8 |
+| `0x39B390` | `battle_card_add` | C |  | Fills battle card slot `index` when it is free: in use, card `id` at `level`, `exp` kept in byte 3, and an item record taken for it (battle_item_take) kept in b... | 5.1, 8 |
 | `0x39B4A0` | `battle_item_take` | guarded 90.5% |  | Takes the first free one of the 50 item records (the active player's in the second battle mode, flag 0x445) for card `id` and its first free part record (battle... | 6 |
 | `0x39B770` | `battle_part_take` | C |  | Takes the first free one of card `id`'s five part records (the active player's in the second battle mode, flag 0x445) and returns its number, 5 when all are tak... | 6 |
 

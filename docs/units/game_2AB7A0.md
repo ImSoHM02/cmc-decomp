@@ -339,7 +339,7 @@ Called from 1 function in other units (game_2A7270). Calls in other units [`scen
 
 `0x2ADE70`, 144 bytes, C.
 
-A draw pass over the entries scene_is_built accepts that have a track: actor_request_anim(entry, arg1) on each (game_draw_frame).
+A draw pass over the entries scene_is_built accepts that have a track: actor_request_anim(entry, index) on each (game_draw_frame).
 
 Called from 1 function in other units (game_2A7270). Calls in other units [`scene_is_built`](game_32E630.md#scene_is_built), [`actor_request_anim`](game_337FF0.md#actor_request_anim).
 

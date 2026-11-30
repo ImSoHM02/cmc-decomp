@@ -22,7 +22,7 @@ The functions that other units call, most callers first (the first 15 of 23). Fu
 | [`anim2d_res_delete`](#anim2d_res_delete) | 2 (game_373860) | Deleting destructor of a resource: frees its object (anim2d_res_release), then the resource itself when flags is positive. |
 | [`__dt__11Anim2DGroupFv`](#__dt__11anim2dgroupfv) | 2 (game_373860) | Anim2DGroup's deleting destructor (the destructor anim2d_release's array delete runs). |
 | [`anim2d_res_construct`](#anim2d_res_construct) | 1 (game_373860) | Constructor of a resource: cleared by anim2d_res_clear. |
-| [`anim2d_res_texture_bytes`](#anim2d_res_texture_bytes) | 1 (game_373860) | Returns the texture bytes of the resource's object (0 when it has none): a unit's model size, an image object's textures, a nested animation's total unless arg1 is set. |
+| [`anim2d_res_texture_bytes`](#anim2d_res_texture_bytes) | 1 (game_373860) | Returns the texture bytes of the resource's object (0 when it has none): a unit's model size, an image object's textures, a nested animation's total unless `skipNested` is set. |
 | [`anim2d_res_create_2d`](#anim2d_res_create_2d) | 1 (game_373860) | Creates the resource's object from the loaded file `id` (data `arg2`): an image object of g_image2d_bank (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and 16 become ... |
 | [`__ct__11Anim2DGroupFv`](#__ct__11anim2dgroupfv) | 1 (game_373860) | Anim2DGroup's constructor, for the resource's group array (anim2d_load). |
 | [`anim2d_inst_get_corners`](#anim2d_inst_get_corners) | 1 (game_373860) | Reads the voice's four channel values (rounded) into out[3], out[1], out[2], out[0]. |
@@ -169,7 +169,7 @@ Called from 2 functions in other units (game_373860). Calls [`anim2d_res_release
 
 `0x370720`, 592 bytes, guarded (94.2%).
 
-Takes a use of the resource: when it has no object yet, finds its loaded file in the queue g_file_queue (kinds 0 and 1 map the id through g_anim2d_res_tables/g_anim2d_res_bases, kind 2 through g_anim2d_sub_tables/g_anim2d_sub_bases) and creates the object from it. Returns 0 while the file is not loaded. With arg1 set it only checks (the request stays queued, the count is not raised).
+Takes a use of the resource: when it has no object yet, finds its loaded file in the queue g_file_queue (kinds 0 and 1 map the id through g_anim2d_res_tables/g_anim2d_res_bases, kind 2 through g_anim2d_sub_tables/g_anim2d_sub_bases) and creates the object from it. Returns 0 while the file is not loaded. With `checkOnly` set it only checks (the request stays queued, the count is not raised).
 
 Called by [`anim2d_key_run_res`](#anim2d_key_run_res), [`anim2d_key_run_group`](#anim2d_key_run_group), [`anim2d_key_run_sub`](#anim2d_key_run_sub), [`anim2d_can_acquire_all`](#anim2d_can_acquire_all). Calls [`anim2d_res_create_2d`](#anim2d_res_create_2d), [`anim2d_res_create_anim`](#anim2d_res_create_anim); in other units [`file_queue_take_loaded`](game_3B8680.md#file_queue_take_loaded).
 
@@ -177,7 +177,7 @@ Called by [`anim2d_key_run_res`](#anim2d_key_run_res), [`anim2d_key_run_group`](
 
 `0x370970`, 240 bytes, C.
 
-Returns the texture bytes of the resource's object (0 when it has none): a unit's model size, an image object's textures, a nested animation's total unless arg1 is set.
+Returns the texture bytes of the resource's object (0 when it has none): a unit's model size, an image object's textures, a nested animation's total unless `skipNested` is set.
 
 Called from 1 function in other units (game_373860). Calls in other units [`image2d_texture_bytes`](game_33D360.md#image2d_texture_bytes), [`anim2d_texture_bytes`](game_373860.md#anim2d_texture_bytes).
 
