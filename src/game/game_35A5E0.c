@@ -123,7 +123,7 @@ void board_recreate(void);
 void board_destroy(void);
 Board *board_init(Board *board);
 Board *board_delete(Board *board, s32 flags);
-void board_load(Board *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *data);
+void board_load(Board *board, u8 kind, s32 slot, s32 owner, UnkBoardData *data);
 void board_clear(Board *board, s32 flags);
 s32 board_name_number(const char *name);
 void board_entry_link(Board *board, u16 id, s32 index);
@@ -153,9 +153,9 @@ igObjectRef board_cell_geometry_update(Board *board, s32 arg1, s32 arg2, f32 arg
 void board_save_colors(Board *board);
 void board_restore_colors(Board *board);
 void board_grid_set_light(BoardGrid *size, s32 slot);
-void board_set_grid_color(Board *board, ColorRGBA color, s32 arg2, s32 arg3);
+void board_set_grid_color(Board *board, ColorRGBA color, s32 time, s32 mode);
 s32 stage_lights_set(void *arg0, s32 arg1, void *arg2, void *arg3);
-s32 actor_fade_color(StageEntry *entry, ColorRGBA *color, s32 arg2, s32 arg3);
+s32 actor_fade_color(StageEntry *entry, ColorRGBA *color, s32 time, s32 mode);
 void board_mark_effect_range_all(Actor *actor, s32 arg1);
 void board_mark_effect_range(Actor *actor, s32 arg1);
 void board_effect_range_update(Actor *actor);
@@ -189,8 +189,8 @@ BoardGrid *board_grid_delete(BoardGrid *size, s32 flags);
 extern void *g_pool_set;
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 void entry_show(StageEntry *entry, s32 on);
-void actor_show_part(StageEntry *entry, s32 arg1);
-void actor_hide_part(StageEntry *entry, s32 arg1);
+void actor_show_part(StageEntry *entry, s32 part);
+void actor_hide_part(StageEntry *entry, s32 part);
 void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 frames, s32 mode);
 void entry_chain_set_alpha(StageEntry *entry, u8 alpha, s32 frames, s32 mode);
 void entry_chain_set_rgb(StageEntry *entry, ColorRGBA *color, s32 frames, s32 mode);
@@ -393,7 +393,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_fade_cursor_blockers);
  * second (board_build_grids) and, when the third block is larger than 0x400 bytes, one int list
  * per grid cell and layer (16 per cell) from 0xFF-terminated byte runs. */
 #ifdef NON_MATCHING
-void board_load(Board *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *data) {
+void board_load(Board *board, u8 kind, s32 slot, s32 owner, UnkBoardData *data) {
     s32 offset = data->offsets[1] + 4;
     u8 *p;
     s32 i;
@@ -401,7 +401,7 @@ void board_load(Board *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *data) {
     IntList *list;
     void *mem;
 
-    board->entrySlot = stage_entry_create_data(g_stage, arg2, arg3, 0x60000020, (u8 *)data + data->offsets[0],
+    board->entrySlot = stage_entry_create_data(g_stage, slot, owner, 0x60000020, (u8 *)data + data->offsets[0],
                                  offset - data->offsets[0]);
     board_build_grids(board, (u8 *)data + offset);
     offset = data->offsets[2] + 8;
@@ -1165,7 +1165,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_grid_resize);
 
 /* Sets the current grid's colour and the colour of the board's stage entry and of every entry
  * it made. */
-void board_set_grid_color(Board *board, ColorRGBA color, s32 arg2, s32 arg3) {
+void board_set_grid_color(Board *board, ColorRGBA color, s32 time, s32 mode) {
     BoardGrid *size = board->grids[board->gridIndex];
     s32 i;
 
@@ -1174,11 +1174,11 @@ void board_set_grid_color(Board *board, ColorRGBA color, s32 arg2, s32 arg3) {
     size->color.b = color.b;
     size->color.a = color.a;
     if (board->entrySlot >= 0) {
-        actor_fade_color(Stage_entry(board->entrySlot), &color, arg2, arg3);
+        actor_fade_color(Stage_entry(board->entrySlot), &color, time, mode);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            actor_fade_color(Stage_entry(board->entrySlots[i]), &color, arg2, arg3);
+            actor_fade_color(Stage_entry(board->entrySlots[i]), &color, time, mode);
         }
     }
 }

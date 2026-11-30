@@ -116,7 +116,7 @@ s32 battle_pick_side_script(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
 void *memset(void *p, s32 value, u32 size);
 
-s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3);
+s32 battle_card_set_level(s32 index, s32, s32 level, u8 exp);
 s32 file_entry_check_small(s32 index);
 s32 func_0039BAB0(void);
 s32 script_op_nop_424320_0(void);
@@ -151,8 +151,8 @@ s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void b
 s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
 void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode); s32 stage_entry_stop(Stage *stage, s32 slot);
 igRef<igObject> board_actor_squares_create(s32 mode); void board_top_view_enter(void); void board_top_view_leave(void);
-HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
-                              u8 arg7, u16 arg8, u8 arg9);
+HitArea *hit_area_build(HitArea *item, u8 id, u8 entrySlot, s16 value, u8 left, u8 top,
+                       u8 right, u8 bottom, u16 cellId, u8 cellHeight);
 void *__nw__FUi(u32 size);
 void hit_area_delete(HitArea *item, s32 flags); HitAreaList *hit_area_list_delete(HitAreaList *list, s16 flags);
 void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, u8 *script); s32 rand_n(s32 range); extern u8 D_00493378;
@@ -162,10 +162,10 @@ s32 script_op_board_stage_entry_set(void); s32 script_op_board_stage_entry_switc
 }
 
 /* Sets the level and byte 3 of battle card slot `index` when the slot is in use; returns `index`. */
-s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3) {
+s32 battle_card_set_level(s32 index, s32, s32 level, u8 exp) {
     if (g_battle_cards[(u8)index].flags & 1) {
         g_battle_state.cards[(u8)index].word.level = level;
-        g_battle_state.cards[(u8)index].exp = arg3;
+        g_battle_state.cards[(u8)index].exp = exp;
     }
     return index;
 }
@@ -1242,25 +1242,25 @@ void board_top_view_leave(void) {
 }
 
 #ifdef NON_MATCHING
-/* Builds a hit area: clears it, stores the arguments (value and maxValue both arg3) and sets flag 0x100
+/* Builds a hit area: clears it, stores the arguments (`value` in maxValue too) and sets flag 0x100
  * on every board cell of its rectangle. Returns the area. */
-HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
-                              u8 arg7, u16 arg8, u8 arg9) {
+HitArea *hit_area_build(HitArea *item, u8 id, u8 entrySlot, s16 value, u8 left, u8 top,
+                       u8 right, u8 bottom, u16 cellId, u8 cellHeight) {
     s32 x;
     s32 y;
 
     memset(item, 0, 0x18);
-    item->id = arg1;
-    item->entrySlot = arg2;
-    item->value = arg3;
-    item->maxValue = arg3;
-    item->left = arg4;
-    item->top = arg5;
-    item->right = arg6;
-    item->bottom = arg7;
+    item->id = id;
+    item->entrySlot = entrySlot;
+    item->value = value;
+    item->maxValue = value;
+    item->left = left;
+    item->top = top;
+    item->right = right;
+    item->bottom = bottom;
     item->unk02 = 0xFF;
-    item->cellId = arg8;
-    item->cellHeight = arg9;
+    item->cellId = cellId;
+    item->cellHeight = cellHeight;
     for (y = item->top; y <= item->bottom; y++) {
         for (x = item->left; x <= item->right; x++) {
             g_board->cells[x + y * g_board->grids[g_board->gridIndex]->w].flags |= 0x100;
@@ -1344,14 +1344,14 @@ HitAreaList *hit_area_list_delete(HitAreaList *list, s16 flags) {
 
 /* Adds a new hit area to the list: allocates it, builds it with hit_area_build and puts it in the
  * first empty slot. */
-extern "C" void hit_area_list_add(HitAreaList *list, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
-                              u8 arg7, u16 arg8, u8 arg9) {
+extern "C" void hit_area_list_add(HitAreaList *list, u8 id, u8 entrySlot, s16 value, u8 left, u8 top,
+                                  u8 right, u8 bottom, u16 cellId, u8 cellHeight) {
     HitArea *item;
     s32 i;
 
     item = (HitArea *)__nw__FUi(0x18);
     if (item != NULL) {
-        item = hit_area_build(item, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
+        item = hit_area_build(item, id, entrySlot, value, left, top, right, bottom, cellId, cellHeight);
     }
     for (i = 0; i < 64; i++) {
         if (list->items[i] == NULL) {

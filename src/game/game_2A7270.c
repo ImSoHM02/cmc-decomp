@@ -246,8 +246,8 @@ void *sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
 igObjectRef *ref_assign(igObjectRef *slot, igObject *object);
 void scene_sprite_delete(Scene *big, s32 which);
-void trackball_normalize_quat(void *arg0, igVec4f *v);
-void *func_002A8DD0(void *arg0);
+void trackball_normalize_quat(void *, igVec4f *v);
+void *func_002A8DD0(void *object);
 void func_002A8D60(s32 arg0, s32 arg1);
 void math_sin_deg(f32 degrees);
 void math_cos_deg(f32 degrees);
@@ -614,8 +614,8 @@ igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z) {
 }
 
 /* Returns its argument (an inline constructor left out of line). */
-void *func_002A8DD0(void *arg0) {
-    return arg0;
+void *func_002A8DD0(void *object) {
+    return object;
 }
 
 igVec4f *vec4_set(igVec4f *v, f32 x, f32 y, f32 z, f32 w) {
@@ -761,7 +761,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_add_quats);
 
 /* Misses on multiply-add selection and the FPU hazard padding (docs/hard-functions.md). */
 /* Divides each component of v by v's squared length. */
-void trackball_normalize_quat(void *arg0, igVec4f *v) {
+void trackball_normalize_quat(void *, igVec4f *v) {
     f32 d = v->x * v->x + v->y * v->y + v->z * v->z + v->w * v->w;
 
     v->x = v->x / d;
