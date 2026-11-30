@@ -12,7 +12,7 @@
 #include <stdarg.h>
 #include "alchemy/ps2layer.h"
 /* First, in this order, so that the typed lists' template instances are instantiated in the
-   order the original's tail shows (tmpl1: each template's members come out in reverse order
+   order the original's tail shows (each template's members come out in reverse order
    of instantiation, the igTDataList vfunc44 run in instantiation order). The original runs
    from igTNonRefCountedObjectList<igContext>, <igThread> (0x18D160) through the igTDataList
    vfunc54 run (0x18D180-0x18D220) and the igTObjectList run (0x18D230-0x18D350) to
@@ -289,7 +289,7 @@ extern "C" char D_004299D8[]; /* the 4-letter true word (hand) */
 extern "C" char D_004299E0[]; /* the 5-letter false word (hand) */
 extern "C" int strncasecmp(const char* a, const char* b, size_t length); /* hand */
 extern "C" int sscanf(const char* string, const char* format, ...); /* hand */
-/* The field printer (alch57): a printf to the log, then a flush. */ /* hand */
+/* The field printer: a printf to the log, then a flush. */ /* hand */
 extern "C" void func_00164010(const char* format, ...);
 extern "C" void func_00164260();
 extern "C" char D_0042AD80[]; /* the reference line format (indent, name, pointer) */
@@ -332,7 +332,7 @@ extern "C" igMetaField* D_004704B8;
 extern "C" igMetaField* D_00470788;
 extern "C" igMetaField* D_00470AF0;
 /* hand end */
-/* alch13: declarations for the generated field setups. */
+/* declarations for the generated field setups. */
 extern "C" igMetaField* D_0046F378;
 extern "C" igMetaField* D_0046F3C8;
 extern "C" igMetaField* D_0046F3F0;
@@ -397,7 +397,7 @@ extern "C" void func_00134C80();
 extern "C" igDirEntry* func_0013B450(igDirectory* dir, int index);
 extern "C" igDirEntry* func_0013B310(igDirectory* dir, int index);
 extern "C" igErrorHandler* func_0013FBE0();
-extern "C" igMemoryPool* func_00152580(void* block); /* finds the pool that owns block (orchestrator at the alch193 merge: callers pass the block) */
+extern "C" igMemoryPool* func_00152580(void* block); /* finds the pool that owns block ; callers pass the block */
 extern "C" igMemoryPool* func_0014F6B0(void* block);
 extern "C" void func_00152400(igMemoryPool* pool);
 extern "C" void func_001524F0(igMemoryPool* pool);
@@ -686,7 +686,7 @@ extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int val
 extern "C" void func_00168570(igResource* resource);
 extern "C" unsigned int func_0014F670(void* block);
 extern "C" int D_003F0008;
-/* (strpool1) Stores a counted string into the object's field (0x16A360, name unknown); the string
+/* Stores a counted string into the object's field (0x16A360, name unknown); the string
    arrives by value. */
 extern "C" void func_0016A360(igStringMetaField* field, igObject* object, igStringRef string);
 extern "C" void func_00151C10(const char* name, void** buffer, int* size);
@@ -22100,7 +22100,7 @@ unsigned short igMetaField::getTypeSize() {
     return 0;
 }
 
-extern "C" void func_0015C490(igMetaField* field); /* hand: moved up by sig11 */
+extern "C" void func_0015C490(igMetaField* field); /* hand: moved up */
 extern "C" void func_0015C3A0(igMetaField* field, const char* name, igMetaField** slot, int offset, igMetaObject* meta) {
     ig_meta_field_set_field_name(field, name);
     field->_externalEnumStorage = slot;
@@ -34294,7 +34294,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BB50);
    running at priority 1 while it does. */
 #ifdef NON_MATCHING
 /* 10 diffs: registers (id s1 and index s0; the target has id s0 and index s1). See
-   docs/hard-functions.md (alch136). */
+   docs/hard-functions.md. */
 void igPsx2ThreadManager::addThread(igThread* thread) {
     int priority;
     igNonRefCountedThreadList* list;

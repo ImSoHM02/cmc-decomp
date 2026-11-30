@@ -9,8 +9,8 @@
    and getMeta. */
 #include "common.h"
 /* First, so that their template bases are instantiated before igDataPumpList's and igLongStack's:
-   MWCC 3.0b52 emits a template's members at the file's end, in reverse order of instantiation
-   (link1), and the original has igTObjectList<igDataPump> before igTObjectList<igMatrixObject>,
+   MWCC 3.0b52 emits a template's members at the file's end, in reverse order of instantiation, and the original
+   has igTObjectList<igDataPump> before igTObjectList<igMatrixObject>,
    igTDataStack<long> before igTDataStack<igMatrix44f> (0x23DBA0-0x23DBF0). */
 #include "alchemy/igMatrixObjectList.h"
 #include "alchemy/igMatrixStack.h"

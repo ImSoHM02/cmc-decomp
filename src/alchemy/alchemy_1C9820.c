@@ -13,7 +13,7 @@
 /* First, in this order, so that the typed lists' template instances are instantiated in the
    order the original's tail shows: MWCC 3.0b52 emits every igTDataList vfunc54 in reverse
    order of instantiation, then the igTObjectList members in reverse order of instantiation,
-   then every vfunc44 in the vfunc54s' reverse (tmpl1). The original runs from
+   then every vfunc44 in the vfunc54s' reverse. The original runs from
    igTDataList<igMatrix44f>::getElementSize (0x1DD7C0) through igTObjectList<igVec3fList>, <igRay>,
    <igVolume> (0x1DD8D0-0x1DD8F0) to igTDataList<igMatrix44f>::clean (0x1DDC00). The
    static lists' addresses (0x472758-0x4727B0) are in the same order as the function lists'
@@ -111,7 +111,7 @@ extern "C" void func_001D9D70(igMatrix44f* m, const igMatrix44f* other);
 extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
 extern const float D_00437430[4];
 extern const float D_004372C8[3];
-/* hand. Routines stored in function pointers by 0x1D8170 and 0x1D83D0; arguments of 0x1D80B0 and 0x1D81A0 read by alch70. */
+/* hand. Routines stored in function pointers by 0x1D8170 and 0x1D83D0; arguments of 0x1D80B0 and 0x1D81A0 read from their bodies. */
 extern "C" void func_001D7F90(float* src, unsigned int count, float* weights, unsigned char* indices, unsigned int influences, igMatrix44f* matrices, char* dst, int dstStride);
 extern "C" void func_001D80B0(float* src, unsigned int count, float* weights, unsigned char* indices, int indexStride, igMatrix44f* matrices, char* dst, int dstStride);
 extern "C" void func_001D81A0(float* base, float** targets, float* weights, unsigned int count, unsigned int targetCount, float* dst, int dstStride);
@@ -314,7 +314,7 @@ extern "C" float* func_001C9F30(UnkMorphVertex* vertex) {
 }
 
 /* Weighted add of three floats, out = a + b * t, through igVec3f::set (its by-value parameters
-   number the three sums in the original's order: reread3). */
+   number the three sums in the original's order). */
 extern "C" void func_001C9F40(igVec3f* out, const igVec3f* a, const igVec3f* b, float t) {
     out->set(a->x + b->x * t, a->y + b->y * t, a->z + b->z * t);
 }
