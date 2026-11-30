@@ -13,11 +13,11 @@ S4	src/alchemy/alchemy_1DDC30.c	UnkVu0Multiply	asm("sqc2 $vf9, 0x0(%0)	owner, 20
 S4	src/alchemy/alchemy_1DDC30.c	UnkVu0Multiply	asm("qmfc2.ni $6, $vf9	owner, 2026-11-11	qmfc2 and MMI word extraction (prot3w, pcpyud)
 S4	src/alchemy/alchemy_1DDC30.c	igTraversal::apply	asm("sd $sp, 0(%0)\n\taddu $sp, %1, $zero"	orchestrator under owner delegation, 2026-11-20	stack switch to the scratchpad
 S4	src/alchemy/alchemy_1DDC30.c	igTraversal::apply	asm("ld $sp, 0(%0)"	orchestrator under owner delegation, 2026-11-20	stack switch back from the scratchpad
-S4	src/alchemy/alchemy_1C9820.c	func_001D9B10	extern "C" asm void func_001D9B10(	2026-11-06 (hand-written assembly)	VU0 matrix routine hand-written in the original
-S4	src/alchemy/alchemy_1C9820.c	func_001D9B90	extern "C" asm void func_001D9B90(	2026-11-06 (hand-written assembly)	VU0 matrix routine hand-written in the original
-S4	src/alchemy/alchemy_1C9820.c	func_001D9D70	extern "C" asm void func_001D9D70(	2026-11-06 (hand-written assembly)	VU0 matrix routine hand-written in the original
-S4	src/alchemy/alchemy_1C9820.c	func_001D9F90	extern "C" asm void func_001D9F90(	2026-11-06 (hand-written assembly)	VU0 matrix routine hand-written in the original
-S4	src/alchemy/alchemy_246400.c	func_002468E0	extern "C" asm void func_002468E0(void)	2026-11-06 (hand-written assembly)	hand-written in the original
+S4	src/alchemy/alchemy_1C9820.c	func_001D9B10	extern "C" asm void func_001D9B10(	owner, standing rule (contributing.md: hand-written assembly may be asm functions)	VU0 matrix routine hand-written in the original
+S4	src/alchemy/alchemy_1C9820.c	func_001D9B90	extern "C" asm void func_001D9B90(	owner, standing rule (contributing.md: hand-written assembly may be asm functions)	VU0 matrix routine hand-written in the original
+S4	src/alchemy/alchemy_1C9820.c	func_001D9D70	extern "C" asm void func_001D9D70(	owner, standing rule (contributing.md: hand-written assembly may be asm functions)	VU0 matrix routine hand-written in the original
+S4	src/alchemy/alchemy_1C9820.c	func_001D9F90	extern "C" asm void func_001D9F90(	owner, standing rule (contributing.md: hand-written assembly may be asm functions)	VU0 matrix routine hand-written in the original
+S4	src/alchemy/alchemy_246400.c	func_002468E0	extern "C" asm void func_002468E0(void)	owner, standing rule (contributing.md: hand-written assembly may be asm functions)	hand-written in the original
 S5	src/alchemy/alchemy_241750.c	D_0047EC40	extern volatile int D_0047EC40;	alch69, alch70, alch71, 2026-11-08	shared between threads; the watchdog re-reads it
 S5	src/alchemy/alchemy_241750.c	D_0047EC48	extern volatile int D_0047EC48;	alch69, alch70, alch71, 2026-11-08	shared between threads; the watchdog re-reads it for its printf
 S5	src/alchemy/alchemy_251940.c	D_0047EC40	extern volatile int D_0047EC40;	alch69, alch70, alch71, 2026-11-08	shared between threads; the watchdog re-reads it

@@ -22,7 +22,8 @@ anything is refused (in the scanned lines), else 0.
 
 Exceptions are lines of docs/standards-exceptions.tsv (rule, file, symbol, match, ruling,
 reason): a hit of that rule in that file whose line contains `match` (or matches /regex/)
-is not reported. Each line cites its ruling in docs/contributing.md.
+is not reported. Each line cites its ruling in docs/contributing.md. A whole-tree run prints a
+NOTE for an exception that no longer matches anything.
 
 S15 (format and warnings) is a note only: the repository has no .clang-format yet, and the
 compile logs are not kept in a form this tool can diff.
@@ -255,6 +256,7 @@ class Lint:
     def __init__(self, lanes=None, exceptions=None):
         self.hits = []  # (verdict, rule, file, line, text, what)
         self.exc = load_exceptions() if exceptions is None else exceptions
+        self.used = set()  # the exceptions that allowed a hit
         self.lanes = lane_ids() if lanes is None else lanes
         self.re_lane = (re.compile(r"(?<![\w-])(%s)(?![\w])" % "|".join(sorted(map(re.escape, self.lanes),
                         key=len, reverse=True))) if self.lanes else None)
@@ -264,8 +266,10 @@ class Lint:
         self.protos = {}  # name -> [(file, line)]
 
     def excepted(self, rule, f, text):
-        for r, ef, m, rx in self.exc:
+        for e in self.exc:
+            r, ef, m, rx = e
             if r == rule and ef == f and (rx.search(text) if rx else m in text):
+                self.used.add(e)
                 return True
         return False
 
@@ -746,6 +750,9 @@ def main():
             print("%s %s %s:%d: %s -- %s" % (v, rule, f, ln, text, what))
     if not a.count:
         if not a.diff and not a.files:
+            for e in lint.exc:
+                if e not in lint.used:
+                    print("NOTE %s: exception for %s matches nothing: %s" % (e[0], e[1], e[2]))
             print("NOTE S15: no .clang-format in the repository yet; format and warning checks skipped")
         scope = "lines added since %s" % mb[:8] if a.diff else ("%d files" % (len(srcs) + len(docs)))
         print("STANDARDS: REFUSE %d, COUNT %d (%s; %s)" % (
