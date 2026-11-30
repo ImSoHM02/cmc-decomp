@@ -64,6 +64,9 @@ RE_EXPECT = re.compile(r"\b__builtin_expect\b")
 # S6
 RE_EMPTY_IF = re.compile(r"\b(?:if|else)\b(?:\s*\((?:[^()]|\([^()]*\))*\))?\s*(?:\{\s*\}|;)")
 RE_ELSE_EMPTY = re.compile(r"\belse\s*(?:\{\s*\}|;)")
+# Loops are left out: an empty loop body is a wait or a search the original had
+# (`while (sceSifCheckStatRpc(client) != 0) {}`).
+RE_CONTROL_OPEN = re.compile(r"(?:^|[};]\s*)(?:if|else|switch)\b[^{}]*\{$")
 RE_BARE_EMPTY = re.compile(r"^\s*\{\s*\}\s*;?\s*$")
 RE_SELF_ASSIGN = re.compile(r"(?<![\w.>\]=!<>+\-*/%&|^])\s*((?:\*\s*)?[A-Za-z_]\w*(?:(?:\.|->)\w+|\[\w+\])*)"
                             r"\s*=(?!=)\s*\1\s*;")
@@ -337,7 +340,7 @@ class Lint:
             return True
         lo, hi = line.rfind("(", 0, a), line.find(")", b)
         if lo >= 0 and hi >= 0 and ")" not in line[lo:a]:
-            parts = [p for p in re.split(r"[,;\s]+|\band\b", line[lo + 1:hi]) if p]
+            parts = [p for p in re.split(r"[,;/\s]+|\band\b", line[lo + 1:hi]) if p]
             if all(self.lane_like(p) or RE_DATE.match(p) or p == "log:" for p in parts):
                 return True
         lo, hi = line.rfind("|", 0, a), line.find("|", b)
@@ -353,15 +356,23 @@ class Lint:
 
     # ------------------------------------------------------------ files
 
-    def c_file(self, f, keep=None):
-        text = read(os.path.join(ROOT, f))
+    def c_file(self, f, keep=None, text=None):
+        text = read(os.path.join(ROOT, f)) if text is None else text
         raw = text.split("\n")
         code, comm = split_c(text)
         stack = []  # one entry per open brace: True for a linkage block, which stays file scope
+        prev, prev_ln = "", 0  # the last line with code
         for i, (c, m) in enumerate(zip(code, comm)):
             ln = i + 1
             if keep is None or ln in keep:
                 self.c_line(f, ln, c, m, raw[i])
+            s = c.strip()
+            if s:
+                # A control statement's block that spans lines and holds nothing.
+                if (s.startswith("}") and prev.endswith("{") and RE_CONTROL_OPEN.search(prev)
+                        and (keep is None or prev_ln in keep)):
+                    self.hit("REFUSE", "S6", f, prev_ln, raw[prev_ln - 1], "empty block: " + FIXES["S6"])
+                prev, prev_ln = s, ln
             if all(stack):
                 self.collect_defs(f, ln, c)
             linkage = RE_LINKAGE.match(c) is not None
@@ -640,12 +651,26 @@ def selftest():
     if lint.hits:
         bad += 1
         print("FAIL: exception not applied")
+    # Whole files: an empty block over two lines, an empty function (allowed), S11's duplicate
+    # type and local prototype of a header's function (inside extern "C" { }).
+    lint = Lint(lanes=set(), exceptions=[])
+    lint.c_file("include/game/x.h", text="typedef struct AngleTable { s16 a; } AngleTable;\n"
+                "void ai_reset(void);\n")
+    lint.c_file("src/game/a.c", text="struct AngleTable {\n    s16 a;\n};\nextern \"C\" {\n"
+                "void ai_reset(void);\n}\nvoid f(void) {\n}\nvoid g(int n) {\n    if (n) {\n"
+                "        /* nothing */\n    }\n    while (n--) {\n        n++;\n    }\n}\n"
+                "void h(void) {\n    while (sceSifCheckStatRpc(g_snd_rpc_client) != 0) {\n    }\n}\n")
+    dup_types, local, _, _ = lint.s11()
+    got = sorted((h[1], h[3]) for h in lint.hits)
+    if got != [("S11", 1), ("S11", 5), ("S6", 10)] or (dup_types, local) != (1, 1):
+        bad += 1
+        print("FAIL: whole-file cases %s, types %d, local prototypes %d" % (got, dup_types, local))
     # S12: two names at one address, one name at two.
     v = s12_violations("a = 0x100; // type:func\nb = 0x100; // type:func\nc = 0x200;\nc = 0x204;\n", "")
     if set(v) != {("addr", 0x100), ("name", "c")}:
         bad += 1
         print("FAIL: S12 %s" % sorted(v))
-    n = len(SELFTEST) + 2
+    n = len(SELFTEST) + 3
     print("SELFTEST %s: %d of %d cases" % ("OK" if not bad else "FAILED", n - bad, n))
     return 1 if bad else 0
 
