@@ -24,7 +24,6 @@ s32 script_op_switch_card_kind(void);
 }
 
 extern "C" {
-extern u8 D_004933B0[];
 void actor_list_foes_on_cells(Actor *actor, u8 *list, u16 *count);
 s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count);
 s32 script_op_jump_unless_list_player(void);
@@ -385,12 +384,12 @@ extern "C" s32 script_op_jump_if_list_at_cursor(void) {
 
     g_actor_set.menu.index = 0;
     g_actor_set.menu.count = 0;
-    actor_card_effect_list_targets_at(actor, D_004933B0, &g_actor_set.menu.count, g_board_marker.cell.x, g_board_marker.cell.z);
+    actor_card_effect_list_targets_at(actor, D_004933B0.entries, &g_actor_set.menu.count, g_board_marker.cell.x, g_board_marker.cell.z);
     if (attr == 1) {
         s32 i;
         other = 0;
         for (i = 0; i < g_actor_set.menu.count; i++) {
-            if (owner != g_board_actors[D_004933B0[i]].info->owner) {
+            if (owner != g_board_actors[D_004933B0.entries[i]].info->owner) {
                 other = 1;
             }
         }
@@ -434,7 +433,7 @@ extern "C" s32 script_op_slot_entry_depth_reset(void) {
 extern "C" s32 script_op_list_next_target(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Actor *actor = &g_board_actors[g_actor_selection.current];
-    s32 next = D_004933B0[g_actor_set.menu.index];
+    s32 next = D_004933B0.entries[g_actor_set.menu.index];
 
     if (g_actor_set.menu.index >= g_actor_set.menu.count) {
         g_script_data.pos += (s16)(op[1] << 8 | op[0]);
@@ -500,7 +499,7 @@ extern "C" s32 script_op_list_fill_roll(void) {
     }
     g_actor_set.menu.index = 0;
     g_actor_set.menu.count = 0;
-    actor_card_effect_list_targets(actor, D_004933B0, &g_actor_set.menu.count);
+    actor_card_effect_list_targets(actor, D_004933B0.entries, &g_actor_set.menu.count);
     return 1;
 }
 #else
@@ -584,7 +583,7 @@ s32 script_op_player_card_flags(void) {
         g_attack.target = &g_board_actors[actor_resolve_code(0xF8, 0)];
         flag_set(0x4A3);
     } else {
-        g_attack.target = &g_board_actors[D_004933B0[0]];
+        g_attack.target = &g_board_actors[D_004933B0.entries[0]];
         flag_clear(0x4A3);
     }
     switch (kind) {
@@ -746,7 +745,7 @@ extern "C" s32 script_op_board_timer_add_card(void) {
             }
         }
         board_timer_step(g_board, &g_board->timers[i]);
-        D_004933B0[0] = actor_resolve_code(0xFE, 0);
+        D_004933B0.entries[0] = actor_resolve_code(0xFE, 0);
         g_actor_set.menu.count = 1;
     }
     return 1;
@@ -796,7 +795,7 @@ s32 script_op_call_if_defeats_any(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Actor *actor = &g_board_actors[index];
 
-    if (battle_effect_defeats_any(actor, D_004933B0, g_actor_set.menu.count)) {
+    if (battle_effect_defeats_any(actor, D_004933B0.entries, g_actor_set.menu.count)) {
         u8 *ret = g_script_data.code + g_script_data.pos + 2;
 
         g_script_data.stack[g_script_data.depth++] = ret;
@@ -874,7 +873,7 @@ s32 script_op_jump_unless_list_player(void) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    actor_list_foes_on_cells(actor, D_004933B0, &g_actor_set.menu.count);
+    actor_list_foes_on_cells(actor, D_004933B0.entries, &g_actor_set.menu.count);
     if (g_actor_set.menu.count == 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
@@ -1355,7 +1354,7 @@ igRef<igObject> board_attack_highlight_build(Board *board, s32 arg1, s32 arg2, s
  * card of g_battle_state.cards[slot]; then the board view is switched on (flag 0x100000) and
  * the two board objects refC0 and refB8 are built and added to g_scene (kind 9). */
 extern "C" s32 script_op_list_actor_load_card(void) {
-    s32 slot = D_004933B0[g_actor_set.menu.index];
+    s32 slot = D_004933B0.entries[g_actor_set.menu.index];
     Actor *actor = &g_board_actors[slot];
 
     actor->info->owner = slot / 16;

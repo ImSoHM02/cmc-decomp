@@ -132,7 +132,6 @@ s32 actor_build_remap(StageEntry *entry, UnkTime2D9 *time, s32 arg2);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
 extern "C" {
-extern u8 D_004933B0;
 void board_cell_nearest_free(u8 *x, u8 *z);
 void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 }
@@ -759,7 +758,7 @@ s32 script_op_4157B0_43(void) {
             igVec4f pos;
             igVec4f pos2;
 
-            D_004933B0 = i;
+            D_004933B0.entries[0] = i;
             g_actor_set.menu.index = 0;
             g_actor_set.menu.unk04 = 0;
             g_actor_set.menu.count = 1;

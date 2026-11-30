@@ -43,7 +43,6 @@ extern s32 (*jtbl_004157B0[])(void);
 
 /* A list of slots (cards, items or actors) that the list opcodes fill, sort and walk; its cursor
  * and count are in D_004934D0 (game/shop.h) and its sort key in D_004934ED. */
-extern u8 D_004933B0[];
 
 f32 func_0032B480(Actor *actor, s32 index);
 s32 actor_effect_add(Actor *actor, u8 kind, u8 index, s8 arg3);
@@ -875,7 +874,7 @@ s32 script_op_slot_list_nearest(void) {
         break;
     case 1:
         if ((s32)D_004934D0.index < D_004934D0.count) {
-            g_actor_selection.selected = D_004933B0[D_004934D0.index];
+            g_actor_selection.selected = D_004933B0.entries[D_004934D0.index];
             g_script_data.pos += 3;
         } else {
             g_script_data.pos = (s16)((op[2] << 8) | op[1]);
@@ -893,7 +892,7 @@ s32 script_op_slot_list_nearest(void) {
             s32 j;
 
             for (j = i; j < D_004934D0.count; j++) {
-                Actor *other = &g_board_actors[D_004933B0[j]];
+                Actor *other = &g_board_actors[D_004933B0.entries[j]];
 
                 if (actor != other) {
                     CellPos a;
@@ -924,10 +923,10 @@ s32 script_op_slot_list_nearest(void) {
                 }
             }
             if (found >= 0) {
-                u8 swap = D_004933B0[i];
+                u8 swap = D_004933B0.entries[i];
 
-                D_004933B0[i] = D_004933B0[found];
-                D_004933B0[found] = swap;
+                D_004933B0.entries[i] = D_004933B0.entries[found];
+                D_004933B0.entries[found] = swap;
             }
         }
         g_script_data.pos += 2;
@@ -1358,7 +1357,7 @@ s32 script_op_card_list_sort(void) {
         }
         for (; i < end; i++) {
             if (g_battle_state.cards[i].flags & 1) {
-                D_004933B0[count] = i;
+                D_004933B0.entries[count] = i;
                 count++;
             }
         }
@@ -1379,7 +1378,7 @@ s32 script_op_card_list_sort(void) {
     }
     sort_alloc(D_004934D0.count);
     for (i = 1; i < D_004934D0.count; i++) {
-        u8 slot = D_004933B0[i];
+        u8 slot = D_004933B0.entries[i];
 
         actor->info->level = g_battle_state.cards[slot].word.level;
         actor->info->owner = g_battle_state.vars.side;
@@ -1423,7 +1422,7 @@ s32 script_op_card_list_sort(void) {
         sort_run(1, 0, 0);
         break;
     }
-    sort_read_u8(D_004933B0 + 1);
+    sort_read_u8(D_004933B0.entries + 1);
     sort_free();
     g_script_data.pos += 1;
     __dt__7IntListFv(temp.list, -1);
@@ -1475,7 +1474,7 @@ u8 *__ct__12UnkPlacementFv(u8 *object) {
 #ifdef NON_MATCHING
 s32 script_op_card_list_pick(void) {
     Actor *actor;
-    s32 slot = D_004933B0[D_004934D0.index];
+    s32 slot = D_004933B0.entries[D_004934D0.index];
     u8 owner;
 
     actor = &g_board_actors[slot];
@@ -1511,7 +1510,7 @@ extern u8 D_004934F0;
 /* Places an actor on the centre of the cursor cell g_board_marker.cell at 1.25 times the cell's
  * height and turns it to its side's angle (g_battle_state.vars.unk190, swapped by bits18A.bit1)
  * through func_0032D640. op[0] & 0x7F picks the actor and the cell: 0 the card list entry
- * D_004933B0[D_004934D0.index], 1 actor code op[1], 2 that actor with the cursor moved to its
+ * D_004933B0.entries[D_004934D0.index], 1 actor code op[1], 2 that actor with the cursor moved to its
  * own cell (the old cell saved in D_004934EF/D_004934F0), 3 that actor with the saved cell put
  * back. With op[0] & 0x80 the height is raised by 2 and kept in the actor's baseY. */
 s32 script_op_actor_place_at_cursor(void) {
@@ -1522,7 +1521,7 @@ s32 script_op_actor_place_at_cursor(void) {
 
     switch (op[0] & 0x7F) {
     case 0:
-        slot = D_004933B0[D_004934D0.index];
+        slot = D_004933B0.entries[D_004934D0.index];
         break;
     case 1:
         slot = actor_resolve_code(op[1], 0);
@@ -1678,9 +1677,9 @@ s32 script_op_actor_card_reload(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_card_reload);
 #endif
 
-/* Shows the actor of the list slot under the cursor (D_004933B0[D_004934D0.index]). */
+/* Shows the actor of the list slot under the cursor (D_004933B0.entries[D_004934D0.index]). */
 s32 script_op_card_list_show(void) {
-    actor_show(D_004933B0[D_004934D0.index], 1);
+    actor_show(D_004933B0.entries[D_004934D0.index], 1);
     return 1;
 }
 
@@ -1747,7 +1746,7 @@ s32 script_op_item_list_sort(void) {
 
         for (i = 0; i < 50; i++) {
             if (g_battle_state.items[i].present) {
-                D_004933B0[count] = i;
+                D_004933B0.entries[count] = i;
                 count++;
             }
         }
@@ -1757,7 +1756,7 @@ s32 script_op_item_list_sort(void) {
     }
     sort_alloc(D_004934D0.count);
     for (i = 0; i < D_004934D0.count; i++) {
-        u8 slot = D_004933B0[i];
+        u8 slot = D_004933B0.entries[i];
 
         actor->info->level = g_battle_state.items[slot].level;
         actor->info->owner = g_battle_state.vars.side;
@@ -1800,7 +1799,7 @@ s32 script_op_item_list_sort(void) {
         sort_run(1, 0, 0);
         break;
     }
-    sort_read_u8(D_004933B0);
+    sort_read_u8(D_004933B0.entries);
     sort_free();
     g_script_data.pos += 1;
     __dt__7IntListFv(temp.list, -1);
@@ -1829,7 +1828,7 @@ s32 script_op_item_list_toggle(void) {
     list = temp.list;
     __ct__7IntListFv(list);
     temp.info = &temp.infoData;
-    item = &g_battle_state.items[D_004933B0[D_004934D0.index]];
+    item = &g_battle_state.items[D_004933B0.entries[D_004934D0.index]];
     actor = (Actor *)&temp;
     if (item->flag1) {
         item->flag1 = 0;

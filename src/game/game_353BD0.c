@@ -32,7 +32,6 @@ u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 
-extern u8 D_004933B0[];
 extern u8 *g_shop_card_list;
 extern Flags8 g_settings;
 extern u8 D_0042416A[];
@@ -105,7 +104,7 @@ s32 script_op_nop_417200_149(void); s32 script_op_nop_417200_150(void); s32 scri
  * g_shop_card_list id less 0x11C, the value script_op_element_choice_apply puts in
  * g_player_element when that entry is chosen. Returns 1. */
 s32 script_op_selected_choice_element(MsgBuf *pkt) {
-    s32 code = (s8)g_shop_card_list[D_004933B0[g_actor_set.menu.index] * 6];
+    s32 code = (s8)g_shop_card_list[D_004933B0.entries[g_actor_set.menu.index] * 6];
     pkt->data[pkt->writePos++] = code - 0x11C;
     return 1;
 }

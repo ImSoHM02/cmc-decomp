@@ -262,7 +262,7 @@ s32 script_op_shop_close(void) {
  * halfword per nibble at 0x08 and unk1A. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_list_build);
 
-/* Marks or unmarks the shop item under the cursor (g_shop_card_list entry D_004933B0[D_004934D2],
+/* Marks or unmarks the shop item under the cursor (g_shop_card_list entry D_004933B0.entries[D_004934D2],
  * bit 1 of its byte 2), keeping the marked count (g_part_counts 0x1C) and the marked total
  * g_shop_marked_total (the card's g_card_data halfword 0x0E) up to date; the operand holds three s16 jumps.
  * - marked: unmarks it, sound 2, steps over the 6 bytes;
