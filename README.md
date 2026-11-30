@@ -48,12 +48,12 @@ part's `src/` and `include/` folders; fields are the declarations with an offset
 
 | Part | Functions | Named | With a comment above | Types named (Unk* left) | Fields named (unkXX left) |
 |---|---:|---:|---:|---:|---:|
-| Game | 3,310 | 90.60% | 87.34% | 203 (136) | 1,393 (412) |
+| Game | 3,310 | 90.60% | 87.34% | 203 (134) | 1,390 (412) |
 | Alchemy | 7,570 | 66.18% | 90.83% | 671 (45) | 1,862 (1) |
 | CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 
 Standards debt, counted by `tools/standards_lint.py --count` (rules in
-`docs/contributing.md`). Constructs the standards refuse that are still in the tree: S6 1, S9 235, S14 1,388.
+`docs/contributing.md`). Constructs the standards refuse that are still in the tree: S6 1, S9 235, S14 980.
 
 | Debt | Rule | Count |
 |---|---|---:|
@@ -62,7 +62,7 @@ Standards debt, counted by `tools/standards_lint.py --count` (rules in
 | Fields reached as an offset through a cast pointer | S10 | 2 |
 | Types defined in more than one file | S11 | 21 |
 | Local prototypes of functions a header declares | S11 | 111 |
-| Functions whose prototype is repeated in several units | S11 | 521 |
+| Functions whose prototype is repeated in several units | S11 | 518 |
 | Names in `config/symbol_addrs.txt` without a source | S13 | 55 |
 | Imported libraries without an `UPSTREAM` file | S16 | 0 |
 

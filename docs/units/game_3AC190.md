@@ -15,7 +15,7 @@ The functions that other units call, most callers first. Functions reached only 
 | Function | Callers outside | Comment |
 |---|---|---|
 | [`board_cursor_pick_actor`](#board_cursor_pick_actor) | 1 (game_2C3500) | Board cursor actor pick (script_op_board_cursor): bit 0 of D_00505222 is set only for mode 0 with g_board flag 4 clear, bit 3 of D_00505221 clear, t <= 0, camera mode not 0xD and none of pad buttons ... |
-| [`board_marker_step`](#board_marker_step) | 1 (game_2C3500) | Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3). |
+| [`board_marker_step`](#board_marker_step) | 1 (game_2C3500) | Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading). |
 | [`ray_probe_create`](#ray_probe_create) | 1 (game_2B2C00) | Creates the 0xB0-byte ray probe game_init stores in g_ray_probe, with its igRay, igAABox, igIntersectTraversal and igProbe (asm only). |
 | [`func_003B0DD0`](#func_003b0dd0) | 1 (game_3A63C0) | Runs ray_probe_test_geometry over node with a context whose word 0xC is arg1; returns node. |
 | [`ray_probe_cast`](#ray_probe_cast) | 1 (game_3A63C0) | Casts the ray probe g_ray_probe from origin along direction through node (node_visit_tree_with_matrix), copies the probe's direction back and returns its hit byte. |
@@ -53,6 +53,7 @@ Game headers it includes:
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
+- [`game/scenegraph.h`](../../include/game/scenegraph.h): no types.
 
 ## Globals
 
@@ -436,7 +437,7 @@ Called from 1 function in other units (game_2C3500).
 
 `0x3AEC20`, 3056 bytes, asm.
 
-Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3).
+Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading).
 
 Called from 1 function in other units (game_2C3500). Calls in other units [`xform_move_to`](game_2AFC10.md#xform_move_to), [`board_cell_height_at`](game_2BFB00.md#board_cell_height_at), [`__ct__4Vec4FRC4Vec4`](game_2BFB00.md#__ct__4vec4frc4vec4), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`msg_get`](game_30A050.md#msg_get), [`flag_test`](game_317E20.md#flag_test) and 4 more.
 

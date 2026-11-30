@@ -208,7 +208,7 @@ Listed in `jtbl_00415300`. Calls in other units [`cam_move_target`](game_2AFC10.
 
 `0x2C0A10`, 1136 bytes, asm.
 
-Script opcode (m2c draft): turns g_camera to angles given in thousandths of a radian. With bit 7 of op[0] bits 4-6 keep the current x, y or z; with any of bits 0-3 the angles are added to the current ones, else each is wrapped to the short way round (xform_turn_to_angles_wrapped).
+Script opcode (unverified: no matching body yet): turns g_camera to angles given in thousandths of a radian. With bit 7 of op[0] bits 4-6 keep the current x, y or z; with any of bits 0-3 the angles are added to the current ones, else each is wrapped to the short way round (xform_turn_to_angles_wrapped).
 
 Listed in `jtbl_00415300`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped).
 
@@ -340,7 +340,7 @@ Listed in `jtbl_00415300`. Calls in other units [`cam_move_target`](game_2AFC10.
 
 `0x2C1CA0`, 1344 bytes, asm.
 
-Script opcode (m2c draft): turns g_camera (xform_turn_to_angles_wrapped) to angles of op[1..6] in thousandths of a radian taken relative to the rotation of actor op[0] (actor_resolve_code); 11 operand bytes.
+Script opcode (unverified: no matching body yet): turns g_camera (xform_turn_to_angles_wrapped) to angles of op[1..6] in thousandths of a radian taken relative to the rotation of actor op[0] (actor_resolve_code); 11 operand bytes.
 
 Listed in `jtbl_00415300`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
@@ -468,7 +468,7 @@ Listed in `jtbl_004153F0`. Calls in other units [`camera_node_move_offset`](game
 
 Script opcode, 15 bytes: cuts the 640 x 448 screen along a line and gives the two parts to camera nodes op[1] and op[2] as their point lists (camera_node_set_points on g_camera after camera_nodes_select; time op[11..12], mode op[13..14]), then selects the old current node again.
 
-- The line is given by two s16 pairs, op[3..6] and op[7..10]; op[0] set changes the second pair before use (the m2c draft is damaged there).
+- The line is given by two s16 pairs, op[3..6] and op[7..10]; op[0] set changes the second pair before use (how is not read yet).
 
 - line2d_intersect finds where it crosses the screen's edges (both crossings within the edge); by which edges it crosses, the parts are polygons of 3 to 5 corners that together cover the screen, so the nodes' points are most likely their parts of a split screen.
 

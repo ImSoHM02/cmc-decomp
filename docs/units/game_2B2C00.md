@@ -220,7 +220,7 @@ Called from 1 function in other units (game_2AFC10). Calls in other units [`vtx_
 
 `0x2B38F0`, 480 bytes, asm.
 
-The node's frame: handbook section 13 (gamemid3) describes it; camera_nodes_update calls it for each of the six nodes.
+The node's frame: handbook section 13 describes it; camera_nodes_update calls it for each of the six nodes.
 
 Called by [`camera_nodes_update`](#camera_nodes_update). Calls [`camera_node_aim`](#camera_node_aim), [`camera_node_orbit`](#camera_node_orbit), [`camera_node_apply_shake`](#camera_node_apply_shake), [`anim_find_in_range`](#anim_find_in_range); in other units `func_001D9F90` (Alchemy), `func_001DA850` (Alchemy), `func_001DB2E0` (Alchemy), [`vtx_write_points_2d`](game_312140.md#vtx_write_points_2d).
 
@@ -274,7 +274,7 @@ Called by [`camera_node_draw_points`](#camera_node_draw_points). Called from 1 f
 
 `0x2B4710`, 384 bytes, asm.
 
-Returns the screen-shake offset: it swings between 0x190 and 0x19C as the timer at 0x1A8 runs down (handbook 3.6, game53).
+Returns the screen-shake offset: it swings between 0x190 and 0x19C as the timer at 0x1A8 runs down (handbook 3.6).
 
 Called by [`camera_node_apply_screen_offset`](#camera_node_apply_screen_offset), [`camera_node_apply_shake`](#camera_node_apply_shake).
 

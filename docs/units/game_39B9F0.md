@@ -22,7 +22,7 @@ The functions that other units call, most callers first (the first 15 of 22). Fu
 | [`battle_side_start_script`](#battle_side_start_script) | 1 (game_378090) | Starts sub-script slot `sub` for `side` when it is idle: battle_pick_side_script picks the script; when it finds none, or flag 0x474 is set, the side's battle object is removed instead. Returns 0. |
 | [`battle_side_script_update`](#battle_side_script_update) | 1 (game_300F70) | Runs one frame of the side's sub-script slot g_side_sub_script (battle_mgr_update calls it while its active byte 0x06 is set): 2D units from a loaded file, a message line and a voice for the side, ... |
 | [`actor_markers_update_alpha`](#actor_markers_update_alpha) | 1 (game_35A5E0) | For board_update (game_35A5E0), after hit_waits_update: fades each actor marker entry (flag 0x200000, its actor at 0x17C) out over 30 frames once no animation runs on its track colour, or stops it ... |
-| [`board_top_view_enter`](#board_top_view_enter) | 1 (game_2BB7A0) | Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft: |
+| [`board_top_view_enter`](#board_top_view_enter) | 1 (game_2BB7A0) | Enters the view from above (script_op_board_cam_next_view's state 13), unverified: |
 | [`board_top_view_leave`](#board_top_view_leave) | 1 (game_2BB7A0) | Leaves the view from above (script_op_board_cam_next_view's state 13 -> 14), undoing board_top_view_enter: clears flags 0x483 and 0x442; with flag 0x43E set, the stage entries of id 3 (and of id 4 ... |
 | [`byte_rect_contains`](#byte_rect_contains) | 1 (game_3239B0) | True when (x, y) lies inside the rectangle, edges included. |
 | [`hit_area_load_actor`](#hit_area_load_actor) | 1 (game_3AC190) | Loads hit area `area` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives it the area's value as hit points and keeps maxValue (at least 0) in its 0x13E. |
@@ -380,7 +380,7 @@ Called by [`board_top_view_enter`](#board_top_view_enter). Calls in other units 
 
 `0x3A3C30`, 1584 bytes, guarded (99.3%).
 
-Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft:
+Enters the view from above (script_op_board_cam_next_view's state 13), unverified:
 
 - sets flags 0x483 and 0x442 and fades the board entries with entry flag 0x80000 (entry_chain_set_alpha, by their colour's alpha byte);
 

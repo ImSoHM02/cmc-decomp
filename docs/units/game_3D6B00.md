@@ -78,7 +78,7 @@ Called from 2 functions in other units (game_385700). Calls in other units `func
 
 `0x3D6D90`, 560 bytes, asm.
 
-Sets (`on`) or clears in `*mask` the bit of each of the 32 actors whose cell (pos.x / 10, pos.z / 10, through func_002A64E8) lies in the w x h rectangle at (x, y); setting takes only the actors with flag bit 0. Read from the m2c draft.
+Sets (`on`) or clears in `*mask` the bit of each of the 32 actors whose cell (pos.x / 10, pos.z / 10, through func_002A64E8) lies in the w x h rectangle at (x, y); setting takes only the actors with flag bit 0. Unverified: no matching body yet.
 
 Called from 4 functions in other units (game_385700, game_3AC190).
 

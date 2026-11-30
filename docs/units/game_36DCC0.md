@@ -22,12 +22,7 @@ The functions that other units call, most callers first. Functions reached only 
 
 ## Types
 
-Defined in the C file. Size is the end of the last field, from the offset comments (blank when a field's type is not a plain one).
-
-| Type | Size | Comment |
-|---|---|---|
-| `UnkNodeVtbl` | 0x58 | The vtable of the Alchemy node cam_anim_get_view looks up (MWCC's 8-byte header, then the virtual functions). |
-| `UnkNode` | 0xC | An Alchemy node with a name at 0x08. |
+The C file defines no types of its own.
 
 Game headers it includes:
 
@@ -35,6 +30,7 @@ Game headers it includes:
 - [`game/orient.h`](../../include/game/orient.h): no types.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/scenegraph.h`](../../include/game/scenegraph.h): no types.
 
 ## Globals
 
@@ -157,7 +153,7 @@ Called by [`cam_anim_get_view`](#cam_anim_get_view), [`cam_anim_find_camera`](#c
 
 ### `cam_anim_get_view`
 
-`0x36E510`, 1264 bytes, guarded (92.4%).
+`0x36E510`, 1264 bytes, guarded (89.7%).
 
 Finds the record of camera slot `slot`, its "<name>.Target" node (or its first child's "<name>_aim" node), and writes the target's and the record's positions at the entry's time (relative to the stage entry in camera byte 0x2C0 unless it is 0xFF) to `pos` and `target`; `angles` gets the look angles, y turned by pi and kept in [-pi, pi].
 

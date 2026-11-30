@@ -607,7 +607,7 @@ Called by [`sprite_draw`](#sprite_draw). Calls in other units `ig_object_release
 
 `0x3230F0`, 2240 bytes, asm.
 
-Draws one screen sprite: transforms its corners when 0x30 has any of bits 0xB, writes its four vertices, then queues a quad on list 63 with sprite_multitex_callback as callback when it has no vertex array of its own (0xA0), else draws it at once (asm only; from the m2c draft).
+Draws one screen sprite: transforms its corners when 0x30 has any of bits 0xB, writes its four vertices, then queues a quad on list 63 with sprite_multitex_callback as callback when it has no vertex array of its own (0xA0), else draws it at once (asm only; unverified).
 
 Called from 1 function in other units (game_2A7270). Calls [`scene_set_blend_mode`](#scene_set_blend_mode), [`scene_list_push`](#scene_list_push), [`sprite_multitex_callback`](#sprite_multitex_callback); in other units `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_001B8B80` (Alchemy), `func_001B8B90` (Alchemy), `func_001C3BE0` (Alchemy), `func_001D9A20` (Alchemy) and 3 more.
 

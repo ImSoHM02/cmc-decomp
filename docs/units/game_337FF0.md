@@ -46,7 +46,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkRectF` | 0x10 | A rectangle of floats: right, left, bottom, top (view). |
 | `UnkEntryRef` | 0x18 | (no comment yet) |
 | `UnkRequest` | 0x14 | (no comment yet) |
-| `UnkActor2` |  | A view of StageEntry (stage.h; same names where the two agree). It stays a view because its matched users treat 0xC8 as a raw pointer they retain and release by hand (actor_set_held_object) where StageEntry has an igRef that stage_entry_delete releases, 0xD4/0xD8 as arrays of eleven objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers (fold16). The functions that read none of those take StageEntry * (fold20). |
+| `UnkActor2` |  | A view of StageEntry (stage.h; same names where the two agree). It stays a view because its matched users treat 0xC8 as a raw pointer they retain and release by hand (actor_set_held_object) where StageEntry has an igRef that stage_entry_delete releases, 0xD4/0xD8 as arrays of eleven objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers. The functions that read none of those take StageEntry *. |
 | `UnkClipObj337` |  | The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. |
 | `UnkMatrixSource337` |  | What gives an actor scene's matrices when it keeps none itself (view). |
 | `UnkLightSet337` | 0x100 | (no comment yet) |
@@ -66,6 +66,7 @@ Game headers it includes:
 - [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`.
 - [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
+- [`game/scenegraph.h`](../../include/game/scenegraph.h): no types.
 
 ## Globals
 

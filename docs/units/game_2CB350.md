@@ -128,7 +128,7 @@ Listed in `jtbl_00415540`. Calls in other units [`entry_show`](game_337FF0.md#en
 
 `0x2CB780`, 1472 bytes, asm.
 
-Multi-step, read from the m2c draft only: with op[0] bit 7 clear it creates a stage entry for board entry n = op[0] & 0x7F (file op[2..3] of group op[1], kept in the board's word array at 0x8C), waits for it, links it to the board under id 0x64 + n (board_entry_link) and shows the board, hiding again the entries that were hidden; with bit 7 set it unlinks it (board_entry_unlink) and stops it.
+Multi-step (unverified: no matching body yet): with op[0] bit 7 clear it creates a stage entry for board entry n = op[0] & 0x7F (file op[2..3] of group op[1], kept in the board's word array at 0x8C), waits for it, links it to the board under id 0x64 + n (board_entry_link) and shows the board, hiding again the entries that were hidden; with bit 7 set it unlinks it (board_entry_unlink) and stops it.
 
 Listed in `jtbl_00415540`. Calls in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`node_visit_tree`](game_312140.md#node_visit_tree), [`func_003186D0`](game_317E20.md#func_003186d0) and 7 more.
 

@@ -96,7 +96,7 @@ The program's entry, the per-frame loop, the script interpreter, the battle mana
 | [game_337FF0](game_337FF0.md) | 64 | 36 / 15 / 13 | Stage actors' looks and the 2D image bank's setup: an actor's clip, parts, blending (igOverrideAttrSet with a blend function and a material), colour and alpha fades, lights taken from its scene, node ... |
 | [game_33D360](game_33D360.md) | 53 | 35 / 10 / 8 | The 2D image objects (Image2D, include/game/image2d.h) of the bank g_image2d_bank: each is loaded from an id as textured rectangles with CLUTs, has a pose, four colour slots, a draw level, flags and ... |
 | [game_36DCC0](game_36DCC0.md) | 16 | 11 / 5 / 0 | The camera's states: camera_set_state picks a mode or a per-frame handler for g_camera (the handlers below, one per state, ease it towards the board marker or run the debug camera), and the animated ... |
-| [game_36EB00](game_36EB00.md) | 48 | 24 / 24 / 0 | The 2D animation player (read17). |
+| [game_36EB00](game_36EB00.md) | 48 | 24 / 24 / 0 | The 2D animation player. An animation (an item of g_anim2d, loaded from a file of table 3) owns a list of resources (Anim2DRes): each is a file that becomes a g_layer2d unit (kind 0), an image object ... |
 | [game_373860](game_373860.md) | 64 | 46 / 9 / 9 | The animation side of g_anim2d, the 2D animations of game_36EB00: creating, copying and freeing its 32 animations, each frame's key stream, the instances keys act on, resource groups, sort keys and ... |
 | [game_3D4F40](game_3D4F40.md) | 32 | 27 / 0 / 5 | The game's particle module (docs/game-engine.md 3.5): the classes ParticleArray, ParticleTimer and ParticleInfo, registered with Alchemy's reflection system the way Alchemy registers its own classes ... |
 
