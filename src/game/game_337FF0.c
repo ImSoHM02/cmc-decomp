@@ -504,8 +504,11 @@ extern "C" void actor_reapply_state(UnkActor2 *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_reapply_state);
 #endif
 
-/* Called by script opcode script_op_4155F0_15; stops an animation (anim_stop_in_range); not read
- * yet. */
+/* Replaces the entry's own colour bytes 0x106-0x109 (the scale entry_chain_set_color applies) with
+ * the four bytes at `color`, keeping the colour they scale: the track's bytes 0x40-0x43 are divided
+ * by the old bytes and multiplied by the new ones (RGB over 255, alpha over 128), after their
+ * running animations are stopped (anim_stop_in_range); then the same for the next entry of the
+ * chain (0x128). script_op_4155F0_15 calls it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339770);
 
 extern "C" {

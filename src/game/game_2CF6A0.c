@@ -12,7 +12,8 @@
  * declared extern "C" below. */
 
 /* The four colour bytes an opcode passes by address to func_00377CB0 (entry_chain_set_color, the colour
- * change board_set_color uses) and func_00339770; their channel order is not read yet. */
+ * change board_set_color uses) and func_00339770; func_00339770 stores them in the entry's bytes
+ * 0x106-0x109, which scale the track's red, green, blue and alpha (0x40-0x43) in that order. */
 typedef struct ScriptColorArgs {
     /* 0x0 */ u8 a;
     /* 0x1 */ u8 b;
@@ -120,9 +121,9 @@ s32 script_op_stall_4155F0_14(void) {
 }
 
 #ifdef NON_MATCHING
-/* Passes the four colour bytes op[1..4] to func_00339770 on the stage entry of each actor op[0]
- * names; func_00339770 compares them with the entry's bytes 0x106-0x109 and stops animations, so
- * this probably sets the colour at once (not read yet). */
+/* Gives the stage entry of each actor op[0] names (0xFF: all 32; live, without flags 0x8000) the
+ * own colour op[1..4] (red, green, blue, alpha) through func_00339770, which rescales the shown
+ * colour to it at once. */
 s32 script_op_4155F0_15(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 code = op[0];
