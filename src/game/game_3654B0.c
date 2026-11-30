@@ -104,7 +104,7 @@ void camera_set_state(s32 a, s32 b);
 s32 camera_nodes_find(CamNodes *slots, CamNode *node);
 s32 func_00213E80(s32 anim);
 s32 node_descend_first_of_type(s32 object, igObject *meta);
-long node_tree_anim_duration(s32 object, long depth);
+s32 node_tree_anim_duration(s32 object, s32 depth);
 void *memset(void *dst, s32 value, u32 size);
 
 }
