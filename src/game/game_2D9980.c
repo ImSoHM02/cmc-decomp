@@ -604,7 +604,7 @@ s32 battle_fit_target_model(void) {
             size.z = scale;
             func_001DA270(&D_004FE8C0, &size);
             entry = g_stage->entries[actor->entry];
-            if (entry->unkB4) {
+            if (entry->model) {
                 if (actor_build_remap(entry, &time, 1) > 0) {
                     igMatrix44f matrix(D_004FE8C0);
                     entry_set_object_matrix(entry, NULL, &matrix);

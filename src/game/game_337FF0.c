@@ -805,7 +805,7 @@ extern "C" igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, i
 
         select->_matrixIndex = matrix;
         func_00214250(select, node);
-        func_002001D0(entry->unkB4->_appearance, select);
+        func_002001D0(entry->model->_appearance, select);
         return (igModelViewMatrixBoneSelect *)select;
     }
     return NULL;
