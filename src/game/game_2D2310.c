@@ -56,7 +56,7 @@ IntList *__dt__7IntListFv(void *list, s32 flags);
 void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 void xform_move_by(Actor *actor, igVec4f *pos, u16 time, s32 mode);
-void board_set_flags(Board *board, s32 arg1, s32 arg2);
+void board_set_flags(Board *board, s32 mask, s32 mode);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);

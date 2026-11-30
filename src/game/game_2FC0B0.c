@@ -85,12 +85,12 @@ s32 snd_voice_song_ramp_up(SndSong *volume);
 s32 snd_voice_song_ramp_down(SndSong *volume);
 s32 snd_rpc_call(u32 cmd, void *arg, s32 mode);
 void func_002FDCB0(s32 value);
-s32 snd_song_is_playing(s32 arg0, s32 arg1);
+s32 snd_song_is_playing(s32 group, s32 song);
 
 s32 snd_queue_command(s32 command);
 
 void snd_driver_song_stop(void);
-s32 snd_channel_play_scaled(s32 arg0, f32 volume, u8 pan, u16 delay);
+s32 snd_channel_play_scaled(s32 sound, f32 volume, u8 pan, u16 delay);
 
 void snd_buffer_free(void);
 void snd_buffer_alloc(void);
@@ -100,7 +100,7 @@ s32 snd_load_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg
 void snd_effect_on(void);
 void snd_effect_off(void);
 void snd_voice_song_stop(SndSong *volume);
-s32 snd_sound_stop(s32 arg0);
+s32 snd_sound_stop(s32 sound);
 
 void snd_channel_stop_all(void);
 

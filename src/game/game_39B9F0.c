@@ -139,7 +139,7 @@ void hit_area_load_actor(HitArea *area);
 void hit_area_store_actor(HitArea *area);
 HitAreaList *hit_area_list_clear(HitAreaList *list);
 HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
-void hit_grid_flood(HitGrid *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
+void hit_grid_flood(HitGrid *area, s32 x, s32 y, s32 depth, BoardCell *cells);
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 func_003A55B0(void);
 s32 script_op_markers_to_actor(void);
@@ -1618,7 +1618,7 @@ void entry_show(StageEntry *entry, s32 on);
 s32 entry_link_flags(void *link);
 StageEntry *entry_link_next(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
-s32 func_002AE8B0(StageEntry *entry, s32 arg1);
+s32 func_002AE8B0(StageEntry *entry, s32 data);
 s32 stage_entry_stop(Stage *stage, s32 slot);
 }
 #ifdef NON_MATCHING

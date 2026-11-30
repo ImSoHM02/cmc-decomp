@@ -146,12 +146,12 @@ extern s32 D_00441A30[];
 extern void *_Meta__15igLightStateSet;
 extern void *_Meta__10igLightSet;
 
-void track_apply_colors(void *arg0);
+void track_apply_colors(void *track);
 void node_visit_tree_exact_children(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
-s32 lightset_remove_light(EntryLightSet *set, s32 arg1);
+s32 lightset_remove_light(EntryLightSet *set, s32 index);
 s32 actor_set_clip(UnkActor2 *actor, s32 value);
-void actor_set_clip_by_index(UnkActor2 *arg0, s32 index);
+void actor_set_clip_by_index(UnkActor2 *actor, s32 index);
 s32 actor_clip_owner(StageEntry *actor);
 s32 actor_remap_index(StageEntry *actor, s32 value);
 s32 func_0033AFB0(StageEntry *actor);
@@ -366,7 +366,7 @@ extern "C" {
 s32 func_00214590(void *item, void *list);
 void entry_show(UnkActor2 *actor, s32 on);
 s32 actor_switch_clip(UnkActor2 *actor, s32 value);
-void shaderbuf_collect(ShaderBuffers *buffers, void *arg1);
+void shaderbuf_collect(ShaderBuffers *buffers, void *list);
 }
 
 /* Sets the actor's clip to `value` (actor_switch_clip) and passes it on down the chain at `next`:
@@ -420,11 +420,11 @@ s32 actor_set_clip(UnkActor2 *actor, s32 value) {
 }
 
 /* Sets the actor's clip to D_00441A30[index] (actor_set_clip), or to -1 for a negative index. */
-void actor_set_clip_by_index(UnkActor2 *arg0, s32 index) {
+void actor_set_clip_by_index(UnkActor2 *actor, s32 index) {
     if (index < 0) {
-        actor_set_clip(arg0, -1);
+        actor_set_clip(actor, -1);
     } else {
-        actor_set_clip(arg0, D_00441A30[index]);
+        actor_set_clip(actor, D_00441A30[index]);
     }
 }
 
@@ -864,7 +864,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_fade_diffuse);
 
 extern "C" {
 EntryLightSet *lightset_init(void *mem, void *arg1, igObject **objects);
-s32 lightset_set_light(EntryLightSet *set, s32 arg1, igVec4f *a, igVec4f *b, igVec4f *c);
+s32 lightset_set_light(EntryLightSet *set, s32 index, igVec4f *a, igVec4f *b, igVec4f *c);
 s32 anim_value_start(void *value, void *target, s32 frames, s32 kind, s32 mode);
 s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode);
 }

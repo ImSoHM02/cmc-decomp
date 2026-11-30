@@ -1216,7 +1216,7 @@ void msg_glyphs_show(GlyphSet *set, u8 on) {
 extern "C" {
 void xform_move_x_to(void *anim, s32 time, s32 mode, f32 target);
 void xform_move_y_to(void *anim, s32 time, s32 mode, f32 target);
-void anim_set_elapsed_at(void *anim, s32 arg1);
+void anim_set_elapsed_at(void *anim, s32 elapsed);
 s32 rand_n(s32 range);
 }
 /* Sets the unit's glyph grid animation: x from x + 12 less a tenth of the set's width over

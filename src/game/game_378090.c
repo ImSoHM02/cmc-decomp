@@ -94,7 +94,7 @@ extern s32 (*jtbl_004174A0[])(void);
 void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
-s32 snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
+s32 snd_channel_play_scaled(u16 sound, s32 pan, s32 delay, f32 volume);
 void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
@@ -117,7 +117,7 @@ s32 script_op_roll_chances(void);
 s32 script_op_turn_order_init(void);
 void *operator_new(u32 size);
 void battle_side_clear(u8 side);
-void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *arg3);
+void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *color);
 void battle_side_set_sound(u8 side, s32 i, s16 v);
 void battle_side_play_sound(u8 side, s32 i);
 void fogset_set_color(FogSet *fade, const FogColor *color, s32 frames, s32 mode);
@@ -777,7 +777,7 @@ s32 script_op_ring_set_cursor(void) {
 extern "C" s32 D_00504110;
 extern "C" s32 D_00504118;
 extern "C" u16 D_00486652;
-extern "C" void scene_light_fade(u8 arg0, u16 arg1);
+extern "C" void scene_light_fade(u8 bit, u16 time);
 extern "C" bool func_002A9B80(void);
 extern "C" {
 extern s32 D_00504120;

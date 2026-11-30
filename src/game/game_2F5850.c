@@ -36,7 +36,7 @@ s32 script_thread_find_same(ScriptThreads *obj, s32 id);
 s32 script_thread_find_free(ScriptThreads *obj, s32 a, s32 b);
 s32 rand_n(s32 range);
 void mem_print_pools(void);
-void func_002FDCB0(s32 arg0);
+void func_002FDCB0(s32 value);
 s32 snd_song_is_playing(u8 group, u8 song);
 s32 snd_queue_command(u32 command);
 s32 snd_queue_free(void);

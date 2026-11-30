@@ -93,7 +93,7 @@ void actor_add_exp(Actor *actor, s32 amount);
 void battle_card_remove(s32 index);
 void battle_item_free(s32 index);
 void battle_part_free(s32 index);
-s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3);
+s32 battle_card_add(s32 index, s32 id, s32 level, u8 exp);
 u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag);
 s32 actor_calc_base_stats(void); void actor_set_card(Actor *actor, s32 id, s32 mode);
 void xform_scale_to(void *entry, void *scale, s32 a2, s32 a3);
@@ -1518,9 +1518,9 @@ void battle_part_free(s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_part_free);
 #endif
 
-/* Fills battle card slot `index` when it is free: in use, card `id` at `level`, arg3 kept in byte
+/* Fills battle card slot `index` when it is free: in use, card `id` at `level`, `exp` kept in byte
  * 3, and an item record taken for it (battle_item_take) kept in byte 4. Returns `index`. */
-s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3) {
+s32 battle_card_add(s32 index, s32 id, s32 level, u8 exp) {
     if (!(g_battle_cards[(u8)index].flags & 1)) {
         BattleCard *card;
 
@@ -1528,10 +1528,10 @@ s32 battle_card_add(s32 index, s32 id, s32 level, u8 arg3) {
         card = &g_battle_state.cards[(u8)index];
         card->word.id = id;
         card->word.level = level;
-        g_battle_state.cards[(u8)index].exp = arg3;
+        g_battle_state.cards[(u8)index].exp = exp;
         card->word.flag4 = 0;
         card->word.unk6_5 = 0;
-        g_battle_state.cards[(u8)index].unk4 = battle_item_take(id, level, arg3, 1);
+        g_battle_state.cards[(u8)index].unk4 = battle_item_take(id, level, exp, 1);
     }
     return index;
 }

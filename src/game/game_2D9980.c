@@ -128,7 +128,7 @@ extern "C" {
 extern const UnkTime2D9 D_004158B8;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *m, igVec3f *scale);
-s32 actor_build_remap(StageEntry *entry, UnkTime2D9 *time, s32 arg2);
+s32 actor_build_remap(StageEntry *entry, UnkTime2D9 *time, s32 count);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
 extern "C" {

@@ -71,7 +71,7 @@ extern const s8 D_00424270[];
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
-s32 actor_resolve_code(s32 arg0, s32 arg1);
+s32 actor_resolve_code(s32 code, s32 start);
 UnkCardData *player_char_data_get(u8 card);
 s32 board_cell_tile_at(void *board, s32 x, s32 y);
 

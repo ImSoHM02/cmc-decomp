@@ -142,7 +142,7 @@ s32 clip_update(Clip *clip);
 s32 clip_unlock(Clip *clip);
 igObject *clip_object(Clip *clip, s32 index);
 igObjectRef refarray_get_owner(RefArray *refs);
-void datapump_info_move_tree(igObject *list, igObject *object, s32 arg2);
+void datapump_info_move_tree(igObject *list, igObject *object, s32 src);
 void clip_set_content(Clip *clip, igObject *object);
 void func_00333FB0(Clip *clip, igObjectRef *ref);
 igObjectRef *func_00335130(igObjectRef *ref);
@@ -194,7 +194,7 @@ igResult func_0015B640(igMemoryRefMetaField *field, igObject *object, u32 count,
 extern igMemoryRefMetaField *D_00473B30;
 extern igMemoryRefMetaField *D_00473B38;
 void track_play_cues(Track *track);
-s32 snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
+s32 snd_channel_play_scaled(u16 sound, s32 pan, s32 delay, f32 volume);
 void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed);
 void anim_start(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
 
@@ -1021,17 +1021,17 @@ extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
 }
 
 extern "C" {
-s32 clip_set_content_take_pumps(Clip *clip, igObject *object, s32 arg2);
+s32 clip_set_content_take_pumps(Clip *clip, igObject *object, s32 src);
 }
 
 /* Makes object the content of a clip that stage_start_clip_list builds from an object list: with a
- * data pump info (arg2) it first moves the pumps aimed at object's tree from that info into the one
+ * data pump info (`src`) it first moves the pumps aimed at object's tree from that info into the one
  * the clip's reference array owns (datapump_info_move_tree), then clears 0x00 and calls
  * clip_set_content. Returns 0. */
 #ifdef NON_MATCHING
-s32 clip_set_content_take_pumps(Clip *clip, igObject *object, s32 arg2) {
-    if (arg2 != 0) {
-        datapump_info_move_tree(refarray_get_owner(clip->refs)._ptr, object, arg2);
+s32 clip_set_content_take_pumps(Clip *clip, igObject *object, s32 src) {
+    if (src != 0) {
+        datapump_info_move_tree(refarray_get_owner(clip->refs)._ptr, object, src);
     }
     clip->ref00 = NULL;
     clip_set_content(clip, object);

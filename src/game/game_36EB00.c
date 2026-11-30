@@ -72,7 +72,7 @@ void func_0014F780(void *p);
 s32 image2d_texture_bytes(void *arg);
 void func_00340150(Image2DBank *bank, u16 handle);
 s32 layer2d_unit_free(Layer2D *bank, u16 handle);
-s32 layer2d_unit_create(Layer2D *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
+s32 layer2d_unit_create(Layer2D *bank, s32 handle, u32 *id, s32 data, u32 flags);
 s32 anim2d_texture_bytes(void *item, s32 arg1);
 void anim2d_mgr_free(Anim2DMgr *mgr, u16 handle);
 s32 file_queue_take_loaded(void *driver, FileReq *req, s32 remove);
@@ -85,7 +85,7 @@ s32 anim2d_res_acquire(Anim2DRes *sound, s32 checkOnly);
 s32 anim2d_res_texture_bytes(Anim2DRes *sound, s32 skipNested);
 void anim2d_res_clear(Anim2DRes *sound);
 void anim2d_res_release(Anim2DRes *sound);
-s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 arg2);
+s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 data);
 s32 anim2d_res_create_anim(Anim2DRes *sound, u32 *id, s32 arg2);
 void anim2d_res_request_load(Anim2DRes *sound, f32 priority);
 Anim2DGroup *__ct__11Anim2DGroupFv(Anim2DGroup *buf);
@@ -974,7 +974,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_res_release);
 /* Creates the resource's object from the loaded file `id` (data `arg2`): an image object of
  * g_image2d_bank (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and
  * 16 become create flags 2 and 4. Returns 1, or 0 when there is no free slot. */
-s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 arg2) {
+s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 data) {
     u32 flags = 0;
     s32 handle;
 
@@ -992,7 +992,7 @@ s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 arg2) {
         if (handle < 0) {
             return 0;
         }
-        image2d_load_or_copy(g_image2d_bank, handle, id, arg2, flags);
+        image2d_load_or_copy(g_image2d_bank, handle, id, data, flags);
         sound->kind = 1;
         sound->handle.index = handle;
     } else {
@@ -1006,7 +1006,7 @@ s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 arg2) {
         if (handle < 0) {
             return 0;
         }
-        if (layer2d_unit_create(g_layer2d, handle, id, arg2, flags)) {
+        if (layer2d_unit_create(g_layer2d, handle, id, data, flags)) {
             return 0;
         }
         sound->kind = 0;

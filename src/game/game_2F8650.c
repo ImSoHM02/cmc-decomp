@@ -15,7 +15,7 @@ extern "C" {
  * arguments and return a u8 from battle_find_free_obj. */
 s32 battle_find_free_obj(void);
 s32 script_resolve_ref(u8 ref);
-void script_set_ref(s32 arg0, u8 arg1);
+void script_set_ref(s32 arg, u8 slot);
 /* u16 `n` here: the original's declarations of msg_get disagreed (game_30A050 defines it with s32; game/message.h). */
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 

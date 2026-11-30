@@ -34,7 +34,7 @@ class igNode;
 igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, igNode *node, u8 id);
 s32 actor_part_detach(StageEntry *entry, igObject *effect);
 void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
-s32 actor_set_acted(Actor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
+s32 actor_set_acted(Actor *actor, s32 on); /* returns the flag it stores (game_38C400) */
 int rand(void);
 void *memset(void *dst, int c, u32 n);
 float sinf(float x);
@@ -46,7 +46,7 @@ void actor_place(Actor *actor);
 s32 actor_cell_index(Actor *actor);
 void entry_show(StageEntry *entry, u8 on);
 void xform_scale_to(Actor *actor, f32 *color, s32 time, s32 mode);
-s32 intlist_get(void *list, s32 arg1);
+s32 intlist_get(void *list, s32 index);
 s32 actor_clip_owner(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 record, s32, s32, s32, s32 flags);
 s32 stage_entry_stop_chain(Stage *stage, u16 entry);
