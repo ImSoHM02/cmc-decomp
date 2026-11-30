@@ -75,14 +75,14 @@ s32 layer2d_unit_free(Layer2D *bank, u16 handle);
 s32 layer2d_unit_create(Layer2D *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 anim2d_texture_bytes(void *item, s32 arg1);
 void anim2d_mgr_free(Anim2DMgr *mgr, u16 handle);
-s32 file_queue_take_loaded(void *driver, FileReq *req, s32 arg2);
+s32 file_queue_take_loaded(void *driver, FileReq *req, s32 remove);
 void func_003B9430(u8 *banks, s16 *bases);
 void func_003B9440(u8 *banks, s16 *bases);
 
 Anim2DRes *anim2d_res_construct(Anim2DRes *sound);
 Anim2DRes *anim2d_res_delete(Anim2DRes *sound, s32 flags);
-s32 anim2d_res_acquire(Anim2DRes *sound, s32 arg1);
-s32 anim2d_res_texture_bytes(Anim2DRes *sound, s32 arg1);
+s32 anim2d_res_acquire(Anim2DRes *sound, s32 checkOnly);
+s32 anim2d_res_texture_bytes(Anim2DRes *sound, s32 skipNested);
 void anim2d_res_clear(Anim2DRes *sound);
 void anim2d_res_release(Anim2DRes *sound);
 s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 arg2);
@@ -102,8 +102,8 @@ s32 anim2d_res_on_loaded_mark(FileReq *req);
 s32 file_queue_get_waiting(void *driver, UnkDriverInfo *info, s32 arg2);
 u32 anim2d_mgr_texture_bytes(Anim2DMgr *mgr);
 s32 anim2d_res_on_loaded_anim(FileReq *req);
-void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2);
-void anim2d_inst_set_sort_key(Anim2DInst *voice, s32 arg1);
+void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 record);
+void anim2d_inst_set_sort_key(Anim2DInst *voice, s32 key);
 void anim2d_inst_set_color_parent(Anim2DInst *voice, s32 value);
 s32 anim2d_inst_create_2d(Anim2DInst *voice, Anim2DRes *sound);
 s32 anim2d_inst_create_anim(Anim2DInst *voice, Anim2DRes *sound);
@@ -111,7 +111,7 @@ void image2d_get_corners(void *arg, f32 *out);
 void image2d_set_visible(void *arg, s32 on);
 void image2d_set_flags(void *arg, u32 mask, s32 on);
 void func_00373860(Anim2D *item, s32 on);
-void anim2d_set_sort_key(Anim2D *item, s32 arg1);
+void anim2d_set_sort_key(Anim2D *item, s32 key);
 void anim2d_set_flags(Anim2D *item, u32 mask, s32 on);
 void anim2d_start(Anim2D *item, u32 mask);
 void anim2d_inst_apply_key(Anim2DInst *voice, Anim2D *obj, u8 type, Anim2DKeyArg *arg, f32 value);
@@ -145,7 +145,7 @@ void xform_scale_y_to(void *obj, s32 time, s32 mode, f32 target);
 void xform_turn_to_angles_wrapped(void *obj, igVec4f *target, s32 time, s32 mode);
 void anim2d_link_insts(Anim2D *owner);
 void image2d_set_color(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
-void layer2d_model_prefix_textures(Layer2DModel *record, s32 arg1);
+void layer2d_model_prefix_textures(Layer2DModel *record, s32 wrap);
 
 void *operator_new(u32 size);
 Anim2DMgr *anim2d_mgr_init(Anim2DMgr *mgr);
@@ -853,9 +853,9 @@ Anim2DRes *anim2d_res_delete(Anim2DRes *sound, s32 flags) {
 /* Takes a use of the resource: when it has no object yet, finds its loaded file in the queue
  * g_file_queue (kinds 0 and 1 map the id through g_anim2d_res_tables/g_anim2d_res_bases, kind 2 through
  * g_anim2d_sub_tables/g_anim2d_sub_bases) and creates the object from it. Returns 0 while the file is not
- * loaded. With arg1 set it only checks (the request stays queued, the count is not raised). */
+ * loaded. With `checkOnly` set it only checks (the request stays queued, the count is not raised). */
 #ifdef NON_MATCHING
-s32 anim2d_res_acquire(Anim2DRes *sound, s32 arg1) {
+s32 anim2d_res_acquire(Anim2DRes *sound, s32 checkOnly) {
     FileReq req;
     u32 id0;
     u32 id1;
@@ -870,10 +870,10 @@ s32 anim2d_res_acquire(Anim2DRes *sound, s32 arg1) {
             req.table = g_anim2d_res_tables[(id >> 8) & 0xFF];
             req.index = (id & 0xFF) + g_anim2d_res_bases[(id >> 8) & 0xFF];
             req.owner = sound;
-            if (file_queue_take_loaded(g_file_queue, &req, !arg1) < 0) {
+            if (file_queue_take_loaded(g_file_queue, &req, !checkOnly) < 0) {
                 return 0;
             }
-            if (arg1) {
+            if (checkOnly) {
                 return 1;
             }
             id0 = (req.table << 16) | req.index;
@@ -884,10 +884,10 @@ s32 anim2d_res_acquire(Anim2DRes *sound, s32 arg1) {
             req.table = g_anim2d_sub_tables[(id >> 8) & 0xFF];
             req.index = (id & 0xFF) + g_anim2d_sub_bases[(id >> 8) & 0xFF];
             req.owner = sound;
-            if (file_queue_take_loaded(g_file_queue, &req, !arg1) < 0) {
+            if (file_queue_take_loaded(g_file_queue, &req, !checkOnly) < 0) {
                 return 0;
             }
-            if (arg1) {
+            if (checkOnly) {
                 return 1;
             }
             id1 = (req.table << 16) | req.index;
@@ -898,7 +898,7 @@ s32 anim2d_res_acquire(Anim2DRes *sound, s32 arg1) {
     if (sound->handle.index == 0xFFFF) {
         return 0;
     }
-    if (arg1) {
+    if (checkOnly) {
         return 1;
     }
     sound->count++;
@@ -909,8 +909,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_res_acquire);
 #endif
 
 /* Returns the texture bytes of the resource's object (0 when it has none): a unit's model
- * size, an image object's textures, a nested animation's total unless arg1 is set. */
-s32 anim2d_res_texture_bytes(Anim2DRes *sound, s32 arg1) {
+ * size, an image object's textures, a nested animation's total unless `skipNested` is set. */
+s32 anim2d_res_texture_bytes(Anim2DRes *sound, s32 skipNested) {
     u32 handle = sound->handle.index;
     Layer2DModel *rec;
 
@@ -924,7 +924,7 @@ s32 anim2d_res_texture_bytes(Anim2DRes *sound, s32 arg1) {
     case 1:
         return image2d_texture_bytes(&g_image2d_bank->entries[handle]);
     case 2:
-        if (arg1 == 0) {
+        if (skipNested == 0) {
             return anim2d_texture_bytes(g_anim2d->items[handle], 0);
         }
         break;
@@ -1103,7 +1103,7 @@ void anim2d_group_clear(Anim2DGroup *buf) {
 
 #ifdef NON_MATCHING
 /* Reads the voice's four channel values (rounded) into out[3], out[1], out[2], out[0]. */
-void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2) {
+void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 record) {
     f32 values[14];
     u32 handle;
 
@@ -1114,7 +1114,7 @@ void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2) {
     case 2:
         return;
     case 0:
-        if (arg2) {
+        if (record) {
             layer2d_unit_record_corners(g_layer2d->units[handle], (UnkLayerVec4 *)values);
         } else {
             layer2d_unit_get_corners(g_layer2d->units[handle], (UnkLayerVec4 *)values);
@@ -1138,19 +1138,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_inst_get_corners);
 /* Writes a sort key into the object of an active instance: the key field of its g_layer2d unit
  * (kind 0) or image2d entry (kind 1), or anim2d_set_sort_key on a nested animation (kind 2). */
 #ifdef NON_MATCHING
-void anim2d_inst_set_sort_key(Anim2DInst *voice, s32 arg1) {
+void anim2d_inst_set_sort_key(Anim2DInst *voice, s32 key) {
     u32 handle;
 
     if ((voice->flags & 1) && (handle = voice->index) != 0xFFFF) {
         switch (voice->kind) {
         case 0:
-            store_s32(&g_layer2d->units[handle]->key, arg1);
+            store_s32(&g_layer2d->units[handle]->key, key);
             break;
         case 1:
-            store_s32(&g_image2d_bank->entries[handle].key, arg1);
+            store_s32(&g_image2d_bank->entries[handle].key, key);
             break;
         case 2:
-            anim2d_set_sort_key(g_anim2d->items[handle], arg1);
+            anim2d_set_sort_key(g_anim2d->items[handle], key);
             break;
         }
     }

@@ -45,7 +45,7 @@ void actor_delete(void);
 void actor_place(Actor *actor);
 s32 actor_cell_index(Actor *actor);
 void entry_show(StageEntry *entry, u8 on);
-void xform_scale_to(Actor *actor, f32 *color, s32 arg2, s32 arg3);
+void xform_scale_to(Actor *actor, f32 *color, s32 time, s32 mode);
 s32 intlist_get(void *list, s32 arg1);
 s32 actor_clip_owner(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 record, s32, s32, s32, s32 flags);

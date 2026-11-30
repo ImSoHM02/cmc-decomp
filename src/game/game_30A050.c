@@ -1214,8 +1214,8 @@ void msg_glyphs_show(GlyphSet *set, u8 on) {
 
 #ifdef NON_MATCHING
 extern "C" {
-void xform_move_x_to(void *anim, s32 arg1, s32 arg2, f32 target);
-void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
+void xform_move_x_to(void *anim, s32 time, s32 mode, f32 target);
+void xform_move_y_to(void *anim, s32 time, s32 mode, f32 target);
 void anim_set_elapsed_at(void *anim, s32 arg1);
 s32 rand_n(s32 range);
 }

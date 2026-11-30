@@ -188,7 +188,7 @@ public:
     virtual bool vfunc208(int texture, igImage* image, int level); /* 0x208 */ /* hand */
     virtual int vfunc20C(); /* 0x20C */ /* hand */
     virtual igImage* vfunc210(int texture); /* 0x210 */ /* hand: the texture record's image reference at 0x30 */
-    virtual void setTextureWrap(int texture, int arg1, int arg2); /* 0x214 */ /* hand */
+    virtual void setTextureWrap(int texture, int wrapS, int wrapT); /* 0x214 */ /* hand */
     virtual void getTextureWrap(int texture, int* a, int* b); /* 0x218 */ /* hand */
     virtual void setTextureMinFilter(int texture, int on); /* 0x21C */ /* hand */
     virtual int getTextureMinFilter(int texture); /* 0x220 */ /* hand */

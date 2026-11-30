@@ -1296,7 +1296,7 @@ extern "C" {
 extern void *_Meta__14igSimpleShader;
 void *func_0014F490(u32 size, s32 arg1);
 s32 node_visit_tree(void *list, void *meta, void *callback, void *arg);
-void *scene_node_count(void *arg0, s32 *count);
+void *scene_node_count(void *node, s32 *count);
 igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 }
 

@@ -113,7 +113,7 @@ void sprite_record_init(SpriteRecord *rec, s32 u, s32 v, s32 w, s32 h, u16 id, s
                    s32 texH, s32 index, f32 px, f32 py);
 void sprite_record_get_corners(SpriteRecord *rec, UnkLayerVec4 *out, s32 alignX, s32 alignY);
 void *xform_move_to(Layer2DUnit *unit, UnkLayerVec4 *pos, s32 time, s32 mode);
-void xform_scale_to(Layer2DUnit *unit, UnkLayerVec4 *scale, s32 arg2, s32 arg3);
+void xform_scale_to(Layer2DUnit *unit, UnkLayerVec4 *scale, s32 time, s32 mode);
 s32 layer2d_unit_changed_self(Layer2DUnit *unit);
 void layer2d_unit_set_scale(Layer2DUnit *unit, s32 sx, s32 sy);
 void layer2d_text_remove(s32 index);
@@ -159,9 +159,9 @@ void func_001054E0(igObjectRef *ref);
 igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 arg2);
 void func_001B3E20(igPsx2VisualContext *context, igObject *object, igClut *clut);
 Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
-void image_copy_rect4(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
-void image_copy_rect8(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height);
-void layer2d_model_prefix_textures(Layer2DModel *model, s32 arg1);
+void image_copy_rect4(u8 *dst, s32 stride, s32, s32 x, s32 y, u8 *src, s32 width, s32 height);
+void image_copy_rect8(u8 *dst, s32 stride, s32, s32 x, s32 y, u8 *src, s32 width, s32 height);
+void layer2d_model_prefix_textures(Layer2DModel *model, s32 wrap);
 /* Registers `callback(anim, arg)` on the animation of the value at `value` (game_2AFC10). */
 void anim_set_callback(void *value, void (*callback)(UnkAnimRef *, Layer2DUnit *), Layer2DUnit *arg);
 void anim_stop_in_range(u32 start, u32 end);
@@ -200,8 +200,8 @@ igNode *scene_node_clear_bound(igNode *node);
 igNode *func_003186D0(igNode *node);
 igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 
-s32 scene_node_set_found(void *arg0, u8 *found);
-void *scene_node_count(void *arg0, s32 *count);
+s32 scene_node_set_found(void *, u8 *found);
+void *scene_node_count(void *node, s32 *count);
 s32 bitset_test(u8 *bits, u16 bit);
 igObjectRef *pool_slot_init(igObjectRef *slot);
 void *pool_set_get(PoolSet *set, s32 index);
@@ -431,16 +431,16 @@ igNode *func_003186D0(igNode *node) {
 
 /* A node walker's callback: sets `*found` and returns 0 (the stage script opcodes use it
  * to learn whether a walk met any node; what the 0 tells the walker is not known). */
-s32 scene_node_set_found(void *arg0, u8 *found) {
+s32 scene_node_set_found(void *, u8 *found) {
     *found = 1;
     return 0;
 }
 
 /* A node walker's callback: counts the nodes it is given and returns the node
  * (shaderbuf_collect sizes its shader buffers with it). */
-void *scene_node_count(void *arg0, s32 *count) {
+void *scene_node_count(void *node, s32 *count) {
     (*count)++;
-    return arg0;
+    return node;
 }
 
 /* A node walker's callback: hands every igSimpleShader to shaderbuf_add and counts it. */
@@ -827,7 +827,7 @@ void mem_set_resource_pool(igMemoryPool *pool) {
 #ifdef NON_MATCHING
 /* Copies a width x height block of 4-bit pixels (two per byte) from `src` to (x, y) of a page
  * `stride` pixels wide. */
-void image_copy_rect4(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height) {
+void image_copy_rect4(u8 *dst, s32 stride, s32, s32 x, s32 y, u8 *src, s32 width, s32 height) {
     s32 skip;
     s32 row;
     s32 i;
@@ -848,7 +848,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", image_copy_rect4);
 #ifdef NON_MATCHING
 /* Copies a width x height block of 8-bit pixels from `src` to (x, y) of a page `stride` pixels
  * wide. */
-void image_copy_rect8(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 width, s32 height) {
+void image_copy_rect8(u8 *dst, s32 stride, s32, s32 x, s32 y, u8 *src, s32 width, s32 height) {
     s32 row;
     s32 i;
 
@@ -1181,12 +1181,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", layer2d_model_delete);
 
 #ifdef NON_MATCHING
 /* Passes each of the model's textures to the renderer's visual context (slot 0x214). */
-void layer2d_model_prefix_textures(Layer2DModel *model, s32 arg1) {
+void layer2d_model_prefix_textures(Layer2DModel *model, s32 wrap) {
     igVisualContext *context = g_scene->context;
     s32 i;
 
     for (i = 0; i < model->textureCount; i++) {
-        context->setTextureWrap(model->textures[i], arg1, arg1);
+        context->setTextureWrap(model->textures[i], wrap, wrap);
     }
 }
 #else
@@ -1524,16 +1524,16 @@ void layer2d_unit_set_scale(Layer2DUnit *unit, s32 sx, s32 sy) {
 }
 
 /* Sets one of the unit's channels, or all four when `channel` is negative. */
-void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, ColorRGBA *color, s32 arg3, s32 arg4) {
+void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, ColorRGBA *color, s32 frames, s32 packed) {
     if (channel < 0) {
-        colornode4_set_color(unit->channels, color, arg3, arg4);
+        colornode4_set_color(unit->channels, color, frames, packed);
     } else {
-        colornode_set_color(&unit->channels[channel], color, arg3, arg4);
+        colornode_set_color(&unit->channels[channel], color, frames, packed);
     }
 }
 
 /* Sets the alpha of one channel's colour, or of all four when `channel` is negative. */
-void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4) {
+void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 frames, s32 packed) {
     if (channel < 0) {
         ColorRGBA colors[4];
         s32 i;
@@ -1545,7 +1545,7 @@ void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 arg3, 
             colors[i].a = unit->channels[i].color.a;
             colors[i].a = alpha;
         }
-        colornode4_set_colors(unit->channels, colors, arg3, arg4);
+        colornode4_set_colors(unit->channels, colors, frames, packed);
     } else {
         ColorRGBA color;
 
@@ -1554,7 +1554,7 @@ void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 arg3, 
         color.b = unit->channels[channel].color.b;
         color.a = unit->channels[channel].color.a;
         color.a = alpha;
-        colornode_set_color(&unit->channels[channel], &color, arg3, arg4);
+        colornode_set_color(&unit->channels[channel], &color, frames, packed);
     }
 }
 

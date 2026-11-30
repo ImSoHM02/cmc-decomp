@@ -29,7 +29,7 @@ s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count);
 s32 script_op_jump_unless_list_player(void);
 s32 script_op_call_if_defeats_any(void);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
-void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
+void xform_move_y_to(void *anim, s32 time, s32 mode, f32 target);
 s32 script_op_entry_to_actor(void);
 s32 actor_can_evolve(Actor *actor);
 s32 script_op_jump_if_can_evolve(void);

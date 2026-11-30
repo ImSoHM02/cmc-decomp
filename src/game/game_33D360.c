@@ -803,8 +803,8 @@ extern "C" void image2d_draw(Image2D *light) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void xform_move_x_to(Image2D *light, s32 arg1, s32 arg2, f32 target);
-extern "C" void xform_move_y_to(Image2D *light, s32 arg1, s32 arg2, f32 target);
+extern "C" void xform_move_x_to(Image2D *light, s32 time, s32 mode, f32 target);
+extern "C" void xform_move_y_to(Image2D *light, s32 time, s32 mode, f32 target);
 
 /* Runs the object's script (0xA4) while its frame wait (0xA0, counted down by g_frame_time) is
  * out. */

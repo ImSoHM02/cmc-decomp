@@ -236,7 +236,7 @@ void func_001DA850(igMatrix44f *m, igVec3f *axis, f32 angle);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_reset(Pose *pose);
 void xform_build_matrix(Pose *pose, igMatrix44f *out);
-void xform_scale_to(Pose *pose, f32 *color, s32 arg2, s32 arg3);
+void xform_scale_to(Pose *pose, f32 *color, s32 time, s32 mode);
 void *xform_move_to(Pose *pose, StageEntry *target, s32 time, s32 mode);
 igVec4f *xform_get_angles(Pose *pose);
 void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
