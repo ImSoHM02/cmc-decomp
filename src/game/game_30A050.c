@@ -373,7 +373,105 @@ INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030AC60);
  * 0x80 under 0x100 or 0xF0), with 0x7F, the glyph before a rise (script_op_cell_bonus_stat_diffs),
  * in front under 0x2000. When `mark` is not negative its byte follows every glyph (0xFF after the
  * sign glyph). The card and item list windows and script_op_points_panel call it with mark -1. */
+#ifdef NON_MATCHING
+void msg_buf_put_number_capped(MsgBuf *buf, s64 value, u16 flags, s32 mark) {
+    u8 digits[10] = {0};
+    s32 mode = flags;
+    s32 n = 0;
+    u8 width = flags;
+    s32 limit = 1;
+    s32 i;
+
+    for (i = 0; i < width; i++) {
+        limit *= 10;
+    }
+    if (value <= -limit || value >= limit) {
+        /* The sign glyph is chosen by the sign of the limit, not of the value, so it is always
+         * the rise glyph 0x7F. */
+        if (mode & 0x2000) {
+            if (limit < 0) {
+                buf->data[buf->writePos++] = 0x9B;
+                if (mark >= 0) {
+                    buf->data[buf->writePos++] = 0xFF;
+                }
+            }
+            if (limit > 0) {
+                buf->data[buf->writePos++] = 0x7F;
+                if (mark >= 0) {
+                    buf->data[buf->writePos++] = 0xFF;
+                }
+            }
+        }
+        for (i = 0; i < width; i++) {
+            if (flags & 0x800) {
+                buf->data[buf->writePos++] = 0x9B;
+                if (mark >= 0) {
+                    buf->data[buf->writePos++] = 0xFF;
+                }
+            } else {
+                buf->data[buf->writePos++] = 0x89;
+                if (mark >= 0) {
+                    buf->data[buf->writePos++] = mark;
+                }
+            }
+        }
+        return;
+    }
+    if (value == 0) {
+        digits[n++] = 0x80;
+    } else {
+        while (value != 0) {
+            s8 digit = (u64)value % 10;
+
+            digits[n++] = 0x80 + digit;
+            value = (u64)value / 10;
+        }
+    }
+    if (mode & 0x200) {
+        s32 count = 0;
+
+        for (n--; n >= 0; n--) {
+            buf->data[buf->writePos++] = digits[n];
+            if (mark >= 0) {
+                buf->data[buf->writePos++] = mark;
+            }
+            count++;
+        }
+        for (; count < width; count++) {
+            buf->data[buf->writePos++] = 0xF0;
+            if (mark >= 0) {
+                buf->data[buf->writePos++] = mark;
+            }
+        }
+        return;
+    }
+    if (mode & 0x2000) {
+        digits[n++] = 0x7F;
+    }
+    if (mode & 0x100) {
+        for (; n < width; n++) {
+            digits[n] = 0x80;
+        }
+    } else {
+        for (; n < width; n++) {
+            digits[n] = 0xF0;
+        }
+    }
+    for (i = width - 1; i >= 0; i--) {
+        u8 glyph = digits[i];
+
+        buf->data[buf->writePos++] = glyph;
+        if (mark >= 0 && glyph != 0x7F) {
+            buf->data[buf->writePos++] = mark;
+        }
+        if (mark >= 0 && glyph == 0x7F) {
+            buf->data[buf->writePos++] = 0xFF;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_buf_put_number_capped);
+#endif
 
 /* Reads 16 bits, low byte first, at the read position and returns them. */
 u16 msg_buf_get_u16(MsgBuf *buf) {
@@ -846,7 +944,117 @@ s32 msg_text_width(MsgWindow *win, u8 *p) {
 /* Returns the height of a laid-out text: the line-break glyph's height (code 0x1D) times each line's
  * largest glyph scale, summed up to the end code; the window's stream position, scales and mode
  * are put back at the end. msg_window_center_y centres the text with it. */
+#ifdef NON_MATCHING
+s32 msg_text_height(MsgWindow *win, u8 *p) {
+    s32 height;
+    u8 mode = win->mode;
+    f32 scale = win->glyphScale;
+    f32 lineScale = win->lineScale;
+    f32 size;
+    s32 lineHeight;
+    u32 raw;
+
+    win->buf.savedPos = win->buf.readPos;
+    height = 0;
+    msg_table_scale_glyphs(g_battle_mgr->msgs, win);
+    while (1) {
+        s32 c = *p;
+
+        if (c == 0) {
+            return height;
+        }
+        if (c < 0x10) {
+            p += 2;
+            continue;
+        }
+        if (c >= 0x20) {
+            p++;
+            continue;
+        }
+        switch (c) {
+        case 0x10:
+            p += 3;
+            break;
+        case 0x13:
+            p += 5;
+            break;
+        case 0x14:
+        case 0x17:
+            p += 14;
+            break;
+        case 0x18:
+            p += 4;
+            break;
+        case 0x1A:
+            p++;
+            win->buf.readPos++;
+            break;
+        case 0x1C:
+            if (win->mode != 0) {
+                win->glyphScale = 1.0f;
+                win->mode = 0;
+            } else {
+                msg_buf_get_u16(&win->buf);
+                raw = msg_buf_get_u16(&win->buf);
+                size = raw / 10.0f;
+                msg_buf_get_u16(&win->buf);
+                if (win->lineScale < size) {
+                    win->lineScale = size;
+                }
+            }
+            p++;
+            break;
+        case 0x1B:
+            if (win->mode != 0) {
+                win->glyphScale = 1.0f;
+                win->mode = 0;
+            } else {
+                msg_buf_get_u16(&win->buf);
+                msg_buf_get_u16(&win->buf);
+                msg_buf_get_u16(&win->buf);
+                msg_buf_get_u16(&win->buf);
+                raw = msg_buf_get_u16(&win->buf);
+                size = raw / 10.0f;
+                msg_buf_get_u16(&win->buf);
+                win->glyphScale = size;
+                win->mode = 2;
+                if (win->lineScale < size) {
+                    win->lineScale = size;
+                }
+            }
+            p++;
+            break;
+        case 0x16:
+            while ((p[1] << 8 | p[0]) == 0xFFFF) {
+                p++;
+            }
+            break;
+        case 0x1D:
+            p++;
+            lineHeight = g_battle_mgr->msgs->glyphSizes[(win->style & 1) != 0][0x1D][1];
+            size = win->lineScale - 1.0f;
+            win->lineScale = 1.0f;
+            height += (s32)(lineHeight + lineHeight * size);
+            break;
+        case 0x1E:
+        case 0x1F:
+            lineHeight = g_battle_mgr->msgs->glyphSizes[(win->style & 1) != 0][0x1D][1];
+            size = win->lineScale - 1.0f;
+            win->buf.readPos = win->buf.savedPos;
+            win->glyphScale = scale;
+            win->mode = mode;
+            win->lineScale = lineScale;
+            height += (s32)(lineHeight + lineHeight * size);
+            return height;
+        default:
+            p++;
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_text_height);
+#endif
 
 /* The length of a compiled line up to its end code, counting the end. The window's stream
  * position, scale and mode bits are saved first and put back at the end (nothing changes them

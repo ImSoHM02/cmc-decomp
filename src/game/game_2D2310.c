@@ -118,6 +118,8 @@ void entry_set_flags(StageEntry *entry, s32 arg1, s32 arg2);
 void entry_show(StageEntry *entry, s32 on);
 void func_0033BB80(StageEntry *entry);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
+void xform_move_from_to(void *obj, igVec3f *from, igVec3f *to, s32 time, s32 mode);
+igVec4f *board_point_at(igVec4f *out, igVec3f *pos);
 igVec4f *xform_get_angles(void *pose);
 void xform_turn_to_angles(void *pose, f32 *angles, s32 time, s32 mode);
 void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
@@ -1325,7 +1327,84 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_second_entry_sh
  * - Going up in less than the time, the actor first holds still (xform_move_to 0.01 higher, flag
  *   0x800000) for the rest of the time and then rises (flags | 0x802000), so it ends on time;
  *   otherwise it makes one move from where it is (xform_move_from_to). */
+#ifdef NON_MATCHING
+s32 script_op_actors_move_onto_board(void) {
+    u8 *op;
+    s32 code;
+    u16 time;
+    u32 flags;
+    s32 i;
+    u8 speed;
+
+    op = g_script_data.code + g_script_data.pos;
+    code = op[0];
+    speed = op[7];
+    time = op[2] << 8 | op[1];
+    flags = op[6] << 24 | op[5] << 16 | op[4] << 8 | op[3];
+
+    if (code == 0xFF) {
+        i = 0;
+    } else {
+        i = actor_resolve_code(code, 0);
+    }
+    while (i >= 0) {
+        Actor *actor;
+
+        actor = &g_board_actors[i];
+
+        if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
+            igVec4f ground;
+            igVec3f target;
+            f32 step;
+
+            board_point_at(&ground, (igVec3f *)&actor->cur.pos);
+            target.set(ground.x, ground.y, ground.z);
+            step = target.y - actor->cur.pos.y;
+            if (step <= -1.0f || step >= 1.0f) {
+                if (step != 1.25f && time != 0) {
+                    u16 moveTime;
+
+                    if (step < 0.0f) {
+                        step *= -1.0f;
+                    }
+                    moveTime = (s32)(time * (step / (1.25f * speed)));
+                    if (moveTime < time && target.y > actor->cur.pos.y) {
+                        igVec4f hold(actor->cur.pos.x, actor->cur.pos.y, actor->cur.pos.z, actor->cur.pos.w);
+                        igVec4f dest;
+
+                        hold.y += 0.01f;
+                        xform_move_to(actor, &hold, time - moveTime, flags | 0x800000);
+                        dest.set(target.x, target.y, target.z, 1.0f);
+                        xform_move_to(actor, &dest, moveTime, flags | 0x802000);
+                    } else {
+                        igVec3f from(*(igVec3f *)&actor->cur.pos);
+
+                        xform_move_from_to(actor, &from, &target, moveTime, flags);
+                    }
+                } else {
+                    igVec3f from(*(igVec3f *)&actor->cur.pos);
+
+                    xform_move_from_to(actor, &from, &target, time, flags);
+                }
+            }
+        }
+        i++;
+        if (code == 0xFF) {
+            if (i >= 32) {
+                break;
+            }
+        } else if (code >= 0x40 && code < 0x80) {
+            i = actor_find_by_owner(code - 0x40, i);
+        } else {
+            break;
+        }
+    }
+    g_script_data.pos += 8;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actors_move_onto_board);
+#endif
 
 /* Resets the player's card parts and item slots and gives the starting set (returns 1).
  * Two card lists come first from the battle manager's message table (msg_get group 9, messages 9

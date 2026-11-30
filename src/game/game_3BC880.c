@@ -2255,18 +2255,8 @@ s16 ai_hit_area_cell_score(BattleAI *ai, u8 index, u8 x, u8 z) {
 
     if (row < 0 || row >= 6 || x - 2 < 0 || x - 2 >= 6) {
         side = -1;
-    } else if (grid->cells[(z - 3) * 6 + x - 2] == 0) {
-        if (row < 3) {
-            side = 0;
-        } else {
-            side = 1;
-        }
     } else {
-        if (row < 3) {
-            side = 1;
-        } else {
-            side = 0;
-        }
+        side = grid->cells[(z - 3) * 6 + x - 2] == 0 ? (row < 3 ? 0 : 1) : (row < 3 ? 1 : 0);
     }
     score = 0;
     if (side >= 0) {

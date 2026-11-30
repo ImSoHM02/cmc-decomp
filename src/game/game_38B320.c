@@ -80,7 +80,13 @@ void sort_alloc(u16 count);
 void sort_add(u16 id, s32 key0, s32 key1, s32 key2);
 void sort_run(s32 a, s32 b, s32 c);
 void sort_read_u8(u8 *out);
+void sort_read_u16(u16 *out);
 void sort_free(void);
+void actor_set_card(ActorBase *actor, s32 id, s32 mode);
+u16 actor_card_price(Actor *actor);
+void *__ct__9ActorBaseFv(u8 *object);
+IntList *__ct__7IntListFv(void *list);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 
 }
 
@@ -361,7 +367,75 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_shop_card_list_sort);
  *   card; mode 8 the price and the card; 9-11 the stats 0x140, 0x14A, 0x14C and 12 and above 0x13E,
  *   each then the price and the card.
  * - The list position (D_004934D2, D_004934D4) resets. */
+#ifdef NON_MATCHING
+extern "C" s32 script_op_part_list_sort(void) {
+    u8 *op;
+    UnkTempActor temp;
+    Actor *actor;
+    s32 i;
+    u8 mode;
+
+    op = g_script_data.code + g_script_data.pos;
+    __ct__9ActorBaseFv((u8 *)&temp);
+    __ct__7IntListFv(temp.list);
+    actor = (Actor *)&temp;
+    if (op[0] == 0xFF) {
+        mode = 0;
+    } else {
+        mode = g_battle_mgr->menus[op[0]]->cursor;
+    }
+    actor->info = &temp.infoData;
+    sort_alloc(g_actor_set.menu.count);
+    for (i = 0; i < g_actor_set.menu.count; i++) {
+        s32 part;
+        s32 card;
+        BattlePart *rec;
+
+        part = g_part_list[i];
+        card = part / 5;
+        rec = &g_battle_state.parts[part];
+
+        actor->info->id = card;
+        actor->info->level = rec->unk0_8;
+        actor->info->exp = rec->unk0_1;
+        actor->info->owner = 0;
+        actor->info->bits10.bit3 = 0;
+        actor_set_card(actor, card, 1);
+        if (mode < 8) {
+            sort_add(part, 8 - (actor->element + 8 - mode) % 8, actor_card_price(actor), card);
+        } else {
+            switch (mode) {
+            case 8:
+                sort_add(part, actor_card_price(actor), card, 0);
+                break;
+            case 9:
+                sort_add(part, (u16)actor->cost, actor_card_price(actor), card);
+                break;
+            case 10:
+                sort_add(part, actor->unk14A, actor_card_price(actor), card);
+                break;
+            case 11:
+                sort_add(part, actor->unk14C, actor_card_price(actor), card);
+                break;
+            default:
+            case 12:
+                sort_add(part, actor->unk13E, actor_card_price(actor), card);
+                break;
+            }
+        }
+    }
+    g_actor_set.menu.index = 0;
+    g_actor_set.menu.unk04 = 0;
+    sort_run(1, 0, 0);
+    sort_read_u16(g_part_list);
+    sort_free();
+    g_script_data.pos++;
+    __dt__7IntListFv(temp.list, -1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", script_op_part_list_sort);
+#endif
 
 s32 script_op_nop_459650_35(void) {
     return 1;
