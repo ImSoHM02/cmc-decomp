@@ -168,7 +168,7 @@ void *image2d_slot_init(void *obj);
 }
 
 /* Applies a stage entry's tint, the RGBA bytes at 0x40 of its track 0xCC, in the draw pass
- * func_002ADD50 runs over the shown entries with a track:
+ * stage_entries_apply_tint runs over the shown entries with a track:
  * - actor_request_anim(-1), then track_apply_tint(track, 0xD4, whether there is no material
  *   attribute at 0xE0);
  * - when the tint's colour is not white (entry_tint_init first when 0x110 is unset), or when it is
@@ -179,7 +179,7 @@ void *image2d_slot_init(void *obj);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_apply_tint);
 
 /* Passes the entry's track (0xCC) to track_apply_colors. */
-extern "C" void func_00338600(StageEntry *actor) {
+extern "C" void entry_apply_colors(StageEntry *actor) {
     track_apply_colors(actor->track);
 }
 

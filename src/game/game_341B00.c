@@ -11,7 +11,7 @@
 /* Battle-screen file: an int list (0x341B00-intlist_get), then the handlers that fill the
  * battle screens' message buffers. func_00341DC0-msg_field_save_entry_details are the table g_msg_field_handlers,
  * which battle_obj_run_msg calls for message code 0x10 (byte 2 picks the handler) to append a
- * field's bytes; func_00343AF0 on are the first entries of g_battle_screen_ops, which script_op_battle_screen
+ * field's bytes; script_op_player0_name_box on are the first entries of g_battle_screen_ops, which script_op_battle_screen
  * calls by g_script_subop with a battle-screen slot's buffer, its text buffer and the
  * script operands. A buffer is a MsgBuf (game/message.h): a byte stream with a read
  * position at 0x00 and a write position at 0x04; msg_buf_put_u16 (a u16),
@@ -117,7 +117,7 @@ void battle_screen_put_actor_effect_text(MsgBuf *pkt, s32 arg1, Actor *rec);
 s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1);
 s32 script_op_framed_box(MsgBuf *pkt, s32 arg1, u8 *ops);
 s32 script_op_box(MsgBuf *pkt, s32, u8 *ops);
-s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text);
+s32 script_op_player0_name_box(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text);
 s32 func_00344110(MsgBuf *pkt);
 s32 script_op_opponent_name(MsgBuf *pkt, MsgBuf *text);
@@ -731,7 +731,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", msg_field_save_entry_details);
  * it grows with names wider than 0x74 pixels) with the name as its text, on the other side's turn a fixed box with
  * code 0x41. Returns 1. */
 #ifdef NON_MATCHING
-s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text) {
+s32 script_op_player0_name_box(MsgBuf *pkt, MsgBuf *text) {
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     s32 len;
@@ -759,7 +759,7 @@ s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343AF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_player0_name_box);
 #endif
 
 /* Screen op: the cursor index + 8. Returns 1, like every handler of g_battle_screen_ops. */

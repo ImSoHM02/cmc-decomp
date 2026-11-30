@@ -565,5 +565,6 @@ Other sections that name its functions (most functions first):
 
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 1 function
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function
 - [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets): 1 function

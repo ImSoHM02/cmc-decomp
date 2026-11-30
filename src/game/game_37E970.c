@@ -385,7 +385,7 @@ s32 script_op_stage_values_load(void) {
     for (side = 0; side < 2; side++) {
         min = 999;
         for (i = 0; i < 50; i++) {
-            if (g_battle_state_copies.cur[side]->items[i].present && !g_battle_state_copies.cur[side]->items[i].unk0_14) {
+            if (g_battle_state_copies.cur[side]->items[i].present && !g_battle_state_copies.cur[side]->items[i].outOfUse) {
                 actor->info->owner = side;
                 actor_set_level(actor, g_battle_state_copies.cur[side]->items[i].level);
                 actor->info->exp = g_battle_state_copies.cur[side]->items[i].unk2_4;

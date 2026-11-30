@@ -64,7 +64,7 @@ s32 script_op_selected_choice_element(MsgBuf *pkt);
 s32 script_op_side_part_counts(MsgBuf *pkt);
 s32 script_op_element_glyph_ring(MsgBuf *pkt);
 s32 script_op_settings_marks(MsgBuf *pkt);
-s32 func_003575E0(MsgBuf *pkt);
+s32 limits_menu_row_value_limit(MsgBuf *pkt);
 s32 script_op_ai_tuning_text(MsgBuf *pkt, MsgBuf *text);
 s32 func_00353C30(MsgBuf *pkt);
 s32 script_op_side_player_name(MsgBuf *pkt, MsgBuf *text);
@@ -75,8 +75,8 @@ s32 func_00356930(MsgBuf *pkt);
 s32 script_op_side_colour_name(MsgBuf *pkt, MsgBuf *text);
 void shop_put_cursor(MsgBuf *pkt, s32 which);
 void shop_put_arrows(MsgBuf *pkt, s32 which, s32 value);
-s32 func_00357730(MsgBuf *pkt);
-s32 func_00357840(MsgBuf *pkt);
+s32 limits_menu_row_points_bound(MsgBuf *pkt);
+s32 limits_menu_row_card_limit(MsgBuf *pkt);
 s32 func_00357950(MsgBuf *pkt);
 s32 func_00357BF0(MsgBuf *pkt);
 s32 func_00357C50(MsgBuf *pkt, MsgBuf *text);
@@ -574,7 +574,7 @@ extern "C" s32 script_op_slot_row_first_half(MsgBuf *pkt) {
                 pkt->data[pkt->writePos++] = 0;
                 pkt->data[pkt->writePos++] = code;
             }
-            if (item->unk0_14) {
+            if (item->outOfUse) {
                 pkt->data[pkt->writePos++] = 0x7F;
                 pkt->data[pkt->writePos++] = 0x7F;
                 pkt->data[pkt->writePos++] = 0x7F;
@@ -900,7 +900,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", shop_put_arrows);
 /* Row 0 of a four-row number menu (shop_put_cursor/shop_put_arrows): players[0].valueLimit (digits below 1000,
  * else flag 1; arrows between g_battle_state_copies.lowestValue and 1000), then 1 while another row is being edited, else 0.
  * Returns 1. */
-s32 func_003575E0(MsgBuf *pkt) {
+s32 limits_menu_row_value_limit(MsgBuf *pkt) {
     s32 value;
     shop_put_cursor(pkt, 0);
     value = g_battle_state.players[0].valueLimit;
@@ -929,8 +929,8 @@ s32 func_003575E0(MsgBuf *pkt) {
     return 1;
 }
 
-/* Row 1 of func_003575E0's menu: players[0].pointsBound (100 to 999). Returns 1. */
-s32 func_00357730(MsgBuf *pkt) {
+/* Row 1 of limits_menu_row_value_limit's menu: players[0].pointsBound (100 to 999). Returns 1. */
+s32 limits_menu_row_points_bound(MsgBuf *pkt) {
     shop_put_cursor(pkt, 1);
     msg_buf_put_number(pkt, 6, g_battle_state.players[0].pointsBound, 3);
     shop_put_arrows(pkt, 1, g_battle_state.players[0].pointsBound);
@@ -952,9 +952,9 @@ s32 func_00357730(MsgBuf *pkt) {
     return 1;
 }
 
-/* Row 2 of func_003575E0's menu: players[0].cardLimit (1 to the limit in D_0042416A by vars.unk149).
+/* Row 2 of limits_menu_row_value_limit's menu: players[0].cardLimit (1 to the limit in D_0042416A by vars.unk149).
  * Returns 1. */
-s32 func_00357840(MsgBuf *pkt) {
+s32 limits_menu_row_card_limit(MsgBuf *pkt) {
     shop_put_cursor(pkt, 2);
     msg_buf_put_number(pkt, 6, g_battle_state.players[0].cardLimit, 3);
     shop_put_arrows(pkt, 2, g_battle_state.players[0].cardLimit);
@@ -976,7 +976,7 @@ s32 func_00357840(MsgBuf *pkt) {
     return 1;
 }
 
-/* Row 3 of func_003575E0's menu: only the cursor and the 0/1 mark. Returns 1. */
+/* Row 3 of limits_menu_row_value_limit's menu: only the cursor and the 0/1 mark. Returns 1. */
 s32 func_00357950(MsgBuf *pkt) {
     shop_put_cursor(pkt, 3);
     if (g_actor_set.menu.values[2] == 1) {
@@ -1037,7 +1037,7 @@ s32 func_00357A50(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00357A50);
 #endif
 
-/* For func_003575E0's number menu: 0x20A when menu value 2 or 3 (the mode) is 1, else 0xFFF0. Returns 1. */
+/* For limits_menu_row_value_limit's number menu: 0x20A when menu value 2 or 3 (the mode) is 1, else 0xFFF0. Returns 1. */
 s32 func_00357BF0(MsgBuf *pkt) {
     if (g_actor_set.menu.values[2] == 1 || g_actor_set.menu.values[3] == 1) {
         msg_buf_put_u16(pkt, 0x20A);

@@ -49,8 +49,8 @@ s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void snd_channel_stop(s32 sound, u16 time);
 void snd_channel_stop_all(void);
 s32 func_002FF750(u32 sound, s32 a, u8 b, u8 c, u8 d, u16 e);
-void func_002FF8B0(void);
-void func_002FF910(void);
+void snd_buffer_alloc_reset(void);
+void snd_buffer_free_reset(void);
 s32 snd_voice_is_playing(void);
 s32 snd_voice_stop(void);
 void snd_emitter_add(u32 sound, f32 *pos, u8 a, u8 b, f32 near, f32 far);
@@ -62,11 +62,11 @@ s32 script_op_var_random(void); s32 script_op_var_count_bits(void); s32 script_o
 s32 script_op_var_read_mem(void); s32 script_op_mem_print_pools(void); s32 script_op_thread(void); s32 script_op_thread_start(void);
 s32 script_op_thread_end(void); s32 script_op_thread_set_value(void); s32 script_op_thread_wait_value(void); s32 script_op_thread_set_owner(void);
 s32 script_op_thread_wait_owner(void); s32 script_op_thread_end_owner(void); s32 script_op_thread_start_5D(void); s32 script_op_thread_start_5E(void);
-s32 script_op_jump_on_thread_same(void); s32 script_op_416040_10(void); s32 script_op_jump_on_thread(void); s32 func_002F6D40(void);
+s32 script_op_jump_on_thread_same(void); s32 script_op_thread_end_same_owner(void); s32 script_op_jump_on_thread(void); s32 func_002F6D40(void);
 s32 script_op_audio(void); s32 script_op_song_start(void); s32 script_op_song_volume_ramp(void); s32 script_op_416070_2(void);
-s32 script_op_416070_3(void); s32 script_op_sound_play(void); s32 script_op_sound_play_if_loaded(void); s32 script_op_sound_stop(void);
-s32 script_op_sound_stop_all(void); s32 script_op_416070_8(void); s32 script_op_416070_9(void); s32 script_op_voice_play(void);
-s32 script_op_416070_11(void); s32 script_op_voice_wait(void); s32 script_op_voice_cancel(void); s32 script_op_sound_queue_delay(void);
+s32 script_op_song_pause_stop(void); s32 script_op_sound_play(void); s32 script_op_sound_play_if_loaded(void); s32 script_op_sound_stop(void);
+s32 script_op_sound_stop_all(void); s32 script_op_snd_buffer_alloc_reset(void); s32 script_op_snd_buffer_free_reset(void); s32 script_op_voice_play(void);
+s32 script_op_voice_play_skippable(void); s32 script_op_voice_wait(void); s32 script_op_voice_cancel(void); s32 script_op_sound_queue_delay(void);
 s32 script_op_sound_queue_wait(void); s32 script_op_sound_queue_ramp_wait(void); s32 script_op_416070_17(void); s32 script_op_sound_play_at(void);
 s32 script_op_sound_emitter_add(void); s32 script_op_sound_emitter_remove(void); s32 script_op_channel_play(void); s32 script_op_channel_stop(void);
 s32 script_op_driver_song_status_wait(void); s32 script_op_voice_song_status_wait(void); s32 script_op_channel_free(void); s32 script_op_voice_song_select(void);
@@ -471,7 +471,7 @@ s32 script_op_thread(void) {
     s32 (*handlers[12])(void) = {
         script_op_thread_start, script_op_thread_end, script_op_thread_set_value, script_op_thread_wait_value,
         script_op_thread_set_owner, script_op_thread_wait_owner, script_op_thread_end_owner, script_op_thread_start_5D,
-        script_op_thread_start_5E, script_op_jump_on_thread_same, script_op_416040_10, script_op_jump_on_thread,
+        script_op_thread_start_5E, script_op_jump_on_thread_same, script_op_thread_end_same_owner, script_op_jump_on_thread,
     };
 
     return handlers[g_script_data.args[0]]();
@@ -606,7 +606,7 @@ s32 script_op_jump_on_thread_same(void) {
 
 /* When no other thread runs the same code as thread op[0], ends the first other live thread with
  * thread op[0]'s owner. */
-s32 script_op_416040_10(void) {
+s32 script_op_thread_end_same_owner(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     if (script_thread_find_same(g_script_threads, *op) < 0) {
@@ -749,7 +749,7 @@ s32 script_op_416070_2(void) {
  * 0x84 on the voice song or the driver song, by D_0049D6A8's song group); op[0] 1 queues 4 (stop).
  * The sub-command goes in bits 0-7 of the command word, but snd_cmd_song and snd_cmd_voice_song
  * read it from bits 8-15, which are 0 here, so the commands run case 0 (stereo off). */
-s32 script_op_416070_3(void) {
+s32 script_op_song_pause_stop(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
         if ((D_0049D6A8.songGroup < 0x80 && g_snd_voice_song->status == 0x84) ||
@@ -880,15 +880,15 @@ s32 script_op_sound_stop_all(void) {
     return 1;
 }
 
-/* Allocates the IOP buffer and clears the voice state (func_002FF8B0); returns 0x81. */
-s32 script_op_416070_8(void) {
-    func_002FF8B0();
+/* Allocates the IOP buffer and clears the voice state (snd_buffer_alloc_reset); returns 0x81. */
+s32 script_op_snd_buffer_alloc_reset(void) {
+    snd_buffer_alloc_reset();
     return 0x81;
 }
 
-/* Frees the IOP buffer and clears the voice floats (func_002FF910); returns 0x81. */
-s32 script_op_416070_9(void) {
-    func_002FF910();
+/* Frees the IOP buffer and clears the voice floats (snd_buffer_free_reset); returns 0x81. */
+s32 script_op_snd_buffer_free_reset(void) {
+    snd_buffer_free_reset();
     return 0x81;
 }
 
@@ -913,7 +913,7 @@ s32 script_op_voice_play(void) {
  * it sets D_0049D6A8's first voice word to 1 (script_op_voice_play sets 0). The word is read by
  * snd_cmd_voice_play's last step, which sends RPC 0x041A0000 when it is set; what that RPC does
  * on the IOP is not known. */
-s32 script_op_416070_11(void) {
+s32 script_op_voice_play_skippable(void) {
     u16 id = (g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos];
     s32 cmd;
 

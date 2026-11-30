@@ -589,7 +589,7 @@ extern "C" void *func_002A8B20(void *p) {
  *   (trackball_add_quats, then written back).
  * - Stick 1 (0x60) changes the distance at 0x5C, and the matrix is moved along z by it before it
  *   is copied out. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8B30);
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", view_input_update);
 
 /* Copies a matrix (func_001D9F90) and returns the destination. */
 extern "C" igMatrix44f *func_002A8D30(igMatrix44f *dst, const igMatrix44f *src) {
@@ -1085,7 +1085,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_systems_update);
 #endif
 
 #ifdef NON_MATCHING
-/* The attribute set func_002A9CD0 takes (Scene.attrSets[i], an igAttrSet): its child list at 0x1C, whose count is read. */
+/* The attribute set attr_set_cull_to_display_list takes (Scene.attrSets[i], an igAttrSet): its child list at 0x1C, whose count is read. */
 typedef struct UnkCountList2A {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ s32 count;
@@ -1111,7 +1111,7 @@ s32 fogset_detach_node(void *ref, igNode *node);
  * *out's contents, or makes it *out, then takes the set out from under them again.
  * game_draw_frame calls it for sets 0-9 and for set 10, each when its bit of unkF4 is set, with
  * attrSets[i] and attrs[i] and one display list for the frame. */
-extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal *traversal,
+extern "C" void attr_set_cull_to_display_list(void *arg0, UnkListNode2A *node, igCommonTraversal *traversal,
                               const igMatrix44f *viewMat, igDisplayListAttr **out) {
     igNode *root;
     igDisplayListAttr *list;
@@ -1133,17 +1133,17 @@ extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9CD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", attr_set_cull_to_display_list);
 #endif
 
 /* Main's per-frame draw, called after game_frame in main's loop.
  * - Scene setup: scene_rebuild_traversals, scene_apply_frame_state, the stage's first draw pass
- *   (func_002ADD50) and stage_lights_build_scene.
+ *   (stage_entries_apply_tint) and stage_lights_build_scene.
  * - The 2D and light passes: image2d_bank_draw_quads, scene_draw_light_lists, the g_anim2d and
  *   g_layer2d draws, image2d_bank_queue_draw and scene_lights_draw, then scene_draw_object_lists.
- * - The view step (func_002A8B30), then the camera nodes (camera_nodes_select, their projections,
- *   points and screen offsets) with the stage's other passes (func_002ADDE0, func_002ADE70,
- *   func_002A9CD0), stage_lights_enable_layer, scene_load_matrices and effect_list_update. The
+ * - The view step (view_input_update), then the camera nodes (camera_nodes_select, their projections,
+ *   points and screen offsets) with the stage's other passes (stage_entries_apply_colors, stage_entries_request_anim,
+ *   attr_set_cull_to_display_list), stage_lights_enable_layer, scene_load_matrices and effect_list_update. The
  *   order inside the camera-node part is not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_draw_frame);
 
@@ -1156,7 +1156,7 @@ void layer2d_step_model_phases(void *mgr);
 }
 /* Redraws the scene's commands for one light (every light for -1) when that light is on,
  * then puts the visual context's states back. */
-extern "C" void func_002AA4B0(Scene *scene, s32 light) {
+extern "C" void scene_draw_light_pass(Scene *scene, s32 light) {
     igMatrix44f matrix;
 
     if (light == -1 || ((1 << light) & scene->lightMask)) {

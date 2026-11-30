@@ -342,7 +342,7 @@ void fogset_apply(FogSet *fade) {
 }
 
 /* Hangs `node` under the fog's attribute set (the FogSet's first word, func_00214250) and
- * returns the set as the new root, or returns `node` when there is no set (func_002A9CD0). */
+ * returns the set as the new root, or returns `node` when there is no set (attr_set_cull_to_display_list). */
 s32 fogset_attach_node(s32 *ref, s32 node) {
     if (*ref != 0) {
         func_00214250((void *)*ref, node);
@@ -352,7 +352,7 @@ s32 fogset_attach_node(s32 *ref, s32 node) {
 }
 
 /* Takes the first child back out of the fog's attribute set (func_00214590) after the
- * traversal of func_002A9CD0 and returns it (0 when there is no set). */
+ * traversal of attr_set_cull_to_display_list and returns it (0 when there is no set). */
 s32 fogset_detach_node(s32 *ref) {
     s32 v = 0;
     if (*ref != 0) {
@@ -1154,7 +1154,7 @@ s32 battle_items_any_within_value_limit(void) {
         for (side = g_battle_player; side < g_battle_player + 1; side++) {
             found = 0;
             for (i = 0; i < 50; i++) {
-                if (g_battle_state_copies.cur[side]->items[i].present && !g_battle_state_copies.cur[side]->items[i].unk0_14) {
+                if (g_battle_state_copies.cur[side]->items[i].present && !g_battle_state_copies.cur[side]->items[i].outOfUse) {
                     actor->info->owner = side;
                     actor_set_level(actor, g_battle_state_copies.cur[side]->items[i].level);
                     actor->info->exp = g_battle_state_copies.cur[side]->items[i].unk2_4;
@@ -1175,7 +1175,7 @@ s32 battle_items_any_within_value_limit(void) {
         }
     } else {
         for (i = 0; i < 50; i++) {
-            if (g_battle_state.items[i].present && !g_battle_state.items[i].unk0_14) {
+            if (g_battle_state.items[i].present && !g_battle_state.items[i].outOfUse) {
                 actor->info->owner = player;
                 actor_set_level(actor, g_battle_state.items[i].level);
                 actor->info->bits10.bit3 = 0;

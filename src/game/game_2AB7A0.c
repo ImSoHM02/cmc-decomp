@@ -191,9 +191,9 @@ igRef<igActor> func_002AD8E0(Clip *clip);
 igRef<igActor> refarray_get_owner(RefArray *array);
 s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActor *list);
 s32 stage_entry_stop(Stage *stage, s32 slot);
-void func_002ADD50(Stage *stage);
-void func_002ADDE0(Stage *stage);
-void func_002ADE70(Stage *stage, s32 index);
+void stage_entries_apply_tint(Stage *stage);
+void stage_entries_apply_colors(Stage *stage);
+void stage_entries_request_anim(Stage *stage, s32 index);
 s32 stage_clips_loading(Stage *stage);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
@@ -205,7 +205,7 @@ void lightset_clear_anims(void *p);
 void stage_entry_init(StageEntry *entry);
 void scene_unlink(StageEntry *entry);
 void entry_apply_tint(StageEntry *entry);
-void func_00338600(StageEntry *entry);
+void entry_apply_colors(StageEntry *entry);
 void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 s32 actor_request_cancel(StageEntry *entry);
 void actor_request_anim(StageEntry *entry, s32 index);
@@ -1115,7 +1115,7 @@ s32 stage_entry_stop(Stage *stage, s32 slot) {
 
 /* A draw pass over the shown entries (flag 2, not 0x10000000) that have a track: entry_apply_tint
  * on each (game_draw_frame). */
-void func_002ADD50(Stage *stage) {
+void stage_entries_apply_tint(Stage *stage) {
     s32 i;
 
     for (i = 0; i < 256; i++) {
@@ -1127,21 +1127,21 @@ void func_002ADD50(Stage *stage) {
 }
 
 /* A draw pass over the entries scene_is_built accepts (not 0x10000000) that have a track:
- * func_00338600 on each (game_draw_frame). */
-void func_002ADDE0(Stage *stage) {
+ * entry_apply_colors on each (game_draw_frame). */
+void stage_entries_apply_colors(Stage *stage) {
     s32 i;
 
     for (i = 0; i < 256; i++) {
         StageEntry *entry = stage->entryAt(i);
         if (entry && scene_is_built(entry) && !(entry->flags & 0x10000000) && entry->track) {
-            func_00338600(entry);
+            entry_apply_colors(entry);
         }
     }
 }
 
 /* A draw pass over the entries scene_is_built accepts that have a track: actor_request_anim(entry,
  * index) on each (game_draw_frame). */
-void func_002ADE70(Stage *stage, s32 index) {
+void stage_entries_request_anim(Stage *stage, s32 index) {
     s32 i;
 
     for (i = 0; i < 256; i++) {

@@ -80,10 +80,10 @@ s32 script_op_points_reset(void);
 s32 script_op_exp_clear(void);
 s32 script_op_money_add_reward(void);
 s32 script_op_menu_actor_make_current(void);
-s32 script_op_424660_20(void);
+s32 script_op_actor_card_mark(void);
 s32 script_op_card_set_level(void);
 s32 script_op_actor_clear_effects(void);
-s32 script_op_424660_35(void);
+s32 script_op_actor_card_mark_first_side(void);
 s32 script_op_jump_if_pick_count_below_max(void);
 s32 script_op_card_store_level(void);
 s32 script_op_424660_28(void);
@@ -532,24 +532,24 @@ s32 script_op_menu_actor_make_current(void) {
 }
 
 /* Script opcode: clears flag4 in the card records of the first side's 16 actors and bit 14
- * (unk0_14) in all 50 item records, the two marks script_op_424660_20 sets one actor at a time;
+ * (unk0_14) in all 50 item records, the two marks script_op_actor_card_mark sets one actor at a time;
  * the actors' info bit 4 is left as it is. Returns 1. An item with bit 14 set is out of use:
  * script_op_item_list_toggle refuses to select it, script_op_battle_item_status draws it grey
  * (0x7F), battle_items_any_within_value_limit and script_op_stage_values_load skip it, and
  * battle_item_take clears it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_19);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_card_marks_clear_all);
 
 /* Script opcode: sets flag4 of the operand actor's card record and its info bit 4, and, for the
  * first side unless flag number 0x445 is 2, bit 14 of its item record, which takes that card out
- * of use (see script_op_424660_19). What flag4 and info bit 4 stand for is not known. */
-s32 script_op_424660_20(void) {
+ * of use (see script_op_card_marks_clear_all). What flag4 and info bit 4 stand for is not known. */
+s32 script_op_actor_card_mark(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     Actor *actor;
     g_battle_state.cards[index].word.flag4 = 1;
     actor = &g_board_actors[index];
     actor->info->bits10.bit4 = 1;
     if (flag_get_number(0x445, 2) != 2 && index < 16) {
-        g_battle_state.items[g_battle_state.cards[index].unk4].unk0_14 = 1;
+        g_battle_state.items[g_battle_state.cards[index].unk4].outOfUse = 1;
     }
     g_script_data.pos += 1;
     return 1;
@@ -563,7 +563,7 @@ s32 script_op_424660_20(void) {
  *   from that part record (copy + 0xF08); it is marked picked (byte 0x134 bit 1), the list holds
  *   only it, and g_menu_pick_count and g_menu_pick_max are both 1.
  * - Otherwise actors 17-31 lose their pick marks and those of owner 1 with info bit 4 set (the bit
- *   script_op_424660_20 sets; the AI skips such actors) are listed; g_menu_pick_count is 0 and
+ *   script_op_actor_card_mark sets; the AI skips such actors) are listed; g_menu_pick_count is 0 and
  *   g_menu_pick_max is g_battle_pick_max[battle number at g_battle_state + 0x149]. A listed actor gets
  *   owner 0, info bit 3 cleared and its card again from g_battle_state, then the list is sorted by
  *   the key D_004934ED (sort_alloc, sort_add, sort_run, sort_read_u8, sort_free) as
@@ -969,9 +969,9 @@ s32 script_op_nop_424660_34(void) {
     return 1;
 }
 
-/* Script opcode: as script_op_424660_20 (marks the actor's card) for a first-side actor only, the
+/* Script opcode: as script_op_actor_card_mark (marks the actor's card) for a first-side actor only, the
  * item bit only when flag number 0x445 is 0. */
-s32 script_op_424660_35(void) {
+s32 script_op_actor_card_mark_first_side(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     Actor *actor;
     if (index < 16) {
@@ -979,7 +979,7 @@ s32 script_op_424660_35(void) {
         actor = &g_board_actors[index];
         actor->info->bits10.bit4 = 1;
         if (flag_get_number(0x445, 2) == 0 && index < 16) {
-            g_battle_state.items[g_battle_state.cards[index].unk4].unk0_14 = 1;
+            g_battle_state.items[g_battle_state.cards[index].unk4].outOfUse = 1;
         }
     }
     g_script_data.pos += 1;

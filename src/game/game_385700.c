@@ -1380,7 +1380,7 @@ s32 script_op_menu_jump_if_empty(void) {
 s32 script_op_4594B0_72(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if (g_battle_state.items[g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10].present && g_battle_state.items[g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10].unk0_14) {
+    if (g_battle_state.items[g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10].present && g_battle_state.items[g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10].outOfUse) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {

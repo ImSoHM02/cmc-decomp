@@ -17,7 +17,7 @@ Data tables (jump tables, handler tables, vtables) that list its functions, larg
 - `jtbl_004410D0`: 50 functions, [`battle_script_begin`](#battle_script_begin) to [`script_op_nop_4410D0_49`](#script_op_nop_4410d0_49)
 - `g_script_ops`: 9 functions, [`script_op_pads`](#script_op_pads) to [`script_op_battle`](#script_op_battle)
 - `jtbl_00415DF0`: 3 functions, [`script_op_415DF0_0`](#script_op_415df0_0) to [`script_op_pads_set_flags`](#script_op_pads_set_flags)
-- `jtbl_00415E00`: [`script_op_vibrate_start`](#script_op_vibrate_start) and [`script_op_415E00_1`](#script_op_415e00_1)
+- `jtbl_00415E00`: [`script_op_vibrate_start`](#script_op_vibrate_start) and [`script_op_vibrate_start_wait`](#script_op_vibrate_start_wait)
 
 ## Types
 
@@ -98,7 +98,7 @@ Starts a vibration with pad_vibrate(&g_pads, slot, time, b), the time a frame co
 
 Listed in `jtbl_00415E00`. Calls in other units [`pad_vibrate`](game_2A7270.md#pad_vibrate).
 
-### `script_op_415E00_1`
+### `script_op_vibrate_start_wait`
 
 `0x2DFBE0`, 288 bytes, guarded (98.2%).
 

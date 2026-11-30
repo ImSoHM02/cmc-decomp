@@ -1942,7 +1942,7 @@ s32 script_op_item_list_toggle(void) {
         if (g_battle_state.players[side].valueLimit < total) {
             g_script_data.pos += (s16)((op[1] << 8) | op[0]);
             __dt__7IntListFv(list, -1);
-        } else if (item->unk0_14) {
+        } else if (item->outOfUse) {
             g_script_data.pos += (s16)((op[7] << 8) | op[6]);
             g_script_data.pos += 6;
             __dt__7IntListFv(list, -1);

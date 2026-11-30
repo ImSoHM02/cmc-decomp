@@ -253,13 +253,13 @@ igMetaEnum *getMetaEnum_IG_PARTICLE_EMITTER_TYPE(void) {
     return D_0050AA38;
 }
 
-/* ParticleInfo's vtable probe: builds a temporary ParticleInfo, destroys it with func_003D5830
+/* ParticleInfo's vtable probe: builds a temporary ParticleInfo, destroys it with __dt__11igSceneInfoFv
  * and returns its vtable pointer. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", instantiateVtable__12ParticleInfoFv);
 
 /* igSceneInfo's destructor, an out-of-line inline copy: releases the references at 0x3C, 0x1C,
  * 0x18 and 0x14, then destroys the igInfo and igNamedObject parts. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5830);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", __dt__11igSceneInfoFv);
 
 /* Queues ParticleInfo's registration (arkRegister__12ParticleInfoFv) with func_0015E780. */
 void registerClass__12ParticleInfoFv(void) {

@@ -1083,23 +1083,23 @@ extern "C" void func_00340610(void) {
 
 #ifdef NON_MATCHING
 /* ssExBlendFunctionAttr's 0x2C slot: igBlendFunctionAttr's own, clearing this unit's cached pointer. */
-extern "C" void func_00340630(ssExBlendFunctionAttr *self) {
+extern "C" void destruct__21ssExBlendFunctionAttrFv(ssExBlendFunctionAttr *self) {
     if (!func_0015D920(self->getMeta(), true)) {
         D_005032E8 = NULL;
     }
     self->igBlendFunctionAttr::destruct();
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340630);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", destruct__21ssExBlendFunctionAttrFv);
 #endif
 
 /* Returns the meta held at _Meta__21ssExBlendFunctionAttr (an ss* class's getMeta slot). */
-extern "C" void *func_00340680(void) {
+extern "C" void *getMeta__21ssExBlendFunctionAttrFv(void) {
     return _Meta__21ssExBlendFunctionAttr;
 }
 
 /* Passes slot 0x30 on to igObject's own (reset). */
-extern "C" void func_00340690(ssExBlendFunctionAttr *self, bool reset) {
+extern "C" void resetFields__21ssExBlendFunctionAttrFb(ssExBlendFunctionAttr *self, bool reset) {
     self->igObject::resetFields(reset);
 }
 
@@ -1107,12 +1107,12 @@ extern "C" void func_00340690(ssExBlendFunctionAttr *self, bool reset) {
 extern "C" {
 extern char D_00459190[];
 void func_001B8B80(void *attr, s32 arg);
-void func_003406A0(ssExBlendFunctionAttr *self, igVisualContext *context);
+void readFromContext__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *self, igVisualContext *context);
 }
 /* ssExBlendFunctionAttr's 0x60 slot: takes the context's blend source and destination, and
    finds the context's "igMultiTextureExt" extension (D_005032E8) on first use, then passes it
    to func_001B8B80 with 0. NonMatching: one argument-move pair and v0/v1; see docs/hard-functions.md */
-void func_003406A0(ssExBlendFunctionAttr *self, igVisualContext *context) {
+void readFromContext__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *self, igVisualContext *context) {
     self->setSrc(context->getBlendSrcMode());
     self->setDst(context->getBlendDestMode());
     if (D_005032E8 == NULL) {
@@ -1121,17 +1121,17 @@ void func_003406A0(ssExBlendFunctionAttr *self, igVisualContext *context) {
     func_001B8B80(D_005032E8, 0);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003406A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", readFromContext__21ssExBlendFunctionAttrFP15igVisualContext);
 #endif
 
 extern "C" {
 void func_001B8B80(void *attr, s32 arg);
 void func_001B8B90(void *attr, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context);
+void apply__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *self, igVisualContext *context);
 }
 /* ssExBlendFunctionAttr's 0x58 slot: sets the blend on the context, using the shared attr
    (D_005032E8) with the colour's alpha for the modes it handles itself. */
-void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context) {
+void apply__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *self, igVisualContext *context) {
     if (!self->_haveVertexColor) {
         if (self->_src == 0 && self->_dst == 3) {
             func_001B8B80(D_005032E8, 1);
@@ -1164,11 +1164,11 @@ void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context) {
 extern "C" {
 extern char D_004591B0[];
 extern void *D_005032F8;
-void func_00340950(ssBlendFunctionAttr *self, igVisualContext *context);
+void readFromContext__19ssBlendFunctionAttrFP15igVisualContext(ssBlendFunctionAttr *self, igVisualContext *context);
 }
 /* ssBlendFunctionAttr's 0x60 slot: as ssExBlendFunctionAttr's, with the alpha reset to 1.0
-   and its own extension pointer (D_005032F8). NonMatching: as func_003406A0. */
-void func_00340950(ssBlendFunctionAttr *self, igVisualContext *context) {
+   and its own extension pointer (D_005032F8). NonMatching: as readFromContext__21ssExBlendFunctionAttrFP15igVisualContext. */
+void readFromContext__19ssBlendFunctionAttrFP15igVisualContext(ssBlendFunctionAttr *self, igVisualContext *context) {
     self->setSrc(context->getBlendSrcMode());
     self->setDst(context->getBlendDestMode());
     self->_alpha = 1.0f;
@@ -1178,7 +1178,7 @@ void func_00340950(ssBlendFunctionAttr *self, igVisualContext *context) {
     func_001B8B80(D_005032F8, 0);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340950);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", readFromContext__19ssBlendFunctionAttrFP15igVisualContext);
 #endif
 
 #include "alchemy/ssBlendFunctionAttr.h"
@@ -1186,11 +1186,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340950);
 extern igMetaField *igMaterialAttr_k_diffuse;
 extern "C" {
 extern void *D_005032F8;
-void func_00340A10(ssBlendFunctionAttr *self, igVisualContext *context);
+void apply__19ssBlendFunctionAttrFP15igVisualContext(ssBlendFunctionAttr *self, igVisualContext *context);
 }
 /* ssBlendFunctionAttr's 0x58 slot: as ssExBlendFunctionAttr's, its alpha taken from the linked
    material's diffuse colour when there is one. */
-void func_00340A10(ssBlendFunctionAttr *self, igVisualContext *context) {
+void apply__19ssBlendFunctionAttrFP15igVisualContext(ssBlendFunctionAttr *self, igVisualContext *context) {
     if (!self->_haveVertexColor) {
         if (self->_src == 0 && self->_dst == 3) {
             func_001B8B80(D_005032F8, 1);
@@ -1221,6 +1221,6 @@ void func_00340A10(ssBlendFunctionAttr *self, igVisualContext *context) {
 }
 
 /* Returns the meta held at _Meta__19ssBlendFunctionAttr (an ss* class's getMeta slot). */
-extern "C" void *func_00340C10(void) {
+extern "C" void *getMeta__19ssBlendFunctionAttrFv(void) {
     return _Meta__19ssBlendFunctionAttr;
 }

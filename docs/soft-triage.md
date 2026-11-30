@@ -129,7 +129,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_camera_set_points` | a2 at `operator_new` | fine | A leftover register. |
 | `script_op_camera_anim_time`, `track_set_frame` | `__divdi3` arguments | fine | The game's shifts multiply by exactly 1000000000; a2 and a3 are the 60. |
 | `script_op_board_slots_move`, `battle_obj_bottom` | `f0 at return` | fine | Assembly read; `battle_obj_bottom` really returns the float. |
-| `script_op_415E00_1` | `f0 at return` | fine | Ours has the same `c.le.s` and branch. The `> 0.0f` that returns 0x81 is the game's. |
+| `script_op_vibrate_start_wait` | `f0 at return` | fine | Ours has the same `c.le.s` and branch. The `> 0.0f` that returns 0x81 is the game's. |
 | `script_op_actors_remove_all` | `f0 at return` | fine | Status 0x81 on both sides. |
 | `board_grid_resize` | stores through a walk | fine | Field copies, same offsets. |
 | `script_op_stage_flags_clear` | `and(0xff)` at an argument | fine | The game's `s1` is a `u8` too. |

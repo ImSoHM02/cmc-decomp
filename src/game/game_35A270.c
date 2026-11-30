@@ -3,7 +3,7 @@
 #include "game/battle.h"
 
 /* The last script command handlers of the table at g_battle_screen_ops (the run that ends here starts
- * at func_00343AF0; docs/units.md): two battle-screen text boxes and six that only return 1.
+ * at script_op_player0_name_box; docs/units.md): two battle-screen text boxes and six that only return 1.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */

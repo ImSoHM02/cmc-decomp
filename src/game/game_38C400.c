@@ -1559,7 +1559,7 @@ u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag) {
                 item->present = 1;
                 item->flag1 = flag;
                 item->id = id;
-                item->unk0_14 = 0;
+                item->outOfUse = 0;
                 item->level = level;
                 item->unk2_4 = value;
                 item->sub = battle_part_take(id, level, value, 1);
@@ -1576,7 +1576,7 @@ u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag) {
                 item->present = 1;
                 item->flag1 = flag;
                 item->id = id;
-                item->unk0_14 = 0;
+                item->outOfUse = 0;
                 item->level = level;
                 item->unk2_4 = value;
                 item->sub = battle_part_take(id, level, value, 1);

@@ -119,7 +119,7 @@ s32 script_thread_value_reached(ScriptThreads *threads, s32 i, s32 value);
 void script_thread_set_owner(ScriptThreads *threads, s32 i, u8 owner);
 s32 script_thread_find_free(ScriptThreads *threads, s32 i, s32 end);
 s32 script_op_actor_ring_place(void); s32 script_op_actor_ring_turn(void); s32 script_op_cursor_save(void); s32 script_op_cursor_restore(void);
-s32 script_op_4157B0_30(void); s32 script_op_actor_add_linked_entry(void); s32 script_op_4157B0_32(void); s32 script_op_4157B0_33(void);
+s32 script_op_player_read_leader(void); s32 script_op_actor_add_linked_entry(void); s32 script_op_4157B0_32(void); s32 script_op_actor_read_card_group(void);
 typedef struct UnkTime2D9 {
     f32 value;
 } UnkTime2D9;
@@ -139,7 +139,7 @@ s32 script_op_actor_assign_card(void); s32 script_op_4157B0_35(void); s32 script
 s32 script_op_actor_wait_track(void); s32 script_op_4157B0_39(void); s32 script_op_4157B0_40(void); s32 script_op_actor_copy_or_remove(void);
 s32 script_op_4157B0_42(void); s32 script_op_select_unplaced_card(void); s32 script_op_actor_place_on_cell(void);
 s32 script_op_menu_cell_from_leader(void); s32 script_op_actors_refresh_dim(void); s32 script_op_actors_fader(void); s32 script_op_actors_effect(void);
-s32 script_op_4157B0_49(void); s32 script_op_actor_clip_slot_set(void); s32 script_op_marked_actors_rotate_z(void); s32 script_op_cards_store_actor_levels(void);
+s32 script_op_actor_restore_read_card(void); s32 script_op_actor_clip_slot_set(void); s32 script_op_marked_actors_rotate_z(void); s32 script_op_cards_store_actor_levels(void);
 s32 script_op_4157B0_53(void); s32 script_op_actor_flag_set(void); s32 script_op_jump_if_leader_flag(void); s32 script_op_actor_card_restore(void);
 s32 script_op_actor_create_linked_pair(void); s32 script_op_actor_color(void); s32 script_op_actor_fade_color(void); s32 script_op_actor_fade_diffuse(void);
 s32 script_op_4158D8_2(void); s32 script_run(void); 
@@ -248,10 +248,10 @@ s32 script_op_cursor_restore(void) {
 }
 
 /* Registers 0-2 = 1, the leader's file id 0x400 + 8 * the turn player's unk13 + op[1], and the
- * player. script_op_4157B0_49 forms the leaders' id the same way with unk12 in place of op[1].
+ * player. script_op_actor_restore_read_card forms the leaders' id the same way with unk12 in place of op[1].
  * The registers are the (group, id, owner) that script_op_actor_add and
  * script_op_actors_spawn_from_file take when their own operands are all ones. */
-s32 script_op_4157B0_30(void) {
+s32 script_op_player_read_leader(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 player = g_battle_state.vars.side;
 
@@ -422,7 +422,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_32);
  * them: op[0], an id for its card (bit 3 cards 0x120 + 5 * the
  * record's low nibble + byte 0x11, card 0x115 0x180 + the nibble, else the card id; for the attacker
  * under flag 0x43A or with op[0] == 10 the id from D_00504090/file_entry_check_small) and its owner. */
-s32 script_op_4157B0_33(void) {
+s32 script_op_actor_read_card_group(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i = actor_resolve_code(op[1], 0);
     CardData *record;
@@ -661,7 +661,7 @@ s32 script_op_4157B0_39(void) {
 }
 
 /* Fills registers 0-2 with 1, 0x190 + the turn player's stat unk13, and the player (the group, id and
- * owner script_op_actor_add reads; see script_op_4157B0_30). Takes no operands. */
+ * owner script_op_actor_add reads; see script_op_player_read_leader). Takes no operands. */
 s32 script_op_4157B0_40(void) {
     u8 player;
 
@@ -939,7 +939,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actors_effect);
  * script_op_actor_card_restore fills them (card restored, actor_card_variant_id
  * or actor_element_variant_id by the D_0041AB90 record's bit), with a stat-based value for the leaders 0 and
  * 0x10 instead. */
-s32 script_op_4157B0_49(void) {
+s32 script_op_actor_restore_read_card(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 id = actor_resolve_code(op[0], 0);
     Actor *actor = &g_board_actors[id];
@@ -984,7 +984,7 @@ s32 script_op_4157B0_49(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_49);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_restore_read_card);
 #endif
 
 /* Calls actor_clip_slot_set on actor op[0]'s attachment slot op[1] with the clip of a stage entry from

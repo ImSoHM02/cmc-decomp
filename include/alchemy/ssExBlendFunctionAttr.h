@@ -8,8 +8,8 @@
 /* ssExBlendFunctionAttr: meta 0x00503320, size 0x28, registered by arkRegister__21ssExBlendFunctionAttrFv.
    vtable 0x0046E2F0 (31 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
-     0x2C: func_00340630  0x30: func_00340690  0x50: func_00340680  0x58: func_00340760
-     0x60: func_003406A0  0x80: func_00340610
+     0x2C: destruct__21ssExBlendFunctionAttrFv  0x30: resetFields__21ssExBlendFunctionAttrFb  0x50: getMeta__21ssExBlendFunctionAttrFv  0x58: apply__21ssExBlendFunctionAttrFP15igVisualContext
+     0x60: readFromContext__21ssExBlendFunctionAttrFP15igVisualContext  0x80: func_00340610
 */
 class ssExBlendFunctionAttr : public igBlendFunctionAttr {
 public:

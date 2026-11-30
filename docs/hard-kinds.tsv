@@ -95,7 +95,7 @@ game/game_373860 (cdraft9)	anim2d_step_groups	unknown		107
 game/game_3BC880 (cdraft9)	ai_select_actors	colour		108
 game/game_385700	script_op_jump_on_play_hours,script_op_actor_set_count_jump	compiler	24	109
 game/game_385700	script_op_jump_if_side_under_half,script_op_jump_if_side_room,script_op_parts_list_free,script_op_jump_if_no_slotted_part,script_op_parts_count_by_element,script_op_shop_sell_marked,script_op_4594B0_62,script_op_actors_save_layout	compiler	33b	110
-game/game_2D9980	script_op_4157B0_49	compiler	24	111
+game/game_2D9980	script_op_actor_restore_read_card	compiler	24	111
 game/game_2D9980	script_op_actor_place_on_cell,script_op_marked_actors_rotate_z,script_op_actors_effect,script_op_actor_copy_or_remove,script_op_4157B0_35	compiler	7	112
 game/game_2D9980	script_op_4157B0_32,script_op_4157B0_53	struct		113
 alchemy (6 units, twins1, alch4)	instantiateVtable	type		114
@@ -187,7 +187,7 @@ game/game_317E20	flag_clear	type		199
 game/game_2A7270	scene_sprite_delete	struct		200
 game/game_2A7270	func_002AA810	struct		201
 game/game_2AFC10	file_load_done	struct		202
-game/game_33D360	func_00340630	sched		203
+game/game_33D360	destruct__21ssExBlendFunctionAttrFv	sched		203
 game/game_373860	actor_cell_index	colour		204
 game/game_2B2C00	prev_power_of_two	struct		205
 game/game_2B2C00	camera_node_orbit	sched		206
@@ -225,7 +225,7 @@ game/game_341B00	intnode_delete_tail	struct		237
 game/game_341B00	intlist_append,intlist_get	struct		238
 game/game_341B00	func_00342C40	sched		239
 game/game_341B00	func_00342ED0	struct		240
-game/game_341B00	func_00343AF0	compiler		241
+game/game_341B00	script_op_player0_name_box	compiler		241
 alchemy/alchemy_18D5C0	readPad__16igPsx2ControllerFP18igInterfaceManager	colour		242
 game/game_32B1C0	actor_effect_add,actor_effect_remove	colour		243
 game/game_32B1C0	battle_attack_settle	compiler	24	244
@@ -343,7 +343,7 @@ game/game_312140	datapump_info_get_duration	colour		355
 game/game_2D2310	script_op_battle_cards_from_items	compiler	16	356
 game/game_312140	vtx_write_points_2d,vtx_write_points	sched		357
 game/game_30A050	msg_line_length	struct		358
-game/game_2DF9B0	script_op_415E00_1	compiler		359
+game/game_2DF9B0	script_op_vibrate_start_wait	compiler		359
 game/game_2DF9B0	script_op_wait_or_button	colour		360
 game/game_2DF9B0	script_op_jump_on_turn	struct		361
 game/game_2DF9B0	script_op_jump_if_attack_actor	slot		362
@@ -810,7 +810,7 @@ game/game_337FF0	camera_node_project	type		823
 game/game_337FF0	shaderbuf_collect	slot		824
 game/game_337FF0	image_rect_is_empty	sched		825
 game/game_337FF0	shaderbuf_restore_transparent	compiler	3	826
-game/game_33D360	func_003406A0,func_00340950	sched		827
+game/game_33D360	readFromContext__21ssExBlendFunctionAttrFP15igVisualContext,readFromContext__19ssBlendFunctionAttrFP15igVisualContext	sched		827
 game/game_3A63C0	script_op_board_grid1_build	type		828
 game/game_2C3500	script_op_marker_to_attacker	sched		829
 game/game_30A050	msg_text_height	struct		830
@@ -1039,7 +1039,7 @@ game/game_33D360	image2d_bank_draw_quads	colour		1062
 game/game_2B2C00	anim_node_wrap_angle	struct		1063
 game/game_3B8680	movie_ipu_feed	sched		1064
 game/game_37E970	script_op_item_marks_rebuild	compiler	16	1065
-game/game_2A7270	func_002A9CD0	colour		1066
+game/game_2A7270	attr_set_cull_to_display_list	colour		1066
 game/game_2A7270	trackball_update	sched		1067
 game/game_385700	script_op_jump_on_slot_card_count	compiler	9	1068
 game/game_385700	script_op_jump_on_part_count	compiler	9	1069

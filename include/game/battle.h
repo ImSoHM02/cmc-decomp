@@ -100,7 +100,7 @@ typedef struct UnkBattleAIParams {
 /* The 16-bit word at 0x6 of a BattleCard: the card's level and id. */
 typedef struct BattleCardWord {
     u16 level : 4; /* copied to the actor's level (script_op_card_set_level) */
-    u16 flag4 : 1; /* set by script_op_424660_20 */
+    u16 flag4 : 1; /* set by script_op_actor_card_mark */
     u16 unk6_5 : 1;
     u16 id : 9;
     u16 unk6_15 : 1;
@@ -123,7 +123,7 @@ typedef struct BattleItem {
     /* 0x0 */ u16 flag1 : 1;
     /* 0x0 */ u16 sub : 3;
     /* 0x0 */ u16 id : 9;
-    /* 0x0 */ u16 unk0_14 : 1; /* set: the item is out of use (not selectable, drawn grey, left out of the value-limit checks) */
+    /* 0x0 */ u16 outOfUse : 1; /* set: the item is out of use (not selectable, drawn grey, left out of the value-limit checks) */
     /* 0x0 */ u16 unk0_15 : 1;
     /* 0x2 */ u16 level : 4;
     /* 0x2 */ u16 unk2_4 : 8; /* bits 1-7 of the part record (script_op_slot_put_part) */

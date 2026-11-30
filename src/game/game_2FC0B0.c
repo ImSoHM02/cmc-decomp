@@ -132,8 +132,8 @@ s32 snd_update(void);
 s32 snd_queue_free(void);
 s32 snd_queue_dispatch(void);
 s32 snd_sound_stop_all(void);
-s32 func_002FF8B0(void);
-s32 func_002FF910(void);
+s32 snd_buffer_alloc_reset(void);
+s32 snd_buffer_free_reset(void);
 s32 snd_voice_is_playing(void);
 s32 func_002FF9E0(void);
 s32 snd_voice_stop(void);
@@ -1074,7 +1074,7 @@ s32 func_002FF750(s32 sound, u8 time, u8 volume, u8 pan, u16 delay, u16 handle) 
 
 /* Allocates the 0x50000-byte IOP buffer g_snd_buffer if there is none and clears D_0049D6A8's two
  * words and two floats. Returns 1. */
-s32 func_002FF8B0(void) {
+s32 snd_buffer_alloc_reset(void) {
     if (g_snd_buffer == NULL) {
         g_snd_buffer = SifAllocIopHeap(0x50000);
     }
@@ -1086,7 +1086,7 @@ s32 func_002FF8B0(void) {
 }
 
 /* Frees the IOP buffer g_snd_buffer if there is one and clears D_0049D6A8's two floats. Returns 1. */
-s32 func_002FF910(void) {
+s32 snd_buffer_free_reset(void) {
     if (g_snd_buffer != NULL) {
         func_00289DA8(g_snd_buffer);
         g_snd_buffer = NULL;

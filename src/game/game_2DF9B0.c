@@ -43,7 +43,7 @@ void actor_remove(u8 slot);
 bool actor_is_idle(Actor *actor);
 void actor_fade_alpha(Actor *actor, s32 a, s32 b, s32 c, s32 d);
 s32 script_op_pads(void); s32 script_op_415DF0_0(void); s32 script_op_415DF0_1(void); s32 script_op_pads_set_flags(void);
-s32 script_op_vibrate(void); s32 script_op_vibrate_start(void); s32 script_op_415E00_1(void); s32 script_op_jump_if_held(void);
+s32 script_op_vibrate(void); s32 script_op_vibrate_start(void); s32 script_op_vibrate_start_wait(void); s32 script_op_jump_if_held(void);
 s32 script_op_jump_if_pressed(void); s32 script_op_wait(void); s32 script_op_wait_button(void); s32 script_op_wait_or_button(void);
 s32 script_op_quit(void); s32 script_op_battle(void); s32 battle_script_begin(void); s32 battle_script_end_turn(void);
 s32 script_op_next_player(void); s32 script_op_jump_on_turn(void); s32 script_op_jump_if_attack_actor(void); s32 script_op_jump_if_attack_pair(void);
@@ -118,7 +118,7 @@ s32 script_op_vibrate_start(void) {
 /* Starts a vibration like script_op_vibrate_start with its time also in g_script_wait (when that is 0), counts
  * the timer down once and returns 0x81 (timer cleared) while time is left, else 0x80: it does not wait the time out. */
 #ifdef NON_MATCHING
-s32 script_op_415E00_1(void) {
+s32 script_op_vibrate_start_wait(void) {
     if (g_script_data.timer2 == 0.0f) {
         g_script_data.timer2 = Script_frameTime(g_script_data.args[1]);
         pad_vibrate(&g_pads, g_script_data.args[2], g_script_data.timer2, g_script_data.args[3]);
@@ -134,7 +134,7 @@ s32 script_op_415E00_1(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_415E00_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_vibrate_start_wait);
 #endif
 
 /* Jumps through the 2-byte table after the opcode (script_jump_table(0, 3)) while any button of a
