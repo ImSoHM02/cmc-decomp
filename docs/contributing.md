@@ -131,7 +131,7 @@ Checked by: lint (checksums, once the `UPSTREAM` files exist), review.
 - unit-local view types for a class nobody has recovered (an `Unk...` struct over the fields one unit uses), named for the class once it is known; also counted under S11;
 - `config/gate_known.txt` entries: a checker finding on a guarded body that has been reviewed as the same value, for an open compiler difference. The lane proposes the entry with its reason and a written equivalence argument, and the orchestrator reviews it at the merge. A draft whose names and loops are still unsettled gets no entry. A fingerprint may be refreshed only when the finding is unchanged but for renumbered `@NNN` literal labels.
 
-Another spelling of the same address (`&s.a + 2` for `&s.c`) is not listed here: this project accepts it as ordinary C.
+- another spelling of the same address or member (`&s.a + 2` for `&s.c`, a cast view of an object at a member's address), where the target's base register or relocation shows it (version 2; uses committed before 2026-12-01 are counted until each has its row or a member spelling).
 
 **S19 Original-code stand-ins**: not adopted. The owner has not approved a stand-in policy, so no function links the original's code in place of its C.
 
@@ -145,13 +145,12 @@ These need no row and are not counted. Most of the levers in `docs/matching-note
 - `(v >> 16) & 0xFF` before a byte store; a narrowing the target shows with an instruction;
 - a narrowing cast inside a call argument on a wider value;
 - declared types chosen from codegen evidence (`int` against `long`, or 64-bit and 128-bit types, when the compiler treats them differently);
-- another spelling of the same address (`&s.a + 2` for `&s.c`);
 - library code written for N items with N = 1;
 - C99 compound literals.
 
 ### Rulings and the standards version
 
-Standards version: **1** (2026-12-01).
+Standards version: **2** (2026-12-01: another spelling of the same address moved from ordinary C to S18).
 
 - The orchestrator rules on every new construct and every retirement. Each ruling gets a dated line in "Rulings" at the end of this file, with its rule and reason, and the affected `hard-functions.md` rows cite it. A ruling that changes what a rule refuses, counts or accepts bumps the version here.
 - A lane works under the version its brief names. A ruling made while it runs is applied at its merge.
