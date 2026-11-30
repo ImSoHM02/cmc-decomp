@@ -1096,14 +1096,13 @@ extern "C" s32 script_op_actors_attach_to_entry_nodes(void) {
         g_script_data.step++;
         break;
     case 1: {
+        u32 i;
         u8 slot = op[g_script_data.regs[0].w];
 
         if (slot != 0xFF) {
             if (g_board->entrySlots[slot] >= 0) {
-                u32 i = g_script_data.regs[1].w;
-
-                if (i < 32) {
-                    for (; i < g_script_data.regs[1].w + 4; i++) {
+                if (g_script_data.regs[1].w < 32U) {
+                    for (i = g_script_data.regs[1].w; i < g_script_data.regs[1].w + 4; i++) {
                         Actor *actor = &g_board_actors[i];
                         StageEntry *entry;
                         StageEntry *follower;

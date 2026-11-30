@@ -9275,6 +9275,14 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - msg_buf_put_number_capped (game_30A050): three tries and a declsweep, 117 diff (colour), equiv WARN on the last loop's guard; not committed; row written; comment notes the over-range sign glyph tests the limit.
 - script_op_entry_copy (game_2C3500): one try (`s32 code`), 26; row note.
 
+## cdraft34
+
+- script_op_actors_attach_to_entry_nodes (game_3A63C0): 48 to 42. `u32 i` at the top of `case 1`, the loop
+  initialised from `g_script_data.regs[1].w` under `if (g_script_data.regs[1].w < 32U)`: the index now takes the
+  game's s4 (with a plain `32` the test is `slti`). Left: offset and pointer in s2, s3 against s3, s2, and the nop.
+- script_op_actors_move_onto_board (game_2D2310): 13, unchanged. The copy constructor from `ground` goes through
+  an address register (184); member stores in x, z, y order (27); block-local floats passed to `set` (13).
+
 ## cdraft33
 
 - script_op_actors_move_onto_board (game_2D2310): 119 to 13. The operands read as time, flags, code, speed (106);
