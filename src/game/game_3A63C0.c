@@ -1058,7 +1058,7 @@ extern "C" s32 script_op_hit_area_set_value(void) {
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 u8 ray_probe_cast(igVec3f *origin, igVec3f *direction, void *node, f32 radius, s32 (*visit)(s32, s32));
-s32 func_003B0DD0(s32 node, s32 arg1);
+s32 func_003B0DD0(s32 node, s32 geometry);
 void xform_build_matrix(Actor *actor, igMatrix44f *out);
 igResult func_001DB2E0(igMatrix44f *dst, const igMatrix44f *src);
 }
