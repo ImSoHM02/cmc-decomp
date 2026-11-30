@@ -1,6 +1,6 @@
 # Matching notes (digest)
 
-Levers, one line each. A line ending in "(log)" was cut short to keep the digest under its cap: its full text is in `docs/matching-log.md` under the same section heading (log: docs5, 2026-12-01). For other detail, grep the log for the function or phrase.
+Levers, one line each. A line ending in "(log)" was cut short to keep the digest under its cap: its full text is in `docs/matching-log.md` under the same section heading (log: docs5-notes). For other detail, grep the log for the function or phrase.
 
 Compiler, SDK and tool behaviour, by tool: `docs/toolchain.md`.
 

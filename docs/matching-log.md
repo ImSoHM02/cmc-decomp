@@ -1026,7 +1026,7 @@ Unit `alchemy_1C9820` (chain alch12), 20 minutes.
 - **Local views.** Script registers `UnkScriptReg` (`D_0048FDB4`, `D_0048FDB8`: a union, as the game reads them by byte, halfword and word), the bank `UnkBank`/`UnkBankEntry`, the camera nodes `UnkCamSlots`, `UnkCam`, `UnkCamState`, `UnkCamEntry`, `UnkCamPreset`, the board `UnkBoard`. `func_002BFC30`, `func_002BFC80`, `func_002BFCB0`, `func_002C26B0` are written as `extern "C"` functions; they look like out-of-line assignment or copy members. Both are for types4's `stage.h` and a ruling.
 - **Tools.** game16's set in `build/tools-shared/worker_tools/game17/`, plus `order.py` (which of the two script globals each function loads first), `toop.py` (rewrites direct indexing to `op[n]`), `sub.py` (exact replacements), `review.py` (full findings, callee reads, known-difference patterns in the asm).
 
-## docs5, 2026-11-08: the digest before the trim
+## docs5-digest, 2026-11-08: the digest before the trim
 
 `docs/matching-notes.md` as of `0941e54`, verbatim, one level of headings down, with its lane pointers and the long wording the digest no longer carries (the digest is 25 KB from here on). Corrections made since are in the digest.
 
@@ -9288,7 +9288,7 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - ai_hit_area_cell_score (game_3BC880): guarded draft, 82 diff (the side by conditional moves, the `index` mask);
   equiv NOTE, behav SOFT of the "mask's place" shape. Comment rewritten with the scoring; handbook 5.2.
 
-## docs5, 2026-12-01: digest lines moved word for word
+## docs5-notes, 2026-12-01: digest lines moved word for word
 Lines moved from `docs/matching-notes.md` when it was cut back to its 25 KB cap, under the digest's own section headings (the first group is the digest's old opening line). The digest keeps each one's first sentence or clause, ending in `(log)`; the tables and long paragraphs moved whole.
 Levers, one line each. Detail: grep `docs/matching-log.md` for the function or phrase; its section "docs5" has this digest with lane pointers.
 - The objdiff base object is not the object that links (fprcheck1). It compiles the unit with `NON_MATCHING` and without the `INCLUDE_ASM` functions; the full build compiles every `INCLUDE_ASM` function as a `nop` placeholder in the same run and leaves guarded drafts out. 2.3 carries state across functions, so the same body can differ between the two: `script_op_markers_load` is exact in the base when `script_op_entry_load` is `INCLUDE_ASM`, has `$f13` for `$f12` in the full build, and a 6-word schedule difference in either object once `script_op_entry_load` is compiled from C before it (its draft guarded in the base, or bare). `try.sh` now scores a bare block that is exact in the base again in the full-build object, which it compiles only then (EXACT only if both match; "in the full build (objdiff base exact)" otherwise). A body under `#ifdef NON_MATCHING` is never counted as matched, whatever objdiff scores it (orchestrator, fprcheck1; `tools/guarded.py`, used by `score.py` and `progress.py`). `tools/bytes_check.py` compares every 100% function's bytes outside relocation fields (`--full` for the linked objects, `--guarded` lists drafts at 100% still under the guard: their 100% says nothing about the full build).
@@ -9561,8 +9561,8 @@ Above about 60 the best match is usually a real sibling (the known pairs score 5
 it rarely is. `tools/twins.py` stays the tool for identical bodies.
 `python tools/twins.py --free` lists every guarded or untried function with an exact or masked twin already matched in C, with the twin's source (it reads `asm/matchings` too since twins2; twins.tsv's last column is the status).
 
-## docs5, 2026-12-01: hard-functions rows moved word for word
-Rows of `docs/hard-functions.md` as they were before the table went back to its row rules. The rows whose Status said done moved to `docs/hard-functions-done.md` with their lever; the rows over 600 characters stay in the table cut to the cap, ending in `log: docs5`. Both are kept here whole, in table order.
+## docs5-rows, 2026-12-01: hard-functions rows moved word for word
+Rows of `docs/hard-functions.md` as they were before the table went back to its row rules. The rows whose Status said done moved to `docs/hard-functions-done.md` with their lever; the rows over 600 characters stay in the table cut to the cap, ending in `log: docs5-rows`. Both are kept here whole, in table order.
 ### Rows moved to the done table
 | Unit | Function | Left (words, kind) | Tried | The diff showed | Next | Status |
 |---|---|---|---|---|---|---|
