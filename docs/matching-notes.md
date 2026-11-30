@@ -19,7 +19,7 @@ Compiler, SDK and tool behaviour, by tool: `docs/toolchain.md`.
 - m2c (`mipsee-mwcc-c++`) gets control flow right, types and grouping wrong, and lacks VU0/COP2 and EE FPU extras (`madd.s`, `min.s`): read the disassembly.
 
 ## 2. Compiler and flags
-Flags per region and file: the box at the top of `docs/compiler-id.md`; flag rulings: `docs/contributing.md` "Rulings".
+Flags per region and file: the box at the top of `docs/compiler-id.md`; flag rulings: `docs/rulings.md`.
 - Three toolchains: game and CW runtime (`paddub` moves, `sq` saves, `sd $ra`), Alchemy and zlib/libpng (`daddu` moves, `sq` saves), Sony ee-gcc (`sd` saves).
 - Flags differ per file; *(GC)* the inline mode showed in the order of read-only pools. Once proven, stop trying flags.
 - *(GC)* Prototype before use: a math header made a call mangled C++; a missing varargs prototype dropped an instruction.
