@@ -135,7 +135,7 @@ struct StageEntry {
     /* 0x0A8 */ igRef<igObject> refA8;
     /* 0x0AC */ char pad0AC[4];
     /* 0x0B0 */ igRef<UnkEntryXform> unkB0; /* its matrix at 0x20 (script_op_actors_detach_nodes) */
-    /* 0x0B4 */ igRef<UnkObjList> unkB4;
+    /* 0x0B4 */ igRef<igActor> unkB4; /* the entry's model: its _modifierList takes the entry's animation modifier */
     /* 0x0B8 */ igRef<igObject> refB8;
     /* 0x0BC */ igRef<igObject> refBC;
     /* 0x0C0 */ igRef<igObject> unkC0;

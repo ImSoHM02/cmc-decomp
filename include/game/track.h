@@ -4,6 +4,7 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igAttrList.h"
+#include "alchemy/igActor.h"
 #include "game/color.h"
 
 /* A clip's reference array and its track (game_32E630): the array of object references with
@@ -11,18 +12,6 @@
 
 class igMetaObject;
 
-
-/* A list object: its count at virtual 0x54, an item at 0x58; the entries' object at 0xB4
- * (its word at 0x34 is the list func_00161B00 adds nodes to). */
-class UnkObjList : public igObject {
-public:
-    virtual s32 count();
-    virtual void *get(s32 index);
-    char pad08[0x24];
-    void *unk2C; /* func_002001D0 adds a bone select to it (actor_bone_select_add) */
-    char pad30[4];
-    void *unk34;
-};
 
 extern "C" void *operator_new(u32 size); /* hand: rename6 */
 extern "C" void func_0014F780(void *block);
@@ -32,7 +21,7 @@ extern "C" void func_0014F780(void *block);
 typedef struct RefArray {
     /* 0x00 */ igObjectRef *data;
     /* 0x04 */ s32 count;
-    /* 0x08 */ igRef<UnkObjList> owner;
+    /* 0x08 */ igRef<igActor> owner;
     RefArray();
     ~RefArray();
     static void operator delete(void *object) { func_0014F780(object); }
