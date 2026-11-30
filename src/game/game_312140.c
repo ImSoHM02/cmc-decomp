@@ -62,59 +62,6 @@ typedef struct VtxWriter {
     /* 0x54 */ igVertexArrayLock colorLock;
 } VtxWriter;
 
-/* A reference-counted Alchemy object (made by instantiateFromPool__18igTextureStateAttrFP12igMemoryPool, freed by ig_object_release) with
- * the slots after igObject's that this unit calls; held through igRef. */
-class UnkRefObject : public igObject {
-public:
-    virtual s32 unk54(); /* a node's parent count */
-    virtual UnkRefObject *unk58(s32 index); /* a node's parent */
-    virtual s32 unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void unk78(s32 arg);
-    virtual void unk7C(void *arg);
-};
-
-/* Attributes whose slot 0x7C takes a value (ssBlendFunctionAttr; igCullFaceAttr's is setEnabled) where
- * igTextureBindAttr's takes the texture. */
-class UnkValueAttr {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void unk78(s32 arg);
-    virtual void unk7C(s32 value);
-};
-
 /* The vertex format word igGeometryAttr's slot 0x78 takes (geomattr_create): bit 0 positions,
  * bit 1 normals, bit 2 colours, bits 16-19 the number of texture coordinate sets. */
 class UnkVertexFormat {
@@ -164,15 +111,15 @@ extern void *_Meta__7igGroup;
 extern void *_Meta__9igAttrSet;
 extern void *_Meta__19ssBlendFunctionAttr;
 extern void *_Meta__14igMaterialAttr;
-extern s32 D_004419E0[];
-extern s32 D_004419E4[];
+extern IG_GFX_BLENDING_FUNCTION D_004419E0[];
+extern IG_GFX_BLENDING_FUNCTION D_004419E4[];
 
 s32 ig_object_is_of_type(igObject *object, void *meta);
 igAttr *attrlist_get(igAttrSet *owner, s32 index);
 igNode *group_get_child(igGroup *group, s32 index);
 s32 group_child_count(igGroup *group);
 igGroup *group_cast(igObject *object);
-UnkRefObject *objlist_get(igDataList *list, s32 index);
+igObject *objlist_get(igDataList *list, s32 index);
 void func_00161B00(void *list, igObject *object);
 void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 first, s32 count);
 void vtxwriter_unlock(VtxWriter *holder);
@@ -386,24 +333,24 @@ static inline igMetaField *UnkLongField_cast(igMetaField *field) {
 }
 
 /* An object's member through its meta field of that name. */
-static inline UnkRefObject *UnkObject_refField(UnkRefObject *object, char *name) {
+static inline igObject *UnkObject_refField(igObject *object, char *name) {
     igMetaField *field = UnkObjectRefField_cast(func_0015DB50(object->getMeta(), name));
-    return *(UnkRefObject **)((u8 *)object + field->_offset);
+    return *(igObject **)((u8 *)object + field->_offset);
 }
 
-static inline s64 UnkObject_longField(UnkRefObject *object, char *name) {
+static inline s64 UnkObject_longField(igObject *object, char *name) {
     igMetaField *field = UnkLongField_cast(func_0015DB50(object->getMeta(), name));
     return *(s64 *)((u8 *)object + field->_offset);
 }
 
-static inline UnkRefObject *UnkPumpInterface_cast(UnkRefObject *object) {
+static inline igObject *UnkPumpInterface_cast(igObject *object) {
     if (object != NULL && ig_object_is_of_type(object, _Meta__30igDataPumpVec4fLinearInterface)) {
         return object;
     }
     return NULL;
 }
 
-static inline UnkRefObject *UnkPumpSource_cast(UnkRefObject *object) {
+static inline igObject *UnkPumpSource_cast(igObject *object) {
     if (object != NULL && ig_object_is_of_type(object, _Meta__16igDataPumpSource)) {
         return object;
     }
@@ -418,9 +365,9 @@ extern "C" s64 datapump_info_get_duration(igDataPumpInfo *info) {
     s32 i;
 
     for (i = 0; i < list->getCount(); i++) {
-        UnkRefObject *pump = (UnkRefObject *)list->get(i);
-        UnkRefObject *dpi = UnkPumpInterface_cast(UnkObject_refField(pump, D_004418A0));
-        UnkRefObject *source = UnkPumpSource_cast(UnkObject_refField(dpi, D_004418A8));
+        igDataPump *pump = list->get(i);
+        igObject *dpi = UnkPumpInterface_cast(UnkObject_refField(pump, D_004418A0));
+        igObject *source = UnkPumpSource_cast(UnkObject_refField(dpi, D_004418A8));
 
         duration = UnkObject_longField(source, D_004418B0);
     }
@@ -646,8 +593,8 @@ igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 fla
             func_00161B00(owner->_attributes._ptr, blend._ptr);
         }
         function.instantiate(NULL);
-        ((UnkRefObject *)function._ptr)->unk78(D_004419E0[index * 2]);
-        ((UnkValueAttr *)function._ptr)->unk7C(D_004419E4[index * 2]);
+        function->setSrc(D_004419E0[index * 2]);
+        function->setDst(D_004419E4[index * 2]);
         function->_haveVertexColor = false;
         func_00161B00(owner->_attributes._ptr, function._ptr);
     } else if (mode & 1) {
@@ -1027,8 +974,8 @@ igGroup *group_cast(igObject *object) {
 }
 
 /* Returns element index of an object list. */
-UnkRefObject *objlist_get(igDataList *list, s32 index) {
-    return ((UnkRefObject **)list->_data)[index];
+igObject *objlist_get(igDataList *list, s32 index) {
+    return ((igObject **)list->_data)[index];
 }
 
 /* Returns the pointer p holds. node_visit_tree and node_find_by_name call it on a group's child list
