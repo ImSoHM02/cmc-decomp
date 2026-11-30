@@ -1134,8 +1134,14 @@ void board_top_view_enter(void) {
         slot = g_board->entrySlots[i];
         entry = slot < 0 ? NULL : g_stage->entries[slot];
         if (entry != NULL && (entry->flags & 0x80000)) {
-            color = entry->track->color;
-            entry_chain_set_alpha(entry, 0x80, (0x80 - color.a) * 15 / 128, 0);
+            ColorRGBA *src = &entry->track->color;
+            u8 *alpha = &color.a;
+
+            color.r = src->r;
+            color.g = src->g;
+            color.b = src->b;
+            *alpha = src->a;
+            entry_chain_set_alpha(entry, 0x80, (0x80 - *alpha) * 15 / 128, 0);
         }
     }
     if (flag_test(0x43E) != 0) {

@@ -1587,10 +1587,86 @@ void script_thread_end(ScriptThreads *threads, s32 i) {
     }
 }
 
+/* What script_threads_run keeps of g_script_data around its pass, laid out as the head of
+ * ScriptThread (0x00-0x93); code and the two buffers are kept in locals of their own. */
+typedef struct ScriptThreadSave {
+    /* 0x00 */ u8 *code;
+    /* 0x04 */ void *buf0;
+    /* 0x08 */ void *buf1;
+    /* 0x0C */ ScriptStackCopy stack;
+    /* 0x4C */ u16 depth;
+    /* 0x4E */ u16 unk4E;
+    /* 0x50 */ u16 step;
+    /* 0x54 */ f32 timer2;
+    /* 0x58 */ f32 timer;
+    /* 0x5C */ s32 pos;
+    /* 0x60 */ ScriptInstrCopy instr;
+    /* 0x70 */ u8 unk70;
+    /* 0x71 */ u8 unk71;
+    /* 0x74 */ ScriptRegsCopy regs;
+} ScriptThreadSave;
+
 /* Runs every script thread once: saves g_script_data, runs script_thread_run on each thread without flag
- * bits 0 or 1 (the current index at 0x3FC), then frees the threads with bit 0 and restores the
+ * bits 0 or 1 (the index being run in cur), then frees the threads with bit 0 and restores the
  * state. Called once a frame by game_frame. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_threads_run);
+void script_threads_run(ScriptThreads *threads) {
+    u8 *code;
+    void *buf0;
+    void *buf1;
+    ScriptThreadSave saved;
+    s32 *varBlocks;
+    s32 *vars;
+    s32 i;
+
+    code = g_script_data.code;
+    buf0 = g_script_data.buf0;
+    buf1 = g_script_data.buf1;
+    saved.stack = D_0048FD4C;
+    saved.depth = g_script_data.depth;
+    saved.unk4E = g_script_data.unk4E;
+    saved.step = g_script_data.step;
+    saved.timer2 = g_script_data.timer2;
+    saved.timer = g_script_data.timer;
+    saved.pos = g_script_data.pos;
+    saved.instr = D_0048FDA0;
+    saved.unk70 = g_script_data.unk70;
+    saved.unk71 = g_script_data.unk71;
+    saved.regs = D_0048FDB4;
+    varBlocks = g_script_var_blocks;
+    vars = g_script_vars;
+    threads->flags |= 1;
+    threads->savedVars = g_script_vars;
+    for (i = 0; i < 255; i++) {
+        threads->cur = i;
+        if (threads->items[i] != NULL && !(threads->items[i]->flags & 1) && !(threads->items[i]->flags & 2)) {
+            script_thread_run(threads->items[i], &g_script_data);
+        }
+    }
+    threads->cur = -1;
+    for (i = 0; i < 255; i++) {
+        if (threads->items[i] != NULL && (threads->items[i]->flags & 1)) {
+            release(threads->items[i]);
+            threads->items[i] = NULL;
+        }
+    }
+    g_script_data.code = code;
+    g_script_data.buf0 = buf0;
+    g_script_data.buf1 = buf1;
+    D_0048FD4C = saved.stack;
+    g_script_data.depth = saved.depth;
+    g_script_data.unk4E = saved.unk4E;
+    g_script_data.step = saved.step;
+    g_script_data.timer2 = saved.timer2;
+    g_script_data.timer = saved.timer;
+    g_script_data.pos = saved.pos;
+    D_0048FDA0 = saved.instr;
+    g_script_data.unk70 = saved.unk70;
+    g_script_data.unk71 = saved.unk71;
+    D_0048FDB4 = saved.regs;
+    g_script_var_blocks = varBlocks;
+    g_script_vars = vars;
+    threads->flags &= ~1;
+}
 
 /* Stores `value` in the value word (0x94) of thread i (0xFE: the last created, 0xFF: the current one). */
 void script_thread_set_value(ScriptThreads *threads, s32 i, s32 value) {
