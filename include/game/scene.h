@@ -113,7 +113,7 @@ typedef struct Scene {
     /* 0x18470 */ s32 unk18470;
     /* 0x18474 */ u32 fadeFlags; /* low byte cleared by game_systems_update, bits set by scene_light_fade */
     /* 0x18478 */ SceneLightSet lights;
-    /* 0x185DC */ Sprite *cursor; /* func_002AA630 makes it, func_002AA750(scene, 0) deletes it */
+    /* 0x185DC */ Sprite *overlay; /* a screen-size sprite (640x448, script_op_4162D0_16 through func_002AA630) the script fades, scales and turns; func_002AA750(scene, 0) deletes it */
     /* 0x185E0 */ Sprite *sprite185E0; /* func_002AA750(scene, 1) deletes it */
     Scene(); /* 0x320A10 (__ct__5SceneFv), called by game_systems_create and scene_objects_create */
     ~Scene(); /* 0x321470 (__dt__5SceneFv) */

@@ -1422,7 +1422,7 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
         node->_boneIndex = value;
         node->_transform = object;
         node->_type = igAnimationModifier::kPre;
-        func_00161B00(entry->unkB4->_modifierList, entry->node);
+        func_00161B00(entry->model->_modifierList, entry->node);
     }
     entry->object->setM(*matrix);
 }
@@ -1435,10 +1435,10 @@ igRef<igActor> func_002AE880(RefArray *array) {
     return array->owner;
 }
 
-/* Searches the entry's object at 0xC0 for an igAttrSet through node_visit_tree with the callback
- * scene_node_set_depth_off (the meaning of the search is not worked out). */
-s32 func_002AE8B0(StageEntry *entry, s32 arg1) {
-    return node_visit_tree(entry->unkC0, _Meta__9igAttrSet, (void *)scene_node_set_depth_off, arg1);
+/* Searches the entry's root node for an igAttrSet through node_visit_tree with the callback
+ * scene_node_set_depth_off and its data (the meaning of the search is not worked out). */
+s32 func_002AE8B0(StageEntry *entry, s32 data) {
+    return node_visit_tree(entry->root, _Meta__9igAttrSet, (void *)scene_node_set_depth_off, data);
 }
 
 /* Puts `entry` in the frame of the entry in `slot`. */
@@ -1735,14 +1735,14 @@ s32 fader_spawn(Fader *fader) {
     StageEntry *entry;
     UnkTime time;
     s32 owner = actor_clip_owner(target);
-    igActor *list = target->unkB4;
+    igActor *list = target->model;
 
     slot = stage_entry_create_list(g_stage, -1, owner, 0x20000020, list);
     entry = g_stage->entries[slot];
     actor_set_blend(entry, 0x40000000);
     if (target->node) {
         time = D_00415170;
-        if (entry->unkB4) {
+        if (entry->model) {
             if (actor_build_remap(entry, &time, 1) > 0) {
                 igMatrix44f matrix(target->object->_m);
                 entry_set_object_matrix(entry, NULL, &matrix);

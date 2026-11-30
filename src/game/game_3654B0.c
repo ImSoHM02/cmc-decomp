@@ -103,8 +103,8 @@ s32 clip_tick(Clip *clip, s32 arg1);
 void camera_set_state(s32 a, s32 b);
 s32 camera_nodes_find(CamNodes *slots, CamNode *node);
 s32 func_00213E80(s32 anim);
-s32 node_descend_first_of_type(s32 object, igObject *meta);
-s32 node_tree_anim_duration(s32 object, s32 depth);
+igNode *node_descend_first_of_type(s32 object, igObject *meta);
+long node_tree_anim_duration(igNode *node, long depth);
 void *memset(void *dst, s32 value, u32 size);
 
 }
@@ -1014,7 +1014,7 @@ s32 cam_anim_play(s32 index, s64 speed, u32 flags) {
     u64 packed = anim->clips[index];
     s32 clip = (s32)(packed & 0xFFFFFFFFLL);
     igObject *meta;
-    s32 object;
+    igNode *object;
 
     if (clip == -1) {
         return 0;
@@ -1048,7 +1048,7 @@ s32 cam_anim_start(s32 index) {
     u64 packed = anim->clips[index];
     s32 clip = (s32)(packed & 0xFFFFFFFFLL);
     igObject *meta;
-    s32 object;
+    igNode *object;
 
     if (clip == -1) {
         return 0;

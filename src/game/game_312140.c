@@ -8,6 +8,7 @@
 #include "alchemy/ssBlendFunctionAttr.h"
 #include "alchemy/igDepthWriteStateAttr.h"
 #include "alchemy/igDepthStateAttr.h"
+#include "alchemy/igLightingStateAttr.h"
 #include "alchemy/igCullFaceAttr.h"
 #include "alchemy/igMaterialModeAttr.h"
 #include "alchemy/igTextureAttr.h"
@@ -75,7 +76,7 @@ public:
     virtual void unk7C(void *arg);
 };
 
-/* Attributes whose slot 0x7C takes a value (igCullFaceAttr, ssBlendFunctionAttr) where
+/* Attributes whose slot 0x7C takes a value (ssBlendFunctionAttr; igCullFaceAttr's is setEnabled) where
  * igTextureBindAttr's takes the texture. */
 class UnkValueAttr {
 public:
@@ -185,13 +186,6 @@ public:
     virtual void setPrimitives(s32 primitive, s32 count, s32 first); /* 0x94 */
 };
 
-/* The attribute attrlist_add_material_mode sets the mode of (a view). */
-class UnkMaterialModeAttr : public UnkRefObject {
-public:
-    /* 0x08 */ char pad08[4];
-    /* 0x0C */ s32 mode;
-};
-
 /* ssBlendFunctionAttr with its counted material reference at 0x2C (node_link_blend_materials), a view. */
 class UnkBlendFunctionView : public UnkRefObject {
 public:
@@ -229,12 +223,11 @@ UnkRefObject *group_get_child(AttrSetView *owner, s32 index);
 s32 group_child_count(AttrSetView *owner);
 UnkRefObject *group_cast(UnkRefObject *object);
 UnkRefObject *objlist_get(igDataList *list, s32 index);
-void func_00161B00(void *arg0, UnkRefObject *object);
+void func_00161B00(void *list, igObject *object);
 void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 first, s32 count);
 void vtxwriter_unlock(VtxWriter *holder);
 void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, igVec2f *uvs);
 void attrlist_add_texture_state(igAttrSet *owner, s32 arg);
-UnkRefObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
 igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 flags, u32 mode);
 s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z);
 igResult func_00161CD0(void *list, UnkRefObject *item, s32 arg);
@@ -256,13 +249,13 @@ void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, Vt
 void vtx_write_points(igVertexArray *vertices, s32 start, VtxPos *points, VtxColor *colors, u32 count,
                    s32 step);
 void func_00312140(void);
-igRef<UnkRefObject> attrlist_add_blend_state(igAttrSet *owner, s32 mode);
+igRef<igBlendStateAttr> attrlist_add_blend_state(igAttrSet *owner, bool enabled);
 igRef<igTextureAttr> attrlist_add_texture_bind(igAttrSet *owner, s32 image);
-void attrlist_add_lighting_state(igAttrSet *owner, s32 value);
-igRef<UnkRefObject> attrlist_add_depth_write_state(igAttrSet *owner, s32 enabled);
-void attrlist_add_depth_state(igAttrSet *owner, s32 enabled);
-igRef<UnkRefObject> attrlist_add_cull_face(igAttrSet *owner);
-void attrlist_add_material_mode(igAttrSet *owner, s32 mode);
+void attrlist_add_lighting_state(igAttrSet *owner, bool enabled);
+igRef<igDepthWriteStateAttr> attrlist_add_depth_write_state(igAttrSet *owner, bool enabled);
+void attrlist_add_depth_state(igAttrSet *owner, bool enabled);
+igRef<igCullFaceAttr> attrlist_add_cull_face(igAttrSet *owner);
+void attrlist_add_material_mode(igAttrSet *owner, IG_GFX_MATERIAL_COMPONENT mode);
 s32 func_00316530(void *a, void *b);
 igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u32 flags);
 void *func_003174A0(void **p);
@@ -721,33 +714,30 @@ igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 fla
         s32 index = ((flags & 0x60000000) >> 29) - 1;
 
         if (mode & 1) {
-            igRef<UnkRefObject> blend((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),
-                                      igTakeReference());
+            igRef<igBlendStateAttr> blend(igBlendStateAttr::instantiateFromPool(NULL), igTakeReference());
 
-            blend->unk78(1);
+            blend->setEnabled(true);
             func_00161B00(owner->_attributes._ptr, blend._ptr);
         }
         function.instantiate(NULL);
         ((UnkRefObject *)function._ptr)->unk78(D_004419E0[index * 2]);
         ((UnkValueAttr *)function._ptr)->unk7C(D_004419E4[index * 2]);
         function->_haveVertexColor = false;
-        func_00161B00(owner->_attributes._ptr, (UnkRefObject *)function._ptr);
+        func_00161B00(owner->_attributes._ptr, function._ptr);
     } else if (mode & 1) {
-        igRef<UnkRefObject> blend((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),
-                                  igTakeReference());
+        igRef<igBlendStateAttr> blend(igBlendStateAttr::instantiateFromPool(NULL), igTakeReference());
 
-        blend->unk78(0);
+        blend->setEnabled(false);
         func_00161B00(owner->_attributes._ptr, blend._ptr);
     }
     return function;
 }
 
 /* Makes an igBlendStateAttr (on or off), adds it to owner's attribute list when owner is given, and returns it. */
-igRef<UnkRefObject> attrlist_add_blend_state(igAttrSet *owner, s32 mode) {
-    igRef<UnkRefObject> attr((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),
-                             igTakeReference());
+igRef<igBlendStateAttr> attrlist_add_blend_state(igAttrSet *owner, bool enabled) {
+    igRef<igBlendStateAttr> attr(igBlendStateAttr::instantiateFromPool(NULL), igTakeReference());
 
-    attr->unk78(mode);
+    attr->setEnabled(enabled);
     if (owner != NULL) {
         func_00161B00(owner->_attributes._ptr, attr._ptr);
     }
@@ -782,22 +772,21 @@ igRef<igTextureAttr> attrlist_add_texture_bind(igAttrSet *owner, s32 image) {
     return texture;
 }
 
-/* Makes an igLightingStateAttr set by value and adds it to owner's attribute list when owner is given. */
-void attrlist_add_lighting_state(igAttrSet *owner, s32 value) {
-    igRef<UnkRefObject> attr(instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(NULL), igTakeReference());
+/* Makes an igLightingStateAttr (on or off) and adds it to owner's attribute list when owner is given. */
+void attrlist_add_lighting_state(igAttrSet *owner, bool enabled) {
+    igRef<igLightingStateAttr> attr(igLightingStateAttr::instantiateFromPool(NULL), igTakeReference());
 
-    attr->unk78(value);
+    attr->setEnabled(enabled);
     if (owner != NULL) {
         func_00161B00(owner->_attributes._ptr, attr._ptr);
     }
 }
 
 /* Makes an igDepthWriteStateAttr (on or off), adds it to owner's attribute list when owner is given, and returns it. */
-igRef<UnkRefObject> attrlist_add_depth_write_state(igAttrSet *owner, s32 enabled) {
-    igRef<UnkRefObject> attr((UnkRefObject *)igDepthWriteStateAttr::instantiateFromPool(NULL),
-                             igTakeReference());
+igRef<igDepthWriteStateAttr> attrlist_add_depth_write_state(igAttrSet *owner, bool enabled) {
+    igRef<igDepthWriteStateAttr> attr(igDepthWriteStateAttr::instantiateFromPool(NULL), igTakeReference());
 
-    attr->unk78(enabled);
+    attr->setEnabled(enabled);
     if (owner != NULL) {
         func_00161B00(owner->_attributes._ptr, attr._ptr);
     }
@@ -805,23 +794,21 @@ igRef<UnkRefObject> attrlist_add_depth_write_state(igAttrSet *owner, s32 enabled
 }
 
 /* Makes an igDepthStateAttr (on or off) and adds it to owner's attribute list when owner is given. */
-void attrlist_add_depth_state(igAttrSet *owner, s32 enabled) {
-    igRef<UnkRefObject> attr((UnkRefObject *)igDepthStateAttr::instantiateFromPool(NULL),
-                             igTakeReference());
+void attrlist_add_depth_state(igAttrSet *owner, bool enabled) {
+    igRef<igDepthStateAttr> attr(igDepthStateAttr::instantiateFromPool(NULL), igTakeReference());
 
-    attr->unk78(enabled);
+    attr->setEnabled(enabled);
     if (owner != NULL) {
         func_00161B00(owner->_attributes._ptr, attr._ptr);
     }
 }
 
-/* Makes an igCullFaceAttr with culling off (slot 0x7C 1, slot 0x78 0), adds it to owner's attribute list when owner is given, and returns it. */
-igRef<UnkRefObject> attrlist_add_cull_face(igAttrSet *owner) {
-    igRef<UnkRefObject> attr((UnkRefObject *)igCullFaceAttr::instantiateFromPool(NULL),
-                             igTakeReference());
+/* Makes an igCullFaceAttr that culls back faces, adds it to owner's attribute list when owner is given, and returns it. */
+igRef<igCullFaceAttr> attrlist_add_cull_face(igAttrSet *owner) {
+    igRef<igCullFaceAttr> attr(igCullFaceAttr::instantiateFromPool(NULL), igTakeReference());
 
-    ((UnkValueAttr *)attr._ptr)->unk7C(1);
-    attr->unk78(0);
+    attr->setEnabled(true);
+    attr->setMode(IG_GFX_CULL_FACE_MODE_BACK);
     if (owner != NULL) {
         func_00161B00(owner->_attributes._ptr, attr._ptr);
     }
@@ -829,11 +816,10 @@ igRef<UnkRefObject> attrlist_add_cull_face(igAttrSet *owner) {
 }
 
 /* Makes an igMaterialModeAttr with mode and adds it to owner's attribute list when owner is given. */
-void attrlist_add_material_mode(igAttrSet *owner, s32 mode) {
-    igRef<UnkRefObject> attr((UnkRefObject *)igMaterialModeAttr::instantiateFromPool(NULL),
-                             igTakeReference());
+void attrlist_add_material_mode(igAttrSet *owner, IG_GFX_MATERIAL_COMPONENT mode) {
+    igRef<igMaterialModeAttr> attr(igMaterialModeAttr::instantiateFromPool(NULL), igTakeReference());
 
-    ((UnkMaterialModeAttr *)attr._ptr)->mode = mode;
+    attr->_mode = mode;
     if (owner != NULL) {
         func_00161B00(owner->_attributes._ptr, attr._ptr);
     }

@@ -855,7 +855,7 @@ extern "C" s32 game_systems_create(void) {
             light++;
         } while (light != scene->lights.lights + 8);
         scene->sprite185E0 = NULL;
-        scene->cursor = NULL;
+        scene->overlay = NULL;
     }
     g_scene = scene;
     D_004933A0 = 0;
@@ -948,7 +948,7 @@ extern "C" void scene_objects_create(void) {
             light++;
         } while (light != scene->lights.lights + 8);
         scene->sprite185E0 = NULL;
-        scene->cursor = NULL;
+        scene->overlay = NULL;
     }
     g_scene = scene;
     scene_lights_reset();
@@ -1185,10 +1185,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA630);
  * the deleting destructor's call). */
 void func_002AA750(Scene *big, s32 which) {
     if (which == 0) {
-        if (big->cursor != NULL) {
-            sprite_delete(big->cursor, 1);
+        if (big->overlay != NULL) {
+            sprite_delete(big->overlay, 1);
         }
-        big->cursor = NULL;
+        big->overlay = NULL;
     } else {
         if (big->sprite185E0 != NULL) {
             sprite_delete(big->sprite185E0, 1);

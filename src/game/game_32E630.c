@@ -181,7 +181,7 @@ igNodeList *ig_node_list_instantiate_from_pool(s32 arg0);
 void node_tree_find_unlit_sets(igNode *node, igNodeList *list, u32 flags);
 void scene_lighting_off(StageEntry *scene, igNodeList *list);
 s32 attrlist_remove_type(igAttrSet *node, void *meta);
-void attrlist_add_material_mode(igAttrSet *node, s32 mode);
+void attrlist_add_material_mode(igAttrSet *node, IG_GFX_MATERIAL_COMPONENT mode);
 igLightStateAttr *stage_light_off_state(Light *light);
 igNode *group_wrap_children(igNode *node, igObject *attr);
 extern Light **g_light_set; /* its first word: the light set's lights[0] */
@@ -1266,10 +1266,10 @@ StageEntry *stage_entry_delete(StageEntry *scene, s32 flags) {
         scene->refD0.~igRef();
         scene->refC8.~igRef();
         scene->refC4.~igRef();
-        scene->unkC0.~igRef();
+        scene->root.~igRef();
         scene->refBC.~igRef();
         scene->refB8.~igRef();
-        scene->unkB4.~igRef();
+        scene->model.~igRef();
         scene->unkB0.~igRef();
         if ((s16)flags > 0) {
             func_0014F780(scene);
@@ -1410,7 +1410,7 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list) {
         igLightStateAttr *global;
 
         attrlist_remove_type(node, igLightingStateAttr::_Meta);
-        attrlist_add_material_mode(node, 3);
+        attrlist_add_material_mode(node, IG_GFX_MATERIAL_COMPONENT_AMBIENT_AND_DIFFUSE);
         set = igLightStateSet::instantiateFromPool(NULL);
         ig_named_object_set_name(set, "lighting off");
         global = stage_light_off_state(*g_light_set);

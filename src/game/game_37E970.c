@@ -1414,7 +1414,7 @@ s32 script_op_scale_matrix_set(void) {
         matrix = &D_004FE8C0;
     }
     entry = g_stage->entries[actor->entry];
-    if (entry->unkB4 && actor_build_remap(entry, &time, 1) > 0) {
+    if (entry->model && actor_build_remap(entry, &time, 1) > 0) {
         igMatrix44f copy(*matrix);
         entry_set_object_matrix(entry, NULL, &copy);
     }

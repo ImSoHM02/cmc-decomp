@@ -1001,10 +1001,10 @@ extern "C" s32 script_op_entry_follow_actor(void) {
             break;
         }
         void *list;
-        if (entry->unkB4 != NULL) {
-            list = entry->unkB4;
+        if (entry->model != NULL) {
+            list = entry->model;
         } else {
-            list = entry->unkC0;
+            list = entry->root;
         }
         node_visit_tree(list, NULL, (void *)func_003186D0, 0);
     }
