@@ -2133,7 +2133,104 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_retreat_move);
  * of the same card on that target from different cells whose values differ most (two orders at
  * g_ai_orders, D_00509840 reset). Returns g_ai_order_count. Which battle this is has not been
  * checked in game. */
+extern "C" {
+extern Actor D_00502FF0;
+extern u16 g_ai_order_count;
+extern u16 D_00509840;
+void actor_set_card(Actor *actor, u16 id, s32 mode);
+void actor_recalc_stats_mode(Actor *actor, s32 mode);
+void actor_add_tile_bonus_mode(Actor *actor, s32 tile, s32, s32);
+void actor_add_cell_bonus_at(Actor *actor, s32 mode, u8 x, u8 z, s32);
+u16 ai_plan_same_card_attacks(BattleAI *ai, u8 index);
+}
+
+#ifdef NON_MATCHING
+u16 ai_plan_same_card_attacks(BattleAI *ai, u8 index) {
+    u16 moveIndex[64];
+    u16 values[64];
+    Actor *self = &g_board_actors[index];
+    s32 target;
+    s32 end;
+    Actor *victim;
+    AIMove *move;
+    AIMove *other;
+    Actor *attacker;
+    Actor *copy;
+    s32 i;
+    s32 j;
+    s32 count;
+    u16 before;
+    s32 diff;
+    u16 best;
+    u8 first;
+    u8 second;
+
+    if (g_ai_order_count == 0) {
+        if (self->info->owner == 0) {
+            end = 32;
+            target = 16;
+        } else {
+            end = 16;
+            target = 0;
+        }
+        victim = &g_board_actors[target];
+        for (; target < end; target++, victim++) {
+            if (!(victim->flags & 1) || victim->info->bits10.bit4) {
+                continue;
+            }
+            move = ai->moves;
+            count = 0;
+            for (i = 0; i < ai->moveCount; i++, move++) {
+                if ((move->flags & 1) && (move->flags & 4) && move->target == target) {
+                    attacker = &g_board_actors[move->actor];
+                    copy = &D_00502FF0;
+                    memcpy(&copy->pad134, &attacker->pad134, 0x3C);
+                    memcpy(copy->info, attacker->info, 0x24);
+                    actor_set_card(copy, attacker->info->id, 0);
+                    actor_recalc_stats_mode(copy, 0);
+                    before = copy->unk142;
+                    actor_add_tile_bonus_mode(copy, g_battle_state.vars.unk14E, 0, 0);
+                    actor_add_cell_bonus_at(copy, 1, move->x, move->z, 0);
+                    copy->flags = 0;
+                    moveIndex[count] = i;
+                    values[count] = (u16)copy->unk142 * 400 / before;
+                    count++;
+                    if (count >= 64) {
+                        break;
+                    }
+                }
+            }
+            if (count < 2) {
+                continue;
+            }
+            best = 0;
+            for (i = 0; i < count - 1; i++) {
+                for (j = i + 1; j < count; j++) {
+                    move = &ai->moves[moveIndex[i]];
+                    other = &ai->moves[moveIndex[j]];
+                    first = move->actor;
+                    second = other->actor;
+                    if (g_board_actors[first].info->id == g_board_actors[second].info->id &&
+                        first != second && move->target == other->target &&
+                        values[i] != values[j]) {
+                        diff = values[i] - values[j];
+                        if ((move->x != other->x || move->z != other->z) && best < abs(diff)) {
+                            memcpy(&g_ai_orders.orders[0], move, 8);
+                            memcpy(&g_ai_orders.orders[1], other, 8);
+                            D_00509840 = 0;
+                            g_ai_order_count = 2;
+                            best = abs(diff);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return g_ai_order_count;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_plan_same_card_attacks);
+#endif
 
 /* Scores the cell (x, z) of the 6 x 6 area x 2-7, z 3-8 for ai_plan_hit_area_walk from the grid at
  * g_hit_grid (the hit area of script_op_hit_area_set) and the elements (actor 0x136: 3, 6, 7)
