@@ -1115,7 +1115,8 @@ s32 script_op_nop_417200_126(void) {
 #ifdef NON_MATCHING
 /* Text code: writes the four 2-byte names of the current page (menu 2's cursor / 4) from message
  * group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number
- * and a 0xD. */
+ * and a 0xD. These are the 51 songs of script_op_song_select_menu, which redraws this list as its
+ * cursor moves and reads the chosen song's group from the same 3-byte entries. */
 s32 func_00358010(MsgBuf *pkt) {
     WindowMenu *side = g_battle_mgr->menus[2];
     u8 *names = msg_get(g_battle_mgr->msgs, 0xB, 1, 0);
