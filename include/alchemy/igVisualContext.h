@@ -88,10 +88,10 @@ public:
     virtual igVertexArray* getVertexArray() = 0; /* 0xEC */ /* hand */
     virtual igIndexArray* getIndexArray() = 0; /* 0xF0 */ /* hand */
     virtual void setStripLengthArray(igPrimLengthArray* array) = 0; /* 0xF4 setStripLengthArray (hand): sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand */
-    virtual void vfuncF8(const igVec4f* color) = 0; /* 0xF8 pure (0 in the vtable) */ /* hand: signature from igPsx2VisualContext */
-    virtual void vfuncFC(unsigned int color) = 0; /* 0xFC placeholder, pure (0 in the vtable) */ /* hand */
-    virtual void vfunc100(igVec4f* colour) = 0; /* 0x100 pure (0 in the vtable) */ /* hand */
-    virtual unsigned int vfunc104() = 0; /* 0x104 */ /* hand */
+    virtual void vfuncF8(const igVec4f* color) = 0; /* 0xF8 setColor: the current colour from floats (overload of 0xFC); pure (0 in the vtable) */ /* hand: signature from igPsx2VisualContext */
+    virtual void vfuncFC(unsigned int color) = 0; /* 0xFC setColor: the current colour packed (igColorAttr's _colorPacked), pure (0 in the vtable) */ /* hand */
+    virtual void vfunc100(igVec4f* colour) = 0; /* 0x100 getColor: the current colour as floats; pure (0 in the vtable) */ /* hand */
+    virtual unsigned int vfunc104() = 0; /* 0x104 getColor: the current colour packed */ /* hand */
     virtual void vfunc108(const unsigned int* mask) = 0; /* 0x108 */ /* hand */
     virtual igVisualMask vfunc10C() = 0; /* 0x10C, pure (0 in the vtable) */ /* hand */
     virtual void drawPrimitives(int prim, unsigned int count, unsigned int offset) = 0; /* 0x110 drawPrimitives (hand): draws count primitives from vertex offset, through the bound index array if any; the base particle draw (0x1A5770) loads both with lw */ /* hand */
@@ -171,10 +171,10 @@ public:
     virtual void setDitherState(bool on); /* 0x238 */ /* hand */
     virtual void vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode); /* 0x23C setPixelPipelineMode: igPixelPipelineModeAttr's _pipelineMode (0x1B0030, empty); signature from 1027D0's calls of the Psx2 override */ /* hand */
     virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 getPixelPipelineMode */ /* hand */
-    virtual void vfunc244(int unitID, int function) = 0; /* 0x244 pure (0 in the vtable) */ /* hand: arguments */
-    virtual int vfunc248(int unitID) = 0; /* 0x248 */ /* hand */
-    virtual void vfunc24C(int unitID, unsigned int mode, int texCoordIndex) = 0; /* 0x24C placeholder, pure (0 in the vtable) */ /* hand */
-    virtual void vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex) = 0; /* 0x250 */ /* hand */
+    virtual void vfunc244(int unitID, int function) = 0; /* 0x244 setTexStageFunc: texture unit unitID's function (igTextureFunctionAttr's _mode); pure (0 in the vtable) */ /* hand: arguments */
+    virtual int vfunc248(int unitID) = 0; /* 0x248 getTexStageFunc */ /* hand */
+    virtual void vfunc24C(int unitID, unsigned int mode, int texCoordIndex) = 0; /* 0x24C setTexCoordSource: texture unit unitID's coordinate source and set, pure (0 in the vtable) */ /* hand */
+    virtual void vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex) = 0; /* 0x250 getTexCoordSource */ /* hand */
     virtual void setBlendingEnabled(bool enabled) = 0; /* 0x254 */ /* hand */
     virtual bool getBlendingEnabled() = 0; /* 0x258 */ /* hand */
     virtual void setBlendSrcMode(int arg) = 0; /* 0x25C setBlendSrcMode (hand): the blend source factor, igPsx2VisualContext's _blendSrcMode[0] */ /* hand */
@@ -182,28 +182,28 @@ public:
     virtual void setBlendDestMode(int arg) = 0; /* 0x264 setBlendDestMode (hand): the blend destination factor, _blendDestMode[0] */ /* hand */
     virtual IG_GFX_BLENDING_FUNCTION getBlendDestMode() = 0; /* 0x268 getBlendDestMode (hand) */ /* hand */
     virtual void setBlendFunction(int src, int dest) = 0; /* 0x26C setBlendFunction (hand): both blend factors at once, as igBlendFunctionAttr applies its _src and _dst */ /* hand */
-    virtual void vfunc270(bool enabled) = 0; /* 0x270 placeholder, pure (0 in the vtable) */ /* hand */
-    virtual bool vfunc274() = 0; /* 0x274 */ /* hand */
+    virtual void vfunc270(bool enabled) = 0; /* 0x270 setStencilState: the stencil test on or off (igStencilStateAttr's _enabled), pure (0 in the vtable) */ /* hand */
+    virtual bool vfunc274() = 0; /* 0x274 getStencilState */ /* hand */
     virtual void setStencilRefVal(int value) = 0; /* 0x278 */ /* hand */
     virtual unsigned int getStencilRefVal() = 0; /* 0x27C */ /* hand */
     virtual void setStencilFunc(IG_GFX_STENCIL_FUNCTION func) = 0; /* 0x280 placeholder, pure (0 in the vtable) */ /* hand */
     virtual IG_GFX_STENCIL_FUNCTION getStencilFunc() = 0; /* 0x284 */ /* hand */
     virtual void vfunc288(IG_GFX_STENCIL_OPERATION stenFail, IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail) = 0; /* 0x288 placeholder, pure (0 in the vtable) */ /* hand */
     virtual void vfunc28C() = 0; /* 0x28C placeholder, pure (0 in the vtable) */ /* hand */
-    virtual void vfunc290(unsigned int readMask) = 0; /* 0x290 stencil read mask (igStencilFunctionAttr::apply), pure (0 in the vtable) */ /* hand */
-    virtual int vfunc294() = 0; /* 0x294 */ /* hand */
-    virtual void vfunc298(unsigned int writeMask) = 0; /* 0x298 stencil write mask (igStencilFunctionAttr::apply), pure (0 in the vtable) */ /* hand */
-    virtual int vfunc29C() = 0; /* 0x29C */ /* hand */
+    virtual void vfunc290(unsigned int readMask) = 0; /* 0x290 setStencilReadMask: igStencilFunctionAttr's _readMask, ignored on the PS2; pure (0 in the vtable) */ /* hand */
+    virtual int vfunc294() = 0; /* 0x294 getStencilReadMask: -1 on the PS2 */ /* hand */
+    virtual void vfunc298(unsigned int writeMask) = 0; /* 0x298 setStencilWriteMask: igStencilFunctionAttr's _writeMask, ignored on the PS2; pure (0 in the vtable) */ /* hand */
+    virtual int vfunc29C() = 0; /* 0x29C getStencilWriteMask: -1 on the PS2 */ /* hand */
     virtual int vfunc2A0(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8) = 0; /* 0x2A0 pure (0 in the vtable) */ /* hand */
     virtual void vfunc2A4(int index, igImage* image, int c, int d, int width, int height) = 0; /* 0x2A4 reads render buffer index into image */ /* hand */
     virtual bool vfunc2A8() = 0; /* 0x2A8 pure (0 in the vtable); hand: return type from the override */ /* hand */
     virtual void vfunc2AC() = 0; /* 0x2AC pure (0 in the vtable); void, no arguments (hand) */ /* hand */
     virtual void vfunc2B0() = 0; /* 0x2B0 */ /* hand */
-    virtual void vfunc2B4(int mask) = 0; /* 0x2B4 */ /* hand */
-    virtual void vfunc2B8(const igVec4f* colour) = 0; /* 0x2B8 pure (0 in the vtable); the PS2 override sets the clear colour */ /* hand */
-    virtual void vfunc2BC(unsigned int rgba) = 0; /* 0x2BC */ /* hand */
-    virtual void vfunc2C0(igVec4f* colour) = 0; /* 0x2C0 */ /* hand */
-    virtual unsigned int vfunc2C4() = 0; /* 0x2C4 */ /* hand */
+    virtual void vfunc2B4(int mask) = 0; /* 0x2B4 clear: clears the buffers whose bits are set in mask with the stored clear values (igClearAttr's _clearMode) */ /* hand */
+    virtual void vfunc2B8(const igVec4f* colour) = 0; /* 0x2B8 setClearColor: from floats (overload of 0x2BC); pure (0 in the vtable) */ /* hand */
+    virtual void vfunc2BC(unsigned int rgba) = 0; /* 0x2BC setClearColor: packed (igClearAttr's _colorPacked) */ /* hand */
+    virtual void vfunc2C0(igVec4f* colour) = 0; /* 0x2C0 getClearColor: as floats */ /* hand */
+    virtual unsigned int vfunc2C4() = 0; /* 0x2C4 getClearColor: packed */ /* hand */
     virtual void setClearDepth(float depth) = 0; /* 0x2C8 placeholder, pure (0 in the vtable) */ /* hand */
     virtual float getClearDepth() = 0; /* 0x2CC */ /* hand */
     virtual void setClearStencil(unsigned int arg) = 0; /* 0x2D0 */ /* hand */
@@ -232,8 +232,8 @@ public:
     virtual void preMultiplyMatrix(int index, const igMatrix44f* matrix) = 0; /* 0x32C preMultiplyMatrix (hand): pre-multiplies the selected matrix stack's top, pure (0 in the vtable) */ /* hand */
     virtual void postMultiplyMatrix(int index, const igMatrix44f* matrix) = 0; /* 0x330 postMultiplyMatrix (hand): post-multiplies the selected matrix stack's top, pure (0 in the vtable) */ /* hand */
     virtual void getMatrix(int index, igMatrix44f& matrix) = 0; /* 0x334 getMatrix (hand): copies the top of matrix stack index */ /* hand */
-    virtual void vfunc338(int unitID, bool enabled) = 0; /* 0x338 placeholder, pure (0 in the vtable) */ /* hand */
-    virtual bool vfunc33C(int unitID) = 0; /* 0x33C */ /* hand */
+    virtual void vfunc338(int unitID, bool enabled) = 0; /* 0x338 setTextureMatrixState: the texture matrix on or off (igTextureMatrixStateAttr's _enabled), pure (0 in the vtable) */ /* hand */
+    virtual bool vfunc33C(int unitID) = 0; /* 0x33C getTextureMatrixState */ /* hand */
     virtual void setVertexBlendingEnabled(bool begin) = 0; /* 0x340 1 before a render list is built, 0 after */ /* hand */
     virtual bool getVertexBlendingEnabled() = 0; /* 0x344 */ /* hand */
     virtual void vfunc348(const igMatrix44f& m); /* 0x348 */ /* hand */
@@ -248,8 +248,8 @@ public:
     virtual float getAlphaVal() = 0; /* 0x36C */ /* hand */
     virtual void setClippingEnable(bool enabled) = 0; /* 0x370 placeholder, pure (0 in the vtable) */ /* hand */
     virtual bool getClippingEnable() = 0; /* 0x374 */ /* hand */
-    virtual void vfunc378(bool red, bool green, bool blue, bool alpha) = 0; /* 0x378 */ /* hand */
-    virtual void vfunc37C(bool* red, bool* green, bool* blue, bool* alpha) = 0; /* 0x37C */ /* hand */
+    virtual void vfunc378(bool red, bool green, bool blue, bool alpha) = 0; /* 0x378 setColorMask: the per-channel colour write mask */ /* hand */
+    virtual void vfunc37C(bool* red, bool* green, bool* blue, bool* alpha) = 0; /* 0x37C getColorMask */ /* hand */
     virtual void setShadingMode(unsigned int mode) = 0; /* 0x380 placeholder, pure (0 in the vtable) */ /* hand */
     virtual IG_GFX_SHADING_MODE getShadingMode() = 0; /* 0x384 */ /* hand */
     virtual void setCullFaceEnable(bool enabled) = 0; /* 0x388 placeholder, pure (0 in the vtable) */ /* hand */
@@ -270,8 +270,8 @@ public:
     virtual float getFogDensity() = 0; /* 0x3C4 */ /* hand */
     virtual void setFogMode(unsigned int mode) = 0; /* 0x3C8 placeholder, pure (0 in the vtable) */ /* hand */
     virtual IG_GFX_FOG_MODE getFogMode() = 0; /* 0x3CC */ /* hand */
-    virtual void vfunc3D0(const igVec4f& color) = 0; /* 0x3D0 placeholder, pure (0 in the vtable) */ /* hand */
-    virtual void vfunc3D4(igVec4f& color) = 0; /* 0x3D4 */ /* hand */
+    virtual void vfunc3D0(const igVec4f& color) = 0; /* 0x3D0 setFogColor, pure (0 in the vtable) */ /* hand */
+    virtual void vfunc3D4(igVec4f& color) = 0; /* 0x3D4 getFogColor */ /* hand */
     virtual void setFogNear(float nearVal) = 0; /* 0x3D8 placeholder, pure (0 in the vtable) */ /* hand */
     virtual float getFogNear() = 0; /* 0x3DC */ /* hand */
     virtual void setFogFar(float farVal) = 0; /* 0x3E0 placeholder, pure (0 in the vtable) */ /* hand */
