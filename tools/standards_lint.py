@@ -22,7 +22,7 @@ anything is refused (in the scanned lines), else 0.
 
 Exceptions are lines of docs/standards-exceptions.tsv (rule, file, symbol, match, ruling,
 reason): a hit of that rule in that file whose line contains `match` (or matches /regex/)
-is not reported. Each line cites its ruling in docs/contributing.md. A whole-tree run prints a
+is not reported. Each line cites its ruling in docs/rulings.md. A whole-tree run prints a
 NOTE for an exception that no longer matches anything.
 
 S15 (format and warnings) is a note only: the repository has no .clang-format yet, and the
@@ -45,7 +45,7 @@ LIBRARIES = {"zlib": ("src/zlib/", "include/zlib.h", "include/zconf.h"),
              "libpng": ("src/libpng/",)}
 DOC_FILES = ("README.md", "CREDITS.md")
 # Append-only logs: each entry is opened by its lane, so lane IDs there are log anchors.
-LOG_DOCS = ("docs/matching-log.md", "docs/hard-functions-done.md")
+LOG_DOCS = ("docs/matching-log.md", "docs/hard-functions-done.md", "docs/rulings.md")
 # Docs the tools write from data (rename.py, openwork.py, fnindex.py, hardkind.py, the unit
 # pages): out of S14's scope, since a lane ID there comes from the rows they are written from.
 GENERATED_DOCS = ("docs/renamed-symbols.md", "docs/open-work.md", "docs/function-index.md",

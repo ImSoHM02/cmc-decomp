@@ -300,9 +300,8 @@ def check_md(path, rel, out):
     with open(path, encoding="utf-8", errors="replace") as f:
         lines = f.read().split("\n")
     in_code = False
-    # docs/proposed-names.md and the Rulings of docs/contributing.md keep old names (tools/rename.py)
-    rulings = lines.index("## Rulings") if rel.endswith("contributing.md") and "## Rulings" in lines else len(lines)
-    keep_old = rel.endswith("proposed-names.md")
+    # docs/proposed-names.md and the ruling log docs/rulings.md keep old names (tools/rename.py)
+    keep_old = rel.endswith(("proposed-names.md", "rulings.md"))
     headings = []  # (line, level, text, tagline?)
     lists = []  # current list: [(line, indent, bold?)]
     cur = []
@@ -324,7 +323,7 @@ def check_md(path, rel, out):
 
     for idx, raw in enumerate(lines):
         ln = idx + 1
-        stale = not keep_old and idx < rulings
+        stale = not keep_old
         if raw.lstrip().startswith("```"):
             in_code = not in_code
             continue
