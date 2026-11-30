@@ -229,7 +229,7 @@ UnkRefObject *group_get_child(AttrSetView *owner, s32 index);
 s32 group_child_count(AttrSetView *owner);
 UnkRefObject *group_cast(UnkRefObject *object);
 UnkRefObject *objlist_get(igDataList *list, s32 index);
-void func_00161B00(void *arg0, UnkRefObject *object);
+void func_00161B00(void *list, igObject *object);
 void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 first, s32 count);
 void vtxwriter_unlock(VtxWriter *holder);
 void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, igVec2f *uvs);
@@ -259,7 +259,7 @@ void func_00312140(void);
 igRef<UnkRefObject> attrlist_add_blend_state(igAttrSet *owner, s32 mode);
 igRef<igTextureAttr> attrlist_add_texture_bind(igAttrSet *owner, s32 image);
 void attrlist_add_lighting_state(igAttrSet *owner, s32 value);
-igRef<UnkRefObject> attrlist_add_depth_write_state(igAttrSet *owner, s32 enabled);
+igRef<igDepthWriteStateAttr> attrlist_add_depth_write_state(igAttrSet *owner, bool enabled);
 void attrlist_add_depth_state(igAttrSet *owner, s32 enabled);
 igRef<UnkRefObject> attrlist_add_cull_face(igAttrSet *owner);
 void attrlist_add_material_mode(igAttrSet *owner, s32 mode);
@@ -793,11 +793,10 @@ void attrlist_add_lighting_state(igAttrSet *owner, s32 value) {
 }
 
 /* Makes an igDepthWriteStateAttr (on or off), adds it to owner's attribute list when owner is given, and returns it. */
-igRef<UnkRefObject> attrlist_add_depth_write_state(igAttrSet *owner, s32 enabled) {
-    igRef<UnkRefObject> attr((UnkRefObject *)igDepthWriteStateAttr::instantiateFromPool(NULL),
-                             igTakeReference());
+igRef<igDepthWriteStateAttr> attrlist_add_depth_write_state(igAttrSet *owner, bool enabled) {
+    igRef<igDepthWriteStateAttr> attr(igDepthWriteStateAttr::instantiateFromPool(NULL), igTakeReference());
 
-    attr->unk78(enabled);
+    attr->setEnabled(enabled);
     if (owner != NULL) {
         func_00161B00(owner->_attributes._ptr, attr._ptr);
     }
