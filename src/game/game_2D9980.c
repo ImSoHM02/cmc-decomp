@@ -660,8 +660,8 @@ s32 script_op_4157B0_39(void) {
     return 1;
 }
 
-/* Fills registers 0-2 with 1, 0x190 + the turn player's stat unk13, and the player. Takes no
- * operands. */
+/* Fills registers 0-2 with 1, 0x190 + the turn player's stat unk13, and the player (the group, id and
+ * owner script_op_actor_add reads; see script_op_4157B0_30). Takes no operands. */
 s32 script_op_4157B0_40(void) {
     u8 player;
 
