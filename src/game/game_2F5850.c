@@ -744,6 +744,11 @@ s32 script_op_416070_2(void) {
     return 1;
 }
 
+/* Pauses or stops the loaded song through sound command kind 0x05 (snd_cmd_loaded_song): op[0] 0
+ * queues sub-command 2 (pause toggle), or 3 (no action) when the song is already paused (status
+ * 0x84 on the voice song or the driver song, by D_0049D6A8's song group); op[0] 1 queues 4 (stop).
+ * The sub-command goes in bits 0-7 of the command word, but snd_cmd_song and snd_cmd_voice_song
+ * read it from bits 8-15, which are 0 here, so the commands run case 0 (stereo off). */
 s32 script_op_416070_3(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
@@ -875,11 +880,13 @@ s32 script_op_sound_stop_all(void) {
     return 1;
 }
 
+/* Allocates the IOP buffer and clears the voice state (func_002FF8B0); returns 0x81. */
 s32 script_op_416070_8(void) {
     func_002FF8B0();
     return 0x81;
 }
 
+/* Frees the IOP buffer and clears the voice floats (func_002FF910); returns 0x81. */
 s32 script_op_416070_9(void) {
     func_002FF910();
     return 0x81;
@@ -902,6 +909,10 @@ s32 script_op_voice_play(void) {
     return 1;
 }
 
+/* Like script_op_voice_play, but skipped while text skip is on or pad button 0x800 is held, and
+ * it sets D_0049D6A8's first voice word to 1 (script_op_voice_play sets 0). The word is read by
+ * snd_cmd_voice_play's last step, which sends RPC 0x041A0000 when it is set; what that RPC does
+ * on the IOP is not known. */
 s32 script_op_416070_11(void) {
     u16 id = (g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos];
     s32 cmd;
