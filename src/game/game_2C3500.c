@@ -177,7 +177,7 @@ extern "C" {
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 entry_link_flags(EntryLink *link);
 StageEntry *entry_link_next(EntryLink *link);
-void entry_set_flags(StageEntry *entry, u32 mask, s32 arg2);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 }
 extern "C" s32 script_op_entry_track_setup(void) {
     s32 i;
@@ -451,7 +451,7 @@ extern "C" s32 script_op_entry_track_speed(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_set_speed);
 
 extern "C" {
-void entry_set_flags(StageEntry *entry, u32 mask, s32 arg2);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 void entry_chain_set_mode(StageEntry *entry, u32 mode);
 void entry_chain_resume(StageEntry *entry);
 }
@@ -559,7 +559,7 @@ s32 actor_clip_owner(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
-void entry_set_flags(StageEntry *entry, u32 mask, s32 arg2);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 }
 extern "C" s32 script_op_entry_spawn(void) {
     StageEntry *entry;
@@ -1260,7 +1260,7 @@ extern "C" s32 script_op_415500_1(void) {
 }
 
 extern "C" void board_marker_move_to_cell(void *marker, u8 x, u8 z);
-extern "C" void board_marker_move_entries(s32 index, void *pos, s32 arg2, s32 arg3);
+extern "C" void board_marker_move_entries(s32 index, void *pos, s32 time, s32 mode);
 
 /* Script opcode: moves the marker g_board_marker to the middle of the board. */
 extern "C" s32 script_op_marker_to_center(void) {

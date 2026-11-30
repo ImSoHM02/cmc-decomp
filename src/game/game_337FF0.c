@@ -476,7 +476,7 @@ s32 actor_set_held_object(UnkActor2 *actor, igObject *obj) {
 }
 
 extern "C" {
-void entry_set_flags(UnkActor2 *actor, u32 mask, s32 arg2);
+void entry_set_flags(UnkActor2 *actor, u32 mask, s32 on);
 void actor_show_part(UnkActor2 *actor, s32 part);
 void actor_hide_part(UnkActor2 *actor, s32 part);
 }

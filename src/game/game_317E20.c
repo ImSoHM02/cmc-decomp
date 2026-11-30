@@ -103,7 +103,7 @@ void __dl__FPv(void *p);
 void mem_print_pools(void);
 PoolSet *pool_set_init(PoolSet *set);
 igObjectRef *pool_slot_delete(igObjectRef *slot, s32 flags);
-s32 mem_can_alloc(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align);
+s32 mem_can_alloc(UnkAllocOwner *owner, s32, u32 size, s32 align);
 void mem_set_resource_pool(igMemoryPool *pool);
 s32 image_load(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
 s32 image_load_q(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
@@ -167,8 +167,8 @@ void anim_set_callback(void *value, void (*callback)(UnkAnimRef *, Layer2DUnit *
 void anim_stop_in_range(u32 start, u32 end);
 Layer2DModel *layer2d_model_delete(Layer2DModel *model, s32 flags);
 void layer2d_unit_move_offset(Layer2DUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed);
-void layer2d_unit_move_offset_x(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
-void layer2d_unit_move_offset_y(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
+void layer2d_unit_move_offset_x(Layer2DUnit *unit, s32 frames, s32 mode, f32 target);
+void layer2d_unit_move_offset_y(Layer2DUnit *unit, s32 frames, s32 mode, f32 target);
 void xform_mirror_x(Layer2DUnit *unit, u32 on);
 void xform_mirror_y(Layer2DUnit *unit, u32 on);
 void func_0014F780(void *p);
@@ -205,7 +205,7 @@ void *scene_node_count(void *arg0, s32 *count);
 s32 bitset_test(u8 *bits, u16 bit);
 igObjectRef *pool_slot_init(igObjectRef *slot);
 void *pool_set_get(PoolSet *set, s32 index);
-void *mem_alloc_zeroed(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align);
+void *mem_alloc_zeroed(UnkAllocOwner *owner, s32, u32 size, s32 align);
 void pool_set_make_current(PoolSet *set, s32 index);
 s32 layer2d_unit_get_texture(Layer2DUnit *unit);
 void layer2d_unit_attach_obj(Layer2DUnit *unit, u8 type);
@@ -770,7 +770,7 @@ void *pool_set_get(PoolSet *set, s32 index) {
 }
 
 /* Allocates `size` bytes through the owner's allocator and clears them. */
-void *mem_alloc_zeroed(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
+void *mem_alloc_zeroed(UnkAllocOwner *owner, s32, u32 size, s32 align) {
     void *p;
     u32 n = size;
 
@@ -791,7 +791,7 @@ void pool_set_make_current(PoolSet *set, s32 index) {
 
 /* Checks that `size` bytes can be allocated through the owner's allocator (allocates, clears
  * and frees them). */
-s32 mem_can_alloc(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
+s32 mem_can_alloc(UnkAllocOwner *owner, s32, u32 size, s32 align) {
     void *p;
     u32 n = size;
 
@@ -1568,8 +1568,8 @@ void layer2d_unit_set_sprite_id(Layer2DUnit *unit, s32 value) {
 }
 
 /* Animates the unit's u scroll towards `target`, kept in [0, 1]. */
-void layer2d_unit_scroll_u(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&unit->scrollU, &target, arg1, 7, arg2);
+void layer2d_unit_scroll_u(Layer2DUnit *unit, s32 frames, s32 mode, f32 target) {
+    anim_value_start(&unit->scrollU, &target, frames, 7, mode);
     anim_set_callback(&unit->scrollU, layer2d_scroll_clamp, unit);
     while (unit->scrollU < 0.0f) {
         unit->scrollU += 1.0f;
@@ -1580,8 +1580,8 @@ void layer2d_unit_scroll_u(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target) {
 }
 
 /* Animates the unit's v scroll towards `target`, kept in [0, 1]. */
-void layer2d_unit_scroll_v(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&unit->scrollV, &target, arg1, 7, arg2);
+void layer2d_unit_scroll_v(Layer2DUnit *unit, s32 frames, s32 mode, f32 target) {
+    anim_value_start(&unit->scrollV, &target, frames, 7, mode);
     anim_set_callback(&unit->scrollV, layer2d_scroll_clamp, unit);
     while (unit->scrollV < 0.0f) {
         unit->scrollV += 1.0f;
@@ -1613,13 +1613,13 @@ void layer2d_unit_move_offset(Layer2DUnit *unit, UnkLayerVec2 offset, s32 frames
 }
 
 /* Animates the unit's x offset towards `target`. */
-void layer2d_unit_move_offset_x(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&unit->offset.x, &target, arg1, 7, arg2);
+void layer2d_unit_move_offset_x(Layer2DUnit *unit, s32 frames, s32 mode, f32 target) {
+    anim_value_start(&unit->offset.x, &target, frames, 7, mode);
 }
 
 /* Animates the unit's y offset towards `target`. */
-void layer2d_unit_move_offset_y(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target) {
-    anim_value_start(&unit->offset.y, &target, arg1, 7, arg2);
+void layer2d_unit_move_offset_y(Layer2DUnit *unit, s32 frames, s32 mode, f32 target) {
+    anim_value_start(&unit->offset.y, &target, frames, 7, mode);
 }
 
 /* Rebuilds the unit and copies out its four corners. */

@@ -25,7 +25,7 @@ extern u8 D_00424270[];
 extern u8 D_00424280[];
 extern s8 D_004215D0[];
 extern s8 D_004215F0[];
-void actor_set_card(Actor *actor, u16 id, s32 arg2);
+void actor_set_card(Actor *actor, u16 id, s32 mode);
 void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
 void actor_add_cell_bonus(Actor *actor, s32 arg1);
 void actor_effect_apply(Actor *actor);

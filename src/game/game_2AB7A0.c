@@ -206,7 +206,7 @@ void stage_entry_init(StageEntry *entry);
 void scene_unlink(StageEntry *entry);
 void entry_apply_tint(StageEntry *entry);
 void func_00338600(StageEntry *entry);
-void entry_set_flags(StageEntry *entry, u32 mask, s32 arg2);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 s32 actor_request_cancel(StageEntry *entry);
 void actor_request_anim(StageEntry *entry, s32 arg1);
 void entry_show(StageEntry *entry, s32 on);

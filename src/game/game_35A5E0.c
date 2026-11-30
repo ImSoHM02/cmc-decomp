@@ -187,7 +187,7 @@ extern UnkTerrain D_004199B0;
 BoardGrid *board_grid_delete(BoardGrid *size, s32 flags);
 
 extern void *g_pool_set;
-void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
+void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 void entry_show(StageEntry *entry, s32 on);
 void actor_show_part(StageEntry *entry, s32 arg1);
 void actor_hide_part(StageEntry *entry, s32 arg1);

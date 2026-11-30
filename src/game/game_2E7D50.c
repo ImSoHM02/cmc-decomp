@@ -13,7 +13,7 @@
 #include "game/shop.h"
 #include "game/options.h"
 #include "game/placement.h"
-extern "C" void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
+extern "C" void actor_set_card(Actor *actor, s32 id, s32 mode);
 extern "C" s32 actor_card_variant_id(Actor *actor, s32 id);
 extern "C" s32 actor_element_variant_id(Actor *actor, u16 id);
 #include "game/card.h"

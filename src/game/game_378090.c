@@ -1121,7 +1121,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_song_select_menu);
  * is D_00424166[vars.unk149], the limit script_op_stage_values_load copies into players[0]. */
 extern "C" {
 void actor_set_level(Actor *actor, s32 level);
-void actor_set_card(Actor *actor, s32 id, s32 arg2);
+void actor_set_card(Actor *actor, s32 id, s32 mode);
 extern u8 g_battle_player;
 s32 battle_items_any_within_value_limit(void);
 }

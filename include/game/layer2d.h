@@ -125,8 +125,8 @@ void layer2d_unit_setup(Layer2DUnit *unit, s32 layer, s32 record, s32 x, s32 y, 
 void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, ColorRGBA *color, s32 frames, s32 packed);
 void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 frames, s32 packed);
 void layer2d_unit_set_sprite_id(Layer2DUnit *unit, s32 value);
-void layer2d_unit_scroll_u(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
-void layer2d_unit_scroll_v(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
+void layer2d_unit_scroll_u(Layer2DUnit *unit, s32 frames, s32 mode, f32 target);
+void layer2d_unit_scroll_v(Layer2DUnit *unit, s32 frames, s32 mode, f32 target);
 void layer2d_unit_get_corners(Layer2DUnit *unit, UnkLayerVec4 *out);
 void layer2d_unit_record_corners(Layer2DUnit *unit, UnkLayerVec4 *out);
 void layer2d_unit_show(Layer2DUnit *unit, s32 on);

@@ -324,7 +324,7 @@ s32 script_op_4243C0_20(void) {
 }
 
 extern "C" void board_marker_move_to_cell(void *marker, u8 x, u8 z);
-extern "C" void board_marker_move_entries(s32 index, void *pos, s32 arg2, s32 arg3);
+extern "C" void board_marker_move_entries(s32 index, void *pos, s32 time, s32 mode);
 extern "C" s32 board_cursor_mark_actor(void);
 
 /* Script opcode: moves the marker g_board_marker to the cell of the player in bit 1 of the battle

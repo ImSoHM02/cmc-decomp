@@ -51,7 +51,7 @@ s32 intlist_get(void *list, s32 i);
 void *__ct__9ActorBaseFv(void *object);
 IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
-void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
+void actor_set_card(Actor *actor, s32 id, s32 mode);
 u16 actor_card_price(Actor *actor);
 void pad_select(Pads *obj, u8 value);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);

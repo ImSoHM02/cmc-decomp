@@ -287,7 +287,7 @@ typedef struct UnkCardListItem {
 } UnkCardListItem;
 extern "C" {
 extern UnkCardListItem *g_shop_card_list;
-void actor_set_card(ActorBase *actor, s32 id, s32 arg2);
+void actor_set_card(ActorBase *actor, s32 id, s32 mode);
 void sort_run(s32 a, s32 b, s32 c);
 void sort_read_u8(u8 *order);
 void sort_free(void);

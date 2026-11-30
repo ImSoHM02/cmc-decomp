@@ -53,7 +53,7 @@ void *operator_new(u32 size);
 void *func_0014F460(u32 size, s32 align);
 void func_0014F780(void *p);
 s32 file_load_start(void *dest, s32 table, s32 index);
-void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
+void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 
 s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, Layer2DUnit *parent, ColorChannel *color);
 void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4);

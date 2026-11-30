@@ -90,7 +90,7 @@ void func_001B3F80(igObject *context, s32 arg);
 void scene_set_blend_mode(Scene *scene, u32 bits);
 s32 next_power_of_two(s32 n);
 void xform_reset(void *pose);
-void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
+void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 void image2d_draw(void *object);
 void anim2d_draw(void *object);
 void layer2d_draw_wave_unit(Layer2DUnit *unit);
@@ -152,7 +152,7 @@ void layer2d_create(void);
 void layer2d_destroy(void);
 UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit);
 UnitWave *unit_wave_init(UnitWave *block);
-void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
+void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 frames, s32 mode, u32 flags);
 void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32 mode);
 void colornode_mark_dirty(void *value, ColorChannel *node);
 ColorRGBA *rgba_init(ColorRGBA *color);
@@ -178,7 +178,7 @@ void scene_traversal_set_mode0(Scene *scene, s32 index);
 void scene_apply_frame_state(Scene *scene);
 void scene_attrset_add_node(Scene *scene, s32 index, s32 arg);
 void scene_attrset_remove_node(Scene *scene, s32 index, s32 arg);
-void scene_fade_clear_color(Scene *scene, ColorRGBA *target, s32 arg2, s32 arg4);
+void scene_fade_clear_color(Scene *scene, ColorRGBA *target, s32 frames, s32 mode);
 void scene_load_matrices(Scene *scene);
 void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
 void scene_list_push(Scene *scene, s32 list, DrawCommand *cmd);
@@ -373,10 +373,10 @@ UnitWave *unit_wave_delete(UnitWave *block, s32 flags) {
 }
 
 /* Animates the wave's span (block x) and amplitude (block y) and sets `flags` in its flags. */
-void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags) {
+void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 frames, s32 mode, u32 flags) {
     block->flags |= flags;
-    anim_value_start(&block->span, &x, arg1, 7, arg2);
-    anim_value_start(&block->amplitude, &y, arg1, 7, arg2);
+    anim_value_start(&block->span, &x, frames, 7, mode);
+    anim_value_start(&block->amplitude, &y, frames, 7, mode);
 }
 
 /* Animates the wave's phase (block value) from `start` to `target` over `frames` (at once when 0). */
@@ -998,8 +998,8 @@ void scene_attrset_remove_node(Scene *scene, s32 index, s32 arg) {
 }
 
 /* Animates the clear colour towards `target`. */
-void scene_fade_clear_color(Scene *scene, ColorRGBA *target, s32 arg2, s32 arg4) {
-    anim_value_start(&scene->clear, target, arg2, 2, arg4);
+void scene_fade_clear_color(Scene *scene, ColorRGBA *target, s32 frames, s32 mode) {
+    anim_value_start(&scene->clear, target, frames, 2, mode);
     scene->flags18468 |= 0x80000000;
 }
 

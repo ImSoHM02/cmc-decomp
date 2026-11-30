@@ -65,7 +65,7 @@ u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 s32 actor_set_clip(StageEntry *entry, s32 anim);
 void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
-void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
+void actor_set_card(Actor *actor, s32 id, s32 mode);
 
 extern ShakeAngles g_actor_shake_angles;
 extern u8 D_005098F1;
@@ -114,7 +114,7 @@ void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u32 stage_find_clip(Stage *stage, s32 owner);
 s32 rand_n(s32 range);
-void entry_set_flags(StageEntry *entry, s32 arg1, s32 arg2);
+void entry_set_flags(StageEntry *entry, s32 mask, s32 on);
 void entry_show(StageEntry *entry, s32 on);
 void func_0033BB80(StageEntry *entry);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
