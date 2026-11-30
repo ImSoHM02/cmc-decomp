@@ -421,7 +421,7 @@ s32 script_op_layer2d_free(void) {
 }
 
 /* As script_op_layer2d_load for every unit from op[0] to op[1], all from one model file; the load
- * handle waits in script register 0 (D_0048FDB4) between steps (m2c draft). */
+ * handle waits in script register 0 (D_0048FDB4) between steps (unverified: no matching body yet). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_load_range);
 
 #ifdef NON_MATCHING
@@ -783,11 +783,11 @@ s32 script_op_layer2d_copy_model(void) {
 
 /* Creates the units from op[0..1] to op[2..3] from consecutive model ids of one file (bit 7 of
  * op[6] steps the id's top byte instead), resuming over frames with its state in script
- * registers 0-3 (m2c draft). */
+ * registers 0-3 (unverified: no matching body yet). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_load_series);
 
 /* Gives the model of unit op[0..1] the id op[2..5] when no model has that id yet
- * (layer2d_find_slot_by_model_id) (m2c draft). */
+ * (layer2d_find_slot_by_model_id) (unverified: no matching body yet). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_set_model_id);
 
 /* Jumps to the s16 op[2..3] when unit op[0..1] exists. */
@@ -840,7 +840,7 @@ s32 script_op_image2d(void) {
 
 /* Loads an image2d object into bank entry op[0] from a model file, freeing the entry first;
  * the file comes from the file queue when it is there, else through file_load_start over steps
- * with its handle in g_script_image2d_load (m2c draft). */
+ * with its handle in g_script_image2d_load (unverified: no matching body yet). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_load);
 
 #ifdef NON_MATCHING
@@ -1061,7 +1061,7 @@ s32 script_op_movie(void) {
 
 /* Plays the movie cdrom0:\MOVIE\MOVnnn.PSS that op[0] picks (000-016) over several steps: stops
  * the game's sounds, creates g_movie_buffers (movie_buffers_init), retries the file until it opens,
- * runs movie_play and destroys the buffers, then brings the sounds back (m2c draft). */
+ * runs movie_play and destroys the buffers, then brings the sounds back (unverified: no matching body yet). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_movie_play);
 
 #ifdef NON_MATCHING
@@ -1087,7 +1087,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_anim2d);
 
 /* Loads item op[0] of g_anim2d: allocates it (anim2d_mgr_alloc), loads its file over steps with
  * the handle at 0xE0, then builds it and its resources (anim2d_mgr_load,
- * anim2d_res_create_marked); skipped when bit 5 of D_00493371 is set (m2c draft). */
+ * anim2d_res_create_marked); skipped when bit 5 of D_00493371 is set (unverified: no matching body yet). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_anim2d_load);
 
 #ifdef NON_MATCHING

@@ -249,7 +249,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", actor_mask_cells);
 
 /* Sets (`on`) or clears in `*mask` the bit of each of the 32 actors whose cell (pos.x / 10,
  * pos.z / 10, through func_002A64E8) lies in the w x h rectangle at (x, y); setting takes only
- * the actors with flag bit 0. Read from the m2c draft. */
+ * the actors with flag bit 0. Unverified: no matching body yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", actor_mask_rect);
 
 /* Sets (`set`) or clears in `*mask` the bit of each of the 32 actors whose side bit is in

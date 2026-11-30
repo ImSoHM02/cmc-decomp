@@ -43,7 +43,7 @@ struct IntNode {
     /* 0x00 */ s32 value;
     /* 0x04 */ IntNode *prev;
     /* 0x08 */ IntNode *next;
-    ~IntNode(); /* 0x341B00, deleting (short flag) */ /* hand: rename49 */
+    ~IntNode(); /* 0x341B00, deleting (short flag) */ /* hand */
     void operator delete(void *p) { func_0014F780(p); }
 };
 
@@ -58,7 +58,7 @@ typedef struct UnkCardData {
 extern "C" {
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-/* View: game_30A050 defines it with an s32 value (protos1 ruling). */
+/* View: game_30A050 defines it with an s32 value. */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
 /* The text window of an object of the manager. */
@@ -958,8 +958,8 @@ s32 script_op_menu_box_width(MsgBuf *pkt) {
  *   (actor_add_cell_bonus_at); both then take actor_effect_apply and actor_clamp_stats.
  * - Each difference (second minus first; the first is 0 for card 0x115) is written as
  *   0xF0 0x9B 0x9B 0x9B 0xF0 when 0, else as four digits (msg_buf_put_digits) whose first
- *   non-blank one gets the sign glyph before it (0x7F above, 0x9B below), as read48's
- *   stat-difference lines do. */
+ *   non-blank one gets the sign glyph before it (0x7F above, 0x9B below), as the two
+ *   stat-difference lines of the message opcodes do (docs/game-engine.md). */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_bonus_stat_diffs);
 
 /* Screen op: the side bonuses of the cursor cell's tile (board_tile_side_bonus), one number per

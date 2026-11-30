@@ -28,7 +28,7 @@ extern u8 g_script_saved_quarter;
 void func_00377CB0(Actor *actor, ScriptColorArgs *args, u16 time, u16 mode);
 void entry_chain_set_own_color(StageEntry *entry, ScriptColorArgs *args);
 /* game_2AFC10 defines xform_move_to with s32 time and mode; this unit was compiled against u16/u32
- * (with s32 the guarded script_op_actor_set_heading scores lower; ruling protocheck3). */
+ * (with s32 the guarded script_op_actor_set_heading scores lower). */
 void *xform_move_to(Actor *actor, f32 *pos, u16 time, u32 mode);
 void xform_move_by(Actor *actor, f32 *pos, u16 time, u32 mode);
 void xform_turn_to_angles(void *pose, f32 *rot, u16 time, u32 mode);

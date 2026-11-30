@@ -25,7 +25,7 @@
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
 
-typedef UnkActorVec4 UnkVec4; /* hand: vecops1 (the actors' vector type, not igVec4f) */
+typedef UnkActorVec4 UnkVec4; /* hand: the actors' vector type, not igVec4f */
 
 /* The records of the terrain table around D_004198EC (0x1C bytes; a bonus at 0x06). */
 typedef struct UnkTerrain {
@@ -92,7 +92,7 @@ typedef void (*UnkActorStep)(Actor *actor, s32 arg1);
 
 
 extern "C" {
-/* View: game_30A050 defines it with an s32 value (protos1 ruling). */
+/* View: game_30A050 defines it with an s32 value. */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
 extern void *g_light_set;

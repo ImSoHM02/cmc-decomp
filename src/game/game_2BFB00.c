@@ -246,7 +246,7 @@ s32 script_op_nop_415300_27(void) {
 }
 
 /* Script opcode: reads camera state op[0]'s view (cam_anim_get_view) and moves the fields of
- * g_camera picked by the 16-bit mask there over a time (docs/game-engine.md, game57); returns 1. */
+ * g_camera picked by the 16-bit mask there over a time (docs/game-engine.md); returns 1. */
 #ifdef NON_MATCHING
 extern "C" {
 /* u16 `time` and `mode` here: the original's declarations disagreed (game_2AFC10 defines them with s32). */
@@ -489,7 +489,7 @@ s32 script_op_camera_move_target(void) {
     return 1;
 }
 
-/* Script opcode (m2c draft): turns g_camera to angles given in thousandths of a radian. With
+/* Script opcode (unverified: no matching body yet): turns g_camera to angles given in thousandths of a radian. With
  * bit 7 of op[0] bits 4-6 keep the current x, y or z; with any of bits 0-3 the angles are added to
  * the current ones, else each is wrapped to the short way round (xform_turn_to_angles_wrapped). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_turn);
@@ -732,7 +732,7 @@ s32 script_op_camera_target_actor(void) {
     return 1;
 }
 
-/* Script opcode (m2c draft): turns g_camera (xform_turn_to_angles_wrapped) to angles of op[1..6] in thousandths
+/* Script opcode (unverified: no matching body yet): turns g_camera (xform_turn_to_angles_wrapped) to angles of op[1..6] in thousandths
  * of a radian taken relative to the rotation of actor op[0] (actor_resolve_code); 11 operand bytes. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_turn_relative_to_actor);
 
@@ -987,7 +987,7 @@ s32 script_op_camera_move_offset(void) {
  * nodes op[1] and op[2] as their point lists (camera_node_set_points on g_camera after
  * camera_nodes_select; time op[11..12], mode op[13..14]), then selects the old current node again.
  * - The line is given by two s16 pairs, op[3..6] and op[7..10]; op[0] set changes the second pair
- *   before use (the m2c draft is damaged there).
+ *   before use (how is not read yet).
  * - line2d_intersect finds where it crosses the screen's edges (both crossings within the edge);
  *   by which edges it crosses, the parts are polygons of 3 to 5 corners that together cover the
  *   screen, so the nodes' points are most likely their parts of a split screen. */

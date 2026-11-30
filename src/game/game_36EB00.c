@@ -7,7 +7,7 @@
 #include "game/clock.h"
 #include "game/filequeue.h"
 
-/* The 2D animation player (read17). An animation (an item of g_anim2d, loaded from a file of
+/* The 2D animation player. An animation (an item of g_anim2d, loaded from a file of
  * table 3) owns a list of resources (Anim2DRes): each is a file that becomes a g_layer2d unit
  * (kind 0), an image object of the bank g_image2d_bank (kind 1) or a nested animation (kind 2).
  * Timed keys read from the animation's data put instances (Anim2DInst) of those resources on

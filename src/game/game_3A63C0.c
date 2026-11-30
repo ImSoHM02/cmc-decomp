@@ -1238,7 +1238,7 @@ extern "C" s32 script_op_4243C0_59(void) {
     return 1;
 }
 
-/* Script opcode for one board's mechanism, read from the m2c draft: when g_current_actor (live,
+/* Script opcode for one board's mechanism, unverified: when g_current_actor (live,
  * card bit 1 of 0x11) stands on board cell 0x13-0x73, the byte table D_00424500 (copied to the
  * stack) gives that cell a board entry slot; for a slot with an entry it keeps the slot in
  * D_0048FDD0, queues sound command 0x09040084 and, the first time (flag 0x180, then set), turns

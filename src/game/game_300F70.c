@@ -70,7 +70,7 @@ void battle_obj_on_anim_end(void *value, void *obj);
 
 /* Known difference 1 (docs/compiler-id.md): the game compares the u8 with slti, as 2.3.3
    promotes it; 2.3 gives sltiu. An s32 local would copy the difference into the source
-   (refused, game19b; orchestrator at the game36 merge). */
+   (refused). */
 extern "C" void snd_cmd_wait_ramp(void) {
     if (D_0049D6BA < 0x80) {
         snd_cmd_wait_voice_set_ramp();
@@ -491,7 +491,7 @@ extern "C" igVec4f *vec4_sub(igVec4f *out, igVec4f *a, igVec4f *b) {
 /* The stereo pan (0-127, 64 in the middle) of a sound in direction `dir` for a listener facing
  * `facing`; snd_positional_update calls it twice. dir's y is cleared in place and the rest
  * normalised (sqrtf); with d the dot product of facing and dir, p = d to the eighth power (plus
- * d * (d + p) for a negative d; m2c reading) is 1 straight ahead or behind and 0 to the side; the sign of the cross
+ * d * (d + p) for a negative d; unverified) is 1 straight ahead or behind and 0 to the side; the sign of the cross
  * product's y (func_001DC880) picks the side: 64 * p, or 64 * (1 - p) + 64, clamped to 0-127.
  * A sound behind the listener (d < 0) also scales *volume, when given, by 1 + 0.2 * d. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_positional_pan);
