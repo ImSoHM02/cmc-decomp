@@ -60,7 +60,7 @@ void snd_cmd_voice_song(void);
 void snd_cmd_song(void);
 void snd_cmd_voice_song_ramp(void);
 void snd_cmd_driver_song_ramp(void);
-void sprite_animate_corner_color(void *cursor, s32 index, ColorRGBA *color, s32 frames, s32 packed);
+void sprite_animate_corner_color(void *sprite, s32 index, ColorRGBA *color, s32 frames, s32 packed);
 s32 snd_channel_free(s32 arg0);
 s32 snd_channel_play(s32 sound, u8 time, u8 volume, u8 pan, u16 delay);
 s32 sceSifCheckStatRpc(void *client);
@@ -299,13 +299,13 @@ s32 script_op_4162D0_17(void) {
     u8 alpha = op[0];
     u16 frames = op[1] | (op[2] << 8);
     u16 packed = op[3] | (op[4] << 8);
-    if (g_scene->cursor) {
+    if (g_scene->overlay) {
         s32 i;
         for (i = 0; i < 4; i++) {
             ColorRGBA color;
-            *(s32 *)&color = *(s32 *)((char *)g_scene->cursor + i * 4 + 0x90);
+            *(s32 *)&color = *(s32 *)((char *)g_scene->overlay + i * 4 + 0x90);
             color.a = alpha;
-            sprite_animate_corner_color(g_scene->cursor, i, &color, frames, packed);
+            sprite_animate_corner_color(g_scene->overlay, i, &color, frames, packed);
         }
     }
     g_script_data.pos += 5;
@@ -322,15 +322,15 @@ s32 script_op_nop_4162D0_18(void) {
 #ifdef NON_MATCHING
 s32 script_op_4162D0_19(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    void *cursor = g_scene->cursor;
+    void *overlay = g_scene->overlay;
     s16 y = op[2] | (op[3] << 8);
-    if (cursor) {
+    if (overlay) {
         igVec4f scale;
         scale.x = (s16)(op[0] | (op[1] << 8)) / 256.0f;
         scale.y = y / 256.0f;
         scale.z = 1.0f;
         scale.w = 1.0f;
-        xform_scale_to(cursor, &scale, (u16)(op[4] | (op[5] << 8)), (u16)(op[6] | (op[7] << 8)));
+        xform_scale_to(overlay, &scale, (u16)(op[4] | (op[5] << 8)), (u16)(op[6] | (op[7] << 8)));
     }
     g_script_data.pos += 8;
     return 1;
@@ -342,14 +342,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_19);
 #ifdef NON_MATCHING
 s32 script_op_4162D0_20(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    void *cursor = g_scene->cursor;
-    if (cursor) {
+    void *overlay = g_scene->overlay;
+    if (overlay) {
         igVec4f angles;
         angles.x = 0.0f;
         angles.y = 0.0f;
         angles.z = (s16)(op[0] | (op[1] << 8)) / 1000.0f;
         angles.w = 1.0f;
-        xform_turn_to_angles(cursor, &angles, (u16)(op[2] | (op[3] << 8)), (u16)(op[4] | (op[5] << 8)));
+        xform_turn_to_angles(overlay, &angles, (u16)(op[2] | (op[3] << 8)), (u16)(op[4] | (op[5] << 8)));
     }
     g_script_data.pos += 6;
     return 1;
