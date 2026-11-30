@@ -46,10 +46,10 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
+- [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `MenuList`, `UnkBoardMode`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
@@ -599,3 +599,4 @@ Other sections that name its functions (most functions first):
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 6 functions
 - [10.2 2D animations](../game-engine.md#102-2d-animations): 1 function
 - [11. Messages, text and fonts](../game-engine.md#11-messages-text-and-fonts): 1 function
+- [19. Corrections](../game-engine.md#19-corrections): 1 function

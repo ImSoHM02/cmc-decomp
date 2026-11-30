@@ -9,6 +9,9 @@ What the lanes' hand-offs proposed or left open and the tree has not taken up ye
 
 Old name, proposed name, source and note (a pending row is in `config/renames.tsv` but not applied).
 
+### game/game_312140
+- `node_tree_anim_duration` -> `long`, handoff/typename11.md:10: 1. game_3654B0's prototype of node_tree_anim_duration should be `long ... long depth` (cam_anim_play 81.26 -> 83.47, cam_anim_start 78.72 -> 81.16) but config/gate_known.txt lines 111/112 need new fingerprints with it (s...
+
 ### game/game_31DE60
 - `func_003213D0` -> `__dt__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17: `func_003213D0` -> `__dt__15igRef<7UnkAttr>Fv`, `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`,
 - `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17 (same line)
@@ -488,7 +491,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00416AE0` 0 B; read7; handoff/read7.md:7
 - `D_0050A260` 0 B; read11; handoff/read11.md:11
 - `D_004FEAA8` 0 B; read12; handoff/read12.md:7
-- `D_004933B0` 0 B; read13, read40, views1; handoff/views1.md:18
+- `D_004933B0` 0 B; read13, read40, typename11, views1; handoff/views1.md:18
 - `D_00486672` 0 B; read14, read36; handoff/read36.md:8
 - `D_004242F8` 0 B; read16; handoff/read16.md:5
 - `D_00424BB0` 0 B; read20; handoff/read20.md:9
@@ -684,6 +687,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 34 lines, 31 closed (renamed, applied or gone), 0 with a pending row, 3 open.
-Field proposals: 70 lines, 67 closed, 0 with a pending row, 3 open or to check.
-Open targets: 3930 mentions, 3123 closed (renamed or matched), 261 commented only, 546 open; 431 distinct functions still open.
+Symbol proposals: 35 lines, 31 closed (renamed, applied or gone), 0 with a pending row, 4 open.
+Field proposals: 71 lines, 68 closed, 0 with a pending row, 3 open or to check.
+Open targets: 3931 mentions, 3123 closed (renamed or matched), 261 commented only, 547 open; 431 distinct functions still open.

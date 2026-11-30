@@ -51,10 +51,11 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/ai.h`](../../include/game/ai.h): `AIMove`, `AIActionScores`, `BattleAI`, `AISettings`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `MenuList`, `UnkBoardMode`.
 - [`game/ranks.h`](../../include/game/ranks.h): `AIOrders`.
 
 ## Globals
@@ -69,7 +70,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_battle_ai` | `0x5097B0` | (no comment yet) |
 | `g_ai_order_count` | `0x509842` | (no comment yet) |
 
-Not named yet (10): `D_00423AF0`, `D_004933B0`, `D_004934D6`, `D_00500E30`, `D_00500F66`, `D_00509840`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`.
+Not named yet (9): `D_00423AF0`, `D_004934D6`, `D_00500E30`, `D_00500F66`, `D_00509840`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`.
 
 ## Functions
 

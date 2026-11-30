@@ -36,9 +36,9 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
+- [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `MenuList`, `UnkBoardMode`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
@@ -55,7 +55,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_shop_card_list` | `0x4934B0` | (no comment yet) |
 
-Not named yet (31): `D_00416CB0`, `D_00416CD0`, `D_00416CD8`, `D_00416CE0`, `D_00416CE8`, `D_00416CF0`, `D_00416CF8`, `D_00416D00`, `D_00416D08`, `D_00416D10`, `D_00416D18`, `D_00416D38`, `D_004215D0`, `D_004215F0`, `D_0042416A`, `D_00424260`, `D_00424268`, `D_00424270`, `D_00424280`, `D_004933B0`, `D_004934E6`, `D_004934E7`, `D_00504076`, `D_00504078`, `D_00504080`, `D_00504088`, `D_00505220`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`.
+Not named yet (30): `D_00416CB0`, `D_00416CD0`, `D_00416CD8`, `D_00416CE0`, `D_00416CE8`, `D_00416CF0`, `D_00416CF8`, `D_00416D00`, `D_00416D08`, `D_00416D10`, `D_00416D18`, `D_00416D38`, `D_004215D0`, `D_004215F0`, `D_0042416A`, `D_00424260`, `D_00424268`, `D_00424270`, `D_00424280`, `D_004934E6`, `D_004934E7`, `D_00504076`, `D_00504078`, `D_00504080`, `D_00504088`, `D_00505220`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`.
 
 ## Functions
 

@@ -8694,7 +8694,7 @@ Totals: 11089 functions (9289 C, 996 guarded, 804 asm); 7988 with a purpose, 221
 | `0x2D5490` | `script_op_actor_select_find` | C |  | Selects the first actor of code op[0], after the selected one when op[1] is set, and jumps through entry 0 when one is found, entry 1 when not. |  |
 | `0x2D5520` | `script_op_slot_list_nearest` | guarded 95.1% |  | Works the slot list D_004933B0: op[0] 0 rewinds it, 1 takes the next slot into g_board_marker.selectedActor (jumping by op[1..2] at the end), 2 sorts it by boar... | 5.1 |
 | `0x2D57C0` | `func_002D57C0` | C |  | Dispatches sub-opcode g_script_subop through jtbl_004157B0 (this file has entries 0-25; the table goes on into game_2D9980). | 4.3 |
-| `0x2D57F0` | `script_op_actor_clone` | guarded 98.8% |  | Over two steps, creates a stage entry with actor op[5]'s model and spawns a new actor on it (slot op[2], or the first free one) with that actor's card, attack i... |  |
+| `0x2D57F0` | `script_op_actor_clone` | guarded 98.3% |  | Over two steps, creates a stage entry with actor op[5]'s model and spawns a new actor on it (slot op[2], or the first free one) with that actor's card, attack i... |  |
 | `0x2D5B20` | `script_op_actor_select_next_other` | guarded 91.2% |  | Selects the next shown actor after g_board_marker.selectedActor (from 0 when op[0] is set), skipping the current actor or the attack's attacker and target as fl... |  |
 | `0x2D5CA0` | `script_op_cam_anim_from_actor` | guarded 94.0% |  | Gives camera-animation slot op[3] a clip from actor op[0]'s entry list (kind op[1], index op[2], a random entry of the chain when op[4] < 0); op[4] 0 clears the... |  |
 | `0x2D5E90` | `script_op_actor_effect` | C |  | Adds (op[4] set) or removes effect (op[1], op[2]) on actor op[0] (actor_effect_add, actor_effect_remove). |  |
@@ -8715,7 +8715,7 @@ Totals: 11089 functions (9289 C, 996 guarded, 804 asm); 7988 with a purpose, 221
 | `0x2D7870` | `script_op_card_list_pick` | guarded 91.5% |  | Puts the card of list entry D_004934D0.index on its actor (id 0x115 for the leader slots 0 and 16), makes it the current actor and fills registers 0-3. |  |
 | `0x2D7990` | `script_op_actor_place_at_cursor` | guarded 99.4% |  | Places an actor on the centre of the cursor cell g_board_marker.cell at 1.25 times the cell's height and turns it to its side's angle (g_battle_state.vars.unk19... |  |
 | `0x2D7D00` | `script_op_actor_card_reload` | guarded 90.8% |  | Resets actor op[1]'s card record bits and copies its level and exp back, then re-applies the card (actor_set_card) in one of four ways chosen by op[0]. |  |
-| `0x2D83F0` | `script_op_card_list_show` | C |  | Shows the actor of the list slot under the cursor (D_004933B0[D_004934D0.index]). |  |
+| `0x2D83F0` | `script_op_card_list_show` | C |  | Shows the actor of the list slot under the cursor (D_004933B0.entries[D_004934D0.index]). |  |
 | `0x2D8430` | `script_op_jump_no_unplaced_cards` | guarded 81.1% |  | Jumps by op[0..1] when the side has no present card whose actor is not on the board. |  |
 | `0x2D8550` | `script_op_actor_read_card` | C |  | Registers 0-3 = 1, actor op[0]'s card id (+0x200 for side 1), its owner \| 0x80, its slot. |  |
 | `0x2D8660` | `script_op_item_list_sort` | guarded 89.7% |  | script_op_card_list_sort for the 50 battle items: lists the present ones in D_004933B0 and sorts them. | 5.1, 7.1 |
@@ -9520,7 +9520,7 @@ Totals: 11089 functions (9289 C, 996 guarded, 804 asm); 7988 with a purpose, 221
 | `0x312540` | `effect_trail_curve` | asm |  | Fills out with a smooth curve through the count points (16 bytes apart) of points: steps vec3s per segment, count - 1 segments; returns the number written. effe... |  |
 | `0x312F30` | `node_link_blend_materials` | guarded 96.5% |  | Walks the tree under node: in each igAttrSet whose ssBlendFunctionAttr has _haveVertexColor set, links the set's igMaterialAttr (attrlist_find_type_inherited) a... | 7.2, 14 |
 | `0x3130B0` | `datapump_info_get_duration` | guarded 98.2% |  | `datapump_info_get_duration` (game_312140) returns the `_timeDuration` (64-bit) of the last data pump in an `igDataPumpInfo`'s list, reached by name through the... | 9.4 |
-| `0x3132A0` | `node_tree_anim_duration` | guarded 96.5% |  | Returns the longest getAnimationDuration of the igTransformSequences driving the igTransforms under node, or depth when that is larger (callers pass 0); cam_ani... | 9.4 |
+| `0x3132A0` | `node_tree_anim_duration` | guarded 96.5% |  | Returns the longest getAnimationDuration of the igTransformSequences driving the igTransforms under node, or depth when that is larger (callers pass 0); cam_ani... | 8, 9.4 |
 | `0x3133E0` | `datapump_info_copy_node_pumps` | asm |  | node_tree_clone's pump copy: for each data pump in the pump info src (arg1) whose _destObj is the old node (arg0), makes a new igDataPump that drives the same _... | 9.4 |
 | `0x313AC0` | `datapump_info_move_tree` | guarded 97.5% |  | Moves from igDataPumpInfo src to dest every data pump whose _destObj is node, then does the same for the nodes below it: an igAttrSet's attributes, an igActor's... | 9.4 |
 | `0x313CF0` | `node_clone_simple_shader` | asm |  | node_tree_clone's copy of an igSimpleShader (arg1) into the new one (arg0): a new igShaderData with the old one's pass count (slot 0x54), and for each pass new... |  |
@@ -10212,7 +10212,7 @@ Totals: 11089 functions (9289 C, 996 guarded, 804 asm); 7988 with a purpose, 221
 | `0x351BF0` | `script_op_menu_column_pos` | C |  | The position of column D_005051CD of script_op_menu_cursor_frames's menu: x = 0xF4 + 0x98 * column, y = 0x8C. Returns 1. |  |
 | `0x351C50` | `script_op_player_points_bar` | C |  | Three times the same pair: player 0's points (g_battle_state.players[0].points) in three digits and a bar length of points * 0x1400 / their bound (unk02). | 5.3 |
 | `0x351D60` | `script_op_player_points_gain` | C |  | Player 0's points gain (g_battle_state.players[0].gain, which script_op_points_add_gain adds to the points) in three digits, three times. Returns 1. | 5.3 |
-| `0x351DC0` | `func_00351DC0` | guarded 85.8% |  | The selected card list entry (g_shop_card_list by D_004933B0[menu.index]): the byte 0, the low byte of its card id less 0xFE, then words 0x0C (three digits), 0x... |  |
+| `0x351DC0` | `func_00351DC0` | guarded 85.8% |  | The selected card list entry (g_shop_card_list by D_004933B0.entries[menu.index]): the byte 0, the low byte of its card id less 0xFE, then words 0x0C (three dig... |  |
 | `0x351EA0` | `script_op_element_choice_list_rows` | asm |  | Message text (entry 79 of the 0x417200 table): the same four rows of g_shop_card_list as script_op_shop_card_list_rows (top row D_004934D4, cursor D_004934D2, c... | 6 |
 | `0x352410` | `script_op_player_name` | C |  | Player 0's name (g_battle_state.unk8A0) as text after command 0x3F when switch 0x445 is 2, else the halfword 1. |  |
 | `0x3524A0` | `script_op_part_counts_money` | guarded 99.2% |  | The part counts (g_part_counts: slotted and free totals, then each element's slotted and free count), player 0's two colour glyphs and its money in five digits.... | 5.3 |
@@ -10586,7 +10586,7 @@ Totals: 11089 functions (9289 C, 996 guarded, 804 asm); 7988 with a purpose, 221
 
 | Address | Name | State | Proposed | Purpose | Handbook |
 |---|---|---|---|---|---|
-| `0x378090` | `actor_play_next_clip_object` | guarded 99.0% |  | Per-frame actor step (from actors_update): when the actor has a next clip object (slot and index at unk124, both 0 or more) other than the one playing (unk11C,... | 9.3, 19 |
+| `0x378090` | `actor_play_next_clip_object` | guarded 99.0% |  | Per-frame actor step (from actors_update): when the actor has a next clip object (slot and index both 0 or more) other than the one playing (which actor_play_cl... | 9.3, 19 |
 | `0x378140` | `window_menu_setup` | C | `BattleSide_setupList` | Sets up the list on side record `side` (optionally cleared first): entry count, rows and columns, with the page count (0x00) and the rows per column (0x07) roun... | 6 |
 | `0x378280` | `battle_side_clear` | C | `BattleSide_clear` | Clears side record `side` (0x78 bytes) and the byte 0x1464 of its object that window_menu_setup sets. |  |
 | `0x3782D0` | `battle_side_set_color` | guarded 83.3% |  | Stores two 16-bit values at 0x14/0x16 and the four colour bytes at 0x1C of side record `side` (script_op_416240_1 passes them from its operands). |  |
@@ -10731,7 +10731,7 @@ Totals: 11089 functions (9289 C, 996 guarded, 804 asm); 7988 with a purpose, 221
 | `0x385AC0` | `script_op_shop_open` | C |  | Opens the shop: allocates and clears the card list g_shop_card_list, the part counts g_part_counts, the list g_part_list and the sale marks g_part_marks; game f... | 6 |
 | `0x385B90` | `script_op_shop_close` | C |  | Closes the shop: frees the four buffers script_op_shop_open made and clears their pointers. |  |
 | `0x385C50` | `script_op_shop_list_build` | asm |  | Builds the shop's card list g_shop_card_list (6-byte entries: card id, present bit) from card lists in the battle manager's message table (msg_get group 9; u16... | 6 |
-| `0x386460` | `script_op_shop_toggle_mark` | asm |  | Marks or unmarks the shop item under the cursor (g_shop_card_list entry D_004933B0[D_004934D2], bit 1 of its byte 2), keeping the marked count (g_part_counts 0x... | 6 |
+| `0x386460` | `script_op_shop_toggle_mark` | asm |  | Marks or unmarks the shop item under the cursor (g_shop_card_list entry D_004933B0.entries[D_004934D2], bit 1 of its byte 2), keeping the marked count (g_part_c... | 6 |
 | `0x386950` | `script_op_shop_buy_marked` | guarded 89.8% |  |  |  |
 | `0x386C30` | `script_op_shop_jump_unless_marked` | C |  | Jumps by op[0..1] when no part is marked for sale (g_part_counts->markedCount), else steps over the offset. |  |
 | `0x386CA0` | `script_op_parts_list_free` | guarded 98.6% |  | Lists the free parts (present, bit 12 clear, so in no slot) into g_part_list and resets the menu to that many entries. Returns 1. | 6 |
@@ -11151,7 +11151,7 @@ Totals: 11089 functions (9289 C, 996 guarded, 804 asm); 7988 with a purpose, 221
 | `0x3B2C20` | `script_op_jump_if_menu_leader_flagged` | C |  | Script opcode: jumps by the s16 operand when the chosen menu entry is 0 with flag 0x15C set, or 0x10 with flag 0x15D set. |  |
 | `0x3B2CF0` | `script_op_money_reward_compute` | asm |  | Script opcode: works out the money reward g_money_reward (paid by script_op_money_add_reward): the base g_money_reward_base from the u16 table g_money_reward_ba... |  |
 | `0x3B2DF0` | `script_op_money_add_reward` | guarded 54.9% |  | Script opcode: adds g_money_reward (set by script_op_money_reward_compute) to the first player's money, capped at 99999. | 5.1 |
-| `0x3B2E40` | `script_op_menu_actor_make_current` | C |  | Script opcode: makes the actor chosen in the menu (D_004933B0) the current one and sets flag 0x4A9 when it is live; otherwise clears the flag. |  |
+| `0x3B2E40` | `script_op_menu_actor_make_current` | C |  | Script opcode: makes the actor chosen in the menu (D_004933B0.entries) the current one and sets flag 0x4A9 when it is live; otherwise clears the flag. |  |
 | `0x3B2EC0` | `script_op_424660_19` | asm |  |  |  |
 | `0x3B3080` | `script_op_424660_20` | C |  | Script opcode: sets flag4 of the operand actor's card record and its info bit 4, and, for the first side unless flag number 0x445 is 2, bit 14 of its item recor... | 6 |
 | `0x3B31A0` | `script_op_pick_list_build` | asm |  | Script opcode (3 bytes): builds the list D_004933B0 of the actors the player may pick (the picks that script_op_add_marked_actor_parts later turns into parts). | 5.1 |

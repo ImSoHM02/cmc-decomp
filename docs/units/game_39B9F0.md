@@ -54,7 +54,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
@@ -65,7 +65,7 @@ Game headers it includes:
 - [`game/clock.h`](../../include/game/clock.h): no types.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
-- [`game/track.h`](../../include/game/track.h): `UnkObjList`, `RefArray`, `UnkClipObj`, `Clip`, `ShaderBuffers`, `Track`.
+- [`game/track.h`](../../include/game/track.h): `RefArray`, `UnkClipObj`, `Clip`, `ShaderBuffers`, `Track`.
 
 ## Globals
 
@@ -378,7 +378,7 @@ Called by [`board_top_view_enter`](#board_top_view_enter). Calls in other units 
 
 ### `board_top_view_enter`
 
-`0x3A3C30`, 1584 bytes, guarded (96.9%).
+`0x3A3C30`, 1584 bytes, guarded (97.7%).
 
 Enters the view from above (script_op_board_cam_next_view's state 13), read from the m2c draft:
 

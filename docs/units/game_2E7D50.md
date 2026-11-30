@@ -42,7 +42,7 @@ Game headers it includes:
 - [`game/cardman.h`](../../include/game/cardman.h): `CardManager`, `SaveChecksum`, `CardFile`, `SaveEntry`, `SaveImage`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
-- [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
+- [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `MenuList`, `UnkBoardMode`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkFloat12`, `UnkPlaceF4`, `UnkFloat2`, `UnkShorts4`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
@@ -63,7 +63,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_script_saved` | `0x492460` | (no comment yet) |
 | `g_script_vars` | `0x4935B0` | The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them; a variable can stand for an operand when the opcode's indirect bit is set). (from `include/game/script.h`) |
 
-Not named yet (24): `D_00486652`, `D_00486672`, `D_00486676`, `D_00486678`, `D_004867AA`, `D_004867CA`, `D_004867CE`, `D_004867D0`, `D_00486818`, `D_00493380`, `D_004933B0`, `D_0049B948`, `D_0049B950`, `D_0049BAF8`, `D_0049BB38`, `D_0049BB40`, `D_0049BB48`, `D_0049BB50`, `D_005099D0`, `D_0050A25C`, `D_0050A260`, `jtbl_00415F00`, `jtbl_00415F10`, `jtbl_00415F80`.
+Not named yet (23): `D_00486652`, `D_00486672`, `D_00486676`, `D_00486678`, `D_004867AA`, `D_004867CA`, `D_004867CE`, `D_004867D0`, `D_00486818`, `D_00493380`, `D_0049B948`, `D_0049B950`, `D_0049BAF8`, `D_0049BB38`, `D_0049BB40`, `D_0049BB48`, `D_0049BB50`, `D_005099D0`, `D_0050A25C`, `D_0050A260`, `jtbl_00415F00`, `jtbl_00415F10`, `jtbl_00415F80`.
 
 ## Functions
 
