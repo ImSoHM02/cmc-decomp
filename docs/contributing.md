@@ -10,37 +10,136 @@ A matching decompilation of **Yu-Gi-Oh! Capsule Monster Coliseum** (PlayStation 
 
 There is no PC port goal. The project is AI-assisted, and says so in its README.
 
-## Matching rules
+## Before you start
 
+- `docs/README.md` maps the documentation.
 - Read `docs/matching-notes.md` (the digest) before matching work. Full per-unit lessons are in `docs/matching-log.md`.
-- A function is matched when objdiff shows 100% with correct relocations and the full build confirms the executable byte-identical. The percentage alone is not trusted.
-- No inline asm and no `#pragma` hacks to force a match of compiled code.
-  - Functions that were hand-written assembly in the original (crt0, syscall stubs, VU code) may be written as `asm` functions.
-  - A one-line inline `asm` statement for a system instruction C can't express (`mfc0`/`mtc0`, `sync`, `ei`/`di`, cache ops) is allowed where the target has that instruction in the middle of compiled code; everything else in the function stays C (owner, 2026-11-10).
-  - Pragmas the original source really used are allowed when the code evidence supports them.
+- The handbook, `docs/game-engine.md`, is the one place that explains how the game works. Anything new about the game goes there in the same change, with its evidence and `[confirmed]`, `[likely]` or `[guess]`. A fact found wrong is fixed, and the old belief goes to the handbook's Corrections.
+- Whoever learns how a compiler, SDK, library or tool behaves adds it to `docs/toolchain.md` (by tool, with lane and evidence) in the same commit.
 - Make about three serious attempts per function, then mark it `NonMatching` and give it a row in `docs/hard-functions.md`: what was tried, what the diff showed, the next step.
-- `NonMatching` code must be functionally equivalent. Check it with `tools/equiv_check.py`, `tools/behav_check.py` and `tools/defuse_check.py`, and against the emulator where behaviour is in doubt.
-- The handbook, `docs/game-engine.md`, is the one place that explains how the game works. Anything new about the game goes there in the same change.
-- Name proposals go into `docs/proposed-names.md` for a batch rename.
+- Name proposals go into `docs/proposed-names.md` for a batch rename. The style is in "Naming" below.
 
-### The natural-C rule
+## Standards
 
-Source must be code a programmer of the time would plausibly have written. Rulings belong to the project's orchestrator; each one is recorded with its reason, and every accepted-with-evidence use has a row in the Fakematches section of `docs/hard-functions.md`.
+The bytes decide whether code is right. These rules decide whether it is acceptable, and a change has to pass both. Each rule has a number that rulings, `hard-functions.md` rows, reviews and the lint cite, and one of three verdicts:
 
-**Refused:**
-- empty `if`s or blocks;
-- no-op or same-type casts and masks, self-assignment (`x = (u8)x;` on a `u8`);
-- widenings or masks whose only effect is the register numbering;
-- signedness casts that only steer a compare;
-- narrowing an operand the target uses unnarrowed;
-- `volatile`, `goto` and comma tricks, invented wrapper functions, reference tricks;
-- dead stores, including inside an argument (`f(i = x)` with `i` never read);
-- weak-symbol tricks;
-- new pragma kinds;
-- permuter junk (`x + (a - a)` and the like).
+| Verdict | Meaning |
+|---|---|
+| refused | Not merged, even when the bytes match. |
+| counted | Merged, and counted as debt in the progress report until someone clears it. |
+| listed | Accepted only with evidence and a row in `docs/hard-functions.md`. Also counted. |
 
-**Accepted as ordinary C:**
+`tools/standards_lint.py` checks the rules marked "lint" in every gate run. Each hit names the rule, the file and line, the offending text and the fix. Exceptions it must allow are lines in `docs/standards-exceptions.tsv`, each with its ruling's date and reason.
+
+### Matching
+
+**S1 Exact and linked.**
+- *Exact:* objdiff shows 100% with correct relocations (every call and reference names the right symbol; the project scores relocations strictly, `functionRelocDiffs: name_address` with `name_data_refs`), compiled inside its real unit together with every other function of that unit. A function that is exact only in a scratch file, or that pushes a neighbour below its starting score, is not exact. Fix the shared declarations and leave the neighbour alone.
+- *Linked:* the body is compiled C in the build (not behind `NON_MATCHING`), and the full build prints the OK line (`build/SLUS_209.40.ok`) from a fresh build marker, confirming the executable byte-identical. A body that is exact in the objdiff base object but differs once linked (a scheduler tie that flips with its neighbours, a callee inlined differently) is guarded and doesn't count. The rulings say how functions that the build keeps in assembly for unit reasons are counted (the big-unit rule for Alchemy units with their own data, and template members emitted out of order).
+- A percentage alone is never trusted. Checked by: the build, objdiff.
+
+**S2 Real units and flags** (refused).
+- Units follow the original's source files as far as the evidence shows. `docs/units.md` records each cut and its evidence, marked proven or guess. A guessed cut may move while its unit is still `INCLUDE_ASM` (a `config/main.yaml` edit and `configure.py --split`); a proven cut changes only with new evidence.
+- One compiler build per region: the reconstructed 2.3 build for the game and the CodeWarrior runtime, 3.0b52-030722 for Alchemy, 3.0b38 for zlib and libpng. No switching builds per function or file. Flags are per file in `config/cflags.txt`, with their evidence in `docs/compiler-id.md`. A file whose flags differ from its region's (for example `-sdatathreshold N`) needs evidence in that file's own code, such as its `$gp` small-data use.
+
+Checked by: review, the build.
+
+**S3 `NonMatching` code is functionally equivalent** (refused otherwise).
+- A guarded body sits behind `NON_MATCHING` while the original's assembly is linked. Check it with `tools/equiv_check.py`, `tools/behav_check.py` and `tools/defuse_check.py` (no new `WARN` or `HIT`; a `SOFT` someone has read goes in `docs/soft-triage.md`), and against the emulator where behaviour is in doubt. A finding reviewed as the same value may take a `config/gate_known.txt` entry under S18.
+- A draft whose objdiff base object compiles differently from the linked object is judged on the linked object: `tools/lane/trycheck.sh UNIT FUNC` gives OK from equiv_check and behav_check there, its `UNIT FUNC` line goes in `config/linkcheck.txt`, and the merge runs `tools/linkcheck.sh` after the gates.
+- Its `hard-functions.md` row says how far it was checked: `static` (the three checkers) or `runtime` (a saved scenario in `tests/behaviour/` gave the original's results). Progress counts the two apart.
+- `NonMatching` code behaves like the binary even where that looks wrong. A bug in the original stays in the C, with a comment, and is described in the handbook.
+
+Checked by: the gates, review.
+
+### Compiled code
+
+**S4 No assembly** (refused). No inline asm in compiled code. Assembly that is not yet decompiled stays as `INCLUDE_ASM`; that is unfinished work, not an exception. The owner's exceptions, each a line in `docs/standards-exceptions.tsv` with its evidence:
+- Functions that were hand-written assembly in the original (crt0, syscall stubs, VU code, frameless VU0 routines MWCC does not emit from C) may be `asm` functions.
+- A one-line inline `asm` statement for a system instruction C can't express (`mfc0`/`mtc0`, `sync`, `ei`/`di`, cache ops), where the target has that instruction in the middle of compiled code; everything else in the function stays C (owner, 2026-11-10).
+- That `asm` may also hold the few instructions tied to the system instruction by a hand-picked register, when every function with that sequence shows the same register (owner, 2026-11-10; first case `mfc0`/`srl $a2`/`and` in the ruling under alch253). Not for code the compiler would emit with its own registers, and not to steer scheduling elsewhere in the function.
+- Inline `asm` blocks holding only VU0 macro, COP2 and 128-bit MMI instructions C can't express (`lqc2`/`sqc2`, `qmfc2`/`qmtc2`, `vmula`/`vmadd` and the like, `qfsrv`, `prot3w`), inside a function whose other code is compiled C (owner, 2026-11-11). Loops, index maths, calls and control flow around them stay C. Not for instructions the compiler emits itself, and not to steer the registers or scheduling of the C around them.
+- igTraversal `apply`'s switch of `$sp` to the scratchpad and back (`sd $sp` to save, `addu $sp` to the scratchpad stack top, the restore after the traversal), as a small inline `asm` holding only those stack instructions; the traversal between them stays C (decided under the owner's delegation, 2026-11-20).
+
+Checked by: lint.
+
+**S5 No steering the compiler** (refused). Nothing whose only job is to push the compiler toward the bytes:
+- pragmas the original didn't use, and any new pragma kind (per-function pragmas such as `opt_loop_invariants`, `explicit_zero_data` or `opt_propagation` used only to reach a match);
+- `volatile`, except for hardware-register access (GS, DMA and VIF registers);
+- optimisation barriers (`asm volatile("" ::: "memory")` and the like);
+- `noinline`, `always_inline` and similar attributes on functions the original didn't mark;
+- register pinning (`register int x asm("$s0")`), apart from S4's hand-picked register block.
+
+Pragmas and build settings the original source really used are allowed when the code evidence supports them (Alchemy's inline settings are one; the rulings record each). The plain `register` keyword is ordinary C of the period. Checked by: lint, review.
+
+**S6 No junk statements** (refused): empty `if`s or blocks; self-assignment and other no-op statements; dead stores, including inside an argument (`f(i = x)` with `i` never read); comma tricks; permuter junk (`x + (a - a)` and the like). `goto` is refused here too, shared failure tails included; an exception would be the owner's call. Two forms the rulings accept: explicit empty case groups (`case 1: case 2: break;`) where the jump table shows them, and commas in a `for` header where the step order sets the adds. Checked by: lint (empty blocks, self-assignment), review.
+
+**S7 No steering casts** (refused): no-op or same-type casts and masks (`x = (u8)x;` on a `u8`); widenings or masks whose only effect is the register numbering; signedness casts that only steer a compare; narrowing an operand the target uses unnarrowed. Checked by: review.
+
+**S8 No invented structure** (refused): invented wrapper functions, reference tricks, weak-symbol tricks. A module-local inline helper is allowed only under S18. The rulings name the provisional forms accepted while a class has no name yet (explicit `new`/`delete` sequences written as calls, explicit member destructor calls, base-class calls as `extern "C"` calls on `this`); each is rewritten when its class is named. Checked by: review.
+
+### Source quality
+
+**S9 No decompiler leftovers** (refused; placeholders counted). Every parameter and local has a real name and a real type. Refused:
+- from m2c: `temp_v0`, `temp_r3`, `var_s0`, `var_r31`, `sp10`, `arg0`, `saved_reg_*`, `unksp*`, `M2C_ERROR`, `M2C_FIELD`, `?` types;
+- from Ghidra: `undefined`, `undefined1` to `undefined8`, `param_1`, `local_10`, `uVar1`, `iVar1`, `CONCAT44`, `SUB41`, `ZEXT14`, `SEXT48`;
+- from IDA: `_DWORD`, `_BYTE`, `_WORD`, `LODWORD`, `HIDWORD`, `__int8` to `__int64` as placeholder types, and its `v12` and `a1` names.
+
+Names that only look alike are fine (`local_face`, `vtx0`). Placeholders for what nobody has named yet are counted: symbols named by address (`func_` or `D_` and the address, `FUN_`, `sub_`, `lbl_`, `DAT_`) and struct fields named by offset (`unk10`, `unk_10`, `field_0x10`, or a byte array covering unknown members). Padding named `padXX` ("Naming") is not a placeholder. Checked by: lint.
+
+**S10 Fields by name** (refused; counted until the type exists). Members are reached by name (`this->refCount`). Offset access through a cast pointer, such as `*(s32*)((u8*)this + 0x48)`, is refused on a type that `include/` defines: add the field to the header instead (S11). On a type nobody has recovered yet it is counted. Checked by: lint.
+
+**S11 Shared types, prototypes and inlines** (refused; counted while the headers are built).
+- A struct, typedef or prototype that `include/` defines (`include/game/`, `include/alchemy/`, the library headers) is used from there. A private copy in a source file, or a local `extern` prototype for a function a header declares, is refused. A new type or field goes into the shared header in the same change; a field of a shared header goes through a `field` row in `config/renames.tsv` when it is renamed ("Naming").
+- A type not yet in `include/` may be defined privately in the one unit that uses it, such as a game view type. That is counted, and the definition moves to `include/` when a second unit needs it.
+- When a shared header has an inline or macro that produces the code, call it. Writing its body out at the call site needs S18 evidence.
+- A prototype change in a shared header changes callers' code: check every dependent unit's score.
+- Header views that differ from the definition are listed under S18.
+
+Checked by: lint (duplicate definitions, local prototypes), review.
+
+**S12 One name, one address, one definition** (refused). The executable is one link: every function and global name binds to one address and is defined in one unit, and every address has one name. Checked by: lint, over `config/symbol_addrs.txt` and the build's map.
+
+**S13 Names with a source** (counted when a name has none). Names are proposed in `docs/proposed-names.md` and applied as rows of `config/renames.tsv`. The row's evidence column is the name's source: it opens with the source tag, then a space and the evidence, as in `REASONED returns the slot of an entry pointer, or -1`. The tags, strongest first: `SYM:<file>` (an official symbol or map file of a released build), `RTTI` (type, vtable or mangled names in the binary, including Alchemy's type data), `STR:"<text>"` (a string in the executable), `SDK:<library>` (released documentation or headers), `DECOMP:<project>` (another decomp of the same engine or library, credited), `SIBLING:<game>`, `DOC:<where>` (public community research, credited) and `REASONED` (named from what the code does). Real names from symbols, type data or strings are kept exactly as they appear, even where they break the house style; Sony SDK names follow the sdknames1 ruling. Placeholder names (S9) and names without a source are counted. Only legitimately released material is a source; never leaked builds, symbols or source. The style is in "Naming" below. Checked by: lint (counts).
+
+**S14 Comments describe the code** (refused). A comment says what the code does, why an odd construct is there and what evidence supports it, or where the original has a bug. It never names the model, agent or tool that wrote the code, and it carries no lane or task IDs, rulings cited by lane name, local paths (`F:/...`, `C:\Users\...`), e-mail addresses, user names or attempt diaries. What was tried belongs in the function's `docs/hard-functions.md` row, and a ruling is cited there, not in the C. Repository docs follow the same rule, except that lane IDs may appear as log anchors (`log: cdraft23`). One mark is exempt until `tools/alchemy_meta.py` takes a mark without a lane: the hand mark in a generated `include/alchemy/` header (Repository rules). Checked by: lint, review.
+
+**S15 No new warnings** (refused). The repository has no `.clang-format` yet, so for now S15 means no new compiler warnings in the files a change touches. Once a formatter is chosen, its version is pinned in `docs/compiler-id.md` and source in `src/` and `include/` follows it, except the imported zlib and libpng files, which keep their upstream style. The formatter must never sort includes, since include order can change code and data order. Checked by: lint.
+
+### Imports and other builds
+
+**S16 Imported libraries stay as imported** (refused otherwise).
+- zlib 1.1.3 lives in `src/zlib/` with `include/zlib.h` and `include/zconf.h`; libpng 1.0.8 lives in `src/libpng/` with its `png.h`, `pngconf.h` and `LICENSE`. Both come from their official releases at the versions `docs/compiler-id.md` identifies, and build with 3.0b38-030307. Their code is never pasted into a game unit.
+- Each of the two folders gets an `UPSTREAM` file: the source URL and release, the licence, the checksums of the files as imported, and a "Local changes" list with one line per change and its reason (libpng's two `pngconf.h` edits are the known ones). Neither folder has one yet. Every later change is its own commit and has its line.
+- The first line of every imported file names its source project, file and release URL. `CREDITS.md` lists every source and its licence. Respect each licence, and never copy unlicensed code.
+- Don't prune unused functions from imported source: the linker dead-strips them.
+
+Checked by: lint (checksums, once the `UPSTREAM` files exist), review.
+
+**S17 Second builds**: dropped. This project matches one version, USA v1.00; Phase 0 found no symbols or second build to check against (`docs/recon.md`).
+
+### Listed exceptions
+
+**S18 Constructs accepted only with evidence** (listed). Each needs its evidence and a row in `docs/hard-functions.md`: the Fakematches section for a construct in the C, the function's own row for a `gate_known` entry.
+- one-pass loops, where a compiler dump shows loop motion;
+- module-local inline helpers that do real work, where there is a repeated block or inline-time temps;
+- a `static inline` helper where the frame shows an inlined callee's locals placed after the caller's temporaries (ruling cdraft28); refused when it only shortens the code;
+- a helper's check written out at a call site (a second copy of the helper is refused);
+- stand-ins for the pool literals of stripped functions, matching a sibling's literal run;
+- compiled-out debug checks, where the binary shows debug remains;
+- header views that differ from the definition, where callee or numbering evidence shows the original's prototype differed;
+- unit-local view types for a class nobody has recovered (an `Unk...` struct over the fields one unit uses), named for the class once it is known; also counted under S11;
+- `config/gate_known.txt` entries: a checker finding on a guarded body that has been reviewed as the same value, for an open compiler difference. The lane proposes the entry with its reason and a written equivalence argument, and the orchestrator reviews it at the merge. A draft whose names and loops are still unsettled gets no entry. A fingerprint may be refreshed only when the finding is unchanged but for renumbered `@NNN` literal labels.
+
+Another spelling of the same address (`&s.a + 2` for `&s.c`) is not listed here: this project accepts it as ordinary C.
+
+**S19 Original-code stand-ins**: not adopted. The owner has not approved a stand-in policy, so no function links the original's code in place of its C.
+
+### Accepted as ordinary C
+
+These need no row and are not counted. Most of the levers in `docs/matching-notes.md` belong here.
 - typed literals; clamp and boolean ternaries; if/else clamps;
+- declaration order, declaration point and scope; loop form; a named local or an expression; the operand order of commutative operations; the order of stores in a run;
 - variable reuse for a second job, field re-reads, repeated real statements;
 - assignment inside an expression; `x = x | 1`; chained assignments; `/ 4.0f` for `* 0.25f` where the code shows it;
 - `(v >> 16) & 0xFF` before a byte store; a narrowing the target shows with an instruction;
@@ -50,25 +149,21 @@ Source must be code a programmer of the time would plausibly have written. Rulin
 - library code written for N items with N = 1;
 - C99 compound literals.
 
-**Accepted only with evidence (a listed fakematch each):**
-- one-pass loops, where a compiler dump shows loop motion;
-- module-local inline helpers that do real work, where there is a repeated block or inline-time temps;
-- a helper's check written out at a call site (a second copy of the helper is refused);
-- stand-ins for the pool literals of stripped functions, matching a sibling's literal run;
-- compiled-out debug checks, where the binary shows debug remains;
-- header views that differ from the definition, where callee or numbering evidence shows the original's prototype differed.
+### Rulings and the standards version
 
-**Original-code stand-ins** are not allowed unless the owner approves that policy later.
+Standards version: **1** (2026-12-01).
+
+- The orchestrator rules on every new construct and every retirement. Each ruling gets a dated line in "Rulings" at the end of this file, with its rule and reason, and the affected `hard-functions.md` rows cite it. A ruling that changes what a rule refuses, counts or accepts bumps the version here.
+- A lane works under the version its brief names. A ruling made while it runs is applied at its merge.
+- An exception the lint must allow also gets a line in `docs/standards-exceptions.tsv`.
 
 ## Repository rules
 
 - Never commit game data: game assets, disc images, extracted content, original assembly or binaries. Users supply their own disc image, verified by hash; it lives in ignored folders. Game content the code reads as data sits in data-only units with no source, taken from the user's files at build time.
 - This is a clean room: never use leaked or copyrighted source code, including any leaked Sony SDK or Alchemy SDK material.
-- Imported code keeps its attribution: its first line names the source project and path, and `CREDITS.md` lists every source and its licence. Don't prune unused functions from imported source; the linker dead-strips them.
-- Credit the people whose research we use (modders, cheat authors, tool authors) in `CREDITS.md`.
+- Imported code: S16. Credit the people whose research we use (modders, cheat authors, tool authors) in `CREDITS.md`.
 - The progress section of the README and `docs/progress/*.svg` are regenerated by the build and never edited by hand.
 - `tools/alchemy_meta.py` keeps a generated header in `include/alchemy/` as it is when it has a hand mark (`HAND_MARK`): `/* hand: LANE */` or a comment opening with "hand", or a lowercase lane tag in parentheses inside a one-line comment such as `/* C4: func_00169F50 (vtab2) */`; mark every hand edit one of these ways.
-- Whoever learns how a compiler, SDK, library or tool behaves adds it to `docs/toolchain.md` (by tool, with lane and evidence) in the same commit.
 
 ## Naming
 
