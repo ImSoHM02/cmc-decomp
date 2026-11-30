@@ -185,7 +185,7 @@ extern "C" s32 snd_cmd_wait(void) {
 }
 
 extern "C" s32 snd_cmd_voice_song(void);
-extern "C" s32 snd_channel_free(s32 arg0);
+extern "C" s32 snd_channel_free(s32 channel);
 
 /* Sets the volume level D_004FDAD4 from g_snd_queue_current (at most 0x7F), sends it and the stereo flag
  * (bit 0 of g_settings) to the sound driver, and drops the queued command. */

@@ -173,7 +173,7 @@ u32 stage_find_clip(Stage *stage, s32 owner);
 u32 func_002AC750(Stage *stage, s32 value);
 s32 stage_start_clip(Stage *stage, s32 owner, u32 flags);
 s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *data, s32 size);
-s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igObject *arg4);
+s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igObject *src);
 s32 clip_load_data(Clip *clip, void *data, s32 size);
 s32 clip_set_content_take_pumps(Clip *clip, igActor *list, igObject *src);
 void func_00214590(void *item, igActor *list);
