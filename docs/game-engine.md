@@ -1318,7 +1318,7 @@ Beliefs that turned out wrong. They stay here so nobody spends time on them agai
 | 7.1 | The game never constructs its stack actors, so the actor type (now `Actor`) needs no constructors (the actor1 brief). | Not recorded. | `script_op_stage_values_load`, `script_op_shop_toggle_sell`, `script_op_selected_hit` and the game_2D2310 callers call `func_002D77C0` (the constructor without its list); it and the full constructor `actor_init` build the `igMatrix44f` members at 0x34 and 0x178 (actor1, matching-log "actor1"). | 2026-11-13 |
 | 2.11 | `func_0014A4A0` calls the sorted insert `func_00116490` (a hand-off note). | It shares the rebuild and per-entry tail of `func_00147CC0`, which does call it. | The function has no call to `func_00116490` and matched without one (alch358, matching-log "alch358"). | 2026-11-12 |
 | 2.10 | `0x260450(block)` is a thread wake-up (alch92's first reading). | Not recorded. | It is an update pass over the GS memory blocks: state byte 0x46, pending byte 0x48, then `0x25F640(block)` (sig28). | 2026-11-09 |
-| 9 | `D_005033A0` is the stage (an earlier name row's evidence). | Not recorded. | The functions that read it index its entry slots at 0xE0, the board's entry slot table: it is `g_board` (log: bigname13). | 2026-11-21 |
+| 7.4 | `D_005033A0` is the stage (an earlier name row's evidence). | Not recorded. | The functions that read it index its entry slots at 0xE0, the board's entry slot table: it is `g_board` (log: bigname13). | 2026-11-21 |
 
 ## 20. Open conflicts
 Evidence that disagrees, kept apart until a check settles it. None recorded yet.
