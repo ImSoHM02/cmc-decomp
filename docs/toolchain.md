@@ -471,7 +471,7 @@ an object with no label of its own (one the code never names) stays a number. Th
   the object's words: those labels stay, unreferenced (data_3FE1E4's 0x800-step tables). A
   `size:` on the object does stop them (the analysis skips values inside a sized symbol), and
   the attribute then covers the whole size; but the size also lets any word elsewhere with a
- value inside it print as `object + offset` (relocscan2: an instruction word 0x0040282D became
+  value inside it print as `object + offset` (relocscan2: an instruction word 0x0040282D became
   `D_004027B0 + 0x7D`). `ignore:true` on the invented address keeps such a word a number.
 - `can_be_referenced:False` on a target symbol stops data words naming it (read in the data
   path's source; not tried here, and not checked for code).
@@ -483,7 +483,7 @@ an object with no label of its own (one the code never names) stays a number. Th
 `tools/reloc_scan.py` lists candidates in each direction and the split's out-of-section symbols.
 - Without a symbol line, splat (spimdisasm 1.42.4) labels a data address that code references
   through `%hi`/`%lo` as `D_<address>`, so removing a plain `NAME = 0xA;` line only renames the
- label back (`g_bit_masks` removed, in-place rewrite byte-equal to a full split). A log: tools8
+  label back (`g_bit_masks` removed, in-place rewrite byte-equal to a full split). A log: tools8
   `size:N` makes spimdisasm start a pad symbol at A+N when nothing else labels it
   (`_addOwnedAutocreatedPad`), and a `type:` sets how the data prints, so those lines change
   more than a name when added or removed.
