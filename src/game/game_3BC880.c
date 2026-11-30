@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/board.h"
+#include "game/shop.h"
 #include "game/ranks.h"
 #include "alchemy/igMemoryPool.h"
 
@@ -1999,7 +2000,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C45C0);
  * 0x78 cleared for the count), does not move in the actor's favour. */
 #ifdef NON_MATCHING
 extern "C" {
-extern u8 D_004933B0[];
 extern u16 D_004934D6;
 void battle_effect_damage_list(Actor *actor, u8 *targets, s32 count, s16 *damage);
 s32 battle_strength_share(void);
@@ -2014,13 +2014,13 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
     s32 i;
     s16 sum;
 
-    battle_effect_damage_list(actor, D_004933B0, D_004934D6, damage);
+    battle_effect_damage_list(actor, D_004933B0.entries, D_004934D6, damage);
     best = 0;
     value = 0;
     bestSlot = -1;
     /* The game never zeroes the percentage sum (`sum`) before this loop. */
     for (i = 0; i < D_004934D6; i++) {
-        Actor *target = &g_board_actors[D_004933B0[i]];
+        Actor *target = &g_board_actors[D_004933B0.entries[i]];
         s16 percent = damage[i] * 100 / target->info->unk0E;
 
         if (actor->info->owner == target->info->owner) {
@@ -2031,7 +2031,7 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
             value += target->value;
             if (best < percent) {
                 best = percent;
-                bestSlot = D_004933B0[i];
+                bestSlot = D_004933B0.entries[i];
             }
         }
     }
@@ -2049,7 +2049,7 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
         if (bestSlot < 0) {
             return -1;
         }
-        result = D_004933B0[bestSlot];
+        result = D_004933B0.entries[bestSlot];
     } else if (value < 0) {
         result = 0;
     } else {
@@ -2065,7 +2065,7 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
                 savedFlags[i] = g_board_actors[i].flags;
             }
             for (i = 0; i < D_004934D6; i++) {
-                Actor *target = &g_board_actors[D_004933B0[i]];
+                Actor *target = &g_board_actors[D_004933B0.entries[i]];
 
                 if (target->info->unk0E < damage[i]) {
                     target->flags &= ~1;

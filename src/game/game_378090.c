@@ -76,7 +76,6 @@ extern u8 D_00505386;
 extern char g_side_sub_script[];
 extern u8 g_turn_order_page;
 extern Chance g_chance[2];
-extern u8 D_004933B0[];
 extern Actor g_board_actors[];
 extern u8 g_turn_order_tiles[];
 extern u8 D_005051C0;
@@ -96,7 +95,7 @@ void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
 s32 snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
-void actor_play_clip_object(Actor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
+void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
 s32 battle_side_start_script(void *self, u8 a, u8 b);
@@ -156,17 +155,16 @@ s32 script_op_turn_order_page_set(void);
 }
 
 /* Per-frame actor step (from actors_update): when the actor has a next clip object (slot and index
- * at unk124, both 0 or more) other than the one playing (unk11C, which actor_play_clip_object sets) and its
- * stage entry's track has ended, plays it with actor_play_clip_object (mode 0, range end 3). The x/z
- * names of the two pairs come from an earlier cell reading; they hold a clip slot and index. */
+ * both 0 or more) other than the one playing (which actor_play_clip_object sets) and its stage
+ * entry's track has ended, plays it with actor_play_clip_object (mode 0, range end 3). */
 #ifdef NON_MATCHING
 void actor_play_next_clip_object(Actor *actor) {
-    s32 x = actor->unk124.x;
-    if (x >= 0) {
-        s32 z = actor->unk124.z;
-        if (z >= 0 && (actor->unk11C.x != x || actor->unk11C.z != z)) {
+    s32 slot = actor->nextClip.slot;
+    if (slot >= 0) {
+        s32 index = actor->nextClip.index;
+        if (index >= 0 && (actor->clip.slot != slot || actor->clip.index != index)) {
             if (track_check_end(g_stage->entries[actor->entry]->track) != 0) {
-                actor_play_clip_object(actor, actor->unk124.x, actor->unk124.z, 3, 0, 0.0f, -1.0f, 0.0f, -1.0f);
+                actor_play_clip_object(actor, actor->nextClip.slot, actor->nextClip.index, 3, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             }
         }
     }
@@ -452,7 +450,7 @@ s32 script_op_side_sync_menu(void) {
         s->cursor = g_actor_set.menu.values[2];
         s->chosen = g_actor_set.menu.values[2];
     } else if (mode == 6) {
-        g_actor_selection.current = D_004933B0[g_actor_set.menu.index];
+        g_actor_selection.current = D_004933B0.entries[g_actor_set.menu.index];
     } else if (mode == 7) {
         s16 top = s->cursor;
         s16 first = s->scroll;
@@ -501,7 +499,7 @@ s32 script_op_4171B0_6(void) {
  *   with D_00505386 clear, then clears game flag 0x474 (flag_clear); 8 makes the selected actor
  *   the target.
  * - 9 jumps unless board_cursor_hit_test (with jtbl_00459470) returns 1, 2 or 4.
- * - 10 makes the actor of card list row D_004934D2 (D_004933B0) the target and copies the
+ * - 10 makes the actor of card list row D_004934D2 (D_004933B0.entries) the target and copies the
  *   player's card entry (g_battle_state, 10 bytes per actor at 0x19E: 9-bit card id and low
  *   nibble) into its record at 0x130, with record bit 3 set unless the card is 0x115.
  * - 11 steps on when the target is on another side than g_current_actor and either switch 0x445
@@ -643,7 +641,7 @@ s32 script_op_actor_menu_skip_flagged(void) {
     s32 i;
     for (i = 0; i < g_actor_set.menu.count; i++) {
         g_actor_set.menu.index %= g_actor_set.menu.count;
-        if (!(g_board_actors[D_004933B0[g_actor_set.menu.index]].flags & 1)) {
+        if (!(g_board_actors[D_004933B0.entries[g_actor_set.menu.index]].flags & 1)) {
             break;
         }
         g_actor_set.menu.index += 1;

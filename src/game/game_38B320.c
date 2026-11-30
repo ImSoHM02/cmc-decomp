@@ -75,7 +75,6 @@ s32 script_op_459710_28(void);
 s32 script_op_459710_29(void);
 void actor_mask_sides(void *obj, s32 value, s32 arg2);
 s32 script_op_459650_32(void);
-extern u8 D_004933B0[];
 /* The actor sort of game_3D6B00 (sort_alloc opens it for count entries). */
 void sort_alloc(u16 count);
 void sort_add(u16 id, s32 key0, s32 key1, s32 key2);
@@ -264,10 +263,10 @@ s32 script_op_459650_32(void) {
         }
     }
     sort_run(1, 1, 0);
-    sort_read_u8(D_004933B0);
+    sort_read_u8(D_004933B0.entries);
     sort_free();
     if (*p == 0) {
-        g_actor_selection.current = D_004933B0[g_actor_set.menu.index];
+        g_actor_selection.current = D_004933B0.entries[g_actor_set.menu.index];
     }
     g_actor_set.menu.count = count;
     g_script_data.pos++;
@@ -337,7 +336,7 @@ extern "C" s32 script_op_shop_card_list_sort(void) {
     g_actor_set.menu.index = 0;
     g_actor_set.menu.unk04 = 0;
     sort_run(1, 0, 0);
-    sort_read_u8(D_004933B0);
+    sort_read_u8(D_004933B0.entries);
     sort_free();
     g_script_data.pos++;
     return 1;

@@ -173,10 +173,10 @@ u32 stage_find_clip(Stage *stage, s32 owner);
 u32 func_002AC750(Stage *stage, s32 value);
 s32 stage_start_clip(Stage *stage, s32 owner, u32 flags);
 s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *arg3, s32 arg4);
-s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, UnkObjList *list, igObject *arg4);
+s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igObject *arg4);
 s32 clip_load_data(Clip *clip, void *arg1, s32 arg2);
-s32 func_00333900(Clip *clip, UnkObjList *list, igObject *arg2);
-void func_00214590(void *item, UnkObjList *list);
+s32 func_00333900(Clip *clip, igActor *list, igObject *arg2);
+void func_00214590(void *item, igActor *list);
 void stage_load_queued_clip(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 igRef<igTransform> *func_002AD030(igRef<igTransform> *ref, igTransform *object);
@@ -186,10 +186,10 @@ igRef<igTransform> *func_002AD170(igRef<igTransform> *ref);
 igRef<igAnimationModifier> *func_002AD180(igRef<igAnimationModifier> *ref);
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
-s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s32 source, UnkObjList *list);
-igRef<UnkObjList> func_002AD8E0(Clip *clip);
-igRef<UnkObjList> func_002AD910(RefArray *array);
-s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
+s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s32 source, igActor *list);
+igRef<igActor> func_002AD8E0(Clip *clip);
+igRef<igActor> func_002AD910(RefArray *array);
+s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActor *list);
 s32 stage_entry_stop(Stage *stage, s32 slot);
 void func_002ADD50(Stage *stage);
 void func_002ADDE0(Stage *stage);
@@ -225,7 +225,7 @@ s32 stage_entry_clip(StageEntry *entry);
 StageEntry *stage_entry_next(StageEntry *entry);
 StageEntry *stage_entry_get_next(StageEntry *entry);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
-igRef<UnkObjList> func_002AE880(RefArray *array);
+igRef<igActor> func_002AE880(RefArray *array);
 s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 void func_00161B00(void *list, igAnimationModifier *node);
 s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
@@ -787,7 +787,7 @@ s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *arg3, s32 ar
 
 /* stage_start_clip for a clip given as an object list (stage_entry_create_clip_list, stage_entry_create_list); returns
  * the clip number. */
-s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, UnkObjList *list, igObject *arg4) {
+s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igObject *arg4) {
     u32 i = UnkStage_findClip(stage, owner);
     u32 j;
     s32 k;
@@ -813,9 +813,9 @@ s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, UnkObjList *list, 
     clip = &stage->clips[j];
     clip_start(clip, owner, flags);
     func_00333900(clip, list, arg4);
-    n = list->count();
+    n = list->getParentCount();
     for (k = 0; k < n; k++) {
-        func_00214590(list->get(0), list);
+        func_00214590(list->getParent(0), list);
     }
     return j;
 }
@@ -991,7 +991,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_create_data);
 
 /* As stage_entry_create_list, with the owner reference of clip `source`'s array. */
 #ifdef NON_MATCHING
-s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s32 source, UnkObjList *list) {
+s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s32 source, igActor *list) {
     StageEntry *entry;
     u8 shown;
 
@@ -1021,19 +1021,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_create_clip_list);
 #endif
 
 /* Returns a copy of the owner reference of a clip's reference array (through func_002AD910). */
-igRef<UnkObjList> func_002AD8E0(Clip *clip) {
+igRef<igActor> func_002AD8E0(Clip *clip) {
     return func_002AD910(clip->refs);
 }
 
 /* Returns a copy of the owner reference of a clip's reference array. */
-igRef<UnkObjList> func_002AD910(RefArray *array) {
+igRef<igActor> func_002AD910(RefArray *array) {
     return array->owner;
 }
 
 /* Creates an entry in `slot` (or the first free slot from 16) whose clip is built from an
  * object list (stage_start_clip_list); returns the slot, or -1. */
 #ifdef NON_MATCHING
-s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list) {
+s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActor *list) {
     StageEntry *entry;
     u8 shown;
 
@@ -1422,7 +1422,7 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
         node->_boneIndex = value;
         node->_transform = object;
         node->_type = igAnimationModifier::kPre;
-        func_00161B00(entry->unkB4->unk34, entry->node);
+        func_00161B00(entry->unkB4->_modifierList, entry->node);
     }
     entry->object->setM(*matrix);
 }
@@ -1431,7 +1431,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", entry_set_object_matrix);
 #endif
 
 /* Returns a copy of the owner reference of a reference array. */
-igRef<UnkObjList> func_002AE880(RefArray *array) {
+igRef<igActor> func_002AE880(RefArray *array) {
     return array->owner;
 }
 
@@ -1735,7 +1735,7 @@ s32 fader_spawn(Fader *fader) {
     StageEntry *entry;
     UnkTime time;
     s32 owner = actor_clip_owner(target);
-    UnkObjList *list = target->unkB4;
+    igActor *list = target->unkB4;
 
     slot = stage_entry_create_list(g_stage, -1, owner, 0x20000020, list);
     entry = g_stage->entries[slot];

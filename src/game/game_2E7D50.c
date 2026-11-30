@@ -13,7 +13,6 @@
 #include "game/shop.h"
 #include "game/options.h"
 #include "game/placement.h"
-extern "C" u8 D_004933B0[];
 extern "C" void actor_set_card(Actor *actor, s32 arg1, s32 arg2);
 extern "C" s32 actor_card_variant_id(Actor *actor, s32 id);
 extern "C" s32 actor_element_variant_id(Actor *actor, u16 id);
@@ -23,10 +22,10 @@ extern "C" s32 actor_element_variant_id(Actor *actor, u16 id);
 #include "alchemy/igMemoryPool.h"
 extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
-extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
+extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActor *list);
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" s32 actor_set_clip(StageEntry *entry, s32 arg1);
-extern "C" igRef<UnkObjList> board_grid_make_model(void *size);
+extern "C" igRef<igActor> board_grid_make_model(void *size);
 
 extern "C" s32 card_is_idle(void);
 
@@ -322,7 +321,7 @@ extern "C" s32 script_op_actor_create(void) {
     card->word.level = g_script_data.regs[6].w;
     card->exp = 0;
     D_004934D0.index = 0;
-    D_004933B0[D_004934D0.index] = slot;
+    D_004933B0.entries[D_004934D0.index] = slot;
     g_script_data.regs[0].w = 1;
     actor = &g_board_actors[slot];
     if (slot == 0 || slot == 16) {

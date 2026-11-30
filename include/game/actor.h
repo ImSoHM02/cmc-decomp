@@ -121,11 +121,12 @@ typedef struct UnkFloat8 {
     f32 v[8];
 } UnkFloat8;
 
-/* Two board coordinates (x, z) of an actor; the actor copy moves the pair through FPRs, as MWCC
- * copies any 8-byte two-word struct. */
-typedef struct UnkCellXZ {
-    s32 x, z;
-} UnkCellXZ;
+/* A clip object of an actor: the slot in its clip table (0x108) and the index in that slot, as
+ * actor_play_clip_object takes them. The actor copy moves the pair through FPRs, as MWCC copies
+ * any 8-byte two-word struct. */
+typedef struct ActorClip {
+    s32 slot, index;
+} ActorClip;
 
 /* The part of an actor before its list (0x000-0x210). Its constructor is out of line
  * (__ct__9ActorBaseFv, 0x2D77C0, game_2D2310): it calls the members' constructors,
@@ -147,8 +148,9 @@ struct ActorBase {
     /* 0x0F8 */ igVec4f unkF8; /* turned by the matrix of xform_build_matrix (actor_sync_entry) */
     /* 0x108 */ void *unk108[4];
     /* 0x118 */ s32 unk118;
-    /* 0x11C */ UnkCellXZ unk11C; /* a board cell (actor_play_clip_object) */
-    /* 0x124 */ UnkCellXZ unk124; /* the cell compared with unk11C (game_378090) */
+    /* 0x11C */ ActorClip clip; /* the clip object playing (actor_play_clip_object sets it) */
+    /* 0x124 */ ActorClip nextClip; /* played once the playing clip's track ends
+                                     * (actor_play_next_clip_object); -1 for none */
     /* 0x12C */ u8 index;
     /* 0x12D */ char pad12D[3];
     /* 0x130 */ ActorInfo *info;

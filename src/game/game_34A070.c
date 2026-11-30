@@ -58,7 +58,6 @@ void *operator_new(u32 size);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 extern UnkShopItem *g_shop_card_list;
-extern u8 D_004933B0[];
 extern u8 D_00416BC0[];
 extern u8 D_00416CB0[];
 extern u8 D_00416CC0[];
@@ -1220,13 +1219,13 @@ s32 script_op_player_points_gain(MsgBuf *pkt) {
     return 1;
 }
 
-/* The selected card list entry (g_shop_card_list by D_004933B0[menu.index]): the byte 0, the low byte of
+/* The selected card list entry (g_shop_card_list by D_004933B0.entries[menu.index]): the byte 0, the low byte of
  * its card id less 0xFE, then words 0x0C (three digits), 0x04 and 0x08 (four digits) of its g_card_data
  * record. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00351DC0(MsgBuf *pkt) {
     CardData *card;
-    u16 id = g_shop_card_list[D_004933B0[g_actor_set.menu.index]].id;
+    u16 id = g_shop_card_list[D_004933B0.entries[g_actor_set.menu.index]].id;
     pkt->data[pkt->writePos++] = 0;
     card = &g_card_data[id];
     {
@@ -1323,7 +1322,7 @@ s32 script_op_status_preview_list_card(MsgBuf *pkt) {
     __ct__9ActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     tmp.info = &tmp.infoData;
-    id = g_shop_card_list[D_004933B0[g_actor_set.menu.index]].id;
+    id = g_shop_card_list[D_004933B0.entries[g_actor_set.menu.index]].id;
     actor = (Actor *)&tmp;
     tmp.info->level = 1;
     tmp.info->exp = 0;

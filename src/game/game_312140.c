@@ -15,6 +15,7 @@
 #include "alchemy/igGeometryAttr.h"
 #include "alchemy/igVertexArray.h"
 #include "alchemy/igTransform.h"
+#include "alchemy/igTransformSequence.h"
 #include "alchemy/igMatrixStack.h"
 #include "alchemy/igDataPumpInfo.h"
 #include "alchemy/igDataPumpList.h"
@@ -206,83 +207,6 @@ public:
     /* 0x08 */ char pad08[0x14];
     /* 0x1C */ igDataList *children;
 };
-/* A transform's source, an igTransformSequence (slot 0xFC is its getAnimationDuration), a view. */
-/* A transform's source (slot 0xFC returns a count node_tree_anim_duration takes the maximum of), a view. */
-class UnkSourceView {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void getMatrix(igMatrix44f *matrix, s64 time); /* 0x54 */
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void unk78();
-    virtual void unk7C();
-    virtual void unk80();
-    virtual void unk84();
-    virtual void unk88();
-    virtual void unk8C();
-    virtual void unk90();
-    virtual void unk94();
-    virtual void unk98();
-    virtual void unk9C();
-    virtual void unkA0();
-    virtual void unkA4();
-    virtual void unkA8();
-    virtual void unkAC();
-    virtual void unkB0();
-    virtual void unkB4();
-    virtual void unkB8();
-    virtual void unkBC();
-    virtual void unkC0();
-    virtual void unkC4();
-    virtual void unkC8();
-    virtual void unkCC();
-    virtual void unkD0();
-    virtual void unkD4();
-    virtual void unkD8();
-    virtual void unkDC();
-    virtual void unkE0();
-    virtual void unkE4();
-    virtual void unkE8();
-    virtual void unkEC();
-    virtual void unkF0();
-    virtual void unkF4();
-    virtual void unkF8();
-    virtual s32 getAnimationDuration(); /* igTransformSequence::getAnimationDuration (long) */
-};
-
-/* An igTransform: its source at 0x68, a view. */
-class UnkTransformView : public UnkRefObject {
-public:
-    /* 0x08 */ char pad08[0x18];
-    /* 0x20 */ igMatrix44f matrix;
-    /* 0x60 */ char pad60[8];
-    /* 0x68 */ UnkSourceView *source;
-};
-
 typedef struct AttrSetView {
     /* 0x00 */ char pad00[0x1C];
     /* 0x1C */ igDataList *children;
@@ -323,7 +247,7 @@ UnkRefObject *group_wrap_children(UnkRefObject *node, UnkRefObject *target);
 UnkGroupView *group_take_children(UnkGroupView *group, UnkGroupView *source);
 UnkRefObject *attrlist_find_type_inherited(AttrSetView *owner, void *meta);
 void node_link_blend_materials(UnkRefObject *node);
-s32 node_tree_anim_duration(UnkRefObject *node, s32 depth);
+long node_tree_anim_duration(UnkRefObject *node, long depth);
 void node_get_world_matrix(igMatrix44f *out, UnkRefObject *node, s64 frame);
 /* Writes count vertices from start: positions from the x/y points at depth z and colours packed RGBA (stepping colors by step). */
 void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, VtxColor *colors, u32 count,
@@ -590,18 +514,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_get_duration);
 #ifdef NON_MATCHING
 /* Returns the longest getAnimationDuration of the igTransformSequences driving the igTransforms under node,
  * or depth when that is larger (callers pass 0); cam_anim_play and cam_anim_start store it as the length. */
-s32 node_tree_anim_duration(UnkRefObject *node, s32 depth) {
+long node_tree_anim_duration(UnkRefObject *node, long depth) {
     void *meta = igTransform::_Meta;
     UnkGroupView *group;
     s32 i;
 
     if (node->getMeta() == meta) {
-        UnkTransformView *transform =
-            (UnkTransformView *)UnkTransform_cast(node);
-        UnkSourceView *source = transform->source;
+        igTransform *transform = (igTransform *)UnkTransform_cast(node);
+        igTransformSource *source = transform->_transformInput;
 
         if (source != NULL) {
-            s32 value = source->getAnimationDuration();
+            /* the sources of the game's animated transforms are igTransformSequences */
+            long value = ((igTransformSequence *)source)->getAnimationDuration();
 
             if (depth < value) {
                 depth = value;
@@ -1248,12 +1172,12 @@ extern "C" UnkRefObject *node_visit_tree_with_matrix(UnkRefObject *node, void *m
     UnkGroupView *group = (UnkGroupView *)UnkGroup_cast(node);
 
     if (group != NULL) {
-        UnkTransformView *transform = (UnkTransformView *)UnkTransform_cast(node);
+        igTransform *transform = (igTransform *)UnkTransform_cast(node);
         s32 count;
         s32 i;
 
         if (transform != NULL) {
-            func_001D9B90(matrix, &transform->matrix, matrix);
+            func_001D9B90(matrix, &transform->_m, matrix);
         }
         count = UnkGroup_count(group);
         for (i = 0; i < count; i++) {
@@ -1288,15 +1212,15 @@ void node_get_world_matrix(igMatrix44f *out, UnkRefObject *node, s64 frame) {
 
         if (node->getMeta() == meta) {
             if (frame >= 0) {
-                UnkSourceView *source = ((UnkTransformView *)node)->source;
+                igTransformSource *source = ((igTransform *)node)->_transformInput;
 
                 if (source != NULL) {
-                    source->getMatrix(&local, frame * 1000000000 / 60);
+                    source->getMatrix(local, frame * 1000000000 / 60);
                 } else {
-                    func_001D9F90(&local, &((UnkTransformView *)node)->matrix);
+                    func_001D9F90(&local, &((igTransform *)node)->_m);
                 }
             } else {
-                func_001D9F90(&local, &((UnkTransformView *)node)->matrix);
+                func_001D9F90(&local, &((igTransform *)node)->_m);
             }
             func_001D9B90(&world, &world, &local);
         }

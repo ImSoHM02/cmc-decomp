@@ -57,7 +57,6 @@ typedef struct UnkScreenEntry {
 
 extern "C" {
 extern Actor g_board_actors[];
-extern u8 D_004933B0[];
 extern PointAlloc g_point_alloc;
 extern u16 g_money_reward;
 extern u8 g_menu_pick_count;
@@ -488,7 +487,7 @@ s32 script_op_exp_clear(void) {
  * or 0x10 with flag 0x15D set. */
 extern "C" s32 script_op_jump_if_menu_leader_flagged(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    s32 id = D_004933B0[g_actor_set.menu.index];
+    s32 id = D_004933B0.entries[g_actor_set.menu.index];
     if ((id == 0 && flag_test(0x15C)) || (id == 0x10 && flag_test(0x15D))) {
         g_script_data.pos += (s16)(op[1] << 8 | op[0]);
         return 1;
@@ -517,10 +516,10 @@ s32 script_op_money_add_reward(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_money_add_reward);
 #endif
 
-/* Script opcode: makes the actor chosen in the menu (D_004933B0) the current one and sets
+/* Script opcode: makes the actor chosen in the menu (D_004933B0.entries) the current one and sets
  * flag 0x4A9 when it is live; otherwise clears the flag. */
 s32 script_op_menu_actor_make_current(void) {
-    u8 id = D_004933B0[g_actor_set.menu.index];
+    u8 id = D_004933B0.entries[g_actor_set.menu.index];
     Actor *actor = &g_board_actors[id];
     if (actor->flags & 1) {
         g_actor_selection.current = id;
@@ -574,7 +573,7 @@ extern "C" s32 script_op_menu_actor_toggle_pick(void);
 #ifdef NON_MATCHING
 s32 script_op_menu_actor_toggle_pick(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Actor *actor = &g_board_actors[D_004933B0[g_actor_set.menu.index]];
+    Actor *actor = &g_board_actors[D_004933B0.entries[g_actor_set.menu.index]];
     s32 count;
     s32 i;
     s32 id;
@@ -596,7 +595,7 @@ s32 script_op_menu_actor_toggle_pick(void) {
             }
         }
         for (i = 0; i < g_actor_set.menu.count; i++) {
-            Actor *other = &g_board_actors[D_004933B0[i]];
+            Actor *other = &g_board_actors[D_004933B0.entries[i]];
             if (other->bits134.bit1 && other->info->id == id) {
                 count++;
             }
@@ -1065,7 +1064,7 @@ s32 script_op_points_store_player(void) {
  * by the s16 operand; otherwise goes on. */
 s32 script_op_menu_actor_jump_if_live(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    u8 id = D_004933B0[g_actor_set.menu.index];
+    u8 id = D_004933B0.entries[g_actor_set.menu.index];
     Actor *actor = &g_board_actors[id];
     if (actor->flags & 1) {
         g_actor_selection.current = id;

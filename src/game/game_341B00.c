@@ -1212,7 +1212,7 @@ void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos) {
 
 /* Battle screen op 20 (g_battle_screen_ops): writes a card's stats panel into the packet buf,
  * from a scratch actor (ActorBase) given the card chosen by operand byte 0; returns 1.
- * Source: 0/1 a battle-state card list entry (D_004933B0[D_004934D2]), 3 that actor's slot, 4,
+ * Source: 0/1 a battle-state card list entry (D_004933B0.entries[D_004934D2]), 3 that actor's slot, 4,
  *   11 and others g_current_actor, 5 a g_shop_card_list entry, 6/7/9 the part lists
  *   (g_part_list), 8 entry D_004934E6 * 10 + D_004934E7; actor_set_card sets the card.
  * Stats: actor_recalc_stats_mode, the tile bonus (actor_add_tile_bonus_mode with vars.unk14E, or
