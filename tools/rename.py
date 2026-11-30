@@ -18,7 +18,7 @@ the rest, except the generated or evidence files in KEEP), src/, include/, and t
 old name is a splat name (func_XXXXXXXX, D_XXXXXXXX) with no line in symbol_addrs.txt gets one
 there (`new = 0xXXXXXXXX; // type:func`); an existing line is renamed in place. A `type` row
 also rewrites the C++ mangled forms (`__ct__8UnkStageFv` -> `__ct__5StageFv`, `P8UnkStage`,
-`igRef<8UnkStage>` with its enclosing length). Logs keep the old names: docs/matching-log.md,
+`igRef<8UnkStage>` with its enclosing length). Logs keep the old names: docs/matching-log.md, docs/rulings.md,
 docs/hard-functions-done.md, handoff/; docs/proposed-names.md gets "applied (rename.py)" in the
 row instead. It then deletes build/expected/UNIT.o and build/objdiff/src/UNIT.c.o of every unit
 whose asm named an old symbol, and writes docs/renamed-symbols.md from the applied rows. Run
@@ -67,7 +67,7 @@ GAME = (0x2A7270, 0x3D8748)
 KEEP = {"config/renames.tsv", "config/functions_seed.txt", "config/sdk_names.txt",
         "config/alchemy_names.txt", "config/main.yaml", "config/cflags.txt",
         "config/undefined_syms_auto.txt", "config/undefined_funcs_auto.txt",  # written by the split
-        "docs/matching-log.md", "docs/open-work.md", "docs/hard-functions-done.md", "docs/proposed-names.md",
+        "docs/matching-log.md", "docs/rulings.md", "docs/open-work.md", "docs/hard-functions-done.md", "docs/proposed-names.md",
         "docs/renamed-symbols.md", "docs/function-index.md", "docs/recon.md", "docs/recut-study.md"}
 SPLAT_NAME = re.compile(r"^(func|D)_([0-9A-F]{8})$")
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -1803,9 +1803,7 @@ def main():
     fedits, fleft, frefused = field_edits(rows, texts, skip)
 
     if args.check or args.list:
-        # the rulings in contributing.md keep the names they were written with
-        texts = {p: (t.split(chr(10) + "## Rulings" + chr(10), 1)[0] if p.name == "contributing.md" else t) for p, t in texts.items()}
-        texts = {p: blank_kept(t) for p, t in texts.items()}       # and the quoted examples
+        texts = {p: blank_kept(t) for p, t in texts.items()}       # quoted examples keep their names
         applied = [r for r in rows if not r["bad"] and r.get("applied")]
         bad = 0
         if args.list:
@@ -1908,23 +1906,14 @@ def main():
         print(f"fields: {sum(len(fedits.get(r['line'], ())) for r in todo if r['kind'] == 'field')} "
               f"source-level renames in {len(nf)} files")
     changed = []
-    RULINGS = chr(10) + "## Rulings" + chr(10)
     for p, t in texts.items():
         spans = edits.get(p, [])
-        if p.name == "contributing.md" and RULINGS in t:
-            # member and field edits stop at the rulings too
-            spans = [sp for sp in spans if sp[0] < t.index(RULINGS)]
         kept = kept_regions(t)
         if kept:            # tools7: quoted examples between the keep markers stay as written
             spans = [sp for sp in spans if not any(s <= sp[0] < e for s, e in kept)]
         t2 = apply_edits(t, spans)
         here = [r for r in todo if in_scope(r, p) and r["kind"] != "field"]
-        if p.name == "contributing.md" and RULINGS in t2:
-            # the rulings are a dated record: they keep the names they were written with
-            head, tail = t2.split(RULINGS, 1)
-            n = outside_kept(head, lambda s: replace_all(s, here)) + RULINGS + tail
-        else:
-            n = outside_kept(t2, lambda s: replace_all(s, here))
+        n = outside_kept(t2, lambda s: replace_all(s, here))
         if p == SYMS:
             n = update_symbol_addrs(n, todo, syms)
             # lines added for function rows may carry a renamed type in their mangled name

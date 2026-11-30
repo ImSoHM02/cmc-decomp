@@ -5,10 +5,11 @@ The top-level README says what the project is and how far it has got. To build i
 | To | Read |
 |---|---|
 | set up the tools, build, check the bytes, run objdiff, rename symbols | `building.md` |
-| learn the rules a change must follow, and how it gets accepted | `contributing.md`: "How changes are accepted" (the checks in order, and what lane, brief, hand-off, merge and owner mean), standards S1-S19, the naming style, and the ruling log at its end |
+| learn the rules a change must follow, and how it gets accepted | `contributing.md`: "How changes are accepted" (the checks in order, and what lane, brief, hand-off, merge and owner mean), standards S1-S19 and the naming style |
+| look up a ruling on a construct, a flag or a tool | `rulings.md` (the ruling log, oldest first) |
 | find out why the lint allows something | `standards-exceptions.tsv` |
 | start matching | `matching-notes.md`, then the rows for your functions in `hard-functions.md` |
-| read the full story of a unit or a lever | `matching-log.md` |
+| read the full story of a unit or a lever, or the whole of a digest line or `hard-functions.md` row cut short with `log:` | `matching-log.md` |
 | see the functions a lane could not match, and the fakematch list | `hard-functions.md`; `hard-kinds.tsv` gives each row's kind of difference, and `hard-functions-done.md` keeps the rows whose function has since become exact |
 | see what lanes left open | `open-work.md` (generated from `../handoff/` and the rulings) |
 | learn how the game works, and how sure we are of each fact | `game-engine.md` (the handbook), including its corrections |
