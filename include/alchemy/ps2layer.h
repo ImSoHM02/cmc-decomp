@@ -137,7 +137,7 @@ void func_0025EDC0();
    (rename16). */
 void func_0025EA10(Ps2VramBlock* block, int arg1);
 /* Takes a GS memory list node of a kind for data (1911B0's CLUT upload, alch282). */
-Ps2ListNode* ig_ps2_clut_create(int kind, int arg1, int arg2, void* data);
+Ps2ListNode* ig_ps2_clut_create(int kind, int format, int mode, void* data);
 /* Called on a CLUT block before func_001B3F80 refills it (hand). */
 void func_002603A0(Ps2VramBlock* block);
 /* Binds the block for drawing; func_001B3F80 tests the result for nonzero (hand). */

@@ -17541,15 +17541,15 @@ int igPsx2VisualContext::getTextureMagFilter(int texture) {
 
 /* Sets texture entry words 0x0C and 0x10 (read back by slot 0x218) and marks the entry's state
    changed. */
-void igPsx2VisualContext::setTextureWrap(int texture, int arg1, int arg2) {
-    if (((igPsx2TexList*)_pTexList)->at(texture)->_0C == arg1) {
+void igPsx2VisualContext::setTextureWrap(int texture, int wrapS, int wrapT) {
+    if (((igPsx2TexList*)_pTexList)->at(texture)->_0C == wrapS) {
         D_004720A4++;
     }
-    if (((igPsx2TexList*)_pTexList)->at(texture)->_10 == arg2) {
+    if (((igPsx2TexList*)_pTexList)->at(texture)->_10 == wrapT) {
         D_004720A8++;
     }
-    ((igPsx2TexList*)_pTexList)->at(texture)->_0C = arg1;
-    ((igPsx2TexList*)_pTexList)->at(texture)->_10 = arg2;
+    ((igPsx2TexList*)_pTexList)->at(texture)->_0C = wrapS;
+    ((igPsx2TexList*)_pTexList)->at(texture)->_10 = wrapT;
     ((igPsx2TexList*)_pTexList)->at(texture)->_50 = true;
 }
 
