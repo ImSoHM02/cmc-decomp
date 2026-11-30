@@ -4,6 +4,8 @@ Summary by tool (builds, flags, patches, codegen rules, tools): `docs/toolchain.
 
 Differences 22 (second pipeline) and 16 (unrolling), where each comes from and what a port would cost: `docs/compiler-study-kd22.md` (kd22, 2026-11-22).
 
+Differences 20 (64-bit zero-extension: 2.3's peephole; a shift spelling gives it), 15 and 25 (constants as common subexpressions, 2.4/3.0-011126's IR CSE) and 34 (2.x's if-conversion of an arithmetic arm into `movz`): `docs/compiler-study-kd20.md` (kd20, 2026-12-01).
+
 | Region | Range | Compiler build | Flags | Confidence |
 |---|---|---|---|---|
 | zlib 1.1.3 | `0x2753a0`–`0x278e10` | MWCC PS2 **3.0b38-030307** | `-O4,p -sdatathreshold 0 -str readonly` | **Proven and linked**: all 23 functions build from the official source, with their data, and the executable stays byte-identical. No other build or flag set reaches 20 of 20 on the test set. |
