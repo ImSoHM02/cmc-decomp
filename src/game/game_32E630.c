@@ -18,6 +18,7 @@
 #include "alchemy/igMetaObject.h"
 #include "alchemy/igColorAttr.h"
 #include "alchemy/igMaterialAttr.h"
+#include "alchemy/igOverrideAttrSet.h"
 #include "alchemy/igAnimation.h"
 #include "alchemy/igAnimationCombiner.h"
 #include "alchemy/igAnimationHierarchy.h"
@@ -1264,10 +1265,10 @@ StageEntry *stage_entry_delete(StageEntry *scene, s32 flags) {
     if (scene != NULL) {
         scene->refE8.~igRef();
         scene->refE4.~igRef();
-        scene->refE0.~igRef();
-        scene->refDC.~igRef();
+        scene->material.~igRef();
+        scene->attrs.~igRef();
         scene->refD0.~igRef();
-        scene->refC8.~igRef();
+        scene->heldObject.~igRef();
         scene->refC4.~igRef();
         scene->root.~igRef();
         scene->refBC.~igRef();

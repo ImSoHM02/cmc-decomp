@@ -106,6 +106,8 @@ typedef struct Fader {
  * part it uses) and the int list at 0x170 (game_341B00). */
 class Track;
 typedef struct IntList IntList;
+class igOverrideAttrSet;
+class igMaterialAttr;
 
 /* The object at a stage entry's 0x11C (0x20 bytes from operator_new, actor_make_lists): two
  * IntLists built by int_list_pair_init and destroyed by int_list_pair_delete; stage_update
@@ -128,7 +130,7 @@ public:
  * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. The twelve references from 0xA8 to
  * 0xE8 are the ones game_32E630's entry destructor (stage_entry_delete) releases one by one; the
  * other units read 0xB0, 0xB4 and 0xC0 through `operator T *`. game_32E630 uses this type;
- * game_337FF0 keeps one view, UnkActor2 (its comment says why), with the same field names. */
+ * game_337FF0 uses it too. */
 typedef struct StageEntry StageEntry;
 struct StageEntry {
     /* 0x000 */ Pose pose;
@@ -141,13 +143,13 @@ struct StageEntry {
     /* 0x0BC */ igRef<igObject> refBC;
     /* 0x0C0 */ igRef<igNode> root; /* the entry's scene node (scene_build sets it from its clip's ref04) */
     /* 0x0C4 */ igRef<igAttrSet> refC4; /* made by scene_build; holds the model at 0xB4 or the node at 0xC0 */
-    /* 0x0C8 */ igRef<igObject> refC8;
+    /* 0x0C8 */ igRef<igObject> heldObject; /* the object actor_set_held_object puts under the node at 0xC0 */
     /* 0x0CC */ Track *track;
     /* 0x0D0 */ igRef<igObject> refD0;
-    /* 0x0D4 */ s32 unkD4;
-    /* 0x0D8 */ s32 unkD8;
-    /* 0x0DC */ igRef<igObject> refDC;
-    /* 0x0E0 */ igRef<igObject> refE0;
+    /* 0x0D4 */ igObject **unkD4; /* 11 attribute sets, one per clip slot (actor_split_model_groups) */
+    /* 0x0D8 */ igObject **unkD8; /* the 11 children taken under them (actor_switch_clip releases both) */
+    /* 0x0DC */ igRef<igOverrideAttrSet> attrs; /* made by actor_set_blend; holds the blend function and material */
+    /* 0x0E0 */ igRef<igMaterialAttr> material; /* actor_set_blend */
     /* 0x0E4 */ igRef<igObject> refE4;
     /* 0x0E8 */ igRef<igObject> refE8;
     /* 0x0EC */ char pad0EC[4];
