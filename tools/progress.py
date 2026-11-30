@@ -288,7 +288,7 @@ def readme_section(cats, regions=None, debt=None):
     text += ["",
              "The game and the CodeWarrior runtime were built with a CodeWarrior build that is not",
              "public. Their functions are matched with the reconstructed compiler, the public",
-             "2.3-991202 build with four byte patches and two passes ported from 2.3.3-000906",
+             "2.3-991202 build patched as `docs/toolchain.md` section 1 states",
              "(`tools/mwcc_patch`), so they are counted apart.", ""]
     text += table(recon, "Total")
     text += ["",

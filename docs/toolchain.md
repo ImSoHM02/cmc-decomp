@@ -6,7 +6,7 @@ How the compilers, libraries and tools of this project behave, by tool. The evid
 
 | Region | Range | Compiler | Flags (per file in `config/cflags.txt`) |
 |---|---|---|---|
-| CodeWarrior runtime | `0x100000`-`0x1027D0` | reconstructed game compiler (section 4); first file with `-Cpp_exceptions on` | `-O4,p -sdatathreshold 0 -lang c++` |
+| CodeWarrior runtime | `0x100000`-`0x1027D0` | reconstructed game compiler (section 5); first file with `-Cpp_exceptions on` | `-O4,p -sdatathreshold 0 -lang c++` |
 | Alchemy v3.0 (seven big units) | `0x1027D0`-`0x23DC20` | MWCC PS2 3.0b52-030722 (3.0b50-030527 ties) | `-O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off` |
 | Alchemy PS2 layer (plain C in C++ mode) | `0x23DC20`-`0x262280` | 3.0.3-020716 patched `blockend_nop` (`3.0.3-020716-bn`) | `-O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off` |
 | libpng 1.0.8, zlib 1.1.3 | `0x262280`-`0x278E10` | 3.0b38-030307 | `-O4,p -sdatathreshold 0 -str readonly -lang c` plus libpng's defines |

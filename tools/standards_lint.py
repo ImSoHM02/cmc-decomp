@@ -121,6 +121,11 @@ RE_TOOL = re.compile(r"(?<![\w-])(?:%s)(?![\w-])" % CODE_TOOLS)
 RE_PATH = re.compile(r"(?<![\w/])[A-Za-z]:[\\/](?=[\w.])|(?<![\w])/(?:home|Users|mnt/[a-z])/\w")
 RE_EMAIL = re.compile(r"\b[\w.+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[A-Za-z]\b")
 RE_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# The handbook's facts are its bullets; each new one ends with its confidence tag, alone
+# (`[likely]`) or with its evidence (`[likely: the opcode's body]`).
+HANDBOOK = "docs/game-engine.md"
+RE_BULLET = re.compile(r"^\s*[-*]\s+\S")
+RE_CONFIDENCE = re.compile(r"\[(?:confirmed|likely|guess)(?:\]|:)")
 
 FIXES = {
     "S4": "write it as C; an owner-approved exception is a line of docs/standards-exceptions.tsv",
@@ -271,6 +276,8 @@ class Lint:
         self.re_lane = (re.compile(r"(?<![\w-])(%s)(?![\w])" % "|".join(sorted(map(re.escape, self.lanes),
                         key=len, reverse=True))) if self.lanes else None)
         self.every = False  # record every lane ID and S9 construct of a line, not the first
+        # --diff: a new bullet of the handbook must carry its confidence tag (old ones carry none)
+        self.handbook_tags = False
         # --diff: (file, line) -> the old versions of a changed line (the hunk's removed lines;
         # the one at the same place when the hunk replaces as many lines as it removes)
         self.old = {}
@@ -306,6 +313,7 @@ class Lint:
         if key not in self._old_hits:
             sub = Lint(lanes=self.lanes, exceptions=[])
             sub.every = True
+            sub.handbook_tags = self.handbook_tags
             for raw in self.old[key]:
                 if f.endswith(SRC_EXT):
                     code, comm = split_c(raw)
@@ -367,6 +375,9 @@ class Lint:
         m = RE_EMAIL.search(comm if source else re.sub(r"`[^`]*`", "", comm))
         if m:
             self.hit("REFUSE", "S14", f, ln, comm, "e-mail address: " + FIXES["S14"])
+        if self.handbook_tags and f == HANDBOOK and RE_BULLET.match(comm) and not RE_CONFIDENCE.search(comm):
+            self.hit("REFUSE", "S14", f, ln, comm, "handbook fact without [confirmed], [likely] or [guess]: "
+                     "end it with the tag its evidence supports (the handbook's Rules)")
         if self.re_lane and not log:
             # One hit per line: the first lane ID that is not an anchor (and, with --diff, that
             # the line's old version did not have); `every` records them all (old_hits).
@@ -775,12 +786,36 @@ def selftest():
         if got != sorted(want):
             bad += 1
             print("FAIL: --diff %r after %r: want %s, got %s" % (new, olds, want, got))
+    # --diff: a new handbook bullet needs its confidence tag; a changed one whose old version had
+    # none, other files, and a whole-tree run (old facts carry none) are not refused.
+    hb_cases = [
+        # (file, old versions, line, --diff, refused)
+        ("docs/game-engine.md", [], "- `script_run` steps one thread (0x2C0F10).", True, True),
+        ("docs/game-engine.md", [], "- `script_run` steps one thread (0x2C0F10). [likely]", True, False),
+        ("docs/game-engine.md", [], "- `script_run` steps one thread. [likely: its body]", True, False),
+        ("docs/game-engine.md", [], "- the likely owner [guessed from the name]", True, True),
+        ("docs/game-engine.md", [], "  * a sub-fact read from the matched body [confirmed]", True, False),
+        ("docs/game-engine.md", [], "  * a sub-fact with no tag", True, True),
+        ("docs/game-engine.md", [], "| 0x10 | `flags` | a table row |", True, False),
+        ("docs/game-engine.md", ["- `script_run` steps a thread."], "- `script_run` steps one thread.", True, False),
+        ("docs/game-engine.md", [], "- `script_run` steps one thread.", False, False),
+        ("docs/toolchain.md", [], "- 2.3 pads short loops.", True, False),
+    ]
+    for f, olds, line, diff, want in hb_cases:
+        lint = Lint(lanes=set(), exceptions=[])
+        lint.handbook_tags = diff
+        if olds:
+            lint.old = {(f, 1): olds}
+        lint.comment(f, 1, line, source=False)
+        if any(h[1] == "S14" for h in lint.hits) != want:
+            bad += 1
+            print("FAIL: handbook tag %r (--diff %s): want %s" % (line, diff, "REFUSE" if want else "nothing"))
     # Generated docs are out of S14's scope.
     if [f for f in ("docs/renamed-symbols.md", "docs/units/game_2A7270.md", "docs/open-work.md")
             if not generated_doc(f)] or generated_doc("docs/hard-functions.md"):
         bad += 1
         print("FAIL: generated docs")
-    n = len(SELFTEST) + 4 + len(diff_cases)
+    n = len(SELFTEST) + 4 + len(diff_cases) + len(hb_cases)
     print("SELFTEST %s: %d of %d cases" % ("OK" if not bad else "FAILED", n - bad, n))
     return 1 if bad else 0
 
@@ -810,6 +845,7 @@ def main():
         docs = [f for f in docs if f in want]
     lint = Lint()
     lint.old = old
+    lint.handbook_tags = bool(a.diff)
     for f in srcs:
         if keep is None or f in keep:
             lint.c_file(f, None if keep is None else keep.get(f, set()))

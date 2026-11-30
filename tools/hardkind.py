@@ -16,7 +16,8 @@ Kinds:
   struct    a construct or ruling question (loops, switch, inline, fakematch, stand-in)
   depends   waits on another function, a rename or a type elsewhere
   unknown   nothing above found
-A row's Status cell may start with "kind: KIND" (or "kind: compiler N"); that tag is read first.
+A row's Status cell may start with "kind: KIND" (or "kind: compiler N", N such as 33b); that tag is
+read first, then the last such tag later in the cell (a later lane's note).
 Then the overrides at the top of docs/hard-kinds.tsv ("override<TAB>FUNCTION<TAB>KIND[<TAB>N]",
 FUNCTION being the first function the row names), kept when the file is written again. Then the
 rules: a numbered difference (or `cvt.w.s`, difference 7) in the row's "Left" cell, then in its
@@ -70,6 +71,7 @@ DEPENDS = re.compile(r"(?<![-\w])(waits?|waiting)(?![-\w])|\bdepends on\b|\bbloc
 ON = re.compile(r"func_[0-9A-F]{8}|__\w+F|\brenam|\btyped\b|\bmatched\b|\bmerge", re.I)  # what it waits on
 # A guarded row's equivalence level in its Status cell: "equivalence: static" or
 # "equivalence: runtime (tests/behaviour/NAME)", with the separator after it.
+TAG = re.compile(r"\bkind:\s*(\w+)(?:\s+(\d+b?)\b)?")
 LEVEL = re.compile(r"\bequivalence:\s*(static|runtime)\b(?:\s*\(([^)]*)\))?\s*[;,.]?\s*")
 
 
@@ -153,9 +155,13 @@ def classify(section, c, line, overrides):
     line = LEVEL.sub("", line)
     funcs = functions(c[1])
     status = c[-1]
-    m = re.match(r"kind:\s*(\w+)(?:\s+(\d+))?", status)
+    m = TAG.match(status)
     if m and m.group(1) in KINDS:
         return m.group(1), m.group(2) or "", "tag"
+    # A later note in the Status cell may name the kind ("...; nearmiss1: kind: colour"): the last wins.
+    tags = [t for t in TAG.finditer(status) if t.group(1) in KINDS]
+    if tags:
+        return tags[-1].group(1), tags[-1].group(2) or "", "tag"
     if funcs[0] in overrides:
         return (*overrides[funcs[0]], "override")
     if section.startswith("Fakematch") or section.startswith("Original-code"):

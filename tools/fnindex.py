@@ -23,7 +23,8 @@ grouped by unit (the units of config/main.yaml). Columns:
   its demangled Class::method, func_XXXXXXXX or its address (0x...).
 
 The totals also split the guarded functions by the equivalence level their
-docs/hard-functions.md row names (tools/hardkind.py's level(): runtime, static, or none).
+docs/hard-functions.md row names (tools/hardkind.py's level(): runtime, static, or none),
+and a warning names each row that gives a level while none of its functions is guarded.
 
 Standard library only, deterministic (no dates, sorted output), a few seconds.
 """
@@ -314,6 +315,7 @@ def main(argv):
     levels = equivalence_levels()
     counts = dict(functions=0, purpose=0, proposed=0, handbook=0, C=0, guarded=0, asm=0,
                   static=0, runtime=0, unchecked=0)
+    states = {}
     for unit, start, is_c in units():
         funcs = functions(unit, is_c)
         if not funcs:
@@ -336,6 +338,9 @@ def main(argv):
             else:
                 state = "C"
             counts[state] += 1
+            for k in (name, f"func_{vram:08X}", demangle(name)):
+                if k:
+                    states.setdefault(k, state)
             if state == "guarded":
                 # The row may name the function by its label, its INCLUDE_ASM name or its address.
                 lv = levels.get(name) or levels.get(f"func_{vram:08X}") or next(
@@ -399,6 +404,27 @@ def main(argv):
           "with a proposed name {proposed}  documented in the handbook {handbook}".format(**counts))
     print("guarded by equivalence level: runtime {runtime}  static {static}  "
           "without a level {unchecked}".format(**counts))
+    for line, level, names in level_mismatches(states):
+        print(f"warning: docs/hard-functions.md line {line} gives `equivalence: {level}` but "
+              f"none of its functions is guarded ({names})")
+
+
+def level_mismatches(states):
+    """(line, level, "name state, ...") for each docs/hard-functions.md row that names an
+    equivalence level while none of its functions is a guarded body: a level belongs only to
+    a NonMatching C body, so a bare INCLUDE_ASM or an unwritten function has none. `states`
+    maps a symbol, func_XXXXXXXX or Class::method to C, guarded or asm; a row none of whose
+    names is known is left out."""
+    out = []
+    for n, _, c, _ in hardkind.rows():
+        lv = hardkind.level(c[-1])
+        if not lv:
+            continue
+        names = hardkind.functions(c[1])
+        known = [(f, states[f]) for f in names if f in states]
+        if known and not any(s == "guarded" for _, s in known):
+            out.append((n, lv[0], ", ".join(f"{f} {s}" for f, s in known)))
+    return out
 
 
 if __name__ == "__main__":
