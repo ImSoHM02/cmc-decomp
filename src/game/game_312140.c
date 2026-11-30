@@ -4,6 +4,7 @@
  * writers that fill a vertex array's positions, colours and uvs. */
 #include "common.h"
 #include "game/scene.h"
+#include "game/scenegraph.h"
 #include "alchemy/igBlendStateAttr.h"
 #include "alchemy/ssBlendFunctionAttr.h"
 #include "alchemy/igDepthWriteStateAttr.h"
@@ -137,12 +138,9 @@ void func_00214590(igGroup *group, igNode *child);
 igRef<igNode> func_002143F0(igGroup *group, s32 index);
 s32 attrlist_remove_type(igAttrSet *owner, void *meta);
 igAttr *attrlist_find_type(igAttrSet *owner, void *meta);
-igNode *group_wrap_children(igNode *node, igNode *target);
-igGroup *group_take_children(igGroup *group, igGroup *source);
 igAttr *attrlist_find_type_inherited(igNode *node, void *meta);
 void node_link_blend_materials(igNode *node);
 long node_tree_anim_duration(igNode *node, long depth);
-void node_get_world_matrix(igMatrix44f *out, igNode *node, s64 frame);
 /* Writes count vertices from start: positions from the x/y points at depth z and colours packed RGBA (stepping colors by step). */
 void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, VtxColor *colors, u32 count,
                    s32 step, f32 z);
@@ -1031,8 +1029,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_visit_tree_with_matrix);
 #endif
 
 #ifdef NON_MATCHING
-/* Builds node's world matrix in out: the igTransform matrices from node up through its first parents (slot 0x58), each taken from its animation source at frame (60 per second) when frame >= 0. */
-void node_get_world_matrix(igMatrix44f *out, igNode *node, s64 frame) {
+/* Returns node's world matrix: the igTransform matrices from node up through its first parents (slot 0x58), each taken from its animation source at frame (60 per second) when frame >= 0. */
+igMatrix44f node_get_world_matrix(igNode *node, s64 frame) {
     igMatrix44f world;
     igMatrix44f local;
 
@@ -1060,7 +1058,7 @@ void node_get_world_matrix(igMatrix44f *out, igNode *node, s64 frame) {
             node = NULL;
         }
     } while (node != NULL);
-    func_001D9F90(out, &world);
+    return world;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_get_world_matrix);

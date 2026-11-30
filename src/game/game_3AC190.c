@@ -15,6 +15,7 @@
 #include "game/card.h"
 #include "game/board.h"
 #include "game/hitarea.h"
+#include "game/scenegraph.h"
 
 /* The ray probe state at g_ray_probe. */
 typedef struct RayProbe {
@@ -30,7 +31,6 @@ typedef struct RayProbe {
     /* 0x4C */ f32 unk4C;
 } RayProbe;
 extern "C" RayProbe *g_ray_probe;
-extern "C" void node_visit_tree_with_matrix(void *node, s32 arg1, s32 arg2, igMatrix44f *matrix, s32 arg4);
 extern "C" {
 /* The 32 entries of g_hit_waits (bit 0 used, bit 1 done), followed by the u16 g_hit_waits_active. */
 typedef struct HitWait {
@@ -1132,7 +1132,8 @@ extern "C" s32 func_003B0DD0(s32 node, s32 arg1) {
 
 /* Casts the ray probe g_ray_probe from origin along direction through node
  * (node_visit_tree_with_matrix), copies the probe's direction back and returns its hit byte. */
-extern "C" u8 ray_probe_cast(igVec3f *origin, igVec3f *direction, void *node, f32 arg4, s32 arg3) {
+extern "C" u8 ray_probe_cast(igVec3f *origin, igVec3f *direction, igNode *node, f32 arg4,
+                             s32 (*arg3)(igNode *, igMatrix44f *, s32)) {
     if (node != NULL) {
         igNewRef<igAABox> box(NULL);
         igVec3f *unit;
@@ -1155,7 +1156,7 @@ extern "C" u8 ray_probe_cast(igVec3f *origin, igVec3f *direction, void *node, f3
         unit->z *= inv;
         g_ray_probe->unk4C = arg4;
         igMatrix44f world(matrix);
-        node_visit_tree_with_matrix(node, 0, arg3, &world, 0);
+        node_visit_tree_with_matrix(node, NULL, arg3, &world, 0);
         *direction = g_ray_probe->direction;
     }
     return g_ray_probe->hit;

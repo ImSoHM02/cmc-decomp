@@ -32,6 +32,7 @@
 #include "alchemy/igMaterialAttr.h"
 #include "alchemy/ssBlendFunctionAttr.h"
 #include "game/flags.h"
+#include "game/scenegraph.h"
 #include "alchemy/igMemoryPool.h"
 
 /* The scene an actor draws into (view): the group its parts hang under. */
@@ -111,7 +112,7 @@ typedef struct UnkActor2 {
     /* 0x0B4 */ struct UnkActorScene *scene;
     /* 0x0B8 */ char pad0B8[8];
     /* 0x0C0 */ void *unkC0;
-    /* 0x0C4 */ void *unkC4;
+    /* 0x0C4 */ igAttrSet *unkC4; /* the entry's attribute set (StageEntry::refC4) */
     /* 0x0C8 */ igObject *heldObject;
     /* 0x0CC */ Track *track;
     /* 0x0D0 */ char pad0D0[4];
@@ -516,8 +517,6 @@ s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_00161B00(igAttrList *list, igObject *object);
 igResult func_00161CD0(igAttrList *list, igObject *object, s32 arg);
 igObject *attrlist_find_type(igAttrSet *set, igMetaObject *meta);
-void group_wrap_children(void *node, void *set);
-void group_take_children(void *node, igObject *set);
 extern igMetaObject *_Meta__19ssBlendFunctionAttr;
 extern s32 D_004419E0[];
 extern s32 D_004419E4[];

@@ -25,6 +25,7 @@
 #include "alchemy/igAnimationStateList.h"
 #include "alchemy/igMemoryRefMetaField.h"
 #include "game/clock.h"
+#include "game/scenegraph.h"
 extern "C" {
 extern igMetaObject *_Meta__6igFile;
 extern void *D_00470910;
@@ -156,7 +157,6 @@ s32 scene_set_built(StageEntry *scene);
 s32 scene_poll_build(StageEntry *scene);
 
 EntryLight *light_delete(EntryLight *light, s32 flags);
-void group_take_children(igNode *parent, igAttrSet *node);
 void func_00214590(igNode *parent, igObject *object);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00278E10(void);
@@ -183,7 +183,6 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list);
 s32 attrlist_remove_type(igAttrSet *node, void *meta);
 void attrlist_add_material_mode(igAttrSet *node, IG_GFX_MATERIAL_COMPONENT mode);
 igLightStateAttr *stage_light_off_state(Light *light);
-igNode *group_wrap_children(igNode *node, igObject *attr);
 extern Light **g_light_set; /* its first word: the light set's lights[0] */
 extern u8 D_00503280;
 igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2);
@@ -1129,7 +1128,7 @@ EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags) {
         s32 i;
         for (i = 0; i < 11; i++) {
             if (set->nodes[i] != NULL) {
-                igNode *parent = set->nodes[i]->getParent(0);
+                igGroup *parent = (igGroup *)set->nodes[i]->getParent(0);
                 group_take_children(parent, set->nodes[i]);
                 func_00214590(parent, set->nodes[i]);
                 func_00214590(parent, set->refs[i]);
