@@ -178,7 +178,7 @@ void *image2d_slot_init(void *obj);
  *   the attribute at 0xE4). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_apply_tint);
 
-/* Passes the object at the actor's 0xCC to track_apply_colors. */
+/* Passes the entry's track (0xCC) to track_apply_colors. */
 extern "C" void func_00338600(StageEntry *actor) {
     track_apply_colors(actor->track);
 }
