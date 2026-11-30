@@ -137,6 +137,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `snd_rpc_call` | store across a call | fine | The store is before `sceSifCallRpc` on both sides, only in another block order. |
 | `init__23igPsx2ControllerManagerFP8igWindow` | stack address | fine | Two locals in swapped slots. |
 | `script_op_objs_move_by` | `lt` against `ltu`, `?loop` | real, fixed | The game's loop counter is an `s32` that indexes through a `u8`: with `last` 0xFF ours never ended. Other items: `fptosi` calls. |
+| `ai_plan_same_card_attacks` | `values[i] - values[j]` compared `lt 0` only in ours | fine | The `slt` is `abs`'s sign test feeding a `movz`, not a branch. Ours computes `subu s2` before the x compare and puts `slt v0,s2,zero` in that `bne`'s delay slot, repeating it on the z compare's fall-through, so both paths reach `neg`/`movz` with the sign of the same difference. The game computes `subu s4` in the x compare's delay slot and again on the fall-through, then `slt v1,s4,zero` after the merge. Same value on every path, and `best` is set from the same `abs`. |
 
 `script_op_msg_wait` and `script_op_4157B0_53` are now read against the whole assembly (softtriage2): every return status, the
 ring-buffer walk and the actor offsets agree.
