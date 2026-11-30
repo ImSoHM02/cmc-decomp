@@ -337,8 +337,8 @@ def main(argv):
                 state = "C"
             counts[state] += 1
             if state == "guarded":
-                # The row may name the function by its INCLUDE_ASM name or its label.
-                lv = levels.get(name) or next(
+                # The row may name the function by its label, its INCLUDE_ASM name or its address.
+                lv = levels.get(name) or levels.get(f"func_{vram:08X}") or next(
                     (levels[g] for g in guards if linked.get(g) == vram and g in levels), "unchecked")
                 counts[lv] += 1
             if state != "C" and (unit, name) in scores:
