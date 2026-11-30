@@ -367,7 +367,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030AC60);
 /* (buf, value, flags, mark): appends `value` in decimal with the digit glyphs 0x80-0x89, or a row
  * of nines when it does not fit the field. The width is the low byte of `flags`; when `value` is
  * not inside -10^width to 10^width the field is all 0x89 (0x9B with flag 0x800), after a sign
- * glyph when flag 0x2000 is set. Otherwise the digits follow the rules of msg_buf_put_number
+ * glyph when flag 0x2000 is set (always the rise glyph 0x7F: the sign tested is that of the limit
+ * 10^width, not of `value`). Otherwise the digits follow the rules of msg_buf_put_number
  * (0x200 left-aligns and pads with 0xF0 after them, else the field is padded before them with
  * 0x80 under 0x100 or 0xF0), with 0x7F, the glyph before a rise (script_op_cell_bonus_stat_diffs),
  * in front under 0x2000. When `mark` is not negative its byte follows every glyph (0xFF after the
