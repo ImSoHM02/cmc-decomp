@@ -302,6 +302,8 @@ Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler
 
 - `msg_buf_put_number_capped`: Testing the `u16` parameter (`flags & 0x800`) in one loop where the rest of the function tests its masked `s32` copy changed no instruction there (2.3 reads the copy in both), but moved every saved register of the function to the game's assignment (117 to 46 diff). (log: cdraft31)
 
+- `node_get_world_matrix`: A function returning an `igMatrix44f` by value (its copy constructor calls `func_001D9F90`) gives the same body as one taking the result pointer first and calling `func_001D9F90(out, &m)`: `return m;` copies into the hidden first argument. The caller tells them apart: `m = f(...)` gets a 64-byte stack temporary per call (`cam_anim_get_view`'s frame is 0x2D0 with two, 0x250 when it passes `&m`). An `int` argument to an `s64` parameter is sign-extended with `dsll32`/`dsra32` at the call even when it comes straight from `cvt.w.s`/`mfc1`, so a caller with no extension saw a 32-bit parameter.
+
 ## 6. The CodeWarrior runtime
 
 - Built by a compiler between 2.3-991202 and 2.3.3: `paddub` moves, branch-likely, `sd $ra`, and 2.3.3's handling of points 29 and 30 (cwrt2, cwrt3; CI "Remaining differences"). Few (9 sampled, 8 exact with the reconstruction).
