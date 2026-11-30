@@ -6484,3 +6484,6 @@ script_op_459710_7	script_op_nop_459710_7	function	bigname18	REASONED; whole bod
 script_op_459710_8	script_op_nop_459710_8	function	bigname18	REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 8 of jtbl_00459710, called by func_0038C100 (ruling read18)
 script_op_459710_9	script_op_nop_459710_9	function	bigname18	REASONED; whole body (asm) returns 1, g_script_pos untouched (skips no operand bytes); entry 9 of jtbl_00459710, called by func_0038C100 (ruling read18)
 script_op_424660_13	script_op_select_actor_to_level_up	function	bigname18	REASONED; selects the first live actor of the turn side with info exp >= 100, the amount script_op_exp_level_up turns into one level, and jumps when there is none
+script_op_4410D0_86	script_op_jump_if_move_pattern	function	bigname18	REASONED; jumps by op[0..1] when g_board_actors[current].movePattern equals op[2], else skips 3 bytes
+script_op_424610_2	script_op_hit_area_actor_load_store	function	bigname18	CALLS; hit_area_load_actor (op[0] set) or hit_area_store_actor (clear) on the current hit area of g_hit_areas, nothing else
+script_op_424610_5	script_op_hit_area_assign	function	bigname18	CALLS; hit_area_list_assign(g_hit_areas, op[0], op[1], script at op + 2 + op[2..5]) and nothing else
