@@ -122,6 +122,7 @@ void msg_buf_put_number(MsgBuf *buf, s8 base, u64 value, u16 flags);
 void msg_buf_put_number_marked(MsgBuf *buf, s8 base, u64 value, u16 flags, u16 mark);
 void msg_buf_put_digits(MsgBuf *buf, u64 value, u16 flags);
 void msg_buf_put_digits_marked(MsgBuf *buf, u64 value, u16 flags, u16 mark);
+void msg_buf_put_number_capped(MsgBuf *buf, s64 value, u16 flags, s32 mark);
 void func_0030AC60(MsgBuf *buf, u64 value, u16 flags);
 u16 msg_buf_get_u16(MsgBuf *buf);
 void msg_buf_put_text(MsgBuf *buf, u8 *src);
