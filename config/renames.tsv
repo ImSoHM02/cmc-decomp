@@ -6382,3 +6382,9 @@ script_op_415470_22	script_op_entry_effect	function	bigname17	CALLS; effect_list
 func_00366B80	board_flagged_cells_show	function	bigname17	CALLS; scene_attrset_remove_node on the kind 9 references 0x58 and attackRangeHighlight, then (unless -1) board_flagged_cells_build over the cells flagged 0x4000 into 0x58 and scene_attrset_add_node; script_op_edit_cell_ids calls it
 func_00366D30	board_border_show	function	bigname17	CALLS; replaces the kind 10 scene reference 0x5C with board_make_border's (scene_attrset_remove_node, scene_attrset_add_node); board_update calls it
 func_00366E50	board_border_hide	function	bigname17	CALLS; scene_attrset_remove_node on the kind 10 reference 0x5C that board_border_show adds, then clears it
+script_op_415300_44	script_op_camera_set_near_far	function	bigname17	CALLS; camera_node_set_far (op[2] set) or camera_node_set_near on g_camera with the s16 op[0..1] / 10
+script_op_4153F0_6	script_op_camera_move_offset	function	bigname17	CALLS; camera_node_move_offset(g_camera, two s16 op[0..3], time op[4..5], mode op[6..7]) and nothing else
+script_op_416100_10	script_op_obj_set_flags	function	bigname17	CALLS; battle_obj_set_flags on object op[0] with op[1..2] << 16 and the signed op[3], then func_003066B0 (battle_obj_apply_position) to place it by the new flags; named like its table's script_op_obj_* handlers
+script_op_416240_1	script_op_side_set_color	function	bigname17	CALLS; battle_side_set_color(op[0], op[1..2], op[3..4], colour op[5..8]) and nothing else; named like its table's script_op_side_* handlers
+script_op_424610_1	script_op_hit_area_add	function	bigname17	CALLS; hit_area_list_add(g_hit_areas, ten operands) and nothing else; named like its table's script_op_hit_area_* handlers
+script_op_459650_20	script_op_jump_if_selected_owner	function	bigname17	REASONED; jumps by op[1..2] when op[0] equals the owner of the selected actor's card (info owner), else steps over three bytes
