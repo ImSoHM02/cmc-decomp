@@ -388,8 +388,10 @@ subclass that sets the slot declares the override with the same signature
 (`/* 0x58 override; signature from igAttr */`). So giving a base slot its signature is one
 hand edit in the base header and a rerun; the unmarked subclass headers follow. A kept
 subclass header does not: its generated version has the new lines, and
-`build/tools-shared/worker_tools/toolsfix6/merge_overrides.py` copies the missing or changed
-override lines into the kept headers (marked `hand: toolsfix6`), listing what it leaves.
+`python tools/merge_overrides.py [--dry] [--mark LANE]`, run after the generator, copies the
+missing or changed override lines into the kept headers (marked `hand: LANE`, default
+`hand: toolsfix6`), printing `CONFLICT` for a kept signature that differs and `OTHER` for what
+it leaves. Rerun the generator afterwards; a second `--dry` should insert 0.
 Copied override lines keep their `signature from` comment, so a later run still takes their
 signature from the base.
 
