@@ -1321,7 +1321,7 @@ Called by [`ai_decide_queued_order`](#ai_decide_queued_order). Calls in other un
 
 ### `ai_hit_area_cell_score`
 
-`0x3C6A80`, 448 bytes, guarded (91.5%).
+`0x3C6A80`, 448 bytes, guarded (89.7%).
 
 Scores the cell (x, z) for ai_plan_hit_area_walk from the walk moves (flags 1 and 2) of the actors other than `index` onto it. A cell of the 6 x 6 area x 2-7, z 3-8 gets a side from its flag in g_hit_grid (the hit area of script_op_hit_area_set) and its row: rows z 3-5 are side 1 when flagged and side 0 when not, rows z 6-8 the other way round. Each such move adds 1 for a mover of element 3 on side 0 or element 7 on side 1 and takes 1 for element 7 on side 0 or element 6 on side 1. A cell outside the area scores 0.
 

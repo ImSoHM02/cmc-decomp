@@ -62,7 +62,7 @@ Standards debt, counted by `tools/standards_lint.py --count` (rules in
 | Fields reached as an offset through a cast pointer | S10 | 2 |
 | Types defined in more than one file | S11 | 21 |
 | Local prototypes of functions a header declares | S11 | 111 |
-| Functions whose prototype is repeated in several units | S11 | 520 |
+| Functions whose prototype is repeated in several units | S11 | 521 |
 | Names in `config/symbol_addrs.txt` without a source | S13 | 55 |
 | Imported libraries without an `UPSTREAM` file | S16 | 0 |
 
