@@ -604,9 +604,11 @@ def added_lines(base, old=None):
     """(merge base, {file: the line numbers the branch adds or changes}). With `old` (a dict),
     also fills old[(file, line)] with the old versions of each changed line: the removed line
     at the same place when its hunk removes as many lines as it adds, else all the hunk's
-    removed lines."""
+    removed lines. An added line identical to a line the diff removes from another place is a
+    move (a doc split in two) and is not judged as new."""
     mb = git("merge-base", base, "HEAD").strip()
     out = {}
+    removed, added = set(), []
     cur = None
     hunk = None  # [new start, removed count, added count, removed lines, added so far]
     for line in git("diff", "-U0", "--no-color", "--no-renames", mb, "--").splitlines():
@@ -621,11 +623,16 @@ def added_lines(base, old=None):
             hunk = [start, int(m.group(1) or "1"), count, [], 0]
         elif hunk is not None and cur and line.startswith("-"):
             hunk[3].append(line[1:])
+            removed.add(line[1:])
         elif hunk is not None and cur and line.startswith("+") and hunk[4] < hunk[2]:
             i = hunk[4]
             hunk[4] += 1
+            added.append((cur, hunk[0] + i, line[1:]))
             if old is not None and hunk[3]:
                 old[(cur, hunk[0] + i)] = [hunk[3][i]] if hunk[1] == hunk[2] else hunk[3]
+    for f, ln, text in added:
+        if text.strip() and text in removed:
+            out[f].discard(ln)
     for f in git("ls-files", "--others", "--exclude-standard", "--", "src", "include", "docs").splitlines():
         p = os.path.join(ROOT, f)
         out[f] = set(range(1, read(p).count("\n") + 2))
