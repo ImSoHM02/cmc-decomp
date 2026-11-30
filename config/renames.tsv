@@ -6422,3 +6422,5 @@ script_op_416070_20	script_op_sound_emitter_remove	function	bigname18	CALLS; snd
 script_op_416070_23	script_op_driver_song_status_wait	function	bigname18	REASONED; returns 0x80 until g_snd_driver_song_status equals one of the 0xFF-terminated operand bytes, then steps over the list
 script_op_416070_24	script_op_voice_song_status_wait	function	bigname18	REASONED; script_op_driver_song_status_wait's twin on g_snd_voice_song->status
 script_op_416070_25	script_op_channel_free	function	bigname18	CALLS; snd_channel_stop(channel's id, 0xFFFF: at once) then snd_channel_free on channel op[0] & 0x7F; returns 0x81
+func_00333900	clip_set_content_take_pumps	function	bigname18	CALLS; datapump_info_move_tree into the info the clip's reference array owns (when given a source info), then clip_set_content; only caller stage_start_clip_list
+func_002AD910	refarray_get_owner	function	bigname18	REASONED; returns array->owner as an igRef copy and nothing else
