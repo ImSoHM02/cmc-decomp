@@ -302,6 +302,12 @@ Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler
 
 - `msg_buf_put_number_capped`: Testing the `u16` parameter (`flags & 0x800`) in one loop where the rest of the function tests its masked `s32` copy changed no instruction there (2.3 reads the copy in both), but moved every saved register of the function to the game's assignment (117 to 46 diff). (log: cdraft31)
 
+- `script_op_actors_move_onto_board`: Locals of one block take frame slots in declaration order, so a vector declared first in the block sits lowest even when it is filled only in an inner branch (moving `hold` above `ground` swapped their slots to the game's). A `u16` local is masked again at each use (`andi 0xFFFF` before a subtraction and before an `s32` argument); an `s32` local assigned a `(u16)` conversion is masked once at the assignment and passed raw, which is the game's shape. Filling a stack vector member by member from a pointer's members gives one-register load/store pairs in order, where the four-float constructor loads all four first.
+
+- `script_op_actors_attach_to_entry_nodes`: A Vec4 passed by value to an inline (`Board::cellAt(const Vec4 &)` building a `Vec4` from the actor's position) puts both Vec4 temporaries above the block's named matrices in the frame; the same Vec4 as a named local of an inner block took the lowest slot instead.
+
+- `msg_line_width`: Code reading the operand `*p` once and branching `c < 0x10`, `c < 0x20` (into a `switch`), else, gives the game's test of 0x20 before the jump table and the one-byte glyph's code after the switch's blocks; three `if ... continue` tests put that glyph code before the switch.
+
 ## 6. The CodeWarrior runtime
 
 - Built by a compiler between 2.3-991202 and 2.3.3: `paddub` moves, branch-likely, `sd $ra`, and 2.3.3's handling of points 29 and 30 (cwrt2, cwrt3; CI "Remaining differences"). Few (9 sampled, 8 exact with the reconstruction).
