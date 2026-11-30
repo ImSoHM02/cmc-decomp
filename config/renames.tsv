@@ -6388,3 +6388,4 @@ script_op_416100_10	script_op_obj_set_flags	function	bigname17	CALLS; battle_obj
 script_op_416240_1	script_op_side_set_color	function	bigname17	CALLS; battle_side_set_color(op[0], op[1..2], op[3..4], colour op[5..8]) and nothing else; named like its table's script_op_side_* handlers
 script_op_424610_1	script_op_hit_area_add	function	bigname17	CALLS; hit_area_list_add(g_hit_areas, ten operands) and nothing else; named like its table's script_op_hit_area_* handlers
 script_op_459650_20	script_op_jump_if_selected_owner	function	bigname17	REASONED; jumps by op[1..2] when op[0] equals the owner of the selected actor's card (info owner), else steps over three bytes
+func_002B74C0	objlist_set	function	bigname17	REASONED; its body is igObjectList::setObject(index, object) out of line (count the new object, release the old); the setter twin of objlist_get
