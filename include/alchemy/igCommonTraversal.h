@@ -50,7 +50,7 @@ public:
     virtual void setSorter(igSorter* sorter); /* 0x6C setSorter (hand) */ /* hand: sets _sorter */
     virtual igDisplayListAttr* vfunc70(); /* 0x70 returns the sorter's display list (createOutput: igSorter's createOutput with the traversal's _attrStack); func_0020EA50 passes it to func_0020DF70 */ /* hand */
     virtual void vfunc58(igNode* node); /* 0x58 */ /* hand */ /* node: alch144 */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual void vfunc74(); /* 0x74 reset: readies the traversal for a new pass (sorter output opened, attribute stack and sorter reset, matrix and attribute pools emptied) */
     virtual void pushTimeLong(long time); /* 0x78 pushTimeLong (hand): pushes time on _timeStack, whose top getTimeLong returns */ /* hand */
     virtual void popTimeLong(); /* 0x7C popTimeLong (hand): pops _timeStack */ /* hand */
     virtual void vfunc54(igNode* node); /* 54: func_00207D60 (hand) */ /* hand */
