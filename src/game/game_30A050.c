@@ -923,8 +923,114 @@ s32 func_0030EB80(MsgWindow *win) {
     return win->bit7 != 0;
 }
 
-/* Measures one line of text from `p` and returns its width; `end` gets the code that ended it. */
+/* Measures one line of text from `p` and returns its width; `end` gets the code that ended it.
+ * Each glyph adds its width from the table's glyphSizes (two-byte codes below 0x10) times the
+ * current glyph scale, which codes 0x1B and 0x1C change on the way as the drawing does; the
+ * stream position, scale and mode bits are put back at the line's end code (0x1D-0x1F), but not
+ * at the text's end (0). NonMatching: the game's label alignment nops and colouring; see
+ * docs/hard-functions.md */
+#ifdef NON_MATCHING
+s32 msg_line_width(MsgWindow *win, u8 *p, u8 **end) {
+    s32 width;
+    u8 mode = win->mode;
+    f32 scale = win->glyphScale;
+    u32 raw;
+
+    win->buf.savedPos = win->buf.readPos;
+    width = 0;
+    msg_table_scale_glyphs(g_battle_mgr->msgs, win);
+    while (1) {
+        s32 c = *p;
+
+        if (c == 0) {
+            if (end != NULL) {
+                *end = p;
+            }
+            return width;
+        }
+        if (c < 0x10) {
+            width += (s32)(g_battle_mgr->msgs->glyphSizes[(win->style & 1) != 0][c << 8 | p[1]][0] * win->glyphScale);
+            p += 2;
+            continue;
+        }
+        if (c < 0x20) {
+            switch (c) {
+            case 0x10:
+                p += 3;
+                break;
+            case 0x11:
+                p += 5;
+                break;
+            case 0x13:
+                p += 3;
+                break;
+            case 0x14:
+            case 0x17:
+                p += 14;
+                break;
+            case 0x18:
+                p += 4;
+                break;
+            case 0x1A:
+                p++;
+                win->buf.readPos++;
+                break;
+            case 0x1C:
+                if (win->mode != 0) {
+                    win->glyphScale = 1.0f;
+                    win->mode = 0;
+                } else {
+                    msg_buf_get_u16(&win->buf);
+                    raw = msg_buf_get_u16(&win->buf);
+                    msg_buf_get_u16(&win->buf);
+                    win->glyphScale = raw / 10.0f;
+                }
+                p++;
+                break;
+            case 0x1B:
+                if (win->mode != 0) {
+                    win->glyphScale = 1.0f;
+                    win->mode = 0;
+                } else {
+                    msg_buf_get_u16(&win->buf);
+                    msg_buf_get_u16(&win->buf);
+                    msg_buf_get_u16(&win->buf);
+                    msg_buf_get_u16(&win->buf);
+                    raw = msg_buf_get_u16(&win->buf);
+                    msg_buf_get_u16(&win->buf);
+                    win->glyphScale = raw / 10.0f;
+                    win->mode = 2;
+                }
+                p++;
+                break;
+            case 0x16:
+                while ((p[1] << 8 | p[0]) == 0xFFFF) {
+                    p++;
+                }
+                break;
+            case 0x1D:
+            case 0x1E:
+            case 0x1F:
+                if (end != NULL) {
+                    *end = p;
+                }
+                win->buf.readPos = win->buf.savedPos;
+                win->glyphScale = scale;
+                win->mode = mode;
+                return width;
+            default:
+                p++;
+                break;
+            }
+        } else {
+            width += (s32)(g_battle_mgr->msgs->glyphSizes[(win->style & 1) != 0][c][0] * win->glyphScale);
+            p++;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_line_width);
+#endif
 
 /* Returns the width of the widest line of a text, up to code 0, 0x1E or 0x1F. */
 s32 msg_text_width(MsgWindow *win, u8 *p) {
