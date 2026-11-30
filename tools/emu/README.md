@@ -4,6 +4,11 @@
 
 ## Setup
 
+You need Windows with Windows PowerShell 5.1, Python 3.12 or later (`py -3`), 7-Zip's `7z` or `7za` on the PATH, and two monitors (see "Monitors" below). You also need:
+- `<bios>`: a BIOS dumped from your own PlayStation 2 console (the runs so far used a USA v2.00 BIOS, `ps2-0200a-20040614.bin`). The project never supplies or downloads one; PCSX2's documentation describes how to dump it.
+- `<image>`: your own disc image of the game (the one `tools/extract.py` checks).
+- `<work>`: a scratch folder of your own, outside the repository, for the runs' files.
+
 ```
 py -3 -I tools/emu/fetch_pcsx2.py
 ```
@@ -15,7 +20,7 @@ This downloads `pcsx2-v2.8.2-windows-x64-Qt.7z` from the official GitHub release
 From Windows PowerShell 5.1:
 
 ```
-& build/tools-shared/emu/launch.ps1 -Scratch F:/dcw/work/<task>/emu -Game <image> -Seconds 40 -ShotAt 15,30
+& build/tools-shared/emu/launch.ps1 -Scratch <work>/emu -Game <image> -Bios <bios> -Seconds 40 -ShotAt 15,30
 ```
 
 | Option | Meaning |
@@ -23,10 +28,10 @@ From Windows PowerShell 5.1:
 | `-Scratch <dir>` | Scratch folder. The launcher clears `PCSX2/`, `bios/` and `shots/` in it, then writes everything there. |
 | `-Game <file>` | Disc image (`.iso`, `.zso`, ...). |
 | `-Seconds <n>` | Run time. The launcher then ends the emulator. |
-| `-Bios <file>` | BIOS dump, copied into `<scratch>/bios/` for the run. Default `F:/Projects/DC/BIOS/ps2-0200a-20040614.bin` (v2.00 USA). |
+| `-Bios <file>` | BIOS dump, copied into `<scratch>/bios/` for the run. The script's default is a path on the machine it was written on, so pass `-Bios <bios>` on any other. |
 | `-Elf <file>` | Boot this ELF instead of the disc's own (passed as `-elf`), with the disc still mounted. |
 | `-ShotAt <s,...>` | Seconds after start at which to save an in-app screenshot. Turns on PINE. |
-| `-WindowX`, `-WindowY` | Position stored for the display window. Default 2080,100; must be on a secondary monitor or the launcher refuses to start. |
+| `-WindowX`, `-WindowY` | Position stored for the display window. Default 2080,100; must be on a secondary monitor or the launcher refuses to start ("Monitors"). |
 | `-PineSlot <port>` | PINE port on 127.0.0.1, default 28011. |
 | `-Pcsx2 <exe>` | Another `pcsx2-qt.exe`. Default: `pcsx2-v2.8.2/` next to the script. |
 
@@ -48,6 +53,10 @@ Outputs in the scratch folder:
 - **Captures:** a shot is a save state requested over PINE. PCSX2 stores a `Screenshot.png` of the current frame inside the `.p2s`, and the launcher extracts it. Nothing captures the screen. This works with the window minimized.
 - **One at a time:** the launcher holds `build/tools-shared/emu/launch.lock` (opened exclusively) for the whole run. A second launch fails until the first ends.
 - **Stopping:** the emulator runs inside a job object with kill-on-close. At the end, or if the launcher dies, Windows ends the job's processes, and only those. Nothing is stopped by name.
+
+## Monitors
+
+The launcher is written for a machine with two monitors, where the emulator's window must stay off the primary one. Before it starts the emulator, it lists the screens (primary first) and checks that the point `-WindowX`,`-WindowY` lies inside a screen that is not the primary. If it doesn't, the launcher stops with `(X,Y) is not on a secondary monitor; refusing to start` and runs nothing. So on a machine with one monitor it does not run at all; a different `-WindowX`/`-WindowY` must be a point on your second monitor (the default, 2080,100, assumes a second monitor to the right of a 1920-pixel primary).
 
 ## Limits
 

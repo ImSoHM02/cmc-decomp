@@ -1,11 +1,13 @@
 # Proposed names
 
-Names that workers propose while matching wait here for a batch rename pass by the orchestrator. Renaming per lane causes merge conflicts everywhere.
+There is one route for a name. A name the evidence supports goes in as a row of `config/renames.tsv` (old, new, kind, lane, evidence opening with a source tag below), and the merge applies it with `tools/rename.py` (`docs/contributing.md` "Naming", `docs/building.md` "Renaming symbols"). A lane does not run the rename itself, since renaming in every branch causes merge conflicts everywhere.
+
+This page holds the rest: a name that is not yet sure enough for a row, or a change the rename table cannot express (a new signature, a retyped parameter), goes in "Proposed" below with its tag and evidence, until a later lane confirms it and writes the `renames.tsv` row. The dated sections after "Proposed" are older batches, kept as a log.
 
 Rules:
 - One row per symbol, with a source tag from the list below and the evidence: what the function does or what the data holds (calls, strings, the fields it uses). A guess from the neighbours is not evidence.
 - Names the binary or a released library gives (reflected class and field names, enum names, compiler names, runtime and SDK names) are used exactly as they appear. Names we make up follow the project's naming style (`docs/contributing.md` "Naming"): `system_verb_object` for game functions (for example `board_cell_height`), `g_` for globals, types in PascalCase.
-- A batch rename updates the symbol files, sources, headers and docs in one commit. Then the done rows move to `docs/renamed-symbols.md`, so old names in the logs stay searchable. When a rename corrects a name we gave earlier, its evidence says what showed the old name was wrong.
+- A rename updates the symbol files, sources, headers and docs in one commit. Then the done rows move to `docs/renamed-symbols.md`, so old names in the logs stay searchable. When a rename corrects a name we gave earlier, its evidence says what showed the old name was wrong.
 - Symbols defined in `lib/` (zlib, libpng) keep their upstream names and need no row.
 
 ## Source tags

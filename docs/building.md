@@ -7,7 +7,14 @@ with the stub that `tools/download_tools.py` installs.
 
 ## You need
 
-- Python 3.12 or later (3.12 is what the tools were tested with).
+- Windows (tested on Windows 10, x64). The CodeWarrior compilers and the linker are Windows
+  programs run natively, and the emulator launcher is a Windows PowerShell 5.1 script.
+- Python 3.12 or later (3.12 is what the tools were tested with), as `python` on the PATH.
+- Git for Windows, with its `bash`: `tools/lane/*.sh`, `tools/linkcheck.sh` and the gates are
+  bash scripts, and the commands in these docs use forward slashes.
+- 7-Zip's `7z` on the PATH, for the debugger step of `tools/download_tools.py` (GDB comes as a
+  `.7z`; `--only venv binutils objdiff mwccgap mwcps2` skips it) and for
+  `tools/emu/fetch_pcsx2.py`.
 - Your own copy of the game: a `.zso` or `.iso` of *Yu-Gi-Oh! Capsule Monster Coliseum*
   (USA, SLUS-20940). Nothing from the game is in this repository.
 - About 400 MB of disk for the tools, the split and the build.
@@ -381,8 +388,10 @@ subclass that sets the slot declares the override with the same signature
 (`/* 0x58 override; signature from igAttr */`). So giving a base slot its signature is one
 hand edit in the base header and a rerun; the unmarked subclass headers follow. A kept
 subclass header does not: its generated version has the new lines, and
-`build/tools-shared/worker_tools/toolsfix6/merge_overrides.py` copies the missing or changed
-override lines into the kept headers (marked `hand: toolsfix6`), listing what it leaves.
+`python tools/merge_overrides.py [--dry] [--mark LANE]`, run after the generator, copies the
+missing or changed override lines into the kept headers (marked `hand: LANE`, default
+`hand: toolsfix6`), printing `CONFLICT` for a kept signature that differs and `OTHER` for what
+it leaves. Rerun the generator afterwards; a second `--dry` should insert 0.
 Copied override lines keep their `signature from` comment, so a later run still takes their
 signature from the base.
 
