@@ -8,6 +8,7 @@
 #include "alchemy/ssBlendFunctionAttr.h"
 #include "alchemy/igDepthWriteStateAttr.h"
 #include "alchemy/igDepthStateAttr.h"
+#include "alchemy/igLightingStateAttr.h"
 #include "alchemy/igCullFaceAttr.h"
 #include "alchemy/igMaterialModeAttr.h"
 #include "alchemy/igTextureAttr.h"
@@ -227,7 +228,6 @@ void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 fir
 void vtxwriter_unlock(VtxWriter *holder);
 void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, igVec2f *uvs);
 void attrlist_add_texture_state(igAttrSet *owner, s32 arg);
-UnkRefObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
 igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 flags, u32 mode);
 s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z);
 igResult func_00161CD0(void *list, UnkRefObject *item, s32 arg);
@@ -251,7 +251,7 @@ void vtx_write_points(igVertexArray *vertices, s32 start, VtxPos *points, VtxCol
 void func_00312140(void);
 igRef<igBlendStateAttr> attrlist_add_blend_state(igAttrSet *owner, bool enabled);
 igRef<igTextureAttr> attrlist_add_texture_bind(igAttrSet *owner, s32 image);
-void attrlist_add_lighting_state(igAttrSet *owner, s32 value);
+void attrlist_add_lighting_state(igAttrSet *owner, bool enabled);
 igRef<igDepthWriteStateAttr> attrlist_add_depth_write_state(igAttrSet *owner, bool enabled);
 void attrlist_add_depth_state(igAttrSet *owner, bool enabled);
 igRef<igCullFaceAttr> attrlist_add_cull_face(igAttrSet *owner);
@@ -772,11 +772,11 @@ igRef<igTextureAttr> attrlist_add_texture_bind(igAttrSet *owner, s32 image) {
     return texture;
 }
 
-/* Makes an igLightingStateAttr set by value and adds it to owner's attribute list when owner is given. */
-void attrlist_add_lighting_state(igAttrSet *owner, s32 value) {
-    igRef<UnkRefObject> attr(instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(NULL), igTakeReference());
+/* Makes an igLightingStateAttr (on or off) and adds it to owner's attribute list when owner is given. */
+void attrlist_add_lighting_state(igAttrSet *owner, bool enabled) {
+    igRef<igLightingStateAttr> attr(igLightingStateAttr::instantiateFromPool(NULL), igTakeReference());
 
-    attr->unk78(value);
+    attr->setEnabled(enabled);
     if (owner != NULL) {
         func_00161B00(owner->_attributes._ptr, attr._ptr);
     }
