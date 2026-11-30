@@ -5,7 +5,7 @@ The top-level README says what the project is and how far it has got. To build i
 | To | Read |
 |---|---|
 | set up the tools, build, check the bytes, run objdiff, rename symbols | `building.md` |
-| learn the rules a change must follow | `contributing.md`: standards S1-S19, the naming style, and the ruling log at its end |
+| learn the rules a change must follow, and how it gets accepted | `contributing.md`: "How changes are accepted" (the checks in order, and what lane, brief, hand-off, merge and owner mean), standards S1-S19, the naming style, and the ruling log at its end |
 | find out why the lint allows something | `standards-exceptions.tsv` |
 | start matching | `matching-notes.md`, then the rows for your functions in `hard-functions.md` |
 | read the full story of a unit or a lever | `matching-log.md` |
@@ -17,11 +17,11 @@ The top-level README says what the project is and how far it has got. To build i
 | look up how a compiler, SDK, library or tool behaves | `toolchain.md` |
 | see the target build, its hash and the Phase 0 findings | `recon.md` |
 | see where the executable is cut into units, and the evidence for each cut | `units.md`; `recut-study.md` tests proposed cuts in the large Alchemy units |
-| read what one unit holds, function by function | `units/` (generated, one page per unit; `units/README.md` is the index) |
+| read what one unit holds, function by function | `units/` (generated, one page per game or runtime unit, none yet for Alchemy; `units/README.md` is the index) |
 | find a function by address, with its state and purpose | `function-index.md` (generated) |
 | propose a name, or find where an old name went | `proposed-names.md`, `renamed-symbols.md` and `../config/renames.tsv` |
 | skip a `behav_check` SOFT finding someone has already read | `soft-triage.md` |
 | check behaviour in an emulator | `../tests/behaviour/`, one folder per scenario with its own README |
 | see where imported code came from | `../CREDITS.md`, and the first line of each file in `../src/zlib/` and `../src/libpng/` |
 
-Everything needed to continue the work should be in this repository. If you needed something that isn't here, please open an issue.
+Everything needed to continue the work should be in this repository. The repository is private, so if you needed something that isn't here, ask the owner, and add it to the doc that should have held it once you have it.

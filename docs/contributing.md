@@ -17,7 +17,27 @@ There is no PC port goal. The project is AI-assisted, and says so in its README.
 - The handbook, `docs/game-engine.md`, is the one place that explains how the game works. Anything new about the game goes there in the same change, with its evidence and `[confirmed]`, `[likely]` or `[guess]`. A fact found wrong is fixed, and the old belief goes to the handbook's Corrections.
 - Whoever learns how a compiler, SDK, library or tool behaves adds it to `docs/toolchain.md` (by tool, with lane and evidence) in the same commit.
 - Make about three serious attempts per function, then mark it `NonMatching` and give it a row in `docs/hard-functions.md`: what was tried, what the diff showed, the next step.
-- Name proposals go into `docs/proposed-names.md` for a batch rename. The style is in "Naming" below.
+- Names go in as rows of `config/renames.tsv` with a source tag; a name not yet sure is a row of `docs/proposed-names.md` "Proposed". The style is in "Naming" below.
+
+## How changes are accepted
+
+The words the docs use for the process:
+- The owner is the person who holds the repository. The owner decides scope, compilers and policy, reviews changes to the tools, and is the only one who pushes. The repository is private: a question or a missing piece goes to the owner, not to an issue tracker.
+- A lane is one unit of delegated work (a unit to match, a tool, a doc fix) done on its own branch in its own worktree. Its name (`cdraft30`, `docs4`) appears in the logs, in `config/renames.tsv` and in the ruling log as an anchor.
+- A brief is the written task a lane starts from: its targets in order, the files it may change, and the commit its branch starts at.
+- The orchestrator is the coordinator that writes the briefs, decides rulings on new constructs (the ruling log below), and merges finished lanes. A contributor working without one asks the owner.
+- A hand-off is the note a lane leaves in `handoff/LANE.md` when it stops: what it finished, what is open in order, and anything the next lane needs. `docs/open-work.md` is generated from them.
+- A merge brings a lane's branch into `main`, after the checks below pass again on the merged tree.
+
+A change is accepted when it passes these, in order (commands from the repository root; `docs/building.md` has the details):
+1. The build is byte-identical (S1): `python configure.py`, then the venv's ninja on `build/SLUS_209.40.ok` prints `OK: build/SLUS_209.40 is byte-identical` from a fresh marker. `bash tools/lane/ok.sh` runs both (`docs/building.md` "Lanes").
+2. The gates add nothing new. `bash tools/lane/gates.sh LANE` (after `tools/lane/setup.sh LANE BASE` saved the starting report) rebuilds, writes objdiff's report and runs the four checkers (`equiv_check`, `behav_check`, `defuse_check`, `data_check`). No `WARN` or `HIT` that `config/gate_known.txt` does not list, and `tools/score.py` shows no function got worse (`tools/README-gates.md`).
+3. Linked drafts check clean. `bash tools/linkcheck.sh` ends with `EXIT 0` for the functions in `config/linkcheck.txt` (S3).
+4. The standards hold on the new lines. `python tools/standards_lint.py --diff BASE --no-detail` prints no `REFUSE`, and `python tools/proselint.py FILES` has no new hit on the prose and comments the change wrote (`docs/building.md` "Standards lint", "Prose check").
+5. The rows and docs come with the change: a `docs/hard-functions.md` row for each new `NonMatching` function (kind and equivalence level); game facts in `docs/game-engine.md` with a confidence tag; compiler and tool behaviour in `docs/toolchain.md`; a matching lever as one line in `docs/matching-notes.md` with the detail in `docs/matching-log.md`; names as `config/renames.tsv` rows and a comment above each function whose purpose was worked out; the lane's hand-off.
+6. C that no ruling covers waits for one, and the orchestrator records it in the ruling log before the merge.
+
+The orchestrator merges, runs steps 1 to 4 on the merged tree, applies the rename rows (`docs/building.md` "Renaming symbols") and regenerates the progress files; the owner pushes.
 
 ## Standards
 
