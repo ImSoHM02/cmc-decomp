@@ -51,14 +51,14 @@ public:
     virtual igResult vfunc6C() = 0; /* 0x6C pure (0 in the vtable); igPsx2Thread returns D_0042B270 */ /* hand */
     virtual igResult vfunc70() = 0; /* 0x70 pure (0 in the vtable): start (igPsx2Thread creates and starts the kernel thread) */ /* hand: igResult */
     virtual igResult vfunc74() = 0; /* 0x74 pure (0 in the vtable) */ /* hand: igResult */
-    virtual bool vfunc78() = 0; /* 0x78: running test (callers branch on it) */ /* hand */
-    virtual igResult vfunc7C(void* function); /* 0x7C: sets _function unless running */ /* hand */
+    virtual bool vfunc78() = 0; /* 0x78 isRunning: true while the kernel thread exists and is not dormant (callers branch on it) */ /* hand */
+    virtual igResult vfunc7C(void* function); /* 0x7C setFunction: sets _function unless running */ /* hand */
     virtual void* getFunction(); /* 0x80 */ /* hand */
-    virtual igResult vfunc84(void* arg); /* 0x84: sets _arg unless running */ /* hand */
+    virtual igResult vfunc84(void* arg); /* 0x84 setArg: sets _arg unless running */ /* hand */
     virtual void* getArg(); /* 0x88 */ /* hand */
-    virtual igResult vfunc8C(void* stack, unsigned int stackSize); /* 0x8C: sets a user stack (16-byte aligned) unless running */ /* hand */
+    virtual igResult vfunc8C(void* stack, unsigned int stackSize); /* 0x8C setStack: sets a user stack (16-byte aligned) unless running */ /* hand */
     virtual void* getStack(); /* 0x90 */ /* hand */
-    virtual igResult vfunc94(unsigned int stackSize); /* 0x94: allocates a stack of stackSize (16-byte aligned) unless running */ /* hand */
+    virtual igResult vfunc94(unsigned int stackSize); /* 0x94 setStackSize: allocates a stack of stackSize (16-byte aligned) unless running */ /* hand */
     virtual unsigned int getStackSize(); /* 0x98 */ /* hand */
     virtual igResult vfunc9C(bool wait, void** result) = 0; /* 0x9C pure (0 in the vtable): join, from igPsx2Thread */ /* hand */
     virtual int vfuncA0() = 0; /* 0xA0 */ /* hand */
