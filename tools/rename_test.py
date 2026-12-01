@@ -273,5 +273,29 @@ class Kept(unittest.TestCase):
         self.assertEqual(rename.kept_regions("a rename: keep b"), [(2, 16)])
 
 
+class FunctionPointerField(unittest.TestCase):
+    HEAD = ("typedef struct Obj {\n    int count;\n    void (*onDraw)(struct Obj *, int (*)(int));\n"
+            "    unsigned char bits : 4;\n    short pair[2];\n} Obj;\n")
+    SRC = "#include \"t7.h\"\nvoid f(Obj *o) { o->onDraw(o, 0); o->count = 1; }\n"
+
+    def test_declarators(self):
+        names = [m.group("name") for m in rename.DECLARATOR.finditer(self.HEAD)]
+        self.assertEqual([n for n in names if n != "Obj"], ["count", "onDraw", "bits", "pair"])
+
+    def test_field_row_renames_pointer_and_call(self):
+        texts = tree(self.HEAD, self.SRC, [])
+        todo = [{"kind": "field", "old": "Obj.onDraw", "new": "onRefresh", "line": 1, "applied": False,
+                 "bad": None, "unit": None}]
+        edits, _left, refused = rename.field_edits(todo, texts)
+        self.assertEqual(refused, {})
+        self.assertIsNone(todo[0]["bad"])
+        per_file = {}
+        for p, s, e, new in edits.get(1, ()):
+            per_file.setdefault(p, []).append((s, e, new))
+        out = {p: rename.apply_edits(t, per_file.get(p, [])) for p, t in texts.items()}
+        self.assertIn("void (*onRefresh)(struct Obj *", out[R / "include" / "t7.h"])
+        self.assertIn("o->onRefresh(o, 0);", out[R / "src" / "t7.c"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -29,7 +29,9 @@ typedef struct CardData {
                            * actor_calc_base_stats starts the actor's value (0x158) from it */
     /* 0x10 */ char pad10;
     /* 0x11 */ u8 unk11; /* plus 0x116, the id of another card record (game_353BD0) */
-    /* 0x12 */ char pad12[3];
+    /* 0x12 */ u8 elementBonusScale; /* copied to the actor's elementBonusScale (actor_calc_base_stats) */
+    /* 0x13 */ u8 cellBonusScale; /* copied to the actor's cellBonusScale (actor_calc_base_stats) */
+    /* 0x14 */ u8 tileBonusScale; /* copied to the actor's tileBonusScale (actor_calc_base_stats) */
     /* 0x15 */ u8 exp; /* the experience a defeated card gives (game_3AC190) */
     /* 0x16 */ char pad16[5];
     /* 0x1B */ u8 unk1B; /* script register value + 0xAF when nonzero (game_37E970) */

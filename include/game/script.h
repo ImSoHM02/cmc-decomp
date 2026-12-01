@@ -52,7 +52,9 @@ typedef struct ScriptState {
                               * (script_op_marker, script_op_actor_create_menu, func_0038C100, script_op_board);
                               * some opcodes read the rest at fixed addresses (game_2DF9B0) and
                               * then move pos back by the bytes they did not use */
-    /* 0x70 */ u8 unk70;
+    /* 0x70 */ u8 unk70; /* cleared by script_start and script_run, saved and restored with each
+                         * script thread (script_thread_run, script_threads_run); no reader
+                         * found in the C or the assembly */
     /* 0x71 */ u8 restartRequested; /* set by script_op_restart_game; main leaves its frame loop when it is set,
                           * shuts down and reloads the game's executable. script_start and
                           * script_run clear it; script threads keep their own copy */
