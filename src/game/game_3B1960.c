@@ -338,17 +338,128 @@ extern "C" s32 script_op_side_level_sum(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum);
 #endif
 
+extern "C" {
+extern u16 D_0050418A; /* g_side_level_sum when the transfer starts */
+void *anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+s32 anim_update_in_range(void *start, void *end, s32 base, f32 time);
+s32 script_op_side_level_sum_text(MsgBuf *pkt, MsgBuf *text, s32 unused);
+s32 script_op_player_first_actor_level(MsgBuf *pkt, MsgBuf *text, s32 unused);
+s32 script_op_player_field_actor_list(MsgBuf *pkt, MsgBuf *text, s32 unused);
+extern u8 g_battle_player;
+}
+
 /* Counts g_side_level_sum (script_op_side_level_sum) over to the active side's actors (slots 0-15,
- * or 16-31 when g_battle_player is set), in steps on g_script_subop:
- * - 0: animates g_side_level_sum down to 0 over 60 frames (anim_start) and, for each live actor
- *   whose level (info 0x05) is below 9, its byte 0x15C up to the sum (for level 8 at most
- *   100 - its exp byte 0x06) over a share of those frames;
+ * or 16-31 when g_battle_player is set), in steps on g_script_data.step:
+ * - 0: keeps the sum in D_0050418A, animates g_side_level_sum down to 0 over 60 frames (anim_start)
+ *   and, for each live actor whose level is below 9, its expGain up to the sum (for level 8 at
+ *   most 100 - its exp) over that share of the 60 frames;
  * - 1: runs those animations (anim_update_in_range); while the sum moves, plays sound 0x1001 and
- *   refreshes the battle manager's three panels at 0x1C-0x24 (script_op_side_level_sum_text,
+ *   refreshes the battle manager's three panels 7-9 (script_op_side_level_sum_text,
  *   script_op_player_first_actor_level, script_op_player_field_actor_list, battle_obj_load_msg),
- *   returning 0x80; when it has ended, sets each such actor's 0x15C to its share, clears the sum,
+ *   returning 0x80; when it has ended, sets each such actor's expGain to its share, clears the sum,
  *   refreshes the panels and returns 0x81. */
+#ifdef NON_MATCHING
+extern "C" s32 script_op_side_level_sum_transfer(void) {
+    s32 start = 0;
+    s32 end = 16;
+    BattleObj *sum = g_battle_mgr->objs[7];
+    BattleObj *level = g_battle_mgr->objs[8];
+    BattleObj *list = g_battle_mgr->objs[9];
+    s32 i;
+    u8 share;
+
+    if (g_battle_player) {
+        start += 16;
+        end += 16;
+    }
+    switch (g_script_data.step) {
+    case 0:
+        D_0050418A = g_side_level_sum;
+        share = 0;
+        anim_start((u32)&g_side_level_sum, 0, (u32)&g_side_level_sum, (u32)&share, 1, 5, 0, 60.0f);
+        for (i = start; i < end; i++) {
+            Actor *actor = &g_board_actors[i];
+            if ((actor->flags & 1) && actor->info->level < 9) {
+                u16 total = D_0050418A;
+
+                share = total;
+                if (actor->info->level == 8 && share + actor->info->exp > 100) {
+                    share = 100 - actor->info->exp;
+                }
+                anim_start((u32)&actor->expGain, 0, (u32)&actor->expGain, (u32)&share, 1, 5, 0,
+                           share * 59 / total + 1);
+            }
+        }
+        g_script_data.step++;
+        break;
+    case 1:
+        for (i = start; i < end; i++) {
+            Actor *actor = &g_board_actors[i];
+            if ((actor->flags & 1) && actor->info->level < 9) {
+                anim_update_in_range(&actor->expGain, &actor->unk15D, 0, 0.0f);
+            }
+        }
+        if (anim_update_in_range(&g_side_level_sum, &D_0050418A, 0, 0.0f) != 0) {
+            snd_channel_play_scaled(0x1001, 0x40, 0, 120.0f);
+            if (sum != NULL) {
+                battle_obj_clear_texts(sum);
+                script_op_side_level_sum_text(g_battle_mgr->texts[7], g_battle_mgr->texts2[7], 0);
+                battle_obj_load_msg(sum);
+                sum->flags |= 2;
+            }
+            if (level != NULL) {
+                battle_obj_clear_texts(level);
+                script_op_player_first_actor_level(g_battle_mgr->texts[8], g_battle_mgr->texts2[8], 0);
+                battle_obj_load_msg(level);
+                level->flags |= 2;
+            }
+            if (list != NULL) {
+                battle_obj_clear_texts(list);
+                script_op_player_field_actor_list(g_battle_mgr->texts[9], g_battle_mgr->texts2[9], 0);
+                battle_obj_load_msg(list);
+                list->flags |= 2;
+            }
+            break;
+        }
+        g_side_level_sum = 0;
+        share = D_0050418A;
+        for (i = start; i < end; i++) {
+            Actor *actor = &g_board_actors[i];
+            if ((actor->flags & 1) && actor->info->level < 9) {
+                share = D_0050418A;
+                if (actor->info->level == 8 && share + actor->info->exp > 100) {
+                    share = 100 - actor->info->exp;
+                }
+                if (actor->info->level < 9) {
+                    actor->expGain = share;
+                }
+            }
+        }
+        if (sum != NULL) {
+            battle_obj_clear_texts(sum);
+            script_op_side_level_sum_text(g_battle_mgr->texts[7], g_battle_mgr->texts2[7], 0);
+            battle_obj_load_msg(sum);
+            sum->flags |= 2;
+        }
+        if (level != NULL) {
+            battle_obj_clear_texts(level);
+            script_op_player_first_actor_level(g_battle_mgr->texts[8], g_battle_mgr->texts2[8], 0);
+            battle_obj_load_msg(level);
+            level->flags |= 2;
+        }
+        if (list != NULL) {
+            battle_obj_clear_texts(list);
+            script_op_player_field_actor_list(g_battle_mgr->texts[9], g_battle_mgr->texts2[9], 0);
+            battle_obj_load_msg(list);
+            list->flags |= 2;
+        }
+        return 0x81;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum_transfer);
+#endif
 
 extern "C" {
 extern u8 D_00505630; /* script_op_side_exp_commit's actor index, kept across its steps */
