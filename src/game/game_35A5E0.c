@@ -74,9 +74,6 @@ typedef struct DebugFont {
     /* 0x08 */ UnkCamera *camera;
 } DebugFont;
 
-/* The int list of game_341B00 (IntList, game/actor.h). */
-typedef struct IntNode IntNode;
-
 /* The object entry_link_next returns for a stage entry's member at 0x120. */
 typedef struct UnkEntryLink {
     /* 0x000 */ char pad000[0x120];
