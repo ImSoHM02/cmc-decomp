@@ -29,13 +29,6 @@
 
 typedef UnkActorVec4 UnkVec4; /* hand: the actors' vector type, not igVec4f */
 
-/* The records of the terrain table around D_004198EC (0x1C bytes; a bonus at 0x06). */
-typedef struct UnkTerrain {
-    /* 0x00 */ char pad00[6];
-    /* 0x06 */ u16 unk06;
-    /* 0x08 */ char pad08[0x14];
-} UnkTerrain;
-
 /* The camera object of g_fog_set (virtual 0x78 updates it). */
 class UnkCamera {
 public:
@@ -150,11 +143,6 @@ void scene_set_clear_color(void *set, ColorRGBA color);
 void fogset_set_color(DebugFont *view, UnkVec4 *range, s32 frames, s32 mode);
 void fogset_set_range(DebugFont *view, s32 frames, s32 mode, f32 fogNear, f32 fogFar);
 extern DebugFont *g_fog_set;
-extern UnkTerrain D_004198EC;
-extern UnkTerrain D_00419908;
-extern UnkTerrain D_0041995C;
-extern UnkTerrain D_00419978;
-extern UnkTerrain D_004199B0;
 BoardGrid *board_grid_delete(BoardGrid *size, s32 flags);
 
 extern void *g_pool_set;
@@ -995,21 +983,21 @@ void board_add_terrain_bonus(Board *board) {
                 cell = &board->cells[x + y * board->grids[board->gridIndex]->w];
                 switch (cell->id) {
                 case 0xA12:
-                    cell->threatDamage += D_0041995C.unk06;
+                    cell->threatDamage += g_card_data[305].unk06;
                     break;
                 case 0xB02:
-                    cell->threatDamage += D_00419978.unk06;
+                    cell->threatDamage += g_card_data[306].unk06;
                     break;
                 case 0x325:
-                    cell->threatDamage += D_004199B0.unk06;
+                    cell->threatDamage += g_card_data[308].unk06;
                     break;
                 case 0x600:
                 case 0x601:
                 case 0x602:
                     if (flag_test(0x43E)) {
-                        cell->threatDamage += D_00419908.unk06;
+                        cell->threatDamage += g_card_data[302].unk06;
                     } else {
-                        cell->threatDamage += D_004198EC.unk06;
+                        cell->threatDamage += g_card_data[301].unk06;
                     }
                     break;
                 }
