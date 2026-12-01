@@ -4,6 +4,7 @@
  * pair (script_op_memfile) and the start of the board-marker and cursor table jtbl_00415500
  * (script_op_marker). */
 #include "common.h"
+#include "game/fileload.h"
 #include "game/scene.h"
 #include <string.h>
 #include "game/script.h"
@@ -1043,7 +1044,6 @@ s32 stage_clips_loading(Stage *stage);
 s32 file_load_start(s32 dest, u16 table, u16 index);
 void *file_load_take(s32 handle);
 s32 file_load_size(s32 handle);
-s32 file_load_done(s32 handle);
 s32 stage_entry_create_part(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index);
 void actor_make_lists(StageEntry *entry);
 }

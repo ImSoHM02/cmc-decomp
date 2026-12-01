@@ -4,6 +4,7 @@
  * script_start on: the run loop (script_run), jumps, calls and script runs, the four variable
  * blocks and the script threads that g_script_threads holds. */
 #include "common.h"
+#include "game/fileload.h"
 #include "game/script.h"
 #include "game/scene.h"
 #include <math.h>
@@ -36,7 +37,6 @@ extern "C" {
 extern u16 g_script_file_id;
 extern s32 g_script_file_handle;
 s32 file_load_start(s32 dest, s32 table, u16 index);
-s32 file_load_done(s32 handle);
 }
 
 /* Six angles in degrees, one per step of script_op_marked_actors_rotate_z, copied to the stack whole

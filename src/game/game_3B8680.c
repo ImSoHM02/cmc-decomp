@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/fileload.h"
 #include "game/sound.h"
 #include "game/scene.h"
 #include <string.h>
@@ -175,7 +176,6 @@ s32 file_queue_free(FileQueue *q) {
 #define FILE_CALLBACKS_PER_FRAME 1
 extern "C" {
 s32 file_load_start(s32 dest, u16 table, u16 index);
-s32 file_load_done(s32 handle);
 extern f32 g_frame_time;
 }
 extern "C" void file_queue_update(FileQueue *q) {

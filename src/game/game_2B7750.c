@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/fileload.h"
 #include "game/script.h"
 #include "game/layer2d.h"
 #include "game/image2d.h"
@@ -26,7 +27,6 @@ void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
-s32 file_load_done(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
 s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 layer2d_find_unit_by_model_id(Layer2D *set, s32 key);

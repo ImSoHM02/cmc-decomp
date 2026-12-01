@@ -2,6 +2,7 @@
  * menus, the stage flags, the saved copies of the battle state for the deck screen) and entries 0-31 of
  * the sub-table jtbl_004594B0 (player records, points and costs, script files, actor removal and respawn). */
 #include "common.h"
+#include "game/fileload.h"
 #include "game/scene.h"
 #include "game/modelfit.h"
 #include <string.h>
@@ -1308,7 +1309,6 @@ s32 script_op_script_file_load(void) {
 extern "C" {
 void *func_0014F490(u32 size, s32 arg1);
 u8 *file_load_take(s32 handle);
-s32 file_load_done(s32 handle);
 s32 actor_clip_load_step(Actor *actor, s32 kind, s32 *key, u8 *data, s32 index, s32 arg5);
 extern Actor D_00502FF0;
 extern u8 *D_00504150;
@@ -1530,7 +1530,6 @@ extern "C" {
 void *func_0014F490(u32 size, s32 arg1);
 s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
 u8 *file_load_take(s32 handle);
-s32 file_load_done(s32 handle);
 extern Actor D_00502FF0;
 extern u8 *D_00504158;
 extern void *g_script_file_copy;

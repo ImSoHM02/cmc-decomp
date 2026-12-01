@@ -4,6 +4,7 @@
  * load and save battles (through game_3D3290's command queue). Several opcodes are dispatchers
  * that call one handler from a table by their sub-opcode g_script_data.args[0]. */
 #include "common.h"
+#include "game/fileload.h"
 #include "game/actor.h"
 #include "game/script.h"
 #include "game/cardman.h"
@@ -132,7 +133,6 @@ void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 bool func_002A9B80(void);
 s32 file_load_start(s32 dest, s32 table, s32 index);
-s32 file_load_done(s32 handle);
 }
 /* Script opcode 0xF5, a debug sound test: pad 0x10/0x40 picks the kind (D_00504076: 0, 1 or 2),
  * 0x80/0x20 (and 0x8000/0x1000) the number in D_00504078/D_00504080/D_00504088 (limits
@@ -1639,7 +1639,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_save_battle);
 extern "C" {
 extern s32 D_0049BB38;
 s32 file_load_start(s32 dest, s32 table, s32 index);
-s32 file_load_done(s32 handle);
 void *file_load_take(s32 handle);
 void card_sum_write(void *dst, void *src, u32 size);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/fileload.h"
 #include "game/color.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -92,7 +93,6 @@ IntList *__dt__7IntListFv(IntList *list, s32 flags);
 s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 i);
 s32 file_load_start(s32 dest, u16 table, u16 index);
-s32 file_load_done(s32 handle);
 void *file_load_take(s32 handle);
 s32 func_00366360(BoardCell *cell);
 s32 func_003663B0(BoardCell *cell);

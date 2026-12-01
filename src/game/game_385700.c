@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/fileload.h"
 #include <string.h>
 #include "game/shop.h"
 #include "game/scriptstate.h"
@@ -86,7 +87,6 @@ s32 script_op_script_file_request(void) {
 }
 
 extern "C" {
-s32 file_load_done(s32 handle);
 u8 *file_load_take(s32 handle);
 void *func_0014F490(u32 size, s32 arg1);
 s32 script_file_load_step(Actor *actor, s32 kind, s32 *arg, u8 *data, s32 state, u8 *file);

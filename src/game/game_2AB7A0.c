@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/fileload.h"
 #include "game/scene.h"
 #include "alchemy/igMemoryPool.h"
 #include <math.h>
@@ -195,7 +196,6 @@ s32 stage_clips_loading(Stage *stage);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
 s32 file_load_size(s32 handle);
-s32 file_load_done(s32 handle);
 void anim_stop_in_range(u32 start, u32 end);
 void effect_list_remove_id(void *p, s32 slot);
 void lightset_clear_anims(void *p);
