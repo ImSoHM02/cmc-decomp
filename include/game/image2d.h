@@ -74,4 +74,10 @@ struct Image2DBank : Image2DBankBase {
 
 extern "C" Image2DBank *g_image2d_bank;
 
+extern "C" {
+/* Create and delete the singleton at g_image2d_bank (game_337FF0). */
+void image2d_bank_create(void);
+void image2d_bank_delete(void);
+}
+
 #endif /* GAME_IMAGE2D_H */

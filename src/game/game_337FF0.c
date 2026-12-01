@@ -74,7 +74,6 @@ void func_0033BB80(StageEntry *actor);
 StageLink *entryref_init(StageLink *ref, s32 index);
 void func_0033BD10(StageLink *request);
 void shaderbuf_free(ShaderBuffers *buffers);
-void image2d_bank_create(void);
 Image2DBank *image2d_bank_init(Image2DBank *singleton);
 void *image2d_slot_init(void *obj);
 
