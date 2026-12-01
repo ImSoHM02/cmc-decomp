@@ -1214,9 +1214,9 @@ s32 script_op_player_points_gain(MsgBuf *pkt) {
     return 1;
 }
 
-/* The selected card list entry (g_shop_card_list by g_menu_list.entries[menu.index]): the byte 0, the low byte of
- * its card id less 0xFE, then words 0x0C (three digits), 0x04 and 0x08 (four digits) of its g_card_data
- * record. Returns 1. */
+/* The selected card list entry's stats (g_shop_card_list by g_menu_list.entries[menu.index]): the
+ * byte 0, the low byte of its card id less 0xFE, then its card's gain (three digits), hp and defense
+ * (four digits each). Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00351DC0(MsgBuf *pkt) {
     CardData *card;

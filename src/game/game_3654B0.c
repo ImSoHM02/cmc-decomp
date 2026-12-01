@@ -698,8 +698,8 @@ s32 board_tile_side_bonus(Board *board, s32 tile, s32 side) {
     return value;
 }
 
-/* Returns the bonus of the tile number kept at g_battle_state +0x14E for `side`, as board_tile_side_bonus (0 for none,
- * kept at 0 or above). */
+/* Returns `side`'s bonus on the bonus tile (vars.bonusTile) the way board_tile_side_bonus does for a
+ * given tile: 0 for none, else kept at 0 or above. */
 s32 func_0036AA70(void *self, s32 side) {
     s32 base = g_tile_side_bonus[g_battle_state.vars.bonusTile][side];
     s32 value;

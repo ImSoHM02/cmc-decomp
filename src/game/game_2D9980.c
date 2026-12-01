@@ -628,8 +628,8 @@ s32 script_op_4157B0_39(void) {
     return 1;
 }
 
-/* Fills registers 0-2 with 1, 0x190 + the turn player's stat unk13, and the player (the group, id and
- * owner script_op_actor_add reads; see script_op_player_read_leader). Takes no operands. */
+/* Fills registers 0-2 with 1, 0x190 + the turn player's leader file group, and the player (the group,
+ * id and owner script_op_actor_add reads; see script_op_player_read_leader). Takes no operands. */
 s32 script_op_4157B0_40(void) {
     u8 player;
 
@@ -685,7 +685,8 @@ s32 script_op_actor_copy_or_remove(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_copy_or_remove);
 #endif
 
-/* Jumps to op[1..2] when actor op[0] has bit 3 set or is a leader (0 or 0x10). */
+/* Jumps to op[1..2] when actor op[0] uses its element-variant stat set (info bit 3 of 0x10) or is a
+ * leader (0 or 0x10). */
 s32 script_op_4157B0_42(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i = actor_resolve_code(op[0], 0);

@@ -460,8 +460,8 @@ void msg_field_cursor_cell(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, g_board_marker.cell.z);
 }
 
-/* Field: the element glyph of the current player's first actor (code 0 or 0x10), then the
- * player's byte at 0x14 in 3 digits. */
+/* Field: the element glyph of the current side's leader actor (code 0 or 0x10), then that
+ * player's element power in 3 digits. */
 void func_00342AD0(MsgBuf *pkt) {
     s32 player = g_actor_selection.current == 0 ? 0 : 1;
     Actor *rec;
@@ -475,14 +475,14 @@ void func_00342AD0(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_battle_state.players[player].elementPower, 3);
 }
 
-/* Field: three numbers of player 0 (0x0E, 0x02, 0x0C). */
+/* Field: player 0's card limit, points bound and value limit as three numbers. */
 void func_00342BC0(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, g_battle_state.players[0].cardLimit);
     msg_buf_put_u32(pkt, g_battle_state.players[0].pointsBound);
     msg_buf_put_u32(pkt, g_battle_state.players[0].valueLimit);
 }
 
-/* Field: the number at 0x02 of the side to play. */
+/* Field: the points bound of the side to play. */
 void func_00342C10(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, g_battle_state.players[g_battle_state.vars.side].pointsBound);
 }
@@ -797,7 +797,8 @@ s32 func_00343D10(MsgBuf *pkt) {
     return 1;
 }
 
-/* Screen op: the second cursor's value + stage * 5 - 5, one byte. */
+/* Screen op: the stage-list entry under the second cursor (its value + stage * 5 - 5, the way
+ * vars.stageEntry is formed), one byte. */
 s32 func_00343DB0(MsgBuf *pkt) {
     s32 value = g_battle_mgr->menus[7]->cursor;
 
@@ -1113,7 +1114,7 @@ extern "C" void script_op_cell_side_values(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_side_values);
 #endif
 
-/* Screen op: the number at 0x02 of the side to play, 3 digits from glyph 0x70. */
+/* Screen op: the points bound of the side to play, 3 digits from glyph 0x70. */
 s32 func_00345340(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0x70, g_battle_state.players[g_battle_state.vars.side].pointsBound, 3);
     return 1;
