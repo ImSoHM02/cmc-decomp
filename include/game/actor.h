@@ -199,7 +199,9 @@ struct ActorBase {
                            * the status screen shows info exp plus this */
     /* The card record's bytes 0x12, 0x13 and 0x14 scaled by level like the other stats
      * (actor_calc_base_stats), each shown on the level-up screen (script_op_level_up_stats)
-     * and used as a multiplier by the tile and cell bonuses. */
+     * and used as multipliers: 0x15D of the owner's element bonuses (actor_recalc_stats_mode),
+     * 0x15E of the cell bonuses (actor_add_cell_bonus_at), 0x15F of the tile bonuses
+     * (actor_add_tile_bonus_mode). */
     /* 0x15D */ u8 unk15D;
     /* 0x15E */ u8 unk15E;
     /* 0x15F */ u8 unk15F;

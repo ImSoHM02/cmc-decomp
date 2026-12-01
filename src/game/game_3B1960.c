@@ -1059,8 +1059,8 @@ s32 script_op_points_init(void) {
  * returns 1, else 0x80. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_points_edit_setup);
 
-/* Script opcode: stores g_point_alloc's two sums in the first player's 0x1E and 0x20 and sets its
- * money to 400 plus the count at 0x04, at most 999. */
+/* Script opcode: stores g_point_alloc's two sums in the first player's leaderGain and leaderHp and
+ * sets its money to 400 plus the count at 0x04, at most 999. */
 s32 script_op_points_store_player(void) {
     s32 v;
     g_battle_state.players[0].leaderGain = g_point_alloc.row0Base + g_point_alloc.row0Points;
