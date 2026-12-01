@@ -35,18 +35,17 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `CamPreset` | 0x38 | A camera preset (cam_anim_find_camera, handbook 3.6): an angle in degrees and the two projection values for 0x154 and 0x158. |
-| `ColorWord` | 0x4 | The colour as the word scene_set_clear_color takes (game_2CB350's ColorWord). |
 
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/color.h`](../../include/game/color.h): `ColorRGBA`.
+- [`game/color.h`](../../include/game/color.h): `ColorRGBA`, `ColorWord`, `VtxColor`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `Vec4`.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
 
 ## Globals
 

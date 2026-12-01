@@ -36,7 +36,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `VtxColor` | 0x4 | (no comment yet) |
 | `UnkPair` | 0x24 | The callback pair of a tracked node (view of AnimNode for anim_node_set_callback). |
 | `UnkVec2f` |  | (no comment yet) |
 | `AnimNode` | 0x1C | A tracked value (anim_set_callback sets its callback): the value's address at 0x04. |
@@ -45,9 +44,10 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
+- [`game/color.h`](../../include/game/color.h): `ColorRGBA`, `ColorWord`, `VtxColor`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/blockheap.h`](../../include/game/blockheap.h): `HeapBlock`, `BlockHeap`.
