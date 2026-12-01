@@ -529,7 +529,7 @@ s32 script_op_menu_actor_make_current(void) {
 }
 
 /* Script opcode: clears flag4 in the card records of the first side's 16 actors and bit 14
- * (unk0_14) in all 50 item records, the two marks script_op_actor_card_mark sets one actor at a time;
+ * (outOfUse) in all 50 item records, the two marks script_op_actor_card_mark sets one actor at a time;
  * the actors' info bit 4 is left as it is. Returns 1. An item with bit 14 set is out of use:
  * script_op_item_list_toggle refuses to select it, script_op_battle_item_status draws it grey
  * (0x7F), battle_items_any_within_value_limit and script_op_stage_values_load skip it, and

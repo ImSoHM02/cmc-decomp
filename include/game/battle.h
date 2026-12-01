@@ -15,15 +15,20 @@
  * battle_attack_roll_hits update it from an actor's record. The split names some members on their own
  * (D_004FE112, D_004FE11E, D_004FE120; D_004FE13A, D_004FE13C). */
 typedef struct AttackSideState {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ char pad02[2];
+    /* 0x00 */ u16 unk00; /* the HP of the actor the damage falls on: battle_attack_calc_at copies the
+                           * target's info hp, battle_attack_settle its own actor's before the cap */
+    /* 0x02 */ u16 attackerHp; /* the attacker's info hp (battle_attack_calc_at) */
     /* 0x04 */ u16 unk04;
     /* 0x06 */ s16 damage;
     /* 0x08 */ s16 rawDamage; /* the damage as battle_attack_calc_at works it out (stored with damage);
                            * battle_attack_roll_hits scales it by game flags 0x413-0x41C and
                            * battle_attack_settle copies it into damage before the hit rules */
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ char pad0C[2];
+    /* 0x0A */ s16 unk0A; /* the HP the attacker loses in return: battle_attack_calc_at works it out
+                          * as a share of the damage (a quarter or a half by the element pair's
+                          * flags 0x10000/0x8000, or a percent from the target's card or info);
+                          * script_op_actor_hp_drop takes it off the attacker, script_op_exp_award
+                          * gives the target experience for it; zeroed on a knock-out or a heal */
+    /* 0x0C */ char pad0C[2]; /* battle_attack_calc_at stores 0x0A's value here too */
     /* 0x0E */ u16 hitChance;
     /* 0x10 */ u16 unk10; /* a percent chance: battle_attack_roll_hits sets bit14_1 when rand() % 100
                            * is below it; battle_attack_calc_at stores 1 */
@@ -144,8 +149,12 @@ typedef struct BattlePart {
     /* 0x0 */ u16 present : 1;
     /* 0x0 */ u16 exp : 7;
     /* 0x1 */ u16 level : 4;
-    /* 0x0 */ u16 flag12 : 1;
-    /* 0x0 */ u16 flag13 : 1;
+    /* 0x0 */ u16 flag12 : 1; /* the part sits in an item slot: set when a new part goes straight
+                               * into a free item (game flag 0x463), cleared on a sale; the part
+                               * lists and counts split parts by it (free or slotted) */
+    /* 0x0 */ u16 flag13 : 1; /* flag12 as it was when the state was copied (game_37E970 sets it in
+                               * each copy from present and flag12); the group-combo opcodes carry
+                               * it over while game flag 0x445 is 2 */
     /* 0x0 */ u16 unk0_14 : 2;
 } BattlePart;
 
@@ -198,7 +207,9 @@ typedef struct BattleVars {
                              * flags 0x321/0x341 + entry, and picks the AI planner */
     /* 0x014A */ u8 unk14A;
     /* 0x014B */ u8 unk14B;
-    /* 0x014C */ u16 unk14C;
+    /* 0x014C */ u16 unk14C; /* a turn count: battle_script_end_turn raises it up to 9999 on every
+                           * turn but the first (round stops at 99); two battle setups in
+                           * game_2E7D50 reset it to 1 with unk14A 0 */
     /* 0x014E */ u8 bonusTile; /* the tile whose side bonuses actor_add_tile_bonus applies in the card
                             * lists of game_2D2310 and the debug stat views; set by
                             * script_op_bonus_tile_set, edited by the debug tile editors */
