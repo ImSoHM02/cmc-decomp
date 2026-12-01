@@ -151,7 +151,6 @@ s32 effect_list_add_node(void); void effect_list_set_entry(EffectList *list, s32
 s32 board_cursor_mark_actor(void); s32 board_cursor_move_by_pad(void); s32 board_cursor_hit_test(void);
 igVec4f cell_snap(Actor *actor);
 void board_marker_move_to_actor(s32 id); BoardCell *board_cell_under(Board *board, Vec4 pos); void board_marker_place_entries(s32 index, s32 place);
-s32 board_markers_update(void);   
 s32 actor_clip_load_step(void); s32 script_file_load_step(void); void actor_clip_release(Actor *actor, s32 slot);
 void *int_list_pair_delete(void *p, s32 flags);
 void func_00325090(void);

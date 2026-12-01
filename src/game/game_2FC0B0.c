@@ -118,7 +118,6 @@ s32 script_op_screen_light_grey_toggle(void);
 s32 snd_volume_ramps_update(void);
 s32 snd_driver_song_ramp_up(void);
 s32 snd_driver_song_ramp_down(void);
-s32 snd_update(void);
 s32 snd_queue_dispatch(void);
 s32 snd_buffer_alloc_reset(void);
 s32 snd_buffer_free_reset(void);
