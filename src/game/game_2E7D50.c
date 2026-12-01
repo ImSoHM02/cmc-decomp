@@ -23,11 +23,9 @@ extern "C" s32 actor_element_variant_id(Actor *actor, u16 id);
 #include "game/board.h"
 #include "game/scene.h"
 #include "alchemy/igMemoryPool.h"
-extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" igRef<igActor> board_grid_make_model(void *size);
 
-extern "C" s32 card_is_idle(void);
 
 /* A saved script context at g_script_saved (script_op_context_save): the battle state block, the script's
  * call stack, its current position as a pointer and the stack depth. */
@@ -60,9 +58,6 @@ typedef struct UnkFlags122 {
 extern "C" UnkFlags122 *D_00486818;
 extern "C" s32 (*jtbl_00415F10[])(void);
 extern "C" s32 (*jtbl_00415F80[])(void);
-extern "C" void card_play_time_start(void);
-extern "C" void card_play_time_stop(void);
-extern "C" void card_buffer_alloc(void);
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -79,8 +74,6 @@ void flag_clear(s32 flag);
 void flag_toggle(s32 flag);
 void flag_inc_number(s32 first, u8 count);
 void flag_dec_number(s32 first, u8 count);
-void card_save_reset(void);
-void card_play_time_reset(void);
 s32 func_002E7D50(void);
 s32 script_op_415ED0_0(void);
 s32 script_op_nop_415ED0_1(void);
@@ -88,9 +81,6 @@ s32 script_op_nop_415ED0_2(void);
 s32 script_op_actor_create_menu(void);
 s32 script_op_nop_415F70_2(void);
 s32 script_op_card_save_reset(void);
-void card_buffer_free(void);
-s32 card_queue(s32 cmd, s32 arg);
-void card_reset(void);
 s32 script_op_play_time_reset(void);
 
 }

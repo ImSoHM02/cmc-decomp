@@ -92,6 +92,17 @@ extern SaveImage g_save_image;
 
 /* Returns 1 for every record (the record is unused). */
 s32 card_record_status(BattleState *record);
+void card_buffer_alloc(void);
+void card_buffer_free(void);
+void card_init(void);
+s32 card_is_idle(void);
+void card_play_time_reset(void);
+void card_play_time_start(void);
+void card_play_time_stop(void);
+s32 card_queue(s32 cmd, s32 arg);
+void card_reset(void);
+void card_save_reset(void);
+s64 card_save_time(void);
 
 #ifdef __cplusplus
 }

@@ -5,6 +5,7 @@
  * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
+#include "game/cardman.h"
 #include "game/sound.h"
 #include "game/board.h"
 #include "game/actor.h"
@@ -1344,7 +1345,6 @@ extern "C" void app_register_classes(void) {
     registerClass__17igCommonTraversalFv();
 }
 
-extern "C" void card_init(void);
 extern "C" void anim_init(void);
 extern "C" s32 game_systems_create(void);
 extern "C" void file_queue_create(void);
