@@ -214,7 +214,7 @@ Called by [`colornode_set_color`](#colornode_set_color).
 
 ### `colornode_get_color`
 
-`0x31F830`, 480 bytes, guarded (82.8%).
+`0x31F830`, 480 bytes, guarded (92.4%).
 
 The game inlines the recursive call once (its out-of-line constructor call is in the inner copy only); this is that form written out.
 

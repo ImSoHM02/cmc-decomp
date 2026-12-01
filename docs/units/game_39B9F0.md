@@ -520,7 +520,7 @@ Called from 1 function in other units (game_3A63C0). Calls [`hit_grid_flood`](#h
 
 ### `hit_grid_flood`
 
-`0x3A50D0`, 640 bytes, guarded (86.2%); no comment yet.
+`0x3A50D0`, 640 bytes, guarded (83.4%); no comment yet.
 
 Called by [`hit_grid_test_point`](#hit_grid_test_point). Calls [`hit_grid_cell_highlight`](#hit_grid_cell_highlight).
 

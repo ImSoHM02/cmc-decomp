@@ -254,12 +254,13 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_part_list_build` 784 B, 98.0%; typename7; handoff/typename7.md:10
 - `script_op_side_pick_part` 304 B, 77.8%; ruling fold20; docs/rulings.md:819
 
+### game/game_3654B0 (2, 5320 bytes)
+- `board_timer_step` 5028 B; read23; handoff/read23.md:8
+- `board_cells_rect_set_flags` 292 B, 88.4%; cpatch14; handoff/cpatch14.md:15
+
 ### game/game_32B1C0 (2, 5200 bytes)
 - `board_mark_sides_around` 2692 B; refit1, refit2; handoff/refit2.md:15
 - `battle_attack_calc_at` 2508 B; refit1, refit2; handoff/refit2.md:15
-
-### game/game_3654B0 (1, 5028 bytes)
-- `board_timer_step` 5028 B; read23; handoff/read23.md:8
 
 ### game/game_2D2310 (4, 4840 bytes)
 - `script_op_parts_reset_starting_set` 2232 B; bigname5; handoff/bigname5.md:13
@@ -320,6 +321,11 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_camera_anim_time` 252 B, 100.0%; refit1, refit2; handoff/refit2.md:11
 - `script_op_camera_add_distance` 140 B, 99.4%; refit1, refit2; handoff/refit2.md:8
 
+### game/game_31DE60 (3, 1484 bytes)
+- `layer2d_draw_wave_unit` 896 B; cdraft5, cdraft6; handoff/cdraft6.md:7
+- `colornode_get_color` 472 B, 92.4%; cpatch14; handoff/cpatch14.md:14
+- `layer2d_find_slot_by_model_id` 116 B, 70.7%; refit2; handoff/refit2.md:13
+
 ### game/game_2A7270 (3, 1276 bytes)
 - `pad_select` 988 B; ruling bigname12; docs/rulings.md:855
 - `trackball_add_quats` 236 B; cdraft2; handoff/cdraft2.md:6
@@ -351,13 +357,14 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_0030AC60` 472 B, 90.8%; bigname19, read2; handoff/read2.md:6
 - `msg_table_init` 124 B; cdraft1, cdraft2; handoff/cdraft2.md:6
 
-### game/game_31DE60 (2, 1012 bytes)
-- `layer2d_draw_wave_unit` 896 B; cdraft5, cdraft6; handoff/cdraft6.md:7
-- `layer2d_find_slot_by_model_id` 116 B, 70.7%; refit2; handoff/refit2.md:13
-
 ### game/game_2F9AF0 (2, 880 bytes)
 - `script_op_choice` 708 B; cdraft5; handoff/cdraft5.md:4
 - `script_op_4162C0_0` 172 B, 98.8%; read14; handoff/read14.md:8
+
+### game/game_3B8680 (3, 760 bytes)
+- `anim2d_key_msg_screen_rect` 376 B, 62.4%; cdraft7; handoff/cdraft7.md:11
+- `anim2d_key_msg_color` 256 B, 59.9%; cpatch14; handoff/cpatch14.md:15
+- `func_003B9F20` 128 B, 81.2%; game27, read20; handoff/read20.md:7
 
 ### game/game_2B7750 (1, 716 bytes)
 - `heap_alloc` 716 B, 88.3%; read27; handoff/read27.md:10
@@ -384,9 +391,8 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `anim2d_step_groups` 408 B, 80.4%; cdraft7, cdraft8, cdraft9; handoff/cdraft9.md:10
 - `func_00376870` 124 B, 98.9%; game34, game35, gamenear4, gamenear5, gamenear6, gametwin1, gametwin8, nearmiss4; handoff/nearmiss4.md:17
 
-### game/game_3B8680 (2, 504 bytes)
-- `anim2d_key_msg_screen_rect` 376 B, 62.4%; cdraft7; handoff/cdraft7.md:11
-- `func_003B9F20` 128 B, 81.2%; game27, read20; handoff/read20.md:7
+### game/game_337FF0 (1, 464 bytes)
+- `entry_chain_set_own_color` 464 B, 55.2%; cpatch14; handoff/cpatch14.md:15
 
 ### game/game_2F5850 (1, 432 bytes)
 - `script_op_song_start` 432 B, 90.5%; read24; handoff/read24.md:9
@@ -659,4 +665,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 39 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 7 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4039 mentions, 3279 closed (renamed or matched), 215 commented only, 545 open; 404 distinct functions still open.
+Open targets: 4043 mentions, 3279 closed (renamed or matched), 215 commented only, 549 open; 408 distinct functions still open.

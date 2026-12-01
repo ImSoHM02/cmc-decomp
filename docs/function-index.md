@@ -7983,7 +7983,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x2A76D0` | `app_init` | asm |  | Called once by main after app_register_modules: makes the igWindow (g_window, exit() when it fails), the interface manager g_interface_mgr with the input callba... | 3.1, 3.2 |
 | `0x2A8120` | `debugfont_set_projection` | C |  | Sets an orthographic projection for the 640x448 screen. | 3.4 |
 | `0x2A8160` | `debugfont_create_texture` | asm |  | Makes the debug font's texture: an RGBA image of D_00401F98 x D_00401FA0 pixels, white where the font bitmap D_00401FB0 (one bit per pixel, 32 to a word) has a... | 18 |
-| `0x2A83A0` | `debugfont_create_quads` | guarded 98.1% |  | Builds the view's vertex array: 80 quads of two triangles each (480 vertices), 8 units wide and 16 high side by side along x, white, facing +z, texture coordina... | 11 |
+| `0x2A83A0` | `debugfont_create_quads` | guarded 98.4% |  | Builds the view's vertex array: 80 quads of two triangles each (480 vertices), 8 units wide and 16 high side by side along x, white, facing +z, texture coordina... | 11 |
 | `0x2A89A0` | `debugfont_set_glyph_uvs` | guarded 76.4% |  | Part of the debug font setup called by app_init: fills the texture coordinates of the 128 glyph cells (16 x 8 on a 128-texel texture), two (u, v) pairs for the... |  |
 | `0x2A8AA0` | `ref_assign` | C |  | Assigns `object` to a reference slot: takes a reference on the new object and drops the one held on the old (the inlined smart pointer assignment). |  |
 | `0x2A8B20` | `func_002A8B20` | C |  | Returns its argument (an inline constructor left out of line). |  |
@@ -8271,7 +8271,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x2B8CA0` | `script_op_layer2d_move` | guarded 41.1% |  | Moves unit op[0..1] to (x, y) at depth 318 over a time (xform_move_to); -0x8000 takes x or y from script registers 0 and 1. | 4.1 |
 | `0x2B8DE0` | `script_op_layer2d_scale` | guarded 47.9% |  | Scales unit op[0..1] to (x / 256, y / 256) over a time (xform_scale_to); 0xFFFF takes x or y from script registers 0 and 1. | 4.1 |
 | `0x2B8F80` | `script_op_layer2d_fade_alpha` | guarded 70.5% |  | Fades the alpha of all four colour channels of a unit to op[4] over a time, then sets the unit's flag bits 0x60000000 from the operand. |  |
-| `0x2B9100` | `script_op_layer2d_fade_color` | guarded |  | Fades colour channel op[1] of a unit to (r, g, b) scaled by 205 / 255 and an alpha over a time (layer2d_unit_set_color). | 10.1 |
+| `0x2B9100` | `script_op_layer2d_fade_color` | guarded 7.9% |  | Fades colour channel op[1] of a unit to (r, g, b) scaled by 205 / 255 and an alpha over a time (layer2d_unit_set_color). | 10.1 |
 | `0x2B9210` | `script_op_layer2d_set_record` | guarded 96.0% |  | Sets unit op[0]'s record to op[1] and marks it dirty. |  |
 | `0x2B9280` | `script_op_layer2d_set_key` | guarded 76.9% |  | Stores the signed byte op[1] in unit op[0]'s key word (store_s32). |  |
 | `0x2B9300` | `script_op_layer2d_set_layer` | guarded 90.0% |  | Moves unit op[0] to layer op[1]. |  |
@@ -8299,7 +8299,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x2BA5B0` | `script_op_image2d_rotate` | C |  | Turns bank entry op[0] to the angle z / 1000 over a time (xform_turn_to_angles). |  |
 | `0x2BA690` | `script_op_image2d_move` | guarded 83.6% |  | Moves bank entry op[0] to (x, y) at depth 318 over a time (xform_move_to). | 15 |
 | `0x2BA7C0` | `script_op_image2d_scale` | guarded 9.8% |  | Scales bank entry op[0] to (x / 256, y / 256) over a time (xform_scale_to); 0xFFFF takes x or y from script registers 0 and 1. | 15 |
-| `0x2BA950` | `script_op_image2d_fade_color` | guarded 31.9% |  | Fades colour channel op[1] of bank entry op[0] to (r, g, b) scaled by 205 / 255 and an alpha over a time (image2d_set_color). | 10.1 |
+| `0x2BA950` | `script_op_image2d_fade_color` | guarded 27.3% |  | Fades colour channel op[1] of bank entry op[0] to (r, g, b) scaled by 205 / 255 and an alpha over a time (image2d_set_color). | 10.1 |
 | `0x2BAA50` | `script_op_image2d_set_flags` | C |  | Sets the high half of bank entry op[0]'s flags (image2d_set_flags, mode op[3]). |  |
 | `0x2BAAE0` | `script_op_4151F0_12` | C |  | Sets the script position to 3 (absolute, where its neighbours add to it; the purpose is not known). | 10.1 |
 | `0x2BAB00` | `script_op_4151F0_13` | C |  | Sets the script position to 7 (absolute, like script_op_4151F0_12). |  |
@@ -8336,7 +8336,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x2BC250` | `script_op_nop_415250_18` | C |  |  |  |
 | `0x2BC270` | `script_op_anim2d_set_play_marks` | asm |  | Sets the seek target, stop time or loop start of 2D animation item op[0]: sub-op op[1] with a frame number (s16 op[2..3]) turned into a time by the item's facto... | 10.2 |
 | `0x2BC8F0` | `script_op_anim2d_set_speed` | guarded 93.5% |  | Sets the play speed of animation op[0] (0xA0) to 100 / op[1..2]. |  |
-| `0x2BC9A0` | `script_op_anim2d_fade_color` | guarded 38.3% |  | Fades the colour of animation op[0] to (r, g, b) * 205 / 255 and alpha op[4]. |  |
+| `0x2BC9A0` | `script_op_anim2d_fade_color` | guarded 41.4% |  | Fades the colour of animation op[0] to (r, g, b) * 205 / 255 and alpha op[4]. |  |
 | `0x2BCAA0` | `script_op_anim2d_refresh_battle_obj` | C |  | Sets flag 0x1000 of animation op[0], which makes anim2d_update_battle_obj run the animation's callback at 0xD4 for its battle object on its next pass, and when... | 10.2 |
 | `0x2BCB30` | `script_op_nop_415250_23` | C |  |  |  |
 | `0x2BCB40` | `script_op_anim2d_set_var` | C |  | Sets animation variable op[0] of g_anim2d (keys set them too, through key_store_slot). |  |
@@ -8974,7 +8974,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x2E4520` | `script_op_stall_415E10_18` | C |  | Attack opcode that stops the script for this frame (0x80). |  |
 | `0x2E4530` | `script_op_attack_remove_actor` | C |  | Removes actor op[0] (0xFF: the target): at once when its card's owner is 3, otherwise once g_script_subop is 0, with sound 0x201 when bit 0 of its D_004FEAA8 re... |  |
 | `0x2E4670` | `script_op_stall_415E10_20` | C |  | Attack opcode that stops the script for this frame (0x80). |  |
-| `0x2E4680` | `script_op_attack_each` | guarded 99.4% |  | Script opcode: runs the attack on each actor of g_attack.order in turn, by sub-op op[0]: 0 starts at the first; 1 takes the next one as the target (op[2..1] jum... | 5.1 |
+| `0x2E4680` | `script_op_attack_each` | guarded 99.6% |  | Script opcode: runs the attack on each actor of g_attack.order in turn, by sub-op op[0]: 0 starts at the first; 1 takes the next one as the target (op[2..1] jum... | 5.1 |
 | `0x2E4B40` | `script_op_attack_switch_attr` | C |  | Jumps through the 16-bit offset table after the opcode by attribute 0x11 of the current actor's chosen attack (func_0032C5C0). |  |
 | `0x2E4C00` | `script_op_jump_unless_counter_damage` | guarded 83.7% |  | Jumps by op[0..1] when the attacker's counter damage (state word 0x0A) is zero or the hit bit is clear, else skips the two bytes. | 5.1 |
 | `0x2E4C80` | `script_op_nop_415E10_24` | C |  | Attack opcode that only skips its two operand bytes. |  |
@@ -8988,7 +8988,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x2E63E0` | `script_op_jump_if_ai_kind` | C |  | Jumps by op[0..1] when the AI kind of actor op[2] is op[3], else skips the 4 bytes. |  |
 | `0x2E6470` | `script_op_ai_reset` | guarded 69.8% |  | Resets every actor's AI settings (level 6, no orders) and the AI order list. | 5.2 |
 | `0x2E6560` | `script_op_415E80_7` | guarded 47.1% |  | Shifts each actor's AI byte 8 left by 4, which keeps the action bits script_op_ai_turn set this turn (low nibble) as the last turn's (high nibble), and moves D_... | 5.2 |
-| `0x2E6610` | `script_op_ai_pick_actor` | guarded 93.5% |  | Lets the AI pick side 1's next actor (actor 16 is side 1's master), one AI stage per frame (g_script_data.step 0-6, returning 0x80): step 7 passes the first dec... | 5.2 |
+| `0x2E6610` | `script_op_ai_pick_actor` | guarded 94.6% |  | Lets the AI pick side 1's next actor (actor 16 is side 1's master), one AI stage per frame (g_script_data.step 0-6, returning 0x80): step 7 passes the first dec... | 5.2 |
 | `0x2E6A30` | `script_op_ai_tuning_menu` | asm |  | A pad-driven AI tuning screen over five rows (row in D_0048FDD0), on the buttons just pressed D_00486652: 0x10/0x40 change the row; 0x80/0x20 cycle the live act... | 5.2, 5.3 |
 | `0x2E6F20` | `script_op_ai_set_level` | C |  | Sets byte 3 (`level`, 6 after script_op_ai_reset) of actor op[0]'s AI settings to op[1] (live, card without bit 4). | 5.2 |
 | `0x2E6FD0` | `script_op_ai_add_order` | guarded 80.9% |  | Appends an order to the AI's list: actor op[0], kind op[1], arguments op[2..4]. | 5.2 |
@@ -9182,7 +9182,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x2F8E10` | `script_op_objs_move_by` | guarded 87.4% |  | Moves the objects first..last by (dx, dy) from their positions. | 5.3 |
 | `0x2F8F60` | `script_op_obj_set_flags` | C |  | Calls battle_obj_set_flags on object op[0] with op[1..2] << 16 and the signed op[3], then battle_obj_apply_position. Returns 1. |  |
 | `0x2F9020` | `script_op_obj_place_relative` | C |  | Places object op[0] at (x, y) relative to object op[1]: the low and high nibbles of op[2] pick the anchor on each axis (1 and 2: two edges). | 5.3 |
-| `0x2F9210` | `script_op_obj_fit_window` | guarded 94.6% |  | Resizes object op[0]'s message window to the width and height of its text, at least op[1..2] by op[3..4] (msg_text_width, msg_text_height, msg_window_resize). |  |
+| `0x2F9210` | `script_op_obj_fit_window` | guarded 96.1% |  | Resizes object op[0]'s message window to the width and height of its text, at least op[1..2] by op[3..4] (msg_text_width, msg_text_height, msg_window_resize). |  |
 | `0x2F9360` | `script_op_obj_find_free` | C |  | Stores a free manager object id (battle_find_free_obj) in script reference op[0]. |  |
 | `0x2F93C0` | `script_op_obj_attach_actor` | C |  | Attaches object op[0] to the actor op[1] resolves to: sets its flag 0x10 (follow the actor, see battle_obj_update in the handbook), stores the actor byte and pl... |  |
 | `0x2F9520` | `script_op_nop_416100_15` | C |  |  |  |
@@ -9670,7 +9670,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x31F1A0` | `layer2d_draw_number_pop` | asm |  | Draws a number with g_layer2d units, two per digit (pairs of unit ids at `units`), digits popping in one by one; script_op_attack_show_damage calls it each fram... | 10.2 |
 | `0x31F700` | `colornode_set_color` | guarded 83.4% |  | Sets one colour node's colour, or animates it over `frames` (packed: count and mode, see the handbook), and marks the node dirty. | 9.1, 9.3, 10.2 |
 | `0x31F820` | `colornode_mark_dirty` | C |  | Animation callback: marks a colour node dirty (bit 0). | 9.1 |
-| `0x31F830` | `colornode_get_color` | guarded 82.8% |  | The game inlines the recursive call once (its out-of-line constructor call is in the inner copy only); this is that form written out. | 9.1, 10.2, 10.3 |
+| `0x31F830` | `colornode_get_color` | guarded 92.4% |  | The game inlines the recursive call once (its out-of-line constructor call is in the inner copy only); this is that form written out. | 9.1, 10.2, 10.3 |
 | `0x31FA10` | `rgba_init` | C |  | The empty constructor of a 4-byte colour; returns its argument. |  |
 | `0x31FA20` | `colornode4_set_color` | guarded 57.7% |  | Sets or animates four colour nodes to one colour. | 9.1 |
 | `0x31FC20` | `colornode4_set_colors` | guarded 90.3% |  | Sets or animates four colour nodes to four colours. | 9.1 |
@@ -9949,11 +9949,11 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x339590` | `actor_set_clip_by_index` | C |  | Sets the actor's clip to D_00441A30[index] (actor_set_clip), or to -1 for a negative index. |  |
 | `0x3395D0` | `actor_set_held_object` | C |  | Swaps the object held at heldObject: the old one is taken off the list at root and released, the new one referenced; a running animation (unkFE) is stopped firs... | 7.3 |
 | `0x3396E0` | `actor_reapply_state` | guarded 88.4% |  | Applies the actor's state again: its flags (entry_set_flags), its clip (actor_set_clip) and each of its six parts, shown (actor_show_part) or hidden (actor_hide... | 9.3 |
-| `0x339770` | `entry_chain_set_own_color` | guarded 68.8% |  | Replaces the entry's own colour ownColor (the scale entry_chain_set_color applies) with the four bytes at `color`, keeping the colour they scale: the track's co... | 7.3 |
+| `0x339770` | `entry_chain_set_own_color` | guarded 55.2% |  | Replaces the entry's own colour ownColor (the scale entry_chain_set_color applies) with the four bytes at `color`, keeping the colour they scale: the track's co... | 7.3 |
 | `0x339940` | `actor_set_blend` | C |  | Sets up the actor's attribute set (made on first use): finds or adds its blend function and its material (white diffuse and ambient), then with a blend mode in... | 7.1 |
 | `0x339E10` | `entry_chain_set_color` | asm |  | Sets the colour of stage entry `entry` and of every entry after it in its chain (next, 0x128): `color` (four bytes) is scaled by the entry's own colour bytes at... | 7.1, 7.3, 7.4, 9.3 |
 | `0x33A190` | `entry_chain_set_alpha` | asm |  | Sets the alpha of stage entry `entry` and of every entry after it in its chain (next, 0x128), the alpha twin of entry_chain_set_color: `alpha` is scaled by the... | 7.1, 7.3, 7.4, 9.3, 13.1 |
-| `0x33A450` | `entry_chain_set_rgb` | guarded 84.1% |  | entry_chain_set_color without the alpha: sets the red, green and blue of stage entry `entry` and of every entry after it in its chain (next, 0x128), each scaled... | 9.3 |
+| `0x33A450` | `entry_chain_set_rgb` | guarded 86.4% |  | entry_chain_set_color without the alpha: sets the red, green and blue of stage entry `entry` and of every entry after it in its chain (next, 0x128), each scaled... | 9.3 |
 | `0x33A760` | `actor_clip_owner` | C |  | Returns the owner of the actor's clip record in g_stage. | 7.3, 18 |
 | `0x33A790` | `actor_build_remap` | guarded 91.9% |  | Makes the actor's remap table: for each of the `count` bone names, the bone's index in the skeleton of the actor's clip (0xFFFF: none). | 4.3, 7.1 |
 | `0x33A8F0` | `actor_remap_index` | C |  | Maps an index through the actor's remap table, or returns it unchanged when there is none. |  |
@@ -9989,7 +9989,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x33C440` | `__dt__11Image2DSlotFv` | C |  | Its class layout (game69): a 0xC-byte base (`Image2DBankBase`, built by `func_0033FF40`, destroyed by `__dt__15Image2DBankBaseFv` at 0x33FF60), the 24 entries a... | 10.3 |
 | `0x33C4A0` | `image2d_bank_init` | asm |  | Constructs the bank singleton: its base (func_0033FF40), the 24 slots (image2d_slot_init) and a pointer to each (image2d_bank_base_init sets up its bitset). | 10.3 |
 | `0x33C5C0` | `image2d_slot_init` | C |  | The compiler-made constructor of a bank slot: image2d_init. Returns the slot. | 10.3 |
-| `0x33C5F0` | `image_rect_is_empty` | guarded 94.8% |  | 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a row) is zero, or the rectangle is empty; 0 at the first set byte. | 7.2, 10.3 |
+| `0x33C5F0` | `image_rect_is_empty` | guarded 92.6% |  | 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a row) is zero, or the rectangle is empty; 0 at the first set byte. | 7.2, 10.3 |
 | `0x33C690` | `image_cut_rects` | asm |  | Cuts a w x h image into rectangles for image2d_load, skipping empty parts: returns an array of 16-byte float rectangles (from mem_alloc_zeroed on g_pool_set) an... | 10.3, 15 |
 | `0x33CB00` | `__ct__7TextureFv` | C |  |  |  |
 | `0x33CB50` | `__dt__7TextureFv` | C |  |  |  |
@@ -10353,7 +10353,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x3613E0` | `board_grid_init_text` | asm |  | Builds a grid in `mem` like board_grid_init, but from text: fields and lines read with text_read_field and text_next_line. Its only caller is board_grid_create,... | 7.4, 12 |
 | `0x3618A0` | `board_grid_delete` | C | `BoardGrid_dtor` | The grid's deleting destructor. |  |
 | `0x361900` | `board_grid_set_light` | C |  | Sets light `slot` of the stage light set g_light_set to the grid's light direction and colour. | 7.4 |
-| `0x361920` | `board_grid_resize` | guarded 91.3% |  | Resizes a grid to w x h, keeping the cells that still fit. | 5.1 |
+| `0x361920` | `board_grid_resize` | guarded 89.1% |  | Resizes a grid to w x h, keeping the cells that still fit. | 5.1 |
 | `0x361A70` | `board_set_grid_color` | C |  | Sets the current grid's colour and the colour of the board's stage entry and of every entry it made. | 7.4 |
 | `0x361BA0` | `board_grid_make_model` | asm |  | Makes a flat-shaded model of a board grid and returns its attribute set (script_op_board_stage_rebuild gives it g_board->grids[0]). | 7.4, 12 |
 | `0x362380` | `board_mark_move_range` | asm |  | Marks the cells the actor can move to with cell flag 1: walks the steps of its move pattern (g_range_patterns[actor 0x152], g_range_pattern_counts) from its own... | 6, 7.4 |
@@ -10382,7 +10382,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x3663B0` | `board_cell_is_solid` | C |  | Returns 1 when the tile of `cell` is solid (board_tile_solid above 0); script_op_board_fill_cells uses it with func_00366360. | 6, 7.1 |
 | `0x366400` | `board_cell_world_height` | C |  | Returns the world height of cell (x, y) of `cells`: 1.25 per height step, as an integer. |  |
 | `0x366460` | `board_edit_overlays_rebuild` | C |  | Removes the board's kind 8 scene references (0x58, 0xB8, 0x60, 0x68, 0x64); unless `texId` is negative, rebuilds 0x60, 0x68 and 0x58 from the cells flagged 0x10... |  |
-| `0x366960` | `board_cells_rect_set_flags` | guarded 71.4% |  | Sets `bits` in the flags of every cell of the rectangle between cell indices `from` and `to`, or with `set` 0 ANDs the flags with `bits` (the caller passes the... |  |
+| `0x366960` | `board_cells_rect_set_flags` | guarded 88.4% |  | Sets `bits` in the flags of every cell of the rectangle between cell indices `from` and `to`, or with `set` 0 ANDs the flags with `bits` (the caller passes the... |  |
 | `0x366A90` | `board_marked_cells_raise` | guarded 83.6% |  | Raises every cell flagged 0x2000 by `amount`, kept within -99..99, and copies it to the shown grid. Returns 0. | 7.4 |
 | `0x366B80` | `board_flagged_cells_show` | C |  | Swaps the board's kind 9 reference at 0x58 for a new one from the cells flagged 0x4000 (board_flagged_cells_build), or only removes it (and 0xB8) when `texId` i... | 7.4 |
 | `0x366D30` | `board_border_show` | C |  | Replaces the board's kind 10 scene reference at 0x5C with a new one from board_make_border. | 7.4 |
@@ -10409,7 +10409,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x36A670` | `func_0036A670` | C |  | Returns func_0036BF60 (TileDef bit 3) for cell (x, y). |  |
 | `0x36A6A0` | `board_cell_side_value` | guarded 80.4% |  | Returns the value of cell `index` for side `side`: the tile's g_tile_side_value entry plus the cell's g_cell_bonus. | 6, 7.4 |
 | `0x36A710` | `board_cell_side_value_add` | guarded 32.7% |  | Adds `amount` to cell `index`'s g_cell_bonus for `side`, keeping the cell's value (board_cell_side_value) within 0..100. | 7.4 |
-| `0x36A820` | `board_cell_side_value_at` | guarded 73.2% |  | Returns the value of cell (x, y) for `side`, as board_cell_side_value. |  |
+| `0x36A820` | `board_cell_side_value_at` | guarded 77.1% |  | Returns the value of cell (x, y) for `side`, as board_cell_side_value. |  |
 | `0x36A8B0` | `board_cell_side_value_add_at` | guarded 61.3% |  | Adds `amount` to the g_cell_bonus of cell (x, y) for `side`, as board_cell_side_value_add. |  |
 | `0x36AA20` | `board_tile_side_bonus` | C |  | `actor_element_bonus` (game_38C400) scales a card-element bonus: an actor whose flags have 0x40 and whose element (low 4 bits of `info->unk18`) is the given sid... | 6, 18 |
 | `0x36AA70` | `func_0036AA70` | C |  | Returns the bonus of the tile number kept at g_battle_state +0x14E for `side`, as board_tile_side_bonus (0 for none, kept at 0 or above). | 7.4 |
@@ -10472,8 +10472,8 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x36EFB0` | `anim2d_key_read_format4` | guarded 94.3% |  | Keys are read from a byte stream: a header byte holds the value type in its low 5 bits and the data size in its top 3; the readers anim2d_key_read_format0, a... | 10.2 |
 | `0x36F370` | `anim2d_key_read_format6` | guarded 98.4% |  | Keys are read from a byte stream: a header byte holds the value type in its low 5 bits and the data size in its top 3; the readers anim2d_key_read_format0, a... | 10.2 |
 | `0x36F660` | `key_store_slot` | C |  | Stores a key's data in slot `index` (0-7): in the target's own table when flag 0x20000000 is set, else in g_anim2d with its value. Other slots, and negative val... | 10.2 |
-| `0x36F750` | `anim2d_key_apply_unit` | guarded 76.3% |  | Keys run on instances (the voices; log: game4): type 0 stops the instance and releases its resource(s), type 1 starts one (anim2d_key_run_res own resources, ... | 10.2 |
-| `0x36FD50` | `anim2d_key_apply_image` | guarded 67.2% |  | Keys run on instances (the voices; log: game4): type 0 stops the instance and releases its resource(s), type 1 starts one (anim2d_key_run_res own resources, ... | 10.2 |
+| `0x36F750` | `anim2d_key_apply_unit` | guarded 77.3% |  | Keys run on instances (the voices; log: game4): type 0 stops the instance and releases its resource(s), type 1 starts one (anim2d_key_run_res own resources, ... | 10.2 |
+| `0x36FD50` | `anim2d_key_apply_image` | guarded 69.5% |  | Keys run on instances (the voices; log: game4): type 0 stops the instance and releases its resource(s), type 1 starts one (anim2d_key_run_res own resources, ... | 10.2 |
 | `0x3701D0` | `anim2d_key_apply_anim` | guarded 77.7% |  | Keys run on instances (the voices; log: game4): type 0 stops the instance and releases its resource(s), type 1 starts one (anim2d_key_run_res own resources, ... | 10.2 |
 | `0x370540` | `anim2d_file_tables_init` | guarded 45.3% |  | Fills the two file id tables (resources, nested animations): table 3 and base id << 8 for each high byte of an id, and hands them to the empty stubs func_003B94... | 10.2 |
 | `0x370690` | `anim2d_res_construct` | C |  | Constructor of a resource: cleared by anim2d_res_clear. | 10.2 |
@@ -10690,7 +10690,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x381960` | `script_op_battle_cards_backup` | C |  | Script opcode: copies the card records, item records and part records aside to g_card_records_backup, g_item_records_backup and g_part_records_backup; outside g... | 5.1 |
 | `0x381A30` | `script_op_bonus_tile_set` | C |  | Script opcode: stores the operand in vars.unk14E; zero also clears g_side_bonus. | 18 |
 | `0x381AC0` | `script_op_duelists_setup` | asm |  | Script opcode (two operand bytes): sets up the two duelist records (Duelist, g_battle_state + 0x8A0 + 0x54 * side) from the g_player_char_data records op[0] and... | 5.1 |
-| `0x381EE0` | `script_op_players_points_init` | guarded 77.4% |  | Script opcode: starts both players' points and gain at unk1E plus a tenth of (400 - unk1E) per step of the unk24_4 nibble, with the operand word (op[2..3]) as b... |  |
+| `0x381EE0` | `script_op_players_points_init` | guarded 81.1% |  | Script opcode: starts both players' points and gain at unk1E plus a tenth of (400 - unk1E) per step of the unk24_4 nibble, with the operand word (op[2..3]) as b... |  |
 | `0x382260` | `script_op_nop_4594B0_4` | C |  | Empty script opcode; returns 1. |  |
 | `0x382270` | `script_op_player_values_set` | C |  | Script opcode: sets three halfwords of both player records from op[0..3] (the first 0). | 12, 18 |
 | `0x3823D0` | `script_op_points_add_actor_gain` | C |  | Script command: adds the current actor's 0x15A to its owner's points, up to their bound, counted up on screen with the icon and sound 5 and finished at once by... | 3.2, 7.1, 18 |
@@ -10713,7 +10713,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x3845A0` | `script_op_file_actor_model_load` | asm |  | Script command (multi-step): waits for g_script_file_request, copies its script part to g_script_file_copy, makes a stage entry from the file's model for D_0050... |  |
 | `0x3847F0` | `script_op_move_range_show` | C |  | Script opcode: board_move_range_show on the current actor (g_actor_selection.current). |  |
 | `0x384820` | `script_op_card_value_to_reg` | C |  | Script opcode: puts the card byte unk1B of actor code 0xFC (op set) or 0xFB into script register 0, plus 0xAF (0xB0 when zero). | 5.1 |
-| `0x384900` | `script_op_actors_move_to_solid_cells` | guarded 91.1% |  | Script opcode: clears bit 0 of every cell's byte 0x0E, sets it on the cells of the live actors, then moves each live actor whose cell board_cell_solid_at gives... | 18 |
+| `0x384900` | `script_op_actors_move_to_solid_cells` | guarded 91.8% |  | Script opcode: clears bit 0 of every cell's byte 0x0E, sets it on the cells of the live actors, then moves each live actor whose cell board_cell_solid_at gives... | 18 |
 | `0x384CD0` | `script_op_actors_remove_by_clip` | guarded 97.9% |  | Script command (multi-step): step 0 lists in a new 0x40-byte block (register 2, count in register 3) the distinct actor_clip_owner values of the live actors oth... | 18 |
 | `0x384FC0` | `script_op_actors_respawn_removed` | asm |  | Script command (asm, multi-step; unverified): walks actor slots 0-31 (D_0048FDB4; with op[0] set only codes 0xFC and 0xFB): a live actor not marked 0x8000 gets... | 18 |
 | `0x3855F0` | `script_op_actors_clear_stats` | C |  | Script opcode: clears the hit points, maximum, values at 0x13C/0x13E, info 0x0C/0x0E, two bit flags and effect flags of all 32 board actors. | 7.1 |
@@ -10987,7 +10987,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x3A4FC0` | `hit_area_init` | C |  | Sets up a hit grid: the rectangle, the count in both values, the cells and hit cleared. Returns the area. | 5.1 |
 | `0x3A5010` | `func_003A5010` | C |  | A deleting destructor with nothing to tear down: frees obj when flags > 0 and returns it. | 7.4 |
 | `0x3A5060` | `hit_grid_test_point` | C |  | Clears the grid's hit flag and, when (x, y) lies strictly inside its rectangle, passes the point on to hit_grid_flood with the board's cells. | 5.1, 18 |
-| `0x3A50D0` | `hit_grid_flood` | guarded 86.2% |  | `hit_area_list_clear` clears the 0x108-byte list itself (64 pointers, count, current), while `hit_area_init` builds a different object, a rectangle with a six-b... | 5.1, 18 |
+| `0x3A50D0` | `hit_grid_flood` | guarded 83.4% |  | `hit_area_list_clear` clears the 0x108-byte list itself (64 pointers, count, current), while `hit_area_init` builds a different object, a rectangle with a six-b... | 5.1, 18 |
 | `0x3A5350` | `hit_grid_cell_highlight` | guarded 97.7% |  | Toggles the hit area's cell at column x, row y (from 3, six to a row, from 2): the stage entry of the cell's id is highlighted (on) or dimmed (off), with its li... | 6, 18 |
 | `0x3A55B0` | `func_003A55B0` | C |  | Calls the step of jtbl_004243C0 picked by g_script_subop and returns its result. | 4.3, 6 |
 | `0x3A55E0` | `script_op_board_stage_entry_set` | asm |  | Step 0 of func_003A55B0's table: sets the stage entry kept at g_board 0xC8 (unkC8) from op[1], or with op[2] 0 stops it (stage_entry_stop) and sets 0xC8 to -1;... |  |
@@ -11050,7 +11050,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x3AA6C0` | `script_op_hit_area_test_current` | guarded 84.2% |  | Script step: queues sound command 0x9030085 when the hit area g_hit_grid exists, then waits (0x80) for the sound queue to empty; tests the current actor's snapp... | 12 |
 | `0x3AA800` | `script_op_hit_area_set_value` | C |  | Script opcode 53: stores the 16-bit op[1..2] as value op[0] of the hit area g_hit_grid, when there is one. | 18 |
 | `0x3AA860` | `script_op_actors_attach_to_entry_nodes` | guarded 98.7% |  | Script opcode: attaches every live actor standing on one of the listed stage entries to that entry's node, over several frames (returns 0x80 until done). | 7.4 |
-| `0x3AAC60` | `script_op_board_grid1_build` | guarded 94.5% |  | Script opcode: builds the board's second grid (board_grid_init, board_grid_resize) as large as the first, and copies into it every cell of tile 0x604, as tile 0... | 4.3 |
+| `0x3AAC60` | `script_op_board_grid1_build` | guarded 95.2% |  | Script opcode: builds the board's second grid (board_grid_init, board_grid_resize) as large as the first, and copies into it every cell of tile 0x604, as tile 0... | 4.3 |
 | `0x3AADE0` | `script_op_actors_detach_nodes` | guarded 93.5% |  | Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops flag 0x400, moves the actor to the position of its entry's next en... | 7.3, 7.4 |
 | `0x3AAF40` | `script_op_actors_mask_bad_cell` | C |  | Script opcode: marks every actor in use whose board cell func_00366360 rejects. |  |
 | `0x3AB020` | `script_op_side_tile_effects` | guarded 93.7% |  | Script opcode: func_0039AEE0(actor, -1) for each live actor of one side (16-31 when the operand is 1, else 0-15) on a cell of id 0x820, 0x826 or 0x82D, then sou... | 4.3 |
@@ -11226,7 +11226,7 @@ Totals: 11089 functions (9298 C, 1017 guarded, 774 asm); 8012 with a purpose, 22
 | `0x3B9EB0` | `func_003B9EB0` | C |  | 0, 2, 5, 7 and 11 go to handlers that take the item (anim2d_key_msg_window_flags, anim2d_key_msg_battle_objs_move, func_003B9EB0, func_003B9F20, anim2d... | 10.2 |
 | `0x3B9F20` | `func_003B9F20` | guarded 81.2% |  | Message 7: with arg bit 0, sets the halves of the item's word 0xD8 to 0x800 and 0x4000 when time <= 0, else clears them; their role is not known. | 10.2 |
 | `0x3B9FA0` | `anim2d_key_msg_fade_color` | asm |  | Message 9: when time <= 0, sets the screen fade colour (packed in value: red bits 16-23, green 8-15, blue 0-7, alpha 24-31 scaled by 128/255) over (s32)t frames... | 10.2 |
-| `0x3BA0B0` | `anim2d_key_msg_color` | guarded 69.6% |  | Message 11: when time <= 0, sets the colour of the item's channel at 0xA4 (colornode_set_color) to the packed rgba, RGB scaled by 205/255 and alpha by 128/255,... | 10.2 |
+| `0x3BA0B0` | `anim2d_key_msg_color` | guarded 59.9% |  | Message 11: when time <= 0, sets the colour of the item's channel at 0xA4 (colornode_set_color) to the packed rgba, RGB scaled by 205/255 and alpha by 128/255,... | 10.2 |
 | `0x3BA1B0` | `anim2d_key_msg_camera_color` | asm |  | Messages 0x80-0x85: when time <= 0, fades camera node msg - 0x80 of g_camera_nodes to the packed RGBA in value over t frames (camera_node_set_color), with the c... | 10.2 |
 | `0x3BA2D0` | `anim2d_key_msg_screen_rect` | guarded 62.4% |  | Messages 0x88-0x8D: when time <= 0, a full-screen 640x448 rectangle in layer msg - 0x88 with the colour packed in value. | 10.2 |
 | `0x3BA450` | `anim2d_key_msg_camera_offset_x` | C |  | Messages 0xB0-0xB5: when time <= 0, moves the screen x offset of camera node msg - 0xB0 (camera_node_set_offset_x) to the signed low half of value over t frames... | 10.2 |

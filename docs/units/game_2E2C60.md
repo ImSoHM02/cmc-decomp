@@ -338,7 +338,7 @@ Listed in `jtbl_00415E10`.
 
 ### `script_op_attack_each`
 
-`0x2E4680`, 1216 bytes, guarded (99.4%).
+`0x2E4680`, 1216 bytes, guarded (99.6%).
 
 Script opcode: runs the attack on each actor of g_attack.order in turn, by sub-op op[0]: 0 starts at the first; 1 takes the next one as the target (op[2..1] jumps when none is left, skips 2 more bytes when actor_is_idle accepts it, returns 0 to stop otherwise); 2 computes the attack of the attacker on it (mode 1 or 2 by which of the two works better); 3 saves the two states for the entry, 4 restores them.
 
@@ -450,7 +450,7 @@ Listed in `jtbl_00415E80`.
 
 ### `script_op_ai_pick_actor`
 
-`0x2E6610`, 1056 bytes, guarded (93.5%).
+`0x2E6610`, 1056 bytes, guarded (94.6%).
 
 Lets the AI pick side 1's next actor (actor 16 is side 1's master), one AI stage per frame (g_script_data.step 0-6, returning 0x80): step 7 passes the first decision (ai_decide_actor_action) through ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack and ai_decide_tied_actors, each asked only while there is no choice or the choice is a bare actor (below 0x8000). With no choice it destroys the AI and goes to op[0..1] (0x81); else the actor, or the actor of move choice & 0xFFF, becomes the current actor. Step 8 (actor 16 for an index of 32 or more) selects it on the board, puts it in register 0 and its four second action scores, scaled by the percentages g_ai_weight_none-g_ai_weight_effect, in registers 1-4, clears register 7 and moves on (0x81). NonMatching: scheduling of step 8's four scaled scores; see docs/hard-functions.md
 

@@ -122,7 +122,7 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   -flag explicit_zero_data -str readonly -lang c++ -Cpp_exceptions off -RTTI off`, with each
   unit's `-sdatathreshold`); Alchemy's PS2 layer on `3.0.3-020716-bn` (`-O4,s -sdatathreshold 1`).
   The game and the runtime were built with a build that is not public; they use the
-  reconstructed compiler `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3` (2.3-991202
+  reconstructed compiler `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1` (2.3-991202
   plus the project's patches, made by `tools/download_tools.py` with `tools/mwcc_patch/`) with
   `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`. `docs/toolchain.md` describes every
   build, flag and patch; `docs/compiler-id.md` holds the evidence. Functions that keep their

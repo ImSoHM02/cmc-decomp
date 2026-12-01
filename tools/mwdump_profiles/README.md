@@ -4,7 +4,8 @@ Each JSON file tells `tools/mwdump.py` where one exact compiler keeps its PCode,
 
 | Profile | Compiler | Used for |
 |---|---|---|
-| `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3.json` | `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3` | game code, CodeWarrior runtime (current build, cpatch13) |
+| `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1.json` | `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1` | game code, CodeWarrior runtime (current build, cpatch14: pipeline1) |
+| `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3.json` | `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3` | the cpatch13 build, before pipeline1 |
 | `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al2.json` | `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al2` | cpatch13's intermediate build |
 | `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al.json` | `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al` | the build from cpatch12 to cpatch13 |
 | `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh.json` | `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh` | the build from cpatch9 to cpatch12 |

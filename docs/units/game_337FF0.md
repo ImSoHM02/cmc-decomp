@@ -217,7 +217,7 @@ Called from 5 functions in other units (game_2D2310, game_2D9980, game_37E970). 
 
 ### `entry_chain_set_own_color`
 
-`0x339770`, 464 bytes, guarded (68.8%).
+`0x339770`, 464 bytes, guarded (55.2%).
 
 Replaces the entry's own colour ownColor (the scale entry_chain_set_color applies) with the four bytes at `color`, keeping the colour they scale: the track's colour is divided by the old bytes and multiplied by the new ones (RGB over 255, alpha over 128) and stored after the running animations of the colour are stopped (anim_stop_in_range); then the same for the next entry of the chain. script_op_actor_set_own_color calls it.
 
@@ -249,7 +249,7 @@ Called from 23 functions in other units (game_2AB7A0, game_2C3500, game_2CB350, 
 
 ### `entry_chain_set_rgb`
 
-`0x33A450`, 784 bytes, guarded (84.1%).
+`0x33A450`, 784 bytes, guarded (86.4%).
 
 entry_chain_set_color without the alpha: sets the red, green and blue of stage entry `entry` and of every entry after it in its chain (next, 0x128), each scaled by the entry's bytes 0x106-0x108 (/ 255), into its track's bytes 0x40-0x42, at once when `frames` is 0 or else animated (anim_start per byte, count (mode & 0xFF) + 1, flags mode >> 8; the old animations of 0x40-0x43 stopped unless the flags have 0x1028). The lists at 0x11C get the three as floats with the alpha they already hold (func_00325090). The track's alpha byte is left alone.
 
@@ -539,7 +539,7 @@ Called by [`image2d_bank_init`](#image2d_bank_init). Calls in other units [`imag
 
 ### `image_rect_is_empty`
 
-`0x33C5F0`, 160 bytes, guarded (94.8%).
+`0x33C5F0`, 160 bytes, guarded (92.6%).
 
 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a row) is zero, or the rectangle is empty; 0 at the first set byte.
 

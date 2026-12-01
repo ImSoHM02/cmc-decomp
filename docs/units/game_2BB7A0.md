@@ -209,7 +209,7 @@ Listed in `D_00415250`.
 
 ### `script_op_anim2d_fade_color`
 
-`0x2BC9A0`, 256 bytes, guarded (38.3%).
+`0x2BC9A0`, 256 bytes, guarded (41.4%).
 
 Fades the colour of animation op[0] to (r, g, b) * 205 / 255 and alpha op[4].
 

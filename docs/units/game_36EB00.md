@@ -126,13 +126,13 @@ Called by [`anim2d_key_step`](#anim2d_key_step). Calls in other units [`anim2d_k
 
 ### `anim2d_key_apply_unit`
 
-`0x36F750`, 1536 bytes, guarded (76.3%); no comment yet.
+`0x36F750`, 1536 bytes, guarded (77.3%); no comment yet.
 
 Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`xform_scale_x_to`](game_2AFC10.md#xform_scale_x_to), [`xform_scale_y_to`](game_2AFC10.md#xform_scale_y_to), [`xform_move_x_to`](game_2AFC10.md#xform_move_x_to), [`xform_move_y_to`](game_2AFC10.md#xform_move_y_to), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped), [`layer2d_model_prefix_textures`](game_317E20.md#layer2d_model_prefix_textures) and 8 more.
 
 ### `anim2d_key_apply_image`
 
-`0x36FD50`, 1152 bytes, guarded (67.2%); no comment yet.
+`0x36FD50`, 1152 bytes, guarded (69.5%); no comment yet.
 
 Called by [`anim2d_inst_apply_key`](#anim2d_inst_apply_key). Calls in other units [`xform_scale_x_to`](game_2AFC10.md#xform_scale_x_to), [`xform_scale_y_to`](game_2AFC10.md#xform_scale_y_to), [`xform_move_x_to`](game_2AFC10.md#xform_move_x_to), [`xform_move_y_to`](game_2AFC10.md#xform_move_y_to), [`xform_turn_to_angles_wrapped`](game_2AFC10.md#xform_turn_to_angles_wrapped), [`store_s32`](game_31DE60.md#store_s32) and 3 more.
 

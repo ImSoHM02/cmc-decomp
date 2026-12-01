@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CC = ROOT / "build/tools-shared/mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3/mwccps2.exe"
+CC = ROOT / "build/tools-shared/mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1/mwccps2.exe"
 AS = ROOT / "build/tools-shared/binutils/mips-ps2-decompals-as.exe"
 OBJDUMP = ROOT / "build/tools-shared/binutils/mips-ps2-decompals-objdump.exe"
 FLAGS = ["-c", "-Iinclude", "-O4,p", "-sdatathreshold", "0", "-lang", "c++",

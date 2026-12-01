@@ -465,7 +465,7 @@ Listed in `jtbl_004243C0`. Calls in other units `ig_object_is_of_type` (Alchemy)
 
 ### `script_op_board_grid1_build`
 
-`0x3AAC60`, 384 bytes, guarded (94.5%).
+`0x3AAC60`, 384 bytes, guarded (95.2%).
 
 Script opcode: builds the board's second grid (board_grid_init, board_grid_resize) as large as the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy reuses the compared id where the game reads it again; see docs/hard-functions.md
 

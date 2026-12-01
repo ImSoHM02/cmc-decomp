@@ -416,7 +416,7 @@ Called by [`board_build_grids`](#board_build_grids). Called from 1 function in o
 
 ### `board_grid_resize`
 
-`0x361920`, 336 bytes, guarded (91.3%).
+`0x361920`, 336 bytes, guarded (89.1%).
 
 Resizes a grid to w x h, keeping the cells that still fit.
 
