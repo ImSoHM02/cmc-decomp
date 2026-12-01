@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scene.h"
 #include "alchemy/igMemoryPool.h"
 #include <math.h>
 #include <string.h>
@@ -148,7 +149,6 @@ s32 clip_tick(Clip *clip, s32);
 s32 clip_update(Clip *clip);
 s32 clip_unlock(Clip *clip);
 void clip_poll_load(Clip *clip);
-u32 scene_is_built(StageEntry *entry);
 s32 scene_queue_build(StageEntry *entry);
 s32 scene_poll_build(StageEntry *entry);
 s32 stage_entry_update(StageEntry *entry);

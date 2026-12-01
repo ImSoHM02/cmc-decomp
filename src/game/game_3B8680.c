@@ -460,7 +460,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_req_unpack);
 
 extern "C" {
 extern u8 g_snd_queue_count;
-void scene_light_fade(u8 bit, u16 time);
 }
 /* Hand the 2D animations' file tables to the queue (anim2d_file_tables_init calls them); both
  * are empty in this build. */

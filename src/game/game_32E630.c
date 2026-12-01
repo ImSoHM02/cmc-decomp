@@ -2,6 +2,7 @@
  * timed and animation tracks (time in nanoseconds, speed, pause, sound cues, alpha), the
  * clips of g_stage, the two-light sets of the stage entries and the entries' scene setup. */
 #include "common.h"
+#include "game/scene.h"
 #include "game/anim.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -148,7 +149,6 @@ void func_00333FB0(Clip *clip, igObjectRef *ref);
 igObjectRef *func_00335130(igObjectRef *ref);
 igObjectRef *func_00335140(igObjectRef *ref);
 void scene_unlink(StageEntry *scene);
-u32 scene_is_built(StageEntry *scene);
 s32 scene_queue_build(StageEntry *scene);
 void scene_build(StageEntry *scene);
 igObjectRef func_003370F0(StageEntry *scene);

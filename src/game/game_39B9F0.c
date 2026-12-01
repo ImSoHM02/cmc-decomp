@@ -1611,7 +1611,6 @@ s32 script_op_board_entry_to_actor(void) {
 
 extern "C" {
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
-u32 scene_is_built(StageEntry *entry);
 void entry_show(StageEntry *entry, s32 on);
 s32 entry_link_flags(void *link);
 StageEntry *entry_link_next(void *link);

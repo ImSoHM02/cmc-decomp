@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scene.h"
 #include "game/sound.h"
 #include <string.h>
 #include "game/scenegraph.h"
@@ -772,7 +773,6 @@ s32 script_op_ring_set_cursor(void) {
 extern "C" s32 D_00504110;
 extern "C" s32 D_00504118;
 extern "C" u16 D_00486652;
-extern "C" void scene_light_fade(u8 bit, u16 time);
 extern "C" bool func_002A9B80(void);
 extern "C" {
 extern s32 D_00504120;

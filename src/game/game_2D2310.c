@@ -61,7 +61,6 @@ void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 actor_find_free(s32 start);
-u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void actor_set_card(Actor *actor, s32 id, s32 mode);

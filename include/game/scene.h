@@ -122,6 +122,8 @@ typedef struct Scene {
 
 extern "C" {
 extern Scene *g_scene;
+u32 scene_is_built(struct StageEntry *entry);
+void scene_light_fade(u8 bit, u16 time);
 }
 
 #endif

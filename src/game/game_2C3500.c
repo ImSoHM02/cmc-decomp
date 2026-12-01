@@ -4,6 +4,7 @@
  * pair (script_op_memfile) and the start of the board-marker and cursor table jtbl_00415500
  * (script_op_marker). */
 #include "common.h"
+#include "game/scene.h"
 #include <string.h>
 #include "game/script.h"
 #include "game/stage.h"
@@ -768,7 +769,6 @@ extern "C" s32 script_op_entry_face_camera(void) {
 #ifdef NON_MATCHING
 extern "C" {
 s32 actor_clip_owner(StageEntry *entry);
-u32 scene_is_built(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
@@ -911,7 +911,6 @@ extern "C" s32 script_op_entry_track_wait_unless(void) {
 }
 
 extern "C" {
-u32 scene_is_built(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 }
 /* Script opcode: creates a stage entry for the owner (op[5] << 24 | op[2] << 16 | op[3..4]) in a
@@ -1041,7 +1040,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_move_to_node);
 #endif
 
 extern "C" {
-u32 scene_is_built(StageEntry *entry);
 s32 stage_clips_loading(Stage *stage);
 s32 file_load_start(s32 dest, u16 table, u16 index);
 void *file_load_take(s32 handle);

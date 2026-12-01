@@ -4,6 +4,7 @@
  * script_start on: the run loop (script_run), jumps, calls and script runs, the four variable
  * blocks and the script threads that g_script_threads holds. */
 #include "common.h"
+#include "game/scene.h"
 #include <math.h>
 #include <string.h>
 #include "game/modelfit.h"
@@ -156,7 +157,6 @@ void mem_set_resource_pool(void *slot);
 s32 stage_clips_loading(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 intlist_get(IntList *list, s32 i);
-u32 scene_is_built(StageEntry *entry);
 void actor_reapply_state(StageEntry *entry);
 s32 pose_follow(Pose *pose, StageEntry *src);
 StageEntry *entry_link_next(void *link);
