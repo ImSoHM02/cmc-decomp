@@ -1,4 +1,4 @@
-"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi] [alignlabel [alignlabel_empty] [alignlabel_fill] [alignlabel_slot] [alignlabel_bslot]]: ports 2.3.3-000906's
+"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi] [alignlabel [alignlabel_empty] [alignlabel_fill] [alignlabel_slot] [alignlabel_bslot]] [pipeline1]: ports 2.3.3-000906's
 dividefix, padloop and usefloatacc passes and 2.4's fast_fptosi rule into 2.3-991202-ra_sd-k25-ge-hl
 (2.3-991202 + ra_sd, ra_reserved, ge_vreg, hilo_nops), or the same with promote_cmp
 (2.3-991202-ra_sd-k25-ge-hl-pc), in a new code section
@@ -36,6 +36,10 @@ The 2.3.3 code is read from the user's own binary at setup time; none of it is i
 - alignlabel_fill (cpatch13): no pad after a falling block that ends with the nop fill's `nop`.
 - alignlabel_slot (cpatch13): no slot fill from the head of a marked fall-through block (call at 0x4a7e87). With
   alignlabel_empty and alignlabel_fill it makes the game's compiler since cpatch13, 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3.
+- pipeline1 (cpatch14): 2.3.3's second-pipeline pass, written out for 2.3 (no 2.3.3 bytes): in each block the
+  second and later three-operand mult/multu or divide macro may move to mult1/multu1/div1 (rule in the code). The
+  peephole call at 0x433d3c goes through a stub at .cpat+0x600 that runs it first. With alignlabel_slot's set it
+  makes the game's compiler since cpatch14, 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1.
 - alignlabel_bslot (cpatch13, in no build): a loop label after the empty block that follows b/j/jr gets the mark 1,
   and the slot filler takes nothing from the head of a conditional branch's target with that mark (call at 0x4a7cef).
 """
@@ -381,6 +385,168 @@ if "alignlabel" in WANT:
         c = off(d, a)
         assert d[c:c + 2] == b"\x6a\x30"
         d[c + 1] = 0x34
+
+if "pipeline1" in WANT:
+    # 2.3.3's pipeline1 pass (kd22; docs/compiler-id.md "Second pipeline (cpatch14)"), written out for 2.3 from
+    # its description (no 2.3.3 bytes). 2.3 has the opcodes (mult1 0x1d5, multu1 0x1d6, div1 0x1a6, divu1 0x1a7,
+    # the div1 macro 0x3e9) but no pass that selects them. Per block, the first three-operand mult/multu
+    # (0x1ae, 0x1af) or divide macro (0x3e8) stays on pipe 0; a later one moves to pipe 1 when a source operand
+    # comes from a pipe-1 instruction, or when neither comes from a multiply or divide and nothing has moved in
+    # the block yet. The two-operand mult (0xb4) is not touched. 2.3.3 first stores each use's last definition
+    # in the operand (+6); here the definition is found by a forward scan of the block when needed, so no
+    # operand field is written. Moving changes HI/LO operands (class 2) from register 0 to 1; the scan matches
+    # class 2 on any register, which is what 2.3.3's links (made before any move) see. Run between coalescing
+    # and the peephole: the peephole call at 0x433d3c goes to a stub that runs the pass, then the peephole.
+    while len(sec) < 0x800:
+        sec.append(0)
+    P1 = S + 0x600
+    code = bytearray()
+    labels, fix = {}, []
+
+    def a(hx):
+        code.extend(bytes.fromhex(hx))
+
+    def L(n):
+        labels[n] = len(code)
+
+    def j8(op, n):  # short jump to a label
+        a(op)
+        code.append(0)
+        fix.append((len(code) - 1, n, 1))
+
+    def c32(op, n):  # rel32 call/jmp to a label
+        a(op)
+        code.extend(bytes(4))
+        fix.append((len(code) - 4, n, 4))
+
+    def abs32(op, tgt):  # rel32 call/jmp to a compiler address
+        a(op)
+        code.extend(struct.pack("<i", tgt - (P1 + len(code) + 4)))
+
+    # HOOK: in place of `call 0x49ed50` (the peephole; its argument stays where it was).
+    L("hook")
+    c32("e8", "drv")
+    abs32("e9", 0x49ED50)
+    # DRV: every block in the function's list (head [0x50c1b8], next at +0).
+    L("drv")
+    a("53 e800000000 58")                     # push ebx; call/pop: eax = here
+    base = P1 + len(code) - 1
+    a("8b98"); code.extend(struct.pack("<i", 0x50C1B8 - base))  # mov ebx,[head]
+    L("dl")
+    a("85db"); j8("74", "dd")                 # test ebx,ebx; je done
+    a("53"); c32("e8", "walk"); a("59")       # walk(block)
+    a("8b1b"); j8("eb", "dl")                 # mov ebx,[ebx]; jmp
+    L("dd")
+    a("5b c3")
+    # WALK(block): ebx block, esi instruction, edi state (-1 none seen, 0 none moved, 1 moved).
+    L("walk")
+    a("53 56 57 55 8b5c2414 8b7314 83cfff")
+    L("wl")
+    a("85f6"); j8("74", "wd")                 # no more instructions
+    a("0fb74620")                             # movzx eax,word [esi+0x20] (opcode)
+    a("3de8030000"); j8("74", "wm")           # divide macro
+    a("3dae010000"); j8("74", "wm")           # mult
+    a("3daf010000"); j8("75", "wn")           # multu
+    L("wm")
+    a("85ff"); j8("7d", "ws")                 # not the first?
+    a("31ff"); j8("eb", "wn")                 # the first stays on pipe 0
+    L("ws")
+    a("8d4642 50 56 53"); c32("e8", "cls"); a("83c40c 89c5")   # ebp = cls(block, ins, source 1)
+    a("8d4650 50 56 53"); c32("e8", "cls"); a("83c40c")        # eax = cls(block, ins, source 2)
+    a("83fd01"); j8("74", "wv")               # a source from pipe 1: move
+    a("83f801"); j8("74", "wv")
+    a("21e8 83f8ff"); j8("75", "wn")          # a source from a pipe-0 multiply or divide: stay
+    a("85ff"); j8("75", "wn")                 # neither: move if nothing has moved yet
+    L("wv")
+    a("56"); c32("e8", "mv"); a("59 bf01000000")
+    L("wn")
+    a("8b36"); j8("eb", "wl")
+    L("wd")
+    a("5d 5f 5e 5b c3")
+    # CLS(block, ins, operand): -1 when the operand has no definition before ins in the block, 0 when it comes
+    # from a pipe-0 multiply or divide, 1 from a pipe-1 one; otherwise the first non-negative answer for the
+    # defining instruction's own register uses. Operands: 14 bytes from +0x34, count at +0x22; byte 0 kind (0 a
+    # register), byte 1 class, word 2 flags (1 use, 2 definition), word 4 register.
+    L("cls")
+    a("53 56 57 55 8b54241c 31ed 8b742414 8b7614")
+    L("c1")
+    a("3b742418"); j8("74", "c1d")            # reached ins
+    a("85f6"); j8("74", "c1d")
+    a("8d7e34 0fbf4e22")
+    L("c2")
+    a("49"); j8("78", "c2d")
+    a("803f00"); j8("75", "cn")               # a register
+    a("f6470202"); j8("74", "cn")             # defined
+    a("8a4701 3a4201"); j8("75", "cn")        # same class
+    a("3c02"); j8("74", "ch")                 # HI/LO: any register
+    a("668b4704 663b4204"); j8("75", "cn")    # same register
+    L("ch")
+    a("89f5")                                 # last definition so far
+    L("cn")
+    a("83c70e"); j8("eb", "c2")
+    L("c2d")
+    a("8b36"); j8("eb", "c1")
+    L("c1d")
+    a("83c8ff 85ed"); j8("74", "cr")          # none: -1
+    a("0fb74d20 31c0")
+    a("81f9ae010000"); j8("74", "cr")         # mult, multu, divide macro: 0
+    a("81f9af010000"); j8("74", "cr")
+    a("81f9e8030000"); j8("74", "cr")
+    a("40")
+    a("81f9d5010000"); j8("74", "cr")         # mult1, multu1, div1, divu1, div1 macro: 1
+    a("81f9d6010000"); j8("74", "cr")
+    a("81f9a6010000"); j8("74", "cr")
+    a("81f9a7010000"); j8("74", "cr")
+    a("81f9e9030000"); j8("74", "cr")
+    a("8d7d34 0fbf5d22")
+    L("c3")
+    a("4b"); j8("78", "cx")
+    a("803f00"); j8("75", "c3n")
+    a("f6470201"); j8("74", "c3n")            # a register use
+    a("57 55 ff74241c"); c32("e8", "cls"); a("83c40c")
+    a("85c0"); j8("7d", "cr")
+    L("c3n")
+    a("83c70e"); j8("eb", "c3")
+    L("cx")
+    a("83c8ff")
+    L("cr")
+    a("5d 5f 5e 5b c3")
+    # MV(ins): the opcode to its pipe-1 twin, HI/LO register 0 to 1.
+    L("mv")
+    a("8b4c2404 668b4120")
+    a("663dae01"); j8("75", "m2")
+    a("66c74120d501"); j8("eb", "mo")
+    L("m2")
+    a("663daf01"); j8("75", "m3")
+    a("66c74120d601"); j8("eb", "mo")
+    L("m3")
+    a("66c74120e903")
+    L("mo")
+    a("8d5134 0fbf4122")
+    L("ml")
+    a("48"); j8("78", "mr")
+    a("807a0102"); j8("75", "mn")
+    a("803a00"); j8("75", "mn")
+    a("66837a0400"); j8("75", "mn")
+    a("66c742040100")
+    L("mn")
+    a("83c20e"); j8("eb", "ml")
+    L("mr")
+    a("c3")
+    for at, n, sz in fix:
+        r = labels[n] - (at + sz)
+        if sz == 1:
+            assert -0x80 <= r < 0x80, n
+            code[at] = r & 0xFF
+        else:
+            code[at:at + 4] = struct.pack("<i", r)
+    assert len(code) <= 0x200
+    sec[P1 - S:P1 - S + len(code)] = code
+    for ad, sz, m, ops in cs.disasm_lite(bytes(code), P1):
+        print("   %08x %-6s %s" % (ad, m, ops))
+    c = off(d, 0x433D3C)  # the peephole call -> HOOK
+    assert d[c] == 0xE8 and struct.unpack_from("<i", d, c + 1)[0] == 0x49ED50 - 0x433D41
+    d[c + 1:c + 5] = struct.pack("<i", P1 + labels["hook"] - 0x433D41)
 
 pe, opt, ss = secs(d)  # new section after .reloc
 n = len(ss)
