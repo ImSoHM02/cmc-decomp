@@ -190,7 +190,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__6EffectFi);
  * when flags > 0 (the deleting destructor written out); returns effect. */
 Effect *effect_delete(Effect *effect, s32 flags) {
     if (effect) {
-        func_00214590(g_scene->attrSets[9], effect->ref14._ptr);
+        g_scene->attrSets[9]->removeChild(effect->ref14._ptr);
         if (effect->ref14._ptr) {
             igObjectRef::release(effect->ref14._ptr);
         }
@@ -321,12 +321,12 @@ extern "C" void effect_list_show(EffectList *list, s32 id, s32 show) {
             if (!(effect->flags & 1)) {
                 effect->flags &= ~2;
                 effect->flags |= 1;
-                func_00214250(g_scene->attrSets[9], effect->ref14._ptr);
+                g_scene->attrSets[9]->appendChild(effect->ref14._ptr);
             }
         } else {
             if (effect->flags & 1) {
                 effect->flags &= ~1;
-                func_00214590(g_scene->attrSets[9], effect->ref14._ptr);
+                g_scene->attrSets[9]->removeChild(effect->ref14._ptr);
             }
         }
     }
@@ -839,7 +839,7 @@ void stage_lights_enable_layer(LightSet *set, s32 layer) {
  * root sees the lights; without a root it returns child. */
 igNode *stage_lights_attach_node(LightSet *set, igNode *child) {
     if (set->root._ptr) {
-        func_00214250(set->stateSet._ptr, child);
+        set->stateSet._ptr->appendChild(child);
         child = set->root._ptr;
     }
     return child;
@@ -848,7 +848,7 @@ igNode *stage_lights_attach_node(LightSet *set, igNode *child) {
 /* Takes child off the light state set again (stage_lights_attach_node's pair); returns 0. */
 s32 stage_lights_detach_node(LightSet *set, igNode *child) {
     if (set->root._ptr) {
-        func_00214590(set->stateSet._ptr, child);
+        set->stateSet._ptr->removeChild(child);
     }
     return 0;
 }

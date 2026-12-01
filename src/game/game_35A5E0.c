@@ -98,7 +98,6 @@ void msg_buf_put_u16(MsgBuf *buf, u16 value);
 extern void *g_light_set;
 extern void *g_scene;
 
-igObjectRef func_002143F0(AttrSetView *owner, s32 index);
 s32 stage_find_id(Stage *stage, const char *name, s32 start);
 void entry_chain_track_setup(UnkEntryLink *link, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 entry_link_flags(void *link);
@@ -470,7 +469,7 @@ void board_clear(Board *board, s32 flags) {
     if (board->refE4 != NULL) {
         scene_attrset_remove_node(g_scene, 6, board->refE4);
         for (i = 0; i < (board->refE4->list != NULL ? board->refE4->list->count : 0); i++) {
-            func_002143F0(board->refE4, i);
+            ((igGroup *)board->refE4._ptr)->removeChild(i);
         }
         board->refE4 = NULL;
     }
@@ -592,7 +591,7 @@ s32 board_name_number(const char *name) {
  *   An "O" entry also gets the 0xE4 group (made once and added to g_scene's attribute set 6 by
  *   scene_attrset_add_node), flag 0x80000, alpha 0x70 and a bounding box at 0x14C grown over the
  *   node (node_visit_tree_with_matrix with scene_node_grow_box).
- * - The "A" nodes are detached (func_00214590) and the 0x70 group's children join the 0x6C group
+ * - The "A" nodes are detached (igGroup::removeChild) and the 0x70 group's children join the 0x6C group
  *   (or 0x70 takes 0x6C's place when there is none).
  * - The list at 0xE0 (count 0xDC) is rebuilt to the highest number + 1 and the saved colours at
  *   0x54 are reallocated to match; with append 0 the board entry's chain (entry_chain_track_setup)

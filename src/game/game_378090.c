@@ -337,23 +337,23 @@ void fogset_apply(FogSet *fade) {
     }
 }
 
-/* Hangs `node` under the fog's attribute set (the FogSet's first word, func_00214250) and
+/* Hangs `node` under the fog's attribute set (the FogSet's first word, igGroup::appendChild) and
  * returns the set as the new root, or returns `node` when there is no set (attr_set_cull_to_display_list). */
 s32 fogset_attach_node(s32 *ref, s32 node) {
     if (*ref != 0) {
-        func_00214250((igGroup *)*ref, (igNode *)node);
+        ((igGroup *)*ref)->appendChild((igNode *)node);
         node = *ref;
     }
     return node;
 }
 
-/* Takes the first child back out of the fog's attribute set (func_00214590) after the
+/* Takes the first child back out of the fog's attribute set (igGroup::removeChild) after the
  * traversal of attr_set_cull_to_display_list and returns it (0 when there is no set). */
 s32 fogset_detach_node(s32 *ref) {
     s32 v = 0;
     if (*ref != 0) {
         v = **(s32 **)(*(s32 *)(*ref + 0x1C) + 0x10);
-        func_00214590((igGroup *)*ref, (igNode *)v);
+        ((igGroup *)*ref)->removeChild((igNode *)v);
     }
     return v;
 }

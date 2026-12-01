@@ -25,9 +25,17 @@ public:
     virtual int vfunc88(); /* 0x88 */ /* hand */
     virtual void readFilePostProcess(); /* 40: func_002140C0 (hand) */
     igRef<igNodeList> _childList; /* 0x1C igObjectRefMetaField (hand: counted reference) */
-    /* hand. The child count, 0 without a child list (inlined in func_002143F0, which
+    /* hand. The child count, 0 without a child list (inlined in removeChild(int), which
        loads _childList again after taking the count). */
     int getChildCount() const { return _childList ? _childList->_count : 0; }
+    /* hand. Appends child after the last child; returns the new child count, or -1 when the
+       group refused it. */
+    int appendChild(igNode* child);
+    /* hand. Takes child index out of the group; returns it, or NULL past the last child. */
+    igRef<igNode> removeChild(int index);
+    /* hand. Takes child out of the group; returns its former index, or -1 when the group does
+       not hold it. */
+    int removeChild(igNode* child);
 };
 
 #endif

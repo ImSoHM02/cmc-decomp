@@ -128,7 +128,6 @@ void attrlist_add_texture_state(igAttrSet *owner, bool enabled);
 igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 flags, u32 mode);
 s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z);
 igResult func_00161CD0(void *list, igObject *item, s32 arg);
-igRef<igNode> func_002143F0(igGroup *group, s32 index);
 s32 attrlist_remove_type(igAttrSet *owner, void *meta);
 igAttr *attrlist_find_type(igAttrSet *owner, void *meta);
 igAttr *attrlist_find_type_inherited(igNode *node, void *meta);
@@ -440,7 +439,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_clone_actor);
  * igBillboard (0x20-0x38), igActor (node_clone_actor), igSimpleShader (node_clone_simple_shader),
  * igModelViewMatrixBoneSelect (0x20), igBlendMatrixSelect (its index list at 0x28) and the bit-mask
  * switch D_00472980 (each bit appended with func_00202A00) copy their fields. A group's children are
- * copied by recursion and added with func_00214250; the D_00472958 group adds each copy with its
+ * copied by recursion and added with igGroup::appendChild; the D_00472958 group adds each copy with its
  * 64-bit key from the list at 0x20 (func_0022B160). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_tree_clone);
 
@@ -879,11 +878,11 @@ igNode *group_wrap_children(igNode *node, igNode *target) {
         for (i = 0; i < count; i++) {
             igNode *child = group->_childList->get(0);
 
-            func_00214250(dest, child);
-            func_00214590(group, child);
+            dest->appendChild(child);
+            group->removeChild(child);
         }
     }
-    func_00214250(group, dest);
+    group->appendChild(dest);
     return node;
 }
 #else
@@ -897,9 +896,9 @@ igGroup *group_take_children(igGroup *group, igGroup *source) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        func_00214250(group, source->_childList->get(0));
+        group->appendChild(source->_childList->get(0));
         {
-            func_002143F0(source, 0);
+            source->removeChild(0);
         }
     }
     return group;

@@ -10781,14 +10781,15 @@ extern "C" int func_00200050(igAppearance* appearance, igTraversal* traversal) {
     return result;
 }
 
-/* Adds a skeleton to the database's skeleton list. */
-extern "C" void func_002001D0(igAnimationDatabase* database, igSkeleton* skeleton) {
-    func_00161B00(database->_skeletonList, skeleton);
+/* Appends graph to the appearance's attached graphs (func_00161B00, the list's append). */
+void igAppearance::attachGraph(igModelViewMatrixBoneSelect* graph) {
+    func_00161B00(_attachedGraphs, graph);
 }
 
-/* True when the database's skeleton list holds the skeleton. */
-extern "C" bool func_002001E0(igAnimationDatabase* database, igSkeleton* skeleton) {
-    return func_00161DD0(database->_skeletonList, skeleton, 0) > 0;
+/* Removes every occurrence of graph from the attached graphs (func_00161DD0 returns how many);
+   true when the list held it. */
+bool igAppearance::detachGraph(igModelViewMatrixBoneSelect* graph) {
+    return func_00161DD0(_attachedGraphs, graph, 0) > 0;
 }
 
 /* Frees what each attribute of the set keeps in the visual context (attribute slot 0x68). */
@@ -14956,7 +14957,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E680);
 
 #ifdef NON_MATCHING
 extern "C" void func_0020DF70(igCompiledGraph* graph, igDisplayListAttr* list);
-extern "C" int func_00214250(igGroup* group, igNode* child);
 /* Compiles the graph's children: an igCompileTraversal for context runs over a temporary group
    holding them, its display list is flattened into the graph (func_0020DF70), and the graph takes
    the traversal's model-view attributes, transforms, matrix count, bound (with the
@@ -14983,7 +14983,7 @@ extern "C" igCompiledGraph::igCompileError func_0020EA50(igCompiledGraph* graph,
         return igCompiledGraph::kNothingToCompile;
     }
     for (int i = 0; i < count; i++) {
-        func_00214250(group, ((igNode**)graph->_childList->_data)[i]);
+        group->appendChild(((igNode**)graph->_childList->_data)[i]);
     }
     func_00207860(traversal, &m);
     traversal->apply(group);
@@ -16273,9 +16273,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", readFilePostProcess__7igG
 
 /* Appends child at the end of group's children through slot 0x84; returns the new child count,
    or -1 when the group refused it. */
-extern "C" int func_00214250(igGroup* group, igNode* child) {
-    int count = group->_childList ? group->_childList->_count : 0;
-    if (group->insertChild(count, child)) {
+int igGroup::appendChild(igNode* child) {
+    int count = _childList ? _childList->_count : 0;
+    if (insertChild(count, child)) {
         return count + 1;
     }
     return -1;
@@ -16308,31 +16308,31 @@ extern "C" void func_00214650(igGroup* group, int flags);
 /* Removes child index from the group: the child drops the group as its parent, leaves the
    child list and its flags are taken off the group (func_00214650); returns the child, or
    NULL when index is past the last child. */
-extern "C" igRef<igNode> func_002143F0(igGroup* group, int index) {
-    if (index < group->getChildCount()) {
-        igRef<igNode> child = ((igNode**)group->_childList->_data)[index];
-        child->removeParent(group);
-        group->_childList->removeAt(index);
-        func_00214650(group, child->_flags);
+igRef<igNode> igGroup::removeChild(int index) {
+    if (index < getChildCount()) {
+        igRef<igNode> child = ((igNode**)_childList->_data)[index];
+        child->removeParent(this);
+        _childList->removeAt(index);
+        func_00214650(this, child->_flags);
         return child;
     }
     return NULL;
 }
 
-/* Removes child from the group through func_002143F0; returns its former index, or -1 when
-   the group does not hold it. */
-extern "C" int func_00214590(igGroup* group, igNode* child) {
-    unsigned int count = group->getChildCount();
+/* Removes child from the group by index (removeChild(int)); returns its former index, or -1
+   when the group does not hold it. */
+int igGroup::removeChild(igNode* child) {
+    unsigned int count = getChildCount();
     bool found = false;
     unsigned int i;
     for (i = 0; i < count; i++) {
-        if (((igNode**)group->_childList->_data)[i] == child) {
+        if (((igNode**)_childList->_data)[i] == child) {
             found = true;
             break;
         }
     }
     if (found) {
-        func_002143F0(group, i);
+        removeChild(i);
         return i;
     }
     return -1;
@@ -18371,9 +18371,9 @@ void igNode::vfunc78(igGroup* group) {
         igGroup* parent = (igGroup*)getParent(i);
         igNodeList* children = parent->_childList;
         parent->insertChild(children->find(this), group);
-        func_00214590(parent, this);
+        parent->removeChild(this);
     }
-    func_00214250(group, this);
+    group->appendChild(this);
 }
 
 /* After igObject's hook (fields reset or read), stores the class's meta id in _handle, the index

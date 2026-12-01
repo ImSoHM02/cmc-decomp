@@ -982,14 +982,14 @@ void scene_apply_frame_state(Scene *scene) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_apply_frame_state);
 #endif
 
-/* Appends a node to attribute set `index` (func_00214250). */
+/* Appends a node to attribute set `index` (igGroup::appendChild). */
 void scene_attrset_add_node(Scene *scene, s32 index, igNode *node) {
-    func_00214250(scene->attrSets[index], node);
+    scene->attrSets[index]->appendChild(node);
 }
 
-/* Removes a node from attribute set `index` (func_00214590, igGroup's remove by pointer). */
+/* Removes a node from attribute set `index` (igGroup::removeChild). */
 int scene_attrset_remove_node(Scene *scene, s32 index, igNode *node) {
-    return func_00214590(scene->attrSets[index], node);
+    return scene->attrSets[index]->removeChild(node);
 }
 
 /* Animates the clear colour towards `target`. */

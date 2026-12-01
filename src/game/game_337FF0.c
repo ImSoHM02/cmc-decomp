@@ -25,6 +25,7 @@
 #include "alchemy/igLightStateAttr.h"
 #include "alchemy/igIntList.h"
 #include "alchemy/igModelViewMatrixBoneSelect.h"
+#include "alchemy/igAppearance.h"
 #include "alchemy/igMetaField.h"
 #include "alchemy/igPsx2VisualContext.h"
 #include "alchemy/igClut.h"
@@ -42,7 +43,6 @@
 
 extern "C" {
 u32 func_002AC750(Stage *stage, s32 value);
-bool func_002001E0(igAppearance *appearance, igModelViewMatrixBoneSelect *graph);
 }
 
 extern void *g_pool_set;
@@ -110,7 +110,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_set_flags);
  *   number counting as 1, N below 10), slot D_00441A30[N]: makes an igAttrSet there in unkD4 once,
  *   with the attributes of the list at refC4 + 0x20; the child goes under it, directly, or with
  *   sceneTransform set, under a new igTransform given its matrix (setM, slot 0x8C) inside an
- *   igTimeTransform; it is removed from refBC (func_00214590) and kept in unkD8[slot].
+ *   igTimeTransform; it is removed from refBC (igGroup::removeChild) and kept in unkD8[slot].
  * The sets later go to the scene's slots with scene_attrset_add_node (index = slot). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_split_model_groups);
 
@@ -128,7 +128,7 @@ s32 actor_request_cancel(StageEntry *actor) {
     if (actor->flags & 4) {
         actor->flags &= ~4;
         if (actor->heldObject != NULL) {
-            return func_00214590(actor->heldObject, actor->root);
+            return actor->heldObject->removeChild(actor->root);
         }
         if (actor->clipSlot >= 0) {
             return scene_attrset_remove_node(g_scene, actor->clipSlot, actor->root);
@@ -162,7 +162,7 @@ void actor_request_anim(StageEntry *actor, s32 index) {
         if ((index < 0 && actor->unkFE != 0) || (index >= 0 && (actor->unkFE & (1 << index)))) {
             if (!(actor->flags & 4)) {
                 if (actor->heldObject != NULL) {
-                    func_00214250(actor->heldObject, actor->root);
+                    actor->heldObject->appendChild(actor->root);
                 } else if (actor->clipSlot >= 0) {
                     scene_attrset_add_node(g_scene, actor->clipSlot, actor->root);
                 } else {
@@ -288,7 +288,7 @@ s32 actor_set_clip(StageEntry *actor, s32 value) {
         shaderbuf_free(&actor->track->buffers);
     }
     if (actor->heldObject != NULL) {
-        func_00214590(actor->heldObject, actor->root);
+        actor->heldObject->removeChild(actor->root);
         restart = false;
         if (actor->unkFE != 0) {
             entry_show(actor, 0);
@@ -339,7 +339,7 @@ s32 actor_set_held_object(StageEntry *actor, igGroup *obj) {
 
     if (actor->heldObject != obj) {
         if (actor->heldObject != NULL) {
-            func_00214590(actor->heldObject, actor->root);
+            actor->heldObject->removeChild(actor->root);
             actor->heldObject = NULL;
         }
         if (actor->unkFE != 0) {
@@ -466,7 +466,7 @@ void actor_set_blend(StageEntry *actor, s32 flags) {
         if (actor->attrs->_attributes->_count == 0) {
             group_take_children(actor->refC4, actor->attrs._ptr);
         }
-        func_00214590(actor->refC4, actor->attrs._ptr);
+        actor->refC4->removeChild(actor->attrs._ptr);
     }
 }
 
@@ -646,10 +646,6 @@ extern "C" void actor_show_entry(StageEntry *actor, s32 index) {
     actor->track->pause();
 }
 
-extern "C" {
-void func_002001D0(igAppearance *appearance, igModelViewMatrixBoneSelect *graph);
-}
-
 /* Makes a bone select for matrix `index` (mapped through the entry's table when it has one)
  * holding `node`, adds it to the entry's object list and returns it; NULL for a negative
  * index. */
@@ -661,8 +657,8 @@ extern "C" igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, i
                                                   igTakeReference());
 
         select->_matrixIndex = matrix;
-        func_00214250(select, node);
-        func_002001D0(entry->model->_appearance, select);
+        select->appendChild(node);
+        entry->model->_appearance->attachGraph(select);
         return (igModelViewMatrixBoneSelect *)select;
     }
     return NULL;
@@ -693,7 +689,7 @@ extern "C" s32 actor_part_detach(StageEntry *actor, igModelViewMatrixBoneSelect 
                 }
             }
         }
-        func_002001E0(actor->model->_appearance, select);
+        actor->model->_appearance->detachGraph(select);
     }
     return 0;
 }
@@ -920,8 +916,8 @@ igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg) {
                         light->time._ptr = igTimeTransform::instantiateFromPool(NULL);
                         ((igTransform *)light->transform._ptr)->vfunc74();
                         ((igTransform *)light->transform._ptr)->updateMatrix(D_00493380);
-                        func_00214250((igGroup *)light->group._ptr, (igNode *)light->transform._ptr);
-                        func_00214250((igGroup *)light->time._ptr, (igNode *)light->group._ptr);
+                        ((igGroup *)light->group._ptr)->appendChild((igNode *)light->transform._ptr);
+                        ((igGroup *)light->time._ptr)->appendChild((igNode *)light->group._ptr);
                     }
                 }
             }
