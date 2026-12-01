@@ -1344,16 +1344,15 @@ s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1) {
  * and the game mode for another case), element glyphs and the points records at g_battle_state.players. The
  * points opcodes (script_op_points_add_gain and its two neighbours) redraw object 1 with it
  * while they count. */
-#ifdef NON_MATCHING
 s32 script_op_points_panel(MsgBuf *pkt, MsgBuf *text) {
     MsgWindow *mem;
-    MsgWindow *font;
-    Actor *actor;
     s32 width;
     s32 slot;
     u8 own;
     u8 other;
-    u8 side;
+    s32 side;
+    MsgWindow *font;
+    Actor *actor;
 
     side = g_battle_state.vars.side;
     own = g_battle_state.players[0].character;
@@ -1418,9 +1417,6 @@ s32 script_op_points_panel(MsgBuf *pkt, MsgBuf *text) {
     msg_window_delete(font, 1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_points_panel);
-#endif
 
 #ifdef NON_MATCHING
 /* Script opcode: a framed box of the operands' size (rounded up to 8) centred on the screen,

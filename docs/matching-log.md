@@ -10199,3 +10199,15 @@ The score is 0-100: above about 60 the best match is usually a real sibling, und
 ## typename18
 
 Types only. flags.h: game_3AC190 includes it and drops its local `s32 flag_get_number` and the two duplicate setter prototypes; its two `(u16)flag_get_number(0x445, 2)` tests are written `flag_get_number(0x445, 2) != 0` (byte-identical, toolchain.md). game_2E7D50 with flags.h differs only in `script_op_flag_change` and `script_op_flag_inc_dec_number` (both pass an `s32` flag unmasked); `u16` locals were worse, so its local `s32` forms stay.
+
+## cdraft37
+- script_op_points_panel (game_341B00): exact, 280 words (1120 bytes). `side` as `s32` took the diff from 259 to 39
+  (colours only); two declaration sweeps (90 builds) found mem, width, slot, own, other, actor, font, side at 11,
+  and swapping `side` and `actor` made it exact in the base and the full build. Unguarded; OK build confirmed.
+- cam_anim_load_clips (game_3654B0): guarded draft, 193 diff (269 vs 273 words), kind compiler 19. Tries: the m2c
+  shape (228), declarations without initialisers in the game's order with a `clipNo` pointer in case 3 (210),
+  locals reordered for the game's saved registers and set_clip's ready test (193). The four words short are dead
+  copies the game keeps after branch-slot fills. equiv_check NOTE, behav_check SOFT (lost track of `last`, read
+  as fine in soft-triage). The prototype in the unit now has its four parameters.
+- game_frame (game_2B2C00): read, not drafted; the calls pass arguments their callees' drafts do not take
+  (actors_update, card_update) and several callees have no header prototype. Row written.

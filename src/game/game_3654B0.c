@@ -84,7 +84,7 @@ void func_0036D0E0(void);
 s32 board_actors_update_shadows(void);
 s32 board_highlight_build(void); s32 board_move_highlight_build(void); s32 board_attack_highlight_build(void); s32 board_cell_geometry_update(void);
 s32 board_timer_step(void); s32 board_cell_effect_start(void);
-s32 cam_anim_load_clips(void); s32 cam_anim_base_matrix(CamNode *node, igMatrix44f *m);
+s32 cam_anim_load_clips(s32 index, s32 owner, u8 *list, s32 entry); s32 cam_anim_base_matrix(CamNode *node, igMatrix44f *m);
 s32 camera_state_anim(CamNode *node);
 
 extern s64 D_004933A8;
@@ -101,6 +101,7 @@ void cam_anim_step(CamNode *node);
 s32 cam_anim_play(s32 index, s64 speed, u32 flags);
 s32 cam_anim_start(s32 index);
 s32 clip_tick(Clip *clip, s32);
+s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *data, s32 size);
 void camera_set_state(s32 a, s32 b);
 s32 camera_nodes_find(CamNodes *slots, CamNode *node);
 s32 func_00213E80(s32 anim);
@@ -840,11 +841,127 @@ s32 cam_anim_set_clip(s32 index, s32 clipIndex, s32 set, s32 unused) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_set_clip);
 #endif
 
+#ifdef NON_MATCHING
+/* A little-endian word of a clip list (the list is not word-aligned). */
+static inline s32 cam_list_word(u8 *p) {
+    return (p[3] << 24) | ((p[2] << 16) | (p[0] | (p[1] << 8)));
+}
+
 /* Multi-step (loadState): starts the stage clips of a list (stage_start_clip_data) and returns -1 while one is
- * loading (entry `arg3` of the list, or entries 0-15 when it is negative); then puts each clip's animations in the
- * free clip slots of the current node's animation from slot `arg0` on and returns how many slots it filled (0 for a
- * slot out of 0..15). Unverified, no matching body yet (caller script_op_cam_load_clips). */
+ * loading (entry `entry` of the list, or entries 0-15 when it is negative); then puts each clip's animations in the
+ * free clip slots of the current node's animation from slot `index` on and returns how many slots it filled (0 for a
+ * slot out of 0..15). The list is a table of words, each an offset from its own entry: clip n's data runs from where
+ * entry n points to where entry n + 1 points (counted from the end of entry n), and a zero ends the list. The clips'
+ * owner words are `owner` with its top byte counting up per clip. */
+s32 cam_anim_load_clips(s32 index, s32 owner, u8 *list, s32 entry) {
+    CamAnim *anim;
+    u8 *start;
+    u8 *end;
+    s32 slot;
+    s32 steps;
+    s32 first;
+    s32 last;
+    s32 group;
+    s32 file;
+    s32 part;
+
+    anim = &g_cam_anims[g_camera_nodes->current];
+    group = (owner >> 16) & 0xFF;
+    file = owner & 0xFFFF;
+    slot = index;
+    part = (owner >> 24) & 0xFF;
+    if (entry >= 0) {
+        first = entry;
+    } else {
+        first = 0;
+    }
+    last = (entry < 0) ? 15 : entry;
+    if (index < 0 || index >= 16) {
+        return 0;
+    }
+    while ((s32)(anim->clips[slot] & 0xFFFFFFFFLL) != -1 && slot < 16) {
+        slot++;
+    }
+    steps = 1;
+    do {
+        switch (anim->loadState) {
+        case 0:
+            anim->loadCount = 0;
+            memset(anim->loadClips, 0xFF, sizeof(anim->loadClips));
+            anim->loadState++;
+            /* falls through */
+        case 1: {
+            s32 count = anim->loadCount;
+            s32 n = first + count;
+            s32 next = 0;
+
+            if (n <= last) {
+                u8 *p = list + n * 4;
+
+                start = p + cam_list_word(p);
+                next = cam_list_word(p + 4);
+                end = p + next + 4;
+            }
+            if (next == 0) {
+                anim->loadState = 3;
+            } else if (start == end) {
+                anim->loadCount++;
+            } else {
+                anim->loadClips[anim->loadCount] = stage_start_clip_data(
+                    g_stage, (((part + count) << 24) | (group << 16) | file) & 0x7FFFFFFF, 0x4000, start, end - start);
+                anim->loadState++;
+            }
+            steps++;
+            break;
+        }
+        case 2: {
+            u32 flags = g_stage->clips[anim->loadClips[anim->loadCount]].flags;
+            s32 ready = (flags & 2) != 0;
+
+            if (ready) {
+                ready = !(flags & 0x20);
+            }
+            if (!(u8)ready) {
+                return -1;
+            }
+            steps++;
+            anim->loadCount++;
+            anim->loadState--;
+            break;
+        }
+        case 3: {
+            s32 i;
+
+            for (i = 0; i < 16; i++) {
+                s32 *clipNo = &anim->loadClips[i];
+
+                if (*clipNo >= 0) {
+                    Clip *clip = &g_stage->clips[*clipNo];
+                    s32 set;
+
+                    for (set = 0; set < ((UnkClipAnim *)clip->ref00._ptr)->list->count && slot < 16; set++) {
+                        anim->clips[slot] = (u32)*clipNo | (((s64)set & 0xFFFFFFFFLL) << 32);
+                        slot++;
+                        clip->wait++;
+                        while ((s32)(anim->clips[slot] & 0xFFFFFFFFLL) != -1 && slot < 16) {
+                            slot++;
+                        }
+                    }
+                    if (set == 0) {
+                        clip_tick(clip, 0);
+                    }
+                }
+            }
+            anim->loadState = 0;
+            return slot - index;
+        }
+        }
+    } while (--steps > 0);
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_load_clips);
+#endif
 
 #ifdef NON_MATCHING
 /* Frees clip slot `index` of the current node's animation, or all 16 when it is negative, and stops the camera
