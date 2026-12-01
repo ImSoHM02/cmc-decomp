@@ -97,7 +97,6 @@ void board_cell_from_pos(CellPos *out, void *pos);
 s32 file_load_start(s32 a, s32 b, s32 c);
 s32 file_load_done(s32 handle);
 u8 *file_load_take(s32 index);
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
 void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
 extern ActorListCompare g_actor_list_compare;

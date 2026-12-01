@@ -24,7 +24,6 @@ extern "C" s32 actor_element_variant_id(Actor *actor, u16 id);
 extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActor *list);
-extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" igRef<igActor> board_grid_make_model(void *size);
 
 extern "C" s32 card_is_idle(void);

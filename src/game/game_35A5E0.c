@@ -100,8 +100,6 @@ extern void *g_scene;
 
 igObjectRef func_002143F0(AttrSetView *owner, s32 index);
 s32 stage_find_id(Stage *stage, const char *name, s32 start);
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
-s32 stage_entry_stop(Stage *stage, s32 id);
 void entry_chain_track_setup(UnkEntryLink *link, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 entry_link_flags(void *link);
 UnkEntryLink *entry_link_next(void *link);

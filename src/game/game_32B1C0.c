@@ -52,7 +52,6 @@ s32 actor_clip_owner(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 record, s32, s32, s32, s32 flags);
 s32 stage_entry_stop_chain(Stage *stage, u16 entry);
 void actor_clip_slot_clear(Actor *actor, s32 index);
-s32 stage_entry_stop(Stage *stage, s32 id);
 void __dt__7IntNodeFv(void *object, s32 arg1);
 IntList *__ct__7IntListFv(void *ref);
 void actor_play_next_clip_object(Actor *actor);

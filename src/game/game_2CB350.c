@@ -35,7 +35,6 @@ extern igVec4f D_00493650;
 extern FogSet *g_fog_set;
 
 s32 stage_find_entry(Stage *stage, StageEntry *entry);
-s32 stage_entry_stop(Stage *stage, s32 slot);
 s32 board_cursor_hit_test(void);
 void actor_remove(s32 slot);
 StageEntry *actor_stage_entry(Actor *actor);
@@ -97,7 +96,6 @@ s32 intlist_get(IntList *list, s32 i);
 s32 file_load_start(s32 dest, u16 table, u16 index);
 s32 file_load_done(s32 handle);
 void *file_load_take(s32 handle);
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 s32 func_00366360(BoardCell *cell);
 s32 func_003663B0(BoardCell *cell);
 void board_cell_effect_start(f32 *pos, u8 arg);

@@ -1149,7 +1149,6 @@ s32 script_op_marker(void) {
 
 extern "C" {
 extern u8 *g_markers_file;
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 }

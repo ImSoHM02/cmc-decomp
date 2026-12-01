@@ -278,6 +278,8 @@ extern Stage *g_stage;
 extern MemFile g_memory_files[32];
 extern CamNodes *g_camera_nodes;
 extern CamNode *g_camera;
+s32 stage_entry_stop(Stage *stage, s32 slot);
+s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 
 }
 

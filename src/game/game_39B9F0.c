@@ -1617,7 +1617,6 @@ s32 entry_link_flags(void *link);
 StageEntry *entry_link_next(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 func_002AE8B0(StageEntry *entry, s32 data);
-s32 stage_entry_stop(Stage *stage, s32 slot);
 }
 #ifdef NON_MATCHING
 /* Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_marker into
