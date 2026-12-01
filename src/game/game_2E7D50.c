@@ -1628,7 +1628,7 @@ extern "C" s32 script_op_card_load_battle(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_load_battle);
 #endif
 
-/* Draft kept out of the build (equiv_check WARN on the unrolled stores; the body is in commit ddc97346, game101; hard-functions.md): the card-error returns' blocks (as script_op_card_load_battle), the
+/* Draft kept out of the build (equiv_check WARN on the unrolled stores; the body is in commit ddc97346; hard-functions.md): the card-error returns' blocks (as script_op_card_load_battle), the
  * switch bodies' placement and the game's 8-way unrolled loops. Battle opcode: saves the battle
  * state to card record unk010 (file unk010 / 3): checks the file's records (command 12 for an
  * empty file, else 8), formats it on error 2 or 6, restores the saved state for flag 0x445
@@ -2289,7 +2289,7 @@ extern "C" s32 script_op_card_var(void) {
 
 /* Finds the save image record of the live battle id (g_battle_state.vars.unk158) with the highest level, or
  * the first empty one when the id is 0, into D_0050A260 and its file into D_0050A25C; then
- * script_jump_switch(1), or (0) when none was found (handbook, game93). */
+ * script_jump_switch(1), or (0) when none was found (handbook). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_find_record);
 
 extern "C" s32 D_0050A260;
