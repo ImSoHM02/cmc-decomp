@@ -34,7 +34,6 @@ void card_init(void);
 void card_buffer_alloc(void);
 void card_buffer_free(void);
 s32 card_poll_sync(void);
-void card_update(void);
 s32 card_cmd_select_port(void);
 s32 card_cmd_clear_port(void);
 s32 card_cmd_get_info(void);
@@ -247,7 +246,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_poll_sync);
  * 2 pops it, 1 advances its step, -2 retries up to 60 times (then error 11), -1 stops the
  * manager (error 10 retries up to 7 times) and closes an open file. With the queue empty it
  * queues a card check (command 2) while a port is selected. */
-void card_update(void) {
+void card_update(s32 unused) {
     s32 result;
 
     switch (g_card_manager.state) {

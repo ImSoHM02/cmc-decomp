@@ -62,6 +62,8 @@ s32 script_thread_get_owner(ScriptThreads *threads, u8 i);
 void script_thread_new(ScriptThreads *threads, s32 i, u8 *code);
 /* Ends thread `i` (0xFE: the last created, 0xFF: the current one) by setting bit 0 of its flags. */
 void script_thread_end(ScriptThreads *threads, s32 i);
+/* Called each frame by game_frame with g_script_threads (game_2D9980). */
+void script_threads_run(ScriptThreads *threads);
 }
 
 #endif

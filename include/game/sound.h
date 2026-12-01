@@ -108,6 +108,8 @@ extern SndSong g_snd_voice_songs[2];
 extern SndSong *g_snd_voice_song;
 s32 snd_voice_is_playing(void);
 s32 snd_voice_stop(void);
+/* Called each frame by game_frame (game_2FC0B0). */
+s32 snd_update(void);
 }
 
 #endif /* GAME_SOUND_H */

@@ -224,6 +224,10 @@ s32 board_cell_index_at(Board *board, Vec4 pos);
 s8 board_cell_height_at(Board *board, Vec4 pos);
 /* The board cell under pos (game_3239B0). */
 BoardCell *board_cell_under(Board *board, Vec4 pos);
+/* The per-frame board update (game_35A5E0), called by game_frame with g_board. */
+void board_update(Board *board);
+/* Called each frame by game_frame while the board's flag 1 is set (game_3239B0). */
+s32 board_markers_update(void);
 }
 
 inline f32 Board::worldHeight(const Vec4 &pos) { return 1.25f * board_cell_height_at(this, pos); }

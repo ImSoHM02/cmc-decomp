@@ -88,7 +88,6 @@ s32 actor_change_owner(s32 slot, s32 from, s32 to);
 s32 actor_find_free(s32 start);
 s32 actor_resolve_special(s32 code);
 s32 func_0032E430(void);
-void actors_update(void);
 Actor *board_actors_destroy(Actor *array, s32 flags);
 Actor *actor_init(Actor *actor);
 Actor *actor_pose_init(Actor *actor);
@@ -879,7 +878,7 @@ s32 func_0032E430(void) {
  * is not frozen (0x8000) actor_play_next_clip_object, the copy of the transform to 0x80 and actor_sync_entry;
  * then board_actors_frame_update when there is a board. */
 #ifdef NON_MATCHING
-void actors_update(void) {
+void actors_update(Actor *unused) {
     s32 i;
     Actor *actor;
 
