@@ -17,9 +17,6 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 - `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17 (same line)
 - `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv`, handoff/rename49.md:18: `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv` and delete their extern "C" bodies: our C emits
 
-### types
-- `UnkActor2` -> `StageEntry`, handoff/typename14.md:13: 2. UnkActor2 -> StageEntry (conflicts as in typename13's hand-off; 0xC4 now typed igAttrSet *, StageEntry has igRef<igAttrSet>).
-
 ## Field proposals still open
 
 ### BattleMgr
@@ -27,6 +24,9 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 
 ### Type
 - `field` -> `name`, handoff/harvest1.md:4 (check: type not found (folded or renamed)): proposals (`OLD -> NEW`, `could be`), field proposals (`Type.field -> name`, `0xNN ... \`name\``,
+
+### UnkActor2
+- `counter` -> `lights`, handoff/read51.md:12 (check: type not found (folded or renamed)): - game_337FF0's `UnkActor2.counter` (0x10C, type `UnkCounter`) is the stage entry's light set that func_00334EB0 builds (func_00337180 stores it at 0x10C; lightset_remove_light/lightset_delete act on it): field name `lig...
 
 ### UnkSceneAudio
 - `unk08` -> `voiceTimer`, handoff/read26.md:16: Shared-header field proposals: `UnkSceneAudio` (include/game/script.h) `unk08` -> `voiceTimer` once its writer is read.
@@ -646,6 +646,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 37 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 5 open.
-Field proposals: 71 lines, 68 closed, 0 with a pending row, 3 open or to check.
-Open targets: 3986 mentions, 3244 closed (renamed or matched), 222 commented only, 520 open; 400 distinct functions still open.
+Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
+Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
+Open targets: 3987 mentions, 3245 closed (renamed or matched), 222 commented only, 520 open; 400 distinct functions still open.

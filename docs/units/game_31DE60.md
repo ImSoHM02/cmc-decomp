@@ -15,7 +15,7 @@ The functions that other units call, most callers first (the first 15 of 53). Fu
 | Function | Callers outside | Comment |
 |---|---|---|
 | [`scene_attrset_remove_node`](#scene_attrset_remove_node) | 18 (game_2CB350, game_2D2310, game_2E7D50, game_337FF0 and 4 more) | Removes a node from attribute set `index` (func_00214590, igGroup's remove by pointer). |
-| [`scene_attrset_add_node`](#scene_attrset_add_node) | 16 (game_2CB350, game_2E7D50, game_337FF0, game_35A5E0 and 3 more) | Adds a node to attribute set `index` (func_00214250; likely igGroup's append). |
+| [`scene_attrset_add_node`](#scene_attrset_add_node) | 16 (game_2CB350, game_2E7D50, game_337FF0, game_35A5E0 and 3 more) | Appends a node to attribute set `index` (func_00214250). |
 | [`store_s32`](#store_s32) | 11 (game_2B7750, game_317E20, game_33D360, game_36EB00 and 1 more) | Stores `value` into `*slot`. |
 | [`light_set_color`](#light_set_color) | 7 (game_2A7270, game_2F9AF0, game_2FC0B0, game_3B8680) | Sets or animates light `index`'s colour; alpha 0 turns the light off. |
 | [`layer2d_free_slot`](#layer2d_free_slot) | 6 (game_2E2C60, game_300F70, game_30A050, game_36EB00 and 1 more) | Returns the highest free unit slot, or -1. |
@@ -41,6 +41,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
+- [`game/scenegraph.h`](../../include/game/scenegraph.h): no types.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `ColorChannel`, `UnitWave`, `Layer2DUnit`, `Layer2D`.
@@ -459,7 +460,7 @@ Called from 2 functions in other units (game_2A7270). Calls in other units [`ani
 
 `0x321EC0`, 32 bytes, C.
 
-Adds a node to attribute set `index` (func_00214250; likely igGroup's append).
+Appends a node to attribute set `index` (func_00214250).
 
 Called from 16 functions in other units (game_2CB350, game_2E7D50, game_337FF0, game_35A5E0 and 3 more). Calls in other units `func_00214250` (Alchemy).
 
