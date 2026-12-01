@@ -1207,7 +1207,8 @@ typedef struct UnkGeomVisit {
     /* 0x10 */ char pad10[0x40];
 } UnkGeomVisit;
 extern "C" s32 ray_probe_test_geometry(s32 unused, s32 node, UnkGeomVisit *ctx);
-/* Runs ray_probe_test_geometry over node with a context whose word 0xC is `matrix` (the visit callback's matrix argument); returns node. */
+/* Runs ray_probe_test_geometry over node with a context whose word 0xC is `matrix` (the visit
+ * callback's matrix argument); returns node. */
 extern "C" s32 func_003B0DD0(s32 node, s32 matrix) {
     UnkGeomVisit ctx;
     ctx.unk0C = matrix;
