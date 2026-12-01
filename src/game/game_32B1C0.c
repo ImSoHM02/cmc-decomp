@@ -239,7 +239,7 @@ void battle_attack_settle(AttackSideState *state, Actor *actor) {
         if (actor->info->hp - state->damage > 0) {
             state->knockedOut = 0;
         } else {
-            if ((state->damage - actor->info->hp) * 100 >= actor->maxHp * 30) {
+            if ((state->damage - actor->info->hp) * 100 >= actor->stats.maxHp * 30) {
                 state->bit16_0 = 1;
             }
             state->damage = actor->info->hp;
@@ -481,7 +481,7 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
     actor->flags = 1;
     actor->unk1C8 = 0;
     actor->info->owner = flags & 0x7F;
-    actor->unk137 = 3;
+    actor->stats.unk137 = 3;
     actor->info->scale = 100;
     actor->unk108[0] = &g_stage->clips[entry->clip];
     actor->clip.slot = 0;
@@ -899,7 +899,7 @@ Actor *board_actors_destroy(Actor *array, s32 flags) {
  * 0x1B8 = 0, and the id list at 0x210. */
 Actor *actor_init(Actor *actor) {
     actor_pose_init(actor);
-    __ct__11igMatrix44fFv(actor->unk178);
+    __ct__11igMatrix44fFv(&actor->unk178);
     actor->unk1C0 = -1;
     actor->unk1B8 = 0;
     __ct__7IntListFv(&actor->list);

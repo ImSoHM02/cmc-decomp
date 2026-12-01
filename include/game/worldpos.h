@@ -7,12 +7,12 @@
 /* A position in the world (x and z in board units of 10 per cell; board_cell_index_at turns it into
  * a cell index). Converted inline from an igVec4f; its copy constructor is out of line
  * (game_2BFB00), so passing one by value copies it through that call. The actors' positions,
- * the camera's board lookups and game_2E7D50's placements use it. C++ only. */
-class Vec4 {
+ * the camera's board lookups and game_2E7D50's placements use it. An igVec4f itself: the actor's
+ * 0xF8 goes to the Alchemy vector transform (func_001DD370) by address. C++ only. */
+class Vec4 : public igVec4f {
 public:
-    f32 x, y, z, w;
     Vec4() {}
-    Vec4(const igVec4f &v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
+    Vec4(const igVec4f &v) : igVec4f(v) {}
     /* From an actor's position, member-wise (defined in game/actor.h). */
     inline Vec4(const struct UnkActorVec4 &v);
     Vec4(const Vec4 &other);

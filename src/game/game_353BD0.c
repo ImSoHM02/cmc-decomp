@@ -362,8 +362,8 @@ s32 script_op_part_list_status(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0;
         pkt->data[pkt->writePos++] = code;
     }
-    pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
-    pkt->data[pkt->writePos++] = D_00424268[copy->element];
+    pkt->data[pkt->writePos++] = g_element_glyph[copy->stats.element];
+    pkt->data[pkt->writePos++] = D_00424268[copy->stats.element];
     n = copy->info->level;
     pkt->data[pkt->writePos++] = n + 0x56;
     pkt->data[pkt->writePos++] = 0xF0;
@@ -374,15 +374,15 @@ s32 script_op_part_list_status(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    msg_buf_put_digits(pkt, copy->cardMaxHp, 4);
-    msg_buf_put_digits(pkt, copy->cardAttack, 4);
-    msg_buf_put_digits(pkt, copy->cardDefense, 4);
-    msg_buf_put_digits(pkt, copy->value, 3);
-    msg_buf_put_digits(pkt, (u16)copy->cost, 3);
-    pkt->data[pkt->writePos++] = D_00424280[copy->movePattern];
-    msg_buf_put_digits(pkt, (u8)D_004215D0[copy->movePattern], 2);
-    pkt->data[pkt->writePos++] = D_00424280[copy->attackPattern];
-    msg_buf_put_digits(pkt, (u8)D_004215F0[copy->attackPattern], 2);
+    msg_buf_put_digits(pkt, copy->stats.cardMaxHp, 4);
+    msg_buf_put_digits(pkt, copy->stats.cardAttack, 4);
+    msg_buf_put_digits(pkt, copy->stats.cardDefense, 4);
+    msg_buf_put_digits(pkt, copy->stats.value, 3);
+    msg_buf_put_digits(pkt, (u16)copy->stats.cost, 3);
+    pkt->data[pkt->writePos++] = D_00424280[copy->stats.movePattern];
+    msg_buf_put_digits(pkt, (u8)D_004215D0[copy->stats.movePattern], 2);
+    pkt->data[pkt->writePos++] = D_00424280[copy->stats.attackPattern];
+    msg_buf_put_digits(pkt, (u8)D_004215F0[copy->stats.attackPattern], 2);
     __dt__7IntListFv(tmp.list, -1);
     return 1;
 }
@@ -573,8 +573,8 @@ s32 script_op_battle_item_status(MsgBuf *pkt) {
     copy->info->bits10.bit3 = 0;
     actor_set_card(copy, id, 1);
     actor_clamp_stats(copy);
-    pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
-    pkt->data[pkt->writePos++] = D_00424260[copy->element];
+    pkt->data[pkt->writePos++] = g_element_glyph[copy->stats.element];
+    pkt->data[pkt->writePos++] = D_00424260[copy->stats.element];
     msg_buf_put_digits(pkt, copy->info->level, 1);
     if (copy->info->level < 9) {
         msg_buf_put_digits(pkt, copy->info->exp, 3);
@@ -583,15 +583,15 @@ s32 script_op_battle_item_status(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    pkt->data[pkt->writePos++] = D_00424280[copy->movePattern];
-    msg_buf_put_digits(pkt, (u8)D_004215D0[copy->movePattern], 2);
-    pkt->data[pkt->writePos++] = D_00424280[copy->attackPattern];
-    msg_buf_put_digits(pkt, (u8)D_004215F0[copy->attackPattern], 2);
-    msg_buf_put_digits(pkt, copy->cardMaxHp, 4);
-    msg_buf_put_digits(pkt, copy->cardAttack, 4);
-    msg_buf_put_digits(pkt, copy->cardDefense, 4);
-    msg_buf_put_digits(pkt, copy->value, 3);
-    msg_buf_put_digits(pkt, (u16)copy->cost, 3);
+    pkt->data[pkt->writePos++] = D_00424280[copy->stats.movePattern];
+    msg_buf_put_digits(pkt, (u8)D_004215D0[copy->stats.movePattern], 2);
+    pkt->data[pkt->writePos++] = D_00424280[copy->stats.attackPattern];
+    msg_buf_put_digits(pkt, (u8)D_004215F0[copy->stats.attackPattern], 2);
+    msg_buf_put_digits(pkt, copy->stats.cardMaxHp, 4);
+    msg_buf_put_digits(pkt, copy->stats.cardAttack, 4);
+    msg_buf_put_digits(pkt, copy->stats.cardDefense, 4);
+    msg_buf_put_digits(pkt, copy->stats.value, 3);
+    msg_buf_put_digits(pkt, (u16)copy->stats.cost, 3);
     __dt__7IntListFv(tmp.list, -1);
     return 1;
 }
@@ -1267,17 +1267,17 @@ s32 script_op_status_preview_side_part(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    msg_buf_put_digits(pkt, (u16)copy->cost, 3);
-    msg_buf_put_digits(pkt, copy->cardMaxHp, 4);
-    msg_buf_put_digits(pkt, copy->cardAttack, 4);
-    msg_buf_put_digits(pkt, copy->cardDefense, 4);
-    pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
-    pkt->data[pkt->writePos++] = D_00424270[copy->element];
-    pkt->data[pkt->writePos++] = D_00424280[copy->movePattern];
-    n = D_004215D0[copy->movePattern];
+    msg_buf_put_digits(pkt, (u16)copy->stats.cost, 3);
+    msg_buf_put_digits(pkt, copy->stats.cardMaxHp, 4);
+    msg_buf_put_digits(pkt, copy->stats.cardAttack, 4);
+    msg_buf_put_digits(pkt, copy->stats.cardDefense, 4);
+    pkt->data[pkt->writePos++] = g_element_glyph[copy->stats.element];
+    pkt->data[pkt->writePos++] = D_00424270[copy->stats.element];
+    pkt->data[pkt->writePos++] = D_00424280[copy->stats.movePattern];
+    n = D_004215D0[copy->stats.movePattern];
     pkt->data[pkt->writePos++] = n + 1;
-    pkt->data[pkt->writePos++] = D_00424280[copy->attackPattern];
-    n = D_004215F0[copy->attackPattern];
+    pkt->data[pkt->writePos++] = D_00424280[copy->stats.attackPattern];
+    n = D_004215F0[copy->stats.attackPattern];
     pkt->data[pkt->writePos++] = n + 1;
     __dt__7IntListFv(tmp.list, -1);
     return 1;
@@ -1501,9 +1501,9 @@ s32 script_op_current_actor_stat_diff(MsgBuf *pkt) {
         owner = (s8)actor->info->owner;
         pkt->data[pkt->writePos++] = owner + 0xA;
         pkt->data[pkt->writePos++] = 0x59;
-        msg_buf_put_digits(pkt, actor->cardAttack, 4);
-        msg_buf_put_digits(pkt, actor->cardBaseAttack, 4);
-        diff = actor->cardAttack - actor->cardBaseAttack;
+        msg_buf_put_digits(pkt, actor->stats.cardAttack, 4);
+        msg_buf_put_digits(pkt, actor->stats.cardBaseAttack, 4);
+        diff = actor->stats.cardAttack - actor->stats.cardBaseAttack;
     }
     if (diff < 0) {
         pkt->data[pkt->writePos++] = 0x9B;
@@ -1550,9 +1550,9 @@ s32 script_op_target_stat_diff(MsgBuf *pkt) {
         owner = (s8)actor->info->owner;
         pkt->data[pkt->writePos++] = owner + 0xA;
         pkt->data[pkt->writePos++] = 0x5A;
-        msg_buf_put_digits(pkt, actor->cardDefense, 4);
-        msg_buf_put_digits(pkt, actor->cardBaseDefense, 4);
-        diff = actor->cardDefense - actor->cardBaseDefense;
+        msg_buf_put_digits(pkt, actor->stats.cardDefense, 4);
+        msg_buf_put_digits(pkt, actor->stats.cardBaseDefense, 4);
+        diff = actor->stats.cardDefense - actor->stats.cardBaseDefense;
     } else {
         CardData *card = &g_card_data[g_card_data[id].unk11 + 0x116];
         actor_set_card(actor, id, 0);
@@ -1563,9 +1563,9 @@ s32 script_op_target_stat_diff(MsgBuf *pkt) {
         owner = (s8)actor->info->owner;
         pkt->data[pkt->writePos++] = owner + 0xA;
         pkt->data[pkt->writePos++] = 0x5A;
-        msg_buf_put_digits(pkt, actor->variantDefense, 4);
+        msg_buf_put_digits(pkt, actor->stats.variantDefense, 4);
         msg_buf_put_digits(pkt, card->defense, 4);
-        diff = actor->variantDefense - card->defense;
+        diff = actor->stats.variantDefense - card->defense;
     }
     x = actor->info->owner == 0 ? 0xE0 : 0x48;
     if (diff < 0) {
@@ -1599,8 +1599,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_target_stat_diff);
 s32 script_op_element_relation(MsgBuf *pkt) {
     Actor *p = &g_board_actors[g_actor_selection.current];
     Actor *q = &g_board_actors[D_00505220];
-    u8 a = p->element;
-    u8 b = q->element;
+    u8 a = p->stats.element;
+    u8 b = q->stats.element;
     if (D_00416CB0[a] == b) {
         pkt->data[pkt->writePos++] = 0;
         pkt->data[pkt->writePos++] = 0;
@@ -1622,8 +1622,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_element_relation);
 s32 script_op_element_relation_reverse(MsgBuf *pkt) {
     Actor *p = &g_board_actors[D_00505220];
     Actor *q = &g_board_actors[g_actor_selection.current];
-    u8 a = p->element;
-    u8 b = q->element;
+    u8 a = p->stats.element;
+    u8 b = q->stats.element;
     if (D_00416CB0[a] == b) {
         pkt->data[pkt->writePos++] = 0;
         pkt->data[pkt->writePos++] = 0;
@@ -1653,8 +1653,8 @@ s32 script_op_attack_preview(MsgBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 1;
     }
-    pkt->data[pkt->writePos++] = g_element_glyph[attacker->element];
-    pkt->data[pkt->writePos++] = g_element_glyph[target->element];
+    pkt->data[pkt->writePos++] = g_element_glyph[attacker->stats.element];
+    pkt->data[pkt->writePos++] = g_element_glyph[target->stats.element];
     battle_attack_calc(&hit, attacker, target, 0, 0);
     battle_attack_roll(&hit, attacker, target, 0, 0);
     if (attacker->info->owner == 0) {
@@ -1667,7 +1667,7 @@ s32 script_op_attack_preview(MsgBuf *pkt) {
         msg_buf_put_number(pkt, 0xA, hit.damage, 4);
     }
     msg_buf_put_digits(pkt, target->info->hp, 4);
-    msg_buf_put_digits(pkt, target->maxHp, 4);
+    msg_buf_put_digits(pkt, target->stats.maxHp, 4);
     return 1;
 }
 #else

@@ -1344,7 +1344,7 @@ void board_attack_range_update(u8 index, u8 mode) {
     if (mode != 2 && actor->info->bits10.bit3) {
         return;
     }
-    if (actor->unk135 == 0) {
+    if (actor->stats.unk135 == 0) {
         return;
     }
     cell = g_board->cells;
@@ -1359,7 +1359,7 @@ void board_attack_range_update(u8 index, u8 mode) {
         } while (i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h);
     }
     steps[0](actor);
-    actor->bits155.bit0 = 0;
+    actor->stats.bits155.bit0 = 0;
     for (i = 0; i < 32; i++) {
         other = &g_board_actors[i];
         if (!(other->flags & 1)) {
@@ -1370,13 +1370,13 @@ void board_attack_range_update(u8 index, u8 mode) {
 
             board = g_board;
             if (board->cells[board_cell_index_at(board, pos)].flags & 0x10) {
-                actor->bits155.bit0 = 1;
+                actor->stats.bits155.bit0 = 1;
                 break;
             }
         }
     }
-    if (!actor->bits155.bit0 && g_hit_areas != NULL && hit_area_list_find_flagged(g_hit_areas) > 0) {
-        actor->bits155.bit0 = 1;
+    if (!actor->stats.bits155.bit0 && g_hit_areas != NULL && hit_area_list_find_flagged(g_hit_areas) > 0) {
+        actor->stats.bits155.bit0 = 1;
     }
 }
 #else
