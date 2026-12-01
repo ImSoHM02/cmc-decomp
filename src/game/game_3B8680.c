@@ -616,11 +616,120 @@ s32 anim2d_key_msg_window_flags(Anim2D *owner, s32 msg, u32 value, s32 time, f32
     return 1;
 }
 
-/* Message 2: moves the battle manager's objects at 0x8/0xC and 0x10 in or out over t
- * (battle_obj_move_to keys from or to x 0x280 or -0x280, side by value bit 3) and with bit 2 shows a
- * message in the battle's message window (msg_get, msg_window_set_text); battle_obj_scale_to and
- * battle_obj_show go with the moves. Nothing while the item has flag 0x200000. */
+extern "C" {
+u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
+void battle_obj_show(BattleObj *obj, u8 on);
+void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, s32 time, s32 mode);
+void battle_obj_scale_to(BattleObj *obj, s32 time, s32 mode, f32 x, f32 y);
+void *xform_move_to(Layer2DUnit *unit, igVec4f *pos, s32 time, s32 mode);
+}
+
+/* Message 2: moves the battle manager's object 2 (or 3 when there is none) in or out over t with
+ * value bit 1 (battle_obj_move_to keys from or to x 0x280 or -0x280, side by value bit 3, with
+ * battle_obj_scale_to from or to a quarter), and with bit 2 slides object 4 in and shows message
+ * g_anim2d->data[3] of group 1 in message window 4 (msg_get, msg_window_set_text). Moving out
+ * (value bit 0 clear) also resets the object's message window and moves 2D layer units 42 and 43
+ * to (76, 856, 318). The moves take 6/10 and 4/10 of t. Nothing when time > 0 or while the item
+ * has flag 0x200000. */
+#ifdef NON_MATCHING
+s32 anim2d_key_msg_battle_objs_move(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
+    MsgTable *msgs = g_battle_mgr->msgs;
+    s32 slow = 6.0f * t / 10.0f;
+    s32 fast = 4.0f * t / 10.0f;
+    BattleObj *panel = g_battle_mgr->objs[4];
+    MsgWindow *text = msgs->windows[4];
+    BattleObj *obj;
+    MsgWindow *win;
+    Layer2DUnit *unit;
+
+    if (time > 0) {
+        return 1;
+    }
+    if (owner->flags & 0x200000) {
+        return 1;
+    }
+    obj = g_battle_mgr->objs[2];
+    if (obj != NULL) {
+        win = msgs->windows[2];
+    } else {
+        obj = g_battle_mgr->objs[3];
+        win = msgs->windows[3];
+    }
+    if (value & 1) {
+        if (value & 2) {
+            battle_obj_show(obj, 1);
+            if (value & 8) {
+                battle_obj_move_to(obj, 0x280, 300, 0, 0);
+                battle_obj_move_to(obj, 0x1E0, 300, fast, 0x8000);
+                battle_obj_move_to(obj, 0, 300, slow, 0x2000);
+                battle_obj_scale_to(obj, 0, 0, 0.25f, 0.25f);
+                battle_obj_scale_to(obj, fast, 0x8000, 0.25f, 0.25f);
+                battle_obj_scale_to(obj, slow, 0x2000, 1.0f, 1.0f);
+            } else {
+                battle_obj_show(obj, 1);
+                battle_obj_move_to(obj, -0x280, 300, 0, 0);
+                battle_obj_move_to(obj, 0, 300, fast, 0x8000);
+                battle_obj_move_to(obj, 0, 300, slow, 0x2000);
+                battle_obj_scale_to(obj, 0, 0, 0.25f, 0.25f);
+                battle_obj_scale_to(obj, fast, 0x8000, 0.25f, 0.25f);
+                battle_obj_scale_to(obj, slow, 0x2000, 1.0f, 1.0f);
+            }
+        }
+        if (value & 4) {
+            if (!(text->flags & 0x800000)) {
+                text->speed = 0.0f;
+            }
+            text->x = 16;
+            text->y = 7;
+            text->flags |= 6;
+            msg_window_set_text(text, msg_get(g_battle_mgr->msgs, 1, g_anim2d->data[3], NULL));
+            battle_obj_show(panel, 1);
+            if (value & 8) {
+                battle_obj_move_to(panel, 0x288, 0x114, 0, 0);
+                battle_obj_move_to(panel, 0x1A4, 0x114, fast, 0);
+            } else {
+                battle_obj_move_to(panel, -0xDC, 0x114, 0, 0);
+                battle_obj_move_to(panel, 8, 0x114, fast, 0);
+            }
+        }
+    } else {
+        if (value & 2) {
+            msg_window_reset(win);
+            if (value & 8) {
+                battle_obj_move_to(obj, 0x1E0, 300, slow, 0x8000);
+                battle_obj_move_to(obj, 0x288, 300, fast, 0x2000);
+                battle_obj_scale_to(obj, slow, 0, 0.25f, 0.25f);
+            } else {
+                battle_obj_move_to(obj, 0, 300, slow, 0x8000);
+                battle_obj_move_to(obj, -0x280, 300, fast, 0x2000);
+                battle_obj_scale_to(obj, slow, 0, 0.25f, 0.25f);
+            }
+        }
+        unit = g_layer2d->units[42];
+        if (unit != NULL ? 1 : 0) {
+            igVec4f pos(76.0f, 856.0f, 318.0f, 1.0f);
+
+            xform_move_to(unit, &pos, 6, 0);
+        }
+        unit = g_layer2d->units[43];
+        if (unit != NULL ? 1 : 0) {
+            igVec4f pos(76.0f, 856.0f, 318.0f, 1.0f);
+
+            xform_move_to(unit, &pos, 6, 0);
+        }
+        if (value & 4) {
+            if (value & 8) {
+                battle_obj_move_to(panel, 0x288, 0x114, fast, 0);
+            } else {
+                battle_obj_move_to(panel, -0xDC, 0x114, fast, 0);
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_battle_objs_move);
+#endif
 
 s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time) {
     s32 now = time <= 0;
