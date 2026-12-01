@@ -39,8 +39,6 @@ extern int D_003F6CC8;
 extern int D_003F6CCC;
 extern int D_003F6CD0;
 extern int D_003F6CD8;
-extern "C" void func_00244560();
-extern "C" void ig_ps2_packet_flush(int a);
 
 extern short D_0047C6D0[];
 extern int D_0047C6F8;

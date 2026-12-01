@@ -33465,8 +33465,6 @@ void igPsx2Media::setUp(int arg) {
 extern "C" igResult func_00188C40(const char* name, int kind, int argLength, const char* args);
 extern "C" igResult func_001891E0(igPsx2IopRpcConnection* connection, int rpcId);
 extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int command, int value, int* receive, int wait);
-extern "C" int DIntr(void);
-extern "C" int EIntr(void);
 extern "C" void* sceSifAddCmdHandler(int cid, void (*handler)(void*, void*), void* data);
 extern "C" void func_001895B0(void* packet, void* data);
 extern "C" char D_0042F098[]; /* "libsd.irx" */

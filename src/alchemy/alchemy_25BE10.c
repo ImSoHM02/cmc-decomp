@@ -66,7 +66,6 @@ extern int D_0047D660;
 extern Ps2VramBlock* D_0047D6B8;
 extern int D_0047A9D0;
 extern int D_0047C6C8;
-extern "C" void ig_ps2_packet_flush(int a);
 
 extern int D_0047D890;
 extern "C" void ig_ps2_timer_init();
@@ -505,8 +504,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_vram_find_free_run
    also calls 0x244ED0, 0x245DA0 and 0x25BBC0, so it can flush and wait for blocks in use). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_vram_block_place);
 
-extern "C" int DIntr(void);
-extern "C" int EIntr(void);
 extern "C" void ig_ps2_packet_add_job(int list, void (*fn)(Ps2VramBlock*), Ps2VramBlock* arg);
 
 /* Queues a block's upload: with interrupts off it sets state 4, stamps it with the current VIF1
@@ -989,7 +986,6 @@ extern float D_0047D8E4;
 extern float D_0047D8E8;
 extern float D_0047D8F0;
 extern float D_0047D8F4;
-extern "C" void func_00244560();
 
 /* Sends the viewport transform to VU memory: a 0x30-byte packet with the scale vector
    (D_0047D8D0-D8) and the offset vector (D_0047D8E0-E8 plus D_0047D8F0/F4, and half a pixel on

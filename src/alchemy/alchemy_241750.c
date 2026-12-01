@@ -23,8 +23,6 @@ extern unsigned char D_003F8C7A[];
 extern Ps2VifCmd D_003F8C7B[];
 extern int D_0047A448;
 extern int D_0047A4D0;
-extern "C" void func_00244560();
-extern "C" void ig_ps2_packet_flush(int a);
 extern "C" unsigned short* ig_ps2_dma_chain_next(unsigned short* p);
 
 extern char D_0047A760[];
@@ -65,8 +63,6 @@ struct Ps2DmaTag { unsigned int qwc : 16; unsigned int pad : 10; unsigned int pc
 struct Ps2Chan { s64 _00; s64 _08; Ps2Item* _10; Ps2Item* _14; Ps2Link* _18; void* _1C; Ps2DmaTag* _20; Ps2DmaTag* _24; Ps2DmaTag* _28; Ps2DmaTag* _2C; Ps2DmaTag* _30; int _34; int _38; int _3C; unsigned char _40b0 : 1; unsigned char _40b1 : 1; unsigned char _40b2 : 1; unsigned char _40b3 : 1; unsigned char _40b4 : 1; unsigned char _40b5 : 1; };
 extern Ps2Chan* D_0047A600[];
 extern Ps2Chan* D_0047A5A0[];
-extern "C" int DIntr(void);
-extern "C" int EIntr(void);
 extern Ps2Item* D_0047A858;
 extern int D_003F8C80;
 extern char D_0043B290[];

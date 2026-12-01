@@ -824,8 +824,6 @@ extern int D_003F8F98;
 extern Ps2GifTag D_003F8F70;
 extern int D_003F8E70;
 extern Ps2GifTag D_0047A9B0;
-extern "C" void func_00244560();
-extern "C" void ig_ps2_packet_flush(int a);
 
 static inline void checkSpace()
 {
@@ -1579,8 +1577,6 @@ extern Ps2GifTagR D_003F9190;
 extern Ps2GifTag D_003F9180;
 extern Ps2Sched* D_0047A5A8;
 extern unsigned char D_0047C4F0[];
-extern "C" void func_00244560();
-extern "C" void ig_ps2_packet_flush(int a);
 
 /* Sends `count` GS registers numbered in `regs` from the draw context's mirror through the GIF
    packet buffer, 16 per chunk: a DMA tag, a GIF tag with NREG n and A+D for each register, then

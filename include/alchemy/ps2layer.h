@@ -99,6 +99,11 @@ void ig_ps2_gs_set_dimx(s64 value);
 void ig_ps2_predicate_register(int (*condition)(s64), const char* name);
 s64 func_00246520();
 void ig_ps2_packet_wait_sequence(int a, s64 sequence);
+/* Flushes packet buffer n (0 VIF0, 1 VIF1, 2 GIF) and moves on to the ring's next buffer (241750). */
+void ig_ps2_packet_flush(int a);
+/* Links a new render list node after D_0047A538 with a fresh 0x8000-byte packet buffer and ends
+   the previous buffer with a DMA tag to it (241750). */
+void func_00244560();
 int func_002466C0(int channel, s64 sequence);
 /* Sets the blend source for the VU0 matrix-blend routines (func_0023F780..0023FC10):
    positions or normals, the blend matrices, the per-vertex weights and matrix indices, and
@@ -180,6 +185,9 @@ int WaitSema(int sema);
 int iReferSemaStatus(int sema, Ps2SemaParam* info);
 int CreateThread(Ps2ThreadParam* param);
 int StartThread(int id, void* arg);
+/* The EE kernel's interrupt disable and enable. */
+int DIntr(void);
+int EIntr(void);
 }
 
 #endif
