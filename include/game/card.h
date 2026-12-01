@@ -18,7 +18,9 @@ typedef struct CardData {
     /* 0x06 */ char pad06[2];
     /* 0x08 */ u16 unk08; /* printed with 4 digits (func_00351DC0) */
     /* 0x0A */ u16 cost; /* compared with the player's points (actor_can_pay_cost) */
-    /* 0x0C */ u16 unk0C; /* added to the player's total (game_2E1850); printed with 3 digits */
+    /* 0x0C */ u16 unk0C; /* the card's value: actor_calc_base_stats starts the actor's value (0x158)
+                          * from it, script_op_points_add_from_actors adds it to the owner's points,
+                          * and the shop list prints it with 3 digits (func_00351DC0) */
     /* 0x0E */ char pad0E[3];
     /* 0x11 */ u8 unk11; /* plus 0x116, the id of another card record (game_353BD0) */
     /* 0x12 */ char pad12[3];

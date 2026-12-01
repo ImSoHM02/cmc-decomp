@@ -23,10 +23,13 @@ typedef struct AttackSideState {
     /* 0x0A */ s16 unk0A;
     /* 0x0C */ char pad0C[2];
     /* 0x0E */ u16 hitChance;
-    /* 0x10 */ u16 unk10;
-    /* 0x12 */ u16 unk12;
+    /* 0x10 */ u16 unk10; /* a percent chance: battle_attack_roll_hits sets bit14_1 when rand() % 100
+                           * is below it; battle_attack_calc_at stores 1 */
+    /* 0x12 */ u16 unk12; /* only stored, by script_op_4410D0_104 (a 16-bit operand); no reader found */
     /* 0x14 */ u8 hit : 1; /* the attack hits (battle_attack_roll_hits; battle_attack_settle) */
-    /* 0x14 */ u8 bit14_1 : 1;
+    /* 0x14 */ u8 bit14_1 : 1; /* rolled against unk10 by battle_attack_roll_hits, set or cleared by
+                                * script_op_4410D0_94 and tested by script_op_4410D0_103; the game code
+                                * draws no other effect from it, so its role is up to the scripts */
     /* 0x14 */ u8 bit14_2 : 1;
     /* 0x14 */ u8 bit14_3 : 1;
     /* 0x15 */ u8 knockedOut;
@@ -68,7 +71,10 @@ typedef struct BattlePlayer {
     /* 0x0F */ u8 unk0F;
     /* 0x10 */ u8 character;
     /* 0x11 */ u8 element;
-    /* 0x12 */ u8 unk12;
+    /* 0x12 */ u8 unk12; /* the leader's file id is 0x400 + 8 * unk13 + unk12 (script_op_player_read_leader,
+                          * script_op_actor_restore_read_card) and its stage entry 0xC00 + the same
+                          * (actor_card_variant_id_pct); script_op_cursor_save stores menu cursors
+                          * in unk13 (row 0), element (row 1) and unk12 (row 2) */
     /* 0x13 */ u8 unk13;
     /* 0x14 */ u8 unk14;
     /* 0x15 */ u8 unk15; /* a count battle_player_timer_update raises up to a limit of g_player_char_data */
@@ -126,7 +132,8 @@ typedef struct BattleItem {
     /* 0x0 */ u16 outOfUse : 1; /* set: the item is out of use (not selectable, drawn grey, left out of the value-limit checks) */
     /* 0x0 */ u16 unk0_15 : 1;
     /* 0x2 */ u16 level : 4;
-    /* 0x2 */ u16 unk2_4 : 8; /* bits 1-7 of the part record (script_op_slot_put_part) */
+    /* 0x2 */ u16 unk2_4 : 8; /* the card's experience: copied from and to the part record's bits 1-7
+                               * (script_op_slot_put_part) and the actor's info exp */
     /* 0x2 */ u16 unk2_12 : 4;
 } BattleItem;
 
