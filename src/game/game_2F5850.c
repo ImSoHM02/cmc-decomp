@@ -733,6 +733,9 @@ s32 script_op_song_volume_ramp(void) {
     return 1;
 }
 
+/* Queues sound command kind 0x04 (snd_cmd_loaded_song_volume) with the volume op[0], kept at
+ * 0x7E or below: the loaded song's volume, on the voice set or the driver song by its group.
+ * Returns 1. */
 s32 script_op_416070_2(void) {
     u8 volume = g_script_data.code[g_script_data.pos];
 
@@ -1201,6 +1204,8 @@ s32 script_op_nop_416070_29(void) {
     return 1;
 }
 
+/* Queues sound command kind 0x15 (snd_cmd_voice_song) with the stereo bit of g_settings in byte 1:
+ * sub-command 0 (mono) or 1 (stereo) on the current voice song. Takes no operand; returns 1. */
 s32 script_op_416070_30(void) {
     snd_queue_command((g_settings.bit0 << 8) + 0x15000000);
     return 1;
