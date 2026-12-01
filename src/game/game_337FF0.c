@@ -58,14 +58,6 @@ u32 func_002AC750(Stage *stage, s32 value);
 void func_002001E0(void *group, UnkActorPart *part);
 }
 
-/* A rectangle of floats: right, left, bottom, top (view). */
-typedef struct UnkRectF {
-    /* 0x0 */ f32 unk0;
-    /* 0x4 */ f32 unk4;
-    /* 0x8 */ f32 unk8;
-    /* 0xC */ f32 unkC;
-} UnkRectF;
-
 extern void *g_pool_set;
 
 extern "C" igThreadManager *D_00470B30;
@@ -1259,17 +1251,10 @@ void *image2d_slot_init(void *obj) {
 }
 
 #ifdef NON_MATCHING
-typedef struct UnkRectI337 {
-    /* 0x00 */ s32 bottom;
-    /* 0x04 */ s32 top;
-    /* 0x08 */ s32 right;
-    /* 0x0C */ s32 left;
-} UnkRectI337;
-
 /* NonMatching: known difference 22 (mult1); see docs/hard-functions.md */
 /* 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a
  * row) is zero, or the rectangle is empty; 0 at the first set byte. */
-extern "C" s32 image_rect_is_empty(u8 *pixels, s32 bits, s32 pitch, UnkRectI337 *rect) {
+extern "C" s32 image_rect_is_empty(u8 *pixels, s32 bits, s32 pitch, RectI *rect) {
     s32 x0 = (rect->left * bits) >> 3;
     s32 x1 = (rect->right * bits) >> 3;
     s32 skip = pitch - (x1 - x0);
@@ -1345,7 +1330,7 @@ void *pool_set_get(void *set, s32 index);
 }
 
 /* Makes the texture's igImage from a rectangle of the source image. */
-extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF *rect) {
+extern "C" void texture_cut_image(Texture *slot, igImage *source, RectF *rect) {
     void *pool;
     igVisualContext *context;
     unsigned int width;
@@ -1358,8 +1343,8 @@ extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF *rect
         return;
     }
     slot->flags |= 1;
-    slot->width = rect->unk8 - rect->unkC;
-    slot->height = rect->unk0 - rect->unk4;
+    slot->width = rect->right - rect->left;
+    slot->height = rect->bottom - rect->top;
     switch (source->_pfmt) {
     case 0x10001:
         slot->depth = 4;
@@ -1386,7 +1371,7 @@ extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF *rect
     pool = pool_set_get(g_pool_set, -2);
     slot->image.instantiate((igMemoryPool *)pool);
     slot->image->setFormat(source->_pfmt);
-    slot->image->vfunc58(source, (s32)rect->unkC, (s32)rect->unk4, slot->width, slot->height);
+    slot->image->vfunc58(source, (s32)rect->left, (s32)rect->top, slot->width, slot->height);
     width = slot->image->_px;
     height = slot->image->_py;
     format = slot->image->_pfmt;

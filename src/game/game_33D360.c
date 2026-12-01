@@ -18,14 +18,6 @@ extern "C" void func_0014F780(void *p);
 
 extern "C" void func_0014F780(void *p);
 
-/* A rectangle of floats (game_337FF0's UnkRectF). */
-typedef struct UnkRectF33D {
-    /* 0x0 */ f32 unk0;
-    /* 0x4 */ f32 unk4;
-    /* 0x8 */ f32 unk8;
-    /* 0xC */ f32 unkC;
-} UnkRectF33D;
-
 /* An object image2d_rect_reset resets while flags bit 0 is clear (view): a textured rectangle,
  * its bounds and four corners (image2d_rect_setup). */
 typedef struct Image2DRect {
@@ -213,7 +205,7 @@ extern "C" void image2d_rect_reset(Image2DRect *slot) {
 }
 
 class igImage;
-extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF33D *rect);
+extern "C" void texture_cut_image(Texture *slot, igImage *source, RectF *rect);
 
 static inline void func_0033D8E0_set(igVec4f *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
@@ -237,21 +229,21 @@ Texture *__ct__7TextureFv(void *mem); /* the constructor called for its return v
 
 /* Sets a rectangle up once (flags bit 0): its bounds, four corners and a texture cut from the
  * image; flags bit 1 selects the texture's two visual-context modes. */
-extern "C" void image2d_rect_setup(Image2DRect *slot, igImage *image, UnkRectF33D *rect, s32 flags) {
+extern "C" void image2d_rect_setup(Image2DRect *slot, igImage *image, RectF *rect, s32 flags) {
     void *mem;
 
     Texture *tex;
 
     if (!(slot->flags & 1)) {
         slot->flags = 1;
-        slot->unk4 = rect->unk0;
-        slot->unk8 = rect->unk4;
-        slot->unkC = rect->unk8;
-        slot->unk10 = rect->unkC;
-        func_0033D8E0_set(&slot->corners[0], rect->unkC, rect->unk4, 0.0f, 1.0f);
-        func_0033D8E0_set(&slot->corners[1], rect->unk8, rect->unk4, 0.0f, 1.0f);
-        func_0033D8E0_set(&slot->corners[2], rect->unkC, rect->unk0, 0.0f, 1.0f);
-        func_0033D8E0_set(&slot->corners[3], rect->unk8, rect->unk0, 0.0f, 1.0f);
+        slot->unk4 = rect->bottom;
+        slot->unk8 = rect->top;
+        slot->unkC = rect->right;
+        slot->unk10 = rect->left;
+        func_0033D8E0_set(&slot->corners[0], rect->left, rect->top, 0.0f, 1.0f);
+        func_0033D8E0_set(&slot->corners[1], rect->right, rect->top, 0.0f, 1.0f);
+        func_0033D8E0_set(&slot->corners[2], rect->left, rect->bottom, 0.0f, 1.0f);
+        func_0033D8E0_set(&slot->corners[3], rect->right, rect->bottom, 0.0f, 1.0f);
         mem = Texture::operator new(sizeof(Texture));
         tex = (Texture *)mem;
         if (mem) {

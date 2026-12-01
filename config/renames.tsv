@@ -6713,3 +6713,6 @@ UnkFileJob	Clip	type	typename16	CALLS; jobs 2 and 4 read 0x04/0x08 references, f
 UnkEntryXform	igTransform	type	typename16	CALLS; scene_build stores ig_transform_instantiate_from_pool's result in a stage entry's 0xB0 (setM slot 0x8C with D_00437160, then group_wrap_children under attrs); its matrix at 0x20 is igTransform::_m
 StageEntry.unkB0	sceneTransform	field	typename16	CALLS; the igTransform scene_build puts between the entry's attribute set and its model; actor_split_model_groups copies its matrix to each group's transform
 func_00339010	transform_ref_get	function	typename16	REASONED; returns the object an igRef<igTransform> holds (entry_show passes &entry->sceneTransform): the reference's conversion operator emitted out of line
+UnkRectF@game_337FF0	RectF	type	typename16	CALLS; texture_cut_image takes 0x0 - 0x4 as the height and 0x8 - 0xC as the width; image2d_rect_setup places its corners from them; shared with game_33D360 in game/texture.h
+UnkRectF33D	RectF	type	typename16	CALLS; the same rectangle (image2d_rect_setup passes it to texture_cut_image)
+UnkRectI337	RectI	type	typename16	CALLS; image_rect_is_empty scans rows top (0x4) to bottom (0x0) and columns left (0xC) to right (0x8)
