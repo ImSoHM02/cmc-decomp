@@ -605,8 +605,8 @@ s32 script_op_selected_actor_exp(MsgBuf *pkt) {
     return 1;
 }
 
-/* Byte 0x15C of actor g_board_marker.selectedActor (the part script_op_selected_actor_exp adds to the exp), with an x of 0x1E, 0x16
- * or 0xE by its digit count. Returns 1. */
+/* The experience gain of actor g_board_marker.selectedActor (expGain, the part script_op_selected_actor_exp adds to the
+ * exp), with an x of 0x1E, 0x16 or 0xE by its digit count. Returns 1. */
 s32 func_0034DC10(MsgBuf *pkt) {
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     s32 value = actor->expGain;
