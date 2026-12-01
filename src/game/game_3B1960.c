@@ -80,6 +80,7 @@ s32 script_op_exp_clear(void);
 s32 script_op_money_add_reward(void);
 s32 script_op_menu_actor_make_current(void);
 s32 script_op_actor_card_mark(void);
+s32 script_op_card_marks_clear_all(void);
 s32 script_op_card_set_level(void);
 s32 script_op_actor_clear_effects(void);
 s32 script_op_actor_card_mark_first_side(void);
@@ -534,7 +535,20 @@ s32 script_op_menu_actor_make_current(void) {
  * script_op_item_list_toggle refuses to select it, script_op_battle_item_status draws it grey
  * (0x7F), battle_items_any_within_value_limit and script_op_stage_values_load skip it, and
  * battle_item_take clears it. */
+#ifdef NON_MATCHING
+s32 script_op_card_marks_clear_all(void) {
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        g_battle_state.cards[i].word.flag4 = 0;
+    }
+    for (i = 0; i < 50; i++) {
+        g_battle_state.items[i].outOfUse = 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_card_marks_clear_all);
+#endif
 
 /* Script opcode: sets flag4 of the operand actor's card record and its info bit 4, and, for the
  * first side unless flag number 0x445 is 2, bit 14 of its item record, which takes that card out
