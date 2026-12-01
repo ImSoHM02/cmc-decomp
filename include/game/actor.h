@@ -26,25 +26,7 @@ typedef struct Flags8 {
     u8 bit7 : 1;
 } Flags8;
 
-/* A 4-float vector of the game's own: igVec4f's layout and member-wise copy constructor, but
- * the implicit assignment (a whole-vector assignment in the game, `pos = other->cur.pos` in
- * game_35A5E0, does not compile as a call of igVec4f's member-wise operator=). */
-typedef struct UnkActorVec4 {
-    f32 x, y, z, w;
-    UnkActorVec4() {}
-    UnkActorVec4(const UnkActorVec4 &other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
-} UnkActorVec4;
-
 inline Vec4::Vec4(const UnkActorVec4 &v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
-
-/* An actor's position, rotation and scale with a flag word: the current copy at 0x00 and the
- * previous frame's at 0x80 (actors_update). */
-typedef struct Transform {
-    /* 0x00 */ UnkActorVec4 pos;
-    /* 0x10 */ UnkActorVec4 rot;
-    /* 0x20 */ UnkActorVec4 scale;
-    /* 0x30 */ u32 flags;
-} Transform;
 
 /* The card data an actor points to at 0x130: entry `index` of the 0x28-byte records at
  * g_battle_state + 0x3A0 (actor_reset). */

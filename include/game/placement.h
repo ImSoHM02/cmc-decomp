@@ -18,14 +18,28 @@ public:
     UnkPlaceVec(const UnkPlaceVec &other);
 };
 
-/* Twelve floats and a word. */
-class UnkFloat12 {
+/* A 4-float vector of the game's own: igVec4f's layout and member-wise copy constructor, but
+ * the implicit assignment (a whole-vector assignment in the game, `pos = other->cur.pos` in
+ * game_35A5E0, does not compile as a call of igVec4f's member-wise operator=). */
+typedef struct UnkActorVec4 {
+    f32 x, y, z, w;
+    UnkActorVec4() {}
+    UnkActorVec4(const UnkActorVec4 &other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
+} UnkActorVec4;
+
+/* An actor's position, rotation and scale with a flag word: the current copy at 0x00 and the
+ * previous frame's at 0x80 (actors_update). Its default constructor is out of line
+ * (game_2D2310, called by ActorBase's) and so is its copy constructor (game_2E7D50). */
+class Transform {
 public:
-    f32 m[12];
-    s32 w;
-    UnkFloat12() {}
-    UnkFloat12(const UnkFloat12 &other);
+    /* 0x00 */ UnkActorVec4 pos;
+    /* 0x10 */ UnkActorVec4 rot;
+    /* 0x20 */ UnkActorVec4 scale;
+    /* 0x30 */ u32 flags;
+    Transform() {}
+    Transform(const Transform &other);
 };
+
 
 typedef struct UnkPlaceF4 {
     f32 x, y, z, w;
@@ -63,8 +77,8 @@ public:
     /* 0x076 */ u16 unk76;
     /* 0x078 */ s32 unk78;
     /* 0x07C */ s32 unk7C;
-    /* 0x080 */ UnkFloat12 f0;
-    /* 0x0B4 */ UnkFloat12 f1;
+    /* 0x080 */ Transform f0;
+    /* 0x0B4 */ Transform f1;
     /* 0x0E8 */ Vec4 v0;
     /* 0x0F8 */ Vec4 v1;
     /* 0x108 */ UnkPlaceF4 unk108;

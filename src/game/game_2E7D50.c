@@ -795,21 +795,7 @@ UnkPlacementEx::UnkPlacementEx(const UnkPlacementEx &o)
       unk124(o.unk124), unk12C(o.unk12C), unk130(o.unk130), words(o.words), unk170(o.unk170),
       m(o.m), unk1B8(o.unk1B8), unk1BC(o.unk1BC), unk1C0(o.unk1C0) {}
 
-UnkFloat12::UnkFloat12(const UnkFloat12 &o) {
-    m[0] = o.m[0];
-    m[1] = o.m[1];
-    m[2] = o.m[2];
-    m[3] = o.m[3];
-    m[4] = o.m[4];
-    m[5] = o.m[5];
-    m[6] = o.m[6];
-    m[7] = o.m[7];
-    m[8] = o.m[8];
-    m[9] = o.m[9];
-    m[10] = o.m[10];
-    m[11] = o.m[11];
-    w = o.w;
-}
+Transform::Transform(const Transform &o) : pos(o.pos), rot(o.rot), scale(o.scale), flags(o.flags) {}
 
 UnkPlacement::UnkPlacement(const UnkPlacement &o) : a(o.a), b(o.b), c(o.c), flags(o.flags), m(o.m) {}
 
