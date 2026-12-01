@@ -41,7 +41,7 @@ public:
     virtual void vfunc78(igIGBFile* file); /* 0x78 reads the entry from the file, for _magicVersion 4 on (igObjectDirEntry through func_00160060, the fields listed for the stored class) */ /* hand */
     virtual void vfunc7C(igIGBFile* file); /* 0x7C hand: callers pass the file */
     virtual void vfunc80(bool useTypeMeta); /* 0x80 (hand) */
-    virtual void vfunc84(igIGBFile* file); /* 0x84 hand: callers pass the file */
+    virtual void vfunc84(igIGBFile* file); /* 0x84: the file's post-process after a read runs it on every entry; an object entry runs its object's readFilePostProcess */
     virtual void vfunc88(igIGBFile* file); /* 0x88 hand: callers pass the file */
     virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: callers pass the file */
     virtual void vfunc90(igIGBFile* file); /* 0x90 (hand, corrected) writes the entry's object at the file's place (func_0015FBB0) and moves the place past it */

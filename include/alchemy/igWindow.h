@@ -23,8 +23,8 @@ public:
     virtual void vfunc6C() = 0; /* 0x6C: placeholder; empty in igPsx2Window */ /* hand */
     virtual void getPosition(int* x, int* y) = 0; /* 0x70 */ /* hand */
     virtual void vfunc74() = 0; /* 0x74: placeholder; empty in igPsx2Window */ /* hand */
-    virtual void vfunc78(int* width, int* height) = 0; /* 0x78: placeholder; 640x448 in igPsx2Window */ /* hand */
-    virtual void vfunc7C(int* width, int* height) = 0; /* 0x7C: placeholder; 640x448 in igPsx2Window */ /* hand */
+    virtual void vfunc78(int* width, int* height) = 0; /* 0x78: the window's width and height (640x448 on the PS2); the game scales the mouse position by them */ /* hand */
+    virtual void vfunc7C(int* width, int* height) = 0; /* 0x7C: placeholder; 640x448 in igPsx2Window, the same as 0x78; no caller, so which size it is stays open */ /* hand */
     virtual bool vfunc80(int a, int width, int height, int bpp) = 0; /* 0x80: placeholder; sets the size and depth */ /* hand */
     virtual void vfunc84(bool* a, int* width, int* height, int* bpp) = 0; /* 0x84: placeholder; reads them back */ /* hand */
     virtual void vfunc88() = 0; /* 0x88: placeholder; empty in igPsx2Window */ /* hand */
