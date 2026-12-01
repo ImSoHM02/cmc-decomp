@@ -16,5 +16,4 @@ ai_build_threat_map first); Board.unkF8 as `f32` (check `= 0` stores stay `sw $z
 Method: `build/fieldname4/infofind.py BASEOFF OFF` for info fields reached through the actor; for
 g_board fields, `grep -rnF "0xNN("` over the unit's asm dir and keep the hits whose base came
 from `%lo(g_board)` or a Board argument.
-Handbook: 7 (shop line) has the price fact and the top-view fade fact; game-structs rows for
-CardData, CardForm and Board carry the new notes.
+Handbook 7 (after the shop line): price and top-view fade facts; game-structs rows updated.
