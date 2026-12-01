@@ -113,7 +113,7 @@ void camera_node_set_far(CamNode *node, f32 value) {
     node->flags |= 8;
 }
 
-extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void *anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
 /* Sets the position at once (time 0) or moves it to `pos` over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8 (y with 0x8000); stops the running move first unless the mode has
@@ -318,7 +318,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_set_points);
 
 /* Misses on one mode mask (docs/hard-functions.md). */
 #ifdef NON_MATCHING
-extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void *anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
 /* Sets point `index`'s x at once (time 0) or moves it there over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Marks the
@@ -533,7 +533,7 @@ extern "C" void camera_node_orbit(CamNode *cam) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_orbit);
 #endif
 
-extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void *anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
 /* Sets the colour at once (time 0) or fades it to `color` over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8; stops the running fade first unless the mode has 0x1028. */
@@ -732,13 +732,13 @@ s32 camera_nodes_find(CamNodes *slots, CamNode *node) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_nodes_select);
 
 /* Starts the node's border colour (borderColor, 0x188; anim_value_start type 2, four bytes)
- * towards target over arg2, the colour camera_node_draw_border draws the border in. */
+ * towards target over `frames` frames, the colour camera_node_draw_border draws the border in. */
 void camera_node_set_border_color(CamNode *node, const void *target, s32 frames, s32 mode) {
     anim_value_start(&node->borderColor, target, frames, 2, mode);
 }
 
 /* Starts the node's border width (borderWidth, 0x18C; anim_value_start type 5, an int) towards
- * target over arg2: camera_node_draw_border moves each edge of the border out by it. */
+ * target over `frames` frames: camera_node_draw_border moves each edge of the border out by it. */
 void camera_node_set_border_width(CamNode *node, s32 target, s32 frames, s32 mode) {
     anim_value_start(&node->borderWidth, &target, frames, 5, mode);
 }
@@ -876,17 +876,17 @@ extern "C" s32 anim_stop_value(void *value) {
  * bit and its heap block. Returns how many it stopped. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", anim_stop_in_range);
 
-extern "C" void anim_node_update(AnimNode *node, s32 arg1, f32 time);
+extern "C" void anim_node_update(AnimNode *node, s32 base, f32 time);
 
 /* Calls anim_node_update for every tracked node whose value address lies in [start, end) and
  * returns how many there were. */
-extern "C" s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time) {
+extern "C" s32 anim_update_in_range(void *start, void *end, s32 base, f32 time) {
     HeapBlock *slot = g_anim_heap.slots;
     s32 i;
     s32 count = 0;
     for (i = 0; i <= g_anim_heap.last; i++, slot++) {
         if (((AnimNode *)slot->data) != NULL && ((AnimNode *)slot->data)->value != NULL && ((AnimNode *)slot->data)->value >= start && ((AnimNode *)slot->data)->value < end) {
-            anim_node_update(((AnimNode *)slot->data), arg2, time);
+            anim_node_update(((AnimNode *)slot->data), base, time);
             count++;
         }
     }

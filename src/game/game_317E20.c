@@ -106,9 +106,9 @@ PoolSet *pool_set_init(PoolSet *set);
 igObjectRef *pool_slot_delete(igObjectRef *slot, s32 flags);
 s32 mem_can_alloc(UnkAllocOwner *owner, s32, u32 size, s32 align);
 void mem_set_resource_pool(igMemoryPool *pool);
-s32 image_load(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
-s32 image_load_q(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
-s32 image_load_bmp(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
+s32 image_load(void *images, void *objectList, void *records, u8 *data, s32 size);
+s32 image_load_q(void *images, void *objectList, void *records, u8 *data, s32 size);
+s32 image_load_bmp(void *images, void *objectList, void *records, u8 *data, s32 size);
 void image_loader_free(igObjectRef *ref0, igObjectRef *ref1, void **buffer);
 void sprite_record_init(SpriteRecord *rec, s32 u, s32 v, s32 w, s32 h, u16 id, s32 texW,
                    s32 texH, s32 index, f32 px, f32 py);
@@ -125,7 +125,7 @@ s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, u8 *data, u32 flags);
 /* An animation of the value at `value` from `base` to `*target` (header view: game_32E630
  * declares count and mode u16; the callers here pass them unmasked). */
-void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode,
+void anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, s32 count, u32 mode,
                    f32 time);
 Layer2DModel *layer2d_model_init(Layer2DModel *model, u8 *data, s32 *key, u32 flags);
 Layer2DUnit *layer2d_unit_init(Layer2DUnit *unit, s32 model, u32 flags);
@@ -139,7 +139,7 @@ igMetaObject *func_00278FB0(void);
 igObject *func_00278FC0(UnkAttrRef *ref);
 s32 func_00278FD0(igObject *object, igMetaObject *meta);
 igMetaObject *func_00279010(void);
-void func_00279020(igGeometry *geometry, s32 arg1);
+void func_00279020(igGeometry *geometry, s32 unused);
 u8 func_00279030(igObject *object);
 igObject *func_00279050(igObject *attr);
 igObject *func_00279070(igAttrList *list, s32 index);
@@ -147,7 +147,7 @@ igAttrList *func_00279090(igRef<igAttrList> *ref);
 s32 func_002790A0(igGeometry *geometry);
 void func_00202E40(UnkAttrRef *ref, igObject *object);
 void func_0010A4D0(UnkAttrRef *ref, s32 flags);
-s32 func_001A8930(igObject *object, s32 arg1, s32 arg2);
+s32 func_001A8930(igObject *object, s32 kind, s32 index);
 u8 func_00112170(UnkRenderList *list, igVisualContext *context);
 /* The meta field giving the geometry's render list (its offset at 0x08). */
 extern igMetaField *D_00473D78;
@@ -156,7 +156,7 @@ void func_001B3A40(igPsx2VisualContext *context, igObject *object);
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void func_00105460(igObjectRef *ref);
 void func_001054E0(igObjectRef *ref);
-igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 arg2);
+igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 swizzle);
 void func_001B3E20(igPsx2VisualContext *context, igObject *object, igClut *clut);
 Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
 void image_copy_rect4(u8 *dst, s32 stride, s32, s32 x, s32 y, u8 *src, s32 width, s32 height);
@@ -865,15 +865,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", image_copy_rect8);
 
 /* Loads an image by its magic: "q_"/"Q_" through image_load_q, "BM" through image_load_bmp;
  * PNG is recognised but not loaded. */
-s32 image_load(void *arg0, void *arg1, void *arg2, u8 *data, s32 size) {
+s32 image_load(void *images, void *objectList, void *records, u8 *data, s32 size) {
     s32 byte1 = data[1] << 8;
     s32 magic = (u16)(data[0] | byte1);
 
     if (magic == 0x5F71 || magic == 0x5F51) {
-        return image_load_q(arg0, arg1, arg2, data, size);
+        return image_load_q(images, objectList, records, data, size);
     }
     if (magic == 0x4D42) {
-        return image_load_bmp(arg0, arg1, arg2, data, size);
+        return image_load_bmp(images, objectList, records, data, size);
     }
     if ((data[3] << 24 | (byte1 | data[2] << 16)) == 0x474E5000) {
         return 0;

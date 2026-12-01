@@ -549,7 +549,7 @@ extern "C" int printf(const char* fmt, ...);
 
 /* p2LoadTexture (its own error string): makes a GS memory block record for a w x h image of
    format `z`, with its TEX0 fields and page count (handbook); -1 for an unknown format. */
-extern "C" Ps2VramBlock* p2LoadTexture(int arg0, int w, int h, int z, int kind)
+extern "C" Ps2VramBlock* p2LoadTexture(int mode, int w, int h, int z, int kind)
 {
     Ps2VramBlock* t;
     int i;
@@ -563,7 +563,7 @@ extern "C" Ps2VramBlock* p2LoadTexture(int arg0, int w, int h, int z, int kind)
     t->_34 = kind;
     t->_flag = 0;
     t->_38 = -1;
-    t->_30 = arg0;
+    t->_30 = mode;
     t->_width = w;
     t->_3E = h;
     t->_psm = z;
@@ -643,7 +643,7 @@ extern "C" Ps2VramBlock* p2LoadTexture(int arg0, int w, int h, int z, int kind)
         t->_40 = (D_003F9710[z] * (j * i)) >> 9;
         t->_40 = (t->_40 == 0) ? 1 : t->_40;
         t->_44 = t->_40 - 1U;
-        if (t->_44 >= 32 || arg0 == 0) {
+        if (t->_44 >= 32 || mode == 0) {
             t->_44 = 31;
         }
     }

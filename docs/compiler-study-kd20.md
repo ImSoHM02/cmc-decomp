@@ -1,8 +1,8 @@
 # Compiler study kd20: differences 20, 15, 25 and 34
 
-Lane kd20, 2026-12-01, branch from `4967bdb5`. A study only: no compiler, `src/`, `config/` or `tools/` file changed. Any port proposed here goes to the owner first.
+Written 2026-12-01 from `4967bdb5` (log: kd20). A study only: no compiler, `src/`, `config/` or `tools/` file changed. Any port proposed here goes to the owner first.
 
-Probes were compiled with the game's flags (`-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`), one build at a time, on 2.3-991202, the game build (`2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3`), 2.3.3-000906, 2.4-001213, 3.0-011126, 3.0.1-020123, 3.0.3-020716, 3.0b38, 3.0b50, 3.0b52 and 3.0.1b44, b51, b74, b75, b87, b95 and b103 (not every probe on every build; the tables say which). Compiler addresses are virtual addresses in each build's `mwccps2.exe`. Dump stages are `tools/mwdump.py` stage names on the game build. Function counts come from `tools/kindscan.py --report` on this tree; "only" means no other strict kindscan difference (19 is advisory), an upper bound as in kd22.
+Probes were compiled with the game's flags (`-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`), one build at a time, on 2.3-991202, the game build (`2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3`), 2.3.3-000906, 2.4-001213, 3.0-011126, 3.0.1-020123, 3.0.3-020716, 3.0b38, 3.0b50, 3.0b52 and 3.0.1b44, b51, b74, b75, b87, b95 and b103 (not every probe on every build; the tables say which). Compiler addresses are virtual addresses in each build's `mwccps2.exe`. Dump stages are `tools/mwdump.py` stage names on the game build. Function counts come from `tools/kindscan.py --report` on this tree; "only" means no other strict kindscan difference (19 is advisory), an upper bound as in the study of difference 22 (`compiler-study-kd22.md`).
 
 In short: 15 and 25 are one mechanism, the IR common-subexpression pass of 2.4/3.0-011126 treating constants as common subexpressions. 20 is a rule of 2.3's peephole pass that the game's compiler did not apply. 34 is 2.x's if-conversion after register allocation, which every 3.0 build restricts to arms that are plain moves. For 20 a C spelling gives the game's code on the current compiler (needs a ruling); 15, 25 and 34 have none.
 
@@ -96,7 +96,7 @@ In 2.3 the `movz` appears between the dump stages `after-register-allocation` an
 
 ### Port estimate
 
-- **Size**: small if the arm test is the only change: make `0x4a60e0`/`0x4a61a0` accept a move or a constant load only. The test reads the arm instruction's operand count (`+0x2c`) and, for two operands, the defining opcode (`+0x20`: `0x39`, `0x357`, `0x358`); which of these is the ALU case was not worked out here. Probably a byte patch or a short cave, as cpatch9's in-place rewrite.
+- **Size**: small if the arm test is the only change: make `0x4a60e0`/`0x4a61a0` accept a move or a constant load only. The test reads the arm instruction's operand count (`+0x2c`) and, for two operands, the defining opcode (`+0x20`: `0x39`, `0x357`, `0x358`); which of these is the ALU case was not worked out here. Probably a byte patch or a short cave, as an earlier in-place rewrite (log: cpatch9).
 - **Risk**: low to medium. It only touches functions where 2.3 makes a `movz`/`movn` after an arithmetic arm; the game has none on `$at`, and kindscan's rule finds only these three. Exact functions with an arithmetic-arm `movz` would show up in a full rescore.
 - **Would unblock**: 3 functions (2,496 bytes), all showing nothing else: `script_op_settings_menu`, `script_op_ring_choice`, `script_op_side1_choice`.
 
@@ -106,4 +106,4 @@ In 2.3 the `movz` appears between the dump stages `after-register-allocation` an
 2. Difference 34: worth a small port lane (arm test in `0x4a60e0`/`0x4a61a0`), after pinning which opcode is the arithmetic arm and checking the game's other `movz`/`movn` sites still come out. Smallest payoff, smallest risk.
 3. Differences 15 and 25: one change (constants as CSE candidates, 2.4's costly-constant test plus float constants as in 3.0-011126) would cover up to 39 functions (55,252 bytes) but touches register use across the whole game code. Compare 2.3's and 2.4's CSE candidate code before any port, and check difference 24 alongside.
 
-Lane scripts and probes (gitignored): `pr.sh CC SRC [flags]` (one compile, one line per function), `all.sh SRC` (every build, `PAT` counts, `B` picks builds), `strref.py`, `immref.py`, `xd.py`, `ks.py` (kd22's); probes `t20.c` to `t20g.c`, `t15.c` to `t15d.c`, `t25.c`, `t25b.c`, `t34.c`, `t34b.c`; try blocks `b20.txt`, `b20b.txt`. log: kd20
+Lane scripts and probes (gitignored): `pr.sh CC SRC [flags]` (one compile, one line per function), `all.sh SRC` (every build, `PAT` counts, `B` picks builds), `strref.py`, `immref.py`, `xd.py`, `ks.py` (from the difference-22 study); probes `t20.c` to `t20g.c`, `t15.c` to `t15d.c`, `t25.c`, `t25b.c`, `t34.c`, `t34b.c`; try blocks `b20.txt`, `b20b.txt`. log: kd20

@@ -62,7 +62,7 @@ extern void *_Meta__15igLightStateSet;
 extern void *_Meta__10igLightSet;
 
 void track_apply_colors(void *track);
-void node_visit_tree_exact_children(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
+void node_visit_tree_exact_children(void *node, void *meta, igObject *(*callback)(igObject *, u16), u16 arg);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
 s32 lightset_remove_light(EntryLightSet *set, s32 index);
 void actor_set_clip_by_index(StageEntry *actor, s32 index);
@@ -716,7 +716,7 @@ s32 func_0033AFB0(StageEntry *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_fade_diffuse);
 
 extern "C" {
-EntryLightSet *lightset_init(void *mem, void *arg1, igNode **objects);
+EntryLightSet *lightset_init(void *mem, void *attrSet, igNode **objects);
 s32 lightset_set_light(EntryLightSet *set, s32 index, igVec4f *a, igVec4f *b, igVec4f *c);
 s32 actor_fade_to(StageEntry *actor, void *target, s32 time, s32 mode);
 }
@@ -1092,7 +1092,7 @@ extern "C" void func_0033C050(void) {
 #ifdef NON_MATCHING
 extern "C" {
 extern void *_Meta__14igSimpleShader;
-void *func_0014F490(u32 size, s32 arg1);
+void *func_0014F490(u32 count, s32 size);
 s32 node_visit_tree(void *list, void *meta, void *callback, void *arg);
 void *scene_node_count(void *node, s32 *count);
 igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
@@ -1385,7 +1385,7 @@ extern "C" s32 texture_release(Texture *binding) {
 
 #ifdef NON_MATCHING
 extern "C" {
-igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 arg2);
+igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 swizzle);
 void func_001B3E20(igPsx2VisualContext *context, s32 handle, igClut *clut);
 }
 

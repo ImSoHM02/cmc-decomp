@@ -48,10 +48,10 @@ void battle_attack_states_reset(void);
 void battle_attack_face_actors(void);
 s32 func_0032C5C0(u16 id, s32);
 s32 battle_attack_side(Actor *actor, Actor *target);
-s32 func_0032DE20(s32 arg0);
+s32 func_0032DE20(s32 unused);
 void actor_remove(s32 slot);
 s32 ai_test_area_condition(BattleAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
-void snd_sound_play(s32 arg0, s32 arg1);
+void snd_sound_play(s32 sound, s32 volume);
 
 s32 script_op_nop_4410D0_114(void); s32 script_op_nop_4410D0_115(void); s32 script_op_nop_4410D0_116(void); s32 script_op_battle_sound_from_attacker(void);
 s32 script_op_goto_if_actor_card(void); s32 script_op_battle_sound_from_attacker_alt(void); s32 script_op_nop_4410D0_120(void); s32 script_op_nop_4410D0_121(void);

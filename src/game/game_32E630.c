@@ -108,7 +108,7 @@ extern "C" {
 extern s64 D_00493380;
 
 s64 __divdi3(s64 a, s64 b);
-void *func_0014F490(u32 size, s32 arg1);
+void *func_0014F490(u32 count, s32 size);
 void *ig_realloc(void *p, u32 size);
 void anim_stop_in_range(u32 start, u32 end);
 
@@ -181,17 +181,17 @@ void attrlist_add_material_mode(igAttrSet *node, IG_GFX_MATERIAL_COMPONENT mode)
 igLightStateAttr *stage_light_off_state(Light *light);
 extern Light **g_light_set; /* its first word: the light set's lights[0] */
 extern u8 D_00503280;
-igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2);
+igObject *anim_track_create_anim(AnimTrack *track, s32 hierarchy, s32 animation);
 igAnimationCombiner *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(igMemoryPool *pool);
-void func_001FDFB0(igAnimationCombiner *anim, s32 arg1);
-void func_001FF4A0(igAnimationCombiner *anim, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void func_001FDFB0(igAnimationCombiner *anim, s32 hierarchy);
+void func_001FF4A0(igAnimationCombiner *anim, s32 animation, s32 combineMode, s32 transitionMode, s32 status);
 igResult func_0015B640(igMemoryRefMetaField *field, igObject *object, u32 count, igMemoryPool *pool);
 extern igMemoryRefMetaField *D_00473B30;
 extern igMemoryRefMetaField *D_00473B38;
 void track_play_cues(Track *track);
 s32 snd_channel_play_scaled(u16 sound, s32 pan, s32 delay, f32 volume);
 void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed);
-void anim_start(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
+void anim_start(void *value, s32 offset, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
 
 
 }
@@ -684,18 +684,18 @@ void func_00331F30(AnimTrack *track) {
     func_001FECE0(track->holder->anim._ptr);
 }
 
-/* Builds the holder's animation combiner from `arg1`/`arg2`, reallocates the holder's two memory
+/* Builds the holder's animation combiner from `hierarchy` and `animation`, reallocates the holder's two memory
  * fields (0x24, 0x28) for the hierarchy's bone and joint counts and pauses the track (virtual
  * 0x28); returns the new combiner. */
 #ifdef NON_MATCHING
-igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2) {
+igObject *anim_track_create_anim(AnimTrack *track, s32 hierarchy, s32 animation) {
     igRef<igAnimationCombiner> anim(instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(0), igTakeReference());
     s32 boneCount;
     s32 jointCount;
     AnimHolder *holder;
 
-    func_001FDFB0(anim._ptr, arg1);
-    func_001FF4A0(anim._ptr, arg2, 0, 4, 1);
+    func_001FDFB0(anim._ptr, hierarchy);
+    func_001FF4A0(anim._ptr, animation, 0, 4, 1);
     holder = track->holder._ptr;
     holder->anim = anim;
     boneCount = holder->anim->_animHierarchy->getBoneCount();

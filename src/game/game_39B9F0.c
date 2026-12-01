@@ -112,7 +112,7 @@ void actor_set_card(Actor *actor, u16 id, s32 mode);
 s32 actor_element_variant_id(Actor *actor, u16 id);
 s32 script_op_set_attacker_card(void);
 s32 script_op_set_target_card(void);
-s32 battle_pick_side_script(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
+s32 battle_pick_side_script(u8 selector, void *a1, u8 *a2, u16 *a3, u16 *a4);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
 
 s32 battle_card_set_level(s32 index, s32, s32 level, u8 exp);
@@ -147,14 +147,14 @@ s32 script_op_cells_mark_solid(void); s32 script_op_pad_edit_points(void); s32 s
 s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 script_op_option_marks_text(void); s32 script_op_attack_test_menu(void);
 s32 script_op_lowest_actor_add_exp(void); s32 script_op_pad_edit_player(void);  
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
-s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
+s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 selector); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
 void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode); s32 stage_entry_stop(Stage *stage, s32 slot);
 igRef<igObject> board_actor_squares_create(s32 mode); void board_top_view_enter(void); void board_top_view_leave(void);
 HitArea *hit_area_build(HitArea *item, u8 id, u8 entrySlot, s16 value, u8 left, u8 top,
                        u8 right, u8 bottom, u16 cellId, u8 cellHeight);
 void *__nw__FUi(u32 size);
 void hit_area_delete(HitArea *item, s32 flags); HitAreaList *hit_area_list_delete(HitAreaList *list, s16 flags);
-void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, u8 *script); s32 rand_n(s32 range); extern u8 D_00493378;
+void hit_area_list_assign(HitAreaList *list, s32 id, u8 value, u8 *script); s32 rand_n(s32 range); extern u8 D_00493378;
 s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out); s32 hit_area_list_find_key(HitAreaList *list, u8 id, s32 *out); s32 hit_area_list_find_flagged(HitAreaList *list); void *func_003A5010(void *obj, s32 flags);
 s32 script_op_board_stage_entry_set(void); s32 script_op_board_stage_entry_switch(void); s32 script_op_marker_clip_show(void);
 
@@ -941,12 +941,12 @@ void func_0039FDD0(void) {
 
 /* Starts sub-script slot `sub` for `side` when it is idle: battle_pick_side_script picks the script; when it
  * finds none, or flag 0x474 is set, the side's battle object is removed instead. Returns 0. */
-s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2) {
+s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 selector) {
     if (sub->active != 0) {
         return 0;
     }
     sub->unk00 = -1;
-    sub->unk07 = arg2;
+    sub->unk07 = selector;
     sub->unk15 = 0;
     sub->unk13 = 0;
     sub->bits14.bit7 = 0;
@@ -965,7 +965,7 @@ s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2) {
         sub->unk04 = 0;
         sub->unk18 = 0;
         sub->unk0E = side;
-        sub->unk07 = arg2;
+        sub->unk07 = selector;
         sub->unk0F = 0;
         sub->unk10 = 0xFF;
         sub->unk11 = 0xFF;
@@ -1359,9 +1359,9 @@ extern "C" void hit_area_list_add(HitAreaList *list, u8 id, u8 entrySlot, s16 va
     }
 }
 
-/* Gives a free hit area with this id (no script yet) the value arg2 and the script: the only one,
+/* Gives a free hit area with this id (no script yet) the byte `value` (at 0x02) and the script: the only one,
  * or a random one when there are several (the generator first stepped D_00493378 times). */
-void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, u8 *script) {
+void hit_area_list_assign(HitAreaList *list, s32 id, u8 value, u8 *script) {
     HitArea *item;
     HitArea *p;
     s32 sel;
@@ -1379,7 +1379,7 @@ void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, u8 *script) {
         }
     }
     if (count == 1) {
-        item->unk02 = arg2;
+        item->unk02 = value;
         item->script = script;
     } else if (count > 1) {
         n = D_00493378;
@@ -1394,7 +1394,7 @@ void hit_area_list_assign(HitAreaList *list, s32 id, u8 arg2, u8 *script) {
             }
         }
         item = list->items[sel];
-        item->unk02 = arg2;
+        item->unk02 = value;
         item->script = script;
     }
 }

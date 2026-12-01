@@ -68,11 +68,11 @@ PlayerCharData *player_char_data_get(s32 index);
 CardModelFit *card_model_fit_get(s32 index);
 s32 battle_exp_level_scale(s32 index, u16 value);
 void actor_recalc_stats(Actor *actor);
-void actor_recalc_stats_mode(Actor *actor, s32 arg1);
+void actor_recalc_stats_mode(Actor *actor, s32 mode);
 s32 actor_element_bonus(Actor *actor, s32 id, s32 side, s32 scale);
-void actor_add_tile_bonus(Actor *actor, s32 arg1, s32 arg2);
-void actor_add_tile_bonus_mode(Actor *actor, s32 arg1, s32 arg2, s32 arg3);
-void actor_add_cell_bonus_at(Actor *actor, s32 arg1, u32 x, u32 z, s32 arg4);
+void actor_add_tile_bonus(Actor *actor, s32 id, s32 setElement);
+void actor_add_tile_bonus_mode(Actor *actor, s32 id, s32 setElement, s32 mode);
+void actor_add_cell_bonus_at(Actor *actor, s32 setElement, u32 x, u32 z, s32 mode);
 s32 actor_level_reached(Actor *actor);
 void actor_effect_start(Actor *actor, u16 a, u16 b, u16 c, u8 d, s32 e);
 void actor_effect_tick(Actor *actor);
@@ -315,12 +315,13 @@ s32 actor_element_bonus(Actor *actor, s32 id, s32 side, s32 scale) {
 }
 
 /* Adds the tile bonuses of actor_add_tile_bonus_mode with its last argument 0. */
-void actor_add_tile_bonus(Actor *actor, s32 arg1, s32 arg2) {
-    actor_add_tile_bonus_mode(actor, arg1, arg2, 0);
+void actor_add_tile_bonus(Actor *actor, s32 id, s32 setElement) {
+    actor_add_tile_bonus_mode(actor, id, setElement, 0);
 }
 
 /* Adds board tile bonuses (ten board_tile_side_bonus lookups) to the actor's stats 0x13E-0x168.
- * The roles of the second, third and last arguments are not read yet. */
+ * `id` is the tile id board_tile_side_bonus takes; with `setElement` 1 it may set the actor's
+ * element (0x136); `mode` non-zero skips clearing its eight local counters first. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_add_tile_bonus_mode);
 
 /* Two signed counts per entry, indexed by a card record's byte 7: D_00423AC0 holds the first of
@@ -335,8 +336,8 @@ extern UnkCardCount D_00423AC0[];
 extern UnkCardCount D_00423AC2[];
 }
 /* Adds the cell bonuses of actor_add_cell_bonus_at for the cell the actor stands on (its position / 10). */
-void actor_add_cell_bonus(Actor *actor, s32 arg1) {
-    actor_add_cell_bonus_at(actor, arg1, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f, 0);
+void actor_add_cell_bonus(Actor *actor, s32 setElement) {
+    actor_add_cell_bonus_at(actor, setElement, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f, 0);
 }
 
 /* Adds board cell bonuses (board_cell_side_value for cell x, z) to the actor's stats 0x13E-0x168. */

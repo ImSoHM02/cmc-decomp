@@ -27,7 +27,7 @@ extern u8 D_00424280[];
 extern s8 D_004215D0[];
 extern s8 D_004215F0[];
 void actor_set_card(Actor *actor, u16 id, s32 mode);
-void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
+void actor_add_tile_bonus(Actor *actor, u8 id, s32 setElement);
 void actor_effect_apply(Actor *actor);
 }
 extern "C" {
@@ -644,7 +644,7 @@ extern "C" {
 void *__ct__9ActorBaseFv(u8 *object);
 IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
-void actor_calc_base_stats(Actor *actor, s32 arg1);
+void actor_calc_base_stats(Actor *actor, s32 infoBit3);
 s32 actor_level_reached(Actor *actor);
 }
 /* Writes 0 and the card record when actor g_board_marker.selectedActor crosses a level threshold at the next level

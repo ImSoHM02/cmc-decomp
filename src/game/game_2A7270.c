@@ -242,14 +242,14 @@ extern s32 D_004864E0;
 void func_001DA430(f32 radians);
 void func_001DA850(f32 radians);
 void func_001DAA00(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far);
-void func_001DBAC0(s32 arg0, s32 arg1);
+void func_001DBAC0(s32 q, s32 m);
 void *sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
 igObjectRef *ref_assign(igObjectRef *slot, igObject *object);
 void scene_sprite_delete(Scene *big, s32 which);
 void trackball_normalize_quat(void *, igVec4f *v);
 void *func_002A8DD0(void *object);
-void func_002A8D60(s32 arg0, s32 arg1);
+void func_002A8D60(s32 m, s32 q);
 void math_sin_deg(f32 degrees);
 void math_cos_deg(f32 degrees);
 igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z);
@@ -281,18 +281,18 @@ void app_on_reshape(s32, s32 width, s32 height) {
 
 /* Key-down callback: Esc (27) sets the quit flag g_app_quit; every key then sets the pad bits
  * mapped to it (pad_key_down). */
-void app_on_key_down(s32 arg0, s32 key) {
+void app_on_key_down(s32 bit, s32 key) {
     switch (key) {
     case 27:
         g_app_quit = 1;
         break;
     }
-    pad_key_down(arg0, key);
+    pad_key_down(bit, key);
 }
 
 /* Key-up callback: clears the pad bits mapped to the key (pad_key_up). */
-void app_on_key_up(s32 arg0, s32 key) {
-    pad_key_up(arg0, key);
+void app_on_key_up(s32 mask, s32 key) {
+    pad_key_up(mask, key);
 }
 
 /* Pointer-press callback: button 0 starts a trackball drag, button 1 a vertical drag that turns
@@ -355,7 +355,7 @@ static inline void scaleEvent(UnkEvent *event) {
 
 /* Pointer moved: drags the cursor (mode 0 press) or turns g_view_input's value at 0x5C by the
  * vertical movement (mode 1). */
-extern "C" void app_on_mouse_move(s32 arg0, UnkEvent *event) {
+extern "C" void app_on_mouse_move(s32 unused, UnkEvent *event) {
     s32 x = event->x;
     s32 y = event->y;
     ViewInput *mgr;
@@ -600,8 +600,8 @@ extern "C" igMatrix44f *func_002A8D30(igMatrix44f *dst, const igMatrix44f *src) 
 
 /* Calls func_001DBAC0 with its two arguments swapped (a quaternion to matrix conversion, by its
  * proposed name). */
-void func_002A8D60(s32 arg0, s32 arg1) {
-    func_001DBAC0(arg1, arg0);
+void func_002A8D60(s32 m, s32 q) {
+    func_001DBAC0(q, m);
 }
 
 void math_sin_deg(f32 degrees) {
@@ -1111,7 +1111,7 @@ s32 fogset_detach_node(void *ref, igNode *node);
  * *out's contents, or makes it *out, then takes the set out from under them again.
  * game_draw_frame calls it for sets 0-9 and for set 10, each when its bit of unkF4 is set, with
  * attrSets[i] and attrs[i] and one display list for the frame. */
-extern "C" void attr_set_cull_to_display_list(void *arg0, UnkListNode2A *node, igCommonTraversal *traversal,
+extern "C" void attr_set_cull_to_display_list(void *unused, UnkListNode2A *node, igCommonTraversal *traversal,
                               const igMatrix44f *viewMat, igDisplayListAttr **out) {
     igNode *root;
     igDisplayListAttr *list;

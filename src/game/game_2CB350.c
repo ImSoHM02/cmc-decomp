@@ -74,7 +74,7 @@ void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 u16 func_0032C5C0(u16 id, s32);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 void board_attack_range_update(u8 index, s32 mode);
-igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 arg2, s32 arg3, u32 blendFlags, f32 heightOffset);
+igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
 void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 mode);
 s32 xform_is_animating(CamNode *node);
 void entry_chain_resume(StageEntry *entry);
@@ -1214,10 +1214,10 @@ s32 script_op_actor_state(void) {
     s32 y;
     s32 z;
     s32 w;
-    s32 arg3;
+    s32 rangeEnd;
     Actor *actor;
     s32 x;
-    s32 arg4;
+    s32 mode;
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 mask;
 
@@ -1225,13 +1225,13 @@ s32 script_op_actor_state(void) {
     mask = op[4];
     state = op[1];
     sub = op[2];
-    arg4 = op[3];
+    mode = op[3];
     x = 0;
     g_script_data.pos += 5;
     z = 0;
     y = -1;
     w = y;
-    arg3 = 0;
+    rangeEnd = 0;
     if (mask & 1) {
         u8 *p = g_script_data.code + g_script_data.pos;
 
@@ -1257,7 +1257,7 @@ s32 script_op_actor_state(void) {
         g_script_data.pos += 2;
     }
     if (mask & 0x10) {
-        arg3 = g_script_data.code[g_script_data.pos];
+        rangeEnd = g_script_data.code[g_script_data.pos];
         g_script_data.pos += 1;
     }
     if (y != -1 && w == -1) {
@@ -1294,7 +1294,7 @@ s32 script_op_actor_state(void) {
         battle_fit_target_model();
     }
     if (actor->flags & 1) {
-        actor_play_clip_object(actor, state, sub, arg3, arg4, x, y, z, w);
+        actor_play_clip_object(actor, state, sub, rangeEnd, mode, x, y, z, w);
     }
     return 1;
 }

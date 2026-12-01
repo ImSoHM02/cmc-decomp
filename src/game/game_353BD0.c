@@ -40,7 +40,7 @@ extern u16 g_ai_weight_attack;
 extern u16 g_ai_weight_walk;
 extern u16 g_ai_weight_effect;
 void actor_set_card(Actor *actor, s32 id, s32 mode);
-void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
+void actor_add_tile_bonus(Actor *actor, u8 id, s32 setElement);
 void actor_effect_apply(Actor *actor);
 s32 script_op_current_actor_stat_diff(MsgBuf *pkt);
 s32 script_op_target_stat_diff(MsgBuf *pkt);

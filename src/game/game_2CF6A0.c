@@ -41,7 +41,7 @@ void actor_clip_release(Actor *actor, u8 slot);
 void actor_set_current(void);
 void func_0032E6B0(u8 code);
 u8 func_0032E6C0(u8 code);
-void entry_chain_set_speed(s32 handle, u8 arg1, f32 value);
+void entry_chain_set_speed(s32 handle, u8 unused, f32 value);
 s32 actor_stage_entry(Actor *actor);
 void func_0032E430(Actor *actor);
 s32 track_passing_frame(void *anim, u8 time, f32 frame);

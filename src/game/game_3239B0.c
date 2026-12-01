@@ -115,7 +115,7 @@ extern igMetaField *D_0046EF40;
 
 f32 acosf(f32 x);
 void anim_stop_in_range(void *start, void *end);
-void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
+void anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
 void effect_update(Effect *effect);
 void xform_turn_to_angles(void *pose, igVec4f *angles, s32 time, s32 mode);
 void *xform_move_to(void *pose, igVec4f *pos, s32 time, s32 mode);
@@ -166,7 +166,7 @@ void cell_pos_from_world(CellPos *pos, f32 x, f32 z);
 s32 board_cell_index(s32 x, s32 z);
 void board_marker_move_to_cell(BoardMarker *marker, u16 x, u16 z);
 void board_marker_reset(void);
-void board_marker_set_mode(s32 arg0);
+void board_marker_set_mode(s32 value);
 void effect_list_clear(void *p);
 Effect *effect_delete(Effect *effect, s32 flags);
 void effect_list_remove_slot(EffectList *list, s32 index);
@@ -980,8 +980,8 @@ void board_marker_reset(void) {
 
 /* Sets the marker's mode (script_op_board_cam_next_view): 1 settles it on the cell under its position at
  * that cell's height and sets flag bit 0; 2 clears bit 0; any other mode clears bits 0-2. */
-void board_marker_set_mode(s32 arg0) {
-    s32 mode = (u8)arg0;
+void board_marker_set_mode(s32 value) {
+    s32 mode = (u8)value;
     if (g_board_marker.entries[0]) {
         if (mode == 1) {
             if (!(g_board_marker.flags & 1)) {

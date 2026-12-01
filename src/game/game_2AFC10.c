@@ -278,7 +278,7 @@ extern "C" void xform_mirror_y(XformVecs *obj, s32 flip) {
 
 extern "C" {
 void anim_stop_in_range(void *value, void *anim);
-void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, u32 mode, f32 time);
+void *anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, u16 count, u32 mode, f32 time);
 void anim_node_set_callback(void *anim, void (*callback)(void *, XformFloats *), void *arg);
 }
 

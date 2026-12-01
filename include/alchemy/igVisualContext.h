@@ -142,8 +142,8 @@ public:
     virtual void getSceneAmbient(igVec4f& color) = 0; /* 0x1C4 getSceneAmbient: copies out the colour 0x1C0 stores */ /* hand */
     virtual void setTexEnable(int unitID, bool enabled) = 0; /* 0x1C8 setTexEnable (hand): texturing on or off for unit unitID, stored in igPsx2VisualContext::_texEnable */ /* hand */
     virtual bool getTexEnable(int unitID) = 0; /* 0x1CC getTexEnable (hand): _texEnable of unit unitID */ /* hand */
-    virtual int vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5) = 0; /* 0x1D0 pure (0 in the vtable) */ /* hand */
-    virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4) = 0; /* 0x1D4 returns a handle */ /* hand */
+    virtual int vfunc1D0(unsigned int width, unsigned int height, int format, int kind, int flags, int count) = 0; /* 0x1D0 pure (0 in the vtable) */ /* hand */
+    virtual int createTexture(unsigned int width, unsigned int height, int format, int kind, int flags) = 0; /* 0x1D4 returns a handle */ /* hand */
     virtual void vfunc1D8() = 0; /* 0x1D8 placeholder, pure (0 in the vtable); empty on the PS2, no callers */ /* hand */
     virtual void vfunc1DC() = 0; /* 0x1DC placeholder, pure (0 in the vtable); empty on the PS2, no callers */ /* hand */
     virtual bool setTextureChannelBits(int texture, int red, int green, int blue, int alpha) = 0; /* 0x1E0 setTextureChannelBits: a texture slot's red, green, blue and alpha bit counts, which pick its pixel format; false for an unknown layout, pure (0 in the vtable) */ /* hand */
@@ -194,7 +194,7 @@ public:
     virtual int getStencilReadMask() = 0; /* 0x294 getStencilReadMask: -1 on the PS2 */ /* hand */
     virtual void setStencilWriteMask(unsigned int writeMask) = 0; /* 0x298 setStencilWriteMask: igStencilFunctionAttr's _writeMask, ignored on the PS2; pure (0 in the vtable) */ /* hand */
     virtual int getStencilWriteMask() = 0; /* 0x29C getStencilWriteMask: -1 on the PS2 */ /* hand */
-    virtual int vfunc2A0(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8) = 0; /* 0x2A0 pure (0 in the vtable) */ /* hand */
+    virtual int vfunc2A0(int bufferIndex, int textureIndex, int bufferX, int bufferY, int width, int height, int textureX, int textureY) = 0; /* 0x2A0 pure (0 in the vtable) */ /* hand */
     virtual void vfunc2A4(int index, igImage* image, int c, int d, int width, int height) = 0; /* 0x2A4 reads render buffer index into image */ /* hand */
     virtual bool vfunc2A8() = 0; /* 0x2A8 pure (0 in the vtable); hand: return type from the override */ /* hand */
     virtual void vfunc2AC() = 0; /* 0x2AC pure (0 in the vtable); void, no arguments (hand) */ /* hand */

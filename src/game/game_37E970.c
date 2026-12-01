@@ -49,7 +49,7 @@ extern igMatrix44f D_004FE880;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
 s32 actor_build_remap(StageEntry *entry, UnkTime37 *time, s32 count);
-void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
+void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix);
 }
 extern u8 *g_shop_card_list;
 extern s32 g_script_file_request;
@@ -872,12 +872,12 @@ extern Pad *D_00486820;
 extern u8 g_current_actor;
 extern u16 D_00504138;
 void anim_stop_in_range(void *start, void *end);
-void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, s32 mode, f32 time);
-s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time);
+void anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, s32 count, s32 mode, f32 time);
+s32 anim_update_in_range(void *start, void *end, s32 base, f32 time);
 s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_show(BattleObj *obj, s32 on);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 time, s32 mode);
-void script_op_points_panel(MsgBuf *text, MsgBuf *text2, s32 arg2);
+void script_op_points_panel(MsgBuf *text, MsgBuf *text2, s32 unused);
 }
 
 static inline void UnkPanel_close(BattleObj *obj) {
@@ -1307,9 +1307,9 @@ s32 script_op_script_file_load(void) {
 }
 
 extern "C" {
-void *func_0014F490(u32 size, s32 arg1);
+void *func_0014F490(u32 count, s32 size);
 u8 *file_load_take(s32 handle);
-s32 actor_clip_load_step(Actor *actor, s32 kind, s32 *key, u8 *data, s32 index, s32 arg5);
+s32 actor_clip_load_step(Actor *actor, s32 kind, s32 *key, u8 *data, s32 index, s32 withFlags);
 extern Actor D_00502FF0;
 extern u8 *D_00504150;
 extern void *g_script_file_copy;
@@ -1527,7 +1527,7 @@ s32 script_op_jump_if_first_player_turn(void) {
 }
 
 extern "C" {
-void *func_0014F490(u32 size, s32 arg1);
+void *func_0014F490(u32 count, s32 size);
 s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
 u8 *file_load_take(s32 handle);
 extern Actor D_00502FF0;

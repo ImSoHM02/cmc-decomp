@@ -171,8 +171,8 @@ public:
     virtual void getSceneAmbient(igVec4f& color); /* 0x1C4 */ /* hand */
     virtual void setTexEnable(int unitID, bool enabled); /* 0x1C8 */ /* hand */
     virtual bool getTexEnable(int unitID); /* 0x1CC */ /* hand */
-    virtual int vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5); /* 0x1D0 */ /* hand (func_001C30F0) */
-    virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4); /* 0x1D4 returns a handle */ /* hand */
+    virtual int vfunc1D0(unsigned int width, unsigned int height, int format, int kind, int flags, int count); /* 0x1D0 */ /* hand (func_001C30F0) */
+    virtual int createTexture(unsigned int width, unsigned int height, int format, int kind, int flags); /* 0x1D4 returns a handle */ /* hand */
     virtual void vfunc1D8(); /* 0x1D8 placeholder, signature unknown */
     virtual void vfunc1DC(); /* 0x1DC placeholder, signature unknown */
     virtual bool setTextureChannelBits(int texture, int red, int green, int blue, int alpha); /* 0x1E0 channel bits to entry words 0x74..0x80, format to 0x70 */ /* hand */
@@ -221,7 +221,7 @@ public:
     virtual int getStencilReadMask(); /* 0x294 override; signature from igVisualContext */ /* hand */
     virtual void setStencilWriteMask(unsigned int writeMask); /* 0x298 */ /* hand */
     virtual int getStencilWriteMask(); /* 0x29C override; signature from igVisualContext */ /* hand */
-    virtual int vfunc2A0(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8); /* 0x2A0 arg1 indexes the 0x364 list, arg2 the 0x144 list; arg3..arg8 go to func_0025DA80/E280/E640 by the entry's kind; returns 1 */ /* hand */
+    virtual int vfunc2A0(int bufferIndex, int textureIndex, int bufferX, int bufferY, int width, int height, int textureX, int textureY); /* 0x2A0 bufferIndex indexes the 0x364 list, textureIndex the 0x144 list; the rest go to func_0025DA80/E280/E640 by the entry's kind; returns 1 */ /* hand */
     virtual void vfunc2A4(int index, igImage* image, int c, int d, int width, int height); /* 0x2A4 reads render buffer index into image (func_001B2DE0) */ /* hand */
     virtual bool vfunc2A8(); /* 0x2A8 hand: returns true; ticks the node list at 0x610 */
     virtual void vfunc2AC(); /* 0x2AC per-frame timer step (_timer 0x5C as a float), then flushes the finished buffer nodes from 0x610 */ /* hand */

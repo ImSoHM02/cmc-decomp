@@ -99,9 +99,20 @@ fi
 python tools/download_tools.py --only venv | tail -1 || fail "venv"
 [[ -x build/tools-shared/venv/Scripts/python.exe || -x build/tools-shared/venv/bin/python ]] || fail "no venv"
 took venv
-# Compilers the main checkout doesn't have yet (patched and ported builds are made locally).
+# Compilers: every version folder of the main checkout the lane lacks is copied (the tools step
+# copies mwcps2 whole only when the lane has none). download_tools.py then installs what is still
+# missing or unmarked, taking archives and the licence stub from the main checkout's downloads/
+# first, so it reaches the network only for an archive neither checkout has.
 t0=$(date +%s)
-python tools/download_tools.py --only mwcps2 | tail -1 || fail "compilers"
+for s in "$MAIN"/build/tools-shared/mwcps2/*/; do
+    v=$(basename "$s")
+    if [[ ! -e "build/tools-shared/mwcps2/$v" ]]; then
+        cp -r "$s" "build/tools-shared/mwcps2/$v" || fail "copying mwcps2/$v"
+        echo "   mwcps2/$v: copied from the main checkout"
+    fi
+done
+python tools/download_tools.py --only mwcps2 --cache "$MAIN/build/tools-shared/downloads" | tail -1 \
+    || fail "compilers"
 took compilers
 
 # 4. Reuse the main checkout's split and objects where the sources are the same

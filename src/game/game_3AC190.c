@@ -160,7 +160,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_move_stage_id_along_l
 /* NonMatching: the cell height index (the game divides z by 10 before x, mult z by the width) and one loop scheduling swap; see docs/hard-functions.md */
 extern "C" {
 extern u8 g_current_actor;
-void board_effect_range_show(u8 index, s32 arg1);
+void board_effect_range_show(u8 index, s32 mode);
 s32 rand_n(s32 range);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u16 special_id_get(u16 id);
@@ -1204,19 +1204,20 @@ typedef struct UnkGeomVisit {
     /* 0x0C */ s32 unk0C;
     /* 0x10 */ char pad10[0x40];
 } UnkGeomVisit;
-extern "C" s32 ray_probe_test_geometry(s32 arg0, s32 node, UnkGeomVisit *ctx);
-/* Runs ray_probe_test_geometry over node with a context whose word 0xC is arg1; returns node. */
-extern "C" s32 func_003B0DD0(s32 node, s32 arg1) {
+extern "C" s32 ray_probe_test_geometry(s32 unused, s32 node, UnkGeomVisit *ctx);
+/* Runs ray_probe_test_geometry over node with a context whose word 0xC is `matrix` (the visit
+ * callback's matrix argument); returns node. */
+extern "C" s32 func_003B0DD0(s32 node, s32 matrix) {
     UnkGeomVisit ctx;
-    ctx.unk0C = arg1;
+    ctx.unk0C = matrix;
     ray_probe_test_geometry(0, node, &ctx);
     return node;
 }
 
 /* Casts the ray probe g_ray_probe from origin along direction through node
  * (node_visit_tree_with_matrix), copies the probe's direction back and returns its hit byte. */
-extern "C" u8 ray_probe_cast(igVec3f *origin, igVec3f *direction, igNode *node, f32 arg4,
-                             s32 (*arg3)(igNode *, igMatrix44f *, s32)) {
+extern "C" u8 ray_probe_cast(igVec3f *origin, igVec3f *direction, igNode *node, f32 radius,
+                             s32 (*visit)(igNode *, igMatrix44f *, s32)) {
     if (node != NULL) {
         igNewRef<igAABox> box(NULL);
         igVec3f *unit;
@@ -1237,9 +1238,9 @@ extern "C" u8 ray_probe_cast(igVec3f *origin, igVec3f *direction, igNode *node, 
         unit->x *= inv;
         unit->y *= inv;
         unit->z *= inv;
-        g_ray_probe->unk4C = arg4;
+        g_ray_probe->unk4C = radius;
         igMatrix44f world(matrix);
-        node_visit_tree_with_matrix(node, NULL, arg3, &world, 0);
+        node_visit_tree_with_matrix(node, NULL, visit, &world, 0);
         *direction = g_ray_probe->direction;
     }
     return g_ray_probe->hit;

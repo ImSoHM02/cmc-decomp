@@ -70,7 +70,7 @@ void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);
 void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 mode);
 void func_00377CB0(Actor *actor);
-s32 file_queue_alloc_buffer(s32 handle, s32 mask, s32 arg2);
+s32 file_queue_alloc_buffer(s32 queue, s32 size, s32 pool);
 
 }
 
@@ -761,7 +761,7 @@ extern "C" Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s16 flags) {
     return mgr;
 }
 
-extern "C" s32 anim2d_texture_bytes(struct Anim2D *item, s32 arg1);
+extern "C" s32 anim2d_texture_bytes(struct Anim2D *item, s32 mode);
 extern "C" void scene_list_push(void *renderer, s32 layer, void *node);
 extern "C" s32 clip_tick(Clip *clip, s32);
 extern "C" void *g_scene;
@@ -780,20 +780,20 @@ extern "C" s32 anim2d_mgr_texture_bytes(Anim2DMgr *mgr) {
 }
 
 extern "C" void anim2d_copy(Anim2D *item, Anim2D *src);
-extern "C" void anim2d_load(Anim2D *item, s32 arg, u32 *id);
+extern "C" void anim2d_load(Anim2D *item, s32 data, u32 *id);
 extern "C" void anim2d_mgr_alloc(Anim2DMgr *mgr, s32 i);
 extern "C" s32 anim2d_mgr_find_id(Anim2DMgr *mgr, u32 id);
 
 /* Creates item `handle` (anim2d_mgr_alloc) for data id *id: a copy of the item that already has
  * it (anim2d_copy), else loaded fresh (anim2d_load). */
-extern "C" void anim2d_mgr_load(Anim2DMgr *mgr, s32 handle, u32 *id, s32 arg3) {
+extern "C" void anim2d_mgr_load(Anim2DMgr *mgr, s32 handle, u32 *id, s32 data) {
     s32 i;
 
     anim2d_mgr_alloc(mgr, handle);
     anim2d_release(mgr->items[handle]);
     i = anim2d_mgr_find_id(mgr, *id);
     if (i < 0) {
-        anim2d_load(mgr->items[handle], arg3, id);
+        anim2d_load(mgr->items[handle], data, id);
     } else {
         anim2d_copy(mgr->items[handle], mgr->items[i]);
     }

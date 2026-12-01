@@ -214,14 +214,14 @@ extern void *g_effect_list;
 extern void *_Meta__9igAttrSet;
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data);
-s32 stage_entry_create_part(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index);
+s32 stage_entry_create_part(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 unused, s32 *index);
 void clip_set_flags(Clip *clip, u32 flags);
 s32 clip_get_wait(Clip *clip);
 Clip *stage_get_clip(Stage *stage, s32 index);
 s32 stage_entry_clip(StageEntry *entry);
 StageEntry *stage_entry_next(StageEntry *entry);
 StageEntry *stage_entry_get_next(StageEntry *entry);
-void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
+void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix);
 igRef<igActor> func_002AE880(RefArray *array);
 s32 func_002AE8B0(StageEntry *entry, s32 data);
 void func_00161B00(void *list, igAnimationModifier *node);
@@ -1220,7 +1220,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_create_parts);
 /* Creates the entry for part `*index` of a packed clip set (see stage_entry_create_parts) and advances
  * `*index`; returns its slot, or -1. */
 #ifdef NON_MATCHING
-s32 stage_entry_create_part(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index) {
+s32 stage_entry_create_part(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 unused, s32 *index) {
     u8 mid = (id >> 16) & 0xFF;
     u32 lo = id & 0xFFFF;
     u8 *start;
@@ -1395,10 +1395,10 @@ s32 stage_clips_loading(Stage *stage) {
     return 0;
 }
 
-/* Gives the entry its node and object (made on first use) and passes `arg2` to the object
+/* Gives the entry its node and object (made on first use) and passes `matrix` to the object
  * (virtual 0x8C). */
 #ifdef NON_MATCHING
-void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix) {
+void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix) {
     igAnimationModifier *node;
     igTransform *object;
     s32 value;
@@ -1413,7 +1413,7 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
         }
         entry->object._ptr = ig_transform_instantiate_from_pool(0);
         object = entry->object;
-        value = actor_remap_index(entry, arg1);
+        value = actor_remap_index(entry, index);
         node = entry->node;
         node->_boneIndex = value;
         node->_transform = object;

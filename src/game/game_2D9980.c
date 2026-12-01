@@ -87,7 +87,7 @@ void effect_list_show(void *a, u16 b, s32 c);
 void effect_list_set_value(void *a, u16 b, f32 c);
 void anim_stop_in_range(Actor *actor, f32 *y);
 s32 anim_update_in_range(Actor *actor, f32 *y, s32 c, f32 d);
-void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+void anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void actor_fade_alpha(Actor *actor, s32 b, s32 c, s32 d, s32 e);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void xform_scale_to(void *a, void *b, s32 c, s32 d);
@@ -121,7 +121,7 @@ extern const UnkTime2D9 D_004158B8;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *m, igVec3f *scale);
 s32 actor_build_remap(StageEntry *entry, UnkTime2D9 *time, s32 count);
-void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
+void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix);
 }
 extern "C" {
 void board_cell_nearest_free(u8 *x, u8 *z);

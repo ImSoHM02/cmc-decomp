@@ -598,13 +598,13 @@ extern u16 D_00486652;
 extern u8 g_tile_side_value[][8];
 s32 board_cell_tile_at(void *board, u16 x, u16 y);
 void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
-void script_op_cell_side_values(MsgBuf *a, MsgBuf *b, s32 arg2);
+void script_op_cell_side_values(MsgBuf *a, MsgBuf *b, s32 unused);
 }
 
 extern "C" {
 extern s32 D_0049BAF8;
 extern u8 g_tile_side_bonus[][8];
-void script_op_tile_side_bonuses(MsgBuf *a, MsgBuf *b, s32 arg2);
+void script_op_tile_side_bonuses(MsgBuf *a, MsgBuf *b, s32 unused);
 }
 #ifdef NON_MATCHING
 /* Battle opcode (step g_script_data.step), a debug editor of g_tile_side_bonus, the twin of

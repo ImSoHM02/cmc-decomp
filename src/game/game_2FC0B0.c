@@ -47,7 +47,7 @@ void light_set_alpha(s32 index, s32 alpha, s32 frames, s32 packed);
 void light_set_blend(s32 index, u32 bits);
 void light_set_list(s32 index, u32 value, s32 frames, s32 count);
 void light_set_pass(s32 index, s32 value);
-void scene_sprite_create(void *scene, s32 w, s32 h, s32 arg3);
+void scene_sprite_create(void *scene, s32 w, s32 h, s32 index);
 void scene_sprite_delete(void *scene, s32 which);
 void xform_scale_to(void *pose, igVec4f *scale, s32 time, s32 mode);
 void xform_turn_to_angles(void *pose, igVec4f *angles, s32 time, s32 mode);
@@ -95,7 +95,7 @@ s32 snd_channel_play_scaled(s32 sound, f32 volume, u8 pan, u16 delay);
 void snd_buffer_free(void);
 void snd_buffer_alloc(void);
 
-s32 snd_load_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+s32 snd_load_queue_add(s32 state, s32 dst, s32 src, s32 word14, s32 size, s32 word20);
 
 void snd_effect_on(void);
 void snd_effect_off(void);
@@ -666,18 +666,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_load_queue_update);
 
 /* Adds a load to the first free one of the eight load slots of g_snd (word 0 non-zero marks a
  * used slot) and counts it in g_snd_load_count. Returns 1, or 0 when eight are queued. */
-s32 snd_load_queue_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+s32 snd_load_queue_add(s32 state, s32 dst, s32 src, s32 word14, s32 size, s32 word20) {
     if (g_snd_load_count < 8) {
         s32 i;
         for (i = 0; i < 8; i++) {
             if (g_snd.loads[i].unk00 == 0) {
-                g_snd.loads[i].unk00 = arg0;
-                g_snd.loads[i].unk04 = arg4;
+                g_snd.loads[i].unk00 = state;
+                g_snd.loads[i].unk04 = size;
                 g_snd.loads[i].unk08 = 0;
-                g_snd.loads[i].unk0C = arg2;
-                g_snd.loads[i].unk10 = arg1;
-                g_snd.loads[i].unk14 = arg3;
-                g_snd.loads[i].unk20 = arg5;
+                g_snd.loads[i].unk0C = src;
+                g_snd.loads[i].unk10 = dst;
+                g_snd.loads[i].unk14 = word14;
+                g_snd.loads[i].unk20 = word20;
                 g_snd_load_count += 1;
                 break;
             }
