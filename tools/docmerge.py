@@ -67,8 +67,19 @@ def first_cell(line):
     return line.strip().strip("|").split(" | ")[0].strip() if ROW.match(line) else ""
 
 
+WORDS = {}
+
+
+def words(s):
+    w = WORDS.get(s)
+    if w is None:
+        w = WORDS[s] = [x for x in TOKEN.findall(s) if not x.isspace()]
+    return w
+
+
 def ratio(a, b):
-    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    """Similarity of two lines over their words (characters are too slow on long bullets)."""
+    sm = difflib.SequenceMatcher(None, words(a), words(b))
     if sm.real_quick_ratio() < 0.3 or sm.quick_ratio() < 0.3:
         return 0.0
     return sm.ratio()
@@ -381,6 +392,7 @@ def check(B, O, T, M):
     inv = {s: {j: i for i, j in pb[s].items()} for s in pb}
     pm = {"o": pair(O, M), "t": pair(T, M), "b": pair(B, M)}
     sides = {"o": O, "t": T}
+    mset = set(M)
     combos = set()
     for i in range(len(B)):
         jo, jt = pb["o"].get(i), pb["t"].get(i)
@@ -388,6 +400,9 @@ def check(B, O, T, M):
             line = merge_line(B[i], O[jo], T[jt])
             if line is not None:
                 combos.add(line)
+            if O[jo] != T[jt] and B[i] not in (O[jo], T[jt]) and line not in (O[jo], T[jt]) \
+                    and O[jo] in mset and T[jt] in mset:
+                found.append("both versions kept: " + T[jt][:110])
     for s, other in (("o", "t"), ("t", "o")):
         S = sides[s]
         name = "ours" if s == "o" else "theirs"
@@ -399,6 +414,8 @@ def check(B, O, T, M):
                 continue
             mj = pm[s].get(j)
             what = "added" if i is None else "changed"
+            if i is not None and pb[other].get(i) is None:
+                what = "changed (removed by %s)" % ("theirs" if s == "o" else "ours")
             if mj is None:
                 found.append("lost: %s %s %s" % (name, what, l[:110]))
                 continue
@@ -407,15 +424,16 @@ def check(B, O, T, M):
             x = pb[other].get(i) if i is not None else None
             if x is not None and M[mj] == sides[other][x]:
                 found.append("lost: %s's change to %s" % (name, l[:110]))
+    # A base line a side removed or rewrote that is still in the merge, word for word.
+    sets = {"ours": set(O), "theirs": set(T)}
     for i, l in enumerate(B):
-        if kind(l) == "blank":
+        if kind(l) in ("blank", "sep") or l not in mset:
             continue
-        jo, jt = pb["o"].get(i), pb["t"].get(i)
-        for s, j, gone in (("ours", jo, jt), ("theirs", jt, jo)):
-            if j is not None and gone is None and sides["o" if s == "ours" else "t"][j] == l \
-                    and l in M and i in pm["b"]:
-                found.append("kept: removed by %s, unchanged by %s: %s"
-                             % ("theirs" if s == "ours" else "ours", s, l[:110]))
+        for s, other in (("ours", "theirs"), ("theirs", "ours")):
+            if l not in sets[s]:
+                how = "removed" if pb[s[0]].get(i) is None else "changed"
+                found.append("kept: %s by %s, still in the merge: %s" % (how, s, l[:110]))
+                break
     count = {}
     for name, L in (("b", B), ("o", O), ("t", T), ("m", M)):
         for l in L:
@@ -558,7 +576,7 @@ def selftest():
     t = table(("func_A", "open"), ("func_B", "kind: slot"))
     bad = table(("actor_init", "open"), ("func_A", "open"), ("func_B", "open"), ("func_C", "open"), ("func_C", "open"))
     probs = check(*(split(x)[0] for x in (b, o, t, bad)))
-    for want in ("lost: theirs's change", "kept: removed by theirs", "duplicated: `func_C`"):
+    for want in ("lost: theirs's change", "kept: removed by theirs", "kept: changed by theirs", "duplicated: `func_C`"):
         if not any(p.startswith(want) for p in probs):
             fails.append("check misses %r in %s" % (want, probs))
 
