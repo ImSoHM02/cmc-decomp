@@ -1267,7 +1267,60 @@ void pad_key_up(s32 mask, s32 key) {
  * for stick 0 or 0x136/0x137 for the other. With bit 3 of the Pads flags (D_00486804) the mapping
  * is straight; without it a dead zone of 64 around the centre is cut out and the rest doubled.
  * The vertical axis is inverted. */
+#ifdef NON_MATCHING
+extern "C" void pads_store_stick(s32 ctx, UnkSlotOwner *device, u16 stick, f32 x, f32 y) {
+    Pad *pad;
+    s32 px;
+    s32 py;
+
+    app_on_stick(ctx, (UnkStickDevice *)device, stick, x, y);
+    pad = &g_pads.pads[device->unk78()];
+    if (g_pads.flags & 8) {
+        px = 128.0f * (1.0f + x);
+        py = 128.0f * (1.0f - y);
+    } else {
+        px = 128.0f * x;
+        py = -128.0f * y;
+        if (px < -64) {
+            px = (px + 64) * 128 / 64;
+        } else if (px > 64) {
+            px = (px - 64) * 128 / 64;
+        } else {
+            px = 0;
+        }
+        if (py < -64) {
+            py = (py + 64) * 128 / 64;
+        } else if (py > 64) {
+            py = (py - 64) * 128 / 64;
+        } else {
+            py = 0;
+        }
+        px += 128;
+        py += 128;
+    }
+    if (px < 0) {
+        px = 0;
+    }
+    if (py < 0) {
+        py = 0;
+    }
+    if (px > 255) {
+        px = 255;
+    }
+    if (py > 255) {
+        py = 255;
+    }
+    if (stick == 0) {
+        pad->sticks[0][0] = px;
+        pad->sticks[0][1] = py;
+    } else {
+        pad->sticks[1][0] = px;
+        pad->sticks[1][1] = py;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pads_store_stick);
+#endif
 
 #ifdef NON_MATCHING
 /* Sets bit (below 16) in the unk110 mask of obj's g_pads entry. */
