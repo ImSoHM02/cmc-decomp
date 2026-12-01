@@ -25,7 +25,7 @@ The functions that other units call, most callers first (the first 15 of 46). Fu
 | [`stage_entry_create_parts`](#stage_entry_create_parts) | 4 (game_2C3500, game_3239B0, game_37E970) | Creates one entry per part of a packed clip set: `data` holds pairs of little-endian offsets (start and end of each part, relative to the pair), ended by a zero end; without data, one entry per ... |
 | [`entry_set_object_matrix`](#entry_set_object_matrix) | 4 (game_2D9980, game_37E970, game_3B1960) | Gives the entry its node and object (made on first use) and passes `matrix` to the object (virtual 0x8C). |
 | [`stage_entry_create_short`](#stage_entry_create_short) | 3 (game_2C3500, game_2D2310, game_2D9980) | The same body as stage_entry_create without its three unused arguments: creates an entry in `slot` (or the first free slot from 16) with a clip for `owner`; returns the slot, or -1. |
-| [`game_objects_create`](#game_objects_create) | 2 (game_2A7270) | The game's object creation at boot: the stage, the camera slots and the object at g_light_set. |
+| [`game_objects_create`](#game_objects_create) | 2 (game_2A7270) | The game's object creation at boot: the stage, the camera slots and the stage light set g_light_set. |
 | [`stage_start_clip_data`](#stage_start_clip_data) | 2 (game_3239B0, game_3654B0) | stage_start_clip for a clip given as data and size (stage_entry_create_data): reuses the owner's free clip unless flags has 0x8000000, else takes the first unused clip and queues its load; returns ... |
 | [`stage_entry_create_list`](#stage_entry_create_list) | 2 (game_2E7D50) | Creates an entry in `slot` (or the first free slot from 16) whose clip is built from an object list (stage_start_clip_list); returns the slot, or -1. |
 | [`func_002AE8B0`](#func_002ae8b0) | 2 (game_39B9F0, game_3A63C0) | Searches the entry's root node for an igAttrSet through node_visit_tree with the callback scene_node_set_depth_off and its data (the meaning of the search is not worked out). |
@@ -49,6 +49,7 @@ Game headers it includes:
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 - [`game/scenegraph.h`](../../include/game/scenegraph.h): no types.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
+- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 
@@ -62,7 +63,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `_Meta__6igFile` | `0x46FF58` | (no comment yet) |
 | `_Meta__9igAttrSet` | `0x473740` | igAttrSet::_Meta (from `src/game/game_317E20.c`) |
 | `g_effect_list` | `0x486520` | (no comment yet) |
-| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 
 Not named yet (4): `D_00415170`, `D_00437420`, `D_00470B30`, `D_004933A8`.
 
@@ -74,7 +74,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 `0x2AB7A0`, 192 bytes, C.
 
-The game's object creation at boot: the stage, the camera slots and the object at g_light_set.
+The game's object creation at boot: the stage, the camera slots and the stage light set g_light_set.
 
 Called from 2 functions in other units (game_2A7270). Calls [`__ct__5StageFv`](#__ct__5stagefv); in other units `operator_new` (Alchemy), [`camera_node_enable`](game_2AFC10.md#camera_node_enable), [`camera_nodes_init`](game_2B2C00.md#camera_nodes_init), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get), [`camera_nodes_create`](game_2B2C00.md#camera_nodes_create), [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select) and 1 more.
 

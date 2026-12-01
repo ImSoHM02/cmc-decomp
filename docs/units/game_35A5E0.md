@@ -55,6 +55,7 @@ Game headers it includes:
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
+- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
@@ -67,7 +68,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_scene` | `0x486518` | (no comment yet) |
-| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 | `g_pool_set` | `0x4FE0B8` | Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. (from `src/game/game_317E20.c`) |
 | `g_fog_set` | `0x5040E8` | (no comment yet) |
 

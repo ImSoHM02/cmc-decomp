@@ -862,7 +862,7 @@ Clip::~Clip() {
 }
 
 /* Returns a new reference to the clip's skeleton (actor_build_remap looks up bones in it). */
-igRef<igSkeleton> func_00332D20(Clip *clip) {
+igRef<igSkeleton> clip_get_skeleton(Clip *clip) {
     return clip->skeleton;
 }
 

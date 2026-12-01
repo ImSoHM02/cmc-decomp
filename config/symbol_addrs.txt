@@ -12487,3 +12487,4 @@ ig_free = 0x0014F780; // type:func
 removeAll__12igObjectListFP8igObjecti = 0x00161DD0; // type:func
 ig_free_block = 0x0014F610; // type:func
 ig_realloc_block = 0x0014F600; // type:func
+clip_get_skeleton = 0x00332D20; // type:func

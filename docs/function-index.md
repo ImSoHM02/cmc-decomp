@@ -8042,7 +8042,7 @@ Totals: 11089 functions (9293 C, 1011 guarded, 785 asm); 8013 with a purpose, 22
 
 | Address | Name | State | Proposed | Purpose | Handbook |
 |---|---|---|---|---|---|
-| `0x2AB7A0` | `game_objects_create` | C |  | The game's object creation at boot: the stage, the camera slots and the object at g_light_set. | 3.1, 7.3, 9.1, 9.3 |
+| `0x2AB7A0` | `game_objects_create` | C |  | The game's object creation at boot: the stage, the camera slots and the stage light set g_light_set. | 3.1, 7.3, 9.1, 9.3 |
 | `0x2AB860` | `game_objects_delete` | C |  | game_objects_create creates the game's three main objects at boot: the stage g_stage (0x7634 bytes, constructor func_002AB8F0), the camera nodes g_camera... | 3.1 |
 | `0x2AB8E0` | `memfile_get_meta` | C |  | A clip loaded from memory (`clip_load_data`) names its memory file `mdl%08x` after the clip's own address (`Clip::name`, 0x38), keeps igFile's abstract proxy at... | 7.2, 13.1 |
 | `0x2AB8F0` | `__ct__5StageFv` | guarded 80.2% |  | game_objects_create creates the game's three main objects at boot: the stage g_stage (0x7634 bytes, constructor func_002AB8F0), the camera nodes g_camera... | 3.1 |
@@ -9888,7 +9888,7 @@ Totals: 11089 functions (9293 C, 1011 guarded, 785 asm); 8013 with a purpose, 22
 | `0x3325D0` | `update__9AnimTrackFv` | asm |  | The animation track's update (slot 0x30 of __vt__9AnimTrack, the place of timed_track_update in __vt__10TimedTrack): steps the playing time and hands it to the... |  |
 | `0x332A90` | `__ct__4ClipFv` | C |  | A clip (`func_00332A90` constructs it) holds eight references, flags at 0x20 (0x800 finished, bit 31 locked), a wait count at 0x28 (`clip_tick` counts it down)... | 7.2, 7.3 |
 | `0x332AD0` | `__dt__4ClipFv` | C |  | The stage holds 320 clips of 0x58 bytes at 0x0000 (game_32E630's Clip, constructed and destroyed by __construct_array/__destroy_arr with func_00332A90/... | 7.3 |
-| `0x332D20` | `func_00332D20` | C |  | Returns a new reference to the clip's object at 0x18 (actor_build_remap uses it). |  |
+| `0x332D20` | `clip_get_skeleton` | C |  | Returns a new reference to the clip's skeleton (actor_build_remap looks up bones in it). |  |
 | `0x332D50` | `clip_start` | asm |  | Starts a clip for an owner: stores the owner id at 0x24 and `flags \| 1` at 0x20, with flag 0x40 turned into 0x200 (handbook 3.12). | 7.3 |
 | `0x332E20` | `clip_tick` | C |  | Counts the clip's wait down; at zero it is marked finished (0x800). | 7.2 |
 | `0x332E60` | `clip_release` | C |  | Releases everything the clip holds unless it still waits or is locked (bit 31). | 7.2 |
@@ -9990,7 +9990,7 @@ Totals: 11089 functions (9293 C, 1011 guarded, 785 asm); 8013 with a purpose, 22
 | `0x33C4A0` | `image2d_bank_init` | asm |  | Constructs the bank singleton: its base (func_0033FF40), the 24 slots (image2d_slot_init) and a pointer to each (image2d_bank_base_init sets up its bitset). | 10.3 |
 | `0x33C5C0` | `image2d_slot_init` | C |  | The compiler-made constructor of a bank slot: image2d_init. Returns the slot. | 10.3 |
 | `0x33C5F0` | `image_rect_is_empty` | guarded 94.8% |  | 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a row) is zero, or the rectangle is empty; 0 at the first set byte. | 7.2, 10.3 |
-| `0x33C690` | `image_cut_rects` | asm |  | Cuts a w x h image into rectangles for image2d_load, skipping empty parts: returns an array of 16-byte float rectangles (from mem_alloc_zeroed on g_pool_set) an... | 10.3 |
+| `0x33C690` | `image_cut_rects` | asm |  | Cuts a w x h image into rectangles for image2d_load, skipping empty parts: returns an array of 16-byte float rectangles (from mem_alloc_zeroed on g_pool_set) an... | 10.3, 15 |
 | `0x33CB00` | `__ct__7TextureFv` | C |  |  |  |
 | `0x33CB50` | `__dt__7TextureFv` | C |  |  |  |
 | `0x33CC70` | `texture_clear` | C |  | Clears a binding unless bit 0 of its flags keeps it, releasing its three references. | 10.1 |
@@ -10008,7 +10008,7 @@ Totals: 11089 functions (9293 C, 1011 guarded, 785 asm); 8013 with a purpose, 22
 | `0x33D730` | `image2d_rect_init` | asm |  | The rectangle constructor image2d_load and image2d_copy hand to the array new (func_001003A0): resets the rectangle (image2d_rect_reset) and returns it. |  |
 | `0x33D7B0` | `image2d_rect_destroy` | C |  | Deleting destructor of a textured rectangle: releases it (image2d_rect_release) and frees it when `flags` > 0; image2d_free passes it to the array delete. Retur... | 9.3 |
 | `0x33D810` | `image2d_rect_reset` | C |  | Resets a rectangle that is not set up (flags bit 0): no texture, corners at the origin with w 1.0, grey corner colours and empty bounds. | 9.3 |
-| `0x33D8E0` | `image2d_rect_setup` | C |  | Sets a rectangle up once (flags bit 0): its bounds, four corners and a texture cut from the image; flags bit 1 selects the texture's two visual-context modes. | 9.3, 10.3 |
+| `0x33D8E0` | `image2d_rect_setup` | C |  | Sets a rectangle up once (flags bit 0): its bounds, four corners and a texture cut from the image; flags bit 1 selects the texture's two visual-context modes. | 9.3, 10.3, 15 |
 | `0x33DA90` | `image2d_rect_copy` | C |  | Copies src into dst unless dst is in use (flags bit 0), marking it in use and counting the reference. | 9.3 |
 | `0x33DB70` | `image2d_rect_release` | C |  | Releases a rectangle's texture (counted down by texture_release, deleted at 0) and resets the rectangle (image2d_rect_reset). | 9.3 |
 | `0x33DBE0` | `image2d_rect_set_cluts` | C |  | Hands the CLUT list `value` and its count on to the slot's texture (texture_set_cluts) while the slot is in use (image2d_load passes the count in a2; this funct... |  |
@@ -10018,7 +10018,7 @@ Totals: 11089 functions (9293 C, 1011 guarded, 785 asm); 8013 with a purpose, 22
 | `0x33E5C0` | `image2d_init` | C |  | Image2D's constructor: grey colour slots, then the reset of image2d_reset. Returns the object. | 10.3 |
 | `0x33E630` | `__dt__7Image2DFv` | C |  | Its class layout (game69): a 0xC-byte base (`Image2DBankBase`, built by `func_0033FF40`, destroyed by `__dt__15Image2DBankBaseFv` at 0x33FF60), the 24 entries a... | 10.3 |
 | `0x33E690` | `image2d_is_animating` | C |  | 1 when the entry is in use (flag bit 0) and an animation runs on its address range (anim_find_in_range), else 0. |  |
-| `0x33E6D0` | `image2d_get_corners` | C |  | Copies the corner of each entry that sits at a corner of the light's area (0x40 by 0x42) to that corner's slot of out. | 10.3 |
+| `0x33E6D0` | `image2d_get_corners` | C |  | Meant to copy the corner of each entry that sits at a corner of the image (width by height) to that corner's slot of out. Bug: each test pairs an entry's left w... | 10.3, 15 |
 | `0x33E930` | `image2d_texture_bytes` | guarded 80.6% |  | Sums the texture bytes (unkA * unkC * unkE / 8) of every entry whose texture is set. | 9.3 |
 | `0x33E9C0` | `image2d_set_visible` | C |  | Shows (on) or hides an object in use by setting or clearing flag 8, the bit image2d_bank_queue_draw needs. |  |
 | `0x33EA00` | `image2d_set_flags` | C |  | Replaces (mode < 0), sets (mode > 0) or clears (mode 0) the light's flag bits 16-30 given in `bits`, then applies the changed bits (as layer2d_unit_set_flags do... | 9.2 |
@@ -10489,7 +10489,7 @@ Totals: 11089 functions (9293 C, 1011 guarded, 785 asm); 8013 with a purpose, 22
 | `0x370EF0` | `__dt__11Anim2DGroupFv` | C |  | Anim2DGroup's deleting destructor (the destructor anim2d_release's array delete runs). |  |
 | `0x370F50` | `anim2d_group_init` | C |  | Empties a group: no length, no frames. |  |
 | `0x370F60` | `anim2d_group_clear` | C |  | Frees a group's frame array and empties it. |  |
-| `0x370FA0` | `anim2d_inst_get_corners` | guarded 82.2% |  | Reads the voice's four channel values (rounded) into out[3], out[1], out[2], out[0]. | 10.2 |
+| `0x370FA0` | `anim2d_inst_get_corners` | guarded 82.2% |  | Reads the voice's four channel values (rounded) into out[3], out[1], out[2], out[0]. | 10.2, 15 |
 | `0x371100` | `anim2d_inst_set_sort_key` | guarded 83.7% |  | Writes a sort key into the object of an active instance: the key field of its g_layer2d unit (kind 0) or image2d entry (kind 1), or anim2d_set_sort_key on a nes... | 10.2 |
 | `0x3711D0` | `anim2d_inst_set_color_parent` | guarded 92.0% |  | Points the colour channels of an active instance's object at a parent channel, whose colour then scales theirs (colornode_get_color): all four channels of its g... | 10.2 |
 | `0x371350` | `anim2d_inst_create_2d` | guarded 95.4% |  | Starts a voice on a copy of a playing kind 0 or kind 1 sound. | 10.2, 18 |

@@ -35,6 +35,7 @@ Game headers it includes:
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
+- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.
 - [`game/fogset.h`](../../include/game/fogset.h): `FogSet`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `Vec4`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
@@ -49,7 +50,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_pads` | `0x486550` | (no comment yet) |
-| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_fog_set` | `0x5040E8` | (no comment yet) |
 

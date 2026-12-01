@@ -71,7 +71,7 @@ public:
 };
 
 /* Returns a new reference to the clip's skeleton (game_32E630; actor_build_remap uses it). */
-extern "C" igRef<igSkeleton> func_00332D20(Clip *clip);
+extern "C" igRef<igSkeleton> clip_get_skeleton(Clip *clip);
 
 /* Whether the clip is ready to show: its content is set (flag 2, which clip_set_content sets
  * last) and flag 0x20 is clear (clip_update gives 0 for such a clip). game_2AB7A0 has six

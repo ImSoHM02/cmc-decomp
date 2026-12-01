@@ -17,6 +17,9 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 - `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17 (same line)
 - `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv`, handoff/rename49.md:18: `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv` and delete their extern "C" bodies: our C emits
 
+### types
+- `UnkFloat12` -> `Transform`, handoff/typename20.md:13: UnkFloat12 -> Transform clashes with the typedef: fold first (Transform gets the class's constructors; check
+
 ## Field proposals still open
 
 ### BattleMgr
@@ -400,7 +403,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_2DF9B0 (1, 68 bytes)
 - `script_op_4410D0_10` 68 B, 99.4%; colsweep1, gametwin6, nearmiss2; handoff/nearmiss2.md:17
 
-### data labels (107, 0 bytes)
+### data labels (108, 0 bytes)
 - `D_0042B278` 0 B; alch190, rename34, sinit3, ruling rename23, ruling alch457; docs/rulings.md:604
 - `D_0042B270` 0 B; alch202, sinit3, ruling rename23, ruling alch457; docs/rulings.md:604
 - `D_00473000` 0 B; alch212, alch214; handoff/alch214.md:29
@@ -480,10 +483,11 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00470910` 0 B; sig30; handoff/sig30.md:21
 - `D_00470C80` 0 B; sig30; handoff/sig30.md:22
 - `D_004866A8` 0 B; sig31, sig32, typename4; handoff/typename4.md:11
+- `D_004198EC` 0 B; typename20; handoff/typename20.md:15
+- `D_00493380` 0 B; typename20, views1; handoff/views1.md:17
+- `D_00493398` 0 B; typename20, views1; handoff/views1.md:17
 - `D_00493378` 0 B; views1; handoff/views1.md:17
 - `D_0049337C` 0 B; views1; handoff/views1.md:17
-- `D_00493380` 0 B; views1; handoff/views1.md:17
-- `D_00493398` 0 B; views1; handoff/views1.md:17
 - `D_004933A8` 0 B; views1; handoff/views1.md:18
 - `D_0048FF2E` 0 B; views1; handoff/views1.md:28
 - `D_0049D6AC` 0 B; ruling game16; docs/rulings.md:45
@@ -636,6 +640,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
+Symbol proposals: 37 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 5 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4014 mentions, 3269 closed (renamed or matched), 221 commented only, 524 open; 395 distinct functions still open.
+Open targets: 4020 mentions, 3272 closed (renamed or matched), 221 commented only, 527 open; 396 distinct functions still open.

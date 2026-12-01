@@ -517,7 +517,7 @@ extern "C" s32 actor_build_remap(StageEntry *actor, const char **names, s32 coun
     actor->remap = (u16 *)operator_new(count * 2);
     found = 0;
     for (i = 0; i < count; i++) {
-        actor->remap[i] = func_00332D20(&g_stage->clips[actor->clip])->findBone(names[i]);
+        actor->remap[i] = clip_get_skeleton(&g_stage->clips[actor->clip])->findBone(names[i]);
         if (actor->remap[i] != 0xFFFF) {
             found++;
         }

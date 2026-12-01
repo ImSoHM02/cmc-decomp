@@ -444,6 +444,7 @@ Sections of `docs/game-engine.md` that name the unit:
 - [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images)
 - [10.2 2D animations](../game-engine.md#102-2d-animations)
 - [10.3 The image bank](../game-engine.md#103-the-image-bank)
+- [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks)
 - [19. Corrections](../game-engine.md#19-corrections)
 
 Other sections that name its functions (most functions first):
